@@ -31,7 +31,16 @@ export const AiModelTypeEnum = {
   VIDEO: 4, // 视频
   EMBEDDING: 5, // 向量
   RERANK: 6, // 重排
-  MUSIC: 7 // 音乐
+  MUSIC: 7, // 音乐
+  ASR: 9 // 语音识别
+}
+
+/**
+ * AI 语音识别状态的枚举，与后端 AiAsrStatusEnum 一致
+ */
+export const AiAsrStatusEnum = {
+  SUCCESS: 20, // 识别成功
+  FAIL: 30 // 识别失败
 }
 
 /**
