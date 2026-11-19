@@ -36,6 +36,14 @@
             {{ scope.row.dimensionWeight || 0 }}% / {{ scope.row.weight || 0 }}%
           </template>
         </el-table-column>
+        <el-table-column label="评分方式" width="100" align="center">
+          <template #default="scope">
+            {{ isCompletionRateQuota(scope.row.scoreType) ? '完成率' : '直接输入' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="目标值" min-width="110" show-overflow-tooltip>
+          <template #default="scope">{{ scope.row.targetValue || '-' }}</template>
+        </el-table-column>
       </el-table>
 
       <el-input
@@ -63,6 +71,7 @@
 
 <script lang="ts" setup>
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
+import { isCompletionRateQuota } from '@/views/hrm/utils/performance'
 
 defineOptions({ name: 'HrmPortalPerformanceTargetConfirmForm' })
 

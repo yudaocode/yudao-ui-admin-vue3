@@ -39,6 +39,7 @@ export interface PerformanceAssessmentStageVO {
   deadlineTime?: Date // 截止时间
   canHandle?: boolean // 是否可处理
   canScore?: boolean // 是否可评分
+  actualValueEditable?: boolean // 是否可录入完成率指标实际值
   quotaScoreList?: PerformanceAssessmentQuotaScoreVO[] // 指标评分列表
 }
 
@@ -169,6 +170,7 @@ export interface PerformanceScorePreviewVO {
   stageResultLevel?: string // 当前阶段结果等级
   cumulativeScore?: number // 当前累计得分
   cumulativeResultLevel?: string // 当前累计结果等级，全部评分阶段完成时返回
+  quotaScores?: PerformanceAssessmentQuotaScoreVO[] // 本阶段指标得分，完成率指标由后端计算
 }
 
 // 绩效评分驳回 Request VO
