@@ -8,6 +8,7 @@
         :file-name="fileName"
         :file-type="fileType"
         :downloadable="true"
+        :download-handler="handleDownload"
       />
     </div>
     <template #footer>
