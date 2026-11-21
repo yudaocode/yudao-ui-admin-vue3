@@ -113,7 +113,8 @@ const whiteList = [
   '/bind',
   '/register',
   '/oauthLogin/gitee',
-  '/pms/kb/document/share'
+  '/pms/kb/document/share',
+  '/report/aj/share-link'
 ]
 
 // 最近一次进入全局前置守卫的目标路由，用于判断出错的导航是否仍是最新导航
