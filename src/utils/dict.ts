@@ -497,6 +497,12 @@ export enum DICT_TYPE {
   OA_OFFICIAL_DOC_HANDLE_STATUS = 'oa_official_doc_handle_status', // 收文办理状态
   OA_OFFICIAL_DOC_RECEIVE_TYPE = 'oa_official_doc_receive_type', // 收文类型
 
+  // ========== REPORT - 报表模块 ==========
+  REPORT_AJ_DATA_SOURCE_TYPE = 'report_aj_data_source_type', // AJ 报表数据源类型
+  REPORT_AJ_DATA_SET_TYPE = 'report_aj_data_set_type', // AJ 报表数据集类型
+  REPORT_AJ_DATA_SET_TRANSFORM_TYPE = 'report_aj_data_set_transform_type', // AJ 报表数据转换类型
+  REPORT_AJ_REPORT_TYPE = 'report_aj_report_type', // AJ 报表类型
+
   // ========== IM - 即时通讯模块  ==========
   IM_CONTENT_TYPE = 'im_content_type', // IM 内容类型
   IM_MESSAGE_STATUS = 'im_message_status', // IM 消息状态：0=正常 / 2=已撤回（私聊 / 群聊共用）
