@@ -38,13 +38,12 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 
-/** 打开弹窗：新编码默认为「原编码_时间戳」（同源），截断原编码以保证不超过 50 字符 */
+/** 打开弹窗：新编码默认为「原编码_时间戳」（同源），不截断；超过 50 个字符时由表单校验提示用户修改 */
 const open = (row: DataSetApi.AjDataSetVO) => {
-  const suffix = '_' + Date.now()
   formData.value = {
     id: row.id!,
     name: row.name,
-    code: row.code.slice(0, 50 - suffix.length) + suffix
+    code: row.code + '_' + Date.now()
   }
   dialogVisible.value = true
   formRef.value?.clearValidate()

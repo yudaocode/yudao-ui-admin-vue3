@@ -78,16 +78,16 @@ export interface AjDataSetTestReqVO {
   transforms: AjDataSetTransformVO[]
 }
 
-/** 测试预览 / 取数结果 */
-export interface AjDataSetDataVO {
-  total: number
-  data: Record<string, any>[]
-}
-
-/** 校验参数请求 */
+/** 校验参数请求：整行参数提交（同源），作为 JS 校验规则 verification(data) 的入参 */
 export interface AjDataSetVerifyParamReqVO {
+  setCode?: string // 数据集编码
+  name?: string
+  description?: string
+  type?: string
   sampleValue?: string
+  required?: boolean
   validationScript: string
+  sort?: number
 }
 
 /** 复制数据集请求 */
@@ -135,9 +135,9 @@ export const copyDataSet = async (data: AjDataSetCopyReqVO) => {
   return await request.post<number>({ url: '/report/aj/data-set/copy', data })
 }
 
-// 测试预览
+// 测试预览：返回 PageResult，list 为取数结果行，total 只有分页取数时有值，否则为 0
 export const testDataSet = async (data: AjDataSetTestReqVO) => {
-  return await request.post<AjDataSetDataVO>({
+  return await request.post<PageResult<Record<string, any>[]>>({
     url: '/report/aj/data-set/test',
     data,
     timeout: AJ_DATA_REQUEST_TIMEOUT

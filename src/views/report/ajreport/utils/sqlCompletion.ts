@@ -1,3 +1,4 @@
+// TODO @AI：这个能不能挪到 /Users/yunai/Java/yudao-agent-report-new/yudao-ui-admin-vue3/src/views/report/ajreport/utils；DONE：已从 dataset/utils 移到 ajreport/utils，ScriptEditor 改为从这里引入
 /**
  * SQL 关键字补全，移植自 AJ 源 report-ui/src/views/resultset/components/util/sql-completion.js。
  *

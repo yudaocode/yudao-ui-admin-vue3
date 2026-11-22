@@ -1,0 +1,176 @@
+<!-- 数据集查询参数：参数表格 + JS 校验规则弹窗 -->
+<template>
+  <el-button type="primary" plain class="mb-10px" @click="addParam">
+    <Icon icon="ep:plus" class="mr-5px" /> 添加参数
+  </el-button>
+  <el-table :data="params" border>
+    <el-table-column label="序号" type="index" align="center" width="60" />
+    <el-table-column label="参数名" align="center" min-width="130">
+      <template #default="{ row }">
+        <el-input v-model="row.name" :disabled="row.nameLocked" maxlength="50" />
+      </template>
+    </el-table-column>
+    <el-table-column label="描述" align="center" min-width="130">
+      <template #default="{ row }">
+        <el-input v-model="row.description" maxlength="100" />
+      </template>
+    </el-table-column>
+    <el-table-column label="数据类型" align="center" min-width="110">
+      <template #default="{ row }">
+        <el-select v-model="row.type" filterable allow-create default-first-option clearable>
+          <el-option
+            v-for="item in AJ_PARAM_TYPE_OPTIONS"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </template>
+    </el-table-column>
+    <el-table-column label="示例值" align="center" min-width="130">
+      <template #default="{ row }">
+        <el-input v-model="row.sampleValue" maxlength="1080" />
+      </template>
+    </el-table-column>
+    <el-table-column label="是否必填" align="center" width="90">
+      <template #default="{ row }">
+        <el-checkbox v-model="row.required" />
+      </template>
+    </el-table-column>
+    <el-table-column label="校验" align="center" width="190">
+      <template #default="{ row }">
+        <el-button
+          v-if="hasScript || row.validationScript"
+          link
+          type="primary"
+          @click="openRuleEditor(row)"
+        >
+          {{ hasScript ? '校验规则' : '查看规则' }}
+        </el-button>
+        <el-button
+          v-if="hasScript"
+          link
+          type="warning"
+          :disabled="!row.validationScript"
+          @click="verifyRule(row, row.validationScript)"
+        >
+          校验
+        </el-button>
+      </template>
+    </el-table-column>
+    <el-table-column label="操作" align="center" width="90">
+      <template #default="{ $index }">
+        <el-button link type="danger" @click="params.splice($index, 1)">删除</el-button>
+      </template>
+    </el-table-column>
+  </el-table>
+
+  <!-- 参数的 JS 校验规则 -->
+  <el-dialog
+    v-model="ruleDialogVisible"
+    :title="hasScript ? '自定义高级规则' : '自定义高级规则（只读）'"
+    width="60%"
+    append-to-body
+    destroy-on-close
+    :close-on-click-modal="false"
+  >
+    <ScriptEditor
+      v-model="ruleScript"
+      language="javascript"
+      height="360px"
+      :readonly="!hasScript"
+    />
+    <template #footer>
+      <el-button v-if="hasScript" type="warning" @click="verifyRule(ruleRow!, ruleScript)">
+        测试
+      </el-button>
+      <el-button v-if="hasScript" type="primary" @click="confirmRule">保 存</el-button>
+      <el-button @click="ruleDialogVisible = false">{{ hasScript ? '取 消' : '关 闭' }}</el-button>
+    </template>
+  </el-dialog>
+</template>
+<script lang="ts" setup>
+import * as DataSetApi from '@/api/report/ajreport/dataset'
+import { checkPermi } from '@/utils/permission'
+import {
+  AJ_PARAM_TYPE_OPTIONS,
+  AJ_PERMISSION,
+  AJ_VALIDATION_RULE_TEMPLATE
+} from '../../utils/constants'
+
+defineOptions({ name: 'ReportAjDataSetParamTable' })
+
+// Monaco 较重，异步加载
+const ScriptEditor = defineAsyncComponent(() => import('./ScriptEditor.vue'))
+
+/** 参数行：nameLocked 表示分页参数名不可改，仅前端使用 */
+type ParamRow = DataSetApi.AjDataSetParamVO & { nameLocked?: boolean }
+
+const props = defineProps<{
+  setCode?: string // 数据集编码，校验规则时提交给脚本
+}>()
+const params = defineModel<ParamRow[]>({ required: true }) // 参数列表，由父组件持有
+
+const message = useMessage() // 消息弹窗
+
+/** 有脚本权限才能新增、修改 JS 校验规则 */
+const hasScript = computed(() => checkPermi([AJ_PERMISSION.DATA_SET_SCRIPT]))
+
+const addParam = () => {
+  params.value.push({
+    name: '',
+    description: '',
+    type: '',
+    sampleValue: '',
+    required: true,
+    validationScript: '' // 默认空串，没有脚本权限的用户也能保存纯参数
+  })
+}
+
+// ==================== JS 校验规则 ====================
+
+const ruleDialogVisible = ref(false)
+const ruleScript = ref('')
+const ruleRow = ref<ParamRow>()
+
+const openRuleEditor = (row: ParamRow) => {
+  ruleRow.value = row
+  // 只读用户看到的就是库里的内容；可编辑时空规则给出初始模板（同源）
+  ruleScript.value = row.validationScript || (hasScript.value ? AJ_VALIDATION_RULE_TEMPLATE : '')
+  ruleDialogVisible.value = true
+}
+
+const confirmRule = () => {
+  if (ruleRow.value) {
+    // 没改动的初始模板等价于不校验，存空串，避免每个参数都被当成带脚本
+    ruleRow.value.validationScript =
+      ruleScript.value.trim() === AJ_VALIDATION_RULE_TEMPLATE ? '' : ruleScript.value
+  }
+  ruleDialogVisible.value = false
+}
+
+/** 校验：用示例值跑一遍 JS 规则（需要脚本权限） */
+const verifyRule = async (row: ParamRow, validationScript: string | undefined) => {
+  if (!validationScript || !validationScript.trim()) {
+    message.warning('请先填写校验规则')
+    return
+  }
+  // 同源：整行参数提交，脚本里可以读 data.sampleItem、data.paramName 等
+  const result = await DataSetApi.verifyDataSetParam({
+    // TODO @AI：可以减少 row 这样赋值么？其它地方也是，尽量 ..row 或者啥的呀。
+    setCode: props.setCode,
+    name: row.name,
+    description: row.description,
+    type: row.type,
+    sampleValue: row.sampleValue,
+    required: row.required,
+    validationScript,
+    sort: row.sort
+  })
+  if (result) {
+    message.success('返回结果：' + result)
+  } else {
+    message.warning('当前示例值校验不通过')
+  }
+}
+</script>

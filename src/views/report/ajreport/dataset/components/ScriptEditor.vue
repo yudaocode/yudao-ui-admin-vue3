@@ -5,9 +5,16 @@
     Monaco 及其样式随这个懒加载 chunk 进来，不进列表页的同步依赖。
   -->
   <!-- Esc 用来关闭编辑器内的补全提示，不能冒泡到外层弹窗，否则会关掉弹窗并丢失未保存的内容 -->
-  <div class="aj-script-editor" :style="{ height: editorHeight }" @keydown.esc.stop>
-    <div ref="containerRef" class="aj-script-editor__container"></div>
-    <div v-if="!currentValue && placeholder" class="aj-script-editor__placeholder">
+  <div
+    class="relative w-full border border-solid border-[var(--el-border-color)] rounded-4px"
+    :style="{ height: editorHeight }"
+    @keydown.esc.stop
+  >
+    <div ref="containerRef" class="w-full h-full"></div>
+    <div
+      v-if="!currentValue && placeholder"
+      class="absolute top-0 left-64px text-13px leading-19px text-[var(--el-text-color-placeholder)] pointer-events-none"
+    >
       {{ placeholder }}
     </div>
   </div>
@@ -21,7 +28,7 @@ import 'monaco-editor/esm/vs/basic-languages/javascript/javascript.contribution'
 import 'monaco-editor/esm/vs/basic-languages/java/java.contribution'
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
 import { useAppStore } from '@/store/modules/app'
-import { MonacoLike, registerSqlCompletion } from '../utils/sqlCompletion'
+import { MonacoLike, registerSqlCompletion } from '../../utils/sqlCompletion'
 
 defineOptions({ name: 'ReportAjScriptEditor' })
 
@@ -133,6 +140,8 @@ onBeforeUnmount(() => {
   model?.dispose()
   editor = undefined
 })
+// TODO @AI：按照我们的项目风格下面的 scss 或者啥，能不能改成 unocss；注意改完后，需要让 agy + codex 测试下；DONE：容器、占位提示的样式改为 unocss 类，删除 scoped 样式；
+//  恢复 Element Plus 进度条动画的全局 @keyframes progress 不能用 unocss 表达，保留在非 scoped 样式块。页面视觉效果仍待 agy + codex 在浏览器里复测
 </script>
 <style lang="scss">
 /*
@@ -147,29 +156,6 @@ onBeforeUnmount(() => {
 
   100% {
     background-position: 32px 0;
-  }
-}
-</style>
-<style lang="scss" scoped>
-.aj-script-editor {
-  position: relative;
-  width: 100%;
-  border: 1px solid var(--el-border-color);
-  border-radius: 4px;
-
-  &__container {
-    width: 100%;
-    height: 100%;
-  }
-
-  &__placeholder {
-    position: absolute;
-    top: 0;
-    left: 64px;
-    font-size: 13px;
-    line-height: 19px;
-    color: var(--el-text-color-placeholder);
-    pointer-events: none;
   }
 }
 </style>

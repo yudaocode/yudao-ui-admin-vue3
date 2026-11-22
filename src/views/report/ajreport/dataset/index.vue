@@ -27,20 +27,7 @@
         />
       </el-form-item>
       <el-form-item label="数据源" prop="sourceCode">
-        <el-select
-          v-model="queryParams.sourceCode"
-          placeholder="请选择数据源"
-          clearable
-          filterable
-          class="!w-240px"
-        >
-          <el-option
-            v-for="item in sourceList"
-            :key="item.code"
-            :label="`${item.name}[${item.code}]`"
-            :value="item.code"
-          />
-        </el-select>
+        <DataSourceSelect v-model="queryParams.sourceCode" clearable class="!w-240px" />
       </el-form-item>
       <el-form-item label="数据集类型" prop="type">
         <el-select
@@ -167,8 +154,8 @@
 <script lang="ts" setup>
 import { checkPermi } from '@/utils/permission'
 import * as DataSetApi from '@/api/report/ajreport/dataset'
-import * as DataSourceApi from '@/api/report/ajreport/datasource'
 import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import DataSourceSelect from '../datasource/components/DataSourceSelect.vue'
 import DataSetForm from './DataSetForm.vue'
 import DataSetPreview from './DataSetPreview.vue'
 import DataSetCopyForm from './DataSetCopyForm.vue'
@@ -190,12 +177,6 @@ const queryParams = reactive<DataSetApi.AjDataSetPageReqVO>({
   type: undefined
 })
 const queryFormRef = ref() // 搜索的表单
-const sourceList = ref<DataSourceApi.AjDataSourceVO[]>([]) // 数据源下拉
-
-/** 查询数据源下拉 */
-const getSourceList = async () => {
-  sourceList.value = await DataSourceApi.getSimpleDataSourceList()
-}
 
 /** 查询数据集列表 */
 const getList = async () => {
@@ -280,7 +261,6 @@ const handleDeleteBatch = async () => {
 
 /** 初始化 **/
 onMounted(() => {
-  getSourceList()
   getList()
 })
 </script>
