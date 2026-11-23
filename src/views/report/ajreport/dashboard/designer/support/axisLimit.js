@@ -6,7 +6,7 @@
  * 2) 数值轴：空串或无法转成数字的值视为未设置（保留 dataMin / dataMax 关键字），数字字符串原样保留。
  *
  * @param {*} v 配置面板里的最大值或最小值
- * @param {boolean} isCategory 该轴是否为类目轴
+ * @param {boolean} [isCategory] 该轴是否为类目轴（数值轴的调用一直只传第一个参数）
  * @returns 传给 ECharts 的 min / max；null 表示不设置
  */
 export function axisLimit(v, isCategory) {
