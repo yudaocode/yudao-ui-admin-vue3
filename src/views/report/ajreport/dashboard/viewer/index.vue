@@ -39,8 +39,7 @@ import {
   setShareAccessToken,
   clearShareAccessToken
 } from '@/views/report/ajreport/dashboard/designer/support/api'
-// TODO @AI：在 vue3 里（之前是从 vue2 迁移的），eventbus 是个好的选择么？（先讨论噢，回复这里；）
-import { eventBus } from '@/views/report/ajreport/dashboard/designer/support/eventBus'
+// TODO @AI：在 vue3 里（之前是从 vue2 迁移的），eventbus 是个好的选择么？（先讨论噢，回复这里；）DONE：联动是运行时才确定谁连谁的多对多广播，用事件总线合适；已改用宿主 useEmitt（R2），各组件卸载时只移除自己的回调，这里不再清总线
 import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import { checkPermi } from '@/utils/permission'
 import '../designer/styles/iconfont.scss'
@@ -95,7 +94,6 @@ export default {
     if (this.shareToken) {
       clearShareAccessToken()
     }
-    eventBus.reset()
     designerStore.reset()
   },
   methods: {
@@ -128,8 +126,7 @@ export default {
         transform: `scale(${ratioEquipment}, ${ratioEquipment})`,
         'transform-origin': '0 0'
       }
-      // 重新取数（定时刷新）时先清掉旧的联动监听和配置
-      eventBus.reset()
+      // 重新取数（定时刷新）时先清掉旧的联动配置；旧组件的联动监听随 renderKey 换新、旧组件卸载时各自移除
       designerStore.reset()
       ;(dashboard.widgets || []).forEach((item, index) => {
         item.value.widgetId = item.value.setup.widgetId

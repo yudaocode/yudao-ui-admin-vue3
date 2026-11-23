@@ -11,7 +11,7 @@ import { designerStore } from '@/views/report/ajreport/dashboard/designer/suppor
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
 import echarts from '@/plugins/echarts'
-import { eventBus } from '@/views/report/ajreport/dashboard/designer/support/eventBus'
+import { useEmitt } from '@/hooks/web/useEmitt'
 import { loadMap, mapName } from '@/views/report/ajreport/dashboard/designer/support/mapLoader'
 //https://www.makeapie.com/editor.html?c=x2yaz6dfRw
 //https://www.makeapie.com/editor.html?c=xMpGBbTEKU
@@ -176,18 +176,21 @@ let max = 6000,
   min = 10
 let maxSize4Pin = 100,
   minSize4Pin = 20
-// 源 @/utils/screen 的 eventBusParams，就地内联
+// 源 @/utils/screen 的 eventBusParams，就地内联；在 mounted 里同步调用，监听随组件卸载移除
 function eventBusParams(optionsSetup, optionsData, callback) {
-  eventBus.$on('eventParams', (formParams) => {
-    const uuid = optionsSetup.uuid
-    if (formParams.assChart.includes(uuid)) {
-      const contextData = optionsData.dynamicData.contextData
-      for (const key in contextData) {
-        if (formParams.hasOwnProperty(key)) {
-          contextData[key] = formParams[key]
+  useEmitt({
+    name: 'eventParams',
+    callback: (formParams) => {
+      const uuid = optionsSetup.uuid
+      if (formParams.assChart.includes(uuid)) {
+        const contextData = optionsData.dynamicData.contextData
+        for (const key in contextData) {
+          if (formParams.hasOwnProperty(key)) {
+            contextData[key] = formParams[key]
+          }
         }
+        callback(optionsData.dynamicData, optionsSetup)
       }
-      callback(optionsData.dynamicData, optionsSetup)
     }
   })
 }

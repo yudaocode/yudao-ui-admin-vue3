@@ -6,7 +6,9 @@
  * @Description: 各联动组件的参数配置 参数paramsKey的值具体封装时再改
  */
 // TODO @AI：需要调整下代码风格么？？？
-import { eventBus as bus } from "@/views/report/ajreport/dashboard/designer/support/eventBus";
+import { useEmitt } from "@/hooks/web/useEmitt";
+// 联动事件走宿主的事件总线；事件名 bus_源编号_目标编号，只带一个负载
+const { emitter: bus } = useEmitt();
 export const lickageParamsConfig = [
   // {
   //   name: '按钮组',
@@ -95,7 +97,7 @@ export const originWidgetLinkageLogic = function (self, isActiveClick = false, b
       self.allComponentLinkage[self.widgetIndex].linkageArr.forEach(item => {
         console.log(item)
         console.log(`bus_${item.originId}_${item.targetId}`, ' -联动逻辑点击-发送消息', buttonConfig)
-        bus.$emit(`bus_${item.originId}_${item.targetId}`, buttonConfig.currentData)
+        bus.emit(`bus_${item.originId}_${item.targetId}`, buttonConfig.currentData)
       })
     } else { // chart 组件
       // 宿主 Echart 异步创建实例（词云等还会重建实例）：每个实例就绪时绑定一次点击；卸载后为 null
@@ -132,7 +134,7 @@ export const originWidgetLinkageLogic = function (self, isActiveClick = false, b
               value: params.value
             }
           }
-          bus.$emit(`bus_${item.originId}_${item.targetId}`, message)
+          bus.emit(`bus_${item.originId}_${item.targetId}`, message)
         })
       }), { immediate: true })
     }
@@ -141,6 +143,7 @@ export const originWidgetLinkageLogic = function (self, isActiveClick = false, b
 
 /**
  * 目标组件 - 初始化联动逻辑
+ * 须在组件的 created 或 mounted 里同步调用：监听经 useEmitt 登记在组件自己的作用域上，组件卸载时只移除本组件的回调
  * @param self 组件实例对象 this
  * @returns
  */
@@ -168,14 +171,17 @@ export const targetWidgetLinkageLogic = function (self) {
   })
   if (self.hasLinkage) {
     busEvents.forEach(item => {
-      bus.$on(item.eventName, e => {
-        console.log(item.eventName, ' 接收消息e', e)
-        // 宿主的事件总线（mitt）逐个同步调用处理函数，一个目标抛错会让同一源的后续目标收不到消息；
-        // 原版 Vue 2 总线会吞掉处理函数的异常。这里每个目标自己兜底，也跳过没有 setOptionsData 的组件
-        try {
-          if (typeof self.setOptionsData === 'function') self.setOptionsData(e, item.paramsConfig)
-        } catch (err) {
-          console.error('联动目标处理消息失败', item.eventName, err)
+      useEmitt({
+        name: item.eventName,
+        callback: e => {
+          console.log(item.eventName, ' 接收消息e', e)
+          // 宿主的事件总线（mitt）逐个同步调用处理函数，一个目标抛错会让同一源的后续目标收不到消息；
+          // 原版 Vue 2 总线会吞掉处理函数的异常。这里每个目标自己兜底，也跳过没有 setOptionsData 的组件
+          try {
+            if (typeof self.setOptionsData === 'function') self.setOptionsData(e, item.paramsConfig)
+          } catch (err) {
+            console.error('联动目标处理消息失败', item.eventName, err)
+          }
         }
       })
     })

@@ -371,7 +371,6 @@
 import {widgetTools, getToolByCode} from "./tools/index";
 import mixin from "@/views/report/ajreport/dashboard/designer/support/screenMixins";
 import widgetMixin from "@/views/report/ajreport/dashboard/designer/support/widgetMixin";
-import { eventBus } from "@/views/report/ajreport/dashboard/designer/support/eventBus";
 import { designerStore } from "@/views/report/ajreport/dashboard/designer/support/store";
 import widget from "./widget/widget.vue";
 import dynamicForm from "./components/dynamicForm.vue";
@@ -524,7 +523,6 @@ export default {
       this.rect.parentNode.removeChild(this.rect);
     }
     this.rect = null;
-    eventBus.reset();
     designerStore.reset();
   },
   methods: {
