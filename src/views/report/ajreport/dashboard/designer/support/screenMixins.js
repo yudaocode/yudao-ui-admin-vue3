@@ -3,6 +3,8 @@ import { markRaw } from "vue";
 import { ElMessage } from "element-plus";
 import { Revoke } from "@/views/report/ajreport/dashboard/designer/support/revoke";
 import { getToolByCode } from "@/views/report/ajreport/dashboard/designer/tools/index";
+import { isObject } from "@/utils/is";
+import { cloneDeep } from "lodash-es";
 import * as DashboardApi from "@/api/report/ajreport/dashboard";
 const mixin = {
   data() {
@@ -128,7 +130,7 @@ const mixin = {
           type: widget.type,
           value: { setup, data, position }
         };
-        const tool = this.deepClone(getToolByCode(widget.type));
+        const tool = cloneDeep(getToolByCode(widget.type));
         if (!tool) {
           const message = "暂未提供该组件或该组件下线了，组件code: " + widget.type;
           if (import.meta.env.DEV) {
@@ -152,10 +154,10 @@ const mixin = {
     setConfigValue(objValue, setup) {
       Object.keys(objValue || {}).forEach(key => {
         setup.forEach(item => {
-          if (this.isObjectFn(item) && key == item.name) {
+          if (isObject(item) && key == item.name) {
             item.value = objValue[key]
           }
-          if (this.isArrayFn(item)) {
+          if (Array.isArray(item)) {
             item.forEach(itemChild => {
               itemChild.list.forEach(el => {
                 if (key == el.name) {
@@ -331,7 +333,7 @@ const mixin = {
     copylayer() {
       if (this.selectedWidgets.length === 1) {
         // 单选复制
-        const obj = this.deepClone(this.widgets[this.rightClickIndex]);
+        const obj = cloneDeep(this.widgets[this.rightClickIndex]);
         obj.value.position.top += 40; // 复制的元素向右下角偏移一点
         obj.value.position.left += 40;
         obj.value.widgetId = Number(
@@ -358,7 +360,7 @@ const mixin = {
         })
         this.selectedWidgets = [];
         selectedWidgets.map((sw, index) => {
-          const newSw = this.deepClone(sw)
+          const newSw = cloneDeep(sw)
           newSw.value.position.left += 100;
           newSw.value.widgetId = Number(
             Math.random()

@@ -43,11 +43,10 @@
 // TODO @AI：unocss？
 import * as DataSetApi from '@/api/report/ajreport/dataset'
 import { getDictOptions } from '@/views/report/ajreport/dashboard/designer/support/dict'
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
+import { cloneDeep } from 'lodash-es'
 
 export default {
   name: 'DynamicComponents',
-  mixins: [widgetMixin],
   props: {
     chartType: String,
     dictKey: String,
@@ -149,7 +148,7 @@ export default {
       this.echoDynamicData(val)
     },
     echoDynamicData(val) {
-      const chartProperties = this.deepClone(val.chartProperties)
+      const chartProperties = cloneDeep(val.chartProperties)
       this.chartProperties = chartProperties
       if (this.userNameList.length > 0) {
         for (let i = 0; i < this.userNameList.length; i++) {

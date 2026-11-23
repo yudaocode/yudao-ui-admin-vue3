@@ -311,7 +311,7 @@
       <el-tabs v-model="activeName" type="border-card" :stretch="true">
         <el-tab-pane
           v-if="
-            isNotNull(widgetOptions.setup) || isNotNull(widgetOptions.collapse)
+            !isEmpty(widgetOptions.setup) || !isEmpty(widgetOptions.collapse)
           "
           name="first"
           label="配置"
@@ -326,7 +326,7 @@
           />
         </el-tab-pane>
         <el-tab-pane
-          v-if="isNotNull(widgetOptions.data)"
+          v-if="!isEmpty(widgetOptions.data)"
           name="second"
           label="数据"
         >
@@ -337,7 +337,7 @@
           />
         </el-tab-pane>
         <el-tab-pane
-          v-if="isNotNull(widgetOptions.position)"
+          v-if="!isEmpty(widgetOptions.position)"
           name="third"
           label="坐标"
         >
@@ -378,6 +378,8 @@ import draggable from "vuedraggable";
 import RulerTool from "@/views/report/ajreport/dashboard/designer/support/RulerTool.vue"; // 大屏设计页面的标尺
 import contentMenu from "./components/contentMenu.vue";
 import { checkPermi } from "@/utils/permission";
+import { isEmpty, isObject } from "@/utils/is";
+import { cloneDeep } from "lodash-es";
 import "./styles/iconfont.scss";
 import "./styles/screen.scss";
 
@@ -526,6 +528,7 @@ export default {
     designerStore.reset();
   },
   methods: {
+    isEmpty, // 模板里判断配置、数据、坐标页签是否显示
     // 延时执行，并记录定时器以便卸载时清理
     delayRun(fn, ms) {
       const id = setTimeout(() => {
@@ -648,7 +651,7 @@ export default {
         y - widgetJsonValue.value.position.height / 2;
 
       // 将选中的复制组件，放到工作区中去
-      this.widgets.push(this.deepClone(widgetJsonValue));
+      this.widgets.push(cloneDeep(widgetJsonValue));
       // 激活新组件的配置属性
       this.setOptionsOnClickWidget(this.widgets.length - 1);
     },
@@ -669,10 +672,10 @@ export default {
       // 循环遍历前非空判断
       if (config) {
         config.forEach((item) => {
-          if (this.isObjectFn(item)) {
+          if (isObject(item)) {
             configValue[item.name] = item.value;
           }
-          if (this.isArrayFn(item)) {
+          if (Array.isArray(item)) {
             item.forEach((itemChild) => {
               itemChild.list.forEach((ev) => {
                 configValue[ev.name] = ev.value;
@@ -708,7 +711,7 @@ export default {
         // 先把当前组件下标切到新组件，再换右侧表单的配置项：
         // Element Plus 的开关等控件在挂载时可能补发 change，下标还是旧的话，新组件的默认值会被写到上一个组件上
         this.widgetIndex = obj;
-        this.widgetOptions = this.deepClone(this.widgets[obj]["options"]);
+        this.widgetOptions = cloneDeep(this.widgets[obj]["options"]);
         return;
       }
       if (obj.index < 0 || obj.index >= this.widgets.length) {
@@ -723,7 +726,7 @@ export default {
           }
         }
       });
-      this.widgetOptions = this.deepClone(this.widgets[obj.index]["options"]);
+      this.widgetOptions = cloneDeep(this.widgets[obj.index]["options"]);
     },
     widgetsClick(event,index) {
       console.log("widgetsClick");
@@ -804,7 +807,7 @@ export default {
       console.log(this.widgetOptions);
       if (this.screenCode == "screen") {
         let newSetup = [];
-        this.dashboard = this.deepClone(val);
+        this.dashboard = cloneDeep(val);
         console.log("asd", this.dashboard);
         console.log(this.widgetOptions);
         if (this.bigscreenWidth != this.dashboard.width) {
@@ -828,7 +831,7 @@ export default {
       } else {
         for (let i = 0; i < this.widgets.length; i++) {
           if (this.widgetIndex == i) {
-            this.widgets[i].value[key] = this.deepClone(val);
+            this.widgets[i].value[key] = cloneDeep(val);
             this.setDefaultValue(this.widgets[i].options[key], val);
           }
         }
@@ -836,13 +839,13 @@ export default {
     },
     setDefaultValue(options, val) {
       for (let i = 0; i < options.length; i++) {
-        if (this.isObjectFn(options[i])) {
+        if (isObject(options[i])) {
           for (const k in val) {
             if (options[i].name == k) {
               options[i].value = val[k];
             }
           }
-        } else if (this.isArrayFn(options[i])) {
+        } else if (Array.isArray(options[i])) {
           for (let j = 0; j < options[i].length; j++) {
             const list = options[i][j].list;
             for (let z = 0; z < list.length; z++) {

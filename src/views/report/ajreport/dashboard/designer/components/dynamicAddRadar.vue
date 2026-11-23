@@ -53,9 +53,8 @@
 <script>
 // TODO @AI：代码风格，要改成 vue3 么？
 // TODO @AI：unocss？
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
+import { cloneDeep } from 'lodash-es'
 export default {
-  mixins: [widgetMixin],
   props: {
     formData: Array
   },
@@ -83,7 +82,7 @@ export default {
     // 编辑
     handleEditorClick(index, row) {
       this.flag = false
-      this.rowFormData = this.deepClone(row)
+      this.rowFormData = cloneDeep(row)
       this.indexEditor = index
       this.dialogVisible = true
     },

@@ -329,7 +329,7 @@
 <script>
 import ColorPicker from './colorPicker.vue'
 import { JsonEditor } from '@/components/JsonEditor'
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
+import { cloneDeep } from 'lodash-es'
 import dynamicComponents from './dynamicComponents.vue'
 import customColorComponents from './customColorComponents.vue'
 import customNameComponents from './customNameComponents.vue'
@@ -354,7 +354,6 @@ export default {
     componentLinkage,
     multiIframeManager
   },
-  mixins: [widgetMixin],
   props: {
     options: Array,
     value: {
@@ -481,7 +480,7 @@ export default {
         for (let i = 0; i < this.options.length; i++) {
           const obj = this.options[i]
           if (Object.prototype.toString.call(obj) == '[object Object]') {
-            this.formData[this.options[i].name] = this.deepClone(this.options[i].value)
+            this.formData[this.options[i].name] = cloneDeep(this.options[i].value)
           } else if (Object.prototype.toString.call(obj) == '[object Array]') {
             for (let j = 0; j < obj.length; j++) {
               const list = obj[j].list

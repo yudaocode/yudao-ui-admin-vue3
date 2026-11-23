@@ -3,44 +3,14 @@
  * 源是全局混入；目标里凡是调用了这些方法的组件，显式 `mixins: [widgetMixin]`。
  * 方法体由 output/ajreport-p1/tools/gen-widget-mixin.mjs 从源文件按方法名抽取，仅做：
  * 去掉调试 console.log、`toString.call` 改 `Object.prototype.toString.call`。
+ * 通用工具已收敛（R4）：深拷贝用 lodash-es 的 cloneDeep，类型判断用 @/utils/is 或 Array.isArray，
+ * 无人调用的方法已删；这里只留组件取数、数据转换和设计器用到的少量 DOM 方法。
  */
-// TODO @AI：这个需要优化下么？感觉是一系列 utils？？？抽到 aj utils 里？
-import dayjs from 'dayjs'
+// TODO @AI：这个需要优化下么？感觉是一系列 utils？？？抽到 aj utils 里？DONE：通用工具改用 lodash-es（cloneDeep、uniq）、@/utils/is（isEmpty、isObject）和 Array.isArray，调用方直接引入；无人调用的 parseString、isBlank、mergeObject、url 编解码等已删。剩下的取数、图表数据转换、objToOne、setGroupBy 是大屏私有逻辑，不上移成公共 utils；图表数据转换的拆分放到 W3
+import { cloneDeep, uniq } from 'lodash-es'
 import { getDashboardData } from '@/views/report/ajreport/dashboard/designer/support/api'
 
 export default {
-  data() {
-    return {
-      // 日期时间快捷选项（el-date-picker 的 shortcuts，Element Plus 写法）
-      datetimeRangePickerOptions: {
-        shortcuts: [
-          {
-            text: '今天',
-            value: () => [dayjs().startOf('day').toDate(), new Date()]
-          },
-          {
-            text: '昨天',
-            value: () => {
-              const day = dayjs().subtract(1, 'day')
-              return [day.startOf('day').toDate(), day.endOf('day').toDate()]
-            }
-          },
-          {
-            text: '最近一周',
-            value: () => [dayjs().subtract(1, 'week').toDate(), new Date()]
-          },
-          {
-            text: '最近一个月',
-            value: () => [dayjs().subtract(1, 'month').toDate(), new Date()]
-          },
-          {
-            text: '最近三个月',
-            value: () => [dayjs().subtract(3, 'month').toDate(), new Date()]
-          }
-        ]
-      }
-    }
-  },
   computed: {
     // 网页宽度
     bodyWidth() {
@@ -52,219 +22,6 @@ export default {
     }
   },
   methods: {
-    parseString(object) {
-      if (typeof object === 'undefined' || object == null) {
-        return ''
-      }
-      if (typeof object === 'number') {
-        return object.toString()
-      }
-      if (typeof object === 'boolean') {
-        return object.toString()
-      }
-      if (typeof object === 'object') {
-        return JSON.stringify(object)
-      }
-      return ''
-    },
-    isBlank(val) {
-      if (this.isNull(val)) {
-        return true
-      }
-      if (typeof val === 'string') {
-        return val.trim() == ''
-      }
-      if (typeof val === 'object') {
-        for (let key in val) {
-          return false
-        }
-        return true
-      }
-      return false
-    },
-    // 封装定制删除数组中的值
-    contains(a, obj) {
-      let i = a.length
-      while (i--) {
-        if (a[i] === obj) {
-          return i
-        }
-      }
-      return false
-    },
-    //获取url后边参数
-    getUrlKey(name) {
-      return (
-        decodeURIComponent(
-          (new RegExp('[?|&]' + name + '=' + '([^&;]+?)(&|#|;|$)').exec(location.href) || [, ''])[1].replace(
-            /\+/g,
-            '%20'
-          )
-        ) || null
-      )
-    },
-    /**
-     *
-     */
-    resetForm(data) {
-      let formKeys = Object.keys(data)
-      for (let k of formKeys) {
-        data[k] = null
-      }
-    },
-    sortArray(propertyName) {
-      return function (object1, object2) {
-        let value1 = object1[propertyName];
-        let value2 = object2[propertyName];
-
-        if (value1 < value2) {
-          return -1;
-        } else if (value1 > value2) {
-          return 1;
-        } else {
-          return 0;
-        }
-      }
-    },
-    // 获取对象类型
-    getObjectType(obj) {
-      let toString = Object.prototype.toString
-      let map = {
-        '[object Boolean]': 'boolean',
-        '[object Number]': 'number',
-        '[object String]': 'string',
-        '[object Function]': 'function',
-        '[object Array]': 'array',
-        '[object Date]': 'date',
-        '[object RegExp]': 'regExp',
-        '[object Undefined]': 'undefined',
-        '[object Null]': 'null',
-        '[object Object]': 'object',
-      }
-      if (obj instanceof Element) {
-        return 'element'
-      }
-      return map[Object.prototype.toString.call(obj)]
-    },
-    isNumber(obj) {
-      return this.getObjectType(obj) == 'number'
-    },
-    isString(obj) {
-      return this.getObjectType(obj) == 'string'
-    },
-    isArray(obj) {
-      return this.getObjectType(obj) == 'array'
-    },
-    hasOwn(obj, key) {
-      return Object.prototype.hasOwnProperty.call(obj, key)
-    },
-    isNotBlank(val) {
-      return !this.isBlank(val)
-    },
-    isNotNull(val) {
-      return !this.isNull(val)
-    },
-    isNull(val) {
-      // 特殊判断
-      if (val && parseInt(val) === 0) return false
-      const list = ['$parent']
-      if (val instanceof Date || typeof val === 'boolean' || typeof val === 'number') return false
-      if (val instanceof Array) {
-        if (val.length === 0) return true
-      } else if (val instanceof Object) {
-        val = this.deepClone(val)
-        list.forEach((ele) => {
-          delete val[ele]
-        })
-        for (let o in val) {
-          return false
-        }
-        return true
-      } else {
-        if (val === 'null' || val == null || val === 'undefined' || val === undefined || val === '') {
-          return true
-        }
-        return false
-      }
-      return false
-    },
-    // 对象深拷贝
-    deepClone(data) {
-      let type = this.getObjectType(data)
-      let obj
-      if (type === 'array') {
-        obj = []
-      } else if (type === 'object') {
-        obj = {}
-      } else {
-        // 不再具有下一层次
-        return data
-      }
-      if (type === 'array') {
-        for (let i = 0, len = data.length; i < len; i++) {
-          data[i] = (() => {
-            if (data[i] === 0) {
-              return data[i]
-            }
-            return data[i]
-          })()
-          if (data[i]) {
-            delete data[i].$parent
-          }
-          obj.push(this.deepClone(data[i]))
-        }
-      } else if (type === 'object') {
-        for (let key in data) {
-          if (data) {
-            delete data.$parent
-          }
-          obj[key] = this.deepClone(data[key])
-        }
-      }
-      return obj
-    },
-    // 合并json
-    mergeObject() {
-      let target = arguments[0] || {}
-      let deep = false
-      let arr = Array.prototype.slice.call(arguments)
-      let i = 1
-      let options, src, key, copy
-      let isArray = false
-      if (typeof target === 'boolean') {
-        deep = target
-        i++
-        target = arguments[1]
-      }
-      for (; i < arr.length; i++) {
-        // 循环传入的对象数组
-        if ((options = arr[i]) != null) {
-          // 如果当前值不是null，如果是null不做处理
-          for (key in options) {
-            // for in循环对象中key
-            copy = options[key]
-            src = target[key]
-            // 如果对象中value值任然是一个引用类型
-            if (deep && (Object.prototype.toString.call(copy) === '[object Object]' || (isArray = Object.prototype.toString.call(copy) == '[object Array]'))) {
-              if (isArray) {
-                // 如果引用类型是数组
-                // 如果目标对象target存在当前key，且数据类型是数组，那就还原此值，如果不是就定义成一个空数组;
-                src = Object.prototype.toString.call(src) === '[object Array]' ? src : []
-              } else {
-                // 如果目标对象target存在当前key，且数据类型是对象，那就还原此值，如果不是就定义成一个空对象;
-                src = Object.prototype.toString.call(src) === '[object Object]' ? src : {}
-              }
-              // 引用类型就再次调用extend，递归，直到此时copy是一个基本类型的值。
-              target[key] = this.mergeObject(deep, src, copy)
-            } else if (copy !== undefined && copy !== src) {
-              // 如果这个值是基本值类型，且不是undefined
-              target[key] = copy
-            }
-          }
-        }
-      }
-      return target
-    },
     // 获取dom在屏幕中的top和left
     getDomTopLeftById(id) {
       let dom = document.getElementById(id)
@@ -279,7 +36,7 @@ export default {
     objToOne(obj) {
       let tmpData = {}
       for (let index in obj) {
-        if (typeof obj[index] == 'object' && !this.isArrayFn(obj[index])) {
+        if (typeof obj[index] == 'object' && !Array.isArray(obj[index])) {
           let resObj = this.objToOne(obj[index])
           Object.assign(tmpData, resObj) // 这里使用对象合并
         } else {
@@ -287,39 +44,6 @@ export default {
         }
       }
       return tmpData
-    },
-    isArrayFn(value) {
-      if (typeof Array.isArray === "function") {
-        return Array.isArray(value);
-      } else {
-        return Object.prototype.toString.call(value) === "[object Array]";
-      }
-    },
-    isObjectFn(value) {
-      return Object.prototype.toString.call(value) === "[object Object]";
-    },
-    urlEncode(val) {
-      return encodeURIComponent(val)
-    },
-    urlDecode(val) {
-      return decodeURIComponent(val)
-    },
-    urlEncodeObject(obj, ingoreFields) {
-      if (Object.prototype.toString.call(obj) != '[object Object]') {
-        return obj
-      }
-      let result = {}
-      for (let key in obj) {
-        if (this.isBlank(obj[key])) {
-          continue
-        }
-        if (ingoreFields != null && ingoreFields.indexOf(key) >= 0) {
-          result[key] = obj[key]
-        } else {
-          result[key] = this.urlEncode(obj[key])
-        }
-      }
-      return result
     },
     // 查询echarts 数据
     queryEchartsData(params) {
@@ -346,7 +70,7 @@ export default {
      *
      * **/
     toEchartsDataQueryParams(params) {
-      const queryParams = this.deepClone(params)
+      const queryParams = cloneDeep(params)
       const query = this.$route.query
       if (!this.isIncludePoints(query)) {
         queryParams.contextData = {...queryParams.contextData, ...query}
@@ -467,8 +191,8 @@ export default {
       const yAxisField = Object.keys(chartProperties)[types.indexOf('yAxis')]
       const dataField = Object.keys(chartProperties)[types.indexOf('bar')]
       //x轴数值去重，y轴去重
-      const xAxisList = this.setUnique(data.map(item => item[xAxisField]))
-      const yAxisList = this.setUnique(data.map(item => item[yAxisField]))
+      const xAxisList = uniq(data.map(item => item[xAxisField]))
+      const yAxisList = uniq(data.map(item => item[yAxisField]))
       const dataGroup = this.setGroupBy(data, yAxisField)
       for (const key in chartProperties) {
         if (chartProperties[key] !== 'yAxis' && !chartProperties[key].startsWith('xAxis')) {
@@ -564,8 +288,8 @@ export default {
       const yAxisField = Object.keys(chartProperties)[types.indexOf('yAxis')]
       const dataField = Object.keys(chartProperties)[types.indexOf('series')]
       //x轴数值去重，y轴去重
-      const xAxisList = this.setUnique(data.map(item => item[xAxisField]))
-      const yAxisList = this.setUnique(data.map(item => item[yAxisField]))
+      const xAxisList = uniq(data.map(item => item[xAxisField]))
+      const yAxisList = uniq(data.map(item => item[yAxisField]))
       analysisData["xAxis"] = xAxisList;
       analysisData["yAxis"] = yAxisList;
       for (const i in data) {
@@ -698,13 +422,6 @@ export default {
       analysisData['xAxis'] = axisList;
       analysisData['series'] = dataValue;
       return analysisData;
-    },
-    setUnique(arr) {
-      let newArr = [];
-      arr.forEach(item => {
-        return newArr.includes(item) ? '' : newArr.push(item);
-      });
-      return newArr;
     },
     setGroupBy(array, name) {
       const groups = {}
