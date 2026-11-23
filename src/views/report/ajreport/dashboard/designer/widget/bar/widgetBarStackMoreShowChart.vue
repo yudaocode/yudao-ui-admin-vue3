@@ -321,7 +321,8 @@ export default {
         show: optionsSetup.isShowLegend,
         left: optionsSetup.lateralPosition,
         //right: optionsSetup.lateralPosition,
-        top: optionsSetup.longitudinalPosition,
+        // 没保存纵向位置时放顶部（配置项默认值）；ECharts 6 默认主题会把图例放到底部压住图形
+        top: optionsSetup.longitudinalPosition || 'top',
         //bottom: optionsSetup.longitudinalPosition,
         orient: optionsSetup.layoutFront,
         textStyle: {

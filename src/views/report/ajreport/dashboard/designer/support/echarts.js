@@ -1,5 +1,5 @@
 /**
- * AJ 大屏自己的 ECharts 入口：在宿主 echarts/core 上按需注册大屏组件用到的图表、组件、渲染器、特性和 v5 兼容主题。
+ * AJ 大屏自己的 ECharts 入口：在宿主 echarts/core 上按需注册大屏组件用到的图表、组件、渲染器和特性；主题用 ECharts 6 默认主题，不再注册 v5 兼容主题。
  * 不改宿主 src/plugins/echarts。词云（echarts-wordcloud）不在这里静态导入，由词云组件动态引入。
  *
  * 用法：import { echarts } from '@/views/report/ajreport/dashboard/designer/support/echarts'
@@ -46,10 +46,6 @@ import {
 } from 'echarts/components'
 import { LegacyGridContainLabel, LabelLayout, UniversalTransition } from 'echarts/features'
 import { CanvasRenderer } from 'echarts/renderers'
-import { registerV5Theme } from './v5Theme'
-
-/** v5 兼容主题名：VChart 初始化时使用 */
-export const ECHARTS_THEME = 'v5'
 
 echarts.use([
   // 图表
@@ -94,8 +90,5 @@ echarts.use([
   // 渲染器
   CanvasRenderer
 ])
-
-// v5 兼容主题（echarts/theme/v5.js 是依赖全局 echarts 的 UMD，无法直接 import，见 v5Theme.js）
-registerV5Theme(echarts)
 
 export { echarts }

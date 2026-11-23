@@ -1,6 +1,6 @@
 <!--
  * @Descripttion: 替代 vue-echarts 的 <v-chart>（行为对齐 vue-echarts 6）
- *   - 用 AJ 自己的 echarts 入口（support/echarts.js）和 v5 兼容主题 init
+ *   - 用 AJ 自己的 echarts 入口（support/echarts.js）init；不传 theme 时用 ECharts 6 默认主题
  *   - ECharts 实例不放进响应式数据；this.$refs.xxx.chart 即实例，可直接 .on('click', ...)
  *   - option 引用变化时整体替换（notMerge），深层变化时合并
  *   - autoresize 基于 ResizeObserver
@@ -15,21 +15,15 @@
 
 <script>
 import { shallowRef, toRaw } from 'vue'
-import {
-  echarts,
-  ECHARTS_THEME
-} from '@/views/report/ajreport/dashboard/designer/support/echarts'
+import { echarts } from '@/views/report/ajreport/dashboard/designer/support/echarts'
 
 export default {
   name: 'VChart',
   props: {
     // ECharts 选项
     option: Object,
-    // 主题，默认 v5 兼容主题
-    theme: {
-      type: [Object, String],
-      default: ECHARTS_THEME
-    },
+    // 主题（可选）：主题名或主题对象；不传时用 ECharts 6 默认主题
+    theme: [Object, String],
     // echarts.init 的第三个参数
     initOptions: Object,
     // setOption 的第二个参数
