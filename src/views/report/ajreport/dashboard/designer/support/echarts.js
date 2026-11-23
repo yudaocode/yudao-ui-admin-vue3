@@ -44,7 +44,7 @@ import {
   CalendarComponent,
   AriaComponent
 } from 'echarts/components'
-import { LegacyGridContainLabel, LabelLayout, UniversalTransition } from 'echarts/features'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
 import { CanvasRenderer } from 'echarts/renderers'
 
 echarts.use([
@@ -83,8 +83,8 @@ echarts.use([
   AxisPointerComponent,
   CalendarComponent,
   AriaComponent,
-  // 特性：ECharts 6 下 grid.containLabel 需要它，布局才与 v5 一致
-  LegacyGridContainLabel,
+  // 特性。不再注册 LegacyGridContainLabel：echarts.use 是全局的，注册后宿主页面的 containLabel 会因「是否进过大屏」
+  // 而改走旧算法；大屏的 containLabel 改用 ECharts 6 原生布局
   LabelLayout,
   UniversalTransition,
   // 渲染器
