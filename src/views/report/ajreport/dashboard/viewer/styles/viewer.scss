@@ -1,0 +1,25 @@
+/* 大屏查看器样式：限定在查看器根类 .aj-dashboard-viewer 之下，不产生全局选择器 */
+.aj-dashboard-viewer {
+  /* 源的全局字体（assets/styles/index.scss 的 body）：查看器是无布局的独立页，宿主没有给它设置字体时西文和数字会退回衬线体 */
+  font-family:
+    'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial,
+    sans-serif;
+
+  &.layout {
+    width: 100%;
+    height: 100%;
+    text-align: center;
+  }
+
+  .bottom-text {
+    position: fixed;
+    bottom: 16px;
+    z-index: 9999;
+    width: 100%;
+    color: #a0a0a0;
+  }
+
+  .no-permission {
+    width: 100%;
+  }
+}

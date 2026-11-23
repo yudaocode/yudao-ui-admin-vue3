@@ -39,7 +39,7 @@
           <el-button
             link
             type="danger"
-            :disabled="!canEditTransform(item)"
+            :disabled="!canRemoveTransform(item)"
             @click="transforms.splice(index, 1)"
           >
             <Icon icon="ep:delete" />
@@ -48,12 +48,13 @@
       </div>
       <Icon icon="ep:right" class="mx-8px text-[var(--el-text-color-secondary)]" />
     </template>
-    <el-button type="success" plain @click="addTransform">
+    <el-button type="success" plain :disabled="chainLocked" @click="addTransform">
       <Icon icon="ep:plus" class="mr-5px" /> 新增转换
     </el-button>
   </div>
   <div v-if="!hasScript" class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
-    没有脚本权限（report:aj-data-set:script）：JS、Java 脚本只能查看，不能新增、修改、删除。
+    没有脚本权限（report:aj-data-set:script）：JS、Java
+    脚本只能查看，不能新增、修改、删除；含脚本的转换链也不能增删、调整与脚本之间的顺序。
   </div>
 
   <!-- 数据转换：JS / Java 脚本 -->
@@ -145,6 +146,7 @@ import {
   AJ_GROOVY_TRANSFORM_TEMPLATE,
   AJ_JS_TRANSFORM_TEMPLATE,
   AJ_PERMISSION,
+  AJ_SCRIPT_TRANSFORM_EDITOR,
   AJ_SCRIPT_TRANSFORM_TYPES,
   AJ_TRANSFORM_TYPE
 } from '../../utils/constants'
@@ -169,6 +171,13 @@ const isScriptTransform = (item: DataSetApi.AjDataSetTransformVO) =>
 
 /** 没有脚本权限时，已有的脚本转换不能改类型、改内容、删除 */
 const canEditTransform = (item: TransformRow) => hasScript.value || !isScriptTransform(item)
+
+/**
+ * 没有脚本权限时，转换链里有脚本转换就不能增删转换：dict 的增删会改变脚本的输入或输出，后端按脚本链变化拒绝。
+ * 只有 dict 的链不受限
+ */
+const chainLocked = computed(() => !hasScript.value && transforms.value.some(isScriptTransform))
+const canRemoveTransform = (item: TransformRow) => canEditTransform(item) && !chainLocked.value
 
 /** 没有脚本权限时不提供脚本类型；已有的脚本转换保留自己的类型以便显示 */
 const getTransformTypeOptions = (item: TransformRow) =>
@@ -199,7 +208,7 @@ const handleTransformTypeChange = (item: TransformRow) => {
   }
 }
 
-/** 排序：没有脚本权限时不移动脚本转换，避免脚本顺序与库里不一致 */
+/** 排序：没有脚本权限时不和脚本转换互换位置（会改变脚本链）；两个 dict 互换不影响脚本，允许 */
 const canMoveTransform = (index: number, offset: number) => {
   const target = index + offset
   if (target < 0 || target >= transforms.value.length) return false
@@ -230,13 +239,13 @@ const openTransformEditor = (item: TransformRow) => {
 
 const scriptDialogVisible = ref(false)
 const scriptEditorValue = ref('')
-// TODO @AI：类似 java javascript 这些，是不是走到 constants 里去引入噢？包括下面的 Java 脚本、JS 脚本这些噢；
-const scriptEditorLanguage = computed(() =>
-  editingTransform.value?.type === AJ_TRANSFORM_TYPE.GROOVY ? 'java' : 'javascript'
+const scriptEditor = computed(
+  () =>
+    AJ_SCRIPT_TRANSFORM_EDITOR[editingTransform.value?.type ?? ''] ??
+    AJ_SCRIPT_TRANSFORM_EDITOR[AJ_TRANSFORM_TYPE.JS]
 )
-const scriptDialogTitle = computed(() =>
-  editingTransform.value?.type === AJ_TRANSFORM_TYPE.GROOVY ? 'Java 脚本' : 'JS 脚本'
-)
+const scriptEditorLanguage = computed(() => scriptEditor.value.language)
+const scriptDialogTitle = computed(() => scriptEditor.value.title)
 const confirmScript = () => {
   if (editingTransform.value) editingTransform.value.transformScript = scriptEditorValue.value
   scriptDialogVisible.value = false
@@ -257,17 +266,29 @@ const dictRows = ref<DictField[]>([])
 const newDictItem = (): DictItem => ({ name: '', value: '' })
 const newDictField = (): DictField => ({ name: '', children: [newDictItem()] })
 
+const isPlainObject = (value: unknown): value is Record<string, any> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+
+/** 解析字典配置：根和字段的映射都必须是 JSON 对象，否则按空配置；空映射保留一行可编辑项 */
 const parseDict = (dictConfig: string | undefined): DictField[] => {
   if (!dictConfig) return [newDictField()]
   try {
-    const obj = JSON.parse(dictConfig) as Record<string, Record<string, any>>
-    const fields = Object.keys(obj).map((name) => ({
-      name,
-      children: Object.keys(obj[name] ?? {}).map((key) => ({
+    const obj = JSON.parse(dictConfig)
+    if (!isPlainObject(obj)) {
+      message.error('字典配置不是 JSON 对象，已按空配置打开')
+      return [newDictField()]
+    }
+    const fields = Object.keys(obj).map((name) => {
+      const valid = isPlainObject(obj[name])
+      if (!valid && obj[name] !== null)
+        message.error(`字段 ${name} 的映射不是 JSON 对象，已按空映射打开`)
+      const mapping = valid ? obj[name] : {}
+      const children = Object.keys(mapping).map((key) => ({
         name: key,
-        value: String(obj[name][key] ?? '')
+        value: String(mapping[key] ?? '')
       }))
-    }))
+      return { name, children: children.length ? children : [newDictItem()] }
+    })
     return fields.length ? fields : [newDictField()]
   } catch {
     message.error('字典配置不是合法的 JSON，已按空配置打开')
@@ -276,21 +297,25 @@ const parseDict = (dictConfig: string | undefined): DictField[] => {
 }
 
 const confirmDict = () => {
-  const result: Record<string, Record<string, string>> = {}
+  // 用无原型对象和 Set：toString、constructor、__proto__ 等都是合法的字段名、键，不能和 Object 原型上的属性混淆
+  const result: Record<string, Record<string, string>> = Object.create(null)
+  const names = new Set<string>()
   for (const field of dictRows.value) {
     const name = field.name.trim()
     if (!name) continue
-    if (name in result) {
+    if (names.has(name)) {
       message.error(`字段名重复：${name}`)
       return
     }
-    result[name] = {}
+    names.add(name)
+    const mapping: Record<string, string> = Object.create(null)
     for (const item of field.children) {
       if (item.name === '' && item.value === '') continue
-      result[name][item.name] = item.value
+      mapping[item.name] = item.value
     }
+    result[name] = mapping
   }
-  if (!Object.keys(result).length) {
+  if (!names.size) {
     message.error('请至少配置一个字段')
     return
   }

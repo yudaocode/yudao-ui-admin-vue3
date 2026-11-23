@@ -62,8 +62,8 @@ export interface AjDataSetByCodeVO {
   name: string
   description?: string
   type: string
-  setParamList?: string[]
-  dataSetParamDtoList?: Pick<
+  sampleFields?: string[]
+  dataSetParams?: Pick<
     AjDataSetParamVO,
     'name' | 'description' | 'type' | 'sampleValue' | 'required'
   >[]
@@ -71,6 +71,7 @@ export interface AjDataSetByCodeVO {
 
 /** 测试预览请求 */
 export interface AjDataSetTestReqVO {
+  id?: number // 修改已有数据集时传入：没有脚本权限、脚本未改动时也能测试预览
   type: string
   sourceCode?: string
   query?: string

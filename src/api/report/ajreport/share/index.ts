@@ -1,0 +1,72 @@
+import request from '@/config/axios'
+/** 分享记录 VO（管理端；4 位分享码 password 任何接口都不返回，只在创建响应里返回一次，分页里是 passwordEnabled） */
+export interface AjShareVO {
+  id?: number
+  code: string
+  validDays: number // 有效天数：0 永久；1、7、30 天
+  expireTime?: Date // 过期时间，永久有效为空
+  url: string // 分享链接；超过 100 字符时只存相对路径
+  reportCode: string
+  reportName: string
+  passwordEnabled: boolean // 是否设置了分享码
+  createTime?: Date
+  updateTime?: Date // 创建或最近一次延期
+}
+
+/** 分享分页查询条件 */
+export interface AjSharePageReqVO extends PageParam {
+  code?: string
+  reportCode?: string
+  reportName?: string
+  validDays?: number
+}
+
+/** 创建分享请求 */
+export interface AjShareCreateReqVO {
+  reportCode: string
+  validDays: number
+  urlPrefix: string // 链接前缀，后端拼上分享编码
+  passwordEnabled: boolean // 是否生成分享码
+}
+
+/** 创建分享响应 */
+export interface AjShareCreateRespVO {
+  code: string
+  url: string // 完整分享链接
+  password?: string // 4 位分享码，仅创建时返回一次，可能为空
+  expireTime?: Date // 过期时间，永久有效为空
+}
+
+/** 分享延期请求 */
+export interface AjShareDelayReqVO {
+  id: number
+  validDays: number // 延期的天数：1、7、30
+}
+
+// 创建分享（管理端）
+export const createShare = async (data: AjShareCreateReqVO) => {
+  return await request.post<AjShareCreateRespVO>({ url: '/report/aj/share/create', data })
+}
+
+// 查询分享分页
+export const getSharePage = async (params: AjSharePageReqVO) => {
+  return await request.get<PageResult<AjShareVO[]>>({ url: '/report/aj/share/page', params })
+}
+
+// 分享延期
+export const delayShare = async (data: AjShareDelayReqVO) => {
+  return await request.put<boolean>({ url: '/report/aj/share/delay', data })
+}
+
+// 删除分享
+export const deleteShare = async (id: number) => {
+  return await request.delete<boolean>({ url: '/report/aj/share/delete?id=' + id })
+}
+
+// 批量删除分享
+export const deleteShareList = async (ids: number[]) => {
+  return await request.delete<boolean>({
+    url: '/report/aj/share/delete-list',
+    params: { ids: ids.join(',') }
+  })
+}

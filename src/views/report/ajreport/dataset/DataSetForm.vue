@@ -45,6 +45,13 @@
         <el-form-item v-if="isSql" label="查询SQL" prop="query">
           <ScriptEditor v-model="formData.query" language="sql" height="220px" />
         </el-form-item>
+        <!-- HTTP：query 不是标准 JSON（AJ 的宽松写法）时按原文编辑 -->
+        <el-form-item v-else-if="formData.http.raw !== undefined" label="请求配置" prop="http.raw">
+          <el-input v-model="formData.http.raw" type="textarea" :rows="6" />
+          <div class="text-12px text-[var(--el-text-color-secondary)]">
+            AJ 的宽松 JSON 写法（如单引号、键不带引号），按原文保存，由后端按 AJ 解析
+          </div>
+        </el-form-item>
         <!-- HTTP：请求字段，保存时合成 query 的 JSON 字符串 -->
         <template v-else>
           <el-form-item label="请求路径" prop="http.apiUrl">
@@ -127,6 +134,7 @@ interface HttpConfig {
   method: string
   header: string
   body: string
+  raw?: string // 原文：query 不是标准 JSON 对象（AJ 的宽松写法）时按原文编辑、保存，不拆字段
 }
 
 const HTTP_HEADER_PLACEHOLDER = 'JSON，如 {"Content-Type":"application/json"}'
@@ -137,6 +145,54 @@ const createHttpConfig = (): HttpConfig => ({
   header: DEFAULT_HTTP_HEADER,
   body: ''
 })
+/** HTTP 请求字段转成可编辑的文本：AJ 的 header、body 可能存成 JSON 对象；null、缺失时用默认值 */
+const toHttpText = (value: unknown, defaultValue = ''): string => {
+  if (value === null || value === undefined) return defaultValue
+  return typeof value === 'string' ? value : JSON.stringify(value)
+}
+/** 请求方式同后端执行时的口径：去空格、转大写；为空时用 GET */
+const normalizeHttpMethod = (value: unknown): string =>
+  toHttpText(value).trim().toUpperCase() || 'GET'
+/** 是否标准 JSON 对象的文本 */
+const isJsonObjectText = (text: string): boolean => {
+  try {
+    const value = JSON.parse(text)
+    return value !== null && typeof value === 'object' && !Array.isArray(value)
+  } catch {
+    return false
+  }
+}
+/**
+ * 解析 HTTP 数据集的 query，拆到各字段编辑。
+ * 后端同 AJ 用 fastjson 宽松解析（单引号、键不带引号等也合法），前端只认标准 JSON：
+ * 解析不了或根不是对象时不拆字段，保留原文按原文编辑、保存，避免改名等操作把 query 清空。
+ * 请求头字符串同理：AJ 的宽松写法、未加引号的参数占位符（如 {"X-Num":${num}}，后端先替换参数再解析）
+ * 不是标准 JSON 对象时，也按原文编辑，不拆字段
+ */
+const parseHttpConfig = (query?: string): HttpConfig => {
+  if (!query || !query.trim()) return { ...createHttpConfig(), header: '' }
+  let config: unknown
+  try {
+    config = JSON.parse(query)
+  } catch {
+    config = undefined
+  }
+  if (config === null || typeof config !== 'object' || Array.isArray(config)) {
+    message.warning('HTTP 请求配置不是标准 JSON 对象，按原文编辑')
+    return { ...createHttpConfig(), raw: query }
+  }
+  const { apiUrl, method, header, body } = config as Record<string, unknown>
+  if (typeof header === 'string' && header.trim() && !isJsonObjectText(header)) {
+    message.warning('HTTP 请求头不是标准 JSON 对象，按原文编辑')
+    return { ...createHttpConfig(), raw: query }
+  }
+  return {
+    apiUrl: toHttpText(apiUrl),
+    method: normalizeHttpMethod(method),
+    header: toHttpText(header),
+    body: toHttpText(body)
+  }
+}
 const createFormData = () => ({
   id: undefined as number | undefined,
   code: '',
@@ -162,15 +218,18 @@ const transforms = ref<TransformRow[]>([])
 
 const isSql = computed(() => formData.value.type === AJ_DATA_SET_TYPE.SQL)
 
-const validateHttpHeader = (_rule: any, value: string, callback: (error?: Error) => void) => {
-  if (!value || !value.trim()) return callback()
+/** 请求头：标准 JSON 须是对象；不是标准 JSON 但形如 {…} 的（AJ 宽松写法、参数占位符）放行，由后端替换参数后按 AJ 解析 */
+const validateHttpHeader = (_rule: any, value: unknown, callback: (error?: Error) => void) => {
+  if (typeof value !== 'string' || !value.trim()) return callback()
+  const text = value.trim()
   try {
-    const header = JSON.parse(value)
+    const header = JSON.parse(text)
     if (header === null || typeof header !== 'object' || Array.isArray(header)) {
       return callback(new Error('请求头必须是 JSON 对象'))
     }
     callback()
   } catch {
+    if (text.startsWith('{') && text.endsWith('}')) return callback()
     callback(new Error('请求头不是合法的 JSON'))
   }
 }
@@ -191,6 +250,10 @@ const formRules = reactive({
     { max: 2048, message: '不超过2048个字符', trigger: 'blur' }
   ],
   'http.apiUrl': [{ required: true, whitespace: true, message: '请求路径必填', trigger: 'blur' }],
+  'http.raw': [
+    { required: true, whitespace: true, message: '请求配置必填', trigger: 'blur' },
+    { max: 2048, message: '不超过2048个字符', trigger: 'blur' }
+  ],
   'http.header': [{ validator: validateHttpHeader, trigger: 'blur' }]
 })
 
@@ -200,6 +263,7 @@ const resetForm = () => {
   params.value = []
   transforms.value = []
   activeTab.value = 'params'
+  testing.value = false
   testResult.value = []
   testPassed.value = false
   formRef.value?.clearValidate()
@@ -236,14 +300,7 @@ const nextKey = () => ++rowKey
 const fillForm = (data: DataSetApi.AjDataSetVO) => {
   // HTTP 类型的 query 是请求配置 JSON，拆到 http 字段编辑
   const isHttp = data.type === AJ_DATA_SET_TYPE.HTTP
-  let http = createHttpConfig()
-  if (isHttp) {
-    try {
-      http = { ...http, ...JSON.parse(data.query || '{}') }
-    } catch {
-      message.error('HTTP 请求配置不是合法的 JSON')
-    }
-  }
+  const http = isHttp ? parseHttpConfig(data.query) : createHttpConfig()
   formData.value = {
     ...createFormData(),
     ...data,
@@ -252,12 +309,8 @@ const fillForm = (data: DataSetApi.AjDataSetVO) => {
     query: isHttp ? '' : (data.query ?? ''),
     http
   }
-  // TODO @AI：这里的赋值，可以简化么？
   params.value = (data.params ?? []).map((item) => ({
     ...item,
-    description: item.description ?? '',
-    type: item.type ?? '',
-    sampleValue: item.sampleValue ?? '',
     validationScript: item.validationScript ?? '',
     required: item.required === true,
     nameLocked: AJ_PAGE_PARAM_NAMES.includes(item.name)
@@ -274,11 +327,17 @@ const testing = ref(false)
 const testPassed = ref(false) // 测试是否通过；配置有任何修改即失效
 const testResult = ref<any>([])
 
-/** HTTP 类型把请求字段合成 query 的 JSON 字符串 */
+/** HTTP 类型把请求字段合成 query 的 JSON 字符串；按原文编辑时原样提交，由后端按 AJ 宽松解析 */
 const buildQuery = () => {
   if (isSql.value) return formData.value.query
-  const { apiUrl, method, header, body } = formData.value.http
-  return JSON.stringify({ apiUrl: apiUrl.trim(), method, header: header.trim(), body })
+  const { apiUrl, method, header, body, raw } = formData.value.http
+  if (raw !== undefined) return raw
+  return JSON.stringify({
+    apiUrl: toHttpText(apiUrl).trim(),
+    method: normalizeHttpMethod(method),
+    header: toHttpText(header).trim(),
+    body: toHttpText(body)
+  })
 }
 
 // 结果样例长度上限，同后端 AjDataSetSaveReqVO.SAMPLE_RESULT_MAX_LENGTH（sample_result 是 text 列）
@@ -317,36 +376,28 @@ const buildSampleResult = (): string => {
   )
 }
 
+// 提交时去掉前端字段（nameLocked、key）和回填带来的 sort：顺序以列表为准，保存时按提交顺序重新编号
 const buildParams = (): DataSetApi.AjDataSetParamVO[] =>
-  // TODO @AI：这里的赋值，可以简化么？
-  params.value.map((row) => ({
-    id: row.id,
+  params.value.map(({ nameLocked: _nameLocked, sort: _sort, ...row }) => ({
+    ...row,
     name: row.name.trim(),
-    description: row.description,
-    type: row.type,
-    sampleValue: row.sampleValue,
-    required: row.required,
     validationScript: row.validationScript ?? ''
   }))
 
-// TODO @AI：这里的赋值，可以简化么？
 const buildTransforms = (): DataSetApi.AjDataSetTransformVO[] =>
-  transforms.value.map((row) => ({
-    id: row.id,
-    type: row.type,
-    transformScript: row.transformScript
-  }))
+  transforms.value.map(({ key: _key, sort: _sort, ...row }) => row)
+
+/** 取数相关的请求字段：测试预览、保存共用；HTTP 类型不带数据源 */
+const buildQueryReq = () => ({
+  sourceCode: isSql.value ? formData.value.sourceCode : undefined,
+  query: buildQuery(),
+  params: buildParams(),
+  transforms: buildTransforms()
+})
 
 // 影响取数结果的配置有任何修改，测试结果失效，需要重新测试预览
 watch(
-  () =>
-    JSON.stringify([
-      formData.value.type,
-      formData.value.sourceCode,
-      buildQuery(),
-      buildParams(),
-      buildTransforms()
-    ]),
+  () => JSON.stringify([formData.value.type, buildQueryReq()]),
   () => {
     testPassed.value = false
   }
@@ -401,13 +452,10 @@ const runTest = async () => {
   }
   testing.value = true
   try {
-    // TODO @AI：这里的赋值，可以简化么？
     const data = await DataSetApi.testDataSet({
+      id: formData.value.id, // 修改时带上编号：没有脚本权限的人在脚本未改动时也能测试
       type: formData.value.type,
-      sourceCode: isSql.value ? formData.value.sourceCode : undefined,
-      query: buildQuery(),
-      params: buildParams(),
-      transforms: buildTransforms()
+      ...buildQueryReq()
     })
     testResult.value = data.list
     // 等配置失效监听跑完再标记通过，避免被同一轮更新清掉
@@ -436,15 +484,11 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     const { http: _http, ...form } = formData.value // http 已合成到 query，不单独提交
-    // TODO @AI：这里的赋值，可以简化么？
     const data: DataSetApi.AjDataSetVO = {
       ...form,
+      ...buildQueryReq(),
       name: form.name.trim(),
-      sourceCode: isSql.value ? form.sourceCode : undefined,
-      query: buildQuery(),
-      sampleResult: buildSampleResult(),
-      params: buildParams(),
-      transforms: buildTransforms()
+      sampleResult: buildSampleResult()
     }
     if (formType.value === 'create') {
       await DataSetApi.createDataSet(data)

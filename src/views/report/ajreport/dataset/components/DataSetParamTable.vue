@@ -7,7 +7,11 @@
     <el-table-column label="序号" type="index" align="center" width="60" />
     <el-table-column label="参数名" align="center" min-width="130">
       <template #default="{ row }">
-        <el-input v-model="row.name" :disabled="row.nameLocked" maxlength="50" />
+        <el-input
+          v-model="row.name"
+          :disabled="row.nameLocked || isRuleLocked(row)"
+          maxlength="50"
+        />
       </template>
     </el-table-column>
     <el-table-column label="描述" align="center" min-width="130">
@@ -59,8 +63,15 @@
       </template>
     </el-table-column>
     <el-table-column label="操作" align="center" width="90">
-      <template #default="{ $index }">
-        <el-button link type="danger" @click="params.splice($index, 1)">删除</el-button>
+      <template #default="{ row, $index }">
+        <el-button
+          link
+          type="danger"
+          :disabled="isRuleLocked(row)"
+          @click="params.splice($index, 1)"
+        >
+          删除
+        </el-button>
       </template>
     </el-table-column>
   </el-table>
@@ -116,6 +127,9 @@ const message = useMessage() // 消息弹窗
 /** 有脚本权限才能新增、修改 JS 校验规则 */
 const hasScript = computed(() => checkPermi([AJ_PERMISSION.DATA_SET_SCRIPT]))
 
+/** 没有脚本权限时，带校验规则的参数不能改名、删除：后端按「参数名 + 规则」比对脚本，改了保存会被拒 */
+const isRuleLocked = (row: ParamRow) => !hasScript.value && !!row.validationScript?.trim()
+
 const addParam = () => {
   params.value.push({
     name: '',
@@ -156,21 +170,17 @@ const verifyRule = async (row: ParamRow, validationScript: string | undefined) =
     return
   }
   // 同源：整行参数提交，脚本里可以读 data.sampleItem、data.paramName 等
+  const { id: _id, nameLocked: _nameLocked, ...param } = row
   const result = await DataSetApi.verifyDataSetParam({
-    // TODO @AI：可以减少 row 这样赋值么？其它地方也是，尽量 ..row 或者啥的呀。
+    ...param,
     setCode: props.setCode,
-    name: row.name,
-    description: row.description,
-    type: row.type,
-    sampleValue: row.sampleValue,
-    required: row.required,
-    validationScript,
-    sort: row.sort
+    validationScript
   })
-  if (result) {
-    message.success('返回结果：' + result)
-  } else {
+  // 同后端取数：只有 false、null 算不通过；空串等其他返回值是替换后的参数值，算通过
+  if (result === false || result === null || result === undefined) {
     message.warning('当前示例值校验不通过')
+  } else {
+    message.success('返回结果：' + result)
   }
 }
 </script>

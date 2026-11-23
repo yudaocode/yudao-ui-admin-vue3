@@ -1,0 +1,557 @@
+/*
+ * 大屏设计器、查看器用到的 iconfont 图标（源 assets/iconfont、assets/iconfont2）。
+ * 由 output/ajreport-p1/tools/gen-iconfont.mjs 生成，勿手改；类名与源一致，只是限定在根类下、字体改名避免覆盖。
+ * 图标类名是第三方图标库生成的，不符合 kebab-case 约定。
+ */
+/* stylelint-disable selector-class-pattern */
+@font-face {
+  font-family: 'ajreport-iconfont';
+  src:
+    url('../assets/iconfont/iconfont.woff2') format('woff2'),
+    url('../assets/iconfont/iconfont.woff') format('woff'),
+    url('../assets/iconfont/iconfont.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'ajreport-iconfont2';
+  src:
+    url('../assets/iconfont2/iconfont.woff2') format('woff2'),
+    url('../assets/iconfont2/iconfont.woff') format('woff'),
+    url('../assets/iconfont2/iconfont.ttf') format('truetype');
+}
+
+.aj-dashboard-designer,
+.aj-dashboard-viewer {
+  .iconfont {
+    font-family: 'ajreport-iconfont' !important;
+    font-size: 16px;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .iconjindutiao::before {
+    content: '\e651';
+  }
+
+  .icondanhangshurukuang::before {
+    content: '\e692';
+  }
+
+  .iconxialakuang1::before {
+    content: '\e611';
+  }
+
+  .iconshijianshaixuan::before {
+    content: '\e64e';
+  }
+
+  .iconleidatu::before {
+    content: '\e640';
+  }
+
+  .iconrelitu::before {
+    content: '\e683';
+  }
+
+  .iconhuifubeifen::before {
+    content: '\e60d';
+  }
+
+  .iconundo::before {
+    content: '\e60e';
+  }
+
+  .iconciyuntu::before {
+    content: '\e7af';
+  }
+
+  .icondaochu::before {
+    content: '\e618';
+  }
+
+  .icondaoru::before {
+    content: '\e608';
+  }
+
+  .iconduibitupu::before {
+    content: '\e9ca';
+  }
+
+  .iconzhexian::before {
+    content: '\e635';
+  }
+
+  .iconbianzu23::before {
+    content: '\e621';
+  }
+
+  .iconduidietu::before {
+    content: '\e61f';
+  }
+
+  .iconfill_folder::before {
+    content: '\e645';
+  }
+
+  .iconzidianxiang::before {
+    content: '\e7df';
+  }
+
+  .iconAPIwangguan::before {
+    content: '\e66b';
+  }
+
+  .icondatabase::before {
+    content: '\e7b6';
+  }
+
+  .iconbaifenbi::before {
+    content: '\e616';
+  }
+
+  .iconfolder-o::before {
+    content: '\e70f';
+  }
+
+  .iconjinlingyingcaiwangtubiao01::before {
+    content: '\e724';
+  }
+
+  .iconleft-copy::before {
+    content: '\e6af';
+  }
+
+  .iconfuzhi1::before {
+    content: '\e626';
+  }
+
+  .iconbiaoge::before {
+    content: '\e625';
+  }
+
+  .icongexingzhuangban::before {
+    content: '\e646';
+  }
+
+  .iconyibiaopan-chaobiao::before {
+    content: '\e72e';
+  }
+
+  .iconnandinggeermeiguitu::before {
+    content: '\e851';
+  }
+
+  .iconzhankai::before {
+    content: '\e631';
+  }
+
+  .iconexcel::before {
+    content: '\e650';
+  }
+
+  .iconbaocun::before {
+    content: '\e737';
+  }
+
+  .iconguanbi::before {
+    content: '\e6c5';
+  }
+
+  .iconpdf::before {
+    content: '\e614';
+  }
+
+  .iconfuzhi::before {
+    content: '\e61e';
+  }
+
+  .icon020kongxinbingtu::before {
+    content: '\e78c';
+  }
+
+  .iconshijian::before {
+    content: '\e662';
+  }
+
+  .iconsave::before {
+    content: '\e6f6';
+  }
+
+  .icontupian::before {
+    content: '\e612';
+  }
+
+  .iconzhuzhuangtu::before {
+    content: '\e691';
+  }
+
+  .iconchaolianjie::before {
+    content: '\e65f';
+  }
+
+  .iconziyuan::before {
+    content: '\e605';
+  }
+
+  .iconshipin::before {
+    content: '\ecc1';
+  }
+
+  .iconkuangjia::before {
+    content: '\e66a';
+  }
+
+  .iconyulan::before {
+    content: '\e728';
+  }
+
+  .iconhengxiangwenzi::before {
+    content: '\e601';
+  }
+
+  .iconicon_tubiao_bingtu::before {
+    content: '\e602';
+  }
+
+  .iconloudoutu::before {
+    content: '\e6d5';
+  }
+
+  .icontubiaozhexiantu::before {
+    content: '\e630';
+  }
+
+  .iconzhuxiantu::before {
+    content: '\e607';
+  }
+
+  .icontupian1::before {
+    content: '\e81d';
+  }
+
+  .iconyibiaopan::before {
+    content: '\e706';
+  }
+
+  .icon1::before {
+    content: '\e63b';
+  }
+
+  .iconxiazai::before {
+    content: '\e639';
+  }
+
+  .icon11-04::before {
+    content: '\e784';
+  }
+
+  .iconyouxiang::before {
+    content: '\e769';
+  }
+
+  .iconbangdingshouji::before {
+    content: '\e64d';
+  }
+
+  .iconshouji::before {
+    content: '\e854';
+  }
+
+  .icon52-shouji::before {
+    content: '\e871';
+  }
+
+  .iconhome::before {
+    content: '\e610';
+  }
+
+  .iconhome2::before {
+    content: '\e61a';
+  }
+
+  .iconKafka::before {
+    content: '\e65a';
+  }
+
+  .iconshujujieruKafkajiqun::before {
+    content: '\e64f';
+  }
+
+  .iconkafka::before {
+    content: '\e6f2';
+  }
+
+  .iconelasticsearch-Elasticsearch::before {
+    content: '\e853';
+  }
+
+  .iconapachekafka::before {
+    content: '\eb3f';
+  }
+
+  .iconelasticsearch::before {
+    content: '\eb85';
+  }
+
+  .iconwentifankui::before {
+    content: '\e8d1';
+  }
+
+  .iconwentifankui1::before {
+    content: '\e70e';
+  }
+
+  .iconwentifankui2::before {
+    content: '\e643';
+  }
+
+  .iconalikafkaxiaoxiduilieKafka::before {
+    content: '\e8a4';
+  }
+
+  .iconxiangmuchaxun-chakanshebei::before {
+    content: '\e682';
+  }
+
+  .iconelasticsearchElasticsearch::before {
+    content: '\e6a1';
+  }
+
+  .icon511tongji_shutu::before {
+    content: '\e64a';
+  }
+
+  .iconfenxiang1::before {
+    content: '\e615';
+  }
+
+  .iconfenxiang2::before {
+    content: '\e60f';
+  }
+
+  .iconfenxiang_2::before {
+    content: '\e600';
+  }
+
+  .iconNMStubiao-::before {
+    content: '\e628';
+  }
+
+  .iconwanchenganquanshijian::before {
+    content: '\e68a';
+  }
+
+  .iconeventbridgexiaoxishijianzongxian::before {
+    content: '\e74d';
+  }
+
+  .iconshu::before {
+    content: '\e629';
+  }
+
+  .iconshebeiguanji::before {
+    content: '\e61d';
+  }
+
+  .iconhaofangtuo400iconfontduanxin::before {
+    content: '\e6d8';
+  }
+
+  .iconnavicon-ywcs::before {
+    content: '\e661';
+  }
+
+  .iconliebiao::before {
+    content: '\e660';
+  }
+
+  .iconbianji::before {
+    content: '\e60c';
+  }
+
+  .iconyoujian::before {
+    content: '\e63a';
+  }
+
+  .iconshejiaodingding::before {
+    content: '\e678';
+  }
+
+  .iconzidianguanli::before {
+    content: '\e624';
+  }
+
+  .icontubiao::before {
+    content: '\e73f';
+  }
+
+  .icondingding::before {
+    content: '\e690';
+  }
+
+  .iconduanxin::before {
+    content: '\e603';
+  }
+
+  .icondirectmailyoujiantuisong::before {
+    content: '\e714';
+  }
+
+  .iconshebeisheshi::before {
+    content: '\e61c';
+  }
+
+  .icontongzhi::before {
+    content: '\e606';
+  }
+
+  .iconrizhi::before {
+    content: '\e663';
+  }
+
+  .iconchufaqipeizhi-hui::before {
+    content: '\e689';
+  }
+
+  .iconvcsshijuejisuanfuwu::before {
+    content: '\e759';
+  }
+
+  .iconbar_icon_shebei::before {
+    content: '\e60a';
+  }
+
+  .iconuser-before::before {
+    content: '\e617';
+  }
+
+  .iconkemuweihutubiao::before {
+    content: '\e60b';
+  }
+
+  .iconaccounting-subjects::before {
+    content: '\e677';
+  }
+
+  .iconRectangleCopy::before {
+    content: '\e6dd';
+  }
+
+  .iconchengbenshujuguanli::before {
+    content: '\e6c7';
+  }
+
+  .iconjibenshuju::before {
+    content: '\e71d';
+  }
+
+  .iconB-shengshiqu::before {
+    content: '\e72d';
+  }
+
+  .iconzuzhijigou::before {
+    content: '\e66e';
+  }
+
+  .iconanniu::before {
+    content: '\e8c5';
+  }
+
+  .iconcaidan2::before {
+    content: '\e61b';
+  }
+
+  .iconwenhao::before {
+    content: '\e67f';
+  }
+
+  .iconlajitong::before {
+    content: '\e636';
+  }
+
+  .iconzhongzhimima::before {
+    content: '\e620';
+  }
+
+  .iconshezhi::before {
+    content: '\e68f';
+  }
+
+  .iconzhongzhuan::before {
+    content: '\e69b';
+  }
+
+  .iconadd::before {
+    content: '\e6b9';
+  }
+
+  .iconminus::before {
+    content: '\e6ba';
+  }
+
+  .iconpassword::before {
+    content: '\e622';
+  }
+
+  .iconyonghu::before {
+    content: '\e604';
+  }
+
+  .iconquanxian::before {
+    content: '\e633';
+  }
+
+  .iconjiaose1::before {
+    content: '\e64c';
+  }
+
+  .iconzidian::before {
+    content: '\e716';
+  }
+
+  .iconcssz::before {
+    content: '\e672';
+  }
+
+  .iconbianji1::before {
+    content: '\e642';
+  }
+
+  .icondfzq-::before {
+    content: '\e609';
+  }
+
+  .iconfenxiang::before {
+    content: '\e641';
+  }
+
+  .iconshouquan1::before {
+    content: '\e634';
+  }
+
+  .iconjiantou::before {
+    content: '\e653';
+  }
+
+  .iconjiantou-copy-copy::before {
+    content: '\e654';
+  }
+
+  /* 只存在于第二套字体里的图标 */
+  .iconfont.icon-24gf-chartScatter {
+    font-family: 'ajreport-iconfont2' !important;
+  }
+
+  .icon-24gf-chartScatter::before {
+    content: '\e849';
+  }
+
+  .iconfont.icon-ditu1 {
+    font-family: 'ajreport-iconfont2' !important;
+  }
+
+  .icon-ditu1::before {
+    content: '\e627';
+  }
+}
