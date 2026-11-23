@@ -8,65 +8,37 @@
     />
   </div>
 </template>
-<script>
-// TODO @AI：优化代码；
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V2 改成 <script setup>，objToOne 直接用 support/widgetMixin.js 导出的纯函数；图片地址、圆角、透明度和旋转动画不变
 // TODO @AI：uncoss
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
+import { objToOne } from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 
-export default {
-  name: 'WidgetImage',
-  components: {},
-  mixins: [widgetMixin],
-  props: {
-    value: Object,
-    ispreview: Boolean
-  },
-  data() {
-    return {
-      options: {}
-    }
-  },
-  computed: {
-    transStyle() {
-      return this.objToOne(this.options)
-    },
-    styleColor() {
-      return {
-        position: this.ispreview ? 'absolute' : 'static',
-        background: this.transStyle.background,
-        'text-align': this.transStyle.textAlign,
-        width: this.transStyle.width + 'px',
-        height: this.transStyle.height + 'px',
-        left: this.transStyle.left + 'px',
-        top: this.transStyle.top + 'px',
-        right: this.transStyle.right + 'px'
-      }
-    },
-    imgStyle() {
-      return {
-        imageAdress: this.transStyle.imageAdress,
-        'border-radius': this.transStyle.borderRadius + 'px',
-        opacity: this.transStyle.transparency / 100,
-        animation: this.transStyle.startRotate
-          ? 'ajreport-turn ' + (101 - this.transStyle.rotationSpeed) / 10 + 's linear infinite'
-          : 'none'
-      }
-    }
-  },
-  watch: {
-    value: {
-      handler(val) {
-        this.options = val
-      },
-      deep: true
-    }
-  },
-  created() {
-    this.options = this.value
-  },
-  mounted() {},
-  methods: {}
-}
+defineOptions({ name: 'WidgetImage' })
+
+const props = defineProps({
+  value: Object,
+  ispreview: Boolean
+})
+
+const transStyle = computed(() => objToOne(props.value))
+const styleColor = computed(() => ({
+  position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
+  background: transStyle.value.background,
+  'text-align': transStyle.value.textAlign,
+  width: transStyle.value.width + 'px',
+  height: transStyle.value.height + 'px',
+  left: transStyle.value.left + 'px',
+  top: transStyle.value.top + 'px',
+  right: transStyle.value.right + 'px'
+}))
+const imgStyle = computed(() => ({
+  imageAdress: transStyle.value.imageAdress,
+  'border-radius': transStyle.value.borderRadius + 'px',
+  opacity: transStyle.value.transparency / 100,
+  animation: transStyle.value.startRotate
+    ? 'ajreport-turn ' + (101 - transStyle.value.rotationSpeed) / 10 + 's linear infinite'
+    : 'none'
+}))
 </script>
 
 <style scoped lang="scss">

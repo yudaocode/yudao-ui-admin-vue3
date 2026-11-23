@@ -13,7 +13,7 @@
     <div v-if="selectorMode !== 'none'" class="hd" :class="'hd-' + selectorMode">
       <ul>
         <li
-          v-for="(src, index) in slides"
+          v-for="(_src, index) in slides"
           :key="index"
           :class="current === index ? 'on' : ''"
           @click="goTo(index)"
@@ -27,8 +27,8 @@
     <a class="next" :class="{ vertical: isVertical }" href="#" @click.prevent="next"></a>
   </div>
 </template>
-<script>
-// TODO @AI：优化代码；
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V2 改成 <script setup>；图片列表、方向、选择器、轮播时间、无缝循环、悬停暂停和卸载清理不变
 // TODO @AI：uncoss
 import {
   SLIDER_IMAGE_COUNT,
@@ -36,188 +36,159 @@ import {
   SLIDER_DEFAULT_INTERVAL
 } from '@/views/report/ajreport/dashboard/designer/tools/configure/texts/widget-slider'
 
-export default {
-  name: 'WidgetSlider',
-  components: {},
-  props: {
-    value: Object,
-    ispreview: Boolean
-  },
-  data() {
+defineOptions({ name: 'WidgetSlider' })
+
+const props = defineProps({
+  value: Object,
+  ispreview: Boolean
+})
+
+const list = ref<HTMLElement>()
+const pos = ref(0) // 当前 ul 的位置（循环时 pos === slides.length 表示末尾的第 0 张副本）
+const animating = ref(true)
+const hover = ref(false)
+let timer: ReturnType<typeof setInterval> | null = null
+let snapTimer: ReturnType<typeof setTimeout> | undefined
+
+const setup = computed(() => (props.value && props.value.setup) || {})
+const position = computed(() => (props.value && props.value.position) || {})
+// 图片列表：按槽位顺序取非空地址；全部为空时回退到本地默认图
+const slides = computed(() => {
+  const result: string[] = []
+  for (let i = 1; i <= SLIDER_IMAGE_COUNT; i++) {
+    const src = setup.value['image' + i]
+    if (typeof src === 'string' && src.trim()) result.push(src.trim())
+  }
+  return result.length ? result : SLIDER_DEFAULT_IMAGES
+})
+const slidesKey = computed(() => slides.value.join('|'))
+const isVertical = computed(() => setup.value.tabDirection === 'vertical')
+const selectorMode = computed(() => {
+  const mode = setup.value.tabSelector
+  return mode === 'dot' || mode === 'none' ? mode : 'number'
+})
+// 自动切换间隔（毫秒），最小 500
+const interTime = computed(() => {
+  const t = Number(setup.value.tabTime)
+  return Number.isFinite(t) && t > 0 ? Math.max(500, t) : SLIDER_DEFAULT_INTERVAL
+})
+// 切换动画时长（毫秒）
+const delayTime = computed(() => Math.min(500, interTime.value / 2))
+const isLoop = true // 源的 effect: leftLoop，垂直时为 topLoop
+const boxStyle = computed(() => {
+  const p = position.value
+  return {
+    position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
+    left: (Number(p.left) || 0) + 'px',
+    top: (Number(p.top) || 0) + 'px',
+    width: (Number(p.width) || 450) + 'px',
+    height: (Number(p.height) || 230) + 'px',
+    display: setup.value.hideLayer ? 'none' : 'block'
+  }
+})
+// 循环时末尾追加第 0 张的副本，滚到副本后无动画跳回开头，实现无缝循环
+const renderSlides = computed(() =>
+  isLoop && slides.value.length > 1 ? slides.value.concat(slides.value[0]) : slides.value
+)
+const current = computed(() => (slides.value.length ? pos.value % slides.value.length : 0))
+const ulStyle = computed(() => {
+  const count = renderSlides.value.length || 1
+  const transition = animating.value ? `transform ${delayTime.value}ms ease` : 'none'
+  if (isVertical.value) {
     return {
-      pos: 0, // 当前 ul 的位置（循环时 pos === slides.length 表示末尾的第 0 张副本）
-      animating: true,
-      hover: false,
-      timer: null,
-      snapTimer: null
-    }
-  },
-  computed: {
-    setup() {
-      return (this.value && this.value.setup) || {}
-    },
-    position() {
-      return (this.value && this.value.position) || {}
-    },
-    // 图片列表：按槽位顺序取非空地址；全部为空时回退到本地默认图
-    slides() {
-      const list = []
-      for (let i = 1; i <= SLIDER_IMAGE_COUNT; i++) {
-        const src = this.setup['image' + i]
-        if (typeof src === 'string' && src.trim()) list.push(src.trim())
-      }
-      return list.length ? list : SLIDER_DEFAULT_IMAGES
-    },
-    slidesKey() {
-      return this.slides.join('|')
-    },
-    isVertical() {
-      return this.setup.tabDirection === 'vertical'
-    },
-    selectorMode() {
-      const mode = this.setup.tabSelector
-      return mode === 'dot' || mode === 'none' ? mode : 'number'
-    },
-    // 自动切换间隔（毫秒），最小 500
-    interTime() {
-      const t = Number(this.setup.tabTime)
-      return Number.isFinite(t) && t > 0 ? Math.max(500, t) : SLIDER_DEFAULT_INTERVAL
-    },
-    // 切换动画时长（毫秒）
-    delayTime() {
-      return Math.min(500, this.interTime / 2)
-    },
-    isLoop() {
-      return true // 源的 effect: leftLoop，垂直时为 topLoop
-    },
-    boxStyle() {
-      const p = this.position
-      return {
-        position: this.ispreview ? 'absolute' : 'static',
-        left: (Number(p.left) || 0) + 'px',
-        top: (Number(p.top) || 0) + 'px',
-        width: (Number(p.width) || 450) + 'px',
-        height: (Number(p.height) || 230) + 'px',
-        display: this.setup.hideLayer ? 'none' : 'block'
-      }
-    },
-    // 循环时末尾追加第 0 张的副本，滚到副本后无动画跳回开头，实现无缝循环
-    renderSlides() {
-      return this.isLoop && this.slides.length > 1
-        ? this.slides.concat(this.slides[0])
-        : this.slides
-    },
-    current() {
-      return this.slides.length ? this.pos % this.slides.length : 0
-    },
-    ulStyle() {
-      const count = this.renderSlides.length || 1
-      const transition = this.animating ? `transform ${this.delayTime}ms ease` : 'none'
-      if (this.isVertical) {
-        return {
-          width: '100%',
-          height: `${count * 100}%`,
-          flexDirection: 'column',
-          transform: `translateY(${(-this.pos * 100) / count}%)`,
-          transition
-        }
-      }
-      return {
-        width: `${count * 100}%`,
-        height: '100%',
-        transform: `translateX(${(-this.pos * 100) / count}%)`,
-        transition
-      }
-    },
-    liStyle() {
-      const size = `${100 / (this.renderSlides.length || 1)}%`
-      return this.isVertical ? { width: '100%', height: size } : { width: size, height: '100%' }
-    }
-  },
-  watch: {
-    // 配置变化（图片列表、方向、轮播时间）：回到第一张并按新参数重新计时
-    slidesKey() {
-      this.reset()
-    },
-    isVertical() {
-      this.reset()
-    },
-    interTime() {
-      this.startAuto()
-    }
-  },
-  mounted() {
-    this.startAuto()
-  },
-  beforeUnmount() {
-    this.stopAuto()
-    clearTimeout(this.snapTimer)
-  },
-  methods: {
-    startAuto() {
-      this.stopAuto()
-      if (this.slides.length < 2) return
-      this.timer = setInterval(() => {
-        if (!this.hover) this.next()
-      }, this.interTime)
-    },
-    stopAuto() {
-      clearInterval(this.timer)
-      this.timer = null
-    },
-    async reset() {
-      this.stopAuto()
-      clearTimeout(this.snapTimer)
-      await this.jump(0)
-      this.startAuto()
-    },
-    go(pos) {
-      clearTimeout(this.snapTimer)
-      this.animating = true
-      this.pos = pos
-      // 滚到了末尾的副本：动画结束后无动画地跳回第 0 张
-      if (this.isLoop && pos >= this.slides.length) {
-        this.snapTimer = setTimeout(() => this.jump(0), this.delayTime)
-      }
-    },
-    // 无动画地跳到某个位置
-    async jump(pos) {
-      this.animating = false
-      this.pos = pos
-      await this.$nextTick()
-      // 读取布局以强制刷新样式，避免恢复 transition 时把“跳转”也做成动画
-      if (this.$refs.list) this.$refs.list.getBoundingClientRect()
-      this.animating = true
-    },
-    next() {
-      const n = this.slides.length
-      if (n < 2) return
-      if (this.isLoop) {
-        if (this.pos >= n) return // 正在滚向副本，等待跳回
-        this.go(this.pos + 1)
-      } else {
-        this.go((this.pos + 1) % n)
-      }
-    },
-    async prev() {
-      const n = this.slides.length
-      if (n < 2) return
-      if (this.pos <= 0) {
-        if (this.isLoop) {
-          await this.jump(n) // 先无动画跳到末尾副本，再向前滚到最后一张
-          this.go(n - 1)
-        } else {
-          this.go(n - 1)
-        }
-      } else {
-        this.go(this.pos - 1)
-      }
-    },
-    goTo(index) {
-      this.go(index)
+      width: '100%',
+      height: `${count * 100}%`,
+      flexDirection: 'column' as const,
+      transform: `translateY(${(-pos.value * 100) / count}%)`,
+      transition
     }
   }
+  return {
+    width: `${count * 100}%`,
+    height: '100%',
+    transform: `translateX(${(-pos.value * 100) / count}%)`,
+    transition
+  }
+})
+const liStyle = computed(() => {
+  const size = `${100 / (renderSlides.value.length || 1)}%`
+  return isVertical.value ? { width: '100%', height: size } : { width: size, height: '100%' }
+})
+
+const stopAuto = () => {
+  if (timer) clearInterval(timer)
+  timer = null
 }
+const startAuto = () => {
+  stopAuto()
+  if (slides.value.length < 2) return
+  timer = setInterval(() => {
+    if (!hover.value) next()
+  }, interTime.value)
+}
+
+// 无动画地跳到某个位置
+const jump = async (target: number) => {
+  animating.value = false
+  pos.value = target
+  await nextTick()
+  // 读取布局以强制刷新样式，避免恢复 transition 时把“跳转”也做成动画
+  if (list.value) list.value.getBoundingClientRect()
+  animating.value = true
+}
+const go = (target: number) => {
+  clearTimeout(snapTimer)
+  animating.value = true
+  pos.value = target
+  // 滚到了末尾的副本：动画结束后无动画地跳回第 0 张
+  if (isLoop && target >= slides.value.length) {
+    snapTimer = setTimeout(() => jump(0), delayTime.value)
+  }
+}
+const reset = async () => {
+  stopAuto()
+  clearTimeout(snapTimer)
+  await jump(0)
+  startAuto()
+}
+const next = () => {
+  const n = slides.value.length
+  if (n < 2) return
+  if (isLoop) {
+    if (pos.value >= n) return // 正在滚向副本，等待跳回
+    go(pos.value + 1)
+  } else {
+    go((pos.value + 1) % n)
+  }
+}
+const prev = async () => {
+  const n = slides.value.length
+  if (n < 2) return
+  if (pos.value <= 0) {
+    if (isLoop) {
+      await jump(n) // 先无动画跳到末尾副本，再向前滚到最后一张
+      go(n - 1)
+    } else {
+      go(n - 1)
+    }
+  } else {
+    go(pos.value - 1)
+  }
+}
+const goTo = (index: number) => go(index)
+
+// 配置变化（图片列表、方向、轮播时间）：回到第一张并按新参数重新计时
+watch(slidesKey, () => reset())
+watch(isVertical, () => reset())
+watch(interTime, () => startAuto())
+
+onMounted(() => {
+  startAuto()
+})
+onBeforeUnmount(() => {
+  stopAuto()
+  clearTimeout(snapTimer)
+})
 </script>
 
 <style scoped lang="scss">

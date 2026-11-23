@@ -27,160 +27,132 @@
   </div>
 </template>
 
-<script>
-// TODO @AI：优化代码；
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V2 改成 <script setup>，objToOne 直接用 support/widgetMixin.js 导出的纯函数；地址列表、URL 参数替换、切换动画、自动切换和卸载清理不变
 // TODO @AI：uncoss
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
+import { objToOne } from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 
-export default {
-  name: 'WidgetIframe',
-  components: {},
-  mixins: [widgetMixin],
-  props: {
-    value: Object,
-    ispreview: Boolean
-  },
-  data() {
-    return {
-      options: {},
-      currentIframeIndex: 0,
-      switchTimer: null,
-      processedUrl: ''
-    }
-  },
-  computed: {
-    transStyle() {
-      return this.objToOne(this.options)
-    },
-    // 容器样式 - 分离样式属性
-    containerStyle() {
-      return {
-        position: this.ispreview ? 'absolute' : 'static',
-        width: this.transStyle.width + 'px',
-        height: this.transStyle.height + 'px',
-        left: this.transStyle.left + 'px',
-        top: this.transStyle.top + 'px',
-        right: this.transStyle.right + 'px'
-      }
-    },
-    // iframe样式
-    iframeStyle() {
-      return {
-        width: '100%',
-        height: '100%',
-        border: 'none'
-      }
-    },
-    // 获取iframe地址数组
-    iframeUrls() {
-      return this.transStyle.iframeUrls || []
-    },
-    // 判断是否有iframe地址配置
-    hasIframes() {
-      return this.iframeUrls.length > 0
-    },
-    // 判断是否有多个iframe地址
-    hasMultipleUrls() {
-      return this.iframeUrls.length > 1
-    },
-    // 当前显示的iframe地址
-    currentIframeUrl() {
-      if (!this.hasIframes || this.currentIframeIndex >= this.iframeUrls.length) {
-        return ''
-      }
-      return this.iframeUrls[this.currentIframeIndex].url
-    },
-    // 根据选择的动画效果返回transition名称
-    transitionName() {
-      const effect = this.transStyle.transitionEffect
-      if (!effect || effect === 'none') return ''
-      return effect
-    }
-  },
-  watch: {
-    value: {
-      handler(val) {
-        this.options = val
-        // 如果配置变化，重新设置自动切换
-        this.setupAutoSwitch()
-        // 更新处理后的URL
-        this.updateUrl()
+defineOptions({ name: 'WidgetIframe' })
 
-        // 当iframe列表变更时，确保当前索引在有效范围内
-        if (this.hasIframes && this.currentIframeIndex >= this.iframeUrls.length) {
-          this.currentIframeIndex = 0
-        }
-      },
-      deep: true
-    },
-    currentIframeUrl: {
-      handler() {
-        this.updateUrl()
-      }
-    }
-  },
-  mounted() {
-    this.options = this.value
-    this.setupAutoSwitch()
-    this.updateUrl()
-  },
-  beforeUnmount() {
-    // 组件销毁前清除定时器
-    this.clearSwitchTimer()
-  },
-  methods: {
-    // 更新处理后的URL
-    updateUrl() {
-      if (this.currentIframeUrl) {
-        this.processedUrl = this.toGetUrl(this.currentIframeUrl)
-      } else {
-        this.processedUrl = ''
-      }
-    },
+const props = defineProps({
+  value: Object,
+  ispreview: Boolean
+})
+const route = useRoute()
 
-    toGetUrl(url) {
-      if (!url || (url.indexOf('{') < 0 && url.indexOf('}') < 0)) {
-        return url
-      }
-      const reg = /{[a-zA-Z0-9]*\}/g
-      const list = url.match(reg)
-      if (!list) return url
+const currentIframeIndex = ref(0)
+const processedUrl = ref('')
+let switchTimer: ReturnType<typeof setInterval> | null = null
 
-      let result = url
-      const query = this.$route.query
-      for (let i = 0; i < list.length; i++) {
-        const sub = list[i]
-        const key = sub.replace('{', '').replace('}', '')
-        result = result.replace(sub, query[key] || '')
-      }
-      return result
-    },
-    // 切换到指定的iframe
-    switchToIframe(index) {
-      if (index === this.currentIframeIndex || index >= this.iframeUrls.length) return
+const transStyle = computed(() => objToOne(props.value))
+// 容器样式 - 分离样式属性
+const containerStyle = computed(() => ({
+  position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
+  width: transStyle.value.width + 'px',
+  height: transStyle.value.height + 'px',
+  left: transStyle.value.left + 'px',
+  top: transStyle.value.top + 'px',
+  right: transStyle.value.right + 'px'
+}))
+// iframe样式
+const iframeStyle = {
+  width: '100%',
+  height: '100%',
+  border: 'none'
+}
+// 获取iframe地址数组
+const iframeUrls = computed<any[]>(() => transStyle.value.iframeUrls || [])
+// 判断是否有iframe地址配置
+const hasIframes = computed(() => iframeUrls.value.length > 0)
+// 判断是否有多个iframe地址
+const hasMultipleUrls = computed(() => iframeUrls.value.length > 1)
+// 当前显示的iframe地址
+const currentIframeUrl = computed(() => {
+  if (!hasIframes.value || currentIframeIndex.value >= iframeUrls.value.length) {
+    return ''
+  }
+  return iframeUrls.value[currentIframeIndex.value].url
+})
+// 根据选择的动画效果返回transition名称
+const transitionName = computed(() => {
+  const effect = transStyle.value.transitionEffect
+  if (!effect || effect === 'none') return ''
+  return effect
+})
 
-      this.currentIframeIndex = index
-    },
-    // 设置自动切换
-    setupAutoSwitch() {
-      this.clearSwitchTimer()
+/** 地址里的 {key} 换成当前页面 URL 上的同名参数 */
+const toGetUrl = (url) => {
+  if (!url || (url.indexOf('{') < 0 && url.indexOf('}') < 0)) {
+    return url
+  }
+  const reg = /{[a-zA-Z0-9]*\}/g
+  const list = url.match(reg)
+  if (!list) return url
+  let result = url
+  const query = route.query
+  for (let i = 0; i < list.length; i++) {
+    const sub = list[i]
+    const key = sub.replace('{', '').replace('}', '')
+    result = result.replace(sub, query[key] || '')
+  }
+  return result
+}
 
-      const interval = this.transStyle.autoSwitchInterval
-      if (interval && interval > 0 && this.iframeUrls.length > 1) {
-        this.switchTimer = setInterval(() => {
-          this.currentIframeIndex = (this.currentIframeIndex + 1) % this.iframeUrls.length
-        }, interval * 1000)
-      }
-    },
-    // 清除自动切换定时器
-    clearSwitchTimer() {
-      if (this.switchTimer) {
-        clearInterval(this.switchTimer)
-        this.switchTimer = null
-      }
-    }
+// 更新处理后的URL
+const updateUrl = () => {
+  processedUrl.value = currentIframeUrl.value ? toGetUrl(currentIframeUrl.value) : ''
+}
+
+// 切换到指定的iframe
+const switchToIframe = (index) => {
+  if (index === currentIframeIndex.value || index >= iframeUrls.value.length) return
+  currentIframeIndex.value = index
+}
+
+// 清除自动切换定时器
+const clearSwitchTimer = () => {
+  if (switchTimer) {
+    clearInterval(switchTimer)
+    switchTimer = null
   }
 }
+
+// 设置自动切换
+const setupAutoSwitch = () => {
+  clearSwitchTimer()
+  const interval = transStyle.value.autoSwitchInterval
+  if (interval && interval > 0 && iframeUrls.value.length > 1) {
+    switchTimer = setInterval(() => {
+      currentIframeIndex.value = (currentIframeIndex.value + 1) % iframeUrls.value.length
+    }, interval * 1000)
+  }
+}
+
+watch(
+  () => props.value,
+  () => {
+    // 如果配置变化，重新设置自动切换
+    setupAutoSwitch()
+    // 更新处理后的URL
+    updateUrl()
+    // 当iframe列表变更时，确保当前索引在有效范围内
+    if (hasIframes.value && currentIframeIndex.value >= iframeUrls.value.length) {
+      currentIframeIndex.value = 0
+    }
+  },
+  { deep: true }
+)
+watch(currentIframeUrl, () => updateUrl())
+
+onMounted(() => {
+  setupAutoSwitch()
+  updateUrl()
+})
+
+onBeforeUnmount(() => {
+  // 组件销毁前清除定时器
+  clearSwitchTimer()
+})
 </script>
 
 <style scoped lang="scss">

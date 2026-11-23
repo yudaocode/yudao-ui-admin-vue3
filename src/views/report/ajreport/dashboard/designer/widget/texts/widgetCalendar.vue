@@ -38,256 +38,186 @@
   </div>
 </template>
 
-<script>
-// TODO @AI：优化代码；
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V2 改成 <script setup>，取数、定时刷新、联动源和联动目标走共用的 support/useWidget.ts；月份切换、日期格子、选中日期的联动载荷 {date} 和各项颜色不变
 // TODO @AI：uncoss
-import { markRaw } from 'vue'
-import dayjs from 'dayjs'
+import dayjs, { type Dayjs } from 'dayjs'
 import {
-  targetWidgetLinkageLogic,
-  originWidgetLinkageLogic
-} from '@/views/report/ajreport/dashboard/designer/linkageLogic'
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
+  useWidget,
+  widgetProps
+} from '@/views/report/ajreport/dashboard/designer/support/useWidget'
 
-export default {
-  name: 'widgetCalendar',
-  mixins: [widgetMixin],
-  props: {
-    value: Object,
-    ispreview: Boolean,
-    widgetIndex: {
-      type: Number,
-      default: 0
-    }
-  },
-  data() {
-    return {
-      weekdays: ['日', '一', '二', '三', '四', '五', '六'],
-      currentMonth: markRaw(dayjs().startOf('month')),
-      startDate: dayjs().format('YYYY-MM-DD'),
-      endDate: dayjs().format('YYYY-MM-DD'),
-      options: {},
-      flagInter: null,
-      optionsSetup: {},
-      optionsPosition: {},
-      optionsData: {},
+defineOptions({ name: 'widgetCalendar' })
 
-      text: '',
-      selectDayStr: dayjs().format('YYYY-MM-DD')
-    }
-  },
-  computed: {
-    rangeStartDate() {
-      return dayjs(this.startDate).startOf('day')
-    },
-    rangeEndDate() {
-      return dayjs(this.endDate).endOf('day')
-    },
-    showButton() {
-      return this.optionsSetup.isButton
-    },
-    styleObj() {
-      const allStyle = this.optionsPosition
-      return {
-        position: this.ispreview ? 'absolute' : 'static',
-        width: allStyle.width + 'px',
-        height: allStyle.height + 'px',
-        left: allStyle.left + 'px',
-        top: allStyle.top + 'px',
-        background: this.optionsSetup.tableBgColor,
-        borderColor: this.optionsSetup.borderColor
-      }
-    },
-    headerStyle() {
-      return {
-        background: this.optionsSetup.headerBackground,
-        color: this.optionsSetup.headerTextColor,
-        justifyContent: this.optionsSetup.isButton ? 'space-between' : 'center'
-      }
-    },
-    headerBtnStyle() {
-      return {
-        background: this.optionsSetup.headerBtnBackground,
-        color: this.optionsSetup.headerBtnTextColor
-      }
-    },
-    weekStyle() {
-      return {
-        background: this.optionsSetup.weekBackground,
-        color: this.optionsSetup.weekTextColor
-      }
-    },
-    dayStyle() {
-      return {
-        backgroundColor: this.optionsSetup.borderColor
-      }
-    },
-    currentMonthTitle() {
-      return `${this.currentMonth.year()}年${this.currentMonth.month() + 1}月`
-    },
-    currentMonthDays() {
-      const daysInMonth = this.currentMonth.daysInMonth()
-      const firstDayOfMonth = dayjs(this.currentMonth).startOf('month')
-      const startingDayOfWeek = firstDayOfMonth.day()
+const props = defineProps(widgetProps)
+const {
+  optionsSetup,
+  optionsData,
+  optionsStyle: optionsPosition,
+  objToOne,
+  emitLinkage,
+  registerLinkageTarget,
+  stopRefresh,
+  mapLinkageParams,
+  loadDynamicData
+} = useWidget(props, { setOptionsData })
 
-      const days = []
+const weekdays = ['日', '一', '二', '三', '四', '五', '六']
+const currentMonth = shallowRef<Dayjs>(dayjs().startOf('month'))
+const startDate = dayjs().format('YYYY-MM-DD')
+const endDate = dayjs().format('YYYY-MM-DD')
+const text = ref<any>('')
+const selectDayStr = ref(dayjs().format('YYYY-MM-DD'))
 
-      // 添加上个月的日期
-      const daysFromPrevMonth = startingDayOfWeek
-      const prevMonth = dayjs(this.currentMonth).subtract(1, 'month')
-      for (let i = 0; i < daysFromPrevMonth; i++) {
-        const day = prevMonth.daysInMonth() - daysFromPrevMonth + i + 1
-        const date = dayjs(prevMonth).date(day)
-        days.push(this.createDayObject(date, false))
-      }
+const rangeStartDate = dayjs(startDate).startOf('day')
+const rangeEndDate = dayjs(endDate).endOf('day')
+const showButton = computed(() => optionsSetup.value.isButton)
+const styleObj = computed(() => {
+  const allStyle = optionsPosition.value
+  return {
+    position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
+    width: allStyle.width + 'px',
+    height: allStyle.height + 'px',
+    left: allStyle.left + 'px',
+    top: allStyle.top + 'px',
+    background: optionsSetup.value.tableBgColor,
+    borderColor: optionsSetup.value.borderColor
+  }
+})
+const headerStyle = computed(() => ({
+  background: optionsSetup.value.headerBackground,
+  color: optionsSetup.value.headerTextColor,
+  justifyContent: optionsSetup.value.isButton ? 'space-between' : 'center'
+}))
+const headerBtnStyle = computed(() => ({
+  background: optionsSetup.value.headerBtnBackground,
+  color: optionsSetup.value.headerBtnTextColor
+}))
+const weekStyle = computed(() => ({
+  background: optionsSetup.value.weekBackground,
+  color: optionsSetup.value.weekTextColor
+}))
+const dayStyle = computed(() => ({
+  backgroundColor: optionsSetup.value.borderColor
+}))
+const currentMonthTitle = computed(
+  () => `${currentMonth.value.year()}年${currentMonth.value.month() + 1}月`
+)
 
-      // 添加当前月的日期
-      for (let day = 1; day <= daysInMonth; day++) {
-        const date = dayjs(this.currentMonth).date(day)
-        days.push(this.createDayObject(date, true))
-      }
+const createDayObject = (date: Dayjs, isCurrentMonth: boolean) => {
+  const isToday = date.isSame(dayjs(), 'day')
+  const isBeforeRange = date.isBefore(rangeStartDate, 'day')
+  const isAfterRange = date.isAfter(rangeEndDate, 'day')
+  const isDisabled = isBeforeRange || isAfterRange
 
-      // 添加下个月的日期
-      const totalCells = daysFromPrevMonth + daysInMonth
-      const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7)
-      const nextMonth = dayjs(this.currentMonth).add(1, 'month')
-      for (let i = 1; i <= remainingCells; i++) {
-        const date = dayjs(nextMonth).date(i)
-        days.push(this.createDayObject(date, false))
-      }
-
-      return days
-    }
-  },
-  watch: {
-    value: {
-      handler(val) {
-        this.options = val
-        this.optionsSetup = val.setup
-        this.optionsPosition = val.position
-        this.optionsData = val.data
-        this.setOptionsData()
-      },
-      deep: true
-    }
-  },
-  mounted() {
-    this.options = this.value
-    this.optionsSetup = this.value.setup
-    this.optionsPosition = this.value.position
-    this.optionsData = this.value.data
-    targetWidgetLinkageLogic(this)
-    this.setOptionsData()
-  },
-  beforeUnmount() {
-    clearInterval(this.flagInter) // 卸载时清理动态数据刷新定时器
-  },
-  methods: {
-    selectDay(data) {
-      this.selectDayStr = data.date
-      const formTimeData = {}
-      formTimeData['date'] = data.date
-      originWidgetLinkageLogic(this, true, {
-        currentData: formTimeData
-      }) // 联动-源组件逻辑
-    },
-    // 数据解析
-    setOptionsData(e, paramsConfig) {
-      const optionsData = this.optionsData // 数据类型 静态 or 动态
-      // 联动接收者逻辑开始
-      optionsData.dynamicData = optionsData.dynamicData || {} // 兼容 dynamicData undefined
-      const myDynamicData = optionsData.dynamicData
-      clearInterval(this.flagInter) // 不管咋，先干掉上一次的定时任务，避免多跑
-      if (
-        e &&
-        optionsData.dataType !== 'staticData' &&
-        Object.keys(myDynamicData.contextData).length
-      ) {
-        const keyArr = Object.keys(myDynamicData.contextData)
-        paramsConfig.forEach((conf) => {
-          if (keyArr.includes(conf.targetKey)) {
-            myDynamicData.contextData[conf.targetKey] = e[conf.originKey]
-          }
-        })
-      }
-      // 联动接收者逻辑结束
-      if (optionsData.dataType === 'dynamicData') {
-        this.dynamicDataFn(optionsData.dynamicData, optionsData.refreshTime)
-      } else {
-        const data = this.objToOne(this.options).staticData
-        let obj = {}
-        data.forEach((e) => {
-          obj[e.date] = e.data
-        })
-        this.text = obj
-      }
-    },
-    dynamicDataFn(val, refreshTime) {
-      if (!val) return
-      if (this.ispreview) {
-        this.getEchartData(val)
-        this.flagInter = setInterval(() => {
-          this.getEchartData(val)
-        }, refreshTime)
-      } else {
-        this.getEchartData(val)
-      }
-    },
-    getEchartData(val) {
-      const data = this.queryEchartsData(val)
-      data.then((res) => {
-        let obj = {}
-        res.forEach((e) => {
-          obj[e.date] = e.data
-        })
-        this.text = obj
-        this.$forceUpdate()
-      })
-    },
-    cellStyle(isToday, isSelected) {
-      if (isSelected) {
-        return {
-          backgroundColor: this.optionsSetup.selectedBackground,
-          color: this.optionsSetup.selectedTextColor
-        }
-      } else {
-        return {
-          backgroundColor: isToday
-            ? this.optionsSetup.todayBackground
-            : this.optionsSetup.dayBackground,
-          color: isToday ? this.optionsSetup.todayTextColor : this.optionsSetup.dayTextColor
-        }
-      }
-    },
-    prevMonth() {
-      this.currentMonth = markRaw(dayjs(this.currentMonth).subtract(1, 'month'))
-    },
-    nextMonth() {
-      this.currentMonth = markRaw(dayjs(this.currentMonth).add(1, 'month'))
-    },
-    createDayObject(date, isCurrentMonth) {
-      const isToday = date.isSame(dayjs(), 'day')
-      const isBeforeRange = date.isBefore(this.rangeStartDate, 'day')
-      const isAfterRange = date.isAfter(this.rangeEndDate, 'day')
-      const isDisabled = isBeforeRange || isAfterRange
-
-      return {
-        date: date.format('YYYY-MM-DD'),
-        year: date.year(),
-        month: date.month(), // 0-11
-        day: date.date(), // 1-31
-        weekday: date.day(), // 0-6 (0是周日)
-        isCurrentMonth,
-        isOutOfRange: !isCurrentMonth,
-        isToday,
-        isBeforeRange,
-        isAfterRange,
-        isDisabled,
-        fullDate: date.toDate()
-      }
-    }
+  return {
+    date: date.format('YYYY-MM-DD'),
+    year: date.year(),
+    month: date.month(), // 0-11
+    day: date.date(), // 1-31
+    weekday: date.day(), // 0-6 (0是周日)
+    isCurrentMonth,
+    isOutOfRange: !isCurrentMonth,
+    isToday,
+    isBeforeRange,
+    isAfterRange,
+    isDisabled,
+    fullDate: date.toDate()
   }
 }
+
+const currentMonthDays = computed(() => {
+  const month = currentMonth.value
+  const daysInMonth = month.daysInMonth()
+  const firstDayOfMonth = dayjs(month).startOf('month')
+  const startingDayOfWeek = firstDayOfMonth.day()
+
+  const days: ReturnType<typeof createDayObject>[] = []
+
+  // 添加上个月的日期
+  const daysFromPrevMonth = startingDayOfWeek
+  const prevMonth = dayjs(month).subtract(1, 'month')
+  for (let i = 0; i < daysFromPrevMonth; i++) {
+    const day = prevMonth.daysInMonth() - daysFromPrevMonth + i + 1
+    days.push(createDayObject(dayjs(prevMonth).date(day), false))
+  }
+
+  // 添加当前月的日期
+  for (let day = 1; day <= daysInMonth; day++) {
+    days.push(createDayObject(dayjs(month).date(day), true))
+  }
+
+  // 添加下个月的日期
+  const totalCells = daysFromPrevMonth + daysInMonth
+  const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7)
+  const nextMonthStart = dayjs(month).add(1, 'month')
+  for (let i = 1; i <= remainingCells; i++) {
+    days.push(createDayObject(dayjs(nextMonthStart).date(i), false))
+  }
+
+  return days
+})
+
+/** 点日期：选中并向联动目标发送 {date} */
+const selectDay = (data) => {
+  selectDayStr.value = data.date
+  emitLinkage({ date: data.date }) // 联动-源组件逻辑
+}
+
+/** 按日期归并成 {日期: 内容} */
+const toDateText = (rows) => {
+  const obj = {}
+  rows.forEach((e) => {
+    obj[e.date] = e.data
+  })
+  return obj
+}
+
+/** 数据解析；也是联动目标收到消息时的处理 */
+function setOptionsData(e?, paramsConfig?) {
+  stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
+  const dynamicData = mapLinkageParams(e, paramsConfig)
+  if (optionsData.value.dataType === 'dynamicData') {
+    loadDynamicData(dynamicData, optionsData.value.refreshTime, (res) => {
+      text.value = toDateText(res)
+    })
+  } else {
+    text.value = toDateText(objToOne(props.value).staticData)
+  }
+}
+
+const cellStyle = (isToday, isSelected) => {
+  if (isSelected) {
+    return {
+      backgroundColor: optionsSetup.value.selectedBackground,
+      color: optionsSetup.value.selectedTextColor
+    }
+  }
+  return {
+    backgroundColor: isToday
+      ? optionsSetup.value.todayBackground
+      : optionsSetup.value.dayBackground,
+    color: isToday ? optionsSetup.value.todayTextColor : optionsSetup.value.dayTextColor
+  }
+}
+
+const prevMonth = () => {
+  currentMonth.value = dayjs(currentMonth.value).subtract(1, 'month')
+}
+const nextMonth = () => {
+  currentMonth.value = dayjs(currentMonth.value).add(1, 'month')
+}
+
+watch(
+  () => props.value,
+  () => setOptionsData(),
+  { deep: true }
+)
+
+onMounted(() => {
+  registerLinkageTarget()
+  setOptionsData()
+})
 </script>
 
 <style scoped lang="scss">

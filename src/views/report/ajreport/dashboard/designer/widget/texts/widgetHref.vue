@@ -10,67 +10,41 @@
   }}</a>
 </template>
 
-<script>
-// TODO @AI：优化代码；
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V2 改成 <script setup>，objToOne 直接用 support/widgetMixin.js 导出的纯函数；链接、跳转方式和样式不变
 // TODO @AI：uncoss
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
+import { objToOne } from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 
-export default {
-  name: 'WidgetHref',
-  components: {},
-  mixins: [widgetMixin],
-  props: {
-    value: Object,
-    ispreview: Boolean
-  },
-  data() {
-    return {
-      options: {}
-    }
-  },
-  computed: {
-    transStyle() {
-      return this.objToOne(this.options)
-    },
-    styleColor() {
-      return {
-        position: this.ispreview ? 'absolute' : 'static',
-        color: this.transStyle.color || '#fff',
-        'font-weight': this.transStyle.fontWeight || '600',
-        text: this.transStyle.text || '超链接',
-        'font-size': this.transStyle.fontSize + 'px' || '12px',
-        'letter-spacing': this.transStyle.letterSpacing + 'em',
-        background: this.transStyle.background,
-        'text-align': this.transStyle.textAlign,
-        display:
-          this.transStyle.hideLayer == undefined
-            ? 'block'
-            : this.transStyle.hideLayer
-              ? 'none'
-              : 'block',
-        width: this.transStyle.width + 'px',
-        height: this.transStyle.height + 'px',
-        left: this.transStyle.left + 'px',
-        top: this.transStyle.top + 'px',
-        right: this.transStyle.right + 'px',
-        linkAdress: this.transStyle.linkAdress,
-        jumpMode: this.transStyle.jumpMode == 'other' ? '_blank' : '_self'
-      }
-    }
-  },
-  watch: {
-    value: {
-      handler(val) {
-        this.options = val
-      },
-      deep: true
-    }
-  },
-  mounted() {
-    this.options = this.value
-  },
-  methods: {}
-}
+defineOptions({ name: 'WidgetHref' })
+
+const props = defineProps({
+  value: Object,
+  ispreview: Boolean
+})
+const transStyle = computed(() => objToOne(props.value))
+const styleColor = computed(() => ({
+  position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
+  color: transStyle.value.color || '#fff',
+  'font-weight': transStyle.value.fontWeight || '600',
+  text: transStyle.value.text || '超链接',
+  'font-size': transStyle.value.fontSize + 'px' || '12px',
+  'letter-spacing': transStyle.value.letterSpacing + 'em',
+  background: transStyle.value.background,
+  'text-align': transStyle.value.textAlign,
+  display:
+    transStyle.value.hideLayer == undefined
+      ? 'block'
+      : transStyle.value.hideLayer
+        ? 'none'
+        : 'block',
+  width: transStyle.value.width + 'px',
+  height: transStyle.value.height + 'px',
+  left: transStyle.value.left + 'px',
+  top: transStyle.value.top + 'px',
+  right: transStyle.value.right + 'px',
+  linkAdress: transStyle.value.linkAdress,
+  jumpMode: transStyle.value.jumpMode == 'other' ? '_blank' : '_self'
+}))
 </script>
 
 <style scoped lang="scss">

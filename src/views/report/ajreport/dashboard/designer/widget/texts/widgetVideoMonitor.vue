@@ -34,278 +34,206 @@
   </div>
 </template>
 
-<script>
-// TODO @AI：优化代码；
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V2 改成 <script setup>，取数、定时刷新、联动目标走共用的 support/useWidget.ts；监控点列表、勾选（最多 9 路）、分屏、自动播放第一路和卸载清理不变；ElMessage 改用宿主 useMessage
 // TODO @AI：uncoss
-import { ElMessage } from 'element-plus'
-import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
+import { useWidget } from '@/views/report/ajreport/dashboard/designer/support/useWidget'
 import FlvVideo from './FlvVideo.vue'
 
-export default {
-  name: 'widgetVideoMonitor',
-  components: {
-    FlvVideo
-  },
-  mixins: [widgetMixin],
-  props: {
-    value: Object,
-    ispreview: Boolean
-  },
-  data() {
-    return {
-      options: {},
-      optionsSetUp: {},
-      optionsPosition: {},
-      optionsData: {},
-      timer: null,
-      flagInter: null,
-      videoList: [],
-      checkVideos: [],
-      monitorPointList: [
-        // { monitorName: '测试', devid: 0, videoUrl: 'http://example.com/video.flv' },
-        // { monitorName: '测试2', devid: 1, videoUrl: 'http://example.com/video.flv' }
-      ],
-      loading: false,
-      autoPlayFirst: false,
-      autoPlayTimer: null,
-      isShowList: true
-    }
-  },
-  computed: {
-    styleObj() {
-      const allStyle = this.optionsPosition
-      return {
-        position: this.ispreview ? 'absolute' : 'static',
-        width: allStyle.width + 'px',
-        height: allStyle.height + 'px',
-        left: allStyle.left + 'px',
-        top: allStyle.top + 'px',
-        backgroundColor: this.optionsSetUp.videoBgColor,
-        borderRadius: this.optionsSetUp.borderRadius + 'px'
-      }
-    },
-    videoListStyle() {
-      return {
-        borderRadius: this.optionsSetUp.borderRadius + 'px',
-        backgroundColor: this.optionsSetUp.videoListBgColor
-      }
-    },
-    videoListStyle2() {
-      return {
-        minWidth: this.optionsSetUp.minWidth + 'px',
-        maxWidth: this.optionsSetUp.maxWidth + 'px'
-      }
-    },
-    videoListLiStyle() {
-      return {
-        color: this.optionsSetUp.videoListFontColor,
-        fontSize: this.optionsSetUp.fontSize + 'px'
-      }
-    },
-    videoListCheckStyle() {
-      return {
-        borderColor: this.optionsSetUp.videoListFontColor
-      }
-    },
-    videoWrapperStyle() {
-      return {
-        borderRadius: this.optionsSetUp.borderRadius + 'px'
-      }
-    }
-  },
-  watch: {
-    value: {
-      handler(val) {
-        this.options = val
-        this.optionsSetUp = val.setup
-        this.optionsPosition = val.position
-        this.optionsData = val.data
-        this.setOptionsData()
-      },
-      deep: true
-    }
-  },
-  mounted() {
-    this.options = this.value
-    this.optionsSetUp = this.value.setup
-    this.optionsPosition = this.value.position
-    this.optionsData = this.value.data
-    targetWidgetLinkageLogic(this)
-    this.setOptionsData()
-  },
-  beforeUnmount() {
-    // 卸载时清理全部定时器（播放器由 FlvVideo 自己在卸载时销毁）
-    clearInterval(this.flagInter)
-    clearTimeout(this.timer)
-    clearTimeout(this.autoPlayTimer)
-  },
-  methods: {
-    setProStyle() {
-      this.$nextTick(() => {
-        const checks = document.querySelectorAll('.check-box')
-        checks.forEach((element) => {
-          element.style.setProperty('--after-active-color', this.optionsSetUp.videoListFontColor)
-        })
+defineOptions({ name: 'widgetVideoMonitor' })
 
-        // --hover-list-color
-        const lists = document.querySelectorAll('.video-check-list li')
-        lists.forEach((element) => {
-          element.style.setProperty('--hover-list-color', this.optionsSetUp.activeBgColor)
-        })
-      })
-    },
-    handleCheck(item) {
-      const id = item.devid
-      if (this.checkVideos.indexOf(id) === -1) {
-        if (this.checkVideos.length === 9) {
-          ElMessage.warning('最多同时播放9个视频')
-          return false
-        }
-        this.checkVideos.push(id)
-      } else {
-        this.checkVideos = this.checkVideos.filter((videoId) => id !== videoId)
-      }
+const props = defineProps({
+  value: Object,
+  ispreview: Boolean
+})
+const {
+  optionsSetup: optionsSetUp,
+  optionsData,
+  optionsStyle: optionsPosition,
+  objToOne,
+  registerLinkageTarget,
+  stopRefresh,
+  mapLinkageParams,
+  loadDynamicData
+} = useWidget(props, { setOptionsData })
+const message = useMessage()
 
-      this.$nextTick(() => {
-        const listActives = document.querySelectorAll('.list-active')
-        listActives.forEach((element) => {
-          element.style.setProperty('--hover-list-color', this.optionsSetUp.activeBgColor)
-          element.style.setProperty('--hover-list-font-color', this.optionsSetUp.activeFontColor)
-        })
-      })
-      this.initVideo()
-    },
-    initVideo() {
-      const getSplitParams = (num) => {
-        if (num === 0) {
-          return '1x1'
-        }
-        let splitCount = 1
-        while (splitCount * splitCount < num) {
-          splitCount++
-        }
-        return `${splitCount}x${splitCount}`
-      }
-      // 获取视频编号
-      const videoDeviceList = this.checkVideos
-      let split = getSplitParams(videoDeviceList.length)
-      // 5ee093b281a74185aeafec3a463053cd
-      this.$refs.video.setLayout(split, 0).then(() => {
-        if (videoDeviceList.length === 0) {
-          this.$refs.video.stop()
-          return false
-        }
-        // 获取视频编号
-        // this.$refs.video.stop()
-        if (this.timer) {
-          clearTimeout(this.timer)
-        }
-        this.timer = setTimeout(() => {
-          // videoDeviceList按devid的顺序排序
-          const list_ = videoDeviceList.sort((a, b) => a - b)
-          list_.forEach((devid, index) => {
-            // item.devid
-            const pointList = this.monitorPointList
-            const find = pointList.find((item) => item.devid === devid)
-            if (find) {
-              console.info('url:', find.videoUrl)
-              this.$refs.video.startPreview(find.videoUrl, devid, 0)
-            }
-          })
-          clearTimeout(this.timer)
-        }, 0)
-      }) // 分屏 播放模式
-    },
-    // 数据解析
-    setOptionsData(e, paramsConfig) {
-      this.autoPlayFirst = this.optionsSetUp.isAutoPlayFirst
-      this.isShowList = this.optionsSetUp.isShowList
-      const optionsData = this.optionsData // 数据类型 静态 or 动态
-      // 联动接收者逻辑开始
-      optionsData.dynamicData = optionsData.dynamicData || {} // 兼容 dynamicData undefined
-      const myDynamicData = optionsData.dynamicData
-      clearInterval(this.flagInter) // 不管咋，先干掉上一次的定时任务，避免多跑
-      if (
-        e &&
-        optionsData.dataType !== 'staticData' &&
-        Object.keys(myDynamicData.contextData).length
-      ) {
-        const keyArr = Object.keys(myDynamicData.contextData)
-        paramsConfig.forEach((conf) => {
-          if (keyArr.includes(conf.targetKey)) {
-            myDynamicData.contextData[conf.targetKey] = e[conf.originKey]
-          }
-        })
-      }
-      // 联动接收者逻辑结束
-      if (optionsData.dataType === 'dynamicData') {
-        this.dynamicDataFn(optionsData.dynamicData, optionsData.refreshTime)
-      } else {
-        const data = this.objToOne(this.options).staticData
-        this.monitorPointList = []
-        data.forEach((e, i) => {
-          let obj = {
-            monitorName: e.name,
-            devid: i,
-            videoUrl: e.src
-          }
-          this.monitorPointList.push(obj)
-          if (!this.autoPlayFirst) return false
-          if (this.autoPlayTimer) {
-            clearTimeout(this.autoPlayTimer)
-          }
-          this.autoPlayTimer = setTimeout(() => {
-            if (this.monitorPointList.length > 0) {
-              this.handleCheck(this.monitorPointList[0])
-              this.loading = false
-            }
-            clearTimeout(this.autoPlayTimer)
-          }, 500)
-        })
-      }
+const video = ref<InstanceType<typeof FlvVideo>>()
+let timer: ReturnType<typeof setTimeout> | null = null
+let autoPlayTimer: ReturnType<typeof setTimeout> | null = null
+const checkVideos = ref<any[]>([])
+const monitorPointList = ref<any[]>([
+  // { monitorName: '测试', devid: 0, videoUrl: 'http://example.com/video.flv' },
+  // { monitorName: '测试2', devid: 1, videoUrl: 'http://example.com/video.flv' }
+])
+const loading = ref(false)
+let autoPlayFirst = false
+const isShowList = ref(true)
 
-      this.setProStyle()
-    },
-    dynamicDataFn(val, refreshTime) {
-      if (!val) return
-      if (this.ispreview) {
-        this.getEchartData(val)
-        this.flagInter = setInterval(() => {
-          this.getEchartData(val)
-        }, refreshTime)
-      } else {
-        this.getEchartData(val)
-      }
-    },
-    getEchartData(val) {
-      const data = this.queryEchartsData(val)
-      data.then((res) => {
-        this.monitorPointList = []
-        res.forEach((e, i) => {
-          let obj = {
-            monitorName: e.name,
-            devid: i,
-            videoUrl: e.src
-          }
-          this.monitorPointList.push(obj)
-        })
-        this.$forceUpdate()
-        if (!this.autoPlayFirst) return false
-        if (this.autoPlayTimer) {
-          clearTimeout(this.autoPlayTimer)
-        }
-        this.autoPlayTimer = setTimeout(() => {
-          if (this.monitorPointList.length > 0) {
-            this.handleCheck(this.monitorPointList[0])
-            this.loading = false
-          }
-          clearTimeout(this.autoPlayTimer)
-        }, 500)
-      })
-    }
+const styleObj = computed(() => {
+  const allStyle = optionsPosition.value
+  return {
+    position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
+    width: allStyle.width + 'px',
+    height: allStyle.height + 'px',
+    left: allStyle.left + 'px',
+    top: allStyle.top + 'px',
+    backgroundColor: optionsSetUp.value.videoBgColor,
+    borderRadius: optionsSetUp.value.borderRadius + 'px'
   }
+})
+const videoListStyle = computed(() => ({
+  borderRadius: optionsSetUp.value.borderRadius + 'px',
+  backgroundColor: optionsSetUp.value.videoListBgColor
+}))
+const videoListStyle2 = computed(() => ({
+  minWidth: optionsSetUp.value.minWidth + 'px',
+  maxWidth: optionsSetUp.value.maxWidth + 'px'
+}))
+const videoListLiStyle = computed(() => ({
+  color: optionsSetUp.value.videoListFontColor,
+  fontSize: optionsSetUp.value.fontSize + 'px'
+}))
+const videoListCheckStyle = computed(() => ({
+  borderColor: optionsSetUp.value.videoListFontColor
+}))
+const videoWrapperStyle = computed(() => ({
+  borderRadius: optionsSetUp.value.borderRadius + 'px'
+}))
+
+const setProStyle = () => {
+  nextTick(() => {
+    const checks = document.querySelectorAll<HTMLElement>('.check-box')
+    checks.forEach((element) => {
+      element.style.setProperty('--after-active-color', optionsSetUp.value.videoListFontColor)
+    })
+
+    // --hover-list-color
+    const lists = document.querySelectorAll<HTMLElement>('.video-check-list li')
+    lists.forEach((element) => {
+      element.style.setProperty('--hover-list-color', optionsSetUp.value.activeBgColor)
+    })
+  })
 }
+
+const initVideo = () => {
+  const getSplitParams = (num) => {
+    if (num === 0) {
+      return '1x1'
+    }
+    let splitCount = 1
+    while (splitCount * splitCount < num) {
+      splitCount++
+    }
+    return `${splitCount}x${splitCount}`
+  }
+  // 获取视频编号
+  const videoDeviceList = checkVideos.value
+  const split = getSplitParams(videoDeviceList.length)
+  video.value!.setLayout(split).then(() => {
+    if (videoDeviceList.length === 0) {
+      video.value!.stop()
+      return false
+    }
+    if (timer) {
+      clearTimeout(timer)
+    }
+    timer = setTimeout(() => {
+      // videoDeviceList按devid的顺序排序
+      const list_ = videoDeviceList.sort((a, b) => a - b)
+      list_.forEach((devid) => {
+        const find = monitorPointList.value.find((item) => item.devid === devid)
+        if (find) {
+          console.info('url:', find.videoUrl)
+          video.value!.startPreview(find.videoUrl, devid)
+        }
+      })
+      if (timer) clearTimeout(timer)
+    }, 0)
+  }) // 分屏 播放模式
+}
+
+const handleCheck = (item) => {
+  const id = item.devid
+  if (checkVideos.value.indexOf(id) === -1) {
+    if (checkVideos.value.length === 9) {
+      message.warning('最多同时播放9个视频')
+      return false
+    }
+    checkVideos.value.push(id)
+  } else {
+    checkVideos.value = checkVideos.value.filter((videoId) => id !== videoId)
+  }
+
+  nextTick(() => {
+    const listActives = document.querySelectorAll<HTMLElement>('.list-active')
+    listActives.forEach((element) => {
+      element.style.setProperty('--hover-list-color', optionsSetUp.value.activeBgColor)
+      element.style.setProperty('--hover-list-font-color', optionsSetUp.value.activeFontColor)
+    })
+  })
+  initVideo()
+}
+
+/** 半秒后自动勾选第一路（配置了「自动播放第一个」时） */
+const scheduleAutoPlayFirst = () => {
+  if (autoPlayTimer) {
+    clearTimeout(autoPlayTimer)
+  }
+  autoPlayTimer = setTimeout(() => {
+    if (monitorPointList.value.length > 0) {
+      handleCheck(monitorPointList.value[0])
+      loading.value = false
+    }
+    if (autoPlayTimer) clearTimeout(autoPlayTimer)
+  }, 500)
+}
+
+/** 数据集或静态数据的 {name, src} 转成监控点 */
+const toMonitorPoints = (rows) =>
+  rows.map((e, i) => ({
+    monitorName: e.name,
+    devid: i,
+    videoUrl: e.src
+  }))
+
+/** 数据解析；也是联动目标收到消息时的处理 */
+function setOptionsData(e?, paramsConfig?) {
+  autoPlayFirst = optionsSetUp.value.isAutoPlayFirst
+  isShowList.value = optionsSetUp.value.isShowList
+  stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
+  const dynamicData = mapLinkageParams(e, paramsConfig)
+  if (optionsData.value.dataType === 'dynamicData') {
+    loadDynamicData(dynamicData, optionsData.value.refreshTime, (res) => {
+      monitorPointList.value = toMonitorPoints(res)
+      if (!autoPlayFirst) return
+      scheduleAutoPlayFirst()
+    })
+  } else {
+    const data = objToOne(props.value).staticData
+    monitorPointList.value = toMonitorPoints(data)
+    if (autoPlayFirst && data.length) scheduleAutoPlayFirst()
+  }
+
+  setProStyle()
+}
+
+watch(
+  () => props.value,
+  () => setOptionsData(),
+  { deep: true }
+)
+
+onMounted(() => {
+  registerLinkageTarget()
+  setOptionsData()
+})
+
+onBeforeUnmount(() => {
+  // 卸载时清理全部定时器（动态数据刷新由 useWidget 清理，播放器由 FlvVideo 自己在卸载时销毁）
+  if (timer) clearTimeout(timer)
+  if (autoPlayTimer) clearTimeout(autoPlayTimer)
+})
 </script>
 
 <style scoped lang="scss">

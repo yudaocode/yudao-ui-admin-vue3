@@ -35,7 +35,8 @@ interface WidgetLinkageHandlers {
 }
 
 export const useWidget = (
-  props: { value?: Record<string, any>; ispreview: boolean; widgetIndex: number },
+  // 文本、表格等只作联动目标的组件原本就没有 widgetIndex 属性（只有联动源用到它），这里按可选接收
+  props: { value?: Record<string, any>; ispreview: boolean; widgetIndex?: number },
   handlers: WidgetLinkageHandlers = {}
 ) => {
   const route = useRoute()
@@ -94,6 +95,35 @@ export const useWidget = (
   }
   onBeforeUnmount(stopRefresh)
 
+  /**
+   * 联动目标收到消息：按参数映射把源组件的值写进取数参数 contextData（只写已有的键），返回 dynamicData。
+   * 文本、滚动文本、表格、日历、监控视频原来各写一份同样的逻辑（V2 起共用；V1 的下拉框、按钮规则不同，各自保留）
+   */
+  const mapLinkageParams = (e, paramsConfig) => {
+    const data = optionsData.value
+    data.dynamicData = data.dynamicData || {} // 兼容 dynamicData undefined
+    const dynamicData = data.dynamicData
+    if (e && data.dataType !== 'staticData' && Object.keys(dynamicData.contextData).length) {
+      const keyArr = Object.keys(dynamicData.contextData)
+      paramsConfig.forEach((conf) => {
+        if (keyArr.includes(conf.targetKey)) {
+          dynamicData.contextData[conf.targetKey] = e[conf.originKey]
+        }
+      })
+    }
+    return dynamicData
+  }
+
+  /** 动态数据：立即取一次；预览时再按 refreshTime 定时刷新（设计器里只取一次） */
+  const loadDynamicData = (params, refreshTime, onData: (res: any) => void) => {
+    if (!params) return
+    const fetchData = () => queryEchartsData(params).then(onData)
+    fetchData()
+    if (props.ispreview) {
+      startRefresh(fetchData, refreshTime)
+    }
+  }
+
   return {
     optionsSetup,
     optionsData,
@@ -104,6 +134,8 @@ export const useWidget = (
     queryEchartsData,
     objToOne,
     startRefresh,
-    stopRefresh
+    stopRefresh,
+    mapLinkageParams,
+    loadDynamicData
   }
 }

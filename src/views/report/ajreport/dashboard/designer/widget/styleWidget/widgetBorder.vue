@@ -3,8 +3,8 @@
     <component :is="dvComponent" />
   </div>
 </template>
-<script>
-// TODO @AI：优化代码；
+<script lang="ts">
+// TODO @AI：优化代码；DONE：V2 改成 <script setup>（加载器放在这个普通 script 块里，仍是模块级缓存）；DataV 组件按需动态加载、showtype 对应关系和定位样式不变，去掉没有使用的 data/collapse/setup 副本
 // TODO @AI：uncoss
 import { defineAsyncComponent } from 'vue'
 
@@ -29,50 +29,29 @@ const getDvComponent = (showtype) => {
   }
   return asyncComponents[exportName]
 }
+</script>
+<script lang="ts" setup>
+defineOptions({ name: 'widgetBorder' })
 
-export default {
-  name: 'widgetBorder',
-  components: {},
-  emits: [],
-  data() {
-    return {
-      optionsStyle: {} // 样式
-    }
-  },
-  props: {
-    value: Object,
-    ispreview: Boolean,
-    widgetIndex: {
-      type: Number,
-      default: 0
-    } // 当前组件，在工作区变量widgetInWorkbench中的索引
-  },
-  watch: {
-    value: {
-      handler(val) {
-        this.optionsStyle = val.position
-        this.optionsData = val.data
-        this.optionsCollapse = val.collapse
-        this.optionsSetup = val.setup
-      },
-      deep: true,
-      immediate: true
-    }
-  },
-  computed: {
-    dvComponent() {
-      return getDvComponent(this.value.setup.showtype)
-    },
-    styleObj() {
-      return {
-        position: this.ispreview ? 'absolute' : 'static',
-        width: this.optionsStyle.width + 'px',
-        height: this.optionsStyle.height + 'px',
-        left: this.optionsStyle.left + 'px',
-        top: this.optionsStyle.top + 'px'
-      }
-    }
+const props = defineProps({
+  value: Object,
+  ispreview: Boolean,
+  widgetIndex: {
+    type: Number,
+    default: 0
+  } // 当前组件，在工作区变量widgetInWorkbench中的索引
+})
+
+const dvComponent = computed(() => getDvComponent(props.value!.setup.showtype))
+const styleObj = computed(() => {
+  const optionsStyle = props.value!.position // 样式
+  return {
+    position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
+    width: optionsStyle.width + 'px',
+    height: optionsStyle.height + 'px',
+    left: optionsStyle.left + 'px',
+    top: optionsStyle.top + 'px'
   }
-}
+})
 </script>
 <style scoped lang="scss"></style>
