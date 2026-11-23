@@ -1,6 +1,6 @@
 // 地图数据按需加载：每个地图 JSON 是独立 chunk，首次用到时才下载，
 // 并以 'ajreport:' 前缀注册到 ECharts，避免与宿主其他页面注册的地图重名。
-import { echarts } from './echarts'
+import echarts from '@/plugins/echarts'
 // TODO @AI：可能要捉摸，怎么替代噢；
 
 // 源 mapName 选项取值（world、china、中文省名） -> ./maps 下的文件名（不含 .json）

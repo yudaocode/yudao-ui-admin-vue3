@@ -10,7 +10,7 @@ import VChart from '@/views/report/ajreport/dashboard/designer/support/VChart.vu
 import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
-import { echarts } from '@/views/report/ajreport/dashboard/designer/support/echarts'
+import echarts from '@/plugins/echarts'
 import { eventBus } from '@/views/report/ajreport/dashboard/designer/support/eventBus'
 import { loadMap, mapName } from '@/views/report/ajreport/dashboard/designer/support/mapLoader'
 //https://www.makeapie.com/editor.html?c=x2yaz6dfRw

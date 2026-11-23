@@ -9,7 +9,6 @@
 import VChart from '@/views/report/ajreport/dashboard/designer/support/VChart.vue'
 import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
-import { echarts } from '@/views/report/ajreport/dashboard/designer/support/echarts'
 import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
 
 export default {
