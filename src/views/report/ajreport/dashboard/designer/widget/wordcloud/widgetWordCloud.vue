@@ -1,231 +1,193 @@
 <template>
   <div :style="styleObj" ref="word-cloud" class="flex can-class">
-    <Echart v-if="wordCloudReady" ref="myVChart" class="echarts" :options="options" height="100%" theme="default" not-merge="auto" />
+    <Echart
+      v-if="wordCloudReady"
+      ref="myVChart"
+      class="echarts"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
   </div>
 </template>
-<script>
-// TODO @AI：优化代码；
+
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V3 改成 <script setup>，取数、定时刷新、联动源（图表点击）和联动目标走共用的 support/useWidget.ts；图表配置的拼装逐段照搬，配置对象何时整体替换、何时原地修改（决定宿主 Echart 合并还是重建）与改前一致
 // TODO @AI：uncoss
 import { Echart } from '@/components/Echart'
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
-import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
+import { useWidget } from '@/views/report/ajreport/dashboard/designer/support/useWidget'
 
-export default {
-  name: 'widgetWordCloud',
-  components: { Echart },
-  mixins: [widgetMixin],
-  props: {
-    value: Object,
-    ispreview: Boolean
+defineOptions({ name: 'widgetWordCloud' })
+
+const props = defineProps({
+  value: Object,
+  ispreview: Boolean
+})
+const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDynamicData } =
+  useWidget(props, { setOptionsData })
+
+const wordCloudReady = ref(false) // echarts-wordcloud 动态加载（注册 wordCloud 系列）完成后才创建图表
+const options = ref<any>({
+  tooltip: {
+    show: true
   },
-  data() {
-    return {
-      options: {
-        tooltip: {
-          show: true
-        },
-        series: [
-          {
-            type: 'wordCloud',
-            size: ['9%', '99%'],
-            sizeRange: [6, 30],
-            textRotation: [0, 45, 90, -45],
-            rotationRange: [-45, 90],
-            shape: 'circle',
-            textPadding: 0,
-            autoSize: {
-              enable: true,
-              minSize: 6
-            },
-            textStyle: {
-              fontFamily: 'sans-serif',
-              color: function () {
-                return (
-                  'rgb(' +
-                  [
-                    Math.round(Math.random() * 160),
-                    Math.round(Math.random() * 160),
-                    Math.round(Math.random() * 160)
-                  ].join(',') +
-                  ')'
-                )
-              }
-            },
-            data: []
-          }
-        ]
+  series: [
+    {
+      type: 'wordCloud',
+      size: ['9%', '99%'],
+      sizeRange: [6, 30],
+      textRotation: [0, 45, 90, -45],
+      rotationRange: [-45, 90],
+      shape: 'circle',
+      textPadding: 0,
+      autoSize: {
+        enable: true,
+        minSize: 6
       },
-      optionsStyle: {}, // 样式
-      optionsData: {}, // 数据
-      optionsSetup: {},
-      flagInter: null,
-      wordCloudReady: false // echarts-wordcloud 动态加载（注册 wordCloud 系列）完成后才创建图表
-    }
-  },
-  watch: {
-    value: {
-      handler(val) {
-        this.optionsStyle = val.position
-        this.optionsData = val.data
-        this.optionsCollapse = val.setup
-        this.optionsSetup = val.setup
-        this.editorOptions()
+      textStyle: {
+        fontFamily: 'sans-serif',
+        color: function () {
+          return (
+            'rgb(' +
+            [
+              Math.round(Math.random() * 160),
+              Math.round(Math.random() * 160),
+              Math.round(Math.random() * 160)
+            ].join(',') +
+            ')'
+          )
+        }
       },
-      deep: true
+      data: []
     }
-  },
-  created() {
-    import('echarts-wordcloud').then(() => {
-      this.wordCloudReady = true
-    })
-  },
-  mounted() {
-    this.optionsStyle = this.value.position
-    this.optionsData = this.value.data
-    this.optionsCollapse = this.value.setup
-    this.optionsSetup = this.value.setup
-    this.editorOptions()
-    targetWidgetLinkageLogic(this) // 联动-目标组件逻辑
-  },
-  beforeUnmount() {
-    clearInterval(this.flagInter) // 卸载时清理定时刷新
-  },
-  methods: {
-    // 修改图标options属性
-    editorOptions() {
-      this.setOptionsTitle()
-      this.setOptionsWordCloud()
-      this.setOptionsTooltip()
-      this.setOptionsData()
-    },
-    // 标题修改
-    setOptionsTitle() {
-      const optionsSetup = this.optionsSetup
-      const title = {
-        text: optionsSetup.text,
-        show: optionsSetup.isShowTitle,
-        left: optionsSetup.titleLeft,
-        top: optionsSetup.titleTop + '%',
-        itemGap: optionsSetup.titleItemGap,
-        textStyle: {
-          color: optionsSetup.textColor,
-          fontSize: optionsSetup.textFontSize,
-          fontWeight: optionsSetup.textFontWeight,
-          fontStyle: optionsSetup.textFontStyle,
-          fontFamily: optionsSetup.textFontFamily
-        },
-        subtext: optionsSetup.subtext,
-        subtextStyle: {
-          color: optionsSetup.subtextColor,
-          fontWeight: optionsSetup.subtextFontWeight,
-          fontSize: optionsSetup.subtextFontSize,
-          fontStyle: optionsSetup.subtextFontStyle,
-          fontFamily: optionsSetup.subtextFontFamily
-        }
-      }
-      this.options.title = title
-    },
-    // 词云设置
-    setOptionsWordCloud() {
-      const optionsSetup = this.optionsSetup
-      const series = {
-        type: 'wordCloud',
-        size: ['9%', '99%'],
-        sizeRange: [optionsSetup.minRangeSize, optionsSetup.maxRangeSize],
-        textRotation: [0, 45, 90, -45],
-        rotationRange: [optionsSetup.minRotationRange, optionsSetup.maxRotationRange],
-        shape: 'circle',
-        textPadding: 0,
-        autoSize: {
-          enable: true,
-          minSize: 6
-        },
-        textStyle: {
-          fontWeight: optionsSetup.textFontWeight,
-          color: function () {
-            return (
-              'rgb(' +
-              [
-                Math.round(Math.random() * 160),
-                Math.round(Math.random() * 160),
-                Math.round(Math.random() * 160)
-              ].join(',') +
-              ')'
-            )
-          }
-        }
-      }
-    },
-    // tooltip 设置
-    setOptionsTooltip() {
-      const optionsSetup = this.optionsSetup
-      const tooltip = {
-        trigger: 'item',
-        show: optionsSetup.isShowTooltip,
-        textStyle: {
-          color: optionsSetup.tooltipColor,
-          fontSize: optionsSetup.tooltipFontSize,
-          fontWeight: optionsSetup.tooltipFontWeight,
-          fontStyle: optionsSetup.tooltipFontStyle,
-          fontFamily: optionsSetup.tooltipFontFamily
-        }
-      }
-      this.options.tooltip = tooltip
-    },
-    // 数据解析
-    setOptionsData(e, paramsConfig) {
-      const optionsData = this.optionsData // 数据类型 静态 or 动态
-      optionsData.dynamicData = optionsData.dynamicData || {} // 兼容 dynamicData undefined
+  ]
+})
 
-      const myDynamicData = optionsData.dynamicData
-      clearInterval(this.flagInter) // 不管咋，先干掉上一次的定时任务，避免多跑
-      if (
-        e &&
-        optionsData.dataType !== 'staticData' &&
-        Object.keys(myDynamicData.contextData).length
-      ) {
-        const keyArr = Object.keys(myDynamicData.contextData)
-        paramsConfig.forEach((conf) => {
-          if (keyArr.includes(conf.targetKey)) {
-            myDynamicData.contextData[conf.targetKey] = e[conf.originKey]
-          }
-        })
-      }
+// 修改图标options属性
+function editorOptions() {
+  setOptionsTitle()
+  setOptionsWordCloud()
+  setOptionsTooltip()
+  setOptionsData()
+}
 
-      optionsData.dataType == 'staticData'
-        ? this.staticDataFn(optionsData.staticData)
-        : this.dynamicDataFn(optionsData.dynamicData, optionsData.refreshTime)
+// 标题修改
+function setOptionsTitle() {
+  const optionsSetup = props.value!.setup
+  const title = {
+    text: optionsSetup.text,
+    show: optionsSetup.isShowTitle,
+    left: optionsSetup.titleLeft,
+    top: optionsSetup.titleTop + '%',
+    itemGap: optionsSetup.titleItemGap,
+    textStyle: {
+      color: optionsSetup.textColor,
+      fontSize: optionsSetup.textFontSize,
+      fontWeight: optionsSetup.textFontWeight,
+      fontStyle: optionsSetup.textFontStyle,
+      fontFamily: optionsSetup.textFontFamily
     },
-    staticDataFn(val) {
-      const staticData = typeof val == 'string' ? JSON.parse(val) : val
-      for (const key in this.options.series) {
-        this.options.series[key].data = staticData
-      }
+    subtext: optionsSetup.subtext,
+    subtextStyle: {
+      color: optionsSetup.subtextColor,
+      fontWeight: optionsSetup.subtextFontWeight,
+      fontSize: optionsSetup.subtextFontSize,
+      fontStyle: optionsSetup.subtextFontStyle,
+      fontFamily: optionsSetup.subtextFontFamily
+    }
+  }
+  options.value.title = title
+}
+
+// 词云设置
+function setOptionsWordCloud() {
+  const optionsSetup = props.value!.setup
+  const series = {
+    type: 'wordCloud',
+    size: ['9%', '99%'],
+    sizeRange: [optionsSetup.minRangeSize, optionsSetup.maxRangeSize],
+    textRotation: [0, 45, 90, -45],
+    rotationRange: [optionsSetup.minRotationRange, optionsSetup.maxRotationRange],
+    shape: 'circle',
+    textPadding: 0,
+    autoSize: {
+      enable: true,
+      minSize: 6
     },
-    dynamicDataFn(val, refreshTime) {
-      if (!val) return
-      if (this.ispreview) {
-        this.getEchartData(val)
-        this.flagInter = setInterval(() => {
-          this.getEchartData(val)
-        }, refreshTime)
-      } else {
-        this.getEchartData(val)
-      }
-    },
-    getEchartData(val) {
-      const data = this.queryEchartsData(val)
-      data.then((res) => {
-        this.renderingFn(res)
-      })
-    },
-    renderingFn(val) {
-      for (const key in this.options.series) {
-        this.options.series[key].data = val
+    textStyle: {
+      fontWeight: optionsSetup.textFontWeight,
+      color: function () {
+        return (
+          'rgb(' +
+          [
+            Math.round(Math.random() * 160),
+            Math.round(Math.random() * 160),
+            Math.round(Math.random() * 160)
+          ].join(',') +
+          ')'
+        )
       }
     }
   }
+  // 原版拼好词云系列后没有赋给 options（字号范围、旋转范围、字重配置都不生效），这里照旧不赋值
+  return series
 }
+
+// tooltip 设置
+function setOptionsTooltip() {
+  const optionsSetup = props.value!.setup
+  const tooltip = {
+    trigger: 'item',
+    show: optionsSetup.isShowTooltip,
+    textStyle: {
+      color: optionsSetup.tooltipColor,
+      fontSize: optionsSetup.tooltipFontSize,
+      fontWeight: optionsSetup.tooltipFontWeight,
+      fontStyle: optionsSetup.tooltipFontStyle,
+      fontFamily: optionsSetup.tooltipFontFamily
+    }
+  }
+  options.value.tooltip = tooltip
+}
+
+// 数据解析
+function setOptionsData(e?, paramsConfig?) {
+  stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
+  mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
+  const optionsData = props.value!.data // 数据类型 静态 or 动态
+  optionsData.dataType == 'staticData'
+    ? staticDataFn(optionsData.staticData)
+    : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
+}
+
+function staticDataFn(val) {
+  const staticData = typeof val == 'string' ? JSON.parse(val) : val
+  for (const key in options.value.series) {
+    options.value.series[key].data = staticData
+  }
+}
+
+function renderingFn(val) {
+  for (const key in options.value.series) {
+    options.value.series[key].data = val
+  }
+}
+
+watch(
+  () => props.value,
+  () => editorOptions(),
+  { deep: true }
+)
+
+import('echarts-wordcloud').then(() => {
+  wordCloudReady.value = true
+})
+
+onMounted(() => {
+  editorOptions()
+  registerLinkageTarget() // 联动-目标组件逻辑
+})
 </script>
 <style scoped lang="scss">
 .echarts {
