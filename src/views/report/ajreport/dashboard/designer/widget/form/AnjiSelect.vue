@@ -23,80 +23,65 @@
   </div>
 </template>
 
-<script>
-// TODO @AI：优化代码；
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V1 改成 <script setup>，属性、v-model:value、change 的两个参数和选项标签的拼法不变；去掉了没有监听方的 input 事件
 // TODO @AI：uncoss
-export default {
-  name: 'AnjiSelect',
-  props: {
-    value: null,
-    placeholder: null,
-    label: {
-      type: String,
-      default: 'text'
-    },
-    option: {
-      type: String,
-      default: 'id'
-    },
-    localOptions: null,
-    clearable: {
-      type: Boolean,
-      default: true
-    }
-  },
-  emits: ['update:value', 'input', 'change'],
-  data() {
-    return {
-      options: null,
-      selectValue: null
-    }
-  },
-  watch: {
-    localOptions(val) {
-      this.options = val
-    },
-    value: {
-      handler(val) {
-        if (val != null) {
-          this.selectValue = val + ''
-        } else {
-          this.selectValue = ''
-        }
-      },
-      immediate: true
-    }
-  },
-  mounted() {
-    this.options = this.localOptions
-  },
-  methods: {
-    change(value) {
-      this.$emit('update:value', value)
-      this.$emit('input', value)
+defineOptions({ name: 'AnjiSelect' })
 
-      // 根据当前值，找出对应的选项
-      const optionItem = Object.values(this.options || {}).find(
-        (item) => item[this.option] == value
-      )
-      this.$emit('change', value, optionItem)
-    },
-    // 根据用户配置的label，生成对应的标签
-    getItemLabel(item, label) {
-      if (label.indexOf('${') < 0) {
-        return item[label]
-      }
-      const reg = /\$\{[a-zA-Z0-9]*\}/g
-      const list = label.match(reg)
-      let result = label
-      for (let i = 0; i < list.length; i++) {
-        const sub = list[i]
-        const key = sub.replace('${', '').replace('}', '')
-        result = result.replace(sub, item[key])
-      }
-      return result
-    }
+const props = defineProps({
+  value: null,
+  placeholder: null,
+  label: {
+    type: String,
+    default: 'text'
+  },
+  option: {
+    type: String,
+    default: 'id'
+  },
+  localOptions: null,
+  clearable: {
+    type: Boolean,
+    default: true
   }
+})
+const emit = defineEmits(['update:value', 'change'])
+
+const options = computed(() => props.localOptions)
+const selectValue = ref<string | null>(null)
+
+watch(
+  () => props.value,
+  (val) => {
+    selectValue.value = val != null ? val + '' : ''
+  },
+  { immediate: true }
+)
+
+/** 选中后回传值，并带上对应的选项 */
+const change = (value) => {
+  emit('update:value', value)
+  // 根据当前值，找出对应的选项
+  const optionItem = Object.values(options.value || {}).find(
+    (item: any) => item[props.option] == value
+  )
+  emit('change', value, optionItem)
+}
+
+/** 根据用户配置的label，生成对应的标签 */
+const getItemLabel = (item, label: string) => {
+  if (label.indexOf('${') < 0) {
+    return item[label]
+  }
+  const reg = /\$\{[a-zA-Z0-9]*\}/g
+  const list = label.match(reg)!
+  let result = label
+  for (let i = 0; i < list.length; i++) {
+    const sub = list[i]
+    const key = sub.replace('${', '').replace('}', '')
+    result = result.replace(sub, item[key])
+  }
+  return result
 }
 </script>
 

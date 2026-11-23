@@ -11,141 +11,94 @@
     :value-format="valueFormat"
     :shortcuts="shortcuts"
     :type="dateType"
-    @[eventChange]="change"
+    @change="change"
   />
 </template>
-<script>
-// TODO @AI：优化代码；
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V1 改成 <script setup>，拆分 value 和联动走共用的 support/useWidget.ts；快捷选项、日期类型、值格式和联动载荷 {startTime, endTime} 不变
 // TODO @AI：uncoss
 import {
-  originWidgetLinkageLogic,
-  targetWidgetLinkageLogic
-} from '@/views/report/ajreport/dashboard/designer/linkageLogic'
-import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
+  useWidget,
+  widgetProps
+} from '@/views/report/ajreport/dashboard/designer/support/useWidget'
 import dayjs from 'dayjs'
 
-export default {
-  name: 'WidgetFormTime',
-  props: {
-    value: Object,
-    ispreview: Boolean,
-    widgetIndex: {
-      type: Number,
-      default: 0
-    }
-  },
-  data() {
-    return {
-      timeValue: '',
-      optionsStyle: {},
-      optionsData: {},
-      optionsSetup: {},
-      // 日期时间快捷选项（Element Plus：shortcuts，value 返回 [start, end]）
-      shortcuts: [
-        {
-          text: '今天',
-          value: () => [dayjs().startOf('day').toDate(), dayjs().endOf('day').toDate()]
-        },
-        {
-          text: '昨天',
-          value: () => [
-            dayjs().subtract(1, 'day').startOf('day').toDate(),
-            dayjs().subtract(1, 'day').endOf('day').toDate()
-          ]
-        },
-        {
-          text: '最近一周',
-          value: () => [
-            dayjs().subtract(6, 'day').startOf('day').toDate(),
-            dayjs().endOf('day').toDate()
-          ]
-        },
-        {
-          text: '最近一个月',
-          value: () => [
-            dayjs().subtract(1, 'month').startOf('day').toDate(),
-            dayjs().endOf('day').toDate()
-          ]
-        },
-        {
-          text: '最近三个月',
-          value: () => [
-            dayjs().subtract(3, 'month').startOf('day').toDate(),
-            dayjs().endOf('day').toDate()
-          ]
-        },
-        {
-          text: '最近半年',
-          value: () => [
-            dayjs().subtract(6, 'month').startOf('day').toDate(),
-            dayjs().endOf('day').toDate()
-          ]
-        },
-        {
-          text: '最近一年',
-          value: () => [
-            dayjs().subtract(1, 'year').startOf('day').toDate(),
-            dayjs().endOf('day').toDate()
-          ]
-        }
-      ]
-      // disabledDate(time){
-      //   return time.getTime() > Date.now()
-      // }
-    }
-  },
-  computed: {
-    styleObj() {
-      return {
-        position: this.ispreview ? 'absolute' : 'static',
-        width: this.optionsStyle.width + 'px',
-        height: this.optionsStyle.height + 'px',
-        left: this.optionsStyle.left + 'px',
-        top: this.optionsStyle.top + 'px',
-        background: this.optionsSetup.select_background
-      }
-    },
-    eventChange() {
-      return 'change'
-    },
-    dateType() {
-      return this.optionsSetup.dateType || 'datetimerange'
-    },
-    valueFormat() {
-      return this.dateType === 'daterange' ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm:ss'
-    },
-    allComponentLinkage() {
-      return designerStore.state.designer.allComponentLinkage
-    }
-  },
-  watch: {
-    value: {
-      handler(val) {
-        this.optionsSetup = val.setup
-        this.optionsData = val.data
-        this.optionsStyle = val.position
-      },
-      deep: true
-    }
-  },
-  mounted() {
-    this.optionsSetup = this.value.setup
-    this.optionsData = this.value.data
-    this.optionsStyle = this.value.position
+defineOptions({ name: 'WidgetFormTime' })
 
-    targetWidgetLinkageLogic(this) // 联动-目标组件逻辑
+const props = defineProps(widgetProps)
+const { optionsSetup, optionsStyle, emitLinkage, registerLinkageTarget } = useWidget(props)
+
+const timeValue = ref('')
+
+// 日期时间快捷选项（Element Plus：shortcuts，value 返回 [start, end]）
+const shortcuts = [
+  {
+    text: '今天',
+    value: () => [dayjs().startOf('day').toDate(), dayjs().endOf('day').toDate()]
   },
-  methods: {
-    change(event) {
-      const formTimeData = {}
-      formTimeData['startTime'] = event[0] //startTime
-      formTimeData['endTime'] = event[1] //endTime
-      originWidgetLinkageLogic(this, true, {
-        currentData: formTimeData
-      }) // 联动-源组件逻辑
-    }
+  {
+    text: '昨天',
+    value: () => [
+      dayjs().subtract(1, 'day').startOf('day').toDate(),
+      dayjs().subtract(1, 'day').endOf('day').toDate()
+    ]
+  },
+  {
+    text: '最近一周',
+    value: () => [dayjs().subtract(6, 'day').startOf('day').toDate(), dayjs().endOf('day').toDate()]
+  },
+  {
+    text: '最近一个月',
+    value: () => [
+      dayjs().subtract(1, 'month').startOf('day').toDate(),
+      dayjs().endOf('day').toDate()
+    ]
+  },
+  {
+    text: '最近三个月',
+    value: () => [
+      dayjs().subtract(3, 'month').startOf('day').toDate(),
+      dayjs().endOf('day').toDate()
+    ]
+  },
+  {
+    text: '最近半年',
+    value: () => [
+      dayjs().subtract(6, 'month').startOf('day').toDate(),
+      dayjs().endOf('day').toDate()
+    ]
+  },
+  {
+    text: '最近一年',
+    value: () => [
+      dayjs().subtract(1, 'year').startOf('day').toDate(),
+      dayjs().endOf('day').toDate()
+    ]
   }
+]
+
+const styleObj = computed(() => ({
+  position: props.ispreview ? 'absolute' : 'static',
+  width: optionsStyle.value.width + 'px',
+  height: optionsStyle.value.height + 'px',
+  left: optionsStyle.value.left + 'px',
+  top: optionsStyle.value.top + 'px',
+  background: optionsSetup.value.select_background
+}))
+
+const dateType = computed(() => optionsSetup.value.dateType || 'datetimerange')
+const valueFormat = computed(() =>
+  dateType.value === 'daterange' ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm:ss'
+)
+
+/** 选好起止时间后向联动目标发送 {startTime, endTime} */
+const change = (event) => {
+  emitLinkage({ startTime: event[0], endTime: event[1] }) // 联动-源组件逻辑
 }
+
+onMounted(() => {
+  registerLinkageTarget() // 联动-目标组件逻辑
+})
 </script>
 <!-- 与源一致：Element UI 的日期范围控件里，起止两个输入框是白底深色字，背景色设置只作用在外层容器上；
      Element Plus 的输入框默认透明，设了半透明背景后文字几乎看不清。

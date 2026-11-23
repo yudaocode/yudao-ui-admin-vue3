@@ -31,138 +31,89 @@
   </div>
 </template>
 
-<script>
-// TODO @AI：优化代码；
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V1 改成 <script setup>，拆分 value 和联动走共用的 support/useWidget.ts；去掉调试输出和对不存在的定时器的清理，样式、必填校验和联动载荷不变
 // TODO @AI：uncoss
 import {
-  originWidgetLinkageLogic,
-  targetWidgetLinkageLogic
-} from '@/views/report/ajreport/dashboard/designer/linkageLogic'
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
-import { ElMessage } from 'element-plus'
+  useWidget,
+  widgetProps
+} from '@/views/report/ajreport/dashboard/designer/support/useWidget'
 
-export default {
-  name: 'WidgetButton',
-  components: {},
-  mixins: [widgetMixin],
-  props: {
-    value: Object,
-    ispreview: Boolean,
-    widgetIndex: {
-      type: Number,
-      default: 0
-    } // 当前组件，在工作区变量widgetInWorkbench中的索引
-  },
-  data() {
-    return {
-      options: {},
-      formData: {} //要提交的参数表单
-    }
-  },
-  computed: {
-    transStyle() {
-      return this.objToOne(this.options)
-    },
-    styleColor() {
-      return {
-        position: this.ispreview ? 'relative' : 'static',
-        color: this.transStyle.color,
-        text: this.transStyle.text || '按钮',
-        width: this.transStyle.width + 'px',
-        height: this.transStyle.height + 'px',
-        left: this.transStyle.left + 'px',
-        top: this.transStyle.top + 'px',
-        right: this.transStyle.right + 'px',
-        borderRadius: this.transStyle.isBorderRadius ? this.transStyle.borderRadius + 'px' : '0px',
-        'text-align': this.transStyle.textAlign,
-        'font-weight': this.transStyle.fontWeight || '600',
-        'font-size': this.transStyle.fontSize + 'px' || '12px',
-        'letter-spacing': this.transStyle.letterSpacing + 'em',
-        'background-color': this.transStyle.backgroundColor || 'rgba(115,170,229,.5)',
-        display:
-          this.transStyle.hideLayer === undefined
-            ? 'block'
-            : this.transStyle.hideLayer
-              ? 'none'
-              : 'block'
-      }
-    }
-  },
-  watch: {
-    value: {
-      handler(val) {
-        this.options = val
-      },
-      deep: true
-    }
-  },
-  mounted() {
-    this.options = this.value
-    this.optionsSetup = this.value.setup
-    this.optionsData = this.value.data
-    this.optionsStyle = this.value.position
-    targetWidgetLinkageLogic(this) // 联动-目标组件逻辑
-  },
-  methods: {
-    //设置表单Key
-    setFormData(paramConfig) {
-      console.log('paramConfig:' + paramConfig)
-      paramConfig.forEach((item) => {
-        this.formData[item.targetKey] = ''
-      })
-    },
-    click() {
-      console.log(this.formData)
-      let formDataKey = Object.keys(this.formData)
-      let needInputAll = false
-      for (let index in formDataKey) {
-        if (
-          this.formData[formDataKey[index]] === null ||
-          this.formData[formDataKey[index]] === ''
-        ) {
-          needInputAll = true
-          break
-        }
-      }
-      if (needInputAll) {
-        ElMessage.error('请填写所有必填字段')
-        return
-      }
-      originWidgetLinkageLogic(this, true, {
-        currentData: this.formData
-      }) // 联动-源组件逻辑
-    },
+defineOptions({ name: 'WidgetButton' })
 
-    setOptionsData(e, paramsConfig) {
-      let _this = this
-      console.log('ces', e)
-      console.log('ces', paramsConfig)
-      const optionsData = this.optionsData // 数据类型 静态 or 动态
-      // 联动接收者逻辑开始
-      optionsData.dynamicData = optionsData.dynamicData || {} // 兼容 dynamicData undefined
-      const myDynamicData = optionsData.dynamicData
-      clearInterval(this.flagInter) // 不管咋，先干掉上一次的定时任务，避免多跑
-      if (
-        e &&
-        optionsData.dataType !== 'staticData' &&
-        Object.keys(myDynamicData.contextData).length
-      ) {
-        const keyArr = Object.keys(myDynamicData.contextData)
-        paramsConfig.forEach((conf) => {
-          if (keyArr.includes(conf.targetKey)) {
-            myDynamicData.contextData[conf.targetKey] = e[conf.originKey]
-            _this.formData[conf.targetKey] = e[conf.originKey] //把参数设置到FormData
-          }
-        })
-      }
-      //这里，button按钮是要通过【按钮】联动触发其他组件，本身没有要展示的动态数据，所以无需执行 dynamicDataFn
-      // // 联动接收者逻辑结束
-      // optionsData.dataType == "staticData"
-      //   ? this.staticDataFn(optionsData.staticData)
-      //   : this.dynamicDataFn(optionsData.dynamicData, optionsData.refreshTime);
-    }
-  }
+const props = defineProps(widgetProps)
+const { optionsData, emitLinkage, registerLinkageTarget, objToOne } = useWidget(props, {
+  setOptionsData,
+  setFormData
+})
+const message = useMessage()
+
+const formData = reactive<Record<string, any>>({}) // 要提交的参数表单
+
+const transStyle = computed(() => objToOne(props.value))
+const styleColor = computed(() => ({
+  position: props.ispreview ? 'relative' : 'static',
+  color: transStyle.value.color,
+  text: transStyle.value.text || '按钮',
+  width: transStyle.value.width + 'px',
+  height: transStyle.value.height + 'px',
+  left: transStyle.value.left + 'px',
+  top: transStyle.value.top + 'px',
+  right: transStyle.value.right + 'px',
+  borderRadius: transStyle.value.isBorderRadius ? transStyle.value.borderRadius + 'px' : '0px',
+  'text-align': transStyle.value.textAlign,
+  'font-weight': transStyle.value.fontWeight || '600',
+  'font-size': transStyle.value.fontSize + 'px' || '12px',
+  'letter-spacing': transStyle.value.letterSpacing + 'em',
+  'background-color': transStyle.value.backgroundColor || 'rgba(115,170,229,.5)',
+  display:
+    transStyle.value.hideLayer === undefined
+      ? 'block'
+      : transStyle.value.hideLayer
+        ? 'none'
+        : 'block'
+}))
+
+/** 被配成联动目标时，登记要提交的参数（初始为空，即必填） */
+function setFormData(paramConfig) {
+  paramConfig.forEach((item) => {
+    formData[item.targetKey] = ''
+  })
 }
+
+/** 点击：参数都填了才向联动目标发送整个表单 */
+const click = () => {
+  const needInputAll = Object.keys(formData).some(
+    (key) => formData[key] === null || formData[key] === ''
+  )
+  if (needInputAll) {
+    message.error('请填写所有必填字段')
+    return
+  }
+  emitLinkage(formData) // 联动-源组件逻辑
+}
+
+/** 联动目标：把源组件传来的参数记到取数参数和表单里 */
+function setOptionsData(e, paramsConfig) {
+  const data = optionsData.value // 数据类型 静态 or 动态
+  // 联动接收者逻辑开始
+  data.dynamicData = data.dynamicData || {} // 兼容 dynamicData undefined
+  const myDynamicData = data.dynamicData
+  if (e && data.dataType !== 'staticData' && Object.keys(myDynamicData.contextData).length) {
+    const keyArr = Object.keys(myDynamicData.contextData)
+    paramsConfig.forEach((conf) => {
+      if (keyArr.includes(conf.targetKey)) {
+        myDynamicData.contextData[conf.targetKey] = e[conf.originKey]
+        formData[conf.targetKey] = e[conf.originKey] //把参数设置到FormData
+      }
+    })
+  }
+  //这里，button按钮是要通过【按钮】联动触发其他组件，本身没有要展示的动态数据，所以无需执行 dynamicDataFn
+}
+
+onMounted(() => {
+  registerLinkageTarget() // 联动-目标组件逻辑
+})
 </script>
 
 <style scoped lang="scss"></style>

@@ -1,11 +1,10 @@
 <template>
   <el-radio-group
     class="el-radio-button-custom"
-    ref="select"
     v-model="selectValue"
     size="default"
     :style="styleObj"
-    @[eventChange]="
+    @change="
       (val) =>
         change(
           val,
@@ -21,150 +20,113 @@
   <anji-select
     v-else
     class="select"
-    ref="select"
     :style="styleObj"
     :placeholder="placeholder"
     v-model:value="selectValue"
     :localOptions="options"
     label="label"
     option="value"
-    @[eventChange]="(val, item) => change(val, item)"
+    @change="change"
   />
 </template>
-<script>
-// TODO @AI：优化代码；
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V1 改成 <script setup>，拆分 value、取数、定时刷新和联动走共用的 support/useWidget.ts；动态数据的定时器同一时刻只保留一个（原来联动刷新后会多留一个不清理的定时器），选项、默认值和联动载荷不变
 // TODO @AI：uncoss
 import {
-  originWidgetLinkageLogic,
-  targetWidgetLinkageLogic
-} from '@/views/report/ajreport/dashboard/designer/linkageLogic'
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
+  useWidget,
+  widgetProps
+} from '@/views/report/ajreport/dashboard/designer/support/useWidget'
 import AnjiSelect from './AnjiSelect.vue'
 
-export default {
-  name: 'WidgetSelect',
-  components: { AnjiSelect },
-  mixins: [widgetMixin],
-  props: {
-    value: Object,
-    ispreview: Boolean,
-    widgetIndex: {
-      type: Number,
-      default: 0
-    }
-  },
-  data() {
-    return {
-      selectValue: '',
-      optionsStyle: {},
-      optionsData: {},
-      optionsSetup: {},
-      options: {},
-      flagInter: null,
-      model: '1'
-    }
-  },
-  computed: {
-    styleObj() {
-      return {
-        position: this.ispreview ? 'absolute' : 'static',
-        width: this.optionsStyle.width + 'px',
-        height: this.optionsStyle.height + 'px',
-        left: this.optionsStyle.left + 'px',
-        top: this.optionsStyle.top + 'px',
-        background: this.optionsSetup.select_background,
-        color: this.optionsSetup.select_color
-      }
-    },
-    placeholder() {
-      return this.optionsSetup.select_text
-    },
-    eventChange() {
-      return 'change'
-    }
-  },
-  watch: {
-    value: {
-      handler(val) {
-        this.optionsSetup = val.setup
-        this.optionsData = val.data
-        this.optionsStyle = val.position
-        this.setOptions()
-      },
-      deep: true
-    }
-  },
-  mounted() {
-    this.optionsSetup = this.value.setup
-    this.optionsData = this.value.data
-    this.optionsStyle = this.value.position
-    this.setOptions()
+defineOptions({ name: 'WidgetSelect' })
 
-    targetWidgetLinkageLogic(this) // 联动-目标组件逻辑
-  },
-  beforeUnmount() {
-    clearInterval(this.flagInter) // 卸载时清理动态数据刷新定时器
-  },
-  methods: {
-    change(event, item) {
-      originWidgetLinkageLogic(this, true, {
-        currentData: item
-      }) // 联动-源组件逻辑
-    },
-    // 联动目标：按源组件传来的参数重新取选项（原版下拉框没有这个方法，被配成联动目标时会报错）
-    setOptionsData(e, paramsConfig) {
-      const optionsData = this.optionsData
-      if (optionsData.dataType === 'staticData') return
-      optionsData.dynamicData = optionsData.dynamicData || {}
-      const myDynamicData = optionsData.dynamicData
-      myDynamicData.contextData = myDynamicData.contextData || {}
-      if (e && paramsConfig) {
-        const keyArr = Object.keys(myDynamicData.contextData)
-        paramsConfig.forEach((conf) => {
-          if (keyArr.includes(conf.targetKey)) {
-            myDynamicData.contextData[conf.targetKey] = e[conf.originKey]
-          }
-        })
+const props = defineProps(widgetProps)
+const {
+  optionsSetup,
+  optionsData,
+  optionsStyle,
+  emitLinkage,
+  registerLinkageTarget,
+  queryEchartsData,
+  startRefresh,
+  stopRefresh
+} = useWidget(props, { setOptionsData })
+
+const selectValue = ref('')
+const options = ref<any>({})
+const model = ref('1')
+
+const styleObj = computed(() => ({
+  position: props.ispreview ? 'absolute' : 'static',
+  width: optionsStyle.value.width + 'px',
+  height: optionsStyle.value.height + 'px',
+  left: optionsStyle.value.left + 'px',
+  top: optionsStyle.value.top + 'px',
+  background: optionsSetup.value.select_background,
+  color: optionsSetup.value.select_color
+}))
+
+const placeholder = computed(() => optionsSetup.value.select_text)
+
+/** 选中后向联动目标发送所选的选项 */
+const change = (_val, item) => {
+  emitLinkage(item) // 联动-源组件逻辑
+}
+
+/** 联动目标：按源组件传来的参数重新取选项（原版下拉框没有这个方法，被配成联动目标时会报错） */
+function setOptionsData(e, paramsConfig) {
+  const data = optionsData.value
+  if (data.dataType === 'staticData') return
+  data.dynamicData = data.dynamicData || {}
+  const myDynamicData = data.dynamicData
+  myDynamicData.contextData = myDynamicData.contextData || {}
+  if (e && paramsConfig) {
+    const keyArr = Object.keys(myDynamicData.contextData)
+    paramsConfig.forEach((conf) => {
+      if (keyArr.includes(conf.targetKey)) {
+        myDynamicData.contextData[conf.targetKey] = e[conf.originKey]
       }
-      clearInterval(this.flagInter)
-      this.selectValue = '' // 选项换了，原来选中的值不再有效
-      this.dynamicDataFn(myDynamicData, optionsData.refreshTime)
-    },
-    setOptions() {
-      const optionsData = this.optionsData
-      const optionsSetup = this.optionsSetup
-      this.selectValue = optionsSetup.defaultValue
-      this.model = optionsSetup.model
-      return optionsData.dataType === 'staticData'
-        ? this.staticData(optionsData.staticData)
-        : this.dynamicDataFn(optionsData.dynamicData, optionsData.refreshTime)
-    },
-    staticData(data) {
-      this.options = data
-    },
-    //动态数据字典解析
-    dynamicDataFn(val, refreshTime) {
-      if (!val) return
-      if (this.ispreview) {
-        this.getEchartData(val)
-        this.flagInter = setInterval(() => {
-          this.getEchartData(val)
-        }, refreshTime)
-      } else {
-        this.getEchartData(val)
-      }
-    },
-    getEchartData(val) {
-      const data = this.queryEchartsData(val)
-      data.then((res) => {
-        this.renderingFn(res)
-      })
-    },
-    renderingFn(val) {
-      this.options = val
-    }
+    })
+  }
+  stopRefresh()
+  selectValue.value = '' // 选项换了，原来选中的值不再有效
+  dynamicDataFn(myDynamicData, data.refreshTime)
+}
+
+/** 按配置取默认值、展示方式和选项 */
+const setOptions = () => {
+  selectValue.value = optionsSetup.value.defaultValue
+  model.value = optionsSetup.value.model
+  if (optionsData.value.dataType === 'staticData') {
+    options.value = optionsData.value.staticData
+  } else {
+    dynamicDataFn(optionsData.value.dynamicData, optionsData.value.refreshTime)
   }
 }
+
+/** 动态数据：预览时立即取一次并按刷新时间定时刷新，设计器里只取一次 */
+const dynamicDataFn = (val, refreshTime) => {
+  if (!val) return
+  getEchartData(val)
+  if (props.ispreview) {
+    startRefresh(() => getEchartData(val), refreshTime)
+  }
+}
+
+const getEchartData = async (val) => {
+  options.value = await queryEchartsData(val)
+}
+
+watch(
+  () => props.value,
+  () => setOptions(),
+  { deep: true }
+)
+
+onMounted(() => {
+  setOptions()
+  registerLinkageTarget() // 联动-目标组件逻辑
+})
 </script>
 <style scoped lang="scss">
 .select {
