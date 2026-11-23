@@ -1,17 +1,17 @@
 <template>
   <div :style="styleObj">
-    <v-chart ref="myVChart" :option="options" autoresize />
+    <Echart ref="myVChart" class="echarts" :options="options" height="100%" theme="default" not-merge="auto" />
   </div>
 </template>
 
 <script>
 // TODO @AI：优化代码；
 // TODO @AI：uncoss
-import VChart from '@/views/report/ajreport/dashboard/designer/support/VChart.vue'
+import { Echart } from '@/components/Echart'
 
 export default {
   name: 'widgetRotatePieChart',
-  components: { VChart },
+  components: { Echart },
   emits: [],
   props: {
     value: Object,

@@ -1,13 +1,13 @@
 <template>
   <div :style="styleObj">
-    <v-chart ref="myVChart" :option="options" autoresize />
+    <Echart ref="myVChart" class="echarts" :options="options" height="100%" theme="default" not-merge="auto" />
   </div>
 </template>
 
 <script>
 // TODO @AI：优化代码；
 // TODO @AI：uncoss
-import VChart from '@/views/report/ajreport/dashboard/designer/support/VChart.vue'
+import { Echart } from '@/components/Echart'
 import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
@@ -15,7 +15,7 @@ import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/desi
 let per = 60
 export default {
   name: 'widgetPiePercentageChart', //百分比图参考：https://www.makeapie.com/editor.html?c=xFkzKG-bpl
-  components: { VChart },
+  components: { Echart },
   mixins: [widgetMixin],
   props: {
     value: Object,

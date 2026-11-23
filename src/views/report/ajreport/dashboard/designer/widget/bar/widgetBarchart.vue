@@ -7,14 +7,14 @@
 -->
 <template>
   <div :style="styleObj">
-    <v-chart ref="myVChart" :option="options" autoresize/>
+    <Echart ref="myVChart" class="echarts" :options="options" height="100%" theme="default" not-merge="auto" />
   </div>
 </template>
 
 <script>
 // TODO @AI：优化代码；
 // TODO @AI：uncoss
-import VChart from "@/views/report/ajreport/dashboard/designer/support/VChart.vue";
+import { Echart } from "@/components/Echart";
 import { designerStore } from "@/views/report/ajreport/dashboard/designer/support/store";
 import widgetMixin from "@/views/report/ajreport/dashboard/designer/support/widgetMixin";
 import {
@@ -25,7 +25,7 @@ import { axisLimit } from "@/views/report/ajreport/dashboard/designer/support/ax
 
 export default {
   name: "WidgetBarchart",
-  components: { VChart },
+  components: { Echart },
   mixins: [widgetMixin],
   props: {
     value: Object,

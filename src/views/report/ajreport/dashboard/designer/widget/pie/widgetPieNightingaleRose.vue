@@ -1,13 +1,13 @@
 <template>
   <div :style="styleObj">
-    <v-chart ref="myVChart" :option="options" autoresize />
+    <Echart ref="myVChart" class="echarts" :options="options" height="100%" theme="default" not-merge="auto" />
   </div>
 </template>
 
 <script>
 // TODO @AI：优化代码；
 // TODO @AI：uncoss
-import VChart from '@/views/report/ajreport/dashboard/designer/support/VChart.vue'
+import { Echart } from '@/components/Echart'
 import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 import {
@@ -17,7 +17,7 @@ import {
 
 export default {
   name: 'WidgetPieNightingaleRoseArea', //南丁格尔玫瑰图面积模式 参考：https://echarts.apache.org/examples/zh/editor.html?c=pie-roseType-simple
-  components: { VChart },
+  components: { Echart },
   mixins: [widgetMixin],
   props: {
     value: Object,

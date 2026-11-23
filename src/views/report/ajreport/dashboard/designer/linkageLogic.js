@@ -85,7 +85,7 @@ export const getOneConfigByName = function (name) {
  * @param isActiveClick 主动触发(非echart类click事件触发)
  * @param buttonConfig 按钮组组件的配置
  * 40@remarks
- * 1、v-chart 需添加 ref="myVChart" 以获取实例
+ * 1、图表（宿主 Echart）需添加 ref="myVChart" 以获取实例
  * 2、 发消息发过去的对象 待封装配置动态兼容
  */
 export const originWidgetLinkageLogic = function (self, isActiveClick = false, buttonConfig = {}) {
@@ -98,7 +98,8 @@ export const originWidgetLinkageLogic = function (self, isActiveClick = false, b
         bus.$emit(`bus_${item.originId}_${item.targetId}`, buttonConfig.currentData)
       })
     } else { // chart 组件
-      self.$refs.myVChart.chart.on('click', function (params) {
+      // 宿主 Echart 异步创建实例（词云等还会重建实例）：每个实例就绪时绑定一次点击；卸载后为 null
+      self.$watch(() => self.$refs.myVChart && self.$refs.myVChart.chart, (chart) => chart && chart.on('click', function (params) {
         self.allComponentLinkage[self.widgetIndex].linkageArr.forEach(item => {
           console.log(`bus_${item.originId}_${item.targetId}`, ' -联动逻辑点击-发送消息', params)
           console.log(self.value)
@@ -133,7 +134,7 @@ export const originWidgetLinkageLogic = function (self, isActiveClick = false, b
           }
           bus.$emit(`bus_${item.originId}_${item.targetId}`, message)
         })
-      })
+      }), { immediate: true })
     }
   }
 }
