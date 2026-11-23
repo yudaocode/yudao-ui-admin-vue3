@@ -1,235 +1,87 @@
 <template>
   <div :style="styleObj">
-    <Echart v-if="mapReady" ref="myVChart" class="echarts" :options="options" height="100%" theme="default" not-merge="auto" />
+    <Echart
+      v-if="mapReady"
+      ref="myVChart"
+      class="echarts"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
   </div>
 </template>
-<script>
-// TODO @AI：优化代码；
+
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V5 改成 <script setup>，取数、定时刷新和联动目标走共用的 support/useWidget.ts；地图仍经 support/mapLoader.js 按需注册（注册名不变），加载序号丢弃过期的调用、卸载时作废；geo 与系列配置的拼装逐段照搬，配置对象何时整体替换、何时原地修改（决定宿主 Echart 合并还是重建）与改前一致
 // TODO @AI：uncoss
 import { Echart } from '@/components/Echart'
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
-import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
 import { loadMap, mapName } from '@/views/report/ajreport/dashboard/designer/support/mapLoader'
 import { nameMap } from '@/views/report/ajreport/dashboard/designer/support/maps/worldNameMap'
+import { useWidget } from '@/views/report/ajreport/dashboard/designer/support/useWidget'
 
-export default {
-  name: 'widgetGlobalMap',
-  components: { Echart },
-  mixins: [widgetMixin],
-  emits: [],
-  props: {
-    value: Object,
-    ispreview: Boolean
+defineOptions({ name: 'widgetGlobalMap' })
+
+const props = defineProps({
+  value: Object,
+  ispreview: Boolean
+})
+const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDynamicData } =
+  useWidget(props, { setOptionsData })
+const mapReady = ref(false) // 地图注册完成后才创建图表
+let mapLoadSeq = 0 // 丢弃过期的地图加载
+
+const options = ref<any>({
+  xAxis: {
+    axisLine: false
   },
-  data() {
-    return {
-      options: {
-        xAxis: {
-          axisLine: false
-        },
-        yAxis: {
-          axisLine: false
-        },
-        title: {
-          show: true
-        },
-        tooltip: {
-          trigger: 'item',
-          formatter: function (params) {
-            console.log(params)
-            let value = params.value
-            if (isNaN(value)) {
-              value = 0
-            }
-            return params.name + ' : ' + value
-          }
-        },
-        visualMap: {
-          min: 0,
-          max: 99999,
-          text: ['高', '低'],
-          color: ['#073684', '#061E3D']
-        },
-        series: [
-          {
-            type: 'map',
-            map: mapName('world'),
-            nameMap: nameMap,
-            effect: {
-              show: false,
-              period: 6,
-              trailLength: 0.7,
-              color: '#fff',
-              symbolSize: 3
-            },
-            label: {
-              normal: {
-                position: 'right',
-                show: false,
-                color: '#53D9FF',
-                fontSize: 20
-              },
-              emphasis: {
-                show: true
-              }
-            },
-            itemStyle: {
-              normal: {
-                //地图块颜色
-                areaColor: {
-                  x: 0,
-                  y: 0,
-                  x2: 0,
-                  y2: 1,
-                  colorStops: [
-                    {
-                      offset: 0,
-                      color: '#073684' // 0% 处的颜色
-                    },
-                    {
-                      offset: 1,
-                      color: '#061E3D' // 100% 处的颜色
-                    }
-                  ]
-                },
-                borderColor: '#215495',
-                borderWidth: 1
-              },
-              // 鼠标放置颜色加深
-              emphasis: {
-                areaColor: {
-                  x: 0,
-                  y: 0,
-                  x2: 0,
-                  y2: 1,
-                  colorStops: [
-                    {
-                      offset: 0,
-                      color: '#073684' // 0% 处的颜色
-                    },
-                    {
-                      offset: 1,
-                      color: '#2B91B7' // 100% 处的颜色
-                    }
-                  ]
-                }
-              }
-            },
-            data: []
-          }
-        ]
-      },
-      mapReady: false, // 地图注册完成后才创建图表
-      mapLoadSeq: 0, // 丢弃过期的地图加载
-      optionsStyle: {}, // 样式
-      optionsData: {}, // 数据
-      optionsCollapse: {}, // 图标属性
-      optionsSetup: {},
-      flagInter: null
+  yAxis: {
+    axisLine: false
+  },
+  title: {
+    show: true
+  },
+  tooltip: {
+    trigger: 'item',
+    formatter: function (params) {
+      console.log(params)
+      let value = params.value
+      if (isNaN(value)) {
+        value = 0
+      }
+      return params.name + ' : ' + value
     }
   },
-  watch: {
-    value: {
-      handler(val) {
-        this.optionsStyle = val.position
-        this.optionsData = val.data
-        this.optionsCollapse = val.setup
-        this.optionsSetup = val.setup
-        this.editorOptions()
+  visualMap: {
+    min: 0,
+    max: 99999,
+    text: ['高', '低'],
+    color: ['#073684', '#061E3D']
+  },
+  series: [
+    {
+      type: 'map',
+      map: mapName('world'),
+      nameMap: nameMap,
+      effect: {
+        show: false,
+        period: 6,
+        trailLength: 0.7,
+        color: '#fff',
+        symbolSize: 3
       },
-      deep: true
-    }
-  },
-  mounted() {
-    this.optionsStyle = this.value.position
-    this.optionsData = this.value.data
-    this.optionsCollapse = this.value.setup
-    console.log(this.value.setup)
-    this.optionsSetup = this.value.setup
-    this.editorOptions()
-    targetWidgetLinkageLogic(this) // 联动-目标组件逻辑
-  },
-  beforeUnmount() {
-    this.mapLoadSeq++
-    clearInterval(this.flagInter)
-  },
-  methods: {
-    // 修改图标options属性
-    async editorOptions() {
-      // 先确保地图已注册；快速切换地图时用序号丢弃过期的调用
-      const seq = ++this.mapLoadSeq
-      try {
-        await loadMap('world')
-      } catch (e) {
-        console.error(e)
-        return
-      }
-      if (seq !== this.mapLoadSeq) return
-      this.setOptionsTitle()
-      this.setOptionsTooltip()
-      this.setOptionsMap()
-      this.setOptionsData()
-      this.mapReady = true
-    },
-    // 标题设置
-    setOptionsTitle() {
-      const optionsSetup = this.optionsSetup
-      const title = {}
-      title.text = optionsSetup.titleText
-      title.show = optionsSetup.isNoTitle
-      title.left = optionsSetup.textAlign
-      title.textStyle = {
-        color: optionsSetup.textColor,
-        fontSize: optionsSetup.textFontSize,
-        fontWeight: optionsSetup.textFontWeight,
-        fontStyle: optionsSetup.textFontStyle
-      }
-      title.subtext = optionsSetup.subText
-      title.subtextStyle = {
-        color: optionsSetup.subTextColor,
-        fontWeight: optionsSetup.subTextFontWeight,
-        fontSize: optionsSetup.subTextFontSize,
-        fontStyle: optionsSetup.subTextFontStyle
-      }
-      this.options.title = title
-    },
-    // tooltip 设置
-    setOptionsTooltip() {
-      const optionsSetup = this.optionsSetup
-      const tooltip = {
-        trigger: 'item',
-        show: optionsSetup.isShowTooltip,
-        backgroundColor: optionsSetup.tooltipBackgroundColor,
-        borderColor: optionsSetup.tooltipBorderColor,
-        borderWidth: optionsSetup.tooltipBorderWidth,
-        enterable: true,
-        textStyle: {
-          color: optionsSetup.tooltipColor,
-          fontSize: optionsSetup.tooltipFontSize,
-          fontWeight: optionsSetup.tooltipFontWeight,
-          fontStyle: optionsSetup.tooltipFontStyle,
-          fontFamily: optionsSetup.tooltipFontFamily
-        }
-      }
-      this.options.tooltip = { ...this.options.tooltip, ...tooltip }
-    },
-    // 地图设置
-    setOptionsMap() {
-      const optionsSetup = this.optionsSetup
-      const label = {
+      label: {
         normal: {
-          //调整数值
           position: 'right',
-          // 地图省市区显隐
-          show: optionsSetup.isShowMap,
-          color: optionsSetup.colorMap,
-          fontSize: optionsSetup.fontSizeMap
+          show: false,
+          color: '#53D9FF',
+          fontSize: 20
         },
         emphasis: {
-          show: false
+          show: true
         }
-      }
-      const itemStyle = {
+      },
+      itemStyle: {
         normal: {
           //地图块颜色
           areaColor: {
@@ -240,18 +92,18 @@ export default {
             colorStops: [
               {
                 offset: 0,
-                color: optionsSetup.font0PreColor // 0% 处的颜色
+                color: '#073684' // 0% 处的颜色
               },
               {
                 offset: 1,
-                color: optionsSetup.font100PreColor // 100% 处的颜色
+                color: '#061E3D' // 100% 处的颜色
               }
             ]
           },
-          borderColor: optionsSetup.borderColor,
+          borderColor: '#215495',
           borderWidth: 1
         },
-        //鼠标放置颜色加深
+        // 鼠标放置颜色加深
         emphasis: {
           areaColor: {
             x: 0,
@@ -265,82 +117,191 @@ export default {
               },
               {
                 offset: 1,
-                color: optionsSetup.fontHighlightColor // 100% 处的颜色
+                color: '#2B91B7' // 100% 处的颜色
               }
             ]
           }
         }
-      }
-      let _nameMap = JSON.parse(JSON.stringify(nameMap))
-      if (optionsSetup.customName && optionsSetup.customName.length > 0) {
-        for (var key in nameMap) {
-          for (let val of optionsSetup.customName) {
-            if (val['country'] == nameMap[key]) {
-              _nameMap[key] = val.name
-            }
-          }
-        }
-        this.options.series[0].nameMap = _nameMap
-      } else {
-        this.options.series[0].nameMap = nameMap
-      }
-      this.options.visualMap.color = [optionsSetup.num100PreColor, optionsSetup.num0PreColor]
-      this.options.series[0]['label'] = label
-      this.options.series[0]['itemStyle'] = itemStyle
-    },
-    //数据解析
-    setOptionsData(e, paramsConfig) {
-      const optionsData = this.optionsData // 数据类型 静态 or 动态
-      // 联动接收者逻辑开始
-      optionsData.dynamicData = optionsData.dynamicData || {} // 兼容 dynamicData undefined
-      const myDynamicData = optionsData.dynamicData
-      clearInterval(this.flagInter) // 不管咋，先干掉上一次的定时任务，避免多跑
-      if (
-        e &&
-        optionsData.dataType !== 'staticData' &&
-        Object.keys(myDynamicData.contextData).length
-      ) {
-        const keyArr = Object.keys(myDynamicData.contextData)
-        paramsConfig.forEach((conf) => {
-          if (keyArr.includes(conf.targetKey)) {
-            myDynamicData.contextData[conf.targetKey] = e[conf.originKey]
-          }
-        })
-      }
-      // 联动接收者逻辑结束
-      optionsData.dataType == 'staticData'
-        ? this.staticDataFn(optionsData.staticData)
-        : this.dynamicDataFn(optionsData.dynamicData, optionsData.refreshTime)
-    },
-    staticDataFn(val) {
-      this.options.series[0].data = val
-      const seriesData = this.options.series[0].data.map(({ value }) => value)
-      this.options.visualMap.max = Math.max(...seriesData)
-    },
-    dynamicDataFn(val, refreshTime) {
-      if (!val) return
-      if (this.ispreview) {
-        this.getEchartData(val)
-        this.flagInter = setInterval(() => {
-          this.getEchartData(val)
-        }, refreshTime)
-      } else {
-        this.getEchartData(val)
-      }
-    },
-    getEchartData(val) {
-      const data = this.queryEchartsData(val)
-      data.then((res) => {
-        this.renderingFn(res)
-      })
-    },
-    renderingFn(val) {
-      this.options.series[0].data = val
-      const seriesData = this.options.series[0].data.map(({ value }) => value)
-      this.options.visualMap.max = Math.max(...seriesData)
+      },
+      data: []
+    }
+  ]
+})
+
+// 修改图标options属性
+async function editorOptions() {
+  // 先确保地图已注册；快速切换地图时用序号丢弃过期的调用
+  const seq = ++mapLoadSeq
+  try {
+    await loadMap('world')
+  } catch (e) {
+    console.error(e)
+    return
+  }
+  if (seq !== mapLoadSeq) return
+  setOptionsTitle()
+  setOptionsTooltip()
+  setOptionsMap()
+  setOptionsData()
+  mapReady.value = true
+}
+
+// 标题设置
+function setOptionsTitle() {
+  const optionsSetup = props.value!.setup
+  const title: any = {}
+  title.text = optionsSetup.titleText
+  title.show = optionsSetup.isNoTitle
+  title.left = optionsSetup.textAlign
+  title.textStyle = {
+    color: optionsSetup.textColor,
+    fontSize: optionsSetup.textFontSize,
+    fontWeight: optionsSetup.textFontWeight,
+    fontStyle: optionsSetup.textFontStyle
+  }
+  title.subtext = optionsSetup.subText
+  title.subtextStyle = {
+    color: optionsSetup.subTextColor,
+    fontWeight: optionsSetup.subTextFontWeight,
+    fontSize: optionsSetup.subTextFontSize,
+    fontStyle: optionsSetup.subTextFontStyle
+  }
+  options.value.title = title
+}
+
+// tooltip 设置
+function setOptionsTooltip() {
+  const optionsSetup = props.value!.setup
+  const tooltip = {
+    trigger: 'item',
+    show: optionsSetup.isShowTooltip,
+    backgroundColor: optionsSetup.tooltipBackgroundColor,
+    borderColor: optionsSetup.tooltipBorderColor,
+    borderWidth: optionsSetup.tooltipBorderWidth,
+    enterable: true,
+    textStyle: {
+      color: optionsSetup.tooltipColor,
+      fontSize: optionsSetup.tooltipFontSize,
+      fontWeight: optionsSetup.tooltipFontWeight,
+      fontStyle: optionsSetup.tooltipFontStyle,
+      fontFamily: optionsSetup.tooltipFontFamily
     }
   }
+  options.value.tooltip = { ...options.value.tooltip, ...tooltip }
 }
+
+// 地图设置
+function setOptionsMap() {
+  const optionsSetup = props.value!.setup
+  const label = {
+    normal: {
+      //调整数值
+      position: 'right',
+      // 地图省市区显隐
+      show: optionsSetup.isShowMap,
+      color: optionsSetup.colorMap,
+      fontSize: optionsSetup.fontSizeMap
+    },
+    emphasis: {
+      show: false
+    }
+  }
+  const itemStyle = {
+    normal: {
+      //地图块颜色
+      areaColor: {
+        x: 0,
+        y: 0,
+        x2: 0,
+        y2: 1,
+        colorStops: [
+          {
+            offset: 0,
+            color: optionsSetup.font0PreColor // 0% 处的颜色
+          },
+          {
+            offset: 1,
+            color: optionsSetup.font100PreColor // 100% 处的颜色
+          }
+        ]
+      },
+      borderColor: optionsSetup.borderColor,
+      borderWidth: 1
+    },
+    //鼠标放置颜色加深
+    emphasis: {
+      areaColor: {
+        x: 0,
+        y: 0,
+        x2: 0,
+        y2: 1,
+        colorStops: [
+          {
+            offset: 0,
+            color: '#073684' // 0% 处的颜色
+          },
+          {
+            offset: 1,
+            color: optionsSetup.fontHighlightColor // 100% 处的颜色
+          }
+        ]
+      }
+    }
+  }
+  let _nameMap = JSON.parse(JSON.stringify(nameMap))
+  if (optionsSetup.customName && optionsSetup.customName.length > 0) {
+    for (var key in nameMap) {
+      for (let val of optionsSetup.customName) {
+        if (val['country'] == nameMap[key]) {
+          _nameMap[key] = val.name
+        }
+      }
+    }
+    options.value.series[0].nameMap = _nameMap
+  } else {
+    options.value.series[0].nameMap = nameMap
+  }
+  options.value.visualMap.color = [optionsSetup.num100PreColor, optionsSetup.num0PreColor]
+  options.value.series[0]['label'] = label
+  options.value.series[0]['itemStyle'] = itemStyle
+}
+
+//数据解析
+function setOptionsData(e?, paramsConfig?) {
+  stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
+  mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
+  const optionsData = props.value!.data // 数据类型 静态 or 动态
+  optionsData.dataType === 'staticData'
+    ? staticDataFn(optionsData.staticData)
+    : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
+}
+
+function staticDataFn(val) {
+  options.value.series[0].data = val
+  const seriesData = options.value.series[0].data.map(({ value }) => value)
+  options.value.visualMap.max = Math.max(...seriesData)
+}
+
+function renderingFn(val) {
+  options.value.series[0].data = val
+  const seriesData = options.value.series[0].data.map(({ value }) => value)
+  options.value.visualMap.max = Math.max(...seriesData)
+}
+
+watch(
+  () => props.value,
+  () => editorOptions(),
+  { deep: true }
+)
+
+onMounted(() => {
+  console.log(props.value!.setup)
+  editorOptions()
+  registerLinkageTarget() // 联动-目标组件逻辑
+})
+onBeforeUnmount(() => {
+  mapLoadSeq++ // 作废还在进行的地图加载；定时刷新由 useWidget 在卸载时清理
+})
 </script>
 <style lang="scss" scoped>
 .echartMap {

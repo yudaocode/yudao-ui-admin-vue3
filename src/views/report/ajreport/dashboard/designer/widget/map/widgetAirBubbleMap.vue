@@ -1,20 +1,28 @@
 <template>
   <div :style="styleObj">
-    <Echart v-if="mapReady" ref="myVChart" class="echarts" :options="options" height="100%" theme="default" not-merge="auto" />
+    <Echart
+      v-if="mapReady"
+      ref="myVChart"
+      class="echarts"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
   </div>
 </template>
-<script>
-// TODO @AI：优化代码；
+
+<script lang="ts" setup>
+// TODO @AI：优化代码；DONE：V5 改成 <script setup>，取数、定时刷新和联动目标走共用的 support/useWidget.ts；地图仍经 support/mapLoader.js 按需注册（注册名不变），加载序号丢弃过期的调用、卸载时作废；geo 与系列配置的拼装逐段照搬，配置对象何时整体替换、何时原地修改（决定宿主 Echart 合并还是重建）与改前一致
 // TODO @AI：uncoss
 import { Echart } from '@/components/Echart'
-import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
-import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
 import echarts from '@/plugins/echarts'
 import { useEmitt } from '@/hooks/web/useEmitt'
 import { loadMap, mapName } from '@/views/report/ajreport/dashboard/designer/support/mapLoader'
 //https://www.makeapie.com/editor.html?c=x2yaz6dfRw
 //https://www.makeapie.com/editor.html?c=xMpGBbTEKU
 import { conversionProvince } from '@/views/report/ajreport/dashboard/designer/support/maps/geoCoord'
+import { useWidget } from '@/views/report/ajreport/dashboard/designer/support/useWidget'
 let geoCoordMap = conversionProvince
 let data = [
   {
@@ -159,7 +167,7 @@ let data = [
   }
 ]
 let convertData = function (data) {
-  let res = []
+  let res: any[] = []
   for (let i = 0; i < data.length; i++) {
     let geoCoord = geoCoordMap[data[i].name]
     if (geoCoord) {
@@ -173,6 +181,8 @@ let convertData = function (data) {
 }
 let max = 6000,
   min = 10
+// 气泡大小上下限：原版在模块顶层，setOptionAirSize 改写后同一页面的气泡图共用（后渲染的会改掉先渲染那个 symbolSize
+// 读到的值）；挪进 <script setup> 后每个实例各自持有
 let maxSize4Pin = 100,
   minSize4Pin = 20
 // 源 @/utils/screen 的 eventBusParams，就地内联；在 mounted 里同步调用，监听随组件卸载移除
@@ -194,413 +204,382 @@ function eventBusParams(optionsSetup, optionsData, callback) {
   })
 }
 
-export default {
-  name: 'widgetAirBubbleMap',
-  components: { Echart },
-  mixins: [widgetMixin],
-  emits: [],
-  props: {
-    value: Object,
-    ispreview: Boolean
-  },
-  data() {
-    return {
-      options: {
-        richInheritPlainLabel: false, // ECharts 6：rich 不继承外层 label 样式，保持 v5 观感
-        //backgroundColor: '#0F1C3C',
-        tooltip: {
-          trigger: 'item',
-          formatter: function (params) {
-            if (params.value.length > 1) {
-              return params.data.name + '' + params.data.value[2]
-            } else {
-              return params.name
-            }
-          }
-        },
-        geo: {
-          map: mapName('china'),
-          show: true,
-          roam: true,
-          label: {
-            emphasis: {
-              show: false
-            }
-          },
-          layoutSize: '80%',
-          itemStyle: {
-            normal: {
-              borderColor: new echarts.graphic.LinearGradient(
-                0,
-                0,
-                0,
-                1,
-                [
-                  {
-                    offset: 0,
-                    color: '#00F6FF'
-                  },
-                  {
-                    offset: 1,
-                    color: '#53D9FF'
-                  }
-                ],
-                false
-              ),
-              borderWidth: 1,
-              shadowColor: 'rgba(10,76,139,1)',
-              shadowOffsetY: 0,
-              shadowBlur: 60
-            }
-          }
-        },
-        series: [
-          {
-            type: 'effectScatter',
-            coordinateSystem: 'geo',
-            rippleEffect: {
-              brushType: 'stroke'
-            },
-            showEffectOn: 'render',
-            itemStyle: {
-              normal: {
-                //气泡颜色
-                color: {
-                  type: 'radial',
-                  x: 0.5,
-                  y: 0.5,
-                  r: 0.5,
-                  colorStops: [
-                    {
-                      offset: 0,
-                      color: 'rgba(5,80,151,0.2)'
-                    },
-                    {
-                      offset: 0.8,
-                      color: 'rgba(5,80,151,0.8)'
-                    },
-                    {
-                      offset: 1,
-                      color: 'rgba(0,108,255,0.7)'
-                    }
-                  ],
-                  global: false
-                }
-              }
-            },
-            label: {
-              normal: {
-                show: true,
-                color: '#fff',
-                fontWeight: 'bold',
-                position: 'inside',
-                formatter: function (para) {
-                  return '{cnNum|' + para.data.value[2] + '}'
-                },
-                rich: {
-                  cnNum: {
-                    fontSize: 13,
-                    color: '#D4EEFF'
-                  }
-                }
-              }
-            },
-            symbol: 'circle',
-            symbolSize: function (val) {
-              if (val[2] == 0) {
-                return 0
-              }
-              return (
-                ((maxSize4Pin - minSize4Pin) / (max - min)) * val[2] +
-                (maxSize4Pin - ((maxSize4Pin - minSize4Pin) / (max - min)) * max) * 1.2
-              )
-            },
-            data: convertData(data),
-            zlevel: 1
-          }
-        ]
-      },
-      mapReady: false, // 地图注册完成后才创建图表
-      mapLoadSeq: 0, // 丢弃过期的地图加载
-      optionsStyle: {}, // 样式
-      optionsData: {}, // 数据
-      optionsCollapse: {}, // 图标属性
-      optionsSetup: {},
-      flagInter: null
-    }
-  },
-  watch: {
-    value: {
-      handler(val) {
-        this.optionsStyle = val.position
-        this.optionsData = val.data
-        this.optionsCollapse = val.setup
-        this.optionsSetup = val.setup
-        this.editorOptions()
-      },
-      deep: true
-    }
-  },
-  mounted() {
-    this.optionsStyle = this.value.position
-    this.optionsData = this.value.data
-    this.optionsCollapse = this.value.setup
-    this.optionsSetup = this.value.setup
-    this.editorOptions()
-    eventBusParams(this.optionsSetup, this.optionsData, (dynamicData, optionsSetup) => {
-      this.getEchartData(dynamicData, optionsSetup)
-    })
-    targetWidgetLinkageLogic(this) // 联动-目标组件逻辑
-  },
-  beforeUnmount() {
-    this.mapLoadSeq++
-    clearInterval(this.flagInter)
-  },
-  methods: {
-    // 修改图标options属性
-    async editorOptions() {
-      // 先确保地图已注册；快速切换地图时用序号丢弃过期的调用
-      const seq = ++this.mapLoadSeq
-      try {
-        await loadMap(this.optionsSetup.mapName || 'china')
-      } catch (e) {
-        console.error(e)
-        return
-      }
-      if (seq !== this.mapLoadSeq) return
-      this.setOptionsTitle()
-      this.setOptionsGeo()
-      this.setOptionsData()
-      this.setOptionAirSize()
-      this.setOptionsTooltip()
-      this.mapReady = true
-    },
-    // 标题设置
-    setOptionsTitle() {
-      const optionsSetup = this.optionsSetup
-      const title = {
-        text: optionsSetup.text,
-        show: optionsSetup.isShowTitle,
-        left: optionsSetup.titleLeft,
-        top: optionsSetup.titleTop + '%',
-        itemGap: optionsSetup.titleItemGap,
-        textStyle: {
-          color: optionsSetup.textColor,
-          fontSize: optionsSetup.textFontSize,
-          fontWeight: optionsSetup.textFontWeight,
-          fontStyle: optionsSetup.textFontStyle,
-          fontFamily: optionsSetup.textFontFamily
-        },
-        subtext: optionsSetup.subtext,
-        subtextStyle: {
-          color: optionsSetup.subtextColor,
-          fontWeight: optionsSetup.subtextFontWeight,
-          fontSize: optionsSetup.subtextFontSize,
-          fontStyle: optionsSetup.subtextFontStyle,
-          fontFamily: optionsSetup.subtextFontFamily
-        }
-      }
-      this.options.title = title
-    },
-    setOptionsGeo() {
-      const optionsSetup = this.optionsSetup
-      const geo = {
-        map: mapName(this.optionsSetup.mapName || 'china'),
-        show: true,
-        roam: true,
-        layoutSize: '80%',
-        label: {
-          //调整数值
-          // 地图省市区显隐
-          show: optionsSetup.isShowMap,
-          color: optionsSetup.fontColor,
-          fontSize: optionsSetup.fontSize,
-          fontWeight: optionsSetup.fontWeight,
-          fontStyle: optionsSetup.fontStyle,
-          fontFamily: optionsSetup.fontFamily
-        },
-        itemStyle: {
-          normal: {
-            //地图块颜色
-            areaColor: {
-              x: 0,
-              y: 0,
-              x2: 0,
-              y2: 1,
-              colorStops: [
-                {
-                  offset: 0,
-                  color: optionsSetup.fontColor0 // 0% 处的颜色
-                },
-                {
-                  offset: 1,
-                  color: optionsSetup.fontColor100 // 100% 处的颜色
-                }
-              ]
-            },
-            borderType: optionsSetup.borderType,
-            borderColor: optionsSetup.borderColor,
-            borderWidth: optionsSetup.borderWidth,
-            shadowColor: optionsSetup.shadowColor,
-            shadowBlur: optionsSetup.shadowBlur,
-            opacity: optionsSetup.opacity / 100
-          }
-        },
-        //鼠标放置颜色加深
-        emphasis: {
-          label: {
-            show: optionsSetup.isShowEmphasisLabel,
-            color: optionsSetup.emphasisLabelFontColor,
-            fontSize: optionsSetup.emphasisLabelFontSize,
-            fontWeight: optionsSetup.emphasisLabelFontWeight,
-            fontStyle: optionsSetup.emphasisLabelFontStyle,
-            fontFamily: optionsSetup.emphasisLabelFontFamily
-          },
-          itemStyle: {
-            areaColor: {
-              x: 0,
-              y: 0,
-              x2: 0,
-              y2: 1,
-              colorStops: [
-                {
-                  offset: 0,
-                  color: optionsSetup.emphasisLabelFontColor0 // 0% 处的颜色
-                },
-                {
-                  offset: 1,
-                  color: optionsSetup.emphasisLabelFontColor100 // 100% 处的颜色
-                }
-              ]
-            }
-          }
-        }
-      }
-      this.options.geo = geo
-    },
-    setOptionAirSize() {
-      maxSize4Pin = this.optionsSetup.fontmaxSize4Pin
-      minSize4Pin = this.optionsSetup.fontminSize4Pin
-    },
-    // tooltip 设置
-    setOptionsTooltip() {
-      const optionsSetup = this.optionsSetup
-      const tooltip = {
-        trigger: 'item',
-        show: optionsSetup.isShowTooltip,
-        backgroundColor: optionsSetup.tooltipBackgroundColor,
-        borderColor: optionsSetup.tooltipBorderColor,
-        borderWidth: optionsSetup.tooltipBorderWidth,
-        textStyle: {
-          color: optionsSetup.tooltipColor,
-          fontSize: optionsSetup.tooltipFontSize,
-          fontWeight: optionsSetup.tooltipFontWeight,
-          fontStyle: optionsSetup.tooltipFontStyle,
-          fontFamily: optionsSetup.tooltipFontFamily
-        },
-        formatter: function (params) {
-          if (params.value.length > 1) {
-            return params.data.name + ' ' + params.data.value[2]
-          } else {
-            return params.name
-          }
-        }
-      }
-      this.options.tooltip = tooltip
-    },
-    //数据解析
-    setOptionsData(e, paramsConfig) {
-      const optionsData = this.optionsData // 数据类型 静态 or 动态
-      // 联动接收者逻辑开始
-      optionsData.dynamicData = optionsData.dynamicData || {} // 兼容 dynamicData undefined
-      const myDynamicData = optionsData.dynamicData
-      clearInterval(this.flagInter) // 不管咋，先干掉上一次的定时任务，避免多跑
-      if (
-        e &&
-        optionsData.dataType !== 'staticData' &&
-        Object.keys(myDynamicData.contextData).length
-      ) {
-        const keyArr = Object.keys(myDynamicData.contextData)
-        paramsConfig.forEach((conf) => {
-          if (keyArr.includes(conf.targetKey)) {
-            myDynamicData.contextData[conf.targetKey] = e[conf.originKey]
-          }
-        })
-      }
-      // 联动接收者逻辑结束
-      optionsData.dataType == 'staticData'
-        ? this.staticDataFn(optionsData.staticData)
-        : this.dynamicDataFn(optionsData.dynamicData, optionsData.refreshTime)
-    },
-    staticDataFn(val) {
-      const optionsSetup = this.optionsSetup
-      const label = this.options.series[0]['label']
-      const normal = {
-        show: optionsSetup.isShowData,
-        color: '#fff',
-        fontWeight: 'bold',
-        position: 'inside',
-        formatter: function (para) {
-          return '{cnNum|' + para.data.value[2] + '}'
-        },
-        rich: {
-          cnNum: {
-            fontSize: optionsSetup.fontDataSize,
-            color: optionsSetup.fontDataColor,
-            fontWeight: optionsSetup.fontDataWeight,
-            fontStyle: optionsSetup.fontDataStyle,
-            fontFamily: optionsSetup.fontDataFamily
-          }
-        }
-      }
-      const data = convertData(val)
-      this.options.series[0]['data'] = data
-      label['normal'] = normal
-    },
-    dynamicDataFn(val, refreshTime) {
-      if (!val) return
-      if (this.ispreview) {
-        this.getEchartData(val)
-        this.flagInter = setInterval(() => {
-          this.getEchartData(val)
-        }, refreshTime)
+defineOptions({ name: 'widgetAirBubbleMap' })
+
+const props = defineProps({
+  value: Object,
+  ispreview: Boolean
+})
+const {
+  optionsSetup,
+  styleObj,
+  registerLinkageTarget,
+  queryEchartsData,
+  stopRefresh,
+  mapLinkageParams,
+  loadDynamicData
+} = useWidget(props, { setOptionsData })
+const mapReady = ref(false) // 地图注册完成后才创建图表
+let mapLoadSeq = 0 // 丢弃过期的地图加载
+
+const options = ref<any>({
+  richInheritPlainLabel: false, // ECharts 6：rich 不继承外层 label 样式，保持 v5 观感
+  //backgroundColor: '#0F1C3C',
+  tooltip: {
+    trigger: 'item',
+    formatter: function (params) {
+      if (params.value.length > 1) {
+        return params.data.name + '' + params.data.value[2]
       } else {
-        this.getEchartData(val)
+        return params.name
+      }
+    }
+  },
+  geo: {
+    map: mapName('china'),
+    show: true,
+    roam: true,
+    label: {
+      emphasis: {
+        show: false
       }
     },
-    getEchartData(val) {
-      const data = this.queryEchartsData(val)
-      data.then((res) => {
-        this.renderingFn(res)
-      })
-    },
-    renderingFn(val) {
-      const optionsSetup = this.optionsSetup
-      const label = this.options.series[0]['label']
-      const normal = {
-        show: optionsSetup.isShowData,
-        color: '#fff',
-        fontWeight: 'bold',
-        position: 'inside',
-        formatter: function (para) {
-          return '{cnNum|' + para.data.value[2] + '}'
-        },
-        rich: {
-          cnNum: {
-            fontSize: optionsSetup.fontDataSize,
-            color: optionsSetup.fontDataColor,
-            fontWeight: optionsSetup.fontDataWeight,
-            fontStyle: optionsSetup.fontDataStyle,
-            fontFamily: optionsSetup.fontDataFamily
+    layoutSize: '80%',
+    itemStyle: {
+      normal: {
+        borderColor: new echarts.graphic.LinearGradient(
+          0,
+          0,
+          0,
+          1,
+          [
+            {
+              offset: 0,
+              color: '#00F6FF'
+            },
+            {
+              offset: 1,
+              color: '#53D9FF'
+            }
+          ],
+          false
+        ),
+        borderWidth: 1,
+        shadowColor: 'rgba(10,76,139,1)',
+        shadowOffsetY: 0,
+        shadowBlur: 60
+      }
+    }
+  },
+  series: [
+    {
+      type: 'effectScatter',
+      coordinateSystem: 'geo',
+      rippleEffect: {
+        brushType: 'stroke'
+      },
+      showEffectOn: 'render',
+      itemStyle: {
+        normal: {
+          //气泡颜色
+          color: {
+            type: 'radial',
+            x: 0.5,
+            y: 0.5,
+            r: 0.5,
+            colorStops: [
+              {
+                offset: 0,
+                color: 'rgba(5,80,151,0.2)'
+              },
+              {
+                offset: 0.8,
+                color: 'rgba(5,80,151,0.8)'
+              },
+              {
+                offset: 1,
+                color: 'rgba(0,108,255,0.7)'
+              }
+            ],
+            global: false
           }
         }
-      }
-      const data = convertData(val)
-      this.options.series[0]['data'] = data
-      label['normal'] = normal
+      },
+      label: {
+        normal: {
+          show: true,
+          color: '#fff',
+          fontWeight: 'bold',
+          position: 'inside',
+          formatter: function (para) {
+            return '{cnNum|' + para.data.value[2] + '}'
+          },
+          rich: {
+            cnNum: {
+              fontSize: 13,
+              color: '#D4EEFF'
+            }
+          }
+        }
+      },
+      symbol: 'circle',
+      symbolSize: function (val) {
+        if (val[2] == 0) {
+          return 0
+        }
+        return (
+          ((maxSize4Pin - minSize4Pin) / (max - min)) * val[2] +
+          (maxSize4Pin - ((maxSize4Pin - minSize4Pin) / (max - min)) * max) * 1.2
+        )
+      },
+      data: convertData(data),
+      zlevel: 1
+    }
+  ]
+})
+
+// 修改图标options属性
+async function editorOptions() {
+  // 先确保地图已注册；快速切换地图时用序号丢弃过期的调用
+  const seq = ++mapLoadSeq
+  try {
+    await loadMap(optionsSetup.value.mapName || 'china')
+  } catch (e) {
+    console.error(e)
+    return
+  }
+  if (seq !== mapLoadSeq) return
+  setOptionsTitle()
+  setOptionsGeo()
+  setOptionsData()
+  setOptionAirSize()
+  setOptionsTooltip()
+  mapReady.value = true
+}
+
+// 标题设置
+function setOptionsTitle() {
+  const optionsSetup = props.value!.setup
+  const title = {
+    text: optionsSetup.text,
+    show: optionsSetup.isShowTitle,
+    left: optionsSetup.titleLeft,
+    top: optionsSetup.titleTop + '%',
+    itemGap: optionsSetup.titleItemGap,
+    textStyle: {
+      color: optionsSetup.textColor,
+      fontSize: optionsSetup.textFontSize,
+      fontWeight: optionsSetup.textFontWeight,
+      fontStyle: optionsSetup.textFontStyle,
+      fontFamily: optionsSetup.textFontFamily
+    },
+    subtext: optionsSetup.subtext,
+    subtextStyle: {
+      color: optionsSetup.subtextColor,
+      fontWeight: optionsSetup.subtextFontWeight,
+      fontSize: optionsSetup.subtextFontSize,
+      fontStyle: optionsSetup.subtextFontStyle,
+      fontFamily: optionsSetup.subtextFontFamily
     }
   }
+  options.value.title = title
 }
+
+function setOptionsGeo() {
+  const optionsSetup = props.value!.setup
+  const geo = {
+    map: mapName(optionsSetup.mapName || 'china'),
+    show: true,
+    roam: true,
+    layoutSize: '80%',
+    label: {
+      //调整数值
+      // 地图省市区显隐
+      show: optionsSetup.isShowMap,
+      color: optionsSetup.fontColor,
+      fontSize: optionsSetup.fontSize,
+      fontWeight: optionsSetup.fontWeight,
+      fontStyle: optionsSetup.fontStyle,
+      fontFamily: optionsSetup.fontFamily
+    },
+    itemStyle: {
+      normal: {
+        //地图块颜色
+        areaColor: {
+          x: 0,
+          y: 0,
+          x2: 0,
+          y2: 1,
+          colorStops: [
+            {
+              offset: 0,
+              color: optionsSetup.fontColor0 // 0% 处的颜色
+            },
+            {
+              offset: 1,
+              color: optionsSetup.fontColor100 // 100% 处的颜色
+            }
+          ]
+        },
+        borderType: optionsSetup.borderType,
+        borderColor: optionsSetup.borderColor,
+        borderWidth: optionsSetup.borderWidth,
+        shadowColor: optionsSetup.shadowColor,
+        shadowBlur: optionsSetup.shadowBlur,
+        opacity: optionsSetup.opacity / 100
+      }
+    },
+    //鼠标放置颜色加深
+    emphasis: {
+      label: {
+        show: optionsSetup.isShowEmphasisLabel,
+        color: optionsSetup.emphasisLabelFontColor,
+        fontSize: optionsSetup.emphasisLabelFontSize,
+        fontWeight: optionsSetup.emphasisLabelFontWeight,
+        fontStyle: optionsSetup.emphasisLabelFontStyle,
+        fontFamily: optionsSetup.emphasisLabelFontFamily
+      },
+      itemStyle: {
+        areaColor: {
+          x: 0,
+          y: 0,
+          x2: 0,
+          y2: 1,
+          colorStops: [
+            {
+              offset: 0,
+              color: optionsSetup.emphasisLabelFontColor0 // 0% 处的颜色
+            },
+            {
+              offset: 1,
+              color: optionsSetup.emphasisLabelFontColor100 // 100% 处的颜色
+            }
+          ]
+        }
+      }
+    }
+  }
+  options.value.geo = geo
+}
+
+function setOptionAirSize() {
+  maxSize4Pin = optionsSetup.value.fontmaxSize4Pin
+  minSize4Pin = optionsSetup.value.fontminSize4Pin
+}
+
+// tooltip 设置
+function setOptionsTooltip() {
+  const optionsSetup = props.value!.setup
+  const tooltip = {
+    trigger: 'item',
+    show: optionsSetup.isShowTooltip,
+    backgroundColor: optionsSetup.tooltipBackgroundColor,
+    borderColor: optionsSetup.tooltipBorderColor,
+    borderWidth: optionsSetup.tooltipBorderWidth,
+    textStyle: {
+      color: optionsSetup.tooltipColor,
+      fontSize: optionsSetup.tooltipFontSize,
+      fontWeight: optionsSetup.tooltipFontWeight,
+      fontStyle: optionsSetup.tooltipFontStyle,
+      fontFamily: optionsSetup.tooltipFontFamily
+    },
+    formatter: function (params) {
+      if (params.value.length > 1) {
+        return params.data.name + ' ' + params.data.value[2]
+      } else {
+        return params.name
+      }
+    }
+  }
+  options.value.tooltip = tooltip
+}
+
+//数据解析
+function setOptionsData(e?, paramsConfig?) {
+  stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
+  mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
+  const optionsData = props.value!.data // 数据类型 静态 or 动态
+  optionsData.dataType === 'staticData'
+    ? staticDataFn(optionsData.staticData)
+    : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
+}
+
+function staticDataFn(val) {
+  const optionsSetup = props.value!.setup
+  const label = options.value.series[0]['label']
+  const normal = {
+    show: optionsSetup.isShowData,
+    color: '#fff',
+    fontWeight: 'bold',
+    position: 'inside',
+    formatter: function (para) {
+      return '{cnNum|' + para.data.value[2] + '}'
+    },
+    rich: {
+      cnNum: {
+        fontSize: optionsSetup.fontDataSize,
+        color: optionsSetup.fontDataColor,
+        fontWeight: optionsSetup.fontDataWeight,
+        fontStyle: optionsSetup.fontDataStyle,
+        fontFamily: optionsSetup.fontDataFamily
+      }
+    }
+  }
+  const data = convertData(val)
+  options.value.series[0]['data'] = data
+  label['normal'] = normal
+}
+
+function getEchartData(val) {
+  const data = queryEchartsData(val)
+  data.then((res) => {
+    renderingFn(res)
+  })
+}
+
+function renderingFn(val) {
+  const optionsSetup = props.value!.setup
+  const label = options.value.series[0]['label']
+  const normal = {
+    show: optionsSetup.isShowData,
+    color: '#fff',
+    fontWeight: 'bold',
+    position: 'inside',
+    formatter: function (para) {
+      return '{cnNum|' + para.data.value[2] + '}'
+    },
+    rich: {
+      cnNum: {
+        fontSize: optionsSetup.fontDataSize,
+        color: optionsSetup.fontDataColor,
+        fontWeight: optionsSetup.fontDataWeight,
+        fontStyle: optionsSetup.fontDataStyle,
+        fontFamily: optionsSetup.fontDataFamily
+      }
+    }
+  }
+  const data = convertData(val)
+  options.value.series[0]['data'] = data
+  label['normal'] = normal
+}
+
+watch(
+  () => props.value,
+  () => editorOptions(),
+  { deep: true }
+)
+
+onMounted(() => {
+  editorOptions()
+  // 表单查询（eventParams）改写取数参数后直接取一次；原版多传的 optionsSetup 实参 getEchartData 不收，去掉
+  eventBusParams(props.value!.setup, props.value!.data, (dynamicData) => {
+    getEchartData(dynamicData)
+  })
+  registerLinkageTarget() // 联动-目标组件逻辑
+})
+onBeforeUnmount(() => {
+  mapLoadSeq++ // 作废还在进行的地图加载；定时刷新由 useWidget 在卸载时清理
+})
 </script>
 <style lang="scss" scoped>
 .echartMap {
