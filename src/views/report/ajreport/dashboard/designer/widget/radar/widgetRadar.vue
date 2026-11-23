@@ -7,7 +7,6 @@
 // TODO @AI：优化代码；
 // TODO @AI：uncoss
 import { Echart } from '@/components/Echart'
-import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
 
@@ -47,9 +46,6 @@ export default {
         top: allStyle.top + 'px',
         background: this.optionsSetup.background
       }
-    },
-    allComponentLinkage() {
-      return designerStore.state.designer.allComponentLinkage
     }
   },
   watch: {

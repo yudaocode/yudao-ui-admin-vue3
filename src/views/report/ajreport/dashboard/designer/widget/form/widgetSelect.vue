@@ -38,7 +38,6 @@ import {
   originWidgetLinkageLogic,
   targetWidgetLinkageLogic
 } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
-import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 import AnjiSelect from './AnjiSelect.vue'
 
@@ -82,9 +81,6 @@ export default {
     },
     eventChange() {
       return 'change'
-    },
-    allComponentLinkage() {
-      return designerStore.state.designer.allComponentLinkage
     }
   },
   watch: {

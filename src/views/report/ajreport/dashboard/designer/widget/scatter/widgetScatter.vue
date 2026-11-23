@@ -8,7 +8,6 @@
 // TODO @AI：优化代码；
 // TODO @AI：uncoss
 import { Echart } from '@/components/Echart'
-import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 import {
   originWidgetLinkageLogic,
@@ -69,21 +68,6 @@ export default {
       optionsSetup: {},
       flagInter: null,
       show: true
-    }
-  },
-  computed: {
-    styleObj() {
-      return {
-        position: this.ispreview ? 'absolute' : 'static',
-        width: this.optionsStyle.width + 'px',
-        height: this.optionsStyle.height + 'px',
-        left: this.optionsStyle.left + 'px',
-        top: this.optionsStyle.top + 'px',
-        background: this.optionsSetup.background
-      }
-    },
-    allComponentLinkage() {
-      return designerStore.state.designer.allComponentLinkage
     }
   },
   watch: {

@@ -7,7 +7,6 @@
 // TODO @AI：优化代码；
 // TODO @AI：uncoss
 import { Echart } from '@/components/Echart'
-import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
 
@@ -61,21 +60,6 @@ export default {
       optionsSetup: {},
       flagInter: null,
       wordCloudReady: false // echarts-wordcloud 动态加载（注册 wordCloud 系列）完成后才创建图表
-    }
-  },
-  computed: {
-    styleObj() {
-      return {
-        position: this.ispreview ? 'absolute' : 'static',
-        width: this.optionsStyle.width + 'px',
-        height: this.optionsStyle.height + 'px',
-        left: this.optionsStyle.left + 'px',
-        top: this.optionsStyle.top + 'px',
-        background: this.optionsSetup.background
-      }
-    },
-    allComponentLinkage() {
-      return designerStore.state.designer.allComponentLinkage
     }
   },
   watch: {

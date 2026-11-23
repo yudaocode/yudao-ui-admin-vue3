@@ -47,7 +47,6 @@ import {
   targetWidgetLinkageLogic,
   originWidgetLinkageLogic
 } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
-import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 
 export default {
@@ -158,9 +157,6 @@ export default {
       }
 
       return days
-    },
-    allComponentLinkage() {
-      return designerStore.state.designer.allComponentLinkage
     }
   },
   watch: {

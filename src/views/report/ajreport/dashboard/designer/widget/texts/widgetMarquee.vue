@@ -11,7 +11,6 @@
 // TODO @AI：uncoss
 import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
 
-import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 
 export default {
@@ -55,9 +54,6 @@ export default {
         marqueeSet: this.transStyle.marqueeSet,
         styleColor: this.transStyle.marqueeQuit
       }
-    },
-    allComponentLinkage() {
-      return designerStore.state.designer.allComponentLinkage
     },
     isBehavior() {
       return this.styleColor.marqueeSet ? 'start()' : 'stop()'

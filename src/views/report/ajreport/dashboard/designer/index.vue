@@ -15,67 +15,17 @@
       sub-title="当前账号没有大屏设计权限（report:aj-dashboard:design）"
     />
     <template v-else>
-    <div
+    <designer-sidebar
       v-if="toolIsShow"
-      class="layout-left"
-      :style="{ width: widthLeftForTools + 'px' }"
-    >
-      <el-tabs class="layout-left" type="border-card" :stretch="true">
-        <!-- 左侧组件栏-->
-        <el-tab-pane label="工具栏">
-          <template #label>
-            <Icon icon="ep:calendar" class="icon" />工具栏
-          </template>
-          <div class="chart-type">
-            <el-tabs class="type-left" tab-position="left">
-              <el-tab-pane
-                v-for="(item, index) in widgetTools"
-                :key="index"
-                :label="item.name"
-              >
-                <li
-                  v-for="(it, idx) in item.list"
-                  :key="idx"
-                  draggable="true"
-                  @dragstart="dragStart(it.code)"
-                  @dragend="dragEnd()"
-                >
-                  <div class="tools-item">
-                    <span class="tools-item-icon">
-                      <i class="iconfont" :class="it.icon"></i>
-                    </span>
-                    <span class="tools-item-text">{{ it.label }}</span>
-                  </div>
-                </li>
-              </el-tab-pane>
-            </el-tabs>
-          </div>
-        </el-tab-pane>
-        <!-- 左侧图层-->
-        <el-tab-pane label="图层">
-          <!-- 不能叫 draggable：宿主的组件自动导入会把 <draggable> 解析成 src/components/Draggable，盖过这里局部注册的 vuedraggable -->
-          <aj-layer-draggable
-            v-model="layerWidget"
-            item-key="key"
-            :animation="300"
-            @update="datadragEnd"
-          >
-            <template #item="{ element: item, index }">
-              <div
-                class="tools-item"
-                :class="widgetIndex == index ? 'is-active' : ''"
-                @click="layerClick($event,index)"
-              >
-                <span class="tools-item-icon">
-                  <i class="iconfont" :class="item.icon"></i>
-                </span>
-                <span class="tools-item-text">{{ item.label }}</span>
-              </div>
-            </template>
-          </aj-layer-draggable>
-        </el-tab-pane>
-      </el-tabs>
-    </div>
+      v-model:layer-widget="layerWidget"
+      :width="widthLeftForTools"
+      :widget-tools="widgetTools"
+      :widget-index="widgetIndex"
+      @drag-start="dragStart"
+      @drag-end="dragEnd"
+      @layer-sort="datadragEnd"
+      @layer-click="layerClick"
+    />
 
     <div
       class="layout-left-fold"
@@ -89,152 +39,19 @@
       class="layout-middle"
       :style="{ width: middleWidth + 'px', height: middleHeight + 'px' }"
     >
-      <div class="top-button">
-        <span class="btn" @click="saveData">
-          <el-tooltip
-            class="item"
-            effect="dark"
-            content="保存"
-            placement="bottom"
-          >
-            <i class="iconfont iconsave"></i>
-          </el-tooltip>
-        </span>
-        <span class="btn" @click="viewScreen">
-          <el-tooltip
-            class="item"
-            effect="dark"
-            content="预览"
-            placement="bottom"
-          >
-            <i class="iconfont iconyulan"></i>
-          </el-tooltip>
-        </span>
-
-        <span class="btn" @click="handleUndo">
-          <el-tooltip
-            class="item"
-            effect="dark"
-            content="撤销"
-            placement="bottom"
-          >
-            <i class="iconfont iconundo"></i>
-          </el-tooltip>
-        </span>
-
-        <span class="btn" @click="handleRedo">
-          <el-tooltip
-            class="item"
-            effect="dark"
-            content="恢复"
-            placement="bottom"
-          >
-            <i class="iconfont iconhuifubeifen"></i>
-          </el-tooltip>
-        </span>
-
-        <span
-          :class="{
-            btn: true,
-            'btn-disable': currentSizeRangeIndex === 0,
-          }"
-          @click="setSize(0)"
-        >
-          <el-tooltip
-            class="item"
-            :disabled="currentSizeRangeIndex === 0"
-            effect="dark"
-            content="缩小"
-            placement="bottom"
-          >
-            <Icon icon="ep:minus" :size="16" />
-          </el-tooltip>
-        </span>
-        <span
-          :class="{
-            btn: true,
-            'scale-num': true,
-            'btn-disable': currentSizeRangeIndex === defaultSize.index,
-          }"
-          @click="setSize(2)"
-        >
-          <el-tooltip
-            class="item"
-            :disabled="currentSizeRangeIndex === defaultSize.index"
-            effect="dark"
-            content="默认比例"
-            placement="bottom"
-          >
-            <span> {{ parseInt(scaleNum) }}% </span>
-          </el-tooltip>
-        </span>
-        <span
-          :class="{
-            btn: true,
-            'btn-disable': currentSizeRangeIndex === 8,
-          }"
-          @click="setSize(1)"
-        >
-          <el-tooltip
-            class="item"
-            :disabled="currentSizeRangeIndex === 8"
-            effect="dark"
-            content="放大"
-            placement="bottom"
-          >
-            <Icon icon="ep:plus" :size="16" />
-          </el-tooltip>
-        </span>
-
-        <span class="btn" v-hasPermi="['report:aj-dashboard:import']">
-          <el-tooltip
-            class="item"
-            effect="dark"
-            content="导入"
-            placement="bottom"
-          >
-            <el-upload
-              ref="upload"
-              accept=".zip"
-              :http-request="handleUpload"
-              :show-file-list="false"
-              :limit="1"
-            >
-              <i class="iconfont icondaoru"></i>
-            </el-upload>
-          </el-tooltip>
-        </span>
-        <span class="btn border-left" v-hasPermi="['report:aj-dashboard:export']">
-          <ul class="nav">
-            <li>
-              <i class="iconfont icondaochu"></i
-              ><Icon class="btn-arrow-icon" icon="ep:arrow-down" :size="10" />
-              <ul>
-                <li>
-                  <el-tooltip
-                    class="item"
-                    effect="dark"
-                    content="适合当前系统"
-                    placement="right"
-                  >
-                    <div @click="exportDashboard(1)">导出(包含数据集)</div>
-                  </el-tooltip>
-                </li>
-                <li>
-                  <el-tooltip
-                    class="item"
-                    effect="dark"
-                    content="适合跨系统"
-                    placement="right"
-                  >
-                    <div @click="exportDashboard(0)">导出(不包含数据集)</div>
-                  </el-tooltip>
-                </li>
-              </ul>
-            </li>
-          </ul>
-        </span>
-      </div>
+      <designer-toolbar
+        ref="toolbar"
+        :current-size-range-index="currentSizeRangeIndex"
+        :default-size-index="defaultSize.index"
+        :scale-num="scaleNum"
+        :import-request="handleUpload"
+        @save="saveData"
+        @preview="viewScreen"
+        @undo="handleUndo"
+        @redo="handleRedo"
+        @set-size="setSize"
+        @export="exportDashboard"
+      />
       <!-- 中间操作内容  主体 -->
       <div class="workbench-container" @mousedown="handleMouseDown">
         <div
@@ -369,14 +186,16 @@
 
 <script>
 import {widgetTools, getToolByCode} from "./tools/index";
-import mixin from "@/views/report/ajreport/dashboard/designer/support/screenMixins";
-import widgetMixin from "@/views/report/ajreport/dashboard/designer/support/widgetMixin";
+import persistMixin from "./mixins/persist";
+import layerMixin from "./mixins/layer";
+import selectionMixin from "./mixins/selection";
 import { designerStore } from "@/views/report/ajreport/dashboard/designer/support/store";
 import widget from "./widget/widget.vue";
 import dynamicForm from "./components/dynamicForm.vue";
-import draggable from "vuedraggable";
 import RulerTool from "@/views/report/ajreport/dashboard/designer/support/RulerTool.vue"; // 大屏设计页面的标尺
 import contentMenu from "./components/contentMenu.vue";
+import DesignerToolbar from "./components/DesignerToolbar.vue";
+import DesignerSidebar from "./components/DesignerSidebar.vue";
 import { checkPermi } from "@/utils/permission";
 import { isEmpty, isObject } from "@/utils/is";
 import { cloneDeep } from "lodash-es";
@@ -386,13 +205,17 @@ import "./styles/screen.scss";
 export default {
   name: "AjDashboardDesigner",
   components: {
-    AjLayerDraggable: draggable,
+    DesignerToolbar,
+    DesignerSidebar,
     RulerTool,
     widget,
     dynamicForm,
     contentMenu,
   },
-  mixins: [mixin, widgetMixin],
+  // 原来混入 screenMixins.js 和 widgetMixin.js。screenMixins.js 拆成 persist.js（取数、保存、导入导出）和 layer.js（图层、右键、撤销重做），
+  // 缩放和标尺回到本文件；widgetMixin.js 里设计器用的 bodyWidth、bodyHeight、getDomTopLeftById 也挪到本文件，设计器不再混入它。
+  // layer.js 在前：created 里先建撤销记录、再取数，和原来的顺序一致
+  mixins: [layerMixin, persistMixin, selectionMixin],
   data() {
     return {
       // 进入设计器需要 report:aj-dashboard:design 权限，没有权限显示提示，不取数
@@ -427,11 +250,6 @@ export default {
         position: [], // 坐标
       },
       flagWidgetClickStopPropagation: false, // 点击组件时阻止事件冒泡传递到画布click事件上
-      styleObj: {
-        left: 0,
-        top: 0,
-      },
-      visibleContentMenu: false,
 
       activeName: "first",
       scaleNum: 0, // 当前缩放百分比的值
@@ -439,21 +257,17 @@ export default {
       currentSizeRangeIndex: -1, // 当前是哪个缩放比分比,
       currentWidgetTotal: 0,
       widgetParamsConfig: [], // 各组件动态数据集的参数配置情况
-
-      selectedWidgets: [], //多选组件集合
-      moveTimes: 0, //鼠标移动次数
-      selectFlag: false, //选择标识
-      kuangSelectFlag: false, //框选标识
-      downX: 0,  //移动开始X坐标
-      downY: 0,  //移动开始Y坐标
-      downX2: 0, //移动结束X坐标
-      downY2: 0, //移动结束Y坐标
-      rect : null, //框选矩形对象
-      openMulDrag: false, //批量拖拽开关
-      moveWidgets:{},  //记录移动的组件的起始left和top属性
     };
   },
   computed: {
+    // 网页宽度
+    bodyWidth() {
+      return document.body.clientWidth
+    },
+    // 网页高度
+    bodyHeight() {
+      return document.body.clientHeight
+    },
     // 左侧折叠切换时，动态计算中间区的宽度
     middleWidth() {
       let widthLeftAndRight = 0;
@@ -489,8 +303,44 @@ export default {
         this.getPXUnderScale(this.bigscreenHeight) + this.widthPaddingTools
       );
     },
+    step() {
+      return Number(100 / (this.bigscreenScaleInWorkbench * 100));
+    },
+    // 初始的缩放百分比 和 下标
+    defaultSize() {
+      const obj = {
+        index: -1,
+        size: "50",
+      };
+      this.sizeRange.some((item, index) => {
+        if (item <= 100 * this.bigscreenScaleInWorkbench) {
+          obj.index = index;
+          obj.size = 100 * this.bigscreenScaleInWorkbench;
+        }
+      });
+      if (obj.index === -1) {
+        obj.index = 0;
+        obj.size = this.sizeRange[0];
+      }
+      return obj;
+    },
   },
   watch: {
+    defaultSize: {
+      handler(val) {
+        if (val !== -1) {
+          this.currentSizeRangeIndex = val.index;
+          this.scaleNum = val.size;
+        }
+      },
+      immediate: true,
+    },
+    bigscreenWidth() {
+      this.initVueRulerTool();
+    },
+    bigscreenHeight() {
+      this.initVueRulerTool();
+    },
     widgets: {
       handler(val) {
         this.getLayerData(val);
@@ -569,6 +419,70 @@ export default {
         return item.value.data;
       });
     },
+    /**
+  * @param num: 0缩小 1放大 2默认比例
+  * sizeRange: [20, 40, 60, 72, 100, 150, 200, 300, 400]
+  */
+    setSize(num) {
+      switch (num) {
+        case 0: this.currentSizeRangeIndex === 0 ? '' : this.currentSizeRangeIndex -= 1;
+          break;
+        case 1: this.currentSizeRangeIndex === 8 ? '' : this.currentSizeRangeIndex += 1;
+          break;
+        case 2: this.currentSizeRangeIndex = this.defaultSize.index;
+      }
+      this.scaleNum = this.currentSizeRangeIndex === this.defaultSize.index ? this.defaultSize.size : this.sizeRange[this.currentSizeRangeIndex];
+    },
+    // 初始化 修正插件样式
+    initVueRulerTool() {
+      if (!this.$refs["vue-ruler-tool"]) return;
+      const vueRulerToolDom = this.$refs["vue-ruler-tool"].$el; // 操作面板 标尺组件（support/RulerTool.vue）
+      const contentDom = vueRulerToolDom.querySelector(".vue-ruler-content");
+      const vueRulerX = vueRulerToolDom.querySelector(".vue-ruler-h"); // 横向标尺
+      const vueRulerY = vueRulerToolDom.querySelector(".vue-ruler-v"); // 纵向标尺
+      contentDom.style.width = "100%";
+      contentDom.style.height = "100%";
+
+      let xHtmlContent = "";
+      let yHtmlContent = "";
+      let currentNum = 0;
+      while (currentNum < +this.bigscreenWidth) {
+        xHtmlContent += `<span class="n" style="left: ${currentNum + 2}px;">${currentNum}</span>`;
+        currentNum += 50;
+      }
+      currentNum = 0;
+      while (currentNum < +this.bigscreenHeight) {
+        yHtmlContent += `<span class="n" style="top: ${currentNum + 2}px;">${currentNum}</span>`;
+        currentNum += 50;
+      }
+      vueRulerX.innerHTML = xHtmlContent;
+      vueRulerY.innerHTML = yHtmlContent;
+    },
+    // 获取dom在屏幕中的top和left
+    getDomTopLeftById(id) {
+      let dom = document.getElementById(id)
+      let top = 0
+      let left = 0
+      if (dom != null) {
+        top = dom.getBoundingClientRect().top
+        left = dom.getBoundingClientRect().left
+      }
+      return { top: top, left: left }
+    },
+    // 屏幕坐标（clientX、clientY）换算成画布坐标：减去画布左上角，再除以当前缩放比例。拖入组件和框选共用
+    getWorkbenchPoint(clientX, clientY) {
+      let workbenchPosition = this.getDomTopLeftById("workbench");
+      let widgetTopInWorkbench = clientY - workbenchPosition.top;
+      let widgetLeftInWorkbench = clientX - workbenchPosition.left;
+
+      const targetScale =
+        this.currentSizeRangeIndex === this.defaultSize.index
+          ? this.bigscreenScaleInWorkbench
+          : this.sizeRange[this.currentSizeRangeIndex] / 100;
+      const x = widgetLeftInWorkbench / targetScale;
+      const y = widgetTopInWorkbench / targetScale;
+      return { x, y };
+    },
     // 在缩放模式下的大小
     getPXUnderScale(px) {
       return this.bigscreenScaleInWorkbench * px;
@@ -610,20 +524,8 @@ export default {
     widgetOnDragged(evt) {
       let widgetType = this.dragWidgetCode;
 
-      // 获取结束坐标和列名
-      let eventX = evt.clientX; // 结束在屏幕的x坐标
-      let eventY = evt.clientY; // 结束在屏幕的y坐标
-
-      let workbenchPosition = this.getDomTopLeftById("workbench");
-      let widgetTopInWorkbench = eventY - workbenchPosition.top;
-      let widgetLeftInWorkbench = eventX - workbenchPosition.left;
-
-      const targetScale =
-        this.currentSizeRangeIndex === this.defaultSize.index
-          ? this.bigscreenScaleInWorkbench
-          : this.sizeRange[this.currentSizeRangeIndex] / 100;
-      const x = widgetLeftInWorkbench / targetScale;
-      const y = widgetTopInWorkbench / targetScale;
+      // 获取结束坐标（屏幕坐标换算成画布坐标）
+      const { x, y } = this.getWorkbenchPoint(evt.clientX, evt.clientY);
 
       // 复制一个组件
       let tool = getToolByCode(widgetType);
@@ -728,78 +630,6 @@ export default {
       });
       this.widgetOptions = cloneDeep(this.widgets[obj.index]["options"]);
     },
-    widgetsClick(event,index) {
-      console.log("widgetsClick");
-      //判断是否按住了Ctrl按钮，表示Ctrl多选
-      let _this = this;
-      let eventWidget = null;
-      // Vue 3 没有 el.__vue__：在 $refs.widgets 里按根元素找到被点击的组件；
-      // 从图层栏点击（currentTarget 不是组件根元素）或查不到时走 null 分支（解决图层栏点击组件定位问题）
-      if (event && event.currentTarget) {
-        eventWidget = this.getWidgetRefs().find((w) => w.$el === event.currentTarget) || null;
-      }
-      if(eventWidget != null){
-        if(event.ctrlKey){ //Ctrl左键选中或者取消选中
-          if(this.selectedWidgets.includes(eventWidget)){
-            this.selectedWidgets = this.selectedWidgets.filter(w=> w!== eventWidget);
-            this.getWidgetRefs().forEach(w=>{
-              if(eventWidget.value.widgetId === w.value.widgetId){
-                this.delayRun(function (){
-                  _this.$refs.widgets[index].$refs.draggable.setActive(false);
-                  console.log("触发取消选中, eventWidget.value.widgetId = " + eventWidget.value.widgetId +", w.value.widgetId= "+ w.value.widgetId);
-                },200); //设置超时，防止效果被覆盖
-              }
-            })
-            return;
-          }
-          this.widgetsClickAndCtrl(event, index);
-          return;
-        }
-        if(this.selectedWidgets.includes(eventWidget)){  //右键点击菜单的时候 ， 批量拖拽的时候
-          this.openMulDrag = true;
-          this.moveWidgets = {};
-          for (let i = 0; i < this.getWidgetRefs().length; i++) {
-            let widget = {
-              left: this.$refs.widgets[i].value.position.left,
-              top: this.$refs.widgets[i].value.position.top
-            };
-            this.moveWidgets[this.$refs.widgets[i].value.widgetId] = widget;
-          }
-          this.calculateMousePosition(event, true);
-          return;
-        }
-      }
-      this.widgetsClickFocus(index);
-    },
-    widgetsClickFocus(index){
-      this.selectedWidgets = []; //单选的时候需要清空
-      this.selectedWidgets.push(this.$refs.widgets[index]); //确保第一个选中的组件添加到集合，不需要按住Ctrl键
-      const draggableArr = this.getWidgetRefs();
-      for (let i = 0; i < draggableArr.length; i++) {
-        if (i == index) {
-          this.$refs.widgets[i].$refs.draggable.setActive(true);
-        } else {
-          this.$refs.widgets[i].$refs.draggable.setActive(false);
-        }
-      }
-      this.setOptionsOnClickWidget(index);
-      this.grade = true;
-    },
-    //Ctrl鼠标点击事件
-    widgetsClickAndCtrl(event, index) {
-      const draggableArr = this.getWidgetRefs();
-      for (let i = 0; i < draggableArr.length; i++) {
-        if (i === index && ! this.selectedWidgets.includes(this.$refs.widgets[i])) {
-          this.selectedWidgets.push(this.$refs.widgets[i]); //选中的添加到集合
-        }
-      }
-    },
-    handleMouseDown() {
-      const draggableArr = this.getWidgetRefs();
-      for (let i = 0; i < draggableArr.length; i++) {
-        this.$refs.widgets[i].$refs.draggable.setActive(false);
-      }
-    },
     // 将当前选中的组件，右侧属性值更新
     widgetValueChanged(key, val) {
       console.log("key", key);
@@ -859,148 +689,6 @@ export default {
         }
       }
     },
-    datadragEnd(evt) {
-      evt.preventDefault();
-      this.widgets = this.swapArr(this.widgets, evt.oldIndex, evt.newIndex);
-    },
-    //计算鼠标坐标
-    calculateMousePosition(event, isStart){
-      let workbenchPosition = this.getDomTopLeftById("workbench");
-      let widgetTopInWorkbench = event.clientY - workbenchPosition.top;
-      let widgetLeftInWorkbench = event.clientX - workbenchPosition.left;
-      const targetScale =
-        this.currentSizeRangeIndex === this.defaultSize.index
-          ? this.bigscreenScaleInWorkbench
-          : this.sizeRange[this.currentSizeRangeIndex] / 100;
-      const x = widgetLeftInWorkbench / targetScale;
-      const y = widgetTopInWorkbench / targetScale;
-      if(isStart){
-        this.downX = x;
-        this.downY = y;
-      }else{
-        this.downX2 = x;
-        this.downY2 = y;
-      }
-    },
-    //鼠标按下事件
-    downEvent(event){
-      console.log("downEvent")
-      this.moveTimes = 0;
-      this.selectedWidgets = [];
-      this.openMulDrag = false;
-      this.selectFlag = true;
-      this.kuangSelectFlag = false; //框选标志
-      //鼠标位置
-      this.calculateMousePosition(event, true)
-
-      if(this.rect != null){
-        document.getElementById("workbench").removeChild(this.rect);
-        this.rect = null;
-      }
-    },
-    //鼠标移动事件
-    moveEvent(event){
-      console.log("moveEvent");
-      //测试的时候发现，每次点击组件，再次点击大屏的时候，偶尔会触发一次moveEvent,导致会生成rect，所以加了移动次数moveTimes 变量控制一下，只有移动多次的情况下，才能说明是框选多选
-      if(this.selectFlag && this.selectedWidgets.length <= 1 && this.moveTimes >= 1){
-        if(this.rect === null){
-          //这里说明一下，为啥不在downEvent方法中创建，是因为
-          this.rect = document.createElement("div");
-          this.rect.style.cssText = "position:absolute; width:0px; height:0px; font-size:0px; margin:0px; border: 1px dashed #0099FF; background-color: #C3D5ED";
-          this.rect.id = "selectedDiv";
-          this.rect.style.left = this.downX +"px";
-          this.rect.style.top = this.downY+"px";
-          this.rect.style.left = this.downX;
-          this.rect.style.top = this.downY;
-        }
-        document.getElementById("workbench").appendChild(this.rect);
-        this.calculateMousePosition(event, false);
-
-        if(this.rect.style.display === "none"){
-          this.rect.style.display = "";
-        }
-        this.rect.style.left = Math.min(this.downX, this.downX2) + "px";
-        this.rect.style.top = Math.min(this.downY, this.downY2) + "px";
-        this.rect.style.width = Math.abs(this.downX -  this.downX2) + "px";
-        this.rect.style.height = Math.abs(this.downY -  this.downY2) + "px";
-        if(this.downX2 < this.downX && this.downY2 < this.downY){
-          this.rect.style.left = this.downX2;
-          this.rect.style.top = this.downY2;
-        }
-        if(this.downX2 > this.downX2 && this.downY2 < this.downY){
-          this.rect.style.left = this.downX;
-          this.rect.style.top = this.downY2;
-        }
-        if(this.downX2 < this.downX && this.downY2 > this.downY){
-          this.rect.style.left = this.downX2;
-          this.rect.style.top = this.downY;
-        }
-        if(this.downX2 > this.downX2 && this.downY2 > this.downY){
-          this.rect.style.left = this.downX;
-          this.rect.style.top = this.downY;
-        }
-      }
-      if (this.openMulDrag) {
-        this.mulWidgetMove(event);
-      }
-      this.moveTimes++;
-    },
-    //批量拖拽移动
-    mulWidgetMove(event){
-      let _this = this;
-      if(this.openMulDrag && this.selectedWidgets.length >= 2){
-        this.calculateMousePosition(event, false);
-        this.delayRun(function (){
-          _this.selectedWidgets.forEach(sw=>{
-            for (let i = 0; i < _this.$refs.widgets.length; i++) {
-              if(sw.value.widgetId === _this.$refs.widgets[i].value.widgetId){
-                _this.$refs.widgets[i].value.position.left = _this.moveWidgets[_this.$refs.widgets[i].value.widgetId].left + (_this.downX2 - _this.downX);
-                _this.$refs.widgets[i].value.position.top =  _this.moveWidgets[_this.$refs.widgets[i].value.widgetId].top + (_this.downY2 - _this.downY);
-              }
-            }
-          });
-        },50);
-      }
-    },
-    upEvent(event){
-      console.log("upEvent")
-      if(this.selectFlag && this.selectedWidgets.length === 0 &&  this.rect !== null){
-        this.calculateMousePosition(event, false);
-
-        //计算选择框内的组件
-        const draggableArr = this.getWidgetRefs();
-        for (let i = 0; i < draggableArr.length; i++) {
-          //判断组件是否在选择框内
-          let widget = this.$refs.widgets[i];
-          if(this.intersection(widget)){
-            this.selectedWidgets.push(widget);
-            widget.$refs.draggable.setActive(true);
-          }
-        }
-        this.selectFlag = false;
-        this.kuangSelectFlag = true; //框选结束的时候
-      }
-      if(this.rect){
-        document.getElementById("workbench").removeChild(this.rect);
-        this.rect = null;
-      }
-      if(this.openMulDrag){
-        this.mulWidgetMove(event);
-        this.openMulDrag = false;
-      }
-    },
-    //判断矩形框与组件是否相交
-    intersection(widget){
-      return (
-          (widget.value.position.left - this.downX) * (widget.value.position.left - this.downX2) < 0 ||
-          (widget.value.position.left + widget.value.position.width - this.downX) * (widget.value.position.left + widget.value.position.width- this.downX2) < 0
-        )
-        &&
-        (
-          (widget.value.position.top - this.downY) * (widget.value.position.top - this.downY2) < 0 ||
-          (widget.value.position.top + widget.value.position.height - this.downY) * (widget.value.position.top + widget.value.position.height- this.downY2) < 0
-        );
-    }
   },
 };
 // TODO @AI：unocss？

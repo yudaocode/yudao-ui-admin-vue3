@@ -93,7 +93,6 @@
 // TODO @AI：uncoss
 import { ElMessage } from 'element-plus'
 import { targetWidgetLinkageLogic } from '@/views/report/ajreport/dashboard/designer/linkageLogic'
-import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 import RollList from './RollList.vue'
 import { buildXlsxBlob } from './xlsxWriter.js'
@@ -156,9 +155,6 @@ export default {
         top: allStyle.top + 'px',
         background: this.optionsSetUp.tableBgColor
       }
-    },
-    allComponentLinkage() {
-      return designerStore.state.designer.allComponentLinkage
     },
     headerTableStyle() {
       const headStyle = this.optionsSetUp
