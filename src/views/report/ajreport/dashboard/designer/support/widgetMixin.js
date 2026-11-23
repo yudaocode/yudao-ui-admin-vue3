@@ -6,7 +6,7 @@
  */
 // TODO @AI：这个需要优化下么？感觉是一系列 utils？？？抽到 aj utils 里？
 import dayjs from 'dayjs'
-import { getData } from '@/views/report/ajreport/dashboard/designer/support/api'
+import { getDashboardData } from '@/views/report/ajreport/dashboard/designer/support/api'
 
 export default {
   data() {
@@ -325,9 +325,14 @@ export default {
     queryEchartsData(params) {
       const queryParams = this.toEchartsDataQueryParams(params)
       return new Promise(async (resolve) => {
-        const {code, data} = await getData(queryParams);
-        if (code != 200) return
-        const analysisData = this.analysisChartsData(params, data);
+        let data
+        try {
+          data = await getDashboardData(queryParams)
+        } catch {
+          // 取数失败：宿主请求封装已提示，匿名分享由分享页处理；不 resolve，组件保留上一次的数据
+          return
+        }
+        const analysisData = this.analysisChartsData(params, data || []);
         resolve(analysisData)
       })
     },

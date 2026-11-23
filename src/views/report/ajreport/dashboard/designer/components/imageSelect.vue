@@ -96,7 +96,8 @@
 // TODO @AI：代码风格，要改成 vue3 么？
 // TODO @AI：unocss？
 import { ElMessage } from 'element-plus'
-import { fileList, fileUpload } from '@/views/report/ajreport/dashboard/designer/support/api'
+import * as FileApi from '@/api/infra/file'
+import { useUpload } from '@/components/UploadFile/src/useUpload'
 export default {
   name: 'ImageSelect',
   components: {},
@@ -129,12 +130,6 @@ export default {
         title: '文件管理',
         // 详情页中输入框左边文字宽度
         labelWidth: '120px',
-        // 操作按钮：图片列表走宿主文件服务（support/api 里的 fileList），上传走 fileUpload
-        buttons: {
-          query: {
-            api: fileList
-          }
-        },
         // 表格列
         columns: [
           {
@@ -146,7 +141,7 @@ export default {
           {
             // 以下为表格的配置
             label: '图片缩略图', // 列名称，必填
-            field: 'urlPath', // 字段名，必填
+            field: 'url', // 字段名，必填
             columnType: 'imgPreview' // 图片     不设置默认text
           }
         ]
@@ -181,26 +176,35 @@ export default {
       this.queryParams.pageSize = val
       this.handleQueryPageList()
     },
-    // 列表查询
+    // 列表查询：宿主文件服务的图片分页
     async handleQueryPageList() {
-      const { data, code } = await this.option.buttons.query.api({
-        pageNo: this.queryParams.pageNo,
-        pageSize: this.queryParams.pageSize
-      })
-      if (code != '200') return
-      this.records = data.records
+      let data
+      try {
+        data = await FileApi.getFilePage({
+          pageNo: this.queryParams.pageNo,
+          pageSize: this.queryParams.pageSize,
+          type: 'image'
+        })
+      } catch {
+        return // 失败时宿主请求封装已提示，列表保持原样
+      }
+      this.records = data.list
       this.total = data.total
     },
     // el-upload 的 http-request：上传走宿主文件服务，成功后刷新列表
     async handleUploadRequest(options) {
-      const { code, message } = await fileUpload(options.file)
+      let uploaded = false
+      try {
+        await useUpload().httpRequest({ file: options.file, filename: options.file.name })
+        uploaded = true
+      } catch (error) {
+        ElMessage.error(error?.message || '上传失败！')
+      }
       // 清除 el-upload 组件中的文件
       if (this.$refs.upload) this.$refs.upload.clearFiles()
-      if (code == '200') {
+      if (uploaded) {
         // 触发查询按钮
         this.handleQueryPageList()
-      } else {
-        ElMessage.error(message || '上传失败！')
       }
     },
     handleCurrentRowChange(currentRow) {
@@ -217,10 +221,10 @@ export default {
         ElMessage.warning('请选择图片')
         return
       }
-      this.ImgUrl = this.currentRow.urlPath
-      this.$emit('update:value', this.currentRow.urlPath)
-      this.$emit('input', this.currentRow.urlPath)
-      this.$emit('change', this.currentRow.urlPath)
+      this.ImgUrl = this.currentRow.url
+      this.$emit('update:value', this.currentRow.url)
+      this.$emit('input', this.currentRow.url)
+      this.$emit('change', this.currentRow.url)
       this.closeDialog()
     },
     changeInput(e) {

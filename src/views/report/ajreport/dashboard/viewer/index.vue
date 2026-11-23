@@ -35,7 +35,7 @@
 // TODO @AI：编码写法，是不是回到 vue3 更合理的？
 import widget from '../designer/widget/temp.vue'
 import {
-  detailDashboard,
+  getDashboard,
   setShareAccessToken,
   clearShareAccessToken
 } from '@/views/report/ajreport/dashboard/designer/support/api'
@@ -102,8 +102,13 @@ export default {
     async getData() {
       // TODO @AI：方法内注释；
       const reportCode = this.reportCode || this.$route.query.reportCode
-      const { code, data } = await detailDashboard(reportCode)
-      if (code !== '200') return
+      let data
+      try {
+        data = await getDashboard(reportCode)
+      } catch {
+        // 失败时宿主请求封装已提示，匿名分享由分享页处理；页面停在原状态
+        return
+      }
       const dashboard = (data && data.dashboard) || null
       if (!dashboard) return
       this.dashboard = dashboard

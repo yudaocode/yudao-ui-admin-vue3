@@ -3,12 +3,7 @@ import { markRaw } from "vue";
 import { ElMessage } from "element-plus";
 import { Revoke } from "@/views/report/ajreport/dashboard/designer/support/revoke";
 import { getToolByCode } from "@/views/report/ajreport/dashboard/designer/tools/index";
-import {
-  insertDashboard,
-  detailDashboard,
-  exportDashboard,
-  importDashboard,
-} from "@/views/report/ajreport/dashboard/designer/support/api";
+import * as DashboardApi from "@/api/report/ajreport/dashboard";
 const mixin = {
   data() {
     return {
@@ -109,8 +104,12 @@ const mixin = {
     },
     // 初始化接口数据
     async getData() {
-      const { code, data } = await detailDashboard(this.reportCode);
-      if (code != 200) return;
+      let data;
+      try {
+        data = await DashboardApi.getDashboard(this.reportCode);
+      } catch {
+        return; // 失败时宿主请求封装已提示，画布保持原样（首次加载失败时 dataLoaded 仍为 false，挡住保存）
+      }
       this.widgets = this.initWidgetsData(data);
       this.dashboardVersion = data.dashboard && data.dashboard.version != null ? data.dashboard.version : null;
       this.dashboard = this.initScreenData(data.dashboard);
@@ -206,11 +205,10 @@ const mixin = {
       try {
         // 失败时宿主请求封装已弹出错误提示（取消的请求除外），这里只在成功时提示
         // 版本冲突（别人已保存或导入）时后端返回「数据已被他人修改，请刷新后重试」，不更新本地版本号
-        const { code, data } = await insertDashboard(screenData);
-        if (code == "200") {
-          this.dashboardVersion = data;
-          return ElMessage.success("保存成功！");
-        }
+        this.dashboardVersion = await DashboardApi.saveDashboard(screenData);
+        return ElMessage.success("保存成功！");
+      } catch {
+        // 提示已由宿主请求封装弹出
       } finally {
         this.saving = false;
       }
@@ -230,9 +228,7 @@ const mixin = {
         reportCode: this.reportCode,
         showDataSet: val,
       };
-      exportDashboard(param).then((res) => {
-        // 失败时 api 返回 'error'（宿主请求封装已弹出提示）
-        if (!(res instanceof Blob)) return;
+      DashboardApi.exportDashboard(param).then((res) => {
         const blob = new Blob([res], { type: "application/octet-stream" });
         if (window.navigator.msSaveOrOpenBlob) {
           //msSaveOrOpenBlob方法返回bool值
@@ -244,6 +240,8 @@ const mixin = {
           link.click();
           window.URL.revokeObjectURL(link.href);
         }
+      }, () => {
+        // 失败时宿主请求封装已弹出提示
       });
     },
     // widgets 整体被换掉（导入、撤销、重做）后，原来的选中状态和右侧配置面板还指向旧对象：
@@ -270,18 +268,18 @@ const mixin = {
     },
     // el-upload 的 http-request：POST /report/aj/dashboard/import，表单字段 reportCode、file
     async handleUpload(options) {
-      const { code } = await importDashboard({
-        reportCode: this.reportCode,
-        file: options.file,
-      });
-      if (this.$refs.upload) this.$refs.upload.clearFiles();
-      if (code == "200") {
-        await this.getData();
-        this.resetSelectionAfterWidgetsReplaced(); // 导入前选中的组件已被换掉，清掉选中框
-        return ElMessage.success('导入成功！')
+      let imported = false;
+      try {
+        await DashboardApi.importDashboard(this.reportCode, options.file);
+        imported = true;
+      } catch {
+        // 失败时宿主请求封装已弹出具体原因（如「导入文件不合法：缺少 dashboard.json」），这里不再补弹。画布保持原样。
       }
-      // 失败时宿主请求封装已弹出具体原因（如「导入文件不合法：缺少 dashboard.json」），
-      // 这里不再补弹：api 层给的 message 只是 'error'，会多出一条没有信息量的红色提示。画布保持原样。
+      if (this.$refs.upload) this.$refs.upload.clearFiles();
+      if (!imported) return;
+      await this.getData();
+      this.resetSelectionAfterWidgetsReplaced(); // 导入前选中的组件已被换掉，清掉选中框
+      return ElMessage.success('导入成功！')
     },
     // 右键
     rightClick(event, index) {

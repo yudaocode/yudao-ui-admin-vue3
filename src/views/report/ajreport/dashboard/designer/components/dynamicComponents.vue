@@ -41,10 +41,7 @@
 <script>
 // TODO @AI：代码风格，要改成 vue3 么？
 // TODO @AI：unocss？
-import {
-  queryAllDataSet,
-  detailBysetId
-} from '@/views/report/ajreport/dashboard/designer/support/api'
+import * as DataSetApi from '@/api/report/ajreport/dataset'
 import { getDictOptions } from '@/views/report/ajreport/dashboard/designer/support/dict'
 import widgetMixin from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 
@@ -93,14 +90,20 @@ export default {
   methods: {
     getDictOptions,
     async loadDataSet() {
-      const { code, data } = await queryAllDataSet()
-      if (code != '200') return
-      this.dataSet = data
+      try {
+        this.dataSet = await DataSetApi.getSimpleDataSetList()
+      } catch {
+        // 失败时宿主请求封装已提示，下拉框保持原样
+      }
     },
     async selectDataSet() {
       // 宿主按 setCode 取数据集（get-by-code 只返回最少字段：参数、字段名集合）
-      const { code, data } = await detailBysetId(this.setCode)
-      if (code != '200') return
+      let data
+      try {
+        data = await DataSetApi.getDataSetByCode(this.setCode)
+      } catch {
+        return // 失败时宿主请求封装已提示，参数和字段保持原样
+      }
       this.userNameList = data.dataSetParams || []
       this.sampleFields = data.sampleFields || []
       this.chartProperties = {}

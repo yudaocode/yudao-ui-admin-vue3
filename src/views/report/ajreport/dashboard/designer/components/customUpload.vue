@@ -12,7 +12,7 @@
 // TODO @AI：代码风格，要改成 vue3 么？
 // TODO @AI：unocss？
 import { ElMessage } from 'element-plus'
-import { fileUpload } from '@/views/report/ajreport/dashboard/designer/support/api'
+import { useUpload } from '@/components/UploadFile/src/useUpload'
 export default {
   name: 'CustomUpload',
   props: {
@@ -44,15 +44,17 @@ export default {
     },
     // 上传走宿主文件服务，直接使用返回的完整地址
     async upload(file) {
-      const { code, data, message } = await fileUpload(file)
-      if (code == '200') {
-        this.uploadImgUrl = data.urlPath
-        this.$emit('update:value', this.uploadImgUrl)
-        this.$emit('input', this.uploadImgUrl)
-        this.$emit('change', this.uploadImgUrl)
-      } else {
-        ElMessage.error(message || '上传失败！')
+      let res
+      try {
+        res = await useUpload().httpRequest({ file, filename: file.name })
+      } catch (error) {
+        ElMessage.error(error?.message || '上传失败！')
+        return
       }
+      this.uploadImgUrl = res.data
+      this.$emit('update:value', this.uploadImgUrl)
+      this.$emit('input', this.uploadImgUrl)
+      this.$emit('change', this.uploadImgUrl)
     },
     changeInput(e) {
       if (e) {
