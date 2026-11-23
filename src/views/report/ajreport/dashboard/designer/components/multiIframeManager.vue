@@ -22,7 +22,7 @@
           <span class="editor" @click="handleEditorClick(scope.$index, scope.row)">
             <Icon icon="ep:edit" /> 编辑
           </span>
-          <span class="delete" @click="handleDeleteClick(scope.$index, scope.row)">
+          <span class="delete" @click="handleDeleteClick(scope.$index)">
             <Icon icon="ep:delete" /> 删除
           </span>
         </template>
@@ -35,7 +35,7 @@
       width="30%"
       :before-close="handleClose"
     >
-      <el-form ref="iframeForm" :model="iframeForm" label-width="80px" @submit.prevent>
+      <el-form :model="iframeForm" label-width="80px" @submit.prevent>
         <el-form-item label="名称">
           <el-input v-model="iframeForm.name" size="small" placeholder="给iframe地址一个名称" />
         </el-form-item>
@@ -53,107 +53,98 @@
   </div>
 </template>
 
-<script>
-// TODO @AI：代码风格，要改成 vue3 么？
+<script lang="ts" setup>
+// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件、提示和模板不变；增删改仍直接改传入的数组再回传
 // TODO @AI：unocss？
-import { ElMessage, ElMessageBox } from 'element-plus'
-export default {
-  name: 'MultiIframeManager',
-  props: {
-    formData: {
-      type: Array,
-      default: () => []
-    }
-  },
-  emits: ['update:formData', 'input', 'change'],
-  data() {
-    return {
-      isAddFlag: true, // true 新增， false 编辑
-      indexEditor: -1, // 编辑第几个数据
-      iframeForm: {
-        name: '',
-        url: ''
-      },
-      dialogVisible: false // 显示弹窗
-    }
-  },
-  methods: {
-    // 弹出框关闭
-    handleClose() {
-      this.dialogVisible = false
-      this.resetForm()
-    },
-    // 重置表单
-    resetForm() {
-      this.iframeForm = {
-        name: '',
-        url: ''
-      }
-    },
-    // 新增按钮
-    handleAddClick() {
-      this.resetForm()
-      this.isAddFlag = true
-      this.dialogVisible = true
-    },
-    // 修改按钮
-    handleEditorClick(index, row) {
-      this.isAddFlag = false
-      this.iframeForm = JSON.parse(JSON.stringify(row))
-      this.dialogVisible = true
-      this.indexEditor = index
-    },
-    // 删除
-    handleDeleteClick(index) {
-      ElMessageBox.confirm('确定要删除该地址吗?', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      })
-        .then(() => {
-          this.formData.splice(index, 1)
-          this.$emit('update:formData', this.formData)
-          this.$emit('input', this.formData)
-          this.$emit('change', this.formData)
-          ElMessage({
-            type: 'success',
-            message: '删除成功!'
-          })
-        })
-        .catch(() => {})
-    },
-    // 确定
-    handleSaveClick() {
-      if (!this.iframeForm.url) {
-        ElMessage.error('请输入iframe地址')
-        return
-      }
+defineOptions({ name: 'MultiIframeManager' })
 
-      const obj = JSON.parse(JSON.stringify(this.iframeForm))
-
-      // 如果没有设置名称，则使用默认名称
-      if (!obj.name) {
-        obj.name = this.isAddFlag
-          ? `地址${this.formData.length + 1}`
-          : `地址${this.indexEditor + 1}`
-      }
-
-      if (this.isAddFlag) {
-        // 新增
-        this.formData.push(obj)
-        this.dialogVisible = false
-      } else {
-        // 编辑
-        this.formData[this.indexEditor] = obj
-        this.dialogVisible = false
-      }
-
-      this.$emit('update:formData', this.formData)
-      this.$emit('input', this.formData)
-      this.$emit('change', this.formData)
-      this.resetForm()
-    }
+const props = defineProps({
+  formData: {
+    type: Array as PropType<any[]>,
+    default: () => []
   }
+})
+const emit = defineEmits(['update:formData', 'change'])
+
+const message = useMessage()
+const isAddFlag = ref(true) // true 新增， false 编辑
+const indexEditor = ref(-1) // 编辑第几个数据
+const iframeForm = ref({
+  name: '',
+  url: ''
+})
+const dialogVisible = ref(false) // 显示弹窗
+
+/** 回传修改后的数组 */
+const emitFormData = () => {
+  emit('update:formData', props.formData)
+  emit('change', props.formData)
+}
+
+/** 重置表单 */
+const resetForm = () => {
+  iframeForm.value = {
+    name: '',
+    url: ''
+  }
+}
+
+/** 弹出框关闭 */
+const handleClose = () => {
+  dialogVisible.value = false
+  resetForm()
+}
+
+/** 新增按钮 */
+const handleAddClick = () => {
+  resetForm()
+  isAddFlag.value = true
+  dialogVisible.value = true
+}
+
+/** 修改按钮 */
+const handleEditorClick = (index, row) => {
+  isAddFlag.value = false
+  iframeForm.value = JSON.parse(JSON.stringify(row))
+  dialogVisible.value = true
+  indexEditor.value = index
+}
+
+/** 删除 */
+const handleDeleteClick = async (index) => {
+  try {
+    await message.confirm('确定要删除该地址吗?', '提示')
+  } catch {
+    return
+  }
+  props.formData.splice(index, 1)
+  emitFormData()
+  message.success('删除成功!')
+}
+
+/** 确定 */
+const handleSaveClick = () => {
+  if (!iframeForm.value.url) {
+    message.error('请输入iframe地址')
+    return
+  }
+
+  const obj = JSON.parse(JSON.stringify(iframeForm.value))
+  // 如果没有设置名称，则使用默认名称
+  if (!obj.name) {
+    obj.name = isAddFlag.value ? `地址${props.formData.length + 1}` : `地址${indexEditor.value + 1}`
+  }
+
+  if (isAddFlag.value) {
+    // 新增
+    props.formData.push(obj)
+  } else {
+    // 编辑
+    props.formData[indexEditor.value] = obj
+  }
+  dialogVisible.value = false
+  emitFormData()
+  resetForm()
 }
 </script>
 

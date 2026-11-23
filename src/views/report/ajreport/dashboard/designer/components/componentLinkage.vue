@@ -18,10 +18,10 @@
       </el-table-column>
       <el-table-column label="操作" align="center">
         <template #default="scope">
-          <span class="editor" @click="handleEditorClick(scope.$index, scope.row)">
+          <span class="editor" @click="handleEditorClick(scope.$index)">
             <Icon icon="ep:edit" /> 编辑
           </span>
-          <span class="delete" @click="handleDeleteClick(scope.$index, scope.row)">
+          <span class="delete" @click="handleDeleteClick(scope.$index)">
             <Icon icon="ep:delete" /> 删除
           </span>
         </template>
@@ -34,7 +34,7 @@
       width="30%"
       :before-close="handleClose"
     >
-      <el-form ref="myForm" :model="linkageForm" label-width="100px" @submit.prevent>
+      <el-form :model="linkageForm" label-width="100px" @submit.prevent>
         <el-form-item label="被联动的组件">
           <el-select
             v-model="linkageForm.widgetValue"
@@ -80,170 +80,165 @@
   </div>
 </template>
 
-<script>
-// TODO @AI：代码风格，要改成 vue3 么？
+<script lang="ts" setup>
+// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件、联动参数的生成和模板不变；增删改仍直接改传入的数组再回传
 // TODO @AI：unocss？
 import { getOneConfigByCode } from '../linkageLogic'
-export default {
-  name: 'ComponentLinkage',
-  components: {},
-  props: {
-    formData: {
-      type: Array,
-      default: () => []
-    },
-    layerWidget: {
-      // 当前设计器中所有组件的名称
-      type: Array,
-      default: () => []
-    },
-    widgetParamsConfig: {
-      // 当前设计器中所有组件的的数据集配置
-      type: Array,
-      default: () => []
-    },
-    widgetIndex: {
-      // 当前操作的组件下标
-      require: true,
-      type: Number,
-      default: -1
-    }
+
+defineOptions({ name: 'ComponentLinkage' })
+
+const props = defineProps({
+  formData: {
+    type: Array as PropType<any[]>,
+    default: () => []
   },
-  emits: ['update:formData', 'input', 'change'],
-  data() {
-    return {
-      isAddFlag: true, // true 新增， false 编辑
-      indexEditor: -1, // 编辑第几个数据
-      linkageForm: {
-        widgetValue: '', // 选中的组件的名字
-        paramsConfig: []
-      },
-      dialogVisible: false // 显示弹窗
-    }
+  // 当前设计器中所有组件的名称
+  layerWidget: {
+    type: Array as PropType<any[]>,
+    default: () => []
   },
-  computed: {
-    targetIndex() {
-      // 当前选择联动的目标组件的下标
-      if (!this.linkageForm.widgetValue) return -1
-      return +this.linkageForm.widgetValue.split('-$-')[2]
-    },
-    currentTargetParams() {
-      // 当前选择联动的目标组件的数据集参数
-      try {
-        return Object.keys(this.widgetParamsConfig[this.targetIndex].dynamicData.contextData)
-      } catch (error) {
-        return []
-      }
-    },
-    widgetIdList() {
-      return this.formData.map((item) => {
-        return +item.widgetValue.split('-$-')[0]
-      })
-    }
+  // 当前设计器中所有组件的的数据集配置
+  widgetParamsConfig: {
+    type: Array as PropType<any[]>,
+    default: () => []
   },
-  watch: {
-    widgetIndex: {
-      handler(val) {
-        if (val !== -1) {
-          this.initFormDynamicData()
-        }
-      },
-      immediate: true
-    }
-  },
-  created() {},
-  mounted() {},
-  methods: {
-    // 重置对象
-    initFormDynamicData() {
-      let paramsKey = []
-      const dynamicParamsWidget = ['widgetButtonGroup', 'widget-table']
-      // Vue 3 里监听回调抛错会中断整个表单的更新（Vue 2 只打印）：删除组件后下标可能暂时越界，先判空
-      const currentWidget = this.layerWidget[this.widgetIndex]
-      if (!currentWidget) return
-      if (dynamicParamsWidget.includes(currentWidget.code)) {
-        // 参数不确定的 通过消息接收
-        paramsKey = currentWidget.paramsKeys || []
-      } else {
-        const widgetConfigTemp = getOneConfigByCode(currentWidget.code)
-        if (!widgetConfigTemp) return
-        // console.log('this.layerWidget[this.widgetIndex---', this.layerWidget, '  ---  ', this.widgetIndex)
-        paramsKey = widgetConfigTemp.paramsKey
+  // 当前操作的组件下标
+  widgetIndex: {
+    type: Number,
+    default: -1
+  }
+})
+const emit = defineEmits(['update:formData', 'change'])
+
+const isAddFlag = ref(true) // true 新增， false 编辑
+const indexEditor = ref(-1) // 编辑第几个数据
+const linkageForm = ref<{ widgetValue: string; paramsConfig: any[] }>({
+  widgetValue: '', // 选中的组件的名字
+  paramsConfig: []
+})
+const dialogVisible = ref(false) // 显示弹窗
+
+/** 当前选择联动的目标组件的下标 */
+const targetIndex = computed(() => {
+  if (!linkageForm.value.widgetValue) return -1
+  return +linkageForm.value.widgetValue.split('-$-')[2]
+})
+
+/** 当前选择联动的目标组件的数据集参数 */
+const currentTargetParams = computed(() => {
+  try {
+    return Object.keys(props.widgetParamsConfig[targetIndex.value].dynamicData.contextData)
+  } catch {
+    return []
+  }
+})
+
+const widgetIdList = computed(() => {
+  return props.formData.map((item) => {
+    return +item.widgetValue.split('-$-')[0]
+  })
+})
+
+/** 回传修改后的数组 */
+const emitFormData = () => {
+  emit('update:formData', props.formData)
+  emit('change', props.formData)
+}
+
+/** 重置对象 */
+const initFormDynamicData = () => {
+  let paramsKey: string[] = []
+  const dynamicParamsWidget = ['widgetButtonGroup', 'widget-table']
+  // Vue 3 里监听回调抛错会中断整个表单的更新（Vue 2 只打印）：删除组件后下标可能暂时越界，先判空
+  const currentWidget = props.layerWidget[props.widgetIndex]
+  if (!currentWidget) return
+  if (dynamicParamsWidget.includes(currentWidget.code)) {
+    // 参数不确定的 通过消息接收
+    paramsKey = currentWidget.paramsKeys || []
+  } else {
+    const widgetConfigTemp = getOneConfigByCode(currentWidget.code)
+    if (!widgetConfigTemp) return
+    paramsKey = widgetConfigTemp.paramsKey
+  }
+  linkageForm.value = {
+    widgetValue: '', // 选中的组件的名字
+    paramsConfig: paramsKey.map((item) => {
+      return {
+        originKey: item,
+        targetKey: ''
       }
-      this.linkageForm = {
-        widgetValue: '', // 选中的组件的名字
-        paramsConfig: paramsKey.map((item) => {
-          return {
-            originKey: item,
-            targetKey: ''
-          }
-        })
-      }
-    },
-    handleChange(val) {
-      //判断当前源联动组件是否是按钮
-      const currentWidget = this.layerWidget[this.widgetIndex]
-      if (currentWidget && 'widget-button' === currentWidget.code) {
-        //根据目标组件的参数个数来确定按钮组件的参数个数
-        this.linkageForm.paramsConfig = [] //每次切换都置空
-        let paramKeys = Object.keys(
-          this.widgetParamsConfig[this.targetIndex].dynamicData.contextData
-        )
-        paramKeys.forEach((param) => {
-          this.linkageForm.paramsConfig.push({
-            originKey: param,
-            targetKey: ''
-          })
-        })
-        //把参数传给button组件的表单
-        //this.layerWidget[this.widgetIndex].setFormData(paramKeys);
-      }
-    },
-    // 弹出框关闭
-    handleClose() {
-      this.dialogVisible = false
-      this.buttonLabel = ''
-      this.initFormDynamicData()
-    },
-    // 新增按钮
-    handleAddClick() {
-      this.buttonLabel = ''
-      this.initFormDynamicData()
-      this.isAddFlag = true
-      this.dialogVisible = true
-    },
-    // 修改按钮
-    handleEditorClick(index, row) {
-      this.isAddFlag = false
-      this.linkageForm = JSON.parse(JSON.stringify(this.formData[index]))
-      this.dialogVisible = true
-      this.indexEditor = index
-    },
-    // 删除
-    handleDeleteClick(index) {
-      this.formData.splice(index, 1)
-      this.$emit('update:formData', this.formData)
-      this.$emit('input', this.formData)
-      this.$emit('change', this.formData)
-    },
-    // 确定
-    handleSaveClick() {
-      const obj = JSON.parse(JSON.stringify(this.linkageForm))
-      if (this.isAddFlag) {
-        // 新增
-        this.formData.push(obj)
-        this.dialogVisible = false
-      } else {
-        // 编辑
-        this.formData[this.indexEditor] = obj
-        this.dialogVisible = false
-      }
-      this.$emit('update:formData', this.formData)
-      this.$emit('input', this.formData)
-      this.$emit('change', this.formData)
-    }
+    })
   }
 }
+
+const handleChange = () => {
+  //判断当前源联动组件是否是按钮
+  const currentWidget = props.layerWidget[props.widgetIndex]
+  if (currentWidget && 'widget-button' === currentWidget.code) {
+    //根据目标组件的参数个数来确定按钮组件的参数个数
+    linkageForm.value.paramsConfig = [] //每次切换都置空
+    const paramKeys = Object.keys(
+      props.widgetParamsConfig[targetIndex.value].dynamicData.contextData
+    )
+    paramKeys.forEach((param) => {
+      linkageForm.value.paramsConfig.push({
+        originKey: param,
+        targetKey: ''
+      })
+    })
+  }
+}
+
+/** 弹出框关闭 */
+const handleClose = () => {
+  dialogVisible.value = false
+  initFormDynamicData()
+}
+
+/** 新增按钮 */
+const handleAddClick = () => {
+  initFormDynamicData()
+  isAddFlag.value = true
+  dialogVisible.value = true
+}
+
+/** 修改按钮 */
+const handleEditorClick = (index) => {
+  isAddFlag.value = false
+  linkageForm.value = JSON.parse(JSON.stringify(props.formData[index]))
+  dialogVisible.value = true
+  indexEditor.value = index
+}
+
+/** 删除 */
+const handleDeleteClick = (index) => {
+  props.formData.splice(index, 1)
+  emitFormData()
+}
+
+/** 确定 */
+const handleSaveClick = () => {
+  const obj = JSON.parse(JSON.stringify(linkageForm.value))
+  if (isAddFlag.value) {
+    // 新增
+    props.formData.push(obj)
+  } else {
+    // 编辑
+    props.formData[indexEditor.value] = obj
+  }
+  dialogVisible.value = false
+  emitFormData()
+}
+
+watch(
+  () => props.widgetIndex,
+  (val) => {
+    if (val !== -1) {
+      initFormDynamicData()
+    }
+  },
+  { immediate: true }
+)
 </script>
 <style lang="scss">
 .aj-dashboard-designer {

@@ -10,134 +10,102 @@
     <div class="contentmenu__item" @click="deleteLayer">
       <i class="iconfont iconguanbi"></i> 删除图层
     </div>
-    <div class="contentmenu__item" @click="lockLayer" name="singleSelect">
+    <div class="contentmenu__item" @click="emit('lockLayer')" name="singleSelect">
       <i class="iconfont iconfuzhi1"></i> 锁定图层
     </div>
-    <div class="contentmenu__item" @click="noLockLayer" name="singleSelect">
+    <div class="contentmenu__item" @click="emit('noLockLayer')" name="singleSelect">
       <i class="iconfont iconfuzhi1"></i> 解除锁定
     </div>
-    <div class="contentmenu__item" @click="copyLayer">
+    <div class="contentmenu__item" @click="emit('copylayer')">
       <i class="iconfont iconfuzhi1"></i> 复制图层
     </div>
-    <div class="contentmenu__item" @click="istopLayer" name="singleSelect">
+    <div class="contentmenu__item" @click="emit('istopLayer')" name="singleSelect">
       <i class="iconfont iconjinlingyingcaiwangtubiao01"></i> 置顶图层
     </div>
-    <div class="contentmenu__item" @click="setlowLayer" name="singleSelect">
+    <div class="contentmenu__item" @click="emit('setlowLayer')" name="singleSelect">
       <i class="iconfont iconleft-copy"></i> 置底图层
     </div>
-    <div class="contentmenu__item" @click="moveupLayer" name="singleSelect">
+    <div class="contentmenu__item" @click="emit('moveupLayer')" name="singleSelect">
       <i class="iconfont iconjinlingyingcaiwangtubiao01"></i> 上移一层
     </div>
-    <div class="contentmenu__item" @click="movedownLayer" name="singleSelect">
+    <div class="contentmenu__item" @click="emit('movedownLayer')" name="singleSelect">
       <i class="iconfont iconleft-copy"></i> 下移一层
     </div>
-    <div class="contentmenu__item" @click="alignment('left')" name="mulSelect">
+    <div class="contentmenu__item" @click="emit('alignment', 'left')" name="mulSelect">
       <i class="iconfont iconzhankai"></i> 左对齐
     </div>
-    <div class="contentmenu__item" @click="alignment('right')" name="mulSelect">
+    <div class="contentmenu__item" @click="emit('alignment', 'right')" name="mulSelect">
       <i class="iconfont iconzhankai"></i> 右对齐
     </div>
-    <div class="contentmenu__item" @click="alignment('horizontal_center')" name="mulSelect">
+    <div class="contentmenu__item" @click="emit('alignment', 'horizontal_center')" name="mulSelect">
       <i class="iconfont iconzhankai"></i> 左右居中对齐
     </div>
-    <div class="contentmenu__item" @click="alignment('top')" name="mulSelect">
+    <div class="contentmenu__item" @click="emit('alignment', 'top')" name="mulSelect">
       <i class="iconfont iconzhankai"></i> 上对齐
     </div>
-    <div class="contentmenu__item" @click="alignment('bottom')" name="mulSelect">
+    <div class="contentmenu__item" @click="emit('alignment', 'bottom')" name="mulSelect">
       <i class="iconfont iconzhankai"></i> 下对齐
     </div>
-    <div class="contentmenu__item" @click="alignment('vertical_center')" name="mulSelect">
+    <div class="contentmenu__item" @click="emit('alignment', 'vertical_center')" name="mulSelect">
       <i class="iconfont iconzhankai"></i> 上下居中对齐
     </div>
   </div>
 </template>
-<script>
-import { ElMessage, ElMessageBox } from 'element-plus'
-export default {
-  name: 'ContentMenu',
-  props: {
-    styleObj: Object,
-    visible: Boolean
-  },
-  emits: [
-    'update:visible',
-    'deletelayer',
-    'lockLayer',
-    'noLockLayer',
-    'copylayer',
-    'istopLayer',
-    'setlowLayer',
-    'moveupLayer',
-    'movedownLayer',
-    'alignment'
-  ],
-  data() {
-    return {}
-  },
-  watch: {
-    visible(value) {
-      if (value) {
-        document.body.addEventListener('click', this.closeMenu)
-      } else {
-        document.body.removeEventListener('click', this.closeMenu)
-      }
-    }
-  },
-  beforeUnmount() {
-    document.body.removeEventListener('click', this.closeMenu)
-  },
-  methods: {
-    closeMenu() {
-      this.$emit('update:visible', false)
-    },
-    deleteLayer() {
-      ElMessageBox.confirm('是否删除所选图层?', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      })
-        .then(() => {
-          this.$emit('deletelayer')
-          ElMessage({
-            type: 'success',
-            message: '删除成功!'
-          })
-        })
-        .catch(() => {
-          ElMessage({
-            type: 'info',
-            message: '已取消删除'
-          })
-        })
-    },
-    lockLayer() {
-      this.$emit('lockLayer')
-    },
-    noLockLayer() {
-      this.$emit('noLockLayer')
-    },
-    copyLayer() {
-      this.$emit('copylayer')
-    },
-    istopLayer() {
-      this.$emit('istopLayer')
-    },
-    setlowLayer() {
-      this.$emit('setlowLayer')
-    },
-    moveupLayer() {
-      this.$emit('moveupLayer')
-    },
-    movedownLayer() {
-      this.$emit('movedownLayer')
-    },
-    alignment(align) {
-      this.$emit('alignment', align)
+<script lang="ts" setup>
+// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，菜单项、事件名、单选和多选的显隐（按 name 属性）和点空白处关闭都不变
+// TODO @AI：unocss？
+defineOptions({ name: 'ContentMenu' })
+
+const props = defineProps({
+  styleObj: Object,
+  visible: Boolean
+})
+const emit = defineEmits([
+  'update:visible',
+  'deletelayer',
+  'lockLayer',
+  'noLockLayer',
+  'copylayer',
+  'istopLayer',
+  'setlowLayer',
+  'moveupLayer',
+  'movedownLayer',
+  'alignment'
+])
+
+const message = useMessage()
+
+/** 菜单打开期间，点击页面任意处关闭 */
+const closeMenu = () => {
+  emit('update:visible', false)
+}
+
+watch(
+  () => props.visible,
+  (value) => {
+    if (value) {
+      document.body.addEventListener('click', closeMenu)
+    } else {
+      document.body.removeEventListener('click', closeMenu)
     }
   }
+)
+
+onBeforeUnmount(() => {
+  document.body.removeEventListener('click', closeMenu)
+})
+
+/** 删除图层：确认后再通知设计器 */
+const deleteLayer = async () => {
+  try {
+    await message.confirm('是否删除所选图层?', '提示')
+  } catch {
+    message.info('已取消删除')
+    return
+  }
+  emit('deletelayer')
+  message.success('删除成功!')
 }
-// TODO @AI：代码风格，要改成 vue3 么？
-// TODO @AI：unocss？
 </script>
 <style lang="scss">
 .aj-dashboard-designer {

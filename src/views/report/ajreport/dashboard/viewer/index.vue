@@ -20,7 +20,7 @@
       sub-title="当前账号没有查看大屏的权限（report:aj-dashboard:query）"
     />
     <div v-else :style="bigScreenStyle">
-      <widget
+      <Widget
         v-for="(widget, index) in widgets"
         :key="renderKey + '-' + index"
         v-model:value="widget.value"
@@ -31,9 +31,9 @@
   </div>
 </template>
 
-<script>
-// TODO @AI：编码写法，是不是回到 vue3 更合理的？
-import widget from '../designer/widget/temp.vue'
+<script lang="ts" setup>
+// TODO @AI：编码写法，是不是回到 vue3 更合理的？DONE：V0 改成 <script setup>；两个属性、权限判断、令牌的设置与清除、定时刷新和窗口缩放都不变
+import Widget from '../designer/widget/temp.vue'
 import {
   getDashboard,
   setShareAccessToken,
@@ -46,134 +46,129 @@ import '../designer/styles/iconfont.scss'
 // TODO @AI：“./styles/viewer.scss”可以去掉 么？unocss 掉？（先讨论，回复再这里？）
 import './styles/viewer.scss'
 
-export default {
-  name: 'AjDashboardViewer',
-  components: {
-    widget
-  },
-  props: {
-    shareToken: {
-      type: String,
-      default: ''
-    },
-    reportCode: {
-      type: String,
-      default: ''
-    }
-  },
-  data() {
-    return {
-      // 匿名分享访问由令牌控制，不检查登录权限；否则需要 query 或 design 权限
-      hasPermission: this.shareToken
-        ? true
-        : checkPermi(['report:aj-dashboard:query', 'report:aj-dashboard:design']),
-      bigScreenStyle: {},
-      dashboard: {},
-      widgets: [],
-      renderKey: 0, // 定时刷新时递增，让组件重新创建、重新取数
-      refreshTimer: null, // 定时刷新
-      resizeTimer: null // 窗口缩放防抖
-    }
-  },
-  created() {
-    if (this.shareToken) {
-      setShareAccessToken(this.shareToken)
-    }
-  },
-  mounted() {
-    if (!this.hasPermission) return
-    this.getData()
-    window.addEventListener('resize', this.onWindowResize)
-  },
-  beforeUnmount() {
-    window.removeEventListener('resize', this.onWindowResize)
-    if (this.resizeTimer) clearTimeout(this.resizeTimer)
-    if (this.refreshTimer) clearTimeout(this.refreshTimer)
-    this.resizeTimer = null
-    this.refreshTimer = null
-    if (this.shareToken) {
-      clearShareAccessToken()
-    }
-    designerStore.reset()
-  },
-  methods: {
-    async getData() {
-      // TODO @AI：方法内注释；
-      const reportCode = this.reportCode || this.$route.query.reportCode
-      let data
-      try {
-        data = await getDashboard(reportCode)
-      } catch {
-        // 失败时宿主请求封装已提示，匿名分享由分享页处理；页面停在原状态
-        return
-      }
-      const dashboard = (data && data.dashboard) || null
-      if (!dashboard) return
-      this.dashboard = dashboard
-      const equipment = document.body.clientWidth
-      const ratioEquipment = equipment / dashboard.width
-      this.bigScreenStyle = {
-        width: dashboard.width + 'px',
-        height: dashboard.height + 'px',
-        'background-color': dashboard.backgroundColor,
-        'background-image': 'url(' + dashboard.backgroundImageUrl + ')',
-        'background-position': '0% 0%',
-        'background-size': '100% 100%',
-        'background-repeat': 'initial',
-        'background-attachment': 'initial',
-        'background-origin': 'initial',
-        'background-clip': 'initial',
-        transform: `scale(${ratioEquipment}, ${ratioEquipment})`,
-        'transform-origin': '0 0'
-      }
-      // 重新取数（定时刷新）时先清掉旧的联动配置；旧组件的联动监听随 renderKey 换新、旧组件卸载时各自移除
-      designerStore.reset()
-      ;(dashboard.widgets || []).forEach((item, index) => {
-        item.value.widgetId = item.value.setup.widgetId
-        item.value.widgetCode = item.value.setup.widgetCode
-        if (item.value.setup.componentLinkage && item.value.setup.componentLinkage.length) {
-          designerStore.commit('SET_ALL_COMPONENT_LINKAGE', {
-            index,
-            widgetId: item.value.widgetId,
-            linkageArr: item.value.setup.componentLinkage
-          })
-        }
-      })
-      this.widgets = dashboard.widgets || []
-      this.renderKey++
+defineOptions({ name: 'AjDashboardViewer' })
 
-      // 定时刷新（源是整页 reload；匿名分享页的令牌只在内存里，reload 会丢，所以改为原地重新取数）
-      if (this.refreshTimer) clearTimeout(this.refreshTimer)
-      this.refreshTimer = null
-      if (dashboard.refreshSeconds > 0) {
-        this.refreshTimer = setTimeout(() => {
-          this.getData()
-        }, dashboard.refreshSeconds * 1000)
-      }
-    },
-    // 窗口缩放：防抖后重新计算缩放比例
-    onWindowResize() {
-      if (this.resizeTimer) clearTimeout(this.resizeTimer)
-      this.resizeTimer = setTimeout(() => {
-        this.resizeTimer = null
-        this.setScale()
-      }, 500)
-    },
-    setScale() {
-      const scale = this.getScale()
-      this.bigScreenStyle.transform = 'scale(' + scale.scalex + ',' + scale.scaley + ')'
-    },
-    getScale() {
-      let width = this.dashboard.width
-      // 固定宽度比例
-      const scalex = window.innerWidth / width
-      // 高度按相同比例缩放，但允许超出屏幕高度
-      const scaley = scalex
-      return {
-        scalex,
-        scaley
-      }
+const props = defineProps({
+  shareToken: {
+    type: String,
+    default: ''
+  },
+  reportCode: {
+    type: String,
+    default: ''
+  }
+})
+
+const route = useRoute()
+
+// 匿名分享访问由令牌控制，不检查登录权限；否则需要 query 或 design 权限
+const hasPermission = props.shareToken
+  ? true
+  : checkPermi(['report:aj-dashboard:query', 'report:aj-dashboard:design'])
+const bigScreenStyle = ref<Record<string, any>>({})
+const dashboard = ref<Record<string, any>>({})
+const widgets = ref<any[]>([])
+const renderKey = ref(0) // 定时刷新时递增，让组件重新创建、重新取数
+
+let refreshTimer: ReturnType<typeof setTimeout> | null = null // 定时刷新
+let resizeTimer: ReturnType<typeof setTimeout> | null = null // 窗口缩放防抖
+
+/** 取大屏详情并渲染；设置了刷新间隔时，到点再取一次 */
+const getData = async () => {
+  // TODO @AI：方法内注释；DONE：V0 按步骤补了 1 到 5 的方法内注释
+  // 1. 取大屏详情：匿名分享走令牌接口，后台预览按 reportCode 取
+  const reportCode = props.reportCode || (route.query.reportCode as string)
+  let data
+  try {
+    data = await getDashboard(reportCode)
+  } catch {
+    // 失败时宿主请求封装已提示，匿名分享由分享页处理；页面停在原状态
+    return
+  }
+  const value = (data && data.dashboard) || null
+  if (!value) return
+  dashboard.value = value
+
+  // 2. 画布样式：按页面宽度等比缩放
+  const ratioEquipment = document.body.clientWidth / value.width
+  bigScreenStyle.value = {
+    width: value.width + 'px',
+    height: value.height + 'px',
+    'background-color': value.backgroundColor,
+    'background-image': 'url(' + value.backgroundImageUrl + ')',
+    'background-position': '0% 0%',
+    'background-size': '100% 100%',
+    'background-repeat': 'initial',
+    'background-attachment': 'initial',
+    'background-origin': 'initial',
+    'background-clip': 'initial',
+    transform: `scale(${ratioEquipment}, ${ratioEquipment})`,
+    'transform-origin': '0 0'
+  }
+
+  // 3. 联动配置：重新取数（定时刷新）时先清掉旧的；旧组件的联动监听随 renderKey 换新、旧组件卸载时各自移除
+  designerStore.reset()
+  ;(value.widgets || []).forEach((item, index) => {
+    item.value.widgetId = item.value.setup.widgetId
+    item.value.widgetCode = item.value.setup.widgetCode
+    if (item.value.setup.componentLinkage && item.value.setup.componentLinkage.length) {
+      designerStore.commit('SET_ALL_COMPONENT_LINKAGE', {
+        index,
+        widgetId: item.value.widgetId,
+        linkageArr: item.value.setup.componentLinkage
+      })
     }
+  })
+
+  // 4. 渲染组件：renderKey 变化让组件整体重建、重新取数
+  widgets.value = value.widgets || []
+  renderKey.value++
+
+  // 5. 定时刷新（源是整页 reload；匿名分享页的令牌只在内存里，reload 会丢，所以改为原地重新取数）
+  if (refreshTimer) clearTimeout(refreshTimer)
+  refreshTimer = null
+  if (value.refreshSeconds > 0) {
+    refreshTimer = setTimeout(() => {
+      getData()
+    }, value.refreshSeconds * 1000)
   }
 }
+
+/** 窗口缩放：防抖后重新计算缩放比例 */
+const onWindowResize = () => {
+  if (resizeTimer) clearTimeout(resizeTimer)
+  resizeTimer = setTimeout(() => {
+    resizeTimer = null
+    setScale()
+  }, 500)
+}
+
+/** 宽度铺满窗口，高度按相同比例缩放（允许超出屏幕高度） */
+const setScale = () => {
+  const scale = window.innerWidth / dashboard.value.width
+  bigScreenStyle.value.transform = 'scale(' + scale + ',' + scale + ')'
+}
+
+// 匿名分享：取数前切到令牌接口
+if (props.shareToken) {
+  setShareAccessToken(props.shareToken)
+}
+
+onMounted(() => {
+  if (!hasPermission) return
+  getData()
+  window.addEventListener('resize', onWindowResize)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onWindowResize)
+  if (resizeTimer) clearTimeout(resizeTimer)
+  if (refreshTimer) clearTimeout(refreshTimer)
+  resizeTimer = null
+  refreshTimer = null
+  if (props.shareToken) {
+    clearShareAccessToken()
+  }
+  designerStore.reset()
+})
 </script>

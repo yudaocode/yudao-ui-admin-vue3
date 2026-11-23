@@ -25,49 +25,47 @@
   </el-input>
 </template>
 
-<script>
-// TODO @AI：代码风格，要改成 vue3 么？
+<script lang="ts" setup>
+// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件和模板不变。没有换成宿主 ColorInput：它的取色器在左侧、没有透明度和清空、预置色不同，而且每次输入都回传；这里要在回车、失焦或取色后才回传并发 change（右侧配置据此更新画布和撤销记录）
 // TODO @AI：unocss？
-export default {
-  name: "ColorPicker",
-  props: {
-    value: {
-      type: [String],
-      default: ""
-    }
-  },
-  emits: ['update:value', 'input', 'change'],
-  data() {
-    return {
-      predefineColors: [
-        "#ff4500",
-        "#ff8c00",
-        "#ffd700",
-        "#90ee90",
-        "#00ced1",
-        "#1e90ff",
-        "#c71585"
-      ],
-      colorValue: ""
-    };
-  },
-  watch: {
-    value(val) {
-      this.colorValue = val || "";
-    }
-  },
-  mounted() {
-    this.colorValue = this.value;
-  },
-  methods: {
-    changeColor(val) {
-      this.colorValue = val || "";
-      this.$emit("update:value", this.colorValue);
-      this.$emit("input", this.colorValue);
-      this.$emit("change", this.colorValue);
-    }
+defineOptions({ name: 'ColorPicker' })
+
+const props = defineProps({
+  value: {
+    type: [String],
+    default: ''
   }
-};
+})
+const emit = defineEmits(['update:value', 'change'])
+
+const predefineColors = [
+  '#ff4500',
+  '#ff8c00',
+  '#ffd700',
+  '#90ee90',
+  '#00ced1',
+  '#1e90ff',
+  '#c71585'
+]
+const colorValue = ref('')
+
+watch(
+  () => props.value,
+  (val) => {
+    colorValue.value = val || ''
+  }
+)
+
+onMounted(() => {
+  colorValue.value = props.value
+})
+
+/** 输入框回车或失焦、取色器选定后回传 */
+const changeColor = (val) => {
+  colorValue.value = val || ''
+  emit('update:value', colorValue.value)
+  emit('change', colorValue.value)
+}
 </script>
 <style scoped lang="scss">
 :deep(.el-color-picker--small),

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-input clearable v-model.trim="ImgUrl" size="small" @change="changeInput">
+    <el-input clearable v-model.trim="imgUrl" size="small" @change="changeInput">
       <template #append>
         <i class="iconfont iconfolder-o" @click="openFileDialog"></i>
       </template>
@@ -18,7 +18,7 @@
       <div v-if="isShow">
         <div style="margin-bottom: 20px">
           <el-upload
-            ref="upload"
+            ref="uploadRef"
             accept="image/*"
             :http-request="handleUploadRequest"
             :show-file-list="false"
@@ -34,7 +34,6 @@
         <div class="main_part">
           <div class="page_main">
             <el-table
-              ref="tables"
               class="elTable"
               :data="records"
               border
@@ -48,12 +47,12 @@
                 </template>
               </el-table-column>
 
-              <template v-for="(item, index) in option.columns" :key="index">
+              <template v-for="(item, index) in columns" :key="index">
                 <el-table-column
                   v-if="item.tableHide != true && item.columnType != 'expand'"
                   :prop="item.field"
                   :label="item.label"
-                  :min-width="item.minWidth || 110"
+                  :min-width="110"
                   align="center"
                 >
                   <template #default="scope">
@@ -92,163 +91,150 @@
   </div>
 </template>
 
-<script>
-// TODO @AI：代码风格，要改成 vue3 么？
+<script lang="ts" setup>
+// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件、图片分页、上传和模板不变；去掉了没有用到的查询、排序和选中记录字段
 // TODO @AI：unocss？
-import { ElMessage } from 'element-plus'
+import type { UploadInstance, UploadRequestOptions } from 'element-plus'
 import * as FileApi from '@/api/infra/file'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
-export default {
-  name: 'ImageSelect',
-  components: {},
-  props: {
-    value: {
-      type: String,
-      default: ''
-    }
-  },
-  emits: ['update:value', 'input', 'change'],
-  data() {
-    return {
-      ImgUrl: '',
-      isShow: false,
-      // 查询表单提交的值
-      queryParams: {
-        showMoreSearch: false, // 是否展开更多搜索条件
-        pageNo: 1,
-        pageSize: 10,
-        order: '',
-        sort: ''
-      },
-      currentRow: null, // 表格中当前选中的记录
-      highlightRowStyle: null,
-      records: [], // 接口返回的记录列表
-      total: 0, // 接口返回的总条数
-      rowIdList: [],
-      option: {
-        // 使用菜单做为页面标题
-        title: '文件管理',
-        // 详情页中输入框左边文字宽度
-        labelWidth: '120px',
-        // 表格列
-        columns: [
-          {
-            label: '',
-            field: 'id',
-            primaryKey: true, // 根据主键查询详情或者根据主键删除时, 主键的
-            tableHide: true // 表格中不显示
-          },
-          {
-            // 以下为表格的配置
-            label: '图片缩略图', // 列名称，必填
-            field: 'url', // 字段名，必填
-            columnType: 'imgPreview' // 图片     不设置默认text
-          }
-        ]
-      },
-      selectedId: '' // 用于radio选中
-    }
-  },
-  watch: {
-    value: {
-      handler(val) {
-        this.ImgUrl = val || '' // 添加这个 watch
-      },
-      immediate: true // 确保组件创建时就执行
-    }
-  },
-  created() {
-    this.ImgUrl = this.value
-  },
-  methods: {
-    openFileDialog() {
-      this.isShow = true
-      this.handleQueryPageList()
-    },
-    // 页码改变
-    handleCurrentChange(pageNo) {
-      this.queryParams.pageNo = pageNo
-      this.handleQueryPageList()
-    },
-    // 每页size改变时
-    handleSizeChange(val) {
-      this.queryParams.pageNo = 1
-      this.queryParams.pageSize = val
-      this.handleQueryPageList()
-    },
-    // 列表查询：宿主文件服务的图片分页
-    async handleQueryPageList() {
-      let data
-      try {
-        data = await FileApi.getFilePage({
-          pageNo: this.queryParams.pageNo,
-          pageSize: this.queryParams.pageSize,
-          type: 'image'
-        })
-      } catch {
-        return // 失败时宿主请求封装已提示，列表保持原样
-      }
-      this.records = data.list
-      this.total = data.total
-    },
-    // el-upload 的 http-request：上传走宿主文件服务，成功后刷新列表
-    async handleUploadRequest(options) {
-      let uploaded = false
-      try {
-        // 上传后马上刷新文件列表：前端直连上传时要等文件登记完成，否则新图还不在列表里
-        await useUpload(undefined, { waitForFileRecord: true }).httpRequest({
-          file: options.file,
-          filename: options.file.name
-        })
-        uploaded = true
-      } catch (error) {
-        ElMessage.error(error?.message || '上传失败！')
-      }
-      // 清除 el-upload 组件中的文件
-      if (this.$refs.upload) this.$refs.upload.clearFiles()
-      if (uploaded) {
-        // 触发查询按钮
-        this.handleQueryPageList()
-      }
-    },
-    handleCurrentRowChange(currentRow) {
-      this.currentRow = currentRow
-      this.selectedId = currentRow ? currentRow.id : ''
-    },
-    // 双击
-    handleSelectionDblclick(row) {
-      this.currentRow = row
-      this.submitSelect()
-    },
-    submitSelect() {
-      if (!this.currentRow) {
-        ElMessage.warning('请选择图片')
-        return
-      }
-      this.ImgUrl = this.currentRow.url
-      this.$emit('update:value', this.currentRow.url)
-      this.$emit('input', this.currentRow.url)
-      this.$emit('change', this.currentRow.url)
-      this.closeDialog()
-    },
-    changeInput(e) {
-      if (e) {
-        this.ImgUrl = e
-      } else {
-        this.ImgUrl = '' // 直接设置为空字符串
-      }
-      this.$emit('update:value', this.ImgUrl)
-      this.$emit('input', this.ImgUrl)
-      this.$emit('change', this.ImgUrl)
-    },
-    // 弹窗关闭之前需要执行的逻辑
-    closeDialog() {
-      this.records = []
-      this.total = 0
-      this.isShow = false
-      this.currentRow = null
-    }
+
+defineOptions({ name: 'ImageSelect' })
+
+const props = defineProps({
+  value: {
+    type: String,
+    default: ''
   }
+})
+const emit = defineEmits(['update:value', 'change'])
+
+/** 表格列：图片缩略图（id 列不显示） */
+const columns = [
+  {
+    label: '',
+    field: 'id',
+    primaryKey: true, // 根据主键查询详情或者根据主键删除时, 主键的
+    tableHide: true // 表格中不显示
+  },
+  {
+    label: '图片缩略图', // 列名称，必填
+    field: 'url', // 字段名，必填
+    columnType: 'imgPreview' // 图片     不设置默认text
+  }
+]
+
+const message = useMessage()
+const imgUrl = ref('')
+const isShow = ref(false)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10
+})
+const currentRow = ref<any>(null) // 表格中当前选中的记录
+const records = ref<any[]>([]) // 接口返回的记录列表
+const total = ref(0) // 接口返回的总条数
+const uploadRef = ref<UploadInstance>()
+
+watch(
+  () => props.value,
+  (val) => {
+    imgUrl.value = val || ''
+  },
+  { immediate: true }
+)
+
+/** 回传选中的地址 */
+const emitValue = (url) => {
+  emit('update:value', url)
+  emit('change', url)
+}
+
+const openFileDialog = () => {
+  isShow.value = true
+  handleQueryPageList()
+}
+
+/** 页码改变 */
+const handleCurrentChange = (pageNo) => {
+  queryParams.pageNo = pageNo
+  handleQueryPageList()
+}
+
+/** 每页size改变时 */
+const handleSizeChange = (val) => {
+  queryParams.pageNo = 1
+  queryParams.pageSize = val
+  handleQueryPageList()
+}
+
+/** 列表查询：宿主文件服务的图片分页 */
+const handleQueryPageList = async () => {
+  let data
+  try {
+    data = await FileApi.getFilePage({
+      pageNo: queryParams.pageNo,
+      pageSize: queryParams.pageSize,
+      type: 'image' // 只查图片；分页参数类型 PageParam 里没有这一项
+    } as PageParam)
+  } catch {
+    return // 失败时宿主请求封装已提示，列表保持原样
+  }
+  records.value = data.list
+  total.value = data.total
+}
+
+/** el-upload 的 http-request：上传走宿主文件服务，成功后刷新列表 */
+const handleUploadRequest = async (options: UploadRequestOptions) => {
+  let uploaded = false
+  try {
+    // 上传后马上刷新文件列表：前端直连上传时要等文件登记完成，否则新图还不在列表里
+    await useUpload(undefined, { waitForFileRecord: true }).httpRequest({
+      file: options.file,
+      filename: options.file.name
+    } as UploadRequestOptions)
+    uploaded = true
+  } catch (error: any) {
+    message.error(error?.message || '上传失败！')
+  }
+  // 清除 el-upload 组件中的文件
+  uploadRef.value?.clearFiles()
+  if (uploaded) {
+    // 触发查询按钮
+    handleQueryPageList()
+  }
+}
+
+const handleCurrentRowChange = (row) => {
+  currentRow.value = row
+}
+
+/** 双击 */
+const handleSelectionDblclick = (row) => {
+  currentRow.value = row
+  submitSelect()
+}
+
+const submitSelect = () => {
+  if (!currentRow.value) {
+    message.warning('请选择图片')
+    return
+  }
+  imgUrl.value = currentRow.value.url
+  emitValue(currentRow.value.url)
+  closeDialog()
+}
+
+const changeInput = (val) => {
+  imgUrl.value = val || ''
+  emitValue(imgUrl.value)
+}
+
+/** 弹窗关闭之前需要执行的逻辑 */
+const closeDialog = () => {
+  records.value = []
+  total.value = 0
+  isShow.value = false
+  currentRow.value = null
 }
 </script>
 

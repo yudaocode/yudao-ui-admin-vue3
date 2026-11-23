@@ -1,8 +1,8 @@
 <template>
   <div>
     <el-button type="primary" size="small" plain @click="handleAddClick">
-      <Icon icon="ep:plus" />新增</el-button
-    >
+      <Icon icon="ep:plus" />新增
+    </el-button>
     <el-table :data="formData" style="width: 100%">
       <el-table-column prop="name" label="名称" width="60" />
       <el-table-column prop="key" label="key值" width="70" />
@@ -15,15 +15,12 @@
               link
               type="primary"
               size="small"
-              >编辑</el-button
             >
-            <el-button
-              link
-              type="primary"
-              size="small"
-              @click="handleDeleteClick(scope.$index, scope.row)"
-              >删除</el-button
-            >
+              编辑
+            </el-button>
+            <el-button link type="primary" size="small" @click="handleDeleteClick(scope.$index)">
+              删除
+            </el-button>
           </div>
         </template>
       </el-table-column>
@@ -50,70 +47,68 @@
     </el-dialog>
   </div>
 </template>
-<script>
-// TODO @AI：代码风格，要改成 vue3 么？
+<script lang="ts" setup>
+// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件和模板不变；增删改仍直接改传入的数组再回传，和原来一样
 // TODO @AI：unocss？
 import { cloneDeep } from 'lodash-es'
-export default {
-  props: {
-    formData: Array
-  },
-  emits: ['update:formData', 'input', 'change'],
-  data() {
-    return {
-      dialogVisible: false,
-      rowFormData: {
-        name: '',
-        key: '',
-        width: ''
-      },
-      flag: true, // true 新增， false 编辑
-      indexEditor: -1, // 编辑第几个数据
-      tableData: []
-    }
-  },
-  methods: {
+
+const props = defineProps({
+  formData: Array as PropType<any[]>
+})
+const emit = defineEmits(['update:formData', 'change'])
+
+const dialogVisible = ref(false)
+const rowFormData = ref<Record<string, any>>({
+  name: '',
+  key: '',
+  width: ''
+})
+const flag = ref(true) // true 新增， false 编辑
+const indexEditor = ref(-1) // 编辑第几个数据
+
+/** 回传修改后的数组 */
+const emitFormData = () => {
+  emit('update:formData', props.formData)
+  emit('change', props.formData)
+}
+
+/** 新增 */
+const handleAddClick = () => {
+  rowFormData.value = {}
+  flag.value = true
+  dialogVisible.value = true
+}
+
+/** 编辑 */
+const handleEditorClick = (index, row) => {
+  flag.value = false
+  rowFormData.value = cloneDeep(row)
+  indexEditor.value = index
+  dialogVisible.value = true
+}
+
+/** 关闭 */
+const handleClose = () => {
+  dialogVisible.value = false
+}
+
+/** 保存 */
+const handleSaveClick = () => {
+  if (flag.value) {
     // 新增
-    handleAddClick() {
-      this.rowFormData = {}
-      this.flag = true
-      this.dialogVisible = true
-    },
+    props.formData!.push(rowFormData.value)
+  } else {
     // 编辑
-    handleEditorClick(index, row) {
-      this.flag = false
-      this.rowFormData = cloneDeep(row)
-      this.indexEditor = index
-      this.dialogVisible = true
-    },
-    // 关闭
-    handleClose() {
-      this.dialogVisible = false
-    },
-    // 保存
-    handleSaveClick() {
-      if (this.flag) {
-        // 新增
-        this.formData.push(this.rowFormData)
-        this.dialogVisible = false
-      } else {
-        // 编辑
-        this.formData[this.indexEditor] = this.rowFormData
-        this.formData[this.indexEditor] = this.rowFormData
-        this.dialogVisible = false
-      }
-      this.$emit('update:formData', this.formData)
-      this.$emit('input', this.formData)
-      this.$emit('change', this.formData)
-    },
-    // 删除
-    handleDeleteClick(index) {
-      this.formData.splice(index, 1)
-      this.$emit('update:formData', this.formData)
-      this.$emit('input', this.formData)
-      this.$emit('change', this.formData)
-    }
+    props.formData![indexEditor.value] = rowFormData.value
   }
+  dialogVisible.value = false
+  emitFormData()
+}
+
+/** 删除 */
+const handleDeleteClick = (index) => {
+  props.formData!.splice(index, 1)
+  emitFormData()
 }
 </script>
 <style lang="scss">

@@ -85,8 +85,9 @@
                 v-for="itemChild in item.selectOptions"
                 :key="itemChild.code"
                 :value="itemChild.code"
-                >{{ itemChild.name }}</el-radio
               >
+                {{ itemChild.name }}
+              </el-radio>
             </el-radio-group>
 
             <el-select
@@ -123,16 +124,18 @@
               size="small"
               plain
               @click="addStaticData"
-              >编辑</el-button
             >
+              编辑
+            </el-button>
 
             <el-button
               v-if="item.type == 'methods'"
               type="primary"
               size="small"
               @click="methodsVisible = true"
-              >添加事件</el-button
             >
+              添加事件
+            </el-button>
 
             <!-- 弹窗 -->
             <el-dialog
@@ -273,8 +276,9 @@
                       v-for="it in itemChildList.selectOptions"
                       :key="it.code"
                       :value="it.code"
-                      >{{ it.name }}</el-radio
                     >
+                      {{ it.name }}
+                    </el-radio>
                   </el-radio-group>
 
                   <el-select
@@ -326,181 +330,157 @@
   </div>
 </template>
 
-<script>
+<script lang="ts" setup>
+// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，字段类型、显示联动（relactiveDom）、默认值填充和 onChanged 回传都不变；去掉了没有用到的 JSON、代码编辑配置和调试输出
+// TODO @AI：unocss？
 import ColorPicker from './colorPicker.vue'
 import { JsonEditor } from '@/components/JsonEditor'
 import { cloneDeep } from 'lodash-es'
 import dynamicComponents from './dynamicComponents.vue'
 import customColorComponents from './customColorComponents.vue'
 import customNameComponents from './customNameComponents.vue'
-import dynamicAddTable from './dynamicAddTable.vue'
+import DynamicAddTable from './dynamicAddTable.vue'
 import customUpload from './customUpload.vue'
-import dynamicAddRadar from './dynamicAddRadar.vue'
+import DynamicAddRadar from './dynamicAddRadar.vue'
 import componentLinkage from './componentLinkage.vue'
 import imageSelect from './imageSelect.vue'
 import multiIframeManager from './multiIframeManager.vue'
-export default {
-  name: 'DynamicForm',
-  components: {
-    imageSelect,
-    ColorPicker,
-    JsonEditor,
-    dynamicComponents,
-    customColorComponents,
-    customNameComponents,
-    dynamicAddTable,
-    customUpload,
-    dynamicAddRadar,
-    componentLinkage,
-    multiIframeManager
-  },
-  props: {
-    options: Array,
-    value: {
-      type: [Object],
-      default: () => {}
-    },
-    layerWidget: {
-      type: Array,
-      default: () => []
-    },
-    widgetParamsConfig: {
-      type: Array,
-      default: () => []
-    },
-    widgetIndex: {
-      type: Number,
-      default: -1
-    }
-  },
-  emits: ['update:value', 'input', 'change', 'onChanged'],
-  data() {
-    return {
-      formData: {},
-      inputShow: {}, // 控制表单是否显示
-      dialogVisibleStaticData: false,
-      methodsVisible: false,
-      validationRules: '',
-      optionsJavascript: {
-        mode: 'text/javascript',
-        tabSize: 2, // 缩进格式
-        lineNumbers: true, // 显示行号
-        line: true,
-        styleActiveLine: true, // 高亮选中行
 
-        hintOptions: {
-          completeSingle: true // 当匹配只有一项的时候是否自动补全
-        }
-      }
-    }
-  },
-  watch: {
-    value(newValue, oldValue) {
-      this.formData = newValue || {}
-    },
-    options(val) {
-      this.setDefaultValue()
-      this.isShowData()
-    }
-  },
-  created() {
-    this.isShowData()
-    this.setDefaultValue()
-  },
-  mounted() {},
-  methods: {
-    onJsonChange(val) {
-      console.log(val)
-    },
-    onJsonSave(val) {
-      console.log(val)
-    },
-    // 无论哪个输入框改变 都需要触发事件 将值回传
-    changed(val, key) {
-      console.log(val)
-      console.log(key)
-      if (val && val.extend) {
-        this.formData[key] = val.value
-      } else {
-        this.formData[key] = val
-      }
+defineOptions({ name: 'DynamicForm' })
 
-      this.$emit('onChanged', this.formData)
-      // key为当前用户操作的表单组件
-      for (let i = 0; i < this.options.length; i++) {
-        let item = this.options[i]
-        if (item.relactiveDom == key) {
-          this.inputShow[item.name] = val == item.relactiveDomValue
-          this.inputShow = Object.assign({}, this.inputShow)
-        }
-      }
-    },
-    // 配置默认值里的数字有不少写成字符串（如 '1920'），Element Plus 的数字输入框只接受数字：
-    // 显示时转成数字，存储的值在用户改动之前保持原样
-    toInputNumber(val) {
-      if (val === '' || val === null || val === undefined) return undefined
-      const num = Number(val)
-      return Number.isNaN(num) ? undefined : num
-    },
-    saveData() {
-      this.$emit('onChanged', this.formData)
-      this.dialogVisibleStaticData = false
-      this.methodsVisible = false
-    },
-    // 静态数据
-    addStaticData() {
-      this.dialogVisibleStaticData = true
-    },
-    handleClose() {
-      this.dialogVisibleStaticData = false
-      this.methodsVisible = false
-    },
-    // 组件属性 数据是否展示动态还是静态数据
-    isShowData() {
-      let currentData = {}
-      const data = []
-      for (let i = 0; i < this.options.length; i++) {
-        // 添加默认的inputShow值
-        this.inputShow[this.options[i].name] = true
-        if (this.options[i].selectValue) {
-          currentData = this.options[i]
-        } else {
-          data.push(this.options[i])
-        }
-      }
-      data.forEach((el) => {
-        if (el.relactiveDomValue != currentData.value) {
-          this.inputShow[el.name] = false
-        }
-      })
-    },
-    // 组件拖入时 赋值
-    setDefaultValue() {
-      if (this.options && this.options.length > 0) {
-        for (let i = 0; i < this.options.length; i++) {
-          const obj = this.options[i]
-          if (Object.prototype.toString.call(obj) == '[object Object]') {
-            this.formData[this.options[i].name] = cloneDeep(this.options[i].value)
-          } else if (Object.prototype.toString.call(obj) == '[object Array]') {
-            for (let j = 0; j < obj.length; j++) {
-              const list = obj[j].list
-              list.forEach((el) => {
-                this.formData[el.name] = el.value
-              })
-            }
-          }
-        }
-        this.formData = Object.assign({}, this.formData)
-      }
-    },
-    // 是否显示 那种格式
-    isShowForm(val, type) {
-      return Object.prototype.toString.call(val) == type
+const props = defineProps({
+  options: Array as PropType<any[]>,
+  // 没有调用方传入，保留原来的属性：传入时整体替换表单值
+  value: {
+    type: [Object],
+    default: () => {}
+  },
+  layerWidget: {
+    type: Array as PropType<any[]>,
+    default: () => []
+  },
+  widgetParamsConfig: {
+    type: Array as PropType<any[]>,
+    default: () => []
+  },
+  widgetIndex: {
+    type: Number,
+    default: -1
+  }
+})
+const emit = defineEmits(['onChanged'])
+
+const formData = ref<Record<string, any>>({})
+const inputShow = ref<Record<string, boolean>>({}) // 控制表单是否显示
+const dialogVisibleStaticData = ref(false)
+const methodsVisible = ref(false)
+
+/** 无论哪个输入框改变 都需要触发事件 将值回传 */
+const changed = (val, key) => {
+  if (val && val.extend) {
+    formData.value[key] = val.value
+  } else {
+    formData.value[key] = val
+  }
+
+  emit('onChanged', formData.value)
+  // key为当前用户操作的表单组件
+  for (let i = 0; i < props.options!.length; i++) {
+    const item = props.options![i]
+    if (item.relactiveDom == key) {
+      inputShow.value[item.name] = val == item.relactiveDomValue
+      inputShow.value = Object.assign({}, inputShow.value)
     }
   }
 }
-// TODO @AI：代码风格，要改成 vue3 么？
-// TODO @AI：unocss？
+
+/**
+ * 配置默认值里的数字有不少写成字符串（如 '1920'），Element Plus 的数字输入框只接受数字：
+ * 显示时转成数字，存储的值在用户改动之前保持原样
+ */
+const toInputNumber = (val) => {
+  if (val === '' || val === null || val === undefined) return undefined
+  const num = Number(val)
+  return Number.isNaN(num) ? undefined : num
+}
+
+const saveData = () => {
+  emit('onChanged', formData.value)
+  dialogVisibleStaticData.value = false
+  methodsVisible.value = false
+}
+
+/** 静态数据 */
+const addStaticData = () => {
+  dialogVisibleStaticData.value = true
+}
+
+const handleClose = () => {
+  dialogVisibleStaticData.value = false
+  methodsVisible.value = false
+}
+
+/** 组件属性 数据是否展示动态还是静态数据 */
+const isShowData = () => {
+  let currentData: any = {}
+  const data: any[] = []
+  for (let i = 0; i < props.options!.length; i++) {
+    // 添加默认的inputShow值
+    inputShow.value[props.options![i].name] = true
+    if (props.options![i].selectValue) {
+      currentData = props.options![i]
+    } else {
+      data.push(props.options![i])
+    }
+  }
+  data.forEach((el) => {
+    if (el.relactiveDomValue != currentData.value) {
+      inputShow.value[el.name] = false
+    }
+  })
+}
+
+/** 组件拖入时 赋值 */
+const setDefaultValue = () => {
+  if (props.options && props.options.length > 0) {
+    for (let i = 0; i < props.options.length; i++) {
+      const obj = props.options[i]
+      if (Object.prototype.toString.call(obj) == '[object Object]') {
+        formData.value[props.options[i].name] = cloneDeep(props.options[i].value)
+      } else if (Object.prototype.toString.call(obj) == '[object Array]') {
+        for (let j = 0; j < obj.length; j++) {
+          const list = obj[j].list
+          list.forEach((el) => {
+            formData.value[el.name] = el.value
+          })
+        }
+      }
+    }
+    formData.value = Object.assign({}, formData.value)
+  }
+}
+
+/** 是否显示 那种格式 */
+const isShowForm = (val, type) => {
+  return Object.prototype.toString.call(val) == type
+}
+
+watch(
+  () => props.value,
+  (newValue) => {
+    formData.value = newValue || {}
+  }
+)
+watch(
+  () => props.options,
+  () => {
+    setDefaultValue()
+    isShowData()
+  }
+)
+
+isShowData()
+setDefaultValue()
 </script>
 
 <style lang="scss">

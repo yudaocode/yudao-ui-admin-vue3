@@ -1,8 +1,8 @@
 <template>
   <div>
     <el-button type="primary" size="small" plain @click="handleAddClick">
-      <Icon icon="ep:plus" />新增</el-button
-    >
+      <Icon icon="ep:plus" />新增
+    </el-button>
     <el-table :data="formData" style="width: 100%">
       <el-table-column prop="country" label="国家" align="center" />
       <el-table-column prop="name" label="别名" align="center" />
@@ -10,7 +10,7 @@
         <template #default="scope">
           <span class="editor" @click="handleEditorClick(scope.$index, scope.row)"> 编辑 </span>
           <el-divider direction="vertical" />
-          <span class="editor" @click="handleDeleteClick(scope.$index, scope.row)"> 删除 </span>
+          <span class="editor" @click="handleDeleteClick(scope.$index)"> 删除 </span>
         </template>
       </el-table-column>
     </el-table>
@@ -37,87 +37,72 @@
     </el-dialog>
   </div>
 </template>
-<script>
-// TODO @AI：代码风格，要改成 vue3 么？
+<script lang="ts" setup>
+// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件和模板不变；增删改仍直接改传入的数组再回传，和原来一样
 // TODO @AI：unocss？
 import { nameMap } from '@/views/report/ajreport/dashboard/designer/support/maps/worldNameMap'
 
-export default {
-  name: 'CustomNameComponents',
-  props: {
-    formData: Array
-  },
-  emits: ['update:formData', 'input', 'change'],
-  data() {
-    return {
-      nameMap,
-      predefineColors: [
-        '#ff4500',
-        '#ff8c00',
-        '#ffd700',
-        '#90ee90',
-        '#00ced1',
-        '#1e90ff',
-        '#c71585'
-      ],
-      country: '',
-      name: '',
-      dialogVisible: false,
-      flag: true, // true 新增， false 编辑
-      indexEditor: -1 // 编辑第几个数据
-    }
-  },
-  mounted() {},
-  methods: {
-    // 弹出框关闭
-    handleClose() {
-      this.dialogVisible = false
-      this.country = ''
-      this.name = ''
-    },
+defineOptions({ name: 'CustomNameComponents' })
+
+const props = defineProps({
+  formData: Array as PropType<any[]>
+})
+const emit = defineEmits(['update:formData', 'change'])
+
+const country = ref('')
+const name = ref('')
+const dialogVisible = ref(false)
+const flag = ref(true) // true 新增， false 编辑
+const indexEditor = ref(-1) // 编辑第几个数据
+
+/** 回传修改后的数组 */
+const emitFormData = () => {
+  emit('update:formData', props.formData)
+  emit('change', props.formData)
+}
+
+/** 弹出框关闭 */
+const handleClose = () => {
+  dialogVisible.value = false
+  country.value = ''
+  name.value = ''
+}
+
+/** 新增 */
+const handleAddClick = () => {
+  country.value = ''
+  name.value = ''
+  flag.value = true
+  dialogVisible.value = true
+}
+
+/** 确定 */
+const handleSaveClick = () => {
+  if (flag.value) {
     // 新增
-    handleAddClick() {
-      this.country = ''
-      this.name = ''
-      this.flag = true
-      this.dialogVisible = true
-    },
-    // 确定
-    handleSaveClick() {
-      if (this.flag) {
-        // 新增
-        const obj = {
-          country: this.country,
-          name: this.name
-        }
-        this.formData.push(obj)
-        this.dialogVisible = false
-      } else {
-        // 编辑
-        this.formData[this.indexEditor].country = this.country
-        this.formData[this.indexEditor].name = this.name
-        this.dialogVisible = false
-      }
-      this.$emit('update:formData', this.formData)
-      this.$emit('input', this.formData)
-      this.$emit('change', this.formData)
-    },
+    props.formData!.push({ country: country.value, name: name.value })
+  } else {
     // 编辑
-    handleEditorClick(index, row) {
-      this.flag = false
-      this.country = row.country
-      this.name = row.name
-      this.dialogVisible = true
-      this.indexEditor = index
-    },
-    // 删除
-    handleDeleteClick(index) {
-      this.formData.splice(index, 1)
-      this.$emit('update:formData', this.formData)
-      this.$emit('input', this.formData)
-      this.$emit('change', this.formData)
-    }
+    props.formData![indexEditor.value].country = country.value
+    props.formData![indexEditor.value].name = name.value
   }
+  dialogVisible.value = false
+  emitFormData()
+}
+
+/** 编辑 */
+const handleEditorClick = (index, row) => {
+  flag.value = false
+  country.value = row.country
+  name.value = row.name
+  dialogVisible.value = true
+  indexEditor.value = index
+}
+
+/** 删除 */
+const handleDeleteClick = (index) => {
+  props.formData!.splice(index, 1)
+  emitFormData()
 }
 </script>
 <style lang="scss">

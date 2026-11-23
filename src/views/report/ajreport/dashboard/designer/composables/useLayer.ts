@@ -1,0 +1,276 @@
+import { markRaw, nextTick, ref, type Ref } from 'vue'
+import { cloneDeep } from 'lodash-es'
+import { Revoke } from '@/views/report/ajreport/dashboard/designer/support/revoke'
+import type { useSelection } from './useSelection'
+
+/**
+ * 设计器的图层操作：右键菜单（删除、锁定、复制、置顶置底、上下移、对齐）、图层栏拖动排序、撤销重做。
+ *
+ * 由 W3 的 mixins/layer.js 改成组合式函数（V0），逻辑不变。
+ * 撤销记录在这里创建；往里记录（widgets 变化时 push）的监听在 index.vue。
+ */
+export const useLayer = (ctx: {
+  widgets: Ref<any[]> // 画布上的组件
+  widgetIndex: Ref<number> // 当前选中组件的下标
+  widgetRefs: Ref<any[]> // 画布上的组件实例（widget.vue）
+  selection: ReturnType<typeof useSelection>
+  layerClick: (event, index: number) => void // 按图层点击的方式选中组件
+}) => {
+  const { widgets, widgetIndex, widgetRefs, selection } = ctx
+  const { selectedWidgets, kuangSelectFlag } = selection
+  const message = useMessage()
+
+  const revoke = markRaw(new Revoke()) // 处理历史记录
+  const styleObj = ref<Record<string, any>>({ left: 0, top: 0 }) // 右键菜单的位置和是否显示
+  const visibleContentMenu = ref(false)
+
+  let rightClickIndex = -1
+  let rightClickWidget: any = null
+
+  /** 撤销 */
+  const handleUndo = () => {
+    const record = revoke.undo()
+    if (!record) return false
+    widgets.value = record
+    selection.resetSelectionAfterWidgetsReplaced()
+  }
+
+  /** 恢复 */
+  const handleRedo = () => {
+    const record = revoke.redo()
+    if (!record) return false
+    widgets.value = record
+    selection.resetSelectionAfterWidgetsReplaced()
+  }
+
+  /** 右键：记下右键的组件，按单选、多选显示对应的菜单项 */
+  const rightClick = (event: MouseEvent, index: number) => {
+    rightClickIndex = index
+    rightClickWidget = widgets.value[index]
+    const left = event.clientX
+    const top = event.clientY
+    if (left || top) {
+      styleObj.value = {
+        left: left + 'px',
+        top: top + 'px',
+        display: 'block'
+      }
+    }
+    //设置多选和单选的菜单项展示
+    document.getElementsByName('singleSelect').forEach((e) => {
+      e.style.display = selectedWidgets.value.length >= 2 ? 'none' : 'block'
+    })
+    document.getElementsByName('mulSelect').forEach((e) => {
+      e.style.display = selectedWidgets.value.length >= 2 ? 'block' : 'none'
+    })
+    visibleContentMenu.value = true
+    return false
+  }
+
+  /** 图层栏拖动排序后，画布上的组件按同样的两个下标互换（不是插入到新位置，原有行为） */
+  const datadragEnd = (evt) => {
+    evt.preventDefault()
+    const arr = widgets.value
+    arr[evt.oldIndex] = arr.splice(evt.newIndex, 1, arr[evt.oldIndex])[0]
+  }
+
+  /** 删除：右键的组件，以及多选中的组件 */
+  const deletelayer = () => {
+    widgets.value.splice(rightClickIndex, 1)
+    selectedWidgets.value.forEach((sw) => {
+      widgets.value = widgets.value.filter((w) => w.value.widgetId !== sw.value.widgetId)
+    })
+  }
+
+  /** 锁定 */
+  const lockLayer = () => {
+    const obj = widgets.value[rightClickIndex]
+    obj.value.position['disabled'] = true
+  }
+
+  /** 解除锁定 */
+  const noLockLayer = () => {
+    const obj = widgets.value[rightClickIndex]
+    obj.value.position['disabled'] = false
+  }
+
+  const newWidgetId = () => Number(Math.random().toString().substr(2)).toString(36)
+
+  /** 复制：单选时复制右键的组件，多选时复制全部选中的组件 */
+  const copylayer = () => {
+    if (selectedWidgets.value.length === 1) {
+      // 单选复制
+      const obj = cloneDeep(widgets.value[rightClickIndex])
+      obj.value.position.top += 40 // 复制的元素向右下角偏移一点
+      obj.value.position.left += 40
+      obj.value.widgetId = newWidgetId()
+      widgets.value.splice(widgets.value.length, 0, obj)
+      nextTick(() => {
+        ctx.layerClick(null, widgets.value.length - 1) // 复制后定位到最新的组件（源漏传了 event 参数，会抛错）
+      })
+      return
+    }
+    // 多选复制
+    selection.handleMouseDown()
+    const copied: any[] = []
+    widgets.value.forEach((c) => {
+      selectedWidgets.value.forEach((d) => {
+        if (c.value.widgetId === d.value.widgetId) {
+          copied.push(c)
+        }
+      })
+    })
+    selectedWidgets.value = []
+    copied.forEach((sw) => {
+      const newSw = cloneDeep(sw)
+      newSw.value.position.left += 100
+      newSw.value.widgetId = newWidgetId()
+      widgets.value.push(newSw)
+      nextTick(() => {
+        widgetRefs.value.forEach((select) => {
+          if (select.value.widgetId === newSw.value.widgetId) {
+            nextTick(() => {
+              select.$refs.draggable.setActive(true)
+              selectedWidgets.value.push(select)
+            })
+          }
+        })
+      })
+    })
+  }
+
+  /** 层级调整后，重新选中右键的组件 */
+  const focusRightClickWidget = () => {
+    widgetIndex.value = widgets.value.indexOf(rightClickWidget)
+    selection.widgetsClickFocus(widgetIndex.value)
+  }
+
+  /** 置顶 */
+  const istopLayer = () => {
+    if (rightClickIndex + 1 < widgets.value.length) {
+      const temp = widgets.value.splice(rightClickIndex, 1)[0]
+      widgets.value.push(temp)
+    }
+    focusRightClickWidget()
+  }
+
+  /** 置底 */
+  const setlowLayer = () => {
+    if (rightClickIndex != 0) {
+      widgets.value.unshift(widgets.value.splice(rightClickIndex, 1)[0])
+    }
+    focusRightClickWidget()
+  }
+
+  /** 上移一层 */
+  const moveupLayer = () => {
+    if (rightClickIndex != 0) {
+      widgets.value[rightClickIndex] = widgets.value.splice(
+        rightClickIndex - 1,
+        1,
+        widgets.value[rightClickIndex]
+      )[0]
+    } else {
+      widgets.value.push(widgets.value.shift())
+    }
+    focusRightClickWidget()
+  }
+
+  /** 下移一层 */
+  const movedownLayer = () => {
+    if (rightClickIndex != widgets.value.length - 1) {
+      widgets.value[rightClickIndex] = widgets.value.splice(
+        rightClickIndex + 1,
+        1,
+        widgets.value[rightClickIndex]
+      )[0]
+    } else {
+      widgets.value.unshift(widgets.value.splice(rightClickIndex, 1)[0])
+    }
+    focusRightClickWidget()
+  }
+
+  /** 对齐：框选时以最上、最左的组件为准，Ctrl 多选时以第一个选中的组件为准 */
+  const alignment = (align: string) => {
+    if (selectedWidgets.value.length <= 1) {
+      message.error('请至少选择两个组件对齐')
+      return
+    }
+    let topWidget = selectedWidgets.value[0] //最上组件(左右对齐使用)
+    let leftWidget = selectedWidgets.value[0] //最左组件(上下对齐使用)
+    let minTop = selectedWidgets.value[0].value.position.top
+    let minLeft = selectedWidgets.value[0].value.position.left
+    //如果是框选的话，以【最上组件】【最左组件】为标准对齐;如果是Ctrl多选方式，则以第一个选中的组件为标准对齐，组合多选以框选逻辑为准
+    if (kuangSelectFlag.value) {
+      for (let i = 0; i < selectedWidgets.value.length; i++) {
+        const widget = selectedWidgets.value[i]
+        if (minTop > widget.value.position.top) {
+          minTop = widget.value.position.top
+          topWidget = widget
+        }
+        if (minLeft > widget.value.position.left) {
+          minLeft = widget.value.position.left
+          leftWidget = widget
+        }
+      }
+    }
+    const topPosition = topWidget.value.position
+    const leftPosition = leftWidget.value.position
+    for (let i = 0; i < selectedWidgets.value.length; i++) {
+      const widget = selectedWidgets.value[i]
+      widgetRefs.value.forEach((w) => {
+        if (w.value.widgetId === widget.value.widgetId) {
+          w.$refs.draggable.setActive(false)
+        }
+      })
+      widgets.value.forEach((w) => {
+        if (w.value.widgetId !== widget.value.widgetId) return
+        const position = w.value.position
+        switch (align) {
+          case 'left': //左对齐
+            position.left = topPosition.left
+            break
+          case 'right': //右对齐
+            position.left = topPosition.left + topPosition.width - position.width
+            break
+          case 'horizontal_center': //左右居中对齐
+            position.left = topPosition.left + topPosition.width / 2 - position.width / 2
+            break
+          case 'top': //上对齐
+            position.top = leftPosition.top
+            break
+          case 'bottom': //下对齐
+            position.top = leftPosition.top + leftPosition.height - position.height
+            break
+          case 'vertical_center': //上下居中对齐
+            position.top = leftPosition.top + leftPosition.height / 2 - position.height / 2
+            break
+        }
+      })
+    }
+    selectedWidgets.value = []
+    if (selection.rect.value) {
+      document.getElementById('workbench')!.removeChild(selection.rect.value)
+    }
+    kuangSelectFlag.value = false
+  }
+
+  return {
+    revoke,
+    styleObj,
+    visibleContentMenu,
+    handleUndo,
+    handleRedo,
+    rightClick,
+    datadragEnd,
+    deletelayer,
+    lockLayer,
+    noLockLayer,
+    copylayer,
+    istopLayer,
+    setlowLayer,
+    moveupLayer,
+    movedownLayer,
+    alignment
+  }
+}

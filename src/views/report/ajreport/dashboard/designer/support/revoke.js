@@ -6,7 +6,7 @@
  * @Last Modified by:   eyas66
  * @Last Modified time: 2021-12-13 10:09:23
  */
-// TODO @AI：适合抽到全局，作为 utils 么？
+// TODO @AI：适合抽到全局，作为 utils 么？DONE：不抽，只有设计器在用（composables/useLayer.ts）。V0 评估过 @vueuse/core 的 useRefHistory，没有替换：这里把相隔不到 100ms 的变化合成一条、存 JSON 字符串、最多 2000 条，首条记录不能撤销，粒度和时机都对不上
 export class Revoke {
     // 历史记录
     recordList = [];
