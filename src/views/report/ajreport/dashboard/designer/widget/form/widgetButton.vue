@@ -33,7 +33,7 @@
 
 <script lang="ts" setup>
 // TODO @AI：优化代码；DONE：V1 改成 <script setup>，拆分 value 和联动走共用的 support/useWidget.ts；去掉调试输出和对不存在的定时器的清理，样式、必填校验和联动载荷不变
-// TODO @AI：uncoss
+// TODO @AI：uncoss；DONE：U1 删除空样式块；按钮的位置、宽高、颜色等来自配置，仍是内联样式
 import {
   useWidget,
   widgetProps
@@ -115,5 +115,3 @@ onMounted(() => {
   registerLinkageTarget() // 联动-目标组件逻辑
 })
 </script>
-
-<style scoped lang="scss"></style>

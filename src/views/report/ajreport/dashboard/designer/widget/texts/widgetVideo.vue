@@ -1,5 +1,6 @@
 <template>
   <video
+    class="block wh-full"
     :style="styleColor"
     :src="styleColor.videoAdress"
     controls
@@ -13,7 +14,7 @@
 
 <script lang="ts" setup>
 // TODO @AI：优化代码；DONE：V2 改成 <script setup>，objToOne 直接用 support/widgetMixin.js 导出的纯函数；视频地址、循环、自动播放（自动播放时静音）不变
-// TODO @AI：uncoss
+// TODO @AI：uncoss；DONE：U1 video 的块级显示和宽高改成 block wh-full 类，没有元素使用的 .container 删除，删除样式块
 import { objToOne } from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 
 defineOptions({ name: 'WidgetVideo' })
@@ -36,16 +37,3 @@ const styleColor = computed(() => ({
   autoplay: transStyle.value.autoplay
 }))
 </script>
-
-<style scoped lang="scss">
-.container {
-  width: 100%;
-  height: 100%;
-}
-
-video {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-</style>

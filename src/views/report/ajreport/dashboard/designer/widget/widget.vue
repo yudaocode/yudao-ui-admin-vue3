@@ -112,21 +112,5 @@ export default {
     }
   }
 }
-// TODO @AI：unocss？！
+// TODO @AI：unocss？！DONE：U1 删除样式块：.vue-draggalbe、.widget-active 没有元素使用，.avue-draggable 的 padding: 0 拖拽容器自己已经设置
 </script>
-
-<style scoped lang="scss">
-.vue-draggalbe {
-  position: absolute;
-}
-
-.widget-active {
-  cursor: move;
-  background-color: rgb(115 170 229 / 50%);
-  border: 1px dashed #09f;
-}
-
-.avue-draggable {
-  padding: 0 !important;
-}
-</style>

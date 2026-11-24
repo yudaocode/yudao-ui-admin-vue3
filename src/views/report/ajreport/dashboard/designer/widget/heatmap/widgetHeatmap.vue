@@ -2,7 +2,7 @@
   <div :style="styleObj">
     <Echart
       ref="myVChart"
-      class="echarts"
+      class="overflow-hidden"
       :options="options"
       height="100%"
       theme="default"
@@ -13,7 +13,7 @@
 
 <script lang="ts" setup>
 // TODO @AI：优化代码；DONE：V3 改成 <script setup>，取数、定时刷新、联动源（图表点击）和联动目标走共用的 support/useWidget.ts；图表配置的拼装逐段照搬，配置对象何时整体替换、何时原地修改（决定宿主 Echart 合并还是重建）与改前一致
-// TODO @AI：uncoss
+// TODO @AI：uncoss；DONE：U1 去掉 .echarts 样式块，宽高由宿主 Echart 的属性给出（100%），溢出裁剪改用宿主 UnoCSS 的 overflow-hidden 类
 import { Echart } from '@/components/Echart'
 import { useWidget } from '@/views/report/ajreport/dashboard/designer/support/useWidget'
 
@@ -419,11 +419,3 @@ watch(
 editorOptions()
 registerLinkageTarget() // 联动-目标组件逻辑
 </script>
-
-<style scoped lang="scss">
-.echarts {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-</style>

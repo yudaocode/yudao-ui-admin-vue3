@@ -11,10 +11,10 @@
  *   reportCode：大屏编码；不传时取路由参数 reportCode
  !-->
 <template>
-  <div class="layout aj-dashboard-viewer">
+  <div class="aj-dashboard-viewer wh-full text-center">
     <el-result
       v-if="!hasPermission"
-      class="no-permission"
+      class="w-full"
       icon="warning"
       title="无权限"
       sub-title="当前账号没有查看大屏的权限（report:aj-dashboard:query）"
@@ -43,8 +43,7 @@ import {
 import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
 import { checkPermi } from '@/utils/permission'
 import '../designer/styles/iconfont.scss'
-// TODO @AI：“./styles/viewer.scss”可以去掉 么？unocss 掉？（先讨论，回复再这里？）
-import './styles/viewer.scss'
+// TODO @AI：“./styles/viewer.scss”可以去掉 么？unocss 掉？（先讨论，回复再这里？）DONE：U1 去掉，.layout 和 .no-permission 改成模板上的类（wh-full text-center、w-full），没有使用的 .bottom-text 删除；字体声明留在本文件的样式块里
 
 defineOptions({ name: 'AjDashboardViewer' })
 
@@ -172,3 +171,12 @@ onBeforeUnmount(() => {
   designerStore.reset()
 })
 </script>
+
+<style scoped lang="scss">
+/* 查看器是无布局的独立页，宿主没有给它设置字体时西文和数字会退回衬线体 */
+.aj-dashboard-viewer {
+  font-family:
+    'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial,
+    sans-serif;
+}
+</style>

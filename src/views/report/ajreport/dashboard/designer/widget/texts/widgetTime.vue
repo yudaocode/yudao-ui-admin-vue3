@@ -1,9 +1,9 @@
 <template>
-  <div class="text" :style="styleColor">{{ timestr }}</div>
+  <div class="wh-full overflow-hidden" :style="styleColor">{{ timestr }}</div>
 </template>
 <script lang="ts" setup>
 // TODO @AI：优化代码；DONE：V2 改成 <script setup>，objToOne 直接用 support/widgetMixin.js 导出的纯函数；去掉每次计算样式时的调试输出，时间格式、每秒刷新和卸载清理不变
-// TODO @AI：uncoss
+// TODO @AI：uncoss；DONE：U1 .text 的宽高和溢出改成 wh-full overflow-hidden 类，删除样式块；字体、颜色等来自配置，仍是内联样式
 import { objToOne } from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 
 defineOptions({ name: 'WidgetTime' })
@@ -102,10 +102,3 @@ onBeforeUnmount(() => {
   timer = null
 })
 </script>
-<style lang="scss" scoped>
-.text {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-</style>

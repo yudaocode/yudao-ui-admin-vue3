@@ -5,14 +5,18 @@
  * @Last Modified time: 2022-3-14 14:04:24
  !-->
 <template>
-  <a :href="styleColor.linkAdress" :style="styleColor" :target="styleColor.jumpMode">{{
-    styleColor.text
-  }}</a>
+  <a
+    class="wh-full overflow-hidden no-underline"
+    :href="styleColor.linkAdress"
+    :style="styleColor"
+    :target="styleColor.jumpMode"
+    >{{ styleColor.text }}</a
+  >
 </template>
 
 <script lang="ts" setup>
 // TODO @AI：优化代码；DONE：V2 改成 <script setup>，objToOne 直接用 support/widgetMixin.js 导出的纯函数；链接、跳转方式和样式不变
-// TODO @AI：uncoss
+// TODO @AI：uncoss；DONE：U1 宽高、溢出和去下划线改成 wh-full overflow-hidden no-underline 类，删除样式块（源有全局 a { text-decoration: none }，宿主没有）
 import { objToOne } from '@/views/report/ajreport/dashboard/designer/support/widgetMixin'
 
 defineOptions({ name: 'WidgetHref' })
@@ -46,13 +50,3 @@ const styleColor = computed(() => ({
   jumpMode: transStyle.value.jumpMode == 'other' ? '_blank' : '_self'
 }))
 </script>
-
-<style scoped lang="scss">
-a {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  /* 源有全局 a { text-decoration: none }，宿主没有 */
-  text-decoration: none;
-}
-</style>

@@ -31,5 +31,3 @@ export default {
 // TODO @AI：需要优化下代码么？DONE：和 widget.vue 重复的 48 个组件导入与注册移到同目录的 registry.js 共用（W2），type 的解析和未知类型的表现不变
 // TODO @AI：这个文件怎么教 temp，有点怪！！
 </script>
-
-<style scoped lang="scss"></style>

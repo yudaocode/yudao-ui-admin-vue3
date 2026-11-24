@@ -2,7 +2,7 @@
   <div :style="styleObj">
     <Echart
       ref="myVChart"
-      class="echarts"
+      class="overflow-hidden"
       :options="options"
       height="100%"
       theme="default"
@@ -13,7 +13,7 @@
 
 <script lang="ts" setup>
 // TODO @AI：优化代码；DONE：V2 改成 <script setup>，各环的配置项按原来的顺序写进同一份 ECharts 配置，样式和动画不变
-// TODO @AI：uncoss
+// TODO @AI：uncoss；DONE：U1 去掉 .echarts 样式块，宽高由宿主 Echart 的属性给出（100%），溢出裁剪改用宿主 UnoCSS 的 overflow-hidden 类
 import { Echart } from '@/components/Echart'
 
 defineOptions({ name: 'widgetRotatePieChart' })
@@ -480,11 +480,3 @@ onMounted(() => {
   editorOptions()
 })
 </script>
-
-<style scoped lang="scss">
-.echarts {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-</style>

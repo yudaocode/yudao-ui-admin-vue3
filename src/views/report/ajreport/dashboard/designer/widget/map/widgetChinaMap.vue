@@ -3,7 +3,7 @@
     <Echart
       v-if="mapReady"
       ref="myVChart"
-      class="echarts"
+      class="overflow-hidden"
       :options="options"
       height="100%"
       theme="default"
@@ -14,7 +14,7 @@
 
 <script lang="ts" setup>
 // TODO @AI：优化代码；DONE：V5 改成 <script setup>，取数、定时刷新和联动目标走共用的 support/useWidget.ts；地图仍经 support/mapLoader.js 按需注册（注册名不变），加载序号丢弃过期的调用、卸载时作废；geo 与系列配置的拼装逐段照搬，配置对象何时整体替换、何时原地修改（决定宿主 Echart 合并还是重建）与改前一致
-// TODO @AI：uncoss
+// TODO @AI：uncoss；DONE：U1 去掉 .echarts 样式块，宽高由宿主 Echart 的属性给出（100%），溢出裁剪改用宿主 UnoCSS 的 overflow-hidden 类；没有元素使用的 .echartMap 一并删除
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
 import { loadMap, mapName } from '@/views/report/ajreport/dashboard/designer/support/mapLoader'
@@ -331,15 +331,3 @@ onBeforeUnmount(() => {
   mapLoadSeq++ // 作废还在进行的地图加载；定时刷新由 useWidget 在卸载时清理
 })
 </script>
-<style lang="scss" scoped>
-.echartMap {
-  width: 100%;
-  height: 100%;
-}
-
-.echarts {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-</style>
