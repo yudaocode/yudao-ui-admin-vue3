@@ -13,7 +13,6 @@ import type { AjExcelExportReqVO, AjExcelPreviewReqVO, AjExcelVO } from '../exce
  *
  * 不使用宿主的请求封装：匿名请求不带登录令牌和租户头，遇到 401 也不能弹出重新登录或跳登录页
  */
-// TODO @AI：是不是不应该 share？（原在 excel/index.ts 的 shareClient，随代码移到这里）DONE：Excel 的匿名接口不再单独建 axios 实例，和大屏的匿名接口一起收进本文件，共用 accessClient 与错误处理
 const accessClient = axios.create({
   baseURL: config.base_url,
   timeout: AJ_DATA_REQUEST_TIMEOUT,
@@ -22,7 +21,7 @@ const accessClient = axios.create({
 
 /** 分享信息：只有渲染入口需要的最少字段 */
 export interface AjShareAccessInfoVO {
-  reportType: string // 报表类型：report_screen 大屏；report_excel Excel
+  reportType: string // 报表类型：screen 大屏；excel Excel 报表
   reportName: string
   passwordRequired: boolean // 是否需要分享码
 }
@@ -94,12 +93,7 @@ export const verifyShareAccess = async (code: string, password?: string) => {
   })
 }
 
-// TODO @AI：感觉 access 有一些，然后其它 ts 里面也有，有点怪；；；DONE：大屏、Excel 的匿名接口从 dashboard/index.ts、excel/index.ts 移到本文件，三处各自的 axios 实例、错误类合成一个（accessClient、AjShareAccessApiError）
-// TODO @芋艿：需要在看看呢；
-
 // ========== 大屏（凭访问令牌） ==========
-
-// TODO @AI：匿名为什么在 dashbaord 里？share 相关的？（原在 dashboard/index.ts 的 AjShareAccessError、shareRequest、getShareDashboard、getShareDashboardData 4 处，随代码移到这里）DONE：移到本文件；错误改用 AjShareAccessApiError，错误码取值不变（后端业务码、HTTP 状态码或 NETWORK_ERROR）
 
 // 获得大屏设计（匿名）：报表由令牌决定
 export const getShareDashboard = async (shareToken: string) => {

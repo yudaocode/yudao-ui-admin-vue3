@@ -13,7 +13,10 @@
     <el-table :data="formData" class="w-full">
       <el-table-column prop="color" label="颜色" align="center">
         <template #default="scope">
-          <span class="color-box" :style="{ background: scope.row.color }"></span>
+          <span
+            class="inline-block h-20px w-20px rounded-5px"
+            :style="{ background: scope.row.color }"
+          ></span>
         </template>
       </el-table-column>
       <el-table-column label="位置" align="center">
@@ -52,7 +55,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-//  下面只留本组件专用的色块 .color-box（.color-box .title 无元素命中，已删）
+//  色块的尺寸、圆角写在模板的 UnoCSS 类上，颜色是运行时的 :style；原 .color-box 规则已删（.color-box .title 无元素命中，此前已删）
 defineOptions({ name: 'CustomColorComponents' })
 
 const props = defineProps({
@@ -120,13 +123,3 @@ const handleDeleteClick = (index) => {
   emitFormData()
 }
 </script>
-<style lang="scss">
-.aj-dashboard-designer {
-  .color-box {
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    border-radius: 5px;
-  }
-}
-</style>

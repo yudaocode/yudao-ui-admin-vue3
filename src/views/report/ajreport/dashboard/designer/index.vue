@@ -6,7 +6,7 @@
  * @LastEditTime: 2023-03-17 17:38:44
 -->
 <template>
-  <div class="layout aj-dashboard-designer">
+  <div class="layout aj-dashboard-designer box-border flex w-full h-full overflow-hidden">
     <el-result
       v-if="!hasDesignPermission"
       class="w-full"
@@ -28,7 +28,7 @@
       />
 
       <div
-        class="layout-left-fold"
+        class="layout-left-fold flex h-full pt-[26%] overflow-hidden text-12px cursor-pointer bg-[#242a30]"
         :style="{ width: widthLeftForToolsHideButton + 'px' }"
         @click="toolIsShow = !toolIsShow"
       >
@@ -36,7 +36,7 @@
       </div>
 
       <div
-        class="layout-middle"
+        class="layout-middle relative box-border items-center h-full text-center align-middle bg-[#242a30] border border-solid border-[#242a30]"
         :style="{ width: middleWidth + 'px', height: middleHeight + 'px' }"
       >
         <DesignerToolbar
@@ -53,7 +53,10 @@
           @export="exportDashboard"
         />
         <!-- 中间操作内容  主体 -->
-        <div class="workbench-container" @mousedown="handleMouseDown">
+        <div
+          class="workbench-container relative box-border p-0 m-0 overflow-auto origin-top-left"
+          @mousedown="handleMouseDown"
+        >
           <div
             :style="{
               width: (+bigscreenWidth + 18) * bigscreenScaleInWorkbench + 'px',
@@ -83,7 +86,7 @@
             >
               <div
                 id="workbench"
-                class="workbench"
+                class="relative p-0 m-0 select-none bg-[#1e1e1e] origin-top-left"
                 :style="{
                   width: bigscreenWidth + 'px',
                   height: bigscreenHeight + 'px',
@@ -124,7 +127,7 @@
         </div>
       </div>
 
-      <div class="layout-right" :style="{ width: widthLeftForOptions + 'px' }">
+      <div class="inline-block h-full" :style="{ width: widthLeftForOptions + 'px' }">
         <el-tabs v-model="activeName" type="border-card" :stretch="true">
           <el-tab-pane
             v-if="!isEmpty(widgetOptions.setup) || !isEmpty(widgetOptions.collapse)"

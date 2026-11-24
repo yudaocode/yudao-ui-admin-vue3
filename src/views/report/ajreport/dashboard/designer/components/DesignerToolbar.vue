@@ -1,11 +1,12 @@
 <!--
   大屏设计器的顶部按钮区：保存、预览、撤销、恢复、缩放、导入、导出。
-  样式由 components/styles/designer.scss 的 .top-button 规则提供，DOM 结构和 class 要与之对应。
+  按钮区的静态布局写在根元素的 UnoCSS 类上；按钮的悬停、禁用状态、箭头旋转和导出下拉菜单由 components/styles/designer.scss 的
+  .top-button .btn、.nav 规则提供，这些类名和 DOM 结构要与之对应。
   按钮只往外发事件，由 index.vue 处理；导入仍是 el-upload 的 http-request，由 index.vue 传入 usePersist 的 handleUpload，
   导入结束后它通过暴露的 clearImportFiles 清空已选文件。
 -->
 <template>
-  <div class="top-button">
+  <div class="top-button ml-9px h-40px flex flex-row leading-40px">
     <span class="btn" @click="$emit('save')">
       <el-tooltip class="item" effect="dark" content="保存" placement="bottom">
         <i class="iconfont iconsave"></i>
@@ -95,7 +96,7 @@
         </el-upload>
       </el-tooltip>
     </span>
-    <span class="btn border-left" v-hasPermi="['report:aj-dashboard:export']">
+    <span class="btn" v-hasPermi="['report:aj-dashboard:export']">
       <ul class="nav">
         <li>
           <i class="iconfont icondaochu"></i

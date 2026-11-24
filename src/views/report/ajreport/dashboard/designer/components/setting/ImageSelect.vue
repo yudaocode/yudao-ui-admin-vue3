@@ -30,10 +30,9 @@
           <el-button @click="closeDialog">取消</el-button>
         </div>
 
-        <div class="main_part">
-          <div class="page_main">
+        <div>
+          <div>
             <el-table
-              class="elTable"
               :data="records"
               border
               highlight-current-row
@@ -70,7 +69,7 @@
               </template>
             </el-table>
 
-            <div class="pagination">
+            <div class="mt-20px text-right">
               <el-pagination
                 v-show="total > 0"
                 background
@@ -251,6 +250,7 @@ const closeDialog = () => {
   --el-table-row-hover-bg-color: #263445;
   --el-table-border-color: #2b3a52;
   --el-table-header-text-color: #c0c4cc;
+
   padding: 0;
   background: #1b1e25;
 
@@ -278,11 +278,6 @@ const closeDialog = () => {
   .el-table__body tr.current-row > td.el-table__cell {
     color: #fff !important;
     background-color: #409eff !important;
-  }
-
-  .pagination {
-    margin-top: 20px;
-    text-align: right;
   }
 }
 </style>

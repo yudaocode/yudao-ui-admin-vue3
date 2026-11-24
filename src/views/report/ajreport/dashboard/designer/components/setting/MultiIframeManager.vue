@@ -1,5 +1,5 @@
 <template>
-  <div class="multi-iframe-manager">
+  <div class="mb-20px">
     <el-button type="primary" size="small" plain @click="handleAddClick">
       <Icon icon="ep:plus" />
       新增地址
@@ -13,16 +13,22 @@
       <el-table-column prop="url" label="地址" show-overflow-tooltip>
         <template #default="scope">
           <el-tooltip :content="scope.row.url" placement="top">
-            <span class="url-text">{{ scope.row.url }}</span>
+            <span class="inline-block max-w-150px truncate">{{ scope.row.url }}</span>
           </el-tooltip>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="150" align="center">
         <template #default="scope">
-          <span class="editor" @click="handleEditorClick(scope.$index, scope.row)">
+          <span
+            class="mx-5px cursor-pointer text-12px text-[#409eff]"
+            @click="handleEditorClick(scope.$index, scope.row)"
+          >
             <Icon icon="ep:edit" /> 编辑
           </span>
-          <span class="delete" @click="handleDeleteClick(scope.$index)">
+          <span
+            class="mx-5px cursor-pointer text-12px text-[#f56c6c]"
+            @click="handleDeleteClick(scope.$index)"
+          >
             <Icon icon="ep:delete" /> 删除
           </span>
         </template>
@@ -54,8 +60,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：unocss？DONE：el-table 的内联 width: 100% 改成 w-full；
-//  下面 scoped 的 .editor、.delete 与其他配置控件全局的 .editor 同名、样式不同，.url-text 随它们一起留给去重批处理
 defineOptions({ name: 'MultiIframeManager' })
 
 const props = defineProps({
@@ -147,29 +151,3 @@ const handleSaveClick = () => {
   resetForm()
 }
 </script>
-
-<style lang="scss" scoped>
-.multi-iframe-manager {
-  margin-bottom: 20px;
-
-  .editor,
-  .delete {
-    margin: 0 5px;
-    font-size: 12px;
-    color: #409eff;
-    cursor: pointer;
-  }
-
-  .delete {
-    color: #f56c6c;
-  }
-
-  .url-text {
-    display: inline-block;
-    max-width: 150px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-</style>

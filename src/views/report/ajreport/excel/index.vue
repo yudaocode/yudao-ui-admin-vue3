@@ -120,7 +120,6 @@ import * as ReportApi from '@/api/report/ajreport/report'
 import { AJ_REPORT_TYPE } from '../utils/constants'
 import ShareForm from '../share/ShareForm.vue'
 
-// TODO @AI：应该自己维护吧，去掉 ReportCardList；DONE：卡片列表收回本页和 dashboard/index.vue 各自维护，删除 components/ReportCardList.vue；本页固定查 Excel 报表（report_excel），权限码、预览/设计路径直接写 Excel 的，不再按 reportType 分支；卡片样式改成 UnoCSS 类
 defineOptions({ name: 'ReportAjExcel' })
 
 const router = useRouter() // 路由

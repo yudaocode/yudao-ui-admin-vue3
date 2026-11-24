@@ -13,7 +13,10 @@
     <el-table :data="formData" class="w-full">
       <el-table-column label="被联动组件名" align="left">
         <template #default="scope">
-          <div class="button-name" v-text="scope.row.widgetValue.split('-$-')[1]"></div>
+          <div
+            class="h-30px w-80px border border-[#23466f] rounded-4px border-solid text-center leading-30px text-[#a9b2bc] [box-shadow:inset_0_0_3px_#23466f]"
+            v-text="scope.row.widgetValue.split('-$-')[1]"
+          ></div>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center">
@@ -21,7 +24,10 @@
           <span class="editor" @click="handleEditorClick(scope.$index)">
             <Icon icon="ep:edit" /> 编辑
           </span>
-          <span class="delete" @click="handleDeleteClick(scope.$index)">
+          <span
+            class="ml-10px cursor-pointer text-[#409eff]"
+            @click="handleDeleteClick(scope.$index)"
+          >
             <Icon icon="ep:delete" /> 删除
           </span>
         </template>
@@ -52,12 +58,22 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item v-show="linkageForm.widgetValue" class="params-form-item" label="参数配置">
-          <div class="params-config">
-            <div v-for="item in linkageForm.paramsConfig" :key="item.originKey" class="item-config">
-              <div class="label">{{ item.originKey }}</div>
-              <div class="value">
-                <el-select v-model="item.targetKey" size="small" clearable placeholder="请选择">
+        <el-form-item v-show="linkageForm.widgetValue" class="mt-20px" label="参数配置">
+          <div class="w-full">
+            <div
+              v-for="item in linkageForm.paramsConfig"
+              :key="item.originKey"
+              class="mb-20px flex flex-nowrap items-center"
+            >
+              <div class="mr-20px min-w-56px">{{ item.originKey }}</div>
+              <div class="flex-1">
+                <el-select
+                  v-model="item.targetKey"
+                  class="!w-full"
+                  size="small"
+                  clearable
+                  placeholder="请选择"
+                >
                   <el-option
                     v-for="paramKey in currentTargetParams"
                     :key="paramKey"
@@ -81,7 +97,8 @@
 </template>
 
 <script lang="ts" setup>
-//  下面留本组件专用的按钮名、编辑/删除、蓝色标题栏弹窗和参数配置样式
+//  按钮名、删除、参数配置的静态布局写在模板的 UnoCSS 类上（编辑沿用 designer.scss 共用的 .editor）；
+//  下面 <style> 只留弹窗的 Element Plus 内部节点覆盖（蓝色标题栏、内边距、标签颜色）
 import { getOneConfigByCode } from '../../../components/core/linkage/linkageLogic'
 
 defineOptions({ name: 'ComponentLinkage' })
@@ -243,27 +260,6 @@ watch(
 <style lang="scss">
 .aj-dashboard-designer {
   .component-linkage {
-    .button-name {
-      width: 80px;
-      height: 30px;
-      line-height: 30px;
-      color: #a9b2bc;
-      text-align: center;
-      border: 1px solid #23466f;
-      border-radius: 4px;
-      box-shadow: 0 0 3px #23466f inset;
-    }
-
-    .editor,
-    .delete {
-      color: #409eff;
-      cursor: pointer;
-    }
-
-    .delete {
-      margin-left: 10px;
-    }
-
     .el-dialog {
       --el-dialog-padding-primary: 0px;
 
@@ -295,34 +291,6 @@ watch(
 
       .el-form-item__label {
         color: #c0c4cc;
-      }
-    }
-
-    .params-form-item {
-      margin-top: 20px;
-    }
-
-    .params-config {
-      width: 100%;
-    }
-
-    .item-config {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      margin-bottom: 20px;
-
-      .label {
-        min-width: 56px;
-        margin-right: 20px;
-      }
-
-      .value {
-        flex: 1;
-
-        .el-select {
-          width: 100%;
-        }
       }
     }
   }

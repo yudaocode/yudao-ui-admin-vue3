@@ -1,10 +1,14 @@
 <template>
-  <div class="aj-share-link">
+  <div class="h-100vh w-100vw overflow-hidden bg-[var(--el-bg-color-page)]">
     <!-- 加载中 -->
-    <div v-if="state === 'loading'" class="aj-share-link__center" v-loading="true"></div>
+    <div
+      v-if="state === 'loading'"
+      class="flex wh-full items-center justify-center"
+      v-loading="true"
+    ></div>
 
     <!-- 链接失效或出错 -->
-    <div v-else-if="state === 'invalid'" class="aj-share-link__center">
+    <div v-else-if="state === 'invalid'" class="flex wh-full items-center justify-center">
       <el-result icon="warning" title="链接无法访问" :sub-title="errorMessage">
         <template #extra>
           <el-button type="primary" @click="init">重新访问</el-button>
@@ -13,9 +17,11 @@
     </div>
 
     <!-- 输入分享码 -->
-    <div v-else-if="state === 'password'" class="aj-share-link__center">
-      <el-card class="aj-share-link__card" shadow="never">
-        <div class="aj-share-link__title">{{ info?.reportName || '报表分享' }}</div>
+    <div v-else-if="state === 'password'" class="flex wh-full items-center justify-center">
+      <el-card class="w-360px" shadow="never">
+        <div class="mb-20px text-center text-18px font-600 text-[var(--el-text-color-primary)]">
+          {{ info?.reportName || '报表分享' }}
+        </div>
         <el-alert
           v-if="passwordNotice"
           class="mb-12px"
@@ -26,12 +32,7 @@
         />
         <el-form @submit.prevent="handleVerify">
           <el-form-item label="分享码">
-            <el-input
-              v-model="password"
-              maxlength="10"
-              placeholder="请输入分享码"
-              clearable
-            />
+            <el-input v-model="password" maxlength="10" placeholder="请输入分享码" clearable />
           </el-form-item>
           <el-button type="primary" class="w-full" :loading="verifying" @click="handleVerify">
             查看报表
@@ -57,7 +58,8 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：代码风格优化下，更符合项目的；
+// TODO @AI：代码风格优化下，更符合项目的；DONE：变量、方法按项目写法补注释（ref 行尾注释、方法 /** */），失效提示文案不再抽常量；
+// 访问流程不变：分享信息 → 恢复令牌 / 输分享码 / 直接校验 → 查看器，令牌到期前续期，失效切失效页
 import * as ShareAccessApi from '@/api/report/ajreport/share/access'
 import {
   setShareAccessToken,
@@ -71,35 +73,36 @@ defineOptions({ name: 'ReportAjShareLink' })
 const DashboardViewer = defineAsyncComponent(() => import('../../dashboard/viewer/index.vue'))
 const ExcelViewer = defineAsyncComponent(() => import('../../excel/viewer/index.vue'))
 
-const route = useRoute()
-const message = useMessage()
+const route = useRoute() // 路由
+const message = useMessage() // 消息弹窗
 
-const INVALID_MESSAGE = '分享链接已失效'
 /** 访问令牌在 sessionStorage 里的键前缀；只存短时令牌和到期时刻，不存分享码 */
 const STORAGE_KEY_PREFIX = 'ajreport:share-access:'
 /** 续期遇到网络错误时的重试间隔 */
 const RETRY_INTERVAL_MS = 15 * 1000
 
-const state = ref<'loading' | 'invalid' | 'password' | 'ready'>('loading')
-const errorMessage = ref(INVALID_MESSAGE)
+const state = ref<'loading' | 'invalid' | 'password' | 'ready'>('loading') // 页面状态：加载中、失效、输分享码、展示报表
+const errorMessage = ref('分享链接已失效') // 失效页的说明
 const passwordNotice = ref('') // 回到输码页时的说明，例如「访问时间已到」
-const info = ref<ShareAccessApi.AjShareAccessInfoVO>()
+const info = ref<ShareAccessApi.AjShareAccessInfoVO>() // 分享信息：报表名称、类型、是否需要分享码
 const password = ref('') // 只保存在内存里，用于令牌到期前续期；刷新页面后不保留
-const verifying = ref(false)
-const accessToken = ref('')
-const viewerKey = ref(0)
+const verifying = ref(false) // 校验分享码中
+const accessToken = ref('') // 当前访问令牌，传给查看器
+const viewerKey = ref(0) // 大屏查看器的 key：重新校验后重建
 let tokenExpiresAt = 0 // 当前访问令牌的到期时刻（毫秒）
-let refreshTimer: ReturnType<typeof setTimeout> | undefined
+let refreshTimer: ReturnType<typeof setTimeout> | undefined // 续期定时器
 
-const shareCode = computed(() => String(route.params.shareCode || ''))
-const isDashboard = computed(() => info.value?.reportType === AJ_REPORT_TYPE.DASHBOARD)
+const shareCode = computed(() => String(route.params.shareCode || '')) // 分享编码，取自路由
+const isDashboard = computed(() => info.value?.reportType === AJ_REPORT_TYPE.DASHBOARD) // 是否大屏
 /** 能自动续期：没有分享码的分享，或页面内存里还有本次输入的分享码 */
 const canRenew = computed(() => !info.value?.passwordRequired || !!password.value)
 
 // ========== 令牌的 sessionStorage 暂存（刷新页面时在令牌有效期内免输分享码） ==========
 
+/** 当前分享在 sessionStorage 里的键 */
 const storageKey = () => STORAGE_KEY_PREFIX + shareCode.value
 
+/** 暂存当前访问令牌和到期时刻 */
 const saveStoredToken = () => {
   try {
     sessionStorage.setItem(
@@ -111,6 +114,7 @@ const saveStoredToken = () => {
   }
 }
 
+/** 读取暂存的访问令牌；没有或内容损坏时返回 undefined */
 const loadStoredToken = (): { accessToken: string; expiresAt: number } | undefined => {
   try {
     const stored = JSON.parse(sessionStorage.getItem(storageKey()) || 'null')
@@ -123,6 +127,7 @@ const loadStoredToken = (): { accessToken: string; expiresAt: number } | undefin
   return undefined
 }
 
+/** 清除暂存的访问令牌 */
 const clearStoredToken = () => {
   try {
     sessionStorage.removeItem(storageKey())
@@ -133,6 +138,7 @@ const clearStoredToken = () => {
 
 // ========== 状态切换 ==========
 
+/** 取消续期定时器 */
 const clearRefreshTimer = () => {
   if (refreshTimer) {
     clearTimeout(refreshTimer)
@@ -144,7 +150,7 @@ const clearRefreshTimer = () => {
 const showInvalid = (msg?: string, silent = false) => {
   clearRefreshTimer()
   clearStoredToken()
-  errorMessage.value = msg || INVALID_MESSAGE
+  errorMessage.value = msg || '分享链接已失效'
   state.value = 'invalid'
   if (!silent) {
     message.error(errorMessage.value)
@@ -161,13 +167,18 @@ const backToPassword = (notice: string) => {
   state.value = 'password'
 }
 
+/** 是否临时错误（网络错误、5xx）：令牌未到期时稍后重试，不切失效页 */
 const isTransientError = (error: any) => {
   const code = error?.code
-  return code === ShareAccessApi.NETWORK_ERROR_CODE || (typeof code === 'number' && code >= 500 && code < 600)
+  return (
+    code === ShareAccessApi.NETWORK_ERROR_CODE ||
+    (typeof code === 'number' && code >= 500 && code < 600)
+  )
 }
 
 // ========== 令牌与续期 ==========
 
+/** 使用新的访问令牌：暂存、交给大屏查看器，并安排下次续期 */
 const applyToken = (token: ShareAccessApi.AjShareAccessTokenVO) => {
   accessToken.value = token.accessToken
   tokenExpiresAt = Date.now() + token.expiresIn * 1000
@@ -209,7 +220,7 @@ const renewAccessToken = async (silent: boolean) => {
 /** 传给 Excel 查看器：请求遇「链接已失效」时先静默换令牌 */
 const refreshAccessToken = () => renewAccessToken(true)
 
-let rejectedHandling: Promise<void> | undefined
+let rejectedHandling: Promise<void> | undefined // 正在处理的「取数被拒」，同一时刻只处理一次
 
 /**
  * 大屏查看器的取数被服务端拒绝（令牌失效、分享撤销或过期）：立即重新校验，不等下一次续期。
@@ -239,6 +250,7 @@ const handleViewerRejected = () => {
     })
 }
 
+/** 续期遇到临时错误：令牌到期前隔一会儿重试 */
 const scheduleRetry = () => {
   clearRefreshTimer()
   const delay = Math.max(1000, Math.min(RETRY_INTERVAL_MS, tokenExpiresAt - Date.now() - 1000))
@@ -252,9 +264,12 @@ const scheduleRefresh = (expiresIn: number) => {
   clearRefreshTimer()
   if (!canRenew.value) {
     // 没有分享码可用于续期：到期时回到输码页
-    refreshTimer = setTimeout(() => {
-      renewAccessToken(false).catch(() => {})
-    }, Math.max(0, Math.floor(expiresIn * 1000)))
+    refreshTimer = setTimeout(
+      () => {
+        renewAccessToken(false).catch(() => {})
+      },
+      Math.max(0, Math.floor(expiresIn * 1000))
+    )
     return
   }
   const delay = Math.max(30, Math.floor(expiresIn * 0.8)) * 1000
@@ -302,6 +317,7 @@ const tryRestore = async (): Promise<boolean> => {
   return true
 }
 
+/** 输分享码页点「查看报表」 */
 const handleVerify = async () => {
   // 按回车时表单提交会触发一次，防止重复提交（每次输错都会计入锁定次数）
   if (verifying.value) return
@@ -348,43 +364,15 @@ const init = async () => {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
   setShareAccessRejectedHandler(handleViewerRejected)
   init()
 })
 
+/** 离开页面：停止续期，解除大屏取数被拒的回调 */
 onBeforeUnmount(() => {
   clearRefreshTimer()
   setShareAccessRejectedHandler(null)
 })
-// TODO @AI：unocss 改下；
-// TODO @芋艿：代码在评审下；
 </script>
-<style lang="scss" scoped>
-.aj-share-link {
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
-  background-color: var(--el-bg-color-page);
-
-  &__center {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__card {
-    width: 360px;
-  }
-
-  &__title {
-    margin-bottom: 20px;
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--el-text-color-primary);
-    text-align: center;
-  }
-}
-</style>

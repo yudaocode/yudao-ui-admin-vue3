@@ -391,19 +391,6 @@ onBeforeUnmount(() => {
       overflow: hidden;
     }
 
-    &-h,
-    &-v,
-    &-ref-line-v,
-    &-ref-line-h,
-    &-ref-dot-h,
-    &-ref-dot-v {
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 999;
-      overflow: hidden;
-    }
-
     &-h {
       left: 18px;
       width: 100%;

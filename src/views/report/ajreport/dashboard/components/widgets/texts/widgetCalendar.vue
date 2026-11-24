@@ -30,15 +30,10 @@
         :style="dayStyle"
       >
         <div
-          class="day-cell"
+          class="relative min-h-60px w-full flex flex-col cursor-pointer p-5px"
           v-for="day in currentMonthDays"
           :key="day.date"
-          :class="{
-            'out-of-range': day.isOutOfRange,
-            'current-month': day.isCurrentMonth,
-            today: day.isToday,
-            selected: day.date === selectDayStr
-          }"
+          :class="dayCellClass(day)"
           :style="cellStyle(day.isToday, day.date === selectDayStr)"
           @click="selectDay(day)"
         >
@@ -56,7 +51,7 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：uncoss DONE：容器、表头、星期栏、日期网格、日期数字和内容的静态样式改成 UnoCSS 类（列宽保持 repeat(7, 1fr)）；日期格按当月、选中、今天等状态切换类名，保留在样式里
+// TODO @AI：uncoss DONE：容器、表头、星期栏、日期网格、日期数字和内容的静态样式改成 UnoCSS 类（列宽保持 repeat(7, 1fr)）；日期格按当月、选中、今天等状态切换类名，保留在样式里；日期格也改成 UnoCSS：静态布局写在模板上，状态底色、文字色由 dayCellClass 按原层叠结果（今天 > 非当月 > 选中 > 当月）返回类，删除 <style>（从未绑定的 .disabled-day、无样式的 out-of-range 一并去掉）
 import dayjs, { type Dayjs } from 'dayjs'
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
@@ -199,6 +194,18 @@ function setOptionsData(e?, paramsConfig?) {
   }
 }
 
+/**
+ * 日期格的默认底色、文字色，配置里没设颜色时生效（设了颜色由 cellStyle 内联覆盖）
+ *
+ * 优先级同原样式规则的层叠结果：今天 > 非当月 > 选中 > 当月
+ */
+const dayCellClass = (day: ReturnType<typeof createDayObject>) => {
+  if (day.isToday) return 'bg-[#e6f7ff] text-black'
+  if (!day.isCurrentMonth) return 'bg-[rgb(0_59_81/50%)] text-white'
+  if (day.date === selectDayStr.value) return 'bg-[rgb(11_180_241)] text-white'
+  return 'bg-[rgb(0_59_81)] text-white'
+}
+
 const cellStyle = (isToday, isSelected) => {
   if (isSelected) {
     return {
@@ -232,46 +239,3 @@ onMounted(() => {
   setOptionsData()
 })
 </script>
-
-<style scoped lang="scss">
-/* 日期格：按当月、选中、今天等状态切换类名 */
-.day-cell {
-  position: relative;
-  display: flex;
-  width: calc(100% - 0px);
-  min-height: 60px;
-  padding: 5px;
-  cursor: pointer;
-  background-color: rgb(0 59 81);
-  flex-direction: column;
-}
-
-/* 当前月份的日期 */
-.day-cell.current-month {
-  color: #fff;
-  background-color: rgb(0 59 81);
-}
-
-.day-cell.selected {
-  background-color: rgb(11 180 241);
-}
-
-/* 非当前月份的日期 */
-.day-cell:not(.current-month) {
-  color: #fff;
-  background-color: rgb(0 59 81 / 50%);
-}
-
-/* 今天日期 */
-.day-cell.today {
-  color: #000;
-  background-color: #e6f7ff;
-}
-
-/* 日期范围外的单元格 */
-.day-cell.disabled-day {
-  color: #999;
-  cursor: not-allowed;
-  background-color: #e0e0e0;
-}
-</style>

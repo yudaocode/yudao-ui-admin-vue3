@@ -120,9 +120,6 @@ import * as ReportApi from '@/api/report/ajreport/report'
 import { AJ_REPORT_TYPE } from '../utils/constants'
 import ShareForm from '../share/ShareForm.vue'
 
-// TODO @AI：ReportCardList 貌似就 2 个列表 在用？是不是没必要封装成一个组件？自己维护更好吧？？？DONE：卡片列表收回本页和 excel/index.vue 各自维护，删除 components/ReportCardList.vue；本页固定查大屏（report_screen），权限码、预览/设计路径直接写大屏的，不再按 reportType 分支
-// TODO @AI：目前就 2 个需要；是不是去掉，每个自己搞就好了？（原在 components/ReportCardList.vue，随文件删除移到这里）DONE：同上
-// TODO @AI：尽量 unocss 呢！（原在 components/ReportCardList.vue，随文件删除移到这里）DONE：卡片的 scoped 样式全部改成 UnoCSS 类（本页和 excel/index.vue），悬停显示按钮用 group-hover / group-focus-within，触屏常显用 [@media(hover:none)]
 defineOptions({ name: 'ReportAjDashboard' })
 
 const router = useRouter() // 路由

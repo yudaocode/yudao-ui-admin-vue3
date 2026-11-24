@@ -1,6 +1,9 @@
 /*
  * 大屏设计器样式（源 assets/styles/screen.scss）。
  * 全部限定在设计器根类 .aj-dashboard-designer 之下，不产生全局选择器；根元素同时带 .layout。
+ * 三栏、工具栏、左侧组件栏条目等静态布局已写成模板上的 UnoCSS 类（designer/index.vue、DesignerSidebar.vue、DesignerToolbar.vue），
+ * 这里只留：Element Plus 组件根和内部节点的覆盖、按钮的悬停与禁用状态、导出下拉菜单、网格背景、滚动条，
+ * 以及包住子规则的挂点类（.layout、.layout-left-fold、.layout-middle、.top-button、.workbench-container、.chart-type）
  */
 .aj-dashboard-designer {
   /* 源（normalize）根行高 1.15 */
@@ -10,22 +13,6 @@
   font-family:
     'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial,
     sans-serif;
-
-  .mr10 {
-    margin-right: 10px;
-  }
-
-  .ml20 {
-    margin-left: 20px;
-  }
-
-  .border-right {
-    border-right: 1px solid #273b4d;
-  }
-
-  .border-left {
-    border-left: 1px solid #273b4d;
-  }
 
   .btn-arrow-icon {
     font-size: 10px;
@@ -41,54 +28,17 @@
   }
 
   &.layout {
-    display: flex;
-    box-sizing: border-box;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-
+    /* 左侧栏的 el-tabs（组件根，Element Plus 自带 .el-tabs--border-card 的背景、边框，需要更高的选择器压过） */
     .layout-left {
       box-sizing: border-box;
       display: inline-block;
       height: 100%;
       background-color: #263445;
       border: 0;
-
-      /* 工具栏一个元素 */
-      .tools-item {
-        position: relative;
-        display: flex;
-        align-items: center;
-        width: 100%;
-        height: 48px;
-        padding: 0 6px;
-        margin-bottom: 1px;
-        font-size: 12px;
-        cursor: pointer;
-
-        .tools-item-icon {
-          display: block;
-          width: 53px;
-          height: 30px;
-          margin-right: 10px;
-          line-height: 30px;
-          color: #409eff;
-          text-align: center;
-          background: #282a30;
-          border: 1px solid #3a4659;
-        }
-      }
     }
 
+    /* 折叠按钮里 Icon 组件渲染的 el-icon */
     .layout-left-fold {
-      display: flex;
-      height: 100%;
-      padding-top: 26%;
-      overflow: hidden;
-      font-size: 12px;
-      cursor: pointer;
-      background-color: #242a30;
-
       .el-icon {
         width: 18px;
         height: 23px;
@@ -99,22 +49,8 @@
     }
 
     .layout-middle {
-      position: relative;
-      box-sizing: border-box;
-      align-items: center;
-      height: 100%;
-      text-align: center;
-      vertical-align: middle;
-      background-color: rgb(36 42 48);
-      border: 1px solid rgb(36 42 48);
-
+      /* 工具栏按钮：悬停、禁用状态和下拉箭头的旋转过渡 */
       .top-button {
-        display: flex;
-        flex-direction: row;
-        height: 40px;
-        margin-left: 9px;
-        line-height: 40px;
-
         .btn {
           display: block;
           width: 55px;
@@ -163,26 +99,12 @@
       }
 
       .workbench-container {
-        position: relative;
-        box-sizing: border-box;
-        padding: 0;
-        margin: 0;
-        overflow: auto;
-        transform-origin: 0 0;
-
+        /* 标尺组件根（RulerTool 的 .vue-ruler-wrapper） */
         .vueRuler {
           padding: 0;
         }
 
-        .workbench {
-          position: relative;
-          padding: 0;
-          margin: 0;
-          user-select: none;
-          background-color: #1e1e1e;
-          transform-origin: 0 0;
-        }
-
+        /* 画布网格：两层渐变 */
         .bg-grid {
           position: absolute;
           top: 0;
@@ -192,22 +114,11 @@
           background-image:
             linear-gradient(hsl(0deg 0% 100% / 10%) 1px, transparent 0),
             linear-gradient(90deg, hsl(0deg 0% 100% / 10%) 1px, transparent 0);
-          background-size: 30px 30px, 30px 30px;
+          background-size:
+            30px 30px,
+            30px 30px;
         }
       }
-
-      .bottom-text {
-        position: absolute;
-        bottom: 20px;
-        width: 100%;
-        font-size: 16px;
-        color: #a0a0a0;
-      }
-    }
-
-    .layout-right {
-      display: inline-block;
-      height: 100%;
     }
 
     .el-tabs--border-card {
@@ -399,16 +310,14 @@
     opacity: 0.3;
   }
 
+  /* 左侧栏的 el-tabs（组件根）；外层容器 div 的同样样式已写成 DesignerSidebar.vue 上的 UnoCSS 类 */
   .layout-left {
     width: 200px;
     overflow: hidden auto;
     background: #242a30;
 
     .chart-type {
-      display: flex;
-      flex-direction: row;
-      overflow: hidden;
-
+      /* 工具栏页签里左侧分组页签（el-tabs 组件根与内部节点） */
       .type-left {
         width: 100%;
         height: calc(100vh - 80px);
@@ -448,35 +357,6 @@
         .el-tabs__content {
           width: 70%;
         }
-      }
-    }
-
-    /* 工具栏一个元素 */
-    .tools-item {
-      position: relative;
-      display: flex;
-      align-items: center;
-      width: 100%;
-      height: 48px;
-      padding: 0 6px;
-      margin-bottom: 1px;
-      font-size: 12px;
-      cursor: pointer;
-
-      .tools-item-icon {
-        display: block;
-        width: 53px;
-        height: 30px;
-        margin-right: 10px;
-        line-height: 30px;
-        color: #409eff;
-        text-align: center;
-        background: #282a30;
-        border: 1px solid #3a4659;
-      }
-
-      .tools-item-text {
-        font-size: 12px !important;
       }
     }
 

@@ -39,14 +39,14 @@
       </template>
     </roll-list>
 
-    <!-- 导出按钮，仅在预览模式显示；悬停背景要压过内联背景色，所以加 ! -->
+    <!-- 导出按钮，仅在预览模式显示；高度、字号随表头字号计算，其余为固定样式 -->
     <div
       v-if="ispreview && optionsSetUp.showExportButton"
-      class="absolute right-0 z-100"
+      class="absolute right-10px z-100"
       :style="exportButtonContainerStyle"
     >
       <div
-        class="cursor-pointer shadow-[0_2px_8px_rgb(0_0_0/15%)] transition-all duration-300 hover:scale-105 hover:shadow-[0_4px_12px_rgb(0_0_0/20%)] hover:!bg-[rgb(39_174_96)]"
+        class="flex cursor-pointer items-center justify-center rounded-4px bg-[rgb(39_174_96/90%)] px-12px text-white shadow-[0_2px_12px_0_rgb(0_0_0/10%)] transition-all duration-300 hover:scale-105 hover:bg-[rgb(39_174_96)]"
         :style="exportButtonStyle"
         @click="openExportDialog"
       >
@@ -64,7 +64,7 @@
       center
       append-to-body
       :z-index="9999"
-      class="export-dialog"
+      class="aj-dashboard-table-export-dialog"
     >
       <el-form :model="exportForm" label-width="100px" size="small">
         <el-form-item label="文件名称">
@@ -100,7 +100,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：uncoss DONE：表头、表体行、导出按钮、导出说明的静态样式改成 UnoCSS 类（RollList 根元素已是 relative + overflow-hidden，去掉重复的 txtScroll-top）；行高、列宽、颜色由配置经 :style 计算；导出对话框 append-to-body，对 Element Plus 内部结构和窄屏的覆盖（:deep + @media）保留在样式里
+// TODO @AI：uncoss DONE：表头、表体行、导出按钮、导出说明的静态样式改成 UnoCSS 类（RollList 根元素已是 relative + overflow-hidden，去掉重复的 txtScroll-top）；行高、列宽、颜色由配置经 :style 计算；导出对话框 append-to-body，对 Element Plus 内部结构和全屏（窄屏）的覆盖保留在样式里，改为非 scoped、限定在专属类 aj-dashboard-table-export-dialog 下（原 scoped :deep 匹配不到传送出去的对话框）；导出按钮固定的底色、圆角、内边距、阴影、对齐也从 :style 移到类，:style 只留随表头字号计算的高度、字号和容器 top（阴影取原内联值，原类上被内联压住、从未生效的悬停阴影不再保留）
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import RollList from './RollList.vue'
 import { buildXlsxBlob } from './xlsxWriter'
@@ -209,25 +209,14 @@ const exportButtonStyle = computed(() => {
 
   return {
     height: `${buttonHeight}px`,
-    padding: '0 12px',
-    fontSize: `${iconSize}px`,
-    backgroundColor: 'rgba(39, 174, 96, 0.9)',
-    borderRadius: '4px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: '0 2px 12px 0 rgba(0, 0, 0, 0.1)',
-    color: '#ffffff'
+    fontSize: `${iconSize}px`
   }
 })
 const exportButtonContainerStyle = computed(() => {
   // 计算按钮容器的位置，使其恰好超出表头几个像素：按钮高度 + 5px 的间距
   const buttonHeight = parseInt(exportButtonStyle.value.height)
   return {
-    position: 'absolute' as const,
-    top: `-${buttonHeight + 5}px`,
-    right: '10px',
-    zIndex: '100'
+    top: `-${buttonHeight + 5}px`
   }
 })
 // 对话框宽度
@@ -464,18 +453,30 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', checkDeviceType)
 })
 </script>
-<style lang="scss" scoped>
-/* 导出对话框：Element Plus 内部结构和窄屏下的布局覆盖 */
-:deep(.el-dialog) {
-  position: relative;
-  z-index: 9999 !important;
-  background-color: #fff;
+<style lang="scss">
+/*
+ * 导出对话框：append-to-body 后对话框不在本组件 DOM 下，scoped 的 :deep 匹配不到，这里不用 scoped，
+ * 全部限定在对话框自身的专属类 .aj-dashboard-table-export-dialog 下，只作用于本组件的导出对话框
+ * 窄屏（≤ 576px）由 fullscreen 属性切到全屏，下面按 Element Plus 的 .is-fullscreen 调整内部布局，宽高仍由 Element Plus 控制
+ */
+.el-dialog.aj-dashboard-table-export-dialog {
+  padding: 0;
   border-radius: 6px;
   box-shadow: 0 3px 10px rgb(0 0 0 / 30%);
 
+  @media screen and (width <= 768px) {
+    .el-form-item__label {
+      width: 80px !important;
+    }
+
+    .el-radio-group {
+      flex-wrap: wrap;
+    }
+  }
+
   .el-dialog__header {
     padding: 15px 20px;
-    border-bottom: 1px solid #e4e7ed;
+    border-bottom: 1px solid var(--el-border-color-lighter);
   }
 
   .el-dialog__body {
@@ -484,60 +485,33 @@ onBeforeUnmount(() => {
 
   .el-dialog__footer {
     padding: 10px 20px 15px;
-    border-top: 1px solid #e4e7ed;
+    border-top: 1px solid var(--el-border-color-lighter);
   }
 
   .el-form-item {
     margin-bottom: 15px;
   }
-}
 
-/* 为移动设备添加特定样式 */
-:deep(.export-dialog) {
-  @media screen and (width <= 576px) {
+  &.is-fullscreen {
     display: flex;
     flex-direction: column;
-    margin: 0 !important;
+    border-radius: 0;
 
-    .el-dialog {
+    .el-dialog__body {
+      min-height: 0;
+      padding: 15px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .el-radio-group {
       display: flex;
-      width: 100% !important;
-      height: 100%;
-      max-width: 100%;
-      margin: 0 !important;
-      border-radius: 0;
       flex-direction: column;
+      align-items: flex-start;
 
-      .el-dialog__body {
-        padding: 15px;
-        overflow-y: auto;
-        flex: 1;
-      }
-
-      .el-form-item__label {
-        width: 80px !important;
-      }
-
-      .el-radio-group {
-        display: flex;
-        flex-direction: column;
-
-        .el-radio {
-          margin-bottom: 10px;
-          margin-left: 0;
-        }
-      }
-    }
-  }
-
-  @media screen and (width <= 768px) {
-    .el-form-item__label {
-      width: 80px !important;
-    }
-
-    .el-form {
-      .el-radio-group {
-        flex-wrap: wrap;
+      .el-radio {
+        margin-right: 0;
+        margin-bottom: 10px;
       }
     }
   }

@@ -6,25 +6,35 @@
       v-loading="loading"
       v-if="isShowList"
     >
-      <!-- video-check-list、check-box 也是 setProStyle 查找元素写 CSS 变量的选择器 -->
+      <!-- video-check-list、check-box、list-active 也是 setProStyle、handleCheck 查找元素写 CSS 变量的选择器，不能去掉；
+           悬停色、选中色、选中文字色取这些 CSS 变量（--hover-list-color、--hover-list-font-color），未写入时用默认色 -->
       <div
         class="video-check-list flex-1 overflow-y-auto rounded-10px bg-[rgb(0_59_81)] px-10px py-6px"
         :style="videoListStyle"
       >
         <ul>
           <li
+            class="!mb-4px flex flex-row cursor-pointer list-none items-center rounded-10px !px-10px !py-4px text-white hover:bg-[var(--hover-list-color,rgb(10_39_50/100%))]"
             :style="videoListLiStyle"
             @click="handleCheck(item)"
             v-for="item in monitorPointList"
             :key="item.devid"
-            :class="checkVideos.indexOf(item.devid) !== -1 ? 'list-active' : ''"
+            :class="
+              checkVideos.indexOf(item.devid) !== -1
+                ? 'list-active bg-[var(--hover-list-color,rgb(10_39_50/100%))] !c-[var(--hover-list-font-color,#fff)]'
+                : ''
+            "
           >
             <span
               :style="videoListCheckStyle"
-              class="check-box"
-              :class="checkVideos.indexOf(item.devid) !== -1 ? 'check-active' : ''"
+              class="check-box inline-block h-14px w-14px border-2 border-white rounded-4px border-solid"
+              :class="
+                checkVideos.indexOf(item.devid) !== -1
+                  ? 'check-active relative bg-[rgb(10_39_50/100%)]'
+                  : ''
+              "
             ></span>
-            <span class="check-label">{{ item.monitorName }}</span>
+            <span class="ml-10px font-bold">{{ item.monitorName }}</span>
           </li>
         </ul>
         <div
@@ -47,7 +57,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：uncoss DONE：外层布局、列表容器、暂无数据、视频区的静态样式改成 UnoCSS 类；列表项的悬停色、选中色、勾的颜色由 setProStyle 写入 CSS 变量，选中的勾用 ::after 画，这部分保留在样式里
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import FlvVideo from './FlvVideo.vue'
 
@@ -245,57 +254,14 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-/* 列表项：悬停色、选中色、勾的颜色由 setProStyle 写入 CSS 变量 --hover-list-color、--after-active-color */
-.video-check-list {
-  ul {
-    li {
-      display: flex;
-      padding: 4px 10px;
-      margin-bottom: 4px;
-      color: #fff;
-      list-style: none;
-      cursor: pointer;
-      border-radius: 10px;
-      flex-direction: row;
-      align-items: center;
-
-      &:hover {
-        background-color: var(--hover-list-color, rgb(10 39 50 / 100%));
-      }
-
-      .check-label {
-        margin-left: 10px;
-        font-weight: bold;
-      }
-
-      .check-box {
-        display: inline-block;
-        width: 14px;
-        height: 14px;
-        border: 2px solid #fff;
-        border-radius: 4px;
-      }
-
-      .check-active {
-        position: relative;
-        background-color: rgb(10 39 50 / 100%);
-
-        &::after {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          font-size: 16px;
-          color: var(--after-active-color, #fff);
-          content: '✓';
-          transform: translate(-50%, -50%);
-        }
-      }
-    }
-
-    .list-active {
-      color: var(--hover-list-font-color, #fff) !important;
-      background-color: var(--hover-list-color, rgb(10 39 50 / 100%));
-    }
-  }
+/* 选中的勾：伪元素画 ✓，颜色取 setProStyle 写入的 CSS 变量 --after-active-color */
+.check-active::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 16px;
+  color: var(--after-active-color, #fff);
+  content: '✓';
+  transform: translate(-50%, -50%);
 }
 </style>

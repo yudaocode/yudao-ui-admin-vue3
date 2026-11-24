@@ -258,7 +258,7 @@ const design = async () => {
     }
   }
   await createSheet(sheetData.map((sheet) => ({ ...sheet, name: sheet.name || 'Sheet1' })))
-  for (const code of data?.setCodes ? data.setCodes.split('|') : []) {
+  for (const code of data?.setCodes ?? []) {
     // 只加载仍然存在（启用）的数据集
     if (dataSetOptions.value.some((option) => option.code === code)) {
       await addDataSet(code)
@@ -344,7 +344,7 @@ const save = async () => {
     // 版本号不一致（别人已保存，或报表已删除重建）时后端返回冲突提示，不覆盖；需刷新后再改
     excelVersion = await ExcelApi.saveExcel({
       reportCode,
-      setCodes: dataSet.value.map((item) => item.code).join('|'),
+      setCodes: dataSet.value.map((item) => item.code),
       setParam: JSON.stringify(setParams),
       content: JSON.stringify(sheets),
       version: excelVersion

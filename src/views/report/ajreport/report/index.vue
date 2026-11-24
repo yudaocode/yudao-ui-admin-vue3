@@ -183,9 +183,6 @@ const queryParams = reactive<ReportApi.AjReportPageReqVO>({
   author: undefined
 })
 const queryFormRef = ref() // 搜索的表单
-// 删除报表时后端会连带删除报表内容和该报表的全部分享记录
-// TODO @AI：删除的时候，提示不要抽变量；其它类似也看看噢；
-const DELETE_CONFIRM_MESSAGE = '删除报表会同时删除报表内容和该报表的全部分享记录，是否确认删除？'
 
 /** 查询报表列表 */
 const getList = async () => {
@@ -267,10 +264,12 @@ const handleCommand = (command: string, row: ReportApi.AjReportVO) => {
 }
 
 /** 删除按钮操作 */
+// TODO @AI：删除的时候，提示不要抽变量；其它类似也看看噢；DONE：提示文案直接写在 delConfirm 调用处（单个、批量删除各一处）；
+// 其它同类只有 share/link/index.vue 的 INVALID_MESSAGE，已内联
 const handleDelete = async (id: number) => {
   try {
-    // 删除的二次确认
-    await message.delConfirm(DELETE_CONFIRM_MESSAGE)
+    // 删除的二次确认：后端会连带删除报表内容和该报表的全部分享记录
+    await message.delConfirm('删除报表会同时删除报表内容和该报表的全部分享记录，是否确认删除？')
     // 发起删除
     await ReportApi.deleteReport(id)
     message.success(t('common.delSuccess'))
@@ -287,8 +286,8 @@ const handleRowCheckboxChange = (rows: ReportApi.AjReportVO[]) => {
 
 const handleDeleteBatch = async () => {
   try {
-    // 删除的二次确认
-    await message.delConfirm(DELETE_CONFIRM_MESSAGE)
+    // 删除的二次确认：后端会连带删除报表内容和该报表的全部分享记录
+    await message.delConfirm('删除报表会同时删除报表内容和该报表的全部分享记录，是否确认删除？')
     // 发起批量删除
     await ReportApi.deleteReportList(checkedIds.value)
     checkedIds.value = []

@@ -27,9 +27,9 @@ export function analysisChartsData(
   // widget-select 下拉框
   // widget-stackMoreShowChart 堆叠多显图
   const chartType = params.chartType
-  // 下面分派到的图表类型取数结果都是行数组；其余类型（如表格可能返回 { total, data }）原样返回
+  // 取数结果是行数组（后端不分页）；下面分派到的图表类型按配置转换，其余类型（如表格）原样返回
   const chartProperties = params.chartProperties as ChartProperties
-  const rows = data as ChartRow[]
+  const rows: ChartRow[] = data
   if (
     chartType == "widget-barchart" ||
     chartType == "widget-linechart" ||

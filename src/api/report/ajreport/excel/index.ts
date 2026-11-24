@@ -7,7 +7,7 @@ export interface AjExcelVO {
   reportCode: string
   reportName?: string
   reportType?: string
-  setCodes?: string // 数据集编码，以 | 分隔
+  setCodes?: string[] // 数据集编码
   setParam?: string // 数据集查询参数，JSON 字符串：{ 数据集编码: { 参数名: 值 } }
   content?: string // Luckysheet 工作表 JSON 字符串
   total?: number
@@ -19,7 +19,7 @@ export interface AjExcelVO {
 /** 保存 Excel 报表请求（按 reportCode 新增或更新） */
 export interface AjExcelSaveReqVO {
   reportCode: string
-  setCodes: string // 数据集编码，以 | 分隔
+  setCodes: string[] // 数据集编码：非空白、首尾无空格、不含 |，拼接后 ≤ 255 字符
   setParam: string // JSON 字符串
   content: string // Luckysheet 工作表 JSON 字符串
   version?: number | null // 版本号：首次保存为空，之后带回详情或上次保存返回的版本号
@@ -30,8 +30,6 @@ export interface AjExcelPreviewReqVO {
   reportCode?: string
   setParam?: string
 }
-
-// TODO @AI：放到 constants 里噢；DONE：导出类型 AJ_EXCEL_EXPORT_TYPE 只在 views/report/ajreport/utils/constants.ts 定义一处（原本这里和 api/report/ajreport/constants.ts 各有一份）
 
 /** 导出请求 */
 export interface AjExcelExportReqVO {

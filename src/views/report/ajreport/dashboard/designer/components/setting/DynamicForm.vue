@@ -326,10 +326,10 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：unocss？DONE：两处数字输入框的内联 style="width: 100%" 改成 UnoCSS 的 !w-full（压过 Element Plus 的 .el-input-number--small 固定 120px，与内联样式效果相同）
-// TODO @AI：一些 style 是不是都去掉；vue 都看看噢；DONE（仅本文件，其他 vue 未处理）：本文件去掉了全仓库无元素使用的 .code-mirror 规则和无样式的 my-editor 类；
 //  下面 <style> 其余规则保留：不带 scoped、挂在 .aj-dashboard-designer 下，覆盖的是整个设计器右侧面板里 Element Plus 表单项、标签、单选、折叠面板的深色样式，
-//  其他配置子组件也依赖它们，改成 UnoCSS 只能逐个元素加类且够不到组件内部节点。其他 vue 文件的样式整理留给后续批
+//  其他配置子组件也依赖它们，改成 UnoCSS 只能逐个元素加类且够不到组件内部节点。
+//  U2 补（其他配置控件）：ComponentLinkage、CustomColorComponents、MultiIframeManager、ImageSelect 的静态布局改成 UnoCSS 类；
+//  弹窗、表格的 Element Plus 内部覆盖仍在各自 <style>，其余控件（CustomUpload、DynamicAddTable、DynamicAddRadar 等）本身没有样式块
 import ColorPicker from './ColorPicker.vue'
 import { JsonEditor } from '@/components/JsonEditor'
 import { cloneDeep } from 'lodash-es'

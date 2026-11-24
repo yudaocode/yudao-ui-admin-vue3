@@ -1,16 +1,12 @@
 import request from '@/config/axios'
 
-/** 报表类型：大屏、Excel */
-// TODO @AI：是不是放到 constants 里噢；
-export type AjReportType = 'report_screen' | 'report_excel'
-
 /** 报表目录 VO */
 export interface AjReportVO {
   id?: number
   code: string // 未删除的报表中唯一，≤ 50 字符，创建后不可改
   name: string
   groupName?: string
-  type: AjReportType // 创建后不可改
+  type: string // 报表类型：screen 大屏；excel Excel 报表；创建后不可改
   picUrl?: string // 缩略图完整地址
   description?: string
   author?: string
@@ -26,7 +22,7 @@ export interface AjReportPageReqVO extends PageParam {
   name?: string
   code?: string
   author?: string
-  type?: AjReportType | ''
+  type?: string
 }
 
 /** 复制报表请求 */

@@ -13,13 +13,21 @@
         </li>
       </ul>
     </div>
-    <!-- 选择器（数字 / 圆点 / 不显示） -->
-    <div v-if="selectorMode !== 'none'" class="hd" :class="'hd-' + selectorMode">
-      <ul>
+    <!-- 选择器（数字 15px 方块 / 圆点 10px / 不显示）：当前页红底白字 -->
+    <div
+      v-if="selectorMode !== 'none'"
+      class="absolute bottom-5px right-5px z-1 overflow-hidden"
+      :class="selectorMode === 'dot' ? 'h-10px' : 'h-15px'"
+    >
+      <ul class="float-left overflow-hidden">
         <li
           v-for="(_src, index) in slides"
           :key="index"
-          :class="current === index ? 'on' : ''"
+          class="float-left !mr-2px cursor-pointer text-center leading-14px"
+          :class="[
+            selectorMode === 'dot' ? 'h-10px w-10px rounded-[50%]' : 'h-15px w-15px',
+            current === index ? 'bg-[#f00] text-white' : 'bg-white'
+          ]"
           @click="goTo(index)"
         >
           <template v-if="selectorMode === 'number'">{{ index + 1 }}</template>
@@ -31,7 +39,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：uncoss DONE：容器、图片列表、图片的静态样式改成 UnoCSS 类；选择器按当前页、圆点模式切换类名，切换按钮用 base64 雪碧图按 background-position 取箭头并随方向旋转，这部分保留在样式里；删除从未用到的 .prevStop / .nextStop 和不起作用的 zoom: 1、flex 子项上的 vertical-align
 import {
   SLIDER_IMAGE_COUNT,
   SLIDER_DEFAULT_IMAGES,
@@ -194,49 +201,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-/* 选择器按当前页（on）、圆点模式（hd-dot）切换类名 */
-.slideBox .hd {
-  position: absolute;
-  right: 5px;
-  bottom: 5px;
-  z-index: 1;
-  height: 15px;
-  overflow: hidden;
-}
-
-.slideBox .hd ul {
-  float: left;
-  overflow: hidden;
-}
-
-.slideBox .hd ul li {
-  float: left;
-  width: 15px;
-  height: 15px;
-  margin-right: 2px;
-  line-height: 14px;
-  text-align: center;
-  cursor: pointer;
-  background: #fff;
-}
-
-.slideBox .hd ul li.on {
-  color: #fff;
-  background: #f00;
-}
-
-/* 选择器：圆点 */
-.slideBox .hd.hd-dot {
-  height: 10px;
-}
-
-.slideBox .hd.hd-dot ul li {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-/* 前后切换按钮：base64 雪碧图，按 background-position 取左右箭头 */
+/* 前后切换按钮：base64 雪碧图，按 background-position 取左右箭头；垂直轮播时旋转并改到上下居中，作为一组保留在样式里 */
 .slideBox .prev,
 .slideBox .next {
   position: absolute;

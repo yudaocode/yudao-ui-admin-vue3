@@ -1,15 +1,19 @@
 <!--
   大屏设计器的左侧栏：「工具栏」页签按分组列出可拖入的组件，「图层」页签列出画布上的组件并可拖动排序。
-  样式由 components/styles/designer.scss 的 .layout-left 规则提供，DOM 结构和 class 要与之对应。
+  静态布局（容器、组件条目、图标框）写在模板的 UnoCSS 类上；两个 el-tabs 的样式（组件根与内部节点覆盖）
+  由 components/styles/designer.scss 的 .layout-left、.chart-type .type-left 规则提供，这两个类名要保留。
   显示与否（v-if）和折叠按钮留在 index.vue。拖入、点选、排序都只往外发事件，由 index.vue 处理。
 -->
 <template>
-  <div class="layout-left" :style="{ width: width + 'px' }">
+  <div
+    class="box-border inline-block h-full overflow-x-hidden overflow-y-auto border-0 bg-[#263445]"
+    :style="{ width: width + 'px' }"
+  >
     <el-tabs class="layout-left" type="border-card" :stretch="true">
       <!-- 左侧组件栏-->
       <el-tab-pane label="工具栏">
         <template #label> <Icon icon="ep:calendar" class="icon" />工具栏 </template>
-        <div class="chart-type">
+        <div class="chart-type flex flex-row overflow-hidden">
           <el-tabs class="type-left" tab-position="left">
             <el-tab-pane v-for="(item, index) in widgetTools" :key="index" :label="item.name">
               <li
@@ -19,11 +23,15 @@
                 @dragstart="$emit('drag-start', it.code)"
                 @dragend="$emit('drag-end')"
               >
-                <div class="tools-item">
-                  <span class="tools-item-icon">
+                <div
+                  class="relative mb-1px h-48px w-full flex cursor-pointer items-center px-6px text-12px"
+                >
+                  <span
+                    class="mr-10px block h-30px w-53px border border-[#3a4659] border-solid bg-[#282a30] text-center leading-30px text-[#409eff]"
+                  >
                     <i class="iconfont" :class="it.icon"></i>
                   </span>
-                  <span class="tools-item-text">{{ it.label }}</span>
+                  <span class="!text-12px">{{ it.label }}</span>
                 </div>
               </li>
             </el-tab-pane>
@@ -42,14 +50,16 @@
         >
           <template #item="{ element: item, index }">
             <div
-              class="tools-item"
+              class="relative mb-1px h-48px w-full flex cursor-pointer items-center px-6px text-12px"
               :class="widgetIndex == index ? 'is-active' : ''"
               @click="$emit('layer-click', $event, index)"
             >
-              <span class="tools-item-icon">
+              <span
+                class="mr-10px block h-30px w-53px border border-[#3a4659] border-solid bg-[#282a30] text-center leading-30px text-[#409eff]"
+              >
                 <i class="iconfont" :class="item.icon"></i>
               </span>
-              <span class="tools-item-text">{{ item.label }}</span>
+              <span class="!text-12px">{{ item.label }}</span>
             </div>
           </template>
         </aj-layer-draggable>

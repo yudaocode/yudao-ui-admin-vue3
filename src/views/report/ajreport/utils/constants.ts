@@ -5,9 +5,6 @@
  * 这里只保留页面分支判断用到的取值；其余选项不是枚举字典，保留为前端常量。
  */
 
-// TODO @AI：aj 字典，可能要去掉，全部换成我们的 system dict data、dict type 是否足够？DONE：够用。数据集类型、数据转换类型、报表类型新增宿主字典 report_aj_data_set_type、report_aj_data_set_transform_type、report_aj_report_type（初始化 SQL + DICT_TYPE），页面下拉和列表展示改用字典，删除对应的 *_OPTIONS；AJ_DATA_SET_TYPE、AJ_TRANSFORM_TYPE、AJ_REPORT_TYPE 只做分支判断，保留；CANCEL：分享有效天数（值参与过期时间计算，后端限 0~3650）、参数类型（只是可手工输入的提示）、HTTP 请求方法（协议固定值）不放字典，保留常量
-// TODO @AI：应该可以去掉？目前字典应该都替换成我们的了呀。DONE：去掉 AjOption 接口；剩下的 HTTP 请求方法、参数类型、分享有效天数选项是本文件的固定值，不是字典，类型由 TS 推断；getOptionLabel 的参数改为内联的最小形状
-
 /** 数据集类型取值，与后端 AjDataSetTypeEnum 一致；下拉、展示用字典 DICT_TYPE.REPORT_AJ_DATA_SET_TYPE */
 export const AJ_DATA_SET_TYPE = { SQL: 'sql', HTTP: 'http' }
 
@@ -37,7 +34,7 @@ export const AJ_HTTP_METHOD_OPTIONS = [
 ]
 
 /** 报表类型取值，与后端 AjReportTypeEnum 一致；下拉、展示用字典 DICT_TYPE.REPORT_AJ_REPORT_TYPE */
-export const AJ_REPORT_TYPE = { DASHBOARD: 'report_screen', EXCEL: 'report_excel' } as const
+export const AJ_REPORT_TYPE = { DASHBOARD: 'screen', EXCEL: 'excel' } as const
 
 /** Excel 报表导出类型，取值同源 ExportTypeEnum */
 export const AJ_EXCEL_EXPORT_TYPE = {

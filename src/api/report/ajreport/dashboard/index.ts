@@ -52,10 +52,8 @@ export interface AjDashboardChartReqVO {
   endTime?: string
 }
 
-/** 取数结果：源 Controller 直接返回行数组；数据集服务统一入口返回 { total, data }，两种都兼容 */
-// TODO @AI：有点怪？不是应该 pageresult 么？
-export type AjDashboardDataRespVO =
-  Record<string, any>[] | { total?: number; data: Record<string, any>[] }
+/** 取数结果：数据集返回的行数组，每行是 字段名 → 值 */
+export type AjDashboardDataRespVO = Record<string, any>[]
 
 // ========== 管理端（需要登录） ==========
 
