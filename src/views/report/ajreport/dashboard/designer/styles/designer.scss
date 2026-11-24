@@ -626,4 +626,97 @@
       color: #bfcbd9 !important;
     }
   }
+
+  /*
+   * 配置控件共用：表格、弹窗、取色器、前后缀输入。
+   * 原来分散在 DynamicAddTable、DynamicAddRadar、CustomColorComponents、CustomNameComponents、CustomUpload、ImageSelect
+   * 各自不带 scoped 的样式里，设计器打开时全部加载、对设计器内所有匹配元素生效（实际是各份的并集），这里合成一份，选择器与值不变。
+   * 挂在 body 下的弹窗（ImageSelect 的 .image-select-dialog、表格组件的导出弹窗）不在本根类下，不受这里影响。
+   */
+  ::-webkit-scrollbar-track-piece {
+    background-color: transparent;
+  }
+
+  .el-table__body-wrapper::-webkit-scrollbar {
+    width: 0; // 横向滚动条
+    height: 8px; // 纵向滚动条 必写
+  }
+
+  // 滚动条的滑块
+  .el-table__body-wrapper::-webkit-scrollbar-thumb {
+    background-color: rgb(144 146 152 / 30%);
+    border-radius: 5px;
+  }
+
+  .el-table,
+  .el-table__expanded-cell,
+  .el-table th,
+  .el-table tr {
+    font-size: 12px !important;
+    color: #859094 !important;
+    background-color: transparent !important;
+  }
+
+  .el-table td,
+  .el-table th.is-leaf {
+    line-height: 26px;
+    border-bottom: none;
+  }
+
+  .el-table td.el-table__cell,
+  .el-table th.el-table__cell.is-leaf {
+    border-bottom: 0;
+  }
+
+  .el-table tbody tr:hover,
+  .el-table tbody tr:hover > td {
+    background-color: #263445 !important;
+  }
+
+  .el-table::before {
+    height: 0;
+  }
+
+  .button-group .el-button {
+    padding: 0;
+  }
+
+  .editor {
+    color: #409eff;
+    cursor: pointer;
+  }
+
+  .el-dialog {
+    background: #1b1e25;
+
+    .el-dialog__title {
+      color: #fff;
+    }
+  }
+
+  .el-color-picker--small,
+  .el-color-picker--small .el-color-picker__trigger {
+    width: 23px;
+    height: 23px;
+  }
+
+  // CustomUpload 输入框后缀里覆盖的透明文件选择框
+  .file {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    padding: 100%;
+    opacity: 0;
+  }
+
+  .el-input-group__append,
+  .el-input-group__prepend {
+    padding: 0 10px !important;
+    overflow: hidden;
+  }
+
+  .el-input-group__append .iconfont {
+    font-size: 12px;
+  }
 }

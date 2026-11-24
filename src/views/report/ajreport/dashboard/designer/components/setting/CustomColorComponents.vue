@@ -120,61 +120,14 @@ const handleDeleteClick = (index) => {
   emitFormData()
 }
 </script>
+
 <style lang="scss">
 .aj-dashboard-designer {
-  .color-box {
-    .title {
-      display: flex;
-      flex-direction: row;
-    }
-  }
-
-  .el-table,
-  .el-table__expanded-cell,
-  .el-table th,
-  .el-table tr {
-    color: #859094 !important;
-    background-color: transparent !important;
-  }
-
-  .el-table td,
-  .el-table th.is-leaf {
-    line-height: 26px;
-    border-bottom: none;
-  }
-
-  .el-table tbody tr:hover > td {
-    background-color: #263445 !important;
-  }
-
-  .el-table::before {
-    height: 0;
-  }
-
-  .el-color-picker--small,
-  .el-color-picker--small .el-color-picker__trigger {
-    width: 23px;
-    height: 23px;
-  }
-
-  .el-dialog {
-    background: #1b1e25;
-
-    .el-dialog__title {
-      color: #fff;
-    }
-  }
-
   .color-box {
     display: inline-block;
     width: 20px;
     height: 20px;
     border-radius: 5px;
-  }
-
-  .editor {
-    color: #409eff;
-    cursor: pointer;
   }
 }
 </style>

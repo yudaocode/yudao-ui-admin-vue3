@@ -238,27 +238,6 @@ const closeDialog = () => {
 </script>
 
 <style lang="scss">
-.aj-dashboard-designer {
-  .file {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 100%;
-    padding: 100%;
-    opacity: 0;
-  }
-
-  .el-input-group__append,
-  .el-input-group__prepend {
-    padding: 0 10px !important;
-    overflow: hidden;
-  }
-
-  .el-input-group__append .iconfont {
-    font-size: 12px;
-  }
-}
-
 /* 弹窗挂在 body 下（append-to-body），样式限定在弹窗自己的类名下 */
 .image-select-dialog {
   /* 与原版一致：深色弹窗、蓝色标题栏 */

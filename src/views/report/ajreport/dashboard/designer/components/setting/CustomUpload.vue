@@ -9,7 +9,8 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：unocss？
+// TODO @AI：unocss？CANCEL：样式是 Element Plus 输入框前后缀的覆盖和覆盖在后缀上的透明文件框 .file，与 ImageSelect 相同，
+//  属于设计器全局共享规则，已合并到 designer/styles/designer.scss；前后缀是组件内部节点，改模板类名够不到
 import type { UploadRequestOptions } from 'element-plus'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
 
@@ -70,25 +71,3 @@ const changeInput = (val) => {
   emitValue()
 }
 </script>
-<style lang="scss">
-.aj-dashboard-designer {
-  .file {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 100%;
-    padding: 100%;
-    opacity: 0;
-  }
-
-  .el-input-group__append,
-  .el-input-group__prepend {
-    padding: 0 10px !important;
-    overflow: hidden;
-  }
-
-  .el-input-group__append .iconfont {
-    font-size: 12px;
-  }
-}
-</style>

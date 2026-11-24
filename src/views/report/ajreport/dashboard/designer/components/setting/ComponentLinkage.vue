@@ -239,6 +239,7 @@ watch(
   { immediate: true }
 )
 </script>
+
 <style lang="scss">
 .aj-dashboard-designer {
   .component-linkage {
@@ -261,28 +262,6 @@ watch(
 
     .delete {
       margin-left: 10px;
-    }
-
-    .el-table,
-    .el-table__expanded-cell,
-    .el-table th,
-    .el-table tr {
-      color: #859094 !important;
-      background-color: transparent !important;
-    }
-
-    .el-table td,
-    .el-table th.is-leaf {
-      line-height: 26px;
-      border-bottom: none;
-    }
-
-    .el-table tbody tr:hover > td {
-      background-color: #263445 !important;
-    }
-
-    .el-table::before {
-      height: 0;
     }
 
     .el-dialog {
