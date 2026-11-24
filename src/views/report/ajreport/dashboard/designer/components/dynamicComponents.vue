@@ -24,7 +24,7 @@
           @change="selectParams($event, item)"
         >
           <el-option
-            v-for="dict in getDictOptions(getDictKey())"
+            v-for="dict in dictOptions"
             :key="dict.id"
             :label="dict.text"
             :value="dict.id"
@@ -39,10 +39,10 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件、取数和回显不变；字典读取仍是 support/dict.js（字典访问层归 R3）
+// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件、取数和回显不变；R3 起图表属性下拉直接读 support/dictData.js 的常量，删去 support/dict.js 那层字典访问（C04：这些是写进 chartProperties 的配置协议值，不走宿主字典）
 // TODO @AI：unocss？
 import * as DataSetApi from '@/api/report/ajreport/dataset'
-import { getDictOptions } from '@/views/report/ajreport/dashboard/designer/support/dict'
+import dictData from '@/views/report/ajreport/dashboard/designer/support/dictData'
 import { cloneDeep } from 'lodash-es'
 
 defineOptions({ name: 'DynamicComponents' })
@@ -120,6 +120,9 @@ const selectParams = (val, key) => {
 const getDictKey = () => {
   return props.dictKey == null ? 'CHART_PROPERTIES' : props.dictKey
 }
+
+/** 字段用途下拉：配置里 dictKey 指定的那组图表属性，没配用 CHART_PROPERTIES；组名不存在时为空 */
+const dictOptions = computed(() => dictData[getDictKey()] || [])
 
 /** 数据集回显 */
 const echoDataSet = async (val) => {
