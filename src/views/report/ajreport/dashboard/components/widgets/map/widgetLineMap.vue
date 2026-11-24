@@ -17,7 +17,7 @@
 // TODO @AI：uncoss；DONE：U1 去掉 .echarts 样式块，宽高由宿主 Echart 的属性给出（100%），溢出裁剪改用宿主 UnoCSS 的 overflow-hidden 类；没有元素使用的 .echartMap 一并删除
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
-import { loadMap, mapName } from '@/views/report/ajreport/dashboard/components/core/mapLoader'
+import { loadMap, mapName } from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
 import { conversionCity } from '@/views/report/ajreport/dashboard/components/core/maps/geoCoord'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/useWidget'
 let geoCoordMap = conversionCity

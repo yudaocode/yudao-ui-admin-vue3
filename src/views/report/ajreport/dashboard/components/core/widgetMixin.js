@@ -16,6 +16,8 @@ import { designerStore } from '@/views/report/ajreport/dashboard/components/core
 import { analysisChartsData } from '@/views/report/ajreport/dashboard/components/core/chartData'
 
 /** 把按分组嵌套的配置展平成一层（数组当作值，不展开） */
+// TODO @AI：这个适合放到全局的 utils 么？CANCEL：只有大屏组件用它展平分组嵌套的组件配置（useWidget 和 texts、form 下的组件），宿主其他模块没有这种需求；
+//  它丢掉父级路径、同名叶子后者覆盖前者、null 值直接丢弃，src/utils 和 lodash-es 都没有行为完全相同的函数，留在原地
 export const objToOne = (obj) => {
   const tmpData = {}
   for (const index in obj) {
@@ -29,6 +31,8 @@ export const objToOne = (obj) => {
 }
 
 /** 判断对象是否包含点 */
+// TODO @AI：这个适合放到全局的 utils 么？CANCEL：只服务下面 toEchartsDataQueryParams 的「[setCode].参数名」URL 参数约定，是大屏私有规则；
+//  src/utils 没有等价函数，单独上移成全局 utils 没有其他调用方，留在原地
 export const isIncludePoints = (query) => {
   return Object.keys(query).some((item) => item.indexOf('.') > -1)
 }

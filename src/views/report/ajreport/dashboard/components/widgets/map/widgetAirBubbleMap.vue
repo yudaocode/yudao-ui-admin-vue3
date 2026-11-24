@@ -18,7 +18,7 @@
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
 import { useEmitt } from '@/hooks/web/useEmitt'
-import { loadMap, mapName } from '@/views/report/ajreport/dashboard/components/core/mapLoader'
+import { loadMap, mapName } from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
 //https://www.makeapie.com/editor.html?c=x2yaz6dfRw
 //https://www.makeapie.com/editor.html?c=xMpGBbTEKU
 import { conversionProvince } from '@/views/report/ajreport/dashboard/components/core/maps/geoCoord'

@@ -1,15 +1,14 @@
 // 地图数据按需加载：每个地图 JSON 是独立 chunk，首次用到时才下载。
 // - 中国地图：用宿主的 @/assets/map/json/china.json，注册名与宿主 CRM、商城页面相同，都是 'china'；
 //   两边数据相同，谁先注册都一样。ECharts 对名为 'china' 的地图自带南海诸岛、钓鱼岛、标签偏移三项修正。
-// - 省级、世界地图：宿主没有，仍用 ./maps 下的数据，以 'ajreport:' 前缀注册，避免与宿主其他页面注册的地图重名。
+// - 省级、世界地图：宿主没有，仍用本目录下的数据，以 'ajreport:' 前缀注册，避免与宿主其他页面注册的地图重名。
 import echarts from '@/plugins/echarts'
-// TODO @AI：可能要捉摸，怎么替代噢； DONE：中国地图改用宿主的数据和注册名；省级、世界地图宿主没有，仍由这里按需加载
 
 /** 中国地图：宿主的数据与注册名 */
 const CHINA = 'china'
 const loadHostChina = () => import('@/assets/map/json/china.json').then((m) => m.default)
 
-// 源 mapName 选项取值（world、中文省名） -> ./maps 下的文件名（不含 .json）
+// 源 mapName 选项取值（world、中文省名） -> 本目录下的文件名（不含 .json）
 const MAP_FILES = {
   world: 'world',
   安徽: 'province/anhui',
@@ -48,8 +47,8 @@ const MAP_FILES = {
   浙江: 'province/zhejiang'
 }
 
-// 懒加载：键形如 './maps/province/anhui.json'
-const mapModules = import.meta.glob('./maps/**/*.json', { import: 'default' })
+// 懒加载：键形如 './province/anhui.json'
+const mapModules = import.meta.glob(['./world.json', './province/*.json'], { import: 'default' })
 
 // 并发去重：同一地图正在加载时复用同一个 Promise
 const pending = {}
@@ -69,7 +68,7 @@ export async function loadMap(name) {
     return registered
   }
   const file = Object.prototype.hasOwnProperty.call(MAP_FILES, name) ? MAP_FILES[name] : undefined
-  const loader = name === CHINA ? loadHostChina : file && mapModules['./maps/' + file + '.json']
+  const loader = name === CHINA ? loadHostChina : file && mapModules['./' + file + '.json']
   if (!loader) {
     throw new Error('未知的地图：' + name)
   }
