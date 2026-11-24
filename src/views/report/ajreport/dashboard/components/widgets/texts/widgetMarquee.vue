@@ -7,7 +7,7 @@
 </template>
 
 <script lang="ts" setup>
-import { useWidget } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'WidgetMarquee' })
 

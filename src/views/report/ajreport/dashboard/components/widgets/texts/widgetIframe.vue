@@ -29,7 +29,7 @@
 
 <script lang="ts" setup>
 // TODO @AI：uncoss
-import { objToOne } from '@/views/report/ajreport/dashboard/components/core/widgetMixin'
+import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data/widgetData'
 
 defineOptions({ name: 'WidgetIframe' })
 

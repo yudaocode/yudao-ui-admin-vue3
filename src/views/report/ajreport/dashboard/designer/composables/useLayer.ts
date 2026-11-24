@@ -3,6 +3,10 @@ import { cloneDeep } from 'lodash-es'
 import { Revoke } from '@/views/report/ajreport/dashboard/designer/utils/revoke'
 import type { useSelection } from './useSelection'
 
+/** 右键菜单的对齐方式 */
+export type LayerAlign =
+  'left' | 'right' | 'horizontal_center' | 'top' | 'bottom' | 'vertical_center'
+
 /**
  * 设计器的图层操作：右键菜单（删除、锁定、复制、置顶置底、上下移、对齐）、图层栏拖动排序、撤销重做。
  *
@@ -17,7 +21,7 @@ export const useLayer = (ctx: {
   layerClick: (event, index: number) => void // 按图层点击的方式选中组件
 }) => {
   const { widgets, widgetIndex, widgetRefs, selection } = ctx
-  const { selectedWidgets, kuangSelectFlag } = selection
+  const { selectedWidgets, boxSelectFlag } = selection
   const message = useMessage()
 
   const revoke = markRaw(new Revoke()) // 处理历史记录
@@ -68,14 +72,14 @@ export const useLayer = (ctx: {
   }
 
   /** 图层栏拖动排序后，画布上的组件按同样的两个下标互换（不是插入到新位置，原有行为） */
-  const datadragEnd = (evt) => {
+  const handleLayerSort = (evt) => {
     evt.preventDefault()
     const arr = widgets.value
     arr[evt.oldIndex] = arr.splice(evt.newIndex, 1, arr[evt.oldIndex])[0]
   }
 
   /** 删除：右键的组件，以及多选中的组件 */
-  const deletelayer = () => {
+  const deleteLayer = () => {
     widgets.value.splice(rightClickIndex, 1)
     selectedWidgets.value.forEach((sw) => {
       widgets.value = widgets.value.filter((w) => w.value.widgetId !== sw.value.widgetId)
@@ -89,7 +93,7 @@ export const useLayer = (ctx: {
   }
 
   /** 解除锁定 */
-  const noLockLayer = () => {
+  const unlockLayer = () => {
     const obj = widgets.value[rightClickIndex]
     obj.value.position['disabled'] = false
   }
@@ -97,7 +101,7 @@ export const useLayer = (ctx: {
   const newWidgetId = () => Number(Math.random().toString().substr(2)).toString(36)
 
   /** 复制：单选时复制右键的组件，多选时复制全部选中的组件 */
-  const copylayer = () => {
+  const copyLayer = () => {
     if (selectedWidgets.value.length === 1) {
       // 单选复制
       const obj = cloneDeep(widgets.value[rightClickIndex])
@@ -130,7 +134,7 @@ export const useLayer = (ctx: {
         widgetRefs.value.forEach((select) => {
           if (select.value.widgetId === newSw.value.widgetId) {
             nextTick(() => {
-              select.$refs.draggable.setActive(true)
+              select.setActive(true)
               selectedWidgets.value.push(select)
             })
           }
@@ -146,7 +150,7 @@ export const useLayer = (ctx: {
   }
 
   /** 置顶 */
-  const istopLayer = () => {
+  const moveLayerToTop = () => {
     if (rightClickIndex + 1 < widgets.value.length) {
       const temp = widgets.value.splice(rightClickIndex, 1)[0]
       widgets.value.push(temp)
@@ -155,7 +159,7 @@ export const useLayer = (ctx: {
   }
 
   /** 置底 */
-  const setlowLayer = () => {
+  const moveLayerToBottom = () => {
     if (rightClickIndex != 0) {
       widgets.value.unshift(widgets.value.splice(rightClickIndex, 1)[0])
     }
@@ -163,7 +167,7 @@ export const useLayer = (ctx: {
   }
 
   /** 上移一层 */
-  const moveupLayer = () => {
+  const moveLayerUp = () => {
     if (rightClickIndex != 0) {
       widgets.value[rightClickIndex] = widgets.value.splice(
         rightClickIndex - 1,
@@ -177,7 +181,7 @@ export const useLayer = (ctx: {
   }
 
   /** 下移一层 */
-  const movedownLayer = () => {
+  const moveLayerDown = () => {
     if (rightClickIndex != widgets.value.length - 1) {
       widgets.value[rightClickIndex] = widgets.value.splice(
         rightClickIndex + 1,
@@ -191,7 +195,7 @@ export const useLayer = (ctx: {
   }
 
   /** 对齐：框选时以最上、最左的组件为准，Ctrl 多选时以第一个选中的组件为准 */
-  const alignment = (align: string) => {
+  const alignment = (align: LayerAlign) => {
     if (selectedWidgets.value.length <= 1) {
       message.error('请至少选择两个组件对齐')
       return
@@ -201,7 +205,7 @@ export const useLayer = (ctx: {
     let minTop = selectedWidgets.value[0].value.position.top
     let minLeft = selectedWidgets.value[0].value.position.left
     //如果是框选的话，以【最上组件】【最左组件】为标准对齐;如果是Ctrl多选方式，则以第一个选中的组件为标准对齐，组合多选以框选逻辑为准
-    if (kuangSelectFlag.value) {
+    if (boxSelectFlag.value) {
       for (let i = 0; i < selectedWidgets.value.length; i++) {
         const widget = selectedWidgets.value[i]
         if (minTop > widget.value.position.top) {
@@ -220,7 +224,7 @@ export const useLayer = (ctx: {
       const widget = selectedWidgets.value[i]
       widgetRefs.value.forEach((w) => {
         if (w.value.widgetId === widget.value.widgetId) {
-          w.$refs.draggable.setActive(false)
+          w.setActive(false)
         }
       })
       widgets.value.forEach((w) => {
@@ -252,7 +256,7 @@ export const useLayer = (ctx: {
     if (selection.rect.value) {
       document.getElementById('workbench')!.removeChild(selection.rect.value)
     }
-    kuangSelectFlag.value = false
+    boxSelectFlag.value = false
   }
 
   return {
@@ -262,15 +266,15 @@ export const useLayer = (ctx: {
     handleUndo,
     handleRedo,
     rightClick,
-    datadragEnd,
-    deletelayer,
+    handleLayerSort,
+    deleteLayer,
     lockLayer,
-    noLockLayer,
-    copylayer,
-    istopLayer,
-    setlowLayer,
-    moveupLayer,
-    movedownLayer,
+    unlockLayer,
+    copyLayer,
+    moveLayerToTop,
+    moveLayerToBottom,
+    moveLayerUp,
+    moveLayerDown,
     alignment
   }
 }

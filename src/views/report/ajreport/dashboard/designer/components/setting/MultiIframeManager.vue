@@ -4,7 +4,7 @@
       <Icon icon="ep:plus" />
       新增地址
     </el-button>
-    <el-table :data="formData" style="width: 100%">
+    <el-table :data="formData" class="w-full">
       <el-table-column prop="name" label="名称" width="80">
         <template #default="scope">
           <span>{{ scope.row.name || `地址${scope.$index + 1}` }}</span>
@@ -54,7 +54,8 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：unocss？
+// TODO @AI：unocss？DONE：el-table 的内联 width: 100% 改成 w-full；
+//  下面 scoped 的 .editor、.delete 与其他配置控件全局的 .editor 同名、样式不同，.url-text 随它们一起留给去重批处理
 defineOptions({ name: 'MultiIframeManager' })
 
 const props = defineProps({

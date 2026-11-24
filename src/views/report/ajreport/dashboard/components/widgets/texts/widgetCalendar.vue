@@ -41,7 +41,7 @@
 <script lang="ts" setup>
 // TODO @AI：uncoss
 import dayjs, { type Dayjs } from 'dayjs'
-import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'widgetCalendar' })
 

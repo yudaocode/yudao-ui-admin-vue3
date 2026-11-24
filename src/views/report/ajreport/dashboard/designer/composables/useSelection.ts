@@ -4,7 +4,7 @@ import { nextTick, ref, shallowRef, type Ref } from 'vue'
  * 设计器画布上的选中：点选、Ctrl 多选、框选多选、多选后整体拖动，以及 widgets 整体替换后清掉选中。
  *
  * 由 W3 的 mixins/selection.js 改成组合式函数（V0），逻辑不变。
- * 画布上的组件实例来自 index.vue 的 v-for 模板引用（WidgetShell.vue），读它的 value（位置）、$el 和 $refs.draggable。
+ * 画布上的组件实例来自 index.vue 的 v-for 模板引用（WidgetShell.vue），读它暴露的 value（位置）、setActive，以及 $el（根节点）。
  */
 export const useSelection = (ctx: {
   widgetRefs: Ref<any[]> // 画布上的组件实例（WidgetShell.vue）
@@ -18,7 +18,7 @@ export const useSelection = (ctx: {
 
   const selectedWidgets = ref<any[]>([]) // 多选组件集合
   const selectFlag = ref(false) // 选择标识
-  const kuangSelectFlag = ref(false) // 框选标识
+  const boxSelectFlag = ref(false) // 框选标识
   const rect = shallowRef<HTMLElement | null>(null) // 框选矩形对象
 
   let moveTimes = 0 // 鼠标移动次数
@@ -48,7 +48,7 @@ export const useSelection = (ctx: {
           widgetRefs.value.forEach((w) => {
             if (eventWidget.value.widgetId === w.value.widgetId) {
               delayRun(() => {
-                widgetRefs.value[index].$refs.draggable.setActive(false)
+                widgetRefs.value[index].setActive(false)
               }, 200) //设置超时，防止效果被覆盖
             }
           })
@@ -80,7 +80,7 @@ export const useSelection = (ctx: {
     selectedWidgets.value = [] //单选的时候需要清空
     selectedWidgets.value.push(widgetRefs.value[index]) //确保第一个选中的组件添加到集合，不需要按住Ctrl键
     for (let i = 0; i < widgetRefs.value.length; i++) {
-      widgetRefs.value[i].$refs.draggable.setActive(i == index)
+      widgetRefs.value[i].setActive(i == index)
     }
     ctx.selectWidget(index)
     grade.value = true
@@ -102,7 +102,7 @@ export const useSelection = (ctx: {
   /** 取消画布上所有组件的激活框 */
   const handleMouseDown = () => {
     for (let i = 0; i < widgetRefs.value.length; i++) {
-      widgetRefs.value[i].$refs.draggable.setActive(false)
+      widgetRefs.value[i].setActive(false)
     }
   }
 
@@ -119,12 +119,12 @@ export const useSelection = (ctx: {
   }
 
   /** 画布空白处按下鼠标：开始框选 */
-  const downEvent = (event) => {
+  const handleCanvasMouseDown = (event) => {
     moveTimes = 0
     selectedWidgets.value = []
     openMulDrag = false
     selectFlag.value = true
-    kuangSelectFlag.value = false //框选标志
+    boxSelectFlag.value = false //框选标志
     //鼠标位置
     calculateMousePosition(event, true)
 
@@ -135,11 +135,11 @@ export const useSelection = (ctx: {
   }
 
   /** 鼠标移动：画框选矩形，或多选后整体拖动 */
-  const moveEvent = (event) => {
-    //测试的时候发现，每次点击组件，再次点击大屏的时候，偶尔会触发一次moveEvent,导致会生成rect，所以加了移动次数moveTimes 变量控制一下，只有移动多次的情况下，才能说明是框选多选
+  const handleCanvasMouseMove = (event) => {
+    //测试的时候发现，每次点击组件，再次点击大屏的时候，偶尔会触发一次handleCanvasMouseMove,导致会生成rect，所以加了移动次数moveTimes 变量控制一下，只有移动多次的情况下，才能说明是框选多选
     if (selectFlag.value && selectedWidgets.value.length <= 1 && moveTimes >= 1) {
       if (rect.value === null) {
-        //这里说明一下，为啥不在downEvent方法中创建，是因为
+        //这里说明一下，为啥不在handleCanvasMouseDown方法中创建，是因为
         const div = document.createElement('div')
         div.style.cssText =
           'position:absolute; width:0px; height:0px; font-size:0px; margin:0px; border: 1px dashed #0099FF; background-color: #C3D5ED'
@@ -205,7 +205,7 @@ export const useSelection = (ctx: {
   }
 
   /** 鼠标松开：结束框选或整体拖动 */
-  const upEvent = (event) => {
+  const handleCanvasMouseUp = (event) => {
     if (selectFlag.value && selectedWidgets.value.length === 0 && rect.value !== null) {
       calculateMousePosition(event, false)
 
@@ -215,11 +215,11 @@ export const useSelection = (ctx: {
         const widget = widgetRefs.value[i]
         if (intersection(widget)) {
           selectedWidgets.value.push(widget)
-          widget.$refs.draggable.setActive(true)
+          widget.setActive(true)
         }
       }
       selectFlag.value = false
-      kuangSelectFlag.value = true //框选结束的时候
+      boxSelectFlag.value = true //框选结束的时候
     }
     if (rect.value) {
       getWorkbench().removeChild(rect.value)
@@ -247,7 +247,7 @@ export const useSelection = (ctx: {
    */
   const resetSelectionAfterWidgetsReplaced = () => {
     selectedWidgets.value = []
-    kuangSelectFlag.value = false
+    boxSelectFlag.value = false
     nextTick(() => {
       handleMouseDown() // 取消画布上所有组件的选中框
       ctx.selectScreen() // 右侧面板切到大屏配置
@@ -257,15 +257,15 @@ export const useSelection = (ctx: {
   return {
     selectedWidgets,
     selectFlag,
-    kuangSelectFlag,
+    boxSelectFlag,
     rect,
     widgetsClick,
     widgetsClickFocus,
     widgetsClickAndCtrl,
     handleMouseDown,
-    downEvent,
-    moveEvent,
-    upEvent,
+    handleCanvasMouseDown,
+    handleCanvasMouseMove,
+    handleCanvasMouseUp,
     resetSelectionAfterWidgetsReplaced
   }
 }

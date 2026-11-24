@@ -64,7 +64,7 @@ import { getExcelByShare } from '@/api/report/ajreport/excel'
 import {
   setShareAccessToken,
   setShareAccessRejectedHandler
-} from '../../dashboard/components/core/api'
+} from '../../dashboard/components/core/data/api'
 import { AJ_REPORT_TYPE } from '../../utils/constants'
 
 defineOptions({ name: 'ReportAjShareLink' })

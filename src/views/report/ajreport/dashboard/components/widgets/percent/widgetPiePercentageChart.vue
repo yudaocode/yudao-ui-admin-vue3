@@ -13,7 +13,7 @@
 
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
-import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'widgetPiePercentageChart' }) //百分比图参考：https://www.makeapie.com/editor.html?c=xFkzKG-bpl
 
@@ -30,7 +30,6 @@ const {
 let per = 60
 
 const options = ref<any>({
-  richInheritPlainLabel: false, // ECharts 6：rich 不继承外层 label 样式，保持 v5 观感
   title: {
     text: '{nums|' + per + '}{percent|%}',
     x: 'center',

@@ -8,7 +8,7 @@
   <div class="wh-full overflow-hidden" :style="computedStyleColor">{{ styleColor.text }}</div>
 </template>
 <script lang="ts" setup>
-import { useWidget } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'WidgetText' })
 

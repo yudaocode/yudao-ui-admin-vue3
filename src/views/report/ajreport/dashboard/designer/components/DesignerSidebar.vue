@@ -70,7 +70,7 @@ defineProps({
     type: Number,
     required: true
   },
-  // 工具栏分组：[{ name, list: [{ code, label, icon }] }]，来自 tools/index.js
+  // 工具栏分组：[{ name, list: [{ code, label, icon }] }]，来自 tools/index.ts
   widgetTools: {
     type: Array as PropType<any[]>,
     required: true

@@ -20,7 +20,7 @@ import { loadMap, mapName } from '@/views/report/ajreport/dashboard/components/c
 //https://www.makeapie.com/editor.html?c=x2yaz6dfRw
 //https://www.makeapie.com/editor.html?c=xMpGBbTEKU
 import { conversionProvince } from '@/views/report/ajreport/dashboard/components/core/maps/geoCoord'
-import { useWidget } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 let geoCoordMap = conversionProvince
 let data = [
   {
@@ -221,7 +221,6 @@ const mapReady = ref(false) // 地图注册完成后才创建图表
 let mapLoadSeq = 0 // 丢弃过期的地图加载
 
 const options = ref<any>({
-  richInheritPlainLabel: false, // ECharts 6：rich 不继承外层 label 样式，保持 v5 观感
   //backgroundColor: '#0F1C3C',
   tooltip: {
     trigger: 'item',

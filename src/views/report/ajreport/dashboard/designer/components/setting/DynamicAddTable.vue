@@ -3,7 +3,7 @@
     <el-button type="primary" size="small" plain @click="handleAddClick">
       <Icon icon="ep:plus" />新增
     </el-button>
-    <el-table :data="formData" style="width: 100%">
+    <el-table :data="formData" class="w-full">
       <el-table-column prop="name" label="名称" width="60" />
       <el-table-column prop="key" label="key值" width="70" />
       <el-table-column prop="width" label="宽度" width="50" />
@@ -48,7 +48,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：unocss？
 import { cloneDeep } from 'lodash-es'
 
 const props = defineProps({

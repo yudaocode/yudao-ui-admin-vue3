@@ -30,7 +30,7 @@
   />
 </template>
 <script lang="ts" setup>
-import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import AnjiSelect from './AnjiSelect.vue'
 
 defineOptions({ name: 'WidgetSelect' })

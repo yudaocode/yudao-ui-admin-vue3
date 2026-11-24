@@ -2,7 +2,7 @@
   <div class="wh-full overflow-hidden" :style="styleColor">{{ timestr }}</div>
 </template>
 <script lang="ts" setup>
-import { objToOne } from '@/views/report/ajreport/dashboard/components/core/widgetMixin'
+import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data/widgetData'
 
 defineOptions({ name: 'WidgetTime' })
 

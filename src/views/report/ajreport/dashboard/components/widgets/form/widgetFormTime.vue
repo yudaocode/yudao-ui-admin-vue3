@@ -15,7 +15,7 @@
   />
 </template>
 <script lang="ts" setup>
-import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import dayjs from 'dayjs'
 
 defineOptions({ name: 'WidgetFormTime' })
@@ -108,25 +108,6 @@ onMounted(() => {
 
   .el-date-editor.el-range-editor .el-range-separator {
     color: #303133;
-  }
-}
-</style>
-<style scoped lang="scss">
-.el-select {
-  height: 100%;
-
-  .el-input {
-    height: 100%;
-
-    .el-input__inner {
-      height: 100%;
-      color: inherit;
-      background: inherit;
-
-      &::placeholder {
-        color: inherit;
-      }
-    }
   }
 }
 </style>

@@ -7,7 +7,7 @@
  *
  * 属性（均可选，供匿名分享页复用）：
  *   shareToken：分享访问令牌；传了就不做权限检查，创建时调 setShareAccessToken，卸载时 clearShareAccessToken，
- *               取数改走匿名接口（见 components/core/api.js）
+ *               取数改走匿名接口（见 components/core/data/api.ts）
  *   reportCode：大屏编码；不传时取路由参数 reportCode
  !-->
 <template>
@@ -38,8 +38,11 @@ import {
   getDashboard,
   setShareAccessToken,
   clearShareAccessToken
-} from '@/views/report/ajreport/dashboard/components/core/api'
-import { designerStore } from '@/views/report/ajreport/dashboard/components/core/linkage/store'
+} from '@/views/report/ajreport/dashboard/components/core/data/api'
+import {
+  resetLinkage,
+  setComponentLinkage
+} from '@/views/report/ajreport/dashboard/components/core/linkage/store'
 import { checkPermi } from '@/utils/permission'
 import '../components/styles/iconfont.scss'
 
@@ -103,12 +106,12 @@ const getData = async () => {
   }
 
   // 3. 联动配置：重新取数（定时刷新）时先清掉旧的；旧组件的联动监听随 renderKey 换新、旧组件卸载时各自移除
-  designerStore.reset()
+  resetLinkage()
   ;(value.widgets || []).forEach((item, index) => {
     item.value.widgetId = item.value.setup.widgetId
     item.value.widgetCode = item.value.setup.widgetCode
     if (item.value.setup.componentLinkage && item.value.setup.componentLinkage.length) {
-      designerStore.commit('SET_ALL_COMPONENT_LINKAGE', {
+      setComponentLinkage({
         index,
         widgetId: item.value.widgetId,
         linkageArr: item.value.setup.componentLinkage
@@ -165,7 +168,7 @@ onBeforeUnmount(() => {
   if (props.shareToken) {
     clearShareAccessToken()
   }
-  designerStore.reset()
+  resetLinkage()
 })
 </script>
 

@@ -10,7 +10,7 @@
       <Icon icon="ep:plus" />
       新增
     </el-button>
-    <el-table :data="formData" style="width: 100%">
+    <el-table :data="formData" class="w-full">
       <el-table-column label="被联动组件名" align="left">
         <template #default="scope">
           <div class="button-name" v-text="scope.row.widgetValue.split('-$-')[1]"></div>
@@ -81,7 +81,9 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：unocss？
+// TODO @AI：unocss？DONE：el-table 的内联 width: 100% 改成 w-full（Element Plus 表格本身就是 100% 宽）；
+//  原来与设计器全局共享规则重复的 4 条表格深色覆盖（值相同）已删，由 designer/styles/designer.scss 统一提供；
+//  下面留本组件专用的按钮名、编辑/删除、蓝色标题栏弹窗和参数配置样式
 import { getOneConfigByCode } from '../../../components/core/linkage/linkageLogic'
 
 defineOptions({ name: 'ComponentLinkage' })

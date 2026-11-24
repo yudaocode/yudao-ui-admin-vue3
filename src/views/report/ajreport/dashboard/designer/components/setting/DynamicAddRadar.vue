@@ -3,7 +3,7 @@
     <el-button type="primary" size="small" plain @click="handleAddClick">
       <Icon icon="ep:plus" />新增
     </el-button>
-    <el-table :data="formData" style="width: 100%">
+    <el-table :data="formData" class="w-full">
       <el-table-column prop="name" label="名称" width="90" />
       <el-table-column prop="key" label="key值" width="90" />
       <el-table-column prop="max" label="最大值" width="70" />
@@ -48,7 +48,8 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：unocss？
+// TODO @AI：unocss？DONE：el-table 的内联 width: 100% 改成 w-full（Element Plus 表格本身就是 100% 宽）；
+//  原来的滚动条、Element Plus 表格深色覆盖和 .button-group 是设计器全局共享规则（与 DynamicAddTable 相同），已合并到 designer/styles/designer.scss
 import { cloneDeep } from 'lodash-es'
 
 const props = defineProps({

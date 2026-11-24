@@ -31,14 +31,13 @@
           />
         </el-select>
       </el-form-item>
-      <el-button style="width: 100%" type="primary" plain size="small" @click="saveDataBtn">
+      <el-button class="!w-full" type="primary" plain size="small" @click="saveDataBtn">
         刷新
       </el-button>
     </el-form>
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：unocss？
 import * as DataSetApi from '@/api/report/ajreport/dataset'
 import dictData from '@/views/report/ajreport/dashboard/designer/utils/chartProperties'
 import { cloneDeep } from 'lodash-es'

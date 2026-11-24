@@ -89,9 +89,9 @@
 </template>
 <script lang="ts" setup>
 // TODO @AI：uncoss
-import { useWidget } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import RollList from './RollList.vue'
-import { buildXlsxBlob } from './xlsxWriter.js'
+import { buildXlsxBlob } from './xlsxWriter'
 
 defineOptions({ name: 'widgetTable' })
 

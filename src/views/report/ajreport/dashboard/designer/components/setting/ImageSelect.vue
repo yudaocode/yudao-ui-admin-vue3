@@ -16,14 +16,14 @@
       class="image-select-dialog"
     >
       <div v-if="isShow">
-        <div style="margin-bottom: 20px">
+        <div class="mb-20px">
           <el-upload
             ref="uploadRef"
             accept="image/*"
             :http-request="handleUploadRequest"
             :show-file-list="false"
             :limit="1"
-            style="display: inline-block; margin-right: 12px; vertical-align: top"
+            class="inline-block mr-12px align-top"
           >
             <el-button type="primary"> <Icon icon="ep:upload" />文件上传 </el-button>
           </el-upload>
@@ -58,7 +58,7 @@
                   <template #default="scope">
                     <div v-if="item.columnType === 'imgPreview'">
                       <el-image
-                        style="width: 120px; height: 80px"
+                        class="w-120px h-80px"
                         fit="contain"
                         :src="scope.row[item.field]"
                         :preview-src-list="[scope.row[item.field]]"
@@ -92,7 +92,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：unocss？
 import type { UploadInstance, UploadRequestOptions } from 'element-plus'
 import * as FileApi from '@/api/infra/file'
 import { useUpload } from '@/components/UploadFile/src/useUpload'

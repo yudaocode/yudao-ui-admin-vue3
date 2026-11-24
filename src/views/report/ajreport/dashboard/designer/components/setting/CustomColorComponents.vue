@@ -10,7 +10,7 @@
     <el-button type="primary" size="small" plain @click="handleAddClick">
       <Icon icon="ep:plus" />新增
     </el-button>
-    <el-table :data="formData" style="width: 100%">
+    <el-table :data="formData" class="w-full">
       <el-table-column prop="color" label="颜色" align="center">
         <template #default="scope">
           <span class="color-box" :style="{ background: scope.row.color }"></span>
@@ -35,7 +35,7 @@
     <el-dialog title="新增" v-model="dialogVisible" width="30%" :before-close="handleClose">
       <el-form @submit.prevent>
         <el-form-item label="颜色">
-          <el-input v-model="colorValue" style="width: 200px" placeholder="请输入颜色" size="small">
+          <el-input v-model="colorValue" class="!w-200px" placeholder="请输入颜色" size="small">
             <template #append>
               <el-color-picker v-model="colorValue" :predefine="predefineColors" size="small" />
             </template>
@@ -52,7 +52,9 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：unocss？
+// TODO @AI：unocss？DONE：el-table 的内联 width: 100% 改成 w-full；颜色输入框的 width: 200px 改成 !w-200px（Element Plus 输入框的宽度规则同优先级，要加 !）；
+//  色块背景由每行颜色决定，保留内联；原来的 Element Plus 表格、弹窗、取色器深色覆盖和 .editor 已合并到 designer/styles/designer.scss，
+//  下面只留本组件专用的色块 .color-box（.color-box .title 无元素命中，已删）
 defineOptions({ name: 'CustomColorComponents' })
 
 const props = defineProps({
@@ -120,7 +122,6 @@ const handleDeleteClick = (index) => {
   emitFormData()
 }
 </script>
-
 <style lang="scss">
 .aj-dashboard-designer {
   .color-box {

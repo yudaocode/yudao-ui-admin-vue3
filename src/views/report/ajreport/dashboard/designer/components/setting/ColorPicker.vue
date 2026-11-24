@@ -26,8 +26,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：unocss？CANCEL：本组件只有取色器尺寸一条样式，作用在 Element Plus 取色器的内部节点上，模板类名够不到；
-//  它和 designer/styles/designer.scss 里配置控件共用的 23px 取色器规则相同（本组件只在设计器内使用），原来的 scoped 副本已删
 defineOptions({ name: 'ColorPicker' })
 
 const props = defineProps({

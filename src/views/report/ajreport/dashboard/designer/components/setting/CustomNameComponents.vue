@@ -3,7 +3,7 @@
     <el-button type="primary" size="small" plain @click="handleAddClick">
       <Icon icon="ep:plus" />新增
     </el-button>
-    <el-table :data="formData" style="width: 100%">
+    <el-table :data="formData" class="w-full">
       <el-table-column prop="country" label="国家" align="center" />
       <el-table-column prop="name" label="别名" align="center" />
       <el-table-column label="操作" align="center" min-width="100">
@@ -18,14 +18,14 @@
     <el-dialog title="新增" v-model="dialogVisible" width="30%" :before-close="handleClose">
       <el-form @submit.prevent>
         <el-form-item label="国家">
-          <el-select v-model="country" style="width: 200px" placeholder="请选择国家" size="small">
-            <el-option v-for="(item, index) in Object.values(nameMap)" :key="index" :value="item">{{
-              item
-            }}</el-option>
+          <el-select v-model="country" class="!w-200px" placeholder="请选择国家" size="small">
+            <el-option v-for="(item, index) in Object.values(nameMap)" :key="index" :value="item">
+              {{ item }}
+            </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="别名">
-          <el-input v-model="name" style="width: 200px" placeholder="请输入别名" size="small" />
+          <el-input v-model="name" class="!w-200px" placeholder="请输入别名" size="small" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -38,7 +38,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：unocss？
 import { nameMap } from '@/views/report/ajreport/dashboard/components/core/maps/worldNameMap'
 
 defineOptions({ name: 'CustomNameComponents' })

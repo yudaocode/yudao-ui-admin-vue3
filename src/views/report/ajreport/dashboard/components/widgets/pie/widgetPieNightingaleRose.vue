@@ -13,7 +13,7 @@
 
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
-import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'WidgetPieNightingaleRoseArea' }) //南丁格尔玫瑰图面积模式 参考：https://echarts.apache.org/examples/zh/editor.html?c=pie-roseType-simple
 
@@ -118,7 +118,7 @@ function setOptionsLegend() {
     show: optionsSetup.isShowLegend,
     left: optionsSetup.lateralPosition,
     //right: optionsSetup.lateralPosition,
-    // 没保存纵向位置时放顶部（配置项默认值）；ECharts 6 默认主题会把图例放到底部压住图形
+    // 老数据没保存纵向位置时按配置项默认值「顶部」：设计器面板对缺的字段同样显示顶部（ECharts 6 不写时默认放底部）
     top: optionsSetup.longitudinalPosition || 'top',
     //bottom: optionsSetup.longitudinalPosition,
     orient: optionsSetup.layoutFront,

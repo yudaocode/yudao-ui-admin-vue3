@@ -14,8 +14,8 @@
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
-import { axisLimit } from '@/views/report/ajreport/dashboard/components/core/axisLimit'
-import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { applyAxisLimit } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
+import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'WidgetGradientColorBarchart' }) //渐变色，参考https://www.makeapie.com/editor.html?c=x0oZWoncE
 
@@ -32,7 +32,6 @@ const {
 const myVChart = ref() // 宿主 Echart；联动源经它的 chart 绑定点击
 
 const options = ref<any>({
-  richInheritPlainLabel: false, // ECharts 6：rich 不继承外层 label 样式，保持 v5 观感
   title: {
     text: '',
     x: 'center',
@@ -192,8 +191,6 @@ function setOptionsX() {
     type: 'category',
     // 坐标轴是否显示
     show: optionsSetup.isShowX,
-    max: axisLimit(optionsSetup.maxX, !optionsSetup.verticalShow),
-    min: axisLimit(optionsSetup.minX, !optionsSetup.verticalShow),
     position: optionsSetup.positionX,
     offset: optionsSetup.offsetX,
     // 坐标轴名称
@@ -251,8 +248,6 @@ function setOptionsX() {
 function setOptionsY() {
   const optionsSetup = props.value!.setup
   const yAxis = {
-    max: axisLimit(optionsSetup.maxY, !!optionsSetup.verticalShow),
-    min: axisLimit(optionsSetup.minY, !!optionsSetup.verticalShow),
     type: 'value',
     scale: optionsSetup.scale,
     // 均分
@@ -486,6 +481,8 @@ function staticDataFn(val) {
       options.value.xAxis.axisLabel = axisLabel
     }
   }
+  applyAxisLimit(options.value.xAxis, optionsSetup.minX, optionsSetup.maxX)
+  applyAxisLimit(options.value.yAxis, optionsSetup.minY, optionsSetup.maxY)
   if (series[0].type === 'bar') {
     series[0].data = data
   }
@@ -544,6 +541,8 @@ function renderingFn(optionsSetup, val) {
       options.value.xAxis.axisLabel = axisLabel
     }
   }
+  applyAxisLimit(options.value.xAxis, optionsSetup.minX, optionsSetup.maxX)
+  applyAxisLimit(options.value.yAxis, optionsSetup.minY, optionsSetup.maxY)
   const series = options.value.series
   if (series[0].type === 'bar') {
     series[0].data = val.series[0].data

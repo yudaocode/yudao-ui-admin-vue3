@@ -23,7 +23,7 @@
         :widget-index="widgetIndex"
         @drag-start="dragStart"
         @drag-end="dragEnd"
-        @layer-sort="datadragEnd"
+        @layer-sort="handleLayerSort"
         @layer-click="layerClick"
       />
 
@@ -99,9 +99,9 @@
                 @click.self="setOptionsOnClickScreen"
                 @drop="widgetOnDragged($event)"
                 @dragover="dragOver($event)"
-                @mousedown.self="downEvent($event)"
-                @mouseup="upEvent($event)"
-                @mousemove="moveEvent($event)"
+                @mousedown.self="handleCanvasMouseDown($event)"
+                @mouseup="handleCanvasMouseUp($event)"
+                @mousemove="handleCanvasMouseMove($event)"
               >
                 <div v-if="grade" class="bg-grid"></div>
                 <Widget
@@ -157,14 +157,14 @@
       <ContentMenu
         v-model:visible="visibleContentMenu"
         :style-obj="styleObj"
-        @deletelayer="deletelayer"
+        @delete-layer="deleteLayer"
         @lock-layer="lockLayer"
-        @no-lock-layer="noLockLayer"
-        @copylayer="copylayer"
-        @istop-layer="istopLayer"
-        @setlow-layer="setlowLayer"
-        @moveup-layer="moveupLayer"
-        @movedown-layer="movedownLayer"
+        @unlock-layer="unlockLayer"
+        @copy-layer="copyLayer"
+        @move-layer-to-top="moveLayerToTop"
+        @move-layer-to-bottom="moveLayerToBottom"
+        @move-layer-up="moveLayerUp"
+        @move-layer-down="moveLayerDown"
         @alignment="alignment"
       />
     </template>
@@ -173,7 +173,7 @@
 
 <script lang="ts" setup>
 import { widgetTools, getToolByCode } from './tools/index'
-import { designerStore } from '@/views/report/ajreport/dashboard/components/core/linkage/store'
+import { resetLinkage } from '@/views/report/ajreport/dashboard/components/core/linkage/store'
 import Widget from './components/WidgetShell.vue'
 import DynamicForm from './components/setting/DynamicForm.vue'
 import RulerTool from '@/views/report/ajreport/dashboard/designer/components/RulerTool.vue' // 大屏设计页面的标尺
@@ -361,13 +361,13 @@ const selection = useSelection({
 const {
   selectedWidgets,
   selectFlag,
-  kuangSelectFlag,
+  boxSelectFlag,
   widgetsClick,
   widgetsClickAndCtrl,
   handleMouseDown,
-  downEvent,
-  moveEvent,
-  upEvent
+  handleCanvasMouseDown,
+  handleCanvasMouseMove,
+  handleCanvasMouseUp
 } = selection
 
 const {
@@ -377,15 +377,15 @@ const {
   handleUndo,
   handleRedo,
   rightClick,
-  datadragEnd,
-  deletelayer,
+  handleLayerSort,
+  deleteLayer,
   lockLayer,
-  noLockLayer,
-  copylayer,
-  istopLayer,
-  setlowLayer,
-  moveupLayer,
-  movedownLayer,
+  unlockLayer,
+  copyLayer,
+  moveLayerToTop,
+  moveLayerToBottom,
+  moveLayerUp,
+  moveLayerDown,
   alignment
 } = useLayer({
   widgets,
@@ -542,12 +542,12 @@ const setWidgetConfigValue = (config, configValue) => {
 
 /** 如果是点击大屏设计器中的底层，加载大屏底层属性 */
 const setOptionsOnClickScreen = () => {
-  if (selectedWidgets.value.length > 0 && kuangSelectFlag.value) {
+  if (selectedWidgets.value.length > 0 && boxSelectFlag.value) {
     //如果Ctrl多选过程中，点击了大屏底层，就清空 selectedWidgets
     return
   }
   selectFlag.value = false
-  kuangSelectFlag.value = false
+  boxSelectFlag.value = false
   selectedWidgets.value = []
   screenCode = 'screen'
   // 选中不同的组件 右侧都显示第一栏
@@ -684,7 +684,7 @@ onBeforeUnmount(() => {
     rect.parentNode.removeChild(rect)
   }
   selection.rect.value = null
-  designerStore.reset()
+  resetLinkage()
 })
 
 // 没有设计权限时不取数

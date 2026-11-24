@@ -36,7 +36,7 @@
 
 <script lang="ts" setup>
 // TODO @AI：uncoss
-import { useWidget } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import FlvVideo from './FlvVideo.vue'
 
 defineOptions({ name: 'widgetVideoMonitor' })

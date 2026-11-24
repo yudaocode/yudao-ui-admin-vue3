@@ -9,7 +9,7 @@
       v-model="selectValue"
       :clearable="clearable"
       filterable
-      class="filter-item"
+      class="filter-item !w-full"
       :placeholder="placeholder"
       @change="change"
     >
@@ -82,9 +82,3 @@ const getItemLabel = (item, label: string) => {
   return result
 }
 </script>
-
-<style lang="scss" scoped>
-.el-select {
-  width: 100%;
-}
-</style>

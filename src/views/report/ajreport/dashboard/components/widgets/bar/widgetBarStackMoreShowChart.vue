@@ -13,8 +13,11 @@
 
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
-import { axisLimit } from '@/views/report/ajreport/dashboard/components/core/axisLimit'
-import { useWidget } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import {
+  applyAxisLimit,
+  axisLimit
+} from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
+import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'WidgetBarStackMoreShowChart' })
 
@@ -117,8 +120,6 @@ function setOptionsX() {
     type: 'category',
     // 坐标轴是否显示
     show: optionsSetup.isShowX,
-    max: axisLimit(optionsSetup.maxX, true),
-    min: axisLimit(optionsSetup.minX, true),
     position: optionsSetup.positionX,
     offset: optionsSetup.offsetX,
     // 坐标轴名称
@@ -179,8 +180,8 @@ function setOptionsX() {
 function setOptionsY() {
   const optionsSetup = props.value!.setup
   const yAxis = {
-    max: axisLimit(optionsSetup.maxY),
-    min: axisLimit(optionsSetup.minY),
+    max: axisLimit(optionsSetup.maxY, 'max'),
+    min: axisLimit(optionsSetup.minY, 'min'),
     type: 'value',
     scale: optionsSetup.scale,
     // 均分
@@ -283,7 +284,7 @@ function setOptionsLegend() {
     show: optionsSetup.isShowLegend,
     left: optionsSetup.lateralPosition,
     //right: optionsSetup.lateralPosition,
-    // 没保存纵向位置时放顶部（配置项默认值）；ECharts 6 默认主题会把图例放到底部压住图形
+    // 老数据没保存纵向位置时按配置项默认值「顶部」：设计器面板对缺的字段同样显示顶部（ECharts 6 不写时默认放底部）
     top: optionsSetup.longitudinalPosition || 'top',
     //bottom: optionsSetup.longitudinalPosition,
     orient: optionsSetup.layoutFront,
@@ -454,6 +455,7 @@ function staticDataFn(val) {
     options.value.xAxis.axisLabel = axisLabel
   }
   options.value.xAxis.data = axisList
+  applyAxisLimit(options.value.xAxis, optionsSetup.minX, optionsSetup.maxX)
   options.value.legend['data'] = legendName
   setOptionsLegendName(legendName)
 }
@@ -550,6 +552,7 @@ function renderingFn(optionsSetup, val) {
   }
   // x轴
   options.value.xAxis.data = val.xAxis
+  applyAxisLimit(options.value.xAxis, optionsSetup.minX, optionsSetup.maxX)
   options.value.series = series
   options.value.legend['data'] = legendName
   setOptionsLegendName(legendName)

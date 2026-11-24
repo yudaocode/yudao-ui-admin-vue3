@@ -7,28 +7,28 @@
 -->
 <template>
   <div v-show="visible" class="contentmenu" :style="styleObj">
-    <div class="contentmenu__item" @click="deleteLayer">
+    <div class="contentmenu__item" @click="handleDeleteLayer">
       <i class="iconfont iconguanbi"></i> 删除图层
     </div>
     <div class="contentmenu__item" @click="emit('lockLayer')" name="singleSelect">
       <i class="iconfont iconfuzhi1"></i> 锁定图层
     </div>
-    <div class="contentmenu__item" @click="emit('noLockLayer')" name="singleSelect">
+    <div class="contentmenu__item" @click="emit('unlockLayer')" name="singleSelect">
       <i class="iconfont iconfuzhi1"></i> 解除锁定
     </div>
-    <div class="contentmenu__item" @click="emit('copylayer')">
+    <div class="contentmenu__item" @click="emit('copyLayer')">
       <i class="iconfont iconfuzhi1"></i> 复制图层
     </div>
-    <div class="contentmenu__item" @click="emit('istopLayer')" name="singleSelect">
+    <div class="contentmenu__item" @click="emit('moveLayerToTop')" name="singleSelect">
       <i class="iconfont iconjinlingyingcaiwangtubiao01"></i> 置顶图层
     </div>
-    <div class="contentmenu__item" @click="emit('setlowLayer')" name="singleSelect">
+    <div class="contentmenu__item" @click="emit('moveLayerToBottom')" name="singleSelect">
       <i class="iconfont iconleft-copy"></i> 置底图层
     </div>
-    <div class="contentmenu__item" @click="emit('moveupLayer')" name="singleSelect">
+    <div class="contentmenu__item" @click="emit('moveLayerUp')" name="singleSelect">
       <i class="iconfont iconjinlingyingcaiwangtubiao01"></i> 上移一层
     </div>
-    <div class="contentmenu__item" @click="emit('movedownLayer')" name="singleSelect">
+    <div class="contentmenu__item" @click="emit('moveLayerDown')" name="singleSelect">
       <i class="iconfont iconleft-copy"></i> 下移一层
     </div>
     <div class="contentmenu__item" @click="emit('alignment', 'left')" name="mulSelect">
@@ -53,24 +53,26 @@
 </template>
 <script lang="ts" setup>
 // TODO @AI：unocss？
+import type { LayerAlign } from '../composables/useLayer'
+
 defineOptions({ name: 'ContentMenu' })
 
 const props = defineProps({
   styleObj: Object,
   visible: Boolean
 })
-const emit = defineEmits([
-  'update:visible',
-  'deletelayer',
-  'lockLayer',
-  'noLockLayer',
-  'copylayer',
-  'istopLayer',
-  'setlowLayer',
-  'moveupLayer',
-  'movedownLayer',
-  'alignment'
-])
+const emit = defineEmits<{
+  'update:visible': [visible: boolean]
+  deleteLayer: []
+  lockLayer: []
+  unlockLayer: []
+  copyLayer: []
+  moveLayerToTop: []
+  moveLayerToBottom: []
+  moveLayerUp: []
+  moveLayerDown: []
+  alignment: [align: LayerAlign]
+}>()
 
 const message = useMessage()
 
@@ -95,14 +97,14 @@ onBeforeUnmount(() => {
 })
 
 /** 删除图层：确认后再通知设计器 */
-const deleteLayer = async () => {
+const handleDeleteLayer = async () => {
   try {
     await message.confirm('是否删除所选图层?', '提示')
   } catch {
     message.info('已取消删除')
     return
   }
-  emit('deletelayer')
+  emit('deleteLayer')
   message.success('删除成功!')
 }
 </script>

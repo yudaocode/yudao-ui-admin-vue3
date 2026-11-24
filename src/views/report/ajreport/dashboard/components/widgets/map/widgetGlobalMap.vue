@@ -16,7 +16,7 @@
 import { Echart } from '@/components/Echart'
 import { loadMap, mapName } from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
 import { nameMap } from '@/views/report/ajreport/dashboard/components/core/maps/worldNameMap'
-import { useWidget } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'widgetGlobalMap' })
 

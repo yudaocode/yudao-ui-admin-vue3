@@ -8,7 +8,6 @@
     :top="widgetsTop"
     ref="draggable"
     :index="index"
-    @focus="handleFocus"
     @blur="handleBlur"
   >
     <!-- :z-index="-1" -->
@@ -16,99 +15,52 @@
   </draggable-resizable>
 </template>
 
-<script>
-import DraggableResizable from '@/views/report/ajreport/dashboard/designer/components/DraggableResizable.vue'
+<script lang="ts" setup>
+import DraggableResizable, {
+  type DraggablePayload
+} from '@/views/report/ajreport/dashboard/designer/components/DraggableResizable.vue'
 import widgetComponents from '../../components/widgets/registry'
 
-export default {
-  name: 'Widget',
-  components: {
-    DraggableResizable,
-    ...widgetComponents
-  },
-  props: {
-    /*
-    widget-text widget-marquee widget-href widget-time widget-image widget-slider widget-video widget-table widget-iframe widget-universal
-    widget-linechart widget-barlinechart widget-piechart widget-hollow-piechart widget-funnel widget-gauge widget-china-map
-    */
-    index: Number, // 当前组件，在工作区变量widgetInWorkbench中的索引
-    type: String,
-    bigscreen: Object,
-    value: {
-      type: [Object],
-      default: () => {}
-    },
-    step: Number
-  },
-  emits: ['update:value', 'input', 'onActivated'],
-  data() {
-    return {
-      data: {
-        setup: {},
-        data: {},
-        position: {}
-        /*        leftMargin: null,
-        topMargin: null*/
-      }
-    }
-  },
-  computed: {
-    widgetsWidth() {
-      return this.value.position.width
-    },
-    widgetsHeight() {
-      return this.value.position.height
-    },
-    widgetsLeft() {
-      return this.value.position.left // >= this.leftMargin ? this.leftMargin : this.value.position.left;
-    },
-    widgetsTop() {
-      return this.value.position.top // >= this.topMargin ? this.topMargin : this.value.position.top;
-    },
-    widgetsZIndex() {
-      return this.value.position.zIndex || 1
-    },
-    widgetDisabled() {
-      return this.value.position.disabled || false
-    }
-  },
-  mounted() {},
-  methods: {
-    handleFocus({ index, left, top, width, height }) {},
-    handleBlur({ index, left, top, width, height }) {
-      this.$emit('onActivated', { index, left, top, width, height })
-      this.$refs.draggable.setActive(true)
-      // 处理widget超出workbench的问题
-      //this.handleBoundary({ index, left, top, width, height })
-    },
-    handleBoundary({ index, left, top, width, height }) {
-      // 计算workbench的X轴边界值
-      // 组件距离左侧宽度 + 组件宽度 > 大屏总宽度时，右侧边界值 = (大屏宽度 - 组件宽度)；左侧边界值 = 0
-      const { bigscreenWidth, bigscreenHeight } = this.bigscreen
-      const xBoundaryValue =
-        left + width > bigscreenWidth ? bigscreenWidth - width : left < 0 ? 0 : left
-      // 初始化X轴边界值
-      this.leftMargin = left
-      // 计算Y轴边界值
-      const yBoundaryValue =
-        top + height > bigscreenHeight ? bigscreenHeight - height : top < 0 ? 0 : top
-      // 初始化Y轴边界值
-      this.topMargin = top
-      // 若位置超出边界值则重新设置位置
-      if (this.leftMargin != xBoundaryValue || this.topMargin != yBoundaryValue) {
-        this.$nextTick(() => {
-          this.leftMargin = xBoundaryValue
-          this.topMargin = yBoundaryValue
-          this.$emit('onActivated', {
-            index,
-            left: xBoundaryValue,
-            top: yBoundaryValue,
-            width,
-            height
-          })
-        })
-      }
-    }
-  }
+// 渲染组件按注册表本地注册：<component :is="type"> 用保存的 type 按原样、转驼峰、首字母大写匹配
+defineOptions({ name: 'Widget', components: widgetComponents })
+
+const props = defineProps<{
+  /*
+  widget-text widget-marquee widget-href widget-time widget-image widget-slider widget-video widget-table widget-iframe
+  widget-linechart widget-barlinechart widget-piechart widget-hollow-piechart widget-funnel widget-gauge widget-china-map
+  */
+  index?: number // 当前组件，在工作区变量widgetInWorkbench中的索引
+  type?: string
+  bigscreen?: Record<string, any> // 设计器仍传入（原边界处理已删）；保留声明，免得落到根元素上成为 DOM 属性
+  value?: Record<string, any>
+  step?: number
+}>()
+// 设计器以 v-model:value 绑定，update:value、input 声明保留（本组件不发出）
+const emit = defineEmits<{
+  'update:value': [value: Record<string, any>]
+  input: [value: Record<string, any>]
+  onActivated: [payload: DraggablePayload]
+}>()
+
+const draggable = ref<InstanceType<typeof DraggableResizable>>()
+
+const widgetsWidth = computed(() => props.value!.position.width)
+const widgetsHeight = computed(() => props.value!.position.height)
+const widgetsLeft = computed(() => props.value!.position.left)
+const widgetsTop = computed(() => props.value!.position.top)
+const widgetDisabled = computed(() => props.value!.position.disabled || false)
+
+/** 激活 / 取消激活选中框（设计器点选、框选、对齐、复制时调用） */
+const setActive = (val: boolean) => {
+  draggable.value!.setActive(val)
 }
+
+/** 拖动、缩放、方向键微调结束：把新位置交给设计器，并保持激活 */
+const handleBlur = ({ index, left, top, width, height }: DraggablePayload) => {
+  emit('onActivated', { index, left, top, width, height })
+  setActive(true)
+}
+
+// 设计器经模板引用读取：value（位置、widgetId）、setActive；$el 仍是根节点（DraggableResizable 的根 div）
+defineExpose({ value: toRef(props, 'value'), setActive })
 </script>

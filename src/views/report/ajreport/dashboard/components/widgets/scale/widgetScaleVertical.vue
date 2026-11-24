@@ -15,7 +15,7 @@
 // 竖刻度尺
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
-import { useWidget } from '@/views/report/ajreport/dashboard/components/core/useWidget'
+import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'widgetScaleVertical' })
 
@@ -31,7 +31,6 @@ const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDyna
 let scale: any[] = []
 let max
 const options = ref<any>({
-  richInheritPlainLabel: false, // ECharts 6：rich 不继承外层 label 样式，保持 v5 观感
   yAxis: [
     {
       // 对底部高度有影响

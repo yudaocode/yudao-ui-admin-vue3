@@ -15,7 +15,7 @@
 </template>
 
 <script lang="ts" setup>
-import { objToOne } from '@/views/report/ajreport/dashboard/components/core/widgetMixin'
+import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data/widgetData'
 
 defineOptions({ name: 'WidgetHref' })
 
