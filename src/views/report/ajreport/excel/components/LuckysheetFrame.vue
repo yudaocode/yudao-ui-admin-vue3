@@ -1,10 +1,10 @@
 <template>
-  <div v-loading="loading" class="aj-luckysheet-frame">
+  <div v-loading="loading" class="relative wh-full">
     <!-- 不加 sandbox：加了会变成不同源，宿主就无法直接调 iframe 里的 luckysheet 接口 -->
     <iframe
       v-if="srcdoc"
       ref="iframeRef"
-      class="aj-luckysheet-frame__iframe"
+      class="block wh-full border-0"
       title="Excel 表格"
       referrerpolicy="no-referrer"
       :srcdoc="srcdoc"
@@ -12,7 +12,7 @@
     ></iframe>
     <el-alert
       v-if="errorMessage"
-      class="aj-luckysheet-frame__error"
+      class="absolute left-16px right-16px top-16px !w-auto"
       type="error"
       show-icon
       :closable="false"
@@ -73,7 +73,7 @@ const readyPromise = new Promise<void>((resolve, reject) => {
   resolveReady = resolve
   rejectReady = reject
 })
-// 外部不调 ready() 时不触发未处理的 Promise 拒绝；错误已通过 emit('error') 与界面提示给出
+// 没有调用方等待时不触发未处理的 Promise 拒绝；错误已通过 emit('error') 与界面提示给出
 readyPromise.catch(() => {})
 
 const fail = (message: string) => {
@@ -153,7 +153,9 @@ const toHostRealm = <T = any,>(win: FrameWindow, value: any): T => {
   }
 }
 
-const requireWindow = (): FrameWindow & { luckysheet: any } => {
+/** 等 iframe 就绪后取它的 window；已销毁或运行环境缺失时抛错 */
+const getReadyWindow = async (): Promise<FrameWindow & { luckysheet: any }> => {
+  await readyPromise
   const win = getFrameWindow()
   if (!win || !win.luckysheet || !isReady) {
     throw new Error('Excel 表格尚未就绪')
@@ -161,19 +163,8 @@ const requireWindow = (): FrameWindow & { luckysheet: any } => {
   return win as FrameWindow & { luckysheet: any }
 }
 
-/** 等待 iframe 内的 Luckysheet 就绪 */
-const ready = () => readyPromise
-
-/** 创建表格。options.hook 里的回调函数直接传入；container 固定为 iframe 内的 luckysheet */
-const create = async (options: Record<string, any>) => {
-  await readyPromise
-  const win = requireWindow()
-  const frameOptions = toFrameRealm(win, { ...options, container: 'luckysheet' })
-  win.luckysheet.create(frameOptions)
-}
-
-/** 销毁当前表格（忽略异常） */
-const destroy = async () => {
+/** 销毁 iframe 里当前的表格；表格可能尚未创建，忽略异常 */
+const destroySheet = () => {
   try {
     getFrameWindow()?.luckysheet?.destroy()
   } catch {
@@ -181,37 +172,42 @@ const destroy = async () => {
   }
 }
 
+/** 创建表格。options.hook 里的回调函数直接传入；container 固定为 iframe 内的 luckysheet */
+const create = async (options: Record<string, any>) => {
+  const win = await getReadyWindow()
+  const frameOptions = toFrameRealm(win, { ...options, container: 'luckysheet' })
+  win.luckysheet.create(frameOptions)
+}
+
+/** 销毁当前表格（忽略异常） */
+const destroy = async () => destroySheet()
+
 /** 取全部工作表（含 celldata、config 等，宿主 realm 的副本） */
 const getAllSheets = async () => {
-  await readyPromise
-  const win = requireWindow()
+  const win = await getReadyWindow()
   return toHostRealm<any[]>(win, win.luckysheet.getAllSheets())
 }
 
 /** 取 luckysheetfile（含每个工作表的二维 data，宿主 realm 的副本） */
 const getluckysheetfile = async () => {
-  await readyPromise
-  const win = requireWindow()
+  const win = await getReadyWindow()
   return toHostRealm<any[]>(win, win.luckysheet.getluckysheetfile())
 }
 
 /** 设置单元格的值；v 可以是字符串，也可以是 { auto: '1' } 这样的对象 */
 const setCellValue = async (r: number, c: number, v: any) => {
-  await readyPromise
-  const win = requireWindow()
+  const win = await getReadyWindow()
   return win.luckysheet.setCellValue(r, c, toFrameRealm(win, v))
 }
 
 /** 容器大小变化后重新计算表格大小 */
 const resize = async () => {
-  await readyPromise
-  requireWindow().luckysheet.resize()
+  ;(await getReadyWindow()).luckysheet.resize()
 }
 
 /** 把 xlsx 文件转成 Luckysheet 的数据；失败时 Promise 拒绝 */
 const transformExcelToLucky = async (file: File) => {
-  await readyPromise
-  const win = requireWindow()
+  const win = await getReadyWindow()
   if (!win.LuckyExcel) throw new Error('Excel 导入组件尚未就绪')
   // 文件内容读成 ArrayBuffer 后在 iframe 里重新构造 File，避免 JSZip 的 instanceof Blob 判断跨 realm 失败
   const buffer = await file.arrayBuffer()
@@ -229,40 +225,24 @@ const transformExcelToLucky = async (file: File) => {
   })
 }
 
-/** iframe 的 window（拖拽落点计算等场景使用），未就绪时返回 null */
-const getWindow = (): Window | null => getFrameWindow()
-
-/** iframe 的 document，未就绪时返回 null */
-const getDocument = (): Document | null => getFrameWindow()?.document ?? null
-
-/** iframe 元素在宿主页面里的位置等信息 */
-const getIframeElement = (): HTMLIFrameElement | null => iframeRef.value ?? null
-
 defineExpose({
-  ready,
   create,
   destroy,
   getAllSheets,
   getluckysheetfile,
   setCellValue,
   resize,
-  transformExcelToLucky,
-  getWindow,
-  getDocument,
-  getIframeElement
+  transformExcelToLucky
 })
 
 onMounted(init)
 
+/** 卸载：销毁表格并移除 iframe，iframe 里的运行时随之回收 */
 onBeforeUnmount(() => {
   destroyed = true
   clearTimeout(timer)
+  destroySheet()
   const iframe = iframeRef.value
-  try {
-    ;(iframe?.contentWindow as FrameWindow | null)?.luckysheet?.destroy()
-  } catch {
-    // 忽略
-  }
   if (iframe) {
     iframe.srcdoc = ''
     iframe.remove()
@@ -271,29 +251,4 @@ onBeforeUnmount(() => {
     rejectReady(new Error('Excel 表格已销毁'))
   }
 })
-// TODO @AI：代码风格，可以优化下么？
-// TODO @芋艿：代码需要在评审下；
 </script>
-
-<style scoped lang="scss">
-.aj-luckysheet-frame {
-  position: relative;
-  width: 100%;
-  height: 100%;
-
-  &__iframe {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-
-  &__error {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    left: 16px;
-    width: auto;
-  }
-}
-</style>

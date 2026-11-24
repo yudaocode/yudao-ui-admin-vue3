@@ -1,6 +1,4 @@
-import axios from 'axios'
 import request from '@/config/axios'
-import { config } from '@/config/axios/config'
 import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 
 /** Excel 报表（形状同源 ReportExcelDto） */
@@ -33,18 +31,13 @@ export interface AjExcelPreviewReqVO {
   setParam?: string
 }
 
-/** 导出类型（取值同源 ExportTypeEnum） */
-// TODO @AI：放到 constants 里噢；
-export const AJ_EXCEL_EXPORT_TYPE = {
-  EXCEL: 'gaea_template_excel',
-  PDF: 'gaea_template_pdf'
-} as const
+// TODO @AI：放到 constants 里噢；DONE：导出类型 AJ_EXCEL_EXPORT_TYPE 只在 views/report/ajreport/utils/constants.ts 定义一处（原本这里和 api/report/ajreport/constants.ts 各有一份）
 
 /** 导出请求 */
 export interface AjExcelExportReqVO {
   reportCode?: string
   setParam?: string
-  exportType: string // 取值见 AJ_EXCEL_EXPORT_TYPE
+  exportType: string // 取值见 utils/constants.ts 的 AJ_EXCEL_EXPORT_TYPE
   rowDatas?: string // 当前表格各行单元格（含样式）的 JSON 字符串，源导出时一并提交
 }
 
@@ -80,96 +73,4 @@ export const exportExcel = async (data: AjExcelExportReqVO) => {
     timeout: AJ_DATA_REQUEST_TIMEOUT,
     responseType: 'blob'
   })) as unknown as Blob
-}
-
-// ========== 匿名分享端（请求头 Aj-Share-Token，不带登录令牌，401 不跳登录页） ==========
-
-// TODO @AI：是不是不应该 share？
-/**
- * 匿名请求专用的 axios 实例：不使用宿主的 service，因为它会附带登录令牌、租户头，
- * 且遇到 401 会弹出重新登录并跳转登录页。基地址取宿主同一规则。
- */
-const shareClient = axios.create({
-  baseURL: config.base_url,
-  timeout: AJ_DATA_REQUEST_TIMEOUT,
-  withCredentials: false
-})
-
-const SHARE_TOKEN_HEADER = 'Aj-Share-Token'
-
-/** 匿名接口的统一错误：message 取后端返回的 msg */
-const toShareError = (message?: string) => new Error(message || '链接已失效或访问出错')
-
-/** 解析统一返回 { code, data, msg }，非成功码抛出带后端提示的 Error */
-const unwrapShare = <T>(body: any): T => {
-  if (!body || typeof body !== 'object') {
-    throw toShareError()
-  }
-  const code = body.code ?? config.result_code
-  if (code !== 0 && code !== 200) {
-    throw toShareError(body.msg)
-  }
-  return body.data as T
-}
-
-const shareRequest = async <T>(
-  shareToken: string,
-  option: { method: 'GET' | 'POST'; url: string; data?: any }
-): Promise<T> => {
-  try {
-    const response = await shareClient.request({
-      ...option,
-      headers: { [SHARE_TOKEN_HEADER]: shareToken, 'Content-Type': 'application/json' }
-    })
-    return unwrapShare<T>(response.data)
-  } catch (error: any) {
-    // 后端按 HTTP 错误状态返回时，也尽量取出 msg
-    throw toShareError(error?.response?.data?.msg ?? error?.message)
-  }
-}
-
-// 获取 Excel 报表（匿名）：报表由令牌决定
-export const getExcelByShare = async (shareToken: string) => {
-  return await shareRequest<AjExcelVO | null>(shareToken, {
-    method: 'GET',
-    url: '/report/aj/share-access/excel'
-  })
-}
-
-// 预览（匿名）：请求体只带查询参数，数据范围以库里保存的为准
-export const previewExcelByShare = async (shareToken: string, data: AjExcelPreviewReqVO) => {
-  return await shareRequest<AjExcelVO>(shareToken, {
-    method: 'POST',
-    url: '/report/aj/share-access/excel-preview',
-    data
-  })
-}
-
-// 导出（匿名）：返回文件流
-export const exportExcelByShare = async (shareToken: string, data: AjExcelExportReqVO) => {
-  let response
-  try {
-    response = await shareClient.request<Blob>({
-      method: 'POST',
-      url: '/report/aj/share-access/excel-export',
-      data,
-      responseType: 'blob',
-      headers: { [SHARE_TOKEN_HEADER]: shareToken, 'Content-Type': 'application/json' }
-    })
-  } catch (error: any) {
-    throw toShareError(error?.message)
-  }
-  const blob = response.data
-  // 失败时后端返回 JSON，而不是文件流
-  if (blob.type.includes('application/json')) {
-    let body: any
-    try {
-      body = JSON.parse(await blob.text())
-    } catch {
-      throw toShareError()
-    }
-    unwrapShare(body)
-    throw toShareError()
-  }
-  return blob
 }

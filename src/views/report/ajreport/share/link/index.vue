@@ -59,8 +59,6 @@
 <script lang="ts" setup>
 // TODO @AI：代码风格优化下，更符合项目的；
 import * as ShareAccessApi from '@/api/report/ajreport/share/access'
-import { getShareDashboard } from '@/api/report/ajreport/dashboard'
-import { getExcelByShare } from '@/api/report/ajreport/excel'
 import {
   setShareAccessToken,
   setShareAccessRejectedHandler
@@ -285,9 +283,9 @@ const tryRestore = async (): Promise<boolean> => {
   try {
     // 先用令牌取一次报表，确认服务端仍认可，再渲染查看器
     if (isDashboard.value) {
-      await getShareDashboard(stored.accessToken)
+      await ShareAccessApi.getShareDashboard(stored.accessToken)
     } else {
-      await getExcelByShare(stored.accessToken)
+      await ShareAccessApi.getShareExcel(stored.accessToken)
     }
   } catch {
     clearStoredToken()

@@ -39,6 +39,12 @@ export const AJ_HTTP_METHOD_OPTIONS = [
 /** 报表类型取值，与后端 AjReportTypeEnum 一致；下拉、展示用字典 DICT_TYPE.REPORT_AJ_REPORT_TYPE */
 export const AJ_REPORT_TYPE = { DASHBOARD: 'report_screen', EXCEL: 'report_excel' } as const
 
+/** Excel 报表导出类型，取值同源 ExportTypeEnum */
+export const AJ_EXCEL_EXPORT_TYPE = {
+  EXCEL: 'gaea_template_excel',
+  PDF: 'gaea_template_pdf'
+} as const
+
 /** 分享有效天数（源字典 SHARE_VAILD；值是天数，0 为永久） */
 export const AJ_SHARE_VALID_DAYS = { FOREVER: 0, DAY_1: 1, DAY_7: 7, DAY_30: 30 }
 export const AJ_SHARE_VALID_DAYS_OPTIONS = [

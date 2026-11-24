@@ -5,6 +5,7 @@
  * 返回值、失败时抛出的错误与宿主接口相同。
  */
 import * as DashboardApi from '@/api/report/ajreport/dashboard'
+import { getShareDashboard, getShareDashboardData } from '@/api/report/ajreport/share/access'
 import { AJ_SHARE_LINK_INVALID_CODE } from '@/views/report/ajreport/utils/constants'
 
 /** 匿名分享请求被服务端拒绝（令牌失效、分享撤销或过期）时的回调，参数为原请求错误 */
@@ -63,7 +64,7 @@ const callShare = async <T>(token: string, fn: () => Promise<T>): Promise<T> => 
 export function getDashboard(reportCode: string) {
   const token = shareAccessToken
   if (token) {
-    return callShare(token, () => DashboardApi.getShareDashboard(token))
+    return callShare(token, () => getShareDashboard(token))
   }
   return DashboardApi.getDashboard(reportCode)
 }
@@ -73,7 +74,7 @@ export function getDashboard(reportCode: string) {
 export function getDashboardData(data: DashboardApi.AjDashboardChartReqVO) {
   const token = shareAccessToken
   if (token) {
-    return callShare(token, () => DashboardApi.getShareDashboardData(token, data))
+    return callShare(token, () => getShareDashboardData(token, data))
   }
   return DashboardApi.getDashboardData(data)
 }
