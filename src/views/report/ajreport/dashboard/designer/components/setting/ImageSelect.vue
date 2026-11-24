@@ -92,7 +92,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件、图片分页、上传和模板不变；去掉了没有用到的查询、排序和选中记录字段
 // TODO @AI：unocss？
 import type { UploadInstance, UploadRequestOptions } from 'element-plus'
 import * as FileApi from '@/api/infra/file'

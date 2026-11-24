@@ -8,8 +8,6 @@
   />
 </template>
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V1 改成 <script setup>，属性、拆分 value、联动配置和联动发送走共用的 support/useWidget.ts；样式、占位、默认值同步和联动载荷不变
-// TODO @AI：uncoss
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/useWidget'
 
 /**

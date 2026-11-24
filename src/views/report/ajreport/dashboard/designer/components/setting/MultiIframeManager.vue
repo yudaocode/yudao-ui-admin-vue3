@@ -54,7 +54,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件、提示和模板不变；增删改仍直接改传入的数组再回传
 // TODO @AI：unocss？
 defineOptions({ name: 'MultiIframeManager' })
 

@@ -31,7 +31,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：代码风格，unocss 调整下；DONE：代码风格部分（V0）改成 <script setup>，属性、事件、刻度和辅助线的行为不变；unocss 部分未处理
 defineOptions({ name: 'RulerTool' })
 
 const props = defineProps({

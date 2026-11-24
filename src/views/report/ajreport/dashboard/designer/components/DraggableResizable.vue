@@ -58,7 +58,6 @@
 
 <script>
 // 保留两位小数
-// TODO @AI：目前已经有 drag 组件，是不是还需要这个？DONE：需要。宿主 components/Draggable 和依赖里的 vue-draggable-plus 都是列表排序，不能做画布上的自由定位和八向缩放；只有设计器在用，W1 从 support/ 移到 designer/components/，不上移成公共组件
 const getFixed = (val = 0, len = 2) => Number(Number(val || 0).toFixed(len))
 
 export default {

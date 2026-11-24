@@ -691,6 +691,4 @@ onBeforeUnmount(() => {
 if (hasDesignPermission) {
   getData()
 }
-// TODO @AI：unocss？DONE：U1 无权限空态的宽度改成 w-full 类，删除样式块；设计器的布局和 Element Plus 覆盖在 styles/screen.scss，属于后续 U2
-// TODO @AI：代码风格要优化下么？DONE：V0 改成 <script setup>，三个 mixin 改成组合式函数；模板结构、class、事件和取数保存的行为不变，去掉了没有用到的状态、计算属性和调试输出
 </script>

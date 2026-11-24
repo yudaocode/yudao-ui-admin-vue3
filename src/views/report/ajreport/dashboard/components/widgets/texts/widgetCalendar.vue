@@ -39,7 +39,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>，取数、定时刷新、联动源和联动目标走共用的 support/useWidget.ts；月份切换、日期格子、选中日期的联动载荷 {date} 和各项颜色不变
 // TODO @AI：uncoss
 import dayjs, { type Dayjs } from 'dayjs'
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/useWidget'

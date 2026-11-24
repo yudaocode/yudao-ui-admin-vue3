@@ -13,8 +13,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>，objToOne 直接用 support/widgetMixin.js 导出的纯函数；视频地址、循环、自动播放（自动播放时静音）不变
-// TODO @AI：uncoss；DONE：U1 video 的块级显示和宽高改成 block wh-full 类，没有元素使用的 .container 删除，删除样式块
 import { objToOne } from '@/views/report/ajreport/dashboard/components/core/widgetMixin'
 
 defineOptions({ name: 'WidgetVideo' })

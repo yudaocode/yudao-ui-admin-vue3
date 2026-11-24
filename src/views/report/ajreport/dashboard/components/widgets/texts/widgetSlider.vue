@@ -28,7 +28,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>；图片列表、方向、选择器、轮播时间、无缝循环、悬停暂停和卸载清理不变
 // TODO @AI：uncoss
 import {
   SLIDER_IMAGE_COUNT,

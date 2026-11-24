@@ -52,7 +52,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，菜单项、事件名、单选和多选的显隐（按 name 属性）和点空白处关闭都不变
 // TODO @AI：unocss？
 defineOptions({ name: 'ContentMenu' })
 

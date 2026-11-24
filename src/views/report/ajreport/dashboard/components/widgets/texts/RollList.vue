@@ -22,7 +22,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>；属性、可视行数、两种滚动效果、悬停暂停和卸载清理不变
 // TODO @AI：uncoss
 defineOptions({ name: 'RollList' })
 

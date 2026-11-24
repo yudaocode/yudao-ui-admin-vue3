@@ -30,8 +30,6 @@
   />
 </template>
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V1 改成 <script setup>，拆分 value、取数、定时刷新和联动走共用的 support/useWidget.ts；动态数据的定时器同一时刻只保留一个（原来联动刷新后会多留一个不清理的定时器），选项、默认值和联动载荷不变
-// TODO @AI：uncoss
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/useWidget'
 import AnjiSelect from './AnjiSelect.vue'
 

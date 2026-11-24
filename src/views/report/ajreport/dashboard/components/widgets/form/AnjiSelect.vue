@@ -24,8 +24,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V1 改成 <script setup>，属性、v-model:value、change 的两个参数和选项标签的拼法不变；去掉了没有监听方的 input 事件
-// TODO @AI：uncoss
 defineOptions({ name: 'AnjiSelect' })
 
 const props = defineProps({

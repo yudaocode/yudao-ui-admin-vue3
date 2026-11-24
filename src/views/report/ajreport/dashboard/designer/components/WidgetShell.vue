@@ -17,7 +17,6 @@
 </template>
 
 <script>
-// TODO @AI：需要优化下代码么？DONE：和 temp.vue 重复的 48 个组件导入与注册移到同目录的 registry.js 共用（W2），type 的解析和未知类型的表现不变；拖拽容器和下面的方法没有改，未用的 handleBoundary 等留给后续批
 import DraggableResizable from '@/views/report/ajreport/dashboard/designer/components/DraggableResizable.vue'
 import widgetComponents from '../../components/widgets/registry'
 
@@ -112,5 +111,4 @@ export default {
     }
   }
 }
-// TODO @AI：unocss？！DONE：U1 删除样式块：.vue-draggalbe、.widget-active 没有元素使用，.avue-draggable 的 padding: 0 拖拽容器自己已经设置
 </script>

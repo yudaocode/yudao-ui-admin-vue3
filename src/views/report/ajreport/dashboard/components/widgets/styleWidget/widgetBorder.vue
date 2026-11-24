@@ -4,8 +4,6 @@
   </div>
 </template>
 <script lang="ts">
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>（加载器放在这个普通 script 块里，仍是模块级缓存）；DataV 组件按需动态加载、showtype 对应关系和定位样式不变，去掉没有使用的 data/collapse/setup 副本
-// TODO @AI：uncoss；DONE：U1 删除空样式块；定位和宽高来自配置，仍是内联样式
 import { defineAsyncComponent } from 'vue'
 
 // DataV 边框/装饰（@kjgl77/datav-vue3，Vue 3 版）只在用到时动态加载，不静态导入、不全局注册。

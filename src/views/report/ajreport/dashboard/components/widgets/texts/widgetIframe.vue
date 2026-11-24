@@ -28,7 +28,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>，objToOne 直接用 support/widgetMixin.js 导出的纯函数；地址列表、URL 参数替换、切换动画、自动切换和卸载清理不变
 // TODO @AI：uncoss
 import { objToOne } from '@/views/report/ajreport/dashboard/components/core/widgetMixin'
 

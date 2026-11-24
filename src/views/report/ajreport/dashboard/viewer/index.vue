@@ -39,11 +39,9 @@ import {
   setShareAccessToken,
   clearShareAccessToken
 } from '@/views/report/ajreport/dashboard/components/core/api'
-// TODO @AI：在 vue3 里（之前是从 vue2 迁移的），eventbus 是个好的选择么？（先讨论噢，回复这里；）DONE：联动是运行时才确定谁连谁的多对多广播，用事件总线合适；已改用宿主 useEmitt（R2），各组件卸载时只移除自己的回调，这里不再清总线
 import { designerStore } from '@/views/report/ajreport/dashboard/components/core/linkage/store'
 import { checkPermi } from '@/utils/permission'
 import '../components/styles/iconfont.scss'
-// TODO @AI：“./styles/viewer.scss”可以去掉 么？unocss 掉？（先讨论，回复再这里？）DONE：U1 去掉，.layout 和 .no-permission 改成模板上的类（wh-full text-center、w-full），没有使用的 .bottom-text 删除；字体声明留在本文件的样式块里
 
 defineOptions({ name: 'AjDashboardViewer' })
 
@@ -74,7 +72,6 @@ let resizeTimer: ReturnType<typeof setTimeout> | null = null // 窗口缩放防�
 
 /** 取大屏详情并渲染；设置了刷新间隔时，到点再取一次 */
 const getData = async () => {
-  // TODO @AI：方法内注释；DONE：V0 按步骤补了 1 到 5 的方法内注释
   // 1. 取大屏详情：匿名分享走令牌接口，后台预览按 reportCode 取
   const reportCode = props.reportCode || (route.query.reportCode as string)
   let data

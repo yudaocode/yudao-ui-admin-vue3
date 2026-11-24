@@ -35,7 +35,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>，取数、定时刷新、联动目标走共用的 support/useWidget.ts；监控点列表、勾选（最多 9 路）、分屏、自动播放第一路和卸载清理不变；ElMessage 改用宿主 useMessage
 // TODO @AI：uncoss
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/useWidget'
 import FlvVideo from './FlvVideo.vue'

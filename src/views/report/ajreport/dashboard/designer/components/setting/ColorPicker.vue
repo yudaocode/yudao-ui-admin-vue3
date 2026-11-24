@@ -26,7 +26,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件和模板不变。没有换成宿主 ColorInput：它的取色器在左侧、没有透明度和清空、预置色不同，而且每次输入都回传；这里要在回车、失焦或取色后才回传并发 change（右侧配置据此更新画布和撤销记录）
 // TODO @AI：unocss？
 defineOptions({ name: 'ColorPicker' })
 

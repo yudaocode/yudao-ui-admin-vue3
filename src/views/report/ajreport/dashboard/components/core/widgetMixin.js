@@ -87,6 +87,7 @@ export const queryEchartsData = (params, query) => {
   })
 }
 
+// TODO @AI：注释？vue3 后，还需要这么写么？
 export default {
   computed: {
     // 组件外层容器的定位和尺寸。只有这一种写法的组件共用这里；

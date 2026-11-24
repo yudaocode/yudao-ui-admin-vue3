@@ -31,7 +31,6 @@
           />
         </el-select>
       </el-form-item>
-      <!-- TODO @AI：类似这种折行，要统一处理掉噢；现在这个折行，相当于破掉了。。。。DONE：V0 改写的文件里统一在标签和文字之间留出换行，项目 Prettier 的 strict 空白模式就不会再把结束标签折断；按钮内文字首尾的空白不显示，渲染不变 -->
       <el-button style="width: 100%" type="primary" plain size="small" @click="saveDataBtn">
         刷新
       </el-button>
@@ -39,7 +38,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件、取数和回显不变；R3 起图表属性下拉直接读 support/dictData.js 的常量，删去 support/dict.js 那层字典访问（C04：这些是写进 chartProperties 的配置协议值，不走宿主字典）
 // TODO @AI：unocss？
 import * as DataSetApi from '@/api/report/ajreport/dataset'
 import dictData from '@/views/report/ajreport/dashboard/designer/utils/chartProperties'

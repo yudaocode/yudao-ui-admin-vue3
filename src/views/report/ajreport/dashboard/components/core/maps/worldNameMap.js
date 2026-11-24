@@ -1,4 +1,5 @@
-// TODO @AI：这里的 maps 是来自某个库么？还是哪里噢？？？DONE：地图 JSON（province/、world.json）来自 AJ 原版工程的 report-ui/node_modules_echarts_need/map，即 ECharts 4 自带的地图目录（ECharts 5 起官方包不再带地图）；这份国家中文名对照表和 geoCoord.js 城市坐标表是 AJ 自己的文件，不来自某个库。W1 随地图模块移到 components/core/maps/
+//  AJ 的中国地图已经共用它（见 ./mapLoader.js）；ECharts 6.1.0 包里不带任何地图数据，只提供 registerMap 注册能力；
+//  宿主没有世界、省级地图，也没有国家英文名 -> 中文名对照表，所以世界地图、省级地图和这份对照表继续保留
 export const nameMap =  {
   "Afghanistan": "阿富汗",
   "Angola": "安哥拉",

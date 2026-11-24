@@ -4,7 +4,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>，仍是空占位
 // TODO @AI：uncoss
 defineOptions({ name: 'WidgetUniversalComponentsChart' })
 </script>

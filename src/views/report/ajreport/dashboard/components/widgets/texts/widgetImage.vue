@@ -10,8 +10,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>，objToOne 直接用 support/widgetMixin.js 导出的纯函数；图片地址、圆角、透明度和旋转动画不变
-// TODO @AI：uncoss；DONE：U1 外框和图片的宽高、溢出改成 wh-full overflow-hidden、wh-full 类；旋转动画和它的关键帧保留在样式块里
 import { objToOne } from '@/views/report/ajreport/dashboard/components/core/widgetMixin'
 
 defineOptions({ name: 'WidgetImage' })

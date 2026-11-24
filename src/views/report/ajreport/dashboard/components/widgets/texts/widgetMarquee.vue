@@ -7,8 +7,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>，取数、定时刷新、联动目标走共用的 support/useWidget.ts；样式、滚动方向和取数结果的显示不变
-// TODO @AI：uncoss；DONE：U1 .text 的宽高和溢出改成 wh-full overflow-hidden 类，删除样式块；字体、颜色等来自配置，仍是内联样式
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/useWidget'
 
 defineOptions({ name: 'WidgetMarquee' })

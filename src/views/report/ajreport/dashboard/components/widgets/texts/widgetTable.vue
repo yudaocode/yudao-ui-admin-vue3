@@ -88,7 +88,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>，取数、定时刷新、联动目标走共用的 support/useWidget.ts；表头、行样式、滚动参数、强制重建滚动列表、导出 Excel/CSV 和卸载清理不变；ElMessage 改用宿主 useMessage
 // TODO @AI：uncoss
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/useWidget'
 import RollList from './RollList.vue'

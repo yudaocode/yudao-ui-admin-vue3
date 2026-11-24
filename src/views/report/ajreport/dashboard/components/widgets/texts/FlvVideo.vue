@@ -39,7 +39,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>；按需加载 mpegts.js、分屏布局、播放器的创建/停止/销毁和卸载清理不变；父组件调用的 setLayout、startPreview、stop 经 defineExpose 暴露；ElMessage 改用宿主 useMessage
 // TODO @AI：uncoss
 defineOptions({ name: 'FlvVideo' })
 

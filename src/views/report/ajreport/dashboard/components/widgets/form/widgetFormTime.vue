@@ -15,8 +15,6 @@
   />
 </template>
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V1 改成 <script setup>，拆分 value 和联动走共用的 support/useWidget.ts；快捷选项、日期类型、值格式和联动载荷 {startTime, endTime} 不变
-// TODO @AI：uncoss
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/useWidget'
 import dayjs from 'dayjs'
 

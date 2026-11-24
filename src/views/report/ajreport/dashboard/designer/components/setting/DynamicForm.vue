@@ -326,7 +326,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，字段类型、显示联动（relactiveDom）、默认值填充和 onChanged 回传都不变；去掉了没有用到的 JSON、代码编辑配置和调试输出
 // TODO @AI：unocss？DONE：两处数字输入框的内联 style="width: 100%" 改成 UnoCSS 的 !w-full（压过 Element Plus 的 .el-input-number--small 固定 120px，与内联样式效果相同）
 // TODO @AI：一些 style 是不是都去掉；vue 都看看噢；DONE（仅本文件，其他 vue 未处理）：本文件去掉了全仓库无元素使用的 .code-mirror 规则和无样式的 my-editor 类；
 //  下面 <style> 其余规则保留：不带 scoped、挂在 .aj-dashboard-designer 下，覆盖的是整个设计器右侧面板里 Element Plus 表单项、标签、单选、折叠面板的深色样式，

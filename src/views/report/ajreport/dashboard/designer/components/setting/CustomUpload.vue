@@ -9,7 +9,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：代码风格，要改成 vue3 么？DONE：V0 改成 <script setup>，属性、事件、上传方式和模板不变
 // TODO @AI：unocss？
 import type { UploadRequestOptions } from 'element-plus'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
