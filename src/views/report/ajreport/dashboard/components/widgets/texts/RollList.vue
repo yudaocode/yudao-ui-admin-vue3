@@ -1,8 +1,7 @@
 <!--
-  替代 vue-superslide（Vue 2 专用）在 widgetTable 里的“表体无缝滚动”用法。
-  父组件在默认插槽里渲染 <li> 列表：原列表，loop 效果时再追加前 vis 行的副本；
+  表格组件 widgetTable 的表体滚动：父组件在默认插槽里渲染 <li> 列表（loop 效果时再追加前 vis 行的副本），
   本组件负责可视窗口（vis 行高）和 transform 动画，卸载时清理定时器。
-  支持的 options（与 widgetTable 传入的一致）：
+  options（widgetTable 传入）：
     autoPlay  是否自动播放（isRoll）
     effect    top（上滚动，到底后回到开头）/ topLoop（上循环滚动，无缝）
     interTime 每次滚动的间隔毫秒，默认 2500
@@ -11,10 +10,10 @@
     vis       可视行数，默认 1
 -->
 <template>
-  <div class="roll-box" @mouseenter="hover = true" @mouseleave="hover = false">
+  <div class="relative overflow-hidden" @mouseenter="hover = true" @mouseleave="hover = false">
     <slot name="head"></slot>
-    <div class="bd" :style="bdStyle">
-      <ul ref="list" class="infoList" :style="ulStyle">
+    <div class="relative w-full overflow-hidden" :style="bdStyle">
+      <ul ref="list" class="m-0 list-none p-0" :style="ulStyle">
         <slot></slot>
       </ul>
     </div>
@@ -22,7 +21,7 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：uncoss
+// TODO @AI：uncoss DONE：三条静态样式改成 UnoCSS 类，删除 scoped 样式（widgetTable 的行样式也改成了类，不再需要 infoList、bd 类名）；可视高度、滚动位移由运行时计算，仍走 :style
 defineOptions({ name: 'RollList' })
 
 const props = defineProps({
@@ -93,7 +92,7 @@ const snapToStart = async () => {
 }
 
 const tick = () => {
-  if (hover.value) return // 鼠标悬停时暂停（同 superslide 的默认行为）
+  if (hover.value) return // 鼠标悬停时暂停
   const n = props.count
   if (isLoop.value) {
     index.value += 1
@@ -126,22 +125,3 @@ onBeforeUnmount(() => {
   stop()
 })
 </script>
-
-<style scoped lang="scss">
-.roll-box {
-  position: relative;
-  overflow: hidden;
-}
-
-.bd {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-}
-
-.infoList {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-</style>

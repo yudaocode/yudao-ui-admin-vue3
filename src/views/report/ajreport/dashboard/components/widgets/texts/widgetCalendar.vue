@@ -1,20 +1,34 @@
 <template>
-  <div class="calendar-container full-box" :style="styleObj">
-    <div class="calendar-header" :style="headerStyle">
-      <button class="nav-button" :style="headerBtnStyle" @click="prevMonth" v-if="showButton"
+  <div class="h-full w-full flex flex-col border border-[#ddd] border-solid" :style="styleObj">
+    <div
+      class="flex items-center justify-between bg-[rgb(10_115_255)] p-10px text-white"
+      :style="headerStyle"
+    >
+      <button
+        class="cursor-pointer border border-[#ddd] rounded-4px border-solid bg-transparent px-10px py-5px text-16px text-white hover:opacity-50"
+        :style="headerBtnStyle"
+        @click="prevMonth"
+        v-if="showButton"
         >&lt;</button
       >
-      <div class="current-month-title">{{ currentMonthTitle }}</div>
-      <button class="nav-button" :style="headerBtnStyle" @click="nextMonth" v-if="showButton"
+      <div class="text-18px font-bold">{{ currentMonthTitle }}</div>
+      <button
+        class="cursor-pointer border border-[#ddd] rounded-4px border-solid bg-transparent px-10px py-5px text-16px text-white hover:opacity-50"
+        :style="headerBtnStyle"
+        @click="nextMonth"
+        v-if="showButton"
         >&gt;</button
       >
     </div>
 
-    <div class="calendar-month">
-      <div class="weekdays" :style="weekStyle">
-        <div class="weekday" v-for="day in weekdays" :key="day">{{ day }}</div>
+    <div class="h-full flex flex-col">
+      <div class="grid grid-cols-[repeat(7,1fr)] bg-[rgb(10_39_50)] text-white" :style="weekStyle">
+        <div class="py-8px text-center font-bold" v-for="day in weekdays" :key="day">{{ day }}</div>
       </div>
-      <div class="days-grid" :style="dayStyle">
+      <div
+        class="grid grid-cols-[repeat(7,1fr)] flex-1 gap-1px bg-[rgb(221_221_221)]"
+        :style="dayStyle"
+      >
         <div
           class="day-cell"
           v-for="day in currentMonthDays"
@@ -29,8 +43,11 @@
           @click="selectDay(day)"
         >
           <slot name="day" :day="day">
-            <div class="day-number">{{ day.day }}</div>
-            <div class="day-content" v-html="text[day.date] || ''"></div>
+            <div class="w-30px font-bold">{{ day.day }}</div>
+            <div
+              class="flex flex-1 flex-row items-center px-10px text-left"
+              v-html="text[day.date] || ''"
+            ></div>
           </slot>
         </div>
       </div>
@@ -39,7 +56,7 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：uncoss
+// TODO @AI：uncoss DONE：容器、表头、星期栏、日期网格、日期数字和内容的静态样式改成 UnoCSS 类（列宽保持 repeat(7, 1fr)）；日期格按当月、选中、今天等状态切换类名，保留在样式里
 import dayjs, { type Dayjs } from 'dayjs'
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
@@ -157,7 +174,7 @@ const currentMonthDays = computed(() => {
 /** 点日期：选中并向联动目标发送 {date} */
 const selectDay = (data) => {
   selectDayStr.value = data.date
-  emitLinkage({ date: data.date }) // 联动-源组件逻辑
+  emitLinkage({ date: data.date }) // 联动：向目标发送所选日期
 }
 
 /** 按日期归并成 {日期: 内容} */
@@ -171,7 +188,7 @@ const toDateText = (rows) => {
 
 /** 数据解析；也是联动目标收到消息时的处理 */
 function setOptionsData(e?, paramsConfig?) {
-  stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
+  stopRefresh() // 先停掉上一次的定时任务，避免重复刷新
   const dynamicData = mapLinkageParams(e, paramsConfig)
   if (optionsData.value.dataType === 'dynamicData') {
     loadDynamicData(dynamicData, optionsData.value.refreshTime, (res) => {
@@ -217,77 +234,7 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-.calendar-container {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  border: 1px solid #ddd;
-  flex-direction: column;
-}
-
-.full-box {
-  height: 100%;
-
-  .calendar-month {
-    display: flex;
-    height: 100%;
-    flex-direction: column;
-
-    .days-grid {
-      flex: 1;
-    }
-  }
-}
-
-.calendar-header {
-  display: flex;
-  padding: 10px;
-  color: #fff;
-  background-color: rgb(10 115 255);
-  justify-content: space-between;
-  align-items: center;
-}
-
-.current-month-title {
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.nav-button {
-  padding: 5px 10px;
-  font-size: 16px;
-  color: #fff;
-  cursor: pointer;
-  background: none;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-
-  &:hover {
-    opacity: 0.5;
-  }
-}
-
-.weekdays {
-  display: grid;
-  color: #fff;
-  background-color: rgb(10 39 50);
-  grid-template-columns: repeat(7, 1fr);
-}
-
-.weekday {
-  padding: 8px 0;
-  font-weight: bold;
-  text-align: center;
-}
-
-.days-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 1px;
-  background-color: rgb(221 221 221);
-  flex: 1;
-}
-
+/* 日期格：按当月、选中、今天等状态切换类名 */
 .day-cell {
   position: relative;
   display: flex;
@@ -326,19 +273,5 @@ onMounted(() => {
   color: #999;
   cursor: not-allowed;
   background-color: #e0e0e0;
-}
-
-.day-number {
-  width: 30px;
-  font-weight: bold;
-}
-
-.day-content {
-  display: flex;
-  padding: 0 10px;
-  text-align: left;
-  flex: 1;
-  flex-direction: row;
-  align-items: center;
 }
 </style>

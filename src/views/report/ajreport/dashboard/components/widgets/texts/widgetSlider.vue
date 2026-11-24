@@ -1,15 +1,19 @@
 <template>
-  <!-- 替代 vue-superslide 的本地小实现：外观同源（数字指示器、左右切换按钮、自动播放、左循环），图片/方向/选择器/轮播时间来自配置 -->
-  <div class="slideBox" :style="boxStyle" @mouseenter="hover = true" @mouseleave="hover = false">
-    <!-- slides -->
-    <div class="bd">
-      <ul ref="list" class="slideList" :style="ulStyle">
-        <li v-for="(src, index) in renderSlides" :key="index" :style="liStyle">
-          <img :src="src" alt="" draggable="false" />
+  <!-- 图片轮播：选择器（数字 / 圆点）、左右切换按钮、自动播放、循环；图片、方向、选择器、轮播时间来自配置 -->
+  <div
+    class="slideBox relative overflow-hidden"
+    :style="boxStyle"
+    @mouseenter="hover = true"
+    @mouseleave="hover = false"
+  >
+    <div class="relative z-0 h-full">
+      <ul ref="list" class="m-0 flex list-none p-0" :style="ulStyle">
+        <li v-for="(src, index) in renderSlides" :key="index" class="flex-none" :style="liStyle">
+          <img :src="src" alt="" draggable="false" class="block h-full w-full object-cover" />
         </li>
       </ul>
     </div>
-    <!-- titCell：选择器（数字 / 圆点 / 不显示） -->
+    <!-- 选择器（数字 / 圆点 / 不显示） -->
     <div v-if="selectorMode !== 'none'" class="hd" :class="'hd-' + selectorMode">
       <ul>
         <li
@@ -22,13 +26,12 @@
         </li>
       </ul>
     </div>
-    <!-- prev / next -->
     <a class="prev" :class="{ vertical: isVertical }" href="#" @click.prevent="prev"></a>
     <a class="next" :class="{ vertical: isVertical }" href="#" @click.prevent="next"></a>
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：uncoss
+// TODO @AI：uncoss DONE：容器、图片列表、图片的静态样式改成 UnoCSS 类；选择器按当前页、圆点模式切换类名，切换按钮用 base64 雪碧图按 background-position 取箭头并随方向旋转，这部分保留在样式里；删除从未用到的 .prevStop / .nextStop 和不起作用的 zoom: 1、flex 子项上的 vertical-align
 import {
   SLIDER_IMAGE_COUNT,
   SLIDER_DEFAULT_IMAGES,
@@ -73,7 +76,7 @@ const interTime = computed(() => {
 })
 // 切换动画时长（毫秒）
 const delayTime = computed(() => Math.min(500, interTime.value / 2))
-const isLoop = true // 源的 effect: leftLoop，垂直时为 topLoop
+const isLoop = true // 固定循环轮播
 const boxStyle = computed(() => {
   const p = position.value
   return {
@@ -191,11 +194,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-.slideBox {
-  position: relative;
-  overflow: hidden; /* 宽高、位置由配置的坐标决定（见 boxStyle），默认 450x230 */
-}
-
+/* 选择器按当前页（on）、圆点模式（hd-dot）切换类名 */
 .slideBox .hd {
   position: absolute;
   right: 5px;
@@ -208,7 +207,6 @@ onBeforeUnmount(() => {
 .slideBox .hd ul {
   float: left;
   overflow: hidden;
-  zoom: 1;
 }
 
 .slideBox .hd ul li {
@@ -238,36 +236,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
 }
 
-.slideBox .bd {
-  position: relative;
-  z-index: 0;
-  height: 100%;
-}
-
-.slideBox .bd li {
-  vertical-align: middle;
-  zoom: 1;
-}
-
-.slideBox .slideList {
-  display: flex;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.slideBox .slideList li {
-  flex: none;
-}
-
-.slideBox .bd img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* 下面是前/后按钮代码，如果不需要删除即可 */
+/* 前后切换按钮：base64 雪碧图，按 background-position 取左右箭头 */
 .slideBox .prev,
 .slideBox .next {
   position: absolute;
@@ -310,13 +279,5 @@ onBeforeUnmount(() => {
   top: auto;
   right: auto;
   bottom: 3%;
-}
-
-.slideBox .prevStop {
-  display: none;
-}
-
-.slideBox .nextStop {
-  display: none;
 }
 </style>

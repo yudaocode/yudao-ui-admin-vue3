@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 /*
  * @Descripttion: 折线对比图 json
  * @version:

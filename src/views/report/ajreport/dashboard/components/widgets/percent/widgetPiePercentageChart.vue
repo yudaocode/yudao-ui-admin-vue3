@@ -80,7 +80,6 @@ const options = ref<any>({
   },
   series: [
     {
-      //name: '圆环',
       type: 'pie',
       radius: ['80%', '65%'],
       silent: true,
@@ -209,7 +208,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-//圆环0-100%颜色
+/** 圆环0-100%颜色 */
 function setOptionsColor() {
   const optionsSetup = props.value!.setup
   const itemStyle = options.value.series[0]['data'][0]['itemStyle']
@@ -278,9 +277,9 @@ function staticDataFn(val) {
   options.value.series[0]['data'][1]['value'] = 100 - num
 }
 
-// 动态数据回来后（原 getEchartData 里 then 的处理，原样）
+// 动态数据返回后的渲染回调
 function renderingFn(res) {
-  // 数据集无行（或字段映射尚未完成）时不处理，避免 res[0] 为 undefined 抛 TypeError（同 widgetText.vue）
+  // 数据集无行（或字段映射尚未完成）时不处理，避免 res[0] 为 undefined 抛 TypeError
   if (!res || res.length === 0) return
   options.value.title.text = '{nums|' + res[0].value + '}{percent|%}'
   options.value.series[0]['data'][0]['value'] = res[0].value

@@ -144,7 +144,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 修改图表 options 属性 */
 function editorOptions() {
   setOptionsTitle()
   setOptionsX()
@@ -156,7 +156,7 @@ function editorOptions() {
   setOptionsData()
 }
 
-// 标题修改
+/** 标题修改 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -184,7 +184,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// X轴设置
+/** X轴设置 */
 function setOptionsX() {
   const optionsSetup = props.value!.setup
   const xAxis = {
@@ -244,7 +244,7 @@ function setOptionsX() {
   options.value.xAxis = xAxis
 }
 
-// Y轴设置
+/** Y轴设置 */
 function setOptionsY() {
   const optionsSetup = props.value!.setup
   const yAxis = {
@@ -272,7 +272,6 @@ function setOptionsY() {
       show: optionsSetup.isShowAxisLabelY,
       // 文字角度
       rotate: optionsSetup.textAngleY,
-      //interval: optionsSetup.textIntervalY,
       textStyle: {
         // 坐标文字颜色
         color: optionsSetup.textColorY,
@@ -307,7 +306,7 @@ function setOptionsY() {
   options.value.yAxis = yAxis
 }
 
-// 数值设定 or 柱体设置
+/** 数值设定 or 柱体设置 */
 function setOptionsTop() {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -340,7 +339,7 @@ function setOptionsTop() {
   }
 }
 
-// tooltip 提示语设置
+/** tooltip 提示语设置 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -363,7 +362,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-// 边距设置
+/** 边距设置 */
 function setOptionsMargin() {
   const optionsSetup = props.value!.setup
   const grid = {
@@ -376,7 +375,7 @@ function setOptionsMargin() {
   options.value.grid = grid
 }
 
-// 渐变色
+/** 渐变色 */
 function setOptionsColor() {
   const optionsSetup = props.value!.setup
   const itemStyle = options.value.series[0]['itemStyle']
@@ -417,7 +416,7 @@ function setOptionsColor() {
   itemStyle['normal'] = normal
 }
 
-// 数据解析
+/** 数据解析 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
@@ -427,7 +426,7 @@ function setOptionsData(e?, paramsConfig?) {
     : dynamicDataFn(optionsData.refreshTime)
 }
 
-// 静态数据
+/** 静态数据 */
 function staticDataFn(val) {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -488,7 +487,7 @@ function staticDataFn(val) {
   }
 }
 
-// 动态数据
+/** 动态数据 */
 function dynamicDataFn(refreshTime) {
   const optionsSetup = props.value!.setup
   const optionsData = props.value!.data

@@ -74,7 +74,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 修改图表 options 属性 */
 function editorOptions() {
   setOptionsTitle()
   setOptionsX()
@@ -85,7 +85,7 @@ function editorOptions() {
   setOptionsData()
 }
 
-// 标题修改
+/** 标题修改 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -113,7 +113,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// X轴设置
+/** X轴设置 */
 function setOptionsX() {
   const optionsSetup = props.value!.setup
   const xAxis = {
@@ -176,7 +176,7 @@ function setOptionsX() {
   options.value.xAxis = xAxis
 }
 
-// Y轴设置
+/** Y轴设置 */
 function setOptionsY() {
   const optionsSetup = props.value!.setup
   const yAxis = {
@@ -206,7 +206,6 @@ function setOptionsY() {
       show: optionsSetup.isShowAxisLabelY,
       // 文字角度
       rotate: optionsSetup.textAngleY,
-      //interval: optionsSetup.textIntervalY,
       textStyle: {
         // 坐标文字颜色
         color: optionsSetup.textColorY,
@@ -241,7 +240,7 @@ function setOptionsY() {
   options.value.yAxis = yAxis
 }
 
-// tooltip 提示语设置，鼠标放置显示
+/** tooltip 提示语设置，鼠标放置显示 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -264,7 +263,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-// 边距设置
+/** 边距设置 */
 function setOptionsMargin() {
   const optionsSetup = props.value!.setup
   const grid = {
@@ -277,16 +276,14 @@ function setOptionsMargin() {
   options.value.grid = grid
 }
 
-// 图例操作 legend
+/** 图例操作 legend */
 function setOptionsLegend() {
   const optionsSetup = props.value!.setup
   const legend = {
     show: optionsSetup.isShowLegend,
     left: optionsSetup.lateralPosition,
-    //right: optionsSetup.lateralPosition,
     // 老数据没保存纵向位置时按配置项默认值「顶部」：设计器面板对缺的字段同样显示顶部（ECharts 6 不写时默认放底部）
     top: optionsSetup.longitudinalPosition || 'top',
-    //bottom: optionsSetup.longitudinalPosition,
     orient: optionsSetup.layoutFront,
     textStyle: {
       color: optionsSetup.legendColor,
@@ -301,7 +298,7 @@ function setOptionsLegend() {
   options.value.legend = legend
 }
 
-// 图例名称设置
+/** 图例名称设置 */
 function setOptionsLegendName(name) {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -313,7 +310,7 @@ function setOptionsLegendName(name) {
     }
     options.value.legend['data'] = name
   } else {
-    // 名称个数多于系列数时（原版此处读 undefined 抛 TypeError，宿主开发模式下会卡住后续更新），多出的名称忽略
+    // 名称个数多于系列数时多出的名称忽略
     const arr = legendName.split('|').slice(0, series.length)
     for (let i = 0; i < arr.length; i++) {
       series[i].name = arr[i]
@@ -322,7 +319,7 @@ function setOptionsLegendName(name) {
   }
 }
 
-//获取堆叠样式
+/** 获取堆叠样式 */
 function getStackStyle() {
   const optionsSetup = props.value!.setup
   let style = ''
@@ -332,7 +329,7 @@ function getStackStyle() {
   return style
 }
 
-// 数据解析
+/** 数据解析 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
@@ -345,7 +342,7 @@ function setOptionsData(e?, paramsConfig?) {
       )
 }
 
-//静态数据
+/** 静态数据 */
 function staticDataFn(val) {
   const optionsSetup = props.value!.setup
   //颜色
@@ -460,7 +457,7 @@ function staticDataFn(val) {
   setOptionsLegendName(legendName)
 }
 
-// 动态数据
+/** 动态数据 */
 function renderingFn(optionsSetup, val) {
   if (val.length === 0) return
   //颜色

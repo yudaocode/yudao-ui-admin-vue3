@@ -52,8 +52,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：unocss？DONE：el-table 的内联 width: 100% 改成 w-full；颜色输入框的 width: 200px 改成 !w-200px（Element Plus 输入框的宽度规则同优先级，要加 !）；
-//  色块背景由每行颜色决定，保留内联；原来的 Element Plus 表格、弹窗、取色器深色覆盖和 .editor 已合并到 designer/styles/designer.scss，
 //  下面只留本组件专用的色块 .color-box（.color-box .title 无元素命中，已删）
 defineOptions({ name: 'CustomColorComponents' })
 

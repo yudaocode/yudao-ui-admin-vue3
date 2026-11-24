@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 /*
  * @Descripttion: 下拉框
  * @Author: qianlishi qianlishi@anji-plus.com
@@ -69,19 +67,6 @@ export const widgetSelect = {
         ],
         value: '1'
       },
-/*      {
-        type: 'el-select',
-        label: '触发事件',
-        name: 'event',
-        required: false,
-        placeholder: '',
-        selectOptions: [
-          { code: 'change', name: 'change' },
-          { code: 'blur', name: 'blur' },
-          { code: 'focus', name: 'focus' },
-        ],
-        value: 'change',
-      },*/
       [{
         name: '组件联动',
         list: [

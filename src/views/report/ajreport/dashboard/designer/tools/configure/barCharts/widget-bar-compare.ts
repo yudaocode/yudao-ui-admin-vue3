@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 /*
  * @Descripttion: 柱状对比图 json
  * @version:
@@ -632,14 +630,6 @@ export const widgetBarCompare = {
         {
           name: 'Y轴设置',
           list: [
-/*            {
-              type: 'el-switch',
-              label: 'Y轴显示',
-              name: 'isShowY',
-              require: false,
-              placeholder: '',
-              value: true,
-            },*/
             {
               type: 'el-switch',
               label: '数值显示',

@@ -17,7 +17,7 @@ import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/compon
 
 defineOptions({ name: 'WidgetPieNightingaleRoseArea' }) //南丁格尔玫瑰图面积模式 参考：https://echarts.apache.org/examples/zh/editor.html?c=pie-roseType-simple
 
-// widgetIndex：当前组件在工作区 widgets 中的索引（作为联动源时 linkageLogic 用它取联动配置；AJ 原版漏声明，点击扇区会报错）
+// widgetIndex：当前组件在工作区 widgets 中的索引，作为联动源时 linkageLogic 用它取联动配置
 const props = defineProps(widgetProps)
 const {
   styleObj,
@@ -41,7 +41,6 @@ const options = ref<any>({
   },
   series: [
     {
-      //name: "面积模式",
       type: 'pie',
       radius: ['10%', '50%'],
       center: ['50%', '50%'],
@@ -54,7 +53,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   setOptionsTitle()
   setOptionsTooltip()
@@ -117,10 +116,8 @@ function setOptionsLegend() {
   const legend = {
     show: optionsSetup.isShowLegend,
     left: optionsSetup.lateralPosition,
-    //right: optionsSetup.lateralPosition,
     // 老数据没保存纵向位置时按配置项默认值「顶部」：设计器面板对缺的字段同样显示顶部（ECharts 6 不写时默认放底部）
     top: optionsSetup.longitudinalPosition || 'top',
-    //bottom: optionsSetup.longitudinalPosition,
     orient: optionsSetup.layoutFront,
     textStyle: {
       color: optionsSetup.legendColor,
@@ -170,7 +167,7 @@ function staticDataFn(val) {
     top: optionsSetup.top,
     right: optionsSetup.right,
     bottom: optionsSetup.bottom,
-    // 饼图模式 面积模式"area" 半径模式"radius"//name: "面积模式",
+    // 饼图模式：面积模式 "area"，半径模式 "radius"
     roseType: optionsSetup.nightingaleRoseType,
     radius: [optionsSetup.innerNumber + '%', optionsSetup.outerNumber + '%'],
     clockwise: optionsSetup.clockwise,
@@ -246,7 +243,7 @@ function renderingFn(val) {
     top: optionsSetup.top,
     right: optionsSetup.right,
     bottom: optionsSetup.bottom,
-    // 饼图模式 面积模式"area" 半径模式"radius"//name: "面积模式",
+    // 饼图模式：面积模式 "area"，半径模式 "radius"
     roseType: optionsSetup.nightingaleRoseType,
     radius: [optionsSetup.innerNumber + '%', optionsSetup.outerNumber + '%'],
     clockwise: optionsSetup.clockwise,

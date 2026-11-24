@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
 export const widgetBarStackMoreShow = {
   code: 'widgetBarStackMoreShowChart',
@@ -709,14 +707,6 @@ export const widgetBarStackMoreShow = {
               ],
               value: 'sans-serif'
             },
-            /*            {
-                          type: 'el-input-number',
-                          label: '数值间隔',
-                          name: 'textIntervalY',
-                          required: false,
-                          placeholder: '',
-                          value: 0
-                        },*/
             {
               type: 'el-switch',
               label: '缩放',

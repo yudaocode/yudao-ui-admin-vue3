@@ -1,6 +1,6 @@
 <!--
   大屏设计器的左侧栏：「工具栏」页签按分组列出可拖入的组件，「图层」页签列出画布上的组件并可拖动排序。
-  从设计器入口 index.vue 的模板原样拆出（W3），DOM 结构和 class 不变，样式仍由 styles/designer.scss 的 .layout-left 规则提供。
+  样式由 components/styles/designer.scss 的 .layout-left 规则提供，DOM 结构和 class 要与之对应。
   显示与否（v-if）和折叠按钮留在 index.vue。拖入、点选、排序都只往外发事件，由 index.vue 处理。
 -->
 <template>

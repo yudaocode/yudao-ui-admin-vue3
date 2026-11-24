@@ -75,7 +75,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   setOptionsTitle()
   setOptionsX()
@@ -207,7 +207,6 @@ function setOptionsY() {
       show: optionsSetup.isShowAxisLabelY,
       // 文字角度
       rotate: optionsSetup.textAngleY,
-      //interval: optionsSetup.textIntervalY,
       textStyle: {
         // 坐标文字颜色
         color: optionsSetup.textColorY,
@@ -278,16 +277,14 @@ function setOptionsMargin() {
   options.value.grid = grid
 }
 
-// 图例
+/** 图例 */
 function setOptionsLegend() {
   const optionsSetup = props.value!.setup
   const legend = {
     show: optionsSetup.isShowLegend,
     left: optionsSetup.lateralPosition,
-    //right: optionsSetup.lateralPosition,
     // 老数据没保存纵向位置时按配置项默认值「顶部」：设计器面板对缺的字段同样显示顶部（ECharts 6 不写时默认放底部）
     top: optionsSetup.longitudinalPosition || 'top',
-    //bottom: optionsSetup.longitudinalPosition,
     orient: optionsSetup.layoutFront,
     textStyle: {
       color: optionsSetup.legendColor,
@@ -314,7 +311,7 @@ function setOptionsLegendName(name) {
     }
     options.value.legend['data'] = name
   } else {
-    // 名称个数多于系列数时（原版此处读 undefined 抛 TypeError，宿主开发模式下会卡住后续更新），多出的名称忽略
+    // 名称个数多于系列数时，多出的名称忽略
     const arr = legendName.split('|').slice(0, series.length)
     for (let i = 0; i < arr.length; i++) {
       series[i].name = arr[i]

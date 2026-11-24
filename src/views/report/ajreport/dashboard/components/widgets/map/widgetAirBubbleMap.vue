@@ -179,11 +179,10 @@ let convertData = function (data) {
 }
 let max = 6000,
   min = 10
-// 气泡大小上下限：原版在模块顶层，setOptionAirSize 改写后同一页面的气泡图共用（后渲染的会改掉先渲染那个 symbolSize
-// 读到的值）；挪进 <script setup> 后每个实例各自持有
+// 气泡大小上下限：setOptionAirSize 会改写，必须每个实例各自持有，避免同页气泡图互相影响
 let maxSize4Pin = 100,
   minSize4Pin = 20
-// 源 @/utils/screen 的 eventBusParams，就地内联；在 mounted 里同步调用，监听随组件卸载移除
+// 联动参数监听：需在 mounted 里同步调用，监听随组件卸载移除
 function eventBusParams(optionsSetup, optionsData, callback) {
   useEmitt({
     name: 'eventParams',
@@ -335,7 +334,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 刷新图表配置 */
 async function editorOptions() {
   // 先确保地图已注册；快速切换地图时用序号丢弃过期的调用
   const seq = ++mapLoadSeq
@@ -354,7 +353,7 @@ async function editorOptions() {
   mapReady.value = true
 }
 
-// 标题设置
+/** 标题设置 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -464,7 +463,7 @@ function setOptionAirSize() {
   minSize4Pin = optionsSetup.value.fontminSize4Pin
 }
 
-// tooltip 设置
+/** tooltip 设置 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -491,7 +490,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-//数据解析
+/** 数据解析；也是联动目标收到消息时的处理 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
@@ -568,7 +567,7 @@ watch(
 
 onMounted(() => {
   editorOptions()
-  // 表单查询（eventParams）改写取数参数后直接取一次；原版多传的 optionsSetup 实参 getEchartData 不收，去掉
+  // 表单查询（eventParams）改写取数参数后直接取一次
   eventBusParams(props.value!.setup, props.value!.data, (dynamicData) => {
     getEchartData(dynamicData)
   })

@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 /*
  * @Descripttion: 柱状图渐变色 json
  * @version:
@@ -713,14 +711,6 @@ export const widgetGradientBarchart = {
               ],
               value: 'sans-serif'
             },
-            /*            {
-                          type: 'el-input-number',
-                          label: '数值间隔',
-                          name: 'textIntervalY',
-                          required: false,
-                          placeholder: '',
-                          value: 0
-                        },*/
             {
               type: 'el-switch',
               label: '缩放',

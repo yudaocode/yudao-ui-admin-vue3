@@ -120,7 +120,7 @@ const options = ref<any>({
       detail: {
         valueAnimation: true,
         formatter: function (value) {
-          // 原版就引用了未定义的 series；setOptions 在首帧前整体换掉 detail，这个 formatter 不会被调用，照搬
+          // 这里引用了未定义的 series：setOptions 在首帧前整体换掉 detail，此 formatter 不会被调用
           // @ts-expect-error 原版遗留：series 未定义
           const max = series[0].max // 获取最大值
           const formattedValue = ((value / max) * 100).toFixed(0) // 计算格式化后的数值
@@ -271,7 +271,6 @@ function setOptions() {
     }
     const detail = {
       show: optionsSetup.isShow,
-      //valueAnimation: true, echartsV5.0.0开始支持
       formatter: function (value) {
         const max = series[0].max // 获取最大值
         const formattedValue = ((value / max) * 100).toFixed(0) // 计算格式化后的数值

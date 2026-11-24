@@ -49,7 +49,6 @@ const options = ref<any>({
       type: 'funnel',
       left: 'center',
       width: '80%',
-      //maxSize: '80%',
       sort: 'descending',
       label: {
         normal: {
@@ -82,7 +81,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   setEnding()
   setOptionsText()
@@ -93,7 +92,7 @@ function editorOptions() {
   setOptionsData()
 }
 
-// 翻转
+/** 翻转 */
 function setEnding() {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -104,7 +103,7 @@ function setEnding() {
   }
 }
 
-// 数值设置
+/** 数值设置 */
 function setOptionsText() {
   const optionsSetup = props.value!.setup
   const normal = {
@@ -177,10 +176,8 @@ function setOptionsLegend() {
   const legend = {
     show: optionsSetup.isShowLegend,
     left: optionsSetup.lateralPosition,
-    //right: optionsSetup.lateralPosition,
     // 老数据没保存纵向位置时按配置项默认值「顶部」：设计器面板对缺的字段同样显示顶部（ECharts 6 不写时默认放底部）
     top: optionsSetup.longitudinalPosition || 'top',
-    //bottom: optionsSetup.longitudinalPosition,
     orient: optionsSetup.layoutFront,
     textStyle: {
       color: optionsSetup.legendColor,

@@ -1,4 +1,4 @@
-// 轮播图的渲染常量：渲染组件 widgetSlider.vue 和组件配置 designer/tools/configure/texts/widget-slider.ts 共用（原在 widget-slider 配置里）
+// 轮播图的渲染常量：渲染组件 widgetSlider.vue 和组件配置 designer/tools/configure/texts/widget-slider.ts 共用
 
 // 图片槽位个数（image1 ~ imageN）
 export const SLIDER_IMAGE_COUNT = 6

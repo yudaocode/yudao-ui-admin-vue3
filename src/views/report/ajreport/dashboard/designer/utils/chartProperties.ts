@@ -2,8 +2,7 @@
 // TODO @AI：这里是不是要调整，使用系统自带的字典噢？？？（原在 support/dict.js，R3 随文件删除移到这里）DONE：不用，理由同上（C04）
 /**
  * 大屏设计器用到的 AJ 字典（图表属性等），常量化。
- * 由 output/ajreport-p1/tools/gen-dict-data.mjs 从 AJ-Report 初始化 SQL 的 gaea_dict_item 解析生成，勿手改。
- * 条目形状沿用源接口：{ id: 字典项值, text: 字典项名称, extend: 扩展项 }，同字典内按 sort 排序。
+ * 条目取自 AJ-Report 初始化 SQL 的 gaea_dict_item，同字典内按 sort 排序，形状为：{ id: 字典项值, text: 字典项名称, extend: 扩展项 }。
  */
 interface DictItem {
   id: string

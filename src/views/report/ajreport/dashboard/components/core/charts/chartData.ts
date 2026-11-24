@@ -1,8 +1,7 @@
 /**
  * 大屏组件的图表数据整形：把数据集接口返回的行数据，按 chartProperties（字段 → 用途）整理成各组件要的结构。
- * 从源 mixin 原样抽出（W3），都是不依赖组件实例的纯函数，函数体与原 mixin 方法一致，只把方法间的 this.xxx 调用改成直接调用。
- * T3：只导出入口 analysisChartsData（组件经 data/widgetData.ts 的 queryEchartsData 取数时调用），其余整形函数改为模块内函数；
- * 与组件同名或大小写不一致的 3 个改成同文件的 xxxChartFn 写法，setGroupBy 改为 groupRowsBy。按 chartType 分派的字符串是已存数据，不变。
+ * 都是不依赖组件实例的纯函数；只导出入口 analysisChartsData（组件经 data/widgetData.ts 的 queryEchartsData 取数时调用）。
+ * 按 chartType 分派的字符串是已存数据，不能改。
  */
 import { uniq } from 'lodash-es'
 import type { AjDashboardChartReqVO, AjDashboardDataRespVO } from '@/api/report/ajreport/dashboard'
@@ -12,7 +11,7 @@ type ChartProperties = Record<string, string>
 /** 数据集返回的一行 */
 type ChartRow = Record<string, any>
 
-// 解析不同图标的数据
+/** 按 chartType 解析不同图表的数据；未列出的类型（如表格，数据不转）原样返回 */
 export function analysisChartsData(
   params: Pick<AjDashboardChartReqVO, 'chartType' | 'chartProperties'>,
   data: AjDashboardDataRespVO
@@ -68,7 +67,8 @@ export function analysisChartsData(
     return data
   }
 }
-// 柱状图、折线图、柱线图
+
+/** 柱状图、折线图、柱线图 */
 function barOrLineChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: Record<string, unknown> = {};
   const xAxisList: unknown[] = [];
@@ -97,7 +97,8 @@ function barOrLineChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   analysisData["series"] = series;
   return analysisData;
 }
-//堆叠图
+
+/** 堆叠图 */
 function stackChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: Record<string, unknown> = {};
   const series: ChartRow[] = [];
@@ -129,7 +130,8 @@ function stackChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   analysisData["series"] = series;
   return analysisData;
 }
-// 饼图、漏斗图
+
+/** 饼图、漏斗图 */
 function piechartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: ChartRow[] = [];
   for (let i = 0; i < data.length; i++) {
@@ -146,6 +148,7 @@ function piechartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   }
   return analysisData;
 }
+
 function textChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: ChartRow[] = [];
   for (let i = 0; i < data.length; i++) {
@@ -161,6 +164,7 @@ function textChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   }
   return analysisData;
 }
+
 function calendarChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: ChartRow[] = [];
   for (let i = 0; i < data.length; i++) {
@@ -177,6 +181,7 @@ function calendarChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   }
   return analysisData;
 }
+
 function videoMonitorChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: ChartRow[] = [];
   for (let i = 0; i < data.length; i++) {
@@ -193,7 +198,8 @@ function videoMonitorChartFn(chartProperties: ChartProperties, data: ChartRow[])
   }
   return analysisData;
 }
-// 坐标系数据解析
+
+/** 坐标系数据解析 */
 function coordChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: Record<string, unknown> = {};
   const series: unknown[][] = [];
@@ -214,7 +220,8 @@ function coordChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   analysisData["series"] = series;
   return analysisData;
 }
-// 中国地图。路线图数据解析，适合source、target、value
+
+/** 中国地图。路线图数据解析，适合source、target、value */
 function linemapChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: ChartRow[] = [];
   for (let i = 0; i < data.length; i++) {
@@ -233,7 +240,8 @@ function linemapChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   }
   return analysisData;
 }
-// 雷达图
+
+/** 雷达图 */
 function radarChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: Record<string, unknown> = {};
   // 字段名
@@ -253,7 +261,8 @@ function radarChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   analysisData["value"] = data;
   return analysisData;
 }
-// 下拉框
+
+/** 下拉框 */
 function selectChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   let valueField;
   let labelField;
@@ -280,7 +289,8 @@ function selectChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   }
   return analysisData;
 }
-// 地图带经纬度数据解析
+
+/** 地图带经纬度数据解析 */
 function mapLLChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: ChartRow[] = [];
   for (let i = 0; i < data.length; i++) {
@@ -301,7 +311,8 @@ function mapLLChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   }
   return analysisData;
 }
-// 堆叠图多显示
+
+/** 堆叠图多显示 */
 function stackMoreShowFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: Record<string, unknown> = {};
   //全部字段字典值
@@ -339,6 +350,8 @@ function stackMoreShowFn(chartProperties: ChartProperties, data: ChartRow[]) {
   analysisData['series'] = dataValue;
   return analysisData;
 }
+
+/** 按字段值分组，返回分组后的行数组列表 */
 function groupRowsBy(array: ChartRow[], name: string) {
   const groups: Record<string, ChartRow[]> = {}
   array.forEach(function (o) {

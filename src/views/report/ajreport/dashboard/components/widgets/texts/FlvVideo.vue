@@ -1,22 +1,23 @@
-<!-- 移植自 AJ-Report components/FlvVideo.vue：flv.js 换成 mpegts.js（动态导入），sortedPlayers 的副作用挪到 watcher -->
 <template>
-  <div class="video-container" :class="`layout-${currentLayout}`" :style="styleObj">
+  <div class="relative h-full w-full flex flex-wrap bg-black" :style="styleObj">
     <div
       v-for="(player, index) in sortedPlayers"
       :key="player.videoId"
-      class="video-item"
+      class="relative box-border border border-[#333] border-solid"
       :style="getItemStyle(index)"
     >
       <video
         :ref="(el) => setVideoElement(player.videoId, el)"
-        class="video-element"
+        class="h-full w-full object-cover"
         :class="`video-${player.videoId}`"
         controls
         autoplay
         muted
       ></video>
-      <!-- <span class="video-title">通道_{{ (player.videoId + 1) }}</span> -->
-      <div v-if="player.src === ''" class="video-placeholder">
+      <div
+        v-if="player.src === ''"
+        class="absolute left-0 top-0 h-full w-full flex items-center justify-center bg-[#222] text-14px text-white"
+      >
         <svg
           t="1745889737159"
           class="icon"
@@ -39,7 +40,7 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：uncoss
+// TODO @AI：uncoss DONE：静态样式改成 UnoCSS 类，删除 scoped 样式；按布局覆盖格子宽高的 .layout-NxN 规则与 getItemStyle 的内联宽高重复，一并删除；.video-title 只用于注释掉的模板，删除
 defineOptions({ name: 'FlvVideo' })
 
 const props = defineProps({
@@ -73,13 +74,13 @@ const setVideoElement = (videoId, el) => {
   }
 }
 
-// 获取当前布局下的最大播放器数量
+/** 获取当前布局下的最大播放器数量 */
 const getMaxPlayerCount = () => {
   const [rows, cols] = currentLayout.value.split('x').map(Number)
   return rows * cols
 }
 
-// 根据indexs排序后的播放器数组（纯计算，不含副作用）
+/** 按 indexs 排序的播放位，不足的补空白占位（纯计算，副作用在 watcher 中） */
 const sortedPlayers = computed(() => {
   const maxCount = getMaxPlayerCount()
   const result: any[] = []
@@ -112,7 +113,7 @@ const sortedPlayers = computed(() => {
   return result
 })
 
-// 停止指定播放器
+/** 停止指定播放器 */
 const stopPlayer = (videoId) => {
   const player = players[videoId]
   if (player && player.flvPlayer) {
@@ -132,14 +133,14 @@ const stopPlayer = (videoId) => {
   }
 }
 
-// 停止所有播放器
+/** 停止所有播放器 */
 const stopAll = () => {
   Object.keys(players).forEach((videoId) => {
     stopPlayer(videoId)
   })
 }
 
-// 停止不在 ids 中的播放器
+/** 停止不在 ids 中的播放器 */
 const stopPlayersNotIn = (ids) => {
   Object.keys(players).forEach((videoId) => {
     if (!(ids || []).includes(Number(videoId))) {
@@ -148,7 +149,7 @@ const stopPlayersNotIn = (ids) => {
   })
 }
 
-// 更新布局
+/** 更新布局 */
 const updateLayout = () => {
   const count = Math.min(props.indexs.length, getMaxPlayerCount())
   let layout = '1x1'
@@ -160,7 +161,7 @@ const updateLayout = () => {
   currentLayout.value = layout
 }
 
-// 同步播放器状态
+/** 同步播放器状态 */
 const syncPlayers = (newIds, oldIds) => {
   if (timer) {
     clearTimeout(timer)
@@ -183,7 +184,7 @@ const syncPlayers = (newIds, oldIds) => {
   }, 0)
 }
 
-// 设置分屏布局
+/** 设置分屏布局，仅支持 1x1、2x2、3x3 */
 const setLayout = (layout) => {
   return new Promise<void>((resolve) => {
     const validLayouts = ['1x1', '2x2', '3x3']
@@ -202,7 +203,7 @@ const getFileExtension = (url) => {
   return match ? match[1].toLowerCase() : ''
 }
 
-// 确保 mpegts.js 已加载
+/** 确保 mpegts.js 已加载 */
 const ensureMpegts = async () => {
   if (!mpegts) {
     const mod: any = await import('mpegts.js')
@@ -211,7 +212,7 @@ const ensureMpegts = async () => {
   return mpegts
 }
 
-// 创建FLV播放器
+/** 创建FLV播放器 */
 const createPlayer = async (src, videoId) => {
   let lib
   try {
@@ -226,7 +227,6 @@ const createPlayer = async (src, videoId) => {
 
   const videoElement = videoElements.get(String(videoId)) || null
   if (!videoElement) {
-    // console.error(`Video element not found for videoId: ${videoId}`)
     return
   }
 
@@ -280,7 +280,7 @@ const createPlayer = async (src, videoId) => {
   }
 }
 
-// 开始预览指定视频
+/** 预览指定视频；同地址且已在播放时不重复创建 */
 const startPreview = (src, videoId) => {
   if (!src) {
     console.error('No video source provided')
@@ -300,12 +300,12 @@ const startPreview = (src, videoId) => {
   createPlayer(src, videoId)
 }
 
-// 停止所有视频播放
+/** 停止所有视频播放 */
 const stop = () => {
   stopAll()
 }
 
-// 获取视频项的样式
+/** 获取视频项的样式 */
 const getItemStyle = (index) => {
   const [rows, cols] = currentLayout.value.split('x').map(Number)
   const maxIndex = rows * cols - 1
@@ -323,7 +323,7 @@ const getItemStyle = (index) => {
 watch(
   () => props.indexs,
   (newIds, oldIds = []) => {
-    // 源 sortedPlayers 里的副作用：清理不在 indexs 中的播放器
+    // 清理不在 indexs 中的播放器
     stopPlayersNotIn(newIds)
     syncPlayers(newIds, oldIds)
   },
@@ -332,7 +332,7 @@ watch(
 
 onMounted(async () => {
   try {
-    // 动态导入 mpegts.js（flv.js 的维护版，接口兼容）
+    // 动态导入 mpegts.js（flv.js 的维护版，接口兼容），避免首屏加载
     const mod: any = await import('mpegts.js')
     if (isUnmounted) return
     mpegts = markRaw(mod.default || mod)
@@ -353,70 +353,6 @@ onBeforeUnmount(() => {
   stopAll()
 })
 
-// 给 widgetVideoMonitor 调用
+// 供 widgetVideoMonitor 调用
 defineExpose({ setLayout, startPreview, stop })
 </script>
-
-<style scoped>
-.video-container {
-  position: relative;
-  display: flex;
-  width: 100%;
-  height: 100%;
-  background-color: #000;
-  flex-wrap: wrap;
-}
-
-.video-item {
-  position: relative;
-  border: 1px solid #333;
-  box-sizing: border-box;
-}
-
-.video-element {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-
-  /* background-color: #000; */
-}
-
-.video-title {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  font-size: 14px;
-  font-weight: bold;
-  color: red;
-}
-
-.video-placeholder {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  width: 100%;
-  height: 100%;
-  font-size: 14px;
-  color: #fff;
-  background-color: #222;
-  align-items: center;
-  justify-content: center;
-}
-
-/* 不同布局下的样式 */
-.layout-1x1 .video-item {
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.layout-2x2 .video-item {
-  width: 50% !important;
-  height: 50% !important;
-}
-
-.layout-3x3 .video-item {
-  width: 33.33% !important;
-  height: 33.33% !important;
-}
-</style>

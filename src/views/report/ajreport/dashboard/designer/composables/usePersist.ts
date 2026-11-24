@@ -11,7 +11,6 @@ import { getToolByCode } from '@/views/report/ajreport/dashboard/designer/tools/
 /**
  * 设计器的取数和持久化：打开时取大屏详情并按 name 把保存的值填回组件配置，保存、预览、导出 ZIP、导入 ZIP。
  *
- * 由 W3 的 mixins/persist.js 改成组合式函数（V0），保存、导入、导出的请求和提示不变。
  * 首次取数由 index.vue 在有设计权限时调用 getData。
  */
 export const usePersist = (ctx: {
@@ -103,7 +102,7 @@ export const usePersist = (ctx: {
     })
   }
 
-  /** 大屏数据：填回大屏配置项，右侧面板切到大屏，返回大屏属性（缺省值同原版） */
+  /** 大屏数据：填回大屏配置项，右侧面板切到大屏，返回大屏属性（缺省值固定） */
   const initScreenData = (data) => {
     const optionScreen = getToolByCode('screen')!.options
     setConfigValue(data, optionScreen.setup)

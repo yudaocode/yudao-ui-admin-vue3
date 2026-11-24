@@ -1,5 +1,5 @@
 <template>
-  <div class="iframe-container" :style="containerStyle">
+  <div class="relative h-full w-full overflow-hidden" :style="containerStyle">
     <transition :name="transitionName">
       <iframe
         v-if="hasIframes"
@@ -9,16 +9,24 @@
         :src="processedUrl"
         width="100%"
         height="100%"
-        class="iframe"
+        class="absolute left-0 top-0 h-full w-full border-none"
       ></iframe>
     </transition>
 
-    <!-- 切换按钮，只在有多个iframe时显示 -->
-    <div v-if="hasMultipleUrls" class="iframe-switcher">
+    <!-- 有多个地址时显示切换圆点 -->
+    <div
+      v-if="hasMultipleUrls"
+      class="absolute bottom-10px left-1/2 z-10 flex gap-8px -translate-x-1/2"
+    >
       <div
         v-for="(iframe, index) in iframeUrls"
         :key="index"
-        :class="['switcher-dot', currentIframeIndex === index ? 'active' : '']"
+        class="h-10px w-10px cursor-pointer rounded-full transition-all duration-300"
+        :class="
+          currentIframeIndex === index
+            ? 'bg-white shadow-[0_0_5px_rgb(255_255_255/80%)]'
+            : 'bg-[rgb(255_255_255/50%)]'
+        "
         @click="switchToIframe(index)"
         :title="iframe.name || `地址${index + 1}`"
       >
@@ -28,7 +36,7 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：uncoss
+// TODO @AI：uncoss DONE：容器、iframe、切换圆点的静态样式改成 UnoCSS 类；过渡效果（fade / slide / zoom）由配置按名称切换，是 <transition> 的动态类名，保留在样式里
 import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data/widgetData'
 
 defineOptions({ name: 'WidgetIframe' })
@@ -72,7 +80,7 @@ const currentIframeUrl = computed(() => {
   }
   return iframeUrls.value[currentIframeIndex.value].url
 })
-// 根据选择的动画效果返回transition名称
+/** 按配置的动画效果取 transition 名称 */
 const transitionName = computed(() => {
   const effect = transStyle.value.transitionEffect
   if (!effect || effect === 'none') return ''
@@ -97,18 +105,18 @@ const toGetUrl = (url) => {
   return result
 }
 
-// 更新处理后的URL
+/** 更新处理后的URL */
 const updateUrl = () => {
   processedUrl.value = currentIframeUrl.value ? toGetUrl(currentIframeUrl.value) : ''
 }
 
-// 切换到指定的iframe
+/** 切换到指定的iframe */
 const switchToIframe = (index) => {
   if (index === currentIframeIndex.value || index >= iframeUrls.value.length) return
   currentIframeIndex.value = index
 }
 
-// 清除自动切换定时器
+/** 清除自动切换定时器 */
 const clearSwitchTimer = () => {
   if (switchTimer) {
     clearInterval(switchTimer)
@@ -116,7 +124,7 @@ const clearSwitchTimer = () => {
   }
 }
 
-// 设置自动切换
+/** 设置自动切换 */
 const setupAutoSwitch = () => {
   clearSwitchTimer()
   const interval = transStyle.value.autoSwitchInterval
@@ -155,48 +163,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-.iframe-container {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  border: none;
-}
-
-/* 切换指示器样式 */
-.iframe-switcher {
-  position: absolute;
-  bottom: 10px;
-  left: 50%;
-  z-index: 10;
-  display: flex;
-  transform: translateX(-50%);
-  gap: 8px;
-}
-
-.switcher-dot {
-  width: 10px;
-  height: 10px;
-  cursor: pointer;
-  background-color: rgb(255 255 255 / 50%);
-  border-radius: 50%;
-  transition: all 0.3s;
-}
-
-.switcher-dot.active {
-  background-color: #fff;
-  box-shadow: 0 0 5px rgb(255 255 255 / 80%);
-}
-
-/* 淡入淡出动画 */
+/* 切换效果：<transition> 按配置的 transitionEffect 使用下面其中一组类名 */
+/* 淡入淡出 */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.5s;
@@ -207,7 +175,7 @@ onBeforeUnmount(() => {
   opacity: 0;
 }
 
-/* 滑动动画 */
+/* 滑动 */
 .slide-enter-active,
 .slide-leave-active {
   transition: transform 0.5s;
@@ -221,7 +189,7 @@ onBeforeUnmount(() => {
   transform: translateX(-100%);
 }
 
-/* 缩放动画 */
+/* 缩放 */
 .zoom-enter-active,
 .zoom-leave-active {
   transition:

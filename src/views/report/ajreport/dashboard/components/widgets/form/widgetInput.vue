@@ -12,9 +12,8 @@ import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/compon
 
 /**
  * 输入框。
- * 源里的输入框用旧的 eventBus「eventParams」事件发 {field: 值, assChart}，但配置里没有 field/assChart，
- * 也没有任何组件监听，所以不能联动。这里改接现行的「组件联动」机制（同下拉框）：
- * 输入后按 change（回车或失去焦点）向配置的目标组件发 {value: 输入内容, label: 输入内容}，
+ *
+ * 走「组件联动」机制（同下拉框）：按 change（回车或失去焦点）向配置的目标组件发 {value: 输入内容, label: 输入内容}，
  * 目标组件按「参数映射」重新取数。
  */
 defineOptions({ name: 'WidgetInput' })

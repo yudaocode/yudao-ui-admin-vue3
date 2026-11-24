@@ -1,15 +1,15 @@
 <template>
   <div :style="styleObj">
-    <div :style="containerStyle" class="container">
-      <div :style="progressBarStyle" class="progress-bar">
-        <div :style="flowingLightStyle" class="flowing-light"></div>
+    <div :style="containerStyle" class="flex items-center justify-center">
+      <div :style="progressBarStyle">
+        <div :style="flowingLightStyle"></div>
       </div>
     </div>
   </div>
 </template>
 <script lang="ts" setup>
 // TODO @AI：优化代码；DONE：V2 改成 <script setup>，流光的底色、方向、角度、颜色、速度、旋转中心直接由配置计算（原来在挂载和配置变化时逐项拷贝），样式和动画不变
-// TODO @AI：uncoss
+// TODO @AI：uncoss DONE：.container 的居中布局改成 UnoCSS 类；.progress-bar 的宽高被内联样式覆盖、.flowling-light 拼错从未生效（流光样式全在内联里），一并删除；keyframes 要被内联 animation 按名称引用，保留为全局样式
 defineOptions({ name: 'widgetFlowLine' })
 
 const props = defineProps({
@@ -64,29 +64,7 @@ const flowingLightStyle = computed(() => {
 })
 </script>
 <style>
-/* 非 scoped：选择器限定在设计器/查看器根类下，keyframes 加 ajreport_ 前缀，避免影响宿主 */
-.aj-dashboard-designer .container,
-.aj-dashboard-viewer .container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: transparent;
-}
-
-.aj-dashboard-designer .progress-bar,
-.aj-dashboard-viewer .progress-bar {
-  width: 100%;
-  height: 100%;
-}
-
-.aj-dashboard-designer .flowling-light,
-.aj-dashboard-viewer .flowling-light {
-  height: 4px;
-  width: 80px;
-  background: linear-gradient(to right, transparent, #fff);
-  position: absolute;
-}
-
+/* 非 scoped：keyframes 要被内联 animation 按名称引用，加 ajreport_ 前缀避免影响宿主 */
 @keyframes ajreport_left_to_right {
   0% {
     left: -80px;

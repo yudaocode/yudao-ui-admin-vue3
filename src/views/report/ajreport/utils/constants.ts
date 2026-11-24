@@ -48,6 +48,9 @@ export const AJ_SHARE_VALID_DAYS_OPTIONS = [
   { label: '30天', value: AJ_SHARE_VALID_DAYS.DAY_30 }
 ]
 
+/** 分享链接已失效的错误码（后端 AJ_SHARE_LINK_INVALID）：令牌失效、分享撤销、过期统一返回 */
+export const AJ_SHARE_LINK_INVALID_CODE = '1003002191'
+
 /** 分享链接前缀，后端拼上分享编码 */
 export const getShareUrlPrefix = () => window.location.origin + '/report/aj/share-link/'
 

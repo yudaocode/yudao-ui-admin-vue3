@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 /*
  * @Descripttion: 折线堆叠图 json
  * @version:
@@ -26,14 +24,6 @@ export const widgetLineStack = {
         placeholder: '',
         value: '折线堆叠图',
       },
-/*      {
-        type: 'el-switch',
-        label: '竖展示',
-        name: 'verticalShow',
-        required: false,
-        placeholder: '',
-        value: false,
-      },*/
       {
         type: 'vue-color',
         label: '背景颜色',
@@ -672,14 +662,6 @@ export const widgetLineStack = {
               ],
               value: 'sans-serif'
             },
-            /*            {
-                          type: 'el-input-number',
-                          label: '数值间隔',
-                          name: 'textIntervalY',
-                          required: false,
-                          placeholder: '',
-                          value: 0
-                        },*/
             {
               type: 'el-switch',
               label: '缩放',

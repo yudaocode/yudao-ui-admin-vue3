@@ -3,7 +3,6 @@ import { nextTick, ref, shallowRef, type Ref } from 'vue'
 /**
  * 设计器画布上的选中：点选、Ctrl 多选、框选多选、多选后整体拖动，以及 widgets 整体替换后清掉选中。
  *
- * 由 W3 的 mixins/selection.js 改成组合式函数（V0），逻辑不变。
  * 画布上的组件实例来自 index.vue 的 v-for 模板引用（WidgetShell.vue），读它暴露的 value（位置）、setActive，以及 $el（根节点）。
  */
 export const useSelection = (ctx: {
@@ -35,21 +34,20 @@ export const useSelection = (ctx: {
   const widgetsClick = (event, index: number) => {
     //判断是否按住了Ctrl按钮，表示Ctrl多选
     let eventWidget: any = null
-    // Vue 3 没有 el.__vue__：在组件实例里按根元素找到被点击的组件；
-    // 从图层栏点击（currentTarget 不是组件根元素）或查不到时走 null 分支（解决图层栏点击组件定位问题）
+    // 按根元素在组件实例里找到被点击的组件；从图层栏点击（currentTarget 不是组件根元素）或查不到时为 null，走单选定位
     if (event && event.currentTarget) {
       eventWidget = widgetRefs.value.find((w) => w.$el === event.currentTarget) || null
     }
     if (eventWidget != null) {
       if (event.ctrlKey) {
-        //Ctrl左键选中或者取消选中
+        // Ctrl 左键选中或取消选中
         if (selectedWidgets.value.includes(eventWidget)) {
           selectedWidgets.value = selectedWidgets.value.filter((w) => w !== eventWidget)
           widgetRefs.value.forEach((w) => {
             if (eventWidget.value.widgetId === w.value.widgetId) {
               delayRun(() => {
                 widgetRefs.value[index].setActive(false)
-              }, 200) //设置超时，防止效果被覆盖
+              }, 200) // 延时设置，防止效果被覆盖
             }
           })
           return
@@ -58,7 +56,7 @@ export const useSelection = (ctx: {
         return
       }
       if (selectedWidgets.value.includes(eventWidget)) {
-        //右键点击菜单的时候 ， 批量拖拽的时候
+        // 右键菜单、批量拖拽时
         openMulDrag = true
         moveWidgets = {}
         for (let i = 0; i < widgetRefs.value.length; i++) {
@@ -78,7 +76,7 @@ export const useSelection = (ctx: {
   /** 单选：只激活这一个组件，右侧面板切到它 */
   const widgetsClickFocus = (index: number) => {
     selectedWidgets.value = [] //单选的时候需要清空
-    selectedWidgets.value.push(widgetRefs.value[index]) //确保第一个选中的组件添加到集合，不需要按住Ctrl键
+    selectedWidgets.value.push(widgetRefs.value[index]) // 保证单选的组件也在集合里，不需要按 Ctrl
     for (let i = 0; i < widgetRefs.value.length; i++) {
       widgetRefs.value[i].setActive(i == index)
     }
@@ -125,7 +123,7 @@ export const useSelection = (ctx: {
     openMulDrag = false
     selectFlag.value = true
     boxSelectFlag.value = false //框选标志
-    //鼠标位置
+    // 鼠标位置
     calculateMousePosition(event, true)
 
     if (rect.value != null) {
@@ -136,17 +134,17 @@ export const useSelection = (ctx: {
 
   /** 鼠标移动：画框选矩形，或多选后整体拖动 */
   const handleCanvasMouseMove = (event) => {
-    //测试的时候发现，每次点击组件，再次点击大屏的时候，偶尔会触发一次handleCanvasMouseMove,导致会生成rect，所以加了移动次数moveTimes 变量控制一下，只有移动多次的情况下，才能说明是框选多选
+    // 点击组件后再点击大屏时，偶尔会触发一次 mousemove 而误生成 rect，所以用 moveTimes 计数，移动多次才算框选
     if (selectFlag.value && selectedWidgets.value.length <= 1 && moveTimes >= 1) {
       if (rect.value === null) {
-        //这里说明一下，为啥不在handleCanvasMouseDown方法中创建，是因为
+        // 框选矩形在移动时才创建，不在 handleCanvasMouseDown 里创建：单纯点击也会触发 mousedown，提前创建会留下多余的 rect
         const div = document.createElement('div')
         div.style.cssText =
           'position:absolute; width:0px; height:0px; font-size:0px; margin:0px; border: 1px dashed #0099FF; background-color: #C3D5ED'
         div.id = 'selectedDiv'
         div.style.left = downX + 'px'
         div.style.top = downY + 'px'
-        // 以下几处不带 px 的赋值原样保留：浏览器会忽略（值为 0 时除外），不影响位置
+        // 下面不带 px 的赋值浏览器会忽略（值为 0 时除外），不影响位置
         div.style.left = String(downX)
         div.style.top = String(downY)
         rect.value = div
@@ -243,7 +241,7 @@ export const useSelection = (ctx: {
 
   /**
    * widgets 整体被换掉（导入、撤销、重做）后，原来的选中状态和右侧配置面板还指向旧对象：
-   * 面板仍显示旧组件的配置，改值会按旧下标写到换进来的新组件上（原版同样有这个问题）。统一回到大屏配置、清掉选中框
+   * 面板仍显示旧组件的配置，改值会按旧下标写到换进来的新组件上。统一回到大屏配置、清掉选中框
    */
   const resetSelectionAfterWidgetsReplaced = () => {
     selectedWidgets.value = []

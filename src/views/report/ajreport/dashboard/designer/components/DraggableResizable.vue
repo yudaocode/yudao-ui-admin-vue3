@@ -1,15 +1,15 @@
 <!--
- * @Descripttion: 替代 avue-draggable：可拖动、八向缩放的容器
+ * @Descripttion: 可拖动、八向缩放的组件容器（avue-draggable* 类名是设计器里定位组件外框的钩子）
  *   属性：index、mask、scale、readonly、resize、disabled、lock、step、zIndex、left、top、width、height
  *   事件：focus、blur、move、over、out（载荷 { index, width, height, left, top }，move 为 { index, left, top } 增量）
  *   对外方法（defineExpose）：setActive(bool)
  *   插槽：default（内容）、menu（带 zIndex、index 的作用域）
- *   行为对齐 @smallwei/avue 的 draggable：按 step 吸附缩放比例；激活态虚线边框、左上角坐标提示和八个缩放手柄；
+ *   按 step 吸附缩放比例；激活态虚线边框、左上角坐标提示和八个缩放手柄；
  *   禁用态移除遮罩；激活后可用方向键微调（需隐藏输入框拿到焦点）。
 -->
 <template>
   <div
-    class="avue-draggable"
+    class="avue-draggable absolute cursor-move select-none p-0 [-webkit-tap-highlight-color:transparent]"
     :class="{
       'avue-draggable-active': (active || overActive) && !readonly,
       'avue-draggable-move': moveActive,
@@ -23,35 +23,51 @@
     <input
       ref="inputRef"
       v-model="value"
-      class="avue-draggable-focus"
+      class="avue-draggable-focus left-0 top-0 -z-1024 !absolute opacity-0"
       autocomplete="off"
       @focus="focused = true"
       @blur="focused = false"
     />
     <div ref="wrapperRef" class="avue-draggable-wrapper">
       <template v-if="(active || overActive || moveActive) && !readonly">
-        <div class="avue-draggable-line avue-draggable-line-left" :style="styleLineName"></div>
-        <div class="avue-draggable-line avue-draggable-line-top" :style="styleLineName"></div>
-        <div class="avue-draggable-line avue-draggable-line-label" :style="styleLabelName">
+        <div
+          class="avue-draggable-line avue-draggable-line-left absolute top-0 h-0 w-10000px border-t border-t-[#09f] border-t-dashed -translate-x-full"
+          :style="styleLineName"
+        ></div>
+        <div
+          class="avue-draggable-line avue-draggable-line-top absolute left-0 h-10000px w-0 border-l border-l-[#09f] border-l-dashed -translate-y-full"
+          :style="styleLineName"
+        ></div>
+        <div
+          class="avue-draggable-line avue-draggable-line-label absolute -left-8px -top-5px cursor-move whitespace-nowrap p-5px text-18px text-[#09f] -translate-x-full -translate-y-full"
+          :style="styleLabelName"
+        >
           {{ baseLeft }},{{ baseTop }}
         </div>
       </template>
       <template v-for="(item, rangeIndex) in rangeList" :key="rangeIndex">
         <div
           v-if="!readonly && active"
-          class="avue-draggable-range"
+          class="avue-draggable-range absolute z-9999 h-10px w-10px rounded-full bg-[#09f]"
           :class="'avue-draggable-range-' + item.classname"
           :style="[styleRangeName, getRangeStyle(item.classname)]"
           @mousedown.stop="rangeMove($event, item.classname)"
         ></div>
       </template>
-      <div v-show="active || overActive" class="avue-draggable-menu" :style="styleMenuName">
+      <div
+        v-show="active || overActive"
+        class="avue-draggable-menu absolute left-0 top-0 z-9999 cursor-pointer bg-[#409eff] text-25px text-white"
+        :style="styleMenuName"
+      >
         <slot name="menu" :z-index="zIndex" :index="index"></slot>
       </div>
       <div ref="itemRef" class="avue-draggable-item">
         <slot></slot>
       </div>
-      <div v-if="!disabled && mask" class="avue-draggable-mask"></div>
+      <div
+        v-if="!disabled && mask"
+        class="avue-draggable-mask absolute inset-0 z-1 h-full w-full border-0"
+      ></div>
     </div>
   </div>
 </template>
@@ -179,30 +195,35 @@ watch(active, (val) => {
     unbindKeydown()
   }
 })
+
 watch(
   () => props.width,
   (val) => {
     baseWidth.value = getFixed(val) || (children && children.offsetWidth) || 0
   }
 )
+
 watch(
   () => props.height,
   (val) => {
     baseHeight.value = getFixed(val) || (children && children.offsetHeight) || 0
   }
 )
+
 watch(
   () => props.left,
   (val) => {
     baseLeft.value = getFixed(val)
   }
 )
+
 watch(
   () => props.top,
   (val) => {
     baseTop.value = getFixed(val)
   }
 )
+
 watch(baseWidth, (val) => {
   if (wrapperRef.value) {
     wrapperRef.value.style.width = setPx(val)
@@ -211,6 +232,7 @@ watch(baseWidth, (val) => {
     children.style.width = setPx(val)
   }
 })
+
 watch(baseHeight, (val) => {
   if (wrapperRef.value) {
     wrapperRef.value.style.height = setPx(val)
@@ -219,10 +241,12 @@ watch(baseHeight, (val) => {
     children.style.height = setPx(val)
   }
 })
+
 watch(baseLeft, (n, o) => {
   if (first) return
   setMove(n - o, 0)
 })
+
 watch(baseTop, (n, o) => {
   if (first) return
   setMove(0, n - o)
@@ -231,11 +255,13 @@ watch(baseTop, (n, o) => {
 onMounted(() => {
   init()
 })
+
 onBeforeUnmount(() => {
   removeDocumentListeners()
   unbindKeydown()
 })
 
+/** 初始化：记下内容区的第一个子元素（缩放时同步它的宽高）和初始位置、尺寸 */
 const init = () => {
   // 内容区的第一个子元素：缩放时同步它的宽高
   const item = itemRef.value!
@@ -249,6 +275,8 @@ const init = () => {
     first = false
   })
 }
+
+/** 发出位移增量 */
 const setMove = (left: number, top: number) => {
   emit('move', {
     index: props.index,
@@ -256,6 +284,8 @@ const setMove = (left: number, top: number) => {
     top
   })
 }
+
+/** 缩放手柄的偏移，随设计台缩放比例变化 */
 const getRangeStyle = (position: string) => {
   const calc = (10 * scaleVal.value) / 2
   const result: Record<string, string> = {}
@@ -264,10 +294,13 @@ const getRangeStyle = (position: string) => {
   })
   return result
 }
+
+/** 设置激活状态：父组件选中、取消选中时调用 */
 const setActive = (val: boolean) => {
   active.value = val
 }
-// 八向缩放：按 step 吸附（step 为设计台缩放比例的倒数）
+
+/** 八向缩放：按 step 吸附（step 为设计台缩放比例的倒数） */
 const rangeMove = (e: MouseEvent, position: string) => {
   if (props.disabled || props.lock) return
   // 移动的方向
@@ -338,16 +371,19 @@ const rangeMove = (e: MouseEvent, position: string) => {
   })
   handleClear()
 }
+
 const handleOut = () => {
   overActive.value = false
   emit('out', getPayload())
 }
+
 const handleOver = () => {
   if (props.disabled) return
   overActive.value = true
   emit('over', getPayload())
 }
-// 拖动
+
+/** 拖动：按 step 换算位移 */
 const handleMove = (e: MouseEvent) => {
   if (props.disabled || props.lock) return
   setTimeout(() => {
@@ -367,12 +403,15 @@ const handleMove = (e: MouseEvent) => {
   })
   handleClear()
 }
-// 在 document 上登记 mousemove（同一时刻只有一个，与源的 document.onmousemove 一致）
+
+/** 在 document 上登记 mousemove，同一时刻只保留一个 */
 const setDocumentMove = (handler: (ev: MouseEvent) => void) => {
   removeDocumentListeners()
   docMove = handler
   document.addEventListener('mousemove', docMove)
 }
+
+/** 鼠标松开时移除 document 上的监听，结束拖动或缩放 */
 const handleClear = () => {
   docUp = () => {
     removeDocumentListeners()
@@ -380,6 +419,7 @@ const handleClear = () => {
   }
   document.addEventListener('mouseup', docUp)
 }
+
 const removeDocumentListeners = () => {
   if (docMove) {
     document.removeEventListener('mousemove', docMove)
@@ -390,7 +430,8 @@ const removeDocumentListeners = () => {
     docUp = null
   }
 }
-// 激活后用方向键微调位置
+
+/** 激活后用方向键微调位置；隐藏输入框拿到焦点时才响应 */
 const bindKeydown = () => {
   unbindKeydown()
   docKeydown = (event) => {
@@ -414,12 +455,14 @@ const bindKeydown = () => {
   }
   document.addEventListener('keydown', docKeydown)
 }
+
 const unbindKeydown = () => {
   if (docKeydown) {
     document.removeEventListener('keydown', docKeydown)
     docKeydown = null
   }
 }
+
 const getPayload = (): DraggablePayload => ({
   index: props.index,
   width: baseWidth.value,
@@ -427,10 +470,14 @@ const getPayload = (): DraggablePayload => ({
   left: baseLeft.value,
   top: baseTop.value
 })
+
+/** 开始拖动或缩放：通知父组件 focus */
 const handleMouseDown = () => {
   moveActive.value = true
   emit('focus', getPayload())
 }
+
+/** 结束拖动或缩放：通知父组件 blur */
 const handleMouseUp = () => {
   moveActive.value = false
   rangeActive.value = false
@@ -438,36 +485,10 @@ const handleMouseUp = () => {
 }
 
 defineExpose({ setActive })
-// TODO @AI：unocss？
-// TODO @AI：方法之间，是不是缺少空行？
 </script>
 
 <style scoped lang="scss">
-.avue-draggable {
-  position: absolute;
-  padding: 0;
-  cursor: move;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.avue-draggable-focus {
-  position: absolute !important;
-  top: 0;
-  left: 0;
-  z-index: -1024;
-  opacity: 0;
-}
-
-.avue-draggable-mask {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
+/* 状态类（激活、拖动、禁用）和按方向拼出的缩放手柄类 */
 .avue-draggable-active {
   cursor: move;
   background-color: rgb(115 170 229 / 50%);
@@ -481,56 +502,6 @@ defineExpose({ setActive })
 
 .avue-draggable-click {
   cursor: pointer;
-}
-
-.avue-draggable-line-left {
-  position: absolute;
-  top: 0;
-  width: 10000px;
-  height: 0;
-  border-top: 1px dashed #09f;
-  transform: translateX(-100%);
-}
-
-.avue-draggable-line-top {
-  position: absolute;
-  left: 0;
-  width: 0;
-  height: 10000px;
-  border-left: 1px dashed #09f;
-  transform: translateY(-100%);
-}
-
-.avue-draggable-line-label {
-  position: absolute;
-  top: -5px;
-  left: -8px;
-  padding: 5px;
-  font-size: 18px;
-  color: #09f;
-  white-space: nowrap;
-  cursor: move;
-  transform: translate(-100%, -100%);
-}
-
-.avue-draggable-menu {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 9999;
-  font-size: 25px;
-  color: #fff;
-  cursor: pointer;
-  background-color: #409eff;
-}
-
-.avue-draggable-range {
-  position: absolute;
-  z-index: 9999;
-  width: 10px;
-  height: 10px;
-  background-color: #09f;
-  border-radius: 100%;
 }
 
 .avue-draggable-range-left,

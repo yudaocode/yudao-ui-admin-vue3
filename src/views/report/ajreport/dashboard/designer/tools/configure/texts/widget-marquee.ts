@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 /*
  * @Descripttion: 滚动文件json
  * @version:
@@ -88,14 +86,6 @@ export const widgetMarquee = {
         ],
         value: 'normal'
       },
-      /*        {
-                type: 'el-input-number',
-                label: '滚动速度',
-                name: 'jScrollPane',
-                //required: false,
-                placeholder: '',
-                value: '50',
-              }*/
     ],
     // 数据
     data: [

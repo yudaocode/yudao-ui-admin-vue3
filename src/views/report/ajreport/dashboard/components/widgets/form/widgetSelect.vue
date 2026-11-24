@@ -68,7 +68,7 @@ const change = (_val, item) => {
   emitLinkage(item) // 联动-源组件逻辑
 }
 
-/** 联动目标：按源组件传来的参数重新取选项（原版下拉框没有这个方法，被配成联动目标时会报错） */
+/** 联动目标：按源组件传来的参数重新取选项 */
 function setOptionsData(e, paramsConfig) {
   const data = optionsData.value
   if (data.dataType === 'staticData') return

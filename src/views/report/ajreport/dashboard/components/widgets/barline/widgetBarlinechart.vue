@@ -112,7 +112,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 修改图表 options 属性 */
 function editorOptions() {
   setOptionsTitle()
   setOptionsX()
@@ -126,7 +126,7 @@ function editorOptions() {
   setOptionsColor()
 }
 
-// 标题修改
+/** 标题修改 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -154,7 +154,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// X轴设置
+/** X轴设置 */
 function setOptionsX() {
   const optionsSetup = props.value!.setup
   const xAxis = {
@@ -217,7 +217,7 @@ function setOptionsX() {
   options.value.xAxis = xAxis
 }
 
-// Y轴设置
+/** Y轴设置 */
 function setOptionsY() {
   const optionsSetup = props.value!.setup
   const yAxis = [
@@ -340,7 +340,7 @@ function setOptionsY() {
   options.value.yAxis = yAxis
 }
 
-// 折线设置 数值设置
+/** 折线设置 数值设置 */
 function setOptionsLine() {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -379,7 +379,7 @@ function setOptionsLine() {
   options.value.series = series
 }
 
-// 柱体设置 数值设置
+/** 柱体设置 数值设置 */
 function setOptionsBar() {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -415,7 +415,7 @@ function setOptionsBar() {
   options.value.series = series
 }
 
-// tooltip 设置
+/** tooltip 设置 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -438,7 +438,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-// 边距设置
+/** 边距设置 */
 function setOptionsMargin() {
   const optionsSetup = props.value!.setup
   const grid = {
@@ -456,10 +456,8 @@ function setOptionsLegend() {
   const legend = {
     show: optionsSetup.isShowLegend,
     left: optionsSetup.lateralPosition,
-    //right: optionsSetup.lateralPosition,
     // 老数据没保存纵向位置时按配置项默认值「顶部」：设计器面板对缺的字段同样显示顶部（ECharts 6 不写时默认放底部）
     top: optionsSetup.longitudinalPosition || 'top',
-    //bottom: optionsSetup.longitudinalPosition,
     orient: optionsSetup.layoutFront,
     textStyle: {
       color: optionsSetup.legendColor,
@@ -474,7 +472,7 @@ function setOptionsLegend() {
   options.value.legend = legend
 }
 
-// 图例名称设置
+/** 图例名称设置 */
 function setOptionsLegendName(name) {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -486,7 +484,7 @@ function setOptionsLegendName(name) {
     }
     options.value.legend['data'] = name
   } else {
-    // 名称个数多于系列数时（原版此处读 undefined 抛 TypeError，宿主开发模式下会卡住后续更新），多出的名称忽略
+    // 名称个数多于系列数时多出的名称忽略
     const arr = legendName.split('|').slice(0, series.length)
     for (let i = 0; i < arr.length; i++) {
       series[i].name = arr[i]
@@ -495,7 +493,7 @@ function setOptionsLegendName(name) {
   }
 }
 
-// 图例颜色修改
+/** 图例颜色修改 */
 function setOptionsColor() {
   const optionsSetup = props.value!.setup
   const customColor = optionsSetup.customColor
@@ -508,7 +506,7 @@ function setOptionsColor() {
   options.value = Object.assign({}, options.value)
 }
 
-// 数据处理
+/** 数据处理 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）

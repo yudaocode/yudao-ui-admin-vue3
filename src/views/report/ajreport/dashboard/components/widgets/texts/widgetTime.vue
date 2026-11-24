@@ -95,7 +95,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  // 源代码 setInterval 从不清理，卸载时清除
+  // 卸载时清除定时器
   if (timer) clearInterval(timer)
   timer = null
 })

@@ -240,7 +240,7 @@ async function editorOptions() {
   mapReady.value = true
 }
 
-// 标题设置
+/** 标题设置 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -268,7 +268,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// 地图设置
+/** 地图设置 */
 function setOptionsGeo() {
   const optionsSetup = props.value!.setup
   const geo = {
@@ -346,7 +346,7 @@ function setOptionsGeo() {
   options.value.geo = geo
 }
 
-// 起点设置
+/** 起点设置 */
 function setOptionsSource() {
   const optionsSetup = props.value!.setup
   const series = options.value.series[2]
@@ -369,7 +369,7 @@ function setOptionsSource() {
   series.itemStyle = itemStyle
 }
 
-// 终点设置
+/** 终点设置 */
 function setOptionsTarget() {
   const optionsSetup = props.value!.setup
   const series = options.value.series[3]
@@ -392,7 +392,7 @@ function setOptionsTarget() {
   series.itemStyle = itemStyle
 }
 
-// 图标设置
+/** 图标设置 */
 function setOptionsSymbol() {
   const optionsSetup = props.value!.setup
   const series = options.value.series[1]
@@ -427,7 +427,7 @@ function setPeriod(optionsSetup) {
   return period
 }
 
-// 线设置
+/** 线设置 */
 function setOptionsLine() {
   const optionsSetup = props.value!.setup
   const series = options.value.series[1]
@@ -443,7 +443,7 @@ function setOptionsLine() {
   series['lineStyle'] = lineStyle
 }
 
-// tooltip 设置
+/** tooltip 设置 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -472,7 +472,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-//数据解析
+/** 数据解析；也是联动目标收到消息时的处理 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）

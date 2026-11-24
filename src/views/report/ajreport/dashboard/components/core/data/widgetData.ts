@@ -1,18 +1,12 @@
 /**
- * 源全局 mixin（AJU/mixins/common.js、queryform.js）里大屏设计器用到的部分。
- * 方法体由 output/ajreport-p1/tools/gen-widget-mixin.mjs 从源文件按方法名抽取，仅做：
- * 去掉调试 console.log、`toString.call` 改 `Object.prototype.toString.call`。
- * 通用工具已收敛（R4）：深拷贝用 lodash-es 的 cloneDeep，类型判断用 @/utils/is 或 Array.isArray，
- * 无人调用的方法已删。W3：图表数据整形抽成 charts/chartData.ts 的纯函数；设计器入口用的 bodyWidth、bodyHeight、
- * getDomTopLeftById 挪回设计器。V1：取数和 objToOne 改成本文件导出的纯函数。
- * T3：由 widgetMixin.js 改名为 data/widgetData.ts，删掉已无组件混入的默认导出（styleObj、allComponentLinkage 由
- * widgets/useWidget.ts 提供）；只导出组件取数 queryEchartsData（含 URL 参数并入）和 objToOne。
+ * 大屏组件的取数与配置展平：导出组件取数 queryEchartsData（含 URL 参数并入）和 objToOne。
+ * 图表数据整形在 charts/chartData.ts，styleObj、allComponentLinkage 由 widgets/useWidget.ts 提供。
  */
 // TODO @AI：这个需要优化下么？感觉是一系列 utils？？？抽到 aj utils 里？DONE：通用工具改用 lodash-es（cloneDeep、uniq）、@/utils/is（isEmpty、isObject）和 Array.isArray，调用方直接引入；无人调用的 parseString、isBlank、mergeObject、url 编解码等已删。剩下的取数、图表数据转换、objToOne、setGroupBy 是大屏私有逻辑，不上移成公共 utils；图表数据转换（含 setGroupBy）已在 W3 抽成同目录 chartData.js 的纯函数
 import { cloneDeep } from 'lodash-es'
 import type { LocationQuery } from 'vue-router'
 import type { AjDashboardChartReqVO, AjDashboardDataRespVO } from '@/api/report/ajreport/dashboard'
-import { getDashboardData } from '@/views/report/ajreport/dashboard/components/core/data/api'
+import { getDashboardData } from '@/views/report/ajreport/dashboard/components/core/data/shareAccess'
 import { analysisChartsData } from '@/views/report/ajreport/dashboard/components/core/charts/chartData'
 
 /** 图表数据整形后的结果：结构由 chartType 决定，各组件按自己的类型读取 */

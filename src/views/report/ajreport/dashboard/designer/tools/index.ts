@@ -20,7 +20,7 @@ interface WidgetToolGroup {
 
 /**
  * 按 type 分组，组的顺序和组内顺序都按定义清单里第一次出现的先后；
- * 同时把每个组件定义的 widgetId 置为空串（原样保留的副作用）
+ * 同时把每个组件定义的 widgetId 置为空串（有副作用）
  */
 const groupToolsByType = (tools: WidgetTool[]): WidgetToolGroup[] => {
   const groups: WidgetToolGroup[] = []

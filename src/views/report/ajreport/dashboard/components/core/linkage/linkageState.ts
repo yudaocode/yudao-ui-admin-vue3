@@ -1,8 +1,8 @@
 /**
- * 大屏组件之间的联动配置：替代源 store/modules/designer.js（Vuex 模块）。
- * linkageState.allComponentLinkage 为响应式；查看器加载大屏时按组件逐个 setComponentLinkage，设计器、查看器卸载时 resetLinkage。
+ * 大屏组件联动的运行时状态：只是内存里的 Vue reactive，不持久化。
+ * 联动配置随各组件的 setup.componentLinkage 保存在大屏数据里；查看器加载大屏时逐个组件登记到这里，设计器、查看器卸载时清空。
  */
-// TODO @AI：需要优化下代码么？DONE：T3 改为 TS，Vuex 式的 designerStore.commit('SET_ALL_COMPONENT_LINKAGE') / reset() 换成普通的 linkageState、setComponentLinkage、resetLinkage；切分 widgetValue、异常兜底、按下标写入的逻辑原样保留
+// TODO @AI：需要优化下代码么？DONE：T3 改为 TS，Vuex 式的 designerStore.commit('SET_ALL_COMPONENT_LINKAGE') / reset() 换成普通的 linkageState、setComponentLinkage、resetLinkage；切分 widgetValue、异常兜底、按下标写入的逻辑原样保留；R7 由 store.ts 改名为 linkageState.ts（没有持久化，叫 store 容易误解）
 import { reactive } from 'vue'
 
 /** 联动参数映射：源组件的 originKey -> 目标组件取数参数的 targetKey（组件 setup.componentLinkage 里保存的结构） */

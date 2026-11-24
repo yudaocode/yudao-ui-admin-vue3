@@ -62,7 +62,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   setOptionsTitle()
   setOptionsWordCloud()
@@ -128,7 +128,7 @@ function setOptionsWordCloud() {
       }
     }
   }
-  // 原版拼好词云系列后没有赋给 options（字号范围、旋转范围、字重配置都不生效），这里照旧不赋值
+  // 拼好的词云系列不赋给 options，字号范围、旋转范围、字重配置因此不生效
   return series
 }
 

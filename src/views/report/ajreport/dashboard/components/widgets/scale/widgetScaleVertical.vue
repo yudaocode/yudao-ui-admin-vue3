@@ -26,8 +26,8 @@ const props = defineProps({
 const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDynamicData } =
   useWidget(props, { setOptionsData })
 
-// 刻度数组和最大刻度：原版写在模块顶层，同一页面上的刻度尺共用（后渲染的会改掉先渲染那个格式化函数里读到的 max），
-// 这里改成每个实例各自持有；options 初始化就要读，所以放在它前面。原版的 let min 没有用到，未保留
+// 刻度数组和最大刻度：每个实例各自持有，同页多个刻度尺不能共用（否则后渲染的会改掉先渲染的格式化函数读到的 max）；
+// options 初始化就要读，所以放在它前面
 let scale: any[] = []
 let max
 const options = ref<any>({
@@ -197,7 +197,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   setOptionsTitle()
   setOptionsMaxScale()

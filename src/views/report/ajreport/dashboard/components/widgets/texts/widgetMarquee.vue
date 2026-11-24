@@ -47,7 +47,7 @@ const styleColor = computed(() => ({
   left: transStyle.value.left + 'px',
   top: transStyle.value.top + 'px',
   right: transStyle.value.right + 'px',
-  // 模板读 direction，但配置里没有这一项（源同样取不到），保持 undefined，即 marquee 默认的向左滚动
+  // 模板读 direction，但配置里没有这一项，保持 undefined，即 marquee 默认的向左滚动
   direction: undefined,
   marqueeSet: transStyle.value.marqueeSet,
   styleColor: transStyle.value.marqueeQuit

@@ -34,7 +34,6 @@ const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDyna
 
 const options = ref<any>({
   title: {
-    //text: '柱状对比图',
     x: 'center',
     textStyle: {
       color: '#ffffff'
@@ -75,8 +74,6 @@ const options = ref<any>({
       color: '#fff',
       textAlign: 'center'
     }
-    //itemGap:80,
-    //itemWidth: 0
   },
   xAxis: [
     {
@@ -259,7 +256,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 修改图表 options 属性 */
 function editorOptions() {
   setOptionsTitle()
   setOptionsXLeft()
@@ -273,7 +270,7 @@ function editorOptions() {
   setOptionsData()
 }
 
-// 标题修改
+/** 标题修改 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -301,7 +298,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// 左X轴设置
+/** 左X轴设置 */
 function setOptionsXLeft() {
   const optionsSetup = props.value!.setup
   const xAxisLeft = {
@@ -314,7 +311,6 @@ function setOptionsXLeft() {
     axisLabel: {
       // x轴
       show: optionsSetup.isShowAxisLabelXLeft,
-      //interval: optionsSetup.textIntervalXLeft,
       textStyle: {
         color: optionsSetup.textColorXLeft,
         fontSize: optionsSetup.textFontSizeXLeft,
@@ -352,7 +348,7 @@ function setOptionsXLeft() {
   options.value.xAxis[0] = xAxisLeft
 }
 
-// 右X轴设置
+/** 右X轴设置 */
 function setOptionsXRight() {
   const optionsSetup = props.value!.setup
   const xAxisRight = {
@@ -401,7 +397,7 @@ function setOptionsXRight() {
   options.value.xAxis[2] = xAxisRight
 }
 
-// Y轴设置
+/** Y轴设置 */
 function setOptionsY() {
   const optionsSetup = props.value!.setup
   const yAxis = {
@@ -432,7 +428,7 @@ function setOptionsY() {
   options.value.yAxis[1] = yAxis
 }
 
-// 数值设定、柱体设置
+/** 数值设定、柱体设置 */
 function setOptionsTop() {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -482,7 +478,7 @@ function setOptionsTop() {
   options.value.series = series
 }
 
-// tooltip 提示语设置
+/** tooltip 提示语设置 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -505,7 +501,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-// 边距设置
+/** 边距设置 */
 function setOptionsGrid() {
   const optionsSetup = props.value!.setup
   const grid = [
@@ -543,16 +539,14 @@ function setOptionsGrid() {
   options.value.grid = grid
 }
 
-// 图例操作
+/** 图例操作 */
 function setOptionsLegend() {
   const optionsSetup = props.value!.setup
   const legend = {
     show: optionsSetup.isShowLegend,
     left: optionsSetup.lateralPosition,
-    //right: optionsSetup.lateralPosition,
     // 老数据没保存纵向位置时按配置项默认值「顶部」：设计器面板对缺的字段同样显示顶部（ECharts 6 不写时默认放底部）
     top: optionsSetup.longitudinalPosition || 'top',
-    //bottom: optionsSetup.longitudinalPosition,
     orient: optionsSetup.layoutFront,
     textStyle: {
       color: optionsSetup.legendColor,
@@ -567,7 +561,7 @@ function setOptionsLegend() {
   options.value.legend = legend
 }
 
-// 图例名称设置
+/** 图例名称设置 */
 function setOptionsLegendName(name) {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -579,7 +573,7 @@ function setOptionsLegendName(name) {
     }
     options.value.legend['data'] = name
   } else {
-    // 名称个数多于系列数时（原版此处读 undefined 抛 TypeError，宿主开发模式下会卡住后续更新），多出的名称忽略
+    // 名称个数多于系列数时多出的名称忽略
     const arr = legendName.split('|').slice(0, series.length)
     for (let i = 0; i < arr.length; i++) {
       series[i].name = arr[i]
@@ -588,7 +582,7 @@ function setOptionsLegendName(name) {
   }
 }
 
-// 颜色修改、圆角修改
+/** 颜色修改、圆角修改 */
 function setOptionsColor() {
   const optionsSetup = props.value!.setup
   const customColor = optionsSetup.customColor
@@ -615,7 +609,7 @@ function setOptionsColor() {
   options.value.series[1].itemStyle = itemStyleRight
 }
 
-// 数据解析
+/** 数据解析 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
@@ -628,7 +622,7 @@ function setOptionsData(e?, paramsConfig?) {
       )
 }
 
-//去重
+/** 去重 */
 function setUnique(arr) {
   let newArr: any[] = []
   arr.forEach((item) => {
@@ -637,7 +631,7 @@ function setUnique(arr) {
   return newArr
 }
 
-//静态数据
+/** 静态数据 */
 function staticDataFn(val) {
   //数据
   let xAxisList: any[] = []
@@ -676,7 +670,7 @@ function staticDataFn(val) {
   setOptionsLegendName(legendName)
 }
 
-// 动态数据
+/** 动态数据 */
 function renderingFn(_optionsSetup, val) {
   const legendName: any[] = []
   options.value.yAxis[1]['data'] = val.xAxis

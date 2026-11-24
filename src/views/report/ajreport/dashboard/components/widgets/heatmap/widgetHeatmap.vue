@@ -110,7 +110,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   setOptionsTitle()
   setOptionsX()
@@ -245,7 +245,6 @@ function setOptionsY() {
       show: optionsSetup.isShowAxisLabelY,
       // 文字角度
       rotate: optionsSetup.textAngleY,
-      //interval: optionsSetup.textIntervalY,
       textStyle: {
         // 坐标文字颜色
         color: optionsSetup.textColorY,
@@ -280,7 +279,7 @@ function setOptionsY() {
   options.value.yAxis = yAxis
 }
 
-// 数值设定
+/** 数值设定 */
 function setOptionsSeries() {
   const optionsSetup = props.value!.setup
   const label = {
@@ -377,7 +376,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
-//去重
+/** 去重 */
 function setUnique(arr) {
   let newArr: any[] = []
   arr.forEach((item) => {

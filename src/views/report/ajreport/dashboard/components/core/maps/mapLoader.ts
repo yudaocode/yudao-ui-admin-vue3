@@ -13,7 +13,7 @@ const CHINA = 'china'
 const loadHostChina = () =>
   import('@/assets/map/json/china.json').then((m) => m.default as unknown as MapData)
 
-// 源 mapName 选项取值（world、中文省名） -> 本目录下的文件名（不含 .json）
+// mapName 配置项取值（world、中文省名） -> 本目录下的文件名（不含 .json）
 const MAP_FILES: Record<string, string> = {
   world: 'world',
   安徽: 'province/anhui',
@@ -67,7 +67,7 @@ export function mapName(name: string): string {
 
 /**
  * 确保地图已注册，返回注册名。
- * @param name 源 mapName 选项取值，如 'world'、'china'、'安徽'
+ * @param name mapName 配置项取值，如 'world'、'china'、'安徽'
  */
 export async function loadMap(name: string): Promise<string> {
   const registered = mapName(name)

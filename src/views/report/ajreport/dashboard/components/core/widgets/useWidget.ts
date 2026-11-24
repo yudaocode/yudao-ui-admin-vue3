@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, watch, type PropType, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import type { ECharts } from 'echarts'
 import type { AjDashboardChartReqVO } from '@/api/report/ajreport/dashboard'
-import { linkageState, type ComponentLinkage, type LinkageParam } from '../linkage/store'
+import { linkageState, type ComponentLinkage, type LinkageParam } from '../linkage/linkageState'
 import { objToOne, queryEchartsData as queryData } from '../data/widgetData'
 import {
   listenLinkageMessage,
@@ -13,7 +13,7 @@ import {
 } from '../linkage/linkageLogic'
 
 /**
- * 大屏渲染组件的公共骨架：源 mixin 的组合式后继（V1 起；T3 起渲染组件全部经这里，取数和 objToOne 来自 data/widgetData.ts）。
+ * 大屏渲染组件的公共骨架（取数和 objToOne 来自 data/widgetData.ts）。
  *
  * 提供：拆开的 value（optionsSetup、optionsData、optionsStyle）、外层容器样式、全部联动配置、取数、
  * 动态数据的定时刷新（卸载时清理），以及联动源（含图表点击）、联动目标的注册。
@@ -33,7 +33,7 @@ export const widgetProps = {
 }
 
 export const useWidget = (
-  // 文本、表格等只作联动目标的组件原本就没有 widgetIndex 属性（只有联动源用到它），这里按可选接收
+  // 文本、表格等只作联动目标的组件没有 widgetIndex 属性（只有联动源用到它），按可选接收
   props: { value?: Record<string, any>; ispreview: boolean; widgetIndex?: number },
   handlers: LinkageTargetHandlers = {}
 ) => {
@@ -42,7 +42,7 @@ export const useWidget = (
   const optionsSetup = computed(() => props.value!.setup || {}) // 配置
   const optionsData = computed(() => props.value!.data || {}) // 数据
   const optionsStyle = computed(() => props.value!.position || {}) // 坐标
-  /** 外层容器样式（源 mixin 的 styleObj；V3 图表族共用，背景等字段不同的组件各自定义） */
+  /** 外层容器样式；图表族共用，背景等字段不同的组件各自定义 */
   const styleObj = computed(() => ({
     position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
     width: optionsStyle.value.width + 'px',
@@ -109,11 +109,11 @@ export const useWidget = (
 
   /**
    * 联动目标收到消息：按参数映射把源组件的值写进取数参数 contextData（只写已有的键），返回 dynamicData。
-   * 文本、滚动文本、表格、日历、监控视频原来各写一份同样的逻辑（V2 起共用；V1 的下拉框、按钮规则不同，各自保留）
+   * 文本、滚动文本、表格、日历、监控视频共用；下拉框、按钮的联动规则不同，各自处理
    */
   const mapLinkageParams = (e: LinkageMessage, paramsConfig: LinkageParam[]) => {
     const data = optionsData.value
-    data.dynamicData = data.dynamicData || {} // 兼容 dynamicData undefined
+    data.dynamicData = data.dynamicData || {} // 兼容 dynamicData 为空
     const dynamicData = data.dynamicData
     if (e && data.dataType !== 'staticData' && Object.keys(dynamicData.contextData).length) {
       const keyArr = Object.keys(dynamicData.contextData)

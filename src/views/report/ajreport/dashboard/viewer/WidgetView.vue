@@ -8,14 +8,14 @@
 import type { PropType } from 'vue'
 import widgetComponents from '../components/widgets/registry'
 
-// 渲染组件按注册表本地注册：<component :is="type"> 用保存的 type 按原样、转驼峰、首字母大写匹配，匹配不到照旧当未知元素渲染
+// 渲染组件按注册表本地注册：<component :is="type"> 用保存的 type 按原样、转驼峰、首字母大写匹配，匹配不到当未知元素渲染
 defineOptions({ name: 'WidgetTemp', components: widgetComponents })
 
 defineProps({
   type: String,
   value: {
     type: Object as PropType<Record<string, any>>,
-    default: () => {} // 原样保留：箭头函数体返回 undefined
+    default: () => {} // 箭头函数体返回 undefined，即无默认值
   },
   // 当前组件，在工作区变量widgetInWorkbench中的索引
   index: {

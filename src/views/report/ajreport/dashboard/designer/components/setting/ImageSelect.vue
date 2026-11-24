@@ -5,7 +5,6 @@
         <i class="iconfont iconfolder-o" @click="openFileDialog"></i>
       </template>
     </el-input>
-    <!-- 将弹窗移到外层，并添加必要的属性 -->
     <el-dialog
       title="图片选择"
       width="60%"

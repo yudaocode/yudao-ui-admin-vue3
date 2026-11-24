@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 /*
  * @Descripttion: 气泡地图json
  * @version:
@@ -497,14 +495,6 @@ export const widgetAirbubbleMap = {
               placeholder: '',
               value: 100,
             },
-            /*{
-              type: 'vue-color',
-              label: '气泡颜色',
-              name: 'fontPieColor',
-              required: false,
-              placeholder: '',
-              value: ''
-            },*/
           ],
         },
         {

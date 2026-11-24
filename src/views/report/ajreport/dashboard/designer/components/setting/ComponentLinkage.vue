@@ -81,8 +81,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：unocss？DONE：el-table 的内联 width: 100% 改成 w-full（Element Plus 表格本身就是 100% 宽）；
-//  原来与设计器全局共享规则重复的 4 条表格深色覆盖（值相同）已删，由 designer/styles/designer.scss 统一提供；
 //  下面留本组件专用的按钮名、编辑/删除、蓝色标题栏弹窗和参数配置样式
 import { getOneConfigByCode } from '../../../components/core/linkage/linkageLogic'
 
@@ -150,7 +148,7 @@ const emitFormData = () => {
 const initFormDynamicData = () => {
   let paramsKey: string[] = []
   const dynamicParamsWidget = ['widgetButtonGroup', 'widget-table']
-  // Vue 3 里监听回调抛错会中断整个表单的更新（Vue 2 只打印）：删除组件后下标可能暂时越界，先判空
+  // 监听回调抛错会中断整个表单的更新；删除组件后下标可能暂时越界，先判空
   const currentWidget = props.layerWidget[props.widgetIndex]
   if (!currentWidget) return
   if (dynamicParamsWidget.includes(currentWidget.code)) {
@@ -173,11 +171,11 @@ const initFormDynamicData = () => {
 }
 
 const handleChange = () => {
-  //判断当前源联动组件是否是按钮
+  // 判断当前源联动组件是否是按钮
   const currentWidget = props.layerWidget[props.widgetIndex]
   if (currentWidget && 'widget-button' === currentWidget.code) {
-    //根据目标组件的参数个数来确定按钮组件的参数个数
-    linkageForm.value.paramsConfig = [] //每次切换都置空
+    // 根据目标组件的参数个数来确定按钮组件的参数个数
+    linkageForm.value.paramsConfig = [] // 每次切换都置空
     const paramKeys = Object.keys(
       props.widgetParamsConfig[targetIndex.value].dynamicData.contextData
     )

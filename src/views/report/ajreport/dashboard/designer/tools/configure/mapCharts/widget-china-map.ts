@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
 export const widgetChinaMap = {
   code: 'widgetChinaMap',

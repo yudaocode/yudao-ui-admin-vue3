@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 /*
  * @Descripttion: 热力图
  * @version:
@@ -620,14 +618,6 @@ export const widgetHeatmap = {
               ],
               value: 'sans-serif'
             },
-            /*            {
-                          type: 'el-input-number',
-                          label: '数值间隔',
-                          name: 'textIntervalY',
-                          required: false,
-                          placeholder: '',
-                          value: 0
-                        },*/
             {
               type: 'el-switch',
               label: '缩放',

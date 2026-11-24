@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 /*
  * @Descripttion: 柱状图json
  * @version:
@@ -725,14 +723,6 @@ export const widgetBarchart = {
               ],
               value: 'sans-serif'
             },
-            /*            {
-                          type: 'el-input-number',
-                          label: '数值间隔',
-                          name: 'textIntervalY',
-                          required: false,
-                          placeholder: '',
-                          value: 0
-                        },*/
             {
               type: 'el-switch',
               label: '缩放',
@@ -1417,19 +1407,6 @@ export const widgetBarchart = {
       },
     ],
     // 事件
-    methods: [
-      // {
-      //   type: 'methods',
-      //   label: '前置钩子',
-      //   name: 'beforeMethods',
-      //   value: 'function beforeMethods(data){\n\t//自定义脚本内容1\n\treturn data;\n}',
-      // },
-      // {
-      //   type: 'methods',
-      //   label: '后置钩子',
-      //   name: 'afterMethods',
-      //   value: 'function afterMethods(data){\n\t//自定义脚本内容2\n\treturn data;\n}',
-      // },
-    ]
+    methods: []
   }
 } satisfies WidgetTool

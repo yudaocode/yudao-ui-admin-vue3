@@ -10,7 +10,6 @@ export type LayerAlign =
 /**
  * 设计器的图层操作：右键菜单（删除、锁定、复制、置顶置底、上下移、对齐）、图层栏拖动排序、撤销重做。
  *
- * 由 W3 的 mixins/layer.js 改成组合式函数（V0），逻辑不变。
  * 撤销记录在这里创建；往里记录（widgets 变化时 push）的监听在 index.vue。
  */
 export const useLayer = (ctx: {
@@ -60,7 +59,7 @@ export const useLayer = (ctx: {
         display: 'block'
       }
     }
-    //设置多选和单选的菜单项展示
+    // 多选、单选时展示各自的菜单项
     document.getElementsByName('singleSelect').forEach((e) => {
       e.style.display = selectedWidgets.value.length >= 2 ? 'none' : 'block'
     })
@@ -98,6 +97,7 @@ export const useLayer = (ctx: {
     obj.value.position['disabled'] = false
   }
 
+  /** 复制组件用的新 widgetId */
   const newWidgetId = () => Number(Math.random().toString().substr(2)).toString(36)
 
   /** 复制：单选时复制右键的组件，多选时复制全部选中的组件 */
@@ -110,7 +110,7 @@ export const useLayer = (ctx: {
       obj.value.widgetId = newWidgetId()
       widgets.value.splice(widgets.value.length, 0, obj)
       nextTick(() => {
-        ctx.layerClick(null, widgets.value.length - 1) // 复制后定位到最新的组件（源漏传了 event 参数，会抛错）
+        ctx.layerClick(null, widgets.value.length - 1) // 复制后定位到最新的组件；event 传 null，按单选定位
       })
       return
     }
@@ -200,11 +200,11 @@ export const useLayer = (ctx: {
       message.error('请至少选择两个组件对齐')
       return
     }
-    let topWidget = selectedWidgets.value[0] //最上组件(左右对齐使用)
-    let leftWidget = selectedWidgets.value[0] //最左组件(上下对齐使用)
+    let topWidget = selectedWidgets.value[0] // 最上组件（左右对齐使用）
+    let leftWidget = selectedWidgets.value[0] // 最左组件（上下对齐使用）
     let minTop = selectedWidgets.value[0].value.position.top
     let minLeft = selectedWidgets.value[0].value.position.left
-    //如果是框选的话，以【最上组件】【最左组件】为标准对齐;如果是Ctrl多选方式，则以第一个选中的组件为标准对齐，组合多选以框选逻辑为准
+    // 框选时以最上、最左的组件为准；Ctrl 多选时以第一个选中的组件为准；组合多选按框选逻辑
     if (boxSelectFlag.value) {
       for (let i = 0; i < selectedWidgets.value.length; i++) {
         const widget = selectedWidgets.value[i]

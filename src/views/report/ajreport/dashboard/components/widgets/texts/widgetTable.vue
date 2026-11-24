@@ -5,14 +5,14 @@
       :options="options"
       :count="(list || []).length"
       :row-height="tableRowHeight().height"
-      class="txtScroll-top"
     >
       <!--表头-->
       <template #head>
-        <div class="title">
+        <div class="w-full flex flex-row">
           <div
             v-for="(item, index) in header"
             :key="index"
+            class="h-50px w-full leading-50px"
             :style="[headerTableStyle, tableFiledWidth(index), tableRowHeight()]"
           >
             {{ item.name }}
@@ -21,10 +21,16 @@
       </template>
       <!--数据（loop 效果时末尾追加前 vis 行的副本，用于无缝滚动）-->
       <template #default>
-        <li v-for="(row, rowIdx) in rollList" :key="rowIdx" :style="tableRowHeight()">
+        <li
+          v-for="(row, rowIdx) in rollList"
+          :key="rowIdx"
+          class="h-50px flex flex-row"
+          :style="tableRowHeight()"
+        >
           <div
             v-for="(itemChild, idx) in header"
             :key="idx"
+            class="w-full flex flex-wrap items-center justify-center"
             :style="[bodyTableStyle, bodyTable(row.index), tableFiledWidth(idx), tableRowHeight()]"
           >
             {{ row.item[itemChild.key] }}
@@ -33,14 +39,18 @@
       </template>
     </roll-list>
 
-    <!-- 添加导出按钮，仅在预览模式显示 -->
+    <!-- 导出按钮，仅在预览模式显示；悬停背景要压过内联背景色，所以加 ! -->
     <div
       v-if="ispreview && optionsSetUp.showExportButton"
-      class="export-button-container"
+      class="absolute right-0 z-100"
       :style="exportButtonContainerStyle"
     >
-      <div class="export-button" :style="exportButtonStyle" @click="openExportDialog">
-        <span class="button-text">导出</span>
+      <div
+        class="cursor-pointer shadow-[0_2px_8px_rgb(0_0_0/15%)] transition-all duration-300 hover:scale-105 hover:shadow-[0_4px_12px_rgb(0_0_0/20%)] hover:!bg-[rgb(39_174_96)]"
+        :style="exportButtonStyle"
+        @click="openExportDialog"
+      >
+        <span class="text-14px font-500">导出</span>
       </div>
     </div>
 
@@ -67,12 +77,14 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item>
-          <div class="export-info">
-            <p><Icon icon="ep:info-filled" class="export-info-icon" /> 表格名称：数据表</p>
-            <p
-              ><Icon icon="ep:tickets" class="export-info-icon" /> 数据总量：{{ list.length }}行
-              {{ header.length }}列</p
-            >
+          <div class="mt-5px rounded-4px bg-[#f5f7fa] px-15px py-10px">
+            <p class="mx-0 my-5px flex items-center text-13px text-[#606266]">
+              <Icon icon="ep:info-filled" class="mr-5px text-[#409eff]" /> 表格名称：数据表
+            </p>
+            <p class="mx-0 my-5px flex items-center text-13px text-[#606266]">
+              <Icon icon="ep:tickets" class="mr-5px text-[#409eff]" /> 数据总量：{{ list.length }}行
+              {{ header.length }}列
+            </p>
           </div>
         </el-form-item>
       </el-form>
@@ -88,7 +100,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：uncoss
+// TODO @AI：uncoss DONE：表头、表体行、导出按钮、导出说明的静态样式改成 UnoCSS 类（RollList 根元素已是 relative + overflow-hidden，去掉重复的 txtScroll-top）；行高、列宽、颜色由配置经 :style 计算；导出对话框 append-to-body，对 Element Plus 内部结构和窄屏的覆盖（:deep + @media）保留在样式里
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import RollList from './RollList.vue'
 import { buildXlsxBlob } from './xlsxWriter'
@@ -233,7 +245,7 @@ const dialogWidth = computed(() => {
   }
 })
 
-// vue hack 之强制刷新组件（滚动列表按新的行数、参数重新开始）
+// 强制刷新滚动列表，按新的行数、参数重新开始
 const hackResetFun = () => {
   hackReset.value = false
   nextTick(() => {
@@ -253,7 +265,7 @@ const handlerRollFn = () => {
 
 /** 数据解析；也是联动目标收到消息时的处理 */
 function setOptionsData(e?, paramsConfig?) {
-  stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
+  stopRefresh() // 先停掉上一次的定时任务，避免重复刷新
   const dynamicData = mapLinkageParams(e, paramsConfig)
   const tableData = optionsData.value
   if (tableData.dataType == 'staticData') {
@@ -294,7 +306,7 @@ const checkDeviceType = () => {
   isMobile.value = screenWidth.value <= 576
 }
 
-// 打开导出对话框前检查设备类型
+/** 打开导出对话框前先检查设备类型 */
 const openExportDialog = () => {
   if (!list.value || list.value.length === 0) {
     message.warning('没有数据可导出')
@@ -317,7 +329,7 @@ const openExportDialog = () => {
   exportDialogVisible.value = true
 }
 
-// 确认导出方法
+/** 确认导出：文件名不能为空，按所选格式导出 */
 const confirmExport = () => {
   // 检查文件名是否为空
   if (!exportForm.fileName || exportForm.fileName.trim() === '') {
@@ -346,7 +358,7 @@ const confirmExport = () => {
   }
 }
 
-// 执行Excel导出
+/** 导出 Excel */
 const doExportExcel = () => {
   try {
     // 准备数据：表头和内容
@@ -356,7 +368,7 @@ const doExportExcel = () => {
     // 二维行数据，按列顺序从列表数据映射
     const rows = list.value.map((row) => tableKeys.map((key) => row[key]))
 
-    // 计算列宽 - 动态计算合适的列宽（同源逻辑：标题和内容的最大长度 + 2，最大 50 个字符）
+    // 列宽：标题和内容的最大长度 + 2，最大 50 个字符
     const colWidths = tableHeaders.map((header, index) => {
       const headerLength = header ? header.toString().length : 0
       let maxLength = headerLength
@@ -368,7 +380,7 @@ const doExportExcel = () => {
       return Math.min(50, maxLength + 2)
     })
 
-    // 零依赖的 xlsx 写出（替代源的 xlsx 包），工作表名与源一致
+    // 零依赖写出 xlsx，工作表名固定为「数据表」
     const blob = buildXlsxBlob(tableHeaders, rows, { sheetName: '数据表', colWidths })
 
     // 导出文件，使用用户指定的文件名
@@ -391,7 +403,7 @@ const doExportExcel = () => {
   }
 }
 
-// 执行CSV导出
+/** 导出 CSV */
 const doExportCSV = () => {
   // 准备表头和数据
   const tableHeaders = header.value.map((header) => header.name)
@@ -442,8 +454,8 @@ watch(
 onMounted(() => {
   initData()
   registerLinkageTarget() // 联动-目标组件逻辑
-  // 添加窗口大小变化监听
   checkDeviceType()
+  // 添加窗口大小变化监听
   window.addEventListener('resize', checkDeviceType)
 })
 
@@ -453,85 +465,7 @@ onBeforeUnmount(() => {
 })
 </script>
 <style lang="scss" scoped>
-/* 本例子css */
-.txtScroll-top {
-  position: relative;
-  overflow: hidden;
-}
-
-.title {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-}
-
-.title > div {
-  width: 100%;
-  height: 50px;
-  line-height: 50px;
-}
-
-.txtScroll-top .infoList li {
-  //line-height: 50px;
-  display: flex;
-  height: 50px;
-  flex-direction: row;
-}
-
-.txtScroll-top .infoList li > div {
-  display: flex;
-  width: 100%;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-/* 添加导出按钮样式 */
-.export-button-container {
-  position: absolute;
-  right: 0;
-  z-index: 100;
-
-  .export-button {
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
-    transition: all 0.3s ease;
-
-    &:hover {
-      background-color: rgb(39 174 96 / 100%) !important;
-      transform: scale(1.05);
-      box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
-    }
-
-    .button-text {
-      font-size: 14px;
-      font-weight: 500;
-    }
-  }
-}
-
-/* 添加导出信息样式 */
-.export-info {
-  padding: 10px 15px;
-  margin-top: 5px;
-  background-color: #f5f7fa;
-  border-radius: 4px;
-
-  p {
-    display: flex;
-    margin: 5px 0;
-    font-size: 13px;
-    color: #606266;
-    align-items: center;
-
-    .export-info-icon {
-      margin-right: 5px;
-      color: #409eff;
-    }
-  }
-}
-
-/* 确保对话框在大屏中显示正常 */
+/* 导出对话框：Element Plus 内部结构和窄屏下的布局覆盖 */
 :deep(.el-dialog) {
   position: relative;
   z-index: 9999 !important;

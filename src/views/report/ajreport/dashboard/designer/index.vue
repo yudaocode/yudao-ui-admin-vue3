@@ -173,7 +173,7 @@
 
 <script lang="ts" setup>
 import { widgetTools, getToolByCode } from './tools/index'
-import { resetLinkage } from '@/views/report/ajreport/dashboard/components/core/linkage/store'
+import { resetLinkage } from '@/views/report/ajreport/dashboard/components/core/linkage/linkageState'
 import Widget from './components/WidgetShell.vue'
 import DynamicForm from './components/setting/DynamicForm.vue'
 import RulerTool from '@/views/report/ajreport/dashboard/designer/components/RulerTool.vue' // 大屏设计页面的标尺
@@ -187,9 +187,9 @@ import { checkPermi } from '@/utils/permission'
 import { isEmpty, isObject } from '@/utils/is'
 import { cloneDeep } from 'lodash-es'
 import '../components/styles/iconfont.scss'
-import './styles/designer.scss'
+import '../components/styles/designer.scss'
 
-// 选中、图层与撤销重做、取数与保存分别在 composables 下的 useSelection、useLayer、usePersist（W3 拆出的三个 mixin，V0 改成组合式函数）；
+// 选中、图层与撤销重做、取数与保存分别在 composables 下的 useSelection、useLayer、usePersist；
 // 本文件保留布局与缩放、标尺、从工具栏拖入、右侧配置面板
 defineOptions({ name: 'AjDashboardDesigner' })
 
@@ -447,14 +447,12 @@ const layerClick = (event, index: number) => {
 
 const dragStart = (widgetCode: string) => {
   dragWidgetCode = widgetCode
-  currentWidgetTotal = widgets.value.length // 当前操作面板上有多少各组件
+  currentWidgetTotal = widgets.value.length // 开始拖入时画布上的组件数
 }
 
 const dragEnd = () => {
-  /**
-   * 40@remarks 新增组件到操作面板后，右边的配置有更新，但是当前选中的组件没更新，导致配置错乱的bug;
-   * 由于拖动组件拖到非操作面板上是不会添加组件，还需判断是否添加组件到操作面板上;
-   */
+  // 新增组件后右侧配置要同步更新，否则当前选中的组件没更新会导致配置错乱；
+  // 拖到画布之外不会添加组件，所以要先判断是否真的新增了
   nextTick(() => {
     if (widgets.value.length === currentWidgetTotal + 1) {
       // 确实新增了一个组件到操作面板上
@@ -464,7 +462,7 @@ const dragEnd = () => {
       widgets.value[currentWidgetTotal].value.widgetCode = dragWidgetCode
       const index = widgets.value.length - 1
       widgetIndex.value = index
-      widgetsClickAndCtrl(index) // 选中当前新增的组件（少传了事件参数，实际不会加入多选集合，原有行为）
+      widgetsClickAndCtrl(index) // 选中当前新增的组件（不传事件参数，实际不会加入多选集合）
       grade.value = false // 去除网格线
     }
   })
@@ -543,7 +541,7 @@ const setWidgetConfigValue = (config, configValue) => {
 /** 如果是点击大屏设计器中的底层，加载大屏底层属性 */
 const setOptionsOnClickScreen = () => {
   if (selectedWidgets.value.length > 0 && boxSelectFlag.value) {
-    //如果Ctrl多选过程中，点击了大屏底层，就清空 selectedWidgets
+    // 框选结束后点击大屏底层，保留框选的选中，不切到大屏属性
     return
   }
   selectFlag.value = false
@@ -653,7 +651,7 @@ watch(
   (val) => {
     getLayerData(val)
     handlerdynamicDataParamsConfig(val)
-    //以下部分是记录历史
+    // 记录撤销重做的历史
     nextTick(() => {
       revoke.push(widgets.value)
     })

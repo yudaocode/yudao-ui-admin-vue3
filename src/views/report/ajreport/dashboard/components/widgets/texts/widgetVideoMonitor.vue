@@ -1,7 +1,16 @@
 <template>
-  <div class="video-container" :style="styleObj">
-    <div class="video-list" :style="videoListStyle2" v-loading="loading" v-if="isShowList">
-      <div class="video-check-list" :style="videoListStyle">
+  <div class="h-full w-full flex flex-row rounded-10px p-10px" :style="styleObj">
+    <div
+      class="h-full min-w-200px flex flex-[0.3] flex-col pr-10px"
+      :style="videoListStyle2"
+      v-loading="loading"
+      v-if="isShowList"
+    >
+      <!-- video-check-list、check-box 也是 setProStyle 查找元素写 CSS 变量的选择器 -->
+      <div
+        class="video-check-list flex-1 overflow-y-auto rounded-10px bg-[rgb(0_59_81)] px-10px py-6px"
+        :style="videoListStyle"
+      >
         <ul>
           <li
             :style="videoListLiStyle"
@@ -18,13 +27,16 @@
             <span class="check-label">{{ item.monitorName }}</span>
           </li>
         </ul>
-        <div class="no-data" v-if="monitorPointList.length === 0">
+        <div
+          class="h-full w-full flex flex-row items-center justify-center text-14px text-white font-bold"
+          v-if="monitorPointList.length === 0"
+        >
           <span>暂无数据</span>
         </div>
       </div>
     </div>
     <!-- 监控视频区域 -->
-    <div class="video-wrapper">
+    <div class="flex flex-1 flex-row items-center justify-center text-14px">
       <FlvVideo
         :indexs="JSON.parse(JSON.stringify(checkVideos))"
         :styleObj="videoWrapperStyle"
@@ -35,7 +47,7 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：uncoss
+// TODO @AI：uncoss DONE：外层布局、列表容器、暂无数据、视频区的静态样式改成 UnoCSS 类；列表项的悬停色、选中色、勾的颜色由 setProStyle 写入 CSS 变量，选中的勾用 ::after 画，这部分保留在样式里
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import FlvVideo from './FlvVideo.vue'
 
@@ -61,10 +73,7 @@ const video = ref<InstanceType<typeof FlvVideo>>()
 let timer: ReturnType<typeof setTimeout> | null = null
 let autoPlayTimer: ReturnType<typeof setTimeout> | null = null
 const checkVideos = ref<any[]>([])
-const monitorPointList = ref<any[]>([
-  // { monitorName: '测试', devid: 0, videoUrl: 'http://example.com/video.flv' },
-  // { monitorName: '测试2', devid: 1, videoUrl: 'http://example.com/video.flv' }
-])
+const monitorPointList = ref<any[]>([])
 const loading = ref(false)
 let autoPlayFirst = false
 const isShowList = ref(true)
@@ -107,7 +116,7 @@ const setProStyle = () => {
       element.style.setProperty('--after-active-color', optionsSetUp.value.videoListFontColor)
     })
 
-    // --hover-list-color
+    // 列表项悬停色写入 CSS 变量
     const lists = document.querySelectorAll<HTMLElement>('.video-check-list li')
     lists.forEach((element) => {
       element.style.setProperty('--hover-list-color', optionsSetUp.value.activeBgColor)
@@ -200,7 +209,7 @@ const toMonitorPoints = (rows) =>
 function setOptionsData(e?, paramsConfig?) {
   autoPlayFirst = optionsSetUp.value.isAutoPlayFirst
   isShowList.value = optionsSetUp.value.isShowList
-  stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
+  stopRefresh() // 先停掉上一次的定时任务，避免重复刷新
   const dynamicData = mapLinkageParams(e, paramsConfig)
   if (optionsData.value.dataType === 'dynamicData') {
     loadDynamicData(dynamicData, optionsData.value.refreshTime, (res) => {
@@ -236,105 +245,57 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-.video-container {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  padding: 10px;
-  border-radius: 10px;
-  flex-direction: row;
-
-  .video-list {
-    display: flex;
-    height: 100%;
-    min-width: 200px;
-    padding-right: 10px;
-    flex: 0.3;
-    flex-direction: column;
-
-    .video-check-list {
-      padding: 6px 10px;
-      overflow-y: auto;
-      background-color: rgb(0 59 81);
+/* 列表项：悬停色、选中色、勾的颜色由 setProStyle 写入 CSS 变量 --hover-list-color、--after-active-color */
+.video-check-list {
+  ul {
+    li {
+      display: flex;
+      padding: 4px 10px;
+      margin-bottom: 4px;
+      color: #fff;
+      list-style: none;
+      cursor: pointer;
       border-radius: 10px;
-      flex: 1;
+      flex-direction: row;
+      align-items: center;
 
-      ul {
-        li {
-          display: flex;
-          padding: 4px 10px;
-          margin-bottom: 4px;
-          color: #fff;
-          list-style: none;
-          cursor: pointer;
-          border-radius: 10px;
-          flex-direction: row;
-          align-items: center;
+      &:hover {
+        background-color: var(--hover-list-color, rgb(10 39 50 / 100%));
+      }
 
-          &:hover {
-            // background-color: rgba(10, 39, 50, 1)
-            background-color: var(--hover-list-color, rgb(10 39 50 / 100%));
-          }
+      .check-label {
+        margin-left: 10px;
+        font-weight: bold;
+      }
 
-          .check-label {
-            margin-left: 10px;
-            // font-size: 16px;
-            font-weight: bold;
-          }
+      .check-box {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid #fff;
+        border-radius: 4px;
+      }
 
-          .check-box {
-            display: inline-block;
-            width: 14px;
-            height: 14px;
-            border: 2px solid #fff;
-            border-radius: 4px;
-          }
+      .check-active {
+        position: relative;
+        background-color: rgb(10 39 50 / 100%);
 
-          .check-active {
-            position: relative;
-            background-color: rgb(10 39 50 / 100%);
-
-            &::after {
-              position: absolute;
-              top: 50%;
-              left: 50%;
-              font-size: 16px;
-              color: var(--after-active-color, #fff);
-              content: '✓';
-              transform: translate(-50%, -50%);
-            }
-          }
-        }
-
-        .list-active {
-          color: var(--hover-list-font-color, #fff) !important;
-          background-color: var(--hover-list-color, rgb(10 39 50 / 100%));
+        &::after {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          font-size: 16px;
+          color: var(--after-active-color, #fff);
+          content: '✓';
+          transform: translate(-50%, -50%);
         }
       }
     }
-  }
 
-  .video-wrapper {
-    display: flex;
-    font-size: 14px;
-    // box-sizing: border-box;
-    // border: 1px solid #ffffff;
-    flex: 1;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .no-data {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    font-size: 14px;
-    font-weight: bold;
-    color: #fff;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
+    .list-active {
+      color: var(--hover-list-font-color, #fff) !important;
+      background-color: var(--hover-list-color, rgb(10 39 50 / 100%));
+    }
   }
 }
 </style>

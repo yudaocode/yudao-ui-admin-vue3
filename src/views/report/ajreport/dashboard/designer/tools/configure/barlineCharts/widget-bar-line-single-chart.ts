@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 /*
  * @Descripttion: 柱线图
  * @version:
@@ -770,14 +768,6 @@ export const widgetBarLineSingle = {
               ],
               value: 'sans-serif'
             },
-            /*            {
-                          type: 'el-input-number',
-                          label: '数值间隔',
-                          name: 'textIntervalY',
-                          required: false,
-                          placeholder: '',
-                          value: 0
-                        },*/
             {
               type: 'el-switch',
               label: '缩放',
@@ -904,14 +894,6 @@ export const widgetBarLineSingle = {
               ],
               value: 'sans-serif'
             },
-            /*            {
-                          type: 'el-switch',
-                          label: '刻度线显示',
-                          name: 'tickLineY',
-                          require: false,
-                          placeholder: '',
-                          value: true,
-                        },*/
             {
               type: 'el-switch',
               label: '分割线显示',

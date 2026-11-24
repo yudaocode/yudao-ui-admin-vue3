@@ -48,8 +48,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：unocss？DONE：el-table 的内联 width: 100% 改成 w-full（Element Plus 表格本身就是 100% 宽）；
-//  原来的滚动条、Element Plus 表格深色覆盖和 .button-group 是设计器全局共享规则（与 DynamicAddTable 相同），已合并到 designer/styles/designer.scss
 import { cloneDeep } from 'lodash-es'
 
 const props = defineProps({

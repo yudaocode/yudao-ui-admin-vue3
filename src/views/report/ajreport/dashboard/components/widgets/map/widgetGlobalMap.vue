@@ -126,7 +126,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 刷新图表配置 */
 async function editorOptions() {
   // 先确保地图已注册；快速切换地图时用序号丢弃过期的调用
   const seq = ++mapLoadSeq
@@ -144,7 +144,7 @@ async function editorOptions() {
   mapReady.value = true
 }
 
-// 标题设置
+/** 标题设置 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title: any = {}
@@ -167,7 +167,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// tooltip 设置
+/** tooltip 设置 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -188,7 +188,7 @@ function setOptionsTooltip() {
   options.value.tooltip = { ...options.value.tooltip, ...tooltip }
 }
 
-// 地图设置
+/** 地图设置 */
 function setOptionsMap() {
   const optionsSetup = props.value!.setup
   const label = {
@@ -264,7 +264,7 @@ function setOptionsMap() {
   options.value.series[0]['itemStyle'] = itemStyle
 }
 
-//数据解析
+/** 数据解析；也是联动目标收到消息时的处理 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）

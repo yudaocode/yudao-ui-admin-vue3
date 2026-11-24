@@ -1,12 +1,12 @@
 /**
- * 零依赖的最小 xlsx 写出工具（只写不读）。
- * 替代源 widgetTable 导出时动态导入的 xlsx 包：
- *   OOXML（[Content_Types].xml、_rels/.rels、xl/workbook.xml、xl/_rels/workbook.xml.rels、xl/worksheets/sheet1.xml）
- *   + 不压缩（store）的 ZIP 打包，自己计算 CRC32。
+ * 表格组件 widgetTable 导出 Excel 用的最小 xlsx 写出工具（只写不读，零依赖）
+ *
+ * 写出 5 个 OOXML 部件（[Content_Types].xml、_rels/.rels、xl/workbook.xml、xl/_rels/workbook.xml.rels、
+ * xl/worksheets/sheet1.xml），用不压缩（store）的 ZIP 打包，CRC32 自己算。
  * 字符串用 inlineStr，数字用数值单元格，布尔用 b 单元格，null / undefined 不写单元格。
  */
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
+// TODO @AI：优化代码；DONE：去掉没人用的默认导出；escapeXml、zipStore、buildXlsxBytes 只在本文件用，改为不导出（crc32、buildXlsxBlob 仍导出：widgetTable 和 output 下的 xlsx 校验脚本在用）；方法补了一行注释，生成逻辑和输出字节不变
+// TODO @AI：uncoss CANCEL：纯 TS 工具，没有模板和样式
 const encoder = new TextEncoder()
 
 // ---------- CRC32 ----------
@@ -25,6 +25,7 @@ function getCrcTable(): Uint32Array {
   return crcTable
 }
 
+/** 计算 ZIP 条目的 CRC32 */
 export function crc32(bytes: Uint8Array) {
   const table = getCrcTable()
   let crc = 0xffffffff
@@ -38,7 +39,8 @@ export function crc32(bytes: Uint8Array) {
 // XML 1.0 不允许的控制字符，直接剔除
 const INVALID_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g
 
-export function escapeXml(value: unknown) {
+/** 转义 XML 文本，并剔除 XML 1.0 不允许的控制字符 */
+function escapeXml(value: unknown) {
   return String(value)
     .replace(INVALID_XML_CHARS, '')
     .replace(/&/g, '&amp;')
@@ -48,7 +50,7 @@ export function escapeXml(value: unknown) {
     .replace(/'/g, '&apos;')
 }
 
-// 列序号（0 起）-> 列字母：0 -> A，26 -> AA
+/** 列序号（0 起）转列字母：0 -> A，26 -> AA */
 function columnName(index: number) {
   let name = ''
   let n = index + 1
@@ -60,7 +62,7 @@ function columnName(index: number) {
   return name
 }
 
-// Excel 工作表名限制：不含 []:*?/\，最长 31 字符，不能为空
+/** 按 Excel 的限制处理工作表名：去掉 []:*?/\，最长 31 字符，为空时用 Sheet1 */
 function safeSheetName(name: string) {
   const cleaned = String(name == null ? '' : name)
     .replace(/[[\]:*?/\\]/g, '')
@@ -68,6 +70,7 @@ function safeSheetName(name: string) {
   return cleaned || 'Sheet1'
 }
 
+/** 生成一个单元格；null、undefined 不写 */
 function cellXml(ref: string, value: unknown) {
   if (value === null || value === undefined) return ''
   if (typeof value === 'number' && Number.isFinite(value)) {
@@ -80,6 +83,7 @@ function cellXml(ref: string, value: unknown) {
   return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(text)}</t></is></c>`
 }
 
+/** 生成工作表：第一行是表头，可选列宽 */
 function buildSheetXml(headers: unknown[], rows: unknown[][], colWidths?: number[]) {
   let xml =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -119,7 +123,8 @@ function u32(view: DataView, offset: number, value: number) {
 const DOS_TIME = 0
 const DOS_DATE = 0x0021 // (年-1980)<<9 | 月<<5 | 日 = 0<<9 | 1<<5 | 1
 
-export function zipStore(files: { name: string; data: Uint8Array }[]) {
+/** 不压缩地打成 ZIP：本地文件头 + 数据，再写中央目录和目录结束记录 */
+function zipStore(files: { name: string; data: Uint8Array }[]) {
   const entries = files.map((file) => {
     const nameBytes = encoder.encode(file.name)
     return { nameBytes, data: file.data, crc: crc32(file.data), offset: 0 }
@@ -197,11 +202,12 @@ interface XlsxOptions {
 }
 
 /**
- * 生成 xlsx 的字节。
+ * 生成 xlsx 的字节
+ *
  * @param headers 表头
  * @param rows 二维行数据（与表头列一一对应）
  */
-export function buildXlsxBytes(headers: unknown[], rows: unknown[][], options: XlsxOptions = {}) {
+function buildXlsxBytes(headers: unknown[], rows: unknown[][], options: XlsxOptions = {}) {
   const sheetName = safeSheetName(options.sheetName || 'Sheet1')
   const header = (headers || []).map((h) => (h === null || h === undefined ? '' : h))
 
@@ -245,7 +251,8 @@ export function buildXlsxBytes(headers: unknown[], rows: unknown[][], options: X
 }
 
 /**
- * 生成 xlsx 的 Blob。
+ * 生成 xlsx 的 Blob
+ *
  * @param headers 表头
  * @param rows 二维行数据
  */
@@ -253,6 +260,4 @@ export function buildXlsxBlob(headers: unknown[], rows: unknown[][], options: Xl
   return new Blob([buildXlsxBytes(headers, rows, options)], { type: XLSX_MIME })
 }
 
-export default buildXlsxBlob
-
-// TODO @AI：看看目前的，是不是已经有工具类覆盖了？例如说 crc32 已经支持了？！
+// TODO @AI：看看目前的，是不是已经有工具类覆盖了？例如说 crc32 已经支持了？！CANCEL：宿主 package.json 没有 xlsx、exceljs、jszip、fflate 或 crc 类依赖，src/utils 也没有 ZIP、CRC32 工具（@/utils/download 只负责把 Blob 存成文件）；浏览器的 CompressionStream 不提供 CRC32。为这一个导出按钮引入依赖不划算（本轮也不改依赖），保留本文件

@@ -1,5 +1,3 @@
-// TODO @AI：优化代码；
-// TODO @AI：uncoss
 /*
  * @Descripttion: 时间筛选器
  * @Author: qianlishi qianlishi@anji-plus.com
@@ -41,19 +39,6 @@ export const widgetFormTime = {
         placeholder: '',
         value: 'rgba(115,170,229,.5)',
       },
-/*      {
-        type: 'el-select',
-        label: '触发事件',
-        name: 'event',
-        required: false,
-        placeholder: '',
-        selectOptions: [
-          { code: 'change', name: 'change' },
-          { code: 'blur', name: 'blur' },
-          { code: 'focus', name: 'focus' },
-        ],
-        value: 'change',
-      },*/
       [{
         name: '组件联动',
         list: [

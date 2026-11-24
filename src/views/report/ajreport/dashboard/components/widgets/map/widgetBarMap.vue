@@ -20,8 +20,8 @@ import { loadMap, mapName } from '@/views/report/ajreport/dashboard/components/c
 import { conversionProvince } from '@/views/report/ajreport/dashboard/components/core/maps/geoCoord'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
-// 坐标表：staticDataFn、renderingFn 会把数据里的经纬度写进去；与原版一样直接改 geoCoord.js 导出的 conversionProvince
-// 这一个对象（同页的气泡图也读它），这里不做拷贝，保持原有效果
+// 坐标表：staticDataFn、renderingFn 会把数据里的经纬度写进去；直接改 geoCoord 导出的 conversionProvince
+// 这一个对象（同页的气泡图也读它），不做拷贝
 let geoCoordMap = conversionProvince
 
 defineOptions({ name: 'widgetBarMap' })
@@ -226,7 +226,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 刷新图表配置 */
 async function editorOptions() {
   // 先确保地图已注册；快速切换地图时用序号丢弃过期的调用
   const seq = ++mapLoadSeq
@@ -243,7 +243,7 @@ async function editorOptions() {
   mapReady.value = true
 }
 
-// 标题设置
+/** 标题设置 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -348,7 +348,7 @@ function setOptionsGeo() {
   options.value.geo = geo
 }
 
-// 计算柱图的高度比例
+/** 计算柱图的高度比例 */
 function calMaxHeight(val, heightRate) {
   const maxValue = Math.max.apply(
     null,
@@ -357,7 +357,7 @@ function calMaxHeight(val, heightRate) {
   return heightRate / maxValue
 }
 
-// 计算柱体的主干
+/** 计算柱体的主干 */
 function calScatterTrunk(val, heightRate) {
   return val.map((item) => {
     return {
@@ -372,7 +372,7 @@ function calScatterTrunk(val, heightRate) {
   })
 }
 
-// 计算柱体顶部
+/** 计算柱体顶部 */
 function calScatterTop(val, heightRate) {
   return val.map((item) => {
     return [
@@ -383,7 +383,7 @@ function calScatterTop(val, heightRate) {
   })
 }
 
-// 计算柱体的底部
+/** 计算柱体的底部 */
 function calScatterBottom(val) {
   return val.map((item) => {
     return {
@@ -393,7 +393,7 @@ function calScatterBottom(val) {
   })
 }
 
-// 柱体主干
+/** 柱体主干 */
 function getOptionsBarTrunk(optionsSetup, arrColor, allData, heightRate) {
   const barTrunk = {
     type: 'lines',
@@ -416,7 +416,7 @@ function getOptionsBarTrunk(optionsSetup, arrColor, allData, heightRate) {
   return barTrunk
 }
 
-// 柱体顶
+/** 柱体顶 */
 function getOptionsBarTop(optionsSetup, arrColor, allData, heightRate) {
   const barTop = {
     type: 'scatter',
@@ -459,7 +459,7 @@ function getOptionsBarTop(optionsSetup, arrColor, allData, heightRate) {
   return barTop
 }
 
-// 柱底
+/** 柱底 */
 function getOptionsBarBottom(optionsSetup, arrColor, allData) {
   const batBottom = {
     type: 'scatter',
@@ -497,7 +497,7 @@ function getOptionsBarBottom(optionsSetup, arrColor, allData) {
   return batBottom
 }
 
-// 柱底外圆
+/** 柱底外圆 */
 function getOptionsBarBottomOut(optionsSetup, arrColor, allData) {
   const barBottomOut = {
     type: 'scatter',
@@ -549,7 +549,7 @@ function getOptionsBarBottomOut(optionsSetup, arrColor, allData) {
   return barBottomOut
 }
 
-//数据解析
+/** 数据解析；也是联动目标收到消息时的处理 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）

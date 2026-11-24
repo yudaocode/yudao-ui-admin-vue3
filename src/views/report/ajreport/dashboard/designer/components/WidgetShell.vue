@@ -10,7 +10,6 @@
     :index="index"
     @blur="handleBlur"
   >
-    <!-- :z-index="-1" -->
     <component :is="type" :widget-index="index" :value="value" />
   </draggable-resizable>
 </template>
@@ -31,7 +30,7 @@ const props = defineProps<{
   */
   index?: number // 当前组件，在工作区变量widgetInWorkbench中的索引
   type?: string
-  bigscreen?: Record<string, any> // 设计器仍传入（原边界处理已删）；保留声明，免得落到根元素上成为 DOM 属性
+  bigscreen?: Record<string, any> // 设计器会传入；声明后不会落到根元素上成为 DOM 属性
   value?: Record<string, any>
   step?: number
 }>()

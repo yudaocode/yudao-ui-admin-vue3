@@ -7,7 +7,7 @@
  *
  * 属性（均可选，供匿名分享页复用）：
  *   shareToken：分享访问令牌；传了就不做权限检查，创建时调 setShareAccessToken，卸载时 clearShareAccessToken，
- *               取数改走匿名接口（见 components/core/data/api.ts）
+ *               取数改走匿名接口（见 components/core/data/shareAccess.ts）
  *   reportCode：大屏编码；不传时取路由参数 reportCode
  !-->
 <template>
@@ -38,11 +38,11 @@ import {
   getDashboard,
   setShareAccessToken,
   clearShareAccessToken
-} from '@/views/report/ajreport/dashboard/components/core/data/api'
+} from '@/views/report/ajreport/dashboard/components/core/data/shareAccess'
 import {
   resetLinkage,
   setComponentLinkage
-} from '@/views/report/ajreport/dashboard/components/core/linkage/store'
+} from '@/views/report/ajreport/dashboard/components/core/linkage/linkageState'
 import { checkPermi } from '@/utils/permission'
 import '../components/styles/iconfont.scss'
 
@@ -123,7 +123,7 @@ const getData = async () => {
   widgets.value = value.widgets || []
   renderKey.value++
 
-  // 5. 定时刷新（源是整页 reload；匿名分享页的令牌只在内存里，reload 会丢，所以改为原地重新取数）
+  // 5. 定时刷新：原地重新取数，不整页 reload（匿名分享页的令牌只在内存里，reload 会丢）
   if (refreshTimer) clearTimeout(refreshTimer)
   refreshTimer = null
   if (value.refreshSeconds > 0) {

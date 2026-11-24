@@ -67,7 +67,7 @@ const options = ref<any>({
   ]
 })
 
-// 修改图标options属性
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   setOptionsTitle()
   setOptionsX()
@@ -234,16 +234,14 @@ function setOptionsMargin() {
   options.value.grid = grid
 }
 
-// 图例
+/** 图例 */
 function setOptionsLegend() {
   const optionsSetup = props.value!.setup
   const legend = {
     show: optionsSetup.isShowLegend,
     left: optionsSetup.lateralPosition,
-    //right: optionsSetup.lateralPosition,
     // 老数据没保存纵向位置时按配置项默认值「顶部」：设计器面板对缺的字段同样显示顶部（ECharts 6 不写时默认放底部）
     top: optionsSetup.longitudinalPosition || 'top',
-    //bottom: optionsSetup.longitudinalPosition,
     orient: optionsSetup.layoutFront,
     textStyle: {
       color: optionsSetup.legendColor,
@@ -283,7 +281,6 @@ function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
   const optionsData = props.value!.data // 数据类型 静态 or 动态
-  // this.options.series =  optionsData.series
   // 联动接收者逻辑结束
   optionsData.dataType === 'staticData'
     ? staticDataFn(optionsData.staticData)
