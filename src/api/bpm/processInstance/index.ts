@@ -4,6 +4,7 @@ import { NodeType, CandidateStrategy } from '@/components/SimpleProcessDesignerV
 export type Task = {
   id: string
   name: string
+  assigneeUser?: User
 }
 
 export type ProcessInstanceVO = {
@@ -34,6 +35,9 @@ export type ApprovalTaskInfo = {
   id: number
   ownerUser: User
   assigneeUser: User
+  revisionTargetNode?: string
+  revisionTargetNodeName?: string
+  revisionAssigneeUser?: User
   status: number
   reason: string
   attachments?: string[]

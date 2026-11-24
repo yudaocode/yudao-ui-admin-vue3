@@ -83,6 +83,7 @@ const brushSize = ref(60) // 屏幕像素
 const strokes = ref<Stroke[]>([])
 const canvasRef = ref<HTMLCanvasElement>()
 let drawing: Stroke | undefined // 正在绘制的笔画
+// TODO DONE @AI：openCount 是不是去掉噢？有点过度了。。。（已去掉，改为提交完成时按 source.id 判断是否关闭弹窗）
 
 /** 打开弹窗 */
 const open = (source: ImageVO) => {
@@ -214,7 +215,7 @@ const buildMaskFile = async (source: ImageVO): Promise<File> => {
 }
 
 /** 提交：蒙版上传到文件服务，再提交局部重绘 */
-const { httpRequest } = useUpload('ai/image')
+const { httpRequest } = useUpload()
 const submitting = ref(false)
 const handleSubmit = async () => {
   if (!strokes.value.some((stroke) => stroke.tool === 'brush')) {

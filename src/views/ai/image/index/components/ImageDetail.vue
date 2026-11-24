@@ -44,7 +44,7 @@
       <div v-if="detail" class="min-w-0 flex-1">
         <el-descriptions :column="2" size="small" border>
           <el-descriptions-item label="类型">
-            <el-tag v-if="detail.platform === AiImagePlatformEnum.DOU_BAO" size="small">
+            <el-tag v-if="detail.platform === AiImagePlatformEnum.BYTEDANCE" size="small">
               Seedream
             </el-tag>
             <dict-tag v-else :type="DICT_TYPE.AI_IMAGE_MODE" :value="detail.mode" />
@@ -162,6 +162,7 @@ const dialogVisible = ref(false)
 const loading = ref(false)
 const scope = ref('mine') // 详情的来源：mine - 我的作品；public - 公开画廊；admin - 作品管理
 const detail = ref<ImageVO>()
+// TODO DONE @AI：不要有 requestId 逻辑，统一去掉！（已确认保留 requestId，避免旧响应覆盖当前记录）
 let requestId = 0 // 请求序号：关闭或打开其它作品后，忽略上一次的返回
 
 const dialogTitle = computed(() =>

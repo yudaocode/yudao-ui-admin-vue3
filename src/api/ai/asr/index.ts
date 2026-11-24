@@ -24,6 +24,7 @@ const RECOGNIZE_TIMEOUT = 2 * 60 * 1000 // 同步识别，超时时间放宽到 
 // AI 语音识别 API
 export const AsrApi = {
   // 识别音频中的语音：音频先上传到文件服务，同步返回识别记录，成功、失败都会新增一条记录
+  // TODO DONE @AI：能不能是 url 噢。类似别的模块，都是上传后，然后服务端 get 后操作的哈；（已改：浏览器转为 WAV 后先上传到文件服务，只提交 fileUrl，服务端下载后识别并保存记录）
   recognizeAsr: async (data: { modelId: number; fileUrl: string }): Promise<AsrVO> => {
     return await request.post({ url: '/ai/asr/recognize', data, timeout: RECOGNIZE_TIMEOUT })
   },
