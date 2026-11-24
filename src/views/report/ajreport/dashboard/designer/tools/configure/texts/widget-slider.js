@@ -15,15 +15,13 @@
  *  - 轮播方向（tabDirection）、选择器（tabSelector）、轮播时间（tabTime，毫秒）都有 selectOptions 和默认值，并在组件里生效
  */
 
-// 图片槽位个数（image1 ~ imageN）
-export const SLIDER_IMAGE_COUNT = 6
-
-// 本地默认图片（public/ajreport/slider/ 下，随前端发布，不走外链）
-const BASE = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')
-export const SLIDER_DEFAULT_IMAGES = [`${BASE}ajreport/slider/default-1.svg`, `${BASE}ajreport/slider/default-2.svg`]
-
-// 默认轮播时间（毫秒，同 superslide 的 interTime 默认值）
-export const SLIDER_DEFAULT_INTERVAL = 2500
+// 图片槽位个数、本地默认图片、默认轮播时间是渲染组件也要用的常量，放在 components/widgets/texts/sliderDefaults.js，
+// 这样预览和分享页不加载组件配置
+import {
+  SLIDER_IMAGE_COUNT,
+  SLIDER_DEFAULT_IMAGES,
+  SLIDER_DEFAULT_INTERVAL
+} from '@/views/report/ajreport/dashboard/components/widgets/texts/sliderDefaults'
 
 const imageSlots = []
 for (let i = 1; i <= SLIDER_IMAGE_COUNT; i++) {

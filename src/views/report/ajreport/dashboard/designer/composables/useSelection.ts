@@ -4,10 +4,10 @@ import { nextTick, ref, shallowRef, type Ref } from 'vue'
  * 设计器画布上的选中：点选、Ctrl 多选、框选多选、多选后整体拖动，以及 widgets 整体替换后清掉选中。
  *
  * 由 W3 的 mixins/selection.js 改成组合式函数（V0），逻辑不变。
- * 画布上的组件实例来自 index.vue 的 v-for 模板引用（widget.vue），读它的 value（位置）、$el 和 $refs.draggable。
+ * 画布上的组件实例来自 index.vue 的 v-for 模板引用（WidgetShell.vue），读它的 value（位置）、$el 和 $refs.draggable。
  */
 export const useSelection = (ctx: {
-  widgetRefs: Ref<any[]> // 画布上的组件实例（widget.vue）
+  widgetRefs: Ref<any[]> // 画布上的组件实例（WidgetShell.vue）
   grade: Ref<boolean> // 是否显示网格
   delayRun: (fn: () => void, ms: number) => void // 卸载时会清理的延时执行
   getWorkbenchPoint: (clientX: number, clientY: number) => { x: number; y: number }

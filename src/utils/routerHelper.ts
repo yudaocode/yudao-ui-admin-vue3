@@ -16,7 +16,7 @@ import {
 // 排除后不进入这张按路径查找页面的映射表，避免首屏入口随之变大
 const modules = import.meta.glob([
   '../views/**/*.{vue,tsx}',
-  '!../views/report/ajreport/dashboard/{designer,viewer}/**',
+  '!../views/report/ajreport/dashboard/{designer,viewer,components}/**',
   '!../views/report/ajreport/excel/{designer,viewer,components}/**',
   '!../views/report/ajreport/share/link/**'
 ])

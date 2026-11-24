@@ -1,6 +1,6 @@
 // TODO @AI：优化代码；
 // TODO @AI：uncoss
-import { dataArr } from "@/views/report/ajreport/dashboard/designer/support/word";
+import { dataArr } from "@/views/report/ajreport/dashboard/designer/tools/configure/mapCharts/global-map-demo-data";
 export const widgetGlobalMap = {
   code: 'widgetGlobalMap',
   type: 'mapChart',

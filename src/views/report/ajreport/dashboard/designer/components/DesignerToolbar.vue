@@ -1,6 +1,6 @@
 <!--
   大屏设计器的顶部按钮区：保存、预览、撤销、恢复、缩放、导入、导出。
-  从设计器入口 index.vue 的模板原样拆出（W3），DOM 结构和 class 不变，样式仍由 styles/screen.scss 的 .top-button 规则提供。
+  从设计器入口 index.vue 的模板原样拆出（W3），DOM 结构和 class 不变，样式仍由 styles/designer.scss 的 .top-button 规则提供。
   按钮只往外发事件，由 index.vue 处理；导入仍是 el-upload 的 http-request，由 index.vue 传入 usePersist 的 handleUpload，
   导入结束后它通过暴露的 clearImportFiles 清空已选文件。
 -->

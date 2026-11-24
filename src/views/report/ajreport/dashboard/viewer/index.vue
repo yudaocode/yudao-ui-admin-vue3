@@ -7,7 +7,7 @@
  *
  * 属性（均可选，供匿名分享页复用）：
  *   shareToken：分享访问令牌；传了就不做权限检查，创建时调 setShareAccessToken，卸载时 clearShareAccessToken，
- *               取数改走匿名接口（见 designer/support/api.js）
+ *               取数改走匿名接口（见 components/core/api.js）
  *   reportCode：大屏编码；不传时取路由参数 reportCode
  !-->
 <template>
@@ -33,16 +33,16 @@
 
 <script lang="ts" setup>
 // TODO @AI：编码写法，是不是回到 vue3 更合理的？DONE：V0 改成 <script setup>；两个属性、权限判断、令牌的设置与清除、定时刷新和窗口缩放都不变
-import Widget from '../designer/widget/temp.vue'
+import Widget from './WidgetView.vue'
 import {
   getDashboard,
   setShareAccessToken,
   clearShareAccessToken
-} from '@/views/report/ajreport/dashboard/designer/support/api'
+} from '@/views/report/ajreport/dashboard/components/core/api'
 // TODO @AI：在 vue3 里（之前是从 vue2 迁移的），eventbus 是个好的选择么？（先讨论噢，回复这里；）DONE：联动是运行时才确定谁连谁的多对多广播，用事件总线合适；已改用宿主 useEmitt（R2），各组件卸载时只移除自己的回调，这里不再清总线
-import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
+import { designerStore } from '@/views/report/ajreport/dashboard/components/core/linkage/store'
 import { checkPermi } from '@/utils/permission'
-import '../designer/styles/iconfont.scss'
+import '../components/styles/iconfont.scss'
 // TODO @AI：“./styles/viewer.scss”可以去掉 么？unocss 掉？（先讨论，回复再这里？）DONE：U1 去掉，.layout 和 .no-permission 改成模板上的类（wh-full text-center、w-full），没有使用的 .bottom-text 删除；字体声明留在本文件的样式块里
 
 defineOptions({ name: 'AjDashboardViewer' })

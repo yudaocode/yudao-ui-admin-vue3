@@ -64,7 +64,7 @@ import { getExcelByShare } from '@/api/report/ajreport/excel'
 import {
   setShareAccessToken,
   setShareAccessRejectedHandler
-} from '../../dashboard/designer/support/api'
+} from '../../dashboard/components/core/api'
 import { AJ_REPORT_TYPE } from '../../utils/constants'
 
 defineOptions({ name: 'ReportAjShareLink' })
@@ -174,7 +174,7 @@ const applyToken = (token: ShareAccessApi.AjShareAccessTokenVO) => {
   accessToken.value = token.accessToken
   tokenExpiresAt = Date.now() + token.expiresIn * 1000
   saveStoredToken()
-  // 大屏查看器通过 support/api 持有令牌，直接替换，不重建组件
+  // 大屏查看器通过 dashboard/components/core/api 持有令牌，直接替换，不重建组件
   if (isDashboard.value) {
     setShareAccessToken(token.accessToken)
   }

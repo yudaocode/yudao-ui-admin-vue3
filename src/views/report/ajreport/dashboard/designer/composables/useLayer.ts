@@ -1,6 +1,6 @@
 import { markRaw, nextTick, ref, type Ref } from 'vue'
 import { cloneDeep } from 'lodash-es'
-import { Revoke } from '@/views/report/ajreport/dashboard/designer/support/revoke'
+import { Revoke } from '@/views/report/ajreport/dashboard/designer/utils/revoke'
 import type { useSelection } from './useSelection'
 
 /**
@@ -12,7 +12,7 @@ import type { useSelection } from './useSelection'
 export const useLayer = (ctx: {
   widgets: Ref<any[]> // 画布上的组件
   widgetIndex: Ref<number> // 当前选中组件的下标
-  widgetRefs: Ref<any[]> // 画布上的组件实例（widget.vue）
+  widgetRefs: Ref<any[]> // 画布上的组件实例（WidgetShell.vue）
   selection: ReturnType<typeof useSelection>
   layerClick: (event, index: number) => void // 按图层点击的方式选中组件
 }) => {

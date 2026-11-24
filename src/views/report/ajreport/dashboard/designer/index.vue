@@ -173,10 +173,10 @@
 
 <script lang="ts" setup>
 import { widgetTools, getToolByCode } from './tools/index'
-import { designerStore } from '@/views/report/ajreport/dashboard/designer/support/store'
-import Widget from './widget/widget.vue'
-import DynamicForm from './components/dynamicForm.vue'
-import RulerTool from '@/views/report/ajreport/dashboard/designer/support/RulerTool.vue' // 大屏设计页面的标尺
+import { designerStore } from '@/views/report/ajreport/dashboard/components/core/linkage/store'
+import Widget from './components/WidgetShell.vue'
+import DynamicForm from './components/setting/DynamicForm.vue'
+import RulerTool from '@/views/report/ajreport/dashboard/designer/components/RulerTool.vue' // 大屏设计页面的标尺
 import ContentMenu from './components/contentMenu.vue'
 import DesignerToolbar from './components/DesignerToolbar.vue'
 import DesignerSidebar from './components/DesignerSidebar.vue'
@@ -186,8 +186,8 @@ import { usePersist } from './composables/usePersist'
 import { checkPermi } from '@/utils/permission'
 import { isEmpty, isObject } from '@/utils/is'
 import { cloneDeep } from 'lodash-es'
-import './styles/iconfont.scss'
-import './styles/screen.scss'
+import '../components/styles/iconfont.scss'
+import './styles/designer.scss'
 
 // 选中、图层与撤销重做、取数与保存分别在 composables 下的 useSelection、useLayer、usePersist（W3 拆出的三个 mixin，V0 改成组合式函数）；
 // 本文件保留布局与缩放、标尺、从工具栏拖入、右侧配置面板
@@ -230,7 +230,7 @@ let currentWidgetTotal = 0 // 开始拖入时画布上的组件数
 
 const toolbarRef = ref() // 顶部工具栏
 const rulerToolRef = ref() // 标尺
-const widgetRefs = ref<any[]>([]) // 画布上的组件实例（widget.vue）
+const widgetRefs = ref<any[]>([]) // 画布上的组件实例（components/WidgetShell.vue）
 
 // ========== 布局与缩放 ==========
 
@@ -305,7 +305,7 @@ const setSize = (num: number) => {
 /** 初始化 修正插件样式：按大屏尺寸重写标尺刻度 */
 const initVueRulerTool = () => {
   if (!rulerToolRef.value) return
-  const vueRulerToolDom = rulerToolRef.value.$el // 操作面板 标尺组件（support/RulerTool.vue）
+  const vueRulerToolDom = rulerToolRef.value.$el // 操作面板 标尺组件（components/RulerTool.vue）
   const contentDom = vueRulerToolDom.querySelector('.vue-ruler-content')
   const vueRulerX = vueRulerToolDom.querySelector('.vue-ruler-h') // 横向标尺
   const vueRulerY = vueRulerToolDom.querySelector('.vue-ruler-v') // 纵向标尺
