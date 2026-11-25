@@ -21,7 +21,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：uncoss DONE：三条静态样式改成 UnoCSS 类，删除 scoped 样式（widgetTable 的行样式也改成了类，不再需要 infoList、bd 类名）；可视高度、滚动位移由运行时计算，仍走 :style
 defineOptions({ name: 'RollList' })
 
 const props = defineProps({

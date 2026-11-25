@@ -5,8 +5,6 @@
  * xl/worksheets/sheet1.xml），用不压缩（store）的 ZIP 打包，CRC32 自己算。
  * 字符串用 inlineStr，数字用数值单元格，布尔用 b 单元格，null / undefined 不写单元格。
  */
-// TODO @AI：优化代码；DONE：去掉没人用的默认导出；escapeXml、zipStore、buildXlsxBytes 只在本文件用，改为不导出（crc32、buildXlsxBlob 仍导出：widgetTable 和 output 下的 xlsx 校验脚本在用）；方法补了一行注释，生成逻辑和输出字节不变
-// TODO @AI：uncoss CANCEL：纯 TS 工具，没有模板和样式
 const encoder = new TextEncoder()
 
 // ---------- CRC32 ----------
@@ -259,5 +257,3 @@ function buildXlsxBytes(headers: unknown[], rows: unknown[][], options: XlsxOpti
 export function buildXlsxBlob(headers: unknown[], rows: unknown[][], options: XlsxOptions = {}) {
   return new Blob([buildXlsxBytes(headers, rows, options)], { type: XLSX_MIME })
 }
-
-// TODO @AI：看看目前的，是不是已经有工具类覆盖了？例如说 crc32 已经支持了？！CANCEL：宿主 package.json 没有 xlsx、exceljs、jszip、fflate 或 crc 类依赖，src/utils 也没有 ZIP、CRC32 工具（@/utils/download 只负责把 Blob 存成文件）；浏览器的 CompressionStream 不提供 CRC32。为这一个导出按钮引入依赖不划算（本轮也不改依赖），保留本文件

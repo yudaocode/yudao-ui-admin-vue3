@@ -63,7 +63,7 @@
               circle
               title="分享"
               @click="openShare(item)"
-              v-hasPermi="['report:aj-dashboard:share']"
+              v-hasPermi="['report:aj:dashboard:share']"
             >
               <Icon icon="ep:share" />
             </el-button>
@@ -71,7 +71,7 @@
               circle
               title="预览"
               @click="openReportPage(item, 'viewer')"
-              v-hasPermi="['report:aj-dashboard:query']"
+              v-hasPermi="['report:aj:dashboard:query']"
             >
               <Icon icon="ep:view" />
             </el-button>
@@ -79,7 +79,7 @@
               circle
               title="设计"
               @click="openReportPage(item, 'designer')"
-              v-hasPermi="['report:aj-dashboard:design']"
+              v-hasPermi="['report:aj:dashboard:design']"
             >
               <Icon icon="ep:edit" />
             </el-button>

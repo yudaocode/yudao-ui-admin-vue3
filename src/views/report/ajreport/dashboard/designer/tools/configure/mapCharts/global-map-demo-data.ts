@@ -1,5 +1,4 @@
 // 世界地图演示数据（widget-global-map 的默认数据）。国家中文名称表在 components/core/maps/worldNameMap
-// TODO @AI：怎么说！！！有点看不懂；DONE：这是世界色阶图（widget-global-map）的默认演示数据，约 190 个国家的名称和数值；W1 从 support/word.js 改名为 global-map-demo-data.js，放到使用它的配置旁边，内容不变
 export const dataArr: { name: string; value: number }[] = [
   {
     "name": "阿富汗",

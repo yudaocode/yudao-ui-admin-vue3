@@ -51,7 +51,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：uncoss DONE：容器、表头、星期栏、日期网格、日期数字和内容的静态样式改成 UnoCSS 类（列宽保持 repeat(7, 1fr)）；日期格按当月、选中、今天等状态切换类名，保留在样式里；日期格也改成 UnoCSS：静态布局写在模板上，状态底色、文字色由 dayCellClass 按原层叠结果（今天 > 非当月 > 选中 > 当月）返回类，删除 <style>（从未绑定的 .disabled-day、无样式的 out-of-range 一并去掉）
 import dayjs, { type Dayjs } from 'dayjs'
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 

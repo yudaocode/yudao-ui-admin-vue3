@@ -36,7 +36,6 @@
         />
       </el-form-item>
       <el-form-item label="有效期类型" prop="validDays">
-        <!-- TODO @AI：是不是直接获取字典就好了；不用过度噢；DONE：直接用 getIntDictOptions，列表用 dict-tag 展示 -->
         <el-select
           v-model="queryParams.validDays"
           placeholder="请选择有效期类型"
@@ -59,7 +58,7 @@
           plain
           :disabled="checkedIds.length === 0"
           @click="handleDeleteBatch"
-          v-hasPermi="['report:aj-share:delete']"
+          v-hasPermi="['report:aj:share:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
         </el-button>
@@ -119,17 +118,17 @@
           <el-button link type="primary" @click="handleCopyUrl(scope.row)">复制链接</el-button>
           <el-dropdown
             @command="(command) => handleCommand(command, scope.row)"
-            v-hasPermi="['report:aj-share:delay', 'report:aj-share:delete']"
+            v-hasPermi="['report:aj:share:delay', 'report:aj:share:delete']"
           >
             <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <template v-if="checkPermi(['report:aj-share:delay'])">
+                <template v-if="checkPermi(['report:aj:share:delay'])">
                   <el-dropdown-item command="delay1">延期1天</el-dropdown-item>
                   <el-dropdown-item command="delay7">延期1周</el-dropdown-item>
                   <el-dropdown-item command="delay30">延期1月</el-dropdown-item>
                 </template>
-                <el-dropdown-item command="delete" v-if="checkPermi(['report:aj-share:delete'])">
+                <el-dropdown-item command="delete" v-if="checkPermi(['report:aj:share:delete'])">
                   删除
                 </el-dropdown-item>
               </el-dropdown-menu>

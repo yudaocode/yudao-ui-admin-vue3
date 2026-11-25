@@ -140,7 +140,6 @@ onBeforeUnmount(() => {
   model?.dispose()
   editor = undefined
 })
-// TODO @AI：按照我们的项目风格下面的 scss 或者啥，能不能改成 unocss；注意改完后，需要让 agy + codex 测试下；DONE：容器、占位提示的样式改为 unocss 类，删除 scoped 样式；
 //  恢复 Element Plus 进度条动画的全局 @keyframes progress 不能用 unocss 表达，保留在非 scoped 样式块。页面视觉效果仍待 agy + codex 在浏览器里复测
 </script>
 <style lang="scss">

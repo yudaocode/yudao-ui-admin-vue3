@@ -48,7 +48,7 @@
           type="primary"
           plain
           @click="openForm('create')"
-          v-hasPermi="['report:aj-data-source:create']"
+          v-hasPermi="['report:aj:data-source:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
@@ -57,7 +57,7 @@
           plain
           :disabled="checkedIds.length === 0"
           @click="handleDeleteBatch"
-          v-hasPermi="['report:aj-data-source:delete']"
+          v-hasPermi="['report:aj:data-source:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
         </el-button>
@@ -89,7 +89,7 @@
             link
             type="primary"
             @click="openForm('update', scope.row.id)"
-            v-hasPermi="['report:aj-data-source:update']"
+            v-hasPermi="['report:aj:data-source:update']"
           >
             编辑
           </el-button>
@@ -97,7 +97,7 @@
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
-            v-hasPermi="['report:aj-data-source:delete']"
+            v-hasPermi="['report:aj:data-source:delete']"
           >
             删除
           </el-button>

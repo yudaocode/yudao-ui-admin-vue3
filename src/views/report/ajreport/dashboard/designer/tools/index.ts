@@ -1,4 +1,3 @@
-// TODO @AI：需要优化下代码么？DONE：T2 改为 TS；大屏根配置拆到 configure/screen.ts，组件定义清单在 widgetDefinitions.ts；converArr 只在本文件用，改为私有的 groupToolsByType，分组顺序和写 widgetId 的副作用不变
 /*
  * @Descripttion: 大屏设置项
  * @version:

@@ -176,7 +176,7 @@ export const usePersist = (ctx: {
     // 完整包附带数据集定义，没有数据集查询权限时说明原因，不发请求（后端同样拒绝）
     if (
       showDataSet === AJ_DASHBOARD_EXPORT_TYPE.WITH_DATA_SET &&
-      !checkPermi(['report:aj-data-set:query'])
+      !checkPermi(['report:aj:data-set:query'])
     ) {
       message.warning(
         '导出完整包会附带数据集定义（SQL、脚本），需要数据集查询权限，当前账号没有该权限；可改用其他两种导出'

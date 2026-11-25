@@ -57,7 +57,7 @@
           type="primary"
           plain
           @click="openForm('create')"
-          v-hasPermi="['report:aj-report:create']"
+          v-hasPermi="['report:aj:report:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
@@ -66,7 +66,7 @@
           plain
           :disabled="checkedIds.length === 0"
           @click="handleDeleteBatch"
-          v-hasPermi="['report:aj-report:delete']"
+          v-hasPermi="['report:aj:report:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
         </el-button>
@@ -99,7 +99,7 @@
             link
             type="primary"
             @click="openForm('update', scope.row.id)"
-            v-hasPermi="['report:aj-report:update']"
+            v-hasPermi="['report:aj:report:update']"
           >
             编辑
           </el-button>
@@ -128,10 +128,10 @@
                 >
                   分享
                 </el-dropdown-item>
-                <el-dropdown-item command="copy" v-if="checkPermi(['report:aj-report:copy'])">
+                <el-dropdown-item command="copy" v-if="checkPermi(['report:aj:report:copy'])">
                   复制
                 </el-dropdown-item>
-                <el-dropdown-item command="delete" v-if="checkPermi(['report:aj-report:delete'])">
+                <el-dropdown-item command="delete" v-if="checkPermi(['report:aj:report:delete'])">
                   删除
                 </el-dropdown-item>
               </el-dropdown-menu>
@@ -220,8 +220,8 @@ const hasMoreAction = (row: ReportApi.AjReportVO) => {
     getReportPermission(row.type, 'query'),
     getReportPermission(row.type, 'design'),
     getReportPermission(row.type, 'share'),
-    'report:aj-report:copy',
-    'report:aj-report:delete'
+    'report:aj:report:copy',
+    'report:aj:report:delete'
   ])
 }
 
@@ -264,8 +264,6 @@ const handleCommand = (command: string, row: ReportApi.AjReportVO) => {
 }
 
 /** 删除按钮操作 */
-// TODO @AI：删除的时候，提示不要抽变量；其它类似也看看噢；DONE：提示文案直接写在 delConfirm 调用处（单个、批量删除各一处）；
-// 其它同类只有 share/link/index.vue 的 INVALID_MESSAGE，已内联
 const handleDelete = async (id: number) => {
   try {
     // 删除的二次确认：后端会连带删除报表内容和该报表的全部分享记录

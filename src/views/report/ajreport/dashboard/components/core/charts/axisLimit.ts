@@ -44,4 +44,3 @@ export function applyAxisLimit(
   axis.min = axisLimit(min, 'min', categories)
   axis.max = axisLimit(max, 'max', categories)
 }
-// TODO @AI：不用对齐 v5 效果，按照 v6 合理的处理；其它类似的也是噢；差异的地方，总结好就行！！！DONE：E6 按 ECharts 6.1.0 语义处理——类目轴支持有效类目名和范围内序号（0 合法，数字字符串只在找不到同名类目时当序号），数值轴保留数字、数字字符串和对应一侧的 dataMin / dataMax；空值、不存在的类目、越界序号、非数字、放反的关键字回到自动范围，避免 v6 把整张图画空（动态数据换了类目同样按新类目重算）。类似的：6 个组件的 richInheritPlainLabel: false（纯为 v5 观感）已去掉，改用 v6 默认的 rich 继承外层 label 字体；图例缺纵向位置时回退「顶部」保留——它是配置项默认值，与设计器面板对缺字段的显示一致，不是 v5 特例

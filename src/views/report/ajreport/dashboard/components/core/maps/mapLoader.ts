@@ -1,3 +1,11 @@
+// 来源说明（代码与数据分开记）：
+// - 地图组件（widgetChinaMap、widgetBarMap、widgetLineMap、widgetAirBubbleMap、widgetGlobalMap）的代码来自 AJ-Report，
+//   按 Apache-2.0 移植改写
+// - 地图数据（中国 china.json、世界 world.json、34 个省级 province/*.json，共 36 份）继承自 ECharts 4.9.0 随源码发布的地图数据：
+//   https://github.com/apache/echarts/tree/4.9.0/map/json 。世界、省级由 AJ-Report 拷贝而来（ECharts 5 起不再附带地图数据），
+//   中国地图是宿主 @/assets 下的同源文件；不要替换或重新生成。当前项目使用的 ECharts 6 不带任何地图数据，与这里的数据不是同一来源。
+//   ECharts 的 Apache-2.0 是代码许可，地图数据的许可与合规单独确认（迁移计划 LIC.03）
+//
 // 地图数据按需加载：每个地图 JSON 是独立 chunk，首次用到时才下载。
 // - 中国地图：用宿主的 @/assets/map/json/china.json，注册名与宿主 CRM、商城页面相同，都是 'china'；
 //   两边数据相同，谁先注册都一样。ECharts 对名为 'china' 的地图自带南海诸岛、钓鱼岛、标签偏移三项修正。

@@ -5,7 +5,6 @@
  * @LastEditTime: 2023-03-24 14:01:08
  * @Description: 各联动组件的参数配置 参数paramsKey的值具体封装时再改
  */
-// TODO @AI：需要调整下代码风格么？？？DONE：方法改成箭头函数、补齐方法注释；去掉调试用的 console.log 和注释掉的试验代码；listenLinkageMessage 的两层 some（外层从不返回 true）改成 forEach + find，逻辑不变
 import { useEventBus } from '@/hooks/event/useEventBus'
 import type { ComponentLinkage, LinkageParam, LinkageTarget } from './linkageState'
 

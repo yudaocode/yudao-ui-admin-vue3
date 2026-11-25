@@ -12,7 +12,7 @@
       class="w-full"
       icon="warning"
       title="无权限"
-      sub-title="当前账号没有大屏设计权限（report:aj-dashboard:design）"
+      sub-title="当前账号没有大屏设计权限（report:aj:dashboard:design）"
     />
     <template v-else>
       <DesignerSidebar
@@ -196,8 +196,8 @@ import '../components/styles/designer.scss'
 // 本文件保留布局与缩放、标尺、从工具栏拖入、右侧配置面板
 defineOptions({ name: 'AjDashboardDesigner' })
 
-// 进入设计器需要 report:aj-dashboard:design 权限，没有权限显示提示，不取数
-const hasDesignPermission = checkPermi(['report:aj-dashboard:design'])
+// 进入设计器需要 report:aj:dashboard:design 权限，没有权限显示提示，不取数
+const hasDesignPermission = checkPermi(['report:aj:dashboard:design'])
 
 const bodyWidth = document.body.clientWidth // 网页宽度
 const middleHeight = document.body.clientHeight // 中间区的高度：网页高度

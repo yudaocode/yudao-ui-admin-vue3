@@ -40,7 +40,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：uncoss DONE：静态样式改成 UnoCSS 类，删除 scoped 样式；按布局覆盖格子宽高的 .layout-NxN 规则与 getItemStyle 的内联宽高重复，一并删除；.video-title 只用于注释掉的模板，删除
 defineOptions({ name: 'FlvVideo' })
 
 const props = defineProps({

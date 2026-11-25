@@ -53,7 +53,7 @@
     </el-button>
   </div>
   <div v-if="!hasScript" class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
-    没有脚本权限（report:aj-data-set:script）：JS、Java
+    没有脚本权限（report:aj:data-set:script）：JS、Java
     脚本只能查看，不能新增、修改、删除；含脚本的转换链也不能增删、调整与脚本之间的顺序。
   </div>
 

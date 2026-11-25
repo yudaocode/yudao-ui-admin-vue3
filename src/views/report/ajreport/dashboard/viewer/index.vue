@@ -17,7 +17,7 @@
       class="w-full"
       icon="warning"
       title="无权限"
-      sub-title="当前账号没有查看大屏的权限（report:aj-dashboard:query）"
+      sub-title="当前账号没有查看大屏的权限（report:aj:dashboard:query）"
     />
     <div v-else :style="bigScreenStyle">
       <Widget
@@ -32,7 +32,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：编码写法，是不是回到 vue3 更合理的？DONE：V0 改成 <script setup>；两个属性、权限判断、令牌的设置与清除、定时刷新和窗口缩放都不变
 import Widget from './WidgetView.vue'
 import {
   getDashboard,
@@ -64,7 +63,7 @@ const route = useRoute()
 // 匿名分享访问由令牌控制，不检查登录权限；否则需要 query 或 design 权限
 const hasPermission = props.shareToken
   ? true
-  : checkPermi(['report:aj-dashboard:query', 'report:aj-dashboard:design'])
+  : checkPermi(['report:aj:dashboard:query', 'report:aj:dashboard:design'])
 const bigScreenStyle = ref<Record<string, any>>({})
 const dashboard = ref<Record<string, any>>({})
 const widgets = ref<any[]>([])

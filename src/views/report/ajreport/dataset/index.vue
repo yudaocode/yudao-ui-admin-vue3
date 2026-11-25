@@ -50,7 +50,7 @@
         <el-dropdown
           class="mr-12px"
           @command="(dataSetType) => openForm('create', undefined, dataSetType)"
-          v-hasPermi="['report:aj-data-set:create']"
+          v-hasPermi="['report:aj:data-set:create']"
         >
           <el-button type="primary" plain>
             <Icon icon="ep:plus" class="mr-5px" /> 新增 <Icon icon="ep:arrow-down" class="ml-5px" />
@@ -72,7 +72,7 @@
           plain
           :disabled="checkedIds.length === 0"
           @click="handleDeleteBatch"
-          v-hasPermi="['report:aj-data-set:delete']"
+          v-hasPermi="['report:aj:data-set:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
         </el-button>
@@ -105,28 +105,28 @@
             link
             type="primary"
             @click="openForm('update', scope.row.id)"
-            v-hasPermi="['report:aj-data-set:update']"
+            v-hasPermi="['report:aj:data-set:update']"
           >
             编辑
           </el-button>
           <el-dropdown
             @command="(command) => handleCommand(command, scope.row)"
             v-hasPermi="[
-              'report:aj-data-set:query',
-              'report:aj-data-set:copy',
-              'report:aj-data-set:delete'
+              'report:aj:data-set:query',
+              'report:aj:data-set:copy',
+              'report:aj:data-set:delete'
             ]"
           >
             <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="preview" v-if="checkPermi(['report:aj-data-set:query'])">
+                <el-dropdown-item command="preview" v-if="checkPermi(['report:aj:data-set:query'])">
                   数据预览
                 </el-dropdown-item>
-                <el-dropdown-item command="copy" v-if="checkPermi(['report:aj-data-set:copy'])">
+                <el-dropdown-item command="copy" v-if="checkPermi(['report:aj:data-set:copy'])">
                   复制
                 </el-dropdown-item>
-                <el-dropdown-item command="delete" v-if="checkPermi(['report:aj-data-set:delete'])">
+                <el-dropdown-item command="delete" v-if="checkPermi(['report:aj:data-set:delete'])">
                   删除
                 </el-dropdown-item>
               </el-dropdown-menu>

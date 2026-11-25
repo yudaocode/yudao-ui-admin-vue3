@@ -83,7 +83,7 @@
       </el-tooltip>
     </span>
 
-    <span class="btn" v-hasPermi="['report:aj-dashboard:import']">
+    <span class="btn" v-hasPermi="['report:aj:dashboard:import']">
       <el-tooltip class="item" effect="dark" content="导入" placement="bottom">
         <el-upload
           ref="uploadRef"
@@ -96,7 +96,7 @@
         </el-upload>
       </el-tooltip>
     </span>
-    <span class="btn" v-hasPermi="['report:aj-dashboard:export']">
+    <span class="btn" v-hasPermi="['report:aj:dashboard:export']">
       <ul class="nav">
         <li>
           <i class="iconfont icondaochu"></i
@@ -166,7 +166,7 @@ defineEmits(['save', 'preview', 'undo', 'redo', 'set-size', 'export'])
 
 const uploadRef = ref<UploadInstance>()
 const { STATIC, DYNAMIC, WITH_DATA_SET } = AJ_DASHBOARD_EXPORT_TYPE // 导出方式，即接口参数 showDataSet
-const canExportWithDataSet = checkPermi(['report:aj-data-set:query']) // 完整包需要数据集查询权限
+const canExportWithDataSet = checkPermi(['report:aj:data-set:query']) // 完整包需要数据集查询权限
 
 /** 导入结束后清空已选文件（:limit="1"，不清空就选不了下一个） */
 const clearImportFiles = () => {

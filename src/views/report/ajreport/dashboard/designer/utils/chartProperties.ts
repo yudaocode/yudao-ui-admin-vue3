@@ -1,5 +1,3 @@
-// TODO @AI：这个字典？之前是后端加载么？？？有点奇怪？DONE：是，AJ 原版从后端字典表 gaea_dict_item 加载。这 17 组是写进 dashboard.json chartProperties 的配置协议值（前端按值整形数据、后端按值处理时间轴），宿主字典没有同语义的项（C04），所以留作前端常量；R3 删去了 support/dict.js 那层访问函数，数据集绑定面板 components/dynamicComponents.vue 按组名直接读这里
-// TODO @AI：这里是不是要调整，使用系统自带的字典噢？？？（原在 support/dict.js，R3 随文件删除移到这里）DONE：不用，理由同上（C04）
 /**
  * 大屏设计器用到的 AJ 字典（图表属性等），常量化。
  * 条目取自 AJ-Report 初始化 SQL 的 gaea_dict_item，同字典内按 sort 排序，形状为：{ id: 字典项值, text: 字典项名称, extend: 扩展项 }。

@@ -1,4 +1,3 @@
-// TODO @AI：需要优化下代码么？DONE：T2 由 main.js 改名为 widgetDefinitions.ts，只放组件定义清单（顺序即工具栏顺序），分组与按 code 查找在 index.ts；未启用的 widget-universal 不再导入（只留注释行，去留由 C 计划单独决定）；C 批次已删除 configure/widget-universal.ts 和这条注释行（运行时注册表、AJ 原版、历史导出均无此 type）
 /*
  * @Descripttion: json 入口文件
  * @version:

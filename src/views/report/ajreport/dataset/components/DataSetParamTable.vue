@@ -21,7 +21,14 @@
     </el-table-column>
     <el-table-column label="数据类型" align="center" min-width="110">
       <template #default="{ row }">
-        <el-select v-model="row.type" filterable allow-create default-first-option clearable>
+        <el-select
+          v-model="row.type"
+          :disabled="isRuleLocked(row)"
+          filterable
+          allow-create
+          default-first-option
+          clearable
+        >
           <el-option
             v-for="item in AJ_PARAM_TYPE_OPTIONS"
             :key="item.value"
@@ -127,7 +134,10 @@ const message = useMessage() // 消息弹窗
 /** 有脚本权限才能新增、修改 JS 校验规则 */
 const hasScript = computed(() => checkPermi([AJ_PERMISSION.DATA_SET_SCRIPT]))
 
-/** 没有脚本权限时，带校验规则的参数不能改名、删除：后端按「参数名 + 规则」比对脚本，改了保存会被拒 */
+/**
+ * 没有脚本权限时，带校验规则的参数不能改名、改类型、删除：后端按「参数名 + 规则 + 是否 sql 片段」比对脚本，改了保存会被拒。
+ * 类型整体禁用，不单独放行普通类型之间的切换，保持简单
+ */
 const isRuleLocked = (row: ParamRow) => !hasScript.value && !!row.validationScript?.trim()
 
 const addParam = () => {

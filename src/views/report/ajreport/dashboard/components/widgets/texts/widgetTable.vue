@@ -100,7 +100,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：uncoss DONE：表头、表体行、导出按钮、导出说明的静态样式改成 UnoCSS 类（RollList 根元素已是 relative + overflow-hidden，去掉重复的 txtScroll-top）；行高、列宽、颜色由配置经 :style 计算；导出对话框 append-to-body，对 Element Plus 内部结构和全屏（窄屏）的覆盖保留在样式里，改为非 scoped、限定在专属类 aj-dashboard-table-export-dialog 下（原 scoped :deep 匹配不到传送出去的对话框）；导出按钮固定的底色、圆角、内边距、阴影、对齐也从 :style 移到类，:style 只留随表头字号计算的高度、字号和容器 top（阴影取原内联值，原类上被内联压住、从未生效的悬停阴影不再保留）
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import RollList from './RollList.vue'
 import { buildXlsxBlob } from './xlsxWriter'

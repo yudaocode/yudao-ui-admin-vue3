@@ -8,8 +8,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：优化代码；DONE：V2 改成 <script setup>，流光的底色、方向、角度、颜色、速度、旋转中心直接由配置计算（原来在挂载和配置变化时逐项拷贝），样式和动画不变
-// TODO @AI：uncoss DONE：.container 的居中布局改成 UnoCSS 类；.progress-bar 的宽高被内联样式覆盖、.flowling-light 拼错从未生效（流光样式全在内联里），一并删除；keyframes 要被内联 animation 按名称引用，保留为全局样式
 defineOptions({ name: 'widgetFlowLine' })
 
 const props = defineProps({

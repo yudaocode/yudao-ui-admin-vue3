@@ -437,24 +437,28 @@ const isShowData = () => {
   })
 }
 
-/** 组件拖入时 赋值 */
+/**
+ * 组件拖入、切换时 赋值
+ * 每次只按当前配置项重建表单值，不沿用上一个组件的 formData：否则保存时会把上个组件的字段（如文本的 fontSize）混进当前组件
+ */
 const setDefaultValue = () => {
+  const data: Record<string, any> = {}
   if (props.options && props.options.length > 0) {
     for (let i = 0; i < props.options.length; i++) {
       const obj = props.options[i]
       if (Object.prototype.toString.call(obj) == '[object Object]') {
-        formData.value[props.options[i].name] = cloneDeep(props.options[i].value)
+        data[props.options[i].name] = cloneDeep(props.options[i].value)
       } else if (Object.prototype.toString.call(obj) == '[object Array]') {
         for (let j = 0; j < obj.length; j++) {
           const list = obj[j].list
           list.forEach((el) => {
-            formData.value[el.name] = el.value
+            data[el.name] = el.value
           })
         }
       }
     }
-    formData.value = Object.assign({}, formData.value)
   }
+  formData.value = data
 }
 
 /** 是否显示 那种格式 */

@@ -9,7 +9,7 @@ export interface AjDataSetParamVO {
   type?: string
   sampleValue?: string
   required: boolean // 是否必填
-  validationScript?: string // JS 校验规则脚本，需要 report:aj-data-set:script 权限才能修改
+  validationScript?: string // JS 校验规则脚本，需要 report:aj:data-set:script 权限才能修改
   sort?: number // 排序，保存时按提交顺序从 1 重新编号
 }
 

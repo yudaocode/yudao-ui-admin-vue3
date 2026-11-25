@@ -23,8 +23,15 @@ export const AJ_SCRIPT_TRANSFORM_EDITOR: Record<
   [AJ_TRANSFORM_TYPE.GROOVY]: { language: 'java', title: 'Java 脚本' }
 }
 
-/** 参数数据类型（源字典 RULE_PARAM_TYPE，源里只有 int；页面允许手工输入其他类型） */
-export const AJ_PARAM_TYPE_OPTIONS = [{ label: 'int', value: 'int' }]
+/**
+ * 参数数据类型（源字典 RULE_PARAM_TYPE，源里只有 int；页面允许手工输入其他类型）
+ * sql：校验脚本的返回值作为 SQL 片段拼入（如按参数返回 where 条件），其余类型的参数值只作为绑定值，见后端 AjSqlTemplate；
+ * 带校验规则的参数改为或改离 sql 需要脚本权限（后端校验）
+ */
+export const AJ_PARAM_TYPE_OPTIONS = [
+  { label: 'int', value: 'int' },
+  { label: 'sql（脚本返回 SQL 片段）', value: 'sql' }
+]
 
 /** 分页参数名：数据集里带这两个参数时名称不可改 */
 export const AJ_PAGE_PARAM_NAMES = ['pageNo', 'pageSize']
@@ -94,16 +101,16 @@ export const AJ_CODE_PATTERN = /^[_a-zA-Z0-9]+$/
 
 /** 权限码 */
 export const AJ_PERMISSION = {
-  DATA_SET_SCRIPT: 'report:aj-data-set:script',
+  DATA_SET_SCRIPT: 'report:aj:data-set:script',
   DASHBOARD: {
-    query: 'report:aj-dashboard:query',
-    design: 'report:aj-dashboard:design',
-    share: 'report:aj-dashboard:share'
+    query: 'report:aj:dashboard:query',
+    design: 'report:aj:dashboard:design',
+    share: 'report:aj:dashboard:share'
   },
   EXCEL: {
-    query: 'report:aj-excel:query',
-    design: 'report:aj-excel:design',
-    share: 'report:aj-excel:share'
+    query: 'report:aj:excel:query',
+    design: 'report:aj:excel:design',
+    share: 'report:aj:excel:share'
   }
 }
 

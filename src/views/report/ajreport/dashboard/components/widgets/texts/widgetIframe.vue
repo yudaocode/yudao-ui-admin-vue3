@@ -36,7 +36,6 @@
 </template>
 
 <script lang="ts" setup>
-// TODO @AI：uncoss DONE：容器、iframe、切换圆点的静态样式改成 UnoCSS 类；过渡效果（fade / slide / zoom）由配置按名称切换，是 <transition> 的动态类名，保留在样式里
 import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data/widgetData'
 
 defineOptions({ name: 'WidgetIframe' })
