@@ -273,7 +273,6 @@ const testConnection = async () => {
   testLoading.value = true
   try {
     await DataSourceApi.testDataSourceConnection({
-      id: formData.value.id,
       type: formData.value.type,
       config: buildConfig()
     })

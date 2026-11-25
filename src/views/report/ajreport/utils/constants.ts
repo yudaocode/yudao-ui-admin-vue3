@@ -27,10 +27,12 @@ export const AJ_PARAM_TYPE_OPTIONS = [{ label: 'int', value: 'int' }]
 /** 分页参数名：数据集里带这两个参数时名称不可改 */
 export const AJ_PAGE_PARAM_NAMES = ['pageNo', 'pageSize']
 
-/** HTTP 数据集的请求方法（同源只提供 GET、POST；后端按 HttpMethod 接受其他方法，例如导入的定义） */
+/** HTTP 数据集的请求方法（同源下拉提供 GET、POST、PUT、DELETE；后端按 HttpMethod 接受其他方法，例如导入的定义） */
 export const AJ_HTTP_METHOD_OPTIONS = [
   { label: 'GET', value: 'GET' },
-  { label: 'POST', value: 'POST' }
+  { label: 'POST', value: 'POST' },
+  { label: 'PUT', value: 'PUT' },
+  { label: 'DELETE', value: 'DELETE' }
 ]
 
 /** 报表类型取值，与后端 AjReportTypeEnum 一致；下拉、展示用字典 DICT_TYPE.REPORT_AJ_REPORT_TYPE */

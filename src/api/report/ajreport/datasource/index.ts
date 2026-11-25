@@ -22,9 +22,8 @@ export interface AjDataSourcePageReqVO extends PageParam {
   type?: string
 }
 
-/** 测试连接请求 */
+/** 测试连接请求：同 AJ-Report，只按提交的类型、配置测试；口令按提交的值测试（同 infra 数据源，不读库里的口令） */
 export interface AjDataSourceTestReqVO {
-  id?: number // 编辑时带上，用于校验数据源存在且类型未变；口令按提交的值测试（同 infra 数据源，不读库里的口令）
   type: string
   config: string
 }
