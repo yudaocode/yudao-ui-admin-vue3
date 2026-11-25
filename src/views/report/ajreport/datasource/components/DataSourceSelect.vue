@@ -37,6 +37,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | undefined]
+  load: [list: DataSourceApi.AjDataSourceVO[]] // 下拉加载完成，回传精简列表（含 type），使用方不必重复请求
 }>()
 
 const list = ref<DataSourceApi.AjDataSourceVO[]>([]) // 数据源下拉（仅开启项）
@@ -49,5 +50,6 @@ const selectValue = computed({
 /** 加载数据源列表；已绑定的数据源被关闭时不在下拉中，选择框直接显示其编码 */
 onMounted(async () => {
   list.value = await DataSourceApi.getSimpleDataSourceList()
+  emit('load', list.value)
 })
 </script>

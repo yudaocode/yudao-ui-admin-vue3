@@ -5,7 +5,11 @@
         <el-row :gutter="10">
           <el-col v-if="isSql" :span="8">
             <el-form-item label="数据源" prop="sourceCode">
-              <DataSourceSelect v-model="formData.sourceCode" class="!w-full" />
+              <DataSourceSelect
+                v-model="formData.sourceCode"
+                class="!w-full"
+                @load="dataSources = $event"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -50,8 +54,7 @@
             :param-hints="sqlParamHints"
           />
           <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
-            输入 $ 插入参数：普通参数按值绑定；类型为 sql 的参数由校验脚本返回 SQL 片段，需脚本权限配置；
-            登录用户变量 ${loginUserId}、'${loginUsername}'、in (${loginRoleCodes}) 由服务端写入
+            {{ sqlEditorTip }}
           </div>
         </el-form-item>
         <!-- HTTP：query 不是标准 JSON（AJ 的宽松写法）时按原文编辑 -->
@@ -113,11 +116,13 @@
 </template>
 <script lang="ts" setup>
 import * as DataSetApi from '@/api/report/ajreport/dataset'
+import type { AjDataSourceVO } from '@/api/report/ajreport/datasource'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import {
   AJ_CODE_PATTERN,
   AJ_DATA_SET_TYPE,
+  AJ_HTTP_DATA_SOURCE_TYPES,
   AJ_HTTP_METHOD_OPTIONS,
   AJ_LOGIN_PARAM_HINTS,
   AJ_PAGE_PARAM_NAMES
@@ -228,23 +233,65 @@ const params = ref<ParamRow[]>([])
 const transforms = ref<TransformRow[]>([])
 
 const isSql = computed(() => formData.value.type === AJ_DATA_SET_TYPE.SQL)
+const dataSources = ref<AjDataSourceVO[]>([]) // 数据源精简列表，由数据源下拉加载后回传
+
+/** 所选数据源的执行方式：jdbc、http；未选择、或不在精简列表里（如已停用）时为 undefined，只给通用说明 */
+const sourceFamily = computed<'jdbc' | 'http' | undefined>(() => {
+  const type = dataSources.value.find((item) => item.code === formData.value.sourceCode)?.type
+  if (!type) return undefined
+  return AJ_HTTP_DATA_SOURCE_TYPES.includes(type) ? 'http' : 'jdbc'
+})
+
+/** SQL 编辑器下方的说明：按所选数据源的执行方式；类型未知时只给通用说明，不提登录用户变量 */
+const sqlEditorTip = computed(() => {
+  if (sourceFamily.value === 'jdbc') {
+    return (
+      '输入 $ 插入参数：普通参数按值绑定；类型为 sql 的参数由校验脚本返回 SQL 片段，需脚本权限配置；' +
+      "登录用户变量 ${loginUserId}、'${loginUsername}'、in (${loginRoleCodes}) 由服务端写入"
+    )
+  }
+  if (sourceFamily.value === 'http') {
+    return (
+      '输入 $ 插入参数：所选数据源经 HTTP 请求执行（如 Elasticsearch SQL），参数值按文本替换进语句，不绑定、不转义；' +
+      '类型为 sql 的参数同样替换为校验脚本的返回值；不提供登录用户变量'
+    )
+  }
+  return (
+    '输入 $ 插入参数：关系型数据库数据源的普通参数按值绑定，类型为 sql 的参数由校验脚本返回 SQL 片段（需脚本权限配置）；' +
+    'HTTP 类数据源（如 Elasticsearch SQL）按文本替换。选择数据源后显示对应说明'
+  )
+})
+
+/** 数据源类型未知时的参数写法说明：不按某一种执行方式下结论 */
+const GENERIC_PARAM_USAGE = {
+  value: '关系型数据库数据源按值绑定（?）；HTTP 类数据源（如 Elasticsearch SQL）按文本替换',
+  fragment:
+    '参数类型为 sql 时：关系型数据库数据源把校验脚本返回的文本作为 SQL 片段拼入，只有脚本权限能配置；HTTP 类数据源按文本替换'
+}
+/** HTTP 类数据源的参数写法说明：所有参数（含类型为 sql 的校验脚本返回值）都按文本替换 */
+const HTTP_PARAM_USAGE =
+  '按文本替换进语句，不绑定、不转义；参数类型为 sql 时同样替换为校验脚本的返回值'
 
 /**
- * SQL 编辑器的参数补全：查询参数表格里的参数（含尚未写进 SQL、尚未保存的），随表格的增删改即时更新；
- * 类型为 sql 的是 SQL 片段（校验脚本返回的文本拼入，需脚本权限配置），其余是值参数；再加登录用户变量
+ * SQL 编辑器的参数补全：查询参数表格里的参数（含尚未写进 SQL、尚未保存的），随表格的增删改即时更新。
+ * 关系型数据库：类型为 sql 的是 SQL 片段（校验脚本返回的文本拼入，需脚本权限配置），其余是值参数，再加登录用户变量；
+ * HTTP 类数据源：参数都按文本替换，后端不写入登录用户变量；数据源类型未知：通用说明，不提示登录用户变量
  */
-const sqlParamHints = computed<SqlParamHint[]>(() => [
-  ...params.value
+const sqlParamHints = computed<SqlParamHint[]>(() => {
+  const family = sourceFamily.value
+  const hints = params.value
     .filter((row) => row.name?.trim())
-    .map(
-      (row): SqlParamHint => ({
+    .map((row): SqlParamHint => {
+      const kind = row.type?.trim().toLowerCase() === 'sql' ? 'fragment' : 'value'
+      return {
         name: row.name.trim(),
-        kind: row.type?.trim().toLowerCase() === 'sql' ? 'fragment' : 'value',
-        description: row.description || undefined
-      })
-    ),
-  ...AJ_LOGIN_PARAM_HINTS
-])
+        kind: family === 'http' ? 'value' : kind,
+        description: row.description || undefined,
+        usage: family === 'http' ? HTTP_PARAM_USAGE : family ? undefined : GENERIC_PARAM_USAGE[kind]
+      }
+    })
+  return family === 'jdbc' ? [...hints, ...AJ_LOGIN_PARAM_HINTS] : hints
+})
 
 /** 请求头：标准 JSON 须是对象；不是标准 JSON 但形如 {…} 的（AJ 宽松写法、参数占位符）放行，由后端替换参数后按 AJ 解析 */
 const validateHttpHeader = (_rule: any, value: unknown, callback: (error?: Error) => void) => {

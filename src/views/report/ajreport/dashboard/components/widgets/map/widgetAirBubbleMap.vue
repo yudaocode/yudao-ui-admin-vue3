@@ -19,8 +19,7 @@ import { useEmitt } from '@/hooks/web/useEmitt'
 import {
   boundaryRegion,
   loadMap,
-  mapName,
-  regionName
+  mapName
 } from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
 //https://www.makeapie.com/editor.html?c=x2yaz6dfRw
 //https://www.makeapie.com/editor.html?c=xMpGBbTEKU
@@ -157,7 +156,7 @@ let data = [
     value: 22
   },
   {
-    name: '台湾',
+    name: '台湾省',
     value: 6
   },
   {
@@ -172,7 +171,7 @@ let data = [
 let convertData = function (data) {
   let res: any[] = []
   for (let i = 0; i < data.length; i++) {
-    const name = regionName(data[i].name)
+    const name = data[i].name
     let geoCoord = geoCoordMap[name]
     if (geoCoord) {
       res.push({

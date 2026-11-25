@@ -152,12 +152,15 @@ export const bindSqlParamHints = (modelUri: string, getHints: () => SqlParamHint
   }
 }
 
+/** 参数名的字符：字母（含中文等各语言文字）、组合标记（如天城文的元音符号、分解写法的重音）、数字、_ . -；后端 ${} 里的参数名不限字符，这里只用于补全识别 */
+const PARAM_NAME = /^[\p{L}\p{M}\p{N}_.-]+$/u
+
 /** 参数提示去重：同名时登录用户变量优先（取数时服务端的值覆盖同名参数），其余保留第一个 */
 const dedupeParamHints = (hints: SqlParamHint[]) => {
   const map = new Map<string, SqlParamHint>()
   for (const hint of hints) {
     const name = hint.name?.trim()
-    if (!name || !/^[\w.-]+$/.test(name)) continue
+    if (!name || !PARAM_NAME.test(name)) continue
     const exists = map.get(name)
     if (!exists || (hint.kind === 'login' && exists.kind !== 'login'))
       map.set(name, { ...hint, name })
@@ -198,8 +201,8 @@ export const buildParamSuggestions = (
   })
 }
 
-/** 光标前的参数输入：$ 或 ${ 开头、后面是参数名的字符 */
-const PARAM_PREFIX = /\$\{?[\w.-]*$/
+/** 光标前的参数输入：$ 或 ${ 开头、后面是参数名的字符（如 ${订） */
+const PARAM_PREFIX = /\$\{?[\p{L}\p{M}\p{N}_.-]*$/u
 
 /** 创建补全提供器；getExtraHints 可返回额外的补全词（如表名、字段名） */
 export const createSqlCompleter = (

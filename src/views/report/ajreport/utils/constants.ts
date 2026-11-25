@@ -11,6 +11,12 @@ import type { SqlParamHint } from './sqlCompletion'
 /** 数据集类型取值，与后端 AjDataSetTypeEnum 一致；下拉、展示用字典 DICT_TYPE.REPORT_AJ_DATA_SET_TYPE */
 export const AJ_DATA_SET_TYPE = { SQL: 'sql', HTTP: 'http' }
 
+/**
+ * 经 HTTP 请求执行的数据源类型，与后端 AjDataSourceTypeEnum 的 Family.HTTP 一致；
+ * 数据源精简列表只返回后端支持的类型，其余类型都是关系型数据库（JDBC）
+ */
+export const AJ_HTTP_DATA_SOURCE_TYPES = ['http', 'elasticsearch_sql']
+
 /** 数据转换类型取值，与后端 AjDataSetTransformTypeEnum 一致；js、javaBean 是脚本，需要脚本权限；下拉用字典 DICT_TYPE.REPORT_AJ_DATA_SET_TRANSFORM_TYPE */
 export const AJ_TRANSFORM_TYPE = { JS: 'js', GROOVY: 'javaBean', DICT: 'dict' }
 /** 数据转换的执行阶段，对应后端 AjDataSetTransformStageEnum；空按后置 */

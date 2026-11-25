@@ -18,8 +18,7 @@ import echarts from '@/plugins/echarts'
 import {
   boundaryRegion,
   loadMap,
-  mapName,
-  regionName
+  mapName
 } from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
@@ -316,11 +315,10 @@ function renderingFn(val) {
   setSeriesData(val)
 }
 
-/** 写入地图数据：统一兼容的区域名称；末尾追加境界线配置（不参与 visualMap 最大值） */
+/** 写入地图数据：区域名直接用全国图 china.json 的名称；末尾追加境界线配置（不参与 visualMap 最大值） */
 function setSeriesData(val) {
-  const data = val.map((item) => ({ ...item, name: regionName(item.name) }))
-  options.value.series[0].data = [...data, boundaryRegion()]
-  options.value.visualMap.max = Math.max(...data.map(({ value }) => value))
+  options.value.series[0].data = [...val, boundaryRegion()]
+  options.value.visualMap.max = Math.max(...val.map(({ value }) => value))
 }
 
 watch(

@@ -12,7 +12,7 @@
 //
 // 地图数据按需加载：每个地图 JSON 是独立 chunk，首次用到时才下载。
 // - 全部以 'ajreport:' 前缀注册，与宿主 CRM、商城页面注册的 'china'（@/assets 下的旧全国图）互不覆盖；
-//   存量组件配置里的 mapName 取值（'china'、'world'、中文省名）不变
+//   mapName 配置项取值为 'china'、'world' 和全国图 china.json 里的省级区域名（如 '安徽'、'台湾省'）
 // - ECharts 只对注册名恰好为 'china' 的地图做南海诸岛 inset、钓鱼岛、标签偏移三项修正（ECharts 4 时代的合成数据）；
 //   AJ 全国图注册名是 'ajreport:china'，这些修正都不生效，南海诸岛、断续线按天地图原边界绘制，避免与合成 inset 混用
 import echarts from '@/plugins/echarts'
@@ -20,7 +20,7 @@ import echarts from '@/plugins/echarts'
 /** registerMap 接受的地图数据（GeoJSON 或 SVG） */
 type MapData = Parameters<typeof echarts.registerMap>[1]
 
-// mapName 配置项取值（china、world、中文省名） -> 本目录下的文件名（不含 .json）
+// mapName 配置项取值（china、world、全国图的省级区域名） -> 本目录下的文件名（不含 .json）
 const MAP_FILES: Record<string, string> = {
   china: 'china',
   world: 'world',
@@ -51,7 +51,7 @@ const MAP_FILES: Record<string, string> = {
   山西: 'province/shanxi',
   陕西: 'province/shanxi1',
   四川: 'province/sichuan',
-  台湾: 'province/taiwan',
+  台湾省: 'province/taiwan',
   天津: 'province/tianjin',
   香港: 'province/xianggang',
   新疆: 'province/xinjiang',
@@ -83,16 +83,6 @@ export const BOUNDARY_NAME = '境界线'
 /** 境界线的区域配置：geo 组件放进 regions，map 系列追加到 data 末尾（map 系列的区域样式取 data 项） */
 export function boundaryRegion() {
   return { name: BOUNDARY_NAME, silent: true, label: { show: false }, tooltip: { show: false } }
-}
-
-/** 全国图和省级坐标表中的标准区域名 */
-export const TAIWAN_PROVINCE = '台湾省'
-// 数据集和已有示例使用的区域名称别名
-const TAIWAN_ALIASES = ['台湾', '中国台湾', '中国台湾省']
-
-/** 将区域名称别名统一为地图和坐标表使用的名称 */
-export function regionName(name: string): string {
-  return TAIWAN_ALIASES.includes(name) ? TAIWAN_PROVINCE : name
 }
 
 /**

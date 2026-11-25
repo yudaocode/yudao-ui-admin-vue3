@@ -129,10 +129,6 @@ export const dataArr: { name: string; value: number }[] = [
     "value": 60508.978
   },
   {
-    "name": "刚果",
-    "value": 17150.343
-  },
-  {
     "name": "科特迪瓦",
     "value": 17150.343
   },
@@ -219,10 +215,6 @@ export const dataArr: { name: string; value: number }[] = [
   {
     "name": "法国",
     "value": 5367.693
-  },
-  {
-    "name": "法属圭亚那",
-    "value": 860.559
   },
   {
     "name": "法属南部领地",
@@ -321,10 +313,6 @@ export const dataArr: { name: string; value: number }[] = [
     "value": 240676.485
   },
   {
-    "name": "象牙海岸",
-    "value": 30962.38
-  },
-  {
     "name": "牙买加",
     "value": 318.042
   },
@@ -337,20 +325,12 @@ export const dataArr: { name: string; value: number }[] = [
     "value": 60508.978
   },
   {
-    "name": "克什米尔",
-    "value": 15921.485
-  },
-  {
     "name": "哈萨克斯坦",
     "value": 2741.485
   },
   {
     "name": "肯尼亚",
     "value": 6454.554
-  },
-  {
-    "name": "科索沃",
-    "value": 127352.833
   },
   {
     "name": "科威特",
@@ -363,10 +343,6 @@ export const dataArr: { name: string; value: number }[] = [
   {
     "name": "老挝",
     "value": 5334.223
-  },
-  {
-    "name": "老挝人民民主共和国",
-    "value": 127352.833
   },
   {
     "name": "拉脱维亚",
@@ -485,10 +461,6 @@ export const dataArr: { name: string; value: number }[] = [
     "value": 15893.746
   },
   {
-    "name": "北塞浦路斯",
-    "value": 159707.78
-  },
-  {
     "name": "挪威",
     "value": 5822.209
   },
@@ -541,10 +513,6 @@ export const dataArr: { name: string; value: number }[] = [
     "value": 3709.671
   },
   {
-    "name": "塞舌尔共和国",
-    "value": 1000.556
-  },
-  {
     "name": "罗马尼亚",
     "value": 10589.792
   },
@@ -587,10 +555,6 @@ export const dataArr: { name: string; value: number }[] = [
   {
     "name": "所罗门群岛",
     "value": 35652.002
-  },
-  {
-    "name": "索马里兰",
-    "value": 9940.929
   },
   {
     "name": "索马里",
@@ -657,10 +621,6 @@ export const dataArr: { name: string; value: number }[] = [
     "value": 11720.781
   },
   {
-    "name": "汤加王国",
-    "value": 10710.701
-  },
-  {
     "name": "巴哈马",
     "value": 6306.014
   },
@@ -701,16 +661,8 @@ export const dataArr: { name: string; value: number }[] = [
     "value": 33987.213
   },
   {
-    "name": "坦桑尼亚联合共和国",
-    "value": 46050.22
-  },
-  {
     "name": "美国",
     "value": 3371.982
-  },
-  {
-    "name": "美利坚合众国",
-    "value": 312247.116
   },
   {
     "name": "乌拉圭",
@@ -731,10 +683,6 @@ export const dataArr: { name: string; value: number }[] = [
   {
     "name": "越南",
     "value": 13.565
-  },
-  {
-    "name": "西岸",
-    "value": 22763.008
   },
   {
     "name": "西撒哈拉",
