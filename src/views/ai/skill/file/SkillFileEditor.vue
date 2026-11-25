@@ -100,6 +100,7 @@ defineOptions({ name: 'AiSkillFileEditor' })
 const props = defineProps<{
   file?: SkillFileVO // 选中的节点
   readonly?: boolean // 是否只读
+  defaultPreview?: boolean // 切换到 Markdown 文件时是否默认预览
   skillId?: number // 技能编号，AI 生成草稿使用
   drafts: Record<number, string> // 各文件未保存的内容，由父页面持有，key 为文件编号
 }>()
@@ -181,7 +182,7 @@ const loadContent = async (id: number) => {
 watch(
   () => props.file?.id,
   (id) => {
-    editorMode.value = 'edit'
+    editorMode.value = props.defaultPreview && isMarkdown.value ? 'preview' : 'edit'
     content.value = ''
     if (id && props.file?.type === AiSkillFileTypeEnum.FILE) {
       // 已加载过的文件直接取暂存或缓存，避免丢失未保存内容

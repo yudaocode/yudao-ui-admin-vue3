@@ -101,8 +101,16 @@
         :formatter="dateFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="100" fixed="right">
+      <el-table-column label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
+          <el-button
+            link
+            type="primary"
+            @click="handlePreview(scope.row)"
+            v-hasPermi="['ai:skill:publish']"
+          >
+            预览
+          </el-button>
           <el-button
             link
             :type="scope.row.publicStatus ? 'warning' : 'success'"
@@ -133,6 +141,7 @@ import { SkillApi, SkillVO } from '@/api/ai/skill'
 defineOptions({ name: 'AiSkill' })
 
 const message = useMessage() // 消息弹窗
+const { push } = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
 const list = ref<SkillVO[]>([]) // 列表的数据
@@ -168,6 +177,15 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
+}
+
+/** 预览：只读查看技能文件，审核权限可查看他人私有技能 */
+const handlePreview = (row: SkillVO) => {
+  push({
+    name: 'AiSkillFile',
+    params: { skillId: row.id },
+    query: { from: 'manager', readonly: 'true' }
+  })
 }
 
 /** 公开 / 不公开 */

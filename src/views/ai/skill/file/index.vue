@@ -31,6 +31,7 @@
       <SkillFileEditor
         :file="selectedNode"
         :readonly="readonly"
+        :default-preview="fromManager"
         :skill-id="skillId"
         :drafts="drafts"
       />
@@ -53,6 +54,7 @@ const { params, query } = useRoute() // 路由参数
 
 const skillId = parseId(params.skillId) // 技能编号
 const readonly = query.readonly === 'true' // 是否只读：由入口页面决定，最终以后端校验为准
+const fromManager = query.from === 'manager' // 是否由控制台【Skills 管理】进入：默认预览，返回管理页
 const skill = ref<SkillVO>() // 技能信息
 const selectedNode = ref<SkillFileVO>() // 选中的节点
 const drafts = reactive<Record<number, string>>({}) // 各文件未保存的内容
@@ -109,8 +111,8 @@ const { delView } = useTagsViewStore() // 视图操作
 const { push, currentRoute } = useRouter() // 路由
 const close = () => {
   delView(unref(currentRoute))
-  // 返回入口页面：独立的 Skills 配置
-  push({ name: 'AiSkillConfig' })
+  // 返回入口页面：控制台进入时回【Skills 管理】，其它回独立的 Skills 配置
+  push(fromManager ? '/ai/console/skill' : { name: 'AiSkillConfig' })
 }
 const handleBack = async () => {
   if (await confirmDiscard()) {
