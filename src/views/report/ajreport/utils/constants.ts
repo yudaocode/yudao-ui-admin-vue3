@@ -1,7 +1,9 @@
+import type { Router } from 'vue-router'
+
 /**
  * AJ-Report 一期页面用到的常量。
  *
- * 数据集类型、数据转换类型、报表类型的下拉和展示走宿主字典（DICT_TYPE.REPORT_AJ_DATA_SET_TYPE 等），
+ * 数据集类型、数据转换类型、报表类型、分享有效期的下拉和展示走宿主字典（DICT_TYPE.REPORT_AJ_DATA_SET_TYPE 等），
  * 这里只保留页面分支判断用到的取值；其余选项不是枚举字典，保留为前端常量。
  */
 
@@ -44,25 +46,41 @@ export const AJ_EXCEL_EXPORT_TYPE = {
   PDF: 'gaea_template_pdf'
 } as const
 
-/** 分享有效天数（源字典 SHARE_VAILD；值是天数，0 为永久） */
-export const AJ_SHARE_VALID_DAYS = { FOREVER: 0, DAY_1: 1, DAY_7: 7, DAY_30: 30 }
-export const AJ_SHARE_VALID_DAYS_OPTIONS = [
-  { label: '永久有效', value: AJ_SHARE_VALID_DAYS.FOREVER },
-  { label: '1天', value: AJ_SHARE_VALID_DAYS.DAY_1 },
-  { label: '7天', value: AJ_SHARE_VALID_DAYS.DAY_7 },
-  { label: '30天', value: AJ_SHARE_VALID_DAYS.DAY_30 }
-]
+/**
+ * 分享访问令牌的续期延迟（毫秒）：按实际剩余时间提前续期，剩余再短也在到期前发出。
+ * 提前量为剩余时间的 20%，限制在 1 ~ 60 秒；且至少等剩余时间的一半，避免临近到期时连续请求
+ *
+ * @param remainMs 令牌剩余毫秒数；不大于 0 时立即续期（服务端会判断是否已失效）
+ */
+export const getShareTokenRefreshDelay = (remainMs: number) => {
+  if (!(remainMs > 0)) return 0
+  const lead = Math.min(60 * 1000, Math.max(1000, Math.floor(remainMs * 0.2)))
+  return Math.max(remainMs - lead, Math.floor(remainMs / 2))
+}
+
+/** 续期遇到临时错误时最多重试的次数 */
+export const AJ_SHARE_TOKEN_MAX_RETRY = 3
+
+/**
+ * 续期遇到临时错误时的重试延迟（毫秒）：令牌到期前重试，间隔取剩余时间的一半、最多 15 秒
+ *
+ * @param remainMs 令牌剩余毫秒数
+ * @return 令牌已到期时返回 -1，表示不再重试
+ */
+export const getShareTokenRetryDelay = (remainMs: number) => {
+  if (!(remainMs > 0)) return -1
+  return Math.min(15 * 1000, Math.floor(remainMs / 2))
+}
 
 /** 分享链接已失效的错误码（后端 AJ_SHARE_LINK_INVALID）：令牌失效、分享撤销、过期统一返回 */
 export const AJ_SHARE_LINK_INVALID_CODE = '1003002191'
 
-/** 分享链接前缀，后端拼上分享编码 */
-export const getShareUrlPrefix = () => window.location.origin + '/report/aj/share-link/'
-
-/** 分享链接超过 100 字符时后端只存相对路径，展示和复制时补上当前站点地址 */
-export const resolveShareUrl = (url: string | undefined) => {
-  if (!url) return ''
-  return url.startsWith('/') ? window.location.origin + url : url
+/**
+ * 分享链接转当前站点的完整地址：后端只存应用内路径 /report/aj/share-link/{编码}，
+ * 按当前 Vue Router 的部署路径（VITE_BASE_PATH）解析，换域名、子路径部署后复制出的地址随之变化
+ */
+export const resolveShareUrl = (router: Router, url: string | undefined) => {
+  return url ? window.location.origin + router.resolve(url).href : ''
 }
 
 /** 编码类字段允许的字符：英文字母、数字、下划线（同源 validateEngOrNum） */
@@ -97,15 +115,6 @@ export const getReportPagePath = (reportType: string | undefined, page: 'viewer'
   return reportType === AJ_REPORT_TYPE.EXCEL
     ? `/report/aj/excel/${page}`
     : `/report/aj/dashboard/${page}`
-}
-
-/** 按值取选项标签，取不到时原样返回 */
-export const getOptionLabel = (
-  options: { label: string; value: string | number }[],
-  value: string | number | undefined | null
-) => {
-  if (value === undefined || value === null || value === '') return ''
-  return options.find((item) => String(item.value) === String(value))?.label ?? String(value)
 }
 
 /** JS 参数校验规则的初始模板（同源） */

@@ -1,11 +1,12 @@
 import request from '@/config/axios'
+
 /** 分享记录 VO（管理端；4 位分享码 password 任何接口都不返回，只在创建响应里返回一次，分页里是 passwordEnabled） */
 export interface AjShareVO {
   id?: number
   code: string
-  validDays: number // 有效天数：0 永久；1、7、30 天
+  validDays: number // 有效天数：0 永久，其他为天数；字典 DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS
   expireTime?: Date // 过期时间，永久有效为空
-  url: string // 分享链接；超过 100 字符时只存相对路径
+  url: string // 分享链接：应用内路径 /report/aj/share-link/{编码}，展示、复制前用 resolveShareUrl 补全
   reportCode: string
   reportName: string
   passwordEnabled: boolean // 是否设置了分享码
@@ -25,14 +26,13 @@ export interface AjSharePageReqVO extends PageParam {
 export interface AjShareCreateReqVO {
   reportCode: string
   validDays: number
-  urlPrefix: string // 链接前缀，后端拼上分享编码
   passwordEnabled: boolean // 是否生成分享码
 }
 
 /** 创建分享响应 */
 export interface AjShareCreateRespVO {
   code: string
-  url: string // 完整分享链接
+  url: string // 分享链接：应用内路径 /report/aj/share-link/{编码}，展示、复制前用 resolveShareUrl 补全
   password?: string // 4 位分享码，仅创建时返回一次，可能为空
   expireTime?: Date // 过期时间，永久有效为空
 }

@@ -36,6 +36,7 @@
         />
       </el-form-item>
       <el-form-item label="有效期类型" prop="validDays">
+        <!-- TODO @AI：是不是直接获取字典就好了；不用过度噢；DONE：直接用 getIntDictOptions，列表用 dict-tag 展示 -->
         <el-select
           v-model="queryParams.validDays"
           placeholder="请选择有效期类型"
@@ -43,10 +44,10 @@
           class="!w-240px"
         >
           <el-option
-            v-for="item in AJ_SHARE_VALID_DAYS_OPTIONS"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+            v-for="dict in getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
           />
         </el-select>
       </el-form-item>
@@ -87,7 +88,7 @@
       <el-table-column label="分享编码" align="center" prop="code" min-width="110" />
       <el-table-column label="有效期类型" align="center" prop="validDays" width="100">
         <template #default="scope">
-          {{ getOptionLabel(AJ_SHARE_VALID_DAYS_OPTIONS, scope.row.validDays) }}
+          <dict-tag :type="DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS" :value="scope.row.validDays" />
         </template>
       </el-table-column>
       <el-table-column
@@ -105,7 +106,7 @@
         show-overflow-tooltip
       >
         <template #default="scope">
-          {{ resolveShareUrl(scope.row.url) }}
+          {{ resolveShareUrl(router, scope.row.url) }}
         </template>
       </el-table-column>
       <el-table-column label="分享码" align="center" prop="passwordEnabled" width="90">
@@ -147,18 +148,19 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import * as ShareApi from '@/api/report/ajreport/share'
-import { AJ_SHARE_VALID_DAYS_OPTIONS, getOptionLabel, resolveShareUrl } from '../utils/constants'
+import { resolveShareUrl } from '../utils/constants'
 import { useClipboard } from '@/hooks/web/useClipboard'
 
 defineOptions({ name: 'ReportAjShare' })
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
-// TODO @AI：全局是不是已经有可替换的？如果没有，加下；如果有，看看怎么融合下；不然有点怪；DONE：全局已有 @/hooks/web/useClipboard（Clipboard API 失败时回退 execCommand，返回是否成功），删除 ajreport/utils/clipboard.ts，本页和 ShareForm 改用它
 const { copy: copyText } = useClipboard() // 复制到剪贴板
+const router = useRouter() // 路由：按部署路径补全分享链接
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
@@ -199,7 +201,7 @@ const resetQuery = () => {
 
 /** 复制链接 */
 const handleCopyUrl = async (row: ShareApi.AjShareVO) => {
-  if (await copyText(resolveShareUrl(row.url))) {
+  if (await copyText(resolveShareUrl(router, row.url))) {
     message.success('已将url路径复制至剪切板！')
   } else {
     message.error('复制失败，请手动复制')

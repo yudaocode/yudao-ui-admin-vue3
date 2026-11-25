@@ -502,6 +502,7 @@ export enum DICT_TYPE {
   REPORT_AJ_DATA_SET_TYPE = 'report_aj_data_set_type', // AJ 报表数据集类型
   REPORT_AJ_DATA_SET_TRANSFORM_TYPE = 'report_aj_data_set_transform_type', // AJ 报表数据转换类型
   REPORT_AJ_REPORT_TYPE = 'report_aj_report_type', // AJ 报表类型
+  REPORT_AJ_SHARE_VALID_DAYS = 'report_aj_share_valid_days', // AJ 报表分享有效期
 
   // ========== IM - 即时通讯模块  ==========
   IM_CONTENT_TYPE = 'im_content_type', // IM 内容类型

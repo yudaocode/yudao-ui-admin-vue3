@@ -58,14 +58,17 @@
   </div>
 </template>
 <script lang="ts" setup>
-// TODO @AI：代码风格优化下，更符合项目的；DONE：变量、方法按项目写法补注释（ref 行尾注释、方法 /** */），失效提示文案不再抽常量；
-// 访问流程不变：分享信息 → 恢复令牌 / 输分享码 / 直接校验 → 查看器，令牌到期前续期，失效切失效页
 import * as ShareAccessApi from '@/api/report/ajreport/share/access'
 import {
   setShareAccessToken,
   setShareAccessRejectedHandler
 } from '../../dashboard/components/core/data/shareAccess'
-import { AJ_REPORT_TYPE } from '../../utils/constants'
+import {
+  AJ_REPORT_TYPE,
+  AJ_SHARE_TOKEN_MAX_RETRY,
+  getShareTokenRefreshDelay,
+  getShareTokenRetryDelay
+} from '../../utils/constants'
 
 defineOptions({ name: 'ReportAjShareLink' })
 
@@ -78,9 +81,6 @@ const message = useMessage() // 消息弹窗
 
 /** 访问令牌在 sessionStorage 里的键前缀；只存短时令牌和到期时刻，不存分享码 */
 const STORAGE_KEY_PREFIX = 'ajreport:share-access:'
-/** 续期遇到网络错误时的重试间隔 */
-const RETRY_INTERVAL_MS = 15 * 1000
-
 const state = ref<'loading' | 'invalid' | 'password' | 'ready'>('loading') // 页面状态：加载中、失效、输分享码、展示报表
 const errorMessage = ref('分享链接已失效') // 失效页的说明
 const passwordNotice = ref('') // 回到输码页时的说明，例如「访问时间已到」
@@ -91,6 +91,8 @@ const accessToken = ref('') // 当前访问令牌，传给查看器
 const viewerKey = ref(0) // 大屏查看器的 key：重新校验后重建
 let tokenExpiresAt = 0 // 当前访问令牌的到期时刻（毫秒）
 let refreshTimer: ReturnType<typeof setTimeout> | undefined // 续期定时器
+let retryCount = 0 // 本次续期遇到临时错误后已重试的次数，换到新令牌后清零
+let disposed = false // 页面已离开：之后返回的请求不再替换令牌、安排续期
 
 const shareCode = computed(() => String(route.params.shareCode || '')) // 分享编码，取自路由
 const isDashboard = computed(() => info.value?.reportType === AJ_REPORT_TYPE.DASHBOARD) // 是否大屏
@@ -180,6 +182,8 @@ const isTransientError = (error: any) => {
 
 /** 使用新的访问令牌：暂存、交给大屏查看器，并安排下次续期 */
 const applyToken = (token: ShareAccessApi.AjShareAccessTokenVO) => {
+  if (disposed) return
+  retryCount = 0
   accessToken.value = token.accessToken
   tokenExpiresAt = Date.now() + token.expiresIn * 1000
   saveStoredToken()
@@ -187,7 +191,7 @@ const applyToken = (token: ShareAccessApi.AjShareAccessTokenVO) => {
   if (isDashboard.value) {
     setShareAccessToken(token.accessToken)
   }
-  scheduleRefresh(token.expiresIn)
+  scheduleRefresh()
 }
 
 /**
@@ -207,9 +211,9 @@ const renewAccessToken = async (silent: boolean) => {
     applyToken(token)
     return token.accessToken
   } catch (error: any) {
-    if (isTransientError(error) && Date.now() < tokenExpiresAt) {
-      // 网络抖动：令牌还没到期，过一会儿再试，不切失效页
-      scheduleRetry()
+    if (disposed) throw error
+    if (isTransientError(error) && scheduleRetry()) {
+      // 网络抖动：令牌还没到期，过一会儿再试（有次数上限），不切失效页
       throw error
     }
     showInvalid(error?.message, silent)
@@ -250,29 +254,29 @@ const handleViewerRejected = () => {
     })
 }
 
-/** 续期遇到临时错误：令牌到期前隔一会儿重试 */
+/**
+ * 续期遇到临时错误：令牌到期前隔一会儿重试，最多 AJ_SHARE_TOKEN_MAX_RETRY 次
+ *
+ * @return 是否安排了重试；令牌已到期或次数用完时返回 false，由调用方切失效页
+ */
 const scheduleRetry = () => {
+  const delay = getShareTokenRetryDelay(tokenExpiresAt - Date.now())
+  if (disposed || delay < 0 || retryCount >= AJ_SHARE_TOKEN_MAX_RETRY) return false
+  retryCount++
   clearRefreshTimer()
-  const delay = Math.max(1000, Math.min(RETRY_INTERVAL_MS, tokenExpiresAt - Date.now() - 1000))
   refreshTimer = setTimeout(() => {
     renewAccessToken(false).catch(() => {})
   }, delay)
+  return true
 }
 
-/** 令牌到期前续期：访问令牌有效期短，长时间停留的大屏需要换新令牌 */
-const scheduleRefresh = (expiresIn: number) => {
+/** 令牌到期前续期：访问令牌有效期短，长时间停留的大屏需要换新令牌；按实际剩余时间安排，剩余再短也在到期前续期 */
+const scheduleRefresh = () => {
   clearRefreshTimer()
-  if (!canRenew.value) {
-    // 没有分享码可用于续期：到期时回到输码页
-    refreshTimer = setTimeout(
-      () => {
-        renewAccessToken(false).catch(() => {})
-      },
-      Math.max(0, Math.floor(expiresIn * 1000))
-    )
-    return
-  }
-  const delay = Math.max(30, Math.floor(expiresIn * 0.8)) * 1000
+  if (disposed) return
+  const remainMs = tokenExpiresAt - Date.now()
+  // 没有分享码可用于续期：到期时回到输码页
+  const delay = canRenew.value ? getShareTokenRefreshDelay(remainMs) : Math.max(0, remainMs)
   refreshTimer = setTimeout(() => {
     renewAccessToken(false).catch(() => {})
   }, delay)
@@ -306,6 +310,7 @@ const tryRestore = async (): Promise<boolean> => {
     clearStoredToken()
     return false
   }
+  if (disposed) return true
   accessToken.value = stored.accessToken
   tokenExpiresAt = stored.expiresAt
   if (isDashboard.value) {
@@ -313,7 +318,7 @@ const tryRestore = async (): Promise<boolean> => {
   }
   viewerKey.value++
   state.value = 'ready'
-  scheduleRefresh(remainMs / 1000)
+  scheduleRefresh()
   return true
 }
 
@@ -370,8 +375,9 @@ onMounted(() => {
   init()
 })
 
-/** 离开页面：停止续期，解除大屏取数被拒的回调 */
+/** 离开页面：停止续期（进行中的续期返回后也不再安排），解除大屏取数被拒的回调 */
 onBeforeUnmount(() => {
+  disposed = true
   clearRefreshTimer()
   setShareAccessRejectedHandler(null)
 })

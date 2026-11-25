@@ -11,10 +11,10 @@
       <el-form-item label="有效期" prop="validDays">
         <el-select v-model="formData.validDays" placeholder="请选择有效期" class="!w-full">
           <el-option
-            v-for="item in AJ_SHARE_VALID_DAYS_OPTIONS"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+            v-for="dict in getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
           />
         </el-select>
       </el-form-item>
@@ -52,13 +52,9 @@
 <script lang="ts" setup>
 import type { FormRules } from 'element-plus'
 import * as ShareApi from '@/api/report/ajreport/share'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { useClipboard } from '@/hooks/web/useClipboard'
-import {
-  AJ_SHARE_VALID_DAYS,
-  AJ_SHARE_VALID_DAYS_OPTIONS,
-  getShareUrlPrefix,
-  resolveShareUrl
-} from '../utils/constants'
+import { resolveShareUrl } from '../utils/constants'
 
 /** 创建分享弹窗：供报表管理、大屏列表、Excel 列表共用 */
 defineOptions({ name: 'ReportAjShareForm' })
@@ -66,14 +62,15 @@ defineOptions({ name: 'ReportAjShareForm' })
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 const { copy: copyText } = useClipboard() // 复制到剪贴板
+const router = useRouter() // 路由：按部署路径补全分享链接
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：提交的按钮禁用
 const created = ref(false) // 是否已创建：创建后展示链接和分享码
-const formData = ref({
+const formData = ref<{ reportCode: string; validDays?: number; passwordEnabled: boolean }>({
   reportCode: '',
-  validDays: AJ_SHARE_VALID_DAYS.FOREVER,
+  validDays: undefined,
   passwordEnabled: false
 })
 const formRules = reactive<FormRules>({
@@ -105,12 +102,9 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = {
-      ...formData.value,
-      urlPrefix: getShareUrlPrefix()
-    } as ShareApi.AjShareCreateReqVO
+    const data = formData.value as ShareApi.AjShareCreateReqVO
     const share = await ShareApi.createShare(data)
-    result.value = { url: resolveShareUrl(share.url), password: share.password || '' }
+    result.value = { url: resolveShareUrl(router, share.url), password: share.password || '' }
     created.value = true
     message.success(t('common.createSuccess'))
   } finally {
@@ -123,7 +117,7 @@ const resetForm = () => {
   created.value = false
   formData.value = {
     reportCode: '',
-    validDays: AJ_SHARE_VALID_DAYS.FOREVER,
+    validDays: getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS)[0]?.value, // 默认字典第一项
     passwordEnabled: false
   }
   result.value = { url: '', password: '' }
