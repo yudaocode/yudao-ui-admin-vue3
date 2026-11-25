@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import { DramaAssetApi } from '@/api/ai/creation/drama/asset'
-import { ModelApi, ModelVO } from '@/api/ai/model/model'
+import { ModelApi, ModelVO } from '@/api/ai/model'
 import { AiModelTypeEnum } from '@/views/ai/utils/constants'
 
 /** AI 短剧：生成音频 */

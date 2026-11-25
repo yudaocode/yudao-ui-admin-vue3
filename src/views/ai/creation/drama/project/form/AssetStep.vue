@@ -219,7 +219,7 @@
 <script setup lang="ts">
 import { DramaProjectDetailVO } from '@/api/ai/creation/drama/project'
 import { DramaAssetApi, DramaCharacterVO } from '@/api/ai/creation/drama/asset'
-import { ModelApi, ModelVO } from '@/api/ai/model/model'
+import { ModelApi, ModelVO } from '@/api/ai/model'
 import {
   AiDramaStepEnum,
   AiModelTypeEnum,

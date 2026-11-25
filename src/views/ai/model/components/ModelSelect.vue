@@ -33,7 +33,7 @@
   </el-select>
 </template>
 <script lang="ts" setup>
-import { ModelApi, ModelVO } from '@/api/ai/model/model'
+import { ModelApi, ModelVO } from '@/api/ai/model'
 
 /** AI 模型选择器 */
 defineOptions({ name: 'AiModelSelect', inheritAttrs: false })

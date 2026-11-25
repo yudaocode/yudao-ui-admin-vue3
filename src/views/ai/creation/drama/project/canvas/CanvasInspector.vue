@@ -149,7 +149,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ModelVO } from '@/api/ai/model/model'
+import type { ModelVO } from '@/api/ai/model'
 import type { DramaProjectDetailVO } from '@/api/ai/creation/drama/project'
 import { AiDramaStatusEnum } from '@/views/ai/utils/constants'
 import { getVideoModelCapability } from '@/views/ai/utils/video'

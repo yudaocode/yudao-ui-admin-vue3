@@ -54,7 +54,7 @@
 <script setup lang="ts">
 import { isEmpty } from '@/utils/is'
 import { ModelProviderApi } from '@/api/ai/model/provider'
-import { ModelApi, ModelVO } from '@/api/ai/model/model'
+import { ModelApi, ModelVO } from '@/api/ai/model'
 
 /** 远程模型 */
 interface RemoteModel {

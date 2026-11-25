@@ -230,7 +230,7 @@ import { DramaProjectDetailVO } from '@/api/ai/creation/drama/project'
 import { DramaScriptApi } from '@/api/ai/creation/drama/script'
 import { DramaAssetApi } from '@/api/ai/creation/drama/asset'
 import { DramaStoryboardApi, DramaStoryboardVO } from '@/api/ai/creation/drama/storyboard'
-import { ModelApi, ModelVO } from '@/api/ai/model/model'
+import { ModelApi, ModelVO } from '@/api/ai/model'
 import {
   AiDramaAudioTypeEnum,
   AiDramaProjectStatusEnum,

@@ -57,7 +57,7 @@
       <el-table-column label="文件数" align="center" prop="fileCount" width="80" />
       <el-table-column label="所有者" align="center" width="110">
         <template #default="scope">
-          {{ scope.row.userId ? `用户#${scope.row.userId}` : '未归属' }}
+          {{ scope.row.userId ? `用户#${scope.row.userId}` : '-' }}
         </template>
       </el-table-column>
       <el-table-column label="公开状态" align="center" width="100">

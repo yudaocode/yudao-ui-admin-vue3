@@ -35,7 +35,7 @@
 
 <script setup lang="ts">
 import { getDictLabel, DICT_TYPE } from '@/utils/dict'
-import { ModelVO } from '@/api/ai/model/model'
+import { ModelVO } from '@/api/ai/model'
 
 /** AI 视频：服务商、模型选择；服务商跟随选中的模型，切换服务商时选中它的第一个模型 */
 defineOptions({ name: 'AiVideoModelSelect' })

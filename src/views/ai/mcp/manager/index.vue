@@ -65,7 +65,7 @@
         </template>
       </el-table-column>
       <el-table-column label="服务地址" align="center" min-width="220">
-        <template #default="scope">{{ displayUrl(scope.row) }}</template>
+        <template #default="scope">{{ formatMcpDisplayUrl(scope.row) }}</template>
       </el-table-column>
       <el-table-column label="允许 / 已发现工具" align="center" width="150">
         <template #default="scope">
@@ -158,64 +158,16 @@
   </ContentWrap>
 
   <!-- 只读预览弹窗：仅摘要与工具，不含请求头、配置，也不触发连接测试 -->
-  <!-- TODO @AI：是不是抽出来。。不然重复了； -->
-  <Dialog title="MCP 预览" v-model="previewVisible" width="720px">
-    <div v-loading="previewLoading" class="min-h-120px">
-      <template v-if="preview">
-        <el-descriptions :column="2" :label-width="100" border>
-          <el-descriptions-item label="MCP 名称">{{ preview.name }}</el-descriptions-item>
-          <el-descriptions-item label="传输方式">
-            {{
-              AiMcpTransportOptions.find((item) => item.value === preview?.transport)?.label ||
-              preview.transport
-            }}
-          </el-descriptions-item>
-          <el-descriptions-item label="服务地址">{{ displayUrl(preview) }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="preview.status" />
-          </el-descriptions-item>
-          <el-descriptions-item label="描述" :span="2">
-            {{ preview.description || '-' }}
-          </el-descriptions-item>
-        </el-descriptions>
-        <el-divider content-position="left">
-          工具列表（允许 {{ preview.allowedTools?.length ?? 0 }} / 已发现
-          {{ preview.snapshotTools?.length ?? 0 }}）
-        </el-divider>
-        <el-table
-          :data="preview.snapshotTools || []"
-          :stripe="true"
-          border
-          max-height="360"
-          :show-overflow-tooltip="true"
-        >
-          <template #empty>
-            <el-empty description="暂无已发现的工具" />
-          </template>
-          <el-table-column label="序号" type="index" width="60" align="center" />
-          <el-table-column label="工具名称" prop="name" min-width="140" align="center" />
-          <el-table-column label="介绍" prop="description" min-width="220" align="center" />
-          <el-table-column label="允许使用" width="90" align="center">
-            <template #default="scope">
-              <el-tag :type="preview?.allowedTools?.includes(scope.row.name) ? 'success' : 'info'">
-                {{ preview?.allowedTools?.includes(scope.row.name) ? '是' : '否' }}
-              </el-tag>
-            </template>
-          </el-table-column>
-        </el-table>
-      </template>
-    </div>
-    <template #footer>
-      <el-button @click="previewVisible = false">关 闭</el-button>
-    </template>
-  </Dialog>
+  <McpPreview ref="previewRef" :get-mcp="McpApi.getMcp" />
 </template>
 
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter, formatDate } from '@/utils/formatTime'
 import { McpApi, Mcp } from '@/api/ai/mcp'
-import { AiMcpTransportEnum, AiMcpTransportOptions } from '@/views/ai/utils/constants'
+import { AiMcpTransportOptions } from '@/views/ai/utils/constants'
+import { formatMcpDisplayUrl } from '@/views/ai/utils/utils'
+import McpPreview from '../components/McpPreview.vue'
 
 /** 控制台 MCP 管理：只保留查询与公开/不公开；新建、编辑、测试、授权由用户在【MCP 配置】完成 */
 defineOptions({ name: 'AiMcp' })
@@ -233,11 +185,6 @@ const queryParams = reactive({
   publicStatus: undefined
 })
 const queryFormRef = ref() // 搜索的表单
-
-/** 获得服务地址：本地进程没有地址（启动命令在编辑表单回显）；控制台地址已去除查询参数 */
-// TODO @AI：formatDisplayUrl？
-const displayUrl = (row: Mcp) =>
-  row.transport === AiMcpTransportEnum.STDIO ? '本地进程' : row.url || '-'
 
 /** 查询列表 */
 const getList = async () => {
@@ -264,18 +211,9 @@ const resetQuery = () => {
 }
 
 /** 预览：只读查看摘要与工具，不测试连接 */
-const previewVisible = ref(false)
-const previewLoading = ref(false)
-const preview = ref<Mcp>()
-const openPreview = async (id: number) => {
-  previewVisible.value = true
-  previewLoading.value = true
-  preview.value = undefined
-  try {
-    preview.value = await McpApi.getMcp(id)
-  } finally {
-    previewLoading.value = false
-  }
+const previewRef = ref()
+const openPreview = (id: number) => {
+  previewRef.value.open(id)
 }
 
 /** 公开 / 不公开 */

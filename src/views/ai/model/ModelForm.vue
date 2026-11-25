@@ -189,7 +189,7 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import { ModelApi, ModelReasoningLevelVO, ModelVO } from '@/api/ai/model/model'
+import { ModelApi, ModelReasoningLevelVO, ModelVO } from '@/api/ai/model'
 import ModelProviderSelect from '@/views/ai/model/components/ModelProviderSelect.vue'
 import { CommonStatusEnum } from '@/utils/constants'
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'

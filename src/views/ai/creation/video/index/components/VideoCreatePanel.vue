@@ -156,7 +156,7 @@
 </template>
 
 <script setup lang="ts">
-import { ModelApi, ModelVO } from '@/api/ai/model/model'
+import { ModelApi, ModelVO } from '@/api/ai/model'
 import { VideoApi, VideoOptionsVO, VideoVO } from '@/api/ai/creation/video'
 import {
   AiModelTypeEnum,

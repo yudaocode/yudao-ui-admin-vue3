@@ -3,7 +3,7 @@
     <el-form label-width="90px">
       <el-form-item label="方式">
         <div>
-          <el-radio-group v-model="mode">
+          <el-radio-group v-model="mode" :disabled="generating">
             <el-radio-button value="generate">生成</el-radio-button>
             <el-radio-button value="optimize" :disabled="!currentContent.trim()">
               优化 / 改写
@@ -20,7 +20,7 @@
       </el-form-item>
       <el-form-item :label="mode === 'optimize' ? '优化方向' : '需求说明'">
         <el-input
-          v-model="requirement"
+          v-model="requirements[mode]"
           type="textarea"
           :rows="3"
           maxlength="2000"
@@ -34,7 +34,7 @@
       </el-form-item>
       <el-form-item label=" ">
         <el-button type="primary" :loading="generating" @click="handleGenerate">
-          {{ draft ? '重新生成' : '生成草稿' }}
+          {{ drafts[mode] ? '重新生成' : '生成草稿' }}
         </el-button>
         <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
           草稿只在这里预览，确认回填后仍需手动保存
@@ -42,7 +42,7 @@
       </el-form-item>
       <el-form-item label="草稿">
         <el-input
-          v-model="draft"
+          v-model="drafts[mode]"
           type="textarea"
           :rows="14"
           spellcheck="false"
@@ -52,7 +52,7 @@
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" :disabled="!draft.trim() || generating" @click="handleApply">
+      <el-button type="primary" :disabled="!drafts[mode].trim() || generating" @click="handleApply">
         确认回填
       </el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
@@ -77,40 +77,40 @@ type DraftMode = 'generate' | 'optimize'
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const mode = ref<DraftMode>('generate') // 方式
-const requirement = ref('') // 需求说明或优化方向
-const draft = ref('') // 草稿
+const requirements = reactive<Record<DraftMode, string>>({ generate: '', optimize: '' }) // 各方式的需求说明或优化方向
+const drafts = reactive<Record<DraftMode, string>>({ generate: '', optimize: '' }) // 各方式的草稿
 const generating = ref(false) // 生成中
-const currentContent = ref('') // 编辑器中的当前内容
+const currentContent = ref('') // 编辑器中的当前内容（含未保存的修改）
 const dialogTitle = computed(() =>
   mode.value === 'optimize' ? 'AI 优化 / 改写 SKILL.md' : 'AI 生成 SKILL.md'
 )
 
 /**
- * 打开弹窗：按入口指定的方式打开；未指定时，有当前内容默认优化 / 改写，否则生成
+ * 打开弹窗：按入口预选方式；当前内容为空时只能生成
  *
- * 当前内容为空时只能生成；再次打开保留上次的需求与草稿
+ * 需求与草稿按方式分别保留，再次打开时恢复
  */
-const open = (content: string, openMode?: DraftMode) => {
+const open = (content: string, openMode: DraftMode) => {
   currentContent.value = content
-  if (!content.trim()) {
-    mode.value = 'generate'
-  } else {
-    mode.value = openMode ?? 'optimize'
-  }
+  mode.value = content.trim() ? openMode : 'generate'
   dialogVisible.value = true
 }
 defineExpose({ open })
 
 /** 生成草稿：生成不传当前内容，优化 / 改写传当前内容；失败时不清空需求与已有草稿 */
-// TODO @AI：优化和改写，分成接口，会不会更好？！表单也分成两个，更独立迭代一点？？？
 const handleGenerate = async () => {
+  const targetMode = mode.value
+  const requirement = requirements[targetMode].trim() || undefined
   generating.value = true
   try {
-    draft.value = await SkillApi.generateSkillDraft({
-      skillId: props.skillId,
-      requirement: requirement.value.trim() || undefined,
-      content: mode.value === 'optimize' ? currentContent.value : undefined
-    })
+    drafts[targetMode] =
+      targetMode === 'optimize'
+        ? await SkillApi.optimizeSkillDraft({
+            skillId: props.skillId,
+            requirement,
+            content: currentContent.value
+          })
+        : await SkillApi.generateSkillDraft({ skillId: props.skillId, requirement })
   } finally {
     generating.value = false
   }
@@ -118,7 +118,7 @@ const handleGenerate = async () => {
 
 /** 确认回填 */
 const handleApply = () => {
-  emit('apply', draft.value)
+  emit('apply', drafts[mode.value])
   dialogVisible.value = false
 }
 </script>

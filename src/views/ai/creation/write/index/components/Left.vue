@@ -136,7 +136,7 @@
 <script lang="ts" setup>
 import Tag from './Tag.vue'
 import { omit } from 'lodash-es'
-import type { ModelVO } from '@/api/ai/model/model'
+import type { ModelVO } from '@/api/ai/model'
 import { WriteVO } from '@/api/ai/creation/write'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import {

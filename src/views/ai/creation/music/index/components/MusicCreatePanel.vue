@@ -184,7 +184,7 @@
 <script setup lang="ts">
 import type { FormRules, UploadRequestOptions } from 'element-plus'
 import { MusicApi, MusicVO } from '@/api/ai/creation/music'
-import { ModelVO } from '@/api/ai/model/model'
+import { ModelVO } from '@/api/ai/model'
 import ModelSelect from '@/views/ai/model/components/ModelSelect.vue'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
 import {

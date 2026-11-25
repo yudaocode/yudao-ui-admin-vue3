@@ -318,7 +318,7 @@
 <script setup lang="ts">
 import { PropType } from 'vue'
 import { ImageApi, ImageMidjourneyImagineReqVO, ImageVO } from '@/api/ai/creation/image'
-import { ModelVO } from '@/api/ai/model/model'
+import { ModelVO } from '@/api/ai/model'
 import { ImageHotEnglishWords } from '@/views/ai/utils/constants'
 import {
   AiImageInputRoleEnum,

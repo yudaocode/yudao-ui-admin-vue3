@@ -75,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ModelVO } from '@/api/ai/model/model'
+import type { ModelVO } from '@/api/ai/model'
 import { AiModelTypeEnum, MindMapContentExample } from '@/views/ai/utils/constants'
 import type { AiMindMapGenerateReqVO } from '@/api/ai/creation/mindmap'
 import ModelSelect from '@/views/ai/model/components/ModelSelect.vue'

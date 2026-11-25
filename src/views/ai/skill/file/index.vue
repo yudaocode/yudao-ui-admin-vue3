@@ -97,10 +97,7 @@ onBeforeRouteLeave(async () => (await confirmDiscard()) !== false)
 const handleBeforeUnload = (event: BeforeUnloadEvent) => {
   if (dirtyIds.value.length > 0) {
     event.preventDefault()
-    // 兼容旧版浏览器（如 Chrome 119 以前）需设置 returnValue；按结构类型赋值，不触发 lib.dom 的 @deprecated 提示
-    // TODO @AI：要不还是 inline；
-    const legacyEvent: { returnValue: unknown } = event
-    legacyEvent.returnValue = ''
+    event.returnValue = '' // 兼容旧版浏览器（如 Chrome 119 以前）需设置 returnValue
   }
 }
 onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload))

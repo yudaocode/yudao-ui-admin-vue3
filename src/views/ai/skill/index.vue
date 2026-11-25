@@ -237,7 +237,7 @@ const handleDelete = async (row: SkillVO) => {
 
 /** 打开 Skills 市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
 const openMarket = () => {
-  push('/ai/skill/market')
+  push({ name: 'AiSkillMarket' })
 }
 
 /** 初始化 **/

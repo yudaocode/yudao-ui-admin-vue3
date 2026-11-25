@@ -3,7 +3,7 @@
  */
 
 import { SpeechVO } from '@/api/ai/creation/speech'
-import { ModelVO } from '@/api/ai/model/model'
+import { ModelVO } from '@/api/ai/model'
 
 /** 朗读文本的计数单位：GBK 字节 */
 export const SPEECH_TEXT_UNIT_GBK = 'gbk'

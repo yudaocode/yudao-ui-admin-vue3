@@ -168,7 +168,7 @@
 <script setup lang="ts">
 import type { FormRules, UploadFile } from 'element-plus'
 import { PptApi } from '@/api/ai/creation/ppt'
-import { ModelApi, ModelVO } from '@/api/ai/model/model'
+import { ModelApi, ModelVO } from '@/api/ai/model'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
 import { formatFileSize, getFileIcon } from '@/utils/file'
 import {

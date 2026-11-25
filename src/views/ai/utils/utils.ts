@@ -6,8 +6,9 @@
  * 问题：为什么不放在 src/utils/common-utils.ts 呢？
  * 回答：主要 AI 是可选模块，考虑到独立、解耦，所以放在了 /views/ai/utils/common-utils.ts
  */
-import { AiReasoningLevelLabels } from '@/views/ai/utils/constants'
-import { ModelReasoningConfigVO } from '@/api/ai/model/model'
+import { AiMcpTransportEnum, AiReasoningLevelLabels } from '@/views/ai/utils/constants'
+import { ModelReasoningConfigVO } from '@/api/ai/model'
+import { Mcp } from '@/api/ai/mcp'
 
 /**  判断字符串是否包含中文  */
 export const hasChinese = (str: string) => {
@@ -17,6 +18,7 @@ export const hasChinese = (str: string) => {
 // ========== 【思考配置】相关 ==========
 
 /** 获得思考档位的展示名 */
+// TODO @AI：是不是要拆分出 reasoning.ts？
 export const getReasoningLevelLabel = (level?: string) => {
   if (!level) {
     return ''
@@ -48,6 +50,7 @@ export const resolveReasoningLevel = (config?: ModelReasoningConfigVO, selected?
 // ========== 【音乐】相关 ==========
 
 /** 格式化音乐时长（秒）为 mm:ss；为空时返回 - */
+// TODO @AI：是不是要拆分出音乐；
 export const formatMusicDuration = (seconds?: number | null): string => {
   if (seconds === undefined || seconds === null || Number.isNaN(seconds)) {
     return '-'
@@ -60,3 +63,10 @@ export const formatMusicDuration = (seconds?: number | null): string => {
 
 /** 音乐名称为空时的展示文案 */
 export const getMusicTitle = (title?: string | null): string => title || '未命名歌曲'
+
+// ========== 【MCP】相关 ==========
+
+// TODO @AI：是不是要拆分出 mpc？
+/** 获得 MCP 服务地址：本地进程没有地址（启动命令在编辑表单回显）；地址由接口去除查询参数后返回 */
+export const formatMcpDisplayUrl = (mcp: Pick<Mcp, 'transport' | 'url'>): string =>
+  mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : mcp.url || '-'

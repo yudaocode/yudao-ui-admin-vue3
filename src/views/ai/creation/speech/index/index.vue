@@ -64,7 +64,7 @@
 <script setup lang="ts">
 import { useIntervalFn } from '@vueuse/core'
 import { SpeechApi, SpeechVO } from '@/api/ai/creation/speech'
-import { ModelApi } from '@/api/ai/model/model'
+import { ModelApi } from '@/api/ai/model'
 import { AiModelTypeEnum } from '@/views/ai/utils/constants'
 import { buildSpeechModels, isSpeechRunning, SpeechModel } from '@/views/ai/utils/speech'
 import SpeechCreatePanel from './components/SpeechCreatePanel.vue'

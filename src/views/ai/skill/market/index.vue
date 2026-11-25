@@ -109,7 +109,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SkillApi.getSkillPlazaPage(queryParams)
+    const data = await SkillApi.getSkillMarketPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -135,8 +135,7 @@ const handleView = (item: SkillVO) => {
   push({
     name: 'AiSkillFile',
     params: { skillId: item.id },
-    // TODO @AI：from: 'market' 才对把？
-    query: { from: 'plaza', readonly: 'true' }
+    query: { from: 'market', readonly: 'true' }
   })
 }
 

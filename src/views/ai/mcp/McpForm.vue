@@ -1,5 +1,5 @@
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="680px">
+  <Dialog :title="dialogTitle" v-model="dialogVisible" width="860px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -17,7 +17,8 @@
           </el-radio>
         </el-radio-group>
         <div class="w-full text-12px text-[var(--el-text-color-secondary)]">
-          本地进程（stdio）默认关闭，仅开启后由拥有 ai:mcp:stdio 权限的平台管理员登记；服务端会再次校验
+          本地进程（stdio）默认关闭，仅开启后由拥有 ai:mcp:stdio
+          权限的平台管理员登记；服务端会再次校验
         </div>
       </el-form-item>
 
@@ -91,11 +92,6 @@
           class="!w-full"
         />
       </el-form-item>
-      <el-form-item v-if="formType === 'update'" label="工具授权">
-        <span class="text-12px text-[var(--el-text-color-secondary)]">
-          修改传输方式、地址、请求头或本地进程配置后，已发现的工具与允许的工具会清空，需重新测试连接并勾选
-        </span>
-      </el-form-item>
       <el-form-item label="描述" prop="description">
         <el-input
           v-model="formData.description"
@@ -122,9 +118,95 @@
           placeholder="MCP 配置预览"
         />
       </el-form-item>
+
+      <!-- 连接测试与工具授权：按当前表单试连，不保存配置 -->
+      <el-divider content-position="left">连接测试与工具授权</el-divider>
+      <el-form-item label="连接测试">
+        <el-button v-if="testPermitted" :loading="testing" @click="handleTest">
+          <Icon icon="ep:connection" class="mr-5px" /> 测试连接
+        </el-button>
+        <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
+          按当前表单（含未保存的修改）试连，不保存配置
+        </span>
+        <template v-if="testResult">
+          <el-alert
+            :type="testResult.connectable ? 'success' : 'error'"
+            :title="testResult.connectable ? '连接成功' : '连接失败'"
+            :closable="false"
+            show-icon
+            class="mt-12px"
+          />
+          <el-descriptions :column="2" :label-width="100" border class="mt-12px w-full">
+            <el-descriptions-item label="服务名称">
+              {{ testResult.serverName || '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="服务版本">
+              {{ testResult.serverVersion || '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="耗时">{{ testResult.elapsedMs }} ms</el-descriptions-item>
+            <el-descriptions-item label="发现工具">
+              {{ testResult.toolCount }} 个
+            </el-descriptions-item>
+            <el-descriptions-item label="测试过程" :span="2">
+              <span class="whitespace-pre-wrap break-all">{{ testResult.message || '-' }}</span>
+            </el-descriptions-item>
+          </el-descriptions>
+        </template>
+      </el-form-item>
+      <el-form-item label="允许的工具" :required="formType === 'create'">
+        <el-alert
+          v-if="toolsExpired"
+          type="warning"
+          :title="
+            formType === 'create'
+              ? '连接配置已修改，请重新测试连接，并至少勾选一个工具'
+              : '连接配置已修改，请重新测试连接；直接保存将清空允许的工具'
+          "
+          :closable="false"
+          show-icon
+          class="mb-12px"
+        />
+        <div class="w-full text-12px text-[var(--el-text-color-secondary)]">
+          勾选允许 Agent 使用的工具，已选 {{ toolsExpired ? 0 : selectedTools.length }} /
+          {{ tools.length }}{{ formType === 'create' ? '；新增时至少勾选一个' : '' }}
+        </div>
+        <el-table
+          ref="toolTableRef"
+          :data="tools"
+          :stripe="true"
+          border
+          max-height="340"
+          :show-overflow-tooltip="true"
+          row-key="name"
+          class="mt-8px"
+          @selection-change="handleToolSelectionChange"
+        >
+          <template #empty>
+            <el-empty :description="toolsEmptyText" :image-size="60" />
+          </template>
+          <el-table-column
+            type="selection"
+            width="50"
+            align="center"
+            :selectable="() => !toolsExpired"
+          />
+          <el-table-column label="序号" type="index" width="60" align="center" />
+          <el-table-column label="工具名称" prop="name" min-width="160" align="center" />
+          <el-table-column label="介绍" prop="description" min-width="220" align="center" />
+        </el-table>
+      </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
+      <span v-if="saveDisabled" class="mr-12px text-12px text-[var(--el-color-danger)]">
+        请先测试连接，并至少勾选一个工具
+      </span>
+      <el-button
+        @click="submitForm"
+        type="primary"
+        :disabled="formLoading || testing || saveDisabled"
+      >
+        保 存
+      </el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
@@ -133,8 +215,9 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import { jsonParseObject } from '@/utils'
+import { pick } from 'lodash-es'
 import { isEmpty } from '@/utils/is'
-import { McpApi, Mcp } from '@/api/ai/mcp'
+import { McpApi, Mcp, McpConnect, McpTool } from '@/api/ai/mcp'
 import { checkPermi } from '@/utils/permission'
 import { AiMcpTransportEnum, AiMcpTransportOptions } from '@/views/ai/utils/constants'
 
@@ -148,14 +231,14 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
-  id: undefined as number | undefined,
-  name: undefined as string | undefined,
-  transport: AiMcpTransportEnum.HTTP as string,
-  url: undefined as string | undefined,
-  status: CommonStatusEnum.ENABLE as number,
-  description: undefined as string | undefined,
-  requestTimeoutMs: undefined as number | undefined
+const formData = ref<Partial<Mcp>>({
+  id: undefined,
+  name: undefined,
+  transport: AiMcpTransportEnum.HTTP,
+  url: undefined,
+  status: CommonStatusEnum.ENABLE,
+  description: undefined,
+  requestTimeoutMs: undefined
 })
 // 配置项
 const configForm = ref({
@@ -202,6 +285,13 @@ const transportOptions = computed(() =>
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 const formRef = ref() // 表单 Ref
 
+const testing = ref(false) // 测试连接中
+const testResult = ref<McpConnect>() // 本次打开后最近一次测试结果
+const tools = ref<McpTool[]>([]) // 可勾选的工具：编辑时回显已保存的快照，测试成功后替换为本轮结果
+const toolsConfig = ref<string>() // 工具列表对应的连接配置（MCP 配置预览）；新增未测试时为空
+const selectedTools = ref<string[]>([]) // 勾选的工具
+const toolTableRef = ref() // 工具表格 Ref
+
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
   dialogVisible.value = true
@@ -213,23 +303,94 @@ const open = async (type: string, id?: number) => {
     formLoading.value = true
     try {
       const data = await McpApi.getMcpMy(id)
-      // TODO @AI：直接赋值可以么，更符合项目的风格；
-      formData.value = {
-        id: data.id,
-        name: data.name,
-        transport: data.transport,
-        url: data.url,
-        status: data.status,
-        description: data.description,
-        requestTimeoutMs: data.requestTimeoutMs
-      }
+      formData.value = pick(data, Object.keys(formData.value))
       parseConfigForm(data)
+      // 回显已保存的工具快照与允许的工具，对应当前（已保存的）连接配置
+      tools.value = data.snapshotTools ?? []
+      toolsConfig.value = previewConfig.value
+      selectedTools.value = data.allowedTools ?? []
+      await syncToolSelection()
     } finally {
       formLoading.value = false
     }
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+/** 工具列表是否过期：测试成功（或打开回显）后，又修改了连接配置 */
+const toolsExpired = computed(
+  () => toolsConfig.value !== undefined && toolsConfig.value !== previewConfig.value
+)
+
+/** 新增时：最近一次测试（针对当前连接配置）成功，且至少勾选一个工具，才能保存 */
+const saveDisabled = computed(
+  () =>
+    formType.value === 'create' &&
+    (!testResult.value?.connectable ||
+      toolsConfig.value === undefined ||
+      toolsExpired.value ||
+      selectedTools.value.length === 0)
+)
+
+/** 测试连接权限：与后端一致，除 ai:mcp:test 外，新增可由创建权限、编辑可由更新权限覆盖 */
+const testPermitted = computed(() =>
+  checkPermi(['ai:mcp:test', formType.value === 'create' ? 'ai:mcp:create' : 'ai:mcp:update'])
+)
+
+/** 工具列表为空时的提示 */
+const toolsEmptyText = computed(() => {
+  if (testResult.value?.connectable && toolsConfig.value === previewConfig.value) {
+    return '未发现可用工具'
+  }
+  return formType.value === 'create'
+    ? '请先测试连接，成功后至少勾选一个工具'
+    : '暂无已发现的工具，请先测试连接'
+})
+
+/** 勾选工具 */
+const handleToolSelectionChange = (rows: McpTool[]) => {
+  selectedTools.value = rows.map((tool) => tool.name)
+}
+
+/** 按 selectedTools 回显表格的勾选 */
+const syncToolSelection = async () => {
+  const selected = [...selectedTools.value] // 先复制：clearSelection 会触发 selection-change
+  await nextTick()
+  toolTableRef.value?.clearSelection()
+  tools.value.forEach((tool) => {
+    if (selected.includes(tool.name)) {
+      toolTableRef.value?.toggleRowSelection(tool, true)
+    }
+  })
+  selectedTools.value = selected.filter((name) => tools.value.some((tool) => tool.name === name))
+}
+
+/** 测试连接：按当前表单（含未保存的修改）试连，不保存配置 */
+const handleTest = async () => {
+  const data = await buildSubmitData()
+  if (!data) {
+    return
+  }
+  const config = previewConfig.value // 测试期间修改了连接配置，结果按测试时的配置判定过期
+  // 先清空上次结果：本次失败或请求异常时，不沿用旧的成功结果启用新增保存
+  testResult.value = undefined
+  testing.value = true
+  try {
+    testResult.value = await McpApi.testMcpConfig(data)
+    if (!testResult.value.connectable) {
+      return
+    }
+    // 连通成功：本轮工具替换列表；连接配置未变时保留仍存在的勾选，变化时需重新勾选
+    if (toolsConfig.value !== config) {
+      selectedTools.value = []
+    }
+    tools.value = testResult.value.tools ?? []
+    toolsConfig.value = config
+    await syncToolSelection()
+  } finally {
+    testing.value = false
+  }
+}
 
 /** 解析配置项 */
 const parseConfigForm = (data: Mcp) => {
@@ -301,30 +462,46 @@ const previewConfig = computed(() => {
   return config ? JSON.stringify(config, null, 2) : ''
 })
 
-/** 提交表单 */
-const submitForm = async () => {
+/** 校验并组装请求：保存、测试连接共用；校验不通过时返回 undefined */
+const buildSubmitData = async (): Promise<Mcp | undefined> => {
   // 1.1 校验表单
   await formRef.value.validate()
   // 1.2 校验 JSON 字段
   const isStdio = formData.value.transport === AiMcpTransportEnum.STDIO
   if (!isStdio && headersError.value) {
     message.warning(headersError.value)
-    return
+    return undefined
   }
   if (isStdio && envError.value) {
     message.warning(envError.value)
-    return
+    return undefined
   }
 
   // 2. 组装请求
   const config = buildConfig()
   const headers = isStdio ? undefined : jsonParseObject(configForm.value.headers)
-  const data = {
+  // 只提交表单字段：回显的 snapshotTools 等不随表单保存，工具快照由后端按连接配置实时获取
+  return {
     ...formData.value,
     url: isStdio ? undefined : config?.url,
     headers: headers ?? {}, // 传空对象，确保能清空请求头
     config: JSON.stringify(config)
   } as Mcp
+}
+
+/** 提交表单 */
+const submitForm = async () => {
+  // 1. 校验并组装请求
+  const data = await buildSubmitData()
+  if (!data) {
+    return
+  }
+  if (saveDisabled.value) {
+    message.warning('请先测试连接，并至少勾选一个允许 Agent 使用的工具')
+    return
+  }
+  // 2. 允许的工具：连接配置修改后未重新测试（工具已过期）时提交空列表，由后端清空；否则提交勾选
+  data.allowedTools = toolsExpired.value ? [] : selectedTools.value
 
   // 3. 提交请求
   formLoading.value = true
@@ -362,6 +539,10 @@ const resetForm = () => {
     env: '',
     cwd: ''
   }
+  testResult.value = undefined
+  tools.value = []
+  toolsConfig.value = undefined
+  selectedTools.value = []
   formRef.value?.resetFields()
 }
 </script>

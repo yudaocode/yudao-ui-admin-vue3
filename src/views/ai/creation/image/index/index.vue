@@ -83,7 +83,7 @@
 </template>
 
 <script setup lang="ts">
-import { ModelApi, ModelVO } from '@/api/ai/model/model'
+import { ModelApi, ModelVO } from '@/api/ai/model'
 import { ImageVO } from '@/api/ai/creation/image'
 import { AiModelTypeEnum } from '@/views/ai/utils/constants'
 import {

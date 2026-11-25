@@ -268,7 +268,7 @@
 <script setup lang="ts">
 import { DramaProjectDetailVO } from '@/api/ai/creation/drama/project'
 import { DramaStoryboardVO } from '@/api/ai/creation/drama/storyboard'
-import { ModelVO } from '@/api/ai/model/model'
+import { ModelVO } from '@/api/ai/model'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { AiModelTypeEnum } from '@/views/ai/utils/constants'
 import { getDramaProps } from '@/views/ai/utils/drama'

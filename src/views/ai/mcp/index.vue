@@ -58,7 +58,7 @@
         </template>
       </el-table-column>
       <el-table-column label="服务地址" align="center" min-width="220">
-        <template #default="scope">{{ displayUrl(scope.row) }}</template>
+        <template #default="scope">{{ formatMcpDisplayUrl(scope.row) }}</template>
       </el-table-column>
       <el-table-column label="允许 / 已发现工具" align="center" width="150">
         <template #default="scope">
@@ -108,17 +108,8 @@
         :formatter="dateFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="260px" fixed="right">
+      <el-table-column label="操作" align="center" width="120px" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="openPreview(scope.row.id)">预览</el-button>
-          <el-button
-            link
-            type="primary"
-            @click="openTest(scope.row.id)"
-            v-hasPermi="['ai:mcp:test']"
-          >
-            测试连接
-          </el-button>
           <el-button
             link
             type="primary"
@@ -149,72 +140,17 @@
 
   <!-- 表单弹窗：添加/修改 -->
   <McpForm ref="formRef" @success="getList" />
-  <!-- 连通测试结果弹窗 -->
-  <McpTestForm ref="testFormRef" @success="getList" />
-
-  <!-- 只读预览弹窗 -->
-  <!-- TODO @AI：抽出来？ -->
-  <Dialog title="MCP 预览" v-model="previewVisible" width="720px">
-    <div v-loading="previewLoading" class="min-h-120px">
-      <template v-if="preview">
-        <el-descriptions :column="2" :label-width="100" border>
-          <el-descriptions-item label="MCP 名称">{{ preview.name }}</el-descriptions-item>
-          <el-descriptions-item label="传输方式">
-            {{
-              AiMcpTransportOptions.find((item) => item.value === preview?.transport)?.label ||
-              preview.transport
-            }}
-          </el-descriptions-item>
-          <el-descriptions-item label="服务地址">{{ displayUrl(preview) }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="preview.status" />
-          </el-descriptions-item>
-          <el-descriptions-item label="描述" :span="2">
-            {{ preview.description || '-' }}
-          </el-descriptions-item>
-        </el-descriptions>
-        <el-divider content-position="left">
-          工具列表（允许 {{ preview.allowedTools?.length ?? 0 }} / 已发现
-          {{ preview.snapshotTools?.length ?? 0 }}）
-        </el-divider>
-        <el-table
-          :data="preview.snapshotTools || []"
-          :stripe="true"
-          border
-          max-height="360"
-          :show-overflow-tooltip="true"
-        >
-          <template #empty>
-            <el-empty description="暂无已发现的工具，请先测试连接" />
-          </template>
-          <el-table-column label="序号" type="index" width="60" align="center" />
-          <el-table-column label="工具名称" prop="name" min-width="140" align="center" />
-          <el-table-column label="介绍" prop="description" min-width="220" align="center" />
-          <el-table-column label="允许使用" width="90" align="center">
-            <template #default="scope">
-              <el-tag :type="preview?.allowedTools?.includes(scope.row.name) ? 'success' : 'info'">
-                {{ preview?.allowedTools?.includes(scope.row.name) ? '是' : '否' }}
-              </el-tag>
-            </template>
-          </el-table-column>
-        </el-table>
-      </template>
-    </div>
-    <template #footer>
-      <el-button @click="previewVisible = false">关 闭</el-button>
-    </template>
-  </Dialog>
 </template>
 
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter, formatDate } from '@/utils/formatTime'
 import { McpApi, Mcp } from '@/api/ai/mcp'
-import { AiMcpTransportEnum, AiMcpTransportOptions } from '@/views/ai/utils/constants'
+import { AiMcpTransportOptions } from '@/views/ai/utils/constants'
+import { formatMcpDisplayUrl } from '@/views/ai/utils/utils'
 import McpForm from './McpForm.vue'
-import McpTestForm from './McpTestForm.vue'
 
-/** MCP 配置：我的 AI MCP 的新增、编辑、测试连接与工具选择；公开 MCP 在独立的「MCP 市场」浏览 */
+/** MCP 配置：我的 AI MCP 的新增、编辑（同一弹窗内测试连接与工具选择）；公开 MCP 在独立的「MCP 市场」浏览 */
 defineOptions({ name: 'AiMcpConfig' })
 
 const router = useRouter() // 路由
@@ -232,11 +168,6 @@ const queryParams = reactive({
   status: undefined
 })
 const queryFormRef = ref() // 搜索的表单
-
-/** 获得服务地址：本地进程没有地址（启动命令在编辑表单回显）；控制台地址已去除查询参数 */
-// TODO @AI：是不是把 displayUrl 抽到 /Users/yunai/Java/yudao-all-in-vben/yudao-ui-admin-vue3/src/views/ai/utils/utils.ts
-const displayUrl = (row: Mcp) =>
-  row.transport === AiMcpTransportEnum.STDIO ? '本地进程' : row.url || '-'
 
 /** 查询列表 */
 const getList = async () => {
@@ -268,27 +199,6 @@ const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
 
-/** 测试连接 */
-const testFormRef = ref()
-const openTest = (id: number) => {
-  testFormRef.value.open(id)
-}
-
-/** 只读预览：展示摘要与工具 */
-const previewVisible = ref(false)
-const previewLoading = ref(false)
-const preview = ref<Mcp>()
-const openPreview = async (id: number) => {
-  previewVisible.value = true
-  previewLoading.value = true
-  preview.value = undefined
-  try {
-    preview.value = await McpApi.getMcpMy(id)
-  } finally {
-    previewLoading.value = false
-  }
-}
-
 /** 删除按钮操作 */
 const handleDelete = async (row: Mcp) => {
   try {
@@ -302,8 +212,7 @@ const handleDelete = async (row: Mcp) => {
 
 /** 打开 MCP 市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
 const openMarket = () => {
-  // TODO @AI：market 最好是 name；其它类似的也都改下。。。
-  router.push('/ai/mcp/market')
+  router.push({ name: 'AiMcpMarket' })
 }
 
 /** 初始化 **/

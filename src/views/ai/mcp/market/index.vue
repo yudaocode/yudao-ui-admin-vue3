@@ -89,22 +89,8 @@
   </ContentWrap>
 
   <!-- 工具详情弹窗 -->
-  <!-- TODO @AI：是不是也可以抽出来？ -->
   <Dialog :title="detail?.name || 'MCP 工具'" v-model="detailVisible" width="720px">
-    <el-table
-      :data="detail?.snapshotTools || []"
-      :stripe="true"
-      border
-      max-height="420"
-      :show-overflow-tooltip="true"
-    >
-      <template #empty>
-        <el-empty description="暂无可用工具" />
-      </template>
-      <el-table-column label="序号" type="index" width="60" align="center" />
-      <el-table-column label="工具名称" prop="name" min-width="140" align="center" />
-      <el-table-column label="介绍" prop="description" min-width="220" align="center" />
-    </el-table>
+    <McpToolTable :tools="detail?.snapshotTools" :max-height="420" />
     <template #footer>
       <el-button @click="detailVisible = false">关 闭</el-button>
     </template>
@@ -114,6 +100,7 @@
 <script setup lang="ts">
 import { McpApi, Mcp } from '@/api/ai/mcp'
 import { AiMcpTransportOptions } from '@/views/ai/utils/constants'
+import McpToolTable from '../components/McpToolTable.vue'
 
 /** AI MCP 市场 */
 defineOptions({ name: 'AiMcpMarket' })
