@@ -1,12 +1,13 @@
-// TODO @AI：需要优化下代码么？DONE：W3 把原 support/screenMixins.js 按用途拆开：取数、保存、预览、导入导出在本文件；图层、对齐、撤销重做和右键菜单在 layer.js；缩放和标尺回到设计器入口 index.vue。方法体不改（只有导入后清空已选文件改为调用顶部工具栏组件）；改成组合式函数放到 V0 批。V0 已改成组合式函数（本文件与同目录的 useLayer.ts、useSelection.ts），逻辑不变；导出改用宿主 download.file，下载的文件名和内容类型不变
 import { ref, type Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { UploadRequestOptions } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
 import { isObject } from '@/utils/is'
 import download from '@/utils/download'
+import { checkPermi } from '@/utils/permission'
 import * as DashboardApi from '@/api/report/ajreport/dashboard'
 import { getToolByCode } from '@/views/report/ajreport/dashboard/designer/tools/index'
+import { AJ_DASHBOARD_EXPORT_TYPE } from '@/views/report/ajreport/utils/constants'
 
 /**
  * 设计器的取数和持久化：打开时取大屏详情并按 name 把保存的值填回组件配置，保存、预览、导出 ZIP、导入 ZIP。
@@ -170,8 +171,18 @@ export const usePersist = (ctx: {
     window.open(routeUrl.href, '_blank')
   }
 
-  /** 导出 ZIP；showDataSet 为 1 时包含数据集 */
+  /** 导出 ZIP；showDataSet 取值见 AJ_DASHBOARD_EXPORT_TYPE */
   const exportDashboard = async (showDataSet: number) => {
+    // 完整包附带数据集定义，没有数据集查询权限时说明原因，不发请求（后端同样拒绝）
+    if (
+      showDataSet === AJ_DASHBOARD_EXPORT_TYPE.WITH_DATA_SET &&
+      !checkPermi(['report:aj-data-set:query'])
+    ) {
+      message.warning(
+        '导出完整包会附带数据集定义（SQL、脚本），需要数据集查询权限，当前账号没有该权限；可改用其他两种导出'
+      )
+      return
+    }
     let res
     try {
       res = await DashboardApi.exportDashboard({ reportCode, showDataSet })

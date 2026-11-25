@@ -6,7 +6,7 @@ import type {
   AjDashboardDataRespVO,
   AjDashboardObjectVO
 } from '../dashboard'
-import type { AjExcelExportReqVO, AjExcelPreviewReqVO, AjExcelVO } from '../excel'
+import type { AjExcelExportReqVO, AjExcelPreviewReqVO } from '../excel'
 
 /**
  * AJ 报表匿名分享访问接口：分享信息、分享码校验，以及凭访问令牌读取大屏、Excel
@@ -24,6 +24,17 @@ export interface AjShareAccessInfoVO {
   reportType: string // 报表类型：screen 大屏；excel Excel 报表
   reportName: string
   passwordRequired: boolean // 是否需要分享码
+}
+
+/** 匿名 Excel 报表：详情、预览同一份公开字段（同后端 AjShareExcelRespVO），不含编号、版本号、审计字段 */
+export interface AjShareExcelVO {
+  reportName?: string
+  reportCode: string
+  setCodes?: string[] // 数据集编码
+  setParam?: string // 数据集查询参数，JSON 字符串：{ 数据集编码: { 参数名: 值 } }
+  content?: string // Luckysheet 工作表 JSON 字符串
+  reportType?: string
+  total?: number
 }
 
 /** 校验通过后的访问令牌 */
@@ -118,7 +129,7 @@ export const getShareDashboardData = async (shareToken: string, data: AjDashboar
 
 // 获得 Excel 报表（匿名）：报表由令牌决定
 export const getShareExcel = async (shareToken: string) => {
-  return await send<AjExcelVO | null>({
+  return await send<AjShareExcelVO | null>({
     method: 'GET',
     url: '/report/aj/share-access/excel',
     headers: withToken(shareToken)
@@ -127,7 +138,7 @@ export const getShareExcel = async (shareToken: string) => {
 
 // 预览 Excel 报表（匿名）：请求体只带查询参数，数据范围以库里保存的为准
 export const previewShareExcel = async (shareToken: string, data: AjExcelPreviewReqVO) => {
-  return await send<AjExcelVO>({
+  return await send<AjShareExcelVO>({
     method: 'POST',
     url: '/report/aj/share-access/excel-preview',
     data,

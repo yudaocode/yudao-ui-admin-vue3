@@ -188,12 +188,6 @@ const getAllSheets = async () => {
   return toHostRealm<any[]>(win, win.luckysheet.getAllSheets())
 }
 
-/** 取 luckysheetfile（含每个工作表的二维 data，宿主 realm 的副本） */
-const getluckysheetfile = async () => {
-  const win = await getReadyWindow()
-  return toHostRealm<any[]>(win, win.luckysheet.getluckysheetfile())
-}
-
 /** 设置单元格的值；v 可以是字符串，也可以是 { auto: '1' } 这样的对象 */
 const setCellValue = async (r: number, c: number, v: any) => {
   const win = await getReadyWindow()
@@ -229,7 +223,6 @@ defineExpose({
   create,
   destroy,
   getAllSheets,
-  getluckysheetfile,
   setCellValue,
   resize,
   transformExcelToLucky

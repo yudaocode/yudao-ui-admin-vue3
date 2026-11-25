@@ -36,7 +36,6 @@ export interface AjExcelExportReqVO {
   reportCode?: string
   setParam?: string
   exportType: string // 取值见 utils/constants.ts 的 AJ_EXCEL_EXPORT_TYPE
-  rowDatas?: string // 当前表格各行单元格（含样式）的 JSON 字符串，源导出时一并提交
 }
 
 // ========== 管理端（需要登录令牌与权限） ==========

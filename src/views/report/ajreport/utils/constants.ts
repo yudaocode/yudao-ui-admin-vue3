@@ -40,6 +40,12 @@ export const AJ_HTTP_METHOD_OPTIONS = [
 /** 报表类型取值，与后端 AjReportTypeEnum 一致；下拉、展示用字典 DICT_TYPE.REPORT_AJ_REPORT_TYPE */
 export const AJ_REPORT_TYPE = { DASHBOARD: 'screen', EXCEL: 'excel' } as const
 
+/**
+ * 大屏 ZIP 导出方式（接口参数 showDataSet），与后端 AjDashboardExportTypeEnum 一致：0、1 同源；
+ * 2 是完整包，附带数据集定义 dataset.json，需要数据集查询权限
+ */
+export const AJ_DASHBOARD_EXPORT_TYPE = { STATIC: 0, DYNAMIC: 1, WITH_DATA_SET: 2 } as const
+
 /** Excel 报表导出类型，取值同源 ExportTypeEnum */
 export const AJ_EXCEL_EXPORT_TYPE = {
   EXCEL: 'gaea_template_excel',
@@ -123,15 +129,18 @@ export const AJ_VALIDATION_RULE_TEMPLATE = `function verification(data){\n\t//�
 /** JS 数据转换脚本的初始模板（同源） */
 export const AJ_JS_TRANSFORM_TEMPLATE = `function dataTransform(data){\n\t//自定义脚本内容\n\treturn data;\n}`
 
-/** Groovy（java 脚本）数据转换脚本的初始模板（同源，旧包名在后端编译前替换） */
+/**
+ * Groovy（java 脚本）数据转换脚本的初始模板：实现后端的 AjGroovyHandler，其余同源；
+ * 源模板的旧接口 IGroovyHandler 后端仍兼容（编译前替换），导入的、已保存的旧脚本不用改
+ */
 export const AJ_GROOVY_TRANSFORM_TEMPLATE = `package com;
 
 import com.alibaba.fastjson.JSONObject;
-import com.anjiplus.template.gaea.business.modules.datasettransform.service.IGroovyHandler;
+import cn.iocoder.yudao.module.report.framework.ajreport.core.script.AjGroovyHandler;
 
 import java.util.List;
 
-public class DemoGroovyHandler implements IGroovyHandler {
+public class DemoGroovyHandler implements AjGroovyHandler {
 
     @Override
     public List<JSONObject> transform(List<JSONObject> data) {

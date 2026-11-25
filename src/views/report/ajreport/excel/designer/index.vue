@@ -33,7 +33,7 @@
           <el-collapse-item
             v-for="item in dataSet"
             :key="item.code"
-            :title="item.name"
+            :title="item.unavailable ? item.name + '（已停用或不可选）' : item.name"
             :name="item.code"
           >
             <el-popconfirm :title="'确定删除' + item.name + '吗？'" @confirm="removeDataSet(item)">
@@ -43,7 +43,11 @@
                 </el-button>
               </template>
             </el-popconfirm>
+            <div v-if="item.unavailable" class="ml-10px text-12px leading-20px text-[#909399]">
+              保存时保留该绑定，不能拖入新字段；不再需要时删除
+            </div>
             <AjFieldDraggable
+              v-else
               v-model="item.sampleFields"
               :sort="false"
               group="people"
@@ -181,7 +185,10 @@ let excelVersion: number | null = null
 const dataSetOptions = ref<DataSetApi.AjDataSetSimpleVO[]>([]) // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false) // 数据集选择弹窗
 const dataSetSelection = ref<DataSetApi.AjDataSetSimpleVO[]>([])
-const dataSet = ref<DataSetApi.AjDataSetByCodeVO[]>([]) // 已加入的数据集，含字段与参数
+/** 已加入的数据集；unavailable 表示已登记但不在可选列表（已停用或不可选），只保留绑定，不加载字段与参数 */
+type BoundDataSet = DataSetApi.AjDataSetByCodeVO & { unavailable?: boolean }
+const dataSet = ref<BoundDataSet[]>([]) // 已加入的数据集，含字段与参数
+let savedSetParam: Record<string, any> = {} // 库里保存的查询参数：不可选的数据集保存时原样带回
 const activeNames = ref<string[]>([])
 // 当前正在拖拽的字段占位符，如 #{数据集编码.字段}；拖拽结束后清空
 let draggableFieldLabel: string | null = null
@@ -258,12 +265,31 @@ const design = async () => {
     }
   }
   await createSheet(sheetData.map((sheet) => ({ ...sheet, name: sheet.name || 'Sheet1' })))
+  savedSetParam = parseSetParam(data?.setParam)
   for (const code of data?.setCodes ?? []) {
-    // 只加载仍然存在（启用）的数据集
-    if (dataSetOptions.value.some((option) => option.code === code)) {
-      await addDataSet(code)
+    // 可选（开启）的数据集加载字段与参数；不在可选列表或加载失败的，保留绑定、标为不可选，不加载字段
+    const available = dataSetOptions.value.some((option) => option.code === code)
+    if (!available || !(await addDataSet(code))) {
+      addUnavailableDataSet(code)
     }
   }
+}
+
+/** 解析库里保存的查询参数；不是 JSON 对象时按空处理 */
+const parseSetParam = (setParam?: string) => {
+  try {
+    const value = setParam ? JSON.parse(setParam) : {}
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+  } catch {
+    return {}
+  }
+}
+
+/** 加入已登记但不可选的数据集：只有编码，不能拖入新字段；保存时连同保存的查询参数原样带回 */
+const addUnavailableDataSet = (code: string) => {
+  if (dataSet.value.some((item) => item.code === code)) return
+  dataSet.value.push({ code, name: code, type: '', unavailable: true })
+  activeNames.value = [...activeNames.value, code]
 }
 
 /** 初始化表格 */
@@ -335,7 +361,10 @@ const save = async () => {
     sheets.forEach((sheet) => (sheet.data = []))
     const setParams: Record<string, Record<string, any>> = {}
     for (const item of dataSet.value) {
-      if (item.dataSetParams?.length) {
+      if (item.unavailable) {
+        // 不可选的数据集：保存的查询参数原样带回
+        if (savedSetParam[item.code] !== undefined) setParams[item.code] = savedSetParam[item.code]
+      } else if (item.dataSetParams?.length) {
         setParams[item.code] = Object.fromEntries(
           item.dataSetParams.map((param) => [param.name, param.sampleValue])
         )
@@ -372,17 +401,23 @@ const addSelectedDataSets = async () => {
   }
 }
 
-/** 按数据集编码取字段与参数并加入（get-by-code 只披露设计器需要的最少字段）；已加入的不重复加 */
+/**
+ * 按数据集编码取字段与参数并加入（get-by-code 只披露设计器需要的最少字段）；已加入的不重复加
+ *
+ * @return 是否已加入（含之前已加入）；取不到数据集时为 false
+ */
 const addDataSet = async (setCode: string) => {
   let data: DataSetApi.AjDataSetByCodeVO | null
   try {
     data = await DataSetApi.getDataSetByCode(setCode)
   } catch {
-    return
+    return false
   }
-  if (!data || dataSet.value.some((item) => item.code === data.code)) return
+  if (!data) return false
+  if (dataSet.value.some((item) => item.code === data.code)) return true
   dataSet.value.push(data)
   activeNames.value = [...activeNames.value, data.code]
+  return true
 }
 
 /** 移除已加入的数据集 */

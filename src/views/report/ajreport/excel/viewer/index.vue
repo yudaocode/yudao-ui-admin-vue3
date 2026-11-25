@@ -181,8 +181,8 @@ const searchPreview = () => {
 
 /** 预览：取数后渲染查询表单和表格 */
 const preview = async () => {
-  // 分享场景请求体只带查询参数；报表由令牌决定
-  let data: ExcelApi.AjExcelVO | null
+  // 分享场景请求体只带查询参数；报表由令牌决定。渲染只用公开字段，管理端、匿名的预览结果都满足
+  let data: ShareAccessApi.AjShareExcelVO | null
   try {
     data = props.shareToken
       ? await withShareToken((token) =>
@@ -207,7 +207,7 @@ const preview = async () => {
   await createSheet(data.content ? JSON.parse(data.content) : [{}])
 }
 
-/** 导出 Excel 或 PDF：带上当前表格各行的单元格（含样式） */
+/** 导出 Excel 或 PDF：服务端按保存的模板和查询参数生成文件，不提交当前表格的数据 */
 const handleExport = async (exportType: string) => {
   const isPdf = exportType === AJ_EXCEL_EXPORT_TYPE.PDF
   const fileName =
@@ -217,8 +217,7 @@ const handleExport = async (exportType: string) => {
     const data: ExcelApi.AjExcelExportReqVO = {
       reportCode: currentReportCode.value || undefined,
       setParam: JSON.stringify(setParamObject),
-      exportType,
-      rowDatas: await getRowDatas()
+      exportType
     }
     const blob = props.shareToken
       ? await withShareToken((token) => ShareAccessApi.exportShareExcel(token, data))
@@ -258,19 +257,6 @@ const createSheet = async (sheetData: any[]) => {
     // 加载失败时 LuckysheetFrame 已在组件内给出提示
     console.error(error)
   }
-}
-
-/** 当前表格各行的单元格（含样式）：行号 -> 行数据，多个工作表同一行号时后面的覆盖前面的（同源） */
-const getRowDatas = async () => {
-  const sheets = await frameRef.value!.getluckysheetfile() // 获取整个表格的数据
-  const rowDatas: Record<string, any> = {}
-  for (const sheet of sheets) {
-    if (!sheet?.data) continue
-    for (const rowIndex in sheet.data) {
-      rowDatas[rowIndex] = sheet.data[rowIndex]
-    }
-  }
-  return JSON.stringify(rowDatas)
 }
 
 onMounted(() => {

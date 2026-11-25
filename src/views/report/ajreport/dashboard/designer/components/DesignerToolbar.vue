@@ -104,12 +104,26 @@
           <ul>
             <li>
               <el-tooltip class="item" effect="dark" content="适合当前系统" placement="right">
-                <div @click="$emit('export', 1)">导出(包含数据集)</div>
+                <div @click="$emit('export', DYNAMIC)">导出(包含数据集)</div>
               </el-tooltip>
             </li>
             <li>
               <el-tooltip class="item" effect="dark" content="适合跨系统" placement="right">
-                <div @click="$emit('export', 0)">导出(不包含数据集)</div>
+                <div @click="$emit('export', STATIC)">导出(不包含数据集)</div>
+              </el-tooltip>
+            </li>
+            <li>
+              <el-tooltip
+                class="item"
+                effect="dark"
+                :content="
+                  canExportWithDataSet
+                    ? '附带数据集定义（SQL、脚本），适合换环境导入'
+                    : '需要数据集查询权限，当前账号没有'
+                "
+                placement="right"
+              >
+                <div @click="$emit('export', WITH_DATA_SET)">导出(完整包)</div>
               </el-tooltip>
             </li>
           </ul>
@@ -121,6 +135,8 @@
 
 <script lang="ts" setup>
 import type { UploadInstance, UploadRequestOptions } from 'element-plus'
+import { checkPermi } from '@/utils/permission'
+import { AJ_DASHBOARD_EXPORT_TYPE } from '@/views/report/ajreport/utils/constants'
 
 defineOptions({ name: 'AjDesignerToolbar' })
 
@@ -149,6 +165,8 @@ defineProps({
 defineEmits(['save', 'preview', 'undo', 'redo', 'set-size', 'export'])
 
 const uploadRef = ref<UploadInstance>()
+const { STATIC, DYNAMIC, WITH_DATA_SET } = AJ_DASHBOARD_EXPORT_TYPE // 导出方式，即接口参数 showDataSet
+const canExportWithDataSet = checkPermi(['report:aj-data-set:query']) // 完整包需要数据集查询权限
 
 /** 导入结束后清空已选文件（:limit="1"，不清空就选不了下一个） */
 const clearImportFiles = () => {
