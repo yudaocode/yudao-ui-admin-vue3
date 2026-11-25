@@ -9,6 +9,19 @@
       >
         <span class="text-12px text-[var(--el-text-color-secondary)]">{{ index + 1 }}</span>
         <el-select
+          :model-value="item.stage || AJ_TRANSFORM_STAGE.AFTER"
+          class="!w-130px"
+          :disabled="!canEditTransform(item)"
+          @update:model-value="(stage: string) => handleStageChange(item, stage)"
+        >
+          <el-option
+            label="前置处理"
+            :value="AJ_TRANSFORM_STAGE.BEFORE"
+            :disabled="!hasScript || item.type === AJ_TRANSFORM_TYPE.DICT"
+          />
+          <el-option label="后置转换" :value="AJ_TRANSFORM_STAGE.AFTER" />
+        </el-select>
+        <el-select
           v-model="item.type"
           class="!w-130px"
           placeholder="转换类型"
@@ -54,7 +67,7 @@
   </div>
   <div v-if="!hasScript" class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
     没有脚本权限（report:aj:data-set:script）：JS、Java
-    脚本只能查看，不能新增、修改、删除；含脚本的转换链也不能增删、调整与脚本之间的顺序。
+    脚本只能查看，不能新增、修改（含执行阶段）、删除；含脚本的转换链也不能增删、调整与脚本之间的顺序；前置处理只能是脚本。
   </div>
 
   <!-- 数据转换：JS / Java 脚本 -->
@@ -66,6 +79,7 @@
     destroy-on-close
     :close-on-click-modal="false"
   >
+    <el-alert :closable="false" type="info" class="mb-8px" :title="scriptStageTip" />
     <ScriptEditor
       v-model="scriptEditorValue"
       :language="scriptEditorLanguage"
@@ -148,6 +162,7 @@ import {
   AJ_PERMISSION,
   AJ_SCRIPT_TRANSFORM_EDITOR,
   AJ_SCRIPT_TRANSFORM_TYPES,
+  AJ_TRANSFORM_STAGE,
   AJ_TRANSFORM_TYPE
 } from '../../utils/constants'
 
@@ -179,19 +194,37 @@ const canEditTransform = (item: TransformRow) => hasScript.value || !isScriptTra
 const chainLocked = computed(() => !hasScript.value && transforms.value.some(isScriptTransform))
 const canRemoveTransform = (item: TransformRow) => canEditTransform(item) && !chainLocked.value
 
-/** 没有脚本权限时不提供脚本类型；已有的脚本转换保留自己的类型以便显示 */
+const isBeforeStage = (item?: DataSetApi.AjDataSetTransformVO) =>
+  item?.stage === AJ_TRANSFORM_STAGE.BEFORE
+
+/**
+ * 没有脚本权限时不提供脚本类型；已有的脚本转换保留自己的类型以便显示。
+ * 前置处理只支持 JS、Groovy 脚本，不提供 dict
+ */
 const getTransformTypeOptions = (item: TransformRow) =>
-  getStrDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TRANSFORM_TYPE).filter(
-    (option) =>
+  getStrDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TRANSFORM_TYPE).filter((option) => {
+    if (isBeforeStage(item) && !AJ_SCRIPT_TRANSFORM_TYPES.includes(option.value)) return false
+    return (
       hasScript.value ||
       !AJ_SCRIPT_TRANSFORM_TYPES.includes(option.value) ||
       option.value === item.type
-  )
+    )
+  })
 
 const addTransform = () => {
   // key 取当前最大值 + 1，与父组件回填时生成的 key 不冲突
   const key = transforms.value.reduce((max, item) => Math.max(max, item.key), 0) + 1
-  transforms.value.push({ key, type: '', transformScript: '' })
+  transforms.value.push({ key, type: '', transformScript: '', stage: AJ_TRANSFORM_STAGE.AFTER })
+}
+
+/** 切换阶段：改成前置时，不是脚本的类型（dict）清空，需重新选 JS 或 Groovy */
+const handleStageChange = (item: TransformRow, stage: string) => {
+  item.stage =
+    stage === AJ_TRANSFORM_STAGE.BEFORE ? AJ_TRANSFORM_STAGE.BEFORE : AJ_TRANSFORM_STAGE.AFTER
+  if (isBeforeStage(item) && item.type && !isScriptTransform(item)) {
+    item.type = ''
+    item.transformScript = ''
+  }
 }
 
 /** 切换类型：换成该类型的初始内容 */
@@ -245,7 +278,16 @@ const scriptEditor = computed(
     AJ_SCRIPT_TRANSFORM_EDITOR[AJ_TRANSFORM_TYPE.JS]
 )
 const scriptEditorLanguage = computed(() => scriptEditor.value.language)
-const scriptDialogTitle = computed(() => scriptEditor.value.title)
+const scriptDialogTitle = computed(
+  () =>
+    `${isBeforeStage(editingTransform.value) ? '前置处理' : '后置转换'} - ${scriptEditor.value.title}`
+)
+/** 前置、后置的入参与返回值不同，弹窗内提示 */
+const scriptStageTip = computed(() =>
+  isBeforeStage(editingTransform.value)
+    ? '前置处理：查询前执行，data 只有 1 行，即本次查询参数（{参数名: 值}）；返回结果的第 1 行作为新的查询参数，值只能是字符串、数字、布尔或它们的数组，仍按值绑定，不能改写 loginUserId 等登录用户变量。'
+    : '后置转换：查询后执行，data 是查询结果的数据行；返回的数据行交给下一个转换或作为数据集结果。'
+)
 const confirmScript = () => {
   if (editingTransform.value) editingTransform.value.transformScript = scriptEditorValue.value
   scriptDialogVisible.value = false

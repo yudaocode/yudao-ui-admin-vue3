@@ -67,7 +67,7 @@ export const widgetLineMap = {
           {code: '山西', name: '山西'},
           {code: '陕西', name: '陕西'},
           {code: '四川', name: '四川'},
-          {code: '台湾', name: '台湾'},
+          {code: '台湾', name: '台湾省'},
           {code: '天津', name: '天津'},
           {code: '香港', name: '香港'},
           {code: '新疆', name: '新疆'},

@@ -19,6 +19,7 @@ export interface AjDataSetTransformVO {
   type: string // 转换类型：js / javaBean / dict，对应后端 AjDataSetTransformTypeEnum
   transformScript?: string // 转换脚本：js、javaBean 类型为脚本，dict 类型为 AJ 字段映射 JSON 字符串
   sort?: number // 排序，保存时按提交顺序从 1 重新编号
+  stage?: string // 执行阶段：before 前置处理（仅 js、javaBean，data 第 1 行是查询参数）、after 后置转换（默认），对应后端 AjDataSetTransformStageEnum
 }
 
 /** 数据集 VO（详情含参数和转换） */

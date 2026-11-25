@@ -1,5 +1,6 @@
-//  AJ 的中国地图已经共用它（见 ./mapLoader）；ECharts 6.1.0 包里不带任何地图数据，只提供 registerMap 注册能力；
-//  宿主没有世界、省级地图，也没有国家英文名 -> 中文名对照表，所以世界地图、省级地图和这份对照表继续保留
+// 世界地图 world.json 的国家英文名（properties.name） -> 中文显示名，用作 widgetGlobalMap 的 nameMap；
+// 世界底图及版本来源见 ./mapLoader。
+// 末尾一组是 Natural Earth 5.1.1 改名后的键，中文名沿用旧键，存量数据里的中文国家名照常匹配
 export const nameMap: Record<string, string> = {
   "Afghanistan": "阿富汗",
   "Angola": "安哥拉",
@@ -41,7 +42,7 @@ export const nameMap: Record<string, string> = {
   "Cuba": "古巴",
   "Cyprus": "塞浦路斯",
   "Czech Rep.": "捷克共和国",
-  "Dem. Rep. Korea": "韩国",
+  "Dem. Rep. Korea": "朝鲜",
   "Dem. Rep. Congo": "民主刚果",
   "Denmark": "丹麦",
   "Djibouti": "吉布提",
@@ -122,7 +123,7 @@ export const nameMap: Record<string, string> = {
   "Nicaragua": "尼加拉瓜",
   "Niger": "尼日尔",
   "Nigeria": "尼日利亚",
-  "Korea": "朝鲜",
+  "Korea": "韩国",
   "Northern Cyprus": "北塞浦路斯",
   "Norway": "挪威",
   "Oman": "阿曼",
@@ -188,6 +189,16 @@ export const nameMap: Record<string, string> = {
   "W. Sahara": "西撒哈拉",
   "Yemen": "也门",
   "Zambia": "赞比亚",
-  "Zimbabwe": "津巴布韦"
+  "Zimbabwe": "津巴布韦",
+  "Republic of Korea": "韩国",
+  "Czechia": "捷克共和国",
+  "Democratic Republic of the Congo": "民主刚果",
+  "North Macedonia": "马其顿",
+  "eSwatini": "斯威士兰",
+  "Fr. S. and Antarctic Lands": "法属南部领地",
+  "S. Geo. and the Is.": "南乔治亚和南桑德威奇群岛",
+  "Hong Kong": "中国香港",
+  "Macao": "中国澳门",
+  "Scarborough Reef": "黄岩岛"
 }
 

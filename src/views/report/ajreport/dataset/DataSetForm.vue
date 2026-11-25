@@ -43,7 +43,16 @@
         </el-row>
         <!-- SQL：查询语句 -->
         <el-form-item v-if="isSql" label="查询SQL" prop="query">
-          <ScriptEditor v-model="formData.query" language="sql" height="220px" />
+          <ScriptEditor
+            v-model="formData.query"
+            language="sql"
+            height="220px"
+            :param-hints="sqlParamHints"
+          />
+          <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
+            输入 $ 插入参数：普通参数按值绑定；类型为 sql 的参数由校验脚本返回 SQL 片段，需脚本权限配置；
+            登录用户变量 ${loginUserId}、'${loginUsername}'、in (${loginRoleCodes}) 由服务端写入
+          </div>
         </el-form-item>
         <!-- HTTP：query 不是标准 JSON（AJ 的宽松写法）时按原文编辑 -->
         <el-form-item v-else-if="formData.http.raw !== undefined" label="请求配置" prop="http.raw">
@@ -110,8 +119,10 @@ import {
   AJ_CODE_PATTERN,
   AJ_DATA_SET_TYPE,
   AJ_HTTP_METHOD_OPTIONS,
+  AJ_LOGIN_PARAM_HINTS,
   AJ_PAGE_PARAM_NAMES
 } from '../utils/constants'
+import type { SqlParamHint } from '../utils/sqlCompletion'
 import DataSourceSelect from '../datasource/components/DataSourceSelect.vue'
 import DataSetParamTable from './components/DataSetParamTable.vue'
 import DataSetTransformList from './components/DataSetTransformList.vue'
@@ -217,6 +228,23 @@ const params = ref<ParamRow[]>([])
 const transforms = ref<TransformRow[]>([])
 
 const isSql = computed(() => formData.value.type === AJ_DATA_SET_TYPE.SQL)
+
+/**
+ * SQL 编辑器的参数补全：查询参数表格里的参数（含尚未写进 SQL、尚未保存的），随表格的增删改即时更新；
+ * 类型为 sql 的是 SQL 片段（校验脚本返回的文本拼入，需脚本权限配置），其余是值参数；再加登录用户变量
+ */
+const sqlParamHints = computed<SqlParamHint[]>(() => [
+  ...params.value
+    .filter((row) => row.name?.trim())
+    .map(
+      (row): SqlParamHint => ({
+        name: row.name.trim(),
+        kind: row.type?.trim().toLowerCase() === 'sql' ? 'fragment' : 'value',
+        description: row.description || undefined
+      })
+    ),
+  ...AJ_LOGIN_PARAM_HINTS
+])
 
 /** 请求头：标准 JSON 须是对象；不是标准 JSON 但形如 {…} 的（AJ 宽松写法、参数占位符）放行，由后端替换参数后按 AJ 解析 */
 const validateHttpHeader = (_rule: any, value: unknown, callback: (error?: Error) => void) => {

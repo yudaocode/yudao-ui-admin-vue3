@@ -1,4 +1,5 @@
 import type { Router } from 'vue-router'
+import type { SqlParamHint } from './sqlCompletion'
 
 /**
  * AJ-Report 一期页面用到的常量。
@@ -12,6 +13,8 @@ export const AJ_DATA_SET_TYPE = { SQL: 'sql', HTTP: 'http' }
 
 /** 数据转换类型取值，与后端 AjDataSetTransformTypeEnum 一致；js、javaBean 是脚本，需要脚本权限；下拉用字典 DICT_TYPE.REPORT_AJ_DATA_SET_TRANSFORM_TYPE */
 export const AJ_TRANSFORM_TYPE = { JS: 'js', GROOVY: 'javaBean', DICT: 'dict' }
+/** 数据转换的执行阶段，对应后端 AjDataSetTransformStageEnum；空按后置 */
+export const AJ_TRANSFORM_STAGE = { BEFORE: 'before', AFTER: 'after' }
 /** 属于脚本的转换类型 */
 export const AJ_SCRIPT_TRANSFORM_TYPES = [AJ_TRANSFORM_TYPE.JS, AJ_TRANSFORM_TYPE.GROOVY]
 /** 脚本转换的编辑器语言、弹窗标题（Groovy 按 Java 高亮，同源） */
@@ -31,6 +34,38 @@ export const AJ_SCRIPT_TRANSFORM_EDITOR: Record<
 export const AJ_PARAM_TYPE_OPTIONS = [
   { label: 'int', value: 'int' },
   { label: 'sql（脚本返回 SQL 片段）', value: 'sql' }
+]
+
+/**
+ * 登录用户变量：SQL 数据集取数时由服务端写入当前管理后台登录用户，同后端 AjDataSetServiceImpl 的 LOGIN_* 常量；
+ * 请求参数、参数示例值、前置处理都不能改写。匿名分享时编号、账号、昵称为空（NULL），角色为空列表；
+ * 引号里只写一个登录用户变量（如 '${loginUsername}'）时整个引号为 NULL，与其他文字混写（如 '%${loginUsername}%'）时同普通参数为文本 null
+ */
+export const AJ_LOGIN_PARAM_HINTS: SqlParamHint[] = [
+  {
+    name: 'loginUserId',
+    kind: 'login',
+    description: '登录用户编号',
+    usage: '登录用户编号（数字），写 ${loginUserId}'
+  },
+  {
+    name: 'loginUsername',
+    kind: 'login',
+    description: '登录用户账号',
+    usage: "登录用户账号，写 '${loginUsername}'，引号里不要混写其他文字；匿名分享时为 NULL"
+  },
+  {
+    name: 'loginNickname',
+    kind: 'login',
+    description: '登录用户昵称',
+    usage: "登录用户昵称，写 '${loginNickname}'，引号里不要混写其他文字；匿名分享时为 NULL"
+  },
+  {
+    name: 'loginRoleCodes',
+    kind: 'login',
+    description: '登录用户角色标识',
+    usage: '已开启角色的标识列表，写 in (${loginRoleCodes})；没有角色时为 in (NULL)'
+  }
 ]
 
 /** 分页参数名：数据集里带这两个参数时名称不可改 */

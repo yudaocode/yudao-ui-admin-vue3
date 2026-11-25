@@ -28,7 +28,12 @@ import 'monaco-editor/esm/vs/basic-languages/javascript/javascript.contribution'
 import 'monaco-editor/esm/vs/basic-languages/java/java.contribution'
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
 import { useAppStore } from '@/store/modules/app'
-import { MonacoLike, registerSqlCompletion } from '../../utils/sqlCompletion'
+import {
+  bindSqlParamHints,
+  MonacoLike,
+  registerSqlCompletion,
+  SqlParamHint
+} from '../../utils/sqlCompletion'
 
 defineOptions({ name: 'ReportAjScriptEditor' })
 
@@ -45,8 +50,17 @@ const props = withDefaults(
     rows?: number
     height?: string // 优先于 rows
     placeholder?: string
+    paramHints?: SqlParamHint[] // SQL 参数补全：当前表单的参数和登录用户变量，补全时现取
   }>(),
-  { modelValue: '', language: 'sql', readonly: false, rows: 12, height: '', placeholder: '' }
+  {
+    modelValue: '',
+    language: 'sql',
+    readonly: false,
+    rows: 12,
+    height: '',
+    placeholder: '',
+    paramHints: () => []
+  }
 )
 const emit = defineEmits<{ (e: 'update:modelValue', value: string): void }>()
 
@@ -57,20 +71,27 @@ const editorHeight = computed(() => props.height || `${props.rows * 20}px`)
 
 let editor: monaco.editor.IStandaloneCodeEditor | undefined
 let sqlCompletion: { dispose(): void } | undefined
+let unbindParamHints: (() => void) | undefined
 let applyingExternalValue = false // 外部赋值时不回写 update:modelValue
 
 /** 页面语言到 Monaco 语言 id：JSON 只用纯文本；Groovy 用 java 高亮 */
 const getMonacoLanguage = () => (props.language === 'json' ? 'plaintext' : props.language)
 const getTheme = () => (appStore.getIsDark ? 'vs-dark' : 'vs')
 
-/** SQL 语言时接上关键字补全，其他语言释放 */
+/** SQL 语言时接上关键字、参数补全，其他语言释放；参数按本编辑器的 model 登记，补全时读取最新的 paramHints */
 const syncSqlCompletion = () => {
   if (props.language === 'sql') {
     if (!sqlCompletion) {
       sqlCompletion = registerSqlCompletion(monaco as unknown as MonacoLike)
     }
-  } else if (sqlCompletion) {
-    sqlCompletion.dispose()
+    const model = editor?.getModel()
+    if (model && !unbindParamHints) {
+      unbindParamHints = bindSqlParamHints(model.uri.toString(), () => props.paramHints)
+    }
+  } else {
+    unbindParamHints?.()
+    unbindParamHints = undefined
+    sqlCompletion?.dispose()
     sqlCompletion = undefined
   }
 }
@@ -133,6 +154,8 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  unbindParamHints?.()
+  unbindParamHints = undefined
   sqlCompletion?.dispose()
   sqlCompletion = undefined
   const model = editor?.getModel()

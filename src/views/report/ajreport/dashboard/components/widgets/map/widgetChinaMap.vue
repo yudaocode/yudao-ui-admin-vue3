@@ -15,7 +15,12 @@
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
-import { loadMap, mapName } from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
+import {
+  boundaryRegion,
+  loadMap,
+  mapName,
+  regionName
+} from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'widgetChinaMap' })
@@ -59,6 +64,7 @@ const options = ref<any>({
   geo: [
     {
       map: mapName('china'),
+      regions: [boundaryRegion()],
       show: true,
       roam: false,
       layoutSize: '80%',
@@ -303,15 +309,18 @@ function setOptionsData(e?, paramsConfig?) {
 }
 
 function staticDataFn(val) {
-  options.value.series[0].data = val
-  const seriesData = options.value.series[0].data.map(({ value }) => value)
-  options.value.visualMap.max = Math.max(...seriesData)
+  setSeriesData(val)
 }
 
 function renderingFn(val) {
-  options.value.series[0].data = val
-  const seriesData = options.value.series[0].data.map(({ value }) => value)
-  options.value.visualMap.max = Math.max(...seriesData)
+  setSeriesData(val)
+}
+
+/** 写入地图数据：统一兼容的区域名称；末尾追加境界线配置（不参与 visualMap 最大值） */
+function setSeriesData(val) {
+  const data = val.map((item) => ({ ...item, name: regionName(item.name) }))
+  options.value.series[0].data = [...data, boundaryRegion()]
+  options.value.visualMap.max = Math.max(...data.map(({ value }) => value))
 }
 
 watch(

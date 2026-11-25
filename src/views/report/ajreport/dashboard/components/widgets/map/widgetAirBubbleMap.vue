@@ -16,7 +16,12 @@
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
 import { useEmitt } from '@/hooks/web/useEmitt'
-import { loadMap, mapName } from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
+import {
+  boundaryRegion,
+  loadMap,
+  mapName,
+  regionName
+} from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
 //https://www.makeapie.com/editor.html?c=x2yaz6dfRw
 //https://www.makeapie.com/editor.html?c=xMpGBbTEKU
 import { conversionProvince } from '@/views/report/ajreport/dashboard/components/core/maps/geoCoord'
@@ -167,10 +172,11 @@ let data = [
 let convertData = function (data) {
   let res: any[] = []
   for (let i = 0; i < data.length; i++) {
-    let geoCoord = geoCoordMap[data[i].name]
+    const name = regionName(data[i].name)
+    let geoCoord = geoCoordMap[name]
     if (geoCoord) {
       res.push({
-        name: data[i].name,
+        name,
         value: geoCoord.concat(data[i].value)
       })
     }
@@ -233,6 +239,7 @@ const options = ref<any>({
   },
   geo: {
     map: mapName('china'),
+    regions: [boundaryRegion()],
     show: true,
     roam: true,
     label: {
@@ -385,6 +392,7 @@ function setOptionsGeo() {
   const optionsSetup = props.value!.setup
   const geo = {
     map: mapName(optionsSetup.mapName || 'china'),
+    regions: [boundaryRegion()],
     show: true,
     roam: true,
     layoutSize: '80%',

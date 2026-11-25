@@ -15,7 +15,11 @@
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
-import { loadMap, mapName } from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
+import {
+  boundaryRegion,
+  loadMap,
+  mapName
+} from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
 
 import { conversionProvince } from '@/views/report/ajreport/dashboard/components/core/maps/geoCoord'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
@@ -65,6 +69,7 @@ const options = ref<any>({
   },
   geo: {
     map: mapName('china'),
+    regions: [boundaryRegion()],
     show: true,
     roam: true,
     layoutSize: '80%',
@@ -275,6 +280,7 @@ function setOptionsGeo() {
   const optionsSetup = props.value!.setup
   const geo = {
     map: mapName(optionsSetup.mapName || 'china'),
+    regions: [boundaryRegion()],
     show: true,
     roam: true,
     layoutSize: '80%',
