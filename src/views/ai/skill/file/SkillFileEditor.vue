@@ -21,7 +21,7 @@
           <el-tag v-if="file.locked" size="small" type="warning">固定</el-tag>
           <el-tag v-if="dirty" size="small" type="danger">未保存</el-tag>
         </span>
-        <!-- TODO @AI：几个按钮，间隙不均匀；是不是优化下； -->
+        <!-- 间距统一由 gap 控制：el-button 自带相邻按钮的左外边距，局部清掉，避免叠加 -->
         <div class="flex flex-wrap items-center gap-12px">
           <el-radio-group v-if="isMarkdown" v-model="editorMode">
             <el-radio-button value="edit">编辑</el-radio-button>
@@ -31,6 +31,7 @@
           <el-button
             v-if="!readonly && isSkillMd"
             v-hasPermi="['ai:skill:update']"
+            class="!ml-0"
             @click="handleOpenDraft('generate')"
           >
             <Icon icon="ep:magic-stick" class="mr-5px" /> AI 生成
@@ -38,6 +39,7 @@
           <el-button
             v-if="!readonly && isSkillMd"
             v-hasPermi="['ai:skill:update']"
+            class="!ml-0"
             :disabled="!content.trim()"
             @click="handleOpenDraft('optimize')"
           >
@@ -45,6 +47,7 @@
           </el-button>
           <el-button
             type="primary"
+            class="!ml-0"
             :loading="saving"
             v-if="!readonly"
             v-hasPermi="['ai:skill:update']"
@@ -71,7 +74,13 @@
         v-if="editorMode === 'preview'"
         class="max-h-[calc(100vh-260px)] flex-1 overflow-auto px-16px pb-12px pt-8px [zoom:0.85] [&_.markdown-view>*:first-child]:mt-0"
       >
-        <MarkdownView :content="content" />
+        <!-- SKILL.md 头信息：按纯文本逐行展示，避免 name、description 被 Markdown 解析成标题 -->
+        <div
+          v-if="preview.frontmatter !== null"
+          class="mb-12px whitespace-pre-wrap break-words rounded-4px border border-solid border-[var(--el-color-primary-light-7)] bg-[var(--el-color-primary-light-9)] px-12px py-8px font-mono text-14px leading-22px"
+          v-text="preview.frontmatter"
+        ></div>
+        <MarkdownView :content="preview.body" />
       </div>
     </template>
   </div>
@@ -114,6 +123,19 @@ const saveShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘S' : 'Ctrl
 const isMarkdown = computed(() => props.file?.fileType === 'md')
 /** 是否为根级 SKILL.md */
 const isSkillMd = computed(() => props.file?.parentId === 0 && props.file?.name === 'SKILL.md')
+/** 预览内容：根级 SKILL.md 文首有完整的 --- 头信息时拆出单独展示（兼容 BOM、CRLF），其余作为 Markdown 正文 */
+const preview = computed<{ frontmatter: string | null; body: string }>(() => {
+  const match = isSkillMd.value
+    ? content.value.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)
+    : null
+  if (!match) {
+    return { frontmatter: null, body: content.value }
+  }
+  return {
+    frontmatter: match[1].replace(/\r\n/g, '\n'),
+    body: content.value.slice(match[0].length)
+  }
+})
 /** 当前文件是否有未保存的修改 */
 const dirty = computed(() => !!props.file && props.file.id in props.drafts)
 /** 预览中改名为非 Markdown 文件时，回到编辑模式，避免编辑区被隐藏 */

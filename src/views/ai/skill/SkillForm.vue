@@ -1,12 +1,10 @@
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="620px">
-    <!-- TODO @AI：这个还是符合项目的风格吧。不用 label-postion 把？ -->
     <el-form
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
-      label-position="left"
       v-loading="formLoading"
     >
       <!-- 新增时提示 -->
