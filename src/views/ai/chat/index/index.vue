@@ -178,7 +178,7 @@ import MessageNewConversation from './components/message/MessageNewConversation.
 import MessageFileUpload from './components/message/MessageFileUpload.vue'
 import { AiAsrStatusEnum, AiChatMessageTypeEnum, AiModelTypeEnum } from '@/views/ai/utils/constants'
 import { ModelApi, ModelVO } from '@/api/ai/model/model'
-import { AsrApi } from '@/api/ai/asr'
+import { AsrApi } from '@/api/ai/creation/asr'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
 import type { UploadRequestOptions } from 'element-plus'
 import { formatDate } from '@/utils/formatTime'

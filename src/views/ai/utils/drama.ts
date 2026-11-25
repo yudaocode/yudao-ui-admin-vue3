@@ -7,8 +7,8 @@ import {
   AiDramaVisualAssetKindEnum,
   isAiDramaRunning
 } from '@/views/ai/utils/constants'
-import type { DramaProjectDetailVO } from '@/api/ai/drama/project'
-import type { DramaVisualAssetVO } from '@/api/ai/drama/asset'
+import type { DramaProjectDetailVO } from '@/api/ai/creation/drama/project'
+import type { DramaVisualAssetVO } from '@/api/ai/creation/drama/asset'
 
 /** 画幅 */
 export const DRAMA_ASPECT_RATIOS = ['9:16', '16:9', '1:1', '3:4', '4:3']

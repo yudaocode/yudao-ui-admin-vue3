@@ -1038,28 +1038,74 @@ const remainingRouter: AppRouteRecordRaw[] = [
           activeMenu: '/ai/console/skill'
         }
       },
+      // 市场：独立隐藏路由，入口为个人列表、创作页的右上按钮；页内不放返回按钮，activeMenu 指向实际入口菜单
       {
-        path: 'drama/project/create',
-        component: () => import('@/views/ai/drama/project/form/index.vue'),
+        path: 'image/market',
+        component: () => import('@/views/ai/creation/image/market/index.vue'),
+        name: 'AiImageMarket',
+        meta: {
+          title: '图片市场',
+          noCache: true,
+          hidden: true,
+          activeMenu: '/ai/creation/image'
+        }
+      },
+      {
+        path: 'music/market',
+        component: () => import('@/views/ai/creation/music/market/index.vue'),
+        name: 'AiMusicMarket',
+        meta: {
+          title: '音乐市场',
+          noCache: true,
+          hidden: true,
+          activeMenu: '/ai/creation/music'
+        }
+      },
+      {
+        path: 'video/market',
+        component: () => import('@/views/ai/creation/video/market/index.vue'),
+        name: 'AiVideoMarket',
+        meta: {
+          title: '视频市场',
+          noCache: true,
+          hidden: true,
+          activeMenu: '/ai/creation/video'
+        }
+      },
+      {
+        path: 'drama/market',
+        component: () => import('@/views/ai/creation/drama/market/index.vue'),
+        name: 'AiDramaMarket',
+        meta: {
+          title: '短剧市场',
+          noCache: true,
+          hidden: true,
+          activeMenu: '/ai/creation/drama'
+        }
+      },
+      // AI 创作：短剧项目表单（新建、编辑），可刷新、返回
+      {
+        path: 'creation/drama/project/create',
+        component: () => import('@/views/ai/creation/drama/project/form/index.vue'),
         name: 'AiDramaProjectCreate',
         meta: {
           title: '新建短剧',
           noCache: true,
           hidden: true,
           canTo: true,
-          activeMenu: '/ai/drama'
+          activeMenu: '/ai/creation/drama'
         }
       },
       {
-        path: 'drama/project/:id',
-        component: () => import('@/views/ai/drama/project/form/index.vue'),
+        path: 'creation/drama/project/:id',
+        component: () => import('@/views/ai/creation/drama/project/form/index.vue'),
         name: 'AiDramaProject',
         meta: {
           title: '短剧项目',
           noCache: true,
           hidden: true,
           canTo: true,
-          activeMenu: '/ai/drama'
+          activeMenu: '/ai/creation/drama'
         }
       }
     ]

@@ -2,7 +2,7 @@
  * AI 语音：平台能力、状态、格式化、下载用的工具方法
  */
 
-import { SpeechVO } from '@/api/ai/speech'
+import { SpeechVO } from '@/api/ai/creation/speech'
 import { ModelVO } from '@/api/ai/model/model'
 
 /** 朗读文本的计数单位：GBK 字节 */

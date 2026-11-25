@@ -2,7 +2,7 @@
  * AI 视频：模型表单能力、类型匹配、参数格式化用的工具方法
  */
 import { AiPlatformEnum, AiVideoModeEnum, AiVideoTypeEnum } from '@/views/ai/utils/constants'
-import type { VideoVO } from '@/api/ai/video'
+import type { VideoVO } from '@/api/ai/creation/video'
 
 /**
  * AI 视频模型的表单能力：决定可选的生成方式、参数；只用于表单展示，最终以服务端（客户端）校验为准
