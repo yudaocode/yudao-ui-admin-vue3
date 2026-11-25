@@ -32,32 +32,28 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="API 秘钥" prop="keyId">
-        <el-select v-model="formData.keyId" placeholder="请选择 API 秘钥" clearable>
-          <el-option
-            v-for="apiKey in apiKeyList"
-            :key="apiKey.id"
-            :label="apiKey.name"
-            :value="apiKey.id"
-          />
-        </el-select>
+      <el-form-item label="模型供应商" prop="providerId">
+        <ModelProviderSelect v-model="formData.providerId" clearable />
       </el-form-item>
       <el-form-item label="模型名字" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入模型名字" />
+        <el-input v-model="formData.name" placeholder="请输入模型名字" maxlength="64" />
       </el-form-item>
       <el-form-item label="模型标识" prop="model">
-        <el-input v-model="formData.model" placeholder="请输入模型标识" />
-      </el-form-item>
-      <el-form-item label="模型简介" prop="description">
-        <el-input
-          v-model="formData.description"
-          placeholder="选填，展示在模型选择框中，例如：通用推荐"
-          maxlength="255"
-          show-word-limit
-        />
+        <el-input v-model="formData.model" placeholder="请输入模型标识" maxlength="100" />
       </el-form-item>
       <el-form-item label="模型图标" prop="iconUrl">
         <UploadImg v-model="formData.iconUrl" height="60px" width="60px" />
+      </el-form-item>
+      <el-form-item label="模型简介" prop="description">
+        <template #label>
+          <Tooltip message="选填，展示在模型选择框中，例如：通用推荐" title="模型简介" />
+        </template>
+        <el-input
+          v-model="formData.description"
+          placeholder="请输入模型简介"
+          maxlength="255"
+          show-word-limit
+        />
       </el-form-item>
       <el-form-item label="模型排序" prop="sort">
         <el-input-number v-model="formData.sort" placeholder="请输入模型排序" class="!w-1/1" />
@@ -101,19 +97,6 @@
         />
       </el-form-item>
       <el-form-item
-        label="上下文数量"
-        prop="maxContexts"
-        v-if="formData.type === AiModelTypeEnum.CHAT"
-      >
-        <el-input-number
-          v-model="formData.maxContexts"
-          placeholder="请输入上下文数量"
-          :min="0"
-          :max="20"
-          class="!w-1/1"
-        />
-      </el-form-item>
-      <el-form-item
         label="输入能力"
         prop="inputModalities"
         v-if="formData.type === AiModelTypeEnum.CHAT"
@@ -130,6 +113,9 @@
         </el-checkbox-group>
       </el-form-item>
       <el-form-item label="思考配置" v-if="formData.type === AiModelTypeEnum.CHAT">
+        <template #label>
+          <Tooltip :message="reasoningTooltip" title="思考配置" />
+        </template>
         <div class="w-full">
           <div class="flex items-center">
             <el-switch v-model="reasoningEnabled" @change="handleReasoningEnabledChange" />
@@ -150,12 +136,6 @@
             </el-select>
           </div>
           <template v-if="reasoningEnabled">
-            <div
-              v-if="reasoningPresetNote"
-              class="mt-5px text-12px text-[var(--el-text-color-secondary)]"
-            >
-              {{ reasoningPresetNote }}
-            </div>
             <div
               v-for="(row, index) in reasoningRows"
               :key="row.key"
@@ -198,10 +178,6 @@
                 />
               </el-select>
             </div>
-            <div class="mt-5px text-12px leading-18px text-[var(--el-text-color-secondary)]">
-              档位从低到高排列，off 表示发送关闭思考的参数；思考参数需按厂商文档核对。思考 Token
-              也计入回复 Token 数，档位越高越可能截断。
-            </div>
           </template>
         </div>
       </el-form-item>
@@ -214,7 +190,7 @@
 </template>
 <script setup lang="ts">
 import { ModelApi, ModelReasoningLevelVO, ModelVO } from '@/api/ai/model/model'
-import { ApiKeyApi, ApiKeyVO } from '@/api/ai/model/apiKey'
+import ModelProviderSelect from '@/views/ai/model/components/ModelProviderSelect.vue'
 import { CommonStatusEnum } from '@/utils/constants'
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import {
@@ -236,7 +212,7 @@ const formLoading = ref(false) // 表单的加载中：1）修改时的数据加
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref({
   id: undefined,
-  keyId: undefined,
+  providerId: undefined,
   name: undefined,
   description: undefined,
   iconUrl: undefined,
@@ -247,11 +223,10 @@ const formData = ref({
   status: CommonStatusEnum.ENABLE,
   temperature: undefined,
   maxTokens: undefined,
-  maxContexts: undefined,
   inputModalities: [AiModelInputModalityEnum.TEXT] as string[] // 输入模态，默认 text
 })
 const formRules = reactive({
-  keyId: [{ required: true, message: 'API 秘钥不能为空', trigger: 'blur' }],
+  providerId: [{ required: true, message: '模型供应商不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '模型名字不能为空', trigger: 'blur' }],
   model: [{ required: true, message: '模型标识不能为空', trigger: 'blur' }],
   platform: [{ required: true, message: '所属平台不能为空', trigger: 'blur' }],
@@ -259,11 +234,9 @@ const formRules = reactive({
   sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
   temperature: [{ required: true, message: '温度参数不能为空', trigger: 'blur' }],
-  maxTokens: [{ required: true, message: '回复数 Token 数不能为空', trigger: 'blur' }],
-  maxContexts: [{ required: true, message: '上下文数量不能为空', trigger: 'blur' }]
+  maxTokens: [{ required: true, message: '回复数 Token 数不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-const apiKeyList = ref([] as ApiKeyVO[]) // API 密钥列表
 
 // 思考配置：档位行只在表单内编辑，提交时转换成 reasoningConfig
 interface ReasoningRow {
@@ -276,10 +249,14 @@ const reasoningRows = ref<ReasoningRow[]>([]) // 档位行，从低到高
 const reasoningDefault = ref('') // 默认档位
 const reasoningPresetKey = ref<string>() // 选中的预设
 let reasoningRowKey = 0 // 档位行标识的自增值
-// DONE @AI：不用这个，有点过度校验了。（已删除前端的平台不支持判断、提示和禁用，由后端保存校验拒绝）
 const reasoningPresetNote = computed(
   () => AiReasoningPresets.find((preset) => preset.key === reasoningPresetKey.value)?.note
 ) // 选中预设的说明
+const reasoningTooltip = computed(() => {
+  const tip =
+    '档位从低到高排列，off 表示发送关闭思考的参数；思考参数需按厂商文档核对。思考 Token 也计入回复 Token 数，档位越高越可能截断。'
+  return reasoningPresetNote.value ? `${reasoningPresetNote.value}；${tip}` : tip
+}) // 思考配置的标签提示：选中预设的说明 + 通用说明
 const reasoningLevelOptions = computed(() => {
   const levels = reasoningRows.value.map((row) => row.level.trim()).filter((level) => level)
   return [...new Set(levels)]
@@ -382,12 +359,20 @@ const buildReasoningData = (): Pick<ModelVO, 'reasoningConfig'> => {
   return { reasoningConfig: { levels, defaultLevel: reasoningDefault.value } }
 }
 
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
+/** 打开弹窗；新增时可传入默认的供应商，例如说模型页左侧选中的供应商 */
+const open = async (
+  type: string,
+  id?: number,
+  defaults?: { providerId?: number; platform?: string }
+) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
+  if (!id && defaults) {
+    formData.value.providerId = defaults.providerId as any
+    formData.value.platform = defaults.platform as any
+  }
   // 修改时，设置数据
   if (id) {
     formLoading.value = true
@@ -405,8 +390,6 @@ const open = async (type: string, id?: number) => {
       formLoading.value = false
     }
   }
-  // 获得下拉数据
-  apiKeyList.value = await ApiKeyApi.getApiKeySimpleList()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -433,7 +416,6 @@ const submitForm = async () => {
     if (data.type !== AiModelTypeEnum.CHAT) {
       delete data.temperature
       delete data.maxTokens
-      delete data.maxContexts
       delete data.inputModalities
       delete data.reasoningConfig
     }
@@ -456,7 +438,7 @@ const submitForm = async () => {
 const resetForm = () => {
   formData.value = {
     id: undefined,
-    keyId: undefined,
+    providerId: undefined,
     name: undefined,
     description: undefined,
     iconUrl: undefined,
@@ -467,7 +449,6 @@ const resetForm = () => {
     status: CommonStatusEnum.ENABLE,
     temperature: undefined,
     maxTokens: undefined,
-    maxContexts: undefined,
     inputModalities: [AiModelInputModalityEnum.TEXT]
   }
   setReasoningForm()

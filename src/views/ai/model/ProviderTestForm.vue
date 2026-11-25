@@ -32,15 +32,15 @@
 </template>
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
-import { ProviderApi, ProviderConnect } from '@/api/ai1/model/provider'
+import { ModelProviderApi, ModelProviderConnectVO } from '@/api/ai/model/provider'
 
-/** AI1 模型供应商连通测试结果弹窗 */
-defineOptions({ name: 'Ai1ProviderTestForm' })
+/** AI 模型供应商连通测试结果弹窗 */
+defineOptions({ name: 'AiModelProviderTestForm' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(false) // 测试的加载中
 const providerName = ref('') // 模型供应商名称
-const result = ref<ProviderConnect>() // 测试结果
+const result = ref<ModelProviderConnectVO>() // 测试结果
 
 /** 打开弹窗 */
 const open = async (id: number, name: string) => {
@@ -49,7 +49,7 @@ const open = async (id: number, name: string) => {
   result.value = undefined
   loading.value = true
   try {
-    result.value = await ProviderApi.testProvider(id)
+    result.value = await ModelProviderApi.testModelProvider(id)
   } finally {
     loading.value = false
   }

@@ -53,10 +53,17 @@
 </template>
 <script setup lang="ts">
 import { isEmpty } from '@/utils/is'
-import { ModelApi, RemoteModel } from '@/api/ai1/model'
+import { ModelProviderApi } from '@/api/ai/model/provider'
+import { ModelApi, ModelVO } from '@/api/ai/model/model'
 
-/** AI1 远程模型导入弹窗 */
-defineOptions({ name: 'Ai1ModelImportForm' })
+/** 远程模型 */
+interface RemoteModel {
+  model: string // 模型标识
+  imported: boolean // 是否已导入
+}
+
+/** AI 远程模型导入弹窗 */
+defineOptions({ name: 'AiModelImportForm' })
 
 const message = useMessage() // 消息弹窗
 
@@ -88,7 +95,14 @@ const open = async (id: number) => {
   tableRef.value?.clearSelection()
   loading.value = true
   try {
-    list.value = await ModelApi.getRemoteModelList(id)
+    const [models, imported] = await Promise.all([
+      ModelProviderApi.getRemoteModelList(id),
+      ModelApi.getModelSimpleList() // 已启用的模型，用于标记已导入
+    ])
+    const importedSet = new Set(
+      imported.filter((item: ModelVO) => item.providerId === id).map((item: ModelVO) => item.model)
+    )
+    list.value = models.map((model) => ({ model, imported: importedSet.has(model) }))
   } finally {
     loading.value = false
   }
@@ -109,7 +123,7 @@ const submitImport = async () => {
   }
   submitLoading.value = true
   try {
-    const count = await ModelApi.importRemoteModelList({
+    const count = await ModelProviderApi.importModelList({
       providerId: providerId.value!,
       models: checkedModels.value
     })
