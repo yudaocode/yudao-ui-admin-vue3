@@ -1,22 +1,22 @@
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="620px">
-    <!-- TODO @AI：文字折行了，这块调整下吧？ -->
+    <!-- TODO @AI：这个还是符合项目的风格吧。不用 label-postion 把？ -->
     <el-form
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
+      label-position="left"
       v-loading="formLoading"
     >
       <!-- 新增时提示 -->
-      <!-- TODO @ai：和下面的间隙不太对 -->
       <el-alert
         v-if="formType === 'create'"
-        class="mb-15px"
+        class="!mb-18px"
         type="info"
         :closable="false"
         show-icon
-        title="创建后将自动生成 SKILL.md、scripts/、reference/，可在“文件管理”中继续编辑；模型看到的说明取自 SKILL.md 头信息的 description"
+        title="创建后自动生成 SKILL.md 与 scripts/、reference/，可在“文件管理”中编辑"
       />
       <el-form-item label="技能名称" prop="name">
         <template #label>
@@ -31,7 +31,10 @@
       </el-form-item>
       <el-form-item label="技能简介" prop="description">
         <template #label>
-          <Tooltip message="给人阅读的简介，用于列表与广场展示" title="技能简介" />
+          <Tooltip
+            message="给人阅读的简介，用于列表与市场展示；模型看到的说明取自 SKILL.md 头信息的 description"
+            title="技能简介"
+          />
         </template>
         <el-input
           v-model="formData.description"

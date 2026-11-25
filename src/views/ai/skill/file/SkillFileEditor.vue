@@ -13,7 +13,7 @@
     <!-- 选中文件 -->
     <template v-else>
       <div
-        class="flex items-center justify-between px-12px py-8px border-b border-b-[var(--el-border-color-lighter)] border-b-solid"
+        class="flex flex-wrap items-center justify-between gap-8px px-12px py-8px border-b border-b-[var(--el-border-color-lighter)] border-b-solid"
       >
         <span class="flex items-center gap-8px font-600">
           {{ file.name }}
@@ -21,17 +21,27 @@
           <el-tag v-if="file.locked" size="small" type="warning">固定</el-tag>
           <el-tag v-if="dirty" size="small" type="danger">未保存</el-tag>
         </span>
-        <div class="flex items-center gap-12px">
+        <!-- TODO @AI：几个按钮，间隙不均匀；是不是优化下； -->
+        <div class="flex flex-wrap items-center gap-12px">
           <el-radio-group v-if="isMarkdown" v-model="editorMode">
             <el-radio-button value="edit">编辑</el-radio-button>
             <el-radio-button value="preview">预览</el-radio-button>
           </el-radio-group>
+          <!-- AI 草稿：生成整篇，或优化 / 改写当前内容；只读（市场查看）时不展示 -->
           <el-button
             v-if="!readonly && isSkillMd"
             v-hasPermi="['ai:skill:update']"
-            @click="handleOpenDraft"
+            @click="handleOpenDraft('generate')"
           >
-            <Icon icon="ep:magic-stick" class="mr-5px" /> AI 生成 / 优化
+            <Icon icon="ep:magic-stick" class="mr-5px" /> AI 生成
+          </el-button>
+          <el-button
+            v-if="!readonly && isSkillMd"
+            v-hasPermi="['ai:skill:update']"
+            :disabled="!content.trim()"
+            @click="handleOpenDraft('optimize')"
+          >
+            <Icon icon="ep:edit-pen" class="mr-5px" /> AI 优化 / 改写
           </el-button>
           <el-button
             type="primary"
@@ -56,24 +66,24 @@
           @input="handleInput"
         />
       </div>
-      <!-- Markdown 预览：MarkdownView 正文默认 16px，缩放到与编辑区接近的字号 -->
+      <!-- Markdown 预览：MarkdownView 正文默认 16px，缩放到与编辑区接近的字号；去掉首块的上外边距，贴近头部 -->
       <div
         v-if="editorMode === 'preview'"
-        class="max-h-[calc(100vh-260px)] flex-1 overflow-auto px-16px py-12px [zoom:0.85]"
+        class="max-h-[calc(100vh-260px)] flex-1 overflow-auto px-16px pb-12px pt-8px [zoom:0.85] [&_.markdown-view>*:first-child]:mt-0"
       >
         <MarkdownView :content="content" />
       </div>
     </template>
   </div>
 
-  <!-- AI 生成 / 优化 SKILL.md 草稿 -->
-  <SkillDraftDialog v-if="skillId" ref="draftRef" :skill-id="skillId" @apply="handleApplyDraft" />
+  <!-- 表单弹窗：AI 生成、优化 / 改写 SKILL.md 草稿 -->
+  <SkillDraftForm v-if="skillId" ref="draftFormRef" :skill-id="skillId" @apply="handleApplyDraft" />
 </template>
 <script setup lang="ts">
 import MarkdownView from '@/components/MarkdownView/index.vue'
 import { SkillFileApi, SkillFileVO } from '@/api/ai/skill'
 import { AiSkillFileTypeEnum } from '@/views/ai/utils/constants'
-import SkillDraftDialog from './SkillDraftDialog.vue'
+import SkillDraftForm from './SkillDraftForm.vue'
 
 /** AI 技能文件编辑器：按文件暂存未保存的修改，切换文件不丢失；支持保存快捷键 */
 defineOptions({ name: 'AiSkillFileEditor' })
@@ -96,7 +106,7 @@ const saving = ref(false) // 保存的加载中
 const content = ref('') // 编辑器内容
 const editorMode = ref<'edit' | 'preview'>('edit') // 编辑模式：edit - 编辑；preview - 预览
 const originals = reactive<Record<number, string>>({}) // 各文件已加载或已保存的内容
-const draftRef = ref() // AI 草稿弹窗 Ref
+const draftFormRef = ref() // AI 草稿表单 Ref
 
 /** 保存快捷键提示 */
 const saveShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘S' : 'Ctrl+S'
@@ -182,9 +192,9 @@ const handleSave = async () => {
   }
 }
 
-/** 打开 AI 草稿弹窗 */
-const handleOpenDraft = () => {
-  draftRef.value?.open(content.value)
+/** 打开 AI 草稿表单：generate - 生成；optimize - 优化 / 改写当前内容（含未保存的修改） */
+const handleOpenDraft = (mode: 'generate' | 'optimize') => {
+  draftFormRef.value?.open(content.value, mode)
 }
 
 /** 确认回填草稿：只回填编辑器并标记未保存，由用户再保存 */

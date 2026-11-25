@@ -143,8 +143,11 @@ const loadTree = async () => {
   } finally {
     loading.value = false
   }
+  // 保留当前选中；尚未选中（首次进入）时，默认选中根级 SKILL.md
   const selectedId = selectedNode.value?.id
-  selectedNode.value = selectedId ? findNode(treeData.value, selectedId) : undefined
+  selectedNode.value = selectedId
+    ? findNode(treeData.value, selectedId)
+    : treeData.value.find((node) => node.parentId === 0 && node.name === 'SKILL.md')
   emit('select', selectedNode.value)
   await nextTick()
   treeRef.value?.setCurrentKey(selectedNode.value?.id)

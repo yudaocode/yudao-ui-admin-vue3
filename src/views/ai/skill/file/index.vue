@@ -28,7 +28,6 @@
         @select="handleSelect"
         @loaded="handleLoaded"
       />
-      <!-- TODO @AI：预览貌似和上面的距离有点太大了。我指的是里面的内容噢； -->
       <SkillFileEditor
         :file="selectedNode"
         :readonly="readonly"
@@ -92,12 +91,14 @@ const confirmDiscard = async () => {
   }
 }
 onBeforeRouteLeave(async () => (await confirmDiscard()) !== false)
-/** 刷新、关闭浏览器标签页时的原生提示 */
+/** 刷新、关闭浏览器标签页时的原生提示：仅有未保存的修改时 */
 const handleBeforeUnload = (event: BeforeUnloadEvent) => {
   if (dirtyIds.value.length > 0) {
     event.preventDefault()
-    // TODO @AI：linter 报错；看看怎么忽略？！只针对这个
-    event.returnValue = ''
+    // 兼容旧版浏览器（如 Chrome 119 以前）需设置 returnValue；按结构类型赋值，不触发 lib.dom 的 @deprecated 提示
+    // TODO @AI：要不还是 inline；
+    const legacyEvent: { returnValue: unknown } = event
+    legacyEvent.returnValue = ''
   }
 }
 onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload))

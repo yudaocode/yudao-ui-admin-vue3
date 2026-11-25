@@ -1,4 +1,3 @@
-<!-- TODO @AI：有点丑啊，你自己看看呢。。。 -->
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -39,22 +38,40 @@
           :xl="6"
           class="mb-16px"
         >
-          <el-card shadow="hover" class="h-full">
-            <template #header>
-              <div class="flex items-center justify-between">
-                <span class="truncate font-600">{{ item.name }}</span>
-                <el-tag size="small" type="info">v{{ item.version }}</el-tag>
+          <el-card shadow="hover" class="h-full" :body-style="{ padding: '16px' }">
+            <!-- 名称 + 版本、文件数 -->
+            <div class="flex items-start gap-12px">
+              <el-avatar
+                :size="40"
+                shape="square"
+                class="flex-shrink-0 !bg-[var(--el-color-primary-light-9)] !text-[var(--el-color-primary)]"
+              >
+                <Icon icon="ep:magic-stick" :size="20" />
+              </el-avatar>
+              <div class="min-w-0 flex-1">
+                <div class="truncate text-15px font-600 leading-22px" :title="item.name">
+                  {{ item.name }}
+                </div>
+                <div
+                  class="mt-4px flex items-center gap-8px text-12px text-[var(--el-text-color-secondary)]"
+                >
+                  <el-tag size="small" type="info">v{{ item.version }}</el-tag>
+                  <span class="flex items-center gap-2px">
+                    <Icon icon="ep:document" :size="12" /> {{ item.fileCount ?? 0 }} 个文件
+                  </span>
+                </div>
               </div>
-            </template>
-            <div class="h-66px overflow-hidden text-13px text-[var(--el-text-color-regular)]">
+            </div>
+            <!-- 简介：固定两行高度，超出省略，卡片等高 -->
+            <div
+              class="mt-12px h-40px line-clamp-2 break-all text-13px leading-20px text-[var(--el-text-color-regular)]"
+              :title="item.description"
+            >
               {{ item.description || '暂无描述' }}
             </div>
-            <div class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
-              文件数：{{ item.fileCount ?? 0 }}
-            </div>
-            <div class="mt-12px text-right">
-              <el-button type="primary" plain size="small" @click="handleView(item)">
-                查看
+            <div class="mt-8px flex justify-end">
+              <el-button type="primary" link @click="handleView(item)">
+                <Icon icon="ep:view" class="mr-4px" /> 查看
               </el-button>
             </div>
           </el-card>
@@ -118,6 +135,7 @@ const handleView = (item: SkillVO) => {
   push({
     name: 'AiSkillFile',
     params: { skillId: item.id },
+    // TODO @AI：from: 'market' 才对把？
     query: { from: 'plaza', readonly: 'true' }
   })
 }
