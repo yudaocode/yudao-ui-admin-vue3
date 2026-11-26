@@ -87,7 +87,7 @@
         :formatter="dateFormatter"
         width="180"
       />
-      <el-table-column label="操作" align="center" width="120" fixed="right">
+      <el-table-column label="操作" align="right" width="120" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="emit('edit', row.id)">编辑</el-button>
           <el-button link type="danger" @click="handleDelete(row.id)">删除</el-button>

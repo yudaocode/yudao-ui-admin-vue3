@@ -198,7 +198,6 @@ const PARAM_LABELS: Record<string, string> = {
   sampler: '采样方法',
   stylePreset: '风格预设',
   clipGuidancePreset: 'CLIP 引导',
-  style: '风格',
   // Midjourney
   version: '版本',
   stylize: '风格化 --s',
@@ -221,7 +220,7 @@ const PARAM_LABELS: Record<string, string> = {
   resultSize: '结果尺寸',
   errorCode: '错误码'
 }
-const HIDDEN_PARAMS = ['finalPrompt', 'buttons', 'customId', 'extra', 'usage', 'legacy']
+const HIDDEN_PARAMS = ['finalPrompt', 'buttons', 'customId', 'usage']
 const params = computed(() => {
   const image = detail.value
   if (!image) {

@@ -91,7 +91,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="70" align="center">
+        <el-table-column label="操作" width="70" align="right">
           <template #default="{ $index }">
             <el-button link type="danger" @click="current.splice($index, 1)">移除</el-button>
           </template>

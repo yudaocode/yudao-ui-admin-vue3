@@ -176,7 +176,7 @@
       />
       <el-table-column label="错误信息" align="center" prop="errorMessage" />
       <el-table-column label="任务编号" align="center" prop="taskId" />
-      <el-table-column label="操作" align="center" width="100" fixed="right">
+      <el-table-column label="操作" align="right" width="100" fixed="right">
         <template #default="scope">
           <el-button
             link

@@ -165,7 +165,7 @@
       </el-table-column>
       <el-table-column label="音量" prop="volume" width="70" align="center" />
       <el-table-column label="起始偏移（秒）" prop="startOffset" width="120" align="center" />
-      <el-table-column label="操作" width="120" align="center">
+      <el-table-column label="操作" width="120" align="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="audioFormRef.open(row)">编辑</el-button>
           <el-button link type="danger" @click="handleDeleteAudio(row.id)">删除</el-button>

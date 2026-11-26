@@ -46,7 +46,7 @@
           <span v-else class="text-12px text-[var(--el-text-color-secondary)]">无</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="160" align="center" fixed="right">
+      <el-table-column label="操作" width="160" align="right" fixed="right">
         <template #default="{ row }">
           <template v-if="isUnknown(row)">
             <el-button link type="primary" @click="handleResolve(row)">填写任务编号</el-button>

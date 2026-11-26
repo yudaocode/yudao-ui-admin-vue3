@@ -45,8 +45,6 @@ export interface ImageOptionsVO {
   sampler?: string
   stylePreset?: string
   clipGuidancePreset?: string
-  style?: string
-  [key: string]: any
 }
 
 // AI 绘图 Midjourney 的绘制参数
@@ -71,8 +69,6 @@ export interface ImageMidjourneyOptionsVO {
   actionLabel?: string
   providerStatus?: string
   modalProtocol?: string
-  legacy?: boolean
-  [key: string]: any
 }
 
 // AI 绘图 Seedream 的绘制参数

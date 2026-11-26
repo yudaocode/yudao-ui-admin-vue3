@@ -8,6 +8,8 @@
 
 defineOptions({ name: 'PrinterLabel' })
 
+const message = useMessage() // 消息弹窗
+
 defineProps({
   bizId: { type: Number, default: undefined }, // 业务实体 ID
   bizCode: { type: String, default: undefined }, // 业务实体编码
@@ -17,6 +19,6 @@ defineProps({
 
 /** 打印 */
 const handlePrint = () => {
-  ElMessage.warning('标签打印功能暂未实现，敬请期待')
+  message.warning('标签打印功能暂未实现，敬请期待')
 }
 </script>

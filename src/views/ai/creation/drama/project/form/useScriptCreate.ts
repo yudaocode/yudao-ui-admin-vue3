@@ -1,3 +1,4 @@
+import { ElMessage } from 'element-plus'
 import { DramaScriptApi, DramaScriptCreateReqVO } from '@/api/ai/creation/drama/script'
 import { getAccessToken, getCurrentUserId, getTenantId, getVisitTenantId } from '@/utils/auth'
 

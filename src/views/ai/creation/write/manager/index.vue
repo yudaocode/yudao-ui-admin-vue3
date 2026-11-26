@@ -142,7 +142,7 @@
         width="180px"
       />
       <el-table-column label="错误信息" align="center" prop="errorMessage" />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="操作" align="right">
         <template #default="scope">
           <el-button
             link
