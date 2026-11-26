@@ -16,10 +16,17 @@ export interface Mcp {
   userId?: number // 所有者编号
   publicStatus?: boolean // 是否公开到市场（仅控制台使用，用户侧不展示）
   agentNames?: string[] // 引用的 Agent 名称
-  lastFailureTime?: Date // 最近一次连接、列工具失败的时间
-  lastFailureMessage?: string // 最近一次连接、列工具失败的信息
   createTime?: Date // 创建时间
   updateTime?: Date // 更新时间
+}
+
+/** AI MCP 测试连接请求：只含连接字段 */
+export interface McpTestReqVO {
+  transport: string // 传输方式，参见 AiMcpTransportEnum
+  url?: string // 服务地址
+  headers?: Record<string, string> // 请求头
+  config?: string // MCP 配置
+  requestTimeoutMs?: number // 请求超时时间，单位：毫秒
 }
 
 /** AI MCP 工具信息 */
@@ -96,13 +103,8 @@ export const McpApi = {
     return await request.delete({ url: `/ai/mcp/delete-my?id=` + id })
   },
 
-  // 测试我的 MCP 连通：成功时后端会刷新工具快照
-  testMcp: async (id: number): Promise<McpConnect> => {
-    return await request.post({ url: `/ai/mcp/test-connect?id=` + id })
-  },
-
-  // 按表单配置测试我的 MCP 连通：不保存配置、不刷新工具快照（新增、编辑弹窗使用）
-  testMcpConfig: async (data: Mcp): Promise<McpConnect> => {
-    return await request.post({ url: `/ai/mcp/test-connect-config`, data })
+  // 按表单连接配置测试我的 MCP 连通：不保存配置、不刷新工具快照（新增、编辑弹窗使用）
+  testMcp: async (data: McpTestReqVO): Promise<McpConnect> => {
+    return await request.post({ url: `/ai/mcp/test-connect`, data })
   }
 }

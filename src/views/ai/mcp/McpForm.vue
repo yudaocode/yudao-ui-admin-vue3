@@ -122,7 +122,7 @@
       <!-- 连接测试与工具授权：按当前表单试连，不保存配置 -->
       <el-divider content-position="left">连接测试与工具授权</el-divider>
       <el-form-item label="连接测试">
-        <el-button v-if="testPermitted" :loading="testing" @click="handleTest">
+        <el-button v-if="checkPermi(['ai:mcp:update'])" :loading="testing" @click="handleTest">
           <Icon icon="ep:connection" class="mr-5px" /> 测试连接
         </el-button>
         <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
@@ -332,11 +332,6 @@ const saveDisabled = computed(
       selectedTools.value.length === 0)
 )
 
-/** 测试连接权限：与后端一致，除 ai:mcp:test 外，新增可由创建权限、编辑可由更新权限覆盖 */
-const testPermitted = computed(() =>
-  checkPermi(['ai:mcp:test', formType.value === 'create' ? 'ai:mcp:create' : 'ai:mcp:update'])
-)
-
 /** 工具列表为空时的提示 */
 const toolsEmptyText = computed(() => {
   if (testResult.value?.connectable && toolsConfig.value === previewConfig.value) {
@@ -365,9 +360,9 @@ const syncToolSelection = async () => {
   selectedTools.value = selected.filter((name) => tools.value.some((tool) => tool.name === name))
 }
 
-/** 测试连接：按当前表单（含未保存的修改）试连，不保存配置 */
+/** 测试连接：按当前表单（含未保存的修改）的连接配置试连，不保存配置 */
 const handleTest = async () => {
-  const data = await buildSubmitData()
+  const data = await buildSubmitData(true)
   if (!data) {
     return
   }
@@ -376,7 +371,10 @@ const handleTest = async () => {
   testResult.value = undefined
   testing.value = true
   try {
-    testResult.value = await McpApi.testMcpConfig(data)
+    // TODO @AI：是不是直接 data 反正参数 整体是一致的。
+    testResult.value = await McpApi.testMcp(
+      pick(data, ['transport', 'url', 'headers', 'config', 'requestTimeoutMs'])
+    )
     if (!testResult.value.connectable) {
       return
     }
@@ -462,10 +460,14 @@ const previewConfig = computed(() => {
   return config ? JSON.stringify(config, null, 2) : ''
 })
 
-/** 校验并组装请求：保存、测试连接共用；校验不通过时返回 undefined */
-const buildSubmitData = async (): Promise<Mcp | undefined> => {
-  // 1.1 校验表单
-  await formRef.value.validate()
+/** 校验并组装请求：保存、测试连接共用；connectOnly 为 true 时（测试连接）只校验连接字段；校验不通过时返回 undefined */
+const buildSubmitData = async (connectOnly = false): Promise<Mcp | undefined> => {
+  // 1.1 校验表单：测试连接不要求名称、状态等保存字段
+  if (connectOnly) {
+    await formRef.value.validateField(['transport', 'url', 'command', 'requestTimeoutMs'])
+  } else {
+    await formRef.value.validate()
+  }
   // 1.2 校验 JSON 字段
   const isStdio = formData.value.transport === AiMcpTransportEnum.STDIO
   if (!isStdio && headersError.value) {

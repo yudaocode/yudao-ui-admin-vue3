@@ -899,3 +899,77 @@ export const AiReasoningPresets: AiReasoningPreset[] = [
     ]
   }
 ]
+
+/**
+ * AI MCP 传输方式的枚举，与后端 AiMcpTransportEnum 一致
+ */
+export const AiMcpTransportEnum = {
+  HTTP: 'http', // 远程（Streamable HTTP）
+  STDIO: 'stdio' // 本地进程（stdio）
+} as const
+
+/** AI MCP 传输方式的选项 */
+export const AiMcpTransportOptions = [
+  { label: '远程（Streamable HTTP）', value: AiMcpTransportEnum.HTTP },
+  { label: '本地进程（stdio）', value: AiMcpTransportEnum.STDIO }
+]
+
+/**
+ * AI 会话消息生成状态的枚举，与后端 AiSessionMessageStatusEnum 一致
+ */
+export const AiSessionMessageStatusEnum = {
+  GENERATING: 0, // 生成中
+  SUCCESS: 1, // 完成
+  FAILED: 2, // 失败
+  STOPPED: 3 // 已停止
+} as const
+
+/**
+ * AI 会话流 SSE 事件类型的枚举
+ */
+export const AiSessionStreamEventEnum = {
+  STREAM: 'stream', // 结果流标识（助手消息编号）
+  DELTA: 'delta', // 片段文本增量
+  PART: 'part', // 完整片段
+  REFS: 'refs', // 引用（知识库、联网搜索）
+  USAGE: 'usage', // Token 用量
+  PING: 'ping', // 心跳
+  DONE: 'done', // 生成结束
+  ERROR: 'error' // 生成失败
+} as const
+
+/**
+ * AI 工具调用状态的枚举
+ */
+export const AiToolCallStatusEnum = {
+  RUNNING: 10, // 执行中
+  SUCCESS: 20, // 成功
+  FAILED: 30, // 失败
+  UNKNOWN: 40 // 结果未知
+} as const
+
+/**
+ * AI 会话消息角色的枚举，与后端 AiSessionMessageRoleEnum 一致
+ */
+export const AiSessionMessageRoleEnum = {
+  USER: 'user', // 用户
+  ASSISTANT: 'assistant' // 助手
+} as const
+
+/**
+ * AI 会话消息片段类型的枚举，与后端 AiSessionMessagePartTypeEnum 一致
+ */
+export const AiSessionMessagePartTypeEnum = {
+  TEXT: 'text', // 正文
+  REASONING: 'reasoning', // 思考
+  TOOL: 'tool' // 工具调用
+} as const
+
+/**
+ * AI 知识库文档预览类型的枚举
+ */
+export const AiKnowledgeDocumentPreviewTypeEnum = {
+  ORIGINAL: 'ORIGINAL', // 原文
+  MARKDOWN: 'MARKDOWN', // Markdown
+  SUMMARY: 'SUMMARY' // 解析摘要
+} as const

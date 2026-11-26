@@ -72,14 +72,6 @@
           {{ scope.row.allowedTools?.length ?? 0 }} / {{ scope.row.snapshotTools?.length ?? 0 }}
         </template>
       </el-table-column>
-      <el-table-column label="最近失败" align="center" min-width="150">
-        <template #default="scope">
-          <el-tooltip v-if="scope.row.lastFailureMessage" :content="scope.row.lastFailureMessage">
-            <el-tag type="danger">{{ formatDate(scope.row.lastFailureTime) }}</el-tag>
-          </el-tooltip>
-          <span v-else>-</span>
-        </template>
-      </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="90">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
@@ -163,7 +155,7 @@
 
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/formatTime'
 import { McpApi, Mcp } from '@/api/ai/mcp'
 import { AiMcpTransportOptions } from '@/views/ai/utils/constants'
 import { formatMcpDisplayUrl } from '@/views/ai/utils/utils'

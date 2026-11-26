@@ -73,7 +73,7 @@ import { CommonStatusEnum } from '@/utils/constants'
 import * as WorkflowApi from '@/api/ai/workflow'
 import BasicInfo from './BasicInfo.vue'
 import WorkflowDesign from './WorkflowDesign.vue'
-import { ModelApi } from '@/api/ai/model/model'
+import { ModelApi } from '@/api/ai/model'
 import { AiModelTypeEnum } from '@/views/ai/utils/constants'
 
 const router = useRouter()
