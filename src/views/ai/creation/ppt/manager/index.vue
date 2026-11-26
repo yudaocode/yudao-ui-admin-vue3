@@ -94,14 +94,14 @@
       />
       <el-table-column
         label="操作"
-        align="center"
+        align="right"
         width="220"
         fixed="right"
         :show-overflow-tooltip="false"
       >
         <!-- DONE @AI：行没对齐；貌似【删除】看不到； -->
         <template #default="{ row }">
-          <div class="flex items-center justify-center">
+          <div class="flex items-center justify-end">
             <el-button
               link
               type="primary"
@@ -162,8 +162,8 @@
   </ContentWrap>
 
   <!-- 预览、大纲：只读 -->
-  <PptPreviewDialog ref="previewRef" readonly />
-  <PptOutlineDialog ref="outlineRef" readonly />
+  <PptPreview ref="previewRef" readonly />
+  <PptOutlineForm ref="outlineRef" readonly />
 </template>
 
 <script setup lang="ts">
@@ -173,8 +173,8 @@ import download from '@/utils/download'
 import { PptApi, PptVO } from '@/api/ai/creation/ppt'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import { AiPptExportFormatEnum, AiPptStatusEnum } from '@/views/ai/utils/constants'
-import PptPreviewDialog from '../components/PptPreviewDialog.vue'
-import PptOutlineDialog from '../components/PptOutlineDialog.vue'
+import PptPreview from '../components/PptPreview.vue'
+import PptOutlineForm from '../components/PptOutlineForm.vue'
 
 /** AI PPT 列表 */
 defineOptions({ name: 'AiPptManager' })

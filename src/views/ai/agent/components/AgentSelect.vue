@@ -30,7 +30,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
 }>()
 
-const list = ref<Pick<Agent, 'id' | 'name'>[]>([]) // Agent 列表
+const list = ref<Pick<Agent, 'id' | 'name' | 'avatar'>[]>([]) // Agent 列表
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)

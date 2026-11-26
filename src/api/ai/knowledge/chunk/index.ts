@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 import type { KnowledgeDocumentChunkRule } from '../document'
-import type { KnowledgeSearchConfig } from '../knowledge'
+import type { KnowledgeSearchConfig } from '../index'
 
 // AI 知识库分段 VO
 export interface KnowledgeChunkVO {

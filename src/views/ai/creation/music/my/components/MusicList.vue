@@ -1,4 +1,4 @@
-<!-- AI 音乐：作品列表（我的作品、音乐广场共用） -->
+<!-- AI 音乐：作品列表（我的作品、音乐市场共用） -->
 <template>
   <div v-loading="loading" class="min-h-200px">
     <el-empty
@@ -184,7 +184,7 @@ const props = withDefaults(
   defineProps<{
     list: MusicVO[]
     loading?: boolean
-    square?: boolean // 是否音乐广场：只读，显示作者
+    square?: boolean // 是否音乐市场：只读，显示作者
     currentId?: number // 播放器当前的音乐编号
     playing?: boolean // 播放器是否播放中
   }>(),
@@ -218,7 +218,7 @@ const getModeTag = (
   }
 }
 
-/** 描述行：续写来源 / 风格 / 描述；广场附作者 */
+/** 描述行：续写来源 / 风格 / 描述；市场附作者 */
 const getDescription = (item: MusicVO) => {
   let text: string
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {

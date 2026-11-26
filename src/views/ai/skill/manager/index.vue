@@ -101,7 +101,7 @@
         :formatter="dateFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="130" fixed="right">
+      <el-table-column label="操作" align="right" width="130" fixed="right">
         <template #default="scope">
           <el-button
             link

@@ -123,7 +123,7 @@
               prop="maxTokens"
               min-width="140"
             />
-            <el-table-column label="操作" align="center" width="180" fixed="right">
+            <el-table-column label="操作" align="right" width="180" fixed="right">
               <template #default="scope">
                 <el-button
                   link

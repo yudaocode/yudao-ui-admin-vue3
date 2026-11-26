@@ -81,7 +81,7 @@
         width="180px"
       />
       <el-table-column label="错误信息" align="center" prop="errorMessage" />
-      <el-table-column label="操作" align="center" width="120" fixed="right">
+      <el-table-column label="操作" align="right" width="120" fixed="right">
         <template #default="scope">
           <el-button link type="primary" @click="openPreview(scope.row)"> 预览 </el-button>
           <el-button
@@ -121,7 +121,7 @@
 import { dateFormatter } from '@/utils/formatTime'
 import { AiMindMapApi, MindMapVO } from '@/api/ai/creation/mindmap'
 import * as UserApi from '@/api/system/user'
-import Right from '@/views/ai/creation/mindmap/index/components/Right.vue'
+import Right from '@/views/ai/creation/mindmap/my/components/Right.vue'
 import { formatTokenCount } from '@/views/ai/utils/format'
 
 /** AI 思维导图 列表 */

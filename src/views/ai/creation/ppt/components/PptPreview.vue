@@ -206,7 +206,7 @@ import { AiPptExportFormatEnum, AiPptStatusEnum } from '@/views/ai/utils/constan
 import PptSlideImage from './PptSlideImage.vue'
 
 /** AI PPT：预览弹窗 */
-defineOptions({ name: 'AiPptPreviewDialog' })
+defineOptions({ name: 'AiPptPreview' })
 
 const props = withDefaults(
   defineProps<{

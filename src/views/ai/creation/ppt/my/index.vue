@@ -143,7 +143,9 @@
           </div>
         </div>
       </div>
+      <!-- 分页：纵向 flex 中 float-right 不生效，用 ml-auto 靠右 -->
       <Pagination
+        class="ml-auto"
         :total="total"
         v-model:page="queryParams.pageNo"
         v-model:limit="queryParams.pageSize"
@@ -152,8 +154,8 @@
     </ContentWrap>
 
     <!-- 预览、大纲 -->
-    <PptPreviewDialog ref="previewRef" @refresh="getList(true)" />
-    <PptOutlineDialog ref="outlineRef" />
+    <PptPreview ref="previewRef" @refresh="getList(true)" />
+    <PptOutlineForm ref="outlineRef" />
   </div>
 </template>
 
@@ -164,8 +166,8 @@ import download from '@/utils/download'
 import { PptApi, PptVO } from '@/api/ai/creation/ppt'
 import { AiPptExportFormatEnum, AiPptStatusEnum } from '@/views/ai/utils/constants'
 import PptCreatePanel from './components/PptCreatePanel.vue'
-import PptPreviewDialog from '../components/PptPreviewDialog.vue'
-import PptOutlineDialog from '../components/PptOutlineDialog.vue'
+import PptPreview from '../components/PptPreview.vue'
+import PptOutlineForm from '../components/PptOutlineForm.vue'
 
 /** AI PPT：用户创作页 */
 defineOptions({ name: 'AiPpt' })

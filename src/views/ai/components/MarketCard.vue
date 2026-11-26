@@ -1,4 +1,4 @@
-<!-- AI 广场卡片：Agent、Skill、MCP 广场共用；各区块固定高度，名称、简介长短不同时卡片仍等高 -->
+<!-- AI 市场卡片：Agent、Skill、MCP 市场共用；各区块固定高度，名称、简介长短不同时卡片仍等高 -->
 <!-- TODO @AI：是不是类似别的组件？应该有自己的目录？TokenUsage 可能也是噢； -->
 <template>
   <el-card shadow="hover" class="h-full" :body-style="{ padding: '16px' }">
@@ -38,7 +38,7 @@
   </el-card>
 </template>
 <script setup lang="ts">
-/** AI 广场卡片 */
+/** AI 市场卡片 */
 defineOptions({ name: 'AiMarketCard' })
 
 defineProps<{

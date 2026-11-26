@@ -68,7 +68,7 @@ export interface KnowledgeDocumentPreviewVO {
     tokens?: number
     parseSnapshot?: Record<string, any>
     engineMetadata?: Record<string, any>
-    chunkSnapshot?: Record<string, any>
+    splitter?: string
   } // SUMMARY
 }
 
@@ -152,11 +152,9 @@ export const KnowledgeDocumentApi = {
     return await request.put({ url: `/ai/knowledge/document/update`, data })
   },
 
-  // 重新分段：沿用已解析正文，按当前分段规则重切
-  rechunkKnowledgeDocument: async (id: number, forceModel = false) => {
-    return await request.post({
-      url: `/ai/knowledge/document/rechunk?id=` + id + '&forceModel=' + forceModel
-    })
+  // 重新分段：沿用已解析正文，按当前分段规则重切；智能分段会重新调用模型
+  rechunkKnowledgeDocument: async (id: number) => {
+    return await request.post({ url: `/ai/knowledge/document/rechunk?id=` + id })
   },
 
   // 重新处理（重新解析 + 重切），支持批量

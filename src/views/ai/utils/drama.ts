@@ -22,7 +22,7 @@ export const DRAMA_TRANSITIONS = [
   { label: '滑动', value: 3 }
 ]
 
-/** 公开广场的时长筛选 */
+/** 短剧市场的时长筛选 */
 export const DRAMA_DURATION_TYPES = [
   { label: '30 秒内', value: 1 },
   { label: '30-60 秒', value: 2 },

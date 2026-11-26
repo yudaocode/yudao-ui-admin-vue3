@@ -6,12 +6,12 @@
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
-      label-width="68px"
+      label-width="82px"
     >
-      <el-form-item label="技能名称" prop="name">
+      <el-form-item label="MCP 名称" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入技能名称"
+          placeholder="请输入MCP 名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
@@ -30,45 +30,41 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="openForm('create')"
-          v-hasPermi="['ai:skill:create']"
-        >
+        <el-button type="primary" plain @click="openForm('create')" v-hasPermi="['ai:mcp:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
-        <el-button @click="openMarket">
-          <Icon icon="ep:shop" class="mr-5px" /> Skills 市场
-        </el-button>
-        <el-button
-          type="success"
-          plain
-          :loading="importing"
-          @click="triggerImport"
-          v-hasPermi="['ai:skill:create']"
-        >
-          <Icon icon="ep:upload" class="mr-5px" /> ZIP 导入
-        </el-button>
-        <input
-          ref="importInputRef"
-          type="file"
-          accept=".zip,application/zip"
-          class="hidden"
-          @change="handleImportChange"
-        />
+        <el-button @click="openMarket"> <Icon icon="ep:shop" class="mr-5px" /> MCP 市场 </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+    <el-table
+      row-key="id"
+      v-loading="loading"
+      :data="list"
+      :stripe="true"
+      :show-overflow-tooltip="true"
+    >
       <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="技能名称" align="center" prop="name" min-width="150" />
-      <el-table-column label="技能简介" align="center" prop="description" min-width="240" />
-      <el-table-column label="版本" align="center" prop="version" width="90" />
-      <el-table-column label="文件数" align="center" prop="fileCount" width="80" />
+      <el-table-column label="MCP 名称" align="center" prop="name" min-width="140" />
+      <el-table-column label="传输方式" align="center" prop="transport" min-width="170">
+        <template #default="scope">
+          {{
+            AiMcpTransportOptions.find((item) => item.value === scope.row.transport)?.label ||
+            scope.row.transport
+          }}
+        </template>
+      </el-table-column>
+      <el-table-column label="服务地址" align="center" min-width="220">
+        <template #default="scope">{{ formatMcpDisplayUrl(scope.row) }}</template>
+      </el-table-column>
+      <el-table-column label="允许 / 已发现工具" align="center" width="150">
+        <template #default="scope">
+          {{ scope.row.allowedTools?.length ?? 0 }} / {{ scope.row.snapshotTools?.length ?? 0 }}
+        </template>
+      </el-table-column>
       <el-table-column label="引用 Agent" align="center" min-width="180">
         <template #default="scope">
           <template v-if="scope.row.agentNames?.length">
@@ -96,21 +92,21 @@
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
+      <el-table-column label="描述" align="center" prop="description" min-width="140" />
       <el-table-column
-        label="更新时间"
+        label="创建时间"
         align="center"
-        prop="updateTime"
+        prop="createTime"
         :formatter="dateFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="220px" fixed="right">
+      <el-table-column label="操作" align="right" width="120px" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="openFile(scope.row)">文件管理</el-button>
           <el-button
             link
             type="primary"
             @click="openForm('update', scope.row.id)"
-            v-hasPermi="['ai:skill:update']"
+            v-hasPermi="['ai:mcp:update']"
           >
             编辑
           </el-button>
@@ -118,7 +114,7 @@
             link
             type="danger"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['ai:skill:delete']"
+            v-hasPermi="['ai:mcp:delete']"
           >
             删除
           </el-button>
@@ -135,23 +131,27 @@
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <SkillForm ref="formRef" @success="getList" />
+  <McpForm ref="formRef" @success="getList" />
 </template>
 
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { SkillApi, SkillVO } from '@/api/ai/skill'
-import SkillForm from './SkillForm.vue'
+import { McpApi, Mcp } from '@/api/ai/mcp'
+import { AiMcpTransportOptions } from '@/views/ai/utils/constants'
+import { formatMcpDisplayUrl } from '@/views/ai/utils/utils'
+import McpForm from '../McpForm.vue'
 
-/** Skills 配置：我的 AI 技能的新增、ZIP 导入、维护；公开技能在独立的「Skills 市场」浏览 */
-defineOptions({ name: 'AiSkillConfig' })
+/** MCP 配置：我的 AI MCP 的新增、编辑（同一弹窗内测试连接与工具选择）；公开 MCP 在独立的「MCP 市场」浏览 */
+defineOptions({ name: 'AiMcpConfig' })
+
+const router = useRouter() // 路由
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<SkillVO[]>([]) // 列表的数据
+const list = ref<Mcp[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -165,7 +165,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SkillApi.getSkillMyPage(queryParams)
+    const data = await McpApi.getMcpMyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -191,53 +191,20 @@ const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
 
-/** ZIP 导入：单个 ZIP 对应一个技能，根级必须有 SKILL.md；导入后默认私有 */
-const importInputRef = ref<HTMLInputElement>()
-const importing = ref(false)
-const triggerImport = () => {
-  importInputRef.value?.click()
-}
-const handleImportChange = async (event: Event) => {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = '' // 允许重复选择同一个文件
-  if (!file) {
-    return
-  }
-  if (!file.name.toLowerCase().endsWith('.zip')) {
-    message.warning('请选择 .zip 文件')
-    return
-  }
-  importing.value = true
-  try {
-    await SkillApi.importSkillMy(file)
-    message.success('导入成功')
-    await getList()
-  } finally {
-    importing.value = false
-  }
-}
-
-/** 打开文件管理：能否修改以后端校验为准 */
-const { push } = useRouter() // 路由
-const openFile = (row: SkillVO) => {
-  push({ name: 'AiSkillFile', params: { skillId: row.id }, query: { from: 'config' } })
-}
-
 /** 删除按钮操作 */
-const handleDelete = async (row: SkillVO) => {
+const handleDelete = async (row: Mcp) => {
   try {
     const agentTip = row.agentNames?.length ? `被 Agent【${row.agentNames.join('、')}】引用，` : ''
-    await message.delConfirm(`${agentTip}删除技能将同时删除其全部文件，是否确认删除？`)
-    await SkillApi.deleteSkillMy(row.id!)
+    await message.delConfirm(`${agentTip}是否确认删除该 MCP？`)
+    await McpApi.deleteMcpMy(row.id!)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}
 }
 
-/** 打开 Skills 市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
+/** 打开 MCP 市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
 const openMarket = () => {
-  push({ name: 'AiSkillMarket' })
+  router.push({ name: 'AiMcpMarket' })
 }
 
 /** 初始化 **/

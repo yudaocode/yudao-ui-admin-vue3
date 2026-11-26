@@ -28,8 +28,8 @@
 
 <script setup lang="ts">
 import { ImageApi, ImageVO } from '@/api/ai/creation/image'
-import ImageCard from '../index/components/ImageCard.vue'
-import ImageDetail from '../index/components/ImageDetail.vue'
+import ImageCard from '../my/components/ImageCard.vue'
+import ImageDetail from '../my/components/ImageDetail.vue'
 
 /** AI 绘图：图片市场，展示管理员公开的作品 */
 defineOptions({ name: 'AiImageMarket' })

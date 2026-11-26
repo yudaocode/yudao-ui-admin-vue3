@@ -981,7 +981,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'knowledge/retrieval',
-        component: () => import('@/views/ai/knowledge/knowledge/retrieval/index.vue'),
+        component: () => import('@/views/ai/knowledge/retrieval/index.vue'),
         name: 'AiKnowledgeRetrieval',
         meta: {
           title: '文档召回测试',
@@ -1004,7 +1004,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       },
       {
-        path: 'console/workflow/create',
+        path: 'workflow/create',
         component: () => import('@/views/ai/workflow/form/index.vue'),
         name: 'AiWorkflowCreate',
         meta: {
@@ -1012,11 +1012,11 @@ const remainingRouter: AppRouteRecordRaw[] = [
           hidden: true,
           canTo: true,
           title: '设计 AI 工作流',
-          activeMenu: '/ai/console/workflow'
+          activeMenu: '/ai/workflow'
         }
       },
       {
-        path: 'console/workflow/:type/:id',
+        path: 'workflow/:type/:id',
         component: () => import('@/views/ai/workflow/form/index.vue'),
         name: 'AiWorkflowUpdate',
         meta: {
@@ -1024,7 +1024,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
           hidden: true,
           canTo: true,
           title: '设计 AI 工作流',
-          activeMenu: '/ai/console/workflow'
+          activeMenu: '/ai/workflow'
         }
       },
       {
@@ -1038,7 +1038,8 @@ const remainingRouter: AppRouteRecordRaw[] = [
           activeMenu: '/ai/skill'
         }
       },
-      // 市场：独立隐藏路由，入口为个人列表、创作页的右上按钮；页内不放返回按钮，activeMenu 指向实际入口菜单
+      // 市场：独立隐藏路由 {x}/market（创作类为 creation/{x}/market），入口为个人列表、创作页的右上按钮；
+      // 页内不放返回按钮，activeMenu 指向实际入口菜单。管理页由后端菜单 {x}/manager 提供，这里不重复注册
       {
         path: 'agent/market',
         component: () => import('@/views/ai/agent/market/index.vue'),
@@ -1084,7 +1085,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       },
       {
-        path: 'image/market',
+        path: 'creation/image/market',
         component: () => import('@/views/ai/creation/image/market/index.vue'),
         name: 'AiImageMarket',
         meta: {
@@ -1095,7 +1096,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       },
       {
-        path: 'music/market',
+        path: 'creation/music/market',
         component: () => import('@/views/ai/creation/music/market/index.vue'),
         name: 'AiMusicMarket',
         meta: {
@@ -1106,7 +1107,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       },
       {
-        path: 'video/market',
+        path: 'creation/video/market',
         component: () => import('@/views/ai/creation/video/market/index.vue'),
         name: 'AiVideoMarket',
         meta: {
@@ -1117,7 +1118,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       },
       {
-        path: 'drama/market',
+        path: 'creation/drama/market',
         component: () => import('@/views/ai/creation/drama/market/index.vue'),
         name: 'AiDramaMarket',
         meta: {

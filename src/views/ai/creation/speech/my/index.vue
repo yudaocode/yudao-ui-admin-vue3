@@ -44,7 +44,9 @@
             @delete="handleDelete"
           />
         </div>
+        <!-- 分页：纵向 flex 中 float-right 不生效，用 ml-auto 靠右 -->
         <Pagination
+          class="ml-auto"
           :total="total"
           v-model:page="queryParams.pageNo"
           v-model:limit="queryParams.pageSize"

@@ -63,9 +63,9 @@
 
 <script setup lang="ts">
 import { MusicApi, MusicVO } from '@/api/ai/creation/music'
-import MusicList from '../index/components/MusicList.vue'
-import MusicPlayer from '../index/components/MusicPlayer.vue'
-import MusicDetailDrawer from '../index/components/MusicDetailDrawer.vue'
+import MusicList from '../my/components/MusicList.vue'
+import MusicPlayer from '../my/components/MusicPlayer.vue'
+import MusicDetailDrawer from '../my/components/MusicDetailDrawer.vue'
 
 /** AI 音乐：音乐市场，展示管理员公开的作品 */
 defineOptions({ name: 'AiMusicMarket' })

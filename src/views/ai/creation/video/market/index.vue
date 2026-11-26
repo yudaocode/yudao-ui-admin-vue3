@@ -54,7 +54,7 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { VideoApi, VideoVO } from '@/api/ai/creation/video'
-import VideoList from '../index/components/VideoList.vue'
+import VideoList from '../my/components/VideoList.vue'
 import VideoDetailDialog from '../components/VideoDetailDialog.vue'
 import { setPendingSameId } from '../same'
 

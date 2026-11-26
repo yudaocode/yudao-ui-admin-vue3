@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import MyList from './components/MyList.vue'
+import MyList from '../project/components/MyList.vue'
 
 /** AI 短剧：项目列表 */
 defineOptions({ name: 'AiDrama' })

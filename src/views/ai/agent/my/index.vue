@@ -112,7 +112,7 @@
         :formatter="dateFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="180" fixed="right">
+      <el-table-column label="操作" align="right" width="180" fixed="right">
         <template #default="scope">
           <el-button
             link
@@ -147,8 +147,8 @@ import { dateFormatter } from '@/utils/formatTime'
 import { AgentApi, Agent, AgentDraft } from '@/api/ai/agent'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import AgentForm from './AgentForm.vue'
-import AgentDraftForm from './AgentDraftForm.vue'
+import AgentForm from '../AgentForm.vue'
+import AgentDraftForm from '../AgentDraftForm.vue'
 
 /** Agent 配置：个人可新建、编辑、删除、对话；公开 Agent 在独立的「Agent 市场」浏览 */
 defineOptions({ name: 'AiAgentConfig' })

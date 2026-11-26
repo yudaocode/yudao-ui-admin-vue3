@@ -66,7 +66,7 @@ import { AiPptModeEnum, AiPptSourceEnum } from '@/views/ai/utils/constants'
 import { formatPptLanguage } from '@/views/ai/utils/format'
 
 /** AI PPT：查看大纲弹窗 */
-defineOptions({ name: 'AiPptOutlineDialog' })
+defineOptions({ name: 'AiPptOutlineForm' })
 
 const props = withDefaults(
   defineProps<{
