@@ -17,6 +17,34 @@ export const AJ_DATA_SET_TYPE = { SQL: 'sql', HTTP: 'http' }
  */
 export const AJ_HTTP_DATA_SOURCE_TYPES = ['http', 'elasticsearch_sql']
 
+/** MongoDB 数据源类型，与后端 AjDataSourceTypeEnum 的 Family.MONGODB 一致：数据集的查询是 JSON 查询配置，见后端 AjMongoExecutor */
+export const AJ_MONGODB_DATA_SOURCE_TYPES = ['mongodb']
+/** Redis 数据源类型，与后端 AjDataSourceTypeEnum 的 Family.REDIS 一致：数据集的查询是 JSON 查询配置，见后端 AjRedisExecutor */
+export const AJ_REDIS_DATA_SOURCE_TYPES = ['redis']
+
+/** 数据源的执行方式，与后端 AjDataSourceTypeEnum.Family 一致：数据集表单按它切换查询写法、参数说明和补全 */
+export const AJ_DATA_SOURCE_FAMILY = {
+  JDBC: 'jdbc',
+  HTTP: 'http',
+  MONGODB: 'mongodb',
+  REDIS: 'redis'
+} as const
+export type AjDataSourceFamily = (typeof AJ_DATA_SOURCE_FAMILY)[keyof typeof AJ_DATA_SOURCE_FAMILY]
+
+/** MongoDB 数据集的查询配置示例：只读 find，参数写在引号里，整体是 ${参数} 时按参数值的类型绑定 */
+export const AJ_MONGODB_QUERY_EXAMPLE = `{
+  "collection": "orders",
+  "filter": { "status": "\${status}" },
+  "projection": { "_id": 0 },
+  "sort": { "createTime": -1 },
+  "limit": 100
+}`
+/** Redis 数据集的查询配置示例：dataType 为 string、list、hash、set、zset，按单个 key 只读 */
+export const AJ_REDIS_QUERY_EXAMPLE = `{
+  "dataType": "hash",
+  "key": "report:sales:\${month}"
+}`
+
 /** 数据转换类型取值，与后端 AjDataSetTransformTypeEnum 一致；js、javaBean 是脚本，需要脚本权限；下拉用字典 DICT_TYPE.REPORT_AJ_DATA_SET_TRANSFORM_TYPE */
 export const AJ_TRANSFORM_TYPE = { JS: 'js', GROOVY: 'javaBean', DICT: 'dict' }
 /** 数据转换的执行阶段，对应后端 AjDataSetTransformStageEnum；空按后置 */

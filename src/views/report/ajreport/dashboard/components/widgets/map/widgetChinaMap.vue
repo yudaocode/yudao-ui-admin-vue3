@@ -44,6 +44,7 @@ const options = ref<any>({
     show: true
   },
   visualMap: {
+    seriesIndex: 0, // 只映射数据所在的 map 系列；立体样式的侧面是 geo 组件，不参与
     min: 0,
     max: 1000000,
     text: ['高', '低'],
@@ -186,8 +187,81 @@ async function editorOptions() {
   setOptionsTitle()
   setOptionsTooltip()
   setOptionsMap()
+  const styleChanged = setOptionsStyle()
   setOptionsData()
+  if (styleChanged) {
+    // 换了对象，Echart 按 not-merge="auto" 整体替换：合并模式删不掉多出的侧面图层和布局项
+    options.value = { ...options.value }
+  }
   mapReady.value = true
+}
+
+// 地图样式：flat 平面（默认，旧配置没有该项也按平面）、stereo 立体
+const MAP_STYLE_STEREO = 'stereo'
+const DEFAULT_STEREO_SIDE_COLOR = '#1E5A8E'
+// 立体样式的尺寸都按容器短边的比例（ECharts 的 layoutSize 也相对短边），窄高、宽矮的组件里侧面厚度与地图大小一致：
+// 顶面（地图）高度占短边的 88%（全国图宽高比含 aspectScale 约 0.92，宽也不超出）；两层侧面逐层下移短边的 2%、4%
+const STEREO_SIZE = 0.88
+const STEREO_DEPTHS = [0.04, 0.02] // 先画最底层
+let appliedStereo = false // 当前 options 是否为立体样式
+
+/**
+ * 立体样式的一层侧面：与顶面同形状的 geo，静默，不承载数据、不响应鼠标、不显示标签和 tooltip；
+ * 境界线只由顶面绘制，侧面不画（否则断续线错位重影）
+ */
+function stereoSideGeo(layoutCenter: (string | number)[], color: string, opacity: number) {
+  return {
+    map: mapName('china'),
+    regions: [{ ...boundaryRegion(), itemStyle: { opacity: 0 } }],
+    show: true,
+    roam: false,
+    silent: true,
+    aspectScale: 0.75,
+    layoutCenter,
+    layoutSize: STEREO_SIZE * 100 + '%',
+    label: { show: false },
+    tooltip: { show: false },
+    itemStyle: { areaColor: color, borderColor: color, borderWidth: 1, opacity },
+    z: 0
+  }
+}
+
+/**
+ * 平面/立体样式：立体时在顶面（数据 map 系列 + 发光边界 geo）下叠两层侧面 geo，按组件的宽高（position）定位，
+ * 改尺寸时随配置重算；平面时恢复原有默认布局。返回本次样式是否与当前 options 不同
+ */
+function setOptionsStyle(): boolean {
+  const optionsSetup = props.value!.setup
+  const stereo = optionsSetup.mapStyle === MAP_STYLE_STEREO
+  const baseGeo = options.value.geo[options.value.geo.length - 1]
+  const series = options.value.series[0]
+  if (stereo) {
+    const sideColor = optionsSetup.stereoSideColor || DEFAULT_STEREO_SIDE_COLOR
+    const height = Number(props.value!.position.height)
+    const shortSide = Math.min(Number(props.value!.position.width), height)
+    // 顶面中心上移最大厚度的一半：顶面连同侧面整体在容器里垂直居中
+    const topY = (height - shortSide * STEREO_DEPTHS[0]) / 2
+    const centerAt = (depth: number) => ['50%', topY + shortSide * depth]
+    const topLayout = { layoutCenter: centerAt(0), layoutSize: STEREO_SIZE * 100 + '%' }
+    Object.assign(series, topLayout)
+    Object.assign(baseGeo, topLayout, { z: 1 })
+    options.value.geo = [
+      stereoSideGeo(centerAt(STEREO_DEPTHS[0]), sideColor, 0.6),
+      stereoSideGeo(centerAt(STEREO_DEPTHS[1]), sideColor, 1),
+      baseGeo
+    ]
+  } else {
+    delete series.layoutCenter
+    delete series.layoutSize
+    // 恢复初始配置：geo 只有 layoutSize、没有 layoutCenter 时 ECharts 按默认布局，与 map 系列重合
+    delete baseGeo.layoutCenter
+    baseGeo.layoutSize = '80%'
+    delete baseGeo.z
+    options.value.geo = [baseGeo]
+  }
+  const changed = stereo !== appliedStereo
+  appliedStereo = stereo
+  return changed
 }
 
 /** 标题设置 */

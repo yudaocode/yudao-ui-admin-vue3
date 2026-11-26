@@ -45,16 +45,24 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <!-- SQL：查询语句 -->
-        <el-form-item v-if="isSql" label="查询SQL" prop="query">
+        <!-- SQL：查询语句；MongoDB、Redis 数据源是 JSON 查询配置 -->
+        <el-form-item v-if="isSql" :label="queryLabel" prop="query">
           <ScriptEditor
             v-model="formData.query"
-            language="sql"
+            :language="queryExample ? 'json' : 'sql'"
             height="220px"
             :param-hints="sqlParamHints"
           />
           <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
             {{ sqlEditorTip }}
+            <el-button
+              v-if="queryExample"
+              link
+              type="primary"
+              @click="formData.query = queryExample"
+            >
+              填入示例
+            </el-button>
           </div>
         </el-form-item>
         <!-- HTTP：query 不是标准 JSON（AJ 的宽松写法）时按原文编辑 -->
@@ -122,10 +130,16 @@ import { CommonStatusEnum } from '@/utils/constants'
 import {
   AJ_CODE_PATTERN,
   AJ_DATA_SET_TYPE,
+  AJ_DATA_SOURCE_FAMILY,
   AJ_HTTP_DATA_SOURCE_TYPES,
   AJ_HTTP_METHOD_OPTIONS,
   AJ_LOGIN_PARAM_HINTS,
-  AJ_PAGE_PARAM_NAMES
+  AJ_MONGODB_DATA_SOURCE_TYPES,
+  AJ_MONGODB_QUERY_EXAMPLE,
+  AJ_PAGE_PARAM_NAMES,
+  AJ_REDIS_DATA_SOURCE_TYPES,
+  AJ_REDIS_QUERY_EXAMPLE,
+  type AjDataSourceFamily
 } from '../utils/constants'
 import type { SqlParamHint } from '../utils/sqlCompletion'
 import DataSourceSelect from '../datasource/components/DataSourceSelect.vue'
@@ -235,22 +249,46 @@ const transforms = ref<TransformRow[]>([])
 const isSql = computed(() => formData.value.type === AJ_DATA_SET_TYPE.SQL)
 const dataSources = ref<AjDataSourceVO[]>([]) // 数据源精简列表，由数据源下拉加载后回传
 
-/** 所选数据源的执行方式：jdbc、http；未选择、或不在精简列表里（如已停用）时为 undefined，只给通用说明 */
-const sourceFamily = computed<'jdbc' | 'http' | undefined>(() => {
+/** 所选数据源的执行方式：jdbc、http、mongodb、redis；未选择、或不在精简列表里（如已停用）时为 undefined，只给通用说明 */
+const sourceFamily = computed<AjDataSourceFamily | undefined>(() => {
   const type = dataSources.value.find((item) => item.code === formData.value.sourceCode)?.type
   if (!type) return undefined
-  return AJ_HTTP_DATA_SOURCE_TYPES.includes(type) ? 'http' : 'jdbc'
+  if (AJ_MONGODB_DATA_SOURCE_TYPES.includes(type)) return AJ_DATA_SOURCE_FAMILY.MONGODB
+  if (AJ_REDIS_DATA_SOURCE_TYPES.includes(type)) return AJ_DATA_SOURCE_FAMILY.REDIS
+  return AJ_HTTP_DATA_SOURCE_TYPES.includes(type)
+    ? AJ_DATA_SOURCE_FAMILY.HTTP
+    : AJ_DATA_SOURCE_FAMILY.JDBC
 })
+
+/** MongoDB、Redis 数据源的查询配置示例；其余为 undefined，按 SQL 编辑 */
+const queryExample = computed(() => {
+  if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.MONGODB) return AJ_MONGODB_QUERY_EXAMPLE
+  if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.REDIS) return AJ_REDIS_QUERY_EXAMPLE
+  return undefined
+})
+const queryLabel = computed(() => (queryExample.value ? '查询配置' : '查询SQL'))
 
 /** SQL 编辑器下方的说明：按所选数据源的执行方式；类型未知时只给通用说明，不提登录用户变量 */
 const sqlEditorTip = computed(() => {
-  if (sourceFamily.value === 'jdbc') {
+  if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.JDBC) {
     return (
       '输入 $ 插入参数：普通参数按值绑定；类型为 sql 的参数由校验脚本返回 SQL 片段，需脚本权限配置；' +
       "登录用户变量 ${loginUserId}、'${loginUsername}'、in (${loginRoleCodes}) 由服务端写入"
     )
   }
-  if (sourceFamily.value === 'http') {
+  if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.MONGODB) {
+    return (
+      'JSON 查询配置，只读 find：collection 必填，filter、projection、sort 为对象，limit 为正整数；不支持 runCommand、聚合、$where 等脚本。' +
+      '参数写在引号里，整体是 "${参数}" 时按参数值的类型绑定（数字、文本、布尔及其数组），混写时按文本替换；分页时没有 sort 则按 _id 排序'
+    )
+  }
+  if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.REDIS) {
+    return (
+      'JSON 查询配置，只读单个 key：dataType 为 string、list、hash、set、zset，key 必填，hash 可加 field，zset 可加 reverse。' +
+      'key、field 里的 ${参数} 按文本替换；每个值一行，JSON 对象取其字段，否则为 {"value": 值}，hash 行带 field，zset 行带 score'
+    )
+  }
+  if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.HTTP) {
     return (
       '输入 $ 插入参数：所选数据源经 HTTP 请求执行（如 Elasticsearch SQL），参数值按文本替换进语句，不绑定、不转义；' +
       '类型为 sql 的参数同样替换为校验脚本的返回值；不提供登录用户变量'
@@ -277,7 +315,7 @@ const HTTP_PARAM_USAGE =
  * 关系型数据库：类型为 sql 的是 SQL 片段（校验脚本返回的文本拼入，需脚本权限配置），其余是值参数，再加登录用户变量；
  * HTTP 类数据源：参数都按文本替换，后端不写入登录用户变量；数据源类型未知：通用说明，不提示登录用户变量
  */
-// TODO @AI：http、jdbc 这些，是不是拿到 constants 里枚举起来噢？
+// TODO @AI：http、jdbc 这些，是不是拿到 constants 里枚举起来噢？DONE：四种执行方式收到 utils/constants.ts 的 AJ_DATA_SOURCE_FAMILY（与后端 AjDataSourceTypeEnum.Family 一致），本文件的判断都改用它
 const sqlParamHints = computed<SqlParamHint[]>(() => {
   const family = sourceFamily.value
   const hints = params.value
@@ -286,12 +324,17 @@ const sqlParamHints = computed<SqlParamHint[]>(() => {
       const kind = row.type?.trim().toLowerCase() === 'sql' ? 'fragment' : 'value'
       return {
         name: row.name.trim(),
-        kind: family === 'http' ? 'value' : kind,
+        kind: family === AJ_DATA_SOURCE_FAMILY.HTTP ? 'value' : kind,
         description: row.description || undefined,
-        usage: family === 'http' ? HTTP_PARAM_USAGE : family ? undefined : GENERIC_PARAM_USAGE[kind]
+        usage:
+          family === AJ_DATA_SOURCE_FAMILY.HTTP
+            ? HTTP_PARAM_USAGE
+            : family
+              ? undefined
+              : GENERIC_PARAM_USAGE[kind]
       }
     })
-  return family === 'jdbc' ? [...hints, ...AJ_LOGIN_PARAM_HINTS] : hints
+  return family === AJ_DATA_SOURCE_FAMILY.JDBC ? [...hints, ...AJ_LOGIN_PARAM_HINTS] : hints
 })
 
 /** 请求头：标准 JSON 须是对象；不是标准 JSON 但形如 {…} 的（AJ 宽松写法、参数占位符）放行，由后端替换参数后按 AJ 解析 */
@@ -322,7 +365,7 @@ const formRules = reactive({
   description: [{ max: 255, message: '不超过255个字符', trigger: 'blur' }],
   sourceCode: [{ required: true, message: '数据源必选', trigger: 'change' }],
   query: [
-    { required: true, whitespace: true, message: '查询SQL必填', trigger: 'blur' },
+    { required: true, whitespace: true, message: '查询内容必填', trigger: 'blur' },
     { max: 2048, message: '不超过2048个字符', trigger: 'blur' }
   ],
   'http.apiUrl': [{ required: true, whitespace: true, message: '请求路径必填', trigger: 'blur' }],

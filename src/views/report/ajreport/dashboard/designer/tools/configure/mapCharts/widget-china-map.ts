@@ -179,6 +179,27 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               value: '#53D9FF'
+            },
+            // 旧大屏没有这两项：样式按平面处理，侧面颜色取组件内默认值
+            {
+              type: 'el-select',
+              label: '地图样式',
+              name: 'mapStyle',
+              required: false,
+              placeholder: '',
+              selectOptions: [
+                {code: 'flat', name: '平面'},
+                {code: 'stereo', name: '立体'},
+              ],
+              value: 'flat'
+            },
+            {
+              type: 'vue-color',
+              label: '立体侧面颜色',
+              name: 'stereoSideColor',
+              required: false,
+              placeholder: '',
+              value: '#1E5A8E'
             }
           ]
         },
