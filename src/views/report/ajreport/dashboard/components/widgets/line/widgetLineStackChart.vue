@@ -354,6 +354,9 @@ function setUnique(arr) {
   return newArr
 }
 
+/** 折线堆叠图的堆叠分组：所有折线同一组 */
+const LINE_STACK = 'total'
+
 //静态数据
 function staticDataFn(val) {
   const optionsSetup = props.value!.setup
@@ -388,6 +391,7 @@ function staticDataFn(val) {
     series.push({
       name: yAxisList[i],
       type: 'line',
+      stack: LINE_STACK, // 同一分组纵向累加，提示框仍显示各自原值
       data: data,
       width: optionsSetup.lineWidth,
       symbol: optionsSetup.symbol,
@@ -498,6 +502,7 @@ function renderingFn(optionsSetup, val) {
       series.push({
         name: val.series[i].name,
         type: 'line',
+        stack: LINE_STACK,
         data: val.series[i].data,
         width: optionsSetup.lineWidth,
         symbol: optionsSetup.symbol,

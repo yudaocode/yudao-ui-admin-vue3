@@ -277,6 +277,7 @@ const HTTP_PARAM_USAGE =
  * 关系型数据库：类型为 sql 的是 SQL 片段（校验脚本返回的文本拼入，需脚本权限配置），其余是值参数，再加登录用户变量；
  * HTTP 类数据源：参数都按文本替换，后端不写入登录用户变量；数据源类型未知：通用说明，不提示登录用户变量
  */
+// TODO @AI：http、jdbc 这些，是不是拿到 constants 里枚举起来噢？
 const sqlParamHints = computed<SqlParamHint[]>(() => {
   const family = sourceFamily.value
   const hints = params.value

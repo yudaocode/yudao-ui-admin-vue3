@@ -28,8 +28,19 @@ export const widgetFormTime = {
         selectOptions: [
           { code: 'datetimerange', name: 'yyyy-MM-dd HH:mm:ss' },
           { code: 'daterange', name: 'yyyy-MM-dd' },
+          { code: 'monthrange', name: 'yyyyMM' },
+          { code: 'monthrange2', name: 'yyyy-MM' },
+          { code: 'daterange2', name: 'yyyyMMdd' },
         ],
         value: 'datetimerange',
+      },
+      {
+        type: 'el-switch',
+        label: '启用快捷选择',
+        name: 'shortcuts',
+        required: false,
+        placeholder: '',
+        value: true,
       },
       {
         type: 'vue-color',
@@ -39,6 +50,54 @@ export const widgetFormTime = {
         placeholder: '',
         value: 'rgba(115,170,229,.5)',
       },
+      [{
+        // 以今天为基准：早于「今天往前 N 个单位」、晚于「今天往后 N 个单位」的日期不可选；数量为空不限制
+        name: '可选范围',
+        list: [
+          {
+            type: 'el-input-number',
+            label: '往前数量',
+            name: 'beforeNumber',
+            required: false,
+            placeholder: '为空不限制',
+            value: undefined,
+          },
+          {
+            type: 'el-select',
+            label: '往前单位',
+            name: 'beforeType',
+            required: false,
+            placeholder: '',
+            selectOptions: [
+              { code: 'year', name: '年' },
+              { code: 'month', name: '月' },
+              { code: 'day', name: '天' },
+            ],
+            value: 'month',
+          },
+          {
+            type: 'el-input-number',
+            label: '往后数量',
+            name: 'afterNumber',
+            required: false,
+            placeholder: '为空不限制',
+            value: undefined,
+          },
+          {
+            type: 'el-select',
+            label: '往后单位',
+            name: 'afterType',
+            required: false,
+            placeholder: '',
+            selectOptions: [
+              { code: 'year', name: '年' },
+              { code: 'month', name: '月' },
+              { code: 'day', name: '天' },
+            ],
+            value: 'month',
+          },
+        ]
+      }],
       [{
         name: '组件联动',
         list: [

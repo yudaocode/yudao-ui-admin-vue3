@@ -1,5 +1,6 @@
 <!--
-  大屏设计器的左侧栏：「工具栏」页签按分组列出可拖入的组件，「图层」页签列出画布上的组件并可拖动排序。
+  大屏设计器的左侧栏：「工具栏」页签按分组列出可拖入的组件，「图层」页签列出画布上的组件并可拖动排序；
+  输入图层名称时只列出匹配的图层（可点选，不能拖动排序），清空后恢复完整列表。
   静态布局（容器、组件条目、图标框）写在模板的 UnoCSS 类上；两个 el-tabs 的样式（组件根与内部节点覆盖）
   由 components/styles/designer.scss 的 .layout-left、.chart-type .type-left 规则提供，这两个类名要保留。
   显示与否（v-if）和折叠按钮留在 index.vue。拖入、点选、排序都只往外发事件，由 index.vue 处理。
@@ -40,8 +41,35 @@
       </el-tab-pane>
       <!-- 左侧图层-->
       <el-tab-pane label="图层">
+        <div class="px-6px py-6px">
+          <el-input v-model="layerKeyword" size="small" clearable placeholder="按图层名称筛选" />
+        </div>
+        <!-- 筛选时：只列出匹配的图层，下标仍是在完整列表里的位置，用于点选与高亮 -->
+        <template v-if="layerKeyword.trim()">
+          <div
+            v-for="{ item, index } in filteredLayers"
+            :key="item.key"
+            class="relative mb-1px h-48px w-full flex cursor-pointer items-center px-6px text-12px"
+            :class="widgetIndex == index ? 'is-active' : ''"
+            @click="$emit('layer-click', $event, index)"
+          >
+            <span
+              class="mr-10px block h-30px w-53px border border-[#3a4659] border-solid bg-[#282a30] text-center leading-30px text-[#409eff]"
+            >
+              <i class="iconfont" :class="item.icon"></i>
+            </span>
+            <span class="!text-12px">{{ item.label }}</span>
+          </div>
+          <div
+            v-if="filteredLayers.length === 0"
+            class="py-20px text-center text-12px text-[#8a96a3]"
+          >
+            没有匹配的图层
+          </div>
+        </template>
         <!-- 不能叫 draggable：宿主的组件自动导入会把 <draggable> 解析成 src/components/Draggable，盖过这里局部注册的 vuedraggable -->
         <aj-layer-draggable
+          v-else
           :model-value="layerWidget"
           item-key="key"
           :animation="300"
@@ -74,7 +102,7 @@ import AjLayerDraggable from 'vuedraggable'
 
 defineOptions({ name: 'AjDesignerSidebar' })
 
-defineProps({
+const props = defineProps({
   // 左侧栏宽度（px）
   width: {
     type: Number,
@@ -97,4 +125,18 @@ defineProps({
   }
 })
 defineEmits(['drag-start', 'drag-end', 'update:layerWidget', 'layer-sort', 'layer-click'])
+
+const layerKeyword = ref('') // 图层筛选：按图层名称（不区分大小写）
+
+/** 名称包含关键字的图层，带在完整列表里的下标 */
+const filteredLayers = computed(() => {
+  const keyword = layerKeyword.value.trim().toLowerCase()
+  return props.layerWidget
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) =>
+      String(item.label ?? '')
+        .toLowerCase()
+        .includes(keyword)
+    )
+})
 </script>

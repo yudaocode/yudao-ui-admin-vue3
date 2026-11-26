@@ -23,9 +23,20 @@ import {
 } from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
 //https://www.makeapie.com/editor.html?c=x2yaz6dfRw
 //https://www.makeapie.com/editor.html?c=xMpGBbTEKU
-import { conversionProvince } from '@/views/report/ajreport/dashboard/components/core/maps/geoCoord'
+import {
+  conversionCity,
+  conversionProvince,
+  type GeoCoordMap
+} from '@/views/report/ajreport/dashboard/components/core/maps/geoCoord'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
-let geoCoordMap = conversionProvince
+let geoCoordMap: GeoCoordMap = conversionProvince
+/**
+ * 按所选地图取坐标表：全国图、世界图只用省级坐标（同改动前）；省级地图再合并地级市坐标（同名时取市级），数据可按城市名定位
+ */
+const getGeoCoordMap = (name: string): GeoCoordMap =>
+  name === 'china' || name === 'world'
+    ? conversionProvince
+    : { ...conversionProvince, ...conversionCity }
 let data = [
   {
     name: '南海诸岛',
@@ -351,6 +362,7 @@ async function editorOptions() {
     return
   }
   if (seq !== mapLoadSeq) return
+  geoCoordMap = getGeoCoordMap(optionsSetup.value.mapName || 'china')
   setOptionsTitle()
   setOptionsGeo()
   setOptionsData()
