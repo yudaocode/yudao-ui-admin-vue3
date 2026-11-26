@@ -137,14 +137,16 @@ const echoDataSet = async (val) => {
 }
 
 const echoDynamicData = (val) => {
-  const properties = cloneDeep(val.chartProperties)
+  // 旧数据、刚选数据集未点「刷新」时，contextData、chartProperties 可能不存在
+  const properties = cloneDeep(val.chartProperties) || {}
+  const contextData = val.contextData || {}
   chartProperties.value = properties
   if (userNameList.value.length > 0) {
     for (let i = 0; i < userNameList.value.length; i++) {
       const item = userNameList.value[i]
-      //处理默认值
-      if (item.name in val.contextData) {
-        userNameList.value[i].sampleValue = val.contextData[item.name]
+      //处理默认值：已保存的值（包括 0、false、空串）覆盖，未保存的保留数据集参数的缺省值
+      if (item.name in contextData) {
+        userNameList.value[i].sampleValue = contextData[item.name]
       }
     }
   }
