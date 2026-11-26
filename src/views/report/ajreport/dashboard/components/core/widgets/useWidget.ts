@@ -60,10 +60,18 @@ export const useWidget = (
   /** 本组件的联动目标：发送时按组件下标现取 */
   const getLinkageTargets = () => allComponentLinkage.value[props.widgetIndex!].linkageArr
 
+  // 本组件是否正在发送联动消息。事件总线同步调用，互为联动的组件（A↔B）会在发送过程中把级联消息传回来：
+  // 如 A 选中后发给 B，B 清空已选值再发空值给 A。发送期间忽略传回自己的消息，保留发起方的选择
+  let sendingLinkage = false
+
   /** 联动-源组件：向配置的目标组件发送 currentData */
   const emitLinkage = (currentData: LinkageMessage) => {
-    if (hasLinkageConfig()) {
+    if (!hasLinkageConfig()) return
+    sendingLinkage = true
+    try {
       sendLinkageMessage(getLinkageTargets(), currentData)
+    } finally {
+      sendingLinkage = false
     }
   }
 
@@ -87,7 +95,16 @@ export const useWidget = (
 
   /** 联动-目标组件：须在 setup 或 onMounted 里同步调用，监听随组件卸载移除 */
   const registerLinkageTarget = () => {
-    listenLinkageMessage(props.value!.setup, allComponentLinkage.value, handlers)
+    const { setOptionsData } = handlers
+    listenLinkageMessage(props.value!.setup, allComponentLinkage.value, {
+      ...handlers,
+      // 本组件发送过程中同步传回的级联消息不处理（见 sendingLinkage）
+      setOptionsData:
+        setOptionsData &&
+        ((e, paramsConfig) => {
+          if (!sendingLinkage) setOptionsData(e, paramsConfig)
+        })
+    })
   }
 
   /** 组件取数：并入当前页面的 URL 参数，失败时不返回（保留上一次的数据） */
@@ -109,7 +126,7 @@ export const useWidget = (
 
   /**
    * 联动目标收到消息：按参数映射把源组件的值写进取数参数 contextData（只写已有的键），返回 dynamicData。
-   * 文本、滚动文本、表格、日历、监控视频共用；下拉框、按钮的联动规则不同，各自处理
+   * 滚动文本、表格、日历、监控视频共用；文本、下拉框、按钮在组件内各自保存联动参数，不回写 props
    */
   const mapLinkageParams = (e: LinkageMessage, paramsConfig: LinkageParam[]) => {
     const data = optionsData.value

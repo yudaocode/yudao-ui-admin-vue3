@@ -2,9 +2,10 @@
  * 大屏组件的取数与配置展平：导出组件取数 queryEchartsData（含 URL 参数并入）和 objToOne。
  * 图表数据整形在 charts/chartData.ts，styleObj、allComponentLinkage 由 widgets/useWidget.ts 提供。
  */
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, omit } from 'lodash-es'
 import type { LocationQuery } from 'vue-router'
 import type { AjDashboardChartReqVO, AjDashboardDataRespVO } from '@/api/report/ajreport/dashboard'
+import { AJ_DASHBOARD_FIT_QUERY } from '@/views/report/ajreport/utils/constants'
 import { getDashboardData } from '@/views/report/ajreport/dashboard/components/core/data/shareAccess'
 import { analysisChartsData } from '@/views/report/ajreport/dashboard/components/core/charts/chartData'
 
@@ -34,7 +35,7 @@ const isIncludePoints = (query: LocationQuery) => {
  * 1. tenantCode=aaa
  * 2. [setCode].tenantCode=aaa
  * 判断是否有点(.)
- *  a. 没有 -> 把所有的参数全部给插入contextData
+ *  a. 没有 -> 把所有的参数全部给插入contextData（查看器的缩放参数 ajDashboardFit 除外，它不是取数参数）
  *  b. 有 ->   点前缀的值去匹配相同的值再把对应的值插入contextData
  *
  * @param query 当前页面路由的 query
@@ -42,7 +43,7 @@ const isIncludePoints = (query: LocationQuery) => {
 const toEchartsDataQueryParams = (params: AjDashboardChartReqVO, query: LocationQuery) => {
   const queryParams = cloneDeep(params)
   if (!isIncludePoints(query)) {
-    queryParams.contextData = { ...queryParams.contextData, ...query }
+    queryParams.contextData = { ...queryParams.contextData, ...omit(query, AJ_DASHBOARD_FIT_QUERY) }
   } else {
     Object.keys(query).forEach((item) => {
       if (item.indexOf('.') > -1) {
@@ -62,15 +63,15 @@ const toEchartsDataQueryParams = (params: AjDashboardChartReqVO, query: Location
 /**
  * 查询echarts 数据
  *
- * 取数失败时不 resolve：宿主请求封装已提示，匿名分享由分享页处理，组件保留上一次的数据
- * @param query 当前页面路由的 query，按 toEchartsDataQueryParams 并入取数参数
+ * 取数失败时不 resolve：管理端按大屏合并提示（shareAccess.ts），匿名分享由分享页处理，组件保留上一次的数据
+ * @param query 当前页面路由的 query，按 toEchartsDataQueryParams 并入取数参数；其中的 reportCode 用于合并提示
  */
 export const queryEchartsData = (params: AjDashboardChartReqVO, query: LocationQuery) => {
   const queryParams = toEchartsDataQueryParams(params, query)
   return new Promise<ChartData>(async (resolve) => {
     let data: AjDashboardDataRespVO
     try {
-      data = await getDashboardData(queryParams)
+      data = await getDashboardData(queryParams, query.reportCode as string | undefined)
     } catch {
       return
     }

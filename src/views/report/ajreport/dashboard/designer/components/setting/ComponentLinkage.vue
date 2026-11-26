@@ -60,6 +60,10 @@
         </el-form-item>
         <el-form-item v-show="linkageForm.widgetValue" class="mt-20px" label="参数配置">
           <div class="w-full">
+            <!-- 按钮没有数据集参数时没有可发送的参数 -->
+            <div v-if="!linkageForm.paramsConfig.length" class="text-[#a9b2bc]">
+              当前组件没有可传递的参数
+            </div>
             <div
               v-for="item in linkageForm.paramsConfig"
               :key="item.originKey"
@@ -73,6 +77,7 @@
                   size="small"
                   clearable
                   placeholder="请选择"
+                  no-data-text="被联动组件没有数据集参数"
                 >
                   <el-option
                     v-for="paramKey in currentTargetParams"
@@ -125,6 +130,7 @@ const props = defineProps({
   }
 })
 const emit = defineEmits(['update:formData', 'change'])
+const message = useMessage()
 
 const isAddFlag = ref(true) // true 新增， false 编辑
 const indexEditor = ref(-1) // 编辑第几个数据
@@ -140,14 +146,17 @@ const targetIndex = computed(() => {
   return +linkageForm.value.widgetValue.split('-$-')[2]
 })
 
-/** 当前选择联动的目标组件的数据集参数 */
-const currentTargetParams = computed(() => {
+/** 第 index 个组件的数据集参数；没有动态数据集或参数时为空 */
+const getWidgetParams = (index: number) => {
   try {
-    return Object.keys(props.widgetParamsConfig[targetIndex.value].dynamicData.contextData)
+    return Object.keys(props.widgetParamsConfig[index].dynamicData.contextData)
   } catch {
     return []
   }
-})
+}
+
+/** 当前选择联动的目标组件的数据集参数 */
+const currentTargetParams = computed(() => getWidgetParams(targetIndex.value))
 
 const widgetIdList = computed(() => {
   return props.formData.map((item) => {
@@ -171,6 +180,9 @@ const initFormDynamicData = () => {
   if (dynamicParamsWidget.includes(currentWidget.code)) {
     // 参数不确定的 通过消息接收
     paramsKey = currentWidget.paramsKeys || []
+  } else if (currentWidget.code === 'widget-button') {
+    // 按钮发送的是自己收集的参数（即其他组件联动到按钮时选的按钮数据集参数），再逐个映射到目标参数，名称可以不同
+    paramsKey = getWidgetParams(props.widgetIndex)
   } else {
     const widgetConfigTemp = getOneConfigByCode(currentWidget.code)
     if (!widgetConfigTemp) return
@@ -187,22 +199,11 @@ const initFormDynamicData = () => {
   }
 }
 
+/** 切换或清空被联动的组件：原来选的目标参数属于上一个组件，全部清掉重选 */
 const handleChange = () => {
-  // 判断当前源联动组件是否是按钮
-  const currentWidget = props.layerWidget[props.widgetIndex]
-  if (currentWidget && 'widget-button' === currentWidget.code) {
-    // 根据目标组件的参数个数来确定按钮组件的参数个数
-    linkageForm.value.paramsConfig = [] // 每次切换都置空
-    const paramKeys = Object.keys(
-      props.widgetParamsConfig[targetIndex.value].dynamicData.contextData
-    )
-    paramKeys.forEach((param) => {
-      linkageForm.value.paramsConfig.push({
-        originKey: param,
-        targetKey: ''
-      })
-    })
-  }
+  linkageForm.value.paramsConfig.forEach((item) => {
+    item.targetKey = ''
+  })
 }
 
 /** 弹出框关闭 */
@@ -234,6 +235,11 @@ const handleDeleteClick = (index) => {
 
 /** 确定 */
 const handleSaveClick = () => {
+  // 被联动的组件必选：清空后为 undefined，保存会留下无效行（列表、查看器按它解析目标），这里拦住，原联动列表不变
+  if (!linkageForm.value.widgetValue) {
+    message.warning('请选择被联动的组件')
+    return
+  }
   const obj = JSON.parse(JSON.stringify(linkageForm.value))
   if (isAddFlag.value) {
     // 新增

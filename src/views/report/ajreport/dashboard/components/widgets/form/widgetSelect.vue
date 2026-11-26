@@ -63,29 +63,51 @@ const styleObj = computed(() => ({
 
 const placeholder = computed(() => optionsSetup.value.select_text)
 
-/** 选中后向联动目标发送所选的选项 */
-const change = (_val, item) => {
-  emitLinkage(item) // 联动-源组件逻辑
+/** 清空时发给联动目标的空值（下拉框发送的键为 label、value） */
+const EMPTY_LINKAGE_MESSAGE = { label: '', value: '' }
+
+/** 选中后向联动目标发送所选的选项；清空时发送空值，下游（含收条件的按钮）同步清掉 */
+const change = (val, item) => {
+  const cleared = val === undefined || val === null || val === ''
+  emitLinkage(cleared ? EMPTY_LINKAGE_MESSAGE : item) // 联动-源组件逻辑
 }
 
-/** 联动目标：按源组件传来的参数重新取选项 */
+// 联动收到的取数参数，只保存在本组件运行时：不写回 props，避免触发配置 watch 再取一次数；
+// 之后配置变化、定时刷新取数时继续叠加最新的联动条件
+const linkageContextData: Record<string, any> = {}
+
+/** 取数参数：配置的 dynamicData，contextData 叠加联动收到的值（只覆盖已有的键） */
+const getDynamicData = () => {
+  const dynamicData = optionsData.value.dynamicData
+  if (!dynamicData) return dynamicData
+  const contextData = { ...dynamicData.contextData }
+  Object.keys(linkageContextData).forEach((key) => {
+    if (key in contextData) {
+      contextData[key] = linkageContextData[key]
+    }
+  })
+  return { ...dynamicData, contextData }
+}
+
+/** 联动目标：按源组件传来的参数重新取选项，并清空已选的值 */
 function setOptionsData(e, paramsConfig) {
   const data = optionsData.value
   if (data.dataType === 'staticData') return
-  data.dynamicData = data.dynamicData || {}
-  const myDynamicData = data.dynamicData
-  myDynamicData.contextData = myDynamicData.contextData || {}
   if (e && paramsConfig) {
-    const keyArr = Object.keys(myDynamicData.contextData)
     paramsConfig.forEach((conf) => {
-      if (keyArr.includes(conf.targetKey)) {
-        myDynamicData.contextData[conf.targetKey] = e[conf.originKey]
+      if (conf.targetKey) {
+        linkageContextData[conf.targetKey] = e[conf.originKey]
       }
     })
   }
   stopRefresh()
-  selectValue.value = '' // 选项换了，原来选中的值不再有效
-  dynamicDataFn(myDynamicData, data.refreshTime)
+  // 选项换了，原来选中的值不再有效；之前有选中值时同时通知下游清空
+  const hadValue = selectValue.value !== '' && selectValue.value != null
+  selectValue.value = ''
+  if (hadValue) {
+    emitLinkage(EMPTY_LINKAGE_MESSAGE)
+  }
+  dynamicDataFn(getDynamicData(), data.refreshTime)
 }
 
 /** 按配置取默认值、展示方式和选项 */
@@ -95,7 +117,7 @@ const setOptions = () => {
   if (optionsData.value.dataType === 'staticData') {
     options.value = optionsData.value.staticData
   } else {
-    dynamicDataFn(optionsData.value.dynamicData, optionsData.value.refreshTime)
+    dynamicDataFn(getDynamicData(), optionsData.value.refreshTime)
   }
 }
 

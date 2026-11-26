@@ -37,7 +37,7 @@ import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/compon
 defineOptions({ name: 'WidgetButton' })
 
 const props = defineProps(widgetProps)
-const { optionsData, emitLinkage, registerLinkageTarget, objToOne } = useWidget(props, {
+const { emitLinkage, registerLinkageTarget, objToOne } = useWidget(props, {
   setOptionsData,
   setFormData
 })
@@ -69,40 +69,38 @@ const styleColor = computed(() => ({
         : 'block'
 }))
 
-/** 被配成联动目标时，登记要提交的参数（初始为空，即必填） */
+/** 被配成联动目标时，登记要提交的参数（初始为空，即必填）；没选按钮参数的映射行不登记 */
 function setFormData(paramConfig) {
   paramConfig.forEach((item) => {
-    formData[item.targetKey] = ''
+    if (item.targetKey) {
+      formData[item.targetKey] = ''
+    }
   })
 }
 
+/** 条件是否缺失：null、undefined、空串算缺失，0、false 是有效值 */
+const isMissing = (value) => value === null || value === undefined || value === ''
+
 /** 点击：参数都填了才向联动目标发送整个表单 */
 const click = () => {
-  const needInputAll = Object.keys(formData).some(
-    (key) => formData[key] === null || formData[key] === ''
-  )
-  if (needInputAll) {
+  if (Object.keys(formData).some((key) => isMissing(formData[key]))) {
     message.error('请填写所有必填字段')
     return
   }
-  emitLinkage(formData) // 联动-源组件逻辑
+  // 发送当前表单的副本；目标按各自的参数映射（按钮参数 → 目标参数）取值
+  emitLinkage({ ...formData }) // 联动-源组件逻辑
 }
 
-/** 联动目标：把源组件传来的参数记到取数参数和表单里 */
+/**
+ * 联动目标：把源组件传来的值记到表单里（按钮参数）。只存在本组件，不写回 props；
+ * 源组件清空时传来空值或 undefined，表单同步清空，点击时拦住
+ */
 function setOptionsData(e, paramsConfig) {
-  const data = optionsData.value // 数据类型 静态 or 动态
-  // 联动接收者逻辑开始
-  data.dynamicData = data.dynamicData || {} // 兼容 dynamicData undefined
-  const myDynamicData = data.dynamicData
-  if (e && data.dataType !== 'staticData' && Object.keys(myDynamicData.contextData).length) {
-    const keyArr = Object.keys(myDynamicData.contextData)
-    paramsConfig.forEach((conf) => {
-      if (keyArr.includes(conf.targetKey)) {
-        myDynamicData.contextData[conf.targetKey] = e[conf.originKey]
-        formData[conf.targetKey] = e[conf.originKey] //把参数设置到FormData
-      }
-    })
-  }
+  paramsConfig.forEach((conf) => {
+    if (conf.targetKey) {
+      formData[conf.targetKey] = e ? e[conf.originKey] : undefined
+    }
+  })
   //这里，button按钮是要通过【按钮】联动触发其他组件，本身没有要展示的动态数据，所以无需执行 dynamicDataFn
 }
 

@@ -9,9 +9,11 @@
  *   shareToken：分享访问令牌；传了就不做权限检查，创建时调 setShareAccessToken，卸载时 clearShareAccessToken，
  *               取数改走匿名接口（见 components/core/data/shareAccess.ts）
  *   reportCode：大屏编码；不传时取路由参数 reportCode
+ * 查询参数（可选）：
+ *   ajDashboardFit=fill：宽、高分别缩放铺满窗口（可能拉伸）；不带时按宽度等比缩放。只控制本次查看，不保存
  !-->
 <template>
-  <div class="aj-dashboard-viewer wh-full text-center">
+  <div class="aj-dashboard-viewer wh-full text-center" :class="{ 'overflow-hidden': fill }">
     <el-result
       v-if="!hasPermission"
       class="w-full"
@@ -43,6 +45,10 @@ import {
   setComponentLinkage
 } from '@/views/report/ajreport/dashboard/components/core/linkage/linkageState'
 import { checkPermi } from '@/utils/permission'
+import {
+  AJ_DASHBOARD_FIT_FILL,
+  AJ_DASHBOARD_FIT_QUERY
+} from '@/views/report/ajreport/utils/constants'
 import '../components/styles/iconfont.scss'
 
 defineOptions({ name: 'AjDashboardViewer' })
@@ -64,6 +70,8 @@ const route = useRoute()
 const hasPermission = props.shareToken
   ? true
   : checkPermi(['report:aj:dashboard:query', 'report:aj:dashboard:design'])
+// 铺满：查询参数 ajDashboardFit=fill 时宽、高分别铺满窗口；默认按宽度等比缩放
+const fill = route.query[AJ_DASHBOARD_FIT_QUERY] === AJ_DASHBOARD_FIT_FILL
 const bigScreenStyle = ref<Record<string, any>>({})
 const dashboard = ref<Record<string, any>>({})
 const widgets = ref<any[]>([])
@@ -103,6 +111,9 @@ const getData = async () => {
     transform: `scale(${ratioEquipment}, ${ratioEquipment})`,
     'transform-origin': '0 0'
   }
+  if (fill) {
+    setScale()
+  }
 
   // 3. 联动配置：重新取数（定时刷新）时先清掉旧的；旧组件的联动监听随 renderKey 换新、旧组件卸载时各自移除
   resetLinkage()
@@ -141,10 +152,11 @@ const onWindowResize = () => {
   }, 500)
 }
 
-/** 宽度铺满窗口，高度按相同比例缩放（允许超出屏幕高度） */
+/** 宽度铺满窗口，高度按相同比例缩放（允许超出屏幕高度）；铺满时高度也单独铺满窗口 */
 const setScale = () => {
   const scale = window.innerWidth / dashboard.value.width
-  bigScreenStyle.value.transform = 'scale(' + scale + ',' + scale + ')'
+  const scaleY = fill ? window.innerHeight / dashboard.value.height : scale
+  bigScreenStyle.value.transform = 'scale(' + scale + ',' + scaleY + ')'
 }
 
 // 匿名分享：取数前切到令牌接口

@@ -33,7 +33,14 @@
             class="w-full flex flex-wrap items-center justify-center"
             :style="[bodyTableStyle, bodyTable(row.index), tableFiledWidth(idx), tableRowHeight()]"
           >
-            {{ row.item[itemChild.key] }}
+            <!-- 显示方式为 HTML 且值是字符串时按净化后的 HTML 渲染，其余同原来按文本显示；
+                 HTML 限制在单元格宽高内，换行多时超出部分隐藏，不盖住下一行 -->
+            <span
+              v-if="isHtmlColumn(itemChild) && typeof row.item[itemChild.key] === 'string'"
+              v-table-html="row.item[itemChild.key]"
+              class="max-h-full max-w-full overflow-hidden"
+            ></span>
+            <template v-else>{{ row.item[itemChild.key] }}</template>
           </div>
         </li>
       </template>
@@ -103,6 +110,7 @@
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import RollList from './RollList.vue'
 import { buildXlsxBlob } from './xlsxWriter'
+import { escapeCsvFormula, isHtmlColumn, toTableHtmlText, vTableHtml } from './tableHtml'
 
 defineOptions({ name: 'widgetTable' })
 
@@ -351,10 +359,13 @@ const doExportExcel = () => {
   try {
     // 准备数据：表头和内容
     const tableHeaders = header.value.map((header) => header.name)
-    const tableKeys = header.value.map((header) => header.key)
 
-    // 二维行数据，按列顺序从列表数据映射
-    const rows = list.value.map((row) => tableKeys.map((key) => row[key]))
+    // 二维行数据，按列顺序从列表数据映射；HTML 列导出净化后的可见文字（br 为换行），其余列原值
+    const rows = list.value.map((row) =>
+      header.value.map((column) =>
+        isHtmlColumn(column) ? toTableHtmlText(row[column.key]) : row[column.key]
+      )
+    )
 
     // 列宽：标题和内容的最大长度 + 2，最大 50 个字符
     const colWidths = tableHeaders.map((header, index) => {
@@ -395,7 +406,6 @@ const doExportExcel = () => {
 const doExportCSV = () => {
   // 准备表头和数据
   const tableHeaders = header.value.map((header) => header.name)
-  const tableKeys = header.value.map((header) => header.key)
 
   // 创建CSV内容
   let csvContent = '\uFEFF' // 添加BOM标记以支持中文
@@ -405,8 +415,14 @@ const doExportCSV = () => {
 
   // 添加数据行
   list.value.forEach((row) => {
-    const rowValues = tableKeys.map((key) => {
-      const value = row[key] !== undefined && row[key] !== null ? row[key] : ''
+    const rowValues = header.value.map((column) => {
+      // HTML 列：取净化后的可见文字，防公式误识别后固定加引号作为一个字段（文字可能以 br 转成的换行开头）
+      const cell = isHtmlColumn(column) ? toTableHtmlText(row[column.key]) : row[column.key]
+      if (isHtmlColumn(column) && typeof cell === 'string') {
+        return `"${escapeCsvFormula(cell).replace(/"/g, '""')}"`
+      }
+      // 其余列原值；HTML 列中不是字符串的值（空、数字、布尔）同样走原逻辑
+      const value = cell !== undefined && cell !== null ? cell : ''
       // 如果值包含逗号、引号或换行符，需要用引号包裹并转义内部引号
       if (
         typeof value === 'string' &&

@@ -12,10 +12,38 @@
         <i class="iconfont iconsave"></i>
       </el-tooltip>
     </span>
-    <span class="btn" @click="$emit('preview')">
-      <el-tooltip class="item" effect="dark" content="预览" placement="bottom">
-        <i class="iconfont iconyulan"></i>
-      </el-tooltip>
+    <!-- 预览：点图标按等比预览；下拉可选铺满预览（查看页带 ajDashboardFit=fill，不保存） -->
+    <span class="btn">
+      <ul class="nav">
+        <li>
+          <el-tooltip class="item" effect="dark" content="预览" placement="bottom">
+            <i class="iconfont iconyulan" @click="$emit('preview')"></i>
+          </el-tooltip>
+          <Icon class="btn-arrow-icon" icon="ep:arrow-down" :size="10" />
+          <ul>
+            <li>
+              <el-tooltip
+                class="item"
+                effect="dark"
+                content="宽度铺满窗口，高度等比缩放"
+                placement="right"
+              >
+                <div @click="$emit('preview')">等比预览</div>
+              </el-tooltip>
+            </li>
+            <li>
+              <el-tooltip
+                class="item"
+                effect="dark"
+                content="宽、高分别铺满窗口，可能拉伸"
+                placement="right"
+              >
+                <div @click="$emit('preview', true)">铺满预览</div>
+              </el-tooltip>
+            </li>
+          </ul>
+        </li>
+      </ul>
     </span>
 
     <span class="btn" @click="$emit('undo')">

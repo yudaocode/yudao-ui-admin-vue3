@@ -94,6 +94,13 @@ export const AJ_REPORT_TYPE = { DASHBOARD: 'screen', EXCEL: 'excel' } as const
  */
 export const AJ_DASHBOARD_EXPORT_TYPE = { STATIC: 0, DYNAMIC: 1, WITH_DATA_SET: 2 } as const
 
+/**
+ * 大屏查看器的缩放方式：查询参数 ajDashboardFit=fill 时宽、高分别缩放铺满窗口（可能拉伸），不带时按宽度等比缩放。
+ * 只控制本次查看、不保存；ajDashboardFit 不并入组件取数参数，业务自己的 fit 等参数照常并入
+ */
+export const AJ_DASHBOARD_FIT_QUERY = 'ajDashboardFit'
+export const AJ_DASHBOARD_FIT_FILL = 'fill'
+
 /** Excel 报表导出类型，取值同源 ExportTypeEnum */
 export const AJ_EXCEL_EXPORT_TYPE = {
   EXCEL: 'gaea_template_excel',

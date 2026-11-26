@@ -70,12 +70,13 @@ export const saveDashboard = async (data: AjDashboardObjectVO) => {
   return await request.post<number>({ url: '/report/aj/dashboard/save', data })
 }
 
-// 组件取数
-export const getDashboardData = async (data: AjDashboardChartReqVO) => {
+// 组件取数；silent 为 true 时失败不由宿主提示，由调用方提示
+export const getDashboardData = async (data: AjDashboardChartReqVO, silent = false) => {
   return await request.post<AjDashboardDataRespVO>({
     url: '/report/aj/dashboard/get-data',
     data,
-    timeout: AJ_DATA_REQUEST_TIMEOUT
+    timeout: AJ_DATA_REQUEST_TIMEOUT,
+    silent
   })
 }
 

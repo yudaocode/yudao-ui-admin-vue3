@@ -7,7 +7,11 @@ import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import * as DashboardApi from '@/api/report/ajreport/dashboard'
 import { getToolByCode } from '@/views/report/ajreport/dashboard/designer/tools/index'
-import { AJ_DASHBOARD_EXPORT_TYPE } from '@/views/report/ajreport/utils/constants'
+import {
+  AJ_DASHBOARD_EXPORT_TYPE,
+  AJ_DASHBOARD_FIT_FILL,
+  AJ_DASHBOARD_FIT_QUERY
+} from '@/views/report/ajreport/utils/constants'
 
 /**
  * 设计器的取数和持久化：打开时取大屏详情并按 name 把保存的值填回组件配置，保存、预览、导出 ZIP、导入 ZIP。
@@ -162,11 +166,15 @@ export const usePersist = (ctx: {
     }
   }
 
-  /** 预览：新窗口打开后台预览页 */
-  const viewScreen = () => {
+  /**
+   * 预览：新窗口打开后台预览页
+   *
+   * @param fill 是否铺满窗口（查看页带 ajDashboardFit=fill）；默认按宽度等比缩放
+   */
+  const viewScreen = (fill?: boolean) => {
     const routeUrl = router.resolve({
       path: '/report/aj/dashboard/viewer',
-      query: { reportCode }
+      query: fill ? { reportCode, [AJ_DASHBOARD_FIT_QUERY]: AJ_DASHBOARD_FIT_FILL } : { reportCode }
     })
     window.open(routeUrl.href, '_blank')
   }

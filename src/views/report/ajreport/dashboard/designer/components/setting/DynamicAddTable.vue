@@ -27,7 +27,7 @@
     </el-table>
 
     <el-dialog title="新增" v-model="dialogVisible" width="30%" :before-close="handleClose">
-      <el-form :model="rowFormData" label-width="50px" @submit.prevent>
+      <el-form :model="rowFormData" label-width="80px" @submit.prevent>
         <el-form-item label="名称:">
           <el-input v-model.trim="rowFormData['name']" placeholder="请输入名称" size="small" />
         </el-form-item>
@@ -36,6 +36,17 @@
         </el-form-item>
         <el-form-item label="宽度:">
           <el-input v-model.trim="rowFormData['width']" placeholder="请输入宽度" size="small" />
+        </el-form-item>
+        <!-- HTML 只保留加粗、斜体、换行，其余标签、属性在渲染和导出时去掉（见 tableHtml.ts） -->
+        <el-form-item label="显示方式:">
+          <el-select v-model="rowFormData['displayType']" size="small">
+            <el-option
+              v-for="option in AJ_TABLE_COLUMN_DISPLAY_TYPE_OPTIONS"
+              :key="option.value"
+              :label="option.label"
+              :value="option.value"
+            />
+          </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -49,6 +60,10 @@
 </template>
 <script lang="ts" setup>
 import { cloneDeep } from 'lodash-es'
+import {
+  AJ_TABLE_COLUMN_DISPLAY_TYPE,
+  AJ_TABLE_COLUMN_DISPLAY_TYPE_OPTIONS
+} from '@/views/report/ajreport/dashboard/components/widgets/texts/tableHtml'
 
 const props = defineProps({
   formData: Array as PropType<any[]>
@@ -72,15 +87,15 @@ const emitFormData = () => {
 
 /** 新增 */
 const handleAddClick = () => {
-  rowFormData.value = {}
+  rowFormData.value = { displayType: AJ_TABLE_COLUMN_DISPLAY_TYPE.TEXT }
   flag.value = true
   dialogVisible.value = true
 }
 
-/** 编辑 */
+/** 编辑：原有的列没有显示方式字段，按纯文本显示在下拉里 */
 const handleEditorClick = (index, row) => {
   flag.value = false
-  rowFormData.value = cloneDeep(row)
+  rowFormData.value = { displayType: AJ_TABLE_COLUMN_DISPLAY_TYPE.TEXT, ...cloneDeep(row) }
   indexEditor.value = index
   dialogVisible.value = true
 }
