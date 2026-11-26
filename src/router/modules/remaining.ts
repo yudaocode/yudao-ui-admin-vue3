@@ -992,9 +992,9 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       },
       {
-        path: 'knowledge/segment',
-        component: () => import('@/views/ai/knowledge/segment/index.vue'),
-        name: 'AiKnowledgeSegment',
+        path: 'knowledge/chunk',
+        component: () => import('@/views/ai/knowledge/chunk/index.vue'),
+        name: 'AiKnowledgeChunk',
         meta: {
           title: '知识库分段',
           icon: 'ep:tickets',
@@ -1028,17 +1028,61 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       },
       {
-        path: 'console/skill/file/:skillId',
+        path: 'skill/file/:skillId',
         component: () => import('@/views/ai/skill/file/index.vue'),
         name: 'AiSkillFile',
         meta: {
           title: '技能文件',
           noCache: true,
           hidden: true,
-          activeMenu: '/ai/console/skill'
+          activeMenu: '/ai/skill'
         }
       },
       // 市场：独立隐藏路由，入口为个人列表、创作页的右上按钮；页内不放返回按钮，activeMenu 指向实际入口菜单
+      {
+        path: 'agent/market',
+        component: () => import('@/views/ai/agent/market/index.vue'),
+        name: 'AiAgentMarket',
+        meta: {
+          title: 'Agent 市场',
+          noCache: true,
+          hidden: true,
+          activeMenu: '/ai/agent'
+        }
+      },
+      {
+        path: 'skill/market',
+        component: () => import('@/views/ai/skill/market/index.vue'),
+        name: 'AiSkillMarket',
+        meta: {
+          title: 'Skills 市场',
+          noCache: true,
+          hidden: true,
+          activeMenu: '/ai/skill'
+        }
+      },
+      {
+        path: 'mcp/market',
+        component: () => import('@/views/ai/mcp/market/index.vue'),
+        name: 'AiMcpMarket',
+        meta: {
+          title: 'MCP 市场',
+          noCache: true,
+          hidden: true,
+          activeMenu: '/ai/mcp'
+        }
+      },
+      {
+        path: 'knowledge/market',
+        component: () => import('@/views/ai/knowledge/market/index.vue'),
+        name: 'AiKnowledgeMarket',
+        meta: {
+          title: '知识库市场',
+          noCache: true,
+          hidden: true,
+          activeMenu: '/ai/knowledge'
+        }
+      },
       {
         path: 'image/market',
         component: () => import('@/views/ai/creation/image/market/index.vue'),
@@ -1106,63 +1150,6 @@ const remainingRouter: AppRouteRecordRaw[] = [
           hidden: true,
           canTo: true,
           activeMenu: '/ai/creation/drama'
-        }
-      }
-    ]
-  },
-  {
-    path: '/ai1',
-    component: Layout,
-    name: 'Ai1Center',
-    meta: {
-      hidden: true
-    },
-    children: [
-      {
-        path: 'provider/model/:providerId',
-        component: () => import('@/views/ai1/model/index.vue'),
-        name: 'Ai1ProviderModel',
-        meta: {
-          title: '模型管理',
-          noCache: true,
-          hidden: true,
-          activeMenu: '/ai1/provider'
-        }
-      },
-      {
-        path: 'knowledge/document/:knowledgeBaseId',
-        component: () => import('@/views/ai1/knowledge/document/index.vue'),
-        name: 'Ai1KnowledgeDocument',
-        meta: {
-          title: '知识库文档',
-          noCache: true,
-          hidden: true,
-          activeMenu: '/ai1/knowledge'
-        }
-      },
-      {
-        path: 'skill/file/:skillId',
-        component: () => import('@/views/ai1/skill/file/index.vue'),
-        name: 'Ai1SkillFile',
-        meta: {
-          title: 'SKILL 内容',
-          noCache: true,
-          hidden: true,
-          activeMenu: '/ai1/skill'
-        }
-      },
-      {
-        path: 'agent/session/:agentId',
-        redirect: (to) => ({
-          path: '/ai1/conversation/session',
-          query: { agentId: to.params.agentId }
-        }),
-        name: 'Ai1AgentSession',
-        meta: {
-          title: '会话记录',
-          noCache: true,
-          hidden: true,
-          activeMenu: '/ai1/agent'
         }
       }
     ]

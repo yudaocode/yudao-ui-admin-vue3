@@ -59,15 +59,6 @@ export const AiAsrStatusEnum = {
 }
 
 /**
- * AI 聊天消息类型的枚举
- */
-export const AiChatMessageTypeEnum = {
-  USER: 'user', // 用户
-  ASSISTANT: 'assistant', // 助手
-  SYSTEM: 'system' // 系统
-}
-
-/**
  * AI 模型输入模态的枚举
  */
 export const AiModelInputModalityEnum = {

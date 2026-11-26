@@ -37,6 +37,18 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="Agent" prop="agentId">
+        <AgentSelect v-model="queryParams.agentId" clearable class="!w-240px" />
+      </el-form-item>
+      <el-form-item label="会话编号" prop="sessionId">
+        <el-input
+          v-model="queryParams.sessionId"
+          placeholder="请输入会话编号"
+          clearable
+          @keyup.enter="handleQuery"
+          class="!w-240px"
+        />
+      </el-form-item>
       <el-form-item label="模型平台" prop="platform">
         <el-select
           v-model="queryParams.platform"
@@ -122,6 +134,8 @@
         </template>
       </el-table-column>
       <el-table-column label="业务编号" align="center" prop="bizId" width="100" />
+      <el-table-column label="Agent 编号" align="center" prop="agentId" width="100" />
+      <el-table-column label="会话编号" align="center" prop="sessionId" width="100" />
       <el-table-column label="平台" align="center" prop="platform" width="110">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="scope.row.platform" />
@@ -183,7 +197,8 @@ import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { RequestLogApi, RequestLogVO } from '@/api/ai/requestlog'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import ModelSelect from '@/views/ai/model/model/components/ModelSelect.vue'
+import ModelSelect from '@/views/ai/model/components/ModelSelect.vue'
+import AgentSelect from '@/views/ai/agent/components/AgentSelect.vue'
 import { AiModelTypeEnum } from '@/views/ai/utils/constants'
 import { formatTokenCount } from '@/views/ai/utils/format'
 import RequestLogDetail from './RequestLogDetail.vue'
@@ -201,6 +216,8 @@ const queryParams = reactive({
   requestId: undefined,
   userId: undefined,
   bizType: undefined,
+  agentId: undefined,
+  sessionId: undefined,
   platform: undefined,
   modelId: undefined,
   model: undefined,
