@@ -8,7 +8,7 @@ export interface AjDataSourceVO {
   name: string
   description?: string
   type: string // 数据源类型，取值见 type-list 的 type，创建后不可改
-  config?: string // 连接配置 JSON 字符串，键名即 type-list 里字段的 name；库里直接以 JSON 原文存储；响应里 password 一律为空串（修改时重新输入，同 infra 数据源），header、body 原样返回，分页不返回
+  config?: string // 连接配置 JSON 字符串，键名即 type-list 里字段的 name；库里直接以 JSON 原文存储；响应里 password 一律为空串（修改时重新输入，同 infra 数据源），header、body 原样返回；HTTP 数据源第三方鉴权 auth 的 header、body 同 password 为空串、修改时重新输入；分页不返回
   status?: number // 状态，参见 CommonStatusEnum 枚举：0 开启；1 关闭
   createTime?: Date
   updateTime?: Date

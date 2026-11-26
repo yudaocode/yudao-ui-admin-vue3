@@ -103,6 +103,11 @@ const dictData: Record<string, DictItem[]> = {
     { id: "src", text: "视频地址", extend: null },
     { id: "name", text: "视频名称", extend: null },
   ],
+  NOTIFICATION_PROPERTIES: [
+    { id: "title", text: "标题", extend: null },
+    { id: "message", text: "内容", extend: null },
+    { id: "type", text: "类型", extend: null },
+  ],
 }
 
 export default dictData

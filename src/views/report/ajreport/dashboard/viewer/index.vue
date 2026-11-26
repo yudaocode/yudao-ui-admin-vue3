@@ -24,7 +24,7 @@
     <div v-else :style="bigScreenStyle">
       <Widget
         v-for="(widget, index) in widgets"
-        :key="renderKey + '-' + index"
+        :key="getWidgetKey(widget, index)"
         v-model:value="widget.value"
         :index="index"
         :type="widget.type"
@@ -77,16 +77,28 @@ const dashboard = ref<Record<string, any>>({})
 const widgets = ref<any[]>([])
 const renderKey = ref(0) // 定时刷新时递增，让组件重新创建、重新取数
 
+/** 大屏编码：属性优先，否则取路由参数 */
+const getReportCode = () => props.reportCode || (route.query.reportCode as string)
+
+/**
+ * 组件的 key：定时刷新时 renderKey 递增，组件整体重建、重新取数。
+ * 通知组件（有组件编号时）按当前大屏 + 组件编号保持实例，刷新时只更新数据，已弹出的通知不重复弹出；
+ * 切换大屏、离开页面时照常卸载、清理
+ */
+const getWidgetKey = (widget: Record<string, any>, index: number) =>
+  widget.type === 'widget-notification' && widget.value?.widgetId
+    ? `notification-${getReportCode()}-${widget.value.widgetId}`
+    : `${renderKey.value}-${index}`
+
 let refreshTimer: ReturnType<typeof setTimeout> | null = null // 定时刷新
 let resizeTimer: ReturnType<typeof setTimeout> | null = null // 窗口缩放防抖
 
 /** 取大屏详情并渲染；设置了刷新间隔时，到点再取一次 */
 const getData = async () => {
   // 1. 取大屏详情：匿名分享走令牌接口，后台预览按 reportCode 取
-  const reportCode = props.reportCode || (route.query.reportCode as string)
   let data
   try {
-    data = await getDashboard(reportCode)
+    data = await getDashboard(getReportCode())
   } catch {
     // 失败时宿主请求封装已提示，匿名分享由分享页处理；页面停在原状态
     return

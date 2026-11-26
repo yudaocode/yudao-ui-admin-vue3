@@ -20,6 +20,7 @@ import { widgetVideoMonitor } from './configure/texts/widget-videoMonitor'
 import { widgetTable } from './configure/texts/widget-table'
 import { widgetIframe } from './configure/texts/widget-iframe'
 import { widgetCalendar } from './configure/texts/widget-calendar'
+import { widgetNotification } from './configure/texts/widget-notification'
 import { widgetBarchart } from './configure/barCharts/widget-barchart'
 import { widgetGradientBarchart } from './configure/barCharts/widget-gradient-barchart'
 import { widgetLinechart } from './configure/lineCharts/widget-linechart'
@@ -75,6 +76,7 @@ export const widgetDefinitions: WidgetTool[] = [
   widgetTable,
   widgetIframe,
   widgetCalendar,
+  widgetNotification,
   widgetBarchart,
   widgetGradientBarchart,
   widgetLinechart,
