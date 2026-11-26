@@ -1,33 +1,44 @@
 <!-- AI 视频：视频市场，独立隐藏路由；经浏览器后退或侧边菜单返回 -->
 <template>
   <ContentWrap>
-    <div class="mb-14px flex items-center justify-end gap-8px">
-      <el-select
-        v-model="queryParams.type"
-        placeholder="全部类型"
-        clearable
-        class="!w-130px"
-        @change="handleQuery"
-      >
-        <el-option
-          v-for="dict in getIntDictOptions(DICT_TYPE.AI_VIDEO_TYPE)"
-          :key="dict.value"
-          :label="dict.label"
-          :value="dict.value"
+    <!-- 搜索工作栏 -->
+    <el-form
+      class="-mb-15px"
+      :model="queryParams"
+      ref="queryFormRef"
+      :inline="true"
+      label-width="68px"
+    >
+      <el-form-item label="提示词" prop="prompt">
+        <el-input
+          v-model="queryParams.prompt"
+          placeholder="请输入提示词"
+          clearable
+          @keyup.enter="handleQuery"
+          class="!w-240px"
         />
-      </el-select>
-      <el-input
-        v-model="queryParams.prompt"
-        placeholder="搜索提示词"
-        clearable
-        class="!w-200px"
-        @keyup.enter="handleQuery"
-        @clear="handleQuery"
-      >
-        <template #prefix><Icon icon="ep:search" /></template>
-      </el-input>
-    </div>
+      </el-form-item>
+      <el-form-item label="类型" prop="type">
+        <el-select v-model="queryParams.type" placeholder="请选择类型" clearable class="!w-240px">
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.AI_VIDEO_TYPE)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+      </el-form-item>
+    </el-form>
+  </ContentWrap>
+
+  <!-- 列表 -->
+  <ContentWrap>
     <VideoList square :list="list" :loading="loading" @detail="openDetail" @same="handleSame" />
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
@@ -52,7 +63,7 @@ defineOptions({ name: 'AiVideoMarket' })
 
 const { push } = useRouter() // 路由
 
-const loading = ref(false) // 列表的加载中
+const loading = ref(true) // 列表的加载中
 const list = ref<VideoVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
@@ -61,6 +72,7 @@ const queryParams = reactive({
   type: undefined as number | undefined,
   prompt: undefined as string | undefined
 })
+const queryFormRef = ref() // 搜索的表单
 const detailRef = ref() // 详情弹窗
 
 /** 查询列表 */
@@ -79,6 +91,12 @@ const getList = async () => {
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value.resetFields()
+  handleQuery()
 }
 
 /** 详情 */

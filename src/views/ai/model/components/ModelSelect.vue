@@ -2,8 +2,15 @@
 <template>
   <el-select v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" filterable>
     <template v-if="selectedModel" #prefix>
-      <el-avatar :size="18" shape="square" :src="selectedModel.iconUrl || undefined">
-        <Icon icon="ep:cpu" :size="12" />
+      <!-- 模型图标多为透明底 SVG：去掉 el-avatar 默认灰底，contain 不裁切；缺图时 CPU 用主题色 -->
+      <el-avatar
+        :size="18"
+        shape="square"
+        fit="contain"
+        :src="selectedModel.iconUrl || undefined"
+        class="flex-shrink-0 !bg-transparent !text-[var(--el-color-primary)]"
+      >
+        <Icon icon="ep:cpu" :size="14" />
       </el-avatar>
     </template>
     <!-- 带简介的选项为两行，放开默认的单行高度 -->
@@ -15,8 +22,14 @@
       class="!h-auto !min-h-34px !py-4px"
     >
       <div class="flex items-center gap-8px overflow-hidden">
-        <el-avatar :size="24" shape="square" :src="item.iconUrl || undefined" class="flex-shrink-0">
-          <Icon icon="ep:cpu" :size="14" />
+        <el-avatar
+          :size="24"
+          shape="square"
+          fit="contain"
+          :src="item.iconUrl || undefined"
+          class="flex-shrink-0 !bg-transparent !text-[var(--el-color-primary)]"
+        >
+          <Icon icon="ep:cpu" :size="18" />
         </el-avatar>
         <div class="min-w-0 flex-1 overflow-hidden">
           <div class="truncate leading-18px">{{ item.name }}</div>

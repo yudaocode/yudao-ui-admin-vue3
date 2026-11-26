@@ -38,43 +38,20 @@
           :xl="6"
           class="mb-16px"
         >
-          <el-card shadow="hover" class="h-full">
-            <template #header>
-              <div class="flex items-center justify-between">
-                <span class="truncate font-600">{{ item.name }}</span>
-                <el-tag size="small" type="info">{{ transportLabel(item.transport) }}</el-tag>
-              </div>
-            </template>
-            <div class="h-44px overflow-hidden text-13px text-[var(--el-text-color-regular)]">
-              {{ item.description || '暂无描述' }}
-            </div>
-            <div class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
-              工具（{{ item.snapshotTools?.length ?? 0 }}）
-            </div>
-            <div class="mt-4px min-h-52px">
-              <template v-if="item.snapshotTools?.length">
-                <el-tooltip
-                  v-for="tool in item.snapshotTools.slice(0, 6)"
-                  :key="tool.name"
-                  :content="tool.description || tool.title || tool.name"
-                  placement="top"
-                >
-                  <el-tag size="small" class="mb-4px mr-4px">{{ tool.name }}</el-tag>
-                </el-tooltip>
-                <el-tag v-if="item.snapshotTools.length > 6" size="small" type="info">
-                  +{{ item.snapshotTools.length - 6 }}
-                </el-tag>
-              </template>
-              <span v-else class="text-12px text-[var(--el-text-color-placeholder)]">
-                暂无可用工具
+          <!-- Tool 只展示数量，完整列表经「查看 Tool」弹窗 -->
+          <MarketCard :title="item.name" :description="item.description" icon="ep:connection">
+            <template #meta>
+              <el-tag size="small" type="info">{{ transportLabel(item.transport) }}</el-tag>
+              <span class="flex items-center gap-2px">
+                <Icon icon="ep:tools" :size="12" /> {{ item.snapshotTools?.length ?? 0 }} 个 Tool
               </span>
-            </div>
-            <div class="mt-8px text-right">
-              <el-button type="primary" plain size="small" @click="openDetail(item)">
-                查看工具
+            </template>
+            <template #actions>
+              <el-button type="primary" link @click="openDetail(item)">
+                <Icon icon="ep:view" class="mr-4px" /> 查看 Tool
               </el-button>
-            </div>
-          </el-card>
+            </template>
+          </MarketCard>
         </el-col>
       </el-row>
     </div>
@@ -88,8 +65,8 @@
     />
   </ContentWrap>
 
-  <!-- 工具详情弹窗 -->
-  <Dialog :title="detail?.name || 'MCP 工具'" v-model="detailVisible" width="720px">
+  <!-- Tool 详情弹窗 -->
+  <Dialog :title="detail?.name || 'MCP Tool'" v-model="detailVisible" width="720px">
     <McpToolTable :tools="detail?.snapshotTools" :max-height="420" />
     <template #footer>
       <el-button @click="detailVisible = false">关 闭</el-button>
@@ -101,6 +78,7 @@
 import { McpApi, Mcp } from '@/api/ai/mcp'
 import { AiMcpTransportOptions } from '@/views/ai/utils/constants'
 import McpToolTable from '../components/McpToolTable.vue'
+import MarketCard from '@/views/ai/components/MarketCard.vue'
 
 /** AI MCP 市场 */
 defineOptions({ name: 'AiMcpMarket' })
@@ -143,7 +121,7 @@ const resetQuery = () => {
   handleQuery()
 }
 
-/** 查看工具 */
+/** 查看 Tool */
 const detailVisible = ref(false)
 const detail = ref<Mcp>()
 const openDetail = (item: Mcp) => {

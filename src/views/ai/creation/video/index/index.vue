@@ -129,7 +129,7 @@ const openDetail = (item: VideoVO) => {
 /** 做同款：带回左侧表单 */
 const handleSame = async (item: VideoVO) => {
   await createPanelRef.value?.applySame(item)
-  message.success('已带入类型、模型与参数，请上传素材后生成')
+  message.success('已带入创作参数')
 }
 
 /**

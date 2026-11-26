@@ -1,22 +1,36 @@
 <!-- AI 音乐：音乐市场，独立隐藏路由；经浏览器后退或侧边菜单返回 -->
 <template>
   <div class="h-full flex flex-col overflow-hidden">
+    <ContentWrap class="flex-shrink-0">
+      <!-- 搜索工作栏 -->
+      <el-form
+        class="-mb-15px"
+        :model="queryParams"
+        ref="queryFormRef"
+        :inline="true"
+        label-width="68px"
+      >
+        <el-form-item label="名称" prop="title">
+          <el-input
+            v-model="queryParams.title"
+            placeholder="请输入名称"
+            clearable
+            @keyup.enter="handleQuery"
+            class="!w-240px"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
+          <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        </el-form-item>
+      </el-form>
+    </ContentWrap>
+
+    <!-- 列表：在卡片内滚动，底部播放器常驻 -->
     <ContentWrap
       class="min-h-0 flex-1"
       :body-style="{ height: '100%', display: 'flex', flexDirection: 'column' }"
     >
-      <div class="flex items-center justify-end pb-14px">
-        <el-input
-          v-model="queryParams.title"
-          placeholder="搜索名称"
-          clearable
-          class="!w-200px"
-          @keyup.enter="handleQuery"
-          @clear="handleQuery"
-        >
-          <template #prefix><Icon icon="ep:search" /></template>
-        </el-input>
-      </div>
       <div class="min-h-0 flex-1 overflow-y-auto pr-4px">
         <MusicList
           square
@@ -28,12 +42,15 @@
           @detail="openDetail"
         />
       </div>
-      <Pagination
-        :total="total"
-        v-model:page="queryParams.pageNo"
-        v-model:limit="queryParams.pageSize"
-        @pagination="getList"
-      />
+      <!-- 分页：不随列表滚动 -->
+      <div class="flex flex-shrink-0 justify-end">
+        <Pagination
+          :total="total"
+          v-model:page="queryParams.pageNo"
+          v-model:limit="queryParams.pageSize"
+          @pagination="getList"
+        />
+      </div>
     </ContentWrap>
 
     <!-- 底：播放器 -->
@@ -62,6 +79,7 @@ const loading = ref(false) // 列表的加载中
 const list = ref<MusicVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({ pageNo: 1, pageSize: 10, title: undefined as string | undefined })
+const queryFormRef = ref() // 搜索的表单
 
 /** 查询列表 */
 const getList = async () => {
@@ -79,6 +97,12 @@ const getList = async () => {
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value.resetFields()
+  handleQuery()
 }
 
 /** 播放：播放列表为当前页中已完成的作品 */
