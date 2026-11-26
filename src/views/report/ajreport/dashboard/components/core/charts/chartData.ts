@@ -351,15 +351,19 @@ function stackMoreShowFn(chartProperties: ChartProperties, data: ChartRow[]) {
   return analysisData;
 }
 
-/** 按字段值分组，返回分组后的行数组列表 */
+/**
+ * 按字段值分组，返回分组后的行数组列表。
+ * 分组顺序、相等判断与 lodash uniq 相同（按首次出现的顺序、SameValueZero），保证与 stackChartFn 的 yAxisList 一一对应；
+ * 不能用普通对象作分组表：10、2 这类整数键会按数值升序枚举，打乱首次出现的顺序，图例与数据列错配
+ */
 function groupRowsBy(array: ChartRow[], name: string) {
-  const groups: Record<string, ChartRow[]> = {}
+  const groups = new Map<unknown, ChartRow[]>()
   array.forEach(function (o) {
-    const group = JSON.stringify(o[name])
-    groups[group] = groups[group] || []
-    groups[group].push(o)
+    const group = o[name]
+    if (!groups.has(group)) {
+      groups.set(group, [])
+    }
+    groups.get(group)!.push(o)
   })
-  return Object.keys(groups).map(function (group) {
-    return groups[group]
-  })
+  return Array.from(groups.values())
 }

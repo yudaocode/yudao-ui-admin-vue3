@@ -261,6 +261,12 @@ const handlerRollFn = () => {
 
 /** 数据解析；也是联动目标收到消息时的处理 */
 function setOptionsData(e?, paramsConfig?) {
+  // 联动目标收到消息：只把联动值写进取数参数 contextData（即 props.value 里的真实参数），
+  // 由下方对 props.value 的深度监听统一重新取数，同一次变化只请求一次；值没有变化时不重新取数
+  if (e) {
+    mapLinkageParams(e, paramsConfig)
+    return
+  }
   stopRefresh() // 先停掉上一次的定时任务，避免重复刷新
   const dynamicData = mapLinkageParams(e, paramsConfig)
   const tableData = optionsData.value

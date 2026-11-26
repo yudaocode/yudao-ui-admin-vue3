@@ -87,7 +87,16 @@ const selectDataSet = async () => {
   }
   userNameList.value = data.dataSetParams || []
   sampleFields.value = data.sampleFields || []
-  chartProperties.value = {}
+  // 字段用途：新数据集里仍有的同名字段保留，没有的清理；下拉显示（params）与取数、保存用的 chartProperties 保持一致。
+  // 以 chartProperties 为准：显式清空的字段已从中删除，切换后仍为空
+  const properties = {}
+  sampleFields.value.forEach((field) => {
+    if (chartProperties.value[field]) {
+      properties[field] = chartProperties.value[field]
+    }
+  })
+  chartProperties.value = properties
+  params.value = { ...properties }
 }
 
 /** 点「刷新」：把数据集、参数和字段用途回传 */
@@ -150,14 +159,17 @@ const echoDynamicData = (val) => {
       }
     }
   }
+  // 字段用途的下拉按保存的 chartProperties 重建，不残留其他组件、其他数据集的选择
+  const nextParams = {}
   if (sampleFields.value.length > 0) {
     for (let i = 0; i < sampleFields.value.length; i++) {
       const item = sampleFields.value[i]
       if (properties.hasOwnProperty(item)) {
-        params.value[item] = properties[item]
+        nextParams[item] = properties[item]
       }
     }
   }
+  params.value = nextParams
 }
 
 watch(
