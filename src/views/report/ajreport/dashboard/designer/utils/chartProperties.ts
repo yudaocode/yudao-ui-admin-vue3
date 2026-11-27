@@ -112,6 +112,16 @@ const dictData: Record<string, DictItem[]> = {
     { id: "src", text: "视频地址", extend: null },
     { id: "name", text: "视频名称", extend: null },
   ],
+  // 桑基图、矩形树图：本项目补充，源字典没有
+  SANKEY_PROPERTIES: [
+    { id: "source", text: "源节点", extend: null },
+    { id: "target", text: "目标节点", extend: null },
+    { id: "value", text: "数值", extend: null },
+  ],
+  TREEMAP_PROPERTIES: [
+    { id: "path", text: "路径（/ 分隔各级）", extend: null },
+    { id: "value", text: "数值", extend: null },
+  ],
   NOTIFICATION_PROPERTIES: [
     { id: "title", text: "标题", extend: null },
     { id: "message", text: "内容", extend: null },

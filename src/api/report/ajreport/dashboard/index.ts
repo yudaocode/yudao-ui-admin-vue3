@@ -55,6 +55,9 @@ export interface AjDashboardChartReqVO {
 /** 取数结果：数据集返回的行数组，每行是 字段名 → 值 */
 export type AjDashboardDataRespVO = Record<string, any>[]
 
+/** 表格分页取数结果：当前页的行和满足条件的全部行数 */
+export type AjDashboardDataPageRespVO = PageResult<Record<string, any>>
+
 // ========== 管理端（需要登录） ==========
 
 // 获得大屏设计（预览、设计器共用）
@@ -74,6 +77,16 @@ export const saveDashboard = async (data: AjDashboardObjectVO) => {
 export const getDashboardData = async (data: AjDashboardChartReqVO, silent = false) => {
   return await request.post<AjDashboardDataRespVO>({
     url: '/report/aj/dashboard/get-data',
+    data,
+    timeout: AJ_DATA_REQUEST_TIMEOUT,
+    silent
+  })
+}
+
+// 表格分页取数：contextData 带 pageNo、pageSize，只支持表格；silent 同 getDashboardData
+export const getDashboardDataPage = async (data: AjDashboardChartReqVO, silent = false) => {
+  return await request.post<AjDashboardDataPageRespVO>({
+    url: '/report/aj/dashboard/get-data-page',
     data,
     timeout: AJ_DATA_REQUEST_TIMEOUT,
     silent

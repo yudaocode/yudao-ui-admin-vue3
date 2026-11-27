@@ -56,6 +56,8 @@ import widgetChinaMap from './map/widgetChinaMap.vue'
 import widgetGlobalMap from './map/widgetGlobalMap.vue'
 import widgetBarStackMoreShowChart from './bar/widgetBarStackMoreShowChart.vue'
 import widgetBarLineSingleChart from './barline/widgetBarLineSingleChart.vue'
+import widgetSankey from './flow/widgetSankey.vue'
+import widgetTreemap from './flow/widgetTreemap.vue'
 
 export default {
   widgetHref,
@@ -108,5 +110,7 @@ export default {
   widgetGlobalMap,
   widgetScatter,
   widgetBarStackMoreShowChart,
-  widgetBarLineSingleChart
+  widgetBarLineSingleChart,
+  widgetSankey,
+  widgetTreemap
 } satisfies Record<string, Component>

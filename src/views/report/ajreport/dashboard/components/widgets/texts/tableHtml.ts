@@ -1,5 +1,5 @@
 /**
- * 表格组件 widgetTable 的列「显示方式」：纯文本（缺省）或 HTML。
+ * 表格组件 widgetTable 的列「显示方式」：纯文本（缺省）、HTML 或图片（图片列见 TableImageCell.vue）。
  *
  * HTML 列只保留加粗、斜体和换行（strong、b、em、i、br），不保留任何属性（含 aria-*、data-*）；
  * 用 vue-dompurify-html 单独建的指令和净化配置，不影响宿主全局的 v-dompurify-html。
@@ -9,17 +9,22 @@ import type { DirectiveBinding, VNode } from 'vue'
 import { buildVueDompurifyHTMLDirective } from 'vue-dompurify-html'
 
 /** 列的显示方式，存在列配置 dynamicAddTable[].displayType；缺字段按纯文本 */
-export const AJ_TABLE_COLUMN_DISPLAY_TYPE = { TEXT: 'text', HTML: 'html' } as const
+export const AJ_TABLE_COLUMN_DISPLAY_TYPE = { TEXT: 'text', HTML: 'html', IMAGE: 'image' } as const
 
 /** 编辑列弹窗的「显示方式」选项 */
 export const AJ_TABLE_COLUMN_DISPLAY_TYPE_OPTIONS = [
   { label: '纯文本', value: AJ_TABLE_COLUMN_DISPLAY_TYPE.TEXT },
-  { label: 'HTML', value: AJ_TABLE_COLUMN_DISPLAY_TYPE.HTML }
+  { label: 'HTML', value: AJ_TABLE_COLUMN_DISPLAY_TYPE.HTML },
+  { label: '图片', value: AJ_TABLE_COLUMN_DISPLAY_TYPE.IMAGE }
 ]
 
 /** 是否按 HTML 显示：只认显式配置的 html，缺字段或其他值都按纯文本 */
 export const isHtmlColumn = (column?: { displayType?: string } | null) =>
   column?.displayType === AJ_TABLE_COLUMN_DISPLAY_TYPE.HTML
+
+/** 是否按图片显示：值是图片地址，导出时仍为原值 */
+export const isImageColumn = (column?: { displayType?: string } | null) =>
+  column?.displayType === AJ_TABLE_COLUMN_DISPLAY_TYPE.IMAGE
 
 /**
  * HTML 列的净化配置：只留 strong、b、em、i、br，去掉全部属性。

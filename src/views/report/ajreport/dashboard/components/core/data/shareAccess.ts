@@ -8,7 +8,11 @@ import { ElNotification } from 'element-plus'
 import { SilentRequestError } from '@/config/axios/service'
 import { getAccessToken, getTenantId, getVisitTenantId } from '@/utils/auth'
 import * as DashboardApi from '@/api/report/ajreport/dashboard'
-import { getShareDashboard, getShareDashboardData } from '@/api/report/ajreport/share/access'
+import {
+  getShareDashboard,
+  getShareDashboardData,
+  getShareDashboardDataPage
+} from '@/api/report/ajreport/share/access'
 import { AJ_SHARE_LINK_INVALID_CODE } from '@/views/report/ajreport/utils/constants'
 
 /** 匿名分享请求被服务端拒绝（令牌失效、分享撤销或过期）时的回调，参数为原请求错误 */
@@ -116,6 +120,24 @@ export function getDashboardData(data: DashboardApi.AjDashboardChartReqVO, repor
     return callShare(token, () => getShareDashboardData(token, data))
   }
   return DashboardApi.getDashboardData(data, true).catch((error) => {
+    notifyDataError(reportCode, error)
+    throw error
+  })
+}
+
+/**
+ * 获得表格的一页数据：contextData 带 pageNo、pageSize，返回当前页的行和全部行数；失败的提示同 getDashboardData
+ * @param reportCode 大屏编码，用于合并提示
+ */
+export function getDashboardDataPage(
+  data: DashboardApi.AjDashboardChartReqVO,
+  reportCode?: string
+) {
+  const token = shareAccessToken
+  if (token) {
+    return callShare(token, () => getShareDashboardDataPage(token, data))
+  }
+  return DashboardApi.getDashboardDataPage(data, true).catch((error) => {
     notifyDataError(reportCode, error)
     throw error
   })

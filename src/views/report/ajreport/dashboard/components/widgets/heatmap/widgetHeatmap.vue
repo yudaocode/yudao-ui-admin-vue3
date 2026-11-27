@@ -12,6 +12,7 @@
 </template>
 
 <script lang="ts" setup>
+import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/Echart'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
@@ -325,10 +326,15 @@ function setOptionsTooltip() {
       fontStyle: optionsSetup.tooltipFontStyle,
       fontFamily: optionsSetup.tooltipFontFamily
     },
+    // 格子的 x、y 是类目序号（见 toHeatmapCell），提示按序号取回类目名。
+    // ECharts 把返回的字符串当 HTML 显示，类目名、数值来自数据，按文字编码后再拼接，只有换行是标签
     formatter: function (params) {
       if (params.value.length > 1) {
+        const text = (value) => echarts.format.encodeHTML(String(value))
+        const xName = options.value.xAxis.data[params.data[0]]
+        const yName = options.value.yAxis.data[params.data[1]]
         return (
-          '坐标：' + params.data[0] + ',' + params.data[1] + '<br/>' + '数值：' + params.data[2]
+          '坐标：' + text(xName) + ',' + text(yName) + '<br/>' + '数值：' + text(params.data[2])
         )
       }
     }
@@ -385,26 +391,49 @@ function setUnique(arr) {
   return newArr
 }
 
-function staticDataFn(val) {
-  const data: any[] = []
-  let xAxisList: any[] = []
-  let yAxisList: any[] = []
-  for (const i in val) {
-    xAxisList[i] = val[i].axis
-    yAxisList[i] = val[i].yaxis
-    data[i] = [val[i].axis, val[i].yaxis, val[i].num]
-  }
-  xAxisList = setUnique(xAxisList)
-  yAxisList = setUnique(yAxisList)
-  options.value.xAxis.data = xAxisList
-  options.value.yAxis.data = yAxisList
-  options.value.series[0].data = data
+/**
+ * 热力图的一格：x、y 换成在各自类目列表里的序号。
+ * 类目轴上 ECharts 把字符串按类目名查找，数字却直接当序号：数值型坐标（如小时 9、星期 2）会画到别的格子或越界不画。
+ * 按传给轴的同一份去重类目定位，字符串、数字坐标都落在自己的类目上
+ */
+function toHeatmapCell(xAxisList: any[], yAxisList: any[], x, y, value) {
+  return [xAxisList.indexOf(x), yAxisList.indexOf(y), value]
 }
 
+/** 静态数据的行：数组，或编辑框里的 JSON 数组字符串；空串、无法解析、不是数组时没有行，不是对象的项跳过 */
+function toStaticRows(val): Record<string, any>[] {
+  let rows = val
+  if (typeof val === 'string') {
+    try {
+      rows = JSON.parse(val)
+    } catch {
+      rows = []
+    }
+  }
+  return Array.isArray(rows) ? rows.filter((item) => item && typeof item === 'object') : []
+}
+
+function staticDataFn(val) {
+  const rows = toStaticRows(val)
+  const xAxisList = setUnique(rows.map((item) => item.axis))
+  const yAxisList = setUnique(rows.map((item) => item.yaxis))
+  options.value.xAxis.data = xAxisList
+  options.value.yAxis.data = yAxisList
+  options.value.series[0].data = rows.map((item) =>
+    toHeatmapCell(xAxisList, yAxisList, item.axis, item.yaxis, item.num)
+  )
+}
+
+/** 动态数据：坐标轴、格子不是数组（如字段用途不是热力图的坐标格式）时按没有数据，不是数组的格子跳过 */
 function renderingFn(val) {
-  options.value.xAxis.data = val.xAxis
-  options.value.yAxis.data = val.yAxis
-  options.value.series[0].data = val.series
+  const xAxis = Array.isArray(val?.xAxis) ? val.xAxis : []
+  const yAxis = Array.isArray(val?.yAxis) ? val.yAxis : []
+  const series = Array.isArray(val?.series) ? val.series.filter(Array.isArray) : []
+  options.value.xAxis.data = xAxis
+  options.value.yAxis.data = yAxis
+  options.value.series[0].data = series.map((item) =>
+    toHeatmapCell(xAxis, yAxis, item[0], item[1], item[2])
+  )
 }
 
 watch(

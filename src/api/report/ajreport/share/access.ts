@@ -3,6 +3,7 @@ import { config } from '@/config/axios/config'
 import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 import type {
   AjDashboardChartReqVO,
+  AjDashboardDataPageRespVO,
   AjDashboardDataRespVO,
   AjDashboardObjectVO
 } from '../dashboard'
@@ -120,6 +121,19 @@ export const getShareDashboardData = async (shareToken: string, data: AjDashboar
   return await send<AjDashboardDataRespVO>({
     method: 'POST',
     url: '/report/aj/share-access/dashboard-data',
+    data,
+    headers: withToken(shareToken)
+  })
+}
+
+// 表格分页取数（匿名）：同 getShareDashboardData，contextData 带 pageNo、pageSize
+export const getShareDashboardDataPage = async (
+  shareToken: string,
+  data: AjDashboardChartReqVO
+) => {
+  return await send<AjDashboardDataPageRespVO>({
+    method: 'POST',
+    url: '/report/aj/share-access/dashboard-data-page',
     data,
     headers: withToken(shareToken)
   })

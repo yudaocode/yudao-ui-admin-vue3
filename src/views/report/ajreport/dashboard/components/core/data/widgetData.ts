@@ -1,13 +1,18 @@
 /**
- * 大屏组件的取数与配置展平：导出组件取数 queryEchartsData（含 URL 参数并入）和 objToOne。
+ * 大屏组件的取数与配置展平：导出组件取数 queryEchartsData、表格分页取数 queryEchartsDataPage（均含 URL 参数并入）和 objToOne。
  * 图表数据整形在 charts/chartData.ts，styleObj、allComponentLinkage 由 widgets/useWidget.ts 提供。
  */
 import { cloneDeep, omit } from 'lodash-es'
 import type { LocationQuery } from 'vue-router'
-import type { AjDashboardChartReqVO, AjDashboardDataRespVO } from '@/api/report/ajreport/dashboard'
+import type {
+  AjDashboardChartReqVO,
+  AjDashboardDataPageRespVO,
+  AjDashboardDataRespVO
+} from '@/api/report/ajreport/dashboard'
 import { AJ_DASHBOARD_FIT_QUERY } from '@/views/report/ajreport/utils/constants'
 import {
   getDashboardData,
+  getDashboardDataPage,
   getDataAccessScope
 } from '@/views/report/ajreport/dashboard/components/core/data/shareAccess'
 import { analysisChartsData } from '@/views/report/ajreport/dashboard/components/core/charts/chartData'
@@ -115,4 +120,21 @@ export const queryEchartsData = (params: AjDashboardChartReqVO, query: LocationQ
     const analysisData = analysisChartsData(params, cloneDeep(data || []))
     resolve(analysisData)
   })
+}
+
+/**
+ * 表格分页取数：URL 参数同 queryEchartsData 并入，之后再写入页码、每页行数（URL 里的同名参数不覆盖分页）。
+ * 行数据不整形、不合并在途请求。失败时原样 reject（管理端已按 shareAccess.ts 提示），
+ * 由表格保留已显示的页并显示失败原因：匿名分享没有统一提示，业务错误不能在这里吞掉
+ */
+export const queryEchartsDataPage = async (
+  params: AjDashboardChartReqVO,
+  query: LocationQuery,
+  pageNo: number,
+  pageSize: number
+): Promise<AjDashboardDataPageRespVO> => {
+  const queryParams = toEchartsDataQueryParams(params, query)
+  queryParams.contextData = { ...queryParams.contextData, pageNo, pageSize }
+  const data = await getDashboardDataPage(queryParams, query.reportCode as string | undefined)
+  return { list: Array.isArray(data?.list) ? data.list : [], total: Number(data?.total) || 0 }
 }

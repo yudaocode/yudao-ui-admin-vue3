@@ -48,7 +48,8 @@
             />
           </el-select>
         </el-form-item>
-        <!-- HTML 只保留加粗、斜体、换行，其余标签、属性在渲染和导出时去掉（见 tableHtml.ts） -->
+        <!-- HTML 只保留加粗、斜体、换行，其余标签、属性在渲染和导出时去掉（见 tableHtml.ts）；
+             图片只显示 http、https 或本站路径的地址（见 imageUrl.ts），导出为原值 -->
         <el-form-item label="显示方式:">
           <el-select v-model="rowFormData['displayType']" size="small">
             <el-option

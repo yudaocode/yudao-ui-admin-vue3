@@ -29,6 +29,7 @@
               :disabled="item.disabled"
               :min="item.options?.min"
               :max="item.options?.max"
+              :precision="item.options?.precision"
               controls-position="right"
               @change="changed($event, item.name)"
             />
@@ -225,6 +226,9 @@
                     :model-value="toInputNumber(formData[itemChildList.name])"
                     @update:model-value="formData[itemChildList.name] = $event"
                     :disabled="item.disabled"
+                    :min="itemChildList.options?.min"
+                    :max="itemChildList.options?.max"
+                    :precision="itemChildList.options?.precision"
                     controls-position="right"
                     :placeholder="itemChildList.placeholder"
                     @change="changed($event, itemChildList.name)"

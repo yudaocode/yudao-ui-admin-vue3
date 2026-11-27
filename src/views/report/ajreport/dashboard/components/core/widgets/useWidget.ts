@@ -3,7 +3,11 @@ import { useRoute } from 'vue-router'
 import type { ECharts } from 'echarts'
 import type { AjDashboardChartReqVO } from '@/api/report/ajreport/dashboard'
 import { linkageState, type ComponentLinkage, type LinkageParam } from '../linkage/linkageState'
-import { objToOne, queryEchartsData as queryData } from '../data/widgetData'
+import {
+  objToOne,
+  queryEchartsData as queryData,
+  queryEchartsDataPage as queryDataPage
+} from '../data/widgetData'
 import {
   buildClickActionUrl,
   CLICK_ACTION,
@@ -145,6 +149,9 @@ export const useWidget = (
 
   /** 组件取数：并入当前页面的 URL 参数，失败时不返回（保留上一次的数据） */
   const queryEchartsData = (params: AjDashboardChartReqVO) => queryData(params, route.query)
+  /** 表格分页取数：同上并入 URL 参数，再写入页码、每页行数；返回当前页的行和全部行数，失败时 reject */
+  const queryEchartsDataPage = (params: AjDashboardChartReqVO, pageNo: number, pageSize: number) =>
+    queryDataPage(params, route.query, pageNo, pageSize)
 
   // 动态数据的定时刷新；同一时刻只保留一个，卸载时清理。
   // 刷新间隔不是正数（0、负数、未配置）时只停掉旧的、不再定时：setInterval 按 0 处理会连续取数
@@ -170,7 +177,7 @@ export const useWidget = (
     const data = optionsData.value
     data.dynamicData = data.dynamicData || {} // 兼容 dynamicData 为空
     const dynamicData = data.dynamicData
-    if (e && data.dataType !== 'staticData' && Object.keys(dynamicData.contextData).length) {
+    if (e && data.dataType !== 'staticData' && Object.keys(dynamicData.contextData || {}).length) {
       const keyArr = Object.keys(dynamicData.contextData)
       paramsConfig.forEach((conf) => {
         if (keyArr.includes(conf.targetKey)) {
@@ -207,6 +214,7 @@ export const useWidget = (
     clickDialogUrl,
     registerLinkageTarget,
     queryEchartsData,
+    queryEchartsDataPage,
     objToOne,
     startRefresh,
     stopRefresh,

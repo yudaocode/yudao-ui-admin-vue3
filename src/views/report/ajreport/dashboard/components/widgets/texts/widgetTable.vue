@@ -1,68 +1,106 @@
 <template>
-  <div :style="styleObj">
-    <roll-list
-      v-if="hackReset"
-      :options="options"
-      :count="(list || []).length"
-      :row-height="tableRowHeight().height"
-    >
-      <!--表头-->
-      <template #head>
-        <div class="w-full flex flex-row">
-          <div
-            v-for="(item, index) in header"
-            :key="index"
-            class="h-50px w-full leading-50px"
-            :style="[headerTableStyle, tableFiledWidth(index), tableRowHeight(), headerAlign(item)]"
-          >
-            {{ item.name }}
-          </div>
-        </div>
-      </template>
-      <!--数据（loop 效果时末尾追加前 vis 行的副本，用于无缝滚动）-->
-      <template #default>
-        <li
-          v-for="(row, rowIdx) in rollList"
-          :key="rowIdx"
-          class="h-50px flex flex-row"
-          :style="tableRowHeight()"
-        >
-          <!-- 列的条件样式（见 tableCondition.ts）排在最后，命中时覆盖表体文字颜色和奇偶行背景；
-               min-w-0：单行省略时长文本不把未指定宽度的列撑宽，各列同表头等分；水平位置见 bodyAlign -->
-          <div
-            v-for="(itemChild, idx) in header"
-            :key="idx"
-            class="min-w-0 w-full flex flex-wrap items-center"
-            :style="[
-              bodyTableStyle,
-              bodyTable(row.index),
-              tableFiledWidth(idx),
-              tableRowHeight(),
-              bodyAlign(itemChild),
-              getTableConditionStyle(itemChild.conditions, row.item[itemChild.key])
-            ]"
-          >
-            <!-- 显示方式为 HTML 且值是字符串时按净化后的 HTML 渲染，其余同原来按文本显示；
-                 HTML 限制在单元格宽高内，换行多时超出部分隐藏，不盖住下一行 -->
-            <span
-              v-if="isHtmlColumn(itemChild) && typeof row.item[itemChild.key] === 'string'"
-              v-table-html="row.item[itemChild.key]"
-              class="max-h-full max-w-full overflow-hidden"
-            ></span>
-            <!-- 文本同样限制在单元格内、不盖住下一行：默认单行，超出显示省略号；开启「文字换行」时在行高内折行，
-                 超出部分隐藏。悬浮显示全文 -->
-            <span
-              v-else
-              class="max-h-full max-w-full overflow-hidden"
-              :class="optionsSetUp.bodyTextWrap ? 'break-words' : 'truncate'"
-              :title="toCellTitle(row.item[itemChild.key])"
+  <!-- 分页时上下排列：表格区占剩余高度、内容超出时可上下滚动看完当前页，分页条在下方占自己的高度；不分页时同原来 -->
+  <div :class="pageEnabled ? 'flex flex-col' : ''" :style="styleObj">
+    <div ref="pageArea" :class="pageEnabled ? 'min-h-0 flex-1 overflow-y-auto' : ''">
+      <roll-list
+        v-if="hackReset"
+        :options="rollOptions"
+        :count="(list || []).length"
+        :row-height="tableRowHeight().height"
+      >
+        <!--表头-->
+        <template #head>
+          <div class="w-full flex flex-row">
+            <div
+              v-for="(item, index) in header"
+              :key="index"
+              class="h-50px w-full leading-50px"
+              :style="[
+                headerTableStyle,
+                tableFiledWidth(index),
+                tableRowHeight(),
+                headerAlign(item)
+              ]"
             >
-              {{ row.item[itemChild.key] }}
-            </span>
+              {{ item.name }}
+            </div>
           </div>
-        </li>
-      </template>
-    </roll-list>
+        </template>
+        <!--数据（loop 效果时末尾追加前 vis 行的副本，用于无缝滚动）-->
+        <template #default>
+          <li
+            v-for="(row, rowIdx) in rollList"
+            :key="rowIdx"
+            class="h-50px flex flex-row"
+            :style="tableRowHeight()"
+          >
+            <!-- 列的条件样式（见 tableCondition.ts）排在最后，命中时覆盖表体文字颜色和奇偶行背景；
+               min-w-0：单行省略时长文本不把未指定宽度的列撑宽，各列同表头等分；水平位置见 bodyAlign -->
+            <div
+              v-for="(itemChild, idx) in header"
+              :key="idx"
+              class="min-w-0 w-full flex flex-wrap items-center"
+              :style="[
+                bodyTableStyle,
+                bodyTable(row.index),
+                tableFiledWidth(idx),
+                tableRowHeight(),
+                bodyAlign(itemChild),
+                getTableConditionStyle(itemChild.conditions, row.item[itemChild.key])
+              ]"
+            >
+              <!-- 显示方式为 HTML 且值是字符串时按净化后的 HTML 渲染，其余同原来按文本显示；
+                 HTML 限制在单元格宽高内，换行多时超出部分隐藏，不盖住下一行 -->
+              <span
+                v-if="isHtmlColumn(itemChild) && typeof row.item[itemChild.key] === 'string'"
+                v-table-html="row.item[itemChild.key]"
+                class="max-h-full max-w-full overflow-hidden"
+              ></span>
+              <!-- 显示方式为图片：只把可信地址作为 img 的 src，空值、地址无效、加载失败显示文字（见 TableImageCell） -->
+              <table-image-cell
+                v-else-if="isImageColumn(itemChild)"
+                :value="row.item[itemChild.key]"
+                :alt="itemChild.name"
+              />
+              <!-- 文本同样限制在单元格内、不盖住下一行：默认单行，超出显示省略号；开启「文字换行」时在行高内折行，
+                 超出部分隐藏。悬浮显示全文 -->
+              <span
+                v-else
+                class="max-h-full max-w-full overflow-hidden"
+                :class="optionsSetUp.bodyTextWrap ? 'break-words' : 'truncate'"
+                :title="toCellTitle(row.item[itemChild.key])"
+              >
+                {{ row.item[itemChild.key] }}
+              </span>
+            </div>
+          </li>
+        </template>
+      </roll-list>
+    </div>
+
+    <!-- 分页（setup.pageEnabled 开启时）：在表格下方，文字颜色跟随表体文字颜色。
+         页码是已显示的页：翻页取数成功后才和行、总数一起更新；失败时显示原因，可再点页码或「重试」 -->
+    <div
+      v-if="pageEnabled"
+      class="flex shrink-0 items-center justify-end gap-8px px-6px py-4px text-12px"
+      :style="{ color: optionsSetUp.bodyColor }"
+    >
+      <span v-if="pageError" class="min-w-0 truncate" :title="pageError">{{ pageError }}</span>
+      <span v-if="pageError" class="shrink-0 cursor-pointer underline" @click="retryPage"
+        >重试</span
+      >
+      <!-- 颜色变量定义在 .el-pagination 自身上，覆盖值要写在同一元素上 -->
+      <el-pagination
+        :style="pagerStyle"
+        size="small"
+        layout="total, prev, pager, next"
+        :current-page="pageNo"
+        :page-size="pagerPageSize"
+        :pager-count="5"
+        :total="total"
+        @current-change="handlePageChange"
+      />
+    </div>
 
     <!-- 导出按钮，仅在预览模式显示；高度、字号随表头字号计算，其余为固定样式 -->
     <div
@@ -106,9 +144,15 @@
             <p class="mx-0 my-5px flex items-center text-13px text-[#606266]">
               <Icon icon="ep:info-filled" class="mr-5px text-[#409eff]" /> 表格名称：数据表
             </p>
-            <p class="mx-0 my-5px flex items-center text-13px text-[#606266]">
-              <Icon icon="ep:tickets" class="mr-5px text-[#409eff]" /> 数据总量：{{ list.length }}行
-              {{ header.length }}列
+            <!-- 动态数据分页时只有当前页在前端，导出当前页并写明范围；其余情况导出全部行 -->
+            <p v-if="isDynamicPage" class="mx-0 my-5px flex items-center text-13px text-[#606266]">
+              <Icon icon="ep:tickets" class="mr-5px text-[#409eff]" /> 导出范围：当前第
+              {{ pageNo }} 页 {{ exportRows.length }}行 {{ header.length }}列（共 {{ total }} 行）
+            </p>
+            <p v-else class="mx-0 my-5px flex items-center text-13px text-[#606266]">
+              <Icon icon="ep:tickets" class="mr-5px text-[#409eff]" /> 数据总量：{{
+                exportRows.length
+              }}行 {{ header.length }}列
             </p>
           </div>
         </el-form-item>
@@ -126,11 +170,19 @@
 </template>
 <script lang="ts" setup>
 import { toDisplayString } from 'vue'
+import type { AjDashboardChartReqVO } from '@/api/report/ajreport/dashboard'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import RollList from './RollList.vue'
 import { buildXlsxBlob } from './xlsxWriter'
-import { escapeCsvFormula, isHtmlColumn, toTableHtmlText, vTableHtml } from './tableHtml'
+import {
+  escapeCsvFormula,
+  isHtmlColumn,
+  isImageColumn,
+  toTableHtmlText,
+  vTableHtml
+} from './tableHtml'
 import { getTableConditionStyle } from './tableCondition'
+import TableImageCell from './TableImageCell.vue'
 
 defineOptions({ name: 'widgetTable' })
 
@@ -143,25 +195,167 @@ const {
   optionsData,
   optionsStyle: optionsPosition,
   registerLinkageTarget,
+  startRefresh,
   stopRefresh,
   mapLinkageParams,
-  loadDynamicData
+  loadDynamicData,
+  queryEchartsDataPage
 } = useWidget(props, { setOptionsData })
 const message = useMessage()
 
 const hackReset = ref(true)
-// 传给滚动列表的参数（handlerRollFn、visConfig 按配置改写）
+// 滚动列表的动画参数（handlerRollFn 按配置改写）；可视行数见 rollVis
 const options = reactive<Record<string, any>>({
   titCell: '.hd ul',
   mainCell: '.bd ul',
   effect: 'topLoop',
   autoPage: true,
   autoPlay: true,
-  vis: 5,
   rowHeight: '50px'
 })
 const header = ref<any[]>([])
-const list = ref<any>([])
+const list = ref<any>([]) // 表体显示的行；分页时为当前页
+
+// ========== 分页（setup.pageEnabled） ==========
+const DEFAULT_PAGE_SIZE = 10
+const pageNo = ref(1) // 已显示的页：动态数据分页时和 list、total 在取数成功后一起更新
+const total = ref(0) // 全部行数：静态数据为数组长度，动态数据为后端返回的 total
+const staticRows = ref<any[]>([]) // 静态数据分页时的全部行
+const pageLoading = ref(false) // 动态数据分页：当前要显示的页正在取数
+const pageError = ref('') // 动态数据分页：当前要显示的页取数失败的原因（管理端另有右上角提示，匿名分享只有这里）
+/** 动态数据分页要显示的页：取数参数（联动已写入 contextData）、页码、每页行数 */
+interface PageRequest {
+  params: AjDashboardChartReqVO
+  pageNo: number
+  pageSize: number
+}
+// 当前要显示的页。翻页、换数据或筛选时换成新的对象，之前发出的请求返回时不是它就丢弃：
+// 慢的旧页、旧筛选条件、定时刷新的结果不会覆盖之后要显示的页
+let pageRequest: PageRequest | undefined
+/** 是否分页：配置开启时生效；旧大屏没有该项按关闭，仍是原来一次显示全部、按动画设置滚动 */
+const pageEnabled = computed(() => !!optionsSetUp.value.pageEnabled)
+/** 每页行数：不是正整数时按 10 */
+const pageSize = computed(() => {
+  const size = Number(optionsSetUp.value.pageSize)
+  return Number.isInteger(size) && size > 0 ? size : DEFAULT_PAGE_SIZE
+})
+// 动态数据分页已显示的每页行数：和页码、行、总数一起在取数成功后更新。改了每页行数、新页还没返回时
+// 分页条仍按上次成功的每页行数，避免 Element Plus 按新行数 + 旧总数夹住旧页码再触发换页
+const shownPageSize = ref<number>()
+/** 动态数据分页：前端只有当前页 */
+const isDynamicPage = computed(
+  () => pageEnabled.value && optionsData.value.dataType !== 'staticData'
+)
+/** 分页条的每页行数：动态数据分页为已显示的（还没有成功取数时同配置），其余为配置的 */
+const pagerPageSize = computed(() =>
+  isDynamicPage.value ? (shownPageSize.value ?? pageSize.value) : pageSize.value
+)
+/**
+ * 滚动列表的可视行数：分页且不自动滚动时为已显示页的每页行数，显示当前页全部行（超出组件高度时在表格区内上下滚动），
+ * 改每页行数后随新页取数成功一起变化；其余同原来按配置的可视行数
+ */
+const rollVis = computed(() =>
+  pageEnabled.value && !optionsSetUp.value.isRoll ? pagerPageSize.value : optionsSetUp.value.vis
+)
+/** 传给滚动列表的参数 */
+const rollOptions = computed(() => ({ ...options, vis: rollVis.value }))
+/** 导出的行：动态数据分页时为当前页（导出框写明范围，不为导出逐页拉取全部），其余为全部行 */
+const exportRows = computed<any[]>(() => {
+  if (pageEnabled.value && !isDynamicPage.value) {
+    return staticRows.value
+  }
+  return list.value || []
+})
+const pagerStyle = computed(() => {
+  const color = optionsSetUp.value.bodyColor
+  return {
+    '--el-pagination-bg-color': 'transparent',
+    '--el-pagination-button-bg-color': 'transparent',
+    '--el-pagination-button-disabled-bg-color': 'transparent',
+    '--el-pagination-text-color': color,
+    '--el-pagination-button-color': color,
+    '--el-pagination-button-disabled-color': color
+  }
+})
+
+/** 静态数据分页：按当前页截取；页码超出（数据变少）时回到最后一页 */
+const showStaticPage = () => {
+  total.value = staticRows.value.length
+  const lastPage = Math.max(1, Math.ceil(total.value / pageSize.value))
+  if (pageNo.value > lastPage) {
+    pageNo.value = lastPage
+  }
+  const start = (pageNo.value - 1) * pageSize.value
+  list.value = staticRows.value.slice(start, start + pageSize.value)
+  hackResetFun()
+}
+
+/**
+ * 动态数据分页：向后端取 request 指定的一页，成功后页码、行、总数一起更新，并清除失败原因。
+ * 数据变少、要的页已超出时改取最后一页。失败时保留已显示的页和失败的目标（pageRequest），显示失败原因，不改取全部数据
+ */
+const loadDynamicPage = (request: PageRequest) => {
+  pageRequest = request
+  pageLoading.value = true
+  queryEchartsDataPage(request.params, request.pageNo, request.pageSize).then(
+    (res) => {
+      if (pageRequest !== request) return
+      const lastPage = Math.max(1, Math.ceil(res.total / request.pageSize))
+      if (!res.list.length && request.pageNo > lastPage) {
+        loadDynamicPage({ ...request, pageNo: lastPage })
+        return
+      }
+      pageLoading.value = false
+      pageError.value = ''
+      shownPageSize.value = request.pageSize
+      pageNo.value = request.pageNo
+      list.value = res.list
+      total.value = res.total
+      hackResetFun()
+    },
+    (error) => {
+      if (pageRequest !== request) return
+      pageLoading.value = false
+      pageError.value = `第 ${request.pageNo} 页加载失败：${error?.message || '请稍后重试'}`
+    }
+  )
+}
+
+// 换页后表格区回到顶部（定时刷新同一页不动）
+const pageArea = ref<HTMLElement>()
+watch(pageNo, () => {
+  if (pageArea.value) {
+    pageArea.value.scrollTop = 0
+  }
+})
+
+/**
+ * 定时刷新：重取最近要显示的页（pageRequest）。成功时它就是已显示的页；失败时它是失败的目标
+ * （如新筛选的第 1 页、翻到的第 2 页），刷新即按原目标重试，失败原因保留到成功为止。
+ * 有翻页、筛选的请求在途时跳过，等它返回
+ */
+const refreshDynamicPage = () => {
+  if (pageRequest && !pageLoading.value) {
+    loadDynamicPage({ ...pageRequest })
+  }
+}
+
+/** 重试失败的页 */
+const retryPage = () => {
+  if (pageRequest) {
+    loadDynamicPage({ ...pageRequest })
+  }
+}
+
+/** 点击页码 */
+const handlePageChange = (page: number) => {
+  if (!isDynamicPage.value) {
+    pageNo.value = page
+    showStaticPage()
+  } else if (pageRequest) {
+    loadDynamicPage({ ...pageRequest, pageNo: page })
+  }
+}
 // 导出对话框相关数据
 const exportDialogVisible = ref(false)
 const exporting = ref(false)
@@ -176,7 +370,7 @@ const screenWidth = ref(window.innerWidth)
 // 渲染到滚动列表里的行：topLoop 且行数大于可视行数时，末尾追加前 vis 行的副本（无缝滚动）
 const rollList = computed(() => {
   const rows = (list.value || []).map((item, index) => ({ item, index }))
-  const vis = Number(options.vis) || 1
+  const vis = Number(rollVis.value) || 1
   if (options.effect === 'topLoop' && rows.length > vis) {
     return rows.concat(rows.slice(0, vis))
   }
@@ -284,8 +478,11 @@ function setOptionsData(e?, paramsConfig?) {
   // 联动目标收到消息：先把联动值写进取数参数 contextData（即 props.value 里的真实参数）。
   // 有值变化时由下方对 props.value 的深度监听统一重新取数；没有变化（如相同参数再次查询）时监听不触发，
   // 由这里接着取一次。同一次联动只请求一次；变化的判断同 Vue（Object.is）。静态数据、没有对应参数时不取数
+  // 没有选数据集（dynamicData 为空串、空对象）时不取数，也不改写它
+  const hasDataSet = !!optionsData.value.dynamicData?.setCode
   if (e) {
-    const contextData = optionsData.value.dynamicData?.contextData || {}
+    if (!hasDataSet) return
+    const contextData = optionsData.value.dynamicData.contextData || {}
     const keys = (paramsConfig || [])
       .map((conf) => conf.targetKey)
       .filter((key) => key in contextData)
@@ -297,12 +494,40 @@ function setOptionsData(e?, paramsConfig?) {
     }
   }
   stopRefresh() // 先停掉上一次的定时任务，避免重复刷新
-  const dynamicData = mapLinkageParams(e, paramsConfig)
+  // 之前在途的分页请求作废；分页时换数据、联动、筛选都回到第一页
+  pageRequest = undefined
+  pageLoading.value = false
+  pageError.value = ''
   const tableData = optionsData.value
   if (tableData.dataType == 'staticData') {
-    list.value = tableData.staticData
+    pageNo.value = 1
+    shownPageSize.value = undefined
+    if (pageEnabled.value) {
+      staticRows.value = Array.isArray(tableData.staticData) ? tableData.staticData : []
+      showStaticPage()
+    } else {
+      list.value = tableData.staticData
+    }
+    return
+  }
+  if (!hasDataSet) {
+    pageNo.value = 1
+    shownPageSize.value = undefined
+    list.value = []
+    total.value = 0
+    return
+  }
+  const dynamicData = mapLinkageParams(e, paramsConfig)
+  if (pageEnabled.value) {
+    // 动态数据分页：取第一页，成功后页码才回到 1；预览时按刷新时间定时刷新已显示的页（设计器里只取一次）
+    loadDynamicPage({ params: dynamicData, pageNo: 1, pageSize: pageSize.value })
+    if (props.ispreview) {
+      startRefresh(refreshDynamicPage, tableData.refreshTime)
+    }
   } else {
     loadDynamicData(dynamicData, tableData.refreshTime, (res) => {
+      // 返回前已改成静态数据或分页：丢弃
+      if (optionsData.value.dataType == 'staticData' || pageEnabled.value) return
       list.value = res
       hackResetFun()
     })
@@ -313,7 +538,6 @@ const initData = () => {
   handlerRollFn()
   header.value = optionsSetUp.value.dynamicAddTable
   setOptionsData()
-  options.vis = optionsSetUp.value.vis
 }
 
 /** 单元格内容按对齐方式在单元格里的水平位置（单元格是 flex 容器，只设 text-align 时内容仍居中） */
@@ -354,7 +578,7 @@ const checkDeviceType = () => {
 
 /** 打开导出对话框前先检查设备类型 */
 const openExportDialog = () => {
-  if (!list.value || list.value.length === 0) {
+  if (exportRows.value.length === 0) {
     message.warning('没有数据可导出')
     return
   }
@@ -411,7 +635,7 @@ const doExportExcel = () => {
     const tableHeaders = header.value.map((header) => header.name)
 
     // 二维行数据，按列顺序从列表数据映射；HTML 列导出净化后的可见文字（br 为换行），其余列原值
-    const rows = list.value.map((row) =>
+    const rows = exportRows.value.map((row) =>
       header.value.map((column) =>
         isHtmlColumn(column) ? toTableHtmlText(row[column.key]) : row[column.key]
       )
@@ -464,7 +688,7 @@ const doExportCSV = () => {
   csvContent += tableHeaders.join(',') + '\r\n'
 
   // 添加数据行
-  list.value.forEach((row) => {
+  exportRows.value.forEach((row) => {
     const rowValues = header.value.map((column) => {
       // HTML 列：取净化后的可见文字，防公式误识别后固定加引号作为一个字段（文字可能以 br 转成的换行开头）
       const cell = isHtmlColumn(column) ? toTableHtmlText(row[column.key]) : row[column.key]

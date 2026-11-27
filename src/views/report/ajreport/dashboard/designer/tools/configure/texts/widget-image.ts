@@ -81,8 +81,49 @@ export const widgetImage = {
         value: false
       },
     ],
-    // 数据
-    data: [],
+    // 数据：静态数据即上面的「图片地址」；动态数据取数据集第一行映射字段的值作图片地址，
+    // 为空、地址无效或加载失败时显示「图片地址」配置的默认图（见 widgetImage.vue）
+    data: [
+      {
+        type: 'el-radio-group',
+        label: '数据类型',
+        name: 'dataType',
+        require: false,
+        placeholder: '',
+        selectValue: true,
+        selectOptions: [
+          {
+            code: 'staticData',
+            name: '静态数据',
+          },
+          {
+            code: 'dynamicData',
+            name: '动态数据',
+          },
+        ],
+        value: 'staticData',
+      },
+      {
+        type: 'el-input-number',
+        label: '刷新时间(毫秒)',
+        name: 'refreshTime',
+        relactiveDom: 'dataType',
+        relactiveDomValue: 'dynamicData',
+        value: 600000
+      },
+      {
+        type: 'dycustComponents',
+        label: '',
+        name: 'dynamicData',
+        required: false,
+        placeholder: '',
+        relactiveDom: 'dataType',
+        relactiveDomValue: 'dynamicData',
+        chartType: 'widget-text',
+        dictKey: 'TEXT_PROPERTIES',
+        value: '',
+      },
+    ],
     // 坐标
     position: [
       {

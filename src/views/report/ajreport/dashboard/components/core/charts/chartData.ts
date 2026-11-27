@@ -27,6 +27,7 @@ export function analysisChartsData(
   // widget-radar 雷达图
   // widget-select 下拉框
   // widget-stackMoreShowChart 堆叠多显图
+  // widget-sankey 桑基图、widget-treemap 矩形树图（每行按字段用途改名，聚合在组件里做）
   const chartType = params.chartType
   // 取数结果是行数组（后端不分页）；下面分派到的图表类型按配置转换，其余类型（如表格）原样返回
   const chartProperties = params.chartProperties as ChartProperties
@@ -64,6 +65,8 @@ export function analysisChartsData(
     return stackMoreShowFn(chartProperties, rows);
   } else if (chartType == "widget-videoMonitor") {
     return videoMonitorChartFn(chartProperties, rows);
+  } else if (chartType == "widget-sankey" || chartType == "widget-treemap") {
+    return roleRowsFn(chartProperties, rows)
   } else {
     return data
   }
@@ -222,6 +225,20 @@ function videoMonitorChartFn(chartProperties: ChartProperties, data: ChartRow[])
     analysisData.push(obj);
   }
   return analysisData;
+}
+
+/**
+ * 桑基图（source、target、value）、矩形树图（path、value）：每行只保留映射了用途的字段，键改成用途名，
+ * 与静态数据同形；合并重复边、按路径聚合等在组件里做（见 flowChartData.ts）
+ */
+function roleRowsFn(chartProperties: ChartProperties, data: ChartRow[]) {
+  return data.map((row) => {
+    const obj: ChartRow = {}
+    for (const key in chartProperties) {
+      obj[chartProperties[key]] = row[key]
+    }
+    return obj
+  })
 }
 
 /** 坐标系数据解析 */

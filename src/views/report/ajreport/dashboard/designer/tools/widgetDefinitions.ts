@@ -59,6 +59,8 @@ import { widgetChinaMap } from './configure/mapCharts/widget-china-map'
 import { widgetGlobalMap } from './configure/mapCharts/widget-global-map'
 import { widgetBarStackMoreShow } from './configure/barCharts/widget-bar-stack-more-show'
 import { widgetBarLineSingle } from './configure/barlineCharts/widget-bar-line-single-chart'
+import { widgetSankey } from './configure/flowCharts/widget-sankey'
+import { widgetTreemap } from './configure/flowCharts/widget-treemap'
 
 /** 全部组件定义，顺序即工具栏分组与组内的顺序 */
 export const widgetDefinitions: WidgetTool[] = [
@@ -113,5 +115,7 @@ export const widgetDefinitions: WidgetTool[] = [
   widgetChinaMap,
   widgetGlobalMap,
   widgetBarStackMoreShow,
-  widgetBarLineSingle
+  widgetBarLineSingle,
+  widgetSankey,
+  widgetTreemap
 ]

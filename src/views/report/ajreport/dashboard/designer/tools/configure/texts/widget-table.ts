@@ -324,6 +324,32 @@ export const widgetTable = {
               value: 1
             },
           ]
+        },
+        {
+          // 默认关闭（旧大屏没有该项也按关闭），仍是原来一次显示全部、按动画设置滚动。
+          // 开启后表格下方显示分页：静态数据在前端分页；动态数据按页向后端取数，总条数以后端为准。
+          // 当前页的行仍按动画设置滚动；换数据、联动、筛选回到第一页，定时刷新保持当前页
+          name: '分页设置',
+          list: [
+            {
+              type: 'el-switch',
+              label: '开启分页',
+              name: 'pageEnabled',
+              required: false,
+              placeholder: '',
+              value: false
+            },
+            {
+              type: 'el-input-number',
+              label: '每页行数',
+              name: 'pageSize',
+              required: false,
+              placeholder: '',
+              value: 10,
+              // 至少 1 行、整数；上限由后端 yudao.report.ajreport.sql.max-rows 校验，超出时取数报错
+              options: { min: 1, precision: 0 }
+            },
+          ]
         }
       ],
       {
