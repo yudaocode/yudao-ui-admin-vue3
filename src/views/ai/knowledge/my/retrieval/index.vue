@@ -4,10 +4,7 @@
     <ContentWrap class="min-w-320px w-360px flex-shrink-0">
       <div class="mb-12px">
         <h3 class="m-0 mb-5px">召回测试</h3>
-        <!-- TODO @AI：是不是这个注释可以去掉噢； -->
-        <div class="text-14px text-gray-500">
-          {{ knowledge?.name }}：参数只随本次请求发送，点“保存为库配置”才写库。
-        </div>
+        <div class="text-14px text-gray-500">{{ knowledge?.name }}</div>
       </div>
 
       <!-- 当前库配置（只读） -->
@@ -18,10 +15,8 @@
         </div>
         <div v-if="knowledge?.retrievalMode === KnowledgeRetrievalModeEnum.HYBRID" class="mt-2px">
           融合
-          <!-- TODO @AI：libConfig.fusionStrategy === KnowledgeFusionStrategyEnum.WEIGHTED_SUM ? '加权和' : 'RRF' 有字典么？ -->
-          {{
-            libConfig.fusionStrategy === KnowledgeFusionStrategyEnum.WEIGHTED_SUM ? '加权和' : 'RRF'
-          }}
+          <!-- DONE @AI：libConfig.fusionStrategy === KnowledgeFusionStrategyEnum.WEIGHTED_SUM ? '加权和' : 'RRF' 有字典么？ -->
+          {{ getDictLabel(DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY, libConfig.fusionStrategy) }}
           · 候选
           {{ libConfig.recallCandidateCount ?? '-' }}
         </div>
@@ -37,12 +32,13 @@
         />
       </div>
 
-      <!-- TODO @AI：size 改成小的，会不会不太好？（感觉没这么美观？？？）【另外，每个 width 100% 哈】 -->
+      <!-- DONE @AI：size 改成小的，会不会不太好？（感觉没这么美观？？？）【另外，每个 width 100% 哈】 -->
       <div class="mb-6px text-13px font-bold">本次测试参数（留空表示沿用库配置）</div>
-      <el-form label-width="110px" size="small">
+      <el-form label-width="110px">
         <el-form-item label="Top K">
           <el-input-number
             v-model="overrides.topK"
+            class="!w-full"
             :min="1"
             :max="100"
             :value-on-clear="null"
@@ -52,6 +48,7 @@
         <el-form-item label="相似度阈值">
           <el-input-number
             v-model="overrides.similarityThreshold"
+            class="!w-full"
             :min="0"
             :max="1"
             :step="0.05"
@@ -63,6 +60,7 @@
         <el-form-item label="相邻上下文段数">
           <el-input-number
             v-model="overrides.neighborChunkCount"
+            class="!w-full"
             :min="0"
             :max="3"
             :value-on-clear="null"
@@ -82,6 +80,7 @@
         <el-form-item label="召回候选上限">
           <el-input-number
             v-model="overrides.recallCandidateCount"
+            class="!w-full"
             :min="1"
             :max="500"
             :value-on-clear="null"
@@ -106,6 +105,7 @@
         <el-form-item label="RRF K">
           <el-input-number
             v-model="overrides.rrfK"
+            class="!w-full"
             :min="1"
             :max="200"
             :value-on-clear="null"
@@ -115,6 +115,7 @@
         <el-form-item label="向量权重">
           <el-input-number
             v-model="overrides.denseWeight"
+            class="!w-full"
             :min="0"
             :max="1"
             :step="0.1"
@@ -126,6 +127,7 @@
         <el-form-item label="重排候选数">
           <el-input-number
             v-model="overrides.rerankCandidateCount"
+            class="!w-full"
             :min="1"
             :max="200"
             :value-on-clear="null"
@@ -381,11 +383,7 @@ import { KnowledgeApi, KnowledgeSearchConfig, KnowledgeVO } from '@/api/ai/knowl
 import { ModelApi, ModelVO } from '@/api/ai/model'
 import { AiModelTypeEnum } from '@/views/ai/utils/constants'
 import { getIntDictOptions, getDictLabel, DICT_TYPE } from '@/utils/dict'
-import {
-  getDefaultSearchConfig,
-  KnowledgeFusionStrategyEnum,
-  KnowledgeRetrievalModeEnum
-} from '../../constants'
+import { getDefaultSearchConfig, KnowledgeRetrievalModeEnum } from '../../constants'
 
 /** 知识库召回测试：知识库列表行操作进入的独立页面 */
 defineOptions({ name: 'KnowledgeRetrieval' })

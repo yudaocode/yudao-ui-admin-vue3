@@ -11,6 +11,15 @@
       <el-form-item label="所属文档">
         <el-tag type="info">{{ documentName || `文档#${queryParams.documentId}` }}</el-tag>
       </el-form-item>
+      <el-form-item label="分段编号" prop="id">
+        <el-input
+          v-model="queryParams.id"
+          placeholder="请输入分段编号"
+          clearable
+          @keyup.enter="handleQuery"
+          class="!w-160px"
+        />
+      </el-form-item>
       <el-form-item label="分段内容" prop="content">
         <el-input
           v-model="queryParams.content"
@@ -43,13 +52,7 @@
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
-      v-loading="loading"
-      :data="list"
-      :stripe="true"
-      :show-overflow-tooltip="true"
-      :row-class-name="getRowClassName"
-    >
+    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="序号" align="center" width="80">
         <template #default="scope">
           {{ (queryParams.pageNo - 1) * queryParams.pageSize + scope.$index + 1 }}
@@ -109,7 +112,7 @@ import KnowledgeChunkForm from './KnowledgeChunkForm.vue'
 import { CommonStatusEnum } from '@/utils/constants'
 import { KnowledgeChunkSourceEnum } from '../../constants'
 
-/** AI 知识库分段：从文档行进入，可按 chunkId 定位并高亮 */
+/** AI 知识库分段：从文档行进入，可按 chunkId 精确定位 */
 defineOptions({ name: 'AiKnowledgeChunk' })
 
 const message = useMessage() // 消息弹窗
@@ -122,11 +125,11 @@ const list = ref<KnowledgeChunkVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const documentName = ref('') // 所属文档名称
 const knowledgeId = ref<number>() // 所属知识库编号，用于返回
-const highlightChunkId = ref<number>() // 需要高亮的分段
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   documentId: undefined as number | undefined,
+  id: undefined as number | undefined, // 分段编号：后端按编号精确过滤
   content: undefined,
   status: undefined
 })
@@ -144,37 +147,9 @@ const getList = async () => {
   }
 }
 
-/** 按 chunkId 定位：分页接口不支持直接定位，按分段序号估算页码并向前后翻页校正 */
-// TODO @AI：有必要么？后端搞个 chunkId 检索，会不会更合理噢？！
-const locateChunk = async (chunkId: number) => {
-  try {
-    const chunk = await KnowledgeChunkApi.getKnowledgeChunk(chunkId)
-    if (chunk.sort !== undefined && chunk.sort !== null) {
-      queryParams.pageNo = Math.max(1, Math.ceil(Math.max(chunk.sort, 1) / queryParams.pageSize))
-    }
-    for (let i = 0; i < 6; i++) {
-      await getList()
-      if (list.value.some((item) => item.id === chunkId) || !list.value.length) return
-      const first = list.value[0].sort ?? 0
-      const last = list.value[list.value.length - 1].sort ?? 0
-      if (chunk.sort === undefined || chunk.sort === null) return
-      if (chunk.sort > last && queryParams.pageNo * queryParams.pageSize < total.value) {
-        queryParams.pageNo++
-      } else if (chunk.sort < first && queryParams.pageNo > 1) {
-        queryParams.pageNo--
-      } else {
-        return
-      }
-    }
-  } catch {
-    await getList()
-  }
-}
-
 /** 搜索按钮操作 */
 const handleQuery = () => {
   queryParams.pageNo = 1
-  highlightChunkId.value = undefined
   getList()
 }
 
@@ -183,11 +158,6 @@ const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
 }
-
-/** 命中分段高亮 */
-// TODO @AI：这个也是；
-const getRowClassName = ({ row }: { row: KnowledgeChunkVO }) =>
-  highlightChunkId.value && row.id === highlightChunkId.value ? 'is-highlight-row' : ''
 
 /** 查看/添加/修改操作 */
 const formRef = ref()
@@ -233,25 +203,16 @@ onMounted(async () => {
     await router.push({ name: 'AiKnowledgeDocument' })
     return
   }
-  // TODO @AI：方法注释下？
+  // 读取路由参数：chunkId 来自召回测试等页面，用于定位到该分段
   queryParams.documentId = Number(route.query.documentId)
-  const chunkId = route.query.chunkId ? Number(route.query.chunkId) : undefined
+  queryParams.id = route.query.chunkId ? Number(route.query.chunkId) : undefined
+  // 获得所属文档：用于展示文档名称、返回文档列表
   try {
     const document = await KnowledgeDocumentApi.getKnowledgeDocument(queryParams.documentId)
     documentName.value = document.name
     knowledgeId.value = document.knowledgeId
   } catch {}
-  if (chunkId) {
-    highlightChunkId.value = chunkId
-    await locateChunk(chunkId)
-  } else {
-    await getList()
-  }
+  // 查询分段列表
+  await getList()
 })
 </script>
-
-<style scoped>
-:deep(.is-highlight-row > td) {
-  background-color: var(--el-color-warning-light-9) !important;
-}
-</style>

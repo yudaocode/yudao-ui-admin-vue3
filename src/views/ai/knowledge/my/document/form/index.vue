@@ -3,7 +3,7 @@
     <div class="mx-auto">
       <!-- 头部导航栏 -->
       <div
-        class="absolute top-0 left-0 right-0 h-50px bg-white border-bottom z-10 flex items-center px-20px"
+        class="absolute top-0 left-0 right-0 h-50px bg-white border-b border-b-solid border-b-[#dcdfe6] z-10 flex items-center px-20px"
       >
         <!-- 左侧标题 -->
         <div class="w-200px flex items-center overflow-hidden">
@@ -75,6 +75,7 @@ import ProcessStep from './ProcessStep.vue'
 import { KnowledgeDocumentApi } from '@/api/ai/knowledge/document'
 import { KnowledgeApi, KnowledgeVO } from '@/api/ai/knowledge'
 import { KnowledgeChunkStrategyEnum } from '../../../constants'
+import { pick } from 'lodash-es'
 
 const { delView } = useTagsViewStore() // 视图操作
 const route = useRoute() // 路由
@@ -128,16 +129,19 @@ const initData = async () => {
   const documentId = route.query.id
   if (documentId) {
     const document = await KnowledgeDocumentApi.getKnowledgeDocument(documentId as any)
-    // TODO @AI：这个可以不逐个设置么？然后 500、KnowledgeChunkStrategyEnum.AUTO 这种默认值没必要把？应该都搞过的吧？
-    formData.value.id = document.id
-    formData.value.knowledgeId = document.knowledgeId
-    formData.value.chunkStrategy = document.chunkStrategy || KnowledgeChunkStrategyEnum.AUTO
-    formData.value.chunkMaxTokens = document.chunkMaxTokens || 500
-    formData.value.chunkOverlapTokens = document.chunkOverlapTokens
-    formData.value.delimiter = document.delimiter
-    formData.value.chunkRegex = document.chunkRegex
-    formData.value.chunkModelId = document.chunkModelId
-    // TODO @AI：这个是不是也没必要？
+    Object.assign(
+      formData.value,
+      pick(document, [
+        'id',
+        'knowledgeId',
+        'chunkStrategy',
+        'chunkMaxTokens',
+        'chunkOverlapTokens',
+        'delimiter',
+        'chunkRegex',
+        'chunkModelId'
+      ])
+    )
     formData.value.list = [
       { id: document.id, name: document.name, url: document.url as string, source: document.source }
     ]
@@ -191,23 +195,4 @@ defineExpose({
   goToPrevStep,
   handleBack
 })
-// TODO @AI：unocss？
 </script>
-
-<style lang="scss" scoped>
-.border-bottom {
-  border-bottom: 1px solid #dcdfe6;
-}
-
-.text-primary {
-  color: #3473ff;
-}
-
-.bg-primary {
-  background-color: #3473ff;
-}
-
-.border-primary {
-  border-color: #3473ff;
-}
-</style>

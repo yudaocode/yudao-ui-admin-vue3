@@ -116,9 +116,16 @@
         :formatter="dateFormatter"
         width="180px"
       />
-      <!-- TODO @AI：预览是不是少了？包括 market 的？ -->
-      <el-table-column label="操作" align="right" width="100" fixed="right">
+      <el-table-column label="操作" align="right" width="140" fixed="right">
         <template #default="scope">
+          <el-button
+            link
+            type="primary"
+            @click="formRef.open('detail', scope.row.id)"
+            v-hasPermi="['ai:knowledge:query']"
+          >
+            查看
+          </el-button>
           <el-button
             link
             :type="scope.row.publicStatus ? 'warning' : 'success'"
@@ -138,12 +145,16 @@
       @pagination="getList"
     />
   </ContentWrap>
+
+  <!-- 查看：只读展示知识库配置（复用知识库表单） -->
+  <KnowledgeForm ref="formRef" />
 </template>
 
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { KnowledgeApi, KnowledgeVO } from '@/api/ai/knowledge'
+import KnowledgeForm from '../components/KnowledgeForm.vue'
 
 /** AI 知识库管理：仅负责查询、公开/不公开；新建、修改、删除在【我的知识库】 */
 defineOptions({ name: 'AiKnowledge' })
@@ -162,6 +173,7 @@ const queryParams = reactive({
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
+const formRef = ref() // 查看弹窗
 
 /** 查询列表 */
 const getList = async () => {

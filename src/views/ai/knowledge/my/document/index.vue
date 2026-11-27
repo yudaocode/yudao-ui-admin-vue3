@@ -132,13 +132,15 @@
           <el-button
             link
             type="danger"
-            :disabled="isProcessing(scope.row)"
+            :disabled="isKnowledgeDocumentProcessing(scope.row)"
             @click="handleDelete(scope.row)"
           >
             删除
           </el-button>
-          <!-- TODO @AI：更多有点歪了； -->
-          <el-dropdown @command="(command: string) => handleCommand(command, scope.row)">
+          <el-dropdown
+            class="ml-12px align-middle"
+            @command="(command: string) => handleCommand(command, scope.row)"
+          >
             <el-button link type="primary">更多</el-button>
             <template #dropdown>
               <el-dropdown-menu>
@@ -147,10 +149,17 @@
                 <el-dropdown-item command="images" :disabled="!scope.row.imageCount">
                   查看图片
                 </el-dropdown-item>
-                <el-dropdown-item command="reparse" divided :disabled="isProcessing(scope.row)">
+                <el-dropdown-item
+                  command="reparse"
+                  divided
+                  :disabled="isKnowledgeDocumentProcessing(scope.row)"
+                >
                   重新解析
                 </el-dropdown-item>
-                <el-dropdown-item command="rechunk" :disabled="isProcessing(scope.row)">
+                <el-dropdown-item
+                  command="rechunk"
+                  :disabled="isKnowledgeDocumentProcessing(scope.row)"
+                >
                   重新分段
                 </el-dropdown-item>
               </el-dropdown-menu>
@@ -183,6 +192,8 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import {
   formatDuration,
   formatFileSize,
+  isKnowledgeDocumentProcessing,
+  isKnowledgeDocumentUnfinished,
   KnowledgeChunkStrategyEnum,
   KnowledgeDocumentProcessStatusEnum
 } from '../../constants'
@@ -212,14 +223,6 @@ const previewRef = ref()
 const imagesRef = ref()
 let pollingTimer: ReturnType<typeof setTimeout> | undefined
 
-/** 处理中的文档不能重新处理、重切、删除 */
-// TODO @AI：这个是不是放到 constants 里噢？然后 row 传入或者咋地？
-const isProcessing = (row: KnowledgeDocumentVO) =>
-  [
-    KnowledgeDocumentProcessStatusEnum.PARSING,
-    KnowledgeDocumentProcessStatusEnum.PROCESSING
-  ].includes(row.processStatus as number)
-
 /** 查询列表；存在处理中的文档时 5 秒后自动刷新 */
 const getList = async (silent = false) => {
   if (!silent) {
@@ -233,15 +236,7 @@ const getList = async (silent = false) => {
     loading.value = false
   }
   clearTimeout(pollingTimer)
-  // TODO @AI：这个是不是放到 constants 里噢？然后 row 传入或者咋地？
-  const processing = list.value.some((item) =>
-    [
-      KnowledgeDocumentProcessStatusEnum.PENDING,
-      KnowledgeDocumentProcessStatusEnum.PARSING,
-      KnowledgeDocumentProcessStatusEnum.PROCESSING
-    ].includes(item.processStatus as number)
-  )
-  if (processing) {
+  if (list.value.some(isKnowledgeDocumentUnfinished)) {
     pollingTimer = setTimeout(() => getList(true), 5000)
   }
 }

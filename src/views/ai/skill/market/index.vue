@@ -27,7 +27,6 @@
   <!-- 卡片列表 -->
   <ContentWrap>
     <div v-loading="loading" class="min-h-200px">
-      <el-empty v-if="!loading && list.length === 0" description="暂无公开的技能" />
       <el-row :gutter="16">
         <el-col
           v-for="item in list"

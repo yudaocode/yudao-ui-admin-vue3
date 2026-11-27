@@ -42,7 +42,6 @@
   <!-- 列表 -->
   <ContentWrap>
     <div v-loading="loading" class="min-h-200px">
-      <el-empty v-if="!loading && !list.length" description="市场暂无 Agent" />
       <el-row :gutter="16">
         <el-col
           v-for="item in list"

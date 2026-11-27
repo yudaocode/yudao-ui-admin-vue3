@@ -1,12 +1,12 @@
 <template>
   <div class="mt-20px">
     <el-radio-group v-model="sourceType" class="mb-16px">
-      <el-radio-button value="local">本地文件</el-radio-button>
-      <el-radio-button value="url">远程链接</el-radio-button>
+      <el-radio-button :value="KnowledgeDocumentSourceEnum.UPLOAD">本地文件</el-radio-button>
+      <el-radio-button :value="KnowledgeDocumentSourceEnum.URL">远程链接</el-radio-button>
     </el-radio-group>
 
     <!-- 本地文件 -->
-    <div v-show="sourceType === 'local'">
+    <div v-show="sourceType === KnowledgeDocumentSourceEnum.UPLOAD">
       <div
         class="w-full rounded-md border-2 border-dashed border-[#dcdfe6] p-20px text-center hover:border-[#409eff]"
       >
@@ -40,7 +40,7 @@
 
     <!-- 远程链接 -->
     <el-form
-      v-show="sourceType === 'url'"
+      v-show="sourceType === KnowledgeDocumentSourceEnum.URL"
       ref="urlFormRef"
       :model="urlForm"
       :rules="urlRules"
@@ -74,7 +74,7 @@
           <Icon icon="ep:document" class="mr-8px text-[#409eff]" />
           <span class="break-all text-[13px] text-[#303133]">{{ file.name }}</span>
           <el-tag size="small" type="info" class="ml-8px">
-            {{ file.source === 20 ? '远程链接' : '本地文件' }}
+            {{ file.source === KnowledgeDocumentSourceEnum.URL ? '远程链接' : '本地文件' }}
           </el-tag>
         </div>
         <el-button type="danger" link @click="removeFile(Number(index))" class="ml-2">
@@ -97,6 +97,8 @@ import { useMessage } from '@/hooks/web/useMessage'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
 import { generateAcceptedFileTypes } from '@/utils'
 import { Icon } from '@/components/Icon'
+import { isUrl } from '@/utils/is'
+import { KnowledgeDocumentSourceEnum } from '../../../constants'
 
 const props = defineProps({
   modelValue: {
@@ -110,16 +112,20 @@ const emit = defineEmits(['update:modelValue'])
 const parent = inject('parent', null) // 获取父组件实例
 const { uploadUrl, httpRequest } = useUpload() // 使用上传组件的钩子
 const message = useMessage() // 消息弹窗
-// TODO @AI：sourceType 不是 1、/2、/3 这种整数么？如果不是，是不是优化下对齐噢；
-const sourceType = ref('local') // 来源：local 本地文件；url 远程链接
+const sourceType = ref(KnowledgeDocumentSourceEnum.UPLOAD) // 来源
 const uploadingCount = ref(0) // 上传中的文件数量
 const urlFormRef = ref()
 const urlForm = reactive({ url: '', name: '' })
-// TODO @AI：url 是不是全局有的噢？
 const urlRules = {
   url: [
     { required: true, message: '请输入文档链接', trigger: 'blur' },
-    { pattern: /^https?:\/\/.+/i, message: '链接需以 http:// 或 https:// 开头', trigger: 'blur' }
+    {
+      validator: (_rule: any, value: string, callback: any) =>
+        !value || isUrl(value)
+          ? callback()
+          : callback(new Error('链接需以 http:// 或 https:// 开头')),
+      trigger: 'blur'
+    }
   ],
   name: [{ required: true, message: '请输入文档名称', trigger: 'blur' }]
 }
@@ -189,7 +195,12 @@ const handleUploadSuccess = (response, file) => {
       ...props.modelValue,
       list: [
         ...(props.modelValue.list || []),
-        { name: file.name, url: response.data, source: 10, fileSize: file.size } // 原文件字节数随文档保存
+        {
+          name: file.name,
+          url: response.data,
+          source: KnowledgeDocumentSourceEnum.UPLOAD,
+          fileSize: file.size
+        } // 原文件字节数随文档保存
       ]
     })
   } else {
@@ -209,7 +220,10 @@ const addUrl = async () => {
   await urlFormRef.value.validate()
   emit('update:modelValue', {
     ...props.modelValue,
-    list: [...(props.modelValue.list || []), { name: urlForm.name, url: urlForm.url, source: 20 }]
+    list: [
+      ...(props.modelValue.list || []),
+      { name: urlForm.name, url: urlForm.url, source: KnowledgeDocumentSourceEnum.URL }
+    ]
   })
   urlForm.url = ''
   urlForm.name = ''

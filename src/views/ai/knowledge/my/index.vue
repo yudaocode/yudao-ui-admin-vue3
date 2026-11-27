@@ -78,31 +78,10 @@
         </template>
       </el-table-column>
       <el-table-column label="文档数" align="center" prop="documentCount" width="80" />
-      <!-- TODO @AI：要不只展示数量？没必要搞这么复杂；前后端都改下噢； -->
-      <el-table-column label="引用 Agent" align="center" min-width="180">
-        <template #default="scope">
-          <template v-if="scope.row.agentNames?.length">
-            <el-tag
-              v-for="name in scope.row.agentNames.slice(0, 2)"
-              :key="name"
-              type="info"
-              class="mr-4px"
-            >
-              {{ name }}
-            </el-tag>
-            <el-tooltip
-              v-if="scope.row.agentNames.length > 2"
-              :content="scope.row.agentNames.join('、')"
-              placement="top"
-            >
-              <el-tag type="info">+{{ scope.row.agentNames.length - 2 }}</el-tag>
-            </el-tooltip>
-          </template>
-          <span v-else>-</span>
-        </template>
+      <el-table-column label="引用 Agent" align="center" prop="agentCount" width="100">
+        <template #default="scope">{{ scope.row.agentCount ?? 0 }}</template>
       </el-table-column>
-      <!-- TODO @AI：宽度调大点； -->
-      <el-table-column label="向量模型" align="center" prop="embeddingModelName" min-width="160" />
+      <el-table-column label="向量模型" align="center" prop="embeddingModelName" min-width="220" />
       <el-table-column label="状态" align="center" prop="status" width="80">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
@@ -120,8 +99,10 @@
           <el-button link type="primary" @click="openForm('update', scope.row.id)">编辑</el-button>
           <el-button link type="primary" @click="handleDocument(scope.row)">文档</el-button>
           <el-button link type="primary" @click="handleRetrieval(scope.row.id)">召回测试</el-button>
-          <!-- TODO @AI：更多的位置有偏移。 -->
-          <el-dropdown @command="(command: string) => handleCommand(command, scope.row)">
+          <el-dropdown
+            class="ml-12px align-middle"
+            @command="(command: string) => handleCommand(command, scope.row)"
+          >
             <el-button link type="primary">更多</el-button>
             <template #dropdown>
               <el-dropdown-menu>
@@ -243,22 +224,26 @@ const handleCommand = async (command: string, row: KnowledgeVO) => {
   if (command === 'delete') {
     await handleDelete(row)
   } else if (command === 'rebuild') {
-    // TODO @AI：抽成 handle 方法？这样和 handleDelete 更一致？
-    try {
-      await message.confirm(
-        `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。`
-      )
-      await KnowledgeApi.rebuildKnowledgeIndex(row.id!)
-      message.success('已开始后台重建，可在列表查看状态')
-      await getList()
-    } catch {}
+    await handleRebuildIndex(row)
   }
+}
+
+/** 重建全文索引操作 */
+const handleRebuildIndex = async (row: KnowledgeVO) => {
+  try {
+    await message.confirm(
+      `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。`
+    )
+    await KnowledgeApi.rebuildKnowledgeIndex(row.id!)
+    message.success('已开始后台重建，可在列表查看状态')
+    await getList()
+  } catch {}
 }
 
 /** 删除按钮操作 */
 const handleDelete = async (row: KnowledgeVO) => {
   try {
-    const agentTip = row.agentNames?.length ? `被 Agent【${row.agentNames.join('、')}】引用，` : ''
+    const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : ''
     await message.delConfirm(`${agentTip}是否确认删除该知识库？`)
     await KnowledgeApi.deleteKnowledgeMy(row.id!)
     message.success(t('common.delSuccess'))
@@ -266,12 +251,12 @@ const handleDelete = async (row: KnowledgeVO) => {
   } catch {}
 }
 
-/** 初始化 **/ // TODO @AI：检查下，是不是有不少这样注释偏移的？
 /** 打开知识库市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
 const openMarket = () => {
   router.push({ name: 'AiKnowledgeMarket' })
 }
 
+/** 初始化 **/
 onMounted(() => {
   getList()
 })

@@ -50,7 +50,8 @@ export interface KnowledgeVO {
   dedupConfig?: KnowledgeDedupConfig // 去重配置
   documentCount?: number // 文档数
   chunkCount?: number // 分段数
-  agentNames?: string[] // 引用的 Agent 名称
+  agentNames?: string[] // 引用的 Agent 名称（控制台展示）
+  agentCount?: number // 引用的 Agent 数
   createTime?: Date // 创建时间
   updateTime?: Date // 更新时间
 }

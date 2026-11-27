@@ -98,17 +98,7 @@
         <el-form-item label="Token 上限" prop="chunkMaxTokens">
           <el-input-number v-model="modelData.chunkMaxTokens" :min="1" :max="100000" />
         </el-form-item>
-        <!-- TODO @AI：折叠是不是没必要了噢？ -->
-        <div class="mb-12px ml-110px">
-          <el-link type="primary" underline="never" @click="advancedVisible = !advancedVisible">
-            高级设置
-            <Icon :icon="advancedVisible ? 'ep:arrow-up' : 'ep:arrow-down'" class="ml-4px" />
-          </el-link>
-          <span v-if="!advancedVisible" class="ml-12px text-12px text-gray-400">
-            分段重叠 {{ modelData.chunkOverlapTokens ?? '默认' }}
-          </span>
-        </div>
-        <el-form-item v-if="advancedVisible" label="分段重叠" prop="chunkOverlapTokens">
+        <el-form-item label="分段重叠" prop="chunkOverlapTokens">
           <template #label>
             <Tooltip message="留空按切分器默认值" title="分段重叠" />
           </template>
@@ -285,7 +275,6 @@ const modelData = computed({
 const splitLoading = ref(false) // 分段加载状态
 const currentFile = ref<any>(null) // 当前选中的文件
 const submitLoading = ref(false) // 提交按钮加载状态
-const advancedVisible = ref(false) // 高级设置
 const ruleFormRef = ref()
 const chatModelList = ref<ModelVO[]>([]) // 智能分段模型
 const previewVisible = ref(false) // 导入预览弹窗
@@ -453,6 +442,19 @@ const goNext = () => {
   }
 }
 
+/**
+ * 提交给后端的导入文件列表
+ *
+ * 不直接传 modelData.list：列表项还挂着前端预览用的 chunks（分段全文），只取后端字段
+ */
+const getImportList = () =>
+  modelData.value.list.map(({ name, url, source, fileSize }: any) => ({
+    name,
+    url,
+    source,
+    fileSize
+  }))
+
 /** 提交新增：重复文件处理在后端提交时会再复查一次 */
 const doCreate = async () => {
   submitLoading.value = true
@@ -460,12 +462,7 @@ const doCreate = async () => {
     const resp = await KnowledgeDocumentApi.createKnowledgeDocumentList({
       knowledgeId: modelData.value.knowledgeId,
       ...getRule(),
-      list: modelData.value.list.map((item: any) => ({
-        name: item.name,
-        url: item.url,
-        source: item.source,
-        fileSize: item.fileSize
-      }))
+      list: getImportList()
     })
     modelData.value.documentIds = resp?.ids || []
     modelData.value.importItems = resp?.items || []
@@ -522,12 +519,7 @@ const handleSave = async () => {
     // 新增场景：先按去重配置做导入预览
     const preview = await KnowledgeDocumentApi.previewKnowledgeDocumentImport({
       knowledgeId: modelData.value.knowledgeId,
-      // TODO @AI：是不是直接赋值就好了？其它类似的，也都检查下。。。
-      list: modelData.value.list.map((item: any) => ({
-        name: item.name,
-        url: item.url,
-        source: item.source
-      }))
+      list: getImportList()
     })
     previewList.value = preview || []
     if (previewList.value.some((item) => item.result !== KnowledgeImportResultEnum.IMPORT)) {
@@ -545,10 +537,6 @@ const handleSave = async () => {
 
 /** 初始化 */
 onMounted(async () => {
-  // TODO @AI：类似这种公司表示没必要；都检查下；相信后端；
-  if (!modelData.value.chunkMaxTokens) {
-    modelData.value.chunkMaxTokens = 500
-  }
   chatModelList.value = await ModelApi.getModelSimpleList(AiModelTypeEnum.CHAT)
   if (!currentFile.value && modelData.value.list && modelData.value.list.length > 0) {
     currentFile.value = modelData.value.list[0]

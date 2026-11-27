@@ -71,6 +71,7 @@ import {
   KnowledgeDocumentImageVO,
   KnowledgeDocumentVO
 } from '@/api/ai/knowledge/document'
+import { downloadByUrl, openWindow } from '@/utils/filt'
 
 /** AI 知识库文档图片：按页定位、原图、来源、OCR 文本 */
 defineOptions({ name: 'KnowledgeDocumentImages' })
@@ -112,14 +113,15 @@ const open = async (row: KnowledgeDocumentVO) => {
 }
 defineExpose({ open })
 
-//  TODO @AI：看看是不是有替代方法噢。
-const openOrigin = () => current.value && window.open(current.value.url, '_blank')
+/** 新窗口查看原图 */
+const openOrigin = () => {
+  if (!current.value) return
+  openWindow(current.value.url, { target: '_blank' })
+}
+
+/** 下载原图 */
 const downloadImage = () => {
   if (!current.value) return
-  const link = document.createElement('a')
-  link.href = current.value.url
-  link.download = ''
-  link.target = '_blank'
-  link.click()
+  downloadByUrl({ url: current.value.url })
 }
 </script>

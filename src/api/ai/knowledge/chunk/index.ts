@@ -118,12 +118,12 @@ export const KnowledgeChunkApi = {
   },
 
   // 新增知识库分段
-  createKnowledgeChunk: async (data: { documentId: number; content: string }) => {
+  createKnowledgeChunk: async (data: KnowledgeChunkVO) => {
     return await request.post({ url: `/ai/knowledge/chunk/create`, data })
   },
 
   // 修改知识库分段
-  updateKnowledgeChunk: async (data: { id: number; content: string }) => {
+  updateKnowledgeChunk: async (data: KnowledgeChunkVO) => {
     return await request.put({ url: `/ai/knowledge/chunk/update`, data })
   },
 

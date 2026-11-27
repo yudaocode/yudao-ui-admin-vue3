@@ -1,8 +1,5 @@
 /** AI 知识库相关的枚举、预设与工具，取值与后端保持一致；选项文案走字典 ai_knowledge_* */
 
-/** OCR 模型的模型类型（ai_model.type） */
-export const KNOWLEDGE_OCR_MODEL_TYPE = 8
-
 /** 检索模式（字符串） */
 export const KnowledgeRetrievalModeEnum = { VECTOR: 'VECTOR', KEYWORD: 'KEYWORD', HYBRID: 'HYBRID' }
 
@@ -29,6 +26,16 @@ export const KnowledgeDocumentProcessStatusEnum = {
   SUCCESS: 3,
   FAIL: 4
 }
+
+/** 文档是否处理中（解析中、处理中）：不能重新处理、重新分段、删除 */
+export const isKnowledgeDocumentProcessing = (document: { processStatus?: number }) =>
+  document.processStatus === KnowledgeDocumentProcessStatusEnum.PARSING ||
+  document.processStatus === KnowledgeDocumentProcessStatusEnum.PROCESSING
+
+/** 文档是否未结束（待处理、解析中、处理中）：列表据此轮询状态 */
+export const isKnowledgeDocumentUnfinished = (document: { processStatus?: number }) =>
+  document.processStatus === KnowledgeDocumentProcessStatusEnum.PENDING ||
+  isKnowledgeDocumentProcessing(document)
 
 /** 文档来源 */
 export const KnowledgeDocumentSourceEnum = { UPLOAD: 10, URL: 20 }

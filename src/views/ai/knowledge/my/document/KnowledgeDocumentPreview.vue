@@ -52,13 +52,12 @@
           }}</el-descriptions-item>
           <el-descriptions-item label="表格">{{ summary.tableCount ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="图片">{{ summary.imageCount ?? 0 }}</el-descriptions-item>
-          <!-- TODO @AI：不要折行噢 -->
-          <el-descriptions-item label="分段数">{{
-            summary.chunkCount ?? '-'
-          }}</el-descriptions-item>
-          <el-descriptions-item label="字符数">{{
-            summary.contentLength ?? '-'
-          }}</el-descriptions-item>
+          <el-descriptions-item label="分段数">
+            {{ summary.chunkCount ?? '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="字符数">
+            {{ summary.contentLength ?? '-' }}
+          </el-descriptions-item>
           <el-descriptions-item label="Token 数">{{ summary.tokens ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="解析引擎">
             <dict-tag
@@ -90,6 +89,7 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { KnowledgeDocumentApi, KnowledgeDocumentPreviewVO } from '@/api/ai/knowledge/document'
 import { AiKnowledgeDocumentPreviewTypeEnum } from '@/views/ai/utils/constants'
+import { downloadByUrl } from '@/utils/filt'
 
 /** AI 知识库文档预览：原文、Markdown 和解析摘要 */
 defineOptions({ name: 'KnowledgeDocumentPreview' })
@@ -142,10 +142,9 @@ const open = async (id: number) => {
 }
 defineExpose({ open })
 
-// TODO @AI：是不是有替代方法噢；
+/** 下载原文 */
 const download = () => {
-  if (doc.value?.url) {
-    window.open(doc.value.url, '_blank')
-  }
+  if (!doc.value?.url) return
+  downloadByUrl({ url: doc.value.url, fileName: doc.value.name })
 }
 </script>

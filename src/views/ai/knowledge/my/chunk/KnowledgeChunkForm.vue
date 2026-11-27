@@ -8,17 +8,16 @@
       v-loading="formLoading"
     >
       <el-form-item label="所属文档">
-        <span>{{ documentName || formData.documentName || `文档#${formData.documentId}` }}</span>
+        <span>{{ formData.documentName || `文档#${formData.documentId}` }}</span>
       </el-form-item>
       <template v-if="formType !== 'create'">
         <el-form-item label="来源">
           <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="formData.source!" />
         </el-form-item>
         <el-form-item label="Token 数">{{ formData.tokens ?? '-' }}</el-form-item>
-        <!--  TODO @AI：不要这么折行噢； -->
-        <el-form-item v-if="isView" label="召回次数">{{
-          formData.retrievalCount ?? 0
-        }}</el-form-item>
+        <el-form-item v-if="isView" label="召回次数">
+          <span>{{ formData.retrievalCount ?? 0 }}</span>
+        </el-form-item>
         <el-form-item v-if="isView" label="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData.status!" />
         </el-form-item>
@@ -57,7 +56,6 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
 const formType = ref('') // 表单的类型：view - 查看；create - 新增；update - 修改
-const documentName = ref('') // 所属文档名称
 const isView = computed(() => formType.value === 'view')
 const formData = ref<Partial<KnowledgeChunkVO>>({
   id: undefined,
@@ -70,13 +68,11 @@ const formRules = reactive({
 const formRef = ref() // 表单 Ref
 
 /** 打开弹窗 */
-// TODO @AI：documentName 把？尽量不要乱缩写噢；其它类似的地方，也检查下；
-const open = async (type: string, id?: number, documentId?: number, docName?: string) => {
+const open = async (type: string, id?: number, documentId?: number, documentName?: string) => {
   dialogVisible.value = true
   formType.value = type
   dialogTitle.value = type === 'view' ? '查看分段' : t('action.' + type)
-  documentName.value = docName || ''
-  formData.value = { id: undefined, documentId, content: undefined }
+  formData.value = { id: undefined, documentId, documentName, content: undefined }
   formRef.value?.resetFields()
   // 查看/修改时，设置数据
   if (id) {
@@ -96,18 +92,12 @@ const submitForm = async () => {
   await formRef.value.validate()
   formLoading.value = true
   try {
-    // TODO @AI：尽量和标准的 form 表单对齐？这里明显 formData 就行了吧。
+    const data = formData.value as KnowledgeChunkVO
     if (formType.value === 'create') {
-      await KnowledgeChunkApi.createKnowledgeChunk({
-        documentId: formData.value.documentId!,
-        content: formData.value.content!
-      })
+      await KnowledgeChunkApi.createKnowledgeChunk(data)
       message.success(t('common.createSuccess'))
     } else {
-      await KnowledgeChunkApi.updateKnowledgeChunk({
-        id: formData.value.id!,
-        content: formData.value.content!
-      })
+      await KnowledgeChunkApi.updateKnowledgeChunk(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
