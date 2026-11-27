@@ -199,6 +199,15 @@ const resize = async () => {
   ;(await getReadyWindow()).luckysheet.resize()
 }
 
+/**
+ * 信息栏的工作簿标题设为只读：标题显示报表管理里的报表名称，保存只提交工作表（content），
+ * 在表格里改标题不会保存，名称到报表管理里修改
+ */
+const setTitleReadonly = async () => {
+  const win = await getReadyWindow()
+  win.document.getElementById('luckysheet_info_detail_input')?.setAttribute('readonly', 'readonly')
+}
+
 /** 把 xlsx 文件转成 Luckysheet 的数据；失败时 Promise 拒绝 */
 const transformExcelToLucky = async (file: File) => {
   const win = await getReadyWindow()
@@ -225,6 +234,7 @@ defineExpose({
   getAllSheets,
   setCellValue,
   resize,
+  setTitleReadonly,
   transformExcelToLucky
 })
 

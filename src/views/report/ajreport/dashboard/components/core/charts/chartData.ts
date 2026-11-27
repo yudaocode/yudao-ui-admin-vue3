@@ -1,6 +1,7 @@
 /**
  * 大屏组件的图表数据整形：把数据集接口返回的行数据，按 chartProperties（字段 → 用途）整理成各组件要的结构。
- * 都是不依赖组件实例的纯函数；只导出入口 analysisChartsData（组件经 data/widgetData.ts 的 queryEchartsData 取数时调用）。
+ * 都是不依赖组件实例的纯函数；导出入口 analysisChartsData（组件经 data/widgetData.ts 的 queryEchartsData 取数时调用），
+ * 以及堆叠图按「缺值显示为空」取系列数据的 getStackSeriesData。
  * 按 chartType 分派的字符串是已存数据，不能改。
  */
 import { uniq } from 'lodash-es'
@@ -115,13 +116,18 @@ function stackChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
     if (chartProperties[key] !== 'yAxis' && !chartProperties[key].startsWith('xAxis')) {
       Object.keys(dataGroup).forEach(item => {
         const data = new Array(xAxisList.length).fill(0)
+        // 该分组在这些 x 轴值上没有数据行：照旧补 0，下标记在 missing 里，堆叠图可按配置显示为空（见 getStackSeriesData）
+        const missing = new Set(xAxisList.keys())
         dataGroup[item].forEach(res => {
-          data[xAxisList.indexOf(res[xAxisField])] = res[key]
+          const index = xAxisList.indexOf(res[xAxisField])
+          data[index] = res[key]
+          missing.delete(index)
         })
         series.push({
           name: yAxisList[item],
           type: chartProperties[key],
           data: data,
+          missing: [...missing],
         })
       })
     }
@@ -129,6 +135,25 @@ function stackChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   analysisData["xAxis"] = xAxisList;
   analysisData["series"] = series;
   return analysisData;
+}
+
+/**
+ * 堆叠图（widget-stackchart）一个系列的数据：缺值显示为空时，数据里没有的分组 × x 轴组合（stackChartFn 补的 0）改为空；
+ * 有数据行的值原样，包括显式的 0。没打开时（老大屏）同原来补 0
+ *
+ * @param item analysisChartsData 返回的 series 中的一项
+ * @param missingAsEmpty 组件配置的「缺值显示为空」
+ */
+export function getStackSeriesData(item: ChartRow, missingAsEmpty: boolean) {
+  const missing: number[] = item.missing || [];
+  if (!missingAsEmpty || missing.length === 0) {
+    return item.data;
+  }
+  const data = item.data.slice();
+  for (const index of missing) {
+    data[index] = null;
+  }
+  return data;
 }
 
 /** 饼图、漏斗图 */

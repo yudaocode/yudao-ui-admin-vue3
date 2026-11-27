@@ -37,6 +37,17 @@
         <el-form-item label="宽度:">
           <el-input v-model.trim="rowFormData['width']" placeholder="请输入宽度" size="small" />
         </el-form-item>
+        <!-- 该列表头和内容的对齐；不选时跟随「表头设置」「表体设置」里的文字位置 -->
+        <el-form-item label="对齐方式:">
+          <el-select v-model="rowFormData['align']" size="small" placeholder="跟随全局" clearable>
+            <el-option
+              v-for="option in COLUMN_ALIGN_OPTIONS"
+              :key="option.value"
+              :label="option.label"
+              :value="option.value"
+            />
+          </el-select>
+        </el-form-item>
         <!-- HTML 只保留加粗、斜体、换行，其余标签、属性在渲染和导出时去掉（见 tableHtml.ts） -->
         <el-form-item label="显示方式:">
           <el-select v-model="rowFormData['displayType']" size="small">
@@ -106,6 +117,13 @@ const props = defineProps({
   formData: Array as PropType<any[]>
 })
 const emit = defineEmits(['update:formData', 'change'])
+
+/** 列的对齐方式（保存为列的 align）；不选（清空）时跟随全局的文字位置 */
+const COLUMN_ALIGN_OPTIONS = [
+  { label: '左对齐', value: 'left' },
+  { label: '居中', value: 'center' },
+  { label: '右对齐', value: 'right' }
+]
 
 const dialogVisible = ref(false)
 const rowFormData = ref<Record<string, any>>({

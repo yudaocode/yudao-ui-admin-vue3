@@ -150,9 +150,17 @@ const getProperty = (field: string) => {
     : undefined
 }
 
+/**
+ * 标量取数（chartType widget-text：文本、跑马灯、翻牌器、二维码、仪表盘）只显示一个字段：多个映射时取数按最后一个生效，
+ * 面板上却同时显示多个，所以选了另一个字段就替换旧映射。已保存的多映射照旧回显、按原口径取数，重新选择后才变为单个
+ */
+const isSingleField = computed(() => props.chartType === 'widget-text')
+
 const selectParams = (val, key) => {
   if (!val) {
     delete chartProperties.value[key]
+  } else if (isSingleField.value) {
+    chartProperties.value = { [key]: val }
   } else {
     chartProperties.value[key] = val
   }

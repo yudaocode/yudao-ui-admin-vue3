@@ -32,6 +32,15 @@ export const widgetLineStack = {
         placeholder: '',
         value: ''
       },
+      {
+        // 某个分组在某个 x 轴值上没有数据行时：默认补 0（同原来）；打开后显示为空（不画柱、折线断开），数据里显式的 0 仍为 0
+        type: 'el-switch',
+        label: '缺值显示为空',
+        name: 'missingAsEmpty',
+        required: false,
+        placeholder: '',
+        value: false
+      },
       [
         {
           name: '标题设置',

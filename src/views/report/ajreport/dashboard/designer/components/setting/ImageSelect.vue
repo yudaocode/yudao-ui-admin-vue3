@@ -1,6 +1,13 @@
 <template>
   <div>
-    <el-input clearable v-model.trim="imgUrl" size="small" @change="changeInput">
+    <!-- 输入时同步回表单值（同表单里的文本输入框），失焦、回车时再提交：切换组件后输入框随表单值换成新组件的地址 -->
+    <el-input
+      clearable
+      :model-value="imgUrl"
+      size="small"
+      @update:model-value="inputUrl"
+      @change="changeInput"
+    >
       <template #append>
         <i class="iconfont iconfolder-o" @click="openFileDialog"></i>
       </template>
@@ -253,8 +260,14 @@ const submitCurrentRow = () => {
   closeDialog()
 }
 
+/** 输入过程中：去掉首尾空格（同原来的 v-model.trim），只更新表单值，不触发 change（组件在提交时才刷新） */
+const inputUrl = (val: string) => {
+  imgUrl.value = (val || '').trim()
+  emit('update:value', imgUrl.value)
+}
+
 const changeInput = (val) => {
-  imgUrl.value = val || ''
+  imgUrl.value = (val || '').trim()
   emitValue(imgUrl.value)
 }
 

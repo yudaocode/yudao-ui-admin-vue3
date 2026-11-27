@@ -65,6 +65,11 @@ const handleBlur = ({ index, left, top, width, height }: DraggablePayload) => {
   setActive(true)
 }
 
-// 设计器经模板引用读取：value（位置、widgetId）、setActive；$el 仍是根节点（DraggableResizable 的根 div）
-defineExpose({ value: toRef(props, 'value'), setActive })
+/** 选中后可直接用方向键微调（复制后定位到新组件时调用） */
+const focusKeyboard = () => {
+  draggable.value!.focusKeyboard()
+}
+
+// 设计器经模板引用读取：value（位置、widgetId）、setActive、focusKeyboard；$el 仍是根节点（DraggableResizable 的根 div）
+defineExpose({ value: toRef(props, 'value'), setActive, focusKeyboard })
 </script>

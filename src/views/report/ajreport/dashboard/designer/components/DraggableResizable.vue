@@ -2,7 +2,7 @@
  * @Descripttion: 可拖动、八向缩放的组件容器（avue-draggable* 类名是设计器里定位组件外框的钩子）
  *   属性：index、mask、scale、readonly、resize、disabled、lock、step、zIndex、left、top、width、height、snap、externalMove
  *   事件：focus、blur、move、over、out（载荷 { index, width, height, left, top }，move 为 { index, left, top } 增量）
- *   对外方法（defineExpose）：setActive(bool)
+ *   对外方法（defineExpose）：setActive(bool)、focusKeyboard()
  *   插槽：default（内容）、menu（带 zIndex、index 的作用域）
  *   按 step 吸附缩放比例；激活态虚线边框、左上角坐标提示和八个缩放手柄；
  *   禁用态移除遮罩；激活后可用方向键微调（需隐藏输入框拿到焦点）。
@@ -305,6 +305,15 @@ const setActive = (val: boolean) => {
   active.value = val
 }
 
+/**
+ * 让隐藏输入框拿到焦点，激活后即可用方向键微调：不经鼠标按下而选中时调用（如复制后定位到新组件）。
+ * 锁定、整组拖动的不处理，与鼠标按下时一致
+ */
+const focusKeyboard = () => {
+  if (props.disabled || props.lock || props.externalMove) return
+  inputRef.value?.focus()
+}
+
 /** 八向缩放：按 step 吸附（step 为设计台缩放比例的倒数） */
 const rangeMove = (e: MouseEvent, position: string) => {
   if (props.disabled || props.lock) return
@@ -510,7 +519,7 @@ const handleMouseUp = () => {
   emit('blur', getPayload())
 }
 
-defineExpose({ setActive })
+defineExpose({ setActive, focusKeyboard })
 </script>
 
 <style scoped lang="scss">

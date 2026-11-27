@@ -120,7 +120,7 @@
                   :bigscreen="{ bigscreenWidth, bigscreenHeight }"
                   @on-activated="setOptionsOnClickWidget"
                   @contextmenu.prevent="rightClick($event, index)"
-                  @mousedown.prevent="widgetsClick($event, index)"
+                  @mousedown.prevent="handleWidgetMousedown($event, index)"
                   @mouseup.prevent="grade = false"
                 />
                 <!-- 吸附对齐的参考线：画布坐标，盖在组件（激活时 z-index 9999）之上，不挡鼠标 -->
@@ -136,7 +136,11 @@
         </div>
       </div>
 
-      <div class="inline-block h-full" :style="{ width: widthLeftForOptions + 'px' }">
+      <div
+        ref="optionsPanelRef"
+        class="inline-block h-full"
+        :style="{ width: widthLeftForOptions + 'px' }"
+      >
         <el-tabs v-model="activeName" type="border-card" :stretch="true">
           <el-tab-pane
             v-if="!isEmpty(widgetOptions.setup) || !isEmpty(widgetOptions.collapse)"
@@ -251,6 +255,7 @@ let currentWidgetTotal = 0 // 开始拖入时画布上的组件数
 const toolbarRef = ref() // 顶部工具栏
 const rulerToolRef = ref() // 标尺
 const widgetRefs = ref<any[]>([]) // 画布上的组件实例（components/WidgetShell.vue）
+const optionsPanelRef = ref<HTMLElement>() // 右侧配置面板
 
 // ========== 布局与缩放 ==========
 
@@ -477,6 +482,19 @@ const handlerdynamicDataParamsConfig = (val) => {
   })
 }
 
+/**
+ * 按下画布上的组件：先让右侧配置面板里的输入框失焦，再切换选中。
+ * 这里阻止了默认行为，输入框不会自己失焦，要等面板换成新组件后才失焦提交，没提交的输入（如图片地址）会落到新组件上；
+ * 先失焦则按原有的失焦提交同步写回当前组件。只处理配置面板里的焦点，画布上组件的焦点（方向键微调）不受影响
+ */
+const handleWidgetMousedown = (event: MouseEvent, index: number) => {
+  const active = document.activeElement
+  if (active instanceof HTMLElement && optionsPanelRef.value?.contains(active)) {
+    active.blur()
+  }
+  widgetsClick(event, index)
+}
+
 /** 点击图层：选中对应的组件 */
 const layerClick = (event, index: number) => {
   widgetIndex.value = index
@@ -505,24 +523,30 @@ const dragEnd = () => {
       widgetsClickAndCtrl(index) // 选中当前新增的组件（不传事件参数，实际不会加入多选集合）
       grade.value = false // 去除网格线
     }
+    dragWidgetCode = '' // 本次拖入结束：之后从浏览器外拖进来的内容不会当成上一次的组件
   })
 }
 
+/** 画布上的拖动经过：工具栏的组件显示为可放下，其他来源（浏览器外的文件、链接、文字）显示为不可放下 */
 const dragOver = (evt: DragEvent) => {
   evt.preventDefault()
   evt.stopPropagation()
-  evt.dataTransfer!.dropEffect = 'copy'
+  evt.dataTransfer!.dropEffect = dragWidgetCode ? 'copy' : 'none'
 }
 
 /** 拖动一个组件放到工作区中去，在拖动结束时，放到工作区对应的坐标点上去 */
 const widgetOnDragged = (evt: DragEvent) => {
+  // 阻止浏览器对放下内容的默认处理：拖入的链接、文件会被打开（如在新标签页打开链接）
+  evt.preventDefault()
   const widgetType = dragWidgetCode
+  // 只接受从工具栏拖入的组件；浏览器外拖进来的内容（没有工具栏的拖动编码）不处理
+  const tool = widgetType ? getToolByCode(widgetType) : undefined
+  if (!tool) return
 
   // 获取结束坐标（屏幕坐标换算成画布坐标）
   const { x, y } = getWorkbenchPoint(evt.clientX, evt.clientY)
 
   // 复制一个组件
-  const tool = getToolByCode(widgetType)! // 拖入的类型来自工具栏，一定有配置
   const widgetJson = {
     type: widgetType,
     value: {

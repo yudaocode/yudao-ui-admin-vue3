@@ -13,7 +13,7 @@
             v-for="(item, index) in header"
             :key="index"
             class="h-50px w-full leading-50px"
-            :style="[headerTableStyle, tableFiledWidth(index), tableRowHeight()]"
+            :style="[headerTableStyle, tableFiledWidth(index), tableRowHeight(), headerAlign(item)]"
           >
             {{ item.name }}
           </div>
@@ -28,16 +28,17 @@
           :style="tableRowHeight()"
         >
           <!-- 列的条件样式（见 tableCondition.ts）排在最后，命中时覆盖表体文字颜色和奇偶行背景；
-               min-w-0：单行省略时长文本不把未指定宽度的列撑宽，各列同表头等分 -->
+               min-w-0：单行省略时长文本不把未指定宽度的列撑宽，各列同表头等分；水平位置见 bodyAlign -->
           <div
             v-for="(itemChild, idx) in header"
             :key="idx"
-            class="min-w-0 w-full flex flex-wrap items-center justify-center"
+            class="min-w-0 w-full flex flex-wrap items-center"
             :style="[
               bodyTableStyle,
               bodyTable(row.index),
               tableFiledWidth(idx),
               tableRowHeight(),
+              bodyAlign(itemChild),
               getTableConditionStyle(itemChild.conditions, row.item[itemChild.key])
             ]"
           >
@@ -313,6 +314,18 @@ const initData = () => {
   header.value = optionsSetUp.value.dynamicAddTable
   setOptionsData()
   options.vis = optionsSetUp.value.vis
+}
+
+/** 单元格内容按对齐方式在单元格里的水平位置（单元格是 flex 容器，只设 text-align 时内容仍居中） */
+const JUSTIFY_CONTENT = { left: 'flex-start', center: 'center', right: 'flex-end' }
+
+/** 表头的列对齐：列设置了对齐方式时覆盖「表头设置」的文字位置，没设置时跟随它 */
+const headerAlign = (column) => (column.align ? { 'text-align': column.align } : {})
+
+/** 表体的列对齐：列的对齐方式优先，没设置时跟随「表体设置」的文字位置；老配置没有文字位置时同原来居中 */
+const bodyAlign = (column) => {
+  const align = column.align || optionsSetUp.value.textAlignBody
+  return { 'text-align': align, 'justify-content': JUSTIFY_CONTENT[align] || 'center' }
 }
 
 // 计算 奇偶背景色

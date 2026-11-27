@@ -198,6 +198,8 @@ const fileInputRef = ref<HTMLInputElement>()
 const saving = ref(false)
 // 已保存内容的版本号：首次保存为空，保存时带回做乐观锁，保存成功后更新为返回的新版本号
 let excelVersion: number | null = null
+// 报表管理里的报表名称：显示为表格信息栏的标题（只读）。保存只提交工作表，标题不随表格保存，名称在报表管理里修改
+let reportName = ''
 
 const dataSetOptions = ref<DataSetApi.AjDataSetSimpleVO[]>([]) // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false) // 数据集选择弹窗
@@ -245,7 +247,7 @@ const uploadExcel = async (evt: Event) => {
       return
     }
     await frameRef.value!.destroy()
-    await createSheet(exportJson.sheets, exportJson.info.name)
+    await createSheet(exportJson.sheets)
   } catch (error: any) {
     // 如果抛出任何错误，则处理错误
     message.error(error?.message ? error.message : String(error))
@@ -276,6 +278,7 @@ const design = async () => {
     return
   }
   excelVersion = data?.version ?? null
+  reportName = data?.reportName ?? ''
   let sheetData: any[] = [{}]
   if (data?.content) {
     try {
@@ -320,14 +323,17 @@ const addUnavailableDataSet = (code: string) => {
   activeNames.value = [...activeNames.value, code]
 }
 
-/** 初始化表格 */
-const createSheet = async (data: any[], title = '') => {
+/** 初始化表格：信息栏标题显示报表名称（导入 xlsx 后同样），只读 */
+const createSheet = async (data: any[]) => {
   const options = {
-    title, // 设定表格名称
+    title: reportName, // 设定表格名称
     lang: 'zh', // 设定表格语言
     plugins: ['chart'],
     data,
     hook: {
+      workbookCreateAfter: () => {
+        frameRef.value?.setTitleReadonly()
+      },
       // 字段从父页面拖进 iframe 里的单元格：Luckysheet 在 iframe 内自己的 #luckysheet-cell-main 上监听
       // dragover/drop，原生拖拽可以跨同源 iframe，所以仍由它触发 cellDragStop，不需要宿主重算落点
       cellDragStop: (_cell: any, position: { r: number; c: number }) => {

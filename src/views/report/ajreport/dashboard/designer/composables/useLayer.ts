@@ -177,7 +177,10 @@ export const useLayer = (ctx: {
       delete obj.value.groupId
       widgets.value.splice(widgets.value.length, 0, obj)
       nextTick(() => {
-        ctx.layerClick(null, widgets.value.length - 1) // 复制后定位到最新的组件；event 传 null，按单选定位
+        const index = widgets.value.length - 1
+        ctx.layerClick(null, index) // 复制后定位到最新的组件；event 传 null，按单选定位
+        // 选中不经鼠标按下，新组件的隐藏输入框拿不到焦点，方向键不响应；这里补上（锁定的副本不处理）
+        widgetRefs.value[index]?.focusKeyboard()
       })
       return
     }

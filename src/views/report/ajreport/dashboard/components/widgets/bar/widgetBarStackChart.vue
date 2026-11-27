@@ -15,6 +15,7 @@
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import { applyAxisLimit } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
+import { getStackSeriesData } from '@/views/report/ajreport/dashboard/components/core/charts/chartData'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'WidgetBarStackChart' })
@@ -370,7 +371,8 @@ function staticDataFn(val) {
   xAxisList = setUnique(xAxisList)
   yAxisList = setUnique(yAxisList)
   for (const i in yAxisList) {
-    const data = new Array(xAxisList.length).fill(0)
+    // 没有该名称 × x 轴组合的数据时补 0；打开「缺值显示为空」时为空（显式填写的 0 不变）
+    const data = new Array(xAxisList.length).fill(optionsSetup.missingAsEmpty ? null : 0)
     for (const j in xAxisList) {
       for (const k in val) {
         if (val[k].name === yAxisList[i]) {
@@ -485,7 +487,7 @@ function renderingFn(optionsSetup, val) {
       series.push({
         name: val.series[i].name,
         type: 'bar',
-        data: val.series[i].data,
+        data: getStackSeriesData(val.series[i], optionsSetup.missingAsEmpty),
         barGap: optionsSetup.barGap + '%',
         barMinHeight: optionsSetup.minHeight,
         stack: getStackStyle(),
