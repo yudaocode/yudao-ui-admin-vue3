@@ -9,7 +9,7 @@ export interface SessionMessageToolCall {
   title?: string // 工具标题
   status: number // 状态：10 执行中；20 成功；30 失败；40 结果未知
   input?: Record<string, any> // 入参
-  output?: any // 输出
+  output?: string // 输出
   error?: string // 错误信息
   startTime?: number // 开始时间
   endTime?: number // 结束时间

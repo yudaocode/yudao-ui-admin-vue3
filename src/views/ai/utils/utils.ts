@@ -6,9 +6,14 @@
  * 问题：为什么不放在 src/utils/common-utils.ts 呢？
  * 回答：主要 AI 是可选模块，考虑到独立、解耦，所以放在了 /views/ai/utils/common-utils.ts
  */
-import { AiMcpTransportEnum, AiReasoningLevelLabels } from '@/views/ai/utils/constants'
+import {
+  AiMcpTransportEnum,
+  AiReasoningLevelLabels,
+  AiSessionMessagePartTypeEnum
+} from '@/views/ai/utils/constants'
 import { ModelReasoningConfigVO } from '@/api/ai/model'
 import { Mcp } from '@/api/ai/mcp'
+import type { SessionMessage } from '@/api/ai/session/message'
 
 /**  判断字符串是否包含中文  */
 export const hasChinese = (str: string) => {
@@ -70,3 +75,12 @@ export const getMusicTitle = (title?: string | null): string => title || '未命
 /** 获得 MCP 服务地址：本地进程没有地址（启动命令在编辑表单回显）；地址由接口去除查询参数后返回 */
 export const formatMcpDisplayUrl = (mcp: Pick<Mcp, 'transport' | 'url'>): string =>
   mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : mcp.url || '-'
+
+// ========== 【会话】相关 ==========
+
+/** 获得会话消息的正文：只拼接正文片段，不含思考、工具 */
+export const getSessionMessageText = (message: Pick<SessionMessage, 'parts'>): string =>
+  (message.parts || [])
+    .filter((part) => part.type === AiSessionMessagePartTypeEnum.TEXT)
+    .map((part) => part.text)
+    .join('')
