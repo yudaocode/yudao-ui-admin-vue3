@@ -946,7 +946,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
     children: [
       {
         path: 'knowledge/document',
-        component: () => import('@/views/ai/knowledge/document/index.vue'),
+        component: () => import('@/views/ai/knowledge/my/document/index.vue'),
         name: 'AiKnowledgeDocument',
         meta: {
           title: '知识库文档',
@@ -957,7 +957,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'knowledge/document/create',
-        component: () => import('@/views/ai/knowledge/document/form/index.vue'),
+        component: () => import('@/views/ai/knowledge/my/document/form/index.vue'),
         name: 'AiKnowledgeDocumentCreate',
         meta: {
           title: '创建文档',
@@ -969,7 +969,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'knowledge/document/update',
-        component: () => import('@/views/ai/knowledge/document/form/index.vue'),
+        component: () => import('@/views/ai/knowledge/my/document/form/index.vue'),
         name: 'AiKnowledgeDocumentUpdate',
         meta: {
           title: '修改文档',
@@ -981,7 +981,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'knowledge/retrieval',
-        component: () => import('@/views/ai/knowledge/retrieval/index.vue'),
+        component: () => import('@/views/ai/knowledge/my/retrieval/index.vue'),
         name: 'AiKnowledgeRetrieval',
         meta: {
           title: '文档召回测试',
@@ -993,7 +993,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'knowledge/chunk',
-        component: () => import('@/views/ai/knowledge/chunk/index.vue'),
+        component: () => import('@/views/ai/knowledge/my/chunk/index.vue'),
         name: 'AiKnowledgeChunk',
         meta: {
           title: '知识库分段',

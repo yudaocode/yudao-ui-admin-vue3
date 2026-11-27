@@ -300,12 +300,19 @@ const skillList = ref<ResourceItem[]>([]) // SKILL
 const mcpList = ref<ResourceItem[]>([]) // MCP
 const knowledgeList = ref<ResourceItem[]>([]) // 知识库
 
-/** 打开弹窗；draft 为智能创建生成的草稿，仅新增时回填，保存前可继续修改 */
-const open = async (type: string, id?: number, draft?: AgentDraft) => {
+/**
+ * 打开弹窗；draft 为智能创建生成的草稿，仅新增时回填，保存前可继续修改；
+ * knowledge 为预选的知识库（如知识库市场「新建 Agent」），仅新增时打开知识库能力并选中
+ */
+const open = async (type: string, id?: number, draft?: AgentDraft, knowledge?: ResourceItem) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
+  if (knowledge?.id && !id) {
+    formData.value.knowledgeEnabled = true
+    formData.value.knowledgeBaseIds = [knowledge.id]
+  }
   if (draft) {
     // TODO @AI：能不能直接赋值，不要逐个赋值噢；然后不要裁剪，用户自己选择。。。
     const f = formData.value
@@ -324,6 +331,10 @@ const open = async (type: string, id?: number, draft?: AgentDraft) => {
       McpApi.getMcpSimpleList(),
       KnowledgeApi.getKnowledgeSimpleList()
     ])
+    // 预选的知识库不在可选列表时（如刚取消公开）仍展示名称，保存时由后端校验可用性
+    if (knowledge?.id && !knowledgeList.value.some((item) => item.id === knowledge.id)) {
+      knowledgeList.value.push(knowledge)
+    }
     // 修改时，设置数据
     if (id) {
       const data = await AgentApi.getAgentMy(id)

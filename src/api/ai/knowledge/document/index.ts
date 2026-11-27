@@ -58,6 +58,8 @@ export interface KnowledgeDocumentPreviewVO {
   type: string
   content?: string // ORIGINAL：解析后的纯文本
   mdContent?: string // MARKDOWN
+  mdSource?: string // MARKDOWN 来源：DOCLING Docling 产出；ORIGINAL Markdown 源文件原文
+  mdEmptyReason?: string // MARKDOWN 为空的原因
   summary?: {
     pageCount?: number
     elementCount?: number
@@ -186,10 +188,5 @@ export const KnowledgeDocumentApi = {
       url: `/ai/knowledge/document-image/list`,
       params: { documentId }
     })
-  },
-
-  // 获取图片的临时访问地址
-  getKnowledgeDocumentImageUrl: async (id: number): Promise<string> => {
-    return await request.get({ url: `/ai/knowledge/document-image/get-url`, params: { id } })
   }
 }

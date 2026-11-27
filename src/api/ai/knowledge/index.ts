@@ -147,19 +147,10 @@ export const KnowledgeApi = {
   getDoclingStatus: async (): Promise<KnowledgeDoclingStatusVO> => {
     return await request.get({ url: `/ai/knowledge/docling/get-status` })
   },
-  // 检查 Docling 服务连接
-  checkDocling: async (): Promise<KnowledgeDoclingStatusVO> => {
-    return await request.get({ url: `/ai/knowledge/docling/check` })
-  },
 
   // 获取当前用户可用的知识库简单列表
   getKnowledgeSimpleList: async (): Promise<KnowledgeVO[]> => {
     return await request.get({ url: `/ai/knowledge/simple-list` })
-  },
-
-  // 获取控制台知识库简单列表（需要 ai:agent:query 权限）
-  getKnowledgeConsoleSimpleList: async (): Promise<KnowledgeVO[]> => {
-    return await request.get({ url: `/ai/knowledge/console-simple-list` })
   }
 }
 

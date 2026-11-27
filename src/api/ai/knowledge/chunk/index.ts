@@ -26,6 +26,7 @@ export interface KnowledgeChunkSearchReq {
   content: string
   searchConfig?: KnowledgeSearchConfig
   rerankModelId?: number // 空=用库配置
+  retrievalMode?: string // 本次检索模式（只作用于本次请求，不保存）；空=用库配置
 }
 
 // 召回测试：邻近分段
@@ -74,10 +75,14 @@ export interface KnowledgeChunkSearchItem {
 
 // 召回测试：整体响应
 export interface KnowledgeChunkSearchResp {
-  mode: string // 本次实际使用的路由
+  mode: string // 本次实际执行的路由：混合模式单路失败时为成功的那一路
   degraded: boolean
   degradeReasons?: string[]
-  effective?: { searchConfig: KnowledgeSearchConfig; rerankModelId?: number }
+  effective?: {
+    retrievalMode?: string // 请求的检索模式：本次覆盖值或库配置
+    searchConfig: KnowledgeSearchConfig
+    rerankModelId?: number
+  }
   diagnostics?: {
     vectorCount?: number
     keywordCount?: number
@@ -146,5 +151,40 @@ export const KnowledgeChunkApi = {
     data: KnowledgeChunkSearchReq
   ): Promise<KnowledgeChunkSearchResp> => {
     return await request.post({ url: `/ai/knowledge/chunk/search`, data })
+  },
+
+  // 召回对比：同一问题按指定检索模式检索；业务失败不弹全局提示，返回 { failed, msg } 供页面就地展示
+  searchKnowledgeChunkForCompare: async (
+    data: KnowledgeChunkSearchReq
+  ): Promise<KnowledgeChunkSearchResp | KnowledgeChunkSearchFailure> => {
+    return await request.post({
+      url: `/ai/knowledge/chunk/search`,
+      data,
+      requestKey: `/ai/knowledge/chunk/search#compare-${data.retrievalMode}`,
+      transformResponse: [toCompareResponse]
+    })
   }
+}
+
+// 召回对比：失败结果
+export interface KnowledgeChunkSearchFailure {
+  failed: true
+  code: number
+  msg: string
+}
+
+/** 把业务错误（code 非 0，且不是需要登录处理的 401）转成成功响应里的失败结果，避免并行请求各自弹出全局错误 */
+const toCompareResponse = (raw: any) => {
+  let data = raw
+  if (typeof raw === 'string') {
+    try {
+      data = JSON.parse(raw)
+    } catch {
+      return raw
+    }
+  }
+  if (data && typeof data.code === 'number' && data.code !== 0 && data.code !== 401) {
+    return { code: 0, data: { failed: true, code: data.code, msg: data.msg || '检索失败' } }
+  }
+  return data
 }
