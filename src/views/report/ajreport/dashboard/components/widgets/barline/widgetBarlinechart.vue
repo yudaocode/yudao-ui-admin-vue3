@@ -12,6 +12,7 @@
 </template>
 
 <script lang="ts" setup>
+import { cloneDeep } from 'lodash-es'
 import { Echart } from '@/components/Echart'
 import {
   applyAxisLimit,
@@ -33,6 +34,12 @@ const {
   mapLinkageParams,
   loadDynamicData
 } = useWidget(props, { setOptionsData })
+
+/** 动态数据按类型生成系列时的模板，同 options 里两个初始系列 */
+const SERIES_TEMPLATES: Record<string, any> = {
+  bar: { name: '', type: 'bar', yAxisIndex: 0, data: [], itemStyle: { barBorderRadius: null } },
+  line: { name: '', type: 'line', yAxisIndex: 1, data: [], itemStyle: {} }
+}
 
 const options = ref<any>({
   color: [],
@@ -517,6 +524,10 @@ function setOptionsData(e?, paramsConfig?) {
 }
 
 function staticDataFn(val) {
+  // 静态数据固定一柱一线：先恢复成两个模板系列，切换前动态数据生成的多个系列不残留
+  options.value.series = [cloneDeep(SERIES_TEMPLATES.bar), cloneDeep(SERIES_TEMPLATES.line)]
+  setOptionsLine()
+  setOptionsBar()
   const series = options.value.series
   let axis: any[] = []
   let bar: any[] = []
@@ -580,17 +591,20 @@ function staticDataFn(val) {
 function renderingFn(val) {
   options.value.xAxis.data = val.xAxis
   applyAxisLimit(options.value.xAxis, props.value!.setup.minX, props.value!.setup.maxX)
-  // series
-  const series = options.value.series
+  // series：按取数结果逐个系列生成，同类型有多个字段（如两柱一线）时各成一个系列，顺序、名称与图例一致；
+  // 样式取同类型的模板（柱在左轴、线在右轴），再按配置设置柱体、折线样式。不是柱、线的系列忽略
+  const series: any[] = []
   const legendName: any[] = []
-  for (const i in series) {
-    for (const j in val.series) {
-      if (series[i].type === val.series[j].type) {
-        series[i].data = val.series[j].data
-        legendName.push(val.series[j].name)
-      }
+  for (const j in val.series) {
+    const template = SERIES_TEMPLATES[val.series[j].type]
+    if (template) {
+      series.push({ ...cloneDeep(template), name: val.series[j].name, data: val.series[j].data })
+      legendName.push(val.series[j].name)
     }
   }
+  options.value.series = series
+  setOptionsLine()
+  setOptionsBar()
   const optionsSetup = props.value!.setup
   // 根据图表的宽度 x轴的字体大小、长度来估算X轴的label能展示多少个字
   const xAxisDataLength = val.length !== 0 ? val.xAxis.length : 1

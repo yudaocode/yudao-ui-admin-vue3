@@ -6,6 +6,7 @@
  */
 import { ElNotification } from 'element-plus'
 import { SilentRequestError } from '@/config/axios/service'
+import { getAccessToken, getTenantId, getVisitTenantId } from '@/utils/auth'
 import * as DashboardApi from '@/api/report/ajreport/dashboard'
 import { getShareDashboard, getShareDashboardData } from '@/api/report/ajreport/share/access'
 import { AJ_SHARE_LINK_INVALID_CODE } from '@/views/report/ajreport/utils/constants'
@@ -54,6 +55,17 @@ const callShare = async <T>(token: string, fn: () => Promise<T>): Promise<T> => 
     }
     throw error
   }
+}
+
+/**
+ * 当前取数的访问身份：匿名分享为分享令牌，管理端为登录令牌、租户、访问租户（与宿主请求头的来源相同）。
+ * 只有身份相同的取数才能共用同一个在途请求（见 widgetData.ts），不跨匿名与登录、跨租户或续期前后的令牌共享结果
+ */
+export function getDataAccessScope() {
+  if (shareAccessToken) {
+    return ['share', shareAccessToken]
+  }
+  return ['admin', getAccessToken() || '', getTenantId() || '', getVisitTenantId() || '']
 }
 
 /** 获得大屏设计 */

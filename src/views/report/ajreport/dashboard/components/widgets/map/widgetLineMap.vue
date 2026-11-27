@@ -206,12 +206,34 @@ const options = ref<any>({
   ]
 })
 
+/** 一个经度或纬度：只认数字和数字字符串，空值、非数字、超出 ±limit 都算没有 */
+function toDegree(value: unknown, limit: number) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || value.trim() === '')) {
+    return undefined
+  }
+  const degree = Number(value)
+  return Number.isFinite(degree) && Math.abs(degree) <= limit ? degree : undefined
+}
+
+/**
+ * 起点或终点的坐标 [经度, 纬度]：这一行给了有效的经纬度（sourceLongitude、sourceLatitude 等）时优先用，
+ * 支持海外、自定义地点；否则按源端、目标端名称查内置坐标表。都没有时为 undefined，该线路不画
+ */
+function getCoord(dataItem, end: 'source' | 'target'): number[] | undefined {
+  const longitude = toDegree(dataItem[end + 'Longitude'], 180)
+  const latitude = toDegree(dataItem[end + 'Latitude'], 90)
+  if (longitude !== undefined && latitude !== undefined) {
+    return [longitude, latitude]
+  }
+  return geoCoordMap[dataItem[end]]
+}
+
 function convertData(data) {
   let res: any[] = []
   for (let i = 0; i < data.length; i++) {
     let dataItem = data[i]
-    let sourceCoord = geoCoordMap[dataItem.source]
-    let targetCoord = geoCoordMap[dataItem.target]
+    let sourceCoord = getCoord(dataItem, 'source')
+    let targetCoord = getCoord(dataItem, 'target')
     if (sourceCoord && targetCoord) {
       res.push({
         fromName: dataItem.source,
@@ -493,18 +515,20 @@ function staticDataFn(val) {
   series[0]['data'] = convertData(val)
   series[1]['data'] = convertData(val)
   series[2]['data'] = val.map(function (dataItem) {
-    if (geoCoordMap[dataItem.source] && geoCoordMap[dataItem.target]) {
+    const sourceCoord = getCoord(dataItem, 'source')
+    if (sourceCoord && getCoord(dataItem, 'target')) {
       return {
         name: dataItem.source,
-        value: geoCoordMap[dataItem.source].concat([dataItem.value])
+        value: sourceCoord.concat([dataItem.value])
       }
     }
   })
   series[3]['data'] = val.map(function (dataItem) {
-    if (geoCoordMap[dataItem.source] && geoCoordMap[dataItem.target]) {
+    const targetCoord = getCoord(dataItem, 'target')
+    if (getCoord(dataItem, 'source') && targetCoord) {
       return {
         name: dataItem.target,
-        value: geoCoordMap[dataItem.target].concat([dataItem.value])
+        value: targetCoord.concat([dataItem.value])
       }
     }
   })
@@ -515,18 +539,20 @@ function renderingFn(val) {
   series[0]['data'] = convertData(val)
   series[1]['data'] = convertData(val)
   series[2]['data'] = val.map(function (dataItem) {
-    if (geoCoordMap[dataItem.source] && geoCoordMap[dataItem.target]) {
+    const sourceCoord = getCoord(dataItem, 'source')
+    if (sourceCoord && getCoord(dataItem, 'target')) {
       return {
         name: dataItem.source,
-        value: geoCoordMap[dataItem.source].concat([dataItem.value])
+        value: sourceCoord.concat([dataItem.value])
       }
     }
   })
   series[3]['data'] = val.map(function (dataItem) {
-    if (geoCoordMap[dataItem.source] && geoCoordMap[dataItem.target]) {
+    const targetCoord = getCoord(dataItem, 'target')
+    if (getCoord(dataItem, 'source') && targetCoord) {
       return {
         name: dataItem.target,
-        value: geoCoordMap[dataItem.target].concat([dataItem.value])
+        value: targetCoord.concat([dataItem.value])
       }
     }
   })

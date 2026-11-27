@@ -16,18 +16,22 @@
     >
       <div v-if="isShow">
         <div class="mb-20px">
+          <!-- 可一次选多张，每张分别走宿主文件服务上传 -->
           <el-upload
             ref="uploadRef"
             accept="image/*"
+            multiple
             :http-request="handleUploadRequest"
             :show-file-list="false"
-            :limit="1"
             class="inline-block mr-12px align-top"
           >
             <el-button type="primary"> <Icon icon="ep:upload" />文件上传 </el-button>
           </el-upload>
           <el-button type="primary" @click="submitSelect">提交</el-button>
           <el-button @click="closeDialog">取消</el-button>
+          <span v-if="multiple" class="ml-12px text-12px text-[#c0c4cc]">
+            勾选多张时，从当前图片位起按勾选顺序依次填入后面的图片位
+          </span>
         </div>
 
         <div>
@@ -35,10 +39,14 @@
             <el-table
               :data="records"
               border
+              row-key="id"
               highlight-current-row
               @row-dblclick="handleSelectionDblclick"
               @current-change="handleCurrentRowChange"
+              @selection-change="handleSelectionChange"
             >
+              <!-- 多图位（如轮播图）才可勾选多张；翻页后保留已勾选的 -->
+              <el-table-column v-if="multiple" type="selection" width="50" reserve-selection />
               <el-table-column label="序号" width="80" align="center">
                 <template #default="scope">
                   {{ (queryParams.pageNo - 1) * queryParams.pageSize + scope.$index + 1 }}
@@ -100,9 +108,15 @@ const props = defineProps({
   value: {
     type: String,
     default: ''
+  },
+  // 同一表单里有多个图片位（如轮播图）时为 true：可勾选多张，提交时发出 select-multiple（按勾选顺序的地址列表），
+  // 由表单从当前图片位起依次填入；单图参数为 false，仍只选一张
+  multiple: {
+    type: Boolean,
+    default: false
   }
 })
-const emit = defineEmits(['update:value', 'change'])
+const emit = defineEmits(['update:value', 'change', 'select-multiple'])
 
 /** 表格列：图片缩略图（id 列不显示） */
 const columns = [
@@ -127,6 +141,7 @@ const queryParams = reactive({
   pageSize: 10
 })
 const currentRow = ref<any>(null) // 表格中当前选中的记录
+const checkedRows = ref<any[]>([]) // 多图位时勾选的记录，按勾选顺序
 const records = ref<any[]>([]) // 接口返回的记录列表
 const total = ref(0) // 接口返回的总条数
 const uploadRef = ref<UploadInstance>()
@@ -204,13 +219,31 @@ const handleCurrentRowChange = (row) => {
   currentRow.value = row
 }
 
-/** 双击 */
-const handleSelectionDblclick = (row) => {
-  currentRow.value = row
-  submitSelect()
+const handleSelectionChange = (rows) => {
+  checkedRows.value = rows
 }
 
+/** 双击：只选这一张填入当前图片位（多图位时也不带上已勾选的） */
+const handleSelectionDblclick = (row) => {
+  currentRow.value = row
+  submitCurrentRow()
+}
+
+/** 提交：多图位且勾选了图片时按勾选顺序整体回传，否则按当前行选一张 */
 const submitSelect = () => {
+  if (props.multiple && checkedRows.value.length > 0) {
+    emit(
+      'select-multiple',
+      checkedRows.value.map((row) => row.url)
+    )
+    closeDialog()
+    return
+  }
+  submitCurrentRow()
+}
+
+/** 选当前行这一张，填入当前图片位 */
+const submitCurrentRow = () => {
   if (!currentRow.value) {
     message.warning('请选择图片')
     return
@@ -231,6 +264,7 @@ const closeDialog = () => {
   total.value = 0
   isShow.value = false
   currentRow.value = null
+  checkedRows.value = []
 }
 </script>
 

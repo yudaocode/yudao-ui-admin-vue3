@@ -113,9 +113,16 @@
           {{ scope.row.passwordEnabled ? '已设置' : '未设置' }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="170" fixed="right">
+      <el-table-column label="操作" align="center" width="220" fixed="right">
         <template #default="scope">
           <el-button link type="primary" @click="handleCopyUrl(scope.row)">复制链接</el-button>
+          <!-- 二维码：内容同复制的链接，不含分享码；打开时才生成 -->
+          <el-popover trigger="click" placement="left" :width="192" :persistent="false">
+            <template #reference>
+              <el-button link type="primary">二维码</el-button>
+            </template>
+            <Qrcode :text="resolveShareUrl(router, scope.row.url)" :width="160" />
+          </el-popover>
           <el-dropdown
             @command="(command) => handleCommand(command, scope.row)"
             v-hasPermi="['report:aj:share:delay', 'report:aj:share:delete']"
@@ -153,6 +160,7 @@ import { checkPermi } from '@/utils/permission'
 import * as ShareApi from '@/api/report/ajreport/share'
 import { resolveShareUrl } from '../utils/constants'
 import { useClipboard } from '@/hooks/web/useClipboard'
+import { Qrcode } from '@/components/Qrcode'
 
 defineOptions({ name: 'ReportAjShare' })
 

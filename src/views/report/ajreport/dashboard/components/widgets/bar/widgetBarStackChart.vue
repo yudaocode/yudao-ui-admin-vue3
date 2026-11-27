@@ -311,6 +311,10 @@ function setOptionsLegendName(name) {
     }
     options.value.legend['data'] = arr
   }
+  // 图例倒序：只倒图例的显示顺序，系列（堆叠顺序、颜色）不变；没配置的老大屏同原来
+  if (optionsSetup.legendReverse) {
+    options.value.legend['data'] = [...options.value.legend['data']].reverse()
+  }
 }
 
 /** 数据解析 */

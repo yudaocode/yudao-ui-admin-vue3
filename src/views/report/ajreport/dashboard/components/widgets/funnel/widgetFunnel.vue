@@ -84,6 +84,7 @@ const options = ref<any>({
 /** 按当前配置刷新图表 options */
 function editorOptions() {
   setEnding()
+  setOptionsRange()
   setOptionsText()
   setOptionsTitle()
   setOptionsTooltip()
@@ -103,10 +104,25 @@ function setEnding() {
   }
 }
 
+/** 配置面板里的量程值：数字、数字字符串有效；空或非数字为 undefined，回到 ECharts 自动量程（原行为） */
+const toFunnelLimit = (v: unknown) => {
+  if (v === null || v === undefined || String(v).trim() === '') return undefined
+  const limit = Number(v)
+  return Number.isFinite(limit) ? limit : undefined
+}
+
+/** 量程：配置后各层宽度按固定的最小、最大值换算，不随当前数据最大值变化 */
+function setOptionsRange() {
+  const optionsSetup = props.value!.setup
+  const series = options.value.series[0]
+  series.min = toFunnelLimit(optionsSetup.funnelMin)
+  series.max = toFunnelLimit(optionsSetup.funnelMax)
+}
+
 /** 数值设置 */
 function setOptionsText() {
   const optionsSetup = props.value!.setup
-  const normal = {
+  options.value.series[0].label['normal'] = {
     show: optionsSetup.isShow,
     position: optionsSetup.fontPosition,
     distance: optionsSetup.fontDistance,
@@ -119,7 +135,6 @@ function setOptionsText() {
       fontFamily: optionsSetup.fontFamily
     }
   }
-  options.value.series[0].label['normal'] = normal
 }
 
 // 标题修改

@@ -80,6 +80,11 @@ export interface AjDataSetTestReqVO {
   transforms: AjDataSetTransformVO[]
 }
 
+/** 测试预览结果 */
+export interface AjDataSetTestRespVO extends PageResult<Record<string, any>[]> {
+  columns?: string[] // SQL 结果集的列名（关系型数据源才有），查询 0 行时也有，用于生成只含字段名的结果样例
+}
+
 /** 校验参数请求：整行参数提交（同源），作为 JS 校验规则 verification(data) 的入参 */
 export interface AjDataSetVerifyParamReqVO {
   setCode?: string // 数据集编码
@@ -97,6 +102,12 @@ export interface AjDataSetCopyReqVO {
   id: number
   code: string
   name: string
+}
+
+/** 导入数据集结果 */
+export interface AjDataSetImportRespVO {
+  createCodes: string[] // 新建的数据集编码
+  existCodes: string[] // 编码已存在、跳过的数据集编码
 }
 
 // 查询数据集分页
@@ -137,9 +148,9 @@ export const copyDataSet = async (data: AjDataSetCopyReqVO) => {
   return await request.post<number>({ url: '/report/aj/data-set/copy', data })
 }
 
-// 测试预览：返回 PageResult，list 为取数结果行，total 只有分页取数时有值，否则为 0
+// 测试预览：list 为取数结果行，total 只有分页取数时有值，否则为 0
 export const testDataSet = async (data: AjDataSetTestReqVO) => {
-  return await request.post<PageResult<Record<string, any>[]>>({
+  return await request.post<AjDataSetTestRespVO>({
     url: '/report/aj/data-set/test',
     data,
     timeout: AJ_DATA_REQUEST_TIMEOUT
@@ -164,5 +175,23 @@ export const getDataSetByCode = async (setCode: string) => {
   return await request.get<AjDataSetByCodeVO>({
     url: '/report/aj/data-set/get-by-code',
     params: { setCode }
+  })
+}
+
+// 导出数据集定义（JSON，同大屏 ZIP 里的 dataset.json），返回 Blob
+export const exportDataSet = async (ids: number[]) => {
+  return await request.download<Blob>({
+    url: '/report/aj/data-set/export',
+    params: { ids: ids.join(',') }
+  })
+}
+
+// 导入数据集定义（JSON），表单字段 file；编码已存在的跳过
+export const importDataSet = async (file: File | Blob) => {
+  const data = new FormData()
+  data.append('file', file)
+  return await request.upload<IResponse<AjDataSetImportRespVO>>({
+    url: '/report/aj/data-set/import',
+    data
   })
 }

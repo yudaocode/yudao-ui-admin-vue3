@@ -18,7 +18,11 @@
                 v-model="formData.code"
                 :disabled="formType === 'update'"
                 placeholder="唯一标识，创建后不可修改"
-              />
+              >
+                <template v-if="formType === 'create'" #append>
+                  <el-button @click="generateCode">生成</el-button>
+                </template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -352,6 +356,8 @@ const validateHttpHeader = (_rule: any, value: unknown, callback: (error?: Error
     callback(new Error('请求头不是合法的 JSON'))
   }
 }
+// 查询内容长度上限，同后端 AjDataSetSaveReqVO.QUERY_MAX_LENGTH（query 是 text 列；HTTP 类型的请求配置也存在 query）
+const QUERY_MAX_LENGTH = 21845
 const formRules = reactive({
   code: [
     { required: true, message: '数据集编码必填', trigger: 'blur' },
@@ -366,12 +372,12 @@ const formRules = reactive({
   sourceCode: [{ required: true, message: '数据源必选', trigger: 'change' }],
   query: [
     { required: true, whitespace: true, message: '查询内容必填', trigger: 'blur' },
-    { max: 2048, message: '不超过2048个字符', trigger: 'blur' }
+    { max: QUERY_MAX_LENGTH, message: `不超过${QUERY_MAX_LENGTH}个字符`, trigger: 'blur' }
   ],
   'http.apiUrl': [{ required: true, whitespace: true, message: '请求路径必填', trigger: 'blur' }],
   'http.raw': [
     { required: true, whitespace: true, message: '请求配置必填', trigger: 'blur' },
-    { max: 2048, message: '不超过2048个字符', trigger: 'blur' }
+    { max: QUERY_MAX_LENGTH, message: `不超过${QUERY_MAX_LENGTH}个字符`, trigger: 'blur' }
   ],
   'http.header': [{ validator: validateHttpHeader, trigger: 'blur' }]
 })
@@ -384,8 +390,15 @@ const resetForm = () => {
   activeTab.value = 'params'
   testing.value = false
   testResult.value = []
+  testColumns.value = []
   testPassed.value = false
   formRef.value?.clearValidate()
+}
+
+/** 生成数据集编码：新增时可用，格式同复制数据集（前缀 + 时间戳），满足编码规则 */
+const generateCode = () => {
+  formData.value.code = 'dataset_' + Date.now()
+  formRef.value?.validateField('code')
 }
 
 /** 打开弹窗：新增时指定数据集类型（sql、http）；修改时按 id 取详情 */
@@ -445,6 +458,7 @@ const fillForm = (data: DataSetApi.AjDataSetVO) => {
 const testing = ref(false)
 const testPassed = ref(false) // 测试是否通过；配置有任何修改即失效
 const testResult = ref<any>([])
+const testColumns = ref<string[]>([]) // 测试预览的结果列名（JDBC 元数据），查询结果为空时用来生成只含字段名的结果样例
 
 /** HTTP 类型把请求字段合成 query 的 JSON 字符串；按原文编辑时原样提交，由后端按 AJ 宽松解析 */
 const buildQuery = () => {
@@ -464,9 +478,13 @@ const SAMPLE_RESULT_MAX_LENGTH = 21845
 const SAMPLE_RESULT_MAX_TEXT = 200
 /**
  * 结果样例：只取预览结果的第一行（设计器和「数据预览」据此列出字段，后端也只保留一行）。
- * 第一行本身仍超过长度上限时（例如某个字段是很长的文本），把过长的字符串值截短，字段名全部保留
+ * 第一行本身仍超过长度上限时（例如某个字段是很长的文本），把过长的字符串值截短，字段名全部保留。
+ * 预览结果为空、但关系型数据库返回了结果列名时，保存只含字段名（值为 null）的一行，同「字段太多」的写法，设计器仍能列出字段
  */
 const buildSampleResult = (): string => {
+  if (Array.isArray(testResult.value) && !testResult.value.length && testColumns.value.length) {
+    return JSON.stringify([Object.fromEntries(testColumns.value.map((key) => [key, null]))])
+  }
   const rows = Array.isArray(testResult.value) ? testResult.value.slice(0, 1) : testResult.value
   const json = JSON.stringify(rows)
   if (json === undefined || json.length <= SAMPLE_RESULT_MAX_LENGTH || !Array.isArray(rows)) {
@@ -577,11 +595,13 @@ const runTest = async () => {
       ...buildQueryReq()
     })
     testResult.value = data.list
+    testColumns.value = data.columns ?? []
     // 等配置失效监听跑完再标记通过，避免被同一轮更新清掉
     await nextTick()
     testPassed.value = true
   } catch {
     testResult.value = []
+    testColumns.value = []
   } finally {
     testing.value = false
   }

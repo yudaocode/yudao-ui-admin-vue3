@@ -11,6 +11,8 @@ interface DictItem {
 const dictData: Record<string, DictItem[]> = {
   CHART_PROPERTIES: [
     { id: "xAxis", text: "x轴字段", extend: null },
+    // 时间轴-分：源字典没有，按上游建议（I64MNA）补充，后端时间轴补全同步支持（AjDashboardTimeLineEnum.MINUTE）
+    { id: "xAxis-minute", text: "时间轴-分", extend: null },
     { id: "xAxis-hour", text: "时间轴-时", extend: null },
     { id: "xAxis-day", text: "时间轴-天", extend: null },
     { id: "xAxis-month", text: "时间轴-月", extend: null },
@@ -32,6 +34,7 @@ const dictData: Record<string, DictItem[]> = {
   ],
   BAR_LINE_PROPERTIES: [
     { id: "xAxis", text: "x轴字段", extend: null },
+    { id: "xAxis-minute", text: "x轴时间轴-分", extend: null },
     { id: "xAxis-hour", text: "x轴时间轴-时", extend: null },
     { id: "xAxis-day", text: "x轴时间轴-天", extend: null },
     { id: "xAxis-month", text: "x轴时间轴-月", extend: null },
@@ -45,6 +48,7 @@ const dictData: Record<string, DictItem[]> = {
   ],
   STACK_PROPERTIES: [
     { id: "xAxis", text: "x轴字段", extend: null },
+    { id: "xAxis-minute", text: "x轴时间轴-分", extend: null },
     { id: "xAxis-hour", text: "x轴时间轴-时", extend: null },
     { id: "xAxis-day", text: "x轴时间轴-天", extend: null },
     { id: "xAxis-month", text: "x轴时间轴-月", extend: null },
@@ -90,6 +94,11 @@ const dictData: Record<string, DictItem[]> = {
     { id: "source", text: "源端", extend: null },
     { id: "target", text: "目标端", extend: null },
     { id: "value", text: "数值", extend: null },
+    // 路线图起点、终点的经纬度：有效时优先于按源端、目标端名称查内置坐标（海外、自定义地点）
+    { id: "sourceLongitude", text: "源端经度", extend: null },
+    { id: "sourceLatitude", text: "源端纬度", extend: null },
+    { id: "targetLongitude", text: "目标端经度", extend: null },
+    { id: "targetLatitude", text: "目标端纬度", extend: null },
   ],
   SCATTER_PROPERTIES: [
     { id: "xAxis", text: "x轴字段", extend: null },

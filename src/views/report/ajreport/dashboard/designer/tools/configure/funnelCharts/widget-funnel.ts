@@ -40,6 +40,23 @@ export const widgetFunnel = {
         placeholder: '',
         value: false,
       },
+      {
+        // 漏斗量程（标尺）：各层宽度按 [最小值, 最大值] 换算；空为自动（原行为：最小取 0 与数据最小值的较小者，最大取数据最大值）
+        type: 'el-input-text',
+        label: '量程最小值',
+        name: 'funnelMin',
+        required: false,
+        placeholder: '空为自动',
+        value: '',
+      },
+      {
+        type: 'el-input-text',
+        label: '量程最大值',
+        name: 'funnelMax',
+        required: false,
+        placeholder: '空为数据最大值',
+        value: '',
+      },
       [
         {
           name: '标题设置',

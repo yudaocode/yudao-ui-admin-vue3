@@ -7,17 +7,19 @@
           v-model="dataSetValue"
           filterable
           placeholder="请选择"
+          :disabled="echoing"
           @change="selectDataSet"
         >
           <el-option v-for="item in dataSet" :key="item.code" :label="item.name" :value="item.id" />
         </el-select>
       </el-form-item>
       <el-form-item v-for="(item, index) in userNameList" :key="index" :label="item.name">
-        <el-input v-model.trim="item.sampleValue" size="small" />
+        <!-- 输入时不 trim（末尾的空格会被吞掉、无法输入「A B」），点「刷新」时再去掉首尾空格 -->
+        <el-input v-model="item.sampleValue" size="small" />
       </el-form-item>
       <el-form-item v-for="item in sampleFields" :key="item" :label="item">
         <el-select
-          v-model="params[item]"
+          :model-value="getProperty(item)"
           size="small"
           clearable
           placeholder="请选择"
@@ -31,7 +33,14 @@
           />
         </el-select>
       </el-form-item>
-      <el-button class="!w-full" type="primary" plain size="small" @click="saveDataBtn">
+      <el-button
+        class="!w-full"
+        type="primary"
+        plain
+        size="small"
+        :disabled="echoing || setCode !== loadedSetCode"
+        @click="saveDataBtn"
+      >
         刷新
       </el-button>
     </el-form>
@@ -55,8 +64,12 @@ const dataSetValue = ref('')
 const dataSet = ref<any[]>([]) // 数据集
 const userNameList = ref<any[]>([]) // 用户
 const sampleFields = ref<string[]>([]) // 样例字段：结果样例第一行的字段名，供选择图表属性
-const params = ref<Record<string, any>>({})
 const chartProperties = ref<Record<string, any>>({})
+// 正在按当前组件的配置回显（等数据集列表、参数、字段返回）：期间面板还不属于当前组件，「刷新」和换数据集不可用
+const echoing = ref(false)
+// 面板上参数、字段、字段用途所属的数据集编码：同一组件换数据集后，新数据集的参数和字段回填前（或取失败时）与选中的不一致，
+// 「刷新」不可用，不会把新数据集和上一个数据集的字段映射一起提交
+const loadedSetCode = ref('')
 
 /** 当前选中数据集的编码 */
 const setCode = computed(() => {
@@ -79,40 +92,62 @@ const loadDataSet = async () => {
 
 const selectDataSet = async () => {
   // 宿主按 setCode 取数据集（get-by-code 只返回最少字段：参数、字段名集合）
+  const owner = props.formData
+  const code = setCode.value
   let data
   try {
-    data = await DataSetApi.getDataSetByCode(setCode.value)
+    data = await DataSetApi.getDataSetByCode(code)
   } catch {
-    return // 失败时宿主请求封装已提示，参数和字段保持原样
+    return // 失败时宿主请求封装已提示，参数和字段保持原样（仍属于原数据集，「刷新」不可用，重选数据集即可）
   }
+  // 返回前已选中其他组件、或本组件又换了数据集：结果不属于当前面板，丢弃，由当前组件、当前数据集的请求回填
+  if (owner !== props.formData || code !== setCode.value) return
   userNameList.value = data.dataSetParams || []
   sampleFields.value = data.sampleFields || []
-  // 字段用途：新数据集里仍有的同名字段保留，没有的清理；下拉显示（params）与取数、保存用的 chartProperties 保持一致。
-  // 以 chartProperties 为准：显式清空的字段已从中删除，切换后仍为空
+  // 字段用途：新数据集里仍有的同名字段保留，没有的清理；下拉显示直接读取数、保存用的 chartProperties（见 getProperty）。
+  // 以 chartProperties 为准：显式清空的字段已从中删除，切换后仍为空；
+  // 只取原始对象的自有键：继承的 constructor 等不算映射，响应式代理读 hasOwnProperty 会拿到 Vue 的方法
+  const current = toRaw(chartProperties.value)
   const properties = {}
   sampleFields.value.forEach((field) => {
-    if (chartProperties.value[field]) {
-      properties[field] = chartProperties.value[field]
+    if (Object.prototype.hasOwnProperty.call(current, field)) {
+      properties[field] = current[field]
     }
   })
   chartProperties.value = properties
-  params.value = { ...properties }
+  loadedSetCode.value = code
 }
 
 /** 点「刷新」：把数据集、参数和字段用途回传 */
 const saveDataBtn = () => {
   const contextData = {}
   for (let i = 0; i < userNameList.value.length; i++) {
-    contextData[userNameList.value[i].name] = userNameList.value[i].sampleValue
+    // 参数值沿用原来去掉首尾空格的约定，只在提交时去一次；数字、布尔等非字符串原样
+    const sampleValue = userNameList.value[i].sampleValue
+    contextData[userNameList.value[i].name] =
+      typeof sampleValue === 'string' ? sampleValue.trim() : sampleValue
   }
   const value = {
     chartType: props.chartType,
     setCode: setCode.value,
-    chartProperties: chartProperties.value,
+    // 普通的字段字典（复制原始对象），并标记不再被父级转成响应式：字段名恰为 hasOwnProperty 时，
+    // 经响应式代理读取、序列化会拿到 Vue 的方法，刷新、保存的 JSON 里该字段会丢失
+    chartProperties: markRaw({ ...toRaw(chartProperties.value) }),
     contextData
   }
   emit('update:formData', value)
   emit('change', value)
+}
+
+/**
+ * 字段用途下拉的显示值：只读 chartProperties 的自有键。字段名恰为 constructor 时不读到继承的函数；
+ * 恰为 hasOwnProperty 时响应式代理返回的是 Vue 的方法，故读原始对象，用 in 让模板跟随该字段的增删改
+ */
+const getProperty = (field: string) => {
+  const current = toRaw(chartProperties.value)
+  return field in chartProperties.value && Object.prototype.hasOwnProperty.call(current, field)
+    ? current[field]
+    : undefined
 }
 
 const selectParams = (val, key) => {
@@ -130,24 +165,42 @@ const getDictKey = () => {
 /** 字段用途下拉：配置里 dictKey 指定的那组图表属性，没配用 CHART_PROPERTIES；组名不存在时为空 */
 const dictOptions = computed(() => dictData[getDictKey()] || [])
 
-/** 数据集回显 */
+/**
+ * 数据集回显：选中组件（或该组件刷新后）按它保存的配置重建面板。
+ * 先同步清掉面板上的数据集、参数、字段和字段用途，再等列表、参数返回：否则等待期间面板仍是上一个组件的，
+ * 此时点「刷新」会把上一个组件的数据集和字段映射写进当前组件、带进取数请求。
+ * 等待返回后若已选中其他组件（props.formData 换了），本次回显属于原组件，不再写面板，由新组件的回显接管
+ */
 const echoDataSet = async (val) => {
-  if (!val) return
-  const code = val.setCode
+  const code = val?.setCode
+  dataSetValue.value = ''
+  userNameList.value = []
+  sampleFields.value = []
+  chartProperties.value = {}
+  loadedSetCode.value = ''
+  echoing.value = true
+  try {
+    await loadDataSet()
+    if (val !== props.formData) return
 
-  await loadDataSet()
+    // 初始无配置、数据集已被删除或停用：保持上面清空的状态，重新选数据集后不串用其他组件的；
+    // 同一组件换数据集仍按同名字段保留，见 selectDataSet
+    const target = code ? dataSet.value.filter((el) => code == el.code)[0] : undefined
+    if (!target) return
+    dataSetValue.value = target.id
 
-  const target = dataSet.value.filter((el) => code == el.code)[0]
-  if (!target) return // 数据集已被删除或停用
-  dataSetValue.value = target.id
-
-  await selectDataSet()
-  echoDynamicData(val)
+    await selectDataSet()
+    if (val !== props.formData) return
+    echoDynamicData(val)
+  } finally {
+    if (val === props.formData) echoing.value = false
+  }
 }
 
 const echoDynamicData = (val) => {
   // 旧数据、刚选数据集未点「刷新」时，contextData、chartProperties 可能不存在
-  const properties = cloneDeep(val.chartProperties) || {}
+  // 复制原始对象：经响应式代理读字段，字段名恰为 hasOwnProperty 时拿到的是 Vue 的方法
+  const properties = cloneDeep(toRaw(val.chartProperties)) || {}
   const contextData = val.contextData || {}
   chartProperties.value = properties
   if (userNameList.value.length > 0) {
@@ -159,17 +212,7 @@ const echoDynamicData = (val) => {
       }
     }
   }
-  // 字段用途的下拉按保存的 chartProperties 重建，不残留其他组件、其他数据集的选择
-  const nextParams = {}
-  if (sampleFields.value.length > 0) {
-    for (let i = 0; i < sampleFields.value.length; i++) {
-      const item = sampleFields.value[i]
-      if (properties.hasOwnProperty(item)) {
-        nextParams[item] = properties[item]
-      }
-    }
-  }
-  params.value = nextParams
+  // 字段用途的下拉直接读上面保存的 chartProperties（见 getProperty），不残留其他组件、其他数据集的选择
 }
 
 watch(

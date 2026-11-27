@@ -8,12 +8,15 @@
       theme="default"
       not-merge="auto"
     />
+    <!-- 点击动作「弹窗」 -->
+    <ClickActionDialog v-model:url="clickDialogUrl" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
+import ClickActionDialog from '@/views/report/ajreport/dashboard/components/core/linkage/ClickActionDialog.vue'
 
 defineOptions({ name: 'WidgetPieNightingaleRoseArea' }) //南丁格尔玫瑰图面积模式 参考：https://echarts.apache.org/examples/zh/editor.html?c=pie-roseType-simple
 
@@ -22,6 +25,7 @@ const props = defineProps(widgetProps)
 const {
   styleObj,
   registerChartLinkage,
+  clickDialogUrl,
   registerLinkageTarget,
   stopRefresh,
   mapLinkageParams,
@@ -184,7 +188,7 @@ function staticDataFn(val) {
       label: {
         show: optionsSetup.isShowEmphasisLabel,
         color:
-          optionsSetup.emphasisLabelFontColor == '' ? null : optionsSetup.EmphasisLabelFontColor,
+          optionsSetup.emphasisLabelFontColor == '' ? null : optionsSetup.emphasisLabelFontColor,
         fontSize: optionsSetup.emphasisLabelFontSize,
         fontWeight: optionsSetup.emphasisLabelFontWeight,
         fontStyle: optionsSetup.emphasisLabelFontStyle,
@@ -260,7 +264,7 @@ function renderingFn(val) {
       label: {
         show: optionsSetup.isShowEmphasisLabel,
         color:
-          optionsSetup.emphasisLabelFontColor == '' ? null : optionsSetup.EmphasisLabelFontColor,
+          optionsSetup.emphasisLabelFontColor == '' ? null : optionsSetup.emphasisLabelFontColor,
         fontSize: optionsSetup.emphasisLabelFontSize,
         fontWeight: optionsSetup.emphasisLabelFontWeight,
         fontStyle: optionsSetup.emphasisLabelFontStyle,

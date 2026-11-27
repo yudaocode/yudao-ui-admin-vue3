@@ -193,6 +193,15 @@ export const widgetTable = {
               value: 'center'
             },
             {
+              // 文本超出单元格时：关闭为单行显示省略号，开启为在行高内折行；都不超出单元格，悬浮显示全文
+              type: 'el-switch',
+              label: '文字换行',
+              name: 'bodyTextWrap',
+              required: false,
+              placeholder: '',
+              value: false
+            },
+            {
               type: 'el-input-number',
               label: '文字字号',
               name: 'fontSizeBody',

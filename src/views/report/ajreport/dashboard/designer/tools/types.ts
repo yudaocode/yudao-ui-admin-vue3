@@ -31,8 +31,8 @@ export interface WidgetOptionItem {
   relactiveDomValue?: string
   chartType?: string
   dictKey?: string
-  /** 滑块参数，只有大屏根配置的刷新间隔用 */
-  options?: { step: number; min: number; max: number; showStops: boolean }
+  /** 滑块（step、min、max、showStops）或数字框（min、max）的参数；大屏根配置的刷新间隔用数字框的 min、max */
+  options?: { step?: number; min?: number; max?: number; showStops?: boolean }
 }
 
 /** setup 里的折叠分组 */

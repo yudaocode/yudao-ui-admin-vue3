@@ -431,12 +431,15 @@ const removeDocumentListeners = () => {
   }
 }
 
-/** 激活后用方向键微调位置；隐藏输入框拿到焦点时才响应 */
+/**
+ * 激活后用方向键微调位置；隐藏输入框拿到焦点时才响应。
+ * 每次移动 1 个画布像素，不乘 step：step 是鼠标位移的换算比例，乘上后不同缩放档位下步长不同、还会出现小数坐标
+ */
 const bindKeydown = () => {
   unbindKeydown()
   docKeydown = (event) => {
     if (!focused.value) return
-    const step = 1 * props.step
+    const step = 1
     const code = event.keyCode
     if (code === 38) {
       baseTop.value = getFixed(baseTop.value - step) // 上

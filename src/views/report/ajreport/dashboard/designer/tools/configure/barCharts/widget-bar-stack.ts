@@ -1012,6 +1012,15 @@ export const widgetBarStack = {
               ],
               value: 'horizontal'
             },
+            {
+              // 上下堆叠时第一个系列在最下面，竖排图例默认第一个在最上面；打开后图例倒过来，和柱子从上到下的顺序一致
+              type: 'el-switch',
+              label: '图例倒序',
+              name: 'legendReverse',
+              required: false,
+              placeholder: '',
+              value: false
+            },
           ],
         },
         {

@@ -240,7 +240,7 @@ export const useSelection = (ctx: {
   }
 
   /**
-   * widgets 整体被换掉（导入、撤销、重做）后，原来的选中状态和右侧配置面板还指向旧对象：
+   * widgets 整体被换掉（导入、撤销、重做）或删除组件后，原来的选中状态和右侧配置面板还指向旧对象：
    * 面板仍显示旧组件的配置，改值会按旧下标写到换进来的新组件上。统一回到大屏配置、清掉选中框
    */
   const resetSelectionAfterWidgetsReplaced = () => {

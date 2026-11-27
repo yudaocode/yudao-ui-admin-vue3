@@ -622,6 +622,15 @@ export const widgetLinechart = {
               value: 14,
             },
             {
+              // 空为自适应（原行为）；填像素宽度后多个图表的绘图区对齐，超宽的标签截断
+              type: 'el-input-text',
+              label: '标签宽度',
+              name: 'labelWidthY',
+              required: false,
+              placeholder: '空为自适应',
+              value: '',
+            },
+            {
               type: 'el-select',
               label: '数值粗细',
               name: 'textFontWeightY',
@@ -1235,6 +1244,45 @@ export const widgetLinechart = {
               name: 'componentLinkage',
               required: false,
               value: []
+            }
+          ]
+        },
+        {
+          // 点击图表时跳转链接或在弹窗中打开（只在预览、匿名分享中执行），与组件联动同时生效，见 useWidget 的 runClickAction
+          name: '点击动作',
+          list: [
+            {
+              type: 'el-select',
+              label: '点击动作',
+              name: 'clickAction',
+              required: false,
+              placeholder: '',
+              selectOptions: [
+                { code: 'none', name: '无' },
+                { code: 'link', name: '跳转链接' },
+                { code: 'dialog', name: '弹窗' },
+              ],
+              value: 'none'
+            },
+            {
+              type: 'el-input-text',
+              label: '目标地址',
+              name: 'clickUrl',
+              required: false,
+              placeholder: 'http(s) 或本站路径，可用 {name}、{value}、{seriesName}',
+              value: ''
+            },
+            {
+              type: 'el-select',
+              label: '跳转方式',
+              name: 'clickJumpMode',
+              required: false,
+              placeholder: '',
+              selectOptions: [
+                { code: 'other', name: '新窗口' },
+                { code: 'self', name: '本窗口' },
+              ],
+              value: 'other'
             }
           ]
         }

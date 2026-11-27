@@ -52,15 +52,16 @@
           @set-size="setSize"
           @export="exportDashboard"
         />
-        <!-- 中间操作内容  主体 -->
+        <!-- 中间操作内容  主体：高度扣掉 40px 工具栏，画布超出时在这里横纵滚动 -->
         <div
-          class="workbench-container relative box-border p-0 m-0 overflow-auto origin-top-left"
+          class="workbench-container relative box-border p-0 m-0 h-[calc(100%-40px)] overflow-auto origin-top-left"
           @mousedown="handleMouseDown"
         >
+          <!-- 外层按当前生效的缩放比例占位，放大后滚动条能到画布四边 -->
           <div
             :style="{
-              width: (+bigscreenWidth + 18) * bigscreenScaleInWorkbench + 'px',
-              height: (+bigscreenHeight + 18) * bigscreenScaleInWorkbench + 'px'
+              width: (+bigscreenWidth + 18) * currentScale + 'px',
+              height: (+bigscreenHeight + 18) * currentScale + 'px'
             }"
             class="vue-ruler-tool-wrap"
           >
@@ -77,10 +78,7 @@
               :style="{
                 width: +bigscreenWidth + 18 + 'px',
                 height: +bigscreenHeight + 18 + 'px',
-                transform:
-                  currentSizeRangeIndex === defaultSize.index
-                    ? workbenchTransform
-                    : `scale(${sizeRange[currentSizeRangeIndex] / 100})`,
+                transform: `scale(${currentScale})`,
                 transformOrigin: '0 0'
               }"
             >
@@ -199,8 +197,10 @@ defineOptions({ name: 'AjDashboardDesigner' })
 // 进入设计器需要 report:aj:dashboard:design 权限，没有权限显示提示，不取数
 const hasDesignPermission = checkPermi(['report:aj:dashboard:design'])
 
-const bodyWidth = document.body.clientWidth // 网页宽度
-const middleHeight = document.body.clientHeight // 中间区的高度：网页高度
+// 网页宽度、中间区的高度（网页高度）：窗口大小或浏览器缩放（50%、125%、175% 等）变化时重新读取，
+// 否则中间区、右侧配置栏按打开时的尺寸占位，默认缩放比例也不跟着变
+const bodyWidth = ref(document.body.clientWidth)
+const middleHeight = ref(document.body.clientHeight)
 const widthLeftForTools = 200 // 左侧工具栏宽度
 const widthLeftForToolsHideButton = 15 // 左侧工具栏折叠按钮宽度
 const widthLeftForOptions = 300 // 右侧属性配置区
@@ -221,6 +221,9 @@ const widgetOptions = ref<Record<string, any>>({
   data: [], // 数据
   position: [] // 坐标
 })
+// 大屏根配置项（右侧「大屏设置」）：本设计器自己的一份，打开、导入大屏时由 usePersist 从默认配置深拷贝重建；
+// 不直接用 tools 里的 screenConfig，那是模块级共享对象，改写后会带到下一个打开的大屏
+const screenOptions = ref<Record<string, any>>(cloneDeep(getToolByCode('screen')!.options))
 const activeName = ref('first')
 const scaleNum = ref<number | string>(0) // 当前缩放百分比的值
 const currentSizeRangeIndex = ref(-1) // 当前是哪个缩放比分比
@@ -245,23 +248,29 @@ const middleWidth = computed(() => {
   }
   widthLeftAndRight += widthLeftForToolsHideButton // 左侧工具栏折叠按钮宽度
   widthLeftAndRight += widthLeftForOptions // 右侧配置栏宽度
-  return bodyWidth - widthLeftAndRight
+  return bodyWidth.value - widthLeftAndRight
 })
 
 /** 设计台按大屏的缩放比例 */
 const bigscreenScaleInWorkbench = computed(() => {
   const widthScale = (middleWidth.value - widthPaddingTools) / +bigscreenWidth.value
-  const heightScale = (middleHeight - widthPaddingTools) / +bigscreenHeight.value
+  const heightScale = (middleHeight.value - widthPaddingTools) / +bigscreenHeight.value
   return Math.min(widthScale, heightScale)
 })
 
-const workbenchTransform = computed(() => {
-  return `scale(${bigscreenScaleInWorkbench.value}, ${bigscreenScaleInWorkbench.value})`
-})
+/**
+ * 当前生效的缩放比例：默认档位按设计台自适应，其余按 sizeRange 档位。
+ * 画布变换、外层占位、拖动缩放步长、拖入和框选的落点换算共用，避免放大缩小后拖动与鼠标不同步、滚动不到边
+ */
+const currentScale = computed(() =>
+  currentSizeRangeIndex.value === defaultSize.value.index
+    ? bigscreenScaleInWorkbench.value
+    : sizeRange[currentSizeRangeIndex.value] / 100
+)
 
 /** 拖动组件的步长：缩放后鼠标移动 1px 对应的画布像素 */
 const step = computed(() => {
-  return Number(100 / (bigscreenScaleInWorkbench.value * 100))
+  return 1 / currentScale.value
 })
 
 /** 初始的缩放百分比 和 下标 */
@@ -335,11 +344,7 @@ const initVueRulerTool = () => {
 const getWorkbenchPoint = (clientX: number, clientY: number) => {
   const workbench = document.getElementById('workbench')
   const { top, left } = workbench ? workbench.getBoundingClientRect() : { top: 0, left: 0 }
-  const targetScale =
-    currentSizeRangeIndex.value === defaultSize.value.index
-      ? bigscreenScaleInWorkbench.value
-      : sizeRange[currentSizeRangeIndex.value] / 100
-  return { x: (clientX - left) / targetScale, y: (clientY - top) / targetScale }
+  return { x: (clientX - left) / currentScale.value, y: (clientY - top) / currentScale.value }
 }
 
 /** 延时执行，并记录定时器以便卸载时清理 */
@@ -404,6 +409,7 @@ const { getData, saveData, viewScreen, exportDashboard, handleUpload } = usePers
   bigscreenWidth,
   bigscreenHeight,
   toolbarRef,
+  screenOptions,
   selectScreen: () => setOptionsOnClickScreen(),
   resetSelectionAfterWidgetsReplaced: selection.resetSelectionAfterWidgetsReplaced
 })
@@ -553,7 +559,7 @@ const setOptionsOnClickScreen = () => {
   screenCode = 'screen'
   // 选中不同的组件 右侧都显示第一栏
   activeName.value = 'first'
-  widgetOptions.value = getToolByCode('screen')!['options']
+  widgetOptions.value = screenOptions.value
 }
 
 /** 如果是点击某个组件，获取该组件的配置项；拖动、缩放组件后传入的是新位置 */
@@ -667,10 +673,17 @@ const handleWindowMouseup = () => {
   grade.value = false
 }
 
+/** window 上的 resize（含浏览器缩放）：重新读取网页宽高，中间区和默认缩放比例随之更新 */
+const handleWindowResize = () => {
+  bodyWidth.value = document.body.clientWidth
+  middleHeight.value = document.body.clientHeight
+}
+
 onMounted(() => {
   if (!hasDesignPermission) return
   widgets.value = []
   window.addEventListener('mouseup', handleWindowMouseup)
+  window.addEventListener('resize', handleWindowResize)
   nextTick(() => {
     initVueRulerTool() // 初始化 修正插件样式
   })
@@ -678,6 +691,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('mouseup', handleWindowMouseup)
+  window.removeEventListener('resize', handleWindowResize)
   timers.forEach((id) => clearTimeout(id))
   timers = []
   const rect = selection.rect.value

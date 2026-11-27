@@ -76,6 +76,28 @@
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
         </el-button>
+        <!-- 导入、导出数据集定义：JSON 格式同大屏 ZIP 里的 dataset.json，可在租户、环境之间迁移 -->
+        <el-upload
+          v-hasPermi="['report:aj:data-set:create']"
+          class="mx-12px inline-block"
+          accept=".json"
+          :show-file-list="false"
+          :http-request="handleImport"
+        >
+          <el-button type="warning" plain :loading="importLoading">
+            <Icon icon="ep:upload" class="mr-5px" /> 导入
+          </el-button>
+        </el-upload>
+        <el-button
+          type="success"
+          plain
+          :disabled="checkedIds.length === 0"
+          :loading="exportLoading"
+          @click="handleExport"
+          v-hasPermi="['report:aj:data-set:query']"
+        >
+          <Icon icon="ep:download" class="mr-5px" /> 导出
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -152,7 +174,9 @@
   <DataSetCopyForm ref="copyFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
+import type { UploadRequestOptions } from 'element-plus'
 import { checkPermi } from '@/utils/permission'
+import download from '@/utils/download'
 import * as DataSetApi from '@/api/report/ajreport/dataset'
 import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
 import DataSourceSelect from '../datasource/components/DataSourceSelect.vue'
@@ -257,6 +281,35 @@ const handleDeleteBatch = async () => {
     // 刷新列表
     await getList()
   } catch {}
+}
+
+/** 导出所选数据集的定义（含参数、转换） */
+const exportLoading = ref(false)
+const handleExport = async () => {
+  exportLoading.value = true
+  try {
+    const data = await DataSetApi.exportDataSet(checkedIds.value)
+    download.json(data, 'dataset.json')
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 导入数据集定义：编码已存在的跳过，其余在同一事务里新建，任一条不合法时全部不导入 */
+const importLoading = ref(false)
+const handleImport = async (options: UploadRequestOptions) => {
+  importLoading.value = true
+  try {
+    const { data } = await DataSetApi.importDataSet(options.file)
+    const tips = [`新建 ${data.createCodes.length} 个`]
+    if (data.existCodes.length) {
+      tips.push(`编码已存在、跳过 ${data.existCodes.length} 个：${data.existCodes.join('、')}`)
+    }
+    message.success('导入完成：' + tips.join('；'))
+    await getList()
+  } finally {
+    importLoading.value = false
+  }
 }
 
 /** 初始化 **/

@@ -135,6 +135,21 @@ export const AJ_EXCEL_EXPORT_TYPE = {
   PDF: 'gaea_template_pdf'
 } as const
 
+/** Excel 查看设置：查询参数的控件类型（上游跟进 UP-F01） */
+export const AJ_EXCEL_PARAM_TYPE = {
+  TEXT: 'text',
+  NUMBER: 'number',
+  DATE: 'date',
+  DATETIME: 'datetime',
+  SELECT: 'select'
+} as const
+
+/** Excel 查看设置：导出、打印的 A4 纸张方向（上游跟进 UP-F03） */
+export const AJ_EXCEL_PAGE_ORIENTATION = {
+  PORTRAIT: 'portrait',
+  LANDSCAPE: 'landscape'
+} as const
+
 /**
  * 分享访问令牌的续期延迟（毫秒）：按实际剩余时间提前续期，剩余再短也在到期前发出。
  * 提前量为剩余时间的 20%，限制在 1 ~ 60 秒；且至少等剩余时间的一半，避免临近到期时连续请求

@@ -27,30 +27,32 @@
               :model-value="toInputNumber(formData[item.name])"
               @update:model-value="formData[item.name] = $event"
               :disabled="item.disabled"
+              :min="item.options?.min"
+              :max="item.options?.max"
               controls-position="right"
               @change="changed($event, item.name)"
             />
 
             <el-input
               v-if="item.type == 'el-input-text'"
-              v-model.trim="formData[item.name]"
+              v-model="formData[item.name]"
               :disabled="item.disabled"
               type="text"
               size="small"
               placeholder="请输入内容"
               clearable
-              @change="changed($event, item.name)"
+              @change="changed(normalizeText($event, item.name), item.name)"
             />
 
             <el-input
               v-if="item.type == 'el-input-textarea'"
-              v-model.trim="formData[item.name]"
+              v-model="formData[item.name]"
               type="textarea"
               size="small"
               :rows="2"
               :disabled="item.disabled"
               placeholder="请输入内容"
-              @change="changed($event, item.name)"
+              @change="changed(normalizeText($event, item.name), item.name)"
             />
 
             <el-switch
@@ -74,7 +76,9 @@
             <imageSelect
               v-if="item.type == 'image-select'"
               v-model:value="formData[item.name]"
+              :multiple="imageSlotNames.length > 1"
               @change="changed($event, item.name)"
+              @select-multiple="(urls) => fillImageSlots(item.name, urls)"
             />
             <el-radio-group
               v-if="item.type == 'el-radio-group'"
@@ -162,7 +166,7 @@
               :before-close="handleClose"
             >
               <el-input
-                v-model.trim="formData[item.name]"
+                v-model="formData[item.name]"
                 type="textarea"
                 :rows="20"
                 spellcheck="false"
@@ -228,24 +232,24 @@
 
                   <el-input
                     v-if="itemChildList.type == 'el-input-text'"
-                    v-model.trim="formData[itemChildList.name]"
+                    v-model="formData[itemChildList.name]"
                     :disabled="item.disabled"
                     type="text"
                     size="small"
                     placeholder="请输入内容"
                     clearable
-                    @change="changed($event, itemChildList.name)"
+                    @change="changed(normalizeText($event, itemChildList.name), itemChildList.name)"
                   />
 
                   <el-input
                     v-if="itemChildList.type == 'el-input-textarea'"
-                    v-model.trim="formData[itemChildList.name]"
+                    v-model="formData[itemChildList.name]"
                     :disabled="item.disabled"
                     size="small"
                     type="textarea"
                     :rows="2"
                     placeholder="请输入内容"
-                    @change="changed($event, itemChildList.name)"
+                    @change="changed(normalizeText($event, itemChildList.name), itemChildList.name)"
                   />
 
                   <el-switch
@@ -366,6 +370,7 @@ const props = defineProps({
   }
 })
 const emit = defineEmits(['onChanged'])
+const message = useMessage()
 
 const formData = ref<Record<string, any>>({})
 const inputShow = ref<Record<string, boolean>>({}) // 控制表单是否显示
@@ -391,6 +396,25 @@ const changed = (val, key) => {
   }
 }
 
+// 按输入用途去掉首尾空格的文本项：地址、数值范围、行数，以及要和选项编码、数据比较的默认值、条件值。
+// 其余文本（标题、文本内容、提示语、坐标名、简介等展示文本）保留用户输入的空格
+const TRIMMED_TEXT_NAMES = new Set([
+  'linkAdress',
+  'videoAdress',
+  'textRowsNum',
+  'defaultValue',
+  'conditionValue'
+])
+
+/**
+ * 文本输入提交（change：失焦、回车）时的值。不在输入过程中 trim（v-model.trim 每次输入都去掉首尾空格，
+ * 末尾敲的空格会被立即吞掉、只能在中间插入）；需要去空格的项在提交时去一次
+ */
+const normalizeText = (val, name: string) =>
+  typeof val === 'string' && (TRIMMED_TEXT_NAMES.has(name) || /^(min|max)[XY]/.test(name))
+    ? val.trim()
+    : val
+
 /**
  * 配置默认值里的数字有不少写成字符串（如 '1920'），Element Plus 的数字输入框只接受数字：
  * 显示时转成数字，存储的值在用户改动之前保持原样
@@ -399,6 +423,27 @@ const toInputNumber = (val) => {
   if (val === '' || val === null || val === undefined) return undefined
   const num = Number(val)
   return Number.isNaN(num) ? undefined : num
+}
+
+/** 当前配置项里的图片位（image-select）名称，按配置顺序；多于一个（如轮播图的图片1 ~ 图片6）时图片库可多选 */
+const imageSlotNames = computed(() =>
+  (props.options || [])
+    .filter((item) => isShowForm(item, '[object Object]') && item.type == 'image-select')
+    .map((item) => item.name)
+)
+
+/** 图片库多选：从当前图片位起按选中顺序依次填入后面的图片位，超出图片位个数的不填并提示，填完一次性回传 */
+const fillImageSlots = (name: string, urls: string[]) => {
+  const slots = imageSlotNames.value.slice(imageSlotNames.value.indexOf(name))
+  urls.slice(0, slots.length).forEach((url, i) => {
+    formData.value[slots[i]] = url
+  })
+  if (urls.length > slots.length) {
+    message.warning(
+      `从当前图片位起只有 ${slots.length} 个图片位，其余 ${urls.length - slots.length} 张未填入`
+    )
+  }
+  emit('onChanged', formData.value)
 }
 
 const saveData = () => {
@@ -439,7 +484,8 @@ const isShowData = () => {
 
 /**
  * 组件拖入、切换时 赋值
- * 每次只按当前配置项重建表单值，不沿用上一个组件的 formData：否则保存时会把上个组件的字段（如文本的 fontSize）混进当前组件
+ * 每次只按当前配置项重建表单值，不沿用上一个组件的 formData：否则保存时会把上个组件的字段（如文本的 fontSize）混进当前组件。
+ * 折叠分组里的值同样复制：颜色、名称等数组在表单里原地修改时，不改到配置项、不与其他组件共用
  */
 const setDefaultValue = () => {
   const data: Record<string, any> = {}
@@ -452,7 +498,7 @@ const setDefaultValue = () => {
         for (let j = 0; j < obj.length; j++) {
           const list = obj[j].list
           list.forEach((el) => {
-            data[el.name] = el.value
+            data[el.name] = cloneDeep(el.value)
           })
         }
       }

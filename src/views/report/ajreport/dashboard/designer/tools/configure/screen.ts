@@ -56,18 +56,17 @@ export const screenConfig = {
         placeholder: '',
         value: ''
       },
+      // 整屏刷新间隔：按秒输入，0 ~ 14400，0 不刷新
       {
-        type: 'el-slider',
+        type: 'el-input-number',
         label: '刷新间隔(秒)',
         name: 'refreshSeconds',
         require: false,
         placeholder: '',
         value: 0,
         options: {
-          step: 1800,
           min: 0,
-          max: 14400,
-          showStops: true
+          max: 14400
         }
       }
     ],

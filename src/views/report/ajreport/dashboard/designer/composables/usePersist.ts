@@ -24,6 +24,7 @@ export const usePersist = (ctx: {
   bigscreenWidth: Ref<number | string>
   bigscreenHeight: Ref<number | string>
   toolbarRef: Ref<any> // 顶部工具栏（DesignerToolbar.vue），导入后清空已选文件
+  screenOptions: Ref<Record<string, any>> // 本设计器的大屏根配置项，打开、导入时重建
   selectScreen: () => void // 右侧面板切到大屏
   resetSelectionAfterWidgetsReplaced: () => void
 }) => {
@@ -107,15 +108,21 @@ export const usePersist = (ctx: {
     })
   }
 
-  /** 大屏数据：填回大屏配置项，右侧面板切到大屏，返回大屏属性（缺省值固定） */
+  /**
+   * 大屏数据：填回大屏配置项，右侧面板切到大屏，返回大屏属性（缺省值固定）。
+   * 配置项每次从默认配置深拷贝后再填：不改写共享的 screenConfig，保存的数据里没有的键（如背景图）回到默认值，不沿用上一个大屏的
+   * 刷新间隔也要返回：只改组件、不动大屏面板时保存仍带原间隔；0 或缺省为 0（不刷新），与面板默认值一致
+   */
   const initScreenData = (data) => {
-    const optionScreen = getToolByCode('screen')!.options
+    const optionScreen = cloneDeep(getToolByCode('screen')!.options)
     setConfigValue(data, optionScreen.setup)
+    ctx.screenOptions.value = optionScreen
     ctx.selectScreen()
     return {
       backgroundColor: (data && data.backgroundColor) || (!data ? '#1e1e1e' : ''),
       backgroundImageUrl: (data && data.backgroundImageUrl) || '',
       height: (data && data.height) || '1080',
+      refreshSeconds: (data && data.refreshSeconds) || 0,
       title: (data && data.title) || '',
       width: (data && data.width) || '1920'
     }
@@ -169,7 +176,7 @@ export const usePersist = (ctx: {
   /**
    * 预览：新窗口打开后台预览页
    *
-   * @param fill 是否铺满窗口（查看页带 ajDashboardFit=fill）；默认按宽度等比缩放
+   * @param fill 是否铺满窗口（查看页带 ajDashboardFit=fill）；默认等比缩放、整屏完整显示
    */
   const viewScreen = (fill?: boolean) => {
     const routeUrl = router.resolve({

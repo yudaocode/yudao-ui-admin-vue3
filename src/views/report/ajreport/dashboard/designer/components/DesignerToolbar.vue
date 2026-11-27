@@ -25,7 +25,7 @@
               <el-tooltip
                 class="item"
                 effect="dark"
-                content="宽度铺满窗口，高度等比缩放"
+                content="等比缩放，完整显示在一屏内"
                 placement="right"
               >
                 <div @click="$emit('preview')">等比预览</div>

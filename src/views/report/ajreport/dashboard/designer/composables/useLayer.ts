@@ -77,12 +77,17 @@ export const useLayer = (ctx: {
     arr[evt.oldIndex] = arr.splice(evt.newIndex, 1, arr[evt.oldIndex])[0]
   }
 
-  /** 删除：右键的组件，以及多选中的组件 */
+  /**
+   * 删除：右键的组件，以及多选中的组件。
+   * 删除后下标整体前移，右侧面板若还是被删组件的配置，再改值会按旧下标写到相邻组件上；
+   * 所以同撤销重做一样清掉选中、右侧面板回到大屏配置（画布删空时同样回到大屏配置）
+   */
   const deleteLayer = () => {
     widgets.value.splice(rightClickIndex, 1)
     selectedWidgets.value.forEach((sw) => {
       widgets.value = widgets.value.filter((w) => w.value.widgetId !== sw.value.widgetId)
     })
+    selection.resetSelectionAfterWidgetsReplaced()
   }
 
   /** 锁定 */

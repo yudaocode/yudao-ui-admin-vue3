@@ -86,6 +86,11 @@
               <Icon icon="ep:document-checked" />
             </el-button>
           </el-tooltip>
+          <el-tooltip effect="dark" content="查看设置" placement="bottom-start">
+            <el-button link @click="openViewConfig">
+              <Icon icon="ep:setting" />
+            </el-button>
+          </el-tooltip>
           <el-tooltip effect="dark" content="导入xlsx" placement="bottom-start">
             <el-button link @click="fileInputRef?.click()">
               <Icon icon="ep:upload" />
@@ -154,6 +159,15 @@
           <el-button type="primary" @click="addSelectedDataSets">确定 </el-button>
         </template>
       </el-dialog>
+
+      <!-- 查看设置（上游跟进 UP-F01、UP-F03、UP-F04）：首次打开时才加载组件，确定后随“保存”写入报表 -->
+      <ViewConfigDialog
+        v-if="viewConfigLoaded"
+        v-model="viewConfigVisible"
+        :config="viewConfig"
+        :data-sets="dataSet.filter((item) => !item.unavailable)"
+        @confirm="(config: ExcelApi.AjExcelViewConfig) => (viewConfig = config)"
+      />
     </template>
   </div>
 </template>
@@ -166,6 +180,9 @@ import * as DataSetApi from '@/api/report/ajreport/dataset'
 import * as ExcelApi from '@/api/report/ajreport/excel'
 import { AJ_PERMISSION } from '../../utils/constants'
 import LuckysheetFrame from '../components/LuckysheetFrame.vue'
+import { getViewConfig, VIEW_CONFIG_KEY } from '../components/viewConfig'
+
+const ViewConfigDialog = defineAsyncComponent(() => import('./ViewConfigDialog.vue'))
 
 defineOptions({ name: 'AjExcelDesigner' })
 
@@ -190,6 +207,10 @@ type BoundDataSet = DataSetApi.AjDataSetByCodeVO & { unavailable?: boolean }
 const dataSet = ref<BoundDataSet[]>([]) // 已加入的数据集，含字段与参数
 let savedSetParam: Record<string, any> = {} // 库里保存的查询参数：不可选的数据集保存时原样带回
 const activeNames = ref<string[]>([])
+// 查看设置：打开时从工作簿 JSON 取出（不交给 Luckysheet），保存时写回第一个工作表；没有设置时不写，同旧报表
+const viewConfig = ref<ExcelApi.AjExcelViewConfig>({})
+const viewConfigVisible = ref(false)
+const viewConfigLoaded = ref(false) // 首次打开时才渲染（加载）弹窗组件，之后关闭时保留
 // 当前正在拖拽的字段占位符，如 #{数据集编码.字段}；拖拽结束后清空
 let draggableFieldLabel: string | null = null
 
@@ -264,7 +285,14 @@ const design = async () => {
       return
     }
   }
-  await createSheet(sheetData.map((sheet) => ({ ...sheet, name: sheet.name || 'Sheet1' })))
+  viewConfig.value = getViewConfig(sheetData) ?? {}
+  await createSheet(
+    sheetData.map((sheet) => {
+      const copy = { ...sheet, name: sheet.name || 'Sheet1' }
+      delete copy[VIEW_CONFIG_KEY]
+      return copy
+    })
+  )
   savedSetParam = parseSetParam(data?.setParam)
   for (const code of data?.setCodes ?? []) {
     // 可选（开启）的数据集加载字段与参数；不在可选列表或加载失败的，保留绑定、标为不可选，不加载字段
@@ -358,15 +386,25 @@ const save = async () => {
   try {
     const sheets = await frameRef.value!.getAllSheets()
     // 清空data数据，以celldata数据为主
-    sheets.forEach((sheet) => (sheet.data = []))
+    sheets.forEach((sheet) => {
+      sheet.data = []
+      delete sheet[VIEW_CONFIG_KEY]
+    })
+    if (Object.keys(viewConfig.value).length && sheets.length) {
+      sheets[0][VIEW_CONFIG_KEY] = viewConfig.value
+    }
     const setParams: Record<string, Record<string, any>> = {}
     for (const item of dataSet.value) {
       if (item.unavailable) {
         // 不可选的数据集：保存的查询参数原样带回
         if (savedSetParam[item.code] !== undefined) setParams[item.code] = savedSetParam[item.code]
       } else if (item.dataSetParams?.length) {
+        // 查看设置里填了默认值的参数用默认值，其余同旧报表用数据集的示例值
         setParams[item.code] = Object.fromEntries(
-          item.dataSetParams.map((param) => [param.name, param.sampleValue])
+          item.dataSetParams.map((param) => [
+            param.name,
+            viewConfig.value.params?.[item.code]?.[param.name]?.defaultValue ?? param.sampleValue
+          ])
         )
       }
     }
@@ -423,6 +461,12 @@ const addDataSet = async (setCode: string) => {
 /** 移除已加入的数据集 */
 const removeDataSet = (target: DataSetApi.AjDataSetByCodeVO) => {
   dataSet.value = dataSet.value.filter((item) => item.code !== target.code)
+}
+
+/** 打开查看设置 */
+const openViewConfig = () => {
+  viewConfigLoaded.value = true
+  viewConfigVisible.value = true
 }
 
 /** 切换当前单元格的自动扩展 */

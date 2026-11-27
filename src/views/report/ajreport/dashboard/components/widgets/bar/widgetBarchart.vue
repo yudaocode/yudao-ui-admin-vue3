@@ -15,13 +15,17 @@
       theme="default"
       not-merge="auto"
     />
+    <!-- 点击动作「弹窗」 -->
+    <ClickActionDialog v-model:url="clickDialogUrl" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import { applyAxisLimit } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
+import { applyYAxisLabelWidth } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelWidth'
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
+import ClickActionDialog from '@/views/report/ajreport/dashboard/components/core/linkage/ClickActionDialog.vue'
 
 defineOptions({ name: 'WidgetBarchart' })
 
@@ -30,6 +34,7 @@ const {
   optionsStyle,
   styleObj,
   registerChartLinkage,
+  clickDialogUrl,
   registerLinkageTarget,
   stopRefresh,
   mapLinkageParams,
@@ -266,13 +271,15 @@ function setOptionsTooltip() {
 /** 边距设置 */
 function setOptionsMargin() {
   const optionsSetup = props.value!.setup
-  const grid = {
+  const grid: Record<string, any> = {
     left: optionsSetup.marginLeft,
     right: optionsSetup.marginRight,
     bottom: optionsSetup.marginBottom,
     top: optionsSetup.marginTop,
     containLabel: true
   }
+  // 配置了 Y 轴标签宽度时，绘图区按固定宽度定位（见 axisLabelWidth.ts）；没配置时同原来
+  applyYAxisLabelWidth(grid, options.value.yAxis, optionsSetup.labelWidthY)
   options.value.grid = grid
 }
 
@@ -374,7 +381,9 @@ function staticDataFn(val) {
         fontStyle: optionsSetup.fontStyle,
         fontFamily: optionsSetup.fontFamily
       }
-      // 获取颜色样式
+      // 获取颜色样式；异色时柱子按下标取色，系列颜色（图例图标）取第一根柱子的颜色，
+      // 不落到配色之外的主题默认色。同色时系列颜色由 itemStyle 决定
+      series[i].color = optionsSetup.colorStyle === 'same' ? undefined : arrColor[0]
       if (optionsSetup.colorStyle === 'same') {
         series[i].itemStyle = {
           normal: {
@@ -492,7 +501,9 @@ function renderingFn(optionsSetup, val) {
         fontStyle: optionsSetup.fontStyle,
         fontFamily: optionsSetup.fontFamily
       }
-      // 获取颜色样式
+      // 获取颜色样式；异色时柱子按下标取色，系列颜色（图例图标）取第一根柱子的颜色，
+      // 不落到配色之外的主题默认色。同色时系列颜色由 itemStyle 决定
+      obj.color = optionsSetup.colorStyle === 'same' ? undefined : arrColor[0]
       if (optionsSetup.colorStyle === 'same') {
         obj.itemStyle = {
           normal: {

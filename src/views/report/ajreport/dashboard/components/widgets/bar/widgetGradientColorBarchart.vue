@@ -8,6 +8,8 @@
       theme="default"
       not-merge="auto"
     />
+    <!-- 点击动作「弹窗」 -->
+    <ClickActionDialog v-model:url="clickDialogUrl" />
   </div>
 </template>
 
@@ -16,6 +18,7 @@ import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
 import { applyAxisLimit } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
+import ClickActionDialog from '@/views/report/ajreport/dashboard/components/core/linkage/ClickActionDialog.vue'
 
 defineOptions({ name: 'WidgetGradientColorBarchart' }) //渐变色，参考https://www.makeapie.com/editor.html?c=x0oZWoncE
 
@@ -24,6 +27,7 @@ const {
   optionsStyle,
   styleObj,
   registerChartLinkage,
+  clickDialogUrl,
   registerLinkageTarget,
   stopRefresh,
   mapLinkageParams,

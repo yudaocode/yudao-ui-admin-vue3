@@ -27,11 +27,19 @@
           class="h-50px flex flex-row"
           :style="tableRowHeight()"
         >
+          <!-- 列的条件样式（见 tableCondition.ts）排在最后，命中时覆盖表体文字颜色和奇偶行背景；
+               min-w-0：单行省略时长文本不把未指定宽度的列撑宽，各列同表头等分 -->
           <div
             v-for="(itemChild, idx) in header"
             :key="idx"
-            class="w-full flex flex-wrap items-center justify-center"
-            :style="[bodyTableStyle, bodyTable(row.index), tableFiledWidth(idx), tableRowHeight()]"
+            class="min-w-0 w-full flex flex-wrap items-center justify-center"
+            :style="[
+              bodyTableStyle,
+              bodyTable(row.index),
+              tableFiledWidth(idx),
+              tableRowHeight(),
+              getTableConditionStyle(itemChild.conditions, row.item[itemChild.key])
+            ]"
           >
             <!-- 显示方式为 HTML 且值是字符串时按净化后的 HTML 渲染，其余同原来按文本显示；
                  HTML 限制在单元格宽高内，换行多时超出部分隐藏，不盖住下一行 -->
@@ -40,7 +48,16 @@
               v-table-html="row.item[itemChild.key]"
               class="max-h-full max-w-full overflow-hidden"
             ></span>
-            <template v-else>{{ row.item[itemChild.key] }}</template>
+            <!-- 文本同样限制在单元格内、不盖住下一行：默认单行，超出显示省略号；开启「文字换行」时在行高内折行，
+                 超出部分隐藏。悬浮显示全文 -->
+            <span
+              v-else
+              class="max-h-full max-w-full overflow-hidden"
+              :class="optionsSetUp.bodyTextWrap ? 'break-words' : 'truncate'"
+              :title="toCellTitle(row.item[itemChild.key])"
+            >
+              {{ row.item[itemChild.key] }}
+            </span>
           </div>
         </li>
       </template>
@@ -107,10 +124,12 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { toDisplayString } from 'vue'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import RollList from './RollList.vue'
 import { buildXlsxBlob } from './xlsxWriter'
 import { escapeCsvFormula, isHtmlColumn, toTableHtmlText, vTableHtml } from './tableHtml'
+import { getTableConditionStyle } from './tableCondition'
 
 defineOptions({ name: 'widgetTable' })
 
@@ -261,11 +280,20 @@ const handlerRollFn = () => {
 
 /** 数据解析；也是联动目标收到消息时的处理 */
 function setOptionsData(e?, paramsConfig?) {
-  // 联动目标收到消息：只把联动值写进取数参数 contextData（即 props.value 里的真实参数），
-  // 由下方对 props.value 的深度监听统一重新取数，同一次变化只请求一次；值没有变化时不重新取数
+  // 联动目标收到消息：先把联动值写进取数参数 contextData（即 props.value 里的真实参数）。
+  // 有值变化时由下方对 props.value 的深度监听统一重新取数；没有变化（如相同参数再次查询）时监听不触发，
+  // 由这里接着取一次。同一次联动只请求一次；变化的判断同 Vue（Object.is）。静态数据、没有对应参数时不取数
   if (e) {
+    const contextData = optionsData.value.dynamicData?.contextData || {}
+    const keys = (paramsConfig || [])
+      .map((conf) => conf.targetKey)
+      .filter((key) => key in contextData)
+    const before = keys.map((key) => contextData[key])
     mapLinkageParams(e, paramsConfig)
-    return
+    const changed = keys.some((key, i) => !Object.is(contextData[key], before[i]))
+    if (changed || !keys.length || optionsData.value.dataType === 'staticData') {
+      return
+    }
   }
   stopRefresh() // 先停掉上一次的定时任务，避免重复刷新
   const dynamicData = mapLinkageParams(e, paramsConfig)
@@ -294,6 +322,9 @@ const bodyTable = (index) => ({
 const tableRowHeight = () => ({
   height: optionsSetUp.value.rowHeight ? optionsSetUp.value.rowHeight + 'px' : options.rowHeight
 })
+/** 文本单元格的悬浮提示：与单元格显示的文字相同（对象、数组按 JSON），空值不提示 */
+const toCellTitle = (value) =>
+  value === null || value === undefined ? undefined : toDisplayString(value)
 const tableFiledWidth = (index) => {
   const styleJson: Record<string, any> = {}
   if (optionsSetUp.value.dynamicAddTable[index].width) {

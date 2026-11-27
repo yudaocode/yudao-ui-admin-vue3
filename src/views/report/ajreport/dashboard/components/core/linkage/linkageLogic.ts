@@ -90,6 +90,40 @@ export const sendChartLinkageMessage = (
 }
 
 /**
+ * 图表点击动作（setup.clickAction）：除联动外，点击时可跳转链接或在弹窗中打开链接，只在预览（后台预览、匿名分享）中执行。
+ * 没配置或为 none 时不执行，原有联动不变
+ */
+export const CLICK_ACTION = { NONE: 'none', LINK: 'link', DIALOG: 'dialog' } as const
+
+/** 点击动作的目标地址里可代入的点击值：{name} 名称（类目）、{value} 数值、{seriesName} 系列名 */
+const CLICK_URL_PARAM_PATTERN = /\{(name|value|seriesName)\}/g
+
+/**
+ * 按配置的目标地址和点击参数生成要打开的地址。
+ * 占位符替换为编码后的点击值（没有值时为空）；相对地址按当前页面解析。
+ * 只允许 http、https（含同站的相对路径），其余协议（javascript:、data: 等）或无法解析时返回空串，不打开
+ *
+ * @param template 目标地址，如 /report/aj/share-link/xxx?region={name}
+ * @param params ECharts 点击事件参数
+ */
+export const buildClickActionUrl = (template: unknown, params: Record<string, any>) => {
+  if (typeof template !== 'string' || !template.trim()) {
+    return ''
+  }
+  const text = template.trim().replace(CLICK_URL_PARAM_PATTERN, (_, key) => {
+    const value = params[key]
+    return value === null || value === undefined ? '' : encodeURIComponent(String(value))
+  })
+  let url: URL
+  try {
+    url = new URL(text, window.location.href)
+  } catch {
+    return ''
+  }
+  return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : ''
+}
+
+/**
  * 目标组件监听发给本组件的联动消息（每个源只取第一条指向本组件的联动）
  *
  * 须在组件的 setup 或 mounted 里同步调用：监听经 useEventBus 登记在组件自己的作用域上，组件卸载时只移除本组件的回调

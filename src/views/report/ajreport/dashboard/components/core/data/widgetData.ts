@@ -6,7 +6,10 @@ import { cloneDeep, omit } from 'lodash-es'
 import type { LocationQuery } from 'vue-router'
 import type { AjDashboardChartReqVO, AjDashboardDataRespVO } from '@/api/report/ajreport/dashboard'
 import { AJ_DASHBOARD_FIT_QUERY } from '@/views/report/ajreport/utils/constants'
-import { getDashboardData } from '@/views/report/ajreport/dashboard/components/core/data/shareAccess'
+import {
+  getDashboardData,
+  getDataAccessScope
+} from '@/views/report/ajreport/dashboard/components/core/data/shareAccess'
 import { analysisChartsData } from '@/views/report/ajreport/dashboard/components/core/charts/chartData'
 
 /** 图表数据整形后的结果：结构由 chartType 决定，各组件按自己的类型读取 */
@@ -60,10 +63,43 @@ const toEchartsDataQueryParams = (params: AjDashboardChartReqVO, query: Location
   return queryParams
 }
 
+// 进行中的取数：键为访问身份、大屏编码和完整的取数参数（数据集、参数、字段用途、图表类型等，即发给服务端的请求体）。
+// 请求结束（成功或失败）即移除，只合并同时发出的相同请求，不缓存结果：之后的刷新、联动、失败重试都会重新取数
+const pendingDataRequests = new Map<string, Promise<AjDashboardDataRespVO>>()
+
+/** 取数：同一访问身份下，相同大屏、相同请求体的取数在进行中时共用这一次请求 */
+const getSharedDashboardData = (queryParams: AjDashboardChartReqVO, reportCode?: string) => {
+  // contextData 是按参数名取值的参数表，键的先后不影响服务端：键按名称排序后再比较，值（含数组的顺序）原样。
+  // 字段用途 chartProperties 等其余部分按原顺序比较：字段顺序决定系列顺序
+  const contextData = queryParams.contextData
+  const sortedContextData =
+    contextData &&
+    Object.keys(contextData)
+      .sort()
+      .reduce<Record<string, any>>((result, name) => {
+        result[name] = contextData[name]
+        return result
+      }, {})
+  const key = JSON.stringify([
+    getDataAccessScope(),
+    reportCode || '',
+    { ...queryParams, contextData: sortedContextData }
+  ])
+  let pending = pendingDataRequests.get(key)
+  if (!pending) {
+    pending = getDashboardData(queryParams, reportCode).finally(() => {
+      pendingDataRequests.delete(key)
+    })
+    pendingDataRequests.set(key, pending)
+  }
+  return pending
+}
+
 /**
  * 查询echarts 数据
  *
- * 取数失败时不 resolve：管理端按大屏合并提示（shareAccess.ts），匿名分享由分享页处理，组件保留上一次的数据
+ * 取数失败时不 resolve：管理端按大屏合并提示（shareAccess.ts），匿名分享由分享页处理，组件保留上一次的数据。
+ * 同时发出的相同请求只发一次（见 getSharedDashboardData），每个组件拿到各自的数据副本再按自己的配置整形
  * @param query 当前页面路由的 query，按 toEchartsDataQueryParams 并入取数参数；其中的 reportCode 用于合并提示
  */
 export const queryEchartsData = (params: AjDashboardChartReqVO, query: LocationQuery) => {
@@ -71,11 +107,12 @@ export const queryEchartsData = (params: AjDashboardChartReqVO, query: LocationQ
   return new Promise<ChartData>(async (resolve) => {
     let data: AjDashboardDataRespVO
     try {
-      data = await getDashboardData(queryParams, query.reportCode as string | undefined)
+      data = await getSharedDashboardData(queryParams, query.reportCode as string | undefined)
     } catch {
       return
     }
-    const analysisData = analysisChartsData(params, data || [])
+    // 共用的结果复制一份：表格等组件直接使用行数据，不能让一个组件的修改影响其他组件
+    const analysisData = analysisChartsData(params, cloneDeep(data || []))
     resolve(analysisData)
   })
 }

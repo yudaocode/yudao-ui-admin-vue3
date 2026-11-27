@@ -104,8 +104,8 @@ function stackChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const series: ChartRow[] = [];
   //全部字段字典值
   const types = Object.values(chartProperties)
-  //x轴字段、y轴字段名
-  const xAxisField = Object.keys(chartProperties)[types.indexOf('xAxis')]
+  //x轴字段、y轴字段名：x 轴按前缀识别，普通 xAxis 与时间轴 xAxis-minute/hour/day/month/year 都算（同下方 series 的排除条件）
+  const xAxisField = Object.keys(chartProperties)[types.findIndex(type => type.startsWith('xAxis'))]
   const yAxisField = Object.keys(chartProperties)[types.indexOf('yAxis')]
   //x轴数值去重，y轴去重
   const xAxisList = uniq(data.map(item => item[xAxisField]))
@@ -232,6 +232,14 @@ function linemapChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
         obj["source"] = data[i][key];
       } else if (value === "target") {
         obj["target"] = data[i][key];
+      } else if (
+        value === "sourceLongitude" ||
+        value === "sourceLatitude" ||
+        value === "targetLongitude" ||
+        value === "targetLatitude"
+      ) {
+        // 起点、终点的经纬度原样带出，与静态数据同名；是否有效由路线图判断（见 widgetLineMap 的 getCoord）
+        obj[value] = data[i][key];
       } else {
         obj["value"] = data[i][key];
       }

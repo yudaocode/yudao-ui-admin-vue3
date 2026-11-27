@@ -16,6 +16,27 @@ export interface AjExcelVO {
   updateTime?: Date
 }
 
+/** 查询参数的显示设置（上游跟进 UP-F01）；没有设置的参数按文本框显示，标签为参数名 */
+export interface AjExcelParamConfig {
+  label?: string // 中文显示名
+  type?: string // 控件类型，取值见 utils/constants.ts 的 AJ_EXCEL_PARAM_TYPE
+  multiple?: boolean // 下拉多选：值用英文逗号拼接后提交，与 SQL 的 in (${参数}) 配合
+  dictType?: string // 字典下拉：预览时后端按宿主字典填入 options（只取开启的），匿名分享同样可用
+  options?: { label: string; value: string }[] // 固定选项；配了 dictType 时由后端覆盖
+  defaultValue?: string // 默认值：设计器保存时写入 setParam，覆盖数据集的示例值
+}
+
+/**
+ * Excel 专属的查看设置：设计器保存在工作簿 JSON 第一个工作表的 ajViewConfig 键，随 content 往返，
+ * 管理端预览、匿名分享、导出都读同一份（同后端 AjLuckysheetConstants#KEY_VIEW_CONFIG）；没有该键时与旧报表行为一致
+ */
+export interface AjExcelViewConfig {
+  params?: Record<string, Record<string, AjExcelParamConfig>> // { 数据集编码: { 参数名: 设置 } }
+  pageOrientation?: string // 导出、打印的 A4 纸张方向，取值见 utils/constants.ts 的 AJ_EXCEL_PAGE_ORIENTATION（上游跟进 UP-F03）；不设置时同旧报表
+  hideHeaders?: boolean // 查看器隐藏行号、列标（上游跟进 UP-F04）
+  hideBlank?: boolean // 查看器收起内容区域以外的空白行列（上游跟进 UP-F04）
+}
+
 /** 保存 Excel 报表请求（按 reportCode 新增或更新） */
 export interface AjExcelSaveReqVO {
   reportCode: string

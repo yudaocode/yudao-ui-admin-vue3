@@ -10,10 +10,14 @@
  *               取数改走匿名接口（见 components/core/data/shareAccess.ts）
  *   reportCode：大屏编码；不传时取路由参数 reportCode
  * 查询参数（可选）：
- *   ajDashboardFit=fill：宽、高分别缩放铺满窗口（可能拉伸）；不带时按宽度等比缩放。只控制本次查看，不保存
+ *   ajDashboardFit=fill：宽、高分别缩放铺满窗口（可能拉伸）；不带时等比缩放、整屏完整显示。只控制本次查看，不保存
  !-->
 <template>
-  <div class="aj-dashboard-viewer wh-full text-center" :class="{ 'overflow-hidden': fill }">
+  <div
+    ref="viewerRef"
+    class="aj-dashboard-viewer wh-full flex items-center justify-center overflow-hidden text-center"
+    :style="{ backgroundColor: dashboard.backgroundColor }"
+  >
     <el-result
       v-if="!hasPermission"
       class="w-full"
@@ -21,14 +25,17 @@
       title="无权限"
       sub-title="当前账号没有查看大屏的权限（report:aj:dashboard:query）"
     />
-    <div v-else :style="bigScreenStyle">
-      <Widget
-        v-for="(widget, index) in widgets"
-        :key="getWidgetKey(widget, index)"
-        v-model:value="widget.value"
-        :index="index"
-        :type="widget.type"
-      />
+    <!-- 外层按缩放后的尺寸占位，内层保留设计尺寸、用 transform 缩放：避免按设计尺寸占位产生滚动条和白边 -->
+    <div v-else class="shrink-0 overflow-hidden" :style="wrapStyle">
+      <div :style="bigScreenStyle">
+        <Widget
+          v-for="(widget, index) in widgets"
+          :key="getWidgetKey(widget, index)"
+          v-model:value="widget.value"
+          :index="index"
+          :type="widget.type"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -70,8 +77,10 @@ const route = useRoute()
 const hasPermission = props.shareToken
   ? true
   : checkPermi(['report:aj:dashboard:query', 'report:aj:dashboard:design'])
-// 铺满：查询参数 ajDashboardFit=fill 时宽、高分别铺满窗口；默认按宽度等比缩放
+// 铺满：查询参数 ajDashboardFit=fill 时宽、高分别铺满窗口；默认等比缩放、整屏完整显示
 const fill = route.query[AJ_DASHBOARD_FIT_QUERY] === AJ_DASHBOARD_FIT_FILL
+const viewerRef = ref<HTMLElement>() // 查看区（根节点）：默认等比时按它的宽、高缩放
+const wrapStyle = ref<Record<string, string>>({}) // 画布外层：按缩放后的尺寸占位
 const bigScreenStyle = ref<Record<string, any>>({})
 const dashboard = ref<Record<string, any>>({})
 const widgets = ref<any[]>([])
@@ -92,23 +101,45 @@ const getWidgetKey = (widget: Record<string, any>, index: number) =>
 
 let refreshTimer: ReturnType<typeof setTimeout> | null = null // 定时刷新
 let resizeTimer: ReturnType<typeof setTimeout> | null = null // 窗口缩放防抖
+let dashboardRequest: Promise<any> | null = null // 最近一次取大屏详情的请求：只有它的结果渲染、安排定时刷新；离开、卸载时置空
+
+/**
+ * 安排下一次定时刷新：间隔取最近一次成功取到的大屏设置，未设置或不大于 0 时不刷新。
+ * 取数成功、失败后都调用，失败时按原间隔继续重试，网络恢复后下一个周期自动恢复刷新
+ */
+const scheduleRefresh = () => {
+  if (refreshTimer) clearTimeout(refreshTimer)
+  refreshTimer = null
+  const seconds = Number(dashboard.value.refreshSeconds)
+  if (seconds > 0) {
+    refreshTimer = setTimeout(() => {
+      getData()
+    }, seconds * 1000)
+  }
+}
 
 /** 取大屏详情并渲染；设置了刷新间隔时，到点再取一次 */
 const getData = async () => {
   // 1. 取大屏详情：匿名分享走令牌接口，后台预览按 reportCode 取
+  const request = (dashboardRequest = getDashboard(getReportCode()))
   let data
   try {
-    data = await getDashboard(getReportCode())
+    data = await request
   } catch {
-    // 失败时宿主请求封装已提示，匿名分享由分享页处理；页面停在原状态
+    // 失败时宿主请求封装已提示，匿名分享由分享页处理；页面停在原状态，已设置刷新间隔的按原间隔重试
+    if (request === dashboardRequest) scheduleRefresh()
     return
   }
+  // 已卸载、或等待期间换了大屏（包括 A → B → A 时第一次 A 的迟到结果）：不是最近一次取数，丢弃
+  if (request !== dashboardRequest) return
   const value = (data && data.dashboard) || null
-  if (!value) return
+  if (!value) {
+    scheduleRefresh()
+    return
+  }
   dashboard.value = value
 
-  // 2. 画布样式：按页面宽度等比缩放
-  const ratioEquipment = document.body.clientWidth / value.width
+  // 2. 画布样式：设计尺寸，缩放见 setScale
   bigScreenStyle.value = {
     width: value.width + 'px',
     height: value.height + 'px',
@@ -120,12 +151,9 @@ const getData = async () => {
     'background-attachment': 'initial',
     'background-origin': 'initial',
     'background-clip': 'initial',
-    transform: `scale(${ratioEquipment}, ${ratioEquipment})`,
     'transform-origin': '0 0'
   }
-  if (fill) {
-    setScale()
-  }
+  setScale()
 
   // 3. 联动配置：重新取数（定时刷新）时先清掉旧的；旧组件的联动监听随 renderKey 换新、旧组件卸载时各自移除
   resetLinkage()
@@ -146,13 +174,7 @@ const getData = async () => {
   renderKey.value++
 
   // 5. 定时刷新：原地重新取数，不整页 reload（匿名分享页的令牌只在内存里，reload 会丢）
-  if (refreshTimer) clearTimeout(refreshTimer)
-  refreshTimer = null
-  if (value.refreshSeconds > 0) {
-    refreshTimer = setTimeout(() => {
-      getData()
-    }, value.refreshSeconds * 1000)
-  }
+  scheduleRefresh()
 }
 
 /** 窗口缩放：防抖后重新计算缩放比例 */
@@ -164,11 +186,24 @@ const onWindowResize = () => {
   }, 500)
 }
 
-/** 宽度铺满窗口，高度按相同比例缩放（允许超出屏幕高度）；铺满时高度也单独铺满窗口 */
+/**
+ * 按当前尺寸缩放：默认取查看区宽、高两个比例中较小的，宽高同比缩放，大屏完整显示在一屏内（居中，空白为大屏背景色）；
+ * 铺满时宽、高分别铺满窗口。外层按缩放后的尺寸占位
+ */
 const setScale = () => {
-  const scale = window.innerWidth / dashboard.value.width
-  const scaleY = fill ? window.innerHeight / dashboard.value.height : scale
+  const { width, height } = dashboard.value
+  if (!width || !height || !viewerRef.value) return
+  let scale: number
+  let scaleY: number
+  if (fill) {
+    scale = window.innerWidth / width
+    scaleY = window.innerHeight / height
+  } else {
+    scale = Math.min(viewerRef.value.clientWidth / width, viewerRef.value.clientHeight / height)
+    scaleY = scale
+  }
   bigScreenStyle.value.transform = 'scale(' + scale + ',' + scaleY + ')'
+  wrapStyle.value = { width: width * scale + 'px', height: height * scaleY + 'px' }
 }
 
 // 匿名分享：取数前切到令牌接口
@@ -182,7 +217,24 @@ onMounted(() => {
   window.addEventListener('resize', onWindowResize)
 })
 
+// 同一页面换了大屏（路由参数 reportCode 变化时页面不重建）：停掉旧大屏的定时刷新、清掉旧画布，取新大屏。
+// 离开页面（路由先变、页面后卸载）或参数里去掉了 reportCode：同样停刷新、清画布，丢弃进行中的取数，不发无效的取大屏请求
+watch(getReportCode, (reportCode) => {
+  if (!hasPermission) return
+  if (refreshTimer) clearTimeout(refreshTimer)
+  refreshTimer = null
+  dashboard.value = {}
+  widgets.value = []
+  resetLinkage()
+  if (!reportCode) {
+    dashboardRequest = null
+    return
+  }
+  getData()
+})
+
 onBeforeUnmount(() => {
+  dashboardRequest = null // 卸载前发出的取数返回后，不再渲染、不再安排定时刷新
   window.removeEventListener('resize', onWindowResize)
   if (resizeTimer) clearTimeout(resizeTimer)
   if (refreshTimer) clearTimeout(refreshTimer)

@@ -1,10 +1,12 @@
-import { computed, onBeforeUnmount, watch, type PropType, type Ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch, type PropType, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import type { ECharts } from 'echarts'
 import type { AjDashboardChartReqVO } from '@/api/report/ajreport/dashboard'
 import { linkageState, type ComponentLinkage, type LinkageParam } from '../linkage/linkageState'
 import { objToOne, queryEchartsData as queryData } from '../data/widgetData'
 import {
+  buildClickActionUrl,
+  CLICK_ACTION,
   listenLinkageMessage,
   sendChartLinkageMessage,
   sendLinkageMessage,
@@ -16,7 +18,7 @@ import {
  * 大屏渲染组件的公共骨架（取数和 objToOne 来自 data/widgetData.ts）。
  *
  * 提供：拆开的 value（optionsSetup、optionsData、optionsStyle）、外层容器样式、全部联动配置、取数、
- * 动态数据的定时刷新（卸载时清理），以及联动源（含图表点击）、联动目标的注册。
+ * 动态数据的定时刷新（卸载时清理），以及联动源（含图表点击及点击动作）、联动目标的注册。
  *
  * 联动的发送、监听在 linkage/linkageLogic.ts，这里按调用时的 props 和联动配置显式传参。
  */
@@ -75,20 +77,54 @@ export const useWidget = (
     }
   }
 
+  /** 本组件配置了点击动作（跳转链接、弹窗）；只在预览（后台预览、匿名分享）中执行，设计器里点击不跳转 */
+  const hasClickAction = () =>
+    props.ispreview &&
+    (optionsSetup.value.clickAction === CLICK_ACTION.LINK ||
+      optionsSetup.value.clickAction === CLICK_ACTION.DIALOG)
+
+  /** 点击动作「弹窗」要打开的地址；为空时弹窗关闭。由组件模板里的 ClickActionDialog 显示 */
+  const clickDialogUrl = ref('')
+
   /**
-   * 联动-源组件（图表）：宿主 Echart 的实例就绪后绑定点击，点击时向配置的目标发送。
+   * 执行点击动作：按 setup.clickUrl 代入点击值生成地址（见 buildClickActionUrl），地址无效时不执行。
+   * 跳转按 setup.clickJumpMode 在本窗口或新窗口打开（同超链接组件的跳转方式），弹窗在本页弹窗里打开
+   */
+  const runClickAction = (params: Record<string, any>) => {
+    const setup = optionsSetup.value
+    const url = buildClickActionUrl(setup.clickUrl, params)
+    if (!url) {
+      console.warn('点击动作的目标地址无效，只支持 http、https 或本站路径', setup.clickUrl)
+      return
+    }
+    if (setup.clickAction === CLICK_ACTION.DIALOG) {
+      clickDialogUrl.value = url
+    } else if (setup.clickJumpMode === 'self') {
+      window.location.assign(url)
+    } else {
+      window.open(url, '_blank', 'noopener')
+    }
+  }
+
+  /**
+   * 联动-源组件（图表）：宿主 Echart 的实例就绪后绑定点击，点击时向配置的目标发送联动，再执行配置的点击动作。
    * 实例异步创建、词云等还会重建实例（旧实例由 Echart 销毁），所以每个新实例绑定一次；卸载后为 null。
    * 须在 onMounted 里调用，监听随组件卸载停止
    */
   const registerChartLinkage = (chartRef: Ref<{ chart?: ECharts | null } | null | undefined>) => {
-    if (!hasLinkageConfig()) return
+    if (!hasLinkageConfig() && !hasClickAction()) return
     watch(
       () => chartRef.value && chartRef.value.chart,
       (chart) =>
         chart &&
-        chart.on('click', (params) =>
-          sendChartLinkageMessage(getLinkageTargets(), props.value!.widgetCode, params)
-        ),
+        chart.on('click', (params) => {
+          if (hasLinkageConfig()) {
+            sendChartLinkageMessage(getLinkageTargets(), props.value!.widgetCode, params)
+          }
+          if (hasClickAction()) {
+            runClickAction(params as Record<string, any>)
+          }
+        }),
       { immediate: true }
     )
   }
@@ -110,7 +146,8 @@ export const useWidget = (
   /** 组件取数：并入当前页面的 URL 参数，失败时不返回（保留上一次的数据） */
   const queryEchartsData = (params: AjDashboardChartReqVO) => queryData(params, route.query)
 
-  // 动态数据的定时刷新；同一时刻只保留一个，卸载时清理
+  // 动态数据的定时刷新；同一时刻只保留一个，卸载时清理。
+  // 刷新间隔不是正数（0、负数、未配置）时只停掉旧的、不再定时：setInterval 按 0 处理会连续取数
   let refreshTimer: ReturnType<typeof setInterval> | undefined
   const stopRefresh = () => {
     if (refreshTimer) {
@@ -120,6 +157,7 @@ export const useWidget = (
   }
   const startRefresh = (fn: () => void, refreshTime: number) => {
     stopRefresh()
+    if (!(refreshTime > 0)) return
     refreshTimer = setInterval(fn, refreshTime)
   }
   onBeforeUnmount(stopRefresh)
@@ -166,6 +204,7 @@ export const useWidget = (
     allComponentLinkage,
     emitLinkage,
     registerChartLinkage,
+    clickDialogUrl,
     registerLinkageTarget,
     queryEchartsData,
     objToOne,
