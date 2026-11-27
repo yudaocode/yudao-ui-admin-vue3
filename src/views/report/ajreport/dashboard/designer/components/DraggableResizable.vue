@@ -1,6 +1,6 @@
 <!--
  * @Descripttion: 可拖动、八向缩放的组件容器（avue-draggable* 类名是设计器里定位组件外框的钩子）
- *   属性：index、mask、scale、readonly、resize、disabled、lock、step、zIndex、left、top、width、height
+ *   属性：index、mask、scale、readonly、resize、disabled、lock、step、zIndex、left、top、width、height、snap、externalMove
  *   事件：focus、blur、move、over、out（载荷 { index, width, height, left, top }，move 为 { index, left, top } 增量）
  *   对外方法（defineExpose）：setActive(bool)
  *   插槽：default（内容）、menu（带 zIndex、index 的作用域）
@@ -85,6 +85,9 @@ export interface DraggablePayload {
   top: number
 }
 
+/** 拖动吸附：传入未吸附的位置，返回吸附后的 left、top */
+export type DraggableSnap = (rect: DraggablePayload) => { left: number; top: number }
+
 defineOptions({ name: 'DraggableResizable' })
 
 const props = withDefaults(
@@ -102,6 +105,8 @@ const props = withDefaults(
     top?: number
     width?: number
     height?: number
+    snap?: DraggableSnap // 拖动（不含缩放、方向键）时的吸附；不传时按原样跟随鼠标
+    externalMove?: boolean // 拖动由外部整体处理（设计器的整组拖动）：按下时自己不移动、不发 focus、blur；缩放手柄照常
   }>(),
   {
     mask: true,
@@ -383,9 +388,9 @@ const handleOver = () => {
   emit('over', getPayload())
 }
 
-/** 拖动：按 step 换算位移 */
+/** 拖动：按 step 换算位移；传了 snap 时再按它吸附 */
 const handleMove = (e: MouseEvent) => {
-  if (props.disabled || props.lock) return
+  if (props.disabled || props.lock || props.externalMove) return
   setTimeout(() => {
     if (inputRef.value) inputRef.value.focus()
   })
@@ -393,13 +398,31 @@ const handleMove = (e: MouseEvent) => {
   handleMouseDown()
   let disX = e.clientX
   let disY = e.clientY
+  const snap = props.snap
+  // 吸附时按未吸附的位置累计鼠标位移：离开吸附范围后组件回到鼠标位置，不会卡在参考线上
+  let rawLeft = baseLeft.value
+  let rawTop = baseTop.value
   setDocumentMove((ev) => {
     const left = ev.clientX - disX
     const top = ev.clientY - disY
     disX = ev.clientX
     disY = ev.clientY
-    baseLeft.value = getFixed(baseLeft.value + left * props.step)
-    baseTop.value = getFixed(baseTop.value + top * props.step)
+    if (!snap) {
+      baseLeft.value = getFixed(baseLeft.value + left * props.step)
+      baseTop.value = getFixed(baseTop.value + top * props.step)
+      return
+    }
+    rawLeft += left * props.step
+    rawTop += top * props.step
+    const snapped = snap({
+      index: props.index,
+      width: baseWidth.value,
+      height: baseHeight.value,
+      left: rawLeft,
+      top: rawTop
+    })
+    baseLeft.value = getFixed(snapped.left)
+    baseTop.value = getFixed(snapped.top)
   })
   handleClear()
 }

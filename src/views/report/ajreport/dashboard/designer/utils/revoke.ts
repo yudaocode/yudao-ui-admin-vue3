@@ -19,16 +19,22 @@ export class Revoke {
     // 上次插入数据时间
     time = 0;
 
-    /** 插入历史记录；与上次间隔小于 100ms 时只替换当前记录并返回 false */
-    push(record: unknown): boolean {
+    /**
+     * 插入历史记录；与上次间隔小于 100ms 时只替换当前记录并返回 false。
+     * separate 为 true 时（设计器整组拖动松手）作为独立的一步：与当前记录相同时不插入；不与前一次合并，下一次插入也不与它合并
+     */
+    push(record: unknown, separate = false): boolean {
         const nowTime = Date.now();
+        if (separate && JSON.stringify(record) === this.currentRecord) {
+            return false;
+        }
         // 防止重复添加：间隔小于 100ms 时只替换当前记录
-        if (this.time + 100 > nowTime) {
+        if (!separate && this.time + 100 > nowTime) {
             this.currentRecord = JSON.stringify(record);
             return false;
         }
 
-        this.time = nowTime;
+        this.time = separate ? 0 : nowTime;
 
         // 判断之前是否已经存在 currentRecord 记录，有则存储到 recordList
         if (this.currentRecord) {
@@ -48,10 +54,21 @@ export class Revoke {
         return true;
     }
 
+    /**
+     * 清空历史：下一次 push 的记录作为起点（不可再撤销到它之前）。
+     * 设计器首次载入大屏时调用，载入前的空画布不进历史，否则它是否成为一条记录取决于载入快慢（100ms 合并）
+     */
+    reset(): void {
+        this.recordList = [];
+        this.redoList = [];
+        this.currentRecord = null;
+        this.time = 0;
+    }
+
     /** 撤销：返回上一条记录，没有可撤销的记录时返回 false */
     undo(): unknown[] | false {
-        // recordList 里总会多出一条初始记录，长度为 1 时视为没有可撤销的记录
-        if (this.recordList.length === 1 ) {
+        // 起点（载入的大屏）在 currentRecord 里，第一次修改后 recordList 才有记录；为空时没有可撤销的记录
+        if (this.recordList.length === 0) {
             return false;
         }
         const record = this.recordList.pop();
@@ -62,7 +79,6 @@ export class Revoke {
         }
         // 丢弃当前记录，防止重复添加
         this.currentRecord = null;
-        // 返回撤销的记录（recordList 为空时 record 是 undefined，JSON.parse 照旧抛错）
         return JSON.parse(record as string);
     }
 

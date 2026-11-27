@@ -8,9 +8,11 @@ export type LayerAlign =
   'left' | 'right' | 'horizontal_center' | 'top' | 'bottom' | 'vertical_center'
 
 /**
- * 设计器的图层操作：右键菜单（删除、锁定、复制、置顶置底、上下移、对齐）、图层栏拖动排序、撤销重做。
+ * 设计器的图层操作：右键菜单（删除、锁定、复制、置顶置底、上下移、对齐、编组、解除编组）、图层栏拖动排序、撤销重做。
  *
  * 撤销记录在这里创建；往里记录（widgets 变化时 push）的监听在 index.vue。
+ * 编组只是给成员组件记同一个 value.groupId（保存时写进 setup.groupId，见 usePersist），不嵌套、不改变成员的位置、层级和渲染；
+ * 整组选中、整体拖动见 useSelection
  */
 export const useLayer = (ctx: {
   widgets: Ref<any[]> // 画布上的组件
@@ -66,6 +68,10 @@ export const useLayer = (ctx: {
     document.getElementsByName('mulSelect').forEach((e) => {
       e.style.display = selectedWidgets.value.length >= 2 ? 'block' : 'none'
     })
+    // 解除编组：右键的组件或选中的组件里有编组时显示
+    document.getElementsByName('grouped').forEach((e) => {
+      e.style.display = getSelectedGroupIds().size > 0 ? 'block' : 'none'
+    })
     visibleContentMenu.value = true
     return false
   }
@@ -87,7 +93,62 @@ export const useLayer = (ctx: {
     selectedWidgets.value.forEach((sw) => {
       widgets.value = widgets.value.filter((w) => w.value.widgetId !== sw.value.widgetId)
     })
+    pruneGroups()
     selection.resetSelectionAfterWidgetsReplaced()
+  }
+
+  /** 同组只剩一个组件（其余被删除）时，去掉它的 groupId */
+  const pruneGroups = () => {
+    const counts = new Map<string, number>()
+    widgets.value.forEach((w) => {
+      const groupId = w.value.groupId
+      if (groupId) counts.set(groupId, (counts.get(groupId) || 0) + 1)
+    })
+    widgets.value.forEach((w) => {
+      if (w.value.groupId && counts.get(w.value.groupId)! < 2) {
+        delete w.value.groupId
+      }
+    })
+  }
+
+  /** 右键的组件和选中的组件所在的编组 */
+  const getSelectedGroupIds = () => {
+    const groupIds = new Set<string>()
+    const rightClickGroupId = rightClickWidget && rightClickWidget.value.groupId
+    if (rightClickGroupId) groupIds.add(rightClickGroupId)
+    selectedWidgets.value.forEach((sw) => {
+      if (sw.value.groupId) groupIds.add(sw.value.groupId)
+    })
+    return groupIds
+  }
+
+  /** 编组：选中的组件（至少两个）记同一个新的 groupId；原来分属其他编组的并入新组，不嵌套 */
+  const groupLayer = () => {
+    if (selectedWidgets.value.length <= 1) {
+      message.error('请至少选择两个组件编组')
+      return
+    }
+    const groupId = newWidgetId()
+    selectedWidgets.value.forEach((sw) => {
+      sw.value.groupId = groupId
+    })
+    pruneGroups() // 原编组里没被选中的组件只剩一个时，去掉它的 groupId
+    message.success('已编组，点击组内任一组件可整组选中、拖动')
+  }
+
+  /** 解除编组：右键的组件和选中的组件所在编组全部解散，组件保持原位置、原层级 */
+  const ungroupLayer = () => {
+    const groupIds = getSelectedGroupIds()
+    if (groupIds.size === 0) {
+      message.warning('所选组件没有编组')
+      return
+    }
+    widgets.value.forEach((w) => {
+      if (groupIds.has(w.value.groupId)) {
+        delete w.value.groupId
+      }
+    })
+    message.success('已解除编组')
   }
 
   /** 锁定 */
@@ -105,7 +166,7 @@ export const useLayer = (ctx: {
   /** 复制组件用的新 widgetId */
   const newWidgetId = () => Number(Math.random().toString().substr(2)).toString(36)
 
-  /** 复制：单选时复制右键的组件，多选时复制全部选中的组件 */
+  /** 复制：单选时复制右键的组件，多选时复制全部选中的组件；复制出的组件不加入原编组 */
   const copyLayer = () => {
     if (selectedWidgets.value.length === 1) {
       // 单选复制
@@ -113,6 +174,7 @@ export const useLayer = (ctx: {
       obj.value.position.top += 40 // 复制的元素向右下角偏移一点
       obj.value.position.left += 40
       obj.value.widgetId = newWidgetId()
+      delete obj.value.groupId
       widgets.value.splice(widgets.value.length, 0, obj)
       nextTick(() => {
         ctx.layerClick(null, widgets.value.length - 1) // 复制后定位到最新的组件；event 传 null，按单选定位
@@ -130,10 +192,24 @@ export const useLayer = (ctx: {
       })
     })
     selectedWidgets.value = []
+    // 同一编组复制出两个及以上时，副本编成新组（新的 groupId）；只复制出一个的不编组
+    const groupCounts = new Map<string, number>()
+    copied.forEach((c) => {
+      const groupId = c.value.groupId
+      if (groupId) groupCounts.set(groupId, (groupCounts.get(groupId) || 0) + 1)
+    })
+    const newGroupIds = new Map<string, string>()
     copied.forEach((sw) => {
       const newSw = cloneDeep(sw)
       newSw.value.position.left += 100
       newSw.value.widgetId = newWidgetId()
+      const groupId = sw.value.groupId
+      if (groupId && groupCounts.get(groupId)! >= 2) {
+        if (!newGroupIds.has(groupId)) newGroupIds.set(groupId, newWidgetId())
+        newSw.value.groupId = newGroupIds.get(groupId)
+      } else {
+        delete newSw.value.groupId
+      }
       widgets.value.push(newSw)
       nextTick(() => {
         widgetRefs.value.forEach((select) => {
@@ -280,6 +356,8 @@ export const useLayer = (ctx: {
     moveLayerToBottom,
     moveLayerUp,
     moveLayerDown,
-    alignment
+    alignment,
+    groupLayer,
+    ungroupLayer
   }
 }

@@ -11,7 +11,7 @@
     class="fixed z-99999 w-160px list-none bg-[#27343e] p-0 text-[#bcc9d4] shadow-[0_2px_6px_rgb(0_0_0/10%)]"
     :style="styleObj"
   >
-    <!-- name 供 useLayer 按单选、多选显示或隐藏对应的菜单项 -->
+    <!-- name 供 useLayer 按单选、多选、是否有编组显示或隐藏对应的菜单项 -->
     <div
       v-for="item in menuItems"
       :key="item.label"
@@ -44,6 +44,8 @@ const emit = defineEmits<{
   moveLayerUp: []
   moveLayerDown: []
   alignment: [align: LayerAlign]
+  groupLayer: []
+  ungroupLayer: []
 }>()
 
 const message = useMessage()
@@ -80,11 +82,11 @@ const handleDeleteLayer = async () => {
   message.success('删除成功!')
 }
 
-/** 菜单项；name 为 singleSelect 的只在单选时显示，mulSelect 的只在多选时显示 */
+/** 菜单项；name 为 singleSelect 的只在单选时显示，mulSelect 的只在多选时显示，grouped 的只在涉及编组时显示 */
 const menuItems: {
   label: string
   icon: string
-  name?: 'singleSelect' | 'mulSelect'
+  name?: 'singleSelect' | 'mulSelect' | 'grouped'
   onClick: () => void
 }[] = [
   { label: '删除图层', icon: 'iconguanbi', onClick: handleDeleteLayer },
@@ -96,6 +98,8 @@ const menuItems: {
     onClick: () => emit('unlockLayer')
   },
   { label: '复制图层', icon: 'iconfuzhi1', onClick: () => emit('copyLayer') },
+  { label: '编组', icon: 'iconfuzhi1', name: 'mulSelect', onClick: () => emit('groupLayer') },
+  { label: '解除编组', icon: 'iconfuzhi1', name: 'grouped', onClick: () => emit('ungroupLayer') },
   {
     label: '置顶图层',
     icon: 'iconjinlingyingcaiwangtubiao01',

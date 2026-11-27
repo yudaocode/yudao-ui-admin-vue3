@@ -1,5 +1,5 @@
 <!--
-  大屏设计器的顶部按钮区：保存、预览、撤销、恢复、缩放、导入、导出。
+  大屏设计器的顶部按钮区：保存、预览、撤销、恢复、吸附对齐开关、缩放、导入、导出。
   按钮区的静态布局写在根元素的 UnoCSS 类上；按钮的悬停、禁用状态、箭头旋转和导出下拉菜单由 components/styles/designer.scss 的
   .top-button .btn、.nav 规则提供，这些类名和 DOM 结构要与之对应。
   按钮只往外发事件，由 index.vue 处理；导入仍是 el-upload 的 http-request，由 index.vue 传入 usePersist 的 handleUpload，
@@ -57,6 +57,29 @@
         <i class="iconfont iconhuifubeifen"></i>
       </el-tooltip>
     </span>
+
+    <!-- 吸附对齐：默认关闭，开启后图标高亮；原生按钮，可键盘操作，aria-pressed 表示开关状态 -->
+    <button
+      type="button"
+      class="btn bg-transparent"
+      :class="{ '!text-[#409eff]': snapEnabled }"
+      aria-label="吸附对齐"
+      :aria-pressed="snapEnabled"
+      @click="$emit('toggle-snap')"
+    >
+      <el-tooltip
+        class="item"
+        effect="dark"
+        :content="
+          snapEnabled
+            ? '吸附对齐（已开启）：拖动单个组件靠近画布或其他组件的边缘、中心时自动对齐，点击关闭'
+            : '吸附对齐（已关闭）：点击开启'
+        "
+        placement="bottom"
+      >
+        <Icon icon="ep:magnet" :size="16" />
+      </el-tooltip>
+    </button>
 
     <span
       :class="{
@@ -188,9 +211,14 @@ defineProps({
   importRequest: {
     type: Function as PropType<(options: UploadRequestOptions) => Promise<unknown>>,
     required: true
+  },
+  // 吸附对齐是否开启
+  snapEnabled: {
+    type: Boolean,
+    default: false
   }
 })
-defineEmits(['save', 'preview', 'undo', 'redo', 'set-size', 'export'])
+defineEmits(['save', 'preview', 'undo', 'redo', 'toggle-snap', 'set-size', 'export'])
 
 const uploadRef = ref<UploadInstance>()
 const { STATIC, DYNAMIC, WITH_DATA_SET } = AJ_DASHBOARD_EXPORT_TYPE // 导出方式，即接口参数 showDataSet

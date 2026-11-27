@@ -71,6 +71,15 @@ export const widgetImage = {
         required: false,
         placeholder: '',
       },
+      // 默认关闭：开启后只在预览、匿名分享里点击图片放大查看，设计器里点击仍是选中、拖动
+      {
+        type: 'el-switch',
+        label: '点击放大',
+        name: 'clickZoom',
+        required: false,
+        placeholder: '',
+        value: false
+      },
     ],
     // 数据
     data: [],

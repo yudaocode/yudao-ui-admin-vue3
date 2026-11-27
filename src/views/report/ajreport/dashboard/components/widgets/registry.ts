@@ -17,6 +17,8 @@ import widgetVideoMonitor from './texts/widgetVideoMonitor.vue'
 import WidgetIframe from './texts/widgetIframe.vue'
 import widgetCalendar from './texts/widgetCalendar.vue'
 import widgetNotification from './texts/widgetNotification.vue'
+import widgetFlipNumber from './texts/widgetFlipNumber.vue'
+import widgetQrcode from './texts/widgetQrcode.vue'
 import widgetBarchart from './bar/widgetBarchart.vue'
 import widgetScatter from './scatter/widgetScatter.vue'
 import widgetGradientColorBarchart from './bar/widgetGradientColorBarchart.vue'
@@ -71,6 +73,8 @@ export default {
   WidgetIframe,
   widgetCalendar,
   widgetNotification,
+  widgetFlipNumber,
+  widgetQrcode,
   widgetBarchart,
   widgetGradientColorBarchart,
   widgetLinechart,

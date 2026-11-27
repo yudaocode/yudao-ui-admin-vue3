@@ -1,6 +1,7 @@
 <!--
   大屏设计器的左侧栏：「工具栏」页签按分组列出可拖入的组件，「图层」页签列出画布上的组件并可拖动排序；
-  输入图层名称时只列出匹配的图层（可点选，不能拖动排序），清空后恢复完整列表。
+  输入图层名称或选择组件类型时只列出同时匹配的图层（可点选，不能拖动排序），都清空后恢复完整列表。
+  编组的图层右侧标「组N」，点选时由设计器整组选中。
   静态布局（容器、组件条目、图标框）写在模板的 UnoCSS 类上；两个 el-tabs 的样式（组件根与内部节点覆盖）
   由 components/styles/designer.scss 的 .layout-left、.chart-type .type-left 规则提供，这两个类名要保留。
   显示与否（v-if）和折叠按钮留在 index.vue。拖入、点选、排序都只往外发事件，由 index.vue 处理。
@@ -41,11 +42,19 @@
       </el-tab-pane>
       <!-- 左侧图层-->
       <el-tab-pane label="图层">
-        <div class="px-6px py-6px">
+        <div class="flex flex-col gap-6px px-6px py-6px">
           <el-input v-model="layerKeyword" size="small" clearable placeholder="按图层名称筛选" />
+          <el-select v-model="layerType" size="small" clearable placeholder="全部组件类型">
+            <el-option
+              v-for="option in layerTypeOptions"
+              :key="option.code"
+              :label="option.label"
+              :value="option.code"
+            />
+          </el-select>
         </div>
         <!-- 筛选时：只列出匹配的图层，下标仍是在完整列表里的位置，用于点选与高亮 -->
-        <template v-if="layerKeyword.trim()">
+        <template v-if="layerKeyword.trim() || layerType">
           <div
             v-for="{ item, index } in filteredLayers"
             :key="item.key"
@@ -59,6 +68,9 @@
               <i class="iconfont" :class="item.icon"></i>
             </span>
             <span class="!text-12px">{{ item.label }}</span>
+            <span v-if="item.groupId" :class="groupTagClass">
+              组{{ groupNumbers.get(item.groupId) }}
+            </span>
           </div>
           <div
             v-if="filteredLayers.length === 0"
@@ -88,6 +100,9 @@
                 <i class="iconfont" :class="item.icon"></i>
               </span>
               <span class="!text-12px">{{ item.label }}</span>
+              <span v-if="item.groupId" :class="groupTagClass">
+                组{{ groupNumbers.get(item.groupId) }}
+              </span>
             </div>
           </template>
         </aj-layer-draggable>
@@ -113,7 +128,7 @@ const props = defineProps({
     type: Array as PropType<any[]>,
     required: true
   },
-  // 图层列表：[{ key, icon, code, widgetId, label }]，由 index.vue 按画布组件生成（v-model:layer-widget）
+  // 图层列表：[{ key, icon, code, widgetId, groupId, label }]，由 index.vue 按画布组件生成（v-model:layer-widget）
   layerWidget: {
     type: Array as PropType<any[]>,
     required: true
@@ -127,16 +142,51 @@ const props = defineProps({
 defineEmits(['drag-start', 'drag-end', 'update:layerWidget', 'layer-sort', 'layer-click'])
 
 const layerKeyword = ref('') // 图层筛选：按图层名称（不区分大小写）
+const layerType = ref('') // 图层筛选：按组件类型 code，空为全部
 
-/** 名称包含关键字的图层，带在完整列表里的下标 */
+/** 当前图层里出现过的组件类型，按首次出现的顺序；名称取工具栏里的组件名 */
+const layerTypeOptions = computed(() => {
+  const tools = props.widgetTools.flatMap((group) => group.list)
+  const codes = [...new Set(props.layerWidget.map((item) => item.code))]
+  return codes.map((code) => ({
+    code,
+    label: tools.find((tool) => tool.code === code)?.label ?? code
+  }))
+})
+
+// 选中类型的图层都被删掉后，清空类型筛选
+watch(layerTypeOptions, (options) => {
+  if (layerType.value && !options.some((option) => option.code === layerType.value)) {
+    layerType.value = ''
+  }
+})
+
+/** 编组标记的样式：图层条目右侧的小标签 */
+const groupTagClass =
+  'ml-auto shrink-0 rounded-2px border border-solid border-[#409eff] px-4px leading-16px text-[#409eff] !text-11px'
+
+/** 编组序号：按图层里首次出现的顺序编为 1、2、3……，只用于图层栏区分同组 */
+const groupNumbers = computed(() => {
+  const numbers = new Map<string, number>()
+  props.layerWidget.forEach((item) => {
+    if (item.groupId && !numbers.has(item.groupId)) {
+      numbers.set(item.groupId, numbers.size + 1)
+    }
+  })
+  return numbers
+})
+
+/** 名称包含关键字、且类型匹配的图层，带在完整列表里的下标 */
 const filteredLayers = computed(() => {
   const keyword = layerKeyword.value.trim().toLowerCase()
   return props.layerWidget
     .map((item, index) => ({ item, index }))
-    .filter(({ item }) =>
-      String(item.label ?? '')
-        .toLowerCase()
-        .includes(keyword)
+    .filter(
+      ({ item }) =>
+        String(item.label ?? '')
+          .toLowerCase()
+          .includes(keyword) &&
+        (!layerType.value || item.code === layerType.value)
     )
 })
 </script>

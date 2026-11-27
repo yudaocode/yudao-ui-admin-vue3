@@ -45,10 +45,12 @@
           :default-size-index="defaultSize.index"
           :scale-num="scaleNum"
           :import-request="handleUpload"
+          :snap-enabled="snapEnabled"
           @save="saveData"
           @preview="viewScreen"
           @undo="handleUndo"
           @redo="handleRedo"
+          @toggle-snap="toggleSnap"
           @set-size="setSize"
           @export="exportDashboard"
         />
@@ -112,6 +114,8 @@
                   v-model:value="widget.value"
                   :index="index"
                   :step="step"
+                  :snap="snapEnabled ? snapWidgetMove : undefined"
+                  :external-move="isGroupDragTarget(widget.value)"
                   :type="widget.type"
                   :bigscreen="{ bigscreenWidth, bigscreenHeight }"
                   @on-activated="setOptionsOnClickWidget"
@@ -119,6 +123,13 @@
                   @mousedown.prevent="widgetsClick($event, index)"
                   @mouseup.prevent="grade = false"
                 />
+                <!-- 吸附对齐的参考线：画布坐标，盖在组件（激活时 z-index 9999）之上，不挡鼠标 -->
+                <div
+                  v-for="line in snapLines"
+                  :key="line.axis"
+                  class="pointer-events-none absolute z-10000 bg-[#f56c6c]"
+                  :style="getSnapLineStyle(line)"
+                ></div>
               </div>
             </RulerTool>
           </div>
@@ -167,6 +178,8 @@
         @move-layer-up="moveLayerUp"
         @move-layer-down="moveLayerDown"
         @alignment="alignment"
+        @group-layer="groupLayer"
+        @ungroup-layer="ungroupLayer"
       />
     </template>
   </div>
@@ -184,13 +197,14 @@ import DesignerSidebar from './components/DesignerSidebar.vue'
 import { useSelection } from './composables/useSelection'
 import { useLayer } from './composables/useLayer'
 import { usePersist } from './composables/usePersist'
+import { useSnap } from './composables/useSnap'
 import { checkPermi } from '@/utils/permission'
 import { isEmpty, isObject } from '@/utils/is'
 import { cloneDeep } from 'lodash-es'
 import '../components/styles/iconfont.scss'
 import '../components/styles/designer.scss'
 
-// 选中、图层与撤销重做、取数与保存分别在 composables 下的 useSelection、useLayer、usePersist；
+// 选中、图层（含编组）与撤销重做、取数与保存、吸附对齐分别在 composables 下的 useSelection、useLayer、usePersist、useSnap；
 // 本文件保留布局与缩放、标尺、从工具栏拖入、右侧配置面板
 defineOptions({ name: 'AjDashboardDesigner' })
 
@@ -359,15 +373,19 @@ const delayRun = (fn: () => void, ms: number) => {
 // ========== 选中、图层、取数与保存 ==========
 
 const selection = useSelection({
+  widgets,
   widgetRefs,
   grade,
   delayRun,
   getWorkbenchPoint,
   selectWidget: (index) => setOptionsOnClickWidget(index),
-  selectScreen: () => setOptionsOnClickScreen()
+  selectScreen: () => setOptionsOnClickScreen(),
+  onGroupDragEnd: (values) => handleGroupDragEnd(values)
 })
 const {
   selectedWidgets,
+  groupDragging,
+  isGroupDragTarget,
   selectFlag,
   boxSelectFlag,
   widgetsClick,
@@ -394,7 +412,9 @@ const {
   moveLayerToBottom,
   moveLayerUp,
   moveLayerDown,
-  alignment
+  alignment,
+  groupLayer,
+  ungroupLayer
 } = useLayer({
   widgets,
   widgetIndex,
@@ -402,6 +422,15 @@ const {
   selection,
   layerClick: (event, index) => layerClick(event, index)
 })
+
+const { snapEnabled, snapLines, toggleSnap, clearSnapLines, snapWidgetMove, getSnapLineStyle } =
+  useSnap({
+    widgets,
+    selectedWidgets,
+    bigscreenWidth,
+    bigscreenHeight,
+    currentScale
+  })
 
 const { getData, saveData, viewScreen, exportDashboard, handleUpload } = usePersist({
   widgets,
@@ -411,7 +440,8 @@ const { getData, saveData, viewScreen, exportDashboard, handleUpload } = usePers
   toolbarRef,
   screenOptions,
   selectScreen: () => setOptionsOnClickScreen(),
-  resetSelectionAfterWidgetsReplaced: selection.resetSelectionAfterWidgetsReplaced
+  resetSelectionAfterWidgetsReplaced: selection.resetSelectionAfterWidgetsReplaced,
+  resetHistory: () => revoke.reset()
 })
 
 // ========== 图层栏 ==========
@@ -425,6 +455,7 @@ const getLayerData = (val) => {
     obj.icon = myItem.icon
     obj.code = myItem.code // 组件类型code
     obj.widgetId = val[i].value.widgetId || '' // 唯一id
+    obj.groupId = val[i].value.groupId || '' // 编组 id，图层栏按它标出同组
     if (val[i].value.paramsKeys) {
       obj.paramsKeys = val[i].value.paramsKeys
     }
@@ -587,6 +618,35 @@ const setOptionsOnClickWidget = (obj) => {
   widgetOptions.value = cloneDeep(widgets.value[obj.index]['options'])
 }
 
+/** 把组件当前的位置写回它的坐标配置项（options.position），右侧「坐标」面板与之后的改值都以它为准 */
+const syncPositionOptions = (widget) => {
+  const position = widget.value.position
+  widget.options.position.forEach((el) => {
+    if (el.name in position) {
+      el.value = position[el.name]
+    }
+  })
+}
+
+/**
+ * 整组拖动结束：移动过的组件同步坐标配置，右侧面板换成当前组件同步后的配置，
+ * 否则再改宽度等坐标项时，面板里旧的左边距、上边距会把组件写回拖动前的位置。
+ * 撤销记录：同步引起的 widgets 监听仍在拖动状态里、不记录；这里在刷新后单独记一条，不与前后的修改合并
+ */
+const handleGroupDragEnd = (values: Record<string, any>[]) => {
+  widgets.value.forEach((widget) => {
+    if (values.includes(widget.value)) {
+      syncPositionOptions(widget)
+    }
+  })
+  if (screenCode !== 'screen' && widgets.value[widgetIndex.value]) {
+    widgetOptions.value = cloneDeep(widgets.value[widgetIndex.value].options)
+  }
+  nextTick(() => {
+    revoke.push(widgets.value, true)
+  })
+}
+
 /** 将当前选中的组件，右侧属性值更新 */
 const widgetValueChanged = (key: string, val) => {
   if (screenCode == 'screen') {
@@ -660,6 +720,8 @@ watch(
   (val) => {
     getLayerData(val)
     handlerdynamicDataParamsConfig(val)
+    // 整组拖动中（含松手同步坐标配置的那次刷新）不记录：整次拖动由 handleGroupDragEnd 单独记一条
+    if (groupDragging.value) return
     // 记录撤销重做的历史
     nextTick(() => {
       revoke.push(widgets.value)
@@ -668,9 +730,10 @@ watch(
   { deep: true }
 )
 
-/** window 上的 mouseup：松开鼠标时去掉网格 */
+/** window 上的 mouseup：松开鼠标时去掉网格、吸附参考线 */
 const handleWindowMouseup = () => {
   grade.value = false
+  clearSnapLines()
 }
 
 /** window 上的 resize（含浏览器缩放）：重新读取网页宽高，中间区和默认缩放比例随之更新 */

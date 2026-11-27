@@ -8,6 +8,8 @@
     :top="widgetsTop"
     ref="draggable"
     :index="index"
+    :snap="snap"
+    :external-move="externalMove"
     @blur="handleBlur"
   >
     <component :is="type" :widget-index="index" :value="value" />
@@ -16,7 +18,8 @@
 
 <script lang="ts" setup>
 import DraggableResizable, {
-  type DraggablePayload
+  type DraggablePayload,
+  type DraggableSnap
 } from '@/views/report/ajreport/dashboard/designer/components/DraggableResizable.vue'
 import widgetComponents from '../../components/widgets/registry'
 
@@ -33,6 +36,8 @@ const props = defineProps<{
   bigscreen?: Record<string, any> // 设计器会传入；声明后不会落到根元素上成为 DOM 属性
   value?: Record<string, any>
   step?: number
+  snap?: DraggableSnap // 设计器开启吸附对齐时传入
+  externalMove?: boolean // 由设计器整组拖动（编组成员、含编组的选中），自己不随鼠标移动
 }>()
 // 设计器以 v-model:value 绑定，update:value、input 声明保留（本组件不发出）
 const emit = defineEmits<{

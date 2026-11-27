@@ -1,19 +1,28 @@
-import { nextTick, ref, shallowRef, type Ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, type Ref } from 'vue'
 
 /**
  * 设计器画布上的选中：点选、Ctrl 多选、框选多选、多选后整体拖动，以及 widgets 整体替换后清掉选中。
+ * 编组（组件 value.groupId 相同、且同组至少两个）：点选、图层点选、Ctrl 多选、框选都按整组选中。
  *
- * 画布上的组件实例来自 index.vue 的 v-for 模板引用（WidgetShell.vue），读它暴露的 value（位置）、setActive，以及 $el（根节点）。
+ * 整组拖动（选中里含编组时）集中在这里的 startGroupDrag：按下的组件自己不移动（WidgetShell 的 externalMove），
+ * 鼠标移动、松开都在 document 上处理，拖出工作区也照常跟随、结束，成员不会错开；组里有位置锁定的成员时不拖动，只选中。
+ * 拖动期间（含松手时同步坐标配置的那次刷新）groupDragging 为 true，index.vue 暂停撤销记录；松手后由 onGroupDragEnd 同步坐标配置，
+ * 并单独记一次撤销（不与前后的修改合并）。
+ * 未编组的多选仍按原来的方式整体拖动（startMulDrag、mulWidgetMove）
+ *
+ * 画布上的组件实例来自 index.vue 的 v-for 模板引用（WidgetShell.vue），读它暴露的 value（位置、groupId）、setActive，以及 $el（根节点）。
  */
 export const useSelection = (ctx: {
+  widgets: Ref<any[]> // 画布上的组件
   widgetRefs: Ref<any[]> // 画布上的组件实例（WidgetShell.vue）
   grade: Ref<boolean> // 是否显示网格
   delayRun: (fn: () => void, ms: number) => void // 卸载时会清理的延时执行
   getWorkbenchPoint: (clientX: number, clientY: number) => { x: number; y: number }
   selectWidget: (index: number) => void // 右侧面板切到该组件
   selectScreen: () => void // 右侧面板切到大屏
+  onGroupDragEnd: (values: Record<string, any>[]) => void // 整组拖动结束，参数为移动过的组件 value
 }) => {
-  const { widgetRefs, grade, delayRun, getWorkbenchPoint } = ctx
+  const { widgets, widgetRefs, grade, delayRun, getWorkbenchPoint } = ctx
 
   const selectedWidgets = ref<any[]>([]) // 多选组件集合
   const selectFlag = ref(false) // 选择标识
@@ -30,6 +39,123 @@ export const useSelection = (ctx: {
 
   const getWorkbench = () => document.getElementById('workbench')!
 
+  /** 同组的组件实例（含自己）；没有编组、或同组只剩自己时为空数组，按单个组件处理 */
+  const getGroupMembers = (widget): any[] => {
+    const groupId = widget && widget.value && widget.value.groupId
+    if (!groupId) return []
+    const members = widgetRefs.value.filter((w) => w.value.groupId === groupId)
+    return members.length >= 2 ? members : []
+  }
+
+  /** 选中整组：激活组内全部组件，右侧面板切到点击的组件 */
+  const selectGroup = (members: any[], index: number) => {
+    selectedWidgets.value = [...members]
+    boxSelectFlag.value = false
+    for (let i = 0; i < widgetRefs.value.length; i++) {
+      widgetRefs.value[i].setActive(members.includes(widgetRefs.value[i]))
+    }
+    ctx.selectWidget(index)
+    grade.value = true
+  }
+
+  /** 每个编组的成员数（按组件数据），渲染时判断是否编组成员用 */
+  const groupSizes = computed(() => {
+    const sizes = new Map<string, number>()
+    widgets.value.forEach((w) => {
+      const groupId = w.value.groupId
+      if (groupId) sizes.set(groupId, (sizes.get(groupId) || 0) + 1)
+    })
+    return sizes
+  })
+
+  /** 是否编组成员（同组至少两个） */
+  const isGroupedValue = (value): boolean =>
+    !!value && !!value.groupId && (groupSizes.value.get(value.groupId) || 0) >= 2
+
+  /** 当前选中里是否有编组成员：有时选中的组件都由整组拖动移动 */
+  const selectionHasGroup = computed(() =>
+    selectedWidgets.value.some((sw) => isGroupedValue(sw.value))
+  )
+
+  /**
+   * 该组件的拖动是否由整组拖动接管（index.vue 传给 WidgetShell 的 externalMove）：编组成员，以及选中里有编组时的全部选中组件。
+   * 按下鼠标时组件自己不移动、不单独写回位置，避免和其他成员错开
+   */
+  const isGroupDragTarget = (value): boolean =>
+    isGroupedValue(value) ||
+    (selectionHasGroup.value && selectedWidgets.value.some((sw) => sw.value === value))
+
+  const groupDragging = ref(false) // 整组拖动中（已经移动过）：index.vue 据此暂停撤销记录
+  let finishGroupDrag: (() => void) | null = null // 进行中的整组拖动的结束处理
+
+  /**
+   * 开始整体拖动选中的组件（选中里含编组时）。只响应左键；选中的组件（编组成员或组外的）有任一位置锁定时整次不拖动，保留选中。
+   * 移动按画布坐标的位移整体平移，松手（含在窗口外松开后再移动鼠标）结束
+   */
+  const startGroupDrag = (event: MouseEvent) => {
+    finishGroupDrag?.()
+    openMulDrag = false
+    if (event.button !== 0) return
+    const members = [...selectedWidgets.value] // 按下的组件也在其中
+    if (members.some((w) => !!w.value.position.disabled)) {
+      return
+    }
+    const origin = getWorkbenchPoint(event.clientX, event.clientY)
+    const starts = members.map((w) => ({
+      value: w.value,
+      left: Number(w.value.position.left) || 0,
+      top: Number(w.value.position.top) || 0
+    }))
+    let moved = false
+    const onMove = (ev: MouseEvent) => {
+      if ((ev.buttons & 1) === 0) {
+        finish() // 在窗口外松开、没收到 mouseup：按已松手结束，不再跟随鼠标
+        return
+      }
+      const point = getWorkbenchPoint(ev.clientX, ev.clientY)
+      const dx = point.x - origin.x
+      const dy = point.y - origin.y
+      if (!moved) {
+        if (dx === 0 && dy === 0) return
+        moved = true
+        groupDragging.value = true
+      }
+      starts.forEach((item) => {
+        item.value.position.left = Number((item.left + dx).toFixed(2))
+        item.value.position.top = Number((item.top + dy).toFixed(2))
+      })
+    }
+    const finish = () => {
+      document.removeEventListener('mousemove', onMove)
+      document.removeEventListener('mouseup', finish)
+      finishGroupDrag = null
+      if (!moved) return
+      ctx.onGroupDragEnd(starts.map((item) => item.value))
+      // 松手时同步坐标配置引起的 widgets 监听在这次刷新里执行，仍按拖动中跳过记录（快照由 onGroupDragEnd 单独记）；刷新后再结束拖动状态
+      nextTick(() => {
+        groupDragging.value = false
+      })
+    }
+    document.addEventListener('mousemove', onMove)
+    document.addEventListener('mouseup', finish)
+    finishGroupDrag = finish
+  }
+  onBeforeUnmount(() => finishGroupDrag?.())
+
+  /** 开始整体拖动：记下全部组件的起始位置和鼠标位置，之后按鼠标位移移动选中的组件 */
+  const startMulDrag = (event) => {
+    openMulDrag = true
+    moveWidgets = {}
+    for (let i = 0; i < widgetRefs.value.length; i++) {
+      const widget = {
+        left: widgetRefs.value[i].value.position.left,
+        top: widgetRefs.value[i].value.position.top
+      }
+      moveWidgets[widgetRefs.value[i].value.widgetId] = widget
+    }
+    calculateMousePosition(event, true)
+  }
+
   /** 点击画布上的组件（也用于图层栏点击，此时 event 不是组件根元素上的事件） */
   const widgetsClick = (event, index: number) => {
     //判断是否按住了Ctrl按钮，表示Ctrl多选
@@ -39,9 +165,17 @@ export const useSelection = (ctx: {
       eventWidget = widgetRefs.value.find((w) => w.$el === event.currentTarget) || null
     }
     if (eventWidget != null) {
+      const group = getGroupMembers(eventWidget)
       if (event.ctrlKey) {
-        // Ctrl 左键选中或取消选中
+        // Ctrl 左键选中或取消选中；编组的整组选中或取消
         if (selectedWidgets.value.includes(eventWidget)) {
+          if (group.length > 0) {
+            selectedWidgets.value = selectedWidgets.value.filter((w) => !group.includes(w))
+            delayRun(() => {
+              group.forEach((w) => w.setActive(false))
+            }, 200) // 延时设置，防止效果被覆盖
+            return
+          }
           selectedWidgets.value = selectedWidgets.value.filter((w) => w !== eventWidget)
           widgetRefs.value.forEach((w) => {
             if (eventWidget.value.widgetId === w.value.widgetId) {
@@ -52,23 +186,37 @@ export const useSelection = (ctx: {
           })
           return
         }
+        if (group.length > 0) {
+          group.forEach((w) => {
+            if (!selectedWidgets.value.includes(w)) {
+              selectedWidgets.value.push(w)
+            }
+            w.setActive(true)
+          })
+          return
+        }
         widgetsClickAndCtrl(event, index)
         return
       }
+      if (!selectedWidgets.value.includes(eventWidget) && group.length > 0) {
+        // 点到未选中的编组：选中整组，下面直接整体拖动
+        selectGroup(group, index)
+      }
       if (selectedWidgets.value.includes(eventWidget)) {
-        // 右键菜单、批量拖拽时
-        openMulDrag = true
-        moveWidgets = {}
-        for (let i = 0; i < widgetRefs.value.length; i++) {
-          const widget = {
-            left: widgetRefs.value[i].value.position.left,
-            top: widgetRefs.value[i].value.position.top
-          }
-          moveWidgets[widgetRefs.value[i].value.widgetId] = widget
+        // 右键菜单、批量拖拽时；选中里有编组时整组拖动（按下的组件自己不移动，见 isGroupDragTarget）
+        if (isGroupDragTarget(eventWidget.value)) {
+          startGroupDrag(event)
+        } else {
+          startMulDrag(event)
         }
-        calculateMousePosition(event, true)
         return
       }
+    }
+    // 图层栏点击、复制后定位：编组的同样选中整组
+    const group = getGroupMembers(widgetRefs.value[index])
+    if (group.length > 0) {
+      selectGroup(group, index)
+      return
     }
     widgetsClickFocus(index)
   }
@@ -216,6 +364,15 @@ export const useSelection = (ctx: {
           widget.setActive(true)
         }
       }
+      // 框到编组里的组件时，补上同组的其他组件
+      selectedWidgets.value.slice().forEach((widget) => {
+        getGroupMembers(widget).forEach((member) => {
+          if (!selectedWidgets.value.includes(member)) {
+            selectedWidgets.value.push(member)
+            member.setActive(true)
+          }
+        })
+      })
       selectFlag.value = false
       boxSelectFlag.value = true //框选结束的时候
     }
@@ -257,6 +414,9 @@ export const useSelection = (ctx: {
     selectFlag,
     boxSelectFlag,
     rect,
+    groupDragging,
+    getGroupMembers,
+    isGroupDragTarget,
     widgetsClick,
     widgetsClickFocus,
     widgetsClickAndCtrl,

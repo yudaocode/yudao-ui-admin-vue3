@@ -27,6 +27,7 @@ export const usePersist = (ctx: {
   screenOptions: Ref<Record<string, any>> // 本设计器的大屏根配置项，打开、导入时重建
   selectScreen: () => void // 右侧面板切到大屏
   resetSelectionAfterWidgetsReplaced: () => void
+  resetHistory: () => void // 首次载入后清空撤销历史，载入的大屏作为起点
 }) => {
   const { widgets, dashboard, bigscreenWidth, bigscreenHeight } = ctx
   const message = useMessage()
@@ -46,6 +47,10 @@ export const usePersist = (ctx: {
       return // 失败时宿主请求封装已提示，画布保持原样（首次加载失败时 dataLoaded 仍为 false，挡住保存）
     }
     widgets.value = initWidgetsData(data)
+    if (!dataLoaded.value) {
+      // 首次载入：载入前的空画布不留在历史里，这次载入（widgets 监听随后记录）就是撤销的起点；导入后重新取数不清历史
+      ctx.resetHistory()
+    }
     dashboardVersion.value =
       data.dashboard && data.dashboard.version != null ? data.dashboard.version : null
     dashboard.value = initScreenData(data.dashboard)
@@ -75,6 +80,10 @@ export const usePersist = (ctx: {
       }
       obj.options = setDefaultWidgetConfigValue(widget.value, tool.options)
       obj.value.widgetId = obj.value.setup.widgetId
+      // 编组：保存在 setup.groupId，运行时放到 value.groupId（右侧面板改配置会整体替换 setup，不能只存在 setup 里）
+      if (obj.value.setup.groupId) {
+        obj.value.groupId = obj.value.setup.groupId
+      }
       widgetsData.push(obj)
     }
     return widgetsData
@@ -159,6 +168,12 @@ export const usePersist = (ctx: {
     screenData.widgets.forEach((widget) => {
       widget.value.setup.widgetId = widget.value.widgetId
       widget.value.setup.widgetCode = widget.type
+      // 编组随 setup 保存（无表结构变化），导出、导入 ZIP 同样带上；没有编组时去掉，解除编组后不残留
+      if (widget.value.groupId) {
+        widget.value.setup.groupId = widget.value.groupId
+      } else {
+        delete widget.value.setup.groupId
+      }
     })
     saving.value = true
     try {

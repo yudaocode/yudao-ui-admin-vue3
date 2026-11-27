@@ -68,6 +68,19 @@
               填入示例
             </el-button>
           </div>
+          <!-- 动态 SQL 指令：只有关系型数据库（JDBC）数据源支持 -->
+          <div
+            v-if="sourceFamily === AJ_DATA_SOURCE_FAMILY.JDBC"
+            class="text-12px leading-18px text-[var(--el-text-color-secondary)]"
+          >
+            {{ DYNAMIC_SQL_TIP }}
+            <el-popover placement="top-start" :width="460" trigger="click">
+              <template #reference>
+                <el-button link type="primary">查看示例</el-button>
+              </template>
+              <pre class="m-0 whitespace-pre text-12px leading-18px">{{ DYNAMIC_SQL_EXAMPLE }}</pre>
+            </el-popover>
+          </div>
         </el-form-item>
         <!-- HTTP：query 不是标准 JSON（AJ 的宽松写法）时按原文编辑 -->
         <el-form-item v-else-if="formData.http.raw !== undefined" label="请求配置" prop="http.raw">
@@ -303,6 +316,38 @@ const sqlEditorTip = computed(() => {
     'HTTP 类数据源（如 Elasticsearch SQL）按文本替换。选择数据源后显示对应说明'
   )
 })
+
+/** 关系型数据库数据源的动态 SQL 写法说明（后端 AjSqlTemplate） */
+const DYNAMIC_SQL_TIP =
+  '动态 SQL：第一行写 --#dynamic 开启；--#if 参数（--#if !参数 为没有值）、--#elseif、--#else、--#end ' +
+  '按参数有没有值保留对应的 SQL，可嵌套；--#for 项 in 列表参数 join , 按列表每一项重复，循环里的 ${项} 同样按值绑定。' +
+  'null、空串、空列表算没有值，0、false 算有值'
+
+/**
+ * 关系型数据库数据源的动态 SQL 示例（后端 AjSqlTemplate）：status 有值时按状态过滤，否则没传 includeClosed 时排除已关闭；
+ * minAmount 有值时按最低金额过滤，否则只取金额大于 0 的；ids（数组或逗号分隔文本）有值时按 id 列表过滤，没有值时整段不出现。
+ * 只用常量比较，不用 current_date 等各库写法不同的函数
+ */
+const DYNAMIC_SQL_EXAMPLE = `--#dynamic
+select id, status, amount, create_time from t_order
+where 1 = 1
+--#if status
+  and status = \${status}
+--#elseif !includeClosed
+  and status <> 'closed'
+--#end
+--#if minAmount
+  and amount >= \${minAmount}
+--#else
+  and amount > 0
+--#end
+--#if ids
+  and id in (
+  --#for item in ids join ,
+    \${item}
+  --#end
+  )
+--#end`
 
 /** 数据源类型未知时的参数写法说明：不按某一种执行方式下结论 */
 const GENERIC_PARAM_USAGE = {
