@@ -11,6 +11,7 @@
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
+      :disabled="formType === 'detail'"
     >
       <!-- 基本信息 -->
       <div v-show="activeTab === 'basic'">
@@ -86,34 +87,22 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="向量模型" prop="embeddingModelId">
-          <el-select
+          <ModelSelect
             v-model="formData.embeddingModelId"
+            :type="AiModelTypeEnum.EMBEDDING"
             placeholder="请选择向量模型"
             clearable
             class="!w-full"
-          >
-            <el-option
-              v-for="item in embeddingModelList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </el-select>
+          />
         </el-form-item>
         <el-form-item label="重排模型" prop="rerankModelId">
-          <el-select
+          <ModelSelect
             v-model="formData.rerankModelId"
+            :type="AiModelTypeEnum.RERANK"
             placeholder="不使用重排"
             clearable
             class="!w-full"
-          >
-            <el-option
-              v-for="item in rerankModelList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </el-select>
+          />
         </el-form-item>
         <el-form-item label="Top K" prop="searchConfig.topK">
           <el-input-number v-model="formData.searchConfig!.topK" :min="1" :max="100" />
@@ -136,70 +125,55 @@
           </template>
           <el-input-number v-model="formData.searchConfig!.neighborChunkCount" :min="0" :max="3" />
         </el-form-item>
-        <!-- TODO @AI：貌似选项也不多，是不是不用高级折叠了； -->
-        <div class="mb-12px ml-120px">
-          <el-link type="primary" underline="never" @click="advancedVisible = !advancedVisible">
-            高级设置
-            <Icon :icon="advancedVisible ? 'ep:arrow-up' : 'ep:arrow-down'" class="ml-4px" />
-          </el-link>
-          <span
-            v-if="!advancedVisible"
-            class="ml-12px text-12px text-[var(--el-text-color-secondary)]"
-          >
-            {{ advancedSummary }}
-          </span>
-        </div>
-        <template v-if="advancedVisible">
-          <el-form-item label="召回候选上限" prop="searchConfig.recallCandidateCount">
-            <template #label>
-              <Tooltip message="每路召回的候选上限" title="召回候选上限" />
-            </template>
-            <el-input-number
-              v-model="formData.searchConfig!.recallCandidateCount"
-              :min="1"
-              :max="500"
-            />
-          </el-form-item>
-          <template v-if="isHybrid">
-            <el-form-item label="融合策略" prop="searchConfig.fusionStrategy">
-              <el-select v-model="formData.searchConfig!.fusionStrategy" class="!w-full">
-                <el-option
-                  v-for="item in getIntDictOptions(DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY)"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item
-              v-if="formData.searchConfig!.fusionStrategy === KnowledgeFusionStrategyEnum.RRF"
-              label="RRF K"
-              prop="searchConfig.rrfK"
-            >
-              <el-input-number v-model="formData.searchConfig!.rrfK" :min="1" :max="200" />
-            </el-form-item>
-            <el-form-item v-else label="向量权重" prop="searchConfig.denseWeight">
-              <el-input-number
-                v-model="formData.searchConfig!.denseWeight"
-                :min="0"
-                :max="1"
-                :step="0.1"
-                :precision="2"
-              />
-            </el-form-item>
+        <el-form-item label="召回候选上限" prop="searchConfig.recallCandidateCount">
+          <template #label>
+            <Tooltip message="每路召回的候选上限" title="召回候选上限" />
           </template>
+          <el-input-number
+            v-model="formData.searchConfig!.recallCandidateCount"
+            :min="1"
+            :max="500"
+          />
+        </el-form-item>
+        <template v-if="isHybrid">
+          <el-form-item label="融合策略" prop="searchConfig.fusionStrategy">
+            <el-select v-model="formData.searchConfig!.fusionStrategy" class="!w-full">
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY)"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
           <el-form-item
-            v-if="formData.rerankModelId"
-            label="重排候选数"
-            prop="searchConfig.rerankCandidateCount"
+            v-if="formData.searchConfig!.fusionStrategy === KnowledgeFusionStrategyEnum.RRF"
+            label="RRF K"
+            prop="searchConfig.rrfK"
           >
+            <el-input-number v-model="formData.searchConfig!.rrfK" :min="1" :max="200" />
+          </el-form-item>
+          <el-form-item v-else label="向量权重" prop="searchConfig.denseWeight">
             <el-input-number
-              v-model="formData.searchConfig!.rerankCandidateCount"
-              :min="1"
-              :max="200"
+              v-model="formData.searchConfig!.denseWeight"
+              :min="0"
+              :max="1"
+              :step="0.1"
+              :precision="2"
             />
           </el-form-item>
         </template>
+        <el-form-item
+          v-if="formData.rerankModelId"
+          label="重排候选数"
+          prop="searchConfig.rerankCandidateCount"
+        >
+          <el-input-number
+            v-model="formData.searchConfig!.rerankCandidateCount"
+            :min="1"
+            :max="200"
+          />
+        </el-form-item>
       </div>
 
       <!-- 解析 -->
@@ -220,57 +194,54 @@
               {{ item.label }}
             </el-radio-button>
           </el-radio-group>
-          <!-- TODO @AI：不用这样的提示，我们文档里写了； -->
-          <div
-            v-if="isDocling"
-            class="mt-4px w-full text-12px text-[var(--el-text-color-secondary)]"
-          >
-            Docling 需在部署配置中启用；未启用或不可用时文档处理会失败，可切回内置解析
-          </div>
+        </el-form-item>
+        <el-form-item label="提取图片" prop="parseConfig.imageExtractEnabled">
+          <el-switch v-model="formData.parseConfig!.imageExtractEnabled" />
+        </el-form-item>
+        <el-form-item label="图片文字识别" prop="parseConfig.imageOcrEnabled">
+          <template #label>
+            <Tooltip
+              message="对提取出的图片调用下方 OCR 模型识别文字，内置解析与 Docling 都适用"
+              title="图片文字识别"
+            />
+          </template>
+          <el-switch
+            v-model="formData.parseConfig!.imageOcrEnabled"
+            :disabled="!formData.parseConfig!.imageExtractEnabled"
+          />
+        </el-form-item>
+        <el-form-item label="图片 OCR 模型" prop="ocrModelId">
+          <ModelSelect
+            v-model="formData.ocrModelId"
+            :type="AiModelTypeEnum.OCR"
+            :disabled="!needOcrModel"
+            placeholder="请选择图片 OCR 模型"
+            clearable
+            class="!w-full"
+          />
         </el-form-item>
         <template v-if="isDocling">
           <el-form-item label="扫描页 OCR" prop="parseConfig.ocrEnabled">
+            <template #label>
+              <Tooltip message="由 Docling 识别扫描版 PDF、图片页面中的文字" title="扫描页 OCR" />
+            </template>
             <el-switch v-model="formData.parseConfig!.ocrEnabled" />
           </el-form-item>
           <el-form-item label="表格结构识别" prop="parseConfig.tableStructureEnabled">
             <el-switch v-model="formData.parseConfig!.tableStructureEnabled" />
           </el-form-item>
         </template>
-        <!-- TODO @AI：是不是放到前面，不要折叠开启，每次有点怪；  -->
-        <el-form-item label="提取图片" prop="parseConfig.imageExtractEnabled">
-          <el-switch v-model="formData.parseConfig!.imageExtractEnabled" />
-        </el-form-item>
-        <el-form-item
-          v-if="formData.parseConfig!.imageExtractEnabled"
-          label="图片文字识别"
-          prop="parseConfig.imageOcrEnabled"
-        >
-          <el-switch v-model="formData.parseConfig!.imageOcrEnabled" />
-        </el-form-item>
-        <!-- TODO @AI：这个 ocr 模型，到底在 docling 里，还是在我们外部解析，需要对齐下； -->
-        <el-form-item
-          v-if="formData.parseConfig!.imageExtractEnabled && formData.parseConfig!.imageOcrEnabled"
-          label="图片 OCR 模型"
-          prop="ocrModelId"
-        >
-          <el-select
-            v-model="formData.ocrModelId"
-            placeholder="请选择图片 OCR 模型"
-            clearable
-            class="!w-full"
-          >
-            <el-option
-              v-for="item in ocrModelList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </el-select>
-        </el-form-item>
       </div>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
+      <el-button
+        v-if="formType !== 'detail'"
+        @click="submitForm"
+        type="primary"
+        :disabled="formLoading"
+      >
+        确 定
+      </el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
@@ -280,20 +251,19 @@
 import { getIntDictOptions, getStrDictOptions, DICT_TYPE } from '@/utils/dict'
 import { KnowledgeApi, KnowledgeVO } from '@/api/ai/knowledge'
 import { CommonStatusEnum } from '@/utils/constants'
-import { ModelApi, ModelVO } from '@/api/ai/model'
+import ModelSelect from '@/views/ai/model/components/ModelSelect.vue'
 import { AiModelTypeEnum } from '../../utils/constants'
 import {
   getDefaultDedupConfig,
   getDefaultParseConfig,
   getDefaultSearchConfig,
-  KNOWLEDGE_OCR_MODEL_TYPE,
   KnowledgeDedupStrategyEnum,
   KnowledgeFusionStrategyEnum,
   KnowledgeParseEngineEnum,
   KnowledgeRetrievalModeEnum
 } from '../constants'
 
-/** AI 知识库表单：居中弹窗，基本信息／检索／解析三个页签 */
+/** AI 知识库表单：居中弹窗，基本信息／检索／解析三个页签；detail 时只读，读取权限同知识库详情接口 */
 defineOptions({ name: 'KnowledgeForm' })
 
 const { t } = useI18n() // 国际化
@@ -302,13 +272,9 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 只读查看（管理、市场）
 const activeTab = ref('basic') // 当前页签
-const advancedVisible = ref(false) // 检索页签的高级设置是否展开
 const formRef = ref() // 表单 Ref
-const embeddingModelList = ref<ModelVO[]>([]) // 向量模型选项
-const rerankModelList = ref<ModelVO[]>([]) // 重排模型选项
-const ocrModelList = ref<ModelVO[]>([]) // 图片 OCR 模型选项
 
 const createDefaultFormData = (): KnowledgeVO => ({
   id: undefined,
@@ -351,22 +317,6 @@ const isHybrid = computed(() => formData.value.retrievalMode === KnowledgeRetrie
 const isDocling = computed(
   () => formData.value.parseConfig?.engine === KnowledgeParseEngineEnum.DOCLING
 )
-const advancedSummary = computed(() => {
-  const config = formData.value.searchConfig!
-  const parts = [`候选 ${config.recallCandidateCount}`]
-  if (isHybrid.value) {
-    parts.push(
-      config.fusionStrategy === KnowledgeFusionStrategyEnum.RRF
-        ? `RRF K ${config.rrfK}`
-        : `向量权重 ${config.denseWeight}`
-    )
-  }
-  if (formData.value.rerankModelId) {
-    parts.push(`重排候选 ${config.rerankCandidateCount}`)
-  }
-  return parts.join(' · ')
-})
-
 /** 字段所在页签，用于校验失败时自动切换 */
 const getFieldTab = (field: string) => {
   if (
@@ -387,31 +337,12 @@ const open = async (type: string, id?: number) => {
   dialogTitle.value = t('action.' + type)
   formType.value = type
   activeTab.value = 'basic'
-  advancedVisible.value = false
   resetForm()
-  // 获取模型列表
-  // TODO @AI：为什么不使用 modelselect 呀！
-  const [embedding, rerank, ocr] = await Promise.all([
-    ModelApi.getModelSimpleList(AiModelTypeEnum.EMBEDDING),
-    ModelApi.getModelSimpleList(AiModelTypeEnum.RERANK),
-    ModelApi.getModelSimpleList(KNOWLEDGE_OCR_MODEL_TYPE)
-  ])
-  embeddingModelList.value = embedding
-  rerankModelList.value = rerank
-  ocrModelList.value = ocr
   // 修改时，设置数据
   if (id) {
     formLoading.value = true
     try {
-      const data = await KnowledgeApi.getKnowledge(id)
-      formData.value = {
-        ...createDefaultFormData(),
-        ...data,
-        // TODO @AI：按照项目的习惯，是不是不用 createDefaultFormData、getDefaultSearchConfig 这些，直接赋值就好了；
-        searchConfig: { ...getDefaultSearchConfig(), ...data.searchConfig },
-        parseConfig: { ...getDefaultParseConfig(), ...data.parseConfig },
-        dedupConfig: { ...getDefaultDedupConfig(), ...data.dedupConfig }
-      }
+      formData.value = await KnowledgeApi.getKnowledge(id)
     } finally {
       formLoading.value = false
     }
@@ -437,23 +368,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const form = formData.value
-    // 只提交保存字段；用户侧不提交公开状态，关闭提取图片或 OCR 开关时模型选择保留
-    // TODO @AI：可以直接用么？减少这种冗余的赋值；
-    const data: KnowledgeVO = {
-      id: form.id,
-      name: form.name,
-      description: form.description,
-      avatar: form.avatar,
-      status: form.status,
-      embeddingModelId: form.embeddingModelId,
-      rerankModelId: form.rerankModelId,
-      ocrModelId: form.ocrModelId,
-      retrievalMode: form.retrievalMode,
-      searchConfig: form.searchConfig,
-      parseConfig: form.parseConfig,
-      dedupConfig: form.dedupConfig
-    }
+    const data = formData.value
     if (formType.value === 'create') {
       await KnowledgeApi.createKnowledgeMy(data)
       message.success(t('common.createSuccess'))
