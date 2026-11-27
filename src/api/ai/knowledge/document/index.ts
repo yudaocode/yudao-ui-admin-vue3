@@ -95,7 +95,7 @@ export interface KnowledgeDocumentImportPreviewItem {
   url: string
   result: number
   duplicated?: boolean
-  duplicateType?: string // NAME / CONTENT / NAME_AND_CONTENT / BATCH
+  duplicateType?: number // 1 按文件名重复；2 按内容重复；3 文件名和内容均重复；4 与本批其他文件重复
   matchedDocumentId?: number
   matchedDocumentName?: string
   parseError?: string
