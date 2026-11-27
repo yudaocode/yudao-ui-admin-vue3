@@ -1,0 +1,207 @@
+<template>
+  <doc-alert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
+
+  <ContentWrap>
+    <!-- 搜索工作栏 -->
+    <el-form
+      class="-mb-15px"
+      :model="queryParams"
+      ref="queryFormRef"
+      :inline="true"
+      label-width="95px"
+    >
+      <el-form-item label="知识库名称" prop="name">
+        <el-input
+          v-model="queryParams.name"
+          placeholder="请输入知识库名称"
+          clearable
+          @keyup.enter="handleQuery"
+          class="!w-240px"
+        />
+      </el-form-item>
+      <el-form-item label="是否启用" prop="status">
+        <el-select
+          v-model="queryParams.status"
+          placeholder="请选择是否启用"
+          clearable
+          class="!w-240px"
+        >
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="是否公开" prop="publicStatus">
+        <el-select
+          v-model="queryParams.publicStatus"
+          placeholder="请选择是否公开"
+          clearable
+          class="!w-240px"
+        >
+          <el-option label="已公开" :value="true" />
+          <el-option label="未公开" :value="false" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="创建时间" prop="createTime">
+        <el-date-picker
+          v-model="queryParams.createTime"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          type="daterange"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+          class="!w-220px"
+        />
+      </el-form-item>
+      <el-form-item>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+      </el-form-item>
+    </el-form>
+  </ContentWrap>
+
+  <!-- 列表 -->
+  <ContentWrap>
+    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <el-table-column label="编号" align="center" prop="id" />
+      <el-table-column label="知识库名称" align="center" prop="name" />
+      <el-table-column label="知识库描述" align="center" prop="description" />
+      <el-table-column label="向量化模型" align="center" prop="embeddingModel" />
+      <el-table-column label="是否启用" align="center" prop="status">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+        </template>
+      </el-table-column>
+      <el-table-column label="创建者" align="center" width="110">
+        <template #default="scope">
+          {{ scope.row.ownerName || `用户#${scope.row.userId}` }}
+        </template>
+      </el-table-column>
+      <el-table-column label="公开状态" align="center" width="100">
+        <template #default="scope">
+          <el-tag :type="scope.row.publicStatus ? 'success' : 'info'">
+            {{ scope.row.publicStatus ? '已公开' : '未公开' }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="引用 Agent" align="center" min-width="180">
+        <template #default="scope">
+          <template v-if="scope.row.agentNames?.length">
+            <el-tag
+              v-for="name in scope.row.agentNames.slice(0, 2)"
+              :key="name"
+              type="info"
+              class="mr-4px"
+            >
+              {{ name }}
+            </el-tag>
+            <el-tooltip
+              v-if="scope.row.agentNames.length > 2"
+              :content="scope.row.agentNames.join('、')"
+              placement="top"
+            >
+              <el-tag type="info">+{{ scope.row.agentNames.length - 2 }}</el-tag>
+            </el-tooltip>
+          </template>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="创建时间"
+        align="center"
+        prop="createTime"
+        :formatter="dateFormatter"
+        width="180px"
+      />
+      <!-- TODO @AI：预览是不是少了？包括 market 的？ -->
+      <el-table-column label="操作" align="right" width="100" fixed="right">
+        <template #default="scope">
+          <el-button
+            link
+            :type="scope.row.publicStatus ? 'warning' : 'success'"
+            @click="handlePublicStatus(scope.row)"
+            v-hasPermi="['ai:knowledge:update']"
+          >
+            {{ scope.row.publicStatus ? '不公开' : '公开' }}
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <!-- 分页 -->
+    <Pagination
+      :total="total"
+      v-model:page="queryParams.pageNo"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+    />
+  </ContentWrap>
+</template>
+
+<script setup lang="ts">
+import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { KnowledgeApi, KnowledgeVO } from '@/api/ai/knowledge'
+
+/** AI 知识库管理：仅负责查询、公开/不公开；新建、修改、删除在【我的知识库】 */
+defineOptions({ name: 'AiKnowledge' })
+
+const message = useMessage() // 消息弹窗
+
+const loading = ref(true) // 列表的加载中
+const list = ref<KnowledgeVO[]>([]) // 列表的数据
+const total = ref(0) // 列表的总页数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  status: undefined,
+  publicStatus: undefined,
+  createTime: []
+})
+const queryFormRef = ref() // 搜索的表单
+
+/** 查询列表 */
+const getList = async () => {
+  loading.value = true
+  try {
+    const data = await KnowledgeApi.getKnowledgePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+const handleQuery = () => {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 公开 / 不公开 */
+const handlePublicStatus = async (row: KnowledgeVO) => {
+  const publicStatus = !row.publicStatus
+  try {
+    await message.confirm(
+      `确认要将知识库【${row.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`
+    )
+    await KnowledgeApi.updateKnowledgePublicStatus(row.id!, publicStatus)
+    message.success('操作成功')
+    await getList()
+  } catch {}
+}
+
+/** 初始化 **/
+onMounted(() => {
+  getList()
+})
+</script>

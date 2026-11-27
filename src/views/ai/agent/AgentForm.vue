@@ -115,28 +115,28 @@
           show-word-limit
         />
       </el-form-item>
-      <el-form-item label="预设问题">
+      <el-form-item label="预设问题" prop="presetQuestions">
         <div class="w-1/1">
           <div
-            v-for="(_, index) in formData.presetQuestions"
+            v-for="(_, index) in formData.presetQuestions!"
             :key="index"
             class="mb-8px flex items-center gap-8px"
           >
             <el-input
-              v-model="formData.presetQuestions[index]"
+              v-model="formData.presetQuestions![index]"
               maxlength="100"
               show-word-limit
               placeholder="请输入预设问题"
             />
-            <el-button link type="danger" @click="formData.presetQuestions.splice(index, 1)">
+            <el-button link type="danger" @click="formData.presetQuestions!.splice(index, 1)">
               <Icon icon="ep:delete" />
             </el-button>
           </div>
           <el-button
             plain
             size="small"
-            :disabled="formData.presetQuestions.length >= 5"
-            @click="formData.presetQuestions.push('')"
+            :disabled="formData.presetQuestions!.length >= 5"
+            @click="formData.presetQuestions!.push('')"
           >
             <Icon icon="ep:plus" class="mr-5px" /> 添加问题（最多 5 条）
           </el-button>
@@ -263,35 +263,50 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const createFormData = () => ({
-  id: undefined as number | undefined,
-  name: undefined as string | undefined,
-  avatar: undefined as string | undefined,
-  description: undefined as string | undefined,
-  category: 0 as number | undefined,
-  sort: 0 as number | undefined,
-  providerId: undefined as number | undefined,
-  modelId: undefined as number | undefined,
-  temperature: undefined as number | undefined,
-  maxTokens: undefined as number | undefined,
-  systemPrompt: undefined as string | undefined,
-  welcomeMessage: undefined as string | undefined,
-  presetQuestions: [] as string[],
-  skillEnabled: false as boolean | undefined,
-  skillIds: [] as number[],
-  mcpEnabled: false as boolean | undefined,
-  mcpIds: [] as number[],
-  knowledgeEnabled: false as boolean | undefined,
-  knowledgeBaseIds: [] as number[],
-  webSearchEnabled: false as boolean | undefined,
-  memoryEnabled: false as boolean | undefined
+const createFormData = (): Partial<Agent> => ({
+  id: undefined,
+  name: undefined,
+  avatar: undefined,
+  description: undefined,
+  category: 0,
+  sort: 0,
+  providerId: undefined,
+  modelId: undefined,
+  temperature: undefined,
+  maxTokens: undefined,
+  systemPrompt: undefined,
+  welcomeMessage: undefined,
+  presetQuestions: [],
+  skillEnabled: false,
+  skillIds: [],
+  mcpEnabled: false,
+  mcpIds: [],
+  knowledgeEnabled: false,
+  knowledgeBaseIds: [],
+  webSearchEnabled: false,
+  memoryEnabled: false
 })
-const formData = ref(createFormData())
+const formData = ref<Partial<Agent>>(createFormData())
 const formRules = reactive({
   name: [{ required: true, message: 'Agent 名称不能为空', trigger: 'blur' }],
   category: [{ required: true, message: '分类不能为空', trigger: 'change' }],
   providerId: [{ required: true, message: '模型供应商不能为空', trigger: 'change' }],
-  modelId: [{ required: true, message: '对话模型不能为空', trigger: 'change' }]
+  modelId: [{ required: true, message: '对话模型不能为空', trigger: 'change' }],
+  presetQuestions: [
+    {
+      validator: (_rule: any, value: string[], callback: any) => {
+        const blankIndex = value.findIndex((q) => !q?.trim())
+        if (blankIndex >= 0) {
+          callback(new Error(`第 ${blankIndex + 1} 条预设问题不能为空，请填写或删除`))
+        } else if (value.length > 5) {
+          callback(new Error('预设问题最多 5 条，请删除多余的问题'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
+  ]
 })
 const formRef = ref() // 表单 Ref
 
@@ -300,27 +315,14 @@ const skillList = ref<ResourceItem[]>([]) // SKILL
 const mcpList = ref<ResourceItem[]>([]) // MCP
 const knowledgeList = ref<ResourceItem[]>([]) // 知识库
 
-/**
- * 打开弹窗；draft 为智能创建生成的草稿，仅新增时回填，保存前可继续修改；
- * knowledge 为预选的知识库（如知识库市场「新建 Agent」），仅新增时打开知识库能力并选中
- */
-const open = async (type: string, id?: number, draft?: AgentDraft, knowledge?: ResourceItem) => {
+/** 打开弹窗；draft 为智能创建生成的草稿，仅新增时回填，保存前可继续修改 */
+const open = async (type: string, id?: number, draft?: AgentDraft) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
-  if (knowledge?.id && !id) {
-    formData.value.knowledgeEnabled = true
-    formData.value.knowledgeBaseIds = [knowledge.id]
-  }
   if (draft) {
-    // TODO @AI：能不能直接赋值，不要逐个赋值噢；然后不要裁剪，用户自己选择。。。
-    const f = formData.value
-    f.name = draft.name
-    f.description = draft.description
-    f.welcomeMessage = draft.welcomeMessage
-    f.presetQuestions = (draft.presetQuestions || []).slice(0, 5)
-    f.systemPrompt = draft.systemPrompt
+    formData.value = { ...formData.value, ...draft, presetQuestions: draft.presetQuestions ?? [] }
     message.success('草稿已填入表单，请检查后点击「确定」保存')
   }
   formLoading.value = true
@@ -331,22 +333,9 @@ const open = async (type: string, id?: number, draft?: AgentDraft, knowledge?: R
       McpApi.getMcpSimpleList(),
       KnowledgeApi.getKnowledgeSimpleList()
     ])
-    // 预选的知识库不在可选列表时（如刚取消公开）仍展示名称，保存时由后端校验可用性
-    if (knowledge?.id && !knowledgeList.value.some((item) => item.id === knowledge.id)) {
-      knowledgeList.value.push(knowledge)
-    }
     // 修改时，设置数据
     if (id) {
-      const data = await AgentApi.getAgentMy(id)
-      formData.value = {
-        ...createFormData(), // TODO @AI：这个不用吧。
-        ...data,
-        // TODO @AI：后端一定返回 ok 的，不会 [] 不用哈；
-        presetQuestions: data.presetQuestions || [],
-        skillIds: data.skillIds || [],
-        mcpIds: data.mcpIds || [],
-        knowledgeBaseIds: data.knowledgeBaseIds || []
-      }
+      formData.value = await AgentApi.getAgentMy(id)
     }
   } finally {
     formLoading.value = false
@@ -359,19 +348,10 @@ const emit = defineEmits(['success']) // 定义 success 事件，用于操作成
 const submitForm = async () => {
   // 校验表单
   await formRef.value.validate()
-  // TODO DONE @AI：报错把，不要直接过滤。。。
-  // 校验预设问题：有空白项时提示具体序号，保留用户输入，不自动过滤
-  // TODO @AI：validator 校验，可以么？
-  const blankIndex = formData.value.presetQuestions.findIndex((q) => !q?.trim())
-  if (blankIndex >= 0) {
-    message.error(`第 ${blankIndex + 1} 条预设问题不能为空，请填写或删除`)
-    return
-  }
   // 提交请求
   formLoading.value = true
   try {
-    const data = { ...formData.value } as unknown as Agent
-    data.presetQuestions = formData.value.presetQuestions.map((q) => q.trim())
+    const data = { ...formData.value } as Agent
     if (formType.value === 'create') {
       await AgentApi.createAgentMy(data)
       message.success(t('common.createSuccess'))

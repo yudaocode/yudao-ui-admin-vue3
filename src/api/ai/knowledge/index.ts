@@ -71,19 +71,6 @@ export interface KnowledgeMarketVO {
   updateTime?: Date
 }
 
-// AI Docling 服务状态
-export interface KnowledgeDoclingStatusVO {
-  enabled?: boolean
-  available?: boolean
-  version?: string
-  costMillis?: number
-  failureType?: string
-  failureMessage?: string
-  apiKeyConfigured?: boolean
-  apiKeyLast4?: string
-  checkTime?: string
-}
-
 // AI 知识库 API
 export const KnowledgeApi = {
   // 查询知识库分页（控制台）
@@ -143,15 +130,8 @@ export const KnowledgeApi = {
     return await request.post({ url: `/ai/knowledge/rebuild-index?id=` + id })
   },
 
-  // 获得 Docling 缓存状态（不发起探测）
-  getDoclingStatus: async (): Promise<KnowledgeDoclingStatusVO> => {
-    return await request.get({ url: `/ai/knowledge/docling/get-status` })
-  },
-
   // 获取当前用户可用的知识库简单列表
   getKnowledgeSimpleList: async (): Promise<KnowledgeVO[]> => {
     return await request.get({ url: `/ai/knowledge/simple-list` })
   }
 }
-
-// TODO @AI：按照别的模块，是不是要拆分下 ts 噢？另外，不用兼容旧的方法名哈。我们是个新项目！你可以认为；
