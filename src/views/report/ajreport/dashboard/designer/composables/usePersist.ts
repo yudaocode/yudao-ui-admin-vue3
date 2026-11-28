@@ -9,10 +9,10 @@ import * as DashboardApi from '@/api/report/ajreport/dashboard'
 import { getToolByCode } from '@/views/report/ajreport/dashboard/designer/tools/index'
 import {
   AJ_DASHBOARD_EXPORT_TYPE,
-  AJ_DASHBOARD_FIT_FILL,
   AJ_DASHBOARD_FIT_MODE,
   AJ_DASHBOARD_FIT_QUERY,
-  isAjDashboardFitMode
+  isAjDashboardFitMode,
+  toAjDashboardFitQuery
 } from '@/views/report/ajreport/utils/constants'
 
 /**
@@ -147,7 +147,7 @@ export const usePersist = (ctx: {
       refreshSeconds: (data && data.refreshSeconds) || 0,
       title: (data && data.title) || '',
       width: (data && data.width) || '1920',
-      // 适配方式：旧大屏、后端未返回时按等比居中，与大屏设置面板的缺省值一致
+      // 适配方式：新大屏还没有保存时按等比居中，与库里列默认值、大屏设置面板的缺省值一致
       fitMode: isAjDashboardFitMode(data && data.fitMode)
         ? data.fitMode
         : AJ_DASHBOARD_FIT_MODE.CONTAIN
@@ -219,16 +219,14 @@ export const usePersist = (ctx: {
   /**
    * 预览：新窗口打开后台预览页
    *
-   * @param fit 不传时按已保存的大屏设置「适配方式」；传适配方式（contain、width、height、fill）时查看页带 ajDashboardFit，
-   *            只覆盖这次预览、不保存；true 同 fill（原「铺满预览」）
+   * @param fit 不传时按已保存的大屏设置「适配方式」；传适配方式（见 AJ_DASHBOARD_FIT_MODE）时查看页带 ajDashboardFit
+   *            （contain、width、height、fill），只覆盖这次预览、不保存；true 同拉伸铺满（原「铺满预览」）
    */
-  const viewScreen = (fit?: boolean | string) => {
-    const mode = fit === true ? AJ_DASHBOARD_FIT_FILL : fit
+  const viewScreen = (fit?: boolean | number) => {
+    const query = toAjDashboardFitQuery(fit === true ? AJ_DASHBOARD_FIT_MODE.FILL : fit)
     const routeUrl = router.resolve({
       path: '/report/aj/dashboard/viewer',
-      query: isAjDashboardFitMode(mode)
-        ? { reportCode, [AJ_DASHBOARD_FIT_QUERY]: mode }
-        : { reportCode }
+      query: query ? { reportCode, [AJ_DASHBOARD_FIT_QUERY]: query } : { reportCode }
     })
     window.open(routeUrl.href, '_blank')
   }

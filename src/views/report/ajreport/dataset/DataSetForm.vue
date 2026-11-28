@@ -184,7 +184,6 @@ import {
   AJ_MONGODB_DATA_SOURCE_TYPES,
   AJ_MONGODB_QUERY_EXAMPLE,
   AJ_PAGE_PARAM_NAMES,
-  AJ_PRO_LOGIN_PARAM_HINTS,
   AJ_REDIS_DATA_SOURCE_TYPES,
   AJ_REDIS_QUERY_EXAMPLE,
   type AjDataSourceFamily
@@ -322,8 +321,7 @@ const sqlEditorTip = computed(() => {
   if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.JDBC) {
     return (
       '输入 $ 插入参数：普通参数按值绑定；类型为 sql 的参数由校验脚本返回 SQL 片段，需脚本权限配置；' +
-      "登录用户变量 ${loginUserId}、'${loginUsername}'、in (${loginRoleCodes}) 由服务端写入；" +
-      'AJ-Report Pro 的 ajReportUserId、ajReportUsername、ajReportNickName、ajReportRoles 同样可用'
+      "登录用户变量 ${loginUserId}、'${loginUsername}'、'${loginNickname}'、in (${loginRoleCodes}) 由服务端写入"
     )
   }
   if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.MONGODB) {
@@ -389,7 +387,7 @@ const MYBATIS_SQL_TIP =
   '#{参数} 只写参数名或 参数名.属性，原样绑定；不支持 jdbcType、typeHandler 等参数映射选项，逗号后的写法不生效；' +
   '${参数} 仍按上面的规则绑定，值都不会拼进 SQL；小于号可直接写，也可写 &lt;'
 
-/** MyBatis 动态标签示例：可选条件、空列表不过滤、Pro 登录用户变量（合成的表名、字段名） */
+/** MyBatis 动态标签示例：可选条件、空列表不过滤、登录用户变量（合成的表名、字段名） */
 const MYBATIS_SQL_EXAMPLE = `select id, status, amount from t_order
 <where>
   <if test="status != null and status != ''">and status = #{status}</if>
@@ -398,7 +396,7 @@ const MYBATIS_SQL_EXAMPLE = `select id, status, amount from t_order
     and id in <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
   </if>
   <choose>
-    <when test="mine == 'yes'">and owner = #{ajReportUsername}</when>
+    <when test="mine == 'yes'">and owner = #{loginUsername}</when>
     <otherwise>and amount > 0</otherwise>
   </choose>
 </where>`
@@ -442,9 +440,7 @@ const sqlParamHints = computed<SqlParamHint[]>(() => {
               : GENERIC_PARAM_USAGE[kind]
       }
     })
-  return family === AJ_DATA_SOURCE_FAMILY.JDBC
-    ? [...hints, ...AJ_LOGIN_PARAM_HINTS, ...AJ_PRO_LOGIN_PARAM_HINTS]
-    : hints
+  return family === AJ_DATA_SOURCE_FAMILY.JDBC ? [...hints, ...AJ_LOGIN_PARAM_HINTS] : hints
 })
 
 /** 请求头：标准 JSON 须是对象；不是标准 JSON 但形如 {…} 的（AJ 宽松写法、参数占位符）放行，由后端替换参数后按 AJ 解析 */

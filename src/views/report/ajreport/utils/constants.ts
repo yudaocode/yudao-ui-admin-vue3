@@ -102,42 +102,6 @@ export const AJ_LOGIN_PARAM_HINTS: SqlParamHint[] = [
   }
 ]
 
-/**
- * AJ-Report Pro 的登录用户变量（同 Pro ReportDataSetServiceImpl#initSystemParams 的名称、类型），导入的 Pro 模板不用改名；
- * 与 login 开头的变量同一来源、同样由服务端写入，同后端 AjDataSetServiceImpl 的 PRO_* 常量。Pro 模板常写 #{名}，原样绑定
- */
-// TODO @AI：改成我们的风格吧？userId、username、nickname 这种更好吧；
-export const AJ_PRO_LOGIN_PARAM_HINTS: SqlParamHint[] = [
-  {
-    name: 'ajReportUserId',
-    kind: 'login',
-    description: 'Pro · 登录用户编号（文本）',
-    usage:
-      'AJ-Report Pro 写法，同 loginUserId，但按 Pro 的类型为文本，写 #{ajReportUserId}；匿名分享时为 NULL'
-  },
-  {
-    name: 'ajReportUsername',
-    kind: 'login',
-    description: 'Pro · 登录用户账号',
-    usage: 'AJ-Report Pro 写法，同 loginUsername，写 #{ajReportUsername}；匿名分享时为 NULL'
-  },
-  {
-    name: 'ajReportNickName',
-    kind: 'login',
-    description: 'Pro · 登录用户昵称',
-    usage:
-      'AJ-Report Pro 写法（注意 NickName 大写 N），同 loginNickname，写 #{ajReportNickName}；匿名分享时为 NULL'
-  },
-  {
-    name: 'ajReportRoles',
-    kind: 'login',
-    description: 'Pro · 登录用户角色标识',
-    usage:
-      'AJ-Report Pro 写法，同 loginRoleCodes，写 and role_code in (${ajReportRoles})；没有角色时为 in (NULL)，不匹配任何行。' +
-      '不要把 <foreach> 直接接在 in 后面：没有角色时 foreach 不输出内容，SQL 不完整'
-  }
-]
-
 /** 数据集结果缓存时长上限（秒），同后端 AjDataSetSaveReqVO.CACHE_TIME_MAX；实际还受 yudao.report.ajreport.cache.max-ttl-seconds 限制 */
 export const AJ_DATA_SET_CACHE_TIME_MAX = 86400
 
@@ -162,33 +126,43 @@ export const AJ_REPORT_TYPE = { DASHBOARD: 'screen', EXCEL: 'excel' } as const
 export const AJ_DASHBOARD_EXPORT_TYPE = { STATIC: 0, DYNAMIC: 1, WITH_DATA_SET: 2 } as const
 
 /**
- * 大屏查看器的适配方式（大屏设置「适配方式」fitMode，保存在大屏上，后台预览、匿名分享都按它显示）：
- * contain 等比居中（缺省，旧大屏同此）：宽高同比缩放，整屏完整显示在窗口内；
- * width 定宽滚动：按窗口宽度缩放，高度超出时上下滚动；
- * height 定高滚动：按窗口高度缩放，宽度超出时左右滚动；
- * fill 拉伸铺满：宽、高分别缩放铺满窗口（可能拉伸）。
- * 查询参数 ajDashboardFit 取上面四个值之一时只覆盖本次查看、不保存（原有的 ajDashboardFit=fill 照旧）；
- * ajDashboardFit 不并入组件取数参数，业务自己的 fit 等参数照常并入
+ * 大屏查看器的适配方式（大屏设置「适配方式」fitMode，保存在大屏上，后台预览、匿名分享都按它显示），与后端 AjDashboardFitModeEnum 一致：
+ * 1 等比居中（缺省，库里列默认值）：宽高同比缩放，整屏完整显示在窗口内；
+ * 2 定宽滚动：按窗口宽度缩放，高度超出时上下滚动；
+ * 3 定高滚动：按窗口高度缩放，宽度超出时左右滚动；
+ * 4 拉伸铺满：宽、高分别缩放铺满窗口（可能拉伸）。
+ * 查询参数 ajDashboardFit 取 contain、width、height、fill 之一时只覆盖本次查看、不保存（原有的 ajDashboardFit=fill 照旧），
+ * 查询参数沿用文字，不随保存值改成数字；ajDashboardFit 不并入组件取数参数，业务自己的 fit 等参数照常并入
  */
 export const AJ_DASHBOARD_FIT_QUERY = 'ajDashboardFit'
-export const AJ_DASHBOARD_FIT_FILL = 'fill'
 export const AJ_DASHBOARD_FIT_MODE = {
-  CONTAIN: 'contain',
-  WIDTH: 'width',
-  HEIGHT: 'height',
-  FILL: AJ_DASHBOARD_FIT_FILL
+  CONTAIN: 1,
+  WIDTH: 2,
+  HEIGHT: 3,
+  FILL: 4
 } as const
 export type AjDashboardFitMode = (typeof AJ_DASHBOARD_FIT_MODE)[keyof typeof AJ_DASHBOARD_FIT_MODE]
-/** 适配方式的选项（大屏设置、设计器预览下拉共用） */
-export const AJ_DASHBOARD_FIT_OPTIONS: { code: AjDashboardFitMode; name: string; tip: string }[] = [
-  { code: 'contain', name: '等比居中', tip: '宽高同比缩放，整屏完整显示在窗口内' },
-  { code: 'width', name: '定宽滚动', tip: '按窗口宽度缩放，高度超出时上下滚动' },
-  { code: 'height', name: '定高滚动', tip: '按窗口高度缩放，宽度超出时左右滚动' },
-  { code: 'fill', name: '拉伸铺满', tip: '宽、高分别铺满窗口，可能拉伸' }
+/** 适配方式的选项（大屏设置、设计器预览下拉共用）；query 是查询参数 ajDashboardFit 的取值 */
+export const AJ_DASHBOARD_FIT_OPTIONS: {
+  code: AjDashboardFitMode
+  query: string
+  name: string
+  tip: string
+}[] = [
+  { code: 1, query: 'contain', name: '等比居中', tip: '宽高同比缩放，整屏完整显示在窗口内' },
+  { code: 2, query: 'width', name: '定宽滚动', tip: '按窗口宽度缩放，高度超出时上下滚动' },
+  { code: 3, query: 'height', name: '定高滚动', tip: '按窗口高度缩放，宽度超出时左右滚动' },
+  { code: 4, query: 'fill', name: '拉伸铺满', tip: '宽、高分别铺满窗口，可能拉伸' }
 ]
-/** 是否合法的适配方式；不合法（含空值、旧数据没有该字段）时调用方按 contain 处理 */
+/** 是否合法的适配方式；不合法（含空值、新大屏还没有保存）时调用方按等比居中处理 */
 export const isAjDashboardFitMode = (value: unknown): value is AjDashboardFitMode =>
   AJ_DASHBOARD_FIT_OPTIONS.some((option) => option.code === value)
+/** 查询参数 ajDashboardFit 的取值转适配方式；不认识时返回 undefined */
+export const parseAjDashboardFitQuery = (value: unknown): AjDashboardFitMode | undefined =>
+  AJ_DASHBOARD_FIT_OPTIONS.find((option) => option.query === value)?.code
+/** 适配方式转查询参数 ajDashboardFit 的取值；不合法时返回 undefined */
+export const toAjDashboardFitQuery = (mode: unknown): string | undefined =>
+  AJ_DASHBOARD_FIT_OPTIONS.find((option) => option.code === mode)?.query
 
 /** Excel 报表导出类型，取值同源 ExportTypeEnum */
 export const AJ_EXCEL_EXPORT_TYPE = {

@@ -1,6 +1,9 @@
 // 大屏根配置（选中画布空白处时右侧面板显示的「大屏设置」），原在 tools/index.js
 import type { ScreenConfig } from '@/views/report/ajreport/dashboard/designer/tools/types'
-import { AJ_DASHBOARD_FIT_OPTIONS } from '@/views/report/ajreport/utils/constants'
+import {
+  AJ_DASHBOARD_FIT_MODE,
+  AJ_DASHBOARD_FIT_OPTIONS
+} from '@/views/report/ajreport/utils/constants'
 
 export const screenConfig = {
   code: 'screen',
@@ -70,7 +73,7 @@ export const screenConfig = {
           max: 14400
         }
       },
-      // 适配方式：后台预览、匿名分享按它缩放；旧大屏没有该项按等比居中
+      // 适配方式：后台预览、匿名分享按它缩放；缺省等比居中，同库里列默认值
       {
         type: 'el-select',
         label: '适配方式',
@@ -78,7 +81,7 @@ export const screenConfig = {
         required: false,
         placeholder: '',
         selectOptions: AJ_DASHBOARD_FIT_OPTIONS.map(({ code, name }) => ({ code, name })),
-        value: 'contain'
+        value: AJ_DASHBOARD_FIT_MODE.CONTAIN
       }
     ],
     data: [],

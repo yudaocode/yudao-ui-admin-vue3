@@ -9,8 +9,8 @@
  *   shareToken：分享访问令牌；传了就不做权限检查，创建时调 setShareAccessToken，卸载时 clearShareAccessToken，
  *               取数改走匿名接口（见 components/core/data/shareAccess.ts）
  *   reportCode：大屏编码；不传时取路由参数 reportCode
- * 适配方式：按大屏设置的 fitMode（contain 等比居中、width 定宽滚动、height 定高滚动、fill 拉伸铺满，见 AJ_DASHBOARD_FIT_MODE），
- *   旧大屏没有该项时等比居中；后台预览、匿名分享共用本页，显示一致
+ * 适配方式：按大屏设置的 fitMode（1 等比居中、2 定宽滚动、3 定高滚动、4 拉伸铺满，见 AJ_DASHBOARD_FIT_MODE），
+ *   新大屏还没有保存时等比居中；后台预览、匿名分享共用本页，显示一致
  * 查询参数（可选）：
  *   ajDashboardFit=contain|width|height|fill：只覆盖本次查看的适配方式，不保存（原有的 ajDashboardFit=fill 照旧）
  !-->
@@ -62,6 +62,7 @@ import {
   AJ_DASHBOARD_FIT_MODE,
   AJ_DASHBOARD_FIT_QUERY,
   isAjDashboardFitMode,
+  parseAjDashboardFitQuery,
   type AjDashboardFitMode
 } from '@/views/report/ajreport/utils/constants'
 import '../components/styles/iconfont.scss'
@@ -100,8 +101,8 @@ let entrancePending = true
  * 当前的适配方式：查询参数 ajDashboardFit 合法时以它为准（只本次查看），否则按大屏保存的 fitMode，都没有时等比居中
  */
 const fitMode = computed<AjDashboardFitMode>(() => {
-  const query = route.query[AJ_DASHBOARD_FIT_QUERY]
-  if (isAjDashboardFitMode(query)) return query
+  const query = parseAjDashboardFitQuery(route.query[AJ_DASHBOARD_FIT_QUERY])
+  if (query) return query
   const saved = dashboard.value.fitMode
   return isAjDashboardFitMode(saved) ? saved : AJ_DASHBOARD_FIT_MODE.CONTAIN
 })
