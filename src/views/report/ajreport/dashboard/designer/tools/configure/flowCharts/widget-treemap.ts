@@ -15,7 +15,7 @@ import {
 export const widgetTreemap = {
   code: 'widget-treemap',
   type: 'treemap',
-  tabName: '矩形树图',
+  tabName: '层级图',
   label: '矩形树图',
   icon: 'icon511tongji_shutu',
   options: {

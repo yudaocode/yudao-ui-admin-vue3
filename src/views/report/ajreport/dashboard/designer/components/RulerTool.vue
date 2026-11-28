@@ -31,6 +31,7 @@
 </template>
 
 <script lang="ts" setup>
+import { isTextEditingTarget } from '../utils/shortcuts'
 defineOptions({ name: 'RulerTool' })
 
 const props = defineProps({
@@ -338,12 +339,14 @@ const dragVerticalLine = (id) => {
   dragLineId = id
 }
 
-/** 键盘事件：R 键显示、隐藏标尺（在输入框里打字时不触发） */
+/**
+ * 键盘事件：R 键显示、隐藏标尺（在输入框里打字、输入法组字、带修饰键时不触发）。
+ * 选中组件后焦点在它的隐藏输入框上（方向键微调用），按画布处理，R 照常生效（判断见 utils/shortcuts.ts）
+ */
 const keyboard = (event: KeyboardEvent) => {
   if (!props.isHotKey) return
-  const target = event.target as HTMLElement | null
-  const tag = target && target.tagName
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || (target && target.isContentEditable)) return
+  if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
+  if (isTextEditingTarget(event.target)) return
   if (event.keyCode === R_KEY_CODE) {
     rulerToggle.value = !rulerToggle.value
     emit('update:visible', rulerToggle.value)

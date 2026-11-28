@@ -22,6 +22,7 @@ import { Echart } from '@/components/Echart'
 import { useFlowChartData } from './useFlowChartData'
 import {
   buildSankeyData,
+  type SankeyLink,
   type SankeyRow
 } from '@/views/report/ajreport/dashboard/components/core/charts/flowChartData'
 
@@ -66,7 +67,7 @@ function editorOptions() {
   series.nodeWidth = setup.nodeWidth
   series.nodeGap = setup.nodeGap
   series.left = setup.marginLeft
-  series.right = setup.marginRight
+  series.right = resolveRight()
   series.top = setup.marginTop
   series.bottom = setup.marginBottom
   series.emphasis = { focus: 'adjacency' }
@@ -83,6 +84,43 @@ function editorOptions() {
   }
 }
 
+/**
+ * 右边距：取配置值，但不小于最末一列（只进不出的节点）标签的宽度。
+ * 横向时标签在节点右侧，配置的右边距（缺省 60，旧大屏已保存）放不下较长的名称或「名称: 数值」时，
+ * 标签会被画布右边缘裁掉；最多预留组件宽度的 40%，避免名称过长把图挤没。未配置（ECharts 缺省 20%）时不处理
+ */
+function resolveRight() {
+  const setup = props.value!.setup
+  const right = setup.marginRight
+  if (
+    right === null ||
+    right === '' ||
+    !Number.isFinite(Number(right)) ||
+    setup.isShow === false ||
+    (setup.sankeyOrient || 'horizontal') !== 'horizontal'
+  ) {
+    return right
+  }
+  const links: SankeyLink[] = options.value.series[0].links || []
+  const sources = new Set(links.map((link) => link.source))
+  const sinks = new Map<string, number>() // 只进不出的节点 → 流入合计（标签里的数值）
+  links.forEach((link) => {
+    if (!sources.has(link.target)) {
+      sinks.set(link.target, (sinks.get(link.target) || 0) + link.value)
+    }
+  })
+  const font = `${Number(setup.fontSize) || 12}px sans-serif`
+  let labelWidth = 0
+  sinks.forEach((value, name) => {
+    const text = setup.isShowValue ? `${name}: ${value}` : name
+    labelWidth = Math.max(labelWidth, echarts.format.getTextRect(text, font).width)
+  })
+  // 标签与节点的间距 5（ECharts 缺省）+ 留白 4
+  const need = Math.ceil(labelWidth) + 9
+  const width = Number(props.value!.position?.width)
+  return Math.max(Number(right), width > 0 ? Math.min(need, Math.floor(width * 0.4)) : need)
+}
+
 /** 静态数据和动态数据（已整理成行数组，见 useFlowChartData）按同一规则整形 */
 function renderingFn(rows: unknown[]) {
   const { nodes, links, dropped } = buildSankeyData(rows as SankeyRow[])
@@ -91,6 +129,7 @@ function renderingFn(rows: unknown[]) {
   }
   options.value.series[0].data = nodes
   options.value.series[0].links = links
+  options.value.series[0].right = resolveRight() // 末列标签随数据变化
 }
 
 // 样式配置变化只刷新 options；数据配置变化由 useFlowChartData 重新取数

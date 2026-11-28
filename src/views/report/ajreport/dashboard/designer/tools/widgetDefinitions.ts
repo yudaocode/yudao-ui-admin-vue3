@@ -62,6 +62,16 @@ import { widgetBarLineSingle } from './configure/barlineCharts/widget-bar-line-s
 import { widgetSankey } from './configure/flowCharts/widget-sankey'
 import { widgetTreemap } from './configure/flowCharts/widget-treemap'
 import { widgetShape } from './configure/styleWidget/widget-shape'
+import { widgetSunburst } from './configure/flowCharts/widget-sunburst'
+import { widgetWaterfall } from './configure/statCharts/widget-waterfall'
+import { widgetGraph } from './configure/statCharts/widget-graph'
+import { widgetBoxplot } from './configure/statCharts/widget-boxplot'
+import { widgetCandlestick } from './configure/statCharts/widget-candlestick'
+import { widgetCalendarHeatmap } from './configure/statCharts/widget-calendar-heatmap'
+import { widgetParallel } from './configure/statCharts/widget-parallel'
+import { widgetThemeRiver } from './configure/statCharts/widget-theme-river'
+import { widgetPolarBar } from './configure/statCharts/widget-polar-bar'
+import { entranceGroup } from '@/views/report/ajreport/dashboard/components/core/widgets/entrance'
 
 /** 全部组件定义，顺序即工具栏分组与组内的顺序 */
 export const widgetDefinitions: WidgetTool[] = [
@@ -119,5 +129,33 @@ export const widgetDefinitions: WidgetTool[] = [
   widgetBarLineSingle,
   widgetSankey,
   widgetTreemap,
-  widgetShape
+  widgetSunburst,
+  widgetShape,
+  // 统计图族（工具栏「统计图」分组）
+  widgetWaterfall,
+  widgetGraph,
+  widgetBoxplot,
+  widgetCandlestick,
+  widgetCalendarHeatmap,
+  widgetParallel,
+  widgetThemeRiver,
+  widgetPolarBar
 ]
+
+/**
+ * 每个组件都追加「入场动画」分组（见 core/widgets/entrance.ts）：放进配置末尾的折叠分组里，没有折叠分组的组件新建一个。
+ * 缺省为无动画，旧大屏加载、保存后仍与原来相同
+ */
+const hasEntranceGroup = (groups: unknown[]) =>
+  groups.some((group) => (group as { name?: string })?.name === '入场动画')
+widgetDefinitions.forEach((tool) => {
+  const setup = tool.options.setup
+  // 多个组件定义共用同一份配置数组时只加一次
+  if (setup.some((item) => Array.isArray(item) && hasEntranceGroup(item))) return
+  const last = setup[setup.length - 1]
+  if (Array.isArray(last)) {
+    last.push(entranceGroup())
+  } else {
+    setup.push([entranceGroup()])
+  }
+})

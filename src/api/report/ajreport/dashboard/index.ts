@@ -26,6 +26,7 @@ export interface AjDashboardVO {
   backgroundImageUrl?: string
   presetLine?: string
   refreshSeconds?: number
+  fitMode?: string // 适配方式：contain、width、height、fill，见 AJ_DASHBOARD_FIT_MODE；为空按 contain
   version?: number // 乐观锁版本号：保存时带回详情或上次保存返回的版本号，首次保存为空
   widgets?: AjDashboardWidgetVO[]
 }
@@ -50,6 +51,8 @@ export interface AjDashboardChartReqVO {
   timeUnit?: number
   startTime?: string
   endTime?: string
+  /** 组件级字段映射（原字段名 → 显示名），只在前端改名、不发给服务端，见 dashboard/components/core/data/fieldMapping.ts */
+  fieldMapping?: { field: string; alias: string }[]
 }
 
 /** 取数结果：数据集返回的行数组，每行是 字段名 → 值 */

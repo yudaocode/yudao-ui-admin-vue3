@@ -33,6 +33,7 @@ export interface AjDataSetVO {
   query?: string // SQL 文本；HTTP 类型时为 { apiUrl, method, header, body } 的 JSON 字符串
   sampleResult?: string // 结果样例 JSON 字符串，只保留第一行
   status?: number // 状态，参见 CommonStatusEnum 枚举：0 开启；1 关闭
+  cacheTime?: number // 结果缓存时长（秒），0 或空不缓存；生效范围见后端 AjDataSetServiceImpl#buildResultCacheKey
   version?: number // 乐观锁版本号，修改时必须带回
   params?: AjDataSetParamVO[] // 查询参数
   transforms?: AjDataSetTransformVO[] // 数据转换

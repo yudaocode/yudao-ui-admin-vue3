@@ -600,3 +600,14 @@
     font-size: 12px;
   }
 }
+
+/* 按住空格拖动画布（useShortcuts）：画布区和其中的组件都显示抓手，拖动中显示抓紧 */
+.aj-dashboard-designer .workbench-container.is-space-pan,
+.aj-dashboard-designer .workbench-container.is-space-pan * {
+  cursor: grab !important;
+}
+
+.aj-dashboard-designer .workbench-container.is-space-panning,
+.aj-dashboard-designer .workbench-container.is-space-panning * {
+  cursor: grabbing !important;
+}

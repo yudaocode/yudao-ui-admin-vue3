@@ -8,7 +8,8 @@ export type LayerAlign =
   'left' | 'right' | 'horizontal_center' | 'top' | 'bottom' | 'vertical_center'
 
 /**
- * 设计器的图层操作：右键菜单（删除、锁定、复制、置顶置底、上下移、对齐、编组、解除编组）、图层栏拖动排序、撤销重做。
+ * 设计器的图层操作：右键菜单（删除、锁定、复制、置顶置底、上下移、对齐、编组、解除编组）、图层栏拖动排序、撤销重做、
+ * 操作历史跳转，以及快捷键用的「对选中组件」复制、删除、锁定（见 useShortcuts）。
  *
  * 撤销记录在这里创建；往里记录（widgets 变化时 push）的监听在 index.vue。
  * 编组只是给成员组件记同一个 value.groupId（保存时写进 setup.groupId，见 usePersist），不嵌套、不改变成员的位置、层级和渲染；
@@ -46,6 +47,59 @@ export const useLayer = (ctx: {
     if (!record) return false
     widgets.value = record
     selection.resetSelectionAfterWidgetsReplaced()
+  }
+
+  /** 操作历史：跳到第 index 步（见 Revoke.goTo），同撤销重做一样换上快照、清掉选中 */
+  const jumpHistory = (index: number) => {
+    const record = revoke.goTo(index)
+    if (!record) return false
+    widgets.value = record
+    selection.resetSelectionAfterWidgetsReplaced()
+  }
+
+  // ========== 快捷键：作用于当前选中的组件（见 useShortcuts） ==========
+
+  /** 当前选中的组件在 widgets 里的下标，按画布顺序 */
+  const getSelectedIndexes = () =>
+    selectedWidgets.value
+      .map((sw) => widgets.value.findIndex((w) => w.value === sw.value))
+      .filter((index) => index >= 0)
+      .sort((a, b) => a - b)
+
+  /** 有没有选中的组件 */
+  const hasSelection = () => getSelectedIndexes().length > 0
+
+  /** 复制选中的组件：单选同右键「复制图层」，多选同多选复制 */
+  const copySelection = () => {
+    const indexes = getSelectedIndexes()
+    if (!indexes.length) return false
+    rightClickIndex = indexes[0]
+    rightClickWidget = widgets.value[indexes[0]]
+    copyLayer()
+    return true
+  }
+
+  /** 删除选中的组件（调用方已确认）：同右键删除，删除后清掉选中、右侧面板回到大屏设置 */
+  const deleteSelection = () => {
+    const values = new Set(getSelectedIndexes().map((index) => widgets.value[index].value))
+    if (!values.size) return false
+    widgets.value = widgets.value.filter((w) => !values.has(w.value))
+    pruneGroups()
+    selection.resetSelectionAfterWidgetsReplaced()
+    return true
+  }
+
+  /** 锁定、解锁选中的组件；返回改动的个数 */
+  const setSelectionLocked = (locked: boolean) => {
+    let count = 0
+    getSelectedIndexes().forEach((index) => {
+      const position = widgets.value[index].value.position
+      if (!!position.disabled !== locked) {
+        position.disabled = locked
+        count++
+      }
+    })
+    return count
   }
 
   /** 右键：记下右键的组件，按单选、多选显示对应的菜单项 */
@@ -349,6 +403,11 @@ export const useLayer = (ctx: {
     visibleContentMenu,
     handleUndo,
     handleRedo,
+    jumpHistory,
+    hasSelection,
+    copySelection,
+    deleteSelection,
+    setSelectionLocked,
     rightClick,
     handleLayerSort,
     deleteLayer,

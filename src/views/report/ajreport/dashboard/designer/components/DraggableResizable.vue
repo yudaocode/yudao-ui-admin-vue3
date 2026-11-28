@@ -145,7 +145,11 @@ const overActive = ref(false)
 const rangeActive = ref(false)
 const active = ref(false)
 const focused = ref(false)
-let children: HTMLElement | null = null // 内容区的第一个子元素：缩放时同步它的宽高
+/**
+ * 内容区的第一个子元素：缩放时同步它的宽高。用时再取，不在挂载时缓存：
+ * 按需加载的组件（统计图族等，见 registry.ts）挂载时还只是占位注释，加载完成后才有元素
+ */
+const getChild = () => (itemRef.value?.firstElementChild as HTMLElement | null) || null
 // document 上登记的 mousemove / mouseup / keydown 处理函数，卸载时移除
 let docMove: ((ev: MouseEvent) => void) | null = null
 let docUp: (() => void) | null = null
@@ -204,14 +208,14 @@ watch(active, (val) => {
 watch(
   () => props.width,
   (val) => {
-    baseWidth.value = getFixed(val) || (children && children.offsetWidth) || 0
+    baseWidth.value = getFixed(val) || getChild()?.offsetWidth || 0
   }
 )
 
 watch(
   () => props.height,
   (val) => {
-    baseHeight.value = getFixed(val) || (children && children.offsetHeight) || 0
+    baseHeight.value = getFixed(val) || getChild()?.offsetHeight || 0
   }
 )
 
@@ -233,8 +237,9 @@ watch(baseWidth, (val) => {
   if (wrapperRef.value) {
     wrapperRef.value.style.width = setPx(val)
   }
-  if (props.resize && children && children.style) {
-    children.style.width = setPx(val)
+  const child = getChild()
+  if (props.resize && child) {
+    child.style.width = setPx(val)
   }
 })
 
@@ -242,8 +247,9 @@ watch(baseHeight, (val) => {
   if (wrapperRef.value) {
     wrapperRef.value.style.height = setPx(val)
   }
-  if (props.resize && children && children.style) {
-    children.style.height = setPx(val)
+  const child = getChild()
+  if (props.resize && child) {
+    child.style.height = setPx(val)
   }
 })
 
@@ -266,12 +272,9 @@ onBeforeUnmount(() => {
   unbindKeydown()
 })
 
-/** 初始化：记下内容区的第一个子元素（缩放时同步它的宽高）和初始位置、尺寸 */
+/** 初始化：初始位置、尺寸（未配置宽高时取内容区第一个子元素的尺寸） */
 const init = () => {
-  // 内容区的第一个子元素：缩放时同步它的宽高
-  const item = itemRef.value!
-  children = (item.firstElementChild || item.firstChild) as HTMLElement | null
-  const child: { offsetWidth?: number; offsetHeight?: number } = children || {}
+  const child: { offsetWidth?: number; offsetHeight?: number } = getChild() || {}
   baseWidth.value = getFixed(props.width) || child.offsetWidth || 0
   baseHeight.value = getFixed(props.height) || child.offsetHeight || 0
   baseLeft.value = getFixed(props.left)
@@ -478,12 +481,13 @@ const removeDocumentListeners = () => {
 
 /**
  * 激活后用方向键微调位置；隐藏输入框拿到焦点时才响应。
- * 每次移动 1 个画布像素，不乘 step：step 是鼠标位移的换算比例，乘上后不同缩放档位下步长不同、还会出现小数坐标
+ * 每次移动 1 个画布像素，不乘 step：step 是鼠标位移的换算比例，乘上后不同缩放档位下步长不同、还会出现小数坐标。
+ * 锁定（disabled、lock）的不响应，与鼠标拖动一致：选中后再锁定（⌘/Ctrl + L）时仍是激活、有焦点的状态，要在这里拦下
  */
 const bindKeydown = () => {
   unbindKeydown()
   docKeydown = (event) => {
-    if (!focused.value) return
+    if (!focused.value || props.disabled || props.lock) return
     const step = 1
     const code = event.keyCode
     if (code === 38) {

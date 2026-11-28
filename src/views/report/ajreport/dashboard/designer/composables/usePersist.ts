@@ -10,7 +10,9 @@ import { getToolByCode } from '@/views/report/ajreport/dashboard/designer/tools/
 import {
   AJ_DASHBOARD_EXPORT_TYPE,
   AJ_DASHBOARD_FIT_FILL,
-  AJ_DASHBOARD_FIT_QUERY
+  AJ_DASHBOARD_FIT_MODE,
+  AJ_DASHBOARD_FIT_QUERY,
+  isAjDashboardFitMode
 } from '@/views/report/ajreport/utils/constants'
 
 /**
@@ -144,7 +146,11 @@ export const usePersist = (ctx: {
       height: (data && data.height) || '1080',
       refreshSeconds: (data && data.refreshSeconds) || 0,
       title: (data && data.title) || '',
-      width: (data && data.width) || '1920'
+      width: (data && data.width) || '1920',
+      // 适配方式：旧大屏、后端未返回时按等比居中，与大屏设置面板的缺省值一致
+      fitMode: isAjDashboardFitMode(data && data.fitMode)
+        ? data.fitMode
+        : AJ_DASHBOARD_FIT_MODE.CONTAIN
     }
   }
 
@@ -170,7 +176,7 @@ export const usePersist = (ctx: {
       message.error('请添加组件')
       return
     }
-    const { title, width, height, backgroundColor, backgroundImageUrl, refreshSeconds } = {
+    const { title, width, height, backgroundColor, backgroundImageUrl, refreshSeconds, fitMode } = {
       ...dashboard.value
     }
     const screenData = {
@@ -182,6 +188,7 @@ export const usePersist = (ctx: {
         backgroundColor,
         backgroundImageUrl,
         refreshSeconds,
+        fitMode: isAjDashboardFitMode(fitMode) ? fitMode : AJ_DASHBOARD_FIT_MODE.CONTAIN,
         version: dashboardVersion.value
       },
       widgets: widgets.value
@@ -212,12 +219,16 @@ export const usePersist = (ctx: {
   /**
    * 预览：新窗口打开后台预览页
    *
-   * @param fill 是否铺满窗口（查看页带 ajDashboardFit=fill）；默认等比缩放、整屏完整显示
+   * @param fit 不传时按已保存的大屏设置「适配方式」；传适配方式（contain、width、height、fill）时查看页带 ajDashboardFit，
+   *            只覆盖这次预览、不保存；true 同 fill（原「铺满预览」）
    */
-  const viewScreen = (fill?: boolean) => {
+  const viewScreen = (fit?: boolean | string) => {
+    const mode = fit === true ? AJ_DASHBOARD_FIT_FILL : fit
     const routeUrl = router.resolve({
       path: '/report/aj/dashboard/viewer',
-      query: fill ? { reportCode, [AJ_DASHBOARD_FIT_QUERY]: AJ_DASHBOARD_FIT_FILL } : { reportCode }
+      query: isAjDashboardFitMode(mode)
+        ? { reportCode, [AJ_DASHBOARD_FIT_QUERY]: mode }
+        : { reportCode }
     })
     window.open(routeUrl.href, '_blank')
   }

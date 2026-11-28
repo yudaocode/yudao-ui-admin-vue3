@@ -312,6 +312,24 @@ export const widgetTable = {
               value: 30
             },
             {
+              // 关闭后鼠标悬停时照常滚动（旧大屏没有该项按开启，同原来）；标签页切到后台时总是暂停
+              type: 'el-switch',
+              label: '悬停暂停',
+              name: 'rollPauseOnHover',
+              required: false,
+              placeholder: '',
+              value: true
+            },
+            {
+              // 仅连续平滑滚动：行数不足一屏时按行循环补足一屏后照常滚动；关闭（默认、旧大屏）时同原来不滚动
+              type: 'el-switch',
+              label: '不足一屏也滚动',
+              name: 'rollFillShort',
+              required: false,
+              placeholder: '',
+              value: false
+            },
+            {
               type: 'el-input-number',
               label: '滚动间隔(毫秒)',
               name: 'interTime',

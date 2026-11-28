@@ -46,6 +46,7 @@
           :scale-num="scaleNum"
           :import-request="handleUpload"
           :snap-enabled="snapEnabled"
+          :history-items="historyItems"
           @save="saveData"
           @preview="viewScreen"
           @undo="handleUndo"
@@ -53,10 +54,15 @@
           @toggle-snap="toggleSnap"
           @set-size="setSize"
           @export="exportDashboard"
+          @history-open="refreshHistory"
+          @history-jump="handleHistoryJump"
+          @shortcut-help="shortcutHelpVisible = true"
         />
-        <!-- 中间操作内容  主体：高度扣掉 40px 工具栏，画布超出时在这里横纵滚动 -->
+        <!-- 中间操作内容  主体：高度扣掉 40px 工具栏，画布超出时在这里横纵滚动；按住空格时可拖动平移（见 useShortcuts） -->
         <div
+          ref="workbenchContainerRef"
           class="workbench-container relative box-border p-0 m-0 h-[calc(100%-40px)] overflow-auto origin-top-left"
+          :class="{ 'is-space-pan': spaceHeld || panning, 'is-space-panning': panning }"
           @mousedown="handleMouseDown"
         >
           <!-- 外层按当前生效的缩放比例占位，放大后滚动条能到画布四边 -->
@@ -187,6 +193,7 @@
         @group-layer="groupLayer"
         @ungroup-layer="ungroupLayer"
       />
+      <ShortcutHelp v-model="shortcutHelpVisible" />
     </template>
   </div>
 </template>
@@ -200,17 +207,21 @@ import RulerTool from '@/views/report/ajreport/dashboard/designer/components/Rul
 import ContentMenu from './components/contentMenu.vue'
 import DesignerToolbar from './components/DesignerToolbar.vue'
 import DesignerSidebar from './components/DesignerSidebar.vue'
+import ShortcutHelp from './components/ShortcutHelp.vue'
 import { useSelection } from './composables/useSelection'
 import { useLayer } from './composables/useLayer'
 import { usePersist } from './composables/usePersist'
 import { useSnap } from './composables/useSnap'
+import { useShortcuts } from './composables/useShortcuts'
+import type { ShortcutAction } from './utils/shortcuts'
+import type { HistoryItem } from './utils/revoke'
 import { checkPermi } from '@/utils/permission'
 import { isEmpty, isObject } from '@/utils/is'
 import { cloneDeep } from 'lodash-es'
 import '../components/styles/iconfont.scss'
 import '../components/styles/designer.scss'
 
-// 选中、图层（含编组）与撤销重做、取数与保存、吸附对齐分别在 composables 下的 useSelection、useLayer、usePersist、useSnap；
+// 选中、图层（含编组）与撤销重做、取数与保存、吸附对齐、快捷键分别在 composables 下的 useSelection、useLayer、usePersist、useSnap、useShortcuts；
 // 本文件保留布局与缩放、标尺、从工具栏拖入、右侧配置面板
 defineOptions({ name: 'AjDashboardDesigner' })
 
@@ -267,6 +278,9 @@ const toolbarRef = ref() // 顶部工具栏
 const rulerToolRef = ref() // 标尺
 const widgetRefs = ref<any[]>([]) // 画布上的组件实例（components/WidgetShell.vue）
 const optionsPanelRef = ref<HTMLElement>() // 右侧配置面板
+const workbenchContainerRef = ref<HTMLElement>() // 画布滚动区：空格拖动、⌘/Ctrl + 滚轮缩放
+const shortcutHelpVisible = ref(false) // 快捷键帮助
+const historyItems = ref<HistoryItem[]>([]) // 操作历史面板的列表
 
 // ========== 布局与缩放 ==========
 
@@ -418,6 +432,11 @@ const {
   visibleContentMenu,
   handleUndo,
   handleRedo,
+  jumpHistory,
+  hasSelection,
+  copySelection,
+  deleteSelection,
+  setSelectionLocked,
   rightClick,
   handleLayerSort,
   deleteLayer,
@@ -458,6 +477,81 @@ const { getData, saveData, viewScreen, exportDashboard, handleUpload } = usePers
   selectScreen: () => setOptionsOnClickScreen(),
   resetSelectionAfterWidgetsReplaced: selection.resetSelectionAfterWidgetsReplaced,
   resetHistory: () => revoke.reset()
+})
+
+// ========== 操作历史与快捷键 ==========
+
+/** 刷新操作历史面板的列表（撤销栈每次记录后、打开面板时） */
+const refreshHistory = () => {
+  historyItems.value = revoke.list()
+}
+
+/** 操作历史：跳到某一步；换上快照后的记录（widgets 监听）完成后再刷新列表 */
+const handleHistoryJump = (index: number) => {
+  jumpHistory(index)
+}
+
+/** 取消选中：清掉选中框，右侧面板回到大屏设置 */
+const clearSelection = () => {
+  selectedWidgets.value = []
+  boxSelectFlag.value = false
+  visibleContentMenu.value = false
+  selection.handleMouseDown()
+  setOptionsOnClickScreen()
+}
+
+const message = useMessage()
+
+/** 执行快捷键动作（清单见 utils/shortcuts.ts）；作用于选中的组件，没有选中时复制、删除、锁定不做任何事 */
+const runShortcut = async (action: ShortcutAction) => {
+  switch (action) {
+    case 'save': {
+      // 右侧面板里正在编辑的输入框先失焦，按原有的失焦提交写回组件，再保存
+      const active = document.activeElement
+      if (active instanceof HTMLElement && active !== document.body) active.blur()
+      await nextTick()
+      saveData()
+      break
+    }
+    case 'undo':
+      handleUndo()
+      break
+    case 'redo':
+      handleRedo()
+      break
+    case 'duplicate':
+      copySelection()
+      break
+    case 'delete': {
+      if (!hasSelection()) return
+      try {
+        await message.confirm('是否删除所选图层?', '提示')
+      } catch {
+        return
+      }
+      if (deleteSelection()) message.success('删除成功!')
+      break
+    }
+    case 'lock':
+    case 'unlock': {
+      const count = setSelectionLocked(action === 'lock')
+      if (count) message.success(`已${action === 'lock' ? '锁定' : '解锁'} ${count} 个组件`)
+      break
+    }
+    case 'selectNone':
+      clearSelection()
+      break
+    case 'help':
+      shortcutHelpVisible.value = true
+      break
+  }
+}
+
+const { spaceHeld, panning } = useShortcuts({
+  enabled: hasDesignPermission,
+  container: workbenchContainerRef,
+  run: runShortcut,
+  zoom: (direction) => setSize(direction > 0 ? 1 : 0)
 })
 
 // ========== 图层栏 ==========
@@ -661,7 +755,8 @@ const setOptionsOnClickWidget = (obj) => {
     return
   }
   widgetIndex.value = obj.index
-  widgets.value[obj.index].value.position = obj
+  // 只合入新的位置、尺寸：保留锁定标记（disabled）等其余坐标属性，不随拖动、缩放、方向键微调丢掉
+  widgets.value[obj.index].value.position = { ...widgets.value[obj.index].value.position, ...obj }
   widgets.value[obj.index].options.position.forEach((el) => {
     for (const key in obj) {
       if (el.name == key) {
@@ -698,6 +793,7 @@ const handleGroupDragEnd = (values: Record<string, any>[]) => {
   }
   nextTick(() => {
     revoke.push(widgets.value, true)
+    refreshHistory()
   })
 }
 
@@ -726,7 +822,11 @@ const widgetValueChanged = (key: string, val) => {
   } else {
     for (let i = 0; i < widgets.value.length; i++) {
       if (widgetIndex.value == i) {
-        widgets.value[i].value[key] = cloneDeep(val)
+        // 坐标面板只有位置、尺寸：合入原坐标，保留锁定标记（disabled）
+        widgets.value[i].value[key] =
+          key === 'position'
+            ? { ...widgets.value[i].value.position, ...cloneDeep(val) }
+            : cloneDeep(val)
         setDefaultValue(widgets.value[i].options[key], val)
       }
     }
@@ -776,9 +876,10 @@ watch(
     handlerdynamicDataParamsConfig(val)
     // 整组拖动中（含松手同步坐标配置的那次刷新）不记录：整次拖动由 handleGroupDragEnd 单独记一条
     if (groupDragging.value) return
-    // 记录撤销重做的历史
+    // 记录撤销重做的历史（含可读说明，见 utils/revoke.ts），并刷新操作历史面板
     nextTick(() => {
       revoke.push(widgets.value)
+      refreshHistory()
     })
   },
   { deep: true }

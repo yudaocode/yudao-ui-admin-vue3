@@ -12,10 +12,20 @@
     speed     连续平滑滚动的速度（像素/秒），默认 30；平滑滚动不用 interTime、delayTime、scroll
     vis       可视行数，默认 1
     idleEnd   行数不超过可视行数（不滚动）时，仍按滚动间隔发出 end；默认不发
+    pauseOnHover 鼠标悬停时暂停，默认 true（旧大屏没有该项同此）；false 时悬停照常滚动
+    fillShort 连续平滑滚动时行数不足一屏也滚动：父组件按行循环补足（见 widgetTable rollList），窗口固定 vis 行高；默认 false 同原来不滚动
+  暂停与继续：悬停（pauseOnHover）、标签页切到后台（document.hidden）、父组件调用 pause() 时真实暂停——
+    平滑滚动取消 requestAnimationFrame，继续时从当前偏移、以新的时间起点接着滚，不补暂停期间的距离；
+    其余方式在暂停期间跳过间隔里的这一步。根元素 data-roll-state 为 running / paused / idle，便于检查
   事件 end：滚完一轮（循环滚动回到起点、上/下滚动显示过最后/最前几行之后），父组件据此在一轮结束时刷新或翻页
 -->
 <template>
-  <div class="relative overflow-hidden" @mouseenter="hover = true" @mouseleave="hover = false">
+  <div
+    class="relative overflow-hidden"
+    :data-roll-state="rollState"
+    @mouseenter="hover = true"
+    @mouseleave="hover = false"
+  >
     <slot name="head"></slot>
     <div class="relative w-full overflow-hidden" :style="bdStyle">
       <ul ref="list" class="m-0 list-none p-0" :style="ulStyle">
@@ -52,6 +62,8 @@ const index = ref(0) // 当前页序号
 const offset = ref(0) // 当前 translateY 的像素偏移（正数，向上）
 const animating = ref(true)
 const hover = ref(false)
+const pageHidden = ref(typeof document !== 'undefined' && document.hidden)
+const manualPaused = ref(false) // 父组件调用 pause()、resume()
 let timer: ReturnType<typeof setInterval> | null = null
 let snapTimer: ReturnType<typeof setTimeout> | null = null
 let frame: number | null = null // 连续平滑滚动的 requestAnimationFrame
@@ -79,13 +91,27 @@ const isDown = computed(
 let downPos = 0 // 下滚动、下循环滚动时窗口顶端的 li 序号
 // 下循环滚动：上次发出 end 以来（或开始以来）滚过的行数，满 count 行即每一行都经过了窗口，才算滚完一轮
 let downMoved = 0
-const canRoll = computed(() => !!props.options.autoPlay && props.count > vis.value)
+/** 平滑滚动且行数不足一屏时补足滚动（见 options.fillShort） */
+const fillShort = computed(
+  () => isSmooth.value && !!props.options.fillShort && props.count > 0 && props.count <= vis.value
+)
+const canRoll = computed(
+  () => !!props.options.autoPlay && (props.count > vis.value || fillShort.value)
+)
+/** 是否暂停：悬停（可关）、标签页在后台、父组件暂停 */
+const paused = computed(
+  () =>
+    (props.options.pauseOnHover !== false && hover.value) || pageHidden.value || manualPaused.value
+)
+const rollState = computed(() =>
+  canRoll.value || idleEnd.value ? (paused.value ? 'paused' : 'running') : 'idle'
+)
 // 不滚动时仍按间隔发 end（见 options.idleEnd）：行数少于可视行数时一轮就是停留一个间隔
 const idleEnd = computed(
   () => !!props.options.autoPlay && !!props.options.idleEnd && !canRoll.value && props.count > 0
 )
 const bdStyle = computed(() => ({
-  height: `calc(${Math.min(props.count || 1, vis.value)} * ${props.rowHeight})`
+  height: `calc(${fillShort.value ? vis.value : Math.min(props.count || 1, vis.value)} * ${props.rowHeight})`
 }))
 const ulStyle = computed(() =>
   isSmooth.value
@@ -106,28 +132,55 @@ const stop = () => {
 }
 
 /**
- * 连续平滑滚动：每帧按速度和实际经过的时间上移（悬停时暂停，切到后台标签页后回来最多补 100ms，不跳一大段）；
- * 移到第 n 个 li（第 0 行的副本）的位置时减去这一段高度，画面不变、接回开头，并发出 end
+ * 连续平滑滚动：每帧按速度和实际经过的时间上移（单帧最多按 100ms 算，主线程卡顿后不跳一大段）；
+ * 移到第 n 个 li（第 0 行的副本）的位置时减去这一段高度，画面不变、接回开头，并发出 end。
+ * 暂停时（见 paused）取消帧回调，继续时重新调用，从当前偏移、以新的时间起点接着滚
  */
 const startSmooth = () => {
+  if (frame !== null) cancelAnimationFrame(frame)
+  frame = null
+  if (paused.value) return
   let last = performance.now()
   const step = (now: number) => {
-    const elapsed = Math.min(now - last, 100)
+    const elapsed = Math.min(Math.max(now - last, 0), 100)
     last = now
-    if (!hover.value) {
-      const n = props.count
-      const seam = (list.value?.children[n] as HTMLElement | undefined)?.offsetTop || 0
-      let next = offset.value + (speed.value * elapsed) / 1000
-      if (seam > 0 && next >= seam) {
-        next -= seam
-        emit('end')
-      }
-      offset.value = next
+    const n = props.count
+    const seam = (list.value?.children[n] as HTMLElement | undefined)?.offsetTop || 0
+    let next = offset.value + (speed.value * elapsed) / 1000
+    if (seam > 0 && next >= seam) {
+      next -= seam
+      emit('end')
     }
+    offset.value = next
     frame = requestAnimationFrame(step)
   }
   frame = requestAnimationFrame(step)
 }
+
+/** 暂停、继续：平滑滚动停止、恢复帧回调；其余方式由 tick 按 paused 跳过 */
+watch(paused, (value) => {
+  if (!isSmooth.value || !running) return
+  if (value) {
+    if (frame !== null) cancelAnimationFrame(frame)
+    frame = null
+  } else {
+    startSmooth()
+  }
+})
+
+const handleVisibility = () => {
+  pageHidden.value = document.hidden
+}
+
+/** 父组件暂停滚动（如外部控制），与悬停、后台暂停叠加 */
+const pause = () => {
+  manualPaused.value = true
+}
+/** 父组件继续滚动；仍在悬停或后台时等它们结束 */
+const resume = () => {
+  manualPaused.value = false
+}
+defineExpose({ pause, resume })
 
 // 滚动到第 pos 个 li 的位置
 const moveTo = (pos: number) => {
@@ -209,7 +262,7 @@ const tickDown = () => {
 }
 
 const tick = () => {
-  if (hover.value || snapTimer) return // 鼠标悬停时暂停；接缝跳转、滚完 end 等本步动画结束（见 afterAnimation）
+  if (paused.value || snapTimer) return // 暂停时（悬停、后台、父组件暂停）跳过这一步；接缝跳转、滚完 end 等本步动画结束（见 afterAnimation）
   const n = props.count
   if (isDown.value) {
     tickDown()
@@ -231,13 +284,16 @@ const tick = () => {
   }
 }
 
+let running = false // 已开始滚动（平滑滚动暂停后据此继续）
+
 const start = () => {
   stop()
   if (idleEnd.value) {
-    timer = setInterval(() => !hover.value && emit('end'), interTime.value)
+    timer = setInterval(() => !paused.value && emit('end'), interTime.value)
     return
   }
   if (!canRoll.value) return
+  running = true
   if (isSmooth.value) {
     startSmooth()
     return
@@ -246,6 +302,7 @@ const start = () => {
 }
 
 onMounted(async () => {
+  document.addEventListener('visibilitychange', handleVisibility)
   const pos = startPos()
   if (pos) {
     await nextTick()
@@ -254,6 +311,8 @@ onMounted(async () => {
   start()
 })
 onBeforeUnmount(() => {
+  running = false
+  document.removeEventListener('visibilitychange', handleVisibility)
   stop()
 })
 </script>

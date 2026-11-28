@@ -248,6 +248,19 @@ function staticDataFn(val) {
   setOptionsLegendName(legendName)
 }
 
+/**
+ * 动态数据的顶点名：fieldNames（原字段名 → 显示名，见 fieldMapping.ts 的 renameChartData）里有该顶点 key 的，
+ * 顶点名换成显示名，其余顶点与配置相同；没有字段映射时原样返回配置。返回新的数组，不改配置
+ */
+function withFieldNames(indicator, fieldNames?: Record<string, string>) {
+  if (!fieldNames || !Array.isArray(indicator)) return indicator
+  return indicator.map((item) =>
+    item && Object.prototype.hasOwnProperty.call(fieldNames, item.key)
+      ? { ...item, name: fieldNames[item.key] }
+      : item
+  )
+}
+
 function renderingFn(val) {
   const optionsSetup = props.value!.setup
   //颜色
@@ -257,9 +270,9 @@ function renderingFn(val) {
     arrColor.push(customColor[i].color)
   }
   options.value.color = arrColor
-  // 雷达设置相关
+  // 雷达设置相关：取数仍按配置的顶点 key（原字段名），有字段映射时只把顶点名换成显示名
   const indicator = optionsSetup.dynamicAddRadar
-  options.value.radar.indicator = indicator
+  options.value.radar.indicator = withFieldNames(indicator, val.fieldNames)
   // 雷达图key值
   const radarKeys: any[] = []
   for (const i in indicator) {

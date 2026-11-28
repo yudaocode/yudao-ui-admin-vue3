@@ -30,12 +30,12 @@ export interface TreemapNode {
   children?: TreemapNode[]
 }
 
-/** 名称：转成字符串并去掉首尾空格；null、undefined 为空串 */
-const toName = (value: unknown) =>
+/** 名称：转成字符串并去掉首尾空格；null、undefined 为空串（统计图族 statChartData.ts 同口径复用） */
+export const toName = (value: unknown) =>
   value === null || value === undefined ? '' : String(value).trim()
 
-/** 数值：只认数字和数字字符串（含 0、"0"）；空串、布尔、数组、对象等为 NaN */
-const toNumber = (value: unknown) => {
+/** 数值：只认数字和数字字符串（含 0、"0"）；空串、布尔、数组、对象等为 NaN（statChartData.ts 同口径复用） */
+export const toNumber = (value: unknown) => {
   if (typeof value === 'number') return value
   if (typeof value === 'string' && value.trim()) return Number(value)
   return NaN

@@ -33,6 +33,21 @@
           />
         </el-select>
       </el-form-item>
+      <!-- 组件级字段映射：只给本组件改显示名（系列名、顶点名、轴名），不改数据集、不影响其他组件；选哪些字段仍按上面的字段用途 -->
+      <template v-if="showFieldMapping && sampleFields.length">
+        <div class="mb-6px mt-2px text-12px leading-18px text-[#8a96a3]">
+          字段显示名（仅本组件，留空为原字段名）
+        </div>
+        <el-form-item v-for="item in sampleFields" :key="'alias-' + item" :label="item">
+          <el-input
+            :model-value="getAlias(item)"
+            size="small"
+            clearable
+            :placeholder="'默认：' + item"
+            @update:model-value="(value) => setAlias(item, value)"
+          />
+        </el-form-item>
+      </template>
       <el-button
         class="!w-full"
         type="primary"
@@ -50,6 +65,11 @@
 import * as DataSetApi from '@/api/report/ajreport/dataset'
 import dictData from '@/views/report/ajreport/dashboard/designer/utils/chartProperties'
 import { PENDING_DATA_APPLIERS_KEY } from '@/views/report/ajreport/dashboard/designer/composables/usePersist'
+import {
+  FIELD_MAPPING_CHART_TYPES,
+  normalizeFieldMapping,
+  type AjFieldMappingItem
+} from '@/views/report/ajreport/dashboard/components/core/data/fieldMapping'
 import { cloneDeep } from 'lodash-es'
 
 defineOptions({ name: 'DynamicComponents' })
@@ -66,6 +86,10 @@ const dataSet = ref<any[]>([]) // 数据集
 const userNameList = ref<any[]>([]) // 用户
 const sampleFields = ref<string[]>([]) // 样例字段：结果样例第一行的字段名，供选择图表属性
 const chartProperties = ref<Record<string, any>>({})
+// 组件级字段显示名（原字段名 → 显示名），点「刷新」时随取数配置保存为 dynamicData.fieldMapping；用数组存，字段名为 constructor 等也不受原型影响
+const fieldAliases = ref<AjFieldMappingItem[]>([])
+/** 图上会显示字段名的组件才提供字段显示名（见 FIELD_MAPPING_CHART_TYPES） */
+const showFieldMapping = computed(() => FIELD_MAPPING_CHART_TYPES.has(props.chartType || ''))
 // 正在按当前组件的配置回显（等数据集列表、参数、字段返回）：期间面板还不属于当前组件，「刷新」和换数据集不可用
 const echoing = ref(false)
 // 面板上参数、字段、字段用途所属的数据集编码：同一组件换数据集后，新数据集的参数和字段回填前（或取失败时）与选中的不一致，
@@ -119,6 +143,8 @@ const selectDataSet = async () => {
     }
   })
   chartProperties.value = properties
+  // 字段显示名同理：新数据集里仍有的字段保留
+  fieldAliases.value = fieldAliases.value.filter((item) => sampleFields.value.includes(item.field))
   loadedSetCode.value = code
 }
 
@@ -138,13 +164,18 @@ const saveDataBtn = () => {
     contextData[userNameList.value[i].name] =
       typeof sampleValue === 'string' ? sampleValue.trim() : sampleValue
   }
-  const value = {
+  const value: Record<string, any> = {
     chartType: props.chartType,
     setCode: setCode.value,
     // 普通的字段字典（复制原始对象），并标记不再被父级转成响应式：字段名恰为 hasOwnProperty 时，
     // 经响应式代理读取、序列化会拿到 Vue 的方法，刷新、保存的 JSON 里该字段会丢失
     chartProperties: markRaw({ ...toRaw(chartProperties.value) }),
     contextData
+  }
+  // 字段显示名：有映射时才写，没有映射的组件保存的结构与原来相同
+  const fieldMapping = showFieldMapping.value ? normalizeFieldMapping(fieldAliases.value) : []
+  if (fieldMapping.length) {
+    value.fieldMapping = fieldMapping
   }
   emit('update:formData', value)
   emit('change', value)
@@ -178,6 +209,17 @@ const selectParams = (val, key) => {
   }
 }
 
+/** 字段显示名输入框的值 */
+const getAlias = (field: string) =>
+  fieldAliases.value.find((item) => item.field === field)?.alias || ''
+
+/** 改字段显示名：清空时去掉这条映射（按原字段名显示） */
+const setAlias = (field: string, alias: string) => {
+  dirty.value = true
+  const rest = fieldAliases.value.filter((item) => item.field !== field)
+  fieldAliases.value = alias ? [...rest, { field, alias }] : rest
+}
+
 const getDictKey = () => {
   return props.dictKey == null ? 'CHART_PROPERTIES' : props.dictKey
 }
@@ -197,6 +239,7 @@ const echoDataSet = async (val) => {
   userNameList.value = []
   sampleFields.value = []
   chartProperties.value = {}
+  fieldAliases.value = []
   loadedSetCode.value = ''
   dirty.value = false
   echoing.value = true
@@ -224,6 +267,10 @@ const echoDynamicData = (val) => {
   const properties = cloneDeep(toRaw(val.chartProperties)) || {}
   const contextData = val.contextData || {}
   chartProperties.value = properties
+  // 字段显示名：只回显当前数据集里有的字段
+  fieldAliases.value = normalizeFieldMapping(val.fieldMapping).filter((item) =>
+    sampleFields.value.includes(item.field)
+  )
   if (userNameList.value.length > 0) {
     for (let i = 0; i < userNameList.value.length; i++) {
       const item = userNameList.value[i]

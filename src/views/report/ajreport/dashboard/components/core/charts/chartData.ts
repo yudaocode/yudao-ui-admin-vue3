@@ -12,6 +12,23 @@ type ChartProperties = Record<string, string>
 /** 数据集返回的一行 */
 type ChartRow = Record<string, any>
 
+/**
+ * 每行按字段用途改名的图表类型（见 roleRowsFn）：桑基图、矩形树图，以及统计图族（整形规则见 statChartData.ts）。
+ * 取数结果原样交给组件按同名的静态数据规则整形
+ */
+const ROLE_ROW_CHART_TYPES = new Set([
+  "widget-sankey",
+  "widget-treemap",
+  "widget-sunburst",
+  "widget-waterfall",
+  "widget-graph",
+  "widget-boxplot",
+  "widget-candlestick",
+  "widget-calendar-heatmap",
+  "widget-theme-river",
+  "widget-polar-bar"
+])
+
 /** 按 chartType 解析不同图表的数据；未列出的类型（如表格，数据不转）原样返回 */
 export function analysisChartsData(
   params: Pick<AjDashboardChartReqVO, 'chartType' | 'chartProperties'>,
@@ -27,7 +44,8 @@ export function analysisChartsData(
   // widget-radar 雷达图
   // widget-select 下拉框
   // widget-stackMoreShowChart 堆叠多显图
-  // widget-sankey 桑基图、widget-treemap 矩形树图（每行按字段用途改名，聚合在组件里做）
+  // widget-sankey 桑基图、widget-treemap 矩形树图、widget-sunburst 旭日图及统计图族（每行按字段用途改名，聚合在组件里做，见 ROLE_ROW_CHART_TYPES）
+  // widget-parallel 平行坐标（名称改名为 name，坐标轴字段保留原字段名，坐标轴顺序、轴名见行数组上的 axisFields）
   const chartType = params.chartType
   // 取数结果是行数组（后端不分页）；下面分派到的图表类型按配置转换，其余类型（如表格）原样返回
   const chartProperties = params.chartProperties as ChartProperties
@@ -65,8 +83,10 @@ export function analysisChartsData(
     return stackMoreShowFn(chartProperties, rows);
   } else if (chartType == "widget-videoMonitor") {
     return videoMonitorChartFn(chartProperties, rows);
-  } else if (chartType == "widget-sankey" || chartType == "widget-treemap") {
+  } else if (ROLE_ROW_CHART_TYPES.has(chartType as string)) {
     return roleRowsFn(chartProperties, rows)
+  } else if (chartType == "widget-parallel") {
+    return parallelRowsFn(chartProperties, rows)
   } else {
     return data
   }
@@ -239,6 +259,31 @@ function roleRowsFn(chartProperties: ChartProperties, data: ChartRow[]) {
     }
     return obj
   })
+}
+
+/**
+ * 平行坐标：用途为 name 的字段改名为 name，用途为 axis 的字段各是一根坐标轴，行里保留原字段名，其余字段不带出。
+ * 行数组上另带 axisFields（坐标轴的行内键、轴名，按字段用途里的顺序）：坐标轴的先后、轴名以它为准，
+ * 不靠行的键——2024 这类整数样式的键会被排到最前；名为 name 的坐标轴字段在行里换一个不重名的键，轴名仍是 name。
+ * 字段映射的显示名只改 axisFields 里的轴名（见 data/fieldMapping.ts 的 renameChartData）
+ */
+function parallelRowsFn(chartProperties: ChartProperties, data: ChartRow[]) {
+  const keys = Object.keys(chartProperties)
+  const nameField = keys.find((key) => chartProperties[key] === "name")
+  const axisNames = keys.filter((key) => chartProperties[key] === "axis")
+  let nameAxisKey = "name_"
+  while (axisNames.includes(nameAxisKey)) nameAxisKey += "_"
+  const axisFields = axisNames.map((name) => ({ key: name === "name" ? nameAxisKey : name, name }))
+  const rows: ChartRow[] & { axisFields?: typeof axisFields } = data.map((row) => {
+    const obj: ChartRow = {}
+    if (nameField !== undefined) obj["name"] = row[nameField]
+    axisFields.forEach((axis) => {
+      obj[axis.key] = row[axis.name]
+    })
+    return obj
+  })
+  rows.axisFields = axisFields
+  return rows
 }
 
 /** 坐标系数据解析 */

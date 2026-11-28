@@ -16,6 +16,11 @@ import {
   getDataAccessScope
 } from '@/views/report/ajreport/dashboard/components/core/data/shareAccess'
 import { analysisChartsData } from '@/views/report/ajreport/dashboard/components/core/charts/chartData'
+import {
+  applyFieldMapping,
+  renameChartData,
+  resolveFieldRename
+} from '@/views/report/ajreport/dashboard/components/core/data/fieldMapping'
 
 /** 图表数据整形后的结果：结构由 chartType 决定，各组件按自己的类型读取 */
 export type ChartData = ReturnType<typeof analysisChartsData>
@@ -125,7 +130,10 @@ export const queryEchartsData = (
   query: LocationQuery,
   linkedKeys?: ReadonlySet<string>
 ) => {
-  const queryParams = toEchartsDataQueryParams(params, query, linkedKeys)
+  // 组件级字段映射只在前端生效（见 data/fieldMapping.ts）：不发给服务端，也不参与合并在途请求，
+  // 同一数据集、同样参数的两个组件各自改名时仍只取一次数
+  const { fieldMapping, ...requestParams } = params
+  const queryParams = toEchartsDataQueryParams(requestParams, query, linkedKeys)
   return new Promise<ChartData>(async (resolve) => {
     let data: AjDashboardDataRespVO
     try {
@@ -134,8 +142,11 @@ export const queryEchartsData = (
       return
     }
     // 共用的结果复制一份：表格等组件直接使用行数据，不能让一个组件的修改影响其他组件
-    const analysisData = analysisChartsData(params, cloneDeep(data || []))
-    resolve(analysisData)
+    // 先按原字段名整形（顺序与没有映射时相同），再只把显示的名字换成显示名
+    const rows = cloneDeep(data || [])
+    const rename = resolveFieldRename(rows, params.chartProperties, fieldMapping)
+    const analysisData = analysisChartsData(requestParams, rows)
+    resolve(renameChartData(params.chartType, analysisData, rename))
   })
 }
 
@@ -151,8 +162,13 @@ export const queryEchartsDataPage = async (
   pageSize: number,
   linkedKeys?: ReadonlySet<string>
 ): Promise<AjDashboardDataPageRespVO> => {
-  const queryParams = toEchartsDataQueryParams(params, query, linkedKeys)
+  const { fieldMapping, ...requestParams } = params // 字段映射不发给服务端，见 queryEchartsData
+  const queryParams = toEchartsDataQueryParams(requestParams, query, linkedKeys)
   queryParams.contextData = { ...queryParams.contextData, pageNo, pageSize }
   const data = await getDashboardDataPage(queryParams, query.reportCode as string | undefined)
-  return { list: Array.isArray(data?.list) ? data.list : [], total: Number(data?.total) || 0 }
+  const list = Array.isArray(data?.list) ? data.list : []
+  return {
+    list: applyFieldMapping(list, params.chartProperties, fieldMapping).rows,
+    total: Number(data?.total) || 0
+  }
 }

@@ -9,13 +9,18 @@
  *   shareToken：分享访问令牌；传了就不做权限检查，创建时调 setShareAccessToken，卸载时 clearShareAccessToken，
  *               取数改走匿名接口（见 components/core/data/shareAccess.ts）
  *   reportCode：大屏编码；不传时取路由参数 reportCode
+ * 适配方式：按大屏设置的 fitMode（contain 等比居中、width 定宽滚动、height 定高滚动、fill 拉伸铺满，见 AJ_DASHBOARD_FIT_MODE），
+ *   旧大屏没有该项时等比居中；后台预览、匿名分享共用本页，显示一致
  * 查询参数（可选）：
- *   ajDashboardFit=fill：宽、高分别缩放铺满窗口（可能拉伸）；不带时等比缩放、整屏完整显示。只控制本次查看，不保存
+ *   ajDashboardFit=contain|width|height|fill：只覆盖本次查看的适配方式，不保存（原有的 ajDashboardFit=fill 照旧）
  !-->
 <template>
+  <!-- 画布外层用 m-auto 居中：内容超出（定宽、定高滚动）时外边距归零，滚动条能到达画布的每一边 -->
   <div
     ref="viewerRef"
-    class="aj-dashboard-viewer wh-full flex items-center justify-center overflow-hidden text-center"
+    class="aj-dashboard-viewer wh-full flex text-center"
+    :class="viewerOverflowClass"
+    :data-fit-mode="fitMode"
     :style="{ backgroundColor: dashboard.backgroundColor }"
   >
     <el-result
@@ -26,7 +31,7 @@
       sub-title="当前账号没有查看大屏的权限（report:aj:dashboard:query）"
     />
     <!-- 外层按缩放后的尺寸占位，内层保留设计尺寸、用 transform 缩放：避免按设计尺寸占位产生滚动条和白边 -->
-    <div v-else class="shrink-0 overflow-hidden" :style="wrapStyle">
+    <div v-else class="m-auto shrink-0 overflow-hidden" :style="wrapStyle">
       <div :style="bigScreenStyle">
         <Widget
           v-for="(widget, index) in widgets"
@@ -34,6 +39,7 @@
           v-model:value="widget.value"
           :index="index"
           :type="widget.type"
+          :entrance="playEntrance"
         />
       </div>
     </div>
@@ -53,8 +59,10 @@ import {
 } from '@/views/report/ajreport/dashboard/components/core/linkage/linkageState'
 import { checkPermi } from '@/utils/permission'
 import {
-  AJ_DASHBOARD_FIT_FILL,
-  AJ_DASHBOARD_FIT_QUERY
+  AJ_DASHBOARD_FIT_MODE,
+  AJ_DASHBOARD_FIT_QUERY,
+  isAjDashboardFitMode,
+  type AjDashboardFitMode
 } from '@/views/report/ajreport/utils/constants'
 import '../components/styles/iconfont.scss'
 
@@ -77,14 +85,33 @@ const route = useRoute()
 const hasPermission = props.shareToken
   ? true
   : checkPermi(['report:aj:dashboard:query', 'report:aj:dashboard:design'])
-// 铺满：查询参数 ajDashboardFit=fill 时宽、高分别铺满窗口；默认等比缩放、整屏完整显示
-const fill = route.query[AJ_DASHBOARD_FIT_QUERY] === AJ_DASHBOARD_FIT_FILL
-const viewerRef = ref<HTMLElement>() // 查看区（根节点）：默认等比时按它的宽、高缩放
+const viewerRef = ref<HTMLElement>() // 查看区（根节点）：按它的宽、高缩放
 const wrapStyle = ref<Record<string, string>>({}) // 画布外层：按缩放后的尺寸占位
 const bigScreenStyle = ref<Record<string, any>>({})
 const dashboard = ref<Record<string, any>>({})
 const widgets = ref<any[]>([])
 const renderKey = ref(0) // 定时刷新时递增，让组件重新创建、重新取数
+// 入场动画（见 core/widgets/entrance.ts）：打开大屏、切换大屏后的第一次渲染播放；定时刷新重建组件时不播放。
+// entrancePending 在打开、切换时置位，第一次成功渲染组件时取走（取大屏失败、稍后重试成功时仍算第一次）
+const playEntrance = ref(false)
+let entrancePending = true
+
+/**
+ * 当前的适配方式：查询参数 ajDashboardFit 合法时以它为准（只本次查看），否则按大屏保存的 fitMode，都没有时等比居中
+ */
+const fitMode = computed<AjDashboardFitMode>(() => {
+  const query = route.query[AJ_DASHBOARD_FIT_QUERY]
+  if (isAjDashboardFitMode(query)) return query
+  const saved = dashboard.value.fitMode
+  return isAjDashboardFitMode(saved) ? saved : AJ_DASHBOARD_FIT_MODE.CONTAIN
+})
+
+/** 查看区的滚动方向：定宽滚动只能上下滚，定高滚动只能左右滚，其余不滚动 */
+const viewerOverflowClass = computed(() => {
+  if (fitMode.value === AJ_DASHBOARD_FIT_MODE.WIDTH) return 'overflow-x-hidden overflow-y-auto'
+  if (fitMode.value === AJ_DASHBOARD_FIT_MODE.HEIGHT) return 'overflow-x-auto overflow-y-hidden'
+  return 'overflow-hidden'
+})
 
 /** 大屏编码：属性优先，否则取路由参数 */
 const getReportCode = () => props.reportCode || (route.query.reportCode as string)
@@ -100,7 +127,7 @@ const getWidgetKey = (widget: Record<string, any>, index: number) =>
     : `${renderKey.value}-${index}`
 
 let refreshTimer: ReturnType<typeof setTimeout> | null = null // 定时刷新
-let resizeTimer: ReturnType<typeof setTimeout> | null = null // 窗口缩放防抖
+let resizeFrame: number | null = null // 窗口缩放：每帧最多重新计算一次缩放
 let dashboardRequest: Promise<any> | null = null // 最近一次取大屏详情的请求：只有它的结果渲染、安排定时刷新；离开、卸载时置空
 
 /**
@@ -170,6 +197,8 @@ const getData = async () => {
   })
 
   // 4. 渲染组件：renderKey 变化让组件整体重建、重新取数
+  playEntrance.value = entrancePending
+  entrancePending = false
   widgets.value = value.widgets || []
   renderKey.value++
 
@@ -177,34 +206,60 @@ const getData = async () => {
   scheduleRefresh()
 }
 
-/** 窗口缩放：防抖后重新计算缩放比例 */
+/**
+ * 窗口缩放：下一帧重新计算缩放比例，同一帧内的多次缩放只算一次。
+ * 不用防抖：被嵌入内联框架时，设计器里连续拖动框架大小会不停触发缩放，防抖要等停手后才跟上
+ */
 const onWindowResize = () => {
-  if (resizeTimer) clearTimeout(resizeTimer)
-  resizeTimer = setTimeout(() => {
-    resizeTimer = null
+  if (resizeFrame !== null) return
+  resizeFrame = requestAnimationFrame(() => {
+    resizeFrame = null
     setScale()
-  }, 500)
+  })
 }
 
 /**
- * 按当前尺寸缩放：默认取查看区宽、高两个比例中较小的，宽高同比缩放，大屏完整显示在一屏内（居中，空白为大屏背景色）；
- * 铺满时宽、高分别铺满窗口。外层按缩放后的尺寸占位
+ * 按当前尺寸和适配方式缩放，外层按缩放后的尺寸占位（居中，空白为大屏背景色）：
+ * 等比居中取查看区宽、高两个比例中较小的；定宽滚动按查看区宽度、定高滚动按查看区高度等比缩放，超出的方向滚动；
+ * 拉伸铺满时宽、高分别铺满窗口。
+ * 定宽、定高出现滚动条后查看区的可用宽、高会变小，下一帧按出现滚动条后的尺寸再算一次（只补一次，不反复）
  */
-const setScale = () => {
+const setScale = (settle = true) => {
   const { width, height } = dashboard.value
-  if (!width || !height || !viewerRef.value) return
+  const viewer = viewerRef.value
+  if (!width || !height || !viewer) return
   let scale: number
   let scaleY: number
-  if (fill) {
-    scale = window.innerWidth / width
-    scaleY = window.innerHeight / height
-  } else {
-    scale = Math.min(viewerRef.value.clientWidth / width, viewerRef.value.clientHeight / height)
-    scaleY = scale
+  switch (fitMode.value) {
+    case AJ_DASHBOARD_FIT_MODE.FILL:
+      scale = window.innerWidth / width
+      scaleY = window.innerHeight / height
+      break
+    case AJ_DASHBOARD_FIT_MODE.WIDTH:
+      scale = viewer.clientWidth / width
+      scaleY = scale
+      break
+    case AJ_DASHBOARD_FIT_MODE.HEIGHT:
+      scale = viewer.clientHeight / height
+      scaleY = scale
+      break
+    default:
+      scale = Math.min(viewer.clientWidth / width, viewer.clientHeight / height)
+      scaleY = scale
   }
   bigScreenStyle.value.transform = 'scale(' + scale + ',' + scaleY + ')'
   wrapStyle.value = { width: width * scale + 'px', height: height * scaleY + 'px' }
+  if (
+    settle &&
+    (fitMode.value === AJ_DASHBOARD_FIT_MODE.WIDTH ||
+      fitMode.value === AJ_DASHBOARD_FIT_MODE.HEIGHT)
+  ) {
+    requestAnimationFrame(() => setScale(false))
+  }
 }
+
+// 同一页面改了查询参数 ajDashboardFit（不重建页面）：按新的适配方式重新缩放
+watch(fitMode, () => nextTick(() => setScale()))
 
 // 匿名分享：取数前切到令牌接口
 if (props.shareToken) {
@@ -225,6 +280,7 @@ watch(getReportCode, (reportCode) => {
   refreshTimer = null
   dashboard.value = {}
   widgets.value = []
+  entrancePending = true
   resetLinkage()
   if (!reportCode) {
     dashboardRequest = null
@@ -236,9 +292,9 @@ watch(getReportCode, (reportCode) => {
 onBeforeUnmount(() => {
   dashboardRequest = null // 卸载前发出的取数返回后，不再渲染、不再安排定时刷新
   window.removeEventListener('resize', onWindowResize)
-  if (resizeTimer) clearTimeout(resizeTimer)
+  if (resizeFrame !== null) cancelAnimationFrame(resizeFrame)
   if (refreshTimer) clearTimeout(refreshTimer)
-  resizeTimer = null
+  resizeFrame = null
   refreshTimer = null
   if (props.shareToken) {
     clearShareAccessToken()

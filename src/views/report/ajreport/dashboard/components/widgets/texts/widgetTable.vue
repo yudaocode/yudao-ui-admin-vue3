@@ -27,7 +27,8 @@
             </div>
           </div>
         </template>
-        <!--数据（上循环、连续平滑滚动时末尾追加前 vis 行的副本，下循环时开头加上最后 vis 行的副本，用于无缝滚动）-->
+        <!--数据（上循环、连续平滑滚动时末尾追加前 vis 行的副本，下循环时开头加上最后 vis 行的副本，用于无缝滚动；
+            平滑滚动「不足一屏也滚动」时按行循环补足一屏再加副本）-->
         <template #default>
           <li
             v-for="(row, rowIdx) in rollList"
@@ -575,6 +576,11 @@ const screenWidth = ref(window.innerWidth)
 const rollList = computed(() => {
   const rows = displayRows.value
   const vis = Number(rollVis.value) || 1
+  // 连续平滑滚动、行数不足一屏且开启「不足一屏也滚动」：第 count 个起依次是第 0、1、2… 行的副本（按行循环），
+  // 共 count + vis 个，滚到第 count 个时画面与开头相同，滚动列表在这里接回开头；副本保留原行的序号，奇偶背景一致
+  if (isFillShort()) {
+    return Array.from({ length: rows.length + vis }, (_, i) => rows[i % rows.length])
+  }
   // 上循环、连续平滑滚动：末尾追加前 vis 行的副本
   if ((options.effect === 'topLoop' || options.effect === 'smooth') && rows.length > vis) {
     return rows.concat(rows.slice(0, vis))
@@ -680,6 +686,9 @@ const handlerRollFn = () => {
   options.delayTime = rollSet.delayTime
   options.scroll = rollSet.scroll
   options.speed = rollSet.smoothSpeed
+  // 旧大屏没有这两项：悬停暂停按开启（同原来），不足一屏按不滚动（同原来）
+  options.pauseOnHover = rollSet.rollPauseOnHover !== false
+  options.fillShort = !!rollSet.rollFillShort
   hackResetFun()
 }
 
@@ -760,9 +769,18 @@ function setOptionsData(e?, paramsConfig?) {
   }
 }
 
-/** 表体是否在自动滚动：开启滚动且行数多于可视行数 */
+/** 连续平滑滚动、开启「不足一屏也滚动」且有行、行数不超过可视行数：按行循环补足后滚动（与 RollList 的 fillShort 一致） */
+const isFillShort = () =>
+  !!optionsSetUp.value.isRoll &&
+  options.effect === 'smooth' &&
+  !!options.fillShort &&
+  displayRows.value.length > 0 &&
+  displayRows.value.length <= (Number(rollVis.value) || 1)
+
+/** 表体是否在自动滚动：开启滚动且行数多于可视行数，或平滑滚动补足一屏 */
 const isRolling = () =>
-  !!optionsSetUp.value.isRoll && displayRows.value.length > (Number(rollVis.value) || 1)
+  (!!optionsSetUp.value.isRoll && displayRows.value.length > (Number(rollVis.value) || 1)) ||
+  isFillShort()
 
 const initData = () => {
   collapsedKeys.value = new Set()

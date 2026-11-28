@@ -35,6 +35,22 @@
               <el-input v-model="formData.description" placeholder="请输入数据集描述" />
             </el-form-item>
           </el-col>
+          <el-col v-if="isSql" :span="8">
+            <el-form-item label="结果缓存" prop="cacheTime">
+              <el-input-number
+                v-model="formData.cacheTime"
+                :min="0"
+                :max="AJ_DATA_SET_CACHE_TIME_MAX"
+                :step="30"
+                controls-position="right"
+                class="!w-140px"
+              />
+              <span class="ml-6px text-[var(--el-text-color-secondary)]">秒</span>
+              <el-tooltip placement="top" :content="CACHE_TIME_TIP">
+                <Icon icon="ep:question-filled" class="ml-4px cursor-help" />
+              </el-tooltip>
+            </el-form-item>
+          </el-col>
           <el-col :span="8">
             <el-form-item label="状态" prop="status">
               <el-radio-group v-model="formData.status">
@@ -79,6 +95,19 @@
                 <el-button link type="primary">查看示例</el-button>
               </template>
               <pre class="m-0 whitespace-pre text-12px leading-18px">{{ DYNAMIC_SQL_EXAMPLE }}</pre>
+            </el-popover>
+          </div>
+          <!-- MyBatis 动态标签（兼容 AJ-Report Pro 模板）：只有关系型数据库（JDBC）数据源支持 -->
+          <div
+            v-if="sourceFamily === AJ_DATA_SOURCE_FAMILY.JDBC"
+            class="text-12px leading-18px text-[var(--el-text-color-secondary)]"
+          >
+            {{ MYBATIS_SQL_TIP }}
+            <el-popover placement="top-start" :width="560" trigger="click">
+              <template #reference>
+                <el-button link type="primary">查看 Pro 模板示例</el-button>
+              </template>
+              <pre class="m-0 whitespace-pre text-12px leading-18px">{{ MYBATIS_SQL_EXAMPLE }}</pre>
             </el-popover>
           </div>
         </el-form-item>
@@ -146,6 +175,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import {
   AJ_CODE_PATTERN,
+  AJ_DATA_SET_CACHE_TIME_MAX,
   AJ_DATA_SET_TYPE,
   AJ_DATA_SOURCE_FAMILY,
   AJ_HTTP_DATA_SOURCE_TYPES,
@@ -154,6 +184,7 @@ import {
   AJ_MONGODB_DATA_SOURCE_TYPES,
   AJ_MONGODB_QUERY_EXAMPLE,
   AJ_PAGE_PARAM_NAMES,
+  AJ_PRO_LOGIN_PARAM_HINTS,
   AJ_REDIS_DATA_SOURCE_TYPES,
   AJ_REDIS_QUERY_EXAMPLE,
   type AjDataSourceFamily
@@ -249,6 +280,7 @@ const createFormData = () => ({
   sourceCode: '',
   query: '',
   status: CommonStatusEnum.ENABLE,
+  cacheTime: 0,
   version: undefined as number | undefined,
   http: createHttpConfig()
 })
@@ -290,7 +322,8 @@ const sqlEditorTip = computed(() => {
   if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.JDBC) {
     return (
       '输入 $ 插入参数：普通参数按值绑定；类型为 sql 的参数由校验脚本返回 SQL 片段，需脚本权限配置；' +
-      "登录用户变量 ${loginUserId}、'${loginUsername}'、in (${loginRoleCodes}) 由服务端写入"
+      "登录用户变量 ${loginUserId}、'${loginUsername}'、in (${loginRoleCodes}) 由服务端写入；" +
+      'AJ-Report Pro 的 ajReportUserId、ajReportUsername、ajReportNickName、ajReportRoles 同样可用'
     )
   }
   if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.MONGODB) {
@@ -349,6 +382,32 @@ where 1 = 1
   )
 --#end`
 
+/** 关系型数据库数据源的 MyBatis 动态标签说明（后端 AjSqlXmlTemplate，兼容 AJ-Report Pro 模板） */
+const MYBATIS_SQL_TIP =
+  'MyBatis 标签（兼容 AJ-Report Pro 模板）：含 <if>、<where>、<trim>、<choose>、<foreach>、<bind> 或 #{参数} 时按标签展开；' +
+  'test 只支持参数、字面量、比较、and/or/not 与 size()、length()、isEmpty()、trim()，不能调用其他方法或类；' +
+  '#{参数} 只写参数名或 参数名.属性，原样绑定；不支持 jdbcType、typeHandler 等参数映射选项，逗号后的写法不生效；' +
+  '${参数} 仍按上面的规则绑定，值都不会拼进 SQL；小于号可直接写，也可写 &lt;'
+
+/** MyBatis 动态标签示例：可选条件、空列表不过滤、Pro 登录用户变量（合成的表名、字段名） */
+const MYBATIS_SQL_EXAMPLE = `select id, status, amount from t_order
+<where>
+  <if test="status != null and status != ''">and status = #{status}</if>
+  <if test="minAmount != null">and amount >= #{minAmount}</if>
+  <if test="ids != null and ids.size() > 0">
+    and id in <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+  </if>
+  <choose>
+    <when test="mine == 'yes'">and owner = #{ajReportUsername}</when>
+    <otherwise>and amount > 0</otherwise>
+  </choose>
+</where>`
+
+/** 结果缓存说明，同后端 AjDataSetServiceImpl#buildResultCacheKey */
+const CACHE_TIME_TIP =
+  '0 为不缓存。只对关系型数据库数据源、不含 JS/Groovy 脚本的数据集，在后台登录用户取数时生效；' +
+  '按租户、登录用户与角色、参数、分页分别缓存，修改数据集或数据源后失效。测试预览、匿名分享不走缓存'
+
 /** 数据源类型未知时的参数写法说明：不按某一种执行方式下结论 */
 const GENERIC_PARAM_USAGE = {
   value: '关系型数据库数据源按值绑定（?）；HTTP 类数据源（如 Elasticsearch SQL）按文本替换',
@@ -383,7 +442,9 @@ const sqlParamHints = computed<SqlParamHint[]>(() => {
               : GENERIC_PARAM_USAGE[kind]
       }
     })
-  return family === AJ_DATA_SOURCE_FAMILY.JDBC ? [...hints, ...AJ_LOGIN_PARAM_HINTS] : hints
+  return family === AJ_DATA_SOURCE_FAMILY.JDBC
+    ? [...hints, ...AJ_LOGIN_PARAM_HINTS, ...AJ_PRO_LOGIN_PARAM_HINTS]
+    : hints
 })
 
 /** 请求头：标准 JSON 须是对象；不是标准 JSON 但形如 {…} 的（AJ 宽松写法、参数占位符）放行，由后端替换参数后按 AJ 解析 */
@@ -483,6 +544,7 @@ const fillForm = (data: DataSetApi.AjDataSetVO) => {
     ...data,
     description: data.description ?? '',
     sourceCode: data.sourceCode ?? '',
+    cacheTime: data.cacheTime ?? 0,
     query: isHttp ? '' : (data.query ?? ''),
     http
   }

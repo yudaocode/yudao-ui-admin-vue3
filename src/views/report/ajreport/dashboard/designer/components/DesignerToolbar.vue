@@ -1,7 +1,8 @@
 <!--
-  大屏设计器的顶部按钮区：保存、预览、撤销、恢复、吸附对齐开关、缩放、导入、导出。
+  大屏设计器的顶部按钮区：保存、预览、撤销、恢复、操作历史、吸附对齐开关、快捷键帮助、缩放、导入、导出。
   按钮区的静态布局写在根元素的 UnoCSS 类上；按钮的悬停、禁用状态、箭头旋转和导出下拉菜单由 components/styles/designer.scss 的
   .top-button .btn、.nav 规则提供，这些类名和 DOM 结构要与之对应。
+  预览下拉的适配方式选项来自 AJ_DASHBOARD_FIT_OPTIONS（与大屏设置「适配方式」一致）。
   按钮只往外发事件，由 index.vue 处理；导入仍是 el-upload 的 http-request，由 index.vue 传入 usePersist 的 handleUpload，
   导入结束后它通过暴露的 clearImportFiles 清空已选文件。
 -->
@@ -12,11 +13,16 @@
         <i class="iconfont iconsave"></i>
       </el-tooltip>
     </span>
-    <!-- 预览：点图标按等比预览；下拉可选铺满预览（查看页带 ajDashboardFit=fill，不保存） -->
+    <!-- 预览：点图标按已保存的大屏设置「适配方式」预览；下拉可临时换一种适配方式（查看页带 ajDashboardFit，不保存） -->
     <span class="btn">
       <ul class="nav">
         <li>
-          <el-tooltip class="item" effect="dark" content="预览" placement="bottom">
+          <el-tooltip
+            class="item"
+            effect="dark"
+            content="预览（按大屏设置的适配方式）"
+            placement="bottom"
+          >
             <i class="iconfont iconyulan" @click="$emit('preview')"></i>
           </el-tooltip>
           <Icon class="btn-arrow-icon" icon="ep:arrow-down" :size="10" />
@@ -25,20 +31,20 @@
               <el-tooltip
                 class="item"
                 effect="dark"
-                content="等比缩放，完整显示在一屏内"
+                content="按已保存的大屏设置「适配方式」"
                 placement="right"
               >
-                <div @click="$emit('preview')">等比预览</div>
+                <div @click="$emit('preview')">按设置预览</div>
               </el-tooltip>
             </li>
-            <li>
+            <li v-for="option in AJ_DASHBOARD_FIT_OPTIONS" :key="option.code">
               <el-tooltip
                 class="item"
                 effect="dark"
-                content="宽、高分别铺满窗口，可能拉伸"
+                :content="option.tip + '（只本次预览，不保存）'"
                 placement="right"
               >
-                <div @click="$emit('preview', true)">铺满预览</div>
+                <div @click="$emit('preview', option.code)">{{ option.name }}预览</div>
               </el-tooltip>
             </li>
           </ul>
@@ -57,6 +63,18 @@
         <i class="iconfont iconhuifubeifen"></i>
       </el-tooltip>
     </span>
+
+    <!-- 操作历史：点开时由设计器刷新列表（history-open），点某一步跳过去（history-jump） -->
+    <el-popover trigger="click" placement="bottom-start" :width="300" @show="$emit('history-open')">
+      <template #reference>
+        <button type="button" class="btn bg-transparent" aria-label="操作历史">
+          <el-tooltip class="item" effect="dark" content="操作历史" placement="bottom">
+            <Icon icon="ep:clock" :size="16" />
+          </el-tooltip>
+        </button>
+      </template>
+      <HistoryPanel :items="historyItems" @jump="(index) => $emit('history-jump', index)" />
+    </el-popover>
 
     <!-- 吸附对齐：默认关闭，开启后图标高亮；原生按钮，可键盘操作，aria-pressed 表示开关状态 -->
     <button
@@ -78,6 +96,17 @@
         placement="bottom"
       >
         <Icon icon="ep:magnet" :size="16" />
+      </el-tooltip>
+    </button>
+
+    <button
+      type="button"
+      class="btn bg-transparent"
+      aria-label="快捷键"
+      @click="$emit('shortcut-help')"
+    >
+      <el-tooltip class="item" effect="dark" content="快捷键（?）" placement="bottom">
+        <Icon icon="ep:help" :size="16" />
       </el-tooltip>
     </button>
 
@@ -187,7 +216,12 @@
 <script lang="ts" setup>
 import type { UploadInstance, UploadRequestOptions } from 'element-plus'
 import { checkPermi } from '@/utils/permission'
-import { AJ_DASHBOARD_EXPORT_TYPE } from '@/views/report/ajreport/utils/constants'
+import HistoryPanel from './HistoryPanel.vue'
+import type { HistoryItem } from '../utils/revoke'
+import {
+  AJ_DASHBOARD_EXPORT_TYPE,
+  AJ_DASHBOARD_FIT_OPTIONS
+} from '@/views/report/ajreport/utils/constants'
 
 defineOptions({ name: 'AjDesignerToolbar' })
 
@@ -216,9 +250,25 @@ defineProps({
   snapEnabled: {
     type: Boolean,
     default: false
+  },
+  // 操作历史列表（utils/revoke.ts 的 list），打开面板时由设计器刷新
+  historyItems: {
+    type: Array as PropType<HistoryItem[]>,
+    default: () => []
   }
 })
-defineEmits(['save', 'preview', 'undo', 'redo', 'toggle-snap', 'set-size', 'export'])
+defineEmits([
+  'save',
+  'preview',
+  'undo',
+  'redo',
+  'toggle-snap',
+  'set-size',
+  'export',
+  'history-open',
+  'history-jump',
+  'shortcut-help'
+])
 
 const uploadRef = ref<UploadInstance>()
 const { STATIC, DYNAMIC, WITH_DATA_SET } = AJ_DASHBOARD_EXPORT_TYPE // 导出方式，即接口参数 showDataSet

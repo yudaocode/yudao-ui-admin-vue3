@@ -122,6 +122,51 @@ const dictData: Record<string, DictItem[]> = {
     { id: "path", text: "路径（/ 分隔各级）", extend: null },
     { id: "value", text: "数值", extend: null },
   ],
+  // 统计图族：本项目补充，源字典没有；用途名与静态数据的键一致（见 core/charts/statChartData.ts）
+  WATERFALL_PROPERTIES: [
+    { id: "name", text: "名称", extend: null },
+    { id: "value", text: "数值（期初为余额，其余为增减）", extend: null },
+    { id: "type", text: "类型（期初 / 合计，可不选）", extend: null },
+  ],
+  GRAPH_PROPERTIES: [
+    { id: "source", text: "源节点", extend: null },
+    { id: "target", text: "目标节点（空为孤立节点）", extend: null },
+    { id: "value", text: "连线权重", extend: null },
+    { id: "category", text: "源节点分类", extend: null },
+  ],
+  BOXPLOT_PROPERTIES: [
+    { id: "name", text: "分类", extend: null },
+    { id: "value", text: "样本值（按样本计算四分位）", extend: null },
+    { id: "min", text: "最小值", extend: null },
+    { id: "q1", text: "下四分位 Q1", extend: null },
+    { id: "median", text: "中位数", extend: null },
+    { id: "q3", text: "上四分位 Q3", extend: null },
+    { id: "max", text: "最大值", extend: null },
+  ],
+  CANDLESTICK_PROPERTIES: [
+    { id: "name", text: "日期", extend: null },
+    { id: "open", text: "开盘", extend: null },
+    { id: "close", text: "收盘", extend: null },
+    { id: "low", text: "最低", extend: null },
+    { id: "high", text: "最高", extend: null },
+  ],
+  CALENDAR_HEATMAP_PROPERTIES: [
+    { id: "date", text: "日期", extend: null },
+    { id: "value", text: "数值", extend: null },
+  ],
+  PARALLEL_PROPERTIES: [
+    { id: "name", text: "折线名称", extend: null },
+    { id: "axis", text: "坐标轴（可多选，按字段顺序）", extend: null },
+  ],
+  THEME_RIVER_PROPERTIES: [
+    { id: "date", text: "日期", extend: null },
+    { id: "value", text: "数值", extend: null },
+    { id: "name", text: "主题", extend: null },
+  ],
+  POLAR_BAR_PROPERTIES: [
+    { id: "name", text: "名称", extend: null },
+    { id: "value", text: "数值", extend: null },
+  ],
   NOTIFICATION_PROPERTIES: [
     { id: "title", text: "标题", extend: null },
     { id: "message", text: "内容", extend: null },
