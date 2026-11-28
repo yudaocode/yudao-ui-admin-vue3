@@ -53,13 +53,13 @@
           <div class="min-w-0 flex-1">
             <!-- 标题：只有 http(s) 地址才可点击 -->
             <component
-              :is="isHttpUrl(page.url) ? 'a' : 'span'"
-              :href="isHttpUrl(page.url) ? page.url!.trim() : undefined"
+              :is="getWebPageHref(page) ? 'a' : 'span'"
+              :href="getWebPageHref(page)"
               target="_blank"
               rel="noopener noreferrer"
               class="line-clamp-2 break-words text-13px font-500 leading-20px no-underline"
               :class="
-                isHttpUrl(page.url)
+                getWebPageHref(page)
                   ? 'text-[var(--el-color-primary)] hover:underline'
                   : 'text-[var(--el-text-color-primary)]'
               "
@@ -150,11 +150,26 @@
 </template>
 
 <script setup lang="ts">
-import type { AiSessionMessageItem } from '../types'
-import { getKnowledgeGroups, getKnowledgeLabel, getUniqueWebPages, isHttpUrl } from '../sources'
-import type { SessionSourceType } from '../sources'
+import { isUrl } from '@/utils/is'
+import type { SessionMessageChunk, SessionMessageWebPage } from '@/api/ai/session/message'
+import { getSessionKnowledgeLabel, getSessionWebPages } from '@/views/ai/utils/utils'
+import type { AiSessionMessageItem, SessionSourceType } from '../types'
 
 defineOptions({ name: 'AiSessionMessageSources' })
+
+/** 知识引用的文档 */
+interface SourceDocument {
+  key: string // 分组标识
+  name?: string // 文档名称
+  chunks: SessionMessageChunk[] // 命中的分段，保持原顺序
+}
+
+/** 知识引用的知识库 */
+interface SourceKnowledge {
+  key: string // 分组标识
+  id?: number // 知识库编号，老记录可能为空
+  documents: SourceDocument[] // 引用的文档
+}
 
 const props = defineProps<{
   message?: AiSessionMessageItem // 查看来源的消息，为空时不展示
@@ -167,14 +182,44 @@ const emit = defineEmits<{
 }>()
 
 const rootRef = ref<HTMLElement>() // 来源栏
-const webPages = computed(() => getUniqueWebPages(props.message?.webSearchPages)) // 去重后的网页
-const knowledgeGroups = computed(() => getKnowledgeGroups(props.message?.chunks)) // 知识引用分组
+const webPages = computed(() => getSessionWebPages(props.message?.webSearchPages)) // 去重后的网页
 const chunkCount = computed(() => props.message?.chunks?.length || 0) // 知识引用条数
 // 标签文案：与消息下方的来源入口同一口径
 const webLabel = computed(() =>
   webPages.value.length > 0 ? `${webPages.value.length} 个网页` : ''
 )
-const knowledgeLabel = computed(() => getKnowledgeLabel(props.message?.chunks))
+const knowledgeLabel = computed(() => getSessionKnowledgeLabel(props.message?.chunks))
+
+/** 网页的可点击地址：只有 http(s) 地址才生成链接 */
+const getWebPageHref = (page: SessionMessageWebPage) => {
+  const url = (page.url || '').trim()
+  return isUrl(url) ? url : undefined
+}
+
+/** 知识引用分组：按知识库、文档聚合；缺知识库编号的引用归入同一组，缺文档编号时按文档名称聚合 */
+const knowledgeGroups = computed(() => {
+  const knowledgeMap = new Map<string, SourceKnowledge>()
+  const documentMap = new Map<string, SourceDocument>()
+  ;(props.message?.chunks || []).forEach((chunk) => {
+    const knowledgeKey = chunk.knowledgeId == null ? 'none' : `id:${chunk.knowledgeId}`
+    let knowledge = knowledgeMap.get(knowledgeKey)
+    if (!knowledge) {
+      knowledge = { key: knowledgeKey, id: chunk.knowledgeId ?? undefined, documents: [] }
+      knowledgeMap.set(knowledgeKey, knowledge)
+    }
+    const documentKey =
+      knowledgeKey +
+      (chunk.documentId == null ? `|name:${chunk.documentName || ''}` : `|id:${chunk.documentId}`)
+    let doc = documentMap.get(documentKey)
+    if (!doc) {
+      doc = { key: documentKey, name: chunk.documentName, chunks: [] }
+      documentMap.set(documentKey, doc)
+      knowledge.documents.push(doc)
+    }
+    doc.chunks.push(chunk)
+  })
+  return [...knowledgeMap.values()]
+})
 
 /** 实际展示的来源类型：所选类型没有数据时，展示另一类 */
 const activeType = computed<SessionSourceType>(() => {

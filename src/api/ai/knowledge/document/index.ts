@@ -99,13 +99,24 @@ export interface KnowledgeDocumentImportPreviewItem {
   matchedDocumentId?: number
   matchedDocumentName?: string
   parseError?: string
+  dedupStrategy?: number // 本次预览实际使用的去重策略，提交时作为 expectedDedupStrategy 带回
+  dedupAction?: number // 本次预览实际使用的冲突动作，提交时作为 expectedDedupAction 带回
   message: string
+}
+
+// 批量导入的单个文件结果；changed 为 true 表示与导入预览时的预期不一致，该文件未导入，需重新预览确认
+export interface KnowledgeDocumentCreateListItem {
+  name: string
+  result: number
+  documentId?: number
+  message: string
+  changed?: boolean
 }
 
 // 批量导入结果
 export interface KnowledgeDocumentCreateListResp {
   ids: number[]
-  items: { name: string; result: number; documentId?: number; message: string }[]
+  items: KnowledgeDocumentCreateListItem[]
 }
 
 // AI 知识库文档 API
@@ -144,7 +155,7 @@ export const KnowledgeDocumentApi = {
     return await request.post({ url: `/ai/knowledge/document/import-preview`, data })
   },
 
-  // 新增知识库文档（多个，本地文件或远程链接）
+  // 新增知识库文档（多个，本地文件或远程链接）；带上导入预览的预期（expectedXxx）时，提交会核对
   createKnowledgeDocumentList: async (data: any): Promise<KnowledgeDocumentCreateListResp> => {
     return await request.post({ url: `/ai/knowledge/document/create-list`, data })
   },

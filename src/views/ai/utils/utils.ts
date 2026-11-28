@@ -13,7 +13,11 @@ import {
 } from '@/views/ai/utils/constants'
 import { ModelReasoningConfigVO } from '@/api/ai/model'
 import { Mcp } from '@/api/ai/mcp'
-import type { SessionMessage } from '@/api/ai/session/message'
+import type {
+  SessionMessage,
+  SessionMessageChunk,
+  SessionMessageWebPage
+} from '@/api/ai/session/message'
 
 /**  判断字符串是否包含中文  */
 export const hasChinese = (str: string) => {
@@ -84,3 +88,31 @@ export const getSessionMessageText = (message: Pick<SessionMessage, 'parts'>): s
     .filter((part) => part.type === AiSessionMessagePartTypeEnum.TEXT)
     .map((part) => part.text)
     .join('')
+
+/** 获得会话消息去重后的网页：按非空链接去重，保留首次出现的；没有链接但有标题或摘要的结果逐条保留 */
+export const getSessionWebPages = (pages?: SessionMessageWebPage[]) => {
+  const urls = new Set<string>()
+  return (pages || []).filter((page) => {
+    const url = (page.url || '').trim()
+    if (!url) {
+      return !!(page.title || page.name || page.summary || page.snippet)
+    }
+    if (urls.has(url)) {
+      return false
+    }
+    urls.add(url)
+    return true
+  })
+}
+
+/** 获得会话消息的知识引用文案：全部带知识库编号时按知识库计数，否则按引用条数计数；没有引用时为空 */
+export const getSessionKnowledgeLabel = (chunks?: SessionMessageChunk[]) => {
+  const list = chunks || []
+  if (list.length === 0) {
+    return ''
+  }
+  if (list.some((chunk) => chunk.knowledgeId == null)) {
+    return `${list.length} 条知识引用`
+  }
+  return `${new Set(list.map((chunk) => chunk.knowledgeId)).size} 个知识库`
+}

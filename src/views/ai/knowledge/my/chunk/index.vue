@@ -53,9 +53,9 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="序号" align="center" width="80">
+      <el-table-column label="文档内序号" align="center" width="100">
         <template #default="scope">
-          {{ (queryParams.pageNo - 1) * queryParams.pageSize + scope.$index + 1 }}
+          {{ scope.row.sort != null ? `#${scope.row.sort}` : '-' }}
         </template>
       </el-table-column>
       <el-table-column label="来源" align="center" width="100">

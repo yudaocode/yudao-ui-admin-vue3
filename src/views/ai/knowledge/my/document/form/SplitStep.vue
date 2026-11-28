@@ -184,6 +184,19 @@
 
   <!-- 导入预览：重复文件处理 -->
   <Dialog title="导入预览 · 重复文件" v-model="previewVisible" width="760px">
+    <el-alert
+      v-if="previewChanged"
+      class="!mb-12px"
+      type="warning"
+      :closable="false"
+      show-icon
+      title="提交时发现以下文件的判重结果或知识库的去重设置已变化，这些文件尚未导入。请按最新结果重新确认。"
+      :description="
+        modelData.documentIds?.length
+          ? `其余文件已按原结果处理，其中 ${modelData.documentIds.length} 个已导入，不会重复提交。`
+          : undefined
+      "
+    />
     <div class="mb-12px text-13px text-[var(--el-text-color-regular)]">
       当前去重设置：{{ dedupSummary }}。每个文件的处理由知识库的冲突动作决定，如需调整请到“知识库 ›
       基本信息 › 文档上传／排重”修改。
@@ -198,7 +211,7 @@
         {{ KnowledgeImportResultOptions[Number(key)]?.label }} {{ count }}
       </el-tag>
     </div>
-    <el-table :data="previewList" :show-overflow-tooltip="true">
+    <el-table :data="previewList">
       <el-table-column label="文件" prop="name" min-width="200" />
       <el-table-column label="处理结果" width="130">
         <template #default="scope">
@@ -224,6 +237,9 @@
       <el-button v-else type="primary" :loading="submitLoading" @click="doCreate"
         >确认提交</el-button
       >
+      <el-button v-if="previewChanged && modelData.importItems?.length" @click="skipChanged">
+        不导入这些文件，查看已处理结果
+      </el-button>
       <el-button @click="previewVisible = false">取 消</el-button>
     </template>
   </Dialog>
@@ -278,7 +294,8 @@ const submitLoading = ref(false) // 提交按钮加载状态
 const ruleFormRef = ref()
 const chatModelList = ref<ModelVO[]>([]) // 智能分段模型
 const previewVisible = ref(false) // 导入预览弹窗
-const previewList = ref<KnowledgeDocumentImportPreviewItem[]>([])
+const previewList = ref<KnowledgeDocumentImportPreviewItem[]>([]) // 最近一次导入预览的结果，与 modelData.list 顺序一一对应
+const previewChanged = ref(false) // 是否因提交时结果变化而重新预览
 
 const ruleRules = {
   chunkMaxTokens: [{ required: true, message: '请输入 Token 上限', trigger: 'change' }],
@@ -316,9 +333,17 @@ const parseSummary = computed(() => {
   return parts.join(' · ')
 })
 const dedupSummary = computed(() => {
+  // 以本次预览实际使用的设置为准（进入页面后设置可能被修改）
   const config = props.knowledge?.dedupConfig
-  const strategy = getDictLabel(DICT_TYPE.AI_KNOWLEDGE_DEDUP_STRATEGY, config?.strategy)
-  const action = getDictLabel(DICT_TYPE.AI_KNOWLEDGE_DEDUP_ACTION, config?.action)
+  const preview = previewList.value[0]
+  const strategy = getDictLabel(
+    DICT_TYPE.AI_KNOWLEDGE_DEDUP_STRATEGY,
+    preview?.dedupStrategy ?? config?.strategy
+  )
+  const action = getDictLabel(
+    DICT_TYPE.AI_KNOWLEDGE_DEDUP_ACTION,
+    preview?.dedupAction ?? config?.action
+  )
   return `${strategy || '按内容'} + ${action || '拒绝'}`
 })
 const previewCounts = computed(() => {
@@ -455,24 +480,78 @@ const getImportList = () =>
     fileSize
   }))
 
-/** 提交新增：重复文件处理在后端提交时会再复查一次 */
+/** 导入预览：结果与 modelData.list 顺序一一对应，提交时作为预期带回 */
+const loadPreview = async () => {
+  const preview = await KnowledgeDocumentApi.previewKnowledgeDocumentImport({
+    knowledgeId: modelData.value.knowledgeId,
+    list: getImportList()
+  })
+  previewList.value = preview || []
+}
+
+/**
+ * 提交新增：带上本次预览展示的去重设置、每个文件的处理结果与命中的旧文档，后端在提交时复查并核对
+ *
+ * 与预览不一致的文件（changed）不会导入：其余文件的结果先记下，只对变化的文件重新预览，由用户再次确认
+ */
 const doCreate = async () => {
   submitLoading.value = true
   try {
     const resp = await KnowledgeDocumentApi.createKnowledgeDocumentList({
       knowledgeId: modelData.value.knowledgeId,
       ...getRule(),
-      list: getImportList()
+      expectedDedupStrategy: previewList.value[0]?.dedupStrategy,
+      expectedDedupAction: previewList.value[0]?.dedupAction,
+      list: getImportList().map((item: any, index: number) => ({
+        ...item,
+        expectedResult: previewList.value[index]?.result,
+        expectedMatchedDocumentId: previewList.value[index]?.matchedDocumentId
+      }))
     })
-    modelData.value.documentIds = resp?.ids || []
-    modelData.value.importItems = resp?.items || []
-    previewVisible.value = false
-    goNext()
+    // 1. 记下已有定论的文件：已导入的不会再次提交
+    const items = resp?.items || []
+    modelData.value.documentIds = [...(modelData.value.documentIds || []), ...(resp?.ids || [])]
+    modelData.value.importItems = [
+      ...(modelData.value.importItems || []),
+      ...items.filter((item) => !item.changed)
+    ]
+    // 2. 没有变化：进入下一步
+    if (!items.some((item) => item.changed)) {
+      previewVisible.value = false
+      previewChanged.value = false
+      goNext()
+      return
+    }
+    // 3. 有变化：待导入列表只保留变化的文件，重新预览后回到导入预览弹窗确认
+    modelData.value.list = modelData.value.list.filter(
+      (_: any, index: number) => items[index]?.changed
+    )
+    if (!modelData.value.list.includes(currentFile.value)) {
+      currentFile.value = modelData.value.list[0]
+    }
+    await loadPreview()
+    previewChanged.value = true
+    previewVisible.value = true
   } catch (error: any) {
     console.error('保存失败:', modelData.value, error)
   } finally {
     submitLoading.value = false
   }
+}
+
+/** 放弃结果有变化的文件：不再导入它们，查看其余文件的处理结果 */
+const skipChanged = () => {
+  modelData.value.importItems = [
+    ...(modelData.value.importItems || []),
+    ...modelData.value.list.map((file: any) => ({
+      name: file.name,
+      result: KnowledgeImportResultEnum.CONFLICT,
+      message: '判重结果已变化，未重新确认，未导入'
+    }))
+  ]
+  previewVisible.value = false
+  previewChanged.value = false
+  goNext()
 }
 
 /** 移除被拒绝的重复文件（预览结果与提交列表顺序一一对应） */
@@ -517,11 +596,8 @@ const handleSave = async () => {
       return
     }
     // 新增场景：先按去重配置做导入预览
-    const preview = await KnowledgeDocumentApi.previewKnowledgeDocumentImport({
-      knowledgeId: modelData.value.knowledgeId,
-      list: getImportList()
-    })
-    previewList.value = preview || []
+    await loadPreview()
+    previewChanged.value = false
     if (previewList.value.some((item) => item.result !== KnowledgeImportResultEnum.IMPORT)) {
       previewVisible.value = true
       return
