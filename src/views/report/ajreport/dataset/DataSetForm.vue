@@ -321,7 +321,9 @@ const sqlEditorTip = computed(() => {
   if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.JDBC) {
     return (
       '输入 $ 插入参数：普通参数按值绑定；类型为 sql 的参数由校验脚本返回 SQL 片段，需脚本权限配置；' +
-      "登录用户变量 ${loginUserId}、'${loginUsername}'、'${loginNickname}'、in (${loginRoleCodes}) 由服务端写入"
+      "登录用户变量 ${loginUserId}、'${loginUsername}'、'${loginNickname}'、in (${loginRoleCodes}) 由服务端写入；" +
+      '标识字段（如超出 JS 安全整数的 BIGINT 编号）在 SQL 里转成文本取数：MySQL 用 CAST(id AS CHAR)，' +
+      'Oracle 用 CAST(id AS VARCHAR2(40))；测量、公式字段保持数据库数值'
     )
   }
   if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.MONGODB) {
