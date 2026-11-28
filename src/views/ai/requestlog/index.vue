@@ -115,7 +115,6 @@
   </ContentWrap>
 
   <!-- 统计：全部匹配筛选条件的记录 -->
-  <!-- DONE @AI：单独抽个组件？！（已抽为 RequestLogStatistics 组件，自行管理加载状态和请求序号） -->
   <RequestLogStatistics ref="statisticsRef" />
 
   <!-- 列表 -->
@@ -166,7 +165,7 @@
         :formatter="dateFormatter"
         width="180"
       />
-      <el-table-column label="操作" align="center" fixed="right" width="70">
+      <el-table-column label="操作" align="right" fixed="right" width="70">
         <template #default="scope">
           <el-button
             link

@@ -180,10 +180,19 @@
       <div v-show="activeTab === 'parse'">
         <el-form-item label="解析引擎" prop="parseConfig.engine">
           <template #label>
-            <Tooltip
-              message="独立服务的地址、超时等由部署配置管理，此处不可编辑。"
-              title="解析引擎"
-            />
+            <span>解析引擎</span>
+            <el-tooltip placement="top">
+              <template #content>
+                <div class="max-w-320px leading-20px">
+                  <div>Tika：直接读取文档正文，无需独立服务；PDF 内图片可由 PDFBox 提取。</div>
+                  <div>
+                    Docling：独立解析服务，可配置扫描页 OCR
+                    与表格结构识别；服务地址、超时等由部署配置管理，此处不可编辑。
+                  </div>
+                </div>
+              </template>
+              <Icon icon="ep:question-filled" class="relative top-1px ml-1px" />
+            </el-tooltip>
           </template>
           <el-radio-group v-model="formData.parseConfig!.engine">
             <el-radio-button
@@ -191,7 +200,7 @@
               :key="item.value"
               :value="item.value"
             >
-              {{ item.label }}
+              {{ item.value === KnowledgeParseEngineEnum.BUILTIN ? 'Tika' : item.label }}
             </el-radio-button>
           </el-radio-group>
         </el-form-item>
@@ -201,7 +210,7 @@
         <el-form-item label="图片文字识别" prop="parseConfig.imageOcrEnabled">
           <template #label>
             <Tooltip
-              message="对提取出的图片调用下方 OCR 模型识别文字，内置解析与 Docling 都适用"
+              message="对提取出的图片调用下方 OCR 模型识别文字，Tika 与 Docling 都适用"
               title="图片文字识别"
             />
           </template>

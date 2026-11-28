@@ -153,7 +153,8 @@
 import { isUrl } from '@/utils/is'
 import type { SessionMessageChunk, SessionMessageWebPage } from '@/api/ai/session/message'
 import { getSessionKnowledgeLabel, getSessionWebPages } from '@/views/ai/utils/utils'
-import type { AiSessionMessageItem, SessionSourceType } from '../types'
+import type { AiSessionMessageItem } from '@/views/ai/utils/utils'
+import type { SessionSourceType } from '../types'
 
 defineOptions({ name: 'AiSessionMessageSources' })
 

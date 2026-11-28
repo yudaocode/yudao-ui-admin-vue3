@@ -250,12 +250,13 @@ import {
   AiSessionStreamEventEnum
 } from '@/views/ai/utils/constants'
 import { getReasoningLevels, getSessionMessageText } from '@/views/ai/utils/utils'
+import type { AiSessionMessageItem } from '@/views/ai/utils/utils'
 import SessionList from '../SessionList.vue'
 import SessionMessageList from '../SessionMessageList.vue'
 import SessionMemoryDrawer from '../components/SessionMemoryDrawer.vue'
 import SessionMessageInput from '../components/SessionMessageInput.vue'
 import SessionMessageSources from '../components/SessionMessageSources.vue'
-import type { AiSessionMessageItem, SessionSourceType } from '../types'
+import type { SessionSourceType } from '../types'
 
 /** AI Agent 会话 */
 defineOptions({ name: 'AiSession' })

@@ -92,7 +92,11 @@
             />
           </el-select>
           <div v-if="smartEstimatedCalls !== undefined" class="w-full text-12px text-orange-500">
-            预计调用模型 {{ smartEstimatedCalls }} 次（当前文件）。调用按所选模型计费，点击“预览分段”或重新分段会再次调用。
+            预计调用模型
+            {{
+              smartEstimatedCalls
+            }}
+            次（当前文件）。调用按所选模型计费，点击“预览分段”或重新分段会再次调用。
           </div>
         </el-form-item>
         <el-form-item label="Token 上限" prop="chunkMaxTokens">
@@ -114,6 +118,9 @@
       <!-- 解析设置（只读） -->
       <div v-if="knowledge" class="rounded bg-gray-50 px-12px py-8px text-13px text-gray-600">
         解析设置（只读，来自知识库）：{{ parseSummary }}
+        <el-tooltip :content="parseEngineTip" placement="top">
+          <Icon icon="ep:question-filled" class="relative top-1px ml-2px" />
+        </el-tooltip>
       </div>
     </div>
 
@@ -321,7 +328,7 @@ const ruleRules = {
 /** 解析设置只读摘要：未配置的字段按默认值展示，与后端缺省一致 */
 const parseSummary = computed(() => {
   const config = { ...getDefaultParseConfig(), ...props.knowledge?.parseConfig }
-  const parts = [config.engine === KnowledgeParseEngineEnum.DOCLING ? 'Docling' : '内置解析']
+  const parts = [config.engine === KnowledgeParseEngineEnum.DOCLING ? 'Docling' : 'Tika']
   if (config.engine === KnowledgeParseEngineEnum.DOCLING) {
     parts.push(`扫描页 OCR ${config.ocrEnabled ? '开' : '关'}`)
     parts.push(`表格结构识别 ${config.tableStructureEnabled ? '开' : '关'}`)
@@ -332,6 +339,12 @@ const parseSummary = computed(() => {
   }
   return parts.join(' · ')
 })
+const parseEngineTip = computed(() =>
+  (props.knowledge?.parseConfig?.engine ?? getDefaultParseConfig().engine) ===
+  KnowledgeParseEngineEnum.DOCLING
+    ? 'Docling：独立解析服务，可配置扫描页 OCR 与表格结构识别'
+    : 'Tika：直接读取文档正文，无需独立服务；PDF 内图片可由 PDFBox 提取'
+)
 const dedupSummary = computed(() => {
   // 以本次预览实际使用的设置为准（进入页面后设置可能被修改）
   const config = props.knowledge?.dedupConfig

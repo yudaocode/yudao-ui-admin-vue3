@@ -1,4 +1,4 @@
-<!-- AI 会话的输入区：消息输入、思考档位、联网搜索、会话模型、附件、发送 / 停止 -->
+<!-- AI 会话的输入区：消息输入、会话模型、思考档位、联网搜索、附件、发送 / 停止 -->
 <template>
   <el-form
     class="session-input mx-auto max-w-760px flex flex-col border border-[var(--el-border-color)] rounded-16px border-solid bg-[var(--el-bg-color)] px-12px pb-8px pt-10px shadow-[0_2px_12px_rgb(0_0_0/5%)] transition-colors focus-within:border-[var(--el-color-primary-light-5)]"
@@ -17,6 +17,18 @@
     />
     <div class="mt-6px flex items-center gap-8px">
       <div class="min-w-0 flex flex-1 flex-wrap items-center gap-6px">
+        <!-- 会话模型：为空时使用 Agent 的默认模型 -->
+        <ModelSelect
+          :model-value="modelId"
+          :type="AiModelTypeEnum.CHAT"
+          clearable
+          size="small"
+          placeholder="Agent 默认模型"
+          aria-label="会话模型"
+          class="session-input__pill max-w-full !w-180px"
+          :disabled="disabled || streaming"
+          @update:model-value="(value?: number) => emit('update:modelId', value)"
+        />
         <!-- 思考档位：模型配置了思考时可选 -->
         <el-select
           v-if="reasoningLevels.length > 0"
@@ -56,18 +68,6 @@
             <Icon icon="ep:compass" :size="13" class="mr-4px" /> 智能搜索
           </el-button>
         </el-tooltip>
-        <!-- 会话模型：为空时使用 Agent 的默认模型 -->
-        <ModelSelect
-          :model-value="modelId"
-          :type="AiModelTypeEnum.CHAT"
-          clearable
-          size="small"
-          placeholder="Agent 默认模型"
-          aria-label="会话模型"
-          class="session-input__pill max-w-full !w-180px"
-          :disabled="disabled || streaming"
-          @update:model-value="(value?: number) => emit('update:modelId', value)"
-        />
       </div>
       <!-- 右侧：附件、发送 / 停止 -->
       <div class="flex flex-shrink-0 items-center gap-4px self-end">

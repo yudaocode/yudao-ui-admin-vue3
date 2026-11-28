@@ -38,7 +38,7 @@
             :closable="false"
             show-icon
             class="mb-8px"
-            title="Markdown 源文件原文（内置解析），不是 Docling 转换结果"
+            title="Markdown 源文件原文（Tika 读取），不是 Docling 转换结果"
           />
           <MarkdownView :content="markdown.mdContent" />
         </template>
@@ -59,8 +59,18 @@
             {{ summary.contentLength ?? '-' }}
           </el-descriptions-item>
           <el-descriptions-item label="Token 数">{{ summary.tokens ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="解析引擎">
+          <el-descriptions-item>
+            <template #label>
+              <Tooltip
+                title="解析引擎"
+                message="Tika 直接读取文档正文，无需独立服务，PDF 内图片可由 PDFBox 提取；Docling 为独立解析服务，可配置扫描页 OCR 与表格结构识别"
+              />
+            </template>
+            <el-tag v-if="summary.parseSnapshot?.engine === KnowledgeParseEngineEnum.BUILTIN">
+              Tika
+            </el-tag>
             <dict-tag
+              v-else
               :type="DICT_TYPE.AI_KNOWLEDGE_PARSE_ENGINE"
               :value="summary.parseSnapshot?.engine"
             />
@@ -90,6 +100,7 @@ import { DICT_TYPE } from '@/utils/dict'
 import { KnowledgeDocumentApi, KnowledgeDocumentPreviewVO } from '@/api/ai/knowledge/document'
 import { AiKnowledgeDocumentPreviewTypeEnum } from '@/views/ai/utils/constants'
 import { downloadByUrl } from '@/utils/filt'
+import { KnowledgeParseEngineEnum } from '../../constants'
 
 /** AI 知识库文档预览：原文、Markdown 和解析摘要 */
 defineOptions({ name: 'KnowledgeDocumentPreview' })

@@ -197,9 +197,10 @@ import {
   getSessionMessageText,
   getSessionWebPages
 } from '@/views/ai/utils/utils'
+import type { AiSessionMessageItem } from '@/views/ai/utils/utils'
 import SessionMessageParts from './components/SessionMessageParts.vue'
 import SessionMessageFiles from './components/SessionMessageFiles.vue'
-import type { AiSessionMessageItem, SessionSourceType } from './types'
+import type { SessionSourceType } from './types'
 
 defineOptions({ name: 'AiSessionMessageList' })
 

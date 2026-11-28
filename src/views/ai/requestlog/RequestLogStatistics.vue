@@ -59,22 +59,15 @@ defineOptions({ name: 'AiRequestLogStatistics' })
 
 const loading = ref(false) // 统计的加载中
 const statistics = ref<RequestLogStatisticsVO>() // 统计数据
-let statisticsRequestId = 0 // 统计请求序号：筛选快速切换时，只采用最后一次请求的结果
 
 /** 查询统计 */
 const getStatistics = async (params: any) => {
-  const requestId = ++statisticsRequestId
   loading.value = true
   statistics.value = undefined
   try {
-    const data = await RequestLogApi.getRequestLogStatistics(params)
-    if (requestId === statisticsRequestId) {
-      statistics.value = data
-    }
+    statistics.value = await RequestLogApi.getRequestLogStatistics(params)
   } finally {
-    if (requestId === statisticsRequestId) {
-      loading.value = false
-    }
+    loading.value = false
   }
 }
 
