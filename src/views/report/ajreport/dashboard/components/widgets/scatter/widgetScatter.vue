@@ -14,6 +14,7 @@
 
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
+import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'widgetScatter' })
@@ -123,7 +124,7 @@ function setOptionsX() {
     inverse: optionsSetup.reversalX,
     axisLabel: {
       show: true,
-      interval: optionsSetup.textInterval,
+      interval: axisLabelInterval(optionsSetup.textInterval),
       // 文字角度
       rotate: optionsSetup.textAngleX,
       textStyle: {
@@ -358,7 +359,7 @@ function staticDataFn(val) {
       : parseInt((optionsStyle.value.width / axis.length / optionsSetup.fontSizeX) as any)
   const axisLabel = {
     show: true,
-    interval: optionsSetup.textInterval,
+    interval: axisLabelInterval(optionsSetup.textInterval),
     // 文字角度
     rotate: optionsSetup.textAngleX,
     textStyle: {
@@ -460,7 +461,7 @@ function renderingFn(optionsSetup, val) {
       : parseInt((optionsStyle.value.width / xAxisDataLength / optionsSetup.fontSizeX) as any)
   const axisLabel = {
     show: true,
-    interval: optionsSetup.textInterval,
+    interval: axisLabelInterval(optionsSetup.textInterval),
     // 文字角度
     rotate: optionsSetup.textAngleX,
     textStyle: {

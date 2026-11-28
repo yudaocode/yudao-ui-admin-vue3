@@ -17,6 +17,7 @@ import {
   applyAxisLimit,
   axisLimit
 } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
+import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'WidgetBarLineSingleChart' })
@@ -159,7 +160,7 @@ function setOptionsX() {
     inverse: optionsSetup.reversalX,
     axisLabel: {
       show: optionsSetup.isShowAxisLabelX,
-      interval: optionsSetup.textIntervalX,
+      interval: axisLabelInterval(optionsSetup.textIntervalX),
       // 文字角度
       rotate: optionsSetup.textAngleX,
       textStyle: {
@@ -453,7 +454,7 @@ function staticDataFn(val) {
       : parseInt((optionsStyle.value.width / axis.length / optionsSetup.textFontSizeX) as any)
   const axisLabel = {
     show: optionsSetup.isShowAxisLabelX,
-    interval: optionsSetup.textIntervalX,
+    interval: axisLabelInterval(optionsSetup.textIntervalX),
     // 文字角度
     rotate: optionsSetup.textAngleX,
     textStyle: {
@@ -576,7 +577,7 @@ function renderingFn(val) {
       : parseInt((optionsStyle.value.width / xAxisDataLength / optionsSetup.textFontSizeX) as any)
   const axisLabel = {
     show: optionsSetup.isShowAxisLabelX,
-    interval: optionsSetup.textIntervalX,
+    interval: axisLabelInterval(optionsSetup.textIntervalX),
     // 文字角度
     rotate: optionsSetup.textAngleX,
     textStyle: {

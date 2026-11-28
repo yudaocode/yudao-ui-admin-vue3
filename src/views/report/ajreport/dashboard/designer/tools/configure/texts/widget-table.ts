@@ -44,6 +44,16 @@ export const widgetTable = {
               value: '5'
             },
             {
+              // 打开后不用上面的显示行数：按组件高度减去表头、分页条能完整放下的行数显示，拖动改高度时随之变化。
+              // 例外：开启分页且不开启滚动（手动翻页）时不生效，仍按「每页行数」显示当前页全部行，超出高度时在表格区内上下滚动
+              type: 'el-switch',
+              label: '行数随高度',
+              name: 'visFitHeight',
+              required: false,
+              placeholder: '',
+              value: false
+            },
+            {
               type: 'el-input-number',
               label: '行高',
               name: 'rowHeight',

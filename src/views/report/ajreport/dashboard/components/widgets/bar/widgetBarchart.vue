@@ -24,8 +24,10 @@
 import { Echart } from '@/components/Echart'
 import { applyAxisLimit } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
 import { applyYAxisLabelWidth } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelWidth'
+import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import ClickActionDialog from '@/views/report/ajreport/dashboard/components/core/linkage/ClickActionDialog.vue'
+import { hasValueColors, withValueColor } from './barValueColor'
 
 defineOptions({ name: 'WidgetBarchart' })
 
@@ -143,7 +145,7 @@ function setOptionsX() {
     inverse: optionsSetup.reversalX,
     axisLabel: {
       show: optionsSetup.isShowAxisLabelX,
-      interval: optionsSetup.textIntervalX,
+      interval: axisLabelInterval(optionsSetup.textIntervalX),
       // 文字角度
       rotate: optionsSetup.textAngleX,
       textStyle: {
@@ -382,21 +384,25 @@ function staticDataFn(val) {
         fontFamily: optionsSetup.fontFamily
       }
       // 获取颜色样式；异色时柱子按下标取色，系列颜色（图例图标）取第一根柱子的颜色，
-      // 不落到配色之外的主题默认色。同色时系列颜色由 itemStyle 决定
-      series[i].color = optionsSetup.colorStyle === 'same' ? undefined : arrColor[0]
+      // 不落到配色之外的主题默认色。同色时系列颜色由 itemStyle 决定；按值配色生效时 itemStyle 是回调，
+      // 图例图标改取系列颜色，同色也写上配置的颜色，图例仍是原配色
+      series[i].color =
+        optionsSetup.colorStyle !== 'same'
+          ? arrColor[0]
+          : hasValueColors(optionsSetup.valueColor)
+            ? arrColor[i]
+            : undefined
       if (optionsSetup.colorStyle === 'same') {
         series[i].itemStyle = {
           normal: {
-            color: arrColor[i],
+            color: withValueColor(arrColor[i], optionsSetup.valueColor),
             barBorderRadius: optionsSetup.radius
           }
         }
       } else {
         series[i].itemStyle = {
           normal: {
-            color: (params) => {
-              return arrColor[params.dataIndex]
-            },
+            color: withValueColor((params) => arrColor[params.dataIndex], optionsSetup.valueColor),
             barBorderRadius: optionsSetup.radius
           }
         }
@@ -422,7 +428,7 @@ function staticDataFn(val) {
       : parseInt((optionsStyle.value.width / axis.length / optionsSetup.textFontSizeX) as any)
   const axisLabel = {
     show: optionsSetup.isShowAxisLabelX,
-    interval: optionsSetup.textIntervalX,
+    interval: axisLabelInterval(optionsSetup.textIntervalX),
     // 文字角度
     rotate: optionsSetup.textAngleX,
     textStyle: {
@@ -502,21 +508,25 @@ function renderingFn(optionsSetup, val) {
         fontFamily: optionsSetup.fontFamily
       }
       // 获取颜色样式；异色时柱子按下标取色，系列颜色（图例图标）取第一根柱子的颜色，
-      // 不落到配色之外的主题默认色。同色时系列颜色由 itemStyle 决定
-      obj.color = optionsSetup.colorStyle === 'same' ? undefined : arrColor[0]
+      // 不落到配色之外的主题默认色。同色时系列颜色由 itemStyle 决定；按值配色生效时 itemStyle 是回调，
+      // 图例图标改取系列颜色，同色也写上配置的颜色，图例仍是原配色
+      obj.color =
+        optionsSetup.colorStyle !== 'same'
+          ? arrColor[0]
+          : hasValueColors(optionsSetup.valueColor)
+            ? arrColor[i]
+            : undefined
       if (optionsSetup.colorStyle === 'same') {
         obj.itemStyle = {
           normal: {
-            color: arrColor[i],
+            color: withValueColor(arrColor[i], optionsSetup.valueColor),
             barBorderRadius: optionsSetup.radius
           }
         }
       } else {
         obj.itemStyle = {
           normal: {
-            color: (params) => {
-              return arrColor[params.dataIndex]
-            },
+            color: withValueColor((params) => arrColor[params.dataIndex], optionsSetup.valueColor),
             barBorderRadius: optionsSetup.radius
           }
         }
@@ -544,7 +554,7 @@ function renderingFn(optionsSetup, val) {
       : parseInt((optionsStyle.value.width / xAxisDataLength / optionsSetup.textFontSizeX) as any)
   const axisLabel = {
     show: optionsSetup.isShowAxisLabelX,
-    interval: optionsSetup.textIntervalX,
+    interval: axisLabelInterval(optionsSetup.textIntervalX),
     // 文字角度
     rotate: optionsSetup.textAngleX,
     textStyle: {

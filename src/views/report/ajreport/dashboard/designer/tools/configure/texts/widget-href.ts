@@ -92,6 +92,20 @@ export const widgetHref = {
         value: 'center'
       },
       {
+        // 默认顶部，同原来：旧大屏载入时缺的项按这里的默认值补，编辑其它项保存后也仍在顶部
+        type: 'el-select',
+        label: '垂直对齐',
+        name: 'verticalAlign',
+        required: false,
+        placeholder: '',
+        selectOptions: [
+          { code: 'top', name: '顶部' },
+          { code: 'center', name: '居中' },
+          { code: 'bottom', name: '底部' },
+        ],
+        value: 'top'
+      },
+      {
         type: 'el-radio-group',
         label: '跳转方式',
         name: 'jumpMode',
@@ -116,6 +130,37 @@ export const widgetHref = {
         required: false,
         placeholder: '',
         value: 'http://www.baidu.com',
+      },
+      {
+        // 只显示 http、https 或本站路径的图片，与文字同在链接内
+        type: 'image-select',
+        label: '图标',
+        name: 'iconUrl',
+        required: false,
+        placeholder: '',
+        value: '',
+      },
+      {
+        type: 'el-select',
+        label: '图标位置',
+        name: 'iconPosition',
+        required: false,
+        placeholder: '',
+        selectOptions: [
+          { code: 'left', name: '左图右文' },
+          { code: 'right', name: '左文右图' },
+          { code: 'top', name: '上图下文' },
+          { code: 'bottom', name: '上文下图' },
+        ],
+        value: 'left'
+      },
+      {
+        type: 'el-input-number',
+        label: '图标大小',
+        name: 'iconSize',
+        required: false,
+        placeholder: '',
+        value: 24,
       },
     ],
     // 数据

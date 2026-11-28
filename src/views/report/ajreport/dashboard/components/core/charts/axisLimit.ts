@@ -44,3 +44,5 @@ export function applyAxisLimit(
   axis.min = axisLimit(min, 'min', categories)
   axis.max = axisLimit(max, 'max', categories)
 }
+
+// TODO @AI：axis 多个方法，是不是可以整合下噢？

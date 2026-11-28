@@ -14,6 +14,7 @@
 <script lang="ts" setup>
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/Echart'
+import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'widgetHeatmap' })
@@ -176,7 +177,7 @@ function setOptionsX() {
     inverse: optionsSetup.reversalX,
     axisLabel: {
       show: optionsSetup.isShowAxisLabelX,
-      interval: optionsSetup.textIntervalX,
+      interval: axisLabelInterval(optionsSetup.textIntervalX),
       // 文字角度
       rotate: optionsSetup.textAngleX,
       textStyle: {

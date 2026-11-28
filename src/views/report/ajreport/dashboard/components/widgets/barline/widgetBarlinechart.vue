@@ -3,7 +3,7 @@
     <Echart
       ref="myVChart"
       class="overflow-hidden"
-      :options="options"
+      :options="chartOptions"
       height="100%"
       theme="default"
       not-merge="auto"
@@ -18,6 +18,7 @@ import {
   applyAxisLimit,
   axisLimit
 } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
+import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'WidgetBarlinechart' })
@@ -119,6 +120,58 @@ const options = ref<any>({
   ]
 })
 
+/** 竖展示时坐标轴的位置：类目轴底、顶对应左、右，数值轴左、右对应下、上 */
+const VERTICAL_POSITION = { bottom: 'left', top: 'right', left: 'bottom', right: 'top' }
+
+/**
+ * 竖展示（setup.verticalShow，同柱状图）的配置：类目轴放到左侧，柱、线的两个数值轴分别放到下方、上方，系列按 xAxisIndex 对应；
+ * 「X轴设置」仍作用于类目轴，「左Y轴设置」「右Y轴设置」仍分别作用于柱、线的数值轴
+ */
+const toVerticalOptions = (value) => {
+  const categoryAxis = value.xAxis
+  return {
+    ...value,
+    xAxis: value.yAxis.map((axis, index) => ({
+      ...axis,
+      position: VERTICAL_POSITION[axis.position] || (index === 0 ? 'bottom' : 'top')
+    })),
+    yAxis: { ...categoryAxis, position: VERTICAL_POSITION[categoryAxis.position] || 'left' },
+    series: value.series.map(({ yAxisIndex, ...item }) => ({ ...item, xAxisIndex: yAxisIndex }))
+  }
+}
+
+/**
+ * 竖展示时传给图表的配置，引用与横向时的 options 同步：宿主 Echart（not-merge=auto）换了对象才整体替换。
+ * options 换成新对象（改配置、横竖切换）时新建，横竖切换后不残留另一方向的坐标轴；
+ * 同一个 options 内部修改（如动态数据定时刷新只换 series）时原地更新，图表合并配置，保留用户切换的图例选中状态
+ */
+const verticalOptions = shallowRef<Record<string, any>>()
+let verticalSource: unknown
+watch(
+  () => (props.value!.setup.verticalShow ? toVerticalOptions(options.value) : undefined),
+  (next) => {
+    const source = toRaw(options.value)
+    if (!next) {
+      verticalOptions.value = undefined
+      verticalSource = undefined
+      return
+    }
+    if (!verticalOptions.value || source !== verticalSource) {
+      verticalSource = source
+      verticalOptions.value = reactive(next)
+      return
+    }
+    const target = verticalOptions.value
+    Object.keys(toRaw(target)).forEach((key) => {
+      if (!(key in next)) delete target[key]
+    })
+    Object.assign(target, next)
+  },
+  { immediate: true }
+)
+/** 传给图表的配置：没打开竖展示时（含旧大屏）原样传 options */
+const chartOptions = computed(() => verticalOptions.value || options.value)
+
 /** 修改图表 options 属性 */
 function editorOptions() {
   setOptionsTitle()
@@ -184,7 +237,7 @@ function setOptionsX() {
     inverse: optionsSetup.reversalX,
     axisLabel: {
       show: optionsSetup.isShowAxisLabelX,
-      interval: optionsSetup.textIntervalX,
+      interval: axisLabelInterval(optionsSetup.textIntervalX),
       // 文字角度
       rotate: optionsSetup.textAngleX,
       textStyle: {
@@ -559,7 +612,7 @@ function staticDataFn(val) {
       : parseInt((optionsStyle.value.width / axis.length / optionsSetup.textFontSizeX) as any)
   const axisLabel = {
     show: optionsSetup.isShowAxisLabelX,
-    interval: optionsSetup.textIntervalX,
+    interval: axisLabelInterval(optionsSetup.textIntervalX),
     // 文字角度
     rotate: optionsSetup.textAngleX,
     textStyle: {
@@ -614,7 +667,7 @@ function renderingFn(val) {
       : parseInt((optionsStyle.value.width / xAxisDataLength / optionsSetup.textFontSizeX) as any)
   const axisLabel = {
     show: optionsSetup.isShowAxisLabelX,
-    interval: optionsSetup.textIntervalX,
+    interval: axisLabelInterval(optionsSetup.textIntervalX),
     // 文字角度
     rotate: optionsSetup.textAngleX,
     textStyle: {

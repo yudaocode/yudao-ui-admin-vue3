@@ -21,6 +21,7 @@
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import { axisLimit } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
+import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'WidgetBarCompareChart' })
@@ -408,7 +409,7 @@ function setOptionsY() {
     show: true,
     axisLabel: {
       show: optionsSetup.isShowAxisLabelY,
-      interval: optionsSetup.textIntervalY,
+      interval: axisLabelInterval(optionsSetup.textIntervalY),
       textStyle: {
         align: 'center',
         color: optionsSetup.textColorY,

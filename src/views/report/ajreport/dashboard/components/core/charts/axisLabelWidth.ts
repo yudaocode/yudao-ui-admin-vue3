@@ -57,3 +57,5 @@ export function applyYAxisLabelWidth(
   grid.outerBoundsContain = 'axisLabel'
   grid[side] = bounds[side] + (Number(yAxis.offset) || 0) + labelWidth + AXIS_LABEL_MARGIN
 }
+
+// TODO @AI：axis 多个方法，是不是可以整合下噢？

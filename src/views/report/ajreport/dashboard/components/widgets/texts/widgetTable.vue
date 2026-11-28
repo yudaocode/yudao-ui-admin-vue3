@@ -296,16 +296,26 @@ const isDynamicPage = computed(
 const pagerPageSize = computed(() =>
   isDynamicPage.value ? (shownPageSize.value ?? pageSize.value) : pageSize.value
 )
+/** 分页条的高度：上下内边距 4px + 小号分页 24px */
+const PAGER_HEIGHT = 32
 /**
  * 滚动列表的可视行数：分页且不自动滚动时为已显示页的每页行数，显示当前页全部行（超出组件高度时在表格区内上下滚动），
- * 改每页行数后随新页取数成功一起变化；其余同原来按配置的可视行数
+ * 改每页行数后随新页取数成功一起变化，「行数随高度」对这种手动翻页不生效；其余按配置的可视行数，
+ * 开启「行数随高度」（setup.visFitHeight，旧大屏没有该项按关闭）时为组件高度减去表头（显示时）、分页条后能完整放下的行数，至少 1 行
  */
 const rollVis = computed(() => {
   if (pageEnabled.value && !optionsSetUp.value.isRoll) {
     // 树形按根分页时一页的行数随子树大小变化，按当前显示的行数
     return treeActive.value ? Math.max(displayRows.value.length, 1) : pagerPageSize.value
   }
-  return optionsSetUp.value.vis
+  if (!optionsSetUp.value.visFitHeight) {
+    return optionsSetUp.value.vis
+  }
+  const rowHeight = Number(optionsSetUp.value.rowHeight) || 50
+  let height = Number(optionsPosition.value.height) || 0
+  if (optionsSetUp.value.isHeader) height -= rowHeight
+  if (pageEnabled.value) height -= PAGER_HEIGHT
+  return Math.max(1, Math.floor(height / rowHeight))
 })
 /** 滚到底时的动作（setup.rollEndAction）：refresh 定时刷新的新数据等滚完一轮再换上；nextPage 滚完当前页翻到下一页 */
 const rollEndAction = computed(() => optionsSetUp.value.rollEndAction || 'none')

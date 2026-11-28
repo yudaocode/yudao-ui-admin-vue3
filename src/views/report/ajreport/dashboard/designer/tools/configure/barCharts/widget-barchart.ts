@@ -1306,6 +1306,15 @@ export const widgetBarchart = {
               required: false,
               value: [{color: '#ff7f50'}, {color: '#87cefa'}, {color: '#da70d6'}, {color: '#32cd32'}, {color: '#6495ed'}],
             },
+            {
+              // 值不小于阈值的柱子用该颜色，多段取阈值最大的一段，其余柱子仍按上面的配色；为空不生效
+              type: 'el-input-text',
+              label: '按值配色',
+              name: 'valueColor',
+              required: false,
+              placeholder: '阈值:颜色|阈值:颜色，如 80:#E01F28|60:#E4D225',
+              value: '',
+            },
           ],
         },
         {

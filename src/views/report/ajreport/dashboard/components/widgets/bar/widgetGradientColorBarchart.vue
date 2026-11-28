@@ -17,6 +17,7 @@
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
 import { applyAxisLimit } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
+import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
 import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import ClickActionDialog from '@/views/report/ajreport/dashboard/components/core/linkage/ClickActionDialog.vue'
 
@@ -211,7 +212,7 @@ function setOptionsX() {
     inverse: optionsSetup.reversalX,
     axisLabel: {
       show: optionsSetup.isShowAxisLabelX,
-      interval: optionsSetup.textIntervalX,
+      interval: axisLabelInterval(optionsSetup.textIntervalX),
       // 文字角度
       rotate: optionsSetup.textAngleX,
       textStyle: {
@@ -447,7 +448,7 @@ function staticDataFn(val) {
       : parseInt((optionsStyle.value.width / axis.length / optionsSetup.textFontSizeX) as any)
   const axisLabel = {
     show: true,
-    interval: optionsSetup.textIntervalX,
+    interval: axisLabelInterval(optionsSetup.textIntervalX),
     // 文字角度
     rotate: optionsSetup.textAngleX,
     textStyle: {
@@ -507,7 +508,7 @@ function renderingFn(optionsSetup, val) {
       : parseInt((optionsStyle.value.width / xAxisDataLength / optionsSetup.textFontSizeX) as any)
   const axisLabel = {
     show: true,
-    interval: optionsSetup.textIntervalX,
+    interval: axisLabelInterval(optionsSetup.textIntervalX),
     // 文字角度
     rotate: optionsSetup.textAngleX,
     textStyle: {

@@ -25,6 +25,15 @@ export const widgetBarlinechart = {
         value: '柱线图',
       },
       {
+        // 同柱状图：打开后类目轴在左侧，柱、线的数值轴分别在下方、上方；旧大屏没有该项按关闭
+        type: 'el-switch',
+        label: '竖展示',
+        name: 'verticalShow',
+        required: false,
+        placeholder: '',
+        value: false,
+      },
+      {
         type: 'vue-color',
         label: '背景颜色',
         name: 'background',
