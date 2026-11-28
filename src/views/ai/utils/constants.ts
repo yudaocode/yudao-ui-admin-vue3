@@ -966,10 +966,40 @@ export const AiSessionMessagePartTypeEnum = {
 } as const
 
 /**
+ * AI 会话来源栏类型的枚举
+ */
+// TODO DONE @AI：是不是也拿过去噢；（原 session/types.ts 的 SessionSourceType 已移到这里，删除 types.ts）
+export const AiSessionSourceTypeEnum = {
+  WEB: 'web', // 网页
+  KNOWLEDGE: 'knowledge' // 知识引用
+} as const
+
+/**
  * AI 知识库文档预览类型的枚举
  */
 export const AiKnowledgeDocumentPreviewTypeEnum = {
   ORIGINAL: 'ORIGINAL', // 原文
   MARKDOWN: 'MARKDOWN', // Markdown
   SUMMARY: 'SUMMARY' // 解析摘要
+} as const
+
+/** AI 首页使用概览支持的统计天数，含今天 */
+export const AI_HOME_USAGE_DAYS = [7, 14, 30]
+
+/**
+ * AI 用量明细维度的枚举，与后端 AiUsageReqVO 一致
+ */
+export const AiUsageDimensionEnum = {
+  USER: 'user', // 用户
+  AGENT: 'agent', // Agent
+  MODEL: 'model', // 模型
+  DATE: 'date' // 日期
+} as const
+
+/**
+ * AI 用量趋势粒度的枚举，与后端 AiUsageReqVO 一致
+ */
+export const AiUsageGranularityEnum = {
+  DAY: 'day', // 按日
+  HOUR: 'hour' // 按小时，时间范围不超过 2 天
 } as const
