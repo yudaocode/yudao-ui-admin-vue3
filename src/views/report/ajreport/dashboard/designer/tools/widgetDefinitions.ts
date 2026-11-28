@@ -23,6 +23,7 @@ import { widgetCalendar } from './configure/texts/widget-calendar'
 import { widgetNotification } from './configure/texts/widget-notification'
 import { widgetFlipNumber } from './configure/texts/widget-flip-number'
 import { widgetQrcode } from './configure/texts/widget-qrcode'
+import { widgetBarcode } from './configure/texts/widget-barcode'
 import { widgetBarchart } from './configure/barCharts/widget-barchart'
 import { widgetGradientBarchart } from './configure/barCharts/widget-gradient-barchart'
 import { widgetLinechart } from './configure/lineCharts/widget-linechart'
@@ -95,6 +96,7 @@ export const widgetDefinitions: WidgetTool[] = [
   widgetNotification,
   widgetFlipNumber,
   widgetQrcode,
+  widgetBarcode,
   widgetBarchart,
   widgetGradientBarchart,
   widgetLinechart,

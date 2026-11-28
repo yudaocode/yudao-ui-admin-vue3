@@ -21,6 +21,7 @@ import widgetCalendar from './texts/widgetCalendar.vue'
 import widgetNotification from './texts/widgetNotification.vue'
 import widgetFlipNumber from './texts/widgetFlipNumber.vue'
 import widgetQrcode from './texts/widgetQrcode.vue'
+import widgetBarcode from './texts/widgetBarcode.vue'
 import widgetBarchart from './bar/widgetBarchart.vue'
 import widgetScatter from './scatter/widgetScatter.vue'
 import widgetGradientColorBarchart from './bar/widgetGradientColorBarchart.vue'
@@ -91,6 +92,7 @@ export default {
   widgetNotification,
   widgetFlipNumber,
   widgetQrcode,
+  widgetBarcode,
   widgetBarchart,
   widgetGradientColorBarchart,
   widgetLinechart,
