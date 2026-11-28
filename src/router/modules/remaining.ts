@@ -1012,7 +1012,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
           hidden: true,
           canTo: true,
           title: '设计 AI 工作流',
-          activeMenu: '/ai/workflow'
+          activeMenu: '/ai/console/workflow'
         }
       },
       {
@@ -1024,7 +1024,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
           hidden: true,
           canTo: true,
           title: '设计 AI 工作流',
-          activeMenu: '/ai/workflow'
+          activeMenu: '/ai/console/workflow'
         }
       },
       {

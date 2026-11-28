@@ -34,15 +34,73 @@
             <Icon :icon="collapsed ? 'ep:expand' : 'ep:fold'" :size="17" />
           </el-button>
         </el-tooltip>
-        <div class="min-w-0 flex-1 leading-tight">
+        <!-- 新会话：直接选 Agent；发出首条消息、会话入库后不再提供切换入口 -->
+        <div v-if="!activeSessionId && agentList.length > 0" class="min-w-0 flex flex-1">
+          <el-tooltip
+            content="发出首条消息后，会话固定使用该 Agent"
+            placement="right"
+            :show-after="600"
+          >
+            <el-select
+              :model-value="activeAgent?.id"
+              filterable
+              placeholder="选择 Agent"
+              no-match-text="没有匹配的 Agent"
+              aria-label="选择 Agent"
+              class="max-w-full !w-240px"
+              :disabled="streaming"
+              @change="handleAgentChange"
+            >
+              <template v-if="activeAgent" #prefix>
+                <el-avatar
+                  :size="20"
+                  :src="activeAgent.avatar || undefined"
+                  class="flex-shrink-0 !bg-[var(--el-color-primary-light-9)] !text-[var(--el-color-primary)]"
+                >
+                  <Icon icon="ep:cpu" :size="12" />
+                </el-avatar>
+              </template>
+              <!-- 带描述的选项为两行，放开默认的单行高度 -->
+              <el-option
+                v-for="item in agentList"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id!"
+                class="!h-auto !min-h-34px !py-4px"
+              >
+                <div class="max-w-320px flex items-center gap-8px overflow-hidden">
+                  <el-avatar
+                    :size="24"
+                    :src="item.avatar || undefined"
+                    class="flex-shrink-0 !bg-[var(--el-color-primary-light-9)] !text-[var(--el-color-primary)]"
+                  >
+                    <Icon icon="ep:cpu" :size="14" />
+                  </el-avatar>
+                  <div class="min-w-0 flex-1 overflow-hidden">
+                    <div class="truncate leading-18px">{{ item.name }}</div>
+                    <div
+                      v-if="item.description"
+                      class="truncate text-12px leading-16px text-[var(--el-text-color-secondary)]"
+                      :title="item.description"
+                    >
+                      {{ item.description }}
+                    </div>
+                  </div>
+                </div>
+              </el-option>
+            </el-select>
+          </el-tooltip>
+        </div>
+        <!-- 历史会话：会话标题、原绑定的 Agent 名称 -->
+        <div v-else class="min-w-0 flex-1 leading-tight">
           <div class="truncate text-15px font-600 text-[var(--el-text-color-primary)]">
-            {{ activeSession?.title || (activeAgent ? '新会话' : 'Agent 会话') }}
+            {{ activeSession?.title || 'Agent 会话' }}
           </div>
           <div
-            v-if="activeSession && activeAgent"
+            v-if="activeSession && (activeSession.agentName || activeAgent)"
             class="mt-2px truncate text-12px text-[var(--el-text-color-secondary)]"
           >
-            {{ activeAgent.name }}
+            {{ activeSession.agentName || activeAgent?.name }}
           </div>
         </div>
         <!-- 右上角菜单：我的记忆、置顶、删除 -->
@@ -96,50 +154,42 @@
           @regenerate="handleRegenerate"
           @edit-resend="handleEditResend"
         />
-        <!-- 情况四：新会话，展示 Agent 欢迎信息与 Agent 选择 -->
+        <!-- 情况四：新会话，纵向展示 Agent 头像、名称、欢迎语、预设问题 -->
         <div
           v-else-if="activeAgent"
-          class="mx-auto mt-auto box-border w-full max-w-800px flex flex-col items-center px-20px pb-24px pt-32px text-center"
+          class="mx-auto mt-auto box-border w-full max-w-800px flex flex-col items-center px-20px pb-20px pt-32px text-center"
         >
-          <div class="max-w-full truncate text-24px font-600 text-[var(--el-text-color-primary)]">
+          <el-avatar
+            :size="56"
+            :src="activeAgent.avatar || undefined"
+            class="flex-shrink-0 !bg-[var(--el-color-primary-light-9)] !text-[var(--el-color-primary)]"
+          >
+            <Icon icon="ep:cpu" :size="28" />
+          </el-avatar>
+          <div
+            class="mt-12px max-w-full truncate text-22px font-600 text-[var(--el-text-color-primary)]"
+          >
             {{ activeAgent.name }}
           </div>
           <div
-            v-if="activeAgent.description"
-            class="mt-8px max-w-600px text-14px leading-relaxed text-[var(--el-text-color-secondary)]"
+            class="mt-8px max-w-600px whitespace-pre-wrap text-14px leading-relaxed text-[var(--el-text-color-secondary)]"
           >
-            {{ activeAgent.description }}
+            {{ activeAgent.welcomeMessage || DEFAULT_WELCOME_MESSAGE }}
           </div>
+          <!-- 预设问题：有才展示，放在输入框上方 -->
           <div
-            v-if="activeAgent.welcomeMessage"
-            class="mt-10px max-w-600px whitespace-pre-wrap text-13px leading-relaxed text-[var(--el-text-color-regular)]"
+            v-if="activeAgent.presetQuestions?.length"
+            class="mt-20px max-w-full flex flex-wrap justify-center gap-8px"
           >
-            {{ activeAgent.welcomeMessage }}
-          </div>
-          <!-- 直接选 Agent：常用 Agent 在空白态列出，「更多 Agent」打开完整目录 -->
-          <div class="mt-16px flex flex-wrap items-center justify-center gap-8px">
             <el-button
-              v-for="item in commonAgentList"
-              :key="item.id"
+              v-for="question in activeAgent.presetQuestions"
+              :key="question"
               round
               size="small"
-              :type="item.id === activeAgentId ? 'primary' : 'default'"
-              :plain="item.id === activeAgentId"
-              :aria-pressed="item.id === activeAgentId"
-              class="!ml-0"
-              @click="selectAgent(item.id!)"
+              class="!ml-0 max-w-full"
+              @click="sendPresetQuestion(question)"
             >
-              {{ item.name }}
-            </el-button>
-            <el-button
-              v-if="agentList.length > commonAgentList.length"
-              link
-              type="primary"
-              size="small"
-              class="!ml-0"
-              @click="agentDialogVisible = true"
-            >
-              更多 Agent
+              <span class="truncate">{{ question }}</span>
             </el-button>
           </div>
         </div>
@@ -169,27 +219,8 @@
           />
         </div>
 
-        <!-- 新会话：预设问题放在输入框下方，整组略偏上 -->
-        <div
-          v-if="welcomeVisible"
-          class="mx-auto mb-auto box-border w-full max-w-800px px-20px pb-12vh pt-14px"
-        >
-          <div
-            v-if="activeAgent?.presetQuestions?.length"
-            class="flex flex-wrap justify-center gap-8px"
-          >
-            <el-button
-              v-for="question in activeAgent.presetQuestions"
-              :key="question"
-              round
-              size="small"
-              class="!ml-0 max-w-full"
-              @click="sendPresetQuestion(question)"
-            >
-              <span class="truncate">{{ question }}</span>
-            </el-button>
-          </div>
-        </div>
+        <!-- 新会话：底部留白，欢迎区与输入框整组略偏上 -->
+        <div v-if="welcomeVisible" class="mb-auto flex-shrink-0 pb-12vh"></div>
       </div>
     </el-container>
 
@@ -202,33 +233,6 @@
 
     <!-- 我的记忆 -->
     <SessionMemoryDrawer ref="memoryRef" :agent-id="activeAgentId" />
-
-    <!-- 更多 Agent：可搜索的完整目录 -->
-    <el-dialog
-      v-model="agentDialogVisible"
-      title="选择 Agent"
-      width="min(640px, 92vw)"
-      append-to-body
-    >
-      <el-input
-        v-model="agentKeyword"
-        placeholder="搜索 Agent 名称或描述"
-        clearable
-        class="mb-12px"
-      >
-        <template #prefix><Icon icon="ep:search" /></template>
-      </el-input>
-      <el-table :data="filteredAgentList" max-height="420" :show-overflow-tooltip="true">
-        <el-table-column label="名称" prop="name" min-width="140" />
-        <el-table-column label="描述" prop="description" min-width="240" />
-        <el-table-column label="操作" align="right" width="90">
-          <template #default="scope">
-            <el-button v-if="scope.row.id === activeAgentId" link disabled> 已选 </el-button>
-            <el-button v-else link type="primary" @click="pickAgent(scope.row)">使用</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-dialog>
   </el-container>
 </template>
 
@@ -269,6 +273,7 @@ const { wsCache } = useCache() // 本地缓存
 
 const AGENT_ID_CACHE_KEY = 'AI_SESSION_AGENT_ID' // 缓存 Key：上次选择的 Agent 编号
 const DEFAULT_AGENT_CODE = 'default' // 内置默认 Agent（通用助手）的标识，新会话空白页默认使用
+const DEFAULT_WELCOME_MESSAGE = '你好，有什么可以帮你的？' // Agent 未配置欢迎语时的兜底文案
 const MAX_RESUME_ATTEMPTS = 3 // 断线后最多自动续传的次数
 const RESUME_DELAY_MS = 500 // 续传的等待基数，单位：毫秒
 const STOP_CONFIRM_DELAY_MS = 30_000 // 停止后等待终态的时长，超时回读确认，单位：毫秒
@@ -313,34 +318,6 @@ const getAgentList = async () => {
   }
 }
 
-/** 常用 Agent：当前选中的、内置通用助手，再补到 4 个 */
-const commonAgentList = computed(() => {
-  const result: Agent[] = []
-  const add = (agent?: Agent) => {
-    if (agent && !result.some((item) => item.id === agent.id)) {
-      result.push(agent)
-    }
-  }
-  add(activeAgent.value)
-  add(agentList.value.find((item) => item.code === DEFAULT_AGENT_CODE))
-  agentList.value.forEach((item) => result.length < 4 && add(item))
-  return result
-})
-
-const agentDialogVisible = ref(false) // 更多 Agent 弹窗
-const agentKeyword = ref('') // 弹窗搜索关键字
-const filteredAgentList = computed(() => {
-  const keyword = agentKeyword.value.trim().toLowerCase()
-  if (!keyword) {
-    return agentList.value
-  }
-  return agentList.value.filter(
-    (item) =>
-      item.name?.toLowerCase().includes(keyword) ||
-      item.description?.toLowerCase().includes(keyword)
-  )
-})
-
 /** 新会话空白页选中 Agent：保留输入框内容，发出第一条消息后会话绑定该 Agent */
 const selectAgent = (agentId: number) => {
   resetSession()
@@ -348,10 +325,13 @@ const selectAgent = (agentId: number) => {
   wsCache.set(AGENT_ID_CACHE_KEY, agentId)
 }
 
-/** 弹窗中选用 Agent */
-const pickAgent = (agent: Agent) => {
-  selectAgent(agent.id!)
-  agentDialogVisible.value = false
+/** 顶部选择器切换 Agent：只在新会话、未在创建会话时生效，避免会话绑错 Agent */
+const handleAgentChange = (agentId: number) => {
+  if (activeSessionId.value || streaming.value) {
+    return
+  }
+  selectAgent(agentId)
+  nextTick(() => messageInputRef.value?.focus())
 }
 
 /** 获得初始 Agent：优先路由参数，其次内置通用助手，再次缓存，最后第一个 */
@@ -1054,14 +1034,73 @@ const clearStopTimer = () => {
 let initialized = false // 是否已初始化
 let handledQueryAgentId: number | undefined // 已处理过的路由 agentId
 
+// ==================== 首页动作 ====================
+
+/** 首页动作：新建会话、继续指定会话、以指定 Agent 开始新会话 */
+type HomeAction = { type: 'new' } | { type: 'session' | 'agent'; id: number }
+const HOME_ACTION_STATE_KEY = 'aiSessionHomeAction' // 路由 state 的 Key，与 AI 首页保持一致
+let pendingHomeAction: HomeAction | undefined // 已取出、待执行的首页动作
+
+/**
+ * 取出首页动作：首页跳转时放在路由 state，取出后立即置空，
+ * 使标签切换、浏览器前进后退回到该页时不会重复执行，也就不会重置当前会话
+ */
+const takeHomeAction = () => {
+  const state = window.history.state
+  const action = state?.[HOME_ACTION_STATE_KEY] as HomeAction | null | undefined
+  if (!action) {
+    return
+  }
+  // 置空而不是删除：vue-router 记录的 state 会与 history.state 合并，删除的 Key 会被还原
+  window.history.replaceState({ ...state, [HOME_ACTION_STATE_KEY]: null }, '')
+  pendingHomeAction = action
+}
+
+/** 执行首页动作：页面已缓存时复用当前实例，只切换到目标会话或 Agent；输入框内容保留 */
+const applyHomeAction = async (action: HomeAction) => {
+  if (action.type === 'session') {
+    if (!sessionList.value.some((item) => item.id === action.id)) {
+      await getSessionList()
+    }
+    if (sessionList.value.some((item) => item.id === action.id)) {
+      await selectSession(action.id)
+    } else {
+      message.warning('指定的会话不存在或已被删除')
+    }
+    return
+  }
+  if (action.type === 'agent') {
+    if (!agentList.value.some((item) => item.id === action.id)) {
+      await getAgentList()
+    }
+    if (!agentList.value.some((item) => item.id === action.id)) {
+      message.warning('指定的 Agent 不存在、已关闭或已被删除')
+      return
+    }
+    // 已是该 Agent 的新会话时保持不变
+    if (activeSessionId.value || activeAgentId.value !== action.id) {
+      selectAgent(action.id)
+    }
+  } else if (activeSessionId.value) {
+    resetSession()
+  }
+  nextTick(() => messageInputRef.value?.focus())
+}
+
 /** 初始化 */
 onMounted(async () => {
+  takeHomeAction()
   handledQueryAgentId = parseId(route.query.agentId) || undefined
   ModelApi.getModelSimpleList(AiModelTypeEnum.CHAT).then((list) => (chatModelList.value = list))
   await Promise.all([getAgentList(), getSessionList()])
+  const homeAction = pendingHomeAction
+  pendingHomeAction = undefined
   const sessionId = parseId(route.query.id)
-  // URL 带会话编号时，回到该会话，并加载它的 Agent
-  if (sessionId) {
+  if (homeAction) {
+    // 从首页进入：按首页动作打开
+    await applyHomeAction(homeAction)
+  } else if (sessionId) {
+    // URL 带会话编号时，回到该会话，并加载它的 Agent
     if (sessionList.value.some((item) => item.id === sessionId)) {
       await selectSession(sessionId)
     } else {
@@ -1069,7 +1108,7 @@ onMounted(async () => {
     }
   }
   // 否则是新会话空白页：路由指定的 Agent，默认使用通用助手
-  if (!activeSessionId.value) {
+  if (!activeSessionId.value && !activeAgent.value) {
     const agentId = resolveInitialAgentId()
     if (agentId) {
       selectAgent(agentId)
@@ -1079,10 +1118,17 @@ onMounted(async () => {
   syncUrl()
 })
 
-/** 再次激活：带入新的 agentId 时，切换 Agent；否则恢复失活时断开的接收 */
+/** 再次激活：首页动作优先；带入新的 agentId 时，切换 Agent；否则恢复失活时断开的接收 */
 onActivated(() => {
   pageActive = true
+  takeHomeAction()
   if (!initialized) {
+    return
+  }
+  if (pendingHomeAction) {
+    const action = pendingHomeAction
+    pendingHomeAction = undefined
+    applyHomeAction(action)
     return
   }
   const agentId = parseId(route.query.agentId)
