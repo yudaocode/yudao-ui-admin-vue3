@@ -133,6 +133,21 @@ export const useWidget = (
     )
   }
 
+  // 联动已写过的取数参数名。URL 参数只作初始值：某个参数一旦被联动写过（含清空），之后取数不再用 URL 里的同名参数覆盖它，
+  // 否则 URL 带了同名参数时联动永远不生效（如 ?q=99 时选下拉框后文本仍按 99 取数）
+  const linkedKeys = new Set<string>()
+
+  /** 记下这条联动消息写入的参数：只记取数参数 contextData 里已有的键（各组件都只覆盖已有的键） */
+  const markLinkedKeys = (e: LinkageMessage, paramsConfig: LinkageParam[]) => {
+    const contextData = optionsData.value.dynamicData?.contextData
+    if (!e || !contextData || !paramsConfig) return
+    paramsConfig.forEach((conf) => {
+      if (conf.targetKey && conf.targetKey in contextData) {
+        linkedKeys.add(conf.targetKey)
+      }
+    })
+  }
+
   /** 联动-目标组件：须在 setup 或 onMounted 里同步调用，监听随组件卸载移除 */
   const registerLinkageTarget = () => {
     const { setOptionsData } = handlers
@@ -142,16 +157,19 @@ export const useWidget = (
       setOptionsData:
         setOptionsData &&
         ((e, paramsConfig) => {
-          if (!sendingLinkage) setOptionsData(e, paramsConfig)
+          if (sendingLinkage) return
+          markLinkedKeys(e, paramsConfig)
+          setOptionsData(e, paramsConfig)
         })
     })
   }
 
-  /** 组件取数：并入当前页面的 URL 参数，失败时不返回（保留上一次的数据） */
-  const queryEchartsData = (params: AjDashboardChartReqVO) => queryData(params, route.query)
+  /** 组件取数：并入当前页面的 URL 参数（联动写过的参数以联动为准），失败时不返回（保留上一次的数据） */
+  const queryEchartsData = (params: AjDashboardChartReqVO) =>
+    queryData(params, route.query, linkedKeys)
   /** 表格分页取数：同上并入 URL 参数，再写入页码、每页行数；返回当前页的行和全部行数，失败时 reject */
   const queryEchartsDataPage = (params: AjDashboardChartReqVO, pageNo: number, pageSize: number) =>
-    queryDataPage(params, route.query, pageNo, pageSize)
+    queryDataPage(params, route.query, pageNo, pageSize, linkedKeys)
 
   // 动态数据的定时刷新；同一时刻只保留一个，卸载时清理。
   // 刷新间隔不是正数（0、负数、未配置）时只停掉旧的、不再定时：setInterval 按 0 处理会连续取数

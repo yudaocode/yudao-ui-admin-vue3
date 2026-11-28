@@ -136,7 +136,8 @@ function setOptionsLegendName(name) {
     }
     options.value.legend['data'] = name
   } else {
-    const arr = legendName.split('|')
+    // 名称个数多于数据项时多出的名称忽略（同其他图表）：否则给不存在的数据项改名报错，图例也停在旧名称、与数据项对不上
+    const arr = legendName.split('|').slice(0, series[0].data.length)
     for (let i = 0; i < arr.length; i++) {
       series[0].data[i].name = arr[i]
     }

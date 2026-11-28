@@ -200,6 +200,16 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               value: '#1E5A8E'
+            },
+            // 南海诸岛小图（鹰眼）：开启后主图不画南海断续线和北纬 18.1° 以南的岛礁，改在右下角小框里画（同一份天地图数据）。
+            // 默认关闭，旧大屏没有该项同样关闭，仍按原边界整体绘制
+            {
+              type: 'el-switch',
+              label: '南海诸岛小图',
+              name: 'southSeaInset',
+              required: false,
+              placeholder: '',
+              value: false
             }
           ]
         },

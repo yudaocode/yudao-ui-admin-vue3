@@ -186,8 +186,13 @@ function setOptionsData(e?, paramsConfig?) {
   }
   if (optionsData.value.dataType === 'dynamicData') {
     loadDynamicData(getDynamicData(), optionsData.value.refreshTime, (res) => {
-      // 数据集无行（或字段映射尚未完成）时不处理，避免 res[0] 为 undefined 抛 TypeError
-      if (!res || res.length === 0) return
+      // 数据集无行时回到配置里的文字，不保留上一次的结果：如联动源清空后，按空条件查不到数据，不能仍显示之前选中项的文字。
+      // 同时避免 res[0] 为 undefined 抛 TypeError
+      if (!res || res.length === 0) {
+        currentDataValue.value = null
+        hasDynamicText.value = false
+        return
+      }
       // 保存当前数据值用于条件判断
       currentDataValue.value = res[0].value
       dynamicText.value =

@@ -518,8 +518,8 @@ const buildQuery = () => {
   })
 }
 
-// 结果样例长度上限，同后端 AjDataSetSaveReqVO.SAMPLE_RESULT_MAX_LENGTH（sample_result 是 text 列）
-const SAMPLE_RESULT_MAX_LENGTH = 21845
+// 结果样例长度上限，同后端 AjDataSetSaveReqVO.SAMPLE_RESULT_MAX_LENGTH（sample_result 是 mediumtext 列）
+const SAMPLE_RESULT_MAX_LENGTH = 262144
 const SAMPLE_RESULT_MAX_TEXT = 200
 /**
  * 结果样例：只取预览结果的第一行（设计器和「数据预览」据此列出字段，后端也只保留一行）。

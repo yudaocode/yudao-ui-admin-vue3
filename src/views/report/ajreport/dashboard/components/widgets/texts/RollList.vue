@@ -1,13 +1,18 @@
 <!--
-  表格组件 widgetTable 的表体滚动：父组件在默认插槽里渲染 <li> 列表（loop 效果时再追加前 vis 行的副本），
+  表格组件 widgetTable 的表体滚动：父组件在默认插槽里渲染 <li> 列表（上循环时末尾追加前 vis 行的副本，下循环时开头加上最后 vis 行的副本），
   本组件负责可视窗口（vis 行高）和 transform 动画，卸载时清理定时器。
   options（widgetTable 传入）：
     autoPlay  是否自动播放（isRoll）
-    effect    top（上滚动，到底后回到开头）/ topLoop（上循环滚动，无缝）
+    effect    top（上滚动，到底后回到开头）/ topLoop（上循环滚动，无缝）/
+              bottom（下滚动：从最后几行开始向下滚，滚到开头后回到最后几行）/ bottomLoop（下循环滚动：从第一行开始，上一行从顶部进入，无缝）/
+              smooth（连续平滑滚动：逐帧上移，末尾同上循环有前 vis 行的副本，滚到副本时无缝接回开头）
     interTime 每次滚动的间隔毫秒，默认 2500
     delayTime 每次滚动动画的时长毫秒，默认 500
     scroll    每次滚动的行数，默认 1
+    speed     连续平滑滚动的速度（像素/秒），默认 30；平滑滚动不用 interTime、delayTime、scroll
     vis       可视行数，默认 1
+    idleEnd   行数不超过可视行数（不滚动）时，仍按滚动间隔发出 end；默认不发
+  事件 end：滚完一轮（循环滚动回到起点、上/下滚动显示过最后/最前几行之后），父组件据此在一轮结束时刷新或翻页
 -->
 <template>
   <div class="relative overflow-hidden" @mouseenter="hover = true" @mouseleave="hover = false">
@@ -40,6 +45,8 @@ const props = defineProps({
   }
 })
 
+const emit = defineEmits<{ end: [] }>()
+
 const list = ref<HTMLElement>()
 const index = ref(0) // 当前页序号
 const offset = ref(0) // 当前 translateY 的像素偏移（正数，向上）
@@ -47,6 +54,7 @@ const animating = ref(true)
 const hover = ref(false)
 let timer: ReturnType<typeof setInterval> | null = null
 let snapTimer: ReturnType<typeof setTimeout> | null = null
+let frame: number | null = null // 连续平滑滚动的 requestAnimationFrame
 
 const vis = computed(() => Number(props.options.vis) || 1)
 const step = computed(() => Number(props.options.scroll) || 1)
@@ -56,21 +64,69 @@ const delayTime = computed(() => {
   const t = Number(raw)
   return raw === undefined || raw === null || raw === '' || !(t >= 0) ? 500 : t
 })
-const isLoop = computed(() => props.options.effect === 'topLoop')
+const isLoop = computed(
+  () => props.options.effect === 'topLoop' || props.options.effect === 'bottomLoop'
+)
+const isSmooth = computed(() => props.options.effect === 'smooth')
+const speed = computed(() => {
+  const value = Number(props.options.speed)
+  return value > 0 ? value : 30
+})
+// 下滚动、下循环滚动：内容向下移动，上面的行从顶部进入
+const isDown = computed(
+  () => props.options.effect === 'bottom' || props.options.effect === 'bottomLoop'
+)
+let downPos = 0 // 下滚动、下循环滚动时窗口顶端的 li 序号
+// 下循环滚动：上次发出 end 以来（或开始以来）滚过的行数，满 count 行即每一行都经过了窗口，才算滚完一轮
+let downMoved = 0
 const canRoll = computed(() => !!props.options.autoPlay && props.count > vis.value)
+// 不滚动时仍按间隔发 end（见 options.idleEnd）：行数少于可视行数时一轮就是停留一个间隔
+const idleEnd = computed(
+  () => !!props.options.autoPlay && !!props.options.idleEnd && !canRoll.value && props.count > 0
+)
 const bdStyle = computed(() => ({
   height: `calc(${Math.min(props.count || 1, vis.value)} * ${props.rowHeight})`
 }))
-const ulStyle = computed(() => ({
-  transform: `translateY(${-offset.value}px)`,
-  transition: animating.value ? `transform ${delayTime.value}ms ease` : 'none'
-}))
+const ulStyle = computed(() =>
+  isSmooth.value
+    ? { transform: `translate3d(0, ${-offset.value}px, 0)`, willChange: 'transform' }
+    : {
+        transform: `translateY(${-offset.value}px)`,
+        transition: animating.value ? `transform ${delayTime.value}ms ease` : 'none'
+      }
+)
 
 const stop = () => {
   if (timer) clearInterval(timer)
   if (snapTimer) clearTimeout(snapTimer)
+  if (frame !== null) cancelAnimationFrame(frame)
   timer = null
   snapTimer = null
+  frame = null
+}
+
+/**
+ * 连续平滑滚动：每帧按速度和实际经过的时间上移（悬停时暂停，切到后台标签页后回来最多补 100ms，不跳一大段）；
+ * 移到第 n 个 li（第 0 行的副本）的位置时减去这一段高度，画面不变、接回开头，并发出 end
+ */
+const startSmooth = () => {
+  let last = performance.now()
+  const step = (now: number) => {
+    const elapsed = Math.min(now - last, 100)
+    last = now
+    if (!hover.value) {
+      const n = props.count
+      const seam = (list.value?.children[n] as HTMLElement | undefined)?.offsetTop || 0
+      let next = offset.value + (speed.value * elapsed) / 1000
+      if (seam > 0 && next >= seam) {
+        next -= seam
+        emit('end')
+      }
+      offset.value = next
+    }
+    frame = requestAnimationFrame(step)
+  }
+  frame = requestAnimationFrame(step)
 }
 
 // 滚动到第 pos 个 li 的位置
@@ -90,22 +146,86 @@ const snapToStart = async () => {
   animating.value = true
 }
 
-const tick = () => {
-  if (hover.value) return // 鼠标悬停时暂停
+/**
+ * 本步动画结束（delayTime 后）再做接缝跳转 jump，done 时发 end。
+ * 等待期间 snapTimer 非空，tick 跳过（不推进、不重排），滚动间隔短于动画时长时接缝和 end 也不会被下一步取消；
+ * 等待中 stop（卸载）后不再发 end
+ */
+const afterAnimation = (jump: (() => Promise<void>) | null, done: boolean) => {
+  const id = setTimeout(async () => {
+    if (jump) await jump()
+    if (snapTimer !== id) return
+    snapTimer = null
+    if (done) emit('end')
+  }, delayTime.value)
+  snapTimer = id
+}
+
+/** 无动画地把窗口顶端放到第 pos 个 li */
+const jumpTo = async (pos: number) => {
+  animating.value = false
+  downPos = pos
+  const li = list.value && (list.value.children[pos] as HTMLElement | undefined)
+  offset.value = li ? li.offsetTop : 0
+  await nextTick()
+  if (list.value) list.value.getBoundingClientRect()
+  animating.value = true
+}
+
+/**
+ * 起始位置：下循环滚动时开头有最后 vis 行的副本（行数多于可视行数时父组件才加），窗口从第一行（第 vis 个 li）开始；
+ * 下滚动且会滚动时从最后几行开始；其余从顶端开始
+ */
+const startPos = () => {
+  const n = props.count
+  if (isDown.value && isLoop.value && n > vis.value) return vis.value
+  if (isDown.value && !isLoop.value && canRoll.value) return n - vis.value
+  return 0
+}
+
+/** 下滚动、下循环滚动的一步 */
+const tickDown = () => {
   const n = props.count
   if (isLoop.value) {
+    const prev = downPos
+    downPos = Math.max(0, downPos - step.value)
+    moveTo(downPos)
+    // 起始窗口是前 vis 行，第一次到环缝时只经过了最后 vis 行，中间的行还没出现过：
+    // 不按环缝、按滚过的行数判断，满 count 行（回到起始的前 vis 行）才发 end
+    downMoved += prev - downPos
+    const seam = downPos === 0
+    const done = downMoved >= n
+    if (done) downMoved -= n
+    // 开头的副本与最后 vis 行相同：动画结束后无动画地跳到对应的原行，实现无缝循环
+    if (seam || done) afterAnimation(seam ? () => jumpTo(n) : null, done)
+  } else if (downPos === 0) {
+    emit('end') // 最前几行已显示过一个间隔，这一轮结束，回到最后几行
+    downPos = n - vis.value
+    moveTo(downPos)
+  } else {
+    downPos = Math.max(0, downPos - step.value)
+    moveTo(downPos)
+  }
+}
+
+const tick = () => {
+  if (hover.value || snapTimer) return // 鼠标悬停时暂停；接缝跳转、滚完 end 等本步动画结束（见 afterAnimation）
+  const n = props.count
+  if (isDown.value) {
+    tickDown()
+  } else if (isLoop.value) {
     index.value += 1
     let pos = index.value * step.value
     if (pos >= n) pos = n // 第 n 个 li 是第 0 行的副本，滚到这里视觉上与开头一致
     moveTo(pos)
-    if (pos === n) {
-      // 动画结束后无动画地跳回开头，实现无缝循环
-      if (snapTimer) clearTimeout(snapTimer)
-      snapTimer = setTimeout(snapToStart, delayTime.value)
-    }
+    // 动画结束后无动画地跳回开头，实现无缝循环；回到开头即滚完一轮
+    if (pos === n) afterAnimation(snapToStart, true)
   } else {
     const maxPos = n - vis.value
     const pages = Math.ceil(maxPos / step.value) + 1
+    if (index.value === pages - 1) {
+      emit('end') // 最后几行已显示过一个间隔，这一轮结束；之后照常回到开头
+    }
     index.value = (index.value + 1) % pages
     moveTo(Math.min(index.value * step.value, maxPos))
   }
@@ -113,11 +233,24 @@ const tick = () => {
 
 const start = () => {
   stop()
+  if (idleEnd.value) {
+    timer = setInterval(() => !hover.value && emit('end'), interTime.value)
+    return
+  }
   if (!canRoll.value) return
+  if (isSmooth.value) {
+    startSmooth()
+    return
+  }
   timer = setInterval(tick, interTime.value)
 }
 
-onMounted(() => {
+onMounted(async () => {
+  const pos = startPos()
+  if (pos) {
+    await nextTick()
+    await jumpTo(pos)
+  }
   start()
 })
 onBeforeUnmount(() => {

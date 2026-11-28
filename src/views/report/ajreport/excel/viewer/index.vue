@@ -480,6 +480,8 @@ const createSheet = async (sheetData: any[], viewConfig?: ExcelApi.AjExcelViewCo
     // 重新查询时先销毁旧表格再创建
     await frameRef.value!.destroy()
     await frameRef.value!.create(options)
+    // 图表按展开后的数据重画、只读（上游 IB74GZ）；图表插件异步加载，不阻塞查询
+    frameRef.value!.syncViewerCharts().catch((error: unknown) => console.warn(error))
   } catch (error) {
     // 加载失败时 LuckysheetFrame 已在组件内给出提示
     console.error(error)

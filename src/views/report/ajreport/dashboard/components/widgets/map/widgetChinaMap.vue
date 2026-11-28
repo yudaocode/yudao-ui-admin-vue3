@@ -13,14 +13,20 @@
 </template>
 
 <script lang="ts" setup>
+import { GraphicComponent } from 'echarts/components'
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
 import {
   boundaryRegion,
+  loadChinaSouthSeaMaps,
   loadMap,
-  mapName
+  mapName,
+  SOUTH_SEA_BOUNDING_COORDS
 } from '@/views/report/ajreport/dashboard/components/core/maps/mapLoader'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
+
+// 宿主的 ECharts 按需注册里没有 graphic 组件（南海诸岛小图的边框用到），在本组件注册（同一个 echarts/core，重复注册无副作用）
+echarts.use([GraphicComponent])
 
 defineOptions({ name: 'widgetChinaMap' })
 
@@ -177,8 +183,11 @@ const options = ref<any>({
 async function editorOptions() {
   // 先确保地图已注册；快速切换地图时用序号丢弃过期的调用
   const seq = ++mapLoadSeq
+  const inset = !!props.value!.setup.southSeaInset
   try {
-    await loadMap('china')
+    // 开启南海诸岛小图时用拆分后的主图和小图（见 mapLoader 的 loadChinaSouthSeaMaps），否则同原来用全国图
+    currentMap = inset ? (await loadChinaSouthSeaMaps()).main : await loadMap('china')
+    southSeaMap = inset ? mapName('china#south-sea') : ''
   } catch (e) {
     console.error(e)
     return
@@ -188,12 +197,81 @@ async function editorOptions() {
   setOptionsTooltip()
   setOptionsMap()
   const styleChanged = setOptionsStyle()
+  const insetChanged = setOptionsSouthSea()
   setOptionsData()
-  if (styleChanged) {
+  if (styleChanged || insetChanged) {
     // 换了对象，Echart 按 not-merge="auto" 整体替换：合并模式删不掉多出的侧面图层和布局项
     options.value = { ...options.value }
   }
   mapReady.value = true
+}
+
+// 当前主图的注册名：全国图，或开启南海诸岛小图时去掉南海部分的主图
+let currentMap = mapName('china')
+// 南海诸岛小图的注册名；未开启时为空
+let southSeaMap = ''
+
+// 南海诸岛小图的位置与大小：右下角，框宽为容器短边的 18%，高宽比按小图范围（经纬度 17° × 22.5°）
+const SOUTH_SEA_BOX_WIDTH = 0.18
+const SOUTH_SEA_BOX_RATIO = 1.35
+const SOUTH_SEA_MARGIN = 12 // 距右边、下边的像素
+const SOUTH_SEA_GEO_ID = 'ajSouthSeaInset'
+// 小图的线条、岛礁颜色：同全国图外轮廓的发光边（见 geo 的 borderColor 渐变），岛礁很小，用亮色才看得见
+const SOUTH_SEA_COLOR = '#53D9FF'
+let appliedSouthSea = false // 当前 options 是否带南海诸岛小图
+
+/**
+ * 南海诸岛小图：主图（map 系列、各层 geo）换成当前主图；开启时在右下角追加一个静默的 geo 画小图，外加一个边框。
+ * 小图不承载数据、不响应鼠标，线条、岛礁、边框用亮色（SOUTH_SEA_COLOR）。返回小图的有无是否与当前 options 不同
+ */
+function setOptionsSouthSea(): boolean {
+  options.value.series[0].map = currentMap
+  const geos = options.value.geo.filter((geo) => geo.id !== SOUTH_SEA_GEO_ID)
+  geos.forEach((geo) => (geo.map = currentMap))
+  if (southSeaMap) {
+    const width = Number(props.value!.position.width)
+    const height = Number(props.value!.position.height)
+    const boxWidth = Math.min(width, height) * SOUTH_SEA_BOX_WIDTH
+    const boxHeight = boxWidth * SOUTH_SEA_BOX_RATIO
+    geos.push({
+      id: SOUTH_SEA_GEO_ID,
+      map: southSeaMap,
+      show: true,
+      roam: false,
+      silent: true,
+      aspectScale: 0.75,
+      boundingCoords: SOUTH_SEA_BOUNDING_COORDS,
+      layoutCenter: [
+        width - SOUTH_SEA_MARGIN - boxWidth / 2,
+        height - SOUTH_SEA_MARGIN - boxHeight / 2
+      ],
+      layoutSize: boxHeight * 0.92,
+      regions: [
+        { ...boundaryRegion(), itemStyle: { borderColor: SOUTH_SEA_COLOR, borderWidth: 1.5 } }
+      ],
+      label: { show: false },
+      tooltip: { show: false },
+      itemStyle: { areaColor: SOUTH_SEA_COLOR, borderColor: SOUTH_SEA_COLOR, borderWidth: 0.5 },
+      z: 3
+    })
+    options.value.graphic = [
+      {
+        type: 'rect',
+        right: SOUTH_SEA_MARGIN,
+        bottom: SOUTH_SEA_MARGIN,
+        silent: true,
+        shape: { width: boxWidth, height: boxHeight },
+        style: { fill: 'rgba(0, 0, 0, 0.15)', stroke: SOUTH_SEA_COLOR, lineWidth: 1, opacity: 0.8 },
+        z: 3
+      }
+    ]
+  } else {
+    delete options.value.graphic
+  }
+  options.value.geo = geos
+  const changed = !!southSeaMap !== appliedSouthSea
+  appliedSouthSea = !!southSeaMap
+  return changed
 }
 
 // 地图样式：flat 平面（默认，旧配置没有该项也按平面）、stereo 立体
@@ -233,7 +311,8 @@ function stereoSideGeo(layoutCenter: (string | number)[], color: string, opacity
 function setOptionsStyle(): boolean {
   const optionsSetup = props.value!.setup
   const stereo = optionsSetup.mapStyle === MAP_STYLE_STEREO
-  const baseGeo = options.value.geo[options.value.geo.length - 1]
+  // 顶面 geo：最后一个不是南海诸岛小图的 geo（小图由 setOptionsSouthSea 追加在最后）
+  const baseGeo = options.value.geo.filter((geo) => geo.id !== SOUTH_SEA_GEO_ID).pop()
   const series = options.value.series[0]
   if (stereo) {
     const sideColor = optionsSetup.stereoSideColor || DEFAULT_STEREO_SIDE_COLOR

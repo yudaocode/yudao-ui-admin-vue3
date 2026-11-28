@@ -61,6 +61,7 @@ import { widgetBarStackMoreShow } from './configure/barCharts/widget-bar-stack-m
 import { widgetBarLineSingle } from './configure/barlineCharts/widget-bar-line-single-chart'
 import { widgetSankey } from './configure/flowCharts/widget-sankey'
 import { widgetTreemap } from './configure/flowCharts/widget-treemap'
+import { widgetShape } from './configure/styleWidget/widget-shape'
 
 /** 全部组件定义，顺序即工具栏分组与组内的顺序 */
 export const widgetDefinitions: WidgetTool[] = [
@@ -117,5 +118,6 @@ export const widgetDefinitions: WidgetTool[] = [
   widgetBarStackMoreShow,
   widgetBarLineSingle,
   widgetSankey,
-  widgetTreemap
+  widgetTreemap,
+  widgetShape
 ]

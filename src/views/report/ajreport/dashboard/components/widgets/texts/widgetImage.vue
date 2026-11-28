@@ -1,5 +1,5 @@
 <template>
-  <div class="wh-full overflow-hidden" :style="styleColor">
+  <div class="wh-full overflow-hidden" :style="styleColor" :data-background="asBackground || null">
     <!-- 可放大时包一层原生按钮：可 Tab 聚焦，Enter、Space 打开，读屏读出按钮名称；其余情况与原来一样只有图片 -->
     <button
       v-if="zoomable"
@@ -75,7 +75,9 @@ const handleImageError = () => {
  * 点击放大：配置开启（setup.clickZoom，默认关闭，旧大屏没有该项也按关闭）、有图片地址，且在预览（后台预览、匿名分享）中才生效；
  * 设计器里点击仍用于选中、拖动。放大用宿主的图片预览，点遮罩、关闭按钮或 Esc 关闭
  */
-const zoomable = computed(() => props.ispreview && !!transStyle.value.clickZoom && !!imageUrl.value)
+const zoomable = computed(
+  () => props.ispreview && !asBackground.value && !!transStyle.value.clickZoom && !!imageUrl.value
+)
 /** 放大按钮的可访问名称：带上图层名称，同一大屏有多张图片时可区分 */
 const zoomLabel = computed(() => '放大查看' + (transStyle.value.layerName || '图片'))
 let closeViewer: (() => void) | undefined // 当前打开的放大预览，组件卸载（离开页面、定时刷新重建）时一并关闭
@@ -90,7 +92,26 @@ const handleZoom = () => {
 }
 onBeforeUnmount(() => closeViewer?.())
 
+/**
+ * 作为大屏背景（setup.asBackground，默认关闭）：预览、匿名分享里铺满画布，z-index -1 垫在其他组件下面。
+ * 画布（查看器的缩放层）有 transform，是自己的层叠上下文和定位参照：-1 层画在画布背景之上、其他组件之下，
+ * 宽高 100% 即大屏设计尺寸。设计器里同普通图片，按坐标显示
+ */
+const asBackground = computed(() => props.ispreview && !!transStyle.value.asBackground)
+const backgroundStyle = {
+  left: '0',
+  top: '0',
+  right: 'auto',
+  width: '100%',
+  height: '100%',
+  zIndex: -1
+}
+
 const styleColor = computed(() => ({
+  ...baseStyle.value,
+  ...(asBackground.value ? backgroundStyle : {})
+}))
+const baseStyle = computed(() => ({
   position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
   background: transStyle.value.background,
   'text-align': transStyle.value.textAlign,

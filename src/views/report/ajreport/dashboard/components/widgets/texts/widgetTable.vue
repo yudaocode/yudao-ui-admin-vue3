@@ -5,8 +5,9 @@
       <roll-list
         v-if="hackReset"
         :options="rollOptions"
-        :count="(list || []).length"
+        :count="displayRows.length"
         :row-height="tableRowHeight().height"
+        @end="handleRollEnd"
       >
         <!--表头-->
         <template #head>
@@ -26,7 +27,7 @@
             </div>
           </div>
         </template>
-        <!--数据（loop 效果时末尾追加前 vis 行的副本，用于无缝滚动）-->
+        <!--数据（上循环、连续平滑滚动时末尾追加前 vis 行的副本，下循环时开头加上最后 vis 行的副本，用于无缝滚动）-->
         <template #default>
           <li
             v-for="(row, rowIdx) in rollList"
@@ -40,6 +41,7 @@
               v-for="(itemChild, idx) in header"
               :key="idx"
               class="min-w-0 w-full flex flex-wrap items-center"
+              :class="row.tree && idx === 0 ? '!flex-nowrap' : ''"
               :style="[
                 bodyTableStyle,
                 bodyTable(row.index),
@@ -49,6 +51,24 @@
                 getTableConditionStyle(itemChild.conditions, row.item[itemChild.key])
               ]"
             >
+              <!-- 树形行：首列按层级缩进，有子节点的行显示展开、折叠图标（叶子留同宽空位，同层对齐） -->
+              <span
+                v-if="row.tree && idx === 0"
+                class="inline-flex shrink-0 items-center"
+                :style="{ paddingLeft: row.tree.depth * treeIndent + 'px' }"
+              >
+                <span
+                  v-if="row.tree.hasChildren"
+                  class="inline-flex h-16px w-16px cursor-pointer items-center justify-center"
+                  :title="collapsedKeys.has(row.tree.key) ? '展开' : '折叠'"
+                  @click.stop="toggleTreeNode(row.tree.key)"
+                >
+                  <Icon
+                    :icon="collapsedKeys.has(row.tree.key) ? 'ep:caret-right' : 'ep:caret-bottom'"
+                  />
+                </span>
+                <span v-else class="inline-block w-16px"></span>
+              </span>
               <!-- 显示方式为 HTML 且值是字符串时按净化后的 HTML 渲染，其余同原来按文本显示；
                  HTML 限制在单元格宽高内，换行多时超出部分隐藏，不盖住下一行 -->
               <span
@@ -76,6 +96,15 @@
           </li>
         </template>
       </roll-list>
+    </div>
+
+    <!-- 树形提示只在设计器里显示：数据里的缺父、环、重复编号汇总；动态数据分页时不按树形显示 -->
+    <div
+      v-if="!ispreview && treeHint"
+      class="shrink-0 truncate px-6px py-2px text-12px text-[#e6a23c]"
+      :title="treeHint"
+    >
+      {{ treeHint }}
     </div>
 
     <!-- 分页（setup.pageEnabled 开启时）：在表格下方，文字颜色跟随表体文字颜色。
@@ -170,8 +199,10 @@
 </template>
 <script lang="ts" setup>
 import { toDisplayString } from 'vue'
-import type { AjDashboardChartReqVO } from '@/api/report/ajreport/dashboard'
+import { isEqual } from 'lodash-es'
+import type { AjDashboardChartReqVO, AjDashboardDataRespVO } from '@/api/report/ajreport/dashboard'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
+import { isAjPageEnabled } from '@/views/report/ajreport/utils/constants'
 import RollList from './RollList.vue'
 import { buildXlsxBlob } from './xlsxWriter'
 import {
@@ -183,6 +214,15 @@ import {
 } from './tableHtml'
 import { getTableConditionStyle } from './tableCondition'
 import TableImageCell from './TableImageCell.vue'
+import {
+  buildTreeRows,
+  describeTreeIssues,
+  getTableTreeConfig,
+  pageTreeByRoots,
+  visibleTreeRows,
+  type TableTreeIssue,
+  type TableTreeRow
+} from './tableTree'
 
 defineOptions({ name: 'widgetTable' })
 
@@ -232,8 +272,13 @@ interface PageRequest {
 // 当前要显示的页。翻页、换数据或筛选时换成新的对象，之前发出的请求返回时不是它就丢弃：
 // 慢的旧页、旧筛选条件、定时刷新的结果不会覆盖之后要显示的页
 let pageRequest: PageRequest | undefined
-/** 是否分页：配置开启时生效；旧大屏没有该项按关闭，仍是原来一次显示全部、按动画设置滚动 */
-const pageEnabled = computed(() => !!optionsSetUp.value.pageEnabled)
+// 在途的 pageRequest 是不是定时刷新（同一页重取）：滚完翻页时可以直接替换它，翻页、筛选的请求则要等它返回
+let pageRefreshing = false
+/**
+ * 是否分页：配置开启时生效；旧大屏没有该项按关闭，仍是原来一次显示全部、按动画设置滚动。
+ * 取值按 isAjPageEnabled 判定，字符串 'false' 等不算开启
+ */
+const pageEnabled = computed(() => isAjPageEnabled(optionsSetUp.value.pageEnabled))
 /** 每页行数：不是正整数时按 10 */
 const pageSize = computed(() => {
   const size = Number(optionsSetUp.value.pageSize)
@@ -254,11 +299,74 @@ const pagerPageSize = computed(() =>
  * 滚动列表的可视行数：分页且不自动滚动时为已显示页的每页行数，显示当前页全部行（超出组件高度时在表格区内上下滚动），
  * 改每页行数后随新页取数成功一起变化；其余同原来按配置的可视行数
  */
-const rollVis = computed(() =>
-  pageEnabled.value && !optionsSetUp.value.isRoll ? pagerPageSize.value : optionsSetUp.value.vis
-)
-/** 传给滚动列表的参数 */
-const rollOptions = computed(() => ({ ...options, vis: rollVis.value }))
+const rollVis = computed(() => {
+  if (pageEnabled.value && !optionsSetUp.value.isRoll) {
+    // 树形按根分页时一页的行数随子树大小变化，按当前显示的行数
+    return treeActive.value ? Math.max(displayRows.value.length, 1) : pagerPageSize.value
+  }
+  return optionsSetUp.value.vis
+})
+/** 滚到底时的动作（setup.rollEndAction）：refresh 定时刷新的新数据等滚完一轮再换上；nextPage 滚完当前页翻到下一页 */
+const rollEndAction = computed(() => optionsSetUp.value.rollEndAction || 'none')
+/** 传给滚动列表的参数：自动翻页时，当前页行数少、不滚动也按滚动间隔翻页 */
+const rollOptions = computed(() => ({
+  ...options,
+  vis: rollVis.value,
+  idleEnd: rollEndAction.value === 'nextPage' && pageEnabled.value
+}))
+
+// ========== 树形行（setup.treeIdKey、setup.treeParentKey，见 tableTree.ts） ==========
+/** 树形配置：两个字段都填了才开启 */
+const treeConfig = computed(() => getTableTreeConfig(optionsSetUp.value))
+/** 是否按树形显示：动态数据分页时后端按明细行分页、子树会被切开，不按树形显示（见 treeHint） */
+const treeActive = computed(() => !!treeConfig.value && !isDynamicPage.value)
+/** 每层缩进的像素 */
+const treeIndent = computed(() => {
+  const indent = Number(optionsSetUp.value.treeIndent)
+  return indent >= 0 ? indent : 16
+})
+// 折叠的节点键：默认全部展开；定时刷新保留，换数据、联动筛选、改配置时清空（见 initData）
+const collapsedKeys = shallowRef<Set<string>>(new Set())
+// 静态数据按根分页时当前页的树形行与全部数据的异常（showStaticPage 计算）：整棵树按全部行建，不按页重建
+const staticTreePage = shallowRef<{ rows: TableTreeRow[]; issues: TableTreeIssue[] }>()
+/** 当前的树形行（未按折叠过滤）及异常；不按树形显示时为 undefined */
+const treeResult = computed(() => {
+  if (!treeActive.value) return undefined
+  if (pageEnabled.value) return staticTreePage.value
+  return buildTreeRows(list.value || [], treeConfig.value!)
+})
+/** 表体显示的行：树形时按折叠过滤并带层级信息；index 用于奇偶行背景 */
+const displayRows = computed<{ item: any; index: number; tree?: TableTreeRow }[]>(() => {
+  const tree = treeResult.value
+  if (!tree) {
+    return (list.value || []).map((item, index) => ({ item, index }))
+  }
+  return visibleTreeRows(tree.rows, collapsedKeys.value).map((node, index) => ({
+    item: node.row,
+    index,
+    tree: node
+  }))
+})
+/** 展开、折叠一个节点；自动滚动时滚动列表按新的行数重新开始 */
+const toggleTreeNode = (key: string) => {
+  const keys = new Set(collapsedKeys.value)
+  if (keys.has(key)) keys.delete(key)
+  else keys.add(key)
+  collapsedKeys.value = keys
+  if (optionsSetUp.value.isRoll) hackResetFun()
+}
+/** 设计器里的树形提示 */
+const treeHint = computed(() => {
+  if (treeConfig.value && isDynamicPage.value) {
+    return '树形：动态数据分页时按明细行分页，不按树形显示'
+  }
+  const issues = treeResult.value ? describeTreeIssues(treeResult.value.issues) : ''
+  return issues ? '树形数据异常：' + issues + '（已升为根或挂成叶子显示）' : ''
+})
+// 预览、分享不弹提示，只在控制台告警
+watch(treeHint, (hint) => {
+  if (hint && props.ispreview) console.warn('[大屏表格]', hint)
+})
 /** 导出的行：动态数据分页时为当前页（导出框写明范围，不为导出逐页拉取全部），其余为全部行 */
 const exportRows = computed<any[]>(() => {
   if (pageEnabled.value && !isDynamicPage.value) {
@@ -278,24 +386,38 @@ const pagerStyle = computed(() => {
   }
 })
 
-/** 静态数据分页：按当前页截取；页码超出（数据变少）时回到最后一页 */
+/**
+ * 静态数据分页：按当前页截取；页码超出（数据变少）时回到最后一页。
+ * 树形时按根分页：总数为根的个数，一个根连同整棵子树在同一页
+ */
 const showStaticPage = () => {
-  total.value = staticRows.value.length
+  const tree = treeConfig.value ? buildTreeRows(staticRows.value, treeConfig.value) : undefined
+  total.value = tree ? pageTreeByRoots(tree.rows, 1, 1).total : staticRows.value.length
   const lastPage = Math.max(1, Math.ceil(total.value / pageSize.value))
   if (pageNo.value > lastPage) {
     pageNo.value = lastPage
   }
-  const start = (pageNo.value - 1) * pageSize.value
-  list.value = staticRows.value.slice(start, start + pageSize.value)
+  if (tree) {
+    const rows = pageTreeByRoots(tree.rows, pageNo.value, pageSize.value).rows
+    staticTreePage.value = { rows, issues: tree.issues }
+    list.value = rows.map((node) => node.row)
+  } else {
+    staticTreePage.value = undefined
+    const start = (pageNo.value - 1) * pageSize.value
+    list.value = staticRows.value.slice(start, start + pageSize.value)
+  }
   hackResetFun()
 }
 
 /**
  * 动态数据分页：向后端取 request 指定的一页，成功后页码、行、总数一起更新，并清除失败原因。
  * 数据变少、要的页已超出时改取最后一页。失败时保留已显示的页和失败的目标（pageRequest），显示失败原因，不改取全部数据
+ *
+ * @param refreshing 是否为定时刷新（重取已显示的页，见 refreshDynamicPage）
  */
-const loadDynamicPage = (request: PageRequest) => {
+const loadDynamicPage = (request: PageRequest, refreshing = false) => {
   pageRequest = request
+  pageRefreshing = refreshing
   pageLoading.value = true
   queryEchartsDataPage(request.params, request.pageNo, request.pageSize).then(
     (res) => {
@@ -307,6 +429,17 @@ const loadDynamicPage = (request: PageRequest) => {
       }
       pageLoading.value = false
       pageError.value = ''
+      // 定时刷新的是正在显示的同一页：不重建滚动列表，否则刷新间隔比滚完一轮短时永远到不了「滚到底」
+      if (
+        refreshing &&
+        request.pageNo === pageNo.value &&
+        request.pageSize === shownPageSize.value &&
+        keepRollOnRefresh(res.list as AjDashboardDataRespVO, res.total)
+      ) {
+        return
+      }
+      pendingRows = undefined
+      pendingTotal = undefined
       shownPageSize.value = request.pageSize
       pageNo.value = request.pageNo
       list.value = res.list
@@ -336,14 +469,85 @@ watch(pageNo, () => {
  */
 const refreshDynamicPage = () => {
   if (pageRequest && !pageLoading.value) {
-    loadDynamicPage({ ...pageRequest })
+    loadDynamicPage({ ...pageRequest }, true)
   }
+}
+
+/**
+ * 动态数据分页定时刷新同一页时，尽量不打断滚动；返回 true 表示已处理、不必重建滚动列表：
+ * - 取回的行、总数与正在显示的相同：不动
+ * - 滚完再刷新、正在滚动：行和总数都等这一轮滚完再换上（见 handleRollEnd），行数不变也不即时切换
+ * - 滚完翻页：总数立即更新（滚完时按它算下一页）；行数不变时原地换上新行，滚动位置和计时照常，
+ *   真实变化即时可见；行数变了、正在滚动时等这一轮滚完（见 handleRollEnd），不从头滚
+ * 其余（不处理、没开滚动）同原来，换上新行并重新开始滚动
+ */
+const keepRollOnRefresh = (rows: any[], rowTotal: number) => {
+  if (rowTotal === total.value && isEqual(rows, list.value)) {
+    pendingRows = undefined
+    pendingTotal = undefined
+    return true
+  }
+  if (!optionsSetUp.value.isRoll || rollEndAction.value === 'none') {
+    return false
+  }
+  if (rollEndAction.value === 'refresh' && isRolling()) {
+    pendingRows = rows
+    pendingTotal = rowTotal
+    return true
+  }
+  total.value = rowTotal
+  if (rows.length === (list.value || []).length) {
+    pendingRows = undefined
+    list.value = rows
+    return true
+  }
+  if (isRolling()) {
+    pendingRows = rows
+    return true
+  }
+  return false
 }
 
 /** 重试失败的页 */
 const retryPage = () => {
   if (pageRequest) {
     loadDynamicPage({ ...pageRequest })
+  }
+}
+
+// 滚到底时刷新（rollEndAction 为 refresh）：定时刷新取回、还没换上的行，等滚完一轮再换上
+let pendingRows: any[] | undefined
+// 动态数据分页「滚完再刷新」：与 pendingRows 一起等待的总数，滚完时一起换上
+let pendingTotal: number | undefined
+
+/** 换上等待中的刷新数据，按新的行数重新开始滚动 */
+const applyPendingRows = () => {
+  list.value = pendingRows
+  if (pendingTotal !== undefined) total.value = pendingTotal
+  pendingRows = undefined
+  pendingTotal = undefined
+  hackResetFun()
+}
+
+/** 滚动列表滚完一轮：换上等待中的刷新数据，或翻到下一页（最后一页之后回到第一页） */
+const handleRollEnd = () => {
+  if (rollEndAction.value === 'refresh' && pendingRows) {
+    applyPendingRows()
+    return
+  }
+  if (
+    rollEndAction.value === 'nextPage' &&
+    pageEnabled.value &&
+    (!pageLoading.value || pageRefreshing)
+  ) {
+    const lastPage = Math.max(1, Math.ceil(total.value / pagerPageSize.value))
+    if (lastPage > 1) {
+      pendingRows = undefined // 等待中的同页刷新不再需要：直接翻到下一页
+      handlePageChange(pageNo.value >= lastPage ? 1 : pageNo.value + 1)
+    } else if (pendingRows) {
+      // 刷新后总数只剩一页、不翻页：换上等待中的同页刷新，不停留在旧的行上
+      applyPendingRows()
+    }
   }
 }
 
@@ -367,12 +571,17 @@ const exportForm = reactive({
 const isMobile = ref(false)
 const screenWidth = ref(window.innerWidth)
 
-// 渲染到滚动列表里的行：topLoop 且行数大于可视行数时，末尾追加前 vis 行的副本（无缝滚动）
+// 渲染到滚动列表里的行：循环滚动且行数大于可视行数时加上副本（无缝滚动，见下）
 const rollList = computed(() => {
-  const rows = (list.value || []).map((item, index) => ({ item, index }))
+  const rows = displayRows.value
   const vis = Number(rollVis.value) || 1
-  if (options.effect === 'topLoop' && rows.length > vis) {
+  // 上循环、连续平滑滚动：末尾追加前 vis 行的副本
+  if ((options.effect === 'topLoop' || options.effect === 'smooth') && rows.length > vis) {
     return rows.concat(rows.slice(0, vis))
+  }
+  // 下循环滚动：开头加上最后 vis 行的副本（滚动列表从第 vis 个开始显示）
+  if (options.effect === 'bottomLoop' && rows.length > vis) {
+    return rows.slice(-vis).concat(rows)
   }
   return rows
 })
@@ -470,6 +679,7 @@ const handlerRollFn = () => {
   options.interTime = rollSet.interTime
   options.delayTime = rollSet.delayTime
   options.scroll = rollSet.scroll
+  options.speed = rollSet.smoothSpeed
   hackResetFun()
 }
 
@@ -494,6 +704,8 @@ function setOptionsData(e?, paramsConfig?) {
     }
   }
   stopRefresh() // 先停掉上一次的定时任务，避免重复刷新
+  pendingRows = undefined
+  pendingTotal = undefined
   // 之前在途的分页请求作废；分页时换数据、联动、筛选都回到第一页
   pageRequest = undefined
   pageLoading.value = false
@@ -525,16 +737,35 @@ function setOptionsData(e?, paramsConfig?) {
       startRefresh(refreshDynamicPage, tableData.refreshTime)
     }
   } else {
+    let firstLoad = true // 这次换数据后的第一次取数立即显示，之后的定时刷新才按「滚到底时刷新」等待
     loadDynamicData(dynamicData, tableData.refreshTime, (res) => {
       // 返回前已改成静态数据或分页：丢弃
       if (optionsData.value.dataType == 'staticData' || pageEnabled.value) return
+      const refreshing = !firstLoad
+      firstLoad = false
+      // 定时刷新取回的行与正在显示的相同时不重建滚动列表：重建会让自动滚动回到第一行，
+      // 刷新间隔比滚完一轮短时，预览里表格一直滚不下去
+      if (isEqual(res, list.value)) {
+        pendingRows = undefined
+        return
+      }
+      // 滚到底时刷新：正在自动滚动时，新数据等滚完这一轮再换上（见 handleRollEnd），不打断滚动
+      if (refreshing && rollEndAction.value === 'refresh' && isRolling()) {
+        pendingRows = res
+        return
+      }
       list.value = res
       hackResetFun()
     })
   }
 }
 
+/** 表体是否在自动滚动：开启滚动且行数多于可视行数 */
+const isRolling = () =>
+  !!optionsSetUp.value.isRoll && displayRows.value.length > (Number(rollVis.value) || 1)
+
 const initData = () => {
+  collapsedKeys.value = new Set()
   handlerRollFn()
   header.value = optionsSetUp.value.dynamicAddTable
   setOptionsData()

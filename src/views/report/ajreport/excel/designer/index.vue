@@ -136,6 +136,49 @@
                   </el-tooltip>
                 </el-col>
               </el-form-item>
+              <!-- 动态单元格的扩展方式（上游跟进 UP-F05）：横向扩展、分组（交叉表）、条件隐藏行 -->
+              <template v-if="cellForm.dynamic">
+                <el-form-item label="扩展方向">
+                  <el-radio-group v-model="cellForm.expand" @change="handleExpandChange">
+                    <el-radio value="v">纵向</el-radio>
+                    <!-- 合并的动态单元格后端只支持纵向扩展、不分组，不允许选 -->
+                    <el-radio value="h" :disabled="cellForm.merged && cellForm.expand !== 'h'">
+                      横向
+                    </el-radio>
+                  </el-radio-group>
+                </el-form-item>
+                <el-form-item label="分组">
+                  <el-col :span="12">
+                    <el-switch
+                      v-model="cellForm.group"
+                      :disabled="cellForm.merged && !cellForm.group"
+                      @change="handleGroupChange"
+                    />
+                  </el-col>
+                  <el-col :span="12">
+                    <el-tooltip
+                      effect="dark"
+                      content="相同的值只出一格；同一行左侧有纵向分组、或同一列上方有横向分组的单元格按分组汇总（数值求和），两者都有即交叉表"
+                      placement="top"
+                    >
+                      <Icon icon="ep:question-filled" />
+                    </el-tooltip>
+                  </el-col>
+                </el-form-item>
+                <el-form-item v-if="cellForm.merged" label=" ">
+                  <span class="text-12px text-[var(--el-text-color-secondary)]">
+                    合并的单元格只支持纵向扩展、不分组
+                  </span>
+                </el-form-item>
+                <el-form-item v-if="cellForm.expand !== 'h'" label="隐藏行">
+                  <el-input
+                    v-model="cellForm.hideIf"
+                    placeholder="如 <0、=0、空"
+                    clearable
+                    @change="handleHideIfChange"
+                  />
+                </el-form-item>
+              </template>
             </el-form>
           </el-tab-pane>
         </el-tabs>
@@ -223,7 +266,12 @@ const cellForm = reactive({
   r: 0,
   c: 0,
   auto: false,
-  autoIsShow: false
+  autoIsShow: false,
+  dynamic: false, // 是否动态单元格（含 #{ 占位符）
+  merged: false, // 是否合并单元格（合并的动态单元格只支持纵向扩展、不分组）
+  expand: 'v', // 扩展方向：v 纵向、h 横向
+  group: false, // 是否分组
+  hideIf: '' // 隐藏行条件
 })
 
 /** 导入 xlsx：转换成 Luckysheet 数据后重建表格 */
@@ -349,6 +397,12 @@ const createSheet = async (data: any[]) => {
         cellForm.autoIsShow = true
         // 静态数据（不含 #{ 占位符）的单元格才可自动扩展
         cellForm.auto = cell != null && !String(cell.v ?? '').includes('#{') && cell.auto == '1'
+        // 动态单元格的扩展方式
+        cellForm.dynamic = cell != null && String(cell.v ?? '').includes('#{')
+        cellForm.merged = cell?.mc != null
+        cellForm.expand = cell?.expand === 'h' ? 'h' : 'v'
+        cellForm.group = cell?.group == '1'
+        cellForm.hideIf = cell?.hideIf ?? ''
       }
     }
   }
@@ -391,6 +445,14 @@ const save = async () => {
   saving.value = true
   try {
     const sheets = await frameRef.value!.getAllSheets()
+    // 合并的动态单元格后端只支持纵向扩展、不分组：先合并后设置、或设置后再合并的，不允许保存
+    const unsupported = findMergedLayoutCell(sheets)
+    if (unsupported) {
+      message.warning(
+        `${unsupported} 是合并的动态单元格，只支持纵向扩展、不分组，请改为纵向、关闭分组或取消合并后再保存`
+      )
+      return
+    }
     // 清空data数据，以celldata数据为主
     sheets.forEach((sheet) => {
       sheet.data = []
@@ -429,6 +491,24 @@ const save = async () => {
   } finally {
     saving.value = false
   }
+}
+
+/** 找出设置了横向扩展或分组的合并动态单元格，返回「工作表 单元格」，没有时返回 undefined */
+const findMergedLayoutCell = (sheets: any[]): string | undefined => {
+  for (const sheet of sheets) {
+    for (const item of sheet.celldata ?? []) {
+      const v = item?.v
+      if (v?.mc == null || !String(v.v ?? '').includes('#{')) continue
+      if (v.expand === 'h' || v.group == '1') {
+        let column = ''
+        for (let c = Number(item.c); c >= 0; c = Math.floor(c / 26) - 1) {
+          column = String.fromCharCode(65 + (c % 26)) + column
+        }
+        return `工作表「${sheet.name}」的 ${column}${Number(item.r) + 1}`
+      }
+    }
+  }
+  return undefined
 }
 
 /** 预览：新窗口打开查看器 */
@@ -478,6 +558,21 @@ const openViewConfig = () => {
 /** 切换当前单元格的自动扩展 */
 const handleAutoChange = (auto: string | number | boolean) => {
   frameRef.value?.setCellValue(cellForm.r, cellForm.c, { auto: auto ? '1' : '0' })
+}
+
+/** 切换当前动态单元格的扩展方向 */
+const handleExpandChange = (expand: string | number | boolean | undefined) => {
+  frameRef.value?.setCellValue(cellForm.r, cellForm.c, { expand: expand === 'h' ? 'h' : 'v' })
+}
+
+/** 切换当前动态单元格的分组 */
+const handleGroupChange = (group: string | number | boolean) => {
+  frameRef.value?.setCellValue(cellForm.r, cellForm.c, { group: group ? '1' : '0' })
+}
+
+/** 修改当前动态单元格的隐藏行条件 */
+const handleHideIfChange = (hideIf: string) => {
+  frameRef.value?.setCellValue(cellForm.r, cellForm.c, { hideIf: hideIf.trim() })
 }
 
 onMounted(async () => {

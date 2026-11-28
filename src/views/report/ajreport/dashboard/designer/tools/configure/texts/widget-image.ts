@@ -80,6 +80,16 @@ export const widgetImage = {
         placeholder: '',
         value: false
       },
+      // 默认关闭：开启后在预览、匿名分享里铺满整个大屏、垫在其他组件下面，作为大屏背景（盖住大屏自身的背景图）；
+      // 绑定动态数据时随数据切换背景（上游 IAEUB0）。设计器里仍按左边距、上边距、宽高显示，便于选中
+      {
+        type: 'el-switch',
+        label: '作为大屏背景',
+        name: 'asBackground',
+        required: false,
+        placeholder: '',
+        value: false
+      },
     ],
     // 数据：静态数据即上面的「图片地址」；动态数据取数据集第一行映射字段的值作图片地址，
     // 为空、地址无效或加载失败时显示「图片地址」配置的默认图（见 widgetImage.vue）

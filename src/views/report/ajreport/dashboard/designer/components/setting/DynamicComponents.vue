@@ -8,14 +8,14 @@
           filterable
           placeholder="请选择"
           :disabled="echoing"
-          @change="selectDataSet"
+          @change="handleDataSetChange"
         >
           <el-option v-for="item in dataSet" :key="item.code" :label="item.name" :value="item.id" />
         </el-select>
       </el-form-item>
       <el-form-item v-for="(item, index) in userNameList" :key="index" :label="item.name">
         <!-- 输入时不 trim（末尾的空格会被吞掉、无法输入「A B」），点「刷新」时再去掉首尾空格 -->
-        <el-input v-model="item.sampleValue" size="small" />
+        <el-input v-model="item.sampleValue" size="small" @input="dirty = true" />
       </el-form-item>
       <el-form-item v-for="item in sampleFields" :key="item" :label="item">
         <el-select
@@ -49,6 +49,7 @@
 <script lang="ts" setup>
 import * as DataSetApi from '@/api/report/ajreport/dataset'
 import dictData from '@/views/report/ajreport/dashboard/designer/utils/chartProperties'
+import { PENDING_DATA_APPLIERS_KEY } from '@/views/report/ajreport/dashboard/designer/composables/usePersist'
 import { cloneDeep } from 'lodash-es'
 
 defineOptions({ name: 'DynamicComponents' })
@@ -70,6 +71,9 @@ const echoing = ref(false)
 // 面板上参数、字段、字段用途所属的数据集编码：同一组件换数据集后，新数据集的参数和字段回填前（或取失败时）与选中的不一致，
 // 「刷新」不可用，不会把新数据集和上一个数据集的字段映射一起提交
 const loadedSetCode = ref('')
+// 用户在面板上改了数据集、参数或字段用途、还没点「刷新」：保存大屏时先按「刷新」同样回传（见 applyPending）。
+// 回显时清除，回显不算修改
+const dirty = ref(false)
 
 /** 当前选中数据集的编码 */
 const setCode = computed(() => {
@@ -118,8 +122,15 @@ const selectDataSet = async () => {
   loadedSetCode.value = code
 }
 
+/** 用户在下拉框里换了数据集 */
+const handleDataSetChange = () => {
+  dirty.value = true
+  selectDataSet()
+}
+
 /** 点「刷新」：把数据集、参数和字段用途回传 */
 const saveDataBtn = () => {
+  dirty.value = false
   const contextData = {}
   for (let i = 0; i < userNameList.value.length; i++) {
     // 参数值沿用原来去掉首尾空格的约定，只在提交时去一次；数字、布尔等非字符串原样
@@ -157,6 +168,7 @@ const getProperty = (field: string) => {
 const isSingleField = computed(() => props.chartType === 'widget-text')
 
 const selectParams = (val, key) => {
+  dirty.value = true
   if (!val) {
     delete chartProperties.value[key]
   } else if (isSingleField.value) {
@@ -186,6 +198,7 @@ const echoDataSet = async (val) => {
   sampleFields.value = []
   chartProperties.value = {}
   loadedSetCode.value = ''
+  dirty.value = false
   echoing.value = true
   try {
     await loadDataSet()
@@ -231,8 +244,27 @@ watch(
   { deep: true }
 )
 
+/**
+ * 保存大屏前调用：面板上有未点「刷新」的修改时按「刷新」同样回传，保存的就是面板上看到的定义。
+ * 有修改但「刷新」不可用时（回显中、新选数据集的参数和字段还没回填或取失败）不回传，返回 false，由保存提示并中止；
+ * 没有修改、或已回传时返回 true。面板随组件重建（见设计器 dataPanelOwner），回传的修改只属于当前组件
+ */
+const applyPending = (): boolean => {
+  if (!dirty.value) return true
+  if (echoing.value || !setCode.value || setCode.value !== loadedSetCode.value) return false
+  saveDataBtn()
+  return true
+}
+
+const pendingDataAppliers = inject(PENDING_DATA_APPLIERS_KEY, undefined)
+
 onMounted(() => {
+  pendingDataAppliers?.add(applyPending)
   loadDataSet()
   echoDataSet(props.formData)
+})
+
+onBeforeUnmount(() => {
+  pendingDataAppliers?.delete(applyPending)
 })
 </script>

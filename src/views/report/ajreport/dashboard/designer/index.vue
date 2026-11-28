@@ -156,7 +156,9 @@
             />
           </el-tab-pane>
           <el-tab-pane v-if="!isEmpty(widgetOptions.data)" name="second" label="数据">
+            <!-- 数据面板按组件重建（见 dataPanelOwner）：面板上未点「刷新」的修改只属于这个组件 -->
             <DynamicForm
+              :key="dataPanelOwner"
               :options="widgetOptions.data"
               @on-changed="(val) => widgetValueChanged('data', val)"
             />
@@ -233,6 +235,15 @@ const bigscreenHeight = ref<number | string>(1080)
 const dashboard = ref<Record<string, any>>({}) // 大屏属性
 const widgets = ref<any[]>([]) // 工作区中拖放的组件
 const widgetIndex = ref(0) // 当前激活组件
+/**
+ * 数据面板所属的组件：按组件 widgetId（缺失时按下标）。选中其他组件时数据面板随之重建，
+ * 上一个组件未点「刷新」的修改、进行中的数据集请求不会留到新组件的面板上，保存时也不会写进新组件。
+ * 同一组件拖动、缩放、再次点选后不重建、不重新回显（见 showWidgetOptions），面板上的修改保留
+ */
+const dataPanelOwner = computed(() => {
+  const widget = widgets.value[widgetIndex.value]
+  return widget ? widget.value.widgetId || 'index-' + widgetIndex.value : ''
+})
 // 当前激活组件右侧配置属性
 const widgetOptions = ref<Record<string, any>>({
   setup: [], // 配置
@@ -617,14 +628,33 @@ const setOptionsOnClickScreen = () => {
   widgetOptions.value = screenOptions.value
 }
 
+/** 右侧面板当前数据面板所属的组件；显示大屏属性时为空 */
+const currentDataPanelOwner = () => (screenCode == 'screen' ? '' : dataPanelOwner.value)
+
+/**
+ * 右侧面板换成组件 index 的配置项（深拷贝）。数据面板仍属于同一组件时（拖动、缩放、再次点选该组件），
+ * 沿用面板当前的数据配置项：数据面板不重新回显，面板上未点「刷新」的修改保留到保存。换组件、从大屏属性切回时整份换新
+ *
+ * @param index 组件下标（调用前已切到 widgetIndex）
+ * @param previousOwner 切换前数据面板所属的组件，见 currentDataPanelOwner
+ */
+const showWidgetOptions = (index: number, previousOwner: string) => {
+  const options = cloneDeep(widgets.value[index]['options'])
+  if (previousOwner && previousOwner === dataPanelOwner.value) {
+    options.data = widgetOptions.value.data
+  }
+  widgetOptions.value = options
+}
+
 /** 如果是点击某个组件，获取该组件的配置项；拖动、缩放组件后传入的是新位置 */
 const setOptionsOnClickWidget = (obj) => {
+  const previousOwner = currentDataPanelOwner()
   screenCode = ''
   if (typeof obj == 'number') {
     // 先把当前组件下标切到新组件，再换右侧表单的配置项：
     // Element Plus 的开关等控件在挂载时可能补发 change，下标还是旧的话，新组件的默认值会被写到上一个组件上
     widgetIndex.value = obj
-    widgetOptions.value = cloneDeep(widgets.value[obj]['options'])
+    showWidgetOptions(obj, previousOwner)
     return
   }
   if (obj.index < 0 || obj.index >= widgets.value.length) {
@@ -639,7 +669,7 @@ const setOptionsOnClickWidget = (obj) => {
       }
     }
   })
-  widgetOptions.value = cloneDeep(widgets.value[obj.index]['options'])
+  showWidgetOptions(obj.index, previousOwner)
 }
 
 /** 把组件当前的位置写回它的坐标配置项（options.position），右侧「坐标」面板与之后的改值都以它为准 */
@@ -664,7 +694,7 @@ const handleGroupDragEnd = (values: Record<string, any>[]) => {
     }
   })
   if (screenCode !== 'screen' && widgets.value[widgetIndex.value]) {
-    widgetOptions.value = cloneDeep(widgets.value[widgetIndex.value].options)
+    showWidgetOptions(widgetIndex.value, currentDataPanelOwner())
   }
   nextTick(() => {
     revoke.push(widgets.value, true)

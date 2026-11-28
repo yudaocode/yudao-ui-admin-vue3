@@ -46,9 +46,16 @@ const isIncludePoints = (query: LocationQuery) => {
  *  a. 没有 -> 把所有的参数全部给插入contextData（查看器的缩放参数 ajDashboardFit 除外，它不是取数参数）
  *  b. 有 ->   点前缀的值去匹配相同的值再把对应的值插入contextData
  *
+ * URL 参数只作初始值：linkedKeys 里的参数（已被联动写过，见 useWidget）并入 URL 参数后再换回取数参数里的值，以联动为准
+ *
  * @param query 当前页面路由的 query
+ * @param linkedKeys 已被联动写过的参数名
  */
-const toEchartsDataQueryParams = (params: AjDashboardChartReqVO, query: LocationQuery) => {
+const toEchartsDataQueryParams = (
+  params: AjDashboardChartReqVO,
+  query: LocationQuery,
+  linkedKeys?: ReadonlySet<string>
+) => {
   const queryParams = cloneDeep(params)
   if (!isIncludePoints(query)) {
     queryParams.contextData = { ...queryParams.contextData, ...omit(query, AJ_DASHBOARD_FIT_QUERY) }
@@ -65,6 +72,11 @@ const toEchartsDataQueryParams = (params: AjDashboardChartReqVO, query: Location
       }
     })
   }
+  linkedKeys?.forEach((key) => {
+    if (params.contextData && key in params.contextData) {
+      queryParams.contextData![key] = params.contextData[key]
+    }
+  })
   return queryParams
 }
 
@@ -106,9 +118,14 @@ const getSharedDashboardData = (queryParams: AjDashboardChartReqVO, reportCode?:
  * 取数失败时不 resolve：管理端按大屏合并提示（shareAccess.ts），匿名分享由分享页处理，组件保留上一次的数据。
  * 同时发出的相同请求只发一次（见 getSharedDashboardData），每个组件拿到各自的数据副本再按自己的配置整形
  * @param query 当前页面路由的 query，按 toEchartsDataQueryParams 并入取数参数；其中的 reportCode 用于合并提示
+ * @param linkedKeys 已被联动写过的参数名：这些参数不被 URL 里的同名参数覆盖
  */
-export const queryEchartsData = (params: AjDashboardChartReqVO, query: LocationQuery) => {
-  const queryParams = toEchartsDataQueryParams(params, query)
+export const queryEchartsData = (
+  params: AjDashboardChartReqVO,
+  query: LocationQuery,
+  linkedKeys?: ReadonlySet<string>
+) => {
+  const queryParams = toEchartsDataQueryParams(params, query, linkedKeys)
   return new Promise<ChartData>(async (resolve) => {
     let data: AjDashboardDataRespVO
     try {
@@ -131,9 +148,10 @@ export const queryEchartsDataPage = async (
   params: AjDashboardChartReqVO,
   query: LocationQuery,
   pageNo: number,
-  pageSize: number
+  pageSize: number,
+  linkedKeys?: ReadonlySet<string>
 ): Promise<AjDashboardDataPageRespVO> => {
-  const queryParams = toEchartsDataQueryParams(params, query)
+  const queryParams = toEchartsDataQueryParams(params, query, linkedKeys)
   queryParams.contextData = { ...queryParams.contextData, pageNo, pageSize }
   const data = await getDashboardDataPage(queryParams, query.reportCode as string | undefined)
   return { list: Array.isArray(data?.list) ? data.list : [], total: Number(data?.total) || 0 }

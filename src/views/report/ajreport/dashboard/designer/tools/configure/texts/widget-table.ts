@@ -296,8 +296,20 @@ export const widgetTable = {
               selectOptions: [
                 { code: 'top', name: '上滚动' },
                 { code: 'topLoop', name: '上循环滚动' },
+                { code: 'bottom', name: '下滚动' },
+                { code: 'bottomLoop', name: '下循环滚动' },
+                // 逐帧连续上移、首尾无缝衔接，速度见「平滑速度」；不用滚动间隔、动效时间、滚动个数
+                { code: 'smooth', name: '连续平滑滚动' },
               ],
               value: 'topLoop'
+            },
+            {
+              type: 'el-input-number',
+              label: '平滑速度(像素/秒)',
+              name: 'smoothSpeed',
+              required: false,
+              placeholder: '',
+              value: 30
             },
             {
               type: 'el-input-number',
@@ -322,6 +334,54 @@ export const widgetTable = {
               required: false,
               placeholder: '',
               value: 1
+            },
+            {
+              // 自动滚动滚完一轮时：不处理（默认，旧大屏没有该项同此）；
+              // 滚完再刷新：定时刷新取回的新数据等这一轮滚完再换上，不把滚动打回第一行；
+              // 滚完翻页：开启分页时滚完当前页翻到下一页，最后一页之后回到第一页
+              type: 'el-select',
+              label: '滚到底时',
+              name: 'rollEndAction',
+              required: false,
+              placeholder: '',
+              selectOptions: [
+                { code: 'none', name: '不处理' },
+                { code: 'refresh', name: '滚完再刷新' },
+                { code: 'nextPage', name: '滚完翻页' },
+              ],
+              value: 'none'
+            },
+          ]
+        },
+        {
+          // 两个字段都填了才按树形显示（旧大屏没有这两项按平铺显示）：首列按层级缩进，可展开、折叠，默认全部展开。
+          // 父节点为空或 0 时为根；缺父、环、重复编号不丢行。静态数据分页时按根分页；动态数据分页时不按树形显示
+          name: '树形设置',
+          list: [
+            {
+              type: 'el-input-text',
+              label: '节点编号字段',
+              name: 'treeIdKey',
+              required: false,
+              placeholder: '如 id',
+              value: ''
+            },
+            {
+              type: 'el-input-text',
+              label: '父节点字段',
+              name: 'treeParentKey',
+              required: false,
+              placeholder: '如 parentId',
+              value: ''
+            },
+            {
+              type: 'el-input-number',
+              label: '每层缩进(像素)',
+              name: 'treeIndent',
+              required: false,
+              placeholder: '',
+              value: 16,
+              options: { min: 0, precision: 0 }
             },
           ]
         },

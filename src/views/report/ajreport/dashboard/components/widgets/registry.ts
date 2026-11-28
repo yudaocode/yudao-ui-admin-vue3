@@ -58,6 +58,7 @@ import widgetBarStackMoreShowChart from './bar/widgetBarStackMoreShowChart.vue'
 import widgetBarLineSingleChart from './barline/widgetBarLineSingleChart.vue'
 import widgetSankey from './flow/widgetSankey.vue'
 import widgetTreemap from './flow/widgetTreemap.vue'
+import widgetShape from './styleWidget/widgetShape.vue'
 
 export default {
   widgetHref,
@@ -112,5 +113,6 @@ export default {
   widgetBarStackMoreShowChart,
   widgetBarLineSingleChart,
   widgetSankey,
-  widgetTreemap
+  widgetTreemap,
+  widgetShape
 } satisfies Record<string, Component>

@@ -405,17 +405,23 @@ const handleMove = (e: MouseEvent) => {
   })
   active.value = true
   handleMouseDown()
-  let disX = e.clientX
-  let disY = e.clientY
+  // 鼠标位置按相对画布（父元素）计算：拖动中滚动了画布容器时，组件仍落在鼠标下
+  const parent = (e.currentTarget as HTMLElement | null)?.parentElement
+  const toParent = (ev: MouseEvent) => {
+    const rect = parent?.getBoundingClientRect()
+    return { x: ev.clientX - (rect?.left ?? 0), y: ev.clientY - (rect?.top ?? 0) }
+  }
+  let { x: disX, y: disY } = toParent(e)
   const snap = props.snap
   // 吸附时按未吸附的位置累计鼠标位移：离开吸附范围后组件回到鼠标位置，不会卡在参考线上
   let rawLeft = baseLeft.value
   let rawTop = baseTop.value
   setDocumentMove((ev) => {
-    const left = ev.clientX - disX
-    const top = ev.clientY - disY
-    disX = ev.clientX
-    disY = ev.clientY
+    const point = toParent(ev)
+    const left = point.x - disX
+    const top = point.y - disY
+    disX = point.x
+    disY = point.y
     if (!snap) {
       baseLeft.value = getFixed(baseLeft.value + left * props.step)
       baseTop.value = getFixed(baseTop.value + top * props.step)
@@ -439,7 +445,14 @@ const handleMove = (e: MouseEvent) => {
 /** 在 document 上登记 mousemove，同一时刻只保留一个 */
 const setDocumentMove = (handler: (ev: MouseEvent) => void) => {
   removeDocumentListeners()
-  docMove = handler
+  docMove = (ev: MouseEvent) => {
+    // 在窗口外松开、没收到 mouseup：回到页面时左键已松开，按已松手结束，不再跟随鼠标（同整组拖动）
+    if ((ev.buttons & 1) === 0 && docUp) {
+      docUp()
+      return
+    }
+    handler(ev)
+  }
   document.addEventListener('mousemove', docMove)
 }
 

@@ -83,6 +83,14 @@
             >
               <Icon icon="ep:edit" />
             </el-button>
+            <el-button
+              circle
+              title="删除"
+              @click="handleDelete(item)"
+              v-hasPermi="['report:aj:report:delete']"
+            >
+              <Icon icon="ep:delete" />
+            </el-button>
           </div>
         </div>
         <div class="px-14px py-10px">
@@ -122,6 +130,8 @@ import ShareForm from '../share/ShareForm.vue'
 
 defineOptions({ name: 'ReportAjDashboard' })
 
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
 const router = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
@@ -176,6 +186,24 @@ const openShare = (row: ReportApi.AjReportVO) => {
     reportName: row.name,
     reportType: AJ_REPORT_TYPE.DASHBOARD
   })
+}
+
+/** 删除操作 */
+const handleDelete = async (row: ReportApi.AjReportVO) => {
+  try {
+    // 删除的二次确认：后端连带删除大屏内容；分享记录保留，但访问时按链接失效处理
+    await message.delConfirm(
+      `是否确认删除大屏「${row.name}」？删除后，该大屏的分享链接将无法访问。`
+    )
+    // 发起删除
+    await ReportApi.deleteReport(row.id!)
+    message.success(t('common.delSuccess'))
+    // 刷新列表：删除当前页最后一张卡片时，回到上一页
+    if (list.value.length === 1 && queryParams.pageNo && queryParams.pageNo > 1) {
+      queryParams.pageNo--
+    }
+    await getList()
+  } catch {}
 }
 
 /** 初始化 **/

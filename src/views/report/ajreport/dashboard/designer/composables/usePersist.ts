@@ -1,4 +1,4 @@
-import { ref, type Ref } from 'vue'
+import { provide, ref, type InjectionKey, type Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { UploadRequestOptions } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
@@ -12,6 +12,15 @@ import {
   AJ_DASHBOARD_FIT_FILL,
   AJ_DASHBOARD_FIT_QUERY
 } from '@/views/report/ajreport/utils/constants'
+
+/**
+ * 保存前要先应用的面板修改：数据面板（DynamicComponents.vue）改了数据集、参数、字段用途但没点「刷新」时，
+ * 由它在这里登记，保存时先按「刷新」同样回传给组件，再保存。
+ * 返回 false 表示有修改但现在还不能应用（新选的数据集还在加载或加载失败），这次不保存
+ */
+export const PENDING_DATA_APPLIERS_KEY: InjectionKey<Set<() => boolean>> = Symbol(
+  'ajDashboardPendingDataAppliers'
+)
 
 /**
  * 设计器的取数和持久化：打开时取大屏详情并按 name 把保存的值填回组件配置，保存、预览、导出 ZIP、导入 ZIP。
@@ -37,6 +46,8 @@ export const usePersist = (ctx: {
   const dataLoaded = ref(false) // 初始数据是否已取回；未取回前保存会用空画布覆盖库里的组件
   const saving = ref(false) // 保存请求进行中，防止连点产生并发保存（后端先删后插，并发会报「数据已被他人修改」）
   const dashboardVersion = ref<number | null>(null) // 大屏版本号（乐观锁）：取自详情，保存成功后换成接口返回的新版本号；尚未保存过为空
+  const pendingDataAppliers = new Set<() => boolean>()
+  provide(PENDING_DATA_APPLIERS_KEY, pendingDataAppliers)
 
   /** 取大屏详情，填回画布和大屏属性 */
   const getData = async () => {
@@ -144,6 +155,16 @@ export const usePersist = (ctx: {
       // 初始数据还没取回（取数慢或失败）：此时保存会把库里已有的组件整体覆盖掉
       message.warning('大屏数据尚未加载完成，请稍后再保存')
       return
+    }
+    // 数据面板上未点「刷新」的修改先写回组件（同步完成），保存的是面板上看到的定义；
+    // 修改还不能应用时（新选的数据集还在加载或加载失败）不保存，不能把旧定义保存后提示成功
+    for (const apply of pendingDataAppliers) {
+      if (!apply()) {
+        message.warning(
+          '数据面板新选的数据集还在加载或加载失败，请等加载完成（或重新选择数据集）后再保存'
+        )
+        return
+      }
     }
     if (!widgets.value || widgets.value.length == 0) {
       message.error('请添加组件')

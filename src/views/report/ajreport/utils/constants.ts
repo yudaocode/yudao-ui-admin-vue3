@@ -246,3 +246,7 @@ public class DemoGroovyHandler implements AjGroovyHandler {
         return data;
     }
 }`
+
+/** 表格是否开启分页 */
+export const isAjPageEnabled = (value: unknown): boolean =>
+  value === true || value === 1 || value === 'true' || value === '1'

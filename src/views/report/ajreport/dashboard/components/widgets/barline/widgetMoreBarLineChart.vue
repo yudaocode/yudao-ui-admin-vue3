@@ -166,6 +166,9 @@ const options = ref<any>({
   ]
 })
 
+// 静态数据的三个系列（两柱一线）：动态数据会整体换掉 series，切回静态时换回这一组再填数据
+const staticSeries = options.value.series
+
 /** 修改图表 options 属性 */
 function editorOptions() {
   setOptionsTitle()
@@ -496,6 +499,10 @@ function staticDataFn(val) {
   const arrColor: any[] = []
   for (let i = 0; i < customColor.length; i++) {
     arrColor.push(customColor[i].color)
+  }
+  // 从动态数据切回静态时，series 可能已换成动态的系列（个数、类型不同），先换回静态的三个系列
+  if (options.value.series !== staticSeries) {
+    options.value.series = staticSeries
   }
   const series = options.value.series
   let axis: any[] = []
