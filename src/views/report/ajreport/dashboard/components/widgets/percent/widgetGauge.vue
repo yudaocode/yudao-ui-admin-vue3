@@ -269,11 +269,17 @@ function setOptions() {
       fontStyle: optionsSetup.labelFontStyle,
       fontFamily: optionsSetup.labelFontFamily
     }
+    // 最小值、最大值可为负数，最小值须小于最大值，否则按原来的 0–100；旧大屏没有最小值按 0，刻度、百分比同原来
+    const minValue = Number(optionsSetup.minValue) || 0
+    const maxValue = Number(optionsSetup.maxValue)
+    const valid = Number.isFinite(minValue) && Number.isFinite(maxValue) && minValue < maxValue
+    const min = valid ? minValue : 0
+    const max = valid ? maxValue : 100
     const detail = {
       show: optionsSetup.isShow,
       formatter: function (value) {
-        const max = series[0].max // 获取最大值
-        const formattedValue = ((value / max) * 100).toFixed(0) // 计算格式化后的数值
+        // 数值在最小值到最大值之间的位置
+        const formattedValue = (((value - min) / (max - min)) * 100).toFixed(0)
         // 拼接百分号
         if (optionsSetup.percentage) {
           return formattedValue + ' %'
@@ -292,7 +298,8 @@ function setOptions() {
     series[0].splitLine = splitLine
     series[0].axisLabel = axisLabel
     series[0].detail = detail
-    series[0].max = optionsSetup.maxValue
+    series[0].min = min
+    series[0].max = max
     series[0].startAngle = optionsSetup.startAngle
     series[0].endAngle = optionsSetup.endAngle
     series[0].clockwise = optionsSetup.clockwise

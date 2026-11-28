@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :class="fluidStyle ? 'aj-dashboard-fluid-widget' : ''" :style="fluidStyle">
     <!-- 入场动画的 class、style 透传到组件根元素（组件自己按 left、top 绝对定位，动画以组件为中心）；不播放时不加任何属性 -->
     <component
       :is="type"
@@ -37,6 +37,11 @@ const props = defineProps({
   entrance: {
     type: Boolean,
     default: false
+  },
+  // 宽度自适应时窗口宽度又变化的伸缩比（见查看器 layoutRatio）：按它用样式伸缩组件的左边距、宽度，不改组件数据；为 1 时不处理
+  fluidScale: {
+    type: Number,
+    default: 1
   }
 })
 
@@ -46,6 +51,23 @@ const entranceBinding = computed(() => {
   const config = getEntranceConfig(props.value?.setup)
   return getEntranceBinding(config, !!config && (config.loop || playOnce))
 })
+const fluidStyle = computed(() => {
+  const position = props.value?.position
+  if (props.fluidScale === 1 || !position) return undefined
+  return {
+    '--aj-fluid-left': (Number(position.left) || 0) * props.fluidScale + 'px',
+    '--aj-fluid-width': (Number(position.width) || 0) * props.fluidScale + 'px'
+  }
+})
 // 查看器以 v-model:value 绑定，声明保留（本组件不发出）
 defineEmits(['update:value', 'input'])
 </script>
+
+<!-- 组件根元素的 left、width 是行内样式，要用 !important 覆盖；不 scoped，限定在本组件专属类的直接子元素。
+     作为大屏背景的图片（data-background）本来就铺满画布，不伸缩 -->
+<style lang="scss">
+.aj-dashboard-fluid-widget > :not([data-background]) {
+  left: var(--aj-fluid-left) !important;
+  width: var(--aj-fluid-width) !important;
+}
+</style>

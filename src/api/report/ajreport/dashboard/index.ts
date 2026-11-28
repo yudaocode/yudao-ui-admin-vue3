@@ -26,7 +26,7 @@ export interface AjDashboardVO {
   backgroundImageUrl?: string
   presetLine?: string
   refreshSeconds?: number
-  fitMode?: number // 适配方式：1 等比居中、2 定宽滚动、3 定高滚动、4 拉伸铺满，见 AJ_DASHBOARD_FIT_MODE；新建时为空按库里默认 1
+  fitMode?: number // 适配方式：1 等比居中、2 定宽滚动、3 定高滚动、4 拉伸铺满、5 宽度自适应，见 AJ_DASHBOARD_FIT_MODE；新建时为空按库里默认 1
   version?: number // 乐观锁版本号：保存时带回详情或上次保存返回的版本号，首次保存为空
   widgets?: AjDashboardWidgetVO[]
 }

@@ -94,8 +94,49 @@ export const widgetSliders = {
       },
       ...imageSlots,
     ],
-    // 数据
-    data: [],
+    // 数据：静态数据用上面的图片槽位；动态数据每行一张，取映射字段的图片地址（规则同图片组件，见 imageUrl.ts），
+    // 没有可用地址时回退到图片槽位。旧大屏没有数据配置，按静态数据
+    data: [
+      {
+        type: 'el-radio-group',
+        label: '数据类型',
+        name: 'dataType',
+        require: false,
+        placeholder: '',
+        selectValue: true,
+        selectOptions: [
+          {
+            code: 'staticData',
+            name: '静态数据',
+          },
+          {
+            code: 'dynamicData',
+            name: '动态数据',
+          },
+        ],
+        value: 'staticData',
+      },
+      {
+        type: 'el-input-number',
+        label: '刷新时间(毫秒)',
+        name: 'refreshTime',
+        relactiveDom: 'dataType',
+        relactiveDomValue: 'dynamicData',
+        value: 600000
+      },
+      {
+        type: 'dycustComponents',
+        label: '',
+        name: 'dynamicData',
+        required: false,
+        placeholder: '',
+        relactiveDom: 'dataType',
+        relactiveDomValue: 'dynamicData',
+        chartType: 'widget-text',
+        dictKey: 'TEXT_PROPERTIES',
+        value: '',
+      },
+    ],
     // 坐标
     position: [
       {

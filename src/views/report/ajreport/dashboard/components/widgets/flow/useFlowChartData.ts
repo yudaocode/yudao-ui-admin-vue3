@@ -3,7 +3,7 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 import { toRowArray } from '@/views/report/ajreport/dashboard/components/core/charts/flowChartData'
 
 /**
- * 桑基图、矩形树图共用的取数：静态、动态数据都整理成行数组（见 toRowArray）交给 render。
+ * 桑基图、矩形树图、树图、轮播图片共用的取数：静态、动态数据都整理成行数组（见 toRowArray）交给 render。
  *
  * - 联动收到的参数只保存在组件运行时（同文本、图片组件），不写回 props：一次联动只取一次数，不因改写 props 再触发监听；
  * - 没有选数据集（dynamicData 为空串、空对象）时不取数，按没有数据显示；

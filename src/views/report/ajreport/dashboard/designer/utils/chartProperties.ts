@@ -122,6 +122,13 @@ const dictData: Record<string, DictItem[]> = {
     { id: "path", text: "路径（/ 分隔各级）", extend: null },
     { id: "value", text: "数值", extend: null },
   ],
+  // 树图：本项目补充，源字典没有
+  TREE_PROPERTIES: [
+    { id: "id", text: "节点编号", extend: null },
+    { id: "parent", text: "父节点编号（空或 0 为根）", extend: null },
+    { id: "name", text: "名称（可不选，按编号显示）", extend: null },
+    { id: "value", text: "数值（可不选）", extend: null },
+  ],
   // 统计图族：本项目补充，源字典没有；用途名与静态数据的键一致（见 core/charts/statChartData.ts）
   WATERFALL_PROPERTIES: [
     { id: "name", text: "名称", extend: null },

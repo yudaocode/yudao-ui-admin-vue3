@@ -63,6 +63,7 @@ import { widgetSankey } from './configure/flowCharts/widget-sankey'
 import { widgetTreemap } from './configure/flowCharts/widget-treemap'
 import { widgetShape } from './configure/styleWidget/widget-shape'
 import { widgetSunburst } from './configure/flowCharts/widget-sunburst'
+import { widgetTree } from './configure/flowCharts/widget-tree'
 import { widgetWaterfall } from './configure/statCharts/widget-waterfall'
 import { widgetGraph } from './configure/statCharts/widget-graph'
 import { widgetBoxplot } from './configure/statCharts/widget-boxplot'
@@ -130,6 +131,7 @@ export const widgetDefinitions: WidgetTool[] = [
   widgetSankey,
   widgetTreemap,
   widgetSunburst,
+  widgetTree,
   widgetShape,
   // 统计图族（工具栏「统计图」分组）
   widgetWaterfall,

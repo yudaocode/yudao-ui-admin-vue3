@@ -235,6 +235,15 @@ export const widgetGauge = {
               value: -45
             },
             {
+              // 可为负数，刻度从最小值到最大值；旧大屏没有该项按 0；不小于最大值时按原来的 0–100
+              type: 'el-input-number',
+              label: '最小值',
+              name: 'minValue',
+              require: false,
+              placeholder: '须小于最大值',
+              value: 0,
+            },
+            {
               type: 'el-input-number',
               label: '最大值',
               name: 'maxValue',

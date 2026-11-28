@@ -130,8 +130,9 @@ export const AJ_DASHBOARD_EXPORT_TYPE = { STATIC: 0, DYNAMIC: 1, WITH_DATA_SET: 
  * 1 等比居中（缺省，库里列默认值）：宽高同比缩放，整屏完整显示在窗口内；
  * 2 定宽滚动：按窗口宽度缩放，高度超出时上下滚动；
  * 3 定高滚动：按窗口高度缩放，宽度超出时左右滚动；
- * 4 拉伸铺满：宽、高分别缩放铺满窗口（可能拉伸）。
- * 查询参数 ajDashboardFit 取 contain、width、height、fill 之一时只覆盖本次查看、不保存（原有的 ajDashboardFit=fill 照旧），
+ * 4 拉伸铺满：宽、高分别缩放铺满窗口（可能拉伸）；
+ * 5 宽度自适应：不缩放，组件的左边距、宽度按窗口宽度同比伸缩，上边距、高度和字号保持设计值，高度超出时上下滚动。
+ * 查询参数 ajDashboardFit 取 contain、width、height、fill、fluid 之一时只覆盖本次查看、不保存（原有的 ajDashboardFit=fill 照旧），
  * 查询参数沿用文字，不随保存值改成数字；ajDashboardFit 不并入组件取数参数，业务自己的 fit 等参数照常并入
  */
 export const AJ_DASHBOARD_FIT_QUERY = 'ajDashboardFit'
@@ -139,7 +140,8 @@ export const AJ_DASHBOARD_FIT_MODE = {
   CONTAIN: 1,
   WIDTH: 2,
   HEIGHT: 3,
-  FILL: 4
+  FILL: 4,
+  FLUID: 5
 } as const
 export type AjDashboardFitMode = (typeof AJ_DASHBOARD_FIT_MODE)[keyof typeof AJ_DASHBOARD_FIT_MODE]
 /** 适配方式的选项（大屏设置、设计器预览下拉共用）；query 是查询参数 ajDashboardFit 的取值 */
@@ -152,7 +154,13 @@ export const AJ_DASHBOARD_FIT_OPTIONS: {
   { code: 1, query: 'contain', name: '等比居中', tip: '宽高同比缩放，整屏完整显示在窗口内' },
   { code: 2, query: 'width', name: '定宽滚动', tip: '按窗口宽度缩放，高度超出时上下滚动' },
   { code: 3, query: 'height', name: '定高滚动', tip: '按窗口高度缩放，宽度超出时左右滚动' },
-  { code: 4, query: 'fill', name: '拉伸铺满', tip: '宽、高分别铺满窗口，可能拉伸' }
+  { code: 4, query: 'fill', name: '拉伸铺满', tip: '宽、高分别铺满窗口，可能拉伸' },
+  {
+    code: 5,
+    query: 'fluid',
+    name: '宽度自适应',
+    tip: '组件宽度随窗口伸缩，高度和字号不变，高度超出时上下滚动'
+  }
 ]
 /** 是否合法的适配方式；不合法（含空值、新大屏还没有保存）时调用方按等比居中处理 */
 export const isAjDashboardFitMode = (value: unknown): value is AjDashboardFitMode =>

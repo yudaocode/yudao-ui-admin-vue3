@@ -1,5 +1,5 @@
 <template>
-  <!-- 图片轮播：选择器（数字 / 圆点）、左右切换按钮、自动播放、循环；图片、方向、选择器、轮播时间来自配置 -->
+  <!-- 图片轮播：选择器（数字 / 圆点）、左右切换按钮、自动播放、循环；图片来自配置的槽位或数据集，方向、选择器、轮播时间来自配置 -->
   <div
     class="slideBox relative overflow-hidden"
     :style="boxStyle"
@@ -44,6 +44,8 @@ import {
   SLIDER_DEFAULT_IMAGES,
   SLIDER_DEFAULT_INTERVAL
 } from '@/views/report/ajreport/dashboard/components/widgets/texts/sliderDefaults'
+import { useFlowChartData } from '../flow/useFlowChartData'
+import { toTrustedImageUrl } from './imageUrl'
 
 defineOptions({ name: 'WidgetSlider' })
 
@@ -61,8 +63,16 @@ let snapTimer: ReturnType<typeof setTimeout> | undefined
 
 const setup = computed(() => (props.value && props.value.setup) || {})
 const position = computed(() => (props.value && props.value.position) || {})
-// 图片列表：按槽位顺序取非空地址；全部为空时回退到本地默认图
+// 动态数据的图片：每行映射字段的值，只保留可信地址（见 imageUrl.ts），按数据集顺序
+const dynamicSlides = ref<string[]>([])
+const { registerLinkageTarget, setOptionsData } = useFlowChartData(props, (rows) => {
+  dynamicSlides.value = rows
+    .map((row: any) => toTrustedImageUrl(row && row.value))
+    .filter((src) => src)
+})
+// 图片列表：动态数据有可用地址时用它；否则按槽位顺序取非空地址，全部为空时回退到本地默认图
 const slides = computed(() => {
+  if (dynamicSlides.value.length) return dynamicSlides.value
   const result: string[] = []
   for (let i = 1; i <= SLIDER_IMAGE_COUNT; i++) {
     const src = setup.value['image' + i]
@@ -191,7 +201,10 @@ watch(slidesKey, () => reset())
 watch(isVertical, () => reset())
 watch(interTime, () => startAuto())
 
+setOptionsData()
+
 onMounted(() => {
+  registerLinkageTarget() // 联动-目标组件逻辑
   startAuto()
 })
 onBeforeUnmount(() => {

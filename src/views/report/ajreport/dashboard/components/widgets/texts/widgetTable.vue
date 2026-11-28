@@ -61,12 +61,10 @@
                 <span
                   v-if="row.tree.hasChildren"
                   class="inline-flex h-16px w-16px cursor-pointer items-center justify-center"
-                  :title="collapsedKeys.has(row.tree.key) ? '展开' : '折叠'"
+                  :title="isTreeCollapsed(row.tree) ? '展开' : '折叠'"
                   @click.stop="toggleTreeNode(row.tree.key)"
                 >
-                  <Icon
-                    :icon="collapsedKeys.has(row.tree.key) ? 'ep:caret-right' : 'ep:caret-bottom'"
-                  />
+                  <Icon :icon="isTreeCollapsed(row.tree) ? 'ep:caret-right' : 'ep:caret-bottom'" />
                 </span>
                 <span v-else class="inline-block w-16px"></span>
               </span>
@@ -336,8 +334,16 @@ const treeIndent = computed(() => {
   const indent = Number(optionsSetUp.value.treeIndent)
   return indent >= 0 ? indent : 16
 })
-// 折叠的节点键：默认全部展开；定时刷新保留，换数据、联动筛选、改配置时清空（见 initData）
-const collapsedKeys = shallowRef<Set<string>>(new Set())
+/** 默认展开的层级：0 只显示根，不是非负整数（-1、旧大屏没有该项）时全部展开 */
+const treeExpandDepth = computed(() => {
+  const depth = Number(optionsSetUp.value.treeExpandDepth)
+  return Number.isInteger(depth) && depth >= 0 ? depth : Infinity
+})
+// 点过展开、折叠的节点键（相对默认展开层级取反）；定时刷新保留，换数据、联动筛选、改配置时清空（见 initData）
+const treeToggledKeys = shallowRef<Set<string>>(new Set())
+/** 节点是否折叠：默认展开层级以下的节点折叠，点过的取反 */
+const isTreeCollapsed = (node: TableTreeRow) =>
+  node.hasChildren && node.depth >= treeExpandDepth.value !== treeToggledKeys.value.has(node.key)
 // 静态数据按根分页时当前页的树形行与全部数据的异常（showStaticPage 计算）：整棵树按全部行建，不按页重建
 const staticTreePage = shallowRef<{ rows: TableTreeRow[]; issues: TableTreeIssue[] }>()
 /** 当前的树形行（未按折叠过滤）及异常；不按树形显示时为 undefined */
@@ -352,7 +358,8 @@ const displayRows = computed<{ item: any; index: number; tree?: TableTreeRow }[]
   if (!tree) {
     return (list.value || []).map((item, index) => ({ item, index }))
   }
-  return visibleTreeRows(tree.rows, collapsedKeys.value).map((node, index) => ({
+  const collapsedKeys = new Set(tree.rows.filter(isTreeCollapsed).map((node) => node.key))
+  return visibleTreeRows(tree.rows, collapsedKeys).map((node, index) => ({
     item: node.row,
     index,
     tree: node
@@ -360,10 +367,10 @@ const displayRows = computed<{ item: any; index: number; tree?: TableTreeRow }[]
 })
 /** 展开、折叠一个节点；自动滚动时滚动列表按新的行数重新开始 */
 const toggleTreeNode = (key: string) => {
-  const keys = new Set(collapsedKeys.value)
+  const keys = new Set(treeToggledKeys.value)
   if (keys.has(key)) keys.delete(key)
   else keys.add(key)
-  collapsedKeys.value = keys
+  treeToggledKeys.value = keys
   if (optionsSetUp.value.isRoll) hackResetFun()
 }
 /** 设计器里的树形提示 */
@@ -793,7 +800,7 @@ const isRolling = () =>
   isFillShort()
 
 const initData = () => {
-  collapsedKeys.value = new Set()
+  treeToggledKeys.value = new Set()
   handlerRollFn()
   header.value = optionsSetUp.value.dynamicAddTable
   setOptionsData()

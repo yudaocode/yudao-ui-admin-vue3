@@ -9,10 +9,10 @@
  *   shareToken：分享访问令牌；传了就不做权限检查，创建时调 setShareAccessToken，卸载时 clearShareAccessToken，
  *               取数改走匿名接口（见 components/core/data/shareAccess.ts）
  *   reportCode：大屏编码；不传时取路由参数 reportCode
- * 适配方式：按大屏设置的 fitMode（1 等比居中、2 定宽滚动、3 定高滚动、4 拉伸铺满，见 AJ_DASHBOARD_FIT_MODE），
+ * 适配方式：按大屏设置的 fitMode（1 等比居中、2 定宽滚动、3 定高滚动、4 拉伸铺满、5 宽度自适应，见 AJ_DASHBOARD_FIT_MODE），
  *   新大屏还没有保存时等比居中；后台预览、匿名分享共用本页，显示一致
  * 查询参数（可选）：
- *   ajDashboardFit=contain|width|height|fill：只覆盖本次查看的适配方式，不保存（原有的 ajDashboardFit=fill 照旧）
+ *   ajDashboardFit=contain|width|height|fill|fluid：只覆盖本次查看的适配方式，不保存（原有的 ajDashboardFit=fill 照旧）
  !-->
 <template>
   <!-- 画布外层用 m-auto 居中：内容超出（定宽、定高滚动）时外边距归零，滚动条能到达画布的每一边 -->
@@ -40,6 +40,7 @@
           :index="index"
           :type="widget.type"
           :entrance="playEntrance"
+          :fluid-scale="fluidScale"
         />
       </div>
     </div>
@@ -107,9 +108,15 @@ const fitMode = computed<AjDashboardFitMode>(() => {
   return isAjDashboardFitMode(saved) ? saved : AJ_DASHBOARD_FIT_MODE.CONTAIN
 })
 
-/** 查看区的滚动方向：定宽滚动只能上下滚，定高滚动只能左右滚，其余不滚动 */
+/**
+ * 查看区的滚动方向：定宽滚动、宽度自适应只能上下滚，定高滚动只能左右滚，其余不滚动。
+ * 宽度自适应预留滚动条的位置：出现滚动条时可用宽度不变，组件坐标不因此再改写一次
+ */
 const viewerOverflowClass = computed(() => {
   if (fitMode.value === AJ_DASHBOARD_FIT_MODE.WIDTH) return 'overflow-x-hidden overflow-y-auto'
+  if (fitMode.value === AJ_DASHBOARD_FIT_MODE.FLUID) {
+    return 'overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]'
+  }
   if (fitMode.value === AJ_DASHBOARD_FIT_MODE.HEIGHT) return 'overflow-x-auto overflow-y-hidden'
   return 'overflow-hidden'
 })
@@ -181,7 +188,6 @@ const getData = async () => {
     'background-clip': 'initial',
     'transform-origin': '0 0'
   }
-  setScale()
 
   // 3. 联动配置：重新取数（定时刷新）时先清掉旧的；旧组件的联动监听随 renderKey 换新、旧组件卸载时各自移除
   resetLinkage()
@@ -202,6 +208,9 @@ const getData = async () => {
   entrancePending = false
   widgets.value = value.widgets || []
   renderKey.value++
+  // 换上新组件后再缩放：宽度自适应改写的是新组件的坐标，组件按改写后的坐标创建
+  layoutRatio = 0
+  setScale()
 
   // 5. 定时刷新：原地重新取数，不整页 reload（匿名分享页的令牌只在内存里，reload 会丢）
   scheduleRefresh()
@@ -222,8 +231,8 @@ const onWindowResize = () => {
 /**
  * 按当前尺寸和适配方式缩放，外层按缩放后的尺寸占位（居中，空白为大屏背景色）：
  * 等比居中取查看区宽、高两个比例中较小的；定宽滚动按查看区宽度、定高滚动按查看区高度等比缩放，超出的方向滚动；
- * 拉伸铺满时宽、高分别铺满窗口。
- * 定宽、定高出现滚动条后查看区的可用宽、高会变小，下一帧按出现滚动条后的尺寸再算一次（只补一次，不反复）
+ * 拉伸铺满时宽、高分别铺满窗口；宽度自适应不缩放，画布宽度为查看区宽度，组件横向坐标按比例伸缩（见 layoutRatio）。
+ * 定宽、定高、宽度自适应出现滚动条后查看区的可用宽、高会变小，下一帧按出现滚动条后的尺寸再算一次（只补一次，不反复）
  */
 const setScale = (settle = true) => {
   const { width, height } = dashboard.value
@@ -231,7 +240,13 @@ const setScale = (settle = true) => {
   if (!width || !height || !viewer) return
   let scale: number
   let scaleY: number
+  let canvasWidth = width
   switch (fitMode.value) {
+    case AJ_DASHBOARD_FIT_MODE.FLUID:
+      canvasWidth = viewer.clientWidth
+      scale = 1
+      scaleY = 1
+      break
     case AJ_DASHBOARD_FIT_MODE.FILL:
       scale = window.innerWidth / width
       scaleY = window.innerHeight / height
@@ -248,15 +263,52 @@ const setScale = (settle = true) => {
       scale = Math.min(viewer.clientWidth / width, viewer.clientHeight / height)
       scaleY = scale
   }
+  bigScreenStyle.value.width = canvasWidth + 'px'
   bigScreenStyle.value.transform = 'scale(' + scale + ',' + scaleY + ')'
-  wrapStyle.value = { width: width * scale + 'px', height: height * scaleY + 'px' }
+  wrapStyle.value = { width: canvasWidth * scale + 'px', height: height * scaleY + 'px' }
+  if (fitMode.value === AJ_DASHBOARD_FIT_MODE.FLUID) {
+    const ratio = canvasWidth / width
+    if (!layoutRatio) {
+      layoutWidgets(ratio)
+      layoutRatio = ratio
+    }
+    fluidScale.value = ratio / layoutRatio
+  } else {
+    if (layoutRatio) layoutWidgets(1)
+    layoutRatio = 0
+    fluidScale.value = 1
+  }
   if (
     settle &&
     (fitMode.value === AJ_DASHBOARD_FIT_MODE.WIDTH ||
-      fitMode.value === AJ_DASHBOARD_FIT_MODE.HEIGHT)
+      fitMode.value === AJ_DASHBOARD_FIT_MODE.HEIGHT ||
+      fitMode.value === AJ_DASHBOARD_FIT_MODE.FLUID)
   ) {
     requestAnimationFrame(() => setScale(false))
   }
+}
+
+// 宽度自适应前组件的左边距、宽度（设计值），键为组件的坐标对象；定时刷新换上的新组件按新数据重新记
+const designPositions = new WeakMap<Record<string, any>, { left: number; width: number }>()
+// 宽度自适应：组件数据里的左边距、宽度已按这个比例改写（0 为设计值）。换上组件时改写，组件按它创建，
+// 图表、二维码、形状等用到坐标宽度的都按实际宽度布局；改写组件数据会让组件重新取数，所以之后窗口宽度变化不再改写，
+// 只按 fluidScale（当前比例 / 已改写的比例）用样式伸缩左边距、宽度（见 WidgetView），下次换上组件时再按当前比例改写
+let layoutRatio = 0
+const fluidScale = ref(1)
+
+/** 按比例改写组件的左边距、宽度（ratio 为 1 时还原设计值）；上边距、高度、字号不变 */
+const layoutWidgets = (ratio: number) => {
+  widgets.value.forEach((widget) => {
+    const position = widget.value && widget.value.position
+    if (!position) return
+    let design = designPositions.get(position)
+    if (!design) {
+      design = { left: Number(position.left) || 0, width: Number(position.width) || 0 }
+      designPositions.set(position, design)
+    }
+    position.left = design.left * ratio
+    position.width = design.width * ratio
+  })
 }
 
 // 同一页面改了查询参数 ajDashboardFit（不重建页面）：按新的适配方式重新缩放

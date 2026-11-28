@@ -382,7 +382,7 @@ export const widgetTable = {
           ]
         },
         {
-          // 两个字段都填了才按树形显示（旧大屏没有这两项按平铺显示）：首列按层级缩进，可展开、折叠，默认全部展开。
+          // 两个字段都填了才按树形显示（旧大屏没有这两项按平铺显示）：首列按层级缩进，可展开、折叠，默认按默认展开层级。
           // 父节点为空或 0 时为根；缺父、环、重复编号不丢行。静态数据分页时按根分页；动态数据分页时不按树形显示
           name: '树形设置',
           list: [
@@ -410,6 +410,16 @@ export const widgetTable = {
               placeholder: '',
               value: 16,
               options: { min: 0, precision: 0 }
+            },
+            {
+              // 0 只显示根，1 显示到第二层，以此类推；-1（旧大屏没有该项也按 -1）全部展开
+              type: 'el-input-number',
+              label: '默认展开层级',
+              name: 'treeExpandDepth',
+              required: false,
+              placeholder: '',
+              value: -1,
+              options: { min: -1, precision: 0 }
             },
           ]
         },

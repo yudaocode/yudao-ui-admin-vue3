@@ -20,6 +20,7 @@ const ROLE_ROW_CHART_TYPES = new Set([
   "widget-sankey",
   "widget-treemap",
   "widget-sunburst",
+  "widget-tree",
   "widget-waterfall",
   "widget-graph",
   "widget-boxplot",
@@ -44,7 +45,7 @@ export function analysisChartsData(
   // widget-radar 雷达图
   // widget-select 下拉框
   // widget-stackMoreShowChart 堆叠多显图
-  // widget-sankey 桑基图、widget-treemap 矩形树图、widget-sunburst 旭日图及统计图族（每行按字段用途改名，聚合在组件里做，见 ROLE_ROW_CHART_TYPES）
+  // widget-sankey 桑基图、widget-treemap 矩形树图、widget-sunburst 旭日图、widget-tree 树图及统计图族（每行按字段用途改名，聚合在组件里做，见 ROLE_ROW_CHART_TYPES）
   // widget-parallel 平行坐标（名称改名为 name，坐标轴字段保留原字段名，坐标轴顺序、轴名见行数组上的 axisFields）
   const chartType = params.chartType
   // 取数结果是行数组（后端不分页）；下面分派到的图表类型按配置转换，其余类型（如表格）原样返回

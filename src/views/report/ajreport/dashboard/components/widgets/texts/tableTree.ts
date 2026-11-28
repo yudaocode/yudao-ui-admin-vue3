@@ -1,5 +1,5 @@
 /**
- * 表格组件（widgetTable）的树形行：按「节点编号字段」「父节点字段」把平铺的行排成先序展开的树。
+ * 表格组件（widgetTable）的树形行、树图（widgetTree）的节点：按「节点编号字段」「父节点字段」把平铺的行排成先序展开的树。
  * 规则沿用已评审的可行性样例（table-tree-feasibility.md、front-run/tree/candidate.mjs）：
  * - 两个字段都配置了才开启；键统一转成去首尾空格的字符串比较，6 与 '6' 是同一节点
  * - 父节点为 null、undefined、空串或 0 时为根（0 是芋道表的根约定，如 system_dept.parent_id）
@@ -164,6 +164,33 @@ export const visibleTreeRows = (treeRows: TableTreeRow[], collapsedKeys: Readonl
     if (item.hasChildren && collapsedKeys.has(item.key)) hideBelow = item.depth
   }
   return result
+}
+
+/**
+ * 先序展开的树形行 → 嵌套节点（树图用）：每行挂到上一层最近出现的节点下，根和兄弟保持原顺序
+ *
+ * @param treeRows buildTreeRows 的结果
+ * @param toNode 一行转成节点（不含 children）
+ */
+export const nestTreeRows = <T extends { children?: T[] }>(
+  treeRows: TableTreeRow[],
+  toNode: (item: TableTreeRow) => T
+): T[] => {
+  const roots: T[] = []
+  const path: T[] = [] // 当前行的各级祖先，下标即层级
+  for (const item of treeRows) {
+    const node = toNode(item)
+    path.length = item.depth
+    if (item.depth === 0) {
+      roots.push(node)
+    } else {
+      const parent = path[item.depth - 1]
+      parent.children = parent.children || []
+      parent.children.push(node)
+    }
+    path.push(node)
+  }
+  return roots
 }
 
 /** 按根分页（静态数据）：一个根连同整棵子树在同一页；total 为根的个数 */
