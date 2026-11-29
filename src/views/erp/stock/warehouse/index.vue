@@ -47,6 +47,14 @@
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
         <el-button
+          type="warning"
+          plain
+          @click="openImportForm"
+          v-hasPermi="['erp:warehouse:create']"
+        >
+          <Icon icon="ep:upload" class="mr-5px" /> 导入
+        </el-button>
+        <el-button
           type="success"
           plain
           @click="handleExport"
@@ -133,6 +141,15 @@
 
   <!-- 表单弹窗：添加/修改 -->
   <WarehouseForm ref="formRef" @success="getList" />
+  <!-- Excel 导入弹窗 -->
+  <ExcelImportForm
+    ref="importFormRef"
+    action="/erp/warehouse"
+    title="仓库导入"
+    businessName="仓库"
+    templateFileName="仓库导入模板.xls"
+    @success="getList"
+  />
 </template>
 
 <script setup lang="ts">
@@ -189,6 +206,12 @@ const resetQuery = () => {
 const formRef = ref()
 const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
+}
+
+/** Excel 导入 */
+const importFormRef = ref()
+const openImportForm = () => {
+  importFormRef.value.open()
 }
 
 /** 删除按钮操作 */

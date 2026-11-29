@@ -12,7 +12,14 @@ import {
   splitRoutePath
 } from '@/utils/routeParams'
 
-const modules = import.meta.glob('../views/**/*.{vue,tsx}')
+// AJ 报表的设计器、查看器、匿名分享页走 remaining.ts 的静态路由，它们内部的近百个组件不会作为菜单页面被解析；
+// 排除后不进入这张按路径查找页面的映射表，避免首屏入口随之变大
+const modules = import.meta.glob([
+  '../views/**/*.{vue,tsx}',
+  '!../views/report/ajreport/dashboard/{designer,viewer,components}/**',
+  '!../views/report/ajreport/excel/{designer,viewer,components}/**',
+  '!../views/report/ajreport/share/link/**'
+])
 
 /**
  * 按视图路径（相对 src/views，可带前导 /、可带扩展名）查找组件模块的键：

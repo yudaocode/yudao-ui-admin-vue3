@@ -1,0 +1,103 @@
+// 通用入场动效（见 core/widgets/entrance.ts）。
+// 位移、缩放用独立的 translate、scale 属性，不占用组件自己的 transform（如旋转），动画结束后不留样式；
+// fill-mode 为 backwards：延迟期间停在起始帧（不先闪现再进入），结束后回到组件本来的样子
+.aj-entrance {
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  animation-fill-mode: backwards;
+}
+
+.aj-entrance-fade {
+  animation-name: aj-entrance-fade;
+}
+
+.aj-entrance-zoom {
+  animation-name: aj-entrance-zoom;
+}
+
+.aj-entrance-bounce {
+  animation-name: aj-entrance-bounce;
+}
+
+.aj-entrance-slide-up {
+  animation-name: aj-entrance-slide-up;
+}
+
+.aj-entrance-slide-down {
+  animation-name: aj-entrance-slide-down;
+}
+
+.aj-entrance-slide-left {
+  animation-name: aj-entrance-slide-left;
+}
+
+.aj-entrance-slide-right {
+  animation-name: aj-entrance-slide-right;
+}
+
+@keyframes aj-entrance-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes aj-entrance-zoom {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes aj-entrance-bounce {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+
+  50% {
+    opacity: 1;
+    scale: 1.06;
+  }
+
+  75% {
+    scale: 0.96;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes aj-entrance-slide-up {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+
+@keyframes aj-entrance-slide-down {
+  from {
+    opacity: 0;
+    translate: 0 -40px;
+  }
+}
+
+@keyframes aj-entrance-slide-left {
+  from {
+    opacity: 0;
+    translate: 40px 0;
+  }
+}
+
+@keyframes aj-entrance-slide-right {
+  from {
+    opacity: 0;
+    translate: -40px 0;
+  }
+}
+
+// 系统要求减少动态效果：不播放，组件直接显示
+@media (prefers-reduced-motion: reduce) {
+  .aj-entrance {
+    animation: none !important;
+  }
+}

@@ -27,30 +27,32 @@ const props = withDefaults(
     // 默认高度 300，数字按 px 处理
     height?: number | string
     // 默认整体替换配置（notMerge=true），配置更新时图例选中、区域缩放等交互状态重置为配置初值；
-    // 显式传 false 时按 ECharts 普通合并，保留已有组件与交互状态
-    notMerge?: boolean
+    // 显式传 false 时按 ECharts 普通合并，保留已有组件与交互状态；
+    // 传 'auto' 时按 options 对象判断：换了一个对象就整体替换，同一个对象内部修改则合并
+    notMerge?: boolean | 'auto'
+    // 固定的 ECharts 主题名（如 'default'）：不随后台明暗切换，也不注入 darkMode；不传时跟随明暗
+    theme?: string
   }>(),
   { width: '100%', height: 300, notMerge: true }
 )
 
 const isDark = computed(() => appStore.getIsDark)
 
-const theme = computed(() => {
+const darkMode = computed(() => {
   const echartTheme: boolean | string = unref(isDark) ? true : 'auto'
 
   return echartTheme
 })
 
-// ECharts 内置主题：暗色 'dark'、浅色 'default'
-const echartThemeName = computed(() => (unref(isDark) ? 'dark' : 'default'))
+// ECharts 内置主题：暗色 'dark'、浅色 'default'；指定了固定主题时用固定主题
+const echartThemeName = computed(() => props.theme ?? (unref(isDark) ? 'dark' : 'default'))
 
-// 浅拷贝后再设置 darkMode，不原地修改父组件传入的 options
+// 浅拷贝后再设置 darkMode，不原地修改父组件传入的 options；固定主题时不注入 darkMode
 // 背景默认透明，调用方设置了背景时以调用方为准
 const options = computed(() => {
-  const option = {
-    ...props.options,
-    darkMode: unref(theme)
-  } as EChartsOption
+  const option = (
+    props.theme === undefined ? { ...props.options, darkMode: unref(darkMode) } : { ...props.options }
+  ) as EChartsOption
   if (option.backgroundColor === undefined) {
     option.backgroundColor = 'transparent'
   }
@@ -60,6 +62,18 @@ const options = computed(() => {
 const elRef = ref<ElRef>()
 
 let echartRef: Nullable<echarts.ECharts> = null
+// 对外暴露的当前实例：异步创建（延后初始化、词云扩展加载），词云重建时会更换，卸载后为 null
+const chartInstance = shallowRef<Nullable<echarts.ECharts>>(null)
+
+// notMerge='auto' 时据此判断本次是否换了 options 对象
+let lastSourceOptions: EChartsOption | undefined
+// 本次更新是否整体替换配置
+const resolveNotMerge = () => {
+  const source = toRaw(props.options)
+  const replaced = source !== lastSourceOptions
+  lastSourceOptions = source
+  return props.notMerge === 'auto' ? replaced : props.notMerge
+}
 
 const contentEl = ref<Element>()
 
@@ -223,17 +237,20 @@ const initChart = async () => {
   }
   chartThemeName = unref(echartThemeName)
   echartRef = echarts.init(unref(elRef) as HTMLElement, chartThemeName)
+  chartInstance.value = echartRef
+  lastSourceOptions = toRaw(props.options)
   recordOption(unref(options), true)
-  echartRef?.setOption(unref(options), props.notMerge)
+  echartRef?.setOption(unref(options), true)
 }
 
 // ECharts 实例创建时就固定了已注册的数据处理、视觉阶段，词云扩展加载前创建的实例画不出词云：
 // 在首次设置词云配置之前重建实例；合并模式下先还原旧实例已合并的配置
-const reinitForWordCloud = () => {
-  const oldOption = props.notMerge ? undefined : echartRef?.getOption()
+const reinitForWordCloud = (notMerge: boolean) => {
+  const oldOption = notMerge ? undefined : echartRef?.getOption()
   echartRef?.dispose()
   chartThemeName = unref(echartThemeName)
   echartRef = echarts.init(unref(elRef) as HTMLElement, chartThemeName)
+  chartInstance.value = echartRef
   wordCloudReady = true
   oldOption && echartRef.setOption(oldOption)
 }
@@ -318,6 +335,8 @@ const switchTheme = (chart: echarts.ECharts, themeName: string) => {
 watch(
   () => options.value,
   async (options) => {
+    // 在等待词云扩展之前确定：等待期间父组件可能又换了 options 对象
+    const notMerge = resolveNotMerge()
     if (echartRef) {
       const id = ++updateId
       if (hasWordCloud(options)) {
@@ -327,17 +346,17 @@ watch(
           return
         }
         if (!wordCloudReady) {
-          reinitForWordCloud()
+          reinitForWordCloud(notMerge)
         }
       }
-      recordOption(options, props.notMerge)
+      recordOption(options, notMerge)
       // 明暗切换同时改变 darkMode，必然经过这里：累计配置已含本次配置，直接按新主题重建并恢复交互状态，
       // 不再另行合并一次，否则 ECharts 会把未指定 selected 的分段型视觉映射重置为全选
       const themeName = unref(echartThemeName)
       if (echartRef && chartThemeName !== themeName) {
         switchTheme(echartRef, themeName)
       } else {
-        echartRef?.setOption(options, props.notMerge)
+        echartRef?.setOption(options, notMerge)
       }
       echartRef?.resize()
     }
@@ -389,7 +408,11 @@ onBeforeUnmount(() => {
   // 销毁实例，避免卸载后的实例与事件监听残留
   echartRef?.dispose()
   echartRef = null
+  chartInstance.value = null
 })
+
+// 当前实例（只读，取到的是 ECharts 原始实例）：供调用方绑定事件（如 click），实例就绪或更换时会变化
+defineExpose({ chart: computed(() => chartInstance.value) })
 
 onActivated(() => {
   if (echartRef) {

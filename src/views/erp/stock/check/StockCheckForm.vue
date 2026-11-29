@@ -46,7 +46,12 @@
     <ContentWrap>
       <el-tabs v-model="subTabsName" class="-mt-15px -mb-10px">
         <el-tab-pane label="盘点产品清单" name="item">
-          <StockCheckItemForm ref="itemFormRef" :items="formData.items" :disabled="disabled" />
+          <StockCheckItemForm
+            ref="itemFormRef"
+            :items="formData.items"
+            :disabled="disabled"
+            @import="openImportForm"
+          />
         </el-tab-pane>
       </el-tabs>
     </ContentWrap>
@@ -57,6 +62,16 @@
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
+  <ExcelImportForm
+    ref="importFormRef"
+    action="/erp/stock-check"
+    title="库存盘点明细导入"
+    businessName="明细"
+    templateFileName="库存盘点明细导入模板.xls"
+    mode="rows"
+    :show-update-support="false"
+    @success="handleImportItems"
+  />
 </template>
 <script setup lang="ts">
 import { StockCheckApi, StockCheckVO } from '@/api/erp/stock/check'
@@ -90,6 +105,18 @@ const formRef = ref() // 表单 Ref
 /** 子表的表单 */
 const subTabsName = ref('item')
 const itemFormRef = ref()
+
+/** Excel 明细导入 */
+const importFormRef = ref()
+const openImportForm = () => {
+  importFormRef.value.open()
+}
+/** 导入明细：把后端解析的明细行追加到当前表单，并移除默认空行 */
+const handleImportItems = (rows: any[]) => {
+  // 新增表单默认初始化一行未选择产品的空行，导入时将其移除
+  const validItems = (formData.value.items || []).filter((item) => item.productId)
+  formData.value.items = [...validItems, ...rows]
+}
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {

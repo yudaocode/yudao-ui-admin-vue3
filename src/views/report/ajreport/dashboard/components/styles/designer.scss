@@ -1,0 +1,613 @@
+/*
+ * 大屏设计器样式（源 assets/styles/screen.scss）。
+ * 全部限定在设计器根类 .aj-dashboard-designer 之下，不产生全局选择器；根元素同时带 .layout。
+ * 三栏、工具栏、左侧组件栏条目等静态布局已写成模板上的 UnoCSS 类（designer/index.vue、DesignerSidebar.vue、DesignerToolbar.vue），
+ * 这里只留：Element Plus 组件根和内部节点的覆盖、按钮的悬停与禁用状态、导出下拉菜单、网格背景、滚动条，
+ * 以及包住子规则的挂点类（.layout、.layout-left-fold、.layout-middle、.top-button、.workbench-container、.chart-type）
+ */
+.aj-dashboard-designer {
+  /* 源（normalize）根行高 1.15 */
+  line-height: 1.15;
+
+  /* 源的全局字体（assets/styles/index.scss 的 body） */
+  font-family:
+    'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial,
+    sans-serif;
+
+  .btn-arrow-icon {
+    font-size: 10px;
+  }
+
+  /* 源里 customUpload、imageSelect 的非 scoped 样式把 .iconfont 全局设成了 12px，设计器里的图标都受它影响 */
+  .iconfont {
+    font-size: 12px;
+  }
+
+  .is-active {
+    color: #fff !important;
+  }
+
+  &.layout {
+    /* 左侧栏的 el-tabs（组件根，Element Plus 自带 .el-tabs--border-card 的背景、边框，需要更高的选择器压过） */
+    .layout-left {
+      box-sizing: border-box;
+      display: inline-block;
+      height: 100%;
+      background-color: #263445;
+      border: 0;
+    }
+
+    /* 折叠按钮里 Icon 组件渲染的 el-icon */
+    .layout-left-fold {
+      .el-icon {
+        width: 18px;
+        height: 23px;
+        margin-left: 0;
+        font-size: 18px;
+        color: #bfcbd9;
+      }
+    }
+
+    .layout-middle {
+      /* 工具栏按钮：悬停、禁用状态和下拉箭头的旋转过渡 */
+      .top-button {
+        .btn {
+          display: block;
+          width: 55px;
+          box-sizing: border-box;
+          padding: 4px 8px;
+          font-size: 14px;
+          line-height: 20px;
+          border: 1px solid transparent; /* 源的全局 .btn 带的内边距和边框 */
+          color: #788994;
+          text-align: center;
+          cursor: pointer;
+
+          .btn-arrow-icon {
+            transform: rotate(0deg);
+            transition: all 0.4s ease-in-out;
+          }
+
+          &:hover {
+            background: rgb(25 29 34);
+
+            .btn-arrow-icon {
+              transform: rotate(180deg);
+              transition: all 0.4s ease-in-out;
+            }
+          }
+        }
+
+        .btn-disable {
+          cursor: no-drop;
+          opacity: 0.3;
+        }
+
+        .scale-num {
+          color: #788994;
+          cursor: pointer;
+          opacity: 1;
+
+          &.btn-disable {
+            cursor: no-drop;
+
+            &:hover {
+              background: #20262c;
+            }
+          }
+        }
+      }
+
+      .workbench-container {
+        /* 标尺组件根（RulerTool 的 .vue-ruler-wrapper） */
+        .vueRuler {
+          padding: 0;
+        }
+
+        /* 画布网格：两层渐变 */
+        .bg-grid {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-image:
+            linear-gradient(hsl(0deg 0% 100% / 10%) 1px, transparent 0),
+            linear-gradient(90deg, hsl(0deg 0% 100% / 10%) 1px, transparent 0);
+          background-size:
+            30px 30px,
+            30px 30px;
+        }
+      }
+    }
+
+    .el-tabs--border-card {
+      border: 0;
+
+      .el-tabs__header {
+        .el-tabs__nav {
+          .el-tabs__item {
+            background-color: #242f3b;
+            border: 0;
+          }
+
+          .el-tabs__item.is-active {
+            background-color: #31455d;
+          }
+        }
+      }
+
+      .el-tabs__content {
+        height: calc(100vh - 39px);
+        overflow: hidden auto;
+        background-color: #242a30;
+
+        .el-tab-pane {
+          color: #bfcbd9;
+        }
+
+        &::-webkit-scrollbar {
+          width: 5px;
+          height: 14px;
+        }
+
+        &::-webkit-scrollbar-track,
+        &::-webkit-scrollbar-thumb {
+          border: 0 solid transparent;
+          border-radius: 1px;
+        }
+
+        /* 修改滚动条的背景和圆角 */
+        &::-webkit-scrollbar-track-piece {
+          background: #29405c;
+        }
+
+        &::-webkit-scrollbar-track {
+          box-shadow: 1px 1px 5px rgb(116 148 170 / 50%) inset;
+        }
+
+        &::-webkit-scrollbar-thumb {
+          min-height: 20px;
+          background-clip: content-box;
+          box-shadow: 0 0 0 5px rgb(116 148 170 / 50%) inset;
+        }
+
+        &::-webkit-scrollbar-corner {
+          background: transparent;
+        }
+
+        /* 修改垂直滚动条的样式 */
+        &::-webkit-scrollbar-thumb:vertical {
+          background-color: #00113a;
+        }
+
+        /* 修改水平滚动条的样式 */
+        &::-webkit-scrollbar-thumb:horizontal {
+          background-color: #00113a;
+        }
+      }
+    }
+  }
+
+  ul,
+  li {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .nav {
+    width: 40px;
+    padding: 0;
+    list-style: none;
+    zoom: 1;
+  }
+
+  .nav::before,
+  .nav::after {
+    display: table;
+    content: '';
+  }
+
+  .nav::after {
+    clear: both;
+  }
+
+  .nav > li {
+    position: relative;
+    width: 55px;
+    text-align: left;
+  }
+
+  .nav > li a {
+    float: left;
+    padding: 12px 30px;
+    font-size: 12px;
+    color: #999;
+    text-decoration: none;
+  }
+
+  .nav > li:hover {
+    color: #788994;
+  }
+
+  .nav > li ul {
+    position: absolute;
+    left: 0;
+    z-index: 1000;
+    width: 120px;
+    padding: 0;
+    list-style: none;
+    visibility: hidden;
+    background-color: rgb(36 42 48);
+    opacity: 0;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .nav > li:hover > ul {
+    margin: 0;
+    visibility: visible;
+    opacity: 1;
+
+    li:hover {
+      background-color: rgb(25 29 34);
+    }
+  }
+
+  .nav ul li {
+    display: block;
+    float: left;
+    width: 100%;
+    font-size: 12px;
+    border: 0;
+  }
+
+  .nav ul a {
+    display: block;
+    float: none;
+    width: 100%;
+    height: 120px;
+    padding: 10px;
+    background-color: rgb(25 29 34);
+    border: 1px solid #30445c;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .nav ul a:hover {
+    border: 1px solid #3c5e88;
+  }
+
+  .nav ul li:first-child > a:hover::before {
+    border-bottom-color: #04acec;
+  }
+
+  .nav ul ul {
+    top: 0;
+    left: 120px;
+    width: 400px;
+    height: 300px;
+    padding: 10px;
+    overflow: auto;
+  }
+
+  .nav ul ul li {
+    display: block;
+    float: left;
+    width: 120px;
+    height: 120px;
+    margin-right: 3px;
+  }
+
+  .nav .item {
+    padding: 5px;
+  }
+
+  .vue-ruler-h {
+    opacity: 0.3;
+  }
+
+  .vue-ruler-v {
+    opacity: 0.3;
+  }
+
+  /* 左侧栏的 el-tabs（组件根）；外层容器 div 的同样样式已写成 DesignerSidebar.vue 上的 UnoCSS 类 */
+  .layout-left {
+    width: 200px;
+    overflow: hidden auto;
+    background: #242a30;
+
+    .chart-type {
+      /* 工具栏页签里左侧分组页签（el-tabs 组件根与内部节点） */
+      .type-left {
+        width: 100%;
+        height: calc(100vh - 80px);
+        text-align: center;
+
+        .el-tabs__header {
+          width: 30%;
+          margin-right: 0;
+
+          .el-tabs__nav-wrap {
+            /* Element Plus 的页签头是 flex，导航区默认按内容收缩；源是占满 30% 的列宽 */
+            flex: 1;
+            width: 100%;
+
+            &::after {
+              background: transparent;
+            }
+
+            .el-tabs__nav {
+              float: none;
+              width: 100% !important;
+            }
+
+            .el-tabs__item {
+              width: 100% !important;
+              padding: 0;
+              font-size: 12px !important;
+              color: #fff;
+              text-align: center;
+
+              /* Element Plus 的左侧页签是 flex 右对齐，源（Element UI）是居中 */
+              justify-content: center !important;
+            }
+          }
+        }
+
+        .el-tabs__content {
+          width: 70%;
+        }
+      }
+    }
+
+    .el-tabs__content {
+      padding: 0;
+    }
+  }
+
+  /* 设置滚动条的样式 */
+  ::-webkit-scrollbar {
+    width: 0;
+    height: 10px;
+  }
+
+  /*
+   * 右侧配置面板的深色表单控件（源 assets/styles/index.scss 的 .collapse-input-style，按 Element Plus 的 DOM 改写）。
+   * Element UI small 在该面板里实际渲染为 28px 高，这里把 small 的尺寸变量同步成 28px。
+   */
+  .collapse-input-style {
+    --el-component-size: 28px;
+    --el-component-size-small: 28px;
+
+    .el-input__wrapper,
+    .el-textarea__inner {
+      background: #263445 !important;
+      box-shadow: 0 0 0 1px #3f5673 inset !important;
+    }
+
+    .el-input__inner,
+    .el-textarea__inner {
+      color: #a8e3ff;
+    }
+
+    .el-input__inner::placeholder,
+    .el-textarea__inner::placeholder {
+      color: #c0c4cc;
+    }
+
+    .el-collapse {
+      --el-collapse-header-height: 40px;
+    }
+
+    .el-input__wrapper.is-focus {
+      box-shadow: 0 0 0 1px #409eff inset !important;
+    }
+
+    .el-input.is-disabled .el-input__wrapper {
+      background: #2b3a4d !important;
+    }
+
+    .el-input.is-disabled .el-input__inner {
+      -webkit-text-fill-color: #6c7d92;
+    }
+
+    .el-select .el-select__wrapper {
+      background: #263445;
+      box-shadow: 0 0 0 1px #3f5673 inset;
+    }
+
+    .el-select__selected-item,
+    .el-select__placeholder {
+      color: #a8e3ff;
+    }
+
+    .el-slider {
+      --el-slider-height: 2px;
+      --el-slider-button-size: 14px;
+      --el-slider-runway-bg-color: #5e6b82;
+    }
+
+    .el-slider__runway {
+      height: 2px;
+      background-color: #5e6b82;
+    }
+
+    .el-slider__bar {
+      height: 2px;
+    }
+
+    .el-slider__button-wrapper {
+      top: -17px;
+    }
+
+    .el-slider__button {
+      width: 14px;
+      height: 14px;
+    }
+
+    .el-switch {
+      --el-switch-off-color: #5e6b82;
+    }
+
+    .el-switch__core {
+      background-color: #5e6b82;
+      border: 1px solid #3f5673;
+    }
+
+    .el-switch.is-checked .el-switch__core {
+      background-color: var(--el-switch-on-color);
+    }
+
+    .el-input-group__append,
+    .el-input-group__prepend {
+      color: #a8e3ff;
+      background: #5e6b82 !important;
+      box-shadow: 0 0 0 1px #3f5673 inset !important;
+    }
+
+    .el-input-number__increase,
+    .el-input-number__decrease {
+      color: #a8e3ff;
+      background: #5e6b82 !important;
+      border: 1px solid #3f5673;
+    }
+
+    .el-input-number.is-controls-right .el-input-number__increase {
+      border-bottom: 1px solid #3f5673;
+    }
+
+    .el-input-number.is-controls-right .el-input-number__decrease {
+      border-left: 1px solid #3f5673;
+    }
+
+    .el-form-item__label,
+    .el-form-item__content {
+      height: auto;
+      min-height: 28px;
+      line-height: 28px;
+    }
+
+    .el-form-item__label {
+      height: 28px;
+    }
+
+    .el-input-number.is-controls-right .el-input__inner {
+      padding-right: 26px;
+    }
+
+    .el-input-number__increase,
+    .el-input-number__decrease {
+      width: 28px;
+    }
+
+    .el-form-item__label {
+      font-size: 12px;
+      font-weight: normal !important;
+      color: #bfcbd9 !important;
+    }
+  }
+
+  /*
+   * 配置控件共用：表格、弹窗、取色器、前后缀输入。
+   * 原来分散在 DynamicAddTable、DynamicAddRadar、CustomColorComponents、CustomNameComponents、CustomUpload、ImageSelect
+   * 各自不带 scoped 的样式里，设计器打开时全部加载、对设计器内所有匹配元素生效（实际是各份的并集），这里合成一份，选择器与值不变。
+   * 挂在 body 下的弹窗（ImageSelect 的 .image-select-dialog、表格组件的导出弹窗）不在本根类下，不受这里影响。
+   */
+  ::-webkit-scrollbar-track-piece {
+    background-color: transparent;
+  }
+
+  .el-table__body-wrapper::-webkit-scrollbar {
+    width: 0; // 横向滚动条
+    height: 8px; // 纵向滚动条 必写
+  }
+
+  // 滚动条的滑块
+  .el-table__body-wrapper::-webkit-scrollbar-thumb {
+    background-color: rgb(144 146 152 / 30%);
+    border-radius: 5px;
+  }
+
+  .el-table,
+  .el-table__expanded-cell,
+  .el-table th,
+  .el-table tr {
+    font-size: 12px !important;
+    color: #859094 !important;
+    background-color: transparent !important;
+  }
+
+  .el-table td,
+  .el-table th.is-leaf {
+    line-height: 26px;
+    border-bottom: none;
+  }
+
+  .el-table td.el-table__cell,
+  .el-table th.el-table__cell.is-leaf {
+    border-bottom: 0;
+  }
+
+  .el-table tbody tr:hover,
+  .el-table tbody tr:hover > td {
+    background-color: #263445 !important;
+  }
+
+  .el-table::before {
+    height: 0;
+  }
+
+  .button-group .el-button {
+    padding: 0;
+  }
+
+  .editor {
+    color: #409eff;
+    cursor: pointer;
+  }
+
+  .el-dialog {
+    background: #1b1e25;
+
+    .el-dialog__title {
+      color: #fff;
+    }
+  }
+
+  .el-color-picker--small,
+  .el-color-picker--small .el-color-picker__trigger {
+    width: 23px;
+    height: 23px;
+  }
+
+  // CustomUpload 输入框后缀里覆盖的透明文件选择框
+  .file {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    padding: 100%;
+    opacity: 0;
+  }
+
+  .el-input-group__append,
+  .el-input-group__prepend {
+    padding: 0 10px !important;
+    overflow: hidden;
+  }
+
+  .el-input-group__append .iconfont {
+    font-size: 12px;
+  }
+}
+
+/* 按住空格拖动画布（useShortcuts）：画布区和其中的组件都显示抓手，拖动中显示抓紧 */
+.aj-dashboard-designer .workbench-container.is-space-pan,
+.aj-dashboard-designer .workbench-container.is-space-pan * {
+  cursor: grab !important;
+}
+
+.aj-dashboard-designer .workbench-container.is-space-panning,
+.aj-dashboard-designer .workbench-container.is-space-panning * {
+  cursor: grabbing !important;
+}

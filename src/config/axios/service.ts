@@ -28,6 +28,19 @@ const ignoreMsgs = [
 ]
 // 是否显示重新登录
 export const isRelogin = { show: false }
+/**
+ * 请求选项 silent 为 true 时，业务错误、500、网络与 HTTP 错误不弹出提示，改以要提示的文字拒绝（SilentRequestError），由调用方自行提示；
+ * 默认 false。401 刷新令牌与登出、忽略的提示、901、空响应与解密失败、请求取消的处理不变（仍由这里提示或原样拒绝）
+ */
+const isSilent = (config?: object) => (config as Recordable | undefined)?.silent === true
+
+/** 请求选项 silent 为 true 时、交给调用方提示的错误；message 为本应提示的文字 */
+export class SilentRequestError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'SilentRequestError'
+  }
+}
 // Axios 无感知刷新令牌，参考 https://www.dashingdog.cn/article/11 与 https://segmentfault.com/a/1190000020210980 实现
 // 请求队列
 let requestList: any[] = []
@@ -225,6 +238,9 @@ service.interceptors.response.use(
         })
       }
     } else if (code === 500) {
+      if (isSilent(config)) {
+        return Promise.reject(new SilentRequestError(t('sys.api.errMsg500')))
+      }
       ElMessage.error(t('sys.api.errMsg500'))
       return Promise.reject(new Error(msg))
     } else if (code === 901) {
@@ -246,6 +262,8 @@ service.interceptors.response.use(
         // hard coding：忽略这个提示，直接登出
         console.log(msg)
         return handleAuthorized()
+      } else if (isSilent(config)) {
+        return Promise.reject(new SilentRequestError(msg))
       } else {
         ElNotification.error({ title: msg })
       }
@@ -272,6 +290,10 @@ service.interceptors.response.use(
       message = t('sys.api.apiTimeoutMessage')
     } else if (message.includes('Request failed with status code')) {
       message = t('sys.api.apiRequestFailed') + message.substr(message.length - 3)
+    }
+    if (isSilent(error.config)) {
+      // 取消仍原样拒绝，调用方可按 axios.isCancel 识别
+      return Promise.reject(axios.isCancel(error) ? error : new SilentRequestError(message))
     }
     ElMessage.error(message)
     return Promise.reject(error)
