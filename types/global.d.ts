@@ -31,9 +31,7 @@ declare global {
   >[0]
 
   type AxiosHeaders =
-    | 'application/json'
-    | 'application/x-www-form-urlencoded'
-    | 'multipart/form-data'
+    'application/json' | 'application/x-www-form-urlencoded' | 'multipart/form-data'
 
   type AxiosMethod = 'get' | 'post' | 'delete' | 'put' | 'GET' | 'POST' | 'DELETE' | 'PUT'
 

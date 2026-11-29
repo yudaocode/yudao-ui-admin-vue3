@@ -1,6 +1,6 @@
 declare module 'dom7' {
   interface Dom7Static {
-    fn: Record<string, any>;
+    fn: Record<string, any>
     (...args: any[]): any
   }
 
