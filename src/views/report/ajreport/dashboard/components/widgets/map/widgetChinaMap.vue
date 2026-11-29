@@ -28,7 +28,7 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 // 宿主的 ECharts 按需注册里没有 graphic 组件（南海诸岛小图的边框用到），在本组件注册（同一个 echarts/core，重复注册无副作用）
 echarts.use([GraphicComponent])
 
-defineOptions({ name: 'widgetChinaMap' })
+defineOptions({ name: 'WidgetChinaMap' })
 
 const props = defineProps({
   value: Object,

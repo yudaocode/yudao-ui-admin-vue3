@@ -217,7 +217,7 @@ function eventBusParams(optionsSetup, optionsData, callback) {
   })
 }
 
-defineOptions({ name: 'widgetAirBubbleMap' })
+defineOptions({ name: 'WidgetAirBubbleMap' })
 
 const props = defineProps({
   value: Object,

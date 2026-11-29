@@ -14,7 +14,7 @@
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 
-defineOptions({ name: 'widgetRotatePieChart' })
+defineOptions({ name: 'WidgetRotatePieChart' })
 
 const props = defineProps({
   value: Object,

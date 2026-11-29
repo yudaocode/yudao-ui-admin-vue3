@@ -20,7 +20,7 @@ import {
   widgetProps
 } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
-defineOptions({ name: 'widgetScatter' })
+defineOptions({ name: 'WidgetScatter' })
 
 const props = defineProps(widgetProps)
 const {

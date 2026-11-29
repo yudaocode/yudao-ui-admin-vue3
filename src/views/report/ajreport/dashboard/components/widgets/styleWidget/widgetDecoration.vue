@@ -29,7 +29,7 @@ const getDvComponent = (showtype) => {
 }
 </script>
 <script lang="ts" setup>
-defineOptions({ name: 'widgetDecoration' })
+defineOptions({ name: 'WidgetDecoration' })
 
 const props = defineProps({
   value: Object,

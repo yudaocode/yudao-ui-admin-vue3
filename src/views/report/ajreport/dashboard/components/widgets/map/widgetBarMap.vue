@@ -28,7 +28,7 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 // 这一个对象（同页的气泡图也读它），不做拷贝
 let geoCoordMap = conversionProvince
 
-defineOptions({ name: 'widgetBarMap' })
+defineOptions({ name: 'WidgetBarMap' })
 
 const props = defineProps({
   value: Object,

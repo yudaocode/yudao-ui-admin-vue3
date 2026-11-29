@@ -18,7 +18,7 @@ import {
   widgetProps
 } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
-defineOptions({ name: 'widgetPiePercentageChart' }) //百分比图参考：https://www.makeapie.com/editor.html?c=xFkzKG-bpl
+defineOptions({ name: 'WidgetPiePercentageChart' }) //百分比图参考：https://www.makeapie.com/editor.html?c=xFkzKG-bpl
 
 const props = defineProps(widgetProps)
 const {

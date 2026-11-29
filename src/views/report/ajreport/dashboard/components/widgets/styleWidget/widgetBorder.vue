@@ -31,7 +31,7 @@ const getDvComponent = (showtype) => {
 }
 </script>
 <script lang="ts" setup>
-defineOptions({ name: 'widgetBorder' })
+defineOptions({ name: 'WidgetBorder' })
 
 const props = defineProps({
   value: Object,
