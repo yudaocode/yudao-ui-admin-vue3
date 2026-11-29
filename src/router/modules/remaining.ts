@@ -222,6 +222,61 @@ const remainingRouter: AppRouteRecordRaw[] = [
     }
   },
   {
+    path: '/report/aj/dashboard/designer',
+    component: () => import('@/views/report/ajreport/dashboard/designer/index.vue'),
+    name: 'ReportAjDashboardDesigner',
+    meta: {
+      hidden: true,
+      title: '大屏设计器',
+      noTagsView: true,
+      noCache: true
+    }
+  },
+  {
+    path: '/report/aj/dashboard/viewer',
+    component: () => import('@/views/report/ajreport/dashboard/viewer/index.vue'),
+    name: 'ReportAjDashboardViewer',
+    meta: {
+      hidden: true,
+      title: '大屏预览',
+      noTagsView: true,
+      noCache: true
+    }
+  },
+  {
+    path: '/report/aj/excel/designer',
+    component: () => import('@/views/report/ajreport/excel/designer/index.vue'),
+    name: 'ReportAjExcelDesigner',
+    meta: {
+      hidden: true,
+      title: 'Excel 报表设计器',
+      noTagsView: true,
+      noCache: true
+    }
+  },
+  {
+    path: '/report/aj/excel/viewer',
+    component: () => import('@/views/report/ajreport/excel/viewer/index.vue'),
+    name: 'ReportAjExcelViewer',
+    meta: {
+      hidden: true,
+      title: 'Excel 报表预览',
+      noTagsView: true,
+      noCache: true
+    }
+  },
+  {
+    path: '/report/aj/share-link/:shareCode',
+    component: () => import('@/views/report/ajreport/share/link/index.vue'),
+    name: 'ReportAjShareLink',
+    meta: {
+      hidden: true,
+      title: '报表分享',
+      noTagsView: true,
+      noCache: true
+    }
+  },
+  {
     path: '/sso',
     component: () => import('@/views/Login/Login.vue'),
     name: 'SSOLogin',

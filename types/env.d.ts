@@ -49,6 +49,8 @@ interface ImportMetaEnv {
   readonly VITE_APP_API_ENCRYPT_ALGORITHM: string
   readonly VITE_APP_API_ENCRYPT_REQUEST_KEY: string
   readonly VITE_APP_API_ENCRYPT_RESPONSE_KEY: string
+  // AJ 报表 Excel 设计器、查看器的 Luckysheet 资源地址（CDN 或静态服务器，部署必填，没有默认值）
+  readonly VITE_AJREPORT_LUCKYSHEET_BASE_URL?: string
 }
 
 // 离线图标子集（build/vite/offlineIcons.ts 生成）
