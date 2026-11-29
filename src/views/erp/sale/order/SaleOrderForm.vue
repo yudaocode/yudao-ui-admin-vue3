@@ -81,7 +81,12 @@
       <ContentWrap>
         <el-tabs v-model="subTabsName" class="-mt-15px -mb-10px">
           <el-tab-pane label="订单产品清单" name="item">
-            <SaleOrderItemForm ref="itemFormRef" :items="formData.items" :disabled="disabled" />
+            <SaleOrderItemForm
+              ref="itemFormRef"
+              :items="formData.items"
+              :disabled="disabled"
+              @import="openImportForm"
+            />
           </el-tab-pane>
         </el-tabs>
       </ContentWrap>
@@ -151,6 +156,16 @@
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
+  <ExcelImportForm
+    ref="importFormRef"
+    action="/erp/sale-order"
+    title="销售订单明细导入"
+    businessName="明细"
+    templateFileName="销售订单明细导入模板.xls"
+    mode="rows"
+    :show-update-support="false"
+    @success="handleImportItems"
+  />
 </template>
 <script setup lang="ts">
 import { SaleOrderApi, SaleOrderItemVO, SaleOrderVO } from '@/api/erp/sale/order'
@@ -198,6 +213,18 @@ const userList = ref<UserApi.UserVO[]>([]) // 用户列表
 /** 子表的表单 */
 const subTabsName = ref('item')
 const itemFormRef = ref()
+
+/** Excel 明细导入 */
+const importFormRef = ref()
+const openImportForm = () => {
+  importFormRef.value.open()
+}
+/** 导入明细：把后端解析的明细行追加到当前表单，并移除默认空行 */
+const handleImportItems = (rows: any[]) => {
+  // 新增表单默认初始化一行未选择产品的空行，导入时将其移除
+  const validItems = (formData.value.items || []).filter((item) => item.productId)
+  formData.value.items = [...validItems, ...rows]
+}
 
 /** 计算 discountPrice、totalPrice 价格 */
 watch(

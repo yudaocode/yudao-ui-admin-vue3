@@ -124,6 +124,9 @@
   </el-form>
   <el-row justify="center" class="mt-3" v-if="!disabled">
     <el-button @click="handleAdd" round>+ 添加出库产品</el-button>
+    <el-button @click="emit('import')" round v-hasPermi="['erp:stock-out:create']">
+      <Icon icon="ep:upload" class="mr-5px" /> 导入明细
+    </el-button>
   </el-row>
 </template>
 <script setup lang="ts">
@@ -252,6 +255,7 @@ const setStockCount = async (row) => {
 const validate = () => {
   return formRef.value.validate()
 }
+const emit = defineEmits(['import'])
 defineExpose({ validate })
 
 /** 初始化 */
