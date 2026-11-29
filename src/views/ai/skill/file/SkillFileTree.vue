@@ -9,18 +9,27 @@
       <span class="font-600">文件</span>
       <el-button-group>
         <el-tooltip content="新建文件" placement="top">
-          <el-button v-hasPermi="['ai:skill:update']" @click="handleCreate(false)">
+          <el-button
+            v-if="!readonly"
+            v-hasPermi="['ai:skill:update']"
+            @click="handleCreate(false)"
+          >
             <Icon icon="ep:document-add" />
           </el-button>
         </el-tooltip>
         <el-tooltip content="新建目录" placement="top">
-          <el-button v-hasPermi="['ai:skill:update']" @click="handleCreate(true)">
+          <el-button
+            v-if="!readonly"
+            v-hasPermi="['ai:skill:update']"
+            @click="handleCreate(true)"
+          >
             <Icon icon="ep:folder-add" />
           </el-button>
         </el-tooltip>
         <el-tooltip content="重命名" placement="top">
           <el-button
             :disabled="!selectedNode || selectedNode.locked"
+            v-if="!readonly"
             v-hasPermi="['ai:skill:update']"
             @click="handleRename"
           >
@@ -30,7 +39,8 @@
         <el-tooltip content="删除" placement="top">
           <el-button
             :disabled="!selectedNode || selectedNode.locked"
-            v-hasPermi="['ai:skill:delete']"
+            v-if="!readonly"
+            v-hasPermi="['ai:skill:update']"
             @click="handleDelete"
           >
             <Icon icon="ep:delete" />
@@ -51,7 +61,7 @@
         default-expand-all
         :expand-on-click-node="false"
         highlight-current
-        :draggable="hasUpdatePermission"
+        :draggable="!readonly"
         :allow-drag="allowDrag"
         :allow-drop="allowDrop"
         @node-click="handleNodeClick"
@@ -61,6 +71,9 @@
           <span class="w-full flex items-center gap-4px overflow-hidden">
             <Icon :icon="isDirectory(data) ? 'ep:folder' : 'ep:document'" />
             <span class="truncate">{{ data.name }}</span>
+            <el-tooltip v-if="dirtyIds?.includes(data.id)" content="有未保存的修改">
+              <span class="h-8px w-8px flex-shrink-0 rounded-full bg-[var(--el-color-warning)]"></span>
+            </el-tooltip>
             <el-tooltip v-if="data.locked" content="固定文件/目录不可删除、改名或移动">
               <Icon icon="ep:lock" class="ml-auto mr-8px text-[var(--el-color-warning)]" />
             </el-tooltip>
@@ -72,7 +85,6 @@
 </template>
 <script setup lang="ts">
 import type { AllowDropFunction, AllowDropType, NodeDropType, TreeInstance } from 'element-plus'
-import { checkPermi } from '@/utils/permission'
 import { handleTree } from '@/utils/tree'
 import { SkillFileApi, SkillFileVO } from '@/api/ai/skill'
 import { AiSkillFileTypeEnum } from '@/views/ai/utils/constants'
@@ -82,9 +94,12 @@ defineOptions({ name: 'AiSkillFileTree' })
 
 const props = defineProps<{
   skillId: number // 技能编号
+  readonly?: boolean // 是否只读
+  dirtyIds?: number[] // 有未保存修改的文件编号
 }>()
 const emit = defineEmits<{
   select: [node?: SkillFileVO] // 选中节点
+  loaded: [ids: number[]] // 文件树加载完成，携带现存的全部节点编号
 }>()
 
 /** el-tree 节点类型 */
@@ -97,7 +112,6 @@ const treeRef = ref<TreeInstance>() // 树组件 Ref
 const loading = ref(false) // 树的加载中
 const treeData = ref<SkillFileVO[]>([]) // 树的数据
 const selectedNode = ref<SkillFileVO>() // 当前选中的节点
-const hasUpdatePermission = checkPermi(['ai:skill:update']) // 是否有修改权限
 
 /** 是否为目录节点 */
 const isDirectory = (node: SkillFileVO) => node.type === AiSkillFileTypeEnum.DIRECTORY
@@ -122,11 +136,18 @@ const loadTree = async () => {
   try {
     const list = await SkillFileApi.getSkillFileList(props.skillId)
     treeData.value = handleTree(list)
+    emit(
+      'loaded',
+      list.map((item) => item.id)
+    )
   } finally {
     loading.value = false
   }
+  // 保留当前选中；尚未选中（首次进入）时，默认选中根级 SKILL.md
   const selectedId = selectedNode.value?.id
-  selectedNode.value = selectedId ? findNode(treeData.value, selectedId) : undefined
+  selectedNode.value = selectedId
+    ? findNode(treeData.value, selectedId)
+    : treeData.value.find((node) => node.parentId === 0 && node.name === 'SKILL.md')
   emit('select', selectedNode.value)
   await nextTick()
   treeRef.value?.setCurrentKey(selectedNode.value?.id)

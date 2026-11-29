@@ -13,7 +13,7 @@
       <el-form-item label="请求编号" prop="requestId">
         <el-input
           v-model="queryParams.requestId"
-          placeholder="请输入请求编号"
+          placeholder="请选择请求编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
@@ -36,6 +36,18 @@
             :value="dict.value"
           />
         </el-select>
+      </el-form-item>
+      <el-form-item label="Agent" prop="agentId">
+        <AgentSelect v-model="queryParams.agentId" clearable class="!w-240px" />
+      </el-form-item>
+      <el-form-item label="会话编号" prop="sessionId">
+        <el-input
+          v-model="queryParams.sessionId"
+          placeholder="请选择会话编号"
+          clearable
+          @keyup.enter="handleQuery"
+          class="!w-240px"
+        />
       </el-form-item>
       <el-form-item label="模型平台" prop="platform">
         <el-select
@@ -63,19 +75,14 @@
       <el-form-item label="模型标识" prop="model">
         <el-input
           v-model="queryParams.model"
-          placeholder="请输入模型标识"
+          placeholder="请选择模型标识"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item label="状态" prop="status">
-        <el-select
-          v-model="queryParams.status"
-          placeholder="全部（含失败、取消）"
-          clearable
-          class="!w-240px"
-        >
+        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_REQUEST_LOG_STATUS)"
             :key="dict.value"
@@ -103,7 +110,6 @@
   </ContentWrap>
 
   <!-- 统计：全部匹配筛选条件的记录 -->
-  <!-- DONE @AI：单独抽个组件？！（已抽为 RequestLogStatistics 组件，自行管理加载状态和请求序号） -->
   <RequestLogStatistics ref="statisticsRef" />
 
   <!-- 列表 -->
@@ -122,6 +128,8 @@
         </template>
       </el-table-column>
       <el-table-column label="业务编号" align="center" prop="bizId" width="100" />
+      <el-table-column label="Agent 编号" align="center" prop="agentId" width="100" />
+      <el-table-column label="会话编号" align="center" prop="sessionId" width="100" />
       <el-table-column label="平台" align="center" prop="platform" width="110">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="scope.row.platform" />
@@ -152,7 +160,7 @@
         :formatter="dateFormatter"
         width="180"
       />
-      <el-table-column label="操作" align="center" fixed="right" width="70">
+      <el-table-column label="操作" align="right" fixed="right" width="70">
         <template #default="scope">
           <el-button
             link
@@ -183,7 +191,8 @@ import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { RequestLogApi, RequestLogVO } from '@/api/ai/requestlog'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import ModelSelect from '@/views/ai/model/model/components/ModelSelect.vue'
+import ModelSelect from '@/views/ai/model/components/ModelSelect.vue'
+import AgentSelect from '@/views/ai/agent/components/AgentSelect.vue'
 import { AiModelTypeEnum } from '@/views/ai/utils/constants'
 import { formatTokenCount } from '@/views/ai/utils/format'
 import RequestLogDetail from './RequestLogDetail.vue'
@@ -201,6 +210,8 @@ const queryParams = reactive({
   requestId: undefined,
   userId: undefined,
   bizType: undefined,
+  agentId: undefined,
+  sessionId: undefined,
   platform: undefined,
   modelId: undefined,
   model: undefined,

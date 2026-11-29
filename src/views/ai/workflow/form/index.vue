@@ -73,7 +73,7 @@ import { CommonStatusEnum } from '@/utils/constants'
 import * as WorkflowApi from '@/api/ai/workflow'
 import BasicInfo from './BasicInfo.vue'
 import WorkflowDesign from './WorkflowDesign.vue'
-import { ModelApi } from '@/api/ai/model/model'
+import { ModelApi } from '@/api/ai/model'
 import { AiModelTypeEnum } from '@/views/ai/utils/constants'
 
 const router = useRouter()
@@ -181,7 +181,7 @@ const handleSave = async () => {
     // 保存成功，提示并跳转到列表页
     message.success('保存成功')
     delView(unref(router.currentRoute))
-    await router.push({ name: 'AiWorkflow' })
+    await router.push({ name: 'AiWorkflowManager' })
   } catch (error: any) {
     console.error('保存失败:', error)
     message.warning(error.message || '请完善所有步骤的必填信息')
@@ -211,7 +211,7 @@ const handleBack = () => {
   // 先删除当前页签
   delView(unref(router.currentRoute))
   // 跳转到列表页
-  router.push({ name: 'AiWorkflow' })
+  router.push({ name: 'AiWorkflowManager' })
 }
 
 /** 初始化 */

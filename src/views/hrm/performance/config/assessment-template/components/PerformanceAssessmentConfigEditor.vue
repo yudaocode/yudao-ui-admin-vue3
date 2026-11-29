@@ -49,6 +49,13 @@
     show-icon
     title="总分 = 评分 × 维度权重 × 指标权重，再累加；维度权重合计须为 100%，不可编辑维度的指标权重合计须为 100%，可编辑维度不可超过 100%。"
   />
+  <el-alert
+    class="mb-16px"
+    :closable="false"
+    type="info"
+    show-icon
+    :title="`完成率指标得分 = min(实际值 ÷ 目标值, 1) × 评分上限，由系统计算；目标值、实际值须为纯数字。系统制定指标或不可编辑维度的完成率指标必须配置默认目标值。${props.targetValueReadonly ? '计划中的默认目标值仅供查看，如需修改请调整考核模板。' : ''}`"
+  />
   <slot name="after-score-config"></slot>
 
   <template v-if="showDimensions">
@@ -192,7 +199,20 @@
             <template #default="scope">
               <el-select v-model="scope.row.scoreType" :disabled="disabled" class="!w-1/1">
                 <el-option label="直接输入" :value="HrmPerformanceQuotaScoreType.DIRECT_INPUT" />
+                <el-option label="完成率" :value="HrmPerformanceQuotaScoreType.COMPLETION_RATE" />
               </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="默认目标值" width="140">
+            <template #default="scope">
+              <span v-if="props.targetValueReadonly">{{ scope.row.targetValue || '-' }}</span>
+              <el-input
+                v-else
+                v-model="scope.row.targetValue"
+                :disabled="disabled"
+                maxlength="200"
+                :placeholder="isCompletionRateQuota(scope.row.scoreType) ? '大于 0 的数字' : '选填'"
+              />
             </template>
           </el-table-column>
           <el-table-column label="操作" align="center" width="80">
@@ -227,6 +247,7 @@ import {
 } from '@/views/hrm/utils/constants'
 import {
   getQuotaWeightTotal,
+  isCompletionRateQuota,
   isHundred,
   validateAssessmentConfig
 } from '@/views/hrm/utils/performance'
@@ -239,11 +260,13 @@ const props = withDefaults(
     disabled?: boolean
     propPrefix?: string
     showDimensions?: boolean
+    targetValueReadonly?: boolean // 默认目标值是否只读：计划中以考核模板为准
   }>(),
   {
     disabled: false,
     propPrefix: '',
-    showDimensions: true
+    showDimensions: true,
+    targetValueReadonly: false
   }
 )
 
@@ -309,7 +332,8 @@ function addQuota(dimensionIndex: number) {
     illustrate: '',
     standard: '',
     weight: undefined,
-    scoreType: HrmPerformanceQuotaScoreType.DIRECT_INPUT
+    scoreType: HrmPerformanceQuotaScoreType.DIRECT_INPUT,
+    targetValue: ''
   })
 }
 

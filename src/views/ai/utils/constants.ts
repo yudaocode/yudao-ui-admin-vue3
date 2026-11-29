@@ -11,7 +11,6 @@
  * AI 平台的枚举
  */
 export const AiPlatformEnum = {
-  // TODO DONE @AI：如果要改？貌似阿里也要改。。。（已改为 ALIBABA）
   ALIBABA: 'ALIBABA', // 阿里
   BAIDU: 'BAIDU', // 百度
   DEEPSEEK: 'DEEPSEEK', // DeepSeek
@@ -56,15 +55,6 @@ export const AiOcrStatusEnum = {
 export const AiAsrStatusEnum = {
   SUCCESS: 20, // 识别成功
   FAIL: 30 // 识别失败
-}
-
-/**
- * AI 聊天消息类型的枚举
- */
-export const AiChatMessageTypeEnum = {
-  USER: 'user', // 用户
-  ASSISTANT: 'assistant', // 助手
-  SYSTEM: 'system' // 系统
 }
 
 /**
@@ -908,3 +898,106 @@ export const AiReasoningPresets: AiReasoningPreset[] = [
     ]
   }
 ]
+
+/**
+ * AI MCP 传输方式的枚举，与后端 AiMcpTransportEnum 一致
+ */
+export const AiMcpTransportEnum = {
+  HTTP: 'http', // 远程（Streamable HTTP）
+  STDIO: 'stdio' // 本地进程（stdio）
+} as const
+
+/** AI MCP 传输方式的选项 */
+export const AiMcpTransportOptions = [
+  { label: '远程（Streamable HTTP）', value: AiMcpTransportEnum.HTTP },
+  { label: '本地进程（stdio）', value: AiMcpTransportEnum.STDIO }
+]
+
+/**
+ * AI 会话消息生成状态的枚举，与后端 AiSessionMessageStatusEnum 一致
+ */
+export const AiSessionMessageStatusEnum = {
+  GENERATING: 0, // 生成中
+  SUCCESS: 1, // 完成
+  FAILED: 2, // 失败
+  STOPPED: 3 // 已停止
+} as const
+
+/**
+ * AI 会话流 SSE 事件类型的枚举
+ */
+export const AiSessionStreamEventEnum = {
+  STREAM: 'stream', // 结果流标识（助手消息编号）
+  DELTA: 'delta', // 片段文本增量
+  PART: 'part', // 完整片段
+  REFS: 'refs', // 引用（知识库、联网搜索）
+  USAGE: 'usage', // Token 用量
+  PING: 'ping', // 心跳
+  DONE: 'done', // 生成结束
+  ERROR: 'error' // 生成失败
+} as const
+
+/**
+ * AI 工具调用状态的枚举
+ */
+export const AiToolCallStatusEnum = {
+  RUNNING: 10, // 执行中
+  SUCCESS: 20, // 成功
+  FAILED: 30, // 失败
+  UNKNOWN: 40 // 结果未知
+} as const
+
+/**
+ * AI 会话消息角色的枚举，与后端 AiSessionMessageRoleEnum 一致
+ */
+export const AiSessionMessageRoleEnum = {
+  USER: 'user', // 用户
+  ASSISTANT: 'assistant' // 助手
+} as const
+
+/**
+ * AI 会话消息片段类型的枚举，与后端 AiSessionMessagePartTypeEnum 一致
+ */
+export const AiSessionMessagePartTypeEnum = {
+  TEXT: 'text', // 正文
+  REASONING: 'reasoning', // 思考
+  TOOL: 'tool' // 工具调用
+} as const
+
+/**
+ * AI 会话来源栏类型的枚举
+ */
+export const AiSessionSourceTypeEnum = {
+  WEB: 'web', // 网页
+  KNOWLEDGE: 'knowledge' // 知识引用
+} as const
+
+/**
+ * AI 知识库文档预览类型的枚举
+ */
+export const AiKnowledgeDocumentPreviewTypeEnum = {
+  ORIGINAL: 'ORIGINAL', // 原文
+  MARKDOWN: 'MARKDOWN', // Markdown
+  SUMMARY: 'SUMMARY' // 解析摘要
+} as const
+
+/** AI 首页使用概览支持的统计天数，含今天 */
+export const AI_HOME_USAGE_DAYS = [7, 14, 30]
+
+/**
+ * AI 用量明细维度的枚举，与后端 AiUsageReqVO 一致
+ */
+export const AiUsageDimensionEnum = {
+  USER: 'user', // 用户
+  AGENT: 'agent', // Agent
+  MODEL: 'model', // 模型
+  DATE: 'date' // 日期
+} as const
+
+/**
+ * AI 用量趋势粒度的枚举，与后端 AiUsageReqVO 一致
+ */
+export const AiUsageGranularityEnum = {
+  DAY: 'day', // 按日
+  HOUR: 'hour' // 按小时，时间范围不超过 2 天
+} as const

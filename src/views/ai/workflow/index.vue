@@ -1,143 +1,85 @@
 <template>
-  <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
-      class="-mb-15px"
-      :model="queryParams"
-      ref="queryFormRef"
-      :inline="true"
-      label-width="68px"
-    >
-      <el-form-item label="流程标识" prop="code">
-        <el-input
-          v-model="queryParams.code"
-          placeholder="请输入流程标识"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="流程名称" prop="name">
+    <el-form inline :model="queryParams" class="-mb-15px">
+      <el-form-item label="流程名称">
         <el-input
           v-model="queryParams.name"
+          class="!w-240px"
           placeholder="请输入流程名称"
           clearable
           @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="状态" clearable class="!w-240px">
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
-          v-model="queryParams.createTime"
-          value-format="YYYY-MM-DD HH:mm:ss"
-          type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-          class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="openForm('create')"
-          v-hasPermi="['ai:workflow:create']"
-        >
-          <Icon icon="ep:plus" /> 新增
-        </el-button>
+        <el-button @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
-
-  <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="流程标识" align="center" prop="code" />
-      <el-table-column label="流程名称" align="center" prop="name" />
-      <el-table-column
-        label="创建时间"
-        align="center"
-        prop="createTime"
-        :formatter="dateFormatter"
-      />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="状态" align="center" key="status">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" fixed="right">
-        <template #default="scope">
-          <el-button
-            type="primary"
-            link
-            @click="openForm('update', scope.row.id)"
-            v-hasPermi="['ai:workflow:update']"
-          >
-            修改
-          </el-button>
-          <el-button
-            link
-            type="danger"
-            @click="handleDelete(scope.row.id)"
-            v-hasPermi="['ai:workflow:delete']"
-          >
-            删除
+    <el-table v-loading="loading" :data="list" empty-text="暂无启用的工作流">
+      <el-table-column label="流程名称" prop="name" min-width="180" />
+      <el-table-column label="流程标识" prop="code" min-width="150" />
+      <el-table-column label="备注" prop="remark" min-width="220" show-overflow-tooltip />
+      <el-table-column label="操作" align="right" width="96">
+        <template #default="{ row }">
+          <el-button v-hasPermi="['ai:workflow:test']" link type="primary" @click="openRun(row)">
+            运行
           </el-button>
         </template>
       </el-table-column>
     </el-table>
-    <!-- 分页 -->
     <Pagination
-      :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
+      :total="total"
       @pagination="getList"
     />
   </ContentWrap>
 
-  <!-- 添加或修改工作流对话框 -->
+  <Dialog v-model="runVisible" title="运行工作流" width="640px">
+    <el-form label-width="80px" :disabled="running">
+      <el-form-item label="流程名称">{{ selectedWorkflow?.name }}</el-form-item>
+      <el-form-item label="输入参数">
+        <el-input v-model="parameters" type="textarea" :rows="6" placeholder="请输入 JSON 对象" />
+      </el-form-item>
+      <el-form-item v-if="result !== undefined" label="执行结果">
+        <pre class="m-0 max-h-300px w-full overflow-auto whitespace-pre-wrap break-words">{{
+          JSON.stringify(result, null, 2)
+        }}</pre>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" :loading="running" @click="handleRun">运行</el-button>
+      <el-button :disabled="running" @click="runVisible = false">关闭</el-button>
+    </template>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { CommonStatusEnum } from '@/utils/constants'
 import * as WorkflowApi from '@/api/ai/workflow'
-import { dateFormatter } from '@/utils/formatTime'
 
 defineOptions({ name: 'AiWorkflow' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { push } = useRouter() // 路由
+interface WorkflowRow {
+  id: number
+  name: string
+  code: string
+  remark?: string
+}
 
-const loading = ref(true) // 列表的加载中
-const list = ref([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  code: '',
-  name: '',
-  status: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
+const message = useMessage()
+const queryParams = reactive({ name: '', pageNo: 1, pageSize: 10, status: CommonStatusEnum.ENABLE })
+const loading = ref(false)
+const total = ref(0)
+const list = ref<WorkflowRow[]>([])
+const selectedWorkflow = ref<WorkflowRow>()
+const runVisible = ref(false)
+const running = ref(false)
+const parameters = ref('{}')
+const result = ref<unknown>()
 
-/** 查询列表 */
+/** 加载启用的工作流 */
 const getList = async () => {
   loading.value = true
   try {
@@ -149,45 +91,42 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
+const openRun = (workflow: WorkflowRow) => {
+  selectedWorkflow.value = workflow
+  parameters.value = '{}'
+  result.value = undefined
+  runVisible.value = true
 }
 
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
+/** 按保存的工作流定义运行 */
+const handleRun = async () => {
+  if (!selectedWorkflow.value) {
+    return
+  }
+  let params: Record<string, unknown>
   try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await WorkflowApi.deleteWorkflow(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 添加/修改操作 */
-const openForm = async (type: string, id?: number) => {
-  if (type === 'create') {
-    await push({ name: 'AiWorkflowCreate' })
-  } else {
-    await push({
-      name: 'AiWorkflowUpdate',
-      params: { id, type }
-    })
+    params = JSON.parse(parameters.value || '{}')
+    if (!params || typeof params !== 'object' || Array.isArray(params)) {
+      message.warning('输入参数必须是 JSON 对象')
+      return
+    }
+  } catch {
+    message.warning('输入参数不是有效的 JSON')
+    return
+  }
+  running.value = true
+  result.value = undefined
+  try {
+    result.value = await WorkflowApi.testWorkflow({ id: selectedWorkflow.value.id, params })
+  } finally {
+    running.value = false
   }
 }
 
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

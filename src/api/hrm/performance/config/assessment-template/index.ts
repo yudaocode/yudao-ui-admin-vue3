@@ -7,6 +7,7 @@ export interface AssessmentQuotaVO {
   standard?: string // 评分标准
   weight?: number // 指标权重
   scoreType?: number // 评分类型
+  targetValue?: string // 默认目标值
 }
 
 // 绩效考核维度 VO

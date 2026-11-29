@@ -384,14 +384,20 @@ export enum DICT_TYPE {
   AI_MCP_CLIENT_NAME = 'ai_mcp_client_name', // AI MCP Client 名字
   AI_REQUEST_LOG_BIZ_TYPE = 'ai_request_log_biz_type', // AI 请求日志业务类型
   AI_REQUEST_LOG_STATUS = 'ai_request_log_status', // AI 请求日志状态
-
-  // ========== AI1 - 人工智能模块（Spring AI 版）  ==========
-  AI1_MODEL_TYPE = 'ai1_model_type', // AI1 模型类型
-  AI1_MCP_TRANSPORT = 'ai1_mcp_transport', // AI1 MCP 传输方式
-  AI1_KNOWLEDGE_DOCUMENT_STATUS = 'ai1_knowledge_document_status', // AI1 知识文档状态
-  AI1_SESSION_MESSAGE_ROLE = 'ai1_session_message_role', // AI1 会话消息角色
-  AI1_SESSION_MESSAGE_STATUS = 'ai1_session_message_status', // AI1 会话消息状态
-  AI1_SKILL_FILE_TYPE = 'ai1_skill_file_type', // AI1 SKILL 文件类型
+  AI_AGENT_CATEGORY = 'ai_agent_category', // AI Agent 分类
+  AI_SESSION_MESSAGE_ROLE = 'ai_session_message_role', // AI 会话消息角色
+  AI_SESSION_MESSAGE_STATUS = 'ai_session_message_status', // AI 会话消息状态
+  AI_SESSION_MESSAGE_PART_TYPE = 'ai_session_message_part_type', // AI 会话消息片段类型
+  AI_KNOWLEDGE_PROCESS_STATUS = 'ai_knowledge_process_status', // AI 知识库文档处理状态
+  AI_KNOWLEDGE_CHUNK_STRATEGY = 'ai_knowledge_chunk_strategy', // AI 知识库文档分段方式
+  AI_KNOWLEDGE_RETRIEVAL_MODE = 'ai_knowledge_retrieval_mode', // AI 知识库检索模式
+  AI_KNOWLEDGE_SEARCH_INDEX_STATUS = 'ai_knowledge_search_index_status', // AI 知识库全文索引状态
+  AI_KNOWLEDGE_FUSION_STRATEGY = 'ai_knowledge_fusion_strategy', // AI 知识库融合策略
+  AI_KNOWLEDGE_PARSE_ENGINE = 'ai_knowledge_parse_engine', // AI 知识库解析引擎
+  AI_KNOWLEDGE_DEDUP_STRATEGY = 'ai_knowledge_dedup_strategy', // AI 知识库去重策略
+  AI_KNOWLEDGE_DEDUP_ACTION = 'ai_knowledge_dedup_action', // AI 知识库冲突动作
+  AI_KNOWLEDGE_CHUNK_SOURCE = 'ai_knowledge_chunk_source', // AI 知识库分段来源
+  AI_KNOWLEDGE_DOCUMENT_SOURCE = 'ai_knowledge_document_source', // AI 知识库文档来源
 
   // ========== IOT - 物联网模块  ==========
   IOT_NET_TYPE = 'iot_net_type', // IOT 联网方式

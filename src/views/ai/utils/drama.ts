@@ -1,5 +1,5 @@
 /**
- * AI 短剧：画幅、转场等选项，候选图、时长、任务状态用的工具方法
+ * AI 短剧：画幅、转场等选项，候选图、工作台步骤、任务状态用的工具方法
  */
 import {
   AiDramaProjectStatusEnum,
@@ -7,8 +7,8 @@ import {
   AiDramaVisualAssetKindEnum,
   isAiDramaRunning
 } from '@/views/ai/utils/constants'
-import type { DramaProjectDetailVO } from '@/api/ai/drama/project'
-import type { DramaVisualAssetVO } from '@/api/ai/drama/asset'
+import type { DramaProjectDetailVO } from '@/api/ai/creation/drama/project'
+import type { DramaVisualAssetVO } from '@/api/ai/creation/drama/asset'
 
 /** 画幅 */
 export const DRAMA_ASPECT_RATIOS = ['9:16', '16:9', '1:1', '3:4', '4:3']
@@ -22,7 +22,7 @@ export const DRAMA_TRANSITIONS = [
   { label: '滑动', value: 3 }
 ]
 
-/** 公开广场的时长筛选 */
+/** 短剧市场的时长筛选 */
 export const DRAMA_DURATION_TYPES = [
   { label: '30 秒内', value: 1 },
   { label: '30-60 秒', value: 2 },
@@ -74,15 +74,6 @@ export const getDramaStep = (detail: DramaProjectDetailVO) => {
       : AiDramaStepEnum.SCRIPT
   }
   return AiDramaStepEnum.STORYBOARD
-}
-
-/** 格式化时长：秒 → m:ss */
-export const formatDramaDuration = (seconds?: number) => {
-  if (seconds === undefined || seconds === null) {
-    return '-'
-  }
-  const total = Math.round(seconds)
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
 /** 项目详情中是否有生成中的任务：出图、镜头视频、成片 */
