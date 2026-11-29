@@ -163,6 +163,7 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 /* 切换效果：<transition> 按配置的 transitionEffect 使用下面其中一组类名 */
+
 /* 淡入淡出 */
 .fade-enter-active,
 .fade-leave-active {
