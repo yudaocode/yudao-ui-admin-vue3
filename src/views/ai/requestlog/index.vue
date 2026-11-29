@@ -13,7 +13,7 @@
       <el-form-item label="请求编号" prop="requestId">
         <el-input
           v-model="queryParams.requestId"
-          placeholder="请输入请求编号"
+          placeholder="请选择请求编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
@@ -43,7 +43,7 @@
       <el-form-item label="会话编号" prop="sessionId">
         <el-input
           v-model="queryParams.sessionId"
-          placeholder="请输入会话编号"
+          placeholder="请选择会话编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
@@ -75,19 +75,14 @@
       <el-form-item label="模型标识" prop="model">
         <el-input
           v-model="queryParams.model"
-          placeholder="请输入模型标识"
+          placeholder="请选择模型标识"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item label="状态" prop="status">
-        <el-select
-          v-model="queryParams.status"
-          placeholder="全部（含失败、取消）"
-          clearable
-          class="!w-240px"
-        >
+        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_REQUEST_LOG_STATUS)"
             :key="dict.value"

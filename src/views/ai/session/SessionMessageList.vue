@@ -61,10 +61,10 @@
                 size="small"
                 round
                 class="!ml-0"
-                :type="isActiveSource(item, 'web') ? 'primary' : 'default'"
-                :plain="isActiveSource(item, 'web')"
-                :aria-pressed="isActiveSource(item, 'web')"
-                @click="emit('toggle-source', item, 'web')"
+                :type="isActiveSource(item, AiSessionSourceTypeEnum.WEB) ? 'primary' : 'default'"
+                :plain="isActiveSource(item, AiSessionSourceTypeEnum.WEB)"
+                :aria-pressed="isActiveSource(item, AiSessionSourceTypeEnum.WEB)"
+                @click="emit('toggle-source', item, AiSessionSourceTypeEnum.WEB)"
               >
                 <Icon icon="ep:link" :size="13" class="mr-4px" />
                 {{ getWebPageCount(item) }} 个网页
@@ -74,10 +74,12 @@
                 size="small"
                 round
                 class="!ml-0"
-                :type="isActiveSource(item, 'knowledge') ? 'primary' : 'default'"
-                :plain="isActiveSource(item, 'knowledge')"
-                :aria-pressed="isActiveSource(item, 'knowledge')"
-                @click="emit('toggle-source', item, 'knowledge')"
+                :type="
+                  isActiveSource(item, AiSessionSourceTypeEnum.KNOWLEDGE) ? 'primary' : 'default'
+                "
+                :plain="isActiveSource(item, AiSessionSourceTypeEnum.KNOWLEDGE)"
+                :aria-pressed="isActiveSource(item, AiSessionSourceTypeEnum.KNOWLEDGE)"
+                @click="emit('toggle-source', item, AiSessionSourceTypeEnum.KNOWLEDGE)"
               >
                 <Icon icon="ep:collection" :size="13" class="mr-4px" />
                 {{ getSessionKnowledgeLabel(item.chunks) }}
@@ -200,7 +202,7 @@ import {
 import type { AiSessionMessageItem } from '@/views/ai/utils/utils'
 import SessionMessageParts from './components/SessionMessageParts.vue'
 import SessionMessageFiles from './components/SessionMessageFiles.vue'
-import type { SessionSourceType } from './types'
+import { AiSessionSourceTypeEnum } from '@/views/ai/utils/constants'
 
 defineOptions({ name: 'AiSessionMessageList' })
 
@@ -208,13 +210,13 @@ const props = defineProps<{
   list: AiSessionMessageItem[] // 消息列表
   streaming?: boolean // 是否正在接收，接收中不显示重新生成、编辑
   sourceMessage?: AiSessionMessageItem // 来源栏正在查看的消息
-  sourceType?: SessionSourceType // 来源栏正在查看的来源类型
+  sourceType?: string // 来源栏正在查看的来源类型，参见 AiSessionSourceTypeEnum
 }>()
 
 const emit = defineEmits<{
   regenerate: [message: AiSessionMessageItem] // 重新生成
   'edit-resend': [message: AiSessionMessageItem] // 编辑后重发
-  'toggle-source': [message: AiSessionMessageItem, type: SessionSourceType] // 打开、收起来源栏
+  'toggle-source': [message: AiSessionMessageItem, type: string] // 打开、收起来源栏
 }>()
 
 const message = useMessage() // 消息弹窗
@@ -244,7 +246,7 @@ const isSourceReady = (item: AiSessionMessageItem) => {
 }
 
 /** 来源栏是否正在查看该消息的这类来源 */
-const isActiveSource = (item: AiSessionMessageItem, type: SessionSourceType) =>
+const isActiveSource = (item: AiSessionMessageItem, type: string) =>
   props.sourceMessage?.id === item.id && props.sourceType === type
 
 /** 最新一条已结束（非生成中）的助手消息可重新生成 */

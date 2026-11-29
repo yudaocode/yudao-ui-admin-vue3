@@ -16,13 +16,13 @@
         v-if="webPages.length > 0 && chunkCount > 0"
         :model-value="activeType"
         size="small"
-        @update:model-value="(value) => emit('update:type', value as SessionSourceType)"
+        @update:model-value="(value) => emit('update:type', value as string)"
       >
         <el-radio-button value="web">{{ webLabel }}</el-radio-button>
         <el-radio-button value="knowledge">{{ knowledgeLabel }}</el-radio-button>
       </el-radio-group>
       <span v-else class="text-14px font-600 text-[var(--el-text-color-primary)]">
-        {{ (activeType === 'web' ? webLabel : knowledgeLabel) || '来源' }}
+        {{ (activeType === AiSessionSourceTypeEnum.WEB ? webLabel : knowledgeLabel) || '来源' }}
       </span>
       <el-button
         text
@@ -39,7 +39,10 @@
     <!-- 内容：独立滚动 -->
     <div class="min-h-0 flex-1 overflow-y-auto px-16px py-4px">
       <!-- 网页：标题、站点与原链接、摘要 -->
-      <ol v-if="activeType === 'web' && webPages.length > 0" class="m-0 list-none p-0">
+      <ol
+        v-if="activeType === AiSessionSourceTypeEnum.WEB && webPages.length > 0"
+        class="m-0 list-none p-0"
+      >
         <li
           v-for="(page, index) in webPages"
           :key="index"
@@ -88,7 +91,7 @@
       </ol>
 
       <!-- 知识引用：知识库 > 文档 > 分段，文档为阅读重点 -->
-      <template v-else-if="activeType === 'knowledge' && chunkCount > 0">
+      <template v-else-if="activeType === AiSessionSourceTypeEnum.KNOWLEDGE && chunkCount > 0">
         <section v-for="knowledge in knowledgeGroups" :key="knowledge.key" class="py-8px">
           <!-- 知识库：没有名称时只作为次要的分组信息 -->
           <div
@@ -154,7 +157,7 @@ import { isUrl } from '@/utils/is'
 import type { SessionMessageChunk, SessionMessageWebPage } from '@/api/ai/session/message'
 import { getSessionKnowledgeLabel, getSessionWebPages } from '@/views/ai/utils/utils'
 import type { AiSessionMessageItem } from '@/views/ai/utils/utils'
-import type { SessionSourceType } from '../types'
+import { AiSessionSourceTypeEnum } from '@/views/ai/utils/constants'
 
 defineOptions({ name: 'AiSessionMessageSources' })
 
@@ -174,11 +177,11 @@ interface SourceKnowledge {
 
 const props = defineProps<{
   message?: AiSessionMessageItem // 查看来源的消息，为空时不展示
-  type: SessionSourceType // 来源类型
+  type: string // 来源类型，参见 AiSessionSourceTypeEnum
 }>()
 
 const emit = defineEmits<{
-  'update:type': [type: SessionSourceType] // 切换来源类型
+  'update:type': [type: string] // 切换来源类型
   close: [] // 关闭
 }>()
 
@@ -223,11 +226,15 @@ const knowledgeGroups = computed(() => {
 })
 
 /** 实际展示的来源类型：所选类型没有数据时，展示另一类 */
-const activeType = computed<SessionSourceType>(() => {
-  if (props.type === 'web') {
-    return webPages.value.length > 0 || chunkCount.value === 0 ? 'web' : 'knowledge'
+const activeType = computed<string>(() => {
+  if (props.type === AiSessionSourceTypeEnum.WEB) {
+    return webPages.value.length > 0 || chunkCount.value === 0
+      ? AiSessionSourceTypeEnum.WEB
+      : AiSessionSourceTypeEnum.KNOWLEDGE
   }
-  return chunkCount.value > 0 || webPages.value.length === 0 ? 'knowledge' : 'web'
+  return chunkCount.value > 0 || webPages.value.length === 0
+    ? AiSessionSourceTypeEnum.KNOWLEDGE
+    : AiSessionSourceTypeEnum.WEB
 })
 
 /** 打开或切换消息时聚焦来源栏：便于键盘关闭、读屏定位 */

@@ -34,11 +34,15 @@
             <Icon :icon="collapsed ? 'ep:expand' : 'ep:fold'" :size="17" />
           </el-button>
         </el-tooltip>
-        <!-- 新会话：直接选 Agent；发出首条消息、会话入库后不再提供切换入口 -->
-        <div v-if="!activeSessionId && agentList.length > 0" class="min-w-0 flex flex-1">
+        <!-- 左上角：会话标题 -->
+        <div class="min-w-0 flex-1 truncate text-15px font-600 text-[var(--el-text-color-primary)]">
+          {{ activeSession?.title || '新会话' }}
+        </div>
+        <!-- 右上角：新会话可选 Agent；首条消息开始发送后固定，只展示当前 Agent 名称 -->
+        <div v-if="!agentLocked && agentList.length > 0" class="min-w-0 flex flex-shrink-0">
           <el-tooltip
             content="发出首条消息后，会话固定使用该 Agent"
-            placement="right"
+            placement="bottom"
             :show-after="600"
           >
             <el-select
@@ -48,7 +52,6 @@
               no-match-text="没有匹配的 Agent"
               aria-label="选择 Agent"
               class="max-w-full !w-240px"
-              :disabled="streaming"
               @change="handleAgentChange"
             >
               <template v-if="activeAgent" #prefix>
@@ -91,17 +94,18 @@
             </el-select>
           </el-tooltip>
         </div>
-        <!-- 历史会话：会话标题、原绑定的 Agent 名称 -->
-        <div v-else class="min-w-0 flex-1 leading-tight">
-          <div class="truncate text-15px font-600 text-[var(--el-text-color-primary)]">
-            {{ activeSession?.title || 'Agent 会话' }}
-          </div>
-          <div
-            v-if="activeSession && (activeSession.agentName || activeAgent)"
-            class="mt-2px truncate text-12px text-[var(--el-text-color-secondary)]"
+        <div
+          v-else-if="activeSession?.agentName || activeAgent"
+          class="max-w-240px min-w-0 flex flex-shrink-0 items-center gap-6px text-13px text-[var(--el-text-color-regular)]"
+        >
+          <el-avatar
+            :size="20"
+            :src="activeAgent?.avatar || undefined"
+            class="flex-shrink-0 !bg-[var(--el-color-primary-light-9)] !text-[var(--el-color-primary)]"
           >
-            {{ activeSession.agentName || activeAgent?.name }}
-          </div>
+            <Icon icon="ep:cpu" :size="12" />
+          </el-avatar>
+          <span class="truncate">{{ activeSession?.agentName || activeAgent?.name }}</span>
         </div>
         <!-- 右上角菜单：我的记忆、置顶、删除 -->
         <el-dropdown trigger="click" @command="handleMenuCommand">
@@ -251,6 +255,7 @@ import {
   AiSessionMessagePartTypeEnum,
   AiSessionMessageRoleEnum,
   AiSessionMessageStatusEnum,
+  AiSessionSourceTypeEnum,
   AiSessionStreamEventEnum
 } from '@/views/ai/utils/constants'
 import { getReasoningLevels, getSessionMessageText } from '@/views/ai/utils/utils'
@@ -260,7 +265,6 @@ import SessionMessageList from '../SessionMessageList.vue'
 import SessionMemoryDrawer from '../components/SessionMemoryDrawer.vue'
 import SessionMessageInput from '../components/SessionMessageInput.vue'
 import SessionMessageSources from '../components/SessionMessageSources.vue'
-import type { SessionSourceType } from '../types'
 
 /** AI Agent 会话 */
 defineOptions({ name: 'AiSession' })
@@ -325,9 +329,12 @@ const selectAgent = (agentId: number) => {
   wsCache.set(AGENT_ID_CACHE_KEY, agentId)
 }
 
-/** 顶部选择器切换 Agent：只在新会话、未在创建会话时生效，避免会话绑错 Agent */
+/** Agent 是否已固定：首条消息开始发送（含创建会话中）或已有会话时，不再允许切换 */
+const agentLocked = computed(() => !!activeSessionId.value || streaming.value)
+
+/** 右上角选择器切换 Agent：只在新会话、未开始发送时生效，避免会话绑错 Agent */
 const handleAgentChange = (agentId: number) => {
-  if (activeSessionId.value || streaming.value) {
+  if (agentLocked.value) {
     return
   }
   selectAgent(agentId)
@@ -550,7 +557,7 @@ const hasInterruptedMessage = () =>
 // ==================== 来源栏 ====================
 
 const sourceTarget = shallowRef<AiSessionMessageItem>() // 来源栏查看的消息
-const sourceType = ref<SessionSourceType>('web') // 来源栏查看的来源类型
+const sourceType = ref<string>(AiSessionSourceTypeEnum.WEB) // 来源栏查看的来源类型
 let sourceTrigger: HTMLElement | undefined // 打开来源栏的入口，关闭后把焦点还给它
 /** 来源栏实际展示的消息：消息不在当前列表（切换会话、新会话）时不展示 */
 const sourceMessage = computed(() =>
@@ -558,7 +565,7 @@ const sourceMessage = computed(() =>
 )
 
 /** 打开来源栏；再次点击同一入口时收起 */
-const handleSourceToggle = (item: AiSessionMessageItem, type: SessionSourceType) => {
+const handleSourceToggle = (item: AiSessionMessageItem, type: string) => {
   if (sourceMessage.value?.id === item.id && sourceType.value === type) {
     closeSource()
     return
