@@ -1,182 +1,233 @@
 <template>
-  <!-- 头部 -->
-  <ContentWrap>
-    <el-page-header @back="close">
-      <template #content>
-        <span class="text-16px font-600">模型管理</span>
-        <span class="ml-12px text-14px text-[var(--el-text-color-secondary)]">
-          模型供应商：{{ provider?.name || '-' }}
-          <span v-if="provider?.baseUrl" class="ml-8px">（{{ provider.baseUrl }}）</span>
-        </span>
-      </template>
-    </el-page-header>
-  </ContentWrap>
+  <doc-alert title="AI 手册" url="https://doc.iocoder.cn/ai/build/" />
 
-  <ContentWrap>
-    <!-- 搜索工作栏 -->
-    <el-form
-      class="-mb-15px"
-      :model="queryParams"
-      ref="queryFormRef"
-      :inline="true"
-      label-width="68px"
-    >
-      <el-form-item label="模型名称" prop="name">
-        <el-input
-          v-model="queryParams.name"
-          placeholder="请输入模型名称"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
+  <el-row :gutter="20">
+    <!-- 左侧：模型供应商 -->
+    <el-col :xs="24" :sm="24" :md="8" :lg="6" :xl="5">
+      <ProviderList v-model:loading="providerLoading" @change="handleProviderChange" />
+    </el-col>
+
+    <!-- 右侧：选中供应商下的模型 -->
+    <el-col :xs="24" :sm="24" :md="16" :lg="18" :xl="19">
+      <ContentWrap v-if="!selectedProvider">
+        <el-empty
+          v-loading="providerLoading"
+          :description="providerLoading ? '模型供应商加载中' : '请先在左侧新增或选择模型供应商'"
         />
-      </el-form-item>
-      <el-form-item label="模型类型" prop="type">
-        <el-select
-          v-model="queryParams.type"
-          placeholder="请选择模型类型"
-          clearable
-          class="!w-240px"
-        >
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.AI1_MODEL_TYPE)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
+      </ContentWrap>
+      <template v-else>
+        <ContentWrap>
+          <div class="mb-15px text-16px font-700">模型列表</div>
+          <!-- 搜索工作栏 -->
+          <el-form
+            class="-mb-15px"
+            :model="queryParams"
+            ref="queryFormRef"
+            :inline="true"
+            label-width="68px"
+          >
+            <el-form-item label="模型名字" prop="name">
+              <el-input
+                v-model="queryParams.name"
+                placeholder="请输入模型名字"
+                clearable
+                @keyup.enter="handleQuery"
+                class="!w-240px"
+              />
+            </el-form-item>
+            <el-form-item label="模型标识" prop="model">
+              <el-input
+                v-model="queryParams.model"
+                placeholder="请输入模型标识"
+                clearable
+                @keyup.enter="handleQuery"
+                class="!w-240px"
+              />
+            </el-form-item>
+            <el-form-item label="模型类型" prop="type">
+              <el-select
+                v-model="queryParams.type"
+                placeholder="全部类型"
+                clearable
+                class="!w-240px"
+              >
+                <el-option
+                  v-for="dict in getIntDictOptions(DICT_TYPE.AI_MODEL_TYPE)"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-button @click="handleQuery">
+                <Icon icon="ep:search" class="mr-5px" /> 搜索
+              </el-button>
+              <el-button @click="resetQuery">
+                <Icon icon="ep:refresh" class="mr-5px" /> 重置
+              </el-button>
+              <el-button
+                type="primary"
+                plain
+                :disabled="!isSelectedProviderEnabled"
+                @click="openForm('create')"
+                v-hasPermi="['ai1:model:create']"
+              >
+                <Icon icon="ep:plus" class="mr-5px" /> 新增模型
+              </el-button>
+              <el-button
+                v-if="checkPermi(['ai1:model:create']) && checkPermi(['ai1:model-provider:update'])"
+                type="success"
+                plain
+                @click="openImport"
+              >
+                <Icon icon="ep:download" class="mr-5px" /> 从供应商导入
+              </el-button>
+            </el-form-item>
+          </el-form>
+        </ContentWrap>
+
+        <!-- 列表 -->
+        <ContentWrap>
+          <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+            <el-table-column label="图标" align="center" prop="iconUrl" width="70">
+              <template #default="scope">
+                <el-avatar
+                  :size="28"
+                  shape="square"
+                  fit="contain"
+                  :src="scope.row.iconUrl || undefined"
+                  class="!bg-white !text-[var(--el-color-primary)] border border-solid border-[var(--el-border-color-lighter)] [&_img]:box-border [&_img]:p-[12%]"
+                >
+                  <Icon icon="ep:cpu" />
+                </el-avatar>
+              </template>
+            </el-table-column>
+            <el-table-column label="模型名字" align="center" prop="name" min-width="160" />
+            <el-table-column label="模型标识" align="center" prop="model" min-width="180" />
+            <el-table-column label="模型类型" align="center" prop="type" min-width="100">
+              <template #default="scope">
+                <dict-tag :type="DICT_TYPE.AI_MODEL_TYPE" :value="scope.row.type" />
+              </template>
+            </el-table-column>
+            <el-table-column label="状态" align="center" prop="status" min-width="80">
+              <template #default="scope">
+                <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+              </template>
+            </el-table-column>
+            <el-table-column label="排序" align="center" prop="sort" min-width="80" />
+            <el-table-column label="温度参数" align="center" prop="temperature" min-width="80" />
+            <el-table-column
+              label="回复数 Token 数"
+              align="center"
+              prop="maxTokens"
+              min-width="140"
+            />
+            <el-table-column label="操作" align="right" width="180" fixed="right">
+              <template #default="scope">
+                <el-button
+                  link
+                  type="primary"
+                  @click="openForm('update', scope.row.id)"
+                  v-hasPermi="['ai1:model:update']"
+                >
+                  编辑
+                </el-button>
+                <el-button
+                  link
+                  type="primary"
+                  :loading="testingId === scope.row.id"
+                  :disabled="!isSelectedProviderEnabled"
+                  @click="handleTest(scope.row)"
+                  v-hasPermi="['ai1:model:update']"
+                >
+                  验证
+                </el-button>
+                <el-button
+                  link
+                  type="danger"
+                  @click="handleDelete(scope.row.id)"
+                  v-hasPermi="['ai1:model:delete']"
+                >
+                  删除
+                </el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          <!-- 分页 -->
+          <Pagination
+            :total="total"
+            v-model:page="queryParams.pageNo"
+            v-model:limit="queryParams.pageSize"
+            @pagination="getList"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="openForm('create')"
-          v-hasPermi="['ai1:model:create']"
-        >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button type="warning" plain @click="openImport" v-hasPermi="['ai1:model:import']">
-          <Icon icon="ep:download" class="mr-5px" /> 导入
-        </el-button>
-        <el-button
-          type="danger"
-          plain
-          :disabled="isEmpty(checkedIds)"
-          @click="handleDeleteBatch"
-          v-hasPermi="['ai1:model:delete']"
-        >
-          <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
-  </ContentWrap>
+        </ContentWrap>
+      </template>
+    </el-col>
+  </el-row>
 
-  <!-- 列表 -->
-  <ContentWrap>
-    <el-table
-      row-key="id"
-      v-loading="loading"
-      :data="list"
-      :stripe="true"
-      :show-overflow-tooltip="true"
-      @selection-change="handleRowCheckboxChange"
-    >
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="模型名称" align="center" prop="name" min-width="160" />
-      <el-table-column label="模型标识" align="center" prop="model" min-width="200" />
-      <el-table-column label="模型类型" align="center" prop="type" width="120">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI1_MODEL_TYPE" :value="scope.row.type" />
-        </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="90">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="创建时间"
-        align="center"
-        prop="createTime"
-        :formatter="dateFormatter"
-        width="180px"
-      />
-      <el-table-column label="操作" align="center" width="140px">
-        <template #default="scope">
-          <el-button
-            link
-            type="primary"
-            @click="openForm('update', scope.row.id)"
-            v-hasPermi="['ai1:model:update']"
-          >
-            编辑
-          </el-button>
-          <el-button
-            link
-            type="danger"
-            @click="handleDelete(scope.row.id)"
-            v-hasPermi="['ai1:model:delete']"
-          >
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <!-- 分页 -->
-    <Pagination
-      :total="total"
-      v-model:page="queryParams.pageNo"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
-  </ContentWrap>
-
-  <!-- 表单弹窗：添加/修改 -->
+  <!-- 表单弹窗：模型添加/修改 -->
   <ModelForm ref="formRef" @success="getList" />
-  <!-- 导入弹窗 -->
-  <ModelImportForm ref="importRef" @success="handleQuery" />
+  <!-- 远程模型导入弹窗 -->
+  <ModelImportForm ref="importFormRef" @success="getList" />
 </template>
 
 <script setup lang="ts">
-import { parseId } from '@/utils/id'
-
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { isEmpty } from '@/utils/is'
-import { dateFormatter } from '@/utils/formatTime'
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import { ModelApi, Model } from '@/api/ai1/model'
-import { ProviderApi, Provider } from '@/api/ai1/model/provider'
+import { ModelApi, ModelVO } from '@/api/ai1/model'
 import ModelForm from './ModelForm.vue'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { CommonStatusEnum } from '@/utils/constants'
+import { checkPermi } from '@/utils/permission'
+import { ModelProviderVO } from '@/api/ai1/model/provider'
+import ProviderList from './ProviderList.vue'
 import ModelImportForm from './ModelImportForm.vue'
 
-/** AI1 模型列表 */
-defineOptions({ name: 'Ai1ProviderModel' })
+/** API 模型列表：左侧模型供应商，右侧选中供应商下的模型 */
+defineOptions({ name: 'AiModel' })
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
-const { params } = useRoute() // 路由参数
 
-const providerId = parseId(params.providerId) as number // 模型供应商编号
-const provider = ref<Provider>() // 模型供应商信息
-const loading = ref(true) // 列表的加载中
-const list = ref<Model[]>([]) // 列表的数据
+// ========== 左侧：模型供应商 ==========
+
+const providerLoading = ref(true) // 供应商列表的加载中
+const selectedProvider = ref<ModelProviderVO>() // 选中的供应商
+const isSelectedProviderEnabled = computed(
+  () => selectedProvider.value?.status === CommonStatusEnum.ENABLE
+)
+
+/** 选中的供应商变化或其数据已更新：回到第一页，刷新模型列表 */
+const handleProviderChange = (provider?: ModelProviderVO) => {
+  selectedProvider.value = provider
+  handleQuery()
+}
+
+// ========== 右侧：模型列表 ==========
+
+const loading = ref(false) // 列表的加载中
+const list = ref<ModelVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  providerId,
   name: undefined,
+  model: undefined,
   type: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
-/** 查询列表 */
+/** 查询列表：按选中的供应商分页 */
 const getList = async () => {
+  const providerId = selectedProvider.value?.id
+  if (!providerId) {
+    list.value = []
+    total.value = 0
+    loading.value = false
+    return
+  }
   loading.value = true
   try {
-    const data = await ModelApi.getModelPage(queryParams)
+    const data = await ModelApi.getModelPage({ ...queryParams, providerId })
     list.value = data.list
     total.value = data.total
   } finally {
@@ -196,16 +247,36 @@ const resetQuery = () => {
   handleQuery()
 }
 
-/** 添加/修改操作 */
+/** 添加/修改操作：新增时带上选中的供应商 */
 const formRef = ref()
 const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, providerId, id)
+  formRef.value.open(type, id, {
+    providerId: selectedProvider.value?.id,
+    platform: selectedProvider.value?.platform
+  })
 }
 
-/** 导入操作 */
-const importRef = ref()
+/** 从选中的供应商导入远程模型 */
+const importFormRef = ref()
 const openImport = () => {
-  importRef.value.open(providerId)
+  importFormRef.value.open(selectedProvider.value?.id)
+}
+
+/** 验证按钮操作：按类型实际调用一次，展示根因 */
+const testingId = ref<number>()
+const handleTest = async (row: ModelVO) => {
+  testingId.value = row.id
+  try {
+    const result = await ModelApi.testModel(row.id!)
+    const detail = `${result.message}${result.elapsedMs !== undefined ? `（${result.elapsedMs}ms）` : ''}`
+    if (result.success) {
+      message.success(detail)
+    } else {
+      message.alertError(detail)
+    }
+  } finally {
+    testingId.value = undefined
+  }
 }
 
 /** 删除按钮操作 */
@@ -220,42 +291,4 @@ const handleDelete = async (id: number) => {
     await getList()
   } catch {}
 }
-
-/** 批量删除按钮操作 */
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起批量删除
-    await ModelApi.deleteModelList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-const checkedIds = ref<number[]>([]) // 表格勾选的编号
-const handleRowCheckboxChange = (records: Model[]) => {
-  checkedIds.value = records.map((item) => item.id!)
-}
-
-/** 关闭 */
-const { delView } = useTagsViewStore() // 视图操作
-const { push, currentRoute } = useRouter() // 路由
-const close = () => {
-  delView(unref(currentRoute))
-  push({ name: 'Ai1Provider' })
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  if (!providerId) {
-    message.warning('参数错误，模型供应商不能为空！')
-    close()
-    return
-  }
-  getList()
-  provider.value = await ProviderApi.getProvider(providerId)
-})
 </script>

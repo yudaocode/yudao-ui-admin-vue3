@@ -1,92 +1,172 @@
-<!-- AI1 会话消息列表 -->
+<!-- AI 会话消息列表 -->
 <template>
   <div class="relative h-full">
     <div
       ref="scrollRef"
-      class="h-full overflow-x-hidden overflow-y-auto p-20px"
+      class="session-scroll box-border h-full overflow-x-hidden overflow-y-auto px-20px pb-12px pt-24px"
       @scroll="handleScroll"
     >
-      <div
-        v-for="item in list"
-        :key="item.id"
-        class="group mb-16px flex gap-10px"
-        :class="{ 'flex-row-reverse': item.role === Ai1SessionMessageRoleEnum.USER }"
-      >
-        <!-- 头像 -->
+      <!-- 阅读列：与输入框同宽、同轴 -->
+      <div class="mx-auto max-w-760px">
         <div
-          class="h-34px w-34px flex flex-shrink-0 items-center justify-center rounded-full bg-[var(--el-color-primary-light-8)] text-16px text-[var(--el-color-primary)]"
+          v-for="(item, index) in list"
+          :key="item.id"
+          class="session-message mb-4px flex flex-col"
+          :class="{ 'items-end': item.role === AiSessionMessageRoleEnum.USER }"
         >
-          <Icon
-            :icon="item.role === Ai1SessionMessageRoleEnum.USER ? 'ep:user' : 'ep:chat-dot-round'"
-          />
-        </div>
-        <div
-          class="min-w-0 max-w-76% flex flex-col"
-          :class="{ 'items-end': item.role === Ai1SessionMessageRoleEnum.USER }"
-        >
-          <div
-            class="max-w-full break-words rounded-8px px-14px py-10px text-14px leading-[1.7]"
-            :class="
-              item.role === Ai1SessionMessageRoleEnum.USER
-                ? 'bg-[var(--el-color-primary)] text-white'
-                : 'border border-[var(--el-border-color-light)] border-solid bg-[var(--el-bg-color)] text-[var(--el-text-color-primary)]'
-            "
-          >
-            <template v-if="item.role === Ai1SessionMessageRoleEnum.ASSISTANT">
-              <!-- 思考过程 -->
-              <SessionMessageReasoning
-                :reasoning="item.reasoning"
-                :default-expanded="item.status === Ai1SessionMessageStatusEnum.GENERATING"
-              />
-              <!-- 思考中 -->
-              <span
-                v-if="
-                  !item.content &&
-                  item.status === Ai1SessionMessageStatusEnum.GENERATING &&
-                  !item.interrupted
-                "
-                class="inline-flex items-center italic text-[var(--el-text-color-placeholder)]"
-              >
-                思考中
-                <span class="ml-3px inline-flex items-end gap-2px">
-                  <span
-                    v-for="dot in 3"
-                    :key="dot"
-                    class="ai1-session-dot"
-                    :style="{ animationDelay: `${(dot - 1) * 0.2}s` }"
-                  ></span>
-                </span>
+          <!-- 用户消息：右侧气泡，附件在气泡下方 -->
+          <template v-if="item.role === AiSessionMessageRoleEnum.USER">
+            <div
+              class="max-w-85% whitespace-pre-wrap break-words rounded-12px bg-[var(--el-color-primary-light-9)] px-14px py-8px text-14px leading-[1.7] text-[var(--el-text-color-primary)]"
+              v-text="getSessionMessageText(item)"
+            ></div>
+            <SessionMessageFiles :attachments="item.attachments" />
+          </template>
+          <!-- 助手消息：占满阅读列，依次是过程与正文、引用、状态提示 -->
+          <template v-else>
+            <!-- 片段：思考、工具、正文 -->
+            <SessionMessageParts
+              :parts="item.parts"
+              :generating="item.status === AiSessionMessageStatusEnum.GENERATING"
+            />
+            <!-- 等待首个片段 -->
+            <div
+              v-if="
+                !hasVisiblePart(item) &&
+                item.status === AiSessionMessageStatusEnum.GENERATING &&
+                !item.interrupted
+              "
+              class="flex items-center text-13px leading-[1.7] text-[var(--el-text-color-secondary)]"
+            >
+              思考中
+              <span class="ml-4px inline-flex items-end gap-2px">
+                <span
+                  v-for="dot in 3"
+                  :key="dot"
+                  class="ai-session-dot"
+                  :style="{ animationDelay: `${(dot - 1) * 0.2}s` }"
+                ></span>
               </span>
-              <MarkdownView v-if="item.content" :content="item.content" />
-              <!-- 生成失败：正文末尾已有后端写入的终态提示时不再重复 -->
-              <div
-                v-if="
-                  item.status === Ai1SessionMessageStatusEnum.FAILED &&
-                  !hasPersistedNotice(item.content)
-                "
-                class="mt-6px flex items-center text-12px text-[var(--el-color-danger)]"
+            </div>
+            <!-- 来源入口：网页、知识引用各一个，点击后在右侧来源栏查看；本轮回复结束并确认终态后才出现 -->
+            <div
+              v-if="
+                isSourceReady(item) &&
+                (getWebPageCount(item) > 0 || getSessionKnowledgeLabel(item.chunks))
+              "
+              class="mt-10px flex flex-wrap items-center gap-6px"
+            >
+              <el-button
+                v-if="getWebPageCount(item) > 0"
+                size="small"
+                round
+                class="!ml-0"
+                :type="isActiveSource(item, AiSessionSourceTypeEnum.WEB) ? 'primary' : 'default'"
+                :plain="isActiveSource(item, AiSessionSourceTypeEnum.WEB)"
+                :aria-pressed="isActiveSource(item, AiSessionSourceTypeEnum.WEB)"
+                @click="emit('toggle-source', item, AiSessionSourceTypeEnum.WEB)"
               >
-                <Icon icon="ep:warning" :size="13" class="mr-4px" />
-                {{ item.errorMessage || '生成失败，请稍后重试' }}
-              </div>
-              <!-- 已中断 -->
-              <div
-                v-else-if="
-                  item.interrupted && item.status === Ai1SessionMessageStatusEnum.GENERATING
+                <Icon icon="ep:link" :size="13" class="mr-4px" />
+                {{ getWebPageCount(item) }} 个网页
+              </el-button>
+              <el-button
+                v-if="getSessionKnowledgeLabel(item.chunks)"
+                size="small"
+                round
+                class="!ml-0"
+                :type="
+                  isActiveSource(item, AiSessionSourceTypeEnum.KNOWLEDGE) ? 'primary' : 'default'
                 "
-                class="mt-6px flex items-center text-12px text-[var(--el-text-color-secondary)]"
+                :plain="isActiveSource(item, AiSessionSourceTypeEnum.KNOWLEDGE)"
+                :aria-pressed="isActiveSource(item, AiSessionSourceTypeEnum.KNOWLEDGE)"
+                @click="emit('toggle-source', item, AiSessionSourceTypeEnum.KNOWLEDGE)"
               >
-                <Icon icon="ep:info-filled" :size="13" class="mr-4px" />
-                已停止接收，服务端可能仍在生成，重新打开该会话可继续查看
-              </div>
-            </template>
-            <span v-else class="whitespace-pre-wrap">{{ item.content }}</span>
-          </div>
-          <!-- 发送时间 -->
+                <Icon icon="ep:collection" :size="13" class="mr-4px" />
+                {{ getSessionKnowledgeLabel(item.chunks) }}
+              </el-button>
+            </div>
+            <!-- 生成失败 -->
+            <div
+              v-if="item.status === AiSessionMessageStatusEnum.FAILED"
+              class="session-message__notice is-danger"
+            >
+              <Icon icon="ep:warning" :size="13" class="mr-4px flex-shrink-0" />
+              {{ item.errorMessage || '生成失败，请稍后重试' }}
+            </div>
+            <!-- 已停止 -->
+            <div
+              v-else-if="item.status === AiSessionMessageStatusEnum.STOPPED"
+              class="session-message__notice"
+            >
+              <Icon icon="ep:info-filled" :size="13" class="mr-4px flex-shrink-0" />
+              本条回复已被终止
+            </div>
+            <!-- 已中断 -->
+            <div
+              v-else-if="item.interrupted && item.status === AiSessionMessageStatusEnum.GENERATING"
+              class="session-message__notice"
+            >
+              <Icon icon="ep:info-filled" :size="13" class="mr-4px flex-shrink-0" />
+              已停止接收，服务端可能仍在生成，重新打开该会话可继续查看
+            </div>
+          </template>
+          <!-- 次要信息：操作、时间、模型与用量；最新一条常驻，其余悬停或聚焦时出现 -->
           <div
-            class="invisible mt-4px text-11px leading-[1.4] text-[var(--el-text-color-placeholder)] group-hover:visible"
+            class="session-message__meta"
+            :class="{
+              'is-pinned':
+                index === list.length - 1 && item.status !== AiSessionMessageStatusEnum.GENERATING,
+              'flex-row-reverse': item.role === AiSessionMessageRoleEnum.USER
+            }"
           >
-            {{ formatDate(item.createTime) }}
+            <div class="flex items-center">
+              <el-button
+                v-if="getSessionMessageText(item)"
+                text
+                circle
+                size="small"
+                title="复制正文"
+                aria-label="复制正文"
+                @click="handleCopy(item)"
+              >
+                <Icon icon="ep:document-copy" :size="14" />
+              </el-button>
+              <!-- 重新生成：仅最新一条已结束的助手回复；追加新一轮 -->
+              <el-button
+                v-if="canRegenerate(item)"
+                text
+                circle
+                size="small"
+                class="!ml-0"
+                title="重新生成"
+                aria-label="重新生成"
+                @click="emit('regenerate', item)"
+              >
+                <Icon icon="ep:refresh" :size="14" />
+              </el-button>
+              <!-- 编辑后重发：仅最新一条用户消息；内容回填输入框，发送后追加新一轮 -->
+              <el-button
+                v-if="canEdit(item)"
+                text
+                circle
+                size="small"
+                class="!ml-0"
+                title="编辑后重发"
+                aria-label="编辑后重发"
+                @click="emit('edit-resend', item)"
+              >
+                <Icon icon="ep:edit" :size="14" />
+              </el-button>
+            </div>
+            <span>{{ formatDate(item.createTime) }}</span>
+            <template v-if="item.role === AiSessionMessageRoleEnum.ASSISTANT">
+              <span v-if="item.model">{{ item.model }}</span>
+              <span v-if="item.totalTokens">
+                输入 {{ formatTokenCount(item.inputTokens) }} · 输出
+                {{ formatTokenCount(item.outputTokens) }} · 合计
+                {{ formatTokenCount(item.totalTokens) }} Token
+              </span>
+            </template>
           </div>
         </div>
       </div>
@@ -94,7 +174,9 @@
     <!-- 回到底部 -->
     <button
       v-if="!nearBottom"
-      class="absolute bottom-16px right-26px z-10 h-36px w-36px flex cursor-pointer items-center justify-center border border-[var(--el-border-color)] border-solid rounded-full bg-[var(--el-bg-color)] text-16px text-[var(--el-text-color-regular)] shadow-[0_2px_8px_rgb(0_0_0/12%)] hover:border-[var(--el-color-primary)] hover:text-[var(--el-color-primary)]"
+      type="button"
+      aria-label="回到底部"
+      class="absolute bottom-12px left-1/2 z-10 -translate-x-1/2 h-36px w-36px flex cursor-pointer items-center justify-center border border-[var(--el-border-color)] border-solid rounded-full bg-[var(--el-bg-color)] text-16px text-[var(--el-text-color-regular)] shadow-[0_2px_8px_rgb(0_0_0/12%)] hover:border-[var(--el-color-primary)] hover:text-[var(--el-color-primary)]"
       title="回到底部"
       @click="scrollToBottom(true)"
     >
@@ -104,34 +186,93 @@
 </template>
 
 <script setup lang="ts">
+import { useClipboard } from '@vueuse/core'
 import { formatDate } from '@/utils/formatTime'
-import MarkdownView from '@/components/MarkdownView/index.vue'
-import { Ai1SessionMessageRoleEnum, Ai1SessionMessageStatusEnum } from '@/views/ai1/utils/constants'
-import SessionMessageReasoning from './SessionMessageReasoning.vue'
-import type { Ai1SessionMessageItem } from './types'
+import {
+  AiSessionMessagePartTypeEnum,
+  AiSessionMessageRoleEnum,
+  AiSessionMessageStatusEnum
+} from '@/views/ai1/utils/constants'
+import { formatTokenCount, getSessionKnowledgeLabel } from '@/views/ai1/utils/format'
+import { getSessionMessageText, getSessionWebPages } from '@/views/ai1/utils/session'
+import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
+import SessionMessageParts from './components/SessionMessageParts.vue'
+import SessionMessageFiles from './components/SessionMessageFiles.vue'
+import { AiSessionSourceTypeEnum } from '@/views/ai1/utils/constants'
 
-defineOptions({ name: 'Ai1SessionMessageList' })
+defineOptions({ name: 'AiSessionMessageList' })
 
-defineProps<{
-  list: Ai1SessionMessageItem[] // 消息列表
+const props = defineProps<{
+  list: AiSessionMessageItem[] // 消息列表
+  streaming?: boolean // 是否正在接收，接收中不显示重新生成、编辑
+  sourceMessage?: AiSessionMessageItem // 来源栏正在查看的消息
+  sourceType?: string // 来源栏正在查看的来源类型，参见 AiSessionSourceTypeEnum
 }>()
 
-// 后端追加到失败、终止消息正文末尾的固定提示，格式为「\n\n> 提示」
-const PERSISTED_NOTICES = [
-  '本条回复已被人工终止',
-  '本条回复生成失败',
-  '生成任务已中断，请重新发送',
-  '生成任务已丢失，请重新发送'
-]
+const emit = defineEmits<{
+  regenerate: [message: AiSessionMessageItem] // 重新生成
+  'edit-resend': [message: AiSessionMessageItem] // 编辑后重发
+  'toggle-source': [message: AiSessionMessageItem, type: string] // 打开、收起来源栏
+}>()
+
+const message = useMessage() // 消息弹窗
+const { copy } = useClipboard() // 复制
+
+/** 复制正文：不含思考、工具 */
+const handleCopy = async (item: AiSessionMessageItem) => {
+  await copy(getSessionMessageText(item))
+  message.success('已复制')
+}
+
+/** 去重后的网页数量 */
+const getWebPageCount = (item: AiSessionMessageItem) =>
+  getSessionWebPages(item.webSearchPages).length
+
+/**
+ * 该条回复的来源是否可以展示：本轮已结束，且终态已确认
+ *
+ * 生成中（含断线后服务端仍在生成）不展示；正在接收的那一条（最新一条）即使已收到引用、终态，也要等接收和回读结束。
+ * 之前已结束的回复不受后续轮次影响
+ */
+const isSourceReady = (item: AiSessionMessageItem) => {
+  if (item.status === AiSessionMessageStatusEnum.GENERATING) {
+    return false
+  }
+  return !(props.streaming && props.list[props.list.length - 1]?.id === item.id)
+}
+
+/** 来源栏是否正在查看该消息的这类来源 */
+const isActiveSource = (item: AiSessionMessageItem, type: string) =>
+  props.sourceMessage?.id === item.id && props.sourceType === type
+
+/** 最新一条已结束（非生成中）的助手消息可重新生成 */
+const canRegenerate = (item: AiSessionMessageItem) => {
+  if (props.streaming || item.role !== AiSessionMessageRoleEnum.ASSISTANT || item.id < 0) {
+    return false
+  }
+  if (item.status === AiSessionMessageStatusEnum.GENERATING) {
+    return false
+  }
+  return props.list[props.list.length - 1]?.id === item.id
+}
+
+/** 最新一条用户消息可编辑后重发 */
+const canEdit = (item: AiSessionMessageItem) => {
+  if (props.streaming || item.role !== AiSessionMessageRoleEnum.USER) {
+    return false
+  }
+  const lastUser = [...props.list]
+    .reverse()
+    .find((message) => message.role === AiSessionMessageRoleEnum.USER)
+  return lastUser?.id === item.id
+}
 
 const scrollRef = ref<HTMLElement>() // 滚动容器
 const nearBottom = ref(true) // 是否贴近底部
 
-/** 正文末尾是否已有后端写入的终态提示 */
-const hasPersistedNotice = (content?: string) => {
-  const text = content?.trimEnd()
-  return !!text && PERSISTED_NOTICES.some((notice) => text.endsWith('> ' + notice))
-}
+/** 助手消息是否已有可见内容 */
+const hasVisiblePart = (item: AiSessionMessageItem) =>
+  item.parts?.some((part) => part.type === AiSessionMessagePartTypeEnum.TOOL || !!part.text)
 
 /** 滚动时，计算是否贴近底部 */
 const handleScroll = () => {
@@ -142,11 +283,10 @@ const handleScroll = () => {
   nearBottom.value = el.scrollHeight - el.scrollTop - el.clientHeight < 80
 }
 
-/** 平滑滚动到底部 */
+/** 平滑滚动到底部：每帧按最新高度计算，滚动期间内容增长（如续传重放）也能到底 */
 const smoothScrollToBottom = (el: HTMLElement) => {
   const startTop = el.scrollTop
-  const distance = el.scrollHeight - startTop
-  if (distance <= 0) {
+  if (el.scrollHeight - el.clientHeight - startTop <= 0) {
     return
   }
   const duration = 260
@@ -154,6 +294,7 @@ const smoothScrollToBottom = (el: HTMLElement) => {
   const easeOutCubic = (progress: number) => 1 - Math.pow(1 - progress, 3)
   const tick = (now: number) => {
     const progress = Math.min((now - startTime) / duration, 1)
+    const distance = el.scrollHeight - el.clientHeight - startTop
     el.scrollTop = startTop + distance * easeOutCubic(progress)
     if (progress < 1) {
       requestAnimationFrame(tick)
@@ -181,16 +322,68 @@ defineExpose({ scrollToBottom })
 </script>
 
 <style scoped>
+/* 滚动条两侧对称留位，阅读列与输入框保持同轴 */
+.session-scroll {
+  scrollbar-gutter: stable both-edges;
+}
+
+/* 状态提示：失败、已停止、已中断 */
+.session-message__notice {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 10px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--el-text-color-secondary);
+  background: var(--el-fill-color-light);
+  border-radius: 6px;
+  align-items: center;
+}
+
+.session-message__notice.is-danger {
+  color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
+}
+
+/* 次要信息：占位不跳动；最新一条常驻，其余悬停或键盘聚焦时出现，触屏设备常驻 */
+.session-message__meta {
+  display: flex;
+  min-height: 24px;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--el-text-color-placeholder);
+  opacity: 0;
+  transition: opacity 0.15s;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+}
+
+.session-message__meta.is-pinned,
+.session-message:hover .session-message__meta,
+.session-message:focus-within .session-message__meta {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .session-message__meta {
+    opacity: 1;
+  }
+}
+
 /* 思考中：省略号逐点跳动 */
-.ai1-session-dot {
+.ai-session-dot {
   width: 3px;
   height: 3px;
   background: currentcolor;
   border-radius: 50%;
-  animation: ai1-session-dot 1.2s infinite ease-in-out;
+  animation: ai-session-dot 1.2s infinite ease-in-out;
 }
 
-@keyframes ai1-session-dot {
+@keyframes ai-session-dot {
   0%,
   60%,
   100% {

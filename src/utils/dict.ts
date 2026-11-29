@@ -360,38 +360,44 @@ export enum DICT_TYPE {
   WMS_SHIPMENT_ORDER_TYPE = 'wms_shipment_order_type', // WMS 出库单类型
 
   // ========== AI - 人工智能模块  ==========
-  AI_PLATFORM = 'ai_platform', // AI 平台
-  AI_MODEL_TYPE = 'ai_model_type', // AI 模型类型
-  AI_IMAGE_STATUS = 'ai_image_status', // AI 图片状态
-  AI_IMAGE_MODE = 'ai_image_mode', // AI 绘图生成方式
-  AI_MUSIC_STATUS = 'ai_music_status', // AI 音乐状态
-  AI_VIDEO_STATUS = 'ai_video_status', // AI 视频状态
-  AI_VIDEO_TYPE = 'ai_video_type', // AI 视频创作类型
-  AI_DRAMA_STATUS = 'ai_drama_status', // AI 短剧生成状态
-  AI_DRAMA_PROJECT_STATUS = 'ai_drama_project_status', // AI 短剧项目状态
-  AI_DRAMA_STYLE = 'ai_drama_style', // AI 短剧画风
-  AI_DRAMA_CHARACTER_ROLE_LEVEL = 'ai_drama_character_role_level', // AI 短剧角色等级
-  AI_DRAMA_CHARACTER_COSTUME_TIER = 'ai_drama_character_costume_tier', // AI 短剧角色服装华丽度
-  AI_DRAMA_SCENE_TYPE = 'ai_drama_scene_type', // AI 短剧镜头场景类型
-  AI_DRAMA_TASK_TYPE = 'ai_drama_task_type', // AI 短剧生成任务类型
-  AI_PPT_STATUS = 'ai_ppt_status', // AI PPT 状态
-  AI_GENERATE_MODE = 'ai_generate_mode', // AI 生成模式
-  AI_WRITE_TYPE = 'ai_write_type', // AI 写作类型
-  AI_WRITE_LENGTH = 'ai_write_length', // AI 写作长度
-  AI_WRITE_FORMAT = 'ai_write_format', // AI 写作格式
-  AI_WRITE_TONE = 'ai_write_tone', // AI 写作语气
-  AI_WRITE_LANGUAGE = 'ai_write_language', // AI 写作语言
-  AI_MCP_CLIENT_NAME = 'ai_mcp_client_name', // AI MCP Client 名字
-  AI_REQUEST_LOG_BIZ_TYPE = 'ai_request_log_biz_type', // AI 请求日志业务类型
-  AI_REQUEST_LOG_STATUS = 'ai_request_log_status', // AI 请求日志状态
-
-  // ========== AI1 - 人工智能模块（Spring AI 版）  ==========
-  AI1_MODEL_TYPE = 'ai1_model_type', // AI1 模型类型
-  AI1_MCP_TRANSPORT = 'ai1_mcp_transport', // AI1 MCP 传输方式
-  AI1_KNOWLEDGE_DOCUMENT_STATUS = 'ai1_knowledge_document_status', // AI1 知识文档状态
-  AI1_SESSION_MESSAGE_ROLE = 'ai1_session_message_role', // AI1 会话消息角色
-  AI1_SESSION_MESSAGE_STATUS = 'ai1_session_message_status', // AI1 会话消息状态
-  AI1_SKILL_FILE_TYPE = 'ai1_skill_file_type', // AI1 SKILL 文件类型
+  AI_PLATFORM = 'ai1_platform', // AI 平台
+  AI_MODEL_TYPE = 'ai1_model_type', // AI 模型类型
+  AI_IMAGE_STATUS = 'ai1_image_status', // AI 图片状态
+  AI_IMAGE_MODE = 'ai1_image_mode', // AI 绘图生成方式
+  AI_MUSIC_STATUS = 'ai1_music_status', // AI 音乐状态
+  AI_VIDEO_STATUS = 'ai1_video_status', // AI 视频状态
+  AI_VIDEO_TYPE = 'ai1_video_type', // AI 视频创作类型
+  AI_DRAMA_STATUS = 'ai1_drama_status', // AI 短剧生成状态
+  AI_DRAMA_PROJECT_STATUS = 'ai1_drama_project_status', // AI 短剧项目状态
+  AI_DRAMA_STYLE = 'ai1_drama_style', // AI 短剧画风
+  AI_DRAMA_CHARACTER_ROLE_LEVEL = 'ai1_drama_character_role_level', // AI 短剧角色等级
+  AI_DRAMA_CHARACTER_COSTUME_TIER = 'ai1_drama_character_costume_tier', // AI 短剧角色服装华丽度
+  AI_DRAMA_SCENE_TYPE = 'ai1_drama_scene_type', // AI 短剧镜头场景类型
+  AI_DRAMA_TASK_TYPE = 'ai1_drama_task_type', // AI 短剧生成任务类型
+  AI_PPT_STATUS = 'ai1_ppt_status', // AI PPT 状态
+  AI_GENERATE_MODE = 'ai1_generate_mode', // AI 生成模式
+  AI_WRITE_TYPE = 'ai1_write_type', // AI 写作类型
+  AI_WRITE_LENGTH = 'ai1_write_length', // AI 写作长度
+  AI_WRITE_FORMAT = 'ai1_write_format', // AI 写作格式
+  AI_WRITE_TONE = 'ai1_write_tone', // AI 写作语气
+  AI_WRITE_LANGUAGE = 'ai1_write_language', // AI 写作语言
+  AI_MCP_CLIENT_NAME = 'ai1_mcp_client_name', // AI MCP Client 名字
+  AI_REQUEST_LOG_BIZ_TYPE = 'ai1_request_log_biz_type', // AI 请求日志业务类型
+  AI_REQUEST_LOG_STATUS = 'ai1_request_log_status', // AI 请求日志状态
+  AI_AGENT_CATEGORY = 'ai1_agent_category', // AI Agent 分类
+  AI_SESSION_MESSAGE_ROLE = 'ai1_session_message_role', // AI 会话消息角色
+  AI_SESSION_MESSAGE_STATUS = 'ai1_session_message_status', // AI 会话消息状态
+  AI_SESSION_MESSAGE_PART_TYPE = 'ai1_session_message_part_type', // AI 会话消息片段类型
+  AI_KNOWLEDGE_PROCESS_STATUS = 'ai1_knowledge_process_status', // AI 知识库文档处理状态
+  AI_KNOWLEDGE_CHUNK_STRATEGY = 'ai1_knowledge_chunk_strategy', // AI 知识库文档分段方式
+  AI_KNOWLEDGE_RETRIEVAL_MODE = 'ai1_knowledge_retrieval_mode', // AI 知识库检索模式
+  AI_KNOWLEDGE_SEARCH_INDEX_STATUS = 'ai1_knowledge_search_index_status', // AI 知识库全文索引状态
+  AI_KNOWLEDGE_FUSION_STRATEGY = 'ai1_knowledge_fusion_strategy', // AI 知识库融合策略
+  AI_KNOWLEDGE_PARSE_ENGINE = 'ai1_knowledge_parse_engine', // AI 知识库解析引擎
+  AI_KNOWLEDGE_DEDUP_STRATEGY = 'ai1_knowledge_dedup_strategy', // AI 知识库去重策略
+  AI_KNOWLEDGE_DEDUP_ACTION = 'ai1_knowledge_dedup_action', // AI 知识库冲突动作
+  AI_KNOWLEDGE_CHUNK_SOURCE = 'ai1_knowledge_chunk_source', // AI 知识库分段来源
+  AI_KNOWLEDGE_DOCUMENT_SOURCE = 'ai1_knowledge_document_source', // AI 知识库文档来源
 
   // ========== IOT - 物联网模块  ==========
   IOT_NET_TYPE = 'iot_net_type', // IOT 联网方式
@@ -496,6 +502,13 @@ export enum DICT_TYPE {
   OA_OFFICIAL_DOC_SEPARATOR_TYPE = 'oa_official_doc_separator_type', // 模板分隔线
   OA_OFFICIAL_DOC_HANDLE_STATUS = 'oa_official_doc_handle_status', // 收文办理状态
   OA_OFFICIAL_DOC_RECEIVE_TYPE = 'oa_official_doc_receive_type', // 收文类型
+
+  // ========== REPORT - 报表模块 ==========
+  REPORT_AJ_DATA_SOURCE_TYPE = 'report_aj_data_source_type', // AJ 报表数据源类型
+  REPORT_AJ_DATA_SET_TYPE = 'report_aj_data_set_type', // AJ 报表数据集类型
+  REPORT_AJ_DATA_SET_TRANSFORM_TYPE = 'report_aj_data_set_transform_type', // AJ 报表数据转换类型
+  REPORT_AJ_REPORT_TYPE = 'report_aj_report_type', // AJ 报表类型
+  REPORT_AJ_SHARE_VALID_DAYS = 'report_aj_share_valid_days', // AJ 报表分享有效期
 
   // ========== IM - 即时通讯模块  ==========
   IM_CONTENT_TYPE = 'im_content_type', // IM 内容类型

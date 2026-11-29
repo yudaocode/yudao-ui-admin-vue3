@@ -1,4 +1,4 @@
-<!-- AI1 Agent 选择器 -->
+<!-- AI Agent 选择器 -->
 <template>
   <el-select
     v-bind="$attrs"
@@ -13,8 +13,8 @@
 <script lang="ts" setup>
 import { AgentApi, Agent } from '@/api/ai1/agent'
 
-/** AI1 Agent 选择器 */
-defineOptions({ name: 'Ai1AgentSelect', inheritAttrs: false })
+/** AI Agent 选择器 */
+defineOptions({ name: 'AiAgentSelect', inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
@@ -30,7 +30,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
 }>()
 
-const list = ref<Agent[]>([]) // Agent 列表
+const list = ref<Pick<Agent, 'id' | 'name' | 'avatar'>[]>([]) // Agent 列表
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -38,6 +38,7 @@ const selectValue = computed({
 
 /** 初始化 */
 onMounted(async () => {
-  list.value = await AgentApi.getAgentSimpleList(props.status)
+  // TODO DONE @AI：是不是有个 simple-list 更合理噢？
+  list.value = await AgentApi.getAgentAdminSimpleList(props.status)
 })
 </script>

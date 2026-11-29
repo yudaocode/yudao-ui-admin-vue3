@@ -7,6 +7,7 @@
         :disabled="disabled"
         :show-dimensions="Boolean(model.assessmentTemplateId)"
         prop-prefix="assessmentConfig."
+        target-value-readonly
       >
         <template #after-score-config>
           <el-form-item label="考核指标模板" prop="assessmentTemplateId">

@@ -72,36 +72,30 @@
         :formatter="fileSizeFormatter"
       />
       <el-table-column label="文件类型" align="center" prop="type" width="180px" />
-      <el-table-column label="文件内容" align="center" prop="url" width="110px">
+      <el-table-column label="文件内容" align="center" prop="url" width="130px">
         <template #default="{ row }">
+          <!-- 图片保留缩略图，点击与其他文件一样在统一弹窗中预览 -->
           <el-image
-            v-if="row.type.includes('image')"
-            class="h-80px w-80px"
+            v-if="row.type?.includes('image')"
+            class="h-80px w-80px cursor-pointer"
             lazy
             :src="row.url"
-            :preview-src-list="[row.url]"
-            preview-teleported
             fit="cover"
+            @click="openPreview(row)"
           />
-          <el-link
-            v-else-if="row.type.includes('pdf')"
-            type="primary"
-            :href="row.url"
-            :underline="false"
-            target="_blank"
-          >
-            预览
-          </el-link>
-          <el-link
-            v-else
-            type="primary"
-            download
-            :href="row.url"
-            :underline="false"
-            target="_blank"
-          >
-            下载
-          </el-link>
+          <template v-else>
+            <el-link type="primary" :underline="false" @click="openPreview(row)">预览</el-link>
+            <el-link
+              class="ml-12px"
+              type="primary"
+              download
+              :href="row.url"
+              :underline="false"
+              target="_blank"
+            >
+              下载
+            </el-link>
+          </template>
         </template>
       </el-table-column>
       <el-table-column
@@ -138,12 +132,15 @@
 
   <!-- 表单弹窗：添加/修改 -->
   <FileForm ref="formRef" @success="getList" />
+  <!-- 文件预览弹窗 -->
+  <FilePreviewDialog ref="previewRef" />
 </template>
 <script lang="ts" setup>
 import { fileSizeFormatter } from '@/utils'
 import { dateFormatter } from '@/utils/formatTime'
 import * as FileApi from '@/api/infra/file'
 import FileForm from './FileForm.vue'
+import { FilePreviewDialog } from '@/components/FilePreview'
 import { useClipboard } from '@vueuse/core'
 
 defineOptions({ name: 'InfraFile' })
@@ -192,6 +189,17 @@ const resetQuery = () => {
 const formRef = ref()
 const openForm = () => {
   formRef.value.open()
+}
+
+/** 预览操作：文件名用于识别类型，type 为 MIME，由预览组件转换为扩展名 */
+const previewRef = ref<InstanceType<typeof FilePreviewDialog>>()
+const openPreview = (row: { url: string; name: string; type?: string }) => {
+  previewRef.value?.open({
+    url: row.url,
+    fileName: row.name,
+    fileType: row.type,
+    downloadable: true
+  })
 }
 
 /** 复制到剪贴板方法 */

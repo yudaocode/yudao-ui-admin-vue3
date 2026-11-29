@@ -4,39 +4,50 @@
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="90px"
+      label-width="110px"
       v-loading="formLoading"
     >
       <!-- 新增时提示 -->
       <el-alert
         v-if="formType === 'create'"
-        class="mb-15px"
+        class="!mb-18px"
         type="info"
         :closable="false"
         show-icon
-        title="创建后将自动生成 SKILL.md、scripts/、reference/，可在“内容管理”中继续编辑"
+        title="创建后自动生成 SKILL.md 与 scripts/、reference/，可在“文件管理”中编辑"
       />
-      <el-form-item label="SKILL 名称" prop="name">
+      <el-form-item label="技能名称" prop="name">
+        <template #label>
+          <Tooltip message="英文字母/数字/中划线，如 order-analysis" title="技能名称" />
+        </template>
         <el-input
           v-model="formData.name"
-          placeholder="仅字母/数字/中划线，如 code-review"
+          :disabled="formType === 'update'"
+          placeholder="请输入技能名称"
           maxlength="100"
         />
       </el-form-item>
-      <el-form-item label="SKILL 描述" prop="description">
+      <el-form-item label="技能简介" prop="description">
+        <template #label>
+          <Tooltip
+            message="给人阅读的简介，用于列表与市场展示；模型看到的说明取自 SKILL.md 头信息的 description"
+            title="技能简介"
+          />
+        </template>
         <el-input
           v-model="formData.description"
           type="textarea"
-          :rows="2"
-          placeholder="请输入 SKILL 描述"
-          maxlength="500"
+          :rows="3"
+          placeholder="请输入技能简介"
+          maxlength="1024"
+          show-word-limit
         />
       </el-form-item>
       <el-form-item label="版本" prop="version">
         <el-input
           v-model="formData.version"
           placeholder="请输入版本"
-          maxlength="20"
+          maxlength="32"
           class="!w-160px"
         />
       </el-form-item>
@@ -61,11 +72,10 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import { SkillApi, Skill } from '@/api/ai1/skill'
-import { AI1_SKILL_DEFAULT_VERSION } from '@/views/ai1/utils/constants'
+import { SkillApi, SkillVO } from '@/api/ai1/skill'
 
-/** AI1 SKILL 表单 */
-defineOptions({ name: 'Ai1SkillForm' })
+/** AI 技能表单：用户侧个人技能的新增、修改 */
+defineOptions({ name: 'AiSkillForm' })
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -78,14 +88,20 @@ const formData = ref({
   id: undefined as number | undefined,
   name: undefined as string | undefined,
   description: undefined as string | undefined,
-  version: AI1_SKILL_DEFAULT_VERSION as string,
+  version: '1.0.0',
   status: CommonStatusEnum.ENABLE as number
 })
 const formRules = reactive({
   name: [
-    { required: true, message: 'SKILL 名称不能为空', trigger: 'blur' },
-    { pattern: /^[A-Za-z0-9-]+$/, message: '仅支持字母、数字、中划线', trigger: 'blur' }
+    { required: true, message: '技能名称不能为空', trigger: 'blur' },
+    { max: 100, message: '技能名称不能超过 100 个字符', trigger: 'blur' },
+    {
+      pattern: /^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$/,
+      message: '仅支持英文字母、数字、中划线，且不能以中划线开头或结尾',
+      trigger: 'blur'
+    }
   ],
+  description: [{ required: true, message: '技能简介不能为空', trigger: 'blur' }],
   version: [{ required: true, message: '版本不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
@@ -101,7 +117,14 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await SkillApi.getSkill(id)
+      const data = await SkillApi.getSkill(id)
+      formData.value = {
+        id: data.id,
+        name: data.name,
+        description: data.description,
+        version: data.version,
+        status: data.status
+      }
     } finally {
       formLoading.value = false
     }
@@ -117,12 +140,12 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as Skill
+    const data = formData.value as unknown as SkillVO
     if (formType.value === 'create') {
-      await SkillApi.createSkill(data)
+      await SkillApi.createSkillMy(data)
       message.success(t('common.createSuccess'))
     } else {
-      await SkillApi.updateSkill(data)
+      await SkillApi.updateSkillMy(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -139,7 +162,7 @@ const resetForm = () => {
     id: undefined,
     name: undefined,
     description: undefined,
-    version: AI1_SKILL_DEFAULT_VERSION,
+    version: '1.0.0',
     status: CommonStatusEnum.ENABLE
   }
   formRef.value?.resetFields()

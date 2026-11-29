@@ -20,6 +20,14 @@
         :title="`目标已退回：${detail.targetConfirmationComment || '请调整后重新提交'}`"
       />
 
+      <el-alert
+        class="mb-16px"
+        :closable="false"
+        type="info"
+        show-icon
+        title="可编辑维度的预置指标仅可补充目标值，不可编辑维度沿用考核模板的目标值；完成率指标的目标值须为大于 0 的数字，实际值在首个评分阶段录入。"
+      />
+
       <section v-for="group in dimensionGroups" :key="group.key" class="mb-20px">
         <div class="min-h-42px flex items-center justify-between gap-12px">
           <div class="flex flex-col items-start font-600">
@@ -103,6 +111,28 @@
               />
             </template>
           </el-table-column>
+          <el-table-column label="评分方式" width="120">
+            <template #default="scope">
+              <span v-if="scope.row.preset">
+                {{ isCompletionRateQuota(scope.row.scoreType) ? '完成率' : '直接输入' }}
+              </span>
+              <el-select v-else v-model="scope.row.scoreType" class="!w-1/1">
+                <el-option label="直接输入" :value="HrmPerformanceQuotaScoreType.DIRECT_INPUT" />
+                <el-option label="完成率" :value="HrmPerformanceQuotaScoreType.COMPLETION_RATE" />
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="目标值" min-width="130">
+            <template #default="scope">
+              <span v-if="!group.allowEdit">{{ scope.row.targetValue || '-' }}</span>
+              <el-input
+                v-else
+                v-model="scope.row.targetValue"
+                maxlength="1000"
+                :placeholder="isCompletionRateQuota(scope.row.scoreType) ? '大于 0 的数字' : '选填'"
+              />
+            </template>
+          </el-table-column>
           <el-table-column label="操作" align="center" width="72">
             <template #default="scope">
               <el-button
@@ -140,7 +170,11 @@
 import { DICT_TYPE } from '@/utils/dict'
 import type { PerformanceAssessmentQuotaVO } from '@/api/hrm/performance/assessment'
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
-import { HrmPerformanceStageType } from '@/views/hrm/utils/constants'
+import {
+  HrmPerformanceQuotaScoreType,
+  HrmPerformanceStageType
+} from '@/views/hrm/utils/constants'
+import { isCompletionRateQuota, isValidTargetValue } from '@/views/hrm/utils/performance'
 
 defineOptions({ name: 'HrmPortalPerformanceQuotaForm' })
 
@@ -224,7 +258,8 @@ function addQuota(group: DimensionGroup) {
     description: '',
     standard: '',
     weight: remainingWeight || undefined,
-    scoreType: 1
+    scoreType: HrmPerformanceQuotaScoreType.DIRECT_INPUT,
+    targetValue: ''
   })
 }
 
@@ -251,6 +286,13 @@ function validateQuota() {
       )
     ) {
       message.error(`请完整填写${group.name}的新增指标`)
+      return false
+    }
+    const invalidTargetQuota = group.quotas.find(
+      (quota) => isCompletionRateQuota(quota.scoreType) && !isValidTargetValue(quota.targetValue)
+    )
+    if (invalidTargetQuota) {
+      message.error(`完成率指标（${invalidTargetQuota.name || '未命名'}）的目标值必须是大于 0 的数字`)
       return false
     }
     const names = group.quotas.map((quota) => quota.name?.trim()).filter(Boolean)

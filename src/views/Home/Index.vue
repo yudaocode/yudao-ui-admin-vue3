@@ -339,7 +339,7 @@ const getShortcut = async () => {
     {
       name: 'AI 大模型',
       icon: 'tabler:ai',
-      url: '/ai/chat',
+      url: '/ai1/session',
       color: '#7c3aed'
     },
     {

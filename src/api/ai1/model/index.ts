@@ -1,27 +1,60 @@
 import request from '@/config/axios'
 
-/** AI1 模型信息 */
-export interface Model {
-  id?: number // 编号
+// AI 模型 VO
+export interface ModelVO {
+  id: number // 编号
   providerId: number // 模型供应商编号
-  name: string // 名称
+  name: string // 模型名字
+  description?: string // 模型简介
+  iconUrl?: string // 模型图标地址
   model: string // 模型标识
-  type: number // 类型
+  platform: string // 模型平台
+  type: number // 模型类型
+  sort: number // 排序
   status: number // 状态
-  createTime?: Date // 创建时间
+  temperature?: number // 温度参数
+  maxTokens?: number // 单条回复的最大 Token 数量
+  inputModalities?: string[] // 输入模态数组
+  reasoningConfig?: ModelReasoningConfigVO // 思考配置；为空表示未配置，simple-list 不返回
 }
 
-/** AI1 远程模型信息 */
-export interface RemoteModel {
-  model: string // 模型标识
-  imported: boolean // 是否已导入
+// AI 模型的思考配置
+export interface ModelReasoningConfigVO {
+  levels: ModelReasoningLevelVO[] // 档位数组，从低到高；为空表示清空
+  defaultLevel?: string // 默认档位
 }
 
-// AI1 模型 API
+// AI 模型的思考档位
+export interface ModelReasoningLevelVO {
+  level: string // 档位值
+  options: Record<string, unknown> // 思考参数
+}
+
+/** AI 模型验证结果 */
+export interface ModelTestVO {
+  success: boolean // 是否验证通过
+  type: number // 模型类型
+  message: string // 结果说明，失败时为根因
+  elapsedMs?: number // 耗时，单位：毫秒
+  dimension?: number // 向量维度，仅嵌入模型
+}
+
+// AI 模型 API
 export const ModelApi = {
   // 查询模型分页
   getModelPage: async (params: any) => {
     return await request.get({ url: `/ai1/model/page`, params })
+  },
+
+  // 获得模型列表
+  getModelSimpleList: async (type?: number, platform?: string) => {
+    return await request.get({
+      url: `/ai1/model/simple-list`,
+      params: {
+        type,
+        platform
+      }
+    })
   },
 
   // 查询模型详情
@@ -29,18 +62,13 @@ export const ModelApi = {
     return await request.get({ url: `/ai1/model/get?id=` + id })
   },
 
-  // 查询模型精简列表
-  getModelSimpleList: async (providerId?: number, type?: number): Promise<Model[]> => {
-    return await request.get({ url: `/ai1/model/simple-list`, params: { providerId, type } })
-  },
-
   // 新增模型
-  createModel: async (data: Model) => {
+  createModel: async (data: ModelVO) => {
     return await request.post({ url: `/ai1/model/create`, data })
   },
 
   // 修改模型
-  updateModel: async (data: Model) => {
+  updateModel: async (data: ModelVO) => {
     return await request.put({ url: `/ai1/model/update`, data })
   },
 
@@ -49,21 +77,8 @@ export const ModelApi = {
     return await request.delete({ url: `/ai1/model/delete?id=` + id })
   },
 
-  // 批量删除模型
-  deleteModelList: async (ids: number[]) => {
-    return await request.delete({ url: `/ai1/model/delete-list?ids=${ids.join(',')}` })
-  },
-
-  // 查询远程模型列表
-  getRemoteModelList: async (providerId: number): Promise<RemoteModel[]> => {
-    return await request.get({ url: `/ai1/model/remote-list?providerId=` + providerId })
-  },
-
-  // 导入远程模型
-  importRemoteModelList: async (data: {
-    providerId: number
-    models: string[]
-  }): Promise<number> => {
-    return await request.post({ url: `/ai1/model/import`, data })
+  // 验证模型：按类型实际调用一次（对话、嵌入、重排），文字识别只校验配置
+  testModel: async (id: number): Promise<ModelTestVO> => {
+    return await request.post({ url: `/ai1/model/test?id=` + id })
   }
 }

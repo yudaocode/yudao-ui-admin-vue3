@@ -113,6 +113,17 @@
             <el-table-column label="权重" width="80" align="center">
               <template #default="scope">{{ scope.row.weight || 0 }}%</template>
             </el-table-column>
+            <el-table-column label="评分方式" width="100" align="center">
+              <template #default="scope">
+                {{ isCompletionRateQuota(scope.row.scoreType) ? '完成率' : '直接输入' }}
+              </template>
+            </el-table-column>
+            <el-table-column label="目标值" min-width="110">
+              <template #default="scope">{{ scope.row.targetValue || '-' }}</template>
+            </el-table-column>
+            <el-table-column label="实际值" min-width="110">
+              <template #default="scope">{{ scope.row.actualValue || '-' }}</template>
+            </el-table-column>
             <el-table-column label="最终得分" width="90" align="center">
               <template #default="scope">{{ formatHrmScore(scope.row.finalScore) }}</template>
             </el-table-column>
@@ -152,6 +163,7 @@ import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessme
 import PerformanceProcessRecordTimeline from '@/views/hrm/performance/assessment/components/PerformanceProcessRecordTimeline.vue'
 import { HrmPerformanceStageType } from '@/views/hrm/utils/constants'
 import { formatHrmDate, formatHrmDateTime, formatHrmScore } from '@/views/hrm/utils/format'
+import { isCompletionRateQuota } from '@/views/hrm/utils/performance'
 
 defineOptions({ name: 'HrmPortalPerformanceAssessmentDetail' })
 

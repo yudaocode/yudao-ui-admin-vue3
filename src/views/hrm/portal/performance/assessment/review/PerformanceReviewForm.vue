@@ -93,6 +93,18 @@
         show-icon
         :title="`单项评分范围为 0～${detail.upperLimitScore ?? '-'} 分，最多保留两位小数；总分按评分、维度权重和指标权重计算。`"
       />
+      <el-alert
+        v-if="hasCompletionRateQuota"
+        class="mb-12px"
+        :closable="false"
+        :type="actualValueEditable ? 'warning' : 'info'"
+        show-icon
+        :title="
+          actualValueEditable
+            ? '完成率指标请在本阶段录入实际值（纯数字），提交后后续阶段只读；得分 = min(实际值 ÷ 目标值, 1) × 评分上限，由系统计算。'
+            : '完成率指标的实际值由首个评分阶段录入，当前只读；得分由系统按目标值和实际值计算。'
+        "
+      />
 
       <el-table :data="detail.quotas || []" border>
         <el-table-column label="维度" prop="dimensionName" width="110" show-overflow-tooltip />
@@ -100,12 +112,32 @@
         <el-table-column label="目标值" prop="targetValue" min-width="125" show-overflow-tooltip />
         <el-table-column label="实际值" min-width="125">
           <template #default="scope">
-            <el-input v-model="scope.row.actualValue" maxlength="1000" placeholder="实际完成情况" />
+            <span v-if="isCompletionRateQuota(scope.row.scoreType) && !actualValueEditable">
+              {{ scope.row.actualValue || '-' }}
+            </span>
+            <el-input
+              v-else-if="isCompletionRateQuota(scope.row.scoreType)"
+              v-model="scope.row.actualValue"
+              maxlength="1000"
+              placeholder="不小于 0 的数字"
+              @input="schedulePreview"
+            />
+            <el-input
+              v-else
+              v-model="scope.row.actualValue"
+              maxlength="1000"
+              placeholder="实际完成情况"
+            />
           </template>
         </el-table-column>
         <el-table-column label="评分" width="110">
           <template #default="scope">
+            <div v-if="isCompletionRateQuota(scope.row.scoreType)" class="flex flex-col">
+              <span>{{ quotaPreviewScoreMap.get(scope.row.id) ?? '-' }}</span>
+              <span class="text-12px text-[var(--el-text-color-secondary)]">完成率计算</span>
+            </div>
             <el-input-number
+              v-else
               v-model="scope.row.finalScore"
               :min="0"
               :max="detail.upperLimitScore"
@@ -153,12 +185,16 @@
 
 <script lang="ts" setup>
 import { useDebounceFn } from '@vueuse/core'
-import type { PerformanceScorePreviewVO } from '@/api/hrm/performance/assessment'
+import type {
+  PerformanceAssessmentQuotaVO,
+  PerformanceScorePreviewVO
+} from '@/api/hrm/performance/assessment'
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
 import {
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceRaterType
 } from '@/views/hrm/utils/constants'
+import { isCompletionRateQuota, isValidActualValue } from '@/views/hrm/utils/performance'
 
 defineOptions({ name: 'HrmPortalPerformanceReviewForm' })
 
@@ -169,23 +205,43 @@ const submitting = ref(false) // 提交中
 const detail = ref<PerformanceAssessmentApi.PortalPerformanceAssessmentVO>({}) // 详情数据
 const stageComment = ref('') // 阶段评语
 const scorePreview = ref<PerformanceScorePreviewVO>() // 分数预览
+let cancelPreview: (() => void) | undefined // 取消进行中的试算回调
 const currentStage = computed(() => detail.value.currentReviewStage) // 当前评分阶段
+const actualValueEditable = computed(() => currentStage.value?.actualValueEditable === true) // 当前阶段是否录入完成率实际值
+const hasCompletionRateQuota = computed(() =>
+  (detail.value.quotas || []).some((quota) => isCompletionRateQuota(quota.scoreType))
+) // 是否包含完成率指标
+const quotaPreviewScoreMap = computed(
+  () =>
+    new Map(
+      (scorePreview.value?.quotaScores || []).map((score) => [score.assessmentQuotaId, score.score])
+    )
+) // 后端试算的指标得分
 const canReject = computed(
   () =>
     currentStage.value?.rejectAuthority === true &&
     !!detail.value.reviewStages?.some(
       (stage) =>
         stage.status === HrmPerformanceAssessmentStageStatus.PROCESSED &&
-        (stage.sort || 0) < (currentStage.value?.sort || 0)
+        // 与后端一致按 sort、编号排序：sort 相同时编号更小的阶段在前
+        ((stage.sort || 0) < (currentStage.value?.sort || 0) ||
+          ((stage.sort || 0) === (currentStage.value?.sort || 0) &&
+            (stage.id || 0) < (currentStage.value?.id || 0)))
     )
 )
 
 /** 监听抽屉展示状态 */
 watch(drawerVisible, (visible) => {
   document.body.classList.toggle('hrm-performance-review-open', visible)
+  if (!visible) {
+    invalidatePreview()
+  }
 })
-/** 清理页面样式 */
-onBeforeUnmount(() => document.body.classList.remove('hrm-performance-review-open'))
+/** 清理页面样式和进行中的试算 */
+onBeforeUnmount(() => {
+  document.body.classList.remove('hrm-performance-review-open')
+  invalidatePreview()
+})
 
 /** 打开弹窗 */
 async function open(assessmentId?: number, stageId?: number) {
@@ -195,7 +251,8 @@ async function open(assessmentId?: number, stageId?: number) {
   drawerVisible.value = true
   loading.value = true
   stageComment.value = ''
-  scorePreview.value = undefined
+  invalidatePreview()
+  detail.value = {} // 清空上次打开的数据，使其未返回的试算结果失效
   try {
     // 获取表单数据
     detail.value = await PerformanceAssessmentApi.getPerformanceAssessment(assessmentId, stageId)
@@ -218,30 +275,73 @@ defineExpose({ open }) // 提供 open 方法，用于打开组件
 
 const emit = defineEmits(['success']) // 定义组件事件
 
+/** 判断指标是否已填写完整：手工指标需评分，录入阶段的完成率指标需合法实际值 */
+function isQuotaFilled(quota: PerformanceAssessmentQuotaVO) {
+  if (isCompletionRateQuota(quota.scoreType)) {
+    return !actualValueEditable.value || isValidActualValue(quota.actualValue)
+  }
+  return quota.finalScore !== undefined && quota.finalScore !== null
+}
+
+/** 构建试算输入快照：手工指标取评分，完成率指标取实际值 */
+function buildPreviewKey() {
+  return JSON.stringify([
+    detail.value.id,
+    currentStage.value?.id,
+    (detail.value.quotas || []).map((quota) => [
+      quota.id,
+      isCompletionRateQuota(quota.scoreType) ? quota.actualValue : quota.finalScore
+    ])
+  ])
+}
+
+/** 作废当前试算：取消进行中的试算回调，并清空已展示的结果 */
+function invalidatePreview() {
+  cancelPreview?.()
+  cancelPreview = undefined
+  scorePreview.value = undefined
+}
+
 /** 预览绩效分数 */
 async function previewScore() {
-  const stage = currentStage.value
-  const quotaList = detail.value.quotas || []
-  if (
-    !detail.value.id ||
-    !stage?.id ||
-    !quotaList.length ||
-    quotaList.some((quota) => quota.finalScore === undefined || quota.finalScore === null)
-  ) {
-    scorePreview.value = undefined
+  invalidatePreview()
+  // 抽屉已关闭、仍在加载或正在提交时，不再发起排队中的试算
+  if (!drawerVisible.value || loading.value || submitting.value) {
     return
   }
+  const stage = currentStage.value
+  const quotaList = detail.value.quotas || []
+  if (!detail.value.id || !stage?.id || !quotaList.length || !quotaList.every(isQuotaFilled)) {
+    return
+  }
+  // 本次试算被新的输入、关闭或重新打开取代后，丢弃其结果
+  let cancelled = false
+  cancelPreview = () => {
+    cancelled = true
+  }
+  const previewKey = buildPreviewKey()
   try {
-    scorePreview.value = await PerformanceAssessmentApi.previewPerformanceAssessmentScore({
+    const result = await PerformanceAssessmentApi.previewPerformanceAssessmentScore({
       assessmentId: detail.value.id,
       reviewStageId: stage.id,
       quotas: quotaList
     })
+    if (!cancelled && previewKey === buildPreviewKey()) {
+      scorePreview.value = result
+    }
   } catch {
-    scorePreview.value = undefined
+    if (!cancelled && previewKey === buildPreviewKey()) {
+      scorePreview.value = undefined
+    }
   }
 }
-const schedulePreview = useDebounceFn(previewScore, 250) // 评分预览调度器
+const debouncePreview = useDebounceFn(previewScore, 250) // 评分预览调度器
+
+/** 评分输入变化：立即作废当前试算，再防抖重新试算 */
+function schedulePreview() {
+  invalidatePreview()
+  debouncePreview()
+}
 
 /** 驳回至上一评分阶段 */
 async function rejectPreviousStage() {
@@ -279,11 +379,12 @@ async function submitReview() {
     return
   }
   const quotaList = detail.value.quotas || []
-  if (
-    !quotaList.length ||
-    quotaList.some((quota) => quota.finalScore === undefined || quota.finalScore === null)
-  ) {
-    message.error('请完成全部指标评分')
+  if (!quotaList.length || !quotaList.every(isQuotaFilled)) {
+    message.error(
+      hasCompletionRateQuota.value && actualValueEditable.value
+        ? '请完成全部指标评分，并填写完成率指标的实际值（不小于 0 的数字）'
+        : '请完成全部指标评分'
+    )
     return
   }
   if (stage.requiredSetting && !stageComment.value.trim()) {

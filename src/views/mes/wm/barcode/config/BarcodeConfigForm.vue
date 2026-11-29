@@ -158,7 +158,7 @@ const submitForm = async () => {
 /** 选择打印模板 */
 // TODO @芋艿：后续对接 UReport 报表选择器（reportSelect），实现打印模板选择功能
 const handleSelectTemplate = () => {
-  ElMessage.warning('打印模板选择功能暂未实现，敬请期待')
+  message.warning('打印模板选择功能暂未实现，敬请期待')
 }
 
 /** 重置表单 */
