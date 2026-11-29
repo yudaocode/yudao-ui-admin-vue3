@@ -69,7 +69,6 @@
 </template>
 
 <script setup lang="ts">
-
 import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'

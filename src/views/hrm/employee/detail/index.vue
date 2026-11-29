@@ -150,7 +150,7 @@ const route = useRoute() // 路由
 const { currentRoute, push } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 视图操作
 
-const employeeId = (parseId(route.params.id) as number) // 员工编号
+const employeeId = parseId(route.params.id) as number // 员工编号
 const detailLoading = ref(true) // 详情的加载中
 const employee = ref<EmployeeApi.HrmEmployeeVO>({} as EmployeeApi.HrmEmployeeVO) // 员工详情
 const logList = ref<OperateLogVO[]>([]) // 操作日志列表

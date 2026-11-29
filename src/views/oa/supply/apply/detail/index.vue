@@ -58,7 +58,6 @@
 </template>
 
 <script setup lang="ts">
-
 import * as SupplyApplyApi from '@/api/oa/supply/apply'
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'

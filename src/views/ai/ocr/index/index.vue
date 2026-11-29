@@ -96,7 +96,9 @@
           <el-empty
             v-else-if="phase === 'ready'"
             class="h-full"
-            :description="file ? '图片已就绪，点击左侧「开始识别」' : '请在左侧重新上传图片后再识别'"
+            :description="
+              file ? '图片已就绪，点击左侧「开始识别」' : '请在左侧重新上传图片后再识别'
+            "
           />
           <!-- 识别中 -->
           <div

@@ -24,7 +24,7 @@ defineOptions({ name: 'HrmSalarySlipSendRecordDetail' })
 const route = useRoute() // 路由
 const { currentRoute, push } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 视图操作
-const recordId = (parseId(route.params.id) as number) // 发放记录编号
+const recordId = parseId(route.params.id) as number // 发放记录编号
 const loading = ref(false) // 详情加载中
 const record = ref<SalarySlipSendRecordApi.SalarySlipSendRecordVO>({}) // 发放记录
 

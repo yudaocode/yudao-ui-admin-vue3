@@ -622,10 +622,13 @@ const canSaveAndCreate = computed(() => canSave.value && checkPermi(['fms:vouche
 const voucherIds = computed(() =>
   String(route.query.ids || '')
     .split(',')
-    .map(parseId).filter(isIdType)
+    .map(parseId)
+    .filter(isIdType)
     .filter(isPositiveId)
 ) // 当前列表凭证编号数组
-const currentVoucherIndex = computed(() => voucherIds.value.indexOf(parseId(route.query.id || 0) as number)) // 当前凭证索引
+const currentVoucherIndex = computed(() =>
+  voucherIds.value.indexOf(parseId(route.query.id || 0) as number)
+) // 当前凭证索引
 const previousVoucherId = computed(() =>
   currentVoucherIndex.value > 0 ? voucherIds.value[currentVoucherIndex.value - 1] : undefined
 ) // 上一张凭证编号

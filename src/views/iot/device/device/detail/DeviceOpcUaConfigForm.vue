@@ -35,7 +35,10 @@
       </el-form-item>
       <el-form-item label="安全模式" prop="securityMode">
         <template #label>
-          <Tooltip message="用户名认证的口令必须加密传输，只能使用 SignAndEncrypt" title="安全模式" />
+          <Tooltip
+            message="用户名认证的口令必须加密传输，只能使用 SignAndEncrypt"
+            title="安全模式"
+          />
         </template>
         <el-select v-model="formData.securityMode" placeholder="请选择安全模式" class="!w-full">
           <el-option

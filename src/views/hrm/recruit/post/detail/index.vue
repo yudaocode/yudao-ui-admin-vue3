@@ -43,7 +43,7 @@ const route = useRoute() // 路由
 const message = useMessage() // 消息弹窗
 const { currentRoute, push } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 视图操作
-const postId = (parseId(route.params.id) as number) // 招聘职位编号
+const postId = parseId(route.params.id) as number // 招聘职位编号
 const loading = ref(true) // 详情的加载中
 const post = ref<RecruitPostApi.HrmRecruitPostVO>({} as RecruitPostApi.HrmRecruitPostVO) // 招聘职位详情
 

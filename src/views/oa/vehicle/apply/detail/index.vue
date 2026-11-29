@@ -37,7 +37,6 @@
 </template>
 
 <script setup lang="ts">
-
 import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'

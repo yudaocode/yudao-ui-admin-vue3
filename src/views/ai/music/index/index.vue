@@ -195,7 +195,10 @@ const handleTabChange = () => {
 /** 播放：播放列表为当前列表中已完成的作品 */
 const handlePlay = (item: MusicVO) => {
   const list = activeTab.value === 'my' ? myList.value : squareList.value
-  playerRef.value?.play(item, list.filter((music) => music.status === item.status))
+  playerRef.value?.play(
+    item,
+    list.filter((music) => music.status === item.status)
+  )
 }
 
 /** 详情 */

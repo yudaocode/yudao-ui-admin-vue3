@@ -597,8 +597,7 @@ function applyHomeFilter() {
   const todoTypeValues: number[] = Object.values(HrmEmployeeTodoType)
   queryParams.todoType = todoTypeValues.includes(todoType) ? todoType : undefined
   const leaderEmployeeId = parseId(route.query.leaderEmployeeId)
-  queryParams.leaderEmployeeId =
-    isPositiveId(leaderEmployeeId) ? leaderEmployeeId : undefined
+  queryParams.leaderEmployeeId = isPositiveId(leaderEmployeeId) ? leaderEmployeeId : undefined
 }
 
 /** 打开详情 */

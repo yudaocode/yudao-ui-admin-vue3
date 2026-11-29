@@ -120,11 +120,9 @@ const reset = () => {
 const isVisible = (prop: string) => checkedColumns.value.includes(prop)
 
 // 只在列集合或存储 Key 变化时重新加载，列名随模型等变化时保留已调整的列展示；加载只读取，不写入存储
-watch(
-  [() => props.storageKey, () => props.columns.map((column) => column.prop).join(',')],
-  load,
-  { immediate: true }
-)
+watch([() => props.storageKey, () => props.columns.map((column) => column.prop).join(',')], load, {
+  immediate: true
+})
 
 defineExpose({ isVisible, reset })
 </script>

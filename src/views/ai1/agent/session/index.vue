@@ -9,11 +9,7 @@
       label-width="68px"
     >
       <el-form-item label="Agent" prop="agentId">
-        <AgentSelect
-          v-model="queryParams.agentId"
-          clearable
-          class="!w-240px"
-        />
+        <AgentSelect v-model="queryParams.agentId" clearable class="!w-240px" />
       </el-form-item>
       <el-form-item label="标题" prop="title">
         <el-input

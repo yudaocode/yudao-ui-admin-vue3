@@ -29,11 +29,11 @@
           :disabled="recording || recognizing"
           no-data-text="暂无可用的语音识别模型，请联系管理员配置"
         >
-          <el-option v-for="model in models" :key="model.id" :label="model.name" :value="model.id">
+          <el-option v-for="item in models" :key="item.id" :label="item.name" :value="item.id">
             <div class="flex items-center justify-between gap-12px">
-              <span>{{ model.name }}</span>
+              <span>{{ item.name }}</span>
               <span class="text-12px text-[var(--el-text-color-secondary)]">
-                {{ getDictLabel(DICT_TYPE.AI_PLATFORM, model.platform) || model.platform }}
+                {{ getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform) || item.platform }}
               </span>
             </div>
           </el-option>
@@ -135,7 +135,9 @@
           <el-empty
             v-else-if="phase === 'ready'"
             class="h-full"
-            :description="audio ? '音频已就绪，点击左侧「开始识别」' : '请在左侧重新上传音频或录音后再识别'"
+            :description="
+              audio ? '音频已就绪，点击左侧「开始识别」' : '请在左侧重新上传音频或录音后再识别'
+            "
           />
           <!-- 识别中 -->
           <div

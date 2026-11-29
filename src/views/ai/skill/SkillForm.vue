@@ -93,7 +93,11 @@ const formData = ref({
 const formRules = reactive({
   name: [
     { required: true, message: '技能名称不能为空', trigger: 'blur' },
-    { pattern: /^[a-z0-9]+(-[a-z0-9]+)*$/, message: '仅支持小写字母、数字、中划线', trigger: 'blur' }
+    {
+      pattern: /^[a-z0-9]+(-[a-z0-9]+)*$/,
+      message: '仅支持小写字母、数字、中划线',
+      trigger: 'blur'
+    }
   ],
   description: [{ required: true, whitespace: true, message: '技能描述不能为空', trigger: 'blur' }],
   version: [{ required: true, message: '版本不能为空', trigger: 'blur' }],

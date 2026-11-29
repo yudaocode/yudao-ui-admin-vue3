@@ -26,7 +26,9 @@
       <el-descriptions-item label="更新时间">
         {{ detail.updateTime ? formatDate(detail.updateTime) : '-' }}
       </el-descriptions-item>
-      <el-descriptions-item label="文件名" :span="2">{{ detail.fileName || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="文件名" :span="2">{{
+        detail.fileName || '-'
+      }}</el-descriptions-item>
       <el-descriptions-item
         v-if="detail.status === AiOcrStatusEnum.FAIL"
         label="失败原因"
