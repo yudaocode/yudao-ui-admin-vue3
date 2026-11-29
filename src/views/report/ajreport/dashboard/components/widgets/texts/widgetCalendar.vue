@@ -57,7 +57,7 @@ import {
   widgetProps
 } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
-defineOptions({ name: 'widgetCalendar' })
+defineOptions({ name: 'WidgetCalendar' })
 
 const props = defineProps(widgetProps)
 const {

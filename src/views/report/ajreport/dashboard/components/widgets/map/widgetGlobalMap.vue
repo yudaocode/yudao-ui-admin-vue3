@@ -18,7 +18,7 @@ import { loadMap, mapName } from '@/views/report/ajreport/dashboard/components/c
 import { nameMap } from '@/views/report/ajreport/dashboard/components/core/maps/worldNameMap'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
-defineOptions({ name: 'widgetGlobalMap' })
+defineOptions({ name: 'WidgetGlobalMap' })
 
 const props = defineProps({
   value: Object,

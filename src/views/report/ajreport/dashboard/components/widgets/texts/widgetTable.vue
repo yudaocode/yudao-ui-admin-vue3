@@ -223,7 +223,7 @@ import {
   type TableTreeRow
 } from './tableTree'
 
-defineOptions({ name: 'widgetTable' })
+defineOptions({ name: 'WidgetTable' })
 
 const props = defineProps({
   value: Object,

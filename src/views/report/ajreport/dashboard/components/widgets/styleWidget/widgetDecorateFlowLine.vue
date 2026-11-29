@@ -8,7 +8,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-defineOptions({ name: 'widgetFlowLine' })
+defineOptions({ name: 'WidgetFlowLine' })
 
 const props = defineProps({
   value: Object,

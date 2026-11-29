@@ -60,7 +60,7 @@
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import FlvVideo from './FlvVideo.vue'
 
-defineOptions({ name: 'widgetVideoMonitor' })
+defineOptions({ name: 'WidgetVideoMonitor' })
 
 const props = defineProps({
   value: Object,

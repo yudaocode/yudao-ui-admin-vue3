@@ -17,7 +17,7 @@ import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
-defineOptions({ name: 'widgetScaleHorizontal' })
+defineOptions({ name: 'WidgetScaleHorizontal' })
 
 const props = defineProps({
   value: Object,

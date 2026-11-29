@@ -20,7 +20,7 @@ import {
 import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
-defineOptions({ name: 'widgetBarLineStackChart' })
+defineOptions({ name: 'WidgetBarLineStackChart' })
 
 const props = defineProps({
   value: Object,

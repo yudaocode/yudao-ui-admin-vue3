@@ -16,7 +16,7 @@
 import { Echart } from '@/components/Echart'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
-defineOptions({ name: 'widgetWordCloud' })
+defineOptions({ name: 'WidgetWordCloud' })
 
 const props = defineProps({
   value: Object,
