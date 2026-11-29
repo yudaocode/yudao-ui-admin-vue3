@@ -101,7 +101,11 @@
     </el-form-item>
     <el-form-item label="台词">
       <div class="w-full">
-        <div v-for="(dialogue, index) in formData.dialogues" :key="index" class="mb-6px flex gap-6px">
+        <div
+          v-for="(dialogue, index) in formData.dialogues"
+          :key="index"
+          class="mb-6px flex gap-6px"
+        >
           <el-select v-model="dialogue.characterId" placeholder="旁白" clearable class="!w-140px">
             <el-option
               v-for="item in detail.characters"
@@ -122,11 +126,7 @@
     </el-form-item>
     <el-form-item label="表演指导">
       <div class="w-full">
-        <div
-          v-for="(note, index) in formData.actingNotes"
-          :key="index"
-          class="mb-6px flex gap-6px"
-        >
+        <div v-for="(note, index) in formData.actingNotes" :key="index" class="mb-6px flex gap-6px">
           <el-input v-model="note.name" placeholder="角色" class="!w-140px" />
           <el-input v-model="note.acting" placeholder="表演指令" class="flex-1" />
           <el-button link type="danger" @click="formData.actingNotes.splice(index, 1)">
@@ -182,7 +182,12 @@
     <el-divider content-position="left">参考素材</el-divider>
     <el-form-item label="场景">
       <el-select v-model="formData.locationId" placeholder="选择场景" clearable class="!w-full">
-        <el-option v-for="item in detail.locations" :key="item.id" :label="item.name" :value="item.id" />
+        <el-option
+          v-for="item in detail.locations"
+          :key="item.id"
+          :label="item.name"
+          :value="item.id"
+        />
       </el-select>
     </el-form-item>
     <el-form-item label="出场角色">
@@ -216,7 +221,9 @@
             删除
           </el-button>
         </div>
-        <el-button link type="primary" @click="formData.characters.push({})"> + 添加角色 </el-button>
+        <el-button link type="primary" @click="formData.characters.push({})">
+          + 添加角色
+        </el-button>
       </div>
     </el-form-item>
     <el-form-item label="道具">
@@ -340,7 +347,13 @@ const dirty = computed(() => !!loadedSnapshot.value && snapshot() !== loadedSnap
  */
 const load = (storyboard?: DramaStoryboardVO, draft?: StoryboardFieldsState) => {
   if (!storyboard) {
-    formData.value = { duration: 5, dialogues: [], actingNotes: [], characters: [], visualAssetIds: [] }
+    formData.value = {
+      duration: 5,
+      dialogues: [],
+      actingNotes: [],
+      characters: [],
+      visualAssetIds: []
+    }
     continuity.value = {
       useFirstFrame: true,
       includeLocation: true,

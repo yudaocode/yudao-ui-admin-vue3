@@ -141,7 +141,9 @@ const current = computed(() => candidates.value[candidateIndex.value] || [])
 /** 规划提示：带上第几个镜头 */
 const planWarnings = computed(() =>
   current.value.flatMap((item, index) =>
-    (item.planWarnings || []).map((warning) => `第 ${index + 1} 镜「${item.title || ''}」：${warning}`)
+    (item.planWarnings || []).map(
+      (warning) => `第 ${index + 1} 镜「${item.title || ''}」：${warning}`
+    )
   )
 )
 const totalDuration = computed(() =>

@@ -19,9 +19,7 @@
     >
       <el-option v-for="item in modelList" :key="item.id" :label="item.name" :value="item.id">
         <span>{{ item.name }}</span>
-        <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">{{
-          item.model
-        }}</span>
+        <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">{{ item.model }}</span>
       </el-option>
     </el-select>
     <div

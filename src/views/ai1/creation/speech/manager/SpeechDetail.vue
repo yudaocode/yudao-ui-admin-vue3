@@ -15,8 +15,12 @@
       <el-descriptions-item label="音色">
         {{ detail.platform ? getSpeechVoiceLabel(detail as SpeechVO) : '-' }}
       </el-descriptions-item>
-      <el-descriptions-item label="格式">{{ getSpeechFormatLabel(detail.format) }}</el-descriptions-item>
-      <el-descriptions-item label="语速">{{ formatSpeechSpeed(detail.speed) }}</el-descriptions-item>
+      <el-descriptions-item label="格式">{{
+        getSpeechFormatLabel(detail.format)
+      }}</el-descriptions-item>
+      <el-descriptions-item label="语速">{{
+        formatSpeechSpeed(detail.speed)
+      }}</el-descriptions-item>
       <el-descriptions-item label="音频大小">
         {{ formatSpeechSize(detail.audioSize) }}
       </el-descriptions-item>

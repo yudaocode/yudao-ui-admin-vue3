@@ -491,7 +491,10 @@ export const useMessageStore = defineStore('imMessageStore', {
       if (!messageId) {
         return
       }
-      if (conversationType === ImConversationType.PRIVATE && compareId(messageId, this.privateMessageMaxId) > 0) {
+      if (
+        conversationType === ImConversationType.PRIVATE &&
+        compareId(messageId, this.privateMessageMaxId) > 0
+      ) {
         this.privateMessageMaxId = messageId
       } else if (
         conversationType === ImConversationType.GROUP &&
@@ -913,7 +916,9 @@ export const useMessageStore = defineStore('imMessageStore', {
             getServerMessageKey(conversationInfo.type, messageId)
           )
           if (storedMessage) {
-            existingIndex = messages.findIndex((existing) => existing.id && compareId(messageId, existing.id) < 0)
+            existingIndex = messages.findIndex(
+              (existing) => existing.id && compareId(messageId, existing.id) < 0
+            )
             if (existingIndex < 0) {
               existingIndex = messages.length
             }
@@ -1121,7 +1126,9 @@ export const useMessageStore = defineStore('imMessageStore', {
           getServerMessageKey(conversationInfo.type, messageId)
         )
         if (storedMessage) {
-          existingIndex = messages.findIndex((existing) => existing.id && compareId(messageId, existing.id) < 0)
+          existingIndex = messages.findIndex(
+            (existing) => existing.id && compareId(messageId, existing.id) < 0
+          )
           if (existingIndex < 0) {
             existingIndex = messages.length
           }
@@ -1751,7 +1758,11 @@ export const useMessageStore = defineStore('imMessageStore', {
             .filter((message) => !message.id && !!message.clientMessageId)
             .map((message) => `client:${message.clientMessageId}`)
         )
-        const clearBefore = maxImId(oldClearBefore, conversation?.lastMessageId || 0, ...storedMessages.map((message) => message.id || 0))
+        const clearBefore = maxImId(
+          oldClearBefore,
+          conversation?.lastMessageId || 0,
+          ...storedMessages.map((message) => message.id || 0)
+        )
         await db.setSetting(settingKey, clearBefore, tx)
         if (pendingClientKeys.size > 0) {
           await db.setSetting(

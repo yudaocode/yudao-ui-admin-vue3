@@ -198,7 +198,7 @@ const route = useRoute() // 路由
 const message = useMessage() // 消息弹窗
 const { currentRoute, push } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 视图操作
-const id = (parseId(route.params.id) as number) // 月度社保表编号
+const id = parseId(route.params.id) as number // 月度社保表编号
 
 const recordLoading = ref(true) // 月度社保表的加载中
 const loading = ref(true) // 员工月度社保列表的加载中

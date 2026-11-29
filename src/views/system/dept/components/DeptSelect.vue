@@ -52,10 +52,7 @@ const loading = ref(false) // 部门树的加载中
 /** 选中变化 */
 const handleChange = (value: unknown) => {
   if (Array.isArray(value)) {
-    emit(
-      'update:modelValue',
-      value.map(parseId).filter(isIdType)
-    )
+    emit('update:modelValue', value.map(parseId).filter(isIdType))
     return
   }
   emit('update:modelValue', parseId(value))

@@ -14,7 +14,9 @@
       <span class="truncate text-13px text-[var(--el-text-color-secondary)]">
         <template v-if="detail.script">
           当前版本 · {{ formatDate(detail.script.createTime) }}
-          <template v-if="detail.script.revisionNote">· 打磨：{{ detail.script.revisionNote }}</template>
+          <template v-if="detail.script.revisionNote"
+            >· 打磨：{{ detail.script.revisionNote }}</template
+          >
         </template>
         <template v-else>尚无剧本：可直接编写正文后保存，或回到上一步生成</template>
       </span>
@@ -192,7 +194,9 @@
     <el-descriptions v-if="version" :column="2" border>
       <el-descriptions-item label="剧名">{{ version.title }}</el-descriptions-item>
       <el-descriptions-item label="叙事基调">{{ version.tone }}</el-descriptions-item>
-      <el-descriptions-item label="修订要求" :span="2">{{ version.revisionNote }}</el-descriptions-item>
+      <el-descriptions-item label="修订要求" :span="2">{{
+        version.revisionNote
+      }}</el-descriptions-item>
       <el-descriptions-item label="剧情大纲" :span="2">
         <div class="whitespace-pre-wrap">{{ version.outline }}</div>
       </el-descriptions-item>

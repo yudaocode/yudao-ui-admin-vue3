@@ -303,10 +303,7 @@ const getHappyHorseCapability = (
 }
 
 /** 通义万相：2.7 文生用分辨率 + 比例，2.6 及更早的文生用尺寸；图生不支持比例 */
-const getTongYiWanCapability = (
-  base: VideoModelCapability,
-  name: string
-): VideoModelCapability => {
+const getTongYiWanCapability = (base: VideoModelCapability, name: string): VideoModelCapability => {
   const { TEXT, IMAGE, FIRST_LAST } = AiVideoModeEnum
   const fields = ['seed', 'negativePrompt', 'promptExtend', 'watermark']
   if (name.startsWith('wan2.6-')) {

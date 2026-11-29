@@ -9,7 +9,12 @@
       </el-form-item>
       <el-form-item v-if="capability.resolutions.length" label="分辨率" class="flex-1">
         <el-select v-model="resolution" filterable allow-create>
-          <el-option v-for="item in capability.resolutions" :key="item" :label="item" :value="item" />
+          <el-option
+            v-for="item in capability.resolutions"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
         </el-select>
       </el-form-item>
       <el-form-item v-if="capability.ratios.length" label="比例" class="flex-1">

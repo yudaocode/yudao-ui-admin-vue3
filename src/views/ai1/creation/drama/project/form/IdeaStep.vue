@@ -90,11 +90,7 @@
           </el-form-item>
           <el-form-item label="画风" prop="style">
             <el-radio-group v-model="formData.style">
-              <el-radio-button
-                v-for="dict in styleOptions"
-                :key="dict.value"
-                :value="dict.value"
-              >
+              <el-radio-button v-for="dict in styleOptions" :key="dict.value" :value="dict.value">
                 {{ dict.label }}
               </el-radio-button>
             </el-radio-group>

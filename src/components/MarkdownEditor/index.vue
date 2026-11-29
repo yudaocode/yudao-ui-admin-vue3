@@ -130,11 +130,11 @@ const insertSyntax = async (action: ToolbarAction) => {
 /* 覆盖 element-plus textarea 内部样式，unocss 无法作用于深层节点 */
 .markdown-editor {
   :deep(.el-textarea__inner) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    line-height: 1.7;
     border: 0;
     border-radius: 0;
     box-shadow: none;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    line-height: 1.7;
   }
 }
 </style>

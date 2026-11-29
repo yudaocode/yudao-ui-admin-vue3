@@ -111,7 +111,9 @@ const summary = computed(() => {
     project.value.composeDuration ? formatDramaDuration(project.value.composeDuration) : '',
     project.value.composeAspectRatio,
     project.value.composeStoryboardCount ? `${project.value.composeStoryboardCount} 镜` : '',
-    project.value.composeFinishTime ? formatDate(project.value.composeFinishTime, 'MM-DD HH:mm') : ''
+    project.value.composeFinishTime
+      ? formatDate(project.value.composeFinishTime, 'MM-DD HH:mm')
+      : ''
   ]
     .filter(Boolean)
     .join(' · ')

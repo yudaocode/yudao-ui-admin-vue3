@@ -14,7 +14,12 @@
         <UserSelect v-model="queryParams.userId" class="!w-240px" />
       </el-form-item>
       <el-form-item label="平台" prop="platform">
-        <el-select v-model="queryParams.platform" placeholder="请选择平台" clearable class="!w-240px">
+        <el-select
+          v-model="queryParams.platform"
+          placeholder="请选择平台"
+          clearable
+          class="!w-240px"
+        >
           <el-option
             v-for="dict in getStrDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="dict.value"
@@ -110,12 +115,7 @@
       />
       <el-table-column label="操作" align="right" width="120" fixed="right">
         <template #default="{ row }">
-          <el-button
-            link
-            type="primary"
-            @click="openDetail(row.id)"
-            v-hasPermi="['ai1:ocr:query']"
-          >
+          <el-button link type="primary" @click="openDetail(row.id)" v-hasPermi="['ai1:ocr:query']">
             详情
           </el-button>
           <el-button

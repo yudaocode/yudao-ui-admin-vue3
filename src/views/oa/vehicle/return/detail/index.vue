@@ -40,7 +40,6 @@
 </template>
 
 <script setup lang="ts">
-
 import * as VehicleReturnApi from '@/api/oa/vehicle/return'
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'

@@ -9,9 +9,7 @@
       </el-radio-group>
       <div class="flex flex-wrap items-center gap-8px">
         <el-dropdown v-if="mode === 'workflow'" @command="handleMore">
-          <el-button>
-            更多 <Icon icon="ep:arrow-down" class="ml-5px" />
-          </el-button>
+          <el-button> 更多 <Icon icon="ep:arrow-down" class="ml-5px" /> </el-button>
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="compose">按画布顺序合成</el-dropdown-item>
@@ -154,7 +152,12 @@
           <el-button
             link
             type="danger"
-            @click="handleDelete(selectedNodeIds(), getSelectedEdges.map((item) => item.id))"
+            @click="
+              handleDelete(
+                selectedNodeIds(),
+                getSelectedEdges.map((item) => item.id)
+              )
+            "
           >
             移除
           </el-button>

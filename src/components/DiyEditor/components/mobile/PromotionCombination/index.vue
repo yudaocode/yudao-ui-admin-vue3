@@ -148,7 +148,8 @@ watch(
         spuList.value = []
         spuIdList.value = combinationActivityList.value
           .map((activity) => activity.spuId)
-          .map(parseId).filter(isIdType)
+          .map(parseId)
+          .filter(isIdType)
         if (spuIdList.value.length > 0) {
           spuList.value = await ProductSpuApi.getSpuDetailList(spuIdList.value)
         }

@@ -153,8 +153,8 @@ export const useFriendStore = defineStore('imFriendStore', {
           this.friends = friends
         }
         if (friendRequests.length > 0) {
-          this.friendRequests = friendRequests.sort(
-            (requestA, requestB) => compareId(requestB.id, requestA.id)
+          this.friendRequests = friendRequests.sort((requestA, requestB) =>
+            compareId(requestB.id, requestA.id)
           )
           this.hasMoreFriendRequests = friendRequests.length >= FRIEND_REQUEST_PAGE_SIZE
         }
@@ -434,7 +434,9 @@ export const useFriendStore = defineStore('imFriendStore', {
         return
       }
       // 按 id 倒序找首个比自己小的位置插入；找不到则追加末尾
-      const insertIndex = this.friendRequests.findIndex((request) => compareId(request.id, next.id) < 0)
+      const insertIndex = this.friendRequests.findIndex(
+        (request) => compareId(request.id, next.id) < 0
+      )
       if (insertIndex < 0) {
         this.friendRequests.push(next)
       } else {

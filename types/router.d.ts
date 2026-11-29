@@ -62,7 +62,9 @@ declare module 'vue-router' {
 }
 
 type Component<T = any> =
-  ReturnType<typeof defineComponent> | (() => Promise<typeof import('*.vue')>) | (() => Promise<T>)
+  | ReturnType<typeof defineComponent>
+  | (() => Promise<typeof import('*.vue')>)
+  | (() => Promise<T>)
 
 // RouteRecordRaw 为联合类型，Omit 后 component/children 仍为 vue-router 的类型，
 // 与下方自定义的 component（含 string）、children（自定义记录数组）不兼容，需一并排除

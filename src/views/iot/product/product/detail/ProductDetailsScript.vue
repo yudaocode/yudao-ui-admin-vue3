@@ -110,7 +110,9 @@
               <span class="ml-2 text-sm text-gray-600">耗时 {{ debugResult.durationMs }} ms</span>
             </el-descriptions-item>
             <template v-if="debugResult.error">
-              <el-descriptions-item label="错误类型">{{ debugResult.error.type }}</el-descriptions-item>
+              <el-descriptions-item label="错误类型">{{
+                debugResult.error.type
+              }}</el-descriptions-item>
               <el-descriptions-item label="错误信息">
                 <span class="whitespace-pre-wrap break-all">{{ debugResult.error.message }}</span>
               </el-descriptions-item>
@@ -134,9 +136,7 @@
               class="text-xs bg-gray-50 p-3 rounded overflow-auto max-h-80"
               >{{ JSON.stringify(debugResult.message, null, 2) }}</pre
             >
-            <div v-else class="text-sm text-gray-500">
-              无业务消息（实际上报时记录为透传上报）
-            </div>
+            <div v-else class="text-sm text-gray-500"> 无业务消息（实际上报时记录为透传上报） </div>
           </template>
         </template>
       </ContentWrap>
@@ -200,9 +200,7 @@ const handleSave = async () => {
     message.warning('脚本内容不能超过 32KB（UTF-8）')
     return
   }
-  await message.confirm(
-    '保存后，连接健康时通常一个刷新周期内对该产品的全部设备生效。确认保存？'
-  )
+  await message.confirm('保存后，连接健康时通常一个刷新周期内对该产品的全部设备生效。确认保存？')
   saving.value = true
   try {
     await ProductApi.updateProductScript({
@@ -220,9 +218,7 @@ const handleSave = async () => {
 const handleToggle = async (enabled: boolean) => {
   const action = enabled ? '启用' : '停用'
   const dirtyTip = dirty.value ? '当前有未保存的修改，生效的是已保存的内容。' : ''
-  await message.confirm(
-    `${dirtyTip}确认${action}数据解析脚本？连接健康时通常一个刷新周期内生效。`
-  )
+  await message.confirm(`${dirtyTip}确认${action}数据解析脚本？连接健康时通常一个刷新周期内生效。`)
   toggling.value = true
   try {
     await ProductApi.updateProductScript({ id: props.product.id, scriptEnabled: enabled })

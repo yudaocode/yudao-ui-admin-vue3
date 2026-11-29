@@ -143,7 +143,10 @@ function applyConversationUnreadState(
     if (message.atUserIds?.includes(userId) && compareId(message.id, atMessageId || 0) > 0) {
       atMessageId = message.id
     }
-    if (message.atUserIds?.includes(IM_AT_ALL_USER_ID) && compareId(message.id, atAllMessageId || 0) > 0) {
+    if (
+      message.atUserIds?.includes(IM_AT_ALL_USER_ID) &&
+      compareId(message.id, atAllMessageId || 0) > 0
+    ) {
       atAllMessageId = message.id
     }
   }
@@ -512,7 +515,10 @@ export const useConversationStore = defineStore('imConversationStore', {
         const conversation =
           changedConversations.get(clientConversationId) ||
           (currentConversation ? { ...currentConversation } : undefined)
-        if (conversation && compareId(record.messageId, conversation.reportedReadMessageId || 0) > 0) {
+        if (
+          conversation &&
+          compareId(record.messageId, conversation.reportedReadMessageId || 0) > 0
+        ) {
           conversation.reportedReadMessageId = record.messageId
           changedConversations.set(clientConversationId, conversation)
         }

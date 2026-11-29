@@ -79,7 +79,7 @@ export async function runIncrementalPull<T extends PullRecord>(
         highWater.lastUpdateTime == null ||
         last.updateTime > highWater.lastUpdateTime ||
         (last.updateTime === highWater.lastUpdateTime &&
-          compareId(cursor.lastId, (highWater.lastId ?? 0)) > 0)
+          compareId(cursor.lastId, highWater.lastId ?? 0) > 0)
       ) {
         highWater.lastUpdateTime = cursor.lastUpdateTime
         highWater.lastId = cursor.lastId

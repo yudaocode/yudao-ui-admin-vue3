@@ -26,7 +26,7 @@ const route = useRoute() // 路由
 const message = useMessage() // 消息弹窗
 const { currentRoute, push } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 视图操作
-const recordId = (parseId(route.params.id) as number) // 月度工资表编号
+const recordId = parseId(route.params.id) as number // 月度工资表编号
 const loading = ref(true) // 详情加载中
 const record = ref<SalaryMonthRecordApi.SalaryMonthRecordVO>({}) // 月度工资表
 

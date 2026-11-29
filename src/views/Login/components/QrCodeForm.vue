@@ -59,9 +59,7 @@ const createQrcode = async () => {
     if (stopped) return
     stopPolling()
     loading.value = false
-    error.value = qrcode.value
-      ? '二维码已失效，请刷新后重新扫码'
-      : '二维码生成失败，请刷新后重试'
+    error.value = qrcode.value ? '二维码已失效，请刷新后重新扫码' : '二维码生成失败，请刷新后重试'
   }
   qrcode.value = undefined
   error.value = ''
