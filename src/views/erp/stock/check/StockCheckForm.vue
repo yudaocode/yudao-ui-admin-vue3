@@ -93,7 +93,7 @@ const formData = ref({
   checkTime: undefined,
   remark: undefined,
   fileUrl: '',
-  items: [],
+  items: [] as { productId?: number }[],
   no: undefined
 })
 const formRules = reactive({
