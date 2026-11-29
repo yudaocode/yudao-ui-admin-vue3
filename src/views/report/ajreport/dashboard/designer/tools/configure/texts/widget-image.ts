@@ -22,7 +22,7 @@ export const widgetImage = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '图片',
+        value: '图片'
       },
       {
         type: 'el-switch',
@@ -30,7 +30,7 @@ export const widgetImage = {
         name: 'startRotate',
         required: false,
         placeholder: '',
-        value: false,
+        value: false
       },
       {
         type: 'el-slider',
@@ -62,14 +62,14 @@ export const widgetImage = {
         name: 'imageAdress',
         required: false,
         placeholder: '',
-        value: '',
+        value: ''
       },
       {
         type: 'vue-color',
         label: '背景颜色',
         name: 'background',
         required: false,
-        placeholder: '',
+        placeholder: ''
       },
       // 默认关闭：开启后只在预览、匿名分享里点击图片放大查看，设计器里点击仍是选中、拖动
       {
@@ -89,7 +89,7 @@ export const widgetImage = {
         required: false,
         placeholder: '',
         value: false
-      },
+      }
     ],
     // 数据：静态数据即上面的「图片地址」；动态数据取数据集第一行映射字段的值作图片地址，
     // 为空、地址无效或加载失败时显示「图片地址」配置的默认图（见 widgetImage.vue）
@@ -104,14 +104,14 @@ export const widgetImage = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -131,8 +131,8 @@ export const widgetImage = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-text',
         dictKey: 'TEXT_PROPERTIES',
-        value: '',
-      },
+        value: ''
+      }
     ],
     // 坐标
     position: [
@@ -142,7 +142,7 @@ export const widgetImage = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -150,7 +150,7 @@ export const widgetImage = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -158,7 +158,7 @@ export const widgetImage = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 300,
+        value: 300
       },
       {
         type: 'el-input-number',
@@ -166,8 +166,8 @@ export const widgetImage = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 200,
-      },
-    ],
+        value: 200
+      }
+    ]
   }
 } satisfies WidgetTool

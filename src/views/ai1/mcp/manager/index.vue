@@ -212,7 +212,9 @@ const openPreview = (id: number) => {
 const handlePublicStatus = async (row: Mcp) => {
   const publicStatus = !row.publicStatus
   try {
-    await message.confirm(`确认要将MCP【${row.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`)
+    await message.confirm(
+      `确认要将MCP【${row.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`
+    )
     await McpApi.updateMcpPublicStatus(row.id!, publicStatus)
     message.success('操作成功')
     await getList()

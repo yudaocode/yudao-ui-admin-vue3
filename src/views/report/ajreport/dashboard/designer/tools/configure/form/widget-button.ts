@@ -22,7 +22,7 @@ export const widgetButton = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '按钮',
+        value: '按钮'
       },
       {
         type: 'el-input-text',
@@ -30,7 +30,7 @@ export const widgetButton = {
         name: 'text',
         required: false,
         placeholder: '',
-        value: '按钮',
+        value: '按钮'
       },
       {
         type: 'el-input-number',
@@ -38,7 +38,7 @@ export const widgetButton = {
         name: 'fontSize',
         required: false,
         placeholder: '',
-        value: '16',
+        value: '16'
       },
       {
         type: 'vue-color',
@@ -46,7 +46,7 @@ export const widgetButton = {
         name: 'color',
         required: false,
         placeholder: '',
-        value: '#FAD400',
+        value: '#FAD400'
       },
       {
         type: 'vue-color',
@@ -54,7 +54,7 @@ export const widgetButton = {
         name: 'backgroundColor',
         required: false,
         placeholder: '',
-        value: 'rgba(115,170,229,.5)',
+        value: 'rgba(115,170,229,.5)'
       },
       {
         type: 'el-input-number',
@@ -62,7 +62,7 @@ export const widgetButton = {
         name: 'letterSpacing',
         required: false,
         placeholder: '',
-        value: '0',
+        value: '0'
       },
       {
         type: 'el-select',
@@ -87,7 +87,7 @@ export const widgetButton = {
         selectOptions: [
           { code: 'center', name: '居中' },
           { code: 'left', name: '左对齐' },
-          { code: 'right', name: '右对齐' },
+          { code: 'right', name: '右对齐' }
         ],
         value: 'center'
       },
@@ -99,7 +99,7 @@ export const widgetButton = {
         placeholder: '',
         // 源里是字符串 'false'（真值，按钮默认就是圆角）。Element Plus 的 el-switch 挂载时发现值不是布尔会补发 change，
         // 新拖入按钮时会连带改写上一个组件的配置（图层名称等），所以改成等效的布尔 true（外观不变）
-        value: true,
+        value: true
       },
       {
         type: 'el-input-number',
@@ -107,22 +107,22 @@ export const widgetButton = {
         name: 'borderRadius',
         required: false,
         placeholder: '单位px',
-        value: '10',
+        value: '10'
       },
-     [
-       {
-         name: '组件联动',
-         list: [
-           {
-             type: 'componentLinkage',
-             label: '',
-             name: 'componentLinkage',
-             required: false,
-             value: []
-           }
-         ]
-       }
-     ]
+      [
+        {
+          name: '组件联动',
+          list: [
+            {
+              type: 'componentLinkage',
+              label: '',
+              name: 'componentLinkage',
+              required: false,
+              value: []
+            }
+          ]
+        }
+      ]
     ],
     // 数据
     data: [
@@ -136,14 +136,14 @@ export const widgetButton = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -162,10 +162,10 @@ export const widgetButton = {
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
         value: [
-          { paramKey: 'key1', paramValue: 'value1'},
-          { paramKey: 'key2', paramValue: 'value2'},
-          { paramKey: 'key3', paramValue: 'value3'}
-        ],
+          { paramKey: 'key1', paramValue: 'value1' },
+          { paramKey: 'key2', paramValue: 'value2' },
+          { paramKey: 'key3', paramValue: 'value3' }
+        ]
       },
       {
         type: 'dycustComponents',
@@ -177,7 +177,7 @@ export const widgetButton = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-button',
         dictKey: 'TEXT_PROPERTIES',
-        value: '',
+        value: ''
       }
     ],
     // 坐标
@@ -188,7 +188,7 @@ export const widgetButton = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -196,7 +196,7 @@ export const widgetButton = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -204,7 +204,7 @@ export const widgetButton = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 100,
+        value: 100
       },
       {
         type: 'el-input-number',
@@ -212,8 +212,8 @@ export const widgetButton = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 40,
-      },
-    ],
+        value: 40
+      }
+    ]
   }
 } satisfies WidgetTool

@@ -433,14 +433,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 type TableColumnKey =
-  | 'no'
-  | 'status'
-  | 'type'
-  | 'warehouse'
-  | 'quantityAmount'
-  | 'merchant'
-  | 'operateInfo'
-  | 'remark'
+  'no' | 'status' | 'type' | 'warehouse' | 'quantityAmount' | 'merchant' | 'operateInfo' | 'remark'
 
 const tableColumnOptions: Array<{ label: string; value: TableColumnKey }> = [
   { label: '单号/业务单号', value: 'no' },

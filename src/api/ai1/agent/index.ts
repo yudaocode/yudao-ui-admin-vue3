@@ -100,7 +100,9 @@ export const AgentApi = {
   },
 
   // 查询 Agent 精简列表（控制台）：同租户全部 Agent，含编号、名称、头像；status 为空时不过滤
-  getAgentAdminSimpleList: async (status?: number): Promise<Pick<Agent, 'id' | 'name' | 'avatar'>[]> => {
+  getAgentAdminSimpleList: async (
+    status?: number
+  ): Promise<Pick<Agent, 'id' | 'name' | 'avatar'>[]> => {
     return await request.get({ url: `/ai1/agent/admin-simple-list`, params: { status } })
   },
 

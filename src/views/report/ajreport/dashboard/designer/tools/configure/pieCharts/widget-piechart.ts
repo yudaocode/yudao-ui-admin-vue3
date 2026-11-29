@@ -22,7 +22,7 @@ export const widgetPiechart = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '饼图',
+        value: '饼图'
       },
       {
         type: 'vue-color',
@@ -42,7 +42,7 @@ export const widgetPiechart = {
               name: 'isShowTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -50,7 +50,7 @@ export const widgetPiechart = {
               name: 'text',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -91,7 +91,7 @@ export const widgetPiechart = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -102,10 +102,10 @@ export const widgetPiechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -156,7 +156,7 @@ export const widgetPiechart = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -167,10 +167,10 @@ export const widgetPiechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -183,7 +183,7 @@ export const widgetPiechart = {
               selectOptions: [
                 { code: 'center', name: '居中' },
                 { code: 'left', name: '左对齐' },
-                { code: 'right', name: '右对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -193,7 +193,7 @@ export const widgetPiechart = {
               name: 'titleTop',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -202,19 +202,19 @@ export const widgetPiechart = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '饼图设置',
-          list : [
+          list: [
             {
               type: 'el-slider',
               label: '内半径',
               name: 'innerNumber',
               required: false,
               placeholder: '',
-              value: 30,
+              value: 30
             },
             {
               type: 'el-slider',
@@ -222,7 +222,7 @@ export const widgetPiechart = {
               name: 'outerNumber',
               required: false,
               placeholder: '',
-              value: 60,
+              value: 60
             },
             {
               type: 'el-switch',
@@ -230,7 +230,7 @@ export const widgetPiechart = {
               name: 'clockwise',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-select',
@@ -253,7 +253,7 @@ export const widgetPiechart = {
               name: 'minAngle',
               require: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-slider',
@@ -261,7 +261,7 @@ export const widgetPiechart = {
               name: 'minShowLabelAngle',
               require: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-slider',
@@ -269,8 +269,8 @@ export const widgetPiechart = {
               name: 'borderRadius',
               required: false,
               placeholder: '',
-              value: 10,
-            },
+              value: 10
+            }
           ]
         },
         {
@@ -282,7 +282,7 @@ export const widgetPiechart = {
               name: 'isShowEmphasisLabel',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -290,7 +290,7 @@ export const widgetPiechart = {
               name: 'emphasisLabelFontSize',
               required: false,
               placeholder: '',
-              value: 24,
+              value: 24
             },
             {
               type: 'vue-color',
@@ -323,7 +323,7 @@ export const widgetPiechart = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -334,10 +334,10 @@ export const widgetPiechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -366,7 +366,7 @@ export const widgetPiechart = {
               selectOptions: [
                 { code: 'solid', name: '实线' },
                 { code: 'dashed', name: '虚线' },
-                { code: 'dotted', name: '斑点' },
+                { code: 'dotted', name: '斑点' }
               ],
               value: 'solid'
             },
@@ -385,8 +385,8 @@ export const widgetPiechart = {
               required: false,
               placeholder: '',
               value: 'rgba(0, 0, 0, 0.5)'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '图例操作',
@@ -397,7 +397,7 @@ export const widgetPiechart = {
               name: 'isShowLegend',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -405,7 +405,7 @@ export const widgetPiechart = {
               name: 'legendColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -413,7 +413,7 @@ export const widgetPiechart = {
               name: 'legendFontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -438,7 +438,7 @@ export const widgetPiechart = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -449,10 +449,10 @@ export const widgetPiechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -462,7 +462,7 @@ export const widgetPiechart = {
               name: 'legendWidth',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-input-number',
@@ -470,7 +470,7 @@ export const widgetPiechart = {
               name: 'legendHeight',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -481,7 +481,7 @@ export const widgetPiechart = {
               selectOptions: [
                 { code: 'center', name: '居中' },
                 { code: 'left', name: '左对齐' },
-                { code: 'right', name: '右对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -493,7 +493,7 @@ export const widgetPiechart = {
               placeholder: '',
               selectOptions: [
                 { code: 'top', name: '顶部' },
-                { code: 'bottom', name: '底部' },
+                { code: 'bottom', name: '底部' }
               ],
               value: 'top'
             },
@@ -505,11 +505,11 @@ export const widgetPiechart = {
               placeholder: '',
               selectOptions: [
                 { code: 'vertical', name: '竖排' },
-                { code: 'horizontal', name: '横排' },
+                { code: 'horizontal', name: '横排' }
               ],
               value: 'horizontal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '数值设定',
@@ -520,7 +520,7 @@ export const widgetPiechart = {
               name: 'isShow',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -528,7 +528,7 @@ export const widgetPiechart = {
               name: 'numberValue',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -536,7 +536,7 @@ export const widgetPiechart = {
               name: 'percentage',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -544,7 +544,7 @@ export const widgetPiechart = {
               name: 'percentPrecision',
               required: false,
               placeholder: '',
-              value: 2,
+              value: 2
             },
             {
               type: 'el-select',
@@ -565,7 +565,7 @@ export const widgetPiechart = {
               name: 'padding',
               require: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-input-number',
@@ -573,7 +573,7 @@ export const widgetPiechart = {
               name: 'rotate',
               require: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-input-number',
@@ -581,7 +581,7 @@ export const widgetPiechart = {
               name: 'fontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'vue-color',
@@ -614,7 +614,7 @@ export const widgetPiechart = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -625,10 +625,10 @@ export const widgetPiechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -638,7 +638,7 @@ export const widgetPiechart = {
               name: 'isShowLabelLine',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -646,7 +646,7 @@ export const widgetPiechart = {
               name: 'labelLineSmooth',
               required: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -654,7 +654,7 @@ export const widgetPiechart = {
               name: 'labelLineLength',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -662,7 +662,7 @@ export const widgetPiechart = {
               name: 'labelLineLength2',
               required: false,
               placeholder: '',
-              value: 15,
+              value: 15
             },
             {
               type: 'vue-color',
@@ -689,11 +689,11 @@ export const widgetPiechart = {
               selectOptions: [
                 { code: 'solid', name: '实线' },
                 { code: 'dashed', name: '虚线' },
-                { code: 'dotted', name: '斑点' },
+                { code: 'dotted', name: '斑点' }
               ],
               value: 'solid'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '提示语设置',
@@ -704,7 +704,7 @@ export const widgetPiechart = {
               name: 'isShowTooltip',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -753,7 +753,7 @@ export const widgetPiechart = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -764,10 +764,10 @@ export const widgetPiechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -786,8 +786,8 @@ export const widgetPiechart = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '边距设置',
@@ -798,7 +798,7 @@ export const widgetPiechart = {
               name: 'left',
               required: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-slider',
@@ -806,7 +806,7 @@ export const widgetPiechart = {
               name: 'right',
               required: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-slider',
@@ -814,7 +814,7 @@ export const widgetPiechart = {
               name: 'top',
               required: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-slider',
@@ -822,9 +822,9 @@ export const widgetPiechart = {
               name: 'bottom',
               required: false,
               placeholder: '',
-              value: 0,
-            },
-          ],
+              value: 0
+            }
+          ]
         },
         {
           name: '自定义配色',
@@ -834,9 +834,15 @@ export const widgetPiechart = {
               label: '',
               name: 'customColor',
               required: false,
-              value: [{ color: '#0CD2E6' }, { color: '#00BFA5' }, { color: '#FFC722' }, { color: '#886EFF' }, { color: '#008DEC' }],
-            },
-          ],
+              value: [
+                { color: '#0CD2E6' },
+                { color: '#00BFA5' },
+                { color: '#FFC722' },
+                { color: '#886EFF' },
+                { color: '#008DEC' }
+              ]
+            }
+          ]
         },
         {
           name: '组件联动',
@@ -863,7 +869,7 @@ export const widgetPiechart = {
               selectOptions: [
                 { code: 'none', name: '无' },
                 { code: 'link', name: '跳转链接' },
-                { code: 'dialog', name: '弹窗' },
+                { code: 'dialog', name: '弹窗' }
               ],
               value: 'none'
             },
@@ -883,13 +889,13 @@ export const widgetPiechart = {
               placeholder: '',
               selectOptions: [
                 { code: 'other', name: '新窗口' },
-                { code: 'self', name: '本窗口' },
+                { code: 'self', name: '本窗口' }
               ],
               value: 'other'
             }
           ]
         }
-      ],
+      ]
     ],
     // 数据
     data: [
@@ -903,14 +909,14 @@ export const widgetPiechart = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -928,7 +934,13 @@ export const widgetPiechart = {
         placeholder: '',
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
-        value: [{ "value": 1048, "name": "搜索引擎" }, { "value": 735, "name": "直接访问" }, { "value": 580, "name": "邮件营销" }, { "value": 484, "name": "联盟广告" }, { "value": 300, "name": "视频广告" }]
+        value: [
+          { value: 1048, name: '搜索引擎' },
+          { value: 735, name: '直接访问' },
+          { value: 580, name: '邮件营销' },
+          { value: 484, name: '联盟广告' },
+          { value: 300, name: '视频广告' }
+        ]
       },
       {
         type: 'dycustComponents',
@@ -940,8 +952,8 @@ export const widgetPiechart = {
         chartType: 'widget-piechart',
         relactiveDomValue: 'dynamicData',
         dictKey: 'PIE_PROPERTIES',
-        value: '',
-      },
+        value: ''
+      }
     ],
     // 坐标
     position: [
@@ -951,7 +963,7 @@ export const widgetPiechart = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -959,7 +971,7 @@ export const widgetPiechart = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -967,7 +979,7 @@ export const widgetPiechart = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 400,
+        value: 400
       },
       {
         type: 'el-input-number',
@@ -975,8 +987,8 @@ export const widgetPiechart = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 300,
-      },
-    ],
+        value: 300
+      }
+    ]
   }
 } satisfies WidgetTool

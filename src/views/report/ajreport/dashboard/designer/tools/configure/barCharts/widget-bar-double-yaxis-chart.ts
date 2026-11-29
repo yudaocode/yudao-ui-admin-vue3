@@ -14,7 +14,7 @@ export const widgetBarDoubleYaxis = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '双Y柱图',
+        value: '双Y柱图'
       },
       {
         type: 'vue-color',
@@ -34,7 +34,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -42,7 +42,7 @@ export const widgetBarDoubleYaxis = {
               name: 'text',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -67,10 +67,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -81,9 +81,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -94,10 +94,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -132,10 +132,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -146,9 +146,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -159,10 +159,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -173,9 +173,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -185,7 +185,7 @@ export const widgetBarDoubleYaxis = {
               name: 'titleTop',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -194,8 +194,8 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '柱体设置',
@@ -206,7 +206,7 @@ export const widgetBarDoubleYaxis = {
               name: 'maxWidth',
               required: false,
               placeholder: '',
-              value: 15,
+              value: 15
             },
             {
               type: 'el-slider',
@@ -214,7 +214,7 @@ export const widgetBarDoubleYaxis = {
               name: 'radius',
               require: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-slider',
@@ -222,7 +222,7 @@ export const widgetBarDoubleYaxis = {
               name: 'barGap',
               required: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'el-slider',
@@ -230,7 +230,7 @@ export const widgetBarDoubleYaxis = {
               name: 'minHeight',
               require: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-switch',
@@ -238,7 +238,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowBackground',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -246,7 +246,7 @@ export const widgetBarDoubleYaxis = {
               name: 'backgroundStyleColor',
               required: false,
               placeholder: '',
-              value: 'rgba(180, 180, 180, 0.2)',
+              value: 'rgba(180, 180, 180, 0.2)'
             },
             {
               type: 'vue-color',
@@ -254,7 +254,7 @@ export const widgetBarDoubleYaxis = {
               name: 'backgroundStyleBorderColor',
               required: false,
               placeholder: '',
-              value: '#000',
+              value: '#000'
             },
             {
               type: 'el-input-number',
@@ -262,7 +262,7 @@ export const widgetBarDoubleYaxis = {
               name: 'backgroundStyleBorderWidth',
               required: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-select',
@@ -271,9 +271,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'solid', name: '实线'},
-                {code: 'dashed', name: '虚线'},
-                {code: 'dotted', name: '斑点'},
+                { code: 'solid', name: '实线' },
+                { code: 'dashed', name: '虚线' },
+                { code: 'dotted', name: '斑点' }
               ],
               value: 'dashed'
             },
@@ -283,7 +283,7 @@ export const widgetBarDoubleYaxis = {
               name: 'backgroundStyleShadowBlur',
               required: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'vue-color',
@@ -291,7 +291,7 @@ export const widgetBarDoubleYaxis = {
               name: 'backgroundStyleShadowColor',
               required: false,
               placeholder: '',
-              value: 'rgba(0, 0, 0, 0.5)',
+              value: 'rgba(0, 0, 0, 0.5)'
             },
             {
               type: 'el-slider',
@@ -299,9 +299,9 @@ export const widgetBarDoubleYaxis = {
               name: 'backgroundStyleOpacity',
               require: false,
               placeholder: '',
-              value: 100,
-            },
-          ],
+              value: 100
+            }
+          ]
         },
         {
           name: 'X轴设置',
@@ -312,7 +312,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowX',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -320,7 +320,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowAxisLabelX',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -328,7 +328,7 @@ export const widgetBarDoubleYaxis = {
               name: 'maxX',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-text',
@@ -336,7 +336,7 @@ export const widgetBarDoubleYaxis = {
               name: 'minX',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-select',
@@ -345,8 +345,8 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '顶'},
-                {code: 'bottom', name: '底'},
+                { code: 'top', name: '顶' },
+                { code: 'bottom', name: '底' }
               ],
               value: 'bottom'
             },
@@ -364,7 +364,7 @@ export const widgetBarDoubleYaxis = {
               name: 'textColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -372,7 +372,7 @@ export const widgetBarDoubleYaxis = {
               name: 'textFontSizeX',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -381,10 +381,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -395,9 +395,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -408,10 +408,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -421,7 +421,7 @@ export const widgetBarDoubleYaxis = {
               name: 'textRowsBreakAuto',
               required: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-text',
@@ -429,7 +429,7 @@ export const widgetBarDoubleYaxis = {
               name: 'textRowsNum',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-number',
@@ -453,7 +453,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowAxisLineX',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -469,7 +469,7 @@ export const widgetBarDoubleYaxis = {
               name: 'lineColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -477,7 +477,7 @@ export const widgetBarDoubleYaxis = {
               name: 'lineWidthX',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-input-text',
@@ -494,9 +494,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'start', name: '起点'},
-                {code: 'center', name: '中间'},
-                {code: 'end', name: '终点'},
+                { code: 'start', name: '起点' },
+                { code: 'center', name: '中间' },
+                { code: 'end', name: '终点' }
               ],
               value: 'end'
             },
@@ -523,10 +523,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -537,9 +537,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -550,10 +550,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -563,7 +563,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowSplitLineX',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -571,7 +571,7 @@ export const widgetBarDoubleYaxis = {
               name: 'splitLineColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -579,9 +579,9 @@ export const widgetBarDoubleYaxis = {
               name: 'splitLineWidthX',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: '左Y轴设置',
@@ -592,7 +592,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowYLeft',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -600,7 +600,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowAxisLabelYLeft',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -608,7 +608,7 @@ export const widgetBarDoubleYaxis = {
               name: 'maxYLeft',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-text',
@@ -616,7 +616,7 @@ export const widgetBarDoubleYaxis = {
               name: 'minYLeft',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-select',
@@ -625,8 +625,8 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'left', name: '左'},
-                {code: 'right', name: '右'},
+                { code: 'left', name: '左' },
+                { code: 'right', name: '右' }
               ],
               value: 'left'
             },
@@ -644,7 +644,7 @@ export const widgetBarDoubleYaxis = {
               name: 'textColorYLeft',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -652,7 +652,7 @@ export const widgetBarDoubleYaxis = {
               name: 'textFontSizeYLeft',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -661,10 +661,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -675,9 +675,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -688,10 +688,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -701,7 +701,7 @@ export const widgetBarDoubleYaxis = {
               name: 'scaleYLeft',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -725,7 +725,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowAxisLineYLeft',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -733,7 +733,7 @@ export const widgetBarDoubleYaxis = {
               name: 'lineColorYLeft',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -741,7 +741,7 @@ export const widgetBarDoubleYaxis = {
               name: 'lineWidthYLeft',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-input-text',
@@ -758,9 +758,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'start', name: '起点'},
-                {code: 'center', name: '中间'},
-                {code: 'end', name: '终点'},
+                { code: 'start', name: '起点' },
+                { code: 'center', name: '中间' },
+                { code: 'end', name: '终点' }
               ],
               value: 'end'
             },
@@ -770,7 +770,7 @@ export const widgetBarDoubleYaxis = {
               name: 'nameColorYLeft',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -778,7 +778,7 @@ export const widgetBarDoubleYaxis = {
               name: 'nameFontSizeYLeft',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -787,10 +787,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -801,9 +801,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -814,10 +814,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -827,7 +827,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowSplitLineYLeft',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -835,7 +835,7 @@ export const widgetBarDoubleYaxis = {
               name: 'splitLineColorYLeft',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -843,9 +843,9 @@ export const widgetBarDoubleYaxis = {
               name: 'splitLineFontWidthYLeft',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: '右Y轴设置',
@@ -856,7 +856,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowYRight',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -864,7 +864,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowAxisLabelYRight',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -872,7 +872,7 @@ export const widgetBarDoubleYaxis = {
               name: 'maxYRight',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-text',
@@ -880,7 +880,7 @@ export const widgetBarDoubleYaxis = {
               name: 'minYRight',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-select',
@@ -889,8 +889,8 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'left', name: '左'},
-                {code: 'right', name: '右'},
+                { code: 'left', name: '左' },
+                { code: 'right', name: '右' }
               ],
               value: 'right'
             },
@@ -900,7 +900,7 @@ export const widgetBarDoubleYaxis = {
               name: 'textColorYRight',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -908,7 +908,7 @@ export const widgetBarDoubleYaxis = {
               name: 'textFontSizeYRight',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -917,10 +917,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -931,9 +931,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -944,10 +944,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -957,7 +957,7 @@ export const widgetBarDoubleYaxis = {
               name: 'scaleYRight',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -981,7 +981,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowAxisLineYRight',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -989,7 +989,7 @@ export const widgetBarDoubleYaxis = {
               name: 'lineColorYRight',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -997,7 +997,7 @@ export const widgetBarDoubleYaxis = {
               name: 'lineWidthYRight',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-input-text',
@@ -1014,9 +1014,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'start', name: '起点'},
-                {code: 'center', name: '中间'},
-                {code: 'end', name: '终点'},
+                { code: 'start', name: '起点' },
+                { code: 'center', name: '中间' },
+                { code: 'end', name: '终点' }
               ],
               value: 'end'
             },
@@ -1026,7 +1026,7 @@ export const widgetBarDoubleYaxis = {
               name: 'nameColorYRight',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -1034,7 +1034,7 @@ export const widgetBarDoubleYaxis = {
               name: 'nameFontSizeYRight',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -1043,10 +1043,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1057,9 +1057,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1070,10 +1070,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -1083,7 +1083,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowSplitLineYRight',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -1091,7 +1091,7 @@ export const widgetBarDoubleYaxis = {
               name: 'splitLineColorYRight',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -1099,9 +1099,9 @@ export const widgetBarDoubleYaxis = {
               name: 'splitLineFontWidthYRight',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: '图例操作',
@@ -1112,7 +1112,7 @@ export const widgetBarDoubleYaxis = {
               name: 'isShowLegend',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -1128,7 +1128,7 @@ export const widgetBarDoubleYaxis = {
               name: 'legendColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -1136,7 +1136,7 @@ export const widgetBarDoubleYaxis = {
               name: 'legendFontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -1145,10 +1145,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1159,9 +1159,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1172,10 +1172,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -1185,7 +1185,7 @@ export const widgetBarDoubleYaxis = {
               name: 'legendWidth',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-input-number',
@@ -1193,7 +1193,7 @@ export const widgetBarDoubleYaxis = {
               name: 'legendHeight',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -1202,9 +1202,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -1215,8 +1215,8 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '顶部'},
-                {code: 'bottom', name: '底部'},
+                { code: 'top', name: '顶部' },
+                { code: 'bottom', name: '底部' }
               ],
               value: 'top'
             },
@@ -1227,12 +1227,12 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'vertical', name: '竖排'},
-                {code: 'horizontal', name: '横排'},
+                { code: 'vertical', name: '竖排' },
+                { code: 'horizontal', name: '横排' }
               ],
               value: 'horizontal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '数值设定',
@@ -1260,14 +1260,14 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '上'},
-                {code: 'left', name: '左'},
-                {code: 'right', name: '右'},
-                {code: 'inside', name: '里'},
-                {code: 'insideTop', name: '里顶'},
-                {code: 'insideLeft', name: '里左'},
-                {code: 'insideRight', name: '里右'},
-                {code: 'insideBottom', name: '里底'},
+                { code: 'top', name: '上' },
+                { code: 'left', name: '左' },
+                { code: 'right', name: '右' },
+                { code: 'inside', name: '里' },
+                { code: 'insideTop', name: '里顶' },
+                { code: 'insideLeft', name: '里左' },
+                { code: 'insideRight', name: '里右' },
+                { code: 'insideBottom', name: '里底' }
               ],
               value: 'top'
             },
@@ -1302,10 +1302,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1316,9 +1316,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1329,14 +1329,14 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '提示语设置',
@@ -1356,8 +1356,8 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'item', name: '数据项'},
-                {code: 'axis', name: '坐标轴'},
+                { code: 'item', name: '数据项' },
+                { code: 'axis', name: '坐标轴' }
               ],
               value: 'axis'
             },
@@ -1368,10 +1368,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'none', name: '无'},
-                {code: 'line', name: '直线'},
-                {code: 'shadow', name: '阴影'},
-                {code: 'cross', name: '十字准星'},
+                { code: 'none', name: '无' },
+                { code: 'line', name: '直线' },
+                { code: 'shadow', name: '阴影' },
+                { code: 'cross', name: '十字准星' }
               ],
               value: 'shadow'
             },
@@ -1406,10 +1406,10 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1420,9 +1420,9 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1433,14 +1433,14 @@ export const widgetBarDoubleYaxis = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '坐标轴边距设置',
@@ -1451,7 +1451,7 @@ export const widgetBarDoubleYaxis = {
               name: 'marginLeft',
               required: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'el-slider',
@@ -1459,7 +1459,7 @@ export const widgetBarDoubleYaxis = {
               name: 'marginRight',
               required: false,
               placeholder: '',
-              value: 50,
+              value: 50
             },
             {
               type: 'el-slider',
@@ -1467,7 +1467,7 @@ export const widgetBarDoubleYaxis = {
               name: 'marginTop',
               required: false,
               placeholder: '',
-              value: 50,
+              value: 50
             },
             {
               type: 'el-slider',
@@ -1475,9 +1475,9 @@ export const widgetBarDoubleYaxis = {
               name: 'marginBottom',
               required: false,
               placeholder: '',
-              value: 10,
-            },
-          ],
+              value: 10
+            }
+          ]
         },
         {
           name: '自定义配色',
@@ -1487,11 +1487,17 @@ export const widgetBarDoubleYaxis = {
               label: '',
               name: 'customColor',
               required: false,
-              value: [{color: '#ff7f50'}, {color: '#87cefa'}, {color: '#da70d6'}, {color: '#32cd32'}, {color: '#6495ed'}],
-            },
-          ],
-        },
-      ],
+              value: [
+                { color: '#ff7f50' },
+                { color: '#87cefa' },
+                { color: '#da70d6' },
+                { color: '#32cd32' },
+                { color: '#6495ed' }
+              ]
+            }
+          ]
+        }
+      ]
     ],
     // 数据
     data: [
@@ -1505,14 +1511,14 @@ export const widgetBarDoubleYaxis = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -1531,18 +1537,18 @@ export const widgetBarDoubleYaxis = {
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
         value: [
-          {"axis": "1月", "bar1": 2.6, "bar2": 2},
-          {"axis": "2月", "bar1": 5.9, "bar2": 2.2},
-          {"axis": "3月", "bar1": 9, "bar2": 3.3},
-          {"axis": "4月", "bar1": 26.4, "bar2": 4.5},
-          {"axis": "5月", "bar1": 28.7, "bar2": 6.3},
-          {"axis": "6月", "bar1": 70.7, "bar2": 10.2},
-          {"axis": "7月", "bar1": 175.6, "bar2": 20.3},
-          {"axis": "8月", "bar1": 182.2, "bar2": 23.4},
-          {"axis": "9月", "bar1": 48.7, "bar2": 23},
-          {"axis": "10月", "bar1": 18.8, "bar2": 16.5},
-          {"axis": "11月", "bar1": 6, "bar2": 12},
-          {"axis": "12月", "bar1": 2.3, "bar2": 6.2},
+          { axis: '1月', bar1: 2.6, bar2: 2 },
+          { axis: '2月', bar1: 5.9, bar2: 2.2 },
+          { axis: '3月', bar1: 9, bar2: 3.3 },
+          { axis: '4月', bar1: 26.4, bar2: 4.5 },
+          { axis: '5月', bar1: 28.7, bar2: 6.3 },
+          { axis: '6月', bar1: 70.7, bar2: 10.2 },
+          { axis: '7月', bar1: 175.6, bar2: 20.3 },
+          { axis: '8月', bar1: 182.2, bar2: 23.4 },
+          { axis: '9月', bar1: 48.7, bar2: 23 },
+          { axis: '10月', bar1: 18.8, bar2: 16.5 },
+          { axis: '11月', bar1: 6, bar2: 12 },
+          { axis: '12月', bar1: 2.3, bar2: 6.2 }
         ]
       },
       {
@@ -1554,8 +1560,8 @@ export const widgetBarDoubleYaxis = {
         relactiveDom: 'dataType',
         chartType: 'widget-barlinechart',
         dictKey: 'BAR_PROPERTIES',
-        relactiveDomValue: 'dynamicData',
-      },
+        relactiveDomValue: 'dynamicData'
+      }
     ],
     // 坐标
     position: [
@@ -1565,7 +1571,7 @@ export const widgetBarDoubleYaxis = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -1573,7 +1579,7 @@ export const widgetBarDoubleYaxis = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -1581,7 +1587,7 @@ export const widgetBarDoubleYaxis = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 500,
+        value: 500
       },
       {
         type: 'el-input-number',
@@ -1589,8 +1595,8 @@ export const widgetBarDoubleYaxis = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 250,
-      },
-    ],
+        value: 250
+      }
+    ]
   }
 } satisfies WidgetTool

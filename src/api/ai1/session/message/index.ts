@@ -84,7 +84,7 @@ export interface SessionStreamHandlers {
 }
 
 /** 打开 SSE 连接：携带登录令牌与租户编号 */
-  // TODO @AI：哪些是不是应该在 vue 页面里处理？（先讨论下：主要希望 sse 的调用，风格更统一点；）
+// TODO @AI：哪些是不是应该在 vue 页面里处理？（先讨论下：主要希望 sse 的调用，风格更统一点；）
 const openSessionStream = (
   url: string,
   body: object | undefined,

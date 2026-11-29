@@ -168,7 +168,12 @@
 <script setup lang="ts">
 import { DICT_TYPE, getDictLabel, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { WriteApi, AiWritePageReqVO, AiWriteRespVo, AiWriteSceneParams } from '@/api/ai1/creation/write'
+import {
+  WriteApi,
+  AiWritePageReqVO,
+  AiWriteRespVo,
+  AiWriteSceneParams
+} from '@/api/ai1/creation/write'
 import * as UserApi from '@/api/system/user'
 import { formatTokenCount } from '@/views/ai1/utils/format'
 

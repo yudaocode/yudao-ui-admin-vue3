@@ -208,7 +208,9 @@ const resetQuery = () => {
 const handlePublicStatus = async (row: Agent) => {
   const publicStatus = !row.publicStatus
   try {
-    await message.confirm(`确认要将 Agent「${row.name}」设为【${publicStatus ? '公开' : '不公开'}】吗？`)
+    await message.confirm(
+      `确认要将 Agent「${row.name}」设为【${publicStatus ? '公开' : '不公开'}】吗？`
+    )
     await AgentApi.updateAgentPublicStatus(row.id!, publicStatus)
     message.success('操作成功')
     await getList()

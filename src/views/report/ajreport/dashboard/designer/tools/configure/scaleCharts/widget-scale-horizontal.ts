@@ -14,7 +14,7 @@ export const widgetScaleHorizontal = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '横刻度尺',
+        value: '横刻度尺'
       },
       {
         type: 'vue-color',
@@ -34,7 +34,7 @@ export const widgetScaleHorizontal = {
               name: 'isShowTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -42,7 +42,7 @@ export const widgetScaleHorizontal = {
               name: 'text',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -67,10 +67,10 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -81,9 +81,9 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -94,10 +94,10 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -132,10 +132,10 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -146,9 +146,9 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -159,10 +159,10 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -173,9 +173,9 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -185,7 +185,7 @@ export const widgetScaleHorizontal = {
               name: 'titleTop',
               required: false,
               placeholder: '',
-              value: 30,
+              value: 30
             },
             {
               type: 'el-input-number',
@@ -194,8 +194,8 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '刻度设定',
@@ -206,7 +206,7 @@ export const widgetScaleHorizontal = {
               name: 'isShowScale',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -214,7 +214,7 @@ export const widgetScaleHorizontal = {
               name: 'maxScale',
               require: false,
               placeholder: '',
-              value: 100,
+              value: 100
             },
             {
               type: 'vue-color',
@@ -230,7 +230,7 @@ export const widgetScaleHorizontal = {
               name: 'scaleBarWidth',
               required: false,
               placeholder: '',
-              value: 2,
+              value: 2
             },
             {
               type: 'el-input-number',
@@ -254,7 +254,7 @@ export const widgetScaleHorizontal = {
               name: 'scaleFontSize',
               required: false,
               placeholder: '',
-              value: 16,
+              value: 16
             },
             {
               type: 'el-select',
@@ -263,10 +263,10 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -277,9 +277,9 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -290,14 +290,14 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '外框设置',
@@ -308,7 +308,7 @@ export const widgetScaleHorizontal = {
               name: 'outBarWidth',
               required: false,
               placeholder: '',
-              value: 45,
+              value: 45
             },
             {
               type: 'vue-color',
@@ -316,7 +316,7 @@ export const widgetScaleHorizontal = {
               name: 'outBarColor',
               require: false,
               placeholder: '',
-              value: '#00FEFF',
+              value: '#00FEFF'
             },
             {
               type: 'el-slider',
@@ -324,9 +324,9 @@ export const widgetScaleHorizontal = {
               name: 'outBarRadius',
               require: false,
               placeholder: '',
-              value: 50,
-            },
-          ],
+              value: 50
+            }
+          ]
         },
         {
           name: '内框设置',
@@ -337,7 +337,7 @@ export const widgetScaleHorizontal = {
               name: 'inBarWidth',
               required: false,
               placeholder: '',
-              value: 35,
+              value: 35
             },
             {
               type: 'vue-color',
@@ -345,7 +345,7 @@ export const widgetScaleHorizontal = {
               name: 'inBarColor',
               require: false,
               placeholder: '',
-              value: 'rgba(56, 128, 138,1)',
+              value: 'rgba(56, 128, 138,1)'
             },
             {
               type: 'el-slider',
@@ -353,9 +353,9 @@ export const widgetScaleHorizontal = {
               name: 'inBarRadius',
               require: false,
               placeholder: '',
-              value: 50,
-            },
-          ],
+              value: 50
+            }
+          ]
         },
         {
           name: '数值设定',
@@ -366,7 +366,7 @@ export const widgetScaleHorizontal = {
               name: 'isShow',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-select',
@@ -375,14 +375,14 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '上'},
-                {code: 'left', name: '左'},
-                {code: 'right', name: '右'},
-                {code: 'inside', name: '里'},
-                {code: 'insideTop', name: '里顶'},
-                {code: 'insideLeft', name: '里左'},
-                {code: 'insideRight', name: '里右'},
-                {code: 'insideBottom', name: '里底'},
+                { code: 'top', name: '上' },
+                { code: 'left', name: '左' },
+                { code: 'right', name: '右' },
+                { code: 'inside', name: '里' },
+                { code: 'insideTop', name: '里顶' },
+                { code: 'insideLeft', name: '里左' },
+                { code: 'insideRight', name: '里右' },
+                { code: 'insideBottom', name: '里底' }
               ],
               value: 'top'
             },
@@ -392,7 +392,7 @@ export const widgetScaleHorizontal = {
               name: 'fontDistance',
               required: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'el-input-number',
@@ -400,7 +400,7 @@ export const widgetScaleHorizontal = {
               name: 'fontSize',
               required: false,
               placeholder: '',
-              value: 16,
+              value: 16
             },
             {
               type: 'el-select',
@@ -409,10 +409,10 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -423,9 +423,9 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -436,14 +436,14 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '渐变色',
@@ -479,8 +479,8 @@ export const widgetScaleHorizontal = {
               required: false,
               placeholder: '',
               value: '#E01F28'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '坐标轴边距设置',
@@ -491,7 +491,7 @@ export const widgetScaleHorizontal = {
               name: 'marginLeft',
               required: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'el-slider',
@@ -499,7 +499,7 @@ export const widgetScaleHorizontal = {
               name: 'marginRight',
               required: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'el-slider',
@@ -507,7 +507,7 @@ export const widgetScaleHorizontal = {
               name: 'marginTop',
               required: false,
               placeholder: '',
-              value: 50,
+              value: 50
             },
             {
               type: 'el-slider',
@@ -515,11 +515,11 @@ export const widgetScaleHorizontal = {
               name: 'marginBottom',
               required: false,
               placeholder: '',
-              value: 10,
-            },
-          ],
-        },
-      ],
+              value: 10
+            }
+          ]
+        }
+      ]
     ],
     // 数据
     data: [
@@ -533,14 +533,14 @@ export const widgetScaleHorizontal = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -558,7 +558,7 @@ export const widgetScaleHorizontal = {
         placeholder: '',
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
-        value: [{"num": 50}]
+        value: [{ num: 50 }]
       },
       {
         type: 'dycustComponents',
@@ -570,8 +570,8 @@ export const widgetScaleHorizontal = {
         chartType: 'widget-scale',
         relactiveDomValue: 'dynamicData',
         dictKey: 'TEXT_PROPERTIES',
-        value: '',
-      },
+        value: ''
+      }
     ],
     // 坐标
     position: [
@@ -581,7 +581,7 @@ export const widgetScaleHorizontal = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -589,7 +589,7 @@ export const widgetScaleHorizontal = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -597,7 +597,7 @@ export const widgetScaleHorizontal = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 400,
+        value: 400
       },
       {
         type: 'el-input-number',
@@ -605,8 +605,8 @@ export const widgetScaleHorizontal = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 250,
-      },
-    ],
+        value: 250
+      }
+    ]
   }
 } satisfies WidgetTool

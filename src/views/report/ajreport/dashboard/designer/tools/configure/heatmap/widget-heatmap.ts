@@ -22,7 +22,7 @@ export const widgetHeatmap = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '热力图',
+        value: '热力图'
       },
       {
         type: 'vue-color',
@@ -42,7 +42,7 @@ export const widgetHeatmap = {
               name: 'isShowTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -50,7 +50,7 @@ export const widgetHeatmap = {
               name: 'text',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -75,10 +75,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -89,9 +89,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -102,10 +102,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -140,10 +140,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -154,9 +154,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -167,10 +167,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -181,9 +181,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -193,7 +193,7 @@ export const widgetHeatmap = {
               name: 'titleTop',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -202,8 +202,8 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '热力图设置',
@@ -214,7 +214,7 @@ export const widgetHeatmap = {
               name: 'dataMin',
               required: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-input-number',
@@ -222,9 +222,9 @@ export const widgetHeatmap = {
               name: 'dataMax',
               required: false,
               placeholder: '',
-              value: 5000,
-            },
-          ],
+              value: 5000
+            }
+          ]
         },
         {
           name: 'X轴设置',
@@ -235,7 +235,7 @@ export const widgetHeatmap = {
               name: 'isShowX',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -243,7 +243,7 @@ export const widgetHeatmap = {
               name: 'isShowAxisLabelX',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -251,7 +251,7 @@ export const widgetHeatmap = {
               name: 'maxX',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-text',
@@ -259,7 +259,7 @@ export const widgetHeatmap = {
               name: 'minX',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-select',
@@ -268,8 +268,8 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '顶'},
-                {code: 'bottom', name: '底'},
+                { code: 'top', name: '顶' },
+                { code: 'bottom', name: '底' }
               ],
               value: 'bottom'
             },
@@ -287,7 +287,7 @@ export const widgetHeatmap = {
               name: 'textColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -295,7 +295,7 @@ export const widgetHeatmap = {
               name: 'textFontSizeX',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -304,10 +304,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -318,9 +318,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -331,10 +331,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -344,7 +344,7 @@ export const widgetHeatmap = {
               name: 'textRowsBreakAuto',
               required: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-text',
@@ -352,7 +352,7 @@ export const widgetHeatmap = {
               name: 'textRowsNum',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-number',
@@ -376,7 +376,7 @@ export const widgetHeatmap = {
               name: 'isShowAxisLineX',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -392,7 +392,7 @@ export const widgetHeatmap = {
               name: 'lineColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -400,7 +400,7 @@ export const widgetHeatmap = {
               name: 'lineWidthX',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-input-text',
@@ -417,9 +417,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'start', name: '起点'},
-                {code: 'center', name: '中间'},
-                {code: 'end', name: '终点'},
+                { code: 'start', name: '起点' },
+                { code: 'center', name: '中间' },
+                { code: 'end', name: '终点' }
               ],
               value: 'end'
             },
@@ -446,10 +446,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -460,9 +460,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -473,10 +473,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -486,7 +486,7 @@ export const widgetHeatmap = {
               name: 'isShowSplitLineX',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -494,7 +494,7 @@ export const widgetHeatmap = {
               name: 'splitLineColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -502,9 +502,9 @@ export const widgetHeatmap = {
               name: 'splitLineWidthX',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: 'Y轴设置',
@@ -515,7 +515,7 @@ export const widgetHeatmap = {
               name: 'isShowY',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -523,7 +523,7 @@ export const widgetHeatmap = {
               name: 'isShowAxisLabelY',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -531,7 +531,7 @@ export const widgetHeatmap = {
               name: 'maxY',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-text',
@@ -539,7 +539,7 @@ export const widgetHeatmap = {
               name: 'minY',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-select',
@@ -548,8 +548,8 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'left', name: '左'},
-                {code: 'right', name: '右'},
+                { code: 'left', name: '左' },
+                { code: 'right', name: '右' }
               ],
               value: 'left'
             },
@@ -567,7 +567,7 @@ export const widgetHeatmap = {
               name: 'textColorY',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -575,7 +575,7 @@ export const widgetHeatmap = {
               name: 'textFontSizeY',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -584,10 +584,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -598,9 +598,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -611,10 +611,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -624,7 +624,7 @@ export const widgetHeatmap = {
               name: 'scale',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -648,7 +648,7 @@ export const widgetHeatmap = {
               name: 'isShowAxisLineY',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -664,7 +664,7 @@ export const widgetHeatmap = {
               name: 'lineColorY',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -672,7 +672,7 @@ export const widgetHeatmap = {
               name: 'lineWidthY',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-input-text',
@@ -689,9 +689,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'start', name: '起点'},
-                {code: 'center', name: '中间'},
-                {code: 'end', name: '终点'},
+                { code: 'start', name: '起点' },
+                { code: 'center', name: '中间' },
+                { code: 'end', name: '终点' }
               ],
               value: 'end'
             },
@@ -701,7 +701,7 @@ export const widgetHeatmap = {
               name: 'nameColorY',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -709,7 +709,7 @@ export const widgetHeatmap = {
               name: 'nameFontSizeY',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -718,10 +718,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -732,9 +732,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -745,10 +745,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -758,7 +758,7 @@ export const widgetHeatmap = {
               name: 'isShowSplitLineY',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -766,7 +766,7 @@ export const widgetHeatmap = {
               name: 'splitLineColorY',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -774,9 +774,9 @@ export const widgetHeatmap = {
               name: 'splitLineWidthY',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: '图例操作',
@@ -787,7 +787,7 @@ export const widgetHeatmap = {
               name: 'isShowLegend',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-select',
@@ -796,8 +796,8 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'continuous', name: '连续型'},
-                {code: 'piecewise', name: '分段型'},
+                { code: 'continuous', name: '连续型' },
+                { code: 'piecewise', name: '分段型' }
               ],
               value: 'continuous'
             },
@@ -807,7 +807,7 @@ export const widgetHeatmap = {
               name: 'legendColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -815,7 +815,7 @@ export const widgetHeatmap = {
               name: 'legendFontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -824,10 +824,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -838,9 +838,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -851,10 +851,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -864,7 +864,7 @@ export const widgetHeatmap = {
               name: 'legendWidth',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-input-number',
@@ -872,7 +872,7 @@ export const widgetHeatmap = {
               name: 'legendHeight',
               required: false,
               placeholder: '',
-              value: 120,
+              value: 120
             },
             {
               type: 'el-select',
@@ -881,9 +881,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -894,8 +894,8 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '顶部'},
-                {code: 'bottom', name: '底部'},
+                { code: 'top', name: '顶部' },
+                { code: 'bottom', name: '底部' }
               ],
               value: 'top'
             },
@@ -906,12 +906,12 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'vertical', name: '竖排'},
-                {code: 'horizontal', name: '横排'},
+                { code: 'vertical', name: '竖排' },
+                { code: 'horizontal', name: '横排' }
               ],
               value: 'horizontal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '数值设定',
@@ -931,11 +931,11 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'inside', name: '里'},
-                {code: 'insideTop', name: '里顶'},
-                {code: 'insideLeft', name: '里左'},
-                {code: 'insideRight', name: '里右'},
-                {code: 'insideBottom', name: '里底'},
+                { code: 'inside', name: '里' },
+                { code: 'insideTop', name: '里顶' },
+                { code: 'insideLeft', name: '里左' },
+                { code: 'insideRight', name: '里右' },
+                { code: 'insideBottom', name: '里底' }
               ],
               value: 'inside'
             },
@@ -970,10 +970,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -984,9 +984,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -997,14 +997,14 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '提示语设置',
@@ -1048,10 +1048,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1062,9 +1062,9 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1075,10 +1075,10 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -1097,8 +1097,8 @@ export const widgetHeatmap = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '坐标轴边距设置',
@@ -1109,30 +1109,33 @@ export const widgetHeatmap = {
               name: 'marginLeft',
               required: false,
               placeholder: '',
-              value: 10,
-            }, {
+              value: 10
+            },
+            {
               type: 'el-slider',
               label: '顶边距(像素)',
               name: 'marginTop',
               required: false,
               placeholder: '',
-              value: 50,
-            }, {
+              value: 50
+            },
+            {
               type: 'el-slider',
               label: '右边距(像素)',
               name: 'marginRight',
               required: false,
               placeholder: '',
-              value: 50,
-            }, {
+              value: 50
+            },
+            {
               type: 'el-slider',
               label: '底边距(像素)',
               name: 'marginBottom',
               required: false,
               placeholder: '',
-              value: 10,
-            },
-          ],
+              value: 10
+            }
+          ]
         },
         {
           name: '自定义配色',
@@ -1142,11 +1145,16 @@ export const widgetHeatmap = {
               label: '',
               name: 'legendColorList',
               required: false,
-              value: [{ color: '#abd9e9' }, { color: '#74add1' }, { color: '#4575b4' }, { color: '#313695' }],
-            },
-          ],
-        },
-      ],
+              value: [
+                { color: '#abd9e9' },
+                { color: '#74add1' },
+                { color: '#4575b4' },
+                { color: '#313695' }
+              ]
+            }
+          ]
+        }
+      ]
     ],
     // 数据
     data: [
@@ -1160,14 +1168,14 @@ export const widgetHeatmap = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -1186,106 +1194,106 @@ export const widgetHeatmap = {
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
         value: [
-          { "axis": "0", "yaxis": "0", "num": 3320 },
-          { "axis": "0", "yaxis": "1", "num": 1561 },
-          { "axis": "0", "yaxis": "2", "num": 3194 },
-          { "axis": "0", "yaxis": "3", "num": 2899 },
-          { "axis": "0", "yaxis": "4", "num": 2363 },
-          { "axis": "0", "yaxis": "5", "num": 3945 },
-          { "axis": "0", "yaxis": "6", "num": 2051 },
-          { "axis": "0", "yaxis": "7", "num": 3657 },
-          { "axis": "0", "yaxis": "8", "num": 3304 },
-          { "axis": "0", "yaxis": "9", "num": 2990 },
-          { "axis": "1", "yaxis": "9", "num": 2663 },
-          { "axis": "1", "yaxis": "0", "num": 378 },
-          { "axis": "1", "yaxis": "1", "num": 4076 },
-          { "axis": "1", "yaxis": "2", "num": 3178 },
-          { "axis": "1", "yaxis": "3", "num": 1501 },
-          { "axis": "1", "yaxis": "4", "num": 1660 },
-          { "axis": "1", "yaxis": "5", "num": 726 },
-          { "axis": "1", "yaxis": "6", "num": 4148 },
-          { "axis": "1", "yaxis": "7", "num": 720 },
-          { "axis": "1", "yaxis": "8", "num": 430 },
-          { "axis": "2", "yaxis": "9", "num": 2983 },
-          { "axis": "2", "yaxis": "0", "num": 1917 },
-          { "axis": "2", "yaxis": "1", "num": 1188 },
-          { "axis": "2", "yaxis": "2", "num": 3581 },
-          { "axis": "2", "yaxis": "3", "num": 1781 },
-          { "axis": "2", "yaxis": "4", "num": 4725 },
-          { "axis": "2", "yaxis": "5", "num": 4077 },
-          { "axis": "2", "yaxis": "6", "num": 299 },
-          { "axis": "2", "yaxis": "7", "num": 4828 },
-          { "axis": "2", "yaxis": "8", "num": 1778 },
-          { "axis": "3", "yaxis": "9", "num": 3171 },
-          { "axis": "3", "yaxis": "0", "num": 2944 },
-          { "axis": "3", "yaxis": "1", "num": 763 },
-          { "axis": "3", "yaxis": "2", "num": 1678 },
-          { "axis": "3", "yaxis": "3", "num": 1765 },
-          { "axis": "3", "yaxis": "4", "num": 2949 },
-          { "axis": "3", "yaxis": "5", "num": 966 },
-          { "axis": "3", "yaxis": "6", "num": 4622 },
-          { "axis": "3", "yaxis": "7", "num": 2818 },
-          { "axis": "3", "yaxis": "8", "num": 3913 },
-          { "axis": "4", "yaxis": "9", "num": 4382 },
-          { "axis": "4", "yaxis": "0", "num": 1670 },
-          { "axis": "4", "yaxis": "1", "num": 4532 },
-          { "axis": "4", "yaxis": "2", "num": 2116 },
-          { "axis": "4", "yaxis": "3", "num": 2383 },
-          { "axis": "4", "yaxis": "4", "num": 510 },
-          { "axis": "4", "yaxis": "5", "num": 33 },
-          { "axis": "4", "yaxis": "6", "num": 4974 },
-          { "axis": "4", "yaxis": "7", "num": 3627 },
-          { "axis": "4", "yaxis": "8", "num": 2737 },
-          { "axis": "5", "yaxis": "9", "num": 656 },
-          { "axis": "5", "yaxis": "0", "num": 3689 },
-          { "axis": "5", "yaxis": "1", "num": 713 },
-          { "axis": "5", "yaxis": "2", "num": 3551 },
-          { "axis": "5", "yaxis": "3", "num": 3159 },
-          { "axis": "5", "yaxis": "4", "num": 4150 },
-          { "axis": "5", "yaxis": "5", "num": 1416 },
-          { "axis": "5", "yaxis": "6", "num": 3021 },
-          { "axis": "5", "yaxis": "7", "num": 1778 },
-          { "axis": "5", "yaxis": "8", "num": 863 },
-          { "axis": "6", "yaxis": "9", "num": 772 },
-          { "axis": "6", "yaxis": "0", "num": 1675 },
-          { "axis": "6", "yaxis": "1", "num": 1323 },
-          { "axis": "6", "yaxis": "2", "num": 2023 },
-          { "axis": "6", "yaxis": "3", "num": 43 },
-          { "axis": "6", "yaxis": "4", "num": 4964 },
-          { "axis": "6", "yaxis": "5", "num": 4781 },
-          { "axis": "6", "yaxis": "6", "num": 2608 },
-          { "axis": "6", "yaxis": "7", "num": 2278 },
-          { "axis": "6", "yaxis": "8", "num": 3285 },
-          { "axis": "7", "yaxis": "9", "num": 1977 },
-          { "axis": "7", "yaxis": "0", "num": 882 },
-          { "axis": "7", "yaxis": "1", "num": 2434 },
-          { "axis": "7", "yaxis": "2", "num": 4694 },
-          { "axis": "7", "yaxis": "3", "num": 3022 },
-          { "axis": "7", "yaxis": "4", "num": 1798 },
-          { "axis": "7", "yaxis": "5", "num": 2503 },
-          { "axis": "7", "yaxis": "6", "num": 693 },
-          { "axis": "7", "yaxis": "7", "num": 275 },
-          { "axis": "7", "yaxis": "8", "num": 3774 },
-          { "axis": "8", "yaxis": "9", "num": 1386 },
-          { "axis": "8", "yaxis": "0", "num": 1212 },
-          { "axis": "8", "yaxis": "1", "num": 1982 },
-          { "axis": "8", "yaxis": "2", "num": 1509 },
-          { "axis": "8", "yaxis": "3", "num": 94 },
-          { "axis": "8", "yaxis": "4", "num": 2082 },
-          { "axis": "8", "yaxis": "5", "num": 3930 },
-          { "axis": "8", "yaxis": "6", "num": 4528 },
-          { "axis": "8", "yaxis": "7", "num": 1861 },
-          { "axis": "8", "yaxis": "8", "num": 4582 },
-          { "axis": "9", "yaxis": "9", "num": 3038 },
-          { "axis": "9", "yaxis": "0", "num": 4038 },
-          { "axis": "9", "yaxis": "1", "num": 357 },
-          { "axis": "9", "yaxis": "2", "num": 306 },
-          { "axis": "9", "yaxis": "3", "num": 479 },
-          { "axis": "9", "yaxis": "4", "num": 823 },
-          { "axis": "9", "yaxis": "5", "num": 3442 },
-          { "axis": "9", "yaxis": "6", "num": 904 },
-          { "axis": "9", "yaxis": "7", "num": 399 },
-          { "axis": "9", "yaxis": "8", "num": 4869 },
+          { axis: '0', yaxis: '0', num: 3320 },
+          { axis: '0', yaxis: '1', num: 1561 },
+          { axis: '0', yaxis: '2', num: 3194 },
+          { axis: '0', yaxis: '3', num: 2899 },
+          { axis: '0', yaxis: '4', num: 2363 },
+          { axis: '0', yaxis: '5', num: 3945 },
+          { axis: '0', yaxis: '6', num: 2051 },
+          { axis: '0', yaxis: '7', num: 3657 },
+          { axis: '0', yaxis: '8', num: 3304 },
+          { axis: '0', yaxis: '9', num: 2990 },
+          { axis: '1', yaxis: '9', num: 2663 },
+          { axis: '1', yaxis: '0', num: 378 },
+          { axis: '1', yaxis: '1', num: 4076 },
+          { axis: '1', yaxis: '2', num: 3178 },
+          { axis: '1', yaxis: '3', num: 1501 },
+          { axis: '1', yaxis: '4', num: 1660 },
+          { axis: '1', yaxis: '5', num: 726 },
+          { axis: '1', yaxis: '6', num: 4148 },
+          { axis: '1', yaxis: '7', num: 720 },
+          { axis: '1', yaxis: '8', num: 430 },
+          { axis: '2', yaxis: '9', num: 2983 },
+          { axis: '2', yaxis: '0', num: 1917 },
+          { axis: '2', yaxis: '1', num: 1188 },
+          { axis: '2', yaxis: '2', num: 3581 },
+          { axis: '2', yaxis: '3', num: 1781 },
+          { axis: '2', yaxis: '4', num: 4725 },
+          { axis: '2', yaxis: '5', num: 4077 },
+          { axis: '2', yaxis: '6', num: 299 },
+          { axis: '2', yaxis: '7', num: 4828 },
+          { axis: '2', yaxis: '8', num: 1778 },
+          { axis: '3', yaxis: '9', num: 3171 },
+          { axis: '3', yaxis: '0', num: 2944 },
+          { axis: '3', yaxis: '1', num: 763 },
+          { axis: '3', yaxis: '2', num: 1678 },
+          { axis: '3', yaxis: '3', num: 1765 },
+          { axis: '3', yaxis: '4', num: 2949 },
+          { axis: '3', yaxis: '5', num: 966 },
+          { axis: '3', yaxis: '6', num: 4622 },
+          { axis: '3', yaxis: '7', num: 2818 },
+          { axis: '3', yaxis: '8', num: 3913 },
+          { axis: '4', yaxis: '9', num: 4382 },
+          { axis: '4', yaxis: '0', num: 1670 },
+          { axis: '4', yaxis: '1', num: 4532 },
+          { axis: '4', yaxis: '2', num: 2116 },
+          { axis: '4', yaxis: '3', num: 2383 },
+          { axis: '4', yaxis: '4', num: 510 },
+          { axis: '4', yaxis: '5', num: 33 },
+          { axis: '4', yaxis: '6', num: 4974 },
+          { axis: '4', yaxis: '7', num: 3627 },
+          { axis: '4', yaxis: '8', num: 2737 },
+          { axis: '5', yaxis: '9', num: 656 },
+          { axis: '5', yaxis: '0', num: 3689 },
+          { axis: '5', yaxis: '1', num: 713 },
+          { axis: '5', yaxis: '2', num: 3551 },
+          { axis: '5', yaxis: '3', num: 3159 },
+          { axis: '5', yaxis: '4', num: 4150 },
+          { axis: '5', yaxis: '5', num: 1416 },
+          { axis: '5', yaxis: '6', num: 3021 },
+          { axis: '5', yaxis: '7', num: 1778 },
+          { axis: '5', yaxis: '8', num: 863 },
+          { axis: '6', yaxis: '9', num: 772 },
+          { axis: '6', yaxis: '0', num: 1675 },
+          { axis: '6', yaxis: '1', num: 1323 },
+          { axis: '6', yaxis: '2', num: 2023 },
+          { axis: '6', yaxis: '3', num: 43 },
+          { axis: '6', yaxis: '4', num: 4964 },
+          { axis: '6', yaxis: '5', num: 4781 },
+          { axis: '6', yaxis: '6', num: 2608 },
+          { axis: '6', yaxis: '7', num: 2278 },
+          { axis: '6', yaxis: '8', num: 3285 },
+          { axis: '7', yaxis: '9', num: 1977 },
+          { axis: '7', yaxis: '0', num: 882 },
+          { axis: '7', yaxis: '1', num: 2434 },
+          { axis: '7', yaxis: '2', num: 4694 },
+          { axis: '7', yaxis: '3', num: 3022 },
+          { axis: '7', yaxis: '4', num: 1798 },
+          { axis: '7', yaxis: '5', num: 2503 },
+          { axis: '7', yaxis: '6', num: 693 },
+          { axis: '7', yaxis: '7', num: 275 },
+          { axis: '7', yaxis: '8', num: 3774 },
+          { axis: '8', yaxis: '9', num: 1386 },
+          { axis: '8', yaxis: '0', num: 1212 },
+          { axis: '8', yaxis: '1', num: 1982 },
+          { axis: '8', yaxis: '2', num: 1509 },
+          { axis: '8', yaxis: '3', num: 94 },
+          { axis: '8', yaxis: '4', num: 2082 },
+          { axis: '8', yaxis: '5', num: 3930 },
+          { axis: '8', yaxis: '6', num: 4528 },
+          { axis: '8', yaxis: '7', num: 1861 },
+          { axis: '8', yaxis: '8', num: 4582 },
+          { axis: '9', yaxis: '9', num: 3038 },
+          { axis: '9', yaxis: '0', num: 4038 },
+          { axis: '9', yaxis: '1', num: 357 },
+          { axis: '9', yaxis: '2', num: 306 },
+          { axis: '9', yaxis: '3', num: 479 },
+          { axis: '9', yaxis: '4', num: 823 },
+          { axis: '9', yaxis: '5', num: 3442 },
+          { axis: '9', yaxis: '6', num: 904 },
+          { axis: '9', yaxis: '7', num: 399 },
+          { axis: '9', yaxis: '8', num: 4869 }
         ]
       },
       {
@@ -1298,8 +1306,8 @@ export const widgetHeatmap = {
         chartType: 'widget-coord',
         relactiveDomValue: 'dynamicData',
         dictKey: 'COORD_PROPERTIES',
-        value: '',
-      },
+        value: ''
+      }
     ],
     // 坐标
     position: [
@@ -1309,7 +1317,7 @@ export const widgetHeatmap = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -1317,7 +1325,7 @@ export const widgetHeatmap = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -1325,7 +1333,7 @@ export const widgetHeatmap = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 700,
+        value: 700
       },
       {
         type: 'el-input-number',
@@ -1333,8 +1341,8 @@ export const widgetHeatmap = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 300,
-      },
-    ],
+        value: 300
+      }
+    ]
   }
 } satisfies WidgetTool

@@ -22,7 +22,7 @@ export const widgetGauge = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '仪表盘',
+        value: '仪表盘'
       },
       {
         type: 'vue-color',
@@ -42,7 +42,7 @@ export const widgetGauge = {
               name: 'isShowTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -50,7 +50,7 @@ export const widgetGauge = {
               name: 'text',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -75,10 +75,10 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -89,9 +89,9 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -102,10 +102,10 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -140,10 +140,10 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -154,9 +154,9 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -167,10 +167,10 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -181,9 +181,9 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -193,7 +193,7 @@ export const widgetGauge = {
               name: 'titleTop',
               required: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-input-number',
@@ -202,11 +202,11 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
-          name: "仪表盘设置",
+          name: '仪表盘设置',
           list: [
             {
               type: 'el-switch',
@@ -214,7 +214,7 @@ export const widgetGauge = {
               name: 'clockwise',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -241,7 +241,7 @@ export const widgetGauge = {
               name: 'minValue',
               require: false,
               placeholder: '须小于最大值',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-input-number',
@@ -249,12 +249,12 @@ export const widgetGauge = {
               name: 'maxValue',
               require: false,
               placeholder: '',
-              value: 100,
-            },
+              value: 100
+            }
           ]
         },
         {
-          name: "圆环设置",
+          name: '圆环设置',
           list: [
             {
               type: 'el-switch',
@@ -262,7 +262,7 @@ export const widgetGauge = {
               name: 'ringShow',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -270,7 +270,7 @@ export const widgetGauge = {
               name: 'pieWeight',
               require: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'el-switch',
@@ -278,7 +278,7 @@ export const widgetGauge = {
               name: 'tickShow',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -286,7 +286,7 @@ export const widgetGauge = {
               name: 'tickDistance',
               require: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -294,7 +294,7 @@ export const widgetGauge = {
               name: 'tickSplitNumber',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -302,7 +302,7 @@ export const widgetGauge = {
               name: 'tickLength',
               require: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'el-input-number',
@@ -310,7 +310,7 @@ export const widgetGauge = {
               name: 'tickWidth',
               require: false,
               placeholder: '',
-              value: 2,
+              value: 2
             },
             {
               type: 'el-select',
@@ -319,9 +319,9 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'solid', name: '实线'},
-                {code: 'dashed', name: '虚线'},
-                {code: 'dotted', name: '斑点'},
+                { code: 'solid', name: '实线' },
+                { code: 'dashed', name: '虚线' },
+                { code: 'dotted', name: '斑点' }
               ],
               value: 'solid'
             },
@@ -331,7 +331,7 @@ export const widgetGauge = {
               name: 'splitShow',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -339,7 +339,7 @@ export const widgetGauge = {
               name: 'splitDistance',
               require: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'el-input-number',
@@ -347,7 +347,7 @@ export const widgetGauge = {
               name: 'splitLength',
               require: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-input-number',
@@ -355,7 +355,7 @@ export const widgetGauge = {
               name: 'splitWidth',
               require: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-select',
@@ -364,16 +364,16 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'solid', name: '实线'},
-                {code: 'dashed', name: '虚线'},
-                {code: 'dotted', name: '斑点'},
+                { code: 'solid', name: '实线' },
+                { code: 'dashed', name: '虚线' },
+                { code: 'dotted', name: '斑点' }
               ],
               value: 'solid'
-            },
+            }
           ]
         },
         {
-          name: "数值设定",
+          name: '数值设定',
           list: [
             {
               type: 'el-switch',
@@ -381,7 +381,7 @@ export const widgetGauge = {
               name: 'isShow',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -389,7 +389,7 @@ export const widgetGauge = {
               name: 'percentage',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -397,7 +397,7 @@ export const widgetGauge = {
               name: 'detailFontSize',
               require: false,
               placeholder: '',
-              value: 24,
+              value: 24
             },
             {
               type: 'vue-color',
@@ -405,7 +405,7 @@ export const widgetGauge = {
               name: 'detailColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-select',
@@ -430,7 +430,7 @@ export const widgetGauge = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -441,10 +441,10 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -454,7 +454,7 @@ export const widgetGauge = {
               name: 'labelShow',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -462,7 +462,7 @@ export const widgetGauge = {
               name: 'labelDistance',
               require: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'vue-color',
@@ -470,7 +470,7 @@ export const widgetGauge = {
               name: 'labelColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -478,7 +478,7 @@ export const widgetGauge = {
               name: 'labelFontSize',
               require: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -503,7 +503,7 @@ export const widgetGauge = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -514,13 +514,13 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
+            }
           ]
         },
         {
@@ -549,7 +549,7 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               value: 'rgba(0, 237, 3,1)'
-            },
+            }
           ]
         },
         {
@@ -578,7 +578,7 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               value: 'rgba(255, 184, 0,1)'
-            },
+            }
           ]
         },
         {
@@ -607,10 +607,10 @@ export const widgetGauge = {
               required: false,
               placeholder: '',
               value: 'rgba(255, 36, 74,1)'
-            },
+            }
           ]
-        },
-      ],
+        }
+      ]
     ],
     // 数据
     data: [
@@ -624,14 +624,14 @@ export const widgetGauge = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -649,9 +649,7 @@ export const widgetGauge = {
         placeholder: '',
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
-        value: [
-          { "num": 50 }
-        ],
+        value: [{ num: 50 }]
       },
       {
         type: 'dycustComponents',
@@ -663,8 +661,8 @@ export const widgetGauge = {
         chartType: 'widget-text',
         dictKey: 'TEXT_PROPERTIES',
         relactiveDomValue: 'dynamicData',
-        value: '',
-      },
+        value: ''
+      }
     ],
     // 坐标
     position: [
@@ -674,7 +672,7 @@ export const widgetGauge = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -682,7 +680,7 @@ export const widgetGauge = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -690,7 +688,7 @@ export const widgetGauge = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 400,
+        value: 400
       },
       {
         type: 'el-input-number',
@@ -698,8 +696,8 @@ export const widgetGauge = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 300,
-      },
-    ],
+        value: 300
+      }
+    ]
   }
 } satisfies WidgetTool

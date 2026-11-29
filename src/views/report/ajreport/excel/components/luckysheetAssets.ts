@@ -43,11 +43,7 @@ export const LUCKYSHEET_STYLES = [
   'css/luckysheet.css',
   'assets/iconfont/iconfont.css'
 ]
-export const LUCKYSHEET_SCRIPTS = [
-  'plugins/js/plugin.js',
-  'luckysheet.umd.js',
-  'luckyexcel.umd.js'
-]
+export const LUCKYSHEET_SCRIPTS = ['plugins/js/plugin.js', 'luckysheet.umd.js', 'luckyexcel.umd.js']
 
 /**
  * 解析资源根的绝对地址，结果以 / 结尾（配置里末尾不带 / 时在这里补上）。规则：
@@ -118,11 +114,7 @@ export const getLuckysheetAssetList = (manifest: LuckysheetManifest) => ({
 })
 
 const escapeAttr = (value: string) =>
-  value
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
+  value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 /** 生成 CSP nonce（仅用于 srcdoc 里那一段内联引导脚本） */
 export const createNonce = (): string => {

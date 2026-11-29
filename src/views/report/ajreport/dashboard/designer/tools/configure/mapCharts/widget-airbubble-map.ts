@@ -22,7 +22,7 @@ export const widgetAirbubbleMap = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '气泡图',
+        value: '气泡图'
       },
       {
         type: 'vue-color',
@@ -39,42 +39,42 @@ export const widgetAirbubbleMap = {
         required: false,
         placeholder: '',
         selectOptions: [
-          {code: 'world', name: '世界'},
-          {code: 'china', name: '中国'},
-          {code: '安徽', name: '安徽'},
-          {code: '澳门', name: '澳门'},
-          {code: '北京', name: '北京'},
-          {code: '重庆', name: '重庆'},
-          {code: '福建', name: '福建'},
-          {code: '甘肃', name: '甘肃'},
-          {code: '广东', name: '广东'},
-          {code: '广西', name: '广西'},
-          {code: '贵州', name: '贵州'},
-          {code: '海南', name: '海南'},
-          {code: '河北', name: '河北'},
-          {code: '黑龙江', name: '黑龙江'},
-          {code: '河南', name: '河南'},
-          {code: '湖北', name: '湖北'},
-          {code: '湖南', name: '湖南'},
-          {code: '江苏', name: '江苏'},
-          {code: '江西', name: '江西'},
-          {code: '吉林', name: '吉林'},
-          {code: '辽宁', name: '辽宁'},
-          {code: '内蒙古', name: '内蒙古'},
-          {code: '宁夏', name: '宁夏'},
-          {code: '青海', name: '青海'},
-          {code: '山东', name: '山东'},
-          {code: '上海', name: '上海'},
-          {code: '山西', name: '山西'},
-          {code: '陕西', name: '陕西'},
-          {code: '四川', name: '四川'},
-          {code: '台湾省', name: '台湾省'},
-          {code: '天津', name: '天津'},
-          {code: '香港', name: '香港'},
-          {code: '新疆', name: '新疆'},
-          {code: '西藏', name: '西藏'},
-          {code: '云南', name: '云南'},
-          {code: '浙江', name: '浙江'},
+          { code: 'world', name: '世界' },
+          { code: 'china', name: '中国' },
+          { code: '安徽', name: '安徽' },
+          { code: '澳门', name: '澳门' },
+          { code: '北京', name: '北京' },
+          { code: '重庆', name: '重庆' },
+          { code: '福建', name: '福建' },
+          { code: '甘肃', name: '甘肃' },
+          { code: '广东', name: '广东' },
+          { code: '广西', name: '广西' },
+          { code: '贵州', name: '贵州' },
+          { code: '海南', name: '海南' },
+          { code: '河北', name: '河北' },
+          { code: '黑龙江', name: '黑龙江' },
+          { code: '河南', name: '河南' },
+          { code: '湖北', name: '湖北' },
+          { code: '湖南', name: '湖南' },
+          { code: '江苏', name: '江苏' },
+          { code: '江西', name: '江西' },
+          { code: '吉林', name: '吉林' },
+          { code: '辽宁', name: '辽宁' },
+          { code: '内蒙古', name: '内蒙古' },
+          { code: '宁夏', name: '宁夏' },
+          { code: '青海', name: '青海' },
+          { code: '山东', name: '山东' },
+          { code: '上海', name: '上海' },
+          { code: '山西', name: '山西' },
+          { code: '陕西', name: '陕西' },
+          { code: '四川', name: '四川' },
+          { code: '台湾省', name: '台湾省' },
+          { code: '天津', name: '天津' },
+          { code: '香港', name: '香港' },
+          { code: '新疆', name: '新疆' },
+          { code: '西藏', name: '西藏' },
+          { code: '云南', name: '云南' },
+          { code: '浙江', name: '浙江' }
         ],
         value: 'china'
       },
@@ -88,7 +88,7 @@ export const widgetAirbubbleMap = {
               name: 'isShowTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -96,7 +96,7 @@ export const widgetAirbubbleMap = {
               name: 'text',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -121,10 +121,10 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -135,9 +135,9 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -148,10 +148,10 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -186,10 +186,10 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -200,9 +200,9 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -213,10 +213,10 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -227,9 +227,9 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -239,7 +239,7 @@ export const widgetAirbubbleMap = {
               name: 'titleTop',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -248,8 +248,8 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '地图设置',
@@ -268,7 +268,7 @@ export const widgetAirbubbleMap = {
               name: 'fontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'vue-color',
@@ -285,10 +285,10 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -299,9 +299,9 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -312,10 +312,10 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -358,9 +358,9 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'solid', name: '实线'},
-                {code: 'dashed', name: '虚线'},
-                {code: 'dotted', name: '斑点'},
+                { code: 'solid', name: '实线' },
+                { code: 'dashed', name: '虚线' },
+                { code: 'dotted', name: '斑点' }
               ],
               value: 'solid'
             },
@@ -387,7 +387,7 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               value: 100
-            },
+            }
           ]
         },
         {
@@ -407,7 +407,7 @@ export const widgetAirbubbleMap = {
               name: 'emphasisLabelFontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'vue-color',
@@ -424,10 +424,10 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -438,9 +438,9 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -451,10 +451,10 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -473,7 +473,7 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               value: 'rgba(199, 21, 133, 1)'
-            },
+            }
           ]
         },
         {
@@ -485,7 +485,7 @@ export const widgetAirbubbleMap = {
               name: 'fontminSize4Pin',
               required: false,
               placeholder: '',
-              value: 20,
+              value: 20
             },
             {
               type: 'el-input-number',
@@ -493,9 +493,9 @@ export const widgetAirbubbleMap = {
               name: 'fontmaxSize4Pin',
               required: false,
               placeholder: '',
-              value: 100,
-            },
-          ],
+              value: 100
+            }
+          ]
         },
         {
           name: '数值设置',
@@ -514,7 +514,7 @@ export const widgetAirbubbleMap = {
               name: 'fontDataSize',
               required: false,
               placeholder: '',
-              value: 15,
+              value: 15
             },
             {
               type: 'vue-color',
@@ -531,10 +531,10 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -545,9 +545,9 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -558,14 +558,14 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '提示语设置',
@@ -609,10 +609,10 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -623,9 +623,9 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -636,10 +636,10 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -658,10 +658,10 @@ export const widgetAirbubbleMap = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
-        },
-      ],
+            }
+          ]
+        }
+      ]
     ],
     data: [
       {
@@ -674,14 +674,14 @@ export const widgetAirbubbleMap = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -700,41 +700,42 @@ export const widgetAirbubbleMap = {
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
         value: [
-          {"name": "南海诸岛", "value": 1},
-          {"name": "北京市", "value": 524},
-          {"name": "天津市", "value": 14},
-          {"name": "上海市", "value": 150},
-          {"name": "重庆市", "value": 75},
-          {"name": "河北省", "value": 13},
-          {"name": "河南省", "value": 83},
-          {"name": "云南省", "value": 11},
-          {"name": "辽宁省", "value": 19},
-          {"name": "黑龙江省", "value": 15},
-          {"name": "湖南省", "value": 69},
-          {"name": "安徽省", "value": 260},
-          {"name": "山东省", "value": 39},
-          {"name": "新疆维吾尔自治区", "value": 4},
-          {"name": "江苏省", "value": 31},
-          {"name": "浙江省", "value": 104},
-          {"name": "江西省", "value": 36},
-          {"name": "湖北省", "value": 1052},
-          {"name": "广西壮族自治区", "value": 33},
-          {"name": "甘肃省", "value": 347},
-          {"name": "山西省", "value": 8},
-          {"name": "内蒙古自治区", "value": 157},
-          {"name": "陕西省", "value": 22},
-          {"name": "吉林省", "value": 4},
-          {"name": "福建省", "value": 36},
-          {"name": "贵州省", "value": 39},
-          {"name": "广东省", "value": 996},
-          {"name": "青海省", "value": 27},
-          {"name": "西藏自治区", "value": 31},
-          {"name": "四川省", "value": 46},
-          {"name": "宁夏回族自治区", "value": 16},
-          {"name": "海南省", "value": 22},
-          {"name": "台湾省", "value": 6},
-          {"name": "香港", "value": 2},
-          {"name": "澳门", "value": 9}],
+          { name: '南海诸岛', value: 1 },
+          { name: '北京市', value: 524 },
+          { name: '天津市', value: 14 },
+          { name: '上海市', value: 150 },
+          { name: '重庆市', value: 75 },
+          { name: '河北省', value: 13 },
+          { name: '河南省', value: 83 },
+          { name: '云南省', value: 11 },
+          { name: '辽宁省', value: 19 },
+          { name: '黑龙江省', value: 15 },
+          { name: '湖南省', value: 69 },
+          { name: '安徽省', value: 260 },
+          { name: '山东省', value: 39 },
+          { name: '新疆维吾尔自治区', value: 4 },
+          { name: '江苏省', value: 31 },
+          { name: '浙江省', value: 104 },
+          { name: '江西省', value: 36 },
+          { name: '湖北省', value: 1052 },
+          { name: '广西壮族自治区', value: 33 },
+          { name: '甘肃省', value: 347 },
+          { name: '山西省', value: 8 },
+          { name: '内蒙古自治区', value: 157 },
+          { name: '陕西省', value: 22 },
+          { name: '吉林省', value: 4 },
+          { name: '福建省', value: 36 },
+          { name: '贵州省', value: 39 },
+          { name: '广东省', value: 996 },
+          { name: '青海省', value: 27 },
+          { name: '西藏自治区', value: 31 },
+          { name: '四川省', value: 46 },
+          { name: '宁夏回族自治区', value: 16 },
+          { name: '海南省', value: 22 },
+          { name: '台湾省', value: 6 },
+          { name: '香港', value: 2 },
+          { name: '澳门', value: 9 }
+        ]
       },
       {
         type: 'dycustComponents',
@@ -746,8 +747,8 @@ export const widgetAirbubbleMap = {
         chartType: 'widget-piechart',
         dictKey: 'MAP_PROPERTIES',
         relactiveDomValue: 'dynamicData',
-        value: '',
-      },
+        value: ''
+      }
     ],
     position: [
       {
@@ -756,7 +757,7 @@ export const widgetAirbubbleMap = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -764,7 +765,7 @@ export const widgetAirbubbleMap = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -772,7 +773,7 @@ export const widgetAirbubbleMap = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 600,
+        value: 600
       },
       {
         type: 'el-input-number',
@@ -780,8 +781,8 @@ export const widgetAirbubbleMap = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 400,
-      },
+        value: 400
+      }
     ]
   }
 } satisfies WidgetTool

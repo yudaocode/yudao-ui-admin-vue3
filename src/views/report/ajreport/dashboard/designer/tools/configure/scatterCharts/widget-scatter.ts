@@ -22,7 +22,7 @@ export const widgetScatter = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '散点图',
+        value: '散点图'
       },
       {
         type: 'vue-color',
@@ -42,7 +42,7 @@ export const widgetScatter = {
               name: 'isShowTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -50,7 +50,7 @@ export const widgetScatter = {
               name: 'text',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -75,10 +75,10 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -89,9 +89,9 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -102,10 +102,10 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -140,10 +140,10 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -154,9 +154,9 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -167,10 +167,10 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -181,9 +181,9 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -193,7 +193,7 @@ export const widgetScatter = {
               name: 'titleTop',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -202,8 +202,8 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '散点设置',
@@ -216,7 +216,7 @@ export const widgetScatter = {
               placeholder: '',
               selectOptions: [
                 { code: 'circle', name: '实心点' },
-                { code: 'emptyCircle', name: '空心点' },
+                { code: 'emptyCircle', name: '空心点' }
               ],
               value: 'circle'
             },
@@ -226,9 +226,9 @@ export const widgetScatter = {
               name: 'pointSize',
               required: false,
               placeholder: '',
-              value: 5,
-            },
-          ],
+              value: 5
+            }
+          ]
         },
         {
           name: 'X轴设置',
@@ -239,7 +239,7 @@ export const widgetScatter = {
               name: 'hideX',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -271,7 +271,7 @@ export const widgetScatter = {
               name: 'colorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -279,7 +279,7 @@ export const widgetScatter = {
               name: 'fontSizeX',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-switch',
@@ -287,7 +287,7 @@ export const widgetScatter = {
               name: 'textRowsBreakAuto',
               required: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-text',
@@ -295,7 +295,7 @@ export const widgetScatter = {
               name: 'textRowsNum',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-number',
@@ -327,7 +327,7 @@ export const widgetScatter = {
               name: 'lineColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -335,7 +335,7 @@ export const widgetScatter = {
               name: 'lineWidthX',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-switch',
@@ -343,7 +343,7 @@ export const widgetScatter = {
               name: 'isShowSplitLineX',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -351,7 +351,7 @@ export const widgetScatter = {
               name: 'splitLineColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -359,9 +359,9 @@ export const widgetScatter = {
               name: 'splitLineWidthX',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: 'Y轴设置',
@@ -372,7 +372,7 @@ export const widgetScatter = {
               name: 'isShowY',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -380,7 +380,7 @@ export const widgetScatter = {
               name: 'maxY',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-text',
@@ -388,7 +388,7 @@ export const widgetScatter = {
               name: 'minY',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-text',
@@ -404,7 +404,7 @@ export const widgetScatter = {
               name: 'nameColorY',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -412,7 +412,7 @@ export const widgetScatter = {
               name: 'nameFontSizeY',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'vue-color',
@@ -420,7 +420,7 @@ export const widgetScatter = {
               name: 'colorY',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -428,7 +428,7 @@ export const widgetScatter = {
               name: 'fontSizeY',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-switch',
@@ -436,7 +436,7 @@ export const widgetScatter = {
               name: 'scale',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -468,7 +468,7 @@ export const widgetScatter = {
               name: 'lineColorY',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -476,7 +476,7 @@ export const widgetScatter = {
               name: 'lineWidthY',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-switch',
@@ -484,7 +484,7 @@ export const widgetScatter = {
               name: 'isShowSplitLineY',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -492,7 +492,7 @@ export const widgetScatter = {
               name: 'splitLineColorY',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -500,9 +500,9 @@ export const widgetScatter = {
               name: 'splitLineWidthY',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: '图例操作',
@@ -513,7 +513,7 @@ export const widgetScatter = {
               name: 'isShowLegend',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -529,7 +529,7 @@ export const widgetScatter = {
               name: 'legendColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -537,7 +537,7 @@ export const widgetScatter = {
               name: 'legendFontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -546,10 +546,10 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -560,9 +560,9 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -573,10 +573,10 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -586,7 +586,7 @@ export const widgetScatter = {
               name: 'legendWidth',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-input-number',
@@ -594,7 +594,7 @@ export const widgetScatter = {
               name: 'legendHeight',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -603,9 +603,9 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -616,8 +616,8 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '顶部'},
-                {code: 'bottom', name: '底部'},
+                { code: 'top', name: '顶部' },
+                { code: 'bottom', name: '底部' }
               ],
               value: 'top'
             },
@@ -628,12 +628,12 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'vertical', name: '竖排'},
-                {code: 'horizontal', name: '横排'},
+                { code: 'vertical', name: '竖排' },
+                { code: 'horizontal', name: '横排' }
               ],
               value: 'horizontal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '数值设定',
@@ -661,14 +661,14 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '上'},
-                {code: 'left', name: '左'},
-                {code: 'right', name: '右'},
-                {code: 'inside', name: '里'},
-                {code: 'insideTop', name: '里顶'},
-                {code: 'insideLeft', name: '里左'},
-                {code: 'insideRight', name: '里右'},
-                {code: 'insideBottom', name: '里底'},
+                { code: 'top', name: '上' },
+                { code: 'left', name: '左' },
+                { code: 'right', name: '右' },
+                { code: 'inside', name: '里' },
+                { code: 'insideTop', name: '里顶' },
+                { code: 'insideLeft', name: '里左' },
+                { code: 'insideRight', name: '里右' },
+                { code: 'insideBottom', name: '里底' }
               ],
               value: 'top'
             },
@@ -717,9 +717,9 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -730,14 +730,14 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '提示语设置',
@@ -757,8 +757,8 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'item', name: '数据项'},
-                {code: 'axis', name: '坐标轴'},
+                { code: 'item', name: '数据项' },
+                { code: 'axis', name: '坐标轴' }
               ],
               value: 'axis'
             },
@@ -769,10 +769,10 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'none', name: '无'},
-                {code: 'line', name: '直线'},
-                {code: 'shadow', name: '阴影'},
-                {code: 'cross', name: '十字准星'},
+                { code: 'none', name: '无' },
+                { code: 'line', name: '直线' },
+                { code: 'shadow', name: '阴影' },
+                { code: 'cross', name: '十字准星' }
               ],
               value: 'shadow'
             },
@@ -807,10 +807,10 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -821,9 +821,9 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -834,10 +834,10 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -856,8 +856,8 @@ export const widgetScatter = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '坐标轴边距设置',
@@ -868,30 +868,33 @@ export const widgetScatter = {
               name: 'marginLeft',
               required: false,
               placeholder: '',
-              value: 10,
-            }, {
+              value: 10
+            },
+            {
               type: 'el-slider',
               label: '顶边距(像素)',
               name: 'marginTop',
               required: false,
               placeholder: '',
-              value: 50,
-            }, {
+              value: 50
+            },
+            {
               type: 'el-slider',
               label: '右边距(像素)',
               name: 'marginRight',
               required: false,
               placeholder: '',
-              value: 40,
-            }, {
+              value: 40
+            },
+            {
               type: 'el-slider',
               label: '底边距(像素)',
               name: 'marginBottom',
               required: false,
               placeholder: '',
-              value: 10,
-            },
-          ],
+              value: 10
+            }
+          ]
         },
         {
           name: '自定义配色',
@@ -904,7 +907,7 @@ export const widgetScatter = {
               placeholder: '',
               selectOptions: [
                 { code: 'same', name: '同色' },
-                { code: 'unsame', name: '异色' },
+                { code: 'unsame', name: '异色' }
               ],
               value: 'same'
             },
@@ -913,11 +916,17 @@ export const widgetScatter = {
               label: '',
               name: 'customColor',
               required: false,
-              value: [{ color: '#ff7f50' }, { color: '#87cefa' }, { color: '#da70d6' }, { color: '#32cd32' }, { color: '#6495ed' }],
-            },
-          ],
-        },
-      ],
+              value: [
+                { color: '#ff7f50' },
+                { color: '#87cefa' },
+                { color: '#da70d6' },
+                { color: '#32cd32' },
+                { color: '#6495ed' }
+              ]
+            }
+          ]
+        }
+      ]
     ],
     // 数据
     data: [
@@ -931,14 +940,14 @@ export const widgetScatter = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -957,12 +966,12 @@ export const widgetScatter = {
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
         value: [
-          { "axis": "苹果", "data": 1000 },
-          { "axis": "三星", "data": 2229 },
-          { "axis": "小米", "data": 3879 },
-          { "axis": "oppo", "data": 2379 },
-          { "axis": "vivo", "data": 4079 },
-        ],
+          { axis: '苹果', data: 1000 },
+          { axis: '三星', data: 2229 },
+          { axis: '小米', data: 3879 },
+          { axis: 'oppo', data: 2379 },
+          { axis: 'vivo', data: 4079 }
+        ]
       },
       {
         type: 'dycustComponents',
@@ -974,8 +983,8 @@ export const widgetScatter = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-scatter',
         dictKey: 'SCATTER_PROPERTIES',
-        value: '',
-      },
+        value: ''
+      }
     ],
     // 坐标
     position: [
@@ -985,7 +994,7 @@ export const widgetScatter = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -993,7 +1002,7 @@ export const widgetScatter = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -1001,7 +1010,7 @@ export const widgetScatter = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 400,
+        value: 400
       },
       {
         type: 'el-input-number',
@@ -1009,8 +1018,8 @@ export const widgetScatter = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 200,
-      },
+        value: 200
+      }
     ],
     // 事件
     methods: []

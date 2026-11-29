@@ -22,7 +22,7 @@ export const widgetBarCompare = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '柱状对比图',
+        value: '柱状对比图'
       },
       {
         type: 'vue-color',
@@ -42,7 +42,7 @@ export const widgetBarCompare = {
               name: 'isShowTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -50,7 +50,7 @@ export const widgetBarCompare = {
               name: 'text',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -75,10 +75,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -89,9 +89,9 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -102,10 +102,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -140,10 +140,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -154,9 +154,9 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -167,10 +167,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -181,9 +181,9 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -193,7 +193,7 @@ export const widgetBarCompare = {
               name: 'titleTop',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -202,8 +202,8 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '柱体设置',
@@ -214,7 +214,7 @@ export const widgetBarCompare = {
               name: 'maxWidth',
               required: false,
               placeholder: '',
-              value: 15,
+              value: 15
             },
             {
               type: 'el-slider',
@@ -222,7 +222,7 @@ export const widgetBarCompare = {
               name: 'radius',
               require: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-switch',
@@ -230,7 +230,7 @@ export const widgetBarCompare = {
               name: 'isShowBackground',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -238,7 +238,7 @@ export const widgetBarCompare = {
               name: 'backgroundStyleColor',
               required: false,
               placeholder: '',
-              value: 'rgba(180, 180, 180, 0.2)',
+              value: 'rgba(180, 180, 180, 0.2)'
             },
             {
               type: 'vue-color',
@@ -246,7 +246,7 @@ export const widgetBarCompare = {
               name: 'backgroundStyleBorderColor',
               required: false,
               placeholder: '',
-              value: '#000',
+              value: '#000'
             },
             {
               type: 'el-input-number',
@@ -254,7 +254,7 @@ export const widgetBarCompare = {
               name: 'backgroundStyleBorderWidth',
               required: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-select',
@@ -265,7 +265,7 @@ export const widgetBarCompare = {
               selectOptions: [
                 { code: 'solid', name: '实线' },
                 { code: 'dashed', name: '虚线' },
-                { code: 'dotted', name: '斑点' },
+                { code: 'dotted', name: '斑点' }
               ],
               value: 'dashed'
             },
@@ -275,7 +275,7 @@ export const widgetBarCompare = {
               name: 'backgroundStyleShadowBlur',
               required: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'vue-color',
@@ -283,7 +283,7 @@ export const widgetBarCompare = {
               name: 'backgroundStyleShadowColor',
               required: false,
               placeholder: '',
-              value: 'rgba(0, 0, 0, 0.5)',
+              value: 'rgba(0, 0, 0, 0.5)'
             },
             {
               type: 'el-slider',
@@ -291,9 +291,9 @@ export const widgetBarCompare = {
               name: 'backgroundStyleOpacity',
               require: false,
               placeholder: '',
-              value: 100,
-            },
-          ],
+              value: 100
+            }
+          ]
         },
         {
           name: '左X轴设置',
@@ -304,7 +304,7 @@ export const widgetBarCompare = {
               name: 'isShowXLeft',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -312,7 +312,7 @@ export const widgetBarCompare = {
               name: 'isShowAxisLabelXLeft',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -320,7 +320,7 @@ export const widgetBarCompare = {
               name: 'maxXLeft',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -328,7 +328,7 @@ export const widgetBarCompare = {
               name: 'textColorXLeft',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -336,7 +336,7 @@ export const widgetBarCompare = {
               name: 'textFontSizeXLeft',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -345,10 +345,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -359,9 +359,9 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -372,10 +372,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -393,7 +393,7 @@ export const widgetBarCompare = {
               name: 'isShowAxisLineXLeft',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -401,7 +401,7 @@ export const widgetBarCompare = {
               name: 'lineColorXLeft',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -409,7 +409,7 @@ export const widgetBarCompare = {
               name: 'lineWidthXLeft',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-switch',
@@ -417,7 +417,7 @@ export const widgetBarCompare = {
               name: 'isShowSplitLineXLeft',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -425,7 +425,7 @@ export const widgetBarCompare = {
               name: 'splitLineColorXLeft',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -433,7 +433,7 @@ export const widgetBarCompare = {
               name: 'splitLineWidthXLeft',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-switch',
@@ -441,7 +441,7 @@ export const widgetBarCompare = {
               name: 'frameLineLeft',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -449,7 +449,7 @@ export const widgetBarCompare = {
               name: 'borderColorLeft',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -457,9 +457,9 @@ export const widgetBarCompare = {
               name: 'borderWidthLeft',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: '右X轴设置',
@@ -470,7 +470,7 @@ export const widgetBarCompare = {
               name: 'isShowXRight',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -478,7 +478,7 @@ export const widgetBarCompare = {
               name: 'isShowAxisLabelXRight',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -486,7 +486,7 @@ export const widgetBarCompare = {
               name: 'maxXRight',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -494,7 +494,7 @@ export const widgetBarCompare = {
               name: 'textColorXRight',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -502,7 +502,7 @@ export const widgetBarCompare = {
               name: 'textFontSizeXRight',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -511,10 +511,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -525,9 +525,9 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -538,10 +538,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -559,7 +559,7 @@ export const widgetBarCompare = {
               name: 'isShowAxisLineXRight',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -567,7 +567,7 @@ export const widgetBarCompare = {
               name: 'lineColorXRight',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -575,7 +575,7 @@ export const widgetBarCompare = {
               name: 'lineWidthXRight',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-switch',
@@ -583,7 +583,7 @@ export const widgetBarCompare = {
               name: 'isShowSplitLineXRight',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -591,7 +591,7 @@ export const widgetBarCompare = {
               name: 'splitLineColorXRight',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -599,7 +599,7 @@ export const widgetBarCompare = {
               name: 'splitLineWidthXRight',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-switch',
@@ -607,7 +607,7 @@ export const widgetBarCompare = {
               name: 'frameLineRight',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -615,7 +615,7 @@ export const widgetBarCompare = {
               name: 'borderColorRight',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -623,9 +623,9 @@ export const widgetBarCompare = {
               name: 'borderWidthRight',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: 'Y轴设置',
@@ -636,7 +636,7 @@ export const widgetBarCompare = {
               name: 'isShowAxisLabelY',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -644,7 +644,7 @@ export const widgetBarCompare = {
               name: 'textColorY',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -652,7 +652,7 @@ export const widgetBarCompare = {
               name: 'textFontSizeY',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -661,10 +661,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -675,9 +675,9 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -688,10 +688,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -702,8 +702,8 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               value: ''
-            },
-          ],
+            }
+          ]
         },
         {
           name: '图例操作',
@@ -714,7 +714,7 @@ export const widgetBarCompare = {
               name: 'isShowLegend',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -730,7 +730,7 @@ export const widgetBarCompare = {
               name: 'legendColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -738,7 +738,7 @@ export const widgetBarCompare = {
               name: 'legendFontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -747,10 +747,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -761,9 +761,9 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -774,10 +774,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -787,7 +787,7 @@ export const widgetBarCompare = {
               name: 'legendWidth',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-input-number',
@@ -795,7 +795,7 @@ export const widgetBarCompare = {
               name: 'legendHeight',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -804,9 +804,9 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -817,8 +817,8 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '顶部'},
-                {code: 'bottom', name: '底部'},
+                { code: 'top', name: '顶部' },
+                { code: 'bottom', name: '底部' }
               ],
               value: 'top'
             },
@@ -829,12 +829,12 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'vertical', name: '竖排'},
-                {code: 'horizontal', name: '横排'},
+                { code: 'vertical', name: '竖排' },
+                { code: 'horizontal', name: '横排' }
               ],
               value: 'horizontal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '数值设定',
@@ -870,10 +870,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -884,9 +884,9 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -897,14 +897,14 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '提示语设置',
@@ -925,7 +925,7 @@ export const widgetBarCompare = {
               placeholder: '',
               selectOptions: [
                 { code: 'item', name: '数据项' },
-                { code: 'axis', name: '坐标轴' },
+                { code: 'axis', name: '坐标轴' }
               ],
               value: 'axis'
             },
@@ -939,7 +939,7 @@ export const widgetBarCompare = {
                 { code: 'none', name: '无' },
                 { code: 'line', name: '直线' },
                 { code: 'shadow', name: '阴影' },
-                { code: 'cross', name: '十字准星' },
+                { code: 'cross', name: '十字准星' }
               ],
               value: 'shadow'
             },
@@ -974,10 +974,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -988,9 +988,9 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1001,10 +1001,10 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -1023,8 +1023,8 @@ export const widgetBarCompare = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '坐标轴边距设置',
@@ -1035,7 +1035,7 @@ export const widgetBarCompare = {
               name: 'marginLeftRight',
               required: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'el-slider',
@@ -1043,7 +1043,7 @@ export const widgetBarCompare = {
               name: 'marginTop',
               required: false,
               placeholder: '',
-              value: 40,
+              value: 40
             },
             {
               type: 'el-slider',
@@ -1051,9 +1051,9 @@ export const widgetBarCompare = {
               name: 'marginBottom',
               required: false,
               placeholder: '',
-              value: 10,
-            },
-          ],
+              value: 10
+            }
+          ]
         },
         {
           name: '自定义配色',
@@ -1063,11 +1063,11 @@ export const widgetBarCompare = {
               label: '',
               name: 'customColor',
               required: false,
-              value: [{ color: '#36c5e7' }, { color: '#e68b55' }],
-            },
-          ],
-        },
-      ],
+              value: [{ color: '#36c5e7' }, { color: '#e68b55' }]
+            }
+          ]
+        }
+      ]
     ],
     // 数据
     data: [
@@ -1081,14 +1081,14 @@ export const widgetBarCompare = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -1107,17 +1107,17 @@ export const widgetBarCompare = {
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
         value: [
-          { "axis": "07-25", "name": "success", "data": "2" },
-          { "axis": "07-25", "name": "fail", "data": "10" },
-          { "axis": "07-26", "name": "success", "data": "5" },
-          { "axis": "07-26", "name": "fail", "data": "20" },
-          { "axis": "07-27", "name": "success", "data": "15" },
-          { "axis": "07-27", "name": "fail", "data": "30" },
-          { "axis": "07-28", "name": "success", "data": "10" },
-          { "axis": "07-28", "name": "fail", "data": "12" },
-          { "axis": "07-29", "name": "success", "data": "9" },
-          { "axis": "07-29", "name": "fail", "data": "16" },
-        ],
+          { axis: '07-25', name: 'success', data: '2' },
+          { axis: '07-25', name: 'fail', data: '10' },
+          { axis: '07-26', name: 'success', data: '5' },
+          { axis: '07-26', name: 'fail', data: '20' },
+          { axis: '07-27', name: 'success', data: '15' },
+          { axis: '07-27', name: 'fail', data: '30' },
+          { axis: '07-28', name: 'success', data: '10' },
+          { axis: '07-28', name: 'fail', data: '12' },
+          { axis: '07-29', name: 'success', data: '9' },
+          { axis: '07-29', name: 'fail', data: '16' }
+        ]
       },
       {
         type: 'dycustComponents',
@@ -1129,8 +1129,8 @@ export const widgetBarCompare = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-stackchart',
         dictKey: 'STACK_PROPERTIES',
-        value: '',
-      },
+        value: ''
+      }
     ],
     // 坐标
     position: [
@@ -1140,7 +1140,7 @@ export const widgetBarCompare = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -1148,7 +1148,7 @@ export const widgetBarCompare = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -1156,7 +1156,7 @@ export const widgetBarCompare = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 500,
+        value: 500
       },
       {
         type: 'el-input-number',
@@ -1164,8 +1164,8 @@ export const widgetBarCompare = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 250,
-      },
-    ],
+        value: 250
+      }
+    ]
   }
 } satisfies WidgetTool

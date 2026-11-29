@@ -52,7 +52,10 @@
 
 <script lang="ts" setup>
 import dayjs, { type Dayjs } from 'dayjs'
-import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
+import {
+  useWidget,
+  widgetProps
+} from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'widgetCalendar' })
 

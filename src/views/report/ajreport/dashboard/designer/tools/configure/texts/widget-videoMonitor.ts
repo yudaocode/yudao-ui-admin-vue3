@@ -20,7 +20,7 @@ export const widgetVideoMonitor = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '监控视频',
+        value: '监控视频'
       },
       {
         type: 'vue-color',
@@ -28,7 +28,7 @@ export const widgetVideoMonitor = {
         name: 'videoBgColor',
         require: false,
         placeholder: '',
-        value: 'rgba(10, 115, 255, .8)',
+        value: 'rgba(10, 115, 255, .8)'
       },
       {
         type: 'el-input-number',
@@ -48,7 +48,7 @@ export const widgetVideoMonitor = {
               name: 'videoListBgColor',
               require: false,
               placeholder: '',
-              value: 'rgb(0, 59, 81)',
+              value: 'rgb(0, 59, 81)'
             },
             {
               type: 'vue-color',
@@ -56,7 +56,7 @@ export const widgetVideoMonitor = {
               name: 'videoListFontColor',
               require: false,
               placeholder: '',
-              value: 'rgb(255, 255, 255)',
+              value: 'rgb(255, 255, 255)'
             },
             {
               type: 'el-input-number',
@@ -88,7 +88,7 @@ export const widgetVideoMonitor = {
               name: 'activeBgColor',
               require: false,
               placeholder: '',
-              value: 'rgba(10, 39, 50, 1)',
+              value: 'rgba(10, 39, 50, 1)'
             },
             {
               type: 'vue-color',
@@ -96,8 +96,8 @@ export const widgetVideoMonitor = {
               name: 'activeFontColor',
               require: false,
               placeholder: '',
-              value: 'rgba(255, 255, 255, 1)',
-            },
+              value: 'rgba(255, 255, 255, 1)'
+            }
           ]
         }
       ],
@@ -107,7 +107,7 @@ export const widgetVideoMonitor = {
         name: 'isAutoPlayFirst',
         required: false,
         placeholder: '',
-        value: false,
+        value: false
       },
       {
         type: 'el-switch',
@@ -115,8 +115,8 @@ export const widgetVideoMonitor = {
         name: 'isShowList',
         required: false,
         placeholder: '',
-        value: true,
-      },
+        value: true
+      }
     ],
     data: [
       {
@@ -129,14 +129,14 @@ export const widgetVideoMonitor = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -156,14 +156,14 @@ export const widgetVideoMonitor = {
         relactiveDomValue: 'staticData',
         value: [
           {
-            "name": "测试视频-mp4",
-            "src": 'https://www.w3cschool.cn/statics/demosource/movie.mp4'
+            name: '测试视频-mp4',
+            src: 'https://www.w3cschool.cn/statics/demosource/movie.mp4'
           },
           {
-            "name": "测试视频-flv",
-            "src": 'https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/flv/xgplayer-demo-360p.flv'
+            name: '测试视频-flv',
+            src: 'https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/flv/xgplayer-demo-360p.flv'
           }
-        ],
+        ]
       },
       {
         type: 'dycustComponents',
@@ -175,7 +175,7 @@ export const widgetVideoMonitor = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-videoMonitor',
         dictKey: 'MONITOR_PROPERTIES',
-        value: '',
+        value: ''
       }
     ],
     position: [
@@ -185,7 +185,7 @@ export const widgetVideoMonitor = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -193,7 +193,7 @@ export const widgetVideoMonitor = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -201,7 +201,7 @@ export const widgetVideoMonitor = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 600,
+        value: 600
       },
       {
         type: 'el-input-number',
@@ -209,8 +209,8 @@ export const widgetVideoMonitor = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 400,
-      },
+        value: 400
+      }
     ]
   }
 } satisfies WidgetTool

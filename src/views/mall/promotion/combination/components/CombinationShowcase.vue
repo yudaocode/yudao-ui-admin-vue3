@@ -100,8 +100,7 @@ const openCombinationActivityTableSelect = () => {
  */
 const handleActivitySelected = (
   activityVOs:
-    | CombinationActivityApi.CombinationActivityVO
-    | CombinationActivityApi.CombinationActivityVO[]
+    CombinationActivityApi.CombinationActivityVO | CombinationActivityApi.CombinationActivityVO[]
 ) => {
   Activitys.value = isArray(activityVOs) ? activityVOs : [activityVOs]
   emitActivityChange()

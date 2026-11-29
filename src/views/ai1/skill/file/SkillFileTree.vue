@@ -18,11 +18,7 @@
           </el-button>
         </el-tooltip>
         <el-tooltip content="新建目录" placement="top">
-          <el-button
-            v-if="!readonly"
-            v-hasPermi="['ai1:skill:update']"
-            @click="handleCreate(true)"
-          >
+          <el-button v-if="!readonly" v-hasPermi="['ai1:skill:update']" @click="handleCreate(true)">
             <Icon icon="ep:folder-add" />
           </el-button>
         </el-tooltip>
@@ -72,7 +68,9 @@
             <Icon :icon="isDirectory(data) ? 'ep:folder' : 'ep:document'" />
             <span class="truncate">{{ data.name }}</span>
             <el-tooltip v-if="dirtyIds?.includes(data.id)" content="有未保存的修改">
-              <span class="h-8px w-8px flex-shrink-0 rounded-full bg-[var(--el-color-warning)]"></span>
+              <span
+                class="h-8px w-8px flex-shrink-0 rounded-full bg-[var(--el-color-warning)]"
+              ></span>
             </el-tooltip>
             <el-tooltip v-if="data.locked" content="固定文件/目录不可删除、改名或移动">
               <Icon icon="ep:lock" class="ml-auto mr-8px text-[var(--el-color-warning)]" />

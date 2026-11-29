@@ -20,8 +20,7 @@ export type FormValidator<Value = unknown, Model extends FormModel = FormModel> 
 
 export type FormRules<Model extends FormModel> = Partial<{
   [Field in FormField<Model>]:
-    | FormValidator<Model[Field], Model>
-    | FormValidator<Model[Field], Model>[]
+    FormValidator<Model[Field], Model> | FormValidator<Model[Field], Model>[]
 }>
 
 export type FormErrors<Model extends FormModel> = Partial<Record<FormField<Model>, string[]>>

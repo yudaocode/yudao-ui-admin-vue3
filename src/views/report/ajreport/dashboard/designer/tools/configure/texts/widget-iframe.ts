@@ -22,7 +22,7 @@ export const widgetIframe = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: 'iframe',
+        value: 'iframe'
       },
       {
         type: 'el-select',
@@ -31,12 +31,12 @@ export const widgetIframe = {
         required: false,
         placeholder: '请选择切换动画效果',
         selectOptions: [
-          {name: '无动画', code: 'none'},
-          {name: '淡入淡出', code: 'fade'},
-          {name: '滑动', code: 'slide'},
-          {name: '缩放', code: 'zoom'}
+          { name: '无动画', code: 'none' },
+          { name: '淡入淡出', code: 'fade' },
+          { name: '滑动', code: 'slide' },
+          { name: '缩放', code: 'zoom' }
         ],
-        value: 'none',
+        value: 'none'
       },
       {
         type: 'el-input-number',
@@ -44,7 +44,7 @@ export const widgetIframe = {
         name: 'autoSwitchInterval',
         required: false,
         placeholder: '0表示不自动切换',
-        value: 0,
+        value: 0
       },
       {
         type: 'multiIframeManager',
@@ -64,8 +64,8 @@ export const widgetIframe = {
             name: 'deepseek',
             url: 'https://chat.deepseek.com/'
           }
-        ],
-      },
+        ]
+      }
     ],
     // 数据
     data: [],
@@ -77,7 +77,7 @@ export const widgetIframe = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -85,7 +85,7 @@ export const widgetIframe = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -93,7 +93,7 @@ export const widgetIframe = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 300,
+        value: 300
       },
       {
         type: 'el-input-number',
@@ -101,8 +101,8 @@ export const widgetIframe = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 200,
-      },
-    ],
+        value: 200
+      }
+    ]
   }
 } satisfies WidgetTool

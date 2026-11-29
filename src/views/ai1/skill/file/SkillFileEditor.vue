@@ -198,7 +198,12 @@ watch(
 
 /** 保存文件内容 */
 const handleSave = async () => {
-  if (!props.file || props.readonly || saving.value || props.file.type !== AiSkillFileTypeEnum.FILE) {
+  if (
+    !props.file ||
+    props.readonly ||
+    saving.value ||
+    props.file.type !== AiSkillFileTypeEnum.FILE
+  ) {
     return
   }
   const id = props.file.id

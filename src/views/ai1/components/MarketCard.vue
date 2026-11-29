@@ -24,7 +24,11 @@
     <!-- 简介：固定两行，超出省略 -->
     <div
       class="mt-12px h-40px line-clamp-2 break-all text-13px leading-20px"
-      :class="description ? 'text-[var(--el-text-color-regular)]' : 'text-[var(--el-text-color-placeholder)]'"
+      :class="
+        description
+          ? 'text-[var(--el-text-color-regular)]'
+          : 'text-[var(--el-text-color-placeholder)]'
+      "
       :title="description"
     >
       {{ description || '暂无描述' }}

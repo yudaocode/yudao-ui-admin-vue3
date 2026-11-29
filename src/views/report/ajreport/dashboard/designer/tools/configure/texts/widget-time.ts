@@ -22,7 +22,7 @@ export const widgetTime = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '当前时间',
+        value: '当前时间'
       },
       {
         type: 'el-select',
@@ -99,10 +99,10 @@ export const widgetTime = {
         selectOptions: [
           { code: 'center', name: '居中' },
           { code: 'left', name: '左对齐' },
-          { code: 'right', name: '右对齐' },
+          { code: 'right', name: '右对齐' }
         ],
         value: 'left'
-      },
+      }
     ],
     // 数据
     data: [],
@@ -114,7 +114,7 @@ export const widgetTime = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -122,7 +122,7 @@ export const widgetTime = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -130,7 +130,7 @@ export const widgetTime = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 400,
+        value: 400
       },
       {
         type: 'el-input-number',
@@ -138,8 +138,8 @@ export const widgetTime = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 50,
-      },
-    ],
+        value: 50
+      }
+    ]
   }
 } satisfies WidgetTool

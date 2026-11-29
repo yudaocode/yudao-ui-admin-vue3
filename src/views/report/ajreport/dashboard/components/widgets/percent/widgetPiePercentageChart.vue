@@ -13,7 +13,10 @@
 
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
-import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
+import {
+  useWidget,
+  widgetProps
+} from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'widgetPiePercentageChart' }) //百分比图参考：https://www.makeapie.com/editor.html?c=xFkzKG-bpl
 

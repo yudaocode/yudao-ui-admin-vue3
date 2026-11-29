@@ -22,7 +22,7 @@ export const widgetHref = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '超链接',
+        value: '超链接'
       },
       {
         type: 'el-input-text',
@@ -30,7 +30,7 @@ export const widgetHref = {
         name: 'text',
         required: false,
         placeholder: '',
-        value: '超链接',
+        value: '超链接'
       },
       {
         type: 'el-input-number',
@@ -38,7 +38,7 @@ export const widgetHref = {
         name: 'fontSize',
         required: false,
         placeholder: '',
-        value: '26',
+        value: '26'
       },
       {
         type: 'vue-color',
@@ -46,7 +46,7 @@ export const widgetHref = {
         name: 'color',
         required: false,
         placeholder: '',
-        value: '#FAD400',
+        value: '#FAD400'
       },
       {
         type: 'el-input-number',
@@ -54,7 +54,7 @@ export const widgetHref = {
         name: 'letterSpacing',
         required: false,
         placeholder: '',
-        value: '0',
+        value: '0'
       },
       {
         type: 'vue-color',
@@ -62,7 +62,7 @@ export const widgetHref = {
         name: 'background',
         required: false,
         placeholder: '',
-        value: 'rgba(115,170,229,.5)',
+        value: 'rgba(115,170,229,.5)'
       },
       {
         type: 'el-select',
@@ -87,7 +87,7 @@ export const widgetHref = {
         selectOptions: [
           { code: 'center', name: '居中' },
           { code: 'left', name: '左对齐' },
-          { code: 'right', name: '右对齐' },
+          { code: 'right', name: '右对齐' }
         ],
         value: 'center'
       },
@@ -101,7 +101,7 @@ export const widgetHref = {
         selectOptions: [
           { code: 'top', name: '顶部' },
           { code: 'center', name: '居中' },
-          { code: 'bottom', name: '底部' },
+          { code: 'bottom', name: '底部' }
         ],
         value: 'top'
       },
@@ -114,14 +114,14 @@ export const widgetHref = {
         selectOptions: [
           {
             code: 'self',
-            name: '本窗口',
+            name: '本窗口'
           },
           {
             code: 'other',
-            name: '新窗口',
-          },
+            name: '新窗口'
+          }
         ],
-        value: 'self',
+        value: 'self'
       },
       {
         type: 'el-input-text',
@@ -129,7 +129,7 @@ export const widgetHref = {
         name: 'linkAdress',
         required: false,
         placeholder: '',
-        value: 'http://www.baidu.com',
+        value: 'http://www.baidu.com'
       },
       {
         // 只显示 http、https 或本站路径的图片，与文字同在链接内
@@ -138,7 +138,7 @@ export const widgetHref = {
         name: 'iconUrl',
         required: false,
         placeholder: '',
-        value: '',
+        value: ''
       },
       {
         type: 'el-select',
@@ -150,7 +150,7 @@ export const widgetHref = {
           { code: 'left', name: '左图右文' },
           { code: 'right', name: '左文右图' },
           { code: 'top', name: '上图下文' },
-          { code: 'bottom', name: '上文下图' },
+          { code: 'bottom', name: '上文下图' }
         ],
         value: 'left'
       },
@@ -160,8 +160,8 @@ export const widgetHref = {
         name: 'iconSize',
         required: false,
         placeholder: '',
-        value: 24,
-      },
+        value: 24
+      }
     ],
     // 数据
     data: [],
@@ -173,7 +173,7 @@ export const widgetHref = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -181,7 +181,7 @@ export const widgetHref = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -189,7 +189,7 @@ export const widgetHref = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 100,
+        value: 100
       },
       {
         type: 'el-input-number',
@@ -197,8 +197,8 @@ export const widgetHref = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 40,
-      },
-    ],
+        value: 40
+      }
+    ]
   }
 } satisfies WidgetTool

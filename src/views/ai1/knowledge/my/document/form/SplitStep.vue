@@ -93,9 +93,7 @@
           </el-select>
           <div v-if="smartEstimatedCalls !== undefined" class="w-full text-12px text-orange-500">
             预计调用模型
-            {{
-              smartEstimatedCalls
-            }}
+            {{ smartEstimatedCalls }}
             次（当前文件）。调用按所选模型计费，点击“预览分段”或重新分段会再次调用。
           </div>
         </el-form-item>

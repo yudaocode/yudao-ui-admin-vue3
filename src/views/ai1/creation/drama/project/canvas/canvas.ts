@@ -5,7 +5,11 @@
  */
 import type { DramaProjectDetailVO } from '@/api/ai1/creation/drama/project'
 import type { DramaStoryboardVO } from '@/api/ai1/creation/drama/storyboard'
-import { getDramaProps, getDramaStoryboardFrame, getSelectedImageUrl } from '@/views/ai1/utils/drama'
+import {
+  getDramaProps,
+  getDramaStoryboardFrame,
+  getSelectedImageUrl
+} from '@/views/ai1/utils/drama'
 
 export type DramaCanvasKind = 'text' | 'script' | 'image' | 'video' | 'audio' | 'group' | 'previs'
 export type DramaImagePurpose = 'character' | 'location' | 'prop' | 'frame'

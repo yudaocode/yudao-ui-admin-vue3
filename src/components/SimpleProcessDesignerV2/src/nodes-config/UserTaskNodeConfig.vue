@@ -672,9 +672,7 @@ const formRules = reactive({
           configForm.value.timeoutHandlerType === TimeoutHandlerType.AUTO_JUMP &&
           !timeoutJumpSupported.value
         ) {
-          return Promise.reject(
-            new Error('当前节点位于并行分支、包容分支内，不支持自动跳转')
-          )
+          return Promise.reject(new Error('当前节点位于并行分支、包容分支内，不支持自动跳转'))
         }
         return Promise.resolve()
       },

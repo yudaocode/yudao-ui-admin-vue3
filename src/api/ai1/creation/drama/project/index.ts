@@ -131,7 +131,10 @@ export const DramaProjectApi = {
     return await request.get({ url: `/ai1/drama/project/get-detail?id=${id}` })
   },
   updateProjectPublicStatus: async (id: number, publicStatus: boolean) => {
-    return await request.put({ url: `/ai1/drama/project/update-public`, data: { id, publicStatus } })
+    return await request.put({
+      url: `/ai1/drama/project/update-public`,
+      data: { id, publicStatus }
+    })
   },
   deleteProject: async (id: number) => {
     return await request.delete({ url: `/ai1/drama/project/delete?id=${id}` })

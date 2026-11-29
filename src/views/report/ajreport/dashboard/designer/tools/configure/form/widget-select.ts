@@ -21,7 +21,7 @@ export const widgetSelect = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '下拉框',
+        value: '下拉框'
       },
       {
         type: 'el-input-text',
@@ -37,7 +37,7 @@ export const widgetSelect = {
         name: 'select_color',
         required: false,
         placeholder: '',
-        value: '#FAD400',
+        value: '#FAD400'
       },
       {
         type: 'vue-color',
@@ -45,7 +45,7 @@ export const widgetSelect = {
         name: 'select_background',
         required: false,
         placeholder: '',
-        value: 'rgba(115,170,229,.5)',
+        value: 'rgba(115,170,229,.5)'
       },
       {
         type: 'el-input-text',
@@ -53,7 +53,7 @@ export const widgetSelect = {
         name: 'defaultValue',
         required: false,
         placeholder: '',
-        value: '',
+        value: ''
       },
       {
         type: 'el-select',
@@ -67,18 +67,20 @@ export const widgetSelect = {
         ],
         value: '1'
       },
-      [{
-        name: '组件联动',
-        list: [
-          {
-            type: 'componentLinkage',
-            label: '',
-            name: 'componentLinkage',
-            required: false,
-            value: []
-          }
-        ]
-      }]
+      [
+        {
+          name: '组件联动',
+          list: [
+            {
+              type: 'componentLinkage',
+              label: '',
+              name: 'componentLinkage',
+              required: false,
+              value: []
+            }
+          ]
+        }
+      ]
     ],
     data: [
       {
@@ -91,14 +93,14 @@ export const widgetSelect = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -117,12 +119,12 @@ export const widgetSelect = {
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
         value: [
-          { "label": "苹果", "value": 1000 },
-          { "label": "三星", "value": 2229 },
-          { "label": "小米", "value": 3879 },
-          { "label": "oppo", "value": 2379 },
-          { "label": "vivo", "value": 4079 },
-        ],
+          { label: '苹果', value: 1000 },
+          { label: '三星', value: 2229 },
+          { label: '小米', value: 3879 },
+          { label: 'oppo', value: 2379 },
+          { label: 'vivo', value: 4079 }
+        ]
       },
       {
         type: 'dycustComponents',
@@ -134,8 +136,8 @@ export const widgetSelect = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-select',
         dictKey: 'SELECT_PROPERTIES',
-        value: '',
-      },
+        value: ''
+      }
     ],
     position: [
       {
@@ -144,7 +146,7 @@ export const widgetSelect = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -152,7 +154,7 @@ export const widgetSelect = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -160,7 +162,7 @@ export const widgetSelect = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 200,
+        value: 200
       },
       {
         type: 'el-input-number',
@@ -168,8 +170,8 @@ export const widgetSelect = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 40,
-      },
-    ],
+        value: 40
+      }
+    ]
   }
 } satisfies WidgetTool

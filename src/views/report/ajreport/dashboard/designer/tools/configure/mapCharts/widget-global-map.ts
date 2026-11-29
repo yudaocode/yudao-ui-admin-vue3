@@ -1,4 +1,4 @@
-import { dataArr } from "@/views/report/ajreport/dashboard/designer/tools/configure/mapCharts/global-map-demo-data";
+import { dataArr } from '@/views/report/ajreport/dashboard/designer/tools/configure/mapCharts/global-map-demo-data'
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
 export const widgetGlobalMap = {
   code: 'widgetGlobalMap',
@@ -15,7 +15,7 @@ export const widgetGlobalMap = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '世界色阶图',
+        value: '世界色阶图'
       },
       {
         type: 'vue-color',
@@ -35,7 +35,7 @@ export const widgetGlobalMap = {
               name: 'isNoTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -43,7 +43,7 @@ export const widgetGlobalMap = {
               name: 'titleText',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -68,10 +68,10 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -82,9 +82,9 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -95,9 +95,9 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -132,10 +132,10 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -146,13 +146,13 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '地图设置',
@@ -163,7 +163,7 @@ export const widgetGlobalMap = {
               name: 'isShowMap',
               required: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -171,7 +171,7 @@ export const widgetGlobalMap = {
               name: 'fontSizeMap',
               required: false,
               placeholder: '',
-              value: 20,
+              value: 20
             },
             {
               type: 'vue-color',
@@ -217,8 +217,8 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               value: '#061E3D'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '数值设置',
@@ -229,7 +229,7 @@ export const widgetGlobalMap = {
               name: 'isShowFontText',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -237,7 +237,7 @@ export const widgetGlobalMap = {
               name: 'fontTextSize',
               required: false,
               placeholder: '',
-              value: 15,
+              value: 15
             },
             {
               type: 'el-select',
@@ -246,10 +246,10 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -262,7 +262,7 @@ export const widgetGlobalMap = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -272,7 +272,7 @@ export const widgetGlobalMap = {
               name: 'isShowFontData',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -280,7 +280,7 @@ export const widgetGlobalMap = {
               name: 'fontDataSize',
               required: false,
               placeholder: '',
-              value: 15,
+              value: 15
             },
             {
               type: 'el-select',
@@ -289,10 +289,10 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -305,11 +305,11 @@ export const widgetGlobalMap = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '提示语设置',
@@ -353,10 +353,10 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -367,9 +367,9 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -380,10 +380,10 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -402,8 +402,8 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '数值区域色',
@@ -423,8 +423,8 @@ export const widgetGlobalMap = {
               required: false,
               placeholder: '',
               value: 'rgb(30, 144, 255)'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '自定义国家名',
@@ -434,11 +434,11 @@ export const widgetGlobalMap = {
               label: '',
               name: 'customName',
               required: false,
-              value: [],
-            },
-          ],
-        },
-      ],
+              value: []
+            }
+          ]
+        }
+      ]
     ],
     data: [
       {
@@ -451,14 +451,14 @@ export const widgetGlobalMap = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -476,7 +476,7 @@ export const widgetGlobalMap = {
         placeholder: '',
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
-        value:dataArr
+        value: dataArr
       },
       {
         type: 'dycustComponents',
@@ -488,8 +488,8 @@ export const widgetGlobalMap = {
         chartType: 'widget-mapv2chart',
         dictKey: 'MAP_V2_PROPERTIES',
         relactiveDomValue: 'dynamicData',
-        value: '',
-      },
+        value: ''
+      }
     ],
     position: [
       {
@@ -498,7 +498,7 @@ export const widgetGlobalMap = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -506,7 +506,7 @@ export const widgetGlobalMap = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -514,7 +514,7 @@ export const widgetGlobalMap = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 600,
+        value: 600
       },
       {
         type: 'el-input-number',
@@ -522,8 +522,8 @@ export const widgetGlobalMap = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 400,
-      },
+        value: 400
+      }
     ]
   }
 } satisfies WidgetTool

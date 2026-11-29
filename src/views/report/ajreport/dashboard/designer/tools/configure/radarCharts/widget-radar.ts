@@ -16,7 +16,7 @@ export const widgetRadar = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '雷达图',
+        value: '雷达图'
       },
       {
         type: 'vue-color',
@@ -36,7 +36,7 @@ export const widgetRadar = {
               name: 'isNoTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -44,7 +44,7 @@ export const widgetRadar = {
               name: 'titleText',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -85,7 +85,7 @@ export const widgetRadar = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -98,7 +98,7 @@ export const widgetRadar = {
               selectOptions: [
                 { code: 'center', name: '居中' },
                 { code: 'left', name: '左对齐' },
-                { code: 'right', name: '右对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -149,11 +149,11 @@ export const widgetRadar = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '雷达设置',
@@ -166,7 +166,7 @@ export const widgetRadar = {
               placeholder: '',
               selectOptions: [
                 { code: 'line', name: '线型' },
-                { code: 'circle', name: '圆型' },
+                { code: 'circle', name: '圆型' }
               ],
               value: 'line'
             },
@@ -176,7 +176,7 @@ export const widgetRadar = {
               name: 'splitNumber',
               require: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-switch',
@@ -192,7 +192,7 @@ export const widgetRadar = {
               name: 'axisLineColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-slider',
@@ -216,7 +216,7 @@ export const widgetRadar = {
               name: 'splitLineColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-slider',
@@ -225,8 +225,8 @@ export const widgetRadar = {
               required: false,
               placeholder: '',
               value: 50
-            },
-          ],
+            }
+          ]
         },
         {
           name: '顶点设置',
@@ -245,7 +245,7 @@ export const widgetRadar = {
               name: 'axisNameFontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'vue-color',
@@ -253,7 +253,7 @@ export const widgetRadar = {
               name: 'axisNameColor',
               required: false,
               placeholder: '',
-              value: '#87cefa',
+              value: '#87cefa'
             },
             {
               type: 'el-select',
@@ -278,11 +278,11 @@ export const widgetRadar = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '图例操作',
@@ -293,7 +293,7 @@ export const widgetRadar = {
               name: 'isShowLegend',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -301,7 +301,7 @@ export const widgetRadar = {
               name: 'legendColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -309,7 +309,7 @@ export const widgetRadar = {
               name: 'legendFontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -334,7 +334,7 @@ export const widgetRadar = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -348,7 +348,7 @@ export const widgetRadar = {
                 { code: 'Microsoft YaHei', name: '微软雅黑' },
                 { code: 'serif', name: 'serif字体' },
                 { code: 'Arial', name: 'Arial字体' },
-                { code: 'Courier New', name: 'Courier New字体' },
+                { code: 'Courier New', name: 'Courier New字体' }
               ],
               value: 'Microsoft YaHei'
             },
@@ -358,7 +358,7 @@ export const widgetRadar = {
               name: 'legendWidth',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-input-number',
@@ -366,7 +366,7 @@ export const widgetRadar = {
               name: 'legendHeight',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -377,7 +377,7 @@ export const widgetRadar = {
               selectOptions: [
                 { code: 'center', name: '居中' },
                 { code: 'left', name: '左对齐' },
-                { code: 'right', name: '右对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -389,7 +389,7 @@ export const widgetRadar = {
               placeholder: '',
               selectOptions: [
                 { code: 'top', name: '顶部' },
-                { code: 'bottom', name: '底部' },
+                { code: 'bottom', name: '底部' }
               ],
               value: 'top'
             },
@@ -401,11 +401,11 @@ export const widgetRadar = {
               placeholder: '',
               selectOptions: [
                 { code: 'vertical', name: '竖排' },
-                { code: 'horizontal', name: '横排' },
+                { code: 'horizontal', name: '横排' }
               ],
               value: 'horizontal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '数值设定',
@@ -432,7 +432,7 @@ export const widgetRadar = {
                 { code: 'insideTop', name: '里顶' },
                 { code: 'insideLeft', name: '里左' },
                 { code: 'insideRight', name: '里右' },
-                { code: 'insideBottom', name: '里底' },
+                { code: 'insideBottom', name: '里底' }
               ],
               value: 'top'
             },
@@ -483,7 +483,7 @@ export const widgetRadar = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -497,7 +497,7 @@ export const widgetRadar = {
                 { code: 'Microsoft YaHei', name: '微软雅黑' },
                 { code: 'serif', name: 'serif字体' },
                 { code: 'Arial', name: 'Arial字体' },
-                { code: 'Courier New', name: 'Courier New字体' },
+                { code: 'Courier New', name: 'Courier New字体' }
               ],
               value: 'Microsoft YaHei'
             },
@@ -515,7 +515,7 @@ export const widgetRadar = {
               name: 'lineWidth',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-select',
@@ -526,7 +526,7 @@ export const widgetRadar = {
               selectOptions: [
                 { code: 'solid', name: '实线' },
                 { code: 'dashed', name: '虚线' },
-                { code: 'dotted', name: '斑点' },
+                { code: 'dotted', name: '斑点' }
               ],
               value: 'solid'
             },
@@ -537,8 +537,8 @@ export const widgetRadar = {
               required: false,
               placeholder: '',
               value: 50
-            },
-          ],
+            }
+          ]
         },
         {
           name: '提示语设置',
@@ -549,7 +549,7 @@ export const widgetRadar = {
               name: 'isShowTooltip',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -598,7 +598,7 @@ export const widgetRadar = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -612,7 +612,7 @@ export const widgetRadar = {
                 { code: 'Microsoft YaHei', name: '微软雅黑' },
                 { code: 'serif', name: 'serif字体' },
                 { code: 'Arial', name: 'Arial字体' },
-                { code: 'Courier New', name: 'Courier New字体' },
+                { code: 'Courier New', name: 'Courier New字体' }
               ],
               value: 'Microsoft YaHei'
             },
@@ -631,8 +631,8 @@ export const widgetRadar = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '自定义配色',
@@ -642,10 +642,16 @@ export const widgetRadar = {
               label: '',
               name: 'customColor',
               required: false,
-              value: [{ color: '#ff7f50' }, { color: '#87cefa' }, { color: '#da70d6' }, { color: '#32cd32' }, { color: '#6495ed' }],
-            },
-          ],
-        },
+              value: [
+                { color: '#ff7f50' },
+                { color: '#87cefa' },
+                { color: '#da70d6' },
+                { color: '#32cd32' },
+                { color: '#6495ed' }
+              ]
+            }
+          ]
+        }
       ],
       {
         type: 'dynamic-add-radar',
@@ -658,7 +664,7 @@ export const widgetRadar = {
           { name: 'Admin', key: 'Admin', max: 16000 },
           { name: 'Information', key: 'Information', max: 30000 },
           { name: 'Customer', key: 'Customer', max: 38000 },
-          { name: 'Develop', key: 'Develop', max: 52000 },
+          { name: 'Develop', key: 'Develop', max: 52000 }
         ]
       }
     ],
@@ -673,14 +679,14 @@ export const widgetRadar = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -699,9 +705,23 @@ export const widgetRadar = {
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
         value: [
-          { name: '2016', Sales: 4200, Admin: 3000, Information: 20000, Customer: 35000, Develop: 50000 },
-          { name: '2017', Sales: 5000, Admin: 14000, Information: 28000, Customer: 26000, Develop: 42000 },
-        ],
+          {
+            name: '2016',
+            Sales: 4200,
+            Admin: 3000,
+            Information: 20000,
+            Customer: 35000,
+            Develop: 50000
+          },
+          {
+            name: '2017',
+            Sales: 5000,
+            Admin: 14000,
+            Information: 28000,
+            Customer: 26000,
+            Develop: 42000
+          }
+        ]
       },
       {
         type: 'dycustComponents',
@@ -713,8 +733,8 @@ export const widgetRadar = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-radar',
         dictKey: 'RADAR_PROPERTIES',
-        value: '',
-      },
+        value: ''
+      }
     ],
     position: [
       {
@@ -723,7 +743,7 @@ export const widgetRadar = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -731,7 +751,7 @@ export const widgetRadar = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -739,7 +759,7 @@ export const widgetRadar = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 400,
+        value: 400
       },
       {
         type: 'el-input-number',
@@ -747,8 +767,8 @@ export const widgetRadar = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 300,
-      },
+        value: 300
+      }
     ]
   }
 } satisfies WidgetTool

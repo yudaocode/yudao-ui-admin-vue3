@@ -22,7 +22,7 @@ export const widgetMarquee = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '跑马灯',
+        value: '跑马灯'
       },
       {
         type: 'el-input-text',
@@ -30,7 +30,7 @@ export const widgetMarquee = {
         name: 'text',
         required: false,
         placeholder: '',
-        value: '滚动文本',
+        value: '滚动文本'
       },
       {
         type: 'el-input-text',
@@ -38,7 +38,7 @@ export const widgetMarquee = {
         name: 'joinText',
         required: false,
         placeholder: '',
-        value: "",
+        value: ''
       },
       {
         type: 'el-input-number',
@@ -46,7 +46,7 @@ export const widgetMarquee = {
         name: 'fontSize',
         required: false,
         placeholder: '',
-        value: '26',
+        value: '26'
       },
       {
         type: 'vue-color',
@@ -54,7 +54,7 @@ export const widgetMarquee = {
         name: 'color',
         required: false,
         placeholder: '',
-        value: '#FAD400',
+        value: '#FAD400'
       },
       {
         type: 'el-input-number',
@@ -62,7 +62,7 @@ export const widgetMarquee = {
         name: 'letterSpacing',
         required: false,
         placeholder: '',
-        value: '0',
+        value: '0'
       },
       {
         type: 'vue-color',
@@ -70,7 +70,7 @@ export const widgetMarquee = {
         name: 'background',
         required: false,
         placeholder: '',
-        value: 'rgba(115,170,229,.5)',
+        value: 'rgba(115,170,229,.5)'
       },
       {
         type: 'el-select',
@@ -85,7 +85,7 @@ export const widgetMarquee = {
           { code: 'lighter', name: '细体' }
         ],
         value: 'normal'
-      },
+      }
     ],
     // 数据
     data: [
@@ -99,14 +99,14 @@ export const widgetMarquee = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -124,7 +124,7 @@ export const widgetMarquee = {
         placeholder: '',
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
-        value: '文本框',
+        value: '文本框'
       },
       {
         type: 'dycustComponents',
@@ -136,7 +136,7 @@ export const widgetMarquee = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-text',
         dictKey: 'TEXT_PROPERTIES',
-        value: '',
+        value: ''
       }
     ],
     // 坐标
@@ -147,7 +147,7 @@ export const widgetMarquee = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -155,7 +155,7 @@ export const widgetMarquee = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -163,7 +163,7 @@ export const widgetMarquee = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 100,
+        value: 100
       },
       {
         type: 'el-input-number',
@@ -171,8 +171,8 @@ export const widgetMarquee = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 40,
-      },
-    ],
+        value: 40
+      }
+    ]
   }
 } satisfies WidgetTool

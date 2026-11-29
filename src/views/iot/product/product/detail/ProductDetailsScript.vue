@@ -134,8 +134,7 @@
             <pre
               v-if="debugResult.message"
               class="text-xs bg-gray-50 p-3 rounded overflow-auto max-h-80"
-              >{{ JSON.stringify(debugResult.message, null, 2) }}</pre
-            >
+              >{{ JSON.stringify(debugResult.message, null, 2) }}</pre>
             <div v-else class="text-sm text-gray-500"> 无业务消息（实际上报时记录为透传上报） </div>
           </template>
         </template>
