@@ -1,8 +1,6 @@
-<!-- TODO @AI：AgentList，更符合项目的风格？ -->
 <template>
   <!-- 从 Agent 新建：常用 Agent，选择后进入该 Agent 的新会话 -->
-  <!-- TODO @AI：最外层的框框是不是不用噢？只要里面的 2 个；因为yudao你好；和新建对话，有点重复了；可以把【Agent 市场】换成新建会话？因为本身首页已经有 市场了。重复了； -->
-  <div class="ai-home-panel">
+  <div class="ai-home-card ai-home-panel">
     <div class="mb-12px flex items-center">
       <span class="text-15px font-600 text-[var(--el-text-color-primary)]">从 Agent 新建</span>
       <span
@@ -10,13 +8,8 @@
       >
         选择后开始新会话
       </span>
-      <el-link
-        type="primary"
-        :underline="false"
-        class="ml-auto shrink-0"
-        @click="push('/ai/agent/market')"
-      >
-        Agent 市场 <Icon icon="ep:arrow-right" :size="12" />
+      <el-link type="primary" :underline="false" class="ml-auto shrink-0" @click="emit('new')">
+        <Icon icon="ep:plus" :size="12" class="mr-2px" /> 新建会话
       </el-link>
     </div>
     <div v-loading="loading" class="min-h-80px">
@@ -34,7 +27,7 @@
             :style="getAvatarStyle(agent.id, agent.avatar)"
             class="shrink-0 !text-15px font-600"
           >
-            {{ getFirstChar(agent.name) }}
+            {{ formatAgentAvatarText(agent.name) }}
           </el-avatar>
           <div class="min-w-0 flex-1">
             <div class="truncate text-14px font-500 text-[var(--el-text-color-primary)]">
@@ -44,7 +37,7 @@
               v-if="isLastAgent(agent, index)"
               class="mt-4px truncate text-12px text-[var(--el-color-primary)]"
             >
-              上次使用 · {{ formatRecentTime(lastSession?.updateTime) }}
+              上次使用 · {{ formatHomeRecentTime(lastSession?.updateTime) }}
             </div>
             <div v-else class="mt-4px truncate text-12px text-[var(--el-text-color-secondary)]">
               {{ agent.description || '选择后开始新会话' }}
@@ -75,10 +68,11 @@
 <script setup lang="ts">
 import { Session } from '@/api/ai/session'
 import { Agent } from '@/api/ai/agent'
-import { formatRecentTime, getAvatarStyle, getFirstChar } from '../utils'
+import { formatAgentAvatarText, formatHomeRecentTime } from '@/views/ai/utils/format'
+import { getAvatarStyle } from '../utils'
 
 /** AI 首页：从常用 Agent 新建会话 */
-defineOptions({ name: 'AiHomeCommonAgents' })
+defineOptions({ name: 'AiHomeAgentList' })
 
 const props = defineProps<{
   agents: Agent[] // 常用 Agent
@@ -86,10 +80,9 @@ const props = defineProps<{
   lastSession?: Session // 最后一条会话
 }>()
 const emit = defineEmits<{
+  new: [] // 新建会话：不指定 Agent
   'open-agent': [agentId: number] // 从 Agent 新建会话
 }>()
-
-const { push } = useRouter() // 路由
 
 /** 是否为上次会话使用的 Agent：常用排序以最近会话优先，只可能是第一个 */
 const isLastAgent = (agent: Agent, index: number) =>

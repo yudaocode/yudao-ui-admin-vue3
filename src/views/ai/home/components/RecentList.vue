@@ -1,7 +1,6 @@
-<!-- TODO @AI：RecentList -->
 <template>
   <!-- 继续会话：最近会话，最新一条高亮 -->
-  <div class="ai-home-panel">
+  <div class="ai-home-card ai-home-panel">
     <div class="mb-12px flex items-center">
       <span class="text-15px font-600 text-[var(--el-text-color-primary)]">继续会话</span>
       <span
@@ -31,7 +30,7 @@
               :style="getAvatarStyle(session.agentId, session.agentAvatar)"
               class="shrink-0 !text-14px font-600"
             >
-              {{ getFirstChar(session.agentName) }}
+              {{ formatAgentAvatarText(session.agentName) }}
             </el-avatar>
             <div class="min-w-0 flex-1">
               <div class="flex min-w-0 items-center gap-8px">
@@ -52,7 +51,7 @@
           <!-- 第二组：时间、上次与继续；窄栏时换到独立一行 -->
           <div class="ai-home-session__meta flex shrink-0 items-center gap-8px">
             <span class="text-13px text-[var(--el-text-color-secondary)]">
-              {{ formatRecentTime(session.updateTime) }}
+              {{ formatHomeRecentTime(session.updateTime) }}
             </span>
             <el-tag v-if="index === 0" size="small" effect="plain">上次</el-tag>
             <!-- 最新一条用实心按钮，其余用描边按钮 -->
@@ -78,10 +77,11 @@
 
 <script setup lang="ts">
 import { Session } from '@/api/ai/session'
-import { formatRecentTime, getAvatarStyle, getFirstChar } from '../utils'
+import { formatAgentAvatarText, formatHomeRecentTime } from '@/views/ai/utils/format'
+import { getAvatarStyle } from '../utils'
 
 /** AI 首页：继续会话 */
-defineOptions({ name: 'AiHomeRecentSessions' })
+defineOptions({ name: 'AiHomeRecentList' })
 
 defineProps<{
   sessions: Session[] // 最近会话

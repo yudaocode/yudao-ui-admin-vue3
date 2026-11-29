@@ -1,27 +1,29 @@
 <template>
   <div class="ai-home">
-    <AiHomeHero @new="handleNewSession">
-      <template #sessions>
-        <AiHomeRecentSessions
+    <!-- 顶部两栏：左侧继续会话，右侧从 Agent 新建；窄屏先会话后 Agent 堆叠 -->
+    <el-row :gutter="16">
+      <el-col :xs="24" :lg="12" class="ai-home__col mb-16px">
+        <RecentList
           :sessions="recentSessions"
           :total="sessionList.length"
           :loading="sessionLoading"
           @new="handleNewSession"
-          @more="openSessionPage()"
+          @more="openSessionList"
           @open-session="openSession"
         />
-      </template>
-      <template #agents>
-        <AiHomeCommonAgents
+      </el-col>
+      <el-col :xs="24" :lg="12" class="ai-home__col mb-16px">
+        <AgentList
           :agents="commonAgents"
           :loading="agentLoading"
           :last-session="lastSession"
+          @new="handleNewSession"
           @open-agent="openAgent"
         />
-      </template>
-    </AiHomeHero>
+      </el-col>
+    </el-row>
 
-    <AiHomeQuickEntries ref="quickEntriesRef" />
+    <QuickEntryList ref="quickEntryListRef" />
 
     <AiHomeUsage ref="usageRef" />
   </div>
@@ -32,13 +34,12 @@ import dayjs from 'dayjs'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { SessionApi, Session } from '@/api/ai/session'
 import { AgentApi, Agent } from '@/api/ai/agent'
-import AiHomeHero from './components/AiHomeHero.vue'
-import AiHomeRecentSessions from './components/AiHomeRecentSessions.vue'
-import AiHomeCommonAgents from './components/AiHomeCommonAgents.vue'
-import AiHomeQuickEntries from './components/AiHomeQuickEntries.vue'
+import RecentList from './components/RecentList.vue'
+import AgentList from './components/AgentList.vue'
+import QuickEntryList from './components/QuickEntryList.vue'
 import AiHomeUsage from './components/AiHomeUsage.vue'
 
-// TODO DONE @AI：按照项目的习惯，应该要拆分成多个小组件，拼接吧。（已拆为 components 下开始区、继续会话、常用 Agent、快捷入口、使用概览五个组件，公共方法放 utils.ts）
+// TODO DONE @AI：按照项目的习惯，应该要拆分成多个小组件，拼接吧。（已拆为 components 下最近会话、常用 Agent、快捷入口、使用概览四个组件，公共方法放 utils.ts）
 // TODO @芋艿：待评审；
 /** AI 首页 */
 defineOptions({ name: 'AiHome' })
@@ -46,12 +47,10 @@ defineOptions({ name: 'AiHome' })
 const { push } = useRouter() // 路由
 const tagsViewStore = useTagsViewStore() // 标签页
 
-// TODO @AI：可以搞成 name 么？更符合项目的风格；
-const SESSION_PATH = '/ai/session' // Agent 会话页
 const RECENT_SESSION_SIZE = 5 // 最近会话的展示条数
 const COMMON_AGENT_SIZE = 6 // 常用 Agent 的展示个数
 
-const quickEntriesRef = ref<InstanceType<typeof AiHomeQuickEntries>>() // 快捷入口
+const quickEntryListRef = ref<InstanceType<typeof QuickEntryList>>() // 快捷入口
 const usageRef = ref<InstanceType<typeof AiHomeUsage>>() // 使用概览
 
 // ==================== 会话 ====================
@@ -78,33 +77,32 @@ const getSessionList = async () => {
   }
 }
 
-type SessionAction = { type: 'new' } | { type: 'session' | 'agent'; id: number } // 会话页的首页动作
-const SESSION_ACTION_STATE_KEY = 'aiSessionHomeAction' // 路由 state 的 Key，与会话页保持一致
-
 /**
- * 进入会话页：复用已打开的会话标签（标签与页面缓存按完整路径区分），避免重复创建会话页；
- * 动作放在路由 state，会话页取出后即清除，正常切回标签不会重复执行
+ * 明确打开 Agent 会话页：与会话页一致，通过 id、agentId 指定目标
+ *
+ * 会话页已有缓存的标签页时，带上一次性参数 open：会话页在进入前去掉它（标签页不变），
+ * 并在缓存页中重新定位到目标，避免停留在上次离开时的会话
  */
-const openSessionPage = (action?: SessionAction) => {
-  const views = tagsViewStore.getVisitedViews.filter((item) => item.path === SESSION_PATH)
-  const view = views.find((item) => item.fullPath === SESSION_PATH) || views[0]
-  push({
-    path: SESSION_PATH,
-    query: view?.query,
-    hash: view?.hash,
-    // TODO @AI：这个 state 啥作用，感觉必要性不大呀。
-    state: action ? { [SESSION_ACTION_STATE_KEY]: action } : undefined
-  })
+const openSessionPage = (query: Record<string, string> = {}) => {
+  const cached = tagsViewStore.getVisitedViews.some(
+    (view) => view.name === 'AiSession' && !view.meta?.noCache
+  )
+  push({ name: 'AiSession', query: cached ? { ...query, open: '1' } : query })
 }
 
-/** 新建会话：进入会话页的新会话空白页 */
+/** 新建会话：明确进入新会话，即使会话页已缓存、停留在其它会话 */
 const handleNewSession = () => {
-  openSessionPage({ type: 'new' })
+  openSessionPage()
 }
 
-/** 继续会话 */
+/** 全部会话：仅进入会话页，保持上次离开时的状态 */
+const openSessionList = () => {
+  push({ name: 'AiSession' })
+}
+
+/** 继续会话：定位到指定会话 */
 const openSession = (session: Session) => {
-  openSessionPage({ type: 'session', id: session.id })
+  openSessionPage({ id: String(session.id) })
 }
 
 // ==================== 常用 Agent ====================
@@ -139,9 +137,9 @@ const getAgentList = async () => {
   }
 }
 
-/** 从 Agent 开始新会话 */
+/** 从 Agent 开始新会话：定位到该 Agent 的新会话 */
 const openAgent = (agentId: number) => {
-  openSessionPage({ type: 'agent', id: agentId })
+  openSessionPage({ agentId: String(agentId) })
 }
 
 // ==================== 初始化 ====================
@@ -150,23 +148,20 @@ let initialized = false // 是否已完成首次加载
 
 /** 初始化 */
 onMounted(async () => {
-  quickEntriesRef.value?.getResourceCounts()
+  quickEntryListRef.value?.getResourceCounts()
   await Promise.all([getSessionList(), getAgentList(), usageRef.value?.getUsage()])
   initialized = true
 })
 
-/** 再次激活：从会话页等返回时，刷新会话、Agent、资源数量与使用概览 */
+/** 再次激活：从会话页等返回时，刷新首页数据 */
 onActivated(() => {
   if (!initialized) {
     return
   }
-  // TODO @AI：方法注释；
-  getSessionList()
-  // TODO @AI：方法注释；
-  getAgentList()
-  // TODO @AI：方法注释；
-  quickEntriesRef.value?.getResourceCounts()
-  usageRef.value?.getUsage()
+  getSessionList() // 刷新最近会话，同时影响常用 Agent 的排序
+  getAgentList() // 刷新当前可用的 Agent
+  quickEntryListRef.value?.getResourceCounts() // 刷新快捷入口上「我的 x 个」资源数量
+  usageRef.value?.getUsage() // 刷新使用概览
 })
 </script>
 
@@ -176,5 +171,22 @@ onActivated(() => {
   background-color: var(--el-bg-color-overlay);
   border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
+}
+
+// 顶部两栏各自作为容器：栏内按栏的实际宽度排布，侧边菜单展开、收起都能正确响应
+.ai-home__col {
+  container-type: inline-size;
+}
+
+// 顶部两栏的卡片：等高，内边距随栏宽收窄
+:deep(.ai-home-panel) {
+  height: 100%;
+  padding: 16px;
+}
+
+@container (width < 440px) {
+  :deep(.ai-home-panel) {
+    padding: 12px 8px;
+  }
 }
 </style>

@@ -385,6 +385,9 @@ export enum DICT_TYPE {
   AI_REQUEST_LOG_BIZ_TYPE = 'ai_request_log_biz_type', // AI 请求日志业务类型
   AI_REQUEST_LOG_STATUS = 'ai_request_log_status', // AI 请求日志状态
   AI_AGENT_CATEGORY = 'ai_agent_category', // AI Agent 分类
+  AI_SESSION_MESSAGE_ROLE = 'ai_session_message_role', // AI 会话消息角色
+  AI_SESSION_MESSAGE_STATUS = 'ai_session_message_status', // AI 会话消息状态
+  AI_SESSION_MESSAGE_PART_TYPE = 'ai_session_message_part_type', // AI 会话消息片段类型
   AI_KNOWLEDGE_PROCESS_STATUS = 'ai_knowledge_process_status', // AI 知识库文档处理状态
   AI_KNOWLEDGE_CHUNK_STRATEGY = 'ai_knowledge_chunk_strategy', // AI 知识库文档分段方式
   AI_KNOWLEDGE_RETRIEVAL_MODE = 'ai_knowledge_retrieval_mode', // AI 知识库检索模式

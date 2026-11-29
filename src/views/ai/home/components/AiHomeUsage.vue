@@ -20,11 +20,11 @@
         </el-button>
       </el-tooltip>
       <el-link
-        v-if="usageAnalysisPath"
         type="primary"
         :underline="false"
         class="ml-16px"
-        @click="push(usageAnalysisPath)"
+        @click="push({ name: 'AiUsage' })"
+        v-hasPermi="['ai:usage:query']"
       >
         用量分析 <Icon icon="ep:arrow-right" :size="12" />
       </el-link>
@@ -143,16 +143,15 @@
 import type { EChartsOption } from 'echarts'
 import dayjs from 'dayjs'
 import { formatDate } from '@/utils/formatTime'
-import { checkPermi } from '@/utils/permission'
 import { UsageApi, UsageMy } from '@/api/ai/usage'
 import { AI_HOME_USAGE_DAYS } from '@/views/ai/utils/constants'
-import { CHART_COLORS, formatDelta, formatTokens, getAgentName } from '../utils'
+import { formatHomeAgentName, formatHomeDelta, formatHomeTokens } from '@/views/ai/utils/format'
+import { CHART_COLORS } from '../utils'
 
 /** AI 首页：我的使用概览 */
 defineOptions({ name: 'AiHomeUsage' })
 
-const router = useRouter() // 路由
-const { push } = router
+const { push } = useRouter() // 路由
 
 const SHARE_TOP_SIZE = 4 // Agent 消息占比单独展示的个数，其余合并为「其他」
 
@@ -161,42 +160,17 @@ const usageLoading = ref(false) // 使用概览的加载中
 const usageError = ref(false) // 使用概览是否加载失败
 const usage = ref<UsageMy>() // 使用概览
 
-/** 用量分析入口：具备权限且菜单可访问时才展示 */
-// TODO @AI：有这个权限就展示，不要额外考虑路由哈。过度了；
-const usageAnalysisPath = (() => {
-  if (!checkPermi(['ai:usage:query'])) {
-    return undefined
-  }
-  const routes = router.getRoutes()
-  const target =
-    routes.find((item) => item.name === 'AiUsage') ||
-    routes.find((item) => item.path.startsWith('/ai/') && item.path.endsWith('/usage'))
-  return target?.path
-})()
-
-let usageRequestId = 0 // 请求序号：快速切换天数时丢弃过期的响应 TODO @AI：不要有这种噢；
-
 /** 加载使用概览 */
 const getUsage = async () => {
-  const requestId = ++usageRequestId
   usageLoading.value = true
   try {
-    const data = await UsageApi.getUsageMy(usageDays.value)
-    if (requestId !== usageRequestId) {
-      return
-    }
-    usage.value = data
+    usage.value = await UsageApi.getUsageMy(usageDays.value)
     usageError.value = false
   } catch {
-    if (requestId !== usageRequestId) {
-      return
-    }
     usage.value = undefined
     usageError.value = true
   } finally {
-    if (requestId === usageRequestId) {
-      usageLoading.value = false
-    }
+    usageLoading.value = false
   }
 }
 
@@ -212,29 +186,29 @@ const usageMetrics = computed(() => {
       help: '统计范围内产生对话请求的会话，按会话去重',
       value: (data?.sessionCount ?? 0).toLocaleString(),
       tip: `较前 ${days} 天`,
-      delta: formatDelta(data?.sessionCount ?? 0, data?.previousSessionCount ?? 0, false)
+      delta: formatHomeDelta(data?.sessionCount ?? 0, data?.previousSessionCount ?? 0, false)
     },
     {
       label: '消息数',
       help: '统计范围内的用户消息与助手消息合计',
       value: (data?.messageCount ?? 0).toLocaleString(),
       tip: `较前 ${days} 天`,
-      delta: formatDelta(data?.messageCount ?? 0, data?.previousMessageCount ?? 0, true)
+      delta: formatHomeDelta(data?.messageCount ?? 0, data?.previousMessageCount ?? 0, true)
     },
     {
       label: 'Token 合计',
       help:
         '只累加对话请求中用量已知的部分' +
         (unknownCount > 0 ? `，另有 ${unknownCount} 次请求未取得用量` : ''),
-      value: formatTokens(data?.totalTokens),
-      tip: `输入 ${formatTokens(data?.inputTokens)} / 输出 ${formatTokens(data?.outputTokens)}`
+      value: formatHomeTokens(data?.totalTokens),
+      tip: `输入 ${formatHomeTokens(data?.inputTokens)} / 输出 ${formatHomeTokens(data?.outputTokens)}`
     },
     {
       label: '使用 Agent',
       help: '统计范围内有消息的 Agent 个数',
       value: agents.length.toLocaleString(),
       unit: '个',
-      tip: agents.length > 0 ? `最多：${getAgentName(agents[0].agentName)}` : '暂无使用记录'
+      tip: agents.length > 0 ? `最多：${formatHomeAgentName(agents[0].agentName)}` : '暂无使用记录'
     }
   ] as { label: string; help: string; value: string; unit?: string; tip: string; delta?: string }[]
 })
@@ -309,7 +283,7 @@ const agentShares = computed(() => {
   }
   const top = agents.slice(0, SHARE_TOP_SIZE).map((item) => ({
     key: String(item.agentId),
-    name: getAgentName(item.agentName),
+    name: formatHomeAgentName(item.agentName),
     messageCount: item.messageCount
   }))
   const rest = agents.slice(SHARE_TOP_SIZE)

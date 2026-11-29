@@ -1,4 +1,3 @@
-<!-- TODO @AI：QuickEntryList？更符合一点？ -->
 <template>
   <!-- 快捷入口与市场：同一张卡，宽时左右并排，窄时上下堆叠 -->
   <div class="ai-home-card ai-home-quick mb-16px p-24px pt-20px">
@@ -66,7 +65,7 @@ import { McpApi } from '@/api/ai/mcp'
 import { KnowledgeApi } from '@/api/ai/knowledge'
 
 /** AI 首页：快捷入口与市场 */
-defineOptions({ name: 'AiHomeQuickEntries' })
+defineOptions({ name: 'AiHomeQuickEntryList' })
 
 const router = useRouter() // 路由
 const { push } = router

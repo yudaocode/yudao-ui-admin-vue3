@@ -240,6 +240,11 @@
   </el-container>
 </template>
 
+<script lang="ts">
+/** 已缓存的会话页实例 key：AppView 的 KeepAlive 以路由 fullPath 区分实例，用于判断目标页是否已缓存 */
+const cachedViewKeys = new Set<string>()
+</script>
+
 <script setup lang="ts">
 import { parseId } from '@/utils/id'
 import { getFileNameFromUrl } from '@/utils/file'
@@ -270,7 +275,7 @@ import SessionMessageSources from '../components/SessionMessageSources.vue'
 defineOptions({ name: 'AiSession' })
 
 const route = useRoute() // 路由
-const { resolve } = useRouter() // 路由
+const { resolve, beforeEach } = useRouter() // 路由
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const { wsCache } = useCache() // 本地缓存
@@ -1039,74 +1044,13 @@ const clearStopTimer = () => {
 // ==================== 初始化 ====================
 
 let initialized = false // 是否已初始化
-let handledQueryAgentId: number | undefined // 已处理过的路由 agentId
-
-// ==================== 首页动作 ====================
-
-/** 首页动作：新建会话、继续指定会话、以指定 Agent 开始新会话 */
-type HomeAction = { type: 'new' } | { type: 'session' | 'agent'; id: number }
-const HOME_ACTION_STATE_KEY = 'aiSessionHomeAction' // 路由 state 的 Key，与 AI 首页保持一致
-let pendingHomeAction: HomeAction | undefined // 已取出、待执行的首页动作
-
-/**
- * 取出首页动作：首页跳转时放在路由 state，取出后立即置空，
- * 使标签切换、浏览器前进后退回到该页时不会重复执行，也就不会重置当前会话
- */
-const takeHomeAction = () => {
-  const state = window.history.state
-  const action = state?.[HOME_ACTION_STATE_KEY] as HomeAction | null | undefined
-  if (!action) {
-    return
-  }
-  // 置空而不是删除：vue-router 记录的 state 会与 history.state 合并，删除的 Key 会被还原
-  window.history.replaceState({ ...state, [HOME_ACTION_STATE_KEY]: null }, '')
-  pendingHomeAction = action
-}
-
-/** 执行首页动作：页面已缓存时复用当前实例，只切换到目标会话或 Agent；输入框内容保留 */
-const applyHomeAction = async (action: HomeAction) => {
-  if (action.type === 'session') {
-    if (!sessionList.value.some((item) => item.id === action.id)) {
-      await getSessionList()
-    }
-    if (sessionList.value.some((item) => item.id === action.id)) {
-      await selectSession(action.id)
-    } else {
-      message.warning('指定的会话不存在或已被删除')
-    }
-    return
-  }
-  if (action.type === 'agent') {
-    if (!agentList.value.some((item) => item.id === action.id)) {
-      await getAgentList()
-    }
-    if (!agentList.value.some((item) => item.id === action.id)) {
-      message.warning('指定的 Agent 不存在、已关闭或已被删除')
-      return
-    }
-    // 已是该 Agent 的新会话时保持不变
-    if (activeSessionId.value || activeAgentId.value !== action.id) {
-      selectAgent(action.id)
-    }
-  } else if (activeSessionId.value) {
-    resetSession()
-  }
-  nextTick(() => messageInputRef.value?.focus())
-}
 
 /** 初始化 */
 onMounted(async () => {
-  takeHomeAction()
-  handledQueryAgentId = parseId(route.query.agentId) || undefined
   ModelApi.getModelSimpleList(AiModelTypeEnum.CHAT).then((list) => (chatModelList.value = list))
   await Promise.all([getAgentList(), getSessionList()])
-  const homeAction = pendingHomeAction
-  pendingHomeAction = undefined
   const sessionId = parseId(route.query.id)
-  if (homeAction) {
-    // 从首页进入：按首页动作打开
-    await applyHomeAction(homeAction)
-  } else if (sessionId) {
+  if (sessionId) {
     // URL 带会话编号时，回到该会话，并加载它的 Agent
     if (sessionList.value.some((item) => item.id === sessionId)) {
       await selectSession(sessionId)
@@ -1125,33 +1069,17 @@ onMounted(async () => {
   syncUrl()
 })
 
-/** 再次激活：首页动作优先；带入新的 agentId 时，切换 Agent；否则恢复失活时断开的接收 */
+/** 再次激活：首页明确打开时，重新定位到目标；否则恢复失活时断开的接收 */
 onActivated(() => {
   pageActive = true
-  takeHomeAction()
+  const open = pendingOpen
+  pendingOpen = false
+  // 首次挂载由 onMounted 按 query 初始化，不重复处理
   if (!initialized) {
     return
   }
-  if (pendingHomeAction) {
-    const action = pendingHomeAction
-    pendingHomeAction = undefined
-    applyHomeAction(action)
-    return
-  }
-  const agentId = parseId(route.query.agentId)
-  if (agentId && agentId !== handledQueryAgentId) {
-    handledQueryAgentId = agentId
-    // 从 Agent 配置「开始对话」进入：预选该 Agent 的新会话
-    if (agentList.value.some((item) => item.id === agentId)) {
-      selectAgent(agentId)
-    } else {
-      // 可能是新建的 Agent，重新加载列表
-      getAgentList().then(() => {
-        if (agentList.value.some((item) => item.id === agentId)) {
-          selectAgent(agentId)
-        }
-      })
-    }
+  if (open) {
+    handleOpen()
     return
   }
   // 失活时丢弃了加载结果或断开了接收，重新加载并续传
@@ -1164,6 +1092,61 @@ onActivated(() => {
     getSessionMessageList()
   }
 })
+
+// ==================== 首页明确打开 ====================
+
+const OPEN_QUERY_KEY = 'open' // 一次性参数：首页「新建会话」「继续会话」「从 Agent 开始」时携带
+const viewKey = route.fullPath // 本实例的缓存 key
+let pendingOpen = false // 是否有待处理的明确打开
+cachedViewKeys.add(viewKey)
+
+/**
+ * 进入会话页前去掉一次性参数，标签页与缓存 key 保持不变：
+ * 1. 目标正是本实例：记下待处理，激活后由 handleOpen 重新定位
+ * 2. 目标是其它已缓存实例：交给该实例的守卫处理
+ * 3. 目标未缓存：直接进入，由新实例在 onMounted 中按 query 初始化
+ */
+const removeOpenGuard = beforeEach((to) => {
+  if (to.name !== 'AiSession' || to.query[OPEN_QUERY_KEY] === undefined) {
+    return true
+  }
+  const query = { ...to.query }
+  delete query[OPEN_QUERY_KEY]
+  const target = { path: to.path, query, hash: to.hash }
+  const targetKey = resolve(target).fullPath
+  if (targetKey === viewKey) {
+    pendingOpen = true
+    return target
+  }
+  return cachedViewKeys.has(targetKey) ? true : target
+})
+
+/** 明确打开：按本页 query 定位到指定会话、指定 Agent 的新会话；都没有时进入新会话 */
+const handleOpen = async () => {
+  const sessionId = parseId(route.query.id)
+  if (sessionId) {
+    await getSessionList() // 会话可能已在其它页面新建或删除
+    if (sessionList.value.some((item) => item.id === sessionId)) {
+      await selectSession(sessionId)
+    } else {
+      message.warning('指定的会话不存在或已被删除')
+    }
+    return
+  }
+  const agentId = parseId(route.query.agentId)
+  if (agentId) {
+    await getAgentList() // Agent 可能已新建、关闭或删除
+    if (agentList.value.some((item) => item.id === agentId)) {
+      selectAgent(agentId)
+    } else {
+      message.warning('指定的 Agent 不存在、已关闭或已被删除')
+    }
+    return
+  }
+  if (activeSessionId.value) {
+    handleNewSession()
+  }
+}
 
 /** 同步当前 Agent、会话到 URL：只改地址栏，不触发路由跳转，避免页面重新渲染 */
 const syncUrl = () => {
@@ -1200,5 +1183,7 @@ onDeactivated(() => {
 onBeforeUnmount(() => {
   pageActive = false
   stopStream()
+  removeOpenGuard()
+  cachedViewKeys.delete(viewKey)
 })
 </script>
