@@ -22,7 +22,7 @@ export const widgetLineCompare = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '折线对比图',
+        value: '折线对比图'
       },
       {
         type: 'vue-color',
@@ -42,7 +42,7 @@ export const widgetLineCompare = {
               name: 'isShowTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -50,7 +50,7 @@ export const widgetLineCompare = {
               name: 'text',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -75,10 +75,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -89,9 +89,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -102,10 +102,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -140,10 +140,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -154,9 +154,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -167,10 +167,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -181,9 +181,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -193,7 +193,7 @@ export const widgetLineCompare = {
               name: 'titleTop',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -202,8 +202,8 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '折线设置',
@@ -214,7 +214,7 @@ export const widgetLineCompare = {
               name: 'markPoint',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-slider',
@@ -222,7 +222,7 @@ export const widgetLineCompare = {
               name: 'pointSize',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-select',
@@ -232,7 +232,7 @@ export const widgetLineCompare = {
               placeholder: '',
               selectOptions: [
                 { code: 'circle', name: '实心点' },
-                { code: 'emptyCircle', name: '空心点' },
+                { code: 'emptyCircle', name: '空心点' }
               ],
               value: 'circle'
             },
@@ -242,7 +242,7 @@ export const widgetLineCompare = {
               name: 'smoothCurve',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-slider',
@@ -250,7 +250,7 @@ export const widgetLineCompare = {
               name: 'lineWidth',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-switch',
@@ -258,7 +258,7 @@ export const widgetLineCompare = {
               name: 'area',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-slider',
@@ -266,9 +266,9 @@ export const widgetLineCompare = {
               name: 'areaThickness',
               required: false,
               placeholder: '',
-              value: 15,
-            },
-          ],
+              value: 15
+            }
+          ]
         },
         {
           name: 'X轴设置',
@@ -279,7 +279,7 @@ export const widgetLineCompare = {
               name: 'isShowX',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -287,7 +287,7 @@ export const widgetLineCompare = {
               name: 'isShowAxisLabelX',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -295,7 +295,7 @@ export const widgetLineCompare = {
               name: 'textColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -303,7 +303,7 @@ export const widgetLineCompare = {
               name: 'textFontSizeX',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -312,10 +312,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -326,9 +326,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -339,10 +339,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -360,7 +360,7 @@ export const widgetLineCompare = {
               name: 'isShowAxisLineX',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -368,7 +368,7 @@ export const widgetLineCompare = {
               name: 'lineColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -376,7 +376,7 @@ export const widgetLineCompare = {
               name: 'lineWidthX',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-input-text',
@@ -393,9 +393,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'start', name: '起点'},
-                {code: 'center', name: '中间'},
-                {code: 'end', name: '终点'},
+                { code: 'start', name: '起点' },
+                { code: 'center', name: '中间' },
+                { code: 'end', name: '终点' }
               ],
               value: 'end'
             },
@@ -405,7 +405,7 @@ export const widgetLineCompare = {
               name: 'nameColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -413,7 +413,7 @@ export const widgetLineCompare = {
               name: 'nameFontSizeX',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -422,10 +422,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -436,9 +436,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -449,14 +449,14 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '上Y轴设置',
@@ -467,7 +467,7 @@ export const widgetLineCompare = {
               name: 'isShowYTop',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -475,7 +475,7 @@ export const widgetLineCompare = {
               name: 'isShowAxisLabelYTop',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -483,7 +483,7 @@ export const widgetLineCompare = {
               name: 'maxYTop',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-text',
@@ -491,7 +491,7 @@ export const widgetLineCompare = {
               name: 'minYTop',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-select',
@@ -500,8 +500,8 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'left', name: '左'},
-                {code: 'right', name: '右'},
+                { code: 'left', name: '左' },
+                { code: 'right', name: '右' }
               ],
               value: 'left'
             },
@@ -519,7 +519,7 @@ export const widgetLineCompare = {
               name: 'textColorYTop',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -527,7 +527,7 @@ export const widgetLineCompare = {
               name: 'textFontSizeYTop',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -536,10 +536,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -550,9 +550,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -563,10 +563,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -576,7 +576,7 @@ export const widgetLineCompare = {
               name: 'scaleYTop',
               required: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -600,7 +600,7 @@ export const widgetLineCompare = {
               name: 'isShowAxisLineYTop',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -608,7 +608,7 @@ export const widgetLineCompare = {
               name: 'lineColorYTop',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -616,7 +616,7 @@ export const widgetLineCompare = {
               name: 'lineWidthYTop',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-input-text',
@@ -632,7 +632,7 @@ export const widgetLineCompare = {
               name: 'nameColorY',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -640,7 +640,7 @@ export const widgetLineCompare = {
               name: 'nameFontSizeY',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -649,10 +649,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -663,9 +663,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -676,10 +676,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -689,7 +689,7 @@ export const widgetLineCompare = {
               name: 'isShowSplitLineYTop',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -697,7 +697,7 @@ export const widgetLineCompare = {
               name: 'splitLineColorYTop',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -705,9 +705,9 @@ export const widgetLineCompare = {
               name: 'splitLineWidthYTop',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: '下Y轴设置',
@@ -718,7 +718,7 @@ export const widgetLineCompare = {
               name: 'isShowYBottom',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -726,7 +726,7 @@ export const widgetLineCompare = {
               name: 'isShowAxisLabelYBottom',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -734,7 +734,7 @@ export const widgetLineCompare = {
               name: 'maxYBottom',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-text',
@@ -742,7 +742,7 @@ export const widgetLineCompare = {
               name: 'minYBottom',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-select',
@@ -751,8 +751,8 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'left', name: '左'},
-                {code: 'right', name: '右'},
+                { code: 'left', name: '左' },
+                { code: 'right', name: '右' }
               ],
               value: 'left'
             },
@@ -770,7 +770,7 @@ export const widgetLineCompare = {
               name: 'textColorYBottom',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -778,7 +778,7 @@ export const widgetLineCompare = {
               name: 'textFontSizeYBottom',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -787,10 +787,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -801,9 +801,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -814,10 +814,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -827,7 +827,7 @@ export const widgetLineCompare = {
               name: 'scaleYBottom',
               required: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -851,7 +851,7 @@ export const widgetLineCompare = {
               name: 'isShowAxisLineYBottom',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -859,7 +859,7 @@ export const widgetLineCompare = {
               name: 'lineColorYBottom',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -867,7 +867,7 @@ export const widgetLineCompare = {
               name: 'lineWidthYBottom',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-input-text',
@@ -883,7 +883,7 @@ export const widgetLineCompare = {
               name: 'nameColorY',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -891,7 +891,7 @@ export const widgetLineCompare = {
               name: 'nameFontSizeY',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -900,10 +900,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -914,9 +914,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -927,10 +927,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -940,7 +940,7 @@ export const widgetLineCompare = {
               name: 'isShowSplitLineYBottom',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -948,7 +948,7 @@ export const widgetLineCompare = {
               name: 'splitLineColorYBottom',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -956,9 +956,9 @@ export const widgetLineCompare = {
               name: 'splitLineWidthYBottom',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: '图例操作',
@@ -969,7 +969,7 @@ export const widgetLineCompare = {
               name: 'isShowLegend',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -985,7 +985,7 @@ export const widgetLineCompare = {
               name: 'legendColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -993,7 +993,7 @@ export const widgetLineCompare = {
               name: 'legendFontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -1002,10 +1002,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1016,9 +1016,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1029,10 +1029,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -1042,7 +1042,7 @@ export const widgetLineCompare = {
               name: 'legendWidth',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-input-number',
@@ -1050,7 +1050,7 @@ export const widgetLineCompare = {
               name: 'legendHeight',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -1059,9 +1059,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -1072,8 +1072,8 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '顶部'},
-                {code: 'bottom', name: '底部'},
+                { code: 'top', name: '顶部' },
+                { code: 'bottom', name: '底部' }
               ],
               value: 'top'
             },
@@ -1084,12 +1084,12 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'vertical', name: '竖排'},
-                {code: 'horizontal', name: '横排'},
+                { code: 'vertical', name: '竖排' },
+                { code: 'horizontal', name: '横排' }
               ],
               value: 'horizontal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '数值设定',
@@ -1141,10 +1141,10 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1155,9 +1155,9 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1168,14 +1168,14 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '提示语设置',
@@ -1186,7 +1186,7 @@ export const widgetLineCompare = {
               name: 'tipsShow',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-select',
@@ -1196,7 +1196,7 @@ export const widgetLineCompare = {
               placeholder: '',
               selectOptions: [
                 { code: 'line', name: '线形' },
-                { code: 'cross', name: '十字形' },
+                { code: 'cross', name: '十字形' }
               ],
               value: 'line'
             },
@@ -1207,8 +1207,8 @@ export const widgetLineCompare = {
               required: false,
               placeholder: '',
               value: '#00FEFF'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '坐标轴边距设置',
@@ -1219,7 +1219,7 @@ export const widgetLineCompare = {
               name: 'marginLeft',
               required: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'el-slider',
@@ -1227,7 +1227,7 @@ export const widgetLineCompare = {
               name: 'marginRight',
               required: false,
               placeholder: '',
-              value: 50,
+              value: 50
             },
             {
               type: 'el-slider',
@@ -1235,7 +1235,7 @@ export const widgetLineCompare = {
               name: 'marginTop',
               required: false,
               placeholder: '',
-              value: 50,
+              value: 50
             },
             {
               type: 'el-slider',
@@ -1243,9 +1243,9 @@ export const widgetLineCompare = {
               name: 'marginBottom',
               required: false,
               placeholder: '',
-              value: 50,
-            },
-          ],
+              value: 50
+            }
+          ]
         },
         {
           name: '自定义配色',
@@ -1255,11 +1255,11 @@ export const widgetLineCompare = {
               label: '',
               name: 'customColor',
               required: false,
-              value: [{ color: '#36c5e7' }, { color: '#e68b55' }],
-            },
-          ],
-        },
-      ],
+              value: [{ color: '#36c5e7' }, { color: '#e68b55' }]
+            }
+          ]
+        }
+      ]
     ],
     // 数据
     data: [
@@ -1273,14 +1273,14 @@ export const widgetLineCompare = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -1299,17 +1299,17 @@ export const widgetLineCompare = {
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
         value: [
-          { "axis": "07-25", "name": "success", "data": "2" },
-          { "axis": "07-25", "name": "fail", "data": "10" },
-          { "axis": "07-26", "name": "success", "data": "5" },
-          { "axis": "07-26", "name": "fail", "data": "20" },
-          { "axis": "07-27", "name": "success", "data": "15" },
-          { "axis": "07-27", "name": "fail", "data": "30" },
-          { "axis": "07-28", "name": "success", "data": "10" },
-          { "axis": "07-28", "name": "fail", "data": "12" },
-          { "axis": "07-29", "name": "success", "data": "9" },
-          { "axis": "07-29", "name": "fail", "data": "16" },
-        ],
+          { axis: '07-25', name: 'success', data: '2' },
+          { axis: '07-25', name: 'fail', data: '10' },
+          { axis: '07-26', name: 'success', data: '5' },
+          { axis: '07-26', name: 'fail', data: '20' },
+          { axis: '07-27', name: 'success', data: '15' },
+          { axis: '07-27', name: 'fail', data: '30' },
+          { axis: '07-28', name: 'success', data: '10' },
+          { axis: '07-28', name: 'fail', data: '12' },
+          { axis: '07-29', name: 'success', data: '9' },
+          { axis: '07-29', name: 'fail', data: '16' }
+        ]
       },
       {
         type: 'dycustComponents',
@@ -1321,8 +1321,8 @@ export const widgetLineCompare = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-stackchart',
         dictKey: 'STACK_PROPERTIES',
-        value: '',
-      },
+        value: ''
+      }
     ],
     // 坐标
     position: [
@@ -1332,7 +1332,7 @@ export const widgetLineCompare = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -1340,7 +1340,7 @@ export const widgetLineCompare = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -1348,7 +1348,7 @@ export const widgetLineCompare = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 650,
+        value: 650
       },
       {
         type: 'el-input-number',
@@ -1356,8 +1356,8 @@ export const widgetLineCompare = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 370,
-      },
-    ],
+        value: 370
+      }
+    ]
   }
 } satisfies WidgetTool

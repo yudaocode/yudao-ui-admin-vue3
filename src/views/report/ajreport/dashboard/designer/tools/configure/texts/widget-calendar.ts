@@ -20,7 +20,7 @@ export const widgetCalendar = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '日历',
+        value: '日历'
       },
       [
         {
@@ -113,7 +113,8 @@ export const widgetCalendar = {
               required: false,
               placeholder: '',
               value: 'rgb(0, 0, 0)'
-            },{
+            },
+            {
               type: 'vue-color',
               label: '选中背景色',
               name: 'selectedBackground',
@@ -135,23 +136,25 @@ export const widgetCalendar = {
               name: 'isButton',
               required: false,
               placeholder: '',
-              value: true,
-            },
+              value: true
+            }
           ]
         }
       ],
-      [{
-        name: '组件联动',
-        list: [
-          {
-            type: 'componentLinkage',
-            label: '',
-            name: 'componentLinkage',
-            required: false,
-            value: []
-          }
-        ]
-      }]
+      [
+        {
+          name: '组件联动',
+          list: [
+            {
+              type: 'componentLinkage',
+              label: '',
+              name: 'componentLinkage',
+              required: false,
+              value: []
+            }
+          ]
+        }
+      ]
     ],
     data: [
       {
@@ -164,14 +167,14 @@ export const widgetCalendar = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -191,14 +194,14 @@ export const widgetCalendar = {
         relactiveDomValue: 'staticData',
         value: [
           {
-            "date": "2025-06-01",
-            "data": '2单'
+            date: '2025-06-01',
+            data: '2单'
           },
           {
-            "date": "2025-06-02",
-            "data": '10单'
+            date: '2025-06-02',
+            data: '10单'
           }
-        ],
+        ]
       },
       {
         type: 'dycustComponents',
@@ -210,7 +213,7 @@ export const widgetCalendar = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-calendar',
         dictKey: 'CALENDAR_PROPERTIES',
-        value: '',
+        value: ''
       }
     ],
     position: [
@@ -220,7 +223,7 @@ export const widgetCalendar = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -228,7 +231,7 @@ export const widgetCalendar = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -236,7 +239,7 @@ export const widgetCalendar = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 600,
+        value: 600
       },
       {
         type: 'el-input-number',
@@ -244,8 +247,8 @@ export const widgetCalendar = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 400,
-      },
+        value: 400
+      }
     ]
   }
 } satisfies WidgetTool

@@ -107,7 +107,10 @@ const resetQuery = () => {
 
 /** 播放：播放列表为当前页中已完成的作品 */
 const handlePlay = (item: MusicVO) => {
-  playerRef.value?.play(item, list.value.filter((music) => music.status === item.status))
+  playerRef.value?.play(
+    item,
+    list.value.filter((music) => music.status === item.status)
+  )
 }
 
 /** 详情 */

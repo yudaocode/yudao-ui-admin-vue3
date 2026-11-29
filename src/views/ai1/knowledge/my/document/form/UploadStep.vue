@@ -53,11 +53,7 @@
         <el-input v-model="urlForm.url" maxlength="1024" placeholder="请输入文档链接" />
       </el-form-item>
       <el-form-item label="显示名称" prop="name">
-        <el-input
-          v-model="urlForm.name"
-          maxlength="255"
-          placeholder="请输入文档名称（含扩展名）"
-        />
+        <el-input v-model="urlForm.name" maxlength="255" placeholder="请输入文档名称（含扩展名）" />
       </el-form-item>
       <el-form-item>
         <el-button @click="addUrl">添加到导入列表</el-button>

@@ -22,7 +22,7 @@ export const widgetPiePercentage = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '百分比图',
+        value: '百分比图'
       },
       {
         type: 'vue-color',
@@ -42,7 +42,7 @@ export const widgetPiePercentage = {
               name: 'innerNumber',
               required: false,
               placeholder: '',
-              value: 65,
+              value: 65
             },
             {
               type: 'el-slider',
@@ -50,7 +50,7 @@ export const widgetPiePercentage = {
               name: 'outerNumber',
               required: false,
               placeholder: '',
-              value: 80,
+              value: 80
             },
             {
               type: 'el-input-number',
@@ -91,7 +91,7 @@ export const widgetPiePercentage = {
               required: false,
               placeholder: '',
               value: '#061740'
-            },
+            }
           ]
         },
         {
@@ -134,9 +134,9 @@ export const widgetPiePercentage = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -147,10 +147,10 @@ export const widgetPiePercentage = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -191,9 +191,9 @@ export const widgetPiePercentage = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -204,14 +204,14 @@ export const widgetPiePercentage = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '渐变色',
@@ -239,10 +239,10 @@ export const widgetPiePercentage = {
               required: false,
               placeholder: '',
               value: '#173164'
-            },
+            }
           ]
         }
-      ],
+      ]
     ],
     // 数据
     data: [
@@ -256,14 +256,14 @@ export const widgetPiePercentage = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -281,9 +281,7 @@ export const widgetPiePercentage = {
         placeholder: '',
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
-        value: [
-          { "num": 60 }
-        ],
+        value: [{ num: 60 }]
       },
       {
         type: 'dycustComponents',
@@ -295,8 +293,8 @@ export const widgetPiePercentage = {
         chartType: 'widget-piechart',
         dictKey: 'TEXT_PROPERTIES',
         relactiveDomValue: 'dynamicData',
-        value: '',
-      },
+        value: ''
+      }
     ],
     // 坐标
     position: [
@@ -306,7 +304,7 @@ export const widgetPiePercentage = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -314,7 +312,7 @@ export const widgetPiePercentage = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -322,7 +320,7 @@ export const widgetPiePercentage = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 400,
+        value: 400
       },
       {
         type: 'el-input-number',
@@ -330,8 +328,8 @@ export const widgetPiePercentage = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 300,
-      },
-    ],
+        value: 300
+      }
+    ]
   }
 } satisfies WidgetTool

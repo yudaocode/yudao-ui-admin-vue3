@@ -150,7 +150,8 @@ const groups = computed<SessionGroup[]>(() => {
   const monthMap = new Map<string, Session[]>()
   // 按最近活跃倒序
   const sorted = [...props.sessionList].sort(
-    (a, b) => dayjs(b.updateTime || b.createTime).valueOf() - dayjs(a.updateTime || a.createTime).valueOf()
+    (a, b) =>
+      dayjs(b.updateTime || b.createTime).valueOf() - dayjs(a.updateTime || a.createTime).valueOf()
   )
   for (const item of sorted) {
     if (item.pinned) {

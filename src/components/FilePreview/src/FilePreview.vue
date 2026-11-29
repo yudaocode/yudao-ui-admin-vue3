@@ -83,13 +83,7 @@ const props = withDefaults(
  * engine-error：引擎加载或初始化失败；load-error：文件下载或解析失败；unsupported：受限场景下不提供在线预览
  */
 type PreviewStatus =
-  | 'empty'
-  | 'engine'
-  | 'loading'
-  | 'ready'
-  | 'engine-error'
-  | 'load-error'
-  | 'unsupported'
+  'empty' | 'engine' | 'loading' | 'ready' | 'engine-error' | 'load-error' | 'unsupported'
 
 /** 引擎失败原因：入口脚本加载失败，或 mountViewer 初始化失败 */
 type EngineErrorReason = FileViewerLoadErrorReason | 'init'

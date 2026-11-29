@@ -15,10 +15,16 @@
 
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
-import { applyAxisLimit, axisLimit } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
+import {
+  applyAxisLimit,
+  axisLimit
+} from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
 import { applyYAxisLabelWidth } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelWidth'
 import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
-import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
+import {
+  useWidget,
+  widgetProps
+} from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import ClickActionDialog from '@/views/report/ajreport/dashboard/components/core/linkage/ClickActionDialog.vue'
 
 defineOptions({ name: 'WidgetLineChart' })

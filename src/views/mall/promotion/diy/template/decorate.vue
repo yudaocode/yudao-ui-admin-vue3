@@ -96,8 +96,7 @@ const handleTemplateItemChange = (val: number) => {
   if (val === 0) {
     libs.value = templateLibs
     currentFormData.value = (isEmpty(data) ? formData.value : data) as
-      | DiyTemplateApi.DiyTemplatePropertyVO
-      | DiyPageApi.DiyPageVO
+      DiyTemplateApi.DiyTemplatePropertyVO | DiyPageApi.DiyPageVO
     return
   }
 
@@ -182,8 +181,7 @@ const recoverPageIndex = () => {
 
   // 重新初始化数据
   currentFormData.value = formData.value as
-    | DiyTemplateApi.DiyTemplatePropertyVO
-    | DiyPageApi.DiyPageVO
+    DiyTemplateApi.DiyTemplatePropertyVO | DiyPageApi.DiyPageVO
   currentFormDataMap.value = new Map<
     string,
     DiyTemplateApi.DiyTemplatePropertyVO | DiyPageApi.DiyPageVO

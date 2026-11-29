@@ -7,7 +7,11 @@
         v-if="total > 0"
         class="ml-12px min-w-0 truncate text-12px text-[var(--el-text-color-secondary)]"
       >
-        {{ total > sessions.length ? `共 ${total} 个 · 显示最近 ${sessions.length} 个` : `共 ${total} 个` }}
+        {{
+          total > sessions.length
+            ? `共 ${total} 个 · 显示最近 ${sessions.length} 个`
+            : `共 ${total} 个`
+        }}
       </span>
       <el-link type="primary" :underline="false" class="ml-auto shrink-0" @click="emit('more')">
         全部会话 <Icon icon="ep:arrow-right" :size="12" />

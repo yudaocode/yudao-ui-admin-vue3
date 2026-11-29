@@ -22,7 +22,7 @@ export const widgetBarlinechart = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '柱线图',
+        value: '柱线图'
       },
       {
         // 同柱状图：打开后类目轴在左侧，柱、线的数值轴分别在下方、上方；旧大屏没有该项按关闭
@@ -31,7 +31,7 @@ export const widgetBarlinechart = {
         name: 'verticalShow',
         required: false,
         placeholder: '',
-        value: false,
+        value: false
       },
       {
         type: 'vue-color',
@@ -51,7 +51,7 @@ export const widgetBarlinechart = {
               name: 'isShowTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -59,7 +59,7 @@ export const widgetBarlinechart = {
               name: 'text',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -84,10 +84,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -98,9 +98,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -111,10 +111,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -149,10 +149,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -163,9 +163,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -176,10 +176,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -190,9 +190,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -202,7 +202,7 @@ export const widgetBarlinechart = {
               name: 'titleTop',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -211,8 +211,8 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '柱体设置',
@@ -223,7 +223,7 @@ export const widgetBarlinechart = {
               name: 'maxWidth',
               required: false,
               placeholder: '',
-              value: 15,
+              value: 15
             },
             {
               type: 'el-slider',
@@ -231,7 +231,7 @@ export const widgetBarlinechart = {
               name: 'radius',
               require: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-slider',
@@ -239,7 +239,7 @@ export const widgetBarlinechart = {
               name: 'minHeight',
               require: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-switch',
@@ -247,7 +247,7 @@ export const widgetBarlinechart = {
               name: 'isShowBackground',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -255,7 +255,7 @@ export const widgetBarlinechart = {
               name: 'backgroundStyleColor',
               required: false,
               placeholder: '',
-              value: 'rgba(180, 180, 180, 0.2)',
+              value: 'rgba(180, 180, 180, 0.2)'
             },
             {
               type: 'vue-color',
@@ -263,7 +263,7 @@ export const widgetBarlinechart = {
               name: 'backgroundStyleBorderColor',
               required: false,
               placeholder: '',
-              value: '#000',
+              value: '#000'
             },
             {
               type: 'el-input-number',
@@ -271,7 +271,7 @@ export const widgetBarlinechart = {
               name: 'backgroundStyleBorderWidth',
               required: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-select',
@@ -280,9 +280,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'solid', name: '实线'},
-                {code: 'dashed', name: '虚线'},
-                {code: 'dotted', name: '斑点'},
+                { code: 'solid', name: '实线' },
+                { code: 'dashed', name: '虚线' },
+                { code: 'dotted', name: '斑点' }
               ],
               value: 'dashed'
             },
@@ -292,7 +292,7 @@ export const widgetBarlinechart = {
               name: 'backgroundStyleShadowBlur',
               required: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'vue-color',
@@ -300,7 +300,7 @@ export const widgetBarlinechart = {
               name: 'backgroundStyleShadowColor',
               required: false,
               placeholder: '',
-              value: 'rgba(0, 0, 0, 0.5)',
+              value: 'rgba(0, 0, 0, 0.5)'
             },
             {
               type: 'el-slider',
@@ -308,9 +308,9 @@ export const widgetBarlinechart = {
               name: 'backgroundStyleOpacity',
               require: false,
               placeholder: '',
-              value: 100,
-            },
-          ],
+              value: 100
+            }
+          ]
         },
         {
           name: '折线设置',
@@ -321,7 +321,7 @@ export const widgetBarlinechart = {
               name: 'markPoint',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-slider',
@@ -329,7 +329,7 @@ export const widgetBarlinechart = {
               name: 'pointSize',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-select',
@@ -338,8 +338,8 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'circle', name: '实心点'},
-                {code: 'emptyCircle', name: '空心点'},
+                { code: 'circle', name: '实心点' },
+                { code: 'emptyCircle', name: '空心点' }
               ],
               value: 'circle'
             },
@@ -349,7 +349,7 @@ export const widgetBarlinechart = {
               name: 'smoothCurve',
               required: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-slider',
@@ -357,7 +357,7 @@ export const widgetBarlinechart = {
               name: 'lineWidth',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-switch',
@@ -365,7 +365,7 @@ export const widgetBarlinechart = {
               name: 'area',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-slider',
@@ -373,9 +373,9 @@ export const widgetBarlinechart = {
               name: 'areaThickness',
               required: false,
               placeholder: '',
-              value: 15,
-            },
-          ],
+              value: 15
+            }
+          ]
         },
         {
           name: 'X轴设置',
@@ -386,7 +386,7 @@ export const widgetBarlinechart = {
               name: 'isShowX',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -394,7 +394,7 @@ export const widgetBarlinechart = {
               name: 'isShowAxisLabelX',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -402,7 +402,7 @@ export const widgetBarlinechart = {
               name: 'maxX',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-text',
@@ -410,7 +410,7 @@ export const widgetBarlinechart = {
               name: 'minX',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-select',
@@ -419,8 +419,8 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '顶'},
-                {code: 'bottom', name: '底'},
+                { code: 'top', name: '顶' },
+                { code: 'bottom', name: '底' }
               ],
               value: 'bottom'
             },
@@ -438,7 +438,7 @@ export const widgetBarlinechart = {
               name: 'textColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -446,7 +446,7 @@ export const widgetBarlinechart = {
               name: 'textFontSizeX',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -455,10 +455,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -469,9 +469,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -482,10 +482,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -495,7 +495,7 @@ export const widgetBarlinechart = {
               name: 'textRowsBreakAuto',
               required: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-text',
@@ -503,7 +503,7 @@ export const widgetBarlinechart = {
               name: 'textRowsNum',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-number',
@@ -527,7 +527,7 @@ export const widgetBarlinechart = {
               name: 'isShowAxisLineX',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -543,7 +543,7 @@ export const widgetBarlinechart = {
               name: 'lineColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -551,7 +551,7 @@ export const widgetBarlinechart = {
               name: 'lineWidthX',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-input-text',
@@ -568,9 +568,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'start', name: '起点'},
-                {code: 'center', name: '中间'},
-                {code: 'end', name: '终点'},
+                { code: 'start', name: '起点' },
+                { code: 'center', name: '中间' },
+                { code: 'end', name: '终点' }
               ],
               value: 'end'
             },
@@ -597,10 +597,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -611,9 +611,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -624,10 +624,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -637,7 +637,7 @@ export const widgetBarlinechart = {
               name: 'isShowSplitLineX',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -645,7 +645,7 @@ export const widgetBarlinechart = {
               name: 'splitLineColorX',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -653,9 +653,9 @@ export const widgetBarlinechart = {
               name: 'splitLineWidthX',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: '左Y轴设置',
@@ -666,7 +666,7 @@ export const widgetBarlinechart = {
               name: 'isShowYLeft',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -674,7 +674,7 @@ export const widgetBarlinechart = {
               name: 'isShowAxisLabelYLeft',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -682,7 +682,7 @@ export const widgetBarlinechart = {
               name: 'maxYLeft',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-text',
@@ -690,7 +690,7 @@ export const widgetBarlinechart = {
               name: 'minYLeft',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-select',
@@ -699,8 +699,8 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'left', name: '左'},
-                {code: 'right', name: '右'},
+                { code: 'left', name: '左' },
+                { code: 'right', name: '右' }
               ],
               value: 'left'
             },
@@ -718,7 +718,7 @@ export const widgetBarlinechart = {
               name: 'textColorYLeft',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -726,7 +726,7 @@ export const widgetBarlinechart = {
               name: 'textFontSizeYLeft',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -735,10 +735,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -749,9 +749,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -762,10 +762,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -775,7 +775,7 @@ export const widgetBarlinechart = {
               name: 'scaleYLeft',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -799,7 +799,7 @@ export const widgetBarlinechart = {
               name: 'isShowAxisLineYLeft',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -807,7 +807,7 @@ export const widgetBarlinechart = {
               name: 'lineColorYLeft',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -815,7 +815,7 @@ export const widgetBarlinechart = {
               name: 'lineWidthYLeft',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-input-text',
@@ -832,9 +832,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'start', name: '起点'},
-                {code: 'center', name: '中间'},
-                {code: 'end', name: '终点'},
+                { code: 'start', name: '起点' },
+                { code: 'center', name: '中间' },
+                { code: 'end', name: '终点' }
               ],
               value: 'end'
             },
@@ -844,7 +844,7 @@ export const widgetBarlinechart = {
               name: 'nameColorYLeft',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -852,7 +852,7 @@ export const widgetBarlinechart = {
               name: 'nameFontSizeYLeft',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -861,10 +861,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -875,9 +875,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -888,10 +888,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -901,7 +901,7 @@ export const widgetBarlinechart = {
               name: 'isShowSplitLineYLeft',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -909,7 +909,7 @@ export const widgetBarlinechart = {
               name: 'splitLineColorYLeft',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -917,9 +917,9 @@ export const widgetBarlinechart = {
               name: 'splitLineFontWidthYLeft',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: '右Y轴设置',
@@ -930,7 +930,7 @@ export const widgetBarlinechart = {
               name: 'isShowYRight',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -938,7 +938,7 @@ export const widgetBarlinechart = {
               name: 'isShowAxisLabelYRight',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -946,7 +946,7 @@ export const widgetBarlinechart = {
               name: 'maxYRight',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-input-text',
@@ -954,7 +954,7 @@ export const widgetBarlinechart = {
               name: 'minYRight',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-select',
@@ -963,8 +963,8 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'left', name: '左'},
-                {code: 'right', name: '右'},
+                { code: 'left', name: '左' },
+                { code: 'right', name: '右' }
               ],
               value: 'right'
             },
@@ -974,7 +974,7 @@ export const widgetBarlinechart = {
               name: 'textColorYRight',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -982,7 +982,7 @@ export const widgetBarlinechart = {
               name: 'textFontSizeYRight',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -991,10 +991,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1005,9 +1005,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1018,10 +1018,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -1031,7 +1031,7 @@ export const widgetBarlinechart = {
               name: 'scaleYRight',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -1055,7 +1055,7 @@ export const widgetBarlinechart = {
               name: 'isShowAxisLineYRight',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -1063,7 +1063,7 @@ export const widgetBarlinechart = {
               name: 'lineColorYRight',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -1071,7 +1071,7 @@ export const widgetBarlinechart = {
               name: 'lineWidthYRight',
               required: false,
               placeholder: '',
-              value: 1,
+              value: 1
             },
             {
               type: 'el-input-text',
@@ -1088,9 +1088,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'start', name: '起点'},
-                {code: 'center', name: '中间'},
-                {code: 'end', name: '终点'},
+                { code: 'start', name: '起点' },
+                { code: 'center', name: '中间' },
+                { code: 'end', name: '终点' }
               ],
               value: 'end'
             },
@@ -1100,7 +1100,7 @@ export const widgetBarlinechart = {
               name: 'nameColorYRight',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -1108,7 +1108,7 @@ export const widgetBarlinechart = {
               name: 'nameFontSizeYRight',
               required: false,
               placeholder: '',
-              value: 14,
+              value: 14
             },
             {
               type: 'el-select',
@@ -1117,10 +1117,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1131,9 +1131,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1144,10 +1144,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -1157,7 +1157,7 @@ export const widgetBarlinechart = {
               name: 'isShowSplitLineYRight',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'vue-color',
@@ -1165,7 +1165,7 @@ export const widgetBarlinechart = {
               name: 'splitLineColorYRight',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -1173,9 +1173,9 @@ export const widgetBarlinechart = {
               name: 'splitLineFontWidthYRight',
               required: false,
               placeholder: '',
-              value: 1,
-            },
-          ],
+              value: 1
+            }
+          ]
         },
         {
           name: '图例操作',
@@ -1186,7 +1186,7 @@ export const widgetBarlinechart = {
               name: 'isShowLegend',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -1202,7 +1202,7 @@ export const widgetBarlinechart = {
               name: 'legendColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -1210,7 +1210,7 @@ export const widgetBarlinechart = {
               name: 'legendFontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -1219,10 +1219,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1233,9 +1233,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1246,10 +1246,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -1259,7 +1259,7 @@ export const widgetBarlinechart = {
               name: 'legendWidth',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-input-number',
@@ -1267,7 +1267,7 @@ export const widgetBarlinechart = {
               name: 'legendHeight',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -1276,9 +1276,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -1289,8 +1289,8 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '顶部'},
-                {code: 'bottom', name: '底部'},
+                { code: 'top', name: '顶部' },
+                { code: 'bottom', name: '底部' }
               ],
               value: 'top'
             },
@@ -1301,12 +1301,12 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'vertical', name: '竖排'},
-                {code: 'horizontal', name: '横排'},
+                { code: 'vertical', name: '竖排' },
+                { code: 'horizontal', name: '横排' }
               ],
               value: 'horizontal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '柱体数值设定',
@@ -1334,14 +1334,14 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '上'},
-                {code: 'left', name: '左'},
-                {code: 'right', name: '右'},
-                {code: 'inside', name: '里'},
-                {code: 'insideTop', name: '里顶'},
-                {code: 'insideLeft', name: '里左'},
-                {code: 'insideRight', name: '里右'},
-                {code: 'insideBottom', name: '里底'},
+                { code: 'top', name: '上' },
+                { code: 'left', name: '左' },
+                { code: 'right', name: '右' },
+                { code: 'inside', name: '里' },
+                { code: 'insideTop', name: '里顶' },
+                { code: 'insideLeft', name: '里左' },
+                { code: 'insideRight', name: '里右' },
+                { code: 'insideBottom', name: '里底' }
               ],
               value: 'top'
             },
@@ -1376,10 +1376,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1390,9 +1390,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1403,14 +1403,14 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '折线数值设定',
@@ -1438,14 +1438,14 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'top', name: '上'},
-                {code: 'left', name: '左'},
-                {code: 'right', name: '右'},
-                {code: 'inside', name: '里'},
-                {code: 'insideTop', name: '里顶'},
-                {code: 'insideLeft', name: '里左'},
-                {code: 'insideRight', name: '里右'},
-                {code: 'insideBottom', name: '里底'},
+                { code: 'top', name: '上' },
+                { code: 'left', name: '左' },
+                { code: 'right', name: '右' },
+                { code: 'inside', name: '里' },
+                { code: 'insideTop', name: '里顶' },
+                { code: 'insideLeft', name: '里左' },
+                { code: 'insideRight', name: '里右' },
+                { code: 'insideBottom', name: '里底' }
               ],
               value: 'top'
             },
@@ -1480,10 +1480,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1494,9 +1494,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1507,14 +1507,14 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '提示语设置',
@@ -1534,8 +1534,8 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'item', name: '数据项'},
-                {code: 'axis', name: '坐标轴'},
+                { code: 'item', name: '数据项' },
+                { code: 'axis', name: '坐标轴' }
               ],
               value: 'axis'
             },
@@ -1546,10 +1546,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'none', name: '无'},
-                {code: 'line', name: '直线'},
-                {code: 'shadow', name: '阴影'},
-                {code: 'cross', name: '十字准星'},
+                { code: 'none', name: '无' },
+                { code: 'line', name: '直线' },
+                { code: 'shadow', name: '阴影' },
+                { code: 'cross', name: '十字准星' }
               ],
               value: 'shadow'
             },
@@ -1584,10 +1584,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -1598,9 +1598,9 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -1611,10 +1611,10 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -1633,8 +1633,8 @@ export const widgetBarlinechart = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '坐标轴边距设置',
@@ -1645,7 +1645,7 @@ export const widgetBarlinechart = {
               name: 'marginLeft',
               required: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'el-slider',
@@ -1653,7 +1653,7 @@ export const widgetBarlinechart = {
               name: 'marginRight',
               required: false,
               placeholder: '',
-              value: 50,
+              value: 50
             },
             {
               type: 'el-slider',
@@ -1661,7 +1661,7 @@ export const widgetBarlinechart = {
               name: 'marginTop',
               required: false,
               placeholder: '',
-              value: 50,
+              value: 50
             },
             {
               type: 'el-slider',
@@ -1669,9 +1669,9 @@ export const widgetBarlinechart = {
               name: 'marginBottom',
               required: false,
               placeholder: '',
-              value: 10,
-            },
-          ],
+              value: 10
+            }
+          ]
         },
         {
           name: '自定义配色',
@@ -1681,11 +1681,17 @@ export const widgetBarlinechart = {
               label: '',
               name: 'customColor',
               required: false,
-              value: [{color: '#ff7f50'}, {color: '#87cefa'}, {color: '#da70d6'}, {color: '#32cd32'}, {color: '#6495ed'}],
-            },
-          ],
-        },
-      ],
+              value: [
+                { color: '#ff7f50' },
+                { color: '#87cefa' },
+                { color: '#da70d6' },
+                { color: '#32cd32' },
+                { color: '#6495ed' }
+              ]
+            }
+          ]
+        }
+      ]
     ],
     // 数据
     data: [
@@ -1699,14 +1705,14 @@ export const widgetBarlinechart = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -1725,18 +1731,18 @@ export const widgetBarlinechart = {
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
         value: [
-          {"axis": "1月", "bar": 2.6, "line": 2},
-          {"axis": "2月", "bar": 5.9, "line": 2.2},
-          {"axis": "3月", "bar": 9, "line": 3.3},
-          {"axis": "4月", "bar": 26.4, "line": 4.5},
-          {"axis": "5月", "bar": 28.7, "line": 6.3},
-          {"axis": "6月", "bar": 70.7, "line": 10.2},
-          {"axis": "7月", "bar": 175.6, "line": 20.3},
-          {"axis": "8月", "bar": 182.2, "line": 23.4},
-          {"axis": "9月", "bar": 48.7, "line": 23},
-          {"axis": "10月", "bar": 18.8, "line": 16.5},
-          {"axis": "11月", "bar": 6, "line": 12},
-          {"axis": "12月", "bar": 2.3, "line": 6.2},
+          { axis: '1月', bar: 2.6, line: 2 },
+          { axis: '2月', bar: 5.9, line: 2.2 },
+          { axis: '3月', bar: 9, line: 3.3 },
+          { axis: '4月', bar: 26.4, line: 4.5 },
+          { axis: '5月', bar: 28.7, line: 6.3 },
+          { axis: '6月', bar: 70.7, line: 10.2 },
+          { axis: '7月', bar: 175.6, line: 20.3 },
+          { axis: '8月', bar: 182.2, line: 23.4 },
+          { axis: '9月', bar: 48.7, line: 23 },
+          { axis: '10月', bar: 18.8, line: 16.5 },
+          { axis: '11月', bar: 6, line: 12 },
+          { axis: '12月', bar: 2.3, line: 6.2 }
         ]
       },
       {
@@ -1748,8 +1754,8 @@ export const widgetBarlinechart = {
         relactiveDom: 'dataType',
         chartType: 'widget-barlinechart',
         dictKey: 'BAR_LINE_PROPERTIES',
-        relactiveDomValue: 'dynamicData',
-      },
+        relactiveDomValue: 'dynamicData'
+      }
     ],
     // 坐标
     position: [
@@ -1759,7 +1765,7 @@ export const widgetBarlinechart = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -1767,7 +1773,7 @@ export const widgetBarlinechart = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -1775,7 +1781,7 @@ export const widgetBarlinechart = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 500,
+        value: 500
       },
       {
         type: 'el-input-number',
@@ -1783,8 +1789,8 @@ export const widgetBarlinechart = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 250,
-      },
-    ],
+        value: 250
+      }
+    ]
   }
 } satisfies WidgetTool

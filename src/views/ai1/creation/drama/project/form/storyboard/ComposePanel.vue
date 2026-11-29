@@ -133,7 +133,11 @@
 </template>
 
 <script setup lang="ts">
-import { DramaComposeReqVO, DramaProjectApi, DramaProjectDetailVO } from '@/api/ai1/creation/drama/project'
+import {
+  DramaComposeReqVO,
+  DramaProjectApi,
+  DramaProjectDetailVO
+} from '@/api/ai1/creation/drama/project'
 import { DramaAssetApi } from '@/api/ai1/creation/drama/asset'
 import {
   AiDramaAudioTypeEnum,

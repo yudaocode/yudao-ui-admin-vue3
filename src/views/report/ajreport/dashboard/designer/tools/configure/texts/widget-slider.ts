@@ -20,7 +20,10 @@ import {
   SLIDER_DEFAULT_IMAGES,
   SLIDER_DEFAULT_INTERVAL
 } from '@/views/report/ajreport/dashboard/components/widgets/texts/sliderDefaults'
-import type { WidgetOptionItem, WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+import type {
+  WidgetOptionItem,
+  WidgetTool
+} from '@/views/report/ajreport/dashboard/designer/tools/types'
 
 const imageSlots: WidgetOptionItem[] = []
 for (let i = 1; i <= SLIDER_IMAGE_COUNT; i++) {
@@ -30,7 +33,7 @@ for (let i = 1; i <= SLIDER_IMAGE_COUNT; i++) {
     name: `image${i}`,
     required: false,
     placeholder: '',
-    value: SLIDER_DEFAULT_IMAGES[i - 1] || '',
+    value: SLIDER_DEFAULT_IMAGES[i - 1] || ''
   })
 }
 
@@ -49,7 +52,7 @@ export const widgetSliders = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '轮播图片',
+        value: '轮播图片'
       },
       {
         type: 'el-switch',
@@ -57,7 +60,7 @@ export const widgetSliders = {
         name: 'hideLayer',
         required: false,
         placeholder: '',
-        value: false,
+        value: false
       },
       {
         type: 'el-select',
@@ -67,9 +70,9 @@ export const widgetSliders = {
         placeholder: '',
         selectOptions: [
           { code: 'horizontal', name: '水平（左右）' },
-          { code: 'vertical', name: '垂直（上下）' },
+          { code: 'vertical', name: '垂直（上下）' }
         ],
-        value: 'horizontal',
+        value: 'horizontal'
       },
       {
         type: 'el-select',
@@ -80,9 +83,9 @@ export const widgetSliders = {
         selectOptions: [
           { code: 'number', name: '数字' },
           { code: 'dot', name: '圆点' },
-          { code: 'none', name: '不显示' },
+          { code: 'none', name: '不显示' }
         ],
-        value: 'number',
+        value: 'number'
       },
       {
         type: 'el-input-number',
@@ -90,9 +93,9 @@ export const widgetSliders = {
         name: 'tabTime',
         required: false,
         placeholder: '',
-        value: SLIDER_DEFAULT_INTERVAL,
+        value: SLIDER_DEFAULT_INTERVAL
       },
-      ...imageSlots,
+      ...imageSlots
     ],
     // 数据：静态数据用上面的图片槽位；动态数据每行一张，取映射字段的图片地址（规则同图片组件，见 imageUrl.ts），
     // 没有可用地址时回退到图片槽位。旧大屏没有数据配置，按静态数据
@@ -107,14 +110,14 @@ export const widgetSliders = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -134,8 +137,8 @@ export const widgetSliders = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-text',
         dictKey: 'TEXT_PROPERTIES',
-        value: '',
-      },
+        value: ''
+      }
     ],
     // 坐标
     position: [
@@ -145,7 +148,7 @@ export const widgetSliders = {
         name: 'left',
         required: true,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -153,7 +156,7 @@ export const widgetSliders = {
         name: 'top',
         required: true,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -161,7 +164,7 @@ export const widgetSliders = {
         name: 'width',
         required: true,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 450,
+        value: 450
       },
       {
         type: 'el-input-number',
@@ -169,8 +172,8 @@ export const widgetSliders = {
         name: 'height',
         required: true,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 230,
-      },
-    ],
-  },
+        value: 230
+      }
+    ]
+  }
 } satisfies WidgetTool

@@ -22,7 +22,7 @@ export const widgetDecoratePie = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '静态装饰饼图',
+        value: '静态装饰饼图'
       },
       {
         type: 'vue-color',
@@ -59,7 +59,7 @@ export const widgetDecoratePie = {
               required: false,
               placeholder: '',
               value: '#28E8FA'
-            },
+            }
           ]
         },
         {
@@ -72,7 +72,7 @@ export const widgetDecoratePie = {
               required: false,
               placeholder: '',
               value: '#4FADFD'
-            },
+            }
           ]
         },
         {
@@ -93,7 +93,7 @@ export const widgetDecoratePie = {
               required: false,
               placeholder: '',
               value: '#28E8FA'
-            },
+            }
           ]
         },
         {
@@ -122,7 +122,7 @@ export const widgetDecoratePie = {
               required: false,
               placeholder: '',
               value: 'rgba(203,203,203,.2)'
-            },
+            }
           ]
         },
         {
@@ -231,7 +231,7 @@ export const widgetDecoratePie = {
               required: false,
               placeholder: '',
               value: '#0dc2fe'
-            },
+            }
           ]
         },
         {
@@ -340,7 +340,7 @@ export const widgetDecoratePie = {
               required: false,
               placeholder: '',
               value: '#0dc2fe'
-            },
+            }
           ]
         },
         {
@@ -361,7 +361,7 @@ export const widgetDecoratePie = {
               required: false,
               placeholder: '',
               value: '#4FADFD'
-            },
+            }
           ]
         },
         {
@@ -400,13 +400,13 @@ export const widgetDecoratePie = {
               selectOptions: [
                 { code: 'four', name: '十字星' },
                 { code: 'five', name: '五角星' },
-                { code: 'six', name: '六芒星' },
+                { code: 'six', name: '六芒星' }
               ],
               value: 'six'
-            },
+            }
           ]
-        },
-      ],
+        }
+      ]
     ],
     data: [],
     // 坐标
@@ -417,7 +417,7 @@ export const widgetDecoratePie = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -425,7 +425,7 @@ export const widgetDecoratePie = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -433,7 +433,7 @@ export const widgetDecoratePie = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 400,
+        value: 400
       },
       {
         type: 'el-input-number',
@@ -441,8 +441,8 @@ export const widgetDecoratePie = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 300,
-      },
-    ],
+        value: 300
+      }
+    ]
   }
 } satisfies WidgetTool

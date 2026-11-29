@@ -170,10 +170,7 @@
 import { DICT_TYPE } from '@/utils/dict'
 import type { PerformanceAssessmentQuotaVO } from '@/api/hrm/performance/assessment'
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
-import {
-  HrmPerformanceQuotaScoreType,
-  HrmPerformanceStageType
-} from '@/views/hrm/utils/constants'
+import { HrmPerformanceQuotaScoreType, HrmPerformanceStageType } from '@/views/hrm/utils/constants'
 import { isCompletionRateQuota, isValidTargetValue } from '@/views/hrm/utils/performance'
 
 defineOptions({ name: 'HrmPortalPerformanceQuotaForm' })
@@ -292,7 +289,9 @@ function validateQuota() {
       (quota) => isCompletionRateQuota(quota.scoreType) && !isValidTargetValue(quota.targetValue)
     )
     if (invalidTargetQuota) {
-      message.error(`完成率指标（${invalidTargetQuota.name || '未命名'}）的目标值必须是大于 0 的数字`)
+      message.error(
+        `完成率指标（${invalidTargetQuota.name || '未命名'}）的目标值必须是大于 0 的数字`
+      )
       return false
     }
     const names = group.quotas.map((quota) => quota.name?.trim()).filter(Boolean)

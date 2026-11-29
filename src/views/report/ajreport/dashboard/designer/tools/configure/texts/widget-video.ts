@@ -22,7 +22,7 @@ export const widgetVideo = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: 'video',
+        value: 'video'
       },
       {
         type: 'el-input-text',
@@ -31,7 +31,7 @@ export const widgetVideo = {
         required: false,
         // .m3u8 按 HLS 直播流播放（见 hlsPlayer.ts）；RTSP 需先由流媒体服务转成 HLS 等浏览器可播放的地址
         placeholder: 'mp4、webm 或 HLS 直播 .m3u8 地址',
-        value: 'https://www.w3school.com.cn//i/movie.ogg',
+        value: 'https://www.w3school.com.cn//i/movie.ogg'
       },
       {
         type: 'el-switch',
@@ -39,7 +39,7 @@ export const widgetVideo = {
         name: 'isLoop',
         required: false,
         placeholder: '',
-        value: false,
+        value: false
       },
       {
         type: 'el-switch',
@@ -47,8 +47,8 @@ export const widgetVideo = {
         name: 'autoplay',
         required: false,
         placeholder: '',
-        value: false,
-      },
+        value: false
+      }
     ],
     // 数据
     data: [],
@@ -60,7 +60,7 @@ export const widgetVideo = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -68,7 +68,7 @@ export const widgetVideo = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -76,7 +76,7 @@ export const widgetVideo = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 300,
+        value: 300
       },
       {
         type: 'el-input-number',
@@ -84,8 +84,8 @@ export const widgetVideo = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 200,
-      },
-    ],
+        value: 200
+      }
+    ]
   }
 } satisfies WidgetTool

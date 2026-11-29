@@ -14,7 +14,7 @@ export const widgetChinaMap = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '中国色阶图',
+        value: '中国色阶图'
       },
       {
         type: 'vue-color',
@@ -34,7 +34,7 @@ export const widgetChinaMap = {
               name: 'isNoTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -42,7 +42,7 @@ export const widgetChinaMap = {
               name: 'titleText',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -67,10 +67,10 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -81,9 +81,9 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -94,9 +94,9 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -131,10 +131,10 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -145,13 +145,13 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '地图设置',
@@ -162,7 +162,7 @@ export const widgetChinaMap = {
               name: 'isShowMap',
               required: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -170,7 +170,7 @@ export const widgetChinaMap = {
               name: 'fontSizeMap',
               required: false,
               placeholder: '',
-              value: 20,
+              value: 20
             },
             {
               type: 'vue-color',
@@ -188,8 +188,8 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'flat', name: '平面'},
-                {code: 'stereo', name: '立体'},
+                { code: 'flat', name: '平面' },
+                { code: 'stereo', name: '立体' }
               ],
               value: 'flat'
             },
@@ -247,8 +247,8 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               value: '#061E3D'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '数值设置',
@@ -259,7 +259,7 @@ export const widgetChinaMap = {
               name: 'isShowFontText',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -267,7 +267,7 @@ export const widgetChinaMap = {
               name: 'fontTextSize',
               required: false,
               placeholder: '',
-              value: 15,
+              value: 15
             },
             {
               type: 'el-select',
@@ -276,10 +276,10 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -292,7 +292,7 @@ export const widgetChinaMap = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -302,7 +302,7 @@ export const widgetChinaMap = {
               name: 'isShowFontData',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -310,7 +310,7 @@ export const widgetChinaMap = {
               name: 'fontDataSize',
               required: false,
               placeholder: '',
-              value: 15,
+              value: 15
             },
             {
               type: 'el-select',
@@ -319,10 +319,10 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -335,11 +335,11 @@ export const widgetChinaMap = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '提示语设置',
@@ -383,10 +383,10 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -397,9 +397,9 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -410,10 +410,10 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -432,8 +432,8 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '数值区域色',
@@ -453,10 +453,10 @@ export const widgetChinaMap = {
               required: false,
               placeholder: '',
               value: '#061E3D'
-            },
-          ],
-        },
-      ],
+            }
+          ]
+        }
+      ]
     ],
     data: [
       {
@@ -469,14 +469,14 @@ export const widgetChinaMap = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -495,22 +495,22 @@ export const widgetChinaMap = {
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
         value: [
-          {name: "北京", latitude: 116.4073, longitude: 39.9041, value: 70,},
-          {name: "天津", latitude: 117.2015, longitude: 39.0853, value: 20,},
-          {name: "上海", latitude: 121.4648, longitude: 31.2891, value: 150,},
-          {name: "重庆", latitude: 107.7539, longitude: 30.1904, value: 75,},
-          {name: "河南", latitude: 113.753, longitude: 34.767, value: 83,},
-          {name: "云南", latitude: 102.7093, longitude: 25.0464, value: 50,},
-          {name: "安徽", latitude: 117.3301, longitude: 31.7345, value: 36,},
-          {name: "山东", latitude: 117.0207, longitude: 36.6702, value: 39,},
-          {name: "江西", latitude: 115.8165, longitude: 28.6372, value: 23,},
-          {name: "青海", latitude: 101.7804, longitude: 36.6225, value: 27,},
-          {name: "四川", latitude: 104.0764, longitude: 30.6516, value: 46,},
-          {name: "海南", latitude: 110.3487, longitude: 20.0186, value: 16,},
-          {name: "西藏", latitude: 91.1174, longitude: 29.6486, value: 31,},
-          {name: "宁夏", latitude: 106.2588, longitude: 38.4722, value: 47,},
-          {name: "新疆", latitude: 87.6285, longitude: 43.7933, value: 42,},
-        ],
+          { name: '北京', latitude: 116.4073, longitude: 39.9041, value: 70 },
+          { name: '天津', latitude: 117.2015, longitude: 39.0853, value: 20 },
+          { name: '上海', latitude: 121.4648, longitude: 31.2891, value: 150 },
+          { name: '重庆', latitude: 107.7539, longitude: 30.1904, value: 75 },
+          { name: '河南', latitude: 113.753, longitude: 34.767, value: 83 },
+          { name: '云南', latitude: 102.7093, longitude: 25.0464, value: 50 },
+          { name: '安徽', latitude: 117.3301, longitude: 31.7345, value: 36 },
+          { name: '山东', latitude: 117.0207, longitude: 36.6702, value: 39 },
+          { name: '江西', latitude: 115.8165, longitude: 28.6372, value: 23 },
+          { name: '青海', latitude: 101.7804, longitude: 36.6225, value: 27 },
+          { name: '四川', latitude: 104.0764, longitude: 30.6516, value: 46 },
+          { name: '海南', latitude: 110.3487, longitude: 20.0186, value: 16 },
+          { name: '西藏', latitude: 91.1174, longitude: 29.6486, value: 31 },
+          { name: '宁夏', latitude: 106.2588, longitude: 38.4722, value: 47 },
+          { name: '新疆', latitude: 87.6285, longitude: 43.7933, value: 42 }
+        ]
       },
       {
         type: 'dycustComponents',
@@ -522,8 +522,8 @@ export const widgetChinaMap = {
         chartType: 'widget-mapv2chart',
         dictKey: 'MAP_V2_PROPERTIES',
         relactiveDomValue: 'dynamicData',
-        value: '',
-      },
+        value: ''
+      }
     ],
     position: [
       {
@@ -532,7 +532,7 @@ export const widgetChinaMap = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -540,7 +540,7 @@ export const widgetChinaMap = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -548,7 +548,7 @@ export const widgetChinaMap = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 600,
+        value: 600
       },
       {
         type: 'el-input-number',
@@ -556,8 +556,8 @@ export const widgetChinaMap = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 400,
-      },
+        value: 400
+      }
     ]
   }
 } satisfies WidgetTool

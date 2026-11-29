@@ -15,7 +15,10 @@
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
-import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
+import {
+  useWidget,
+  widgetProps
+} from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'widgetScatter' })
 

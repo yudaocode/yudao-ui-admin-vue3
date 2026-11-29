@@ -14,7 +14,7 @@ export const widgetBarMap = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '柱形图',
+        value: '柱形图'
       },
       {
         type: 'vue-color',
@@ -31,42 +31,42 @@ export const widgetBarMap = {
         required: false,
         placeholder: '',
         selectOptions: [
-          {code: 'world', name: '世界'},
-          {code: 'china', name: '中国'},
-          {code: '安徽', name: '安徽'},
-          {code: '澳门', name: '澳门'},
-          {code: '北京', name: '北京'},
-          {code: '重庆', name: '重庆'},
-          {code: '福建', name: '福建'},
-          {code: '甘肃', name: '甘肃'},
-          {code: '广东', name: '广东'},
-          {code: '广西', name: '广西'},
-          {code: '贵州', name: '贵州'},
-          {code: '海南', name: '海南'},
-          {code: '河北', name: '河北'},
-          {code: '黑龙江', name: '黑龙江'},
-          {code: '河南', name: '河南'},
-          {code: '湖北', name: '湖北'},
-          {code: '湖南', name: '湖南'},
-          {code: '江苏', name: '江苏'},
-          {code: '江西', name: '江西'},
-          {code: '吉林', name: '吉林'},
-          {code: '辽宁', name: '辽宁'},
-          {code: '内蒙古', name: '内蒙古'},
-          {code: '宁夏', name: '宁夏'},
-          {code: '青海', name: '青海'},
-          {code: '山东', name: '山东'},
-          {code: '上海', name: '上海'},
-          {code: '山西', name: '山西'},
-          {code: '陕西', name: '陕西'},
-          {code: '四川', name: '四川'},
-          {code: '台湾省', name: '台湾省'},
-          {code: '天津', name: '天津'},
-          {code: '香港', name: '香港'},
-          {code: '新疆', name: '新疆'},
-          {code: '西藏', name: '西藏'},
-          {code: '云南', name: '云南'},
-          {code: '浙江', name: '浙江'},
+          { code: 'world', name: '世界' },
+          { code: 'china', name: '中国' },
+          { code: '安徽', name: '安徽' },
+          { code: '澳门', name: '澳门' },
+          { code: '北京', name: '北京' },
+          { code: '重庆', name: '重庆' },
+          { code: '福建', name: '福建' },
+          { code: '甘肃', name: '甘肃' },
+          { code: '广东', name: '广东' },
+          { code: '广西', name: '广西' },
+          { code: '贵州', name: '贵州' },
+          { code: '海南', name: '海南' },
+          { code: '河北', name: '河北' },
+          { code: '黑龙江', name: '黑龙江' },
+          { code: '河南', name: '河南' },
+          { code: '湖北', name: '湖北' },
+          { code: '湖南', name: '湖南' },
+          { code: '江苏', name: '江苏' },
+          { code: '江西', name: '江西' },
+          { code: '吉林', name: '吉林' },
+          { code: '辽宁', name: '辽宁' },
+          { code: '内蒙古', name: '内蒙古' },
+          { code: '宁夏', name: '宁夏' },
+          { code: '青海', name: '青海' },
+          { code: '山东', name: '山东' },
+          { code: '上海', name: '上海' },
+          { code: '山西', name: '山西' },
+          { code: '陕西', name: '陕西' },
+          { code: '四川', name: '四川' },
+          { code: '台湾省', name: '台湾省' },
+          { code: '天津', name: '天津' },
+          { code: '香港', name: '香港' },
+          { code: '新疆', name: '新疆' },
+          { code: '西藏', name: '西藏' },
+          { code: '云南', name: '云南' },
+          { code: '浙江', name: '浙江' }
         ],
         value: 'china'
       },
@@ -80,7 +80,7 @@ export const widgetBarMap = {
               name: 'isShowTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -88,7 +88,7 @@ export const widgetBarMap = {
               name: 'text',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -113,10 +113,10 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -127,9 +127,9 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -140,10 +140,10 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -178,10 +178,10 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -192,9 +192,9 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -205,10 +205,10 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -219,9 +219,9 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'center', name: '居中'},
-                {code: 'left', name: '左对齐'},
-                {code: 'right', name: '右对齐'},
+                { code: 'center', name: '居中' },
+                { code: 'left', name: '左对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -231,7 +231,7 @@ export const widgetBarMap = {
               name: 'titleTop',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -240,8 +240,8 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '地图设置',
@@ -260,7 +260,7 @@ export const widgetBarMap = {
               name: 'fontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'vue-color',
@@ -277,10 +277,10 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -291,9 +291,9 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -304,10 +304,10 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -350,9 +350,9 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'solid', name: '实线'},
-                {code: 'dashed', name: '虚线'},
-                {code: 'dotted', name: '斑点'},
+                { code: 'solid', name: '实线' },
+                { code: 'dashed', name: '虚线' },
+                { code: 'dotted', name: '斑点' }
               ],
               value: 'solid'
             },
@@ -379,7 +379,7 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               value: 100
-            },
+            }
           ]
         },
         {
@@ -399,7 +399,7 @@ export const widgetBarMap = {
               name: 'emphasisLabelFontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'vue-color',
@@ -416,10 +416,10 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -430,9 +430,9 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -443,10 +443,10 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -465,7 +465,7 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               value: 'rgba(199, 21, 133, 1)'
-            },
+            }
           ]
         },
         {
@@ -477,7 +477,7 @@ export const widgetBarMap = {
               name: 'heightRate',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -485,7 +485,7 @@ export const widgetBarMap = {
               name: 'barWidth',
               required: false,
               placeholder: '',
-              value: 20,
+              value: 20
             },
             {
               type: 'el-input-number',
@@ -493,9 +493,9 @@ export const widgetBarMap = {
               name: 'barBottomOutSymbolSize',
               required: false,
               placeholder: '',
-              value: 30,
-            },
-          ],
+              value: 30
+            }
+          ]
         },
         {
           name: '数值设置',
@@ -506,7 +506,7 @@ export const widgetBarMap = {
               name: 'isShowFontText',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -514,7 +514,7 @@ export const widgetBarMap = {
               name: 'fontTextSize',
               required: false,
               placeholder: '',
-              value: 16,
+              value: 16
             },
             {
               type: 'el-select',
@@ -523,10 +523,10 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -537,9 +537,9 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -550,10 +550,10 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -563,7 +563,7 @@ export const widgetBarMap = {
               name: 'isShowFontData',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -571,7 +571,7 @@ export const widgetBarMap = {
               name: 'fontDataSize',
               required: false,
               placeholder: '',
-              value: 16,
+              value: 16
             },
             {
               type: 'el-select',
@@ -580,10 +580,10 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -594,9 +594,9 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -607,14 +607,14 @@ export const widgetBarMap = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '自定义配色',
@@ -624,11 +624,17 @@ export const widgetBarMap = {
               label: '',
               name: 'customColor',
               required: false,
-              value: [{color: '#ff7f50'}, {color: '#87cefa'}, {color: '#da70d6'}, {color: '#32cd32'}, {color: '#6495ed'}],
-            },
-          ],
-        },
-      ],
+              value: [
+                { color: '#ff7f50' },
+                { color: '#87cefa' },
+                { color: '#da70d6' },
+                { color: '#32cd32' },
+                { color: '#6495ed' }
+              ]
+            }
+          ]
+        }
+      ]
     ],
     data: [
       {
@@ -641,14 +647,14 @@ export const widgetBarMap = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -667,22 +673,22 @@ export const widgetBarMap = {
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
         value: [
-          {name: "北京", latitude: 116.4073, longitude: 39.9041, value: 70,},
-          {name: "天津", latitude: 117.2015, longitude: 39.0853, value: 20,},
-          {name: "上海", latitude: 121.4648, longitude: 31.2891, value: 150,},
-          {name: "重庆", latitude: 107.7539, longitude: 30.1904, value: 75,},
-          {name: "河南", latitude: 113.753, longitude: 34.767, value: 83,},
-          {name: "云南", latitude: 102.7093, longitude: 25.0464, value: 50,},
-          {name: "安徽", latitude: 117.3301, longitude: 31.7345, value: 36,},
-          {name: "山东", latitude: 117.0207, longitude: 36.6702, value: 39,},
-          {name: "江西", latitude: 115.8165, longitude: 28.6372, value: 23,},
-          {name: "青海", latitude: 101.7804, longitude: 36.6225, value: 27,},
-          {name: "四川", latitude: 104.0764, longitude: 30.6516, value: 46,},
-          {name: "海南", latitude: 110.3487, longitude: 20.0186, value: 16,},
-          {name: "西藏", latitude: 91.1174, longitude: 29.6486, value: 31,},
-          {name: "宁夏", latitude: 106.2588, longitude: 38.4722, value: 47,},
-          {name: "新疆", latitude: 87.6285, longitude: 43.7933, value: 42,},
-        ],
+          { name: '北京', latitude: 116.4073, longitude: 39.9041, value: 70 },
+          { name: '天津', latitude: 117.2015, longitude: 39.0853, value: 20 },
+          { name: '上海', latitude: 121.4648, longitude: 31.2891, value: 150 },
+          { name: '重庆', latitude: 107.7539, longitude: 30.1904, value: 75 },
+          { name: '河南', latitude: 113.753, longitude: 34.767, value: 83 },
+          { name: '云南', latitude: 102.7093, longitude: 25.0464, value: 50 },
+          { name: '安徽', latitude: 117.3301, longitude: 31.7345, value: 36 },
+          { name: '山东', latitude: 117.0207, longitude: 36.6702, value: 39 },
+          { name: '江西', latitude: 115.8165, longitude: 28.6372, value: 23 },
+          { name: '青海', latitude: 101.7804, longitude: 36.6225, value: 27 },
+          { name: '四川', latitude: 104.0764, longitude: 30.6516, value: 46 },
+          { name: '海南', latitude: 110.3487, longitude: 20.0186, value: 16 },
+          { name: '西藏', latitude: 91.1174, longitude: 29.6486, value: 31 },
+          { name: '宁夏', latitude: 106.2588, longitude: 38.4722, value: 47 },
+          { name: '新疆', latitude: 87.6285, longitude: 43.7933, value: 42 }
+        ]
       },
       {
         type: 'dycustComponents',
@@ -694,8 +700,8 @@ export const widgetBarMap = {
         chartType: 'widget-mapv2chart',
         dictKey: 'MAP_V2_PROPERTIES',
         relactiveDomValue: 'dynamicData',
-        value: '',
-      },
+        value: ''
+      }
     ],
     position: [
       {
@@ -704,7 +710,7 @@ export const widgetBarMap = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -712,7 +718,7 @@ export const widgetBarMap = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -720,7 +726,7 @@ export const widgetBarMap = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 600,
+        value: 600
       },
       {
         type: 'el-input-number',
@@ -728,8 +734,8 @@ export const widgetBarMap = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 450,
-      },
+        value: 450
+      }
     ]
   }
 } satisfies WidgetTool

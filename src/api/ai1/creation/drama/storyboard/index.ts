@@ -198,7 +198,9 @@ export const DramaStoryboardApi = {
   },
   // 提交结果未知：确认服务商未创建任务
   confirmVideoSubmissionFail: async (id: number) => {
-    return await request.put({ url: `/ai1/drama/storyboard/video-submission/confirm-fail?id=${id}` })
+    return await request.put({
+      url: `/ai1/drama/storyboard/video-submission/confirm-fail?id=${id}`
+    })
   },
   // 使用提交记录的视频：previous 为 true 时恢复提交前的视频
   useVideoSubmission: async (id: number, previous: boolean) => {

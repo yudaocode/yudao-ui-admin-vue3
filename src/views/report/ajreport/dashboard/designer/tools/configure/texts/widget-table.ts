@@ -21,20 +21,20 @@ export const widgetTable = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '表格',
+        value: '表格'
       },
       [
         {
           name: '表格设置',
           list: [
-              {
-                type: 'el-switch',
-                label: '显示导出按钮',
-                name: 'showExportButton',
-                required: false,
-                placeholder: '',
-                value: false
-              },
+            {
+              type: 'el-switch',
+              label: '显示导出按钮',
+              name: 'showExportButton',
+              required: false,
+              placeholder: '',
+              value: false
+            },
             {
               type: 'el-input-number',
               label: '显示行数',
@@ -67,7 +67,7 @@ export const widgetTable = {
               name: 'tableBgColor',
               require: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'el-switch',
@@ -92,7 +92,7 @@ export const widgetTable = {
               required: false,
               placeholder: '',
               value: '#fff'
-            },
+            }
           ]
         },
         {
@@ -104,7 +104,7 @@ export const widgetTable = {
               name: 'isHeader',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-select',
@@ -115,7 +115,7 @@ export const widgetTable = {
               selectOptions: [
                 { code: 'center', name: '居中' },
                 { code: 'left', name: '左对齐' },
-                { code: 'right', name: '右对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -133,7 +133,7 @@ export const widgetTable = {
               name: 'headColor',
               require: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-select',
@@ -142,10 +142,10 @@ export const widgetTable = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -156,9 +156,9 @@ export const widgetTable = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -169,10 +169,10 @@ export const widgetTable = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -182,9 +182,9 @@ export const widgetTable = {
               name: 'headBackColor',
               require: false,
               placeholder: '',
-              value: '#0a73ff',
-            },
-          ],
+              value: '#0a73ff'
+            }
+          ]
         },
         {
           name: '表体设置',
@@ -198,7 +198,7 @@ export const widgetTable = {
               selectOptions: [
                 { code: 'center', name: '居中' },
                 { code: 'left', name: '左对齐' },
-                { code: 'right', name: '右对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -225,7 +225,7 @@ export const widgetTable = {
               name: 'bodyColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-select',
@@ -234,10 +234,10 @@ export const widgetTable = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'bold', name: '粗体'},
-                {code: 'bolder', name: '特粗体'},
-                {code: 'lighter', name: '细体'}
+                { code: 'normal', name: '正常' },
+                { code: 'bold', name: '粗体' },
+                { code: 'bolder', name: '特粗体' },
+                { code: 'lighter', name: '细体' }
               ],
               value: 'normal'
             },
@@ -248,9 +248,9 @@ export const widgetTable = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'normal', name: '正常'},
-                {code: 'italic', name: 'italic斜体'},
-                {code: 'oblique', name: 'oblique斜体'},
+                { code: 'normal', name: '正常' },
+                { code: 'italic', name: 'italic斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -261,10 +261,10 @@ export const widgetTable = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -274,7 +274,7 @@ export const widgetTable = {
               name: 'oldColor',
               require: false,
               placeholder: '',
-              value: '#0a2732',
+              value: '#0a2732'
             },
             {
               type: 'vue-color',
@@ -284,7 +284,7 @@ export const widgetTable = {
               placeholder: '',
               value: '#003b51'
             }
-          ],
+          ]
         },
         {
           name: '动画设置',
@@ -309,7 +309,7 @@ export const widgetTable = {
                 { code: 'bottom', name: '下滚动' },
                 { code: 'bottomLoop', name: '下循环滚动' },
                 // 逐帧连续上移、首尾无缝衔接，速度见「平滑速度」；不用滚动间隔、动效时间、滚动个数
-                { code: 'smooth', name: '连续平滑滚动' },
+                { code: 'smooth', name: '连续平滑滚动' }
               ],
               value: 'topLoop'
             },
@@ -375,10 +375,10 @@ export const widgetTable = {
               selectOptions: [
                 { code: 'none', name: '不处理' },
                 { code: 'refresh', name: '滚完再刷新' },
-                { code: 'nextPage', name: '滚完翻页' },
+                { code: 'nextPage', name: '滚完翻页' }
               ],
               value: 'none'
-            },
+            }
           ]
         },
         {
@@ -420,7 +420,7 @@ export const widgetTable = {
               placeholder: '',
               value: -1,
               options: { min: -1, precision: 0 }
-            },
+            }
           ]
         },
         {
@@ -446,7 +446,7 @@ export const widgetTable = {
               value: 10,
               // 至少 1 行、整数；上限由后端 yudao.report.ajreport.sql.max-rows 校验，超出时取数报错
               options: { min: 1, precision: 0 }
-            },
+            }
           ]
         }
       ],
@@ -459,7 +459,7 @@ export const widgetTable = {
         value: [
           { name: '日期', key: 'date', width: '50%' },
           { name: '姓名', key: 'name', width: '50%' },
-          {name: '地址', key: 'address', width: '200%',}
+          { name: '地址', key: 'address', width: '200%' }
         ]
       }
     ],
@@ -474,14 +474,14 @@ export const widgetTable = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -506,8 +506,8 @@ export const widgetTable = {
           { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄0004' },
           { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄0005' },
           { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄0006' },
-          { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄0007' },
-        ],
+          { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄0007' }
+        ]
       },
       {
         type: 'dycustComponents',
@@ -519,8 +519,8 @@ export const widgetTable = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-table',
         dictKey: 'TEXT_PROPERTIES',
-        value: '',
-      },
+        value: ''
+      }
     ],
     position: [
       {
@@ -529,7 +529,7 @@ export const widgetTable = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -537,7 +537,7 @@ export const widgetTable = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -545,7 +545,7 @@ export const widgetTable = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 600,
+        value: 600
       },
       {
         type: 'el-input-number',
@@ -553,8 +553,8 @@ export const widgetTable = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 300,
-      },
+        value: 300
+      }
     ]
   }
 } satisfies WidgetTool

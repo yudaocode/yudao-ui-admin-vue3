@@ -18,7 +18,10 @@ import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
 import { applyAxisLimit } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
 import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
-import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
+import {
+  useWidget,
+  widgetProps
+} from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import ClickActionDialog from '@/views/report/ajreport/dashboard/components/core/linkage/ClickActionDialog.vue'
 
 defineOptions({ name: 'WidgetGradientColorBarchart' }) //渐变色，参考https://www.makeapie.com/editor.html?c=x0oZWoncE

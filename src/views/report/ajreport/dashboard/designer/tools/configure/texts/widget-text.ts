@@ -22,7 +22,7 @@ export const widgetText = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '文本框',
+        value: '文本框'
       },
       {
         type: 'el-input-textarea',
@@ -30,7 +30,7 @@ export const widgetText = {
         name: 'text',
         required: false,
         placeholder: '',
-        value: '文本框',
+        value: '文本框'
       },
       {
         type: 'el-input-text',
@@ -38,7 +38,7 @@ export const widgetText = {
         name: 'joinText',
         required: false,
         placeholder: '',
-        value: "",
+        value: ''
       },
       {
         type: 'el-input-number',
@@ -46,7 +46,7 @@ export const widgetText = {
         name: 'fontSize',
         required: false,
         placeholder: '',
-        value: '26',
+        value: '26'
       },
       {
         type: 'vue-color',
@@ -54,7 +54,7 @@ export const widgetText = {
         name: 'color',
         required: false,
         placeholder: '',
-        value: '#FAD400',
+        value: '#FAD400'
       },
       {
         type: 'el-input-number',
@@ -62,7 +62,7 @@ export const widgetText = {
         name: 'letterSpacing',
         required: false,
         placeholder: '',
-        value: '0',
+        value: '0'
       },
       {
         type: 'vue-color',
@@ -70,7 +70,7 @@ export const widgetText = {
         name: 'background',
         required: false,
         placeholder: '',
-        value: 'rgba(115,170,229,.0)',
+        value: 'rgba(115,170,229,.0)'
       },
       {
         type: 'el-select',
@@ -95,7 +95,7 @@ export const widgetText = {
         selectOptions: [
           { code: 'center', name: '居中' },
           { code: 'left', name: '左对齐' },
-          { code: 'right', name: '右对齐' },
+          { code: 'right', name: '右对齐' }
         ],
         value: 'center'
       },
@@ -105,7 +105,7 @@ export const widgetText = {
         name: 'lineHeight',
         required: false,
         placeholder: '',
-        value: '40',
+        value: '40'
       },
       {
         type: 'el-input-number',
@@ -113,7 +113,7 @@ export const widgetText = {
         name: 'borderWidth',
         required: false,
         placeholder: '',
-        value: '0',
+        value: '0'
       },
       {
         type: 'vue-color',
@@ -121,7 +121,7 @@ export const widgetText = {
         name: 'borderColor',
         required: false,
         placeholder: '',
-        value: 'rgba(255,255,255,0)',
+        value: 'rgba(255,255,255,0)'
       },
       {
         type: 'el-select',
@@ -131,9 +131,9 @@ export const widgetText = {
         placeholder: '',
         selectOptions: [
           { code: 'solid', name: '实线' },
-          { code: 'dashed', name: '虚线' },
+          { code: 'dashed', name: '虚线' }
         ],
-        value: 'solid',
+        value: 'solid'
       },
       {
         type: 'el-input-number',
@@ -141,7 +141,7 @@ export const widgetText = {
         name: 'borderRadius',
         required: false,
         placeholder: '',
-        value: '0',
+        value: '0'
       },
       {
         type: 'el-switch',
@@ -149,7 +149,7 @@ export const widgetText = {
         name: 'whiteSpace',
         required: false,
         placeholder: '',
-        value: false,
+        value: false
       },
       [
         {
@@ -161,7 +161,7 @@ export const widgetText = {
               name: 'useCondition',
               required: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-select',
@@ -175,9 +175,9 @@ export const widgetText = {
                 { code: '=', name: '等于' },
                 { code: '>=', name: '大于等于' },
                 { code: '<=', name: '小于等于' },
-                { code: 'includes', name: '包含' },
+                { code: 'includes', name: '包含' }
               ],
-              value: '=',
+              value: '='
             },
             {
               type: 'el-input-text',
@@ -185,7 +185,7 @@ export const widgetText = {
               name: 'conditionValue',
               required: false,
               placeholder: '输入数值或文本',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -193,7 +193,7 @@ export const widgetText = {
               name: 'conditionTextColor',
               required: false,
               placeholder: '',
-              value: '#FF0000',
+              value: '#FF0000'
             },
             {
               type: 'vue-color',
@@ -201,7 +201,7 @@ export const widgetText = {
               name: 'conditionBgColor',
               required: false,
               placeholder: '',
-              value: 'rgba(255,255,255,0)',
+              value: 'rgba(255,255,255,0)'
             },
             {
               type: 'el-select',
@@ -245,14 +245,14 @@ export const widgetText = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -270,7 +270,7 @@ export const widgetText = {
         placeholder: '',
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
-        value: '文本框',
+        value: '文本框'
       },
       {
         type: 'dycustComponents',
@@ -282,7 +282,7 @@ export const widgetText = {
         relactiveDomValue: 'dynamicData',
         chartType: 'widget-text',
         dictKey: 'TEXT_PROPERTIES',
-        value: '',
+        value: ''
       }
     ],
 
@@ -294,7 +294,7 @@ export const widgetText = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -302,7 +302,7 @@ export const widgetText = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -310,7 +310,7 @@ export const widgetText = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 100,
+        value: 100
       },
       {
         type: 'el-input-number',
@@ -319,7 +319,7 @@ export const widgetText = {
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
         value: 40
-      },
-    ],
+      }
+    ]
   }
 } satisfies WidgetTool

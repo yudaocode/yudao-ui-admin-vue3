@@ -71,10 +71,7 @@ const options = computed<EChartsOption>(() => {
     : undefined
   // 缺失的值保留为 null：折线断开、柱子留空，不把未知画成 0
   const pick = (key: keyof UsageTrend) =>
-    trends.map((item) => [
-      parseTime(item.time),
-      (item[key] as number | null | undefined) ?? null
-    ])
+    trends.map((item) => [parseTime(item.time), (item[key] as number | null | undefined) ?? null])
   const line = (name: string, key: keyof UsageTrend, extra: object = {}) => ({
     name,
     type: 'line' as const,

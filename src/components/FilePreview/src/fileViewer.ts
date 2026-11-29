@@ -29,12 +29,7 @@ const ENGINE_LOAD_TIMEOUT = 60_000
 
 /** viewer 内置操作，对应 FileViewerOperationType */
 export type FileViewerOperationType =
-  | 'download'
-  | 'print'
-  | 'export-html'
-  | 'zoom-in'
-  | 'zoom-out'
-  | 'zoom-reset'
+  'download' | 'print' | 'export-html' | 'zoom-in' | 'zoom-out' | 'zoom-reset'
 
 /** 操作前置钩子的上下文，对应 FileViewerOperationContext 中用到的字段 */
 export interface FileViewerOperationContext {

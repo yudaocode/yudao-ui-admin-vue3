@@ -17,7 +17,10 @@
   />
 </template>
 <script lang="ts" setup>
-import { useWidget, widgetProps } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
+import {
+  useWidget,
+  widgetProps
+} from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import dayjs, { type Dayjs } from 'dayjs'
 
 defineOptions({ name: 'WidgetFormTime' })

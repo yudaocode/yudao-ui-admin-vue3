@@ -1,5 +1,11 @@
 <template>
-  <el-table :data="tools || []" :stripe="true" border :max-height="maxHeight" :show-overflow-tooltip="true">
+  <el-table
+    :data="tools || []"
+    :stripe="true"
+    border
+    :max-height="maxHeight"
+    :show-overflow-tooltip="true"
+  >
     <template #empty>
       <el-empty :description="emptyText" />
     </template>

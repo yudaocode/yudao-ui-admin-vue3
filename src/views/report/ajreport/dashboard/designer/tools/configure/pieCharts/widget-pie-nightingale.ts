@@ -22,7 +22,7 @@ export const widgetPieNightingale = {
         name: 'layerName',
         required: false,
         placeholder: '',
-        value: '南丁格尔玫瑰图',
+        value: '南丁格尔玫瑰图'
       },
       {
         type: 'vue-color',
@@ -42,7 +42,7 @@ export const widgetPieNightingale = {
               name: 'isShowTitle',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-text',
@@ -50,7 +50,7 @@ export const widgetPieNightingale = {
               name: 'text',
               required: false,
               placeholder: '',
-              value: '',
+              value: ''
             },
             {
               type: 'vue-color',
@@ -91,7 +91,7 @@ export const widgetPieNightingale = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -102,10 +102,10 @@ export const widgetPieNightingale = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -156,7 +156,7 @@ export const widgetPieNightingale = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -167,10 +167,10 @@ export const widgetPieNightingale = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -183,7 +183,7 @@ export const widgetPieNightingale = {
               selectOptions: [
                 { code: 'center', name: '居中' },
                 { code: 'left', name: '左对齐' },
-                { code: 'right', name: '右对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -193,7 +193,7 @@ export const widgetPieNightingale = {
               name: 'titleTop',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -202,12 +202,12 @@ export const widgetPieNightingale = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '饼图设置',
-          list : [
+          list: [
             {
               type: 'el-select',
               label: '饼图模式',
@@ -216,7 +216,7 @@ export const widgetPieNightingale = {
               placeholder: '',
               selectOptions: [
                 { code: 'area', name: '面积模式' },
-                { code: 'radius', name: '半径模式' },
+                { code: 'radius', name: '半径模式' }
               ],
               value: 'area'
             },
@@ -226,7 +226,7 @@ export const widgetPieNightingale = {
               name: 'innerNumber',
               required: false,
               placeholder: '',
-              value: 10,
+              value: 10
             },
             {
               type: 'el-slider',
@@ -234,7 +234,7 @@ export const widgetPieNightingale = {
               name: 'outerNumber',
               required: false,
               placeholder: '',
-              value: 60,
+              value: 60
             },
             {
               type: 'el-switch',
@@ -242,7 +242,7 @@ export const widgetPieNightingale = {
               name: 'clockwise',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-select',
@@ -265,7 +265,7 @@ export const widgetPieNightingale = {
               name: 'minAngle',
               require: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-slider',
@@ -273,7 +273,7 @@ export const widgetPieNightingale = {
               name: 'minShowLabelAngle',
               require: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-slider',
@@ -281,8 +281,8 @@ export const widgetPieNightingale = {
               name: 'borderRadius',
               required: false,
               placeholder: '',
-              value: 10,
-            },
+              value: 10
+            }
           ]
         },
         {
@@ -294,7 +294,7 @@ export const widgetPieNightingale = {
               name: 'isShowEmphasisLabel',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-input-number',
@@ -302,7 +302,7 @@ export const widgetPieNightingale = {
               name: 'emphasisLabelFontSize',
               required: false,
               placeholder: '',
-              value: 24,
+              value: 24
             },
             {
               type: 'vue-color',
@@ -335,7 +335,7 @@ export const widgetPieNightingale = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -346,10 +346,10 @@ export const widgetPieNightingale = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -378,7 +378,7 @@ export const widgetPieNightingale = {
               selectOptions: [
                 { code: 'solid', name: '实线' },
                 { code: 'dashed', name: '虚线' },
-                { code: 'dotted', name: '斑点' },
+                { code: 'dotted', name: '斑点' }
               ],
               value: 'solid'
             },
@@ -397,8 +397,8 @@ export const widgetPieNightingale = {
               required: false,
               placeholder: '',
               value: 'rgba(0, 0, 0, 0.5)'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '图例操作',
@@ -409,7 +409,7 @@ export const widgetPieNightingale = {
               name: 'isShowLegend',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -417,7 +417,7 @@ export const widgetPieNightingale = {
               name: 'legendColor',
               required: false,
               placeholder: '',
-              value: '#fff',
+              value: '#fff'
             },
             {
               type: 'el-input-number',
@@ -425,7 +425,7 @@ export const widgetPieNightingale = {
               name: 'legendFontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -450,7 +450,7 @@ export const widgetPieNightingale = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -461,10 +461,10 @@ export const widgetPieNightingale = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -474,7 +474,7 @@ export const widgetPieNightingale = {
               name: 'legendWidth',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-input-number',
@@ -482,7 +482,7 @@ export const widgetPieNightingale = {
               name: 'legendHeight',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'el-select',
@@ -493,7 +493,7 @@ export const widgetPieNightingale = {
               selectOptions: [
                 { code: 'center', name: '居中' },
                 { code: 'left', name: '左对齐' },
-                { code: 'right', name: '右对齐' },
+                { code: 'right', name: '右对齐' }
               ],
               value: 'center'
             },
@@ -505,7 +505,7 @@ export const widgetPieNightingale = {
               placeholder: '',
               selectOptions: [
                 { code: 'top', name: '顶部' },
-                { code: 'bottom', name: '底部' },
+                { code: 'bottom', name: '底部' }
               ],
               value: 'top'
             },
@@ -517,11 +517,11 @@ export const widgetPieNightingale = {
               placeholder: '',
               selectOptions: [
                 { code: 'vertical', name: '竖排' },
-                { code: 'horizontal', name: '横排' },
+                { code: 'horizontal', name: '横排' }
               ],
               value: 'horizontal'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '数值设定',
@@ -532,7 +532,7 @@ export const widgetPieNightingale = {
               name: 'isShow',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -540,7 +540,7 @@ export const widgetPieNightingale = {
               name: 'numberValue',
               require: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -548,7 +548,7 @@ export const widgetPieNightingale = {
               name: 'percentage',
               require: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -556,7 +556,7 @@ export const widgetPieNightingale = {
               name: 'percentPrecision',
               required: false,
               placeholder: '',
-              value: 2,
+              value: 2
             },
             {
               type: 'el-select',
@@ -577,7 +577,7 @@ export const widgetPieNightingale = {
               name: 'padding',
               require: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-input-number',
@@ -585,7 +585,7 @@ export const widgetPieNightingale = {
               name: 'rotate',
               require: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-input-number',
@@ -593,7 +593,7 @@ export const widgetPieNightingale = {
               name: 'fontSize',
               required: false,
               placeholder: '',
-              value: 12,
+              value: 12
             },
             {
               type: 'vue-color',
@@ -626,7 +626,7 @@ export const widgetPieNightingale = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -637,10 +637,10 @@ export const widgetPieNightingale = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -650,7 +650,7 @@ export const widgetPieNightingale = {
               name: 'isShowLabelLine',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'el-switch',
@@ -658,7 +658,7 @@ export const widgetPieNightingale = {
               name: 'labelLineSmooth',
               required: false,
               placeholder: '',
-              value: false,
+              value: false
             },
             {
               type: 'el-input-number',
@@ -666,7 +666,7 @@ export const widgetPieNightingale = {
               name: 'labelLineLength',
               required: false,
               placeholder: '',
-              value: 5,
+              value: 5
             },
             {
               type: 'el-input-number',
@@ -674,7 +674,7 @@ export const widgetPieNightingale = {
               name: 'labelLineLength2',
               required: false,
               placeholder: '',
-              value: 15,
+              value: 15
             },
             {
               type: 'vue-color',
@@ -701,11 +701,11 @@ export const widgetPieNightingale = {
               selectOptions: [
                 { code: 'solid', name: '实线' },
                 { code: 'dashed', name: '虚线' },
-                { code: 'dotted', name: '斑点' },
+                { code: 'dotted', name: '斑点' }
               ],
               value: 'solid'
-            },
-          ],
+            }
+          ]
         },
         {
           name: '提示语设置',
@@ -716,7 +716,7 @@ export const widgetPieNightingale = {
               name: 'isShowTooltip',
               required: false,
               placeholder: '',
-              value: true,
+              value: true
             },
             {
               type: 'vue-color',
@@ -765,7 +765,7 @@ export const widgetPieNightingale = {
               selectOptions: [
                 { code: 'normal', name: '正常' },
                 { code: 'italic', name: 'italic斜体' },
-                { code: 'oblique', name: 'oblique斜体' },
+                { code: 'oblique', name: 'oblique斜体' }
               ],
               value: 'normal'
             },
@@ -776,10 +776,10 @@ export const widgetPieNightingale = {
               required: false,
               placeholder: '',
               selectOptions: [
-                {code: 'sans-serif', name: 'sans-serif'},
-                {code: 'serif', name: 'serif'},
-                {code: 'Arial', name: 'Arial'},
-                {code: 'Courier New', name: 'Courier New'},
+                { code: 'sans-serif', name: 'sans-serif' },
+                { code: 'serif', name: 'serif' },
+                { code: 'Arial', name: 'Arial' },
+                { code: 'Courier New', name: 'Courier New' }
               ],
               value: 'sans-serif'
             },
@@ -798,8 +798,8 @@ export const widgetPieNightingale = {
               required: false,
               placeholder: '',
               value: 0
-            },
-          ],
+            }
+          ]
         },
         {
           name: '边距设置',
@@ -810,7 +810,7 @@ export const widgetPieNightingale = {
               name: 'left',
               required: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-slider',
@@ -818,7 +818,7 @@ export const widgetPieNightingale = {
               name: 'right',
               required: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-slider',
@@ -826,7 +826,7 @@ export const widgetPieNightingale = {
               name: 'top',
               required: false,
               placeholder: '',
-              value: 0,
+              value: 0
             },
             {
               type: 'el-slider',
@@ -834,9 +834,9 @@ export const widgetPieNightingale = {
               name: 'bottom',
               required: false,
               placeholder: '',
-              value: 0,
-            },
-          ],
+              value: 0
+            }
+          ]
         },
         {
           name: '自定义配色',
@@ -846,9 +846,15 @@ export const widgetPieNightingale = {
               label: '',
               name: 'customColor',
               required: false,
-              value: [{ color: '#FF801C' }, { color: '#F5FF46' }, { color: '#00FE65' }, { color: '#00FEFF' }, { color: '#ffa800' }]
-            },
-          ],
+              value: [
+                { color: '#FF801C' },
+                { color: '#F5FF46' },
+                { color: '#00FE65' },
+                { color: '#00FEFF' },
+                { color: '#ffa800' }
+              ]
+            }
+          ]
         },
         {
           name: '组件联动',
@@ -875,7 +881,7 @@ export const widgetPieNightingale = {
               selectOptions: [
                 { code: 'none', name: '无' },
                 { code: 'link', name: '跳转链接' },
-                { code: 'dialog', name: '弹窗' },
+                { code: 'dialog', name: '弹窗' }
               ],
               value: 'none'
             },
@@ -895,13 +901,13 @@ export const widgetPieNightingale = {
               placeholder: '',
               selectOptions: [
                 { code: 'other', name: '新窗口' },
-                { code: 'self', name: '本窗口' },
+                { code: 'self', name: '本窗口' }
               ],
               value: 'other'
             }
           ]
         }
-      ],
+      ]
     ],
     // 数据
     data: [
@@ -915,14 +921,14 @@ export const widgetPieNightingale = {
         selectOptions: [
           {
             code: 'staticData',
-            name: '静态数据',
+            name: '静态数据'
           },
           {
             code: 'dynamicData',
-            name: '动态数据',
-          },
+            name: '动态数据'
+          }
         ],
-        value: 'staticData',
+        value: 'staticData'
       },
       {
         type: 'el-input-number',
@@ -940,7 +946,13 @@ export const widgetPieNightingale = {
         placeholder: '',
         relactiveDom: 'dataType',
         relactiveDomValue: 'staticData',
-        value: [{ "value": 1048, "name": "搜索引擎" }, { "value": 735, "name": "直接访问" }, { "value": 580, "name": "邮件营销" }, { "value": 484, "name": "联盟广告" }, { "value": 300, "name": "视频广告" }],
+        value: [
+          { value: 1048, name: '搜索引擎' },
+          { value: 735, name: '直接访问' },
+          { value: 580, name: '邮件营销' },
+          { value: 484, name: '联盟广告' },
+          { value: 300, name: '视频广告' }
+        ]
       },
       {
         type: 'dycustComponents',
@@ -952,8 +964,8 @@ export const widgetPieNightingale = {
         chartType: 'widget-piechart',
         dictKey: 'PIE_PROPERTIES',
         relactiveDomValue: 'dynamicData',
-        value: '',
-      },
+        value: ''
+      }
     ],
     // 坐标
     position: [
@@ -963,7 +975,7 @@ export const widgetPieNightingale = {
         name: 'left',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -971,7 +983,7 @@ export const widgetPieNightingale = {
         name: 'top',
         required: false,
         placeholder: '',
-        value: 0,
+        value: 0
       },
       {
         type: 'el-input-number',
@@ -979,7 +991,7 @@ export const widgetPieNightingale = {
         name: 'width',
         required: false,
         placeholder: '该容器在1920px大屏中的宽度',
-        value: 400,
+        value: 400
       },
       {
         type: 'el-input-number',
@@ -987,8 +999,8 @@ export const widgetPieNightingale = {
         name: 'height',
         required: false,
         placeholder: '该容器在1080px大屏中的高度',
-        value: 300,
-      },
-    ],
+        value: 300
+      }
+    ]
   }
 } satisfies WidgetTool

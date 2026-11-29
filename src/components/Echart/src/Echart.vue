@@ -51,7 +51,9 @@ const echartThemeName = computed(() => props.theme ?? (unref(isDark) ? 'dark' : 
 // 背景默认透明，调用方设置了背景时以调用方为准
 const options = computed(() => {
   const option = (
-    props.theme === undefined ? { ...props.options, darkMode: unref(darkMode) } : { ...props.options }
+    props.theme === undefined
+      ? { ...props.options, darkMode: unref(darkMode) }
+      : { ...props.options }
   ) as EChartsOption
   if (option.backgroundColor === undefined) {
     option.backgroundColor = 'transparent'
