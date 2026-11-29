@@ -192,7 +192,7 @@ import {
   AiMusicGenerateModeEnum,
   AiPlatformEnum
 } from '@/views/ai/utils/constants'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai/utils/utils'
+import { formatMusicDuration, getMusicTitle } from '@/views/ai/utils/format'
 
 /** AI 音乐：创作面板 */
 defineOptions({ name: 'AiMusicCreatePanel' })

@@ -1,7 +1,17 @@
 import dayjs from 'dayjs'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import type { SessionMessage } from '@/api/ai/session/message'
-import { AiPptLanguageEnum, AiSessionMessagePartTypeEnum } from './constants'
+import type { Mcp } from '@/api/ai/mcp'
+import type { SessionMessage, SessionMessageChunk } from '@/api/ai/session/message'
+import type { SpeechVO } from '@/api/ai/creation/speech'
+import type { VideoVO } from '@/api/ai/creation/video'
+import {
+  AiMcpTransportEnum,
+  AiPptLanguageEnum,
+  AiReasoningLevelLabels,
+  AiSessionMessagePartTypeEnum
+} from './constants'
+import { SPEECH_PLATFORM_CONFIGS } from './speech'
+import { VIDEO_OPTION_LABELS } from './video'
 
 /** 未知用量的展示文案 */
 const UNKNOWN_USAGE_TEXT = '未取得'
@@ -159,4 +169,112 @@ export const formatSessionMessageExtraText = (message: SessionMessage) => {
     texts.push(`附件：${message.attachments.map((attachment) => attachment.name).join('、')}`)
   }
   return texts.join(' · ')
+}
+
+/** 获得会话消息的知识引用文案：全部带知识库编号时按知识库计数，否则按引用条数计数；没有引用时为空 */
+export const getSessionKnowledgeLabel = (chunks?: SessionMessageChunk[]) => {
+  const list = chunks || []
+  if (list.length === 0) {
+    return ''
+  }
+  if (list.some((chunk) => chunk.knowledgeId == null)) {
+    return `${list.length} 条知识引用`
+  }
+  return `${new Set(list.map((chunk) => chunk.knowledgeId)).size} 个知识库`
+}
+
+// ========== 【音乐】相关 ==========
+
+/** 格式化音乐时长（秒）为 mm:ss；为空时返回 - */
+export const formatMusicDuration = (seconds?: number | null): string => {
+  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) {
+    return '-'
+  }
+  const total = Math.max(0, Math.floor(seconds))
+  const minute = Math.floor(total / 60)
+  const second = total % 60
+  return `${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`
+}
+
+/** 音乐名称为空时的展示文案 */
+export const getMusicTitle = (title?: string | null): string => title || '未命名歌曲'
+
+// ========== 【MCP】相关 ==========
+
+/** 获得 MCP 服务地址：本地进程没有地址（启动命令在编辑表单回显）；地址由接口去除查询参数后返回 */
+export const formatMcpDisplayUrl = (mcp: Pick<Mcp, 'transport' | 'url'>): string =>
+  mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : mcp.url || '-'
+
+// ========== 【思考配置】相关 ==========
+
+/** 获得思考档位的展示名 */
+export const getReasoningLevelLabel = (level?: string) => {
+  if (!level) {
+    return ''
+  }
+  // 只认自有属性，避免 constructor、__proto__ 等档位值读到 Object 原型上的属性
+  return Object.prototype.hasOwnProperty.call(AiReasoningLevelLabels, level)
+    ? AiReasoningLevelLabels[level]
+    : level
+}
+
+// ========== 【短剧】相关 ==========
+
+/** 格式化时长：秒 → m:ss */
+export const formatDramaDuration = (seconds?: number) => {
+  if (seconds === undefined || seconds === null) {
+    return '-'
+  }
+  const total = Math.round(seconds)
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+}
+
+// ========== 【视频】相关 ==========
+
+/** 格式化生成参数：分辨率、比例、时长与其它参数一起展示，只展示有值的 */
+export const formatVideoOptions = (video: VideoVO) => {
+  const params = {
+    resolution: video.resolution,
+    ratio: video.ratio,
+    duration: video.duration,
+    ...video.options
+  }
+  const text = Object.entries(params)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => {
+      const display = typeof value === 'boolean' ? (value ? '是' : '否') : value
+      return `${VIDEO_OPTION_LABELS[key] || key}：${display}`
+    })
+    .join('；')
+  return text || '-'
+}
+
+// ========== 【语音】相关 ==========
+
+/** 音频格式的展示名字 */
+export const getSpeechFormatLabel = (format?: string) =>
+  format === 'ogg_opus' ? 'OGG Opus' : (format || '').toUpperCase()
+
+/** 音频大小 */
+export const formatSpeechSize = (size?: number) => {
+  if (!size && size !== 0) {
+    return '-'
+  }
+  if (size < 1024) {
+    return `${size} B`
+  }
+  if (size < 1024 * 1024) {
+    return `${(size / 1024).toFixed(1)} KB`
+  }
+  return `${(size / 1024 / 1024).toFixed(2)} MB`
+}
+
+/** 语速：保留 2 位小数，去掉末尾的 0 */
+export const formatSpeechSpeed = (speed?: number) => `${Number((speed ?? 1).toFixed(2))}x`
+
+/** 音色名字：推荐音色显示名字，其它显示音色本身 */
+export const getSpeechVoiceLabel = (speech: SpeechVO) => {
+  const voices = SPEECH_PLATFORM_CONFIGS[speech.platform]?.voices || []
+  const voice = voices.find((item) => item.value === speech.voice)
+  return voice ? `${voice.name}（${voice.value}）` : speech.voice
 }

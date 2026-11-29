@@ -11,7 +11,6 @@
  * AI 平台的枚举
  */
 export const AiPlatformEnum = {
-  // TODO DONE @AI：如果要改？貌似阿里也要改。。。（已改为 ALIBABA）
   ALIBABA: 'ALIBABA', // 阿里
   BAIDU: 'BAIDU', // 百度
   DEEPSEEK: 'DEEPSEEK', // DeepSeek
@@ -968,7 +967,6 @@ export const AiSessionMessagePartTypeEnum = {
 /**
  * AI 会话来源栏类型的枚举
  */
-// TODO DONE @AI：是不是也拿过去噢；（原 session/types.ts 的 SessionSourceType 已移到这里，删除 types.ts）
 export const AiSessionSourceTypeEnum = {
   WEB: 'web', // 网页
   KNOWLEDGE: 'knowledge' // 知识引用

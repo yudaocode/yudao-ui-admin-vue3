@@ -76,7 +76,7 @@
 
 <script setup lang="ts">
 import { MusicApi, MusicVO } from '@/api/ai/creation/music'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai/utils/utils'
+import { formatMusicDuration, getMusicTitle } from '@/views/ai/utils/format'
 
 /** AI 音乐：底部播放器 */
 defineOptions({ name: 'AiMusicPlayer' })

@@ -186,7 +186,8 @@ import { dateFormatter } from '@/utils/formatTime'
 import { DramaProjectApi, DramaProjectVO } from '@/api/ai/creation/drama/project'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import { AiDramaStatusEnum } from '@/views/ai/utils/constants'
-import { DRAMA_ASPECT_RATIOS, formatDramaDuration } from '@/views/ai/utils/drama'
+import { DRAMA_ASPECT_RATIOS } from '@/views/ai/utils/drama'
+import { formatDramaDuration } from '@/views/ai/utils/format'
 
 /** AI 短剧制作管理：项目 */
 defineOptions({ name: 'AiDramaProjectList' })

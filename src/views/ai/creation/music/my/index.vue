@@ -60,7 +60,7 @@
 <script setup lang="ts">
 import { MusicApi, MusicVO } from '@/api/ai/creation/music'
 import { isAiMusicRunning } from '@/views/ai/utils/constants'
-import { getMusicTitle } from '@/views/ai/utils/utils'
+import { getMusicTitle } from '@/views/ai/utils/format'
 import MusicCreatePanel from './components/MusicCreatePanel.vue'
 import MusicList from './components/MusicList.vue'
 import MusicPlayer from './components/MusicPlayer.vue'

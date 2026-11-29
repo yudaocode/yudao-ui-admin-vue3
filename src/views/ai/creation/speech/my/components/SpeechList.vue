@@ -112,12 +112,14 @@ import {
   AiSpeechStatusEnum,
   canPlaySpeech,
   downloadSpeech,
+  isSpeechRunning
+} from '@/views/ai/utils/speech'
+import {
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
-  getSpeechVoiceLabel,
-  isSpeechRunning
-} from '@/views/ai/utils/speech'
+  getSpeechVoiceLabel
+} from '@/views/ai/utils/format'
 
 /** AI 语音：我的语音列表 */
 defineOptions({ name: 'AiSpeechList' })

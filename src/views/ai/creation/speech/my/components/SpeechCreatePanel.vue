@@ -126,12 +126,8 @@
 <script setup lang="ts">
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { SpeechApi, SpeechVO } from '@/api/ai/creation/speech'
-import {
-  getSpeechFormatLabel,
-  getSpeechTextLength,
-  SPEECH_TEXT_UNIT_GBK,
-  SpeechModel
-} from '@/views/ai/utils/speech'
+import { getSpeechTextLength, SPEECH_TEXT_UNIT_GBK, SpeechModel } from '@/views/ai/utils/speech'
+import { getSpeechFormatLabel } from '@/views/ai/utils/format'
 
 /** AI 语音：合成面板 */
 defineOptions({ name: 'AiSpeechCreatePanel' })

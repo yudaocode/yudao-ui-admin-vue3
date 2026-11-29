@@ -193,13 +193,9 @@ import {
   AiSessionMessageRoleEnum,
   AiSessionMessageStatusEnum
 } from '@/views/ai/utils/constants'
-import { formatTokenCount } from '@/views/ai/utils/format'
-import {
-  getSessionKnowledgeLabel,
-  getSessionMessageText,
-  getSessionWebPages
-} from '@/views/ai/utils/utils'
-import type { AiSessionMessageItem } from '@/views/ai/utils/utils'
+import { formatTokenCount, getSessionKnowledgeLabel } from '@/views/ai/utils/format'
+import { getSessionMessageText, getSessionWebPages } from '@/views/ai/utils/session'
+import type { AiSessionMessageItem } from '@/views/ai/utils/session'
 import SessionMessageParts from './components/SessionMessageParts.vue'
 import SessionMessageFiles from './components/SessionMessageFiles.vue'
 import { AiSessionSourceTypeEnum } from '@/views/ai/utils/constants'

@@ -110,7 +110,7 @@
 
 <script setup lang="ts">
 import { AiModelTypeEnum } from '@/views/ai/utils/constants'
-import { getReasoningLevelLabel } from '@/views/ai/utils/utils'
+import { getReasoningLevelLabel } from '@/views/ai/utils/format'
 import ModelSelect from '@/views/ai/model/components/ModelSelect.vue'
 import SessionFileUpload from './SessionFileUpload.vue'
 

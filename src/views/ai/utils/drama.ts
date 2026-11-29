@@ -1,5 +1,5 @@
 /**
- * AI 短剧：画幅、转场等选项，候选图、时长、任务状态用的工具方法
+ * AI 短剧：画幅、转场等选项，候选图、工作台步骤、任务状态用的工具方法
  */
 import {
   AiDramaProjectStatusEnum,
@@ -74,15 +74,6 @@ export const getDramaStep = (detail: DramaProjectDetailVO) => {
       : AiDramaStepEnum.SCRIPT
   }
   return AiDramaStepEnum.STORYBOARD
-}
-
-/** 格式化时长：秒 → m:ss */
-export const formatDramaDuration = (seconds?: number) => {
-  if (seconds === undefined || seconds === null) {
-    return '-'
-  }
-  const total = Math.round(seconds)
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
 /** 项目详情中是否有生成中的任务：出图、镜头视频、成片 */

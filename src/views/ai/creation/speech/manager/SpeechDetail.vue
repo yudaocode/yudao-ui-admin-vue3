@@ -67,12 +67,14 @@ import {
   AiSpeechStatusEnum,
   AiSpeechStatusLabels,
   canPlaySpeech,
-  downloadSpeech,
+  downloadSpeech
+} from '@/views/ai/utils/speech'
+import {
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel
-} from '@/views/ai/utils/speech'
+} from '@/views/ai/utils/format'
 
 /** AI 语音生成管理：详情弹窗 */
 defineOptions({ name: 'AiSpeechDetail' })

@@ -227,7 +227,7 @@ import { dateFormatter } from '@/utils/formatTime'
 import { MusicApi, MusicVO } from '@/api/ai/creation/music'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import { AiMusicStatusEnum, isAiMusicRunning } from '@/views/ai/utils/constants'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai/utils/utils'
+import { formatMusicDuration, getMusicTitle } from '@/views/ai/utils/format'
 
 /** AI 音乐 列表 */
 defineOptions({ name: 'AiMusicManager' })

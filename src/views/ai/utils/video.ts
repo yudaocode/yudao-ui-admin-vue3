@@ -1,8 +1,7 @@
 /**
- * AI 视频：模型表单能力、类型匹配、参数格式化用的工具方法
+ * AI 视频：模型表单能力、类型匹配、输入角色与参数名称
  */
 import { AiPlatformEnum, AiVideoModeEnum, AiVideoTypeEnum } from '@/views/ai/utils/constants'
-import type { VideoVO } from '@/api/ai/creation/video'
 
 /**
  * AI 视频模型的表单能力：决定可选的生成方式、参数；只用于表单展示，最终以服务端（客户端）校验为准
@@ -436,22 +435,4 @@ export const VIDEO_OPTION_LABELS: Record<string, string> = {
   quality: '生成模式',
   shotType: '镜头类型',
   outputResolution: '输出分辨率'
-}
-
-/** 格式化生成参数：分辨率、比例、时长与其它参数一起展示，只展示有值的 */
-export const formatVideoOptions = (video: VideoVO) => {
-  const params = {
-    resolution: video.resolution,
-    ratio: video.ratio,
-    duration: video.duration,
-    ...video.options
-  }
-  const text = Object.entries(params)
-    .filter(([, value]) => value !== undefined && value !== null && value !== '')
-    .map(([key, value]) => {
-      const display = typeof value === 'boolean' ? (value ? '是' : '否') : value
-      return `${VIDEO_OPTION_LABELS[key] || key}：${display}`
-    })
-    .join('；')
-  return text || '-'
 }

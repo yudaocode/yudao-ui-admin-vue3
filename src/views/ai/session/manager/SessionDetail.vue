@@ -60,7 +60,7 @@ import {
   formatSessionMessageExtraText,
   formatSessionMessageTokens
 } from '@/views/ai/utils/format'
-import { getSessionMessageText } from '@/views/ai/utils/utils'
+import { getSessionMessageText } from '@/views/ai/utils/session'
 
 /** AI 会话明细弹窗 */
 defineOptions({ name: 'AiSessionDetail' })

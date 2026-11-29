@@ -263,8 +263,9 @@ import {
   AiSessionSourceTypeEnum,
   AiSessionStreamEventEnum
 } from '@/views/ai/utils/constants'
-import { getReasoningLevels, getSessionMessageText } from '@/views/ai/utils/utils'
-import type { AiSessionMessageItem } from '@/views/ai/utils/utils'
+import { getReasoningLevels } from '@/views/ai/utils/reasoning'
+import { getSessionMessageText } from '@/views/ai/utils/session'
+import type { AiSessionMessageItem } from '@/views/ai/utils/session'
 import SessionList from '../SessionList.vue'
 import SessionMessageList from '../SessionMessageList.vue'
 import SessionMemoryDrawer from '../components/SessionMemoryDrawer.vue'

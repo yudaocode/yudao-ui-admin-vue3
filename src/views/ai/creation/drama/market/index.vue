@@ -103,11 +103,8 @@
 
 <script setup lang="ts">
 import { DramaProjectApi, DramaPublicVO } from '@/api/ai/creation/drama/project'
-import {
-  DRAMA_ASPECT_RATIOS,
-  DRAMA_DURATION_TYPES,
-  formatDramaDuration
-} from '@/views/ai/utils/drama'
+import { DRAMA_ASPECT_RATIOS, DRAMA_DURATION_TYPES } from '@/views/ai/utils/drama'
+import { formatDramaDuration } from '@/views/ai/utils/format'
 import PublicDetail from '../project/components/PublicDetail.vue'
 
 /** AI 短剧：短剧市场，展示管理员公开的成片 */

@@ -73,7 +73,7 @@ import { DramaProjectDetailVO } from '@/api/ai/creation/drama/project'
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai/utils/constants'
-import { formatDramaDuration } from '@/views/ai/utils/drama'
+import { formatDramaDuration } from '@/views/ai/utils/format'
 import ComposePanel from './ComposePanel.vue'
 
 /** AI 短剧：成片条 */

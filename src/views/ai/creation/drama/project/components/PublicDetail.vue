@@ -59,7 +59,7 @@
 <script setup lang="ts">
 import { DramaProjectApi, DramaPublicVO } from '@/api/ai/creation/drama/project'
 import { DICT_TYPE } from '@/utils/dict'
-import { formatDramaDuration } from '@/views/ai/utils/drama'
+import { formatDramaDuration } from '@/views/ai/utils/format'
 
 /** AI 短剧：公开项目详情 */
 defineOptions({ name: 'AiDramaPublicDetail' })

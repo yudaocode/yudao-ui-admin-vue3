@@ -89,7 +89,8 @@ import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import { VideoApi, VideoVO } from '@/api/ai/creation/video'
 import { AiVideoStatusEnum } from '@/views/ai/utils/constants'
-import { VIDEO_MODE_LABELS, VIDEO_ROLE_LABELS, formatVideoOptions } from '@/views/ai/utils/video'
+import { VIDEO_MODE_LABELS, VIDEO_ROLE_LABELS } from '@/views/ai/utils/video'
+import { formatVideoOptions } from '@/views/ai/utils/format'
 
 /** AI 视频：作品详情 */
 defineOptions({ name: 'AiVideoDetailDialog' })

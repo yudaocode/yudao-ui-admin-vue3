@@ -158,7 +158,7 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { McpApi, Mcp } from '@/api/ai/mcp'
 import { AiMcpTransportOptions } from '@/views/ai/utils/constants'
-import { formatMcpDisplayUrl } from '@/views/ai/utils/utils'
+import { formatMcpDisplayUrl } from '@/views/ai/utils/format'
 import McpPreview from '../components/McpPreview.vue'
 
 /** 控制台 MCP 管理：只保留查询与公开/不公开；新建、编辑、测试、授权由用户在【MCP 配置】完成 */

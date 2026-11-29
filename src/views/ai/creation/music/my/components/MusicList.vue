@@ -175,7 +175,7 @@ import {
   AiMusicStatusEnum,
   isAiMusicRunning
 } from '@/views/ai/utils/constants'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai/utils/utils'
+import { formatMusicDuration, getMusicTitle } from '@/views/ai/utils/format'
 
 /** AI 音乐：作品列表 */
 defineOptions({ name: 'AiMusicList' })

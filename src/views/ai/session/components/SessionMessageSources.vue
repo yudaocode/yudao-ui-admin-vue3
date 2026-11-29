@@ -155,8 +155,9 @@
 <script setup lang="ts">
 import { isUrl } from '@/utils/is'
 import type { SessionMessageChunk, SessionMessageWebPage } from '@/api/ai/session/message'
-import { getSessionKnowledgeLabel, getSessionWebPages } from '@/views/ai/utils/utils'
-import type { AiSessionMessageItem } from '@/views/ai/utils/utils'
+import { getSessionKnowledgeLabel } from '@/views/ai/utils/format'
+import { getSessionWebPages } from '@/views/ai/utils/session'
+import type { AiSessionMessageItem } from '@/views/ai/utils/session'
 import { AiSessionSourceTypeEnum } from '@/views/ai/utils/constants'
 
 defineOptions({ name: 'AiSessionMessageSources' })

@@ -68,7 +68,7 @@
 
 <script setup lang="ts">
 import { SpeechVO } from '@/api/ai/creation/speech'
-import { formatMusicDuration } from '@/views/ai/utils/utils'
+import { formatMusicDuration } from '@/views/ai/utils/format'
 import { downloadSpeech } from '@/views/ai/utils/speech'
 
 /** AI 语音：底部播放器；只在用户点击时播放，不自动播放、不自动连播 */

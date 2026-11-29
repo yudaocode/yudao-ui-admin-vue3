@@ -139,7 +139,7 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { McpApi, Mcp } from '@/api/ai/mcp'
 import { AiMcpTransportOptions } from '@/views/ai/utils/constants'
-import { formatMcpDisplayUrl } from '@/views/ai/utils/utils'
+import { formatMcpDisplayUrl } from '@/views/ai/utils/format'
 import McpForm from '../McpForm.vue'
 
 /** MCP 配置：我的 AI MCP 的新增、编辑（同一弹窗内测试连接与工具选择）；公开 MCP 在独立的「MCP 市场」浏览 */

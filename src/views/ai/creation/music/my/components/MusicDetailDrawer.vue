@@ -98,7 +98,7 @@ import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import { MusicApi, MusicVO } from '@/api/ai/creation/music'
 import { AiMusicGenerateModeEnum, AiMusicStatusEnum } from '@/views/ai/utils/constants'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai/utils/utils'
+import { formatMusicDuration, getMusicTitle } from '@/views/ai/utils/format'
 
 /** AI 音乐：作品详情抽屉 */
 defineOptions({ name: 'AiMusicDetailDrawer' })

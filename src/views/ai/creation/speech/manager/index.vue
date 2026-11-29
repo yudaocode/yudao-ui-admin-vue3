@@ -149,15 +149,13 @@ import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { SpeechApi, SpeechVO } from '@/api/ai/creation/speech'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { AiSpeechStatusEnum, AiSpeechStatusLabels, isSpeechRunning } from '@/views/ai/utils/speech'
 import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
-  getSpeechVoiceLabel,
-  isSpeechRunning
-} from '@/views/ai/utils/speech'
+  getSpeechVoiceLabel
+} from '@/views/ai/utils/format'
 import SpeechDetail from './SpeechDetail.vue'
 
 /** AI 语音 列表 */

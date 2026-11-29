@@ -43,7 +43,7 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { Mcp } from '@/api/ai/mcp'
 import { AiMcpTransportOptions } from '@/views/ai/utils/constants'
-import { formatMcpDisplayUrl } from '@/views/ai/utils/utils'
+import { formatMcpDisplayUrl } from '@/views/ai/utils/format'
 import McpToolTable from './McpToolTable.vue'
 
 /** MCP 只读预览：数据由调用方按各自权限的接口获取（个人 get-my、控制台 get） */

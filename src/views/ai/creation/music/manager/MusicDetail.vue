@@ -125,7 +125,7 @@ import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import { MusicApi, MusicVO } from '@/api/ai/creation/music'
 import { AiMusicStatusEnum, isAiMusicRunning } from '@/views/ai/utils/constants'
-import { formatMusicDuration } from '@/views/ai/utils/utils'
+import { formatMusicDuration } from '@/views/ai/utils/format'
 
 /** AI 音乐生成管理：详情弹窗 */
 defineOptions({ name: 'AiMusicDetail' })
