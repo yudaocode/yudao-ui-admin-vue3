@@ -1,17 +1,23 @@
 /**
  * AI 会话：会话页消息类型，消息正文、网页来源用的工具方法
  */
-import {
-  AiSessionMessagePartTypeEnum,
-  AiSessionMessageRoleEnum,
-  AiSessionMessageStatusEnum
-} from '@/views/ai1/utils/constants'
+import { AiSessionMessagePartTypeEnum, AiSessionMessageRoleEnum } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, getDictObj } from '@/utils/dict'
+import type { InjectionKey, Ref } from 'vue'
 import type {
   SessionMessage,
   SessionMessageAsk,
   SessionMessageSubAgent,
   SessionMessageWebPage
 } from '@/api/ai1/session/message'
+
+/**
+ * 根会话页面提供的会话更新：子会话抽屉不建连接，按它回读
+ *
+ * version：页面每收到一次子 Agent 结束或会话更新加一；viewers：打开着的子会话抽屉数，大于 0 时页面空闲也跟随会话
+ */
+export const AI_SESSION_UPDATE_KEY: InjectionKey<{ version: Ref<number>; viewers: Ref<number> }> =
+  Symbol('AiSessionUpdate')
 
 /** AI 会话页的消息：在接口返回的消息上，补充页面接收流时的临时状态 */
 export interface AiSessionMessageItem extends SessionMessage {
@@ -41,6 +47,19 @@ export const getSessionMessageAsk = (
 ): SessionMessageAsk | undefined =>
   (message.parts || []).find((part) => part.toolCall?.ask)?.toolCall?.ask
 
+/** 获得会话消息状态的展示：名称与颜色按字典 ai1_session_message_status；字典里没有时为空 */
+export const getSessionMessageStatusInfo = (status?: number) => {
+  const dict = status != null ? getDictObj(DICT_TYPE.AI_SESSION_MESSAGE_STATUS, status) : undefined
+  if (!dict) {
+    return undefined
+  }
+  const color =
+    dict.colorType && dict.colorType + '' !== 'default'
+      ? `var(--el-color-${dict.colorType})`
+      : undefined
+  return { label: dict.label, color }
+}
+
 /** 获得会话消息中 call_agent 的子会话 */
 export const getSessionSubAgents = (
   message: Pick<SessionMessage, 'parts'>
@@ -48,16 +67,6 @@ export const getSessionSubAgents = (
   (message.parts || [])
     .map((part) => part.toolCall?.subAgent)
     .filter((subAgent): subAgent is SessionMessageSubAgent => !!subAgent)
-
-/** 是否有仍在运行的后台子 Agent：状态在读取消息列表时补齐，流式接收期间没有状态时按运行中处理 */
-export const hasRunningBackgroundSubAgent = (messages: Pick<SessionMessage, 'parts'>[]): boolean =>
-  messages.some((message) =>
-    getSessionSubAgents(message).some(
-      (subAgent) =>
-        subAgent.background &&
-        (subAgent.status == null || subAgent.status === AiSessionMessageStatusEnum.GENERATING)
-    )
-  )
 
 /** 获得会话消息去重后的网页：按非空链接去重，保留首次出现的；没有链接但有标题或摘要的结果逐条保留 */
 export const getSessionWebPages = (pages?: SessionMessageWebPage[]) => {

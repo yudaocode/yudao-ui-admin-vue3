@@ -6,15 +6,13 @@
       <span class="flex-shrink-0 font-500 text-[var(--el-text-color-regular)]">
         {{ notice ? '后台结果' : '子 Agent' }} · {{ agentName }}
       </span>
-      <!-- TODO @AI：不要这种换行； -->
-      <span v-if="description" class="min-w-0 truncate" :title="description">{{
-        description
-      }}</span>
+      <span v-if="description" class="min-w-0 truncate" :title="description">
+        {{ description }}
+      </span>
       <el-tag v-if="background" size="small" type="info" class="flex-shrink-0">后台</el-tag>
-      <!-- TODO @AI：不要这种换行； -->
-      <span v-if="statusInfo" class="flex-shrink-0" :class="statusInfo.class">{{
-        statusInfo.label
-      }}</span>
+      <span class="flex-shrink-0" :style="{ color: statusInfo.color }">
+        {{ statusInfo.label }}
+      </span>
       <span class="flex-1"></span>
       <el-button
         v-if="stoppable"
@@ -45,6 +43,7 @@ import {
   type SessionMessageToolCall
 } from '@/api/ai1/session/message'
 import { AiSessionMessageStatusEnum, AiToolCallStatusEnum } from '@/views/ai1/utils/constants'
+import { getSessionMessageStatusInfo } from '@/views/ai1/utils/session'
 import SessionSubAgentDrawer from './SessionSubAgentDrawer.vue'
 
 defineOptions({ name: 'AiSessionMessageSubAgent' })
@@ -93,21 +92,14 @@ const status = computed<number | undefined>(() => {
   }
 })
 
-// TODO @AI：字典配置下把。简化下；其他类似的，也可以搞下；
-const statusInfo = computed(() => {
-  switch (status.value) {
-    case AiSessionMessageStatusEnum.GENERATING:
-      return { label: '运行中', class: 'text-[var(--el-color-primary)]' }
-    case AiSessionMessageStatusEnum.SUCCESS:
-      return { label: '完成', class: 'text-[var(--el-color-success)]' }
-    case AiSessionMessageStatusEnum.FAILED:
-      return { label: '失败', class: 'text-[var(--el-color-danger)]' }
-    case AiSessionMessageStatusEnum.STOPPED:
-      return { label: '已停止', class: 'text-[var(--el-color-warning)]' }
-    default:
-      return { label: '结果未知', class: 'text-[var(--el-color-warning)]' }
-  }
-})
+/** 状态展示：按字典；没有状态时为结果未知 */
+const statusInfo = computed(
+  () =>
+    getSessionMessageStatusInfo(status.value) ?? {
+      label: '结果未知',
+      color: 'var(--el-color-warning)'
+    }
+)
 
 /** 只有后台子 Agent 可以单独停止；同步子 Agent 随上层回复停止 */
 const stoppable = computed(

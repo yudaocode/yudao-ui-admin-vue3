@@ -1,4 +1,4 @@
-<!-- AI 子 Agent 会话的只读查看：任务与回复；回复生成中时按消息编号续传，关闭时断开接收，不停止生成 -->
+<!-- AI 子 Agent 会话的只读查看：任务与回复；不建连接，根会话页面收到子 Agent 结束、会话更新时回读，生成中时展示已落库的状态 -->
 <template>
   <el-drawer
     v-model="visible"
@@ -22,24 +22,12 @@
         <div v-else-if="!isSessionSummaryMessage(item)">
           <div class="mb-4px text-12px text-[var(--el-text-color-secondary)]">
             回复
-            <!-- TODO @AI：字典，搞下！ -->
+            <!-- 状态按字典展示；完成时不展示 -->
             <span
-              v-if="item.status === AiSessionMessageStatusEnum.GENERATING"
-              class="text-[var(--el-color-primary)]"
+              v-if="item.status !== AiSessionMessageStatusEnum.SUCCESS"
+              :style="{ color: getSessionMessageStatusInfo(item.status)?.color }"
             >
-              · 生成中
-            </span>
-            <span
-              v-else-if="item.status === AiSessionMessageStatusEnum.FAILED"
-              class="text-[var(--el-color-danger)]"
-            >
-              · 失败
-            </span>
-            <span
-              v-else-if="item.status === AiSessionMessageStatusEnum.STOPPED"
-              class="text-[var(--el-color-warning)]"
-            >
-              · 已停止
+              · {{ getSessionMessageStatusInfo(item.status)?.label }}
             </span>
           </div>
           <SessionMessageParts
@@ -55,10 +43,11 @@
 
 <script setup lang="ts">
 import { SessionMessageApi, type SessionMessage } from '@/api/ai1/session/message'
-import { AiSessionMessageStatusEnum, AiSessionStreamEventEnum } from '@/views/ai1/utils/constants'
+import { AiSessionMessageStatusEnum } from '@/views/ai1/utils/constants'
 import {
+  AI_SESSION_UPDATE_KEY,
+  getSessionMessageStatusInfo,
   getSessionMessageText,
-  hasRunningBackgroundSubAgent,
   isSessionSummaryMessage,
   isSessionUserMessage
 } from '@/views/ai1/utils/session'
@@ -71,121 +60,75 @@ const loading = ref(false) // 加载中
 const title = ref('') // 标题
 const list = ref<SessionMessage[]>([]) // 子会话的消息
 let sessionId: number | undefined // 子会话编号
-let controller: AbortController | undefined // 续传连接：关闭抽屉时断开
-// TODO @AI：为什么通过 POLL_INTERVAL_MS 获取噢？不通过 sse 么？感觉更合理？
-const POLL_INTERVAL_MS = 3000 // 有运行中的后台子 Agent（下一层）时回读的间隔，单位：毫秒
-let pollTimer: ReturnType<typeof setTimeout> | undefined // 回读的定时器：关闭抽屉时清除
+let refreshing = false // 是否正在回读
+let refreshPending = false // 回读中又收到更新：结束后再回读一次
+const sessionUpdate = inject(AI_SESSION_UPDATE_KEY, undefined) // 根会话页面收到的会话更新；没有时（例如管理端）只读取一次
+let viewing = false // 是否已登记为查看中：查看期间根会话页面保持跟随
 
-/** 打开：加载子会话的消息，生成中的回复续传 */
+/** 打开：加载子会话的消息 */
 const open = (id: number, drawerTitle: string) => {
   sessionId = id
   title.value = drawerTitle
   list.value = []
   visible.value = true
+  if (sessionUpdate && !viewing) {
+    sessionUpdate.viewers.value++
+    viewing = true
+  }
   getList()
 }
 defineExpose({ open })
 
-/** 加载消息；回复生成中时续传，回复已结束、下一层仍有运行中的后台子 Agent 时定时回读；silent 为回读，不展示加载中 */
+/**
+ * 加载消息；silent 为回读，不展示加载中。生成中的回复只展示已落库的内容与状态，不接收逐字正文，结束后随会话更新回读完整内容。
+ * 合并同一时刻的多次更新：回读中再收到的，结束后再回读一次
+ */
 const getList = async (silent = false) => {
-  clearPoll()
+  if (refreshing) {
+    refreshPending = true
+    return
+  }
   const id = sessionId
+  refreshing = true
   loading.value = !silent
   try {
     const data = await SessionMessageApi.getSessionMessageMyList(id!)
-    if (id !== sessionId || !visible.value) {
-      return
+    if (id === sessionId && visible.value) {
+      list.value = data
     }
-    list.value = data
   } catch {
-    // 回读失败：下次回读重试；首次加载失败时为空
+    // 回读失败：下次更新时重试；首次加载失败时为空
   } finally {
     loading.value = false
+    refreshing = false
   }
-  if (id !== sessionId || !visible.value) {
-    return
-  }
-  const generating = list.value.find(
-    (item) => !isSessionUserMessage(item) && item.status === AiSessionMessageStatusEnum.GENERATING
-  )
-  if (generating) {
-    resume(generating)
-  } else if (hasRunningBackgroundSubAgent(list.value)) {
-    pollTimer = setTimeout(() => getList(true), POLL_INTERVAL_MS)
+  if (refreshPending && sessionId && visible.value) {
+    refreshPending = false
+    getList(true)
   }
 }
 
-/** 清除回读的定时器 */
-const clearPoll = () => {
-  if (pollTimer) {
-    clearTimeout(pollTimer)
-    pollTimer = undefined
+/** 根会话页面收到子 Agent 结束（例如下一层子 Agent）、会话更新：回读 */
+watch(
+  () => sessionUpdate?.version.value,
+  () => {
+    if (visible.value && sessionId) {
+      getList(true)
+    }
   }
-}
+)
 
-/** 续传生成中的回复：只处理正文、片段增量；结束后重新加载，以数据库为准 */
-const resume = (assistantMessage: SessionMessage) => {
-  controller?.abort()
-  const current = new AbortController()
-  controller = current
-  assistantMessage.parts = []
-  let finished = false
-  SessionMessageApi.resumeSessionMessageStream(assistantMessage.id, undefined, current, {
-    onEvent: ({ event, data }) => {
-      if (controller !== current) {
-        return
-      }
-      if (event === AiSessionStreamEventEnum.DELTA && data?.partId) {
-        const part = assistantMessage.parts.find((item) => item.id === data.partId)
-        if (part) {
-          part.text = (part.text || '') + (data.text || '')
-        } else {
-          assistantMessage.parts.push({
-            id: data.partId,
-            type: data.partType,
-            text: data.text || ''
-          })
-        }
-      } else if (event === AiSessionStreamEventEnum.PART && data?.id) {
-        const index = assistantMessage.parts.findIndex((item) => item.id === data.id)
-        if (index >= 0) {
-          assistantMessage.parts[index] = data
-        } else {
-          assistantMessage.parts.push(data)
-        }
-      } else if (
-        event === AiSessionStreamEventEnum.DONE ||
-        event === AiSessionStreamEventEnum.ERROR
-      ) {
-        finished = true
-      }
-    },
-    onError: (error) => {
-      throw error
-    },
-    onClose: () => {}
-  })
-    .catch(() => {})
-    .finally(() => {
-      // 仍在查看：结束或断线后重新加载，以数据库为准；断线且仍在生成时，下次打开再续传
-      if (controller === current && visible.value) {
-        controller = undefined
-        if (finished) {
-          getList(true)
-        }
-      }
-    })
-}
-
-/** 关闭：断开接收，不停止生成 */
+/** 关闭：取消查看登记，不停止生成 */
 const handleClosed = () => {
-  clearPoll()
-  controller?.abort()
-  controller = undefined
+  if (viewing) {
+    sessionUpdate!.viewers.value--
+    viewing = false
+  }
+  refreshPending = false
   sessionId = undefined
   list.value = []
 }
 
-/** 卸载：抽屉未关闭时（例如切换页面）同样清理轮询与订阅 */
+/** 卸载：抽屉未关闭时（例如切换页面）同样取消登记 */
 onBeforeUnmount(handleClosed)
 </script>

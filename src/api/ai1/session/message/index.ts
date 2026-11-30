@@ -138,7 +138,7 @@ export interface SessionMessage {
 
 /** AI 会话消息 SSE 事件 */
 export interface SessionStreamEvent {
-  event: string // 事件类型，stream/delta/part/refs/usage/compaction/ping/done/error
+  event: string // 事件类型，枚举见 views/ai1/utils/constants.ts 的 AiSessionStreamEventEnum
   data: any // 事件数据（JSON 解析后的结果）
   id?: string // 事件编号，断线后携带它续传
 }
@@ -178,6 +178,10 @@ const openSessionStream = (
         response.headers.get('content-type')?.toLowerCase().startsWith(EventStreamContentType)
       ) {
         return
+      }
+      // 网关、服务暂不可用（5xx）：与网络错误一样只抛出，由调用方按断线续传，不当作生成终态
+      if (response.status >= 500) {
+        throw new Error(`会话请求失败（HTTP ${response.status}）`)
       }
       // 校验、权限等错误可能返回 JSON，交给现有 error 事件展示并终止断线重试
       let errorMessage = response.ok
@@ -270,7 +274,7 @@ export const SessionMessageApi = {
     return await request.post({ url: `/ai1/session/message/answer`, data, silent })
   },
 
-  // 续传消息（流式）
+  // 续传消息（流式）：根会话的消息同发送消息，结束后仍有后台子 Agent、或可能自动续轮时不关闭，同一连接继续接收之后的新回复
   resumeSessionMessageStream: (
     messageId: number,
     lastEventId: string | undefined,

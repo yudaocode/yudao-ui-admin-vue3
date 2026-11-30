@@ -934,6 +934,8 @@ export const AiSessionStreamEventEnum = {
   USAGE: 'usage', // Token 用量
   COMPACTION: 'compaction', // 上下文压缩：开始、结束
   PING: 'ping', // 心跳
+  SUBAGENT_DONE: 'subagent_done', // 子 Agent 结束（仅根会话）：子会话、终态、Token
+  IDLE: 'idle', // 跟随结束（仅根会话）：没有后续，服务端随即关闭；区别于意外断开，不再重连
   DONE: 'done', // 生成结束
   ERROR: 'error' // 生成失败
 } as const

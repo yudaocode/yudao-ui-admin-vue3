@@ -236,7 +236,7 @@
             class="min-w-0 flex-1"
           >
             <el-option
-              v-for="item in subAgentList"
+              v-for="item in agentList"
               :key="item.id"
               :label="item.name"
               :value="item.id!"
@@ -342,9 +342,8 @@ const formRef = ref() // 表单 Ref
 const skillList = ref<ResourceItem[]>([]) // SKILL
 const mcpList = ref<ResourceItem[]>([]) // MCP
 const knowledgeList = ref<ResourceItem[]>([]) // 知识库
-const agentList = ref<ResourceItem[]>([]) // 子 Agent 候选
 // TODO @AI：agentselect 是不是可以噢？简化下！
-const subAgentList = computed(() => agentList.value.filter((item) => item.id !== formData.value.id)) // 不能选择自己
+const agentList = ref<ResourceItem[]>([]) // 子 Agent 候选：可以选择自己，嵌套深度由服务端限制
 
 /** 打开弹窗；draft 为智能创建生成的草稿，仅新增时回填，保存前可继续修改 */
 const open = async (type: string, id?: number, draft?: AgentDraft) => {
