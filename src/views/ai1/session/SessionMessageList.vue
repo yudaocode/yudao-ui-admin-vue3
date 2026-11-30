@@ -34,6 +34,10 @@
             <SessionMessageParts
               :parts="item.parts"
               :generating="item.status === AiSessionMessageStatusEnum.GENERATING"
+              :answerable="canAnswer(item)"
+              :ask-expired="isAskExpired(item)"
+              :submitting="answeringMessageId === item.id"
+              @answer="(ask, answers) => emit('answer', item, ask, answers)"
             />
             <!-- 等待首个片段 -->
             <div
@@ -209,6 +213,7 @@ import {
   isSessionUserMessage
 } from '@/views/ai1/utils/session'
 import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
+import type { SessionMessageAsk, SessionMessageAskAnswer } from '@/api/ai1/session/message'
 import SessionMessageParts from './components/SessionMessageParts.vue'
 import SessionMessageFiles from './components/SessionMessageFiles.vue'
 import SessionMessageSummary from './components/SessionMessageSummary.vue'
@@ -221,12 +226,18 @@ const props = defineProps<{
   streaming?: boolean // 是否正在接收，接收中不显示重新生成、编辑
   sourceMessage?: AiSessionMessageItem // 来源栏正在查看的消息
   sourceType?: string // 来源栏正在查看的来源类型，参见 AiSessionSourceTypeEnum
+  answeringMessageId?: number // 当前会话正在提交回答的助手消息编号：提交期间不可重新生成、编辑
 }>()
 
 const emit = defineEmits<{
   regenerate: [message: AiSessionMessageItem] // 重新生成
   'edit-resend': [message: AiSessionMessageItem] // 编辑后重发
   'toggle-source': [message: AiSessionMessageItem, type: string] // 打开、收起来源栏
+  answer: [
+    message: AiSessionMessageItem,
+    ask: SessionMessageAsk,
+    answers: SessionMessageAskAnswer[]
+  ] // 回答提问
 }>()
 
 const message = useMessage() // 消息弹窗
@@ -264,9 +275,14 @@ const isSourceReady = (item: AiSessionMessageItem) => {
 const isActiveSource = (item: AiSessionMessageItem, type: string) =>
   props.sourceMessage?.id === item.id && props.sourceType === type
 
-/** 最新一条已结束（非生成中）的助手消息可重新生成 */
+/** 最新一条已结束（非生成中）的助手消息可重新生成；正在提交回答时不可 */
 const canRegenerate = (item: AiSessionMessageItem) => {
-  if (props.streaming || item.role !== AiSessionMessageRoleEnum.ASSISTANT || item.id < 0) {
+  if (
+    props.streaming ||
+    props.answeringMessageId ||
+    item.role !== AiSessionMessageRoleEnum.ASSISTANT ||
+    item.id < 0
+  ) {
     return false
   }
   if (item.status === AiSessionMessageStatusEnum.GENERATING) {
@@ -275,9 +291,21 @@ const canRegenerate = (item: AiSessionMessageItem) => {
   return lastMessage.value?.id === item.id
 }
 
-/** 最新一条用户消息可编辑后重发 */
+/** 提问可以回答：最新一条、已成功结束的助手回复，且不在接收中；已停止、失败的回复不能回答 */
+const canAnswer = (item: AiSessionMessageItem) =>
+  !props.streaming &&
+  item.id > 0 &&
+  item.status === AiSessionMessageStatusEnum.SUCCESS &&
+  lastMessage.value?.id === item.id
+
+/** 提问已失效：所在回复已停止、失败，或之后已有新消息；生成中的不算 */
+const isAskExpired = (item: AiSessionMessageItem) =>
+  item.status !== AiSessionMessageStatusEnum.GENERATING &&
+  (item.status !== AiSessionMessageStatusEnum.SUCCESS || lastMessage.value?.id !== item.id)
+
+/** 最新一条用户消息可编辑后重发；正在提交回答时不可 */
 const canEdit = (item: AiSessionMessageItem) => {
-  if (props.streaming || !isSessionUserMessage(item)) {
+  if (props.streaming || props.answeringMessageId || !isSessionUserMessage(item)) {
     return false
   }
   const lastUser = [...props.list].reverse().find((message) => isSessionUserMessage(message))

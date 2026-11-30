@@ -154,9 +154,11 @@
           :streaming="streaming"
           :source-message="sourceMessage"
           :source-type="sourceType"
+          :answering-message-id="answering ? answeringMessageId : undefined"
           @toggle-source="handleSourceToggle"
           @regenerate="handleRegenerate"
           @edit-resend="handleEditResend"
+          @answer="handleAnswer"
         />
         <!-- 情况四：新会话，纵向展示 Agent 头像、名称、欢迎语、预设问题 -->
         <div
@@ -256,7 +258,13 @@ import { SilentRequestError } from '@/config/axios/service'
 import { AgentApi, Agent } from '@/api/ai1/agent'
 import { ModelApi, ModelVO } from '@/api/ai1/model'
 import { SessionApi, Session } from '@/api/ai1/session'
-import { SessionMessageApi, SessionMessage, SessionStreamHandlers } from '@/api/ai1/session/message'
+import {
+  SessionMessageApi,
+  SessionMessage,
+  SessionMessageAsk,
+  SessionMessageAskAnswer,
+  SessionStreamHandlers
+} from '@/api/ai1/session/message'
 import {
   AiModelTypeEnum,
   AiSessionMessagePartTypeEnum,
@@ -267,7 +275,11 @@ import {
   AiSessionCompactionStatusEnum
 } from '@/views/ai1/utils/constants'
 import { getReasoningLevels } from '@/views/ai1/utils/reasoning'
-import { getSessionMessageText, isSessionSummaryMessage } from '@/views/ai1/utils/session'
+import {
+  getSessionMessageAsk,
+  getSessionMessageText,
+  isSessionSummaryMessage
+} from '@/views/ai1/utils/session'
 import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
 import SessionList from '../SessionList.vue'
 import SessionMessageList from '../SessionMessageList.vue'
@@ -658,6 +670,11 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
   if (streaming.value || !activeAgentId.value) {
     return
   }
+  // 正在提交回答：与发送互斥，避免同一会话并行生成
+  if (answering.value) {
+    message.warning('正在提交回答，请稍候再发送')
+    return
+  }
   // 附件仍在上传时不发送，避免本轮漏带、下一轮误带
   if (!override && messageInputRef.value?.uploading) {
     message.warning('附件上传中，请稍候再发送')
@@ -797,6 +814,104 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
   getSessionMessageList().catch(() => {})
 }
 
+/** 回答提问的续接参数：webSearch、思考档位沿用输入区当前的选择 */
+const buildAnswerData = (
+  askMessage: AiSessionMessageItem,
+  ask: SessionMessageAsk,
+  answers: SessionMessageAskAnswer[]
+) => ({
+  messageId: askMessage.id,
+  toolCallId: ask.toolCallId,
+  answers,
+  webSearch: webSearch.value && !!activeAgent.value?.webSearchEnabled,
+  reasoningLevel: reasoningLevels.value.length > 0 ? reasoningLevel.value : undefined
+})
+
+const answeringMessageId = ref<number>() // 正在提交回答的助手消息编号
+/** 当前会话是否正在提交回答：与发送、重新生成互斥；只看当前会话的消息，切到其它会话不受影响 */
+const answering = computed(
+  () =>
+    !!answeringMessageId.value &&
+    messageList.value.some((item) => item.id === answeringMessageId.value)
+)
+
+/**
+ * 回答提问：普通请求登记回答 → 回读消息列表，以服务端保存的回答为准 → 复用续传接口接收续接消息的流式结果
+ *
+ * 1. 提交失败时提问保持待回答，卡片保留已填的回答，可直接重试；已保存但投递失败时，重试会重新投递同一条续接消息
+ * 2. 重复提交（上次响应丢失、另一个页面已回答）时服务端不改写回答，所以不用本次填写的内容展示
+ * 3. 提交期间切换了会话：不提示、不改动当前会话，切回时以服务端为准加载
+ */
+const handleAnswer = async (
+  askMessage: AiSessionMessageItem,
+  ask: SessionMessageAsk,
+  answers: SessionMessageAskAnswer[]
+) => {
+  if (streaming.value || answering.value || !activeSessionId.value) {
+    return
+  }
+  const sessionId = activeSessionId.value
+  // 提交、回读期间一直互斥，直到开始接收（runStream 同步置 streaming）
+  answeringMessageId.value = askMessage.id
+  let continuation: AiSessionMessageItem | undefined
+  try {
+    // 1. 提交回答
+    let continuationMessageId: number
+    try {
+      continuationMessageId = await SessionMessageApi.answerSessionMessage(
+        buildAnswerData(askMessage, ask, answers),
+        true
+      )
+    } catch (error: any) {
+      if (sessionId === activeSessionId.value) {
+        message.error(error?.message || '回答提交失败，请稍后重试')
+      }
+      return
+    }
+
+    // 2. 回读消息列表：提问以服务端保存的回答展示，续接消息以服务端状态为准
+    const list = await SessionMessageApi.getSessionMessageMyList(sessionId).catch(() => undefined)
+    // 已切换会话，或期间已有接收（例如切回会话时已自动续传）
+    if (sessionId !== activeSessionId.value || streaming.value) {
+      return
+    }
+    if (list) {
+      messageList.value = list
+    } else {
+      // 回读失败：只记下续接消息，不用本次填写的内容（重复提交时服务端保留的是先前的回答），回答内容等会话回读时同步
+      ask.continuationMessageId = continuationMessageId
+    }
+    continuation = messageList.value.find((item) => item.id === continuationMessageId)
+    if (!continuation) {
+      messageList.value.push({
+        id: continuationMessageId,
+        sessionId,
+        role: AiSessionMessageRoleEnum.ASSISTANT,
+        parts: [],
+        status: AiSessionMessageStatusEnum.GENERATING,
+        createTime: new Date()
+      })
+      // 取回响应式对象，保证视图更新
+      continuation = messageList.value[messageList.value.length - 1]
+    }
+    scrollToBottom(true)
+  } finally {
+    // 只复位本次提交的标记，不清掉之后其它会话发起的提交
+    if (answeringMessageId.value === askMessage.id) {
+      answeringMessageId.value = undefined
+    }
+  }
+
+  // 3. 续接仍在生成：走续传接口，从头接收；已结束的（另一个页面已续接完）直接展示
+  if (continuation?.status !== AiSessionMessageStatusEnum.GENERATING) {
+    return
+  }
+  const target = continuation
+  await runStream(target, (controller, handlers) =>
+    SessionMessageApi.resumeSessionMessageStream(target.id, undefined, controller, handlers)
+  )
+}
+
 /** 续传助手消息 */
 const resumeMessage = async (assistantMessage: AiSessionMessageItem) => {
   assistantMessage.parts = []
@@ -804,14 +919,29 @@ const resumeMessage = async (assistantMessage: AiSessionMessageItem) => {
   assistantMessage.webSearchPages = undefined
   assistantMessage.interrupted = false
   assistantMessage.compacting = false
-  await runStream(assistantMessage, (controller, handlers) =>
-    SessionMessageApi.resumeSessionMessageStream(
+  // 回答提问的续接消息：续传前再次提交同一回答（服务端不改写回答），还没开始执行（投递失败、提交后中断）时重新投递同一条；
+  // 失败不影响续传，由续传接口的任务丢失检查兜底
+  const askMessage = messageList.value.find(
+    (item) => getSessionMessageAsk(item)?.continuationMessageId === assistantMessage.id
+  )
+  const ask = askMessage ? getSessionMessageAsk(askMessage) : undefined
+  await runStream(assistantMessage, async (controller, handlers) => {
+    if (askMessage && ask?.answers?.length) {
+      await SessionMessageApi.answerSessionMessage(
+        buildAnswerData(askMessage, ask, ask.answers),
+        true
+      ).catch(() => {})
+      if (controller.signal.aborted) {
+        return
+      }
+    }
+    return await SessionMessageApi.resumeSessionMessageStream(
       assistantMessage.id,
       undefined,
       controller,
       handlers
     )
-  )
+  })
 }
 
 /** 执行流式接收，意外断线时自动续传；controller 是这一轮的中止控制器，发送时沿用发送的，续传时新建 */
@@ -1147,7 +1277,7 @@ const submitStop = async (controller: AbortController) => {
   stopSubmitted = true
   clearStopTimer()
   try {
-    await SessionMessageApi.stopSessionMessageMy(assistantMessage.sessionId)
+    await SessionMessageApi.stopSessionMessageMy(assistantMessage.id)
   } catch (error) {
     if (isCurrentStream(controller) && stopRequested.value) {
       resetStop()
