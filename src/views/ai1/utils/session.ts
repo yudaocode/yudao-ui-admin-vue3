@@ -2,11 +2,7 @@
  * AI 会话：会话页消息类型，消息正文、网页来源用的工具方法
  */
 import { AiSessionMessagePartTypeEnum, AiSessionMessageRoleEnum } from '@/views/ai1/utils/constants'
-import type {
-  SessionMessage,
-  SessionMessageAsk,
-  SessionMessageWebPage
-} from '@/api/ai1/session/message'
+import type { SessionMessage, SessionMessageWebPage } from '@/api/ai1/session/message'
 
 /** AI 会话页的消息：在接口返回的消息上，补充页面接收流时的临时状态 */
 export interface AiSessionMessageItem extends SessionMessage {
@@ -29,12 +25,6 @@ export const getSessionMessageText = (message: Pick<SessionMessage, 'parts'>): s
     .filter((part) => part.type === AiSessionMessagePartTypeEnum.TEXT)
     .map((part) => part.text)
     .join('')
-
-/** 获得会话消息中 ask_question 的提问：取第一个带提问的工具片段 */
-export const getSessionMessageAsk = (
-  message: Pick<SessionMessage, 'parts'>
-): SessionMessageAsk | undefined =>
-  (message.parts || []).find((part) => part.toolCall?.ask)?.toolCall?.ask
 
 /** 获得会话消息去重后的网页：按非空链接去重，保留首次出现的；没有链接但有标题或摘要的结果逐条保留 */
 export const getSessionWebPages = (pages?: SessionMessageWebPage[]) => {

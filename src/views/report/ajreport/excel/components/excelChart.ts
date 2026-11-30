@@ -8,8 +8,8 @@
  * 2. 由单元格数据生成系列、分类、图例（buildCache、applySeries），含转置与系列顺序
  * 3. 图表设置转成 ECharts 配置（toEChartsOption）
  *
- * 原插件用 ECharts 4 画图，宿主是 ECharts 6：调色板、网格边距、坐标轴文字颜色等缺省值不同， TODO @AI：不要考虑 ECharts 4 把？都改成 ECharts 6 的噢。
- * toEChartsOption 里把这些缺省值显式写成 ECharts 4 的，外观不随版本变化。
+ * 画图用宿主的 ECharts 6：图表设置里没有指定的调色板、网格边距、文字与线的颜色等，都用 ECharts 6 的缺省值；
+ * 设置里原插件表示「未指定」的取值（颜色 null、auto）在 toEChartsOption 里去掉，交给缺省值。
  */
 
 /** 图表类型与样式：chartAllType 为「echarts|类型|样式」，共 12 种，同原插件；后端导出 xlsx 认其中的全部类型 */
@@ -57,21 +57,6 @@ export const AJ_EXCEL_CHART_TYPES = [
     ]
   }
 ] as const
-
-/** ECharts 4 的默认调色板：原插件没有给系列指定颜色，按它取色 */
-const ECHARTS4_COLORS = [
-  '#c23531',
-  '#2f4554',
-  '#61a0a8',
-  '#d48265',
-  '#91c7ae',
-  '#749f83',
-  '#ca8622',
-  '#bda29a',
-  '#6e7074',
-  '#546570',
-  '#c4ccd3'
-]
 
 /** 标题行（列）的设置：exits（原插件的拼写）为是否有标题，range 为标题占的行（列）范围 */
 export interface ChartTitleCheck {
@@ -657,9 +642,18 @@ export const changeChartType = (
   return refreshChartOptions(options)
 }
 
-/** 文字样式：字号（自定义时取 cusFontSize）、颜色、粗体、斜体 */
-const textStyle = (label: Record<string, any> | undefined, base: Record<string, any>) => {
-  const style: Record<string, any> = { ...base }
+/** 去掉值为 null、undefined 的键：ECharts 不认 null 颜色，键在而值为 undefined 时也不套用缺省值 */
+const compact = (value: Record<string, any>) => {
+  const result: Record<string, any> = {}
+  for (const [key, item] of Object.entries(value)) {
+    if (item != null) result[key] = item
+  }
+  return result
+}
+
+/** 文字样式：字号（自定义时取 cusFontSize）、颜色、粗体、斜体；没有设置的项用 ECharts 的缺省值 */
+const textStyle = (label: Record<string, any> | undefined) => {
+  const style: Record<string, any> = {}
   if (!label) return style
   const group: string[] = Array.isArray(label.fontGroup) ? label.fontGroup : []
   if (group.includes('bold')) style.fontWeight = 'bold'
@@ -685,67 +679,67 @@ const position = (value: Record<string, any> | undefined, percent: boolean) => {
 const pick = (map: Record<string, any>, key: any, fallback: any) =>
   key in map ? map[key] : fallback
 
-/** 线的颜色：原设置里的 auto 在 ECharts 4 下落到各自的缺省色 */
-const lineColor = (color: any, fallback: string) => (!color || color === 'auto' ? fallback : color)
+/** 设置里的颜色：原插件的 auto 或没有时返回 undefined，交给 ECharts 的缺省色 */
+const settingColor = (color: any) => (!color || color === 'auto' ? undefined : color)
+
+/**
+ * ECharts 6 坐标轴分隔区的缺省两色（lib/coord/axisDefault 的 splitArea，取 tokens.color.backgroundTint、
+ * backgroundTransparent；tokens 不对外导出，这里照抄）。只设了一种颜色时，另一种用对应位置的缺省色
+ */
+const SPLIT_AREA_DEFAULT_COLORS = ['rgba(234,237,245,0.5)', 'rgba(255,255,255,0)']
 
 /** 一条坐标轴的 ECharts 配置 */
 const toAxis = (config: Record<string, any>, valueAxis: boolean) => {
   const tickLabel = config.tickLabel ?? {}
   const ratio = Number(tickLabel.ratio) || 1
+  const areaColors = [
+    settingColor(config.netArea?.colorOne),
+    settingColor(config.netArea?.colorTwo)
+  ]
   const axis: Record<string, any> = {
     type: config.type,
     show: !!config.show,
     name: config.title?.text ?? '',
-    nameTextStyle: textStyle(config.title?.label, {
-      color: '#333',
-      fontStyle: 'normal',
-      fontWeight: 'normal',
-      fontSize: 12
-    }),
+    nameTextStyle: textStyle(config.title?.label),
     nameLocation: config.title?.fzPosition || 'end',
     inverse: !!config.inverse,
     // 原插件把「标题旋转」写进了 nameGap，照旧
     nameGap: config.title?.rotate ?? 15,
     axisLine: {
       show: config.tickLine?.show !== false,
-      lineStyle: {
-        width: config.tickLine?.width ?? 1,
-        color: lineColor(config.tickLine?.color, '#333'),
-        type: 'solid'
-      }
+      lineStyle: compact({
+        width: config.tickLine?.width,
+        color: settingColor(config.tickLine?.color)
+      })
     },
-    axisTick: {
+    axisTick: compact({
       show: config.tick?.show !== false,
       inside: config.tick?.position === 'inside',
-      length: config.tick?.length ?? 5,
-      lineStyle: {
-        width: config.tick?.width ?? 1,
-        color: lineColor(config.tick?.color, '#333'),
-        type: 'solid'
-      }
-    },
+      length: config.tick?.length,
+      lineStyle: compact({ width: config.tick?.width, color: settingColor(config.tick?.color) })
+    }),
     axisLabel: {
       show: tickLabel.show !== false,
-      rotate: tickLabel.rotate ?? 0,
-      color: '#333',
-      fontSize: 12
+      rotate: tickLabel.rotate ?? 0
     },
     splitLine: {
       show: !!config.netLine?.show,
-      lineStyle: {
-        width: config.netLine?.width ?? 1,
-        color: lineColor(config.netLine?.color, '#ccc'),
-        type: config.netLine?.type || 'solid'
-      }
+      lineStyle: compact({
+        width: config.netLine?.width,
+        color: settingColor(config.netLine?.color),
+        type: config.netLine?.type || undefined
+      })
     },
     splitArea: {
       show: !!config.netArea?.show,
-      areaStyle: {
-        color: [
-          lineColor(config.netArea?.colorOne, 'rgba(250,250,250,0.3)'),
-          lineColor(config.netArea?.colorTwo, 'rgba(200,200,200,0.3)')
-        ]
-      }
+      // 两种颜色都是 auto 时不写，用 ECharts 主题的间隔色；设了任一种时保留设置的，另一种取 ECharts 6 的缺省色
+      ...(areaColors[0] || areaColors[1]
+        ? {
+            areaStyle: {
+              color: areaColors.map((color, i) => color ?? SPLIT_AREA_DEFAULT_COLORS[i])
+            }
+          }
+        : {})
     }
   }
   if (Array.isArray(config.data)) axis.data = config.data
@@ -776,11 +770,8 @@ export const toEChartsOption = (chartOptions: Record<string, any>): Record<strin
   const subtitle = config.subtitle ?? {}
   const legend = config.legend ?? {}
   const tooltip = config.tooltip ?? {}
+  // 1. 标题、提示、图例
   const option: Record<string, any> = {
-    color: ECHARTS4_COLORS,
-    backgroundColor: 'transparent',
-    textStyle: { fontFamily: 'sans-serif' },
-    animation: true,
     title: {
       show: !!title.show,
       text: (title.label?.fontGroup ?? []).includes('vertical')
@@ -789,20 +780,8 @@ export const toEChartsOption = (chartOptions: Record<string, any>): Record<strin
             .join('\n')
         : title.text,
       subtext: subtitle.text ?? '',
-      textStyle: textStyle(title.label, {
-        fontSize: 12,
-        color: '#333',
-        fontFamily: 'sans-serif',
-        fontStyle: 'normal',
-        fontWeight: 'normal'
-      }),
-      subtextStyle: textStyle(subtitle.label, {
-        fontSize: 12,
-        color: '#aaa',
-        fontFamily: 'sans-serif',
-        fontStyle: 'normal',
-        fontWeight: 'normal'
-      }),
+      textStyle: textStyle(title.label),
+      subtextStyle: textStyle(subtitle.label),
       ...position(title.position, true),
       itemGap: pick(
         { auto: 10, far: 30, close: 5, normal: 20, custom: subtitle.distance?.cusGap },
@@ -810,36 +789,25 @@ export const toEChartsOption = (chartOptions: Record<string, any>): Record<strin
         10
       )
     },
-    tooltip: {
+    tooltip: compact({
       show: tooltip.show !== false,
       trigger: tooltip.triggerType || 'item',
       triggerOn: tooltip.triggerOn || 'mousemove|click',
-      textStyle: textStyle(tooltip.label, {
-        color: '#fff',
-        fontStyle: 'normal',
-        fontWeight: 'normal',
-        fontSize: 14
-      }),
-      backgroundColor: tooltip.backgroundColor || 'rgba(50,50,50,0.7)',
-      borderWidth: 0,
+      textStyle: textStyle(tooltip.label),
+      backgroundColor: tooltip.backgroundColor || undefined,
       axisPointer: {
         type: tooltip.axisPointer?.type || 'line',
-        lineStyle: {
-          type: tooltip.axisPointer?.style?.type || 'solid',
-          width: Number(tooltip.axisPointer?.style?.width) || 1,
-          color: tooltip.axisPointer?.style?.color || '#555'
-        }
+        lineStyle: compact({
+          type: tooltip.axisPointer?.style?.type || undefined,
+          width: Number(tooltip.axisPointer?.style?.width) || undefined,
+          color: tooltip.axisPointer?.style?.color || undefined
+        })
       },
-      ...(tooltip.position && tooltip.position !== 'auto' ? { position: tooltip.position } : {})
-    },
+      position: tooltip.position && tooltip.position !== 'auto' ? tooltip.position : undefined
+    }),
     legend: {
       show: legend.show !== false,
-      textStyle: textStyle(legend.label, {
-        color: '#333',
-        fontStyle: 'normal',
-        fontWeight: 'normal',
-        fontSize: 12
-      }),
+      textStyle: textStyle(legend.label),
       ...position(legend.position, false),
       orient: legend.position?.direction || 'horizontal',
       itemWidth: pick(
@@ -860,16 +828,15 @@ export const toEChartsOption = (chartOptions: Record<string, any>): Record<strin
     },
     series: clone(Array.isArray(config.series) ? config.series : [])
   }
-  // 系列里没有指定的颜色按调色板取（ECharts 6 不认 null 颜色的写法）。
-  // 折线、面积的数据点：ECharts 4 画成线色的线加描边色（默认黑）的空心小圆点，ECharts 6 的空心圆点不认描边色，
-  // 这里显式写成白底圆点加描边，图例同样处理，外观与原来一致
-  const legendData: any[] = []
-  option.series.forEach((item: Record<string, any>, index: number) => {
-    const palette = ECHARTS4_COLORS[index % ECHARTS4_COLORS.length]
+  // 2. 系列：原插件给新系列存的颜色是 null（未指定），去掉后按 ECharts 的调色板取色；
+  // 线色、填充色各自设了就各用各的，只设了一种时另一种借用它，折线的线与数据点、柱子与图例颜色一致
+  option.series.forEach((item: Record<string, any>) => {
     if (item.type === 'pie') {
       delete item.itemStyle
       for (const data of item.data ?? []) {
+        // 原插件把「选中」存成字符串
         if (data.selected === 'true') data.selected = true
+        // 去掉空的样式对象，按饼图的缺省样式画
         for (const key of ['label', 'labelLine', 'itemStyle']) {
           if (
             key === 'labelLine' &&
@@ -881,43 +848,28 @@ export const toEChartsOption = (chartOptions: Record<string, any>): Record<strin
           if (data[key] && Object.keys(data[key]).length === 0) delete data[key]
         }
       }
+      // 分离型饼图：各块默认选中并偏移
       if (item.data?.some((data: any) => data.selectedOffset)) {
         item.selectedMode = 'multiple'
         item.selectedOffset = 5
       }
       return
     }
-    const lineStyle = { ...(item.lineStyle ?? {}) }
-    const itemStyle = { ...(item.itemStyle ?? {}) }
-    const color = itemStyle.color ?? lineStyle.color ?? palette
+    const lineStyle = compact(item.lineStyle ?? {})
+    const itemStyle = compact(item.itemStyle ?? {})
+    const itemColor = itemStyle.color ?? lineStyle.color
     if (item.type === 'line') {
-      item.lineStyle = { ...lineStyle, color: lineStyle.color ?? color }
-      item.symbol = item.symbol ?? 'circle'
-      item.symbolSize = item.symbolSize ?? 4
-      item.itemStyle = {
-        ...itemStyle,
-        color: '#fff',
-        borderColor: itemStyle.borderColor || '#000',
-        borderWidth: itemStyle.borderWidth ?? 1
-      }
-      if (item.areaStyle) item.areaStyle = { color, opacity: 0.7, ...item.areaStyle }
-      legendData.push({
-        name: item.name,
-        itemStyle: { color: '#fff', borderColor: color, borderWidth: 1 },
-        lineStyle: { color, width: 1 }
-      })
+      item.lineStyle = compact({ ...lineStyle, color: lineStyle.color ?? itemStyle.color })
     } else {
       delete lineStyle.color
       item.lineStyle = lineStyle
-      item.itemStyle = { ...itemStyle, color }
-      legendData.push({ name: item.name })
     }
+    item.itemStyle = compact({ ...itemStyle, color: itemColor })
   })
-  if (legendData.length > 0) option.legend.data = legendData
+  // 3. 坐标轴：饼图没有
   if (chartType !== 'pie') {
     const axis = config.axis ?? {}
     const valueOnX = chartType === 'bar'
-    option.grid = { left: '10%', right: '10%', top: 60, bottom: 60 }
     option.xAxis = [
       toAxis(axis.xAxisDown ?? {}, valueOnX),
       toAxis({ ...(axis.xAxisUp ?? {}), type: axis.xAxisUp?.type }, false)

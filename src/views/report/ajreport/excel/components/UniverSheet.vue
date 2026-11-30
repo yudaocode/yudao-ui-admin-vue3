@@ -49,11 +49,10 @@ const loading = ref(false)
 const errorMessage = ref('')
 
 let handle: UniverHandle | null = null
-// 当前表格挂载的节点：每次创建各用一个子节点，前一次还没完成的创建作废时只清它自己的节点，不碰新表格
+// 当前表格挂载的节点：每次创建各用一个子节点，销毁时连同节点一起移除
 let mountElement: HTMLElement | null = null
+// 组件是否已卸载：卸载后才完成的创建直接销毁
 let destroyed = false
-// 创建序号：重建表格（如重新查询）时，前一次还没完成的创建作废
-let sequence = 0
 
 const fail = (error: unknown) => {
   const failure = error instanceof Error ? error : new Error(String(error))
@@ -94,7 +93,6 @@ const renderChart = (
 
 /** 销毁当前表格 */
 const destroy = async () => {
-  sequence++
   const current = handle
   handle = null
   if (current) {
@@ -119,12 +117,13 @@ const create = async (
   options: Pick<UniverMountOptions, 'mode' | 'hideHeaders'> = {}
 ) => {
   await destroy()
-  const current = ++sequence // TODO @AI：不要做类似的 seq 逻辑i，都清理下；
   loading.value = true
   errorMessage.value = ''
   try {
+    // 1. 加载外置运行时（首次下载，之后复用）
     const runtime = await loadUniverRuntime()
-    if (destroyed || current !== sequence || !containerRef.value) return
+    if (destroyed || !containerRef.value) return
+    // 2. 挂到新的子节点上创建工作簿；创建失败时移除节点
     const element = document.createElement('div')
     element.style.cssText = 'width:100%;height:100%'
     containerRef.value.appendChild(element)
@@ -141,8 +140,8 @@ const create = async (
       element.remove()
       throw error
     }
-    if (destroyed || current !== sequence) {
-      // 创建期间又重建或已离开页面：这一次作废
+    // 3. 创建期间已离开页面：卸载时的销毁拿不到这个实例，在这里销毁
+    if (destroyed) {
       created.dispose()
       element.remove()
       return
@@ -152,7 +151,7 @@ const create = async (
   } catch (error) {
     throw fail(error)
   } finally {
-    if (current === sequence) loading.value = false
+    loading.value = false
   }
 }
 

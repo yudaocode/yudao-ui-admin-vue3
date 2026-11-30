@@ -14,45 +14,6 @@ export interface SessionMessageToolCall {
   error?: string // 错误信息
   startTime?: number // 开始时间
   endTime?: number // 结束时间
-  ask?: SessionMessageAsk // 提问，仅 ask_question 有
-  todos?: SessionMessageTodo[] // 计划清单快照，仅 todo_write 有
-}
-
-/** ask_question 的选项 */
-export interface SessionMessageAskOption {
-  label: string // 选项文字
-  description?: string // 选项说明
-}
-
-/** ask_question 的问题 */
-export interface SessionMessageAskQuestion {
-  question: string // 问题
-  header?: string // 简短标签
-  options: SessionMessageAskOption[] // 选项
-  multiSelect?: boolean // 是否多选
-}
-
-/** ask_question 的单题回答 */
-export interface SessionMessageAskAnswer {
-  options?: string[] // 选中的选项文字
-  text?: string // 自定义回答
-}
-
-/** ask_question 的提问 */
-export interface SessionMessageAsk {
-  toolCallId: string // 工具调用编号，回答时回传
-  toolName?: string // 工具名
-  questions: SessionMessageAskQuestion[] // 问题
-  answers?: SessionMessageAskAnswer[] // 回答：为空时待回答，非空时已回答
-  answerTime?: number // 回答时间
-  continuationMessageId?: number // 续接的助手消息编号
-}
-
-/** todo_write 的计划事项 */
-export interface SessionMessageTodo {
-  content: string // 事项
-  activeForm?: string // 进行中的描述
-  status: 'pending' | 'in_progress' | 'completed' // 状态
 }
 
 /** 消息片段 */
@@ -187,6 +148,9 @@ const openSessionStream = (
   })
 }
 
+// 进行中的停止请求，key 为会话编号；停止按会话定位生成中的消息，迟到的请求会停掉同会话的下一条回复
+const pendingStops = new Map<number, Promise<unknown>>()
+
 // AI 会话消息 API
 export const SessionMessageApi = {
   // 获得【我的】会话消息列表
@@ -204,13 +168,22 @@ export const SessionMessageApi = {
     return await request.get({ url: `/ai1/session/message/page`, params })
   },
 
-  // 停止【我的】会话中正在生成的消息：指定助手消息，只停止这一条，迟到的请求不会停掉之后的新一轮
-  stopSessionMessageMy: async (messageId: number) => {
+  // 停止【我的】会话中正在生成的消息
+  stopSessionMessageMy: async (sessionId: number) => {
     // silent：失败原因交给调用方提示一次，例如“正在整理上下文，暂时不能停止”，避免拦截器与调用方各提示一条
-    return await request.post({
-      url: `/ai1/session/message/stop-my?messageId=` + messageId,
+    const promise = request.post({
+      url: `/ai1/session/message/stop-my?sessionId=` + sessionId,
       silent: true
     })
+    // 与同会话之前的停止请求合并等待，结束后才允许发送
+    const settled = Promise.all([pendingStops.get(sessionId), promise.catch(() => {})])
+    pendingStops.set(sessionId, settled)
+    settled.then(() => {
+      if (pendingStops.get(sessionId) === settled) {
+        pendingStops.delete(sessionId)
+      }
+    })
+    return await promise
   },
 
   // 发送消息（流式）；为什么不用 axios 呢？因为它不支持 SSE 调用
@@ -225,26 +198,14 @@ export const SessionMessageApi = {
     controller: AbortController,
     handlers: SessionStreamHandlers
   ) => {
+    // 先等同会话的停止请求全部结束（含等待期间新发起的），避免它们停掉这条新回复
+    while (pendingStops.has(data.sessionId)) {
+      await pendingStops.get(data.sessionId)
+    }
     if (controller.signal.aborted) {
       return
     }
     return await openSessionStream(`/ai1/session/message/send-stream`, data, controller, handlers)
-  },
-
-  // 回答提问：登记回答并投递续接任务，返回续接的助手消息编号；流式结果走续传接口。
-  // 重复提交时返回原来的续接消息，并在其还没开始执行时重新投递
-  // TODO @AI：这个方法，还有调用么？
-  answerSessionMessage: async (
-    data: {
-      messageId: number
-      toolCallId: string
-      answers: SessionMessageAskAnswer[]
-      webSearch?: boolean
-      reasoningLevel?: string
-    },
-    silent = false
-  ): Promise<number> => {
-    return await request.post({ url: `/ai1/session/message/answer`, data, silent })
   },
 
   // 续传消息（流式）

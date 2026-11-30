@@ -222,6 +222,7 @@ const POSITIONS = [
   { value: 'right-bottom', label: '右下' }
 ]
 
+/** 深拷贝：图表设置是纯 JSON，改副本后整体交给设计器，不改 props */
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value))
 
 /** 表单读的设置：缺的部分补空对象，免得模板里逐层判空 */
@@ -266,6 +267,7 @@ const update = (changes: Record<string, any>) => {
   emit('change', refreshChartOptions({ ...clone(props.options), ...changes }))
 }
 
+/** 换图表类型或样式：各系列按新类型的默认样式重建 */
 const changeType = (chartAllType: string) => {
   emit('change', changeChartType(props.options, chartAllType))
 }
@@ -298,6 +300,7 @@ const patch = (key: string, changes: Record<string, any>) => {
   emit('change', refreshChartOptions(options))
 }
 
+/** 改一条坐标轴（xAxisDown、yAxisLeft 等）的设置 */
 const patchAxis = (key: string, changes: Record<string, any>) => {
   const options = clone(props.options)
   options.defaultOption = options.defaultOption ?? {}
@@ -309,6 +312,7 @@ const patchAxis = (key: string, changes: Record<string, any>) => {
 const advancedVisible = ref(false)
 const advancedText = ref('')
 
+/** 打开高级设置：把 defaultOption 格式化成 JSON 文本编辑 */
 const openAdvanced = () => {
   const config = clone(props.options.defaultOption ?? {})
   // 由数据区域生成的部分不放进来
@@ -317,7 +321,9 @@ const openAdvanced = () => {
   advancedVisible.value = true
 }
 
+/** 应用高级设置：校验是 JSON 对象后整体替换 defaultOption，再按数据区域重新生成系列 */
 const applyAdvanced = () => {
+  // 1. 解析并校验
   let config: Record<string, any>
   try {
     config = JSON.parse(advancedText.value)
@@ -329,10 +335,10 @@ const applyAdvanced = () => {
     message.error('高级设置必须是 JSON 对象')
     return
   }
+  // 2. 替换设置并重新生成系列
   const options = clone(props.options)
   options.defaultOption = config
   emit('change', refreshChartOptions(options))
   advancedVisible.value = false
 }
-// TODO @AI：一些方法注释缺少；补充下；
 </script>

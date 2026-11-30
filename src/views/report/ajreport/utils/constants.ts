@@ -172,11 +172,11 @@ export const parseAjDashboardFitQuery = (value: unknown): AjDashboardFitMode | u
 export const toAjDashboardFitQuery = (mode: unknown): string | undefined =>
   AJ_DASHBOARD_FIT_OPTIONS.find((option) => option.code === mode)?.query
 
-/** Excel 报表导出类型，取值同源 ExportTypeEnum */
+/** Excel 报表导出类型，同后端 AjExcelExportTypeEnum（源 ExportTypeEnum 的 gaea_template_* 取值已不再接受） */
 export const AJ_EXCEL_EXPORT_TYPE = {
-  EXCEL: 'gaea_template_excel',
-  PDF: 'gaea_template_pdf',
-  WORD: 'gaea_template_word' // 芋道新增：导出 Word（docx），源没有，取值沿用 gaea_template_ 前缀
+  EXCEL: 'excel',
+  PDF: 'pdf',
+  WORD: 'word' // 芋道新增：导出 Word（docx），源没有
 } as const
 
 /** Excel 查看设置：查询参数的控件类型（上游跟进 UP-F01） */
