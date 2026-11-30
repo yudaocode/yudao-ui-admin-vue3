@@ -211,8 +211,8 @@
             ref="messageInputRef"
             v-model="prompt"
             v-model:attachment-urls="attachmentUrls"
-            v-model:web-search="webSearch"
-            v-model:reasoning-level="reasoningLevel"
+            :web-search="webSearch"
+            :reasoning-level="reasoningLevel"
             :disabled="!activeAgent"
             :streaming="streaming"
             :stop-requested="stopRequested"
@@ -221,6 +221,10 @@
             :reasoning-levels="reasoningLevels"
             :model-id="currentModelId"
             @update:model-id="handleModelChange"
+            @update:web-search="(value: boolean) => handleSettingChange({ webSearch: value })"
+            @update:reasoning-level="
+              (value?: string) => handleSettingChange({ reasoningLevel: value })
+            "
             @send="sendMessage()"
             @stop="handleStop"
           />
@@ -274,7 +278,7 @@ import {
   AiSessionStreamEventEnum,
   AiSessionCompactionStatusEnum
 } from '@/views/ai1/utils/constants'
-import { getReasoningLevels } from '@/views/ai1/utils/reasoning'
+import { getReasoningLevels, resolveReasoningLevel } from '@/views/ai1/utils/reasoning'
 import {
   getSessionMessageAsk,
   getSessionMessageText,
@@ -490,7 +494,7 @@ const currentModelId = computed(() =>
 ) // 当前选中的会话模型
 
 const chatModelList = ref<ModelVO[]>([]) // 对话模型列表，用于读取思考档位
-const reasoningLevel = ref<string>() // 本轮思考档位
+const reasoningLevel = ref<string>() // 思考档位
 /** 生效模型：会话改选的模型优先，否则 Agent 默认模型 */
 const effectiveModel = computed(() => {
   const modelId = currentModelId.value || activeAgent.value?.modelId
@@ -498,13 +502,62 @@ const effectiveModel = computed(() => {
 })
 /** 生效模型可选的思考档位 */
 const reasoningLevels = computed(() => getReasoningLevels(effectiveModel.value?.reasoningConfig))
+/** 回显会话保存的联网开关：切换会话、刷新后以会话为准；新会话（含切换 Agent）默认关闭 */
 watch(
-  effectiveModel,
-  (model) => {
-    reasoningLevel.value = model?.reasoningConfig?.defaultLevel
+  () => [activeAgent.value?.id, activeSession.value?.id, activeSession.value?.webSearch],
+  () => {
+    webSearch.value = !!activeSession.value?.webSearch
   },
   { immediate: true }
 )
+/** 回显会话保存的思考档位：为空、不在生效模型的档位里（含切换模型、Agent 后）时使用默认档位 */
+watch(
+  () => [
+    activeAgent.value?.id,
+    activeSession.value?.id,
+    activeSession.value?.reasoningLevel,
+    effectiveModel.value
+  ],
+  () => {
+    reasoningLevel.value = resolveReasoningLevel(
+      effectiveModel.value?.reasoningConfig,
+      activeSession.value?.reasoningLevel
+    )
+  },
+  { immediate: true }
+)
+
+/** 修改联网、思考档位：已有会话立即保存，新会话在创建时一并保存；保存失败时回显会话原值 */
+const handleSettingChange = async (data: { webSearch?: boolean; reasoningLevel?: string }) => {
+  if (data.webSearch !== undefined) {
+    webSearch.value = data.webSearch
+  }
+  if (data.reasoningLevel !== undefined) {
+    reasoningLevel.value = data.reasoningLevel
+  }
+  const session = activeSession.value
+  if (!session) {
+    return
+  }
+  try {
+    await SessionApi.updateSessionMy({ id: session.id, ...data })
+    Object.assign(session, data)
+  } catch {
+    // 只在仍停留在该会话时回滚，且只回滚本次修改的字段；已切到其它会话、新会话时不覆盖它们的设置
+    if (activeSessionId.value !== session.id) {
+      return
+    }
+    if (data.webSearch !== undefined) {
+      webSearch.value = !!session.webSearch
+    }
+    if (data.reasoningLevel !== undefined) {
+      reasoningLevel.value = resolveReasoningLevel(
+        effectiveModel.value?.reasoningConfig,
+        session.reasoningLevel
+      )
+    }
+  }
+}
 
 /** 修改会话模型：已有会话立即保存，新会话在创建时一并保存 */
 const handleModelChange = async (modelId?: number) => {
@@ -514,7 +567,9 @@ const handleModelChange = async (modelId?: number) => {
   }
   const session = activeSession.value
   await SessionApi.updateSessionModelMy({ id: session.id, modelId })
+  // 服务端同时把思考档位恢复为模型默认
   session.modelId = modelId
+  session.reasoningLevel = undefined
   message.success(t('common.updateSuccess'))
 }
 
@@ -670,7 +725,8 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
   if (streaming.value || !activeAgentId.value) {
     return
   }
-  // 正在提交回答：与发送互斥，避免同一会话并行生成
+  // 提交回答并同步会话消息期间与普通发送互斥，避免同一会话并行生成。
+  // 待回答、未提交的提问不拦截：可以直接发送新消息，相当于跳过提问，之后它只按文本回放、不回放 tool call
   if (answering.value) {
     message.warning('正在提交回答，请稍候再发送')
     return
@@ -683,6 +739,35 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
   // 本次发送固定用一个中止控制器，一直用到这一轮接收结束
   const controller = new AbortController()
   streamController = controller
+  // 会话已创建、但列表没加载到它（例如创建后列表加载失败）：先重新加载，按会话保存的模型、设置回显后再发送；
+  // 仍失败时保留输入，不再新建会话。加载期间切换了会话、Agent 时不再发送
+  if (activeSessionId.value && !activeSession.value) {
+    streaming.value = true // 防止重复发送
+    try {
+      await getSessionList()
+      await nextTick() // 等设置回显
+    } catch {
+      // 加载失败：下面按没有找到会话结束
+    } finally {
+      if (isCurrentStream(controller)) {
+        streaming.value = false
+      }
+    }
+    if (!isCurrentStream(controller)) {
+      return
+    }
+    if (!activeSession.value) {
+      streamController = undefined
+      return
+    }
+  }
+  // 本轮设置：发送时的联网（需 Agent 开启）、思考档位；新会话创建时一并保存，默认档位不保存，跟随模型默认
+  const settings = {
+    webSearch: webSearch.value && !!activeAgent.value?.webSearchEnabled,
+    reasoningLevel: reasoningLevels.value.length > 0 ? reasoningLevel.value : undefined
+  }
+  const defaultLevel =
+    settings.reasoningLevel === resolveReasoningLevel(effectiveModel.value?.reasoningConfig)
   // 上一条回复仍在生成（例如连接中断后，停止还要等整理上下文结束才生效）：先回读终态；
   // 仍在生成时不发送、输入的内容原样保留，并恢复接收，等它结束后由用户自己再发
   const generatingMessage = messageList.value.find(
@@ -714,19 +799,19 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
   if (!activeSessionId.value) {
     streaming.value = true // 防止重复发送
     try {
-      const sessionId = await SessionApi.createSessionMy(activeAgentId.value)
+      // 新会话选择的模型、联网、思考档位随创建一并保存
+      const sessionId = await SessionApi.createSessionMy({
+        agentId: activeAgentId.value,
+        modelId: draftModelId.value,
+        webSearch: settings.webSearch,
+        reasoningLevel: defaultLevel ? undefined : settings.reasoningLevel
+      })
       // 创建期间切换了 Agent 或会话，不再发送
       if (!isCurrentStream(controller)) {
         return
       }
       activeSessionId.value = sessionId
       await getSessionList()
-      // 新会话选择了模型时，保存到会话
-      if (isCurrentStream(controller) && draftModelId.value && activeSession.value) {
-        const session = activeSession.value
-        await SessionApi.updateSessionModelMy({ id: session.id, modelId: draftModelId.value })
-        session.modelId = draftModelId.value
-      }
     } catch {
       // 创建失败：本次发送结束。先复位接收状态再摘下控制器，摘下之后 finally 里就不再认作当前这一轮
       if (isCurrentStream(controller)) {
@@ -785,9 +870,9 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
         {
           sessionId,
           content,
-          webSearch: webSearch.value && !!activeAgent.value?.webSearchEnabled,
+          webSearch: settings.webSearch,
           attachmentUrls: attachments,
-          reasoningLevel: reasoningLevels.value.length > 0 ? reasoningLevel.value : undefined
+          reasoningLevel: settings.reasoningLevel
         },
         controller,
         handlers
@@ -814,7 +899,7 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
   getSessionMessageList().catch(() => {})
 }
 
-/** 回答提问的续接参数：webSearch、思考档位沿用输入区当前的选择 */
+/** 回答提问的参数：逐题回答或跳过；续接的模型、联网、思考档位由服务端按本轮原提问的快照还原 */
 const buildAnswerData = (
   askMessage: AiSessionMessageItem,
   ask: SessionMessageAsk,
@@ -822,9 +907,7 @@ const buildAnswerData = (
 ) => ({
   messageId: askMessage.id,
   toolCallId: ask.toolCallId,
-  answers,
-  webSearch: webSearch.value && !!activeAgent.value?.webSearchEnabled,
-  reasoningLevel: reasoningLevels.value.length > 0 ? reasoningLevel.value : undefined
+  answers
 })
 
 const answeringMessageId = ref<number>() // 正在提交回答的助手消息编号
@@ -836,10 +919,10 @@ const answering = computed(
 )
 
 /**
- * 回答提问：普通请求登记回答 → 回读消息列表，以服务端保存的回答为准 → 复用续传接口接收续接消息的流式结果
+ * 回答（或跳过）提问：普通请求登记回答 → 回读消息列表，以服务端保存的回答为准 → 复用续传接口接收续接消息的流式结果
  *
  * 1. 提交失败时提问保持待回答，卡片保留已填的回答，可直接重试；已保存但投递失败时，重试会重新投递同一条续接消息
- * 2. 重复提交（上次响应丢失、另一个页面已回答）时服务端不改写回答，所以不用本次填写的内容展示
+ * 2. 重复提交（上次响应丢失、另一个页面已回答或跳过）时服务端不改写，所以不用本次填写的内容展示
  * 3. 提交期间切换了会话：不提示、不改动当前会话，切回时以服务端为准加载
  */
 const handleAnswer = async (
@@ -919,7 +1002,7 @@ const resumeMessage = async (assistantMessage: AiSessionMessageItem) => {
   assistantMessage.webSearchPages = undefined
   assistantMessage.interrupted = false
   assistantMessage.compacting = false
-  // 回答提问的续接消息：续传前再次提交同一回答（服务端不改写回答），还没开始执行（投递失败、提交后中断）时重新投递同一条；
+  // 回答提问的续接消息：续传前再次提交同一回答（服务端不改写），还没开始执行（投递失败、提交后中断）时重新投递同一条；
   // 失败不影响续传，由续传接口的任务丢失检查兜底
   const askMessage = messageList.value.find(
     (item) => getSessionMessageAsk(item)?.continuationMessageId === assistantMessage.id

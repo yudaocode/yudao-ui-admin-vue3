@@ -1,24 +1,36 @@
 <template>
   <Dialog title="会话明细" v-model="dialogVisible" width="min(1080px, 94vw)">
     <el-descriptions :column="3" :label-width="100" border>
-      <el-descriptions-item label="编号">{{ session?.id }}</el-descriptions-item>
-      <el-descriptions-item label="标题" :span="2">{{ session?.title }}</el-descriptions-item>
-      <el-descriptions-item label="Agent">{{
-        session?.agentName || session?.agentId
-      }}</el-descriptions-item>
-      <el-descriptions-item label="用户">{{
-        session?.userNickname || session?.userId
-      }}</el-descriptions-item>
-      <el-descriptions-item label="会话模型">{{
-        session?.modelName || 'Agent 默认模型'
-      }}</el-descriptions-item>
-      <el-descriptions-item label="消息数">{{ session?.messageCount ?? '-' }}</el-descriptions-item>
-      <el-descriptions-item label="创建时间">{{
-        formatDate(session?.createTime)
-      }}</el-descriptions-item>
-      <el-descriptions-item label="最近活跃">{{
-        formatDate(session?.updateTime)
-      }}</el-descriptions-item>
+      <el-descriptions-item label="编号">
+        {{ session?.id }}
+      </el-descriptions-item>
+      <el-descriptions-item label="标题" :span="2">
+        {{ session?.title }}
+      </el-descriptions-item>
+      <el-descriptions-item label="Agent">
+        {{ session?.agentName || session?.agentId }}
+      </el-descriptions-item>
+      <el-descriptions-item label="用户">
+        {{ session?.userNickname || session?.userId }}
+      </el-descriptions-item>
+      <el-descriptions-item label="会话模型">
+        {{ session?.modelName || 'Agent 默认模型' }}
+      </el-descriptions-item>
+      <el-descriptions-item label="联网搜索">
+        {{ session?.webSearch ? '开启' : '关闭' }}
+      </el-descriptions-item>
+      <el-descriptions-item label="思考档位">
+        {{ getReasoningLevelLabel(session?.reasoningLevel) || '模型默认' }}
+      </el-descriptions-item>
+      <el-descriptions-item label="消息数">
+        {{ session?.messageCount ?? '-' }}
+      </el-descriptions-item>
+      <el-descriptions-item label="创建时间">
+        {{ formatDate(session?.createTime) }}
+      </el-descriptions-item>
+      <el-descriptions-item label="最近活跃">
+        {{ formatDate(session?.updateTime) }}
+      </el-descriptions-item>
     </el-descriptions>
 
     <el-divider content-position="left">消息正文</el-divider>
@@ -82,7 +94,11 @@ import { dateFormatter, formatDate } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import { Session } from '@/api/ai1/session'
 import { SessionMessageApi, SessionMessage } from '@/api/ai1/session/message'
-import { formatSessionMessageExtraText, formatSessionMessageTokens } from '@/views/ai1/utils/format'
+import {
+  formatSessionMessageExtraText,
+  formatSessionMessageTokens,
+  getReasoningLevelLabel
+} from '@/views/ai1/utils/format'
 import { getSessionMessageText } from '@/views/ai1/utils/session'
 
 /** AI 会话明细弹窗 */

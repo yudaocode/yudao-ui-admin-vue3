@@ -949,6 +949,15 @@ export const AiToolCallStatusEnum = {
 } as const
 
 /**
+ * AI 会话消息中 todo_write 计划项状态的枚举，与后端 AiSessionMessageTodoStatusEnum 一致
+ */
+export const AiSessionMessageTodoStatusEnum = {
+  PENDING: 'pending', // 待处理
+  IN_PROGRESS: 'in_progress', // 进行中
+  COMPLETED: 'completed' // 已完成
+} as const
+
+/**
  * AI 会话消息角色的枚举，与后端 AiSessionMessageRoleEnum 一致
  */
 export const AiSessionMessageRoleEnum = {

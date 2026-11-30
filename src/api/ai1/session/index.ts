@@ -13,6 +13,8 @@ export interface Session {
   pinnedTime?: Date // 置顶时间
   modelId?: number // 会话选用的模型编号
   modelName?: string // 会话选用的模型名称
+  webSearch?: boolean // 是否联网搜索
+  reasoningLevel?: string // 思考档位，为空时使用模型默认档位
   messageCount?: number // 消息数，仅管理端分页返回
   createTime: Date // 创建时间
   updateTime: Date // 更新时间
@@ -20,17 +22,28 @@ export interface Session {
 
 // AI 会话 API
 export const SessionApi = {
-  // 创建【我的】会话
-  createSessionMy: async (agentId: number): Promise<number> => {
-    return await request.post({ url: `/ai1/session/create-my`, data: { agentId } })
+  // 创建【我的】会话：可一并保存新会话选择的模型、联网、思考档位
+  createSessionMy: async (data: {
+    agentId: number
+    modelId?: number
+    webSearch?: boolean
+    reasoningLevel?: string
+  }): Promise<number> => {
+    return await request.post({ url: `/ai1/session/create-my`, data })
   },
 
-  // 修改【我的】会话（标题、模型）
-  updateSessionMy: async (data: { id: number; title?: string; pinned?: boolean }) => {
+  // 修改【我的】会话：字段为空时不修改；reasoningLevel 为空串时恢复模型默认档位
+  updateSessionMy: async (data: {
+    id: number
+    title?: string
+    pinned?: boolean
+    webSearch?: boolean
+    reasoningLevel?: string
+  }) => {
     return await request.put({ url: `/ai1/session/update-my`, data })
   },
 
-  // 切换【我的】会话模型，modelId 为空时恢复 Agent 默认模型
+  // 切换【我的】会话模型，modelId 为空时恢复 Agent 默认模型；思考档位恢复为模型默认
   updateSessionModelMy: async (data: { id: number; modelId?: number }) => {
     return await request.put({ url: `/ai1/session/update-model-my`, data })
   },

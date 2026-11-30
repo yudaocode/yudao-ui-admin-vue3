@@ -36,6 +36,7 @@ export interface SessionMessageAskQuestion {
 export interface SessionMessageAskAnswer {
   options?: string[] // 选中的选项文字
   text?: string // 自定义回答
+  skipped?: boolean // 是否明确跳过本题
 }
 
 /** ask_question 的提问 */
@@ -52,7 +53,7 @@ export interface SessionMessageAsk {
 export interface SessionMessageTodo {
   content: string // 事项
   activeForm?: string // 进行中的描述
-  status: 'pending' | 'in_progress' | 'completed' // 状态
+  status: string // 状态，参见 AiSessionMessageTodoStatusEnum
 }
 
 /** 消息片段 */
@@ -231,16 +232,13 @@ export const SessionMessageApi = {
     return await openSessionStream(`/ai1/session/message/send-stream`, data, controller, handlers)
   },
 
-  // 回答提问：登记回答并投递续接任务，返回续接的助手消息编号；流式结果走续传接口。
+  // 回答提问（可逐题跳过）：登记回答并投递续接任务，返回续接的助手消息编号；流式结果走续传接口。
   // 重复提交时返回原来的续接消息，并在其还没开始执行时重新投递
-  // TODO @AI：这个方法，还有调用么？
   answerSessionMessage: async (
     data: {
       messageId: number
       toolCallId: string
-      answers: SessionMessageAskAnswer[]
-      webSearch?: boolean
-      reasoningLevel?: string
+      answers: SessionMessageAskAnswer[] // 回答，与问题一一对应；跳过的题传 skipped 为 true
     },
     silent = false
   ): Promise<number> => {

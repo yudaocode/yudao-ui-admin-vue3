@@ -12,14 +12,19 @@
         :key="index"
         class="flex items-start gap-6px py-2px text-13px leading-[1.7]"
         :class="{
-          'text-[var(--el-text-color-placeholder)] line-through': todo.status === 'completed',
-          'text-[var(--el-color-primary)]': todo.status === 'in_progress',
-          'text-[var(--el-text-color-regular)]': todo.status === 'pending'
+          'text-[var(--el-text-color-placeholder)] line-through':
+            todo.status === AiSessionMessageTodoStatusEnum.COMPLETED,
+          'text-[var(--el-color-primary)]':
+            todo.status === AiSessionMessageTodoStatusEnum.IN_PROGRESS,
+          'text-[var(--el-text-color-regular)]':
+            todo.status === AiSessionMessageTodoStatusEnum.PENDING
         }"
       >
         <Icon :icon="getIcon(todo.status)" :size="13" class="mt-5px flex-shrink-0" />
         <span>{{
-          todo.status === 'in_progress' && todo.activeForm ? todo.activeForm : todo.content
+          todo.status === AiSessionMessageTodoStatusEnum.IN_PROGRESS && todo.activeForm
+            ? todo.activeForm
+            : todo.content
         }}</span>
       </li>
     </ul>
@@ -28,6 +33,7 @@
 
 <script setup lang="ts">
 import type { SessionMessageTodo } from '@/api/ai1/session/message'
+import { AiSessionMessageTodoStatusEnum } from '@/views/ai1/utils/constants'
 
 defineOptions({ name: 'AiSessionMessageTodo' })
 
@@ -37,15 +43,16 @@ const props = defineProps<{
 
 /** 已完成数 */
 const completedCount = computed(
-  () => props.todos.filter((todo) => todo.status === 'completed').length
+  () =>
+    props.todos.filter((todo) => todo.status === AiSessionMessageTodoStatusEnum.COMPLETED).length
 )
 
 /** 状态图标 */
 const getIcon = (status: SessionMessageTodo['status']) => {
   switch (status) {
-    case 'completed':
+    case AiSessionMessageTodoStatusEnum.COMPLETED:
       return 'ep:circle-check'
-    case 'in_progress':
+    case AiSessionMessageTodoStatusEnum.IN_PROGRESS:
       return 'ep:loading'
     default:
       return 'ep:remove'
