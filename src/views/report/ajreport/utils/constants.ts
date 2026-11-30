@@ -272,12 +272,11 @@ export const AJ_VALIDATION_RULE_TEMPLATE = `function verification(data){\n\t//�
 export const AJ_JS_TRANSFORM_TEMPLATE = `function dataTransform(data){\n\t//自定义脚本内容\n\treturn data;\n}`
 
 /**
- * Groovy（java 脚本）数据转换脚本的初始模板：实现后端的 AjGroovyHandler，其余同源；
- * 源模板的旧接口 IGroovyHandler 后端仍兼容（编译前替换），导入的、已保存的旧脚本不用改
+ * Groovy（java 脚本）数据转换脚本的初始模板：实现后端的 AjGroovyHandler，数据行为 Fastjson2 的 JSONObject，其余同源
  */
 export const AJ_GROOVY_TRANSFORM_TEMPLATE = `package com;
 
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSONObject;
 import cn.iocoder.yudao.module.report.framework.ajreport.core.script.AjGroovyHandler;
 
 import java.util.List;
