@@ -118,9 +118,15 @@
             <el-table-column label="排序" align="center" prop="sort" min-width="80" />
             <el-table-column label="温度参数" align="center" prop="temperature" min-width="80" />
             <el-table-column
-              label="回复数 Token 数"
+              label="上下文窗口"
               align="center"
-              prop="maxTokens"
+              prop="contextTokens"
+              min-width="120"
+            />
+            <el-table-column
+              label="输出 Token 上限"
+              align="center"
+              prop="maxOutputTokens"
               min-width="140"
             />
             <el-table-column label="操作" align="right" width="180" fixed="right">

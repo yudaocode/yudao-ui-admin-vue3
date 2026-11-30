@@ -9,13 +9,19 @@
       <!-- 阅读列：与输入框同宽、同轴 -->
       <div class="mx-auto max-w-760px">
         <div
-          v-for="(item, index) in list"
+          v-for="item in list"
           :key="item.id"
           class="session-message mb-4px flex flex-col"
-          :class="{ 'items-end': item.role === AiSessionMessageRoleEnum.USER }"
+          :class="{ 'items-end': isSessionUserMessage(item) }"
         >
+          <!-- 上下文摘要：折叠卡，按真实的消息顺序排在触发它的那一轮回复之后 -->
+          <SessionMessageSummary
+            v-if="isSessionSummaryMessage(item)"
+            class="my-8px"
+            :text="getSessionMessageText(item)"
+          />
           <!-- 用户消息：右侧气泡，附件在气泡下方 -->
-          <template v-if="item.role === AiSessionMessageRoleEnum.USER">
+          <template v-else-if="item.role === AiSessionMessageRoleEnum.USER">
             <div
               class="max-w-85% whitespace-pre-wrap break-words rounded-12px bg-[var(--el-color-primary-light-9)] px-14px py-8px text-14px leading-[1.7] text-[var(--el-text-color-primary)]"
               v-text="getSessionMessageText(item)"
@@ -38,7 +44,7 @@
               "
               class="flex items-center text-13px leading-[1.7] text-[var(--el-text-color-secondary)]"
             >
-              思考中
+              {{ item.compacting ? '正在整理上下文' : '思考中' }}
               <span class="ml-4px inline-flex items-end gap-2px">
                 <span
                   v-for="dot in 3"
@@ -112,10 +118,12 @@
           </template>
           <!-- 次要信息：操作、时间、模型与用量；最新一条常驻，其余悬停或聚焦时出现 -->
           <div
+            v-if="!isSessionSummaryMessage(item)"
             class="session-message__meta"
             :class="{
               'is-pinned':
-                index === list.length - 1 && item.status !== AiSessionMessageStatusEnum.GENERATING,
+                lastMessage?.id === item.id &&
+                item.status !== AiSessionMessageStatusEnum.GENERATING,
               'flex-row-reverse': item.role === AiSessionMessageRoleEnum.USER
             }"
           >
@@ -194,10 +202,16 @@ import {
   AiSessionMessageStatusEnum
 } from '@/views/ai1/utils/constants'
 import { formatTokenCount, getSessionKnowledgeLabel } from '@/views/ai1/utils/format'
-import { getSessionMessageText, getSessionWebPages } from '@/views/ai1/utils/session'
+import {
+  getSessionMessageText,
+  getSessionWebPages,
+  isSessionSummaryMessage,
+  isSessionUserMessage
+} from '@/views/ai1/utils/session'
 import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
 import SessionMessageParts from './components/SessionMessageParts.vue'
 import SessionMessageFiles from './components/SessionMessageFiles.vue'
+import SessionMessageSummary from './components/SessionMessageSummary.vue'
 import { AiSessionSourceTypeEnum } from '@/views/ai1/utils/constants'
 
 defineOptions({ name: 'AiSessionMessageList' })
@@ -217,6 +231,11 @@ const emit = defineEmits<{
 
 const message = useMessage() // 消息弹窗
 const { copy } = useClipboard() // 复制
+
+/** 最新一条普通消息：上下文摘要排在本轮回复之后，不算最新一条 */
+const lastMessage = computed(() =>
+  [...props.list].reverse().find((item) => !isSessionSummaryMessage(item))
+)
 
 /** 复制正文：不含思考、工具 */
 const handleCopy = async (item: AiSessionMessageItem) => {
@@ -238,7 +257,7 @@ const isSourceReady = (item: AiSessionMessageItem) => {
   if (item.status === AiSessionMessageStatusEnum.GENERATING) {
     return false
   }
-  return !(props.streaming && props.list[props.list.length - 1]?.id === item.id)
+  return !(props.streaming && lastMessage.value?.id === item.id)
 }
 
 /** 来源栏是否正在查看该消息的这类来源 */
@@ -253,17 +272,15 @@ const canRegenerate = (item: AiSessionMessageItem) => {
   if (item.status === AiSessionMessageStatusEnum.GENERATING) {
     return false
   }
-  return props.list[props.list.length - 1]?.id === item.id
+  return lastMessage.value?.id === item.id
 }
 
 /** 最新一条用户消息可编辑后重发 */
 const canEdit = (item: AiSessionMessageItem) => {
-  if (props.streaming || item.role !== AiSessionMessageRoleEnum.USER) {
+  if (props.streaming || !isSessionUserMessage(item)) {
     return false
   }
-  const lastUser = [...props.list]
-    .reverse()
-    .find((message) => message.role === AiSessionMessageRoleEnum.USER)
+  const lastUser = [...props.list].reverse().find((message) => isSessionUserMessage(message))
   return lastUser?.id === item.id
 }
 

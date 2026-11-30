@@ -84,15 +84,40 @@
         />
       </el-form-item>
       <el-form-item
-        label="回复数 Token 数"
-        prop="maxTokens"
+        label="上下文窗口"
+        prop="contextTokens"
         v-if="formData.type === AiModelTypeEnum.CHAT"
       >
+        <template #label>
+          <Tooltip
+            message="一次请求输入、输出合计的 Token 上限，按供应商的模型说明填写；会话每轮的输入预算是它减去本轮的输出预留"
+            title="上下文窗口"
+          />
+        </template>
         <el-input-number
-          v-model="formData.maxTokens"
-          placeholder="请输入回复数 Token 数"
-          :min="0"
-          :max="8192"
+          v-model="formData.contextTokens"
+          placeholder="请输入上下文窗口"
+          :min="1"
+          :precision="0"
+          class="!w-1/1"
+        />
+      </el-form-item>
+      <el-form-item
+        label="输出 Token 上限"
+        prop="maxOutputTokens"
+        v-if="formData.type === AiModelTypeEnum.CHAT"
+      >
+        <template #label>
+          <Tooltip
+            message="模型单条回复的输出上限，必须小于上下文窗口；Agent 配置的最大 Token 不能超过它"
+            title="输出 Token 上限"
+          />
+        </template>
+        <el-input-number
+          v-model="formData.maxOutputTokens"
+          placeholder="请输入输出 Token 上限"
+          :min="1"
+          :precision="0"
           class="!w-1/1"
         />
       </el-form-item>
@@ -222,7 +247,8 @@ const formData = ref({
   sort: undefined,
   status: CommonStatusEnum.ENABLE,
   temperature: undefined,
-  maxTokens: undefined,
+  contextTokens: undefined,
+  maxOutputTokens: undefined,
   inputModalities: [AiModelInputModalityEnum.TEXT] as string[] // 输入模态，默认 text
 })
 const formRules = reactive({
@@ -234,7 +260,8 @@ const formRules = reactive({
   sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
   temperature: [{ required: true, message: '温度参数不能为空', trigger: 'blur' }],
-  maxTokens: [{ required: true, message: '回复数 Token 数不能为空', trigger: 'blur' }]
+  contextTokens: [{ required: true, message: '上下文窗口不能为空', trigger: 'blur' }],
+  maxOutputTokens: [{ required: true, message: '输出 Token 上限不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 
@@ -415,7 +442,8 @@ const submitForm = async () => {
     const data = { ...formData.value, ...reasoningData } as unknown as ModelVO
     if (data.type !== AiModelTypeEnum.CHAT) {
       delete data.temperature
-      delete data.maxTokens
+      delete data.contextTokens
+      delete data.maxOutputTokens
       delete data.inputModalities
       delete data.reasoningConfig
     }
@@ -448,7 +476,8 @@ const resetForm = () => {
     sort: undefined,
     status: CommonStatusEnum.ENABLE,
     temperature: undefined,
-    maxTokens: undefined,
+    contextTokens: undefined,
+    maxOutputTokens: undefined,
     inputModalities: [AiModelInputModalityEnum.TEXT]
   }
   setReasoningForm()

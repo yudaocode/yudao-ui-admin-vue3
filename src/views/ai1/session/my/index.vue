@@ -214,6 +214,7 @@
             :disabled="!activeAgent"
             :streaming="streaming"
             :stop-requested="stopRequested"
+            :compacting="compacting"
             :web-search-enabled="activeAgent?.webSearchEnabled"
             :reasoning-levels="reasoningLevels"
             :model-id="currentModelId"
@@ -251,20 +252,22 @@ import { getFileNameFromUrl } from '@/utils/file'
 
 import { useFullscreen } from '@vueuse/core'
 import { useCache } from '@/hooks/web/useCache'
+import { SilentRequestError } from '@/config/axios/service'
 import { AgentApi, Agent } from '@/api/ai1/agent'
 import { ModelApi, ModelVO } from '@/api/ai1/model'
 import { SessionApi, Session } from '@/api/ai1/session'
-import { SessionMessageApi, SessionStreamHandlers } from '@/api/ai1/session/message'
+import { SessionMessageApi, SessionMessage, SessionStreamHandlers } from '@/api/ai1/session/message'
 import {
   AiModelTypeEnum,
   AiSessionMessagePartTypeEnum,
   AiSessionMessageRoleEnum,
   AiSessionMessageStatusEnum,
   AiSessionSourceTypeEnum,
-  AiSessionStreamEventEnum
+  AiSessionStreamEventEnum,
+  AiSessionCompactionStatusEnum
 } from '@/views/ai1/utils/constants'
 import { getReasoningLevels } from '@/views/ai1/utils/reasoning'
-import { getSessionMessageText } from '@/views/ai1/utils/session'
+import { getSessionMessageText, isSessionSummaryMessage } from '@/views/ai1/utils/session'
 import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
 import SessionList from '../SessionList.vue'
 import SessionMessageList from '../SessionMessageList.vue'
@@ -598,11 +601,14 @@ const scrollToBottom = async (force = false) => {
 
 const streaming = ref(false) // 是否正在接收流
 const stopRequested = ref(false) // 是否已点击停止，等待服务端终态
+const compacting = ref(false) // 是否正在整理上下文：此时点停止，要等整理结束后才生效
 let stopSubmitted = false // 停止请求是否已提交
 let stopTimer: ReturnType<typeof setTimeout> | undefined // 停止等待的定时器
-let streamController: AbortController | undefined // SSE 中止控制器
+let streamController: AbortController | undefined // 当前这一轮的 SSE 中止控制器：一次发送或续传（含断线重连）固定用同一个，切换 Agent、会话或离开页面时中止并摘下
 let streamingMessage: AiSessionMessageItem | undefined // 当前接收的助手消息
-let streamSeq = 0 // 流序号，用于丢弃过期流的事件
+
+/** 是否仍是当前这一轮：控制器被摘下或换成新的一轮后，旧一轮的回调全部丢弃，不写到新的会话上。比较的是本页的 streamController，所以留在页面里 */
+const isCurrentStream = (controller: AbortController) => streamController === controller
 
 /** 发送预设问题 */
 const sendPresetQuestion = (question: string) => {
@@ -657,34 +663,67 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
     message.warning('附件上传中，请稍候再发送')
     return
   }
+  // 本次发送固定用一个中止控制器，一直用到这一轮接收结束
+  const controller = new AbortController()
+  streamController = controller
+  // 上一条回复仍在生成（例如连接中断后，停止还要等整理上下文结束才生效）：先回读终态；
+  // 仍在生成时不发送、输入的内容原样保留，并恢复接收，等它结束后由用户自己再发
+  const generatingMessage = messageList.value.find(
+    (item) =>
+      item.role === AiSessionMessageRoleEnum.ASSISTANT &&
+      item.status === AiSessionMessageStatusEnum.GENERATING &&
+      item.id > 0
+  )
+  if (generatingMessage) {
+    streaming.value = true // 防止重复发送
+    try {
+      await reconcileMessage(generatingMessage, controller)
+    } finally {
+      if (isCurrentStream(controller)) {
+        streaming.value = false
+      }
+    }
+    if (!isCurrentStream(controller)) {
+      return
+    }
+    if (generatingMessage.status === AiSessionMessageStatusEnum.GENERATING) {
+      message.warning('上一条回复仍在生成，请等它结束或停止后再发送')
+      resumeMessage(generatingMessage).catch(() => {})
+      return
+    }
+  }
 
   // 2. 新会话时，先创建会话
   if (!activeSessionId.value) {
-    const seq = streamSeq // 切换 Agent、会话时序号会变化
     streaming.value = true // 防止重复发送
     try {
       const sessionId = await SessionApi.createSessionMy(activeAgentId.value)
       // 创建期间切换了 Agent 或会话，不再发送
-      if (seq !== streamSeq) {
+      if (!isCurrentStream(controller)) {
         return
       }
       activeSessionId.value = sessionId
       await getSessionList()
       // 新会话选择了模型时，保存到会话
-      if (seq === streamSeq && draftModelId.value && activeSession.value) {
+      if (isCurrentStream(controller) && draftModelId.value && activeSession.value) {
         const session = activeSession.value
         await SessionApi.updateSessionModelMy({ id: session.id, modelId: draftModelId.value })
         session.modelId = draftModelId.value
       }
     } catch {
+      // 创建失败：本次发送结束。先复位接收状态再摘下控制器，摘下之后 finally 里就不再认作当前这一轮
+      if (isCurrentStream(controller)) {
+        streaming.value = false
+        streamController = undefined
+      }
       return
     } finally {
       // 已切换时，接收状态归新的 Agent、会话所有，不再复位
-      if (seq === streamSeq) {
+      if (isCurrentStream(controller)) {
         streaming.value = false
       }
     }
-    if (seq !== streamSeq) {
+    if (!isCurrentStream(controller)) {
       return
     }
   }
@@ -722,19 +761,40 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
   scrollToBottom(true)
 
   // 4. 流式接收
-  await runStream(assistantMessage, (controller, handlers) =>
-    SessionMessageApi.sendSessionMessageStream(
-      {
-        sessionId,
-        content,
-        webSearch: webSearch.value && !!activeAgent.value?.webSearchEnabled,
-        attachmentUrls: attachments,
-        reasoningLevel: reasoningLevels.value.length > 0 ? reasoningLevel.value : undefined
-      },
-      controller,
-      handlers
-    )
+  await runStream(
+    assistantMessage,
+    (controller, handlers) =>
+      SessionMessageApi.sendSessionMessageStream(
+        {
+          sessionId,
+          content,
+          webSearch: webSearch.value && !!activeAgent.value?.webSearchEnabled,
+          attachmentUrls: attachments,
+          reasoningLevel: reasoningLevels.value.length > 0 ? reasoningLevel.value : undefined
+        },
+        controller,
+        handlers
+      ),
+    controller
   )
+
+  // 5. 本轮没有被受理（始终没有收到消息编号，例如被服务端拒绝、网络失败）：撤回两条临时消息，
+  // 把内容和附件还给输入框，由用户决定是否重发；不排队、不自动补发
+  const index = messageList.value.indexOf(assistantMessage)
+  if (assistantMessage.id > 0 || index < 1 || sessionId !== activeSessionId.value) {
+    return
+  }
+  const rejected = assistantMessage.status === AiSessionMessageStatusEnum.FAILED // 服务端明确拒绝
+  messageList.value.splice(index - 1, 2)
+  if (!override && !prompt.value && attachmentUrls.value.length === 0) {
+    prompt.value = content
+    attachmentUrls.value = attachments || []
+  }
+  message.error(
+    `${(rejected && assistantMessage.errorMessage) || '发送失败'}${override ? '' : '，输入的内容已保留'}`
+  )
+  // 以服务端为准重新加载消息列表：其它页面发起的、或其实已被受理的生成中回复会出现并自动续传
+  getSessionMessageList().catch(() => {})
 }
 
 /** 续传助手消息 */
@@ -743,6 +803,7 @@ const resumeMessage = async (assistantMessage: AiSessionMessageItem) => {
   assistantMessage.chunks = undefined
   assistantMessage.webSearchPages = undefined
   assistantMessage.interrupted = false
+  assistantMessage.compacting = false
   await runStream(assistantMessage, (controller, handlers) =>
     SessionMessageApi.resumeSessionMessageStream(
       assistantMessage.id,
@@ -753,13 +814,19 @@ const resumeMessage = async (assistantMessage: AiSessionMessageItem) => {
   )
 }
 
-/** 执行流式接收，意外断线时自动续传 */
+/** 执行流式接收，意外断线时自动续传；controller 是这一轮的中止控制器，发送时沿用发送的，续传时新建 */
 const runStream = async (
   assistantMessage: AiSessionMessageItem,
-  open: (controller: AbortController, handlers: SessionStreamHandlers) => Promise<void>
+  open: (controller: AbortController, handlers: SessionStreamHandlers) => Promise<void>,
+  controller = new AbortController()
 ) => {
-  const seq = ++streamSeq
+  // 换上这一轮的控制器：上一轮还在时先中止，它的回调从此全部丢弃
+  if (!isCurrentStream(controller)) {
+    streamController?.abort()
+    streamController = controller
+  }
   resetStop()
+  compacting.value = false
   streaming.value = true
   streamingMessage = assistantMessage
   // 流状态
@@ -768,36 +835,55 @@ const runStream = async (
     lastEventId: undefined as string | undefined,
     finished: false
   }
-  const handlers = createStreamHandlers(assistantMessage, state, seq)
+  const handlers = createStreamHandlers(assistantMessage, state, controller)
   let opener = open
   let attempts = 0
   let confirmed = false // 数据库是否已确认终态
+  let current = false // 结束时是否仍是当前这一轮
   try {
     while (true) {
-      const controller = new AbortController()
-      streamController = controller
       try {
         // 异常交给下方续传判断
         await opener(controller, handlers)
       } catch {}
       // 已切换会话或离开页面
-      if (seq !== streamSeq) {
+      if (!isCurrentStream(controller)) {
         break
       }
-      // 已收到终态，或已请求停止：不再续传
-      if (state.finished || stopRequested.value) {
+      // 已收到终态：不再续传
+      if (state.finished) {
         break
       }
-      // 无法续传，或已达上限
-      if (!state.messageId || attempts >= MAX_RESUME_ATTEMPTS) {
+      // 已请求停止：先回读终态。已终态时结束；仍在生成时（例如停止要等整理上下文结束才生效，期间连接断开）
+      // 继续续传，等服务端终态，避免本地放开发送、服务端却还在生成
+      if (stopRequested.value) {
+        confirmed = await reconcileMessage(assistantMessage, controller)
+        if (
+          !isCurrentStream(controller) ||
+          confirmed ||
+          assistantMessage.status !== AiSessionMessageStatusEnum.GENERATING
+        ) {
+          break
+        }
+      }
+      // 没有消息编号：本轮没有被受理，由发送方撤回并保留草稿
+      if (!state.messageId) {
+        break
+      }
+      // 已达续传上限
+      if (attempts >= MAX_RESUME_ATTEMPTS) {
         assistantMessage.interrupted = true
-        message.warning('连接已中断，可稍后重新打开该会话继续查看')
+        message.warning(
+          stopRequested.value
+            ? '连接已中断，停止结果尚未确认，请稍后重新打开该会话查看'
+            : '连接已中断，可稍后重新打开该会话继续查看'
+        )
         break
       }
       attempts++
       await new Promise((resolve) => setTimeout(resolve, RESUME_DELAY_MS * attempts))
       // 等待期间被停止
-      if (seq !== streamSeq) {
+      if (!isCurrentStream(controller)) {
         break
       }
       const messageId = state.messageId
@@ -809,32 +895,31 @@ const runStream = async (
           handlers
         )
     }
-    // 回读数据库终态，避免把连接关闭当作停止或完成
-    if (seq === streamSeq && (state.finished || stopRequested.value)) {
-      confirmed = await reconcileMessage(assistantMessage, seq)
+    // 回读数据库终态，避免把连接关闭当作完成；已请求停止的情况在上面的循环里回读
+    if (isCurrentStream(controller) && state.finished && !confirmed) {
+      confirmed = await reconcileMessage(assistantMessage, controller)
       if (
         !confirmed &&
-        seq === streamSeq &&
+        isCurrentStream(controller) &&
         assistantMessage.status === AiSessionMessageStatusEnum.GENERATING
       ) {
         assistantMessage.interrupted = true
-        message.warning(
-          stopRequested.value
-            ? '连接已中断，停止结果尚未确认，请稍后重新打开该会话查看'
-            : '连接已中断，服务端可能仍在生成，请稍后重新打开该会话查看'
-        )
+        message.warning('连接已中断，服务端可能仍在生成，请稍后重新打开该会话查看')
       }
     }
   } finally {
-    // 仍是当前流时才复位
-    if (seq === streamSeq) {
+    // 仍是当前这一轮时才复位
+    current = isCurrentStream(controller)
+    if (current) {
       resetStop()
+      assistantMessage.compacting = false
+      compacting.value = false
       streaming.value = false
       streamController = undefined
       streamingMessage = undefined
     }
   }
-  if ((state.finished || confirmed) && seq === streamSeq) {
+  if ((state.finished || confirmed) && current) {
     await scrollToBottom()
     await getSessionList()
   }
@@ -844,10 +929,10 @@ const runStream = async (
 const createStreamHandlers = (
   assistantMessage: AiSessionMessageItem,
   state: { messageId?: number; lastEventId?: string; finished: boolean },
-  seq: number
+  controller: AbortController
 ): SessionStreamHandlers => ({
   onEvent: (event) => {
-    if (seq !== streamSeq) {
+    if (!isCurrentStream(controller)) {
       return
     }
     // 记录事件编号，用于续传
@@ -861,7 +946,7 @@ const createStreamHandlers = (
         assistantMessage.id = state.messageId
         // 消息落库前点击了停止，此时再提交
         if (stopRequested.value) {
-          submitStop(seq)
+          submitStop(controller)
         }
         break
       // 片段文本增量：按 partId 追加，没有就新建
@@ -903,9 +988,21 @@ const createStreamHandlers = (
       case AiSessionStreamEventEnum.USAGE:
         Object.assign(assistantMessage, event.data)
         break
+      // 上下文压缩：开始时显示进度、停止不可用；结束时清除进度，摘要成功落库时把摘要卡接到本轮回复之后
+      case AiSessionStreamEventEnum.COMPACTION: {
+        const started = event.data?.status === AiSessionCompactionStatusEnum.STARTED
+        assistantMessage.compacting = started
+        compacting.value = started
+        if (!started && event.data?.summaryMessageId) {
+          appendSummaryMessage(assistantMessage, parseId(event.data.summaryMessageId) as number)
+        }
+        break
+      }
       // 终态：生成结束
       case AiSessionStreamEventEnum.DONE:
         state.finished = true
+        assistantMessage.compacting = false
+        compacting.value = false
         clearStopTimer()
         // 已请求停止时，终态以数据库为准
         if (
@@ -918,6 +1015,8 @@ const createStreamHandlers = (
       // 终态：生成失败
       case AiSessionStreamEventEnum.ERROR:
         state.finished = true
+        assistantMessage.compacting = false
+        compacting.value = false
         clearStopTimer()
         assistantMessage.status = AiSessionMessageStatusEnum.FAILED
         assistantMessage.errorMessage = event.data ? String(event.data) : undefined
@@ -932,13 +1031,55 @@ const createStreamHandlers = (
   onClose: () => {}
 })
 
-/** 回读数据库中的助手消息：已终态时以数据库为准；仍在生成时只同步状态，保留已收到的内容 */
-const reconcileMessage = async (assistantMessage: AiSessionMessageItem, seq: number) => {
+/** 读取摘要消息并接到本轮回复之后：摘要正文不走流，从消息列表读取；已在列表中时不重复读取 */
+const appendSummaryMessage = async (
+  assistantMessage: AiSessionMessageItem,
+  summaryMessageId: number
+) => {
+  if (!summaryMessageId || messageList.value.some((item) => item.id === summaryMessageId)) {
+    return
+  }
   const list = await SessionMessageApi.getSessionMessageMyList(assistantMessage.sessionId).catch(
     () => undefined
   )
+  mergeSummaryMessages(assistantMessage, list)
+  scrollToBottom()
+}
+
+/**
+ * 把同一轮的摘要卡接到助手回复之后：摘要按真实的消息顺序，紧跟在触发它的那一轮回复之后，按摘要编号去重
+ *
+ * 只看当前会话、且该助手消息仍在列表中，不看是否仍是当前这一轮接收：同一会话很快开始下一轮时，上一轮的摘要卡也不会漏掉
+ */
+const mergeSummaryMessages = (assistantMessage: AiSessionMessageItem, list?: SessionMessage[]) => {
+  const start = list?.findIndex((item) => item.id === assistantMessage.id) ?? -1
+  let index = messageList.value.findIndex((item) => item === assistantMessage)
+  if (!list || start < 0 || index < 0 || assistantMessage.sessionId !== activeSessionId.value) {
+    return
+  }
+  for (let i = start + 1; i < list.length && isSessionSummaryMessage(list[i]); i++) {
+    const summary = list[i]
+    const existIndex = messageList.value.findIndex((item) => item.id === summary.id)
+    if (existIndex >= 0) {
+      index = Math.max(index, existIndex)
+      continue
+    }
+    messageList.value.splice(++index, 0, summary)
+  }
+}
+
+/** 回读数据库中的助手消息：已终态时以数据库为准；仍在生成时只同步状态，保留已收到的内容 */
+const reconcileMessage = async (
+  assistantMessage: AiSessionMessageItem,
+  controller: AbortController
+) => {
+  const list = await SessionMessageApi.getSessionMessageMyList(assistantMessage.sessionId).catch(
+    () => undefined
+  )
+  // 顺带补上本轮的摘要卡：finished 事件丢失时也能在终态回读时出现
+  mergeSummaryMessages(assistantMessage, list)
   const saved = list?.find((item) => item.id === assistantMessage.id)
-  if (seq !== streamSeq || !saved) {
+  if (!isCurrentStream(controller) || !saved) {
     return false
   }
   if (saved.status === AiSessionMessageStatusEnum.GENERATING) {
@@ -947,7 +1088,10 @@ const reconcileMessage = async (assistantMessage: AiSessionMessageItem, seq: num
     assistantMessage.errorMessage = undefined
     return false
   }
-  Object.assign(assistantMessage, saved, { interrupted: false, errorMessage: undefined })
+  // 库中已失败：保留本轮 SSE 给出的失败提示（如“上下文过长”），它不落库；已完成、已停止时清除
+  const errorMessage =
+    saved.status === AiSessionMessageStatusEnum.FAILED ? assistantMessage.errorMessage : undefined
+  Object.assign(assistantMessage, saved, { interrupted: false, errorMessage })
   return true
 }
 
@@ -957,7 +1101,10 @@ const stopStream = () => {
   if (streamingMessage?.status === AiSessionMessageStatusEnum.GENERATING) {
     streamingMessage.interrupted = true
   }
-  streamSeq++
+  if (streamingMessage) {
+    streamingMessage.compacting = false
+  }
+  compacting.value = false
   resetStop()
   streamController?.abort()
   streamController = undefined
@@ -968,60 +1115,70 @@ const stopStream = () => {
 /** 停止生成：消息落库前点击时先记录，收到 stream 事件后再提交 */
 const handleStop = () => {
   const assistantMessage = streamingMessage
+  const controller = streamController
+  // 正在整理上下文时照常提交：服务端记下停止，整理结束后再停止本轮
   if (
     stopRequested.value ||
     !assistantMessage ||
+    !controller ||
     assistantMessage.status !== AiSessionMessageStatusEnum.GENERATING
   ) {
     return
   }
   stopRequested.value = true
-  const seq = streamSeq
   if (assistantMessage.id > 0) {
-    submitStop(seq)
+    submitStop(controller)
     return
   }
   stopTimer = setTimeout(() => {
     stopTimer = undefined
-    if (seq === streamSeq && stopRequested.value && !stopSubmitted) {
+    if (isCurrentStream(controller) && stopRequested.value && !stopSubmitted) {
       message.warning('消息尚未提交，停止请求等待中，请勿重复发送')
     }
   }, STOP_CONFIRM_DELAY_MS)
 }
 
 /** 提交停止请求，继续接收 SSE 直到服务端终态 */
-const submitStop = async (seq: number) => {
+const submitStop = async (controller: AbortController) => {
   const assistantMessage = streamingMessage
-  if (seq !== streamSeq || !assistantMessage || stopSubmitted) {
+  if (!isCurrentStream(controller) || !assistantMessage || stopSubmitted) {
     return
   }
   stopSubmitted = true
   clearStopTimer()
   try {
     await SessionMessageApi.stopSessionMessageMy(assistantMessage.sessionId)
-  } catch {
-    if (seq === streamSeq && stopRequested.value) {
+  } catch (error) {
+    if (isCurrentStream(controller) && stopRequested.value) {
       resetStop()
-      message.error('停止失败，本次生成仍在继续，请重试')
+      // 停止请求以 silent 发出，失败只在这里提示一次：服务端给出明确原因（例如正在整理上下文）时直接展示
+      message.error(
+        error instanceof SilentRequestError && error.message
+          ? error.message
+          : '停止失败，本次生成仍在继续，请重试'
+      )
     }
     return
   }
-  if (seq !== streamSeq || !stopRequested.value) {
+  if (!isCurrentStream(controller) || !stopRequested.value) {
     return
   }
   // 长时间未收到终态时，回读确认
-  stopTimer = setTimeout(() => confirmStop(assistantMessage, seq), STOP_CONFIRM_DELAY_MS)
+  stopTimer = setTimeout(() => confirmStop(assistantMessage, controller), STOP_CONFIRM_DELAY_MS)
 }
 
 /** 确认停止结果：数据库已终态时关闭连接，由 runStream 收尾 */
-const confirmStop = async (assistantMessage: AiSessionMessageItem, seq: number) => {
+const confirmStop = async (assistantMessage: AiSessionMessageItem, controller: AbortController) => {
   stopTimer = undefined
-  const confirmed = await reconcileMessage(assistantMessage, seq)
-  if (seq !== streamSeq || !stopRequested.value) {
+  const confirmed = await reconcileMessage(assistantMessage, controller)
+  if (!isCurrentStream(controller) || !stopRequested.value) {
     return
   }
   if (confirmed) {
     streamController?.abort()
+  } else if (compacting.value) {
+    // 正在整理上下文：停止要等整理结束后才生效，继续等待，不提示
+    stopTimer = setTimeout(() => confirmStop(assistantMessage, controller), STOP_CONFIRM_DELAY_MS)
   } else {
     message.warning('停止请求已提交，仍在等待服务端确认，可稍后重新打开该会话查看')
   }

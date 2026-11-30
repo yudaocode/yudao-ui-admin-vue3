@@ -2,6 +2,7 @@ import request from '@/config/axios'
 import { EventStreamContentType, fetchEventSource } from '@microsoft/fetch-event-source'
 import { getAccessToken, getTenantId } from '@/utils/auth'
 import { config } from '@/config/axios/config'
+import type { AiSessionMessageRoleEnum } from '@/views/ai1/utils/constants'
 
 /** 消息片段的工具调用 */
 export interface SessionMessageToolCall {
@@ -21,6 +22,7 @@ export interface SessionMessagePart {
   type: string // 片段类型，参见 AiSessionMessagePartTypeEnum
   text?: string // 文本内容（text / reasoning）
   toolCall?: SessionMessageToolCall // 工具调用（tool）
+  compaction?: Record<string, any> // 上下文压缩记录（compaction），仅上下文摘要消息有，界面不展示
 }
 
 /** 会话消息附件：非登记文件、签名失败或管理端查看时 url 为空 */
@@ -54,7 +56,7 @@ export interface SessionMessageWebPage {
 export interface SessionMessage {
   id: number // 编号
   sessionId: number // 会话编号
-  role: string // 角色，参见 AiSessionMessageRoleEnum
+  role: (typeof AiSessionMessageRoleEnum)[keyof typeof AiSessionMessageRoleEnum] // 角色 TODO @AI：使用 string；这里不要改噢；
   parts: SessionMessagePart[] // 消息片段
   status: number // 状态：0 生成中；1 完成；2 失败；3 已停止
   modelId?: number // 模型编号
@@ -71,7 +73,7 @@ export interface SessionMessage {
 
 /** AI 会话消息 SSE 事件 */
 export interface SessionStreamEvent {
-  event: string // 事件类型，stream/delta/part/refs/usage/ping/done/error
+  event: string // 事件类型，stream/delta/part/refs/usage/compaction/ping/done/error
   data: any // 事件数据（JSON 解析后的结果）
   id?: string // 事件编号，断线后携带它续传
 }
@@ -168,7 +170,11 @@ export const SessionMessageApi = {
 
   // 停止【我的】会话中正在生成的消息
   stopSessionMessageMy: async (sessionId: number) => {
-    const promise = request.post({ url: `/ai1/session/message/stop-my?sessionId=` + sessionId })
+    // silent：失败原因交给调用方提示一次，例如“正在整理上下文，暂时不能停止”，避免拦截器与调用方各提示一条
+    const promise = request.post({
+      url: `/ai1/session/message/stop-my?sessionId=` + sessionId,
+      silent: true
+    })
     // 与同会话之前的停止请求合并等待，结束后才允许发送
     const settled = Promise.all([pendingStops.get(sessionId), promise.catch(() => {})])
     pendingStops.set(sessionId, settled)

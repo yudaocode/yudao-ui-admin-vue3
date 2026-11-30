@@ -932,6 +932,7 @@ export const AiSessionStreamEventEnum = {
   PART: 'part', // 完整片段
   REFS: 'refs', // 引用（知识库、联网搜索）
   USAGE: 'usage', // Token 用量
+  COMPACTION: 'compaction', // 上下文压缩：开始、结束
   PING: 'ping', // 心跳
   DONE: 'done', // 生成结束
   ERROR: 'error' // 生成失败
@@ -952,7 +953,8 @@ export const AiToolCallStatusEnum = {
  */
 export const AiSessionMessageRoleEnum = {
   USER: 'user', // 用户
-  ASSISTANT: 'assistant' // 助手
+  ASSISTANT: 'assistant', // 助手
+  SUMMARY: 'summary' // 上下文摘要：按折叠卡展示
 } as const
 
 /**
@@ -961,7 +963,16 @@ export const AiSessionMessageRoleEnum = {
 export const AiSessionMessagePartTypeEnum = {
   TEXT: 'text', // 正文
   REASONING: 'reasoning', // 思考
-  TOOL: 'tool' // 工具调用
+  TOOL: 'tool', // 工具调用
+  COMPACTION: 'compaction' // 上下文压缩，仅上下文摘要消息使用，界面不展示
+} as const
+
+/**
+ * AI 会话流上下文压缩事件状态的枚举
+ */
+export const AiSessionCompactionStatusEnum = {
+  STARTED: 'started', // 开始
+  FINISHED: 'finished' // 结束：摘要成功落库时带 summaryMessageId
 } as const
 
 /**
