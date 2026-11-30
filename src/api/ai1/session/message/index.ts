@@ -16,6 +16,30 @@ export interface SessionMessageToolCall {
   endTime?: number // 结束时间
   ask?: SessionMessageAsk // 提问，仅 ask_question 有
   todos?: SessionMessageTodo[] // 计划清单快照，仅 todo_write 有
+  subAgent?: SessionMessageSubAgent // 子会话，仅 call_agent 有
+}
+
+/** call_agent 的子会话：状态与 Token 在读取消息列表时补齐 */
+export interface SessionMessageSubAgent {
+  sessionId: number // 子会话编号
+  messageId: number // 子会话的助手消息编号
+  agentId?: number // 子 Agent 编号
+  agentName?: string // 子 Agent 名称
+  background?: boolean // 是否后台执行
+  status?: number // 子会话助手消息的状态：0 生成中；1 完成；2 失败；3 已停止
+  totalTokens?: number // 子会话消耗的 Token 数
+}
+
+/** 后台子 Agent 的结束通知 */
+export interface SessionMessageNotice {
+  sessionId: number // 子会话编号
+  messageId: number // 子会话的助手消息编号
+  toolCallId?: string // 发起 call_agent 的工具调用编号
+  agentId?: number // 子 Agent 编号
+  agentName?: string // 子 Agent 名称
+  description?: string // 任务描述
+  status?: number // 子会话助手消息的终态
+  text?: string // 返回给模型的结果
 }
 
 /** ask_question 的选项 */
@@ -63,6 +87,7 @@ export interface SessionMessagePart {
   text?: string // 文本内容（text / reasoning）
   toolCall?: SessionMessageToolCall // 工具调用（tool）
   compaction?: Record<string, any> // 上下文压缩记录（compaction），仅上下文摘要消息有，界面不展示
+  notice?: SessionMessageNotice // 后台子 Agent 的结束通知（notice）
 }
 
 /** 会话消息附件：非登记文件、签名失败或管理端查看时 url 为空 */

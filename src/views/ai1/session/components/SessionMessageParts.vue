@@ -1,4 +1,4 @@
-<!-- AI 会话助手消息的片段渲染：text / reasoning / tool；思考、工具为次要信息，正文为主 -->
+<!-- AI 会话助手消息的片段渲染：text / reasoning / tool / notice；思考、工具为次要信息，正文为主 -->
 <template>
   <div class="session-parts min-w-0 flex flex-col gap-4px">
     <template v-for="part in parts" :key="part.id">
@@ -21,6 +21,18 @@
       <template v-else-if="part.type === AiSessionMessagePartTypeEnum.TOOL && part.toolCall?.todos">
         <SessionMessageTodo v-if="part === latestTodoPart" :todos="part.toolCall.todos" />
       </template>
+      <!-- 子 Agent：call_agent 的调用、后台子 Agent 的结束通知 -->
+      <SessionMessageSubAgent
+        v-else-if="
+          part.type === AiSessionMessagePartTypeEnum.TOOL &&
+          part.toolCall?.name === AI_SUB_AGENT_TOOL_NAME
+        "
+        :tool-call="part.toolCall"
+      />
+      <SessionMessageSubAgent
+        v-else-if="part.type === AiSessionMessagePartTypeEnum.NOTICE && part.notice"
+        :notice="part.notice"
+      />
       <!-- 工具调用 -->
       <SessionMessageTool
         v-else-if="part.type === AiSessionMessagePartTypeEnum.TOOL && part.toolCall"
@@ -43,9 +55,10 @@ import type {
   SessionMessageAskAnswer,
   SessionMessagePart
 } from '@/api/ai1/session/message'
-import { AiSessionMessagePartTypeEnum } from '@/views/ai1/utils/constants'
+import { AI_SUB_AGENT_TOOL_NAME, AiSessionMessagePartTypeEnum } from '@/views/ai1/utils/constants'
 import SessionMessageAsk from './SessionMessageAsk.vue'
 import SessionMessageReasoning from './SessionMessageReasoning.vue'
+import SessionMessageSubAgent from './SessionMessageSubAgent.vue'
 import SessionMessageTodo from './SessionMessageTodo.vue'
 import SessionMessageTool from './SessionMessageTool.vue'
 

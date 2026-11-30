@@ -1,10 +1,15 @@
 /**
  * AI 会话：会话页消息类型，消息正文、网页来源用的工具方法
  */
-import { AiSessionMessagePartTypeEnum, AiSessionMessageRoleEnum } from '@/views/ai1/utils/constants'
+import {
+  AiSessionMessagePartTypeEnum,
+  AiSessionMessageRoleEnum,
+  AiSessionMessageStatusEnum
+} from '@/views/ai1/utils/constants'
 import type {
   SessionMessage,
   SessionMessageAsk,
+  SessionMessageSubAgent,
   SessionMessageWebPage
 } from '@/api/ai1/session/message'
 
@@ -35,6 +40,24 @@ export const getSessionMessageAsk = (
   message: Pick<SessionMessage, 'parts'>
 ): SessionMessageAsk | undefined =>
   (message.parts || []).find((part) => part.toolCall?.ask)?.toolCall?.ask
+
+/** 获得会话消息中 call_agent 的子会话 */
+export const getSessionSubAgents = (
+  message: Pick<SessionMessage, 'parts'>
+): SessionMessageSubAgent[] =>
+  (message.parts || [])
+    .map((part) => part.toolCall?.subAgent)
+    .filter((subAgent): subAgent is SessionMessageSubAgent => !!subAgent)
+
+/** 是否有仍在运行的后台子 Agent：状态在读取消息列表时补齐，流式接收期间没有状态时按运行中处理 */
+export const hasRunningBackgroundSubAgent = (messages: Pick<SessionMessage, 'parts'>[]): boolean =>
+  messages.some((message) =>
+    getSessionSubAgents(message).some(
+      (subAgent) =>
+        subAgent.background &&
+        (subAgent.status == null || subAgent.status === AiSessionMessageStatusEnum.GENERATING)
+    )
+  )
 
 /** 获得会话消息去重后的网页：按非空链接去重，保留首次出现的；没有链接但有标题或摘要的结果逐条保留 */
 export const getSessionWebPages = (pages?: SessionMessageWebPage[]) => {

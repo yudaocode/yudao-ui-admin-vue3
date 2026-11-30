@@ -218,6 +218,32 @@
           </el-select>
         </div>
       </el-form-item>
+      <el-form-item label="子 Agent" prop="subAgentIds">
+        <div class="w-1/1 flex items-center gap-12px">
+          <el-switch
+            v-model="formData.subAgentEnabled"
+            aria-label="启用子 Agent"
+            class="flex-shrink-0"
+          />
+          <el-select
+            v-model="formData.subAgentIds"
+            multiple
+            clearable
+            filterable
+            :disabled="!formData.subAgentEnabled"
+            aria-label="关联子 Agent"
+            placeholder="请选择可委派任务的 Agent"
+            class="min-w-0 flex-1"
+          >
+            <el-option
+              v-for="item in subAgentList"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id!"
+            />
+          </el-select>
+        </div>
+      </el-form-item>
       <el-row>
         <el-col :span="12">
           <el-form-item label="联网搜索" prop="webSearchEnabled">
@@ -284,7 +310,9 @@ const createFormData = (): Partial<Agent> => ({
   knowledgeEnabled: false,
   knowledgeBaseIds: [],
   webSearchEnabled: false,
-  memoryEnabled: false
+  memoryEnabled: false,
+  subAgentEnabled: false,
+  subAgentIds: []
 })
 const formData = ref<Partial<Agent>>(createFormData())
 const formRules = reactive({
@@ -314,6 +342,9 @@ const formRef = ref() // 表单 Ref
 const skillList = ref<ResourceItem[]>([]) // SKILL
 const mcpList = ref<ResourceItem[]>([]) // MCP
 const knowledgeList = ref<ResourceItem[]>([]) // 知识库
+const agentList = ref<ResourceItem[]>([]) // 子 Agent 候选
+// TODO @AI：agentselect 是不是可以噢？简化下！
+const subAgentList = computed(() => agentList.value.filter((item) => item.id !== formData.value.id)) // 不能选择自己
 
 /** 打开弹窗；draft 为智能创建生成的草稿，仅新增时回填，保存前可继续修改 */
 const open = async (type: string, id?: number, draft?: AgentDraft) => {
@@ -328,10 +359,12 @@ const open = async (type: string, id?: number, draft?: AgentDraft) => {
   formLoading.value = true
   try {
     // 获得下拉数据：当前用户可用的（本人的，或已公开且启用的）
-    ;[skillList.value, mcpList.value, knowledgeList.value] = await Promise.all([
+    // TODO @AI：这些是不是都应该抽 select 组件噢。
+    ;[skillList.value, mcpList.value, knowledgeList.value, agentList.value] = await Promise.all([
       SkillApi.getSkillSimpleList(),
       McpApi.getMcpSimpleList(),
-      KnowledgeApi.getKnowledgeSimpleList()
+      KnowledgeApi.getKnowledgeSimpleList(),
+      AgentApi.getAgentSimpleList()
     ])
     // 修改时，设置数据
     if (id) {

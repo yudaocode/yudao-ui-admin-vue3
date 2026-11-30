@@ -282,6 +282,8 @@ import { getReasoningLevels, resolveReasoningLevel } from '@/views/ai1/utils/rea
 import {
   getSessionMessageAsk,
   getSessionMessageText,
+  getSessionSubAgents,
+  hasRunningBackgroundSubAgent,
   isSessionSummaryMessage
 } from '@/views/ai1/utils/session'
 import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
@@ -630,6 +632,80 @@ const hasInterruptedMessage = () =>
       item.interrupted
   )
 
+// ==================== 后台子 Agent ====================
+
+const BACKGROUND_POLL_INTERVAL_MS = 3000 // 后台子 Agent 运行中时回读消息列表的间隔，单位：毫秒
+const BACKGROUND_POLL_GRACE_COUNT = 2 // 后台子 Agent 全部结束后再回读的次数：等待服务端自动续轮的回复
+let backgroundPollTimer: ReturnType<typeof setTimeout> | undefined // 回读的定时器
+let backgroundPollGrace = 0 // 剩余的收尾回读次数
+
+/** 安排回读：有运行中的后台子 Agent 时定时回读消息列表；接收中、加载中、页面失活时不回读 */
+// TODO @AI：为什么要轮训？？？
+const scheduleBackgroundPoll = () => {
+  clearBackgroundPoll()
+  if (!activeSessionId.value || !pageActive || streaming.value || messageLoading.value) {
+    return
+  }
+  if (hasRunningBackgroundSubAgent(messageList.value)) {
+    backgroundPollGrace = BACKGROUND_POLL_GRACE_COUNT
+  } else if (backgroundPollGrace > 0) {
+    backgroundPollGrace--
+  } else {
+    return
+  }
+  backgroundPollTimer = setTimeout(pollBackgroundSubAgents, BACKGROUND_POLL_INTERVAL_MS)
+}
+
+/** 回读消息列表：刷新后台子 Agent 的状态；发现服务端自动续轮的回复（生成中的助手消息）时续传 */
+// TODO @AI：方法内注释；
+const pollBackgroundSubAgents = async () => {
+  backgroundPollTimer = undefined
+  const sessionId = activeSessionId.value
+  if (!sessionId || !pageActive || streaming.value || messageLoading.value) {
+    return
+  }
+  const list = await SessionMessageApi.getSessionMessageMyList(sessionId).catch(() => undefined)
+  if (
+    sessionId !== activeSessionId.value ||
+    !pageActive ||
+    streaming.value ||
+    messageLoading.value
+  ) {
+    return
+  }
+  if (list) {
+    messageList.value = list
+    // 从 messageList 取（响应式代理），续传的增量才会更新到页面
+    const generatingMessage = findLatestGeneratingMessage()
+    if (generatingMessage) {
+      // 续传结束后，由 streaming 的变化再次安排回读
+      resumeMessage(generatingMessage).catch(() => {})
+      return
+    }
+  }
+  scheduleBackgroundPoll()
+}
+
+/** 获得最新的生成中的助手消息：服务端自动续轮的回复排在最后 */
+const findLatestGeneratingMessage = () =>
+  messageList.value
+    .slice()
+    .reverse()
+    .find(
+      (item) =>
+        item.role === AiSessionMessageRoleEnum.ASSISTANT &&
+        item.status === AiSessionMessageStatusEnum.GENERATING &&
+        item.id > 0
+    )
+
+/** 清除回读的定时器 */
+const clearBackgroundPoll = () => {
+  if (backgroundPollTimer) {
+    clearTimeout(backgroundPollTimer)
+    backgroundPollTimer = undefined
+  }
+}
+
 // ==================== 来源栏 ====================
 
 const sourceTarget = shallowRef<AiSessionMessageItem>() // 来源栏查看的消息
@@ -788,9 +864,11 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
     if (!isCurrentStream(controller)) {
       return
     }
-    if (generatingMessage.status === AiSessionMessageStatusEnum.GENERATING) {
+    // 它已结束时，回读可能带回服务端自动续轮、仍在生成的回复，同样等它结束
+    const latestGenerating = findLatestGeneratingMessage()
+    if (latestGenerating) {
       message.warning('上一条回复仍在生成，请等它结束或停止后再发送')
-      resumeMessage(generatingMessage).catch(() => {})
+      resumeMessage(latestGenerating).catch(() => {})
       return
     }
   }
@@ -1124,6 +1202,10 @@ const runStream = async (
     // 仍是当前这一轮时才复位
     current = isCurrentStream(controller)
     if (current) {
+      // 本轮启动过后台子 Agent：结束后再回读几次，等服务端自动续轮的回复
+      if (getSessionSubAgents(assistantMessage).some((subAgent) => subAgent.background)) {
+        backgroundPollGrace = BACKGROUND_POLL_GRACE_COUNT
+      }
       resetStop()
       assistantMessage.compacting = false
       compacting.value = false
@@ -1135,6 +1217,19 @@ const runStream = async (
   if ((state.finished || confirmed) && current) {
     await scrollToBottom()
     await getSessionList()
+  }
+  // 终态回读带回了服务端自动续轮、仍在生成的回复（本轮结束前就已创建）：接着续传
+  if (
+    confirmed &&
+    current &&
+    pageActive &&
+    !streaming.value &&
+    assistantMessage.sessionId === activeSessionId.value
+  ) {
+    const generatingMessage = findLatestGeneratingMessage()
+    if (generatingMessage && generatingMessage !== assistantMessage) {
+      resumeMessage(generatingMessage).catch(() => {})
+    }
   }
 }
 
@@ -1305,7 +1400,29 @@ const reconcileMessage = async (
   const errorMessage =
     saved.status === AiSessionMessageStatusEnum.FAILED ? assistantMessage.errorMessage : undefined
   Object.assign(assistantMessage, saved, { interrupted: false, errorMessage })
+  // 已终态：服务端自动续轮的回复可能在本轮结束前就已创建（甚至已结束），一并接上
+  mergeFollowingMessages(assistantMessage, list)
   return true
+}
+
+/** 把列表中排在助手回复之后、本地还没有的消息接到列表末尾：只看当前会话、且该助手消息仍在列表中 */
+const mergeFollowingMessages = (
+  assistantMessage: AiSessionMessageItem,
+  list?: SessionMessage[]
+) => {
+  // TODO @AI：方法内注释；
+  const start = list?.findIndex((item) => item.id === assistantMessage.id) ?? -1
+  if (
+    !list ||
+    start < 0 ||
+    assistantMessage.sessionId !== activeSessionId.value ||
+    !messageList.value.some((item) => item === assistantMessage)
+  ) {
+    return
+  }
+  // TODO @AI：方法内注释；
+  const ids = new Set(messageList.value.map((item) => item.id))
+  messageList.value.push(...list.slice(start + 1).filter((item) => !ids.has(item.id)))
 }
 
 /** 停止接收：切换会话、离开页面时使用，服务端继续生成 */
@@ -1461,7 +1578,9 @@ onActivated(() => {
     (messageList.value.length === 0 || hasInterruptedMessage())
   ) {
     getSessionMessageList()
+    return
   }
+  scheduleBackgroundPoll()
 })
 
 // ==================== 首页明确打开 ====================
@@ -1544,15 +1663,25 @@ watch(activeSessionId, (_, oldValue) => {
   }
 })
 
+/** 切换会话、接收结束、加载完成时重新安排回读 */
+watch([activeSessionId, streaming, messageLoading], ([sessionId], [oldSessionId]) => {
+  if (sessionId !== oldSessionId) {
+    backgroundPollGrace = 0
+  }
+  scheduleBackgroundPoll()
+})
+
 /** 切换标签页：只断开接收，不终止生成 */
 onDeactivated(() => {
   pageActive = false
+  clearBackgroundPoll()
   stopStream()
 })
 
 /** 离开页面 */
 onBeforeUnmount(() => {
   pageActive = false
+  clearBackgroundPoll()
   stopStream()
   removeOpenGuard()
   cachedViewKeys.delete(viewKey)

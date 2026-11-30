@@ -973,8 +973,14 @@ export const AiSessionMessagePartTypeEnum = {
   TEXT: 'text', // 正文
   REASONING: 'reasoning', // 思考
   TOOL: 'tool', // 工具调用
-  COMPACTION: 'compaction' // 上下文压缩，仅上下文摘要消息使用，界面不展示
+  COMPACTION: 'compaction', // 上下文压缩，仅上下文摘要消息使用，界面不展示
+  NOTICE: 'notice' // 后台子 Agent 的结束通知
 } as const
+
+/**
+ * AI 子 Agent 的工具名，与后端 AiSubAgentToolProvider 一致
+ */
+export const AI_SUB_AGENT_TOOL_NAME = 'call_agent'
 
 /**
  * AI 会话流上下文压缩事件状态的枚举
