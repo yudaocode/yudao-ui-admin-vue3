@@ -266,6 +266,28 @@ const remainingRouter: AppRouteRecordRaw[] = [
     }
   },
   {
+    path: '/report/aj/word/designer',
+    component: () => import('@/views/report/ajreport/word/designer/index.vue'),
+    name: 'ReportAjWordDesigner',
+    meta: {
+      hidden: true,
+      title: 'Word 报表设计器',
+      noTagsView: true,
+      noCache: true
+    }
+  },
+  {
+    path: '/report/aj/word/viewer',
+    component: () => import('@/views/report/ajreport/word/viewer/index.vue'),
+    name: 'ReportAjWordViewer',
+    meta: {
+      hidden: true,
+      title: 'Word 报表预览',
+      noTagsView: true,
+      noCache: true
+    }
+  },
+  {
     path: '/report/aj/share-link/:shareCode',
     component: () => import('@/views/report/ajreport/share/link/index.vue'),
     name: 'ReportAjShareLink',

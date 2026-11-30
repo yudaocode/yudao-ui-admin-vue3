@@ -22,7 +22,7 @@ const accessClient = axios.create({
 
 /** 分享信息：只有渲染入口需要的最少字段 */
 export interface AjShareAccessInfoVO {
-  reportType: string // 报表类型：screen 大屏；excel Excel 报表
+  reportType: string // 报表类型：screen 大屏；excel Excel 报表；word Word 报表
   reportName: string
   passwordRequired: boolean // 是否需要分享码
 }
@@ -160,15 +160,9 @@ export const previewShareExcel = async (shareToken: string, data: AjExcelPreview
   })
 }
 
-// 导出 Excel 报表（匿名）：返回文件流；失败时后端返回 JSON 而不是文件流，按统一返回解析出错误
-export const exportShareExcel = async (shareToken: string, data: AjExcelExportReqVO) => {
-  const response = await request({
-    method: 'POST',
-    url: '/report/aj/share-access/excel-export',
-    data,
-    responseType: 'blob',
-    headers: withToken(shareToken)
-  })
+/** 取文件流（匿名）：失败时后端返回 JSON 而不是文件流，按统一返回解析出错误 */
+const receiveFile = async (option: AxiosRequestConfig) => {
+  const response = await request({ ...option, responseType: 'blob' })
   const blob = response.data as Blob
   if (!blob.type.includes('application/json')) {
     return blob
@@ -181,4 +175,68 @@ export const exportShareExcel = async (shareToken: string, data: AjExcelExportRe
   }
   unwrap(body)
   throw new AjShareAccessApiError('NO_RESPONSE', '分享链接已失效或访问出错')
+}
+
+// 导出 Excel 报表（匿名）：返回文件流
+export const exportShareExcel = async (shareToken: string, data: AjExcelExportReqVO) => {
+  return await receiveFile({
+    method: 'POST',
+    url: '/report/aj/share-access/excel-export',
+    data,
+    headers: withToken(shareToken)
+  })
+}
+
+// ========== Word（凭访问令牌） ==========
+
+/** 匿名 Word 报表（同后端 AjShareWordRespVO）：不含模板原文、查询参数、数据集编码、编号、版本号；content 只在预览时返回 */
+export interface AjShareWordVO {
+  reportName?: string
+  reportType?: string
+  content?: string // 填好数据的 Univer 文档快照的 JSON 字符串
+  setParam?: string // 本次实际使用的查询参数；后端返回时查询表单才显示
+}
+
+/** 匿名 Word 预览、导出、打印请求：只接受查询参数，报表与数据范围以库里保存的为准 */
+export interface AjShareWordReqVO {
+  setParam?: string
+}
+
+// 获得 Word 报表（匿名）：只有报表名称、类型；还没保存过内容时返回空
+export const getShareWord = async (shareToken: string) => {
+  return await send<AjShareWordVO | null>({
+    method: 'GET',
+    url: '/report/aj/share-access/word',
+    headers: withToken(shareToken)
+  })
+}
+
+// 预览 Word 报表（匿名）：返回服务端填好数据的文档
+export const previewShareWord = async (shareToken: string, data: AjShareWordReqVO) => {
+  return await send<AjShareWordVO>({
+    method: 'POST',
+    url: '/report/aj/share-access/word-preview',
+    data,
+    headers: withToken(shareToken)
+  })
+}
+
+// 导出 Word 报表（匿名）：服务端重新取数生成 docx，返回文件流
+export const exportShareWord = async (shareToken: string, data: AjShareWordReqVO) => {
+  return await receiveFile({
+    method: 'POST',
+    url: '/report/aj/share-access/word-export',
+    data,
+    headers: withToken(shareToken)
+  })
+}
+
+// 打印 Word 报表（匿名）：服务端重新取数生成 PDF，返回文件流
+export const printShareWord = async (shareToken: string, data: AjShareWordReqVO) => {
+  return await receiveFile({
+    method: 'POST',
+    url: '/report/aj/share-access/word-print',
+    data,
+    headers: withToken(shareToken)
+  })
 }
