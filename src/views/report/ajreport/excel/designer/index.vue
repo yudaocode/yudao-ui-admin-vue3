@@ -5,7 +5,8 @@
  * @Last Modified time: 2021-3-13 11:04:24
  *
  * Excel 报表设计器（移植自 AJ-Report excelreport/designer）。
- * Luckysheet 运行在 LuckysheetFrame 的同源 iframe 里，本页面只通过它暴露的方法操作表格。
+ * 表格引擎是 Univer（上游跟进 AF.24，原为 Luckysheet），本页面只通过 UniverSheet 暴露的方法操作表格；
+ * 报表内容是 Univer 工作簿快照，单元格的扩展属性在单元格 custom 里，查看设置在工作簿 custom 里。
  !-->
 <template>
   <div
@@ -92,8 +93,13 @@
             </el-button>
           </el-tooltip>
           <el-tooltip effect="dark" content="导入xlsx" placement="bottom-start">
-            <el-button link @click="fileInputRef?.click()">
+            <el-button link :loading="importing" @click="fileInputRef?.click()">
               <Icon icon="ep:upload" />
+            </el-button>
+          </el-tooltip>
+          <el-tooltip effect="dark" content="插入图表（先选中数据区域）" placement="bottom-start">
+            <el-button link @click="insertChart">
+              <Icon icon="ep:histogram" />
             </el-button>
           </el-tooltip>
           <input
@@ -103,9 +109,19 @@
             accept=".xlsx"
             @change="uploadExcel"
           />
+          <!-- 报表管理里的报表名称（只读）：名称在报表管理里修改 -->
+          <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{
+            reportName
+          }}</span>
         </div>
-        <div class="absolute inset-x-0 bottom-0 top-45px">
-          <LuckysheetFrame ref="frameRef" />
+        <!-- 字段从左侧拖到单元格上：落点由表格给出（drop 事件） -->
+        <div class="absolute inset-x-0 bottom-0 top-45px" @dragover.prevent>
+          <UniverSheet
+            ref="frameRef"
+            @selection="handleSelection"
+            @drop="handleDrop"
+            @chart-click="selectChart"
+          />
         </div>
       </div>
 
@@ -113,7 +129,7 @@
       <div
         class="box-border w-230px flex-[0_0_230px] overflow-y-auto rounded-4px border-l border-l-[#e8eaec] border-l-solid p-20px text-14px"
       >
-        <el-tabs model-value="first">
+        <el-tabs v-model="activeTab">
           <el-tab-pane label="基础配置" name="first">
             <el-form :model="cellForm" label-width="70px">
               <el-form-item label="坐标">
@@ -181,6 +197,15 @@
               </template>
             </el-form>
           </el-tab-pane>
+          <!-- 图表设置：点击表格里的图表后显示 -->
+          <el-tab-pane v-if="currentChart" label="图表" name="chart">
+            <ChartPanel
+              :options="currentChart.chartOptions"
+              @change="updateCurrentChart"
+              @use-selection="useSelectionAsChartRange"
+              @remove="removeCurrentChart"
+            />
+          </el-tab-pane>
         </el-tabs>
       </div>
 
@@ -222,10 +247,18 @@ import { checkPermi } from '@/utils/permission'
 import * as DataSetApi from '@/api/report/ajreport/dataset'
 import * as ExcelApi from '@/api/report/ajreport/excel'
 import { AJ_PERMISSION } from '../../utils/constants'
-import LuckysheetFrame from '../components/LuckysheetFrame.vue'
-import { getViewConfig, VIEW_CONFIG_KEY } from '../components/viewConfig'
+import {
+  createChartOptions,
+  newChartId,
+  rangeText,
+  refreshChartOptions
+} from '../components/excelChart'
+import UniverSheet from '../components/UniverSheet.vue'
+import type { AjExcelChart, UniverCellInfo } from '../components/univerRuntime'
+import { getViewConfig, parseSnapshot, setViewConfig } from '../components/viewConfig'
 
 const ViewConfigDialog = defineAsyncComponent(() => import('./ViewConfigDialog.vue'))
+const ChartPanel = defineAsyncComponent(() => import('./ChartPanel.vue'))
 
 defineOptions({ name: 'AjExcelDesigner' })
 
@@ -236,13 +269,16 @@ const message = useMessage()
 const hasDesignPermission = checkPermi([AJ_PERMISSION.EXCEL.design])
 const reportCode = route.query.reportCode as string | undefined
 
-const frameRef = ref<InstanceType<typeof LuckysheetFrame>>()
+const frameRef = ref<InstanceType<typeof UniverSheet>>()
 const fileInputRef = ref<HTMLInputElement>()
 const saving = ref(false)
+const importing = ref(false)
+const reportName = ref('') // 报表管理里的报表名称，显示在工具栏
+const activeTab = ref('first') // 右侧面板当前的页签：first 单元格、chart 图表
+// 当前选中的图表（点击表格里的图表选中）；没有选中时不显示图表页签
+const currentChart = ref<AjExcelChart | null>(null)
 // 已保存内容的版本号：首次保存为空，保存时带回做乐观锁，保存成功后更新为返回的新版本号
 let excelVersion: number | null = null
-// 报表管理里的报表名称：显示为表格信息栏的标题（只读）。保存只提交工作表，标题不随表格保存，名称在报表管理里修改
-let reportName = ''
 
 const dataSetOptions = ref<DataSetApi.AjDataSetSimpleVO[]>([]) // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false) // 数据集选择弹窗
@@ -252,7 +288,7 @@ type BoundDataSet = DataSetApi.AjDataSetByCodeVO & { unavailable?: boolean }
 const dataSet = ref<BoundDataSet[]>([]) // 已加入的数据集，含字段与参数
 let savedSetParam: Record<string, any> = {} // 库里保存的查询参数：不可选的数据集保存时原样带回
 const activeNames = ref<string[]>([])
-// 查看设置：打开时从工作簿 JSON 取出（不交给 Luckysheet），保存时写回第一个工作表；没有设置时不写，同旧报表
+// 查看设置：打开时从工作簿快照的 custom 取出，保存时写回；没有设置时不写，同旧报表
 const viewConfig = ref<ExcelApi.AjExcelViewConfig>({})
 const viewConfigVisible = ref(false)
 const viewConfigLoaded = ref(false) // 首次打开时才渲染（加载）弹窗组件，之后关闭时保留
@@ -274,7 +310,10 @@ const cellForm = reactive({
   hideIf: '' // 隐藏行条件
 })
 
-/** 导入 xlsx：转换成 Luckysheet 数据后重建表格 */
+/**
+ * 导入 xlsx：文件交给服务端用 POI 解析成工作簿快照（不落库），载入表格替换当前内容；用户点保存才写库。
+ * 查看设置、已加入的数据集保持不变
+ */
 const uploadExcel = async (evt: Event) => {
   const input = evt.target as HTMLInputElement
   const file = input.files?.[0]
@@ -284,21 +323,23 @@ const uploadExcel = async (evt: Event) => {
   }
   // 清空 input，同一个文件可以再次选择
   input.value = ''
-  if (file.name.split('.').pop() !== 'xlsx') {
+  if (file.name.split('.').pop()?.toLowerCase() !== 'xlsx') {
     message.error('现在只支持上传xlsx文件')
     return
   }
+  importing.value = true
   try {
-    const { exportJson } = await frameRef.value!.transformExcelToLucky(file)
-    if (!exportJson.sheets?.length) {
+    const snapshot = parseSnapshot(await ExcelApi.importExcel(file))
+    if (!snapshot?.sheetOrder?.length) {
       message.error('读取 Excel 文件内容失败，目前不支持 xls 文件')
       return
     }
-    await frameRef.value!.destroy()
-    await createSheet(exportJson.sheets)
+    await createSheet(snapshot)
   } catch (error: any) {
-    // 如果抛出任何错误，则处理错误
-    message.error(error?.message ? error.message : String(error))
+    // 接口错误宿主已提示；解析返回内容等本地错误在此提示
+    if (error instanceof Error && !(error as any).isAxiosError) message.error(error.message)
+  } finally {
+    importing.value = false
   }
 }
 
@@ -326,24 +367,18 @@ const design = async () => {
     return
   }
   excelVersion = data?.version ?? null
-  reportName = data?.reportName ?? ''
-  let sheetData: any[] = [{}]
-  if (data?.content) {
-    try {
-      sheetData = JSON.parse(data.content)
-    } catch {
-      message.error('报表内容格式不正确，无法加载')
-      return
-    }
+  reportName.value = data?.reportName ?? ''
+  // 还没有保存过内容时为空，表格新建一个空工作簿
+  let snapshot: Record<string, any> | null
+  try {
+    snapshot = parseSnapshot(data?.content)
+  } catch {
+    // 内容不是工作簿快照：不创建表格，避免误保存覆盖
+    message.error('报表内容格式不正确，无法加载')
+    return
   }
-  viewConfig.value = getViewConfig(sheetData) ?? {}
-  await createSheet(
-    sheetData.map((sheet) => {
-      const copy = { ...sheet, name: sheet.name || 'Sheet1' }
-      delete copy[VIEW_CONFIG_KEY]
-      return copy
-    })
-  )
+  viewConfig.value = getViewConfig(snapshot) ?? {}
+  await createSheet(snapshot)
   savedSetParam = parseSetParam(data?.setParam)
   for (const code of data?.setCodes ?? []) {
     // 可选（开启）的数据集加载字段与参数；不在可选列表或加载失败的，保留绑定、标为不可选，不加载字段
@@ -371,47 +406,41 @@ const addUnavailableDataSet = (code: string) => {
   activeNames.value = [...activeNames.value, code]
 }
 
-/** 初始化表格：信息栏标题显示报表名称（导入 xlsx 后同样），只读 */
-const createSheet = async (data: any[]) => {
-  const options = {
-    title: reportName, // 设定表格名称
-    lang: 'zh', // 设定表格语言
-    plugins: ['chart'],
-    data,
-    hook: {
-      workbookCreateAfter: () => {
-        frameRef.value?.setTitleReadonly()
-      },
-      // 字段从父页面拖进 iframe 里的单元格：Luckysheet 在 iframe 内自己的 #luckysheet-cell-main 上监听
-      // dragover/drop，原生拖拽可以跨同源 iframe，所以仍由它触发 cellDragStop，不需要宿主重算落点
-      cellDragStop: (_cell: any, position: { r: number; c: number }) => {
-        if (!draggableFieldLabel) return
-        frameRef.value?.setCellValue(position.r, position.c, draggableFieldLabel)
-      },
-      // 单元格点击事件
-      cellMousedown: (cell: any, position: { r: number; c: number }) => {
-        cellForm.coordinate = position.r + ',' + position.c
-        cellForm.r = position.r
-        cellForm.c = position.c
-        cellForm.value = cell == null ? '' : cell.v
-        cellForm.autoIsShow = true
-        // 静态数据（不含 #{ 占位符）的单元格才可自动扩展
-        cellForm.auto = cell != null && !String(cell.v ?? '').includes('#{') && cell.auto == '1'
-        // 动态单元格的扩展方式
-        cellForm.dynamic = cell != null && String(cell.v ?? '').includes('#{')
-        cellForm.merged = cell?.mc != null
-        cellForm.expand = cell?.expand === 'h' ? 'h' : 'v'
-        cellForm.group = cell?.group == '1'
-        cellForm.hideIf = cell?.hideIf ?? ''
-      }
-    }
-  }
+/** 初始化表格（导入 xlsx 后同样）：重建时取消图表的选中 */
+const createSheet = async (snapshot: Record<string, any> | null) => {
+  currentChart.value = null
+  activeTab.value = 'first'
   try {
-    await frameRef.value!.create(options)
+    await frameRef.value!.create(snapshot, { mode: 'edit' })
   } catch (error) {
-    // 加载失败时 LuckysheetFrame 已在组件内给出提示
+    // 加载失败时 UniverSheet 已在组件内给出提示
     console.error(error)
   }
+}
+
+/** 选区变化：右侧显示当前单元格的值与扩展属性（在单元格的 custom 里） */
+const handleSelection = (cell: UniverCellInfo) => {
+  const text = String(cell.value ?? '')
+  cellForm.coordinate = cell.row + ',' + cell.column
+  cellForm.r = cell.row
+  cellForm.c = cell.column
+  cellForm.value = cell.formula || text
+  cellForm.autoIsShow = true
+  // 静态数据（不含 #{ 占位符）的单元格才可自动扩展
+  cellForm.auto = !text.includes('#{') && cell.custom.auto == '1'
+  // 动态单元格的扩展方式
+  cellForm.dynamic = text.includes('#{')
+  cellForm.merged = cell.merged
+  cellForm.expand = cell.custom.expand === 'h' ? 'h' : 'v'
+  cellForm.group = cell.custom.group == '1'
+  cellForm.hideIf = cell.custom.hideIf ?? ''
+  if (activeTab.value !== 'chart') activeTab.value = 'first'
+}
+
+/** 字段拖放到单元格上：写入占位符 */
+const handleDrop = (cell: { row: number; column: number }) => {
+  if (!draggableFieldLabel) return
+  frameRef.value?.setCellValue(cell.row, cell.column, draggableFieldLabel)
 }
 
 /** 开始拖拽字段：记下要写进单元格的占位符 */
@@ -436,7 +465,7 @@ const loadDataSetOptions = async () => {
   }
 }
 
-/** 保存：表格内容以 celldata 为准，连同数据集编码、参数默认值和版本号提交 */
+/** 保存：提交工作簿快照，连同数据集编码、参数默认值和版本号 */
 const save = async () => {
   if (!reportCode) {
     message.error('缺少报表编码 reportCode')
@@ -444,23 +473,20 @@ const save = async () => {
   }
   saving.value = true
   try {
-    const sheets = await frameRef.value!.getAllSheets()
+    // 先提交正在编辑的单元格（同在单元格里按回车）：点保存时输入框还开着的话，不提交取到的是修改前的值
+    await frameRef.value!.endEditing()
+    // 图表里的单元格数据按表格当前的内容刷新后再取快照
+    syncChartData()
+    const snapshot = frameRef.value!.getSnapshot()
     // 合并的动态单元格后端只支持纵向扩展、不分组：先合并后设置、或设置后再合并的，不允许保存
-    const unsupported = findMergedLayoutCell(sheets)
+    const unsupported = findMergedLayoutCell(snapshot)
     if (unsupported) {
       message.warning(
         `${unsupported} 是合并的动态单元格，只支持纵向扩展、不分组，请改为纵向、关闭分组或取消合并后再保存`
       )
       return
     }
-    // 清空data数据，以celldata数据为主
-    sheets.forEach((sheet) => {
-      sheet.data = []
-      delete sheet[VIEW_CONFIG_KEY]
-    })
-    if (Object.keys(viewConfig.value).length && sheets.length) {
-      sheets[0][VIEW_CONFIG_KEY] = viewConfig.value
-    }
+    setViewConfig(snapshot, viewConfig.value)
     const setParams: Record<string, Record<string, any>> = {}
     for (const item of dataSet.value) {
       if (item.unavailable) {
@@ -481,7 +507,7 @@ const save = async () => {
       reportCode,
       setCodes: dataSet.value.map((item) => item.code),
       setParam: JSON.stringify(setParams),
-      content: JSON.stringify(sheets),
+      content: JSON.stringify(snapshot),
       version: excelVersion
     })
     message.success('保存成功')
@@ -493,22 +519,145 @@ const save = async () => {
   }
 }
 
-/** 找出设置了横向扩展或分组的合并动态单元格，返回「工作表 单元格」，没有时返回 undefined */
-const findMergedLayoutCell = (sheets: any[]): string | undefined => {
-  for (const sheet of sheets) {
-    for (const item of sheet.celldata ?? []) {
-      const v = item?.v
-      if (v?.mc == null || !String(v.v ?? '').includes('#{')) continue
-      if (v.expand === 'h' || v.group == '1') {
-        let column = ''
-        for (let c = Number(item.c); c >= 0; c = Math.floor(c / 26) - 1) {
-          column = String.fromCharCode(65 + (c % 26)) + column
+/**
+ * 找出设置了横向扩展或分组的合并动态单元格，返回「工作表 单元格」，没有时返回 undefined。
+ * 合并区域里的每一格都查：左上角之外被盖住的格也可能留有内容（如导入、迁移来的模板），同旧设计器对带合并信息的单元格逐个检查
+ */
+const findMergedLayoutCell = (snapshot: Record<string, any>): string | undefined => {
+  for (const sheetId of snapshot.sheetOrder ?? []) {
+    const sheet = snapshot.sheets?.[sheetId]
+    for (const merge of sheet?.mergeData ?? []) {
+      // 只看有内容的行、列，整行整列的合并也不会逐格空转
+      for (const r of Object.keys(sheet.cellData ?? {})) {
+        if (Number(r) < merge.startRow || Number(r) > merge.endRow) continue
+        for (const c of Object.keys(sheet.cellData[r] ?? {})) {
+          if (Number(c) < merge.startColumn || Number(c) > merge.endColumn) continue
+          const cell = sheet.cellData[r][c]
+          if (!cell || !String(cell.v ?? '').includes('#{')) continue
+          if (cell.custom?.expand === 'h' || cell.custom?.group == '1') {
+            return `工作表「${sheet.name}」的 ${rangeText({ row: [Number(r), Number(r)], column: [Number(c), Number(c)] })}`
+          }
         }
-        return `工作表「${sheet.name}」的 ${column}${Number(item.r) + 1}`
       }
     }
   }
   return undefined
+}
+
+// ========== 图表（上游跟进 AF.24：原图表插件的插入、设置换引擎后重做，图表设置的结构不变） ==========
+
+/** 数据区域各单元格的值与显示文本，作为图表的 chartData */
+const readChartData = (sheetId: string, range: { row: number[]; column: number[] }) =>
+  frameRef.value!.getRangeValues(sheetId, {
+    row: [range.row[0], range.row[1]],
+    column: [range.column[0], range.column[1]]
+  })
+
+/** 插入图表：以当前选区为数据区域，默认折线图，放在选区右侧 */
+const insertChart = () => {
+  const selection = frameRef.value?.getSelectionRange()
+  if (!selection) {
+    message.warning('请先在表格里选中图表的数据区域')
+    return
+  }
+  const id = newChartId()
+  const range = { row: selection.row, column: selection.column }
+  const chart: AjExcelChart = {
+    chart_id: id,
+    sheetIndex: selection.sheetId,
+    needRangeShow: false,
+    chartOptions: createChartOptions(
+      id,
+      'echarts|line|default',
+      readChartData(selection.sheetId, range),
+      [range],
+      rangeText(range)
+    )
+  }
+  // 位置：数据区域右边隔一列，按默认列宽行高估算；之后可以在表格里拖动、缩放
+  const box = {
+    left: (selection.column[1] + 2) * 74,
+    top: Math.max(selection.row[0], 1) * 20,
+    width: 400,
+    height: 250
+  }
+  if (!frameRef.value!.addChart(chart, box)) {
+    message.error('插入图表失败')
+    return
+  }
+  currentChart.value = chart
+  activeTab.value = 'chart'
+}
+
+/** 点击表格里的图表：右侧显示它的设置 */
+const selectChart = (chartId: string) => {
+  const found = frameRef.value?.listCharts().find((item) => item.id === chartId)
+  if (!found) return
+  currentChart.value = found.chart
+  activeTab.value = 'chart'
+}
+
+/** 图表设置有修改：写回表格里的图表 */
+const updateCurrentChart = (chartOptions: Record<string, any>) => {
+  if (!currentChart.value) return
+  const chart = { ...currentChart.value, chartOptions }
+  if (frameRef.value?.updateChart(chart.chart_id, chart)) {
+    currentChart.value = chart
+  }
+}
+
+/** 把当前选区设为当前图表的数据区域，标题行列重新识别 */
+const useSelectionAsChartRange = () => {
+  const selection = frameRef.value?.getSelectionRange()
+  if (!currentChart.value || !selection) {
+    message.warning('请先在表格里选中数据区域')
+    return
+  }
+  // 图表的数据区域只能在图表所在的工作表里（同旧设计器；数据区域只记行列，预览、导出都按图表所在的工作表取数）：
+  // 选区在别的工作表时明确拒绝，图表不变
+  const chartId = currentChart.value.chart_id
+  const chartSheetId = frameRef.value?.listCharts().find((item) => item.id === chartId)?.sheetId
+  if (chartSheetId !== selection.sheetId) {
+    message.warning(
+      '图表的数据区域只能选图表所在工作表里的单元格，请切回图表所在的工作表选好区域后再点「取当前选区」'
+    )
+    return
+  }
+  const range = { row: selection.row, column: selection.column }
+  updateCurrentChart(
+    refreshChartOptions(
+      {
+        ...currentChart.value.chartOptions,
+        chartData: readChartData(selection.sheetId, range),
+        rangeArray: [range],
+        rangeTxt: rangeText(range)
+      },
+      true
+    )
+  )
+}
+
+const removeCurrentChart = () => {
+  if (!currentChart.value) return
+  frameRef.value?.removeChart(currentChart.value.chart_id)
+  currentChart.value = null
+  activeTab.value = 'first'
+}
+
+/** 各图表的 chartData 按数据区域当前的单元格内容刷新（保存前调用），图表随之重画 */
+const syncChartData = () => {
+  for (const item of frameRef.value?.listCharts() ?? []) {
+    const range = item.chart.chartOptions?.rangeArray?.[0]
+    if (!range?.row || !range?.column) continue
+    const chartData = readChartData(item.sheetId, range)
+    if (JSON.stringify(chartData) === JSON.stringify(item.chart.chartOptions.chartData)) continue
+    const chart = {
+      ...item.chart,
+      chartOptions: refreshChartOptions({ ...item.chart.chartOptions, chartData })
+    }
+    frameRef.value!.updateChart(item.id, chart)
+    if (currentChart.value?.chart_id === item.id) currentChart.value = chart
+  }
 }
 
 /** 预览：新窗口打开查看器 */
@@ -557,22 +706,22 @@ const openViewConfig = () => {
 
 /** 切换当前单元格的自动扩展 */
 const handleAutoChange = (auto: string | number | boolean) => {
-  frameRef.value?.setCellValue(cellForm.r, cellForm.c, { auto: auto ? '1' : '0' })
+  frameRef.value?.setCellCustom(cellForm.r, cellForm.c, { auto: auto ? '1' : '0' })
 }
 
 /** 切换当前动态单元格的扩展方向 */
 const handleExpandChange = (expand: string | number | boolean | undefined) => {
-  frameRef.value?.setCellValue(cellForm.r, cellForm.c, { expand: expand === 'h' ? 'h' : 'v' })
+  frameRef.value?.setCellCustom(cellForm.r, cellForm.c, { expand: expand === 'h' ? 'h' : 'v' })
 }
 
 /** 切换当前动态单元格的分组 */
 const handleGroupChange = (group: string | number | boolean) => {
-  frameRef.value?.setCellValue(cellForm.r, cellForm.c, { group: group ? '1' : '0' })
+  frameRef.value?.setCellCustom(cellForm.r, cellForm.c, { group: group ? '1' : '0' })
 }
 
-/** 修改当前动态单元格的隐藏行条件 */
+/** 修改当前动态单元格的隐藏行条件；清空时去掉该属性 */
 const handleHideIfChange = (hideIf: string) => {
-  frameRef.value?.setCellValue(cellForm.r, cellForm.c, { hideIf: hideIf.trim() })
+  frameRef.value?.setCellCustom(cellForm.r, cellForm.c, { hideIf: hideIf.trim() })
 }
 
 onMounted(async () => {

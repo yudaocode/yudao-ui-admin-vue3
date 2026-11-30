@@ -175,7 +175,8 @@ export const toAjDashboardFitQuery = (mode: unknown): string | undefined =>
 /** Excel 报表导出类型，取值同源 ExportTypeEnum */
 export const AJ_EXCEL_EXPORT_TYPE = {
   EXCEL: 'gaea_template_excel',
-  PDF: 'gaea_template_pdf'
+  PDF: 'gaea_template_pdf',
+  WORD: 'gaea_template_word' // 芋道新增：导出 Word（docx），源没有，取值沿用 gaea_template_ 前缀
 } as const
 
 /** Excel 查看设置：查询参数的控件类型（上游跟进 UP-F01） */

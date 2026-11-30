@@ -46,6 +46,16 @@
         >
           <Icon icon="ep:document" class="mr-4px" />导出pdf
         </el-button>
+        <!-- 导出 Word：服务端把第一个工作表写成可编辑的 docx 表格，取数、权限同导出 Excel、PDF -->
+        <el-button
+          v-if="canExport"
+          class="mr-16px !text-[#444]"
+          link
+          :loading="exporting"
+          @click="handleExport(AJ_EXCEL_EXPORT_TYPE.WORD)"
+        >
+          <Icon icon="ep:tickets" class="mr-4px" />导出word
+        </el-button>
         <!-- 打印：按查看设置的 A4 纸张方向生成 PDF（与导出 PDF 同一份），在浏览器打印预览里打印（上游跟进 UP-F03） -->
         <el-button
           v-if="canExport"
@@ -129,7 +139,7 @@
           </el-form>
         </div>
         <div class="relative min-w-0 flex-auto">
-          <LuckysheetFrame ref="frameRef" />
+          <UniverSheet ref="frameRef" />
         </div>
       </div>
     </template>
@@ -142,10 +152,13 @@ import { checkPermi } from '@/utils/permission'
 import * as ExcelApi from '@/api/report/ajreport/excel'
 import * as ShareAccessApi from '@/api/report/ajreport/share/access'
 import { AJ_EXCEL_EXPORT_TYPE, AJ_EXCEL_PARAM_TYPE, AJ_PERMISSION } from '../../utils/constants'
-import LuckysheetFrame from '../components/LuckysheetFrame.vue'
-import { getUsedSize, getViewConfig } from '../components/viewConfig'
+import UniverSheet from '../components/UniverSheet.vue'
+import { getViewConfig, parseSnapshot, trimBlank } from '../components/viewConfig'
 
 defineOptions({ name: 'AjExcelViewer' })
+
+/** 导出 Word 的文件类型（docx） */
+const DOCX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 const props = defineProps({
   // 匿名分享令牌；传入后走匿名接口并跳过权限检查
@@ -179,7 +192,7 @@ interface ParamGroup {
 const route = useRoute()
 const message = useMessage()
 
-const frameRef = ref<InstanceType<typeof LuckysheetFrame>>()
+const frameRef = ref<InstanceType<typeof UniverSheet>>()
 const paramGroups = ref<ParamGroup[]>([]) // 查询表单
 const collapsed = ref(true) // 默认收起侧边栏
 const headersHidden = ref(false) // 查看设置隐藏了行号列标：表格左上角没有行头可让，侧边栏开关放到工具栏
@@ -214,13 +227,9 @@ const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promi
   }
 }
 
-/** 切换侧边栏显示/隐藏 */
+/** 切换侧边栏显示/隐藏；表格随容器大小自动调整 */
 const toggleSidebar = () => {
   collapsed.value = !collapsed.value
-  // 在状态变化后重新调整表格大小
-  setTimeout(() => {
-    frameRef.value?.resize().catch(() => {})
-  }, 300)
 }
 
 /** 查询：按表单里的参数重新预览 */
@@ -301,6 +310,15 @@ const renderForm = (viewConfig?: ExcelApi.AjExcelViewConfig) => {
   }))
 }
 
+/** 解析报表内容里的查看设置；内容为空或不是快照时没有设置 */
+const parseViewConfig = (content?: string) => {
+  try {
+    return getViewConfig(parseSnapshot(content))
+  } catch {
+    return undefined
+  }
+}
+
 /** 解析 JSON 对象文本；不是对象或解析失败时返回 fallback */
 const parseJson = <T,>(text: string | undefined, fallback: T): T => {
   try {
@@ -335,7 +353,7 @@ const loadTemplate = async (mergeUrl: boolean) => {
     setParamObject = urlSetParam
     setParamText = JSON.stringify(urlSetParam)
   }
-  renderForm(getViewConfig(parseJson<any[]>(detail.content, [])))
+  renderForm(parseViewConfig(detail.content))
   return true
 }
 
@@ -372,10 +390,16 @@ const preview = async () => {
   if (!data) return false
   // 渲染查询表单：setParamObject 保留原值
   setParamObject = data.setParam ? JSON.parse(data.setParam) : {}
-  const sheets = data.content ? JSON.parse(data.content) : [{}]
-  const viewConfig = getViewConfig(sheets)
+  let snapshot: Record<string, any> | null
+  try {
+    snapshot = parseSnapshot(data.content)
+  } catch {
+    message.error('报表内容格式不正确，无法显示')
+    return false
+  }
+  const viewConfig = getViewConfig(snapshot)
   renderForm(viewConfig)
-  await createSheet(sheets, viewConfig)
+  await createSheet(snapshot, viewConfig)
   return true
 }
 
@@ -391,16 +415,21 @@ const fetchExportFile = async (exportType: string) => {
     : await ExcelApi.exportExcel(data)
 }
 
-/** 导出 Excel 或 PDF */
+/** 导出 Excel、PDF 或 Word */
 const handleExport = async (exportType: string) => {
   const isPdf = exportType === AJ_EXCEL_EXPORT_TYPE.PDF
+  const isWord = exportType === AJ_EXCEL_EXPORT_TYPE.WORD
   const fileName =
-    (currentReportCode.value || props.fileName || 'report') + (isPdf ? '.pdf' : '.xlsx')
+    (currentReportCode.value || props.fileName || 'report') +
+    (isPdf ? '.pdf' : isWord ? '.docx' : '.xlsx')
   exporting.value = true
   try {
     const blob = await fetchExportFile(exportType)
     if (isPdf) {
       download.pdf(blob, fileName)
+    } else if (isWord) {
+      // download.word 的类型是 .doc 的 application/msword，docx 用自己的类型
+      download.file(blob, fileName, DOCX_MIME_TYPE)
     } else {
       download.excel(blob, fileName)
     }
@@ -454,36 +483,22 @@ const handlePrint = async () => {
 }
 
 /**
- * 初始化表格（只读：不显示工具栏、信息栏、公式栏，不可编辑）
+ * 初始化表格（只读：不显示工具栏、公式栏，不可编辑；公式格显示服务端算好的值，浏览器里不重算）
  *
  * 查看设置（上游跟进 UP-F04）：hideHeaders 隐藏行号列标；hideBlank 把每个工作表收到有内容的行列（含只有样式的空白单元格、
- * 合并、边框、图片），只影响查看，导出仍是完整工作簿；都没有设置时同旧报表
+ * 合并、图片、图表），只影响查看，导出仍是完整工作簿；都没有设置时同旧报表。
+ * 图表按后端展开后的数据画、只读（上游 IB74GZ），见 UniverSheet
  */
-const createSheet = async (sheetData: any[], viewConfig?: ExcelApi.AjExcelViewConfig) => {
-  const data = viewConfig?.hideBlank
-    ? sheetData.map((sheet) => ({ ...sheet, ...getUsedSize(sheet) }))
-    : sheetData
-  const options = {
-    title: '', // 设定表格名称
-    lang: 'zh', // 设定表格语言
-    plugins: ['chart'],
-    showtoolbar: false,
-    showinfobar: false,
-    sheetFormulaBar: false,
-    allowEdit: false,
-    enableAddRow: false,
-    enableAddBackTop: false,
-    ...(viewConfig?.hideHeaders ? { rowHeaderWidth: 0, columnHeaderHeight: 0 } : {}),
-    data
-  }
+const createSheet = async (
+  snapshot: Record<string, any> | null,
+  viewConfig?: ExcelApi.AjExcelViewConfig
+) => {
+  const data = snapshot && viewConfig?.hideBlank ? trimBlank(snapshot) : snapshot
   try {
-    // 重新查询时先销毁旧表格再创建
-    await frameRef.value!.destroy()
-    await frameRef.value!.create(options)
-    // 图表按展开后的数据重画、只读（上游 IB74GZ）；图表插件异步加载，不阻塞查询
-    frameRef.value!.syncViewerCharts().catch((error: unknown) => console.warn(error))
+    // 重新查询时先销毁旧表格再创建（create 内部处理）
+    await frameRef.value!.create(data, { mode: 'view', hideHeaders: !!viewConfig?.hideHeaders })
   } catch (error) {
-    // 加载失败时 LuckysheetFrame 已在组件内给出提示
+    // 加载失败时 UniverSheet 已在组件内给出提示
     console.error(error)
   }
 }

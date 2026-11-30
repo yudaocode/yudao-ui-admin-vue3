@@ -9,7 +9,7 @@ export interface AjExcelVO {
   reportType?: string
   setCodes?: string[] // 数据集编码
   setParam?: string // 数据集查询参数，JSON 字符串：{ 数据集编码: { 参数名: 值 } }
-  content?: string // Luckysheet 工作表 JSON 字符串
+  content?: string // Univer 工作簿快照的 JSON 字符串：详情是模板，预览是展开数据后的结果
   total?: number
   version?: number // 版本号：设计器保存时带回；匿名分享不返回
   createTime?: Date
@@ -27,8 +27,8 @@ export interface AjExcelParamConfig {
 }
 
 /**
- * Excel 专属的查看设置：设计器保存在工作簿 JSON 第一个工作表的 ajViewConfig 键，随 content 往返，
- * 管理端预览、匿名分享、导出都读同一份（同后端 AjLuckysheetConstants#KEY_VIEW_CONFIG）；没有该键时与旧报表行为一致
+ * Excel 专属的查看设置：设计器保存在工作簿快照 custom 的 ajViewConfig 键，随 content 往返，
+ * 管理端预览、匿名分享、导出都读同一份（同后端 AjUniverSnapshotUtil#KEY_CUSTOM_VIEW_CONFIG）；没有该键时与旧报表行为一致
  */
 export interface AjExcelViewConfig {
   params?: Record<string, Record<string, AjExcelParamConfig>> // { 数据集编码: { 参数名: 设置 } }
@@ -42,7 +42,7 @@ export interface AjExcelSaveReqVO {
   reportCode: string
   setCodes: string[] // 数据集编码：非空白、首尾无空格、不含 |，拼接后 ≤ 255 字符
   setParam: string // JSON 字符串
-  content: string // Luckysheet 工作表 JSON 字符串
+  content: string // Univer 工作簿快照的 JSON 字符串
   version?: number | null // 版本号：首次保存为空，之后带回详情或上次保存返回的版本号
 }
 
@@ -83,7 +83,20 @@ export const previewExcel = async (data: AjExcelPreviewReqVO) => {
   })
 }
 
-// 导出：返回文件流（Excel 或 PDF）
+// 导入 xlsx：服务端读取文件，转成 Univer 工作簿快照的 JSON 字符串返回；只做转换，不保存
+export const importExcel = async (file: File) => {
+  const data = new FormData()
+  data.append('file', file)
+  // upload 返回的是整个响应体 { code, data, msg }，快照在 data 里
+  const res = await request.upload<{ data: string }>({
+    url: '/report/aj/excel/import',
+    data,
+    timeout: AJ_DATA_REQUEST_TIMEOUT
+  })
+  return res.data
+}
+
+// 导出：返回文件流（Excel、PDF 或 Word）
 export const exportExcel = async (data: AjExcelExportReqVO) => {
   return (await request.postOriginal({
     url: '/report/aj/excel/export',

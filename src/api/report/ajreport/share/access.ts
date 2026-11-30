@@ -33,7 +33,7 @@ export interface AjShareExcelVO {
   reportCode: string
   setCodes?: string[] // 数据集编码
   setParam?: string // 数据集查询参数，JSON 字符串：{ 数据集编码: { 参数名: 值 } }
-  content?: string // Luckysheet 工作表 JSON 字符串
+  content?: string // Univer 工作簿快照的 JSON 字符串
   reportType?: string
   total?: number
 }
