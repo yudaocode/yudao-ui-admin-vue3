@@ -74,8 +74,32 @@
             <span>{{ item.title }}</span>
           </div>
         </div>
+        <div class="palette-title flex items-center">
+          <el-button
+            link
+            type="primary"
+            data-testid="aj-print-dataset-manage"
+            :disabled="!ready"
+            @click="openDataSetDialog"
+          >
+            <Icon icon="ep:coin" class="mr-4px" /> 数据集管理
+          </el-button>
+          <el-button
+            link
+            type="primary"
+            class="ml-8px"
+            data-testid="aj-print-dataset-try"
+            :disabled="!ready || !setCode || dataSetLoading"
+            @click="openTryDialog"
+          >
+            试查
+          </el-button>
+        </div>
+        <div class="palette-empty" data-testid="aj-print-dataset-current">
+          {{ setCode ? dataSetLabel(setCode) : '不关联：数据由业务传入（可选关联一个）' }}
+        </div>
         <div class="palette-title">
-          字段（拖入画布生成绑定的文本）
+          字段（单击或拖入画布，生成绑定的元素或明细表格）
           <el-button link type="primary" class="ml-4px" @click="openSampleDialog">编辑样例 JSON</el-button>
         </div>
         <el-collapse v-model="fieldGroupsOpen">
@@ -126,11 +150,108 @@
         <el-button type="primary" @click="applySample">应 用</el-button>
       </template>
     </Dialog>
+    <!-- 数据集管理（同 Word、PDF 的弹窗）：本版单选一个，点「确定」才应用到设计器，点「保存」才写库 -->
+    <el-dialog v-model="dataSetVisible" title="数据集管理" width="640px">
+      <div class="mb-8px flex items-center gap-6px text-13px">
+        <span>关联：</span>
+        <el-tag
+          v-if="dataSetDraft"
+          :type="dataSetOptions.some((item) => item.code === dataSetDraft) ? 'primary' : 'info'"
+          data-testid="aj-print-dataset-draft"
+        >
+          {{ dataSetLabel(dataSetDraft) }}
+        </el-tag>
+        <span v-else class="text-12px text-[var(--el-text-color-secondary)]">
+          不关联：数据由业务传入
+        </span>
+        <el-button
+          v-if="dataSetDraft"
+          link
+          type="danger"
+          data-testid="aj-print-dataset-unbind"
+          @click="dataSetDraft = ''"
+        >
+          解除关联
+        </el-button>
+      </div>
+      <el-table
+        :data="dataSetOptions"
+        class="w-full"
+        max-height="50vh"
+        data-testid="aj-print-dataset-table"
+        @row-click="(row: DataSetApi.AjDataSetSimpleVO) => (dataSetDraft = row.code)"
+      >
+        <el-table-column width="55">
+          <template #default="{ row }">
+            <el-radio
+              v-model="dataSetDraft"
+              :value="row.code"
+              :aria-label="row.code"
+              :data-testid="`aj-print-dataset-radio-${row.code}`"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column label="数据集名称" width="140" prop="name" />
+        <el-table-column prop="description" label="数据集描述" width="180" />
+        <el-table-column prop="code" label="数据集编码" show-overflow-tooltip />
+      </el-table>
+      <template #footer>
+        <el-button data-testid="aj-print-dataset-cancel" @click="dataSetVisible = false">
+          取 消
+        </el-button>
+        <el-button type="primary" data-testid="aj-print-dataset-confirm" @click="applyDataSet">
+          确定
+        </el-button>
+      </template>
+    </el-dialog>
+    <Dialog v-model="tryVisible" :title="`试查数据集：${dataSetTitle}`" width="760px">
+      <div class="aj-print-designer__sample-tip">
+        {{
+          isSavedDataSet
+            ? '按已保存的关联取数，同预览、打印。'
+            : '当前选择尚未保存：用数据集的测试预览取数，需要数据集查询及新增或修改权限，参数值作为示例值。'
+        }}
+        结果只用于列出字段，不保存。
+      </div>
+      <el-form v-if="tryParams.length" label-width="110px" @submit.prevent>
+        <el-form-item
+          v-for="param in tryParams"
+          :key="param.name"
+          :label="param.name"
+          :required="param.required"
+        >
+          <el-input v-model="param.value" :placeholder="param.description || ''" />
+        </el-form-item>
+      </el-form>
+      <div class="mb-8px flex items-center gap-8px">
+        <el-button type="primary" :loading="tryLoading" @click="handleTry">查询</el-button>
+        <span v-if="tryRows" class="text-12px text-[var(--el-text-color-secondary)]">
+          共 {{ tryRows.length }} 行{{ tryRows.length > 20 ? '，下表只列前 20 行' : '' }}
+        </span>
+      </div>
+      <el-table
+        v-if="tryRows && tryRows.length"
+        :data="tryRows.slice(0, 20)"
+        max-height="320px"
+        border
+      >
+        <el-table-column
+          v-for="column in tryColumns"
+          :key="column"
+          :prop="column"
+          :label="column"
+          min-width="120"
+          show-overflow-tooltip
+        />
+      </el-table>
+      <el-empty v-else-if="tryRows" description="查询结果为空" :image-size="60" />
+    </Dialog>
   </div>
 </template>
 
 <script lang="ts" setup>
 import * as PrintApi from '@/api/report/ajreport/print'
+import * as DataSetApi from '@/api/report/ajreport/dataset'
 import { checkPermi } from '@/utils/permission'
 import PropertyPanel from './PropertyPanel.vue'
 import {
@@ -147,15 +268,21 @@ import {
   parsePrintSample,
   type PrintSampleData
 } from '../runtime/printSample'
+import { PRINT_DATA_SET_ROWS_FIELD, collectPrintDataSetFields } from '../runtime/printDataSet'
 
 /**
  * 打印模板设计器：需要模板设计权限（隐藏路由不挂权限，进入后先用宿主的 checkPermi 校验，没有权限不取详情、不加载画布）。
  * 取到模板后才创建宿主 iframe、加载运行时（部署配置，未配置时拒绝加载）。
- * 导入 JSON 只在浏览器解析并替换画布，点「保存」才入库；保存带版本号，冲突时提示刷新
+ * 导入 JSON 只在浏览器解析并替换画布，点「保存」才入库；保存带版本号，冲突时提示刷新。
+ * 可选关联一个数据集（同 Word、PDF：可选列表只有开启的，已关联但停用的保留），字段来自数据集结果样例与试查结果；
+ * 试查已保存的关联走模板取数接口，未保存的新选择走数据集测试预览（沿用数据集的权限）
  */
 defineOptions({ name: 'ReportAjPrintDesigner' })
 
 const DESIGN_PERMISSION = 'report:aj:print:design'
+/** 未保存的数据集试查走数据集测试预览：要能读取定义（查询），并能测试预览（新增或修改） */
+const DATA_SET_QUERY_PERMISSION = 'report:aj:data-set:query'
+const DATA_SET_TEST_PERMISSIONS = ['report:aj:data-set:create', 'report:aj:data-set:update']
 
 const route = useRoute()
 const router = useRouter()
@@ -192,7 +319,7 @@ const sample = ref<PrintSampleData>({})
 const sampleFields = computed(() => collectPrintSampleFields(sample.value))
 const sampleDialogVisible = ref(false)
 const sampleDraft = ref('{}')
-const fieldGroupsOpen = ref<string[]>(['sample'])
+const fieldGroupsOpen = ref<string[]>(['dataSet', 'sample'])
 
 /** 打开样例弹窗 */
 const openSampleDialog = () => {
@@ -211,9 +338,179 @@ const applySample = () => {
   }
 }
 
-/** 字段分组：明细数组（表格）在前，其余字段按 a.b 路径 */
-const fieldGroups = computed<FieldGroup[]>(() => [
-  {
+// ========== 数据集 ==========
+
+const dataSetOptions = ref<DataSetApi.AjDataSetSimpleVO[]>([]) // 可选的数据集（仅开启的）
+const setCode = ref('') // 当前选择的数据集编码，空为不关联
+const dataSetMeta = ref<DataSetApi.AjDataSetByCodeVO | null>(null) // 字段、查询参数
+const dataSetLoading = ref(false)
+const tryVisible = ref(false)
+const tryLoading = ref(false)
+const tryParams = ref<{ name: string; value: string; description?: string; required?: boolean }[]>([])
+const tryRows = ref<Record<string, any>[] | null>(null) // 试查结果；null 为还没试查
+let dataSetSeq = 0 // 切换数据集时丢弃上一次还没返回的请求
+
+/** 已保存、但不在可选列表里的关联（停用或不可选）：不重新选择就保留，保存时原样带回 */
+const unavailableSetCode = computed(() => {
+  const saved = template.value?.setCode
+  return saved && !dataSetOptions.value.some((item) => item.code === saved) ? saved : ''
+})
+/** 当前选择与库里保存的关联一致：试查走模板取数接口 */
+const isSavedDataSet = computed(() => !!setCode.value && setCode.value === template.value?.setCode)
+const dataSetTitle = computed(() =>
+  dataSetMeta.value ? `${dataSetMeta.value.name}（${setCode.value}）` : setCode.value
+)
+const dataSetFields = computed(() =>
+  setCode.value
+    ? collectPrintDataSetFields(dataSetMeta.value?.sampleFields, tryRows.value)
+    : collectPrintSampleFields(undefined)
+)
+
+/** 加载可选的数据集 */
+const loadDataSetOptions = async () => {
+  try {
+    dataSetOptions.value = (await DataSetApi.getSimpleDataSetList()) || []
+  } catch {
+    dataSetOptions.value = []
+  }
+}
+
+/**
+ * 加载数据集的字段与参数：已保存的关联按模板读取（停用的也能读到），新选择按编码读取；失败时为空，不影响保存
+ */
+const loadDataSetMeta = async () => {
+  const seq = ++dataSetSeq
+  dataSetMeta.value = null
+  tryRows.value = null
+  // 清空选择时立即结束加载：上一次请求的 finally 因序号过期不会复位
+  if (!setCode.value) {
+    dataSetLoading.value = false
+    return
+  }
+  dataSetLoading.value = true
+  try {
+    const result = isSavedDataSet.value
+      ? await PrintApi.getPrintDataSet(template.value!.id!)
+      : await DataSetApi.getDataSetByCode(setCode.value)
+    if (seq === dataSetSeq) dataSetMeta.value = result || null
+  } catch {
+    // 接口错误宿主已提示
+  } finally {
+    if (seq === dataSetSeq) dataSetLoading.value = false
+  }
+}
+
+/** 数据集的显示名：可选列表里的为「名称（编码）」，不在列表里的为已停用或不可选 */
+const dataSetLabel = (code: string) => {
+  const option = dataSetOptions.value.find((item) => item.code === code)
+  if (option) return `${option.name}（${code}）`
+  return code === unavailableSetCode.value ? `${code}（已停用或不可选，保存时保留关联）` : code
+}
+
+const dataSetVisible = ref(false) // 数据集管理弹窗
+const dataSetDraft = ref('') // 弹窗里的选择：点「确定」才应用，取消不改当前关联
+
+/** 打开数据集管理：从当前关联开始选 */
+const openDataSetDialog = () => {
+  dataSetDraft.value = setCode.value
+  dataSetVisible.value = true
+}
+
+/** 应用弹窗里的选择：有变化才标记未保存、重新加载字段，并展开数据集字段；画布里已绑定的字段保持不变 */
+const applyDataSet = () => {
+  dataSetVisible.value = false
+  if (dataSetDraft.value === setCode.value) return
+  setCode.value = dataSetDraft.value || ''
+  if (setCode.value && !fieldGroupsOpen.value.includes('dataSet'))
+    fieldGroupsOpen.value.push('dataSet')
+  markDirty()
+  loadDataSetMeta()
+}
+
+/** 打开试查：参数默认值为数据集的示例值 */
+const openTryDialog = () => {
+  tryParams.value = (dataSetMeta.value?.dataSetParams || []).map((param) => ({
+    name: param.name,
+    value: param.sampleValue ?? '',
+    description: param.description,
+    required: param.required
+  }))
+  tryVisible.value = true
+}
+
+/** 试查结果的列：前 20 行字段的并集 */
+const tryColumns = computed(() => {
+  const columns = new Set<string>()
+  for (const row of (tryRows.value || []).slice(0, 20)) Object.keys(row).forEach((key) => columns.add(key))
+  return [...columns]
+})
+
+/** 试查：已保存的关联按模板取数；未保存的新选择用数据集测试预览，沿用数据集的权限 */
+const handleTry = async () => {
+  if (!setCode.value || tryLoading.value) return
+  const values = Object.fromEntries(tryParams.value.map((param) => [param.name, param.value]))
+  const seq = dataSetSeq
+  tryLoading.value = true
+  try {
+    let rows: Record<string, any>[]
+    if (isSavedDataSet.value) {
+      rows = await PrintApi.getPrintData({
+        id: template.value!.id!,
+        setParam: JSON.stringify({ [setCode.value]: values })
+      })
+    } else {
+      if (!checkPermi([DATA_SET_QUERY_PERMISSION]) || !checkPermi(DATA_SET_TEST_PERMISSIONS)) {
+        message.warning('当前选择尚未保存：需要数据集查询及新增或修改权限才能试查，也可以先保存再试查')
+        return
+      }
+      const option = dataSetOptions.value.find((item) => item.code === setCode.value)
+      const detail = option ? await DataSetApi.getDataSet(option.id) : null
+      if (!detail) {
+        message.warning('数据集不存在或不可选，请重新选择')
+        return
+      }
+      const result = await DataSetApi.testDataSet({
+        id: detail.id,
+        type: detail.type,
+        sourceCode: detail.sourceCode,
+        query: detail.query,
+        params: (detail.params || []).map((param) => ({
+          ...param,
+          sampleValue: values[param.name] ?? param.sampleValue
+        })),
+        transforms: detail.transforms || []
+      })
+      rows = result?.list || []
+    }
+    if (seq === dataSetSeq) tryRows.value = rows || []
+  } finally {
+    tryLoading.value = false
+  }
+}
+
+/** 字段分组：数据集在前；明细数组（表格）在前，其余字段按 a.b 路径 */
+const fieldGroups = computed<FieldGroup[]>(() => {
+  const groups: FieldGroup[] = []
+  if (setCode.value) {
+    groups.push({
+      key: 'dataSet',
+      label: `数据集：${dataSetTitle.value}`,
+      empty: '数据集没有结果样例，点「试查」列出字段',
+      fields: dataSetFields.value.fields.length
+        ? [
+            ...Object.entries(dataSetFields.value.tables).map(([path]) => ({
+              label:
+                path === PRINT_DATA_SET_ROWS_FIELD
+                  ? `${path}（表格：数据集全部行）`
+                  : `${path}（表格：全部行）`,
+              value: path
+            })),
+            ...dataSetFields.value.fields
+          ]
+        : []
+    })
+  }
+  groups.push({
     key: 'sample',
     label: '样例数据',
     empty: '样例里没有可绑定的字段，点「编辑样例 JSON」',
@@ -224,24 +521,33 @@ const fieldGroups = computed<FieldGroup[]>(() => [
       })),
       ...sampleFields.value.fields
     ]
-  }
-])
+  })
+  return groups
+})
 
-/** 属性面板的字段下拉 */
-const fieldOptions = computed(() =>
-  fieldGroups.value.flatMap((group) => group.fields.map((field) => ({ ...field, label: `${field.label} · ${field.value}` })))
-)
+/** 属性面板的字段下拉：同一字段只列一次 */
+const fieldOptions = computed(() => {
+  const seen = new Set<string>()
+  return fieldGroups.value
+    .flatMap((group) => group.fields)
+    .filter((field) => !seen.has(field.value) && seen.add(field.value))
+    .map((field) => ({ ...field, label: `${field.label} · ${field.value}` }))
+})
 
-/** 表格列字段：选中表格绑定的样例明细数组的行内字段 */
+/** 明细表格的列：样例优先，其次数据集（两者都是无原型对象，按路径取不会命中原型属性） */
+const tableColumns = (path: string): string[] | undefined =>
+  sampleFields.value.tables[path] || dataSetFields.value.tables[path]
+
+/** 表格列字段：选中表格绑定的明细数组的行内字段 */
 const columnFieldOptions = computed(() => {
   const path = selection.value?.options.field
-  return (sampleFields.value.tables[path] || []).map((field) => ({ label: field, value: field }))
+  return (tableColumns(path) || []).map((field) => ({ label: field, value: field }))
 })
 
 /** 字段转画布元素 */
 const fieldPayload = (field: { label: string; value: string }) => {
   // 情况一：明细数组，生成表格，最多带 6 列
-  const setFields = sampleFields.value.tables[field.value]
+  const setFields = tableColumns(field.value)
   if (setFields) {
     const names = setFields.slice(0, 6)
     return {
@@ -315,6 +621,9 @@ const loadTemplate = async () => {
     }
     template.value = result
     version.value = result.version ?? 0
+    // 数据集：先取可选列表，再加载已保存关联的字段与参数（不阻塞画布）
+    setCode.value = result.setCode || ''
+    loadDataSetOptions().then(loadDataSetMeta)
     // 校验内容后再创建画布
     const content = validatePrintContent(JSON.parse(result.content || '{}'))
     const runtime = getConfiguredHiprintRuntime()
@@ -413,14 +722,19 @@ const handleSave = async () => {
   saving.value = true
   try {
     const current = template.value
+    // 数据集：空串解除关联
+    const savingSetCode = setCode.value || ''
     version.value = await PrintApi.updatePrint({
       id: current.id,
       code: current.code,
       name: current.name,
       content: JSON.stringify(content),
+      setCode: savingSetCode,
       remark: current.remark,
       version: version.value
     })
+    // 记下已保存的关联，之后试查走模板取数（选项编码取自数据集列表，与服务端保存的写法一致）
+    template.value = { ...current, setCode: savingSetCode || undefined }
     droppedKeys.value = []
     // 保存期间没有新修改，才清除未保存标记
     if (editSeq === savedSeq) {

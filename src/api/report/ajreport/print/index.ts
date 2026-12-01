@@ -1,11 +1,14 @@
 import request from '@/config/axios'
+import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
+import type { AjDataSetByCodeVO } from '../dataset'
 
-// AJ 打印模板 VO：模板只存版式与字段绑定，数据由调用方提供
+// AJ 打印模板 VO：模板存版式与字段绑定；数据由调用方提供，或按模板关联的数据集取数
 export interface AjPrintVO {
   id?: number // 编号
   code: string // 模板编码：同租户唯一，创建后不可改
   name: string // 模板名称
   content?: string // 模板内容 JSON：paper 纸张、template HiPrint 模板
+  setCode?: string // 关联的数据集编码；修改时不传沿用原关联，传空串解除关联
   remark?: string // 备注
   version?: number // 版本号（乐观锁）
   createTime?: Date // 创建时间
@@ -53,4 +56,21 @@ export const deletePrint = async (id: number) => {
 // 复制打印模板：新编码、新名称，返回新编号
 export const copyPrint = async (data: { id: number; code: string; name: string }) => {
   return await request.post<number>({ url: '/report/aj/print/copy', data })
+}
+
+// 获得模板关联的数据集（字段、查询参数）；未关联、数据集已删除时为空
+export const getPrintDataSet = async (id: number) => {
+  return await request.get<AjDataSetByCodeVO | null>({
+    url: '/report/aj/print/get-data-set',
+    params: { id }
+  })
+}
+
+// 按库里保存的模板关联的数据集取数：setParam 形如 { 数据集编码: { 参数名: 值 } }，只取关联数据集声明过的参数
+export const getPrintData = async (data: { id: number; setParam?: string }) => {
+  return await request.post<Record<string, any>[]>({
+    url: '/report/aj/print/data',
+    data,
+    timeout: AJ_DATA_REQUEST_TIMEOUT
+  })
 }

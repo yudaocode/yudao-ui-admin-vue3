@@ -57,24 +57,8 @@
         :formatter="dateFormatter"
         width="180"
       />
-      <el-table-column label="操作" align="center" fixed="right" width="290">
+      <el-table-column label="操作" align="center" fixed="right" width="150">
         <template #default="scope">
-          <el-button
-            link
-            type="primary"
-            @click="openPage(scope.row, 'designer')"
-            v-hasPermi="['report:aj:print:design']"
-          >
-            设计
-          </el-button>
-          <el-button
-            link
-            type="primary"
-            @click="openPage(scope.row, 'preview')"
-            v-hasPermi="['report:aj:print:query', 'report:aj:print:design']"
-          >
-            预览打印
-          </el-button>
           <el-button
             link
             type="primary"
@@ -83,22 +67,26 @@
           >
             编辑
           </el-button>
-          <el-button
-            link
-            type="primary"
-            @click="openCopy(scope.row)"
-            v-hasPermi="['report:aj:print:design']"
+          <el-dropdown
+            v-if="checkPermi(['report:aj:print:query', 'report:aj:print:design'])"
+            @command="(command) => handleCommand(command, scope.row)"
           >
-            复制
-          </el-button>
-          <el-button
-            link
-            type="danger"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['report:aj:print:design']"
-          >
-            删除
-          </el-button>
+            <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="preview">预览打印</el-dropdown-item>
+                <el-dropdown-item command="design" v-if="checkPermi(['report:aj:print:design'])">
+                  设计
+                </el-dropdown-item>
+                <el-dropdown-item command="copy" v-if="checkPermi(['report:aj:print:design'])">
+                  复制
+                </el-dropdown-item>
+                <el-dropdown-item command="delete" v-if="checkPermi(['report:aj:print:design'])">
+                  删除
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
@@ -117,6 +105,7 @@
 </template>
 
 <script lang="ts" setup>
+import { checkPermi } from '@/utils/permission'
 import { dateFormatter } from '@/utils/formatTime'
 import * as PrintApi from '@/api/report/ajreport/print'
 import PrintForm from './PrintForm.vue'
@@ -192,6 +181,24 @@ const handleDelete = async (row: PrintApi.AjPrintVO) => {
 const openPage = (row: PrintApi.AjPrintVO, page: 'designer' | 'preview') => {
   const route = router.resolve({ path: `/report/aj/print/${page}`, query: { id: row.id } })
   window.open(route.href, '_blank')
+}
+
+/** 更多操作：预览打印需 query 或 design 权限（同「更多」的显示条件，菜单不会为空），其余仅 design */
+const handleCommand = (command: string, row: PrintApi.AjPrintVO) => {
+  switch (command) {
+    case 'preview':
+      openPage(row, 'preview')
+      break
+    case 'design':
+      openPage(row, 'designer')
+      break
+    case 'copy':
+      openCopy(row)
+      break
+    case 'delete':
+      handleDelete(row)
+      break
+  }
 }
 
 /** 初始化 */
