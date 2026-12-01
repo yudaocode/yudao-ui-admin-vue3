@@ -36,13 +36,13 @@ export interface AjWordSelection {
 
 /** mountDocument 的选项 */
 export interface UniverDocMountOptions {
-  mode?: 'edit' | 'view'
-  onSelection?: (selection: AjWordSelection) => void
+  mode?: 'edit' | 'view' // edit 设计器；view 只读查看服务端填好数据的文档快照
+  onSelection?: (selection: AjWordSelection) => void // 光标、选区变化（设计器）
 }
 
 /** mountDocument 返回的句柄 */
 export interface UniverDocHandle {
-  save: () => Record<string, any>
+  save: () => Record<string, any> // 当前文档快照（设计器保存用）
   dispose: () => void
   insertText: (text: string) => boolean
   getActiveRow: () => AjWordActiveRow | null
@@ -66,6 +66,7 @@ export interface UniverDocsRuntime {
     snapshot: Record<string, any> | null,
     options?: UniverDocMountOptions
   ) => Promise<UniverDocHandle>
+  /** 浏览器编解码：查看器「浏览器处理」导出只编码当前预览快照；设计器用 decodeDocx 导入 */
   io: {
     encodeDocx: (snapshot: Record<string, any>) => Uint8Array<ArrayBuffer>
     decodeDocx: (

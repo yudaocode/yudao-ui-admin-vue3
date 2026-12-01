@@ -3,9 +3,15 @@
  * 文档引擎是 Univer docs + yudao-univer 的 docs 增强插件，本页面只通过 UniverDoc 暴露的方法操作文档；
  * 报表内容是 Univer 文档快照（IDocumentData），单值字段写成行内 #{数据集编码.字段}，明细行配置在快照的模板元数据里，
  * 由服务端按同一份合同取数、填数（AjWordSnapshotFiller）。浏览器不取数、不填数。
+ * 资源包清单里有 docs-workbench 入口（接口版本一致）时改用 yudao-univer 工作台（WorkbenchDesigner.vue），
+ * 地址带 designer=classic、或资源包没有该入口时仍用本页面（经典设计器），两者保存的内容相同。
+ * 预览由服务端按库里保存的内容填数后返回文档快照，导出 docx、打印 PDF 同样在查看器里完成；导入 docx 只转换不保存，返回不保留元素的 warnings。
+ * Word 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 没有）。
  !-->
 <template>
+  <WorkbenchDesigner v-if="designerMode === 'workbench'" />
   <div
+    v-else
     class="box-border h-100vh w-full flex overflow-hidden border border-[#d7dde4] border-solid bg-white"
   >
     <el-result
@@ -15,6 +21,8 @@
       title="无权限"
       :sub-title="`您没有 Word 报表的设计权限（${AJ_PERMISSION.WORD.design}），请联系管理员`"
     />
+    <!-- 读资源包清单、决定用哪个设计器 -->
+    <div v-else-if="designerMode === 'pending'" v-loading="true" class="wh-full"></div>
     <template v-else>
       <!-- 左侧：数据集及字段，字段拖进正文或双击插入到光标处 -->
       <div
@@ -238,6 +246,9 @@ import {
   type AjWordEmptyStrategy,
   type AjWordSelection
 } from '../components/univerDocs'
+import { checkWordWorkbench } from '../components/univerDocsWorkbench'
+
+const WorkbenchDesigner = defineAsyncComponent(() => import('./WorkbenchDesigner.vue'))
 
 defineOptions({ name: 'AjWordDesigner' })
 
@@ -251,6 +262,14 @@ const message = useMessage()
 const hasDesignPermission = checkPermi([AJ_PERMISSION.WORD.design])
 const reportCode = route.query.reportCode as string | undefined
 
+/**
+ * 用哪个设计器（打开时决定，切换时整页重新打开）：地址带 designer=classic 时用经典设计器；
+ * 否则读资源包清单，有接口版本一致的 docs-workbench 入口时用工作台，没有时用经典设计器
+ */
+const designerMode = ref<'pending' | 'workbench' | 'classic'>(
+  route.query.designer === 'classic' ? 'classic' : 'pending'
+)
+
 const docRef = ref<InstanceType<typeof UniverDoc>>()
 const fileInputRef = ref<HTMLInputElement>()
 const saving = ref(false)
@@ -259,7 +278,7 @@ const reportName = ref('') // 报表管理里的报表名称，显示在工具�
 const activeTab = ref('first') // 右侧面板当前的页签：first 基础配置、row 行设置
 // 报表编号：详情里取（还没保存过内容时也有），保存时带回，报表删除后同编码重建时旧设计器的保存被拒绝
 let reportId: number | null = null
-// 已保存内容的版本号：首次保存为空，保存时带回做乐观锁，保存成功后更新为返回的新版本号
+// 已保存内容的版本号：首次保存为空（详情里还没有保存过内容时不带 version），保存时带回做乐观锁，保存成功后更新为返回的新版本号
 let wordVersion: number | null = null
 // 文档是否已按库里的内容（或新建的空文档）加载：加载失败时不允许保存，避免误保存覆盖
 const loaded = ref(false)
@@ -436,6 +455,7 @@ const insertField = (setCode: string, field: string) => {
   }
 }
 
+/** 开始拖拽字段：记下要插入的占位符 */
 const onFieldDragStart = (setCode: string, field: string, evt: DragEvent) => {
   draggingToken = fieldToken(setCode, field)
   // 只放自定义类型：文档画布不认它，不会自己再插一次文字
@@ -443,10 +463,12 @@ const onFieldDragStart = (setCode: string, field: string, evt: DragEvent) => {
   if (evt.dataTransfer) evt.dataTransfer.effectAllowed = 'copy'
 }
 
+/** 结束拖拽：drop 先于 dragend，此时落点已处理完 */
 const onFieldDragEnd = () => {
   draggingToken = null
 }
 
+/** 拖拽经过文档：只接受本页拖出的字段 */
 const onDocDragOver = (evt: DragEvent) => {
   if (!draggingToken) return
   evt.preventDefault()
@@ -512,12 +534,14 @@ const applyRowLoop = () => {
 
 // ========== 导入 docx ==========
 
+/** 打开导入弹窗：按资源包清单决定是否提供浏览器处理，每次默认服务端 */
 const openImport = async () => {
   ioCapabilities.value = await getUniverIoCapabilities('docs')
   importMode.value = IO_MODE.SERVER
   importVisible.value = true
 }
 
+/** 关闭导入弹窗并打开文件选择框 */
 const chooseImportFile = () => {
   importVisible.value = false
   fileInputRef.value?.click()
@@ -689,6 +713,14 @@ const save = async () => {
 
 onMounted(async () => {
   if (!hasDesignPermission) return
+  if (designerMode.value === 'pending') {
+    const workbench = await checkWordWorkbench()
+    if (!workbench.available) console.info('[AjWordDesigner] 使用经典设计器：' + workbench.reason)
+    designerMode.value = workbench.available ? 'workbench' : 'classic'
+    if (designerMode.value === 'workbench') return
+    // 等经典设计器的文档容器渲染出来
+    await nextTick()
+  }
   await loadDataSetOptions()
   await design()
 })

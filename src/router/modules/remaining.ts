@@ -288,6 +288,28 @@ const remainingRouter: AppRouteRecordRaw[] = [
     }
   },
   {
+    path: '/report/aj/pdf/designer',
+    component: () => import('@/views/report/ajreport/pdf/designer/index.vue'),
+    name: 'ReportAjPdfDesigner',
+    meta: {
+      hidden: true,
+      title: 'PDF 套打设计器',
+      noTagsView: true,
+      noCache: true
+    }
+  },
+  {
+    path: '/report/aj/pdf/viewer',
+    component: () => import('@/views/report/ajreport/pdf/viewer/index.vue'),
+    name: 'ReportAjPdfViewer',
+    meta: {
+      hidden: true,
+      title: 'PDF 套打预览',
+      noTagsView: true,
+      noCache: true
+    }
+  },
+  {
     path: '/report/aj/share-link/:shareCode',
     component: () => import('@/views/report/ajreport/share/link/index.vue'),
     name: 'ReportAjShareLink',

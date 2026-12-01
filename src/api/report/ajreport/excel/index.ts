@@ -40,19 +40,22 @@ export interface AjExcelViewConfig {
 /** 保存 Excel 报表请求（按 reportCode 新增或更新） */
 export interface AjExcelSaveReqVO {
   reportCode: string
-  setCodes: string[] // 数据集编码：非空白、首尾无空格、不含 |，拼接后 ≤ 255 字符
-  setParam: string // JSON 字符串
+  setCodes: string[] // 数据集编码：非空白、首尾无空白、不含逗号，拼接后 ≤ 255 字符
+  setParam: string // JSON 字符串，≤ 1024 字符
   content: string // Univer 工作簿快照的 JSON 字符串
   version?: number | null // 版本号：首次保存为空，之后带回详情或上次保存返回的版本号
 }
 
-/** 预览请求：setParam 为数据集查询参数的 JSON 字符串 */
+/**
+ * 预览请求：服务端按报表编码取库里保存的工作簿与数据集，setParam 为数据集查询参数的 JSON 字符串；
+ * setParam 为空时用库里保存的，非空（含 {}）时用请求的
+ */
 export interface AjExcelPreviewReqVO {
   reportCode?: string
   setParam?: string
 }
 
-/** 导出请求 */
+/** 导出请求：数据集与工作簿同预览，但只用请求的 setParam，为空时不带查询参数（不回退库里保存的） */
 export interface AjExcelExportReqVO {
   reportCode?: string
   setParam?: string
@@ -61,7 +64,7 @@ export interface AjExcelExportReqVO {
 
 // ========== 管理端（需要登录令牌与权限） ==========
 
-// 获取 Excel 报表（设计器、查看器用）；还没有保存过时返回空
+// 获取 Excel 报表（设计器、查看器用）；报表不存在或不是 Excel 类型时返回空，还没保存过内容时只有报表编码、名称、类型
 export const getExcel = async (reportCode: string) => {
   return await request.get<AjExcelVO | null>({
     url: '/report/aj/excel/get',
@@ -74,7 +77,7 @@ export const saveExcel = async (data: AjExcelSaveReqVO) => {
   return await request.post<number>({ url: '/report/aj/excel/save', data })
 }
 
-// 预览：返回带查询参数替换后数据的报表
+// 预览：服务端把数据集数据展开进库里保存的工作簿，返回展开后的快照（公式格只带重算后的值）与本次实际使用的查询参数
 export const previewExcel = async (data: AjExcelPreviewReqVO) => {
   return await request.post<AjExcelVO>({
     url: '/report/aj/excel/preview',
@@ -96,7 +99,7 @@ export const importExcel = async (file: File) => {
   return res.data
 }
 
-// 导出：返回文件流（Excel、PDF 或 Word）
+// 导出（服务端处理）：按报表编码与查询参数重新取数展开，写成 xlsx、PDF 或 Word（docx），返回文件流
 export const exportExcel = async (data: AjExcelExportReqVO) => {
   return (await request.postOriginal({
     url: '/report/aj/excel/export',

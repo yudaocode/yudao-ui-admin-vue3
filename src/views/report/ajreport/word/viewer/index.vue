@@ -183,6 +183,7 @@ let setParamText = ''
 // 打印用的隐藏 iframe 及其 PDF 地址：下次打印或离开页面时移除、释放
 let printFrame: HTMLIFrameElement | null = null
 let printUrl = ''
+// 页面已离开：打印请求返回后不再创建 iframe 与 PDF 地址
 let unmounted = false
 
 const currentReportCode = computed(

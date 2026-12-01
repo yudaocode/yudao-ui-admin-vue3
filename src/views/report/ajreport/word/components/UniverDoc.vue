@@ -19,6 +19,7 @@
  *
  * 文档运行时是外置资源包的 docs 入口，首次用到时才下载（见 univerDocs.ts）；本组件只通过它暴露的接口操作文档，
  * 宿主的包里没有 Univer。组件卸载、重建文档时销毁 Univer 实例。
+ * 查看（view）显示的是服务端按查询参数填好数据的文档快照，浏览器不取数、不填数；设计器（edit）读写带明细行配置的模板快照。
  */
 import {
   loadUniverDocsRuntime,
@@ -47,6 +48,7 @@ let mountElement: HTMLElement | null = null
 // 组件是否已卸载：卸载后才完成的创建直接销毁
 let destroyed = false
 
+/** 在组件内显示加载失败的提示并通知宿主；返回统一成 Error 的失败原因，由调用方继续抛出 */
 const fail = (error: unknown) => {
   const failure = error instanceof Error ? error : new Error(String(error))
   errorMessage.value = failure.message
@@ -116,6 +118,7 @@ const create = async (
   }
 }
 
+/** 文档尚未创建（或已销毁）时抛错 */
 const requireHandle = () => {
   if (!handle) throw new Error('Word 文档尚未就绪')
   return handle

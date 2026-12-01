@@ -117,7 +117,12 @@ export const AJ_HTTP_METHOD_OPTIONS = [
 ]
 
 /** 报表类型取值，与后端 AjReportTypeEnum 一致；下拉、展示用字典 DICT_TYPE.REPORT_AJ_REPORT_TYPE */
-export const AJ_REPORT_TYPE = { DASHBOARD: 'screen', EXCEL: 'excel', WORD: 'word' } as const
+export const AJ_REPORT_TYPE = {
+  DASHBOARD: 'screen',
+  EXCEL: 'excel',
+  WORD: 'word',
+  PDF: 'pdf'
+} as const
 
 /**
  * 大屏 ZIP 导出方式（接口参数 showDataSet），与后端 AjDashboardExportTypeEnum 一致：0、1 同源；
@@ -251,6 +256,11 @@ export const AJ_PERMISSION = {
     query: 'report:aj:word:query',
     design: 'report:aj:word:design',
     share: 'report:aj:word:share'
+  },
+  PDF: {
+    query: 'report:aj:pdf:query',
+    design: 'report:aj:pdf:design',
+    share: 'report:aj:pdf:share'
   }
 }
 
@@ -264,7 +274,9 @@ export const getReportPermission = (
       ? AJ_PERMISSION.EXCEL
       : reportType === AJ_REPORT_TYPE.WORD
         ? AJ_PERMISSION.WORD
-        : AJ_PERMISSION.DASHBOARD
+        : reportType === AJ_REPORT_TYPE.PDF
+          ? AJ_PERMISSION.PDF
+          : AJ_PERMISSION.DASHBOARD
   return group[action]
 }
 
@@ -272,6 +284,7 @@ export const getReportPermission = (
 export const getReportPagePath = (reportType: string | undefined, page: 'viewer' | 'designer') => {
   if (reportType === AJ_REPORT_TYPE.EXCEL) return `/report/aj/excel/${page}`
   if (reportType === AJ_REPORT_TYPE.WORD) return `/report/aj/word/${page}`
+  if (reportType === AJ_REPORT_TYPE.PDF) return `/report/aj/pdf/${page}`
   return `/report/aj/dashboard/${page}`
 }
 

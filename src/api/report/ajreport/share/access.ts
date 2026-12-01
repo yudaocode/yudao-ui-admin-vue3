@@ -10,7 +10,7 @@ import type {
 import type { AjExcelExportReqVO, AjExcelPreviewReqVO } from '../excel'
 
 /**
- * AJ 报表匿名分享访问接口：分享信息、分享码校验，以及凭访问令牌读取大屏、Excel
+ * AJ 报表匿名分享访问接口：分享信息、分享码校验，以及凭访问令牌读取大屏、Excel、Word、PDF 套打
  *
  * 不使用宿主的请求封装：匿名请求不带登录令牌和租户头，遇到 401 也不能弹出重新登录或跳登录页
  */
@@ -22,7 +22,7 @@ const accessClient = axios.create({
 
 /** 分享信息：只有渲染入口需要的最少字段 */
 export interface AjShareAccessInfoVO {
-  reportType: string // 报表类型：screen 大屏；excel Excel 报表；word Word 报表
+  reportType: string // 报表类型：screen 大屏；excel Excel 报表；word Word 报表；pdf PDF 套打
   reportName: string
   passwordRequired: boolean // 是否需要分享码
 }
@@ -177,7 +177,7 @@ const receiveFile = async (option: AxiosRequestConfig) => {
   throw new AjShareAccessApiError('NO_RESPONSE', '分享链接已失效或访问出错')
 }
 
-// 导出 Excel 报表（匿名）：返回文件流
+// 导出 Excel 报表（匿名）：服务端重新取数展开，写成 xlsx、PDF 或 Word（docx），返回文件流
 export const exportShareExcel = async (shareToken: string, data: AjExcelExportReqVO) => {
   return await receiveFile({
     method: 'POST',
@@ -236,6 +236,52 @@ export const printShareWord = async (shareToken: string, data: AjShareWordReqVO)
   return await receiveFile({
     method: 'POST',
     url: '/report/aj/share-access/word-print',
+    data,
+    headers: withToken(shareToken)
+  })
+}
+
+// ========== PDF 套打（凭访问令牌） ==========
+
+/**
+ * 匿名 PDF 套打报表（同后端 AjSharePdfRespVO）：不含模板原文、快照、数据集编码、查询参数、编号、版本号；
+ * pdfData 只在预览时返回
+ */
+export interface AjSharePdfVO {
+  reportName?: string
+  reportType?: string
+  pdfData?: string // 服务端同次生成的 PDF（base64，不带 data: 前缀，不入库）
+}
+
+/** 匿名 PDF 预览、导出请求：只接受查询参数，报表与数据范围以库里保存的为准 */
+export interface AjSharePdfReqVO {
+  setParam?: string
+}
+
+// 获得 PDF 套打报表（匿名）：只有报表名称、类型；还没保存过内容时返回空
+export const getSharePdf = async (shareToken: string) => {
+  return await send<AjSharePdfVO | null>({
+    method: 'GET',
+    url: '/report/aj/share-access/pdf',
+    headers: withToken(shareToken)
+  })
+}
+
+// 预览 PDF 套打报表（匿名）：返回服务端填好数据后生成的 PDF
+export const previewSharePdf = async (shareToken: string, data: AjSharePdfReqVO) => {
+  return await send<AjSharePdfVO>({
+    method: 'POST',
+    url: '/report/aj/share-access/pdf-preview',
+    data,
+    headers: withToken(shareToken)
+  })
+}
+
+// 导出 PDF 套打报表（匿名）：服务端重新取数生成 PDF，返回文件流
+export const exportSharePdf = async (shareToken: string, data: AjSharePdfReqVO) => {
+  return await receiveFile({
+    method: 'POST',
+    url: '/report/aj/share-access/pdf-export',
     data,
     headers: withToken(shareToken)
   })

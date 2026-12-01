@@ -7,9 +7,15 @@
  * Excel 报表设计器（移植自 AJ-Report excelreport/designer）。
  * 表格引擎是 Univer（上游跟进 AF.24，原为 Luckysheet），本页面只通过 UniverSheet 暴露的方法操作表格；
  * 报表内容是 Univer 工作簿快照，单元格的扩展属性在单元格 custom 里，查看设置在工作簿 custom 里。
+ * 资源包清单里有 sheets-workbench 入口（接口版本一致）时改用 yudao-univer 工作台（WorkbenchDesigner.vue），
+ * 地址带 designer=classic、或资源包没有该入口时仍用本页面（经典设计器），两者保存的内容相同。
+ * 预览、导出（xlsx、pdf、docx）都在查看器里由服务端按库里保存的内容展开数据集后生成；浏览器不取数、不展开数据集。
+ * Excel 报表保存时按报表编码新增或更新，只带版本号做乐观锁（没有 reportId，与 Word、PDF 报表不同）。
  !-->
 <template>
+  <WorkbenchDesigner v-if="designerMode === 'workbench'" />
   <div
+    v-else
     class="box-border h-100vh w-full flex overflow-hidden border border-[#d7dde4] border-solid bg-white"
   >
     <el-result
@@ -19,6 +25,8 @@
       title="无权限"
       :sub-title="`您没有 Excel 报表的设计权限（${AJ_PERMISSION.EXCEL.design}），请联系管理员`"
     />
+    <!-- 读资源包清单、决定用哪个设计器 -->
+    <div v-else-if="designerMode === 'pending'" v-loading="true" class="wh-full"></div>
     <template v-else>
       <!-- 左侧：数据集及字段，字段可拖进单元格 -->
       <div
@@ -255,16 +263,26 @@ import {
 } from '../components/excelChart'
 import UniverSheet from '../components/UniverSheet.vue'
 import type { AjExcelChart, UniverCellInfo } from '../components/univerRuntime'
+import { checkExcelWorkbench } from '../components/univerWorkbench'
 import { getViewConfig, parseSnapshot, setViewConfig } from '../components/viewConfig'
 
 const ViewConfigDialog = defineAsyncComponent(() => import('./ViewConfigDialog.vue'))
 const ChartPanel = defineAsyncComponent(() => import('./ChartPanel.vue'))
+const WorkbenchDesigner = defineAsyncComponent(() => import('./WorkbenchDesigner.vue'))
 
 defineOptions({ name: 'AjExcelDesigner' })
 
 const route = useRoute()
 const router = useRouter()
 const message = useMessage()
+
+/**
+ * 用哪个设计器（打开时决定，切换时整页重新打开）：地址带 designer=classic 时用经典设计器；
+ * 否则读资源包清单，有接口版本一致的 sheets-workbench 入口时用工作台，没有时用经典设计器
+ */
+const designerMode = ref<'pending' | 'workbench' | 'classic'>(
+  route.query.designer === 'classic' ? 'classic' : 'pending'
+)
 
 const hasDesignPermission = checkPermi([AJ_PERMISSION.EXCEL.design])
 const reportCode = route.query.reportCode as string | undefined
@@ -277,7 +295,7 @@ const reportName = ref('') // 报表管理里的报表名称，显示在工具�
 const activeTab = ref('first') // 右侧面板当前的页签：first 单元格、chart 图表
 // 当前选中的图表（点击表格里的图表选中）；没有选中时不显示图表页签
 const currentChart = ref<AjExcelChart | null>(null)
-// 已保存内容的版本号：首次保存为空，保存时带回做乐观锁，保存成功后更新为返回的新版本号
+// 已保存内容的版本号：首次保存为空（详情里还没有保存过内容时不带 version），保存时带回做乐观锁，保存成功后更新为返回的新版本号
 let excelVersion: number | null = null
 
 const dataSetOptions = ref<DataSetApi.AjDataSetSimpleVO[]>([]) // 可选的数据集（仅开启的）
@@ -358,7 +376,7 @@ const design = async () => {
     message.error('缺少报表编码 reportCode')
     return
   }
-  // 根据reportCode获取单条报表
+  // 按报表编码取详情（没有保存过内容时只有报表基本信息）
   let data: ExcelApi.AjExcelVO | null
   try {
     data = await ExcelApi.getExcel(reportCode)
@@ -637,6 +655,7 @@ const useSelectionAsChartRange = () => {
   )
 }
 
+/** 删除当前选中的图表 */
 const removeCurrentChart = () => {
   if (!currentChart.value) return
   frameRef.value?.removeChart(currentChart.value.chart_id)
@@ -660,7 +679,7 @@ const syncChartData = () => {
   }
 }
 
-/** 预览：新窗口打开查看器 */
+/** 预览：新窗口打开查看器（服务端按库里保存的内容展开数据集，未保存的修改不在预览里） */
 const preview = () => {
   const routeUrl = router.resolve({ path: '/report/aj/excel/viewer', query: { reportCode } })
   window.open(routeUrl.href, '_blank')
@@ -726,6 +745,14 @@ const handleHideIfChange = (hideIf: string) => {
 
 onMounted(async () => {
   if (!hasDesignPermission) return
+  if (designerMode.value === 'pending') {
+    const workbench = await checkExcelWorkbench()
+    if (!workbench.available) console.info('[AjExcelDesigner] 使用经典设计器：' + workbench.reason)
+    designerMode.value = workbench.available ? 'workbench' : 'classic'
+    if (designerMode.value === 'workbench') return
+    // 等经典设计器的表格容器渲染出来
+    await nextTick()
+  }
   await loadDataSetOptions()
   await design()
 })

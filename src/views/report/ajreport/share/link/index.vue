@@ -41,7 +41,7 @@
       </el-card>
     </div>
 
-    <!-- 报表内容：按报表类型渲染大屏、Word 或 Excel 查看器 -->
+    <!-- 报表内容：按报表类型渲染大屏、Word、PDF 套打或 Excel 查看器 -->
     <template v-else-if="state === 'ready'">
       <DashboardViewer
         v-if="info?.reportType === AJ_REPORT_TYPE.DASHBOARD"
@@ -51,6 +51,14 @@
       <!-- Word：导出、打印只走服务端（分享里的浏览器处理单独控制，默认关闭） -->
       <WordViewer
         v-else-if="info?.reportType === AJ_REPORT_TYPE.WORD"
+        :share-token="accessToken"
+        :file-name="info?.reportName"
+        :refresh-token="refreshAccessToken"
+        :allow-browser-io="false"
+      />
+      <!-- PDF 套打：同 Word，导出、打印只走服务端 -->
+      <PdfViewer
+        v-else-if="info?.reportType === AJ_REPORT_TYPE.PDF"
         :share-token="accessToken"
         :file-name="info?.reportName"
         :refresh-token="refreshAccessToken"
@@ -84,6 +92,7 @@ defineOptions({ name: 'ReportAjShareLink' })
 const DashboardViewer = defineAsyncComponent(() => import('../../dashboard/viewer/index.vue'))
 const ExcelViewer = defineAsyncComponent(() => import('../../excel/viewer/index.vue'))
 const WordViewer = defineAsyncComponent(() => import('../../word/viewer/index.vue'))
+const PdfViewer = defineAsyncComponent(() => import('../../pdf/viewer/index.vue'))
 
 const route = useRoute() // 路由
 const message = useMessage() // 消息弹窗
@@ -314,6 +323,8 @@ const tryRestore = async (): Promise<boolean> => {
       await ShareAccessApi.getShareDashboard(stored.accessToken)
     } else if (info.value?.reportType === AJ_REPORT_TYPE.WORD) {
       await ShareAccessApi.getShareWord(stored.accessToken)
+    } else if (info.value?.reportType === AJ_REPORT_TYPE.PDF) {
+      await ShareAccessApi.getSharePdf(stored.accessToken)
     } else {
       await ShareAccessApi.getShareExcel(stored.accessToken)
     }

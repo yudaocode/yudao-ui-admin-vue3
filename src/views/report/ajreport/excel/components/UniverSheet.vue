@@ -20,6 +20,7 @@
  * 表格运行时是外置的资源包，首次用到时才下载（见 univerRuntime.ts）；本组件只通过它暴露的接口操作表格，
  * 宿主的包里没有 Univer。图表由宿主的 ECharts 画在运行时提供的浮动容器里（见 excelChart.ts）。
  * 组件卸载、重建表格时销毁 Univer 实例与各图表实例。
+ * 查看（view）显示的是服务端展开数据集后的工作簿快照（公式格只带重算值，浏览器不重算）；设计器（edit）读写模板快照。
  */
 import echarts from '@/plugins/echarts'
 import { refreshChartOptions, toEChartsOption } from './excelChart'
@@ -54,6 +55,7 @@ let mountElement: HTMLElement | null = null
 // 组件是否已卸载：卸载后才完成的创建直接销毁
 let destroyed = false
 
+/** 在组件内显示加载失败的提示并通知宿主；返回统一成 Error 的失败原因，由调用方继续抛出 */
 const fail = (error: unknown) => {
   const failure = error instanceof Error ? error : new Error(String(error))
   errorMessage.value = failure.message
@@ -155,6 +157,7 @@ const create = async (
   }
 }
 
+/** 表格尚未创建（或已销毁）时抛错 */
 const requireHandle = () => {
   if (!handle) throw new Error('Excel 表格尚未就绪')
   return handle

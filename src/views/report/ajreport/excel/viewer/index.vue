@@ -8,6 +8,8 @@
  * Excel 报表查看器（移植自 AJ-Report excelreport/viewer），也供匿名分享页复用：
  * 传入 shareToken 时不做权限检查，请求改走 /report/aj/share-access/excel-*，带 Aj-Share-Token，
  * 且不带登录令牌、401 不跳登录页。
+ * 预览：服务端按报表编码与查询参数展开数据集，返回可直接渲染的工作簿快照（公式格只带重算值），浏览器只读显示，不取数、不重算。
+ * 导出 xlsx / pdf / docx、打印：服务端按最近一次预览的查询参数重新生成，不提交当前表格内容；打印用的 PDF 与导出 PDF 同一份。
  !-->
 <template>
   <div class="h-100vh w-full flex flex-col overflow-hidden bg-white">
