@@ -20,10 +20,12 @@ const props = withDefaults(
   defineProps<{
     modelValue?: number | number[]
     placeholder?: string
-    status?: number // 状态，为空时不过滤
+    status?: number // 状态，为空时不过滤；仅控制台使用
+    admin?: boolean // 是否控制台使用：是，同租户全部 Agent；否，当前用户可用的 Agent（本人的，或已公开且启用的）
   }>(),
   {
-    placeholder: '请选择 Agent'
+    placeholder: '请选择 Agent',
+    admin: true
   }
 )
 const emit = defineEmits<{
@@ -38,7 +40,8 @@ const selectValue = computed({
 
 /** 初始化 */
 onMounted(async () => {
-  // TODO DONE @AI：是不是有个 simple-list 更合理噢？
-  list.value = await AgentApi.getAgentAdminSimpleList(props.status)
+  list.value = props.admin
+    ? await AgentApi.getAgentAdminSimpleList(props.status)
+    : await AgentApi.getAgentSimpleList()
 })
 </script>

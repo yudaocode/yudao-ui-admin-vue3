@@ -16,6 +16,8 @@ export interface Session {
   webSearch?: boolean // 是否联网搜索
   reasoningLevel?: string // 思考档位，为空时使用模型默认档位
   messageCount?: number // 消息数，仅管理端分页返回
+  sandboxConfigId?: number // 沙箱配置编号：首次在沙箱中执行时写入
+  sandboxInstanceId?: number // 沙箱实例编号
   createTime: Date // 创建时间
   updateTime: Date // 更新时间
 }

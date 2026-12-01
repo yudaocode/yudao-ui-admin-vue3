@@ -1029,3 +1029,20 @@ export const AiUsageGranularityEnum = {
   DAY: 'day', // 按日
   HOUR: 'hour' // 按小时，时间范围不超过 2 天
 } as const
+
+/**
+ * AI 沙箱执行后端的枚举，与后端 AiSandboxBackendTypeEnum 一致；首版只接入 Docker
+ */
+export const AiSandboxBackendTypeEnum = {
+  RUNNER: 1, // Runner：在宿主上直接执行；未接入 TODO @AI：这个接入下；
+  DOCKER: 2 // Docker：Linux 容器
+} as const
+
+/**
+ * AI 沙箱实例状态的枚举，与后端 AiSandboxInstanceStatusEnum 一致
+ */
+export const AiSandboxInstanceStatusEnum = {
+  INITIALIZING: 1, // 初始化
+  ACTIVE: 2, // 使用中
+  RECYCLED: 3 // 已回收
+} as const

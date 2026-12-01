@@ -398,6 +398,8 @@ export enum DICT_TYPE {
   AI_KNOWLEDGE_DEDUP_ACTION = 'ai1_knowledge_dedup_action', // AI 知识库冲突动作
   AI_KNOWLEDGE_CHUNK_SOURCE = 'ai1_knowledge_chunk_source', // AI 知识库分段来源
   AI_KNOWLEDGE_DOCUMENT_SOURCE = 'ai1_knowledge_document_source', // AI 知识库文档来源
+  AI_SANDBOX_BACKEND_TYPE = 'ai1_sandbox_backend_type', // AI 沙箱执行后端
+  AI_SANDBOX_INSTANCE_STATUS = 'ai1_sandbox_instance_status', // AI 沙箱实例状态
 
   // ========== IOT - 物联网模块  ==========
   IOT_NET_TYPE = 'iot_net_type', // IOT 联网方式

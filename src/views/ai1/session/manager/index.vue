@@ -25,6 +25,24 @@
           <UserSelect v-model="queryParams.userId" />
         </div>
       </el-form-item>
+      <el-form-item v-if="sandboxQueryable" label="沙箱配置" prop="sandboxConfigId">
+        <SandboxConfigSelect
+          ref="sandboxConfigSelectRef"
+          v-model="queryParams.sandboxConfigId"
+          admin
+          clearable
+          class="!w-240px"
+        />
+      </el-form-item>
+      <el-form-item v-if="sandboxQueryable" label="沙箱实例" prop="sandboxInstanceId">
+        <el-input
+          v-model="queryParams.sandboxInstanceId"
+          placeholder="请输入沙箱实例编号"
+          clearable
+          @keyup.enter="handleQuery"
+          class="!w-240px"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
@@ -53,6 +71,17 @@
         </template>
       </el-table-column>
       <el-table-column label="消息数" align="center" prop="messageCount" width="90" />
+      <el-table-column label="沙箱" align="center" min-width="150">
+        <template #default="scope">
+          <template v-if="scope.row.sandboxConfigId">
+            {{ getSandboxConfigName(scope.row.sandboxConfigId) }}
+            <span v-if="scope.row.sandboxInstanceId" class="text-[var(--el-text-color-secondary)]">
+              · 实例#{{ scope.row.sandboxInstanceId }}
+            </span>
+          </template>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
       <el-table-column label="用户" align="center" prop="userNickname" min-width="140">
         <template #default="scope">{{ scope.row.userNickname || scope.row.userId }}</template>
       </el-table-column>
@@ -100,8 +129,11 @@
 import { parseId } from '@/utils/id'
 
 import { dateFormatter } from '@/utils/formatTime'
+import { checkPermi } from '@/utils/permission'
 import { SessionApi, Session } from '@/api/ai1/session'
+import { SandboxConfig } from '@/api/ai1/sandbox'
 import AgentSelect from '@/views/ai1/agent/components/AgentSelect.vue'
+import SandboxConfigSelect from '@/views/ai1/sandbox/components/SandboxConfigSelect.vue'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import SessionDetail from './SessionDetail.vue'
 
@@ -116,11 +148,20 @@ const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  agentId: parseId(route.query.agentId) || undefined, // 从 Agent 管理跳转时预选
+  agentId: undefined as number | undefined,
   title: undefined as string | undefined,
-  userId: undefined as number | undefined
+  userId: undefined as number | undefined,
+  sandboxConfigId: undefined as number | undefined,
+  sandboxInstanceId: undefined as number | undefined
 })
 const queryFormRef = ref() // 搜索的表单
+const sandboxQueryable = checkPermi(['ai1:sandbox:query']) // 沙箱配置筛选：有沙箱查询权限时展示
+const sandboxConfigSelectRef = ref() // 沙箱配置筛选：含已停用
+
+/** 沙箱配置名称：已删除或无权查看时显示编号 */
+const getSandboxConfigName = (id: number) =>
+  sandboxConfigSelectRef.value?.list.find((item: SandboxConfig) => item.id === id)?.name ||
+  `配置#${id}`
 
 /** 查询列表 */
 const getList = async () => {
@@ -146,6 +187,23 @@ const resetQuery = () => {
   handleQuery()
 }
 
+/** 页面缓存时，从沙箱配置、沙箱实例列表再次跳转：清空之前的条件，只按新的参数筛选 */
+watch(
+  () => [route.query.sandboxConfigId, route.query.sandboxInstanceId],
+  ([sandboxConfigId, sandboxInstanceId]) => {
+    // 1. 离开本页，或跳转不带沙箱参数（如从菜单进入）时，保留当前条件
+    if (route.name !== 'AiSessionManager' || (!sandboxConfigId && !sandboxInstanceId)) {
+      return
+    }
+    // 2. 清空之前的条件
+    queryFormRef.value?.resetFields()
+    // 3. 按新的跳转参数筛选
+    queryParams.sandboxConfigId = parseId(sandboxConfigId as string) || undefined
+    queryParams.sandboxInstanceId = parseId(sandboxInstanceId as string) || undefined
+    handleQuery()
+  }
+)
+
 /** 查看会话明细 */
 const detailRef = ref()
 const openDetail = (row: Session) => {
@@ -154,6 +212,10 @@ const openDetail = (row: Session) => {
 
 /** 初始化 */
 onMounted(() => {
+  // 跳转参数在表单初始化后再赋值：resetFields 恢复为空，重置时一并清空
+  queryParams.agentId = parseId(route.query.agentId) || undefined // 从 Agent 管理跳转时预选
+  queryParams.sandboxConfigId = parseId(route.query.sandboxConfigId) || undefined // 从沙箱配置列表跳转时预填
+  queryParams.sandboxInstanceId = parseId(route.query.sandboxInstanceId) || undefined // 从沙箱实例列表跳转时按实例缩小范围
   getList()
 })
 </script>
