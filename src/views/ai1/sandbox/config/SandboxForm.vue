@@ -15,42 +15,81 @@
         />
       </el-form-item>
       <el-form-item label="执行后端" prop="backendType">
-        <el-radio-group v-model="formData.backendType">
+        <template #label>
+          <span>执行后端</span>
+          <el-tooltip placement="top" :trigger="['hover', 'focus']">
+            <template #content>
+              <div class="max-w-320px leading-20px">
+                <template v-if="isDocker">命令与文件读写都在容器内以非 root 用户执行。</template>
+                <template v-else>
+                  Runner 在服务所在主机上直接执行（Linux、macOS 用 bash，Windows 用
+                  cmd.exe），不做容器隔离；须由部署管理员开启
+                  yudao.ai1.sandbox.runner-enabled，只授权给受信用户。
+                </template>
+                创建后不能修改执行后端。
+              </div>
+            </template>
+            <span tabindex="0" aria-label="执行后端说明" class="ml-1px cursor-help">
+              <Icon icon="ep:question-filled" class="relative top-1px" />
+            </span>
+          </el-tooltip>
+        </template>
+        <el-radio-group v-model="formData.backendType" :disabled="formType === 'update'">
           <el-radio
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_SANDBOX_BACKEND_TYPE)"
             :key="dict.value"
             :value="dict.value"
-            :disabled="dict.value !== AiSandboxBackendTypeEnum.DOCKER"
           >
             {{ dict.label }}
-            <!-- TODO @AI：不用写“未接入”；先暂时认为都接入了； -->
-            <span v-if="dict.value !== AiSandboxBackendTypeEnum.DOCKER" class="text-12px">
-              （未接入）
-            </span>
           </el-radio>
         </el-radio-group>
       </el-form-item>
+      <el-form-item v-if="isDocker" label="容器镜像" prop="image">
+        <el-input
+          v-model="formData.image"
+          placeholder="需提供 /bin/sh、sleep 与 realpath，建议带 digest 固定版本，例如：python:3.12-slim"
+          maxlength="255"
+        />
+      </el-form-item>
+      <el-form-item label="工作目录根" prop="workspaceRoot">
+        <template #label>
+          <span>工作目录根</span>
+          <el-tooltip placement="top" :trigger="['hover', 'focus']">
+            <template #content>
+              <div class="max-w-320px leading-20px">
+                须是服务配置 yudao.ai1.sandbox.workspace-base
+                下直属的真实目录（不能是符号链接、不能嵌套）；在其下建「租户/实例编号」等会话目录<template
+                  v-if="isDocker"
+                  >，挂载到容器的 /workspace</template
+                >；修改只影响之后新建的实例
+              </div>
+            </template>
+            <span tabindex="0" aria-label="工作目录根说明" class="ml-1px cursor-help">
+              <Icon icon="ep:question-filled" class="relative top-1px" />
+            </span>
+          </el-tooltip>
+        </template>
+        <el-input
+          v-model="formData.workspaceRoot"
+          placeholder="部署配置的工作目录基准下直属的目录，例如：/data/ai1-sandbox/dev"
+          maxlength="512"
+        />
+      </el-form-item>
       <template v-if="isDocker">
-        <el-form-item label="容器镜像" prop="image">
-          <el-input
-            v-model="formData.image"
-            placeholder="需提供 /bin/sh 与 sleep，建议带 digest 固定版本，例如：python:3.12-slim"
-            maxlength="255"
-          />
-        </el-form-item>
-        <el-form-item label="工作目录根" prop="workspaceRoot">
-          <el-input
-            v-model="formData.workspaceRoot"
-            placeholder="部署配置的工作目录基准下直属的目录，例如：/data/ai1-sandbox/dev"
-            maxlength="512"
-          />
-          <div class="text-12px text-[var(--el-text-color-secondary)] leading-20px">
-            须是服务配置 yudao.ai1.sandbox.workspace-base
-            下直属的真实目录（不能是符号链接、不能嵌套）；独立容器在其下建「租户/实例编号」、复用容器建「租户/shared/实例编号」目录，挂载到容器的
-            /workspace；修改只影响之后新建的实例
-          </div>
-        </el-form-item>
         <el-form-item label="闲置回收" prop="idleTimeoutSeconds">
+          <template #label>
+            <span>闲置回收</span>
+            <el-tooltip placement="top" :trigger="['hover', 'focus']">
+              <template #content>
+                <div class="max-w-320px leading-20px">
+                  执行结束后闲置超过该时间回收容器，会话与文件保留
+                </div>
+              </template>
+              <span tabindex="0" aria-label="闲置回收说明" class="ml-1px cursor-help">
+                <Icon icon="ep:question-filled" class="relative top-1px" />
+              </span>
+            </el-tooltip>
+          </template>
           <el-input-number
             v-model="formData.idleTimeoutSeconds"
             :min="1"
@@ -58,16 +97,24 @@
             controls-position="right"
             class="!w-200px"
           />
-          <span class="ml-8px text-[var(--el-text-color-secondary)]">
-            秒；执行结束后闲置超过该时间回收容器，会话与文件保留
-          </span>
+          <span class="ml-8px text-[var(--el-text-color-secondary)]">秒</span>
         </el-form-item>
         <el-form-item label="复用容器" prop="reuseEnabled">
+          <template #label>
+            <span>复用容器</span>
+            <el-tooltip placement="top" :trigger="['hover', 'focus']">
+              <template #content>
+                <div class="max-w-320px leading-20px">
+                  开启后，同一用户在同一 Agent 下的新会话复用已有容器，各用 /workspace/会话编号
+                  子目录；同一容器内的会话之间不隔离，命令可以访问彼此的目录与进程。修改只影响之后首次使用沙箱的会话，已关联的会话沿用原容器
+                </div>
+              </template>
+              <span tabindex="0" aria-label="复用容器说明" class="ml-1px cursor-help">
+                <Icon icon="ep:question-filled" class="relative top-1px" />
+              </span>
+            </el-tooltip>
+          </template>
           <el-switch v-model="formData.reuseEnabled" />
-          <div class="text-12px text-[var(--el-text-color-secondary)] leading-20px">
-            开启后，同一用户在同一 Agent 下的新会话复用已有容器，各用 /workspace/会话编号
-            子目录；同一容器内的会话之间不隔离，命令可以访问彼此的目录与进程。修改只影响之后首次使用沙箱的会话，已关联的会话沿用原容器
-          </div>
         </el-form-item>
         <el-row>
           <el-col :span="12">
@@ -118,6 +165,20 @@
         </el-row>
       </template>
       <el-form-item label="可用用户" prop="userIds">
+        <template #label>
+          <span>可用用户</span>
+          <el-tooltip placement="top" :trigger="['hover', 'focus']">
+            <template #content>
+              <div class="max-w-320px leading-20px">
+                同时限制 Agent 编辑人能否绑定、会话的实际用户能否使用；公开或转用的 Agent
+                不授予沙箱权限
+              </div>
+            </template>
+            <span tabindex="0" aria-label="可用用户说明" class="ml-1px cursor-help">
+              <Icon icon="ep:question-filled" class="relative top-1px" />
+            </span>
+          </el-tooltip>
+        </template>
         <el-select
           v-model="formData.userIds"
           multiple
@@ -133,9 +194,6 @@
             :value="user.id"
           />
         </el-select>
-        <div class="text-12px text-[var(--el-text-color-secondary)] leading-20px">
-          同时限制 Agent 编辑人能否绑定、会话的实际用户能否使用；公开或转用的 Agent 不授予沙箱权限
-        </div>
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-radio-group v-model="formData.status">
@@ -159,7 +217,7 @@
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="handleTest" :loading="testLoading" :disabled="formLoading || !isDocker">
+      <el-button @click="handleTest" :loading="testLoading" :disabled="formLoading">
         测 试
       </el-button>
       <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
@@ -174,7 +232,7 @@ import { SandboxApi, SandboxConfig, SandboxConfigTest } from '@/api/ai1/sandbox'
 import { AiSandboxBackendTypeEnum } from '@/views/ai1/utils/constants'
 import * as UserApi from '@/api/system/user'
 
-/** AI 沙箱配置表单：首版只接入 Docker，Runner 置灰 */
+/** AI 沙箱配置表单：Docker 与 Runner（宿主机执行），执行后端创建后不能修改 */
 defineOptions({ name: 'AiSandboxForm' })
 
 const { t } = useI18n() // 国际化
@@ -211,7 +269,8 @@ const formRules = reactive({
     { required: true, message: '工作目录根不能为空', trigger: 'blur' },
     {
       validator: (_rule: any, value: string, callback: any) => {
-        if (value && !value.trim().startsWith('/')) {
+        // 绝对路径：Linux、macOS 以 / 开头；Runner 部署在 Windows 时为盘符或 UNC 路径
+        if (value && !/^(\/|[A-Za-z]:[\\/]|\\\\)/.test(value.trim())) {
           callback(new Error('工作目录根必须是绝对路径'))
         } else {
           callback()
@@ -264,15 +323,13 @@ const open = async (type: string, id?: number) => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-/** 测试：按表单校验工作目录根可写，用临时容器验证镜像可启动、/workspace 可读写；不保存 */
+/** 测试：按表单校验工作目录根可写；Docker 用临时容器验证镜像可启动、/workspace 可读写，Runner 验证宿主 Shell 可执行；不保存 */
 const handleTest = async () => {
-  await formRef.value.validateField([
-    'name',
-    'backendType',
-    'image',
-    'workspaceRoot',
-    'idleTimeoutSeconds'
-  ])
+  await formRef.value.validateField(
+    isDocker.value
+      ? ['name', 'backendType', 'image', 'workspaceRoot', 'idleTimeoutSeconds']
+      : ['name', 'backendType', 'workspaceRoot']
+  )
   testLoading.value = true
   testResult.value = undefined
   try {

@@ -1031,10 +1031,10 @@ export const AiUsageGranularityEnum = {
 } as const
 
 /**
- * AI 沙箱执行后端的枚举，与后端 AiSandboxBackendTypeEnum 一致；首版只接入 Docker
+ * AI 沙箱执行后端的枚举，与后端 AiSandboxBackendTypeEnum 一致
  */
 export const AiSandboxBackendTypeEnum = {
-  RUNNER: 1, // Runner：在宿主上直接执行；未接入 TODO @AI：这个接入下；
+  RUNNER: 1, // Runner：在服务所在主机上直接执行，需部署开启 yudao.ai1.sandbox.runner-enabled
   DOCKER: 2 // Docker：Linux 容器
 } as const
 
