@@ -72,6 +72,9 @@
       <el-button @click="dialogVisible = false">关 闭</el-button>
     </template>
   </Dialog>
+
+  <!-- 模板打印（HiPrint 打印模板）：条码配置绑定了打印模板时，「打印」走这里 -->
+  <BizPrintDialog ref="templatePrintRef" title="MES 仓储条码" />
 </template>
 
 <script setup lang="ts">
@@ -83,6 +86,8 @@ import { escapeHtml } from '@/utils'
 import download from '@/utils/download'
 import Barcode from './Barcode.vue'
 import { WmBarcodeApi, type WmBarcodeVO } from '@/api/mes/wm/barcode'
+import BizPrintDialog from '@/views/report/ajreport/print/components/BizPrintDialog.vue'
+import { buildBarcodePrintData } from './barcodePrintData'
 
 defineOptions({ name: 'BarcodeDetail' })
 
@@ -122,9 +127,14 @@ const openByBusiness = async (
 
 defineExpose({ open, openByBusiness })
 
-/** 打印条码 */
-// TODO @芋艿（目前暂时不处理）：后续支持打印的自定义；
+/** 打印条码：条码配置绑定了打印模板时按模板打印，否则走原条码打印 */
 const handlePrint = () => {
+  // 情况一：条码配置绑定了打印模板，按模板打印
+  if (barcodeData.value.printTemplateCode && barcodeData.value.content) {
+    handleTemplatePrint()
+    return
+  }
+  // 情况二：未绑定（或条码未生成），走原条码打印
   if (!barcodeRef.value) {
     message.warning('条码组件未加载')
     return
@@ -185,6 +195,15 @@ const handlePrint = () => {
     console.error('打印失败:', error)
     message.error('打印失败，请重试')
   }
+}
+
+const templatePrintRef = ref<InstanceType<typeof BizPrintDialog>>()
+/** 模板打印：用弹窗里已加载的条码数据构造打印数据，按绑定的模板编码自动预览 */
+const handleTemplatePrint = () => {
+  templatePrintRef.value?.open(
+    buildBarcodePrintData(barcodeData.value),
+    barcodeData.value.printTemplateCode!
+  )
 }
 
 /** 下载条码 */

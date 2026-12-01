@@ -321,6 +321,28 @@ const remainingRouter: AppRouteRecordRaw[] = [
     }
   },
   {
+    path: '/report/aj/print/designer',
+    component: () => import('@/views/report/ajreport/print/designer/index.vue'),
+    name: 'ReportAjPrintDesigner',
+    meta: {
+      hidden: true,
+      title: '打印模板设计器',
+      noTagsView: true,
+      noCache: true
+    }
+  },
+  {
+    path: '/report/aj/print/preview',
+    component: () => import('@/views/report/ajreport/print/preview/index.vue'),
+    name: 'ReportAjPrintPreview',
+    meta: {
+      hidden: true,
+      title: '打印模板预览',
+      noTagsView: true,
+      noCache: true
+    }
+  },
+  {
     path: '/sso',
     component: () => import('@/views/Login/Login.vue'),
     name: 'SSOLogin',

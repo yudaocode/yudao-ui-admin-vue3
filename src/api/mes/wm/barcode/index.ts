@@ -13,6 +13,7 @@ export interface WmBarcodeVO {
   status: number
   remark: string
   createTime?: Date
+  printTemplateCode?: string
 }
 
 // MES 条码 API
