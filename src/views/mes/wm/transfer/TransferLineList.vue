@@ -57,7 +57,7 @@
             v-if="isStock"
             :bizId="scope.row.batchId"
             :bizCode="scope.row.batchCode"
-            bizType="BATCH"
+            :bizType="BarcodeBizTypeEnum.BATCH"
           />
         </template>
       </el-table-column>
@@ -158,6 +158,7 @@ import { WmMaterialStockApi, WmMaterialStockVO } from '@/api/mes/wm/materialstoc
 import TransferDetailList from './TransferDetailList.vue'
 import TransferDetailForm from './TransferDetailForm.vue'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'
+import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'TransferLineList' })
 

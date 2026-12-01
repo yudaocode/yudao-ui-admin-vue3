@@ -54,7 +54,7 @@
             v-if="isStock"
             :bizId="scope.row.batchId"
             :bizCode="scope.row.batchCode"
-            bizType="ITEM_BATCH"
+            :bizType="BarcodeBizTypeEnum.BATCH"
           />
         </template>
       </el-table-column>
@@ -171,6 +171,7 @@ import WmArrivalNoticeLineSelect from '@/views/mes/wm/arrivalnotice/components/W
 import ItemReceiptDetailList from './ItemReceiptDetailList.vue'
 import ItemReceiptDetailForm from './ItemReceiptDetailForm.vue'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'
+import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'ItemReceiptLineList' })
 
