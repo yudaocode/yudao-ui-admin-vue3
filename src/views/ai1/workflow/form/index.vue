@@ -3,7 +3,7 @@
     <div class="mx-auto">
       <!-- 头部导航栏 -->
       <div
-        class="absolute top-0 left-0 right-0 h-50px bg-white border-bottom z-10 flex items-center px-20px"
+        class="absolute top-0 left-0 right-0 h-50px bg-white border-b border-b-solid border-b-[#dcdfe6] z-10 flex items-center px-20px"
       >
         <!-- 左侧标题 -->
         <div class="w-200px flex items-center overflow-hidden">
@@ -52,16 +52,19 @@
       <div class="mt-50px">
         <!-- 第一步：基本信息 -->
         <div v-if="currentStep === 0" class="mx-auto w-560px">
+          <el-alert
+            v-if="graphUnreadable"
+            class="mb-15px"
+            type="error"
+            :title="GRAPH_UNREADABLE_MESSAGE"
+            :closable="false"
+            show-icon
+          />
           <BasicInfo v-model="formData" ref="basicInfoRef" />
         </div>
 
         <!-- 第二步：工作流设计 -->
-        <WorkflowDesign
-          v-if="currentStep === 1"
-          v-model="formData"
-          :provider="llmProvider"
-          ref="workflowDesignRef"
-        />
+        <WorkflowDesign v-if="currentStep === 1" v-model="formData" ref="workflowDesignRef" />
       </div>
     </div>
   </ContentWrap>
@@ -73,8 +76,7 @@ import { CommonStatusEnum } from '@/utils/constants'
 import * as WorkflowApi from '@/api/ai1/workflow'
 import BasicInfo from './BasicInfo.vue'
 import WorkflowDesign from './WorkflowDesign.vue'
-import { ModelApi } from '@/api/ai1/model'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { isVueFlowGraph } from '../graph/graph'
 
 const router = useRouter()
 const { delView } = useTagsViewStore()
@@ -105,9 +107,52 @@ const formData: any = ref({
   graph: '',
   status: CommonStatusEnum.ENABLE
 })
-const llmProvider = ref<any>([])
 const workflowData = ref<any>({})
 provide('workflowData', workflowData)
+
+const GRAPH_UNREADABLE_MESSAGE = '工作流图无法读取，不能进入设计或保存'
+/** 已保存的图非空但无法读取：禁止进入设计和保存，避免覆盖原数据 */
+const graphUnreadable = ref(false)
+
+/**
+ * 加载已保存的工作流图
+ *
+ * 1. 空图（空串、null、没有节点）：按新图继续设计
+ * 2. Vue Flow 图：正常编辑
+ * 3. 其它（解析失败、不是对象、节点无法读取）：标记为无法读取
+ */
+const loadWorkflowGraph = (graph?: string) => {
+  workflowData.value = {}
+  if (!graph?.trim()) {
+    return
+  }
+  let data: any
+  try {
+    data = JSON.parse(graph)
+  } catch {
+    graphUnreadable.value = true
+    return
+  }
+  if (data === null) {
+    return
+  }
+  const isObject = typeof data === 'object' && !Array.isArray(data)
+  const noNodes =
+    isObject && (data.nodes == null || (Array.isArray(data.nodes) && !data.nodes.length))
+  if (noNodes || isVueFlowGraph(data)) {
+    workflowData.value = data
+    return
+  }
+  graphUnreadable.value = true
+}
+
+/** 图无法读取时提示，并返回 true */
+const checkGraphUnreadable = () => {
+  if (graphUnreadable.value) {
+    message.error(GRAPH_UNREADABLE_MESSAGE)
+  }
+  return graphUnreadable.value
+}
 
 /** 初始化数据 */
 const actionType = route.params.type as string
@@ -116,22 +161,9 @@ const initData = async () => {
   if (actionType === 'update') {
     const workflowId = route.params.id as string
     formData.value = await WorkflowApi.getWorkflow(workflowId)
-    workflowData.value = JSON.parse(formData.value.graph)
+    loadWorkflowGraph(formData.value.graph)
+    checkGraphUnreadable()
   }
-
-  // 加载模型列表
-  const models = await ModelApi.getModelSimpleList(AiModelTypeEnum.CHAT)
-  llmProvider.value = {
-    llm: () =>
-      models.map(({ id, name }) => ({
-        value: id,
-        label: name
-      })),
-    knowledge: () => [],
-    internal: () => []
-  }
-  // TODO @lesan：知识库（可以看下 knowledge）
-  // TODO @lesan：搜索引擎（这个之前有个 pr 搞了，，，可能来接下）
 
   // 设置当前步骤
   currentStep.value = 0
@@ -151,9 +183,13 @@ const validateAllSteps = async () => {
     // 工作流设计校验
     try {
       await validateWorkflow()
+      // 设计步骤未打开过时，还没有可保存的图数据（新建或空图），需要先进入设计
+      if (!isVueFlowGraph(workflowData.value)) {
+        throw new Error('请设计工作流')
+      }
     } catch (error) {
       currentStep.value = 1
-      throw new Error('请完善工作流信息')
+      throw new Error((error as Error)?.message || '请完善工作流信息')
     }
     return true
   } catch (error) {
@@ -163,6 +199,9 @@ const validateAllSteps = async () => {
 
 /** 保存操作 */
 const handleSave = async () => {
+  if (checkGraphUnreadable()) {
+    return
+  }
   try {
     // 保存前校验所有步骤的数据
     await validateAllSteps()
@@ -181,7 +220,7 @@ const handleSave = async () => {
     // 保存成功，提示并跳转到列表页
     message.success('保存成功')
     delView(unref(router.currentRoute))
-    await router.push({ name: 'AiWorkflowManager' })
+    await router.push({ name: 'AiWorkflow' })
   } catch (error: any) {
     console.error('保存失败:', error)
     message.warning(error.message || '请完善所有步骤的必填信息')
@@ -190,6 +229,9 @@ const handleSave = async () => {
 
 /** 步骤切换处理 */
 const handleStepClick = async (index: number) => {
+  if (index === 1 && checkGraphUnreadable()) {
+    return
+  }
   try {
     if (index !== 0) {
       await validateBasic()
@@ -211,7 +253,7 @@ const handleBack = () => {
   // 先删除当前页签
   delView(unref(router.currentRoute))
   // 跳转到列表页
-  router.push({ name: 'AiWorkflowManager' })
+  router.push({ name: 'AiWorkflow' })
 }
 
 /** 初始化 */
@@ -219,22 +261,3 @@ onMounted(async () => {
   await initData()
 })
 </script>
-
-<!-- TODO @lesan：可以用 cursor 搞成 unocss 哈 -->
-<style lang="scss" scoped>
-.border-bottom {
-  border-bottom: 1px solid #dcdfe6;
-}
-
-.text-primary {
-  color: #3473ff;
-}
-
-.bg-primary {
-  background-color: #3473ff;
-}
-
-.border-primary {
-  border-color: #3473ff;
-}
-</style>

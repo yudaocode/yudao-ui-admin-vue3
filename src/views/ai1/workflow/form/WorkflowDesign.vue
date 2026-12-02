@@ -1,270 +1,147 @@
+<!-- AI 工作流：设计步骤。画布编辑、运行前完整校验、按当前画布调试与运行记录 -->
 <template>
   <div class="relative" style="width: 100%; height: 700px">
-    <Tinyflow
-      v-if="workflowData"
-      ref="tinyflowRef"
-      :className="'custom-class'"
-      :style="{ width: '100%', height: '100%' }"
-      :data="workflowData"
-      :provider="provider"
-    />
-    <div class="absolute top-30px right-30px">
-      <el-button @click="testWorkflowModel" type="primary" v-hasPermi="['ai1:workflow:test']">
-        测试
+    <WorkflowGraphEditor ref="graphEditorRef" :graph="workflowData" />
+    <div class="absolute top-30px right-30px z-10 flex items-center gap-10px">
+      <el-button
+        v-hasPermi="['ai1:workflow:query']"
+        :disabled="!workflowId"
+        @click="recordDialogRef?.open(workflowId, formData?.name)"
+      >
+        <Icon icon="ep:list" class="mr-4px" />运行记录
+      </el-button>
+      <el-button v-hasPermi="['ai1:workflow:test']" type="primary" @click="openDebug">
+        <Icon icon="ep:video-play" class="mr-4px" />调试
       </el-button>
     </div>
 
-    <!-- 测试窗口 -->
-    <el-drawer v-model="showTestDrawer" title="工作流测试" :modal="false">
-      <fieldset>
-        <legend class="ml-15px"><h3>运行参数配置</h3></legend>
-        <div class="p-20px">
-          <div
-            class="flex justify-around mb-10px"
-            v-for="(param, index) in params4Test"
-            :key="index"
-          >
-            <el-select class="w-200px!" v-model="param.key" placeholder="参数名">
-              <el-option
-                v-for="(value, key) in paramsOfStartNode"
-                :key="key"
-                :label="value?.description || key"
-                :value="key"
-                :disabled="!!value?.disabled"
-              />
-            </el-select>
-            <el-input class="w-200px!" v-model="param.value" placeholder="参数值" />
-            <el-button type="danger" plain :icon="Delete" circle @click="removeParam(index)" />
-          </div>
-          <!-- TODO @lesan：是不是不用添加和删除参数，直接把必填和选填列出来，然后加上参数校验？ -->
-          <el-button type="primary" plain @click="addParam">添加参数</el-button>
-        </div>
-      </fieldset>
-      <fieldset class="mt-20px bg-#f8f9fa">
-        <legend class="ml-15px"><h3>运行结果</h3></legend>
-        <div class="p-20px">
-          <div v-if="loading"> <el-text type="primary">执行中...</el-text></div>
-          <div v-else-if="error">
-            <el-text type="danger">{{ error }}</el-text>
-          </div>
-          <pre v-else-if="testResult" class="result-content">
-            {{ JSON.stringify(testResult, null, 2) }}
-          </pre>
-          <div v-else> <el-text type="info">点击运行查看结果</el-text> </div>
-        </div>
-      </fieldset>
-      <el-button class="mt-20px w-100%" size="large" type="success" @click="goRun">
-        运行流程
-      </el-button>
-    </el-drawer>
+    <!-- 校验未通过：列出全部错误，点击定位到节点；画布中对应节点、连线已标红 -->
+    <div
+      v-if="graphErrors.length > 0"
+      class="absolute bottom-16px left-16px z-10 max-h-240px w-420px overflow-y-auto rounded-6px bg-[var(--el-bg-color)] p-12px shadow-[var(--el-box-shadow-light)]"
+    >
+      <div class="mb-8px flex items-center justify-between">
+        <el-text type="danger">校验未通过，共 {{ graphErrors.length }} 处问题</el-text>
+        <el-button link @click="clearErrors"><Icon icon="ep:close" /></el-button>
+      </div>
+      <el-alert
+        v-for="(item, index) in graphErrors"
+        :key="index"
+        class="mb-6px"
+        :class="{ 'cursor-pointer': item.nodeId }"
+        type="error"
+        :title="item.message"
+        :description="formatErrorLocation(item)"
+        :closable="false"
+        @click="item.nodeId && graphEditorRef?.selectNode(item.nodeId)"
+      />
+    </div>
+
+    <!-- TODO @AI：注释 -->
+    <WorkflowRunDrawer ref="runDrawerRef" @change="handleRunChange" />
+    <!-- TODO @AI：注释 -->
+    <WorkflowRunRecordDialog ref="recordDialogRef" />
   </div>
 </template>
 
 <script setup lang="ts">
-import Tinyflow from '@/components/Tinyflow/Tinyflow.vue'
 import * as WorkflowApi from '@/api/ai1/workflow'
-// TODO @lesan：要不使用 ICon 哪个组件哈
-import { Delete } from '@element-plus/icons-vue'
+import type { WorkflowRunVO } from '@/api/ai1/workflow/run'
+import { checkPermi } from '@/utils/permission'
+import WorkflowGraphEditor from './WorkflowGraphEditor.vue'
+import WorkflowRunDrawer from '../run/WorkflowRunDrawer.vue'
+import WorkflowRunRecordDialog from '../run/WorkflowRunRecordDialog.vue'
+import { validateWorkflowGraph, type WorkflowGraph, type WorkflowGraphError } from '../graph/graph'
 
-defineProps<{
-  provider: any
-}>()
+/** AI 工作流：设计步骤 */
+defineOptions({ name: 'AiWorkflowDesign' })
 
-type WorkflowParam = {
-  key: string
-  value: string
-}
+/** 工作流表单（由 form/index.vue 通过 v-model 传入），用于取编号与名称 */
+const formData = defineModel<Record<string, any>>()
 
-type StartNodeParameter = {
-  name: string
-  dataType: string
-  description?: string
-  disabled?: boolean
-  required?: boolean
-  defaultValue?: string
-}
-
-const tinyflowRef = ref()
+const message = useMessage()
+const graphEditorRef = ref<InstanceType<typeof WorkflowGraphEditor>>()
+const runDrawerRef = ref<InstanceType<typeof WorkflowRunDrawer>>()
+const recordDialogRef = ref<InstanceType<typeof WorkflowRunRecordDialog>>()
 const workflowData = inject('workflowData') as Ref
-const showTestDrawer = ref(false)
-const params4Test = ref<WorkflowParam[]>([])
-const paramsOfStartNode = ref<Record<string, StartNodeParameter>>({})
-const testResult = ref(null)
-const loading = ref(false)
-const error = ref<string | null>(null)
+const graphErrors = ref<WorkflowGraphError[]>([]) // 最近一次运行前校验的错误
 
-/** 展示工作流测试抽屉 */
-const testWorkflowModel = () => {
-  showTestDrawer.value = !showTestDrawer.value
-}
+/** 运行记录关联已保存的工作流；新建未保存时为空 */
+const workflowId = computed<number | undefined>(() => formData.value?.id)
 
-/** 运行流程 */
-const goRun = async () => {
-  try {
-    const val = tinyflowRef.value.getData()
-    loading.value = true
-    error.value = null
-    testResult.value = null
-    /// 查找start节点
-    const startNode = getStartNode()
+/** 获取当前编辑器中的流程数据 */
+const getEditorData = () => graphEditorRef.value!.getData() as WorkflowGraph
 
-    // 获取参数定义
-    const parameters = startNode.data?.parameters || []
-    const paramDefinitions: Record<string, string> = {}
-    parameters.forEach((param: StartNodeParameter) => {
-      paramDefinitions[param.name] = param.dataType
-    })
-
-    // 参数类型转换
-    const convertedParams = {}
-    for (const { key, value } of params4Test.value) {
-      const paramKey = key.trim()
-      if (!paramKey) continue
-
-      let dataType = paramDefinitions[paramKey]
-      if (!dataType) {
-        dataType = 'String'
-      }
-
-      try {
-        convertedParams[paramKey] = convertParamValue(value, dataType)
-      } catch (e) {
-        const message = e instanceof Error ? e.message : String(e)
-        throw new Error(`参数 ${paramKey} 转换失败: ${message}`)
-      }
-    }
-
-    const data = {
-      graph: JSON.stringify(val),
-      params: convertedParams
-    }
-
-    const response = await WorkflowApi.testWorkflow(data)
-    testResult.value = response
-  } catch (err) {
-    const responseMessage =
-      err && typeof err === 'object' && 'response' in err
-        ? (err as any).response?.data?.message
-        : undefined
-    error.value = responseMessage || '运行失败，请检查参数和网络连接'
-  } finally {
-    loading.value = false
+/**
+ * 运行前完整校验：先做前端基础校验；有设计权限时再调用后端 validate 拿完整错误列表。
+ * /run/debug 执行前后端仍会再校验一次
+ */
+const validateBeforeRun = async (graph: WorkflowGraph) => {
+  let errors: WorkflowGraphError[]
+  const errorMessage = validateWorkflowGraph(graph)
+  if (errorMessage) {
+    errors = [{ message: errorMessage }]
+  } else if (checkPermi(['ai1:workflow:create', 'ai1:workflow:update'])) {
+    const result = await WorkflowApi.validateWorkflow({ graph: JSON.stringify(graph) })
+    errors = result.valid ? [] : result.errors || []
+  } else {
+    errors = []
   }
+  graphErrors.value = errors
+  graphEditorRef.value?.markErrors(errors)
+  if (errors.length > 0) {
+    message.error(`校验未通过：${errors[0].message}`)
+  }
+  return errors.length === 0
 }
 
-/** 监听测试抽屉的开启，获取开始节点参数列表 */
-watch(showTestDrawer, (value) => {
-  if (!value) return
-
-  /// 查找start节点
-  const startNode = getStartNode()
-
-  // 获取参数定义
-  const parameters = startNode.data?.parameters || []
-  const paramDefinitions: Record<string, StartNodeParameter> = {}
-
-  // 加入参数选项方便用户添加非必须参数
-  parameters.forEach((param: StartNodeParameter) => {
-    paramDefinitions[param.name] = param
+/** 调试：运行当前画布（可未保存修改）；运行记录需关联已保存的工作流 */
+const openDebug = () => {
+  if (!workflowId.value) {
+    message.warning('新建的工作流需先保存；保存后在列表中「修改」进入调试，或直接「运行」')
+    return
+  }
+  runDrawerRef.value?.open({
+    mode: 'debug',
+    graph: getEditorData(),
+    getGraph: getEditorData,
+    beforeRun: validateBeforeRun,
+    workflowId: workflowId.value,
+    workflowName: formData.value?.name
   })
-
-  function mergeIfRequiredButNotSet(target: WorkflowParam[]) {
-    let needPushList: WorkflowParam[] = []
-    for (let key in paramDefinitions) {
-      let param = paramDefinitions[key]
-
-      if (param.required) {
-        let item = target.find((item: WorkflowParam) => item.key === key)
-
-        if (!item) {
-          needPushList.push({ key: param.name, value: param.defaultValue || '' })
-        }
-      }
-    }
-    target.push(...needPushList)
-  }
-  // 自动装载需必填的参数
-  mergeIfRequiredButNotSet(params4Test.value)
-
-  paramsOfStartNode.value = paramDefinitions
-})
-
-/** 获取开始节点 */
-const getStartNode = () => {
-  const val = tinyflowRef.value.getData()
-  const startNode = val.nodes.find((node) => node.type === 'startNode')
-  if (!startNode) {
-    throw new Error('流程缺少开始节点')
-  }
-  return startNode
 }
 
-/** 添加参数项 */
-const addParam = () => {
-  params4Test.value.push({ key: '', value: '' })
+/** 运行进度：画布节点按运行状态着色 */
+const handleRunChange = (_run: WorkflowRunVO, statusMap: Record<string, number>) => {
+  graphEditorRef.value?.setRunStatus(statusMap)
 }
 
-/** 删除参数项 */
-const removeParam = (index: number) => {
-  params4Test.value.splice(index, 1)
+const clearErrors = () => {
+  graphErrors.value = []
+  graphEditorRef.value?.markErrors([])
 }
 
-/** 类型转换函数 */
-const convertParamValue = (value: string, dataType: string) => {
-  if (value === '') return null // 空值处理
-
-  switch (dataType) {
-    case 'String':
-      return String(value)
-    case 'Number':
-      const num = Number(value)
-      if (isNaN(num)) throw new Error('非数字格式')
-      return num
-    case 'Boolean':
-      if (value.toLowerCase() === 'true') return true
-      if (value.toLowerCase() === 'false') return false
-      throw new Error('必须为 true/false')
-    case 'Object':
-    case 'Array':
-      try {
-        return JSON.parse(value)
-      } catch (e) {
-        const message = e instanceof Error ? e.message : String(e)
-        throw new Error(`JSON格式错误: ${message}`)
-      }
-    default:
-      throw new Error(`不支持的类型: ${dataType}`)
-  }
+/** 错误定位：节点、连线、字段 */
+const formatErrorLocation = (item: WorkflowGraphError) => {
+  const parts: string[] = []
+  if (item.nodeId) parts.push(`节点 ${item.nodeId}`)
+  if (item.edgeId) parts.push(`连线 ${item.edgeId}`)
+  if (item.field) parts.push(`字段 ${item.field}`)
+  return parts.join(' · ') || '整个工作流'
 }
 
-/** 表单校验 */
+/** 表单校验：同步画布数据并做基础校验；拓扑、引用等完整校验由后端负责 */
 const validate = async () => {
-  try {
-    // 获取最新的流程数据
-    if (!workflowData.value) {
-      throw new Error('请设计流程')
-    }
-    workflowData.value = tinyflowRef.value.getData()
-    return true
-  } catch (error) {
-    throw error
+  if (!workflowData.value) {
+    throw new Error('请设计流程')
   }
+  workflowData.value = getEditorData()
+  const errorMessage = validateWorkflowGraph(workflowData.value)
+  if (errorMessage) {
+    throw new Error(errorMessage)
+  }
+  return true
 }
-defineExpose({
-  validate
-})
-</script>
 
-<style lang="css" scoped>
-.result-content {
-  max-height: 300px;
-  padding: 12px;
-  overflow: auto;
-  font-family: Monaco, Consolas, monospace;
-  font-size: 14px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  background: white;
-  border-radius: 4px;
-}
-</style>
+defineExpose({ validate })
+</script>
