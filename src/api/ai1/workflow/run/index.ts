@@ -1,0 +1,88 @@
+import request from '@/config/axios'
+
+// AI 工作流运行
+export interface WorkflowRunVO {
+  id: number // 运行编号
+  workflowId: number // 工作流编号
+  workflowName?: string | null // 当前工作流名称；已删除时为空
+  status: number // 运行状态，见 WorkflowRunStatusEnum
+  userId?: number | null
+  inputs?: Record<string, unknown> | null // 调用参数；分页不返回
+  outputs?: Record<string, unknown> | null // 结束节点输出，仅成功时有值；分页不返回
+  errorMessage?: string | null
+  startTime: number
+  endTime?: number | null
+  duration?: number | null // 毫秒
+  createTime?: number
+  nodes?: WorkflowRunNodeSummaryVO[] // 节点摘要，按开始时间升序；仅 /get 返回
+}
+
+// AI 工作流节点运行摘要；没有记录的节点即未执行
+export interface WorkflowRunNodeSummaryVO {
+  nodeKey: string // 图中的节点编号
+  status: number // 节点状态，见 WorkflowRunNodeStatusEnum
+  errorMessage?: string | null
+  retryCount?: number
+  startTime: number
+  endTime?: number | null
+  duration?: number | null
+}
+
+// AI 工作流节点运行详情：解析引用后的输入与输出
+export interface WorkflowRunNodeVO extends WorkflowRunNodeSummaryVO {
+  nodeName?: string | null // 快照中节点 data.name
+  nodeType: string // 快照中节点 type
+  inputs?: Record<string, unknown> | null // 输入，完整保存
+  outputs?: Record<string, unknown> | null // 输出，完整保存
+}
+
+// 画布调试：运行当前画布（可未保存修改），工作流需已保存
+export interface WorkflowRunDebugReqVO {
+  workflowId: number
+  graph: string // 当前画布的图 JSON
+  inputs: Record<string, any> // 开始节点参数
+}
+
+// 手动运行：运行已保存的工作流定义
+export interface WorkflowRunCreateReqVO {
+  workflowId: number
+  inputs: Record<string, any>
+}
+
+// AI 工作流运行 API
+export const WorkflowRunApi = {
+  // 画布调试，返回运行编号
+  debugWorkflowRun: async (data: WorkflowRunDebugReqVO): Promise<number> => {
+    return await request.post({ url: `/ai1/workflow/run/debug`, data })
+  },
+
+  // 手动运行已保存的工作流，返回运行编号
+  createWorkflowRun: async (data: WorkflowRunCreateReqVO): Promise<number> => {
+    return await request.post({ url: `/ai1/workflow/run/create`, data })
+  },
+
+  // 停止运行
+  stopWorkflowRun: async (id: number): Promise<boolean> => {
+    return await request.post({ url: `/ai1/workflow/run/stop?id=` + id })
+  },
+
+  // 获得运行（含节点摘要），运行中按 1 秒轮询
+  getWorkflowRun: async (id: number): Promise<WorkflowRunVO> => {
+    return await request.get({ url: `/ai1/workflow/run/get?id=` + id })
+  },
+
+  // 获得本次运行使用的图（JSON 字符串）
+  getWorkflowRunGraph: async (id: number): Promise<string> => {
+    return await request.get({ url: `/ai1/workflow/run/get-graph?id=` + id })
+  },
+
+  // 获得节点运行的输入输出快照
+  getWorkflowRunNode: async (runId: number, nodeKey: string): Promise<WorkflowRunNodeVO> => {
+    return await request.get({ url: `/ai1/workflow/run/node/get`, params: { runId, nodeKey } })
+  },
+
+  // 获得运行记录分页
+  getWorkflowRunPage: async (params: any) => {
+    return await request.get({ url: `/ai1/workflow/run/page`, params })
+  }
+}
