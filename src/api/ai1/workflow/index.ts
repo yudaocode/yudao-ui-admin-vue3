@@ -20,6 +20,7 @@ export const deleteWorkflow = async (id) => {
   return await request.delete({ url: '/ai1/workflow/delete?id=' + id })
 }
 
-export const testWorkflow = async (data) => {
-  return await request.post({ url: '/ai1/workflow/test', data })
+// 校验工作流图（可未保存），返回 { valid, errors }
+export const validateWorkflow = async (data: { graph: string }) => {
+  return await request.post({ url: '/ai1/workflow/validate', data })
 }
