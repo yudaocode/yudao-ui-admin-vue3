@@ -7,7 +7,7 @@ import type { AjExcelViewConfig } from '@/api/report/ajreport/excel'
 export const VIEW_CONFIG_KEY = 'ajViewConfig'
 
 /** 绘图资源的名称，同后端 AjUniverSnapshotUtil#RESOURCE_DRAWING */
-const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN'
+export const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN'
 
 /** 解析报表内容（Univer 工作簿快照的 JSON 字符串）；为空、不是对象时返回 null */
 export const parseSnapshot = (content?: string | null): Record<string, any> | null => {
@@ -37,8 +37,27 @@ export const setViewConfig = (snapshot: Record<string, any>, config: AjExcelView
   }
 }
 
+/** 条件格式插件在快照 resources 里的名称：{ 工作表编号: 规则[] }，规则的 ranges 是行列号 */
+export const RESOURCE_CONDITIONAL_FORMATTING = 'SHEET_CONDITIONAL_FORMATTING_PLUGIN'
+
+/**
+ * 快照里的工作表（按 sheetOrder），查看设置的展示分页选择用（上游跟进 AF.23）。
+ * 含已隐藏的工作表，hidden 标记出来，由使用方决定是否列出（展示分页只在可见的工作表里选，见 sheetPagination#resolvePagedSheetId）
+ */
+export const listSheets = (
+  snapshot?: Record<string, any> | null
+): { id: string; name: string; hidden: boolean }[] =>
+  ((snapshot?.sheetOrder ?? []) as string[])
+    .filter((id) => snapshot?.sheets?.[id])
+    .map((id) => ({
+      id,
+      name: snapshot!.sheets[id].name || id,
+      // Univer 的 hidden 是 BooleanNumber（0、1），旧快照可能是布尔值
+      hidden: !!snapshot!.sheets[id].hidden
+    }))
+
 /** 快照里各工作表的绘图项（图片、图表）：{ 工作表编号: 绘图项[] } */
-const getDrawings = (snapshot: Record<string, any>): Record<string, any[]> => {
+export const getDrawings = (snapshot: Record<string, any>): Record<string, any[]> => {
   const resource = (snapshot.resources ?? []).find((item: any) => item?.name === RESOURCE_DRAWING)
   if (!resource?.data) return {}
   try {
@@ -58,7 +77,7 @@ const getDrawings = (snapshot: Record<string, any>): Record<string, any[]> => {
  * 工作表有内容的行数、列数（上游跟进 UP-F04）：单元格（含只有样式的空白单元格）、合并、图片与图表占到的最大行列；
  * 都没有时返回 null，查看器不改工作表大小
  */
-const getUsedSize = (
+export const getUsedSize = (
   sheet: any,
   drawings: any[]
 ): { rowCount: number; columnCount: number } | null => {

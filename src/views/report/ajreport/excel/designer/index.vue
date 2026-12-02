@@ -242,6 +242,7 @@
         v-model="viewConfigVisible"
         :config="viewConfig"
         :data-sets="dataSet.filter((item) => !item.unavailable)"
+        :sheets="sheets"
         @confirm="(config: ExcelApi.AjExcelViewConfig) => (viewConfig = config)"
       />
     </template>
@@ -264,7 +265,7 @@ import {
 import UniverSheet from '../components/UniverSheet.vue'
 import type { AjExcelChart, UniverCellInfo } from '../components/univerRuntime'
 import { checkExcelWorkbench } from '../components/univerWorkbench'
-import { getViewConfig, parseSnapshot, setViewConfig } from '../components/viewConfig'
+import { getViewConfig, listSheets, parseSnapshot, setViewConfig } from '../components/viewConfig'
 
 const ViewConfigDialog = defineAsyncComponent(() => import('./ViewConfigDialog.vue'))
 const ChartPanel = defineAsyncComponent(() => import('./ChartPanel.vue'))
@@ -310,6 +311,7 @@ const activeNames = ref<string[]>([])
 const viewConfig = ref<ExcelApi.AjExcelViewConfig>({})
 const viewConfigVisible = ref(false)
 const viewConfigLoaded = ref(false) // 首次打开时才渲染（加载）弹窗组件，之后关闭时保留
+const sheets = ref<{ id: string; name: string }[]>([]) // 打开查看设置时表格里的工作表，展示分页选择用
 // 当前正在拖拽的字段占位符，如 #{数据集编码.字段}；拖拽结束后清空
 let draggableFieldLabel: string | null = null
 
@@ -717,8 +719,14 @@ const removeDataSet = (target: DataSetApi.AjDataSetByCodeVO) => {
   dataSet.value = dataSet.value.filter((item) => item.code !== target.code)
 }
 
-/** 打开查看设置 */
+/** 打开查看设置：按表格当前的工作表（含导入、新增、改名后未保存的）填充展示分页的工作表选项 */
 const openViewConfig = () => {
+  try {
+    sheets.value = listSheets(frameRef.value?.getSnapshot())
+  } catch {
+    // 表格未就绪：工作表选项为空，展示分页默认第一个可见的工作表
+    sheets.value = []
+  }
   viewConfigLoaded.value = true
   viewConfigVisible.value = true
 }

@@ -10,6 +10,9 @@
  * 且不带登录令牌、401 不跳登录页。
  * 预览：服务端按报表编码与查询参数展开数据集，返回可直接渲染的工作簿快照（公式格只带重算值），浏览器只读显示，不取数、不重算。
  * 导出 xlsx / pdf / docx、打印：服务端按最近一次预览的查询参数重新生成，不提交当前表格内容；打印用的 PDF 与导出 PDF 同一份。
+ * 查询条件在表格上方紧凑排列（上游跟进 AF.23，原为左侧栏），控件见 QueryParamField；「重置」回到打开页面时的条件并重新查询。
+ * 展示分页（上游跟进 AF.23）：查看设置开启后，底部分页条把一个工作表按行切页（见 sheetPagination.ts），其他工作表不变；
+ * 每次查询回到第 1 页；查看者可临时关掉分页看完整工作表。导出、打印仍是完整工作簿
  !-->
 <template>
   <div class="h-100vh w-full flex flex-col overflow-hidden bg-white">
@@ -25,9 +28,9 @@
       <div
         class="flex flex-[0_0_36px] items-center overflow-x-auto overflow-y-hidden border-b border-b-[#e8eaec] border-b-solid px-12px"
       >
-        <!-- 隐藏行号列标时，侧边栏开关放在工具栏，不浮在表格左上角挡住 A1（上游跟进 UP-F04） -->
-        <el-button v-if="headersHidden" class="mr-16px !text-[#444]" link @click="toggleSidebar">
-          <Icon :icon="collapsed ? 'ep:d-arrow-right' : 'ep:d-arrow-left'" class="mr-4px" />
+        <!-- 查询条件的展开、收起：收起后表格占满高度 -->
+        <el-button v-if="hasParams" class="mr-16px !text-[#444]" link @click="toggleQueryBar">
+          <Icon :icon="collapsed ? 'ep:arrow-down' : 'ep:arrow-up'" class="mr-4px" />
           查询条件
         </el-button>
         <el-button
@@ -69,80 +72,81 @@
           <Icon icon="ep:printer" class="mr-4px" />打印
         </el-button>
       </div>
-      <div class="relative min-h-0 flex flex-auto">
-        <!-- 侧边栏开关：收起时贴左边，展开时贴查询栏右侧；隐藏行号列标时改用工具栏的按钮 -->
-        <div
-          v-if="!headersHidden"
-          class="absolute top-20px z-10 h-60px w-20px flex cursor-pointer items-center justify-center border border-[#e8eaec] border-l-0 rounded-r-4px border-solid bg-white text-[#909399] transition-all duration-200 ease-in-out -translate-y-1/2 hover:bg-[#f5f7fa] hover:text-[#409eff]"
-          :class="collapsed ? 'left-0' : 'left-200px'"
-          @click="toggleSidebar"
-        >
-          <Icon :icon="collapsed ? 'ep:d-arrow-right' : 'ep:d-arrow-left'" />
+      <!-- 查询条件：表格上方紧凑排列，放不下时换行；多个数据集都有参数时在每组前标出数据集编码 -->
+      <div
+        v-if="hasParams && !collapsed"
+        class="flex flex-[0_0_auto] flex-wrap items-center gap-x-16px gap-y-8px border-b border-b-[#e8eaec] border-b-solid px-12px py-8px text-12px"
+      >
+        <template v-for="(group, groupIndex) in paramGroups" :key="groupIndex + 'excel'">
+          <span
+            v-if="showGroupName && group.children.length"
+            class="rounded-2px bg-[#f4f4f5] px-6px leading-20px text-[#909399]"
+          >
+            {{ group.name }}
+          </span>
+          <div
+            v-for="(param, paramIndex) in group.children"
+            :key="paramIndex + 'excel2'"
+            class="flex items-center"
+          >
+            <!-- 按查看设置显示中文标签与控件（上游跟进 UP-F01）；没有设置时同旧报表：参数名 + 文本框 -->
+            <label
+              class="mr-6px whitespace-nowrap text-[#606266]"
+              :title="group.name + '.' + param.name"
+            >
+              {{ param.config?.label || param.name }}：
+            </label>
+            <QueryParamField
+              v-model="param.value"
+              :config="param.config"
+              size="small"
+              :width-class="fieldWidthClass(param.config)"
+            />
+          </div>
+        </template>
+        <div class="flex items-center">
+          <el-button type="primary" size="small" :loading="querying" @click="searchPreview">
+            查询
+          </el-button>
+          <el-button size="small" :disabled="querying" @click="resetQuery">重置</el-button>
         </div>
-        <!-- 查询栏 -->
-        <div
-          class="box-border rounded-4px bg-white text-14px transition-all duration-200 ease-in-out"
-          :class="
-            collapsed
-              ? 'flex-[0_0_0px] w-0 overflow-hidden p-0'
-              : 'flex-[0_0_200px] w-200px overflow-y-auto p-20px border-l border-l-[#e8eaec] border-l-solid shadow-[2px_0_8px_rgba(0,0,0,0.1)]'
-          "
-        >
-          <el-form>
-            <h2 class="text-14px leading-30px">表格查询</h2>
-            <div v-for="(group, groupIndex) in paramGroups" :key="groupIndex + 'excel'">
-              <h4 class="text-12px">{{ group.name }}</h4>
-              <div
-                v-for="(param, paramIndex) in group.children"
-                :key="paramIndex + 'excel2'"
-                class="mb-10px text-12px"
-              >
-                <!-- 按查看设置显示中文标签与控件（上游跟进 UP-F01）；没有设置时同旧报表：参数名 + 文本框 -->
-                <label class="leading-20px">{{ param.config?.label || param.name }}：</label>
-                <el-date-picker
-                  v-if="
-                    param.config?.type === AJ_EXCEL_PARAM_TYPE.DATE ||
-                    param.config?.type === AJ_EXCEL_PARAM_TYPE.DATETIME
-                  "
-                  v-model="param.value"
-                  class="!w-full"
-                  :type="param.config.type"
-                  :value-format="
-                    param.config.type === AJ_EXCEL_PARAM_TYPE.DATE
-                      ? 'YYYY-MM-DD'
-                      : 'YYYY-MM-DD HH:mm:ss'
-                  "
-                />
-                <el-select
-                  v-else-if="
-                    param.config?.type === AJ_EXCEL_PARAM_TYPE.SELECT && param.config.options
-                  "
-                  v-model="param.value"
-                  class="!w-full"
-                  :multiple="!!param.config.multiple"
-                  clearable
-                  filterable
-                >
-                  <el-option
-                    v-for="option in param.config.options"
-                    :key="option.value"
-                    :label="option.label"
-                    :value="option.value"
-                  />
-                </el-select>
-                <el-input
-                  v-else
-                  v-model="param.value"
-                  :type="param.config?.type === AJ_EXCEL_PARAM_TYPE.NUMBER ? 'number' : 'text'"
-                />
-              </div>
-            </div>
-            <el-button class="w-full" @click="searchPreview">查询</el-button>
-          </el-form>
-        </div>
-        <div class="relative min-w-0 flex-auto">
-          <UniverSheet ref="frameRef" />
-        </div>
+      </div>
+      <div class="relative min-h-0 flex-auto">
+        <UniverSheet ref="frameRef" />
+      </div>
+      <!-- 展示分页：查看设置开启且有可分页的工作表时显示；关掉开关看完整工作表，查询后回到第 1 页 -->
+      <div
+        v-if="paging.available"
+        class="flex flex-[0_0_auto] flex-wrap items-center gap-x-12px gap-y-4px border-t border-t-[#e8eaec] border-t-solid px-12px py-4px text-12px text-[#606266]"
+      >
+        <!-- 分页的工作表不能分页（生效的筛选、不能按页映射的条件格式）时，显示完整工作表，只提示原因 -->
+        <span v-if="paging.fallback" class="text-[#e6a23c]">
+          工作表「{{ paging.sheetName }}」{{ paging.fallback }}，已显示完整工作表
+        </span>
+        <el-switch
+          v-else
+          v-model="paging.on"
+          size="small"
+          active-text="分页显示"
+          @change="requestRender"
+        />
+        <template v-if="!paging.fallback && paging.on">
+          <span class="max-w-240px truncate" :title="paging.sheetName">
+            工作表「{{ paging.sheetName }}」
+          </span>
+          <el-pagination
+            v-model:current-page="paging.page"
+            v-model:page-size="paging.pageSize"
+            :page-sizes="PAGE_SIZE_OPTIONS"
+            :total="paging.total"
+            size="small"
+            background
+            layout="total, sizes, prev, pager, next, jumper"
+            @size-change="handlePageSizeChange"
+            @current-change="requestRender"
+          />
+        </template>
+        <span v-else-if="!paging.fallback" class="text-[#909399]">当前显示完整工作表</span>
       </div>
     </template>
   </div>
@@ -153,14 +157,28 @@ import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import * as ExcelApi from '@/api/report/ajreport/excel'
 import * as ShareAccessApi from '@/api/report/ajreport/share/access'
-import { AJ_EXCEL_EXPORT_TYPE, AJ_EXCEL_PARAM_TYPE, AJ_PERMISSION } from '../../utils/constants'
+import {
+  AJ_EXCEL_EXPORT_TYPE,
+  AJ_EXCEL_PAGE_SIZES,
+  AJ_EXCEL_PARAM_TYPE,
+  AJ_PERMISSION
+} from '../../utils/constants'
+import QueryParamField from '../components/QueryParamField.vue'
 import UniverSheet from '../components/UniverSheet.vue'
+import {
+  getPagingFallbackReason,
+  paginateSnapshot,
+  resolvePagedSheetId
+} from '../components/sheetPagination'
 import { getViewConfig, parseSnapshot, trimBlank } from '../components/viewConfig'
 
 defineOptions({ name: 'AjExcelViewer' })
 
 /** 导出 Word 的文件类型（docx） */
 const DOCX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
+/** 分页条的每页行数选项：从小到大排列（AJ_EXCEL_PAGE_SIZES 的第一个是默认值，不是最小值） */
+const PAGE_SIZE_OPTIONS = [...AJ_EXCEL_PAGE_SIZES].sort((a, b) => a - b)
 
 const props = defineProps({
   // 匿名分享令牌；传入后走匿名接口并跳过权限检查
@@ -196,9 +214,33 @@ const message = useMessage()
 
 const frameRef = ref<InstanceType<typeof UniverSheet>>()
 const paramGroups = ref<ParamGroup[]>([]) // 查询表单
-const collapsed = ref(true) // 默认收起侧边栏
-const headersHidden = ref(false) // 查看设置隐藏了行号列标：表格左上角没有行头可让，侧边栏开关放到工具栏
+const collapsed = ref(false) // 查询条件默认展开
+const querying = ref(false) // 打开页面的首次加载（读模板、首次预览）、查询、重置进行中：期间不再发起查询、重置
 const exporting = ref(false)
+// 展示分页的状态：available 为查看设置开启了分页且有可分页的工作表；on 为查看者没有临时关掉分页；
+// fallback 为分页的工作表不能分页的原因（生效的筛选、不能按页映射的条件格式），非空时回退到完整工作表并提示
+const paging = reactive({
+  available: false,
+  on: true,
+  fallback: '',
+  page: 1,
+  pageSize: AJ_EXCEL_PAGE_SIZES[0],
+  total: 0, // 表体行数（不含表头、隐藏行）
+  sheetName: ''
+})
+// 最近一次预览的完整快照与查看设置：翻页、切换分页开关时由它重新切页，不再请求服务端
+let currentSnapshot: Record<string, any> | null = null
+let currentViewConfig: ExcelApi.AjExcelViewConfig | undefined
+// 查看者在分页条改过每页行数后，重新查询时沿用，不再回到查看设置里的行数
+let pageSizeChosen = false
+// 表格重建串行执行：正在重建时又翻页，等这次完成后只按最新的页码再建一次
+let rendering: Promise<void> | null = null
+let renderAgain = false
+// 打开页面时的查询参数（JSON 字符串），「重置」回到它：URL 初值合并后的模板参数，或首次预览实际使用的参数；
+// 首次加载完成前为 null
+let initialSetParamText: string | null = null
+// 查询表单最近一次使用的查看设置：重置时按它重新渲染表单
+let formViewConfig: ExcelApi.AjExcelViewConfig | undefined
 // 最近一次预览返回的查询参数 { 数据集编码: { 参数名: 值 } }，导出时原样回传；保存的分组可能是 null
 let setParamObject: Record<string, Record<string, any> | null> = {}
 // 点击“查询”时提交的查询参数（JSON 字符串），首次预览为空，由后端按保存的默认值取数
@@ -217,6 +259,12 @@ const canExport = computed(() => !!props.shareToken || !!currentReportCode.value
 const hasViewPermission = computed(
   () => !!props.shareToken || checkPermi([AJ_PERMISSION.EXCEL.query, AJ_PERMISSION.EXCEL.design])
 )
+// 有查询参数时才显示查询条件区及其开关
+const hasParams = computed(() => paramGroups.value.some((group) => group.children.length > 0))
+// 不止一个数据集有参数时，在每组前标出数据集编码，区分同名参数
+const showGroupName = computed(
+  () => paramGroups.value.filter((group) => group.children.length > 0).length > 1
+)
 
 /** 匿名请求：提示「链接已失效」时先换一次新令牌再重试一次（延期会让旧令牌作废）；换不到则由分享页切到失效状态 */
 const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promise<T> => {
@@ -229,14 +277,51 @@ const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promi
   }
 }
 
-/** 切换侧边栏显示/隐藏；表格随容器大小自动调整 */
-const toggleSidebar = () => {
+/** 展开、收起查询条件；表格随容器大小自动调整 */
+const toggleQueryBar = () => {
   collapsed.value = !collapsed.value
 }
 
-/** 查询：按表单里的参数重新预览 */
-const searchPreview = () => {
-  const setParam = Object.fromEntries(
+/** 控件宽度：日期时间、多选下拉放宽，其余统一宽度，保持一行能放下多个条件 */
+const fieldWidthClass = (config?: ExcelApi.AjExcelParamConfig) => {
+  if (config?.type === AJ_EXCEL_PARAM_TYPE.DATETIME) return '!w-200px'
+  if (config?.type === AJ_EXCEL_PARAM_TYPE.SELECT && config.multiple) return '!w-220px'
+  return '!w-160px'
+}
+
+/** 查询：按表单里的参数重新预览，分页回到第 1 页（见 preview） */
+const searchPreview = async () => {
+  if (querying.value) return
+  setParamText = JSON.stringify(buildFormSetParam())
+  // 每次都重新加载需要改成刷新
+  // 说明：本轮有意保持与 AJ 一致，查询时销毁并重建表格（见 createSheet），不改成局部刷新
+  querying.value = true
+  try {
+    await preview()
+  } finally {
+    querying.value = false
+  }
+}
+
+/**
+ * 重置：表单回到打开页面时的查询参数（含 URL 初值）并重新查询。
+ * 不改 setParamObject：导出、打印只按最近一次成功预览的参数，重查在途或失败时仍与画面上的表格一致
+ */
+const resetQuery = async () => {
+  if (querying.value || initialSetParamText == null) return
+  renderForm(formViewConfig, parseJson(initialSetParamText, {}))
+  setParamText = initialSetParamText
+  querying.value = true
+  try {
+    await preview()
+  } finally {
+    querying.value = false
+  }
+}
+
+/** 表单里的参数转成提交的查询参数 { 数据集编码: { 参数名: 值 } } */
+const buildFormSetParam = () =>
+  Object.fromEntries(
     paramGroups.value
       .filter((group) => group.name)
       .map((group) => [
@@ -244,11 +329,6 @@ const searchPreview = () => {
         Object.fromEntries(group.children.map((param) => [param.name, toParamValue(param.value)]))
       ])
   )
-  setParamText = JSON.stringify(setParam)
-  // 每次都重新加载需要改成刷新
-  // 说明：本轮有意保持与 AJ 一致，查询时销毁并重建表格（见 createSheet），不改成局部刷新
-  preview()
-}
 
 /**
  * 表单值转成提交的参数值：多选用英文逗号拼接（与 SQL 的 in (${参数}) 配合）；undefined（清空的下拉）提交空串，保留参数键
@@ -300,10 +380,17 @@ const buildUrlSetParam = () => {
   return hit ? setParam : null
 }
 
-/** 按 setParamObject 与查看设置渲染查询表单：分组为 null 时同 AJ 的 for...in，当作没有参数的空分组 */
-const renderForm = (viewConfig?: ExcelApi.AjExcelViewConfig) => {
-  headersHidden.value = !!viewConfig?.hideHeaders
-  paramGroups.value = Object.entries(setParamObject).map(([name, params]) => ({
+/**
+ * 按查询参数与查看设置渲染查询表单：分组为 null 时同 AJ 的 for...in，当作没有参数的空分组
+ *
+ * @param source 表单的取值，默认为 setParamObject；重置时传入打开页面时的参数
+ */
+const renderForm = (
+  viewConfig?: ExcelApi.AjExcelViewConfig,
+  source: Record<string, Record<string, any> | null> = setParamObject
+) => {
+  formViewConfig = viewConfig
+  paramGroups.value = Object.entries(source).map(([name, params]) => ({
     name,
     children: Object.entries(params ?? {}).map(([paramName, value]) => {
       const config = viewConfig?.params?.[name]?.[paramName]
@@ -364,18 +451,27 @@ const loadTemplate = async (mergeUrl: boolean) => {
  * 首次预览失败且还没有表单时，读模板渲染表单，供修改参数后重查
  */
 const loadInitial = async () => {
-  const templateLoaded = Object.keys(route.query).some(isUrlParamKey) && (await loadTemplate(true))
-  if (!(await preview()) && !templateLoaded) {
-    await loadTemplate(false)
+  // 整段占用 querying：读模板到首次预览（及失败后读模板）完成前，不响应查询、重置，避免与首次预览交错
+  querying.value = true
+  try {
+    const templateLoaded =
+      Object.keys(route.query).some(isUrlParamKey) && (await loadTemplate(true))
+    // 「重置」的基线：URL 命中声明的参数时为合并后的参数（首次预览就按它取数）；否则为首次预览返回的参数
+    if (templateLoaded && setParamText) initialSetParamText = setParamText
+    // 首次预览失败且还没有表单时，读模板渲染表单，基线为模板里的参数
+    if (!(await preview()) && !templateLoaded) await loadTemplate(false)
+    if (initialSetParamText == null) initialSetParamText = JSON.stringify(setParamObject)
+  } finally {
+    querying.value = false
   }
 }
 
 /**
- * 预览：取数后渲染查询表单和表格
+ * 预览：取数后渲染查询表单和表格；调用方用 querying 保证同一时间只有一次预览
  *
- * @return 是否预览成功
+ * @return 是否预览成功；失败时不改表单、表格、导出参数
  */
-const preview = async () => {
+const preview = async (): Promise<boolean> => {
   // 分享场景请求体只带查询参数；报表由令牌决定。渲染只用公开字段，管理端、匿名的预览结果都满足
   let data: ShareAccessApi.AjShareExcelVO | null
   try {
@@ -390,19 +486,83 @@ const preview = async () => {
     return false
   }
   if (!data) return false
-  // 渲染查询表单：setParamObject 保留原值
-  setParamObject = data.setParam ? JSON.parse(data.setParam) : {}
   let snapshot: Record<string, any> | null
+  let nextSetParam: Record<string, Record<string, any> | null>
   try {
     snapshot = parseSnapshot(data.content)
+    nextSetParam = data.setParam ? JSON.parse(data.setParam) : {}
   } catch {
     message.error('报表内容格式不正确，无法显示')
     return false
   }
+  // 解析都成功后，才更新最近一次成功预览的参数（导出、打印的依据；表单按它渲染，保留原值）
+  setParamObject = nextSetParam
   const viewConfig = getViewConfig(snapshot)
   renderForm(viewConfig)
-  await createSheet(snapshot, viewConfig)
+  // 展示分页：每次查询回到第 1 页；每页行数用查看设置的，查看者改过时沿用
+  currentSnapshot = snapshot
+  currentViewConfig = viewConfig
+  paging.page = 1
+  if (!pageSizeChosen) {
+    paging.pageSize = viewConfig?.pagination?.pageSize || AJ_EXCEL_PAGE_SIZES[0]
+  }
+  await requestRender()
   return true
+}
+
+/** 分页条改了每页行数：回到第 1 页，之后的查询沿用这个行数 */
+const handlePageSizeChange = () => {
+  pageSizeChosen = true
+  paging.page = 1
+  requestRender()
+}
+
+/**
+ * 重建表格，串行执行：上一次还在重建时只记下「还要再建」，完成后按最新的页码、开关再建一次，
+ * 连续翻页不会同时挂载多个工作簿
+ */
+const requestRender = async () => {
+  if (rendering) {
+    renderAgain = true
+    return rendering
+  }
+  rendering = (async () => {
+    do {
+      renderAgain = false
+      await renderPage()
+    } while (renderAgain)
+  })()
+  try {
+    await rendering
+  } finally {
+    rendering = null
+  }
+}
+
+/**
+ * 按当前页码切出分页的工作表后建表格：查看设置没有开启分页、没有可分页的工作表（如都已隐藏）或查看者关掉了分页时，
+ * 显示完整的快照；页码超出范围时收回到首页或末页。
+ * 分页的工作表不能分页时（生效的筛选、不能按页映射的条件格式，见 getPagingFallbackReason）也显示完整的快照，分页条只给提示
+ */
+const renderPage = async () => {
+  let data = currentSnapshot
+  const pagination = currentViewConfig?.pagination
+  const sheetId = data && pagination?.enabled ? resolvePagedSheetId(data, pagination) : null
+  paging.available = !!sheetId
+  paging.fallback = (data && sheetId && getPagingFallbackReason(data, sheetId)) || ''
+  if (paging.fallback) {
+    paging.sheetName = data!.sheets[sheetId!].name || sheetId!
+  }
+  if (data && pagination && paging.available && paging.on && !paging.fallback) {
+    const result = paginateSnapshot(data, pagination, paging.page, paging.pageSize)
+    if (result) {
+      data = result.snapshot
+      paging.page = result.page
+      paging.total = result.total
+      paging.sheetName = result.sheetName
+    }
+  }
+  await createSheet(data, currentViewConfig)
 }
 
 /** 按最近一次预览的查询参数生成导出文件：服务端按保存的模板和查询参数生成，不提交当前表格的数据 */

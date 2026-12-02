@@ -24,6 +24,42 @@
         <el-checkbox v-model="hideHeaders">隐藏行号、列标</el-checkbox>
         <el-checkbox v-model="hideBlank">隐藏内容以外的空白行列</el-checkbox>
       </el-form-item>
+      <!-- 展示分页（上游跟进 AF.23）：查看器把一个工作表按行切页显示，表头行每页重复；导出、打印仍是完整工作簿 -->
+      <el-form-item label="展示分页">
+        <el-checkbox v-model="paginationEnabled">查看器分页显示</el-checkbox>
+        <template v-if="paginationEnabled">
+          <span class="ml-16px mr-8px">工作表</span>
+          <el-select
+            v-model="paginationSheetId"
+            class="!w-160px"
+            placeholder="第一个可见的工作表"
+            clearable
+          >
+            <el-option
+              v-for="sheet in visibleSheets"
+              :key="sheet.id"
+              :label="sheet.name"
+              :value="sheet.id"
+            />
+          </el-select>
+          <span class="ml-16px mr-8px">表头行数</span>
+          <el-input-number
+            v-model="paginationHeaderRows"
+            class="!w-100px"
+            :min="0"
+            :max="100"
+            controls-position="right"
+          />
+          <span class="ml-16px mr-8px">每页行数</span>
+          <el-select v-model="paginationPageSize" class="!w-100px">
+            <el-option v-for="size in AJ_EXCEL_PAGE_SIZES" :key="size" :label="size" :value="size" />
+          </el-select>
+        </template>
+        <div class="w-full text-12px text-[#909399]">
+          只影响查看器：表头行（从第 1 行起）每页重复显示，其后的行按行数切页，最后一页含表尾；
+          其他工作表不分页、仍可切换查看；导出、打印仍是完整工作簿
+        </div>
+      </el-form-item>
     </el-form>
     <el-table :data="rows" max-height="50vh" empty-text="已加入的数据集没有查询参数">
       <el-table-column label="数据集" prop="setCode" width="120" show-overflow-tooltip />
@@ -94,15 +130,23 @@
 import { getSimpleDictTypeList, type DictTypeVO } from '@/api/system/dict/dict.type'
 import type * as DataSetApi from '@/api/report/ajreport/dataset'
 import type { AjExcelParamConfig, AjExcelViewConfig } from '@/api/report/ajreport/excel'
-import { AJ_EXCEL_PAGE_ORIENTATION, AJ_EXCEL_PARAM_TYPE } from '../../utils/constants'
+import {
+  AJ_EXCEL_PAGE_ORIENTATION,
+  AJ_EXCEL_PAGE_SIZES,
+  AJ_EXCEL_PARAM_TYPE
+} from '../../utils/constants'
 
 defineOptions({ name: 'AjExcelViewConfigDialog' })
 
-const props = defineProps<{
-  modelValue: boolean
-  config: AjExcelViewConfig // 当前查看设置
-  dataSets: DataSetApi.AjDataSetByCodeVO[] // 可编辑参数的数据集（不含不可选的）
-}>()
+const props = withDefaults(
+  defineProps<{
+    modelValue: boolean
+    config: AjExcelViewConfig // 当前查看设置
+    dataSets: DataSetApi.AjDataSetByCodeVO[] // 可编辑参数的数据集（不含不可选的）
+    sheets?: { id: string; name: string; hidden?: boolean }[] // 工作簿里的工作表，展示分页选择用（隐藏的不列出）
+  }>(),
+  { sheets: () => [] }
+)
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
   confirm: [config: AjExcelViewConfig]
@@ -124,8 +168,18 @@ interface ParamRow {
 const pageOrientation = ref('') // 空串为不设置
 const hideHeaders = ref(false)
 const hideBlank = ref(false)
+const paginationEnabled = ref(false)
+const paginationSheetId = ref<string | undefined>(undefined) // 为空时是第一个可见的工作表
+const paginationHeaderRows = ref(1)
+const paginationPageSize = ref<number>(AJ_EXCEL_PAGE_SIZES[0])
 const rows = ref<ParamRow[]>([])
 const dictTypes = ref<DictTypeVO[]>([])
+
+/**
+ * 展示分页可选的工作表：去掉已隐藏的。查看器只分页可见的工作表，选了隐藏的会落到第一个可见的工作表上，
+ * 见 sheetPagination#resolvePagedSheetId
+ */
+const visibleSheets = computed(() => props.sheets.filter((sheet) => !sheet.hidden))
 
 /** 打开时按当前设置与数据集参数重建表单；显示名称没有设置时用参数描述 */
 const reset = () => {
@@ -133,6 +187,15 @@ const reset = () => {
   pageOrientation.value = config.pageOrientation ?? ''
   hideHeaders.value = !!config.hideHeaders
   hideBlank.value = !!config.hideBlank
+  paginationEnabled.value = !!config.pagination?.enabled
+  // 选过的工作表已被删除或隐藏时回到「第一个可见的工作表」，同查看器的实际分页；拿不到工作表列表时原样保留
+  const sheetId = config.pagination?.sheetId
+  paginationSheetId.value =
+    sheetId && (!props.sheets.length || visibleSheets.value.some((sheet) => sheet.id === sheetId))
+      ? sheetId
+      : undefined
+  paginationHeaderRows.value = config.pagination?.headerRows ?? 1
+  paginationPageSize.value = config.pagination?.pageSize ?? AJ_EXCEL_PAGE_SIZES[0]
   rows.value = props.dataSets.flatMap((dataSet) =>
     (dataSet.dataSetParams ?? []).map((param) => {
       const item = config.params?.[dataSet.code]?.[param.name] ?? {}
@@ -202,6 +265,14 @@ const confirm = () => {
   if (pageOrientation.value) config.pageOrientation = pageOrientation.value
   if (hideHeaders.value) config.hideHeaders = true
   if (hideBlank.value) config.hideBlank = true
+  if (paginationEnabled.value) {
+    config.pagination = {
+      enabled: true,
+      headerRows: paginationHeaderRows.value ?? 0,
+      pageSize: paginationPageSize.value
+    }
+    if (paginationSheetId.value) config.pagination.sheetId = paginationSheetId.value
+  }
   emit('confirm', config)
   emit('update:modelValue', false)
 }

@@ -35,6 +35,17 @@ export interface AjExcelViewConfig {
   pageOrientation?: string // 导出、打印的 A4 纸张方向，取值见 utils/constants.ts 的 AJ_EXCEL_PAGE_ORIENTATION（上游跟进 UP-F03）；不设置时同旧报表
   hideHeaders?: boolean // 查看器隐藏行号、列标（上游跟进 UP-F04）
   hideBlank?: boolean // 查看器收起内容区域以外的空白行列（上游跟进 UP-F04）
+  pagination?: AjExcelPaginationConfig // 查看器展示分页（上游跟进 AF.23）；后端不读，导出、打印仍是完整工作簿
+}
+
+/**
+ * 查看器的展示分页（上游跟进 AF.23）：只在浏览器里把一个工作表按行切页显示，服务端仍返回完整的预览快照
+ */
+export interface AjExcelPaginationConfig {
+  enabled?: boolean
+  sheetId?: string // 分页的工作表编号；为空或找不到时为第一个可见的工作表
+  headerRows?: number // 表头行数：从第 1 行起这些行每页重复显示，默认 1
+  pageSize?: number // 每页行数（不含表头），默认见 AJ_EXCEL_PAGE_SIZES[0]
 }
 
 /** 保存 Excel 报表请求（按 reportCode 新增或更新） */

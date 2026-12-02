@@ -162,6 +162,7 @@
       v-model="viewConfigVisible"
       :config="viewConfig"
       :data-sets="dataSet.filter((item) => !item.unavailable)"
+      :sheets="sheets"
       @confirm="(config: ExcelApi.AjExcelViewConfig) => (viewConfig = config)"
     />
   </div>
@@ -185,7 +186,7 @@ import type {
   UniverWorkbenchContractSummary,
   UniverWorkbenchDataset
 } from '../components/univerWorkbench'
-import { getViewConfig, parseSnapshot, setViewConfig } from '../components/viewConfig'
+import { getViewConfig, listSheets, parseSnapshot, setViewConfig } from '../components/viewConfig'
 
 const ViewConfigDialog = defineAsyncComponent(() => import('./ViewConfigDialog.vue'))
 const ChartPanel = defineAsyncComponent(() => import('./ChartPanel.vue'))
@@ -226,6 +227,7 @@ let savedSetParam: Record<string, any> = {} // 库里保存的查询参数：不
 const viewConfig = ref<ExcelApi.AjExcelViewConfig>({})
 const viewConfigVisible = ref(false)
 const viewConfigLoaded = ref(false) // 首次打开时才渲染（加载）弹窗组件，之后关闭时保留
+const sheets = ref<{ id: string; name: string }[]>([]) // 打开查看设置时工作台里的工作表，展示分页选择用
 
 /** 开发环境的调试信息（只读）：最近一次的保存请求体、合同摘要、被拦截的组件命令 */
 const debug = reactive<{
@@ -653,8 +655,14 @@ const removeDataSet = (target: BoundDataSet) => {
   dataSet.value = dataSet.value.filter((item) => item.code !== target.code)
 }
 
-/** 打开查看设置 */
+/** 打开查看设置：按工作台当前的工作表（含导入、新增、改名后未保存的）填充展示分页的工作表选项 */
 const openViewConfig = () => {
+  try {
+    sheets.value = ready.value ? listSheets(frameRef.value?.getSnapshot()) : []
+  } catch {
+    // 工作台未就绪：工作表选项为空，展示分页默认第一个可见的工作表
+    sheets.value = []
+  }
   viewConfigLoaded.value = true
   viewConfigVisible.value = true
 }
