@@ -5,7 +5,7 @@
       <el-form-item label="状态">
         <el-select v-model="queryParams.status" class="!w-140px" placeholder="全部" clearable>
           <el-option
-            v-for="item in WORKFLOW_RUN_STATUS_OPTIONS"
+            v-for="item in getIntDictOptions(DICT_TYPE.AI_WORKFLOW_RUN_STATUS)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
@@ -36,23 +36,21 @@
       </el-table-column>
       <el-table-column label="状态" width="90" align="center">
         <template #default="{ row }">
-          <el-tag :type="getWorkflowRunStatusOption(row.status)?.type">
-            {{ getWorkflowRunStatusOption(row.status)?.label ?? row.status }}
-          </el-tag>
+          <dict-tag :type="DICT_TYPE.AI_WORKFLOW_RUN_STATUS" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="开始时间" width="170">
         <template #default="{ row }">{{ formatDate(row.startTime) }}</template>
       </el-table-column>
       <el-table-column label="耗时" width="90" align="right">
-        <template #default="{ row }">{{ formatWorkflowRunDuration(row.duration) }}</template>
+        <template #default="{ row }">{{ formatWorkflowDuration(row.duration) }}</template>
       </el-table-column>
       <el-table-column label="错误信息" prop="errorMessage" min-width="200" show-overflow-tooltip />
       <el-table-column label="操作" width="110" align="center" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDetail(row.id)">详情</el-button>
           <el-button
-            v-if="isWorkflowRunning(row.status)"
+            v-if="isAiWorkflowRunning(row.status)"
             v-hasPermi="['ai1:workflow:test']"
             link
             type="danger"
@@ -71,7 +69,7 @@
     />
   </Dialog>
 
-  <!-- TODO @AI：注释； -->
+  <!-- 运行详情：查看某次运行的输入输出、节点执行与运行图回放 -->
   <Dialog v-model="detailVisible" :title="`运行详情 #${detailId ?? ''}`" width="960px">
     <WorkflowRunDetail v-if="detailVisible" :run-id="detailId" show-graph @finished="getList" />
   </Dialog>
@@ -80,35 +78,34 @@
 <script setup lang="ts">
 import { formatDate } from '@/utils/formatTime'
 import { WorkflowRunApi, type WorkflowRunVO } from '@/api/ai1/workflow/run'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { isAiWorkflowRunning } from '@/views/ai1/utils/constants'
+import { formatWorkflowDuration } from '@/views/ai1/utils/format'
 import WorkflowRunDetail from './WorkflowRunDetail.vue'
-import {
-  WORKFLOW_RUN_STATUS_OPTIONS,
-  formatWorkflowRunDuration,
-  getWorkflowRunStatusOption,
-  isWorkflowRunning
-} from './constants'
 
 /** AI 工作流：运行记录 */
-defineOptions({ name: 'AiWorkflowRunRecordDialog' })
+defineOptions({ name: 'AiWorkflowRunRecordList' })
 
-const message = useMessage()
-const visible = ref(false)
-const workflowName = ref<string>()
-const loading = ref(false)
-const total = ref(0)
-const list = ref<WorkflowRunVO[]>([])
+const message = useMessage() // 消息弹窗
+const visible = ref(false) // 弹窗是否展示
+const workflowName = ref<string>() // 工作流名称，展示在标题中
+const loading = ref(false) // 列表的加载中
+const total = ref(0) // 列表的总页数
+const list = ref<WorkflowRunVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  workflowId: undefined as number | undefined,
-  status: undefined as number | undefined,
-  startTime: [] as string[]
+  workflowId: undefined as number | undefined, // 工作流编号；为空时查看全部
+  status: undefined as number | undefined, // 运行状态
+  startTime: [] as string[] // 开始时间范围
 })
-const detailVisible = ref(false)
-const detailId = ref<number>()
+const detailVisible = ref(false) // 运行详情弹窗是否展示
+const detailId = ref<number>() // 查看详情的运行编号
 
+/** 弹窗标题：指定工作流时带上名称 */
 const title = computed(() => (workflowName.value ? `运行记录：${workflowName.value}` : '运行记录'))
 
+/** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
@@ -120,11 +117,13 @@ const getList = async () => {
   }
 }
 
+/** 搜索按钮操作 */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
+/** 重置按钮操作：保留工作流范围，只清空状态和时间筛选 */
 const resetQuery = () => {
   queryParams.status = undefined
   queryParams.startTime = []
@@ -143,11 +142,13 @@ const open = (workflowId?: number, name?: string) => {
   getList()
 }
 
+/** 查看运行详情：运行结束时刷新列表 */
 const openDetail = (id: number) => {
   detailId.value = id
   detailVisible.value = true
 }
 
+/** 停止运行：确认后停止并刷新列表 */
 const handleStop = async (id: number) => {
   try {
     await message.confirm('确认停止本次运行？已发出的模型请求不会撤回。')

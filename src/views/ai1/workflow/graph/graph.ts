@@ -3,61 +3,57 @@
  *
  * 与后端运行图校验（AiWorkflowRunGraphValidator）对齐：节点 type 为 start / template / llm / knowledge / condition / end，配置放在 data.config；
  * 引用格式为 {{节点编号.字段}}，开始节点的字段为参数名，模板节点的字段为 output。
- * 大模型、知识检索、条件分支节点的定义见 ./nodes/constants.ts
+ * 节点类型见 AiWorkflowNodeTypeEnum；大模型、知识检索、条件分支节点的定义见 ../node/constants.ts
  */
+import { AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
 import { validateWorkflowExtraNode } from '../node/constants'
 
-export const WORKFLOW_NODE_START = 'start'
-export const WORKFLOW_NODE_TEMPLATE = 'template'
-export const WORKFLOW_NODE_END = 'end'
-
-/** 模板节点的输出字段，对应后端 TEMPLATE_OUTPUT_KEY */
+/** 模板节点的输出字段，对应后端 AiWorkflowGraphParser.OUTPUT_TEMPLATE */
 export const WORKFLOW_TEMPLATE_OUTPUT_KEY = 'output'
 
-export const WORKFLOW_NODE_LABELS: Record<string, string> = {
-  [WORKFLOW_NODE_START]: '开始',
-  [WORKFLOW_NODE_TEMPLATE]: '内容模板',
-  [WORKFLOW_NODE_END]: '结束'
-}
-
+/** 开始节点的参数（data.config.parameters），运行时作为调用参数填写 */
 export interface WorkflowStartParameter {
-  name: string
-  required?: boolean
+  name: string // 参数名，引用为 {{start.参数名}}
+  required?: boolean // 是否必填
 }
 
+/** 结束节点的输出（data.config.outputs），组成运行的最终输出 */
 export interface WorkflowEndOutput {
-  name: string
-  value: string
+  name: string // 输出字段名
+  value: string // 输出内容，支持 {{节点编号.字段}} 引用
 }
 
+/** 图中的节点 */
 export interface WorkflowGraphNode {
-  id: string
-  type: string
-  position: { x: number; y: number }
-  data: { name?: string; config: Record<string, any> }
+  id: string // 节点编号，在图内唯一，也是引用中的节点编号
+  type: string // 节点类型，见 AiWorkflowNodeTypeEnum
+  position: { x: number; y: number } // 画布坐标，只影响展示
+  data: { name?: string; config: Record<string, any> } // name 为自定义名称，空则显示类型名称；config 为节点配置
 }
 
+/** 图中的连线 */
 export interface WorkflowGraphEdge {
-  id: string
-  source: string
-  target: string
+  id: string // 连线编号：edge_N
+  source: string // 起点节点编号
+  target: string // 终点节点编号
   sourceHandle?: string | null // 条件节点的出口：case:分支编号 或 default；普通节点为空
 }
 
 /** 后端 /ai1/workflow/validate 返回的错误项；nodeId、edgeId 为空表示整图问题 */
 export interface WorkflowGraphError {
-  nodeId?: string | null
-  edgeId?: string | null
-  field?: string | null
-  message: string
+  nodeId?: string | null // 出错的节点编号
+  edgeId?: string | null // 出错的连线编号
+  field?: string | null // 出错的字段：节点 data.config 内的配置路径（如 outputs[0].name），或连线的 source / target
+  message: string // 错误信息
 }
 
+/** 工作流图：保存时序列化为 JSON 字符串，即工作流的 graph 字段 */
 export interface WorkflowGraph {
   nodes: WorkflowGraphNode[]
   edges: WorkflowGraphEdge[]
 }
 
-/** 是否为 Vue Flow 图：存在 data.config 为对象的节点，与后端 AiWorkflowGraphEngine.isGraph 一致 */
+/** 是否为 Vue Flow 图：存在 data.config 为对象的节点；不是时编辑器改用默认图 */
 export const isVueFlowGraph = (graph: any): boolean => {
   return (
     Array.isArray(graph?.nodes) &&
@@ -86,24 +82,33 @@ export const parseWorkflowGraph = (graph?: string): any => {
   }
 }
 
+/** 解析运行使用的图：只取 nodes、edges，为空或格式错误时返回空图，供运行回放只读展示 */
+export const parseWorkflowRunGraph = (graph?: string | null): WorkflowGraph => {
+  const value = parseWorkflowGraph(graph ?? undefined)
+  return {
+    nodes: Array.isArray(value?.nodes) ? value.nodes : [],
+    edges: Array.isArray(value?.edges) ? value.edges : []
+  }
+}
+
 /** 新建工作流的默认图：开始 → 内容模板 → 结束 */
 export const createDefaultWorkflowGraph = (): WorkflowGraph => ({
   nodes: [
     {
       id: 'start',
-      type: WORKFLOW_NODE_START,
+      type: AiWorkflowNodeTypeEnum.START,
       position: { x: 80, y: 200 },
       data: { config: { parameters: [{ name: 'name', required: true }] } }
     },
     {
       id: 'template_1',
-      type: WORKFLOW_NODE_TEMPLATE,
+      type: AiWorkflowNodeTypeEnum.TEMPLATE,
       position: { x: 400, y: 200 },
       data: { config: { template: '你好，{{start.name}}' } }
     },
     {
       id: 'end',
-      type: WORKFLOW_NODE_END,
+      type: AiWorkflowNodeTypeEnum.END,
       position: { x: 720, y: 200 },
       data: { config: { outputs: [{ name: 'text', value: '{{template_1.output}}' }] } }
     }
@@ -119,7 +124,7 @@ export const createDefaultWorkflowGraph = (): WorkflowGraph => ({
  * 不拼接 source、target，避免多出口（条件分支）时编号碰撞
  */
 const EDGE_ID_PATTERN = /^edge_(\d+)$/
-const SAFE_ID_PATTERN = /^[A-Za-z0-9_-]+$/
+const SAFE_ID_PATTERN = /^[A-Za-z0-9_-]+$/ // 读回时可保留的边编号：不含 XSS 过滤会改写的字符
 
 /** 生成新的边编号：edge_N，N 取当前最大值 + 1 */
 export const nextEdgeId = (ids: string[]): string => {
@@ -168,23 +173,23 @@ export const nextTemplateNodeId = (ids: string[]): string => {
 /** 保存前的基础校验；串行、引用等完整校验由后端负责。返回错误信息，通过时返回 undefined */
 export const validateWorkflowGraph = (graph: WorkflowGraph): string | undefined => {
   const countOf = (type: string) => graph.nodes.filter((node) => node.type === type).length
-  if (countOf(WORKFLOW_NODE_START) !== 1) {
+  if (countOf(AiWorkflowNodeTypeEnum.START) !== 1) {
     return '必须有且只有一个开始节点'
   }
-  if (countOf(WORKFLOW_NODE_END) !== 1) {
+  if (countOf(AiWorkflowNodeTypeEnum.END) !== 1) {
     return '必须有且只有一个结束节点'
   }
   for (const node of graph.nodes) {
     const config = node.data.config
-    if (node.type === WORKFLOW_NODE_START) {
+    if (node.type === AiWorkflowNodeTypeEnum.START) {
       if ((config.parameters || []).some((item: WorkflowStartParameter) => !item.name?.trim())) {
         return '开始节点的参数名不能为空'
       }
-    } else if (node.type === WORKFLOW_NODE_TEMPLATE) {
+    } else if (node.type === AiWorkflowNodeTypeEnum.TEMPLATE) {
       if (!config.template?.trim()) {
         return `模板节点(${node.id})的模板内容不能为空`
       }
-    } else if (node.type === WORKFLOW_NODE_END) {
+    } else if (node.type === AiWorkflowNodeTypeEnum.END) {
       const outputs: WorkflowEndOutput[] = config.outputs || []
       if (outputs.length === 0) {
         return '结束节点至少需要一个输出'

@@ -83,22 +83,26 @@ const { delView } = useTagsViewStore()
 const route = useRoute()
 const message = useMessage()
 
-const basicInfoRef = ref()
-const workflowDesignRef = ref()
+const basicInfoRef = ref() // 基本信息步骤
+const workflowDesignRef = ref() // 工作流设计步骤
 
+/** 校验基本信息：未通过时抛出异常 */
 const validateBasic = async () => {
   await basicInfoRef.value?.validate()
 }
+/** 校验工作流设计：同步画布数据并做基础校验，未通过时抛出异常 */
 const validateWorkflow = async () => {
   await workflowDesignRef.value?.validate()
 }
 
-const currentStep = ref(-1)
+const currentStep = ref(-1) // 当前步骤；-1 表示数据未加载完成
+/** 步骤及其校验：切换步骤、保存前依次执行 */
 const steps = [
   { title: '基本信息', validator: validateBasic },
   { title: '工作流设计', validator: validateWorkflow }
 ]
 
+/** 工作流表单；graph 为已保存的图字符串，保存时以 workflowData 为准 */
 const formData: any = ref({
   id: undefined,
   name: '',
@@ -107,7 +111,7 @@ const formData: any = ref({
   graph: '',
   status: CommonStatusEnum.ENABLE
 })
-const workflowData = ref<any>({})
+const workflowData = ref<any>({}) // 当前编辑的工作流图，提供给设计步骤读写
 provide('workflowData', workflowData)
 
 const GRAPH_UNREADABLE_MESSAGE = '工作流图无法读取，不能进入设计或保存'
@@ -154,8 +158,8 @@ const checkGraphUnreadable = () => {
   return graphUnreadable.value
 }
 
-/** 初始化数据 */
-const actionType = route.params.type as string
+const actionType = route.params.type as string // 路由中的操作类型；update 时加载已保存的工作流
+/** 初始化数据：修改时加载工作流与图，完成后进入第一步 */
 const initData = async () => {
   // 编辑情况下，需要加载工作流配置
   if (actionType === 'update') {

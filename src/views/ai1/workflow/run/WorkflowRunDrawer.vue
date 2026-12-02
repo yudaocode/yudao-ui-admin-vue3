@@ -76,40 +76,53 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 import { WorkflowRunApi, type WorkflowRunVO } from '@/api/ai1/workflow/run'
+import { AiWorkflowNodeTypeEnum, isAiWorkflowRunning } from '@/views/ai1/utils/constants'
 import WorkflowRunDetail from './WorkflowRunDetail.vue'
-import { isWorkflowRunning, type WorkflowRunDrawerOptions } from './constants'
 
 /** AI 工作流：运行抽屉 */
 defineOptions({ name: 'AiWorkflowRunDrawer' })
 
+/** 运行抽屉的打开参数 */
+interface WorkflowRunDrawerOptions {
+  mode: 'debug' | 'run' // debug 运行当前画布（可未保存修改）；run 运行已保存的定义
+  graph: any // debug 为当前画布图；run 为已保存的图，仅用于读取开始节点参数
+  getGraph?: () => any // debug 时每次点击运行前读取最新画布
+  beforeRun?: (graph: any) => Promise<boolean> // debug 运行前的完整校验；返回 false 时不运行
+  workflowId?: number // 必填；新建未保存的工作流需先保存
+  workflowName?: string // run 时展示在抽屉标题中
+}
+
+/** 运行参数：来自开始节点的参数定义 */
 interface RunParameter {
-  name: string
-  required?: boolean
+  name: string // 参数名，即 {{start.参数名}} 中的字段
+  required?: boolean // 是否必填；必填时运行前校验
 }
 
 const emit = defineEmits<{
   change: [run: WorkflowRunVO, statusMap: Record<string, number>] // 每次轮询结果，用于画布节点着色
 }>()
 
-const message = useMessage()
-const visible = ref(false)
-const mode = ref<'debug' | 'run'>('debug')
-const graph = ref<any>()
-const workflowId = ref<number>()
-const workflowName = ref<string>()
-const parameters = ref<RunParameter[]>([])
-const formData = ref<Record<string, string>>({})
-const formRef = ref<FormInstance>()
-const detailRef = ref<InstanceType<typeof WorkflowRunDetail>>()
-const runId = ref<number>()
-const starting = ref(false)
-const running = ref(false)
-let getGraph: (() => any) | undefined
-let beforeRun: ((graph: any) => Promise<boolean>) | undefined
+const message = useMessage() // 消息弹窗
+const visible = ref(false) // 抽屉是否展示
+const mode = ref<'debug' | 'run'>('debug') // 运行方式，见 WorkflowRunDrawerOptions.mode
+const graph = ref<any>() // 用于读取开始节点参数；debug 时也是提交运行的图
+const workflowId = ref<number>() // 工作流编号；与 mode 一起判断再次打开是否为同一目标
+const workflowName = ref<string>() // 工作流名称，run 时展示在标题中
+const parameters = ref<RunParameter[]>([]) // 运行参数定义
+const formData = ref<Record<string, string>>({}) // 参数名 → 填写的值
+const formRef = ref<FormInstance>() // 参数表单
+const detailRef = ref<InstanceType<typeof WorkflowRunDetail>>() // 运行详情，抽屉的停止按钮经由它停止运行
+const runId = ref<number>() // 最近一次运行的编号；为空时不展示运行详情
+const starting = ref(false) // 正在提交运行
+const running = ref(false) // 最近一次运行是否仍在运行；运行中禁用参数表单
+let getGraph: (() => any) | undefined // debug 时读取最新画布，见 WorkflowRunDrawerOptions.getGraph
+let beforeRun: ((graph: any) => Promise<boolean>) | undefined // debug 运行前的完整校验
 
 /** 读取开始节点参数；同名参数保留上次填写的值 */
 const resolveParameters = (value: any): RunParameter[] => {
-  const startNode = (value?.nodes || []).find((node: any) => node.type === 'start')
+  const startNode = (value?.nodes || []).find(
+    (node: any) => node.type === AiWorkflowNodeTypeEnum.START
+  )
   return (startNode?.data?.config?.parameters || [])
     .filter((item: RunParameter) => item?.name?.trim())
     .map((item: RunParameter) => ({ name: item.name.trim(), required: !!item.required }))
@@ -155,6 +168,7 @@ const buildInputs = () => {
   return inputs
 }
 
+/** 运行：校验参数后，debug 提交当前画布，run 运行已保存的定义；运行编号用于展示详情 */
 const handleRun = async () => {
   // 调试运行最新画布：参数定义可能已修改
   if (mode.value === 'debug' && getGraph) {
@@ -192,8 +206,9 @@ const handleRun = async () => {
   }
 }
 
+/** 运行进度：同步运行中状态，并转发给画布着色 */
 const handleRunChange = (run: WorkflowRunVO, statusMap: Record<string, number>) => {
-  running.value = isWorkflowRunning(run.status)
+  running.value = isAiWorkflowRunning(run.status)
   emit('change', run, statusMap)
 }
 

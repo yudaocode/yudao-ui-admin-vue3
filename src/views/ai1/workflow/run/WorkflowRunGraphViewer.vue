@@ -39,7 +39,7 @@ import '@vue-flow/core/dist/theme-default.css'
 import WorkflowNodeCard from '../node/WorkflowNodeCard.vue'
 import { getWorkflowNodeLabel, summarizeWorkflowNode } from '../node/constants'
 import { normalizeEdgeIds } from '../graph/graph'
-import { WorkflowRunNodeStatusEnum } from './constants'
+import { AiWorkflowNodeRunStatusEnum } from '@/views/ai1/utils/constants'
 
 /** AI 工作流：运行图回放 */
 defineOptions({ name: 'AiWorkflowRunGraphViewer' })
@@ -80,7 +80,7 @@ const flowEdges = computed(() =>
     source: edge.source,
     target: edge.target,
     sourceHandle: edge.sourceHandle || undefined,
-    animated: props.statusMap[edge.target] === WorkflowRunNodeStatusEnum.RUNNING
+    animated: props.statusMap[edge.target] === AiWorkflowNodeRunStatusEnum.RUNNING
   }))
 )
 </script>

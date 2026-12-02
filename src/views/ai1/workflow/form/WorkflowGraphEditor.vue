@@ -77,7 +77,7 @@
         />
 
         <!-- 开始节点：输入参数 -->
-        <template v-if="selectedNode.type === WORKFLOW_NODE_START">
+        <template v-if="selectedNode.type === AiWorkflowNodeTypeEnum.START">
           <div class="mb-8px text-13px text-[var(--el-text-color-secondary)]">
             输入参数，引用方式：<code v-pre>{{ start.参数名 }}</code>
           </div>
@@ -102,7 +102,7 @@
         </template>
 
         <!-- 内容模板节点：模板内容 -->
-        <template v-else-if="selectedNode.type === WORKFLOW_NODE_TEMPLATE">
+        <template v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.TEMPLATE">
           <div class="mb-8px text-13px text-[var(--el-text-color-secondary)]">
             模板内容，输出字段为 output
           </div>
@@ -117,19 +117,19 @@
 
         <!-- 大模型、知识检索、条件分支 -->
         <LlmNodeForm
-          v-else-if="selectedNode.type === WORKFLOW_NODE_LLM"
+          v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.LLM"
           :key="`llm-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
         />
         <KnowledgeNodeForm
-          v-else-if="selectedNode.type === WORKFLOW_NODE_KNOWLEDGE"
+          v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.KNOWLEDGE"
           :key="`knowledge-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
         />
         <ConditionNodeForm
-          v-else-if="selectedNode.type === WORKFLOW_NODE_CONDITION"
+          v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.CONDITION"
           :key="`condition-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
@@ -137,7 +137,7 @@
         />
 
         <!-- 结束节点：工作流输出 -->
-        <template v-else-if="selectedNode.type === WORKFLOW_NODE_END">
+        <template v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.END">
           <div class="mb-8px text-13px text-[var(--el-text-color-secondary)]">
             工作流输出，值可引用前序节点
           </div>
@@ -167,7 +167,7 @@
         </template>
 
         <div
-          v-if="selectedNode.type !== WORKFLOW_NODE_START && references.length === 0"
+          v-if="selectedNode.type !== AiWorkflowNodeTypeEnum.START && references.length === 0"
           class="mt-12px text-12px text-[var(--el-text-color-secondary)]"
         >
           连线后可引用上游节点的输出
@@ -204,12 +204,12 @@ import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import { ModelApi } from '@/api/ai1/model'
 import { KnowledgeApi } from '@/api/ai1/knowledge'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import {
-  WORKFLOW_NODE_END,
-  WORKFLOW_NODE_LABELS,
-  WORKFLOW_NODE_START,
-  WORKFLOW_NODE_TEMPLATE,
+  AiModelTypeEnum,
+  AiWorkflowNodeTypeEnum,
+  AiWorkflowNodeTypeLabels
+} from '@/views/ai1/utils/constants'
+import {
   WORKFLOW_TEMPLATE_OUTPUT_KEY,
   createDefaultWorkflowGraph,
   isVueFlowGraph,
@@ -220,11 +220,7 @@ import {
   type WorkflowStartParameter
 } from '../graph/graph'
 import {
-  WORKFLOW_EXTRA_NODE_LABELS,
   WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS,
-  WORKFLOW_NODE_CONDITION,
-  WORKFLOW_NODE_KNOWLEDGE,
-  WORKFLOW_NODE_LLM,
   createWorkflowNodeConfig,
   getWorkflowNodeLabel,
   nextWorkflowNodeId,
@@ -244,24 +240,25 @@ const props = defineProps<{
   graph?: any // 存量图；不是 Vue Flow 图时使用默认图
 }>()
 
-const FLOW_ID = 'ai-workflow-graph-editor'
+const FLOW_ID = 'ai-workflow-graph-editor' // Vue Flow 实例编号，与运行回放画布隔离
+/** 画布支持的节点类型：每种类型注册一个节点卡片插槽 */
 const NODE_TYPES = [
-  WORKFLOW_NODE_START,
-  WORKFLOW_NODE_TEMPLATE,
-  WORKFLOW_NODE_LLM,
-  WORKFLOW_NODE_KNOWLEDGE,
-  WORKFLOW_NODE_CONDITION,
-  WORKFLOW_NODE_END
+  AiWorkflowNodeTypeEnum.START,
+  AiWorkflowNodeTypeEnum.TEMPLATE,
+  AiWorkflowNodeTypeEnum.LLM,
+  AiWorkflowNodeTypeEnum.KNOWLEDGE,
+  AiWorkflowNodeTypeEnum.CONDITION,
+  AiWorkflowNodeTypeEnum.END
 ]
 /** 可添加、删除的节点；开始、结束节点固定各一个 */
 const ADDABLE_NODE_TYPES = [
-  WORKFLOW_NODE_LLM,
-  WORKFLOW_NODE_KNOWLEDGE,
-  WORKFLOW_NODE_CONDITION,
-  WORKFLOW_NODE_TEMPLATE
+  AiWorkflowNodeTypeEnum.LLM,
+  AiWorkflowNodeTypeEnum.KNOWLEDGE,
+  AiWorkflowNodeTypeEnum.CONDITION,
+  AiWorkflowNodeTypeEnum.TEMPLATE
 ]
 
-const message = useMessage()
+const message = useMessage() // 消息弹窗
 const {
   fitView,
   findNode,
@@ -274,8 +271,9 @@ const {
   onEdgesChange
 } = useVueFlow(FLOW_ID)
 
-const nodeTypeLabelOf = (type: string) =>
-  WORKFLOW_NODE_LABELS[type] || WORKFLOW_EXTRA_NODE_LABELS[type] || type
+/** 节点类型名称；未知类型显示类型本身 */
+const nodeTypeLabelOf = (type: string) => AiWorkflowNodeTypeLabels[type] || type
+/** 节点是否可删除：开始、结束节点不可删除 */
 const isRemovable = (type: string) => ADDABLE_NODE_TYPES.includes(type)
 
 /** 初始图：深拷贝存量图，避免直接修改外部数据；边编号统一为不含特殊字符的 edge_N */
@@ -299,11 +297,12 @@ const buildInitialGraph = () => {
     }))
   }
 }
-const initialGraph = buildInitialGraph()
+const initialGraph = buildInitialGraph() // 只在创建时读取一次，之后以 Vue Flow 内部状态为准
 
-const selectedId = ref<string>()
+const selectedId = ref<string>() // 选中的节点编号，右侧面板编辑该节点
+/** 选中的节点；已删除时为空 */
 const selectedNode = computed(() => (selectedId.value ? findNode(selectedId.value) : undefined))
-const focusedOutputIndex = ref(0)
+const focusedOutputIndex = ref(0) // 结束节点最近编辑的输出下标，点击变量时追加到该输出
 
 /** 模型、知识库名称，用于节点卡片摘要 */
 const modelNames = ref(new Map<number, string>())
@@ -319,8 +318,9 @@ onMounted(async () => {
   )
 })
 
+/** 节点卡片摘要：大模型、知识检索节点显示模型、知识库名称，其它节点按配置生成 */
 const summaryOf = (type: string, config: Record<string, any>) =>
-  [WORKFLOW_NODE_LLM, WORKFLOW_NODE_KNOWLEDGE].includes(type)
+  [AiWorkflowNodeTypeEnum.LLM, AiWorkflowNodeTypeEnum.KNOWLEDGE].includes(type)
     ? summarizeWorkflowExtraNode(type, config, {
         models: modelNames.value,
         knowledges: knowledgeNames.value
@@ -352,13 +352,13 @@ const upstreamNodes = computed(() => {
 const references = computed(() => {
   const result: string[] = []
   upstreamNodes.value.forEach((node: GraphNode) => {
-    if (node.type === WORKFLOW_NODE_START) {
+    if (node.type === AiWorkflowNodeTypeEnum.START) {
       ;(node.data.config.parameters || []).forEach((item: WorkflowStartParameter) => {
         if (item.name?.trim()) {
           result.push(`{{${node.id}.${item.name.trim()}}}`)
         }
       })
-    } else if (node.type === WORKFLOW_NODE_TEMPLATE) {
+    } else if (node.type === AiWorkflowNodeTypeEnum.TEMPLATE) {
       result.push(`{{${node.id}.${WORKFLOW_TEMPLATE_OUTPUT_KEY}}}`)
     } else {
       ;(WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS[node.type] || []).forEach((field) =>
@@ -376,7 +376,7 @@ const references = computed(() => {
 const outgoingConflict = (source: string, target: string, sourceHandle?: string | null) => {
   const sameHandle = (edge: { sourceHandle?: string | null }) =>
     (edge.sourceHandle || null) === (sourceHandle || null)
-  if (findNode(source)?.type === WORKFLOW_NODE_CONDITION) {
+  if (findNode(source)?.type === AiWorkflowNodeTypeEnum.CONDITION) {
     return edges.value.some((edge) => edge.source === source && sameHandle(edge))
       ? '条件分支的每个出口只能连一条线'
       : undefined
@@ -456,9 +456,9 @@ const addConfigItem = (key: 'parameters' | 'outputs', item: Record<string, any>)
 /** 点击变量：模板节点追加到模板末尾；结束节点追加到最近编辑的输出值 */
 const handleInsertReference = (reference: string) => {
   const node = selectedNode.value
-  if (node?.type === WORKFLOW_NODE_TEMPLATE) {
+  if (node?.type === AiWorkflowNodeTypeEnum.TEMPLATE) {
     node.data.config.template = (node.data.config.template || '') + reference
-  } else if (node?.type === WORKFLOW_NODE_END) {
+  } else if (node?.type === AiWorkflowNodeTypeEnum.END) {
     const outputs = node.data.config.outputs || []
     const output = outputs[focusedOutputIndex.value] || outputs[0]
     if (output) {
@@ -491,6 +491,7 @@ const getData = (): WorkflowGraph => {
 
 /** 最近一次校验的错误，用于标记节点、连线 */
 const graphErrors = ref<WorkflowGraphError[]>([])
+/** 节点的校验错误：用于节点卡片标红和右侧面板展示 */
 const errorsOf = (nodeId: string) => graphErrors.value.filter((item) => item.nodeId === nodeId)
 
 /** 标记校验错误：出错节点、连线标红，并选中第一个出错节点；传空数组清除标记 */
@@ -517,6 +518,7 @@ const selectNode = (nodeId: string) => {
 
 /** 最近一次运行中各节点的状态，用于画布着色；连线变化后不清除，以便对照 */
 const runStatusMap = ref<Record<string, number>>({})
+/** 设置节点运行状态：nodeKey → 节点运行状态，由运行抽屉每次轮询回传 */
 const setRunStatus = (statusMap: Record<string, number>) => {
   runStatusMap.value = { ...statusMap }
 }

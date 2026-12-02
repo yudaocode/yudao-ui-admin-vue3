@@ -94,7 +94,7 @@
           <el-button
             type="primary"
             link
-            @click="recordDialogRef?.open(scope.row.id, scope.row.name)"
+            @click="recordListRef?.open(scope.row.id, scope.row.name)"
             v-hasPermi="['ai1:workflow:query']"
           >
             运行记录
@@ -127,10 +127,10 @@
     />
   </ContentWrap>
 
-  <!-- 运行已保存的工作流、查看运行记录 -->
-  <!-- TODO @AI：WorkflowRunRecordList 更符合我们明明的习惯；另外，每个组件上面一个注释，不要混在一起噢； -->
+  <!-- 运行抽屉：运行已保存的工作流定义 -->
   <WorkflowRunDrawer ref="runDrawerRef" />
-  <WorkflowRunRecordDialog ref="recordDialogRef" />
+  <!-- 运行记录：查看工作流的历史运行 -->
+  <WorkflowRunRecordList ref="recordListRef" />
 </template>
 
 <script setup lang="ts">
@@ -139,7 +139,7 @@ import { CommonStatusEnum } from '@/utils/constants'
 import * as WorkflowApi from '@/api/ai1/workflow'
 import { dateFormatter } from '@/utils/formatTime'
 import WorkflowRunDrawer from './run/WorkflowRunDrawer.vue'
-import WorkflowRunRecordDialog from './run/WorkflowRunRecordDialog.vue'
+import WorkflowRunRecordList from './run/WorkflowRunRecordList.vue'
 import { parseWorkflowGraph } from './graph/graph'
 
 defineOptions({ name: 'AiWorkflow' })
@@ -211,7 +211,7 @@ const openForm = async (type: string, id?: number) => {
 }
 
 const runDrawerRef = ref<InstanceType<typeof WorkflowRunDrawer>>()
-const recordDialogRef = ref<InstanceType<typeof WorkflowRunRecordDialog>>()
+const recordListRef = ref<InstanceType<typeof WorkflowRunRecordList>>()
 
 /** 运行已保存的工作流：读取保存的图，按开始节点参数填写后运行 */
 const openRun = async (row: { id: number; name: string }) => {

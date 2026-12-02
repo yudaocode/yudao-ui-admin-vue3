@@ -278,3 +278,24 @@ export const getSpeechVoiceLabel = (speech: SpeechVO) => {
   const voice = voices.find((item) => item.value === speech.voice)
   return voice ? `${voice.name}（${voice.value}）` : speech.voice
 }
+
+// ========== 【工作流】相关 ==========
+
+/** 工作流耗时：毫秒 → 1.23 s / 120 ms；为空显示 - */
+export const formatWorkflowDuration = (duration?: number | null) => {
+  if (duration === null || duration === undefined) {
+    return '-'
+  }
+  return duration >= 1000 ? `${(duration / 1000).toFixed(2)} s` : `${duration} ms`
+}
+
+/** 工作流输入输出：为空显示 -，字符串原样展示，其它格式化为 JSON */
+export const formatWorkflowJson = (value: unknown) => {
+  if (value === null || value === undefined) {
+    return '-'
+  }
+  if (typeof value === 'string') {
+    return value
+  }
+  return JSON.stringify(value, null, 2)
+}

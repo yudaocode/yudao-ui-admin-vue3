@@ -5,7 +5,7 @@
       <el-descriptions :column="column" border size="small">
         <el-descriptions-item label="运行编号">{{ run.id }}</el-descriptions-item>
         <el-descriptions-item label="状态">
-          <el-tag :type="runStatusOption?.type">{{ runStatusOption?.label ?? run.status }}</el-tag>
+          <dict-tag :type="DICT_TYPE.AI_WORKFLOW_RUN_STATUS" :value="run.status" />
           <el-button
             v-if="running && stoppable"
             v-hasPermi="['ai1:workflow:test']"
@@ -23,7 +23,7 @@
           <span class="text-[var(--el-text-color-secondary)]">#{{ run.workflowId }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="耗时">
-          {{ formatWorkflowRunDuration(run.duration) }}
+          {{ formatWorkflowDuration(run.duration) }}
         </el-descriptions-item>
         <el-descriptions-item label="开始时间">{{
           formatDate(run.startTime)
@@ -41,11 +41,11 @@
       <div class="mt-12px grid gap-12px" :class="column > 1 ? 'grid-cols-2' : 'grid-cols-1'">
         <div>
           <div class="mb-6px text-13px font-600">输入</div>
-          <pre class="workflow-run-json">{{ formatWorkflowRunJson(run.inputs) }}</pre>
+          <pre :class="JSON_CLASS">{{ formatWorkflowJson(run.inputs) }}</pre>
         </div>
         <div>
           <div class="mb-6px text-13px font-600">输出</div>
-          <pre class="workflow-run-json">{{ formatWorkflowRunJson(run.outputs) }}</pre>
+          <pre :class="JSON_CLASS">{{ formatWorkflowJson(run.outputs) }}</pre>
         </div>
       </div>
 
@@ -91,14 +91,14 @@
                 {{ row.errorMessage }}
               </div>
               <div class="mb-4px text-12px text-[var(--el-text-color-secondary)]">节点输入</div>
-              <pre class="workflow-run-json">{{
-                formatWorkflowRunJson(nodeDetails[row.nodeKey]?.inputs)
+              <pre :class="JSON_CLASS">{{
+                formatWorkflowJson(nodeDetails[row.nodeKey]?.inputs)
               }}</pre>
               <div class="mb-4px mt-8px text-12px text-[var(--el-text-color-secondary)]">
                 节点输出
               </div>
-              <pre class="workflow-run-json">{{
-                formatWorkflowRunJson(nodeDetails[row.nodeKey]?.outputs)
+              <pre :class="JSON_CLASS">{{
+                formatWorkflowJson(nodeDetails[row.nodeKey]?.outputs)
               }}</pre>
             </div>
           </template>
@@ -114,18 +114,19 @@
         <el-table-column label="状态" width="90" align="center">
           <template #default="{ row }">
             <el-tag
-              v-if="getWorkflowRunNodeStatusOption(row.status)"
+              v-if="row.status !== undefined"
               size="small"
-              :type="getWorkflowRunNodeStatusOption(row.status)!.type"
+              :type="getNodeStatusDict(row.status)?.colorType || undefined"
             >
-              {{ getWorkflowRunNodeStatusOption(row.status)!.label }}
+              {{ getNodeStatusDict(row.status)?.label ?? row.status }}
             </el-tag>
+            <!-- 没有运行记录：运行中为未开始，结束后为未执行 -->
             <el-tag v-else size="small" type="info">{{ running ? '未开始' : '未执行' }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="耗时" width="90" align="right">
           <template #default="{ row }">
-            {{ formatWorkflowRunDuration(row.duration) }}
+            {{ formatWorkflowDuration(row.duration) }}
             <div v-if="row.retryCount" class="text-12px text-[var(--el-color-warning)]">
               重试 {{ row.retryCount }} 次
             </div>
@@ -146,25 +147,26 @@ import {
   type WorkflowRunNodeVO,
   type WorkflowRunVO
 } from '@/api/ai1/workflow/run'
+import { DICT_TYPE, getDictObj } from '@/utils/dict'
+import { isAiWorkflowRunning } from '@/views/ai1/utils/constants'
+import { formatWorkflowDuration, formatWorkflowJson } from '@/views/ai1/utils/format'
 import WorkflowRunGraphViewer from './WorkflowRunGraphViewer.vue'
 import { getWorkflowNodeLabel } from '../node/constants'
-import {
-  WORKFLOW_RUN_POLL_INTERVAL,
-  formatWorkflowRunDuration,
-  formatWorkflowRunJson,
-  getWorkflowRunNodeStatusOption,
-  getWorkflowRunStatusOption,
-  isWorkflowRunning,
-  parseWorkflowRunGraph
-} from './constants'
+import { parseWorkflowRunGraph } from '../graph/graph'
 
 /** AI 工作流：运行详情 */
 defineOptions({ name: 'AiWorkflowRunDetail' })
 
+const POLL_INTERVAL = 1000 // 运行中的轮询间隔（毫秒）
+/** 输入输出 JSON 的展示样式；类名需写全，供 UnoCSS 静态提取 */
+const JSON_CLASS =
+  'm-0 max-h-240px overflow-auto whitespace-pre-wrap break-all rounded-4px bg-[var(--el-fill-color-light)] px-10px py-8px font-mono text-12px leading-normal'
+
+/** 节点执行表格的行：运行摘要字段为空表示节点没有运行记录 */
 interface NodeRow extends Partial<WorkflowRunNodeSummaryVO> {
-  nodeKey: string
-  nodeType: string
-  label: string
+  nodeKey: string // 图中的节点编号
+  nodeType: string // 节点类型；图中找不到该节点时为空串
+  label: string // 节点名称；图中找不到该节点时显示节点编号
 }
 
 const props = withDefaults(
@@ -182,20 +184,23 @@ const emit = defineEmits<{
   finished: [run: WorkflowRunVO] // 运行进入终态（成功、失败或已取消）
 }>()
 
-const message = useMessage()
-const loading = ref(false)
-const stopping = ref(false)
-const run = ref<WorkflowRunVO>()
-const graph = ref<{ nodes: any[]; edges: any[] }>({ nodes: [], edges: [] })
-const nodeDetails = ref<Record<string, WorkflowRunNodeVO>>({})
-const nodeLoadingKeys = ref(new Set<string>())
-const expandedKeys = new Set<string>()
-const selectedKey = ref<string>()
-const tableRef = ref<TableInstance>()
-let pollTimer: ReturnType<typeof setTimeout> | undefined
+const message = useMessage() // 消息弹窗
+const loading = ref(false) // 运行加载中；轮询期间保留已有内容
+const stopping = ref(false) // 停止请求中
+const run = ref<WorkflowRunVO>() // 当前运行，含节点摘要
+const graph = ref<{ nodes: any[]; edges: any[] }>({ nodes: [], edges: [] }) // 本次运行使用的图
+const nodeDetails = ref<Record<string, WorkflowRunNodeVO>>({}) // nodeKey → 节点输入输出快照，展开时按需加载
+const nodeLoadingKeys = ref(new Set<string>()) // 正在加载快照的节点
+const expandedKeys = new Set<string>() // 已展开的节点；轮询时据此刷新快照，不参与渲染
+const selectedKey = ref<string>() // 表格与回放图中高亮的节点
+const tableRef = ref<TableInstance>() // 节点执行表格，用于从回放图展开行
+let pollTimer: ReturnType<typeof setTimeout> | undefined // 轮询定时器；运行结束、切换运行或卸载时清除
 
-const running = computed(() => isWorkflowRunning(run.value?.status))
-const runStatusOption = computed(() => getWorkflowRunStatusOption(run.value?.status))
+const running = computed(() => isAiWorkflowRunning(run.value?.status)) // 运行中：继续轮询，未执行节点显示未开始
+
+/** 节点运行状态的字典项 */
+const getNodeStatusDict = (status: number) =>
+  getDictObj(DICT_TYPE.AI_WORKFLOW_NODE_RUN_STATUS, status)
 
 /** nodeKey → 节点运行状态 */
 const statusMap = computed(() => {
@@ -224,6 +229,7 @@ const nodeRows = computed<NodeRow[]>(() => {
   return [...executed, ...pending]
 })
 
+/** 停止轮询 */
 const clearPoll = () => {
   if (pollTimer) {
     clearTimeout(pollTimer)
@@ -250,7 +256,7 @@ const refresh = async () => {
   loading.value = true
   try {
     const previousStatus = new Map((run.value?.nodes || []).map((n) => [n.nodeKey, n.status]))
-    const wasRunning = !run.value || isWorkflowRunning(run.value.status)
+    const wasRunning = !run.value || isAiWorkflowRunning(run.value.status)
     const data = await WorkflowRunApi.getWorkflowRun(runId)
     // 期间切换了运行编号，丢弃旧结果
     if (runId !== props.runId) {
@@ -264,8 +270,8 @@ const refresh = async () => {
         loadNodeDetail(node.nodeKey)
       }
     })
-    if (isWorkflowRunning(data.status)) {
-      pollTimer = setTimeout(refresh, WORKFLOW_RUN_POLL_INTERVAL)
+    if (isAiWorkflowRunning(data.status)) {
+      pollTimer = setTimeout(refresh, POLL_INTERVAL)
     } else if (wasRunning) {
       emit('finished', data)
     }
@@ -291,6 +297,7 @@ const loadNodeDetail = async (nodeKey: string) => {
   }
 }
 
+/** 展开、收起节点行：展开时选中该节点，快照缺失或状态已变化时重新加载 */
 const handleExpand = (row: NodeRow, expanded: NodeRow[] | boolean) => {
   const isExpanded = Array.isArray(expanded)
     ? expanded.some((item) => item.nodeKey === row.nodeKey)
@@ -355,21 +362,4 @@ watch(
 onBeforeUnmount(clearPoll)
 
 defineExpose({ refresh, stop: handleStop, run, statusMap })
-// TODO @AI：unocss？
 </script>
-
-<style lang="scss" scoped>
-.workflow-run-json {
-  max-height: 240px;
-  padding: 8px 10px;
-  margin: 0;
-  overflow: auto;
-  font-family: Monaco, Consolas, monospace;
-  font-size: 12px;
-  line-height: 1.5;
-  word-break: break-all;
-  white-space: pre-wrap;
-  background: var(--el-fill-color-light);
-  border-radius: 4px;
-}
-</style>

@@ -6,7 +6,7 @@
       <el-button
         v-hasPermi="['ai1:workflow:query']"
         :disabled="!workflowId"
-        @click="recordDialogRef?.open(workflowId, formData?.name)"
+        @click="recordListRef?.open(workflowId, formData?.name)"
       >
         <Icon icon="ep:list" class="mr-4px" />运行记录
       </el-button>
@@ -37,10 +37,10 @@
       />
     </div>
 
-    <!-- TODO @AI：注释 -->
+    <!-- 运行抽屉：调试当前画布，运行进度回写画布节点状态 -->
     <WorkflowRunDrawer ref="runDrawerRef" @change="handleRunChange" />
-    <!-- TODO @AI：注释 -->
-    <WorkflowRunRecordDialog ref="recordDialogRef" />
+    <!-- 运行记录：查看当前工作流的历史运行 -->
+    <WorkflowRunRecordList ref="recordListRef" />
   </div>
 </template>
 
@@ -50,7 +50,7 @@ import type { WorkflowRunVO } from '@/api/ai1/workflow/run'
 import { checkPermi } from '@/utils/permission'
 import WorkflowGraphEditor from './WorkflowGraphEditor.vue'
 import WorkflowRunDrawer from '../run/WorkflowRunDrawer.vue'
-import WorkflowRunRecordDialog from '../run/WorkflowRunRecordDialog.vue'
+import WorkflowRunRecordList from '../run/WorkflowRunRecordList.vue'
 import { validateWorkflowGraph, type WorkflowGraph, type WorkflowGraphError } from '../graph/graph'
 
 /** AI 工作流：设计步骤 */
@@ -59,11 +59,11 @@ defineOptions({ name: 'AiWorkflowDesign' })
 /** 工作流表单（由 form/index.vue 通过 v-model 传入），用于取编号与名称 */
 const formData = defineModel<Record<string, any>>()
 
-const message = useMessage()
-const graphEditorRef = ref<InstanceType<typeof WorkflowGraphEditor>>()
-const runDrawerRef = ref<InstanceType<typeof WorkflowRunDrawer>>()
-const recordDialogRef = ref<InstanceType<typeof WorkflowRunRecordDialog>>()
-const workflowData = inject('workflowData') as Ref
+const message = useMessage() // 消息弹窗
+const graphEditorRef = ref<InstanceType<typeof WorkflowGraphEditor>>() // 画布编辑器
+const runDrawerRef = ref<InstanceType<typeof WorkflowRunDrawer>>() // 调试运行抽屉
+const recordListRef = ref<InstanceType<typeof WorkflowRunRecordList>>() // 运行记录弹窗
+const workflowData = inject('workflowData') as Ref // 工作流图，由 form/index.vue 提供，保存时提交
 const graphErrors = ref<WorkflowGraphError[]>([]) // 最近一次运行前校验的错误
 
 /** 运行记录关联已保存的工作流；新建未保存时为空 */
@@ -116,6 +116,7 @@ const handleRunChange = (_run: WorkflowRunVO, statusMap: Record<string, number>)
   graphEditorRef.value?.setRunStatus(statusMap)
 }
 
+/** 关闭错误列表：同时清除画布上的错误标记 */
 const clearErrors = () => {
   graphErrors.value = []
   graphEditorRef.value?.markErrors([])

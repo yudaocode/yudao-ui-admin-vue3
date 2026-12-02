@@ -34,7 +34,7 @@
         :value-on-clear="undefined"
       >
         <el-option
-          v-for="item in WORKFLOW_RETRIEVAL_MODE_OPTIONS"
+          v-for="item in getStrDictOptions(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE)"
           :key="item.value"
           :label="item.label"
           :value="item.value"
@@ -104,7 +104,7 @@
 
 <script setup lang="ts">
 import { KnowledgeApi, type KnowledgeVO } from '@/api/ai1/knowledge'
-import { WORKFLOW_RETRIEVAL_MODE_OPTIONS } from './constants'
+import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
 import NodeReferenceTags from './NodeReferenceTags.vue'
 
 /** AI 工作流：知识检索节点配置 */

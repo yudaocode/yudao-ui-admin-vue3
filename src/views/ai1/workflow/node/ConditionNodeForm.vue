@@ -103,17 +103,21 @@ const emit = defineEmits<{
   'remove-handle': [handleId: string] // 删除分支后，编辑器需删除该端口（sourceHandle）的出边
 }>()
 
+/** 条件节点配置（data.config），直接修改画布节点数据 */
 const config = defineModel<Record<string, any>>('config', { required: true })
 
+/** 分支列表；配置缺失时按空列表展示 */
 const cases = computed<WorkflowConditionCase[]>(() => config.value.cases || [])
 
-/** 最近聚焦的条件输入框，用于插入变量 */
+/** 最近聚焦的条件输入框，用于插入变量；非响应式，只在点击变量时读取 */
 let focused: { condition: WorkflowCondition; side: 'left' | 'right' } | undefined
 
+/** 记录聚焦的条件及左值、右值 */
 const focusOn = (condition: WorkflowCondition, side: 'left' | 'right') => {
   focused = { condition, side }
 }
 
+/** 点击变量：追加到最近聚焦的输入框；未聚焦时追加到第一个条件的左值 */
 const handleInsert = (reference: string) => {
   const target = focused ?? {
     condition: config.value.cases?.[0]?.conditions?.[0],
@@ -137,6 +141,7 @@ const handleAddCase = () => {
   })
 }
 
+/** 删除分支：清除聚焦记录，并通知编辑器删除该分支出口的连线 */
 const handleRemoveCase = (index: number) => {
   const [removed] = config.value.cases.splice(index, 1)
   focused = undefined

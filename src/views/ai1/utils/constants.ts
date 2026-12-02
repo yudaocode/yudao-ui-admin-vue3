@@ -1046,3 +1046,55 @@ export const AiSandboxInstanceStatusEnum = {
   ACTIVE: 2, // 使用中
   RECYCLED: 3 // 已回收
 } as const
+
+// ========== 【工作流】相关的枚举 ==========
+
+/**
+ * AI 工作流节点类型的枚举，与后端 AiWorkflowNodeTypeEnum 一致
+ */
+export const AiWorkflowNodeTypeEnum = {
+  START: 'start', // 开始
+  TEMPLATE: 'template', // 内容模板
+  LLM: 'llm', // 大模型
+  KNOWLEDGE: 'knowledge', // 知识检索
+  CONDITION: 'condition', // 条件分支
+  END: 'end' // 结束
+}
+
+/** AI 工作流节点类型的名称；节点类型与画布、代码结构绑定，不做成字典 */
+export const AiWorkflowNodeTypeLabels: Record<string, string> = {
+  [AiWorkflowNodeTypeEnum.START]: '开始',
+  [AiWorkflowNodeTypeEnum.TEMPLATE]: '内容模板',
+  [AiWorkflowNodeTypeEnum.LLM]: '大模型',
+  [AiWorkflowNodeTypeEnum.KNOWLEDGE]: '知识检索',
+  [AiWorkflowNodeTypeEnum.CONDITION]: '条件分支',
+  [AiWorkflowNodeTypeEnum.END]: '结束'
+}
+
+/**
+ * AI 工作流运行状态的枚举，与后端 AiWorkflowRunStatusEnum、字典 ai1_workflow_run_status 一致
+ */
+export const AiWorkflowRunStatusEnum = {
+  RUNNING: 10, // 运行中
+  SUCCESS: 20, // 成功
+  FAILED: 30, // 失败
+  CANCELED: 40, // 已取消
+  WAITING: 50 // 等待确认：预留，暂未使用
+}
+
+/** AI 工作流是否运行中：运行中需要继续轮询 */
+export const isAiWorkflowRunning = (status?: number) => status === AiWorkflowRunStatusEnum.RUNNING
+
+/**
+ * AI 工作流节点运行状态的枚举，与后端 AiWorkflowNodeRunStatusEnum、字典 ai1_workflow_node_run_status 一致
+ *
+ * 与运行状态含义相同的取相同的值；没有运行记录的节点前端按未执行展示
+ */
+export const AiWorkflowNodeRunStatusEnum = {
+  RUNNING: 10, // 运行中
+  SUCCESS: 20, // 成功
+  FAILED: 30, // 失败
+  CANCELED: 40, // 已取消
+  WAITING: 50, // 等待确认：预留，暂未使用
+  NOT_EXECUTED: 60 // 未执行：预留，暂未使用
+}

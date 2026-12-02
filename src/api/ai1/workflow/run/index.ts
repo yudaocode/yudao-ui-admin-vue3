@@ -5,27 +5,27 @@ export interface WorkflowRunVO {
   id: number // 运行编号
   workflowId: number // 工作流编号
   workflowName?: string | null // 当前工作流名称；已删除时为空
-  status: number // 运行状态，见 WorkflowRunStatusEnum
-  userId?: number | null
+  status: number // 运行状态，见 AiWorkflowRunStatusEnum
+  userId?: number | null // 触发用户编号
   inputs?: Record<string, unknown> | null // 调用参数；分页不返回
   outputs?: Record<string, unknown> | null // 结束节点输出，仅成功时有值；分页不返回
-  errorMessage?: string | null
-  startTime: number
-  endTime?: number | null
-  duration?: number | null // 毫秒
-  createTime?: number
+  errorMessage?: string | null // 失败原因
+  startTime: number // 开始时间
+  endTime?: number | null // 结束时间；运行中为空
+  duration?: number | null // 耗时，单位：毫秒；运行中为空
+  createTime?: number // 创建时间
   nodes?: WorkflowRunNodeSummaryVO[] // 节点摘要，按开始时间升序；仅 /get 返回
 }
 
 // AI 工作流节点运行摘要；没有记录的节点即未执行
 export interface WorkflowRunNodeSummaryVO {
   nodeKey: string // 图中的节点编号
-  status: number // 节点状态，见 WorkflowRunNodeStatusEnum
-  errorMessage?: string | null
-  retryCount?: number
-  startTime: number
-  endTime?: number | null
-  duration?: number | null
+  status: number // 节点状态，见 AiWorkflowNodeRunStatusEnum
+  errorMessage?: string | null // 失败 / 取消原因
+  retryCount?: number // 已重试次数
+  startTime: number // 开始时间
+  endTime?: number | null // 结束时间；运行中为空
+  duration?: number | null // 耗时，单位：毫秒；运行中为空
 }
 
 // AI 工作流节点运行详情：解析引用后的输入与输出
@@ -38,15 +38,15 @@ export interface WorkflowRunNodeVO extends WorkflowRunNodeSummaryVO {
 
 // 画布调试：运行当前画布（可未保存修改），工作流需已保存
 export interface WorkflowRunDebugReqVO {
-  workflowId: number
+  workflowId: number // 工作流编号，运行记录关联该工作流
   graph: string // 当前画布的图 JSON
   inputs: Record<string, any> // 开始节点参数
 }
 
 // 手动运行：运行已保存的工作流定义
 export interface WorkflowRunCreateReqVO {
-  workflowId: number
-  inputs: Record<string, any>
+  workflowId: number // 工作流编号
+  inputs: Record<string, any> // 开始节点参数
 }
 
 // AI 工作流运行 API
@@ -78,7 +78,7 @@ export const WorkflowRunApi = {
 
   // 获得节点运行的输入输出快照
   getWorkflowRunNode: async (runId: number, nodeKey: string): Promise<WorkflowRunNodeVO> => {
-    return await request.get({ url: `/ai1/workflow/run/node/get`, params: { runId, nodeKey } })
+    return await request.get({ url: `/ai1/workflow/run/get-node`, params: { runId, nodeKey } })
   },
 
   // 获得运行记录分页
