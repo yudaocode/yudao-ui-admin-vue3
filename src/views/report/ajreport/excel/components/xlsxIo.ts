@@ -2,16 +2,18 @@
  * Excel 报表 XLSX 导入导出的两种处理方式（服务端、浏览器）共用的逻辑，设计器导入见 XlsxImportForm.vue，查看器导出见 viewer/index.vue。
  * 1. 服务端处理：导入上传给后端用 POI 解析（AjXlsxSnapshotImporter），导出由后端按查询参数重新取数生成；
  * 2. 浏览器处理：复用资源包 sheets、sheets-workbench 入口的编解码（io.decodeXlsx、encodeXlsx），文件不上传；
- *    导出只编码查看器里这一版已完成的预览快照（后台、匿名分享各自接口按同一权限取好的数），不重新取数、不请求后台，
- *    公式只有预览算好的结果值、AjExcelChart 图表编码不了。是否开放见 univerRuntime.ts 的 getUniverIoCapabilities；
- * 3. AJ 合同：图表只认 AjExcelChart 浮动图表（后端 AjExcelChartUtil 展开、导出）。编解码还原的原生图表等组件模板数据（__templateMetadata）
- *    后端不展开、不导出，导入时去掉并列入未导入项；解析出的工作簿在 AJ 里不能正常保存时（同工作台保存前的 checkContract）拒绝导入。
- *    两种方式都不自动换另一种方式
+ *    导出只编码查看器里这一版已完成的预览快照（后台、匿名分享各自接口按同一权限取好的数），不重新取数、不请求后台：
+ *    公式按预览带的展开后公式写回、预览算好的值作缓存，AjExcelChart 图表按服务端导出的口径转成原生图表，有图表转不了时整次导出失败并列出原因
+ *    （见 xlsxNative.ts）。是否开放见 univerRuntime.ts 的 getUniverIoCapabilities；
+ * 3. AJ 合同：图表只认 AjExcelChart 浮动图表（后端 AjExcelChartUtil 展开、导出）。编解码还原的原生图表能对应的转成 AjExcelChart，
+ *    转不了的、以及其他组件模板数据（__templateMetadata）后端不展开、不导出，导入时去掉并逐项列入未导入项；
+ *    解析出的工作簿在 AJ 里不能正常保存时（同工作台保存前的 checkContract）拒绝导入。两种方式都不自动换另一种方式
  */
 import * as ExcelApi from '@/api/report/ajreport/excel'
 import type { UniverSheetsIo } from './univerRuntime'
 import { checkContract, summarizeContract } from './univerWorkbench'
 import { parseSnapshot } from './viewConfig'
+import { fromNativeCharts, toEncodableSnapshot, type NativeSheetChart } from './xlsxNative'
 
 /** 处理方式 */
 export const XLSX_IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const
@@ -72,7 +74,7 @@ export const importXlsxOnServer = async (file: File): Promise<XlsxImportResult> 
 
 /**
  * 去掉编解码带出的组件模板数据（__templateMetadata 及同名插件资源）：AJ 后端不展开、不导出，留着只在设计器里显示，
- * 预览、导出里没有。返回未导入项的说明
+ * 预览、导出里没有。其中的原生图表能对应的转成 AjExcelChart（见 xlsxNative.ts 的 fromNativeCharts）。返回未导入项的说明
  */
 const dropTemplateMetadata = (snapshot: Record<string, any>): string[] => {
   const parts: Record<string, any>[] = []
@@ -92,20 +94,23 @@ const dropTemplateMetadata = (snapshot: Record<string, any>): string[] => {
       return false
     })
   }
-  let charts = 0
+  // 图表：同编码器，顶层的优先，没有时取插件资源里的
+  const charts = (parts.find((part) => Array.isArray(part.charts))?.charts ??
+    []) as NativeSheetChart[]
   const others = new Set<string>()
   for (const part of parts) {
     for (const [key, value] of Object.entries(part)) {
-      if (key === 'charts') {
-        charts += Array.isArray(value) ? value.length : 0
-      } else if (value != null && !(Array.isArray(value) && value.length === 0)) {
+      if (key !== 'charts' && value != null && !(Array.isArray(value) && value.length === 0)) {
         others.add(key)
       }
     }
   }
   const warnings: string[] = []
-  if (charts) {
-    warnings.push(`原生图表 ${charts} 个没有导入，请选中数据区域用「插入图表」重建`)
+  const lost = fromNativeCharts(snapshot, charts)
+  if (lost.length) {
+    warnings.push(
+      `原生图表 ${lost.length} 个没有导入（${lost.join('；')}），请选中数据区域用「插入图表」重建`
+    )
   }
   if (others.size) {
     warnings.push(`组件的模板设置（${[...others].join('、')}）没有导入`)
@@ -137,3 +142,12 @@ export const importXlsxInBrowser = async (
   assertContract(snapshot)
   return { snapshot, warnings }
 }
+
+/**
+ * 浏览器处理导出：把查看器的预览快照（完整工作簿，不是分页、收起空白后的显示用快照）转成通用编码器能原样编码的快照后编码，
+ * 不请求后台；有 AJ 图表转不了原生图表时抛错，列出原因（见 xlsxNative.ts 的 toEncodableSnapshot）
+ */
+export const exportXlsxInBrowser = (
+  preview: Record<string, any>,
+  io: UniverSheetsIo
+): Uint8Array<ArrayBuffer> => io.encodeXlsx(toEncodableSnapshot(preview))

@@ -11,7 +11,8 @@
  * 预览：服务端按报表编码与查询参数展开数据集，返回可直接渲染的工作簿快照（公式格只带重算值），浏览器只读显示，不取数、不重算。
  * 导出 xlsx / pdf / docx、打印：服务端按最近一次预览的查询参数重新生成，不提交当前表格内容；打印用的 PDF 与导出 PDF 同一份。
  * 导出 xlsx 另可选浏览器处理（资源包开放时；后台、匿名分享相同）：选择后直接把这一版已完成的预览快照编码成 xlsx 下载，
- * 不重新取数、不请求后台（匿名不带登录令牌），公式写成结果值、AJ 图表不导出（菜单里写明），见 xlsxIo.ts。
+ * 不重新取数、不请求后台（匿名不带登录令牌）：公式按预览带的展开后公式写回、预览值作缓存，AJ 图表转成 Excel 原生图表，
+ * 有图表转不了时不下载、提示原因（菜单里写明），见 xlsxIo.ts、xlsxNative.ts。
  * 查询条件在表格上方紧凑排列（上游跟进 AF.23，原为左侧栏），控件见 QueryParamField；「重置」回到打开页面时的条件并重新查询。
  * 展示分页（上游跟进 AF.23）：查看设置开启后，底部分页条把一个工作表按行切页（见 sheetPagination.ts），其他工作表不变；
  * 每次查询回到第 1 页；查看者可临时关掉分页看完整工作表。导出、打印仍是完整工作簿
@@ -57,7 +58,7 @@
                 服务端处理（默认）：按当前查询条件重新取数生成
               </el-dropdown-item>
               <el-dropdown-item :command="XLSX_IO_MODE.BROWSER">
-                浏览器处理：仅导出预览计算结果，不保留公式和 AJ 图表
+                浏览器处理：直接导出当前预览，保留公式，常见图表转为 Excel 原生图表
               </el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -205,7 +206,7 @@ import {
 } from '../components/sheetPagination'
 import { getUniverIoCapabilities, loadUniverSheetsIo } from '../components/univerRuntime'
 import { getViewConfig, parseSnapshot, trimBlank } from '../components/viewConfig'
-import { XLSX_IO_MODE, type XlsxIoMode } from '../components/xlsxIo'
+import { exportXlsxInBrowser, XLSX_IO_MODE, type XlsxIoMode } from '../components/xlsxIo'
 
 defineOptions({ name: 'AjExcelViewer' })
 
@@ -691,7 +692,7 @@ const encodeBrowserXlsx = async (): Promise<Blob | null> => {
   if (!outputReady.value || currentSnapshot !== snapshot || output.value?.identity !== identity) {
     throw new Error('预览已经更新，请重新导出')
   }
-  return new Blob([io.encodeXlsx(snapshot)], { type: XLSX_MIME_TYPE })
+  return new Blob([exportXlsxInBrowser(snapshot, io)], { type: XLSX_MIME_TYPE })
 }
 
 /**
