@@ -2,65 +2,68 @@
 <template>
   <!-- 高度占满可视区域（与 AI 图片一致）：左侧表单、右侧作品各自滚动，生成按钮与分页始终可见 -->
   <div
-    class="h-[calc(100vh-var(--top-tool-height)-var(--tags-view-height)-var(--app-content-padding)-var(--app-content-padding))] flex gap-16px overflow-hidden"
+    class="h-[calc(100vh-var(--top-tool-height)-var(--tags-view-height)-var(--app-content-padding)-var(--app-content-padding))] flex flex-col overflow-hidden"
   >
-    <!-- 左：创作面板 -->
-    <div class="h-full w-380px flex-shrink-0">
-      <VideoCreatePanel ref="createPanelRef" @submitted="handleSubmitted" />
-    </div>
+    <doc-alert title="AI 视频生成" url="https://doc.iocoder.cn/ai/video/" />
+    <div class="min-h-0 flex flex-1 gap-16px">
+      <!-- 左：创作面板 -->
+      <div class="h-full w-380px flex-shrink-0">
+        <VideoCreatePanel ref="createPanelRef" @submitted="handleSubmitted" />
+      </div>
 
-    <!-- 右：我的作品；公开作品在独立的「视频市场」 -->
-    <ContentWrap
-      class="h-full min-w-0 flex-1 !mb-0"
-      :body-style="{ height: '100%', display: 'flex', flexDirection: 'column' }"
-    >
-      <div class="flex items-center justify-between pb-14px">
-        <span class="text-16px font-bold">我的作品</span>
-        <div class="flex items-center gap-8px">
-          <span v-if="hasRunning" class="text-12px text-[var(--el-text-color-secondary)]">
-            自动刷新中
-          </span>
-          <el-select
-            v-model="myQuery.type"
-            placeholder="全部类型"
-            clearable
-            class="!w-130px"
-            @change="handleSearch"
-          >
-            <el-option
-              v-for="dict in getIntDictOptions(DICT_TYPE.AI_VIDEO_TYPE)"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select>
-          <el-button @click="push({ name: 'AiVideoMarket' })">
-            <Icon icon="ep:shop" class="mr-5px" /> 视频市场
-          </el-button>
+      <!-- 右：我的作品；公开作品在独立的「视频市场」 -->
+      <ContentWrap
+        class="h-full min-w-0 flex-1 !mb-0"
+        :body-style="{ height: '100%', display: 'flex', flexDirection: 'column' }"
+      >
+        <div class="flex items-center justify-between pb-14px">
+          <span class="text-16px font-bold">我的作品</span>
+          <div class="flex items-center gap-8px">
+            <span v-if="hasRunning" class="text-12px text-[var(--el-text-color-secondary)]">
+              自动刷新中
+            </span>
+            <el-select
+              v-model="myQuery.type"
+              placeholder="全部类型"
+              clearable
+              class="!w-130px"
+              @change="handleSearch"
+            >
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.AI_VIDEO_TYPE)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+            <el-button @click="push({ name: 'AiVideoMarket' })">
+              <Icon icon="ep:shop" class="mr-5px" /> 视频市场
+            </el-button>
+          </div>
         </div>
-      </div>
-      <div class="min-h-0 flex-1 overflow-y-auto pr-4px">
-        <VideoList
-          :list="myList"
-          :loading="myLoading"
-          @detail="openDetail"
-          @same="handleSame"
-          @delete="handleDelete"
-        />
-      </div>
-      <!-- 分页：固定在作品区右下角，不随列表滚动 -->
-      <div class="flex flex-shrink-0 justify-end">
-        <Pagination
-          :total="myTotal"
-          v-model:page="myQuery.pageNo"
-          v-model:limit="myQuery.pageSize"
-          @pagination="getMyList"
-        />
-      </div>
-    </ContentWrap>
+        <div class="min-h-0 flex-1 overflow-y-auto pr-4px">
+          <VideoList
+            :list="myList"
+            :loading="myLoading"
+            @detail="openDetail"
+            @same="handleSame"
+            @delete="handleDelete"
+          />
+        </div>
+        <!-- 分页：固定在作品区右下角，不随列表滚动 -->
+        <div class="flex flex-shrink-0 justify-end">
+          <Pagination
+            :total="myTotal"
+            v-model:page="myQuery.pageNo"
+            v-model:limit="myQuery.pageSize"
+            @pagination="getMyList"
+          />
+        </div>
+      </ContentWrap>
 
-    <!-- 详情 -->
-    <VideoDetailDialog ref="detailRef" @same="handleSame" />
+      <!-- 详情 -->
+      <VideoDetailDialog ref="detailRef" @same="handleSame" />
+    </div>
   </div>
 </template>
 

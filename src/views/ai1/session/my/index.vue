@@ -20,6 +20,7 @@
 
     <!-- 右侧：会话 -->
     <el-container class="min-w-0 flex-col bg-[var(--el-bg-color)]">
+      <doc-alert title="Agent 对话" url="https://doc.iocoder.cn/ai/session/" />
       <el-header
         class="flex flex-row items-center gap-8px border-b border-b-[var(--el-border-color-lighter)] border-b-solid !h-52px !px-16px"
       >

@@ -1,4 +1,5 @@
 <template>
+  <doc-alert title="Memory 记忆" url="https://doc.iocoder.cn/ai/memory/" />
   <ContentWrap>
     <div class="mb-16px flex flex-wrap items-center justify-between gap-12px">
       <h2 class="m-0 text-18px font-600">我的记忆</h2>

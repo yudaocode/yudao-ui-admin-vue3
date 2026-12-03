@@ -1,5 +1,6 @@
 <template>
   <doc-alert title="AI 手册" url="https://doc.iocoder.cn/ai/build/" />
+  <doc-alert title="AI 模型" url="https://doc.iocoder.cn/ai/model-config/" />
 
   <el-row :gutter="20">
     <!-- 左侧：模型供应商 -->

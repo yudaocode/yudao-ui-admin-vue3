@@ -1,4 +1,5 @@
 <template>
+  <doc-alert title="AI 用量分析" url="https://doc.iocoder.cn/ai/model-config/#_5-2-用量分析" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form

@@ -1,4 +1,5 @@
 <template>
+  <doc-alert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form

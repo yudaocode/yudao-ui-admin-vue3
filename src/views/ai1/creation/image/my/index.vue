@@ -2,83 +2,86 @@
 <template>
   <!-- 高度占满可视区域（与 infra/build 等页面一致）：左侧表单、右侧作品各自滚动，生成按钮与分页始终可见 -->
   <div
-    class="h-[calc(100vh-var(--top-tool-height)-var(--tags-view-height)-var(--app-content-padding)-var(--app-content-padding))] flex gap-16px overflow-hidden"
+    class="h-[calc(100vh-var(--top-tool-height)-var(--tags-view-height)-var(--app-content-padding)-var(--app-content-padding))] flex flex-col overflow-hidden"
   >
-    <!-- 左：模型 + 创作表单（纵向 flex：创作表单占满剩余高度，参数区自己滚动，生成按钮在底部一行） -->
-    <ContentWrap
-      class="h-full w-420px flex-shrink-0 !mb-0"
-      :body-style="{ height: '100%', display: 'flex', flexDirection: 'column' }"
-    >
-      <div class="mb-16px">
-        <div class="text-16px font-bold">AI 图片生成</div>
-        <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
-          选择模型后，表单按模型能力显示可用的参数
+    <doc-alert title="AI 图片生成" url="https://doc.iocoder.cn/ai/image/" />
+    <div class="min-h-0 flex flex-1 gap-16px">
+      <!-- 左：模型 + 创作表单（纵向 flex：创作表单占满剩余高度，参数区自己滚动，生成按钮在底部一行） -->
+      <ContentWrap
+        class="h-full w-420px flex-shrink-0 !mb-0"
+        :body-style="{ height: '100%', display: 'flex', flexDirection: 'column' }"
+      >
+        <div class="mb-16px">
+          <div class="text-16px font-bold">AI 图片生成</div>
+          <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
+            选择模型后，表单按模型能力显示可用的参数
+          </div>
         </div>
-      </div>
-      <el-form label-position="top">
-        <el-form-item label="模型">
-          <el-select v-model="modelId" placeholder="请选择绘图模型" filterable class="!w-full">
-            <el-option-group v-for="group in modelGroups" :key="group.label" :label="group.label">
-              <el-option
-                v-for="item in group.models"
-                :key="item.model.id"
-                :label="item.model.name"
-                :value="item.model.id"
-                :disabled="!!item.disabledReason"
-              >
-                <div class="flex items-center justify-between gap-8px">
-                  <span class="truncate">{{ item.model.name }}</span>
-                  <span class="flex flex-shrink-0 items-center gap-4px">
-                    <el-tag v-if="item.disabledReason" type="info" size="small">不可用</el-tag>
-                    <el-tag v-else-if="item.legacy" type="warning" size="small">legacy</el-tag>
-                    <el-tag v-else-if="item.unregistered" type="info" size="small">
-                      未登记 · 仅文生图
-                    </el-tag>
-                    <el-tag v-for="tag in item.tags" :key="tag" size="small" effect="plain">
-                      {{ tag }}
-                    </el-tag>
-                  </span>
-                </div>
-              </el-option>
-            </el-option-group>
-          </el-select>
-          <div v-if="modelsError" class="text-12px text-[var(--el-color-danger)]">
-            模型列表加载失败
-            <el-button link type="primary" size="small" @click="loadModels">重试</el-button>
-          </div>
-          <div
-            v-else-if="modelsLoaded && modelGroups.length === 0"
-            class="text-12px text-[var(--el-color-warning)]"
-          >
-            没有可用的绘图模型，请先在「模型配置」启用绘图模型
-          </div>
-          <div
-            v-for="item in disabledModels"
-            :key="item.model.id"
-            class="text-12px text-[var(--el-text-color-secondary)] leading-18px"
-          >
-            {{ item.model.name }}：{{ item.disabledReason }}
-          </div>
-        </el-form-item>
-      </el-form>
-      <ImageMidjourneyForm
-        v-if="selectedModel && isMidjourney"
-        ref="midjourneyFormRef"
-        :model="selectedModel"
-        @submitted="handleSubmitted"
-      />
-      <ImageDrawForm
-        v-else-if="selectedModel && selectedCapability"
-        ref="drawFormRef"
-        :key="selectedModel.id"
-        :model="selectedModel"
-        :capability="selectedCapability"
-        @submitted="handleSubmitted"
-      />
-    </ContentWrap>
+        <el-form label-position="top">
+          <el-form-item label="模型">
+            <el-select v-model="modelId" placeholder="请选择绘图模型" filterable class="!w-full">
+              <el-option-group v-for="group in modelGroups" :key="group.label" :label="group.label">
+                <el-option
+                  v-for="item in group.models"
+                  :key="item.model.id"
+                  :label="item.model.name"
+                  :value="item.model.id"
+                  :disabled="!!item.disabledReason"
+                >
+                  <div class="flex items-center justify-between gap-8px">
+                    <span class="truncate">{{ item.model.name }}</span>
+                    <span class="flex flex-shrink-0 items-center gap-4px">
+                      <el-tag v-if="item.disabledReason" type="info" size="small">不可用</el-tag>
+                      <el-tag v-else-if="item.legacy" type="warning" size="small">legacy</el-tag>
+                      <el-tag v-else-if="item.unregistered" type="info" size="small">
+                        未登记 · 仅文生图
+                      </el-tag>
+                      <el-tag v-for="tag in item.tags" :key="tag" size="small" effect="plain">
+                        {{ tag }}
+                      </el-tag>
+                    </span>
+                  </div>
+                </el-option>
+              </el-option-group>
+            </el-select>
+            <div v-if="modelsError" class="text-12px text-[var(--el-color-danger)]">
+              模型列表加载失败
+              <el-button link type="primary" size="small" @click="loadModels">重试</el-button>
+            </div>
+            <div
+              v-else-if="modelsLoaded && modelGroups.length === 0"
+              class="text-12px text-[var(--el-color-warning)]"
+            >
+              没有可用的绘图模型，请先在「模型配置」启用绘图模型
+            </div>
+            <div
+              v-for="item in disabledModels"
+              :key="item.model.id"
+              class="text-12px text-[var(--el-text-color-secondary)] leading-18px"
+            >
+              {{ item.model.name }}：{{ item.disabledReason }}
+            </div>
+          </el-form-item>
+        </el-form>
+        <ImageMidjourneyForm
+          v-if="selectedModel && isMidjourney"
+          ref="midjourneyFormRef"
+          :model="selectedModel"
+          @submitted="handleSubmitted"
+        />
+        <ImageDrawForm
+          v-else-if="selectedModel && selectedCapability"
+          ref="drawFormRef"
+          :key="selectedModel.id"
+          :model="selectedModel"
+          :capability="selectedCapability"
+          @submitted="handleSubmitted"
+        />
+      </ContentWrap>
 
-    <!-- 右：我的作品；公开作品在独立的「图片市场」 -->
-    <ImageWorks ref="worksRef" class="h-full min-w-0 flex-1" @regenerate="handleRegenerate" />
+      <!-- 右：我的作品；公开作品在独立的「图片市场」 -->
+      <ImageWorks ref="worksRef" class="h-full min-w-0 flex-1" @regenerate="handleRegenerate" />
+    </div>
   </div>
 </template>
 

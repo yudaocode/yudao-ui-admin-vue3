@@ -1,5 +1,6 @@
 <!-- AI 沙箱：沙箱配置、沙箱实例 -->
 <template>
+  <doc-alert title="Agent 沙箱" url="https://doc.iocoder.cn/ai/sandbox/" />
   <ContentWrap>
     <el-tabs v-model="activeTab" @tab-change="handleTabChange">
       <el-tab-pane label="沙箱配置" name="config">

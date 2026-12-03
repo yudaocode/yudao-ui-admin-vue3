@@ -1,4 +1,5 @@
 <template>
+  <doc-alert title="AI 工作流" url="https://doc.iocoder.cn/ai/workflow/" />
   <!-- 搜索工作栏 -->
   <ContentWrap>
     <el-form
