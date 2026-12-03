@@ -50,7 +50,7 @@
         <template #default="{ row }">
           <el-button link type="primary" @click="openDetail(row.id)">详情</el-button>
           <el-button
-            v-if="isAiWorkflowRunning(row.status)"
+            v-if="isAiWorkflowRunning(row.status) || isAiWorkflowWaiting(row.status)"
             v-hasPermi="['ai1:workflow:test']"
             link
             type="danger"
@@ -79,7 +79,7 @@
 import { formatDate } from '@/utils/formatTime'
 import { WorkflowRunApi, type WorkflowRunVO } from '@/api/ai1/workflow/run'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { isAiWorkflowRunning } from '@/views/ai1/utils/constants'
+import { isAiWorkflowRunning, isAiWorkflowWaiting } from '@/views/ai1/utils/constants'
 import { formatWorkflowDuration } from '@/views/ai1/utils/format'
 import WorkflowRunDetail from './WorkflowRunDetail.vue'
 

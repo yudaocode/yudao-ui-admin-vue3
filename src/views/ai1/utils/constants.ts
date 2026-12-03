@@ -1058,6 +1058,13 @@ export const AiWorkflowNodeTypeEnum = {
   LLM: 'llm', // 大模型
   KNOWLEDGE: 'knowledge', // 知识检索
   CONDITION: 'condition', // 条件分支
+  HTTP: 'http', // HTTP 请求
+  CODE: 'code', // JS 代码
+  AGENT: 'agent', // Agent
+  SEARCH: 'search', // 联网搜索
+  LOOP: 'loop', // 循环
+  CONFIRM: 'confirm', // 人工确认
+  IMAGE: 'image', // 生图
   END: 'end' // 结束
 }
 
@@ -1068,6 +1075,13 @@ export const AiWorkflowNodeTypeLabels: Record<string, string> = {
   [AiWorkflowNodeTypeEnum.LLM]: '大模型',
   [AiWorkflowNodeTypeEnum.KNOWLEDGE]: '知识检索',
   [AiWorkflowNodeTypeEnum.CONDITION]: '条件分支',
+  [AiWorkflowNodeTypeEnum.HTTP]: 'HTTP 请求',
+  [AiWorkflowNodeTypeEnum.CODE]: 'JS 代码',
+  [AiWorkflowNodeTypeEnum.AGENT]: 'Agent',
+  [AiWorkflowNodeTypeEnum.SEARCH]: '联网搜索',
+  [AiWorkflowNodeTypeEnum.LOOP]: '循环',
+  [AiWorkflowNodeTypeEnum.CONFIRM]: '人工确认',
+  [AiWorkflowNodeTypeEnum.IMAGE]: '生图',
   [AiWorkflowNodeTypeEnum.END]: '结束'
 }
 
@@ -1079,11 +1093,14 @@ export const AiWorkflowRunStatusEnum = {
   SUCCESS: 20, // 成功
   FAILED: 30, // 失败
   CANCELED: 40, // 已取消
-  WAITING: 50 // 等待确认：预留，暂未使用
+  WAITING: 50 // 等待确认：执行到人工确认节点时挂起，提交确认后继续
 }
 
 /** AI 工作流是否运行中：运行中需要继续轮询 */
 export const isAiWorkflowRunning = (status?: number) => status === AiWorkflowRunStatusEnum.RUNNING
+
+/** AI 工作流是否等待确认：可以提交确认或停止 */
+export const isAiWorkflowWaiting = (status?: number) => status === AiWorkflowRunStatusEnum.WAITING
 
 /**
  * AI 工作流节点运行状态的枚举，与后端 AiWorkflowNodeRunStatusEnum、字典 ai1_workflow_node_run_status 一致
@@ -1095,6 +1112,6 @@ export const AiWorkflowNodeRunStatusEnum = {
   SUCCESS: 20, // 成功
   FAILED: 30, // 失败
   CANCELED: 40, // 已取消
-  WAITING: 50, // 等待确认：预留，暂未使用
+  WAITING: 50, // 等待确认：人工确认节点挂起中
   NOT_EXECUTED: 60 // 未执行：预留，暂未使用
 }

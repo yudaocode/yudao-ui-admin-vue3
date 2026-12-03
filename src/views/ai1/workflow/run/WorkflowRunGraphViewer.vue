@@ -15,7 +15,11 @@
       @nodes-initialized="fitView({ padding: 0.15, maxZoom: 1 })"
     >
       <Background :gap="20" :size="1" />
-      <template v-for="nodeType in nodeTypes" :key="nodeType" #[`node-${nodeType}`]="{ id, data }">
+      <template
+        v-for="nodeType in cardNodeTypes"
+        :key="nodeType"
+        #[`node-${nodeType}`]="{ id, data }"
+      >
         <WorkflowNodeCard
           :id="id"
           :type="nodeType"
@@ -25,6 +29,18 @@
           :selected="id === selectedKey"
           :run-status="statusMap[id]"
           :dimmed="finished && statusMap[id] === undefined"
+        />
+      </template>
+      <!-- 循环：容器节点，体内节点为其子节点 -->
+      <template #node-loop="{ id, data }">
+        <LoopNodeCard
+          :id="id"
+          :label="data.label"
+          :summary="data.summary"
+          :selected="id === selectedKey"
+          :run-status="statusMap[id]"
+          :dimmed="finished && statusMap[id] === undefined"
+          readonly
         />
       </template>
     </VueFlow>
@@ -37,9 +53,10 @@ import { Background } from '@vue-flow/background'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import WorkflowNodeCard from '../node/WorkflowNodeCard.vue'
+import LoopNodeCard from '../node/LoopNodeCard.vue'
 import { getWorkflowNodeLabel, summarizeWorkflowNode } from '../node/constants'
-import { normalizeEdgeIds } from '../graph/graph'
-import { AiWorkflowNodeRunStatusEnum } from '@/views/ai1/utils/constants'
+import { getWorkflowLoopStyle, normalizeEdgeIds, sortParentNodesFirst } from '../graph/graph'
+import { AiWorkflowNodeRunStatusEnum, AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
 
 /** AI 工作流：运行图回放 */
 defineOptions({ name: 'AiWorkflowRunGraphViewer' })
@@ -59,10 +76,16 @@ const emit = defineEmits<{
 const flowId = `ai-workflow-run-graph-${Math.random().toString(36).slice(2, 10)}`
 const { fitView } = useVueFlow(flowId)
 
-const nodeTypes = computed(() => [...new Set(props.graph.nodes.map((node) => node.type))])
+/** 用普通节点卡片渲染的类型；循环用容器卡片单独注册 */
+const cardNodeTypes = computed(() =>
+  [...new Set(props.graph.nodes.map((node) => node.type))].filter(
+    (type) => type !== AiWorkflowNodeTypeEnum.LOOP
+  )
+)
 
+/** 节点：父节点在前；循环带容器宽高，体内节点带所在循环（position 相对循环） */
 const flowNodes = computed(() =>
-  props.graph.nodes.map((node) => ({
+  sortParentNodesFirst(props.graph.nodes).map((node) => ({
     id: node.id,
     type: node.type,
     position: node.position || { x: 0, y: 0 },
@@ -70,7 +93,9 @@ const flowNodes = computed(() =>
       label: getWorkflowNodeLabel(node),
       summary: summarizeWorkflowNode(node.type, node.data?.config),
       config: node.data?.config || {}
-    }
+    },
+    ...(node.type === AiWorkflowNodeTypeEnum.LOOP ? { style: getWorkflowLoopStyle(node) } : {}),
+    ...(node.parentNode ? { parentNode: node.parentNode } : {})
   }))
 )
 

@@ -1,4 +1,4 @@
-<!-- AI 工作流：运行详情。展示运行状态、输入输出与节点执行；运行中每秒轮询，终态停止 -->
+<!-- AI 工作流：运行详情。展示运行状态、输入输出与节点执行；运行中每秒轮询、等待确认时每 5 秒轮询，终态停止 -->
 <template>
   <div v-loading="loading && !run">
     <template v-if="run">
@@ -7,7 +7,7 @@
         <el-descriptions-item label="状态">
           <dict-tag :type="DICT_TYPE.AI_WORKFLOW_RUN_STATUS" :value="run.status" />
           <el-button
-            v-if="running && stoppable"
+            v-if="(running || waiting) && stoppable"
             v-hasPermi="['ai1:workflow:test']"
             class="ml-8px"
             link
@@ -49,6 +49,18 @@
         </div>
       </div>
 
+      <!-- 等待人工确认：填写表单后继续，或终止运行 -->
+      <WorkflowRunConfirmCard
+        v-if="waiting && waitingRow"
+        :key="waitingRow.rowKey"
+        :run-id="run.id"
+        :node-key="waitingRow.nodeKey"
+        :iteration-index="waitingRow.iterationIndex"
+        :label="waitingRow.label"
+        @submitted="refresh"
+        @stop="handleStop"
+      />
+
       <div
         v-if="showGraph && graph.nodes.length > 0"
         class="mt-12px h-320px border border-solid border-[var(--el-border-color)] rounded-4px"
@@ -67,11 +79,12 @@
         <el-text v-if="running" type="primary" size="small">
           <Icon icon="ep:loading" class="is-loading mr-3px" />运行中，自动刷新
         </el-text>
+        <el-text v-else-if="waiting" type="warning" size="small">等待确认，自动刷新</el-text>
       </div>
       <el-table
         ref="tableRef"
         :data="nodeRows"
-        row-key="nodeKey"
+        row-key="rowKey"
         size="small"
         border
         empty-text="暂无节点"
@@ -83,7 +96,7 @@
             <div v-if="row.status === undefined" class="px-12px py-4px text-12px">
               <el-text type="info">节点未执行，没有输入输出</el-text>
             </div>
-            <div v-else v-loading="nodeLoadingKeys.has(row.nodeKey)" class="px-12px py-4px">
+            <div v-else v-loading="nodeLoadingKeys.has(row.rowKey)" class="px-12px py-4px">
               <div
                 v-if="row.errorMessage"
                 class="mb-8px whitespace-pre-wrap break-all text-12px text-[var(--el-color-danger)]"
@@ -92,20 +105,39 @@
               </div>
               <div class="mb-4px text-12px text-[var(--el-text-color-secondary)]">节点输入</div>
               <pre :class="JSON_CLASS">{{
-                formatWorkflowJson(nodeDetails[row.nodeKey]?.inputs)
+                formatWorkflowJson(nodeDetails[row.rowKey]?.inputs)
               }}</pre>
               <div class="mb-4px mt-8px text-12px text-[var(--el-text-color-secondary)]">
                 节点输出
               </div>
+              <!-- 生图：预览图片 -->
+              <el-image
+                v-if="getImageUrl(nodeDetails[row.rowKey]?.outputs)"
+                class="mb-8px h-160px max-w-full rounded-4px"
+                fit="contain"
+                :src="getImageUrl(nodeDetails[row.rowKey]?.outputs)"
+                :preview-src-list="[getImageUrl(nodeDetails[row.rowKey]?.outputs)!]"
+                preview-teleported
+              />
               <pre :class="JSON_CLASS">{{
-                formatWorkflowJson(nodeDetails[row.nodeKey]?.outputs)
+                formatWorkflowJson(nodeDetails[row.rowKey]?.outputs)
               }}</pre>
             </div>
           </template>
         </el-table-column>
         <el-table-column label="节点" min-width="130">
           <template #default="{ row }">
-            <div class="truncate">{{ row.label }}</div>
+            <div class="truncate">
+              {{ row.label }}
+              <el-tag
+                v-if="row.iterationIndex !== undefined && row.iterationIndex >= 0"
+                class="ml-4px"
+                size="small"
+                type="info"
+              >
+                第 {{ row.iterationIndex + 1 }} 轮
+              </el-tag>
+            </div>
             <div class="truncate text-12px text-[var(--el-text-color-secondary)]">
               {{ row.nodeKey }}
             </div>
@@ -121,7 +153,7 @@
               {{ getNodeStatusDict(row.status)?.label ?? row.status }}
             </el-tag>
             <!-- 没有运行记录：运行中为未开始，结束后为未执行 -->
-            <el-tag v-else size="small" type="info">{{ running ? '未开始' : '未执行' }}</el-tag>
+            <el-tag v-else size="small" type="info">{{ active ? '未开始' : '未执行' }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="耗时" width="90" align="right">
@@ -148,9 +180,14 @@ import {
   type WorkflowRunVO
 } from '@/api/ai1/workflow/run'
 import { DICT_TYPE, getDictObj } from '@/utils/dict'
-import { isAiWorkflowRunning } from '@/views/ai1/utils/constants'
+import {
+  AiWorkflowNodeRunStatusEnum,
+  isAiWorkflowRunning,
+  isAiWorkflowWaiting
+} from '@/views/ai1/utils/constants'
 import { formatWorkflowDuration, formatWorkflowJson } from '@/views/ai1/utils/format'
 import WorkflowRunGraphViewer from './WorkflowRunGraphViewer.vue'
+import WorkflowRunConfirmCard from './WorkflowRunConfirmCard.vue'
 import { getWorkflowNodeLabel } from '../node/constants'
 import { parseWorkflowRunGraph } from '../graph/graph'
 
@@ -158,12 +195,14 @@ import { parseWorkflowRunGraph } from '../graph/graph'
 defineOptions({ name: 'AiWorkflowRunDetail' })
 
 const POLL_INTERVAL = 1000 // 运行中的轮询间隔（毫秒）
+const WAITING_POLL_INTERVAL = 5000 // 等待确认的轮询间隔（毫秒）：发现其它人已确认、已停止或已超时
 /** 输入输出 JSON 的展示样式；类名需写全，供 UnoCSS 静态提取 */
 const JSON_CLASS =
   'm-0 max-h-240px overflow-auto whitespace-pre-wrap break-all rounded-4px bg-[var(--el-fill-color-light)] px-10px py-8px font-mono text-12px leading-normal'
 
-/** 节点执行表格的行：运行摘要字段为空表示节点没有运行记录 */
+/** 节点执行表格的行：运行摘要字段为空表示节点没有运行记录；循环体内的节点每轮一行 */
 interface NodeRow extends Partial<WorkflowRunNodeSummaryVO> {
+  rowKey: string // 行编号：节点编号#轮次
   nodeKey: string // 图中的节点编号
   nodeType: string // 节点类型；图中找不到该节点时为空串
   label: string // 节点名称；图中找不到该节点时显示节点编号
@@ -189,20 +228,29 @@ const loading = ref(false) // 运行加载中；轮询期间保留已有内容
 const stopping = ref(false) // 停止请求中
 const run = ref<WorkflowRunVO>() // 当前运行，含节点摘要
 const graph = ref<{ nodes: any[]; edges: any[] }>({ nodes: [], edges: [] }) // 本次运行使用的图
-const nodeDetails = ref<Record<string, WorkflowRunNodeVO>>({}) // nodeKey → 节点输入输出快照，展开时按需加载
-const nodeLoadingKeys = ref(new Set<string>()) // 正在加载快照的节点
-const expandedKeys = new Set<string>() // 已展开的节点；轮询时据此刷新快照，不参与渲染
+const nodeDetails = ref<Record<string, WorkflowRunNodeVO>>({}) // rowKey → 节点输入输出快照，展开时按需加载
+const nodeLoadingKeys = ref(new Set<string>()) // 正在加载快照的行
+const expandedKeys = new Set<string>() // 已展开的行（rowKey）；轮询时据此刷新快照，不参与渲染
 const selectedKey = ref<string>() // 表格与回放图中高亮的节点
 const tableRef = ref<TableInstance>() // 节点执行表格，用于从回放图展开行
 let pollTimer: ReturnType<typeof setTimeout> | undefined // 轮询定时器；运行结束、切换运行或卸载时清除
 
-const running = computed(() => isAiWorkflowRunning(run.value?.status)) // 运行中：继续轮询，未执行节点显示未开始
+const running = computed(() => isAiWorkflowRunning(run.value?.status)) // 运行中：继续轮询
+const waiting = computed(() => isAiWorkflowWaiting(run.value?.status)) // 等待确认：展示确认卡片，慢速轮询
+const active = computed(() => running.value || waiting.value) // 未结束：未执行节点显示未开始
+
+/** 行编号：节点编号#轮次，循环外的轮次为 -1 */
+const toRowKey = (nodeKey: string, iterationIndex?: number) => `${nodeKey}#${iterationIndex ?? -1}`
+
+/** 生图节点输出中的图片地址 */
+const getImageUrl = (outputs?: Record<string, unknown> | null) =>
+  typeof outputs?.url === 'string' && outputs.url ? outputs.url : undefined
 
 /** 节点运行状态的字典项 */
 const getNodeStatusDict = (status: number) =>
   getDictObj(DICT_TYPE.AI_WORKFLOW_NODE_RUN_STATUS, status)
 
-/** nodeKey → 节点运行状态 */
+/** nodeKey → 节点运行状态；循环体内的节点取最近一轮 */
 const statusMap = computed(() => {
   const result: Record<string, number> = {}
   run.value?.nodes?.forEach((node) => (result[node.nodeKey] = node.status))
@@ -216,6 +264,7 @@ const nodeRows = computed<NodeRow[]>(() => {
     const node = graphNodes.get(nodeKey)
     return {
       ...summary,
+      rowKey: toRowKey(nodeKey, summary?.iterationIndex),
       nodeKey,
       nodeType: node?.type ?? '',
       label: node ? getWorkflowNodeLabel(node) : nodeKey
@@ -228,6 +277,11 @@ const nodeRows = computed<NodeRow[]>(() => {
     .map((node) => toRow(node.id))
   return [...executed, ...pending]
 })
+
+/** 等待确认的行：同一时间只有一个 */
+const waitingRow = computed(() =>
+  nodeRows.value.find((row) => row.status === AiWorkflowNodeRunStatusEnum.WAITING)
+)
 
 /** 停止轮询 */
 const clearPoll = () => {
@@ -255,8 +309,11 @@ const refresh = async () => {
   }
   loading.value = true
   try {
-    const previousStatus = new Map((run.value?.nodes || []).map((n) => [n.nodeKey, n.status]))
-    const wasRunning = !run.value || isAiWorkflowRunning(run.value.status)
+    const previousStatus = new Map(
+      (run.value?.nodes || []).map((n) => [toRowKey(n.nodeKey, n.iterationIndex), n.status])
+    )
+    const wasActive =
+      !run.value || isAiWorkflowRunning(run.value.status) || isAiWorkflowWaiting(run.value.status)
     const data = await WorkflowRunApi.getWorkflowRun(runId)
     // 期间切换了运行编号，丢弃旧结果
     if (runId !== props.runId) {
@@ -266,13 +323,16 @@ const refresh = async () => {
     emit('change', data, statusMap.value)
     // 已展开的节点状态变化后，刷新输入输出
     data.nodes?.forEach((node) => {
-      if (expandedKeys.has(node.nodeKey) && previousStatus.get(node.nodeKey) !== node.status) {
-        loadNodeDetail(node.nodeKey)
+      const rowKey = toRowKey(node.nodeKey, node.iterationIndex)
+      if (expandedKeys.has(rowKey) && previousStatus.get(rowKey) !== node.status) {
+        loadNodeDetail(node.nodeKey, node.iterationIndex)
       }
     })
     if (isAiWorkflowRunning(data.status)) {
       pollTimer = setTimeout(refresh, POLL_INTERVAL)
-    } else if (wasRunning) {
+    } else if (isAiWorkflowWaiting(data.status)) {
+      pollTimer = setTimeout(refresh, WAITING_POLL_INTERVAL)
+    } else if (wasActive) {
       emit('finished', data)
     }
   } finally {
@@ -280,44 +340,46 @@ const refresh = async () => {
   }
 }
 
-/** 加载节点输入输出快照 */
-const loadNodeDetail = async (nodeKey: string) => {
+/** 加载节点输入输出快照；循环体内的节点按轮次 */
+const loadNodeDetail = async (nodeKey: string, iterationIndex?: number) => {
   const runId = props.runId
   if (!runId) {
     return
   }
-  nodeLoadingKeys.value.add(nodeKey)
+  const rowKey = toRowKey(nodeKey, iterationIndex)
+  nodeLoadingKeys.value.add(rowKey)
   try {
-    const data = await WorkflowRunApi.getWorkflowRunNode(runId, nodeKey)
+    const data = await WorkflowRunApi.getWorkflowRunNode(runId, nodeKey, iterationIndex)
     if (runId === props.runId) {
-      nodeDetails.value[nodeKey] = data
+      nodeDetails.value[rowKey] = data
     }
   } finally {
-    nodeLoadingKeys.value.delete(nodeKey)
+    nodeLoadingKeys.value.delete(rowKey)
   }
 }
 
 /** 展开、收起节点行：展开时选中该节点，快照缺失或状态已变化时重新加载 */
 const handleExpand = (row: NodeRow, expanded: NodeRow[] | boolean) => {
   const isExpanded = Array.isArray(expanded)
-    ? expanded.some((item) => item.nodeKey === row.nodeKey)
+    ? expanded.some((item) => item.rowKey === row.rowKey)
     : expanded
   if (!isExpanded) {
-    expandedKeys.delete(row.nodeKey)
+    expandedKeys.delete(row.rowKey)
     return
   }
-  expandedKeys.add(row.nodeKey)
+  expandedKeys.add(row.rowKey)
   selectedKey.value = row.nodeKey
-  if (row.status !== undefined && nodeDetails.value[row.nodeKey]?.status !== row.status) {
-    loadNodeDetail(row.nodeKey)
+  if (row.status !== undefined && nodeDetails.value[row.rowKey]?.status !== row.status) {
+    loadNodeDetail(row.nodeKey, row.iterationIndex)
   }
 }
 
-/** 点击回放图中的节点：展开表格中对应的行 */
+/** 点击回放图中的节点：展开表格中对应的行；循环体内的节点展开最近一轮 */
 const handleGraphNodeClick = (nodeKey: string) => {
   selectedKey.value = nodeKey
-  const row = nodeRows.value.find((item) => item.nodeKey === nodeKey)
-  if (row && !expandedKeys.has(nodeKey)) {
+  const rows = nodeRows.value.filter((item) => item.nodeKey === nodeKey)
+  const row = rows[rows.length - 1]
+  if (row && !expandedKeys.has(row.rowKey)) {
     tableRef.value?.toggleRowExpansion(row, true)
   }
 }

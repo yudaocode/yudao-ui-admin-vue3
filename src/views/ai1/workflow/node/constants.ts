@@ -1,5 +1,5 @@
 /**
- * AI 工作流：大模型、知识检索、条件分支节点的定义
+ * AI 工作流：大模型、知识检索、条件分支、HTTP 请求、JS 代码、Agent、联网搜索、循环、人工确认、生图节点的定义
  *
  * 配置结构与后端节点配置校验（AiWorkflowRunGraphValidator）对齐，放在 data.config；
  * 条件节点的出边通过 edge.sourceHandle 区分：case:<分支编号> 或 default。
@@ -18,7 +18,170 @@ export const toConditionCaseHandle = (caseId: string) => `case:${caseId}`
 export const WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS: Record<string, string[]> = {
   [AiWorkflowNodeTypeEnum.LLM]: ['text', 'usage.totalTokens'],
   [AiWorkflowNodeTypeEnum.KNOWLEDGE]: ['text', 'chunks', 'degraded'],
-  [AiWorkflowNodeTypeEnum.CONDITION]: ['branch']
+  [AiWorkflowNodeTypeEnum.CONDITION]: ['branch'],
+  [AiWorkflowNodeTypeEnum.HTTP]: ['statusCode', 'contentType', 'body'],
+  [AiWorkflowNodeTypeEnum.AGENT]: ['text', 'usage.totalTokens'],
+  [AiWorkflowNodeTypeEnum.SEARCH]: ['text', 'results', 'total'],
+  [AiWorkflowNodeTypeEnum.IMAGE]: ['url', 'urls', 'imageId', 'width', 'height']
+  // JS 代码：输出为 main 返回的对象，字段由代码决定，见 getWorkflowCodeOutputFields
+  // 循环、人工确认：字段由配置决定，见 getWorkflowLoopOutputFields、getWorkflowConfirmOutputFields
+}
+
+// ========== 联网搜索、循环、人工确认、生图 ==========
+
+export interface WorkflowSearchConfig {
+  query: string // 搜索内容，可以包含引用
+  count?: number // 结果条数 1 ~ 10，默认 5
+  summary?: boolean // 是否返回摘要
+  timeoutSeconds?: number // 1 ~ 30，默认 15
+  maxRetries?: number // 0 ~ 2，默认 0
+}
+
+/** 循环模式，与后端 AiWorkflowGraphParser.LOOP_MODE_ARRAY、LOOP_MODE_COUNT 一致 */
+export const WORKFLOW_LOOP_MODES = [
+  { value: 'ARRAY', label: '遍历数组' },
+  { value: 'COUNT', label: '固定次数' }
+]
+
+export interface WorkflowLoopConfig {
+  mode: 'ARRAY' | 'COUNT'
+  items?: string // ARRAY：要遍历的数组，通常为一个引用，例如 {{start.list}}
+  count?: number // COUNT：循环次数，不超过最大轮数
+  maxIterations?: number // 最大轮数 1 ~ 100，默认 20
+  outputs?: WorkflowNameValue[] // 每轮结束时计算，逐轮收集为数组；值可以引用循环体内的节点
+}
+
+/** 循环体内可引用的循环字段：当前元素、当前轮次（从 0 开始） */
+export const WORKFLOW_LOOP_ITEM_FIELDS = ['item', 'index']
+
+/** 循环之后可引用的字段：各输出（数组）与实际轮数 count */
+export const getWorkflowLoopOutputFields = (config?: Record<string, any>): string[] => [
+  ...((config?.outputs || []) as WorkflowNameValue[])
+    .map((item) => item.name?.trim())
+    .filter((name): name is string => !!name),
+  'count'
+]
+
+/** 人工确认的表单字段类型，与后端 AiWorkflowGraphParser.CONFIRM_FIELD_TYPES 一致 */
+export const WORKFLOW_CONFIRM_FIELD_TYPES = [
+  { value: 'text', label: '单行文本' },
+  { value: 'textarea', label: '多行文本' },
+  { value: 'number', label: '数字' },
+  { value: 'boolean', label: '是 / 否' },
+  { value: 'select', label: '单选' }
+]
+
+export interface WorkflowConfirmField {
+  name: string // 字段名，也是输出字段
+  label?: string // 显示名称，空则用字段名
+  type: string // 见 WORKFLOW_CONFIRM_FIELD_TYPES
+  required?: boolean
+  options?: string[] // 单选的选项
+}
+
+export interface WorkflowConfirmConfig {
+  message: string // 确认提示，可以包含引用
+  fields?: WorkflowConfirmField[]
+  timeoutHours?: number // 1 ~ 720，默认 72；超时后运行失败
+}
+
+/** 人工确认的输出字段：各表单字段与确认人、确认时间 */
+export const getWorkflowConfirmOutputFields = (config?: Record<string, any>): string[] => [
+  ...((config?.fields || []) as WorkflowConfirmField[])
+    .map((item) => item.name?.trim())
+    .filter((name): name is string => !!name),
+  'confirmUserId',
+  'confirmTime'
+]
+
+/** 生图：MJ 可选的生成方式，与后端 AiWorkflowRunGraphValidator.IMAGE_MIDJOURNEY_MODES 一致 */
+export const WORKFLOW_IMAGE_MIDJOURNEY_MODES = [
+  { value: 20, label: '文生图' },
+  { value: 21, label: '图生图' },
+  { value: 24, label: '一致性' }
+]
+
+/**
+ * 生图：参数名与画图页（AiImageDrawReqVO、AiMidjourneyImagineReqVO）一致，运行时按同一个 VO 校验；
+ * prompt、negativePrompt、referenceImageUrls、crefUrl、srefUrl 可以包含引用
+ */
+export interface WorkflowImageConfig {
+  modelId?: number // 图片模型
+  prompt: string
+  negativePrompt?: string
+  referenceImageUrls?: string[] // 每项为地址或引用；引用取到数组时展开
+  width?: number
+  height?: number
+  sizeLevel?: string // Seedream 尺寸档位
+  quality?: string | number // OpenAI 画质；MJ 为 --q
+  mode?: number // MJ 生成方式，见 WORKFLOW_IMAGE_MIDJOURNEY_MODES
+  version?: string // MJ 版本参数，例如 --v 7
+  aspectRatio?: string // MJ 比例
+  crefUrl?: string // MJ 角色参考
+  srefUrl?: string // MJ 风格参考
+  timeoutSeconds?: number // 1 ~ 600，默认 300；不重试
+}
+
+/** HTTP 请求方法，与后端 AiWorkflowGraphParser.HTTP_METHODS 一致 */
+export const WORKFLOW_HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+
+/** HTTP 请求体类型，与后端 AiWorkflowGraphParser.HTTP_BODY_TYPES 一致 */
+export const WORKFLOW_HTTP_BODY_TYPES = [
+  { value: 'none', label: '无' },
+  { value: 'json', label: 'JSON' },
+  { value: 'form', label: '表单' },
+  { value: 'text', label: '文本' }
+]
+
+/** 名称、值对：HTTP 查询参数、请求头、表单字段，JS 代码的输入变量 */
+export interface WorkflowNameValue {
+  name: string
+  value?: string // 可以包含引用
+}
+
+export interface WorkflowHttpConfig {
+  method: string
+  url: string // 协议、主机必须是字面值，路径和查询可以包含引用
+  params?: WorkflowNameValue[]
+  headers?: WorkflowNameValue[] // 不允许 Authorization、Cookie 等凭据类请求头
+  bodyType?: 'none' | 'json' | 'form' | 'text'
+  body?: string // json 时引用按 JSON 值替换，text 时按文本替换
+  form?: WorkflowNameValue[] // bodyType 为 form 时使用
+  timeoutSeconds?: number // 1 ~ 30，默认 10
+  maxRetries?: number // 0 ~ 2，只有 GET 生效
+}
+
+export interface WorkflowCodeConfig {
+  inputs?: WorkflowNameValue[] // 整串只是一个引用时保留原始类型
+  code: string // 须定义 function main(input)
+  timeoutSeconds?: number // 1 ~ 5，默认 5
+}
+
+export interface WorkflowAgentConfig {
+  agentId?: number
+  prompt: string // 本次输入的提示，可以包含引用
+  timeoutSeconds?: number // 1 ~ 300，默认 120
+}
+
+/** JS 代码节点默认的代码 */
+export const WORKFLOW_CODE_DEFAULT =
+  'function main(input) {\n  // input 为输入变量组成的对象，返回对象的字段即节点输出\n  return { result: input.text }\n}'
+
+/**
+ * JS 代码节点的输出字段：取代码中最后一个 return { ... } 的第一层字段名，只用于提示可引用变量；
+ * 识别不到时为空，仍可手动填写 {{节点编号.字段}}
+ */
+export const getWorkflowCodeOutputFields = (code?: string): string[] => {
+  const matches = [...(code || '').matchAll(/return\s*\{([^{}]*)\}/g)]
+  const body = matches.length > 0 ? matches[matches.length - 1][1] : ''
+  const fields = new Set<string>()
+  body.split(',').forEach((part) => {
+    const match = /^\s*['"]?([A-Za-z_$][\w$]*)['"]?\s*(?::|$)/.exec(part)
+    if (match) {
+      fields.add(match[1])
+    }
+  })
+  return [...fields]
 }
 
 export interface WorkflowLlmConfig {
@@ -115,6 +278,30 @@ export const createWorkflowNodeConfig = (type: string): Record<string, any> => {
   if (type === AiWorkflowNodeTypeEnum.CONDITION) {
     return { cases: [{ id: 'case_1', logic: 'AND', conditions: [createWorkflowCondition()] }] }
   }
+  if (type === AiWorkflowNodeTypeEnum.HTTP) {
+    return { method: 'GET', url: '', params: [], headers: [], bodyType: 'none', body: '' }
+  }
+  if (type === AiWorkflowNodeTypeEnum.CODE) {
+    return { inputs: [{ name: 'text', value: '' }], code: WORKFLOW_CODE_DEFAULT }
+  }
+  if (type === AiWorkflowNodeTypeEnum.AGENT) {
+    return { agentId: undefined, prompt: '' }
+  }
+  if (type === AiWorkflowNodeTypeEnum.SEARCH) {
+    return { query: '', count: 5 }
+  }
+  if (type === AiWorkflowNodeTypeEnum.LOOP) {
+    return { mode: 'ARRAY', items: '', maxIterations: 20, outputs: [] }
+  }
+  if (type === AiWorkflowNodeTypeEnum.CONFIRM) {
+    return {
+      message: '',
+      fields: [{ name: 'approved', label: '是否通过', type: 'boolean', required: true }]
+    }
+  }
+  if (type === AiWorkflowNodeTypeEnum.IMAGE) {
+    return { modelId: undefined, prompt: '', referenceImageUrls: [] }
+  }
   return {}
 }
 
@@ -147,7 +334,11 @@ export const getConditionHandles = (config?: Record<string, any>) => {
 export const summarizeWorkflowExtraNode = (
   type: string,
   config: Record<string, any>,
-  names?: { models?: Map<number, string>; knowledges?: Map<number, string> }
+  names?: {
+    models?: Map<number, string>
+    knowledges?: Map<number, string>
+    agents?: Map<number, string>
+  }
 ): string => {
   if (type === AiWorkflowNodeTypeEnum.LLM) {
     if (!config.modelId) {
@@ -165,6 +356,40 @@ export const summarizeWorkflowExtraNode = (
   }
   if (type === AiWorkflowNodeTypeEnum.CONDITION) {
     return `${(config.cases || []).length} 个分支 + 默认`
+  }
+  if (type === AiWorkflowNodeTypeEnum.HTTP) {
+    return `${config.method || 'GET'} ${config.url || '未填写地址'}`
+  }
+  if (type === AiWorkflowNodeTypeEnum.CODE) {
+    const inputNames = (config.inputs || []).map((item: WorkflowNameValue) => item.name)
+    return inputNames.length > 0 ? `输入：${inputNames.join('、')}` : '无输入变量'
+  }
+  if (type === AiWorkflowNodeTypeEnum.AGENT) {
+    if (!config.agentId) {
+      return '未选择 Agent'
+    }
+    const name = names?.agents?.get(config.agentId) || `Agent #${config.agentId}`
+    return `${name}：${config.prompt || '未填写输入提示'}`
+  }
+  if (type === AiWorkflowNodeTypeEnum.SEARCH) {
+    return config.query || '未填写搜索内容'
+  }
+  if (type === AiWorkflowNodeTypeEnum.LOOP) {
+    const max = config.maxIterations || 20
+    return config.mode === 'COUNT'
+      ? `固定 ${config.count || '?'} 次（最多 ${max} 轮）`
+      : `遍历 ${config.items || '未填写数组'}（最多 ${max} 轮）`
+  }
+  if (type === AiWorkflowNodeTypeEnum.CONFIRM) {
+    const count = (config.fields || []).length
+    return `${config.message || '未填写确认提示'}${count > 0 ? `（${count} 个字段）` : ''}`
+  }
+  if (type === AiWorkflowNodeTypeEnum.IMAGE) {
+    if (!config.modelId) {
+      return '未选择模型'
+    }
+    const model = names?.models?.get(config.modelId) || `模型 #${config.modelId}`
+    return `${model}：${config.prompt || '未填写提示词'}`
   }
   return ''
 }
@@ -228,6 +453,53 @@ export const validateWorkflowExtraNode = (node: {
           return `条件节点(${node.id})的分支 ${index + 1} 数值比较缺少右值`
         }
       }
+    }
+  } else if (node.type === AiWorkflowNodeTypeEnum.HTTP) {
+    if (!/^https?:\/\//i.test(config.url?.trim() || '')) {
+      return `HTTP 请求节点(${node.id})的地址必须以 http:// 或 https:// 开头`
+    }
+  } else if (node.type === AiWorkflowNodeTypeEnum.CODE) {
+    if (!/function\s+main\s*\(/.test(config.code || '')) {
+      return `JS 代码节点(${node.id})必须定义 function main(input)`
+    }
+  } else if (node.type === AiWorkflowNodeTypeEnum.AGENT) {
+    if (!config.agentId) {
+      return `Agent 节点(${node.id})未选择 Agent`
+    }
+    if (!config.prompt?.trim()) {
+      return `Agent 节点(${node.id})的输入提示不能为空`
+    }
+  } else if (node.type === AiWorkflowNodeTypeEnum.SEARCH) {
+    if (!config.query?.trim()) {
+      return `联网搜索节点(${node.id})的搜索内容不能为空`
+    }
+  } else if (node.type === AiWorkflowNodeTypeEnum.LOOP) {
+    if (config.mode === 'COUNT' ? !config.count : !config.items?.trim()) {
+      return config.mode === 'COUNT'
+        ? `循环节点(${node.id})的循环次数不能为空`
+        : `循环节点(${node.id})的循环数组不能为空`
+    }
+    if ((config.outputs || []).some((item: WorkflowNameValue) => !item.name?.trim())) {
+      return `循环节点(${node.id})的输出名称不能为空`
+    }
+  } else if (node.type === AiWorkflowNodeTypeEnum.CONFIRM) {
+    if (!config.message?.trim()) {
+      return `人工确认节点(${node.id})的确认提示不能为空`
+    }
+    for (const field of (config.fields || []) as WorkflowConfirmField[]) {
+      if (!field.name?.trim()) {
+        return `人工确认节点(${node.id})存在未填写名称的表单字段`
+      }
+      if (field.type === 'select' && !field.options?.length) {
+        return `人工确认节点(${node.id})的单选字段(${field.name})至少需要一个选项`
+      }
+    }
+  } else if (node.type === AiWorkflowNodeTypeEnum.IMAGE) {
+    if (!config.modelId) {
+      return `生图节点(${node.id})未选择模型`
+    }
+    if (!config.prompt?.trim()) {
+      return `生图节点(${node.id})的提示词不能为空`
     }
   }
   return undefined

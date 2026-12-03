@@ -29,7 +29,28 @@ export interface WorkflowGraphNode {
   type: string // 节点类型，见 AiWorkflowNodeTypeEnum
   position: { x: number; y: number } // 画布坐标，只影响展示
   data: { name?: string; config: Record<string, any> } // name 为自定义名称，空则显示类型名称；config 为节点配置
+  parentNode?: string // 所在的循环节点编号：循环体内的节点才有，position 相对循环节点
+  width?: number // 循环容器的宽，只影响展示
+  height?: number // 循环容器的高，只影响展示
 }
+
+/** 循环容器的默认尺寸 */
+export const WORKFLOW_LOOP_DEFAULT_SIZE = { width: 560, height: 260 }
+
+/** 循环容器的内边距：头部高度、体内新节点的起始位置 */
+export const WORKFLOW_LOOP_BODY_OFFSET = { x: 30, y: 90 }
+
+/** 节点排序：Vue Flow 要求父节点在子节点之前，循环体内的节点排到最后，其余保持原顺序 */
+export const sortParentNodesFirst = <T extends { parentNode?: string }>(nodes: T[]): T[] => [
+  ...nodes.filter((node) => !node.parentNode),
+  ...nodes.filter((node) => !!node.parentNode)
+]
+
+/** 循环容器的样式：宽高来自保存的图，缺省为默认尺寸 */
+export const getWorkflowLoopStyle = (node: { width?: number; height?: number }) => ({
+  width: `${node.width || WORKFLOW_LOOP_DEFAULT_SIZE.width}px`,
+  height: `${node.height || WORKFLOW_LOOP_DEFAULT_SIZE.height}px`
+})
 
 /** 图中的连线 */
 export interface WorkflowGraphEdge {

@@ -20,6 +20,7 @@ export interface WorkflowRunVO {
 // AI 工作流节点运行摘要；没有记录的节点即未执行
 export interface WorkflowRunNodeSummaryVO {
   nodeKey: string // 图中的节点编号
+  iterationIndex?: number // 循环轮次，从 0 开始；循环外为 -1。循环体内的节点每轮一条
   status: number // 节点状态，见 AiWorkflowNodeRunStatusEnum
   errorMessage?: string | null // 失败 / 取消原因
   retryCount?: number // 已重试次数
@@ -41,6 +42,14 @@ export interface WorkflowRunDebugReqVO {
   workflowId: number // 工作流编号，运行记录关联该工作流
   graph: string // 当前画布的图 JSON
   inputs: Record<string, any> // 开始节点参数
+}
+
+// 人工确认：提交表单值，第一个有效提交生效并从挂起处继续
+export interface WorkflowRunConfirmReqVO {
+  runId: number // 运行编号
+  nodeKey: string // 等待确认的节点编号
+  iterationIndex?: number // 循环轮次；循环外为 -1
+  values: Record<string, any> // 表单值，key 为字段名
 }
 
 // 手动运行：运行已保存的工作流定义
@@ -66,6 +75,11 @@ export const WorkflowRunApi = {
     return await request.post({ url: `/ai1/workflow/run/stop?id=` + id })
   },
 
+  // 提交人工确认
+  confirmWorkflowRun: async (data: WorkflowRunConfirmReqVO): Promise<boolean> => {
+    return await request.post({ url: `/ai1/workflow/run/confirm`, data })
+  },
+
   // 获得运行（含节点摘要），运行中按 1 秒轮询
   getWorkflowRun: async (id: number): Promise<WorkflowRunVO> => {
     return await request.get({ url: `/ai1/workflow/run/get?id=` + id })
@@ -76,9 +90,16 @@ export const WorkflowRunApi = {
     return await request.get({ url: `/ai1/workflow/run/get-graph?id=` + id })
   },
 
-  // 获得节点运行的输入输出快照
-  getWorkflowRunNode: async (runId: number, nodeKey: string): Promise<WorkflowRunNodeVO> => {
-    return await request.get({ url: `/ai1/workflow/run/get-node`, params: { runId, nodeKey } })
+  // 获得节点运行的输入输出快照；循环体内的节点按轮次获取
+  getWorkflowRunNode: async (
+    runId: number,
+    nodeKey: string,
+    iterationIndex?: number
+  ): Promise<WorkflowRunNodeVO> => {
+    return await request.get({
+      url: `/ai1/workflow/run/get-node`,
+      params: { runId, nodeKey, iterationIndex }
+    })
   },
 
   // 获得运行记录分页
