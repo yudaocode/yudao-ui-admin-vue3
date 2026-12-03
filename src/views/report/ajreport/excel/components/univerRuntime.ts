@@ -152,6 +152,22 @@ export interface UniverHandle {
   removeChart: (id: string) => boolean
 }
 
+/** 浏览器 XLSX 导入的丢失项，同 yudao-univer 的 IXlsxImportWarning */
+export interface UniverXlsxImportWarning {
+  code: string
+  message: string
+  count?: number
+}
+
+/** sheets、sheets-workbench 入口的浏览器编解码（资源包的 io，两个入口相同） */
+export interface UniverSheetsIo {
+  encodeXlsx: (snapshot: Record<string, any>) => Uint8Array<ArrayBuffer>
+  decodeXlsx: (
+    bytes: Uint8Array,
+    name?: string
+  ) => Promise<{ snapshot: Record<string, any>; warnings: UniverXlsxImportWarning[] }>
+}
+
 /** sheets 入口的运行时模块（资源包的 sheets.js） */
 export interface UniverRuntime {
   RUNTIME: { univer: string; version: string; api: number; entry: string }
@@ -161,6 +177,7 @@ export interface UniverRuntime {
     snapshot: Record<string, any> | null,
     options?: UniverMountOptions
   ) => Promise<UniverHandle>
+  io?: UniverSheetsIo
 }
 
 /** 把资源地址规整成以 / 结尾的绝对地址；未配置或不是 http(s) 地址时抛错 */
@@ -355,16 +372,25 @@ export const loadUniverRuntime = (): Promise<UniverRuntime> =>
 
 /**
  * 宿主开放的浏览器处理能力：资源包清单声明的是引擎自身的编解码能力（如 sheets 的 xlsxExport、csvExport、pdfExport），
- * 是否开放由宿主决定；浏览器 XLSX 未通过保真验收（边框、数字格式、字体、图片、图表），Excel 导入导出只走服务端
+ * 是否开放由宿主决定。Excel 的浏览器 XLSX（查看器导出、设计器导入）另见 browserXlsxAllowed
  */
 const AJ_UNIVER_IO_POLICY: Record<UniverEntryName, UniverIoCapabilities> = {
-  sheets: {},
-  'sheets-workbench': {},
+  sheets: { xlsxExport: true, xlsxImport: true },
+  'sheets-workbench': { xlsxImport: true },
   docs: { docxExport: true, docxImport: true },
   'docs-workbench': { docxExport: true, docxImport: true },
   pdf: { pdfExport: true },
   'pdf-workbench': { pdfExport: true, pdfImport: true }
 }
+
+/**
+ * 浏览器 XLSX（xlsx 开头的能力）暂时只在开发模式、且资源地址在本机（localhost、127.0.0.1、::1；相对地址按本机 Vite 代理算）时开放，
+ * 用于本机构建预验；CDN、生产构建只走服务端。已发布 1.6.210 的清单也声明了 xlsx 能力，但未通过保真验收；
+ * 这个限制保留到换上通过验收的固定新版为止，届时删掉它并换默认地址
+ */
+const browserXlsxAllowed = (): boolean =>
+  import.meta.env.DEV &&
+  ['localhost', '127.0.0.1', '[::1]'].includes(new URL(resolveUniverBaseUrl()).hostname)
 
 /**
  * 入口的浏览器处理能力：宿主开放、且资源包清单也声明支持的才为 true；
@@ -380,9 +406,24 @@ export const getUniverIoCapabilities = async (
     return {}
   }
   const allowed = AJ_UNIVER_IO_POLICY[name] ?? {}
+  const xlsxAllowed = browserXlsxAllowed()
   return Object.fromEntries(
     (Object.keys(allowed) as (keyof UniverIoCapabilities)[])
       .filter((key) => allowed[key] && declared[key] === true)
+      .filter((key) => xlsxAllowed || !key.startsWith('xlsx'))
       .map((key) => [key, true])
   ) as UniverIoCapabilities
+}
+
+/** 加载 sheets 或 sheets-workbench 入口的浏览器编解码；入口已加载时直接复用（工作台入口不挂样式，由设计器挂） */
+export const loadUniverSheetsIo = async (
+  name: 'sheets' | 'sheets-workbench'
+): Promise<UniverSheetsIo> => {
+  const runtime = await loadUniverEntry<{ io?: UniverSheetsIo }>(
+    name,
+    (module) =>
+      typeof module.io?.encodeXlsx === 'function' && typeof module.io?.decodeXlsx === 'function',
+    { withStyle: name === 'sheets' }
+  )
+  return runtime.io!
 }

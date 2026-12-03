@@ -2,8 +2,9 @@
  * PDF 套打查看器（布局同 Word 报表查看器），也供匿名分享页复用：
  * 传入 shareToken 时不做权限检查，请求改走 /report/aj/share-access/pdf-*，带 Aj-Share-Token，且不带登录令牌、401 不跳登录页。
  * 画面是服务端预览同次生成的 PDF（pdfData），用对象地址交给浏览器原生 PDF 查看显示，与下载的几何、表格一致；显示不再另调导出、不重复取数。
- * 导出 PDF 按次选择：服务端处理（默认）按屏幕上这一版预览的查询参数重新取数生成；浏览器处理（仅后台）用同次预览返回的已填快照，
- * 由资源包的 io.encodePdf 生成，超出浏览器能力的内容（如表格）报错，不静默跳过。匿名分享只返回 PDF、只走服务端。
+ * 导出 PDF 按次选择：服务端处理（默认）按屏幕上这一版预览的查询参数重新取数生成。浏览器处理不重新取数：
+ * 后台用同次预览返回的已填快照，由资源包的 io.encodePdf 生成，超出浏览器能力的内容（如表格）报错，不静默跳过；
+ * 匿名分享的预览只返回最终 PDF、没有快照，直接保存屏幕上这一份预览 PDF，不需要资源包。
  * 打印直接打印屏幕上这一份 PDF。预览失败（取数失败或返回的不是 PDF）时不算这一版，导出、打印仍用上一版成功的预览，没有时不可用。
  !-->
 <template>
@@ -28,7 +29,7 @@
           <Icon :icon="collapsed ? 'ep:d-arrow-right' : 'ep:d-arrow-left'" class="mr-4px" />
           查询条件
         </el-button>
-        <!-- 导出 PDF：浏览器处理只在资源包声明支持、且本入口允许时出现；默认服务端 -->
+        <!-- 导出 PDF：默认服务端；浏览器处理在后台要资源包声明支持、有已填快照才可选，匿名分享保存当前预览 PDF，始终可选 -->
         <el-dropdown
           v-if="canExport && browserExportEnabled"
           trigger="click"
@@ -49,7 +50,10 @@
               <el-dropdown-item :command="IO_MODE.SERVER">
                 服务端处理（默认）：按当前查询条件重新取数生成
               </el-dropdown-item>
-              <el-dropdown-item :command="IO_MODE.BROWSER" :disabled="!rendered?.snapshot">
+              <el-dropdown-item v-if="shareToken" :command="IO_MODE.BROWSER">
+                浏览器处理：保存当前预览 PDF，不重新取数
+              </el-dropdown-item>
+              <el-dropdown-item v-else :command="IO_MODE.BROWSER" :disabled="!rendered?.snapshot">
                 浏览器处理：用当前预览的数据在浏览器生成，不重新取数
               </el-dropdown-item>
             </el-dropdown-menu>
@@ -160,11 +164,6 @@ const props = defineProps({
   refreshToken: {
     type: Function as PropType<() => Promise<string>>,
     default: null
-  },
-  // 是否允许浏览器处理导出：后台默认允许（仍以资源包声明的能力为准）；匿名分享单独控制，默认不允许，只走服务端
-  allowBrowserIo: {
-    type: Boolean,
-    default: undefined
   }
 })
 
@@ -184,12 +183,14 @@ const loading = ref(false)
 const exporting = ref(false)
 const pdfExportCapable = ref(false) // 资源包是否声明并提供浏览器 PDF 导出（见 checkBrowserExport）
 /**
- * 屏幕上这一版预览：服务端返回的 PDF 能解出来才记下。url 是这份 PDF 的对象地址（换版、离开页面时释放）；
- * snapshot 是同次预览的已填快照（仅后台返回，浏览器处理导出只编码它；匿名为空）；
+ * 屏幕上这一版预览：服务端返回的 PDF 能解出来才记下。blob 是解出来的这份 PDF（匿名的浏览器处理直接保存它），
+ * url 是它的对象地址（换版、离开页面时释放）；
+ * snapshot 是同次预览返回的已填快照（后台的浏览器处理只编码它；匿名预览不返回，为空）；
  * setParam 是这一版实际使用的查询参数 { 数据集编码: { 参数名: 值 } }，服务端导出原样回传重新取数。
  * 取数失败或返回的不是 PDF 时屏幕上还是上一版，保持不变
  */
 const rendered = shallowRef<{
+  blob: Blob
   url: string
   snapshot: AjPdfSnapshot | null
   setParam: Record<string, Record<string, any> | null>
@@ -208,10 +209,8 @@ const canExport = computed(() => !!props.shareToken || !!currentReportCode.value
 const hasViewPermission = computed(
   () => !!props.shareToken || checkPermi([AJ_PERMISSION.PDF.query, AJ_PERMISSION.PDF.design])
 )
-// 浏览器处理：匿名分享默认关闭（与后台分开），后台默认打开；都要资源包声明支持
-const browserExportEnabled = computed(
-  () => (props.allowBrowserIo ?? !props.shareToken) && pdfExportCapable.value
-)
+// 浏览器处理：匿名分享保存当前预览 PDF，不需要资源包，始终可用；后台以资源包声明的能力为准
+const browserExportEnabled = computed(() => !!props.shareToken || pdfExportCapable.value)
 // 导出、打印：查询中、或屏幕上没有成功的预览时不可用
 const outputReady = computed(() => !loading.value && !!rendered.value)
 
@@ -329,7 +328,8 @@ const preview = async () => {
       message.error('预览失败：' + error.message)
       return false
     }
-    // 2. 同次的已填快照（仅后台）：只给浏览器处理导出用，解析不了时只是不能用浏览器处理
+    // 2. 同次的已填快照（仅后台返回）：只给后台的浏览器处理导出用，解析不了时只是不能用浏览器处理；
+    // 匿名预览没有快照，浏览器处理直接保存上面这份 PDF
     let snapshot: AjPdfSnapshot | null = null
     if (!props.shareToken) {
       try {
@@ -347,7 +347,7 @@ const preview = async () => {
     }
     // 3. 换成新的对象地址；旧地址等画面换掉后释放
     const previous = rendered.value
-    rendered.value = { url: URL.createObjectURL(blob), snapshot, setParam }
+    rendered.value = { blob, url: URL.createObjectURL(blob), snapshot, setParam }
     if (previous) nextTick(() => URL.revokeObjectURL(previous.url))
     return true
   } finally {
@@ -401,7 +401,8 @@ const exportFileName = () => (currentReportCode.value || props.fileName || 'repo
 
 /**
  * 导出 PDF：服务端按屏幕上这一版预览的查询参数重新取数生成（以它为准）；
- * 浏览器处理（仅后台）用同次预览的已填快照，由资源包 io.encodePdf 生成，超出浏览器能力的内容报错。失败时明确提示，不自动换另一种方式
+ * 浏览器处理不重新取数：匿名分享直接保存屏幕上这一份预览 PDF；后台用同次预览的已填快照，由资源包 io.encodePdf 生成，
+ * 超出浏览器能力的内容报错。失败时明确提示，不自动换另一种方式
  */
 const handleExport = async (mode: string) => {
   exporting.value = true
@@ -409,7 +410,10 @@ const handleExport = async (mode: string) => {
     let blob: Blob
     const current = rendered.value
     if (!current) throw new Error('还没有预览结果，请先查询')
-    if (mode === IO_MODE.BROWSER) {
+    if (mode === IO_MODE.BROWSER && props.shareToken) {
+      // 匿名：保存当前预览 PDF（即屏幕上显示、打印的同一份），不重新取数、不加载资源包
+      blob = current.blob
+    } else if (mode === IO_MODE.BROWSER) {
       if (!current.snapshot) throw new Error('当前预览没有可在浏览器生成的数据')
       await message.confirm(
         '浏览器处理用当前预览的数据在浏览器生成 PDF，不重新取数；超出浏览器范围的内容（如表格）会报错，这时请改用服务端处理。字体与排版可能与屏幕上的服务端结果不同。继续吗？',
@@ -417,7 +421,13 @@ const handleExport = async (mode: string) => {
       )
       const { encodePdf } = (await loadUniverPdfRuntime()).io
       // 浏览器生成范围的校验由宿主传入
-      blob = toPdfBlob(await encodePdf(current.snapshot, AJ_PDF_ENCODE_OPTIONS), '浏览器生成的结果')
+      const bytes = await encodePdf(current.snapshot, AJ_PDF_ENCODE_OPTIONS)
+      // 确认、生成期间离开页面时不下载；预览已换版时不下载旧内容
+      if (unmounted) return
+      if (!outputReady.value || rendered.value !== current) {
+        throw new Error('预览已经更新，请重新导出')
+      }
+      blob = toPdfBlob(bytes, '浏览器生成的结果')
     } else {
       const data = { setParam: JSON.stringify(current.setParam) }
       blob = props.shareToken
@@ -453,8 +463,8 @@ const handlePrint = () => {
 }
 
 /**
- * 浏览器处理导出是否可用（仅后台）：清单声明 pdfExport、且 pdf 入口确实提供 io.encodePdf（同设计器的导入）。
- * 在预览之外单独查询，资源包慢或失败只是不出现浏览器处理，不阻塞服务端预览
+ * 后台的浏览器处理导出是否可用：清单声明 pdfExport、且 pdf 入口确实提供 io.encodePdf（同设计器的导入）。
+ * 在预览之外单独查询，资源包慢或失败只是不出现浏览器处理，不阻塞服务端预览；匿名分享保存当前预览 PDF，不需要查询
  */
 const checkBrowserExport = async () => {
   try {
@@ -468,9 +478,9 @@ const checkBrowserExport = async () => {
 
 onMounted(() => {
   if (!hasViewPermission.value) return
-  // 预览立即开始；匿名分享（或不允许浏览器处理时）完全不读清单、不加载资源包
+  // 预览立即开始；后台的浏览器处理能力在旁边单独检查，不阻塞预览；匿名分享不读清单、不加载资源包
   loadInitial()
-  if (props.allowBrowserIo ?? !props.shareToken) checkBrowserExport()
+  if (!props.shareToken) checkBrowserExport()
 })
 
 // 离开页面：释放这一版 PDF 的对象地址

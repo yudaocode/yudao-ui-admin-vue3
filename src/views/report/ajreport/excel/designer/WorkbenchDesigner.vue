@@ -4,6 +4,7 @@
  * 保存的内容与原设计器相同：Univer 工作簿快照（custom.ajFormat、单元格 custom 的 expand / group / hideIf / auto、AjExcelChart 图表），
  * 原设计器、后台预览、匿名分享都能打开。没有配置工作台地址时用原设计器（designer/index.vue）。
  * 预览、导出（xlsx、pdf、docx）都在查看器里由服务端按库里保存的内容展开数据集后生成；浏览器不取数、不展开数据集。
+ * 导入 xlsx 见 XlsxImportForm.vue：服务端或浏览器处理（资源包开放时），解析成功即替换整个工作簿；导入与保存互斥。
  * Excel 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，同 Word、PDF 报表）。
  !-->
 <template>
@@ -25,7 +26,7 @@
         </el-button>
       </el-tooltip>
       <el-tooltip effect="dark" content="保存" placement="bottom-start">
-        <el-button link :loading="saving" :disabled="!ready" @click="save">
+        <el-button link :loading="saving" :disabled="!ready || importing" @click="save">
           <Icon icon="ep:document-checked" />
         </el-button>
       </el-tooltip>
@@ -36,10 +37,15 @@
       </el-tooltip>
       <el-tooltip
         effect="dark"
-        content="导入xlsx（服务端解析，替换整个工作簿）"
+        content="导入xlsx：导入会替换整个工作簿，保存才写库"
         placement="bottom-start"
       >
-        <el-button link :loading="importing" :disabled="!ready" @click="fileInputRef?.click()">
+        <el-button
+          link
+          :loading="importing"
+          :disabled="!ready || saving"
+          @click="importRef?.open()"
+        >
           <Icon icon="ep:upload" />
         </el-button>
       </el-tooltip>
@@ -54,13 +60,14 @@
           <span class="ml-2px text-13px">数据集（{{ dataSet.length }}）</span>
         </el-button>
       </el-tooltip>
-      <input ref="fileInputRef" class="hidden" type="file" accept=".xlsx" @change="uploadExcel" />
       <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{ reportName }}</span>
       <span class="flex-auto"></span>
       <span v-if="runtimeVersion" class="mr-8px text-12px text-[#909399]">
         工作台 {{ runtimeVersion }}
       </span>
-      <el-button link class="!text-13px" @click="openClassic">经典设计器</el-button>
+      <el-button link class="!text-13px" :disabled="busy" @click="openClassic"
+        >经典设计器</el-button
+      >
     </div>
 
     <el-result
@@ -80,7 +87,9 @@
           @blocked="onBlocked"
         >
           <template #error>
-            <el-button size="small" class="mt-6px" @click="openClassic">改用经典设计器</el-button>
+            <el-button size="small" class="mt-6px" :disabled="busy" @click="openClassic">
+              改用经典设计器
+            </el-button>
           </template>
         </UniverSheetWorkbench>
       </div>
@@ -165,6 +174,15 @@
       :sheets="sheets"
       @confirm="(config: ExcelApi.AjExcelViewConfig) => (viewConfig = config)"
     />
+
+    <!-- 导入 xlsx：解析成功即整个工作簿重新挂载；浏览器处理用工作台入口自带的编解码 -->
+    <XlsxImportForm
+      ref="importRef"
+      v-model:loading="importing"
+      entry="sheets-workbench"
+      :disabled="saving || !ready"
+      :apply="applyImport"
+    />
   </div>
 </template>
 
@@ -180,11 +198,13 @@ import {
   refreshChartOptions
 } from '../components/excelChart'
 import UniverSheetWorkbench from '../components/UniverSheetWorkbench.vue'
+import XlsxImportForm from '../components/XlsxImportForm.vue'
 import type { AjExcelChart } from '../components/univerRuntime'
-import type {
-  UniverWorkbenchBlocked,
-  UniverWorkbenchContractSummary,
-  UniverWorkbenchDataset
+import {
+  checkContract,
+  type UniverWorkbenchBlocked,
+  type UniverWorkbenchContractSummary,
+  type UniverWorkbenchDataset
 } from '../components/univerWorkbench'
 import { getViewConfig, listSheets, parseSnapshot, setViewConfig } from '../components/viewConfig'
 
@@ -201,11 +221,13 @@ const hasDesignPermission = checkPermi([AJ_PERMISSION.EXCEL.design])
 const reportCode = route.query.reportCode as string | undefined
 
 const frameRef = ref<InstanceType<typeof UniverSheetWorkbench>>()
-const fileInputRef = ref<HTMLInputElement>()
+const importRef = ref<InstanceType<typeof XlsxImportForm>>()
 const ready = ref(false) // 工作台已挂载：之前不允许保存、导入，避免保存空工作簿覆盖
 const runtimeVersion = ref('')
 const saving = ref(false)
-const importing = ref(false)
+const importing = ref(false) // 导入进行中：解析、挂载（见 XlsxImportForm）
+// 保存或导入进行中：不能切换到经典设计器（整页跳转会丢下进行中的保存、导入）
+const busy = computed(() => saving.value || importing.value)
 const reportName = ref('') // 报表管理里的报表名称，显示在工具栏
 // 当前选中的图表（点击表格里的图表选中）；没有选中时不显示图表设置
 const currentChart = ref<AjExcelChart | null>(null)
@@ -284,8 +306,9 @@ const onBlocked = (info: UniverWorkbenchBlocked) => {
   message.warning(info.reason)
 }
 
-/** 改用经典设计器（同一路由，带 designer=classic，整页打开以免两个表格组件同时在页面里） */
+/** 改用经典设计器（同一路由，带 designer=classic，整页打开以免两个表格组件同时在页面里）；保存、导入进行中不切换，同按钮 */
 const openClassic = () => {
+  if (busy.value) return
   const href = router.resolve({
     path: route.path,
     query: { ...route.query, designer: 'classic' }
@@ -302,16 +325,18 @@ const goBack = () => {
   }
 }
 
-/** 创建工作台（导入 xlsx 后同样）：整个工作簿重新挂载，取消图表的选中 */
+/** 创建工作台（导入 xlsx 后同样）：整个工作簿重新挂载，取消图表的选中；返回是否创建成功 */
 const createSheet = async (snapshot: Record<string, any> | null) => {
   inspectorBeforeChart = null
   currentChart.value = null
   ready.value = false
   try {
     await frameRef.value!.create(snapshot, toWorkbenchDatasets())
+    return true
   } catch (error) {
     // 加载失败时 UniverSheetWorkbench 已在组件内给出提示
     console.error(error)
+    return false
   }
 }
 
@@ -373,36 +398,27 @@ const addUnavailableDataSet = (code: string) => {
 }
 
 /**
- * 导入 xlsx：服务端用 POI 解析成工作簿快照（不落库），整个工作簿重新挂载（所有工作表、图片、图表）；用户点保存才写库。
- * 查看设置、已加入的数据集保持不变
+ * 导入 xlsx：按解析出的工作簿快照（服务端或浏览器处理，不落库）整个工作簿重新挂载（所有工作表、图片）；
+ * 用户点保存才写库。查看设置、已加入的数据集保持不变。正在保存、工作台未就绪时不替换；
+ * 导入的工作簿挂载失败时恢复导入前的内容（含未保存的修改）
  */
-const uploadExcel = async (evt: Event) => {
-  const input = evt.target as HTMLInputElement
-  const file = input.files?.[0]
-  if (!file) {
-    message.error('没有文件被上传')
-    return
+const applyImport = async (snapshot: Record<string, any>): Promise<boolean> => {
+  if (saving.value || !ready.value) {
+    message.warning('正在保存或表格还没就绪，请稍后再导入')
+    return false
   }
-  // 清空 input，同一个文件可以再次选择
-  input.value = ''
-  if (file.name.split('.').pop()?.toLowerCase() !== 'xlsx') {
-    message.error('现在只支持上传xlsx文件')
-    return
-  }
-  importing.value = true
+  let previous: Record<string, any> | null = null
   try {
-    const snapshot = parseSnapshot(await ExcelApi.importExcel(file))
-    if (!snapshot?.sheetOrder?.length) {
-      message.error('读取 Excel 文件内容失败，目前不支持 xls 文件')
-      return
-    }
-    await createSheet(snapshot)
-  } catch (error: any) {
-    // 接口错误宿主已提示；解析返回内容等本地错误在此提示
-    if (error instanceof Error && !(error as any).isAxiosError) message.error(error.message)
-  } finally {
-    importing.value = false
+    await frameRef.value!.endEditing()
+    previous = frameRef.value!.getSnapshot()
+  } catch {
+    previous = null
   }
+  if (await createSheet(snapshot)) return true
+  if (previous && (await createSheet(previous))) {
+    message.error('导入的工作簿没能显示出来，已恢复导入前的内容')
+  }
+  return false
 }
 
 /** 加载可选的数据集 */
@@ -415,26 +431,11 @@ const loadDataSetOptions = async () => {
 }
 
 /**
- * 保存前检查 AJ 合同：每张工作表都在 sheetOrder 里、带 ajFormat、没有 yudao 的元数据键（yudaoMeta、填报跟踪、YUDAO_* 资源）。
- * 有问题时返回提示，不保存
+ * 保存：提交工作簿快照，连同数据集编码、参数默认值、报表编号和版本号（同原设计器）。
+ * 工作台未就绪、导入进行中（解析、挂载）不保存，同按钮；保存前检查 AJ 合同（checkContract），有问题时不保存
  */
-const checkContract = (summary: UniverWorkbenchContractSummary): string | undefined => {
-  if (!summary.ajFormat) return '快照缺少格式标记 ajFormat'
-  const lost = summary.sheets.filter((sheet) => !sheet.inOrder)
-  if (lost.length)
-    return `工作表 ${lost.map((sheet) => sheet.name || sheet.id).join('、')} 不在工作表顺序里`
-  if (summary.foreignKeys.length) {
-    const first = summary.foreignKeys
-      .slice(0, 3)
-      .map((item) => `${item.where} 的 ${item.key}`)
-      .join('、')
-    return `快照里有 AJ 后端不认识的组件数据（${first}${summary.foreignKeys.length > 3 ? ' 等' : ''}）`
-  }
-  return undefined
-}
-
-/** 保存：提交工作簿快照，连同数据集编码、参数默认值、报表编号和版本号（同原设计器） */
 const save = async () => {
+  if (saving.value || importing.value || !ready.value) return
   if (!reportCode || !reportId) {
     message.error('表格没有加载成功，不能保存')
     return
@@ -447,7 +448,7 @@ const save = async () => {
     const snapshot = frameRef.value!.getSnapshot()
     const summary = frameRef.value!.summarize(snapshot)
     debug.lastSummary = summary
-    const broken = checkContract(summary)
+    const broken = checkContract(summary)[0]
     if (broken) {
       message.error(`${broken}，没有保存`)
       return

@@ -27,7 +27,7 @@
           <Icon :icon="collapsed ? 'ep:d-arrow-right' : 'ep:d-arrow-left'" class="mr-4px" />
           查询条件
         </el-button>
-        <!-- 导出 docx：浏览器处理只在资源包声明支持、且本入口允许时出现；默认服务端 -->
+        <!-- 导出 docx：浏览器处理只在资源包声明支持时出现（后台、匿名分享相同）；默认服务端 -->
         <el-dropdown
           v-if="canExport && browserExportEnabled"
           trigger="click"
@@ -143,11 +143,6 @@ const props = defineProps({
   refreshToken: {
     type: Function as PropType<() => Promise<string>>,
     default: null
-  },
-  // 是否允许浏览器处理导出：后台默认允许（仍以资源包声明的能力为准）；匿名分享单独控制，默认不允许，只走服务端
-  allowBrowserIo: {
-    type: Boolean,
-    default: undefined
   }
 })
 
@@ -193,10 +188,8 @@ const canExport = computed(() => !!props.shareToken || !!currentReportCode.value
 const hasViewPermission = computed(
   () => !!props.shareToken || checkPermi([AJ_PERMISSION.WORD.query, AJ_PERMISSION.WORD.design])
 )
-// 浏览器处理：匿名分享默认关闭（与后台分开），后台默认打开；都要资源包声明支持
-const browserExportEnabled = computed(
-  () => (props.allowBrowserIo ?? !props.shareToken) && docxExportCapable.value
-)
+// 浏览器处理：后台与匿名分享相同，以资源包声明的能力为准
+const browserExportEnabled = computed(() => docxExportCapable.value)
 // 导出、打印：查询中、或屏幕上没有成功的预览时不可用
 const outputReady = computed(() => !loading.value && !!rendered.value)
 
@@ -394,6 +387,11 @@ const handleExport = async (mode: string) => {
           '复杂样式、多组页眉页脚、浮动对象的保真度不如服务端，要保真请用服务端处理。继续吗？',
         '浏览器处理导出'
       )
+      // 确认期间离开页面（换页、分享失效）时不下载；预览已换版时不编码旧快照
+      if (unmounted) return
+      if (!outputReady.value || rendered.value !== current) {
+        throw new Error('预览已经更新，请重新导出')
+      }
       blob = new Blob([runtime.io.encodeDocx(snapshot)], { type: DOCX_MIME_TYPE })
     } else {
       const data = { setParam: JSON.stringify(current.setParam) }

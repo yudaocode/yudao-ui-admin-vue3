@@ -10,6 +10,7 @@
  * 默认用通用资源包 sheets-workbench 入口的 yudao-univer 工作台（WorkbenchDesigner.vue）；地址带 designer=classic 时用本页面
  * （经典设计器，同一资源包的经典入口），两者保存的内容相同。
  * 预览、导出（xlsx、pdf、docx）都在查看器里由服务端按库里保存的内容展开数据集后生成；浏览器不取数、不展开数据集。
+ * 导入 xlsx 见 XlsxImportForm.vue：服务端或浏览器处理（资源包开放时），解析成功即替换整个工作簿；导入与保存互斥。
  * Excel 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，同 Word、PDF 报表）。
  !-->
 <template>
@@ -89,7 +90,7 @@
             </el-button>
           </el-tooltip>
           <el-tooltip effect="dark" content="保存" placement="bottom-start">
-            <el-button link :loading="saving" @click="save">
+            <el-button link :loading="saving" :disabled="!ready || importing" @click="save">
               <Icon icon="ep:document-checked" />
             </el-button>
           </el-tooltip>
@@ -98,8 +99,17 @@
               <Icon icon="ep:setting" />
             </el-button>
           </el-tooltip>
-          <el-tooltip effect="dark" content="导入xlsx" placement="bottom-start">
-            <el-button link :loading="importing" @click="fileInputRef?.click()">
+          <el-tooltip
+            effect="dark"
+            content="导入xlsx：导入会替换整个工作簿，保存才写库"
+            placement="bottom-start"
+          >
+            <el-button
+              link
+              :loading="importing"
+              :disabled="!ready || saving"
+              @click="importRef?.open()"
+            >
               <Icon icon="ep:upload" />
             </el-button>
           </el-tooltip>
@@ -108,13 +118,6 @@
               <Icon icon="ep:histogram" />
             </el-button>
           </el-tooltip>
-          <input
-            ref="fileInputRef"
-            class="hidden"
-            type="file"
-            accept=".xlsx"
-            @change="uploadExcel"
-          />
           <!-- 报表管理里的报表名称（只读）：名称在报表管理里修改 -->
           <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{
             reportName
@@ -243,6 +246,15 @@
         :sheets="sheets"
         @confirm="(config: ExcelApi.AjExcelViewConfig) => (viewConfig = config)"
       />
+
+      <!-- 导入 xlsx：解析成功即替换工作簿；导入与保存互斥 -->
+      <XlsxImportForm
+        ref="importRef"
+        v-model:loading="importing"
+        entry="sheets"
+        :disabled="saving || !ready"
+        :apply="applyImport"
+      />
     </template>
   </div>
 </template>
@@ -261,6 +273,7 @@ import {
   refreshChartOptions
 } from '../components/excelChart'
 import UniverSheet from '../components/UniverSheet.vue'
+import XlsxImportForm from '../components/XlsxImportForm.vue'
 import type { AjExcelChart, UniverCellInfo } from '../components/univerRuntime'
 import { getViewConfig, listSheets, parseSnapshot, setViewConfig } from '../components/viewConfig'
 
@@ -282,7 +295,8 @@ const hasDesignPermission = checkPermi([AJ_PERMISSION.EXCEL.design])
 const reportCode = route.query.reportCode as string | undefined
 
 const frameRef = ref<InstanceType<typeof UniverSheet>>()
-const fileInputRef = ref<HTMLInputElement>()
+const importRef = ref<InstanceType<typeof XlsxImportForm>>()
+const ready = ref(false) // 表格已按详情（或导入）创建成功：之前不允许保存、导入，避免详情返回后覆盖导入或保存空工作簿
 const saving = ref(false)
 const importing = ref(false)
 const reportName = ref('') // 报表管理里的报表名称，显示在工具栏
@@ -326,36 +340,27 @@ const cellForm = reactive({
 })
 
 /**
- * 导入 xlsx：文件交给服务端用 POI 解析成工作簿快照（不落库），载入表格替换当前内容；用户点保存才写库。
- * 查看设置、已加入的数据集保持不变
+ * 导入 xlsx：按解析出的工作簿快照（服务端或浏览器处理，不落库）重建表格、替换当前内容；用户点保存才写库。
+ * 查看设置、已加入的数据集保持不变。正在保存、表格未就绪时不替换；导入的工作簿挂载失败时恢复导入前的内容（含未保存的修改）
  */
-const uploadExcel = async (evt: Event) => {
-  const input = evt.target as HTMLInputElement
-  const file = input.files?.[0]
-  if (!file) {
-    message.error('没有文件被上传')
-    return
+const applyImport = async (snapshot: Record<string, any>): Promise<boolean> => {
+  if (saving.value || !ready.value) {
+    message.warning('正在保存或表格还没就绪，请稍后再导入')
+    return false
   }
-  // 清空 input，同一个文件可以再次选择
-  input.value = ''
-  if (file.name.split('.').pop()?.toLowerCase() !== 'xlsx') {
-    message.error('现在只支持上传xlsx文件')
-    return
-  }
-  importing.value = true
+  let previous: Record<string, any> | null = null
   try {
-    const snapshot = parseSnapshot(await ExcelApi.importExcel(file))
-    if (!snapshot?.sheetOrder?.length) {
-      message.error('读取 Excel 文件内容失败，目前不支持 xls 文件')
-      return
-    }
-    await createSheet(snapshot)
-  } catch (error: any) {
-    // 接口错误宿主已提示；解析返回内容等本地错误在此提示
-    if (error instanceof Error && !(error as any).isAxiosError) message.error(error.message)
-  } finally {
-    importing.value = false
+    await frameRef.value!.endEditing()
+    previous = frameRef.value!.getSnapshot()
+  } catch {
+    // 当前没有可用的表格（如上次加载失败）：挂载失败时没有可恢复的内容
+    previous = null
   }
+  if (await createSheet(snapshot)) return true
+  if (previous && (await createSheet(previous))) {
+    message.error('导入的工作簿没能显示出来，已恢复导入前的内容')
+  }
+  return false
 }
 
 /** 返回：有上一页时后退，否则回到 Excel 报表列表 */
@@ -398,7 +403,6 @@ const design = async () => {
     return
   }
   viewConfig.value = getViewConfig(snapshot) ?? {}
-  await createSheet(snapshot)
   savedSetParam = parseSetParam(data.setParam)
   for (const code of data.setCodes ?? []) {
     // 可选（开启）的数据集加载字段与参数；不在可选列表或加载失败的，保留绑定、标为不可选，不加载字段
@@ -407,6 +411,8 @@ const design = async () => {
       addUnavailableDataSet(code)
     }
   }
+  // 数据集都加载完再创建表格（同工作台）：ready 之后才能保存，避免未加载完的绑定、参数被保存覆盖
+  await createSheet(snapshot)
 }
 
 /** 解析库里保存的查询参数；不是 JSON 对象时按空处理 */
@@ -426,15 +432,19 @@ const addUnavailableDataSet = (code: string) => {
   activeNames.value = [...activeNames.value, code]
 }
 
-/** 初始化表格（导入 xlsx 后同样）：重建时取消图表的选中 */
+/** 初始化表格（导入 xlsx 后同样）：重建时取消图表的选中；创建成功才就绪（ready），返回是否创建成功 */
 const createSheet = async (snapshot: Record<string, any> | null) => {
   currentChart.value = null
   activeTab.value = 'first'
+  ready.value = false
   try {
     await frameRef.value!.create(snapshot, { mode: 'edit' })
+    ready.value = true
+    return true
   } catch (error) {
     // 加载失败时 UniverSheet 已在组件内给出提示
     console.error(error)
+    return false
   }
 }
 
@@ -485,8 +495,9 @@ const loadDataSetOptions = async () => {
   }
 }
 
-/** 保存：提交工作簿快照，连同数据集编码、参数默认值、报表编号和版本号 */
+/** 保存：提交工作簿快照，连同数据集编码、参数默认值、报表编号和版本号；表格未就绪、导入进行中（解析、挂载）不保存，同按钮 */
 const save = async () => {
+  if (saving.value || importing.value || !ready.value) return
   if (!reportCode || !reportId) {
     message.error('表格没有加载成功，不能保存')
     return

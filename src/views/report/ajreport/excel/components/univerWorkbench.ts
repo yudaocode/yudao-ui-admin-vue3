@@ -171,7 +171,7 @@ const AJ_WORKBENCH_HIDDEN_MENUS = [
 /** 工作台里不开放的组件命令：命令编号 → 原因。菜单隐藏之外，执行前再拦一次 */
 const AJ_WORKBENCH_BLOCKED_COMMANDS: Record<string, string> = {
   'yudao-sheets-ui.operation.import-file':
-    '组件自带的导入只应用第一张工作表；请用顶部「导入xlsx」（服务端解析，整个工作簿替换）',
+    '组件自带的导入只应用第一张工作表；请用顶部「导入xlsx」（整个工作簿替换）',
   'yudao-sheets.command.apply-imported-sheet':
     '只替换当前（第一张）工作表的数据，会丢其他工作表；导入请用顶部「导入xlsx」',
   'yudao-sheets-ui.operation.open-modal':
@@ -284,6 +284,36 @@ export const summarizeContract = (
     })
   }
   return result
+}
+
+/**
+ * 检查 AJ 合同（工作台保存前、导入替换前）：每张工作表都在 sheetOrder 里、带 ajFormat、没有 yudao 的元数据键
+ * （yudaoMeta、填报跟踪、YUDAO_* 资源）。返回全部问题，空为通过；有问题时不保存、不替换。
+ * 导入的文件还没挂载，格式标记由挂载时补上（见 ajPrepareSnapshot），检查时传 requireFormat: false
+ */
+export const checkContract = (
+  summary: UniverWorkbenchContractSummary,
+  options: { requireFormat?: boolean } = {}
+): string[] => {
+  const problems: string[] = []
+  if (options.requireFormat !== false && !summary.ajFormat)
+    problems.push('快照缺少格式标记 ajFormat')
+  const lost = summary.sheets.filter((sheet) => !sheet.inOrder)
+  if (lost.length) {
+    problems.push(
+      `工作表 ${lost.map((sheet) => sheet.name || sheet.id).join('、')} 不在工作表顺序里`
+    )
+  }
+  if (summary.foreignKeys.length) {
+    const first = summary.foreignKeys
+      .slice(0, 3)
+      .map((item) => `${item.where} 的 ${item.key}`)
+      .join('、')
+    problems.push(
+      `快照里有 AJ 后端不认识的组件数据（${first}${summary.foreignKeys.length > 3 ? ' 等' : ''}）`
+    )
+  }
+  return problems
 }
 
 /** 加载工作台入口脚本（不挂样式，样式见 attachUniverWorkbenchStyle）；并发调用共用同一次加载 */

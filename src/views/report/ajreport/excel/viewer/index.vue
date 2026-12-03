@@ -10,6 +10,8 @@
  * 且不带登录令牌、401 不跳登录页。
  * 预览：服务端按报表编码与查询参数展开数据集，返回可直接渲染的工作簿快照（公式格只带重算值），浏览器只读显示，不取数、不重算。
  * 导出 xlsx / pdf / docx、打印：服务端按最近一次预览的查询参数重新生成，不提交当前表格内容；打印用的 PDF 与导出 PDF 同一份。
+ * 导出 xlsx 另可选浏览器处理（资源包开放时；后台、匿名分享相同）：选择后直接把这一版已完成的预览快照编码成 xlsx 下载，
+ * 不重新取数、不请求后台（匿名不带登录令牌），公式写成结果值、AJ 图表不导出（菜单里写明），见 xlsxIo.ts。
  * 查询条件在表格上方紧凑排列（上游跟进 AF.23，原为左侧栏），控件见 QueryParamField；「重置」回到打开页面时的条件并重新查询。
  * 展示分页（上游跟进 AF.23）：查看设置开启后，底部分页条把一个工作表按行切页（见 sheetPagination.ts），其他工作表不变；
  * 每次查询回到第 1 页；查看者可临时关掉分页看完整工作表。导出、打印仍是完整工作簿
@@ -33,8 +35,35 @@
           <Icon :icon="collapsed ? 'ep:arrow-down' : 'ep:arrow-up'" class="mr-4px" />
           查询条件
         </el-button>
+        <!-- 导出 xlsx：浏览器处理只在资源包开放时出现（后台、匿名分享相同）；默认服务端 -->
+        <el-dropdown
+          v-if="canExport && xlsxExportCapable"
+          trigger="click"
+          :disabled="exporting || !outputReady"
+          @command="(mode: XlsxIoMode) => handleExport(AJ_EXCEL_EXPORT_TYPE.EXCEL, mode)"
+        >
+          <el-button
+            class="mr-16px !text-[#444]"
+            link
+            :loading="exporting"
+            :disabled="!outputReady"
+          >
+            <Icon icon="ep:download" class="mr-4px" />导出excel
+            <Icon icon="ep:arrow-down" class="ml-2px" />
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item :command="XLSX_IO_MODE.SERVER">
+                服务端处理（默认）：按当前查询条件重新取数生成
+              </el-dropdown-item>
+              <el-dropdown-item :command="XLSX_IO_MODE.BROWSER">
+                浏览器处理：仅导出预览计算结果，不保留公式和 AJ 图表
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
         <el-button
-          v-if="canExport"
+          v-else-if="canExport"
           class="mr-16px !text-[#444]"
           link
           :loading="exporting"
@@ -174,12 +203,16 @@ import {
   paginateSnapshot,
   resolvePagedSheetId
 } from '../components/sheetPagination'
+import { getUniverIoCapabilities, loadUniverSheetsIo } from '../components/univerRuntime'
 import { getViewConfig, parseSnapshot, trimBlank } from '../components/viewConfig'
+import { XLSX_IO_MODE, type XlsxIoMode } from '../components/xlsxIo'
 
 defineOptions({ name: 'AjExcelViewer' })
 
 /** 导出 Word 的文件类型（docx） */
 const DOCX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+/** 浏览器处理导出 xlsx 的文件类型 */
+const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 /** 分页条的每页行数选项：从小到大排列（AJ_EXCEL_PAGE_SIZES 的第一个是默认值，不是最小值） */
 const PAGE_SIZE_OPTIONS = [...AJ_EXCEL_PAGE_SIZES].sort((a, b) => a - b)
@@ -221,6 +254,7 @@ const paramGroups = ref<ParamGroup[]>([]) // 查询表单
 const collapsed = ref(false) // 查询条件默认展开
 const querying = ref(false) // 打开页面的首次加载（读模板、首次预览）、查询、重置进行中：期间不再发起查询、重置
 const exporting = ref(false)
+const xlsxExportCapable = ref(false) // 资源包开放浏览器 xlsx 导出（见 getUniverIoCapabilities）
 // 展示分页的状态：available 为查看设置开启了分页且有可分页的工作表；on 为查看者没有临时关掉分页；
 // fallback 为分页的工作表不能分页的原因（生效的筛选、不能按页映射的条件格式），非空时回退到完整工作表并提示
 const paging = reactive({
@@ -644,15 +678,41 @@ const fetchExportFile = async (exportType: string) => {
     : await ExcelApi.exportExcel(data)
 }
 
-/** 导出 Excel、PDF 或 Word */
-const handleExport = async (exportType: string) => {
+/**
+ * 浏览器处理导出 xlsx：只把屏幕上这一版预览的完整快照（后台或匿名预览接口按同一权限取好数，不是分页、收起空白后的显示用快照）编码成 xlsx，
+ * 不重新取数、不请求服务端。加载编解码期间离开页面时不下载（返回 null）；重新查询、换了报表时不导出，避免与屏幕上的表格不一致
+ */
+const encodeBrowserXlsx = async (): Promise<Blob | null> => {
+  const snapshot = currentSnapshot
+  const identity = output.value?.identity
+  if (!outputReady.value || !snapshot) throw new Error('还没有预览结果，请先查询')
+  const io = await loadUniverSheetsIo('sheets')
+  if (unmounted) return null
+  if (!outputReady.value || currentSnapshot !== snapshot || output.value?.identity !== identity) {
+    throw new Error('预览已经更新，请重新导出')
+  }
+  return new Blob([io.encodeXlsx(snapshot)], { type: XLSX_MIME_TYPE })
+}
+
+/**
+ * 导出 Excel、PDF 或 Word：默认服务端按最近一次成功预览的查询参数重新生成；xlsx 可选浏览器处理（见 encodeBrowserXlsx）。
+ * 失败时明确提示，不自动换另一种方式
+ */
+const handleExport = async (exportType: string, mode: XlsxIoMode = XLSX_IO_MODE.SERVER) => {
   const isPdf = exportType === AJ_EXCEL_EXPORT_TYPE.PDF
   const isWord = exportType === AJ_EXCEL_EXPORT_TYPE.WORD
+  const browser = mode === XLSX_IO_MODE.BROWSER && exportType === AJ_EXCEL_EXPORT_TYPE.EXCEL
   const fileName =
     (currentReportCode.value || props.fileName || 'report') +
     (isPdf ? '.pdf' : isWord ? '.docx' : '.xlsx')
   exporting.value = true
   try {
+    if (browser) {
+      // download.excel 的类型是 .xls 的 application/vnd.ms-excel，浏览器编码的 xlsx 用自己的类型
+      const encoded = await encodeBrowserXlsx()
+      if (encoded) download.file(encoded, fileName, XLSX_MIME_TYPE)
+      return
+    }
     const blob = await fetchExportFile(exportType)
     if (isPdf) {
       download.pdf(blob, fileName)
@@ -664,7 +724,9 @@ const handleExport = async (exportType: string) => {
     }
   } catch (error) {
     // 管理端接口错误宿主已提示；匿名接口与本地错误在这里提示
-    if (error instanceof Error) message.error(error.message)
+    if (error instanceof Error) {
+      message.error(browser ? `导出失败：${error.message}；可以改用服务端处理再试` : error.message)
+    }
   } finally {
     exporting.value = false
   }
@@ -766,6 +828,10 @@ watch(viewIdentity, () => {
 onMounted(() => {
   if (hasViewPermission.value) {
     loadInitial()
+    // 查资源包是否开放浏览器 xlsx 导出（与首次预览并行；清单每个页面只读一次，不请求后台）
+    getUniverIoCapabilities('sheets').then((capabilities) => {
+      xlsxExportCapable.value = !!capabilities.xlsxExport
+    })
   }
 })
 
