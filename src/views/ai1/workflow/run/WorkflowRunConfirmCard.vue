@@ -18,6 +18,16 @@
       </el-text>
     </div>
     <div
+      v-if="loadFailed"
+      class="mb-12px flex items-center gap-8px rounded-4px bg-[var(--el-bg-color)] px-10px py-8px text-13px"
+    >
+      <el-text type="danger" size="small">确认内容加载失败，加载成功后才能提交</el-text>
+      <el-button link type="primary" data-testid="workflow-run-confirm-reload" @click="load">
+        重新加载
+      </el-button>
+    </div>
+    <div
+      v-else
       class="mb-12px max-h-200px overflow-auto whitespace-pre-wrap break-all rounded-4px bg-[var(--el-bg-color)] px-10px py-8px text-13px"
     >
       {{ inputs?.message || '-' }}
@@ -68,7 +78,7 @@
         v-hasPermi="['ai1:workflow:confirm']"
         type="primary"
         :loading="submitting"
-        :disabled="expired"
+        :disabled="!loaded || expired"
         data-testid="workflow-run-confirm-submit"
         @click="handleSubmit"
       >
@@ -108,12 +118,15 @@ const emit = defineEmits<{
 
 const message = useMessage() // 消息弹窗
 const loading = ref(false)
+const loaded = ref(false) // 节点输入已加载成功：之前不能提交，包括没有表单字段的确认
+const loadFailed = ref(false) // 节点输入加载失败：展示重新加载
 const submitting = ref(false)
 /** 挂起时保存的输入：message 渲染后的提示、fields 表单字段、expireTime 截止时间（毫秒） */
 const inputs = ref<Record<string, any>>()
 const values = ref<Record<string, any>>({}) // 字段名 → 填写的值
 const now = ref(Date.now()) // 当前时间，每 30 秒刷新，用于剩余时间
 let timer: ReturnType<typeof setInterval> | undefined
+let unmounted = false // 已卸载：在途请求返回后不再更新、不再通知
 
 const fields = computed<WorkflowConfirmField[]>(() => inputs.value?.fields || [])
 const expireTime = computed<number | undefined>(() => inputs.value?.expireTime)
@@ -131,15 +144,25 @@ const remainingText = computed(() => {
   return `剩余 ${hours > 0 ? `${hours} 小时 ` : ''}${minutes % 60} 分钟`
 })
 
-/** 加载等待确认的节点输入，初始化表单值 */
+/** 加载等待确认的节点输入，初始化表单值；先清空上一次的内容，加载成功前不能提交 */
 const load = async () => {
+  const { runId, nodeKey, iterationIndex } = props
+  /** 期间切换了等待确认的节点：丢弃旧结果 */
+  const isCurrent = () =>
+    !unmounted &&
+    runId === props.runId &&
+    nodeKey === props.nodeKey &&
+    iterationIndex === props.iterationIndex
+  inputs.value = undefined
+  values.value = {}
+  loaded.value = false
+  loadFailed.value = false
   loading.value = true
   try {
-    const data = await WorkflowRunApi.getWorkflowRunNode(
-      props.runId,
-      props.nodeKey,
-      props.iterationIndex
-    )
+    const data = await WorkflowRunApi.getWorkflowRunNode(runId, nodeKey, iterationIndex)
+    if (!isCurrent()) {
+      return
+    }
     inputs.value = data.inputs || {}
     const initial: Record<string, any> = {}
     fields.value.forEach((field) => {
@@ -147,13 +170,24 @@ const load = async () => {
         field.type === 'boolean' ? undefined : field.type === 'number' ? null : ''
     })
     values.value = initial
+    loaded.value = true
+  } catch {
+    // 错误已由请求统一提示
+    if (isCurrent()) {
+      loadFailed.value = true
+    }
   } finally {
-    loading.value = false
+    if (isCurrent()) {
+      loading.value = false
+    }
   }
 }
 
 /** 提交：必填项先在前端提示，类型、选项由后端按节点配置校验 */
 const handleSubmit = async () => {
+  if (!loaded.value) {
+    return
+  }
   const missing = fields.value.find((field) => {
     const value = values.value[field.name]
     return field.required && (value === undefined || value === null || value === '')
@@ -171,7 +205,9 @@ const handleSubmit = async () => {
       values: values.value
     })
     message.success('已提交，运行继续')
-    emit('submitted')
+    if (!unmounted) {
+      emit('submitted')
+    }
   } finally {
     submitting.value = false
   }
@@ -182,5 +218,8 @@ watch(() => [props.runId, props.nodeKey, props.iterationIndex], load, { immediat
 onMounted(() => {
   timer = setInterval(() => (now.value = Date.now()), 30000)
 })
-onBeforeUnmount(() => timer && clearInterval(timer))
+onBeforeUnmount(() => {
+  unmounted = true
+  timer && clearInterval(timer)
+})
 </script>

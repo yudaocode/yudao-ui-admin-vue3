@@ -112,7 +112,7 @@ const openDebug = () => {
 }
 
 /** 运行进度：画布节点按运行状态着色 */
-const handleRunChange = (_run: WorkflowRunVO, statusMap: Record<string, number>) => {
+const handleRunChange = (_run: WorkflowRunVO | undefined, statusMap: Record<string, number>) => {
   graphEditorRef.value?.setRunStatus(statusMap)
 }
 

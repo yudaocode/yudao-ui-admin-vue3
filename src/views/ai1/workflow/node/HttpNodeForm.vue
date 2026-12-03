@@ -1,14 +1,6 @@
 <!-- AI 工作流：HTTP 请求节点配置 -->
 <template>
   <el-form label-position="top" size="default">
-    <el-alert
-      v-if="!scriptPermitted"
-      class="mb-12px"
-      type="warning"
-      title="没有 HTTP 请求、JS 代码节点的权限（ai1:workflow:script），含此节点的工作流不能保存、运行"
-      :closable="false"
-      show-icon
-    />
     <el-form-item label="请求地址" required>
       <div class="w-full flex gap-8px">
         <el-select v-model="config.method" class="w-110px! shrink-0">
@@ -21,7 +13,7 @@
         />
       </div>
       <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
-        协议、主机必须直接填写，路径可引用变量；本机、内网等非公网地址会被拒绝；不跟随重定向
+        协议、主机必须直接填写，路径可引用变量；不跟随重定向
       </div>
     </el-form-item>
 
@@ -31,7 +23,7 @@
     <el-form-item label="请求头">
       <NameValueList v-model="config.headers" field="headers" @focus="handleFocus" />
       <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
-        不支持 Authorization、Cookie 及名称含 token、secret、key、password 的请求头
+        Host、Connection、Content-Length 等连接控制类请求头由客户端管理，不能配置
       </div>
     </el-form-item>
 
@@ -98,14 +90,13 @@
       输出：<code v-pre>{{ 节点编号.statusCode }}</code
       >、<code v-pre>{{ 节点编号.contentType }}</code
       >、<code v-pre>{{ 节点编号.body }}</code
-      >（JSON 响应为对象，可继续取字段）；响应体不超过 1 MB，非 2xx 也作为输出
+      >（JSON 响应为对象，可继续取字段）；非 2xx 也作为输出；响应体默认不超过 1 MB，超过时节点失败
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </el-form>
 </template>
 
 <script setup lang="ts">
-import { checkPermi } from '@/utils/permission'
 import {
   WORKFLOW_HTTP_BODY_TYPES,
   WORKFLOW_HTTP_METHODS,
@@ -122,8 +113,6 @@ defineProps<{
 }>()
 
 const config = defineModel<Record<string, any>>('config', { required: true })
-
-const scriptPermitted = computed(() => checkPermi(['ai1:workflow:script'])) // 是否有脚本节点权限：没有时后端拒绝保存、运行
 
 /** 最近聚焦的输入框：地址、请求体，或某个列表项的值 */
 const focusTarget = ref<{ field: string; index?: number }>({ field: 'url' })

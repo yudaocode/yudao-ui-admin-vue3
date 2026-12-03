@@ -99,6 +99,7 @@ const queryParams = reactive({
   status: undefined as number | undefined, // 运行状态
   startTime: [] as string[] // 开始时间范围
 })
+let currentQuery = {} // 最近一次查询：只回填它的结果与加载状态，较早发出、较晚返回的结果丢弃
 const detailVisible = ref(false) // 运行详情弹窗是否展示
 const detailId = ref<number>() // 查看详情的运行编号
 
@@ -107,13 +108,19 @@ const title = computed(() => (workflowName.value ? `运行记录：${workflowNam
 
 /** 查询列表 */
 const getList = async () => {
+  const current = (currentQuery = {})
   loading.value = true
   try {
     const data = await WorkflowRunApi.getWorkflowRunPage(queryParams)
+    if (current !== currentQuery) {
+      return
+    }
     list.value = data.list
     total.value = data.total
   } finally {
-    loading.value = false
+    if (current === currentQuery) {
+      loading.value = false
+    }
   }
 }
 

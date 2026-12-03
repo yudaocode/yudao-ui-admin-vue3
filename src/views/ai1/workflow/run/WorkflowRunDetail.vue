@@ -52,7 +52,7 @@
       <!-- 等待人工确认：填写表单后继续，或终止运行 -->
       <WorkflowRunConfirmCard
         v-if="waiting && waitingRow"
-        :key="waitingRow.rowKey"
+        :key="`${run.id}#${waitingRow.rowKey}`"
         :run-id="run.id"
         :node-key="waitingRow.nodeKey"
         :iteration-index="waitingRow.iterationIndex"
@@ -196,6 +196,8 @@ defineOptions({ name: 'AiWorkflowRunDetail' })
 
 const POLL_INTERVAL = 1000 // 运行中的轮询间隔（毫秒）
 const WAITING_POLL_INTERVAL = 5000 // 等待确认的轮询间隔（毫秒）：发现其它人已确认、已停止或已超时
+const RETRY_POLL_INTERVAL = 5000 // 加载失败（例如说网络中断）后的重试间隔（毫秒）
+const MAX_RETRY_COUNT = 3 // 连续失败的最大重试次数：超过后停止自动刷新，重新打开即可再加载
 /** 输入输出 JSON 的展示样式；类名需写全，供 UnoCSS 静态提取 */
 const JSON_CLASS =
   'm-0 max-h-240px overflow-auto whitespace-pre-wrap break-all rounded-4px bg-[var(--el-fill-color-light)] px-10px py-8px font-mono text-12px leading-normal'
@@ -219,7 +221,7 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  change: [run: WorkflowRunVO, statusMap: Record<string, number>] // 每次轮询结果，用于画布节点着色
+  change: [run: WorkflowRunVO | undefined, statusMap: Record<string, number>] // 每次轮询结果，用于画布节点着色；切换运行时为空
   finished: [run: WorkflowRunVO] // 运行进入终态（成功、失败或已取消）
 }>()
 
@@ -234,6 +236,9 @@ const expandedKeys = new Set<string>() // 已展开的行（rowKey）；轮询�
 const selectedKey = ref<string>() // 表格与回放图中高亮的节点
 const tableRef = ref<TableInstance>() // 节点执行表格，用于从回放图展开行
 let pollTimer: ReturnType<typeof setTimeout> | undefined // 轮询定时器；运行结束、切换运行或卸载时清除
+let unmounted = false // 已卸载：不再发起请求
+let currentRefresh = {} // 最近一次加载：只接收它的结果，较早发出、较晚返回的结果丢弃
+let failCount = 0 // 连续加载失败的次数；成功、切换运行时清零
 
 const running = computed(() => isAiWorkflowRunning(run.value?.status)) // 运行中：继续轮询
 const waiting = computed(() => isAiWorkflowWaiting(run.value?.status)) // 等待确认：展示确认卡片，慢速轮询
@@ -294,17 +299,21 @@ const clearPoll = () => {
 /** 加载本次运行使用的图：节点名称、类型从图中对照 */
 const loadGraph = async (runId: number) => {
   const data = await WorkflowRunApi.getWorkflowRunGraph(runId)
-  if (runId === props.runId) {
+  if (!unmounted && runId === props.runId) {
     graph.value = parseWorkflowRunGraph(data)
   }
 }
 
-/** 加载运行；运行中继续轮询 */
+/** 加载运行；运行中继续轮询，加载失败时（例如说网络中断）未结束的运行稍后重试 */
 const refresh = async () => {
   clearPoll()
+  const current = (currentRefresh = {})
   const runId = props.runId
   if (!runId) {
     run.value = undefined
+    return
+  }
+  if (unmounted) {
     return
   }
   loading.value = true
@@ -312,13 +321,14 @@ const refresh = async () => {
     const previousStatus = new Map(
       (run.value?.nodes || []).map((n) => [toRowKey(n.nodeKey, n.iterationIndex), n.status])
     )
-    const wasActive =
-      !run.value || isAiWorkflowRunning(run.value.status) || isAiWorkflowWaiting(run.value.status)
+    // 只有已加载过、并且未结束的运行进入终态时才算结束；首次打开已结束的运行不触发
+    const wasActive = active.value
     const data = await WorkflowRunApi.getWorkflowRun(runId)
-    // 期间切换了运行编号，丢弃旧结果
-    if (runId !== props.runId) {
+    // 期间已卸载、或已发起更新的加载（轮询、停止、确认、切换运行），丢弃旧结果
+    if (unmounted || current !== currentRefresh) {
       return
     }
+    failCount = 0
     run.value = data
     emit('change', data, statusMap.value)
     // 已展开的节点状态变化后，刷新输入输出
@@ -335,8 +345,21 @@ const refresh = async () => {
     } else if (wasActive) {
       emit('finished', data)
     }
+  } catch {
+    // 错误已由请求统一提示；还没加载到、或仍未结束时重试，连续失败超过上限后停止，避免一直提示
+    if (unmounted || current !== currentRefresh || (run.value && !active.value)) {
+      return
+    }
+    failCount++
+    if (failCount <= MAX_RETRY_COUNT) {
+      pollTimer = setTimeout(refresh, RETRY_POLL_INTERVAL)
+    } else {
+      message.warning('运行状态多次加载失败，已停止自动刷新，请稍后重新打开查看')
+    }
   } finally {
-    loading.value = false
+    if (current === currentRefresh) {
+      loading.value = false
+    }
   }
 }
 
@@ -350,7 +373,7 @@ const loadNodeDetail = async (nodeKey: string, iterationIndex?: number) => {
   nodeLoadingKeys.value.add(rowKey)
   try {
     const data = await WorkflowRunApi.getWorkflowRunNode(runId, nodeKey, iterationIndex)
-    if (runId === props.runId) {
+    if (!unmounted && runId === props.runId) {
       nodeDetails.value[rowKey] = data
     }
   } finally {
@@ -411,8 +434,12 @@ watch(
     run.value = undefined
     graph.value = { nodes: [], edges: [] }
     nodeDetails.value = {}
+    nodeLoadingKeys.value = new Set()
     expandedKeys.clear()
     selectedKey.value = undefined
+    failCount = 0
+    // 画布上不再保留上一次运行的节点状态
+    emit('change', undefined, {})
     if (runId) {
       loadGraph(runId)
     }
@@ -421,7 +448,10 @@ watch(
   { immediate: true }
 )
 
-onBeforeUnmount(clearPoll)
+onBeforeUnmount(() => {
+  unmounted = true
+  clearPoll()
+})
 
 defineExpose({ refresh, stop: handleStop, run, statusMap })
 </script>

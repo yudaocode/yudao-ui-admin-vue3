@@ -2,16 +2,7 @@
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="Agent" required>
-      <!-- TODO @AI：可以使用 agent select 组件么，更通用一点点； -->
-      <el-select
-        v-model="config.agentId"
-        class="w-full"
-        placeholder="请选择 Agent"
-        filterable
-        :loading="agentLoading"
-      >
-        <el-option v-for="agent in agents" :key="agent.id" :label="agent.name" :value="agent.id!" />
-      </el-select>
+      <AgentSelect v-model="config.agentId" :admin="false" />
       <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         列出你可用的 Agent（启用，且已公开或由你创建）；运行时按发起用户再次校验
       </div>
@@ -49,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { AgentApi, type Agent } from '@/api/ai1/agent'
+import AgentSelect from '@/views/ai1/agent/components/AgentSelect.vue'
 import NodeReferenceTags from './NodeReferenceTags.vue'
 
 /** AI 工作流：Agent 节点配置 */
@@ -61,20 +52,8 @@ defineProps<{
 
 const config = defineModel<Record<string, any>>('config', { required: true })
 
-const agents = ref<Agent[]>([])
-const agentLoading = ref(false)
-
 /** 点击变量：追加到输入提示 */
 const handleInsert = (reference: string) => {
   config.value.prompt = (config.value.prompt || '') + reference
 }
-
-onMounted(async () => {
-  agentLoading.value = true
-  try {
-    agents.value = await AgentApi.getAgentSimpleList()
-  } finally {
-    agentLoading.value = false
-  }
-})
 </script>

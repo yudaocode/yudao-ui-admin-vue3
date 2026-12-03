@@ -191,6 +191,9 @@ export const nextTemplateNodeId = (ids: string[]): string => {
   return `template_${max + 1}`
 }
 
+/** 开始节点的参数名：与后端引用表达式的字段规则（字母、数字、下划线、中划线）一致 */
+export const WORKFLOW_START_PARAMETER_NAME_PATTERN = /^[A-Za-z0-9_-]+$/
+
 /** 保存前的基础校验；串行、引用等完整校验由后端负责。返回错误信息，通过时返回 undefined */
 export const validateWorkflowGraph = (graph: WorkflowGraph): string | undefined => {
   const countOf = (type: string) => graph.nodes.filter((node) => node.type === type).length
@@ -203,8 +206,23 @@ export const validateWorkflowGraph = (graph: WorkflowGraph): string | undefined 
   for (const node of graph.nodes) {
     const config = node.data.config
     if (node.type === AiWorkflowNodeTypeEnum.START) {
-      if ((config.parameters || []).some((item: WorkflowStartParameter) => !item.name?.trim())) {
+      // 参数名以去掉首尾空格后的为准，与保存、运行时一致
+      const names = (config.parameters || []).map((item: WorkflowStartParameter) =>
+        item.name?.trim()
+      )
+      if (names.some((name: string | undefined) => !name)) {
         return '开始节点的参数名不能为空'
+      }
+      // 与引用 {{start.参数名}} 的字段规则一致，否则无法被引用
+      const invalid = names.find(
+        (name: string) => !WORKFLOW_START_PARAMETER_NAME_PATTERN.test(name)
+      )
+      if (invalid) {
+        return `开始节点的参数名(${invalid})只能包含字母、数字、下划线、中划线`
+      }
+      const duplicate = names.find((name: string, index: number) => names.indexOf(name) !== index)
+      if (duplicate) {
+        return `开始节点的参数名(${duplicate})重复`
       }
     } else if (node.type === AiWorkflowNodeTypeEnum.TEMPLATE) {
       if (!config.template?.trim()) {

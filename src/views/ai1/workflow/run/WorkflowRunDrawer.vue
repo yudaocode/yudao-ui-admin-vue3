@@ -46,7 +46,7 @@
         :loading="starting || running"
         @click="handleRun"
       >
-        {{ running ? '运行中' : runId ? '重新运行' : '运行' }}
+        {{ running ? (waiting ? '等待确认' : '运行中') : runId ? '重新运行' : '运行' }}
       </el-button>
       <el-button
         v-if="running"
@@ -59,7 +59,8 @@
       </el-button>
     </div>
 
-    <template v-if="runId">
+    <!-- 关闭抽屉时卸载运行详情，停止轮询；再次打开时重新加载 -->
+    <template v-if="runId && visible">
       <el-divider />
       <WorkflowRunDetail
         ref="detailRef"
@@ -76,7 +77,11 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 import { WorkflowRunApi, type WorkflowRunVO } from '@/api/ai1/workflow/run'
-import { AiWorkflowNodeTypeEnum, isAiWorkflowRunning } from '@/views/ai1/utils/constants'
+import {
+  AiWorkflowNodeTypeEnum,
+  isAiWorkflowRunning,
+  isAiWorkflowWaiting
+} from '@/views/ai1/utils/constants'
 import WorkflowRunDetail from './WorkflowRunDetail.vue'
 
 /** AI 工作流：运行抽屉 */
@@ -99,7 +104,7 @@ interface RunParameter {
 }
 
 const emit = defineEmits<{
-  change: [run: WorkflowRunVO, statusMap: Record<string, number>] // 每次轮询结果，用于画布节点着色
+  change: [run: WorkflowRunVO | undefined, statusMap: Record<string, number>] // 每次轮询结果，用于画布节点着色；切换运行时为空
 }>()
 
 const message = useMessage() // 消息弹窗
@@ -114,7 +119,9 @@ const formRef = ref<FormInstance>() // 参数表单
 const detailRef = ref<InstanceType<typeof WorkflowRunDetail>>() // 运行详情，抽屉的停止按钮经由它停止运行
 const runId = ref<number>() // 最近一次运行的编号；为空时不展示运行详情
 const starting = ref(false) // 正在提交运行
-const running = ref(false) // 最近一次运行是否仍在运行；运行中禁用参数表单
+const running = ref(false) // 最近一次运行是否未结束（运行中或等待确认）；未结束时禁用参数表单、不能再次运行
+const waiting = ref(false) // 最近一次运行是否在等待确认
+let openCycle = {} // 当前打开周期：每次打开换新；提交运行的结果只在同一周期内回填，关闭后再打开时作废在途的结果
 let getGraph: (() => any) | undefined // debug 时读取最新画布，见 WorkflowRunDrawerOptions.getGraph
 let beforeRun: ((graph: any) => Promise<boolean>) | undefined // debug 运行前的完整校验
 
@@ -130,6 +137,8 @@ const resolveParameters = (value: any): RunParameter[] => {
 
 /** 打开抽屉；同一工作流再次打开时保留参数与最近一次运行 */
 const open = (options: WorkflowRunDrawerOptions) => {
+  openCycle = {}
+  starting.value = false
   const sameTarget = mode.value === options.mode && workflowId.value === options.workflowId
   mode.value = options.mode
   graph.value = options.graph
@@ -146,6 +155,8 @@ const open = (options: WorkflowRunDrawerOptions) => {
   if (!sameTarget) {
     runId.value = undefined
     running.value = false
+    waiting.value = false
+    emit('change', undefined, {})
   }
   visible.value = true
 }
@@ -170,6 +181,7 @@ const buildInputs = () => {
 
 /** 运行：校验参数后，debug 提交当前画布，run 运行已保存的定义；运行编号用于展示详情 */
 const handleRun = async () => {
+  const cycle = openCycle
   // 调试运行最新画布：参数定义可能已修改
   if (mode.value === 'debug' && getGraph) {
     setGraph(getGraph())
@@ -191,8 +203,12 @@ const handleRun = async () => {
     if (mode.value === 'debug' && beforeRun && !(await beforeRun(graph.value))) {
       return
     }
+    // 校验期间已关闭并重新打开：图、参数可能已是另一个目标，不再提交
+    if (cycle !== openCycle) {
+      return
+    }
     const inputs = buildInputs()
-    runId.value =
+    const newRunId =
       mode.value === 'debug'
         ? await WorkflowRunApi.debugWorkflowRun({
             workflowId: workflowId.value,
@@ -200,15 +216,25 @@ const handleRun = async () => {
             inputs
           })
         : await WorkflowRunApi.createWorkflowRun({ workflowId: workflowId.value, inputs })
+    // 提交期间已关闭并重新打开：运行在后台继续（可在运行记录中查看），不展示到新的打开周期
+    if (cycle !== openCycle) {
+      return
+    }
+    runId.value = newRunId
     running.value = true
   } finally {
-    starting.value = false
+    if (cycle === openCycle) {
+      starting.value = false
+    }
   }
 }
 
-/** 运行进度：同步运行中状态，并转发给画布着色 */
-const handleRunChange = (run: WorkflowRunVO, statusMap: Record<string, number>) => {
-  running.value = isAiWorkflowRunning(run.status)
+/** 运行进度：同步未结束状态，并转发给画布着色；切换运行时（run 为空）只清除画布状态 */
+const handleRunChange = (run: WorkflowRunVO | undefined, statusMap: Record<string, number>) => {
+  if (run) {
+    waiting.value = isAiWorkflowWaiting(run.status)
+    running.value = isAiWorkflowRunning(run.status) || waiting.value
+  }
   emit('change', run, statusMap)
 }
 

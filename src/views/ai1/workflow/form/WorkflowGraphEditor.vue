@@ -20,11 +20,9 @@
         v-for="type in ADDABLE_NODE_TYPES"
         :key="type"
         type="button"
-        class="mb-8px w-full flex cursor-pointer items-center justify-between rounded-4px border border-solid border-[var(--el-border-color)] bg-[var(--el-bg-color)] px-12px py-8px text-left text-13px hover:border-[var(--el-color-primary)] hover:text-[var(--el-color-primary)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-[var(--el-color-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+        class="mb-8px w-full flex cursor-pointer items-center justify-between rounded-4px border border-solid border-[var(--el-border-color)] bg-[var(--el-bg-color)] px-12px py-8px text-left text-13px hover:border-[var(--el-color-primary)] hover:text-[var(--el-color-primary)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-[var(--el-color-primary)]"
         data-testid="workflow-node-palette-item"
         :data-node-type="type"
-        :disabled="!isAddable(type)"
-        :title="isAddable(type) ? undefined : '需要 ai1:workflow:script 权限'"
         @click="handleAddNode(type)"
       >
         <span>{{ nodeTypeLabelOf(type) }}</span>
@@ -109,7 +107,8 @@
           <!-- 开始节点：输入参数 -->
           <template v-if="selectedNode.type === AiWorkflowNodeTypeEnum.START">
             <div class="mb-8px text-13px text-[var(--el-text-color-secondary)]">
-              输入参数，引用方式：<code v-pre>{{ start.参数名 }}</code>
+              输入参数，引用方式：<code v-pre>{{ start.参数名 }}</code
+              >；参数名只能包含字母、数字、下划线、中划线
             </div>
             <div
               v-for="(item, index) in selectedNode.data.config.parameters"
@@ -279,7 +278,6 @@ import '@vue-flow/core/dist/theme-default.css'
 import { ModelApi } from '@/api/ai1/model'
 import { KnowledgeApi } from '@/api/ai1/knowledge'
 import { AgentApi } from '@/api/ai1/agent'
-import { checkPermi } from '@/utils/permission'
 import {
   AiModelTypeEnum,
   AiWorkflowNodeTypeEnum,
@@ -362,9 +360,6 @@ const ADDABLE_NODE_TYPES = [
   AiWorkflowNodeTypeEnum.HTTP,
   AiWorkflowNodeTypeEnum.CODE
 ]
-/** 需要 ai1:workflow:script 权限才能添加的节点：后端保存、运行时同样校验 */
-const SCRIPT_NODE_TYPES = [AiWorkflowNodeTypeEnum.HTTP, AiWorkflowNodeTypeEnum.CODE]
-const scriptPermitted = computed(() => checkPermi(['ai1:workflow:script'])) // 随用户权限刷新
 
 const message = useMessage() // 消息弹窗
 const {
@@ -383,8 +378,6 @@ const {
 const nodeTypeLabelOf = (type: string) => AiWorkflowNodeTypeLabels[type] || type
 /** 节点是否可删除：开始、结束节点不可删除 */
 const isRemovable = (type: string) => ADDABLE_NODE_TYPES.includes(type)
-/** 节点是否可从节点面板添加：HTTP 请求、JS 代码需要脚本节点权限 */
-const isAddable = (type: string) => scriptPermitted.value || !SCRIPT_NODE_TYPES.includes(type)
 
 /** 初始图：深拷贝存量图，避免直接修改外部数据；边编号统一为不含特殊字符的 edge_N */
 const buildInitialGraph = () => {
@@ -583,9 +576,6 @@ const targetLoopId = computed(() => {
 
 /** 添加节点：放在现有节点下方，由用户连线；目标为循环时放进循环体，排在已有体内节点右侧 */
 const handleAddNode = (type: string) => {
-  if (!isAddable(type)) {
-    return
-  }
   const id = nextWorkflowNodeId(
     type,
     nodes.value.map((node) => node.id)
@@ -673,6 +663,21 @@ const handleInsertReference = (reference: string) => {
   }
 }
 
+/** 导出节点配置：开始节点的参数名去掉首尾空格，与运行时填写、后端校验的参数名一致 */
+const exportConfig = (node: { type?: string; data: { config: Record<string, any> } }) => {
+  const config = node.data.config
+  if (node.type !== AiWorkflowNodeTypeEnum.START || !Array.isArray(config.parameters)) {
+    return config
+  }
+  return {
+    ...config,
+    parameters: config.parameters.map((item: WorkflowStartParameter) => ({
+      ...item,
+      name: item.name?.trim() ?? ''
+    }))
+  }
+}
+
 /** 导出图：只保留后端需要的 id、type、position、data 与边的 id、source、target、sourceHandle */
 const getData = (): WorkflowGraph => {
   return JSON.parse(
@@ -682,8 +687,8 @@ const getData = (): WorkflowGraph => {
         type: node.type,
         position: { x: Math.round(node.position.x), y: Math.round(node.position.y) },
         data: node.data.name?.trim()
-          ? { name: node.data.name.trim(), config: node.data.config }
-          : { config: node.data.config },
+          ? { name: node.data.name.trim(), config: exportConfig(node) }
+          : { config: exportConfig(node) },
         // 循环体内的节点：所在循环，position 相对循环；循环：容器宽高
         ...(node.parentNode ? { parentNode: node.parentNode } : {}),
         ...(node.type === AiWorkflowNodeTypeEnum.LOOP

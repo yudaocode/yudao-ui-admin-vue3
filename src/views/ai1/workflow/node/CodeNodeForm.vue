@@ -1,14 +1,6 @@
 <!-- AI 工作流：JS 代码节点配置 -->
 <template>
   <el-form label-position="top" size="default">
-    <el-alert
-      v-if="!scriptPermitted"
-      class="mb-12px"
-      type="warning"
-      title="没有 HTTP 请求、JS 代码节点的权限（ai1:workflow:script），含此节点的工作流不能保存、运行"
-      :closable="false"
-      show-icon
-    />
     <el-form-item label="输入变量">
       <NameValueList
         v-model="config.inputs"
@@ -55,7 +47,6 @@
 </template>
 
 <script setup lang="ts">
-import { checkPermi } from '@/utils/permission'
 import type { WorkflowNameValue } from './constants'
 import NameValueList from './NameValueList.vue'
 import NodeReferenceTags from './NodeReferenceTags.vue'
@@ -69,7 +60,6 @@ defineProps<{
 
 const config = defineModel<Record<string, any>>('config', { required: true })
 
-const scriptPermitted = computed(() => checkPermi(['ai1:workflow:script'])) // 是否有脚本节点权限：没有时后端拒绝保存、运行
 const focusedIndex = ref(0) // 最近编辑的输入变量下标
 
 /** 点击变量：写入最近编辑的输入变量的值；没有输入变量时新增一个 */

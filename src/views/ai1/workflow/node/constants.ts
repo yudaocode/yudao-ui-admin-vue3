@@ -123,7 +123,7 @@ export interface WorkflowImageConfig {
 }
 
 /** HTTP 请求方法，与后端 AiWorkflowGraphParser.HTTP_METHODS 一致 */
-export const WORKFLOW_HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+export const WORKFLOW_HTTP_METHODS = ['GET', 'POST', 'PUT', 'DELETE']
 
 /** HTTP 请求体类型，与后端 AiWorkflowGraphParser.HTTP_BODY_TYPES 一致 */
 export const WORKFLOW_HTTP_BODY_TYPES = [
@@ -143,7 +143,7 @@ export interface WorkflowHttpConfig {
   method: string
   url: string // 协议、主机必须是字面值，路径和查询可以包含引用
   params?: WorkflowNameValue[]
-  headers?: WorkflowNameValue[] // 不允许 Authorization、Cookie 等凭据类请求头
+  headers?: WorkflowNameValue[] // 不允许 Host、Connection 等连接控制类请求头
   bodyType?: 'none' | 'json' | 'form' | 'text'
   body?: string // json 时引用按 JSON 值替换，text 时按文本替换
   form?: WorkflowNameValue[] // bodyType 为 form 时使用
@@ -401,7 +401,9 @@ export const getWorkflowNodeLabel = (node: { type: string; data?: { name?: strin
 /** 全部节点类型的配置摘要，用于运行回放等只读画布 */
 export const summarizeWorkflowNode = (type: string, config: Record<string, any> = {}): string => {
   if (type === AiWorkflowNodeTypeEnum.START) {
-    const names = (config.parameters || []).map((item: { name: string }) => item.name)
+    const names = (config.parameters || [])
+      .map((item: { name?: string }) => item.name?.trim())
+      .filter((name?: string) => !!name)
     return names.length > 0 ? `参数：${names.join('、')}` : '无参数'
   }
   if (type === AiWorkflowNodeTypeEnum.TEMPLATE) {
