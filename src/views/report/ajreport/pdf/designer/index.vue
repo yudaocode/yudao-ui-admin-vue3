@@ -548,13 +548,14 @@ const uploadPdf = async (evt: Event) => {
     }
   } catch (error: any) {
     // 接口错误宿主已提示；浏览器解析等本地错误在此提示，不自动改用另一种方式。
-    // 页面带旋转、裁剪（PDF_PAGE_UNSUPPORTED）时服务端同样拒绝，不建议改用服务端处理
+    // 页面带旋转、裁剪或页面框原点不是 (0, 0)（PDF_PAGE_UNSUPPORTED）时服务端同样拒绝，不建议改用服务端处理；
+    // 表单域无法固化（PDF_FORM_FLATTEN）时服务端去掉没拍平的控件后照常导入，可以改用服务端处理
     if (error instanceof Error && !(error as any).isAxiosError) {
       let tip = ''
       if (mode === IO_MODE.BROWSER) {
         tip =
           (error as any).code === 'PDF_PAGE_UNSUPPORTED'
-            ? '；服务端处理同样不支持，请先把 PDF 转正、去掉裁剪后再导入'
+            ? '；服务端处理同样不支持，请先把 PDF 转正、去掉裁剪（或重新打印为 PDF）后再导入'
             : '；可以改用服务端处理再试'
       }
       message.error(`导入失败：${error.message}${tip}`)

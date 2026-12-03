@@ -9,10 +9,11 @@
  * sheets-workbench、docs-workbench（Excel、Word 设计器工作台，只在设计器页面加载），
  * PDF 套打的 pdf（查看器、匿名分享）、pdf-workbench（设计器），都按 mountPdf 挂载、模式不同；
  * 所有入口在同一个版本目录、同一份清单里，打开对应页面时才下载，同一页面每个入口只加载一次。
- * 1. 资源包目录里有 manifest.json（包名、版本、各入口的接口版本与浏览器 IO 能力、各文件的完整性摘要）、各入口的脚本与样式和 chunks/；
- *    清单的包名须为 @yudaocode/univer-runtime-bundle（地址要指向该包的 browser/ 目录）；
- * 2. 清单每个页面只读一次（不走缓存），所有入口共用；入口脚本与样式按清单里的摘要做完整性校验（SRI），
- *    入口脚本的 RUNTIME 要与清单的版本、入口名、接口版本一致；入口再按带内容哈希的文件名加载分块，浏览器不逐个校验分块；
+ * 1. 资源包目录里有 manifest.json（包名、版本、加载器、各入口的接口版本与浏览器 IO 能力、各文件的完整性摘要）、加载器 index.js、
+ *    各入口的脚本与样式和 chunks/；清单的包名须为 @yudaocode/univer-runtime-bundle（地址要指向该包 1.6.210 及以上的 browser/ 目录）；
+ * 2. 清单每个页面只读一次（不走缓存），所有入口共用；加载器按清单摘要校验（SRI）后导入，并直接复用这份清单：
+ *    清单与加载器的版本、入口的接口版本、入口脚本与样式的完整性、入口 RUNTIME 都由加载器校验，工作台样式也由它按引用计数释放；
+ *    入口再按带内容哈希的文件名加载分块，浏览器不逐个校验分块；
  * 3. 资源服务器与管理后台不同源时，要对整个目录返回 Access-Control-Allow-Origin（* 或管理后台的源）；
  * 4. 宿主页面如果自己设置了 CSP，要在 script-src、style-src、connect-src 里放行资源服务器的源；不需要 unsafe-eval。
  */
@@ -63,6 +64,7 @@ export interface UniverManifest {
   name: string
   version: string
   univer: string
+  loader?: string
   entries: Record<string, { api: number; entry: string; style: string; io?: UniverIoCapabilities }>
   files: Record<string, { size: number; integrity: string }>
 }
@@ -181,31 +183,33 @@ export const resolveUniverBaseUrl = (): string => {
   return url.href
 }
 
-/** 清单与各入口：同一页面各只加载一次；失败后清掉，下次进入可以重试 */
-let manifestLoading: Promise<UniverManifest> | null = null
-const entryLoading: Partial<Record<UniverEntryName, Promise<any>>> = {}
+/** 加载器（资源包的 index.js，由 createBrowserLoader 创建）里宿主用到的部分 */
+interface UniverBrowserLoader {
+  loadEntry: <T>(name: UniverEntryName, options?: { loadStyle?: boolean }) => Promise<T>
+  acquireEntryStyle: (name: UniverEntryName) => Promise<() => void>
+}
 
-const appendLink = (attributes: Record<string, string>) =>
-  new Promise<HTMLLinkElement>((resolve, reject) => {
-    // 上一次加载失败后重试：同一地址不重复挂
+/** 清单与加载器：同一页面各只加载一次；失败后清掉，下次进入可以重试（加载器重试时复用已读到的清单） */
+let manifestLoading: Promise<UniverManifest> | null = null
+let loaderLoading: Promise<UniverBrowserLoader> | null = null
+let loaderRetry = 0 // 加载器取回或导入失败的次数，重试时作为 __retry 参数
+
+/** 以 modulepreload 取回脚本并按摘要校验，随后的 import() 复用这次取回的内容；重试时同一地址不重复挂 */
+const preloadModule = (href: string, integrity: string) =>
+  new Promise<void>((resolve, reject) => {
     document.head
-      .querySelectorAll<HTMLLinkElement>(`link[data-aj-univer="${attributes.rel}"]`)
-      .forEach(
-        (item) => item.href === new URL(attributes.href, window.location.href).href && item.remove()
-      )
+      .querySelectorAll<HTMLLinkElement>('link[data-aj-univer="modulepreload"]')
+      .forEach((item) => item.href === href && item.remove())
     const link = document.createElement('link')
-    for (const [name, value] of Object.entries(attributes)) {
-      link.setAttribute(name, value)
-    }
-    link.dataset.ajUniver = attributes.rel
-    link.onload = () => resolve(link)
+    link.rel = 'modulepreload'
+    link.href = href
+    link.integrity = integrity
+    link.crossOrigin = 'anonymous'
+    link.dataset.ajUniver = 'modulepreload'
+    link.onload = () => resolve()
     link.onerror = () => {
       link.remove()
-      reject(
-        new Error(
-          `资源加载失败（可能是文件缺失、跨域未放行或完整性校验未通过）：${attributes.href}`
-        )
-      )
+      reject(new Error(`资源加载失败（可能是文件缺失、跨域未放行或完整性校验未通过）：${href}`))
     }
     document.head.appendChild(link)
   })
@@ -247,152 +251,103 @@ const loadManifest = (): Promise<UniverManifest> => {
   return manifestLoading
 }
 
-type ManifestFile = UniverManifest['files'][string]
-type UniverEntryDeclaration = {
-  declared: UniverManifest['entries'][string]
-  entry: ManifestFile
-  style: ManifestFile
-}
-
-/** 清单里的入口：入口存在、接口版本与前端一致、入口脚本与样式都有完整性摘要；否则返回原因 */
-const declareEntry = (
-  manifest: UniverManifest,
-  name: UniverEntryName
-): UniverEntryDeclaration | { reason: string } => {
-  const declared = manifest.entries?.[name]
-  if (!declared) {
-    return { reason: `资源包 ${manifest.version || ''} 没有 ${name} 入口` }
-  }
-  if (declared.api !== UNIVER_RUNTIME_API[name]) {
-    return {
-      reason: `资源包 ${manifest.version || ''} 的 ${name} 入口接口版本 ${declared.api}，前端需要 ${UNIVER_RUNTIME_API[name]}`
+/**
+ * 加载器：按清单的 loader 与摘要校验后导入，并用同一份清单创建（不再读第二次），清单与加载器的版本由加载器核对。
+ * 1.6.210 起加载器才导出 resolveBrowserManifest、能复用宿主读到的清单；更早的自托管资源包提示更换
+ */
+const loadLoader = (): Promise<UniverBrowserLoader> => {
+  loaderLoading ??= (async () => {
+    const manifest = await loadManifest()
+    const baseUrl = resolveUniverBaseUrl()
+    const { loader = '' } = manifest
+    const unsupported = new Error(
+      `资源包 ${manifest.version || ''} 过旧或清单缺少加载器的完整性摘要，请更换 1.6.210 及以上的资源包`
+    )
+    const integrity = manifest.files?.[loader]?.integrity
+    // 加载器须是 browser/ 目录下的脚本文件（如 index.js），不带参数
+    const url = new URL(loader, baseUrl)
+    if (!integrity || !url.href.startsWith(baseUrl) || url.search || url.hash) throw unsupported
+    // 取回或导入失败后，浏览器在本页缓存这次失败：重试时带上递增的 __retry 参数，按同一摘要重新取
+    if (loaderRetry) url.searchParams.set('__retry', String(loaderRetry))
+    let bootstrap: any
+    try {
+      await preloadModule(url.href, integrity)
+      bootstrap = await import(/* @vite-ignore */ url.href)
+    } catch (error) {
+      loaderRetry++
+      throw error
     }
-  }
-  const entry = manifest.files?.[declared.entry]
-  const style = manifest.files?.[declared.style]
-  if (!entry?.integrity || !style?.integrity) {
-    return {
-      reason: `资源包 ${manifest.version || ''} 的清单不完整：${name} 入口缺少脚本或样式的完整性摘要`
-    }
-  }
-  return { declared, entry, style }
+    if (typeof bootstrap.resolveBrowserManifest !== 'function') throw unsupported
+    return bootstrap.createBrowserLoader(baseUrl, {
+      manifest,
+      expectedVersion: manifest.version,
+      expectedApis: UNIVER_RUNTIME_API
+    })
+  })().catch((error) => {
+    loaderLoading = null
+    throw error
+  })
+  return loaderLoading
 }
 
 /**
  * 资源包里这个入口能否用（不加载入口脚本）：PDF 设计器打开前据此提示资源包问题。
- * 不能用（含没有配置资源地址、清单读不到、不是通用资源包）时返回原因
+ * 不能用（含没有配置资源地址、清单读不到、不是通用资源包、资源包过旧、没有入口或接口版本不一致）时返回原因
  */
 export const checkUniverEntry = async (
   name: UniverEntryName
 ): Promise<{ available: boolean; reason: string }> => {
   try {
-    const result = declareEntry(await loadManifest(), name)
-    return 'reason' in result
-      ? { available: false, reason: result.reason }
-      : { available: true, reason: '' }
+    await loadLoader()
+    const { version, entries } = await loadManifest()
+    const api = entries?.[name]?.api
+    if (api === UNIVER_RUNTIME_API[name]) return { available: true, reason: '' }
+    return {
+      available: false,
+      reason:
+        api === undefined
+          ? `资源包 ${version} 没有 ${name} 入口`
+          : `资源包 ${version} 的 ${name} 入口接口版本 ${api}，前端需要 ${UNIVER_RUNTIME_API[name]}，请更换对应版本的资源包`
+    }
   } catch (error) {
     return { available: false, reason: (error as Error).message }
   }
 }
 
-/** 已声明的入口；不能用时抛错（提示更换资源包） */
-const requireEntry = async (name: UniverEntryName) => {
-  const manifest = await loadManifest()
-  const result = declareEntry(manifest, name)
-  if ('reason' in result) {
-    // 清单里没有这个入口，或接口版本不一致时拒绝，不半加载
-    throw new Error(
-      `${ENTRY_LABELS[name]}的资源包与前端不匹配：${result.reason}，请更换对应版本的资源包`
-    )
-  }
-  return { manifest, ...result }
-}
-
-// 各入口样式的引用计数：同时在用的页面共用一个 <link>（挂载中的也共用，不重复挂、不互删），最后一个释放时移除；失败后清掉，下次重新挂
-const styleLeases: Partial<
-  Record<UniverEntryName, { users: number; attaching: Promise<HTMLLinkElement> }>
-> = {}
-
-const appendEntryStyle = async (name: UniverEntryName) => {
-  const baseUrl = resolveUniverBaseUrl()
-  const { declared, style } = await requireEntry(name)
-  return appendLink({
-    rel: 'stylesheet',
-    href: baseUrl + declared.style,
-    integrity: style.integrity,
-    crossorigin: 'anonymous'
+/** 失败时在加载器报出的原因前加上组件名 */
+const withLabel = <T>(name: UniverEntryName, task: Promise<T>): Promise<T> =>
+  task.catch((error) => {
+    throw new Error(`${ENTRY_LABELS[name]}加载失败：${(error as Error).message}`)
   })
-}
 
 /**
- * 挂上入口的样式（带完整性校验），返回释放函数（可重复调用，只释放自己这一份）。sheets、docs 入口加载时已挂上（不释放，一直保留）；
- * 工作台入口的样式由设计器挂上、离开页面时释放，最后一个使用者释放后移除，不留在其他页面上
+ * 挂上入口的样式（带完整性校验），返回释放函数（可重复调用，只释放自己这一份）。sheets、docs 入口加载时已挂上（一直保留）；
+ * 工作台入口的样式由设计器挂上、离开页面时释放，加载器按引用计数在最后一个使用者释放后移除；挂载失败不占引用
  */
-export const attachUniverEntryStyle = async (name: UniverEntryName): Promise<() => void> => {
-  const lease = (styleLeases[name] ??= { users: 0, attaching: appendEntryStyle(name) })
-  lease.users++
-  let released = false
-  const release = () => {
-    if (released) return
-    released = true
-    if (--lease.users > 0) return
-    if (styleLeases[name] === lease) delete styleLeases[name]
-    lease.attaching.then(
-      (link) => link.remove(),
-      () => undefined
-    )
-  }
-  try {
-    await lease.attaching
-  } catch (error) {
-    if (styleLeases[name] === lease) delete styleLeases[name]
-    release()
-    throw error
-  }
-  return release
-}
-
-const load = async (name: UniverEntryName, check: (module: any) => boolean, withStyle: boolean) => {
-  const label = ENTRY_LABELS[name]
-  const baseUrl = resolveUniverBaseUrl()
-  const { manifest, declared, entry } = await requireEntry(name)
-  // 样式、入口脚本：带完整性校验。入口先以 modulepreload 取回并校验，import() 复用这次取回的内容
-  if (withStyle) await attachUniverEntryStyle(name)
-  await appendLink({
-    rel: 'modulepreload',
-    href: baseUrl + declared.entry,
-    integrity: entry.integrity,
-    crossorigin: 'anonymous'
-  })
-  const runtime = await import(/* @vite-ignore */ baseUrl + declared.entry)
-  if (
-    runtime.RUNTIME?.api !== UNIVER_RUNTIME_API[name] ||
-    runtime.RUNTIME?.entry !== name ||
-    runtime.RUNTIME?.version !== manifest.version ||
-    !check(runtime)
-  ) {
-    throw new Error(`${label}的入口脚本与清单不一致，请检查资源包是否完整`)
-  }
-  return runtime
-}
+export const attachUniverEntryStyle = (name: UniverEntryName): Promise<() => void> =>
+  withLabel(
+    name,
+    loadLoader().then((loader) => loader.acquireEntryStyle(name))
+  )
 
 /**
- * 按入口名加载运行时；同一入口的并发调用共用同一次加载。
+ * 按入口名加载运行时；同一入口的并发调用由加载器共用同一次加载，失败后可以重试。
  * withStyle 为 false 时不挂样式（工作台入口：由设计器用 attachUniverEntryStyle 挂上、离开时移除）
  */
 export const loadUniverEntry = <T>(
   name: UniverEntryName,
   check: (module: any) => boolean,
   options: { withStyle?: boolean } = {}
-): Promise<T> => {
-  if (!entryLoading[name]) {
-    entryLoading[name] = load(name, check, options.withStyle !== false).catch((error) => {
-      delete entryLoading[name]
-      throw error
-    })
-  }
-  return entryLoading[name] as Promise<T>
-}
+): Promise<T> =>
+  withLabel(
+    name,
+    loadLoader()
+      .then((loader) => loader.loadEntry<T>(name, { loadStyle: options.withStyle !== false }))
+      .then((runtime) => {
+        if (!check(runtime)) throw new Error('入口脚本缺少前端需要的接口，请检查资源包是否完整')
+        return runtime
+      })
+  )
 
 /** 加载 Excel 的 sheets 入口 */
 export const loadUniverRuntime = (): Promise<UniverRuntime> =>

@@ -92,6 +92,12 @@ export const AJ_WORD_SDT_OUTSIDE_BODY =
 /**
  * docs-workbench 的 AJ 宿主选项（挂载时传入）：
  *   features：关掉后端不处理的面板（样例填数、预览弹窗、表格 / 行内公式、修订、AI、版本、签署角色、专科块、联动显隐、外观、校验），
+ *             及 1.6.207 起可单独关的入口（控件填写辅助、目录、标题折叠、页眉页脚控件、动态域、文字方向、脚注、命名区域、级联规则、
+ *             旧格式读写与批量合并、书签）；正文、页眉页脚的 #{} 文本与表格的增删行列、合并拆分、跨页表头照常，
+ *             表格框线面板（extendedTableBorders）保持默认开启：全框线、外框线、无框线、自适应页宽后端按标准表格属性导出，
+ *             同一开关下的首格斜线随面板一起显示；
+ *             段落分页面板（paragraphAdvancedLayout）保持默认开启：「与下段同页」只有这里能设，后端 AjWordDocxWriter 导出 keepNext，
+ *             同一开关下的段中不分页、制表位前导符、段落边框底纹、分隔线随面板一起显示；
  *             控件类型去掉起止日期区间、数组重复节；保留字段拖拽
  *   stripTransientMetadataOnSave：保存时 datasets、sampleData 恢复成快照原值（保留 tableRowLoops 等）
  */
@@ -119,6 +125,17 @@ export const AJ_WORD_WORKBENCH_HOST_OPTIONS = {
     controlComputedAndVisibleIf: false,
     controlVisualChrome: false,
     controlValidator: false,
+    controlFormExtras: false,
+    tocInsert: false,
+    headingCollapse: false,
+    headerFooterSdt: false,
+    dynamicFields: false,
+    textDirection: false,
+    footnotes: false,
+    docAreas: false,
+    cascadeRules: false,
+    legacyFormatIo: false,
+    bookmarks: false,
     allowedSdtKinds: [
       'text',
       'richText',

@@ -138,13 +138,17 @@ export const AJ_SHEETS_CONTRACT_OPTIONS = {
   | 'transformSavedSnapshot'
 >
 
-/** 工作台的界面裁剪：只留数据集绑定与 AJ 后端读取的单元格属性，其余面板项关闭 */
+/**
+ * 工作台的界面裁剪：只留数据集绑定与 AJ 后端读取的单元格属性，其余面板项关闭；
+ * contextualCellBinding：属性面板按单元格区分，绑定格只显示 expand、group、hideIf，静态格只显示 auto，合并格不能新设横向扩展、分组（已有的保留）
+ */
 const AJ_WORKBENCH_FEATURES: Record<string, boolean> = {
   datasetBinding: true,
   printTemplate: false,
   sampleDataFill: false,
   syntaxSelector: false,
   advancedCellBinding: false,
+  contextualCellBinding: true,
   visualTab: false,
   analyticsTab: false,
   fillTab: false,

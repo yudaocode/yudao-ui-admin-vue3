@@ -130,7 +130,7 @@ export interface UniverPdfRuntime {
   ) => AjPdfHandle | Promise<AjPdfHandle>
   /**
    * 浏览器编解码（两个入口都导出）：宿主按 AJ_PDF_DECODE_OPTIONS、AJ_PDF_ENCODE_OPTIONS 传入 AJ 合同；
-   * decodePdf 对非 PDF、损坏、加密、页面带旋转或裁剪框的文件直接报错，去掉脚本等活动内容并在 warnings 里列出，不会像组件原生导入那样退回 A4；
+   * decodePdf 对非 PDF、损坏、加密、页面带旋转、裁剪框或页面框原点不是 (0, 0) 的文件直接报错，去掉脚本等活动内容并在 warnings 里列出，不会像组件原生导入那样退回 A4；
    * encodePdf 按 AJ 合同生成 PDF，范围外的内容（如表格）整体报错，不静默跳过
    */
   io: {
@@ -455,7 +455,10 @@ export const buildAjPdfHostOptions = (
   stripSampleDataWhenNoData: true
 })
 
-/** 浏览器严格解析 PDF 的选项（io.decodePdf 的第三个参数）：拒绝旋转、裁剪的页面，表单域固化进底图 */
+/**
+ * 浏览器严格解析 PDF 的选项（io.decodePdf 的第三个参数）：拒绝旋转、裁剪、页面框原点不是 (0, 0) 的页面（同服务端导入 AjPdfImporter），
+ * 表单域固化进底图（固化失败报 PDF_FORM_FLATTEN）
+ */
 export const AJ_PDF_DECODE_OPTIONS = { rejectRotatedOrCroppedPages: true, flattenAcroForm: true }
 
 /** 浏览器生成 PDF 的选项（io.encodePdf 的第二个参数）：限定在浏览器生成范围 */
