@@ -117,6 +117,8 @@ const getList = async () => {
     }
     list.value = data.list
     total.value = data.total
+  } catch {
+    // 错误已由请求拦截器提示，这里不再抛出，保留当前列表
   } finally {
     if (current === currentQuery) {
       loading.value = false
@@ -166,6 +168,8 @@ const handleStop = async (id: number) => {
   try {
     await WorkflowRunApi.stopWorkflowRun(id)
     message.success('已停止')
+  } catch {
+    // 错误已由请求拦截器提示（例如该运行已结束），这里不再抛出
   } finally {
     await getList()
   }
