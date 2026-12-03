@@ -1,12 +1,20 @@
 /**
- * AI 工作流：大模型、知识检索、条件分支、HTTP 请求、JS 代码、Agent、联网搜索、循环、人工确认、生图节点的定义
+ * AI 工作流：大模型、知识检索、条件分支、HTTP 请求、JS 代码、Agent、联网搜索、循环、人工确认、生图，
+ * 以及文字识别、语音识别、语音合成、生成视频、生成音乐、思维导图节点的定义
  *
  * 配置结构与后端节点配置校验（AiWorkflowRunGraphValidator）对齐，放在 data.config；
  * 条件节点的出边通过 edge.sourceHandle 区分：case:<分支编号> 或 default。
  * 节点类型及名称见 utils/constants 的 AiWorkflowNodeTypeEnum、AiWorkflowNodeTypeLabels；
  * 检索模式复用字典 ai1_knowledge_retrieval_mode
  */
-import { AiWorkflowNodeTypeEnum, AiWorkflowNodeTypeLabels } from '@/views/ai1/utils/constants'
+import {
+  AiMusicGenerateModeEnum,
+  AiVideoModeEnum,
+  AiVideoTypeEnum,
+  AiWorkflowNodeTypeEnum,
+  AiWorkflowNodeTypeLabels
+} from '@/views/ai1/utils/constants'
+import { getVideoInputRoles, VIDEO_ROLE_LABELS } from '@/views/ai1/utils/video'
 
 /** 条件节点默认出口的 sourceHandle */
 export const WORKFLOW_CONDITION_DEFAULT_HANDLE = 'default'
@@ -22,7 +30,21 @@ export const WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS: Record<string, string[]> = {
   [AiWorkflowNodeTypeEnum.HTTP]: ['statusCode', 'contentType', 'body'],
   [AiWorkflowNodeTypeEnum.AGENT]: ['text', 'usage.totalTokens'],
   [AiWorkflowNodeTypeEnum.SEARCH]: ['text', 'results', 'total'],
-  [AiWorkflowNodeTypeEnum.IMAGE]: ['url', 'urls', 'imageId', 'width', 'height']
+  [AiWorkflowNodeTypeEnum.IMAGE]: ['url', 'urls', 'imageId', 'width', 'height'],
+  [AiWorkflowNodeTypeEnum.OCR]: ['text', 'ocrId'],
+  [AiWorkflowNodeTypeEnum.ASR]: ['text', 'asrId'],
+  [AiWorkflowNodeTypeEnum.SPEECH]: ['url', 'speechId', 'format'],
+  [AiWorkflowNodeTypeEnum.VIDEO]: ['url', 'videoId', 'duration'],
+  [AiWorkflowNodeTypeEnum.MUSIC]: [
+    'url',
+    'urls',
+    'musicId',
+    'musicIds',
+    'title',
+    'coverUrl',
+    'duration'
+  ],
+  [AiWorkflowNodeTypeEnum.MINDMAP]: ['text', 'mindMapId', 'usage.totalTokens']
   // JS 代码：输出为 main 返回的对象，字段由代码决定，见 getWorkflowCodeOutputFields
   // 循环、人工确认：字段由配置决定，见 getWorkflowLoopOutputFields、getWorkflowConfirmOutputFields
 }
@@ -120,6 +142,85 @@ export interface WorkflowImageConfig {
   crefUrl?: string // MJ 角色参考
   srefUrl?: string // MJ 风格参考
   timeoutSeconds?: number // 1 ~ 600，默认 300；不重试
+}
+
+// ========== 文字识别、语音识别、语音合成、生成视频、生成音乐、思维导图 ==========
+
+/**
+ * 多媒体节点的超时秒数：默认值、上限，与后端 AiWorkflowRunGraphValidator 一致；都不重试（每次提交都会计费）
+ */
+export const WORKFLOW_MEDIA_TIMEOUTS: Record<string, { default: number; max: number }> = {
+  [AiWorkflowNodeTypeEnum.OCR]: { default: 120, max: 600 },
+  [AiWorkflowNodeTypeEnum.ASR]: { default: 120, max: 600 },
+  [AiWorkflowNodeTypeEnum.SPEECH]: { default: 300, max: 1800 },
+  [AiWorkflowNodeTypeEnum.VIDEO]: { default: 1800, max: 3600 },
+  [AiWorkflowNodeTypeEnum.MUSIC]: { default: 600, max: 1800 },
+  [AiWorkflowNodeTypeEnum.MINDMAP]: { default: 120, max: 300 }
+}
+
+/** 文字识别、语音识别：文件地址为 http(s) 地址或引用，运行时只接受 http(s) */
+export interface WorkflowFileRecognizeConfig {
+  modelId?: number // 文字识别（OCR）或语音识别（ASR）模型
+  fileUrl: string // 图片、音频地址，可以包含引用
+  timeoutSeconds?: number
+}
+
+/** 语音合成：参数名与语音创作页（AiSpeechGenerateReqVO）一致 */
+export interface WorkflowSpeechConfig {
+  modelId?: number // 语音模型
+  inputText: string // 朗读文本，可以包含引用
+  voice: string // 音色
+  format: string // 音频格式
+  speed?: number // 语速；模型不支持调节时不传
+  timeoutSeconds?: number
+}
+
+/** 生成视频：参数名与视频创作页（AiVideoGenerateReqVO）一致 */
+export interface WorkflowVideoConfig {
+  modelId?: number // 视频模型
+  type: number // 创作类型，见 AiVideoTypeEnum
+  mode?: string // 生成方式（视频生成），见 AiVideoModeEnum
+  prompt?: string // 提示词，可以包含引用
+  resolution?: string
+  ratio?: string
+  duration?: number
+  options?: Record<string, any> // 其它生成参数，只保留模型支持的
+  inputUrls?: Record<string, string[]> // 输入文件：角色 → 地址或引用，引用取到数组时展开
+  timeoutSeconds?: number
+}
+
+/** 生成音乐：参数名与音乐创作页（AiMusicGenerateReqVO）一致 */
+export interface WorkflowMusicConfig {
+  modelId?: number // 音乐模型（Suno）
+  generateMode: number // 1 灵感模式、2 自定义模式，见 AiMusicGenerateModeEnum
+  prompt?: string // 歌曲描述（灵感模式），可以包含引用
+  lyric?: string // 歌词（自定义模式），可以包含引用
+  tags?: string // 音乐风格，可以包含引用
+  title?: string // 歌曲名称（自定义模式），可以包含引用
+  makeInstrumental?: boolean // 是否纯音乐
+  timeoutSeconds?: number
+}
+
+/** 思维导图：复用思维导图创作，提示词可以包含引用 */
+export interface WorkflowMindMapConfig {
+  modelId?: number // 对话模型
+  prompt: string
+  timeoutSeconds?: number
+}
+
+/** 是否为 http(s) 地址或包含引用：文件地址的保存前校验，引用的实际值在运行时校验 */
+const isUrlOrReference = (value?: string) =>
+  /^https?:\/\//i.test(value?.trim() || '') || (value || '').includes('{{')
+
+/** 生成视频：当前创作类型、生成方式必须提供的输入文件角色 */
+const getRequiredVideoInputRoles = (type: number, mode?: string): string[] => {
+  if (type !== AiVideoTypeEnum.GENERATE) {
+    return getVideoInputRoles(type, mode)
+  }
+  if (mode === AiVideoModeEnum.IMAGE || mode === AiVideoModeEnum.FIRST_LAST) {
+    return getVideoInputRoles(type, mode)
+  }
+  return []
 }
 
 /** HTTP 请求方法，与后端 AiWorkflowGraphParser.HTTP_METHODS 一致 */
@@ -302,6 +403,33 @@ export const createWorkflowNodeConfig = (type: string): Record<string, any> => {
   if (type === AiWorkflowNodeTypeEnum.IMAGE) {
     return { modelId: undefined, prompt: '', referenceImageUrls: [] }
   }
+  if (type === AiWorkflowNodeTypeEnum.OCR || type === AiWorkflowNodeTypeEnum.ASR) {
+    return { modelId: undefined, fileUrl: '' }
+  }
+  if (type === AiWorkflowNodeTypeEnum.SPEECH) {
+    return { modelId: undefined, inputText: '', voice: '', format: '' }
+  }
+  if (type === AiWorkflowNodeTypeEnum.VIDEO) {
+    return {
+      modelId: undefined,
+      type: AiVideoTypeEnum.GENERATE,
+      mode: AiVideoModeEnum.TEXT,
+      prompt: '',
+      options: {},
+      inputUrls: {}
+    }
+  }
+  if (type === AiWorkflowNodeTypeEnum.MUSIC) {
+    return {
+      modelId: undefined,
+      generateMode: AiMusicGenerateModeEnum.INSPIRATION,
+      prompt: '',
+      makeInstrumental: false
+    }
+  }
+  if (type === AiWorkflowNodeTypeEnum.MINDMAP) {
+    return { modelId: undefined, prompt: '' }
+  }
   return {}
 }
 
@@ -391,7 +519,46 @@ export const summarizeWorkflowExtraNode = (
     const model = names?.models?.get(config.modelId) || `模型 #${config.modelId}`
     return `${model}：${config.prompt || '未填写提示词'}`
   }
+  const mediaSummary = summarizeWorkflowMediaNode(type, config)
+  if (mediaSummary !== undefined) {
+    if (!config.modelId) {
+      return '未选择模型'
+    }
+    const model = names?.models?.get(config.modelId) || `模型 #${config.modelId}`
+    return `${model}：${mediaSummary}`
+  }
   return ''
+}
+
+/** 多媒体节点的配置摘要（不含模型）；不是多媒体节点时为 undefined */
+const summarizeWorkflowMediaNode = (
+  type: string,
+  config: Record<string, any>
+): string | undefined => {
+  if (type === AiWorkflowNodeTypeEnum.OCR || type === AiWorkflowNodeTypeEnum.ASR) {
+    return config.fileUrl || '未填写文件地址'
+  }
+  if (type === AiWorkflowNodeTypeEnum.SPEECH) {
+    return config.inputText || '未填写朗读文本'
+  }
+  if (type === AiWorkflowNodeTypeEnum.VIDEO) {
+    if (config.type === AiVideoTypeEnum.AVATAR) {
+      return '数字人口播'
+    }
+    if (config.type === AiVideoTypeEnum.MOTION) {
+      return '动作模仿'
+    }
+    return config.prompt || '未填写提示词'
+  }
+  if (type === AiWorkflowNodeTypeEnum.MUSIC) {
+    return config.generateMode === AiMusicGenerateModeEnum.CUSTOM
+      ? config.title || '未填写歌曲名称'
+      : config.prompt || '未填写歌曲描述'
+  }
+  if (type === AiWorkflowNodeTypeEnum.MINDMAP) {
+    return config.prompt || '未填写主题'
+  }
+  return undefined
 }
 
 /** 节点名称：优先 data.name，否则用类型名称 */
@@ -502,6 +669,69 @@ export const validateWorkflowExtraNode = (node: {
     }
     if (!config.prompt?.trim()) {
       return `生图节点(${node.id})的提示词不能为空`
+    }
+  } else if (WORKFLOW_MEDIA_TIMEOUTS[node.type]) {
+    return validateWorkflowMediaNode(node.id, node.type, config)
+  }
+  return undefined
+}
+
+/** 多媒体节点的保存前校验：只校验必填，参数取值由后端按创作页的请求、模型校验 */
+const validateWorkflowMediaNode = (
+  id: string,
+  type: string,
+  config: Record<string, any>
+): string | undefined => {
+  const label = `${AiWorkflowNodeTypeLabels[type]}节点(${id})`
+  if (!config.modelId) {
+    return `${label}未选择模型`
+  }
+  if (type === AiWorkflowNodeTypeEnum.OCR || type === AiWorkflowNodeTypeEnum.ASR) {
+    if (!config.fileUrl?.trim()) {
+      return `${label}的文件地址不能为空`
+    }
+    if (!isUrlOrReference(config.fileUrl)) {
+      return `${label}的文件地址必须以 http:// 或 https:// 开头，或使用引用`
+    }
+  } else if (type === AiWorkflowNodeTypeEnum.SPEECH) {
+    if (!config.inputText?.trim()) {
+      return `${label}的朗读文本不能为空`
+    }
+    if (!config.voice?.trim()) {
+      return `${label}的音色不能为空`
+    }
+    if (!config.format) {
+      return `${label}的音频格式不能为空`
+    }
+  } else if (type === AiWorkflowNodeTypeEnum.VIDEO) {
+    const videoType = config.type ?? AiVideoTypeEnum.GENERATE
+    if (
+      videoType === AiVideoTypeEnum.GENERATE &&
+      (config.mode || AiVideoModeEnum.TEXT) === AiVideoModeEnum.TEXT &&
+      !config.prompt?.trim()
+    ) {
+      return `${label}的提示词不能为空`
+    }
+    for (const role of getRequiredVideoInputRoles(videoType, config.mode)) {
+      const urls: string[] = config.inputUrls?.[role] || []
+      if (!urls.some((url) => url?.trim())) {
+        return `${label}的${VIDEO_ROLE_LABELS[role] || role}不能为空`
+      }
+    }
+  } else if (type === AiWorkflowNodeTypeEnum.MUSIC) {
+    if (config.generateMode === AiMusicGenerateModeEnum.CUSTOM) {
+      if (!config.title?.trim()) {
+        return `${label}的歌曲名称不能为空`
+      }
+      if (!config.makeInstrumental && !config.lyric?.trim()) {
+        return `${label}的歌词不能为空`
+      }
+    } else if (!config.prompt?.trim()) {
+      return `${label}的歌曲描述不能为空`
+    }
+  } else if (type === AiWorkflowNodeTypeEnum.MINDMAP) {
+    if (!config.prompt?.trim()) {
+      return `${label}的主题不能为空`
     }
   }
   return undefined

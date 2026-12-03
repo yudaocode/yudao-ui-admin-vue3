@@ -1,5 +1,4 @@
 <!-- AI 工作流：Vue Flow 图编辑器。节点配置保存在 data.config，条件节点的出边用 sourceHandle 区分分支 -->
-<!-- TODO @AI：这个组件，需要进一步拆分下，从而更好维护么？就是搞成一个 components 一样？专门是 workflow 的设计器；然后相关的东西，都挪过来；就有点像 bpm 里的 simple 和 model 设计器；（当然，不用放到根目录的 components）里哈，而是作为 workflow 的 components 一样； -->
 <template>
   <div class="flex h-full w-full">
     <!-- 节点面板：点击添加到画布；开始、结束节点固定各一个，由画布展示 -->
@@ -104,46 +103,24 @@
             clearable
           />
 
-          <!-- 开始节点：输入参数 -->
-          <template v-if="selectedNode.type === AiWorkflowNodeTypeEnum.START">
-            <div class="mb-8px text-13px text-[var(--el-text-color-secondary)]">
-              输入参数，引用方式：<code v-pre>{{ start.参数名 }}</code
-              >；参数名只能包含字母、数字、下划线、中划线
-            </div>
-            <div
-              v-for="(item, index) in selectedNode.data.config.parameters"
-              :key="index"
-              class="mb-8px flex items-center gap-8px"
-            >
-              <el-input v-model="item.name" placeholder="参数名" />
-              <el-checkbox v-model="item.required">必填</el-checkbox>
-              <el-button
-                link
-                type="danger"
-                @click="selectedNode.data.config.parameters.splice(index, 1)"
-              >
-                <Icon icon="ep:delete" />
-              </el-button>
-            </div>
-            <el-button plain @click="addConfigItem('parameters', { name: '', required: false })">
-              添加参数
-            </el-button>
-          </template>
-
-          <!-- 内容模板节点：模板内容 -->
-          <template v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.TEMPLATE">
-            <div class="mb-8px text-13px text-[var(--el-text-color-secondary)]">
-              模板内容，输出字段为 output
-            </div>
-            <el-input
-              v-model="selectedNode.data.config.template"
-              type="textarea"
-              :rows="8"
-              placeholder="例如：你好，{{start.name}}"
-            />
-            <NodeReferenceTags :references="references" @insert="handleInsertReference" />
-          </template>
-
+          <!-- 开始、内容模板、结束 -->
+          <StartNodeForm
+            v-if="selectedNode.type === AiWorkflowNodeTypeEnum.START"
+            :key="`start-${selectedNode.id}`"
+            v-model:config="selectedNode.data.config"
+          />
+          <TemplateNodeForm
+            v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.TEMPLATE"
+            :key="`template-${selectedNode.id}`"
+            v-model:config="selectedNode.data.config"
+            :references="references"
+          />
+          <EndNodeForm
+            v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.END"
+            :key="`end-${selectedNode.id}`"
+            v-model:config="selectedNode.data.config"
+            :references="references"
+          />
           <!-- 大模型、知识检索、条件分支 -->
           <LlmNodeForm
             v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.LLM"
@@ -208,42 +185,47 @@
             v-model:config="selectedNode.data.config"
             :references="references"
           />
+          <!-- 文字识别、语音识别、语音合成、生成视频、生成音乐、思维导图 -->
+          <FileRecognizeNodeForm
+            v-else-if="
+              selectedNode.type === AiWorkflowNodeTypeEnum.OCR ||
+              selectedNode.type === AiWorkflowNodeTypeEnum.ASR
+            "
+            :key="`${selectedNode.type}-${selectedNode.id}`"
+            v-model:config="selectedNode.data.config"
+            :type="selectedNode.type"
+            :references="references"
+          />
+          <SpeechNodeForm
+            v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.SPEECH"
+            :key="`speech-${selectedNode.id}`"
+            v-model:config="selectedNode.data.config"
+            :references="references"
+          />
+          <VideoNodeForm
+            v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.VIDEO"
+            :key="`video-${selectedNode.id}`"
+            v-model:config="selectedNode.data.config"
+            :references="references"
+          />
+          <MusicNodeForm
+            v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.MUSIC"
+            :key="`music-${selectedNode.id}`"
+            v-model:config="selectedNode.data.config"
+            :references="references"
+          />
+          <MindMapNodeForm
+            v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.MINDMAP"
+            :key="`mindmap-${selectedNode.id}`"
+            v-model:config="selectedNode.data.config"
+            :references="references"
+          />
           <div
             v-if="selectedNode.parentNode"
             class="mt-12px text-12px text-[var(--el-text-color-secondary)]"
           >
             位于循环 {{ selectedNode.parentNode }} 内：只能与同一循环内的节点连线
           </div>
-
-          <!-- 结束节点：工作流输出 -->
-          <template v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.END">
-            <div class="mb-8px text-13px text-[var(--el-text-color-secondary)]">
-              工作流输出，值可引用前序节点
-            </div>
-            <div
-              v-for="(item, index) in selectedNode.data.config.outputs"
-              :key="index"
-              class="mb-8px flex items-center gap-8px"
-            >
-              <el-input v-model="item.name" class="w-100px!" placeholder="名称" />
-              <el-input
-                v-model="item.value"
-                placeholder="值"
-                @focus="focusedOutputIndex = Number(index)"
-              />
-              <el-button
-                link
-                type="danger"
-                @click="selectedNode.data.config.outputs.splice(index, 1)"
-              >
-                <Icon icon="ep:delete" />
-              </el-button>
-            </div>
-            <el-button plain @click="addConfigItem('outputs', { name: '', value: '' })">
-              添加输出
-            </el-button>
-            <NodeReferenceTags :references="references" @insert="handleInsertReference" />
-          </template>
 
           <div
             v-if="selectedNode.type !== AiWorkflowNodeTypeEnum.START && references.length === 0"
@@ -320,8 +302,15 @@ import SearchNodeForm from '../node/SearchNodeForm.vue'
 import LoopNodeForm from '../node/LoopNodeForm.vue'
 import ConfirmNodeForm from '../node/ConfirmNodeForm.vue'
 import ImageNodeForm from '../node/ImageNodeForm.vue'
+import FileRecognizeNodeForm from '../node/FileRecognizeNodeForm.vue'
+import SpeechNodeForm from '../node/SpeechNodeForm.vue'
+import VideoNodeForm from '../node/VideoNodeForm.vue'
+import MusicNodeForm from '../node/MusicNodeForm.vue'
+import MindMapNodeForm from '../node/MindMapNodeForm.vue'
+import StartNodeForm from '../node/StartNodeForm.vue'
+import TemplateNodeForm from '../node/TemplateNodeForm.vue'
+import EndNodeForm from '../node/EndNodeForm.vue'
 import LoopNodeCard from '../node/LoopNodeCard.vue'
-import NodeReferenceTags from '../node/NodeReferenceTags.vue'
 
 /** AI 工作流：Vue Flow 图编辑器 */
 defineOptions({ name: 'AiWorkflowGraphEditor' })
@@ -344,6 +333,12 @@ const NODE_TYPES = [
   AiWorkflowNodeTypeEnum.SEARCH,
   AiWorkflowNodeTypeEnum.CONFIRM,
   AiWorkflowNodeTypeEnum.IMAGE,
+  AiWorkflowNodeTypeEnum.OCR,
+  AiWorkflowNodeTypeEnum.ASR,
+  AiWorkflowNodeTypeEnum.SPEECH,
+  AiWorkflowNodeTypeEnum.VIDEO,
+  AiWorkflowNodeTypeEnum.MUSIC,
+  AiWorkflowNodeTypeEnum.MINDMAP,
   AiWorkflowNodeTypeEnum.END
 ]
 /** 可添加、删除的节点，按此顺序列在节点面板；开始、结束节点固定各一个 */
@@ -355,6 +350,12 @@ const ADDABLE_NODE_TYPES = [
   AiWorkflowNodeTypeEnum.AGENT,
   AiWorkflowNodeTypeEnum.SEARCH,
   AiWorkflowNodeTypeEnum.IMAGE,
+  AiWorkflowNodeTypeEnum.VIDEO,
+  AiWorkflowNodeTypeEnum.MUSIC,
+  AiWorkflowNodeTypeEnum.SPEECH,
+  AiWorkflowNodeTypeEnum.ASR,
+  AiWorkflowNodeTypeEnum.OCR,
+  AiWorkflowNodeTypeEnum.MINDMAP,
   AiWorkflowNodeTypeEnum.LOOP,
   AiWorkflowNodeTypeEnum.CONFIRM,
   AiWorkflowNodeTypeEnum.HTTP,
@@ -408,21 +409,33 @@ const initialGraph = buildInitialGraph() // 只在创建时读取一次，之后
 const selectedId = ref<string>() // 选中的节点编号，右侧面板编辑该节点
 /** 选中的节点；已删除时为空 */
 const selectedNode = computed(() => (selectedId.value ? findNode(selectedId.value) : undefined))
-const focusedOutputIndex = ref(0) // 结束节点最近编辑的输出下标，点击变量时追加到该输出
+
+/** 节点卡片摘要中需要模型名称的模型类型：对话（大模型、思维导图）、图片及多媒体节点 */
+const SUMMARY_MODEL_TYPES = [
+  AiModelTypeEnum.CHAT,
+  AiModelTypeEnum.IMAGE,
+  AiModelTypeEnum.VOICE,
+  AiModelTypeEnum.VIDEO,
+  AiModelTypeEnum.MUSIC,
+  AiModelTypeEnum.OCR,
+  AiModelTypeEnum.ASR
+]
 
 /** 模型、知识库、Agent 名称，用于节点卡片摘要 */
 const modelNames = ref(new Map<number, string>())
 const knowledgeNames = ref(new Map<number, string>())
 const agentNames = ref(new Map<number, string>())
 onMounted(async () => {
-  const [models, imageModels, knowledges, agents] = await Promise.all([
-    ModelApi.getModelSimpleList(AiModelTypeEnum.CHAT).catch(() => []),
-    ModelApi.getModelSimpleList(AiModelTypeEnum.IMAGE).catch(() => []),
+  // TODO @AI：一些 agent select 会更好噢？看看优化下？
+  const [modelLists, knowledges, agents] = await Promise.all([
+    Promise.all(
+      SUMMARY_MODEL_TYPES.map((type) => ModelApi.getModelSimpleList(type).catch(() => []))
+    ),
     KnowledgeApi.getKnowledgeSimpleList().catch(() => []),
     AgentApi.getAgentSimpleList().catch(() => [])
   ])
   modelNames.value = new Map<number, string>(
-    [...(models as any[]), ...(imageModels as any[])].map((item) => [item.id, item.name])
+    (modelLists as any[][]).flat().map((item) => [item.id, item.name])
   )
   knowledgeNames.value = new Map<number, string>(
     (knowledges as any[]).map((item) => [item.id, item.name])
@@ -430,13 +443,19 @@ onMounted(async () => {
   agentNames.value = new Map<number, string>((agents as any[]).map((item) => [item.id, item.name]))
 })
 
-/** 节点卡片摘要：大模型、知识检索、Agent、生图节点显示模型、知识库、Agent 名称，其它节点按配置生成 */
+/** 节点卡片摘要：选择了模型、知识库、Agent 的节点显示其名称，其它节点按配置生成 */
 const summaryOf = (type: string, config: Record<string, any>) =>
   [
     AiWorkflowNodeTypeEnum.LLM,
     AiWorkflowNodeTypeEnum.KNOWLEDGE,
     AiWorkflowNodeTypeEnum.AGENT,
-    AiWorkflowNodeTypeEnum.IMAGE
+    AiWorkflowNodeTypeEnum.IMAGE,
+    AiWorkflowNodeTypeEnum.OCR,
+    AiWorkflowNodeTypeEnum.ASR,
+    AiWorkflowNodeTypeEnum.SPEECH,
+    AiWorkflowNodeTypeEnum.VIDEO,
+    AiWorkflowNodeTypeEnum.MUSIC,
+    AiWorkflowNodeTypeEnum.MINDMAP
   ].includes(type)
     ? summarizeWorkflowExtraNode(type, config, {
         models: modelNames.value,
@@ -635,32 +654,6 @@ const handleRemoveHandle = (handleId: string) => {
       .filter((edge) => edge.source === nodeId && edge.sourceHandle === handleId)
       .map((edge) => edge.id)
   )
-}
-
-/** 添加开始节点参数或结束节点输出 */
-const addConfigItem = (key: 'parameters' | 'outputs', item: Record<string, any>) => {
-  const config = selectedNode.value?.data.config
-  if (!config) {
-    return
-  }
-  if (!Array.isArray(config[key])) {
-    config[key] = []
-  }
-  config[key].push(item)
-}
-
-/** 点击变量：模板节点追加到模板末尾；结束节点追加到最近编辑的输出值 */
-const handleInsertReference = (reference: string) => {
-  const node = selectedNode.value
-  if (node?.type === AiWorkflowNodeTypeEnum.TEMPLATE) {
-    node.data.config.template = (node.data.config.template || '') + reference
-  } else if (node?.type === AiWorkflowNodeTypeEnum.END) {
-    const outputs = node.data.config.outputs || []
-    const output = outputs[focusedOutputIndex.value] || outputs[0]
-    if (output) {
-      output.value = (output.value || '') + reference
-    }
-  }
 }
 
 /** 导出节点配置：开始节点的参数名去掉首尾空格，与运行时填写、后端校验的参数名一致 */

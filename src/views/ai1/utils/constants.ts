@@ -1065,6 +1065,12 @@ export const AiWorkflowNodeTypeEnum = {
   LOOP: 'loop', // 循环
   CONFIRM: 'confirm', // 人工确认
   IMAGE: 'image', // 生图
+  OCR: 'ocr', // 文字识别
+  ASR: 'asr', // 语音识别
+  SPEECH: 'speech', // 语音合成
+  VIDEO: 'video', // 生成视频
+  MUSIC: 'music', // 生成音乐
+  MINDMAP: 'mindmap', // 思维导图
   END: 'end' // 结束
 }
 
@@ -1082,6 +1088,12 @@ export const AiWorkflowNodeTypeLabels: Record<string, string> = {
   [AiWorkflowNodeTypeEnum.LOOP]: '循环',
   [AiWorkflowNodeTypeEnum.CONFIRM]: '人工确认',
   [AiWorkflowNodeTypeEnum.IMAGE]: '生图',
+  [AiWorkflowNodeTypeEnum.OCR]: '文字识别',
+  [AiWorkflowNodeTypeEnum.ASR]: '语音识别',
+  [AiWorkflowNodeTypeEnum.SPEECH]: '语音合成',
+  [AiWorkflowNodeTypeEnum.VIDEO]: '生成视频',
+  [AiWorkflowNodeTypeEnum.MUSIC]: '生成音乐',
+  [AiWorkflowNodeTypeEnum.MINDMAP]: '思维导图',
   [AiWorkflowNodeTypeEnum.END]: '结束'
 }
 

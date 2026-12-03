@@ -110,15 +110,34 @@
               <div class="mb-4px mt-8px text-12px text-[var(--el-text-color-secondary)]">
                 节点输出
               </div>
-              <!-- 生图：预览图片 -->
+              <!-- 生图：预览图片；语音合成、生成音乐：播放音频；生成视频：播放视频 -->
               <el-image
-                v-if="getImageUrl(nodeDetails[row.rowKey]?.outputs)"
+                v-if="
+                  row.nodeType === AiWorkflowNodeTypeEnum.IMAGE &&
+                  getImageUrl(nodeDetails[row.rowKey]?.outputs)
+                "
                 class="mb-8px h-160px max-w-full rounded-4px"
                 fit="contain"
                 :src="getImageUrl(nodeDetails[row.rowKey]?.outputs)"
                 :preview-src-list="[getImageUrl(nodeDetails[row.rowKey]?.outputs)!]"
                 preview-teleported
               />
+              <template v-else-if="getMediaUrl(nodeDetails[row.rowKey]?.outputs)">
+                <audio
+                  v-if="AUDIO_NODE_TYPES.includes(row.nodeType)"
+                  class="mb-8px block h-36px w-full max-w-320px"
+                  controls
+                  preload="none"
+                  :src="getMediaUrl(nodeDetails[row.rowKey]?.outputs)"
+                ></audio>
+                <video
+                  v-else-if="row.nodeType === AiWorkflowNodeTypeEnum.VIDEO"
+                  class="mb-8px block h-160px max-w-full rounded-4px bg-black"
+                  controls
+                  preload="metadata"
+                  :src="getMediaUrl(nodeDetails[row.rowKey]?.outputs)"
+                ></video>
+              </template>
               <pre :class="JSON_CLASS">{{
                 formatWorkflowJson(nodeDetails[row.rowKey]?.outputs)
               }}</pre>
@@ -182,6 +201,7 @@ import {
 import { DICT_TYPE, getDictObj } from '@/utils/dict'
 import {
   AiWorkflowNodeRunStatusEnum,
+  AiWorkflowNodeTypeEnum,
   isAiWorkflowRunning,
   isAiWorkflowWaiting
 } from '@/views/ai1/utils/constants'
@@ -247,9 +267,16 @@ const active = computed(() => running.value || waiting.value) // 未结束：未
 /** 行编号：节点编号#轮次，循环外的轮次为 -1 */
 const toRowKey = (nodeKey: string, iterationIndex?: number) => `${nodeKey}#${iterationIndex ?? -1}`
 
+/** 输出音频的节点类型：语音合成、生成音乐 */
+const AUDIO_NODE_TYPES: string[] = [AiWorkflowNodeTypeEnum.SPEECH, AiWorkflowNodeTypeEnum.MUSIC]
+
 /** 生图节点输出中的图片地址 */
 const getImageUrl = (outputs?: Record<string, unknown> | null) =>
   typeof outputs?.url === 'string' && outputs.url ? outputs.url : undefined
+
+/** 语音合成、生成音乐、生成视频节点输出中的文件地址：只播放 http(s) 地址 */
+const getMediaUrl = (outputs?: Record<string, unknown> | null) =>
+  typeof outputs?.url === 'string' && /^https?:\/\//i.test(outputs.url) ? outputs.url : undefined
 
 /** 节点运行状态的字典项 */
 const getNodeStatusDict = (status: number) =>

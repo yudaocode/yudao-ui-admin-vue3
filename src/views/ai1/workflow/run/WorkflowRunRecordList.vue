@@ -145,6 +145,7 @@ const open = (workflowId?: number, name?: string) => {
   queryParams.startTime = []
   queryParams.pageNo = 1
   list.value = []
+  total.value = 0
   visible.value = true
   getList()
 }
@@ -155,16 +156,19 @@ const openDetail = (id: number) => {
   detailVisible.value = true
 }
 
-/** 停止运行：确认后停止并刷新列表 */
+/** 停止运行：确认后停止并刷新列表；停止失败（例如已经结束）时也刷新，展示最新状态 */
 const handleStop = async (id: number) => {
   try {
     await message.confirm('确认停止本次运行？已发出的模型请求不会撤回。')
   } catch {
     return
   }
-  await WorkflowRunApi.stopWorkflowRun(id)
-  message.success('已停止')
-  await getList()
+  try {
+    await WorkflowRunApi.stopWorkflowRun(id)
+    message.success('已停止')
+  } finally {
+    await getList()
+  }
 }
 
 defineExpose({ open })
