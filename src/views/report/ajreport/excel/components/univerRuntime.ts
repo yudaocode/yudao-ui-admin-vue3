@@ -30,9 +30,9 @@ export type UniverEntryName =
 
 /** 前端按这些接口版本调用各入口；清单里入口的 api 不一致时拒绝加载，提示更换资源包 */
 export const UNIVER_RUNTIME_API: Record<UniverEntryName, number> = {
-  sheets: 2,
+  sheets: 3,
   docs: 1,
-  'sheets-workbench': 1,
+  'sheets-workbench': 2,
   'docs-workbench': 1,
   pdf: 1,
   'pdf-workbench': 1
@@ -102,8 +102,12 @@ export interface UniverMountOptions {
   ) => UniverChartInstance | void
   onSelection?: (cell: UniverCellInfo) => void
   onDrop?: (cell: { row: number; column: number; sheetId: string }) => void
-  /** 快照合同：'aj' 时单元格属性只写顶层 expand、group、hideIf、auto，不写 yudaoMeta */
-  snapshotContract?: 'default' | 'aj'
+  /** 单元格属性的写法：'flat' 只写顶层 expand、group、hideIf、auto，不写 yudaoMeta；默认 'nested' */
+  cellMetaLayout?: 'nested' | 'flat'
+  /** 绑定、拖入字段生成的占位符：'hash' 为 #{数据集.字段}；默认 'dollar' */
+  placeholderSyntax?: 'dollar' | 'hash'
+  /** 没设 expand 的普通占位符默认的扩展方向与角标：'v' 纵向；默认 'none' */
+  implicitExpand?: 'none' | 'v'
   /** 图表的浮动组件键，与存量快照、后端 AjUniverSnapshotUtil 一致 */
   chartComponentKey?: string
   /** 挂载前处理快照（在副本上改，返回要挂载的快照） */

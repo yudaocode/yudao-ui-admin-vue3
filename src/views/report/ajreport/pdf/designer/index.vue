@@ -6,7 +6,7 @@
  * PDF 没有经典设计器：资源地址未配置、清单读不到、不是通用资源包或 pdf-workbench 入口接口版本不一致时提示原因。
  * 预览由服务端按库里保存的内容填数后返回快照，并同次生成 PDF（pdfData，base64，只在预览响应里、不持久化）；导出 PDF 在查看器里完成；
  * 导入 PDF 只转换不保存（底图去掉活动内容），服务端返回去掉内容的 warnings。
- * PDF 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 没有）。
+ * PDF 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 报表同样如此）。
  !-->
 <template>
   <div
@@ -199,7 +199,7 @@ const runtimeVersion = ref('')
 let runtime: UniverPdfRuntime | null = null
 let handle: AjPdfHandle | null = null
 let mountElement: HTMLElement | null = null
-let mountSeq = 0 // 每次挂载递增：晚到的挂载结果直接销毁（离开页面）
+let mountAbort: AbortController | null = null // 进行中的挂载：开始新的挂载、离开页面时中止，晚到的挂载结果直接销毁（离开页面）
 let unmounted = false
 let releaseStyle: (() => void) | null = null // 移除工作台样式；离开页面时调用
 
@@ -311,7 +311,8 @@ const destroyHandle = () => {
 
 /** 挂载工作台；返回是否成功 */
 const mountWorkbench = async (snapshot: AjPdfSnapshot | null) => {
-  const seq = ++mountSeq
+  mountAbort?.abort()
+  const signal = (mountAbort = new AbortController()).signal
   destroyHandle()
   mounting.value = true
   errorMessage.value = ''
@@ -325,7 +326,7 @@ const mountWorkbench = async (snapshot: AjPdfSnapshot | null) => {
     }
     runtime = await loadUniverPdfWorkbench()
     runtimeVersion.value = runtime.RUNTIME.version
-    if (seq !== mountSeq || unmounted || !containerRef.value) return false
+    if (signal.aborted || unmounted || !containerRef.value) return false
     // 2. 挂到新的子节点上；创建失败时移除节点
     const element = document.createElement('div')
     element.style.cssText = 'width:100%;height:100%'
@@ -352,7 +353,7 @@ const mountWorkbench = async (snapshot: AjPdfSnapshot | null) => {
       throw error
     }
     // 3. 创建期间已离开页面或又开始了新的挂载：直接销毁
-    if (seq !== mountSeq || unmounted) {
+    if (signal.aborted || unmounted) {
       created.dispose()
       element.remove()
       return false
@@ -365,7 +366,7 @@ const mountWorkbench = async (snapshot: AjPdfSnapshot | null) => {
     console.error(error)
     return false
   } finally {
-    if (seq === mountSeq) mounting.value = false
+    if (!signal.aborted) mounting.value = false
   }
 }
 
@@ -546,9 +547,16 @@ const uploadPdf = async (evt: Event) => {
       message.success(`已导入（${via}），点保存才写库`)
     }
   } catch (error: any) {
-    // 接口错误宿主已提示；浏览器解析等本地错误在此提示，不自动改用另一种方式
+    // 接口错误宿主已提示；浏览器解析等本地错误在此提示，不自动改用另一种方式。
+    // 页面带旋转、裁剪（PDF_PAGE_UNSUPPORTED）时服务端同样拒绝，不建议改用服务端处理
     if (error instanceof Error && !(error as any).isAxiosError) {
-      const tip = mode === IO_MODE.BROWSER ? '；可以改用服务端处理再试' : ''
+      let tip = ''
+      if (mode === IO_MODE.BROWSER) {
+        tip =
+          (error as any).code === 'PDF_PAGE_UNSUPPORTED'
+            ? '；服务端处理同样不支持，请先把 PDF 转正、去掉裁剪后再导入'
+            : '；可以改用服务端处理再试'
+      }
       message.error(`导入失败：${error.message}${tip}`)
     }
   } finally {
@@ -671,7 +679,7 @@ onMounted(async () => {
 // 离开页面：销毁工作台实例、移除挂载节点与工作台样式；还在进行的挂载完成后直接销毁
 onBeforeUnmount(() => {
   unmounted = true
-  mountSeq++
+  mountAbort?.abort()
   destroyHandle()
   releaseStyle?.()
   releaseStyle = null

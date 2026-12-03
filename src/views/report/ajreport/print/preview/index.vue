@@ -216,12 +216,16 @@ const loadDataSet = async (id: number) => {
   }
 }
 
-/** 按模板关联的数据集取数：数据集只由服务端按模板确定，这里只传查询条件 */
+/**
+ * 按模板关联的数据集取数：数据集只由服务端按模板确定，这里只传查询条件；
+ * 带上打开时的版本号，模板在别处被修改（如改绑数据集）后服务端拒绝，提示重新打开，不按旧版式取新数据
+ */
 const fetchDataSetData = async () => {
   const setCode = template.value!.setCode!
   const values = Object.fromEntries(dataSetParams.value.map((param) => [param.name, param.value]))
   const rows = await PrintApi.getPrintData({
     id: template.value!.id!,
+    version: template.value!.version ?? 0,
     setParam: JSON.stringify({ [setCode]: values })
   })
   return buildPrintDataSetData(rows, dataSetMode.value)

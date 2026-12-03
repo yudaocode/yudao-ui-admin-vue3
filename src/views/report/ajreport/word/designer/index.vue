@@ -6,7 +6,7 @@
  * 默认用通用资源包 docs-workbench 入口的 yudao-univer 工作台（WorkbenchDesigner.vue）；地址带 designer=classic 时用本页面
  * （经典设计器，同一资源包的经典入口），两者保存的内容相同。
  * 预览由服务端按库里保存的内容填数后返回文档快照，导出 docx、打印 PDF 同样在查看器里完成；导入 docx 只转换不保存，返回不保留元素的 warnings。
- * Word 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 没有）。
+ * Word 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 报表同样如此）。
  !-->
 <template>
   <WorkbenchDesigner v-if="designerMode === 'workbench'" />

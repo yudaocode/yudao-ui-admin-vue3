@@ -348,7 +348,8 @@ const tryVisible = ref(false)
 const tryLoading = ref(false)
 const tryParams = ref<{ name: string; value: string; description?: string; required?: boolean }[]>([])
 const tryRows = ref<Record<string, any>[] | null>(null) // 试查结果；null 为还没试查
-let dataSetSeq = 0 // 切换数据集时丢弃上一次还没返回的请求
+// 当前数据集的请求（字段与参数、试查）：切换数据集时中止，上一次还没返回的请求返回后丢弃
+let dataSetAbort = new AbortController()
 
 /** 已保存、但不在可选列表里的关联（停用或不可选）：不重新选择就保留，保存时原样带回 */
 const unavailableSetCode = computed(() => {
@@ -379,10 +380,12 @@ const loadDataSetOptions = async () => {
  * 加载数据集的字段与参数：已保存的关联按模板读取（停用的也能读到），新选择按编码读取；失败时为空，不影响保存
  */
 const loadDataSetMeta = async () => {
-  const seq = ++dataSetSeq
+  dataSetAbort.abort()
+  dataSetAbort = new AbortController()
+  const signal = dataSetAbort.signal
   dataSetMeta.value = null
   tryRows.value = null
-  // 清空选择时立即结束加载：上一次请求的 finally 因序号过期不会复位
+  // 清空选择时立即结束加载：上一次请求已中止，它的 finally 不会复位
   if (!setCode.value) {
     dataSetLoading.value = false
     return
@@ -392,11 +395,11 @@ const loadDataSetMeta = async () => {
     const result = isSavedDataSet.value
       ? await PrintApi.getPrintDataSet(template.value!.id!)
       : await DataSetApi.getDataSetByCode(setCode.value)
-    if (seq === dataSetSeq) dataSetMeta.value = result || null
+    if (!signal.aborted) dataSetMeta.value = result || null
   } catch {
     // 接口错误宿主已提示
   } finally {
-    if (seq === dataSetSeq) dataSetLoading.value = false
+    if (!signal.aborted) dataSetLoading.value = false
   }
 }
 
@@ -449,13 +452,15 @@ const tryColumns = computed(() => {
 const handleTry = async () => {
   if (!setCode.value || tryLoading.value) return
   const values = Object.fromEntries(tryParams.value.map((param) => [param.name, param.value]))
-  const seq = dataSetSeq
+  const signal = dataSetAbort.signal
   tryLoading.value = true
   try {
     let rows: Record<string, any>[]
     if (isSavedDataSet.value) {
+      // 带上本页已知的版本号（打开或上次保存的）：模板在别处被修改后服务端拒绝，提示重新打开
       rows = await PrintApi.getPrintData({
         id: template.value!.id!,
+        version: version.value,
         setParam: JSON.stringify({ [setCode.value]: values })
       })
     } else {
@@ -482,7 +487,7 @@ const handleTry = async () => {
       })
       rows = result?.list || []
     }
-    if (seq === dataSetSeq) tryRows.value = rows || []
+    if (!signal.aborted) tryRows.value = rows || []
   } finally {
     tryLoading.value = false
   }
@@ -584,12 +589,12 @@ const refreshState = () => {
   history.value = designer.historyState()
 }
 
-/** 编辑序号：画布每次变化加一；保存成功时只有序号未变（保存期间没有新修改）才清除未保存标记 */
-let editSeq = 0
+/** 保存期间又有修改：保存开始时复位，保存中画布变化时置上；保存成功时没有新修改才清除未保存标记 */
+let editedWhileSaving = false
 
 /** 标记未保存 */
 const markDirty = () => {
-  editSeq++
+  if (saving.value) editedWhileSaving = true
   dirty.value = true
 }
 
@@ -718,7 +723,7 @@ const handleSave = async () => {
     message.error(`模板内容不合法：${error?.message || String(error)}`)
     return
   }
-  const savedSeq = editSeq
+  editedWhileSaving = false
   saving.value = true
   try {
     const current = template.value
@@ -737,7 +742,7 @@ const handleSave = async () => {
     template.value = { ...current, setCode: savingSetCode || undefined }
     droppedKeys.value = []
     // 保存期间没有新修改，才清除未保存标记
-    if (editSeq === savedSeq) {
+    if (!editedWhileSaving) {
       dirty.value = false
       message.success('保存成功')
     } else {

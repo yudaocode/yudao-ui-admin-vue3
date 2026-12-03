@@ -4,7 +4,7 @@
  * 保存的内容与原设计器相同：Univer 工作簿快照（custom.ajFormat、单元格 custom 的 expand / group / hideIf / auto、AjExcelChart 图表），
  * 原设计器、后台预览、匿名分享都能打开。没有配置工作台地址时用原设计器（designer/index.vue）。
  * 预览、导出（xlsx、pdf、docx）都在查看器里由服务端按库里保存的内容展开数据集后生成；浏览器不取数、不展开数据集。
- * Excel 报表保存时按报表编码新增或更新，只带版本号做乐观锁（没有 reportId，与 Word、PDF 报表不同）。
+ * Excel 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，同 Word、PDF 报表）。
  !-->
 <template>
   <div
@@ -211,6 +211,8 @@ const reportName = ref('') // 报表管理里的报表名称，显示在工具�
 const currentChart = ref<AjExcelChart | null>(null)
 // 已保存内容的版本号：首次保存为空（详情里还没有保存过内容时不带 version），保存时带回做乐观锁，保存成功后更新为返回的新版本号；冲突时后端拒绝、不更新
 let excelVersion: number | null = null
+// 详情返回的报表编号：保存时带回，报表删除后同编码重建时后端拒绝旧页面的保存；加载失败时为空，不允许保存
+let reportId: number | null = null
 
 const dataSetOptions = ref<DataSetApi.AjDataSetSimpleVO[]>([]) // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false) // 数据集选择弹窗
@@ -326,20 +328,25 @@ const design = async () => {
     // 请求失败时宿主已提示；不创建空表格，避免误保存覆盖
     return
   }
-  excelVersion = data?.version ?? null
-  reportName.value = data?.reportName ?? ''
+  if (!data?.reportId) {
+    message.error('报表不存在或不是 Excel 报表')
+    return
+  }
+  reportId = data.reportId
+  excelVersion = data.version ?? null
+  reportName.value = data.reportName ?? ''
   // 还没有保存过内容时为空，工作台新建一个空工作簿
   let snapshot: Record<string, any> | null
   try {
-    snapshot = parseSnapshot(data?.content)
+    snapshot = parseSnapshot(data.content)
   } catch {
     // 内容不是工作簿快照：不创建表格，避免误保存覆盖
     message.error('报表内容格式不正确，无法加载')
     return
   }
   viewConfig.value = getViewConfig(snapshot) ?? {}
-  savedSetParam = parseSetParam(data?.setParam)
-  for (const code of data?.setCodes ?? []) {
+  savedSetParam = parseSetParam(data.setParam)
+  for (const code of data.setCodes ?? []) {
     // 可选（开启）的数据集加载字段与参数；不在可选列表或加载失败的，保留绑定、标为不可选，不加载字段
     const available = dataSetOptions.value.some((option) => option.code === code)
     if (!available || !(await addDataSet(code))) {
@@ -426,10 +433,10 @@ const checkContract = (summary: UniverWorkbenchContractSummary): string | undefi
   return undefined
 }
 
-/** 保存：提交工作簿快照，连同数据集编码、参数默认值和版本号（同原设计器） */
+/** 保存：提交工作簿快照，连同数据集编码、参数默认值、报表编号和版本号（同原设计器） */
 const save = async () => {
-  if (!reportCode) {
-    message.error('缺少报表编码 reportCode')
+  if (!reportCode || !reportId) {
+    message.error('表格没有加载成功，不能保存')
     return
   }
   saving.value = true
@@ -470,6 +477,7 @@ const save = async () => {
       }
     }
     const payload: ExcelApi.AjExcelSaveReqVO = {
+      reportId,
       reportCode,
       setCodes: dataSet.value.map((item) => item.code),
       setParam: JSON.stringify(setParams),
@@ -477,7 +485,7 @@ const save = async () => {
       version: excelVersion
     }
     debug.lastPayload = payload
-    // 版本号不一致时后端返回冲突提示，不覆盖、不更新本地版本号
+    // 版本号或报表编号不一致（别人已保存，或报表已删除重建）时后端返回冲突提示，不覆盖、不更新本地版本号
     excelVersion = await ExcelApi.saveExcel(payload)
     message.success('保存成功')
   } catch (error) {

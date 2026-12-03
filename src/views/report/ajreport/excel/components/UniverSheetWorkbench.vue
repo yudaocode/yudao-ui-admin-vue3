@@ -54,8 +54,8 @@ const errorMessage = ref('')
 let runtime: UniverWorkbenchRuntime | null = null
 let handle: UniverWorkbenchHandle | null = null
 let mountElement: HTMLElement | null = null
-// 挂载序号：每次 create、销毁都加一，完成时序号已变的实例直接销毁
-let sequence = 0
+// 进行中的挂载：再次 create、销毁时中止，已中止的挂载完成后直接销毁
+let mountAbort: AbortController | null = null
 let releaseStyle: (() => void) | null = null // 释放工作台样式；离开页面时调用
 let unmounted = false
 
@@ -92,7 +92,8 @@ const renderChart = (element: HTMLElement, chart: AjExcelChart, context: { chart
 }
 
 const destroy = () => {
-  sequence++
+  mountAbort?.abort()
+  mountAbort = null
   const current = handle
   handle = null
   if (current) {
@@ -114,7 +115,7 @@ const destroy = () => {
  */
 const create = async (snapshot: Record<string, any> | null, datasets: UniverWorkbenchDataset[]) => {
   destroy()
-  const current = sequence
+  const signal = (mountAbort = new AbortController()).signal
   loading.value = true
   errorMessage.value = ''
   try {
@@ -125,7 +126,7 @@ const create = async (snapshot: Record<string, any> | null, datasets: UniverWork
       else releaseStyle = release
     }
     const loaded = await loadUniverWorkbench()
-    if (current !== sequence || !containerRef.value) return
+    if (signal.aborted || !containerRef.value) return
     runtime = loaded.runtime
     const element = document.createElement('div')
     element.style.cssText = 'width:100%;height:100%'
@@ -146,7 +147,7 @@ const create = async (snapshot: Record<string, any> | null, datasets: UniverWork
       if (mountElement === element) mountElement = null
       throw error
     }
-    if (current !== sequence) {
+    if (signal.aborted) {
       created.dispose()
       element.remove()
       return
@@ -154,9 +155,9 @@ const create = async (snapshot: Record<string, any> | null, datasets: UniverWork
     handle = created
     emit('ready', { version: loaded.manifest.version })
   } catch (error) {
-    if (current === sequence) throw fail(error)
+    if (!signal.aborted) throw fail(error)
   } finally {
-    if (current === sequence) loading.value = false
+    if (!signal.aborted) loading.value = false
   }
 }
 

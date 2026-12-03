@@ -59,8 +59,11 @@ export interface UniverWorkbenchMountOptions {
   onDrop?: (cell: { row: number; column: number; sheetId: string }) => void // 字段拖入单元格
   onBlocked?: (info: UniverWorkbenchBlocked) => void // 组件被拦截的命令（显示原因）
   // 以下为宿主传入的 AJ 合同选项（取值见本文件的 AJ_*）
-  snapshotContract?: 'default' | 'aj'
-  placeholderSyntax?: 'dollar' | 'hash'
+  cellMetaLayout?: UniverMountOptions['cellMetaLayout']
+  placeholderSyntax?: UniverMountOptions['placeholderSyntax']
+  implicitExpand?: UniverMountOptions['implicitExpand']
+  /** 拖入单元格时读取的字段 MIME，按顺序取第一个有值的 */
+  dragFieldMimeTypes?: string[]
   chartComponentKey?: string
   prepareSnapshot?: UniverMountOptions['prepareSnapshot']
   transformSavedSnapshot?: UniverMountOptions['transformSavedSnapshot']
@@ -117,13 +120,22 @@ const ajTransformSavedSnapshot: NonNullable<UniverMountOptions['transformSavedSn
 /** Excel 经典（sheets）、工作台（sheets-workbench）两个入口共用的 AJ 合同选项 */
 export const AJ_SHEETS_CONTRACT_OPTIONS = {
   // 单元格属性只写顶层 expand、group（'1'、'0'）、hideIf、auto（'1'），不写 yudaoMeta
-  snapshotContract: 'aj',
+  cellMetaLayout: 'flat',
+  // 固定 #{数据集.字段}
+  placeholderSyntax: 'hash',
+  // 没设 expand 的占位符按纵向扩展（角标同），同后端 AjExcelSheetExpander：只有 'h' 横向
+  implicitExpand: 'v',
   chartComponentKey: AJ_CHART_COMPONENT_KEY,
   prepareSnapshot: ajPrepareSnapshot,
   transformSavedSnapshot: ajTransformSavedSnapshot
 } satisfies Pick<
   UniverMountOptions,
-  'snapshotContract' | 'chartComponentKey' | 'prepareSnapshot' | 'transformSavedSnapshot'
+  | 'cellMetaLayout'
+  | 'placeholderSyntax'
+  | 'implicitExpand'
+  | 'chartComponentKey'
+  | 'prepareSnapshot'
+  | 'transformSavedSnapshot'
 >
 
 /** 工作台的界面裁剪：只留数据集绑定与 AJ 后端读取的单元格属性，其余面板项关闭 */
@@ -175,11 +187,11 @@ const AJ_WORKBENCH_BLOCKED_COMMANDS: Record<string, string> = {
   'yudao-sheets-ui.operation.update-features': '工作台的能力开关由 AJ 宿主决定'
 }
 
-/** 工作台的 AJ 合同选项：在 AJ_SHEETS_CONTRACT_OPTIONS 之上加占位符语法、界面裁剪、菜单与命令限制 */
+/** 工作台的 AJ 合同选项：在 AJ_SHEETS_CONTRACT_OPTIONS 之上加拖拽字段、界面裁剪、菜单与命令限制 */
 export const AJ_WORKBENCH_OPTIONS = {
   ...AJ_SHEETS_CONTRACT_OPTIONS,
-  // 固定 #{数据集.字段}
-  placeholderSyntax: 'hash',
+  // 组件左栏字段树的 MIME，外加 AJ 字段的 MIME
+  dragFieldMimeTypes: ['application/x-yudao-sheet-field', 'application/x-aj-field'],
   features: AJ_WORKBENCH_FEATURES,
   hiddenMenus: AJ_WORKBENCH_HIDDEN_MENUS,
   blockedCommands: AJ_WORKBENCH_BLOCKED_COMMANDS,

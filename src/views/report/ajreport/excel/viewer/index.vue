@@ -38,6 +38,7 @@
           class="mr-16px !text-[#444]"
           link
           :loading="exporting"
+          :disabled="!outputReady"
           @click="handleExport(AJ_EXCEL_EXPORT_TYPE.EXCEL)"
         >
           <Icon icon="ep:download" class="mr-4px" />导出excel
@@ -47,6 +48,7 @@
           class="mr-16px !text-[#444]"
           link
           :loading="exporting"
+          :disabled="!outputReady"
           @click="handleExport(AJ_EXCEL_EXPORT_TYPE.PDF)"
         >
           <Icon icon="ep:document" class="mr-4px" />导出pdf
@@ -57,6 +59,7 @@
           class="mr-16px !text-[#444]"
           link
           :loading="exporting"
+          :disabled="!outputReady"
           @click="handleExport(AJ_EXCEL_EXPORT_TYPE.WORD)"
         >
           <Icon icon="ep:tickets" class="mr-4px" />导出word
@@ -67,6 +70,7 @@
           class="mr-16px !text-[#444]"
           link
           :loading="exporting"
+          :disabled="!outputReady"
           @click="handlePrint"
         >
           <Icon icon="ep:printer" class="mr-4px" />打印
@@ -231,18 +235,35 @@ const paging = reactive({
 // 最近一次预览的完整快照与查看设置：翻页、切换分页开关时由它重新切页，不再请求服务端
 let currentSnapshot: Record<string, any> | null = null
 let currentViewConfig: ExcelApi.AjExcelViewConfig | undefined
+// 上面这份快照所属的报表（见 viewIdentity）；换报表时清空，与当前不一致时重建只销毁旧表格，不再显示、翻页
+let currentIdentity = ''
 // 查看者在分页条改过每页行数后，重新查询时沿用，不再回到查看设置里的行数
 let pageSizeChosen = false
-// 表格重建串行执行：正在重建时又翻页，等这次完成后只按最新的页码再建一次
-let rendering: Promise<void> | null = null
+// 表格重建串行执行：正在重建时又翻页，等这次完成后只按最新的页码再建一次；结果为最后一次重建是否成功
+let rendering: Promise<boolean> | null = null
 let renderAgain = false
+// 当前快照的表格已完整挂载：重建（查询、翻页、换报表）进行中或最后一次重建失败时为 false
+const sheetReady = ref(false)
 // 打开页面时的查询参数（JSON 字符串），「重置」回到它：URL 初值合并后的模板参数，或首次预览实际使用的参数；
 // 首次加载完成前为 null
 let initialSetParamText: string | null = null
 // 查询表单最近一次使用的查看设置：重置时按它重新渲染表单
 let formViewConfig: ExcelApi.AjExcelViewConfig | undefined
-// 最近一次预览返回的查询参数 { 数据集编码: { 参数名: 值 } }，导出时原样回传；保存的分组可能是 null
+// 查询表单对应的查询参数 { 数据集编码: { 参数名: 值 } }：预览成功时取服务端返回的，读模板时取模板保存的（或合并 URL 初值）；
+// 保存的分组可能是 null
 let setParamObject: Record<string, Record<string, any> | null> = {}
+// 导出、打印的依据：当前快照（currentSnapshot）所属的报表（见 viewIdentity）、取数实际使用的查询参数（服务端返回的，同 setParamObject 的形状）。
+// 随快照一起记下，翻页重建失败后再翻页成功时仍按它导出；首次预览成功前、快照为空、换了报表后为空，
+// 不用模板或空参数代替，避免导出与屏幕上的表格不一致。取数、解析失败时旧快照、旧表格还在，保持不变
+const output = shallowRef<{
+  identity: string
+  setParam: Record<string, Record<string, any> | null>
+} | null>(null)
+// 同一路由原地换了报表、而首次加载或查询还在进行：等它结束（结果按报表身份丢弃）后按新报表重新加载
+let reloadPending = false
+// 当前报表的异步加载（读模板、预览）：换报表、离开页面时中止，在途的请求返回后见已中止即丢弃，随后换新的；
+// 只比较报表身份不够，A→B→A 快速回跳后旧 A 的响应会被当成新的
+let viewAbort = new AbortController()
 // 点击“查询”时提交的查询参数（JSON 字符串），首次预览为空，由后端按保存的默认值取数
 let setParamText = ''
 // 打印用的隐藏 iframe 及其 PDF 地址：下次打印或离开页面时移除、释放
@@ -256,6 +277,15 @@ const currentReportCode = computed(
 )
 // 分享场景由令牌决定报表，没有 reportCode，也要显示导出按钮
 const canExport = computed(() => !!props.shareToken || !!currentReportCode.value)
+// 当前查看的报表：管理端为报表编码；匿名分享的报表由分享页按分享编码决定，同一查看器内不变，
+// 访问令牌续期（换新令牌）不算换报表，不清导出依据
+const viewIdentity = computed(() =>
+  props.shareToken ? 'share' : 'report:' + currentReportCode.value
+)
+// 导出、打印：首次加载、查询、重置进行中，表格重建中或没有完整挂载，或没有当前报表的预览结果时不可用（同 Word、PDF 查看器）
+const outputReady = computed(
+  () => !querying.value && sheetReady.value && output.value?.identity === viewIdentity.value
+)
 const hasViewPermission = computed(
   () => !!props.shareToken || checkPermi([AJ_PERMISSION.EXCEL.query, AJ_PERMISSION.EXCEL.design])
 )
@@ -299,13 +329,13 @@ const searchPreview = async () => {
   try {
     await preview()
   } finally {
-    querying.value = false
+    endQuery()
   }
 }
 
 /**
  * 重置：表单回到打开页面时的查询参数（含 URL 初值）并重新查询。
- * 不改 setParamObject：导出、打印只按最近一次成功预览的参数，重查在途或失败时仍与画面上的表格一致
+ * 重查取数失败时不改导出依据 output：导出、打印仍按画面上这份快照的参数，与表格一致
  */
 const resetQuery = async () => {
   if (querying.value || initialSetParamText == null) return
@@ -315,7 +345,16 @@ const resetQuery = async () => {
   try {
     await preview()
   } finally {
-    querying.value = false
+    endQuery()
+  }
+}
+
+/** 首次加载、查询、重置结束：放开查询；期间同路由换了报表的，按新报表重新加载 */
+const endQuery = () => {
+  querying.value = false
+  if (reloadPending) {
+    reloadPending = false
+    loadInitial()
   }
 }
 
@@ -426,6 +465,7 @@ const parseJson = <T,>(text: string | undefined, fallback: T): T => {
  * @return 是否读到了模板
  */
 const loadTemplate = async (mergeUrl: boolean) => {
+  const signal = viewAbort.signal
   let detail: { setParam?: string; content?: string } | null
   try {
     detail = props.shareToken
@@ -435,7 +475,8 @@ const loadTemplate = async (mergeUrl: boolean) => {
     // 管理端接口错误宿主已提示；读不到模板时照常按保存的默认值预览
     return false
   }
-  if (!detail) return false
+  // 读取期间同路由换了报表：旧模板丢弃
+  if (!detail || signal.aborted) return false
   setParamObject = parseJson(detail.setParam, {})
   const urlSetParam = mergeUrl ? buildUrlSetParam() : null
   if (urlSetParam) {
@@ -452,26 +493,35 @@ const loadTemplate = async (mergeUrl: boolean) => {
  */
 const loadInitial = async () => {
   // 整段占用 querying：读模板到首次预览（及失败后读模板）完成前，不响应查询、重置，避免与首次预览交错
+  const signal = viewAbort.signal
   querying.value = true
   try {
     const templateLoaded =
       Object.keys(route.query).some(isUrlParamKey) && (await loadTemplate(true))
+    // 期间同路由换了报表：不再继续，结束后按新报表重新加载（见 endQuery）
+    if (signal.aborted) return
     // 「重置」的基线：URL 命中声明的参数时为合并后的参数（首次预览就按它取数）；否则为首次预览返回的参数
     if (templateLoaded && setParamText) initialSetParamText = setParamText
     // 首次预览失败且还没有表单时，读模板渲染表单，基线为模板里的参数
-    if (!(await preview()) && !templateLoaded) await loadTemplate(false)
+    if (!(await preview()) && !templateLoaded && !signal.aborted) {
+      await loadTemplate(false)
+    }
+    if (signal.aborted) return
     if (initialSetParamText == null) initialSetParamText = JSON.stringify(setParamObject)
   } finally {
-    querying.value = false
+    endQuery()
   }
 }
 
 /**
  * 预览：取数后渲染查询表单和表格；调用方用 querying 保证同一时间只有一次预览
  *
- * @return 是否预览成功；失败时不改表单、表格、导出参数
+ * @return 是否预览成功（当前报表的快照渲染成功）；取数、解析失败时不改表单、表格、导出参数
  */
 const preview = async (): Promise<boolean> => {
+  // 发起时的报表：同路由换了报表（含换走再换回）后返回的旧响应丢弃，不渲染、不改表单与导出参数
+  const identity = viewIdentity.value
+  const signal = viewAbort.signal
   // 分享场景请求体只带查询参数；报表由令牌决定。渲染只用公开字段，管理端、匿名的预览结果都满足
   let data: ShareAccessApi.AjShareExcelVO | null
   try {
@@ -485,7 +535,7 @@ const preview = async (): Promise<boolean> => {
     if (props.shareToken && error instanceof Error) message.error(error.message)
     return false
   }
-  if (!data) return false
+  if (!data || signal.aborted) return false
   let snapshot: Record<string, any> | null
   let nextSetParam: Record<string, Record<string, any> | null>
   try {
@@ -495,19 +545,23 @@ const preview = async (): Promise<boolean> => {
     message.error('报表内容格式不正确，无法显示')
     return false
   }
-  // 解析都成功后，才更新最近一次成功预览的参数（导出、打印的依据；表单按它渲染，保留原值）
+  // 解析都成功后，表单按这次实际使用的参数渲染（保留原值）
   setParamObject = nextSetParam
   const viewConfig = getViewConfig(snapshot)
   renderForm(viewConfig)
   // 展示分页：每次查询回到第 1 页；每页行数用查看设置的，查看者改过时沿用
   currentSnapshot = snapshot
   currentViewConfig = viewConfig
+  currentIdentity = identity
+  // 导出、打印的依据随快照更新；空快照（没有内容）不放开
+  output.value = snapshot ? { identity, setParam: nextSetParam } : null
   paging.page = 1
   if (!pageSizeChosen) {
     paging.pageSize = viewConfig?.pagination?.pageSize || AJ_EXCEL_PAGE_SIZES[0]
   }
-  await requestRender()
-  return true
+  // 以最后一次重建为准：当前报表的快照挂载成功才算预览成功（导出、打印同时可用，见 outputReady）
+  const rendered = await requestRender()
+  return rendered && !!snapshot && !signal.aborted
 }
 
 /** 分页条改了每页行数：回到第 1 页，之后的查询沿用这个行数 */
@@ -521,19 +575,23 @@ const handlePageSizeChange = () => {
  * 重建表格，串行执行：上一次还在重建时只记下「还要再建」，完成后按最新的页码、开关再建一次，
  * 连续翻页不会同时挂载多个工作簿
  */
-const requestRender = async () => {
+const requestRender = async (): Promise<boolean> => {
   if (rendering) {
     renderAgain = true
     return rendering
   }
+  sheetReady.value = false
   rendering = (async () => {
+    let created = false
     do {
       renderAgain = false
-      await renderPage()
+      created = await renderPage()
     } while (renderAgain)
+    sheetReady.value = created
+    return created
   })()
   try {
-    await rendering
+    return await rendering
   } finally {
     rendering = null
   }
@@ -545,6 +603,13 @@ const requestRender = async () => {
  * 分页的工作表不能分页时（生效的筛选、不能按页映射的条件格式，见 getPagingFallbackReason）也显示完整的快照，分页条只给提示
  */
 const renderPage = async () => {
+  // 换了报表、新报表还没有预览成功：销毁上一报表的表格，收起分页条
+  if (currentIdentity !== viewIdentity.value) {
+    paging.available = false
+    paging.fallback = ''
+    await frameRef.value?.destroy()
+    return false
+  }
   let data = currentSnapshot
   const pagination = currentViewConfig?.pagination
   const sheetId = data && pagination?.enabled ? resolvePagedSheetId(data, pagination) : null
@@ -562,14 +627,16 @@ const renderPage = async () => {
       paging.sheetName = result.sheetName
     }
   }
-  await createSheet(data, currentViewConfig)
+  return await createSheet(data, currentViewConfig)
 }
 
-/** 按最近一次预览的查询参数生成导出文件：服务端按保存的模板和查询参数生成，不提交当前表格的数据 */
+/** 按最近一次成功预览的查询参数生成导出文件：服务端按保存的模板和查询参数生成，不提交当前表格的数据 */
 const fetchExportFile = async (exportType: string) => {
+  // 按钮在 outputReady 之前已禁用；这里再拦一次，不用空参数或模板参数导出
+  if (!outputReady.value) throw new Error('还没有预览结果，请先查询')
   const data: ExcelApi.AjExcelExportReqVO = {
     reportCode: currentReportCode.value || undefined,
-    setParam: JSON.stringify(setParamObject),
+    setParam: JSON.stringify(output.value!.setParam),
     exportType
   }
   return props.shareToken
@@ -650,20 +717,51 @@ const handlePrint = async () => {
  * 查看设置（上游跟进 UP-F04）：hideHeaders 隐藏行号列标；hideBlank 把每个工作表收到有内容的行列（含只有样式的空白单元格、
  * 合并、图片、图表），只影响查看，导出仍是完整工作簿；都没有设置时同旧报表。
  * 图表按后端展开后的数据画、只读（上游 IB74GZ），见 UniverSheet
+ *
+ * @return 是否创建成功；失败时旧表格已销毁，导出、打印不可用（见 sheetReady），同一查询的参数保留，之后挂载成功即恢复
  */
 const createSheet = async (
   snapshot: Record<string, any> | null,
   viewConfig?: ExcelApi.AjExcelViewConfig
-) => {
+): Promise<boolean> => {
   const data = snapshot && viewConfig?.hideBlank ? trimBlank(snapshot) : snapshot
   try {
     // 重新查询时先销毁旧表格再创建（create 内部处理）
     await frameRef.value!.create(data, { mode: 'view', hideHeaders: !!viewConfig?.hideHeaders })
+    return !unmounted
   } catch (error) {
-    // 加载失败时 UniverSheet 已在组件内给出提示
+    // 加载失败（如资源包下载失败）时 UniverSheet 已在组件内给出提示；屏幕上没有表格，导出、打印不可用（见 sheetReady）
     console.error(error)
+    return false
   }
 }
+
+/**
+ * 同一路由原地切换报表（只改 reportCode）：清掉上一报表的导出依据、查询条件、表格与分页，按新报表重新加载；
+ * 正在加载、查询时等它结束（旧响应按报表身份丢弃）再加载。表格经串行重建销毁（见 renderPage），
+ * 上一报表的表格还在创建时，等它创建完再销毁。匿名分享的身份不随访问令牌续期变化，不会触发
+ */
+watch(viewIdentity, () => {
+  viewAbort.abort()
+  viewAbort = new AbortController()
+  output.value = null
+  currentSnapshot = null
+  currentViewConfig = undefined
+  // 快照不再属于任何报表：换回原报表时也不会按空快照建表格，等新的预览成功
+  currentIdentity = ''
+  requestRender()
+  initialSetParamText = null
+  setParamText = ''
+  setParamObject = {}
+  formViewConfig = undefined
+  paramGroups.value = []
+  if (!hasViewPermission.value) return
+  if (querying.value) {
+    reloadPending = true
+  } else {
+    loadInitial()
+  }
+})
 
 onMounted(() => {
   if (hasViewPermission.value) {
@@ -673,6 +771,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   unmounted = true
+  viewAbort.abort()
   removePrintFrame()
 })
 </script>

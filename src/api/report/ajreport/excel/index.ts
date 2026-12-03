@@ -4,6 +4,7 @@ import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 /** Excel 报表（形状同源 ReportExcelDto） */
 export interface AjExcelVO {
   id?: number
+  reportId?: number // 报表编号，取自报表目录；还没保存过内容时也返回，保存时带回；预览不返回
   reportCode: string
   reportName?: string
   reportType?: string
@@ -50,6 +51,7 @@ export interface AjExcelPaginationConfig {
 
 /** 保存 Excel 报表请求（按 reportCode 新增或更新） */
 export interface AjExcelSaveReqVO {
+  reportId: number // 报表编号，取自详情：报表删除后同编码重建时，旧设计器的保存被拒绝
   reportCode: string
   setCodes: string[] // 数据集编码：非空白、首尾无空白、不含逗号，拼接后 ≤ 255 字符
   setParam: string // JSON 字符串，≤ 1024 字符
@@ -75,7 +77,7 @@ export interface AjExcelExportReqVO {
 
 // ========== 管理端（需要登录令牌与权限） ==========
 
-// 获取 Excel 报表（设计器、查看器用）；报表不存在或不是 Excel 类型时返回空，还没保存过内容时只有报表编码、名称、类型
+// 获取 Excel 报表（设计器、查看器用）；报表不存在或不是 Excel 类型时返回空，还没保存过内容时只有报表编号、编码、名称、类型
 export const getExcel = async (reportCode: string) => {
   return await request.get<AjExcelVO | null>({
     url: '/report/aj/excel/get',
@@ -83,7 +85,7 @@ export const getExcel = async (reportCode: string) => {
   })
 }
 
-// 保存 Excel 报表：返回保存后的版本号，版本号不一致时后端提示数据已被修改
+// 保存 Excel 报表：返回保存后的版本号，版本号或报表编号不一致时后端提示数据已被修改
 export const saveExcel = async (data: AjExcelSaveReqVO) => {
   return await request.post<number>({ url: '/report/aj/excel/save', data })
 }

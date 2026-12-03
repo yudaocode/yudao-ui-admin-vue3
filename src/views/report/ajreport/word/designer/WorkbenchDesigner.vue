@@ -5,7 +5,7 @@
  * 明细行在模板元数据里，由服务端按同一份合同取数、填数（AjWordSnapshotFiller）；字段树、示例值不写进模板。浏览器不取数、不填数。
  * 地址带 designer=classic 时用同一资源包 docs 入口的经典设计器（designer/index.vue）。
  * 预览由服务端按库里保存的内容填数后返回文档快照，导出 docx、打印 PDF 同样在查看器里完成；导入 docx 只转换不保存，返回不保留元素的 warnings。
- * Word 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 没有）。
+ * Word 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 报表同样如此）。
  !-->
 <template>
   <div
@@ -268,7 +268,7 @@ const runtimeVersion = ref('')
 let runtime: UniverDocsWorkbenchRuntime | null = null
 let handle: AjWordWorkbenchHandle | null = null
 let mountElement: HTMLElement | null = null
-let mountSeq = 0 // 每次挂载递增：晚到的挂载结果直接销毁（离开页面、重复导入）
+let mountAbort: AbortController | null = null // 进行中的挂载：开始新的挂载、离开页面时中止，晚到的挂载结果直接销毁（离开页面、重复导入）
 let unmounted = false
 let releaseStyle: (() => void) | null = null // 移除工作台样式；离开页面时调用
 
@@ -407,7 +407,8 @@ const destroyHandle = () => {
 
 /** 挂载工作台（导入 docx 后同样重新挂载）；返回是否成功 */
 const createDoc = async (snapshot: Record<string, any> | null) => {
-  const seq = ++mountSeq
+  mountAbort?.abort()
+  const signal = (mountAbort = new AbortController()).signal
   destroyHandle()
   selection.value = null
   activeRow.value = null
@@ -424,7 +425,7 @@ const createDoc = async (snapshot: Record<string, any> | null) => {
     }
     runtime = await loadUniverDocsWorkbench()
     runtimeVersion.value = runtime.RUNTIME.version
-    if (seq !== mountSeq || unmounted || !containerRef.value) return false
+    if (signal.aborted || unmounted || !containerRef.value) return false
     // 2. 挂到新的子节点上；创建失败时移除节点
     const element = document.createElement('div')
     element.style.cssText = 'width:100%;height:100%'
@@ -444,7 +445,7 @@ const createDoc = async (snapshot: Record<string, any> | null) => {
       throw error
     }
     // 3. 创建期间已离开页面或又开始了新的挂载：直接销毁
-    if (seq !== mountSeq || unmounted) {
+    if (signal.aborted || unmounted) {
       created.dispose()
       element.remove()
       return false
@@ -458,7 +459,7 @@ const createDoc = async (snapshot: Record<string, any> | null) => {
     console.error(error)
     return false
   } finally {
-    if (seq === mountSeq) mounting.value = false
+    if (!signal.aborted) mounting.value = false
   }
 }
 
@@ -777,7 +778,7 @@ onMounted(async () => {
 // 离开页面：销毁工作台实例、移除挂载节点与工作台样式；还在进行的挂载完成后直接销毁
 onBeforeUnmount(() => {
   unmounted = true
-  mountSeq++
+  mountAbort?.abort()
   destroyHandle()
   releaseStyle?.()
   releaseStyle = null

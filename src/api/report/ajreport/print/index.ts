@@ -66,8 +66,9 @@ export const getPrintDataSet = async (id: number) => {
   })
 }
 
-// 按库里保存的模板关联的数据集取数：setParam 形如 { 数据集编码: { 参数名: 值 } }，只取关联数据集声明过的参数
-export const getPrintData = async (data: { id: number; setParam?: string }) => {
+// 按库里保存的模板关联的数据集取数：setParam 形如 { 数据集编码: { 参数名: 值 } }，只取关联数据集声明过的参数；
+// version 为打开时的模板版本号，模板已被修改（如改绑数据集）时后端拒绝，提示重新打开
+export const getPrintData = async (data: { id: number; version: number; setParam?: string }) => {
   return await request.post<Record<string, any>[]>({
     url: '/report/aj/print/data',
     data,
