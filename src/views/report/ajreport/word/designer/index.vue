@@ -3,8 +3,8 @@
  * 文档引擎是 Univer docs + yudao-univer 的 docs 增强插件，本页面只通过 UniverDoc 暴露的方法操作文档；
  * 报表内容是 Univer 文档快照（IDocumentData），单值字段写成行内 #{数据集编码.字段}，明细行配置在快照的模板元数据里，
  * 由服务端按同一份合同取数、填数（AjWordSnapshotFiller）。浏览器不取数、不填数。
- * 资源包清单里有 docs-workbench 入口（接口版本一致）时改用 yudao-univer 工作台（WorkbenchDesigner.vue），
- * 地址带 designer=classic、或资源包没有该入口时仍用本页面（经典设计器），两者保存的内容相同。
+ * 默认用通用资源包 docs-workbench 入口的 yudao-univer 工作台（WorkbenchDesigner.vue）；地址带 designer=classic 时用本页面
+ * （经典设计器，同一资源包的经典入口），两者保存的内容相同。
  * 预览由服务端按库里保存的内容填数后返回文档快照，导出 docx、打印 PDF 同样在查看器里完成；导入 docx 只转换不保存，返回不保留元素的 warnings。
  * Word 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 没有）。
  !-->
@@ -21,8 +21,6 @@
       title="无权限"
       :sub-title="`您没有 Word 报表的设计权限（${AJ_PERMISSION.WORD.design}），请联系管理员`"
     />
-    <!-- 读资源包清单、决定用哪个设计器 -->
-    <div v-else-if="designerMode === 'pending'" v-loading="true" class="wh-full"></div>
     <template v-else>
       <!-- 左侧：数据集及字段，字段拖进正文或双击插入到光标处 -->
       <div
@@ -246,7 +244,6 @@ import {
   type AjWordEmptyStrategy,
   type AjWordSelection
 } from '../components/univerDocs'
-import { checkWordWorkbench } from '../components/univerDocsWorkbench'
 
 const WorkbenchDesigner = defineAsyncComponent(() => import('./WorkbenchDesigner.vue'))
 
@@ -262,13 +259,9 @@ const message = useMessage()
 const hasDesignPermission = checkPermi([AJ_PERMISSION.WORD.design])
 const reportCode = route.query.reportCode as string | undefined
 
-/**
- * 用哪个设计器（打开时决定，切换时整页重新打开）：地址带 designer=classic 时用经典设计器；
- * 否则读资源包清单，有接口版本一致的 docs-workbench 入口时用工作台，没有时用经典设计器
- */
-const designerMode = ref<'pending' | 'workbench' | 'classic'>(
-  route.query.designer === 'classic' ? 'classic' : 'pending'
-)
+/** 用哪个设计器（打开时决定，切换时整页重新打开）：地址带 designer=classic 时用经典设计器，否则用工作台 */
+const designerMode: 'workbench' | 'classic' =
+  route.query.designer === 'classic' ? 'classic' : 'workbench'
 
 const docRef = ref<InstanceType<typeof UniverDoc>>()
 const fileInputRef = ref<HTMLInputElement>()
@@ -713,14 +706,8 @@ const save = async () => {
 
 onMounted(async () => {
   if (!hasDesignPermission) return
-  if (designerMode.value === 'pending') {
-    const workbench = await checkWordWorkbench()
-    if (!workbench.available) console.info('[AjWordDesigner] 使用经典设计器：' + workbench.reason)
-    designerMode.value = workbench.available ? 'workbench' : 'classic'
-    if (designerMode.value === 'workbench') return
-    // 等经典设计器的文档容器渲染出来
-    await nextTick()
-  }
+  // 工作台由 WorkbenchDesigner 自己加载
+  if (designerMode === 'workbench') return
   await loadDataSetOptions()
   await design()
 })

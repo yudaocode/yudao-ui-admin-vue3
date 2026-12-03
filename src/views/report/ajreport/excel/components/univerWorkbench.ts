@@ -1,22 +1,22 @@
 /**
- * Excel 设计器工作台（yudao-univer Workbench）的类型、可用性判断与加载。
+ * Excel 设计器工作台（yudao-univer Workbench）的类型、AJ 合同选项与加载。
  *
- * 工作台是资源包的 sheets-workbench 入口（Univer 表格 + yudao-univer 的左栏、属性面板，按 AJ 合同删减），只给 Excel 设计器用；
- * 与 sheets、docs 入口在同一个资源包、同一份清单里，地址同样是 VITE_AJREPORT_UNIVER_BASE_URL；后台预览、匿名分享仍用 sheets 入口。
- * 1. 设计器打开时读清单：有接口版本一致的 sheets-workbench 入口时用工作台，否则（旧资源包如 1.6.2-yu.1、接口版本不一致、清单读不到）
- *    用经典设计器；地址带 designer=classic 时直接用经典设计器。两者保存的内容相同；
- * 2. 清单缓存、完整性校验（SRI）、入口的版本与接口版本校验都在 univerRuntime.ts，这里只声明工作台的接口。
+ * 工作台是通用资源包（@yudaocode/univer-runtime-bundle）的 sheets-workbench 入口（Univer 表格 + yudao-univer 的左栏、属性面板），
+ * 只给 Excel 设计器用（地址带 designer=classic 时用同一资源包 sheets 入口的经典设计器）；后台预览、匿名分享用 sheets 入口。
+ * 1. 清单缓存、完整性校验（SRI）、入口的版本与接口版本校验都在 univerRuntime.ts，这里只声明工作台的接口；
+ * 2. AJ 合同（占位符语法、ajFormat、图表组件键、界面裁剪、被拦截的命令）由宿主挂载时传入：取值都在本文件，
+ *    Excel 经典、工作台两个挂载处共用；合同摘要（summarizeContract）也由宿主计算。
  */
 import {
   attachUniverEntryStyle,
-  checkUniverEntry,
   loadUniverEntry,
   loadUniverManifest,
   type AjExcelChart,
   type UniverCellInfo,
   type UniverChartInstance,
   type UniverHandle,
-  type UniverManifest
+  type UniverManifest,
+  type UniverMountOptions
 } from './univerRuntime'
 
 /** 工作台入口名 */
@@ -29,7 +29,7 @@ export interface UniverWorkbenchDataset {
   unavailable?: boolean
 }
 
-/** 合同摘要（保存前检查），说明见资源包 sheets-workbench.js 的 summarizeContract */
+/** 合同摘要（保存前检查），由 summarizeContract 计算 */
 export interface UniverWorkbenchContractSummary {
   sheets: { id: string; name: string; inOrder: boolean; cells: number; merges: number }[]
   charts: number
@@ -53,29 +53,36 @@ export interface UniverWorkbenchMountOptions {
   renderChart?: (
     element: HTMLElement,
     chart: AjExcelChart,
-    context: { mode: 'edit'; chartId: string }
+    context: { mode: 'edit'; chartId: string; sheetId?: string }
   ) => UniverChartInstance | void
   onSelection?: (cell: UniverCellInfo) => void // 选区变化
   onDrop?: (cell: { row: number; column: number; sheetId: string }) => void // 字段拖入单元格
   onBlocked?: (info: UniverWorkbenchBlocked) => void // 组件被拦截的命令（显示原因）
+  // 以下为宿主传入的 AJ 合同选项（取值见本文件的 AJ_*）
+  snapshotContract?: 'default' | 'aj'
+  placeholderSyntax?: 'dollar' | 'hash'
+  chartComponentKey?: string
+  prepareSnapshot?: UniverMountOptions['prepareSnapshot']
+  transformSavedSnapshot?: UniverMountOptions['transformSavedSnapshot']
+  features?: Record<string, boolean>
+  hiddenMenus?: string[]
+  blockedCommands?: Record<string, string>
+  localeOverrides?: Record<string, any>
 }
 
-/** mountWorkbench 返回的句柄：sheets 入口的句柄加字段树、合同摘要、拦截记录 */
+/** mountWorkbench 返回的句柄：sheets 入口的句柄加字段树、拦截记录（合同摘要由宿主的 summarizeContract 计算） */
 export interface UniverWorkbenchHandle extends UniverHandle {
   setDatasets: (datasets: UniverWorkbenchDataset[]) => void
-  summarize: () => UniverWorkbenchContractSummary
   getBlocked: () => (UniverWorkbenchBlocked & { at: string })[]
-  /** 右侧属性面板是否显示；显示或收起（1.6.2-yu.1-xwb.2 起有） */
-  isInspectorOpen?: () => boolean
-  setInspectorOpen?: (open: boolean) => void
+  /** 右侧属性面板是否显示；显示或收起 */
+  isInspectorOpen: () => boolean
+  setInspectorOpen: (open: boolean) => void
 }
 
 /** sheets-workbench 入口的运行时模块 */
 export interface UniverWorkbenchRuntime {
   RUNTIME: { univer: string; version: string; api: number; entry: string }
-  BLOCKED_COMMANDS: Record<string, string>
   createEmptySnapshot: () => Record<string, any>
-  summarizeContract: (snapshot: Record<string, any>) => UniverWorkbenchContractSummary
   mountWorkbench: (
     container: HTMLElement,
     snapshot: Record<string, any> | null,
@@ -83,8 +90,185 @@ export interface UniverWorkbenchRuntime {
   ) => Promise<UniverWorkbenchHandle>
 }
 
-/** Excel 设计器能否用工作台（资源包清单里有接口版本一致的 sheets-workbench 入口）；不能用时给出原因 */
-export const checkExcelWorkbench = () => checkUniverEntry(UNIVER_WORKBENCH_ENTRY)
+/** 快照格式版本标记，同后端 AjUniverSnapshotUtil */
+const AJ_FORMAT_KEY = 'ajFormat'
+const AJ_FORMAT = { type: 'univer', version: 1 }
+/** 绘图资源的名称；浮动 DOM 的绘图类型；图表的组件键，同后端 AjUniverSnapshotUtil */
+const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN'
+const DRAWING_TYPE_DOM = 8
+export const AJ_CHART_COMPONENT_KEY = 'AjExcelChart'
+
+/** 挂载前：快照没有格式标记时补上 ajFormat */
+const ajPrepareSnapshot: NonNullable<UniverMountOptions['prepareSnapshot']> = (snapshot) => {
+  snapshot.custom = snapshot.custom || {}
+  if (!snapshot.custom[AJ_FORMAT_KEY]) snapshot.custom[AJ_FORMAT_KEY] = { ...AJ_FORMAT }
+  return snapshot
+}
+
+/** 保存时：写回 ajFormat（后端据此识别 Univer 快照） */
+const ajTransformSavedSnapshot: NonNullable<UniverMountOptions['transformSavedSnapshot']> = (
+  snapshot
+) => {
+  snapshot.custom = snapshot.custom || {}
+  snapshot.custom[AJ_FORMAT_KEY] = { ...AJ_FORMAT }
+  return snapshot
+}
+
+/** Excel 经典（sheets）、工作台（sheets-workbench）两个入口共用的 AJ 合同选项 */
+export const AJ_SHEETS_CONTRACT_OPTIONS = {
+  // 单元格属性只写顶层 expand、group（'1'、'0'）、hideIf、auto（'1'），不写 yudaoMeta
+  snapshotContract: 'aj',
+  chartComponentKey: AJ_CHART_COMPONENT_KEY,
+  prepareSnapshot: ajPrepareSnapshot,
+  transformSavedSnapshot: ajTransformSavedSnapshot
+} satisfies Pick<
+  UniverMountOptions,
+  'snapshotContract' | 'chartComponentKey' | 'prepareSnapshot' | 'transformSavedSnapshot'
+>
+
+/** 工作台的界面裁剪：只留数据集绑定与 AJ 后端读取的单元格属性，其余面板项关闭 */
+const AJ_WORKBENCH_FEATURES: Record<string, boolean> = {
+  datasetBinding: true,
+  printTemplate: false,
+  sampleDataFill: false,
+  syntaxSelector: false,
+  advancedCellBinding: false,
+  visualTab: false,
+  analyticsTab: false,
+  fillTab: false,
+  aiCopilot: false,
+  versionHistory: false,
+  loopBlocks: false,
+  outlines: false,
+  queryParamsConfig: false,
+  builtinPreviewModal: false
+}
+
+/** 隐藏的组件菜单：导入、套打导出、填充数据集、打印预览；保留「属性面板」开关 */
+const AJ_WORKBENCH_HIDDEN_MENUS = [
+  'yudao-sheets-ui.menu.import',
+  'yudao-sheets-ui.menu.export',
+  'yudao-sheets-ui.menu.fill-dataset',
+  'yudao-sheets-ui.menu.print-preview'
+]
+
+/** 工作台里不开放的组件命令：命令编号 → 原因。菜单隐藏之外，执行前再拦一次 */
+const AJ_WORKBENCH_BLOCKED_COMMANDS: Record<string, string> = {
+  'yudao-sheets-ui.operation.import-file':
+    '组件自带的导入只应用第一张工作表；请用顶部「导入xlsx」（服务端解析，整个工作簿替换）',
+  'yudao-sheets.command.apply-imported-sheet':
+    '只替换当前（第一张）工作表的数据，会丢其他工作表；导入请用顶部「导入xlsx」',
+  'yudao-sheets-ui.operation.open-modal':
+    '组件自带的动态展开预览、套打与导出在浏览器里填数；请用顶部「预览」，导出、打印在查看器里',
+  'yudao-sheets-ui.operation.fill-sample-dataset':
+    '样例填数会把示例数据写进模板；AJ 的数据由服务端预览按数据集取数',
+  'yudao-sheets.command.fill-dataset':
+    '浏览器填数会把数据写进模板；AJ 的数据由服务端预览按数据集取数',
+  'yudao-sheets.command.generate-pivot-sheet': '透视表不在 AJ 的 Excel 合同里，后端不处理',
+  'yudao-sheets.command.toggle-group-collapse': '分组折叠不在 AJ 的 Excel 合同里，后端不处理',
+  'sheets.command.toggle-tree-node': '树形折叠不在 AJ 的 Excel 合同里，后端不处理',
+  'yudao-sheets.command.insert-fill-row': '填报行不在 AJ 的 Excel 合同里，后端不处理',
+  'yudao-sheets.command.delete-fill-row': '填报行不在 AJ 的 Excel 合同里，后端不处理',
+  'yudao-sheets.command.save-version': '组件的内存版本与 AJ 的保存版本号（乐观锁）是两套，不开放',
+  'yudao-sheets.command.restore-version':
+    '组件的内存版本与 AJ 的保存版本号（乐观锁）是两套，不开放',
+  'yudao-sheets-ui.operation.update-features': '工作台的能力开关由 AJ 宿主决定'
+}
+
+/** 工作台的 AJ 合同选项：在 AJ_SHEETS_CONTRACT_OPTIONS 之上加占位符语法、界面裁剪、菜单与命令限制 */
+export const AJ_WORKBENCH_OPTIONS = {
+  ...AJ_SHEETS_CONTRACT_OPTIONS,
+  // 固定 #{数据集.字段}
+  placeholderSyntax: 'hash',
+  features: AJ_WORKBENCH_FEATURES,
+  hiddenMenus: AJ_WORKBENCH_HIDDEN_MENUS,
+  blockedCommands: AJ_WORKBENCH_BLOCKED_COMMANDS,
+  // 打印配置不开放：标题只说绑定与扩展
+  localeOverrides: {
+    yudaoSheets: {
+      ribbon: { inspector: '单元格属性' },
+      sidebar: { inspectorTitle: '单元格绑定与扩展' }
+    }
+  }
+} satisfies UniverWorkbenchMountOptions
+
+/**
+ * 合同摘要（保存前检查）：工作表、图表、格式标记、绑定格，以及不该出现在 AJ 快照里的 yudao 键
+ * （cell.custom.yudaoMeta、_yudao* 填报跟踪、sheet.custom.yudao*、YUDAO_* 资源）
+ */
+export const summarizeContract = (
+  snapshot: Record<string, any> | null | undefined
+): UniverWorkbenchContractSummary => {
+  const result: UniverWorkbenchContractSummary = {
+    sheets: [],
+    charts: 0,
+    drawings: 0,
+    ajFormat: null,
+    boundCells: 0,
+    foreignKeys: [],
+    resources: []
+  }
+  if (!snapshot) return result
+  result.ajFormat = snapshot.custom?.[AJ_FORMAT_KEY] || null
+  result.resources = (snapshot.resources || [])
+    .map((item: any) => item?.name)
+    .filter(Boolean) as string[]
+  for (const name of result.resources) {
+    if (/^YUDAO/i.test(name)) result.foreignKeys.push({ where: 'resources', key: name })
+  }
+  // 绘图资源：{ 工作表编号: { data: { 绘图编号: 绘图项 } } }，data 是 JSON 字符串
+  let drawings: Record<string, any> = {}
+  const resource = (snapshot.resources || []).find((item: any) => item?.name === RESOURCE_DRAWING)
+  if (resource?.data) {
+    try {
+      drawings = JSON.parse(resource.data) || {}
+    } catch {
+      drawings = {}
+    }
+  }
+  for (const sheetId of Object.keys(drawings)) {
+    const data = drawings[sheetId]?.data || {}
+    for (const id of Object.keys(data)) {
+      result.drawings++
+      if (
+        data[id]?.drawingType === DRAWING_TYPE_DOM &&
+        data[id]?.componentKey === AJ_CHART_COMPONENT_KEY
+      ) {
+        result.charts++
+      }
+    }
+  }
+  const order: string[] = snapshot.sheetOrder || []
+  for (const sheetId of Object.keys(snapshot.sheets || {})) {
+    const sheet = snapshot.sheets[sheetId] || {}
+    let cells = 0
+    for (const key of Object.keys(sheet.custom || {})) {
+      if (/^_?yudao/i.test(key)) result.foreignKeys.push({ where: sheet.name || sheetId, key })
+    }
+    const cellData = sheet.cellData || {}
+    for (const r of Object.keys(cellData)) {
+      for (const c of Object.keys(cellData[r] || {})) {
+        const cell = cellData[r][c]
+        if (!cell) continue
+        cells++
+        if (typeof cell.v === 'string' && cell.v.includes('#{')) result.boundCells++
+        for (const key of Object.keys(cell.custom || {})) {
+          if (/^_?yudao/i.test(key)) {
+            result.foreignKeys.push({ where: `${sheet.name || sheetId}!${r},${c}`, key })
+          }
+        }
+      }
+    }
+    result.sheets.push({
+      id: sheetId,
+      name: sheet.name || '',
+      inOrder: order.includes(sheetId),
+      cells,
+      merges: (sheet.mergeData || []).length
+    })
+  }
+  return result
+}
 
 /** 加载工作台入口脚本（不挂样式，样式见 attachUniverWorkbenchStyle）；并发调用共用同一次加载 */
 export const loadUniverWorkbench = async (): Promise<{
@@ -93,8 +277,7 @@ export const loadUniverWorkbench = async (): Promise<{
 }> => {
   const runtime = await loadUniverEntry<UniverWorkbenchRuntime>(
     UNIVER_WORKBENCH_ENTRY,
-    (module) =>
-      typeof module.mountWorkbench === 'function' && typeof module.summarizeContract === 'function',
+    (module) => typeof module.mountWorkbench === 'function',
     { withStyle: false }
   )
   return { runtime, manifest: await loadUniverManifest() }

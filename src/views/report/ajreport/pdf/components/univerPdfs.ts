@@ -1,15 +1,15 @@
 /**
- * PDF 套打运行时（资源包的 pdf、pdf-workbench 入口）的类型、加载与快照处理。
+ * PDF 套打运行时（通用资源包 @yudaocode/univer-runtime-bundle 的 pdf、pdf-workbench 入口）的类型、AJ 合同选项、加载与快照处理。
  *
  * 两个入口与 sheets、docs 在同一个资源包、同一份清单里，地址同样是 VITE_AJREPORT_UNIVER_BASE_URL；清单、完整性校验、
  * 入口的版本与接口版本校验都由共用的 excel/components/univerRuntime.ts 做，本文件只声明入口接口：
- * 1. 两个入口都导出 RUNTIME、mountPdf 与浏览器编解码 io（接口说明见资源包 src/pdf-workbench.js、src/pdf-core.js），
+ * 1. 两个入口都导出 RUNTIME、mountPdf 与浏览器编解码 io（接口见 yudao-univer runtime-bundle 的 browser-src/pdf-workbench.ts、pdf-strict-viewer.ts），
  *    设计器用 pdf-workbench 入口的 workbench 模式（组件原生的左栏、画布、右侧属性面板）；
  * 2. 查看器、匿名分享显示服务端同次预览生成的 PDF（预览返回的 pdfData），不挂载组件；
  *    后台的「浏览器处理」导出只用 pdf 入口的 io.encodePdf 编码同次预览的已填快照（不挂样式，没有界面）；
  * 3. pdf-workbench 的样式只在设计器页面上，离开时释放（同 docs-workbench）；
- * 4. 字段树：宿主按 { code, name, fields: [字段名] } 传给 mountPdf 的 datasets、handle.setDatasets（入口写到 metadata.datasets，不进撤销栈）；
- *    入口没有 setDatasets 时退回在快照 metadata.datasets 里注入，保存前都去掉（不写进模板），见 withHostDatasets、stripHostMetadata。
+ * 4. 字段树：宿主按 { code, name, fields: [字段名] } 传给 mountPdf 的 datasets、handle.setDatasets（入口写到 metadata.datasets，不进撤销栈），
+ *    组件把「数据集编码.字段」（单值）或数据集编码（明细表）写到元素的 bindingField，同后端 AjPdfSnapshotFiller；保存前去掉（不写进模板），见 stripHostMetadata。
  */
 import {
   attachUniverEntryStyle,
@@ -36,20 +36,6 @@ export type AjPdfMountMode = 'workbench' | 'view'
 /** 处理方式：browser 由资源包在本地处理，server 由宿主调后端 */
 export type AjPdfIoTarget = 'auto' | 'browser' | 'server'
 
-/**
- * 字段树里的数据集（同 yudao-univer 的 IPdfDatasetSchema），组件把字段键写到元素的 bindingField，与后端 AjPdfSnapshotFiller 的路径约定一致：
- * text 字段键为「数据集编码.字段」，取第一行的值；table 字段键为数据集编码，取全部行、按列的 field 取值。
- * 不提供 qrcode、barcode：服务端导出不支持，会报错
- */
-export interface AjPdfDatasetSchema {
-  code: string
-  name: string
-  fields: (
-    | { key: string; label: string; type: 'text' }
-    | { key: string; label: string; type: 'table'; columns: { field: string; header: string }[] }
-  )[]
-}
-
 /** 宿主形状的数据集（同 Word 工作台）：入口转成字段树，字段键为「数据集编码.字段」 */
 export interface AjPdfHostDataset {
   code: string
@@ -57,22 +43,46 @@ export interface AjPdfHostDataset {
   fields: string[]
 }
 
-/** mountPdf 的选项（同资源包 pdf-workbench.js 的 mountPdf，宿主只用到这些） */
+/** mountPdf 的选项（宿主只用到这些） */
 export interface AjPdfMountOptions {
   mode?: AjPdfMountMode
   snapshot?: AjPdfSnapshot
   /** 左栏字段树的数据集 */
   datasets?: AjPdfHostDataset[]
   locale?: 'zh-CN' | 'en-US'
-  /** 合同范围：开放的元素类型、图形类型；不传的项用入口默认（AJ_PDF_SCOPE） */
-  scope?: { elementTypes?: string[]; shapeTypes?: string[] }
   /** 只在调用 handle.save() 时回调（入口没有保存快捷键）；宿主保存走自己的工具栏，不调用 handle.save() */
   onSave?: (snapshot: AjPdfSnapshot) => Promise<void> | void
   /** 组件自带的、不在 AJ 合同里的能力被拦截时回调（显示原因） */
   onBlocked?: (blocked: { commandId: string; reason: string }) => void
   /** 需要告知用户的结果（如浏览器解析去掉了脚本、页数变化） */
   onNotice?: (text: string) => void
+  // ---- 以下为宿主传入的 AJ 合同选项，取值见 buildAjPdfHostOptions ----
+  features?: {
+    datasetBinding?: boolean
+    reportWidgets?: boolean | Record<string, boolean>
+    basePdfOverlay?: boolean
+  }
+  hiddenMenus?: string[]
+  blockedCommands?: Record<string, string>
+  commandGuard?: (
+    info: { id: string; params?: unknown },
+    context: { getSnapshot: () => any }
+  ) => string | null | undefined
+  disallowedInteractionModes?: ('ink' | 'form')[]
+  validator?: AjPdfValidator
+  browserValidator?: AjPdfValidator
+  requireExplicitIoTarget?: boolean
+  rejectRotatedOrCroppedBasePdf?: boolean
+  flattenBasePdfAcroForm?: boolean
+  stripTransientMetadataOnSave?: boolean
+  stripSampleDataWhenNoData?: boolean
 }
+
+/** 校验函数（通用包 PdfSnapshotValidator）：返回问题列表，空数组为通过 */
+export type AjPdfValidator = (
+  snapshot: AjPdfSnapshot,
+  context: { phase: 'view' | 'export' | 'inspect'; target: 'browser' | 'server' }
+) => { code: string; message: string; pageId?: string; elementId?: string }[]
 
 /** mountPdf 返回的句柄（同 runtime-bundle 的 IDesignerHandle） */
 export interface AjPdfHandle {
@@ -90,16 +100,13 @@ export interface AjPdfHandle {
    * 设计器不用它，浏览器导入改走 runtime.io.decodePdf + buildImportedSnapshot
    */
   importFile: (file: File, options?: { target?: AjPdfIoTarget }) => Promise<AjPdfSnapshot>
-  /**
-   * 更新左栏字段树：入口只改 metadata.datasets，不进撤销栈（pdfs.mutation.update-unit-props）。
-   * 资源包没有提供时设计器退回 loadSnapshot（会产生一条撤销记录）
-   */
-  setDatasets?: (datasets: AjPdfHostDataset[]) => void | Promise<void>
+  /** 更新左栏字段树：入口只改 metadata.datasets，不进撤销栈（pdfs.mutation.update-unit-props） */
+  setDatasets: (datasets: AjPdfHostDataset[]) => void | Promise<void>
   save: () => Promise<void>
   dispose: () => void
 }
 
-/** 浏览器严格解析的结果（同资源包 pdf-core.js 的 decodePdf）：只有底图与页尺寸，不含元素 */
+/** 浏览器严格解析的结果（io.decodePdf）：只有底图与页尺寸，不含元素 */
 export interface AjPdfDecodeResult {
   outcome: {
     sourceDocumentRef: {
@@ -117,24 +124,347 @@ export interface AjPdfDecodeResult {
 /** pdf、pdf-workbench 入口的运行时模块 */
 export interface UniverPdfRuntime {
   RUNTIME: { univer: string; version: string; api: number; entry: string }
-  /** 默认合同范围：浏览器能生成的元素类型（不含表格）与图形类型 */
-  AJ_PDF_SCOPE?: { elementTypes: readonly string[]; shapeTypes: readonly string[] }
   mountPdf: (
     container: HTMLElement,
     options?: AjPdfMountOptions
   ) => AjPdfHandle | Promise<AjPdfHandle>
   /**
-   * 浏览器编解码（资源包 pdf-core.js 的 io，两个入口都导出）：
+   * 浏览器编解码（两个入口都导出）：宿主按 AJ_PDF_DECODE_OPTIONS、AJ_PDF_ENCODE_OPTIONS 传入 AJ 合同；
    * decodePdf 对非 PDF、损坏、加密、页面带旋转或裁剪框的文件直接报错，去掉脚本等活动内容并在 warnings 里列出，不会像组件原生导入那样退回 A4；
    * encodePdf 按 AJ 合同生成 PDF，范围外的内容（如表格）整体报错，不静默跳过
    */
-  io?: {
-    decodePdf?: (input: Uint8Array | File, fileName?: string) => Promise<AjPdfDecodeResult>
-    encodePdf?: (snapshot: AjPdfSnapshot) => Promise<Uint8Array>
+  io: {
+    decodePdf: (
+      input: Uint8Array | File,
+      fileName?: string,
+      options?: { rejectRotatedOrCroppedPages?: boolean; flattenAcroForm?: boolean }
+    ) => Promise<AjPdfDecodeResult>
+    encodePdf: (
+      snapshot: AjPdfSnapshot,
+      options?: {
+        validator?: AjPdfValidator
+        stripSampleDataWhenNoData?: boolean
+      }
+    ) => Promise<Uint8Array>
   }
 }
 
-const isPdfRuntime = (runtime: any) => typeof runtime.mountPdf === 'function'
+// ========== AJ 合同（宿主侧，挂载、编解码时传入） ==========
+
+/** AJ PDF 合同范围：浏览器能生成的元素类型与图形类型 */
+export const AJ_PDF_SCOPE = {
+  elementTypes: ['text', 'image', 'shape', 'line', 'ellipse'],
+  shapeTypes: ['rect', 'line', 'ellipse']
+}
+
+/** 设计器的设计范围：浏览器范围另开放后端已支持的单页表格 */
+export const AJ_PDF_DESIGN_SCOPE = {
+  elementTypes: [...AJ_PDF_SCOPE.elementTypes, 'table'],
+  shapeTypes: AJ_PDF_SCOPE.shapeTypes
+}
+
+type AjPdfScope = { elementTypes: string[]; shapeTypes: string[] }
+
+const ELEMENT_LABELS: Record<string, string> = {
+  text: '文本',
+  list: '列表',
+  image: '图片',
+  svg: 'SVG',
+  table: '表格',
+  qrcode: '二维码',
+  barcode: '条码',
+  shape: '图形',
+  line: '直线',
+  ellipse: '椭圆',
+  polygon: '多边形',
+  stamp: '印章',
+  ink: '手写笔迹',
+  checkbox: '复选框',
+  radioGroup: '单选组',
+  select: '下拉框',
+  annotation: '审阅批注',
+  redaction: '脱敏涂黑'
+}
+const describeElement = (type: string) => ELEMENT_LABELS[type] || String(type)
+
+/** 合同外的模板元数据：组件能设置，但 AJ 后端不处理 */
+const UNSUPPORTED_METADATA: Record<string, string> = {
+  watermarkText: '防伪水印',
+  excludeBasePdfOnExport: '导出时去掉底图',
+  startPageNumber: '起始页码',
+  bookmarks: '书签',
+  batesConfig: 'Bates 编号',
+  nativeTextSpansByPage: '底图原生文字编辑'
+}
+
+const PDF_DATA_URI_PREFIX = 'data:application/pdf;base64,'
+const IMAGE_DATA_URI_RE = /^data:image\/(png|jpe?g);base64,/i
+
+/** 元素与页面没有交集：导出时不会出现在纸面上 */
+const isOutsidePage = (element: any, size: any) => {
+  const t = element?.transform
+  if (!t || !size) return false
+  return (
+    t.left >= size.width || t.top >= size.height || t.left + t.width <= 0 || t.top + t.height <= 0
+  )
+}
+
+/**
+ * 按 AJ 合同检查快照，逐条列出范围外的内容（纯函数，不改快照）。
+ * scopeLabel 是提示里范围的名称
+ */
+export const createAjPdfValidator =
+  (scope: AjPdfScope, scopeLabel = 'AJ PDF 合同'): AjPdfValidator =>
+  (snapshot) => {
+    const problems: { code: string; message: string; pageId?: string; elementId?: string }[] = []
+    const add = (code: string, message: string, extra?: { pageId?: string; elementId?: string }) =>
+      problems.push({ code, message, ...(extra || {}) })
+    const doc = snapshot.document
+    const ref = snapshot.sourceDocumentRef
+    let basePdfPageCount = 0
+    if (ref) {
+      if (!ref.dataUri) add('BASE_PDF_MISSING', '底图没有内容（sourceDocumentRef.dataUri 为空）')
+      else if (!ref.dataUri.startsWith(PDF_DATA_URI_PREFIX))
+        add('BASE_PDF_EXTERNAL', '底图必须内嵌为 data:application/pdf;base64，不支持外部地址')
+      basePdfPageCount = Number(ref.pageCount) || 0
+    }
+    doc.pageOrder.forEach((pageId: string, index: number) => {
+      const page = doc.pages[pageId]
+      const label = `第 ${index + 1} 页`
+      if (page.sourcePageNumber != null) {
+        if (!ref) {
+          add('BASE_PDF_PAGE', `${label}引用了底图第 ${page.sourcePageNumber} 页，但模板没有底图`, {
+            pageId
+          })
+        } else if (basePdfPageCount && page.sourcePageNumber > basePdfPageCount) {
+          add(
+            'BASE_PDF_PAGE',
+            `${label}引用了底图第 ${page.sourcePageNumber} 页，底图只有 ${basePdfPageCount} 页`,
+            { pageId }
+          )
+        }
+      }
+      if (page.rotation)
+        add('PAGE_ROTATION', `${label}设置了旋转 ${page.rotation}°，不在 AJ PDF 合同里`, { pageId })
+      if (page.cropBox) add('PAGE_CROP_BOX', `${label}设置了裁剪框，不在 AJ PDF 合同里`, { pageId })
+      const elements: Record<string, any> = snapshot.editState?.elementsByPage?.[pageId] || {}
+      const size = page.pageSize || doc.pageSize
+      for (const [elementId, element] of Object.entries(elements)) {
+        const where = { pageId, elementId }
+        const name = `${label}的${describeElement(element.type)}「${element.name || elementId}」`
+        if (!element.hidden && isOutsidePage(element, size)) {
+          add(
+            'ELEMENT_OUT_OF_PAGE',
+            `${name}：整个在页面之外（页面 ${Math.round(size.width)}×${Math.round(size.height)} pt），不会输出`,
+            where
+          )
+        }
+        if (!scope.elementTypes.includes(element.type)) {
+          add('ELEMENT_TYPE', `${name}：${describeElement(element.type)}不在${scopeLabel}里`, where)
+          continue
+        }
+        if (element.type === 'shape' && !scope.shapeTypes.includes(element.shapeType || 'rect')) {
+          add('SHAPE_TYPE', `${name}：形状 ${element.shapeType} 不在${scopeLabel}里`, where)
+        }
+        if (element.type === 'image') {
+          let src = element.src || ''
+          if (element.resourceId) {
+            const binding = snapshot.resourceBindings?.[element.resourceId]
+            if (!binding)
+              add('IMAGE_RESOURCE', `${name}：引用的资源 ${element.resourceId} 不存在`, where)
+            else src = binding.dataUri || ''
+          }
+          if (src && !IMAGE_DATA_URI_RE.test(src)) {
+            add(
+              'IMAGE_SOURCE',
+              `${name}：图片必须内嵌为 PNG 或 JPEG（data URI），不支持外部地址、SVG、WebP、GIF`,
+              where
+            )
+          } else if (!src && !element.bindingField) {
+            add('IMAGE_EMPTY', `${name}：没有图片内容，也没有绑定字段`, where)
+          }
+        }
+        if (
+          element.type === 'text' &&
+          Array.isArray(element.richSpans) &&
+          element.richSpans.length
+        ) {
+          add('TEXT_FEATURE', `${name}：富文本片段（richSpans）不在 AJ PDF 合同里`, where)
+        }
+        if (element.type === 'text' && Number(element.columns) > 1) {
+          add(
+            'TEXT_FEATURE',
+            `${name}：多栏文本（columns=${element.columns}）不在 AJ PDF 合同里`,
+            where
+          )
+        }
+        if (element.type === 'table' && (element.showPageSubtotal || element.showGrandTotal)) {
+          add('TABLE_FEATURE', `${name}：表格的页小计、总计不在 AJ PDF 合同里`, where)
+        }
+        if (element.linkUrl || element.linkPageIndex != null) {
+          add('ELEMENT_LINK', `${name}：设置了链接，导出的 PDF 不保留链接等活动内容`, where)
+        }
+      }
+    })
+    for (const [key, label] of Object.entries(UNSUPPORTED_METADATA)) {
+      const value = snapshot.metadata?.[key]
+      if (value === undefined || value === null || value === false || value === '') continue
+      if (typeof value === 'object' && !Array.isArray(value) && !Object.keys(value).length) continue
+      if (Array.isArray(value) && !value.length) continue
+      add('METADATA', `模板设置了${label}（metadata.${key}），不在 AJ PDF 合同里`)
+    }
+    if (Object.keys(snapshot.editState?.nativeTextSpansByPage || {}).length) {
+      add(
+        'METADATA',
+        '模板带有底图原生文字编辑（editState.nativeTextSpansByPage），不在 AJ PDF 合同里'
+      )
+    }
+    if (snapshot.editState?.suppressedSourceIds?.length) {
+      add('METADATA', '模板隐藏了底图原生文字（editState.suppressedSourceIds），不在 AJ PDF 合同里')
+    }
+    return problems
+  }
+
+/** 浏览器生成范围的校验：浏览器导出（io.encodePdf）、浏览器预览、inspect().browserProblems */
+export const ajPdfBrowserValidator = createAjPdfValidator(AJ_PDF_SCOPE, '浏览器生成范围')
+
+/** 工作台里不开放的组件能力：命令编号 → 原因（blockedCommands） */
+export const AJ_PDF_BLOCKED_COMMANDS: Record<string, string> = {
+  'pdfs-ui.operation.upload-base-pdf':
+    '组件自带的导入不能选择处理方式；请用顶部「导入PDF」（按次选择服务端或浏览器）',
+  'pdfs-ui.operation.open-preview':
+    '组件自带的预览、JSON 交换在浏览器填数或整体改写模板；请用顶部「预览」，导出在预览里',
+  'pdfs-ui.operation.save-to-host': '保存请用顶部「保存」（带 AJ 的版本号）',
+  'pdfs.command.replace-snapshot':
+    '整体替换模板（AI 生成、JSON 应用）会覆盖整个模板，不在 AJ PDF 合同里',
+  'pdfs.command.save-version': '组件的内存版本与 AJ 的保存版本号（乐观锁）是两套，工作台不开放',
+  'pdfs.command.restore-version': '组件的内存版本与 AJ 的保存版本号（乐观锁）是两套，工作台不开放',
+  'pdfs.command.set-bates-config': 'Bates 编号不在 AJ PDF 合同里，服务端导出不处理',
+  'pdfs.command.set-bookmarks': '书签不在 AJ PDF 合同里，服务端导出不处理',
+  'pdfs.command.set-native-text-spans': '底图原生文字编辑不在 AJ PDF 合同里，服务端导出不处理',
+  'pdfs.command.replace-native-text': '底图原生文字编辑不在 AJ PDF 合同里，服务端导出不处理',
+  'pdfs.command.set-page-crop-box': '页面裁剪不在 AJ PDF 合同里，服务端导出不处理',
+  'pdfs.command.rotate-page': '页面旋转不在 AJ PDF 合同里，服务端导出不处理'
+}
+
+const isAllowedElement = (scope: AjPdfScope, type: string, shapeType?: string) =>
+  scope.elementTypes.includes(type) &&
+  (type !== 'shape' || scope.shapeTypes.includes(shapeType || 'rect'))
+
+/** 动态命令检查（commandGuard）：命令越出合同时返回原因 */
+export const createAjPdfCommandGuard =
+  (scope: AjPdfScope): NonNullable<AjPdfMountOptions['commandGuard']> =>
+  (info, context) => {
+    const params: any = info.params || {}
+    switch (info.id) {
+      case 'pdfs.command.add-element': {
+        const type = params.elementType || params.element?.type || 'text'
+        const shapeType = params.element?.shapeType
+        if (isAllowedElement(scope, type, shapeType)) return ''
+        return `${describeElement(type)}${type === 'shape' && shapeType ? '（' + shapeType + '）' : ''}不在 AJ PDF 合同里，服务端导出不处理`
+      }
+      case 'pdfs.command.update-elements': {
+        const linked = (params.updates || []).some((item: any) => {
+          const value = item.patch || item.element || {}
+          return (
+            !!value.linkUrl || (value.linkPageIndex !== undefined && value.linkPageIndex !== null)
+          )
+        })
+        return linked ? '元素链接是 PDF 活动内容，AJ PDF 合同不保留' : ''
+      }
+      case 'pdfs-ui.operation.set-interaction-mode':
+        return params.mode === 'ink' || params.mode === 'form'
+          ? '手写笔迹、表单填写模式不在 AJ PDF 合同里'
+          : ''
+      case 'pdfs.command.find-and-replace-text': {
+        if (params.includeNativeText === false) return ''
+        const spans = context.getSnapshot()?.editState?.nativeTextSpansByPage
+        return spans && Object.keys(spans).length
+          ? '替换底图原生文字不在 AJ PDF 合同里；请取消「包含底图文字」后再替换'
+          : ''
+      }
+      default:
+        return ''
+    }
+  }
+
+/** 插入类菜单 → [元素类型, 形状]：不在范围内的隐藏 */
+const INSERT_MENUS: Record<string, [string, string?]> = {
+  'pdfs-ui.menu.insert-text': ['text'],
+  'pdfs-ui.menu.start-insert-text': ['text'],
+  'pdfs-ui.menu.insert-paragraph': ['text'],
+  'pdfs-ui.menu.insert-list': ['list'],
+  'pdfs-ui.menu.insert-divider': ['shape', 'line'],
+  'pdfs-ui.menu.insert-image': ['image'],
+  'pdfs-ui.menu.insert-image-2': ['image'],
+  'pdfs-ui.menu.insert-table': ['table'],
+  'pdfs-ui.menu.insert-table-2': ['table'],
+  'pdfs-ui.menu.insert-static-table': ['table'],
+  'pdfs-ui.menu.insert-qrcode': ['qrcode'],
+  'pdfs-ui.menu.insert-qrcode-2': ['qrcode'],
+  'pdfs-ui.menu.insert-barcode': ['barcode'],
+  'pdfs-ui.menu.insert-barcode-2': ['barcode'],
+  'pdfs-ui.menu.insert-shape': ['shape', 'rect'],
+  'pdfs-ui.menu.insert-stamp': ['stamp'],
+  'pdfs-ui.menu.insert-stamp-2': ['stamp']
+}
+
+/** 始终隐藏的组件菜单：导入、预览、JSON 交换、手写笔迹与批注 */
+const ALWAYS_HIDDEN_MENUS = [
+  'pdfs-ui.operation.upload-base-pdf',
+  'pdfs-ui.operation.open-preview',
+  'pdfs-ui.menu.open-json',
+  'pdfs-ui.menu.mode-ink',
+  'pdfs-ui.menu.annotate-highlight',
+  'pdfs-ui.menu.annotate-underline',
+  'pdfs-ui.menu.annotate-strike',
+  'pdfs-ui.menu.annotate-stamp'
+]
+
+/** mountPdf 的 AJ 宿主选项：界面裁剪、菜单与命令限制、校验、导入导出必须显式指定 target、保存剥离临时元数据 */
+export const buildAjPdfHostOptions = (
+  scope: AjPdfScope = AJ_PDF_DESIGN_SCOPE
+): Partial<AjPdfMountOptions> => ({
+  features: {
+    datasetBinding: true,
+    reportWidgets: {
+      qrcode: scope.elementTypes.includes('qrcode'),
+      barcode: scope.elementTypes.includes('barcode'),
+      dynamicTable: scope.elementTypes.includes('table')
+    },
+    // 组件自带的底图上传、移除按钮：导入只走宿主按钮
+    basePdfOverlay: false
+  },
+  hiddenMenus: [
+    ...ALWAYS_HIDDEN_MENUS,
+    ...Object.entries(INSERT_MENUS)
+      .filter(([, [type, shapeType]]) => !isAllowedElement(scope, type, shapeType))
+      .map(([id]) => id)
+  ],
+  blockedCommands: AJ_PDF_BLOCKED_COMMANDS,
+  commandGuard: createAjPdfCommandGuard(scope),
+  disallowedInteractionModes: ['ink', 'form'],
+  validator: createAjPdfValidator(scope),
+  browserValidator: ajPdfBrowserValidator,
+  // 导入、导出必须显式指定 target，不自动选择
+  requireExplicitIoTarget: true,
+  rejectRotatedOrCroppedBasePdf: true,
+  flattenBasePdfAcroForm: true,
+  // 字段树、示例数据不写进模板；不传 data 时不用快照里的示例数据填数
+  stripTransientMetadataOnSave: true,
+  stripSampleDataWhenNoData: true
+})
+
+/** 浏览器严格解析 PDF 的选项（io.decodePdf 的第三个参数）：拒绝旋转、裁剪的页面，表单域固化进底图 */
+export const AJ_PDF_DECODE_OPTIONS = { rejectRotatedOrCroppedPages: true, flattenAcroForm: true }
+
+/** 浏览器生成 PDF 的选项（io.encodePdf 的第二个参数）：限定在浏览器生成范围 */
+export const AJ_PDF_ENCODE_OPTIONS = {
+  validator: ajPdfBrowserValidator,
+  stripSampleDataWhenNoData: true
+}
+
+const isPdfRuntime = (runtime: any) => typeof runtime.mountPdf === 'function' && !!runtime.io
 
 /** 加载查看入口（只用它的 io.encodePdf，不挂样式）；同一页面只加载一次 */
 export const loadUniverPdfRuntime = (): Promise<UniverPdfRuntime> =>
@@ -245,15 +575,6 @@ export const buildImportedSnapshot = (
 
 /** 宿主注入到 metadata 的键：字段树、示例数据，不属于模板 */
 const HOST_METADATA_KEYS = ['datasets', 'sampleData'] as const
-
-/** 复制快照并把字段树写到 metadata.datasets，供组件左栏「数据集」页签使用 */
-export const withHostDatasets = (
-  snapshot: AjPdfSnapshot,
-  datasets: AjPdfDatasetSchema[]
-): AjPdfSnapshot => ({
-  ...snapshot,
-  metadata: { ...(snapshot.metadata ?? {}), datasets }
-})
 
 /** 记下快照自带（不是宿主注入）的 metadata.datasets、sampleData，保存时还原 */
 export const pickBaselineMetadata = (snapshot: AjPdfSnapshot | null): Record<string, unknown> => {

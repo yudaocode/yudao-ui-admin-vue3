@@ -3,7 +3,7 @@
  * 本页面是 AJ 宿主：顶部工具栏（返回、预览、保存、导入 PDF、数据集管理）与保存合同。
  * 报表内容是 yudao-univer PDF 快照（IPdfUnitData）：底图、页尺寸与顺序、套打元素，元素的 bindingField 为「数据集编码.字段」，
  * 由服务端按同一份合同取数、叠加生成 PDF；字段树、示例数据不写进模板。浏览器不取数、不填数。
- * PDF 没有经典设计器：资源包没有接口版本一致的 pdf-workbench 入口时提示更换资源包。
+ * PDF 没有经典设计器：资源地址未配置、清单读不到、不是通用资源包或 pdf-workbench 入口接口版本不一致时提示原因。
  * 预览由服务端按库里保存的内容填数后返回快照，并同次生成 PDF（pdfData，base64，只在预览响应里、不持久化）；导出 PDF 在查看器里完成；
  * 导入 PDF 只转换不保存（底图去掉活动内容），服务端返回去掉内容的 warnings。
  * PDF 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 没有）。
@@ -155,9 +155,11 @@ import * as PdfApi from '@/api/report/ajreport/pdf'
 import type { UniverIoCapabilities } from '../../excel/components/univerRuntime'
 import { AJ_PERMISSION } from '../../utils/constants'
 import {
+  AJ_PDF_DECODE_OPTIONS,
   UNIVER_PDF_WORKBENCH_ENTRY,
   assertContentSize,
   attachPdfWorkbenchStyle,
+  buildAjPdfHostOptions,
   buildImportedSnapshot,
   checkPdfWorkbench,
   getPdfIoCapabilities,
@@ -165,8 +167,6 @@ import {
   parsePdfSnapshot,
   pickBaselineMetadata,
   stripHostMetadata,
-  withHostDatasets,
-  type AjPdfDatasetSchema,
   type AjPdfHandle,
   type AjPdfHostDataset,
   type AjPdfSnapshot,
@@ -255,40 +255,7 @@ const hostDatasets = (): AjPdfHostDataset[] =>
     }))
 
 /**
- * 入口没有 setDatasets 时注入到快照 metadata.datasets 的字段树（组件写到元素的 bindingField）。
- * 单值字段键为「数据集编码.字段」，服务端取第一行；另有一项「明细表」，键为数据集编码，服务端按行填表格
- */
-const treeDatasets = (): AjPdfDatasetSchema[] =>
-  dataSet.value
-    .filter((item) => !item.unavailable)
-    .map((item) => {
-      const fields = (item.sampleFields || []).map((field) => String(field).trim())
-      return {
-        code: item.code,
-        name: item.name,
-        fields: [
-          ...fields.map((field) => ({
-            key: item.code + '.' + field,
-            label: field,
-            type: 'text' as const
-          })),
-          ...(fields.length
-            ? [
-                {
-                  key: item.code,
-                  label: item.name + '（明细表）',
-                  type: 'table' as const,
-                  columns: fields.map((field) => ({ field, header: field }))
-                }
-              ]
-            : [])
-        ]
-      }
-    })
-
-/**
- * 数据集增删后更新左栏字段树。资源包提供 setDatasets 时只改 metadata.datasets、不进撤销栈，
- * 撤销不会把已删数据集的字段树带回来；没有提供时退回整份重新载入（会产生一条撤销记录，见 univerPdfs.ts 的集成点说明）。
+ * 数据集增删后更新左栏字段树：setDatasets 只改 metadata.datasets、不进撤销栈，撤销不会把已删数据集的字段树带回来。
  * 导入进行中不更新：导入替换快照时会带上当时的字段树
  */
 watch(
@@ -304,11 +271,10 @@ watch(
   { deep: true }
 )
 
-/** 把当前数据集写进左栏字段树：优先 setDatasets（不进撤销栈），没有时整份重新载入 */
+/** 把当前数据集写进左栏字段树（不进撤销栈） */
 const applyDatasets = async () => {
   if (!handle) return
-  if (handle.setDatasets) await handle.setDatasets(hostDatasets())
-  else await handle.loadSnapshot(withHostDatasets(handle.getSnapshot(), treeDatasets()))
+  await handle.setDatasets(hostDatasets())
 }
 
 /** 返回：有上一页时后退，否则回到 PDF 套打报表列表 */
@@ -372,10 +338,9 @@ const mountWorkbench = async (snapshot: AjPdfSnapshot | null) => {
         // 新建时为空，入口按默认 A4 空白页创建
         snapshot: snapshot ?? undefined,
         datasets: hostDatasets(),
-        // 设计时开放后端已支持的单页表格（明细表，bindingField 为数据集编码）；其余元素类型、图形类型用入口默认
-        scope: runtime.AJ_PDF_SCOPE
-          ? { elementTypes: [...runtime.AJ_PDF_SCOPE.elementTypes, 'table'] }
-          : undefined,
+        // AJ 合同由宿主传入：设计时开放后端已支持的单页表格
+        // （明细表，bindingField 为数据集编码）、功能区菜单与命令拦截、校验、导入导出必须显式指定 target 等，见 buildAjPdfHostOptions
+        ...buildAjPdfHostOptions(),
         // 只在 handle.save() 时回调（入口没有保存快捷键，宿主也不调用它）；接上是为了万一被调用时仍走宿主的保存合同
         onSave: () => save(),
         // 同 Word 工作台：被拦截的组件能力、需要告知的结果都提示出来
@@ -394,8 +359,6 @@ const mountWorkbench = async (snapshot: AjPdfSnapshot | null) => {
     }
     handle = created
     mountElement = element
-    // 入口不认 datasets 选项（没有 setDatasets）时，按快照注入字段树
-    if (!created.setDatasets && hostDatasets().length) await applyDatasets()
     return true
   } catch (error: any) {
     errorMessage.value = error?.message || String(error)
@@ -484,11 +447,11 @@ const addUnavailableDataSet = (code: string) => {
 
 /** 打开导入弹窗：按资源包清单决定是否提供浏览器处理，每次默认服务端 */
 const openImport = async () => {
-  // 浏览器处理：清单声明支持、且入口提供严格解析时才出现
+  // 浏览器处理：宿主开放且清单声明支持、工作台已加载时才出现
   const capabilities = await getPdfIoCapabilities(UNIVER_PDF_WORKBENCH_ENTRY)
   ioCapabilities.value = {
     ...capabilities,
-    pdfImport: !!capabilities.pdfImport && typeof runtime?.io?.decodePdf === 'function'
+    pdfImport: !!capabilities.pdfImport && !!runtime
   }
   importMode.value = IO_MODE.SERVER
   importVisible.value = true
@@ -542,9 +505,13 @@ const uploadPdf = async (evt: Event) => {
     let warnings: { message: string }[]
     if (mode === IO_MODE.BROWSER) {
       // 浏览器处理：由资源包严格解析（坏文件、加密、非 PDF 直接报错），不用组件原生的原位换底图导入
-      const decodePdf = runtime?.io?.decodePdf
-      if (!decodePdf) throw new Error('当前资源包没有提供浏览器严格解析（io.decodePdf）')
-      const decoded = await decodePdf(new Uint8Array(await file.arrayBuffer()), file.name)
+      const decodePdf = runtime?.io.decodePdf
+      if (!decodePdf) throw new Error('工作台尚未加载完成，请稍后再导入')
+      const decoded = await decodePdf(
+        new Uint8Array(await file.arrayBuffer()),
+        file.name,
+        AJ_PDF_DECODE_OPTIONS
+      )
       snapshot = buildImportedSnapshot(decoded, file.name)
       // 超过 content 列上限的内容无法保存：替换当前内容前拦下，当前模板不变（服务端导入由后端校验）
       assertContentSize(snapshot)
@@ -560,12 +527,10 @@ const uploadPdf = async (evt: Event) => {
       return
     }
     // 2. 替换工作台内容；成功后才换底稿 metadata，失败时还原导入前的模板
-    await replaceSnapshot(
-      handle.setDatasets ? snapshot : withHostDatasets(snapshot, treeDatasets())
-    )
+    await replaceSnapshot(snapshot)
     baselineMetadata = pickBaselineMetadata(snapshot)
     // 换内容后重新写入字段树（不进撤销栈）
-    if (handle.setDatasets) await handle.setDatasets(hostDatasets())
+    await handle.setDatasets(hostDatasets())
     const pageCount = snapshot.document?.pageOrder?.length
     const via = (mode === IO_MODE.BROWSER ? '浏览器处理' : '服务端处理') + `，共 ${pageCount} 页`
     if (warnings.length) {

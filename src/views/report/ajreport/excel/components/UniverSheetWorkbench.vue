@@ -18,7 +18,7 @@
 /**
  * Excel 设计器工作台容器（yudao-univer Workbench，资源包的 sheets-workbench 入口）：只给设计器用。
  *
- * 接口与 UniverSheet.vue 相同（快照、单元格、图表），另有字段树（setDatasets）、合同摘要（summarize）。
+ * 接口与 UniverSheet.vue 相同（快照、单元格、图表），另有字段树（setDatasets）、合同摘要（summarize，宿主侧计算）。
  * 图表同样由宿主的 ECharts 画在运行时提供的浮动容器里；每次 create 都销毁旧实例、整个工作簿重新挂载（导入 xlsx 也一样）。
  * 挂载是异步的：用序号丢弃晚到的实例（重复创建、离开页面时）。工作台样式按组件挂上、离开时释放（引用计数见 univerWorkbench.ts）。
  */
@@ -26,8 +26,10 @@ import echarts from '@/plugins/echarts'
 import { refreshChartOptions, toEChartsOption } from './excelChart'
 import type { AjExcelChart, UniverCellInfo } from './univerRuntime'
 import {
+  AJ_WORKBENCH_OPTIONS,
   attachUniverWorkbenchStyle,
   loadUniverWorkbench,
+  summarizeContract,
   type UniverWorkbenchBlocked,
   type UniverWorkbenchContractSummary,
   type UniverWorkbenchDataset,
@@ -132,6 +134,8 @@ const create = async (snapshot: Record<string, any> | null, datasets: UniverWork
     let created: UniverWorkbenchHandle
     try {
       created = await runtime.mountWorkbench(element, snapshot, {
+        // AJ 合同由宿主传入（见 univerWorkbench.ts）
+        ...AJ_WORKBENCH_OPTIONS,
         datasets,
         renderChart,
         onSelection: (cell) => emit('selection', cell),
@@ -166,11 +170,9 @@ const endEditing = async () => {
   await handle?.endEditing()
 }
 const setDatasets = (datasets: UniverWorkbenchDataset[]) => handle?.setDatasets(datasets)
-/** 快照的合同摘要；不传快照时取当前工作簿 */
-const summarize = (snapshot?: Record<string, any>): UniverWorkbenchContractSummary => {
-  if (snapshot && runtime) return runtime.summarizeContract(snapshot)
-  return requireHandle().summarize()
-}
+/** 快照的合同摘要（宿主侧计算）；不传快照时取当前工作簿 */
+const summarize = (snapshot?: Record<string, any>): UniverWorkbenchContractSummary =>
+  summarizeContract(snapshot ?? requireHandle().save())
 const getBlocked = () => handle?.getBlocked() ?? []
 const getActiveCell = () => handle?.getActiveCell() ?? null
 const setCellValue = (row: number, column: number, value: any) =>
@@ -188,9 +190,9 @@ const addChart = (
 const updateChart = (id: string, chart: AjExcelChart) => requireHandle().updateChart(id, chart)
 const removeChart = (id: string) => requireHandle().removeChart(id)
 const getHandle = () => handle
-/** 右侧属性面板（Univer 侧栏）是否显示；资源包不支持时为 false */
-const isInspectorOpen = () => handle?.isInspectorOpen?.() ?? false
-const setInspectorOpen = (open: boolean) => handle?.setInspectorOpen?.(open)
+/** 右侧属性面板（Univer 侧栏）是否显示；未挂载时为 false */
+const isInspectorOpen = () => handle?.isInspectorOpen() ?? false
+const setInspectorOpen = (open: boolean) => handle?.setInspectorOpen(open)
 
 defineExpose({
   create,

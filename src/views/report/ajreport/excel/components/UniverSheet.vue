@@ -31,6 +31,7 @@ import {
   type UniverHandle,
   type UniverMountOptions
 } from './univerRuntime'
+import { AJ_SHEETS_CONTRACT_OPTIONS } from './univerWorkbench'
 
 defineOptions({ name: 'AjUniverSheet' })
 
@@ -134,6 +135,8 @@ const create = async (
     try {
       created = await runtime.mountWorkbook(element, snapshot, {
         ...options,
+        // AJ 合同由宿主传入（见 univerWorkbench.ts）
+        ...AJ_SHEETS_CONTRACT_OPTIONS,
         renderChart,
         onSelection: (cell) => emit('selection', cell),
         onDrop: (cell) => emit('drop', cell)

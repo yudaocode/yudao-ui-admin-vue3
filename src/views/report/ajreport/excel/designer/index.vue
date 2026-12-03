@@ -7,8 +7,8 @@
  * Excel 报表设计器（移植自 AJ-Report excelreport/designer）。
  * 表格引擎是 Univer（上游跟进 AF.24，原为 Luckysheet），本页面只通过 UniverSheet 暴露的方法操作表格；
  * 报表内容是 Univer 工作簿快照，单元格的扩展属性在单元格 custom 里，查看设置在工作簿 custom 里。
- * 资源包清单里有 sheets-workbench 入口（接口版本一致）时改用 yudao-univer 工作台（WorkbenchDesigner.vue），
- * 地址带 designer=classic、或资源包没有该入口时仍用本页面（经典设计器），两者保存的内容相同。
+ * 默认用通用资源包 sheets-workbench 入口的 yudao-univer 工作台（WorkbenchDesigner.vue）；地址带 designer=classic 时用本页面
+ * （经典设计器，同一资源包的经典入口），两者保存的内容相同。
  * 预览、导出（xlsx、pdf、docx）都在查看器里由服务端按库里保存的内容展开数据集后生成；浏览器不取数、不展开数据集。
  * Excel 报表保存时按报表编码新增或更新，只带版本号做乐观锁（没有 reportId，与 Word、PDF 报表不同）。
  !-->
@@ -25,8 +25,6 @@
       title="无权限"
       :sub-title="`您没有 Excel 报表的设计权限（${AJ_PERMISSION.EXCEL.design}），请联系管理员`"
     />
-    <!-- 读资源包清单、决定用哪个设计器 -->
-    <div v-else-if="designerMode === 'pending'" v-loading="true" class="wh-full"></div>
     <template v-else>
       <!-- 左侧：数据集及字段，字段可拖进单元格 -->
       <div
@@ -264,7 +262,6 @@ import {
 } from '../components/excelChart'
 import UniverSheet from '../components/UniverSheet.vue'
 import type { AjExcelChart, UniverCellInfo } from '../components/univerRuntime'
-import { checkExcelWorkbench } from '../components/univerWorkbench'
 import { getViewConfig, listSheets, parseSnapshot, setViewConfig } from '../components/viewConfig'
 
 const ViewConfigDialog = defineAsyncComponent(() => import('./ViewConfigDialog.vue'))
@@ -277,13 +274,9 @@ const route = useRoute()
 const router = useRouter()
 const message = useMessage()
 
-/**
- * 用哪个设计器（打开时决定，切换时整页重新打开）：地址带 designer=classic 时用经典设计器；
- * 否则读资源包清单，有接口版本一致的 sheets-workbench 入口时用工作台，没有时用经典设计器
- */
-const designerMode = ref<'pending' | 'workbench' | 'classic'>(
-  route.query.designer === 'classic' ? 'classic' : 'pending'
-)
+/** 用哪个设计器（打开时决定，切换时整页重新打开）：地址带 designer=classic 时用经典设计器，否则用工作台 */
+const designerMode: 'workbench' | 'classic' =
+  route.query.designer === 'classic' ? 'classic' : 'workbench'
 
 const hasDesignPermission = checkPermi([AJ_PERMISSION.EXCEL.design])
 const reportCode = route.query.reportCode as string | undefined
@@ -753,14 +746,8 @@ const handleHideIfChange = (hideIf: string) => {
 
 onMounted(async () => {
   if (!hasDesignPermission) return
-  if (designerMode.value === 'pending') {
-    const workbench = await checkExcelWorkbench()
-    if (!workbench.available) console.info('[AjExcelDesigner] 使用经典设计器：' + workbench.reason)
-    designerMode.value = workbench.available ? 'workbench' : 'classic'
-    if (designerMode.value === 'workbench') return
-    // 等经典设计器的表格容器渲染出来
-    await nextTick()
-  }
+  // 工作台由 WorkbenchDesigner 自己加载
+  if (designerMode === 'workbench') return
   await loadDataSetOptions()
   await design()
 })

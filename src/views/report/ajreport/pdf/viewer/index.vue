@@ -124,6 +124,7 @@ import * as PdfApi from '@/api/report/ajreport/pdf'
 import * as ShareAccessApi from '@/api/report/ajreport/share/access'
 import { AJ_PERMISSION } from '../../utils/constants'
 import {
+  AJ_PDF_ENCODE_OPTIONS,
   PDF_MIME_TYPE,
   UNIVER_PDF_ENTRY,
   decodePdfData,
@@ -414,9 +415,9 @@ const handleExport = async (mode: string) => {
         '浏览器处理用当前预览的数据在浏览器生成 PDF，不重新取数；超出浏览器范围的内容（如表格）会报错，这时请改用服务端处理。字体与排版可能与屏幕上的服务端结果不同。继续吗？',
         '浏览器处理导出'
       )
-      const encodePdf = (await loadUniverPdfRuntime()).io?.encodePdf
-      if (!encodePdf) throw new Error('当前资源包没有提供浏览器 PDF 生成（io.encodePdf）')
-      blob = toPdfBlob(await encodePdf(current.snapshot), '浏览器生成的结果')
+      const { encodePdf } = (await loadUniverPdfRuntime()).io
+      // 浏览器生成范围的校验由宿主传入
+      blob = toPdfBlob(await encodePdf(current.snapshot, AJ_PDF_ENCODE_OPTIONS), '浏览器生成的结果')
     } else {
       const data = { setParam: JSON.stringify(current.setParam) }
       blob = props.shareToken

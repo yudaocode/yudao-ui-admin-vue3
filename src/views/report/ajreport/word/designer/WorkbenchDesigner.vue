@@ -3,7 +3,7 @@
  * 本页面是 AJ 宿主：顶部工具栏（返回、预览、保存、导入 docx、数据集管理、插入 #{} 文本、明细行）与保存合同。
  * 保存的内容与经典设计器（designer/index.vue）相同：Univer 文档快照，行内 #{数据集编码.字段}、绑定字段（SDT，bindingPath 为「数据集编码.字段」），
  * 明细行在模板元数据里，由服务端按同一份合同取数、填数（AjWordSnapshotFiller）；字段树、示例值不写进模板。浏览器不取数、不填数。
- * 资源包没有工作台入口、或地址带 designer=classic 时用经典设计器。
+ * 地址带 designer=classic 时用同一资源包 docs 入口的经典设计器（designer/index.vue）。
  * 预览由服务端按库里保存的内容填数后返回文档快照，导出 docx、打印 PDF 同样在查看器里完成；导入 docx 只转换不保存，返回不保留元素的 warnings。
  * Word 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 没有）。
  !-->
@@ -234,9 +234,11 @@ import {
   type AjWordSelection
 } from '../components/univerDocs'
 import {
+  AJ_WORD_WORKBENCH_HOST_OPTIONS,
   attachWordWorkbenchStyle,
   getWordWorkbenchIoCapabilities,
   loadUniverDocsWorkbench,
+  summarizeContract,
   type AjWordWorkbenchHandle,
   type UniverDocsWorkbenchRuntime
 } from '../components/univerDocsWorkbench'
@@ -430,6 +432,8 @@ const createDoc = async (snapshot: Record<string, any> | null) => {
     let created: AjWordWorkbenchHandle
     try {
       created = await runtime.mountWorkbench(element, snapshot, {
+        // AJ 宿主选项（features 裁剪、占位符写法、页眉页脚拖入、保存剥离、命令拦截）
+        ...AJ_WORD_WORKBENCH_HOST_OPTIONS,
         datasets: treeDatasets(),
         onSelection: handleSelection,
         onBlocked: (blocked) => message.warning(blocked.reason),
@@ -447,7 +451,7 @@ const createDoc = async (snapshot: Record<string, any> | null) => {
     }
     handle = created
     mountElement = element
-    baselineMetadataKeys = runtime.summarizeContract(snapshot).metadataKeys
+    baselineMetadataKeys = summarizeContract(snapshot).metadataKeys
     return true
   } catch (error: any) {
     errorMessage.value = error?.message || String(error)
@@ -726,7 +730,7 @@ const save = async () => {
     // 字段树、示例数据是宿主注入的，不能写进模板（工作台保存时已剥离，这里再核对一次）
     const leaked = ['datasets', 'sampleData'].filter(
       (key) =>
-        runtime!.summarizeContract(snapshot).metadataKeys.includes(key) &&
+        summarizeContract(snapshot).metadataKeys.includes(key) &&
         !baselineMetadataKeys.includes(key)
     )
     if (leaked.length) {
