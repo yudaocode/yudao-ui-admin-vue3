@@ -28,8 +28,8 @@
       />
     </el-form-item>
     <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
-      使用 Agent 的系统指令、模型与知识库、MCP、技能工具，单次回答，不创建会话、不重试；
-      不支持提问用户、计划清单、子 Agent、沙箱、联网搜索与长期记忆
+      使用 Agent 的系统指令、模型与知识库、MCP、技能工具，单次回答，不创建会话、不重试； Agent
+      开启联网且已配置搜索平台时可联网搜索；不支持提问用户、计划清单、子 Agent、沙箱与长期记忆
     </div>
     <div class="text-12px text-[var(--el-text-color-secondary)]">
       输出：<code v-pre>{{ 节点编号.text }}</code

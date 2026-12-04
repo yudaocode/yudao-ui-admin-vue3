@@ -1289,13 +1289,13 @@ const buildAnswerData = (
   answers
 })
 
-const answeringMessageId = ref<number>() // 正在提交回答的助手消息编号
-/** 当前会话是否正在提交回答：与发送、重新生成互斥；只看当前会话的消息，切到其它会话不受影响 */
-const answering = computed(
-  () =>
-    !!answeringMessageId.value &&
-    messageList.value.some((item) => item.id === answeringMessageId.value)
+const answeringMessageIds = reactive(new Map<number, number>()) // 会话编号 → 正在提交回答的助手消息编号：各会话互不覆盖
+/** 当前会话正在提交回答的助手消息编号 */
+const answeringMessageId = computed(() =>
+  activeSessionId.value ? answeringMessageIds.get(activeSessionId.value) : undefined
 )
+/** 当前会话是否正在提交回答：与发送、重新生成互斥；切到其它会话不受影响 */
+const answering = computed(() => answeringMessageId.value !== undefined)
 
 /**
  * 回答（或跳过）提问：普通请求登记回答 → 回读消息列表，以服务端保存的回答为准 → 复用续传接口接收续接消息的流式结果
@@ -1313,8 +1313,8 @@ const handleAnswer = async (
     return
   }
   const sessionId = activeSessionId.value
-  // 提交、回读期间一直互斥，直到开始接收（runStream 同步置 streaming）
-  answeringMessageId.value = askMessage.id
+  // 提交、回读期间本会话一直互斥，直到开始接收（runStream 同步置 streaming）
+  answeringMessageIds.set(sessionId, askMessage.id)
   let continuation: AiSessionMessageItem | undefined
   try {
     // 1. 提交回答
@@ -1358,9 +1358,9 @@ const handleAnswer = async (
     }
     scrollToBottom(true)
   } finally {
-    // 只复位本次提交的标记，不清掉之后其它会话发起的提交
-    if (answeringMessageId.value === askMessage.id) {
-      answeringMessageId.value = undefined
+    // 只复位本会话本次提交的标记，不影响其它会话发起的提交
+    if (answeringMessageIds.get(sessionId) === askMessage.id) {
+      answeringMessageIds.delete(sessionId)
     }
   }
 
