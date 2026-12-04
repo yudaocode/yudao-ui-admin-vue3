@@ -41,7 +41,7 @@
       </el-card>
     </div>
 
-    <!-- 报表内容：按报表类型渲染大屏、Word、PDF 套打、打印模板或 Excel 查看器 -->
+    <!-- 报表内容：按报表类型渲染大屏、Word、PDF 报表、打印模板或 Excel 查看器 -->
     <template v-else-if="state === 'ready'">
       <DashboardViewer
         v-if="info?.reportType === AJ_REPORT_TYPE.DASHBOARD"
@@ -60,7 +60,7 @@
         :file-name="info?.reportName"
         :refresh-token="refreshAccessToken"
       />
-      <SharePrintViewer
+      <PrintViewer
         v-else-if="info?.reportType === AJ_REPORT_TYPE.PRINT"
         :share-token="accessToken"
         :file-name="info?.reportName"
@@ -95,7 +95,7 @@ const DashboardViewer = defineAsyncComponent(() => import('../../dashboard/viewe
 const ExcelViewer = defineAsyncComponent(() => import('../../document/excel/viewer/index.vue'))
 const WordViewer = defineAsyncComponent(() => import('../../document/word/viewer/index.vue'))
 const PdfViewer = defineAsyncComponent(() => import('../../document/pdf/viewer/index.vue'))
-const SharePrintViewer = defineAsyncComponent(() => import('./SharePrintViewer.vue'))
+const PrintViewer = defineAsyncComponent(() => import('../../print/viewer/index.vue'))
 
 const route = useRoute() // 路由
 const message = useMessage() // 消息弹窗
@@ -327,7 +327,7 @@ const tryRestore = async (): Promise<boolean> => {
     } else if (info.value?.reportType === AJ_REPORT_TYPE.PRINT) {
       await ShareAccessApi.getSharePrint(stored.accessToken)
     } else {
-      // Excel、Word、PDF 套打共用数据报表的匿名接口
+      // Excel、Word、PDF 报表共用数据报表的匿名接口
       await ShareAccessApi.getShareDocument(stored.accessToken)
     }
   } catch {

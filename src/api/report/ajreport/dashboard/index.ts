@@ -97,7 +97,7 @@ export const updateDashboard = async (data: AjReportVO) => {
   return await request.put<boolean>({ url: '/report/aj/dashboard/update', data })
 }
 
-// 删除大屏：同时撤销它的分享
+// 删除大屏，同时撤销分享
 export const deleteDashboard = async (id: number) => {
   return await request.delete<boolean>({ url: '/report/aj/dashboard/delete?id=' + id })
 }
@@ -107,7 +107,7 @@ export const copyDashboard = async (data: AjReportCopyReqVO) => {
   return await request.post<number>({ url: '/report/aj/dashboard/copy', data })
 }
 
-// 获得大屏设计内容：报表不存在时返回空对象
+// 查询大屏设计内容
 export const getDashboardDesign = async (reportCode: string) => {
   return await request.get<AjDashboardDesignRespVO>({
     url: '/report/aj/dashboard/get-design',
@@ -140,12 +140,12 @@ export const getDashboardDataPage = async (data: AjDashboardGetDataReqVO, silent
   })
 }
 
-// 导出大屏 zip
+// 导出大屏 ZIP
 export const exportDashboard = async (params: { reportCode: string; showDataSet: number }) => {
   return await request.download<Blob>({ url: '/report/aj/dashboard/export', params })
 }
 
-// 导入大屏 zip
+// 导入大屏 ZIP
 export const importDashboard = async (reportCode: string, file: File | Blob) => {
   const data = new FormData()
   data.append('reportCode', reportCode)

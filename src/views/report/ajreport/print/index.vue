@@ -139,16 +139,16 @@ defineOptions({ name: 'ReportAjPrint' })
 const message = useMessage()
 const router = useRouter()
 
-const loading = ref(true)
-const total = ref(0)
-const list = ref<AjReportVO[]>([])
+const loading = ref(true) // 列表的加载中
+const total = ref(0) // 列表的总条数
+const list = ref<AjReportVO[]>([]) // 列表的数据
 const queryParams = reactive<AjReportPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: undefined,
   code: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref() // 搜索的表单
 
 /** 查询列表 */
 const getList = async () => {
@@ -174,19 +174,19 @@ const resetQuery = () => {
   handleQuery()
 }
 
-/** 新增、编辑 */
-const formRef = ref()
+/** 添加/修改操作 */
+const formRef = ref() // 表单 Ref
 const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
 
 /** 复制 */
-const copyFormRef = ref()
+const copyFormRef = ref() // 复制表单 Ref
 const openCopy = (row: AjReportVO) => {
   copyFormRef.value.open(row)
 }
 
-/** 删除（逻辑删除，删除后编码可复用） */
+/** 删除操作 */
 const handleDelete = async (row: AjReportVO) => {
   try {
     await message.delConfirm(`是否确认删除打印模板「${row.name}」？`)
@@ -197,7 +197,7 @@ const handleDelete = async (row: AjReportVO) => {
 }
 
 /** 分享：打印模板的编码、类型传给分享弹窗（需 report:aj:print:share） */
-const shareFormRef = ref()
+const shareFormRef = ref() // 分享表单 Ref
 const openShare = (row: AjReportVO) => {
   shareFormRef.value.open({
     reportCode: row.code,
@@ -222,7 +222,7 @@ const hasMoreAction = computed(() =>
   ])
 )
 
-/** 更多操作：编辑需 update，复制需 create，分享需 share，删除需 delete 权限 */
+/** 更多操作 */
 const handleCommand = (command: string, row: AjReportVO) => {
   switch (command) {
     case 'update':

@@ -72,7 +72,7 @@ export const updateDocument = async (data: AjReportVO) => {
   return await request.put<boolean>({ url: '/report/aj/document/update', data })
 }
 
-// 删除数据报表：同时撤销它的分享
+// 删除数据报表，同时撤销分享
 export const deleteDocument = async (id: number) => {
   return await request.delete<boolean>({ url: '/report/aj/document/delete?id=' + id })
 }
@@ -90,7 +90,7 @@ export const copyDocument = async (data: AjReportCopyReqVO) => {
   return await request.post<number>({ url: '/report/aj/document/copy', data })
 }
 
-// 获得数据报表设计内容：报表不存在或不是数据报表时返回空
+// 查询数据报表设计内容
 export const getDocumentDesign = async (reportCode: string) => {
   return await request.get<AjDocumentDesignVO | null>({
     url: '/report/aj/document/get-design',

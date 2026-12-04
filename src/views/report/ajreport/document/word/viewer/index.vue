@@ -1,6 +1,6 @@
 <!--
  * Word 报表查看器（yudao-univer 接入 Y5，布局同 Excel 报表查看器），也供匿名分享页复用：
- * 传入 shareToken 时不做权限检查，请求改走 /report/aj/share-access/word-*，带 Aj-Share-Token，且不带登录令牌、401 不跳登录页。
+ * 传入 shareToken 时使用通用的匿名预览、导出和打印接口，携带 Aj-Share-Token，且不带登录令牌。
  * 正文是服务端按报表编码与查询参数取数、填好数据的文档快照，只读显示；浏览器不取数、不填数。
  * 导出 docx 按次选择：服务端处理（默认）按屏幕上这一版预览的查询参数重新取数生成；浏览器处理只把屏幕上这一版预览编码成 docx。
  * 打印用服务端按同样条件生成的 PDF。预览失败（取数失败或文档没显示出来）时不算这一版，导出、打印仍用上一版成功的预览，没有时不可用。
@@ -127,12 +127,12 @@ defineOptions({ name: 'AjWordViewer' })
 const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const
 
 const props = defineProps({
-  // 匿名分享令牌；传入后走匿名接口并跳过权限检查
-  // 内嵌在宿主页里（看表宿主页用）：根节点占满父容器；默认 false，整屏高度（路由页、分享页）
+  // 内嵌查看时填满父容器，独立查看时使用整屏高度
   embedded: {
     type: Boolean,
     default: false
   },
+  // 匿名分享访问令牌，传入时使用匿名接口
   shareToken: {
     type: String,
     default: ''

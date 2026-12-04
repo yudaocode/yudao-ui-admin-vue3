@@ -6,7 +6,7 @@
  * @Last Modified time: 2022-1-26 11:04:24
  *
  * Excel 报表查看器（移植自 AJ-Report excelreport/viewer），也供匿名分享页复用：
- * 传入 shareToken 时不做权限检查，请求改走 /report/aj/share-access/excel-*，带 Aj-Share-Token，
+ * 传入 shareToken 时使用通用的匿名预览和导出接口，并携带 Aj-Share-Token，
  * 且不带登录令牌、401 不跳登录页。
  * 预览：服务端按报表编码与查询参数展开数据集，返回可直接渲染的工作簿快照（公式格只带重算值），浏览器只读显示，不取数、不重算。
  * 导出 xlsx / pdf / docx、打印：服务端按最近一次预览的查询参数重新生成，不提交当前表格内容；打印用的 PDF 与导出 PDF 同一份。
@@ -229,12 +229,12 @@ const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadshee
 const PAGE_SIZE_OPTIONS = [...AJ_EXCEL_PAGE_SIZES].sort((a, b) => a - b)
 
 const props = defineProps({
-  // 匿名分享令牌；传入后走匿名接口并跳过权限检查
-  // 内嵌在宿主页里（看表宿主页用）：根节点占满父容器；默认 false，整屏高度（路由页、分享页）
+  // 内嵌查看时填满父容器，独立查看时使用整屏高度
   embedded: {
     type: Boolean,
     default: false
   },
+  // 匿名分享访问令牌，传入时使用匿名接口
   shareToken: {
     type: String,
     default: ''
