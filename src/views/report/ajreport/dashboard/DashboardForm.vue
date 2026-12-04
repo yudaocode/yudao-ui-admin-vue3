@@ -71,9 +71,9 @@ defineOptions({ name: 'ReportAjDashboardForm' })
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
-const dialogVisible = ref(false) // 弹窗的是否展示
+const dialogVisible = ref(false) // 弹窗的展示状态
 const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const formLoading = ref(false) // 表单加载中，提交按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const createFormData = (): ReportVO => ({
   id: undefined,
@@ -90,7 +90,7 @@ const createFormData = (): ReportVO => ({
   viewUserIds: [],
   viewRoleIds: []
 })
-const formData = ref<ReportVO>(createFormData())
+const formData = ref<ReportVO>(createFormData()) // 表单数据
 const formRules = reactive({
   name: [
     { required: true, message: '请输入大屏名称', trigger: 'blur' },
@@ -131,7 +131,7 @@ const open = async (type: string, id?: number) => {
     }
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+defineExpose({ open }) // 提供打开弹窗的方法
 
 /** 提交表单 */
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调

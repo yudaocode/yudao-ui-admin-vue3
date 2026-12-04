@@ -48,7 +48,7 @@ export const usePersist = (ctx: {
 
   const reportCode = useRoute().query.reportCode as string
   const dataLoaded = ref(false) // 初始数据是否已取回；未取回前保存会用空画布覆盖库里的组件
-  const saving = ref(false) // 保存请求进行中，防止连点产生并发保存（后端先删后插，并发会报「数据已被他人修改」）
+  const saving = ref(false) // 设计保存中，防止重复提交
   // 报表编号、版本号（乐观锁）：取自详情顶层的 reportId、version（从未保存过设计时也有，version 可能是 0，0 是合法值），
   // 保存必须带，保存成功后换成接口返回的新版本号；详情没有 reportId（报表不存在）或没取回时为空，不允许保存
   const reportId = ref<number | null>(null)

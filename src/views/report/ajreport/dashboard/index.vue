@@ -152,7 +152,7 @@ const { t } = useI18n() // 国际化
 const router = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总数
+const total = ref(0) // 列表的总条数
 const list = ref<AjReportVO[]>([]) // 列表的数据
 const queryParams = reactive<AjReportPageReqVO>({
   pageNo: 1,
@@ -162,7 +162,7 @@ const queryParams = reactive<AjReportPageReqVO>({
 })
 const queryFormRef = ref() // 搜索的表单
 
-/** 查询大屏列表 */
+/** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
@@ -190,13 +190,13 @@ const resetQuery = () => {
 }
 
 /** 添加/修改操作 */
-const formRef = ref()
+const formRef = ref() // 表单 Ref
 const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
 
 /** 复制操作 */
-const copyFormRef = ref()
+const copyFormRef = ref() // 复制表单 Ref
 
 /** 在新窗口打开预览、设计页 */
 const openReportPage = (row: { code: string }, page: 'viewer' | 'designer') => {
@@ -236,7 +236,7 @@ const handleCommand = (command: string, row: AjReportVO) => {
 }
 
 /** 分享操作 */
-const shareFormRef = ref()
+const shareFormRef = ref() // 分享表单 Ref
 const openShare = (row: AjReportVO) => {
   shareFormRef.value.open({
     reportCode: row.code,
@@ -263,7 +263,7 @@ const handleDelete = async (row: AjReportVO) => {
   } catch {}
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(() => {
   getList()
 })

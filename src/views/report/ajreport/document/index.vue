@@ -79,7 +79,10 @@
     <!-- 全选当前页：有删除权限时才有勾选 -->
     <!-- TODO @AI：这种交互是必须的么？貌似项目里都没类似的，帮忙看看噢。其它的也检查下。（先讨论）
      不是必须：卡片列表里只有这里有勾选、全选当前页、批量删除；大屏、打印模板同样是卡片，只在「更多」里单个删除；
-     数据源、数据集、分享是表格，用 el-table 的多选（项目通用）。倾向去掉卡片勾选和全选、批量删除，与大屏、打印模板一致 -->
+     数据源、数据集、分享是表格，用 el-table 的多选（项目通用）。倾向去掉卡片勾选和全选、批量删除，与大屏、打印模板一致
+     System 风格核对：system/user、system/post 等都是 el-table 的 selection-change + 工具栏「批量删除」，没有卡片勾选；
+     项目里只有本页给 ReportCard 开了 checkable。去掉属于删减产品能力（/report/aj/document/delete-list 也会没有前端入口），
+     本轮不改，保留为讨论项：确认去掉后连同 ReportCard 的 checkable 一起删 -->
     <div v-if="canDelete && list.length > 0" class="mb-12px">
       <el-checkbox
         :model-value="allChecked"
@@ -207,7 +210,7 @@ const { t } = useI18n() // 国际化
 const router = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
+const total = ref(0) // 列表的总条数
 const list = ref<AjReportVO[]>([]) // 列表的数据
 const queryParams = reactive<AjReportPageReqVO>({
   pageNo: 1,
@@ -218,6 +221,7 @@ const queryParams = reactive<AjReportPageReqVO>({
   author: undefined
 })
 const queryFormRef = ref() // 搜索的表单
+
 /** 各类型在卡片上的图标 */
 const TYPE_ICONS: Record<string, string> = {
   [AJ_REPORT_TYPE.EXCEL]: 'fa-solid:file-excel',
@@ -231,7 +235,7 @@ const typeOptions = computed(() =>
   )
 )
 
-/** 查询报表列表 */
+/** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
@@ -258,7 +262,7 @@ const resetQuery = () => {
 }
 
 /** 添加/修改操作 */
-const formRef = ref()
+const formRef = ref() // 表单 Ref
 const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
@@ -283,8 +287,8 @@ const openReportPage = (row: { code: string; type: string }, page: 'viewer' | 'd
 }
 
 /** 复制、分享操作 */
-const copyFormRef = ref()
-const shareFormRef = ref()
+const copyFormRef = ref() // 复制表单 Ref
+const shareFormRef = ref() // 分享表单 Ref
 
 /** 更多操作 */
 const handleCommand = (command: string, row: AjReportVO) => {
@@ -353,7 +357,7 @@ const handleDeleteBatch = async () => {
   } catch {}
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(() => {
   getList()
 })

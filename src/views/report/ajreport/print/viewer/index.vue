@@ -1,13 +1,18 @@
-<!-- 打印模板预览：关联数据集按查询参数取数，或样例 JSON（只在本页内存）→ 预览 → 浏览器打印 / 下载 PDF -->
+<!--
+ * 打印模板预览：关联数据集按查询参数取数，或样例 JSON（只在本页内存）→ 预览 → 浏览器打印 / 下载 PDF。
+ * 也供匿名分享页复用：传入 shareToken 时凭令牌取模板版式和数据（服务端按模板关联的数据集取数，单份方式），
+ * 只读：不显示侧栏（样例、查询条件、打印方式），只提供浏览器打印；没有关联数据集或数据为空时用空数据展示版式。
+-->
 <template>
   <div class="aj-print-preview-page">
     <div class="aj-print-preview-page__toolbar">
       <div class="aj-print-preview-page__title">
         <Icon icon="ep:printer" class="mr-6px" />
-        <span>{{ template ? `${template.name}（${template.code}）` : '打印模板预览' }}</span>
+        <span>{{ title }}</span>
       </div>
       <div class="flex items-center gap-8px">
         <el-button
+          v-if="!shareToken"
           :disabled="!content || !dataSetReady"
           :loading="previewLoading"
           type="primary"
@@ -19,13 +24,18 @@
         <el-button :disabled="!rendered || previewLoading" @click="handlePrint">
           <Icon icon="ep:printer" class="mr-5px" /> 浏览器打印
         </el-button>
-        <el-button :disabled="!rendered || previewLoading" :loading="pdfLoading" @click="handleDownloadPdf">
+        <el-button
+          v-if="!shareToken"
+          :disabled="!rendered || previewLoading"
+          :loading="pdfLoading"
+          @click="handleDownloadPdf"
+        >
           <Icon icon="ep:download" class="mr-5px" /> 下载 PDF
         </el-button>
       </div>
     </div>
     <div class="aj-print-preview-page__body">
-      <div class="aj-print-preview-page__side">
+      <div v-if="!shareToken" class="aj-print-preview-page__side">
         <el-alert
           v-if="loadError"
           type="error"
@@ -116,18 +126,40 @@
           </div>
         </template>
       </div>
-      <div class="aj-print-preview-page__canvas">
+      <div v-loading="!!shareToken && previewLoading" class="aj-print-preview-page__canvas">
+        <!-- 分享：没有侧栏，加载失败、没有数据的提示放在预览上方 -->
+        <template v-if="shareToken">
+          <el-alert
+            v-if="loadError"
+            class="mb-12px"
+            type="error"
+            :title="loadError"
+            :closable="false"
+            show-icon
+          >
+            <el-button size="small" type="primary" plain @click="loadShare">重试</el-button>
+          </el-alert>
+          <el-alert
+            v-else-if="emptyResult"
+            class="mb-12px"
+            type="info"
+            title="没有可展示的数据，当前只显示模板版式"
+            :closable="false"
+            show-icon
+          />
+        </template>
         <PrintPreview
           v-if="content && data"
           ref="previewRef"
           :key="renderKey"
+          class="min-h-0 flex-1"
           :content="content"
           :data="data"
           @rendered="handleRendered"
           @error="handleError"
         />
         <el-empty
-          v-else
+          v-else-if="!shareToken"
           :description="
             source === SOURCE.DATA_SET
               ? emptyResult
@@ -143,7 +175,9 @@
 
 <script lang="ts" setup>
 import * as PrintApi from '@/api/report/ajreport/print'
+import * as ShareAccessApi from '@/api/report/ajreport/share/access'
 import type { AjDataSetByCodeVO } from '@/api/report/ajreport/dataset'
+import { AJ_SHARE_LINK_INVALID_CODE } from '../../utils/constants'
 import PrintPreview from '../components/PrintPreview.vue'
 import { validatePrintContent, type PrintContent } from '../runtime/templateSafety'
 import { parsePrintSample, summarizePrintSample, type PrintSampleData } from '../runtime/printSample'
@@ -160,11 +194,31 @@ import {
  */
 defineOptions({ name: 'ReportAjPrintViewer' })
 
+const props = defineProps({
+  // 匿名分享访问令牌，传入时使用匿名接口、只读展示
+  shareToken: {
+    type: String,
+    default: ''
+  },
+  // 模板名称（分享信息里的报表名称），取到模板前先显示
+  fileName: {
+    type: String,
+    default: ''
+  },
+  // 访问令牌被服务端判为失效时，换取新令牌的方法；换不到会抛错
+  refreshToken: {
+    type: Function as PropType<() => Promise<string>>,
+    default: null
+  }
+})
+
 /** 数据来源 */
 const SOURCE = { DATA_SET: 'dataSet', SAMPLE: 'sample' } as const
 
 const route = useRoute()
 const message = useMessage()
+
+const shareName = ref(props.fileName) // 分享：模板名称，取到模板后换成服务端返回的
 
 const template = ref<PrintApi.AjPrintVO>()
 const content = ref<PrintContent>()
@@ -184,6 +238,10 @@ const dataSetParams = ref<{ name: string; value: string; description?: string; r
 const dataSetMode = ref<PrintDataSetMode>('single')
 const emptyResult = ref(false) // 上一次查询没有数据
 
+const title = computed(() => {
+  if (props.shareToken) return shareName.value || '打印模板'
+  return template.value ? `${template.value.name}（${template.value.code}）` : '打印模板预览'
+})
 const rowSummary = computed(() => summarizePrintSample(data.value))
 /** 按数据集取数时需等数据集加载完且可用；样例 JSON 不受影响 */
 const dataSetReady = computed(
@@ -292,6 +350,57 @@ const handlePreview = async () => {
   }
 }
 
+/** 匿名请求：令牌失效时先换一次新令牌再重试一次；换不到则由分享页切到失效状态 */
+const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promise<T> => {
+  try {
+    return await request(props.shareToken)
+  } catch (error: any) {
+    const invalid =
+      String(error?.code) === AJ_SHARE_LINK_INVALID_CODE || /失效/.test(error?.message || '')
+    if (!props.refreshToken || !invalid) throw error
+    const token = await props.refreshToken()
+    return await request(token)
+  }
+}
+
+/** 分享：加载模板版式，模板关联了数据集时再取数（单份方式），然后渲染；没有数据时用空数据展示版式 */
+const loadShare = async () => {
+  previewLoading.value = true
+  loadError.value = ''
+  clearPreview()
+  content.value = undefined
+  try {
+    const print = await withShareToken((token) => ShareAccessApi.getSharePrint(token))
+    if (!print || !print.content) {
+      loadError.value = '打印模板不存在或还没有保存过内容'
+      return
+    }
+    if (print.reportName) shareName.value = print.reportName
+    let validated: PrintContent
+    try {
+      validated = validatePrintContent(JSON.parse(print.content))
+    } catch (error: any) {
+      loadError.value = `模板内容无法预览：${error?.message || String(error)}`
+      return
+    }
+    let rows: Record<string, any>[] = []
+    if (print.dataSetBound) {
+      rows = await withShareToken((token) => ShareAccessApi.getSharePrintData(token, {}))
+    }
+    const built = buildPrintDataSetData(rows, 'single')
+    emptyResult.value = !built
+    content.value = validated
+    data.value = built ?? {}
+    renderKey.value++
+    await nextTick()
+    await previewRef.value?.render()
+  } catch (error: any) {
+    loadError.value = error?.message || '打印模板加载失败'
+  } finally {
+    previewLoading.value = false
+  }
+}
+
 /** 渲染完成：记录页数，放开打印与下载 */
 const handleRendered = (value: { pageCount: number }) => {
   state.value = value
@@ -328,8 +437,8 @@ const handleDownloadPdf = async () => {
   }
 }
 
-/** 初始化 */
-onMounted(loadTemplate)
+/** 初始化：分享按令牌加载，后台按路由的模板编号加载 */
+onMounted(() => (props.shareToken ? loadShare() : loadTemplate()))
 </script>
 
 <style lang="scss" scoped>
@@ -372,9 +481,11 @@ onMounted(loadTemplate)
   }
 
   &__canvas {
+    display: flex;
     min-width: 0;
     padding: 12px;
     flex: 1;
+    flex-direction: column;
   }
 }
 

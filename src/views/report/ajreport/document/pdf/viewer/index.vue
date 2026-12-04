@@ -157,12 +157,12 @@ defineOptions({ name: 'AjPdfViewer' })
 const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const
 
 const props = defineProps({
-  // 匿名分享令牌；传入后走匿名接口并跳过权限检查
-  // 内嵌在宿主页里（看表宿主页用）：根节点占满父容器；默认 false，整屏高度（路由页、分享页）
+  // 内嵌查看时填满父容器，独立查看时使用整屏高度
   embedded: {
     type: Boolean,
     default: false
   },
+  // 匿名分享访问令牌，传入时使用匿名接口
   shareToken: {
     type: String,
     default: ''
