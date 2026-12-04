@@ -682,7 +682,7 @@ export const AiReasoningPresets: AiReasoningPreset[] = [
   {
     key: 'openai',
     name: 'OpenAI · 推理模型（Chat）',
-    note: 'reasoning_effort 写强类型字段；temperature、max_tokens 仍会发送，需要去掉它们的型号暂不支持。',
+    note: 'reasoning_effort 控制推理强度。OpenAI 官方走 Responses API，按模型处理温度，中转按 Chat Completions 传参。',
     defaultLevel: 'medium',
     levels: [
       ['low', { reasoning_effort: 'low' }],
