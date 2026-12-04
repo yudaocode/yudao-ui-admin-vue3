@@ -38,14 +38,11 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 
-/** 打开弹窗：新编码默认为「原编码_时间戳」（同源），不截断；超过 50 个字符时由表单校验提示用户修改 */
-const open = (row: DataSetApi.AjDataSetVO) => {
-  formData.value = {
-    id: row.id!,
-    name: row.name,
-    code: row.code + '_' + Date.now()
-  }
+/** 打开弹窗：新编码默认为「原编码_copy」，可以改；不截断，超过 50 个字符时按表单规则提示 */
+const open = async (row: DataSetApi.AjDataSetVO) => {
+  formData.value = { id: row.id!, name: row.name, code: `${row.code}_copy` }
   dialogVisible.value = true
+  await nextTick()
   formRef.value?.clearValidate()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗

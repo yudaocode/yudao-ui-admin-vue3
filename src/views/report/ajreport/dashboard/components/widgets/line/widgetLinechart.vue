@@ -17,10 +17,10 @@
 import { Echart } from '@/components/Echart'
 import {
   applyAxisLimit,
-  axisLimit
-} from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
-import { applyYAxisLabelWidth } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelWidth'
-import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
+  axisLimit,
+  applyYAxisLabelWidth,
+  axisLabelInterval
+} from '@/views/report/ajreport/dashboard/components/core/charts/axis'
 import {
   useWidget,
   widgetProps

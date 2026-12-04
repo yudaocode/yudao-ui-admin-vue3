@@ -15,9 +15,9 @@
 import { Echart } from '@/components/Echart'
 import {
   applyAxisLimit,
-  axisLimit
-} from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
-import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
+  axisLimit,
+  axisLabelInterval
+} from '@/views/report/ajreport/dashboard/components/core/charts/axis'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'WidgetBarDoubleYaxisChart' })

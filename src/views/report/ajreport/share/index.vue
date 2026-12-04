@@ -84,6 +84,11 @@
         min-width="120"
         show-overflow-tooltip
       />
+      <el-table-column label="报表类型" align="center" prop="reportType" width="110">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.REPORT_AJ_REPORT_TYPE" :value="scope.row.reportType" />
+        </template>
+      </el-table-column>
       <el-table-column label="分享编码" align="center" prop="code" min-width="110" />
       <el-table-column label="有效期类型" align="center" prop="validDays" width="100">
         <template #default="scope">

@@ -6,6 +6,8 @@ import { isObject } from '@/utils/is'
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import * as DashboardApi from '@/api/report/ajreport/dashboard'
+import { DASHBOARD_REPORT_CODE_KEY } from '@/views/report/ajreport/dashboard/components/core/data/reportCodeContext'
+import { parseDashboardContent } from '@/views/report/ajreport/dashboard/components/core/data/dashboardContent'
 import { getToolByCode } from '@/views/report/ajreport/dashboard/designer/tools/index'
 import {
   AJ_DASHBOARD_EXPORT_TYPE,
@@ -47,34 +49,46 @@ export const usePersist = (ctx: {
   const reportCode = useRoute().query.reportCode as string
   const dataLoaded = ref(false) // 初始数据是否已取回；未取回前保存会用空画布覆盖库里的组件
   const saving = ref(false) // 保存请求进行中，防止连点产生并发保存（后端先删后插，并发会报「数据已被他人修改」）
-  const dashboardVersion = ref<number | null>(null) // 大屏版本号（乐观锁）：取自详情，保存成功后换成接口返回的新版本号；尚未保存过为空
+  // 报表编号、版本号（乐观锁）：取自详情顶层的 reportId、version（从未保存过设计时也有，version 可能是 0，0 是合法值），
+  // 保存必须带，保存成功后换成接口返回的新版本号；详情没有 reportId（报表不存在）或没取回时为空，不允许保存
+  const reportId = ref<number | null>(null)
+  const dashboardVersion = ref<number | null>(null)
   const pendingDataAppliers = new Set<() => boolean>()
   provide(PENDING_DATA_APPLIERS_KEY, pendingDataAppliers)
+  // 组件登录态取数的请求体必须带当前大屏的编码，取自路由
+  provide(DASHBOARD_REPORT_CODE_KEY, () => reportCode)
 
   /** 取大屏详情，填回画布和大屏属性 */
   const getData = async () => {
-    let data: any
+    let data: DashboardApi.AjDashboardDesignRespVO
     try {
-      data = await DashboardApi.getDashboard(reportCode)
+      data = await DashboardApi.getDashboardDesign(reportCode)
     } catch {
       return // 失败时宿主请求封装已提示，画布保持原样（首次加载失败时 dataLoaded 仍为 false，挡住保存）
     }
-    widgets.value = initWidgetsData(data)
+    // 设计内容按 content 解析；报表编号、版本号取详情顶层
+    const content = parseDashboardContent(data.content)
+    if (content === undefined) {
+      // 库里的内容读不出：按加载失败处理，画布保持原样且不允许保存，避免用空画布覆盖已有内容
+      dataLoaded.value = false
+      message.error('大屏设计内容无法读取，不能在设计器中打开')
+      return
+    }
+    widgets.value = initWidgetsData(content ? content.widgets : [])
     if (!dataLoaded.value) {
       // 首次载入：载入前的空画布不留在历史里，这次载入（widgets 监听随后记录）就是撤销的起点；导入后重新取数不清历史
       ctx.resetHistory()
     }
-    dashboardVersion.value =
-      data.dashboard && data.dashboard.version != null ? data.dashboard.version : null
-    dashboard.value = initScreenData(data.dashboard)
+    reportId.value = data.reportId ?? null
+    dashboardVersion.value = data.version ?? null
+    dashboard.value = initScreenData(content && content.dashboard)
     bigscreenWidth.value = dashboard.value.width
     bigscreenHeight.value = dashboard.value.height
     dataLoaded.value = true
   }
 
   /** 组件数据：按类型找到组件配置，把保存的值填回去 */
-  const initWidgetsData = (data) => {
-    const list = data.dashboard ? data.dashboard.widgets : []
+  const initWidgetsData = (list: DashboardApi.AjDashboardWidgetVO[]) => {
     const widgetsData: any[] = []
     for (let i = 0; i < list.length; i++) {
       const widget = list[i]
@@ -172,6 +186,11 @@ export const usePersist = (ctx: {
         return
       }
     }
+    if (reportId.value == null || dashboardVersion.value == null) {
+      // 报表不存在（详情没有 reportId）：不能保存，不会隐式创建报表
+      message.error('大屏报表不存在或没有加载成功，不能保存')
+      return
+    }
     if (!widgets.value || widgets.value.length == 0) {
       message.error('请添加组件')
       return
@@ -179,21 +198,7 @@ export const usePersist = (ctx: {
     const { title, width, height, backgroundColor, backgroundImageUrl, refreshSeconds, fitMode } = {
       ...dashboard.value
     }
-    const screenData = {
-      reportCode,
-      dashboard: {
-        title,
-        width: Number(width),
-        height: Number(height),
-        backgroundColor,
-        backgroundImageUrl,
-        refreshSeconds,
-        fitMode: isAjDashboardFitMode(fitMode) ? fitMode : AJ_DASHBOARD_FIT_MODE.CONTAIN,
-        version: dashboardVersion.value
-      },
-      widgets: widgets.value
-    }
-    screenData.widgets.forEach((widget) => {
+    widgets.value.forEach((widget) => {
       widget.value.setup.widgetId = widget.value.widgetId
       widget.value.setup.widgetCode = widget.type
       // 编组随 setup 保存（无表结构变化），导出、导入 ZIP 同样带上；没有编组时去掉，解除编组后不残留
@@ -203,11 +208,31 @@ export const usePersist = (ctx: {
         delete widget.value.setup.groupId
       }
     })
+    // 完整的设计内容 {dashboard, widgets} 由这里生成，后端原样保存，详情原样返回
+    const content: DashboardApi.AjDashboardContentVO = {
+      dashboard: {
+        title,
+        width: Number(width),
+        height: Number(height),
+        backgroundColor,
+        backgroundImageUrl,
+        refreshSeconds,
+        // 适配方式显式带上（后端不校验、不兜底）：大屏数据载入时已补等比居中，这里再挡住面板里的异常值
+        fitMode: isAjDashboardFitMode(fitMode) ? fitMode : AJ_DASHBOARD_FIT_MODE.CONTAIN
+      },
+      widgets: widgets.value
+    }
+    const screenData: DashboardApi.AjDashboardDesignReqVO = {
+      reportId: reportId.value,
+      reportCode,
+      version: dashboardVersion.value,
+      content: JSON.stringify(content)
+    }
     saving.value = true
     try {
       // 失败时宿主请求封装已弹出错误提示（取消的请求除外），这里只在成功时提示
-      // 版本冲突（别人已保存或导入）时后端返回「数据已被他人修改，请刷新后重试」，不更新本地版本号
-      dashboardVersion.value = await DashboardApi.saveDashboard(screenData as any)
+      // 版本冲突（别人已保存、导入，或在后台改过基本信息）时后端返回「数据已被他人修改，请刷新后重试」，不更新本地版本号
+      dashboardVersion.value = await DashboardApi.designDashboard(screenData)
       message.success('保存成功！')
     } catch {
       // 提示已由宿主请求封装弹出

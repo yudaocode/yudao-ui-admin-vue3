@@ -20,8 +20,10 @@
 
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
-import { axisLimit } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
-import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
+import {
+  axisLimit,
+  axisLabelInterval
+} from '@/views/report/ajreport/dashboard/components/core/charts/axis'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'WidgetBarCompareChart' })

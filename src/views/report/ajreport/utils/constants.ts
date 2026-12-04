@@ -121,8 +121,19 @@ export const AJ_REPORT_TYPE = {
   DASHBOARD: 'screen',
   EXCEL: 'excel',
   WORD: 'word',
-  PDF: 'pdf'
+  PDF: 'pdf',
+  PRINT: 'print'
 } as const
+
+/** 数据报表（文档域）可新建的类型：Excel、Word、PDF */
+export const AJ_DOCUMENT_TYPES: string[] = [
+  AJ_REPORT_TYPE.EXCEL,
+  AJ_REPORT_TYPE.WORD,
+  AJ_REPORT_TYPE.PDF
+]
+
+/** 可见范围，与后端一致：0 全部；1 指定用户、角色（创建人始终可见） */
+export const AJ_VIEW_SCOPE = { ALL: 0, SPECIFIED: 1 } as const
 
 /**
  * 大屏 ZIP 导出方式（接口参数 showDataSet），与后端 AjDashboardExportTypeEnum 一致：0、1 同源；
@@ -245,49 +256,65 @@ export const AJ_CODE_PATTERN = /^[_a-zA-Z0-9]+$/
 /** 权限码 */
 export const AJ_PERMISSION = {
   DATA_SET_SCRIPT: 'report:aj:data-set:script',
+  // 文档域：Excel、Word、PDF 共用一组权限
+  DOCUMENT: {
+    query: 'report:aj:document:query',
+    create: 'report:aj:document:create',
+    update: 'report:aj:document:update',
+    delete: 'report:aj:document:delete',
+    design: 'report:aj:document:design',
+    share: 'report:aj:document:share'
+  },
+  // 大屏域
   DASHBOARD: {
     query: 'report:aj:dashboard:query',
+    create: 'report:aj:dashboard:create',
+    update: 'report:aj:dashboard:update',
+    delete: 'report:aj:dashboard:delete',
     design: 'report:aj:dashboard:design',
+    export: 'report:aj:dashboard:export',
+    import: 'report:aj:dashboard:import',
     share: 'report:aj:dashboard:share'
   },
-  EXCEL: {
-    query: 'report:aj:excel:query',
-    design: 'report:aj:excel:design',
-    share: 'report:aj:excel:share'
-  },
-  WORD: {
-    query: 'report:aj:word:query',
-    design: 'report:aj:word:design',
-    share: 'report:aj:word:share'
-  },
-  PDF: {
-    query: 'report:aj:pdf:query',
-    design: 'report:aj:pdf:design',
-    share: 'report:aj:pdf:share'
+  // 打印域
+  PRINT: {
+    query: 'report:aj:print:query',
+    create: 'report:aj:print:create',
+    update: 'report:aj:print:update',
+    delete: 'report:aj:print:delete',
+    design: 'report:aj:print:design',
+    share: 'report:aj:print:share'
   }
 }
 
-/** 按报表类型取查看、设计、分享的权限码 */
+/** 按报表类型取查看、设计、分享的权限码（Excel、Word、PDF 归文档域，大屏归大屏域，打印模板归打印域） */
 export const getReportPermission = (
   reportType: string | undefined,
   action: 'query' | 'design' | 'share'
 ) => {
   const group =
-    reportType === AJ_REPORT_TYPE.EXCEL
-      ? AJ_PERMISSION.EXCEL
-      : reportType === AJ_REPORT_TYPE.WORD
-        ? AJ_PERMISSION.WORD
-        : reportType === AJ_REPORT_TYPE.PDF
-          ? AJ_PERMISSION.PDF
-          : AJ_PERMISSION.DASHBOARD
+    reportType === AJ_REPORT_TYPE.EXCEL ||
+    reportType === AJ_REPORT_TYPE.WORD ||
+    reportType === AJ_REPORT_TYPE.PDF
+      ? AJ_PERMISSION.DOCUMENT
+      : reportType === AJ_REPORT_TYPE.PRINT
+        ? AJ_PERMISSION.PRINT
+        : AJ_PERMISSION.DASHBOARD
   return group[action]
 }
 
-/** 预览、设计页面的路由路径（路由由宿主静态路由提供） */
+/**
+ * 预览、设计页面的路由路径（路由由宿主静态路由提供）。
+ * 打印模板的预览、设计器路由用 id 作查询参数（不是 reportCode），见 print/index.vue 的 openPage
+ */
 export const getReportPagePath = (reportType: string | undefined, page: 'viewer' | 'designer') => {
-  if (reportType === AJ_REPORT_TYPE.EXCEL) return `/report/aj/excel/${page}`
-  if (reportType === AJ_REPORT_TYPE.WORD) return `/report/aj/word/${page}`
-  if (reportType === AJ_REPORT_TYPE.PDF) return `/report/aj/pdf/${page}`
+  if (reportType === AJ_REPORT_TYPE.PRINT) {
+    return `/report/aj/print/${page}`
+  }
+  // 数据报表（Excel、Word、PDF）的页面都在 /report/aj/document 下，按类型分子路径
+  if (reportType && AJ_DOCUMENT_TYPES.includes(reportType)) {
+    return `/report/aj/document/${reportType}/${page}`
+  }
   return `/report/aj/dashboard/${page}`
 }
 

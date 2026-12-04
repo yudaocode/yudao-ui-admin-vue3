@@ -100,7 +100,9 @@
         </div>
         <div class="palette-title">
           字段（单击或拖入画布，生成绑定的元素或明细表格）
-          <el-button link type="primary" class="ml-4px" @click="openSampleDialog">编辑样例 JSON</el-button>
+          <el-button link type="primary" class="ml-4px" @click="openSampleDialog">
+            编辑样例 JSON
+          </el-button>
         </div>
         <el-collapse v-model="fieldGroupsOpen">
           <el-collapse-item
@@ -256,9 +258,9 @@ import { checkPermi } from '@/utils/permission'
 import PropertyPanel from './PropertyPanel.vue'
 import {
   DESIGN_ELEMENT_TYPES,
-  PrintDesigner,
   type DesignElementType,
-  type DesignSelection
+  type DesignSelection,
+  PrintDesigner
 } from './designerEngine'
 import { getConfiguredHiprintRuntime } from '../runtime/manifest'
 import { validatePrintContent } from '../runtime/templateSafety'
@@ -268,7 +270,8 @@ import {
   parsePrintSample,
   type PrintSampleData
 } from '../runtime/printSample'
-import { PRINT_DATA_SET_ROWS_FIELD, collectPrintDataSetFields } from '../runtime/printDataSet'
+import { collectPrintDataSetFields, PRINT_DATA_SET_ROWS_FIELD } from '../runtime/printDataSet'
+import { AJ_PERMISSION } from '../../utils/constants'
 
 /**
  * 打印模板设计器：需要模板设计权限（隐藏路由不挂权限，进入后先用宿主的 checkPermi 校验，没有权限不取详情、不加载画布）。
@@ -279,7 +282,7 @@ import { PRINT_DATA_SET_ROWS_FIELD, collectPrintDataSetFields } from '../runtime
  */
 defineOptions({ name: 'ReportAjPrintDesigner' })
 
-const DESIGN_PERMISSION = 'report:aj:print:design'
+const DESIGN_PERMISSION = AJ_PERMISSION.PRINT.design
 /** 未保存的数据集试查走数据集测试预览：要能读取定义（查询），并能测试预览（新增或修改） */
 const DATA_SET_QUERY_PERMISSION = 'report:aj:data-set:query'
 const DATA_SET_TEST_PERMISSIONS = ['report:aj:data-set:create', 'report:aj:data-set:update']
@@ -346,7 +349,9 @@ const dataSetMeta = ref<DataSetApi.AjDataSetByCodeVO | null>(null) // 字段、�
 const dataSetLoading = ref(false)
 const tryVisible = ref(false)
 const tryLoading = ref(false)
-const tryParams = ref<{ name: string; value: string; description?: string; required?: boolean }[]>([])
+const tryParams = ref<{ name: string; value: string; description?: string; required?: boolean }[]>(
+  []
+)
 const tryRows = ref<Record<string, any>[] | null>(null) // 试查结果；null 为还没试查
 // 当前数据集的请求（字段与参数、试查）：切换数据集时中止，上一次还没返回的请求返回后丢弃
 let dataSetAbort = new AbortController()
@@ -444,7 +449,8 @@ const openTryDialog = () => {
 /** 试查结果的列：前 20 行字段的并集 */
 const tryColumns = computed(() => {
   const columns = new Set<string>()
-  for (const row of (tryRows.value || []).slice(0, 20)) Object.keys(row).forEach((key) => columns.add(key))
+  for (const row of (tryRows.value || []).slice(0, 20))
+    Object.keys(row).forEach((key) => columns.add(key))
   return [...columns]
 })
 
@@ -465,7 +471,9 @@ const handleTry = async () => {
       })
     } else {
       if (!checkPermi([DATA_SET_QUERY_PERMISSION]) || !checkPermi(DATA_SET_TEST_PERMISSIONS)) {
-        message.warning('当前选择尚未保存：需要数据集查询及新增或修改权限才能试查，也可以先保存再试查')
+        message.warning(
+          '当前选择尚未保存：需要数据集查询及新增或修改权限才能试查，也可以先保存再试查'
+        )
         return
       }
       const option = dataSetOptions.value.find((item) => item.code === setCode.value)
@@ -563,7 +571,11 @@ const fieldPayload = (field: { label: string; value: string }) => {
         // 没有字段样例时给一列未绑定字段的占位列（不写 field 键）
         columns: [
           names.length
-            ? names.map((name) => ({ title: name, field: name, width: Math.floor(400 / names.length) }))
+            ? names.map((name) => ({
+                title: name,
+                field: name,
+                width: Math.floor(400 / names.length)
+              }))
             : [{ title: '列 1', width: 400 }]
         ]
       }
@@ -665,7 +677,10 @@ const handleAdd = (type: DesignElementType, options?: Record<string, any>) => {
 }
 
 /** 拖拽开始：写入元素类型与属性，由画布 drop 时读取 */
-const handleDragStart = (event: DragEvent, payload: { type: string; options?: Record<string, any> }) => {
+const handleDragStart = (
+  event: DragEvent,
+  payload: { type: string; options?: Record<string, any> }
+) => {
   event.dataTransfer?.setData('application/x-aj-print-element', JSON.stringify(payload))
   if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy'
 }
@@ -699,8 +714,7 @@ const handleImport = async (event: Event) => {
   // 浏览器内解析与结构检查，只替换画布；点「保存」才入库
   try {
     const parsed = await parsePrintFile(file)
-    const dropped = designer.replace(parsed.content)
-    droppedKeys.value = dropped
+    droppedKeys.value = designer.replace(parsed.content)
     parsed.warnings.forEach((item) => message.warning(item))
     markDirty()
     selection.value = null
@@ -729,13 +743,11 @@ const handleSave = async () => {
     const current = template.value
     // 数据集：空串解除关联
     const savingSetCode = setCode.value || ''
-    version.value = await PrintApi.updatePrint({
-      id: current.id,
-      code: current.code,
-      name: current.name,
+    // 只保存版式和数据集关联；名称、备注在列表的编辑弹窗里改，与这里共用版本号
+    version.value = await PrintApi.designPrint({
+      id: current.id!,
       content: JSON.stringify(content),
       setCode: savingSetCode,
-      remark: current.remark,
       version: version.value
     })
     // 记下已保存的关联，之后试查走模板取数（选项编码取自数据集列表，与服务端保存的写法一致）
@@ -757,7 +769,10 @@ const handleSave = async () => {
 const openPreview = () => {
   if (!template.value) return
   if (dirty.value) message.warning('预览的是已保存的版本，当前修改尚未保存')
-  const target = router.resolve({ path: '/report/aj/print/preview', query: { id: template.value.id } })
+  const target = router.resolve({
+    path: '/report/aj/print/viewer',
+    query: { id: template.value.id }
+  })
   window.open(target.href, '_blank')
 }
 

@@ -8,7 +8,8 @@
  * 属性（均可选，供匿名分享页复用）：
  *   shareToken：分享访问令牌；传了就不做权限检查，创建时调 setShareAccessToken，卸载时 clearShareAccessToken，
  *               取数改走匿名接口（见 components/core/data/shareAccess.ts）
- *   reportCode：大屏编码；不传时取路由参数 reportCode
+ *   reportCode：大屏编码；不传时取路由参数 reportCode。登录态取数的请求体必须带它，通过 provide 交给组件取数层
+ *   embedded：内嵌模式（看表宿主页用），默认 false；为 true 时根节点占满父容器，「拉伸铺满」按容器尺寸而不是窗口尺寸缩放
  * 适配方式：按大屏设置的 fitMode（1 等比居中、2 定宽滚动、3 定高滚动、4 拉伸铺满、5 宽度自适应，见 AJ_DASHBOARD_FIT_MODE），
  *   新大屏还没有保存时等比居中；后台预览、匿名分享共用本页，显示一致
  * 查询参数（可选）：
@@ -54,6 +55,8 @@ import {
   setShareAccessToken,
   clearShareAccessToken
 } from '@/views/report/ajreport/dashboard/components/core/data/shareAccess'
+import { parseDashboardContent } from '@/views/report/ajreport/dashboard/components/core/data/dashboardContent'
+import { DASHBOARD_REPORT_CODE_KEY } from '@/views/report/ajreport/dashboard/components/core/data/reportCodeContext'
 import {
   resetLinkage,
   setComponentLinkage
@@ -78,6 +81,11 @@ const props = defineProps({
   reportCode: {
     type: String,
     default: ''
+  },
+  // 内嵌在宿主页里：拉伸铺满按容器尺寸缩放（根节点本来就占满父容器）
+  embedded: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -124,6 +132,9 @@ const viewerOverflowClass = computed(() => {
 /** 大屏编码：属性优先，否则取路由参数 */
 const getReportCode = () => props.reportCode || (route.query.reportCode as string)
 
+// 组件登录态取数的请求体必须带当前大屏的编码（编码可能来自 props 而不是路由）；匿名分享取数由令牌决定大屏，不带
+provide(DASHBOARD_REPORT_CODE_KEY, getReportCode)
+
 /**
  * 组件的 key：定时刷新时 renderKey 递增，组件整体重建、重新取数。
  * 通知组件（有组件编号时）按当前大屏 + 组件编号保持实例，刷新时只更新数据，已弹出的通知不重复弹出；
@@ -167,11 +178,13 @@ const getData = async () => {
   }
   // 已卸载、或等待期间换了大屏（包括 A → B → A 时第一次 A 的迟到结果）：不是最近一次取数，丢弃
   if (request !== dashboardRequest) return
-  const value = (data && data.dashboard) || null
-  if (!value) {
+  // 设计内容按 content 解析（同设计器）；还没保存过设计、或内容读不出时没有内容，页面同未设计
+  const content = parseDashboardContent(data && data.content)
+  if (!content) {
     scheduleRefresh()
     return
   }
+  const value = content.dashboard
   dashboard.value = value
 
   // 2. 画布样式：设计尺寸，缩放见 setScale
@@ -191,7 +204,7 @@ const getData = async () => {
 
   // 3. 联动配置：重新取数（定时刷新）时先清掉旧的；旧组件的联动监听随 renderKey 换新、旧组件卸载时各自移除
   resetLinkage()
-  ;(value.widgets || []).forEach((item, index) => {
+  content.widgets.forEach((item: Record<string, any>, index) => {
     item.value.widgetId = item.value.setup.widgetId
     item.value.widgetCode = item.value.setup.widgetCode
     if (item.value.setup.componentLinkage && item.value.setup.componentLinkage.length) {
@@ -206,8 +219,8 @@ const getData = async () => {
   // 4. 渲染组件：renderKey 变化让组件整体重建、重新取数
   playEntrance.value = entrancePending
   entrancePending = false
-  widgets.value = value.widgets || []
-  renderKey.value++
+  widgets.value = content.widgets
+  renderKey.value++ // TODO @AI：renderKey是否必须噢？如果非必须，可以考虑去掉；其它类似的也是噢；
   // 换上新组件后再缩放：宽度自适应改写的是新组件的坐标，组件按改写后的坐标创建
   layoutRatio = 0
   setScale()
@@ -248,8 +261,9 @@ const setScale = (settle = true) => {
       scaleY = 1
       break
     case AJ_DASHBOARD_FIT_MODE.FILL:
-      scale = window.innerWidth / width
-      scaleY = window.innerHeight / height
+      // 内嵌时铺满容器，全屏路由铺满窗口
+      scale = (props.embedded ? viewer.clientWidth : window.innerWidth) / width
+      scaleY = (props.embedded ? viewer.clientHeight : window.innerHeight) / height
       break
     case AJ_DASHBOARD_FIT_MODE.WIDTH:
       scale = viewer.clientWidth / width

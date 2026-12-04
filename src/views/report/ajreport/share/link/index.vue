@@ -41,7 +41,7 @@
       </el-card>
     </div>
 
-    <!-- 报表内容：按报表类型渲染大屏、Word、PDF 套打或 Excel 查看器 -->
+    <!-- 报表内容：按报表类型渲染大屏、Word、PDF 套打、打印模板或 Excel 查看器 -->
     <template v-else-if="state === 'ready'">
       <DashboardViewer
         v-if="info?.reportType === AJ_REPORT_TYPE.DASHBOARD"
@@ -56,6 +56,12 @@
       />
       <PdfViewer
         v-else-if="info?.reportType === AJ_REPORT_TYPE.PDF"
+        :share-token="accessToken"
+        :file-name="info?.reportName"
+        :refresh-token="refreshAccessToken"
+      />
+      <SharePrintViewer
+        v-else-if="info?.reportType === AJ_REPORT_TYPE.PRINT"
         :share-token="accessToken"
         :file-name="info?.reportName"
         :refresh-token="refreshAccessToken"
@@ -86,9 +92,10 @@ defineOptions({ name: 'ReportAjShareLink' })
 
 // 各查看器体积大，只在通过校验后按类型加载
 const DashboardViewer = defineAsyncComponent(() => import('../../dashboard/viewer/index.vue'))
-const ExcelViewer = defineAsyncComponent(() => import('../../excel/viewer/index.vue'))
-const WordViewer = defineAsyncComponent(() => import('../../word/viewer/index.vue'))
-const PdfViewer = defineAsyncComponent(() => import('../../pdf/viewer/index.vue'))
+const ExcelViewer = defineAsyncComponent(() => import('../../document/excel/viewer/index.vue'))
+const WordViewer = defineAsyncComponent(() => import('../../document/word/viewer/index.vue'))
+const PdfViewer = defineAsyncComponent(() => import('../../document/pdf/viewer/index.vue'))
+const SharePrintViewer = defineAsyncComponent(() => import('./SharePrintViewer.vue'))
 
 const route = useRoute() // 路由
 const message = useMessage() // 消息弹窗
@@ -235,7 +242,7 @@ const renewAccessToken = async (silent: boolean) => {
   }
 }
 
-/** 传给 Excel、Word 查看器：请求遇「链接已失效」时先静默换令牌 */
+/** 传给 Excel、Word、PDF、打印模板查看器：请求遇「链接已失效」时先静默换令牌 */
 const refreshAccessToken = () => renewAccessToken(true)
 
 let rejectedHandling: Promise<void> | undefined // 正在处理的「取数被拒」，同一时刻只处理一次
@@ -317,12 +324,11 @@ const tryRestore = async (): Promise<boolean> => {
     // 先用令牌取一次报表，确认服务端仍认可，再渲染查看器
     if (isDashboard.value) {
       await ShareAccessApi.getShareDashboard(stored.accessToken)
-    } else if (info.value?.reportType === AJ_REPORT_TYPE.WORD) {
-      await ShareAccessApi.getShareWord(stored.accessToken)
-    } else if (info.value?.reportType === AJ_REPORT_TYPE.PDF) {
-      await ShareAccessApi.getSharePdf(stored.accessToken)
+    } else if (info.value?.reportType === AJ_REPORT_TYPE.PRINT) {
+      await ShareAccessApi.getSharePrint(stored.accessToken)
     } else {
-      await ShareAccessApi.getShareExcel(stored.accessToken)
+      // Excel、Word、PDF 套打共用数据报表的匿名接口
+      await ShareAccessApi.getShareDocument(stored.accessToken)
     }
   } catch {
     clearStoredToken()

@@ -26,6 +26,7 @@
 
 <script lang="ts" setup>
 import * as PrintApi from '@/api/report/ajreport/print'
+import type { AjReportVO } from '@/api/report/ajreport/report'
 
 /** 复制打印模板：版式内容同源，使用新编码、新名称 */
 defineOptions({ name: 'PrintCopyForm' })
@@ -54,12 +55,11 @@ const formRules = reactive({
 })
 const formRef = ref()
 
-/** 打开弹窗 */
-const open = (row: PrintApi.AjPrintVO) => {
+/** 打开弹窗：row 是打印分页的列表行（共用 AjReportVO），只用编号、编码、名称 */
+const open = (row: AjReportVO) => {
   dialogVisible.value = true
   sourceName.value = `${row.name}（${row.code}）`
-  // 默认编码、名称加后缀
-  formData.value = { id: row.id!, code: `${row.code}_copy`.slice(0, 50), name: `${row.name}（副本）` }
+  formData.value = { id: row.id!, code: `${row.code}_copy`, name: `${row.name}（副本）` }
 }
 defineExpose({ open })
 

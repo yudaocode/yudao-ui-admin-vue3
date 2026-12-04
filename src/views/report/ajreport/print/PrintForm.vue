@@ -72,7 +72,7 @@ const open = async (type: string, id?: number) => {
   dialogTitle.value = type === 'create' ? '新增打印模板' : '编辑打印模板'
   formType.value = type
   resetForm()
-  // 修改时，设置数据：带回原版式与版本号，本弹窗只改基本信息
+  // 修改时，设置数据：带回版本号；本弹窗只改基本信息，版式、数据集在设计器里改
   if (id) {
     formLoading.value = true
     try {
@@ -97,7 +97,9 @@ const submitForm = async () => {
       await PrintApi.createPrint(data)
       message.success('新增成功，可在列表点「设计」编辑版式')
     } else {
-      await PrintApi.updatePrint(data)
+      // 只提交基本信息：版式内容不回传
+      const { id, code, name, remark, version } = data
+      await PrintApi.updatePrint({ id, code, name, remark, version })
       message.success('修改成功')
     }
     dialogVisible.value = false
@@ -114,8 +116,7 @@ const resetForm = () => {
     id: undefined,
     code: '',
     name: '',
-    // 新增时生成 A4 空白画布，纸张、版式在设计器里编辑
-    content: JSON.stringify(createBlankContent(210, 297)),
+    content: JSON.stringify(createBlankContent(210, 297)), // 新增时生成 A4 空白画布，纸张、版式在设计器里编辑
     remark: '',
     version: undefined
   }
