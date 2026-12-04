@@ -124,65 +124,6 @@ const SEEDREAM_BASE: Omit<ImageModelCapability, 'tiers' | 'promptMax' | 'referen
   ]
 }
 
-const STABILITY_ADVANCED: ImageAdvancedField[] = [
-  { key: 'seed', label: '随机种子', type: 'number', min: 0, max: 4294967295, default: 0 },
-  { key: 'steps', label: '推理步数', type: 'number', min: 10, max: 50, default: 30 },
-  { key: 'cfgScale', label: '引导系数', type: 'number', min: 0, max: 35, step: 0.5, default: 7 },
-  {
-    key: 'sampler',
-    label: '采样方法',
-    type: 'select',
-    default: 'K_DPMPP_2M',
-    options: [
-      'DDIM',
-      'DDPM',
-      'K_DPMPP_2M',
-      'K_DPMPP_2S_ANCESTRAL',
-      'K_DPM_2',
-      'K_DPM_2_ANCESTRAL',
-      'K_EULER',
-      'K_EULER_ANCESTRAL',
-      'K_HEUN',
-      'K_LMS'
-    ].map((value) => ({ value, label: value }))
-  },
-  {
-    key: 'stylePreset',
-    label: '风格预设',
-    type: 'select',
-    default: '',
-    options: [
-      '',
-      '3d-model',
-      'analog-film',
-      'anime',
-      'cinematic',
-      'comic-book',
-      'digital-art',
-      'enhance',
-      'fantasy-art',
-      'isometric',
-      'line-art',
-      'low-poly',
-      'modeling-compound',
-      'neon-punk',
-      'origami',
-      'photographic',
-      'pixel-art',
-      'tile-texture'
-    ].map((value) => ({ value, label: value || '无' }))
-  },
-  {
-    key: 'clipGuidancePreset',
-    label: 'CLIP 引导',
-    type: 'select',
-    default: 'NONE',
-    options: ['NONE', 'FAST_BLUE', 'FAST_GREEN', 'SIMPLE', 'SLOW', 'SLOWER', 'SLOWEST'].map(
-      (value) => ({ value, label: value })
-    )
-  }
-]
-
 /** 已登记模型的能力：键 = `${platform}:${model}`，只做精确匹配 */
 export const IMAGE_MODEL_CAPABILITIES: Record<string, ImageModelCapability> = {
   'OPENAI:gpt-image-1': {
@@ -194,23 +135,6 @@ export const IMAGE_MODEL_CAPABILITIES: Record<string, ImageModelCapability> = {
     negativePrompt: false,
     reference: { max: 0 },
     status: { legacy: '官方有该模型的历史下线公告，上线前按官方模型页核实' }
-  },
-  'OPENAI:dall-e-3': {
-    client: 'OPENAI_IMAGE',
-    sizeMode: 'fixed',
-    sizes: ['1024x1024', '1792x1024', '1024x1792'],
-    qualities: ['standard', 'hd'],
-    promptMax: PROMPT_MAX,
-    negativePrompt: false,
-    reference: { max: 0 }
-  },
-  'ALIBABA:wan2.7-image': {
-    client: 'DASHSCOPE_IMAGE',
-    ...TONG_YI_PIXEL,
-    promptMax: PROMPT_MAX,
-    negativePrompt: false,
-    reference: { max: 0 },
-    status: { blocked: 'DashScope SDK 1.1.2.2 没有 wan2.7-image 路由，暂不可用' }
   },
   'ALIBABA:wanx2.1-t2i-turbo': {
     client: 'DASHSCOPE_IMAGE',
@@ -246,16 +170,6 @@ export const IMAGE_MODEL_CAPABILITIES: Record<string, ImageModelCapability> = {
         default: 7.5
       }
     ]
-  },
-  'STABILITYAI:stable-diffusion-v1-6': {
-    client: 'STABILITY_IMAGE',
-    sizeMode: 'pixel',
-    sizes: ['512x512', '768x768', '1024x1024'],
-    custom: { min: 320, max: 1536, step: 64 },
-    promptMax: PROMPT_MAX,
-    negativePrompt: false,
-    reference: { max: 0 },
-    advanced: STABILITY_ADVANCED
   },
   // Seedream 5.0 flash：本期只开放已实测的 2K 文生图；参考图、其它档位未实测，暂不开放
   'BYTEDANCE:doubao-seedream-5-0-flash-260915': {
