@@ -5,6 +5,9 @@
     :placeholder="placeholder"
     :disabled="disabled"
     :clearable="clearable"
+    :multiple="multiple"
+    :collapse-tags="multiple"
+    :collapse-tags-tooltip="multiple"
     filterable
     :filter-method="handleFilter"
     class="!w-1/1"
@@ -28,12 +31,14 @@ defineOptions({ name: 'RoleSelect' })
 
 const props = withDefaults(
   defineProps<{
-    modelValue?: number
+    modelValue?: number | number[] // 多选时是编号数组
+    multiple?: boolean // 是否多选，默认单选
     disabled?: boolean
     clearable?: boolean
     placeholder?: string
   }>(),
   {
+    multiple: false,
     disabled: false,
     clearable: true,
     placeholder: '请选择角色'
@@ -41,8 +46,8 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
-  change: [item: RoleVO | undefined]
+  'update:modelValue': [value: number | number[] | undefined]
+  change: [item: RoleVO | RoleVO[] | undefined] // 多选时是选中项的数组
 }>()
 
 const allList = ref<RoleVO[]>([])
@@ -67,7 +72,14 @@ const handleFilter = (query: string) => {
 }
 
 /** 选中变化 */
-const handleChange = (val: number | undefined) => {
+const handleChange = (val: number | number[] | undefined) => {
+  if (Array.isArray(val)) {
+    emit(
+      'change',
+      allList.value.filter((o) => val.includes(o.id))
+    )
+    return
+  }
   const item = allList.value.find((o) => o.id === val)
   emit('change', item)
 }

@@ -16,8 +16,10 @@
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
-import { applyAxisLimit } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
-import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
+import {
+  applyAxisLimit,
+  axisLabelInterval
+} from '@/views/report/ajreport/dashboard/components/core/charts/axis'
 import {
   useWidget,
   widgetProps

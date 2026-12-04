@@ -2,49 +2,55 @@ import axios, { type AxiosRequestConfig } from 'axios'
 import { config } from '@/config/axios/config'
 import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 import type {
-  AjDashboardChartReqVO,
+  AjDashboardGetDataReqVO,
   AjDashboardDataPageRespVO,
   AjDashboardDataRespVO,
-  AjDashboardObjectVO
+  AjDashboardDesignRespVO
 } from '../dashboard'
-import type { AjExcelExportReqVO, AjExcelPreviewReqVO } from '../excel'
 
-/**
- * AJ 报表匿名分享访问接口：分享信息、分享码校验，以及凭访问令牌读取大屏、Excel
- *
- * 不使用宿主的请求封装：匿名请求不带登录令牌和租户头，遇到 401 也不能弹出重新登录或跳登录页
- */
-const accessClient = axios.create({
-  baseURL: config.base_url,
-  timeout: AJ_DATA_REQUEST_TIMEOUT,
-  withCredentials: false
-})
-
-/** 分享信息：只有渲染入口需要的最少字段 */
+/** 分享信息：只有渲染入口需要的字段 */
 export interface AjShareAccessInfoVO {
-  reportType: string // 报表类型：screen 大屏；excel Excel 报表
+  reportType: string // 报表类型：screen、excel、word、pdf、print
   reportName: string
   passwordRequired: boolean // 是否需要分享码
 }
 
-/** 匿名 Excel 报表：详情、预览同一份公开字段（同后端 AjShareExcelRespVO），不含编号、版本号、审计字段 */
-export interface AjShareExcelVO {
-  reportName?: string
-  reportCode: string
-  setCodes?: string[] // 数据集编码
-  setParam?: string // 数据集查询参数，JSON 字符串：{ 数据集编码: { 参数名: 值 } }
-  content?: string // Luckysheet 工作表 JSON 字符串
-  reportType?: string
-  total?: number
-}
-
-/** 校验通过后的访问令牌 */
+/** 访问令牌 */
 export interface AjShareAccessTokenVO {
   accessToken: string
   expiresIn: number // 有效秒数
 }
 
-/** 匿名分享接口错误：code 为后端业务码；网络不通、超时等没有收到后端应答时为 NETWORK_ERROR */
+/** 匿名数据报表：只含可公开的字段，不含编号、版本号、审计字段 */
+export interface AjShareDocumentVO {
+  reportName?: string
+  reportType?: string // 报表类型：excel、word、pdf
+  reportCode?: string // 仅 Excel 报表
+  setCodes?: string[] // 数据集编码：仅 Excel 报表
+  setParam?: string // 查询参数 JSON：仅 Excel 报表，返回时才显示查询表单
+  content?: string // Excel 为工作簿快照；Word 只在预览时返回填好数据的文档快照；PDF 只在预览时返回按渲染白名单组装的公开快照
+}
+
+/** 匿名数据报表预览、导出、打印请求：报表与数据范围以库里保存的为准 */
+export interface AjShareDocumentReqVO {
+  setParam?: string // 查询参数 JSON
+  exportType?: string // 导出类型：Excel 报表导出必填，见 AJ_EXCEL_EXPORT_TYPE；Word、PDF 不传
+}
+
+/** 匿名打印模板：不含模板编号、版本号 */
+export interface AjSharePrintVO {
+  reportName?: string
+  reportType?: string // 固定 print
+  content?: string // 模板 JSON：{ paper, template }
+  dataSetBound?: boolean // 是否关联了数据集：false 时不需要取数
+}
+
+/** 匿名打印取数请求：数据集以库里保存的关联为准 */
+export interface AjSharePrintReqVO {
+  setParam?: string // 查询参数 JSON：只接受数据集声明过的参数
+}
+
+/** 匿名分享接口错误：code 为后端业务码，没有收到应答时为 NETWORK_ERROR */
 export class AjShareAccessApiError extends Error {
   code: number | string
 
@@ -57,6 +63,13 @@ export class AjShareAccessApiError extends Error {
 
 export const NETWORK_ERROR_CODE = 'NETWORK_ERROR'
 
+/** 匿名请求客户端：不带登录令牌和租户头，遇到 401 不弹重新登录、不跳登录页 */
+const accessClient = axios.create({
+  baseURL: config.base_url,
+  timeout: AJ_DATA_REQUEST_TIMEOUT,
+  withCredentials: false
+})
+
 const unwrap = <T>(body: any): T => {
   if (!body || typeof body !== 'object') {
     throw new AjShareAccessApiError('NO_RESPONSE', '分享链接已失效或访问出错')
@@ -67,7 +80,7 @@ const unwrap = <T>(body: any): T => {
   return body.data as T
 }
 
-/** 发出请求；HTTP 层失败时转成 AjShareAccessApiError，优先使用后端返回的错误码和提示 */
+/** 发出请求：HTTP 层失败时转成 AjShareAccessApiError，优先用后端的错误码和提示 */
 const request = async (option: AxiosRequestConfig) => {
   try {
     return await accessClient.request(option)
@@ -84,91 +97,9 @@ const send = async <T>(option: AxiosRequestConfig) => {
   return unwrap<T>((await request(option)).data)
 }
 
-/** 访问令牌放在请求头 Aj-Share-Token 里 */
-const withToken = (shareToken: string) => ({ 'Aj-Share-Token': shareToken })
-
-// 按分享编码取分享信息；不存在、已禁用、已过期时后端统一返回「链接已失效」
-export const getShareAccessInfo = async (code: string) => {
-  return await send<AjShareAccessInfoVO>({
-    method: 'GET',
-    url: '/report/aj/share-access/get',
-    params: { code }
-  })
-}
-
-// 校验分享码，换取访问令牌；没有设置分享码的分享，password 传空
-export const verifyShareAccess = async (code: string, password?: string) => {
-  return await send<AjShareAccessTokenVO>({
-    method: 'POST',
-    url: '/report/aj/share-access/verify',
-    data: { code, password: password || '' }
-  })
-}
-
-// ========== 大屏（凭访问令牌） ==========
-
-// 获得大屏设计（匿名）：报表由令牌决定
-export const getShareDashboard = async (shareToken: string) => {
-  return await send<AjDashboardObjectVO>({
-    method: 'GET',
-    url: '/report/aj/share-access/dashboard',
-    headers: withToken(shareToken)
-  })
-}
-
-// 获得组件数据（匿名）：数据集必须是该大屏已保存组件引用的
-export const getShareDashboardData = async (shareToken: string, data: AjDashboardChartReqVO) => {
-  return await send<AjDashboardDataRespVO>({
-    method: 'POST',
-    url: '/report/aj/share-access/dashboard-data',
-    data,
-    headers: withToken(shareToken)
-  })
-}
-
-// 表格分页取数（匿名）：同 getShareDashboardData，contextData 带 pageNo、pageSize
-export const getShareDashboardDataPage = async (
-  shareToken: string,
-  data: AjDashboardChartReqVO
-) => {
-  return await send<AjDashboardDataPageRespVO>({
-    method: 'POST',
-    url: '/report/aj/share-access/dashboard-data-page',
-    data,
-    headers: withToken(shareToken)
-  })
-}
-
-// ========== Excel（凭访问令牌） ==========
-
-// 获得 Excel 报表（匿名）：报表由令牌决定
-export const getShareExcel = async (shareToken: string) => {
-  return await send<AjShareExcelVO | null>({
-    method: 'GET',
-    url: '/report/aj/share-access/excel',
-    headers: withToken(shareToken)
-  })
-}
-
-// 预览 Excel 报表（匿名）：请求体只带查询参数，数据范围以库里保存的为准
-export const previewShareExcel = async (shareToken: string, data: AjExcelPreviewReqVO) => {
-  return await send<AjShareExcelVO>({
-    method: 'POST',
-    url: '/report/aj/share-access/excel-preview',
-    data,
-    headers: withToken(shareToken)
-  })
-}
-
-// 导出 Excel 报表（匿名）：返回文件流；失败时后端返回 JSON 而不是文件流，按统一返回解析出错误
-export const exportShareExcel = async (shareToken: string, data: AjExcelExportReqVO) => {
-  const response = await request({
-    method: 'POST',
-    url: '/report/aj/share-access/excel-export',
-    data,
-    responseType: 'blob',
-    headers: withToken(shareToken)
-  })
+/** 取文件流：失败时后端返回 JSON，按统一返回解析出错误 */
+const receiveFile = async (option: AxiosRequestConfig) => {
+  const response = await request({ ...option, responseType: 'blob' })
   const blob = response.data as Blob
   if (!blob.type.includes('application/json')) {
     return blob
@@ -181,4 +112,115 @@ export const exportShareExcel = async (shareToken: string, data: AjExcelExportRe
   }
   unwrap(body)
   throw new AjShareAccessApiError('NO_RESPONSE', '分享链接已失效或访问出错')
+}
+
+/** 访问令牌放在请求头 Aj-Share-Token 里 */
+const withToken = (shareToken: string) => ({ 'Aj-Share-Token': shareToken })
+
+// 获得分享信息：不存在、已禁用、已过期时统一返回链接已失效
+export const getShareAccessInfo = async (code: string) => {
+  return await send<AjShareAccessInfoVO>({
+    method: 'GET',
+    url: '/report/aj/share-access/get',
+    params: { code }
+  })
+}
+
+// 校验分享码，换取访问令牌：没有分享码时 password 传空串
+export const verifyShareAccess = async (code: string, password?: string) => {
+  return await send<AjShareAccessTokenVO>({
+    method: 'POST',
+    url: '/report/aj/share-access/verify',
+    data: { code, password: password || '' }
+  })
+}
+
+// 获得大屏设计内容（匿名）：报表不存在时返回空对象
+export const getShareDashboard = async (shareToken: string) => {
+  return await send<AjDashboardDesignRespVO>({
+    method: 'GET',
+    url: '/report/aj/share-access/dashboard',
+    headers: withToken(shareToken)
+  })
+}
+
+// 大屏组件取数（匿名）：数据集必须是该大屏已保存组件引用的
+export const getShareDashboardData = async (shareToken: string, data: AjDashboardGetDataReqVO) => {
+  return await send<AjDashboardDataRespVO>({
+    method: 'POST',
+    url: '/report/aj/share-access/dashboard-data',
+    data,
+    headers: withToken(shareToken)
+  })
+}
+
+// 大屏表格分页取数（匿名）：contextData 带 pageNo、pageSize
+export const getShareDashboardDataPage = async (
+  shareToken: string,
+  data: AjDashboardGetDataReqVO
+) => {
+  return await send<AjDashboardDataPageRespVO>({
+    method: 'POST',
+    url: '/report/aj/share-access/dashboard-data-page',
+    data,
+    headers: withToken(shareToken)
+  })
+}
+
+// 获得数据报表（匿名）：还没保存过内容时返回空
+export const getShareDocument = async (shareToken: string) => {
+  return await send<AjShareDocumentVO | null>({
+    method: 'GET',
+    url: '/report/aj/share-access/document',
+    headers: withToken(shareToken)
+  })
+}
+
+// 预览数据报表（匿名）
+export const previewShareDocument = async (shareToken: string, data: AjShareDocumentReqVO) => {
+  return await send<AjShareDocumentVO>({
+    method: 'POST',
+    url: '/report/aj/share-access/document-preview',
+    data,
+    headers: withToken(shareToken)
+  })
+}
+
+// 导出数据报表（匿名）：返回文件流
+export const exportShareDocument = async (shareToken: string, data: AjShareDocumentReqVO) => {
+  return await receiveFile({
+    method: 'POST',
+    url: '/report/aj/share-access/document-export',
+    data,
+    headers: withToken(shareToken)
+  })
+}
+
+// 打印数据报表（匿名）：目前只支持 Word 报表，返回 PDF 文件流
+export const printShareDocument = async (shareToken: string, data: AjShareDocumentReqVO) => {
+  return await receiveFile({
+    method: 'POST',
+    url: '/report/aj/share-access/document-print',
+    data,
+    headers: withToken(shareToken)
+  })
+}
+
+// 获得打印模板（匿名）
+export const getSharePrint = async (shareToken: string) => {
+  return await send<AjSharePrintVO | null>({
+    method: 'GET',
+    url: '/report/aj/share-access/print',
+    headers: withToken(shareToken)
+  })
+}
+
+// 打印模板取数（匿名）：没有关联数据集时返回空数组
+export const getSharePrintData = async (shareToken: string, data: AjSharePrintReqVO = {}) => {
+  return await send<Record<string, any>[]>({
+    method: 'POST',
+    url: '/report/aj/share-access/print-data',
+    data,
+    headers: withToken(shareToken)
+  })
 }

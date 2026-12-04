@@ -17,7 +17,7 @@ import {
 const modules = import.meta.glob([
   '../views/**/*.{vue,tsx}',
   '!../views/report/ajreport/dashboard/{designer,viewer,components}/**',
-  '!../views/report/ajreport/excel/{designer,viewer,components}/**',
+  '!../views/report/ajreport/document/excel/{designer,viewer,components}/**',
   '!../views/report/ajreport/share/link/**'
 ])
 

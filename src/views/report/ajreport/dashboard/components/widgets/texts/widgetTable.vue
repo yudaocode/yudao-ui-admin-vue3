@@ -199,7 +199,10 @@
 <script lang="ts" setup>
 import { toDisplayString } from 'vue'
 import { isEqual } from 'lodash-es'
-import type { AjDashboardChartReqVO, AjDashboardDataRespVO } from '@/api/report/ajreport/dashboard'
+import type {
+  AjDashboardGetDataReqVO,
+  AjDashboardDataRespVO
+} from '@/api/report/ajreport/dashboard'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import { isAjPageEnabled } from '@/views/report/ajreport/utils/constants'
 import RollList from './RollList.vue'
@@ -264,7 +267,7 @@ const pageLoading = ref(false) // 动态数据分页：当前要显示的页正�
 const pageError = ref('') // 动态数据分页：当前要显示的页取数失败的原因（管理端另有右上角提示，匿名分享只有这里）
 /** 动态数据分页要显示的页：取数参数（联动已写入 contextData）、页码、每页行数 */
 interface PageRequest {
-  params: AjDashboardChartReqVO
+  params: AjDashboardGetDataReqVO
   pageNo: number
   pageSize: number
 }

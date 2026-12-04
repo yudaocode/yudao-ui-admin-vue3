@@ -14,7 +14,7 @@
 
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
-import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
+import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axis'
 import {
   useWidget,
   widgetProps

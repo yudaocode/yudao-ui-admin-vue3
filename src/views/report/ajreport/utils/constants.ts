@@ -117,7 +117,23 @@ export const AJ_HTTP_METHOD_OPTIONS = [
 ]
 
 /** 报表类型取值，与后端 AjReportTypeEnum 一致；下拉、展示用字典 DICT_TYPE.REPORT_AJ_REPORT_TYPE */
-export const AJ_REPORT_TYPE = { DASHBOARD: 'screen', EXCEL: 'excel' } as const
+export const AJ_REPORT_TYPE = {
+  DASHBOARD: 'screen',
+  EXCEL: 'excel',
+  WORD: 'word',
+  PDF: 'pdf',
+  PRINT: 'print'
+} as const
+
+/** 数据报表（文档域）可新建的类型：Excel、Word、PDF */
+export const AJ_DOCUMENT_TYPES: string[] = [
+  AJ_REPORT_TYPE.EXCEL,
+  AJ_REPORT_TYPE.WORD,
+  AJ_REPORT_TYPE.PDF
+]
+
+/** 可见范围，与后端一致：0 全部；1 指定用户、角色（创建人始终可见） */
+export const AJ_VIEW_SCOPE = { ALL: 0, SPECIFIED: 1 } as const
 
 /**
  * 大屏 ZIP 导出方式（接口参数 showDataSet），与后端 AjDashboardExportTypeEnum 一致：0、1 同源；
@@ -172,10 +188,11 @@ export const parseAjDashboardFitQuery = (value: unknown): AjDashboardFitMode | u
 export const toAjDashboardFitQuery = (mode: unknown): string | undefined =>
   AJ_DASHBOARD_FIT_OPTIONS.find((option) => option.code === mode)?.query
 
-/** Excel 报表导出类型，取值同源 ExportTypeEnum */
+/** Excel 报表导出类型，同后端 AjExcelExportTypeEnum（源 ExportTypeEnum 的 gaea_template_* 取值已不再接受） */
 export const AJ_EXCEL_EXPORT_TYPE = {
-  EXCEL: 'gaea_template_excel',
-  PDF: 'gaea_template_pdf'
+  EXCEL: 'excel',
+  PDF: 'pdf',
+  WORD: 'word' // 芋道新增：导出 Word（docx），源没有
 } as const
 
 /** Excel 查看设置：查询参数的控件类型（上游跟进 UP-F01） */
@@ -186,6 +203,9 @@ export const AJ_EXCEL_PARAM_TYPE = {
   DATETIME: 'datetime',
   SELECT: 'select'
 } as const
+
+/** Excel 查看设置：展示分页的每页行数选项，第一个为默认（上游跟进 AF.23） */
+export const AJ_EXCEL_PAGE_SIZES = [50, 20, 100, 200, 500]
 
 /** Excel 查看设置：导出、打印的 A4 纸张方向（上游跟进 UP-F03） */
 export const AJ_EXCEL_PAGE_ORIENTATION = {
@@ -236,32 +256,66 @@ export const AJ_CODE_PATTERN = /^[_a-zA-Z0-9]+$/
 /** 权限码 */
 export const AJ_PERMISSION = {
   DATA_SET_SCRIPT: 'report:aj:data-set:script',
+  // 文档域：Excel、Word、PDF 共用一组权限
+  DOCUMENT: {
+    query: 'report:aj:document:query',
+    create: 'report:aj:document:create',
+    update: 'report:aj:document:update',
+    delete: 'report:aj:document:delete',
+    design: 'report:aj:document:design',
+    share: 'report:aj:document:share'
+  },
+  // 大屏域
   DASHBOARD: {
     query: 'report:aj:dashboard:query',
+    create: 'report:aj:dashboard:create',
+    update: 'report:aj:dashboard:update',
+    delete: 'report:aj:dashboard:delete',
     design: 'report:aj:dashboard:design',
+    export: 'report:aj:dashboard:export',
+    import: 'report:aj:dashboard:import',
     share: 'report:aj:dashboard:share'
   },
-  EXCEL: {
-    query: 'report:aj:excel:query',
-    design: 'report:aj:excel:design',
-    share: 'report:aj:excel:share'
+  // 打印域
+  PRINT: {
+    query: 'report:aj:print:query',
+    create: 'report:aj:print:create',
+    update: 'report:aj:print:update',
+    delete: 'report:aj:print:delete',
+    design: 'report:aj:print:design',
+    share: 'report:aj:print:share'
   }
 }
 
-/** 按报表类型取查看、设计、分享的权限码 */
+/** 按报表类型取查看、设计、分享的权限码（Excel、Word、PDF 归文档域，大屏归大屏域，打印模板归打印域） */
 export const getReportPermission = (
   reportType: string | undefined,
   action: 'query' | 'design' | 'share'
 ) => {
-  const group = reportType === AJ_REPORT_TYPE.EXCEL ? AJ_PERMISSION.EXCEL : AJ_PERMISSION.DASHBOARD
+  const group =
+    reportType === AJ_REPORT_TYPE.EXCEL ||
+    reportType === AJ_REPORT_TYPE.WORD ||
+    reportType === AJ_REPORT_TYPE.PDF
+      ? AJ_PERMISSION.DOCUMENT
+      : reportType === AJ_REPORT_TYPE.PRINT
+        ? AJ_PERMISSION.PRINT
+        : AJ_PERMISSION.DASHBOARD
   return group[action]
 }
 
-/** 预览、设计页面的路由路径（路由由宿主静态路由提供） */
+/**
+ * 预览、设计页面的路由路径（路由由宿主静态路由提供）。
+ * 打印模板的预览、设计器路由用 id 作查询参数（不是 reportCode），见 print/index.vue 的 openPage
+ */
 export const getReportPagePath = (reportType: string | undefined, page: 'viewer' | 'designer') => {
-  return reportType === AJ_REPORT_TYPE.EXCEL
-    ? `/report/aj/excel/${page}`
-    : `/report/aj/dashboard/${page}`
+  if (reportType === AJ_REPORT_TYPE.PRINT) {
+    return `/report/aj/print/${page}`
+  }
+  // 数据报表（Excel、Word、PDF）的页面都在 /report/aj/document 下，按类型分子路径
+  if (reportType && AJ_DOCUMENT_TYPES.includes(reportType)) {
+    return `/report/aj/document/${reportType}/${page}`
+  }
+  return `/report/aj/dashboard/${page}`
 }
 
 /** JS 参数校验规则的初始模板（同源） */
@@ -271,12 +325,11 @@ export const AJ_VALIDATION_RULE_TEMPLATE = `function verification(data){\n\t//�
 export const AJ_JS_TRANSFORM_TEMPLATE = `function dataTransform(data){\n\t//自定义脚本内容\n\treturn data;\n}`
 
 /**
- * Groovy（java 脚本）数据转换脚本的初始模板：实现后端的 AjGroovyHandler，其余同源；
- * 源模板的旧接口 IGroovyHandler 后端仍兼容（编译前替换），导入的、已保存的旧脚本不用改
+ * Groovy（java 脚本）数据转换脚本的初始模板：实现后端的 AjGroovyHandler，数据行为 Fastjson2 的 JSONObject，其余同源
  */
 export const AJ_GROOVY_TRANSFORM_TEMPLATE = `package com;
 
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSONObject;
 import cn.iocoder.yudao.module.report.framework.ajreport.core.script.AjGroovyHandler;
 
 import java.util.List;

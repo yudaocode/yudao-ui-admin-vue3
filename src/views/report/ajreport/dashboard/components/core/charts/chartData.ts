@@ -5,7 +5,10 @@
  * 按 chartType 分派的字符串是已存数据，不能改。
  */
 import { uniq } from 'lodash-es'
-import type { AjDashboardChartReqVO, AjDashboardDataRespVO } from '@/api/report/ajreport/dashboard'
+import type {
+  AjDashboardGetDataReqVO,
+  AjDashboardDataRespVO
+} from '@/api/report/ajreport/dashboard'
 
 /** 字段名 -> 用途（xAxis、yAxis、name、value 等，见 designer/utils/chartProperties） */
 type ChartProperties = Record<string, string>
@@ -32,7 +35,7 @@ const ROLE_ROW_CHART_TYPES = new Set([
 
 /** 按 chartType 解析不同图表的数据；未列出的类型（如表格，数据不转）原样返回 */
 export function analysisChartsData(
-  params: Pick<AjDashboardChartReqVO, 'chartType' | 'chartProperties'>,
+  params: Pick<AjDashboardGetDataReqVO, 'chartType' | 'chartProperties'>,
   data: AjDashboardDataRespVO
 ) {
   // widget-barchart 柱线图、widget-linechart 折线图、 widget-barlinechart 柱线图

@@ -14,9 +14,11 @@
 
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
-import { applyAxisLimit } from '@/views/report/ajreport/dashboard/components/core/charts/axisLimit'
+import {
+  applyAxisLimit,
+  axisLabelInterval
+} from '@/views/report/ajreport/dashboard/components/core/charts/axis'
 import { getStackSeriesData } from '@/views/report/ajreport/dashboard/components/core/charts/chartData'
-import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axisLabelInterval'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
 defineOptions({ name: 'WidgetLineStackChart' })

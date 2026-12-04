@@ -78,8 +78,12 @@ export function getDashboard(reportCode: string) {
   if (token) {
     return callShare(token, () => getShareDashboard(token))
   }
-  return DashboardApi.getDashboard(reportCode)
+  return DashboardApi.getDashboardDesign(reportCode)
 }
+
+/** 管理端取数的请求体带上当前大屏的编码；匿名分享分支不调用 */
+const withReportCode = (data: DashboardApi.AjDashboardGetDataReqVO, reportCode?: string) =>
+  reportCode ? { ...data, reportCode } : data
 
 /** 管理端取数失败的合并提示：同一大屏、同样的错误在这段时间内只提示一次 */
 const DATA_ERROR_MERGE_MS = 3000
@@ -112,14 +116,15 @@ const notifyDataError = (reportCode: string | undefined, error: unknown) => {
  * 获得组件数据
  *
  * 管理端取数失败不由宿主逐个提示，按大屏合并后提示（见 notifyDataError），再原样抛出；匿名分享不变
- * @param reportCode 大屏编码，用于合并提示
+ * @param reportCode 当前大屏的编码：管理端取数的请求体必须带它（后端按它校验大屏的查看权限和可见范围，不带会被拒绝），
+ *                   也用于合并提示；匿名分享取数由令牌决定大屏，不带
  */
-export function getDashboardData(data: DashboardApi.AjDashboardChartReqVO, reportCode?: string) {
+export function getDashboardData(data: DashboardApi.AjDashboardGetDataReqVO, reportCode?: string) {
   const token = shareAccessToken
   if (token) {
     return callShare(token, () => getShareDashboardData(token, data))
   }
-  return DashboardApi.getDashboardData(data, true).catch((error) => {
+  return DashboardApi.getDashboardData(withReportCode(data, reportCode), true).catch((error) => {
     notifyDataError(reportCode, error)
     throw error
   })
@@ -127,17 +132,17 @@ export function getDashboardData(data: DashboardApi.AjDashboardChartReqVO, repor
 
 /**
  * 获得表格的一页数据：contextData 带 pageNo、pageSize，返回当前页的行和全部行数；失败的提示同 getDashboardData
- * @param reportCode 大屏编码，用于合并提示
+ * @param reportCode 当前大屏的编码，含义同 getDashboardData
  */
 export function getDashboardDataPage(
-  data: DashboardApi.AjDashboardChartReqVO,
+  data: DashboardApi.AjDashboardGetDataReqVO,
   reportCode?: string
 ) {
   const token = shareAccessToken
   if (token) {
     return callShare(token, () => getShareDashboardDataPage(token, data))
   }
-  return DashboardApi.getDashboardDataPage(data, true).catch((error) => {
+  return DashboardApi.getDashboardDataPage(withReportCode(data, reportCode), true).catch((error) => {
     notifyDataError(reportCode, error)
     throw error
   })

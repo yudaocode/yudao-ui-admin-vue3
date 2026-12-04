@@ -66,10 +66,10 @@ import type { FormRules } from 'element-plus'
 import * as ShareApi from '@/api/report/ajreport/share'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { useClipboard } from '@/hooks/web/useClipboard'
-import { resolveShareUrl } from '../utils/constants'
+import { AJ_REPORT_TYPE, resolveShareUrl } from '../utils/constants'
 import { Qrcode } from '@/components/Qrcode'
 
-/** 创建分享弹窗：供报表管理、大屏列表、Excel 列表共用 */
+/** 创建分享弹窗：供数据报表、大屏、打印模板三个列表共用 */
 defineOptions({ name: 'ReportAjShareForm' })
 
 const { t } = useI18n() // 国际化
@@ -108,7 +108,9 @@ const shareText = computed(() =>
 /** 打开弹窗 */
 const open = (report: { reportCode: string; reportName: string; reportType: string }) => {
   dialogVisible.value = true
-  dialogTitle.value = '【' + report.reportName + '】报表分享'
+  // 打印模板显示为「打印模板」，其余类型沿用「报表」
+  const typeName = report.reportType === AJ_REPORT_TYPE.PRINT ? '打印模板' : '报表'
+  dialogTitle.value = '【' + report.reportName + '】' + typeName + '分享'
   resetForm()
   formData.value.reportCode = report.reportCode
 }

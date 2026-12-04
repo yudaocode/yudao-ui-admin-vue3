@@ -1,6 +1,6 @@
 <template>
   <Dialog title="查看条码" v-model="dialogVisible" width="500px">
-    <div>
+    <div v-loading="loading">
       <!-- 条码显示区域 -->
       <div class="flex justify-center items-center min-h-200px p-20px bg-[#f5f7fa] rounded mb-20px">
         <div v-if="barcodeData.content" class="flex justify-center items-center">
@@ -60,18 +60,26 @@
 
     <!-- DONE @AI：如果没二维码，支持生成按钮 -->
     <template #footer>
-      <el-button v-if="!barcodeData.content" type="warning" @click="handleGenerate">
+      <el-button
+        v-if="!barcodeData.content"
+        type="warning"
+        :disabled="loading"
+        @click="handleGenerate"
+      >
         <Icon icon="ep:magic-stick" class="mr-5px" /> 生成
       </el-button>
-      <el-button type="primary" @click="handlePrint">
+      <el-button type="primary" :disabled="loading" @click="handlePrint">
         <Icon icon="ep:printer" class="mr-5px" /> 打印
       </el-button>
-      <el-button @click="handleDownload">
+      <el-button :disabled="loading" @click="handleDownload">
         <Icon icon="ep:download" class="mr-5px" /> 下载
       </el-button>
       <el-button @click="dialogVisible = false">关 闭</el-button>
     </template>
   </Dialog>
+
+  <!-- 模板打印（HiPrint 打印模板）：条码配置绑定了打印模板时，「打印」走这里 -->
+  <BizPrintDialog ref="templatePrintRef" title="MES 仓储条码" />
 </template>
 
 <script setup lang="ts">
@@ -83,6 +91,8 @@ import { escapeHtml } from '@/utils'
 import download from '@/utils/download'
 import Barcode from './Barcode.vue'
 import { WmBarcodeApi, type WmBarcodeVO } from '@/api/mes/wm/barcode'
+import BizPrintDialog from '@/views/report/ajreport/print/components/BizPrintDialog.vue'
+import { buildBarcodePrintData } from './barcodePrintData'
 
 defineOptions({ name: 'BarcodeDetail' })
 
@@ -91,9 +101,13 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const barcodeRef = ref<InstanceType<typeof Barcode>>()
 const barcodeData = ref<Partial<WmBarcodeVO>>({})
+const loading = ref(false) // 按业务加载条码中：期间不能打印、下载、生成
+let loadingRequest: object | undefined // 当前加载请求：改开其它条码后，旧请求的结果丢弃
 
 /** 打开弹窗 - 方式 1：直接传入数据 */
 const open = (row: Partial<WmBarcodeVO>) => {
+  loadingRequest = undefined
+  loading.value = false
   dialogVisible.value = true
   barcodeData.value = { ...row }
 }
@@ -106,25 +120,37 @@ const openByBusiness = async (
   bizName?: string
 ) => {
   dialogVisible.value = true
+  // 先清掉上一次的条码，加载完成前不能打印
+  barcodeData.value = { bizType, bizId, bizCode, bizName, content: '' }
+  const request = {}
+  loadingRequest = request
+  loading.value = true
   try {
     const data = await WmBarcodeApi.getBarcodeByBusiness(bizType, bizId)
+    // 加载期间已改开其它条码，丢弃旧结果
+    if (loadingRequest !== request) return
     if (data) {
       barcodeData.value = { ...data }
     } else {
-      barcodeData.value = { bizType, bizId, bizCode, bizName, content: '' }
       message.warning('未找到对应条码数据')
     }
   } catch {
-    barcodeData.value = { bizType, bizId, bizCode, bizName, content: '' }
-    message.error('加载条码数据失败')
+    if (loadingRequest === request) message.error('加载条码数据失败')
+  } finally {
+    if (loadingRequest === request) loading.value = false
   }
 }
 
 defineExpose({ open, openByBusiness })
 
-/** 打印条码 */
-// TODO @芋艿（目前暂时不处理）：后续支持打印的自定义；
+/** 打印条码：条码配置绑定了打印模板时按模板打印，否则走原条码打印 */
 const handlePrint = () => {
+  // 情况一：条码配置绑定了打印模板，按模板打印
+  if (barcodeData.value.printTemplateCode && barcodeData.value.content) {
+    handleTemplatePrint()
+    return
+  }
+  // 情况二：未绑定（或条码未生成），走原条码打印
   if (!barcodeRef.value) {
     message.warning('条码组件未加载')
     return
@@ -185,6 +211,15 @@ const handlePrint = () => {
     console.error('打印失败:', error)
     message.error('打印失败，请重试')
   }
+}
+
+const templatePrintRef = ref<InstanceType<typeof BizPrintDialog>>()
+/** 模板打印：用弹窗里已加载的条码数据构造打印数据，按绑定的模板编码自动预览 */
+const handleTemplatePrint = () => {
+  templatePrintRef.value?.open(
+    buildBarcodePrintData(barcodeData.value),
+    barcodeData.value.printTemplateCode!
+  )
 }
 
 /** 下载条码 */

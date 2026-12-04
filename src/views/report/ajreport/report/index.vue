@@ -1,302 +1,109 @@
 <template>
-  <ContentWrap>
-    <!-- 搜索工作栏 -->
-    <el-form
-      class="-mb-15px"
-      :model="queryParams"
-      ref="queryFormRef"
-      :inline="true"
-      label-width="68px"
-    >
-      <el-form-item label="报表类型" prop="type">
-        <el-select
-          v-model="queryParams.type"
-          placeholder="请选择报表类型"
-          clearable
-          class="!w-240px"
-        >
-          <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="报表名称" prop="name">
-        <el-input
-          v-model="queryParams.name"
-          placeholder="请输入报表名称"
-          clearable
-          class="!w-240px"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="报表编码" prop="code">
-        <el-input
-          v-model="queryParams.code"
-          placeholder="请输入报表编码"
-          clearable
-          class="!w-240px"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="制作人" prop="author">
-        <el-input
-          v-model="queryParams.author"
-          placeholder="请输入制作人"
-          clearable
-          class="!w-240px"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="openForm('create')"
-          v-hasPermi="['report:aj:report:create']"
-        >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
-          type="danger"
-          plain
-          :disabled="checkedIds.length === 0"
-          @click="handleDeleteBatch"
-          v-hasPermi="['report:aj:report:delete']"
-        >
-          <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
-  </ContentWrap>
-
-  <!-- 列表 -->
-  <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="ID" align="center" prop="id" width="80" />
-      <el-table-column label="报表名称" align="center" prop="name" min-width="140" />
-      <el-table-column label="报表编码" align="center" prop="code" min-width="140" />
-      <el-table-column label="报表类型" align="center" prop="type" width="110">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.REPORT_AJ_REPORT_TYPE" :value="scope.row.type" />
-        </template>
-      </el-table-column>
-      <el-table-column label="制作人" align="center" prop="author" min-width="100" />
-      <el-table-column label="描述" align="center" prop="description" min-width="160" />
-      <el-table-column label="状态" align="center" prop="status" width="90">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="150" fixed="right">
-        <template #default="scope">
-          <el-button
-            link
-            type="primary"
-            @click="openForm('update', scope.row.id)"
-            v-hasPermi="['report:aj:report:update']"
-          >
-            编辑
-          </el-button>
-          <el-dropdown
-            v-if="hasMoreAction(scope.row)"
-            @command="(command) => handleCommand(command, scope.row)"
-          >
-            <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
-                  command="preview"
-                  v-if="checkPermi([getReportPermission(scope.row.type, 'query')])"
-                >
-                  预览
-                </el-dropdown-item>
-                <el-dropdown-item
-                  command="design"
-                  v-if="checkPermi([getReportPermission(scope.row.type, 'design')])"
-                >
-                  设计
-                </el-dropdown-item>
-                <el-dropdown-item
-                  command="share"
-                  v-if="checkPermi([getReportPermission(scope.row.type, 'share')])"
-                >
-                  分享
-                </el-dropdown-item>
-                <el-dropdown-item command="copy" v-if="checkPermi(['report:aj:report:copy'])">
-                  复制
-                </el-dropdown-item>
-                <el-dropdown-item command="delete" v-if="checkPermi(['report:aj:report:delete'])">
-                  删除
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-        </template>
-      </el-table-column>
-    </el-table>
-    <!-- 分页 -->
-    <Pagination
-      :total="total"
-      v-model:page="queryParams.pageNo"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+  <!-- 看表宿主页：按报表编码取类型，再渲染对应类型的查看器（内嵌模式）。容器高度按布局的 CSS 变量计算 -->
+  <div
+    class="overflow-hidden bg-white"
+    :style="{ height: hostHeight }"
+    v-loading="loading"
+  >
+    <el-empty
+      v-if="!loading && errorMessage"
+      class="h-full"
+      :description="errorMessage || '报表不存在或没有查看权限'"
     />
-  </ContentWrap>
-
-  <!-- 表单弹窗：添加/修改 -->
-  <ReportForm ref="formRef" @success="getList" />
-  <!-- 复制弹窗 -->
-  <ReportCopyForm ref="copyFormRef" @success="getList" />
-  <!-- 分享弹窗 -->
-  <ShareForm ref="shareFormRef" />
+    <component
+      :is="viewerComponent"
+      v-else-if="viewerComponent && report"
+      :key="viewerKey"
+      :report-code="report.code"
+      embedded
+    />
+  </div>
 </template>
 <script lang="ts" setup>
-import { checkPermi } from '@/utils/permission'
+import type { Component } from 'vue'
+import { useAppStore } from '@/store/modules/app'
 import * as ReportApi from '@/api/report/ajreport/report'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import { getReportPagePath, getReportPermission } from '../utils/constants'
-import ShareForm from '../share/ShareForm.vue'
-import ReportForm from './ReportForm.vue'
-import ReportCopyForm from './ReportCopyForm.vue'
+import { AJ_REPORT_TYPE } from '../utils/constants'
 
+/**
+ * 看表宿主页：业务菜单挂载的看表页（路由查询参数 reportCode）。
+ * 先用 getReportByCode 取报表类型（打印模板的编码按不存在处理），再用对应类型的查看器渲染；
+ * 查看器加 key（类型 + 编码），编码变化时重建，晚到的旧请求结果丢弃。
+ */
 defineOptions({ name: 'ReportAjReport' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const router = useRouter() // 路由
+// 各查看器体积大，按类型异步加载
+const viewers: Record<string, Component> = {
+  [AJ_REPORT_TYPE.DASHBOARD]: defineAsyncComponent(() => import('../dashboard/viewer/index.vue')),
+  [AJ_REPORT_TYPE.EXCEL]: defineAsyncComponent(() => import('../document/excel/viewer/index.vue')),
+  [AJ_REPORT_TYPE.WORD]: defineAsyncComponent(() => import('../document/word/viewer/index.vue')),
+  [AJ_REPORT_TYPE.PDF]: defineAsyncComponent(() => import('../document/pdf/viewer/index.vue'))
+}
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ReportApi.AjReportVO[]>([]) // 列表的数据
-const queryParams = reactive<ReportApi.AjReportPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  type: undefined,
-  name: undefined,
-  code: undefined,
-  author: undefined
+const route = useRoute()
+const appStore = useAppStore()
+
+const loading = ref(false)
+const errorMessage = ref('')
+const report = ref<ReportApi.AjReportVO>()
+
+const reportCode = computed(() => {
+  const code = route.query.reportCode
+  return String(Array.isArray(code) ? code[0] || '' : code || '').trim()
 })
-const queryFormRef = ref() // 搜索的表单
+const viewerComponent = computed(() => (report.value ? viewers[report.value.type] : undefined))
+const viewerKey = computed(() => `${report.value?.type}:${report.value?.code}`)
 
-/** 查询报表列表 */
-const getList = async () => {
+/**
+ * 容器高度：视口高度减去顶部工具栏、标签栏、页脚（显示时）和内容区上下内边距，
+ * 变量同 layout/components/AppView.vue
+ */
+const hostHeight = computed(
+  () =>
+    `calc(100vh - var(--top-tool-height) - var(--tags-view-height) - ${
+      appStore.getFooter ? 'var(--app-footer-height) - ' : ''
+    }2 * var(--app-content-padding))`
+)
+
+/**
+ * 按编码取报表类型
+ *
+ * @param isStale 编码已经变了、或页面已离开时返回 true：晚到的结果丢弃，不盖掉新编码的内容
+ */
+const load = async (code: string, isStale: () => boolean) => {
+  report.value = undefined
+  errorMessage.value = ''
+  if (!code) {
+    loading.value = false
+    errorMessage.value = '缺少报表编码（reportCode）'
+    return
+  }
   loading.value = true
   try {
-    const data = await ReportApi.getReportPage(queryParams)
-    list.value = data.list
-    total.value = data.total
+    const result = await ReportApi.getReportByCode(code, true)
+    if (isStale()) return
+    if (!result) {
+      errorMessage.value = '报表不存在或没有查看权限'
+    } else if (!viewers[result.type]) {
+      errorMessage.value = `暂不支持查看该类型的报表（${result.type}）`
+    } else {
+      report.value = result
+    }
+  } catch (error: any) {
+    if (isStale()) return
+    errorMessage.value = error?.message || '报表不存在或没有查看权限'
   } finally {
-    loading.value = false
+    if (!isStale()) loading.value = false
   }
 }
 
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 「更多」里至少有一个有权限的操作时才显示 */
-const hasMoreAction = (row: ReportApi.AjReportVO) => {
-  return checkPermi([
-    getReportPermission(row.type, 'query'),
-    getReportPermission(row.type, 'design'),
-    getReportPermission(row.type, 'share'),
-    'report:aj:report:copy',
-    'report:aj:report:delete'
-  ])
-}
-
-/** 在新窗口打开预览、设计页（路由由宿主的静态路由提供） */
-const openReportPage = (row: ReportApi.AjReportVO, page: 'viewer' | 'designer') => {
-  const route = router.resolve({
-    path: getReportPagePath(row.type, page),
-    query: { reportCode: row.code }
-  })
-  window.open(route.href, '_blank')
-}
-
-/** 复制、分享操作 */
-const copyFormRef = ref()
-const shareFormRef = ref()
-
-/** 更多操作 */
-const handleCommand = (command: string, row: ReportApi.AjReportVO) => {
-  switch (command) {
-    case 'preview':
-      openReportPage(row, 'viewer')
-      break
-    case 'design':
-      openReportPage(row, 'designer')
-      break
-    case 'share':
-      shareFormRef.value.open({
-        reportCode: row.code,
-        reportName: row.name,
-        reportType: row.type
-      })
-      break
-    case 'copy':
-      copyFormRef.value.open(row)
-      break
-    case 'delete':
-      handleDelete(row.id!)
-      break
-  }
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认：后端会连带删除报表内容和该报表的全部分享记录
-    await message.delConfirm('删除报表会同时删除报表内容和该报表的全部分享记录，是否确认删除？')
-    // 发起删除
-    await ReportApi.deleteReport(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除按钮操作 */
-const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: ReportApi.AjReportVO[]) => {
-  checkedIds.value = rows.map((row) => row.id!)
-}
-
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认：后端会连带删除报表内容和该报表的全部分享记录
-    await message.delConfirm('删除报表会同时删除报表内容和该报表的全部分享记录，是否确认删除？')
-    // 发起批量删除
-    await ReportApi.deleteReportList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
+watch(
+  reportCode,
+  (code, _oldCode, onCleanup) => {
+    let stale = false
+    onCleanup(() => (stale = true))
+    load(code, () => stale)
+  },
+  { immediate: true }
+)
 </script>
