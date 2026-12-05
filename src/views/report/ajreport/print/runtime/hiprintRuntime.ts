@@ -70,6 +70,55 @@ const CLIENT_DISABLED_MESSAGE =
 
 const DEFAULT_TIMEOUT_MS = 20000
 
+/** 一维码左右静区：10 个模块宽（Code128、Code39、ITF 的最低要求；EAN、UPC 另有引擎自带的空白） */
+const LINEAR_QUIET_ZONE_MODULES = 10
+
+/** 本运行时按一维码生成的条码 SVG 的标记，PDF 栅格只对带标记的 SVG 提高倍数 */
+const LINEAR_BARCODE_ATTR = 'data-aj-linear-barcode'
+
+/** PDF 栅格化时一维码 SVG 转画布的倍数：上游按 1 倍 CSS 像素转，再随整页放大，条空边缘被插值抹灰 */
+const PDF_LINEAR_RASTER_SCALE = 4
+
+/** 单个一维码画布的像素上限（约 16 MB RGBA），超出时按上限降低倍数 */
+const PDF_LINEAR_RASTER_MAX_PIXELS = 4000000
+
+/**
+ * 是否真正的一维码：按 bwip-js 的编码结果判断，只有一段条空序列（sbs）的才算。
+ * 二维码、堆叠码（codablockf、code16k、databarstacked 等）、复合码的编码结果是点阵（pixs）或多段，保留上游的生成方式
+ */
+export const isLinearSymbol = (bwip: any, options: any) => {
+  try {
+    const symbols = bwip.raw(options.bcid, String(options.text ?? ''), '')
+    return Array.isArray(symbols) && symbols.length === 1 && Array.isArray(symbols[0]?.sbs)
+  } catch {
+    // 编码失败交给上游原样生成并提示
+    return false
+  }
+}
+
+/**
+ * 一维码传给 bwip-js 的参数：去掉 width，加左右静区。
+ * width 会让 bwip-js 把全部模块压进元素宽度再按整数像素取整，条空比例失真（同一模块宽度画成 1、2、3 像素不等），扫描器解不出；
+ * 去掉后按整数模块生成，SVG 仍由 preserveAspectRatio 等比例横向缩放到元素宽度，矢量缩放不改变条空比例
+ */
+export const toLinearBarcodeOptions = (options: any) => {
+  const { width: _width, ...rest } = options
+  return {
+    ...rest,
+    paddingwidth: options.paddingwidth ?? LINEAR_QUIET_ZONE_MODULES
+  }
+}
+
+/** 一维码画布倍数：按像素上限收缩；尺寸无效或收缩到 1 倍以下时返回 0，交给上游原样处理 */
+export const linearRasterScale = (width: number, height: number) => {
+  if (!(width > 0 && height > 0)) return 0
+  const scale = Math.min(
+    PDF_LINEAR_RASTER_SCALE,
+    Math.sqrt(PDF_LINEAR_RASTER_MAX_PIXELS / (width * height))
+  )
+  return scale > 1 ? scale : 0
+}
+
 /**
  * 额外图片来源只接受 http(s) 地址，按 origin 归一化；其余（通配、仅协议、带引号或空白的主机名等）一律丢弃，不进 CSP。
  * 主机名只允许字母、数字、点、短横线（URL 解析会把 "https: 'x'" 解析成主机名 %20'x'，这里拒绝）
@@ -353,7 +402,109 @@ export class HiprintHost {
     this.patchPaperNumber(hiprint)
     this.patchImage(hiprint)
     this.patchBarcodeDisplayValue(win)
+    this.patchLinearBarcode(win, hiprint)
+    this.patchSvgRaster(win, hiprint)
     return hiprint
+  }
+
+  /**
+   * 条码元素（bwip-js）的一维码按整数模块生成并补左右静区（见 toLinearBarcodeOptions），SVG 加上 LINEAR_BARCODE_ATTR 标记。
+   * 只在条码元素的 initBarcode 调用期间、且 isLinearSymbol 为真时改写参数；二维码元素、多行码制等其他调用不受影响。预览、浏览器打印、PDF 共用
+   */
+  private patchLinearBarcode(win: any, hiprint: any) {
+    const bwip = win['bwip-js']
+    const probe = new hiprint.PrintTemplate({
+      template: {
+        panels: [
+          {
+            index: 0,
+            width: 10,
+            height: 10,
+            printElements: [
+              {
+                options: { left: 0, top: 0, width: 10, height: 10 },
+                printElementType: { type: 'barcode', title: '' }
+              }
+            ]
+          }
+        ]
+      }
+    })
+    const element = probe.printPanels?.[0]?.printElements?.[0]
+    const proto = element && Object.getPrototypeOf(element)
+    if (
+      !proto ||
+      typeof proto.initBarcode !== 'function' ||
+      typeof bwip?.toSVG !== 'function' ||
+      typeof bwip.raw !== 'function'
+    ) {
+      throw new HiprintRuntimeError(
+        '打印组件版本不符：未找到条码元素的生成入口，无法修正条码宽度与静区'
+      )
+    }
+    let depth = 0
+    const initBarcode = proto.initBarcode
+    proto.initBarcode = function (this: unknown, ...args: unknown[]) {
+      depth++
+      try {
+        return initBarcode.apply(this, args)
+      } finally {
+        depth--
+      }
+    }
+    const toSVG = bwip.toSVG
+    bwip.toSVG = function (this: unknown, options: any, ...rest: unknown[]) {
+      if (
+        depth === 0 ||
+        !options ||
+        typeof options !== 'object' ||
+        !isLinearSymbol(bwip, options)
+      ) {
+        return toSVG.call(this, options, ...rest)
+      }
+      const svg = toSVG.call(this, toLinearBarcodeOptions(options), ...rest)
+      return typeof svg === 'string'
+        ? svg.replace(/^<svg\b/, `<svg ${LINEAR_BARCODE_ATTR}=""`)
+        : svg
+    }
+  }
+
+  /**
+   * 下载 PDF 时一维码 SVG 转画布改为高倍栅格：上游 svg2canvas 按元素的 CSS 像素建画布（1 倍），条码每个模块只有 1 像素左右，
+   * 整页再按 scale 2 放大、转 JPEG 后条空边缘发灰，扫描器解不出。这里只把带 LINEAR_BARCODE_ATTR 的 SVG 按 linearRasterScale 倍建画布，
+   * canvg 不按 SVG 尺寸改画布（ignoreDimensions），显示尺寸仍是原来的 CSS 像素，版面不变；
+   * 其余 SVG（二维码、文本与表格条码、多行码制）仍走上游 svg2canvas。只有 PDF 宿主加载了 canvg，其他宿主保持上游实现
+   */
+  private patchSvgRaster(win: any, hiprint: any) {
+    const Canvg = win.canvg?.Canvg || win.canvg?.default
+    const proto = hiprint.PrintTemplate.prototype
+    if (!Canvg || typeof Canvg.fromString !== 'function') return
+    if (typeof proto.svg2canvas !== 'function' || typeof proto.parentWidthHeight !== 'function') {
+      throw new HiprintRuntimeError(
+        '打印组件版本不符：未找到 PDF 的 SVG 转换入口，无法提高条码栅格精度'
+      )
+    }
+    const svg2canvas = proto.svg2canvas
+    proto.svg2canvas = function (this: any, target: any) {
+      target.find(`svg[${LINEAR_BARCODE_ATTR}]`).each((_index: number, svg: SVGElement) => {
+        const parent = svg.parentNode as HTMLElement
+        const size = this.parentWidthHeight(parent)
+        const scale = linearRasterScale(size.width, size.height)
+        // 尺寸无效，或按像素上限收缩到 1 倍以下：留给上游处理
+        if (!scale) return
+        const canvas: HTMLCanvasElement = svg.ownerDocument.createElement('canvas')
+        canvas.width = Math.round(size.width * scale)
+        canvas.height = Math.round(size.height * scale)
+        Canvg.fromString(canvas.getContext('2d'), new win.XMLSerializer().serializeToString(svg), {
+          ignoreDimensions: true
+        }).render()
+        canvas.style.width = `${size.width}px`
+        canvas.style.height = `${size.height}px`
+        parent.insertBefore(canvas, svg)
+        parent.removeChild(svg)
+      })
+      return svg2canvas.call(this, target)
+    }
   }
 
   /**
