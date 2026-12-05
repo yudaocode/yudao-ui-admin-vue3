@@ -473,36 +473,107 @@ export class HiprintHost {
    * 下载 PDF 时一维码 SVG 转画布改为高倍栅格：上游 svg2canvas 按元素的 CSS 像素建画布（1 倍），条码每个模块只有 1 像素左右，
    * 整页再按 scale 2 放大、转 JPEG 后条空边缘发灰，扫描器解不出。这里只把带 LINEAR_BARCODE_ATTR 的 SVG 按 linearRasterScale 倍建画布，
    * canvg 不按 SVG 尺寸改画布（ignoreDimensions），显示尺寸仍是原来的 CSS 像素，版面不变；
-   * 其余 SVG（二维码、文本与表格条码、多行码制）仍走上游 svg2canvas。只有 PDF 宿主加载了 canvg，其他宿主保持上游实现
+   * 表格单元格里的条码、二维码 SVG：上游按父元素的行内样式取尺寸，单元格、二维码容器没有行内宽度，得到 NaN，
+   * 条码列在 PDF 里空白，二维码画布被 canvg 按默认视口撑大，同表的行被拉开、错位。
+   * svg2canvas 调用时 HTML 还没进文档，这里临时放进上游的临时容器，按计算样式取 SVG 的 CSS 使用尺寸
+   * （不用 getBoundingClientRect：表格可旋转，外接矩形会交换或放大宽高），量完移出（上游随后自己放入）。
+   * 画布沿用 SVG 的显示方式、外边距（条码左右各 10pt，即静区）与垂直对齐，单元格布局不变。
+   * 其余 SVG（独立二维码、文本条码、多行码制）仍走上游 svg2canvas。只有 PDF 宿主加载了 canvg，其他宿主保持上游实现
    */
   private patchSvgRaster(win: any, hiprint: any) {
     const Canvg = win.canvg?.Canvg || win.canvg?.default
     const proto = hiprint.PrintTemplate.prototype
     if (!Canvg || typeof Canvg.fromString !== 'function') return
-    if (typeof proto.svg2canvas !== 'function' || typeof proto.parentWidthHeight !== 'function') {
+    if (
+      typeof proto.svg2canvas !== 'function' ||
+      typeof proto.parentWidthHeight !== 'function' ||
+      typeof proto.getTempContainer !== 'function'
+    ) {
       throw new HiprintRuntimeError(
         '打印组件版本不符：未找到 PDF 的 SVG 转换入口，无法提高条码栅格精度'
       )
     }
+    /** 按显示尺寸（CSS 像素）与倍数把 SVG 画进画布；canvg 不按 SVG 尺寸改画布 */
+    const rasterize = (svg: SVGElement, markup: string, width: number, height: number) => {
+      const scale = linearRasterScale(width, height)
+      // 尺寸无效，或按像素上限收缩到 1 倍以下：留给上游处理
+      if (!scale) return null
+      const canvas: HTMLCanvasElement = svg.ownerDocument.createElement('canvas')
+      canvas.width = Math.round(width * scale)
+      canvas.height = Math.round(height * scale)
+      Canvg.fromString(canvas.getContext('2d'), markup, { ignoreDimensions: true }).render()
+      canvas.style.width = `${width}px`
+      canvas.style.height = `${height}px`
+      return canvas
+    }
+    const replace = (svg: SVGElement, canvas: HTMLCanvasElement) => {
+      const parent = svg.parentNode as HTMLElement
+      parent.insertBefore(canvas, svg)
+      parent.removeChild(svg)
+    }
+    const serialize = (svg: SVGElement) => new win.XMLSerializer().serializeToString(svg)
+    /** SVG 声明的显示尺寸（行内样式优先，其次 CSS 兼容的 presentation attribute），保留百分比、calc 语义 */
+    const declaredSize = (svg: SVGElement, prop: 'width' | 'height') => {
+      const inline = svg.style.getPropertyValue(prop)
+      if (inline) return inline
+      const attr = svg.getAttribute(prop)?.trim()
+      if (!attr) return ''
+      const value = /^\d*\.?\d+$/.test(attr) ? `${attr}px` : attr
+      return win.CSS?.supports?.(prop, value) ? value : ''
+    }
     const svg2canvas = proto.svg2canvas
     proto.svg2canvas = function (this: any, target: any) {
       target.find(`svg[${LINEAR_BARCODE_ATTR}]`).each((_index: number, svg: SVGElement) => {
-        const parent = svg.parentNode as HTMLElement
-        const size = this.parentWidthHeight(parent)
-        const scale = linearRasterScale(size.width, size.height)
-        // 尺寸无效，或按像素上限收缩到 1 倍以下：留给上游处理
-        if (!scale) return
-        const canvas: HTMLCanvasElement = svg.ownerDocument.createElement('canvas')
-        canvas.width = Math.round(size.width * scale)
-        canvas.height = Math.round(size.height * scale)
-        Canvg.fromString(canvas.getContext('2d'), new win.XMLSerializer().serializeToString(svg), {
-          ignoreDimensions: true
-        }).render()
-        canvas.style.width = `${size.width}px`
-        canvas.style.height = `${size.height}px`
-        parent.insertBefore(canvas, svg)
-        parent.removeChild(svg)
+        const size = this.parentWidthHeight(svg.parentNode)
+        const canvas = rasterize(svg, serialize(svg), size.width, size.height)
+        if (canvas) replace(svg, canvas)
       })
+      // 表格单元格里的条码列（JsBarcode）与二维码列（QRCode）SVG
+      const tableSvgs: SVGElement[] = target
+        .find('td > svg.hibarcode_imgcode, td > .hiqrcode_imgcode > svg')
+        .toArray()
+      if (tableSvgs.length) {
+        const root: HTMLElement = target[0]
+        const container: HTMLElement | undefined = root.isConnected
+          ? undefined
+          : this.getTempContainer()[0]
+        container?.appendChild(root)
+        try {
+          // 先统一量尺寸再替换，避免替换过程改变后续单元格的排版；计算样式是实时对象，取值留存
+          const measured = tableSvgs.map((svg) => {
+            const style = win.getComputedStyle(svg)
+            return {
+              svg,
+              width: parseFloat(style.width),
+              height: parseFloat(style.height),
+              display: style.display,
+              margin: style.margin,
+              verticalAlign: style.verticalAlign
+            }
+          })
+          measured.forEach(({ svg, width, height, display, margin, verticalAlign }) => {
+            const scale = linearRasterScale(width, height)
+            if (!scale) return
+            // SVG 的 width、height 是 calc() 或百分比，canvg 解析不了：副本改成画布像素
+            const copy = svg.cloneNode(true) as SVGElement
+            copy.removeAttribute('style')
+            copy.setAttribute('width', String(Math.round(width * scale)))
+            copy.setAttribute('height', String(Math.round(height * scale)))
+            const canvas = rasterize(svg, serialize(copy), width, height)
+            if (!canvas) return
+            // 显示尺寸沿用 SVG 的声明值，避免固定像素改变表格自动布局；缺失时才用已测像素
+            canvas.style.width = declaredSize(svg, 'width') || canvas.style.width
+            canvas.style.height = declaredSize(svg, 'height') || canvas.style.height
+            canvas.style.display = display
+            canvas.style.margin = margin
+            canvas.style.verticalAlign = verticalAlign
+            replace(svg, canvas)
+          })
+        } finally {
+          // 用原生 remove 移出，不经 jQuery 清理数据；上游随后把它放进临时容器
+          if (container) root.remove()
+        }
+      }
       return svg2canvas.call(this, target)
     }
   }
