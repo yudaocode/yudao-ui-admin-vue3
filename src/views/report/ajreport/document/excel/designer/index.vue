@@ -59,18 +59,19 @@
               v-model="item.sampleFields"
               :sort="false"
               group="people"
-              :item-key="(field: string) => field"
               class="ml-10px"
               @start="onDragStart(item.code, $event)"
               @end="onDragEnd"
             >
-              <template #item="{ element }">
-                <div class="relative m-0 block w-full cursor-pointer leading-30px">
-                  <div class="px-10px hover:bg-[#f7fafd]">
-                    <span>{{ element }}</span>
-                  </div>
+              <div
+                v-for="field in item.sampleFields"
+                :key="field"
+                class="relative m-0 block w-full cursor-pointer leading-30px"
+              >
+                <div class="px-10px hover:bg-[#f7fafd]">
+                  <span>{{ field }}</span>
                 </div>
-              </template>
+              </div>
             </AjFieldDraggable>
           </el-collapse-item>
         </el-collapse>
@@ -261,7 +262,8 @@
 
 <script lang="ts" setup>
 // 不能叫 draggable：unplugin-vue-components 会把它解析成宿主 src/components/Draggable，覆盖这里的导入
-import AjFieldDraggable from 'vuedraggable'
+// 用 vue-draggable-plus 的 ESM 组件：vuedraggable 的 UMD 包加载时会调用 Function()，触发 CSP 的 eval 拦截
+import { VueDraggable as AjFieldDraggable } from 'vue-draggable-plus'
 import { checkPermi } from '@/utils/permission'
 import * as DataSetApi from '@/api/report/ajreport/dataset'
 import * as DocumentApi from '@/api/report/ajreport/document'
