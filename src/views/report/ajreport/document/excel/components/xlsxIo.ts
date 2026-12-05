@@ -30,6 +30,8 @@ const CONTENT_MAX_BYTES = 16_777_215
 /** 组件模板数据：编解码把原生图表等放在快照顶层的 __templateMetadata，或同名插件资源里 */
 const TEMPLATE_METADATA_KEY = '__templateMetadata'
 const TEMPLATE_METADATA_RESOURCE = 'SHEET_TEMPLATE_METADATA_PLUGIN'
+/** 打印设置的副本：编解码把各工作表 custom.printConfig 汇总写进这个资源及 __templateMetadata.printConfig，以工作表上的为准 */
+const PRINT_CONFIG_RESOURCE = 'YUDAO_SHEETS_PRINT_CONFIG'
 
 /** 解析出的工作簿：快照，及没有导入或已降级的内容（浏览器处理逐项列出） */
 export interface XlsxImportResult {
@@ -74,19 +76,103 @@ export const importXlsxOnServer = async (file: File): Promise<XlsxImportResult> 
   return { snapshot, warnings: [] }
 }
 
+/** 按键排序后比较两份 JSON 值是否相同 */
+const sameJson = (a: unknown, b: unknown): boolean => {
+  const normalize = (value: any): any =>
+    Array.isArray(value)
+      ? value.map(normalize)
+      : value && typeof value === 'object'
+        ? Object.fromEntries(
+            Object.keys(value)
+              .sort()
+              .map((key) => [key, normalize(value[key])])
+          )
+        : value
+  return JSON.stringify(normalize(a)) === JSON.stringify(normalize(b))
+}
+
+/** 是否普通对象（不含数组、null） */
+const isPlainObject = (value: unknown): value is Record<string, any> =>
+  !!value && typeof value === 'object' && !Array.isArray(value)
+
+/**
+ * 核对打印设置的派生副本：编解码先写各工作表的 custom.printConfig，再汇总成副本（首张表的设置，多表不同时另带 bySheetId）。
+ * 副本与对应工作表上的设置逐项相同才可以去掉；读不出、为空、指向不存在或没有打印设置的工作表、内容不同时拒绝导入，不按副本改工作表
+ */
+const assertPrintConfigCopies = (snapshot: Record<string, any>, copies: unknown[]) => {
+  const sheets = snapshot.sheets ?? {}
+  const order: unknown[] = Array.isArray(snapshot.sheetOrder) ? snapshot.sheetOrder : []
+  const problems = new Set<string>()
+  for (const copy of copies) {
+    if (!isPlainObject(copy)) {
+      problems.add('副本读不出')
+      continue
+    }
+    const { bySheetId, ...base } = copy
+    if (bySheetId !== undefined && !isPlainObject(bySheetId)) {
+      problems.add('副本的 bySheetId 不是对象')
+      continue
+    }
+    const perSheet: Record<string, unknown> = bySheetId
+      ? { ...bySheetId }
+      : Object.keys(base).length
+        ? { [String(order[0])]: base }
+        : {}
+    if (!Object.keys(perSheet).length) {
+      problems.add('副本为空')
+      continue
+    }
+    // 带 bySheetId 时，工作簿级的是首张表的设置，首张表没有时是第一张有设置的表的
+    if (bySheetId) {
+      const first = perSheet[String(order[0])] ?? Object.values(perSheet)[0]
+      if (!sameJson(base, first)) problems.add('副本的工作簿级设置与首张表的不同')
+    }
+    for (const [sheetId, config] of Object.entries(perSheet)) {
+      const sheet = Object.prototype.hasOwnProperty.call(sheets, sheetId) ? sheets[sheetId] : null
+      if (!isPlainObject(sheet)) {
+        problems.add(`工作表 ${sheetId} 不存在`)
+      } else if (!isPlainObject(sheet.custom?.printConfig)) {
+        problems.add(`工作表 ${sheet.name || sheetId} 上没有打印设置`)
+      } else if (!isPlainObject(config) || !sameJson(sheet.custom.printConfig, config)) {
+        problems.add(`工作表 ${sheet.name || sheetId} 的打印设置与副本不同`)
+      }
+    }
+  }
+  if (problems.size) {
+    throw new Error(
+      `这个工作簿的打印设置没能核对，没有导入：${[...problems].join('；')}（YUDAO_SHEETS_PRINT_CONFIG）`
+    )
+  }
+}
+
 /**
  * 去掉编解码带出的组件模板数据（__templateMetadata 及同名插件资源）：AJ 后端不展开、不导出，留着只在设计器里显示，
- * 预览、导出里没有。其中的原生图表能对应的转成 AjExcelChart（见 xlsxNative.ts 的 fromNativeCharts）。返回未导入项的说明
+ * 预览、导出里没有。其中的原生图表能对应的转成 AjExcelChart（见 xlsxNative.ts 的 fromNativeCharts）；
+ * 打印设置的副本（printConfig 及 YUDAO_SHEETS_PRINT_CONFIG 资源）与各工作表的 custom.printConfig 核对一致后去掉，不一致时拒绝导入。
+ * 返回未导入项的说明
  */
 const dropTemplateMetadata = (snapshot: Record<string, any>): string[] => {
   const parts: Record<string, any>[] = []
+  const printCopies: unknown[] = []
   if (snapshot[TEMPLATE_METADATA_KEY] && typeof snapshot[TEMPLATE_METADATA_KEY] === 'object') {
     parts.push(snapshot[TEMPLATE_METADATA_KEY])
   }
   delete snapshot[TEMPLATE_METADATA_KEY]
   if (Array.isArray(snapshot.resources)) {
     snapshot.resources = snapshot.resources.filter((item: any) => {
-      if (item?.name !== TEMPLATE_METADATA_RESOURCE) return true
+      if (item?.name !== TEMPLATE_METADATA_RESOURCE && item?.name !== PRINT_CONFIG_RESOURCE) {
+        return true
+      }
+      if (item.name === PRINT_CONFIG_RESOURCE) {
+        let data: unknown
+        try {
+          data = JSON.parse(item.data)
+        } catch {
+          data = undefined
+        }
+        printCopies.push(data)
+        return false
+      }
       try {
         const data = JSON.parse(item.data || '{}')
         if (data && typeof data === 'object') parts.push(data)
@@ -96,6 +182,13 @@ const dropTemplateMetadata = (snapshot: Record<string, any>): string[] => {
       return false
     })
   }
+  for (const part of parts) {
+    if (Object.prototype.hasOwnProperty.call(part, 'printConfig')) {
+      printCopies.push(part.printConfig)
+      delete part.printConfig
+    }
+  }
+  assertPrintConfigCopies(snapshot, printCopies)
   // 图表：同编码器，顶层的优先，没有时取插件资源里的
   const charts = (parts.find((part) => Array.isArray(part.charts))?.charts ??
     []) as NativeSheetChart[]
