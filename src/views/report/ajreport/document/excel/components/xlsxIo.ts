@@ -1,10 +1,11 @@
 /**
  * Excel 报表 XLSX 导入导出的两种处理方式（服务端、浏览器）共用的逻辑，设计器导入见 XlsxImportForm.vue，查看器导出见 viewer/index.vue。
  * 1. 服务端处理：导入上传给后端用 POI 解析（AjXlsxSnapshotImporter），导出由后端按查询参数重新取数生成；
- * 2. 浏览器处理：复用资源包 sheets、sheets-workbench 入口的编解码（io.decodeXlsx、encodeXlsx），文件不上传；
+ * 2. 浏览器处理：复用资源包 sheets、sheets-workbench 入口的编解码（io.decodeXlsx、encodeXlsxWithReport），文件不上传；
  *    导出只编码查看器里这一版已完成的预览快照（后台、匿名分享各自接口按同一权限取好的数），不重新取数、不请求后台：
  *    公式按预览带的展开后公式写回、预览算好的值作缓存，AjExcelChart 图表按服务端导出的口径转成原生图表，有图表转不了时整次导出失败并列出原因
- *    （见 xlsxNative.ts）。是否开放见 univerRuntime.ts 的 getUniverIoCapabilities；
+ *    （见 xlsxNative.ts），编码器报告的警告随文件一起返回、由查看器提示。
+ *    导入、导出按各自用到的方法分别开放，见 univerRuntime.ts 的 getUniverIoCapabilities、canExportXlsxInBrowser；
  * 3. AJ 合同：图表只认 AjExcelChart 浮动图表（后端 AjExcelChartUtil 展开、导出）。编解码还原的原生图表能对应的转成 AjExcelChart，
  *    转不了的、以及其他组件模板数据（__templateMetadata）后端不展开、不导出，导入时去掉并逐项列入未导入项；
  *    解析出的工作簿在 AJ 里不能正常保存时（同工作台保存前的 checkContract）拒绝导入。两种方式都不自动换另一种方式
@@ -219,7 +220,7 @@ const dropTemplateMetadata = (snapshot: Record<string, any>): string[] => {
  */
 export const importXlsxInBrowser = async (
   file: File,
-  io: UniverSheetsIo
+  io: Pick<UniverSheetsIo, 'decodeXlsx'>
 ): Promise<XlsxImportResult> => {
   const decoded = await io.decodeXlsx(new Uint8Array(await file.arrayBuffer()), file.name)
   const snapshot = decoded?.snapshot
@@ -238,11 +239,30 @@ export const importXlsxInBrowser = async (
   return { snapshot, warnings }
 }
 
+/** 浏览器导出的结果：文件内容，及编码器报告的没有保留或已降级的内容（可读说明；没有时为空） */
+export interface XlsxExportResult {
+  bytes: Uint8Array<ArrayBuffer>
+  warnings: string[]
+}
+
 /**
- * 浏览器处理导出：把查看器的预览快照（完整工作簿，不是分页、收起空白后的显示用快照）转成通用编码器能原样编码的快照后编码，
- * 不请求后台；有 AJ 图表转不了原生图表时抛错，列出原因（见 xlsxNative.ts 的 toEncodableSnapshot）
+ * 浏览器处理导出：把查看器的预览快照（完整工作簿，不是分页、收起空白后的显示用快照）转成通用编码器能原样编码的快照后，
+ * 用 io.encodeXlsxWithReport 编码，不请求后台。有 AJ 图表转不了原生图表时抛错，列出原因（见 xlsxNative.ts 的 toEncodableSnapshot）；
+ * 编码器报告的警告（如跳过了暂不支持的图表）不影响生成文件，转成可读说明返回（原因文字，多处时注明共几处）
  */
-export const exportXlsxInBrowser = (
+export const exportXlsxInBrowser = async (
   preview: Record<string, any>,
-  io: UniverSheetsIo
-): Uint8Array<ArrayBuffer> => io.encodeXlsx(toEncodableSnapshot(preview))
+  io: Pick<UniverSheetsIo, 'encodeXlsxWithReport'>
+): Promise<XlsxExportResult> => {
+  const snapshot = toEncodableSnapshot(preview)
+  const report = await io.encodeXlsxWithReport(snapshot)
+  if (!(report?.bytes instanceof Uint8Array)) {
+    throw new Error('编码器没有返回文件内容')
+  }
+  const warnings = (Array.isArray(report.warnings) ? report.warnings : []).map((item) => {
+    const text = item.message || item.code
+    const times = item.count > 1 ? `，共 ${item.count} 处` : ''
+    return text + times
+  })
+  return { bytes: report.bytes, warnings }
+}

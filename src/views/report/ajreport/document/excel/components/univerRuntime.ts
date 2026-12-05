@@ -159,9 +159,22 @@ export interface UniverXlsxImportWarning {
   count?: number
 }
 
-/** sheets、sheets-workbench 入口的浏览器编解码（资源包的 io，两个入口相同） */
+/** 浏览器 XLSX 导出的警告（没有保留或已降级的内容），同 yudao-univer 的 IXlsxExportWarning */
+export interface UniverXlsxExportWarning {
+  code: string
+  message: string
+  count: number
+  ref?: string
+}
+
+/**
+ * sheets、sheets-workbench 入口的浏览器编解码（资源包的 io，两个入口相同）。
+ * 导出用 encodeXlsxWithReport（文件照常生成，同时返回结构化警告），导入用 decodeXlsx，见 loadUniverSheetsIo
+ */
 export interface UniverSheetsIo {
-  encodeXlsx: (snapshot: Record<string, any>) => Uint8Array<ArrayBuffer>
+  encodeXlsxWithReport: (
+    snapshot: Record<string, any>
+  ) => Promise<{ bytes: Uint8Array<ArrayBuffer>; warnings: UniverXlsxExportWarning[] }>
   decodeXlsx: (
     bytes: Uint8Array,
     name?: string
@@ -404,15 +417,35 @@ export const getUniverIoCapabilities = async (
   ) as UniverIoCapabilities
 }
 
-/** 加载 sheets 或 sheets-workbench 入口的浏览器编解码；入口已加载时直接复用（工作台入口不挂样式，由设计器挂） */
-export const loadUniverSheetsIo = async (
-  name: 'sheets' | 'sheets-workbench'
-): Promise<UniverSheetsIo> => {
-  const runtime = await loadUniverEntry<{ io?: UniverSheetsIo }>(
+/**
+ * 加载 sheets 或 sheets-workbench 入口的浏览器编解码；入口已加载时直接复用（工作台入口不挂样式，由设计器挂）。
+ * method 是这次要用的方法（导入 decodeXlsx、导出 encodeXlsxWithReport），只按它判断，缺另一个不影响；缺少时抛错
+ */
+export const loadUniverSheetsIo = async <K extends keyof UniverSheetsIo>(
+  name: 'sheets' | 'sheets-workbench',
+  method: K
+): Promise<Pick<UniverSheetsIo, K>> => {
+  const runtime = await loadUniverEntry<{ io?: Partial<UniverSheetsIo> }>(
     name,
-    (module) =>
-      typeof module.io?.encodeXlsx === 'function' && typeof module.io?.decodeXlsx === 'function',
+    (module) => !!module.io && typeof module.io === 'object',
     { withStyle: name === 'sheets' }
   )
-  return runtime.io!
+  if (typeof runtime.io?.[method] !== 'function') {
+    throw new Error(`资源包的 ${name} 入口没有浏览器编解码方法 io.${method}，请更换资源包`)
+  }
+  return runtime.io as Pick<UniverSheetsIo, K>
+}
+
+/**
+ * 查看器能否开放浏览器 xlsx 导出：宿主与清单都开放 xlsxExport，且 sheets 入口实际提供 io.encodeXlsxWithReport。
+ * 只按实际方法判断、不看版本号；没有该方法的资源包不开放（不改用不报告丢失项的编码），入口加载失败时同样不开放
+ */
+export const canExportXlsxInBrowser = async (): Promise<boolean> => {
+  if (!(await getUniverIoCapabilities('sheets')).xlsxExport) return false
+  try {
+    await loadUniverSheetsIo('sheets', 'encodeXlsxWithReport')
+    return true
+  } catch {
+    return false
+  }
 }
