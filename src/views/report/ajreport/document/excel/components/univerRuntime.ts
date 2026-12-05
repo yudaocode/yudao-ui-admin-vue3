@@ -372,7 +372,7 @@ export const loadUniverRuntime = (): Promise<UniverRuntime> =>
 
 /**
  * 宿主开放的浏览器处理能力：资源包清单声明的是引擎自身的编解码能力（如 sheets 的 xlsxExport、csvExport、pdfExport），
- * 是否开放由宿主决定。Excel 的浏览器 XLSX（查看器导出、设计器导入）另见 browserXlsxAllowed
+ * 是否开放由宿主决定
  */
 const AJ_UNIVER_IO_POLICY: Record<UniverEntryName, UniverIoCapabilities> = {
   sheets: { xlsxExport: true, xlsxImport: true },
@@ -382,15 +382,6 @@ const AJ_UNIVER_IO_POLICY: Record<UniverEntryName, UniverIoCapabilities> = {
   pdf: { pdfExport: true },
   'pdf-workbench': { pdfExport: true, pdfImport: true }
 }
-
-/**
- * 浏览器 XLSX（xlsx 开头的能力）暂时只在开发模式、且资源地址在本机（localhost、127.0.0.1、::1；相对地址按本机 Vite 代理算）时开放，
- * 用于本机构建预验；CDN、生产构建只走服务端。已发布 1.6.210 的清单也声明了 xlsx 能力，但未通过保真验收；
- * 这个限制保留到换上通过验收的固定新版为止，届时删掉它并换默认地址
- */
-const browserXlsxAllowed = (): boolean =>
-  import.meta.env.DEV &&
-  ['localhost', '127.0.0.1', '[::1]'].includes(new URL(resolveUniverBaseUrl()).hostname)
 
 /**
  * 入口的浏览器处理能力：宿主开放、且资源包清单也声明支持的才为 true；
@@ -406,11 +397,9 @@ export const getUniverIoCapabilities = async (
     return {}
   }
   const allowed = AJ_UNIVER_IO_POLICY[name] ?? {}
-  const xlsxAllowed = browserXlsxAllowed()
   return Object.fromEntries(
     (Object.keys(allowed) as (keyof UniverIoCapabilities)[])
       .filter((key) => allowed[key] && declared[key] === true)
-      .filter((key) => xlsxAllowed || !key.startsWith('xlsx'))
       .map((key) => [key, true])
   ) as UniverIoCapabilities
 }
