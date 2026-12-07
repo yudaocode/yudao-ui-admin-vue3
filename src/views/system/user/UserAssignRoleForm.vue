@@ -20,9 +20,10 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as PermissionApi from '@/api/system/permission'
+import { assignUserRole, getUserRoleList } from '@/api/system/permission'
 import * as UserApi from '@/api/system/user'
-import * as RoleApi from '@/api/system/role'
+import type { RoleRespVO } from '@/api/system/role'
+import { getSimpleRoleList } from '@/api/system/role'
 
 defineOptions({ name: 'SystemUserAssignRoleForm' })
 
@@ -35,10 +36,10 @@ const formData = ref({
   id: -1,
   nickname: '',
   username: '',
-  roleIds: []
+  roleIds: [] as number[]
 })
 const formRef = ref() // 表单 Ref
-const roleList = ref([] as RoleApi.RoleVO[]) // 角色的列表
+const roleList = ref<RoleRespVO[]>([]) // 角色的列表
 
 /** 打开弹窗 */
 const open = async (row: UserApi.UserVO) => {
@@ -51,12 +52,12 @@ const open = async (row: UserApi.UserVO) => {
   // 获得角色拥有的菜单集合
   formLoading.value = true
   try {
-    formData.value.roleIds = await PermissionApi.getUserRoleList(row.id)
+    formData.value.roleIds = await getUserRoleList(row.id)
   } finally {
     formLoading.value = false
   }
   // 获得角色列表
-  roleList.value = await RoleApi.getSimpleRoleList()
+  roleList.value = await getSimpleRoleList()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -70,7 +71,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    await PermissionApi.assignUserRole({
+    await assignUserRole({
       userId: formData.value.id,
       roleIds: formData.value.roleIds
     })

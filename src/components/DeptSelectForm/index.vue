@@ -64,7 +64,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
 
 /** 打开弹窗 */
-const open = async (selectedList?: DeptApi.DeptVO[]) => {
+const open = async (selectedList?: DeptApi.DeptSimpleRespVO[]) => {
   resetForm()
   formLoading.value = true
   try {

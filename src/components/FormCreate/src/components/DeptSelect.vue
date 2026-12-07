@@ -22,7 +22,7 @@
 import { isIdType, parseId } from '@/utils/id'
 
 import { handleTree } from '@/utils/tree'
-import { getSimpleDeptList, type DeptVO } from '@/api/system/dept'
+import { getSimpleDeptList, type DeptSimpleRespVO } from '@/api/system/dept'
 import { useUserStoreWithOut } from '@/store/modules/user'
 
 defineOptions({ name: 'DeptSelect' })
@@ -60,7 +60,7 @@ const treeProps = {
 // 部门树形数据
 const deptTree = ref<any[]>([])
 // 原始部门列表（用于 returnType='name' 时查找名称）
-const deptList = ref<DeptVO[]>([])
+const deptList = ref<DeptSimpleRespVO[]>([])
 // 当前选中值
 const selectedValue = ref<number | string | number[] | string[] | undefined>()
 

@@ -158,7 +158,7 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { UserVO } from '@/api/system/user'
-import { DeptVO } from '@/api/system/dept'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 import { CategoryVO } from '@/api/bpm/category'
 
 const props = defineProps({
@@ -178,7 +178,7 @@ const props = defineProps({
 
 const formRef = ref()
 const selectedStartUsers = ref<UserVO[]>([])
-const selectedStartDepts = ref<DeptVO[]>([])
+const selectedStartDepts = ref<DeptSimpleRespVO[]>([])
 const selectedManagerUsers = ref<UserVO[]>([])
 const userSelectFormRef = ref()
 const deptSelectFormRef = ref()
@@ -224,9 +224,9 @@ watch(
       selectedStartUsers.value = []
     }
     if (newVal.startDeptIds?.length) {
-      selectedStartDepts.value = props.deptList.filter((dept: DeptVO) =>
+      selectedStartDepts.value = props.deptList.filter((dept: DeptSimpleRespVO) =>
         newVal.startDeptIds.includes(dept.id)
-      ) as DeptVO[]
+      ) as DeptSimpleRespVO[]
     } else {
       selectedStartDepts.value = []
     }
@@ -276,7 +276,7 @@ const handleUserSelectConfirm = (_, users: UserVO[]) => {
 }
 
 /** 处理部门选择确认 */
-const handleDeptSelectConfirm = (depts: DeptVO[]) => {
+const handleDeptSelectConfirm = (depts: DeptSimpleRespVO[]) => {
   modelData.value = {
     ...modelData.value,
     startDeptIds: depts.map((d) => d.id)
@@ -313,7 +313,7 @@ const handleRemoveStartUser = (user: UserVO) => {
 }
 
 /** 移除部门 */
-const handleRemoveStartDept = (dept: DeptVO) => {
+const handleRemoveStartDept = (dept: DeptSimpleRespVO) => {
   modelData.value = {
     ...modelData.value,
     startDeptIds: modelData.value.startDeptIds.filter((id: number) => id !== dept.id)

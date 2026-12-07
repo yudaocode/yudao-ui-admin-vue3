@@ -34,7 +34,7 @@ import * as DeptApi from '@/api/system/dept'
 defineOptions({ name: 'HrmDeptDetailsInfo' })
 
 defineProps<{
-  dept: DeptApi.DeptVO
+  dept: DeptApi.DeptRespVO
   parentDeptName?: string
   leaderUserName?: string
 }>()

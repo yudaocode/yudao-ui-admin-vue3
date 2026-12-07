@@ -60,7 +60,8 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
-import * as DeptApi from '@/api/system/dept'
+import type { DeptSaveReqVO } from '@/api/system/dept'
+import { createDept, getDept, getSimpleDeptList, updateDept } from '@/api/system/dept'
 import * as UserApi from '@/api/system/user'
 import { CommonStatusEnum } from '@/utils/constants'
 import { FormRules } from 'element-plus'
@@ -74,7 +75,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
+const formData = ref<Partial<DeptSaveReqVO> & { title?: string }>({
   id: undefined,
   title: '',
   parentId: undefined,
@@ -107,7 +108,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await DeptApi.getDept(id)
+      formData.value = await getDept(id)
     } finally {
       formLoading.value = false
     }
@@ -129,12 +130,12 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as DeptApi.DeptVO
+    const data = formData.value as DeptSaveReqVO // 已通过表单必填校验
     if (formType.value === 'create') {
-      await DeptApi.createDept(data)
+      await createDept(data)
       message.success(t('common.createSuccess'))
     } else {
-      await DeptApi.updateDept(data)
+      await updateDept(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -164,7 +165,7 @@ const resetForm = () => {
 /** 获得部门树 */
 const getTree = async () => {
   deptTree.value = []
-  const data = await DeptApi.getSimpleDeptList()
+  const data = await getSimpleDeptList()
   // 无数据（初始化）或能访问顶层部门时才显示"顶级部门"，后端已对受限用户过滤
   if (data.length === 0 || data.some((d) => d.parentId === 0)) {
     const dept: Tree = { id: 0, name: '顶级部门', children: [] }

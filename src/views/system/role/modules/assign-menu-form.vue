@@ -46,9 +46,9 @@
 </template>
 <script lang="ts" setup>
 import { defaultProps, handleTree } from '@/utils/tree'
-import * as RoleApi from '@/api/system/role'
+import type { RoleRespVO } from '@/api/system/role'
 import * as MenuApi from '@/api/system/menu'
-import * as PermissionApi from '@/api/system/permission'
+import { assignRoleMenu, getRoleMenuList } from '@/api/system/permission'
 
 defineOptions({ name: 'SystemRoleAssignMenuForm' })
 
@@ -61,7 +61,7 @@ const formData = reactive({
   id: undefined as number | undefined,
   name: '',
   code: '',
-  menuIds: []
+  menuIds: [] as number[]
 })
 const formRef = ref() // 表单 Ref
 const menuOptions = ref<any[]>([]) // 菜单树形结构
@@ -70,7 +70,7 @@ const treeRef = ref() // 菜单树组件 Ref
 const treeNodeAll = ref(false) // 全选/全不选
 
 /** 打开弹窗 */
-const open = async (row: RoleApi.RoleVO) => {
+const open = async (row: RoleRespVO) => {
   dialogVisible.value = true
   resetForm()
   // 设置数据
@@ -81,7 +81,7 @@ const open = async (row: RoleApi.RoleVO) => {
   try {
     // 加载 Menu 列表。注意，必须放在前面，不然下面 setChecked 没数据节点
     menuOptions.value = handleTree(await MenuApi.getSimpleMenusList())
-    formData.menuIds = await PermissionApi.getRoleMenuList(row.id)
+    formData.menuIds = await getRoleMenuList(row.id)
     // 设置选中
     formData.menuIds.forEach((menuId: number) => {
       treeRef.value.setChecked(menuId, true, false)
@@ -109,7 +109,7 @@ const submitForm = async () => {
         ...(treeRef.value.getHalfCheckedKeys() as unknown as Array<number>) // 获得半选中的父节点
       ]
     }
-    await PermissionApi.assignRoleMenu(data)
+    await assignRoleMenu(data)
     message.success(t('common.updateSuccess'))
     dialogVisible.value = false
     // 发送操作成功的事件

@@ -66,9 +66,9 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
 import { SystemDataScopeEnum } from '@/utils/constants'
-import * as RoleApi from '@/api/system/role'
+import type { RoleRespVO } from '@/api/system/role'
 import * as DeptApi from '@/api/system/dept'
-import * as PermissionApi from '@/api/system/permission'
+import { assignRoleDataScope } from '@/api/system/permission'
 
 defineOptions({ name: 'SystemRoleDataPermissionForm' })
 
@@ -92,7 +92,7 @@ const treeNodeAll = ref(false) // 全选/全不选
 const checkStrictly = ref(true) // 是否严格模式，即父子不关联
 
 /** 打开弹窗 */
-const open = async (row: RoleApi.RoleVO) => {
+const open = async (row: RoleRespVO) => {
   dialogVisible.value = true
   resetForm()
   // 加载 Dept 列表。注意，必须放在前面，不然下面 setChecked 没数据节点
@@ -123,7 +123,7 @@ const submitForm = async () => {
           ? []
           : (treeRef.value.getCheckedKeys(false) as number[])
     }
-    await PermissionApi.assignRoleDataScope(data)
+    await assignRoleDataScope(data)
     message.success(t('common.updateSuccess'))
     dialogVisible.value = false
     // 发送操作成功的事件

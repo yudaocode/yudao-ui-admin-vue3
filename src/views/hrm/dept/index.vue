@@ -113,7 +113,9 @@ interface EmployeeStatistics {
   nonFullTimeCount: number
 }
 
-interface DeptTreeNode extends DeptApi.DeptVO {
+type SimpleDeptTreeNode = DeptApi.DeptSimpleRespVO & { children?: SimpleDeptTreeNode[] }
+
+interface DeptTreeNode extends DeptApi.DeptSimpleRespVO {
   children?: DeptTreeNode[]
   directStatistics: EmployeeStatistics
   totalStatistics: EmployeeStatistics
@@ -173,10 +175,10 @@ function openDetail(id: number) {
 
 /** 构建包含直属与下级人数统计的组织树 */
 function buildDeptTree(
-  deptList: DeptApi.DeptVO[],
+  deptList: DeptApi.DeptSimpleRespVO[],
   statisticsList: EmployeeApi.HrmEmployeeDeptStatisticsVO[]
 ): DeptTreeNode[] {
-  function buildNode(dept: DeptApi.DeptVO): DeptTreeNode {
+  function buildNode(dept: SimpleDeptTreeNode): DeptTreeNode {
     const children = (dept.children || []).map(buildNode)
     const directStatistics = statisticsList.find((statistics) => statistics.deptId === dept.id) || {
       ...EMPTY_STATISTICS
@@ -197,7 +199,7 @@ function buildDeptTree(
     }
   }
 
-  return (handleTree(deptList) as DeptApi.DeptVO[]).map(buildNode)
+  return (handleTree(deptList) as SimpleDeptTreeNode[]).map(buildNode)
 }
 
 /** 按部门名称过滤组织树，并保留命中节点的上级路径 */

@@ -119,8 +119,9 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { handleTree } from '@/utils/tree'
-import * as DeptApi from '@/api/system/dept'
-import DeptForm from './DeptForm.vue'
+import type { DeptRespVO } from '@/api/system/dept'
+import { deleteDept, deleteDeptList, getDeptList } from '@/api/system/dept'
+import DeptForm from './modules/form.vue'
 import * as UserApi from '@/api/system/user'
 
 defineOptions({ name: 'SystemDept' })
@@ -145,7 +146,7 @@ const userList = ref<UserApi.UserVO[]>([]) // 用户列表
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DeptApi.getDeptList(queryParams)
+    const data = await getDeptList(queryParams)
     list.value = handleTree(data)
   } finally {
     loading.value = false
@@ -185,7 +186,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DeptApi.deleteDept(id)
+    await deleteDept(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -194,7 +195,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: DeptApi.DeptVO[]) => {
+const handleRowCheckboxChange = (rows: DeptRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
@@ -203,7 +204,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await DeptApi.deleteDeptList(checkedIds.value)
+    await deleteDeptList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表

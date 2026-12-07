@@ -25,7 +25,8 @@
 </template>
 
 <script setup lang="ts">
-import { getSimpleRoleList, RoleVO } from '@/api/system/role'
+import type { RoleRespVO } from '@/api/system/role'
+import { getSimpleRoleList } from '@/api/system/role'
 
 defineOptions({ name: 'RoleSelect' })
 
@@ -47,11 +48,11 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  change: [item: RoleVO | RoleVO[] | undefined] // 多选时是选中项的数组
+  change: [item: RoleRespVO | RoleRespVO[] | undefined] // 多选时是选中项的数组
 }>()
 
-const allList = ref<RoleVO[]>([])
-const filteredList = ref<RoleVO[]>([])
+const allList = ref<RoleRespVO[]>([])
+const filteredList = ref<RoleRespVO[]>([])
 
 const selectValue = computed({
   get: () => props.modelValue,

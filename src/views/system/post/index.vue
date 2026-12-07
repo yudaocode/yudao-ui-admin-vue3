@@ -127,8 +127,9 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import * as PostApi from '@/api/system/post'
-import PostForm from './PostForm.vue'
+import type { PostPageReqVO, PostRespVO } from '@/api/system/post'
+import { deletePost, deletePostList, exportPost, getPostPage } from '@/api/system/post'
+import PostForm from './modules/form.vue'
 
 defineOptions({ name: 'SystemPost' })
 
@@ -137,8 +138,8 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<PostRespVO[]>([]) // 列表的数据
+const queryParams = reactive<PostPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   code: '',
@@ -152,7 +153,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await PostApi.getPostPage(queryParams)
+    const data = await getPostPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -184,7 +185,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await PostApi.deletePost(id)
+    await deletePost(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -193,7 +194,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: PostApi.PostVO[]) => {
+const handleRowCheckboxChange = (rows: PostRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id!)
 }
 
@@ -202,7 +203,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await PostApi.deletePostList(checkedIds.value)
+    await deletePostList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表
@@ -217,7 +218,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await PostApi.exportPost(queryParams)
+    const data = await exportPost(queryParams)
     download.excel(data, '岗位列表.xls')
   } catch {
   } finally {

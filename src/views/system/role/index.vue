@@ -179,10 +179,11 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import * as RoleApi from '@/api/system/role'
-import RoleForm from './RoleForm.vue'
-import RoleAssignMenuForm from './RoleAssignMenuForm.vue'
-import RoleDataPermissionForm from './RoleDataPermissionForm.vue'
+import type { RolePageReqVO, RoleRespVO } from '@/api/system/role'
+import { deleteRole, deleteRoleList, exportRole, getRolePage } from '@/api/system/role'
+import RoleForm from './modules/form.vue'
+import RoleAssignMenuForm from './modules/assign-menu-form.vue'
+import RoleDataPermissionForm from './modules/data-permission-form.vue'
 
 defineOptions({ name: 'SystemRole' })
 
@@ -191,8 +192,8 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<RoleApi.RoleVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<RoleRespVO[]>([]) // 列表的数据
+const queryParams = reactive<RolePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   code: '',
@@ -207,7 +208,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await RoleApi.getRolePage(queryParams)
+    const data = await getRolePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -235,13 +236,13 @@ const openForm = (type: string, id?: number) => {
 
 /** 数据权限操作 */
 const dataPermissionFormRef = ref()
-const openDataPermissionForm = async (row: RoleApi.RoleVO) => {
+const openDataPermissionForm = async (row: RoleRespVO) => {
   dataPermissionFormRef.value.open(row)
 }
 
 /** 菜单权限操作 */
 const assignMenuFormRef = ref()
-const openAssignMenuForm = async (row: RoleApi.RoleVO) => {
+const openAssignMenuForm = async (row: RoleRespVO) => {
   assignMenuFormRef.value.open(row)
 }
 
@@ -251,7 +252,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await RoleApi.deleteRole(id)
+    await deleteRole(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -260,7 +261,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: RoleApi.RoleVO[]) => {
+const handleRowCheckboxChange = (rows: RoleRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
@@ -269,7 +270,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await RoleApi.deleteRoleList(checkedIds.value)
+    await deleteRoleList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表
@@ -284,7 +285,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await RoleApi.exportRole(queryParams)
+    const data = await exportRole(queryParams)
     download.excel(data, '角色数据.xls')
   } catch {
   } finally {

@@ -247,9 +247,9 @@ const userTaskForm = ref<UserTaskForm>({
 const bpmnElement = ref()
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
-const roleOptions = ref<RoleApi.RoleVO[]>([]) // 角色列表
+const roleOptions = ref<RoleApi.RoleRespVO[]>([]) // 角色列表
 const deptTreeOptions = ref() // 部门树
-const postOptions = ref<PostApi.PostVO[]>([]) // 岗位列表
+const postOptions = ref<PostApi.PostSimpleRespVO[]>([]) // 岗位列表
 const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
 const userGroupOptions = ref<UserGroupApi.UserGroupVO[]>([]) // 用户组列表
 

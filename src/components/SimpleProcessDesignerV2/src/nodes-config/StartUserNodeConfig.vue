@@ -101,7 +101,7 @@ const startDeptIds = inject<Ref<any[]>>('startDeptIds')
 // 用户列表
 const userOptions = inject<Ref<UserApi.UserVO[]>>('userList')
 // 部门列表
-const deptOptions = inject<Ref<DeptApi.DeptVO[]>>('deptList')
+const deptOptions = inject<Ref<DeptApi.DeptSimpleRespVO[]>>('deptList')
 // 抽屉配置
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 // 当前节点

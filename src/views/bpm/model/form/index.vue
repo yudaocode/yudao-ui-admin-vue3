@@ -189,7 +189,7 @@ provide('modelData', formData)
 const formList = ref([])
 const categoryList = ref<CategoryVO[]>([])
 const userList = ref<UserApi.UserVO[]>([])
-const deptList = ref<DeptApi.DeptVO[]>([])
+const deptList = ref<DeptApi.DeptSimpleRespVO[]>([])
 
 /** 初始化数据 */
 const actionType = route.params.type as string
