@@ -176,7 +176,7 @@ const formRules = reactive({
   statusTypeId: [{ required: true, message: '商机状态组不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
+const userOptions = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 const statusTypeList = ref<BusinessStatusApi.BusinessStatusTypeVO[]>([]) // 商机状态类型列表
 const customerList = ref<CustomerApi.CustomerVO[]>([]) // 客户列表的数据
 

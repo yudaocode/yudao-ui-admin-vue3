@@ -187,7 +187,7 @@ import { useMessage } from '@/hooks/web/useMessage'
 import UserAvatar from './UserAvatar.vue'
 import FriendAddDialog from '../friend/FriendAddDialog.vue'
 import RecommendCardDialog from './RecommendCardDialog.vue'
-import { getSimpleUser, type UserVO } from '@/api/system/user'
+import { getSimpleUser, type UserSimpleRespVO } from '@/api/system/user'
 import { useFriendStore } from '../../store/friendStore'
 import { ImFriendAddSource } from '../../../utils/constants'
 import { toUserCardTarget } from '../../../utils/message'
@@ -361,14 +361,14 @@ function handleAddFriend() {
   if (!props.user?.id) {
     return
   }
-  const presetUser: UserVO = {
+  const presetUser: UserSimpleRespVO = {
     id: props.user.id,
     nickname: props.user.nickname,
     avatar: props.user.avatar,
     sex: props.user.sex,
     deptId: props.user.deptId,
     deptName: props.user.deptName
-  } as UserVO
+  } as UserSimpleRespVO
   friendAddDialogRef.value?.open({
     presetUser,
     addSource: props.addSource,

@@ -137,7 +137,7 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as UserApi from '@/api/system/user'
-import type { UserVO } from '@/api/system/user'
+import type { UserRespVO } from '@/api/system/user'
 import DeptTreeSelect from '@/views/system/dept/components/DeptTreeSelect.vue'
 
 // 是否全选
@@ -145,7 +145,7 @@ const isCheckAll = ref(false)
 // 全选框是否处于中间状态：不是全部选中 && 任意一个选中
 const isIndeterminate = ref(false)
 // 选中的活动
-const checkedUsers = ref<UserVO[]>([])
+const checkedUsers = ref<UserRespVO[]>([])
 // 选中状态：key为用户ID，value为是否选中
 const checkedStatus = ref<Record<string, boolean>>({})
 
@@ -153,7 +153,7 @@ const dialogTitle = '选择店员'
 const dialogVisible = ref(false)
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<UserVO[]>([]) // 列表的数据
+const list = ref<UserRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -221,7 +221,7 @@ const handleCheckAll = (checked: boolean) => {
  * @param user 用户
  * @param isCalcCheckAll 是否计算全选
  */
-const handleCheckOne = (checked: boolean, user: UserVO, isCalcCheckAll: boolean) => {
+const handleCheckOne = (checked: boolean, user: UserRespVO, isCalcCheckAll: boolean) => {
   if (checked) {
     checkedUsers.value.push(user)
     checkedStatus.value[user.id] = true
@@ -241,7 +241,7 @@ const handleCheckOne = (checked: boolean, user: UserVO, isCalcCheckAll: boolean)
 }
 
 // 查找活动在已选中活动列表中的索引
-const findCheckedIndex = (user: UserVO) =>
+const findCheckedIndex = (user: UserRespVO) =>
   checkedUsers.value.findIndex((item) => item.id === user.id)
 
 // 计算全选框状态
@@ -261,6 +261,6 @@ const handleEmitChange = () => {
 
 /** 确认选择时的触发事件 */
 const emits = defineEmits<{
-  change: [users: UserVO[]]
+  change: [users: UserRespVO[]]
 }>()
 </script>

@@ -386,7 +386,7 @@ const handlePrint = async () => {
 const activeTab = ref('form')
 
 /** 初始化 */
-const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
+const userOptions = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 onMounted(async () => {
   getDetail()
   // 获得用户列表

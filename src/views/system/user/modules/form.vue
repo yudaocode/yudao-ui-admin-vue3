@@ -97,7 +97,6 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
 import { defaultProps, handleTree } from '@/utils/tree'
 import * as PostApi from '@/api/system/post'
 import * as DeptApi from '@/api/system/dept'
@@ -113,9 +112,9 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
+const formData = ref<Partial<UserApi.UserSaveReqVO>>({
   nickname: '',
-  deptId: '',
+  deptId: undefined,
   mobile: '',
   email: '',
   id: undefined,
@@ -123,9 +122,7 @@ const formData = ref({
   password: '',
   sex: undefined,
   postIds: [],
-  remark: '',
-  status: CommonStatusEnum.ENABLE,
-  roleIds: []
+  remark: ''
 })
 const formRules = reactive<FormRules>({
   username: [{ required: true, message: '用户名称不能为空', trigger: 'blur' }],
@@ -182,7 +179,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as UserApi.UserVO
+    const data = formData.value as UserApi.UserSaveReqVO // 已通过表单必填校验
     if (formType.value === 'create') {
       await UserApi.createUser(data)
       message.success(t('common.createSuccess'))
@@ -202,7 +199,7 @@ const submitForm = async () => {
 const resetForm = () => {
   formData.value = {
     nickname: '',
-    deptId: '',
+    deptId: undefined,
     mobile: '',
     email: '',
     id: undefined,
@@ -210,9 +207,7 @@ const resetForm = () => {
     password: '',
     sex: undefined,
     postIds: [],
-    remark: '',
-    status: CommonStatusEnum.ENABLE,
-    roleIds: []
+    remark: ''
   }
   formRef.value?.resetFields()
 }

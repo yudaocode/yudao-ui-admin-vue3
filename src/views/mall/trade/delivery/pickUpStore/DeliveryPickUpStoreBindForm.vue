@@ -64,7 +64,7 @@
 import * as DeliveryPickUpStoreApi from '@/api/mall/trade/delivery/pickUpStore'
 import StoreStaffTableSelect from './components/StoreStaffTableSelect.vue'
 import { DICT_TYPE } from '@/utils/dict'
-import type { UserVO } from '@/api/system/user'
+import type { UserRespVO } from '@/api/system/user'
 
 const message = useMessage() // 消息弹窗
 
@@ -74,7 +74,7 @@ const formLoading = ref(false) // 表单的加载中：1）修改时的数据加
 const formData = ref({
   id: undefined as number | undefined,
   name: '',
-  verifyUsers: [] as UserVO[]
+  verifyUsers: [] as UserRespVO[]
 })
 const formRules = reactive({})
 const formRef = ref() // 表单 Ref
@@ -121,7 +121,7 @@ const submitForm = async () => {
 }
 
 /** 处理选择员工操作 */
-const handleSelect = (checkedUsers: UserVO[]) => {
+const handleSelect = (checkedUsers: UserRespVO[]) => {
   formData.value.verifyUsers = checkedUsers
 }
 

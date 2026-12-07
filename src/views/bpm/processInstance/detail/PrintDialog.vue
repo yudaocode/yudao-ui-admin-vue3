@@ -337,9 +337,7 @@ const loadPrintLookupMaps = async (formFieldsObj: FormFieldRule[]) => {
     apiSelectOptionsMap,
     areaMap: flattenAreaTree(areaList as AreaNode[]),
     deptMap: new Map((deptList ?? []).map((item) => [String(item.id), item.name] as const)),
-    userMap: new Map(
-      (userList ?? []).map((item) => [String(item.id), item.nickname ?? item.username] as const)
-    )
+    userMap: new Map((userList ?? []).map((item) => [String(item.id), item.nickname] as const))
   } satisfies PrintLookupMaps
 }
 

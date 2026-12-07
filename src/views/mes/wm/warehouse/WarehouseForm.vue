@@ -110,7 +110,7 @@ const dialogTitle = computed(() => {
 const formLoading = ref(false) // 表单的加载中
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
 const isDetail = computed(() => formType.value === 'detail') // 是否详情模式（只读）
-const userList = ref<UserApi.UserVO[]>([]) // 用户列表
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 
 /** 生成仓库编码 */
 const generateCode = async () => {

@@ -99,7 +99,7 @@ const startUserIds = inject<Ref<any[]>>('startUserIds')
 // 可发起流程的部门编号
 const startDeptIds = inject<Ref<any[]>>('startDeptIds')
 // 用户列表
-const userOptions = inject<Ref<UserApi.UserVO[]>>('userList')
+const userOptions = inject<Ref<UserApi.UserSimpleRespVO[]>>('userList')
 // 部门列表
 const deptOptions = inject<Ref<DeptApi.DeptSimpleRespVO[]>>('deptList')
 // 抽屉配置

@@ -141,13 +141,13 @@ const queryParams = reactive({
 
 const queryFormRef = ref() // 搜索的表单
 const deptList = ref<Tree[]>([]) // 部门树形结构
-const userList = ref<UserApi.UserVO[]>([]) // 全量用户清单
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 全量用户清单
 const statusTypeList = ref<BusinessStatusApi.BusinessStatusTypeVO[]>([]) // 商机状态组
 
 /** 根据选择的部门筛选员工清单 */
 const userListByDeptId = computed(() =>
   queryParams.deptId
-    ? userList.value.filter((u: UserApi.UserVO) => u.deptId === queryParams.deptId)
+    ? userList.value.filter((u: UserApi.UserSimpleRespVO) => u.deptId === queryParams.deptId)
     : []
 )
 

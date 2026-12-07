@@ -205,7 +205,7 @@ const disabled = computed(() => formType.value === 'detail')
 const formRef = ref() // 表单 Ref
 const supplierList = ref<SupplierVO[]>([]) // 供应商列表
 const accountList = ref<AccountVO[]>([]) // 账户列表
-const userList = ref<UserApi.UserVO[]>([]) // 用户列表
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 
 /** 子表的表单 */
 const subTabsName = ref('item')

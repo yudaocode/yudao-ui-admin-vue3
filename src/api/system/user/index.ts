@@ -1,100 +1,148 @@
 import request from '@/config/axios'
 
-export interface UserVO {
-  id: number
-  username: string
-  nickname: string
-  deptId: number
-  deptName?: string
-  postIds: string[]
-  email: string
-  mobile: string
-  sex: number
-  avatar: string
-  loginIp: string
-  status: number
-  remark: string
-  loginDate: Date
-  createTime: Date
+/** 用户分页 Request VO */
+export interface UserPageReqVO extends PageParam {
+  username?: string // 用户账号，模糊匹配
+  mobile?: string // 手机号码，模糊匹配
+  status?: number // 展示状态，参见 CommonStatusEnum 枚举类
+  createTime?: string[] // 创建时间
+  deptId?: number // 部门编号，同时筛选子部门
+  roleId?: number // 角色编号
 }
 
-// 获取用户精简信息列表
-export const getSimpleUserList = (): Promise<UserVO[]> => {
-  return request.get({ url: '/system/user/simple-list' })
+/** 用户创建/修改 Request VO */
+export interface UserSaveReqVO {
+  id?: number // 用户编号
+  username: string // 用户账号
+  nickname: string // 用户昵称
+  remark?: string // 备注
+  deptId?: number // 部门编号
+  postIds?: number[] // 岗位编号数组
+  email?: string // 用户邮箱
+  mobile?: string // 手机号码
+  sex?: number // 用户性别，参见 SexEnum 枚举类
+  avatar?: string // 用户头像
+  password?: string // 密码，仅创建时需要
 }
 
-// 按用户编号查询用户精简信息（点头像弹名片）
-export const getSimpleUser = (id: number | string) => {
-  return request.get<UserVO>({ url: '/system/user/get-simple', params: { id } })
+/** 用户信息 Response VO */
+export interface UserRespVO {
+  id: number // 用户编号
+  username: string // 用户账号
+  nickname: string // 用户昵称
+  remark?: string // 备注
+  deptId?: number // 部门编号
+  deptName?: string // 部门名称
+  postIds?: number[] // 岗位编号数组
+  email?: string // 用户邮箱
+  mobile?: string // 手机号码
+  sex?: number // 用户性别，参见 SexEnum 枚举类
+  avatar?: string // 用户头像
+  status: number // 状态，参见 CommonStatusEnum 枚举类
+  loginIp: string // 最后登录 IP
+  loginDate: Date // 最后登录时间
+  createTime: Date // 创建时间
 }
 
-// 按昵称模糊搜索用户（加好友）
-export const getSimpleUserListByNickname = (nickname: string) => {
-  return request.get<UserVO[]>({
+/** 用户精简信息 Response VO */
+export interface UserSimpleRespVO {
+  id: number // 用户编号
+  nickname: string // 用户昵称
+  avatar?: string // 头像
+  sex?: number // 用户性别，参见 SexEnum 枚举类
+  deptId?: number // 部门编号
+  deptName?: string // 部门名称
+}
+
+/** 用户更新密码 Request VO */
+export interface UserUpdatePasswordReqVO {
+  id: number // 用户编号
+  password: string // 密码
+}
+
+/** 用户更新状态 Request VO */
+export interface UserUpdateStatusReqVO {
+  id: number // 用户编号
+  status: number // 状态，见 CommonStatusEnum 枚举
+}
+
+/** 获取用户精简信息列表 */
+export const getSimpleUserList = async () => {
+  return await request.get<UserSimpleRespVO[]>({ url: '/system/user/simple-list' })
+}
+
+/** 按用户编号查询用户精简信息（点头像弹名片） */
+export const getSimpleUser = async (id: number | string) => {
+  return await request.get<UserSimpleRespVO>({ url: '/system/user/get-simple', params: { id } })
+}
+
+/** 按昵称模糊搜索用户（加好友） */
+export const getSimpleUserListByNickname = async (nickname: string) => {
+  return await request.get<UserSimpleRespVO[]>({
     url: '/system/user/list-by-nickname',
     params: { nickname }
   })
 }
 
-// 查询用户管理列表
-export const getUserPage = (params: PageParam) => {
-  return request.get({ url: '/system/user/page', params })
+/** 查询用户分页 */
+export const getUserPage = async (params: UserPageReqVO) => {
+  return await request.get<PageResult<UserRespVO[]>>({ url: '/system/user/page', params })
 }
 
-// 查询用户管理列表
-export const getUserList = (ids: number[]) => {
-  return request.get({ url: '/system/user/list', params: { ids: ids.join(',') } })
+/** 查询用户列表 */
+export const getUserList = async (ids: number[]) => {
+  return await request.get<UserRespVO[]>({
+    url: '/system/user/list',
+    params: { ids: ids.join(',') }
+  })
 }
 
-// 查询用户详情
-export const getUser = (id: number) => {
-  return request.get({ url: '/system/user/get?id=' + id })
+/** 查询用户详情 */
+export const getUser = async (id: number) => {
+  return await request.get<UserRespVO>({ url: '/system/user/get?id=' + id })
 }
 
-// 新增用户
-export const createUser = (data: UserVO) => {
-  return request.post({ url: '/system/user/create', data })
+/** 新增用户 */
+export const createUser = async (data: UserSaveReqVO) => {
+  return await request.post<number>({ url: '/system/user/create', data })
 }
 
-// 修改用户
-export const updateUser = (data: UserVO) => {
-  return request.put({ url: '/system/user/update', data })
+/** 修改用户 */
+export const updateUser = async (data: UserSaveReqVO) => {
+  return await request.put<boolean>({ url: '/system/user/update', data })
 }
 
-// 删除用户
-export const deleteUser = (id: number) => {
-  return request.delete({ url: '/system/user/delete?id=' + id })
+/** 删除用户 */
+export const deleteUser = async (id: number) => {
+  return await request.delete<boolean>({ url: '/system/user/delete?id=' + id })
 }
 
-// 批量删除用户
-export const deleteUserList = (ids: number[]) => {
-  return request.delete({ url: '/system/user/delete-list', params: { ids: ids.join(',') } })
+/** 批量删除用户 */
+export const deleteUserList = async (ids: number[]) => {
+  return await request.delete<boolean>({
+    url: '/system/user/delete-list',
+    params: { ids: ids.join(',') }
+  })
 }
 
-// 导出用户
-export const exportUser = (params: any) => {
-  return request.download({ url: '/system/user/export-excel', params })
+/** 导出用户 */
+export const exportUser = async (params: UserPageReqVO) => {
+  return await request.download<Blob>({ url: '/system/user/export-excel', params })
 }
 
-// 下载用户导入模板
-export const importUserTemplate = () => {
-  return request.download({ url: '/system/user/get-import-template' })
+/** 下载用户导入模板 */
+export const importUserTemplate = async () => {
+  return await request.download<Blob>({ url: '/system/user/get-import-template' })
 }
 
-// 用户密码重置
-export const resetUserPassword = (id: number, password: string) => {
-  const data = {
-    id,
-    password
-  }
-  return request.put({ url: '/system/user/update-password', data: data })
+/** 用户密码重置 */
+export const resetUserPassword = async (id: number, password: string) => {
+  const data: UserUpdatePasswordReqVO = { id, password }
+  return await request.put<boolean>({ url: '/system/user/update-password', data })
 }
 
-// 用户状态修改
-export const updateUserStatus = (id: number, status: number) => {
-  const data = {
-    id,
-    status
-  }
-  return request.put({ url: '/system/user/update-status', data: data })
+/** 用户状态修改 */
+export const updateUserStatus = async (id: number, status: number) => {
+  const data: UserUpdateStatusReqVO = { id, status }
+  return await request.put<boolean>({ url: '/system/user/update-status', data })
 }

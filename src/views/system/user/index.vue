@@ -217,9 +217,9 @@ import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import { CommonStatusEnum } from '@/utils/constants'
 import * as UserApi from '@/api/system/user'
-import UserForm from './UserForm.vue'
-import UserImportForm from './UserImportForm.vue'
-import UserAssignRoleForm from './UserAssignRoleForm.vue'
+import UserForm from './modules/form.vue'
+import UserImportForm from './modules/import-form.vue'
+import UserAssignRoleForm from './modules/assign-role-form.vue'
 import DeptTreeSelect from '@/views/system/dept/components/DeptTreeSelect.vue'
 
 defineOptions({ name: 'SystemUser' })
@@ -229,14 +229,14 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<UserApi.UserVO[]>([]) // 列表的数
-const queryParams = reactive({
+const list = ref<UserApi.UserRespVO[]>([]) // 列表的数
+const queryParams = reactive<UserApi.UserPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   username: undefined,
   mobile: undefined,
   status: undefined,
-  deptId: undefined as number | undefined,
+  deptId: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -286,7 +286,7 @@ const handleImport = () => {
 }
 
 /** 修改用户状态 */
-const handleStatusChange = async (row: UserApi.UserVO) => {
+const handleStatusChange = async (row: UserApi.UserRespVO) => {
   try {
     // 修改状态的二次确认
     const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
@@ -319,7 +319,7 @@ const handleExport = async () => {
 }
 
 /** 操作分发 */
-const handleCommand = (command: string, row: UserApi.UserVO) => {
+const handleCommand = (command: string, row: UserApi.UserRespVO) => {
   switch (command) {
     case 'handleDelete':
       handleDelete(row.id)
@@ -350,7 +350,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: UserApi.UserVO[]) => {
+const handleRowCheckboxChange = (rows: UserApi.UserRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
@@ -368,7 +368,7 @@ const handleDeleteBatch = async () => {
 }
 
 /** 重置密码 */
-const handleResetPwd = async (row: UserApi.UserVO) => {
+const handleResetPwd = async (row: UserApi.UserRespVO) => {
   try {
     // 重置的二次确认
     const result = await ElMessageBox.prompt(
@@ -390,7 +390,7 @@ const handleResetPwd = async (row: UserApi.UserVO) => {
 
 /** 分配角色 */
 const assignRoleFormRef = ref()
-const handleRole = (row: UserApi.UserVO) => {
+const handleRole = (row: UserApi.UserRespVO) => {
   assignRoleFormRef.value.open(row)
 }
 

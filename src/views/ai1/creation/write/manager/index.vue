@@ -195,7 +195,7 @@ const queryParams = reactive<AiWritePageReqVO>({
   createTime: undefined
 })
 const queryFormRef = ref() // 搜索的表单
-const userList = ref<UserApi.UserVO[]>([]) // 用户列表
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 
 /** 查询列表 */
 const getList = async () => {

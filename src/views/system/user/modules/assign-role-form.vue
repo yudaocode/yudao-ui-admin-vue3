@@ -42,7 +42,7 @@ const formRef = ref() // 表单 Ref
 const roleList = ref<RoleRespVO[]>([]) // 角色的列表
 
 /** 打开弹窗 */
-const open = async (row: UserApi.UserVO) => {
+const open = async (row: UserApi.UserRespVO) => {
   dialogVisible.value = true
   resetForm()
   // 设置数据

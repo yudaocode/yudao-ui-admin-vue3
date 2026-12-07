@@ -120,7 +120,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
-const userList = ref<UserApi.UserVO[]>([]) // 用户列表
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 const formData = ref({
   id: undefined,
   code: undefined,

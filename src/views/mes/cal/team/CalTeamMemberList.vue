@@ -59,7 +59,7 @@
 <script setup lang="ts">
 import { CalTeamMemberApi, CalTeamMemberVO } from '@/api/mes/cal/team/member'
 import { getSimpleUserList } from '@/api/system/user'
-import type { UserVO } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 
 defineOptions({ name: 'CalTeamMemberList' })
 
@@ -100,7 +100,7 @@ const handleDelete = async (id: number) => {
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
 const formRef = ref() // 表单 Ref
-const userList = ref<UserVO[]>([]) // 用户下拉列表
+const userList = ref<UserSimpleRespVO[]>([]) // 用户下拉列表
 const formData = ref({
   teamId: undefined as number | undefined,
   userId: undefined as number | undefined,

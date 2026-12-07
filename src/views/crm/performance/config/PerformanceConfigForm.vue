@@ -150,7 +150,7 @@ const formLoading = ref(false) // 表单加载中
 const formType = ref('') // 表单类型
 const formRef = ref() // 表单 Ref
 const deptList = ref<Tree[]>([]) // 部门树形结构
-const userList = ref<UserApi.UserVO[]>([]) // 全量用户清单
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 全量用户清单
 const formData = ref<any>({
   id: undefined,
   objectId: undefined,

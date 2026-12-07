@@ -226,7 +226,7 @@ const total = ref(0) // 列表总数
 const list = ref<CrmPerformanceConfigVO[]>([]) // 列表的数据
 const queryFormRef = ref() // 搜索的表单
 const deptList = ref<Tree[]>([]) // 部门树形结构
-const userList = ref<UserApi.UserVO[]>([]) // 全量用户清单
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 全量用户清单
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,

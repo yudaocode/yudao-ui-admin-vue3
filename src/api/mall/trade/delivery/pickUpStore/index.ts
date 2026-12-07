@@ -1,5 +1,5 @@
 import request from '@/config/axios'
-import type { UserVO } from '@/api/system/user'
+import type { UserRespVO } from '@/api/system/user'
 
 export interface DeliveryPickUpStoreVO {
   id?: number
@@ -15,7 +15,7 @@ export interface DeliveryPickUpStoreVO {
   longitude?: number
   status: number
   verifyUserIds?: number[] // 绑定用户编号组数
-  verifyUsers?: UserVO[] // 绑定用户列表
+  verifyUsers?: UserRespVO[] // 绑定用户列表
 }
 
 export interface DeliveryPickUpStoreBindReqVO {

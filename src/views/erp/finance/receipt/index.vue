@@ -269,7 +269,7 @@ import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
 import { FinanceReceiptApi, FinanceReceiptVO } from '@/api/erp/finance/receipt'
 import FinanceReceiptForm from './FinanceReceiptForm.vue'
-import { UserVO } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import * as UserApi from '@/api/system/user'
 import { erpPriceTableColumnFormatter } from '@/utils'
 import { AccountApi, AccountVO } from '@/api/erp/finance/account'
@@ -300,7 +300,7 @@ const queryParams = reactive({
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 const customerList = ref<CustomerVO[]>([]) // 客户列表
-const userList = ref<UserVO[]>([]) // 用户列表
+const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
 const accountList = ref<AccountVO[]>([]) // 账户列表
 
 /** 查询列表 */

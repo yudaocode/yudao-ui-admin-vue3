@@ -100,7 +100,7 @@ watch(
 
 const roleOptions = ref<RoleApi.RoleRespVO[]>([]) // 角色列表
 const postOptions = ref<PostApi.PostSimpleRespVO[]>([]) // 岗位列表
-const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
+const userOptions = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 const deptOptions = ref<DeptApi.DeptSimpleRespVO[]>([]) // 部门列表
 const deptTreeOptions = ref()
 const userGroupOptions = ref<UserGroupApi.UserGroupVO[]>([]) // 用户组列表

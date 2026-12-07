@@ -188,7 +188,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开组件
 const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
 
 /** 根据系统用户选择结果生成可编辑的员工行 */
-function handleUserChange(value: UserApi.UserVO | UserApi.UserVO[] | undefined) {
+function handleUserChange(value: UserApi.UserRespVO | UserApi.UserRespVO[] | undefined) {
   const users = Array.isArray(value) ? value : value ? [value] : []
   const oldRows = new Map(formData.employees.map((row) => [row.userId, row]))
   formData.employees = users.map((user, index) => {

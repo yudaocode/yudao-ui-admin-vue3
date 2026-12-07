@@ -307,7 +307,7 @@ import download from '@/utils/download'
 import { SaleReturnApi, SaleReturnVO } from '@/api/erp/sale/return'
 import SaleReturnForm from './SaleReturnForm.vue'
 import { ProductApi, ProductVO } from '@/api/erp/product/product'
-import { UserVO } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import * as UserApi from '@/api/system/user'
 import {
   erpCountTableColumnFormatter,
@@ -346,7 +346,7 @@ const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 const productList = ref<ProductVO[]>([]) // 产品列表
 const customerList = ref<CustomerVO[]>([]) // 客户列表
-const userList = ref<UserVO[]>([]) // 用户列表
+const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
 const warehouseList = ref<WarehouseVO[]>([]) // 仓库列表
 const accountList = ref<AccountVO[]>([]) // 账户列表
 

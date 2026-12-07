@@ -345,7 +345,7 @@ const handleClose = () => {
 }
 
 /** 初始化 **/
-const userList = ref<UserApi.UserVO[]>([]) // 用户列表
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 onMounted(async () => {
   timer = setInterval(() => (now.value = Date.now()), 1000)
   // 获取用户列表

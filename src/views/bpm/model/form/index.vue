@@ -188,7 +188,7 @@ provide('modelData', formData)
 // 数据列表
 const formList = ref([])
 const categoryList = ref<CategoryVO[]>([])
-const userList = ref<UserApi.UserVO[]>([])
+const userList = ref<UserApi.UserSimpleRespVO[]>([])
 const deptList = ref<DeptApi.DeptSimpleRespVO[]>([])
 
 /** 初始化数据 */

@@ -62,7 +62,7 @@ const loading = ref(false) // 列表加载中
 const nodeId = ref(0) // 文件节点编号
 const list = ref<PermissionApi.OaFilePermissionVO[]>([]) // 共享权限列表
 const formRef = ref() // 共享表单 Ref
-const userList = ref<UserApi.UserVO[]>([]) // 用户列表
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 const deptList = ref<DeptApi.DeptSimpleRespVO[]>([]) // 部门列表
 
 /** 打开弹窗 */

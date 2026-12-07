@@ -152,7 +152,7 @@ const router = useRouter()
 
 const loading = ref(true) // 列表的加载中
 const list = ref<WmWarehouseVO[]>([]) // 列表的数据
-const userList = ref<UserApi.UserVO[]>([]) // 用户列表
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

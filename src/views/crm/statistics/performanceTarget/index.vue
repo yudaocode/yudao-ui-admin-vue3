@@ -142,12 +142,12 @@ const queryFormRef = ref() // 搜索的表单
 const loading = ref(false) // 加载中
 const list = ref<CrmStatisticsPerformanceTargetRespVO[]>([]) // 列表的数据
 const deptList = ref<Tree[]>([]) // 部门树形结构
-const userList = ref<UserApi.UserVO[]>([]) // 全量用户清单
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 全量用户清单
 
 /** 根据选择的部门筛选员工清单 */
 const userListByDeptId = computed(() =>
   queryParams.deptId
-    ? userList.value.filter((user: UserApi.UserVO) => user.deptId === queryParams.deptId)
+    ? userList.value.filter((user: UserApi.UserSimpleRespVO) => user.deptId === queryParams.deptId)
     : []
 )
 

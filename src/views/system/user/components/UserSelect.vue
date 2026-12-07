@@ -47,11 +47,11 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  change: [item: UserApi.UserVO | UserApi.UserVO[] | undefined] // 多选时是选中项的数组
+  change: [item: UserApi.UserSimpleRespVO | UserApi.UserSimpleRespVO[] | undefined] // 多选时是选中项的数组
 }>()
 
-const allList = ref<UserApi.UserVO[]>([])
-const filteredList = ref<UserApi.UserVO[]>([])
+const allList = ref<UserApi.UserSimpleRespVO[]>([])
+const filteredList = ref<UserApi.UserSimpleRespVO[]>([])
 
 const selectValue = computed({
   get: () => props.modelValue,

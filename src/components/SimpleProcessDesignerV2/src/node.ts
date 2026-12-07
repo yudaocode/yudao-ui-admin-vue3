@@ -192,7 +192,7 @@ export type CopyTaskFormType = {
 export function useNodeForm(nodeType: NodeType) {
   const roleOptions = inject<Ref<RoleApi.RoleRespVO[]>>('roleList', ref([])) // 角色列表
   const postOptions = inject<Ref<PostApi.PostSimpleRespVO[]>>('postList', ref([])) // 岗位列表
-  const userOptions = inject<Ref<UserApi.UserVO[]>>('userList', ref([])) // 用户列表
+  const userOptions = inject<Ref<UserApi.UserSimpleRespVO[]>>('userList', ref([])) // 用户列表
   const deptOptions = inject<Ref<DeptApi.DeptSimpleRespVO[]>>('deptList', ref([])) // 部门列表
   const userGroupOptions = inject<Ref<UserGroupApi.UserGroupVO[]>>('userGroupList', ref([])) // 用户组列表
   const deptTreeOptions = inject('deptTree', ref()) // 部门树

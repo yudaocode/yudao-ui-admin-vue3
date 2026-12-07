@@ -162,7 +162,7 @@
 </template>
 
 <script setup lang="ts">
-import type { UserVO } from '@/api/system/user'
+import type { UserRespVO } from '@/api/system/user'
 import type { FormRules } from 'element-plus'
 import * as MeetingRoomApi from '@/api/oa/meetingroom/room'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
@@ -217,7 +217,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 
 /** 选择负责人，回显联系方式 */
-function handleManagerChange(user: UserVO | UserVO[] | undefined) {
+function handleManagerChange(user: UserRespVO | UserRespVO[] | undefined) {
   formData.value.managerPhone = user && !Array.isArray(user) ? user.mobile : undefined
 }
 

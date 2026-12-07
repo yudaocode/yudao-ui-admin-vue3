@@ -102,7 +102,8 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as ProductApi from '@/api/crm/product'
 import * as ProductCategoryApi from '@/api/crm/product/category'
 import { defaultProps, handleTree } from '@/utils/tree'
-import { getSimpleUserList, UserVO } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
 
 defineOptions({ name: 'CrmProductForm' })
@@ -201,7 +202,7 @@ const resetForm = () => {
 
 /** 初始化 */
 const productCategoryList = ref<any[]>([]) // 产品分类树
-const userList = ref<UserVO[]>([]) // 系统用户
+const userList = ref<UserSimpleRespVO[]>([]) // 系统用户
 onMounted(async () => {
   // 产品分类树
   const data = await ProductCategoryApi.getProductCategoryList({})

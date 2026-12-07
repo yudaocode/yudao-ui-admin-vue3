@@ -82,7 +82,7 @@ const formRules = reactive({
   templateParams: {}
 })
 const formRef = ref() // 表单 Ref
-const userOption = ref<UserApi.UserVO[]>([])
+const userOption = ref<UserApi.UserSimpleRespVO[]>([])
 
 const open = async (id: number) => {
   dialogVisible.value = true

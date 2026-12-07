@@ -424,7 +424,7 @@ const sendDemo = async () => {
 }
 
 /** 初始化：读取 SSE 配置、用户列表 */
-const userList = ref<UserApi.UserVO[]>([])
+const userList = ref<UserApi.UserSimpleRespVO[]>([])
 onMounted(async () => {
   timer = setInterval(() => (now.value = Date.now()), 1000)
   const config = await SseApi.getSseConfig()

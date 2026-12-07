@@ -51,8 +51,8 @@ const { t } = useI18n() // 国际
 const message = useMessage() // 消息弹窗
 const deptTree = ref<Tree[]>([]) // 部门树形结构化
 const deptList = ref<any[]>([]) // 保存扁平化的部门列表数据
-const userList = ref<UserApi.UserVO[]>([]) // 所有用户列表
-const filteredUserList = ref<UserApi.UserVO[]>([]) // 当前部门过滤后的用户列表
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 所有用户列表
+const filteredUserList = ref<UserApi.UserSimpleRespVO[]>([]) // 当前部门过滤后的用户列表
 const selectedUserIdList: any = ref([]) // 选中的用户列表
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
@@ -115,7 +115,9 @@ const filterUserList = async (deptId?: number) => {
     const deptIds = getChildDeptIds(deptId, deptList.value)
 
     // 过滤出这些部门下的用户
-    filteredUserList.value = userList.value.filter((user) => deptIds.includes(user.deptId))
+    filteredUserList.value = userList.value.filter(
+      (user) => user.deptId !== undefined && deptIds.includes(user.deptId)
+    )
   } finally {
     formLoading.value = false
   }

@@ -157,7 +157,7 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { UserVO } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import { CategoryVO } from '@/api/bpm/category'
 
@@ -177,9 +177,9 @@ const props = defineProps({
 })
 
 const formRef = ref()
-const selectedStartUsers = ref<UserVO[]>([])
+const selectedStartUsers = ref<UserSimpleRespVO[]>([])
 const selectedStartDepts = ref<DeptSimpleRespVO[]>([])
-const selectedManagerUsers = ref<UserVO[]>([])
+const selectedManagerUsers = ref<UserSimpleRespVO[]>([])
 const userSelectFormRef = ref()
 const deptSelectFormRef = ref()
 const currentSelectType = ref<'start' | 'manager'>('start')
@@ -217,9 +217,9 @@ watch(
   () => modelData.value,
   (newVal) => {
     if (newVal.startUserIds?.length) {
-      selectedStartUsers.value = props.userList.filter((user: UserVO) =>
+      selectedStartUsers.value = props.userList.filter((user: UserSimpleRespVO) =>
         newVal.startUserIds.includes(user.id)
-      ) as UserVO[]
+      ) as UserSimpleRespVO[]
     } else {
       selectedStartUsers.value = []
     }
@@ -231,9 +231,9 @@ watch(
       selectedStartDepts.value = []
     }
     if (newVal.managerUserIds?.length) {
-      selectedManagerUsers.value = props.userList.filter((user: UserVO) =>
+      selectedManagerUsers.value = props.userList.filter((user: UserSimpleRespVO) =>
         newVal.managerUserIds.includes(user.id)
-      ) as UserVO[]
+      ) as UserSimpleRespVO[]
     } else {
       selectedManagerUsers.value = []
     }
@@ -261,7 +261,7 @@ const openManagerUserSelect = () => {
 }
 
 /** 处理用户选择确认 */
-const handleUserSelectConfirm = (_, users: UserVO[]) => {
+const handleUserSelectConfirm = (_, users: UserSimpleRespVO[]) => {
   if (currentSelectType.value === 'start') {
     modelData.value = {
       ...modelData.value,
@@ -305,7 +305,7 @@ const handleStartUserTypeChange = (value: number) => {
 }
 
 /** 移除发起人 */
-const handleRemoveStartUser = (user: UserVO) => {
+const handleRemoveStartUser = (user: UserSimpleRespVO) => {
   modelData.value = {
     ...modelData.value,
     startUserIds: modelData.value.startUserIds.filter((id: number) => id !== user.id)
@@ -321,7 +321,7 @@ const handleRemoveStartDept = (dept: DeptSimpleRespVO) => {
 }
 
 /** 移除管理员 */
-const handleRemoveManagerUser = (user: UserVO) => {
+const handleRemoveManagerUser = (user: UserSimpleRespVO) => {
   modelData.value = {
     ...modelData.value,
     managerUserIds: modelData.value.managerUserIds.filter((id: number) => id !== user.id)

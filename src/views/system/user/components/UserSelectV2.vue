@@ -15,7 +15,7 @@
     deptId      — 部门 ID
   Events:
     update:modelValue — v-model 更新
-    change(item | items)      — 选中用户变化时触发，传递完整 UserVO（清空时为 undefined | []）
+    change(item | items)      — 选中用户变化时触发，传递完整 UserRespVO（清空时为 undefined | []）
 -->
 <template>
   <div
@@ -90,14 +90,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  change: [item: UserApi.UserVO | UserApi.UserVO[] | undefined]
+  change: [item: UserApi.UserRespVO | UserApi.UserRespVO[] | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItems = ref<UserApi.UserVO[]>([]) // 当前选中的用户
+const selectedItems = ref<UserApi.UserRespVO[]>([]) // 当前选中的用户
 
 /** 输入框显示文本：展示用户昵称，保持简洁 */
 const displayLabel = computed(() => {
@@ -174,7 +174,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: UserApi.UserVO[]) => {
+const handleSelected = (rows: UserApi.UserRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

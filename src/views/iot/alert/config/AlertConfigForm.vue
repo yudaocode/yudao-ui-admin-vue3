@@ -164,7 +164,7 @@ const formRef = ref() // 表单 Ref
 
 // 选项数据
 const sceneRuleOptions = ref<any[]>([])
-const userOptions = ref<UserApi.UserVO[]>([])
+const userOptions = ref<UserApi.UserSimpleRespVO[]>([])
 
 /** 按接收类型同步模板校验规则 */
 const syncTemplateFormRules = () => {
