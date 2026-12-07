@@ -127,7 +127,7 @@
 </template>
 
 <script lang="ts" setup>
-import { getSimpleDictTypeList, type DictTypeVO } from '@/api/system/dict/dict.type'
+import { getSimpleDictTypeList, type DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
 import type * as DataSetApi from '@/api/report/ajreport/dataset'
 import type { AjExcelParamConfig, AjExcelViewConfig } from '../components/viewConfig'
 import {
@@ -173,7 +173,7 @@ const paginationSheetId = ref<string | undefined>(undefined) // 为空时是第�
 const paginationHeaderRows = ref(1)
 const paginationPageSize = ref<number>(AJ_EXCEL_PAGE_SIZES[0])
 const rows = ref<ParamRow[]>([])
-const dictTypes = ref<DictTypeVO[]>([])
+const dictTypes = ref<DictTypeSimpleRespVO[]>([])
 
 /**
  * 展示分页可选的工作表：去掉已隐藏的。查看器只分页可见的工作表，选了隐藏的会落到第一个可见的工作表上，

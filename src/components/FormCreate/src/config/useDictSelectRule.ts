@@ -1,5 +1,6 @@
 import { generateUUID } from '@/utils'
-import * as DictDataApi from '@/api/system/dict/dict.type'
+import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
+import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
 import { localeProps, makeRequiredRule } from '@/components/FormCreate/src/utils'
 import { selectRule } from '@/components/FormCreate/src/config/selectRule'
 import { cloneDeep } from 'lodash-es'
@@ -13,12 +14,12 @@ export const useDictSelectRule = () => {
   const rules = cloneDeep(selectRule)
   const dictOptions = ref<{ label: string; value: string }[]>([]) // 字典类型下拉数据
   onMounted(async () => {
-    const data = await DictDataApi.getSimpleDictTypeList()
+    const data = await getSimpleDictTypeList()
     if (!data || data.length === 0) {
       return
     }
     dictOptions.value =
-      data?.map((item: DictDataApi.DictTypeVO) => ({
+      data?.map((item: DictTypeSimpleRespVO) => ({
         label: item.name,
         value: item.type
       })) ?? []

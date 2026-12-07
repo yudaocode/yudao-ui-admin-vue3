@@ -97,7 +97,7 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { QcIndicatorApi, QcIndicatorVO } from '@/api/mes/qc/indicator'
 import { AutoCodeRecordApi } from '@/api/mes/md/autocode/record'
-import { getSimpleDictTypeList, DictTypeVO } from '@/api/system/dict/dict.type'
+import { getSimpleDictTypeList, DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
 import { MesAutoCodeRuleCode, MesQcResultValueType } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'IndicatorForm' })
@@ -135,7 +135,7 @@ const formRules = reactive({
   remark: [{ max: 250, message: '备注长度不能超过 250 个字符', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-const dictTypeList = ref<DictTypeVO[]>([]) // 系统字典类型列表
+const dictTypeList = ref<DictTypeSimpleRespVO[]>([]) // 系统字典类型列表
 
 /** 生成检测项编码 */
 const generateCode = async () => {

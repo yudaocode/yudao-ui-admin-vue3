@@ -131,7 +131,8 @@
 import { PropType } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 import * as CodegenApi from '@/api/infra/codegen'
-import * as DictDataApi from '@/api/system/dict/dict.type'
+import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
+import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
 
 defineOptions({ name: 'InfraCodegenColumInfoForm' })
 
@@ -146,9 +147,9 @@ const formData = ref<CodegenApi.CodegenColumnVO[]>([])
 const tableHeight = document.documentElement.scrollHeight - 350 + 'px'
 
 /** 查询字典下拉列表 */
-const dictOptions = ref<DictDataApi.DictTypeVO[]>()
+const dictOptions = ref<DictTypeSimpleRespVO[]>()
 const getDictOptions = async () => {
-  dictOptions.value = await DictDataApi.getSimpleDictTypeList()
+  dictOptions.value = await getSimpleDictTypeList()
 }
 
 watch(

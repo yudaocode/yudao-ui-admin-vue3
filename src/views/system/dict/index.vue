@@ -155,9 +155,15 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { useDictStore } from '@/store/modules/dict'
-import * as DictTypeApi from '@/api/system/dict/dict.type'
-import DictTypeForm from './DictTypeForm.vue'
 import download from '@/utils/download'
+import type { DictTypePageReqVO, DictTypeRespVO } from '@/api/system/dict/dict.type'
+import {
+  deleteDictType,
+  deleteDictTypeList,
+  exportDictType,
+  getDictTypePage
+} from '@/api/system/dict/dict.type'
+import DictTypeForm from './modules/form.vue'
 
 defineOptions({ name: 'SystemDictType' })
 
@@ -167,8 +173,8 @@ const dictStore = useDictStore() // 字典缓存
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 字典表格数据
-const queryParams = reactive({
+const list = ref<DictTypeRespVO[]>([]) // 字典表格数据
+const queryParams = reactive<DictTypePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: '',
@@ -183,7 +189,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DictTypeApi.getDictTypePage(queryParams)
+    const data = await getDictTypePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -226,7 +232,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DictTypeApi.deleteDictType(id)
+    await deleteDictType(id)
     message.success(t('common.delSuccess'))
     refreshDictCache()
     // 刷新列表
@@ -236,7 +242,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: DictTypeApi.DictTypeVO[]) => {
+const handleRowCheckboxChange = (rows: DictTypeRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id!)
 }
 
@@ -245,7 +251,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await DictTypeApi.deleteDictTypeList(checkedIds.value)
+    await deleteDictTypeList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     refreshDictCache()
@@ -261,7 +267,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await DictTypeApi.exportDictType(queryParams)
+    const data = await exportDictType(queryParams)
     download.excel(data, '字典类型.xls')
   } catch {
   } finally {
