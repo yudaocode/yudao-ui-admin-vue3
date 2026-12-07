@@ -54,7 +54,7 @@
             v-if="isStock"
             :bizId="scope.row.batchId"
             :bizCode="scope.row.batchCode"
-            bizType="BATCH"
+            :bizType="BarcodeBizTypeEnum.BATCH"
           />
         </template>
       </el-table-column>
@@ -138,6 +138,7 @@ import WmBatchSelect from '@/views/mes/wm/batch/components/WmBatchSelect.vue'
 import ReturnVendorDetailList from './ReturnVendorDetailList.vue'
 import ReturnVendorDetailForm from './ReturnVendorDetailForm.vue'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'
+import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'ReturnVendorLineList' })
 

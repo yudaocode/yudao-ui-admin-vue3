@@ -59,18 +59,19 @@
               v-model="item.sampleFields"
               :sort="false"
               group="people"
-              :item-key="(field: string) => field"
               class="ml-10px"
               @start="onDragStart(item.code, $event)"
               @end="onDragEnd"
             >
-              <template #item="{ element }">
-                <div class="relative m-0 block w-full cursor-pointer leading-30px">
-                  <div class="px-10px hover:bg-[#f7fafd]">
-                    <span>{{ element }}</span>
-                  </div>
+              <div
+                v-for="field in item.sampleFields"
+                :key="field"
+                class="relative m-0 block w-full cursor-pointer leading-30px"
+              >
+                <div class="px-10px hover:bg-[#f7fafd]">
+                  <span>{{ field }}</span>
                 </div>
-              </template>
+              </div>
             </AjFieldDraggable>
           </el-collapse-item>
         </el-collapse>
@@ -261,7 +262,8 @@
 
 <script lang="ts" setup>
 // 不能叫 draggable：unplugin-vue-components 会把它解析成宿主 src/components/Draggable，覆盖这里的导入
-import AjFieldDraggable from 'vuedraggable'
+// 用 vue-draggable-plus 的 ESM 组件：vuedraggable 的 UMD 包加载时会调用 Function()，触发 CSP 的 eval 拦截
+import { VueDraggable as AjFieldDraggable, type SortableEvent } from 'vue-draggable-plus'
 import { checkPermi } from '@/utils/permission'
 import * as DataSetApi from '@/api/report/ajreport/dataset'
 import * as DocumentApi from '@/api/report/ajreport/document'
@@ -319,7 +321,7 @@ const dataSetOptions = ref<DataSetApi.AjDataSetSimpleVO[]>([]) // 可选的数�
 const dataSetVisible = ref(false) // 数据集选择弹窗
 const dataSetSelection = ref<DataSetApi.AjDataSetSimpleVO[]>([])
 /** 已加入的数据集；unavailable 表示已登记但不在可选列表（已停用或不可选），只保留绑定，不加载字段与参数 */
-type BoundDataSet = DataSetApi.AjDataSetByCodeVO & { unavailable?: boolean }
+type BoundDataSet = DataSetApi.AjDataSetByCodeVO & { sampleFields: string[]; unavailable?: boolean }
 const dataSet = ref<BoundDataSet[]>([]) // 已加入的数据集，含字段与参数
 let savedSetParam: Record<string, any> = {} // 库里保存的查询参数：不可选的数据集保存时原样带回
 const activeNames = ref<string[]>([])
@@ -436,7 +438,7 @@ const parseSetParam = (setParam?: string) => {
 /** 加入已登记但不可选的数据集：只有编码，不能拖入新字段；保存时连同保存的查询参数原样带回 */
 const addUnavailableDataSet = (code: string) => {
   if (dataSet.value.some((item) => item.code === code)) return
-  dataSet.value.push({ code, name: code, type: '', unavailable: true })
+  dataSet.value.push({ code, name: code, type: '', sampleFields: [], unavailable: true })
   activeNames.value = [...activeNames.value, code]
 }
 
@@ -482,10 +484,11 @@ const handleDrop = (cell: { row: number; column: number }) => {
 }
 
 /** 开始拖拽字段：记下要写进单元格的占位符 */
-const onDragStart = (setCode: string, evt: { oldIndex: number; item: HTMLElement }) => {
+const onDragStart = (setCode: string, evt: SortableEvent) => {
   const dataset = dataSet.value.find((item) => item.code === setCode)
   // 列名称：优先按拖拽起点的下标取，取不到时退回元素文本
-  const fieldLabel = dataset?.sampleFields?.[evt.oldIndex] ?? evt.item.innerText
+  const field = evt.oldIndex == null ? undefined : dataset?.sampleFields[evt.oldIndex]
+  const fieldLabel = field ?? evt.item.innerText
   draggableFieldLabel = '#{' + setCode + '.' + String(fieldLabel).trim() + '}'
 }
 
@@ -752,7 +755,7 @@ const addDataSet = async (setCode: string) => {
   }
   if (!data) return false
   if (dataSet.value.some((item) => item.code === data.code)) return true
-  dataSet.value.push(data)
+  dataSet.value.push({ ...data, sampleFields: data.sampleFields ?? [] })
   activeNames.value = [...activeNames.value, data.code]
   return true
 }

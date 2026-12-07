@@ -79,32 +79,31 @@
             没有匹配的图层
           </div>
         </template>
-        <!-- 不能叫 draggable：宿主的组件自动导入会把 <draggable> 解析成 src/components/Draggable，盖过这里局部注册的 vuedraggable -->
+        <!-- 不能叫 draggable：宿主的组件自动导入会把 <draggable> 解析成 src/components/Draggable，盖过这里局部注册的拖拽组件 -->
         <aj-layer-draggable
           v-else
           :model-value="layerWidget"
-          item-key="key"
           :animation="300"
           @update:model-value="$emit('update:layerWidget', $event)"
           @update="$emit('layer-sort', $event)"
         >
-          <template #item="{ element: item, index }">
-            <div
-              class="relative mb-1px h-48px w-full flex cursor-pointer items-center px-6px text-12px"
-              :class="widgetIndex == index ? 'is-active' : ''"
-              @click="$emit('layer-click', $event, index)"
+          <div
+            v-for="(item, index) in layerWidget"
+            :key="item.key"
+            class="relative mb-1px h-48px w-full flex cursor-pointer items-center px-6px text-12px"
+            :class="widgetIndex == index ? 'is-active' : ''"
+            @click="$emit('layer-click', $event, index)"
+          >
+            <span
+              class="mr-10px block h-30px w-53px border border-[#3a4659] border-solid bg-[#282a30] text-center leading-30px text-[#409eff]"
             >
-              <span
-                class="mr-10px block h-30px w-53px border border-[#3a4659] border-solid bg-[#282a30] text-center leading-30px text-[#409eff]"
-              >
-                <i class="iconfont" :class="item.icon"></i>
-              </span>
-              <span class="!text-12px">{{ item.label }}</span>
-              <span v-if="item.groupId" :class="groupTagClass">
-                组{{ groupNumbers.get(item.groupId) }}
-              </span>
-            </div>
-          </template>
+              <i class="iconfont" :class="item.icon"></i>
+            </span>
+            <span class="!text-12px">{{ item.label }}</span>
+            <span v-if="item.groupId" :class="groupTagClass">
+              组{{ groupNumbers.get(item.groupId) }}
+            </span>
+          </div>
         </aj-layer-draggable>
       </el-tab-pane>
     </el-tabs>
@@ -113,7 +112,8 @@
 
 <script lang="ts" setup>
 // 不能叫 Draggable：宿主的组件自动导入会把 <draggable> 解析成 src/components/Draggable
-import AjLayerDraggable from 'vuedraggable'
+// 用 vue-draggable-plus 的 ESM 组件：vuedraggable 的 UMD 包加载时会调用 Function()，触发 CSP 的 eval 拦截
+import { VueDraggable as AjLayerDraggable } from 'vue-draggable-plus'
 
 defineOptions({ name: 'AjDesignerSidebar' })
 

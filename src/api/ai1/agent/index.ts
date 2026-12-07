@@ -28,6 +28,9 @@ export interface Agent {
   knowledgeBaseIds?: number[] // 知识库编号集合
   webSearchEnabled?: boolean // 是否启用联网搜索
   memoryEnabled?: boolean // 是否开启长期记忆
+  subAgentEnabled?: boolean // 是否启用子 Agent
+  subAgentIds?: number[] // 子 Agent 编号集合
+  sandboxConfigId?: number // 沙箱配置编号，为空表示不使用沙箱
   status?: number // 状态
   createTime?: Date // 创建时间
   updateTime?: Date // 更新时间

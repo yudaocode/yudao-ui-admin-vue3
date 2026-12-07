@@ -64,7 +64,7 @@
             v-if="isStock"
             :bizId="scope.row.batchId"
             :bizCode="scope.row.batchCode"
-            bizType="BATCH"
+            :bizType="BarcodeBizTypeEnum.BATCH"
           />
         </template>
       </el-table-column>
@@ -177,6 +177,7 @@ import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
 import OutsourceReceiptDetailList from './OutsourceReceiptDetailList.vue'
 import OutsourceReceiptDetailForm from './OutsourceReceiptDetailForm.vue'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'
+import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'OutsourceReceiptLineList' })
 

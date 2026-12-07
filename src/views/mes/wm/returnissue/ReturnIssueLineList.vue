@@ -65,7 +65,7 @@
             v-if="isStock"
             :bizId="scope.row.batchId"
             :bizCode="scope.row.batchCode"
-            bizType="BATCH"
+            :bizType="BarcodeBizTypeEnum.BATCH"
           />
         </template>
       </el-table-column>

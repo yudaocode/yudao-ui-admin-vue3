@@ -1,24 +1,36 @@
 <template>
   <Dialog title="会话明细" v-model="dialogVisible" width="min(1080px, 94vw)">
     <el-descriptions :column="3" :label-width="100" border>
-      <el-descriptions-item label="编号">{{ session?.id }}</el-descriptions-item>
-      <el-descriptions-item label="标题" :span="2">{{ session?.title }}</el-descriptions-item>
-      <el-descriptions-item label="Agent">{{
-        session?.agentName || session?.agentId
-      }}</el-descriptions-item>
-      <el-descriptions-item label="用户">{{
-        session?.userNickname || session?.userId
-      }}</el-descriptions-item>
-      <el-descriptions-item label="会话模型">{{
-        session?.modelName || 'Agent 默认模型'
-      }}</el-descriptions-item>
-      <el-descriptions-item label="消息数">{{ session?.messageCount ?? '-' }}</el-descriptions-item>
-      <el-descriptions-item label="创建时间">{{
-        formatDate(session?.createTime)
-      }}</el-descriptions-item>
-      <el-descriptions-item label="最近活跃">{{
-        formatDate(session?.updateTime)
-      }}</el-descriptions-item>
+      <el-descriptions-item label="编号">
+        {{ session?.id }}
+      </el-descriptions-item>
+      <el-descriptions-item label="标题" :span="2">
+        {{ session?.title }}
+      </el-descriptions-item>
+      <el-descriptions-item label="Agent">
+        {{ session?.agentName || session?.agentId }}
+      </el-descriptions-item>
+      <el-descriptions-item label="用户">
+        {{ session?.userNickname || session?.userId }}
+      </el-descriptions-item>
+      <el-descriptions-item label="会话模型">
+        {{ session?.modelName || 'Agent 默认模型' }}
+      </el-descriptions-item>
+      <el-descriptions-item label="联网搜索">
+        {{ session?.webSearch ? '开启' : '关闭' }}
+      </el-descriptions-item>
+      <el-descriptions-item label="思考档位">
+        {{ getReasoningLevelLabel(session?.reasoningLevel) || '模型默认' }}
+      </el-descriptions-item>
+      <el-descriptions-item label="消息数">
+        {{ session?.messageCount ?? '-' }}
+      </el-descriptions-item>
+      <el-descriptions-item label="创建时间">
+        {{ formatDate(session?.createTime) }}
+      </el-descriptions-item>
+      <el-descriptions-item label="最近活跃">
+        {{ formatDate(session?.updateTime) }}
+      </el-descriptions-item>
     </el-descriptions>
 
     <el-divider content-position="left">消息正文</el-divider>
@@ -44,6 +56,17 @@
             class="mt-4px break-words text-12px text-[var(--el-text-color-secondary)]"
             >{{ formatSessionMessageExtraText(row) }}</div
           >
+          <!-- 子 Agent：下钻查看只读子会话 -->
+          <div
+            v-for="subAgent in getSessionSubAgents(row)"
+            :key="subAgent.sessionId"
+            class="mt-4px text-12px"
+          >
+            <el-link type="primary" :underline="false" @click="openSubAgent(subAgent)">
+              子 Agent · {{ subAgent.agentName || subAgent.agentId
+              }}{{ subAgent.background ? '（后台）' : '' }} · 子会话 {{ subAgent.sessionId }}
+            </el-link>
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" width="80">
@@ -75,15 +98,25 @@
       v-model:limit="queryParams.pageSize"
       @pagination="getList"
     />
+    <!-- 子会话明细：与本弹窗相同，可继续下钻 -->
+    <SessionDetail ref="subAgentDetailRef" />
   </Dialog>
 </template>
 <script setup lang="ts">
 import { dateFormatter, formatDate } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import { Session } from '@/api/ai1/session'
-import { SessionMessageApi, SessionMessage } from '@/api/ai1/session/message'
-import { formatSessionMessageExtraText, formatSessionMessageTokens } from '@/views/ai1/utils/format'
-import { getSessionMessageText } from '@/views/ai1/utils/session'
+import {
+  SessionMessageApi,
+  SessionMessage,
+  type SessionMessageSubAgent
+} from '@/api/ai1/session/message'
+import {
+  formatSessionMessageExtraText,
+  formatSessionMessageTokens,
+  getReasoningLevelLabel
+} from '@/views/ai1/utils/format'
+import { getSessionMessageText, getSessionSubAgents } from '@/views/ai1/utils/session'
 
 /** AI 会话明细弹窗 */
 defineOptions({ name: 'AiSessionDetail' })
@@ -121,4 +154,17 @@ const open = (row: Session) => {
   getList()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+/** 查看子 Agent 会话：子会话只读，按子会话编号加载消息 */
+const subAgentDetailRef = ref()
+const openSubAgent = (subAgent: SessionMessageSubAgent) => {
+  subAgentDetailRef.value?.open({
+    id: subAgent.sessionId,
+    title: `子 Agent 会话（上层会话 ${session.value?.id}）`,
+    agentId: subAgent.agentId,
+    agentName: subAgent.agentName,
+    userId: session.value?.userId,
+    userNickname: session.value?.userNickname
+  } as Session)
+}
 </script>

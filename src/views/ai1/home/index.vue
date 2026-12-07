@@ -1,5 +1,6 @@
 <template>
   <div class="ai-home">
+    <doc-alert title="AI 大模型演示" url="https://doc.iocoder.cn/ai-preview/" />
     <!-- 顶部两栏：左侧继续会话，右侧从 Agent 新建；窄屏先会话后 Agent 堆叠 -->
     <el-row :gutter="16">
       <el-col :xs="24" :lg="12" class="ai-home__col mb-16px">

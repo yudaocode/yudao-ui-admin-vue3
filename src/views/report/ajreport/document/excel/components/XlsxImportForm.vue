@@ -97,7 +97,7 @@ const handleFile = async (evt: Event) => {
   try {
     const { snapshot, warnings } =
       current === XLSX_IO_MODE.BROWSER
-        ? await importXlsxInBrowser(file, await loadUniverSheetsIo(props.entry))
+        ? await importXlsxInBrowser(file, await loadUniverSheetsIo(props.entry, 'decodeXlsx'))
         : await importXlsxOnServer(file)
     if (stale() || !(await props.apply(snapshot)) || stale()) return
     message.success('已导入，点保存才写库')

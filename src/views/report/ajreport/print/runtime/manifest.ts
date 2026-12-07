@@ -1,8 +1,8 @@
 /**
  * 打印模板（HiPrint 引擎）运行时的依赖清单：固定版本、固定相对路径、应用写死的完整性摘要（SRI）。
  *
- * 来源：只读部署配置 VITE_AJREPORT_HIPRINT_BASE_URL，可配置为受信的 HTTPS CDN、同源目录或内网静态服务，没有默认值；
- * 留空时打印模板的设计器、预览与业务打印一律不加载（fail-closed），不内置任何默认 CDN。
+ * 来源：VITE_AJREPORT_HIPRINT_BASE_URL，默认地址由 .env 提供，可覆盖为受信的 HTTPS CDN、同源目录或内网静态服务。
+ * 地址为空时，设计器、预览和业务打印提示配置资源地址。
  * 目录按 npm 包路径排列（<包名>@<版本>/<文件>），摘要随前端源码固定，不读取目录里自报的清单。
  *
  * 加载顺序按 0.0.62 发布版 UMD 的实际外部依赖核对（dist/vue-plugin-hiprint.js 的 UMD 头：
@@ -129,7 +129,7 @@ export class HiprintRuntimeNotConfiguredError extends Error {
 }
 
 /**
- * 正式运行时：只读部署配置 VITE_AJREPORT_HIPRINT_BASE_URL，没有默认值；未配置时抛 HiprintRuntimeNotConfiguredError（fail-closed）
+ * 读取部署配置的运行时资源目录，地址为空时提示配置
  */
 export const getConfiguredHiprintRuntime = (): HiprintRuntimeSource => {
   const baseUrl = (import.meta.env.VITE_AJREPORT_HIPRINT_BASE_URL || '').trim()

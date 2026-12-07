@@ -20,6 +20,7 @@
 
     <!-- 右侧：会话 -->
     <el-container class="min-w-0 flex-col bg-[var(--el-bg-color)]">
+      <doc-alert title="Agent 对话" url="https://doc.iocoder.cn/ai/session/" />
       <el-header
         class="flex flex-row items-center gap-8px border-b border-b-[var(--el-border-color-lighter)] border-b-solid !h-52px !px-16px"
       >
@@ -154,9 +155,11 @@
           :streaming="streaming"
           :source-message="sourceMessage"
           :source-type="sourceType"
+          :answering-message-id="answering ? answeringMessageId : undefined"
           @toggle-source="handleSourceToggle"
           @regenerate="handleRegenerate"
           @edit-resend="handleEditResend"
+          @answer="handleAnswer"
         />
         <!-- 情况四：新会话，纵向展示 Agent 头像、名称、欢迎语、预设问题 -->
         <div
@@ -209,15 +212,20 @@
             ref="messageInputRef"
             v-model="prompt"
             v-model:attachment-urls="attachmentUrls"
-            v-model:web-search="webSearch"
-            v-model:reasoning-level="reasoningLevel"
+            :web-search="webSearch"
+            :reasoning-level="reasoningLevel"
             :disabled="!activeAgent"
             :streaming="streaming"
             :stop-requested="stopRequested"
+            :compacting="compacting"
             :web-search-enabled="activeAgent?.webSearchEnabled"
             :reasoning-levels="reasoningLevels"
             :model-id="currentModelId"
             @update:model-id="handleModelChange"
+            @update:web-search="(value: boolean) => handleSettingChange({ webSearch: value })"
+            @update:reasoning-level="
+              (value?: string) => handleSettingChange({ reasoningLevel: value })
+            "
             @send="sendMessage()"
             @stop="handleStop"
           />
@@ -251,20 +259,34 @@ import { getFileNameFromUrl } from '@/utils/file'
 
 import { useFullscreen } from '@vueuse/core'
 import { useCache } from '@/hooks/web/useCache'
+import { SilentRequestError } from '@/config/axios/service'
 import { AgentApi, Agent } from '@/api/ai1/agent'
 import { ModelApi, ModelVO } from '@/api/ai1/model'
 import { SessionApi, Session } from '@/api/ai1/session'
-import { SessionMessageApi, SessionStreamHandlers } from '@/api/ai1/session/message'
+import {
+  SessionMessageApi,
+  SessionMessage,
+  SessionMessageAsk,
+  SessionMessageAskAnswer,
+  SessionStreamHandlers
+} from '@/api/ai1/session/message'
 import {
   AiModelTypeEnum,
   AiSessionMessagePartTypeEnum,
   AiSessionMessageRoleEnum,
   AiSessionMessageStatusEnum,
   AiSessionSourceTypeEnum,
-  AiSessionStreamEventEnum
+  AiSessionStreamEventEnum,
+  AiSessionCompactionStatusEnum
 } from '@/views/ai1/utils/constants'
-import { getReasoningLevels } from '@/views/ai1/utils/reasoning'
-import { getSessionMessageText } from '@/views/ai1/utils/session'
+import { getReasoningLevels, resolveReasoningLevel } from '@/views/ai1/utils/reasoning'
+import {
+  getSessionMessageAsk,
+  getSessionMessageText,
+  AI_SESSION_UPDATE_KEY,
+  getSessionSubAgents,
+  isSessionSummaryMessage
+} from '@/views/ai1/utils/session'
 import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
 import SessionList from '../SessionList.vue'
 import SessionMessageList from '../SessionMessageList.vue'
@@ -475,7 +497,7 @@ const currentModelId = computed(() =>
 ) // 当前选中的会话模型
 
 const chatModelList = ref<ModelVO[]>([]) // 对话模型列表，用于读取思考档位
-const reasoningLevel = ref<string>() // 本轮思考档位
+const reasoningLevel = ref<string>() // 思考档位
 /** 生效模型：会话改选的模型优先，否则 Agent 默认模型 */
 const effectiveModel = computed(() => {
   const modelId = currentModelId.value || activeAgent.value?.modelId
@@ -483,13 +505,62 @@ const effectiveModel = computed(() => {
 })
 /** 生效模型可选的思考档位 */
 const reasoningLevels = computed(() => getReasoningLevels(effectiveModel.value?.reasoningConfig))
+/** 回显会话保存的联网开关：切换会话、刷新后以会话为准；新会话（含切换 Agent）默认关闭 */
 watch(
-  effectiveModel,
-  (model) => {
-    reasoningLevel.value = model?.reasoningConfig?.defaultLevel
+  () => [activeAgent.value?.id, activeSession.value?.id, activeSession.value?.webSearch],
+  () => {
+    webSearch.value = !!activeSession.value?.webSearch
   },
   { immediate: true }
 )
+/** 回显会话保存的思考档位：为空、不在生效模型的档位里（含切换模型、Agent 后）时使用默认档位 */
+watch(
+  () => [
+    activeAgent.value?.id,
+    activeSession.value?.id,
+    activeSession.value?.reasoningLevel,
+    effectiveModel.value
+  ],
+  () => {
+    reasoningLevel.value = resolveReasoningLevel(
+      effectiveModel.value?.reasoningConfig,
+      activeSession.value?.reasoningLevel
+    )
+  },
+  { immediate: true }
+)
+
+/** 修改联网、思考档位：已有会话立即保存，新会话在创建时一并保存；保存失败时回显会话原值 */
+const handleSettingChange = async (data: { webSearch?: boolean; reasoningLevel?: string }) => {
+  if (data.webSearch !== undefined) {
+    webSearch.value = data.webSearch
+  }
+  if (data.reasoningLevel !== undefined) {
+    reasoningLevel.value = data.reasoningLevel
+  }
+  const session = activeSession.value
+  if (!session) {
+    return
+  }
+  try {
+    await SessionApi.updateSessionMy({ id: session.id, ...data })
+    Object.assign(session, data)
+  } catch {
+    // 只在仍停留在该会话时回滚，且只回滚本次修改的字段；已切到其它会话、新会话时不覆盖它们的设置
+    if (activeSessionId.value !== session.id) {
+      return
+    }
+    if (data.webSearch !== undefined) {
+      webSearch.value = !!session.webSearch
+    }
+    if (data.reasoningLevel !== undefined) {
+      reasoningLevel.value = resolveReasoningLevel(
+        effectiveModel.value?.reasoningConfig,
+        session.reasoningLevel
+      )
+    }
+  }
+}
 
 /** 修改会话模型：已有会话立即保存，新会话在创建时一并保存 */
 const handleModelChange = async (modelId?: number) => {
@@ -499,7 +570,9 @@ const handleModelChange = async (modelId?: number) => {
   }
   const session = activeSession.value
   await SessionApi.updateSessionModelMy({ id: session.id, modelId })
+  // 服务端同时把思考档位恢复为模型默认
   session.modelId = modelId
+  session.reasoningLevel = undefined
   message.success(t('common.updateSuccess'))
 }
 
@@ -525,13 +598,14 @@ const getSessionMessageList = async () => {
     return
   }
   messageLoading.value = true
+  refreshPending = false // 此前收到的更新由本次加载覆盖
   try {
     const list = await SessionMessageApi.getSessionMessageMyList(sessionId)
     // 加载期间切换了会话、离开了页面或已在接收，丢弃结果
     if (sessionId !== activeSessionId.value || !pageActive || streaming.value) {
       return
     }
-    messageList.value = list
+    messageList.value = keepFinishedSubAgents(list)
   } finally {
     // 只复位本会话的加载状态，避免旧会话的响应结束新会话的加载
     if (sessionId === activeSessionId.value) {
@@ -559,6 +633,379 @@ const hasInterruptedMessage = () =>
       item.status === AiSessionMessageStatusEnum.GENERATING &&
       item.interrupted
   )
+
+// ==================== 后台子 Agent ====================
+
+const FOLLOW_RETRY_INTERVAL_MS = 3000 // 跟随会话意外断开后重连的间隔，单位：毫秒
+let followController: AbortController | undefined // 跟随中的连接：回复结束后由正文连接接着跟随，或以最近一条助手消息续传新建
+let followSessionId: number | undefined // 跟随中的会话编号
+let followIdle = false // 服务端已下发 idle：该会话没有后续，不再跟随，直到发起新的一轮、切换会话或重新激活
+let followRetryTimer: ReturnType<typeof setTimeout> | undefined // 意外断开后，回读并重新跟随的定时器
+let refreshing = false // 是否正在回读
+let refreshPending = false // 是否有待回读的更新：加载中、回读中、接收中收到的，结束后再回读一次
+const sessionUpdate = { version: ref(0), viewers: ref(0) } // 会话更新：提供给子会话抽屉，抽屉不建连接，按它回读
+provide(AI_SESSION_UPDATE_KEY, sessionUpdate)
+
+/**
+ * 一条 SSE 连接：正文与跟随先后复用同一条，事件交给当前的处理方
+ *
+ * 根会话的发送、续传：回复结束后仍有后台子 Agent、或可能自动续轮时服务端不关闭，同一连接继续下发子 Agent 结束（subagent_done）
+ * 与之后的新回复（stream 带新的助手消息编号，之后照常 delta、part、done），都没有时下发 idle 后关闭
+ */
+interface SessionConnection {
+  controller: AbortController // 连接的中止控制器
+  handlers: SessionStreamHandlers // 当前的处理方：接收正文时为正文回调，回复结束后换成跟随回调
+  closed: Promise<void> // 连接结束（含失败），不抛出
+  settled: boolean // 是否已结束
+  streamed: boolean // 是否收到过服务端的 stream 事件：连接建立失败时为 false，不交给跟随
+  round?: AbortController // 正在用它接收正文的这一轮的中止控制器
+}
+
+/** 打开 SSE 连接：返回后由调用方同步设置 handlers，连接建立后才会回调 */
+const openConnection = (
+  controller: AbortController,
+  open: (controller: AbortController, handlers: SessionStreamHandlers) => Promise<void>
+): SessionConnection => {
+  const connection = { controller, settled: false, streamed: false } as SessionConnection
+  // 回调都转给 connection.handlers：处理方可随时替换（正文 ⇄ 跟随），连接不变
+  connection.closed = open(controller, {
+    onEvent: (event) => {
+      if (event.event === AiSessionStreamEventEnum.STREAM) {
+        connection.streamed = true
+      }
+      connection.handlers.onEvent(event)
+    },
+    onError: (error) => connection.handlers.onError(error),
+    onClose: () => connection.handlers.onClose()
+  })
+    // 失败已由 onError 处理；closed 只表示连接结束
+    .catch(() => {})
+    .finally(() => {
+      connection.settled = true
+    })
+  return connection
+}
+
+/** 子 Agent 结束：更新卡片的状态与 Token，不回读消息列表；打开着的子会话抽屉随即回读（多层子 Agent 只在抽屉里展示） */
+const applySubAgent = (data: any) => {
+  // 1. 按子会话编号找到卡片，更新状态与 Token
+  const sessionId = parseId(data?.sessionId)
+  messageList.value.forEach((item) =>
+    getSessionSubAgents(item).forEach((subAgent) => {
+      if (subAgent.sessionId === sessionId) {
+        subAgent.status = data.status
+        subAgent.totalTokens = data.totalTokens
+      }
+    })
+  )
+  // 2. 通知打开着的子会话抽屉回读
+  sessionUpdate.version.value++
+}
+
+/**
+ * 回读到的消息保留本地已结束的子 Agent 卡片：子 Agent 结束后不会再回到生成中，
+ * 发出较早、返回较晚的回读不能把已收到 subagent_done 的卡片退回生成中
+ */
+const keepFinishedSubAgents = <T extends Pick<SessionMessage, 'parts'>>(messages: T[]): T[] => {
+  // 1. 本地已结束的子 Agent 卡片，按子会话编号
+  const finished = new Map(
+    messageList.value
+      .flatMap((item) => getSessionSubAgents(item))
+      .filter(
+        (subAgent) =>
+          subAgent.status !== undefined && subAgent.status !== AiSessionMessageStatusEnum.GENERATING
+      )
+      .map((subAgent) => [subAgent.sessionId, subAgent])
+  )
+  // 2. 回读到的仍是生成中时，沿用本地的终态与 Token
+  messages.forEach((message) =>
+    getSessionSubAgents(message).forEach((subAgent) => {
+      const local = finished.get(subAgent.sessionId)
+      if (local && subAgent.status === AiSessionMessageStatusEnum.GENERATING) {
+        subAgent.status = local.status
+        subAgent.totalTokens = local.totalTokens
+      }
+    })
+  )
+  return messages
+}
+
+/**
+ * 按需跟随会话：空闲时会话里有后台子 Agent 的卡片、或打开着子会话抽屉，以最近一条助手消息续传，同一连接接着接收之后的新回复；
+ * 接收正文时由正文连接在回复结束后接着跟随，同一界面最多一条流，多个后台子 Agent 共用这一条
+ */
+const syncFollow = () => {
+  // 1. 已在跟随当前会话，或服务端已告知没有后续：保持，由服务端结束（不按卡片是否仍在运行断开，续轮占位可能还没创建）
+  const sessionId = activeSessionId.value
+  if (
+    sessionId &&
+    pageActive &&
+    followSessionId === sessionId &&
+    (followController || followIdle)
+  ) {
+    return
+  }
+  // 2. 其它会话的跟随、已失活：断开
+  stopFollow()
+  // 3. 接收中、加载中：由正文连接、加载后的续传接着跟随；没有后台子 Agent 的卡片、也没有打开子会话抽屉时不跟随
+  if (
+    !sessionId ||
+    !pageActive ||
+    streaming.value ||
+    messageLoading.value ||
+    (!messageList.value.some((item) =>
+      getSessionSubAgents(item).some((subAgent) => subAgent.background)
+    ) &&
+      sessionUpdate.viewers.value === 0)
+  ) {
+    return
+  }
+  // 4. 以最近一条助手消息为起点续传：已结束的不再追加正文（消息列表已是完整内容），服务端接着转发之后的新回复；
+  // 没有助手消息时不建连接
+  const anchor = messageList.value
+    .slice()
+    .reverse()
+    .find((item) => item.role === AiSessionMessageRoleEnum.ASSISTANT && item.id > 0)
+  if (!anchor) {
+    return
+  }
+  const connection = openConnection(new AbortController(), (controller, handlers) =>
+    SessionMessageApi.resumeSessionMessageStream(anchor.id, undefined, controller, handlers)
+  )
+  connection.handlers = createFollowHandlers(connection, sessionId)
+  followController = connection.controller
+  followSessionId = sessionId
+  followIdle = false
+}
+
+/** 回复结束：连接仍开着时交给跟随，同一连接继续接收子 Agent 结束与新的回复 */
+const followConnection = (connection: SessionConnection, sessionId: number) => {
+  // 1. 连接没建立、已结束或已中止，页面已失活、切换了会话：不跟随，由调用方按需重新建立
+  if (
+    !connection.streamed ||
+    connection.settled ||
+    connection.controller.signal.aborted ||
+    !pageActive ||
+    sessionId !== activeSessionId.value
+  ) {
+    return false
+  }
+  // 2. 断开其它的跟随连接，同一界面最多一条流
+  if (followController && followController !== connection.controller) {
+    followController.abort()
+  }
+  // 3. 换成跟随回调，记为当前的跟随
+  connection.handlers = createFollowHandlers(connection, sessionId)
+  followController = connection.controller
+  followSessionId = sessionId
+  followIdle = false
+  return true
+}
+
+/** 跟随会话的 SSE 回调 */
+const createFollowHandlers = (
+  connection: SessionConnection,
+  sessionId: number
+): SessionStreamHandlers => {
+  let rejected = false // 会话不存在、无权限等：不再重连
+  const isCurrent = () => followController === connection.controller
+  return {
+    onEvent: (event) => {
+      if (!isCurrent()) {
+        return
+      }
+      switch (event.event) {
+        // 新的回复（例如自动续轮）：同一连接交给正文接收，结束后再换回跟随。
+        // 本地已结束（起点已是完整内容）、已中断接收（续传已达上限）的：不重新接收、不清除中断，其后的事件都属于它，一并忽略
+        case AiSessionStreamEventEnum.STREAM: {
+          const messageId = parseId(event.data) as number
+          const local = messageList.value.find((item) => item.id === messageId)
+          if (
+            local &&
+            (local.status !== AiSessionMessageStatusEnum.GENERATING || local.interrupted)
+          ) {
+            break
+          }
+          adoptStream(connection, sessionId, messageId)
+          break
+        }
+        case AiSessionStreamEventEnum.SUBAGENT_DONE:
+          applySubAgent(event.data)
+          break
+        // 没有之后的回复、后台子 Agent 与可能的自动续轮：服务端随即关闭，不再重连。
+        // 最终回读一次、以数据库为准：子 Agent 结束可能晚于 idle 送达（关流竞态），也可能有没转发正文的回复；打开着的子会话抽屉回读
+        case AiSessionStreamEventEnum.IDLE:
+          followIdle = true
+          sessionUpdate.version.value++
+          refreshPending = true
+          refreshSessionMessages()
+          break
+        // 带事件编号的属于上面忽略的回复；不带的是连接本身被拒绝（校验失败、服务繁忙等）
+        case AiSessionStreamEventEnum.ERROR:
+          if (!event.id) {
+            rejected = true
+          }
+          break
+      }
+    },
+    onError: (error) => {
+      if (isCurrent()) {
+        followController = undefined
+        // 1. 没有后续、被拒绝：结束，记为没有后续，避免立即重新跟随
+        if (followIdle || rejected) {
+          followIdle = true
+        } else {
+          // 2. 意外断开（含 5xx、网络错误、单连接超时）：间隔后先回读消息列表（补上断开期间的子 Agent 结束），
+          // 再以最近一条助手消息重新跟随（回读结束时由 syncFollow 发起）
+          followSessionId = undefined
+          followRetryTimer = setTimeout(() => {
+            followRetryTimer = undefined
+            if (sessionId === activeSessionId.value && pageActive && !followController) {
+              refreshPending = true
+              refreshSessionMessages()
+            }
+          }, FOLLOW_RETRY_INTERVAL_MS)
+        }
+      }
+      throw error
+    },
+    onClose: () => {
+      // 抛出后交给 onError：idle 后的关闭不再重连，其余按意外断开处理
+      throw new Error('会话跟随已断开')
+    }
+  }
+}
+
+/** 跟随中收到新的回复（例如自动续轮）：同一连接交给正文接收，从头接收；结束后再换回跟随 */
+const adoptStream = (connection: SessionConnection, sessionId: number, messageId: number) => {
+  // 1. 跟随交给正文：只摘下，不断开连接
+  followController = undefined
+  followSessionId = undefined
+  followIdle = false
+  if (!messageId || !pageActive || sessionId !== activeSessionId.value) {
+    connection.controller.abort()
+    return
+  }
+  // 2. 上一轮还在收尾：摘下，它结束时不再复位接收状态
+  if (streamController && streamController === connection.round) {
+    streamController = undefined
+  }
+  // 3. 找到或追加这条助手消息，清掉回读到的部分内容
+  let assistantMessage = messageList.value.find((item) => item.id === messageId)
+  if (!assistantMessage) {
+    messageList.value.push({
+      id: messageId,
+      sessionId,
+      role: AiSessionMessageRoleEnum.ASSISTANT,
+      parts: [],
+      status: AiSessionMessageStatusEnum.GENERATING,
+      createTime: new Date()
+    })
+    // 取回响应式对象，保证视图更新
+    assistantMessage = messageList.value[messageList.value.length - 1]
+  }
+  Object.assign(assistantMessage, {
+    parts: [],
+    chunks: undefined,
+    webSearchPages: undefined,
+    status: AiSessionMessageStatusEnum.GENERATING,
+    errorMessage: undefined,
+    compacting: false
+  })
+  scrollToBottom(true)
+  // 4. 这一轮的中止控制器：中止时（切换会话、离开页面）断开连接
+  const controller = new AbortController()
+  controller.signal.addEventListener('abort', () => connection.controller.abort())
+  runStream(
+    assistantMessage,
+    (controller, handlers) =>
+      SessionMessageApi.resumeSessionMessageStream(messageId, undefined, controller, handlers),
+    controller,
+    connection
+  ).catch(() => {})
+}
+
+/** 断开跟随会话 */
+const stopFollow = () => {
+  followController?.abort()
+  followController = undefined
+  followSessionId = undefined
+  followIdle = false
+  if (followRetryTimer) {
+    clearTimeout(followRetryTimer)
+    followRetryTimer = undefined
+  }
+}
+
+/**
+ * 回读消息列表：刷新子 Agent 的卡片；新的回复由跟随连接转发，这里不续传。
+ * 合并同一时刻的多次更新：回读中再收到的，结束后再回读一次；加载中、接收中收到的，结束后再回读
+ */
+const refreshSessionMessages = async () => {
+  const sessionId = activeSessionId.value
+  if (refreshing || !sessionId || !pageActive || streaming.value || messageLoading.value) {
+    return
+  }
+  refreshing = true
+  refreshPending = false
+  // 回读目标：发起时的末尾消息与条数，期间有新的消息（例如很快开始、结束了下一轮）时旧的响应不再整表替换
+  const length = messageList.value.length
+  const tail = messageList.value[length - 1]
+  try {
+    const list = await SessionMessageApi.getSessionMessageMyList(sessionId).catch(() => undefined)
+    // 回读失败：等下一次更新或重连；期间切换了会话、离开了页面：丢弃，不写到当前会话上
+    if (!list || sessionId !== activeSessionId.value || !pageActive) {
+      return
+    }
+    // 期间开始接收或加载、列表已变化：丢弃，以它们的结果为准，结束后再回读一次
+    if (
+      streaming.value ||
+      messageLoading.value ||
+      messageList.value.length !== length ||
+      messageList.value[length - 1] !== tail
+    ) {
+      refreshPending = true
+      return
+    }
+    // 失败提示只在 SSE 中给出、不落库：保留本地的；已中断接收（续传已达上限）的仍在生成：保留本地消息，
+    // 库里此时只是空占位，不能清掉已收到的内容（含子任务卡片）与中断标记；到终态后照常以服务端为准
+    const locals = new Map(messageList.value.map((item) => [item.id, item]))
+    messageList.value = keepFinishedSubAgents(list).map((item) => {
+      const local = locals.get(item.id)
+      if (item.status === AiSessionMessageStatusEnum.FAILED && local?.errorMessage) {
+        return { ...item, errorMessage: local.errorMessage }
+      }
+      if (
+        item.status === AiSessionMessageStatusEnum.GENERATING &&
+        local?.interrupted &&
+        local.status === AiSessionMessageStatusEnum.GENERATING
+      ) {
+        return local
+      }
+      return item
+    })
+  } finally {
+    refreshing = false
+    // 回读期间收到的更新（含切换后新会话的）：再回读一次；放在 finally 里，丢弃结果、回读失败时同样处理
+    if (refreshPending) {
+      refreshSessionMessages()
+    } else {
+      syncFollow()
+    }
+  }
+}
+
+/** 获得最新的生成中的助手消息：服务端自动续轮的回复排在最后 */
+const findLatestGeneratingMessage = () =>
+  messageList.value
+    .slice()
+    .reverse()
+    .find(
+      (item) =>
+        item.role === AiSessionMessageRoleEnum.ASSISTANT &&
+        item.status === AiSessionMessageStatusEnum.GENERATING &&
+        item.id > 0
+    )
 
 // ==================== 来源栏 ====================
 
@@ -598,11 +1045,14 @@ const scrollToBottom = async (force = false) => {
 
 const streaming = ref(false) // 是否正在接收流
 const stopRequested = ref(false) // 是否已点击停止，等待服务端终态
+const compacting = ref(false) // 是否正在整理上下文：此时点停止，要等整理结束后才生效
 let stopSubmitted = false // 停止请求是否已提交
 let stopTimer: ReturnType<typeof setTimeout> | undefined // 停止等待的定时器
-let streamController: AbortController | undefined // SSE 中止控制器
+let streamController: AbortController | undefined // 当前这一轮的 SSE 中止控制器：一次发送或续传（含断线重连）固定用同一个，切换 Agent、会话或离开页面时中止并摘下
 let streamingMessage: AiSessionMessageItem | undefined // 当前接收的助手消息
-let streamSeq = 0 // 流序号，用于丢弃过期流的事件
+
+/** 是否仍是当前这一轮：控制器被摘下或换成新的一轮后，旧一轮的回调全部丢弃，不写到新的会话上。比较的是本页的 streamController，所以留在页面里 */
+const isCurrentStream = (controller: AbortController) => streamController === controller
 
 /** 发送预设问题 */
 const sendPresetQuestion = (question: string) => {
@@ -652,39 +1102,109 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
   if (streaming.value || !activeAgentId.value) {
     return
   }
+  // 提交回答并同步会话消息期间与普通发送互斥，避免同一会话并行生成。
+  // 待回答、未提交的提问不拦截：可以直接发送新消息，相当于跳过提问，之后它只按文本回放、不回放 tool call
+  if (answering.value) {
+    message.warning('正在提交回答，请稍候再发送')
+    return
+  }
   // 附件仍在上传时不发送，避免本轮漏带、下一轮误带
   if (!override && messageInputRef.value?.uploading) {
     message.warning('附件上传中，请稍候再发送')
     return
   }
+  // 本次发送固定用一个中止控制器，一直用到这一轮接收结束
+  const controller = new AbortController()
+  streamController = controller
+  // 会话已创建、但列表没加载到它（例如创建后列表加载失败）：先重新加载，按会话保存的模型、设置回显后再发送；
+  // 仍失败时保留输入，不再新建会话。加载期间切换了会话、Agent 时不再发送
+  if (activeSessionId.value && !activeSession.value) {
+    streaming.value = true // 防止重复发送
+    try {
+      await getSessionList()
+      await nextTick() // 等设置回显
+    } catch {
+      // 加载失败：下面按没有找到会话结束
+    } finally {
+      if (isCurrentStream(controller)) {
+        streaming.value = false
+      }
+    }
+    if (!isCurrentStream(controller)) {
+      return
+    }
+    if (!activeSession.value) {
+      streamController = undefined
+      return
+    }
+  }
+  // 本轮设置：发送时的联网（需 Agent 开启）、思考档位；新会话创建时一并保存，默认档位不保存，跟随模型默认
+  const settings = {
+    webSearch: webSearch.value && !!activeAgent.value?.webSearchEnabled,
+    reasoningLevel: reasoningLevels.value.length > 0 ? reasoningLevel.value : undefined
+  }
+  const defaultLevel =
+    settings.reasoningLevel === resolveReasoningLevel(effectiveModel.value?.reasoningConfig)
+  // 上一条回复仍在生成（例如连接中断后，停止还要等整理上下文结束才生效）：先回读终态；
+  // 仍在生成时不发送、输入的内容原样保留，并恢复接收，等它结束后由用户自己再发
+  const generatingMessage = messageList.value.find(
+    (item) =>
+      item.role === AiSessionMessageRoleEnum.ASSISTANT &&
+      item.status === AiSessionMessageStatusEnum.GENERATING &&
+      item.id > 0
+  )
+  if (generatingMessage) {
+    streaming.value = true // 防止重复发送
+    try {
+      await reconcileMessage(generatingMessage, controller)
+    } finally {
+      if (isCurrentStream(controller)) {
+        streaming.value = false
+      }
+    }
+    if (!isCurrentStream(controller)) {
+      return
+    }
+    // 它已结束时，回读可能带回服务端自动续轮、仍在生成的回复，同样等它结束
+    const latestGenerating = findLatestGeneratingMessage()
+    if (latestGenerating) {
+      message.warning('上一条回复仍在生成，请等它结束或停止后再发送')
+      resumeMessage(latestGenerating).catch(() => {})
+      return
+    }
+  }
 
   // 2. 新会话时，先创建会话
   if (!activeSessionId.value) {
-    const seq = streamSeq // 切换 Agent、会话时序号会变化
     streaming.value = true // 防止重复发送
     try {
-      const sessionId = await SessionApi.createSessionMy(activeAgentId.value)
+      // 新会话选择的模型、联网、思考档位随创建一并保存
+      const sessionId = await SessionApi.createSessionMy({
+        agentId: activeAgentId.value,
+        modelId: draftModelId.value,
+        webSearch: settings.webSearch,
+        reasoningLevel: defaultLevel ? undefined : settings.reasoningLevel
+      })
       // 创建期间切换了 Agent 或会话，不再发送
-      if (seq !== streamSeq) {
+      if (!isCurrentStream(controller)) {
         return
       }
       activeSessionId.value = sessionId
       await getSessionList()
-      // 新会话选择了模型时，保存到会话
-      if (seq === streamSeq && draftModelId.value && activeSession.value) {
-        const session = activeSession.value
-        await SessionApi.updateSessionModelMy({ id: session.id, modelId: draftModelId.value })
-        session.modelId = draftModelId.value
-      }
     } catch {
+      // 创建失败：本次发送结束。先复位接收状态再摘下控制器，摘下之后 finally 里就不再认作当前这一轮
+      if (isCurrentStream(controller)) {
+        streaming.value = false
+        streamController = undefined
+      }
       return
     } finally {
       // 已切换时，接收状态归新的 Agent、会话所有，不再复位
-      if (seq === streamSeq) {
+      if (isCurrentStream(controller)) {
         streaming.value = false
       }
     }
-    if (seq !== streamSeq) {
+    if (!isCurrentStream(controller)) {
       return
     }
   }
@@ -722,18 +1242,140 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
   scrollToBottom(true)
 
   // 4. 流式接收
-  await runStream(assistantMessage, (controller, handlers) =>
-    SessionMessageApi.sendSessionMessageStream(
-      {
+  await runStream(
+    assistantMessage,
+    (controller, handlers) =>
+      SessionMessageApi.sendSessionMessageStream(
+        {
+          sessionId,
+          content,
+          webSearch: settings.webSearch,
+          attachmentUrls: attachments,
+          reasoningLevel: settings.reasoningLevel
+        },
+        controller,
+        handlers
+      ),
+    controller
+  )
+
+  // 5. 本轮没有被受理（始终没有收到消息编号，例如被服务端拒绝、网络失败）：撤回两条临时消息，
+  // 把内容和附件还给输入框，由用户决定是否重发；不排队、不自动补发
+  const index = messageList.value.indexOf(assistantMessage)
+  if (assistantMessage.id > 0 || index < 1 || sessionId !== activeSessionId.value) {
+    return
+  }
+  const rejected = assistantMessage.status === AiSessionMessageStatusEnum.FAILED // 服务端明确拒绝
+  messageList.value.splice(index - 1, 2)
+  if (!override && !prompt.value && attachmentUrls.value.length === 0) {
+    prompt.value = content
+    attachmentUrls.value = attachments || []
+  }
+  message.error(
+    `${(rejected && assistantMessage.errorMessage) || '发送失败'}${override ? '' : '，输入的内容已保留'}`
+  )
+  // 以服务端为准重新加载消息列表：其它页面发起的、或其实已被受理的生成中回复会出现并自动续传
+  getSessionMessageList().catch(() => {})
+}
+
+/** 回答提问的参数：逐题回答或跳过；续接的模型、联网、思考档位由服务端按本轮原提问的快照还原 */
+const buildAnswerData = (
+  askMessage: AiSessionMessageItem,
+  ask: SessionMessageAsk,
+  answers: SessionMessageAskAnswer[]
+) => ({
+  messageId: askMessage.id,
+  toolCallId: ask.toolCallId,
+  answers
+})
+
+const answeringMessageIds = reactive(new Map<number, number>()) // 会话编号 → 正在提交回答的助手消息编号：各会话互不覆盖
+/** 当前会话正在提交回答的助手消息编号 */
+const answeringMessageId = computed(() =>
+  activeSessionId.value ? answeringMessageIds.get(activeSessionId.value) : undefined
+)
+/** 当前会话是否正在提交回答：与发送、重新生成互斥；切到其它会话不受影响 */
+const answering = computed(() => answeringMessageId.value !== undefined)
+
+/**
+ * 回答（或跳过）提问：普通请求登记回答 → 回读消息列表，以服务端保存的回答为准 → 复用续传接口接收续接消息的流式结果
+ *
+ * 1. 提交失败时提问保持待回答，卡片保留已填的回答，可直接重试；已保存但投递失败时，重试会重新投递同一条续接消息
+ * 2. 重复提交（上次响应丢失、另一个页面已回答或跳过）时服务端不改写，所以不用本次填写的内容展示
+ * 3. 提交期间切换了会话：不提示、不改动当前会话，切回时以服务端为准加载
+ */
+const handleAnswer = async (
+  askMessage: AiSessionMessageItem,
+  ask: SessionMessageAsk,
+  answers: SessionMessageAskAnswer[]
+) => {
+  if (streaming.value || answering.value || !activeSessionId.value) {
+    return
+  }
+  const sessionId = activeSessionId.value
+  // 提交、回读期间本会话一直互斥，直到开始接收（runStream 同步置 streaming）
+  answeringMessageIds.set(sessionId, askMessage.id)
+  let continuation: AiSessionMessageItem | undefined
+  try {
+    // 1. 提交回答
+    let continuationMessageId: number
+    try {
+      continuationMessageId = await SessionMessageApi.answerSessionMessage(
+        buildAnswerData(askMessage, ask, answers),
+        true
+      )
+    } catch (error: any) {
+      if (sessionId === activeSessionId.value) {
+        message.error(error?.message || '回答提交失败，请稍后重试')
+      }
+      return
+    }
+
+    // 2. 回读消息列表：提问以服务端保存的回答展示，续接消息以服务端状态为准
+    const list = await SessionMessageApi.getSessionMessageMyList(sessionId).catch(() => undefined)
+    // 已切换会话，或期间已有接收（例如切回会话时已自动续传）
+    if (sessionId !== activeSessionId.value || streaming.value) {
+      return
+    }
+    if (list) {
+      messageList.value = keepFinishedSubAgents(list)
+    } else {
+      // 回读失败：只记下续接消息，不用本次填写的内容（重复提交时服务端保留的是先前的回答），回答内容等会话回读时同步
+      ask.continuationMessageId = continuationMessageId
+    }
+    continuation = messageList.value.find((item) => item.id === continuationMessageId)
+    if (!continuation) {
+      messageList.value.push({
+        id: continuationMessageId,
         sessionId,
-        content,
-        webSearch: webSearch.value && !!activeAgent.value?.webSearchEnabled,
-        attachmentUrls: attachments,
-        reasoningLevel: reasoningLevels.value.length > 0 ? reasoningLevel.value : undefined
-      },
-      controller,
-      handlers
-    )
+        role: AiSessionMessageRoleEnum.ASSISTANT,
+        parts: [],
+        status: AiSessionMessageStatusEnum.GENERATING,
+        createTime: new Date()
+      })
+      // 取回响应式对象，保证视图更新
+      continuation = messageList.value[messageList.value.length - 1]
+    }
+    scrollToBottom(true)
+  } finally {
+    // 只复位本会话本次提交的标记，不影响其它会话发起的提交
+    if (answeringMessageIds.get(sessionId) === askMessage.id) {
+      answeringMessageIds.delete(sessionId)
+    }
+  }
+
+  // 3. 续接仍在生成：走续传接口，从头接收；已结束的（另一个页面已续接完）直接展示
+  if (continuation?.status !== AiSessionMessageStatusEnum.GENERATING) {
+    return
+  }
+  // 提交返回时已离开页面：不在后台打开连接，标记中断，再次激活时以消息列表为准重新加载并续传
+  if (!pageActive) {
+    continuation.interrupted = true
+    return
+  }
+  const target = continuation
+  await runStream(target, (controller, handlers) =>
+    SessionMessageApi.resumeSessionMessageStream(target.id, undefined, controller, handlers)
   )
 }
 
@@ -743,61 +1385,143 @@ const resumeMessage = async (assistantMessage: AiSessionMessageItem) => {
   assistantMessage.chunks = undefined
   assistantMessage.webSearchPages = undefined
   assistantMessage.interrupted = false
-  await runStream(assistantMessage, (controller, handlers) =>
-    SessionMessageApi.resumeSessionMessageStream(
+  assistantMessage.compacting = false
+  // 回答提问的续接消息：续传前再次提交同一回答（服务端不改写），还没开始执行（投递失败、提交后中断）时重新投递同一条；
+  // 失败不影响续传，由续传接口的任务丢失检查兜底
+  const askMessage = messageList.value.find(
+    (item) => getSessionMessageAsk(item)?.continuationMessageId === assistantMessage.id
+  )
+  const ask = askMessage ? getSessionMessageAsk(askMessage) : undefined
+  await runStream(assistantMessage, async (controller, handlers) => {
+    if (askMessage && ask?.answers?.length) {
+      await SessionMessageApi.answerSessionMessage(
+        buildAnswerData(askMessage, ask, ask.answers),
+        true
+      ).catch(() => {})
+      if (controller.signal.aborted) {
+        return
+      }
+    }
+    return await SessionMessageApi.resumeSessionMessageStream(
       assistantMessage.id,
       undefined,
       controller,
       handlers
     )
-  )
+  })
 }
 
-/** 执行流式接收，意外断线时自动续传 */
+/**
+ * 执行流式接收，意外断线时自动续传；controller 是这一轮的中止控制器，发送时沿用发送的，续传时新建。
+ * 回复到终态即结束这一轮、恢复输入；连接仍开着时交给跟随，同一连接继续接收子 Agent 结束与新的回复
+ *
+ * @param adopted 跟随中收到新的回复时，沿用的连接；为空时按 open 新建
+ */
 const runStream = async (
   assistantMessage: AiSessionMessageItem,
-  open: (controller: AbortController, handlers: SessionStreamHandlers) => Promise<void>
+  open: (controller: AbortController, handlers: SessionStreamHandlers) => Promise<void>,
+  controller = new AbortController(),
+  adopted?: SessionConnection
 ) => {
-  const seq = ++streamSeq
+  // 同一界面最多一条流：打开正文前先断开跟随会话（沿用的连接已由 adoptStream 摘下，不会断开）
+  stopFollow()
+  // 换上这一轮的控制器：上一轮还在时先中止，它的回调从此全部丢弃
+  if (!isCurrentStream(controller)) {
+    streamController?.abort()
+    streamController = controller
+  }
   resetStop()
+  compacting.value = false
   streaming.value = true
   streamingMessage = assistantMessage
   // 流状态
-  const state = {
+  const state: StreamState = {
     messageId: assistantMessage.id > 0 ? assistantMessage.id : undefined,
-    lastEventId: undefined as string | undefined,
+    lastEventId: undefined,
     finished: false
   }
-  const handlers = createStreamHandlers(assistantMessage, state, seq)
+  const handlers = createStreamHandlers(assistantMessage, state, controller)
+  // 当前的连接：沿用时同步换上正文回调，之后同一批到达的增量不会落到跟随上
+  let connection = adopted
+  if (connection) {
+    connection.handlers = handlers
+    connection.round = controller
+  }
+  // 回复到终态：结束这一轮；连接仍开着时交给跟随
+  let followed = false // 连接是否已交给跟随
+  let endRound = () => {}
+  const roundEnded = new Promise<void>((resolve) => (endRound = resolve))
+  state.onFinished = () => {
+    followed = !!connection && followConnection(connection, assistantMessage.sessionId)
+    endRound()
+  }
   let opener = open
   let attempts = 0
   let confirmed = false // 数据库是否已确认终态
+  let current = false // 结束时是否仍是当前这一轮
   try {
     while (true) {
-      const controller = new AbortController()
-      streamController = controller
-      try {
-        // 异常交给下方续传判断
-        await opener(controller, handlers)
-      } catch {}
+      // 异常已在 openConnection 中吞掉，交给下方续传判断
+      if (!connection) {
+        connection = openConnection(controller, opener)
+        connection.handlers = handlers
+        connection.round = controller
+      }
+      await Promise.race([connection.closed, roundEnded])
+      if (!state.finished) {
+        connection = undefined
+      }
       // 已切换会话或离开页面
-      if (seq !== streamSeq) {
+      if (!isCurrentStream(controller)) {
         break
       }
-      // 已收到终态，或已请求停止：不再续传
-      if (state.finished || stopRequested.value) {
+      // 已收到终态：不再续传
+      if (state.finished) {
         break
       }
-      // 无法续传，或已达上限
-      if (!state.messageId || attempts >= MAX_RESUME_ATTEMPTS) {
+      // 服务端已下发 idle、这一条却没有终态（例如续传位置已是终帧）：不当作断线续传，回读数据库终态收尾
+      if (state.idle) {
+        confirmed = await reconcileMessage(assistantMessage, controller)
+        if (
+          !confirmed &&
+          isCurrentStream(controller) &&
+          assistantMessage.status === AiSessionMessageStatusEnum.GENERATING
+        ) {
+          assistantMessage.interrupted = true
+          message.warning('连接已中断，服务端可能仍在生成，请稍后重新打开该会话查看')
+        }
+        break
+      }
+      // 已请求停止：先回读终态。已终态时结束；仍在生成时（例如停止要等整理上下文结束才生效，期间连接断开）
+      // 继续续传，等服务端终态，避免本地放开发送、服务端却还在生成
+      if (stopRequested.value) {
+        confirmed = await reconcileMessage(assistantMessage, controller)
+        if (
+          !isCurrentStream(controller) ||
+          confirmed ||
+          assistantMessage.status !== AiSessionMessageStatusEnum.GENERATING
+        ) {
+          break
+        }
+      }
+      // 没有消息编号：本轮没有被受理，由发送方撤回并保留草稿
+      if (!state.messageId) {
+        break
+      }
+      // 已达续传上限
+      if (attempts >= MAX_RESUME_ATTEMPTS) {
         assistantMessage.interrupted = true
-        message.warning('连接已中断，可稍后重新打开该会话继续查看')
+        message.warning(
+          stopRequested.value
+            ? '连接已中断，停止结果尚未确认，请稍后重新打开该会话查看'
+            : '连接已中断，可稍后重新打开该会话继续查看'
+        )
         break
       }
       attempts++
       await new Promise((resolve) => setTimeout(resolve, RESUME_DELAY_MS * attempts))
       // 等待期间被停止
-      if (seq !== streamSeq) {
+      if (!isCurrentStream(controller)) {
         break
       }
       const messageId = state.messageId
@@ -809,45 +1533,93 @@ const runStream = async (
           handlers
         )
     }
-    // 回读数据库终态，避免把连接关闭当作停止或完成
-    if (seq === streamSeq && (state.finished || stopRequested.value)) {
-      confirmed = await reconcileMessage(assistantMessage, seq)
-      if (
-        !confirmed &&
-        seq === streamSeq &&
-        assistantMessage.status === AiSessionMessageStatusEnum.GENERATING
-      ) {
-        assistantMessage.interrupted = true
-        message.warning(
-          stopRequested.value
-            ? '连接已中断，停止结果尚未确认，请稍后重新打开该会话查看'
-            : '连接已中断，服务端可能仍在生成，请稍后重新打开该会话查看'
-        )
-      }
+    // 已到终态、没有交给跟随（例如已切换会话）：断开仍开着的连接
+    if (connection && !followed) {
+      connection.controller.abort()
     }
   } finally {
-    // 仍是当前流时才复位
-    if (seq === streamSeq) {
+    // 仍是当前这一轮时才复位
+    current = isCurrentStream(controller)
+    if (current) {
       resetStop()
+      assistantMessage.compacting = false
+      compacting.value = false
       streaming.value = false
       streamController = undefined
       streamingMessage = undefined
     }
   }
-  if ((state.finished || confirmed) && seq === streamSeq) {
+  // 收到终态：输入已放开，再回读数据库终态，不阻塞下一轮发送、回答；已请求停止、断线的情况在上面的循环里回读
+  if (state.finished && !confirmed && state.messageId) {
+    finishMessage(assistantMessage)
+  }
+  // 服务端自动续轮的回复由跟随连接转发（stream 带新的助手消息编号），这里不再续传
+  if ((state.finished || confirmed) && current) {
     await scrollToBottom()
     await getSessionList()
   }
 }
 
+/**
+ * 回复收到终态后回读数据库：以数据库为准替换这一条（最终的分块、用量），补上本轮的摘要卡，避免把传输层的 error 当作生成结束。
+ * 只作用于这条消息，之后的回复由跟随连接转发；回读期间切换了会话、它又开始接收时丢弃，不覆盖新的一轮
+ */
+const finishMessage = async (assistantMessage: AiSessionMessageItem) => {
+  const list = await SessionMessageApi.getSessionMessageMyList(assistantMessage.sessionId).catch(
+    () => undefined
+  )
+  if (
+    !list ||
+    streamingMessage === assistantMessage ||
+    assistantMessage.sessionId !== activeSessionId.value ||
+    !messageList.value.includes(assistantMessage)
+  ) {
+    return
+  }
+  mergeSummaryMessages(assistantMessage, list)
+  const saved = list.find((item) => item.id === assistantMessage.id)
+  if (!saved) {
+    return
+  }
+  // 服务端仍在生成（例如传输层 error）：标记中断，由重新打开会话时续传
+  if (saved.status === AiSessionMessageStatusEnum.GENERATING) {
+    if (!assistantMessage.interrupted) {
+      Object.assign(assistantMessage, {
+        status: saved.status,
+        errorMessage: undefined,
+        interrupted: true
+      })
+      message.warning('连接已中断，服务端可能仍在生成，请稍后重新打开该会话查看')
+    }
+    return
+  }
+  // 库中已失败：保留本轮 SSE 给出的失败提示（如“上下文过长”），它不落库；已完成、已停止时清除
+  const errorMessage =
+    saved.status === AiSessionMessageStatusEnum.FAILED ? assistantMessage.errorMessage : undefined
+  Object.assign(assistantMessage, keepFinishedSubAgents([saved])[0], {
+    interrupted: false,
+    errorMessage
+  })
+}
+
+/** 一轮流式接收的状态 */
+interface StreamState {
+  messageId?: number // 助手消息编号
+  lastEventId?: string // 已收到的最后一个事件编号，用于续传
+  finished: boolean // 是否已收到终态
+  idle?: boolean // 是否未收到终态就收到 idle：服务端没有后续，连接随即关闭
+  onFinished?: () => void // 收到终态时的回调：结束这一轮
+}
+
 /** 创建 SSE 回调 */
 const createStreamHandlers = (
   assistantMessage: AiSessionMessageItem,
-  state: { messageId?: number; lastEventId?: string; finished: boolean },
-  seq: number
+  state: StreamState,
+  controller: AbortController
 ): SessionStreamHandlers => ({
   onEvent: (event) => {
-    if (seq !== streamSeq) {
+    // 已切换、已到终态（连接没有交给跟随时，之后的事件不属于这条消息）：丢弃
+    if (!isCurrentStream(controller) || state.finished) {
       return
     }
     // 记录事件编号，用于续传
@@ -861,7 +1633,7 @@ const createStreamHandlers = (
         assistantMessage.id = state.messageId
         // 消息落库前点击了停止，此时再提交
         if (stopRequested.value) {
-          submitStop(seq)
+          submitStop(controller)
         }
         break
       // 片段文本增量：按 partId 追加，没有就新建
@@ -903,24 +1675,51 @@ const createStreamHandlers = (
       case AiSessionStreamEventEnum.USAGE:
         Object.assign(assistantMessage, event.data)
         break
+      // 上下文压缩：开始时显示进度、停止不可用；结束时清除进度，摘要成功落库时把摘要卡接到本轮回复之后
+      case AiSessionStreamEventEnum.COMPACTION: {
+        const started = event.data?.status === AiSessionCompactionStatusEnum.STARTED
+        assistantMessage.compacting = started
+        compacting.value = started
+        if (!started && event.data?.summaryMessageId) {
+          appendSummaryMessage(assistantMessage, parseId(event.data.summaryMessageId) as number)
+        }
+        break
+      }
       // 终态：生成结束
       case AiSessionStreamEventEnum.DONE:
         state.finished = true
+        assistantMessage.compacting = false
+        compacting.value = false
         clearStopTimer()
-        // 已请求停止时，终态以数据库为准
-        if (
-          !stopRequested.value &&
-          assistantMessage.status === AiSessionMessageStatusEnum.GENERATING
-        ) {
-          assistantMessage.status = event.data?.status ?? AiSessionMessageStatusEnum.SUCCESS
+        // 终态随 done 同步写上（含已请求停止的「已停止」）：同一批到达的下一条回复会立即接手连接，不能等回读
+        if (assistantMessage.status === AiSessionMessageStatusEnum.GENERATING) {
+          assistantMessage.status =
+            event.data?.status ??
+            (stopRequested.value
+              ? AiSessionMessageStatusEnum.STOPPED
+              : AiSessionMessageStatusEnum.SUCCESS)
         }
+        state.onFinished?.()
         break
-      // 终态：生成失败
+      // 终态：生成失败（网关、服务暂不可用的 5xx 不下发 error，按断线走续传退避）
       case AiSessionStreamEventEnum.ERROR:
         state.finished = true
+        assistantMessage.compacting = false
+        compacting.value = false
         clearStopTimer()
         assistantMessage.status = AiSessionMessageStatusEnum.FAILED
         assistantMessage.errorMessage = event.data ? String(event.data) : undefined
+        state.onFinished?.()
+        break
+      // 没有后续（这一条没有终态时才会收到）：服务端随即关闭；由 runStream 回读收尾，之后不再跟随
+      case AiSessionStreamEventEnum.IDLE:
+        state.idle = true
+        followSessionId = assistantMessage.sessionId
+        followIdle = true
+        break
+      // 子 Agent 结束（例如本轮同步执行的）：不带事件编号，不影响续传位置；更新卡片，子会话抽屉随即回读
+      case AiSessionStreamEventEnum.SUBAGENT_DONE:
+        applySubAgent(event.data)
         break
       // 其它事件：忽略
     }
@@ -932,13 +1731,55 @@ const createStreamHandlers = (
   onClose: () => {}
 })
 
-/** 回读数据库中的助手消息：已终态时以数据库为准；仍在生成时只同步状态，保留已收到的内容 */
-const reconcileMessage = async (assistantMessage: AiSessionMessageItem, seq: number) => {
+/** 读取摘要消息并接到本轮回复之后：摘要正文不走流，从消息列表读取；已在列表中时不重复读取 */
+const appendSummaryMessage = async (
+  assistantMessage: AiSessionMessageItem,
+  summaryMessageId: number
+) => {
+  if (!summaryMessageId || messageList.value.some((item) => item.id === summaryMessageId)) {
+    return
+  }
   const list = await SessionMessageApi.getSessionMessageMyList(assistantMessage.sessionId).catch(
     () => undefined
   )
+  mergeSummaryMessages(assistantMessage, list)
+  scrollToBottom()
+}
+
+/**
+ * 把同一轮的摘要卡接到助手回复之后：摘要按真实的消息顺序，紧跟在触发它的那一轮回复之后，按摘要编号去重
+ *
+ * 只看当前会话、且该助手消息仍在列表中，不看是否仍是当前这一轮接收：同一会话很快开始下一轮时，上一轮的摘要卡也不会漏掉
+ */
+const mergeSummaryMessages = (assistantMessage: AiSessionMessageItem, list?: SessionMessage[]) => {
+  const start = list?.findIndex((item) => item.id === assistantMessage.id) ?? -1
+  let index = messageList.value.findIndex((item) => item === assistantMessage)
+  if (!list || start < 0 || index < 0 || assistantMessage.sessionId !== activeSessionId.value) {
+    return
+  }
+  for (let i = start + 1; i < list.length && isSessionSummaryMessage(list[i]); i++) {
+    const summary = list[i]
+    const existIndex = messageList.value.findIndex((item) => item.id === summary.id)
+    if (existIndex >= 0) {
+      index = Math.max(index, existIndex)
+      continue
+    }
+    messageList.value.splice(++index, 0, summary)
+  }
+}
+
+/** 回读数据库中的助手消息：已终态时以数据库为准；仍在生成时只同步状态，保留已收到的内容 */
+const reconcileMessage = async (
+  assistantMessage: AiSessionMessageItem,
+  controller: AbortController
+) => {
+  const list = await SessionMessageApi.getSessionMessageMyList(assistantMessage.sessionId).catch(
+    () => undefined
+  )
+  // 顺带补上本轮的摘要卡：finished 事件丢失时也能在终态回读时出现
+  mergeSummaryMessages(assistantMessage, list)
   const saved = list?.find((item) => item.id === assistantMessage.id)
-  if (seq !== streamSeq || !saved) {
+  if (!isCurrentStream(controller) || !saved) {
     return false
   }
   if (saved.status === AiSessionMessageStatusEnum.GENERATING) {
@@ -947,8 +1788,36 @@ const reconcileMessage = async (assistantMessage: AiSessionMessageItem, seq: num
     assistantMessage.errorMessage = undefined
     return false
   }
-  Object.assign(assistantMessage, saved, { interrupted: false, errorMessage: undefined })
+  // 库中已失败：保留本轮 SSE 给出的失败提示（如“上下文过长”），它不落库；已完成、已停止时清除
+  const errorMessage =
+    saved.status === AiSessionMessageStatusEnum.FAILED ? assistantMessage.errorMessage : undefined
+  Object.assign(assistantMessage, keepFinishedSubAgents([saved])[0], {
+    interrupted: false,
+    errorMessage
+  })
+  // 已终态：服务端自动续轮的回复可能在本轮结束前就已创建（甚至已结束），一并接上
+  mergeFollowingMessages(assistantMessage, list)
   return true
+}
+
+/** 把列表中排在助手回复之后、本地还没有的消息接到列表末尾：只看当前会话、且该助手消息仍在列表中 */
+const mergeFollowingMessages = (
+  assistantMessage: AiSessionMessageItem,
+  list?: SessionMessage[]
+) => {
+  // 1. 助手消息不在回读的列表中、已切换会话、已不在本地列表中（例如已被回读替换）：不合并
+  const start = list?.findIndex((item) => item.id === assistantMessage.id) ?? -1
+  if (
+    !list ||
+    start < 0 ||
+    assistantMessage.sessionId !== activeSessionId.value ||
+    !messageList.value.some((item) => item === assistantMessage)
+  ) {
+    return
+  }
+  // 2. 接上排在它之后、本地还没有的消息（例如自动续轮的回复、摘要），已有的保持本地对象不动
+  const ids = new Set(messageList.value.map((item) => item.id))
+  messageList.value.push(...list.slice(start + 1).filter((item) => !ids.has(item.id)))
 }
 
 /** 停止接收：切换会话、离开页面时使用，服务端继续生成 */
@@ -957,7 +1826,10 @@ const stopStream = () => {
   if (streamingMessage?.status === AiSessionMessageStatusEnum.GENERATING) {
     streamingMessage.interrupted = true
   }
-  streamSeq++
+  if (streamingMessage) {
+    streamingMessage.compacting = false
+  }
+  compacting.value = false
   resetStop()
   streamController?.abort()
   streamController = undefined
@@ -968,60 +1840,70 @@ const stopStream = () => {
 /** 停止生成：消息落库前点击时先记录，收到 stream 事件后再提交 */
 const handleStop = () => {
   const assistantMessage = streamingMessage
+  const controller = streamController
+  // 正在整理上下文时照常提交：服务端记下停止，整理结束后再停止本轮
   if (
     stopRequested.value ||
     !assistantMessage ||
+    !controller ||
     assistantMessage.status !== AiSessionMessageStatusEnum.GENERATING
   ) {
     return
   }
   stopRequested.value = true
-  const seq = streamSeq
   if (assistantMessage.id > 0) {
-    submitStop(seq)
+    submitStop(controller)
     return
   }
   stopTimer = setTimeout(() => {
     stopTimer = undefined
-    if (seq === streamSeq && stopRequested.value && !stopSubmitted) {
+    if (isCurrentStream(controller) && stopRequested.value && !stopSubmitted) {
       message.warning('消息尚未提交，停止请求等待中，请勿重复发送')
     }
   }, STOP_CONFIRM_DELAY_MS)
 }
 
 /** 提交停止请求，继续接收 SSE 直到服务端终态 */
-const submitStop = async (seq: number) => {
+const submitStop = async (controller: AbortController) => {
   const assistantMessage = streamingMessage
-  if (seq !== streamSeq || !assistantMessage || stopSubmitted) {
+  if (!isCurrentStream(controller) || !assistantMessage || stopSubmitted) {
     return
   }
   stopSubmitted = true
   clearStopTimer()
   try {
-    await SessionMessageApi.stopSessionMessageMy(assistantMessage.sessionId)
-  } catch {
-    if (seq === streamSeq && stopRequested.value) {
+    await SessionMessageApi.stopSessionMessageMy(assistantMessage.id)
+  } catch (error) {
+    if (isCurrentStream(controller) && stopRequested.value) {
       resetStop()
-      message.error('停止失败，本次生成仍在继续，请重试')
+      // 停止请求以 silent 发出，失败只在这里提示一次：服务端给出明确原因（例如正在整理上下文）时直接展示
+      message.error(
+        error instanceof SilentRequestError && error.message
+          ? error.message
+          : '停止失败，本次生成仍在继续，请重试'
+      )
     }
     return
   }
-  if (seq !== streamSeq || !stopRequested.value) {
+  if (!isCurrentStream(controller) || !stopRequested.value) {
     return
   }
   // 长时间未收到终态时，回读确认
-  stopTimer = setTimeout(() => confirmStop(assistantMessage, seq), STOP_CONFIRM_DELAY_MS)
+  stopTimer = setTimeout(() => confirmStop(assistantMessage, controller), STOP_CONFIRM_DELAY_MS)
 }
 
 /** 确认停止结果：数据库已终态时关闭连接，由 runStream 收尾 */
-const confirmStop = async (assistantMessage: AiSessionMessageItem, seq: number) => {
+const confirmStop = async (assistantMessage: AiSessionMessageItem, controller: AbortController) => {
   stopTimer = undefined
-  const confirmed = await reconcileMessage(assistantMessage, seq)
-  if (seq !== streamSeq || !stopRequested.value) {
+  const confirmed = await reconcileMessage(assistantMessage, controller)
+  if (!isCurrentStream(controller) || !stopRequested.value) {
     return
   }
   if (confirmed) {
     streamController?.abort()
+  } else if (compacting.value) {
+    // 正在整理上下文：停止要等整理结束后才生效，继续等待，不提示
+    stopTimer = setTimeout(() => confirmStop(assistantMessage, controller), STOP_CONFIRM_DELAY_MS)
   } else {
     message.warning('停止请求已提交，仍在等待服务端确认，可稍后重新打开该会话查看')
   }
@@ -1091,7 +1973,9 @@ onActivated(() => {
     (messageList.value.length === 0 || hasInterruptedMessage())
   ) {
     getSessionMessageList()
+    return
   }
+  syncFollow()
 })
 
 // ==================== 首页明确打开 ====================
@@ -1174,15 +2058,25 @@ watch(activeSessionId, (_, oldValue) => {
   }
 })
 
+/** 切换会话、接收结束、加载完成、打开或关闭子会话抽屉时：回读期间收到的更新，按需跟随会话；开始接收时断开跟随 */
+watch([activeSessionId, streaming, messageLoading, sessionUpdate.viewers], () => {
+  if (refreshPending) {
+    refreshSessionMessages()
+  }
+  syncFollow()
+})
+
 /** 切换标签页：只断开接收，不终止生成 */
 onDeactivated(() => {
   pageActive = false
+  stopFollow()
   stopStream()
 })
 
 /** 离开页面 */
 onBeforeUnmount(() => {
   pageActive = false
+  stopFollow()
   stopStream()
   removeOpenGuard()
   cachedViewKeys.delete(viewKey)

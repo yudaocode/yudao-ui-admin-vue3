@@ -1,5 +1,5 @@
 <template>
-  <Dialog title="选择要导入的模型" v-model="dialogVisible" width="640px">
+  <Dialog title="选择要导入的模型" v-model="dialogVisible" width="900px">
     <!-- 按模型标识过滤 -->
     <el-input v-model="keyword" placeholder="请输入模型标识" clearable class="!w-240px mb-10px">
       <template #prefix><Icon icon="ep:search" /></template>
@@ -30,6 +30,38 @@
         prop="model"
         min-width="200"
       />
+      <!-- 上下文窗口、输出上限按供应商返回的元数据预填，可以更正；勾选的模型两项都必须填写 -->
+      <el-table-column label="上下文窗口" align="center" width="150" :show-overflow-tooltip="false">
+        <template #default="scope">
+          <el-input-number
+            v-if="!scope.row.imported"
+            v-model="scope.row.contextTokens"
+            :min="1"
+            :precision="0"
+            :controls="false"
+            placeholder="必填"
+            class="!w-full"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="输出 Token 上限"
+        align="center"
+        width="150"
+        :show-overflow-tooltip="false"
+      >
+        <template #default="scope">
+          <el-input-number
+            v-if="!scope.row.imported"
+            v-model="scope.row.maxOutputTokens"
+            :min="1"
+            :precision="0"
+            :controls="false"
+            placeholder="必填"
+            class="!w-full"
+          />
+        </template>
+      </el-table-column>
       <el-table-column label="状态" align="center" width="110">
         <template #default="scope">
           <el-tag v-if="scope.row.imported" type="info">已导入</el-tag>
@@ -54,12 +86,13 @@
 <script setup lang="ts">
 import { isEmpty } from '@/utils/is'
 import { ModelProviderApi } from '@/api/ai1/model/provider'
-import { ModelApi, ModelVO } from '@/api/ai1/model'
 
 /** 远程模型 */
 interface RemoteModel {
   model: string // 模型标识
   imported: boolean // 是否已导入
+  contextTokens?: number // 上下文窗口，导入时必填
+  maxOutputTokens?: number // 输出 Token 上限，导入时必填
 }
 
 /** AI 远程模型导入弹窗 */
@@ -73,7 +106,7 @@ const submitLoading = ref(false) // 导入的加载中
 const providerId = ref<number>() // 模型供应商编号
 const list = ref<RemoteModel[]>([]) // 远程模型列表
 const keyword = ref('') // 搜索关键词
-const checkedModels = ref<string[]>([]) // 已勾选的模型标识
+const checkedModels = ref<RemoteModel[]>([]) // 已勾选的模型
 const tableRef = ref() // 表格 Ref
 
 /** 过滤后的列表 */
@@ -97,12 +130,11 @@ const open = async (id: number) => {
   try {
     const [models, imported] = await Promise.all([
       ModelProviderApi.getRemoteModelList(id),
-      ModelApi.getModelSimpleList() // 已启用的模型，用于标记已导入
+      ModelProviderApi.getImportedModelList(id) // 该供应商已有的模型，含已停用的，用于标记已导入
     ])
-    const importedSet = new Set(
-      imported.filter((item: ModelVO) => item.providerId === id).map((item: ModelVO) => item.model)
-    )
-    list.value = models.map((model) => ({ model, imported: importedSet.has(model) }))
+    // 与后端导入时的判重一致：两边都去掉首尾空白再比较
+    const importedSet = new Set(imported.map((model) => model.trim()))
+    list.value = models.map((item) => ({ ...item, imported: importedSet.has(item.model.trim()) }))
   } finally {
     loading.value = false
   }
@@ -111,7 +143,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 勾选变化 */
 const handleSelectionChange = (records: RemoteModel[]) => {
-  checkedModels.value = records.map((item) => item.model)
+  checkedModels.value = records
 }
 
 /** 提交导入 */
@@ -121,11 +153,20 @@ const submitImport = async () => {
     message.warning('请选择要导入的模型')
     return
   }
+  const missing = checkedModels.value.find((item) => !item.contextTokens || !item.maxOutputTokens)
+  if (missing) {
+    message.warning(`请填写模型 ${missing.model} 的上下文窗口、输出 Token 上限`)
+    return
+  }
   submitLoading.value = true
   try {
     const count = await ModelProviderApi.importModelList({
       providerId: providerId.value!,
-      models: checkedModels.value
+      models: checkedModels.value.map((item) => ({
+        model: item.model,
+        contextTokens: item.contextTokens!,
+        maxOutputTokens: item.maxOutputTokens!
+      }))
     })
     message.success(`成功导入 ${count} 个模型`)
     dialogVisible.value = false

@@ -151,7 +151,11 @@
               >
                 删除
               </el-button>
-              <PrinterLabel :bizId="scope.row.id" :bizCode="scope.row.code" bizType="ITEM" />
+              <PrinterLabel
+                :bizId="scope.row.id"
+                :bizCode="scope.row.code"
+                :bizType="BarcodeBizTypeEnum.ITEM"
+              />
             </template>
           </el-table-column>
         </el-table>
@@ -186,6 +190,7 @@ import MdItemImportForm from './MdItemImportForm.vue'
 import MdItemTypeTree from './type/components/MdItemTypeTree.vue'
 
 import { BarcodeDetail, PrinterLabel } from '@/views/mes/wm/barcode/components'
+import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesMdItem' })
 

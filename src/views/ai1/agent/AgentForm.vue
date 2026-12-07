@@ -151,45 +151,29 @@
             aria-label="启用 SKILL"
             class="flex-shrink-0"
           />
-          <el-select
+          <SkillSelect
             v-model="formData.skillIds"
             multiple
             clearable
-            filterable
             :disabled="!formData.skillEnabled"
             aria-label="关联 SKILL"
             placeholder="请选择 SKILL"
             class="min-w-0 flex-1"
-          >
-            <el-option
-              v-for="item in skillList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id!"
-            />
-          </el-select>
+          />
         </div>
       </el-form-item>
       <el-form-item label="MCP" prop="mcpIds">
         <div class="w-1/1 flex items-center gap-12px">
           <el-switch v-model="formData.mcpEnabled" aria-label="启用 MCP" class="flex-shrink-0" />
-          <el-select
+          <McpSelect
             v-model="formData.mcpIds"
             multiple
             clearable
-            filterable
             :disabled="!formData.mcpEnabled"
             aria-label="关联 MCP"
             placeholder="请选择 MCP"
             class="min-w-0 flex-1"
-          >
-            <el-option
-              v-for="item in mcpList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id!"
-            />
-          </el-select>
+          />
         </div>
       </el-form-item>
       <el-form-item label="知识库" prop="knowledgeBaseIds">
@@ -199,24 +183,43 @@
             aria-label="启用知识库"
             class="flex-shrink-0"
           />
-          <el-select
+          <KnowledgeSelect
             v-model="formData.knowledgeBaseIds"
             multiple
             clearable
-            filterable
             :disabled="!formData.knowledgeEnabled"
             aria-label="关联知识库"
             placeholder="请选择知识库"
             class="min-w-0 flex-1"
-          >
-            <el-option
-              v-for="item in knowledgeList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id!"
-            />
-          </el-select>
+          />
         </div>
+      </el-form-item>
+      <el-form-item label="子 Agent" prop="subAgentIds">
+        <div class="w-1/1 flex items-center gap-12px">
+          <el-switch
+            v-model="formData.subAgentEnabled"
+            aria-label="启用子 Agent"
+            class="flex-shrink-0"
+          />
+          <AgentSelect
+            v-model="formData.subAgentIds"
+            :admin="false"
+            multiple
+            clearable
+            :disabled="!formData.subAgentEnabled"
+            aria-label="关联子 Agent"
+            placeholder="请选择可委派任务的 Agent"
+            class="min-w-0 flex-1"
+          />
+        </div>
+      </el-form-item>
+      <el-form-item label="沙箱" prop="sandboxConfigId">
+        <SandboxConfigSelect
+          v-model="formData.sandboxConfigId"
+          clearable
+          aria-label="沙箱配置"
+          placeholder="无（不使用沙箱）"
+        />
       </el-form-item>
       <el-row>
         <el-col :span="12">
@@ -239,22 +242,18 @@
 </template>
 <script setup lang="ts">
 import { AgentApi, Agent, AgentDraft } from '@/api/ai1/agent'
-import { SkillApi } from '@/api/ai1/skill'
-import { McpApi } from '@/api/ai1/mcp'
-import { KnowledgeApi } from '@/api/ai1/knowledge'
 import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
 import ModelProviderSelect from '@/views/ai1/model/components/ModelProviderSelect.vue'
+import SkillSelect from '@/views/ai1/skill/components/SkillSelect.vue'
+import McpSelect from '@/views/ai1/mcp/components/McpSelect.vue'
+import KnowledgeSelect from '@/views/ai1/knowledge/components/KnowledgeSelect.vue'
+import AgentSelect from '@/views/ai1/agent/components/AgentSelect.vue'
+import SandboxConfigSelect from '@/views/ai1/sandbox/components/SandboxConfigSelect.vue'
 import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 
 /** AI Agent 表单：新增、修改【我的】Agent */
 defineOptions({ name: 'AiAgentForm' })
-
-interface ResourceItem {
-  id?: number
-  name: string
-  description?: string
-}
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -284,7 +283,10 @@ const createFormData = (): Partial<Agent> => ({
   knowledgeEnabled: false,
   knowledgeBaseIds: [],
   webSearchEnabled: false,
-  memoryEnabled: false
+  memoryEnabled: false,
+  subAgentEnabled: false,
+  subAgentIds: [],
+  sandboxConfigId: undefined // 默认「无」
 })
 const formData = ref<Partial<Agent>>(createFormData())
 const formRules = reactive({
@@ -310,11 +312,6 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 
-// 能力绑定的下拉数据
-const skillList = ref<ResourceItem[]>([]) // SKILL
-const mcpList = ref<ResourceItem[]>([]) // MCP
-const knowledgeList = ref<ResourceItem[]>([]) // 知识库
-
 /** 打开弹窗；draft 为智能创建生成的草稿，仅新增时回填，保存前可继续修改 */
 const open = async (type: string, id?: number, draft?: AgentDraft) => {
   dialogVisible.value = true
@@ -325,20 +322,14 @@ const open = async (type: string, id?: number, draft?: AgentDraft) => {
     formData.value = { ...formData.value, ...draft, presetQuestions: draft.presetQuestions ?? [] }
     message.success('草稿已填入表单，请检查后点击「确定」保存')
   }
-  formLoading.value = true
-  try {
-    // 获得下拉数据：当前用户可用的（本人的，或已公开且启用的）
-    ;[skillList.value, mcpList.value, knowledgeList.value] = await Promise.all([
-      SkillApi.getSkillSimpleList(),
-      McpApi.getMcpSimpleList(),
-      KnowledgeApi.getKnowledgeSimpleList()
-    ])
-    // 修改时，设置数据
-    if (id) {
+  // 修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
       formData.value = await AgentApi.getAgentMy(id)
+    } finally {
+      formLoading.value = false
     }
-  } finally {
-    formLoading.value = false
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
@@ -352,6 +343,7 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     const data = { ...formData.value } as Agent
+    data.sandboxConfigId = data.sandboxConfigId || undefined // 清空时按「无」提交
     if (formType.value === 'create') {
       await AgentApi.createAgentMy(data)
       message.success(t('common.createSuccess'))

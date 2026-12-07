@@ -7,13 +7,19 @@
       <el-table-column label="库区名称" align="center" prop="locationName" min-width="100" />
       <el-table-column label="库位名称" align="center" prop="areaName" min-width="100" />
       <el-table-column label="数量" align="center" prop="quantity" width="100" />
-      <el-table-column v-if="isStock" label="操作" align="center" width="120" fixed="right">
+      <el-table-column v-if="isStock" label="操作" align="center" width="190" fixed="right">
         <template #default="scope">
           <el-button link type="primary" @click="emit('edit-detail', scope.row.id)">
             编辑
           </el-button>
           <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
-          <!-- TODO @芋艿：【保留】标签打印 -->
+          <!-- 标签打印：按拣货的批次打印，无批次时不显示 -->
+          <PrinterLabel
+            v-if="scope.row.batchId"
+            :bizId="scope.row.batchId"
+            :bizCode="scope.row.batchCode"
+            :bizType="BarcodeBizTypeEnum.BATCH"
+          />
         </template>
       </el-table-column>
     </el-table>
@@ -22,6 +28,8 @@
 
 <script setup lang="ts">
 import { WmProductIssueDetailApi, WmProductIssueDetailVO } from '@/api/mes/wm/productissue/detail'
+import { PrinterLabel } from '@/views/mes/wm/barcode/components'
+import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'ProductIssueDetailList' })
 

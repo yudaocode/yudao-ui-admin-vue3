@@ -13,7 +13,8 @@ export interface ModelVO {
   sort: number // 排序
   status: number // 状态
   temperature?: number // 温度参数
-  maxTokens?: number // 单条回复的最大 Token 数量
+  contextTokens?: number // 上下文窗口 Token 数，对话模型必填
+  maxOutputTokens?: number // 输出 Token 上限，对话模型必填
   inputModalities?: string[] // 输入模态数组
   reasoningConfig?: ModelReasoningConfigVO // 思考配置；为空表示未配置，simple-list 不返回
 }

@@ -79,7 +79,13 @@
         />
         <el-tooltip
           v-if="streaming"
-          :content="stopRequested ? '正在停止' : '停止生成，保留已生成的内容'"
+          :content="
+            stopRequested
+              ? compacting
+                ? '正在整理上下文，整理结束后停止'
+                : '正在停止'
+              : '停止生成，保留已生成的内容'
+          "
           placement="top"
         >
           <el-button
@@ -120,6 +126,7 @@ const props = defineProps<{
   disabled?: boolean // 是否禁用：没有可用的 Agent
   streaming?: boolean // 是否正在接收：接收中展示停止按钮，不可发送
   stopRequested?: boolean // 是否已点击停止，等待服务端终态
+  compacting?: boolean // 是否正在整理上下文：仍可点停止，整理结束后才生效
   webSearchEnabled?: boolean // Agent 是否开启联网搜索
   reasoningLevels: string[] // 生效模型可选的思考档位，为空时不展示
   modelId?: number // 会话模型，为空时使用 Agent 的默认模型
