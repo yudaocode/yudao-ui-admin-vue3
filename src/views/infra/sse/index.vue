@@ -60,14 +60,7 @@
         <el-divider content-position="left">发送测试事件（HTTP 上行）</el-divider>
         <el-form label-width="84px" label-position="left">
           <el-form-item label="接收人">
-            <el-select v-model="toUserId" clearable placeholder="所有人（群发）" class="w-full">
-              <el-option
-                v-for="user in userList"
-                :key="user.id"
-                :label="user.nickname"
-                :value="user.id"
-              />
-            </el-select>
+            <UserSelect v-model="toUserId" placeholder="所有人（群发）" />
           </el-form-item>
           <el-form-item label="事件类型">
             <el-input :model-value="DEMO_EVENT" readonly />
@@ -145,8 +138,8 @@
 
 <script lang="ts" setup>
 import { getRefreshToken } from '@/utils/auth'
-import * as SseApi from '@/api/infra/sse'
-import * as UserApi from '@/api/system/user'
+import { closeSseConnection, getSseConfig, sendSseDemo } from '@/api/infra/sse'
+import UserSelect from '@/views/system/user/components/UserSelect.vue'
 
 defineOptions({ name: 'InfraSse' })
 
@@ -404,7 +397,7 @@ const disconnect = async () => {
   const id = connectionId.value
   closeSource()
   if (id) {
-    await SseApi.closeSseConnection(id, ssePath.value).catch(() => undefined)
+    await closeSseConnection(id, ssePath.value).catch(() => undefined)
   }
   append('close', '已主动关闭连接')
 }
@@ -416,22 +409,20 @@ const sending = ref(false)
 const sendDemo = async () => {
   sending.value = true
   try {
-    const eventId = await SseApi.sendSseDemo({ text: sendText.value, toUserId: toUserId.value })
+    const eventId = await sendSseDemo({ text: sendText.value, toUserId: toUserId.value })
     message.success(`发送成功，事件编号：${eventId}`)
   } finally {
     sending.value = false
   }
 }
 
-/** 初始化：读取 SSE 配置、用户列表 */
-const userList = ref<UserApi.UserSimpleRespVO[]>([])
+/** 初始化：读取 SSE 配置 */
 onMounted(async () => {
   timer = setInterval(() => (now.value = Date.now()), 1000)
-  const config = await SseApi.getSseConfig()
+  const config = await getSseConfig()
   ssePath.value = config?.ssePath || '/infra/sse'
   heartbeatInterval.value = config?.sseHeartbeatInterval || 25000
   retryInterval.value = config?.sseRetryInterval || 5000
-  userList.value = await UserApi.getSimpleUserList()
 })
 
 onUnmounted(() => {
@@ -439,7 +430,7 @@ onUnmounted(() => {
   const id = connectionId.value
   closeSource()
   if (id) {
-    SseApi.closeSseConnection(id, ssePath.value).catch(() => undefined)
+    closeSseConnection(id, ssePath.value).catch(() => undefined)
   }
 })
 </script>

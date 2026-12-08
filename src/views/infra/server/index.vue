@@ -6,7 +6,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as ConfigApi from '@/api/infra/config'
+import { getConfigValueByKey } from '@/api/infra/config'
 
 defineOptions({ name: 'InfraAdminServer' })
 
@@ -19,7 +19,7 @@ onMounted(async () => {
     // 友情提示：如果访问出现 404 问题：
     // 1）boot 参考 https://doc.iocoder.cn/server-monitor/ 解决；
     // 2）cloud 参考 https://cloud.iocoder.cn/server-monitor/ 解决
-    const data = await ConfigApi.getConfigKey('url.spring-boot-admin')
+    const data = await getConfigValueByKey('url.spring-boot-admin')
     if (data && data.length > 0) {
       src.value = data
     }

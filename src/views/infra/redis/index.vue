@@ -64,15 +64,15 @@
   </el-scrollbar>
 </template>
 <script lang="ts" setup>
-import * as RedisApi from '@/api/infra/redis'
-import { RedisMonitorInfoVO } from '@/api/infra/redis/types'
+import type { RedisMonitorRespVO } from '@/api/infra/redis'
+import { getRedisMonitorInfo } from '@/api/infra/redis'
 import type { EChartsOption } from 'echarts'
 
-const cache = ref<RedisMonitorInfoVO>()
+const cache = ref<RedisMonitorRespVO>()
 
 // 基本信息
 const readRedisInfo = async () => {
-  cache.value = await RedisApi.getCache()
+  cache.value = await getRedisMonitorInfo()
 }
 
 // 内存使用情况
@@ -220,7 +220,7 @@ const initCommandStatsChart = async () => {
   usedMemorySeries.data = []
   // 发起请求
   try {
-    const data = await RedisApi.getCache()
+    const data = await getRedisMonitorInfo()
     cache.value = data
     // 处理数据
     const commandStats = [] as any[]
@@ -238,7 +238,7 @@ const initCommandStatsChart = async () => {
 }
 const usedMemoryInstance = async () => {
   try {
-    const data = await RedisApi.getCache()
+    const data = await getRedisMonitorInfo()
     cache.value = data
     // 仪表盘详情，用于显示数据。
     const usedMemorySeries = usedmemoryEchartChika.series![0] as any

@@ -144,8 +144,14 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { isEmpty } from '@/utils/is'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { Demo01ContactApi, Demo01Contact } from '@/api/infra/demo/demo01'
-import Demo01ContactForm from './Demo01ContactForm.vue'
+import type { Demo01ContactPageReqVO, Demo01ContactRespVO } from '@/api/infra/demo/demo01'
+import {
+  deleteDemo01Contact,
+  deleteDemo01ContactList,
+  exportDemo01Contact,
+  getDemo01ContactPage
+} from '@/api/infra/demo/demo01'
+import Demo01ContactForm from './modules/form.vue'
 
 /** 示例联系人 列表 */
 defineOptions({ name: 'Demo01Contact' })
@@ -154,9 +160,9 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Demo01Contact[]>([]) // 列表的数据
+const list = ref<Demo01ContactRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
-const queryParams = reactive({
+const queryParams = reactive<Demo01ContactPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: undefined,
@@ -170,7 +176,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await Demo01ContactApi.getDemo01ContactPage(queryParams)
+    const data = await getDemo01ContactPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -202,7 +208,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await Demo01ContactApi.deleteDemo01Contact(id)
+    await deleteDemo01Contact(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -214,7 +220,7 @@ const handleDeleteBatch = async () => {
   try {
     // 删除的二次确认
     await message.delConfirm()
-    await Demo01ContactApi.deleteDemo01ContactList(checkedIds.value)
+    await deleteDemo01ContactList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     await getList()
@@ -222,7 +228,7 @@ const handleDeleteBatch = async () => {
 }
 
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (records: Demo01Contact[]) => {
+const handleRowCheckboxChange = (records: Demo01ContactRespVO[]) => {
   checkedIds.value = records.map((item) => item.id)
 }
 
@@ -233,7 +239,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await Demo01ContactApi.exportDemo01Contact(queryParams)
+    const data = await exportDemo01Contact(queryParams)
     download.excel(data, '示例联系人.xls')
   } catch {
   } finally {

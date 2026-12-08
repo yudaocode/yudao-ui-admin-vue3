@@ -6,7 +6,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as ConfigApi from '@/api/infra/config'
+import { getConfigValueByKey } from '@/api/infra/config'
 
 defineOptions({ name: 'InfraSwagger' })
 
@@ -17,7 +17,7 @@ const src = ref(import.meta.env.VITE_BASE_URL + '/doc.html') // Knife4j UI
 /** 初始化 */
 onMounted(async () => {
   try {
-    const data = await ConfigApi.getConfigKey('url.swagger')
+    const data = await getConfigValueByKey('url.swagger')
     if (data && data.length > 0) {
       src.value = data
     }

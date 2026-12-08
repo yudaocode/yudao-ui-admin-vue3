@@ -164,10 +164,18 @@
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import * as CodegenApi from '@/api/infra/codegen'
-import * as DataSourceConfigApi from '@/api/infra/dataSourceConfig'
-import ImportTable from './ImportTable.vue'
-import PreviewCode from './PreviewCode.vue'
+import type { CodegenTablePageReqVO, CodegenTableRespVO } from '@/api/infra/codegen'
+import {
+  deleteCodegenTable,
+  deleteCodegenTableList,
+  downloadCodegen,
+  getCodegenTablePage,
+  syncCodegenFromDB
+} from '@/api/infra/codegen'
+import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
+import { getDataSourceConfigList } from '@/api/infra/data-source-config'
+import ImportTable from './modules/import-table.vue'
+import PreviewCode from './modules/preview-code.vue'
 
 defineOptions({ name: 'InfraCodegen' })
 
@@ -177,8 +185,8 @@ const { push } = useRouter() // 路由跳转
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<CodegenApi.CodegenTableVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<CodegenTableRespVO[]>([]) // 列表的数据
+const queryParams = reactive<CodegenTablePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   tableName: undefined,
@@ -186,13 +194,13 @@ const queryParams = reactive({
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
-const dataSourceConfigList = ref<DataSourceConfigApi.DataSourceConfigVO[]>([]) // 数据源列表
+const dataSourceConfigList = ref<DataSourceConfigRespVO[]>([]) // 数据源列表
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await CodegenApi.getCodegenTablePage(queryParams)
+    const data = await getCodegenTablePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -225,7 +233,7 @@ const handleUpdate = (id: number) => {
 
 /** 预览操作 */
 const previewRef = ref()
-const handlePreview = (row: CodegenApi.CodegenTableVO) => {
+const handlePreview = (row: CodegenTableRespVO) => {
   previewRef.value.open(row.id)
 }
 
@@ -235,7 +243,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await CodegenApi.deleteCodegenTable(id)
+    await deleteCodegenTable(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -244,7 +252,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: CodegenApi.CodegenTableVO[]) => {
+const handleRowCheckboxChange = (rows: CodegenTableRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
@@ -253,7 +261,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await CodegenApi.deleteCodegenTableList(checkedIds.value)
+    await deleteCodegenTableList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表
@@ -262,19 +270,19 @@ const handleDeleteBatch = async () => {
 }
 
 /** 同步操作  */
-const handleSyncDB = async (row: CodegenApi.CodegenTableVO) => {
+const handleSyncDB = async (row: CodegenTableRespVO) => {
   // 基于 DB 同步
   const tableName = row.tableName
   try {
     await message.confirm('确认要强制同步' + tableName + '表结构吗?', t('common.reminder'))
-    await CodegenApi.syncCodegenFromDB(row.id)
+    await syncCodegenFromDB(row.id)
     message.success('同步成功')
   } catch {}
 }
 
 /** 生成代码操作 */
-const handleGenTable = async (row: CodegenApi.CodegenTableVO) => {
-  const res = await CodegenApi.downloadCodegen(row.id)
+const handleGenTable = async (row: CodegenTableRespVO) => {
+  const res = await downloadCodegen(row.id)
   download.zip(res, 'codegen-' + row.className + '.zip')
 }
 
@@ -282,6 +290,6 @@ const handleGenTable = async (row: CodegenApi.CodegenTableVO) => {
 onMounted(async () => {
   await getList()
   // 加载数据源列表
-  dataSourceConfigList.value = await DataSourceConfigApi.getDataSourceConfigList()
+  dataSourceConfigList.value = await getDataSourceConfigList()
 })
 </script>

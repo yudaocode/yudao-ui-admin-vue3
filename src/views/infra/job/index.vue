@@ -169,10 +169,19 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
-import JobForm from './JobForm.vue'
-import JobDetail from './JobDetail.vue'
+import JobForm from './modules/form.vue'
+import JobDetail from './modules/detail.vue'
 import download from '@/utils/download'
-import * as JobApi from '@/api/infra/job'
+import type { JobPageReqVO, JobRespVO } from '@/api/infra/job'
+import {
+  deleteJob,
+  deleteJobList,
+  exportJob,
+  getJobPage,
+  syncJob,
+  triggerJob,
+  updateJobStatus
+} from '@/api/infra/job'
 import { InfraJobStatusEnum } from '@/utils/constants'
 
 defineOptions({ name: 'InfraJob' })
@@ -183,8 +192,8 @@ const { push } = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<JobApi.JobVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<JobRespVO[]>([]) // 列表的数据
+const queryParams = reactive<JobPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: undefined,
@@ -199,7 +208,7 @@ const syncLoading = ref(false) // 同步的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await JobApi.getJobPage(queryParams)
+    const data = await getJobPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -226,7 +235,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await JobApi.exportJob(queryParams)
+    const data = await exportJob(queryParams)
     download.excel(data, '定时任务.xls')
   } catch {
   } finally {
@@ -239,7 +248,7 @@ const handleSyncJob = async () => {
   try {
     await message.confirm('确认要同步所有任务到调度器?', t('common.reminder'))
     syncLoading.value = true
-    await JobApi.syncJob()
+    await syncJob()
     message.success('同步成功')
     await getList()
   } catch {
@@ -255,7 +264,7 @@ const openForm = (type: string, id?: number) => {
 }
 
 /** 修改状态操作 */
-const handleChangeStatus = async (row: JobApi.JobVO) => {
+const handleChangeStatus = async (row: JobRespVO) => {
   try {
     // 修改状态的二次确认
     const text = row.status === InfraJobStatusEnum.STOP ? '开启' : '关闭'
@@ -265,7 +274,7 @@ const handleChangeStatus = async (row: JobApi.JobVO) => {
     )
     const status =
       row.status === InfraJobStatusEnum.STOP ? InfraJobStatusEnum.NORMAL : InfraJobStatusEnum.STOP
-    await JobApi.updateJobStatus(row.id, status)
+    await updateJobStatus(row.id, status)
     message.success(text + '成功')
     // 刷新列表
     await getList()
@@ -278,7 +287,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await JobApi.deleteJob(id)
+    await deleteJob(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -287,7 +296,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: JobApi.JobVO[]) => {
+const handleRowCheckboxChange = (rows: JobRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
@@ -296,7 +305,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await JobApi.deleteJobList(checkedIds.value)
+    await deleteJobList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表
@@ -322,12 +331,12 @@ const handleCommand = (command, row) => {
 }
 
 /** 执行一次 */
-const handleRun = async (row: JobApi.JobVO) => {
+const handleRun = async (row: JobRespVO) => {
   try {
     // 二次确认
     await message.confirm('确认要立即执行一次' + row.name + '?', t('common.reminder'))
     // 提交执行
-    await JobApi.runJob(row.id)
+    await triggerJob(row.id)
     message.success('执行成功')
     // 刷新列表
     await getList()

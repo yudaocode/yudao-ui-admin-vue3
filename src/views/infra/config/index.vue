@@ -151,8 +151,9 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import * as ConfigApi from '@/api/infra/config'
-import ConfigForm from './ConfigForm.vue'
+import type { ConfigPageReqVO, ConfigRespVO } from '@/api/infra/config'
+import { deleteConfig, deleteConfigList, exportConfig, getConfigPage } from '@/api/infra/config'
+import ConfigForm from './modules/form.vue'
 
 defineOptions({ name: 'InfraConfig' })
 
@@ -161,8 +162,8 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ConfigRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ConfigPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: undefined,
@@ -177,7 +178,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ConfigApi.getConfigPage(queryParams)
+    const data = await getConfigPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -209,7 +210,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ConfigApi.deleteConfig(id)
+    await deleteConfig(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -218,7 +219,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: ConfigApi.ConfigVO[]) => {
+const handleRowCheckboxChange = (rows: ConfigRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id!).filter(Boolean)
 }
 
@@ -227,7 +228,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await ConfigApi.deleteConfigList(checkedIds.value)
+    await deleteConfigList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表
@@ -242,7 +243,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await ConfigApi.exportConfig(queryParams)
+    const data = await exportConfig(queryParams)
     download.excel(data, '参数配置.xls')
   } catch {
   } finally {

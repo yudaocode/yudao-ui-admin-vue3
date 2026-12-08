@@ -6,7 +6,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as ConfigApi from '@/api/infra/config'
+import { getConfigValueByKey } from '@/api/infra/config'
 
 defineOptions({ name: 'InfraSkyWalking' })
 
@@ -16,7 +16,7 @@ const src = ref('http://skywalking.shop.iocoder.cn')
 /** 初始化 */
 onMounted(async () => {
   try {
-    const data = await ConfigApi.getConfigKey('url.skywalking')
+    const data = await getConfigValueByKey('url.skywalking')
     if (data && data.length > 0) {
       src.value = data
     }

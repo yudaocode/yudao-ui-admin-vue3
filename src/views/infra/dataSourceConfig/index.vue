@@ -69,8 +69,13 @@
 </template>
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as DataSourceConfigApi from '@/api/infra/dataSourceConfig'
-import DataSourceConfigForm from './DataSourceConfigForm.vue'
+import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
+import {
+  deleteDataSourceConfig,
+  deleteDataSourceConfigList,
+  getDataSourceConfigList
+} from '@/api/infra/data-source-config'
+import DataSourceConfigForm from './modules/form.vue'
 
 defineOptions({ name: 'InfraDataSourceConfig' })
 
@@ -78,13 +83,13 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref([]) // 列表的数据
+const list = ref<DataSourceConfigRespVO[]>([]) // 列表的数据
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    list.value = await DataSourceConfigApi.getDataSourceConfigList()
+    list.value = await getDataSourceConfigList()
   } finally {
     loading.value = false
   }
@@ -102,7 +107,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DataSourceConfigApi.deleteDataSourceConfig(id)
+    await deleteDataSourceConfig(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -111,7 +116,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: DataSourceConfigApi.DataSourceConfigVO[]) => {
+const handleRowCheckboxChange = (rows: DataSourceConfigRespVO[]) => {
   // 过滤掉id为 0 的主数据源
   checkedIds.value = rows.map((row) => row.id!).filter((id) => id !== 0 && Boolean(id))
 }
@@ -121,7 +126,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await DataSourceConfigApi.deleteDataSourceConfigList(checkedIds.value)
+    await deleteDataSourceConfigList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表

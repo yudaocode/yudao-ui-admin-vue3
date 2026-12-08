@@ -54,14 +54,7 @@
         <el-divider content-position="left">发送消息（WebSocket 上行）</el-divider>
         <el-form label-width="84px" label-position="left">
           <el-form-item label="接收人">
-            <el-select v-model="sendUserId" clearable placeholder="所有人（群发）" class="w-full">
-              <el-option
-                v-for="user in userList"
-                :key="user.id"
-                :label="user.nickname"
-                :value="user.id"
-              />
-            </el-select>
+            <UserSelect v-model="sendUserId" placeholder="所有人（群发）" />
           </el-form-item>
           <el-form-item label="消息类型">
             <el-input :model-value="SEND_TYPE" readonly />
@@ -148,7 +141,7 @@
 import { formatDate } from '@/utils/formatTime'
 import { useWebSocket } from '@vueuse/core'
 import { getRefreshToken } from '@/utils/auth'
-import * as UserApi from '@/api/system/user'
+import UserSelect from '@/views/system/user/components/UserSelect.vue'
 
 defineOptions({ name: 'InfraWebSocket' })
 
@@ -345,11 +338,8 @@ const handleClose = () => {
 }
 
 /** 初始化 **/
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-onMounted(async () => {
+onMounted(() => {
   timer = setInterval(() => (now.value = Date.now()), 1000)
-  // 获取用户列表
-  userList.value = await UserApi.getSimpleUserList()
 })
 
 onUnmounted(() => clearInterval(timer))

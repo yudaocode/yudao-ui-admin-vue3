@@ -1,50 +1,69 @@
 import request from '@/config/axios'
-import type { Dayjs } from 'dayjs'
 
-/** 示例联系人信息 */
-export interface Demo01Contact {
-  id: number // 编号
+/** 示例联系人分页 Request VO */
+export interface Demo01ContactPageReqVO extends PageParam {
   name?: string // 名字
   sex?: number // 性别
-  birthday?: string | Dayjs // 出生年
-  description?: string // 简介
-  avatar: string // 头像
+  createTime?: string[] // 创建时间
 }
 
-// 示例联系人 API
-export const Demo01ContactApi = {
-  // 查询示例联系人分页
-  getDemo01ContactPage: async (params: any) => {
-    return await request.get({ url: `/infra/demo01-contact/page`, params })
-  },
+/** 示例联系人新增/修改 Request VO */
+export interface Demo01ContactSaveReqVO {
+  id?: number // 编号
+  name: string // 名字
+  sex: number // 性别
+  birthday: number // 出生年
+  description: string // 简介
+  avatar?: string // 头像
+}
 
-  // 查询示例联系人详情
-  getDemo01Contact: async (id: number) => {
-    return await request.get({ url: `/infra/demo01-contact/get?id=` + id })
-  },
+/** 示例联系人 Response VO */
+export interface Demo01ContactRespVO {
+  id: number // 编号
+  name: string // 名字
+  sex: number // 性别
+  birthday: number // 出生年
+  description: string // 简介
+  avatar?: string // 头像
+  createTime: Date // 创建时间
+}
 
-  // 新增示例联系人
-  createDemo01Contact: async (data: Demo01Contact) => {
-    return await request.post({ url: `/infra/demo01-contact/create`, data })
-  },
+/** 查询示例联系人分页 */
+export const getDemo01ContactPage = async (params: Demo01ContactPageReqVO) => {
+  return await request.get<PageResult<Demo01ContactRespVO[]>>({
+    url: `/infra/demo01-contact/page`,
+    params
+  })
+}
 
-  // 修改示例联系人
-  updateDemo01Contact: async (data: Demo01Contact) => {
-    return await request.put({ url: `/infra/demo01-contact/update`, data })
-  },
+/** 查询示例联系人详情 */
+export const getDemo01Contact = async (id: number) => {
+  return await request.get<Demo01ContactRespVO>({ url: `/infra/demo01-contact/get?id=` + id })
+}
 
-  // 删除示例联系人
-  deleteDemo01Contact: async (id: number) => {
-    return await request.delete({ url: `/infra/demo01-contact/delete?id=` + id })
-  },
+/** 新增示例联系人 */
+export const createDemo01Contact = async (data: Demo01ContactSaveReqVO) => {
+  return await request.post<number>({ url: `/infra/demo01-contact/create`, data })
+}
 
-  /** 批量删除示例联系人 */
-  deleteDemo01ContactList: async (ids: number[]) => {
-    return await request.delete({ url: `/infra/demo01-contact/delete-list?ids=${ids.join(',')}` })
-  },
+/** 修改示例联系人 */
+export const updateDemo01Contact = async (data: Demo01ContactSaveReqVO) => {
+  return await request.put<boolean>({ url: `/infra/demo01-contact/update`, data })
+}
 
-  // 导出示例联系人 Excel
-  exportDemo01Contact: async (params) => {
-    return await request.download({ url: `/infra/demo01-contact/export-excel`, params })
-  }
+/** 删除示例联系人 */
+export const deleteDemo01Contact = async (id: number) => {
+  return await request.delete<boolean>({ url: `/infra/demo01-contact/delete?id=` + id })
+}
+
+/** 批量删除示例联系人 */
+export const deleteDemo01ContactList = async (ids: number[]) => {
+  return await request.delete<boolean>({
+    url: `/infra/demo01-contact/delete-list?ids=${ids.join(',')}`
+  })
+}
+
+/** 导出示例联系人 Excel */
+export const exportDemo01Contact = async (params: Demo01ContactPageReqVO) => {
+  return await request.download<Blob>({ url: `/infra/demo01-contact/export-excel`, params })
 }

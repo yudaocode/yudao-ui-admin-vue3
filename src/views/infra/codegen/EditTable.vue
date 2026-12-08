@@ -25,8 +25,15 @@
 </template>
 <script lang="ts" setup>
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { BasicInfoForm, ColumInfoForm, GenerateInfoForm } from './components'
-import * as CodegenApi from '@/api/infra/codegen'
+import type { CodegenDetailRespVO, CodegenUpdateReqVO } from '@/api/infra/codegen'
+import {
+  createEmptyCodegenTableRespVO,
+  getCodegenDetail,
+  updateCodegenTable
+} from '@/api/infra/codegen'
+import BasicInfoForm from './modules/basic-info.vue'
+import ColumInfoForm from './modules/column-info.vue'
+import GenerateInfoForm from './modules/generation-info.vue'
 
 defineOptions({ name: 'InfraCodegenEditTable' })
 
@@ -40,8 +47,8 @@ const formLoading = ref(false) // 表单的加载中：1）修改时的数据加
 const activeName = ref('colum') // Tag 激活的窗口
 const basicInfoRef = ref<ComponentRef<typeof BasicInfoForm>>()
 const generateInfoRef = ref<ComponentRef<typeof GenerateInfoForm>>()
-const formData = ref<CodegenApi.CodegenUpdateReqVO>({
-  table: CodegenApi.createEmptyCodegenTableSaveReqVO(),
+const formData = ref<CodegenDetailRespVO>({
+  table: createEmptyCodegenTableRespVO(),
   columns: []
 })
 
@@ -53,7 +60,7 @@ const getDetail = async () => {
   }
   formLoading.value = true
   try {
-    formData.value = await CodegenApi.getCodegenTable(id)
+    formData.value = await getCodegenDetail(id)
   } finally {
     formLoading.value = false
   }
@@ -67,7 +74,7 @@ const submitForm = async () => {
   await unref(generateInfoRef)?.validate()
   try {
     // 提交请求
-    await CodegenApi.updateCodegenTable(formData.value)
+    await updateCodegenTable(formData.value as CodegenUpdateReqVO)
     message.success(t('common.updateSuccess'))
     close()
   } catch {}

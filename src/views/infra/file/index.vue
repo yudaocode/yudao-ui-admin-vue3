@@ -138,8 +138,9 @@
 <script lang="ts" setup>
 import { fileSizeFormatter } from '@/utils'
 import { dateFormatter } from '@/utils/formatTime'
-import * as FileApi from '@/api/infra/file'
-import FileForm from './FileForm.vue'
+import type { FilePageReqVO, FileRespVO } from '@/api/infra/file'
+import { deleteFile, deleteFileList, getFilePage } from '@/api/infra/file'
+import FileForm from './modules/form.vue'
 import { FilePreviewDialog } from '@/components/FilePreview'
 import { useClipboard } from '@vueuse/core'
 
@@ -150,11 +151,10 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<FileRespVO[]>([]) // 列表的数据
+const queryParams = reactive<FilePageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: undefined,
   type: undefined,
   path: undefined,
   createTime: []
@@ -165,7 +165,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await FileApi.getFilePage(queryParams)
+    const data = await getFilePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -221,7 +221,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await FileApi.deleteFile(id)
+    await deleteFile(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -230,7 +230,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows) => {
+const handleRowCheckboxChange = (rows: FileRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
@@ -239,7 +239,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await FileApi.deleteFileList(checkedIds.value)
+    await deleteFileList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表

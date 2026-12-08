@@ -150,8 +150,9 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
-import * as ApiAccessLogApi from '@/api/infra/apiAccessLog'
-import ApiAccessLogDetail from './ApiAccessLogDetail.vue'
+import type { ApiAccessLogPageReqVO, ApiAccessLogRespVO } from '@/api/infra/api-access-log'
+import { exportApiAccessLog, getApiAccessLogPage } from '@/api/infra/api-access-log'
+import ApiAccessLogDetail from './modules/detail.vue'
 
 defineOptions({ name: 'InfraApiAccessLog' })
 
@@ -159,16 +160,16 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ApiAccessLogApi.ApiAccessLogVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ApiAccessLogRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ApiAccessLogPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  userId: null,
-  userType: null,
-  applicationName: null,
-  requestUrl: null,
-  duration: null,
-  resultCode: null,
+  userId: undefined,
+  userType: undefined,
+  applicationName: undefined,
+  requestUrl: undefined,
+  duration: undefined,
+  resultCode: undefined,
   beginTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -178,7 +179,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ApiAccessLogApi.getApiAccessLogPage(queryParams)
+    const data = await getApiAccessLogPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -200,7 +201,7 @@ const resetQuery = () => {
 
 /** 详情操作 */
 const detailRef = ref()
-const openDetail = (data: ApiAccessLogApi.ApiAccessLogVO) => {
+const openDetail = (data: ApiAccessLogRespVO) => {
   detailRef.value.open(data)
 }
 
@@ -211,7 +212,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await ApiAccessLogApi.exportApiAccessLog(queryParams)
+    const data = await exportApiAccessLog(queryParams)
     download.excel(data, 'API 访问日志.xls')
   } catch {
   } finally {

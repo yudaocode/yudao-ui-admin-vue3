@@ -143,8 +143,17 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { isEmpty } from '@/utils/is'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { Demo03StudentApi, Demo03Student } from '@/api/infra/demo/demo03/normal'
-import Demo03StudentForm from './Demo03StudentForm.vue'
+import type {
+  Demo03StudentNormalPageReqVO,
+  Demo03StudentNormalRespVO
+} from '@/api/infra/demo/demo03/normal'
+import {
+  deleteDemo03Student,
+  deleteDemo03StudentList,
+  exportDemo03Student,
+  getDemo03StudentPage
+} from '@/api/infra/demo/demo03/normal'
+import Demo03StudentForm from './modules/form.vue'
 
 /** 学生 列表 */
 defineOptions({ name: 'Demo03Student' })
@@ -153,9 +162,9 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Demo03Student[]>([]) // 列表的数据
+const list = ref<Demo03StudentNormalRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
-const queryParams = reactive({
+const queryParams = reactive<Demo03StudentNormalPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: undefined,
@@ -170,7 +179,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await Demo03StudentApi.getDemo03StudentPage(queryParams)
+    const data = await getDemo03StudentPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -202,7 +211,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await Demo03StudentApi.deleteDemo03Student(id)
+    await deleteDemo03Student(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -214,7 +223,7 @@ const handleDeleteBatch = async () => {
   try {
     // 删除的二次确认
     await message.delConfirm()
-    await Demo03StudentApi.deleteDemo03StudentList(checkedIds.value)
+    await deleteDemo03StudentList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     await getList()
@@ -222,7 +231,7 @@ const handleDeleteBatch = async () => {
 }
 
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (records: Demo03Student[]) => {
+const handleRowCheckboxChange = (records: Demo03StudentNormalRespVO[]) => {
   checkedIds.value = records.map((item) => item.id!)
 }
 
@@ -233,7 +242,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await Demo03StudentApi.exportDemo03Student(queryParams)
+    const data = await exportDemo03Student(queryParams)
     download.excel(data, '学生.xls')
   } catch {
   } finally {

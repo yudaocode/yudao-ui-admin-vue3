@@ -137,8 +137,15 @@
   <FileConfigForm ref="formRef" @success="getList" />
 </template>
 <script lang="ts" setup>
-import * as FileConfigApi from '@/api/infra/fileConfig'
-import FileConfigForm from './FileConfigForm.vue'
+import type { FileConfigPageReqVO, FileConfigRespVO } from '@/api/infra/file-config'
+import {
+  deleteFileConfig,
+  deleteFileConfigList,
+  getFileConfigPage,
+  testFileConfig,
+  updateFileConfigMaster
+} from '@/api/infra/file-config'
+import FileConfigForm from './modules/form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 
@@ -149,8 +156,8 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<FileConfigRespVO[]>([]) // 列表的数据
+const queryParams = reactive<FileConfigPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: undefined,
@@ -163,7 +170,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await FileConfigApi.getFileConfigPage(queryParams)
+    const data = await getFileConfigPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -195,7 +202,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await FileConfigApi.deleteFileConfig(id)
+    await deleteFileConfig(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -204,7 +211,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows) => {
+const handleRowCheckboxChange = (rows: FileConfigRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
@@ -213,7 +220,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await FileConfigApi.deleteFileConfigList(checkedIds.value)
+    await deleteFileConfigList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表
@@ -225,7 +232,7 @@ const handleDeleteBatch = async () => {
 const handleMaster = async (id) => {
   try {
     await message.confirm('是否确认修改配置编号为"' + id + '"的数据项为主配置?')
-    await FileConfigApi.updateFileConfigMaster(id)
+    await updateFileConfigMaster(id)
     message.success(t('common.updateSuccess'))
     await getList()
   } catch {}
@@ -234,7 +241,7 @@ const handleMaster = async (id) => {
 /** 测试按钮操作 */
 const handleTest = async (id) => {
   try {
-    const response = await FileConfigApi.testFileConfig(id)
+    const response = await testFileConfig(id)
     await message.confirm('是否要访问该文件？', '测试上传成功')
     window.open(response, '_blank')
   } catch {}

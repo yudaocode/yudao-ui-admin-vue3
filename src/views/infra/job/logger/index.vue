@@ -125,8 +125,10 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import download from '@/utils/download'
-import JobLogDetail from './JobLogDetail.vue'
-import * as JobLogApi from '@/api/infra/jobLog'
+import JobLogDetail from './modules/detail.vue'
+import type { JobLogPageReqVO, JobLogRespVO } from '@/api/infra/job-log'
+import { exportJobLog, getJobLogPage } from '@/api/infra/job-log'
+import { parseId } from '@/utils/id'
 
 defineOptions({ name: 'InfraJobLog' })
 
@@ -135,11 +137,11 @@ const { query } = useRoute() // 查询参数
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<JobLogRespVO[]>([]) // 列表的数据
+const queryParams = reactive<JobLogPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  jobId: query.id,
+  jobId: parseId(query.id),
   handlerName: undefined,
   beginTime: undefined,
   endTime: undefined,
@@ -152,7 +154,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await JobLogApi.getJobLogPage(queryParams)
+    const data = await getJobLogPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -185,7 +187,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await JobLogApi.exportJobLog(queryParams)
+    const data = await exportJobLog(queryParams)
     download.excel(data, '定时任务执行日志.xls')
   } catch {
   } finally {

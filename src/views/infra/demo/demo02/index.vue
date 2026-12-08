@@ -108,8 +108,13 @@
 import { dateFormatter } from '@/utils/formatTime'
 import { handleTree } from '@/utils/tree'
 import download from '@/utils/download'
-import * as Demo02CategoryApi from '@/api/infra/demo/demo02'
-import Demo02CategoryForm from './Demo02CategoryForm.vue'
+import type { Demo02CategoryListReqVO, Demo02CategoryRespVO } from '@/api/infra/demo/demo02'
+import {
+  deleteDemo02Category,
+  exportDemo02Category,
+  getDemo02CategoryList
+} from '@/api/infra/demo/demo02'
+import Demo02CategoryForm from './modules/form.vue'
 
 defineOptions({ name: 'Demo02Category' })
 
@@ -117,10 +122,10 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Demo02CategoryApi.Demo02CategoryVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  name: null,
-  parentId: null,
+const list = ref<Demo02CategoryRespVO[]>([]) // 列表的数据
+const queryParams = reactive<Demo02CategoryListReqVO>({
+  name: undefined,
+  parentId: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -130,7 +135,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await Demo02CategoryApi.getDemo02CategoryList(queryParams)
+    const data = await getDemo02CategoryList(queryParams)
     list.value = handleTree(data, 'id', 'parentId')
   } finally {
     loading.value = false
@@ -160,7 +165,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await Demo02CategoryApi.deleteDemo02Category(id)
+    await deleteDemo02Category(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -174,7 +179,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await Demo02CategoryApi.exportDemo02Category(queryParams)
+    const data = await exportDemo02Category(queryParams)
     download.excel(data, '示例分类.xls')
   } catch {
   } finally {

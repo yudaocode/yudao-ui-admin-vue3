@@ -1,53 +1,76 @@
 import request from '@/config/axios'
 
-export interface ConfigVO {
-  id: number | undefined
-  category: string
-  name: string
-  key: string
-  value: string
-  type: number
-  visible: boolean
-  remark: string
-  createTime: Date
+/** 参数配置分页 Request VO */
+export interface ConfigPageReqVO extends PageParam {
+  name?: string // 参数名称，模糊匹配
+  key?: string // 参数键名，模糊匹配
+  type?: number // 参数类型，参见 SysConfigTypeEnum 枚举
+  createTime?: string[] // 创建时间
 }
 
-// 查询参数列表
-export const getConfigPage = (params: PageParam) => {
-  return request.get({ url: '/infra/config/page', params })
+/** 参数配置创建/修改 Request VO */
+export interface ConfigSaveReqVO {
+  id?: number // 参数配置序号
+  category: string // 参数分组
+  name: string // 参数名称
+  key: string // 参数键名
+  value: string // 参数键值
+  visible: boolean // 是否可见
+  remark?: string // 备注
 }
 
-// 查询参数详情
-export const getConfig = (id: number) => {
-  return request.get({ url: '/infra/config/get?id=' + id })
+/** 参数配置信息 Response VO */
+export interface ConfigRespVO {
+  id: number // 参数配置序号
+  category: string // 参数分类
+  name: string // 参数名称
+  key: string // 参数键名
+  value: string // 参数键值
+  type: number // 参数类型，参见 SysConfigTypeEnum 枚举
+  visible: boolean // 是否可见
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
-// 根据参数键名查询参数值
-export const getConfigKey = (configKey: string) => {
-  return request.get({ url: '/infra/config/get-value-by-key?key=' + configKey })
+/** 获得参数配置分页 */
+export const getConfigPage = async (params: ConfigPageReqVO) => {
+  return await request.get<PageResult<ConfigRespVO[]>>({ url: '/infra/config/page', params })
 }
 
-// 新增参数
-export const createConfig = (data: ConfigVO) => {
-  return request.post({ url: '/infra/config/create', data })
+/** 获得参数配置 */
+export const getConfig = async (id: number) => {
+  return await request.get<ConfigRespVO>({ url: '/infra/config/get?id=' + id })
 }
 
-// 修改参数
-export const updateConfig = (data: ConfigVO) => {
-  return request.put({ url: '/infra/config/update', data })
+/** 根据参数键名查询参数值 */
+export const getConfigValueByKey = async (key: string) => {
+  return await request.get<string>({ url: '/infra/config/get-value-by-key?key=' + key })
 }
 
-// 删除参数
-export const deleteConfig = (id: number) => {
-  return request.delete({ url: '/infra/config/delete?id=' + id })
+/** 创建参数配置 */
+export const createConfig = async (data: ConfigSaveReqVO) => {
+  return await request.post<number>({ url: '/infra/config/create', data })
 }
 
-// 批量删除参数
-export const deleteConfigList = (ids: number[]) => {
-  return request.delete({ url: '/infra/config/delete-list', params: { ids: ids.join(',') } })
+/** 更新参数配置 */
+export const updateConfig = async (data: ConfigSaveReqVO) => {
+  return await request.put<boolean>({ url: '/infra/config/update', data })
 }
 
-// 导出参数
-export const exportConfig = (params) => {
-  return request.download({ url: '/infra/config/export-excel', params })
+/** 删除参数配置 */
+export const deleteConfig = async (id: number) => {
+  return await request.delete<boolean>({ url: '/infra/config/delete?id=' + id })
+}
+
+/** 批量删除参数配置 */
+export const deleteConfigList = async (ids: number[]) => {
+  return await request.delete<boolean>({
+    url: '/infra/config/delete-list',
+    params: { ids: ids.join(',') }
+  })
+}
+
+/** 导出参数配置 */
+export const exportConfig = async (params: ConfigPageReqVO) => {
+  return await request.download<Blob>({ url: '/infra/config/export-excel', params })
 }

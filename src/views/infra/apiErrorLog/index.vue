@@ -162,8 +162,13 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import * as ApiErrorLogApi from '@/api/infra/apiErrorLog'
-import ApiErrorLogDetail from './ApiErrorLogDetail.vue'
+import type { ApiErrorLogPageReqVO, ApiErrorLogRespVO } from '@/api/infra/api-error-log'
+import {
+  exportApiErrorLog,
+  getApiErrorLogPage,
+  updateApiErrorLogStatus
+} from '@/api/infra/api-error-log'
+import ApiErrorLogDetail from './modules/detail.vue'
 import { InfraApiErrorLogProcessStatusEnum } from '@/utils/constants'
 
 defineOptions({ name: 'InfraApiErrorLog' })
@@ -172,15 +177,15 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ApiErrorLogApi.ApiErrorLogVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ApiErrorLogRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ApiErrorLogPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  userId: null,
-  userType: null,
-  applicationName: null,
-  requestUrl: null,
-  processStatus: null,
+  userId: undefined,
+  userType: undefined,
+  applicationName: undefined,
+  requestUrl: undefined,
+  processStatus: undefined,
   exceptionTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -190,7 +195,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ApiErrorLogApi.getApiErrorLogPage(queryParams)
+    const data = await getApiErrorLogPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -212,7 +217,7 @@ const resetQuery = () => {
 
 /** 详情操作 */
 const detailRef = ref()
-const openDetail = (data: ApiErrorLogApi.ApiErrorLogVO) => {
+const openDetail = (data: ApiErrorLogRespVO) => {
   detailRef.value.open(data)
 }
 
@@ -223,7 +228,7 @@ const handleProcess = async (id: number, processStatus: number) => {
     const type = processStatus === InfraApiErrorLogProcessStatusEnum.DONE ? '已处理' : '已忽略'
     await message.confirm('确认标记为' + type + '?')
     // 执行操作
-    await ApiErrorLogApi.updateApiErrorLogPage(id, processStatus)
+    await updateApiErrorLogStatus(id, processStatus)
     await message.success(type)
     // 刷新列表
     await getList()
@@ -237,7 +242,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await ApiErrorLogApi.exportApiErrorLog(queryParams)
+    const data = await exportApiErrorLog(queryParams)
     download.excel(data, '异常日志.xls')
   } catch {
   } finally {
