@@ -113,8 +113,15 @@
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as WalletRechargePackageApi from '@/api/pay/wallet/rechargePackage'
-import WalletRechargePackageForm from './WalletRechargePackageForm.vue'
+import type {
+  WalletRechargePackagePageReqVO,
+  WalletRechargePackageRespVO
+} from '@/api/pay/wallet/rechargePackage'
+import {
+  deleteWalletRechargePackage,
+  getWalletRechargePackagePage
+} from '@/api/pay/wallet/rechargePackage'
+import WalletRechargePackageForm from './modules/form.vue'
 import { fenToYuan } from '@/utils'
 
 defineOptions({ name: 'WalletRechargePackage' })
@@ -124,14 +131,12 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<WalletRechargePackageRespVO[]>([]) // 列表的数据
+const queryParams = reactive<WalletRechargePackagePageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
-  payPrice: null,
-  bonusPrice: null,
-  status: null,
+  name: undefined,
+  status: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -140,7 +145,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await WalletRechargePackageApi.getWalletRechargePackagePage(queryParams)
+    const data = await getWalletRechargePackagePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -172,7 +177,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await WalletRechargePackageApi.deleteWalletRechargePackage(id)
+    await deleteWalletRechargePackage(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

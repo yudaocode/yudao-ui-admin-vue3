@@ -11,15 +11,7 @@
       label-width="100px"
     >
       <el-form-item label="应用编号" prop="appId">
-        <el-select
-          v-model="queryParams.appId"
-          placeholder="请选择应用信息"
-          clearable
-          filterable
-          class="!w-240px"
-        >
-          <el-option v-for="item in appList" :key="item.id" :label="item.name" :value="item.id" />
-        </el-select>
+        <PayAppSelect ref="appSelectRef" v-model="queryParams.appId" filterable />
       </el-form-item>
       <el-form-item label="通知类型" prop="type">
         <el-select
@@ -184,31 +176,32 @@
 </template>
 
 <script lang="ts" setup>
-import * as PayNotifyApi from '@/api/pay/notify'
-import * as PayAppApi from '@/api/pay/app'
+import type { PayNotifyTaskPageReqVO, PayNotifyTaskRespVO } from '@/api/pay/notify'
+import { getNotifyTaskPage } from '@/api/pay/notify'
+import { PayAppSelect } from '@/views/pay/app/components'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import NotifyDetail from './NotifyDetail.vue'
+import NotifyDetail from './modules/detail.vue'
 
 defineOptions({ name: 'PayNotify' })
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<PayNotifyApi.NotifyTaskVO[]>([]) // 列表的数据
-const queryParams = ref({
+const list = ref<PayNotifyTaskRespVO[]>([]) // 列表的数据
+const queryParams = ref<PayNotifyTaskPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  appId: null as number | null,
-  type: null as number | null,
-  dataId: null as string | null,
-  status: null as number | null,
-  merchantOrderId: null as string | null,
-  merchantRefundId: null as string | null,
-  merchantTransferId: null as string | null,
-  createTime: [] as string[]
+  appId: undefined,
+  type: undefined,
+  dataId: undefined,
+  status: undefined,
+  merchantOrderId: undefined,
+  merchantRefundId: undefined,
+  merchantTransferId: undefined,
+  createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
-const appList = ref<PayAppApi.AppVO[]>([]) // 支付应用列表集合
+const appSelectRef = ref<InstanceType<typeof PayAppSelect>>() // 支付应用选择框
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
@@ -220,7 +213,7 @@ const handleQuery = () => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await PayNotifyApi.getNotifyTaskPage(queryParams.value)
+    const data = await getNotifyTaskPage(queryParams.value)
     list.value = data.list
     total.value = data.total
     loading.value = false
@@ -245,6 +238,6 @@ const openDetail = (id: number) => {
 onMounted(async () => {
   await getList()
   // 获得筛选项
-  appList.value = await PayAppApi.getAppList()
+  await appSelectRef.value?.loadAppList()
 })
 </script>

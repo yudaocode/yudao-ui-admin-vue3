@@ -221,13 +221,14 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as AppApi from '@/api/pay/app'
-import AppForm from './components/AppForm.vue'
+import type { PayAppPageItemRespVO } from '@/api/pay/app'
+import { deleteApp, getAppPage, updateAppStatus } from '@/api/pay/app'
+import AppForm from './modules/app-form.vue'
 import { CommonStatusEnum, PayChannelEnum } from '@/utils/constants'
-import AlipayChannelForm from './components/channel/AlipayChannelForm.vue'
-import WeixinChannelForm from './components/channel/WeixinChannelForm.vue'
-import MockChannelForm from './components/channel/MockChannelForm.vue'
-import WalletChannelForm from './components/channel/WalletChannelForm.vue'
+import AlipayChannelForm from './modules/alipay-channel-form.vue'
+import WeixinChannelForm from './modules/weixin-channel-form.vue'
+import MockChannelForm from './modules/mock-channel-form.vue'
+import WalletChannelForm from './modules/wallet-channel-form.vue'
 
 defineOptions({ name: 'PayApp' })
 
@@ -236,7 +237,7 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<PayAppPageItemRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -270,7 +271,7 @@ const wxChannels = [
 const getList = async () => {
   loading.value = true
   try {
-    const data = await AppApi.getAppPage(queryParams)
+    const data = await getAppPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -295,7 +296,7 @@ const handleStatusChange = async (row: any) => {
   let text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
     await message.confirm('确认要"' + text + '""' + row.name + '"应用吗?')
-    await AppApi.changeAppStatus({ id: row.id, status: row.status })
+    await updateAppStatus({ id: row.id, status: row.status })
     message.success(text + '成功')
   } catch {
     row.status =
@@ -315,7 +316,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await AppApi.deleteApp(id)
+    await deleteApp(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

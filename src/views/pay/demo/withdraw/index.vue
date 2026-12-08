@@ -104,15 +104,16 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import * as DemoWithdrawApi from '@/api/pay/demo/withdraw'
-import DemoWithdrawForm from './DemoWithdrawForm.vue'
+import type { PayDemoWithdrawRespVO } from '@/api/pay/demo/withdraw'
+import { getDemoWithdrawPage, transferDemoWithdraw } from '@/api/pay/demo/withdraw'
+import DemoWithdrawForm from './modules/form.vue'
 import { DICT_TYPE } from '@/utils/dict'
 import { useMessage } from '@/hooks/web/useMessage'
 
 const message = useMessage()
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<PayDemoWithdrawRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10
@@ -123,7 +124,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DemoWithdrawApi.getDemoWithdrawPage(queryParams)
+    const data = await getDemoWithdrawPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -156,7 +157,7 @@ const handleTransfer = async (id: number) => {
     await message.confirm('确认要执行转账操作吗?')
     // 发起转账
     loading.value = true
-    const payTransferId = await DemoWithdrawApi.transferDemoWithdraw(id)
+    const payTransferId = await transferDemoWithdraw(id)
     message.success('转账提交成功，转账单号：' + payTransferId)
     // 刷新列表
     await getList()

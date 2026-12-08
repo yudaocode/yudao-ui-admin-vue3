@@ -68,14 +68,17 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
-import * as PayNotifyApi from '@/api/pay/notify'
+import type { PayNotifyTaskDetailRespVO } from '@/api/pay/notify'
+import { getNotifyTaskDetail } from '@/api/pay/notify'
 import { formatDate } from '@/utils/formatTime'
 
 defineOptions({ name: 'PayNotifyDetail' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const detailLoading = ref(false) // 表单的加载中
-const detailData = ref<PayNotifyApi.NotifyTaskVO>({ logs: [] })
+const detailData = ref<PayNotifyTaskDetailRespVO>({
+  logs: []
+} as unknown as PayNotifyTaskDetailRespVO)
 
 /** 打开弹窗 */
 const open = async (id: number) => {
@@ -83,7 +86,7 @@ const open = async (id: number) => {
   detailLoading.value = true
   dialogVisible.value = true
   try {
-    detailData.value = await PayNotifyApi.getNotifyTaskDetail(id)
+    detailData.value = await getNotifyTaskDetail(id)
   } finally {
     detailLoading.value = false
   }

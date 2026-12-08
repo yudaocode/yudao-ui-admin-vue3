@@ -1,82 +1,102 @@
 import request from '@/config/axios'
 
-export interface RefundVO {
-  id: number
-  merchantId: number
-  appId: number
-  channelId: number
-  channelCode: string
-  orderId: string
-  tradeNo: string
-  merchantOrderId: string
-  merchantRefundNo: string
-  notifyUrl: string
-  notifyStatus: number
-  status: number
-  type: number
-  payAmount: number
-  refundAmount: number
-  reason: string
-  userIp: string
-  channelOrderNo: string
-  channelRefundNo: string
-  channelErrorCode: string
-  channelErrorMsg: string
-  channelExtras: string
-  expireTime: Date
-  successTime: Date
-  notifyTime: Date
-  createTime: Date
+/** 退款订单分页 Request VO */
+export interface PayRefundPageReqVO extends PageParam {
+  appId?: number // 应用编号
+  channelCode?: string // 渠道编码
+  merchantOrderId?: string // 商户支付单号
+  merchantRefundId?: string // 商户退款单号
+  channelOrderNo?: string // 渠道支付单号
+  channelRefundNo?: string // 渠道退款单号
+  status?: number // 退款状态
+  createTime?: string[] // 创建时间
 }
 
-export interface RefundDetailVO {
-  merchantRefundId?: string
-  channelRefundNo?: string
-  merchantOrderId?: string
-  channelOrderNo?: string
-  appId?: number
-  appName?: string
-  payPrice?: number
-  refundPrice?: number
-  status?: number
-  successTime?: Date
-  createTime?: Date
-  updateTime?: Date
-  channelCode?: string
-  reason?: string
-  userIp?: string
-  notifyUrl?: string
-  channelErrorCode?: string
-  channelErrorMsg?: string
-  channelNotifyData?: string
+/** 退款订单 Excel 导出 Request VO，参数和 PayRefundPageReqVO 是一致的 */
+export interface PayRefundExportReqVO {
+  appId?: number // 应用编号
+  channelCode?: string // 渠道编码
+  merchantOrderId?: string // 商户支付单号
+  merchantRefundId?: string // 商户退款单号
+  channelOrderNo?: string // 渠道支付单号
+  channelRefundNo?: string // 渠道退款单号
+  status?: number // 退款状态
+  createTime?: string[] // 创建时间
 }
 
-// 查询列表退款订单
-export const getRefundPage = (params: any) => {
-  return request.get<PageResult<RefundDetailVO[]>>({ url: '/pay/refund/page', params })
+/** 退款订单分页查询 Response VO */
+export interface PayRefundPageItemRespVO {
+  id: number // 支付订单编号
+  no: string // 外部退款号
+  appId: number // 应用编号
+  appName: string // 应用名称
+  channelId: number // 渠道编号
+  channelCode: string // 渠道编码
+  orderId: number // 订单编号
+  merchantOrderId: string // 商户订单编号
+  merchantRefundId: string // 商户退款订单号
+  notifyUrl: string // 异步通知地址
+  status: number // 退款状态
+  payPrice: number // 支付金额
+  refundPrice: number // 退款金额,单位分
+  reason: string // 退款原因
+  userIp: string // 用户 IP
+  channelOrderNo: string // 渠道订单号
+  channelRefundNo?: string // 渠道退款单号
+  successTime?: Date // 退款成功时间
+  channelErrorCode?: string // 调用渠道的错误码
+  channelErrorMsg?: string // 调用渠道的错误提示
+  channelNotifyData?: string // 支付渠道的额外参数
+  createTime: Date // 创建时间
 }
 
-// 查询详情退款订单
-export const getRefund = (id: number) => {
-  return request.get<RefundDetailVO>({ url: '/pay/refund/get?id=' + id })
+/** 退款订单的支付订单 */
+export interface PayRefundOrderRespVO {
+  subject: string // 商品标题
 }
 
-// 新增退款订单
-export const createRefund = (data: RefundVO) => {
-  return request.post({ url: '/pay/refund/create', data })
+/** 退款订单详情 Response VO */
+export interface PayRefundDetailsRespVO {
+  id: number // 支付退款编号
+  no: string // 外部退款号
+  appId: number // 应用编号
+  appName: string // 应用名称
+  channelId: number // 渠道编号
+  channelCode: string // 渠道编码
+  orderId: number // 订单编号
+  merchantOrderId: string // 商户订单编号
+  merchantRefundId: string // 商户退款订单号
+  notifyUrl: string // 异步通知地址
+  status: number // 退款状态
+  payPrice: number // 支付金额
+  refundPrice: number // 退款金额,单位分
+  reason: string // 退款原因
+  userIp: string // 用户 IP
+  channelOrderNo: string // 渠道订单号
+  channelRefundNo?: string // 渠道退款单号
+  successTime?: Date // 退款成功时间
+  channelErrorCode?: string // 调用渠道的错误码
+  channelErrorMsg?: string // 调用渠道的错误提示
+  channelNotifyData?: string // 支付渠道的额外参数
+  order?: PayRefundOrderRespVO // 支付订单（后端详情接口当前未填充）
+  createTime?: Date // 创建时间
+  updateTime?: Date // 更新时间
 }
 
-// 修改退款订单
-export const updateRefund = (data: RefundVO) => {
-  return request.put({ url: '/pay/refund/update', data })
+/** 获得退款订单分页 */
+export const getRefundPage = async (params: PayRefundPageReqVO) => {
+  return await request.get<PageResult<PayRefundPageItemRespVO[]>>({
+    url: '/pay/refund/page',
+    params
+  })
 }
 
-// 删除退款订单
-export const deleteRefund = (id: number) => {
-  return request.delete({ url: '/pay/refund/delete?id=' + id })
+/** 获得退款订单 */
+export const getRefund = async (id: number) => {
+  return await request.get<PayRefundDetailsRespVO>({ url: '/pay/refund/get?id=' + id })
 }
 
-// 导出退款订单
-export const exportRefund = (params: any) => {
-  return request.download({ url: '/pay/refund/export-excel', params })
+/** 导出退款订单 */
+export const exportRefund = async (params: PayRefundExportReqVO) => {
+  return await request.download<Blob>({ url: '/pay/refund/export-excel', params })
 }

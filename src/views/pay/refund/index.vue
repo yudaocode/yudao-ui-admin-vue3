@@ -11,14 +11,7 @@
       label-width="120px"
     >
       <el-form-item label="应用编号" prop="appId">
-        <el-select
-          v-model="queryParams.appId"
-          clearable
-          placeholder="请选择应用信息"
-          class="!w-240px"
-        >
-          <el-option v-for="item in appList" :key="item.id" :label="item.name" :value="item.id" />
-        </el-select>
+        <PayAppSelect ref="appSelectRef" v-model="queryParams.appId" />
       </el-form-item>
       <el-form-item label="退款渠道" prop="channelCode">
         <el-select
@@ -207,9 +200,10 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as RefundApi from '@/api/pay/refund'
-import * as AppApi from '@/api/pay/app'
-import RefundDetail from './RefundDetail.vue'
+import type { PayRefundPageItemRespVO } from '@/api/pay/refund'
+import { exportRefund, getRefundPage } from '@/api/pay/refund'
+import { PayAppSelect } from '@/views/pay/app/components'
+import RefundDetail from './modules/detail.vue'
 import download from '@/utils/download'
 
 defineOptions({ name: 'PayRefund' })
@@ -218,7 +212,7 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(false) // 列表遮罩层
 const total = ref(0) // 列表的总页数
-const list = ref<RefundApi.RefundDetailVO[]>([]) // 列表的数据
+const list = ref<PayRefundPageItemRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -236,8 +230,8 @@ const queryParams = reactive({
   successTime: [] as string[]
 })
 const queryFormRef = ref() // 搜索的表单
+const appSelectRef = ref<InstanceType<typeof PayAppSelect>>() // 支付应用选择框
 const exportLoading = ref(false) // 导出等待
-const appList = ref<AppApi.AppVO[]>([]) // 支付应用列表集合
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
@@ -249,7 +243,7 @@ const handleQuery = () => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await RefundApi.getRefundPage(queryParams)
+    const data = await getRefundPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -270,7 +264,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await RefundApi.exportRefund(queryParams)
+    const data = await exportRefund(queryParams)
     download.excel(data, '支付订单.xls')
   } catch {
   } finally {
@@ -287,7 +281,8 @@ const openDetail = (id: number) => {
 /** 初始化 **/
 onMounted(async () => {
   await getList()
-  appList.value = await AppApi.getAppList()
+  // 获得筛选项
+  await appSelectRef.value?.loadAppList()
 })
 </script>
 <style>

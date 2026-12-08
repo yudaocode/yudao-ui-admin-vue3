@@ -118,7 +118,8 @@
 import { parseId } from '@/utils/id'
 
 import { Qrcode } from '@/components/Qrcode'
-import * as PayOrderApi from '@/api/pay/order'
+import type { PayOrderRespVO, PayOrderSubmitReqVO } from '@/api/pay/order'
+import { getOrder, submitOrder } from '@/api/pay/order'
 import { PayChannelEnum, PayDisplayModeEnum, PayOrderStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/formatTime'
 import { useTagsViewStore } from '@/store/modules/tagsView'
@@ -147,7 +148,7 @@ const { delView } = useTagsViewStore() // 视图操作
 const id = ref<number>() // 支付单号
 const returnUrl = ref<string | undefined>(undefined) // 支付完的回调地址
 const loading = ref(false) // 支付信息的 loading
-const payOrder = ref<PayOrderApi.OrderVO>({} as PayOrderApi.OrderVO) // 支付信息
+const payOrder = ref<PayOrderRespVO>({} as PayOrderRespVO) // 支付信息
 const channelsAlipay = [
   {
     name: '支付宝 PC 网站支付',
@@ -239,7 +240,7 @@ const getDetail = async () => {
     goReturnUrl('cancel')
     return
   }
-  const data = await PayOrderApi.getOrder(id.value, true)
+  const data = await getOrder(id.value, true)
   // 1.2 无法查询到支付信息
   if (!data) {
     message.error('支付订单不存在，请检查！')
@@ -305,7 +306,7 @@ const submit0 = async (channelCode) => {
       returnUrl: location.href, // 支付成功后，支付渠道跳转回当前页；再由当前页，跳转回 {@link returnUrl} 对应的地址
       ...buildSubmitParam(channelCode)
     }
-    const data = await PayOrderApi.submitOrder(formData)
+    const data = await submitOrder(formData as PayOrderSubmitReqVO)
     // 直接返回已支付的情况，例如说扫码支付
     if (data.status === PayOrderStatusEnum.SUCCESS.status) {
       clearQueryInterval()
@@ -395,7 +396,7 @@ const createQueryInterval = () => {
     if (!id.value) {
       return
     }
-    const data = await PayOrderApi.getOrder(id.value)
+    const data = await getOrder(id.value)
     // 已支付
     if (data.status === PayOrderStatusEnum.SUCCESS.status) {
       clearQueryInterval()

@@ -7,7 +7,7 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import WalletTransactionList from '../transaction/WalletTransactionList.vue'
+import WalletTransactionList from './transaction-list.vue'
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const walletId = ref(0)

@@ -35,7 +35,12 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import * as WalletRechargePackageApi from '@/api/pay/wallet/rechargePackage'
+import type { WalletRechargePackageUpdateReqVO } from '@/api/pay/wallet/rechargePackage'
+import {
+  createWalletRechargePackage,
+  getWalletRechargePackage,
+  updateWalletRechargePackage
+} from '@/api/pay/wallet/rechargePackage'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { fenToYuan, yuanToFen } from '@/utils'
 const { t } = useI18n() // 国际化
@@ -70,7 +75,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await WalletRechargePackageApi.getWalletRechargePackage(id)
+      formData.value = await getWalletRechargePackage(id)
       formData.value.payPrice = Number(fenToYuan(formData.value.payPrice!))
       formData.value.bonusPrice = Number(fenToYuan(formData.value.bonusPrice!))
     } finally {
@@ -94,12 +99,12 @@ const submitForm = async () => {
       ...formData.value,
       payPrice: yuanToFen(formData.value.payPrice!),
       bonusPrice: yuanToFen(formData.value.bonusPrice!)
-    } as WalletRechargePackageApi.WalletRechargePackageVO
+    } as WalletRechargePackageUpdateReqVO
     if (formType.value === 'create') {
-      await WalletRechargePackageApi.createWalletRechargePackage(data)
+      await createWalletRechargePackage(data)
       message.success(t('common.createSuccess'))
     } else {
-      await WalletRechargePackageApi.updateWalletRechargePackage(data)
+      await updateWalletRechargePackage(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

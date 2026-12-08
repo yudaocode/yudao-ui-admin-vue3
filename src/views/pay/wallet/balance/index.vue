@@ -102,19 +102,20 @@
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { fenToYuan } from '@/utils'
-import * as WalletApi from '@/api/pay/wallet/balance'
-import WalletForm from './WalletForm.vue'
+import type { PayWalletPageReqVO, PayWalletRespVO } from '@/api/pay/wallet/balance'
+import { getWalletPage } from '@/api/pay/wallet/balance'
+import WalletForm from './modules/detail.vue'
 
 defineOptions({ name: 'WalletBalance' })
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<PayWalletRespVO[]>([]) // 列表的数据
+const queryParams = reactive<PayWalletPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  userId: null,
-  userType: null,
+  userId: undefined,
+  userType: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -123,7 +124,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await WalletApi.getWalletPage(queryParams)
+    const data = await getWalletPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

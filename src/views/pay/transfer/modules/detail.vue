@@ -65,14 +65,15 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
-import * as TransferApi from '@/api/pay/transfer'
+import type { PayTransferRespVO } from '@/api/pay/transfer'
+import { getTransfer } from '@/api/pay/transfer'
 import { formatDate } from '@/utils/formatTime'
 
 defineOptions({ name: 'PayTransferDetail' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const detailLoading = ref(false) // 表单的加载中
-const detailData = ref<TransferApi.TransferVO>({})
+const detailData = ref<PayTransferRespVO>({} as PayTransferRespVO)
 
 /** 打开弹窗 */
 const open = async (id: number) => {
@@ -80,7 +81,7 @@ const open = async (id: number) => {
   detailLoading.value = true
   dialogVisible.value = true
   try {
-    detailData.value = await TransferApi.getTransfer(id)
+    detailData.value = await getTransfer(id)
   } finally {
     detailLoading.value = false
   }

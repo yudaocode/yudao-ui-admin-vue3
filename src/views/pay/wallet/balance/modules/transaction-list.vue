@@ -30,8 +30,12 @@
 
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as WalletTransactionApi from '@/api/pay/wallet/transaction'
-import * as WalletApi from '@/api/pay/wallet/balance'
+import type {
+  PayWalletTransactionPageReqVO,
+  PayWalletTransactionRespVO
+} from '@/api/pay/wallet/transaction'
+import { getWalletTransactionPage } from '@/api/pay/wallet/transaction'
+import { getWallet } from '@/api/pay/wallet/balance'
 import { fenToYuan } from '@/utils'
 
 defineOptions({ name: 'WalletTransactionList' })
@@ -48,23 +52,23 @@ const props = defineProps({
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const queryParams = reactive({
+const queryParams = reactive<PayWalletTransactionPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  walletId: null
+  walletId: undefined
 })
-const list = ref([]) // 列表的数据
+const list = ref<PayWalletTransactionRespVO[]>([]) // 列表的数据
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
     if (props.userId) {
-      const wallet = await WalletApi.getWallet({ userId: props.userId })
+      const wallet = await getWallet({ userId: props.userId })
       queryParams.walletId = wallet.id as any
     } else {
       queryParams.walletId = props.walletId as any
     }
-    const data = await WalletTransactionApi.getWalletTransactionPage(queryParams)
+    const data = await getWalletTransactionPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

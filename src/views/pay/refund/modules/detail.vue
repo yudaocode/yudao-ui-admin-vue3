@@ -80,13 +80,14 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
-import * as RefundApi from '@/api/pay/refund'
+import type { PayRefundDetailsRespVO } from '@/api/pay/refund'
+import { getRefund } from '@/api/pay/refund'
 
 defineOptions({ name: 'PayRefundDetail' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const detailLoading = ref(false) // 表单的加载中
-const refundDetail = ref<RefundApi.RefundDetailVO>({})
+const refundDetail = ref<PayRefundDetailsRespVO>({} as PayRefundDetailsRespVO)
 
 /** 打开弹窗 */
 const open = async (id: number) => {
@@ -94,7 +95,7 @@ const open = async (id: number) => {
   detailLoading.value = true
   dialogVisible.value = true
   try {
-    refundDetail.value = await RefundApi.getRefund(id)
+    refundDetail.value = await getRefund(id)
   } finally {
     detailLoading.value = false
   }

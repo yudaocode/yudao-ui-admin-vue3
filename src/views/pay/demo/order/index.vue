@@ -110,7 +110,8 @@
   </Dialog>
 </template>
 <script lang="ts" setup name="PayDemoOrder">
-import * as PayDemoApi from '@/api/pay/demo/order'
+import type { PayDemoOrderRespVO } from '@/api/pay/demo/order'
+import { createDemoOrder, getDemoOrderPage, refundDemoOrder } from '@/api/pay/demo/order'
 import { dateFormatter, formatDate } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 
@@ -120,7 +121,7 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<PayDemoOrderRespVO[]>([]) // 列表的数据
 // 查询条件
 const queryParams = reactive({
   pageNo: 1,
@@ -133,7 +134,7 @@ const formRef = ref()
 const getList = async () => {
   loading.value = true
   try {
-    const data = await PayDemoApi.getDemoOrderPage(queryParams)
+    const data = await getDemoOrderPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -157,7 +158,7 @@ const handleRefund = async (row: any) => {
   const id = row.id
   try {
     await message.confirm('是否确认退款编号为"' + id + '"的示例订单?')
-    await PayDemoApi.refundDemoOrder(id)
+    await refundDemoOrder(id)
     await getList()
     message.success('发起退款成功！')
   } catch {}
@@ -224,7 +225,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    await PayDemoApi.createDemoOrder(formData.value)
+    await createDemoOrder(formData.value)
     message.success(t('common.createSuccess'))
     dialogVisible.value = false
   } finally {

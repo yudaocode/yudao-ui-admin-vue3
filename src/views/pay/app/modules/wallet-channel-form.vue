@@ -33,9 +33,10 @@
 <script lang="ts" setup>
 import { CommonStatusEnum } from '@/utils/constants'
 import { DICT_TYPE, getDictOptions } from '@/utils/dict'
-import * as ChannelApi from '@/api/pay/channel'
+import type { PayChannelRespVO } from '@/api/pay/channel'
+import { createChannel, getChannel, updateChannel } from '@/api/pay/channel'
 
-defineOptions({ name: 'MockChannelForm' })
+defineOptions({ name: 'WalletChannelForm' })
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -50,7 +51,7 @@ const formData = ref<any>({
   feeRate: 0,
   remark: '',
   config: {
-    name: 'mock-conf'
+    name: 'wallet-conf'
   }
 })
 const formRules = {
@@ -65,7 +66,7 @@ const open = async (appId, code) => {
   resetForm(appId, code)
   // 加载数据
   try {
-    const data = await ChannelApi.getChannel(appId, code)
+    const data = await getChannel(appId, code)
 
     if (data && data.id) {
       formData.value = data
@@ -88,13 +89,13 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = { ...formData.value } as unknown as ChannelApi.ChannelVO
+    const data = { ...formData.value } as unknown as PayChannelRespVO
     data.config = JSON.stringify(formData.value.config)
     if (!data.id) {
-      await ChannelApi.createChannel(data)
+      await createChannel(data)
       message.success(t('common.createSuccess'))
     } else {
-      await ChannelApi.updateChannel(data)
+      await updateChannel(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -114,7 +115,7 @@ const resetForm = (appId, code) => {
     remark: '',
     feeRate: 0,
     config: {
-      name: 'mock-conf'
+      name: 'wallet-conf'
     }
   }
   formRef.value?.resetFields()

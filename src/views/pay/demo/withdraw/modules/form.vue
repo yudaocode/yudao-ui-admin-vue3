@@ -41,7 +41,8 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import * as DemoWithdrawApi from '@/api/pay/demo/withdraw/index'
+import type { PayDemoWithdrawCreateReqVO } from '@/api/pay/demo/withdraw'
+import { createDemoWithdraw } from '@/api/pay/demo/withdraw'
 import { yuanToFen } from '@/utils'
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -50,7 +51,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<DemoWithdrawApi.PayDemoWithdrawVO>({
+const formData = ref<PayDemoWithdrawCreateReqVO>({
   subject: '',
   price: 0,
   type: 1,
@@ -92,7 +93,7 @@ const submitForm = async () => {
     const data = { ...formData.value }
     data.price = yuanToFen(data.price)
     if (formType.value === 'create') {
-      await DemoWithdrawApi.createDemoWithdraw(data)
+      await createDemoWithdraw(data)
       message.success(t('common.createSuccess'))
     }
     dialogVisible.value = false

@@ -186,9 +186,10 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import * as TransferApi from '@/api/pay/transfer'
+import type { PayTransferPageReqVO, PayTransferRespVO } from '@/api/pay/transfer'
+import { exportTransfer, getTransferPage } from '@/api/pay/transfer'
 import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import TransferDetail from './TransferDetail.vue'
+import TransferDetail from './modules/detail.vue'
 import download from '@/utils/download'
 
 defineOptions({ name: 'PayTransfer' })
@@ -197,22 +198,18 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<TransferApi.TransferVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<PayTransferRespVO[]>([]) // 列表的数据
+const queryParams = reactive<PayTransferPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  no: null as string | null,
-  appId: null as number | null,
-  channelId: null as number | null,
-  channelCode: null as string | null,
-  merchantOrderId: null as string | null,
-  status: null as number | null,
-  successTime: [] as string[],
-  price: null as number | null,
-  subject: null as string | null,
-  userName: null as string | null,
-  userAccount: null as string | null,
-  channelTransferNo: null as string | null,
+  no: undefined,
+  appId: undefined,
+  channelCode: undefined,
+  merchantOrderId: undefined,
+  status: undefined,
+  userName: undefined,
+  userAccount: undefined,
+  channelTransferNo: undefined,
   createTime: [] as string[]
 })
 const queryFormRef = ref() // 搜索的表单
@@ -222,7 +219,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await TransferApi.getTransferPage(queryParams)
+    const data = await getTransferPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -249,7 +246,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await TransferApi.exportTransfer(queryParams)
+    const data = await exportTransfer(queryParams)
     download.excel(data, '转账单.xls')
   } catch {
   } finally {

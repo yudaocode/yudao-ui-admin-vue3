@@ -1,30 +1,43 @@
 import request from '@/config/axios'
 
-export interface PayDemoWithdrawVO {
-  id?: number
-  subject: string
-  price: number
-  userName: string
-  userAccount: string
-  type: number
-  status?: number
-  payTransferId?: number
-  transferChannelCode?: string
-  transferTime?: Date
-  transferErrorMsg?: string
+/** 示例提现单创建 Request VO */
+export interface PayDemoWithdrawCreateReqVO {
+  subject: string // 提现标题
+  price: number // 提现金额，单位：分
+  userAccount: string // 收款人账号
+  userName?: string // 收款人姓名
+  type: number // 提现方式
 }
 
-// 查询示例提现单列表
-export const getDemoWithdrawPage = (params: PageParam) => {
-  return request.get({ url: '/pay/demo-withdraw/page', params })
+/** 示例提现单 Response VO */
+export interface PayDemoWithdrawRespVO {
+  id: number // 转账单编号
+  subject: string // 提现标题
+  price: number // 提现金额，单位：分
+  userName?: string // 收款人姓名
+  userAccount?: string // 收款人账号
+  type: number // 提现类型
+  status: number // 提现状态
+  payTransferId?: number // 转账单编号
+  transferChannelCode?: string // 转账渠道
+  transferTime?: Date // 转账成功时间
+  transferErrorMsg?: string // 转账失败原因
 }
 
-// 创建示例提现单
-export const createDemoWithdraw = (data: PayDemoWithdrawVO) => {
-  return request.post({ url: '/pay/demo-withdraw/create', data })
+/** 获得示例提现单分页 */
+export const getDemoWithdrawPage = async (params: PageParam) => {
+  return await request.get<PageResult<PayDemoWithdrawRespVO[]>>({
+    url: '/pay/demo-withdraw/page',
+    params
+  })
 }
 
-// 发起提现单转账
-export const transferDemoWithdraw = (id: number) => {
-  return request.post({ url: '/pay/demo-withdraw/transfer', params: { id } })
+/** 创建示例提现单 */
+export const createDemoWithdraw = async (data: PayDemoWithdrawCreateReqVO) => {
+  return await request.post<number>({ url: '/pay/demo-withdraw/create', data })
+}
+
+/** 提现单转账 */
+export const transferDemoWithdraw = async (id: number) => {
+  return await request.post<number>({ url: '/pay/demo-withdraw/transfer', params: { id } })
 }

@@ -82,16 +82,17 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
-import * as OrderApi from '@/api/pay/order'
+import type { PayOrderDetailsRespVO, PayOrderExtensionRespVO } from '@/api/pay/order'
+import { getOrderDetail } from '@/api/pay/order'
 import { formatDate } from '@/utils/formatTime'
 
 defineOptions({ name: 'PayOrderDetail' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const detailLoading = ref(false) // 表单的加载中
-const detailData = ref<OrderApi.OrderDetailVO>({
+const detailData = ref<PayOrderDetailsRespVO>({
   extension: {}
-})
+} as PayOrderDetailsRespVO)
 
 /** 打开弹窗 */
 const open = async (id: number) => {
@@ -99,9 +100,9 @@ const open = async (id: number) => {
   detailLoading.value = true
   dialogVisible.value = true
   try {
-    detailData.value = await OrderApi.getOrderDetail(id)
+    detailData.value = await getOrderDetail(id)
     if (!detailData.value.extension) {
-      detailData.value.extension = {}
+      detailData.value.extension = {} as PayOrderExtensionRespVO
     }
   } finally {
     detailLoading.value = false

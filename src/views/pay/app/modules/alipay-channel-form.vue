@@ -190,7 +190,8 @@
 <script lang="ts" setup>
 import { CommonStatusEnum } from '@/utils/constants'
 import { DICT_TYPE, getDictOptions } from '@/utils/dict'
-import * as ChannelApi from '@/api/pay/channel'
+import type { PayChannelRespVO } from '@/api/pay/channel'
+import { createChannel, getChannel, updateChannel } from '@/api/pay/channel'
 import type { UploadRequestHandler, UploadRequestOptions } from 'element-plus'
 
 defineOptions({ name: 'AlipayChannelForm' })
@@ -249,7 +250,7 @@ const open = async (appId, code) => {
   resetForm(appId, code)
   // 加载数据
   try {
-    const data = await ChannelApi.getChannel(appId, code)
+    const data = await getChannel(appId, code)
     if (data && data.id) {
       formData.value = data
       formData.value.config = JSON.parse(data.config)
@@ -271,13 +272,13 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = { ...formData.value } as unknown as ChannelApi.ChannelVO
+    const data = { ...formData.value } as unknown as PayChannelRespVO
     data.config = JSON.stringify(formData.value.config)
     if (!data.id) {
-      await ChannelApi.createChannel(data)
+      await createChannel(data)
       message.success(t('common.createSuccess'))
     } else {
-      await ChannelApi.updateChannel(data)
+      await updateChannel(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
