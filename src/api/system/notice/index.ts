@@ -1,47 +1,66 @@
 import request from '@/config/axios'
 
-export interface NoticeVO {
-  id: number | undefined
-  title: string
-  type: number
-  content: string
-  status: number
-  remark: string
-  creator: string
-  createTime: Date
+/** 通知公告分页 Request VO */
+export interface NoticePageReqVO extends PageParam {
+  title?: string // 通知公告名称，模糊匹配
+  status?: number // 展示状态，参见 CommonStatusEnum 枚举类
 }
 
-// 查询公告列表
-export const getNoticePage = (params: PageParam) => {
-  return request.get({ url: '/system/notice/page', params })
+/** 通知公告创建/修改 Request VO */
+export interface NoticeSaveReqVO {
+  id?: number // 岗位公告编号
+  title: string // 公告标题
+  type: number // 公告类型，参见 NoticeTypeEnum 枚举
+  content: string // 公告内容
+  status: number // 状态，参见 CommonStatusEnum 枚举类
 }
 
-// 查询公告详情
-export const getNotice = (id: number) => {
-  return request.get({ url: '/system/notice/get?id=' + id })
+/** 通知公告信息 Response VO */
+export interface NoticeRespVO {
+  id: number // 通知公告序号
+  title: string // 公告标题
+  type: number // 公告类型，参见 NoticeTypeEnum 枚举
+  content: string // 公告内容
+  status: number // 状态，参见 CommonStatusEnum 枚举类
+  createTime: Date // 创建时间
 }
 
-// 新增公告
-export const createNotice = (data: NoticeVO) => {
-  return request.post({ url: '/system/notice/create', data })
+/** 查询通知公告分页 */
+export const getNoticePage = async (params: NoticePageReqVO) => {
+  return await request.get<PageResult<NoticeRespVO[]>>({ url: '/system/notice/page', params })
 }
 
-// 修改公告
-export const updateNotice = (data: NoticeVO) => {
-  return request.put({ url: '/system/notice/update', data })
+/** 查询通知公告详情 */
+export const getNotice = async (id: number) => {
+  return await request.get<NoticeRespVO>({ url: '/system/notice/get?id=' + id })
 }
 
-// 删除公告
-export const deleteNotice = (id: number) => {
-  return request.delete({ url: '/system/notice/delete?id=' + id })
+/** 新增通知公告 */
+export const createNotice = async (data: NoticeSaveReqVO) => {
+  return await request.post<number>({ url: '/system/notice/create', data })
 }
 
-// 批量删除公告
-export const deleteNoticeList = (ids: number[]) => {
-  return request.delete({ url: '/system/notice/delete-list', params: { ids: ids.join(',') } })
+/** 修改通知公告 */
+export const updateNotice = async (data: NoticeSaveReqVO) => {
+  return await request.put<boolean>({ url: '/system/notice/update', data })
 }
 
-// 推送公告，transport 为推送方式：WEBSOCKET、SSE
-export const pushNotice = (id: number, transport: 'WEBSOCKET' | 'SSE' = 'WEBSOCKET') => {
-  return request.post({ url: '/system/notice/push?id=' + id + '&transport=' + transport })
+/** 删除通知公告 */
+export const deleteNotice = async (id: number) => {
+  return await request.delete<boolean>({ url: '/system/notice/delete?id=' + id })
+}
+
+/** 批量删除通知公告 */
+export const deleteNoticeList = async (ids: number[]) => {
+  return await request.delete<boolean>({
+    url: '/system/notice/delete-list',
+    params: { ids: ids.join(',') }
+  })
+}
+
+/** 推送通知公告，transport 为推送方式：WEBSOCKET、SSE */
+export const pushNotice = async (id: number, transport: 'WEBSOCKET' | 'SSE' = 'WEBSOCKET') => {
+  return await request.post<boolean>({
+    url: '/system/notice/push?id=' + id + '&transport=' + transport
+  })
 }

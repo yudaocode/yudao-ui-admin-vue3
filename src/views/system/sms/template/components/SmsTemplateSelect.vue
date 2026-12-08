@@ -19,7 +19,8 @@
 </template>
 
 <script setup lang="ts">
-import { getSimpleSmsTemplateList, type SmsTemplateSimpleVO } from '@/api/system/sms/smsTemplate'
+import type { SmsTemplateSimpleRespVO } from '@/api/system/sms/smsTemplate'
+import { getSimpleSmsTemplateList } from '@/api/system/sms/smsTemplate'
 
 /** 短信模板下拉选择器 */
 defineOptions({ name: 'SmsTemplateSelect' })
@@ -43,7 +44,7 @@ const emit = defineEmits<{
 }>()
 
 const loading = ref(false)
-const templateList = ref<SmsTemplateSimpleVO[]>([])
+const templateList = ref<SmsTemplateSimpleRespVO[]>([])
 
 const handleChange = (value?: string) => {
   emit('update:modelValue', value)

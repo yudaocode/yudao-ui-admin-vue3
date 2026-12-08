@@ -108,8 +108,9 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import * as LoginLogApi from '@/api/system/loginLog'
-import LoginLogDetail from './LoginLogDetail.vue'
+import type { LoginLogPageReqVO, LoginLogRespVO } from '@/api/system/loginLog'
+import { exportLoginLog, getLoginLogPage } from '@/api/system/loginLog'
+import LoginLogDetail from './modules/detail.vue'
 
 defineOptions({ name: 'SystemLoginLog' })
 
@@ -117,8 +118,8 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<LoginLogApi.LoginLogVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<LoginLogRespVO[]>([]) // 列表的数据
+const queryParams = reactive<LoginLogPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   username: undefined,
@@ -132,7 +133,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await LoginLogApi.getLoginLogPage(queryParams)
+    const data = await getLoginLogPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -154,7 +155,7 @@ const resetQuery = () => {
 
 /** 详情操作 */
 const detailRef = ref()
-const openDetail = (data: LoginLogApi.LoginLogVO) => {
+const openDetail = (data: LoginLogRespVO) => {
   detailRef.value.open(data)
 }
 
@@ -165,7 +166,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await LoginLogApi.exportLoginLog(queryParams)
+    const data = await exportLoginLog(queryParams)
     download.excel(data, '登录日志.xls')
   } catch {
   } finally {

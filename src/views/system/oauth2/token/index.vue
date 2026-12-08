@@ -101,7 +101,8 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as OAuth2AccessTokenApi from '@/api/system/oauth2/token'
+import type { OAuth2AccessTokenPageReqVO, OAuth2AccessTokenRespVO } from '@/api/system/oauth2/token'
+import { deleteOAuth2Token, getOAuth2TokenPage } from '@/api/system/oauth2/token'
 
 defineOptions({ name: 'SystemTokenClient' })
 
@@ -110,13 +111,13 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<OAuth2AccessTokenRespVO[]>([]) // 列表的数据
+const queryParams = reactive<OAuth2AccessTokenPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  userId: null,
+  userId: undefined,
   userType: undefined,
-  clientId: null
+  clientId: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -124,7 +125,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await OAuth2AccessTokenApi.getAccessTokenPage(queryParams)
+    const data = await getOAuth2TokenPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -150,7 +151,7 @@ const handleForceLogout = async (accessToken: string) => {
     // 删除的二次确认
     await message.confirm('是否要强制退出用户')
     // 发起删除
-    await OAuth2AccessTokenApi.deleteAccessToken(accessToken)
+    await deleteOAuth2Token(accessToken)
     message.success(t('common.success'))
     // 刷新列表
     await getList()

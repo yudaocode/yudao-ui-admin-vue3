@@ -19,7 +19,8 @@
 </template>
 
 <script setup lang="ts">
-import { getSimpleMailTemplateList, type MailTemplateSimpleVO } from '@/api/system/mail/template'
+import type { MailTemplateSimpleRespVO } from '@/api/system/mail/template'
+import { getSimpleMailTemplateList } from '@/api/system/mail/template'
 
 /** 邮件模板下拉选择器 */
 defineOptions({ name: 'MailTemplateSelect' })
@@ -43,7 +44,7 @@ const emit = defineEmits<{
 }>()
 
 const loading = ref(false)
-const templateList = ref<MailTemplateSimpleVO[]>([])
+const templateList = ref<MailTemplateSimpleRespVO[]>([])
 
 const handleChange = (value?: string) => {
   emit('update:modelValue', value)

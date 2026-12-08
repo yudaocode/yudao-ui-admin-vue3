@@ -155,8 +155,9 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as SocialClientApi from '@/api/system/social/client'
-import SocialClientForm from './SocialClientForm.vue'
+import type { SocialClientPageReqVO, SocialClientRespVO } from '@/api/system/social/client'
+import { deleteSocialClient, getSocialClientPage } from '@/api/system/social/client'
+import SocialClientForm from './modules/form.vue'
 
 defineOptions({ name: 'SocialClient' })
 
@@ -165,8 +166,8 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<SocialClientRespVO[]>([]) // 列表的数据
+const queryParams = reactive<SocialClientPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: undefined,
@@ -181,7 +182,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SocialClientApi.getSocialClientPage(queryParams)
+    const data = await getSocialClientPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -213,7 +214,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SocialClientApi.deleteSocialClient(id)
+    await deleteSocialClient(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

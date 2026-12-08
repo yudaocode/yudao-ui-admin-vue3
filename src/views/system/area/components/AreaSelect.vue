@@ -16,7 +16,7 @@
 <script lang="ts" setup>
 import type { CascaderNode, CascaderOption } from 'element-plus'
 
-import * as AreaApi from '@/api/system/area'
+import { getAreaTree } from '@/api/system/area'
 import { defaultProps } from '@/utils/tree'
 
 defineOptions({ name: 'AreaSelect' })
@@ -68,10 +68,10 @@ const handleChange = (value: unknown) => {
 }
 
 /** 获得地区树 */
-const getAreaTree = async () => {
+const loadAreaTree = async () => {
   loading.value = true
   try {
-    areaTree.value = await AreaApi.getAreaTree()
+    areaTree.value = await getAreaTree()
   } finally {
     loading.value = false
   }
@@ -79,6 +79,6 @@ const getAreaTree = async () => {
 
 /** 初始化 */
 onMounted(() => {
-  getAreaTree()
+  loadAreaTree()
 })
 </script>

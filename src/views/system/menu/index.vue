@@ -89,9 +89,9 @@
 <script lang="tsx" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { handleTree } from '@/utils/tree'
-import * as MenuApi from '@/api/system/menu'
-import { MenuVO } from '@/api/system/menu'
-import MenuForm from './MenuForm.vue'
+import type { MenuListReqVO, MenuRespVO } from '@/api/system/menu'
+import { deleteMenu, getMenuList, updateMenu } from '@/api/system/menu'
+import MenuForm from './modules/form.vue'
 import DictTag from '@/components/DictTag/src/DictTag.vue'
 import { Icon } from '@/components/Icon'
 import { ElButton, TableV2FixedDir, ElSwitch, type Column } from 'element-plus'
@@ -102,8 +102,8 @@ import type { VNode } from 'vue'
 
 defineOptions({ name: 'SystemMenu' })
 
-// 虚拟列表表格（Column<T> 的 T 为单元格数据 cellData 的类型，各列取自 MenuVO 不同字段）
-const columns: Column<MenuVO[keyof MenuVO]>[] = [
+// 虚拟列表表格（Column<T> 的 T 为单元格数据 cellData 的类型，各列取自 MenuRespVO 不同字段）
+const columns: Column<MenuRespVO[keyof MenuRespVO]>[] = [
   {
     key: 'name',
     title: '菜单名称',
@@ -226,7 +226,7 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const list = ref<any[]>([]) // 列表的数据
-const queryParams = reactive({
+const queryParams = reactive<MenuListReqVO>({
   name: undefined,
   status: undefined
 })
@@ -240,7 +240,7 @@ const expandedRowKeys = ref<number[]>([])
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MenuApi.getMenuList(queryParams)
+    const data = await getMenuList(queryParams)
     list.value = handleTree(data)
   } finally {
     loading.value = false
@@ -294,7 +294,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await MenuApi.deleteMenu(id)
+    await deleteMenu(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -303,13 +303,13 @@ const handleDelete = async (id: number) => {
 
 /** 开启/关闭菜单的状态 */
 const menuStatusUpdating = ref({}) // 菜单状态更新中的 menu 映射。key：菜单编号，value：是否更新中
-const handleStatusChanged = async (menu: MenuVO, val: number) => {
+const handleStatusChanged = async (menu: MenuRespVO, val: number) => {
   // 1. 标记 menu.id 更新中
   menuStatusUpdating.value[menu.id] = true
   try {
     // 2. 发起更新状态
     menu.status = val
-    await MenuApi.updateMenu(menu)
+    await updateMenu(menu)
   } finally {
     // 3. 标记 menu.id 更新完成
     menuStatusUpdating.value[menu.id] = false

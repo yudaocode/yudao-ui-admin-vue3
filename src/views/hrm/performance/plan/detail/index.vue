@@ -243,7 +243,7 @@
 import { parseId } from '@/utils/id'
 
 import type { TableInstance } from 'element-plus'
-import type { OperateLogVO } from '@/api/system/operatelog'
+import type { OperateLogRespVO } from '@/api/system/operatelog'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
@@ -272,7 +272,7 @@ const employeeTotal = ref(0) // 参评员工总数
 const levelList = ref<string[]>([]) // 结果等级列表
 const stageCountList = ref<PerformanceAssessmentApi.PerformanceStageCountVO[]>([]) // 阶段统计列表
 const selectedEmployeeIds = ref<number[]>([]) // 选中的员工编号
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
+const logList = ref<OperateLogRespVO[]>([]) // 操作日志列表
 const activeTab = ref(route.query.tab === 'employees' ? 'employees' : 'details') // 当前页签
 const assessmentAddFormRef = ref<InstanceType<typeof PerformancePlanAssessmentAddForm>>() // 新增考核表单 Ref
 const employeeQueryFormRef = ref() // 员工搜索表单 Ref

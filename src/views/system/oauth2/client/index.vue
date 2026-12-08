@@ -132,8 +132,13 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as ClientApi from '@/api/system/oauth2/client'
-import ClientForm from './ClientForm.vue'
+import type { OAuth2ClientPageReqVO, OAuth2ClientRespVO } from '@/api/system/oauth2/client'
+import {
+  deleteOAuth2Client,
+  deleteOAuth2ClientList,
+  getOAuth2ClientPage
+} from '@/api/system/oauth2/client'
+import ClientForm from './modules/form.vue'
 
 defineOptions({ name: 'SystemOAuth2Client' })
 
@@ -142,11 +147,11 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<OAuth2ClientRespVO[]>([]) // 列表的数据
+const queryParams = reactive<OAuth2ClientPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
+  name: undefined,
   status: undefined
 })
 const queryFormRef = ref() // 搜索的表单
@@ -155,7 +160,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ClientApi.getOAuth2ClientPage(queryParams)
+    const data = await getOAuth2ClientPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -187,7 +192,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ClientApi.deleteOAuth2Client(id)
+    await deleteOAuth2Client(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -196,7 +201,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: ClientApi.OAuth2ClientVO[]) => {
+const handleRowCheckboxChange = (rows: OAuth2ClientRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
@@ -205,7 +210,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await ClientApi.deleteOAuth2ClientList(checkedIds.value)
+    await deleteOAuth2ClientList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表

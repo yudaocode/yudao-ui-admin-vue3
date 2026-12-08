@@ -224,11 +224,18 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions, getDictLabel } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as SmsTemplateApi from '@/api/system/sms/smsTemplate'
-import * as SmsChannelApi from '@/api/system/sms/smsChannel'
+import type { SmsTemplatePageReqVO, SmsTemplateRespVO } from '@/api/system/sms/smsTemplate'
+import {
+  deleteSmsTemplate,
+  deleteSmsTemplateList,
+  exportSmsTemplate,
+  getSmsTemplatePage
+} from '@/api/system/sms/smsTemplate'
+import type { SmsChannelSimpleRespVO } from '@/api/system/sms/smsChannel'
+import { getSimpleSmsChannelList } from '@/api/system/sms/smsChannel'
 import download from '@/utils/download'
-import SmsTemplateForm from './SmsTemplateForm.vue'
-import SmsTemplateSendForm from './SmsTemplateSendForm.vue'
+import SmsTemplateForm from './modules/form.vue'
+import SmsTemplateSendForm from './modules/send-form.vue'
 
 defineOptions({ name: 'SystemSmsTemplate' })
 
@@ -237,9 +244,9 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<SmsTemplateRespVO[]>([]) // 列表的数据
 const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive({
+const queryParams = reactive<SmsTemplatePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   type: undefined,
@@ -251,13 +258,13 @@ const queryParams = reactive({
   createTime: []
 })
 const exportLoading = ref(false) // 导出的加载中
-const channelList = ref<SmsChannelApi.SmsChannelVO[]>([]) // 短信渠道列表
+const channelList = ref<SmsChannelSimpleRespVO[]>([]) // 短信渠道列表
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SmsTemplateApi.getSmsTemplatePage(queryParams)
+    const data = await getSmsTemplatePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -295,7 +302,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SmsTemplateApi.deleteSmsTemplate(id)
+    await deleteSmsTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -304,7 +311,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: SmsTemplateApi.SmsTemplateVO[]) => {
+const handleRowCheckboxChange = (rows: SmsTemplateRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id!)
 }
 
@@ -313,7 +320,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await SmsTemplateApi.deleteSmsTemplateList(checkedIds.value)
+    await deleteSmsTemplateList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表
@@ -328,7 +335,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await SmsTemplateApi.exportSmsTemplate(queryParams)
+    const data = await exportSmsTemplate(queryParams)
     download.excel(data, '短信模板.xls')
   } catch {
   } finally {
@@ -340,6 +347,6 @@ const handleExport = async () => {
 onMounted(async () => {
   await getList()
   // 加载渠道列表
-  channelList.value = await SmsChannelApi.getSimpleSmsChannelList()
+  channelList.value = await getSimpleSmsChannelList()
 })
 </script>

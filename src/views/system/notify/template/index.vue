@@ -168,9 +168,14 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as NotifyTemplateApi from '@/api/system/notify/template'
-import NotifyTemplateForm from './NotifyTemplateForm.vue'
-import NotifyTemplateSendForm from './NotifyTemplateSendForm.vue'
+import type { NotifyTemplatePageReqVO, NotifyTemplateRespVO } from '@/api/system/notify/template'
+import {
+  deleteNotifyTemplate,
+  deleteNotifyTemplateList,
+  getNotifyTemplatePage
+} from '@/api/system/notify/template'
+import NotifyTemplateForm from './modules/form.vue'
+import NotifyTemplateSendForm from './modules/send-form.vue'
 
 defineOptions({ name: 'NotifySmsTemplate' })
 
@@ -179,8 +184,8 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<NotifyTemplateApi.NotifyTemplateVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<NotifyTemplateRespVO[]>([]) // 列表的数据
+const queryParams = reactive<NotifyTemplatePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: undefined,
@@ -194,7 +199,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await NotifyTemplateApi.getNotifyTemplatePage(queryParams)
+    const data = await getNotifyTemplatePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -226,7 +231,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await NotifyTemplateApi.deleteNotifyTemplate(id)
+    await deleteNotifyTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -235,7 +240,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: NotifyTemplateApi.NotifyTemplateVO[]) => {
+const handleRowCheckboxChange = (rows: NotifyTemplateRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id!)
 }
 
@@ -244,7 +249,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await NotifyTemplateApi.deleteNotifyTemplateList(checkedIds.value)
+    await deleteNotifyTemplateList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表
@@ -254,7 +259,7 @@ const handleDeleteBatch = async () => {
 
 /** 发送站内信按钮 */
 const sendFormRef = ref() // 表单 Ref
-const openSendForm = (row: NotifyTemplateApi.NotifyTemplateVO) => {
+const openSendForm = (row: NotifyTemplateRespVO) => {
   sendFormRef.value.open(row.id)
 }
 

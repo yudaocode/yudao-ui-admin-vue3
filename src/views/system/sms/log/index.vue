@@ -188,9 +188,11 @@
 import { DICT_TYPE, getIntDictOptions, getDictLabel } from '@/utils/dict'
 import { dateFormatter, formatDate } from '@/utils/formatTime'
 import download from '@/utils/download'
-import * as SmsChannelApi from '@/api/system/sms/smsChannel'
-import * as SmsLogApi from '@/api/system/sms/smsLog'
-import SmsLogDetail from './SmsLogDetail.vue'
+import type { SmsChannelSimpleRespVO } from '@/api/system/sms/smsChannel'
+import { getSimpleSmsChannelList } from '@/api/system/sms/smsChannel'
+import type { SmsLogPageReqVO, SmsLogRespVO } from '@/api/system/sms/smsLog'
+import { exportSmsLog, getSmsLogPage } from '@/api/system/sms/smsLog'
+import SmsLogDetail from './modules/detail.vue'
 
 defineOptions({ name: 'SystemSmsLog' })
 
@@ -198,27 +200,27 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<SmsLogApi.SmsLogVO[]>([]) // 列表的数据
+const list = ref<SmsLogRespVO[]>([]) // 列表的数据
 const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive({
+const queryParams = reactive<SmsLogPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  channelId: null,
-  templateId: null,
+  channelId: undefined,
+  templateId: undefined,
   mobile: '',
-  sendStatus: null,
-  receiveStatus: null,
+  sendStatus: undefined,
+  receiveStatus: undefined,
   sendTime: [],
   receiveTime: []
 })
 const exportLoading = ref(false) // 导出的加载中
-const channelList = ref<SmsChannelApi.SmsChannelVO[]>([]) // 短信渠道列表
+const channelList = ref<SmsChannelSimpleRespVO[]>([]) // 短信渠道列表
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SmsLogApi.getSmsLogPage(queryParams)
+    const data = await getSmsLogPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -245,7 +247,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await SmsLogApi.exportSmsLog(queryParams)
+    const data = await exportSmsLog(queryParams)
     download.excel(data, '短信日志.xls')
   } catch {
   } finally {
@@ -255,7 +257,7 @@ const handleExport = async () => {
 
 /** 详情操作 */
 const detailRef = ref()
-const openDetail = (data: SmsLogApi.SmsLogVO) => {
+const openDetail = (data: SmsLogRespVO) => {
   detailRef.value.open(data)
 }
 
@@ -263,6 +265,6 @@ const openDetail = (data: SmsLogApi.SmsLogVO) => {
 onMounted(async () => {
   await getList()
   // 加载渠道列表
-  channelList.value = await SmsChannelApi.getSimpleSmsChannelList()
+  channelList.value = await getSimpleSmsChannelList()
 })
 </script>

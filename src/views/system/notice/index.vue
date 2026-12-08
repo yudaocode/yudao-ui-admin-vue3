@@ -121,9 +121,10 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as NoticeApi from '@/api/system/notice'
-import NoticeForm from './NoticeForm.vue'
-import NoticePushForm from './NoticePushForm.vue'
+import type { NoticePageReqVO, NoticeRespVO } from '@/api/system/notice'
+import { deleteNotice, deleteNoticeList, getNoticePage } from '@/api/system/notice'
+import NoticeForm from './modules/form.vue'
+import NoticePushForm from './modules/push-form.vue'
 
 defineOptions({ name: 'SystemNotice' })
 
@@ -132,12 +133,11 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<NoticeRespVO[]>([]) // 列表的数据
+const queryParams = reactive<NoticePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   title: '',
-  type: undefined,
   status: undefined
 })
 const queryFormRef = ref() // 搜索的表单
@@ -146,7 +146,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await NoticeApi.getNoticePage(queryParams)
+    const data = await getNoticePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -178,7 +178,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await NoticeApi.deleteNotice(id)
+    await deleteNotice(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -187,7 +187,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: NoticeApi.NoticeVO[]) => {
+const handleRowCheckboxChange = (rows: NoticeRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id!)
 }
 
@@ -196,7 +196,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await NoticeApi.deleteNoticeList(checkedIds.value)
+    await deleteNoticeList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表

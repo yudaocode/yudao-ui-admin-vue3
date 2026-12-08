@@ -120,8 +120,13 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as TenantPackageApi from '@/api/system/tenantPackage'
-import TenantPackageForm from './TenantPackageForm.vue'
+import type { TenantPackagePageReqVO, TenantPackageRespVO } from '@/api/system/tenantPackage'
+import {
+  deleteTenantPackage,
+  deleteTenantPackageList,
+  getTenantPackagePage
+} from '@/api/system/tenantPackage'
+import TenantPackageForm from './modules/form.vue'
 
 defineOptions({ name: 'SystemTenantPackage' })
 
@@ -130,8 +135,8 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<TenantPackageRespVO[]>([]) // 列表的数据
+const queryParams = reactive<TenantPackagePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: undefined,
@@ -145,7 +150,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await TenantPackageApi.getTenantPackagePage(queryParams)
+    const data = await getTenantPackagePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -177,7 +182,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await TenantPackageApi.deleteTenantPackage(id)
+    await deleteTenantPackage(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -186,7 +191,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: TenantPackageApi.TenantPackageVO[]) => {
+const handleRowCheckboxChange = (rows: TenantPackageRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
@@ -195,7 +200,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await TenantPackageApi.deleteTenantPackageList(checkedIds.value)
+    await deleteTenantPackageList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表

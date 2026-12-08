@@ -47,7 +47,7 @@
 <script lang="ts" setup>
 import { defaultProps, handleTree } from '@/utils/tree'
 import type { RoleRespVO } from '@/api/system/role'
-import * as MenuApi from '@/api/system/menu'
+import { getSimpleMenuList } from '@/api/system/menu'
 import { assignRoleMenu, getRoleMenuList } from '@/api/system/permission'
 
 defineOptions({ name: 'SystemRoleAssignMenuForm' })
@@ -80,7 +80,7 @@ const open = async (row: RoleRespVO) => {
   formLoading.value = true
   try {
     // 加载 Menu 列表。注意，必须放在前面，不然下面 setChecked 没数据节点
-    menuOptions.value = handleTree(await MenuApi.getSimpleMenusList())
+    menuOptions.value = handleTree(await getSimpleMenuList())
     formData.menuIds = await getRoleMenuList(row.id)
     // 设置选中
     formData.menuIds.forEach((menuId: number) => {

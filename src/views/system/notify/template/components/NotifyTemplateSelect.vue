@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import {
   getSimpleNotifyTemplateList,
-  type NotifyTemplateSimpleVO
+  type NotifyTemplateSimpleRespVO
 } from '@/api/system/notify/template'
 
 /** 站内信模板下拉选择器 */
@@ -46,7 +46,7 @@ const emit = defineEmits<{
 }>()
 
 const loading = ref(false)
-const templateList = ref<NotifyTemplateSimpleVO[]>([])
+const templateList = ref<NotifyTemplateSimpleRespVO[]>([])
 
 const handleChange = (value?: string) => {
   emit('update:modelValue', value)

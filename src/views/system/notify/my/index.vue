@@ -118,8 +118,13 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getBoolDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as NotifyMessageApi from '@/api/system/notify/message'
-import MyNotifyMessageDetail from './MyNotifyMessageDetail.vue'
+import type { NotifyMessageMyPageReqVO, NotifyMessageRespVO } from '@/api/system/notify/message'
+import {
+  getMyNotifyMessagePage,
+  updateAllNotifyMessageRead,
+  updateNotifyMessageRead
+} from '@/api/system/notify/message'
+import MyNotifyMessageDetail from './modules/detail.vue'
 
 defineOptions({ name: 'SystemMyNotify' })
 
@@ -127,8 +132,8 @@ const message = useMessage() // 消息
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<NotifyMessageApi.NotifyMessageVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<NotifyMessageRespVO[]>([]) // 列表的数据
+const queryParams = reactive<NotifyMessageMyPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   readStatus: undefined,
@@ -142,7 +147,7 @@ const selectedIds = ref<number[]>([]) // 表格的选中 ID 数组
 const getList = async () => {
   loading.value = true
   try {
-    const data = await NotifyMessageApi.getMyNotifyMessagePage(queryParams)
+    const data = await getMyNotifyMessagePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -165,7 +170,7 @@ const resetQuery = () => {
 
 /** 详情操作 */
 const detailRef = ref()
-const openDetail = (data: NotifyMessageApi.NotifyMessageVO) => {
+const openDetail = (data: NotifyMessageRespVO) => {
   if (!data.readStatus) {
     handleReadOne(data.id)
   }
@@ -174,13 +179,13 @@ const openDetail = (data: NotifyMessageApi.NotifyMessageVO) => {
 
 /** 标记一条站内信已读 */
 const handleReadOne = async (id) => {
-  await NotifyMessageApi.updateNotifyMessageRead(id)
+  await updateNotifyMessageRead([id])
   await getList()
 }
 
 /** 标记全部站内信已读 **/
 const handleUpdateAll = async () => {
-  await NotifyMessageApi.updateAllNotifyMessageRead()
+  await updateAllNotifyMessageRead()
   message.success('全部已读成功！')
   tableRef.value.clearSelection()
   await getList()
@@ -191,7 +196,7 @@ const handleUpdateList = async () => {
   if (selectedIds.value.length === 0) {
     return
   }
-  await NotifyMessageApi.updateNotifyMessageRead(selectedIds.value)
+  await updateNotifyMessageRead(selectedIds.value)
   message.success('批量已读成功！')
   tableRef.value.clearSelection()
   await getList()
@@ -203,7 +208,7 @@ const selectable = (row) => {
 }
 
 /** 当表格选择项发生变化时会触发该事件  */
-const handleSelectionChange = (array: NotifyMessageApi.NotifyMessageVO[]) => {
+const handleSelectionChange = (array: NotifyMessageRespVO[]) => {
   selectedIds.value = []
   if (!array) {
     return

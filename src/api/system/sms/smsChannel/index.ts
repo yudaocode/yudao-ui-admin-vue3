@@ -1,48 +1,81 @@
 import request from '@/config/axios'
 
-export interface SmsChannelVO {
-  id: number
-  code: string
-  status: number
-  signature: string
-  remark: string
-  apiKey: string
-  apiSecret: string
-  callbackUrl: string
-  createTime: Date
+/** 短信渠道分页 Request VO */
+export interface SmsChannelPageReqVO extends PageParam {
+  status?: number // 启用状态，参见 CommonStatusEnum 枚举
+  signature?: string // 短信签名，模糊匹配
+  createTime?: string[] // 创建时间
 }
 
-// 查询短信渠道列表
-export const getSmsChannelPage = (params: PageParam) => {
-  return request.get({ url: '/system/sms-channel/page', params })
+/** 短信渠道创建/修改 Request VO */
+export interface SmsChannelSaveReqVO {
+  id?: number // 编号
+  signature: string // 短信签名
+  code: string // 渠道编码，参见 SmsChannelEnum 枚举类
+  status: number // 启用状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  apiKey: string // 短信 API 的账号
+  apiSecret?: string // 短信 API 的密钥
+  callbackUrl?: string // 短信发送回调 URL
 }
 
-// 获得短信渠道精简列表
-export function getSimpleSmsChannelList() {
-  return request.get({ url: '/system/sms-channel/simple-list' })
+/** 短信渠道 Response VO */
+export interface SmsChannelRespVO {
+  id: number // 编号
+  signature: string // 短信签名
+  code: string // 渠道编码，参见 SmsChannelEnum 枚举类
+  status: number // 启用状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  apiKey: string // 短信 API 的账号
+  apiSecret?: string // 短信 API 的密钥
+  callbackUrl?: string // 短信发送回调 URL
+  createTime: Date // 创建时间
 }
 
-// 查询短信渠道详情
-export const getSmsChannel = (id: number) => {
-  return request.get({ url: '/system/sms-channel/get?id=' + id })
+/** 短信渠道的精简 Response VO */
+export interface SmsChannelSimpleRespVO {
+  id: number // 编号
+  signature: string // 短信签名
+  code: string // 渠道编码，参见 SmsChannelEnum 枚举类
 }
 
-// 新增短信渠道
-export const createSmsChannel = (data: SmsChannelVO) => {
-  return request.post({ url: '/system/sms-channel/create', data })
+/** 查询短信渠道分页 */
+export const getSmsChannelPage = async (params: SmsChannelPageReqVO) => {
+  return await request.get<PageResult<SmsChannelRespVO[]>>({
+    url: '/system/sms-channel/page',
+    params
+  })
 }
 
-// 修改短信渠道
-export const updateSmsChannel = (data: SmsChannelVO) => {
-  return request.put({ url: '/system/sms-channel/update', data })
+/** 获得短信渠道精简列表 */
+export const getSimpleSmsChannelList = async () => {
+  return await request.get<SmsChannelSimpleRespVO[]>({ url: '/system/sms-channel/simple-list' })
 }
 
-// 删除短信渠道
-export const deleteSmsChannel = (id: number) => {
-  return request.delete({ url: '/system/sms-channel/delete?id=' + id })
+/** 查询短信渠道详情 */
+export const getSmsChannel = async (id: number) => {
+  return await request.get<SmsChannelRespVO>({ url: '/system/sms-channel/get?id=' + id })
 }
 
-// 批量删除短信渠道
-export const deleteSmsChannelList = (ids: number[]) => {
-  return request.delete({ url: '/system/sms-channel/delete-list', params: { ids: ids.join(',') } })
+/** 新增短信渠道 */
+export const createSmsChannel = async (data: SmsChannelSaveReqVO) => {
+  return await request.post<number>({ url: '/system/sms-channel/create', data })
+}
+
+/** 修改短信渠道 */
+export const updateSmsChannel = async (data: SmsChannelSaveReqVO) => {
+  return await request.put<boolean>({ url: '/system/sms-channel/update', data })
+}
+
+/** 删除短信渠道 */
+export const deleteSmsChannel = async (id: number) => {
+  return await request.delete<boolean>({ url: '/system/sms-channel/delete?id=' + id })
+}
+
+/** 批量删除短信渠道 */
+export const deleteSmsChannelList = async (ids: number[]) => {
+  return await request.delete<boolean>({
+    url: '/system/sms-channel/delete-list',
+    params: { ids: ids.join(',') }
+  })
 }

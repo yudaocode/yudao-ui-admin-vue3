@@ -134,8 +134,9 @@
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import * as OperateLogApi from '@/api/system/operatelog'
-import OperateLogDetail from './OperateLogDetail.vue'
+import type { OperateLogPageReqVO, OperateLogRespVO } from '@/api/system/operatelog'
+import { exportOperateLog, getOperateLogPage } from '@/api/system/operatelog'
+import OperateLogDetail from './modules/detail.vue'
 import * as UserApi from '@/api/system/user'
 const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 
@@ -145,8 +146,8 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<OperateLogApi.OperateLogVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<OperateLogRespVO[]>([]) // 列表的数据
+const queryParams = reactive<OperateLogPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   userId: undefined,
@@ -163,7 +164,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await OperateLogApi.getOperateLogPage(queryParams)
+    const data = await getOperateLogPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -185,7 +186,7 @@ const resetQuery = () => {
 
 /** 详情操作 */
 const detailRef = ref()
-const openDetail = (data: OperateLogApi.OperateLogVO) => {
+const openDetail = (data: OperateLogRespVO) => {
   detailRef.value.open(data)
 }
 
@@ -196,7 +197,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await OperateLogApi.exportOperateLog(queryParams)
+    const data = await exportOperateLog(queryParams)
     download.excel(data, '操作日志.xls')
   } catch {
   } finally {

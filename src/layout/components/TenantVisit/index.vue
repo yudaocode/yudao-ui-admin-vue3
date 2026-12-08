@@ -14,8 +14,9 @@
 </template>
 
 <script lang="ts" setup>
+import type { TenantRespVO } from '@/api/system/tenant'
 import { ref, onMounted } from 'vue'
-import * as TenantApi from '@/api/system/tenant'
+import { getSimpleTenantList } from '@/api/system/tenant'
 import { getVisitTenantId, setVisitTenantId } from '@/utils/auth'
 import { useMessage } from '@/hooks/web/useMessage'
 import { useTagsView } from '@/hooks/web/useTagsView'
@@ -24,7 +25,7 @@ const message = useMessage() // 消息弹窗
 const tagsView = useTagsView() // 标签页操作
 
 const value = ref(getVisitTenantId()) // 当前选中的租户 ID
-const tenants = ref<any[]>([]) // 租户列表
+const tenants = ref<Pick<TenantRespVO, 'id' | 'name'>[]>([]) // 租户列表
 
 const handleChange = (id: number) => {
   // 设置访问租户 ID
@@ -41,6 +42,6 @@ const handleChange = (id: number) => {
 }
 
 onMounted(async () => {
-  tenants.value = await TenantApi.getTenantList()
+  tenants.value = await getSimpleTenantList()
 })
 </script>

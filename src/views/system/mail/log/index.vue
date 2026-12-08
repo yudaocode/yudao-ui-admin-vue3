@@ -183,17 +183,19 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as MailAccountApi from '@/api/system/mail/account'
-import * as MailLogApi from '@/api/system/mail/log'
-import MailLogDetail from './MailLogDetail.vue'
+import type { MailAccountSimpleRespVO } from '@/api/system/mail/account'
+import { getSimpleMailAccountList } from '@/api/system/mail/account'
+import type { MailLogPageReqVO, MailLogRespVO } from '@/api/system/mail/log'
+import { getMailLogPage } from '@/api/system/mail/log'
+import MailLogDetail from './modules/detail.vue'
 
 defineOptions({ name: 'SystemMailLog' })
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<MailLogApi.MailLogVO[]>([]) // 列表的数据
+const list = ref<MailLogRespVO[]>([]) // 列表的数据
 const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive({
+const queryParams = reactive<MailLogPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   toMail: '',
@@ -204,13 +206,13 @@ const queryParams = reactive({
   userType: undefined,
   sendTime: []
 })
-const accountList = ref<MailAccountApi.MailAccountVO[]>([]) // 邮箱账号列表
+const accountList = ref<MailAccountSimpleRespVO[]>([]) // 邮箱账号列表
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MailLogApi.getMailLogPage(queryParams)
+    const data = await getMailLogPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -232,7 +234,7 @@ const resetQuery = () => {
 
 /** 详情操作 */
 const detailRef = ref()
-const openDetail = (data: MailLogApi.MailLogVO) => {
+const openDetail = (data: MailLogRespVO) => {
   detailRef.value.open(data.id)
 }
 
@@ -246,6 +248,6 @@ const getAccountMail = (accountId: number) => {
 onMounted(async () => {
   await getList()
   // 加载邮箱账号列表
-  accountList.value = await MailAccountApi.getSimpleMailAccountList()
+  accountList.value = await getSimpleMailAccountList()
 })
 </script>

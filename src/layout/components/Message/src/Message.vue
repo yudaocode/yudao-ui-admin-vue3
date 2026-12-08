@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import { formatDate } from '@/utils/formatTime'
-import * as NotifyMessageApi from '@/api/system/notify/message'
+import {
+  getUnreadNotifyMessageCount,
+  getUnreadNotifyMessageList
+} from '@/api/system/notify/message'
 import { useUserStoreWithOut } from '@/store/modules/user'
 
 defineOptions({ name: 'Message' })
@@ -17,14 +20,14 @@ let unreadCountTimer: ReturnType<typeof setInterval> | undefined
 
 // 获得消息列表
 const getList = async () => {
-  list.value = await NotifyMessageApi.getUnreadNotifyMessageList()
+  list.value = await getUnreadNotifyMessageList()
   // 强制设置 unreadCount 为 0，避免小红点因为轮询太慢，不消除
   unreadCount.value = 0
 }
 
 // 获得未读消息数
 const getUnreadCount = async () => {
-  NotifyMessageApi.getUnreadNotifyMessageCount().then((data) => {
+  getUnreadNotifyMessageCount().then((data) => {
     unreadCount.value = data
   })
 }

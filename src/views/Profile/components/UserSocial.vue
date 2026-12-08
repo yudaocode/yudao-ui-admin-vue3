@@ -23,8 +23,8 @@
 </template>
 <script lang="ts" setup>
 import { SystemUserSocialTypeEnum } from '@/utils/constants'
-import { getBindSocialUserList } from '@/api/system/social/user'
-import { socialAuthRedirect, socialBind, socialUnbind } from '@/api/system/user/socialUser'
+import { bindSocialUser, getBindSocialUserList, unbindSocialUser } from '@/api/system/social/user'
+import { socialAuthRedirect } from '@/api/system/user/socialUser'
 import { buildSocialRedirectUri, clearSocialCallback, getSocialCallback } from '@/utils/social'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 
@@ -75,7 +75,7 @@ const bindSocial = async () => {
     await replace(options.history.location)
     tagsViewStore.delVisitedView(callbackRoute)
   }
-  socialBind(type, code, state).then(() => {
+  bindSocialUser({ type: Number(type), code, state }).then(() => {
     message.success('绑定成功')
     emit('update:activeName', 'userSocial')
   })
@@ -96,7 +96,7 @@ const bind = (row) => {
   })
 }
 const unbind = async (row) => {
-  const res = await socialUnbind(row.type, row.openid)
+  const res = await unbindSocialUser({ type: row.type, openid: row.openid })
   if (res) {
     row.openid = undefined
   }

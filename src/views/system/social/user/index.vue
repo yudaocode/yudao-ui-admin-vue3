@@ -125,16 +125,17 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as SocialUserApi from '@/api/system/social/user'
-import SocialUserDetail from './SocialUserDetail.vue'
+import type { SocialUserPageReqVO, SocialUserRespVO } from '@/api/system/social/user'
+import { getSocialUserPage } from '@/api/system/social/user'
+import SocialUserDetail from './modules/detail.vue'
 import { createImageViewer } from '@/components/ImageViewer'
 
 defineOptions({ name: 'SocialUser' })
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<SocialUserRespVO[]>([]) // 列表的数据
+const queryParams = reactive<SocialUserPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   type: undefined,
@@ -148,7 +149,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SocialUserApi.getSocialUserPage(queryParams)
+    const data = await getSocialUserPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

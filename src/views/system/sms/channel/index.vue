@@ -149,8 +149,13 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as SmsChannelApi from '@/api/system/sms/smsChannel'
-import SmsChannelForm from './SmsChannelForm.vue'
+import type { SmsChannelPageReqVO, SmsChannelRespVO } from '@/api/system/sms/smsChannel'
+import {
+  deleteSmsChannel,
+  deleteSmsChannelList,
+  getSmsChannelPage
+} from '@/api/system/sms/smsChannel'
+import SmsChannelForm from './modules/form.vue'
 
 defineOptions({ name: 'SystemSmsChannel' })
 
@@ -159,9 +164,9 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<SmsChannelRespVO[]>([]) // 列表的数据
 const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive({
+const queryParams = reactive<SmsChannelPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   signature: undefined,
@@ -173,7 +178,7 @@ const queryParams = reactive({
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SmsChannelApi.getSmsChannelPage(queryParams)
+    const data = await getSmsChannelPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -205,7 +210,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SmsChannelApi.deleteSmsChannel(id)
+    await deleteSmsChannel(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -214,7 +219,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: SmsChannelApi.SmsChannelVO[]) => {
+const handleRowCheckboxChange = (rows: SmsChannelRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
@@ -223,7 +228,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await SmsChannelApi.deleteSmsChannelList(checkedIds.value)
+    await deleteSmsChannelList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表

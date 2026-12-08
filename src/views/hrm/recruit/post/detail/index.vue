@@ -29,7 +29,7 @@
 import { parseId, isPositiveId } from '@/utils/id'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { OperateLogVO } from '@/api/system/operatelog'
+import type { OperateLogRespVO } from '@/api/system/operatelog'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
 import * as RecruitPostApi from '@/api/hrm/recruit/post'
 import RecruitPostForm from '@/views/hrm/recruit/post/RecruitPostForm.vue'
@@ -70,7 +70,7 @@ async function getPost() {
   }
 }
 
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
+const logList = ref<OperateLogRespVO[]>([]) // 操作日志列表
 
 /** 获取操作日志 */
 async function getOperateLog() {

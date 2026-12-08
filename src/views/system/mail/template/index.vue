@@ -194,10 +194,16 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as MailTemplateApi from '@/api/system/mail/template'
-import * as MailAccountApi from '@/api/system/mail/account'
-import MailTemplateForm from './MailTemplateForm.vue'
-import MailTemplateSendForm from './MailTemplateSendForm.vue'
+import type { MailTemplatePageReqVO, MailTemplateRespVO } from '@/api/system/mail/template'
+import {
+  deleteMailTemplate,
+  deleteMailTemplateList,
+  getMailTemplatePage
+} from '@/api/system/mail/template'
+import type { MailAccountSimpleRespVO } from '@/api/system/mail/account'
+import { getSimpleMailAccountList } from '@/api/system/mail/account'
+import MailTemplateForm from './modules/form.vue'
+import MailTemplateSendForm from './modules/send-form.vue'
 
 defineOptions({ name: 'SystemMailTemplate' })
 
@@ -206,9 +212,9 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<MailTemplateRespVO[]>([]) // 列表的数据
 const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive({
+const queryParams = reactive<MailTemplatePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   code: '',
@@ -217,13 +223,13 @@ const queryParams = reactive({
   status: undefined,
   createTime: []
 })
-const accountList = ref<MailAccountApi.MailAccountVO[]>([]) // 邮箱账号列表
+const accountList = ref<MailAccountSimpleRespVO[]>([]) // 邮箱账号列表
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MailTemplateApi.getMailTemplatePage(queryParams)
+    const data = await getMailTemplatePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -261,7 +267,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await MailTemplateApi.deleteMailTemplate(id)
+    await deleteMailTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -270,7 +276,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: MailTemplateApi.MailTemplateVO[]) => {
+const handleRowCheckboxChange = (rows: MailTemplateRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id!)
 }
 
@@ -279,7 +285,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await MailTemplateApi.deleteMailTemplateList(checkedIds.value)
+    await deleteMailTemplateList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表
@@ -297,6 +303,6 @@ const getAccountMail = (accountId: number) => {
 onMounted(async () => {
   await getList()
   // 加载邮箱账号列表
-  accountList.value = await MailAccountApi.getSimpleMailAccountList()
+  accountList.value = await getSimpleMailAccountList()
 })
 </script>

@@ -33,8 +33,9 @@
 </template>
 <script setup lang="tsx">
 import { Column } from 'element-plus'
-import AreaForm from './AreaForm.vue'
-import * as AreaApi from '@/api/system/area'
+import type { AreaNodeRespVO } from '@/api/system/area'
+import { getAreaTree } from '@/api/system/area'
+import AreaForm from './modules/form.vue'
 
 defineOptions({ name: 'SystemArea' })
 
@@ -54,13 +55,13 @@ const columns: Column[] = [
   }
 ]
 const loading = ref(true) // 列表的加载中
-const list = ref([]) // 表格的数据
+const list = ref<AreaNodeRespVO[]>([]) // 表格的数据
 
 /** 获得数据列表 */
 const getList = async () => {
   loading.value = true
   try {
-    list.value = await AreaApi.getAreaTree()
+    list.value = await getAreaTree()
   } finally {
     loading.value = false
   }

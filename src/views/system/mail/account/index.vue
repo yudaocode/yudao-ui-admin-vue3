@@ -124,8 +124,13 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as MailAccountApi from '@/api/system/mail/account'
-import MailAccountForm from './MailAccountForm.vue'
+import type { MailAccountPageReqVO, MailAccountRespVO } from '@/api/system/mail/account'
+import {
+  deleteMailAccount,
+  deleteMailAccountList,
+  getMailAccountPage
+} from '@/api/system/mail/account'
+import MailAccountForm from './modules/form.vue'
 
 defineOptions({ name: 'SystemMailAccount' })
 
@@ -134,9 +139,9 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<MailAccountRespVO[]>([]) // 列表的数据
 const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive({
+const queryParams = reactive<MailAccountPageReqVO & { createTime?: string[] }>({
   pageNo: 1,
   pageSize: 10,
   mail: '',
@@ -148,7 +153,7 @@ const queryParams = reactive({
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MailAccountApi.getMailAccountPage(queryParams)
+    const data = await getMailAccountPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -180,7 +185,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await MailAccountApi.deleteMailAccount(id)
+    await deleteMailAccount(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -189,7 +194,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: MailAccountApi.MailAccountVO[]) => {
+const handleRowCheckboxChange = (rows: MailAccountRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id!)
 }
 
@@ -198,7 +203,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await MailAccountApi.deleteMailAccountList(checkedIds.value)
+    await deleteMailAccountList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表

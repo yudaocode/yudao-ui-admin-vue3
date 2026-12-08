@@ -156,15 +156,16 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as NotifyMessageApi from '@/api/system/notify/message'
-import NotifyMessageDetail from './NotifyMessageDetail.vue'
+import type { NotifyMessagePageReqVO, NotifyMessageRespVO } from '@/api/system/notify/message'
+import { getNotifyMessagePage } from '@/api/system/notify/message'
+import NotifyMessageDetail from './modules/detail.vue'
 
 defineOptions({ name: 'SystemNotifyMessage' })
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<NotifyMessageApi.NotifyMessageVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<NotifyMessageRespVO[]>([]) // 列表的数据
+const queryParams = reactive<NotifyMessagePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   userType: undefined,
@@ -179,7 +180,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await NotifyMessageApi.getNotifyMessagePage(queryParams)
+    const data = await getNotifyMessagePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -201,7 +202,7 @@ const resetQuery = () => {
 
 /** 详情操作 */
 const detailRef = ref()
-const openDetail = (data: NotifyMessageApi.NotifyMessageVO) => {
+const openDetail = (data: NotifyMessageRespVO) => {
   detailRef.value.open(data)
 }
 

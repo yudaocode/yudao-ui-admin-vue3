@@ -120,7 +120,7 @@ import { parseId, isPositiveId } from '@/utils/id'
 import { ElMessageBox } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { checkPermi } from '@/utils/permission'
-import type { OperateLogVO } from '@/api/system/operatelog'
+import type { OperateLogRespVO } from '@/api/system/operatelog'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
 import * as EmployeeApi from '@/api/hrm/employee'
 import EmployeeDemoteForm from '../EmployeeDemoteForm.vue'
@@ -153,7 +153,7 @@ const { delView } = useTagsViewStore() // 视图操作
 const employeeId = parseId(route.params.id) as number // 员工编号
 const detailLoading = ref(true) // 详情的加载中
 const employee = ref<EmployeeApi.HrmEmployeeVO>({} as EmployeeApi.HrmEmployeeVO) // 员工详情
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
+const logList = ref<OperateLogRespVO[]>([]) // 操作日志列表
 const activeTab = ref('post') // 当前选中的页签
 const changeableEntryStatuses: number[] = [
   HrmEmployeeEntryStatus.ACTIVE,

@@ -23,15 +23,21 @@
 </template>
 
 <script lang="ts" setup>
-import { OperateLogVO } from '@/api/system/operatelog'
+import type { OperateLogRespVO } from '@/api/system/operatelog'
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getDictLabel, getDictObj } from '@/utils/dict'
 import { ElTag } from 'element-plus'
 
 defineOptions({ name: 'OperateLogV2' })
 
+/** 时间线实际读取的字段，系统、CRM 等模块的操作日志都满足 */
+type OperateLogTimelineItem = Pick<
+  OperateLogRespVO,
+  'createTime' | 'userName' | 'action' | 'userType'
+>
+
 interface Props {
-  logList?: OperateLogVO[] // 操作日志列表
+  logList?: OperateLogTimelineItem[] // 操作日志列表
 }
 
 withDefaults(defineProps<Props>(), {
