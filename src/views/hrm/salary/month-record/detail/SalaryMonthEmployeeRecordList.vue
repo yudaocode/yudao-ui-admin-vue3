@@ -79,7 +79,7 @@ import type { FormInstance } from 'element-plus'
 import type { SalaryOptionValueVO, SalaryOptionVO } from '@/api/hrm/salary/config/option'
 import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
 import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/employee'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmMoney } from '@/views/hrm/utils/format'
 
 defineOptions({ name: 'HrmSalaryMonthEmployeeRecordList' })

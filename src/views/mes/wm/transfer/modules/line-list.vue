@@ -149,11 +149,13 @@
 
 <script setup lang="ts">
 import * as WmTransferLineApi from '@/api/mes/wm/transfer/line'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import WmWarehouseSelect from '@/views/mes/wm/warehouse/components/WmWarehouseSelect.vue'
-import WmWarehouseLocationSelect from '@/views/mes/wm/warehouse/components/WmWarehouseLocationSelect.vue'
-import WmWarehouseAreaSelect from '@/views/mes/wm/warehouse/components/WmWarehouseAreaSelect.vue'
-import WmMaterialStockSelect from '@/views/mes/wm/materialstock/components/WmMaterialStockSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import {
+  WmWarehouseSelect,
+  WmWarehouseLocationSelect,
+  WmWarehouseAreaSelect
+} from '@/views/mes/wm/warehouse/components'
+import { WmMaterialStockSelect } from '@/views/mes/wm/materialstock/components'
 import * as WmMaterialStockApi from '@/api/mes/wm/materialstock'
 import TransferDetailList from './detail-list.vue'
 import TransferDetailForm from './detail-form.vue'

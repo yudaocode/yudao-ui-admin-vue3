@@ -163,7 +163,7 @@ import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
 import * as WmArrivalNoticeApi from '@/api/mes/wm/arrivalnotice'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 import ArrivalNoticeForm from './modules/form.vue'
 import { MesWmArrivalNoticeStatusEnum } from '@/views/mes/utils/constants'
 

@@ -145,7 +145,7 @@
 import { DICT_TYPE, getIntDictOptions, getDictLabel } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import * as WmSalesNoticeApi from '@/api/mes/wm/salesnotice'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
+import { MdClientSelect } from '@/views/mes/md/client/components'
 
 defineOptions({ name: 'WmSalesNoticeSelectDialog' })
 

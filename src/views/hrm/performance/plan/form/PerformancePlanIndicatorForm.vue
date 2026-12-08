@@ -30,8 +30,10 @@
 <script lang="ts" setup>
 import * as PerformanceAssessmentTemplateApi from '@/api/hrm/performance/config/assessment-template'
 import type { PerformancePlanVO } from '@/api/hrm/performance/plan'
-import PerformanceAssessmentConfigEditor from '@/views/hrm/performance/config/assessment-template/components/PerformanceAssessmentConfigEditor.vue'
-import PerformanceAssessmentTemplateSelect from '@/views/hrm/performance/config/assessment-template/components/PerformanceAssessmentTemplateSelect.vue'
+import {
+  PerformanceAssessmentConfigEditor,
+  PerformanceAssessmentTemplateSelect
+} from '@/views/hrm/performance/config/assessment-template/components'
 import { cloneAssessmentConfig, createDefaultAssessmentConfig } from '@/views/hrm/utils/performance'
 
 defineOptions({ name: 'HrmPerformancePlanIndicatorForm' })

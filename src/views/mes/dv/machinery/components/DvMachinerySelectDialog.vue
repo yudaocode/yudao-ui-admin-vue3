@@ -128,7 +128,7 @@ import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as DvMachineryApi from '@/api/mes/dv/machinery'
 import * as MdWorkshopApi from '@/api/mes/md/workstation/workshop'
-import MachineryTypeTree from '../type/components/MachineryTypeTree.vue'
+import { MachineryTypeTree } from '../type/components'
 
 defineOptions({ name: 'DvMachinerySelectDialog' })
 

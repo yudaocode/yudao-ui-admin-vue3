@@ -190,7 +190,7 @@
 import OaTravelApplyForm from './OaTravelApplyForm.vue'
 import OaTravelApplyDetail from './OaTravelApplyDetail.vue'
 import * as TravelApi from '@/api/oa/travel/apply'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { formatDate, dateFormatter } from '@/utils/formatTime'
 import { BpmProcessInstanceStatus } from '@/utils/constants'

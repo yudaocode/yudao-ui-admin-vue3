@@ -226,7 +226,7 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import UserAvatar from '../user/UserAvatar.vue'

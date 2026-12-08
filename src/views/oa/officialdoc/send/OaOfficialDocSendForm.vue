@@ -156,10 +156,10 @@ import * as SendApi from '@/api/oa/officialdoc/send'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as TemplateApi from '@/api/oa/officialdoc/template'
 import { formatDate } from '@/utils/formatTime'
-import OaOfficialDocTemplateSelect from '../template/components/OaOfficialDocTemplateSelect.vue'
+import { OaOfficialDocTemplateSelect } from '../template/components'
 import { useUserStore } from '@/store/modules/user'
-import OaOfficialDocPreview from '../components/OaOfficialDocPreview.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { OaOfficialDocPreview } from '../components'
+import { DeptSelect } from '@/views/system/dept/components'
 import type { FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocSendForm' })

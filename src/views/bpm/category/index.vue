@@ -128,7 +128,7 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { deleteCategory, getCategoryPage } from '@/api/bpm/category'
 import type { BpmCategoryRespVO } from '@/api/bpm/category'
-import CategoryForm from './components/form.vue'
+import { CategoryForm } from './components'
 
 /** BPM 流程分类 列表 */
 defineOptions({ name: 'BpmCategory' })

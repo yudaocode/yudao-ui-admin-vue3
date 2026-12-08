@@ -223,8 +223,8 @@ import { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
 import * as InventoryApi from '@/api/wms/inventory'
 import { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 import { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
-import ItemSkuSelect from '@/views/wms/md/item/sku/components/ItemSkuSelect.vue'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
+import { ItemSkuSelect } from '@/views/wms/md/item/sku/components'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
 import {
   dividePrice,

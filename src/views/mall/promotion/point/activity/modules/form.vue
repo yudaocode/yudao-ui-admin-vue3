@@ -86,7 +86,8 @@
 </template>
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { SpuAndSkuList, SpuProperty, SpuSelect } from '../../../components'
+import type { SpuProperty } from '../../../components'
+import { SpuAndSkuList, SpuSelect } from '../../../components'
 import { cloneDeep } from 'lodash-es'
 import type {
   PointActivityRespVO,
@@ -101,7 +102,8 @@ import {
   updatePointActivity
 } from '@/api/mall/promotion/point'
 import { getSpuList } from '@/api/mall/product/spu'
-import { getPropertyList, RuleConfig } from '@/views/mall/product/spu/components'
+import type { RuleConfig } from '@/views/mall/product/spu/components'
+import { getPropertyList } from '@/views/mall/product/spu/components'
 import { convertToInteger, formatToFraction } from '@/utils'
 
 defineOptions({ name: 'PromotionSeckillActivityForm' })

@@ -160,9 +160,9 @@
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
 import * as ProCardProcessApi from '@/api/mes/pro/card/process'
-import ProProcessSelect from '@/views/mes/pro/process/components/ProProcessSelect.vue'
-import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { ProProcessSelect } from '@/views/mes/pro/process/components'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'CardProcessList' })
 

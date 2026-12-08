@@ -132,7 +132,7 @@
 <script setup lang="ts">
 import * as WmReturnVendorApi from '@/api/mes/wm/returnvendor'
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 import ReturnVendorLineList from './line-list.vue'
 import { MesAutoCodeRuleCode, MesWmReturnVendorStatusEnum } from '@/views/mes/utils/constants'
 

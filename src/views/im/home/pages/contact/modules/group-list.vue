@@ -34,8 +34,8 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
-import GroupItem from '../../../components/group/GroupItem.vue'
+import { Icon } from '@/components/Icon'
+import { GroupItem } from '../../../components'
 import type { GroupLite } from '../../../types'
 
 defineOptions({ name: 'ImContactGroupList' })

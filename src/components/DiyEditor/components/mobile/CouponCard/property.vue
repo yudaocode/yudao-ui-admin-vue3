@@ -83,7 +83,7 @@ import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/couponTem
 import { getCouponTemplateList } from '@/api/mall/promotion/coupon/couponTemplate'
 import { floatToFixed2 } from '@/utils'
 import { CouponTemplateTakeTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'
-import CouponSelect from '@/views/mall/promotion/coupon/components/CouponSelect.vue'
+import { CouponSelect } from '@/views/mall/promotion/coupon/components'
 
 // 优惠券卡片属性面板
 defineOptions({ name: 'CouponCardProperty' })

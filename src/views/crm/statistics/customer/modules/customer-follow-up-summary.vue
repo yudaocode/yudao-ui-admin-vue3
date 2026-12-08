@@ -24,7 +24,7 @@
 </template>
 <script setup lang="ts">
 import * as StatisticsCustomerApi from '@/api/crm/statistics/customer'
-import Echart from '@/components/Echart/src/Echart.vue'
+import { Echart } from '@/components/Echart'
 import { EChartsOption } from 'echarts'
 
 defineOptions({ name: 'CustomerFollowupSummary' })

@@ -185,7 +185,7 @@ import {
   getManagerGroupPage,
   unbanManagerGroup
 } from '@/api/im/manager/group'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import GroupDetail from './modules/detail.vue'
 import GroupBanForm from './modules/ban-form.vue'
 

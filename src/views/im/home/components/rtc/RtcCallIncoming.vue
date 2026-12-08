@@ -73,7 +73,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import UserAvatar from '../user/UserAvatar.vue'
 import type { ImRtcCallNotification } from '../../store/rtcStore'
 import { useGroupCallMembers } from '../../composables/useGroupCallMembers'

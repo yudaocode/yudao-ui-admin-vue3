@@ -55,7 +55,7 @@ import {
 } from '@/api/pms/kb/interaction/share'
 import { Qrcode } from '@/components/Qrcode'
 import download from '@/utils/download'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'PmsKnowledgeDocumentShareDialog' })
 

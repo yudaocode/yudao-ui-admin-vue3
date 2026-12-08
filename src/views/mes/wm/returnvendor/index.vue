@@ -166,7 +166,7 @@ import { DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
 import * as WmReturnVendorApi from '@/api/mes/wm/returnvendor'
 import ReturnVendorForm from './modules/form.vue'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 import { MesWmReturnVendorStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesWmReturnVendor' })

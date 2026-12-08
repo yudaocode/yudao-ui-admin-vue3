@@ -141,7 +141,7 @@
 import { formatDate } from '@/utils/formatTime'
 import { useWebSocket } from '@vueuse/core'
 import { getRefreshToken } from '@/utils/auth'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'InfraWebSocket' })
 

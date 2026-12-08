@@ -93,13 +93,13 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
 import type { HrmEmployeeTransferReqVO, HrmEmployeeVO } from '@/api/hrm/employee'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 import {
   HrmEmployeeChangeReason,
   HrmEmployeeChangeReasonOptions,
   HrmEmployeeChangeType
 } from '@/views/hrm/utils/constants'
-import HrmEmployeeSelect from './components/HrmEmployeeSelect.vue'
+import { HrmEmployeeSelect } from './components'
 
 defineOptions({ name: 'HrmEmployeePositionChangeForm' })
 

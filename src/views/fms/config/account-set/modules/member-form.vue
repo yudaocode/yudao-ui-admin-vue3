@@ -112,7 +112,7 @@ import type { UserRespVO } from '@/api/system/user'
 import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 import { getAccountUserList, updateAccountUserList } from '@/api/fms/config/account-user'
 import type { FmsAccountUserRespVO } from '@/api/fms/config/account-user'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'FmsAccountSetMemberForm' })

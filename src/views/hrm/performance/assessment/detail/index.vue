@@ -173,7 +173,7 @@ import {
   HrmPerformancePlanStatus
 } from '@/views/hrm/utils/constants'
 import { formatHrmDateRange, formatHrmPerformanceCycleType } from '@/views/hrm/utils/format'
-import PerformanceProcessRecordTimeline from '../components/PerformanceProcessRecordTimeline.vue'
+import { PerformanceProcessRecordTimeline } from '../components'
 
 defineOptions({ name: 'HrmPerformanceAssessmentDetail' })
 

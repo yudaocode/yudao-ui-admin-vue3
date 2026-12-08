@@ -161,7 +161,7 @@
 
 <script setup lang="ts">
 import * as SealApplyApi from '@/api/oa/seal/apply'
-import OaSealSelect from '@/views/oa/seal/components/OaSealSelect.vue'
+import { OaSealSelect } from '@/views/oa/seal/components'
 import type { FormRules } from 'element-plus'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { OaSealApplyType, OaSealUseMode } from '@/views/oa/utils/constants'

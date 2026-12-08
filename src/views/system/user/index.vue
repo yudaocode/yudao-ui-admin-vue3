@@ -220,7 +220,7 @@ import * as UserApi from '@/api/system/user'
 import UserForm from './modules/form.vue'
 import UserImportForm from './modules/import-form.vue'
 import UserAssignRoleForm from './modules/assign-role-form.vue'
-import DeptTreeSelect from '@/views/system/dept/components/DeptTreeSelect.vue'
+import { DeptTreeSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'SystemUser' })
 

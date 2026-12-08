@@ -139,7 +139,7 @@ import dayjs from 'dayjs'
 import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
 import * as AttendanceStatisticsApi from '@/api/hrm/attendance/statistics'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 import AttendanceClockDailyDetail from './AttendanceClockDailyDetail.vue'
 
 /** 月度打卡概况列表 */

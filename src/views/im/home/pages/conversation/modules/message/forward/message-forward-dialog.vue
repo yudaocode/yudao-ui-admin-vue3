@@ -144,13 +144,15 @@
 
 <script lang="ts" setup>
 import { computed, reactive, ref } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { createGroup } from '@/api/im/group'
-import ConversationPickerPanel from '@/views/im/home/components/picker/ConversationPickerPanel.vue'
-import FriendPickerPanel from '@/views/im/home/components/picker/FriendPickerPanel.vue'
-import { FacePicker } from '../../../../../components/picker'
+import {
+  FacePicker,
+  ConversationPickerPanel,
+  FriendPickerPanel
+} from '../../../../../components/picker'
 import { useConversationStore } from '@/views/im/home/store/conversationStore'
 import { useFriendStore } from '@/views/im/home/store/friendStore'
 import { useGroupStore } from '@/views/im/home/store/groupStore'

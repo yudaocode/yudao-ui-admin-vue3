@@ -49,7 +49,7 @@
 import dayjs from 'dayjs'
 import { formatDate } from '@/utils/formatTime'
 import * as AttendanceApi from '@/api/oa/attendance'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaAttendanceMonthReport' })
 

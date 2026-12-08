@@ -129,7 +129,7 @@
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as AttendanceApi from '@/api/oa/attendance'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import OaAttendanceForm from './OaAttendanceForm.vue'
 
 defineOptions({ name: 'OaAttendanceList' })

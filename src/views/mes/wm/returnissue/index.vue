@@ -187,7 +187,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import * as WmReturnIssueApi from '@/api/mes/wm/returnissue'
 import ReturnIssueForm from './modules/form.vue'
-import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
+import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
 import { MesWmReturnIssueStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesWmReturnIssue' })

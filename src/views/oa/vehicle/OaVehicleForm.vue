@@ -163,7 +163,7 @@
 
 <script setup lang="ts">
 import type { FormRules } from 'element-plus'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { OA_VEHICLE_STATUS } from '@/views/oa/utils/constants'
 import * as VehicleApi from '@/api/oa/vehicle'

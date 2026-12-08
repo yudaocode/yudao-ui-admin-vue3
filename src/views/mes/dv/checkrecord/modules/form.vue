@@ -73,9 +73,9 @@
 
 <script setup lang="ts">
 import * as DvCheckRecordApi from '@/api/mes/dv/checkrecord'
-import DvMachinerySelect from '@/views/mes/dv/machinery/components/DvMachinerySelect.vue'
-import DvCheckPlanSelect from '@/views/mes/dv/checkplan/components/DvCheckPlanSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
+import { DvCheckPlanSelect } from '@/views/mes/dv/checkplan/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 import CheckRecordLineList from './line-list.vue'
 import {
   MesDvCheckRecordStatusEnum,

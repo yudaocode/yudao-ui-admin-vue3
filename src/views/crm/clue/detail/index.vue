@@ -53,8 +53,7 @@ import * as ClueApi from '@/api/crm/clue'
 import ClueForm from '@/views/crm/clue/modules/form.vue'
 import ClueDetailsHeader from './modules/header.vue' // 线索明细 - 头部
 import ClueDetailsInfo from './modules/info.vue' // 线索明细 - 详细信息
-import PermissionList from '@/views/crm/permission/components/PermissionList.vue' // 团队成员列表（权限）
-import CrmTransferForm from '@/views/crm/permission/components/TransferForm.vue'
+import { PermissionList, CrmTransferForm } from '@/views/crm/permission/components' // 团队成员列表（权限）
 import FollowUpList from '@/views/crm/followup/index.vue'
 import { BizTypeEnum } from '@/api/crm/permission'
 import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'

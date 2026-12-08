@@ -176,7 +176,7 @@ import download from '@/utils/download'
 import { dateFormatter, formatDate, getMonthRange } from '@/utils/formatTime'
 import * as AttendanceClockApi from '@/api/hrm/attendance/clock'
 import { HrmAttendanceClockSource } from '@/views/hrm/utils/constants'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 import AttendanceClockForm from './AttendanceClockForm.vue'
 
 /** 打卡记录列表 */

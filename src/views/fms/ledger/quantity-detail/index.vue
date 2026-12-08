@@ -89,7 +89,7 @@ import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { exportLedgerQuantityDetail, getLedgerQuantityDetailList } from '@/api/fms/ledger'
 import type { FmsLedgerListReqVO, FmsLedgerQuantityDetailRespVO } from '@/api/fms/ledger'
 import { handleTree, treeToList } from '@/utils/tree'
-import FmsLedgerSearchBar from '@/views/fms/ledger/components/search-bar.vue'
+import { FmsLedgerSearchBar } from '@/views/fms/ledger/components'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
 

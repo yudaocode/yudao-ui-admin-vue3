@@ -173,10 +173,10 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as QcOqcApi from '@/api/mes/qc/oqc'
-import OqcForm from './components/form.vue'
+import { OqcForm } from './components'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 import { MesQcStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesQcOqc' })

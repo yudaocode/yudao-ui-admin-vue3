@@ -62,7 +62,7 @@
 <script setup lang="ts">
 import { formatDate } from '@/utils/formatTime'
 import * as ProWorkRecordApi from '@/api/mes/pro/workrecord'
-import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { MesProWorkRecordTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'WorkRecordStatusBar' })

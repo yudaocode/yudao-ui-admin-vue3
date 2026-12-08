@@ -218,7 +218,7 @@ import ReceivablePlanForm from './modules/form.vue'
 import * as CustomerApi from '@/api/crm/customer'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
 import { TabsPaneContext } from 'element-plus'
-import ReceivableForm from '@/views/crm/receivable/components/form.vue'
+import { ReceivableForm } from '@/views/crm/receivable/components'
 
 defineOptions({ name: 'ReceivablePlan' })
 

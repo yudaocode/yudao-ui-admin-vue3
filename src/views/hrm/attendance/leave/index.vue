@@ -157,7 +157,7 @@ import { dateFormatter, formatDate, getMonthRange } from '@/utils/formatTime'
 import download from '@/utils/download'
 import { buildSortingField } from '@/utils'
 import * as AttendanceLeaveApi from '@/api/hrm/attendance/leave'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 
 /** 请假记录 */
 defineOptions({ name: 'HrmAttendanceLeave' })

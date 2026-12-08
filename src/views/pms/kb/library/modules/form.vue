@@ -219,9 +219,9 @@ import {
 } from '@/api/pms/kb/library'
 import type { PmsKnowledgeLibraryTemplateRespVO } from '@/api/pms/kb/library/template'
 import { getCurrentUserId } from '@/utils/auth'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import type { FormRules } from 'element-plus'
-import KnowledgeMemberForm from '../components/member-form.vue'
+import { KnowledgeMemberForm } from '../components'
 
 defineOptions({ name: 'PmsKnowledgeLibraryForm' })
 

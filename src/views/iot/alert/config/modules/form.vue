@@ -114,9 +114,9 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import { IotAlertReceiveTypeEnum } from '@/views/iot/utils/constants'
 import * as UserApi from '@/api/system/user'
-import MailTemplateSelect from '@/views/system/mail/template/components/MailTemplateSelect.vue'
-import NotifyTemplateSelect from '@/views/system/notify/template/components/NotifyTemplateSelect.vue'
-import SmsTemplateSelect from '@/views/system/sms/template/components/SmsTemplateSelect.vue'
+import { MailTemplateSelect } from '@/views/system/mail/template/components'
+import { NotifyTemplateSelect } from '@/views/system/notify/template/components'
+import { SmsTemplateSelect } from '@/views/system/sms/template/components'
 
 /** IoT 告警配置 表单 */
 defineOptions({ name: 'AlertConfigForm' })

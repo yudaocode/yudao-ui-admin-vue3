@@ -149,7 +149,7 @@ import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_AUXILIARY_TYPE } from '@/views/fms/utils/constants'
-import FmsAuxiliaryItemForm from '../components/auxiliary-item-form.vue'
+import { FmsAuxiliaryItemForm } from '../components'
 import FmsAuxiliaryItemImportForm from './item-import-form.vue'
 
 defineOptions({ name: 'FmsAuxiliaryItemPanel' })

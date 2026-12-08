@@ -146,8 +146,8 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import * as WmReturnSalesLineApi from '@/api/mes/wm/returnsales/line'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import WmBatchSelect from '@/views/mes/wm/batch/components/WmBatchSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { WmBatchSelect } from '@/views/mes/wm/batch/components'
 import ReturnSalesDetailList from './detail-list.vue'
 import ReturnSalesDetailForm from './detail-form.vue'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'

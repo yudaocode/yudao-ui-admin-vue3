@@ -177,7 +177,7 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as AnnouncementApi from '@/api/oa/announcement'
 import { dateFormatter } from '@/utils/formatTime'
-import OaAnnouncementDetail from '../list/components/OaAnnouncementDetail.vue'
+import { OaAnnouncementDetail } from '../list/components'
 
 defineOptions({ name: 'OaAnnouncementMy' })
 

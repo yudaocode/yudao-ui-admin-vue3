@@ -10,7 +10,9 @@
 </template>
 
 <script lang="ts" setup>
-import { KeFuConversationList, KeFuMessageList, MemberInfo } from './modules'
+import KeFuConversationList from './modules/conversation-list.vue'
+import KeFuMessageList from './modules/message-list.vue'
+import MemberInfo from './modules/member/member-info.vue'
 import { WebSocketMessageTypeConstants } from './modules/tools/constants'
 import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
 import { getRefreshToken } from '@/utils/auth'

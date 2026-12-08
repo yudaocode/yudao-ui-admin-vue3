@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import * as WmItemReceiptLineApi from '@/api/mes/wm/itemreceipt/line'
-import ItemReceiptForm from '@/views/mes/wm/itemreceipt/components/form.vue'
+import { ItemReceiptForm } from '@/views/mes/wm/itemreceipt/components'
 
 defineOptions({ name: 'VendorItemReceiptList' })
 

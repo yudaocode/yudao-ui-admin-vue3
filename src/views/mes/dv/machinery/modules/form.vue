@@ -122,8 +122,8 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import * as DvMachineryApi from '@/api/mes/dv/machinery'
-import MdWorkshopSelect from '@/views/mes/md/workstation/components/MdWorkshopSelect.vue'
-import DvMachineryTypeSelect from '@/views/mes/dv/machinery/type/components/DvMachineryTypeSelect.vue'
+import { MdWorkshopSelect } from '@/views/mes/md/workstation/components'
+import { DvMachineryTypeSelect } from '@/views/mes/dv/machinery/type/components'
 import MachineryCheckRecordList from './check-record-list.vue'
 import MachineryMaintenRecordList from './mainten-record-list.vue'
 import MachineryRepairList from './repair-list.vue'

@@ -153,8 +153,8 @@
 <script setup lang="ts">
 import * as DvRepairApi from '@/api/mes/dv/repair'
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import DvMachinerySelect from '@/views/mes/dv/machinery/components/DvMachinerySelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 import RepairLineList from './line-list.vue'
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import {

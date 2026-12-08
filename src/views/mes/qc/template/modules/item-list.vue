@@ -152,7 +152,7 @@
 
 <script setup lang="ts">
 import * as QcTemplateItemApi from '@/api/mes/qc/template/item'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 
 defineOptions({ name: 'TemplateItemList' })
 

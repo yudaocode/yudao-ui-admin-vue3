@@ -165,8 +165,8 @@ import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
 import * as WmItemReceiptApi from '@/api/mes/wm/itemreceipt'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
-import ItemReceiptForm from './components/form.vue'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
+import { ItemReceiptForm } from './components'
 import { MesWmItemReceiptStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesWmItemReceipt' })

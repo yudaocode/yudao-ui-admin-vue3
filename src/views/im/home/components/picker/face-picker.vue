@@ -190,7 +190,7 @@
 import { computed, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { updateFile } from '@/api/infra/file'
 import { useFaceStore } from '@/views/im/home/store/faceStore'
 import { IM_EMOJI_LIST } from '@/views/im/utils/emoji'

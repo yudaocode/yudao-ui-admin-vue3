@@ -168,7 +168,7 @@ import type {
   ImGroupMessageManagerRespVO
 } from '@/api/im/manager/message/group'
 import { getManagerGroupMessagePage } from '@/api/im/manager/message/group'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import { GroupSelect } from '@/views/im/manager/group/components'
 import { MessageContentPreview } from '../components'
 import GroupMessageDetail from './modules/detail.vue'

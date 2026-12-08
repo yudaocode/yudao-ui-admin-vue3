@@ -56,7 +56,7 @@
 <script lang="ts" setup>
 import type { ProductPropertyValueRespVO } from '@/api/mall/product/property'
 import { createPropertyValue, getPropertyValueSimpleList } from '@/api/mall/product/property'
-import { PropertyAndValues } from '@/views/mall/product/spu/components'
+import type { PropertyAndValues } from '@/views/mall/product/spu/components'
 import { propTypes } from '@/utils/propTypes'
 import type { PropType } from 'vue'
 

@@ -141,8 +141,8 @@
 <script setup lang="ts">
 import * as WmProductReceiptLineApi from '@/api/mes/wm/productreceipt/line'
 import { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
-import WmMaterialStockSelect from '@/views/mes/wm/materialstock/components/WmMaterialStockSelect.vue'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { WmMaterialStockSelect } from '@/views/mes/wm/materialstock/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 import ProductReceiptDetailList from './detail-list.vue'
 import ProductReceiptDetailForm from './detail-form.vue'
 import { BarcodeDetail, PrinterLabel } from '@/views/mes/wm/barcode/components'

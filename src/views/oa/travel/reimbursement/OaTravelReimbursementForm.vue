@@ -166,7 +166,7 @@ import dayjs from 'dayjs'
 import type { TableColumnCtx } from 'element-plus'
 import * as TravelApi from '@/api/oa/travel/reimbursement'
 import type { TravelApplyVO } from '@/api/oa/travel/apply'
-import OaTravelApplySelect from '@/views/oa/travel/apply/components/OaTravelApplySelect.vue'
+import { OaTravelApplySelect } from '@/views/oa/travel/apply/components'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { BpmProcessInstanceStatus } from '@/utils/constants'
 

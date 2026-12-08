@@ -159,7 +159,7 @@ import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import * as WmWarehouseLocationApi from '@/api/mes/wm/warehouse/location'
 import * as WmWarehouseAreaApi from '@/api/mes/wm/warehouse/area'
-import AreaForm from './components/form.vue'
+import { AreaForm } from './components'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 

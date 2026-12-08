@@ -64,7 +64,7 @@
 import { parseId } from '@/utils/id'
 
 import * as ReimbursementApi from '@/api/oa/reimbursement'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate, dateFormatter } from '@/utils/formatTime'
 import { BpmProcessInstanceStatus } from '@/utils/constants'

@@ -91,7 +91,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import * as AttendanceClockApi from '@/api/hrm/attendance/clock'
 import { HrmAttendanceClockType } from '@/views/hrm/utils/constants'
-import HrmEmployeeSelect from '@/views/hrm/employee/components/HrmEmployeeSelect.vue'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 /** 打卡记录表单 */
 defineOptions({ name: 'HrmAttendanceClockForm' })

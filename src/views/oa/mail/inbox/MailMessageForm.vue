@@ -87,7 +87,7 @@
 import type { UploadUserFile } from 'element-plus'
 import type { IDomEditor } from '@wangeditor-next/editor'
 import * as MessageApi from '@/api/oa/mail/message'
-import MailAddressSelect from '../account/components/MailAddressSelect.vue'
+import { MailAddressSelect } from '../account/components'
 
 defineOptions({ name: 'OaMailMessageForm' })
 

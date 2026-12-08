@@ -136,7 +136,7 @@
 <script setup lang="ts">
 import { ProductCardProperty } from './config'
 import { useVModel } from '@vueuse/core'
-import SpuShowcase from '@/views/mall/product/spu/components/SpuShowcase.vue'
+import { SpuShowcase } from '@/views/mall/product/spu/components'
 
 // 商品卡片属性面板
 defineOptions({ name: 'ProductCardProperty' })

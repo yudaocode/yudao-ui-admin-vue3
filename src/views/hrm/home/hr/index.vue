@@ -28,11 +28,13 @@
 <script lang="ts" setup>
 import * as HomeApi from '@/api/hrm/home'
 import { HrmHomeCalendarItemType } from '@/views/hrm/utils/constants'
-import HrmHomeCalendar from '../components/HrmHomeCalendar.vue'
-import HrmHomeEmployeeSurvey from '../components/HrmHomeEmployeeSurvey.vue'
-import HrmHomeRecruitSurvey from '../components/HrmHomeRecruitSurvey.vue'
-import HrmHomeSalarySurvey from '../components/HrmHomeSalarySurvey.vue'
-import HrmHomeTodoSurvey from '../components/HrmHomeTodoSurvey.vue'
+import {
+  HrmHomeCalendar,
+  HrmHomeEmployeeSurvey,
+  HrmHomeRecruitSurvey,
+  HrmHomeSalarySurvey,
+  HrmHomeTodoSurvey
+} from '../components'
 
 defineOptions({ name: 'HrmHrHome' })
 

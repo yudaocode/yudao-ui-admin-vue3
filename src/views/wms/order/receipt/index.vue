@@ -406,8 +406,8 @@ import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as ReceiptOrderApi from '@/api/wms/order/receipt'
 import { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
-import MerchantSelect from '@/views/wms/md/merchant/components/MerchantSelect.vue'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
+import { MerchantSelect } from '@/views/wms/md/merchant/components'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
   OrderDeleteStatusList,
   OrderStatusEnum,
@@ -420,7 +420,7 @@ import {
   PRICE_PRECISION,
   QUANTITY_PRECISION
 } from '@/views/wms/utils/format'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import ReceiptOrderDetail from './modules/detail.vue'
 import ReceiptOrderForm from './modules/form.vue'
 import ReceiptOrderPrint from './modules/print.vue'

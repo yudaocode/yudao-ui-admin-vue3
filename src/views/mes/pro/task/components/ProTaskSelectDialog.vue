@@ -154,9 +154,9 @@
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import * as ProTaskApi from '@/api/mes/pro/task'
-import ProProcessSelect from '@/views/mes/pro/process/components/ProProcessSelect.vue'
-import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
-import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
+import { ProProcessSelect } from '@/views/mes/pro/process/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 
 defineOptions({ name: 'ProTaskSelectDialog' })
 

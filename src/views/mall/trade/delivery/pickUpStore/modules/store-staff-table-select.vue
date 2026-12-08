@@ -138,7 +138,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as UserApi from '@/api/system/user'
 import type { UserRespVO } from '@/api/system/user'
-import DeptTreeSelect from '@/views/system/dept/components/DeptTreeSelect.vue'
+import { DeptTreeSelect } from '@/views/system/dept/components'
 
 // 是否全选
 const isCheckAll = ref(false)

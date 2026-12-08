@@ -34,7 +34,7 @@
 <script setup lang="ts">
 import type { MemberUserUpdateLevelReqVO } from '@/api/member/user'
 import { getUser, updateUserLevel } from '@/api/member/user'
-import MemberLevelSelect from '@/views/member/level/components/MemberLevelSelect.vue'
+import { MemberLevelSelect } from '@/views/member/level/components'
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗

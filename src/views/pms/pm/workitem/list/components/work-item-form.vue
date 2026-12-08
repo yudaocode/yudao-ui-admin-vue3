@@ -223,7 +223,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { getWorkItemTypeName } from '@/views/pms/pm/utils/format'
 import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
 import { IterationSelect } from '@/views/pms/pm/iteration/components'
-import WorkItemSelect from '../../components/work-item-select.vue'
+import { WorkItemSelect } from '../../components'
 import { WorkItemLabelList, WorkItemLabelSelect } from '../../label/components'
 
 defineOptions({ name: 'PmsWorkItemForm' })

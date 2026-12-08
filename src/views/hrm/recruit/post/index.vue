@@ -190,9 +190,9 @@ import { ElMessageBox, type FormInstance, type TabsPaneContext } from 'element-p
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as RecruitPostApi from '@/api/hrm/recruit/post'
-import AreaSelect from '@/views/system/area/components/AreaSelect.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import HrmEmployeeSelect from '@/views/hrm/employee/components/HrmEmployeeSelect.vue'
+import { AreaSelect } from '@/views/system/area/components'
+import { DeptSelect } from '@/views/system/dept/components'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import RecruitPostForm from './RecruitPostForm.vue'
 import {
   HrmEmployeeEntryStatus,

@@ -284,8 +284,8 @@
 
 <script setup lang="ts">
 import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { BpmProcessInstanceStatus } from '@/utils/constants'

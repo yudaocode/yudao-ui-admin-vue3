@@ -164,7 +164,7 @@ import { parseId } from '@/utils/id'
 
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { updateFile } from '@/api/infra/file'
 import { useConversationStore } from '@/views/im/home/store/conversationStore'
 import { useGroupStore } from '@/views/im/home/store/groupStore'
@@ -198,7 +198,7 @@ import { FacePicker } from '../../../../components/picker'
 import MentionPicker from './mention-picker.vue'
 import VoiceRecorder from './voice-recorder.vue'
 import ReplyPreview from '../message/reply-preview.vue'
-import type { GroupMemberLite } from '../../../../components/group/GroupMember.vue'
+import type { GroupMemberLite } from '../../../../components'
 import type { Conversation } from '@/views/im/home/types'
 
 defineOptions({ name: 'ImMessageInput' })

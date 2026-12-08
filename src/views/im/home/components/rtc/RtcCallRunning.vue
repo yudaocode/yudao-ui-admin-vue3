@@ -188,7 +188,7 @@
 
 <script lang="ts" setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import UserAvatar from '../user/UserAvatar.vue'
 import RtcCallParticipantTile, { type CallParticipantVM } from './RtcCallParticipantTile.vue'
 import { formatCallDuration } from '@/views/im/utils/time'

@@ -100,8 +100,8 @@
 import * as ProAndonConfigApi from '@/api/mes/pro/andon/config'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { MesProAndonLevelEnum } from '@/views/mes/utils/constants'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import RoleSelect from '@/views/system/role/components/RoleSelect.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { RoleSelect } from '@/views/system/role/components'
 
 /** 安灯呼叫配置弹窗（内联编辑表格） */
 defineOptions({ name: 'AndonConfigDialog' })

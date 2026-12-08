@@ -60,8 +60,8 @@ import { CommonStatusEnum } from '@/utils/constants'
 import { ImConversationType, ImMessageReceiptStatus } from '../../../../../utils/constants'
 import type { Message } from '../../../../types'
 import { useMessageStore } from '../../../../store/messageStore'
-import GroupMember, { type GroupMemberLite } from '../../../../components/group/GroupMember.vue'
-import PagedScroller from '../../../../components/PagedScroller.vue'
+import type { GroupMemberLite } from '../../../../components'
+import { GroupMember, PagedScroller } from '../../../../components'
 
 defineOptions({ name: 'ImMessageReadStatus' })
 

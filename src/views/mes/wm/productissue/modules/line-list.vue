@@ -116,7 +116,7 @@
 
 <script setup lang="ts">
 import * as WmProductIssueLineApi from '@/api/mes/wm/productissue/line'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 import ProductIssueDetailList from './detail-list.vue'
 import ProductIssueDetailForm from './detail-form.vue'
 

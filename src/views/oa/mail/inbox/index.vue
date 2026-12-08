@@ -64,7 +64,7 @@
 import * as AccountApi from '@/api/oa/mail/account'
 import * as MessageApi from '@/api/oa/mail/message'
 import MailMessageForm from './MailMessageForm.vue'
-import MailFolderList from './components/MailFolderList.vue'
+import { MailFolderList } from './components'
 import MailMessageList from './MailMessageList.vue'
 import MailMessageDetail from './MailMessageDetail.vue'
 import * as FolderApi from '@/api/oa/mail/folder'

@@ -102,9 +102,9 @@
 <script setup lang="ts">
 import { dateFormatter2 } from '@/utils/formatTime'
 import * as WmPackageLineApi from '@/api/mes/wm/packages/line'
-import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
+import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
 import { MesProWorkOrderStatusEnum } from '@/views/mes/utils/constants'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 
 defineOptions({ name: 'PackageLineList' })
 

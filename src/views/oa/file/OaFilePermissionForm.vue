@@ -92,8 +92,8 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import type { FormRules } from 'element-plus'
 import * as PermissionApi from '@/api/oa/file/permission'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
+import { DeptSelect } from '@/views/system/dept/components'
 import { OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaFilePermissionForm' })

@@ -90,7 +90,7 @@
 import { dateFormatter } from '@/utils/formatTime'
 import type { MemberTagPageReqVO, MemberTagRespVO } from '@/api/member/tag'
 import { deleteTag, getTagPage } from '@/api/member/tag'
-import TagForm from './components/form.vue'
+import { TagForm } from './components'
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 

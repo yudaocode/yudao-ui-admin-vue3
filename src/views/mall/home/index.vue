@@ -77,8 +77,7 @@ import MemberStatisticsCard from './modules/member-statistics-card.vue'
 import OperationDataCard from './modules/operation-data-card.vue'
 import ShortcutCard from './modules/shortcut-card.vue'
 import TradeTrendCard from './modules/trade-trend-card.vue'
-import MemberTerminalCard from '@/views/mall/statistics/member/components/MemberTerminalCard.vue'
-import MemberFunnelCard from '@/views/mall/statistics/member/components/MemberFunnelCard.vue'
+import { MemberTerminalCard, MemberFunnelCard } from '@/views/mall/statistics/member/components'
 
 /** 商城首页 */
 defineOptions({ name: 'MallHome' })

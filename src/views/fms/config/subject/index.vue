@@ -190,7 +190,7 @@ import { checkPermi } from '@/utils/permission'
 import { handleTree } from '@/utils/tree'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_SUBJECT_STATUS, FMS_SUBJECT_TYPE } from '@/views/fms/utils/constants'
-import FmsSubjectForm from './components/subject-form.vue'
+import { FmsSubjectForm } from './components'
 import FmsSubjectImportForm from './modules/import-form.vue'
 
 defineOptions({ name: 'FmsSubject' })

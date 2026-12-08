@@ -1,0 +1,5 @@
+export { default as HrmHomeCalendar } from './HrmHomeCalendar.vue'
+export { default as HrmHomeEmployeeSurvey } from './HrmHomeEmployeeSurvey.vue'
+export { default as HrmHomeRecruitSurvey } from './HrmHomeRecruitSurvey.vue'
+export { default as HrmHomeSalarySurvey } from './HrmHomeSalarySurvey.vue'
+export { default as HrmHomeTodoSurvey } from './HrmHomeTodoSurvey.vue'

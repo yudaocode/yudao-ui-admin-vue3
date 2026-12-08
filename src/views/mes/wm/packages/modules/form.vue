@@ -181,9 +181,9 @@
 <script setup lang="ts">
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
 import * as WmPackageApi from '@/api/mes/wm/packages'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
-import MdUnitMeasureSelect from '@/views/mes/md/unitmeasure/components/MdUnitMeasureSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { MdUnitMeasureSelect } from '@/views/mes/md/unitmeasure/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 import SubPackageList from './sub-package-list.vue'
 import PackageLineList from './package-line-list.vue'
 import { MesAutoCodeRuleCode, MesWmPackageStatusEnum } from '@/views/mes/utils/constants'

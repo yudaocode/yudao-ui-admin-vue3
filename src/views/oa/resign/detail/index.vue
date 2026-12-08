@@ -42,7 +42,7 @@
 import { parseId } from '@/utils/id'
 
 import * as ResignApplyApi from '@/api/oa/resign'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import { BpmProcessInstanceStatus } from '@/utils/constants'

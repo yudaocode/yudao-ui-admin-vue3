@@ -99,7 +99,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { formatSeconds } from '@/utils/formatTime'
 import { formatFileSize } from '@/utils/file'
 
@@ -108,7 +108,7 @@ import { useMessageStore } from '../../../../store/messageStore'
 import { getSenderDisplayName } from '@/views/im/utils/user'
 import { ImContentType } from '@/views/im/utils/constants'
 import { getClientConversationId } from '@/views/im/utils/db'
-import CardLineLabel from '@/views/im/home/components/card/CardLineLabel.vue'
+import { CardLineLabel } from '@/views/im/home/components'
 import {
   parseMessage,
   getFileIconInfo,

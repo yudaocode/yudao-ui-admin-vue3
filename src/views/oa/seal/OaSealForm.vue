@@ -159,8 +159,8 @@ import type { FormRules } from 'element-plus'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { OaSealStatus } from '@/views/oa/utils/constants'
 import * as SealApi from '@/api/oa/seal'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { DeptSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'OaSealForm' })
 

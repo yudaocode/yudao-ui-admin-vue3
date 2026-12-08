@@ -141,7 +141,7 @@
 <script lang="ts" setup>
 import { PromotionPointProperty } from './config'
 import { useVModel } from '@vueuse/core'
-import PointShowcase from '@/views/mall/promotion/point/components/PointShowcase.vue'
+import { PointShowcase } from '@/views/mall/promotion/point/components'
 
 // 秒杀属性面板
 defineOptions({ name: 'PromotionPointProperty' })

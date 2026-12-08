@@ -127,7 +127,7 @@ import { CommonStatusEnum } from '@/utils/constants'
 import { dateFormatter } from '@/utils/formatTime'
 import * as MdItemApi from '@/api/mes/md/item'
 import { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
-import MdItemTypeTree from '@/views/mes/md/item/type/components/MdItemTypeTree.vue'
+import { MdItemTypeTree } from '@/views/mes/md/item/type/components'
 
 defineOptions({ name: 'MdItemSelectDialog' })
 

@@ -244,8 +244,8 @@ import download from '@/utils/download'
 import { handleTree } from '@/utils/tree'
 import * as ProWorkOrderApi from '@/api/mes/pro/workorder'
 import WorkOrderForm from './modules/form.vue'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MdClientSelect } from '@/views/mes/md/client/components'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 import {
   MesProWorkOrderStatusEnum,

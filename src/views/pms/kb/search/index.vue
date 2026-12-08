@@ -99,7 +99,7 @@ import { getKnowledgeDocumentSearchPage } from '@/api/pms/kb/content/document'
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter, defaultShortcuts } from '@/utils/formatTime'
 import { KnowledgeLibrarySelect } from '@/views/pms/kb/library/components'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
 import { formatKnowledgeFileSize } from '@/views/pms/kb/utils/format'
 
 defineOptions({ name: 'PmsKnowledgeSearch' })

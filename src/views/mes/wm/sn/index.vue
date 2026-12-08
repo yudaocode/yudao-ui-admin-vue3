@@ -140,7 +140,7 @@
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as WmSnApi from '@/api/mes/wm/sn'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 import WmSnGenerateForm from './modules/form.vue'
 import WmSnDetailDialog from './modules/detail.vue'
 

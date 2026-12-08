@@ -60,11 +60,10 @@ import ContractProductList from './modules/product-list.vue'
 import { BizTypeEnum } from '@/api/crm/permission'
 import { getOperateLogPage } from '@/api/crm/operateLog'
 import ContractForm from '@/views/crm/contract/modules/form.vue'
-import CrmTransferForm from '@/views/crm/permission/components/TransferForm.vue'
-import PermissionList from '@/views/crm/permission/components/PermissionList.vue'
+import { CrmTransferForm, PermissionList } from '@/views/crm/permission/components'
 import FollowUpList from '@/views/crm/followup/index.vue'
-import ReceivableList from '@/views/crm/receivable/components/ReceivableList.vue'
-import ReceivablePlanList from '@/views/crm/receivable/plan/components/ReceivablePlanList.vue'
+import { ReceivableList } from '@/views/crm/receivable/components'
+import { ReceivablePlanList } from '@/views/crm/receivable/plan/components'
 
 defineOptions({ name: 'CrmContractDetail' })
 const props = defineProps<{ id?: number }>()

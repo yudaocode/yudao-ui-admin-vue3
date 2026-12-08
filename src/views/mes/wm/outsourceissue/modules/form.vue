@@ -106,8 +106,8 @@
 <script setup lang="ts">
 import * as WmOutsourceIssueApi from '@/api/mes/wm/outsourceissue'
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
-import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
 import OutsourceIssueLineList from './line-list.vue'
 import { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
 import {

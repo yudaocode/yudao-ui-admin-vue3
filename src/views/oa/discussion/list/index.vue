@@ -91,7 +91,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as DiscussionApi from '@/api/oa/discussion'
 import { buildSortingField } from '@/utils'
 import { dateFormatter } from '@/utils/formatTime'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaDiscussionList' })
 

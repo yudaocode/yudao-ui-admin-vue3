@@ -155,7 +155,7 @@ import type {
   ImPrivateMessageManagerRespVO
 } from '@/api/im/manager/message/private'
 import { getManagerPrivateMessagePage } from '@/api/im/manager/message/private'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import { MessageContentPreview } from '../components'
 import PrivateMessageDetail from './modules/detail.vue'
 

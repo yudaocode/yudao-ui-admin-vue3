@@ -187,7 +187,7 @@ import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import * as WmOutsourceReceiptApi from '@/api/mes/wm/outsourcereceipt'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 import OutsourceReceiptForm from './modules/form.vue'
 import { MesWmOutsourceReceiptStatusEnum } from '@/views/mes/utils/constants'
 

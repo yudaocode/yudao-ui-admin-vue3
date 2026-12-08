@@ -133,8 +133,8 @@
 
 <script setup lang="ts">
 import * as WmReturnVendorLineApi from '@/api/mes/wm/returnvendor/line'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import WmBatchSelect from '@/views/mes/wm/batch/components/WmBatchSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { WmBatchSelect } from '@/views/mes/wm/batch/components'
 import ReturnVendorDetailList from './detail-list.vue'
 import ReturnVendorDetailForm from './detail-form.vue'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'

@@ -157,8 +157,8 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
 import * as ProWorkOrderApi from '@/api/mes/pro/workorder'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MdClientSelect } from '@/views/mes/md/client/components'
 
 defineOptions({ name: 'ProWorkOrderSelectDialog' })
 

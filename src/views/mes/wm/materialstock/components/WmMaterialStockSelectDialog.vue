@@ -153,12 +153,14 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import * as WmMaterialStockApi from '@/api/mes/wm/materialstock'
 import { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
-import MdItemTypeTree from '@/views/mes/md/item/type/components/MdItemTypeTree.vue'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
-import WmWarehouseSelect from '@/views/mes/wm/warehouse/components/WmWarehouseSelect.vue'
-import WmWarehouseLocationSelect from '@/views/mes/wm/warehouse/components/WmWarehouseLocationSelect.vue'
-import WmWarehouseAreaSelect from '@/views/mes/wm/warehouse/components/WmWarehouseAreaSelect.vue'
+import { MdItemTypeTree } from '@/views/mes/md/item/type/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
+import {
+  WmWarehouseSelect,
+  WmWarehouseLocationSelect,
+  WmWarehouseAreaSelect
+} from '@/views/mes/wm/warehouse/components'
 
 defineOptions({ name: 'WmMaterialStockSelectDialog' })
 

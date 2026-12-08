@@ -163,7 +163,7 @@ import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
 import * as WmOutsourceIssueApi from '@/api/mes/wm/outsourceissue'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 import OutsourceIssueForm from './modules/form.vue'
 import { MesWmOutsourceIssueStatusEnum } from '@/views/mes/utils/constants'
 

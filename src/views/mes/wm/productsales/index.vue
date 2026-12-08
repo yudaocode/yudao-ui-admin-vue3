@@ -209,8 +209,8 @@ import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import * as WmProductSalesApi from '@/api/mes/wm/productsales'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
-import ProductSalesForm from './components/form.vue'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { ProductSalesForm } from './components'
 import { MesWmProductSalesStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesWmProductSales' })

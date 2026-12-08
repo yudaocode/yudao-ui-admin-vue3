@@ -29,9 +29,8 @@
 <script lang="ts" setup>
 import * as HomeApi from '@/api/hrm/home'
 import { HrmHomeCalendarItemType } from '@/views/hrm/utils/constants'
-import HrmHomeCalendar from '../components/HrmHomeCalendar.vue'
-import HrmTeamOverview from './components/HrmTeamOverview.vue'
-import HrmTeamSurvey from './components/HrmTeamSurvey.vue'
+import { HrmHomeCalendar } from '../components'
+import { HrmTeamOverview, HrmTeamSurvey } from './components'
 
 defineOptions({ name: 'HrmTeamHome' })
 

@@ -90,9 +90,9 @@ import * as FollowUpRecordApi from '@/api/crm/followup'
 import { BizTypeEnum } from '@/api/crm/permission'
 import FollowUpRecordBusinessForm from './business-form.vue'
 import FollowUpRecordContactForm from './contact-form.vue'
-import BusinessListModal from '@/views/crm/business/components/BusinessListModal.vue'
+import { BusinessListModal } from '@/views/crm/business/components'
 import * as BusinessApi from '@/api/crm/business'
-import ContactListModal from '@/views/crm/contact/components/ContactListModal.vue'
+import { ContactListModal } from '@/views/crm/contact/components'
 import * as ContactApi from '@/api/crm/contact'
 
 type FollowUpBusiness = BusinessApi.CrmBusinessRespVO // 从商机列表选择的商机

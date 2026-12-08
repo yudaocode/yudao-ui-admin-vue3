@@ -132,11 +132,11 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as QcPendingInspectApi from '@/api/mes/qc/pendinginspect'
 import { MesQcTypeEnum } from '@/views/mes/utils/constants'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import IqcForm from '@/views/mes/qc/iqc/components/form.vue'
-import IpqcForm from '@/views/mes/qc/ipqc/components/form.vue'
-import RqcForm from '@/views/mes/qc/rqc/components/form.vue'
-import OqcForm from '@/views/mes/qc/oqc/components/form.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { IqcForm } from '@/views/mes/qc/iqc/components'
+import { IpqcForm } from '@/views/mes/qc/ipqc/components'
+import { RqcForm } from '@/views/mes/qc/rqc/components'
+import { OqcForm } from '@/views/mes/qc/oqc/components'
 
 defineOptions({ name: 'MesQcPendingInspect' })
 

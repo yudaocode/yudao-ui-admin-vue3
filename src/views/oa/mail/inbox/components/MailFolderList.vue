@@ -51,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import MailAccountSelect from '../../account/components/MailAccountSelect.vue'
+import { MailAccountSelect } from '../../account/components'
 import type { MailAccountVO } from '@/api/oa/mail/account'
 import type { MailFolderVO } from '@/api/oa/mail/folder'
 

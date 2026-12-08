@@ -309,14 +309,12 @@
 
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
-import OaContactCategorySelect from './components/OaContactCategorySelect.vue'
+import { OaContactCategorySelect, OaContactCategoryList, OaContactDetail } from './components'
 import { dateFormatter } from '@/utils/formatTime'
 import * as ContactApi from '@/api/oa/contact'
 import * as ContactCategoryApi from '@/api/oa/contact/category'
 import { useUserStore } from '@/store/modules/user'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import OaContactCategoryList from './components/OaContactCategoryList.vue'
-import OaContactDetail from './components/OaContactDetail.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import OaContactForm from './OaContactForm.vue'
 import { OA_CONTACT_SCENE_TYPE } from '@/views/oa/utils/constants'
 

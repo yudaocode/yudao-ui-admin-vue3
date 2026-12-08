@@ -72,9 +72,9 @@
 
 <script setup lang="ts">
 import * as DvMaintenRecordApi from '@/api/mes/dv/maintenrecord'
-import DvMachinerySelect from '@/views/mes/dv/machinery/components/DvMachinerySelect.vue'
-import DvCheckPlanSelect from '@/views/mes/dv/checkplan/components/DvCheckPlanSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
+import { DvCheckPlanSelect } from '@/views/mes/dv/checkplan/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 import MaintenRecordLineList from './line-list.vue'
 import { getCurrentUserId } from '@/utils/auth'
 import {

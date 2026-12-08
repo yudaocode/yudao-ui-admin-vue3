@@ -131,7 +131,7 @@
 import * as WmSalesNoticeApi from '@/api/mes/wm/salesnotice'
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
 import SalesNoticeLineList from './line-list.vue'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
+import { MdClientSelect } from '@/views/mes/md/client/components'
 import { MesAutoCodeRuleCode, MesWmSalesNoticeStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'SalesNoticeForm' })

@@ -81,8 +81,8 @@
 
 <script lang="ts" setup>
 import type { PerformanceScopeVO } from '@/api/hrm/performance/plan'
-import HrmEmployeeSelect from '@/views/hrm/employee/components/HrmEmployeeSelect.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
+import { DeptSelect } from '@/views/system/dept/components'
 import {
   HRM_EMPLOYEE_NON_FORMAL_STATUSES,
   HrmEmployeeStatus,

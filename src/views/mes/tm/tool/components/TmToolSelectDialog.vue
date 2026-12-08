@@ -134,7 +134,7 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as TmToolApi from '@/api/mes/tm/tool'
-import TmToolTypeSelect from '../type/components/TmToolTypeSelect.vue'
+import { TmToolTypeSelect } from '../type/components'
 
 defineOptions({ name: 'TmToolSelectDialog' })
 

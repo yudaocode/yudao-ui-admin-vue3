@@ -133,7 +133,7 @@
 
 <script setup lang="ts">
 import * as ReimbursementApi from '@/api/oa/reimbursement'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
 import type { FormRules } from 'element-plus'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 

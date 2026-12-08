@@ -194,7 +194,7 @@
 <script lang="ts" setup>
 import { computed, inject } from 'vue'
 import { useClipboard } from '@vueuse/core'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 import { ElMessageBox } from 'element-plus'
 
@@ -260,7 +260,8 @@ import type { Message } from '../../../../types'
 import MessageReadStatus from './message-read-status.vue'
 import ReplyPreview from './reply-preview.vue'
 import TipSegments from './tip-segments.vue'
-import UserAvatar from '../../../../components/user/UserAvatar.vue'
+import type { GroupMemberLite } from '../../../../components'
+import { UserAvatar } from '../../../../components'
 import MessageBubble from './message-bubble.vue'
 import {
   IM_FORWARD_DIALOG_KEY,
@@ -268,7 +269,6 @@ import {
   IM_RTC_REDIAL_KEY
 } from './forward/keys'
 import { useMessageMultiSelect } from '../../../../composables/useMessageMultiSelect'
-import type { GroupMemberLite } from '../../../../components/group/GroupMember.vue'
 
 defineOptions({ name: 'ImMessageItem' })
 

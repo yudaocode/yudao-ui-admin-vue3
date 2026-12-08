@@ -151,12 +151,11 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as WmMaterialStockApi from '@/api/mes/wm/materialstock'
-import MdItemTypeTree from '@/views/mes/md/item/type/components/MdItemTypeTree.vue'
-import AreaForm from '@/views/mes/wm/warehouse/area/components/form.vue'
-import BatchDetail from '@/views/mes/wm/batch/components/detail.vue'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import WmWarehouseSelect from '@/views/mes/wm/warehouse/components/WmWarehouseSelect.vue'
-import WmWarehouseLocationSelect from '@/views/mes/wm/warehouse/components/WmWarehouseLocationSelect.vue'
+import { MdItemTypeTree } from '@/views/mes/md/item/type/components'
+import { AreaForm } from '@/views/mes/wm/warehouse/area/components'
+import { BatchDetail } from '@/views/mes/wm/batch/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { WmWarehouseSelect, WmWarehouseLocationSelect } from '@/views/mes/wm/warehouse/components'
 
 defineOptions({ name: 'MesWmMaterialStock' })
 

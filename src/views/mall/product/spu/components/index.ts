@@ -59,3 +59,5 @@ const getPropertyList = (spu: Pick<SkuListSpu, 'specType' | 'skus'>): PropertyAn
 
 export type { PropertyAndValues, RuleConfig, SkuListSpu, SkuRow }
 export { SkuList, getPropertyList }
+export { default as SpuShowcase } from './SpuShowcase.vue'
+export { default as SkuTableSelect } from './SkuTableSelect.vue'

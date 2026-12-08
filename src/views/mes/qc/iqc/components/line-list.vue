@@ -41,7 +41,7 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import * as QcIqcLineApi from '@/api/mes/qc/iqc/line'
-import DefectRecordInlineList from '@/views/mes/qc/defectrecord/components/DefectRecordInlineList.vue'
+import { DefectRecordInlineList } from '@/views/mes/qc/defectrecord/components'
 import { MesQcTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'IqcLineList' })

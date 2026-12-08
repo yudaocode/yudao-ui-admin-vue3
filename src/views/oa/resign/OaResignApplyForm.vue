@@ -53,7 +53,7 @@
 
 <script setup lang="ts">
 import * as ResignApplyApi from '@/api/oa/resign'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import type { FormRules } from 'element-plus'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 

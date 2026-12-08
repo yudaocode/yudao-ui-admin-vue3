@@ -95,7 +95,7 @@
 import type { FormRules } from 'element-plus'
 import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
 import type { VehicleVO } from '@/api/oa/vehicle'
-import OaVehicleSelect from '@/views/oa/vehicle/components/OaVehicleSelect.vue'
+import { OaVehicleSelect } from '@/views/oa/vehicle/components'
 
 defineOptions({ name: 'OaVehicleApplyForm' })
 

@@ -210,8 +210,10 @@ import {
   getBargainActivity,
   updateBargainActivity
 } from '@/api/mall/promotion/bargain/bargainActivity'
-import { SpuAndSkuList, SpuProperty, SpuSelect } from '@/views/mall/promotion/components'
-import { getPropertyList, RuleConfig } from '@/views/mall/product/spu/components'
+import type { SpuProperty } from '@/views/mall/promotion/components'
+import { SpuAndSkuList, SpuSelect } from '@/views/mall/promotion/components'
+import type { RuleConfig } from '@/views/mall/product/spu/components'
+import { getPropertyList } from '@/views/mall/product/spu/components'
 import { getSpuList } from '@/api/mall/product/spu'
 import { convertToInteger, formatToFraction } from '@/utils'
 import { cloneDeep } from 'lodash-es'

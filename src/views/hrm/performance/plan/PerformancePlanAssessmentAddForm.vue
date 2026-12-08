@@ -28,7 +28,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmEmployeeVO } from '@/api/hrm/employee'
 import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
-import HrmEmployeeSelect from '@/views/hrm/employee/components/HrmEmployeeSelect.vue'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 defineOptions({ name: 'HrmPerformancePlanAssessmentAddForm' })
 

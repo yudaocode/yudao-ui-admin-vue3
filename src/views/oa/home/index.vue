@@ -24,15 +24,17 @@
 
 <script setup lang="ts">
 import { checkPermi } from '@/utils/permission'
-import OaHomeAttendance from './components/OaHomeAttendance.vue'
-import OaHomeContactCount from './components/OaHomeContactCount.vue'
-import OaHomeDiscussionCount from './components/OaHomeDiscussionCount.vue'
-import OaHomeTaskCount from './components/OaHomeTaskCount.vue'
-import OaHomeAnnouncement from './components/OaHomeAnnouncement.vue'
-import OaHomePlan from './components/OaHomePlan.vue'
-import OaHomeTaskStatistics from './components/OaHomeTaskStatistics.vue'
-import OaHomeCalendar from './components/OaHomeCalendar.vue'
-import OaHomeNote from './components/OaHomeNote.vue'
+import {
+  OaHomeAttendance,
+  OaHomeContactCount,
+  OaHomeDiscussionCount,
+  OaHomeTaskCount,
+  OaHomeAnnouncement,
+  OaHomePlan,
+  OaHomeTaskStatistics,
+  OaHomeCalendar,
+  OaHomeNote
+} from './components'
 
 defineOptions({ name: 'OaHome' })
 </script>

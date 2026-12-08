@@ -43,7 +43,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 
 import { useImUiStore } from '../store/uiStore'
 

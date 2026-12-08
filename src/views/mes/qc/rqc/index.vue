@@ -199,10 +199,10 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as QcRqcApi from '@/api/mes/qc/rqc'
-import RqcForm from './components/form.vue'
+import { RqcForm } from './components'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 import { MesQcStatusEnum, MesQcSourceDocTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesQcRqc' })

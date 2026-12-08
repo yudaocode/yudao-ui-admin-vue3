@@ -55,7 +55,7 @@ import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
 import { exportLedgerGeneral, getLedgerGeneralList } from '@/api/fms/ledger'
 import type { FmsLedgerGeneralRespVO, FmsLedgerListReqVO } from '@/api/fms/ledger'
-import FmsLedgerSearchBar from '@/views/fms/ledger/components/search-bar.vue'
+import { FmsLedgerSearchBar } from '@/views/fms/ledger/components'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
 

@@ -86,7 +86,7 @@
 </template>
 
 <script setup lang="ts">
-import OaContactCategorySelect from './components/OaContactCategorySelect.vue'
+import { OaContactCategorySelect } from './components'
 import type { FormInstance, FormRules } from 'element-plus'
 import * as ContactApi from '@/api/oa/contact'
 

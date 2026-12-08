@@ -184,10 +184,9 @@
 import { FormRules } from 'element-plus'
 import * as MovementOrderApi from '@/api/wms/order/movement'
 import { WmsMovementOrderDetailRespVO } from '@/api/wms/order/movement/detail'
-import InventorySelect, {
-  InventorySelectRow
-} from '@/views/wms/inventory/components/InventorySelect.vue'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
+import type { InventorySelectRow } from '@/views/wms/inventory/components'
+import { InventorySelect } from '@/views/wms/inventory/components'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
 import {
   dividePrice,

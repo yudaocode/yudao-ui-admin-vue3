@@ -67,7 +67,7 @@ import { parseId } from '@/utils/id'
 
 import * as ProRouteProductBomApi from '@/api/mes/pro/route/productbom'
 import * as ProRouteProcessApi from '@/api/mes/pro/route/process'
-import MdProductBomSelect from '@/views/mes/md/item/components/MdProductBomSelect.vue'
+import { MdProductBomSelect } from '@/views/mes/md/item/components'
 import { MesMdProductBomRespVO } from '@/api/mes/md/item/productBom'
 
 defineOptions({ name: 'RouteProductBomList' })

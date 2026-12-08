@@ -76,8 +76,8 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
-import UserAvatar from '../../../components/user/UserAvatar.vue'
+import { Icon } from '@/components/Icon'
+import { UserAvatar } from '../../../components'
 import { useFriendStore } from '../../../store/friendStore'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'

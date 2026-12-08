@@ -34,8 +34,7 @@
 
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import CalendarDateCell from '../components/date-cell.vue'
-import CalendarLegend from '../components/legend.vue'
+import { CalendarDateCell, CalendarLegend } from '../components'
 import { useCalendar } from '../useCalendar'
 
 const {

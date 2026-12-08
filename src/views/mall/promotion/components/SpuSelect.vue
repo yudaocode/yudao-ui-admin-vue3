@@ -111,7 +111,8 @@
 </template>
 
 <script lang="ts" setup>
-import { getPropertyList, PropertyAndValues, SkuList } from '@/views/mall/product/spu/components'
+import type { PropertyAndValues } from '@/views/mall/product/spu/components'
+import { getPropertyList, SkuList } from '@/views/mall/product/spu/components'
 import { ElTable } from 'element-plus'
 import type { TableInstance } from 'element-plus'
 import { dateFormatter } from '@/utils/formatTime'

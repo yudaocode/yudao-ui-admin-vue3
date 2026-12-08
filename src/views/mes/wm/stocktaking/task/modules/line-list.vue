@@ -53,7 +53,7 @@
 import { DICT_TYPE } from '@/utils/dict'
 import * as StockTakingTaskLineApi from '@/api/mes/wm/stocktaking/task/line'
 import { type MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
-import WmMaterialStockSelectDialog from '@/views/mes/wm/materialstock/components/WmMaterialStockSelectDialog.vue'
+import { WmMaterialStockSelectDialog } from '@/views/mes/wm/materialstock/components'
 
 defineOptions({ name: 'StockTakingTaskLineList' })
 

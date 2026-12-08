@@ -68,9 +68,9 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import * as SalaryGroupApi from '@/api/hrm/salary/config/group'
-import HrmEmployeeSelect from '@/views/hrm/employee/components/HrmEmployeeSelect.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import SalaryTaxRuleSelect from '../tax-rule/components/SalaryTaxRuleSelect.vue'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
+import { DeptSelect } from '@/views/system/dept/components'
+import { SalaryTaxRuleSelect } from '../tax-rule/components'
 
 defineOptions({ name: 'HrmSalaryGroupForm' })
 

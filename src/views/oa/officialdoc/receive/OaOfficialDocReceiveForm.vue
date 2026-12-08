@@ -202,8 +202,8 @@
 <script setup lang="ts">
 import * as ReceiveApi from '@/api/oa/officialdoc/receive'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
+import { UserSelect } from '@/views/system/user/components'
 import type { FormRules } from 'element-plus'
 import { useUserStore } from '@/store/modules/user'
 import { formatDate } from '@/utils/formatTime'

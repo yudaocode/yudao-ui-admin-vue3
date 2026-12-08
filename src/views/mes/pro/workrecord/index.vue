@@ -106,8 +106,8 @@ import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import * as ProWorkRecordApi from '@/api/mes/pro/workrecord'
-import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 import WorkRecordStatusBar from './modules/status-bar.vue'
 
 defineOptions({ name: 'MesProWorkRecordLog' })

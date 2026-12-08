@@ -64,12 +64,8 @@
 import { PropType } from 'vue'
 import { copyValueToTarget } from '@/utils'
 import { propTypes } from '@/utils/propTypes'
-import {
-  getPropertyList,
-  PropertyAndValues,
-  RuleConfig,
-  SkuList
-} from '@/views/mall/product/spu/components/index'
+import type { PropertyAndValues, RuleConfig } from '@/views/mall/product/spu/components/index'
+import { getPropertyList, SkuList } from '@/views/mall/product/spu/components/index'
 import ProductAttributes from './product-attributes.vue'
 import ProductPropertyAddForm from './product-property-add-form.vue'
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'

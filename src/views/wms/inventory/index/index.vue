@@ -150,7 +150,7 @@
 
 <script lang="ts" setup>
 import * as InventoryApi from '@/api/wms/inventory'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { formatQuantity } from '@/views/wms/utils/format'
 
 /** WMS 库存统计 */

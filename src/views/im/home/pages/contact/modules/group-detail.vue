@@ -10,7 +10,7 @@
 </template>
 
 <script lang="ts" setup>
-import GroupInfo from '../../../components/group/GroupInfo.vue'
+import { GroupInfo } from '../../../components'
 import type { GroupLite } from '../../../types'
 
 defineOptions({ name: 'ImContactGroupDetail' })

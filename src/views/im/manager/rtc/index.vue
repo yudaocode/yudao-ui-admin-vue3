@@ -180,7 +180,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import type { ImRtcCallManagerPageReqVO, ImRtcCallManagerRespVO } from '@/api/im/manager/rtc'
 import { getManagerRtcCallPage } from '@/api/im/manager/rtc'
 import { resolveCallDuration } from '@/views/im/utils/time'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import RtcCallDetail from './modules/detail.vue'
 
 defineOptions({ name: 'ImRtcCall' })

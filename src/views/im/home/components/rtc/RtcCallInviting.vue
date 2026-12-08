@@ -102,7 +102,7 @@
 </template>
 
 <script lang="ts" setup>
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import UserAvatar from '../user/UserAvatar.vue'
 import { useMediaStreamElement } from '../../composables/useMediaStreamElement'
 

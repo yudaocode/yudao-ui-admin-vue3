@@ -73,7 +73,7 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import * as DvCheckRecordLineApi from '@/api/mes/dv/checkrecord/line'
-import DvSubjectSelect from '@/views/mes/dv/subject/components/DvSubjectSelect.vue'
+import { DvSubjectSelect } from '@/views/mes/dv/subject/components'
 import { MesDvCheckResultEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'CheckRecordLineList' })

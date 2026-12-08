@@ -66,7 +66,7 @@
 </template>
 
 <script setup lang="ts">
-import OaNoteCategorySelect from './components/OaNoteCategorySelect.vue'
+import { OaNoteCategorySelect } from './components'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import * as NoteApi from '@/api/oa/note'

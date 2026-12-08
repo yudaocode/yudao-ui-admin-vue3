@@ -29,7 +29,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import * as SalaryChangeTemplateApi from '@/api/hrm/salary/config/change-template'
-import SalaryChangeOptionSelect from '../option/components/SalaryChangeOptionSelect.vue'
+import { SalaryChangeOptionSelect } from '../option/components'
 
 defineOptions({ name: 'HrmSalaryChangeTemplateForm' })
 

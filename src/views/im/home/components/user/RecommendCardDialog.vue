@@ -103,14 +103,14 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { createGroup } from '@/api/im/group'
 import CardBubble from '@/views/im/home/components/card/CardBubble.vue'
+import FacePicker from '../picker/face-picker.vue'
 import ConversationPickerPanel from '../picker/ConversationPickerPanel.vue'
 import FriendPickerPanel from '../picker/FriendPickerPanel.vue'
-import { FacePicker } from '../picker'
 import { useConversationStore } from '../../store/conversationStore'
 import { useFriendStore } from '../../store/friendStore'
 import { useGroupStore } from '../../store/groupStore'

@@ -45,8 +45,8 @@
 
 <script lang="ts" setup>
 import { ref, toRef } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
-import FriendItem from '../../../components/friend/FriendItem.vue'
+import { Icon } from '@/components/Icon'
+import { FriendItem } from '../../../components'
 import { useFriendBuckets } from '../../../composables/useFriendBuckets'
 import type { FriendLite } from '../../../types'
 

@@ -141,9 +141,9 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import type * as UserApi from '@/api/system/user'
 import * as EmployeeApi from '@/api/hrm/employee'
 import type { HrmEmployeeCreateFromUserReqVO } from '@/api/hrm/employee'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import HrmEmployeeSelect from './components/HrmEmployeeSelect.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { DeptSelect } from '@/views/system/dept/components'
+import { HrmEmployeeSelect } from './components'
 import {
   HRM_EMPLOYEE_NON_FORMAL_STATUSES,
   HrmEmployeeStatus,

@@ -70,7 +70,7 @@
 </template>
 <script lang="ts" setup>
 import RewardRule from './reward-rule.vue'
-import SpuShowcase from '@/views/mall/product/spu/components/SpuShowcase.vue'
+import { SpuShowcase } from '@/views/mall/product/spu/components'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import type { RewardActivityUpdateReqVO } from '@/api/mall/promotion/reward/rewardActivity'
 import {
@@ -79,7 +79,7 @@ import {
   updateRewardActivity
 } from '@/api/mall/promotion/reward/rewardActivity'
 import { PromotionConditionTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
-import ProductCategorySelect from '@/views/mall/product/category/components/ProductCategorySelect.vue'
+import { ProductCategorySelect } from '@/views/mall/product/category/components'
 import { cloneDeep } from 'lodash-es'
 import { fenToYuan, yuanToFen } from '@/utils'
 

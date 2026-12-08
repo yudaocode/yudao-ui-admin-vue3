@@ -118,7 +118,7 @@
 <script setup lang="ts">
 import * as WmArrivalNoticeApi from '@/api/mes/wm/arrivalnotice'
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 import ArrivalNoticeLineList from './line-list.vue'
 import { MesAutoCodeRuleCode, MesWmArrivalNoticeStatusEnum } from '@/views/mes/utils/constants'
 

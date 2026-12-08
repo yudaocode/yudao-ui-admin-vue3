@@ -105,7 +105,8 @@
 </template>
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { SpuAndSkuList, SpuProperty, SpuSelect } from '../../components'
+import type { SpuProperty } from '../../components'
+import { SpuAndSkuList, SpuSelect } from '../../components'
 import { cloneDeep, debounce } from 'lodash-es'
 import type {
   DiscountActivityProductVO,
@@ -119,7 +120,8 @@ import {
   updateDiscountActivity
 } from '@/api/mall/promotion/discount/discountActivity'
 import { getSpuList } from '@/api/mall/product/spu'
-import { getPropertyList, RuleConfig } from '@/views/mall/product/spu/components'
+import type { RuleConfig } from '@/views/mall/product/spu/components'
+import { getPropertyList } from '@/views/mall/product/spu/components'
 import { convertToInteger, erpCalculatePercentage, fenToYuan, yuanToFen } from '@/utils'
 import { PromotionDiscountTypeEnum } from '@/utils/constants'
 

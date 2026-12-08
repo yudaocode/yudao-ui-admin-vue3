@@ -46,8 +46,9 @@ import { formatToFraction } from '@/utils'
 import { isEmpty } from '@/utils/is'
 import { createImageViewer } from '@/components/ImageViewer'
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
-import { RuleConfig, SkuList } from '@/views/mall/product/spu/components'
-import { SpuProperty } from '@/views/mall/promotion/components/index'
+import type { RuleConfig } from '@/views/mall/product/spu/components'
+import { SkuList } from '@/views/mall/product/spu/components'
+import type { SpuProperty } from '@/views/mall/promotion/components/index'
 
 defineOptions({ name: 'PromotionSpuAndSkuList' })
 

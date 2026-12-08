@@ -122,7 +122,7 @@ import dayjs from 'dayjs'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as SalaryEmployeeInfoApi from '@/api/hrm/salary/employee-info'
 import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
-import HrmEmployeeSelect from '@/views/hrm/employee/components/HrmEmployeeSelect.vue'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import {
   HrmSalaryBatchAdjustType,
   HrmSalaryChangeReason,

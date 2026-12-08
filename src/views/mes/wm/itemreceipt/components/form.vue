@@ -118,8 +118,8 @@
 <script setup lang="ts">
 import * as WmItemReceiptApi from '@/api/mes/wm/itemreceipt'
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
-import WmArrivalNoticeSelect from '@/views/mes/wm/arrivalnotice/components/WmArrivalNoticeSelect.vue'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
+import { WmArrivalNoticeSelect } from '@/views/mes/wm/arrivalnotice/components'
 import ItemReceiptLineList from './line-list.vue'
 import {
   MesAutoCodeRuleCode,

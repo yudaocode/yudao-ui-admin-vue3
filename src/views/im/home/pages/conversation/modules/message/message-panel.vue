@@ -236,7 +236,7 @@
 
 <script lang="ts" setup>
 import { ref, watch, nextTick, computed, provide } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { useConversationStore } from '../../../../store/conversationStore'
@@ -262,10 +262,12 @@ import GroupPinnedMessage from './group-pinned-message.vue'
 import GroupRequestPending from './group-request-pending.vue'
 import ConversationPrivateSide from '../conversation/conversation-private-side.vue'
 import type { GroupLite } from '../../../../types'
-import type { GroupMemberLite } from '../../../../components/group/GroupMember.vue'
-import GroupMuteMemberDialog from '../../../../components/group/GroupMuteMemberDialog.vue'
-import RtcCallMemberPickerDialog from '../../../../components/rtc/RtcCallMemberPickerDialog.vue'
-import RtcGroupCallBanner from '../../../../components/rtc/RtcGroupCallBanner.vue'
+import type { GroupMemberLite } from '../../../../components'
+import {
+  GroupMuteMemberDialog,
+  RtcCallMemberPickerDialog,
+  RtcGroupCallBanner
+} from '../../../../components'
 import { createCall, leaveCall } from '@/api/im/rtc'
 import { ImRtcCallMediaType, ImRtcCallStatus, ImConversationType } from '@/views/im/utils/constants'
 import { resolveCallEndReasonText } from '@/views/im/utils/message'

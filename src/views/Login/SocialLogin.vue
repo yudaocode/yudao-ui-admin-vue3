@@ -175,7 +175,7 @@ import {
   useFormValid,
   useLoginState
 } from './components/useLogin'
-import LoginFormTitle from './components/LoginFormTitle.vue'
+import { LoginFormTitle } from './components'
 import router from '@/router'
 
 defineOptions({ name: 'SocialLogin' })

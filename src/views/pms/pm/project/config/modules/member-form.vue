@@ -46,7 +46,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
 import { updateProjectMemberList } from '@/api/pms/pm/project/member'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import { PmsProjectMemberLevel } from '@/views/pms/pm/utils/constants'
 
 defineOptions({ name: 'PmsProjectMemberForm' })

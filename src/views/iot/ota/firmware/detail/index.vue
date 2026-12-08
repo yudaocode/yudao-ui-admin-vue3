@@ -103,7 +103,7 @@ import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
 import { getOtaFirmware } from '@/api/iot/ota/firmware'
 import { getOtaTaskRecordStatusStatistics } from '@/api/iot/ota/task/record'
 import { IoTOtaTaskRecordStatusEnum } from '@/views/iot/utils/constants'
-import OtaTaskList from '../../task/components/list.vue'
+import { OtaTaskList } from '../../task/components'
 
 /** IoT OTA 固件详情 */
 defineOptions({ name: 'IoTOtaFirmwareDetail' })

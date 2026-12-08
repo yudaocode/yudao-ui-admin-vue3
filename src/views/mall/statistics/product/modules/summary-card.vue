@@ -141,7 +141,7 @@ import {
   getProductStatisticsAnalyse,
   getProductStatisticsList
 } from '@/api/mall/statistics/product'
-import SummaryCard from '@/components/SummaryCard/index.vue'
+import { SummaryCard } from '@/components/SummaryCard'
 import { EChartsOption } from 'echarts'
 import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
 import { calculateRelativeRate, fenToYuanNumber } from '@/utils'

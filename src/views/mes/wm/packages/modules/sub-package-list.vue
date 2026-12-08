@@ -62,7 +62,7 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import * as WmPackageApi from '@/api/mes/wm/packages'
-import WmPackageSelectDialog from '../components/WmPackageSelectDialog.vue'
+import { WmPackageSelectDialog } from '../components'
 
 defineOptions({ name: 'SubPackageList' })
 

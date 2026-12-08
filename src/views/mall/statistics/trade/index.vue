@@ -214,7 +214,7 @@
 <script lang="ts" setup>
 import type { TradeSummaryRespVO, TradeTrendSummaryRespVO } from '@/api/mall/statistics/trade'
 import TradeStatisticValue from './modules/trade-statistic-value.vue'
-import SummaryCard from '@/components/SummaryCard/index.vue'
+import { SummaryCard } from '@/components/SummaryCard'
 import { EChartsOption } from 'echarts'
 import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
 import {

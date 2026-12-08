@@ -112,8 +112,8 @@
 
 <script setup lang="ts">
 import * as ProCardApi from '@/api/mes/pro/card'
-import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 
 defineOptions({ name: 'ProCardSelectDialog' })
 

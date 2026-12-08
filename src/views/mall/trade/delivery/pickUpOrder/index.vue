@@ -225,7 +225,7 @@ import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/
 import { DICT_TYPE } from '@/utils/dict'
 import { fenToYuan, floatToFixed2 } from '@/utils'
 import { fenToYuanFormat } from '@/utils/formatter'
-import SummaryCard from '@/components/SummaryCard/index.vue'
+import { SummaryCard } from '@/components/SummaryCard'
 import { dateFormatter } from '@/utils/formatTime'
 import { DeliveryTypeEnum } from '@/utils/constants'
 import { getOrderPage, getOrderSummary } from '@/api/mall/trade/order'

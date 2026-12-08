@@ -33,9 +33,8 @@
 </template>
 
 <script setup lang="ts">
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import CalendarDateCell from '../components/date-cell.vue'
-import CalendarLegend from '../components/legend.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { CalendarDateCell, CalendarLegend } from '../components'
 import { useCalendar } from '../useCalendar'
 
 const {

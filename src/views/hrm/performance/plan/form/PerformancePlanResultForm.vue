@@ -41,7 +41,7 @@
 <script lang="ts" setup>
 import type { ResultTemplateVO } from '@/api/hrm/performance/config/result-template'
 import type { PerformancePlanVO } from '@/api/hrm/performance/plan'
-import PerformanceResultLevelForm from '../../config/result-template/components/PerformanceResultLevelForm.vue'
+import { PerformanceResultLevelForm } from '../../config/result-template/components'
 
 defineOptions({ name: 'HrmPerformancePlanResultForm' })
 

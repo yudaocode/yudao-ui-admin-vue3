@@ -40,7 +40,7 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import * as WmProductSalesApi from '@/api/mes/wm/productsales'
-import ProductSalesForm from '@/views/mes/wm/productsales/components/form.vue'
+import { ProductSalesForm } from '@/views/mes/wm/productsales/components'
 
 defineOptions({ name: 'ClientProductSalesList' })
 

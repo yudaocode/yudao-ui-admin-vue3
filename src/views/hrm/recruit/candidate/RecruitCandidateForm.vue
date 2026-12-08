@@ -154,8 +154,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { SystemUserSexEnum } from '@/utils/constants'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
-import RecruitChannelSelect from '@/views/hrm/recruit/channel/components/RecruitChannelSelect.vue'
-import RecruitPostSelect from '@/views/hrm/recruit/post/components/RecruitPostSelect.vue'
+import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
+import { RecruitPostSelect } from '@/views/hrm/recruit/post/components'
 
 defineOptions({ name: 'HrmRecruitCandidateForm' })
 

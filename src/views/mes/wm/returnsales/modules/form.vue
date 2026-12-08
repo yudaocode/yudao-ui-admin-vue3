@@ -122,7 +122,7 @@
 import * as WmReturnSalesApi from '@/api/mes/wm/returnsales'
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
 import { MesAutoCodeRuleCode, MesWmReturnSalesStatusEnum } from '@/views/mes/utils/constants'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
+import { MdClientSelect } from '@/views/mes/md/client/components'
 import ReturnSalesLineList from './line-list.vue'
 
 defineOptions({ name: 'ReturnSalesForm' })

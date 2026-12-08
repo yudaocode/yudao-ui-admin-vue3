@@ -181,7 +181,7 @@
 <script lang="ts" setup>
 import { computed, h, nextTick, ref, watch } from 'vue'
 import { ElCheckbox, ElMessageBox, type InputInstance } from 'element-plus'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import UserAvatar from './UserAvatar.vue'

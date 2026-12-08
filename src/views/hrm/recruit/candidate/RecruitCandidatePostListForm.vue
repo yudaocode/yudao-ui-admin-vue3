@@ -29,7 +29,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
-import RecruitPostSelect from '@/views/hrm/recruit/post/components/RecruitPostSelect.vue'
+import { RecruitPostSelect } from '@/views/hrm/recruit/post/components'
 import { useBatchOperation } from '@/views/hrm/utils/batch'
 
 defineOptions({ name: 'HrmRecruitCandidatePostListForm' })

@@ -124,7 +124,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
 import * as TaskApi from '@/api/oa/task'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import { OA_TASK_TYPE, OA_TASK_STATUS } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaTaskForm' })

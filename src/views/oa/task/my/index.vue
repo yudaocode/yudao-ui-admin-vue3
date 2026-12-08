@@ -138,8 +138,8 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import type { FormInstance } from 'element-plus'
 import * as TaskApi from '@/api/oa/task'
 import { dateFormatter, formatDate } from '@/utils/formatTime'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import OaTaskDetail from '../list/components/OaTaskDetail.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { OaTaskDetail } from '../list/components'
 
 import { getTaskStatusProgress } from '@/views/oa/utils/format'
 

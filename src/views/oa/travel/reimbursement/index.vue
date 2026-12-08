@@ -196,7 +196,7 @@
 import OaTravelReimbursementForm from './OaTravelReimbursementForm.vue'
 import OaTravelReimbursementDetail from './OaTravelReimbursementDetail.vue'
 import * as TravelApi from '@/api/oa/travel/reimbursement'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { formatDate, dateFormatter } from '@/utils/formatTime'
 import { BpmProcessInstanceStatus } from '@/utils/constants'

@@ -210,7 +210,7 @@
 </template>
 
 <script setup lang="ts">
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
 import { DICT_TYPE, getIntDictOptions, getDictLabel } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'

@@ -155,9 +155,9 @@ import { DICT_TYPE } from '@/utils/dict'
 import * as ProWorkOrderApi from '@/api/mes/pro/workorder'
 import * as ProTaskApi from '@/api/mes/pro/task'
 import { MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/views/mes/utils/constants'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
-import GanttChart from './components/GanttChart.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { GanttChart } from './components'
 import WorkOrderForm2 from './modules/schedule-form.vue'
 
 defineOptions({ name: 'MesProTask' })

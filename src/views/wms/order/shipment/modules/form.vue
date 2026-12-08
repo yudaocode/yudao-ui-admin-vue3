@@ -203,11 +203,10 @@ import { FormRules } from 'element-plus'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as ShipmentOrderApi from '@/api/wms/order/shipment'
 import { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/detail'
-import InventorySelect, {
-  InventorySelectRow
-} from '@/views/wms/inventory/components/InventorySelect.vue'
-import MerchantSelect from '@/views/wms/md/merchant/components/MerchantSelect.vue'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
+import type { InventorySelectRow } from '@/views/wms/inventory/components'
+import { InventorySelect } from '@/views/wms/inventory/components'
+import { MerchantSelect } from '@/views/wms/md/merchant/components'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
 import {
   dividePrice,

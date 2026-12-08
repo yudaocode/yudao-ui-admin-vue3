@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import * as WmSnApi from '@/api/mes/wm/sn'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 
 defineOptions({ name: 'WmSnGenerateForm' })
 

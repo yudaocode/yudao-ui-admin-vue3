@@ -394,7 +394,7 @@ import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as CheckOrderApi from '@/api/wms/order/check'
 import { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
   OrderDeleteStatusList,
   OrderStatusEnum,
@@ -408,7 +408,7 @@ import {
   QUANTITY_PRECISION,
   roundPrice
 } from '@/views/wms/utils/format'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import CheckOrderDetail from './modules/detail.vue'
 import CheckOrderForm from './modules/form.vue'
 import CheckOrderPrint from './modules/print.vue'

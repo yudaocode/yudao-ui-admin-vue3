@@ -252,8 +252,8 @@
 </template>
 
 <script setup lang="ts">
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import OaSealSelect from '../components/OaSealSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
+import { OaSealSelect } from '../components'
 import * as SealApplyApi from '@/api/oa/seal/apply'
 import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'

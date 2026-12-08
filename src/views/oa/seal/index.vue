@@ -218,8 +218,8 @@ import OaSealDetail from './OaSealDetail.vue'
 import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
 import * as SealApi from '@/api/oa/seal'
 import OaSealForm from './OaSealForm.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { DeptSelect } from '@/views/system/dept/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaSeal' })
 

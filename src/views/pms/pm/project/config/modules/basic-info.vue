@@ -67,7 +67,7 @@ import { formatDate } from '@/utils/formatTime'
 import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 import { archiveProject, recycleProject } from '@/api/pms/pm/project'
 import { formatProjectOpenStatus, formatProjectType } from '@/views/pms/pm/utils/format'
-import ProjectForm from '../../components/project-form.vue'
+import { ProjectForm } from '../../components'
 
 defineOptions({ name: 'PmsProjectBasicInfo' })
 

@@ -138,7 +138,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import type { FormRules } from 'element-plus'
 import * as SupplyItemApi from '@/api/oa/supply/item'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'OaSupplyItemForm' })
 

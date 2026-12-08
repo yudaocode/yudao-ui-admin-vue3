@@ -151,7 +151,7 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import * as TmToolApi from '@/api/mes/tm/tool'
 import { MesTmToolTypeRespVO } from '@/api/mes/tm/tool/type'
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import TmToolTypeSelect from '@/views/mes/tm/tool/type/components/TmToolTypeSelect.vue'
+import { TmToolTypeSelect } from '@/views/mes/tm/tool/type/components'
 import {
   MesToolStatusEnum,
   MesMaintenTypeEnum,

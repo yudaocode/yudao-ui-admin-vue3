@@ -188,7 +188,7 @@
 import { dateFormatter, defaultShortcuts } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as InventoryHistoryApi from '@/api/wms/inventory/history'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { formatPrice, formatQuantity } from '@/views/wms/utils/format'
 
 /** WMS 库存流水 */

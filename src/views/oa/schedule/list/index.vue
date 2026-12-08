@@ -158,8 +158,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as ScheduleApi from '@/api/oa/schedule'
 import { dateFormatter } from '@/utils/formatTime'
 import { useUserStoreWithOut } from '@/store/modules/user'
-import OaScheduleForm from './components/OaScheduleForm.vue'
-import OaScheduleDetail from './components/OaScheduleDetail.vue'
+import { OaScheduleForm, OaScheduleDetail } from './components'
 
 defineOptions({ name: 'OaScheduleList' })
 

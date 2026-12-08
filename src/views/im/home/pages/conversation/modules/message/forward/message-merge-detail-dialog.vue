@@ -65,9 +65,9 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 
-import UserAvatar from '@/views/im/home/components/user/UserAvatar.vue'
+import { UserAvatar } from '@/views/im/home/components'
 import MessageBubble from '../message-bubble.vue'
 import { parseMessage, type MergeMessage } from '@/views/im/utils/message'
 import { formatMergeItemTime } from '@/views/im/utils/time'

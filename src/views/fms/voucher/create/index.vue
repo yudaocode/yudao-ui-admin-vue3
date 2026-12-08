@@ -554,7 +554,7 @@ import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components
 import { FmsSubjectForm } from '@/views/fms/config/subject/components'
 import { FmsAuxiliaryItemForm } from '@/views/fms/config/auxiliary/components'
 import FmsVoucherShortcutHelp from './modules/shortcut-help.vue'
-import FmsVoucherPrintForm from '../components/print-form.vue'
+import { FmsVoucherPrintForm } from '../components'
 
 defineOptions({ name: 'FmsVoucherCreate' })
 

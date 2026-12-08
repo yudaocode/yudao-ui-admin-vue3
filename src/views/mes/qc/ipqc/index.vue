@@ -174,10 +174,10 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as QcIpqcApi from '@/api/mes/qc/ipqc'
-import IpqcForm from './components/form.vue'
+import { IpqcForm } from './components'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 import { MesQcStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesQcIpqc' })

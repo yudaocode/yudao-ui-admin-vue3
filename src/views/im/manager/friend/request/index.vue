@@ -140,7 +140,7 @@ import type {
   ImFriendRequestManagerRespVO
 } from '@/api/im/manager/friend/request'
 import { getManagerFriendRequestPage } from '@/api/im/manager/friend/request'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'ImFriendRequest' })
 

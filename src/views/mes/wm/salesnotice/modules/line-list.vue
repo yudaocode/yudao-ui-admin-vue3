@@ -100,7 +100,7 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import * as WmSalesNoticeLineApi from '@/api/mes/wm/salesnotice/line'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 
 defineOptions({ name: 'SalesNoticeLineList' })
 

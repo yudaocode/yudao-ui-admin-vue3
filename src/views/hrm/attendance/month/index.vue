@@ -115,7 +115,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
 import * as AttendanceStatisticsApi from '@/api/hrm/attendance/statistics'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmDays, formatHrmMoney } from '@/views/hrm/utils/format'
 
 /** 月度考勤管理 */

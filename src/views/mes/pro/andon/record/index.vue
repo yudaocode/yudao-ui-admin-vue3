@@ -162,11 +162,11 @@ import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as ProAndonRecordApi from '@/api/mes/pro/andon/record'
 import AndonRecordForm from './modules/form.vue'
-import AndonConfigDialog from '../config/components/list.vue'
+import { AndonConfigDialog } from '../config/components'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { MesProAndonStatusEnum } from '@/views/mes/utils/constants'
-import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'MesProAndon' })
 

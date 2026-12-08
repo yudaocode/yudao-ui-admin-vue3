@@ -55,11 +55,7 @@ import { closeDb, initDb, StorageKeys } from '../utils/db'
 import { clearMessageSyncState } from '../utils/messageSync'
 import { clearResourceRequests } from '../utils/resourceRequest'
 import type { Conversation } from './types'
-import ToolBar from './components/ToolBar.vue'
-import UserInfoCard from './components/user/UserInfoCard.vue'
-import GroupInfoCard from './components/group/GroupInfoCard.vue'
-import ContextMenu from './components/ContextMenu.vue'
-import RtcCallContainer from './components/rtc/RtcCallContainer.vue'
+import { ToolBar, UserInfoCard, GroupInfoCard, ContextMenu, RtcCallContainer } from './components'
 
 defineOptions({ name: 'ImIndex' })
 

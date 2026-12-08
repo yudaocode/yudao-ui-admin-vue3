@@ -102,7 +102,7 @@
 import type { PmsProjectSaveReqVO } from '@/api/pms/pm/project'
 import { createProject, getProject, updateProject } from '@/api/pms/pm/project'
 import { PmsProjectLevel, PmsProjectType } from '@/views/pms/pm/utils/constants'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import type { FormRules } from 'element-plus'
 
 defineOptions({ name: 'PmsProjectForm' })

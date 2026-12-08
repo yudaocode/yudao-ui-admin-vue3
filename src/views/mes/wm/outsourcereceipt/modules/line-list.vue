@@ -170,7 +170,7 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import * as WmOutsourceReceiptLineApi from '@/api/mes/wm/outsourcereceipt/line'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 import OutsourceReceiptDetailList from './detail-list.vue'
 import OutsourceReceiptDetailForm from './detail-form.vue'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'

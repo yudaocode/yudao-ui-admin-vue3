@@ -251,11 +251,11 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as QcOqcApi from '@/api/mes/qc/oqc'
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 import OqcLineList from './line-list.vue'
-import QcIndicatorResultList from '@/views/mes/qc/indicatorresult/components/QcIndicatorResultList.vue'
+import { QcIndicatorResultList } from '@/views/mes/qc/indicatorresult/components'
 import { MesQcTypeEnum, MesQcStatusEnum, MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'OqcForm' })

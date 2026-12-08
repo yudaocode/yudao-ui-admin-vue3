@@ -46,13 +46,12 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as ContactApi from '@/api/crm/contact'
 import ContactDetailsHeader from '@/views/crm/contact/detail/modules/header.vue'
 import ContactDetailsInfo from '@/views/crm/contact/detail/modules/info.vue'
-import BusinessList from '@/views/crm/business/components/BusinessList.vue' // 商机列表
-import PermissionList from '@/views/crm/permission/components/PermissionList.vue' // 团队成员列表（权限）
+import { BusinessList } from '@/views/crm/business/components' // 商机列表
+import { PermissionList, CrmTransferForm } from '@/views/crm/permission/components' // 团队成员列表（权限）
 import { BizTypeEnum } from '@/api/crm/permission'
 import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import { getOperateLogPage } from '@/api/crm/operateLog'
 import ContactForm from '@/views/crm/contact/modules/form.vue'
-import CrmTransferForm from '@/views/crm/permission/components/TransferForm.vue'
 import FollowUpList from '@/views/crm/followup/index.vue'
 
 defineOptions({ name: 'CrmContactDetail' })

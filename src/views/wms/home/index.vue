@@ -44,7 +44,7 @@
 
 <script lang="ts" setup>
 import { formatDate } from '@/utils/formatTime'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import WmsHomeInventoryCharts from './modules/wms-home-inventory-charts.vue'
 import WmsHomeOrderSummaryCards from './modules/wms-home-order-summary-cards.vue'
 import WmsHomeOrderTrendChart from './modules/wms-home-order-trend-chart.vue'

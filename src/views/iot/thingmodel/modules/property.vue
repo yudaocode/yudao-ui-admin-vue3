@@ -101,12 +101,10 @@
 
 <script lang="ts" setup>
 import { useVModel } from '@vueuse/core'
-import {
-  ThingModelArrayDataSpecs,
-  ThingModelEnumDataSpecs,
-  ThingModelNumberDataSpecs,
-  ThingModelStructDataSpecs
-} from './data-specs'
+import ThingModelArrayDataSpecs from './data-specs/array.vue'
+import ThingModelEnumDataSpecs from './data-specs/enum.vue'
+import ThingModelNumberDataSpecs from './data-specs/number.vue'
+import ThingModelStructDataSpecs from './data-specs/struct.vue'
 import type { ThingModelProperty } from '@/api/iot/thingmodel'
 import { validateBoolName } from '@/api/iot/thingmodel'
 import { isEmpty } from '@/utils/is'

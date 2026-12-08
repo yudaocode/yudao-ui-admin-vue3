@@ -116,7 +116,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import * as SupplyApplyApi from '@/api/oa/supply/apply'
 import type { SupplyItemVO } from '@/api/oa/supply/item'
-import OaSupplyItemSelect from '@/views/oa/supply/item/components/OaSupplyItemSelect.vue'
+import { OaSupplyItemSelect } from '@/views/oa/supply/item/components'
 
 defineOptions({ name: 'OaSupplyApplyForm' })
 

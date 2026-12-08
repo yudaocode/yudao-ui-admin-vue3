@@ -173,8 +173,7 @@ import * as ScheduleApi from '@/api/oa/schedule'
 import { formatDate } from '@/utils/formatTime'
 import { getAllPageItems } from '@/utils/page'
 import { OA_WEEKDAY_NAMES } from '@/views/oa/utils/constants'
-import OaScheduleForm from '../list/components/OaScheduleForm.vue'
-import OaScheduleDetail from '../list/components/OaScheduleDetail.vue'
+import { OaScheduleForm, OaScheduleDetail } from '../list/components'
 
 defineOptions({ name: 'OaScheduleCalendar' })
 

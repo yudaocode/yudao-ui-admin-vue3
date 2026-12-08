@@ -165,7 +165,7 @@
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
 import * as ProTaskApi from '@/api/mes/pro/task'
-import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 
 defineOptions({ name: 'ProTaskList' })
 

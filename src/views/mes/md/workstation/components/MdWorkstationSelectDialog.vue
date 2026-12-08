@@ -102,7 +102,7 @@
 <script setup lang="ts">
 import * as MdWorkstationApi from '@/api/mes/md/workstation'
 import { CommonStatusEnum } from '@/utils/constants'
-import ProProcessSelect from '@/views/mes/pro/process/components/ProProcessSelect.vue'
+import { ProProcessSelect } from '@/views/mes/pro/process/components'
 import MdWorkshopSelect from '@/views/mes/md/workstation/components/MdWorkshopSelect.vue'
 
 defineOptions({ name: 'MdWorkstationSelectDialog' })

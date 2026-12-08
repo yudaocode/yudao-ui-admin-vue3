@@ -95,7 +95,7 @@ import OaAttendanceForm from '../list/OaAttendanceForm.vue'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { OA_ATTENDANCE_TYPE } from '@/views/oa/utils/constants'
 import * as AttendanceApi from '@/api/oa/attendance'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaAttendanceWeekReport' })
 

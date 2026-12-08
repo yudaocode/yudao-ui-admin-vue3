@@ -158,8 +158,8 @@
 
 <script setup lang="ts">
 import * as WmProductSalesLineApi from '@/api/mes/wm/productsales/line'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import WmSalesNoticeLineSelect from '@/views/mes/wm/salesnotice/components/WmSalesNoticeLineSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { WmSalesNoticeLineSelect } from '@/views/mes/wm/salesnotice/components'
 import ProductSalesDetailList from './detail-list.vue'
 import ProductSalesDetailForm from './detail-form.vue'
 import { getBoolDictOptions, DICT_TYPE } from '@/utils/dict'

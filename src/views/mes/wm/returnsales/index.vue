@@ -192,7 +192,7 @@ import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import * as WmReturnSalesApi from '@/api/mes/wm/returnsales'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
+import { MdClientSelect } from '@/views/mes/md/client/components'
 import ReturnSalesForm from './modules/form.vue'
 import { MesWmReturnSalesStatusEnum } from '@/views/mes/utils/constants'
 

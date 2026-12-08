@@ -98,7 +98,7 @@
 <script setup lang="ts">
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict'
 import * as ProRouteProductApi from '@/api/mes/pro/route/product'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 import RouteProductBomList from './product-bom-list.vue'
 
 defineOptions({ name: 'RouteProductList' })

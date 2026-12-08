@@ -87,12 +87,11 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 import { useRouter } from 'vue-router'
 
-import ResizableAside from '../../components/ResizableAside.vue'
-import UserInfo from '../../components/user/UserInfo.vue'
+import { ResizableAside, UserInfo } from '../../components'
 import FriendList from './modules/friend-list.vue'
 import FriendRequestList from './modules/friend-request-list.vue'
 import FriendRequestDetail from './modules/friend-request-detail.vue'

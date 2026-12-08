@@ -4,7 +4,7 @@ import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
 import { normalizeLayout } from '@/utils/layout'
 import type { VbenLayoutType } from '@/types/layout'
-import LayoutRadioPicker from '@/layout/components/Setting/src/components/LayoutRadioPicker.vue'
+import { LayoutRadioPicker } from '@/layout/components/Setting'
 
 // 顶部工具栏快捷切换页面布局：
 // 复用设置抽屉的 6 种布局选项与 appStore.setLayout（含缓存、移动端限制），不引入上游 4 种布局

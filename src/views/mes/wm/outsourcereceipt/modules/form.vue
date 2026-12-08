@@ -107,8 +107,8 @@
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
 import * as WmOutsourceReceiptApi from '@/api/mes/wm/outsourcereceipt'
 import { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
-import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
 import OutsourceReceiptLineList from './line-list.vue'
 import {
   MesProWorkOrderTypeEnum,

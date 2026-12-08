@@ -132,7 +132,7 @@ import { useFmsStore } from '@/views/fms/store/fms'
 import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
 import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
-import FmsPrintPreview from '@/views/fms/components/print/preview.vue'
+import { FmsPrintPreview } from '@/views/fms/components/print'
 import { buildPeriodFilename, formatMoney, formatPeriodLabel } from '@/views/fms/utils/format'
 import { buildFmsTablePrintHtml } from '@/views/fms/utils/print'
 

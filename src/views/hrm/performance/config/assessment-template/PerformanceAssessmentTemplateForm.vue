@@ -45,7 +45,7 @@ import {
   HrmPerformanceScoreCalculation,
   HrmPerformanceUpperLimitType
 } from '@/views/hrm/utils/constants'
-import PerformanceAssessmentConfigEditor from './components/PerformanceAssessmentConfigEditor.vue'
+import { PerformanceAssessmentConfigEditor } from './components'
 
 /** 绩效考核模板表单 */
 defineOptions({ name: 'HrmPerformanceAssessmentTemplateForm' })

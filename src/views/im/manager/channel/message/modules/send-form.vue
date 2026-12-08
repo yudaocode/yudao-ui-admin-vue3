@@ -45,7 +45,7 @@
 
 <script lang="ts" setup>
 import { sendManagerChannelMessage } from '@/api/im/manager/channel/message'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import { ChannelSelect } from '../../list/components'
 import { MaterialSelect } from '../../material/components'
 

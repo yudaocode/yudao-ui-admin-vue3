@@ -271,8 +271,8 @@ import type {
   PerformancePlanVO,
   PerformanceReviewStageVO
 } from '@/api/hrm/performance/plan'
-import HrmEmployeeSelect from '@/views/hrm/employee/components/HrmEmployeeSelect.vue'
-import HrmPerformanceRaterLevelSelect from '@/views/hrm/performance/components/HrmPerformanceRaterLevelSelect.vue'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
+import { HrmPerformanceRaterLevelSelect } from '@/views/hrm/performance/components'
 import {
   HrmPerformanceAppealTimeoutAction,
   HrmPerformanceQuotaSettingType,

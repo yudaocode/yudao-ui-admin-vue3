@@ -39,7 +39,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import { createUserGroup, getUserGroup, updateUserGroup } from '@/api/bpm/user-group'
 import type { BpmUserGroupSaveReqVO } from '@/api/bpm/user-group'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'UserGroupForm' })
 

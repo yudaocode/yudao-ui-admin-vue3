@@ -151,8 +151,8 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import * as QcTemplateIndicatorApi from '@/api/mes/qc/template/indicator'
-import QcIndicatorSelect from '@/views/mes/qc/indicator/components/QcIndicatorSelect.vue'
-import MdUnitMeasureSelect from '@/views/mes/md/unitmeasure/components/MdUnitMeasureSelect.vue'
+import { QcIndicatorSelect } from '@/views/mes/qc/indicator/components'
+import { MdUnitMeasureSelect } from '@/views/mes/md/unitmeasure/components'
 
 defineOptions({ name: 'TemplateIndicatorList' })
 

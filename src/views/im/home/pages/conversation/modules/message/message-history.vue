@@ -246,7 +246,7 @@ import { computed, inject, ref, watch } from 'vue'
 import dayjs from 'dayjs'
 import { formatHistoryTime } from '@/views/im/utils/time'
 
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 import { useUserStore } from '@/store/modules/user'
 import { useConversationStore } from '../../../../store/conversationStore'
@@ -288,9 +288,9 @@ import {
 } from '@/views/im/utils/message'
 import type { Message } from '@/views/im/home/types'
 import { getClientConversationId } from '@/views/im/utils/db'
-import UserAvatar from '../../../../components/user/UserAvatar.vue'
+import type { GroupMemberLite } from '../../../../components'
+import { UserAvatar, GroupMember } from '../../../../components'
 import MessageBubble from './message-bubble.vue'
-import GroupMember, { type GroupMemberLite } from '../../../../components/group/GroupMember.vue'
 import TipSegments from './tip-segments.vue'
 
 defineOptions({ name: 'ImMessageHistory' })

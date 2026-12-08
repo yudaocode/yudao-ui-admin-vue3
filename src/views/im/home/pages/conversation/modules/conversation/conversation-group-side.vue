@@ -453,7 +453,7 @@
 import { compareId } from '@/utils/id'
 
 import { computed, ref, watch } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { getCurrentUserId } from '@/utils/auth'
@@ -463,17 +463,19 @@ import { updateGroupMember } from '@/api/im/group/member'
 import { useConversationStore } from '../../../../store/conversationStore'
 import { useGroupStore } from '../../../../store/groupStore'
 import { ImGroupMemberRole } from '@/views/im/utils/constants'
-import GroupMemberGrid from '../../../../components/group/GroupMemberGrid.vue'
-import GroupMemberAddDialog from '../../../../components/group/GroupMemberAddDialog.vue'
-import GroupMemberRemoveDialog from '../../../../components/group/GroupMemberRemoveDialog.vue'
-import GroupAdminSetDialog from '../../../../components/group/GroupAdminSetDialog.vue'
-import GroupOwnerTransferDialog from '../../../../components/group/GroupOwnerTransferDialog.vue'
-import GroupRequestListDialog from '../../../../components/group/GroupRequestListDialog.vue'
-import RecommendCardDialog from '../../../../components/user/RecommendCardDialog.vue'
+import type { GroupMemberLite } from '../../../../components'
+import {
+  GroupMemberGrid,
+  GroupMemberAddDialog,
+  GroupMemberRemoveDialog,
+  GroupAdminSetDialog,
+  GroupOwnerTransferDialog,
+  GroupRequestListDialog,
+  RecommendCardDialog
+} from '../../../../components'
 import { toGroupCardTarget } from '@/views/im/utils/message'
 import { isGroupQuit } from '@/views/im/utils/user'
 import type { Conversation, GroupLite } from '../../../../types'
-import type { GroupMemberLite } from '../../../../components/group/GroupMember.vue'
 
 defineOptions({ name: 'ImConversationGroupSide' })
 

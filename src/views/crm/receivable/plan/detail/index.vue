@@ -35,7 +35,7 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as ReceivablePlanApi from '@/api/crm/receivable/plan'
 import ReceivablePlanDetailsHeader from './modules/header.vue'
 import ReceivablePlanDetailsInfo from './modules/info.vue'
-import PermissionList from '@/views/crm/permission/components/PermissionList.vue' // 团队成员列表（权限）
+import { PermissionList } from '@/views/crm/permission/components' // 团队成员列表（权限）
 import { BizTypeEnum } from '@/api/crm/permission'
 import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import { getOperateLogPage } from '@/api/crm/operateLog'

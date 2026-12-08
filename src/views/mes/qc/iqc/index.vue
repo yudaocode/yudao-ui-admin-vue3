@@ -202,11 +202,11 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as QcIqcApi from '@/api/mes/qc/iqc'
-import IqcForm from './components/form.vue'
+import { IqcForm } from './components'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 import { MesQcStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesQcIqc' })

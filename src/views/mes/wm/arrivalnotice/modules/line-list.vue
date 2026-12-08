@@ -83,7 +83,7 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import * as WmArrivalNoticeLineApi from '@/api/mes/wm/arrivalnotice/line'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 
 defineOptions({ name: 'ArrivalNoticeLineList' })
 

@@ -127,7 +127,7 @@ import { useDesign } from '@/hooks/web/useDesign'
 import { dataURLtoBlob } from '@/utils/filt'
 import { useI18n } from 'vue-i18n'
 import type { CropendResult, Cropper } from './types'
-import { CropperImage } from '@/components/Cropper'
+import CropperImage from './Cropper.vue'
 
 defineOptions({ name: 'CopperModal' })
 

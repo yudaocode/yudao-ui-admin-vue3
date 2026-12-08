@@ -266,8 +266,7 @@ import {
 } from '@/views/pms/pm/utils/constants'
 import { getAllPageItems } from '@/utils/page'
 import { WorkItemAllList, WorkItemList } from '@/views/pms/pm/workitem/list/components'
-import IterationForm from '@/views/pms/pm/iteration/components/iteration-form.vue'
-import IterationStartForm from '@/views/pms/pm/iteration/components/iteration-start-form.vue'
+import { IterationForm, IterationStartForm } from '@/views/pms/pm/iteration/components'
 import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils/format'
 
 defineOptions({ name: 'PmsIterationDetail' })

@@ -380,8 +380,8 @@ import download from '@/utils/download'
 import { dateFormatter } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import * as EmployeeApi from '@/api/hrm/employee'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import RecruitChannelSelect from '@/views/hrm/recruit/channel/components/RecruitChannelSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
+import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
 import {
   HrmEmployeeEntryStatus,
   HrmEmployeeStatus,

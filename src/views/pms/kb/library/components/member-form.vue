@@ -95,8 +95,8 @@ import {
   getKnowledgeLibraryMemberList,
   updateKnowledgeLibraryMemberList
 } from '@/api/pms/kb/library/member'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { DeptSelect } from '@/views/system/dept/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 import { PmsKnowledgeLibraryMemberLevel } from '@/views/pms/kb/utils/constants'
 
 defineOptions({ name: 'PmsKnowledgeMemberForm' })

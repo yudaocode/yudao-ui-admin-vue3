@@ -37,12 +37,14 @@
 <script lang="ts" setup>
 import type { ImStatisticsManagerOverviewRespVO } from '@/api/im/manager/statistics'
 import { getStatisticsOverview } from '@/api/im/manager/statistics'
-import OverviewCards from './components/OverviewCards.vue'
-import MessageTrendChart from './components/MessageTrendChart.vue'
-import UserTrendChart from './components/UserTrendChart.vue'
-import MessageTypeChart from './components/MessageTypeChart.vue'
-import GroupSizeChart from './components/GroupSizeChart.vue'
-import TopSendersChart from './components/TopSendersChart.vue'
+import {
+  OverviewCards,
+  MessageTrendChart,
+  UserTrendChart,
+  MessageTypeChart,
+  GroupSizeChart,
+  TopSendersChart
+} from './components'
 
 defineOptions({ name: 'ImStatistics' })
 

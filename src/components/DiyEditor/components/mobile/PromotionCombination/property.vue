@@ -144,7 +144,7 @@ import { useVModel } from '@vueuse/core'
 import type { CombinationActivityPageItemRespVO } from '@/api/mall/promotion/combination/combinationActivity'
 import { getCombinationActivityPage } from '@/api/mall/promotion/combination/combinationActivity'
 import { CommonStatusEnum } from '@/utils/constants'
-import CombinationShowcase from '@/views/mall/promotion/combination/components/CombinationShowcase.vue'
+import { CombinationShowcase } from '@/views/mall/promotion/combination/components'
 
 // 拼团属性面板
 defineOptions({ name: 'PromotionCombinationProperty' })

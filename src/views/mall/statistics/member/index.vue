@@ -133,15 +133,14 @@ import {
   getMemberSummary,
   getMemberTerminalStatisticsList
 } from '@/api/mall/statistics/member'
-import SummaryCard from '@/components/SummaryCard/index.vue'
+import { SummaryCard } from '@/components/SummaryCard'
 import { EChartsOption } from 'echarts'
 import china from '@/assets/map/json/china.json'
 import { areaReplace, fenToYuan, fenToYuanNumber } from '@/utils'
 import { DICT_TYPE, DictDataType, getIntDictOptions } from '@/utils/dict'
 import echarts from '@/plugins/echarts'
 import { fenToYuanFormat } from '@/utils/formatter'
-import MemberFunnelCard from './components/MemberFunnelCard.vue'
-import MemberTerminalCard from './components/MemberTerminalCard.vue'
+import { MemberFunnelCard, MemberTerminalCard } from './components'
 import { CardTitle } from '@/components/Card'
 
 /** 会员统计 */

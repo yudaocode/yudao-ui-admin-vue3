@@ -163,7 +163,7 @@
 
 <script lang="ts" setup>
 import { computed, onBeforeUnmount } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { formatFileSize } from '@/utils/file'
 import { formatSeconds } from '@/utils/formatTime'
 
@@ -185,7 +185,7 @@ import {
 } from '@/views/im/utils/message'
 import { summarizeMessageContent } from '@/views/im/utils/conversation'
 import { openSafeUrl } from '@/utils/url'
-import CardBubble from '@/views/im/home/components/card/CardBubble.vue'
+import { CardBubble } from '@/views/im/home/components'
 import TipSegments from './tip-segments.vue'
 import { useVoicePlayer } from '@/views/im/home/composables/useVoicePlayer'
 import MaterialBubble from './material-bubble.vue'

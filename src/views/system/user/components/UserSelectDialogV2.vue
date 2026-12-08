@@ -154,7 +154,7 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import * as UserApi from '@/api/system/user'
-import DeptTreeSelect from '@/views/system/dept/components/DeptTreeSelect.vue'
+import { DeptTreeSelect } from '@/views/system/dept/components'
 import { dateFormatter } from '@/utils/formatTime'
 
 defineOptions({ name: 'UserSelectDialogV2' })

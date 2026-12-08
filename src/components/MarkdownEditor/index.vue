@@ -46,7 +46,7 @@
 
 <script setup lang="ts">
 import type { InputInstance } from 'element-plus'
-import MarkdownView from '@/components/MarkdownView/index.vue'
+import { MarkdownView } from '@/components/MarkdownView'
 
 /** Markdown 编辑器：工具栏快捷语法插入 + 编辑/预览切换 */
 defineOptions({ name: 'MarkdownEditor' })

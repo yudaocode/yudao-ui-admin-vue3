@@ -105,8 +105,8 @@ import {
   MesProWorkOrderStatusEnum,
   MesWmProductIssueStatusEnum
 } from '@/views/mes/utils/constants'
-import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
-import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
+import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import ProductIssueLineList from './line-list.vue'
 
 defineOptions({ name: 'ProductIssueForm' })

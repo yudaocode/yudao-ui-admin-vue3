@@ -201,7 +201,7 @@ import { dateFormatter } from '@/utils/formatTime'
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
 import * as DvRepairApi from '@/api/mes/dv/repair'
-import DvMachinerySelect from '@/views/mes/dv/machinery/components/DvMachinerySelect.vue'
+import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
 import RepairForm from './modules/form.vue'
 import { MesDvRepairStatusEnum } from '@/views/mes/utils/constants'
 

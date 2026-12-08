@@ -106,7 +106,7 @@ import * as InsuranceSchemeApi from '@/api/hrm/insurance/scheme'
 import { HrmInsuranceSchemeType } from '@/views/hrm/utils/constants'
 import { formatHrmRate } from '@/views/hrm/utils/format'
 import { useBatchOperation } from '@/views/hrm/utils/batch'
-import InsuranceSchemeSelect from '../../scheme/components/InsuranceSchemeSelect.vue'
+import { InsuranceSchemeSelect } from '../../scheme/components'
 
 defineOptions({ name: 'HrmInsuranceBatchEmployeeRecordForm' })
 

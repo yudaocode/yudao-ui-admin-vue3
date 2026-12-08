@@ -179,8 +179,8 @@ import {
   MesWmProductSalesStatusEnum,
   MesWmSalesNoticeStatusEnum
 } from '@/views/mes/utils/constants'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
-import WmSalesNoticeSelect from '@/views/mes/wm/salesnotice/components/WmSalesNoticeSelect.vue'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { WmSalesNoticeSelect } from '@/views/mes/wm/salesnotice/components'
 import { MesWmSalesNoticeRespVO } from '@/api/mes/wm/salesnotice'
 import ProductSalesLineList from './line-list.vue'
 

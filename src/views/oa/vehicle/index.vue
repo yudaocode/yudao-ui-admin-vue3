@@ -212,7 +212,7 @@
 import { dateFormatter } from '@/utils/formatTime'
 import * as VehicleApi from '@/api/oa/vehicle'
 import OaVehicleForm from './OaVehicleForm.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaVehicle' })

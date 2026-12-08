@@ -11,7 +11,7 @@
 
 <script lang="ts" setup>
 import { useFmsStore } from '@/views/fms/store/fms'
-import FmsPrintPreview from '@/views/fms/components/print/preview.vue'
+import { FmsPrintPreview } from '@/views/fms/components/print'
 import { buildFmsTablePrintHtml } from '@/views/fms/utils/print'
 
 defineOptions({ name: 'FmsReportPrintButton' })

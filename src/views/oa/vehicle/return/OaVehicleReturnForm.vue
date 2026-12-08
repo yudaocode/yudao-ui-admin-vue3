@@ -100,7 +100,7 @@ import type { FormRules } from 'element-plus'
 import * as VehicleReturnApi from '@/api/oa/vehicle/return'
 import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
 import { formatDate } from '@/utils/formatTime'
-import OaVehicleApplySelect from '../apply/components/OaVehicleApplySelect.vue'
+import { OaVehicleApplySelect } from '../apply/components'
 import { BpmProcessInstanceStatus } from '@/utils/constants'
 import { OA_VEHICLE_RETURN_STATUS } from '@/views/oa/utils/constants'
 

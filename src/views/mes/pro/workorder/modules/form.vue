@@ -206,9 +206,9 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import * as ProWorkOrderApi from '@/api/mes/pro/workorder'
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 import WorkOrderBomList from './bom-list.vue'
 import WorkOrderItemList from './item-list.vue'
 import {

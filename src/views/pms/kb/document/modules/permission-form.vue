@@ -137,8 +137,8 @@ import {
 import { getKnowledgeLibrary } from '@/api/pms/kb/library'
 import type { PmsKnowledgeLibraryMemberRespVO } from '@/api/pms/kb/library/member'
 import { getKnowledgeLibraryMemberList } from '@/api/pms/kb/library/member'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { DeptSelect } from '@/views/system/dept/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 import {
   PmsKnowledgeContentIdentityType,
   PmsKnowledgeContentLevel

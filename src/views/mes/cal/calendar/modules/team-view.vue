@@ -34,8 +34,7 @@
 
 <script setup lang="ts">
 import * as CalTeamApi from '@/api/mes/cal/team'
-import CalendarDateCell from '../components/date-cell.vue'
-import CalendarLegend from '../components/legend.vue'
+import { CalendarDateCell, CalendarLegend } from '../components'
 import { useCalendar } from '../useCalendar'
 
 const {

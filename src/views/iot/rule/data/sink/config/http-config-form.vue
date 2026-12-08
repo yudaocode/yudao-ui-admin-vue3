@@ -34,7 +34,7 @@ import type { IotDataSinkHttpConfig } from '@/api/iot/rule/data/sink'
 import { IotDataSinkTypeEnum } from '@/api/iot/rule/data/sink'
 import { useVModel } from '@vueuse/core'
 import { isEmpty } from '@/utils/is'
-import KeyValueEditor from './components/key-value-editor.vue'
+import { KeyValueEditor } from './components'
 
 defineOptions({ name: 'HttpConfigForm' })
 

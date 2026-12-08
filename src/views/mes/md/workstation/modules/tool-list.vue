@@ -65,7 +65,7 @@
 
 <script setup lang="ts">
 import * as MdWorkstationToolApi from '@/api/mes/md/workstation/tool'
-import TmToolTypeSelect from '@/views/mes/tm/tool/type/components/TmToolTypeSelect.vue'
+import { TmToolTypeSelect } from '@/views/mes/tm/tool/type/components'
 
 defineOptions({ name: 'WorkstationToolList' })
 

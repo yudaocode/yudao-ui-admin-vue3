@@ -184,7 +184,7 @@
 import { dateFormatter, formatDate } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as TmToolApi from '@/api/mes/tm/tool'
-import TmToolTypeList from './type/components/TmToolTypeList.vue'
+import { TmToolTypeList } from './type/components'
 import ToolForm from './modules/form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { MesMaintenTypeEnum } from '@/views/mes/utils/constants'

@@ -181,8 +181,8 @@ import * as ItemApi from '@/api/wms/md/item'
 import { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 import { DIMENSION_PRECISION, PRICE_PRECISION, WEIGHT_PRECISION } from '@/views/wms/utils/format'
 import { generateWmsCode } from '@/views/wms/utils/constants'
-import ItemBrandSelect from '../brand/components/ItemBrandSelect.vue'
-import ItemCategorySelect from '../category/components/ItemCategorySelect.vue'
+import { ItemBrandSelect } from '../brand/components'
+import { ItemCategorySelect } from '../category/components'
 
 /** WMS 商品表单 */
 defineOptions({ name: 'WmsItemForm' })

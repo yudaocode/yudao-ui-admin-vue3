@@ -326,7 +326,7 @@
 import type { EChartsOption } from 'echarts'
 import { dateFormatter, formatDate } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
-import Echart from '@/components/Echart/src/Echart.vue'
+import { Echart } from '@/components/Echart'
 import type { PmsProjectOverviewTrendPointRespVO, PmsProjectRespVO } from '@/api/pms/pm/project'
 import {
   archiveProject,
@@ -352,8 +352,8 @@ import {
   formatProjectTypeShort,
   formatProjectWorkItemCounts
 } from '@/views/pms/pm/utils/format'
-import ProjectForm from '../components/project-form.vue'
-import ProjectGroupList from './components/group/project-group-list.vue'
+import { ProjectForm } from '../components'
+import { ProjectGroupList } from './components/group'
 
 defineOptions({ name: 'PmsProjectList' })
 

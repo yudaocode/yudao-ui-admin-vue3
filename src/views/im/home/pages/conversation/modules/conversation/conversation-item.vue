@@ -107,7 +107,7 @@
 import { computed } from 'vue'
 import { formatConversationTime } from '@/views/im/utils/time'
 
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 import { useConversationStore } from '../../../../store/conversationStore'
 import { useFriendStore } from '../../../../store/friendStore'
@@ -118,8 +118,7 @@ import { ImConversationType, ImContentType, isNormalMessage } from '../../../../
 import { getSenderDisplayName } from '@/views/im/utils/user'
 import { buildRecallTip } from '@/views/im/utils/conversation'
 import type { Conversation } from '../../../../types'
-import UserAvatar from '../../../../components/user/UserAvatar.vue'
-import GroupAvatar from '../../../../components/group/GroupAvatar.vue'
+import { UserAvatar, GroupAvatar } from '../../../../components'
 
 defineOptions({ name: 'ImConversationItem' })
 

@@ -48,9 +48,8 @@
 </template>
 <script lang="ts" setup>
 import { createComment, getComment } from '@/api/mall/product/comment'
-import SpuShowcase from '@/views/mall/product/spu/components/SpuShowcase.vue'
+import { SpuShowcase, SkuTableSelect } from '@/views/mall/product/spu/components'
 import type { ProductSkuRespVO } from '@/api/mall/product/spu'
-import SkuTableSelect from '@/views/mall/product/spu/components/SkuTableSelect.vue'
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗

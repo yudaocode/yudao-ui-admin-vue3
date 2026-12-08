@@ -98,7 +98,7 @@
 import * as ProWorkOrderBomApi from '@/api/mes/pro/workorder/bom'
 import { MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/views/mes/utils/constants'
 import { DICT_TYPE } from '@/utils/dict'
-import MdProductBomSelect from '@/views/mes/md/item/components/MdProductBomSelect.vue'
+import { MdProductBomSelect } from '@/views/mes/md/item/components'
 import { MesMdProductBomRespVO } from '@/api/mes/md/item/productBom'
 
 defineOptions({ name: 'WorkOrderBomList' })

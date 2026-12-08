@@ -143,7 +143,7 @@ import {
 } from '@/api/iot/device/device'
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import ProductSelect from '@/views/iot/product/product/components/ProductSelect.vue'
+import { ProductSelect } from '@/views/iot/product/product/components'
 
 const props = defineProps<{
   gatewayId: number

@@ -121,11 +121,11 @@ import { DICT_TYPE } from '@/utils/dict'
 import { getCurrentUserId } from '@/utils/auth'
 import { formatDate } from '@/utils/formatTime'
 import { MesProAndonStatusEnum, MesProWorkOrderStatusEnum } from '@/views/mes/utils/constants'
-import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
-import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
-import ProProcessSelect from '@/views/mes/pro/process/components/ProProcessSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import AndonConfigSelect from '../../config/components/AndonConfigSelect.vue'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
+import { ProProcessSelect } from '@/views/mes/pro/process/components'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { AndonConfigSelect } from '../../config/components'
 
 defineOptions({ name: 'AndonRecordForm' })
 

@@ -75,7 +75,7 @@
 
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 import { ImConversationType, ImGroupMemberRole } from '@/views/im/utils/constants'
 import { unpinGroupMessage as apiUnpinGroupMessage } from '@/api/im/group'

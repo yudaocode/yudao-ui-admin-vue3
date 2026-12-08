@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import * as NoteApi from '@/api/oa/note'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaNoteShareForm' })
 

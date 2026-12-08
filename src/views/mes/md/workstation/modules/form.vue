@@ -144,9 +144,9 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import * as MdWorkstationApi from '@/api/mes/md/workstation'
-import MdWorkshopSelect from '@/views/mes/md/workstation/components/MdWorkshopSelect.vue'
-import ProProcessSelect from '@/views/mes/pro/process/components/ProProcessSelect.vue'
-import WmWarehouseSelect from '@/views/mes/wm/warehouse/components/WmWarehouseSelect.vue'
+import { MdWorkshopSelect } from '@/views/mes/md/workstation/components'
+import { ProProcessSelect } from '@/views/mes/pro/process/components'
+import { WmWarehouseSelect } from '@/views/mes/wm/warehouse/components'
 import { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
 import * as WmWarehouseLocationApi from '@/api/mes/wm/warehouse/location'
 import * as WmWarehouseAreaApi from '@/api/mes/wm/warehouse/area'

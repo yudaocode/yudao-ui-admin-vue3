@@ -34,7 +34,7 @@
 <script lang="ts" setup>
 import * as RecruitChannelApi from '@/api/hrm/recruit/channel'
 import type { FormInstance, FormRules } from 'element-plus'
-import RecruitChannelSelect from './components/RecruitChannelSelect.vue'
+import { RecruitChannelSelect } from './components'
 
 defineOptions({ name: 'HrmRecruitChannelDeleteForm' })
 

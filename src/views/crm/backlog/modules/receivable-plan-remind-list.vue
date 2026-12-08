@@ -159,7 +159,7 @@ import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
 import * as ReceivablePlanApi from '@/api/crm/receivable/plan'
 import { RECEIVABLE_REMIND_TYPE } from './common'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import ReceivableForm from '@/views/crm/receivable/components/form.vue'
+import { ReceivableForm } from '@/views/crm/receivable/components'
 
 defineOptions({ name: 'ReceivablePlanRemindList' })
 

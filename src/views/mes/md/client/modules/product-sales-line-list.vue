@@ -29,7 +29,7 @@
 
 <script setup lang="ts">
 import * as WmProductSalesLineApi from '@/api/mes/wm/productsales/line'
-import MdItemForm from '@/views/mes/md/item/components/form.vue'
+import { MdItemForm } from '@/views/mes/md/item/components'
 
 defineOptions({ name: 'ClientProductSalesLineList' })
 

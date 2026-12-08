@@ -147,7 +147,7 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import * as WmArrivalNoticeApi from '@/api/mes/wm/arrivalnotice'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 
 defineOptions({ name: 'WmArrivalNoticeSelectDialog' })
 

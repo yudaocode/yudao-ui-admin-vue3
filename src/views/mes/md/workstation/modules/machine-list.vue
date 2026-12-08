@@ -63,7 +63,7 @@
 
 <script setup lang="ts">
 import * as MdWorkstationMachineApi from '@/api/mes/md/workstation/machine'
-import DvMachinerySelect from '@/views/mes/dv/machinery/components/DvMachinerySelect.vue'
+import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
 
 defineOptions({ name: 'WorkstationMachineList' })
 

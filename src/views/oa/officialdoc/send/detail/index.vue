@@ -83,7 +83,7 @@ import { DICT_TYPE } from '@/utils/dict'
 import { BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDate } from '@/utils/formatTime'
 import * as TemplateApi from '@/api/oa/officialdoc/template'
-import OaOfficialDocPreview from '../../components/OaOfficialDocPreview.vue'
+import { OaOfficialDocPreview } from '../../components'
 
 defineOptions({ name: 'OaOfficialDocSendBusinessDetail' })
 

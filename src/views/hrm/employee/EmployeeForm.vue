@@ -393,10 +393,10 @@ import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
 import * as EmployeeApi from '@/api/hrm/employee'
 import * as EmployeeConfigApi from '@/api/hrm/employee/config'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
-import RecruitChannelSelect from '@/views/hrm/recruit/channel/components/RecruitChannelSelect.vue'
-import HrmEmployeeSelect from './components/HrmEmployeeSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
+import { UserSelect } from '@/views/system/user/components'
+import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
+import { HrmEmployeeSelect } from './components'
 import {
   HrmEmployeeIdTypeOptions,
   HrmEmployeeType,

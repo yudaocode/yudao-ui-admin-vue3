@@ -33,13 +33,13 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { getCurrentUserId } from '@/utils/auth'
 
 import { ImGroupMemberRole } from '@/views/im/utils/constants'
 import { useGroupStore } from '../../../../store/groupStore'
 import { useGroupRequestStore } from '../../../../store/groupRequestStore'
-import GroupRequestListDialog from '../../../../components/group/GroupRequestListDialog.vue'
+import { GroupRequestListDialog } from '../../../../components'
 
 defineOptions({ name: 'ImGroupRequestPending' })
 

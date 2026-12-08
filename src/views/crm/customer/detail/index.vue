@@ -92,18 +92,17 @@ import * as CustomerApi from '@/api/crm/customer'
 import CustomerForm from '@/views/crm/customer/modules/form.vue'
 import CustomerDetailsInfo from './modules/info.vue' // 客户明细 - 详细信息
 import CustomerDetailsHeader from './modules/header.vue' // 客户明细 - 头部
-import ContactList from '@/views/crm/contact/components/ContactList.vue' // 联系人列表
-import ContractList from '@/views/crm/contract/components/ContractList.vue' // 合同列表
-import BusinessList from '@/views/crm/business/components/BusinessList.vue' // 商机列表
-import ReceivableList from '@/views/crm/receivable/components/ReceivableList.vue' // 回款列表
-import ReceivablePlanList from '@/views/crm/receivable/plan/components/ReceivablePlanList.vue' // 回款计划列表
-import PermissionList from '@/views/crm/permission/components/PermissionList.vue' // 团队成员列表（权限）
-import CrmTransferForm from '@/views/crm/permission/components/TransferForm.vue'
+import { ContactList } from '@/views/crm/contact/components' // 联系人列表
+import { ContractList } from '@/views/crm/contract/components' // 合同列表
+import { BusinessList } from '@/views/crm/business/components' // 商机列表
+import { ReceivableList } from '@/views/crm/receivable/components' // 回款列表
+import { ReceivablePlanList } from '@/views/crm/receivable/plan/components' // 回款计划列表
+import { PermissionList, CrmTransferForm } from '@/views/crm/permission/components' // 团队成员列表（权限）
 import FollowUpList from '@/views/crm/followup/index.vue'
 import { BizTypeEnum } from '@/api/crm/permission'
 import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import { getOperateLogPage } from '@/api/crm/operateLog'
-import CustomerDistributeForm from '@/views/crm/customer/components/distribute-form.vue'
+import { CustomerDistributeForm } from '@/views/crm/customer/components'
 
 defineOptions({ name: 'CrmCustomerDetail' })
 

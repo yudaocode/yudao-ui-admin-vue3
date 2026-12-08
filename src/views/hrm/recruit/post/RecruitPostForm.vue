@@ -281,9 +281,9 @@ import { defaultProps, handleTree } from '@/utils/tree'
 import * as RecruitPostApi from '@/api/hrm/recruit/post'
 import * as RecruitPostTypeApi from '@/api/hrm/recruit/post/type'
 import type { FormInstance, FormRules } from 'element-plus'
-import AreaSelect from '@/views/system/area/components/AreaSelect.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import HrmEmployeeSelect from '@/views/hrm/employee/components/HrmEmployeeSelect.vue'
+import { AreaSelect } from '@/views/system/area/components'
+import { DeptSelect } from '@/views/system/dept/components'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import {
   AGE_UNLIMITED_VALUE,
   HrmEmployeeEntryStatus,

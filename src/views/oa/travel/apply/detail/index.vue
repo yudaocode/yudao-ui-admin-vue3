@@ -69,7 +69,7 @@
 
 <script setup lang="ts">
 import * as TravelApi from '@/api/oa/travel/apply'
-import AreaSelect from '@/views/system/area/components/AreaSelect.vue'
+import { AreaSelect } from '@/views/system/area/components'
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import { BpmProcessInstanceStatus } from '@/utils/constants'

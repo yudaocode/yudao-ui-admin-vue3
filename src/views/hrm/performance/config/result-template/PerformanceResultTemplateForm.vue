@@ -32,7 +32,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import * as PerformanceResultTemplateApi from '@/api/hrm/performance/config/result-template'
-import PerformanceResultLevelForm from './components/PerformanceResultLevelForm.vue'
+import { PerformanceResultLevelForm } from './components'
 
 /** 绩效结果模板表单 */
 defineOptions({ name: 'HrmPerformanceResultTemplateForm' })

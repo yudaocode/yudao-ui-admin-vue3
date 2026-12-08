@@ -42,7 +42,7 @@
 
 <script setup lang="ts">
 import OaHomePanel from './OaHomePanel.vue'
-import OaAnnouncementDetail from '@/views/oa/announcement/list/components/OaAnnouncementDetail.vue'
+import { OaAnnouncementDetail } from '@/views/oa/announcement/list/components'
 import * as AnnouncementApi from '@/api/oa/announcement'
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'

@@ -93,7 +93,7 @@
 
 <script lang="ts" setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
+import { Icon } from '@/components/Icon'
 import { useConversationStore } from '../../store/conversationStore'
 import { useGroupStore } from '../../store/groupStore'
 import { useImUiStore } from '../../store/uiStore'
@@ -102,11 +102,9 @@ import { StorageKeys } from '../../../utils/db'
 import { filterConversationsByKeyword, getConversationKey } from '../../../utils/conversation'
 import { getGroupDisplayName } from '../../../utils/user'
 import type { Conversation } from '../../types'
-import ResizableAside from '../../components/ResizableAside.vue'
+import { ResizableAside, FriendAddDialog, GroupCreateDialog } from '../../components'
 import ConversationItem from './modules/conversation/conversation-item.vue'
 import MessagePanel from './modules/message/message-panel.vue'
-import FriendAddDialog from '../../components/friend/FriendAddDialog.vue'
-import GroupCreateDialog from '../../components/group/GroupCreateDialog.vue'
 
 defineOptions({ name: 'ImMessagePage' })
 

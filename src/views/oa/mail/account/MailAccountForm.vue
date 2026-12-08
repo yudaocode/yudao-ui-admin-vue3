@@ -60,7 +60,7 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as AccountApi from '@/api/oa/mail/account'
-import MailProviderSelect from '../provider/components/MailProviderSelect.vue'
+import { MailProviderSelect } from '../provider/components'
 import { CommonStatusEnum } from '@/utils/constants'
 import type { FormRules } from 'element-plus'
 

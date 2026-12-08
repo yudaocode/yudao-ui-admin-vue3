@@ -27,7 +27,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import * as InsuranceMonthEmployeeRecordApi from '@/api/hrm/insurance/month-record/employee'
 import * as EmployeeApi from '@/api/hrm/employee'
-import HrmEmployeeSelect from '@/views/hrm/employee/components/HrmEmployeeSelect.vue'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 defineOptions({ name: 'HrmInsuranceAddEmployeeForm' })
 

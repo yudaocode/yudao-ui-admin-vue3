@@ -69,7 +69,7 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import * as DvMaintenRecordLineApi from '@/api/mes/dv/maintenrecord/line'
 import { MesDvMaintenStatusEnum } from '@/views/mes/utils/constants'
-import DvSubjectSelect from '@/views/mes/dv/subject/components/DvSubjectSelect.vue'
+import { DvSubjectSelect } from '@/views/mes/dv/subject/components'
 
 defineOptions({ name: 'MaintenRecordLineList' })
 

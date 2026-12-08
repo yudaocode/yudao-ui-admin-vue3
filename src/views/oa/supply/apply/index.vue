@@ -151,7 +151,7 @@ import * as SupplyApplyApi from '@/api/oa/supply/apply'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { BpmProcessInstanceStatus } from '@/utils/constants'
 import { dateFormatter } from '@/utils/formatTime'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 import OaSupplyApplyForm from './OaSupplyApplyForm.vue'
 import OaSupplyApplyDetail from './OaSupplyApplyDetail.vue'
 

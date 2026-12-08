@@ -218,11 +218,8 @@ import * as NoteApi from '@/api/oa/note'
 import * as NoteCategoryApi from '@/api/oa/note/category'
 import { dateFormatter } from '@/utils/formatTime'
 import OaNoteForm from './OaNoteForm.vue'
-import OaNoteShareForm from './components/OaNoteShareForm.vue'
-import OaNoteSidebar from './components/OaNoteSidebar.vue'
-import OaNoteDetail from './components/OaNoteDetail.vue'
+import { OaNoteShareForm, OaNoteSidebar, OaNoteDetail, OaNoteCategoryList } from './components'
 import { OA_NOTE_SCENE_TYPE, OA_PRIORITY } from '../utils/constants'
-import OaNoteCategoryList from './components/OaNoteCategoryList.vue'
 
 defineOptions({ name: 'OaNote' })
 

@@ -195,9 +195,9 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as ReceiptOrderApi from '@/api/wms/order/receipt'
 import { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
 import { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
-import ItemSkuSelect from '@/views/wms/md/item/sku/components/ItemSkuSelect.vue'
-import MerchantSelect from '@/views/wms/md/merchant/components/MerchantSelect.vue'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
+import { ItemSkuSelect } from '@/views/wms/md/item/sku/components'
+import { MerchantSelect } from '@/views/wms/md/merchant/components'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
 import {
   dividePrice,

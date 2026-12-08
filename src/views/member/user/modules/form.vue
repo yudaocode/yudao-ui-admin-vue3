@@ -83,8 +83,8 @@ import type { MemberUserUpdateReqVO } from '@/api/member/user'
 import { getUser, updateUser } from '@/api/member/user'
 import { getAreaTree } from '@/api/system/area'
 import { defaultProps } from '@/utils/tree'
-import MemberTagSelect from '@/views/member/tag/components/MemberTagSelect.vue'
-import MemberGroupSelect from '@/views/member/group/components/MemberGroupSelect.vue'
+import { MemberTagSelect } from '@/views/member/tag/components'
+import { MemberGroupSelect } from '@/views/member/group/components'
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗

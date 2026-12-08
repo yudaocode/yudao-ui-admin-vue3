@@ -57,7 +57,7 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import * as DvCheckPlanSubjectApi from '@/api/mes/dv/checkplan/subject'
-import DvSubjectSelect from '@/views/mes/dv/subject/components/DvSubjectSelect.vue'
+import { DvSubjectSelect } from '@/views/mes/dv/subject/components'
 
 defineOptions({ name: 'CheckPlanSubjectList' })
 

@@ -38,7 +38,7 @@
 import type { ProductPropertyRespVO, ProductPropertySaveReqVO } from '@/api/mall/product/property'
 import { createProperty, getPropertySimpleList } from '@/api/mall/product/property'
 import type { PropType } from 'vue'
-import { PropertyAndValues } from '@/views/mall/product/spu/components'
+import type { PropertyAndValues } from '@/views/mall/product/spu/components'
 
 defineOptions({ name: 'ProductPropertyForm' })
 

@@ -360,7 +360,7 @@ import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as MovementOrderApi from '@/api/wms/order/movement'
 import { WmsMovementOrderDetailRespVO } from '@/api/wms/order/movement/detail'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
   OrderDeleteStatusList,
   OrderStatusEnum,
@@ -373,7 +373,7 @@ import {
   PRICE_PRECISION,
   QUANTITY_PRECISION
 } from '@/views/wms/utils/format'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import MovementOrderDetail from './modules/detail.vue'
 import MovementOrderForm from './modules/form.vue'
 import MovementOrderPrint from './modules/print.vue'

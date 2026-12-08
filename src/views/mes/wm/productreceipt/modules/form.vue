@@ -99,7 +99,7 @@
 <script setup lang="ts">
 import * as WmProductReceiptApi from '@/api/mes/wm/productreceipt'
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
+import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
 import ProductReceiptLineList from './line-list.vue'
 import {
   MesAutoCodeRuleCode,

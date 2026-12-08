@@ -66,7 +66,10 @@ import WxAccountSelect from '@/views/mp/components/wx-account-select'
 import type { MpDraftItem, MpDraftPageReqVO } from '@/api/mp/draft'
 import { createDraft, deleteDraft, getDraftPage, updateDraft } from '@/api/mp/draft'
 import { submitFreePublish } from '@/api/mp/freePublish'
-import { type NewsItem, NewsForm, DraftTable, createEmptyNewsItem } from './modules'
+import type { NewsItem } from './modules'
+import NewsForm from './modules/news-form.vue'
+import DraftTable from './modules/draft-table.vue'
+import { createEmptyNewsItem } from './modules/types'
 // import drafts from './mock' // 可以用改本地数据模拟，避免API调用超限
 
 defineOptions({ name: 'MpDraft' })

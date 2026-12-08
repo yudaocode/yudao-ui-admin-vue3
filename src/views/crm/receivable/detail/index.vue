@@ -34,11 +34,11 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as ReceivableApi from '@/api/crm/receivable'
 import ReceivableDetailsHeader from './modules/header.vue'
 import ReceivableDetailsInfo from './modules/info.vue'
-import PermissionList from '@/views/crm/permission/components/PermissionList.vue' // 团队成员列表（权限）
+import { PermissionList } from '@/views/crm/permission/components' // 团队成员列表（权限）
 import { BizTypeEnum } from '@/api/crm/permission'
 import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import { getOperateLogPage } from '@/api/crm/operateLog'
-import ReceivableForm from '@/views/crm/receivable/components/form.vue'
+import { ReceivableForm } from '@/views/crm/receivable/components'
 
 defineOptions({ name: 'CrmReceivablePlanDetail' })
 const props = defineProps<{ id?: number }>()

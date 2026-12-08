@@ -125,7 +125,7 @@ import * as DiscussionApi from '@/api/oa/discussion'
 import { buildSortingField } from '@/utils'
 import { dateFormatter } from '@/utils/formatTime'
 import { useUserStoreWithOut } from '@/store/modules/user'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import OaDiscussionForm from './OaDiscussionForm.vue'
 
 defineOptions({ name: 'OaDiscussionManage' })

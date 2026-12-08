@@ -124,7 +124,7 @@
 
 <script setup lang="ts">
 import * as WmOutsourceIssueLineApi from '@/api/mes/wm/outsourceissue/line'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
 import OutsourceIssueDetailList from './detail-list.vue'
 import OutsourceIssueDetailForm from './detail-form.vue'
 

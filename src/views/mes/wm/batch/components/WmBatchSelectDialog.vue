@@ -256,13 +256,13 @@
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as BatchApi from '@/api/mes/wm/batch'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
-import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
-import ProTaskSelect from '@/views/mes/pro/task/components/ProTaskSelect.vue'
-import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
-import TmToolSelect from '@/views/mes/tm/tool/components/TmToolSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
+import { ProTaskSelect } from '@/views/mes/pro/task/components'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+import { TmToolSelect } from '@/views/mes/tm/tool/components'
 
 defineOptions({ name: 'WmBatchSelectDialog' })
 

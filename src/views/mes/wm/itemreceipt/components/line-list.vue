@@ -166,8 +166,8 @@
 
 <script setup lang="ts">
 import * as WmItemReceiptLineApi from '@/api/mes/wm/itemreceipt/line'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import WmArrivalNoticeLineSelect from '@/views/mes/wm/arrivalnotice/components/WmArrivalNoticeLineSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { WmArrivalNoticeLineSelect } from '@/views/mes/wm/arrivalnotice/components'
 import ItemReceiptDetailList from './detail-list.vue'
 import ItemReceiptDetailForm from './detail-form.vue'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'

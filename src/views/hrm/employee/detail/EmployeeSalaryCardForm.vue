@@ -42,7 +42,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import * as SalaryCardApi from '@/api/hrm/employee/salary-card'
-import AreaSelect from '@/views/system/area/components/AreaSelect.vue'
+import { AreaSelect } from '@/views/system/area/components'
 
 defineOptions({ name: 'HrmEmployeeSalaryCardForm' })
 

@@ -475,7 +475,7 @@ import {
 import { WorkItemStatusSelect } from '../../status/components'
 import { IterationSelect } from '../../../iteration/components'
 import { ProjectMemberSelect } from '../../../project/components'
-import WorkItemSelect from '../../components/work-item-select.vue'
+import { WorkItemSelect } from '../../components'
 import { WorkItemWorkLogList } from '../../worklog/components'
 import WorkItemActivity from './work-item-activity.vue'
 import WorkItemComment from './work-item-comment.vue'

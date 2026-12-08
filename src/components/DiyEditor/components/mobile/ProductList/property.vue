@@ -86,7 +86,7 @@
 <script setup lang="ts">
 import { ProductListProperty } from './config'
 import { useVModel } from '@vueuse/core'
-import SpuShowcase from '@/views/mall/product/spu/components/SpuShowcase.vue'
+import { SpuShowcase } from '@/views/mall/product/spu/components'
 
 // 商品栏属性面板
 defineOptions({ name: 'ProductListProperty' })

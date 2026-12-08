@@ -99,7 +99,7 @@
 import * as MdProductSipApi from '@/api/mes/md/item/productSip'
 import { UploadImg } from '@/components/UploadFile'
 import { createImageViewer } from '@/components/ImageViewer'
-import ProProcessSelect from '@/views/mes/pro/process/components/ProProcessSelect.vue'
+import { ProProcessSelect } from '@/views/mes/pro/process/components'
 
 defineOptions({ name: 'MdProductSipForm' })
 

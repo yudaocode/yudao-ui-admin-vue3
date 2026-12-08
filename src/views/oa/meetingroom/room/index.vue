@@ -179,7 +179,7 @@ import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 
 import OaMeetingRoomForm from './OaMeetingRoomForm.vue'
-import OaMeetingRoomScheduleDialog from './components/OaMeetingRoomScheduleDialog.vue'
+import { OaMeetingRoomScheduleDialog } from './components'
 
 defineOptions({ name: 'OaMeetingRoom' })
 

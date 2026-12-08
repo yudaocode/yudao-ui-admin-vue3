@@ -295,8 +295,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as AttendanceGroupApi from '@/api/hrm/attendance/group'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import HrmEmployeeSelect from '@/views/hrm/employee/components/HrmEmployeeSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import {
   HrmAttendanceAbsenteeismDeductMethod,
   HrmAttendanceLateEarlyDeductMethod,

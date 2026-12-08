@@ -165,7 +165,7 @@ import type {
   ImGroupRequestManagerRespVO
 } from '@/api/im/manager/group/request'
 import { getManagerGroupRequestPage } from '@/api/im/manager/group/request'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { UserSelectV2 } from '@/views/system/user/components'
 import { GroupSelect } from '@/views/im/manager/group/components'
 
 defineOptions({ name: 'ImGroupRequest' })

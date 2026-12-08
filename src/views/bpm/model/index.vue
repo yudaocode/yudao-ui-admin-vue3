@@ -103,7 +103,7 @@
 import draggable from 'vuedraggable'
 import { getSimpleCategoryList, updateCategorySortBatch } from '@/api/bpm/category'
 import { getModelList } from '@/api/bpm/model'
-import CategoryForm from '../category/components/form.vue'
+import { CategoryForm } from '../category/components'
 import { cloneDeep } from 'lodash-es'
 import CategoryDraggableModel from './modules/category-draggable-model.vue'
 import ModelImportForm from './modules/import-form.vue'

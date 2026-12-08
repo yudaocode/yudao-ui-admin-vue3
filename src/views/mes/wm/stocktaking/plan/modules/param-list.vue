@@ -148,11 +148,13 @@ import { parseId } from '@/utils/id'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as StockTakingPlanParamApi from '@/api/mes/wm/stocktaking/plan/param'
 import { MesWmStockTakingParamTypeEnum } from '@/views/mes/utils/constants'
-import WmWarehouseSelect from '@/views/mes/wm/warehouse/components/WmWarehouseSelect.vue'
-import WmWarehouseLocationSelect from '@/views/mes/wm/warehouse/components/WmWarehouseLocationSelect.vue'
-import WmWarehouseAreaSelect from '@/views/mes/wm/warehouse/components/WmWarehouseAreaSelect.vue'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import WmBatchSelect from '@/views/mes/wm/batch/components/WmBatchSelect.vue'
+import {
+  WmWarehouseSelect,
+  WmWarehouseLocationSelect,
+  WmWarehouseAreaSelect
+} from '@/views/mes/wm/warehouse/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { WmBatchSelect } from '@/views/mes/wm/batch/components'
 import * as WmWarehouseLocationApi from '@/api/mes/wm/warehouse/location'
 import * as WmWarehouseAreaApi from '@/api/mes/wm/warehouse/area'
 

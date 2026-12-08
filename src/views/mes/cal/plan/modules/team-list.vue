@@ -78,7 +78,7 @@
 import * as CalPlanTeamApi from '@/api/mes/cal/plan/team'
 import * as CalTeamMemberApi from '@/api/mes/cal/team/member'
 import { MesCalTeamRespVO } from '@/api/mes/cal/team'
-import CalTeamSelectDialog from '@/views/mes/cal/team/components/CalTeamSelectDialog.vue'
+import { CalTeamSelectDialog } from '@/views/mes/cal/team/components'
 
 defineOptions({ name: 'CalPlanTeamList' })
 

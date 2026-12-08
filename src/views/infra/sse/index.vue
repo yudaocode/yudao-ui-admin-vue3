@@ -139,7 +139,7 @@
 <script lang="ts" setup>
 import { getRefreshToken } from '@/utils/auth'
 import { closeSseConnection, getSseConfig, sendSseDemo } from '@/api/infra/sse'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'InfraSse' })
 

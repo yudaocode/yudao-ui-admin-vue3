@@ -62,16 +62,15 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as BusinessApi from '@/api/crm/business'
 import BusinessDetailsHeader from './modules/header.vue'
 import BusinessDetailsInfo from './modules/info.vue'
-import PermissionList from '@/views/crm/permission/components/PermissionList.vue' // 团队成员列表（权限）
+import { PermissionList, CrmTransferForm } from '@/views/crm/permission/components' // 团队成员列表（权限）
 import { BizTypeEnum } from '@/api/crm/permission'
 import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import { getOperateLogPage } from '@/api/crm/operateLog'
 import BusinessForm from '@/views/crm/business/modules/form.vue'
-import CrmTransferForm from '@/views/crm/permission/components/TransferForm.vue'
 import FollowUpList from '@/views/crm/followup/index.vue'
-import ContactList from '@/views/crm/contact/components/ContactList.vue'
+import { ContactList } from '@/views/crm/contact/components'
 import BusinessUpdateStatusForm from '@/views/crm/business/detail/modules/status-form.vue'
-import ContractList from '@/views/crm/contract/components/ContractList.vue'
+import { ContractList } from '@/views/crm/contract/components'
 import BusinessProductList from '@/views/crm/business/detail/modules/product-list.vue'
 
 defineOptions({ name: 'CrmBusinessDetail' })

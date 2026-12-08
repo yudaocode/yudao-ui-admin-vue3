@@ -57,7 +57,7 @@
 
 <script setup lang="ts">
 import * as DvCheckPlanMachineryApi from '@/api/mes/dv/checkplan/machinery'
-import DvMachinerySelect from '@/views/mes/dv/machinery/components/DvMachinerySelect.vue'
+import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
 
 defineOptions({ name: 'CheckPlanMachineryList' })
 

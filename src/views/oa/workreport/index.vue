@@ -205,7 +205,7 @@ import * as WorkReportApi from '@/api/oa/workreport'
 import { OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@/views/oa/utils/constants'
 import { formatWorkReportWeek, getWorkReportWeekStart } from '@/views/oa/utils/format'
 import OaWorkReportForm from './OaWorkReportForm.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
+import { DeptSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'OaWorkReport' })
 

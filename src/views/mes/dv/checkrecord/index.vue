@@ -148,9 +148,9 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
 import * as DvCheckRecordApi from '@/api/mes/dv/checkrecord'
 import CheckRecordForm from './modules/form.vue'
-import DvMachinerySelect from '@/views/mes/dv/machinery/components/DvMachinerySelect.vue'
-import DvCheckPlanSelect from '@/views/mes/dv/checkplan/components/DvCheckPlanSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
+import { DvCheckPlanSelect } from '@/views/mes/dv/checkplan/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 import { MesDvCheckRecordStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesDvCheckRecord' })

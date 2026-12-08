@@ -148,8 +148,8 @@ import * as SalaryChangeRecordApi from '@/api/hrm/salary/change-record'
 import * as SalaryEmployeeInfoApi from '@/api/hrm/salary/employee-info'
 import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
 import * as SalaryChangeTemplateApi from '@/api/hrm/salary/config/change-template'
-import HrmEmployeeSelect from '@/views/hrm/employee/components/HrmEmployeeSelect.vue'
-import SalaryChangeTemplateSelect from '../config/change-template/components/SalaryChangeTemplateSelect.vue'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
+import { SalaryChangeTemplateSelect } from '../config/change-template/components'
 import {
   HrmSalaryChangeReason,
   HrmSalaryOptionCategoryCode,

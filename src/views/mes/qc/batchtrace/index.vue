@@ -98,9 +98,9 @@
 
 <script lang="ts" setup>
 import * as BatchApi from '@/api/mes/wm/batch'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
-import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
+import { MdClientSelect } from '@/views/mes/md/client/components'
 import BatchTraceDetail from './modules/trace-detail.vue'
 
 defineOptions({ name: 'BatchTrace' })

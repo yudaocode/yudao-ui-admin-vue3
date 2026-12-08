@@ -293,12 +293,12 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
 import * as QcIpqcApi from '@/api/mes/qc/ipqc'
-import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
-import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
-import ProTaskSelect from '@/views/mes/pro/task/components/ProTaskSelect.vue'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
+import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+import { ProTaskSelect } from '@/views/mes/pro/task/components'
+import { UserSelectV2 } from '@/views/system/user/components'
 import IpqcLineList from './line-list.vue'
-import QcIndicatorResultList from '@/views/mes/qc/indicatorresult/components/QcIndicatorResultList.vue'
+import { QcIndicatorResultList } from '@/views/mes/qc/indicatorresult/components'
 import {
   MesQcTypeEnum,
   MesQcStatusEnum,

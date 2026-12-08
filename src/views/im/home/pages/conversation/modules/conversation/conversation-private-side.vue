@@ -155,9 +155,8 @@
 
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
-import UserAvatar from '../../../../components/user/UserAvatar.vue'
-import GroupCreateDialog from '../../../../components/group/GroupCreateDialog.vue'
+import { Icon } from '@/components/Icon'
+import { UserAvatar, GroupCreateDialog } from '../../../../components'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { useConversationStore } from '@/views/im/home/store/conversationStore'
