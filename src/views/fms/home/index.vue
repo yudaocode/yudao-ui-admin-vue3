@@ -21,12 +21,12 @@
 </template>
 
 <script lang="ts" setup>
-import { FmsHomeApi } from '@/api/fms/home'
-import type { FmsHomeMetricDetailVO, FmsHomeMetricVO, FmsHomeVO } from '@/api/fms/home'
+import { getHome, getHomeMetricDetail } from '@/api/fms/home'
+import type { FmsHomeMetricDetailRespVO, FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
 import { useFmsStore } from '@/views/fms/store/fms'
-import FmsHomeMetricCards from './components/FmsHomeMetricCards.vue'
-import FmsHomeMetricCharts from './components/FmsHomeMetricCharts.vue'
-import FmsHomeShortcuts from './components/FmsHomeShortcuts.vue'
+import FmsHomeMetricCards from './modules/metric-cards.vue'
+import FmsHomeMetricCharts from './modules/metric-charts.vue'
+import FmsHomeShortcuts from './modules/shortcuts.vue'
 
 defineOptions({ name: 'FmsHome' })
 
@@ -35,8 +35,8 @@ const fmsStore = useFmsStore() // FMS Store
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const loading = ref(false) // 首页加载状态
 const metricLoading = ref(false) // 指标明细加载状态
-const home = ref<FmsHomeVO>() // 首页数据
-const metricDetail = ref<FmsHomeMetricDetailVO>() // 指标明细
+const home = ref<FmsHomeRespVO>() // 首页数据
+const metricDetail = ref<FmsHomeMetricDetailRespVO>() // 指标明细
 const selectedMetricKey = ref<string>() // 选中的指标标识
 let metricRequestSequence = 0 // 指标明细请求序号
 
@@ -54,14 +54,14 @@ async function init() {
     loading.value = false
     return
   }
-  await getHome(currentAccountSetId)
+  await loadHome(currentAccountSetId)
 }
 
 /** 加载首页数据 */
-async function getHome(currentAccountSetId: number) {
+async function loadHome(currentAccountSetId: number) {
   loading.value = true
   try {
-    const result = await FmsHomeApi.getHome(currentAccountSetId)
+    const result = await getHome(currentAccountSetId)
     if (accountSetId.value === currentAccountSetId) {
       home.value = result
       const firstMetric = result.metrics[0]
@@ -75,7 +75,7 @@ async function getHome(currentAccountSetId: number) {
 }
 
 /** 选择财务指标 */
-async function selectMetric(metric: FmsHomeMetricVO) {
+async function selectMetric(metric: FmsHomeMetricRespVO) {
   const currentAccountSetId = accountSetId.value
   if (!currentAccountSetId) return
   const requestSequence = ++metricRequestSequence
@@ -83,7 +83,7 @@ async function selectMetric(metric: FmsHomeMetricVO) {
   metricDetail.value = undefined
   metricLoading.value = true
   try {
-    const result = await FmsHomeApi.getHomeMetricDetail(currentAccountSetId, metric.key)
+    const result = await getHomeMetricDetail(currentAccountSetId, metric.key)
     if (requestSequence === metricRequestSequence) {
       metricDetail.value = result
     }

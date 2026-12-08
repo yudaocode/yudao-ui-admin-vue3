@@ -177,16 +177,21 @@
 </template>
 
 <script lang="ts" setup>
-import * as FmsSubjectApi from '@/api/fms/config/subject'
-import type { FmsSubjectVO } from '@/api/fms/config/subject'
+import {
+  deleteSubjectList,
+  exportSubject,
+  getSubjectList,
+  updateSubjectStatus
+} from '@/api/fms/config/subject'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import { handleTree } from '@/utils/tree'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_SUBJECT_STATUS, FMS_SUBJECT_TYPE } from '@/views/fms/utils/constants'
-import FmsSubjectForm from './FmsSubjectForm.vue'
-import FmsSubjectImportForm from './FmsSubjectImportForm.vue'
+import FmsSubjectForm from './components/subject-form.vue'
+import FmsSubjectImportForm from './modules/import-form.vue'
 
 defineOptions({ name: 'FmsSubject' })
 
@@ -199,8 +204,8 @@ const fmsStore = useFmsStore() // FMS 状态
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const subjectType = ref<number>(FMS_SUBJECT_TYPE.ASSET) // 当前科目类型
 const loading = ref(false) // 列表的加载中
-const list = ref<FmsSubjectVO[]>([]) // 科目树列表
-const selectedRows = ref<FmsSubjectVO[]>([]) // 选中的科目
+const list = ref<FmsSubjectRespVO[]>([]) // 科目树列表
+const selectedRows = ref<FmsSubjectRespVO[]>([]) // 选中的科目
 const batchLoading = ref(false) // 批量操作的加载中
 
 watch(subjectType, () => getList())
@@ -214,9 +219,7 @@ async function getList() {
   }
   loading.value = true
   try {
-    list.value = handleTree(
-      await FmsSubjectApi.getSubjectList(accountSetId.value, subjectType.value)
-    )
+    list.value = handleTree(await getSubjectList(accountSetId.value, subjectType.value))
     selectedRows.value = []
   } finally {
     loading.value = false
@@ -225,7 +228,7 @@ async function getList() {
 
 /** 添加/修改操作 */
 const formRef = ref<InstanceType<typeof FmsSubjectForm>>() // 科目表单 Ref
-function openForm(type: string, row?: FmsSubjectVO, parent?: FmsSubjectVO) {
+function openForm(type: string, row?: FmsSubjectRespVO, parent?: FmsSubjectRespVO) {
   const parentSubject = type === 'update' ? findSubjectById(list.value, row?.parentId) : parent
   formRef.value?.open(type, subjectType.value, row, parentSubject)
 }
@@ -238,12 +241,12 @@ function handleImport() {
 }
 
 /** 修改科目状态 */
-async function handleStatusChange(row: FmsSubjectVO) {
+async function handleStatusChange(row: FmsSubjectRespVO) {
   if (!accountSetId.value || row.status === undefined) return
   try {
     const text = row.status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '禁用'
     await message.confirm(`确认要${text}“${row.code} ${row.name}”科目吗？`)
-    await FmsSubjectApi.updateSubjectStatus({
+    await updateSubjectStatus({
       accountSetId: accountSetId.value,
       ids: [row.id],
       status: row.status
@@ -264,7 +267,7 @@ async function handleBatchStatus(status: number) {
   try {
     await message.confirm(`确认要${text}选中的 ${selectedRows.value.length} 个科目吗？`)
     batchLoading.value = true
-    await FmsSubjectApi.updateSubjectStatus({
+    await updateSubjectStatus({
       accountSetId: accountSetId.value,
       ids: selectedRows.value.map((item) => item.id),
       status
@@ -278,11 +281,11 @@ async function handleBatchStatus(status: number) {
 }
 
 /** 删除科目 */
-async function handleDelete(row: FmsSubjectVO) {
+async function handleDelete(row: FmsSubjectRespVO) {
   if (!accountSetId.value) return
   try {
     await message.delConfirm(`确认删除科目“${row.code} ${row.name}”吗？`)
-    await FmsSubjectApi.deleteSubjectList(accountSetId.value, [row.id])
+    await deleteSubjectList(accountSetId.value, [row.id])
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}
@@ -294,7 +297,7 @@ async function handleBatchDelete() {
   try {
     await message.delConfirm(`确认删除选中的 ${selectedRows.value.length} 个科目吗？`)
     batchLoading.value = true
-    await FmsSubjectApi.deleteSubjectList(
+    await deleteSubjectList(
       accountSetId.value,
       selectedRows.value.map((item) => item.id)
     )
@@ -307,7 +310,7 @@ async function handleBatchDelete() {
 }
 
 /** 记录表格选中项 */
-function handleSelectionChange(rows: FmsSubjectVO[]) {
+function handleSelectionChange(rows: FmsSubjectRespVO[]) {
   selectedRows.value = rows
 }
 
@@ -333,7 +336,7 @@ async function handleExport() {
   try {
     await message.exportConfirm()
     exportLoading.value = true
-    const data = await FmsSubjectApi.exportSubject(accountSetId.value, subjectType.value)
+    const data = await exportSubject(accountSetId.value, subjectType.value)
     download.excel(data, '科目设置.xlsx')
   } catch {
   } finally {
@@ -342,7 +345,7 @@ async function handleExport() {
 }
 
 /** 根据编号查找科目树节点 */
-function findSubjectById(subjects: FmsSubjectVO[], id?: number): FmsSubjectVO | undefined {
+function findSubjectById(subjects: FmsSubjectRespVO[], id?: number): FmsSubjectRespVO | undefined {
   if (!id) return undefined
   for (const subject of subjects) {
     if (subject.id === id) return subject

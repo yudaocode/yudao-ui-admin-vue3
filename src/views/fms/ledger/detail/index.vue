@@ -82,12 +82,15 @@ import { parseId } from '@/utils/id'
 import type { ElTree } from 'element-plus'
 import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
-import { FmsLedgerApi } from '@/api/fms/ledger'
-import type { FmsLedgerDetailVO, FmsLedgerListReqVO } from '@/api/fms/ledger/types'
-import * as FmsSubjectApi from '@/api/fms/config/subject'
-import type { FmsSubjectVO } from '@/api/fms/config/subject'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import {
+  exportLedgerDetail,
+  getLedgerDetailList,
+  getLedgerDetailSubjectList
+} from '@/api/fms/ledger'
+import type { FmsLedgerDetailRespVO, FmsLedgerListReqVO } from '@/api/fms/ledger'
 import { handleTree, treeToList } from '@/utils/tree'
-import FmsLedgerSearchBar from '@/views/fms/ledger/components/FmsLedgerSearchBar.vue'
+import FmsLedgerSearchBar from '@/views/fms/ledger/components/search-bar.vue'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
 
@@ -98,8 +101,8 @@ const route = useRoute()
 const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const loading = ref(false) // 列表的加载中
-const list = ref<FmsLedgerDetailVO[]>([]) // 明细账列表
-const subjects = ref<FmsSubjectVO[]>([]) // 会计科目树
+const list = ref<FmsLedgerDetailRespVO[]>([]) // 明细账列表
+const subjects = ref<FmsSubjectRespVO[]>([]) // 会计科目树
 const subjectKeyword = ref('') // 科目搜索关键字
 const subjectTreeRef = ref<InstanceType<typeof ElTree>>() // 科目树 Ref
 const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
@@ -134,13 +137,13 @@ async function loadSubjectTree() {
     subjects.value = []
     return
   }
-  const subjectList = await FmsSubjectApi.getDetailSubjectList({
+  const subjectList = await getLedgerDetailSubjectList({
     accountSetId: accountSetId.value,
     startMonth: queryParams.startMonth,
     endMonth: queryParams.endMonth
   })
   subjects.value = handleTree(subjectList)
-  const subjectIds = treeToList<FmsSubjectVO[]>(subjects.value).map((subject) => subject.id)
+  const subjectIds = treeToList<FmsSubjectRespVO[]>(subjects.value).map((subject) => subject.id)
   if (!queryParams.subjectId || !subjectIds.includes(queryParams.subjectId)) {
     queryParams.subjectId = subjectIds[0] || 0
   }
@@ -153,7 +156,7 @@ async function getList() {
   if (!accountSetId.value || !queryParams.subjectId) return
   loading.value = true
   try {
-    list.value = await FmsLedgerApi.getDetailList(queryParams)
+    list.value = await getLedgerDetailList(queryParams)
   } finally {
     loading.value = false
   }
@@ -174,29 +177,29 @@ async function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
 }
 
 /** 处理科目树点击 */
-function handleSubjectClick(subject: FmsSubjectVO) {
+function handleSubjectClick(subject: FmsSubjectRespVO) {
   queryParams.subjectId = subject.id
   getList()
 }
 
 /** 按编码或名称过滤科目 */
-function filterSubject(value: string, data: FmsSubjectVO) {
+function filterSubject(value: string, data: FmsSubjectRespVO) {
   if (!value) return true
   return `${data.code} ${data.name}`.toLowerCase().includes(value.toLowerCase())
 }
 
 /** 获得科目展示文本 */
-function getSubjectLabel(subject: FmsSubjectVO) {
+function getSubjectLabel(subject: FmsSubjectRespVO) {
   return `${subject.code} ${subject.name}`
 }
 
 /** 获得汇总行样式类名 */
-function getRowClassName({ row }: { row: FmsLedgerDetailVO }) {
+function getRowClassName({ row }: { row: FmsLedgerDetailRespVO }) {
   return row.rowType === 2 ? '' : '[--el-table-tr-bg-color:var(--el-fill-color-light)] font-600'
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: FmsLedgerDetailVO) {
+function openVoucher(row: FmsLedgerDetailRespVO) {
   router.push({ path: '/fms/voucher/create', query: { id: row.voucherId } })
 }
 
@@ -205,7 +208,7 @@ const exportLoading = ref(false) // 导出的加载中
 async function handleExport() {
   exportLoading.value = true
   try {
-    const data = await FmsLedgerApi.exportDetail(queryParams)
+    const data = await exportLedgerDetail(queryParams)
     download.excel(
       data,
       buildPeriodFilename('明细账', queryParams.startMonth, queryParams.endMonth)

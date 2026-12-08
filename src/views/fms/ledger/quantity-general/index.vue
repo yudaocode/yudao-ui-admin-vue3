@@ -91,10 +91,10 @@
 <script lang="ts" setup>
 import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
-import { FmsLedgerApi } from '@/api/fms/ledger'
-import type { FmsLedgerListReqVO, FmsSubjectBalanceVO } from '@/api/fms/ledger/types'
+import { exportLedgerQuantityGeneral, getLedgerQuantityGeneralList } from '@/api/fms/ledger'
+import type { FmsLedgerListReqVO, FmsLedgerQuantityGeneralRespVO } from '@/api/fms/ledger'
 import { treeToList } from '@/utils/tree'
-import FmsLedgerSearchBar from '@/views/fms/ledger/components/FmsLedgerSearchBar.vue'
+import FmsLedgerSearchBar from '@/views/fms/ledger/components/search-bar.vue'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_SUBJECT_LEVEL_MAX, FMS_SUBJECT_LEVEL_MIN } from '@/views/fms/utils/constants'
 import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
@@ -104,7 +104,7 @@ defineOptions({ name: 'FmsQuantityGeneralLedger' })
 const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const loading = ref(false) // 列表的加载中
-const list = ref<FmsSubjectBalanceVO[]>([]) // 数量金额总账列表
+const list = ref<FmsLedgerQuantityGeneralRespVO[]>([]) // 数量金额总账列表
 const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
 const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
@@ -136,8 +136,8 @@ async function getList() {
   if (!accountSetId.value) return
   loading.value = true
   try {
-    list.value = treeToList<FmsSubjectBalanceVO[]>(
-      await FmsLedgerApi.getQuantityGeneralList(queryParams)
+    list.value = treeToList<FmsLedgerQuantityGeneralRespVO[]>(
+      await getLedgerQuantityGeneralList(queryParams)
     )
   } finally {
     loading.value = false
@@ -151,12 +151,12 @@ function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
 }
 
 /** 获得期初余额金额 */
-function getOpeningAmount(row: FmsSubjectBalanceVO) {
+function getOpeningAmount(row: FmsLedgerQuantityGeneralRespVO) {
   return row.openingDebitAmount || row.openingCreditAmount
 }
 
 /** 获得期末余额金额 */
-function getEndingAmount(row: FmsSubjectBalanceVO) {
+function getEndingAmount(row: FmsLedgerQuantityGeneralRespVO) {
   return row.endingDebitAmount || row.endingCreditAmount
 }
 
@@ -165,7 +165,7 @@ const exportLoading = ref(false) // 导出的加载中
 async function handleExport() {
   exportLoading.value = true
   try {
-    const data = await FmsLedgerApi.exportQuantityGeneral(queryParams)
+    const data = await exportLedgerQuantityGeneral(queryParams)
     download.excel(
       data,
       buildPeriodFilename('数量金额总账', queryParams.startMonth, queryParams.endMonth)

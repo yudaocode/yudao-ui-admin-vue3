@@ -67,12 +67,12 @@
 </template>
 
 <script lang="ts" setup>
-import { FmsVoucherWordApi } from '@/api/fms/config/voucher-word'
-import type { FmsVoucherWordVO } from '@/api/fms/config/voucher-word'
+import { deleteVoucherWord, getVoucherWordList } from '@/api/fms/config/voucher-word'
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { useFmsStore } from '@/views/fms/store/fms'
-import FmsVoucherWordForm from './FmsVoucherWordForm.vue'
+import FmsVoucherWordForm from './modules/form.vue'
 
 defineOptions({ name: 'FmsVoucherWord' })
 
@@ -82,7 +82,7 @@ const fmsStore = useFmsStore() // FMS 状态
 
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const loading = ref(true) // 列表的加载中
-const list = ref<FmsVoucherWordVO[]>([]) // 列表的数据
+const list = ref<FmsVoucherWordRespVO[]>([]) // 列表的数据
 
 watch(accountSetId, getList)
 
@@ -95,7 +95,7 @@ async function getList() {
   }
   loading.value = true
   try {
-    list.value = await FmsVoucherWordApi.getVoucherWordList(accountSetId.value)
+    list.value = await getVoucherWordList(accountSetId.value)
   } finally {
     loading.value = false
   }
@@ -103,13 +103,13 @@ async function getList() {
 
 /** 打开凭证字表单 */
 const formRef = ref<InstanceType<typeof FmsVoucherWordForm>>()
-function openForm(type: string, row?: FmsVoucherWordVO) {
+function openForm(type: string, row?: FmsVoucherWordRespVO) {
   if (!accountSetId.value) return
   formRef.value?.open(type, accountSetId.value, row)
 }
 
 /** 删除凭证字 */
-async function handleDelete(row: FmsVoucherWordVO) {
+async function handleDelete(row: FmsVoucherWordRespVO) {
   if (!accountSetId.value) return
   if (row.defaultStatus) {
     message.error('默认凭证字不允许删除')
@@ -119,7 +119,7 @@ async function handleDelete(row: FmsVoucherWordVO) {
     // 删除的二次确认
     await message.confirm(`是否确认删除凭证字“${row.name}”？`)
     // 发起删除
-    await FmsVoucherWordApi.deleteVoucherWord(accountSetId.value, row.id!)
+    await deleteVoucherWord(accountSetId.value, row.id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

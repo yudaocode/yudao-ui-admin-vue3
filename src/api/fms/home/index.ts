@@ -1,16 +1,16 @@
 import request from '@/config/axios'
 
-/** FMS 首页指标信息 */
-export interface FmsHomeMetricVO {
+/** FMS 首页财务指标 Response VO */
+export interface FmsHomeMetricRespVO {
   key: string // 指标标识
   name: string // 指标名称
   amount: number // 指标金额
 }
 
-/** FMS 首页指标趋势信息 */
-export interface FmsHomeTrendVO {
+/** FMS 首页财务指标趋势 Response VO */
+export interface FmsHomeTrendRespVO {
   month: string // 会计期间
-  metrics: FmsHomeMetricVO[] // 动态财务指标
+  metrics: FmsHomeMetricRespVO[] // 动态财务指标数组
   income: number // 收入
   operatingCost: number // 成本
   profit: number // 利润
@@ -18,50 +18,44 @@ export interface FmsHomeTrendVO {
   other: number // 其他
 }
 
-/** FMS 首页信息 */
-export interface FmsHomeVO {
+/** FMS 首页 Response VO */
+export interface FmsHomeRespVO {
   currentMonth: string // 当前会计期间
-  metrics: FmsHomeMetricVO[] // 当期财务指标数组
-  trends: FmsHomeTrendVO[] // 财务指标趋势数组
+  metrics: FmsHomeMetricRespVO[] // 当期财务指标数组
+  trends: FmsHomeTrendRespVO[] // 财务指标趋势数组
 }
 
-/** FMS 首页指标趋势明细信息 */
-export interface FmsHomeMetricTrendVO {
+/** FMS 首页财务指标趋势 Response VO */
+export interface FmsHomeMetricDetailTrendRespVO {
   month: string // 会计期间
   amount: number // 指标金额
 }
 
-/** FMS 首页指标科目构成信息 */
-export interface FmsHomeMetricStructureVO {
+/** FMS 首页财务指标科目构成 Response VO */
+export interface FmsHomeMetricDetailStructureRespVO {
   subjectId: number // 科目编号
   subjectCode: string // 科目编码
   subjectName: string // 科目名称
   amount: number // 科目金额
 }
 
-/** FMS 首页指标明细信息 */
-export interface FmsHomeMetricDetailVO {
+/** FMS 首页财务指标明细 Response VO */
+export interface FmsHomeMetricDetailRespVO {
   key: string // 指标标识
   name: string // 指标名称
-  trends: FmsHomeMetricTrendVO[] // 财务指标趋势数组
-  structure: FmsHomeMetricStructureVO[] // 当期科目构成数组
+  trends: FmsHomeMetricDetailTrendRespVO[] // 财务指标趋势数组
+  structure: FmsHomeMetricDetailStructureRespVO[] // 当期科目构成数组
 }
 
-/** FMS 首页 API */
-export const FmsHomeApi = {
-  // 查询首页数据
-  getHome: async (accountSetId: number) => {
-    return await request.get<FmsHomeVO>({
-      url: '/fms/home/get',
-      params: { accountSetId }
-    })
-  },
+/** 查询首页数据 */
+export const getHome = async (accountSetId: number) => {
+  return await request.get<FmsHomeRespVO>({ url: '/fms/home/get', params: { accountSetId } })
+}
 
-  // 查询首页财务指标明细
-  getHomeMetricDetail: async (accountSetId: number, metricKey: string) => {
-    return await request.get<FmsHomeMetricDetailVO>({
-      url: '/fms/home/metric-detail',
-      params: { accountSetId, metricKey }
-    })
-  }
+/** 查询首页财务指标明细 */
+export const getHomeMetricDetail = async (accountSetId: number, metricKey: string) => {
+  return await request.get<FmsHomeMetricDetailRespVO>({
+    url: '/fms/home/metric-detail',
+    params: { accountSetId, metricKey }
+  })
 }

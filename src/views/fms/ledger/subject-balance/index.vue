@@ -89,9 +89,9 @@
 <script lang="ts" setup>
 import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
-import { FmsLedgerApi } from '@/api/fms/ledger'
-import type { FmsLedgerListReqVO, FmsSubjectBalanceVO } from '@/api/fms/ledger/types'
-import FmsLedgerSearchBar from '@/views/fms/ledger/components/FmsLedgerSearchBar.vue'
+import { exportLedgerSubjectBalance, getLedgerSubjectBalanceList } from '@/api/fms/ledger'
+import type { FmsLedgerListReqVO, FmsLedgerSubjectBalanceRespVO } from '@/api/fms/ledger'
+import FmsLedgerSearchBar from '@/views/fms/ledger/components/search-bar.vue'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_SUBJECT_BALANCE_NODE_TYPE, FMS_SUBJECT_LEVEL_MAX } from '@/views/fms/utils/constants'
 import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
@@ -104,7 +104,7 @@ const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编
 const loading = ref(false) // 列表的加载中
 const isExpandAll = ref(false) // 是否展开所有级次
 const refreshTable = ref(true) // 是否渲染表格，用于强制刷新展开状态
-const list = ref<FmsSubjectBalanceVO[]>([]) // 科目余额列表
+const list = ref<FmsLedgerSubjectBalanceRespVO[]>([]) // 科目余额列表
 const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
 const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
@@ -136,7 +136,7 @@ async function getList() {
   if (!accountSetId.value) return
   loading.value = true
   try {
-    list.value = await FmsLedgerApi.getSubjectBalanceList(queryParams)
+    list.value = await getLedgerSubjectBalanceList(queryParams)
     // 查询结果变更后，重新渲染树并重置展开状态，避免旧状态与新数据不一致
     isExpandAll.value = false
     refreshTable.value = false
@@ -169,7 +169,7 @@ async function expandBalanceForPrint() {
 }
 
 /** 打开科目明细账 */
-function openDetail(row: FmsSubjectBalanceVO) {
+function openDetail(row: FmsLedgerSubjectBalanceRespVO) {
   router.push({
     path: '/fms/ledger/detail',
     query: {
@@ -185,7 +185,7 @@ const exportLoading = ref(false) // 导出的加载中
 async function handleExport() {
   exportLoading.value = true
   try {
-    const data = await FmsLedgerApi.exportSubjectBalance(queryParams)
+    const data = await exportLedgerSubjectBalance(queryParams)
     download.excel(
       data,
       buildPeriodFilename('科目余额表', queryParams.startMonth, queryParams.endMonth)

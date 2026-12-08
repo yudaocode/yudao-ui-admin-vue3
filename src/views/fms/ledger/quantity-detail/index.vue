@@ -84,12 +84,12 @@
 <script lang="ts" setup>
 import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
-import { FmsLedgerApi } from '@/api/fms/ledger'
-import type { FmsLedgerDetailVO, FmsLedgerListReqVO } from '@/api/fms/ledger/types'
-import * as FmsSubjectApi from '@/api/fms/config/subject'
-import type { FmsSubjectVO } from '@/api/fms/config/subject'
+import { getSubjectSimpleList } from '@/api/fms/config/subject'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import { exportLedgerQuantityDetail, getLedgerQuantityDetailList } from '@/api/fms/ledger'
+import type { FmsLedgerListReqVO, FmsLedgerQuantityDetailRespVO } from '@/api/fms/ledger'
 import { handleTree, treeToList } from '@/utils/tree'
-import FmsLedgerSearchBar from '@/views/fms/ledger/components/FmsLedgerSearchBar.vue'
+import FmsLedgerSearchBar from '@/views/fms/ledger/components/search-bar.vue'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
 
@@ -99,8 +99,8 @@ const router = useRouter()
 const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const loading = ref(false) // 列表的加载中
-const list = ref<FmsLedgerDetailVO[]>([]) // 数量金额明细账列表
-const quantitySubjects = ref<FmsSubjectVO[]>([]) // 数量核算科目树
+const list = ref<FmsLedgerQuantityDetailRespVO[]>([]) // 数量金额明细账列表
+const quantitySubjects = ref<FmsSubjectRespVO[]>([]) // 数量核算科目树
 const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
 const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
@@ -119,7 +119,7 @@ async function init() {
   }
   queryParams.accountSetId = accountSetId.value
   const [subjectList, accountingMonth] = await Promise.all([
-    FmsSubjectApi.getSubjectSimpleList(accountSetId.value),
+    getSubjectSimpleList(accountSetId.value),
     fmsStore.loadCurrentMonth()
   ])
   quantitySubjects.value = filterQuantitySubjects(handleTree(subjectList))
@@ -127,7 +127,7 @@ async function init() {
     queryParams.startMonth = accountingMonth
     queryParams.endMonth = accountingMonth
   }
-  queryParams.subjectId = treeToList<FmsSubjectVO[]>(quantitySubjects.value)[0]?.id
+  queryParams.subjectId = treeToList<FmsSubjectRespVO[]>(quantitySubjects.value)[0]?.id
   await getList()
 }
 
@@ -139,7 +139,7 @@ async function getList() {
   }
   loading.value = true
   try {
-    list.value = await FmsLedgerApi.getQuantityDetailList(queryParams)
+    list.value = await getLedgerQuantityDetailList(queryParams)
   } finally {
     loading.value = false
   }
@@ -152,27 +152,27 @@ function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
 }
 
 /** 计算借方单价 */
-function getDebitUnitPrice(row: FmsLedgerDetailVO) {
+function getDebitUnitPrice(row: FmsLedgerQuantityDetailRespVO) {
   return row.debitQuantity ? row.debitAmount / row.debitQuantity : undefined
 }
 
 /** 计算贷方单价 */
-function getCreditUnitPrice(row: FmsLedgerDetailVO) {
+function getCreditUnitPrice(row: FmsLedgerQuantityDetailRespVO) {
   return row.creditQuantity ? row.creditAmount / row.creditQuantity : undefined
 }
 
 /** 计算余额单价 */
-function getBalanceUnitPrice(row: FmsLedgerDetailVO) {
+function getBalanceUnitPrice(row: FmsLedgerQuantityDetailRespVO) {
   return row.balanceQuantity ? row.balance / row.balanceQuantity : undefined
 }
 
 /** 获得汇总行样式类名 */
-function getRowClassName({ row }: { row: FmsLedgerDetailVO }) {
+function getRowClassName({ row }: { row: FmsLedgerQuantityDetailRespVO }) {
   return row.rowType === 2 ? '' : '[--el-table-tr-bg-color:var(--el-fill-color-light)] font-600'
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: FmsLedgerDetailVO) {
+function openVoucher(row: FmsLedgerQuantityDetailRespVO) {
   router.push({ path: '/fms/voucher/create', query: { id: row.voucherId } })
 }
 
@@ -181,7 +181,7 @@ const exportLoading = ref(false) // 导出的加载中
 async function handleExport() {
   exportLoading.value = true
   try {
-    const data = await FmsLedgerApi.exportQuantityDetail(queryParams)
+    const data = await exportLedgerQuantityDetail(queryParams)
     download.excel(
       data,
       buildPeriodFilename('数量金额明细账', queryParams.startMonth, queryParams.endMonth)
@@ -192,7 +192,7 @@ async function handleExport() {
 }
 
 /** 过滤出数量核算科目树 */
-function filterQuantitySubjects(subjects: FmsSubjectVO[]): FmsSubjectVO[] {
+function filterQuantitySubjects(subjects: FmsSubjectRespVO[]): FmsSubjectRespVO[] {
   return subjects.flatMap((subject) => {
     const children = filterQuantitySubjects(subject.children || [])
     return subject.quantityAccounting ? [{ ...subject, children }] : children

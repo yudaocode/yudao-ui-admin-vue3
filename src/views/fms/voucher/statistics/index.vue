@@ -120,16 +120,19 @@
 
 <script lang="ts" setup>
 import type { FormInstance, TableColumnCtx } from 'element-plus'
-import { FmsVoucherWordApi } from '@/api/fms/config/voucher-word'
-import type { FmsVoucherWordVO } from '@/api/fms/config/voucher-word'
-import { FmsVoucherStatisticsApi } from '@/api/fms/voucher'
-import type { FmsVoucherStatisticsReqVO, FmsVoucherStatisticsVO } from '@/api/fms/voucher'
+import { getVoucherWordSimpleList } from '@/api/fms/config/voucher-word'
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
+import { exportVoucherStatistics, getVoucherStatisticsList } from '@/api/fms/voucher/statistics'
+import type {
+  FmsVoucherStatisticsReqVO,
+  FmsVoucherStatisticsRespVO
+} from '@/api/fms/voucher/statistics'
 import { checkPermi } from '@/utils/permission'
 import { useFmsStore } from '@/views/fms/store/fms'
 import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
-import FmsVoucherWordSelect from '@/views/fms/config/voucher-word/components/FmsVoucherWordSelect.vue'
-import FmsPrintPreview from '@/views/fms/components/print/FmsPrintPreview.vue'
+import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
+import FmsPrintPreview from '@/views/fms/components/print/preview.vue'
 import { buildPeriodFilename, formatMoney, formatPeriodLabel } from '@/views/fms/utils/format'
 import { buildFmsTablePrintHtml } from '@/views/fms/utils/print'
 
@@ -143,8 +146,8 @@ const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编
 const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
 const loading = ref(false) // 列表的加载中
 const monthRange = ref<string[]>([currentMonth, currentMonth]) // 凭证期间范围
-const voucherWords = ref<FmsVoucherWordVO[]>([]) // 凭证字列表
-const list = ref<FmsVoucherStatisticsVO[]>([]) // 凭证汇总列表
+const voucherWords = ref<FmsVoucherWordRespVO[]>([]) // 凭证字列表
+const list = ref<FmsVoucherStatisticsRespVO[]>([]) // 凭证汇总列表
 const queryParams = reactive<FmsVoucherStatisticsReqVO>(createDefaultQuery()) // 查询参数
 const queryFormRef = ref<FormInstance>() // 搜索的表单 Ref
 const printPreviewRef = ref<InstanceType<typeof FmsPrintPreview>>() // 打印预览 Ref
@@ -160,7 +163,7 @@ async function init() {
   }
   queryParams.accountSetId = accountSetId.value
   const [wordList, accountingMonth] = await Promise.all([
-    FmsVoucherWordApi.getVoucherWordSimpleList(accountSetId.value),
+    getVoucherWordSimpleList(accountSetId.value),
     fmsStore.loadCurrentMonth()
   ])
   voucherWords.value = wordList
@@ -176,7 +179,7 @@ async function getList() {
   if (!accountSetId.value) return
   loading.value = true
   try {
-    list.value = await FmsVoucherStatisticsApi.getVoucherStatisticsList(queryParams)
+    list.value = await getVoucherStatisticsList(queryParams)
   } finally {
     loading.value = false
   }
@@ -200,7 +203,7 @@ function resetQuery() {
 }
 
 /** 打开科目明细账 */
-function openDetail(row: FmsVoucherStatisticsVO) {
+function openDetail(row: FmsVoucherStatisticsRespVO) {
   if (!checkPermi(['fms:ledger:detail:query'])) return
   router.push({
     path: '/fms/ledger/detail',
@@ -218,7 +221,7 @@ async function handleExport() {
   try {
     await message.exportConfirm()
     exportLoading.value = true
-    const data = await FmsVoucherStatisticsApi.exportVoucherStatistics(queryParams)
+    const data = await exportVoucherStatistics(queryParams)
     download.excel(
       data,
       buildPeriodFilename('凭证汇总表', queryParams.startMonth, queryParams.endMonth)
@@ -251,8 +254,8 @@ function getSummaries({
   columns,
   data
 }: {
-  columns: TableColumnCtx<FmsVoucherStatisticsVO>[]
-  data: FmsVoucherStatisticsVO[]
+  columns: TableColumnCtx<FmsVoucherStatisticsRespVO>[]
+  data: FmsVoucherStatisticsRespVO[]
 }) {
   const totalRows = data.filter((item) => item.level === queryParams.minLevel)
   return columns.map((column, index) => {

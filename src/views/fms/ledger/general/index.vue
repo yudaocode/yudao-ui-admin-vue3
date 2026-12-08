@@ -53,9 +53,9 @@
 <script lang="ts" setup>
 import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
-import { FmsLedgerApi } from '@/api/fms/ledger'
-import type { FmsLedgerGeneralVO, FmsLedgerListReqVO } from '@/api/fms/ledger/types'
-import FmsLedgerSearchBar from '@/views/fms/ledger/components/FmsLedgerSearchBar.vue'
+import { exportLedgerGeneral, getLedgerGeneralList } from '@/api/fms/ledger'
+import type { FmsLedgerGeneralRespVO, FmsLedgerListReqVO } from '@/api/fms/ledger'
+import FmsLedgerSearchBar from '@/views/fms/ledger/components/search-bar.vue'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
 
@@ -65,7 +65,7 @@ const router = useRouter()
 const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const loading = ref(false) // 列表的加载中
-const list = ref<FmsLedgerGeneralVO[]>([]) // 总账列表
+const list = ref<FmsLedgerGeneralRespVO[]>([]) // 总账列表
 const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
 const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
@@ -97,7 +97,7 @@ async function getList() {
   if (!accountSetId.value) return
   loading.value = true
   try {
-    list.value = await FmsLedgerApi.getGeneralList(queryParams)
+    list.value = await getLedgerGeneralList(queryParams)
   } finally {
     loading.value = false
   }
@@ -110,7 +110,7 @@ function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
 }
 
 /** 打开科目明细账 */
-function openDetail(row: FmsLedgerGeneralVO) {
+function openDetail(row: FmsLedgerGeneralRespVO) {
   router.push({
     path: '/fms/ledger/detail',
     query: {
@@ -138,7 +138,7 @@ const exportLoading = ref(false) // 导出的加载中
 async function handleExport() {
   exportLoading.value = true
   try {
-    const data = await FmsLedgerApi.exportGeneral(queryParams)
+    const data = await exportLedgerGeneral(queryParams)
     download.excel(data, buildPeriodFilename('总账', queryParams.startMonth, queryParams.endMonth))
   } finally {
     exportLoading.value = false

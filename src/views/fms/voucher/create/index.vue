@@ -498,23 +498,34 @@
 import { isIdType, parseId, isPositiveId } from '@/utils/id'
 
 import dayjs from 'dayjs'
-import { FmsAuxiliaryItemApi } from '@/api/fms/config/auxiliary/item'
-import type { FmsAuxiliaryItemOptionVO } from '@/api/fms/config/auxiliary/item'
-import { FmsAuxiliaryTypeApi } from '@/api/fms/config/auxiliary/type'
-import type { FmsAuxiliaryTypeOptionVO } from '@/api/fms/config/auxiliary/type'
+import { getAuxiliaryItemSimpleList } from '@/api/fms/config/auxiliary/item'
+import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
+import { getAuxiliaryTypeSimpleList } from '@/api/fms/config/auxiliary/type'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import { FmsAccountUserLevelEnum } from '@/api/fms/config/account-user'
-import * as FmsSubjectApi from '@/api/fms/config/subject'
-import type { FmsSubjectVO } from '@/api/fms/config/subject'
-import type { FmsVoucherTemplateVO } from '@/api/fms/config/voucher-template'
-import { FmsVoucherWordApi } from '@/api/fms/config/voucher-word'
-import type { FmsVoucherWordVO } from '@/api/fms/config/voucher-word'
-import { FmsVoucherApi } from '@/api/fms/voucher'
+import { getSubjectSimpleList } from '@/api/fms/config/subject'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import type {
-  FmsVoucherAuxiliaryItemVO,
+  FmsVoucherTemplateEntryVO,
+  FmsVoucherTemplateRespVO
+} from '@/api/fms/config/voucher-template'
+import { getVoucherWordSimpleList } from '@/api/fms/config/voucher-word'
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
+import {
+  createVoucher,
+  deleteVoucherList,
+  getNextVoucherNumber,
+  getVoucher,
+  getVoucherAuxiliaryBalance,
+  getVoucherSubjectBalanceList,
+  updateVoucher,
+  updateVoucherReviewStatus
+} from '@/api/fms/voucher'
+import type {
+  FmsVoucherEntrySaveReqVO,
+  FmsVoucherRespVO,
   FmsVoucherSaveReqVO,
-  FmsVoucherEntryVO,
-  FmsVoucherSubjectBalanceVO,
-  FmsVoucherVO
+  FmsVoucherSubjectBalanceRespVO
 } from '@/api/fms/voucher'
 import { useUserStore } from '@/store/modules/user'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
@@ -534,25 +545,48 @@ import {
 import { formatDate } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import { handleTree, treeToList } from '@/utils/tree'
-import FmsVoucherTemplateSelect from '@/views/fms/config/voucher-template/components/FmsVoucherTemplateSelect.vue'
-import FmsDigestLibrary from '@/views/fms/config/digest/components/FmsDigestLibrary.vue'
-import FmsVoucherTemplateSaveForm from '@/views/fms/config/voucher-template/components/FmsVoucherTemplateSaveForm.vue'
-import FmsVoucherWordSelect from '@/views/fms/config/voucher-word/components/FmsVoucherWordSelect.vue'
-import FmsSubjectForm from '@/views/fms/config/subject/FmsSubjectForm.vue'
-import FmsAuxiliaryItemForm from '@/views/fms/config/auxiliary/item/FmsAuxiliaryItemForm.vue'
-import FmsVoucherShortcutHelp from './FmsVoucherShortcutHelp.vue'
-import FmsVoucherPrintForm from '../components/FmsVoucherPrintForm.vue'
+import {
+  FmsVoucherTemplateSaveForm,
+  FmsVoucherTemplateSelect
+} from '@/views/fms/config/voucher-template/components'
+import { FmsDigestLibrary } from '@/views/fms/config/digest/components'
+import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
+import { FmsSubjectForm } from '@/views/fms/config/subject/components'
+import { FmsAuxiliaryItemForm } from '@/views/fms/config/auxiliary/components'
+import FmsVoucherShortcutHelp from './modules/shortcut-help.vue'
+import FmsVoucherPrintForm from '../components/print-form.vue'
 
 defineOptions({ name: 'FmsVoucherCreate' })
 
-interface VoucherEntryForm extends Omit<FmsVoucherEntryVO, 'subjectId' | 'auxiliaries'> {
-  rowKey: symbol
-  subjectId?: number
-  auxiliaries: Array<
-    Omit<FmsVoucherAuxiliaryItemVO, 'itemId'> & {
-      itemId?: number
-    }
-  >
+interface VoucherEntryAuxiliaryForm {
+  type?: number // 辅助核算类型
+  typeId: number // 辅助核算类别编号
+  itemId?: number // 辅助核算项目编号
+  name?: string // 辅助核算项目名称
+}
+
+interface VoucherEntryForm {
+  rowKey: symbol // 分录行唯一标识
+  id?: number // 分录编号
+  digest: string // 摘要内容
+  subjectId?: number // 科目编号
+  subjectCode?: string // 科目编码
+  subjectName?: string // 科目名称
+  quantity?: number // 数量
+  unitPrice?: number // 单价
+  debitAmount?: number // 借方金额
+  creditAmount?: number // 贷方金额
+  sort?: number // 显示顺序
+  assistCombinationId?: number // 辅助核算组合编号
+  auxiliaries: VoucherEntryAuxiliaryForm[] // 辅助核算项目数组
+}
+
+interface VoucherFormData {
+  id?: number // 凭证编号
+  voucherWordId?: number // 凭证字编号
+  voucherNumber?: number // 凭证号
+  voucherTime: number // 凭证日期
+  attachmentCount: number // 附单据张数
 }
 
 const message = useMessage() // 消息弹窗
@@ -564,18 +598,18 @@ const userStore = useUserStore()
 
 const loading = ref(false) // 页面的加载中
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const voucherWords = ref<FmsVoucherWordVO[]>([]) // 凭证字列表
-const subjects = ref<FmsSubjectVO[]>([]) // 会计科目树
-const auxiliaryTypes = ref<FmsAuxiliaryTypeOptionVO[]>([]) // 辅助核算类别列表
+const voucherWords = ref<FmsVoucherWordRespVO[]>([]) // 凭证字列表
+const subjects = ref<FmsSubjectRespVO[]>([]) // 会计科目树
+const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别列表
 const currentMonth = ref('') // 当前会计期间
-const auxiliaryOptions = reactive<Record<number, FmsAuxiliaryItemOptionVO[]>>({}) // 辅助核算项目选项
-const subjectBalances = ref<FmsVoucherSubjectBalanceVO[]>([]) // 科目余额列表
-const auxiliaryBalances = reactive(new Map<symbol, FmsVoucherSubjectBalanceVO>()) // 分录辅助核算余额 Map
-const detail = ref<FmsVoucherVO>() // 凭证详情
-const formData = reactive({
-  id: undefined as number | undefined,
-  voucherWordId: undefined as number | undefined,
-  voucherNumber: undefined as number | undefined,
+const auxiliaryOptions = reactive<Record<number, FmsAuxiliaryItemRespVO[]>>({}) // 辅助核算项目选项
+const subjectBalances = ref<FmsVoucherSubjectBalanceRespVO[]>([]) // 科目余额列表
+const auxiliaryBalances = reactive(new Map<symbol, FmsVoucherSubjectBalanceRespVO>()) // 分录辅助核算余额 Map
+const detail = ref<FmsVoucherRespVO>() // 凭证详情
+const formData = reactive<VoucherFormData>({
+  id: undefined,
+  voucherWordId: undefined,
+  voucherNumber: undefined,
   voucherTime: dayjs().startOf('day').valueOf(),
   attachmentCount: 0
 }) // 凭证表单数据
@@ -590,7 +624,7 @@ const subjectFormRef = ref<InstanceType<typeof FmsSubjectForm>>() // 科目表�
 const auxiliaryItemFormRef = ref<InstanceType<typeof FmsAuxiliaryItemForm>>() // 辅助核算项目表单 Ref
 const creatingAuxiliaryTypeId = ref<number>() // 正在新增项目的辅助核算类别编号
 
-const flatSubjects = computed(() => treeToList<FmsSubjectVO[]>(subjects.value)) // 平铺会计科目列表
+const flatSubjects = computed(() => treeToList<FmsSubjectRespVO[]>(subjects.value)) // 平铺会计科目列表
 const leafSubjects = computed(() =>
   flatSubjects.value.filter(
     (subject) => !subject.children?.length && subject.status === FMS_SUBJECT_STATUS.ENABLED
@@ -667,9 +701,9 @@ async function init() {
   try {
     // 加载凭证录入依赖的基础数据
     const [wordList, subjectList, auxiliaryTypeList, accountingMonth] = await Promise.all([
-      FmsVoucherWordApi.getVoucherWordSimpleList(currentAccountSetId),
-      FmsSubjectApi.getSubjectSimpleList(currentAccountSetId),
-      FmsAuxiliaryTypeApi.getAuxiliaryTypeSimpleList(currentAccountSetId),
+      getVoucherWordSimpleList(currentAccountSetId),
+      getSubjectSimpleList(currentAccountSetId),
+      getAuxiliaryTypeSimpleList(currentAccountSetId),
       fmsStore.loadCurrentMonth()
     ])
     voucherWords.value = wordList
@@ -697,7 +731,7 @@ async function init() {
 async function loadDetail(id: number) {
   const currentAccountSetId = accountSetId.value
   if (!currentAccountSetId) return
-  const data = await FmsVoucherApi.getVoucher(currentAccountSetId, id)
+  const data = await getVoucher(currentAccountSetId, id)
   detail.value = data
   Object.assign(formData, {
     id: data.id,
@@ -765,7 +799,7 @@ async function refreshVoucherNumber() {
   const voucherWordId = formData.voucherWordId
   const voucherTime = formData.voucherTime
   if (formData.id || !currentAccountSetId || !voucherWordId || !voucherTime) return
-  formData.voucherNumber = await FmsVoucherApi.getNextVoucherNumber(
+  formData.voucherNumber = await getNextVoucherNumber(
     currentAccountSetId,
     voucherWordId,
     formatDate(voucherTime)
@@ -785,10 +819,7 @@ async function handleVoucherDateChange() {
 async function loadSubjectBalances(month: string) {
   const currentAccountSetId = accountSetId.value
   if (!currentAccountSetId || !month) return
-  subjectBalances.value = await FmsVoucherApi.getVoucherSubjectBalanceList(
-    currentAccountSetId,
-    month
-  )
+  subjectBalances.value = await getVoucherSubjectBalanceList(currentAccountSetId, month)
 }
 
 /** 获得默认凭证日期 */
@@ -881,10 +912,7 @@ async function loadEntryAuxiliaryOptions(entry: VoucherEntryForm) {
   await Promise.all(
     subject.auxiliaryTypeIds.map(async (auxiliaryTypeId) => {
       if (auxiliaryOptions[auxiliaryTypeId]) return
-      const items = await FmsAuxiliaryItemApi.getAuxiliaryItemSimpleList(
-        currentAccountSetId,
-        auxiliaryTypeId
-      )
+      const items = await getAuxiliaryItemSimpleList(currentAccountSetId, auxiliaryTypeId)
       if (currentAccountSetId === accountSetId.value) {
         auxiliaryOptions[auxiliaryTypeId] = items
       }
@@ -913,12 +941,7 @@ async function loadEntryAuxiliaryBalance(entry: VoucherEntryForm) {
   const month = dayjs(formData.voucherTime).format('YYYY-MM')
   const subjectId = subject.id!
   const itemIds = auxiliaryItemIds as number[]
-  const balance = await FmsVoucherApi.getVoucherAuxiliaryBalance(
-    currentAccountSetId,
-    month,
-    subjectId,
-    itemIds
-  )
+  const balance = await getVoucherAuxiliaryBalance(currentAccountSetId, month, subjectId, itemIds)
   if (
     currentAccountSetId === accountSetId.value &&
     month === dayjs(formData.voucherTime).format('YYYY-MM') &&
@@ -941,7 +964,7 @@ function openSubjectForm(subjectType: number) {
 async function refreshSubjectOptions() {
   const currentAccountSetId = accountSetId.value
   if (!currentAccountSetId) return
-  subjects.value = handleTree(await FmsSubjectApi.getSubjectSimpleList(currentAccountSetId))
+  subjects.value = handleTree(await getSubjectSimpleList(currentAccountSetId))
 }
 
 /** 打开新增辅助核算项目表单 */
@@ -957,7 +980,7 @@ async function refreshAuxiliaryItemOptions() {
   const currentAccountSetId = accountSetId.value
   const auxiliaryTypeId = creatingAuxiliaryTypeId.value
   if (!currentAccountSetId || !auxiliaryTypeId) return
-  auxiliaryOptions[auxiliaryTypeId] = await FmsAuxiliaryItemApi.getAuxiliaryItemSimpleList(
+  auxiliaryOptions[auxiliaryTypeId] = await getAuxiliaryItemSimpleList(
     currentAccountSetId,
     auxiliaryTypeId
   )
@@ -1183,7 +1206,7 @@ function buildPayload(): FmsVoucherSaveReqVO | undefined {
 }
 
 /** 构建凭证模板分录参数 */
-function buildTemplateEntries(): FmsVoucherEntryVO[] | undefined {
+function buildTemplateEntries(): FmsVoucherTemplateEntryVO[] | undefined {
   const filledEntries = entries.value.filter((entry) => !isEntryEmpty(entry))
   if (filledEntries.length < 2) {
     message.warning('凭证模板至少需要两条有效分录')
@@ -1201,7 +1224,7 @@ function buildTemplateEntries(): FmsVoucherEntryVO[] | undefined {
 }
 
 /** 构建凭证业务分录 */
-function buildVoucherEntry(entry: VoucherEntryForm): FmsVoucherEntryVO {
+function buildVoucherEntry(entry: VoucherEntryForm): FmsVoucherEntrySaveReqVO {
   return {
     ...entry,
     subjectId: entry.subjectId!,
@@ -1289,7 +1312,7 @@ function handleTemplateCommand(command: 'save' | 'apply') {
 }
 
 /** 套用凭证模板 */
-async function applyTemplate(template: FmsVoucherTemplateVO) {
+async function applyTemplate(template: FmsVoucherTemplateRespVO) {
   const unavailableSubject = template.entries.find((entry) => {
     const subject = getSubject(entry.subjectId)
     return !subject || subject.status !== FMS_SUBJECT_STATUS.ENABLED || subject.children?.length
@@ -1301,7 +1324,8 @@ async function applyTemplate(template: FmsVoucherTemplateVO) {
   entries.value = template.entries.map((entry) => ({
     ...entry,
     rowKey: Symbol(),
-    auxiliaries: entry.auxiliaries.map((item) => ({ ...item }))
+    // 模板分录 VO 与保存请求共用，辅助核算可选；编辑行与空行一致，用空数组表示未选择
+    auxiliaries: entry.auxiliaries ? entry.auxiliaries.map((item) => ({ ...item })) : []
   }))
   padEntries()
   await Promise.all(entries.value.map((entry) => loadEntryAuxiliaryOptions(entry)))
@@ -1317,8 +1341,8 @@ async function submitForm(saveAndCreate: boolean) {
   try {
     // 根据凭证编号创建或更新凭证
     const voucherId = payload.id
-      ? (await FmsVoucherApi.updateVoucher(payload), payload.id)
-      : await FmsVoucherApi.createVoucher(payload)
+      ? (await updateVoucher(payload), payload.id)
+      : await createVoucher(payload)
     message.success('保存成功')
 
     // 根据保存方式进入空白凭证或回显当前凭证
@@ -1344,7 +1368,7 @@ async function handleReview(status: number) {
     await message.confirm(
       status === FMS_VOUCHER_STATUS.APPROVED ? '确认审核该凭证吗？' : '确认反审核该凭证吗？'
     )
-    await FmsVoucherApi.updateVoucherReviewStatus(accountSetId.value, [formData.id], status)
+    await updateVoucherReviewStatus(accountSetId.value, [formData.id], status)
     message.success('操作成功')
     await loadDetail(formData.id)
   } catch {}
@@ -1355,7 +1379,7 @@ async function handleDelete() {
   if (!accountSetId.value || !formData.id) return
   try {
     await message.delConfirm('确认删除该凭证吗？删除后会产生凭证断号')
-    await FmsVoucherApi.deleteVoucherList(accountSetId.value, [formData.id])
+    await deleteVoucherList(accountSetId.value, [formData.id])
     message.success('删除成功')
     await resetForm()
   } catch {}

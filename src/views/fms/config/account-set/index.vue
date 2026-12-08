@@ -98,25 +98,25 @@
 <script lang="ts" setup>
 import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FmsAccountSetApi } from '@/api/fms/config/account-set'
-import type { FmsAccountSetVO } from '@/api/fms/config/account-set'
+import { getAccountSetList } from '@/api/fms/config/account-set'
+import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 import { FmsAccountUserLevelEnum } from '@/api/fms/config/account-user'
-import FmsAccountSetForm from './FmsAccountSetForm.vue'
-import FmsAccountSetInitializeForm from './FmsAccountSetInitializeForm.vue'
-import FmsAccountSetMemberForm from './FmsAccountSetMemberForm.vue'
+import FmsAccountSetForm from './modules/form.vue'
+import FmsAccountSetInitializeForm from './modules/initialize-form.vue'
+import FmsAccountSetMemberForm from './modules/member-form.vue'
 
 defineOptions({ name: 'FmsAccountSet' })
 
 const fmsStore = useFmsStore() // FMS 状态
 
 const loading = ref(true) // 列表的加载中
-const list = ref<FmsAccountSetVO[]>([]) // 账套列表
+const list = ref<FmsAccountSetRespVO[]>([]) // 账套列表
 
 /** 查询账套列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await FmsAccountSetApi.getAccountSetList()
+    list.value = await getAccountSetList()
     // 清除已删除或无权访问的当前账套
     if (
       fmsStore.getAccountSetId &&
@@ -137,13 +137,13 @@ function openForm(type: string, id?: number) {
 
 /** 初始化账套操作 */
 const initializeFormRef = ref<InstanceType<typeof FmsAccountSetInitializeForm>>() // 初始化表单 Ref
-function openInitializeForm(accountSet: FmsAccountSetVO) {
+function openInitializeForm(accountSet: FmsAccountSetRespVO) {
   initializeFormRef.value?.open(accountSet)
 }
 
 /** 账套授权操作 */
 const memberFormRef = ref<InstanceType<typeof FmsAccountSetMemberForm>>() // 授权表单 Ref
-function openMemberForm(accountSet: FmsAccountSetVO) {
+function openMemberForm(accountSet: FmsAccountSetRespVO) {
   memberFormRef.value?.open(accountSet)
 }
 

@@ -67,11 +67,11 @@
 </template>
 
 <script lang="ts" setup>
-import { FmsFinanceIndicatorApi } from '@/api/fms/config/finance-indicator'
-import type { FmsFinanceIndicatorVO } from '@/api/fms/config/finance-indicator'
+import { deleteFinanceIndicator, getFinanceIndicatorList } from '@/api/fms/config/finance-indicator'
+import type { FmsFinanceIndicatorRespVO } from '@/api/fms/config/finance-indicator'
 import { DICT_TYPE } from '@/utils/dict'
 import { useFmsStore } from '@/views/fms/store/fms'
-import FmsFinanceIndicatorForm from './FmsFinanceIndicatorForm.vue'
+import FmsFinanceIndicatorForm from './modules/form.vue'
 
 defineOptions({ name: 'FmsFinanceIndicator' })
 
@@ -81,7 +81,7 @@ const fmsStore = useFmsStore() // FMS 状态
 
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const loading = ref(true) // 列表的加载中
-const list = ref<FmsFinanceIndicatorVO[]>([]) // 列表的数据
+const list = ref<FmsFinanceIndicatorRespVO[]>([]) // 列表的数据
 
 watch(accountSetId, getList)
 
@@ -94,7 +94,7 @@ async function getList() {
   }
   loading.value = true
   try {
-    list.value = await FmsFinanceIndicatorApi.getFinanceIndicatorList(accountSetId.value)
+    list.value = await getFinanceIndicatorList(accountSetId.value)
   } finally {
     loading.value = false
   }
@@ -109,13 +109,13 @@ function openForm(type: string, id?: number) {
 }
 
 /** 删除财务指标 */
-async function handleDelete(row: FmsFinanceIndicatorVO) {
+async function handleDelete(row: FmsFinanceIndicatorRespVO) {
   if (!accountSetId.value) return
   try {
     // 删除的二次确认
     await message.confirm(`是否确认删除财务指标“${row.name}”？`)
     // 发起删除
-    await FmsFinanceIndicatorApi.deleteFinanceIndicator(accountSetId.value, row.id!)
+    await deleteFinanceIndicator(accountSetId.value, row.id!)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

@@ -1,49 +1,51 @@
 import request from '@/config/axios'
 
-/** FMS 辅助核算类别信息 */
-export interface FmsAuxiliaryTypeVO {
-  id?: number // 类别编号
+/** FMS 辅助核算类别创建或修改 Request VO */
+export interface FmsAuxiliaryTypeSaveReqVO {
+  id?: number // 编号
   accountSetId: number // 账套编号
-  name: string // 类别名称
-  type?: number // 辅助核算类型
-  systemPreset?: boolean // 是否系统预置
+  name: string // 名称
 }
 
-export type FmsAuxiliaryTypeOptionVO = FmsAuxiliaryTypeVO & { id: number }
+/** FMS 辅助核算类别 Response VO */
+export interface FmsAuxiliaryTypeRespVO {
+  id: number // 编号
+  name: string // 名称
+  systemPreset: boolean // 是否系统预置
+  accountSetId: number // 账套编号
+  type: number // 类型
+}
 
-// FMS 辅助核算类别 API
-export const FmsAuxiliaryTypeApi = {
-  // 查询辅助核算类别列表
-  getAuxiliaryTypeList: async (accountSetId: number) => {
-    return await request.get<FmsAuxiliaryTypeVO[]>({
-      url: '/fms/config/auxiliary-type/list',
-      params: { accountSetId }
-    })
-  },
+/** 查询辅助核算类别列表 */
+export const getAuxiliaryTypeList = async (accountSetId: number) => {
+  return await request.get<FmsAuxiliaryTypeRespVO[]>({
+    url: '/fms/config/auxiliary-type/list',
+    params: { accountSetId }
+  })
+}
 
-  // 查询辅助核算类别精简列表
-  getAuxiliaryTypeSimpleList: async (accountSetId: number) => {
-    return await request.get<FmsAuxiliaryTypeOptionVO[]>({
-      url: '/fms/config/auxiliary-type/simple-list',
-      params: { accountSetId }
-    })
-  },
+/** 查询辅助核算类别精简列表 */
+export const getAuxiliaryTypeSimpleList = async (accountSetId: number) => {
+  return await request.get<FmsAuxiliaryTypeRespVO[]>({
+    url: '/fms/config/auxiliary-type/simple-list',
+    params: { accountSetId }
+  })
+}
 
-  // 新增辅助核算类别
-  createAuxiliaryType: async (data: FmsAuxiliaryTypeVO) => {
-    return await request.post<number>({ url: '/fms/config/auxiliary-type/create', data })
-  },
+/** 新增辅助核算类别 */
+export const createAuxiliaryType = async (data: FmsAuxiliaryTypeSaveReqVO) => {
+  return await request.post<number>({ url: '/fms/config/auxiliary-type/create', data })
+}
 
-  // 修改辅助核算类别
-  updateAuxiliaryType: async (data: FmsAuxiliaryTypeVO) => {
-    return await request.put({ url: '/fms/config/auxiliary-type/update', data })
-  },
+/** 修改辅助核算类别 */
+export const updateAuxiliaryType = async (data: FmsAuxiliaryTypeSaveReqVO) => {
+  return await request.put<boolean>({ url: '/fms/config/auxiliary-type/update', data })
+}
 
-  // 删除辅助核算类别
-  deleteAuxiliaryType: async (accountSetId: number, id: number) => {
-    return await request.delete({
-      url: '/fms/config/auxiliary-type/delete',
-      params: { accountSetId, id }
-    })
-  }
+/** 删除辅助核算类别 */
+export const deleteAuxiliaryType = async (accountSetId: number, id: number) => {
+  return await request.delete<boolean>({
+    url: '/fms/config/auxiliary-type/delete',
+    params: { accountSetId, id }
+  })
 }

@@ -344,24 +344,30 @@
 
 <script lang="ts" setup>
 import dayjs from 'dayjs'
-import * as FmsSubjectApi from '@/api/fms/config/subject'
-import type { FmsSubjectVO } from '@/api/fms/config/subject'
-import { FmsVoucherWordApi } from '@/api/fms/config/voucher-word'
-import type { FmsVoucherWordVO } from '@/api/fms/config/voucher-word'
-import { FmsVoucherApi } from '@/api/fms/voucher'
-import type { FmsVoucherPageReqVO, FmsVoucherVO } from '@/api/fms/voucher'
+import { getSubjectSimpleList } from '@/api/fms/config/subject'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import { getVoucherWordSimpleList } from '@/api/fms/config/voucher-word'
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
+import {
+  deleteVoucherList,
+  exportVoucher,
+  getVoucherPage,
+  getVoucherPrintList,
+  updateVoucherReviewStatus
+} from '@/api/fms/voucher'
+import type { FmsVoucherPageReqVO, FmsVoucherRespVO } from '@/api/fms/voucher'
 import { useFmsStore } from '@/views/fms/store/fms'
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import { dateFormatter2, getMonthRange } from '@/utils/formatTime'
-import FmsSubjectSelect from '@/views/fms/config/subject/components/FmsSubjectSelect.vue'
-import FmsVoucherWordSelect from '@/views/fms/config/voucher-word/components/FmsVoucherWordSelect.vue'
-import FmsVoucherPrintForm from '../components/FmsVoucherPrintForm.vue'
+import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
+import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
+import FmsVoucherPrintForm from '../components/print-form.vue'
 import { buildVoucherListPrintHtml } from '../components/print'
-import FmsVoucherAttachmentForm from './FmsVoucherAttachmentForm.vue'
-import FmsVoucherMoveForm from './FmsVoucherMoveForm.vue'
-import FmsVoucherImportForm from './FmsVoucherImportForm.vue'
-import FmsVoucherTidyForm from './FmsVoucherTidyForm.vue'
+import FmsVoucherAttachmentForm from './modules/attachment-form.vue'
+import FmsVoucherMoveForm from './modules/move-form.vue'
+import FmsVoucherImportForm from './modules/import-form.vue'
+import FmsVoucherTidyForm from './modules/tidy-form.vue'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { FMS_VOUCHER_STATUS } from '@/views/fms/utils/constants'
@@ -376,7 +382,7 @@ const voucherStatusOptions = getIntDictOptions(DICT_TYPE.FMS_VOUCHER_STATUS)
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总条数
-const list = ref<FmsVoucherVO[]>([]) // 凭证列表
+const list = ref<FmsVoucherRespVO[]>([]) // 凭证列表
 const queryParams = reactive<FmsVoucherPageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -384,9 +390,9 @@ const queryParams = reactive<FmsVoucherPageReqVO>({
 })
 const queryFormRef = ref() // 搜索的表单 Ref
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const selectedRows = ref<FmsVoucherVO[]>([]) // 选中的凭证列表
-const voucherWords = ref<FmsVoucherWordVO[]>([]) // 凭证字列表
-const subjects = ref<FmsSubjectVO[]>([]) // 会计科目树
+const selectedRows = ref<FmsVoucherRespVO[]>([]) // 选中的凭证列表
+const voucherWords = ref<FmsVoucherWordRespVO[]>([]) // 凭证字列表
+const subjects = ref<FmsSubjectRespVO[]>([]) // 会计科目树
 const monthRange = ref<string[]>([dayjs().format('YYYY-MM'), dayjs().format('YYYY-MM')]) // 凭证期间范围
 
 watch(accountSetId, () => init())
@@ -399,8 +405,8 @@ async function init() {
   }
   queryParams.accountSetId = accountSetId.value
   const [wordList, subjectList, accountingMonth] = await Promise.all([
-    FmsVoucherWordApi.getVoucherWordSimpleList(accountSetId.value),
-    FmsSubjectApi.getSubjectSimpleList(accountSetId.value),
+    getVoucherWordSimpleList(accountSetId.value),
+    getSubjectSimpleList(accountSetId.value),
     fmsStore.loadCurrentMonth()
   ])
   voucherWords.value = wordList
@@ -416,7 +422,7 @@ async function getList() {
   if (!accountSetId.value) return
   loading.value = true
   try {
-    const data = await FmsVoucherApi.getVoucherPage(buildQueryParams())
+    const data = await getVoucherPage(buildQueryParams())
     list.value = data.list
     total.value = data.total
     selectedRows.value = []
@@ -476,7 +482,7 @@ async function handleMoreCommand(
 
 /** 打印凭证 */
 const printFormRef = ref<InstanceType<typeof FmsVoucherPrintForm>>() // 凭证打印表单 Ref
-async function handlePrintVoucher(row?: FmsVoucherVO) {
+async function handlePrintVoucher(row?: FmsVoucherRespVO) {
   if (!accountSetId.value) return
   let vouchers = row ? [row] : selectedRows.value
   if (!vouchers.length) {
@@ -513,7 +519,7 @@ async function handleExport() {
     await message.exportConfirm()
     loading.value = true
     const ids = selectedRows.value.length ? selectedRows.value.map((row) => row.id) : undefined
-    const data = await FmsVoucherApi.exportVoucher(buildQueryParams(ids))
+    const data = await exportVoucher(buildQueryParams(ids))
     download.excel(data, '凭证列表.xls')
   } catch {
   } finally {
@@ -525,7 +531,7 @@ async function handleExport() {
 async function getAllVoucherList() {
   loading.value = true
   try {
-    return await FmsVoucherApi.getVoucherPrintList(buildQueryParams())
+    return await getVoucherPrintList(buildQueryParams())
   } finally {
     loading.value = false
   }
@@ -546,7 +552,7 @@ function buildQueryParams(ids?: number[]): FmsVoucherPageReqVO {
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: FmsVoucherVO) {
+function openVoucher(row: FmsVoucherRespVO) {
   router.push({
     path: '/fms/voucher/create',
     query: {
@@ -558,13 +564,13 @@ function openVoucher(row: FmsVoucherVO) {
 
 /** 打开凭证附件弹窗 */
 const attachmentFormRef = ref<InstanceType<typeof FmsVoucherAttachmentForm>>() // 凭证附件表单 Ref
-function openAttachmentDialog(row: FmsVoucherVO) {
+function openAttachmentDialog(row: FmsVoucherRespVO) {
   if (!accountSetId.value) return
   attachmentFormRef.value?.open(accountSetId.value, row)
 }
 
 /** 判断凭证附件是否可编辑 */
-function canEditVoucherAttachments(row: FmsVoucherVO) {
+function canEditVoucherAttachments(row: FmsVoucherRespVO) {
   return (
     fmsStore.isAccountSetWritable &&
     row.status === FMS_VOUCHER_STATUS.PENDING_REVIEW &&
@@ -574,13 +580,13 @@ function canEditVoucherAttachments(row: FmsVoucherVO) {
 }
 
 /** 审核或反审核凭证 */
-async function handleReview(row: FmsVoucherVO, status: number) {
+async function handleReview(row: FmsVoucherRespVO, status: number) {
   if (!accountSetId.value) return
   try {
     await message.confirm(
       status === FMS_VOUCHER_STATUS.APPROVED ? '确认审核该凭证吗？' : '确认反审核该凭证吗？'
     )
-    await FmsVoucherApi.updateVoucherReviewStatus(accountSetId.value, [row.id], status)
+    await updateVoucherReviewStatus(accountSetId.value, [row.id], status)
     message.success('操作成功')
     await getList()
   } catch {}
@@ -604,7 +610,7 @@ async function handleBatchReview(status: number) {
         ? `确认审核选中的 ${rows.length} 张凭证吗？`
         : `确认反审核选中的 ${rows.length} 张凭证吗？`
     )
-    await FmsVoucherApi.updateVoucherReviewStatus(
+    await updateVoucherReviewStatus(
       accountSetId.value,
       rows.map((row) => row.id),
       status
@@ -615,13 +621,13 @@ async function handleBatchReview(status: number) {
 }
 
 /** 删除凭证 */
-async function handleDelete(row: FmsVoucherVO) {
+async function handleDelete(row: FmsVoucherRespVO) {
   if (!accountSetId.value) return
   try {
     await message.delConfirm(
       `确认删除凭证“${row.voucherWordName}-${row.voucherNumber}”吗？删除后会产生断号`
     )
-    await FmsVoucherApi.deleteVoucherList(accountSetId.value, [row.id])
+    await deleteVoucherList(accountSetId.value, [row.id])
     message.success('删除成功')
     await getList()
   } catch {}
@@ -637,7 +643,7 @@ async function handleBatchDelete() {
   }
   try {
     await message.delConfirm(`确认删除选中的 ${rows.length} 张凭证吗？删除后会产生断号`)
-    await FmsVoucherApi.deleteVoucherList(
+    await deleteVoucherList(
       accountSetId.value,
       rows.map((row) => row.id)
     )
@@ -647,7 +653,7 @@ async function handleBatchDelete() {
 }
 
 /** 处理凭证选择变化 */
-function handleSelectionChange(rows: FmsVoucherVO[]) {
+function handleSelectionChange(rows: FmsVoucherRespVO[]) {
   selectedRows.value = rows
 }
 

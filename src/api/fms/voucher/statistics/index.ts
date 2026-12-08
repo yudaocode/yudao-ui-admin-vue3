@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** FMS 凭证汇总查询参数 */
+/** FMS 凭证汇总查询 Request VO */
 export interface FmsVoucherStatisticsReqVO {
   accountSetId: number // 账套编号
   startMonth: string // 开始会计期间
@@ -12,8 +12,8 @@ export interface FmsVoucherStatisticsReqVO {
   maxLevel?: number // 最大科目级次
 }
 
-/** FMS 凭证汇总信息 */
-export interface FmsVoucherStatisticsVO {
+/** FMS 凭证汇总 Response VO */
+export interface FmsVoucherStatisticsRespVO {
   subjectId: number // 科目编号
   subjectCode: string // 科目编码
   subjectName: string // 科目名称
@@ -22,21 +22,15 @@ export interface FmsVoucherStatisticsVO {
   creditAmount: number // 贷方金额
 }
 
-// FMS 凭证汇总 API
-export const FmsVoucherStatisticsApi = {
-  // 查询凭证汇总列表
-  getVoucherStatisticsList: async (params: FmsVoucherStatisticsReqVO) => {
-    return await request.get<FmsVoucherStatisticsVO[]>({
-      url: '/fms/voucher/statistics/list',
-      params
-    })
-  },
+/** 查询凭证汇总列表 */
+export const getVoucherStatisticsList = async (params: FmsVoucherStatisticsReqVO) => {
+  return await request.get<FmsVoucherStatisticsRespVO[]>({
+    url: '/fms/voucher/statistics/list',
+    params
+  })
+}
 
-  // 导出凭证汇总 Excel
-  exportVoucherStatistics: async (params: FmsVoucherStatisticsReqVO) => {
-    return await request.download({
-      url: '/fms/voucher/statistics/export-excel',
-      params
-    })
-  }
+/** 导出凭证汇总 Excel */
+export const exportVoucherStatistics = async (params: FmsVoucherStatisticsReqVO) => {
+  return await request.download<Blob>({ url: '/fms/voucher/statistics/export-excel', params })
 }

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
-import { FmsClosingPeriodApi } from '@/api/fms/closing/period'
-import { FmsAccountSetApi } from '@/api/fms/config/account-set'
-import type { FmsAccountSetVO } from '@/api/fms/config/account-set'
+import { getCurrentMonth } from '@/api/fms/closing/period'
+import { getAccountSetList } from '@/api/fms/config/account-set'
+import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 import { FmsAccountUserLevelEnum } from '@/api/fms/config/account-user'
 import { useCache } from '@/hooks/web/useCache'
 import { store } from '@/store'
@@ -26,7 +26,7 @@ interface FmsState {
   /** 当前会计期间，格式为 YYYY-MM */
   currentMonth?: string
   /** 当前用户可访问的账套 */
-  accountSetList: FmsAccountSetVO[]
+  accountSetList: FmsAccountSetRespVO[]
   /** 是否已加载账套列表 */
   accountSetListLoaded: boolean
 }
@@ -56,7 +56,7 @@ export const useFmsStore = defineStore('fms', {
           this.accountSet?.level === FmsAccountUserLevelEnum.WRITE)
       )
     },
-    getAccountSetList(): FmsAccountSetVO[] {
+    getAccountSetList(): FmsAccountSetRespVO[] {
       return this.accountSetList
     }
   },
@@ -66,11 +66,11 @@ export const useFmsStore = defineStore('fms', {
      *
      * 优先使用缓存账套，其次使用默认账套，最后使用第一条已初始化账套
      */
-    async loadAccountSetList(force = false): Promise<FmsAccountSetVO[]> {
+    async loadAccountSetList(force = false): Promise<FmsAccountSetRespVO[]> {
       if (this.accountSetListLoaded && !force) {
         return this.accountSetList
       }
-      this.accountSetList = await FmsAccountSetApi.getAccountSetList()
+      this.accountSetList = await getAccountSetList()
       this.accountSetListLoaded = true
       const accountSet =
         this.accountSetList.find((item) => item.id === this.accountSet?.id && item.initialized) ||
@@ -78,9 +78,9 @@ export const useFmsStore = defineStore('fms', {
         this.accountSetList.find((item) => item.initialized)
       if (accountSet) {
         this.setAccountSet({
-          id: accountSet.id!,
+          id: accountSet.id,
           companyName: accountSet.companyName,
-          level: accountSet.level!
+          level: accountSet.level
         })
       } else {
         this.clearAccountSet()
@@ -99,7 +99,7 @@ export const useFmsStore = defineStore('fms', {
     async loadCurrentMonth(): Promise<string | undefined> {
       const accountSetId = this.accountSet?.id
       if (!accountSetId) return undefined
-      const currentMonth = await FmsClosingPeriodApi.getCurrentMonth(accountSetId)
+      const currentMonth = await getCurrentMonth(accountSetId)
       if (this.accountSet?.id !== accountSetId) return undefined
       this.currentMonth = currentMonth
       return currentMonth

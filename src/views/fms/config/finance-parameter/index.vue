@@ -131,12 +131,12 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { FmsAccountSetApi } from '@/api/fms/config/account-set'
-import type { FmsAccountSetVO } from '@/api/fms/config/account-set'
-import { FmsCurrencyApi } from '@/api/fms/config/currency'
-import type { FmsCurrencyVO } from '@/api/fms/config/currency'
-import { FmsFinanceParameterApi } from '@/api/fms/config/finance-parameter'
-import type { FmsFinanceParameterVO } from '@/api/fms/config/finance-parameter'
+import { getAccountSet } from '@/api/fms/config/account-set'
+import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
+import { getCurrencySimpleList } from '@/api/fms/config/currency'
+import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
+import { getFinanceParameter, updateFinanceParameter } from '@/api/fms/config/finance-parameter'
+import type { FmsFinanceParameterRespVO } from '@/api/fms/config/finance-parameter'
 import { useFmsStore } from '@/views/fms/store/fms'
 import {
   FMS_ACCOUNTING_STANDARD_OPTIONS,
@@ -164,9 +164,9 @@ const fmsStore = useFmsStore() // FMS 状态
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const loading = ref(false) // 页面加载中
 const submitLoading = ref(false) // 提交按钮加载中
-const accountSet = ref<FmsAccountSetVO>() // 账套信息
-const currency = ref<FmsCurrencyVO>() // 本位币信息
-const financeParameter = ref<FmsFinanceParameterVO>() // 财务参数
+const accountSet = ref<FmsAccountSetRespVO>() // 账套信息
+const currency = ref<FmsCurrencyRespVO>() // 本位币信息
+const financeParameter = ref<FmsFinanceParameterRespVO>() // 财务参数
 const originalLevel = ref(FMS_DEFAULT_SUBJECT_LEVEL) // 原科目级次
 const originalRules = ref(parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE)) // 原科目编码规则
 const formData = reactive<FinanceParameterFormData>(createEmptyFormData())
@@ -200,9 +200,9 @@ async function getParameterData() {
   try {
     // 查询账套、财务参数和币别
     const [accountSetData, financeParameterData, currencyList] = await Promise.all([
-      FmsAccountSetApi.getAccountSet(currentAccountSetId),
-      FmsFinanceParameterApi.getFinanceParameter(currentAccountSetId),
-      FmsCurrencyApi.getCurrencySimpleList(currentAccountSetId)
+      getAccountSet(currentAccountSetId),
+      getFinanceParameter(currentAccountSetId),
+      getCurrencySimpleList(currentAccountSetId)
     ])
     if (accountSetId.value !== currentAccountSetId) return
 
@@ -254,7 +254,7 @@ async function submitForm() {
   submitLoading.value = true
   try {
     // 更新财务参数
-    await FmsFinanceParameterApi.updateFinanceParameter({
+    await updateFinanceParameter({
       accountSetId: accountSetId.value,
       standard: formData.standard,
       level: formData.level,

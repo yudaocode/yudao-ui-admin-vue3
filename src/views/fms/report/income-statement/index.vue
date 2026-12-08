@@ -67,13 +67,17 @@
 
 <script lang="ts" setup>
 import download from '@/utils/download'
-import { FmsIncomeStatementApi } from '@/api/fms/report/incomeStatement'
-import type { FmsIncomeStatementCheckVO } from '@/api/fms/report/incomeStatement'
-import type { FmsReportItemVO, FmsReportListReqVO } from '@/api/fms/report'
-import FmsReportFormulaForm from '@/views/fms/report/components/FmsReportFormulaForm.vue'
-import FmsReportCheckAlert from '@/views/fms/report/components/FmsReportCheckAlert.vue'
-import FmsReportPeriodBar from '@/views/fms/report/components/FmsReportPeriodBar.vue'
-import FmsReportPrintButton from '@/views/fms/report/components/FmsReportPrintButton.vue'
+import {
+  checkIncomeStatement,
+  exportIncomeStatement,
+  getIncomeStatement
+} from '@/api/fms/report/income-statement'
+import type { FmsIncomeStatementCheckRespVO } from '@/api/fms/report/income-statement'
+import type { FmsReportItemRespVO, FmsReportListReqVO } from '@/api/fms/report'
+import FmsReportFormulaForm from '@/views/fms/report/components/formula-form.vue'
+import FmsReportCheckAlert from '@/views/fms/report/components/check-alert.vue'
+import FmsReportPeriodBar from '@/views/fms/report/components/period-bar.vue'
+import FmsReportPrintButton from '@/views/fms/report/components/print-button.vue'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { formatMoney } from '@/views/fms/utils/format'
 import { FMS_REPORT_TYPE } from '@/views/fms/utils/constants'
@@ -84,8 +88,8 @@ const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const loading = ref(false) // 列表的加载中
 const exportLoading = ref(false) // 导出的加载中
-const list = ref<FmsReportItemVO[]>([]) // 利润表的项目列表
-const checkResult = ref<FmsIncomeStatementCheckVO>() // 检查结果
+const list = ref<FmsReportItemRespVO[]>([]) // 利润表的项目列表
+const checkResult = ref<FmsIncomeStatementCheckRespVO>() // 检查结果
 const periodLabel = ref('') // 会计期间文本，用于导出文件名
 const queryParams = reactive<FmsReportListReqVO>({
   accountSetId: 0,
@@ -113,8 +117,8 @@ async function getList() {
   loading.value = true
   try {
     queryParams.accountSetId = accountSetId.value
-    list.value = await FmsIncomeStatementApi.getIncomeStatement(queryParams)
-    checkResult.value = await FmsIncomeStatementApi.checkIncomeStatement(queryParams)
+    list.value = await getIncomeStatement(queryParams)
+    checkResult.value = await checkIncomeStatement(queryParams)
   } finally {
     loading.value = false
   }
@@ -124,7 +128,7 @@ async function getList() {
 async function handleExport() {
   exportLoading.value = true
   try {
-    const data = await FmsIncomeStatementApi.exportIncomeStatement(queryParams)
+    const data = await exportIncomeStatement(queryParams)
     download.excel(data, `利润表-${periodLabel.value}.xls`)
   } finally {
     exportLoading.value = false
@@ -132,12 +136,12 @@ async function handleExport() {
 }
 
 /** 项目名称样式：按层级缩进，汇总项加粗 */
-function itemClass(item: FmsReportItemVO) {
+function itemClass(item: FmsReportItemRespVO) {
   return [{ 'pl-20px': item.level === 2, 'pl-40px': item.level === 3, 'font-600': !item.editable }]
 }
 
 /** 打开公式编辑弹窗 */
-function openFormula(item: FmsReportItemVO) {
+function openFormula(item: FmsReportItemRespVO) {
   formulaFormRef.value?.open(item, 'income')
 }
 </script>

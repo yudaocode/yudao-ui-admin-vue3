@@ -80,11 +80,11 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import { FmsAuxiliaryTypeApi } from '@/api/fms/config/auxiliary/type'
-import type { FmsAuxiliaryTypeVO } from '@/api/fms/config/auxiliary/type'
+import { deleteAuxiliaryType, getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import { useFmsStore } from '@/views/fms/store/fms'
-import FmsAuxiliaryItemPanel from './FmsAuxiliaryItemPanel.vue'
-import FmsAuxiliaryTypeForm from './FmsAuxiliaryTypeForm.vue'
+import FmsAuxiliaryItemPanel from './modules/item-panel.vue'
+import FmsAuxiliaryTypeForm from './modules/type-form.vue'
 
 defineOptions({ name: 'FmsAuxiliary' })
 
@@ -94,8 +94,8 @@ const route = useRoute() // 路由
 const fmsStore = useFmsStore() // FMS 状态
 
 const loading = ref(true) // 列表的加载中
-const list = ref<FmsAuxiliaryTypeVO[]>([]) // 辅助核算类别列表
-const currentAuxiliaryType = ref<FmsAuxiliaryTypeVO>() // 当前辅助核算类别
+const list = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别列表
+const currentAuxiliaryType = ref<FmsAuxiliaryTypeRespVO>() // 当前辅助核算类别
 const typeTableRef = ref() // 类别表格 Ref
 const formRef = ref<InstanceType<typeof FmsAuxiliaryTypeForm>>() // 表单 Ref
 
@@ -111,7 +111,7 @@ async function getList() {
   }
   loading.value = true
   try {
-    list.value = await FmsAuxiliaryTypeApi.getAuxiliaryTypeList(accountSetId.value)
+    list.value = await getAuxiliaryTypeList(accountSetId.value)
     const routeAuxiliaryTypeId = parseId(route.query.auxiliaryTypeId)
     currentAuxiliaryType.value =
       list.value.find((item) => item.id === currentAuxiliaryType.value?.id) ||
@@ -126,21 +126,21 @@ async function getList() {
 }
 
 /** 切换辅助核算类别 */
-function handleTypeChange(row: FmsAuxiliaryTypeVO) {
+function handleTypeChange(row: FmsAuxiliaryTypeRespVO) {
   currentAuxiliaryType.value = row
 }
 
 /** 打开类别表单 */
-function openForm(row?: FmsAuxiliaryTypeVO) {
+function openForm(row?: FmsAuxiliaryTypeRespVO) {
   formRef.value?.open(row)
 }
 
 /** 删除辅助核算类别 */
-async function handleDelete(item: FmsAuxiliaryTypeVO) {
+async function handleDelete(item: FmsAuxiliaryTypeRespVO) {
   if (!accountSetId.value) return
   try {
     await message.delConfirm(`确认删除辅助核算类别“${item.name}”吗？`)
-    await FmsAuxiliaryTypeApi.deleteAuxiliaryType(accountSetId.value, item.id!)
+    await deleteAuxiliaryType(accountSetId.value, item.id)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}

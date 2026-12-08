@@ -87,13 +87,16 @@
 <script lang="ts" setup>
 import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
-import { FmsLedgerApi } from '@/api/fms/ledger'
-import type { FmsMultiColumnVO } from '@/api/fms/ledger'
-import type { FmsLedgerDetailVO, FmsLedgerListReqVO } from '@/api/fms/ledger/types'
-import * as FmsSubjectApi from '@/api/fms/config/subject'
-import type { FmsSubjectVO } from '@/api/fms/config/subject'
+import { getSubjectSimpleList } from '@/api/fms/config/subject'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import { exportLedgerMultiColumn, getLedgerMultiColumn } from '@/api/fms/ledger'
+import type {
+  FmsLedgerDetailRespVO,
+  FmsLedgerListReqVO,
+  FmsLedgerMultiColumnRespVO
+} from '@/api/fms/ledger'
 import { handleTree, treeToList } from '@/utils/tree'
-import FmsLedgerSearchBar from '@/views/fms/ledger/components/FmsLedgerSearchBar.vue'
+import FmsLedgerSearchBar from '@/views/fms/ledger/components/search-bar.vue'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
 
@@ -103,9 +106,9 @@ const router = useRouter()
 const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const loading = ref(false) // 列表的加载中
-const subjects = ref<FmsSubjectVO[]>([]) // 会计科目树
+const subjects = ref<FmsSubjectRespVO[]>([]) // 会计科目树
 const multiColumnSubjects = computed(() => filterParentSubjects(subjects.value)) // 含下级科目的科目树
-const result = reactive<FmsMultiColumnVO>({ columns: [], rows: [] }) // 多栏账查询结果
+const result = reactive<FmsLedgerMultiColumnRespVO>({ columns: [], rows: [] }) // 多栏账查询结果
 const debitColumns = computed(() =>
   result.columns.filter((column) => column.balanceDirection === 1)
 ) // 借方专栏列表
@@ -131,7 +134,7 @@ async function init() {
   }
   queryParams.accountSetId = accountSetId.value
   const [subjectList, accountingMonth] = await Promise.all([
-    FmsSubjectApi.getSubjectSimpleList(accountSetId.value),
+    getSubjectSimpleList(accountSetId.value),
     fmsStore.loadCurrentMonth()
   ])
   subjects.value = handleTree(subjectList)
@@ -139,7 +142,7 @@ async function init() {
     queryParams.startMonth = accountingMonth
     queryParams.endMonth = accountingMonth
   }
-  queryParams.subjectId = treeToList<FmsSubjectVO[]>(multiColumnSubjects.value)[0]?.id
+  queryParams.subjectId = treeToList<FmsSubjectRespVO[]>(multiColumnSubjects.value)[0]?.id
   await getList()
 }
 
@@ -148,7 +151,7 @@ async function getList() {
   if (!accountSetId.value || !queryParams.subjectId) return
   loading.value = true
   try {
-    Object.assign(result, await FmsLedgerApi.getMultiColumn(queryParams))
+    Object.assign(result, await getLedgerMultiColumn(queryParams))
   } finally {
     loading.value = false
   }
@@ -161,19 +164,19 @@ function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
 }
 
 /** 过滤出含下级科目的科目树 */
-function filterParentSubjects(items: FmsSubjectVO[]): FmsSubjectVO[] {
+function filterParentSubjects(items: FmsSubjectRespVO[]): FmsSubjectRespVO[] {
   return items.flatMap((item) =>
     item.children?.length ? [{ ...item, children: filterParentSubjects(item.children) }] : []
   )
 }
 
 /** 获得汇总行样式类名 */
-function getRowClassName({ row }: { row: FmsLedgerDetailVO }) {
+function getRowClassName({ row }: { row: FmsLedgerDetailRespVO }) {
   return row.rowType === 2 ? '' : '[--el-table-tr-bg-color:var(--el-fill-color-light)] font-600'
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: FmsLedgerDetailVO) {
+function openVoucher(row: FmsLedgerDetailRespVO) {
   router.push({ path: '/fms/voucher/create', query: { id: row.voucherId } })
 }
 
@@ -182,7 +185,7 @@ const exportLoading = ref(false) // 导出的加载中
 async function handleExport() {
   exportLoading.value = true
   try {
-    const data = await FmsLedgerApi.exportMultiColumn(queryParams)
+    const data = await exportLedgerMultiColumn(queryParams)
     download.excel(
       data,
       buildPeriodFilename('多栏账', queryParams.startMonth, queryParams.endMonth)

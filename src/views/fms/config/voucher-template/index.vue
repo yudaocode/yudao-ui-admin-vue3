@@ -102,14 +102,15 @@
 </template>
 
 <script lang="ts" setup>
-import { FmsVoucherTemplateApi } from '@/api/fms/config/voucher-template'
-import type { FmsVoucherTemplateVO } from '@/api/fms/config/voucher-template'
+import { deleteVoucherTemplate, getVoucherTemplateList } from '@/api/fms/config/voucher-template'
+import type { FmsVoucherTemplateRespVO } from '@/api/fms/config/voucher-template'
 import {
-  FmsVoucherTemplateCategoryApi,
-  type FmsVoucherTemplateCategoryVO
+  deleteVoucherTemplateCategory,
+  getVoucherTemplateCategoryList,
+  type FmsVoucherTemplateCategoryRespVO
 } from '@/api/fms/config/voucher-template-category'
 import { useFmsStore } from '@/views/fms/store/fms'
-import FmsVoucherTemplateCategoryForm from './FmsVoucherTemplateCategoryForm.vue'
+import FmsVoucherTemplateCategoryForm from './modules/category-form.vue'
 
 defineOptions({ name: 'FmsVoucherTemplate' })
 
@@ -118,9 +119,9 @@ const message = useMessage() // 消息弹窗
 const fmsStore = useFmsStore() // FMS 状态
 
 const loading = ref(true) // 列表的加载中
-const templates = ref<FmsVoucherTemplateVO[]>([]) // 凭证模板列表
-const categories = ref<FmsVoucherTemplateCategoryVO[]>([]) // 凭证模板分类列表
-const currentCategory = ref<FmsVoucherTemplateCategoryVO>() // 当前凭证模板分类
+const templates = ref<FmsVoucherTemplateRespVO[]>([]) // 凭证模板列表
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 凭证模板分类列表
+const currentCategory = ref<FmsVoucherTemplateCategoryRespVO>() // 当前凭证模板分类
 const categoryTableRef = ref() // 分类表格 Ref
 const categoryFormRef = ref<InstanceType<typeof FmsVoucherTemplateCategoryForm>>() // 分类表单 Ref
 
@@ -141,8 +142,8 @@ async function getList() {
   loading.value = true
   try {
     ;[templates.value, categories.value] = await Promise.all([
-      FmsVoucherTemplateApi.getVoucherTemplateList(accountSetId.value),
-      FmsVoucherTemplateCategoryApi.getVoucherTemplateCategoryList(accountSetId.value)
+      getVoucherTemplateList(accountSetId.value),
+      getVoucherTemplateCategoryList(accountSetId.value)
     ])
     currentCategory.value =
       categories.value.find((item) => item.id === currentCategory.value?.id) || categories.value[0]
@@ -160,12 +161,12 @@ function getCategoryTemplateCount(categoryId?: number) {
 }
 
 /** 切换凭证模板分类 */
-function handleCategoryChange(row: FmsVoucherTemplateCategoryVO) {
+function handleCategoryChange(row: FmsVoucherTemplateCategoryRespVO) {
   currentCategory.value = row
 }
 
 /** 打开模板分类表单 */
-function openCategoryForm(type: string, row?: FmsVoucherTemplateCategoryVO) {
+function openCategoryForm(type: string, row?: FmsVoucherTemplateCategoryRespVO) {
   if (!accountSetId.value) {
     return
   }
@@ -173,7 +174,7 @@ function openCategoryForm(type: string, row?: FmsVoucherTemplateCategoryVO) {
 }
 
 /** 删除模板分类 */
-async function handleDeleteCategory(row: FmsVoucherTemplateCategoryVO) {
+async function handleDeleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
   if (!accountSetId.value) {
     return
   }
@@ -181,7 +182,7 @@ async function handleDeleteCategory(row: FmsVoucherTemplateCategoryVO) {
     // 删除的二次确认
     await message.delConfirm(`确认删除凭证模板分类“${row.name}”吗？`)
     // 发起删除
-    await FmsVoucherTemplateCategoryApi.deleteVoucherTemplateCategory(accountSetId.value, row.id!)
+    await deleteVoucherTemplateCategory(accountSetId.value, row.id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -189,7 +190,7 @@ async function handleDeleteCategory(row: FmsVoucherTemplateCategoryVO) {
 }
 
 /** 删除凭证模板 */
-async function handleDeleteTemplate(row: FmsVoucherTemplateVO) {
+async function handleDeleteTemplate(row: FmsVoucherTemplateRespVO) {
   if (!accountSetId.value) {
     return
   }
@@ -197,7 +198,7 @@ async function handleDeleteTemplate(row: FmsVoucherTemplateVO) {
     // 删除的二次确认
     await message.delConfirm(`确认删除凭证模板“${row.name}”吗？`)
     // 发起删除
-    await FmsVoucherTemplateApi.deleteVoucherTemplate(accountSetId.value, row.id!)
+    await deleteVoucherTemplate(accountSetId.value, row.id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

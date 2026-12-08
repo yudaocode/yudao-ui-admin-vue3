@@ -72,13 +72,13 @@
 </template>
 
 <script lang="ts" setup>
-import { FmsCurrencyApi } from '@/api/fms/config/currency'
-import type { FmsCurrencyVO } from '@/api/fms/config/currency'
+import { deleteCurrency, getCurrencyList } from '@/api/fms/config/currency'
+import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { formatExchangeRate } from '@/views/fms/utils/format'
-import FmsCurrencyForm from './FmsCurrencyForm.vue'
+import FmsCurrencyForm from './modules/form.vue'
 
 defineOptions({ name: 'FmsCurrency' })
 
@@ -88,7 +88,7 @@ const fmsStore = useFmsStore() // FMS 状态
 
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const loading = ref(true) // 列表的加载中
-const list = ref<FmsCurrencyVO[]>([]) // 列表的数据
+const list = ref<FmsCurrencyRespVO[]>([]) // 列表的数据
 
 watch(accountSetId, () => getList())
 
@@ -101,7 +101,7 @@ async function getList() {
   }
   loading.value = true
   try {
-    list.value = await FmsCurrencyApi.getCurrencyList(accountSetId.value)
+    list.value = await getCurrencyList(accountSetId.value)
   } finally {
     loading.value = false
   }
@@ -109,19 +109,19 @@ async function getList() {
 
 /** 打开币别表单 */
 const formRef = ref<InstanceType<typeof FmsCurrencyForm>>()
-function openForm(type: string, row?: FmsCurrencyVO) {
+function openForm(type: string, row?: FmsCurrencyRespVO) {
   if (!accountSetId.value) return
   formRef.value?.open(type, accountSetId.value, row)
 }
 
 /** 删除币别 */
-async function handleDelete(row: FmsCurrencyVO) {
+async function handleDelete(row: FmsCurrencyRespVO) {
   if (!accountSetId.value) return
   try {
     // 删除的二次确认
     await message.confirm(`是否确认删除币别“${row.name}”？`)
     // 发起删除
-    await FmsCurrencyApi.deleteCurrency(accountSetId.value, row.id!)
+    await deleteCurrency(accountSetId.value, row.id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

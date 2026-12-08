@@ -111,13 +111,20 @@
 
 <script lang="ts" setup>
 import download from '@/utils/download'
-import { FmsBalanceSheetApi } from '@/api/fms/report/balanceSheet'
-import type { FmsBalanceSheetCheckVO, FmsBalanceSheetRowVO } from '@/api/fms/report/balanceSheet'
-import type { FmsReportItemVO, FmsReportListReqVO } from '@/api/fms/report'
-import FmsReportFormulaForm from '@/views/fms/report/components/FmsReportFormulaForm.vue'
-import FmsReportCheckAlert from '@/views/fms/report/components/FmsReportCheckAlert.vue'
-import FmsReportPeriodBar from '@/views/fms/report/components/FmsReportPeriodBar.vue'
-import FmsReportPrintButton from '@/views/fms/report/components/FmsReportPrintButton.vue'
+import {
+  checkBalanceSheet,
+  exportBalanceSheet,
+  getBalanceSheet
+} from '@/api/fms/report/balance-sheet'
+import type {
+  FmsBalanceSheetCheckRespVO,
+  FmsBalanceSheetRowRespVO
+} from '@/api/fms/report/balance-sheet'
+import type { FmsReportItemRespVO, FmsReportListReqVO } from '@/api/fms/report'
+import FmsReportFormulaForm from '@/views/fms/report/components/formula-form.vue'
+import FmsReportCheckAlert from '@/views/fms/report/components/check-alert.vue'
+import FmsReportPeriodBar from '@/views/fms/report/components/period-bar.vue'
+import FmsReportPrintButton from '@/views/fms/report/components/print-button.vue'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { formatMoney } from '@/views/fms/utils/format'
 import { FMS_REPORT_TYPE } from '@/views/fms/utils/constants'
@@ -128,8 +135,8 @@ const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
 const loading = ref(false) // 列表的加载中
 const exportLoading = ref(false) // 导出的加载中
-const list = ref<FmsBalanceSheetRowVO[]>([]) // 资产负债表的行列表
-const checkResult = ref<FmsBalanceSheetCheckVO>() // 检查结果
+const list = ref<FmsBalanceSheetRowRespVO[]>([]) // 资产负债表的行列表
+const checkResult = ref<FmsBalanceSheetCheckRespVO>() // 检查结果
 const periodLabel = ref('') // 会计期间文本，用于导出文件名
 const queryParams = reactive<FmsReportListReqVO>({
   accountSetId: 0,
@@ -157,8 +164,8 @@ async function getList() {
   loading.value = true
   try {
     queryParams.accountSetId = accountSetId.value
-    list.value = await FmsBalanceSheetApi.getBalanceSheet(queryParams)
-    checkResult.value = await FmsBalanceSheetApi.checkBalanceSheet(queryParams)
+    list.value = await getBalanceSheet(queryParams)
+    checkResult.value = await checkBalanceSheet(queryParams)
   } finally {
     loading.value = false
   }
@@ -168,7 +175,7 @@ async function getList() {
 async function handleExport() {
   exportLoading.value = true
   try {
-    const data = await FmsBalanceSheetApi.exportBalanceSheet(queryParams)
+    const data = await exportBalanceSheet(queryParams)
     download.excel(data, `资产负债表-${periodLabel.value}.xls`)
   } finally {
     exportLoading.value = false
@@ -181,12 +188,12 @@ function itemClass(level?: number, editable?: boolean, rowNo?: number) {
 }
 
 /** 打开公式编辑弹窗 */
-function openFormula(row: FmsBalanceSheetRowVO, asset: boolean) {
+function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
   const item = {
     id: asset ? row.assetId : row.liabilityId,
     name: asset ? row.assetName : row.liabilityName,
     formula: asset ? row.assetFormula : row.liabilityFormula
-  } as FmsReportItemVO
+  } as FmsReportItemRespVO
   formulaFormRef.value?.open(item, 'balance')
 }
 </script>

@@ -173,13 +173,13 @@
 
 <script lang="ts" setup>
 import dayjs from 'dayjs'
-import { FmsClosingPeriodApi } from '@/api/fms/closing/period'
-import type { FmsClosingOverviewVO } from '@/api/fms/closing/period'
-import { FmsAccountSetApi } from '@/api/fms/config/account-set'
+import { cancelClosePeriod, closePeriod, getClosingOverview } from '@/api/fms/closing/period'
+import type { FmsClosingOverviewRespVO } from '@/api/fms/closing/period'
+import { getAccountSet } from '@/api/fms/config/account-set'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { formatMoney } from '@/views/fms/utils/format'
-import ClosingSchemeList from './ClosingSchemeList.vue'
-import ClosingStatusCard from './ClosingStatusCard.vue'
+import ClosingSchemeList from './modules/scheme-list.vue'
+import ClosingStatusCard from './modules/status-card.vue'
 
 defineOptions({ name: 'FmsClosing' })
 
@@ -194,7 +194,7 @@ const submitting = ref(false) // 结账操作的提交中
 const monthLabel = computed(() => dayjs(`${month.value}-01`).format('YYYY年MM月')) // 会计期间文本
 const currentMonthLabel = computed(() => dayjs(`${currentMonth.value}-01`).format('YYYY年MM月')) // 当前会计期间文本
 const isCurrentPeriod = computed(() => month.value === currentMonth.value) // 是否当前会计期间
-const overview = reactive<FmsClosingOverviewVO>({
+const overview = reactive<FmsClosingOverviewRespVO>({
   month: month.value,
   closed: false,
   voucherReviewRequired: false,
@@ -231,7 +231,7 @@ async function init() {
   }
   const [currentMonthValue, accountSet] = await Promise.all([
     fmsStore.loadCurrentMonth(),
-    FmsAccountSetApi.getAccountSet(accountSetId.value)
+    getAccountSet(accountSetId.value)
   ])
   currentMonth.value = currentMonthValue || dayjs().format('YYYY-MM')
   startMonth.value = dayjs(accountSet.startTime).format('YYYY-MM')
@@ -246,7 +246,7 @@ async function getOverview() {
   try {
     Object.assign(
       overview,
-      await FmsClosingPeriodApi.getClosingOverview({
+      await getClosingOverview({
         accountSetId: accountSetId.value,
         month: month.value
       })
@@ -270,7 +270,7 @@ async function closeToPeriod() {
   }
   submitting.value = true
   try {
-    await FmsClosingPeriodApi.closePeriod({
+    await closePeriod({
       accountSetId: accountSetId.value,
       month: month.value
     })
@@ -295,7 +295,7 @@ async function cancelToPeriod() {
   }
   submitting.value = true
   try {
-    await FmsClosingPeriodApi.cancelClosePeriod({
+    await cancelClosePeriod({
       accountSetId: accountSetId.value,
       month: month.value
     })
