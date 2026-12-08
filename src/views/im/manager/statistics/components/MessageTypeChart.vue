@@ -8,7 +8,8 @@
 <script lang="ts" setup>
 import * as echarts from 'echarts'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import * as StatisticsApi from '@/api/im/manager/statistics'
+import type { ImStatisticsManagerMessageTypeRespVO } from '@/api/im/manager/statistics'
+import { getMessageTypeDistribution } from '@/api/im/manager/statistics'
 
 defineOptions({ name: 'ImStatisticsMessageTypeChart' })
 
@@ -17,7 +18,7 @@ const loading = ref(false)
 let chart: echarts.ECharts | null = null
 
 /** 渲染饼图：type 在前端按字典翻译为名称给 echarts */
-const render = (data: StatisticsApi.ImStatisticsMessageTypeVO[]) => {
+const render = (data: ImStatisticsManagerMessageTypeRespVO[]) => {
   const items = data.map((d) => ({
     name: getDictLabel(DICT_TYPE.IM_CONTENT_TYPE, d.type) || `未知(${d.type})`,
     value: d.value
@@ -42,7 +43,7 @@ const render = (data: StatisticsApi.ImStatisticsMessageTypeVO[]) => {
 const loadData = async () => {
   loading.value = true
   try {
-    const data = await StatisticsApi.getMessageTypeDistribution()
+    const data = await getMessageTypeDistribution()
     render(data)
   } finally {
     loading.value = false

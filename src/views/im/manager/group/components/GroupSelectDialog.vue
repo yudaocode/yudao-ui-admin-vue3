@@ -120,7 +120,8 @@
 
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as ManagerGroupApi from '@/api/im/manager/group'
+import type { ImGroupManagerPageReqVO, ImGroupManagerRespVO } from '@/api/im/manager/group'
+import { getManagerGroup, getManagerGroupPage } from '@/api/im/manager/group'
 
 defineOptions({ name: 'GroupSelectDialog' })
 
@@ -135,35 +136,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: ManagerGroupApi.ImManagerGroupVO[]]
+  selected: [rows: ImGroupManagerRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<ManagerGroupApi.ImManagerGroupVO[]>([]) // 群列表
+const list = ref<ImGroupManagerRespVO[]>([]) // 群列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<ManagerGroupApi.ImManagerGroupVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<ImGroupManagerRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<ManagerGroupApi.ImManagerGroupVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<ImGroupManagerRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: ManagerGroupApi.ImManagerGroupVO[]) => {
+const handleSelectionChange = (rows: ImGroupManagerRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: ManagerGroupApi.ImManagerGroupVO) => {
+const handleRadioChange = (row: ImGroupManagerRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: ManagerGroupApi.ImManagerGroupVO) => {
+const handleRowClick = (row: ImGroupManagerRespVO) => {
   if (props.multiple) {
     return
   }
@@ -172,7 +173,7 @@ const handleRowClick = (row: ManagerGroupApi.ImManagerGroupVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: ManagerGroupApi.ImManagerGroupVO) => {
+const handleRowDblClick = (row: ImGroupManagerRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return
@@ -183,18 +184,18 @@ const handleRowDblClick = (row: ManagerGroupApi.ImManagerGroupVO) => {
 }
 
 // ==================== 群查询 ====================
-const queryParams = reactive({
+const queryParams = reactive<ImGroupManagerPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: undefined as string | undefined,
-  status: undefined as number | undefined
+  name: undefined,
+  status: undefined
 })
 
 /** 查询群列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ManagerGroupApi.getManagerGroupPage(queryParams)
+    const data = await getManagerGroupPage(queryParams)
     list.value = data.list
     total.value = data.total
     await nextTick()
@@ -230,7 +231,7 @@ const applyPreSelection = async () => {
   }
   // 已选群不在当前页可见范围 → 走详情接口补齐，让 currentRadioRow 至少有 id + 名字给 confirmSelect 用
   try {
-    const detail = await ManagerGroupApi.getManagerGroup(targetId)
+    const detail = await getManagerGroup(targetId)
     if (detail) {
       selectedRadioId.value = detail.id
       currentRadioRow.value = detail

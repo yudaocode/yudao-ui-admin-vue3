@@ -135,22 +135,26 @@
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as ManagerFriendRequestApi from '@/api/im/manager/friend/request'
+import type {
+  ImFriendRequestManagerPageReqVO,
+  ImFriendRequestManagerRespVO
+} from '@/api/im/manager/friend/request'
+import { getManagerFriendRequestPage } from '@/api/im/manager/friend/request'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
 
 defineOptions({ name: 'ImFriendRequest' })
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ManagerFriendRequestApi.ImManagerFriendRequestVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ImFriendRequestManagerRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ImFriendRequestManagerPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  fromUserId: undefined as number | undefined,
-  toUserId: undefined as number | undefined,
-  handleResult: undefined as number | undefined,
-  addSource: undefined as number | undefined,
-  createTime: [] as string[]
+  fromUserId: undefined,
+  toUserId: undefined,
+  handleResult: undefined,
+  addSource: undefined,
+  createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -158,7 +162,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ManagerFriendRequestApi.getManagerFriendRequestPage(queryParams)
+    const data = await getManagerFriendRequestPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

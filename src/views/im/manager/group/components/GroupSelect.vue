@@ -45,7 +45,8 @@
 </template>
 
 <script setup lang="ts">
-import * as ManagerGroupApi from '@/api/im/manager/group'
+import type { ImGroupManagerRespVO } from '@/api/im/manager/group'
+import { getManagerGroup } from '@/api/im/manager/group'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import GroupSelectDialog from './GroupSelectDialog.vue'
 
@@ -71,14 +72,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: ManagerGroupApi.ImManagerGroupVO | undefined]
+  change: [item: ImGroupManagerRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<ManagerGroupApi.ImManagerGroupVO | undefined>() // 当前选中的群对象
+const selectedItem = ref<ImGroupManagerRespVO | undefined>() // 当前选中的群对象
 
 /** 输入框显示文本：展示群名称 */
 const displayLabel = computed(() => {
@@ -105,7 +106,7 @@ const resolveItemById = async (id: number | undefined) => {
     return
   }
   try {
-    selectedItem.value = await ManagerGroupApi.getManagerGroup(id)
+    selectedItem.value = await getManagerGroup(id)
   } catch (e) {
     console.error('[GroupSelect] resolveItemById failed:', e)
   }
@@ -142,7 +143,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: ManagerGroupApi.ImManagerGroupVO[]) => {
+const handleSelected = (rows: ImGroupManagerRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

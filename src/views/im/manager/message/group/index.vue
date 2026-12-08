@@ -163,11 +163,15 @@ import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { IM_AT_ALL_NICKNAME, IM_AT_ALL_USER_ID } from '@/views/im/utils/constants'
 import { MESSAGE_GROUP_READ_ENABLED } from '@/views/im/utils/config'
-import * as ManagerGroupMessageApi from '@/api/im/manager/message/group'
+import type {
+  ImGroupMessageManagerPageReqVO,
+  ImGroupMessageManagerRespVO
+} from '@/api/im/manager/message/group'
+import { getManagerGroupMessagePage } from '@/api/im/manager/message/group'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import GroupSelect from '@/views/im/manager/group/components/GroupSelect.vue'
-import MessageContentPreview from '../MessageContentPreview.vue'
-import GroupMessageDetail from './GroupMessageDetail.vue'
+import { GroupSelect } from '@/views/im/manager/group/components'
+import { MessageContentPreview } from '../components'
+import GroupMessageDetail from './modules/detail.vue'
 
 defineOptions({ name: 'ImGroupMessage' })
 
@@ -175,15 +179,15 @@ const { currentRoute } = useRouter()
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ManagerGroupMessageApi.ImManagerGroupMessageVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ImGroupMessageManagerRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ImGroupMessageManagerPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  groupId: undefined as number | undefined,
-  senderId: undefined as number | undefined,
-  type: undefined as number | undefined,
-  content: undefined as string | undefined,
-  sendTime: [] as string[]
+  groupId: undefined,
+  senderId: undefined,
+  type: undefined,
+  content: undefined,
+  sendTime: []
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -191,7 +195,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ManagerGroupMessageApi.getManagerGroupMessagePage(queryParams)
+    const data = await getManagerGroupMessagePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -213,7 +217,7 @@ const resetQuery = () => {
 
 /** 打开详情弹窗 */
 const detailRef = ref<InstanceType<typeof GroupMessageDetail>>() // 详情弹窗 Ref
-const openDetail = (row: ManagerGroupMessageApi.ImManagerGroupMessageVO) => {
+const openDetail = (row: ImGroupMessageManagerRespVO) => {
   detailRef.value?.open(row)
 }
 

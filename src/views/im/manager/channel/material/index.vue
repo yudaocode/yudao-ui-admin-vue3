@@ -114,9 +114,16 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as MaterialApi from '@/api/im/manager/channel/material'
-import ChannelSelect from '../list/components/ChannelSelect.vue'
-import ChannelMaterialForm from './ChannelMaterialForm.vue'
+import type {
+  ImChannelMaterialPageReqVO,
+  ImChannelMaterialRespVO
+} from '@/api/im/manager/channel/material'
+import {
+  deleteManagerChannelMaterial,
+  getManagerChannelMaterialPage
+} from '@/api/im/manager/channel/material'
+import { ChannelSelect } from '../list/components'
+import ChannelMaterialForm from './modules/form.vue'
 
 defineOptions({ name: 'ImChannelMaterial' })
 
@@ -125,12 +132,12 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<MaterialApi.ImManagerChannelMaterialVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ImChannelMaterialRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ImChannelMaterialPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  channelId: undefined as number | undefined,
-  title: undefined as string | undefined
+  channelId: undefined,
+  title: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -138,7 +145,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MaterialApi.getManagerChannelMaterialPage(queryParams)
+    const data = await getManagerChannelMaterialPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -170,7 +177,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await MaterialApi.deleteManagerChannelMaterial(id)
+    await deleteManagerChannelMaterial(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

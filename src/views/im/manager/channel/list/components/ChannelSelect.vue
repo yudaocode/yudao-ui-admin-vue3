@@ -5,7 +5,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as ChannelApi from '@/api/im/manager/channel'
+import type { ImChannelRespVO } from '@/api/im/manager/channel'
+import { getSimpleChannelList } from '@/api/im/manager/channel'
 
 /** 频道下拉选择 **/
 defineOptions({ name: 'ImChannelSelect' })
@@ -20,10 +21,10 @@ const channelId = computed({
   set: (val: any) => emit('update:modelValue', val)
 })
 
-const channelList = ref<ChannelApi.ImManagerChannelVO[]>([])
+const channelList = ref<ImChannelRespVO[]>([])
 
 const getList = async () => {
-  channelList.value = await ChannelApi.getSimpleChannelList()
+  channelList.value = await getSimpleChannelList()
 }
 
 /** 初始化 */

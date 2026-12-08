@@ -143,9 +143,14 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as ManagerFacePackApi from '@/api/im/manager/face/pack'
-import FacePackForm from './FacePackForm.vue'
-import FacePackItemDrawer from './FacePackItemDrawer.vue'
+import type { ImFacePackPageReqVO, ImFacePackRespVO } from '@/api/im/manager/face/pack'
+import {
+  deleteManagerFacePack,
+  deleteManagerFacePackList,
+  getManagerFacePackPage
+} from '@/api/im/manager/face/pack'
+import FacePackForm from './modules/form.vue'
+import FacePackItemDrawer from './modules/item-drawer.vue'
 
 defineOptions({ name: 'ImManagerFacePack' })
 
@@ -154,13 +159,13 @@ const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
-const list = ref<ManagerFacePackApi.ImManagerFacePackVO[]>([])
-const queryParams = reactive({
+const list = ref<ImFacePackRespVO[]>([])
+const queryParams = reactive<ImFacePackPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: undefined as string | undefined,
-  status: undefined as number | undefined,
-  createTime: [] as string[]
+  name: undefined,
+  status: undefined,
+  createTime: []
 })
 const queryFormRef = ref()
 
@@ -168,7 +173,7 @@ const queryFormRef = ref()
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ManagerFacePackApi.getManagerFacePackPage(queryParams)
+    const data = await getManagerFacePackPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -196,7 +201,7 @@ const openForm = (type: string, id?: number) => {
 
 /** 打开表情包详情抽屉（管理包内表情图） */
 const itemDrawerRef = ref()
-const openItemDrawer = (pack: ManagerFacePackApi.ImManagerFacePackVO) => {
+const openItemDrawer = (pack: ImFacePackRespVO) => {
   itemDrawerRef.value.open(pack)
 }
 
@@ -207,14 +212,14 @@ const handleDelete = async (id: number) => {
   } catch {
     return
   }
-  await ManagerFacePackApi.deleteManagerFacePack(id)
+  await deleteManagerFacePack(id)
   message.success(t('common.delSuccess'))
   await getList()
 }
 
 /** 表格选中变化 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: ManagerFacePackApi.ImManagerFacePackVO[]) => {
+const handleRowCheckboxChange = (rows: ImFacePackRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
@@ -225,7 +230,7 @@ const handleDeleteBatch = async () => {
   } catch {
     return
   }
-  await ManagerFacePackApi.deleteManagerFacePackList(checkedIds.value)
+  await deleteManagerFacePackList(checkedIds.value)
   checkedIds.value = []
   message.success(t('common.delSuccess'))
   await getList()

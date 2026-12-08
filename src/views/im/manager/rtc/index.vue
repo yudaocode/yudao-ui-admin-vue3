@@ -177,25 +177,26 @@
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as ManagerRtcCallApi from '@/api/im/manager/rtc'
+import type { ImRtcCallManagerPageReqVO, ImRtcCallManagerRespVO } from '@/api/im/manager/rtc'
+import { getManagerRtcCallPage } from '@/api/im/manager/rtc'
 import { resolveCallDuration } from '@/views/im/utils/time'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import RtcCallDetail from './RtcCallDetail.vue'
+import RtcCallDetail from './modules/detail.vue'
 
 defineOptions({ name: 'ImRtcCall' })
 
 const loading = ref(true)
 const total = ref(0)
-const list = ref<ManagerRtcCallApi.ImManagerRtcCallVO[]>([])
-const queryParams = reactive({
+const list = ref<ImRtcCallManagerRespVO[]>([])
+const queryParams = reactive<ImRtcCallManagerPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  inviterUserId: undefined as number | undefined,
-  conversationType: undefined as number | undefined,
-  mediaType: undefined as number | undefined,
-  status: undefined as number | undefined,
-  endReason: undefined as number | undefined,
-  startTime: [] as string[]
+  inviterUserId: undefined,
+  conversationType: undefined,
+  mediaType: undefined,
+  status: undefined,
+  endReason: undefined,
+  startTime: []
 })
 const queryFormRef = ref()
 
@@ -203,7 +204,7 @@ const queryFormRef = ref()
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ManagerRtcCallApi.getManagerRtcCallPage(queryParams)
+    const data = await getManagerRtcCallPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -225,7 +226,7 @@ const resetQuery = () => {
 
 /** 打开详情弹窗 */
 const detailRef = ref<InstanceType<typeof RtcCallDetail>>()
-const openDetail = (row: ManagerRtcCallApi.ImManagerRtcCallVO) => {
+const openDetail = (row: ImRtcCallManagerRespVO) => {
   detailRef.value?.open(row)
 }
 

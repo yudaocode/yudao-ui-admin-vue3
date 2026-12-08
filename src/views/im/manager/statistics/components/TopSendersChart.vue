@@ -7,7 +7,8 @@
 
 <script lang="ts" setup>
 import * as echarts from 'echarts'
-import * as StatisticsApi from '@/api/im/manager/statistics'
+import type { ImStatisticsManagerTopSenderRespVO } from '@/api/im/manager/statistics'
+import { getTopSenders } from '@/api/im/manager/statistics'
 
 defineOptions({ name: 'ImStatisticsTopSendersChart' })
 
@@ -16,7 +17,7 @@ const loading = ref(false)
 let chart: echarts.ECharts | null = null
 
 /** 渲染横向条形图（从下到上排名） */
-const render = (data: StatisticsApi.ImStatisticsTopSenderVO[]) => {
+const render = (data: ImStatisticsManagerTopSenderRespVO[]) => {
   const sorted = [...data].sort((a, b) => a.messageCount - b.messageCount)
   chart?.setOption({
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
@@ -42,7 +43,7 @@ const render = (data: StatisticsApi.ImStatisticsTopSenderVO[]) => {
 const loadData = async () => {
   loading.value = true
   try {
-    const data = await StatisticsApi.getTopSenders()
+    const data = await getTopSenders()
     render(data)
   } finally {
     loading.value = false

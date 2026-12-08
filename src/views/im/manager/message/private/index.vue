@@ -150,10 +150,14 @@ import { parseId } from '@/utils/id'
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { MESSAGE_PRIVATE_READ_ENABLED } from '@/views/im/utils/config'
-import * as ManagerPrivateMessageApi from '@/api/im/manager/message/private'
+import type {
+  ImPrivateMessageManagerPageReqVO,
+  ImPrivateMessageManagerRespVO
+} from '@/api/im/manager/message/private'
+import { getManagerPrivateMessagePage } from '@/api/im/manager/message/private'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import MessageContentPreview from '../MessageContentPreview.vue'
-import PrivateMessageDetail from './PrivateMessageDetail.vue'
+import { MessageContentPreview } from '../components'
+import PrivateMessageDetail from './modules/detail.vue'
 
 defineOptions({ name: 'ImPrivateMessage' })
 
@@ -161,15 +165,15 @@ const { currentRoute } = useRouter()
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ManagerPrivateMessageApi.ImManagerPrivateMessageVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ImPrivateMessageManagerRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ImPrivateMessageManagerPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  senderId: undefined as number | undefined,
-  receiverId: undefined as number | undefined,
-  type: undefined as number | undefined,
-  content: undefined as string | undefined,
-  sendTime: [] as string[]
+  senderId: undefined,
+  receiverId: undefined,
+  type: undefined,
+  content: undefined,
+  sendTime: []
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -177,7 +181,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ManagerPrivateMessageApi.getManagerPrivateMessagePage(queryParams)
+    const data = await getManagerPrivateMessagePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -199,7 +203,7 @@ const resetQuery = () => {
 
 /** 打开详情弹窗 */
 const detailRef = ref<InstanceType<typeof PrivateMessageDetail>>() // 详情弹窗 Ref
-const openDetail = (row: ManagerPrivateMessageApi.ImManagerPrivateMessageVO) => {
+const openDetail = (row: ImPrivateMessageManagerRespVO) => {
   detailRef.value?.open(row)
 }
 

@@ -5,7 +5,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as MaterialApi from '@/api/im/manager/channel/material'
+import type { ImChannelMaterialRespVO } from '@/api/im/manager/channel/material'
+import { getSimpleManagerChannelMaterialList } from '@/api/im/manager/channel/material'
 
 /** 素材下拉选择；按 channelId 联动 */
 defineOptions({ name: 'ImMaterialSelect' })
@@ -21,14 +22,14 @@ const materialId = computed({
   set: (val: any) => emit('update:modelValue', val)
 })
 
-const materialList = ref<MaterialApi.ImManagerChannelMaterialVO[]>([])
+const materialList = ref<ImChannelMaterialRespVO[]>([])
 
 /** 切换频道时拉取该频道下的素材 */
 watch(
   () => props.channelId,
   async (id) => {
     emit('update:modelValue', undefined)
-    materialList.value = id ? await MaterialApi.getSimpleManagerChannelMaterialList(id) : []
+    materialList.value = id ? await getSimpleManagerChannelMaterialList(id) : []
   },
   { immediate: true }
 )

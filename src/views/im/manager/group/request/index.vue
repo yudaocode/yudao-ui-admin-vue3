@@ -160,24 +160,28 @@
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as ManagerGroupRequestApi from '@/api/im/manager/group/request'
+import type {
+  ImGroupRequestManagerPageReqVO,
+  ImGroupRequestManagerRespVO
+} from '@/api/im/manager/group/request'
+import { getManagerGroupRequestPage } from '@/api/im/manager/group/request'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import GroupSelect from '@/views/im/manager/group/components/GroupSelect.vue'
+import { GroupSelect } from '@/views/im/manager/group/components'
 
 defineOptions({ name: 'ImGroupRequest' })
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ManagerGroupRequestApi.ImManagerGroupRequestVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ImGroupRequestManagerRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ImGroupRequestManagerPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  groupId: undefined as number | undefined,
-  userId: undefined as number | undefined,
-  inviterUserId: undefined as number | undefined,
-  handleResult: undefined as number | undefined,
-  addSource: undefined as number | undefined,
-  createTime: [] as string[]
+  groupId: undefined,
+  userId: undefined,
+  inviterUserId: undefined,
+  handleResult: undefined,
+  addSource: undefined,
+  createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -185,7 +189,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ManagerGroupRequestApi.getManagerGroupRequestPage(queryParams)
+    const data = await getManagerGroupRequestPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

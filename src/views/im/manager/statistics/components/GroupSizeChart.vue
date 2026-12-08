@@ -7,7 +7,8 @@
 
 <script lang="ts" setup>
 import * as echarts from 'echarts'
-import * as StatisticsApi from '@/api/im/manager/statistics'
+import type { ImStatisticsManagerGroupSizeRespVO } from '@/api/im/manager/statistics'
+import { getGroupSizeDistribution } from '@/api/im/manager/statistics'
 
 defineOptions({ name: 'ImStatisticsGroupSizeChart' })
 
@@ -16,7 +17,7 @@ const loading = ref(false)
 let chart: echarts.ECharts | null = null
 
 /** 渲染柱状图 */
-const render = (data: StatisticsApi.ImStatisticsGroupSizeVO[]) => {
+const render = (data: ImStatisticsManagerGroupSizeRespVO[]) => {
   chart?.setOption({
     tooltip: { trigger: 'axis' },
     grid: { left: '3%', right: '4%', bottom: '3%', top: 30, containLabel: true },
@@ -37,7 +38,7 @@ const render = (data: StatisticsApi.ImStatisticsGroupSizeVO[]) => {
 const loadData = async () => {
   loading.value = true
   try {
-    const data = await StatisticsApi.getGroupSizeDistribution()
+    const data = await getGroupSizeDistribution()
     render(data)
   } finally {
     loading.value = false

@@ -124,8 +124,16 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as ManagerSensitiveWordApi from '@/api/im/manager/sensitiveword'
-import SensitiveWordForm from './SensitiveWordForm.vue'
+import type {
+  ImSensitiveWordPageReqVO,
+  ImSensitiveWordRespVO
+} from '@/api/im/manager/sensitive-word'
+import {
+  deleteManagerSensitiveWord,
+  deleteManagerSensitiveWordList,
+  getManagerSensitiveWordPage
+} from '@/api/im/manager/sensitive-word'
+import SensitiveWordForm from './modules/form.vue'
 
 defineOptions({ name: 'ImSensitiveWord' })
 
@@ -134,13 +142,13 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ManagerSensitiveWordApi.ImManagerSensitiveWordVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ImSensitiveWordRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ImSensitiveWordPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  word: undefined as string | undefined,
-  status: undefined as number | undefined,
-  createTime: [] as string[]
+  word: undefined,
+  status: undefined,
+  createTime: []
 })
 const queryFormRef = ref() // 搜索的表单 Ref
 
@@ -148,7 +156,7 @@ const queryFormRef = ref() // 搜索的表单 Ref
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ManagerSensitiveWordApi.getManagerSensitiveWordPage(queryParams)
+    const data = await getManagerSensitiveWordPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -183,7 +191,7 @@ const handleDelete = async (id: number) => {
     return
   }
   // 发起删除
-  await ManagerSensitiveWordApi.deleteManagerSensitiveWord(id)
+  await deleteManagerSensitiveWord(id)
   message.success(t('common.delSuccess'))
   // 刷新列表
   await getList()
@@ -192,8 +200,8 @@ const handleDelete = async (id: number) => {
 const checkedIds = ref<number[]>([]) // 当前勾选的编号集合
 
 /** 表格选中变化 */
-const handleRowCheckboxChange = (rows: ManagerSensitiveWordApi.ImManagerSensitiveWordVO[]) => {
-  checkedIds.value = rows.map((row) => row.id!)
+const handleRowCheckboxChange = (rows: ImSensitiveWordRespVO[]) => {
+  checkedIds.value = rows.map((row) => row.id)
 }
 
 /** 批量删除按钮操作 */
@@ -205,7 +213,7 @@ const handleDeleteBatch = async () => {
     return
   }
   // 发起批量删除
-  await ManagerSensitiveWordApi.deleteManagerSensitiveWordList(checkedIds.value)
+  await deleteManagerSensitiveWordList(checkedIds.value)
   checkedIds.value = []
   message.success(t('common.delSuccess'))
   // 刷新列表

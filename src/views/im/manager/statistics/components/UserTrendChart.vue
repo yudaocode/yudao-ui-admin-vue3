@@ -16,7 +16,7 @@
 
 <script lang="ts" setup>
 import * as echarts from 'echarts'
-import * as StatisticsApi from '@/api/im/manager/statistics'
+import { getUserTrend } from '@/api/im/manager/statistics'
 
 defineOptions({ name: 'ImStatisticsUserTrendChart' })
 
@@ -61,7 +61,7 @@ const buildOption = (dates: string[], reg: number[], act: number[]): echarts.ECh
 const loadData = async () => {
   loading.value = true
   try {
-    const data = await StatisticsApi.getUserTrend(days.value)
+    const data = await getUserTrend(days.value)
     chart?.setOption(buildOption(data.dates, data.series.register || [], data.series.active || []))
   } finally {
     loading.value = false

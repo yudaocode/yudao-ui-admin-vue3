@@ -141,7 +141,8 @@
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
-import * as ManagerFriendApi from '@/api/im/manager/friend'
+import type { ImFriendManagerPageReqVO, ImFriendManagerRespVO } from '@/api/im/manager/friend'
+import { getManagerFriendPage } from '@/api/im/manager/friend'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
 
 defineOptions({ name: 'ImFriend' })
@@ -150,15 +151,15 @@ const { push } = useRouter()
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ManagerFriendApi.ImManagerFriendVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ImFriendManagerRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ImFriendManagerPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  userId: undefined as number | undefined,
-  friendUserId: undefined as number | undefined,
-  status: undefined as number | undefined,
-  silent: undefined as boolean | undefined,
-  addTime: [] as string[]
+  userId: undefined,
+  friendUserId: undefined,
+  status: undefined,
+  silent: undefined,
+  addTime: []
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -166,7 +167,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ManagerFriendApi.getManagerFriendPage(queryParams)
+    const data = await getManagerFriendPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -187,7 +188,7 @@ const resetQuery = () => {
 }
 
 /** 跳转到私聊消息页面，查看该好友关系的对话 */
-const goConversation = (row: ManagerFriendApi.ImManagerFriendVO) => {
+const goConversation = (row: ImFriendManagerRespVO) => {
   push({
     name: 'ImPrivateMessage',
     query: { senderId: row.userId, receiverId: row.friendUserId }

@@ -35,7 +35,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as StatisticsApi from '@/api/im/manager/statistics'
+import type { ImStatisticsManagerOverviewRespVO } from '@/api/im/manager/statistics'
+import { getStatisticsOverview } from '@/api/im/manager/statistics'
 import OverviewCards from './components/OverviewCards.vue'
 import MessageTrendChart from './components/MessageTrendChart.vue'
 import UserTrendChart from './components/UserTrendChart.vue'
@@ -46,13 +47,13 @@ import TopSendersChart from './components/TopSendersChart.vue'
 defineOptions({ name: 'ImStatistics' })
 
 // 父页只拉概览数据；趋势 / 分布组件各自独立拉取，互不阻塞
-const overview = ref<StatisticsApi.ImStatisticsOverviewVO>()
+const overview = ref<ImStatisticsManagerOverviewRespVO>()
 const overviewLoading = ref(false)
 
 onMounted(async () => {
   overviewLoading.value = true
   try {
-    overview.value = await StatisticsApi.getStatisticsOverview()
+    overview.value = await getStatisticsOverview()
   } finally {
     overviewLoading.value = false
   }

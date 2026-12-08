@@ -35,17 +35,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImStatisticsOverviewVO } from '@/api/im/manager/statistics'
+import type { ImStatisticsManagerOverviewRespVO } from '@/api/im/manager/statistics'
 
 defineOptions({ name: 'ImStatisticsOverviewCards' })
 
 const props = withDefaults(
-  defineProps<{ overview?: ImStatisticsOverviewVO; loading?: boolean }>(),
+  defineProps<{ overview?: ImStatisticsManagerOverviewRespVO; loading?: boolean }>(),
   { loading: false }
 )
 
 // 概览数据兜底，避免 loading 阶段 overview 未就绪时取值报错
-const o = computed(() => props.overview ?? ({} as ImStatisticsOverviewVO))
+const o = computed(() => props.overview ?? ({} as ImStatisticsManagerOverviewRespVO))
 
 const calcRatio = (today: number, yesterday: number): { label: string; cls: string } => {
   if (!yesterday) return { label: '无昨日数据', cls: 'text-gray-400' }

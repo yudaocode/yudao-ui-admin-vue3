@@ -293,7 +293,7 @@ export type FriendRequestDO = FriendRequest
 export type GroupRequestDO = import('@/api/im/group/request').ImGroupRequestRespVO
 
 /** 频道 IndexedDB 存储结构 */
-export type ChannelDO = import('@/api/im/manager/channel').ImManagerChannelVO
+export type ChannelDO = import('@/api/im/manager/channel').ImChannelRespVO
 
 // ==================== 用户名片 ====================
 

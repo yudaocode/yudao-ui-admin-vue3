@@ -43,7 +43,7 @@ import {
 import { readPrivateMessages as apiReadPrivateMessages } from '@/api/im/message/private'
 import { readGroupMessages as apiReadGroupMessages } from '@/api/im/message/group'
 import { readChannelMessages as apiReadChannelMessages } from '@/api/im/message/channel'
-import type { ImChannelMessageRespVO } from '@/api/im/message/channel'
+import type { ImChannelMessagePullRespVO } from '@/api/im/message/channel'
 import { buildChannelConversationStub } from '../../utils/channel'
 import { getDb } from '../../utils/db'
 import type {
@@ -192,7 +192,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
           conversationType: typeof ImConversationType.GROUP
           payload: ImGroupMessageNotification
         }
-      | { conversationType: typeof ImConversationType.CHANNEL; payload: ImChannelMessageRespVO }
+      | { conversationType: typeof ImConversationType.CHANNEL; payload: ImChannelMessagePullRespVO }
     > // 初始化加载期内，先把普通消息丢进缓冲区，pull 完成后再一次性回放
   }),
 
@@ -325,7 +325,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
           this.dispatchGroupFrame(payload as ImGroupMessageNotification)
           break
         case ImConversationType.CHANNEL:
-          this.dispatchChannelFrame(payload as ImChannelMessageRespVO)
+          this.dispatchChannelFrame(payload as ImChannelMessagePullRespVO)
           break
         case ImConversationType.NONE:
           this.dispatchNoConversationFrame(payload as ImNoConversationNotification)
@@ -361,7 +361,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
     /**
      * 频道帧分发：按 payload.type 分到 READ（多端已读同步）或普通素材推送
      */
-    dispatchChannelFrame(websocketMessage: ImChannelMessageRespVO) {
+    dispatchChannelFrame(websocketMessage: ImChannelMessagePullRespVO) {
       if (websocketMessage.type === ImContentType.READ) {
         this.handleChannelRead(websocketMessage)
         return
@@ -370,7 +370,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
     },
 
     /** 频道 READ：自己其它终端在某频道里标为已读，本端同步清零该频道未读 */
-    handleChannelRead(websocketMessage: ImChannelMessageRespVO) {
+    handleChannelRead(websocketMessage: ImChannelMessagePullRespVO) {
       void useConversationStore()
         .applyConversationReadList([
           {
@@ -387,7 +387,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
      * 频道消息实时入会话；频道消息单向 + 无状态机，直接 insertMessage 即可
      * pull 与 WS 拿到同一条 id 时，messageStore.insertMessage 内部按 id 去重，不会重复
      */
-    handleChannelMessage(websocketMessage: ImChannelMessageRespVO): Promise<void> {
+    handleChannelMessage(websocketMessage: ImChannelMessagePullRespVO): Promise<void> {
       const conversationStore = useConversationStore()
       const messageStore = useMessageStore()
       // 离线加载期间先缓冲，等 pull 完成后再统一回放，避免重复或顺序错乱

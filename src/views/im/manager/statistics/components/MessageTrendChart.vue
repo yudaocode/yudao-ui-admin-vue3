@@ -16,7 +16,7 @@
 
 <script lang="ts" setup>
 import * as echarts from 'echarts'
-import * as StatisticsApi from '@/api/im/manager/statistics'
+import { getMessageTrend } from '@/api/im/manager/statistics'
 
 defineOptions({ name: 'ImStatisticsMessageTrendChart' })
 
@@ -86,7 +86,7 @@ const buildOption = (
 const loadData = async () => {
   loading.value = true
   try {
-    const data = await StatisticsApi.getMessageTrend(days.value)
+    const data = await getMessageTrend(days.value)
     chart?.setOption(buildOption(data.dates, data.series.private || [], data.series.group || []))
   } finally {
     loading.value = false

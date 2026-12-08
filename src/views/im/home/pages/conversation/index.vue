@@ -103,8 +103,8 @@ import { filterConversationsByKeyword, getConversationKey } from '../../../utils
 import { getGroupDisplayName } from '../../../utils/user'
 import type { Conversation } from '../../types'
 import ResizableAside from '../../components/ResizableAside.vue'
-import ConversationItem from './components/conversation/ConversationItem.vue'
-import MessagePanel from './components/message/MessagePanel.vue'
+import ConversationItem from './modules/conversation/conversation-item.vue'
+import MessagePanel from './modules/message/message-panel.vue'
 import FriendAddDialog from '../../components/friend/FriendAddDialog.vue'
 import GroupCreateDialog from '../../components/group/GroupCreateDialog.vue'
 

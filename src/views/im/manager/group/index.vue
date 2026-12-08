@@ -179,10 +179,15 @@
 import { DICT_TYPE, getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { CommonStatusEnum } from '@/utils/constants'
-import * as ManagerGroupApi from '@/api/im/manager/group'
+import type { ImGroupManagerPageReqVO, ImGroupManagerRespVO } from '@/api/im/manager/group'
+import {
+  dissolveManagerGroup,
+  getManagerGroupPage,
+  unbanManagerGroup
+} from '@/api/im/manager/group'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import GroupDetail from './GroupDetail.vue'
-import GroupBanForm from './GroupBanForm.vue'
+import GroupDetail from './modules/detail.vue'
+import GroupBanForm from './modules/ban-form.vue'
 
 defineOptions({ name: 'ImGroup' })
 
@@ -191,15 +196,15 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ManagerGroupApi.ImManagerGroupVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ImGroupManagerRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ImGroupManagerPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: undefined as string | undefined,
-  ownerUserId: undefined as number | undefined,
-  status: undefined as number | undefined,
-  banned: undefined as boolean | undefined,
-  createTime: [] as string[]
+  name: undefined,
+  ownerUserId: undefined,
+  status: undefined,
+  banned: undefined,
+  createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -207,7 +212,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ManagerGroupApi.getManagerGroupPage(queryParams)
+    const data = await getManagerGroupPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -229,23 +234,23 @@ const resetQuery = () => {
 
 /** 打开群详情 */
 const detailRef = ref()
-const openDetail = (row: ManagerGroupApi.ImManagerGroupVO) => {
+const openDetail = (row: ImGroupManagerRespVO) => {
   detailRef.value.open(row)
 }
 
 /** 打开封禁弹窗 */
 const banFormRef = ref()
-const openBanDialog = (row: ManagerGroupApi.ImManagerGroupVO) => {
+const openBanDialog = (row: ImGroupManagerRespVO) => {
   banFormRef.value.open(row)
 }
 
 /** 解封按钮操作 */
-const handleUnban = async (row: ManagerGroupApi.ImManagerGroupVO) => {
+const handleUnban = async (row: ImGroupManagerRespVO) => {
   try {
     // 解封的二次确认
     await message.confirm(`确认解封群「${row.name}」吗？`)
     // 发起解封
-    await ManagerGroupApi.unbanManagerGroup(row.id)
+    await unbanManagerGroup(row.id)
     message.success('解封成功')
     // 刷新列表
     await getList()
@@ -253,12 +258,12 @@ const handleUnban = async (row: ManagerGroupApi.ImManagerGroupVO) => {
 }
 
 /** 解散按钮操作 */
-const handleDissolve = async (row: ManagerGroupApi.ImManagerGroupVO) => {
+const handleDissolve = async (row: ImGroupManagerRespVO) => {
   try {
     // 解散的二次确认
     await message.confirm(`确认解散群「${row.name}」吗？`)
     // 发起解散
-    await ManagerGroupApi.dissolveManagerGroup(row.id)
+    await dissolveManagerGroup(row.id)
     message.success('解散成功')
     // 刷新列表
     await getList()
@@ -266,7 +271,7 @@ const handleDissolve = async (row: ManagerGroupApi.ImManagerGroupVO) => {
 }
 
 /** 跳转到群聊消息页面，查看该群的对话 */
-const goConversation = (row: ManagerGroupApi.ImManagerGroupVO) => {
+const goConversation = (row: ImGroupManagerRespVO) => {
   push({
     name: 'ImGroupMessage',
     query: { groupId: row.id }

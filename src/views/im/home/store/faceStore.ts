@@ -1,14 +1,17 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref } from 'vue'
 
-import { getFacePackList as apiGetFacePackList, type ImFacePackUserVO } from '@/api/im/face/pack'
+import {
+  getFacePackList as apiGetFacePackList,
+  type ImFacePackUserRespVO
+} from '@/api/im/face/pack'
 import {
   getFaceUserItemList as apiGetFaceUserItemList,
   createFaceUserItem as apiCreateFaceUserItem,
   deleteFaceUserItem as apiDeleteFaceUserItem,
-  type ImFaceUserItemVO,
+  type ImFaceUserItemRespVO,
   type ImFaceUserItemSaveReqVO
-} from '@/api/im/face/useritem'
+} from '@/api/im/face/user-item'
 import {
   ResourceRequestMode,
   runResourceRequest,
@@ -24,9 +27,9 @@ import {
  */
 export const useFaceStore = defineStore('imFace', () => {
   /** 系统表情包列表（含每个包的 items）；运营管理后台维护 */
-  const facePacks = ref<ImFacePackUserVO[]>([])
+  const facePacks = ref<ImFacePackUserRespVO[]>([])
   /** 个人表情包列表（用户长按「添加到表情」/ 上传产生） */
-  const faceUserItems = ref<ImFaceUserItemVO[]>([])
+  const faceUserItems = ref<ImFaceUserItemRespVO[]>([])
 
   /** 按需拉取系统表情包（已拉过则直接复用 cached promise） */
   async function ensureFacePackList(): Promise<void> {

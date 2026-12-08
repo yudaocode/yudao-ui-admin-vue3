@@ -114,7 +114,14 @@
 
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as ManagerFaceUserItemApi from '@/api/im/manager/face/userItem'
+import type {
+  ImFaceUserItemManagerPageReqVO,
+  ImFaceUserItemManagerRespVO
+} from '@/api/im/manager/face/user-item'
+import {
+  deleteManagerFaceUserItem,
+  getManagerFaceUserItemPage
+} from '@/api/im/manager/face/user-item'
 
 defineOptions({ name: 'ImManagerFaceUserItem' })
 
@@ -123,13 +130,13 @@ const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
-const list = ref<ManagerFaceUserItemApi.ImManagerFaceUserItemVO[]>([])
-const queryParams = reactive({
+const list = ref<ImFaceUserItemManagerRespVO[]>([])
+const queryParams = reactive<ImFaceUserItemManagerPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  userId: undefined as number | undefined,
-  name: undefined as string | undefined,
-  createTime: [] as string[]
+  userId: undefined,
+  name: undefined,
+  createTime: []
 })
 const queryFormRef = ref()
 
@@ -137,7 +144,7 @@ const queryFormRef = ref()
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ManagerFaceUserItemApi.getManagerFaceUserItemPage(queryParams)
+    const data = await getManagerFaceUserItemPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -162,7 +169,7 @@ const handleDelete = async (id: number) => {
   } catch {
     return
   }
-  await ManagerFaceUserItemApi.deleteManagerFaceUserItem(id)
+  await deleteManagerFaceUserItem(id)
   message.success(t('common.delSuccess'))
   await getList()
 }

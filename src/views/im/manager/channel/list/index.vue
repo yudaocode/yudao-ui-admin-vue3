@@ -119,8 +119,9 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as ChannelApi from '@/api/im/manager/channel'
-import ChannelForm from './ChannelForm.vue'
+import type { ImChannelPageReqVO, ImChannelRespVO } from '@/api/im/manager/channel'
+import { deleteManagerChannel, getManagerChannelPage } from '@/api/im/manager/channel'
+import ChannelForm from './modules/form.vue'
 
 defineOptions({ name: 'ImChannel' })
 
@@ -129,13 +130,13 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ChannelApi.ImManagerChannelVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ImChannelRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ImChannelPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  code: undefined as string | undefined,
-  name: undefined as string | undefined,
-  status: undefined as number | undefined
+  code: undefined,
+  name: undefined,
+  status: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -143,7 +144,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ChannelApi.getManagerChannelPage(queryParams)
+    const data = await getManagerChannelPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -175,7 +176,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ChannelApi.deleteManagerChannel(id)
+    await deleteManagerChannel(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

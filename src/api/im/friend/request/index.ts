@@ -1,25 +1,24 @@
 import request from '@/config/axios'
 
-// IM 好友申请 Response VO
+/** IM 好友申请 Response VO */
 export interface ImFriendRequestRespVO {
   id: number // 申请编号
   fromUserId: number // 发起方用户编号
   toUserId: number // 接收方用户编号
-  handleResult: number // 处理结果；0=未处理；1=同意；2=拒绝
+  handleResult: number // 处理结果，参见 ImFriendRequestHandleResultEnum 枚举
   applyContent?: string // 申请理由
   handleContent?: string // 处理理由（接收方拒绝时可选填）
-  addSource?: number // 添加来源；参见 ImFriendAddSourceEnum
+  addSource?: number // 添加来源，参见 ImFriendAddSourceEnum 枚举
   handleTime?: string // 处理时间
   createTime: string // 申请创建时间
-  updateTime?: number // 最近更新时间（毫秒时间戳，增量拉取游标用）
-  // 聚合字段（自 AdminUser）
-  fromNickname?: string // 发起方昵称
-  fromAvatar?: string // 发起方头像
-  toNickname?: string // 接收方昵称
-  toAvatar?: string // 接收方头像
+  updateTime?: number // 最近更新时间（增量拉取游标用）
+  fromNickname?: string // 发起方昵称（实时聚合自 AdminUser）
+  fromAvatar?: string // 发起方头像（实时聚合自 AdminUser）
+  toNickname?: string // 接收方昵称（实时聚合自 AdminUser）
+  toAvatar?: string // 接收方头像（实时聚合自 AdminUser）
 }
 
-// IM 好友申请发起 Request VO
+/** IM 好友申请发起 Request VO */
 export interface ImFriendRequestApplyReqVO {
   toUserId: number // 接收方用户编号
   applyContent?: string // 申请理由
@@ -27,17 +26,17 @@ export interface ImFriendRequestApplyReqVO {
   addSource?: number // 添加来源
 }
 
-// 发起好友申请
+/** 发起好友申请 */
 export const applyFriendRequest = (data: ImFriendRequestApplyReqVO) => {
   return request.post<number | null>({ url: '/im/friend-request/apply', data })
 }
 
-// 同意好友申请
+/** 同意好友申请 */
 export const agreeFriendRequest = (id: number | string) => {
   return request.put<boolean>({ url: '/im/friend-request/agree', params: { id } })
 }
 
-// 拒绝好友申请
+/** 拒绝好友申请 */
 export const refuseFriendRequest = (id: number | string, handleContent?: string) => {
   return request.put<boolean>({
     url: '/im/friend-request/refuse',
@@ -45,7 +44,7 @@ export const refuseFriendRequest = (id: number | string, handleContent?: string)
   })
 }
 
-// 查询「我相关」的好友申请列表（游标分页：传 maxId 加载更多）
+/** 查询「我相关」的好友申请列表（游标分页：传 maxId 加载更多） */
 export const getMyFriendRequestList = (limit: number, maxId?: number) => {
   const params: Record<string, number> = { limit }
   if (maxId != null) {
@@ -57,7 +56,7 @@ export const getMyFriendRequestList = (limit: number, maxId?: number) => {
   })
 }
 
-// 增量拉取「我相关」的好友申请变更（重连 / 离线补偿）
+/** 增量拉取「我相关」的好友申请变更（重连 / 离线补偿） */
 export const pullMyFriendRequestList = (params: {
   lastUpdateTime?: number
   lastId?: number
@@ -66,7 +65,7 @@ export const pullMyFriendRequestList = (params: {
   return request.get<ImFriendRequestRespVO[]>({ url: '/im/friend-request/pull', params })
 }
 
-// 按 id 单查「我相关」的申请记录（带越权过滤；WebSocket 通知到达后用）
+/** 按 id 单查「我相关」的申请记录（带越权过滤；WebSocket 通知到达后用） */
 export const getMyFriendRequest = (id: number) => {
   return request.get<ImFriendRequestRespVO | null>({
     url: '/im/friend-request/get',
