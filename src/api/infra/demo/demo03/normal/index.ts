@@ -15,8 +15,8 @@ export interface Demo03StudentNormalSaveReqVO {
   sex: number // 性别
   birthday: string | number // 出生日期
   description: string // 简介
-  demo03courses?: Demo03Course[] // 学生课程列表（提交键名沿用现有写法）
-  demo03grade?: Demo03Grade // 学生班级（提交键名沿用现有写法）
+  demo03Courses?: Demo03Course[] // 学生课程列表
+  demo03Grade?: Demo03Grade // 学生班级
 }
 
 /** 学生 Response VO */
@@ -87,16 +87,12 @@ export const exportDemo03Student = async (params: Demo03StudentNormalPageReqVO) 
   return await request.download<Blob>({ url: `/infra/demo03-student-normal/export-excel`, params })
 }
 
-// ==================== 子表（学生课程） ====================
-
 /** 获得学生课程列表 */
 export const getDemo03CourseListByStudentId = async (studentId: number) => {
   return await request.get<Demo03Course[]>({
     url: `/infra/demo03-student-normal/demo03-course/list-by-student-id?studentId=` + studentId
   })
 }
-
-// ==================== 子表（学生班级） ====================
 
 /** 获得学生班级 */
 export const getDemo03GradeByStudentId = async (studentId: number) => {

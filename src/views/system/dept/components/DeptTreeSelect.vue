@@ -7,31 +7,8 @@
   Events:
     node-click(deptId: number | undefined) — 点击节点后触发，取消选中时传 undefined
   Expose:
-    reset() — 清空选中状态（供外部重置按钮调用）
+    reset() — 清空选中状态
 -->
-<template>
-  <div class="h-full">
-    <el-input v-model="filterText" class="p-[15px]" clearable :placeholder="filterPlaceholder">
-      <template #prefix>
-        <Icon icon="ep:search" />
-      </template>
-    </el-input>
-    <el-scrollbar class="!h-[calc(100%-32px-30px)]">
-      <el-tree
-        ref="treeRef"
-        :data="deptList"
-        :expand-on-click-node="false"
-        :filter-node-method="filterNode"
-        :props="defaultProps"
-        default-expand-all
-        highlight-current
-        node-key="id"
-        @node-click="handleNodeClick"
-      />
-    </el-scrollbar>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ElTree } from 'element-plus'
 import * as DeptApi from '@/api/system/dept'
@@ -88,7 +65,7 @@ const handleNodeClick = (row: { [key: string]: any }) => {
   }
 }
 
-/** 清空选中状态（供外部重置按钮调用） */
+/** 清空选中状态 */
 const reset = () => {
   currentNodeId = null
   filterText.value = ''
@@ -106,3 +83,26 @@ onMounted(async () => {
   await loadTree()
 })
 </script>
+
+<template>
+  <div class="h-full">
+    <el-input v-model="filterText" class="p-[15px]" clearable :placeholder="filterPlaceholder">
+      <template #prefix>
+        <Icon icon="ep:search" />
+      </template>
+    </el-input>
+    <el-scrollbar class="!h-[calc(100%-32px-30px)]">
+      <el-tree
+        ref="treeRef"
+        :data="deptList"
+        :expand-on-click-node="false"
+        :filter-node-method="filterNode"
+        :props="defaultProps"
+        default-expand-all
+        highlight-current
+        node-key="id"
+        @node-click="handleNodeClick"
+      />
+    </el-scrollbar>
+  </div>
+</template>

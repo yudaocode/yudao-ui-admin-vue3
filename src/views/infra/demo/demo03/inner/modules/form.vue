@@ -1,5 +1,116 @@
+<script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { Demo03StudentInnerSaveReqVO } from '@/api/infra/demo/demo03/inner'
+
+import {
+  createDemo03Student,
+  getDemo03Student,
+  updateDemo03Student
+} from '@/api/infra/demo/demo03/inner'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+import Demo03CourseForm from './demo03-course-form.vue'
+import Demo03GradeForm from './demo03-grade-form.vue'
+
+defineOptions({ name: 'Demo03StudentForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}学生`)
+const formLoading = ref(false)
+const defaultData: Partial<Demo03StudentInnerSaveReqVO> = {
+  name: undefined,
+  sex: undefined,
+  birthday: undefined,
+  description: undefined
+}
+const formData = ref<Partial<Demo03StudentInnerSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<Demo03StudentInnerSaveReqVO>>({
+  name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
+  sex: [{ required: true, message: '性别不能为空', trigger: 'blur' }],
+  birthday: [{ required: true, message: '出生日期不能为空', trigger: 'blur' }],
+  description: [{ required: true, message: '简介不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const subTabsName = ref('demo03Course')
+const demo03CourseFormRef = ref<InstanceType<typeof Demo03CourseForm>>()
+const demo03GradeFormRef = ref<InstanceType<typeof Demo03GradeForm>>()
+
+/** 打开表单 */
+async function open(id?: number) {
+  resetForm()
+  dialogVisible.value = true
+  if (!id) return
+  formData.value.id = id
+  formLoading.value = true
+  try {
+    await nextTick()
+    const [data] = await Promise.all([
+      getDemo03Student(id),
+      demo03CourseFormRef.value!.load(id),
+      demo03GradeFormRef.value!.load(id)
+    ])
+    formData.value = data
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  if (!formRef.value || !demo03CourseFormRef.value || !demo03GradeFormRef.value) return
+  // 校验表单
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  if (!(await demo03CourseFormRef.value.validate())) {
+    subTabsName.value = 'demo03Course'
+    return
+  }
+  if (!(await demo03GradeFormRef.value.validate())) {
+    subTabsName.value = 'demo03Grade'
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = {
+      ...formData.value,
+      demo03Courses: demo03CourseFormRef.value.getData(),
+      demo03Grade: demo03GradeFormRef.value.getData()
+    } as Demo03StudentInnerSaveReqVO
+    if (data.id) {
+      await updateDemo03Student(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createDemo03Student(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  subTabsName.value = 'demo03Course'
+  formRef.value?.clearValidate()
+}
+
+defineExpose({ open })
+</script>
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog :title="title" v-model="dialogVisible">
     <el-form
       ref="formRef"
       :model="formData"
@@ -36,10 +147,10 @@
     <!-- 子表的表单 -->
     <el-tabs v-model="subTabsName">
       <el-tab-pane label="学生课程" name="demo03Course">
-        <Demo03CourseForm ref="demo03CourseFormRef" :student-id="formData.id" />
+        <Demo03CourseForm ref="demo03CourseFormRef" />
       </el-tab-pane>
       <el-tab-pane label="学生班级" name="demo03Grade">
-        <Demo03GradeForm ref="demo03GradeFormRef" :student-id="formData.id" />
+        <Demo03GradeForm ref="demo03GradeFormRef" />
       </el-tab-pane>
     </el-tabs>
     <template #footer>
@@ -48,114 +159,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import type { Demo03StudentInnerSaveReqVO } from '@/api/infra/demo/demo03/inner'
-import {
-  createDemo03Student,
-  getDemo03Student,
-  updateDemo03Student
-} from '@/api/infra/demo/demo03/inner'
-import Demo03CourseForm from './demo03-course-form.vue'
-import Demo03GradeForm from './demo03-grade-form.vue'
-
-/** 学生 表单 */
-defineOptions({ name: 'Demo03StudentForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<Demo03StudentInnerSaveReqVO>>({
-  id: undefined,
-  name: undefined,
-  sex: undefined,
-  birthday: undefined,
-  description: undefined
-})
-const formRules = reactive({
-  name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
-  sex: [{ required: true, message: '性别不能为空', trigger: 'blur' }],
-  birthday: [{ required: true, message: '出生日期不能为空', trigger: 'blur' }],
-  description: [{ required: true, message: '简介不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 子表的表单 */
-const subTabsName = ref('demo03Course')
-const demo03CourseFormRef = ref()
-const demo03GradeFormRef = ref()
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getDemo03Student(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 校验子表单
-  try {
-    await demo03CourseFormRef.value.validate()
-  } catch (e) {
-    subTabsName.value = 'demo03Course'
-    return
-  }
-  try {
-    await demo03GradeFormRef.value.validate()
-  } catch (e) {
-    subTabsName.value = 'demo03Grade'
-    return
-  }
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as Demo03StudentInnerSaveReqVO
-    // 拼接子表的数据
-    data.demo03courses = demo03CourseFormRef.value.getData()
-    data.demo03grade = demo03GradeFormRef.value.getData()
-    if (formType.value === 'create') {
-      await createDemo03Student(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateDemo03Student(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    name: undefined,
-    sex: undefined,
-    birthday: undefined,
-    description: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

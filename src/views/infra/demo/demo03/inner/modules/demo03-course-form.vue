@@ -1,3 +1,50 @@
+<script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { Demo03Course } from '@/api/infra/demo/demo03/inner'
+
+import { getDemo03CourseListByStudentId } from '@/api/infra/demo/demo03/inner'
+
+const formLoading = ref(false)
+const formData = ref<Demo03Course[]>([])
+const formRules = reactive<FormRules<Demo03Course>>({
+  name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
+  score: [{ required: true, message: '分数不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 加载学生课程 */
+async function load(studentId: number) {
+  formLoading.value = true
+  try {
+    formData.value = await getDemo03CourseListByStudentId(studentId)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 新增学生课程 */
+function handleAdd() {
+  formData.value.push({ id: undefined, name: undefined, score: undefined })
+}
+
+/** 删除学生课程 */
+function handleDelete(index: number) {
+  formData.value.splice(index, 1)
+}
+
+/** 校验学生课程 */
+function validate() {
+  return formRef.value!.validate(() => undefined)
+}
+
+/** 获取学生课程 */
+function getData() {
+  return formData.value
+}
+
+defineExpose({ load, validate, getData })
+</script>
 <template>
   <el-form
     ref="formRef"
@@ -34,67 +81,3 @@
     <el-button @click="handleAdd" round>+ 添加学生课程</el-button>
   </el-row>
 </template>
-<script setup lang="ts">
-import { getDemo03CourseListByStudentId } from '@/api/infra/demo/demo03/inner'
-
-const props = defineProps<{
-  studentId?: number // 学生编号（主表的关联字段）
-}>()
-const formLoading = ref(false) // 表单的加载中
-const formData = ref<any[]>([])
-const formRules = reactive({
-  studentId: [{ required: true, message: '学生编号不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
-  score: [{ required: true, message: '分数不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
-watch(
-  () => props.studentId,
-  async (val) => {
-    // 1. 重置表单
-    formData.value = []
-    // 2. val 非空，则加载数据
-    if (!val) {
-      return
-    }
-    try {
-      formLoading.value = true
-      formData.value = await getDemo03CourseListByStudentId(val)
-    } finally {
-      formLoading.value = false
-    }
-  },
-  { immediate: true }
-)
-
-/** 新增按钮操作 */
-const handleAdd = () => {
-  const row = {
-    id: undefined,
-    studentId: undefined,
-    name: undefined,
-    score: undefined
-  }
-  row.studentId = props.studentId as any
-  formData.value.push(row)
-}
-
-/** 删除按钮操作 */
-const handleDelete = (index) => {
-  formData.value.splice(index, 1)
-}
-
-/** 表单校验 */
-const validate = () => {
-  return formRef.value.validate()
-}
-
-/** 表单值 */
-const getData = () => {
-  return formData.value
-}
-
-defineExpose({ validate, getData })
-</script>

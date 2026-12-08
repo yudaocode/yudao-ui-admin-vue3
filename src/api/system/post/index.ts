@@ -34,12 +34,12 @@ export interface PostSimpleRespVO {
   name: string // 岗位名称
 }
 
-/** 查询岗位列表 */
+/** 查询岗位分页 */
 export const getPostPage = async (params: PostPageReqVO) => {
   return await request.get<PageResult<PostRespVO[]>>({ url: '/system/post/page', params })
 }
 
-/** 获取岗位精简信息列表 */
+/** 查询岗位精简列表 */
 export const getSimplePostList = async () => {
   return await request.get<PostSimpleRespVO[]>({ url: '/system/post/simple-list' })
 }

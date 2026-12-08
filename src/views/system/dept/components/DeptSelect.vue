@@ -1,21 +1,3 @@
-<template>
-  <el-tree-select
-    :model-value="modelValue"
-    :data="deptTree"
-    :props="defaultProps"
-    :multiple="multiple"
-    :disabled="disabled"
-    :clearable="clearable"
-    :filterable="filterable"
-    :loading="loading"
-    :placeholder="placeholder"
-    check-strictly
-    node-key="id"
-    :render-after-expand="false"
-    @update:model-value="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
 import { parseId, isIdType } from '@/utils/id'
 
@@ -73,3 +55,21 @@ onMounted(() => {
   getDeptTree()
 })
 </script>
+
+<template>
+  <el-tree-select
+    :model-value="modelValue"
+    :data="deptTree"
+    :props="defaultProps"
+    :multiple="multiple"
+    :disabled="disabled"
+    :clearable="clearable"
+    :filterable="filterable"
+    :loading="loading"
+    :placeholder="placeholder"
+    check-strictly
+    node-key="id"
+    :render-after-expand="false"
+    @update:model-value="handleChange"
+  />
+</template>

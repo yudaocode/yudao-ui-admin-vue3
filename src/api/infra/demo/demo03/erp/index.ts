@@ -85,8 +85,6 @@ export const exportDemo03Student = async (params: Demo03StudentErpPageReqVO) => 
   return await request.download<Blob>({ url: `/infra/demo03-student-erp/export-excel`, params })
 }
 
-// ==================== 子表（学生课程） ====================
-
 /** 获得学生课程分页 */
 export const getDemo03CoursePage = async (params: PageParam & { studentId: number }) => {
   return await request.get<PageResult<Demo03Course[]>>({
@@ -125,8 +123,6 @@ export const getDemo03Course = async (id: number) => {
     url: `/infra/demo03-student-erp/demo03-course/get?id=` + id
   })
 }
-
-// ==================== 子表（学生班级） ====================
 
 /** 获得学生班级分页 */
 export const getDemo03GradePage = async (params: PageParam & { studentId: number }) => {

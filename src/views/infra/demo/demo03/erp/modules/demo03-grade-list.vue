@@ -1,10 +1,107 @@
+<script setup lang="ts">
+import type { Demo03Grade } from '@/api/infra/demo/demo03/erp'
+
+import {
+  deleteDemo03Grade,
+  deleteDemo03GradeList,
+  getDemo03GradePage
+} from '@/api/infra/demo/demo03/erp'
+import { dateFormatter } from '@/utils/formatTime'
+import { isEmpty } from '@/utils/is'
+
+import Demo03GradeForm from './demo03-grade-form.vue'
+
+const props = defineProps<{
+  studentId?: number // 学生编号，未选中学生时为空
+}>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<Demo03Grade[]>([])
+const queryParams = reactive<PageParam>({
+  pageNo: 1,
+  pageSize: 10
+})
+const checkedIds = ref<number[]>([])
+const formRef = ref<InstanceType<typeof Demo03GradeForm>>()
+
+/** 刷新子表 */
+async function handleRefresh() {
+  if (!props.studentId) return
+  loading.value = true
+  try {
+    const data = await getDemo03GradePage({ ...queryParams, studentId: props.studentId })
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑学生班级 */
+function handleForm(id?: number) {
+  if (!props.studentId) {
+    message.error('请选择一个学生')
+    return
+  }
+  formRef.value?.open(props.studentId, id)
+}
+
+/** 删除学生班级 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteDemo03Grade(id)
+    message.success(t('common.delSuccess'))
+    // 刷新子表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 记录勾选的学生班级编号 */
+function handleRowCheckboxChange(rows: Demo03Grade[]) {
+  checkedIds.value = rows.map((row) => row.id!)
+}
+
+/** 批量删除学生班级 */
+async function handleDeleteBatch() {
+  try {
+    await message.delConfirm()
+    // 发起批量删除
+    await deleteDemo03GradeList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    // 刷新子表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 随选中学生更新子表 */
+watch(
+  () => props.studentId,
+  (studentId) => {
+    if (!studentId) {
+      list.value = []
+      total.value = 0
+      return
+    }
+    queryParams.pageNo = 1
+    handleRefresh()
+  },
+  { immediate: true }
+)
+</script>
 <template>
   <!-- 列表 -->
   <ContentWrap>
     <el-button
       type="primary"
       plain
-      @click="openForm('create')"
+      @click="handleForm()"
       v-hasPermi="['infra:demo03-student:create']"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -42,7 +139,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['infra:demo03-student:update']"
           >
             编辑
@@ -63,110 +160,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
-  <!-- 表单弹窗：添加/修改 -->
-  <Demo03GradeForm ref="formRef" @success="getList" />
+
+  <!-- 表单弹窗 -->
+  <Demo03GradeForm ref="formRef" @success="handleRefresh" />
 </template>
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import { isEmpty } from '@/utils/is'
-import type { Demo03Grade } from '@/api/infra/demo/demo03/erp'
-import {
-  deleteDemo03Grade,
-  deleteDemo03GradeList,
-  getDemo03GradePage
-} from '@/api/infra/demo/demo03/erp'
-import Demo03GradeForm from './demo03-grade-form.vue'
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const props = defineProps<{
-  studentId?: number // 学生编号（主表的关联字段）
-}>()
-const loading = ref(false) // 列表的加载中
-const list = ref<Demo03Grade[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  studentId: undefined as number | undefined // 选中学生前为空
-})
-
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
-watch(
-  () => props.studentId,
-  (val) => {
-    if (!val) {
-      return
-    }
-    queryParams.studentId = val
-    handleQuery()
-  },
-  { immediate: true, deep: true }
-)
-
-/** 查询列表 */
-const getList = async () => {
-  const { studentId } = queryParams
-  if (!studentId) {
-    return
-  }
-  loading.value = true
-  try {
-    const data = await getDemo03GradePage({ ...queryParams, studentId })
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  if (!props.studentId) {
-    message.error('请选择一个学生')
-    return
-  }
-  formRef.value.open(type, id, props.studentId)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteDemo03Grade(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除学生班级 */
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    await deleteDemo03GradeList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (records: Demo03Grade[]) => {
-  checkedIds.value = records.map((item) => item.id!)
-}
-</script>

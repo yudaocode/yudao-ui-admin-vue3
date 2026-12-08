@@ -221,7 +221,7 @@ const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 
 /** 子表的表单 */
 const subTabsName = ref('item')
-const itemFormRef = ref()
+const itemFormRef = ref<InstanceType<typeof SaleOrderItemForm>>()
 
 /** Excel 明细导入 */
 const importFormRef = ref()
@@ -286,7 +286,7 @@ const emit = defineEmits(['success']) // 定义 success 事件，用于操作成
 const submitForm = async () => {
   // 校验表单
   await formRef.value.validate()
-  await itemFormRef.value.validate()
+  await itemFormRef.value!.validate()
   // 提交请求
   formLoading.value = true
   try {

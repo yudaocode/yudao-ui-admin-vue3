@@ -1,3 +1,30 @@
+<script setup lang="ts">
+import type { Demo03Grade } from '@/api/infra/demo/demo03/inner'
+
+import { getDemo03GradeByStudentId } from '@/api/infra/demo/demo03/inner'
+import { dateFormatter } from '@/utils/formatTime'
+
+const props = defineProps<{
+  studentId: number // 学生编号
+}>()
+
+const loading = ref(false)
+const list = ref<Demo03Grade[]>([])
+
+/** 刷新子表，学生班级未维护时为空 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getDemo03GradeByStudentId(props.studentId)
+    list.value = data ? [data] : []
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
 <template>
   <!-- 列表 -->
   <ContentWrap>
@@ -21,33 +48,3 @@
     </el-table>
   </ContentWrap>
 </template>
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import type { Demo03Grade } from '@/api/infra/demo/demo03/inner'
-import { getDemo03GradeByStudentId } from '@/api/infra/demo/demo03/inner'
-
-const props = defineProps<{
-  studentId: number // 学生编号（主表的关联字段）
-}>()
-const loading = ref(false) // 列表的加载中
-const list = ref<Demo03Grade[]>([]) // 列表的数据
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getDemo03GradeByStudentId(props.studentId)
-    if (!data) {
-      return
-    }
-    list.value.push(data)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>
