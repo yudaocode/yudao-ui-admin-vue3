@@ -23,14 +23,15 @@
 </template>
 <script setup lang="ts">
 import { CommonStatusEnum } from '@/utils/constants'
-import { ProcessExpressionApi, ProcessExpressionVO } from '@/api/bpm/processExpression'
+import { getProcessExpressionPage } from '@/api/bpm/process-expression'
+import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
 
 /** BPM 流程 表单 */
 defineOptions({ name: 'ProcessExpressionDialog' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(true) // 列表的加载中
-const list = ref<ProcessExpressionVO[]>([]) // 列表的数据
+const list = ref<BpmProcessExpressionRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -52,7 +53,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ProcessExpressionApi.getProcessExpressionPage(queryParams)
+    const data = await getProcessExpressionPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -62,7 +63,7 @@ const getList = async () => {
 
 /** 提交表单 */
 const emit = defineEmits(['success', 'select']) // 定义 success/select 事件，用于操作成功后的回调
-const select = async (row: ProcessExpressionVO) => {
+const select = async (row: BpmProcessExpressionRespVO) => {
   dialogVisible.value = false
   // 发送操作成功的事件
   emit('select', row)

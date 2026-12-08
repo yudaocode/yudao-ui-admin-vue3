@@ -36,7 +36,8 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import { ProcessListenerApi, ProcessListenerVO } from '@/api/bpm/processListener'
+import { getProcessListenerPage } from '@/api/bpm/process-listener'
+import type { BpmProcessListenerRespVO } from '@/api/bpm/process-listener'
 import { DICT_TYPE } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 
@@ -45,7 +46,7 @@ defineOptions({ name: 'ProcessListenerDialog' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(true) // 列表的加载中
-const list = ref<ProcessListenerVO[]>([]) // 列表的数据
+const list = ref<BpmProcessListenerRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -67,7 +68,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ProcessListenerApi.getProcessListenerPage(queryParams)
+    const data = await getProcessListenerPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -77,7 +78,7 @@ const getList = async () => {
 
 /** 提交表单 */
 const emit = defineEmits(['success', 'select']) // 定义 success/select 事件，用于操作成功后的回调
-const select = async (row: ProcessListenerVO) => {
+const select = async (row: BpmProcessListenerRespVO) => {
   dialogVisible.value = false
   // 发送操作成功的事件
   emit('select', row)

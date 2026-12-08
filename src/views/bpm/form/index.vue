@@ -108,7 +108,8 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as FormApi from '@/api/bpm/form'
+import { deleteForm, getForm, getFormPage } from '@/api/bpm/form'
+import type { BpmFormPageReqVO, BpmFormRespVO } from '@/api/bpm/form'
 import { setConfAndFields2 } from '@/utils/formCreate'
 import { useFormCreate } from '@/plugins/formCreate'
 
@@ -122,11 +123,11 @@ const { currentRoute, push } = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<FormApi.FormVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<BpmFormRespVO[]>([]) // 列表的数据
+const queryParams = reactive<BpmFormPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null
+  name: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -134,7 +135,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await FormApi.getFormPage(queryParams)
+    const data = await getFormPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -176,7 +177,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await FormApi.deleteForm(id)
+    await deleteForm(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -191,7 +192,7 @@ const detailData = ref({
 })
 const openDetail = async (rowId: number) => {
   // 设置表单
-  const data = await FormApi.getForm(rowId)
+  const data = await getForm(rowId)
   setConfAndFields2(detailData, data.conf, data.fields)
   // 弹窗打开
   detailVisible.value = true

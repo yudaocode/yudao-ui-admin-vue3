@@ -126,8 +126,9 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { CategoryApi, CategoryVO } from '@/api/bpm/category'
-import CategoryForm from './CategoryForm.vue'
+import { deleteCategory, getCategoryPage } from '@/api/bpm/category'
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
+import CategoryForm from './components/form.vue'
 
 /** BPM 流程分类 列表 */
 defineOptions({ name: 'BpmCategory' })
@@ -136,7 +137,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<CategoryVO[]>([]) // 列表的数据
+const list = ref<BpmCategoryRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -152,7 +153,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await CategoryApi.getCategoryPage(queryParams)
+    const data = await getCategoryPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -184,7 +185,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await CategoryApi.deleteCategory(id)
+    await deleteCategory(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

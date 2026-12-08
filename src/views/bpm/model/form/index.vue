@@ -89,17 +89,19 @@ import { useRoute, useRouter } from 'vue-router'
 import { useMessage } from '@/hooks/web/useMessage'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { getCurrentUserId } from '@/utils/auth'
-import * as ModelApi from '@/api/bpm/model'
-import * as FormApi from '@/api/bpm/form'
-import { CategoryApi, CategoryVO } from '@/api/bpm/category'
+import { createModel, deployModel, getModel, updateModel } from '@/api/bpm/model'
+import { getSimpleFormList } from '@/api/bpm/form'
+import type { BpmFormRespVO } from '@/api/bpm/form'
+import { getSimpleCategoryList } from '@/api/bpm/category'
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
 import * as UserApi from '@/api/system/user'
 import * as DeptApi from '@/api/system/dept'
-import * as DefinitionApi from '@/api/bpm/definition'
+import { getProcessDefinition } from '@/api/bpm/definition'
 import { BpmModelFormType, BpmModelType, BpmAutoApproveType } from '@/utils/constants'
-import BasicInfo from './BasicInfo.vue'
-import FormDesign from './FormDesign.vue'
-import ProcessDesign from './ProcessDesign.vue'
-import ExtraSettings from './ExtraSettings.vue'
+import BasicInfo from './modules/basic-info.vue'
+import FormDesign from './modules/form-design.vue'
+import ProcessDesign from './modules/process-design.vue'
+import ExtraSettings from './modules/extra-setting.vue'
 import { useTagsView } from '@/hooks/web/useTagsView'
 
 const router = useRouter()
@@ -186,8 +188,8 @@ provide('processData', processData)
 provide('modelData', formData)
 
 // 数据列表
-const formList = ref([])
-const categoryList = ref<CategoryVO[]>([])
+const formList = ref<Pick<BpmFormRespVO, 'id' | 'name'>[]>([])
+const categoryList = ref<BpmCategoryRespVO[]>([])
 const userList = ref<UserApi.UserSimpleRespVO[]>([])
 const deptList = ref<DeptApi.DeptSimpleRespVO[]>([])
 
@@ -197,22 +199,20 @@ const initData = async () => {
   if (actionType === 'definition') {
     // 情况一：流程定义场景（恢复）
     const definitionId = route.params.id as string
-    const data = await DefinitionApi.getProcessDefinition(definitionId)
-    // 将 definition => model，最终赋值
-    data.type = data.modelType
-    delete data.modelType
-    data.id = data.modelId
-    delete data.modelId
-    if (data.simpleModel) {
-      data.simpleModel = JSON.parse(data.simpleModel)
+    const data = await getProcessDefinition(definitionId)
+    // 将 definition => model，最终赋值：modelType => type、modelId => id
+    // 流程定义可能没有关联模型，此时 id 保留 undefined
+    const { modelType, modelId, ...definitionData } = data
+    if (definitionData.simpleModel) {
+      definitionData.simpleModel = JSON.parse(definitionData.simpleModel)
     }
-    formData.value = data
+    formData.value = { ...definitionData, type: modelType, id: modelId }
     formData.value.startUserType =
       formData.value.startUserIds?.length > 0 ? 1 : formData.value?.startDeptIds?.length > 0 ? 2 : 0
   } else if (['update', 'copy'].includes(actionType)) {
     // 情况二：修改场景/复制场景
     const modelId = route.params.id as string
-    formData.value = await ModelApi.getModel(modelId)
+    formData.value = await getModel(modelId)
     formData.value.startUserType =
       formData.value.startUserIds?.length > 0 ? 1 : formData.value?.startDeptIds?.length > 0 ? 2 : 0
 
@@ -240,9 +240,9 @@ const initData = async () => {
   }
 
   // 获取表单列表
-  formList.value = await FormApi.getFormSimpleList()
+  formList.value = await getSimpleFormList()
   // 获取分类列表
-  categoryList.value = await CategoryApi.getCategorySimpleList()
+  categoryList.value = await getSimpleCategoryList()
   // 获取用户列表
   userList.value = await UserApi.getSimpleUserList()
   // 获取部门列表
@@ -322,22 +322,22 @@ const handleSave = async () => {
 
     if (actionType === 'definition') {
       // 情况一：流程定义场景（恢复）
-      await ModelApi.updateModel(modelData)
+      await updateModel(modelData)
       // 提示成功
       message.success('恢复成功，可点击【发布】按钮，进行发布模型')
     } else if (actionType === 'update') {
       // 修改场景
-      await ModelApi.updateModel(modelData)
+      await updateModel(modelData)
       // 提示成功
       message.success('修改成功，可点击【发布】按钮，进行发布模型')
     } else if (actionType === 'copy') {
       // 情况三：复制场景
-      formData.value.id = await ModelApi.createModel(modelData)
+      formData.value.id = await createModel(modelData)
       // 提示成功
       message.success('复制成功，可点击【发布】按钮，进行发布模型')
     } else {
       // 情况四：新增场景
-      formData.value.id = await ModelApi.createModel(modelData)
+      formData.value.id = await createModel(modelData)
       // 提示成功
       message.success('新建成功，可点击【发布】按钮，进行发布模型')
     }
@@ -371,13 +371,13 @@ const handleDeploy = async () => {
 
     // 先保存所有数据
     if (formData.value.id) {
-      await ModelApi.updateModel(modelData)
+      await updateModel(modelData)
     } else {
-      formData.value.id = await ModelApi.createModel(modelData)
+      formData.value.id = await createModel(modelData)
     }
 
     // 发布
-    await ModelApi.deployModel(formData.value.id)
+    await deployModel(formData.value.id)
     message.success('发布成功')
     // 返回列表页
     await router.push({ name: 'BpmModel' })

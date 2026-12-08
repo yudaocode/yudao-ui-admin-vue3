@@ -120,8 +120,9 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter, formatPast2 } from '@/utils/formatTime'
-import * as TaskApi from '@/api/bpm/task'
-import TaskEvidenceCell from '@/views/bpm/task/components/TaskEvidenceCell.vue'
+import { getTaskManagerPage } from '@/api/bpm/task'
+import type { BpmTaskRespVO } from '@/api/bpm/task'
+import { TaskEvidenceCell } from '@/views/bpm/task/components'
 
 // 它和【待办任务】【已办任务】的差异是，该菜单可以看全部的流程任务
 defineOptions({ name: 'BpmManagerTask' })
@@ -130,7 +131,7 @@ const { push } = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<BpmTaskRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -143,7 +144,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await TaskApi.getTaskManagerPage(queryParams)
+    const data = await getTaskManagerPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

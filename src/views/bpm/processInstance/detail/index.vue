@@ -158,27 +158,32 @@ import { registerComponent } from '@/utils/routerHelper'
 import { checkPermi } from '@/utils/permission'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import type { Api as FormCreateApi } from '@form-create/element-ui'
-import * as ProcessInstanceApi from '@/api/bpm/processInstance'
-import * as TaskApi from '@/api/bpm/task'
+import {
+  getApprovalDetail as getApprovalDetailApi,
+  getProcessInstanceBpmnModelView
+} from '@/api/bpm/process-instance'
+import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
+import { TaskStatusEnum, resubmitTask } from '@/api/bpm/task'
 import * as UserApi from '@/api/system/user'
-import ProcessInstanceBpmnViewer from './ProcessInstanceBpmnViewer.vue'
-import ProcessInstanceSimpleViewer from './ProcessInstanceSimpleViewer.vue'
-import ProcessInstanceTaskList from './ProcessInstanceTaskList.vue'
-import ProcessInstanceCommentList from './ProcessInstanceCommentList.vue'
-import ProcessInstanceOperationButton from './ProcessInstanceOperationButton.vue'
-import ProcessInstanceTimeline from './ProcessInstanceTimeline.vue'
+import {
+  ProcessInstanceBpmnViewer,
+  ProcessInstanceSimpleViewer,
+  ProcessInstanceTimeline
+} from '@/views/bpm/processInstance/components'
+import ProcessInstanceTaskList from './modules/task-list.vue'
+import ProcessInstanceCommentList from './modules/comment-list.vue'
+import ProcessInstanceOperationButton from './modules/operation-button.vue'
 import { FieldPermissionType } from '@/components/SimpleProcessDesignerV2/src/consts'
 import {
   applySubFormsPermission,
   hasSubForm,
   isSubFieldPermissionField
 } from '@/components/SimpleProcessDesignerV2/src/utils'
-import { TaskStatusEnum } from '@/api/bpm/task'
 import runningSvg from '@/assets/svgs/bpm/running.svg'
 import approveSvg from '@/assets/svgs/bpm/approve.svg'
 import rejectSvg from '@/assets/svgs/bpm/reject.svg'
 import cancelSvg from '@/assets/svgs/bpm/cancel.svg'
-import PrintDialog from './PrintDialog.vue'
+import PrintDialog from './modules/process-print.vue'
 
 defineOptions({ name: 'BpmProcessInstanceDetail' })
 useFormCreate() // 按需安装 form-create，需在渲染表单之前
@@ -228,7 +233,7 @@ const getDetail = () => {
 /** 加载流程实例 */
 const BusinessFormComponent = ref<any>(null) // 异步组件
 /** 获取审批详情 */
-const activityNodes = ref<ProcessInstanceApi.ApprovalNodeInfo[]>([]) // 审批节点信息
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 审批节点信息
 const getApprovalDetail = async () => {
   processInstanceLoading.value = true
   try {
@@ -237,7 +242,7 @@ const getApprovalDetail = async () => {
       activityId: props.activityId,
       taskId: props.taskId
     }
-    const data = await ProcessInstanceApi.getApprovalDetail(param)
+    const data = await getApprovalDetailApi(param)
     if (!data) {
       message.error('查询不到审批详情信息！')
       return
@@ -277,7 +282,7 @@ const getApprovalDetail = async () => {
         fApi.value?.disabled(true)
         // 设置表单字段权限
         if (formFieldsPermission) {
-          Object.keys(data.formFieldsPermission)
+          Object.keys(formFieldsPermission)
             .filter((item) => !isSubFieldPermissionField(item)) // 子表单的子字段权限，已写入规则
             .forEach((item) => {
               setFieldPermission(item, formFieldsPermission[item])
@@ -286,7 +291,11 @@ const getApprovalDetail = async () => {
       })
     } else {
       // 注意：data.processDefinition.formCustomViewPath 是组件的全路径，例如说：/crm/contract/detail/index.vue
-      BusinessFormComponent.value = registerComponent(data.processDefinition.formCustomViewPath)
+      // 未配置查看路径时没有可渲染的业务表单，保留 undefined
+      const formCustomViewPath = data.processDefinition.formCustomViewPath
+      BusinessFormComponent.value = formCustomViewPath
+        ? registerComponent(formCustomViewPath)
+        : undefined
     }
 
     // 获取审批节点，显示 Timeline 的数据
@@ -307,7 +316,7 @@ const getProcessModelView = async () => {
       bpmnXml: ''
     }
   }
-  const data = await ProcessInstanceApi.getProcessInstanceBpmnModelView(props.id)
+  const data = await getProcessInstanceBpmnModelView(props.id)
   if (data) {
     processModelView.value = data
   }
@@ -357,7 +366,7 @@ const handleResubmit = async () => {
     writableFields.forEach((field) => {
       variables[field] = fApi.value?.getValue(field)
     })
-    await TaskApi.resubmitTask({
+    await resubmitTask({
       taskId: revisionTaskId.value,
       revisionId: revisionId.value!,
       variables

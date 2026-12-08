@@ -191,9 +191,13 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as ProcessInstanceApi from '@/api/bpm/processInstance'
+import {
+  cancelProcessInstanceByAdmin,
+  getProcessInstanceManagerPage
+} from '@/api/bpm/process-instance'
+import type { BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
 import * as UserApi from '@/api/system/user'
-import * as DefinitionApi from '@/api/bpm/definition'
+import { getProcessDefinition as getProcessDefinitionApi } from '@/api/bpm/definition'
 import { collectFieldRules, parseFormFields } from '@/components/FormCreate/src/utils'
 import { ElMessageBox } from 'element-plus'
 
@@ -206,7 +210,7 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<BpmProcessInstanceRespVO[]>([]) // 列表的数据
 const formFields = ref()
 const processDefinitionId = query.processDefinitionId as string
 const queryParams = reactive({
@@ -214,7 +218,9 @@ const queryParams = reactive({
   pageSize: 10,
   startUserId: undefined,
   name: '',
-  processDefinitionKey: query.processDefinitionKey,
+  // 路由参数只接受单个流程标识
+  processDefinitionKey:
+    typeof query.processDefinitionKey === 'string' ? query.processDefinitionKey : undefined,
   status: undefined,
   createTime: [],
   endTime: [],
@@ -229,7 +235,7 @@ const getList = async () => {
   const requestId = ++listRequestId
   loading.value = true
   try {
-    const data = await ProcessInstanceApi.getProcessInstanceManagerPage({
+    const data = await getProcessInstanceManagerPage({
       ...queryParams,
       formFieldsParams: JSON.stringify(queryParams.formFieldsParams)
     })
@@ -247,7 +253,7 @@ const getList = async () => {
 
 /** 获取流程定义 */
 const getProcessDefinition = async () => {
-  const processDefinition = await DefinitionApi.getProcessDefinition(processDefinitionId)
+  const processDefinition = await getProcessDefinitionApi(processDefinitionId)
   formFields.value = parseFormCreateFields(processDefinition.formFields)
   initFormFieldsParams()
 }
@@ -341,7 +347,7 @@ const handleCancel = async (row) => {
     inputErrorMessage: '取消原因不能为空'
   })
   // 发起取消
-  await ProcessInstanceApi.cancelProcessInstanceByAdmin(row.id, value)
+  await cancelProcessInstanceByAdmin(row.id, value)
   message.success('取消成功')
   // 刷新列表
   await getList()

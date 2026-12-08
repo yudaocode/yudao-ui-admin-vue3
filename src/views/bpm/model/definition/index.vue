@@ -96,7 +96,11 @@
 
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as DefinitionApi from '@/api/bpm/definition'
+import { getProcessDefinitionPage } from '@/api/bpm/definition'
+import type {
+  BpmProcessDefinitionPageReqVO,
+  BpmProcessDefinitionRespVO
+} from '@/api/bpm/definition'
 import { setConfAndFields2 } from '@/utils/formCreate'
 import { useFormCreate } from '@/plugins/formCreate'
 import { DICT_TYPE } from '@/utils/dict'
@@ -111,18 +115,18 @@ const { query } = useRoute() // 查询参数
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<BpmProcessDefinitionRespVO[]>([]) // 列表的数据
+const queryParams = reactive<BpmProcessDefinitionPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  key: query.key
+  key: typeof query.key === 'string' ? query.key : undefined // 路由参数只接受单个流程标识
 })
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DefinitionApi.getProcessDefinitionPage(queryParams)
+    const data = await getProcessDefinitionPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

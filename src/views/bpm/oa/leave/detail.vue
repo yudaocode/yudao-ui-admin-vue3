@@ -27,7 +27,7 @@ import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import { parseId } from '@/utils/id'
 import { checkPermi } from '@/utils/permission'
-import * as LeaveApi from '@/api/bpm/leave'
+import { getLeave } from '@/api/bpm/oa/leave'
 
 defineOptions({ name: 'BpmOALeaveDetail' })
 
@@ -59,7 +59,7 @@ const handleUpdate = () => {
 const getInfo = async () => {
   detailLoading.value = true
   try {
-    detailData.value = await LeaveApi.getLeave(parseId(props.id || query.id)!)
+    detailData.value = await getLeave(parseId(props.id || query.id)!)
   } finally {
     detailLoading.value = false
   }

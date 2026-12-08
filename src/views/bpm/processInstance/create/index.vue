@@ -92,10 +92,12 @@
 </template>
 
 <script lang="ts" setup>
-import * as DefinitionApi from '@/api/bpm/definition'
-import * as ProcessInstanceApi from '@/api/bpm/processInstance'
-import { CategoryApi, CategoryVO } from '@/api/bpm/category'
-import ProcessDefinitionDetail from './ProcessDefinitionDetail.vue'
+import { getProcessDefinitionList as getProcessDefinitionListApi } from '@/api/bpm/definition'
+import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
+import { getProcessInstance } from '@/api/bpm/process-instance'
+import { getSimpleCategoryList } from '@/api/bpm/category'
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
+import ProcessDefinitionDetail from './modules/form.vue'
 import { groupBy } from 'lodash-es'
 import { subString } from '@/utils/index'
 
@@ -110,7 +112,7 @@ const processInstanceId: any = route.query.processInstanceId // 流程实例编�
 const loading = ref(true) // 加载中
 const categoryList: any = ref([]) // 分类的列表
 const categoryActive: any = ref({}) // 选中的分类
-const processDefinitionList = ref([]) // 流程定义的列表
+const processDefinitionList = ref<BpmProcessDefinitionRespVO[]>([]) // 流程定义的列表
 
 /** 查询列表 */
 const getList = async () => {
@@ -123,7 +125,7 @@ const getList = async () => {
 
     // 如果 processInstanceId 非空，说明是重新发起
     if (processInstanceId?.length > 0) {
-      const processInstance = await ProcessInstanceApi.getProcessInstance(processInstanceId)
+      const processInstance = await getProcessInstance(processInstanceId)
       if (!processInstance) {
         message.error('重新发起流程失败，原因：流程实例不存在')
         return
@@ -146,7 +148,7 @@ const getList = async () => {
 const getCategoryList = async () => {
   try {
     // 流程分类
-    categoryList.value = await CategoryApi.getCategorySimpleList()
+    categoryList.value = await getSimpleCategoryList()
   } finally {
   }
 }
@@ -155,7 +157,7 @@ const getCategoryList = async () => {
 const getProcessDefinitionList = async () => {
   try {
     // 流程定义
-    processDefinitionList.value = await DefinitionApi.getProcessDefinitionList({
+    processDefinitionList.value = await getProcessDefinitionListApi({
       suspensionState: 1
     })
     // 初始化过滤列表为全部流程定义
@@ -170,7 +172,7 @@ const getProcessDefinitionList = async () => {
 }
 
 /** 搜索流程 */
-const filteredProcessDefinitionList = ref([]) // 用于存储搜索过滤后的流程定义
+const filteredProcessDefinitionList = ref<BpmProcessDefinitionRespVO[]>([]) // 用于存储搜索过滤后的流程定义
 const handleQuery = () => {
   if (searchName.value.trim()) {
     // 如果有搜索关键字，进行过滤
@@ -238,7 +240,7 @@ const handleScroll = (e: any) => {
 
   // 获取所有分类区域的位置信息
   const categoryPositions = categoryList.value
-    .map((category: CategoryVO) => {
+    .map((category: BpmCategoryRespVO) => {
       const categoryRef = proxy.$refs[`category-${category.code}`]
       if (categoryRef?.[0]) {
         return {
@@ -265,7 +267,7 @@ const handleScroll = (e: any) => {
   // 更新当前 active 的分类
   if (currentCategory && categoryActive.value.code !== currentCategory.code) {
     categoryActive.value = categoryList.value.find(
-      (c: CategoryVO) => c.code === currentCategory.code
+      (c: BpmCategoryRespVO) => c.code === currentCategory.code
     )
   }
 }
@@ -280,7 +282,7 @@ const availableCategories = computed(() => {
   const availableCategoryCodes = Object.keys(processDefinitionGroup.value)
 
   // 过滤出有流程的分类
-  return categoryList.value.filter((category: CategoryVO) =>
+  return categoryList.value.filter((category: BpmCategoryRespVO) =>
     availableCategoryCodes.includes(category.code)
   )
 })

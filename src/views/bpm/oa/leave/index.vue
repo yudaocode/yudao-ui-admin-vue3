@@ -165,8 +165,9 @@
 import { BpmProcessInstanceStatus } from '@/utils/constants'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as LeaveApi from '@/api/bpm/leave'
-import * as ProcessInstanceApi from '@/api/bpm/processInstance'
+import { getLeavePage } from '@/api/bpm/oa/leave'
+import type { BpmOALeaveRespVO } from '@/api/bpm/oa/leave'
+import { cancelProcessInstanceByStartUser } from '@/api/bpm/process-instance'
 
 defineOptions({ name: 'BpmOALeave' })
 
@@ -176,7 +177,7 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<LeaveApi.LeaveVO[]>([]) // 列表的数据
+const list = ref<BpmOALeaveRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -191,7 +192,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await LeaveApi.getLeavePage(queryParams)
+    const data = await getLeavePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -217,7 +218,7 @@ const handleCreate = () => {
 }
 
 /** 重新发起操作 */
-const handleReCreate = (row: LeaveApi.LeaveVO) => {
+const handleReCreate = (row: BpmOALeaveRespVO) => {
   router.push({
     name: 'OALeaveCreate',
     query: {
@@ -227,7 +228,7 @@ const handleReCreate = (row: LeaveApi.LeaveVO) => {
 }
 
 /** 详情操作 */
-const handleDetail = (row: LeaveApi.LeaveVO) => {
+const handleDetail = (row: BpmOALeaveRespVO) => {
   router.push({
     name: 'OALeaveDetail',
     query: {
@@ -237,7 +238,7 @@ const handleDetail = (row: LeaveApi.LeaveVO) => {
 }
 
 /** 取消请假操作 */
-const cancelLeave = async (row: LeaveApi.LeaveVO) => {
+const cancelLeave = async (row: BpmOALeaveRespVO) => {
   // 二次确认
   const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
     confirmButtonText: t('common.ok'),
@@ -246,7 +247,7 @@ const cancelLeave = async (row: LeaveApi.LeaveVO) => {
     inputErrorMessage: '取消原因不能为空'
   })
   // 发起取消
-  await ProcessInstanceApi.cancelProcessInstanceByStartUser(row.processInstanceId, value)
+  await cancelProcessInstanceByStartUser(row.processInstanceId, value)
   message.success('取消成功')
   // 刷新列表
   await getList()

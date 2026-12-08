@@ -113,8 +113,9 @@
 <script setup lang="ts">
 import { getStrDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { ProcessListenerApi, ProcessListenerVO } from '@/api/bpm/processListener'
-import ProcessListenerForm from './ProcessListenerForm.vue'
+import { deleteProcessListener, getProcessListenerPage } from '@/api/bpm/process-listener'
+import type { BpmProcessListenerRespVO } from '@/api/bpm/process-listener'
+import ProcessListenerForm from './modules/form.vue'
 
 /** BPM 流程 列表 */
 defineOptions({ name: 'BpmProcessListener' })
@@ -123,7 +124,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ProcessListenerVO[]>([]) // 列表的数据
+const list = ref<BpmProcessListenerRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -138,7 +139,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ProcessListenerApi.getProcessListenerPage(queryParams)
+    const data = await getProcessListenerPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -170,7 +171,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ProcessListenerApi.deleteProcessListener(id)
+    await deleteProcessListener(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

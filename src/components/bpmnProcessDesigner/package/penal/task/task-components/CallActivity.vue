@@ -154,7 +154,7 @@
 </template>
 
 <script lang="ts" setup>
-import * as DefinitionApi from '@/api/bpm/definition'
+import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
 
 defineOptions({ name: 'CallActivity' })
 const props = defineProps({
@@ -296,7 +296,7 @@ watch(
 type ProcessDefinitionOption = { id: string; key: string; name: string }
 const processDefinitionOptions = ref<ProcessDefinitionOption[]>([])
 onMounted(async () => {
-  const list: ProcessDefinitionOption[] = await DefinitionApi.getSimpleProcessDefinitionList()
+  const list: ProcessDefinitionOption[] = await getSimpleProcessDefinitionList()
   processDefinitionOptions.value = [
     ...new Map((list || []).map((item) => [item.key, item])).values()
   ]

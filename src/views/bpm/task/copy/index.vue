@@ -97,7 +97,8 @@
 </template>
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as ProcessInstanceApi from '@/api/bpm/processInstance'
+import { getProcessInstanceCopyPage } from '@/api/bpm/process-instance'
+import type { BpmProcessInstanceCopyRespVO } from '@/api/bpm/process-instance'
 
 defineOptions({ name: 'BpmProcessInstanceCopy' })
 
@@ -105,7 +106,7 @@ const { push } = useRouter() // 路由
 
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<BpmProcessInstanceCopyRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -119,7 +120,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ProcessInstanceApi.getProcessInstanceCopyPage(queryParams)
+    const data = await getProcessInstanceCopyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

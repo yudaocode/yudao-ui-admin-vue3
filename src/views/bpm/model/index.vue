@@ -101,12 +101,12 @@
 
 <script lang="ts" setup>
 import draggable from 'vuedraggable'
-import { CategoryApi } from '@/api/bpm/category'
-import * as ModelApi from '@/api/bpm/model'
-import CategoryForm from '../category/CategoryForm.vue'
+import { getSimpleCategoryList, updateCategorySortBatch } from '@/api/bpm/category'
+import { getModelList } from '@/api/bpm/model'
+import CategoryForm from '../category/components/form.vue'
 import { cloneDeep } from 'lodash-es'
-import CategoryDraggableModel from './CategoryDraggableModel.vue'
-import ModelImportForm from './ModelImportForm.vue'
+import CategoryDraggableModel from './modules/category-draggable-model.vue'
+import ModelImportForm from './modules/import-form.vue'
 import { useFormCreate } from '@/plugins/formCreate'
 
 defineOptions({ name: 'BpmModel' })
@@ -186,7 +186,7 @@ const handleCategorySortCancel = () => {
 const handleCategorySortSubmit = async () => {
   // 保存排序
   const ids = categoryGroup.value.map((item: any) => item.id)
-  await CategoryApi.updateCategorySortBatch(ids)
+  await updateCategorySortBatch(ids)
   // 刷新列表
   isCategorySorting.value = false
   message.success('排序分类成功')
@@ -198,8 +198,8 @@ const getList = async () => {
   loading.value = true
   try {
     // 查询模型 + 分裂的列表
-    const modelList = await ModelApi.getModelList(queryParams.name)
-    const categoryList = await CategoryApi.getCategorySimpleList()
+    const modelList = await getModelList(queryParams.name)
+    const categoryList = await getSimpleCategoryList()
     // 按照 category 聚合
     // 注意：必须一次性赋值给 categoryGroup，否则每次操作后，列表会重新渲染，滚动条的位置会偏离！！！
     categoryGroup.value = categoryList.map((category: any) => ({

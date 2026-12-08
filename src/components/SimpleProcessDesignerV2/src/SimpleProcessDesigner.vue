@@ -32,7 +32,8 @@ import * as RoleApi from '@/api/system/role'
 import * as DeptApi from '@/api/system/dept'
 import * as PostApi from '@/api/system/post'
 import * as UserApi from '@/api/system/user'
-import * as UserGroupApi from '@/api/bpm/userGroup'
+import { getSimpleUserGroupList } from '@/api/bpm/user-group'
+import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import { BpmModelFormType } from '@/utils/constants'
 
 defineOptions({
@@ -103,7 +104,7 @@ const postOptions = ref<PostApi.PostSimpleRespVO[]>([]) // 岗位列表
 const userOptions = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 const deptOptions = ref<DeptApi.DeptSimpleRespVO[]>([]) // 部门列表
 const deptTreeOptions = ref()
-const userGroupOptions = ref<UserGroupApi.UserGroupVO[]>([]) // 用户组列表
+const userGroupOptions = ref<BpmUserGroupRespVO[]>([]) // 用户组列表
 
 provide('formFields', formFields)
 provide('formType', formType)
@@ -219,7 +220,7 @@ onMounted(async () => {
     deptOptions.value = await DeptApi.getSimpleDeptList()
     deptTreeOptions.value = handleTree(deptOptions.value, 'id')
     // 获取用户组列表
-    userGroupOptions.value = await UserGroupApi.getUserGroupSimpleList()
+    userGroupOptions.value = await getSimpleUserGroupList()
     // 加载流程数据
     if (processData.value) {
       processNodeTree.value = processData?.value

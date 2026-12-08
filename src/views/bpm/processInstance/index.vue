@@ -220,10 +220,14 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { ElMessageBox } from 'element-plus'
-import * as ProcessInstanceApi from '@/api/bpm/processInstance'
-import { CategoryApi, CategoryVO } from '@/api/bpm/category'
-import { ProcessInstanceVO } from '@/api/bpm/processInstance'
-import * as DefinitionApi from '@/api/bpm/definition'
+import {
+  cancelProcessInstanceByStartUser,
+  getProcessInstanceMyPage
+} from '@/api/bpm/process-instance'
+import type { BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
+import { getSimpleCategoryList } from '@/api/bpm/category'
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
+import { getProcessDefinition, getSimpleProcessDefinitionList } from '@/api/bpm/definition'
 import { BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'BpmProcessInstanceMy' })
@@ -234,7 +238,7 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ProcessInstanceVO[]>([]) // 列表的数据
+const list = ref<BpmProcessInstanceRespVO[]>([]) // 列表的数据
 const processDefinitionList = ref<any[]>([]) // 流程定义列表
 const queryParams = reactive({
   pageNo: 1,
@@ -246,14 +250,14 @@ const queryParams = reactive({
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
-const categoryList = ref<CategoryVO[]>([]) // 流程分类列表
+const categoryList = ref<BpmCategoryRespVO[]>([]) // 流程分类列表
 const showPopover = ref(false) // 高级筛选是否展示
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ProcessInstanceApi.getProcessInstanceMyPage(queryParams)
+    const data = await getProcessInstanceMyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -274,11 +278,9 @@ const resetQuery = () => {
 }
 
 /** 发起流程操作 **/
-const handleCreate = async (row?: ProcessInstanceVO) => {
+const handleCreate = async (row?: BpmProcessInstanceRespVO) => {
   if (row?.id) {
-    const processDefinitionDetail = await DefinitionApi.getProcessDefinition(
-      row.processDefinitionId
-    )
+    const processDefinitionDetail = await getProcessDefinition(row.processDefinitionId)
     // 如果是【业务表单】，跳转到对应的发起界面
     if (processDefinitionDetail.formType === 20) {
       await router.push({
@@ -298,7 +300,7 @@ const handleCreate = async (row?: ProcessInstanceVO) => {
 }
 
 /** 查看详情 */
-const handleDetail = (row: ProcessInstanceVO) => {
+const handleDetail = (row: BpmProcessInstanceRespVO) => {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
@@ -308,7 +310,7 @@ const handleDetail = (row: ProcessInstanceVO) => {
 }
 
 /** 取消按钮操作 */
-const handleCancel = async (row: ProcessInstanceVO) => {
+const handleCancel = async (row: BpmProcessInstanceRespVO) => {
   // 二次确认
   const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
     confirmButtonText: t('common.ok'),
@@ -317,7 +319,7 @@ const handleCancel = async (row: ProcessInstanceVO) => {
     inputErrorMessage: '取消原因不能为空'
   })
   // 发起取消
-  await ProcessInstanceApi.cancelProcessInstanceByStartUser(row.id, value)
+  await cancelProcessInstanceByStartUser(row.id, value)
   message.success('取消成功')
   // 刷新列表
   await getList()
@@ -331,8 +333,8 @@ onActivated(() => {
 /** 初始化 **/
 onMounted(async () => {
   await getList()
-  categoryList.value = await CategoryApi.getCategorySimpleList()
+  categoryList.value = await getSimpleCategoryList()
   // 获取流程定义列表
-  processDefinitionList.value = await DefinitionApi.getSimpleProcessDefinitionList()
+  processDefinitionList.value = await getSimpleProcessDefinitionList()
 })
 </script>

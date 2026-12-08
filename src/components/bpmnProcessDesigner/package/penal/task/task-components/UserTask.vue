@@ -222,9 +222,10 @@ import * as RoleApi from '@/api/system/role'
 import * as DeptApi from '@/api/system/dept'
 import * as PostApi from '@/api/system/post'
 import * as UserApi from '@/api/system/user'
-import * as UserGroupApi from '@/api/bpm/userGroup'
+import { getSimpleUserGroupList } from '@/api/bpm/user-group'
+import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import ProcessExpressionDialog from './ProcessExpressionDialog.vue'
-import { ProcessExpressionVO } from '@/api/bpm/processExpression'
+import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
 import { useFormFieldsPermission } from '@/components/SimpleProcessDesignerV2/src/node'
 
 defineOptions({ name: 'UserTask' })
@@ -251,7 +252,7 @@ const roleOptions = ref<RoleApi.RoleRespVO[]>([]) // 角色列表
 const deptTreeOptions = ref() // 部门树
 const postOptions = ref<PostApi.PostSimpleRespVO[]>([]) // 岗位列表
 const userOptions = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-const userGroupOptions = ref<UserGroupApi.UserGroupVO[]>([]) // 用户组列表
+const userGroupOptions = ref<BpmUserGroupRespVO[]>([]) // 用户组列表
 
 const { formFieldOptions } = useFormFieldsPermission(FieldPermissionType.READ)
 // 表单内用户字段选项, 必须是必填和用户选择器
@@ -430,7 +431,7 @@ const processExpressionDialogRef = ref()
 const openProcessExpressionDialog = async () => {
   processExpressionDialogRef.value.open()
 }
-const selectProcessExpression = (expression: ProcessExpressionVO) => {
+const selectProcessExpression = (expression: BpmProcessExpressionRespVO) => {
   userTaskForm.value.candidateParam = [expression.expression]
   updateElementTask()
 }
@@ -465,7 +466,7 @@ onMounted(async () => {
   // 获得用户列表
   userOptions.value = await UserApi.getSimpleUserList()
   // 获得用户组列表
-  userGroupOptions.value = await UserGroupApi.getUserGroupSimpleList()
+  userGroupOptions.value = await getSimpleUserGroupList()
 })
 
 onBeforeUnmount(() => {

@@ -226,9 +226,11 @@
 
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as TaskApi from '@/api/bpm/task'
-import { CategoryApi, CategoryVO } from '@/api/bpm/category'
-import * as DefinitionApi from '@/api/bpm/definition'
+import { getTaskRevisionPage, getTaskTodoPage } from '@/api/bpm/task'
+import type { BpmTaskRespVO } from '@/api/bpm/task'
+import { getSimpleCategoryList } from '@/api/bpm/category'
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
+import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
 
 defineOptions({ name: 'BpmTodoTask' })
 
@@ -241,7 +243,7 @@ const revisionTotal = ref(0)
 const revisionQueryParams = reactive({ pageNo: 1, pageSize: 10 })
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<BpmTaskRespVO[]>([]) // 列表的数据
 const processDefinitionList = ref<any[]>([]) // 流程定义列表
 const queryParams = reactive({
   pageNo: 1,
@@ -252,14 +254,14 @@ const queryParams = reactive({
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
-const categoryList = ref<CategoryVO[]>([]) // 流程分类列表
+const categoryList = ref<BpmCategoryRespVO[]>([]) // 流程分类列表
 const showPopover = ref(false) // 高级筛选是否展示
 
 /** 查询任务列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await TaskApi.getTaskTodoPage(queryParams)
+    const data = await getTaskTodoPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -271,7 +273,7 @@ const getList = async () => {
 const getRevisionList = async () => {
   revisionLoading.value = true
   try {
-    const data = await TaskApi.getTaskRevisionPage(revisionQueryParams)
+    const data = await getTaskRevisionPage(revisionQueryParams)
     revisionList.value = data.list
     revisionTotal.value = data.total
   } finally {
@@ -330,8 +332,8 @@ onActivated(() => {
 /** 初始化 **/
 onMounted(async () => {
   await getList()
-  categoryList.value = await CategoryApi.getCategorySimpleList()
+  categoryList.value = await getSimpleCategoryList()
   // 获取流程定义列表
-  processDefinitionList.value = await DefinitionApi.getSimpleProcessDefinitionList()
+  processDefinitionList.value = await getSimpleProcessDefinitionList()
 })
 </script>

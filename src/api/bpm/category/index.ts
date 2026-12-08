@@ -1,53 +1,70 @@
 import request from '@/config/axios'
 
-// BPM 流程分类 VO
-export interface CategoryVO {
-  id: number // 分类编号
+/** 流程分类分页查询 Request VO */
+export interface BpmCategoryPageReqVO extends PageParam {
+  name?: string // 分类名
+  code?: string // 分类标志
+  status?: number // 分类状态
+  createTime?: string[] // 创建时间
+}
+
+/** 流程分类新增/修改 Request VO */
+export interface BpmCategorySaveReqVO {
+  id?: number // 分类编号
   name: string // 分类名
+  description?: string // 分类描述
   code: string // 分类标志
   status: number // 分类状态
   sort: number // 分类排序
 }
 
-// BPM 流程分类 API
-export const CategoryApi = {
-  // 查询流程分类分页
-  getCategoryPage: async (params: any) => {
-    return await request.get({ url: `/bpm/category/page`, params })
-  },
+/** 流程分类 Response VO */
+export interface BpmCategoryRespVO {
+  id: number // 分类编号
+  name: string // 分类名
+  code: string // 分类标志
+  description?: string // 分类描述
+  status: number // 分类状态
+  sort: number // 分类排序
+  createTime?: string // 创建时间
+}
 
-  // 查询流程分类列表
-  getCategorySimpleList: async () => {
-    return await request.get({ url: `/bpm/category/simple-list` })
-  },
+/** 查询流程分类分页 */
+export const getCategoryPage = async (params: BpmCategoryPageReqVO) => {
+  return await request.get<PageResult<BpmCategoryRespVO[]>>({ url: `/bpm/category/page`, params })
+}
 
-  // 查询流程分类详情
-  getCategory: async (id: number) => {
-    return await request.get({ url: `/bpm/category/get?id=` + id })
-  },
+/** 查询流程分类精简列表 */
+export const getSimpleCategoryList = async () => {
+  return await request.get<BpmCategoryRespVO[]>({ url: `/bpm/category/simple-list` })
+}
 
-  // 新增流程分类
-  createCategory: async (data: CategoryVO) => {
-    return await request.post({ url: `/bpm/category/create`, data })
-  },
+/** 查询流程分类详情 */
+export const getCategory = async (id: number) => {
+  return await request.get<BpmCategoryRespVO>({ url: `/bpm/category/get?id=` + id })
+}
 
-  // 修改流程分类
-  updateCategory: async (data: CategoryVO) => {
-    return await request.put({ url: `/bpm/category/update`, data })
-  },
+/** 新增流程分类 */
+export const createCategory = async (data: BpmCategorySaveReqVO) => {
+  return await request.post<number>({ url: `/bpm/category/create`, data })
+}
 
-  // 批量修改流程分类的排序
-  updateCategorySortBatch: async (ids: number[]) => {
-    return await request.put({
-      url: `/bpm/category/update-sort-batch`,
-      params: {
-        ids: ids.join(',')
-      }
-    })
-  },
+/** 修改流程分类 */
+export const updateCategory = async (data: BpmCategorySaveReqVO) => {
+  return await request.put<boolean>({ url: `/bpm/category/update`, data })
+}
 
-  // 删除流程分类
-  deleteCategory: async (id: number) => {
-    return await request.delete({ url: `/bpm/category/delete?id=` + id })
-  }
+/** 批量修改流程分类的排序 */
+export const updateCategorySortBatch = async (ids: number[]) => {
+  return await request.put<boolean>({
+    url: `/bpm/category/update-sort-batch`,
+    params: {
+      ids: ids.join(',')
+    }
+  })
+}
+
+/** 删除流程分类 */
+export const deleteCategory = async (id: number) => {
+  return await request.delete<boolean>({ url: `/bpm/category/delete?id=` + id })
 }

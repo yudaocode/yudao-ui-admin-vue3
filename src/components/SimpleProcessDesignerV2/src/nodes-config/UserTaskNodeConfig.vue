@@ -585,7 +585,7 @@ import { convertTimeUnit, getApproveTypeText } from '../utils'
 import FieldsPermissionSetting from './components/FieldsPermissionSetting.vue'
 import UserTaskListener from './components/UserTaskListener.vue'
 import ProcessExpressionDialog from '@/components/bpmnProcessDesigner/package/penal/task/task-components/ProcessExpressionDialog.vue'
-import { ProcessExpressionVO } from '@/api/bpm/processExpression'
+import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
 defineOptions({
   name: 'UserTaskNodeConfig'
 })
@@ -742,7 +742,7 @@ const userTaskListenerRef = ref()
 
 /** 选择已保存的流程表达式 */
 const processExpressionDialogRef = ref()
-const selectProcessExpression = (expression: ProcessExpressionVO) => {
+const selectProcessExpression = (expression: BpmProcessExpressionRespVO) => {
   configForm.value.expression = expression.expression
 }
 

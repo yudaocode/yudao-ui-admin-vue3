@@ -67,15 +67,16 @@ import dayjs from 'dayjs'
 import { parseId } from '@/utils/id'
 
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as LeaveApi from '@/api/bpm/leave'
+import { createLeave, getLeave, updateLeave } from '@/api/bpm/oa/leave'
+import type { BpmOALeaveCreateReqVO, BpmOALeaveUpdateReqVO } from '@/api/bpm/oa/leave'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 
 // 审批相关：import
-import * as DefinitionApi from '@/api/bpm/definition'
-import ProcessInstanceTimeline from '@/views/bpm/processInstance/detail/ProcessInstanceTimeline.vue'
-import * as ProcessInstanceApi from '@/api/bpm/processInstance'
+import { getProcessDefinition } from '@/api/bpm/definition'
+import { ProcessInstanceTimeline } from '@/views/bpm/processInstance/components'
+import { getApprovalDetail as getApprovalDetailApi } from '@/api/bpm/process-instance'
+import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
 import { CandidateStrategy, NodeId } from '@/components/SimpleProcessDesignerV2/src/consts'
-import { ApprovalNodeInfo } from '@/api/bpm/processInstance'
 
 defineOptions({ name: 'BpmOALeaveCreate' })
 
@@ -86,7 +87,11 @@ const { query } = useRoute() // 查询参数
 const isUpdate = query.type === 'update' && !!query.id // 是否编辑：只修改请假申请，审批由流程详情的【通过】处理
 
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref({
+/** 请假表单：字段未填写时为 undefined，提交前由表单必填校验保证 */
+type LeaveFormData = Partial<
+  Pick<BpmOALeaveCreateReqVO, 'type' | 'reason' | 'startTime' | 'endTime'>
+>
+const formData = ref<LeaveFormData>({
   type: undefined,
   reason: undefined,
   startTime: undefined,
@@ -106,14 +111,11 @@ type StartUserSelectTask = {
   id: string
   name: string
 }
-type LeaveCreateData = LeaveApi.LeaveVO & {
-  startUserSelectAssignees?: Record<string, number[]>
-}
 const processDefineKey = 'oa_leave' // 流程定义 Key
 const startUserSelectTasks = ref<StartUserSelectTask[]>([]) // 发起人需要选择审批人的用户任务列表
 const startUserSelectAssignees = ref<Record<string, number[]>>({}) // 发起人选择审批人的数据
 const tempStartUserSelectAssignees = ref<Record<string, number[]>>({}) // 历史发起人选择审批人的数据，用于每次表单变更时，临时保存
-const activityNodes = ref<ProcessInstanceApi.ApprovalNodeInfo[]>([]) // 审批节点信息
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 审批节点信息
 const processDefinitionId = ref('')
 
 /** 提交表单 */
@@ -142,12 +144,12 @@ const submitForm = async () => {
   // 2. 提交请求
   formLoading.value = true
   try {
-    const data = { ...formData.value } as unknown as LeaveCreateData
+    const data = { ...formData.value } as BpmOALeaveCreateReqVO // 必填字段已由表单校验保证
     // 审批相关：设置指定审批人
     if (startUserSelectTasks.value?.length > 0) {
       data.startUserSelectAssignees = startUserSelectAssignees.value
     }
-    await LeaveApi.createLeave(data)
+    await createLeave(data)
     message.success('发起成功')
     // 关闭当前 Tab
     delView(unref(currentRoute))
@@ -168,7 +170,7 @@ const submitUpdateForm = async () => {
         data[field] = formData.value[field]
       }
     })
-    await LeaveApi.updateLeave(data as LeaveApi.LeaveUpdateVO)
+    await updateLeave(data as BpmOALeaveUpdateReqVO)
     message.success('保存成功')
     // 2. 关闭编辑页，返回详情（流程详情不缓存，返回后重新加载）
     delView(unref(currentRoute))
@@ -181,7 +183,7 @@ const submitUpdateForm = async () => {
 /** 审批相关：获取审批详情 */
 const getApprovalDetail = async () => {
   try {
-    const data = await ProcessInstanceApi.getApprovalDetail({
+    const data = await getApprovalDetailApi({
       processDefinitionId: processDefinitionId.value,
       // TODO 小北：可以支持 processDefinitionKey 查询
       activityId: NodeId.START_USER_NODE_ID,
@@ -197,7 +199,8 @@ const getApprovalDetail = async () => {
 
     // 获取发起人自选的任务
     startUserSelectTasks.value = data.activityNodes?.filter(
-      (node: ApprovalNodeInfo) => CandidateStrategy.START_USER_SELECT === node.candidateStrategy
+      (node: BpmApprovalDetailActivityNode) =>
+        CandidateStrategy.START_USER_SELECT === node.candidateStrategy
     )
     // 恢复之前的选择审批人
     if (startUserSelectTasks.value?.length > 0) {
@@ -234,7 +237,7 @@ const daysDifference = () => {
 const getDetail = async (id: number) => {
   try {
     formLoading.value = true
-    const data = await LeaveApi.getLeave(id)
+    const data = await getLeave(id)
     if (!data) {
       message.error('加载请假失败，原因：请假数据不存在')
       return
@@ -259,17 +262,13 @@ onMounted(async () => {
     return
   }
   // TODO @小北：这里可以简化，统一通过 getApprovalDetail 处理么？
-  const processDefinitionDetail = await DefinitionApi.getProcessDefinition(
-    undefined,
-    processDefineKey
-  )
+  const processDefinitionDetail = await getProcessDefinition(undefined, processDefineKey)
 
   if (!processDefinitionDetail) {
     message.error('OA 请假的流程模型未配置，请检查！')
     return
   }
   processDefinitionId.value = processDefinitionDetail.id
-  startUserSelectTasks.value = processDefinitionDetail.startUserSelectTasks
 
   // 如果有业务编号，说明是重新发起，需要加载原有数据
   if (query.id) {

@@ -45,7 +45,8 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import * as FormApi from '@/api/bpm/form'
+import { createForm, getForm, updateForm } from '@/api/bpm/form'
+import type { BpmFormSaveReqVO } from '@/api/bpm/form'
 import FcDesigner from '@form-create/designer'
 import { encodeConf, encodeFields, setConfAndFields } from '@/utils/formCreate'
 import { useTagsViewStore } from '@/store/modules/tagsView'
@@ -97,7 +98,7 @@ const designer = ref() // 表单设计器
 useFormCreateDesigner(designer) // 表单设计器增强
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单的加载中：提交的按钮禁用
-const formData = ref({
+const formData = ref<Partial<BpmFormSaveReqVO>>({
   name: '',
   status: CommonStatusEnum.ENABLE,
   remark: ''
@@ -122,14 +123,14 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as FormApi.FormVO
+    const data = formData.value as BpmFormSaveReqVO
     data.conf = encodeConf(designer) // 表单配置
     data.fields = encodeFields(designer) // 表单字段
     if (!data.id) {
-      await FormApi.createForm(data)
+      await createForm(data)
       message.success(t('common.createSuccess'))
     } else {
-      await FormApi.updateForm(data)
+      await updateForm(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -152,7 +153,7 @@ onMounted(async () => {
     return
   }
   // 场景二：修改表单
-  const data = await FormApi.getForm(id)
+  const data = await getForm(id)
   formData.value = data
   setConfAndFields(designer, data.conf, data.fields)
 

@@ -116,9 +116,10 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as UserGroupApi from '@/api/bpm/userGroup'
+import { deleteUserGroup, getUserGroupPage } from '@/api/bpm/user-group'
+import type { BpmUserGroupPageReqVO, BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import * as UserApi from '@/api/system/user'
-import UserGroupForm from './UserGroupForm.vue'
+import UserGroupForm from './modules/form.vue'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
 defineOptions({ name: 'BpmUserGroup' })
@@ -128,12 +129,12 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<BpmUserGroupRespVO[]>([]) // 列表的数据
+const queryParams = reactive<BpmUserGroupPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
-  status: null,
+  name: undefined,
+  status: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -143,7 +144,7 @@ const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
 const getList = async () => {
   loading.value = true
   try {
-    const data = await UserGroupApi.getUserGroupPage(queryParams)
+    const data = await getUserGroupPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -175,7 +176,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await UserGroupApi.deleteUserGroup(id)
+    await deleteUserGroup(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
