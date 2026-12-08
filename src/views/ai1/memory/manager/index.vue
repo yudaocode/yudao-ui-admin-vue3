@@ -107,8 +107,8 @@
 import { dateFormatter } from '@/utils/formatTime'
 import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
 import { deleteMemory, deleteMemoryList, getMemoryPage } from '@/api/ai1/memory'
-import AgentSelect from '@/views/ai1/agent/components/AgentSelect.vue'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { AgentSelect } from '@/views/ai1/agent/components'
+import { UserSelect } from '@/views/system/user/components'
 import MemoryDetail from './modules/detail.vue'
 import MemoryForm from './modules/form.vue'
 

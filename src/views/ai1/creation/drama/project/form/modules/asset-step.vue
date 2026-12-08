@@ -239,7 +239,7 @@ import {
   isAiDramaRunning
 } from '@/views/ai1/utils/constants'
 import { getDramaProps, getSelectedImageUrl, hasDramaArchive } from '@/views/ai1/utils/drama'
-import AssetImage from '../../../components/AssetImage.vue'
+import { AssetImage } from '../../../components'
 import CharacterDrawer from './asset/character-drawer.vue'
 import LocationForm from './asset/location-form.vue'
 import PropForm from './asset/prop-form.vue'

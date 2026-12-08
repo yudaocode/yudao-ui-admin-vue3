@@ -280,7 +280,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import { getDramaProps } from '@/views/ai1/utils/drama'
 import { getVideoModelCapability } from '@/views/ai1/utils/video'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { ModelSelect } from '@/views/ai1/model/components'
 import type {
   ContinuityFormData,
   StoryboardFieldsState,

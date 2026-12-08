@@ -147,7 +147,7 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
 import { deleteKnowledgeMy, getKnowledgeMyPage, rebuildKnowledgeIndex } from '@/api/ai1/knowledge'
-import KnowledgeForm from '../components/KnowledgeForm.vue'
+import { KnowledgeForm } from '../components'
 import { KnowledgeRetrievalModeEnum, KnowledgeSearchIndexStatusEnum } from '../constants'
 
 /** AI 知识库配置：个人列表；公开知识库在独立的「知识库市场」浏览 */

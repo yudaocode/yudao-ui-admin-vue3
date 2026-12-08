@@ -77,8 +77,8 @@
 import type { AiMcpRespVO } from '@/api/ai1/mcp'
 import { getMcpMarketPage } from '@/api/ai1/mcp'
 import { AiMcpTransportOptions } from '@/views/ai1/utils/constants'
-import McpToolTable from '../components/McpToolTable.vue'
-import MarketCard from '@/views/ai1/components/MarketCard.vue'
+import { McpToolTable } from '../components'
+import { MarketCard } from '@/views/ai1/components'
 
 /** AI MCP 市场 */
 defineOptions({ name: 'AiMcpMarket' })

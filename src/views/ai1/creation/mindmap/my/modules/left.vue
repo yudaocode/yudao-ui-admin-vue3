@@ -78,7 +78,7 @@
 import type { AiModelRespVO } from '@/api/ai1/model'
 import { AiModelTypeEnum, MindMapContentExample } from '@/views/ai1/utils/constants'
 import type { AiMindMapGenerateReqVO } from '@/api/ai1/creation/mindmap'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { ModelSelect } from '@/views/ai1/model/components'
 
 defineProps<{
   isGenerating: boolean // 是否正在生成

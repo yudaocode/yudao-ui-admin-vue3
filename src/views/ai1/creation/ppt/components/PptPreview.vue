@@ -201,7 +201,7 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import download from '@/utils/download'
-import type { AiPptRespVO, AiPptSlide, AiPptSlideImage } from '@/api/ai1/creation/ppt'
+import type { AiPptRespVO } from '@/api/ai1/creation/ppt'
 import {
   exportPptMy,
   getPpt,
@@ -211,6 +211,9 @@ import {
 } from '@/api/ai1/creation/ppt'
 import { AiPptExportFormatEnum, AiPptStatusEnum } from '@/views/ai1/utils/constants'
 import PptSlideImage from './PptSlideImage.vue'
+
+type Slide = NonNullable<AiPptRespVO['slides']>[number] // 幻灯片
+type SlideImageVersion = NonNullable<Slide['images']>[number] // 幻灯片的一个图片版本
 
 /** AI PPT：预览弹窗 */
 defineOptions({ name: 'AiPptPreview' })
@@ -233,8 +236,8 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(false) // 弹窗的加载中
 const ppt = ref<AiPptRespVO>() // PPT 详情
 const currentIndex = ref(0) // 当前页（slides 的下标）
-const slides = computed<AiPptSlide[]>(() => ppt.value?.slides || []) // 分镜列表
-const currentSlide = computed<AiPptSlide | undefined>(() => slides.value[currentIndex.value])
+const slides = computed<Slide[]>(() => ppt.value?.slides || []) // 分镜列表
+const currentSlide = computed<Slide | undefined>(() => slides.value[currentIndex.value])
 const isRunning = computed(() => ppt.value?.status === AiPptStatusEnum.IN_PROGRESS)
 const isSlideRedrawing = computed(
   () => isRunning.value && currentSlide.value?.status === AiPptStatusEnum.IN_PROGRESS
@@ -281,7 +284,7 @@ const loadPpt = async (silent = false) => {
 }
 
 /** 本页当前版本的完整提示词：重绘过的取对应版本，否则取分镜的提示词 */
-const getCurrentPrompt = (slide: AiPptSlide) => {
+const getCurrentPrompt = (slide: Slide) => {
   const image = slide.images?.find((item) => item.url === slide.imageUrl)
   return image?.prompt || slide.imagePrompt
 }
@@ -323,7 +326,7 @@ const handleRedraw = async () => {
 }
 
 /** 切换历史版本：立即设为当前，不重新生成 */
-const handleSwitchImage = async (image: AiPptSlideImage) => {
+const handleSwitchImage = async (image: SlideImageVersion) => {
   if (!ppt.value || !currentSlide.value || image.url === currentSlide.value.imageUrl) {
     return
   }

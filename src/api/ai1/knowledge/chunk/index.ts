@@ -64,88 +64,73 @@ export interface AiKnowledgeChunkSearchReqVO {
   retrievalMode?: string // 本次使用的检索模式（不保存到库配置），空值使用库配置
 }
 
-/** AI 知识库召回测试的邻近分段 */
-export interface AiKnowledgeChunkSearchNeighbor {
-  chunkId: number // 分段编号
-  sort?: number // 文档内排序
-  content: string // 内容
-}
-
-/** AI 知识库召回测试的图片证据 */
-export interface AiKnowledgeChunkSearchImage {
-  id: number // 图片编号
-  url: string // 临时访问地址
-  pageNo?: number // 页码
-  caption?: string // 图注
-  figureNo?: string // 图号
-  figureTitle?: string // 图题
-  sectionTitle?: string // 章节
-  ocrText?: string // OCR 文本
-}
-
-/** AI 知识库召回测试的命中结果 */
-export interface AiKnowledgeChunkSearchItem {
-  chunkId: number // 分段编号
-  documentId: number // 文档编号
-  documentName?: string // 文档名称
-  knowledgeId: number // 知识库编号
-  sort?: number // 文档内排序
-  paragraphIndex?: number // 原文段落序号
-  source?: number // 来源：10 TEXT；20 IMAGE
-  content: string // 分段内容
-  contentLength?: number // 内容长度
-  tokens?: number // Token 数
-  score?: number // 最终排序分：重排分 > 融合分 > 向量/全文分
-  vectorScore?: number // 向量相似度
-  vectorRank?: number // 向量路名次
-  keywordScore?: number // 全文（BM25）分
-  keywordRank?: number // 全文路名次
-  fusedScore?: number // 融合分
-  rerankScore?: number // 重排分
-  route?: string // 命中路由：VECTOR / KEYWORD / BOTH
-  neighborBefore?: AiKnowledgeChunkSearchNeighbor[] // 前置邻近分段
-  neighborAfter?: AiKnowledgeChunkSearchNeighbor[] // 后置邻近分段
-  images?: AiKnowledgeChunkSearchImage[] // 图片证据（命中图片分段时）
-}
-
-/** AI 知识库召回测试实际生效的参数 */
-export interface AiKnowledgeChunkSearchEffective {
-  retrievalMode?: string // 请求的检索模式：本次覆盖值或库配置
-  searchConfig: AiKnowledgeSearchConfig // 检索配置（补全后）
-  rerankModelId?: number // 重排模型编号
-}
-
-/** AI 知识库召回测试的诊断信息 */
-export interface AiKnowledgeChunkSearchDiagnostics {
-  vectorCount?: number // 向量路命中数
-  keywordCount?: number // 全文路命中数
-  fusedCount?: number // 融合后条数
-  rerankCount?: number // 重排条数
-  costMs?: {
-    embeddingAndVector?: number
-    keyword?: number
-    fusion?: number
-    rerank?: number
-    neighbor?: number
-    total?: number
-  } // 阶段耗时，单位毫秒
-}
-
 /** AI 知识库召回测试 Response VO */
 export interface AiKnowledgeChunkSearchRespVO {
   mode: string // 本次实际执行的检索模式：混合模式单路失败时为成功的那一路
   degraded: boolean // 是否发生降级
   degradeReasons?: string[] // 降级原因
-  effective?: AiKnowledgeChunkSearchEffective // 实际生效的参数
-  diagnostics?: AiKnowledgeChunkSearchDiagnostics // 诊断信息
-  list: AiKnowledgeChunkSearchItem[] // 命中结果
+  effective?: {
+    retrievalMode?: string // 请求的检索模式：本次覆盖值或库配置
+    searchConfig: AiKnowledgeSearchConfig // 检索配置（补全后）
+    rerankModelId?: number // 重排模型编号
+  } // 实际生效的参数
+  diagnostics?: {
+    vectorCount?: number // 向量路命中数
+    keywordCount?: number // 全文路命中数
+    fusedCount?: number // 融合后条数
+    rerankCount?: number // 重排条数
+    costMs?: {
+      embeddingAndVector?: number // 向量化与向量检索
+      keyword?: number // 全文检索
+      fusion?: number // 结果融合
+      rerank?: number // 重排
+      neighbor?: number // 邻近分段补充
+      total?: number // 合计
+    } // 阶段耗时，单位毫秒
+  } // 诊断信息
+  list: {
+    chunkId: number // 分段编号
+    documentId: number // 文档编号
+    documentName?: string // 文档名称
+    knowledgeId: number // 知识库编号
+    sort?: number // 文档内排序
+    paragraphIndex?: number // 原文段落序号
+    source?: number // 来源：10 TEXT；20 IMAGE
+    content: string // 分段内容
+    contentLength?: number // 内容长度
+    tokens?: number // Token 数
+    score?: number // 最终排序分：重排分 > 融合分 > 向量/全文分
+    vectorScore?: number // 向量相似度
+    vectorRank?: number // 向量路名次
+    keywordScore?: number // 全文（BM25）分
+    keywordRank?: number // 全文路名次
+    fusedScore?: number // 融合分
+    rerankScore?: number // 重排分
+    route?: string // 命中路由：VECTOR / KEYWORD / BOTH
+    neighborBefore?: {
+      chunkId: number // 分段编号
+      sort?: number // 文档内排序
+      content: string // 内容
+    }[] // 前置邻近分段
+    neighborAfter?: AiKnowledgeChunkSearchRespVO['list'][number]['neighborBefore'] // 后置邻近分段
+    images?: {
+      id: number // 图片编号
+      url: string // 临时访问地址
+      pageNo?: number // 页码
+      caption?: string // 图注
+      figureNo?: string // 图号
+      figureTitle?: string // 图题
+      sectionTitle?: string // 章节
+      ocrText?: string // OCR 文本
+    }[] // 图片证据（命中图片分段时）
+  }[] // 命中结果
 }
 
 /** AI 知识库召回对比的失败结果（前端转换，非后端 VO） */
 export interface AiKnowledgeChunkSearchFailure {
-  failed: true
-  code: number
-  msg: string
+  failed: true // 固定为 true
+  code: number // 错误码
+  msg: string // 错误提示
 }
 
 /** 获得知识库分段分页 */

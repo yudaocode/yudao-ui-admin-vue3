@@ -85,7 +85,7 @@
 import type { AiAgentRespVO } from '@/api/ai1/agent'
 import { getAgentMarketPage } from '@/api/ai1/agent'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import MarketCard from '@/views/ai1/components/MarketCard.vue'
+import { MarketCard } from '@/views/ai1/components'
 
 /** Agent 市场 */
 defineOptions({ name: 'AiAgentMarket' })

@@ -23,12 +23,12 @@
 
 <script setup lang="ts">
 import { getFileIcon } from '@/utils/file'
-import type { SessionMessageAttachment } from '@/api/ai1/session/message'
+import type { AiSessionMessageRespVO } from '@/api/ai1/session/message'
 
 defineOptions({ name: 'SessionMessageFiles' })
 
 defineProps<{
-  attachments?: SessionMessageAttachment[]
+  attachments?: AiSessionMessageRespVO['attachments']
 }>()
 
 /** 点击文件 */

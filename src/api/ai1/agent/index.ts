@@ -153,7 +153,7 @@ export const getAgentPage = async (params: AiAgentPageReqVO) => {
 
 /** 获得 Agent 精简列表（控制台）：同租户全部 Agent，只返回编号、名称、头像；status 为空时不过滤 */
 export const getAgentAdminSimpleList = async (status?: number) => {
-  return await request.get<Pick<AiAgentRespVO, 'id' | 'name' | 'avatar'>[]>({
+  return await request.get<AiAgentRespVO[]>({
     url: '/ai1/agent/admin-simple-list',
     params: { status }
   })

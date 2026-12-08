@@ -151,7 +151,7 @@ import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 import { deleteSpeech, getSpeechPage } from '@/api/ai1/creation/speech'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
 import { AiSpeechStatusEnum, AiSpeechStatusLabels, isSpeechRunning } from '@/views/ai1/utils/speech'
 import {
   formatSpeechSize,

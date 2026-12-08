@@ -245,7 +245,7 @@ import {
   AiVideoTypeEnum
 } from '@/views/ai1/utils/constants'
 import { getVideoModelCapability, isVideoModelOfType } from '@/views/ai1/utils/video'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { ModelSelect } from '@/views/ai1/model/components'
 import StoryboardForm from './storyboard/storyboard-form.vue'
 import AudioForm from './asset/audio-form.vue'
 import ComposeBar from './storyboard/compose-bar.vue'

@@ -262,7 +262,7 @@ import {
 } from '@/api/ai1/knowledge/document'
 import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
 import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { ModelSelect } from '@/views/ai1/model/components'
 import { getDictLabel, getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import {
   getDefaultParseConfig,

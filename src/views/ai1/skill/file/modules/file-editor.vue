@@ -89,7 +89,7 @@
   <SkillDraftForm v-if="skillId" ref="draftFormRef" :skill-id="skillId" @apply="handleApplyDraft" />
 </template>
 <script setup lang="ts">
-import MarkdownView from '@/components/MarkdownView/index.vue'
+import { MarkdownView } from '@/components/MarkdownView'
 import type { AiSkillFileRespVO } from '@/api/ai1/skill'
 import { getSkillFile, updateSkillFileContent } from '@/api/ai1/skill'
 import { AiSkillFileTypeEnum } from '@/views/ai1/utils/constants'

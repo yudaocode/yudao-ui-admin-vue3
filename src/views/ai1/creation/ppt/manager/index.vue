@@ -172,10 +172,9 @@ import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import type { AiPptRespVO } from '@/api/ai1/creation/ppt'
 import { deletePpt, exportPpt, getPptPage } from '@/api/ai1/creation/ppt'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
 import { AiPptExportFormatEnum, AiPptStatusEnum } from '@/views/ai1/utils/constants'
-import PptPreview from '../components/PptPreview.vue'
-import PptOutlineForm from '../components/PptOutlineForm.vue'
+import { PptPreview, PptOutlineForm } from '../components'
 
 /** AI PPT 列表 */
 defineOptions({ name: 'AiPptManager' })

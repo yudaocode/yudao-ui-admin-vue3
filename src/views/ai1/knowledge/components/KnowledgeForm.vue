@@ -261,7 +261,7 @@ import { getIntDictOptions, getStrDictOptions, DICT_TYPE } from '@/utils/dict'
 import type { AiKnowledgeSaveReqVO } from '@/api/ai1/knowledge'
 import { createKnowledgeMy, getKnowledge, updateKnowledgeMy } from '@/api/ai1/knowledge'
 import { CommonStatusEnum } from '@/utils/constants'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { ModelSelect } from '@/views/ai1/model/components'
 import { AiModelTypeEnum } from '../../utils/constants'
 import {
   getDefaultDedupConfig,

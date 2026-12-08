@@ -134,7 +134,7 @@ import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
 import { deleteAsr, getAsrPage } from '@/api/ai1/creation/asr'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
 import { AiAsrStatusEnum } from '@/views/ai1/utils/constants'
 import AsrDetail from './modules/detail.vue'
 

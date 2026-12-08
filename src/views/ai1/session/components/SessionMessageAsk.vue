@@ -131,7 +131,7 @@
 </template>
 
 <script setup lang="ts">
-import type { SessionMessageAsk, SessionMessageAskAnswer } from '@/api/ai1/session/message'
+import type { AiSessionMessageAnswerReqVO, SessionMessageAsk } from '@/api/ai1/session/message'
 
 defineOptions({ name: 'AiSessionMessageAsk' })
 
@@ -143,7 +143,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  submit: [answers: SessionMessageAskAnswer[]] // 提交回答：每题为回答或明确跳过
+  submit: [answers: AiSessionMessageAnswerReqVO['answers']] // 提交回答：每题为回答或明确跳过
 }>()
 
 /** 每题的草稿：选中的选项 + 自定义回答 + 是否明确跳过 */

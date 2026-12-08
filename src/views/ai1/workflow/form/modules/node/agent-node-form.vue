@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import AgentSelect from '@/views/ai1/agent/components/AgentSelect.vue'
+import { AgentSelect } from '@/views/ai1/agent/components'
 import NodeReferenceTags from './node-reference-tags.vue'
 
 /** AI 工作流：Agent 节点配置 */

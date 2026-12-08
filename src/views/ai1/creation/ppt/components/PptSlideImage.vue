@@ -31,15 +31,17 @@
 </template>
 
 <script setup lang="ts">
-import type { AiPptSlide } from '@/api/ai1/creation/ppt'
+import type { AiPptRespVO } from '@/api/ai1/creation/ppt'
 import { AiPptStatusEnum } from '@/views/ai1/utils/constants'
+
+type Slide = NonNullable<AiPptRespVO['slides']>[number] // 幻灯片
 
 /** AI PPT：一页的图 */
 defineOptions({ name: 'AiPptSlideImage' })
 
 const props = withDefaults(
   defineProps<{
-    slide: AiPptSlide
+    slide: Slide
     running?: boolean // 任务是否生成中
     preview?: boolean // 是否可点击放大
   }>(),

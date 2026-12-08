@@ -140,8 +140,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import { deleteWorkflow, getWorkflow, getWorkflowPage } from '@/api/ai1/workflow'
 import { dateFormatter } from '@/utils/formatTime'
-import WorkflowRunDrawer from './components/workflow-run-drawer.vue'
-import WorkflowRunRecordList from './components/workflow-run-record-list.vue'
+import { WorkflowRunDrawer, WorkflowRunRecordList } from './components'
 import { parseWorkflowGraph } from './utils/graph'
 
 defineOptions({ name: 'AiWorkflow' })

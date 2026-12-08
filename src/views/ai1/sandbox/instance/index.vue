@@ -138,7 +138,7 @@ import { dateFormatter } from '@/utils/formatTime'
 import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
 import type { AiSandboxInstanceRespVO } from '@/api/ai1/sandbox/instance'
 import { getSandboxInstancePage } from '@/api/ai1/sandbox/instance'
-import SandboxConfigSelect from '../components/SandboxConfigSelect.vue'
+import { SandboxConfigSelect } from '../components'
 
 /** AI 沙箱实例：已回收的实例仍可查 */
 defineOptions({ name: 'AiSandboxInstanceList' })

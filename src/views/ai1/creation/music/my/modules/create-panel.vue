@@ -186,7 +186,7 @@ import type { FormRules, UploadRequestOptions } from 'element-plus'
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 import { extendMusic, generateLyric, generateMusic, uploadMusic } from '@/api/ai1/creation/music'
 import type { AiModelRespVO } from '@/api/ai1/model'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { ModelSelect } from '@/views/ai1/model/components'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
 import {
   AiModelTypeEnum,

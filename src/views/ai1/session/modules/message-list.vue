@@ -213,10 +213,8 @@ import {
   isSessionUserMessage
 } from '@/views/ai1/utils/session'
 import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
-import type { SessionMessageAsk, SessionMessageAskAnswer } from '@/api/ai1/session/message'
-import SessionMessageParts from '../components/SessionMessageParts.vue'
-import SessionMessageFiles from '../components/SessionMessageFiles.vue'
-import SessionMessageSummary from '../components/SessionMessageSummary.vue'
+import type { AiSessionMessageAnswerReqVO, SessionMessageAsk } from '@/api/ai1/session/message'
+import { SessionMessageParts, SessionMessageFiles, SessionMessageSummary } from '../components'
 import { AiSessionSourceTypeEnum } from '@/views/ai1/utils/constants'
 
 defineOptions({ name: 'AiSessionMessageList' })
@@ -236,7 +234,7 @@ const emit = defineEmits<{
   answer: [
     message: AiSessionMessageItem,
     ask: SessionMessageAsk,
-    answers: SessionMessageAskAnswer[]
+    answers: AiSessionMessageAnswerReqVO['answers']
   ] // 回答提问
 }>()
 

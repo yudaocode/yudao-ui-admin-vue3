@@ -187,7 +187,7 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 import { getSimpleModelList } from '@/api/ai1/model'
 import { AiDramaStepEnum, AiDramaStyleEnum, AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils/drama'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { ModelSelect } from '@/views/ai1/model/components'
 import { readJsonField, useScriptCreate } from './use-script-create'
 
 /** AI 短剧：故事想法 */

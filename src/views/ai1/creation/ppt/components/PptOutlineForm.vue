@@ -61,10 +61,12 @@
 </template>
 
 <script setup lang="ts">
-import type { AiPptRespVO, AiPptSlide } from '@/api/ai1/creation/ppt'
+import type { AiPptRespVO } from '@/api/ai1/creation/ppt'
 import { getPpt, getPptMy } from '@/api/ai1/creation/ppt'
 import { AiPptModeEnum, AiPptSourceEnum } from '@/views/ai1/utils/constants'
 import { formatPptLanguage } from '@/views/ai1/utils/format'
+
+type Slide = NonNullable<AiPptRespVO['slides']>[number] // 幻灯片
 
 /** AI PPT：查看大纲弹窗 */
 defineOptions({ name: 'AiPptOutlineForm' })
@@ -79,7 +81,7 @@ const props = withDefaults(
 const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(false) // 弹窗的加载中
 const ppt = ref<AiPptRespVO>() // PPT 详情
-const slides = computed<AiPptSlide[]>(() => ppt.value?.slides || []) // 分镜列表
+const slides = computed<Slide[]>(() => ppt.value?.slides || []) // 分镜列表
 const dialogTitle = computed(() => (ppt.value ? '查看大纲 · ' + ppt.value.title : '查看大纲'))
 
 /** 打开弹窗 */

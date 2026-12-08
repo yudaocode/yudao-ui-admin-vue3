@@ -192,11 +192,7 @@
 <script setup lang="ts">
 import type { TableInstance } from 'element-plus'
 import { formatDate } from '@/utils/formatTime'
-import type {
-  AiWorkflowNodeRunRespVO,
-  AiWorkflowRunNodeSummary,
-  AiWorkflowRunRespVO
-} from '@/api/ai1/workflow/run'
+import type { AiWorkflowNodeRunRespVO, AiWorkflowRunRespVO } from '@/api/ai1/workflow/run'
 import {
   getWorkflowRun,
   getWorkflowRunGraph,
@@ -216,6 +212,8 @@ import WorkflowRunConfirmCard from './workflow-run-confirm-card.vue'
 import { getWorkflowNodeLabel } from '../utils/node'
 import { parseWorkflowRunGraph } from '../utils/graph'
 
+type NodeSummary = NonNullable<AiWorkflowRunRespVO['nodes']>[number] // 节点运行摘要
+
 /** AI 工作流：运行详情 */
 defineOptions({ name: 'AiWorkflowRunDetail' })
 
@@ -228,7 +226,7 @@ const JSON_CLASS =
   'm-0 max-h-240px overflow-auto whitespace-pre-wrap break-all rounded-4px bg-[var(--el-fill-color-light)] px-10px py-8px font-mono text-12px leading-normal'
 
 /** 节点执行表格的行：运行摘要字段为空表示节点没有运行记录；循环体内的节点每轮一行 */
-interface NodeRow extends Partial<AiWorkflowRunNodeSummary> {
+interface NodeRow extends Partial<NodeSummary> {
   rowKey: string // 行编号：节点编号#轮次
   nodeKey: string // 图中的节点编号
   nodeType: string // 节点类型；图中找不到该节点时为空串
@@ -297,7 +295,7 @@ const statusMap = computed(() => {
 /** 表格行：已执行的节点按开始时间在前，未执行的节点按图中顺序在后 */
 const nodeRows = computed<NodeRow[]>(() => {
   const graphNodes = new Map(graph.value.nodes.map((node) => [node.id, node]))
-  const toRow = (nodeKey: string, summary?: AiWorkflowRunNodeSummary): NodeRow => {
+  const toRow = (nodeKey: string, summary?: NodeSummary): NodeRow => {
     const node = graphNodes.get(nodeKey)
     return {
       ...summary,

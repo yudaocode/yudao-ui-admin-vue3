@@ -117,7 +117,7 @@
 <script setup lang="ts">
 import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import { getReasoningLevelLabel } from '@/views/ai1/utils/format'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { ModelSelect } from '@/views/ai1/model/components'
 import SessionFileUpload from './SessionFileUpload.vue'
 
 defineOptions({ name: 'AiSessionMessageInput' })

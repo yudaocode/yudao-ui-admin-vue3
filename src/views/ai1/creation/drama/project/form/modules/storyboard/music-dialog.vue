@@ -97,7 +97,7 @@ import {
   AiPlatformEnum,
   isAiMusicRunning
 } from '@/views/ai1/utils/constants'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { ModelSelect } from '@/views/ai1/model/components'
 
 /** AI 短剧：配乐 */
 defineOptions({ name: 'AiDramaMusicDialog' })

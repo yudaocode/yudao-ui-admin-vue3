@@ -155,7 +155,7 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
 import { getKnowledgePage, updateKnowledgePublicStatus } from '@/api/ai1/knowledge'
-import KnowledgeForm from '../components/KnowledgeForm.vue'
+import { KnowledgeForm } from '../components'
 
 /** AI 知识库管理：仅负责查询、公开/不公开；新建、修改、删除在【我的知识库】 */
 defineOptions({ name: 'AiKnowledge' })

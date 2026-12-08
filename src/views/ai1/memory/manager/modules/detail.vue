@@ -22,7 +22,7 @@
 <script setup lang="ts">
 import { formatDate } from '@/utils/formatTime'
 import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
-import MarkdownView from '@/components/MarkdownView/index.vue'
+import { MarkdownView } from '@/components/MarkdownView'
 
 /** AI 长期记忆详情弹窗 */
 defineOptions({ name: 'AiMemoryDetail' })

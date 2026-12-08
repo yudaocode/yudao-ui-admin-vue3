@@ -49,10 +49,10 @@
 </template>
 
 <script setup lang="ts">
-import MarkdownView from '@/components/MarkdownView/index.vue'
+import { MarkdownView } from '@/components/MarkdownView'
 import type {
+  AiSessionMessageAnswerReqVO,
   SessionMessageAsk as SessionMessageAskType,
-  SessionMessageAskAnswer,
   SessionMessagePart
 } from '@/api/ai1/session/message'
 import { AI_SUB_AGENT_TOOL_NAME, AiSessionMessagePartTypeEnum } from '@/views/ai1/utils/constants'
@@ -73,7 +73,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  answer: [ask: SessionMessageAskType, answers: SessionMessageAskAnswer[]] // 回答提问
+  answer: [ask: SessionMessageAskType, answers: AiSessionMessageAnswerReqVO['answers']] // 回答提问
 }>()
 
 /** 是否最后一个片段 */

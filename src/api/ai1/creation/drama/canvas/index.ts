@@ -2,17 +2,16 @@ import request from '@/config/axios'
 
 /** 画布文档：节点、连线；预演节点打开 3D 导演 */
 export interface DramaCanvasDocument {
-  schema: 1
+  schema: 1 // 文档结构版本
   nodes: {
-    id: string
-    // DONE @AI：kind 不是 int 枚举么？是后端没改么？（不是遗漏：这是画布节点类型，存在画布 JSON 文档里，后端按字符串集合校验；与视觉资产的整数 kind 是两套，不混用）
-    kind: 'text' | 'script' | 'image' | 'video' | 'audio' | 'group' | 'previs'
-    data: Record<string, any>
-    position: { x: number; y: number }
-    parentId?: string
-  }[]
-  edges: { id: string; source: string; target: string }[]
-  viewport?: { x: number; y: number; zoom: number }
+    id: string // 节点编号
+    kind: 'text' | 'script' | 'image' | 'video' | 'audio' | 'group' | 'previs' // 节点类型
+    data: Record<string, any> // 节点数据
+    position: { x: number; y: number } // 画布坐标
+    parentId?: string // 所在分组的节点编号
+  }[] // 节点
+  edges: { id: string; source: string; target: string }[] // 连线：起点、终点为节点编号
+  viewport?: { x: number; y: number; zoom: number } // 视口位置与缩放
 }
 
 /** AI 短剧画布 Response VO */

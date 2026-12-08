@@ -147,7 +147,7 @@ import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
 import { deleteOcr, getOcrPage } from '@/api/ai1/creation/ocr'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
 import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
 import OcrDetail from './modules/detail.vue'
 

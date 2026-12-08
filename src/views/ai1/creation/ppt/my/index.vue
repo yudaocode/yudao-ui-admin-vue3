@@ -175,8 +175,7 @@ import type { AiPptRespVO } from '@/api/ai1/creation/ppt'
 import { deletePptMy, exportPptMy, getPptMyPage, resumePptMy } from '@/api/ai1/creation/ppt'
 import { AiPptExportFormatEnum, AiPptStatusEnum } from '@/views/ai1/utils/constants'
 import PptCreatePanel from './modules/create-panel.vue'
-import PptPreview from '../components/PptPreview.vue'
-import PptOutlineForm from '../components/PptOutlineForm.vue'
+import { PptPreview, PptOutlineForm } from '../components'
 
 /** AI PPT：用户创作页 */
 defineOptions({ name: 'AiPpt' })

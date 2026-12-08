@@ -49,17 +49,14 @@ export interface AiModelProviderRemoteModelRespVO {
   maxOutputTokens?: number // 输出 Token 上限
 }
 
-/** AI 模型供应商导入模型的单个模型 */
-export interface AiModelProviderImportModelsModel {
-  model: string // 模型标识
-  contextTokens: number // 上下文窗口 Token 数
-  maxOutputTokens: number // 输出 Token 上限
-}
-
 /** AI 模型供应商导入模型 Request VO */
 export interface AiModelProviderImportModelsReqVO {
   providerId: number // 模型供应商编号
-  models: AiModelProviderImportModelsModel[] // 待导入的模型
+  models: {
+    model: string // 模型标识
+    contextTokens: number // 上下文窗口 Token 数
+    maxOutputTokens: number // 输出 Token 上限
+  }[] // 待导入的模型
 }
 
 /** 获得模型供应商分页 */

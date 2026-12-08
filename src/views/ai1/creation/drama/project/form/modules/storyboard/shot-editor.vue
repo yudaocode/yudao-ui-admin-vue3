@@ -124,7 +124,7 @@ import {
 import { isAiDramaRunning } from '@/views/ai1/utils/constants'
 import { getDramaStoryboardFrame, hasDramaArchive } from '@/views/ai1/utils/drama'
 import { generateUUID } from '@/utils'
-import AssetImage from '../../../../components/AssetImage.vue'
+import { AssetImage } from '../../../../components'
 import StoryboardFields from './storyboard-fields.vue'
 import ShotVideoResult from './shot-video-result.vue'
 import VideoSubmissionDialog from './video-submission-dialog.vue'

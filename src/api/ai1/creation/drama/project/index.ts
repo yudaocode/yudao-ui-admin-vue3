@@ -90,7 +90,7 @@ export interface AiDramaProjectRespVO {
   composeStoryboardCount?: number // 成片镜头数：成片实际拼接的
   composeErrorMessage?: string // 合成失败原因
   composeFinishTime?: Date // 合成完成时间
-  composeStale?: boolean // 成片是否需要重新合成：成片使用的镜头视频被替换、镜头被删除，或之后新增了已完成视频的镜头；只在项目详情返回
+  composeStale?: boolean // 成片是否需要重新合成，只在项目详情返回
   composeStaleReason?: string // 需要重新合成的原因：只在项目详情返回
   storyboardCount?: number // 镜头数
   storyboardSuccessCount?: number // 已完成视频的镜头数
@@ -110,12 +110,6 @@ export interface AiDramaProjectDetailRespVO {
   storyboards: AiDramaStoryboardRespVO[] // 分镜
 }
 
-/** AI 短剧公开作品的出场角色 */
-export interface AiDramaPublicCast {
-  name: string // 角色名称
-  imageUrl?: string // 选用的形象图
-}
-
 /** AI 短剧公开作品 Response VO：只包含白名单字段，不返回剧本正文、提示词与资产配置 */
 export interface AiDramaPublicRespVO {
   id: number // 编号
@@ -130,7 +124,10 @@ export interface AiDramaPublicRespVO {
   owner?: boolean // 是否本人的作品
   updateTime?: Date // 更新时间
   outline?: string // 剧情简介：取剧本大纲；只在详情返回
-  characters?: AiDramaPublicCast[] // 出场角色；只在详情返回
+  characters?: {
+    name: string // 角色名称
+    imageUrl?: string // 选用的形象图
+  }[] // 出场角色；只在详情返回
 }
 
 /** 创建项目 */

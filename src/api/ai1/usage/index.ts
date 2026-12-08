@@ -76,22 +76,6 @@ export interface AiUsageDetailRespVO {
   lastUsedTime?: Date // 最近使用时间
 }
 
-/** AI【我的】使用概览的按日趋势 */
-export interface AiUsageMyTrend {
-  time: string // 日期，格式 yyyy-MM-dd
-  sessionCount: number // 会话数
-  messageCount: number // 消息数
-}
-
-/** AI【我的】使用概览的 Agent 分布 */
-export interface AiUsageMyAgent {
-  agentId: number // Agent 编号
-  agentName?: string // Agent 名称；当前对用户不可用时为空
-  agentAvatar?: string // Agent 头像；当前对用户不可用时为空
-  sessionCount: number // 会话数
-  messageCount: number // 消息数
-}
-
 /** AI【我的】使用概览 Response VO */
 export interface AiUsageMyRespVO {
   days: number // 统计天数
@@ -106,8 +90,18 @@ export interface AiUsageMyRespVO {
   outputTokens?: number // 已知输出 Token 合计
   totalTokens?: number // 已知合计 Token
   unknownUsageCount: number // 用量未知的请求数
-  trends: AiUsageMyTrend[] // 按日趋势，没有数据的日期补 0
-  agents: AiUsageMyAgent[] // 按 Agent 的消息分布，按消息数倒序
+  trends: {
+    time: string // 日期，格式 yyyy-MM-dd
+    sessionCount: number // 会话数
+    messageCount: number // 消息数
+  }[] // 按日趋势，没有数据的日期补 0
+  agents: {
+    agentId: number // Agent 编号
+    agentName?: string // Agent 名称；当前对用户不可用时为空
+    agentAvatar?: string // Agent 头像；当前对用户不可用时为空
+    sessionCount: number // 会话数
+    messageCount: number // 消息数
+  }[] // 按 Agent 的消息分布，按消息数倒序
 }
 
 /** 获得【我的】使用概览：只统计当前登录用户 */

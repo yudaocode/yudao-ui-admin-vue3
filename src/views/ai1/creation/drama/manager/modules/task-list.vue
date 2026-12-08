@@ -171,8 +171,8 @@ import {
   updateDramaTaskFail
 } from '@/api/ai1/creation/drama/task'
 import type { AiModelRespVO } from '@/api/ai1/model'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
+import { ModelSelect } from '@/views/ai1/model/components'
 import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai1/utils/constants'
 
 /** AI 短剧制作管理：生成任务 */

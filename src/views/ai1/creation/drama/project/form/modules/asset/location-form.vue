@@ -74,7 +74,7 @@ import {
   deleteDramaLocationCandidate,
   updateDramaLocation
 } from '@/api/ai1/creation/drama/asset'
-import AssetImage from '../../../../components/AssetImage.vue'
+import { AssetImage } from '../../../../components'
 
 /** AI 短剧：场景表单 */
 defineOptions({ name: 'AiDramaLocationForm' })

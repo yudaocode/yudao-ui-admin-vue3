@@ -134,9 +134,9 @@ import { checkPermi } from '@/utils/permission'
 import type { AiSessionRespVO } from '@/api/ai1/session'
 import { getSessionPage } from '@/api/ai1/session'
 import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
-import AgentSelect from '@/views/ai1/agent/components/AgentSelect.vue'
-import SandboxConfigSelect from '@/views/ai1/sandbox/components/SandboxConfigSelect.vue'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { AgentSelect } from '@/views/ai1/agent/components'
+import { SandboxConfigSelect } from '@/views/ai1/sandbox/components'
+import { UserSelect } from '@/views/system/user/components'
 import SessionDetail from './modules/detail.vue'
 
 /** AI 会话管理 */

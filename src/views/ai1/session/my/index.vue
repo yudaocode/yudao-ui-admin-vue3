@@ -273,9 +273,9 @@ import {
   updateSessionMy
 } from '@/api/ai1/session'
 import type {
+  AiSessionMessageAnswerReqVO,
   AiSessionMessageRespVO,
   SessionMessageAsk,
-  SessionMessageAskAnswer,
   SessionStreamHandlers
 } from '@/api/ai1/session/message'
 import {
@@ -305,9 +305,7 @@ import {
 import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
 import SessionList from '../modules/session-list.vue'
 import SessionMessageList from '../modules/message-list.vue'
-import SessionMemoryDrawer from '../components/SessionMemoryDrawer.vue'
-import SessionMessageInput from '../components/SessionMessageInput.vue'
-import SessionMessageSources from '../components/SessionMessageSources.vue'
+import { SessionMemoryDrawer, SessionMessageInput, SessionMessageSources } from '../components'
 
 /** AI Agent 会话 */
 defineOptions({ name: 'AiSession' })
@@ -1299,7 +1297,7 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
 const buildAnswerData = (
   askMessage: AiSessionMessageItem,
   ask: SessionMessageAsk,
-  answers: SessionMessageAskAnswer[]
+  answers: AiSessionMessageAnswerReqVO['answers']
 ) => ({
   messageId: askMessage.id,
   toolCallId: ask.toolCallId,
@@ -1324,7 +1322,7 @@ const answering = computed(() => answeringMessageId.value !== undefined)
 const handleAnswer = async (
   askMessage: AiSessionMessageItem,
   ask: SessionMessageAsk,
-  answers: SessionMessageAskAnswer[]
+  answers: AiSessionMessageAnswerReqVO['answers']
 ) => {
   if (streaming.value || answering.value || !activeSessionId.value) {
     return

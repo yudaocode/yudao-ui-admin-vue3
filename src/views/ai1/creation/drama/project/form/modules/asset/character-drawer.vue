@@ -268,7 +268,7 @@ import {
   AiDramaStatusEnum,
   isAiDramaRunning
 } from '@/views/ai1/utils/constants'
-import AssetImage from '../../../../components/AssetImage.vue'
+import { AssetImage } from '../../../../components'
 import { DramaAudioGenerateForm } from '../../../components'
 
 /** AI 短剧：角色详情 */

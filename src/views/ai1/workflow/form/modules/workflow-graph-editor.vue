@@ -291,7 +291,7 @@ import {
   summarizeWorkflowExtraNode,
   summarizeWorkflowNode
 } from '../../utils/node'
-import WorkflowNodeCard from '../../components/workflow-node-card.vue'
+import { WorkflowNodeCard, LoopNodeCard } from '../../components'
 import LlmNodeForm from './node/llm-node-form.vue'
 import KnowledgeNodeForm from './node/knowledge-node-form.vue'
 import ConditionNodeForm from './node/condition-node-form.vue'
@@ -310,7 +310,6 @@ import MindMapNodeForm from './node/mind-map-node-form.vue'
 import StartNodeForm from './node/start-node-form.vue'
 import TemplateNodeForm from './node/template-node-form.vue'
 import EndNodeForm from './node/end-node-form.vue'
-import LoopNodeCard from '../../components/loop-node-card.vue'
 
 /** AI 工作流：Vue Flow 图编辑器 */
 defineOptions({ name: 'AiWorkflowGraphEditor' })

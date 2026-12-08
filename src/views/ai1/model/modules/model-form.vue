@@ -220,7 +220,7 @@ import type {
   AiModelSaveReqVO
 } from '@/api/ai1/model'
 import { createModel, getModel, updateModel } from '@/api/ai1/model'
-import ModelProviderSelect from '@/views/ai1/model/components/ModelProviderSelect.vue'
+import { ModelProviderSelect } from '@/views/ai1/model/components'
 import { CommonStatusEnum } from '@/utils/constants'
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import {

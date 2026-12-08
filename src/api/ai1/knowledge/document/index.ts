@@ -58,20 +58,6 @@ export interface AiKnowledgeChunkRuleReqVO {
   chunkModelId?: number // 智能分段使用的对话模型编号，智能时必填
 }
 
-/** AI 知识库文档预览的解析摘要 */
-export interface AiKnowledgeDocumentPreviewSummary {
-  pageCount?: number // 页数
-  elementCount?: number // 结构元素数
-  tableCount?: number // 表格数
-  imageCount?: number // 图片数
-  chunkCount?: number // 分段数
-  contentLength?: number // 内容长度
-  tokens?: number // Token 数
-  parseSnapshot?: Record<string, any> // 本次处理实际使用的解析配置快照
-  engineMetadata?: Record<string, any> // 解析器返回的元数据
-  splitter?: string // 自动分段实际选用的切分器
-}
-
 /** AI 知识库文档预览 Response VO */
 export interface AiKnowledgeDocumentPreviewRespVO {
   id: number // 文档编号
@@ -83,7 +69,18 @@ export interface AiKnowledgeDocumentPreviewRespVO {
   mdContent?: string // MARKDOWN
   mdSource?: string // MARKDOWN 来源：DOCLING Docling 产出；ORIGINAL Markdown 源文件原文
   mdEmptyReason?: string // MARKDOWN 为空的原因
-  summary?: AiKnowledgeDocumentPreviewSummary // SUMMARY
+  summary?: {
+    pageCount?: number // 页数
+    elementCount?: number // 结构元素数
+    tableCount?: number // 表格数
+    imageCount?: number // 图片数
+    chunkCount?: number // 分段数
+    contentLength?: number // 内容长度
+    tokens?: number // Token 数
+    parseSnapshot?: Record<string, any> // 本次处理实际使用的解析配置快照
+    engineMetadata?: Record<string, any> // 解析器返回的元数据
+    splitter?: string // 自动分段实际选用的切分器
+  } // SUMMARY
 }
 
 /** AI 知识库文档图片 Response VO */
@@ -102,16 +99,13 @@ export interface AiKnowledgeDocumentImageRespVO {
   ocrText?: string // OCR 文本
 }
 
-/** AI 知识库文档导入预览的单个文档 */
-export interface AiKnowledgeDocumentImportPreviewDocument {
-  name: string // 文档名称
-  url: string // 文档 URL
-}
-
 /** AI 知识库文档导入预览 Request VO */
 export interface AiKnowledgeDocumentImportPreviewReqVO {
   knowledgeId: number // 知识库编号
-  list: AiKnowledgeDocumentImportPreviewDocument[] // 文档列表
+  list: {
+    name: string // 文档名称
+    url: string // 文档 URL
+  }[] // 文档列表
 }
 
 /** AI 知识库文档导入预览 Response VO：result 0 导入；1 拒绝（整批不能提交）；2 跳过；3 覆盖旧文档；4 不导入 */
@@ -130,38 +124,32 @@ export interface AiKnowledgeDocumentImportPreviewRespVO {
   message: string // 面向用户的提示
 }
 
-/** AI 知识库文档批量创建的单个文档 */
-export interface AiKnowledgeDocumentCreateListDocument {
-  name: string // 文档名称
-  url: string // 文档 URL
-  source?: number // 导入方式：10 上传；20 远程链接，缺省 10
-  fileType?: string // 文件格式
-  fileSize?: number // 原文件字节数
-  expectedResult?: number // 导入预览时该文件的处理结果
-  expectedMatchedDocumentId?: number // 导入预览时命中的已有文档编号
-}
-
 /** AI 知识库文档批量创建 Request VO */
 export interface AiKnowledgeDocumentCreateListReqVO extends AiKnowledgeChunkRuleReqVO {
   knowledgeId: number // 知识库编号
   expectedDedupStrategy?: number // 导入预览时的去重策略
   expectedDedupAction?: number // 导入预览时的冲突动作
-  list: AiKnowledgeDocumentCreateListDocument[] // 文档列表
-}
-
-/** AI 知识库文档批量创建的单个文件结果；changed 为 true 表示与导入预览时的预期不一致，该文件未导入，需重新预览确认 */
-export interface AiKnowledgeDocumentCreateListItem {
-  name?: string // 文档名称
-  result?: number // 结果
-  documentId?: number // 文档编号；跳过或不导入时为空
-  message?: string // 提示
-  changed?: boolean // 是否与导入预览时的预期不一致
+  list: {
+    name: string // 文档名称
+    url: string // 文档 URL
+    source?: number // 导入方式：10 上传；20 远程链接，缺省 10
+    fileType?: string // 文件格式
+    fileSize?: number // 原文件字节数
+    expectedResult?: number // 导入预览时该文件的处理结果
+    expectedMatchedDocumentId?: number // 导入预览时命中的已有文档编号
+  }[] // 文档列表
 }
 
 /** AI 知识库文档批量创建 Response VO */
 export interface AiKnowledgeDocumentCreateListRespVO {
   ids: number[] // 实际创建的文档编号
-  items: AiKnowledgeDocumentCreateListItem[] // 逐个文件的处理结果，与请求顺序一致
+  items: {
+    name?: string // 文档名称
+    result?: number // 结果
+    documentId?: number // 文档编号；跳过或不导入时为空
+    message?: string // 提示
+    changed?: boolean // 是否与导入预览时的预期不一致
+  }[] // 逐个文件的处理结果，与请求顺序一致
 }
 
 /** AI 知识库文档更新 Request VO */

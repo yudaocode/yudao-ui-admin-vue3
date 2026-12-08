@@ -184,7 +184,7 @@ import { getIntDictOptions, getStrDictOptions, getBoolDictOptions, DICT_TYPE } f
 import { dateFormatter } from '@/utils/formatTime'
 import type { AiVideoRespVO } from '@/api/ai1/creation/video'
 import { getVideoPage, updateVideo } from '@/api/ai1/creation/video'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
 import { AiVideoStatusEnum } from '@/views/ai1/utils/constants'
 
 /** AI 视频生成管理 */

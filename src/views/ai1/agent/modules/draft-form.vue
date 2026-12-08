@@ -37,7 +37,7 @@
 import type { AiAgentDraftRespVO } from '@/api/ai1/agent'
 import { generateAgentDraft } from '@/api/ai1/agent'
 import type { AiModelRespVO } from '@/api/ai1/model'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { ModelSelect } from '@/views/ai1/model/components'
 import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 
 /** AI Agent 智能创建表单：只负责生成草稿，不保存 */

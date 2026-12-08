@@ -226,7 +226,7 @@ import { getIntDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 import { getMusicPage, updateMusic } from '@/api/ai1/creation/music'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
 import { AiMusicStatusEnum, isAiMusicRunning } from '@/views/ai1/utils/constants'
 import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
 

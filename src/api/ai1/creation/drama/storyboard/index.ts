@@ -135,25 +135,19 @@ export interface AiDramaStoryboardRespVO {
   updateTime?: Date // 更新时间
 }
 
-/** AI 短剧镜头声音预览的发言角色 */
-export interface AiDramaStoryboardVoiceSpeaker {
-  characterId: number // 角色编号
-  name: string // 角色名
-  voiceDescription?: string // 声音描述：作为文字说明写入视频提示词
-  sampleAudioUrl?: string // 选用样音的地址：为空表示没有选用样音
-}
-
-/** AI 短剧镜头声音预览的参考音频 */
-export interface AiDramaStoryboardVoiceReferenceAudio {
-  url: string // 音频地址
-  description: string // 说明
-}
-
 /** AI 短剧镜头声音预览 Response VO：生成镜头视频时使用的发言角色、参考音频 */
 export interface AiDramaStoryboardVoiceRespVO {
   explicit: boolean // 是否手动指定了发言角色：否则按台词自动识别
-  speakers: AiDramaStoryboardVoiceSpeaker[] // 发言角色：按顺序
-  referenceAudios: AiDramaStoryboardVoiceReferenceAudio[] // 参考音频：按提交时的编号顺序；视频模型不支持参考音频时不带
+  speakers: {
+    characterId: number // 角色编号
+    name: string // 角色名
+    voiceDescription?: string // 声音描述：作为文字说明写入视频提示词
+    sampleAudioUrl?: string // 选用样音的地址：为空表示没有选用样音
+  }[] // 发言角色：按顺序
+  referenceAudios: {
+    url: string // 音频地址
+    description: string // 说明
+  }[] // 参考音频：按提交时的编号顺序；视频模型不支持参考音频时不带
 }
 
 /** AI 短剧镜头视频提交前的视频 */

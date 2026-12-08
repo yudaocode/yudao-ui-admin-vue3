@@ -90,12 +90,6 @@ export interface SessionMessagePart {
   notice?: SessionMessageNotice // 后台子 Agent 的结束通知（notice）
 }
 
-/** 会话消息附件：非登记文件、签名失败或管理端查看时 url 为空 */
-export interface SessionMessageAttachment {
-  name: string // 文件名
-  url?: string // 临时访问地址
-}
-
 /** 知识库引用分块 */
 export interface SessionMessageChunk {
   id?: number // 分块编号
@@ -130,7 +124,10 @@ export interface AiSessionMessageRespVO {
   inputTokens?: number // 输入 Token 数
   outputTokens?: number // 输出 Token 数
   totalTokens?: number // 合计 Token 数
-  attachments?: SessionMessageAttachment[] // 附件：文件名 + 临时访问地址
+  attachments?: {
+    name: string // 文件名
+    url?: string // 访问地址，可能为空
+  }[] // 附件，仅用户消息
   chunks?: SessionMessageChunk[] // 知识库引用
   webSearchPages?: SessionMessageWebPage[] // 联网搜索结果
   createTime: Date // 创建时间
@@ -154,7 +151,11 @@ export interface AiSessionMessageSendReqVO {
 export interface AiSessionMessageAnswerReqVO {
   messageId: number // 提问所在的助手消息编号
   toolCallId: string // 提问的工具调用编号
-  answers: SessionMessageAskAnswer[] // 回答，与问题一一对应；跳过的题传 skipped 为 true
+  answers: {
+    options?: string[] // 选中的选项文字
+    text?: string // 自定义回答
+    skipped?: boolean // 是否跳过本题
+  }[] // 回答，与问题一一对应；跳过的题传 skipped 为 true
 }
 
 /** AI 会话消息 SSE 事件 */

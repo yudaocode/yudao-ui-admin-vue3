@@ -30,7 +30,7 @@
 <script setup lang="ts">
 import type { AiAgentRespVO } from '@/api/ai1/agent'
 import { getSimpleAgentList } from '@/api/ai1/agent'
-import SessionMemoryDrawer from '@/views/ai1/session/components/SessionMemoryDrawer.vue'
+import { SessionMemoryDrawer } from '@/views/ai1/session/components'
 
 defineOptions({ name: 'AiMemoryMy' })
 

@@ -28,18 +28,6 @@ export interface AiWorkflowRunConfirmReqVO {
   values?: Record<string, any> // 表单字段的值，key 为字段名
 }
 
-/** AI 工作流节点运行摘要；没有记录的节点即未执行 */
-export interface AiWorkflowRunNodeSummary {
-  nodeKey: string // 节点编号
-  iterationIndex?: number // 循环轮次，从 0 开始；循环外为 -1
-  status: number // 状态，参见 AiWorkflowNodeRunStatusEnum 枚举
-  errorMessage?: string | null // 失败 / 取消原因
-  retryCount?: number // 已重试次数
-  startTime: number // 开始时间
-  endTime?: number | null // 结束时间；运行中为空
-  duration?: number | null // 耗时，单位：毫秒；运行中为空
-}
-
 /** AI 工作流运行 Response VO */
 export interface AiWorkflowRunRespVO {
   id: number // 运行编号
@@ -54,7 +42,16 @@ export interface AiWorkflowRunRespVO {
   endTime?: number | null // 结束时间；运行中为空
   duration?: number | null // 耗时，单位：毫秒；运行中为空
   createTime?: number // 创建时间
-  nodes?: AiWorkflowRunNodeSummary[] // 节点摘要，按开始时间升序；仅 /get 返回
+  nodes?: {
+    nodeKey: string // 节点编号
+    iterationIndex?: number // 循环轮次，从 0 开始；循环外为 -1
+    status: number // 状态，参见 AiWorkflowNodeRunStatusEnum 枚举
+    errorMessage?: string | null // 失败 / 取消原因
+    retryCount?: number // 已重试次数
+    startTime: number // 开始时间
+    endTime?: number | null // 结束时间；运行中为空
+    duration?: number | null // 耗时，单位：毫秒；运行中为空
+  }[] // 节点摘要，按开始时间升序；仅 /get 返回
 }
 
 /** AI 工作流节点运行 Response VO：解析引用后的输入与输出 */

@@ -34,18 +34,15 @@ export interface AiWorkflowValidateReqVO {
   graph: string // 工作流模型（Vue Flow 图的 JSON 字符串，可未保存）
 }
 
-/** AI 工作流图校验错误 */
-export interface AiWorkflowGraphError {
-  nodeId?: string // 出错的节点编号；与整图相关时为空
-  edgeId?: string // 出错的边编号；不是边的错误时为空
-  field?: string // 出错的字段：节点的 id、type、data.config 内的配置路径，或边的 source、target
-  message: string // 错误信息
-}
-
 /** AI 工作流图校验 Response VO */
 export interface AiWorkflowValidateRespVO {
   valid: boolean // 是否通过
-  errors: AiWorkflowGraphError[] // 错误列表，通过时为空数组
+  errors: {
+    nodeId?: string // 出错的节点编号；与整图相关时为空
+    edgeId?: string // 出错的边编号；不是边的错误时为空
+    field?: string // 出错的字段：节点的 id、type、data.config 内的配置路径，或边的 source、target
+    message: string // 错误信息
+  }[] // 错误列表，通过时为空数组
 }
 
 /** 获得 AI 工作流分页 */

@@ -161,7 +161,7 @@ import type { AiMcpRespVO } from '@/api/ai1/mcp'
 import { getMcp, getMcpPage, updateMcpPublicStatus } from '@/api/ai1/mcp'
 import { AiMcpTransportOptions } from '@/views/ai1/utils/constants'
 import { formatMcpDisplayUrl } from '@/views/ai1/utils/format'
-import McpPreview from '../components/McpPreview.vue'
+import { McpPreview } from '../components'
 
 /** 控制台 MCP 管理：只保留查询与公开/不公开；新建、编辑、测试、授权由用户在【MCP 配置】完成 */
 defineOptions({ name: 'AiMcp' })

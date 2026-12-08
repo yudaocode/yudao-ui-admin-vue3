@@ -150,7 +150,7 @@ import {
   AiWriteXhsStyles,
   WriteExample
 } from '@/views/ai1/utils/constants'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { ModelSelect } from '@/views/ai1/model/components'
 
 const message = useMessage() // 消息弹窗
 

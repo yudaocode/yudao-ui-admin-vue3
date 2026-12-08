@@ -49,8 +49,7 @@ import type { AiWorkflowRunRespVO } from '@/api/ai1/workflow/run'
 import { validateWorkflow } from '@/api/ai1/workflow'
 import { checkPermi } from '@/utils/permission'
 import WorkflowGraphEditor from './workflow-graph-editor.vue'
-import WorkflowRunDrawer from '../../components/workflow-run-drawer.vue'
-import WorkflowRunRecordList from '../../components/workflow-run-record-list.vue'
+import { WorkflowRunDrawer, WorkflowRunRecordList } from '../../components'
 import {
   validateWorkflowGraph,
   type WorkflowGraph,

@@ -206,7 +206,7 @@ import {
   updateSandboxConfigStatus
 } from '@/api/ai1/sandbox'
 import * as UserApi from '@/api/system/user'
-import SandboxForm from './SandboxForm.vue'
+import SandboxForm from './modules/form.vue'
 
 /** AI 沙箱配置：管理员登记执行后端（首版只接入 Docker），Agent 选择后在会话内执行命令、读写文件 */
 defineOptions({ name: 'AiSandboxConfigList' })

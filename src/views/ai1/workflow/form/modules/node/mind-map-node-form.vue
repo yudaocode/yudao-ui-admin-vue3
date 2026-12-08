@@ -43,7 +43,7 @@
 
 <script setup lang="ts">
 import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
-import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
+import { ModelSelect } from '@/views/ai1/model/components'
 import { WORKFLOW_MEDIA_TIMEOUTS } from '../../../utils/node'
 import NodeReferenceTags from './node-reference-tags.vue'
 
