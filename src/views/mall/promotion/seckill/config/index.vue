@@ -122,8 +122,13 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { SeckillConfigApi, SeckillConfigVO } from '@/api/mall/promotion/seckill/seckillConfig'
-import SeckillConfigForm from './SeckillConfigForm.vue'
+import type { SeckillConfigRespVO } from '@/api/mall/promotion/seckill/seckillConfig'
+import {
+  deleteSeckillConfig,
+  getSeckillConfigPage,
+  updateSeckillConfigStatus
+} from '@/api/mall/promotion/seckill/seckillConfig'
+import SeckillConfigForm from './modules/form.vue'
 import { CommonStatusEnum } from '@/utils/constants'
 
 /** 秒杀时段 列表 */
@@ -133,7 +138,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<SeckillConfigVO[]>([]) // 列表的数据
+const list = ref<SeckillConfigRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -147,7 +152,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SeckillConfigApi.getSeckillConfigPage(queryParams)
+    const data = await getSeckillConfigPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -179,7 +184,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SeckillConfigApi.deleteSeckillConfig(id)
+    await deleteSeckillConfig(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -187,13 +192,13 @@ const handleDelete = async (id: number) => {
 }
 
 /** 修改用户状态 */
-const handleStatusChange = async (row: SeckillConfigVO) => {
+const handleStatusChange = async (row: SeckillConfigRespVO) => {
   try {
     // 修改状态的二次确认
     const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
     await message.confirm('确认要' + text + '"' + row.name + '"活动吗?')
     // 发起修改状态
-    await SeckillConfigApi.updateSeckillConfigStatus(row.id, row.status)
+    await updateSeckillConfigStatus(row.id, row.status)
     // 刷新列表
     await getList()
   } catch {

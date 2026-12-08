@@ -97,8 +97,11 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as DeliveryExpressTemplateApi from '@/api/mall/trade/delivery/expressTemplate'
-import ExpressTemplateForm from './ExpressTemplateForm.vue'
+import {
+  deleteDeliveryExpressTemplate,
+  getDeliveryExpressTemplatePage
+} from '@/api/mall/trade/delivery/expressTemplate'
+import ExpressTemplateForm from './modules/form.vue'
 
 defineOptions({ name: 'DeliveryExpressTemplate' })
 
@@ -119,7 +122,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DeliveryExpressTemplateApi.getDeliveryExpressTemplatePage(queryParams)
+    const data = await getDeliveryExpressTemplatePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -151,7 +154,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DeliveryExpressTemplateApi.deleteDeliveryExpressTemplate(id)
+    await deleteDeliveryExpressTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

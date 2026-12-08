@@ -122,7 +122,8 @@
 <script lang="ts" setup>
 import { propTypes } from '@/utils/propTypes'
 import { CHANGE_EVENT } from 'element-plus'
-import { PointActivityApi, PointActivityVO } from '@/api/mall/promotion/point'
+import type { PointActivityRespVO } from '@/api/mall/promotion/point'
+import { getPointActivityPage } from '@/api/mall/promotion/point'
 import { fenToYuanFormat } from '@/utils/formatter'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
@@ -148,7 +149,7 @@ defineProps({
 // 列表的总页数
 const total = ref(0)
 // 列表的数据
-const list = ref<PointActivityVO[]>([])
+const list = ref<PointActivityRespVO[]>([])
 // 列表的加载中
 const loading = ref(false)
 // 弹窗的是否展示
@@ -162,7 +163,7 @@ const queryParams = ref({
 })
 const getRedeemedQuantity = computed(() => (row: any) => (row.totalStock || 0) - (row.stock || 0)) // 获得商品已兑换数量
 /** 打开弹窗 */
-const open = (pointList?: PointActivityVO[]) => {
+const open = (pointList?: PointActivityRespVO[]) => {
   // 重置
   checkedActivities.value = []
   checkedStatus.value = {}
@@ -185,7 +186,7 @@ defineExpose({ open })
 const getList = async () => {
   loading.value = true
   try {
-    const data = await PointActivityApi.getPointActivityPage(queryParams.value)
+    const data = await getPointActivityPage(queryParams.value)
     list.value = data.list
     total.value = data.total
     // checkbox绑定undefined会有问题，需要给一个bool值
@@ -222,14 +223,14 @@ const isCheckAll = ref(false)
 // 全选框是否处于中间状态：不是全部选中 && 任意一个选中
 const isIndeterminate = ref(false)
 // 选中的活动
-const checkedActivities = ref<PointActivityVO[]>([])
+const checkedActivities = ref<PointActivityRespVO[]>([])
 // 选中状态：key为活动ID，value为是否选中
 const checkedStatus = ref<Record<string, boolean>>({})
 
 // 选中的活动 activityId
 const selectedActivityId = ref()
 /** 单选中时触发 */
-const handleSingleSelected = (pointActivityVO: PointActivityVO) => {
+const handleSingleSelected = (pointActivityVO: PointActivityRespVO) => {
   emits(CHANGE_EVENT, pointActivityVO)
   // 关闭弹窗
   dialogVisible.value = false
@@ -246,7 +247,7 @@ const handleEmitChange = () => {
 
 /** 确认选择时的触发事件 */
 const emits = defineEmits<{
-  (e: typeof CHANGE_EVENT, v: PointActivityVO | PointActivityVO[] | any): void
+  (e: typeof CHANGE_EVENT, v: PointActivityRespVO | PointActivityRespVO[] | any): void
 }>()
 
 /** 全选/全不选 */
@@ -265,7 +266,7 @@ const handleCheckAll = (checked: boolean) => {
  */
 const handleCheckOne = (
   checked: boolean,
-  pointActivity: PointActivityVO,
+  pointActivity: PointActivityRespVO,
   isCalcCheckAll: boolean
 ) => {
   if (checked) {
@@ -287,7 +288,7 @@ const handleCheckOne = (
 }
 
 // 查找活动在已选中活动列表中的索引
-const findCheckedIndex = (activityVO: PointActivityVO) =>
+const findCheckedIndex = (activityVO: PointActivityRespVO) =>
   checkedActivities.value.findIndex((item) => item.id === activityVO.id)
 
 // 计算全选框状态

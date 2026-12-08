@@ -1,14 +1,18 @@
 <template>
   <DiyEditor
     v-if="formData && !formLoading"
-    v-model="formData.property"
+    v-model="formData.property!"
     :title="formData.name"
     :libs="PAGE_LIBS"
     @save="submitForm"
   />
 </template>
 <script setup lang="ts">
-import * as DiyPageApi from '@/api/mall/promotion/diy/page'
+import type {
+  DiyPagePropertyRespVO,
+  DiyPagePropertyUpdateRequestVO
+} from '@/api/mall/promotion/diy/page'
+import { getDiyPageProperty, updateDiyPageProperty } from '@/api/mall/promotion/diy/page'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { PAGE_LIBS } from '@/components/DiyEditor/util'
 
@@ -18,14 +22,14 @@ defineOptions({ name: 'DiyPageDecorate' })
 const message = useMessage() // 消息弹窗
 
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<DiyPageApi.DiyPageVO>()
+const formData = ref<DiyPagePropertyRespVO>()
 const formRef = ref() // 表单 Ref
 
 // 获取详情
 const getPageDetail = async (id: any) => {
   formLoading.value = true
   try {
-    formData.value = await DiyPageApi.getDiyPageProperty(id)
+    formData.value = await getDiyPageProperty(id)
   } finally {
     formLoading.value = false
   }
@@ -38,7 +42,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    await DiyPageApi.updateDiyPageProperty(unref(formData)!)
+    await updateDiyPageProperty(unref(formData) as DiyPagePropertyUpdateRequestVO)
     message.success('保存成功')
   } finally {
     formLoading.value = false
@@ -54,7 +58,7 @@ const resetForm = () => {
     remark: '',
     previewPicUrls: [],
     property: ''
-  } as DiyPageApi.DiyPageVO
+  } as unknown as DiyPagePropertyRespVO
   formRef.value?.resetFields()
 }
 

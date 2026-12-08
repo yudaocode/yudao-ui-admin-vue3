@@ -202,7 +202,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as ConfigApi from '@/api/mall/trade/config'
+import type { TradeConfigRespVO, TradeConfigSaveReqVO } from '@/api/mall/trade/config'
+import { getConfig, updateConfig } from '@/api/mall/trade/config'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { cloneDeep } from 'lodash-es'
 
@@ -212,8 +213,8 @@ const message = useMessage() // 消息弹窗
 
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formRef = ref()
-const formData = ref<ConfigApi.ConfigVO>({
-  id: null,
+const formData = ref<Partial<TradeConfigRespVO> & { brokeragePosterUrls: string[] }>({
+  id: undefined,
   afterSaleRefundReasons: [],
   afterSaleReturnReasons: [],
   deliveryExpressFreeEnabled: false,
@@ -259,11 +260,11 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = cloneDeep(unref(formData.value)) as unknown as ConfigApi.ConfigVO
+    const data = cloneDeep(unref(formData.value)) as TradeConfigSaveReqVO
     // 金额放大
     data.deliveryExpressFreePrice = data.deliveryExpressFreePrice * 100
     data.brokerageWithdrawMinPrice = data.brokerageWithdrawMinPrice * 100
-    await ConfigApi.saveTradeConfig(data)
+    await updateConfig(data)
     message.success('保存成功')
   } finally {
     formLoading.value = false
@@ -271,10 +272,10 @@ const submitForm = async () => {
 }
 
 /** 查询交易中心配置 */
-const getConfig = async () => {
+const loadConfig = async () => {
   formLoading.value = true
   try {
-    const data = await ConfigApi.getTradeConfig()
+    const data = await getConfig()
     if (data != null) {
       formData.value = data
       // 金额缩小
@@ -288,6 +289,6 @@ const getConfig = async () => {
 
 /** 初始化 **/
 onMounted(() => {
-  getConfig()
+  loadConfig()
 })
 </script>

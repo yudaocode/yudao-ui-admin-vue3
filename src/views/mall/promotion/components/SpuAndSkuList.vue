@@ -40,12 +40,12 @@
     </el-table-column>
   </el-table>
 </template>
-<script generic="T extends Spu" lang="ts" setup>
+<script generic="T extends ProductSpuRespVO" lang="ts" setup>
 import { get } from 'lodash-es'
 import { formatToFraction } from '@/utils'
 import { isEmpty } from '@/utils/is'
 import { createImageViewer } from '@/components/ImageViewer'
-import { Spu } from '@/api/mall/product/spu'
+import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import { RuleConfig, SkuList } from '@/views/mall/product/spu/components'
 import { SpuProperty } from '@/views/mall/promotion/components/index'
 
@@ -60,7 +60,7 @@ const props = defineProps<{
   deletable?: boolean // SPU 是否可删除；
 }>()
 
-const spuData = ref<Spu[]>([]) // spu 详情数据列表
+const spuData = ref<ProductSpuRespVO[]>([]) // spu 详情数据列表
 const spuPropertyList = ref<SpuProperty<T>[]>([]) // spuId 对应的 sku 的属性列表
 const expandRowKeys = ref<string[]>([]) // 控制展开行需要设置 row-key 属性才能使用，该属性为展开行的 keys 数组。
 
@@ -140,7 +140,7 @@ watch(
   () => props.spuList,
   (data) => {
     if (!data) return
-    spuData.value = data as Spu[]
+    spuData.value = data as ProductSpuRespVO[]
   },
   {
     deep: true,

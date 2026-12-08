@@ -134,9 +134,14 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import PointActivityForm from './PointActivityForm.vue'
+import PointActivityForm from './modules/form.vue'
 import { fenToYuanFormat } from '@/utils/formatter'
-import { PointActivityApi } from '@/api/mall/promotion/point'
+import type { PointActivityPageReqVO, PointActivityRespVO } from '@/api/mall/promotion/point'
+import {
+  closePointActivity,
+  deletePointActivity,
+  getPointActivityPage
+} from '@/api/mall/promotion/point'
 
 defineOptions({ name: 'PointActivity' })
 
@@ -145,12 +150,11 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<PointActivityRespVO[]>([]) // 列表的数据
+const queryParams = reactive<PointActivityPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
-  status: null
+  status: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const getRedeemedQuantity = computed(() => (row: any) => (row.totalStock || 0) - (row.stock || 0)) // 获得商品已兑换数量
@@ -159,7 +163,7 @@ const getRedeemedQuantity = computed(() => (row: any) => (row.totalStock || 0) -
 const getList = async () => {
   loading.value = true
   try {
-    const data = await PointActivityApi.getPointActivityPage(queryParams)
+    const data = await getPointActivityPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -191,7 +195,7 @@ const handleClose = async (id: number) => {
     // 关闭的二次确认
     await message.confirm('确认关闭该积分商城活动吗？')
     // 发起关闭
-    await PointActivityApi.closePointActivity(id)
+    await closePointActivity(id)
     message.success('关闭成功')
     // 刷新列表
     await getList()
@@ -204,7 +208,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await PointActivityApi.deletePointActivity(id)
+    await deletePointActivity(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

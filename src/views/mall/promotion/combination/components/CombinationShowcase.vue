@@ -31,7 +31,8 @@
   />
 </template>
 <script lang="ts" setup>
-import * as CombinationActivityApi from '@/api/mall/promotion/combination/combinationActivity'
+import type { CombinationActivityRespVO } from '@/api/mall/promotion/combination/combinationActivity'
+import { getCombinationActivityListByIds } from '@/api/mall/promotion/combination/combinationActivity'
 import { propTypes } from '@/utils/propTypes'
 import { oneOfType } from 'vue-types'
 import { isArray } from '@/utils/is'
@@ -59,7 +60,7 @@ const canAdd = computed(() => {
 })
 
 // 拼团活动列表
-const Activitys = ref<CombinationActivityApi.CombinationActivityVO[]>([])
+const Activitys = ref<CombinationActivityRespVO[]>([])
 
 watch(
   () => props.modelValue,
@@ -81,7 +82,7 @@ watch(
       Activitys.value.length === 0 ||
       Activitys.value.some((combinationActivity) => !ids.includes(combinationActivity.id!))
     ) {
-      Activitys.value = await CombinationActivityApi.getCombinationActivityListByIds(ids)
+      Activitys.value = await getCombinationActivityListByIds(ids)
     }
   },
   { immediate: true }
@@ -99,8 +100,7 @@ const openCombinationActivityTableSelect = () => {
  * @param activityVOs 选中的活动列表
  */
 const handleActivitySelected = (
-  activityVOs:
-    CombinationActivityApi.CombinationActivityVO | CombinationActivityApi.CombinationActivityVO[]
+  activityVOs: CombinationActivityRespVO | CombinationActivityRespVO[]
 ) => {
   Activitys.value = isArray(activityVOs) ? activityVOs : [activityVOs]
   emitActivityChange()

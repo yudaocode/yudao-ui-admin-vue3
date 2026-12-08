@@ -95,8 +95,8 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { handleTree } from '@/utils/tree'
 import { dateFormatter } from '@/utils/formatTime'
-import * as ProductCategoryApi from '@/api/mall/product/category'
-import CategoryForm from './CategoryForm.vue'
+import { deleteCategory, getCategoryList } from '@/api/mall/product/category'
+import CategoryForm from './modules/form.vue'
 
 defineOptions({ name: 'ProductCategory' })
 
@@ -114,7 +114,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ProductCategoryApi.getCategoryList(queryParams)
+    const data = await getCategoryList(queryParams)
     list.value = handleTree(data, 'id', 'parentId')
   } finally {
     loading.value = false
@@ -144,7 +144,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ProductCategoryApi.deleteCategory(id)
+    await deleteCategory(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

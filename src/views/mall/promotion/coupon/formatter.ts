@@ -1,11 +1,11 @@
 import { CouponTemplateValidityTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/formatTime'
-import { CouponTemplateVO } from '@/api/mall/promotion/coupon/couponTemplate'
-import { CouponVO } from '@/api/mall/promotion/coupon/coupon'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/couponTemplate'
+import type { CouponPageItemRespVO } from '@/api/mall/promotion/coupon/coupon'
 import { floatToFixed2 } from '@/utils'
 
 // 格式化【优惠金额/折扣】
-export const discountFormat = (row: CouponTemplateVO | CouponVO) => {
+export const discountFormat = (row: CouponTemplateRespVO | CouponPageItemRespVO) => {
   if (row.discountType === PromotionDiscountTypeEnum.PRICE.type) {
     return `￥${floatToFixed2(row.discountPrice)}`
   }
@@ -16,7 +16,7 @@ export const discountFormat = (row: CouponTemplateVO | CouponVO) => {
 }
 
 // 格式化【领取上限】
-export const takeLimitCountFormat = (row: CouponTemplateVO) => {
+export const takeLimitCountFormat = (row: CouponTemplateRespVO) => {
   if (row.takeLimitCount) {
     if (row.takeLimitCount === -1) {
       return '无领取限制'
@@ -28,7 +28,7 @@ export const takeLimitCountFormat = (row: CouponTemplateVO) => {
 }
 
 // 格式化【有效期限】
-export const validityTypeFormat = (row: CouponTemplateVO) => {
+export const validityTypeFormat = (row: CouponTemplateRespVO) => {
   if (row.validityType === CouponTemplateValidityTypeEnum.DATE.type) {
     return `${formatDate(row.validStartTime)} 至 ${formatDate(row.validEndTime)}`
   }
@@ -39,7 +39,7 @@ export const validityTypeFormat = (row: CouponTemplateVO) => {
 }
 
 // 格式化【totalCount】
-export const totalCountFormat = (row: CouponTemplateVO) => {
+export const totalCountFormat = (row: CouponTemplateRespVO) => {
   if (row.totalCount === -1) {
     return '不限制'
   }
@@ -47,7 +47,7 @@ export const totalCountFormat = (row: CouponTemplateVO) => {
 }
 
 // 格式化【剩余数量】
-export const remainedCountFormat = (row: CouponTemplateVO) => {
+export const remainedCountFormat = (row: CouponTemplateRespVO) => {
   if (row.totalCount === -1) {
     return '不限制'
   }
@@ -55,6 +55,6 @@ export const remainedCountFormat = (row: CouponTemplateVO) => {
 }
 
 // 格式化【最低消费】
-export const usePriceFormat = (row: CouponTemplateVO) => {
+export const usePriceFormat = (row: CouponTemplateRespVO) => {
   return `￥${floatToFixed2(row.usePrice)}`
 }

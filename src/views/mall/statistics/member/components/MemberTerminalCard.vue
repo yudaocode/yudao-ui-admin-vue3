@@ -7,9 +7,9 @@
   </el-card>
 </template>
 <script lang="ts" setup>
-import * as MemberStatisticsApi from '@/api/mall/statistics/member'
+import type { MemberTerminalStatisticsRespVO } from '@/api/mall/statistics/member'
 import { EChartsOption } from 'echarts'
-import { MemberTerminalStatisticsRespVO } from '@/api/mall/statistics/member'
+import { getMemberTerminalStatisticsList } from '@/api/mall/statistics/member'
 import { DICT_TYPE, DictDataType, getIntDictOptions } from '@/utils/dict'
 import { CardTitle } from '@/components/Card'
 
@@ -45,9 +45,9 @@ const terminalChartOptions = reactive<EChartsOption>({
 }) as EChartsOption
 
 /** 按照终端，查询会员统计列表 */
-const getMemberTerminalStatisticsList = async () => {
+const loadMemberTerminalStatisticsList = async () => {
   loading.value = true
-  const list = await MemberStatisticsApi.getMemberTerminalStatisticsList()
+  const list = await getMemberTerminalStatisticsList()
   const dictDataList = getIntDictOptions(DICT_TYPE.TERMINAL)
   terminalChartOptions.series![0].data = dictDataList.map((dictData: DictDataType) => {
     const userCount = list.find(
@@ -63,6 +63,6 @@ const getMemberTerminalStatisticsList = async () => {
 
 /** 初始化 **/
 onMounted(() => {
-  getMemberTerminalStatisticsList()
+  loadMemberTerminalStatisticsList()
 })
 </script>

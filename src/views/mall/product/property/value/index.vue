@@ -92,8 +92,9 @@
 import { parseId } from '@/utils/id'
 
 import { dateFormatter } from '@/utils/formatTime'
-import * as PropertyApi from '@/api/mall/product/property'
-import ValueForm from './ValueForm.vue'
+import type { ProductPropertyRespVO, ProductPropertyValueRespVO } from '@/api/mall/product/property'
+import { deletePropertyValue, getProperty, getPropertyValuePage } from '@/api/mall/product/property'
+import ValueForm from './modules/form.vue'
 
 defineOptions({ name: 'ProductPropertyValue' })
 
@@ -103,7 +104,7 @@ const { params } = useRoute() // 查询参数
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<PropertyApi.PropertyValueVO[]>([]) // 列表的数据
+const list = ref<ProductPropertyValueRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -111,13 +112,13 @@ const queryParams = reactive({
   name: undefined
 })
 const queryFormRef = ref() // 搜索的表单
-const propertyOptions = ref<PropertyApi.PropertyVO[]>([]) // 属性项的列表
+const propertyOptions = ref<ProductPropertyRespVO[]>([]) // 属性项的列表
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await PropertyApi.getPropertyValuePage(queryParams)
+    const data = await getPropertyValuePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -149,7 +150,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await PropertyApi.deletePropertyValue(id)
+    await deletePropertyValue(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -160,6 +161,6 @@ const handleDelete = async (id: number) => {
 onMounted(async () => {
   await getList()
   // 属性项下拉框数据
-  propertyOptions.value.push(await PropertyApi.getProperty(queryParams.propertyId))
+  propertyOptions.value.push(await getProperty(queryParams.propertyId))
 })
 </script>

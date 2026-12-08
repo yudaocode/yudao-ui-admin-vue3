@@ -115,8 +115,9 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import * as DiyPageApi from '@/api/mall/promotion/diy/page'
-import DiyPageForm from './DiyPageForm.vue'
+import type { DiyPagePageReqVO, DiyPageRespVO } from '@/api/mall/promotion/diy/page'
+import { deleteDiyPage, getDiyPagePage } from '@/api/mall/promotion/diy/page'
+import DiyPageForm from './modules/form.vue'
 
 /** 装修页面 */
 defineOptions({ name: 'DiyPage' })
@@ -126,11 +127,11 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<DiyPageRespVO[]>([]) // 列表的数据
+const queryParams = reactive<DiyPagePageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
+  name: undefined,
   createTime: [] as string[]
 })
 const queryFormRef = ref() // 搜索的表单
@@ -139,7 +140,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DiyPageApi.getDiyPagePage(queryParams)
+    const data = await getDiyPagePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -171,7 +172,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DiyPageApi.deleteDiyPage(id)
+    await deleteDiyPage(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

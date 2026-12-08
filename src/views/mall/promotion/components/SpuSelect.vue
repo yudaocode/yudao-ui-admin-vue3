@@ -119,8 +119,13 @@ import { createImageViewer } from '@/components/ImageViewer'
 import { floatToFixed2, formatToFraction } from '@/utils'
 import { defaultProps, handleTree } from '@/utils/tree'
 
-import * as ProductCategoryApi from '@/api/mall/product/category'
-import * as ProductSpuApi from '@/api/mall/product/spu'
+import { getCategoryList } from '@/api/mall/product/category'
+import type {
+  ProductSkuRespVO,
+  ProductSpuPageReqVO,
+  ProductSpuRespVO
+} from '@/api/mall/product/spu'
+import { getSpuDetail, getSpuPage } from '@/api/mall/product/spu'
 import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'PromotionSpuSelect' })
@@ -138,25 +143,25 @@ const list = ref<any[]>([]) // 列表的数据
 const loading = ref(false) // 列表的加载中
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
-const queryParams = ref({
+const queryParams = ref<ProductSpuPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   tabType: 0, // 默认获取上架的商品
   name: '',
-  categoryId: null,
+  categoryId: undefined,
   createTime: []
 }) // 查询参数
 const propertyList = ref<PropertyAndValues[]>([]) // 商品属性列表
 const spuListRef = ref<TableInstance>()
 const skuListRef = ref<InstanceType<typeof SkuList>>() // 商品属性选择 Ref
-const spuData = ref<ProductSpuApi.Spu>() // 商品详情
+const spuData = ref<ProductSpuRespVO>() // 商品详情
 const isExpand = ref(false) // 控制 SKU 列表显示
 const expandRowKeys = ref<string[]>() // 控制展开行需要设置 row-key 属性才能使用，该属性为展开行的 keys 数组。
 
 //============ 商品选择相关 ============
 const selectedSpuId = ref<number>(0) // 选中的商品 spuId
 const selectedSkuIds = ref<number[]>([]) // 选中的商品 skuIds
-const selectSku = (val: ProductSpuApi.Sku[]) => {
+const selectSku = (val: ProductSkuRespVO[]) => {
   const skuTable = skuListRef.value?.getSkuTableRef()
   if (selectedSpuId.value === 0) {
     message.warning('请先选择商品再选择相应的规格！！！')
@@ -182,7 +187,7 @@ const selectSku = (val: ProductSpuApi.Sku[]) => {
     selectedSkuIds.value = val.map((sku) => sku.id!)
   }
 }
-const selectSpu = (val: ProductSpuApi.Spu[]) => {
+const selectSpu = (val: ProductSpuRespVO[]) => {
   if (val.length === 0) {
     selectedSpuId.value = 0
     return
@@ -205,10 +210,7 @@ const selectSpu = (val: ProductSpuApi.Spu[]) => {
 }
 
 // 计算商品属性
-const expandChange = async (
-  row: ProductSpuApi.Spu,
-  expandedRows?: ProductSpuApi.Spu[] | boolean
-) => {
+const expandChange = async (row: ProductSpuRespVO, expandedRows?: ProductSpuRespVO[] | boolean) => {
   // 判断需要展开的 spuId === 选择的 spuId。如果选择了 A 就展开 A 的 skuList。如果选择了 A 手动展开 B 则阻断
   // 目的防止误选 sku
   if (selectedSpuId.value !== 0) {
@@ -222,7 +224,7 @@ const expandChange = async (
       return
     }
   }
-  spuData.value = {}
+  spuData.value = {} as ProductSpuRespVO
   propertyList.value = []
   isExpand.value = false
   if (Array.isArray(expandedRows) ? expandedRows.length === 0 : expandedRows === false) {
@@ -231,8 +233,8 @@ const expandChange = async (
     return
   }
   // 获取 SPU 详情
-  const res = (await ProductSpuApi.getSpu(row.id as number)) as ProductSpuApi.Spu
-  res.skus?.forEach((item) => {
+  const res = (await getSpuDetail(row.id as number)) as ProductSpuRespVO
+  res.skus?.forEach((item: any) => {
     item.price = floatToFixed2(item.price)
     item.marketPrice = floatToFixed2(item.marketPrice)
     item.costPrice = floatToFixed2(item.costPrice)
@@ -282,7 +284,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ProductSpuApi.getSpuPage(queryParams.value)
+    const data = await getSpuPage(queryParams.value)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -302,7 +304,7 @@ const resetQuery = () => {
     pageSize: 10,
     tabType: 0, // 默认获取上架的商品
     name: '',
-    categoryId: null,
+    categoryId: undefined,
     createTime: []
   }
   getList()
@@ -322,7 +324,7 @@ const categoryList = ref() // 分类树
 onMounted(async () => {
   await getList()
   // 获得分类树
-  const data = await ProductCategoryApi.getCategoryList({})
+  const data = await getCategoryList({})
   categoryList.value = handleTree(data, 'id', 'parentId')
 })
 </script>

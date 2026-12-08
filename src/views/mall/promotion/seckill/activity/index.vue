@@ -156,9 +156,18 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as SeckillActivityApi from '@/api/mall/promotion/seckill/seckillActivity'
-import { SeckillConfigApi, SeckillConfigVO } from '@/api/mall/promotion/seckill/seckillConfig'
-import SeckillActivityForm from './SeckillActivityForm.vue'
+import type {
+  SeckillActivityPageReqVO,
+  SeckillActivityRespVO
+} from '@/api/mall/promotion/seckill/seckillActivity'
+import {
+  closeSeckillActivity,
+  deleteSeckillActivity,
+  getSeckillActivityPage
+} from '@/api/mall/promotion/seckill/seckillActivity'
+import type { SeckillConfigRespVO } from '@/api/mall/promotion/seckill/seckillConfig'
+import { getSeckillConfigList } from '@/api/mall/promotion/seckill/seckillConfig'
+import SeckillActivityForm from './modules/form.vue'
 import { formatDate } from '@/utils/formatTime'
 import { fenToYuanFormat } from '@/utils/formatter'
 import { fenToYuan } from '@/utils'
@@ -170,12 +179,12 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<SeckillActivityRespVO[]>([]) // 列表的数据
+const queryParams = reactive<SeckillActivityPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
-  status: null
+  name: undefined,
+  status: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -183,7 +192,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SeckillActivityApi.getSeckillActivityPage(queryParams)
+    const data = await getSeckillActivityPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -215,7 +224,7 @@ const handleClose = async (id: number) => {
     // 关闭的二次确认
     await message.confirm('确认关闭该秒杀活动吗？')
     // 发起关闭
-    await SeckillActivityApi.closeSeckillActivity(id)
+    await closeSeckillActivity(id)
     message.success('关闭成功')
     // 刷新列表
     await getList()
@@ -228,14 +237,14 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SeckillActivityApi.deleteSeckillActivity(id)
+    await deleteSeckillActivity(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
   } catch {}
 }
 
-const configList = ref<SeckillConfigVO[]>([]) // 时段配置精简列表
+const configList = ref<SeckillConfigRespVO[]>([]) // 时段配置精简列表
 const formatConfigNames = (configId) => {
   const config = configList.value.find((item) => item.id === configId)
   return config != null ? `${config.name}[${config.startTime} ~ ${config.endTime}]` : ''
@@ -250,6 +259,6 @@ const formatSeckillPrice = (products) => {
 onMounted(async () => {
   await getList()
   // 获得秒杀时间段
-  configList.value = await SeckillConfigApi.getSimpleSeckillConfigList()
+  configList.value = await getSeckillConfigList()
 })
 </script>

@@ -172,9 +172,10 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import * as CommentApi from '@/api/mall/product/comment'
-import CommentForm from './CommentForm.vue'
-import ReplyForm from './ReplyForm.vue'
+import type { ProductCommentPageReqVO, ProductCommentRespVO } from '@/api/mall/product/comment'
+import { getCommentPage, updateCommentVisible } from '@/api/mall/product/comment'
+import CommentForm from './modules/form.vue'
+import ReplyForm from './modules/reply-form.vue'
 
 defineOptions({ name: 'ProductComment' })
 
@@ -182,14 +183,14 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<CommentApi.CommentVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ProductCommentRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ProductCommentPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  replyStatus: null,
-  spuName: null,
-  userNickname: null,
-  orderId: null,
+  replyStatus: undefined,
+  spuName: undefined,
+  userNickname: undefined,
+  orderId: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -198,7 +199,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await CommentApi.getCommentPage(queryParams)
+    const data = await getCommentPage(queryParams)
     // visible 如果为 null，会导致刷新的时候触发 e-switch 的 change 事件
     data.list.forEach((item) => {
       if (!item.visible) {
@@ -237,14 +238,14 @@ const handleReply = (id: number) => {
 }
 
 /** 显示/隐藏 **/
-const handleVisibleChange = async (row: CommentApi.CommentVO) => {
+const handleVisibleChange = async (row: ProductCommentRespVO) => {
   if (loading.value) {
     return
   }
   let changedValue = row.visible
   try {
     await message.confirm(changedValue ? '是否显示评论？' : '是否隐藏评论？')
-    await CommentApi.updateCommentVisible({ id: row.id, visible: changedValue })
+    await updateCommentVisible({ id: row.id, visible: changedValue })
     await getList()
   } catch {
     row.visible = !changedValue

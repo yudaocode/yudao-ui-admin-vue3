@@ -91,7 +91,8 @@
 </template>
 <script setup lang="ts">
 import { CouponCardProperty } from './config'
-import * as CouponTemplateApi from '@/api/mall/promotion/coupon/couponTemplate'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/couponTemplate'
+import { getCouponTemplateList } from '@/api/mall/promotion/coupon/couponTemplate'
 import { CouponDiscount } from './component'
 import {
   CouponDiscountDesc,
@@ -103,12 +104,12 @@ defineOptions({ name: 'CouponCard' })
 // 定义属性
 const props = defineProps<{ property: CouponCardProperty }>()
 // 商品列表
-const couponList = ref<CouponTemplateApi.CouponTemplateVO[]>([])
+const couponList = ref<CouponTemplateRespVO[]>([])
 watch(
   () => props.property.couponIds,
   async () => {
     if (props.property.couponIds?.length > 0) {
-      couponList.value = await CouponTemplateApi.getCouponTemplateList(props.property.couponIds)
+      couponList.value = await getCouponTemplateList(props.property.couponIds)
     }
   },
   {

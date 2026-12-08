@@ -55,12 +55,13 @@
 <script lang="ts" setup>
 import { cloneDeep } from 'lodash-es'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import * as ProductSpuApi from '@/api/mall/product/spu'
-import InfoForm from './InfoForm.vue'
-import DescriptionForm from './DescriptionForm.vue'
-import OtherForm from './OtherForm.vue'
-import SkuForm from './SkuForm.vue'
-import DeliveryForm from './DeliveryForm.vue'
+import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
+import { createSpu, getSpuDetail, updateSpu } from '@/api/mall/product/spu'
+import InfoForm from './modules/info-form.vue'
+import DescriptionForm from './modules/description-form.vue'
+import OtherForm from './modules/other-form.vue'
+import SkuForm from './modules/sku-form.vue'
+import DeliveryForm from './modules/delivery-form.vue'
 import { convertToInteger, floatToFixed2, formatToFraction } from '@/utils'
 import { isEmpty } from '@/utils/is'
 
@@ -81,7 +82,7 @@ const deliveryRef = ref() // 物流设置 Ref
 const descriptionRef = ref() // 商品详情 Ref
 const otherRef = ref() // 其他设置 Ref
 // SPU 表单数据
-const formData = ref<ProductSpuApi.Spu>({
+const formData = ref<Partial<ProductSpuSaveReqVO>>({
   name: '', // 商品名称
   categoryId: undefined, // 商品分类
   keyword: '', // 关键字
@@ -123,8 +124,8 @@ const getDetail = async () => {
   if (id) {
     formLoading.value = true
     try {
-      const res = (await ProductSpuApi.getSpu(id)) as ProductSpuApi.Spu
-      res.skus?.forEach((item) => {
+      const res = (await getSpuDetail(id)) as Partial<ProductSpuSaveReqVO>
+      res.skus?.forEach((item: any) => {
         if (isDetail.value) {
           item.price = floatToFixed2(item.price)
           item.marketPrice = floatToFixed2(item.marketPrice)
@@ -159,13 +160,13 @@ const submitForm = async () => {
     await unref(descriptionRef)?.validate()
     await unref(otherRef)?.validate()
     // 深拷贝一份, 这样最终 server 端不满足，不需要影响原始数据
-    const deepCopyFormData = cloneDeep(unref(formData.value)) as ProductSpuApi.Spu
+    const deepCopyFormData = cloneDeep(unref(formData.value)) as Partial<ProductSpuSaveReqVO>
     // 校验商品名称不能为空（用于 SKU name）
     if (isEmpty(deepCopyFormData.name)) {
       message.error('商品名称不能为空')
       return
     }
-    deepCopyFormData.skus!.forEach((item) => {
+    deepCopyFormData.skus!.forEach((item: any) => {
       // 给sku name赋值（使用商品名称作为 SKU 名称）
       item.name = deepCopyFormData.name
       // sku相关价格元转分
@@ -183,13 +184,13 @@ const submitForm = async () => {
     })
     deepCopyFormData.sliderPicUrls = newSliderPicUrls
     // 校验都通过后提交表单
-    const data = deepCopyFormData as ProductSpuApi.Spu
+    const data = deepCopyFormData as ProductSpuSaveReqVO
     const id = params.id as unknown as number
     if (!id) {
-      await ProductSpuApi.createSpu(data)
+      await createSpu(data)
       message.success(t('common.createSuccess'))
     } else {
-      await ProductSpuApi.updateSpu(data)
+      await updateSpu(data)
       message.success(t('common.updateSuccess'))
     }
     close()

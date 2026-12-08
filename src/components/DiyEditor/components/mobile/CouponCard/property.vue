@@ -79,7 +79,8 @@
 <script setup lang="ts">
 import { CouponCardProperty } from './config'
 import { useVModel } from '@vueuse/core'
-import * as CouponTemplateApi from '@/api/mall/promotion/coupon/couponTemplate'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/couponTemplate'
+import { getCouponTemplateList } from '@/api/mall/promotion/coupon/couponTemplate'
 import { floatToFixed2 } from '@/utils'
 import { CouponTemplateTakeTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'
 import CouponSelect from '@/views/mall/promotion/coupon/components/CouponSelect.vue'
@@ -92,7 +93,7 @@ const emit = defineEmits(['update:modelValue'])
 const formData = useVModel(props, 'modelValue', emit)
 
 // 优惠券列表
-const couponList = ref<CouponTemplateApi.CouponTemplateVO[]>([])
+const couponList = ref<CouponTemplateRespVO[]>([])
 const couponSelectDialog = ref()
 // 添加优惠券
 const handleAddCoupon = () => {
@@ -106,7 +107,7 @@ watch(
   () => formData.value.couponIds,
   async () => {
     if (formData.value.couponIds?.length > 0) {
-      couponList.value = await CouponTemplateApi.getCouponTemplateList(formData.value.couponIds)
+      couponList.value = await getCouponTemplateList(formData.value.couponIds)
     }
   },
   {

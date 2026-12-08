@@ -147,8 +147,15 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as BargainActivityApi from '@/api/mall/promotion/bargain/bargainActivity'
-import BargainActivityForm from './BargainActivityForm.vue'
+import type {
+  BargainActivityPageItemRespVO,
+  BargainActivityPageReqVO
+} from '@/api/mall/promotion/bargain/bargainActivity'
+import {
+  closeBargainActivity,
+  getBargainActivityPage
+} from '@/api/mall/promotion/bargain/bargainActivity'
+import BargainActivityForm from './modules/form.vue'
 import { formatDate } from '@/utils/formatTime'
 import { fenToYuanFormat } from '@/utils/formatter'
 
@@ -159,12 +166,12 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<BargainActivityPageItemRespVO[]>([]) // 列表的数据
+const queryParams = reactive<BargainActivityPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
-  status: null
+  name: undefined,
+  status: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -172,7 +179,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await BargainActivityApi.getBargainActivityPage(queryParams)
+    const data = await getBargainActivityPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -205,7 +212,7 @@ const handleClose = async (id: number) => {
     // 关闭的二次确认
     await message.confirm('确认关闭该砍价活动吗？')
     // 发起关闭
-    await BargainActivityApi.closeBargainActivity(id)
+    await closeBargainActivity(id)
     message.success('关闭成功')
     // 刷新列表
     await getList()
@@ -218,7 +225,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await BargainActivityApi.closeBargainActivity(id)
+    await closeBargainActivity(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

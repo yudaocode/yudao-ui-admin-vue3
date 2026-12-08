@@ -287,10 +287,10 @@ import { PropType, Ref } from 'vue'
 import { copyValueToTarget, formatToFraction } from '@/utils'
 import { propTypes } from '@/utils/propTypes'
 import { UploadImg } from '@/components/UploadFile'
-import type { Property, Sku, Spu } from '@/api/mall/product/spu'
+import type { ProductSkuRespVO, ProductSkuSavePropertyReqVO } from '@/api/mall/product/spu'
 import { createImageViewer } from '@/components/ImageViewer'
 import { RuleConfig } from '@/views/mall/product/spu/components/index'
-import { PropertyAndValues } from './index'
+import type { PropertyAndValues, SkuListSpu, SkuRow } from './index'
 import { ElTable } from 'element-plus'
 import type { TableInstance } from 'element-plus'
 import { isEmpty } from '@/utils/is'
@@ -300,7 +300,7 @@ const message = useMessage() // 消息弹窗
 
 const props = defineProps({
   propFormData: {
-    type: Object as PropType<Spu>,
+    type: Object as PropType<SkuListSpu>,
     default: () => {}
   },
   propertyList: {
@@ -316,8 +316,8 @@ const props = defineProps({
   isComponent: propTypes.bool.def(false), // 是否作为 sku 选择组件
   isActivityComponent: propTypes.bool.def(false) // 是否作为 sku 活动配置组件
 })
-const formData: Ref<Spu | undefined> = ref<Spu>() // 表单数据
-const skuList = ref<Sku[]>([
+const formData: Ref<SkuListSpu | undefined> = ref<SkuListSpu>() // 表单数据
+const skuList = ref<SkuRow[]>([
   {
     name: '', // SKU 名称
     price: 0, // 商品价格
@@ -407,14 +407,15 @@ const getValue = (obj, arg) => {
 }
 
 const emit = defineEmits<{
-  (e: 'selectionChange', value: Sku[]): void
+  (e: 'selectionChange', value: ProductSkuRespVO[]): void
 }>()
 /**
  * 选择时触发
- * @param Sku 传递过来的选中的 sku 是一个数组
+ * @param ProductSkuRespVO 传递过来的选中的 sku 是一个数组
  */
-const handleSelectionChange = (val: Sku[]) => {
-  emit('selectionChange', val)
+const handleSelectionChange = (val: SkuRow[]) => {
+  // 选择模式下的 SKU 均为已保存数据，带有编号
+  emit('selectionChange', val as ProductSkuRespVO[])
 }
 
 /**
@@ -494,13 +495,15 @@ const validateData = (propertyList: any[]) => {
 }
 
 /** 构建所有排列组合 */
-const build = (propertyValuesList: Property[][]): Property[][] => {
+const build = (
+  propertyValuesList: ProductSkuSavePropertyReqVO[][]
+): ProductSkuSavePropertyReqVO[][] => {
   if (propertyValuesList.length === 0) {
     return []
   } else if (propertyValuesList.length === 1) {
     return propertyValuesList[0].map((item) => [item])
   } else {
-    const result: Property[][] = []
+    const result: ProductSkuSavePropertyReqVO[][] = []
     const rest = build(propertyValuesList.slice(1))
     for (let i = 0; i < propertyValuesList[0].length; i++) {
       for (let j = 0; j < rest.length; j++) {

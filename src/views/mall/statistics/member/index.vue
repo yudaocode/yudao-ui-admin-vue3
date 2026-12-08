@@ -121,12 +121,17 @@
   </div>
 </template>
 <script lang="ts" setup>
-import * as MemberStatisticsApi from '@/api/mall/statistics/member'
-import {
+import type {
   MemberAreaStatisticsRespVO,
   MemberSexStatisticsRespVO,
   MemberSummaryRespVO,
   MemberTerminalStatisticsRespVO
+} from '@/api/mall/statistics/member'
+import {
+  getMemberAreaStatisticsList,
+  getMemberSexStatisticsList,
+  getMemberSummary,
+  getMemberTerminalStatisticsList
 } from '@/api/mall/statistics/member'
 import SummaryCard from '@/components/SummaryCard/index.vue'
 import { EChartsOption } from 'echarts'
@@ -236,13 +241,13 @@ const areaChartOptions = reactive<EChartsOption>({
 }) as EChartsOption
 
 /** 查询会员统计 */
-const getMemberSummary = async () => {
-  summary.value = await MemberStatisticsApi.getMemberSummary()
+const loadMemberSummary = async () => {
+  summary.value = await getMemberSummary()
 }
 
 /** 按照省份，查询会员统计列表 */
-const getMemberAreaStatisticsList = async () => {
-  const list = await MemberStatisticsApi.getMemberAreaStatisticsList()
+const loadMemberAreaStatisticsList = async () => {
+  const list = await getMemberAreaStatisticsList()
   areaStatisticsList.value = list.map((item: MemberAreaStatisticsRespVO) => {
     return {
       ...item,
@@ -261,8 +266,8 @@ const getMemberAreaStatisticsList = async () => {
 }
 
 /** 按照性别，查询会员统计列表 */
-const getMemberSexStatisticsList = async () => {
-  const list = await MemberStatisticsApi.getMemberSexStatisticsList()
+const loadMemberSexStatisticsList = async () => {
+  const list = await getMemberSexStatisticsList()
   const dictDataList = getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)
   dictDataList.push({ label: '未知', value: null } as any)
   sexChartOptions.series![0].data = dictDataList.map((dictData: DictDataType) => {
@@ -277,8 +282,8 @@ const getMemberSexStatisticsList = async () => {
 }
 
 /** 按照终端，查询会员统计列表 */
-const getMemberTerminalStatisticsList = async () => {
-  const list = await MemberStatisticsApi.getMemberTerminalStatisticsList()
+const loadMemberTerminalStatisticsList = async () => {
+  const list = await getMemberTerminalStatisticsList()
   const dictDataList = getIntDictOptions(DICT_TYPE.TERMINAL)
   dictDataList.push({ label: '未知', value: null } as any)
   terminalChartOptions.series![0].data = dictDataList.map((dictData: DictDataType) => {
@@ -296,10 +301,10 @@ const getMemberTerminalStatisticsList = async () => {
 onMounted(async () => {
   loading.value = true
   await Promise.all([
-    getMemberSummary(),
-    getMemberTerminalStatisticsList(),
-    getMemberAreaStatisticsList(),
-    getMemberSexStatisticsList()
+    loadMemberSummary(),
+    loadMemberTerminalStatisticsList(),
+    loadMemberAreaStatisticsList(),
+    loadMemberSexStatisticsList()
   ])
   loading.value = false
 })

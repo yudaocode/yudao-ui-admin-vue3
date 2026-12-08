@@ -119,8 +119,10 @@
 import { parseId, isIdType } from '@/utils/id'
 
 import { PromotionCombinationProperty } from './config'
-import * as ProductSpuApi from '@/api/mall/product/spu'
-import * as CombinationActivityApi from '@/api/mall/promotion/combination/combinationActivity'
+import type { ProductSpuRespVO } from '@/api/mall/product/spu'
+import { getSpuList } from '@/api/mall/product/spu'
+import type { CombinationActivityRespVO } from '@/api/mall/promotion/combination/combinationActivity'
+import { getCombinationActivityListByIds } from '@/api/mall/promotion/combination/combinationActivity'
 import { fenToYuan } from '@/utils'
 
 /** 拼团卡片 */
@@ -128,9 +130,9 @@ defineOptions({ name: 'PromotionCombination' })
 // 定义属性
 const props = defineProps<{ property: PromotionCombinationProperty }>()
 // 商品列表
-const spuList = ref<ProductSpuApi.Spu[]>([])
+const spuList = ref<ProductSpuRespVO[]>([])
 const spuIdList = ref<number[]>([])
-const combinationActivityList = ref<CombinationActivityApi.CombinationActivityVO[]>([])
+const combinationActivityList = ref<CombinationActivityRespVO[]>([])
 
 watch(
   () => props.property.activityIds,
@@ -141,8 +143,7 @@ watch(
       // 检查活动ID的有效性
       if (Array.isArray(activityIds) && activityIds.length > 0) {
         // 获取拼团活动详情列表
-        combinationActivityList.value =
-          await CombinationActivityApi.getCombinationActivityListByIds(activityIds)
+        combinationActivityList.value = await getCombinationActivityListByIds(activityIds)
 
         // 获取拼团活动的 SPU 详情列表
         spuList.value = []
@@ -151,7 +152,7 @@ watch(
           .map(parseId)
           .filter(isIdType)
         if (spuIdList.value.length > 0) {
-          spuList.value = await ProductSpuApi.getSpuDetailList(spuIdList.value)
+          spuList.value = await getSpuList(spuIdList.value)
         }
 
         // 更新 SPU 的最低价格

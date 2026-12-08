@@ -212,12 +212,17 @@
   </div>
 </template>
 <script lang="ts" setup>
-import * as TradeStatisticsApi from '@/api/mall/statistics/trade'
-import TradeStatisticValue from './components/TradeStatisticValue.vue'
+import type { TradeSummaryRespVO, TradeTrendSummaryRespVO } from '@/api/mall/statistics/trade'
+import TradeStatisticValue from './modules/trade-statistic-value.vue'
 import SummaryCard from '@/components/SummaryCard/index.vue'
 import { EChartsOption } from 'echarts'
-import { DataComparisonRespVO } from '@/api/mall/statistics/common'
-import { TradeSummaryRespVO, TradeTrendSummaryRespVO } from '@/api/mall/statistics/trade'
+import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
+import {
+  exportTradeStatisticsExcel,
+  getTradeStatisticsAnalyse,
+  getTradeStatisticsList,
+  getTradeSummaryComparison
+} from '@/api/mall/statistics/trade'
 import { calculateRelativeRate, fenToYuanNumber } from '@/utils'
 import download from '@/utils/download'
 import { CardTitle } from '@/components/Card'
@@ -300,26 +305,26 @@ const getTradeTrendData = async () => {
     times[0] = DateUtil.formatDate(dayjs(times[0]).subtract(1, 'd'))
   }
   // 查询数据
-  await Promise.all([getTradeStatisticsAnalyse(), getTradeStatisticsList()])
+  await Promise.all([loadTradeStatisticsAnalyse(), loadTradeStatisticsList()])
   trendLoading.value = false
 }
 
 /** 查询交易统计 */
 const getTradeStatisticsSummary = async () => {
-  summary.value = await TradeStatisticsApi.getTradeStatisticsSummary()
+  summary.value = await getTradeSummaryComparison()
 }
 
 /** 查询交易状况数据统计 */
-const getTradeStatisticsAnalyse = async () => {
+const loadTradeStatisticsAnalyse = async () => {
   const times = shortcutDateRangePicker.value.times
-  trendSummary.value = await TradeStatisticsApi.getTradeStatisticsAnalyse({ times })
+  trendSummary.value = await getTradeStatisticsAnalyse({ times })
 }
 
 /** 查询交易状况数据列表 */
-const getTradeStatisticsList = async () => {
+const loadTradeStatisticsList = async () => {
   // 查询数据
   const times = shortcutDateRangePicker.value.times
-  const list = await TradeStatisticsApi.getTradeStatisticsList({ times })
+  const list = await getTradeStatisticsList({ times })
   // 处理数据
   for (let item of list) {
     item.turnoverPrice = fenToYuanNumber(item.turnoverPrice)
@@ -341,7 +346,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const times = shortcutDateRangePicker.value.times
-    const data = await TradeStatisticsApi.exportTradeStatisticsExcel({ times })
+    const data = await exportTradeStatisticsExcel({ times })
     download.excel(data, '交易状况.xls')
   } catch {
   } finally {

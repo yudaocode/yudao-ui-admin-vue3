@@ -1,37 +1,69 @@
 import request from '@/config/axios'
 
-export interface BannerVO {
-  id: number
-  title: string
-  picUrl: string
-  status: number
-  url: string
-  position: number
-  sort: number
-  memo: string
+/** Banner 分页 Request VO */
+export interface BannerPageReqVO extends PageParam {
+  title?: string // 标题
+  status?: number // 状态
+  createTime?: string[] // 创建时间
 }
 
-// 查询Banner管理列表
-export const getBannerPage = async (params) => {
-  return await request.get({ url: `/promotion/banner/page`, params })
+/** Banner Response VO */
+export interface BannerRespVO {
+  title: string // 标题
+  url: string // 跳转链接
+  picUrl: string // 图片地址
+  position: number // position
+  sort: number // 排序
+  status: number // 状态
+  memo?: string // 备注
+  id: number // 编号
+  createTime: Date // 创建时间
 }
 
-// 查询Banner管理详情
+/** Banner 创建 Request VO */
+export interface BannerCreateReqVO {
+  title: string // 标题
+  url: string // 跳转链接
+  picUrl: string // 图片地址
+  position: number // position
+  sort: number // 排序
+  status: number // 状态
+  memo?: string // 备注
+}
+
+/** Banner更新 Request VO */
+export interface BannerUpdateReqVO {
+  title: string // 标题
+  url: string // 跳转链接
+  picUrl: string // 图片地址
+  position: number // position
+  sort: number // 排序
+  status: number // 状态
+  memo?: string // 备注
+  id: number // banner 编号
+}
+
+/** 获得 Banner 分页 */
+export const getBannerPage = async (params: BannerPageReqVO) => {
+  return await request.get<PageResult<BannerRespVO[]>>({ url: '/promotion/banner/page', params })
+}
+
+/** 获得 Banner */
 export const getBanner = async (id: number) => {
-  return await request.get({ url: `/promotion/banner/get?id=` + id })
+  return await request.get<BannerRespVO>({ url: '/promotion/banner/get?id=' + id })
 }
 
-// 新增Banner管理
-export const createBanner = async (data: BannerVO) => {
-  return await request.post({ url: `/promotion/banner/create`, data })
+/** 创建 Banner */
+export const createBanner = async (data: BannerCreateReqVO) => {
+  return await request.post<number>({ url: '/promotion/banner/create', data })
 }
 
-// 修改Banner管理
-export const updateBanner = async (data: BannerVO) => {
-  return await request.put({ url: `/promotion/banner/update`, data })
+/** 更新 Banner */
+export const updateBanner = async (data: BannerUpdateReqVO) => {
+  return await request.put<boolean>({ url: '/promotion/banner/update', data })
 }
 
-// 删除Banner管理
+/** 删除 Banner */
 export const deleteBanner = async (id: number) => {
-  return await request.delete({ url: `/promotion/banner/delete?id=` + id })
+  return await request.delete<boolean>({ url: '/promotion/banner/delete?id=' + id })
 }

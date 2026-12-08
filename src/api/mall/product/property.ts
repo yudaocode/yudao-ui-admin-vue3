@@ -1,89 +1,120 @@
 import request from '@/config/axios'
 
-/**
- * 商品属性
- */
-export interface PropertyVO {
-  id?: number
-  /** 名称 */
-  name: string
-  /** 备注 */
-  remark?: string
+/** 属性项新增/更新 Request VO */
+export interface ProductPropertySaveReqVO {
+  id?: number // 主键
+  name: string // 名称
+  remark?: string // 备注
 }
 
-/**
- * 属性值
- */
-export interface PropertyValueVO {
-  id?: number
-  /** 属性项的编号 */
-  propertyId?: number
-  /** 名称 */
-  name: string
-  /** 备注 */
-  remark?: string
+/** 属性项 Response VO */
+export interface ProductPropertyRespVO {
+  id: number // 编号
+  name: string // 名称
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
-// ------------------------ 属性项 -------------------
-
-// 创建属性项
-export const createProperty = (data: PropertyVO) => {
-  return request.post({ url: '/product/property/create', data })
+/** 属性项 Request VO */
+export interface ProductPropertyPageReqVO extends PageParam {
+  name?: string // 名称
+  status?: number // 状态
+  createTime?: string[] // 创建时间
 }
 
-// 更新属性项
-export const updateProperty = (data: PropertyVO) => {
-  return request.put({ url: '/product/property/update', data })
+/** 商品属性值分页 Request VO */
+export interface ProductPropertyValuePageReqVO extends PageParam {
+  propertyId?: number // 属性项的编号
+  name?: string // 名称
+  status?: number // 状态
 }
 
-// 删除属性项
-export const deleteProperty = (id: number) => {
-  return request.delete({ url: `/product/property/delete?id=${id}` })
+/** 商品属性值 Response VO */
+export interface ProductPropertyValueRespVO {
+  id?: number // 主键
+  propertyId: number // 属性项的编号
+  name: string // 名称
+  remark?: string // 备注
+  createTime?: Date // 创建时间
 }
 
-// 获得属性项
-export const getProperty = (id: number): Promise<PropertyVO> => {
-  return request.get({ url: `/product/property/get?id=${id}` })
+/** 商品属性值新增/更新 Request VO */
+export interface ProductPropertyValueSaveReqVO {
+  id?: number // 主键
+  propertyId: number // 属性项的编号
+  name: string // 名称
+  remark?: string // 备注
 }
 
-// 获得属性项分页
-export const getPropertyPage = (params: PageParam) => {
-  return request.get({ url: '/product/property/page', params })
+/** 创建属性项 */
+export const createProperty = async (data: ProductPropertySaveReqVO) => {
+  return await request.post<number>({ url: '/product/property/create', data })
 }
 
-// 获得属性项精简列表
-export const getPropertySimpleList = (): Promise<PropertyVO[]> => {
-  return request.get({ url: '/product/property/simple-list' })
+/** 更新属性项 */
+export const updateProperty = async (data: ProductPropertySaveReqVO) => {
+  return await request.put<boolean>({ url: '/product/property/update', data })
 }
 
-// ------------------------ 属性值 -------------------
-
-// 获得属性值分页
-export const getPropertyValuePage = (params: PageParam & any) => {
-  return request.get({ url: '/product/property/value/page', params })
+/** 删除属性项 */
+export const deleteProperty = async (id: number) => {
+  return await request.delete<boolean>({ url: '/product/property/delete?id=' + id })
 }
 
-// 获得属性值
-export const getPropertyValue = (id: number): Promise<PropertyValueVO> => {
-  return request.get({ url: `/product/property/value/get?id=${id}` })
+/** 获得属性项 */
+export const getProperty = async (id: number) => {
+  return await request.get<ProductPropertyRespVO>({ url: '/product/property/get?id=' + id })
 }
 
-// 创建属性值
-export const createPropertyValue = (data: PropertyValueVO) => {
-  return request.post({ url: '/product/property/value/create', data })
+/** 获得属性项分页 */
+export const getPropertyPage = async (params: ProductPropertyPageReqVO) => {
+  return await request.get<PageResult<ProductPropertyRespVO[]>>({
+    url: '/product/property/page',
+    params
+  })
 }
 
-// 更新属性值
-export const updatePropertyValue = (data: PropertyValueVO) => {
-  return request.put({ url: '/product/property/value/update', data })
+/** 获得属性项精简列表 */
+export const getPropertySimpleList = async () => {
+  return await request.get<ProductPropertyRespVO[]>({ url: '/product/property/simple-list' })
 }
 
-// 删除属性值
-export const deletePropertyValue = (id: number) => {
-  return request.delete({ url: `/product/property/value/delete?id=${id}` })
+/** 获得属性值分页 */
+export const getPropertyValuePage = async (params: ProductPropertyValuePageReqVO) => {
+  return await request.get<PageResult<ProductPropertyValueRespVO[]>>({
+    url: '/product/property/value/page',
+    params
+  })
 }
 
-// 获得属性值精简列表
-export const getPropertyValueSimpleList = (propertyId: number): Promise<PropertyValueVO[]> => {
-  return request.get({ url: '/product/property/value/simple-list', params: { propertyId } })
+/** 获得属性值 */
+export const getPropertyValue = async (id: number) => {
+  return await request.get<ProductPropertyValueRespVO>({
+    url: '/product/property/value/get?id=' + id
+  })
+}
+
+/** 创建属性值 */
+export const createPropertyValue = async (data: ProductPropertyValueSaveReqVO) => {
+  return await request.post<number>({ url: '/product/property/value/create', data })
+}
+
+/** 更新属性值 */
+export const updatePropertyValue = async (data: ProductPropertyValueSaveReqVO) => {
+  return await request.put<boolean>({ url: '/product/property/value/update', data })
+}
+
+/** 删除属性值 */
+export const deletePropertyValue = async (id: number) => {
+  return await request.delete<boolean>({ url: '/product/property/value/delete?id=' + id })
+}
+
+/** 获得属性值精简列表 */
+export const getPropertyValueSimpleList = (
+  propertyId: number
+): Promise<ProductPropertyValueRespVO[]> => {
+  return request.get<ProductPropertyValueRespVO[]>({
+    url: '/product/property/value/simple-list',
+    params: { propertyId }
+  })
 }

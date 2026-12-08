@@ -205,13 +205,18 @@
 
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as BrokerageUserApi from '@/api/mall/trade/brokerage/user'
+import type { BrokerageUserPageReqVO, BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
+import {
+  clearBindUser,
+  getBrokerageUserPage,
+  updateBrokerageEnabled
+} from '@/api/mall/trade/brokerage/user'
 import { checkPermi } from '@/utils/permission'
 import { fenToYuanFormat } from '@/utils/formatter'
-import BrokerageUserUpdateForm from '@/views/mall/trade/brokerage/user/BrokerageUserUpdateForm.vue'
-import BrokerageUserListDialog from '@/views/mall/trade/brokerage/user/BrokerageUserListDialog.vue'
-import BrokerageOrderListDialog from '@/views/mall/trade/brokerage/user/BrokerageOrderListDialog.vue'
-import BrokerageUserCreateForm from '@/views/mall/trade/brokerage/user/BrokerageUserCreateForm.vue'
+import BrokerageUserUpdateForm from '@/views/mall/trade/brokerage/user/modules/update-form.vue'
+import BrokerageUserListDialog from '@/views/mall/trade/brokerage/user/modules/user-list-dialog.vue'
+import BrokerageOrderListDialog from '@/views/mall/trade/brokerage/user/modules/order-list-dialog.vue'
+import BrokerageUserCreateForm from '@/views/mall/trade/brokerage/user/modules/create-form.vue'
 
 defineOptions({ name: 'TradeBrokerageUser' })
 
@@ -219,11 +224,11 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<BrokerageUserApi.BrokerageUserVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<BrokerageUserRespVO[]>([]) // 列表的数据
+const queryParams = reactive<BrokerageUserPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  bindUserId: null,
+  bindUserId: undefined,
   brokerageEnabled: true,
   createTime: []
 })
@@ -233,7 +238,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await BrokerageUserApi.getBrokerageUserPage(queryParams)
+    const data = await getBrokerageUserPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -253,7 +258,7 @@ const resetQuery = () => {
   handleQuery()
 }
 
-const handleCommand = (command: string, row: BrokerageUserApi.BrokerageUserVO) => {
+const handleCommand = (command: string, row: BrokerageUserRespVO) => {
   switch (command) {
     case 'openBrokerageUserTable':
       openBrokerageUserTable(row.id)
@@ -284,7 +289,7 @@ const openBrokerageOrderTable = (id: number) => {
 
 /** 打开表单：修改上级推广人 */
 const updateFormRef = ref()
-const openUpdateBindUserForm = (row: BrokerageUserApi.BrokerageUserVO) => {
+const openUpdateBindUserForm = (row: BrokerageUserRespVO) => {
   updateFormRef.value.open(row)
 }
 
@@ -295,12 +300,12 @@ const openCreateUserForm = () => {
 }
 
 /** 清除上级推广人 */
-const handleClearBindUser = async (row: BrokerageUserApi.BrokerageUserVO) => {
+const handleClearBindUser = async (row: BrokerageUserRespVO) => {
   try {
     // 二次确认
     await message.confirm(`确认要清除"${row.nickname}"的上级推广人吗？`)
     // 发起修改
-    await BrokerageUserApi.clearBindUser({ id: row.id })
+    await clearBindUser({ id: row.id })
     message.success('清除成功')
     // 刷新列表
     await getList()
@@ -308,13 +313,13 @@ const handleClearBindUser = async (row: BrokerageUserApi.BrokerageUserVO) => {
 }
 
 /** 推广资格：开通/关闭 */
-const handleBrokerageEnabledChange = async (row: BrokerageUserApi.BrokerageUserVO) => {
+const handleBrokerageEnabledChange = async (row: BrokerageUserRespVO) => {
   try {
     // 二次确认
     const text = row.brokerageEnabled ? '开通' : '关闭'
     await message.confirm(`确认要${text}"${row.nickname}"的推广资格吗？`)
     // 发起修改
-    await BrokerageUserApi.updateBrokerageEnabled({ id: row.id, enabled: row.brokerageEnabled })
+    await updateBrokerageEnabled({ id: row.id, enabled: row.brokerageEnabled })
     message.success(text + '成功')
     // 刷新列表
     await getList()

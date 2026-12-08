@@ -4,29 +4,29 @@
     <el-descriptions title="订单信息">
       <el-descriptions-item label="订单号: ">{{ formData.orderNo }}</el-descriptions-item>
       <el-descriptions-item label="配送方式: ">
-        <dict-tag :type="DICT_TYPE.TRADE_DELIVERY_TYPE" :value="formData.order.deliveryType!" />
+        <dict-tag :type="DICT_TYPE.TRADE_DELIVERY_TYPE" :value="formData.order?.deliveryType!" />
       </el-descriptions-item>
       <el-descriptions-item label="订单类型: ">
-        <dict-tag :type="DICT_TYPE.TRADE_ORDER_TYPE" :value="formData.order.type!" />
+        <dict-tag :type="DICT_TYPE.TRADE_ORDER_TYPE" :value="formData.order?.type!" />
       </el-descriptions-item>
       <el-descriptions-item label="收货人: ">
-        {{ formData.order.receiverName }}
+        {{ formData.order?.receiverName }}
       </el-descriptions-item>
       <el-descriptions-item label="买家留言: ">
-        {{ formData.order.userRemark }}
+        {{ formData.order?.userRemark }}
       </el-descriptions-item>
       <el-descriptions-item label="订单来源: ">
-        <dict-tag :type="DICT_TYPE.TERMINAL" :value="formData.order.terminal!" />
+        <dict-tag :type="DICT_TYPE.TERMINAL" :value="formData.order?.terminal!" />
       </el-descriptions-item>
       <el-descriptions-item label="联系电话: ">
-        {{ formData.order.receiverMobile }}
+        {{ formData.order?.receiverMobile }}
       </el-descriptions-item>
-      <el-descriptions-item label="商家备注: ">{{ formData.order.remark }}</el-descriptions-item>
+      <el-descriptions-item label="商家备注: ">{{ formData.order?.remark }}</el-descriptions-item>
       <el-descriptions-item label="支付单号: ">
-        {{ formData.order.payOrderId }}
+        {{ formData.order?.payOrderId }}
       </el-descriptions-item>
       <el-descriptions-item label="付款方式: ">
-        <dict-tag :type="DICT_TYPE.PAY_CHANNEL_CODE" :value="formData.order.payChannelCode!" />
+        <dict-tag :type="DICT_TYPE.PAY_CHANNEL_CODE" :value="formData.order?.payChannelCode!" />
       </el-descriptions-item>
       <el-descriptions-item label="买家: ">{{ formData?.user?.nickname }}</el-descriptions-item>
     </el-descriptions>
@@ -151,11 +151,18 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import * as AfterSaleApi from '@/api/mall/trade/afterSale/index'
+import type { AfterSaleDetailRespVO } from '@/api/mall/trade/afterSale'
+import {
+  agreeAfterSale,
+  getAfterSaleDetail,
+  receiveAfterSale,
+  refundAfterSale,
+  refuseAfterSale
+} from '@/api/mall/trade/afterSale'
 import { fenToYuan } from '@/utils'
 import { DICT_TYPE, getDictLabel, getDictObj } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
-import UpdateAuditReasonForm from '@/views/mall/trade/afterSale/form/AfterSaleDisagreeForm.vue'
+import UpdateAuditReasonForm from '@/views/mall/trade/afterSale/modules/disagree-form.vue'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 
 defineOptions({ name: 'TradeAfterSaleDetail' })
@@ -164,10 +171,10 @@ const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 const { params } = useRoute() // 查询参数
 const { push, currentRoute } = useRouter() // 路由
-const formData = ref<AfterSaleApi.TradeAfterSaleDetailVO>({
+const formData = ref<AfterSaleDetailRespVO>({
   order: {},
   logs: []
-} as AfterSaleApi.TradeAfterSaleDetailVO)
+} as unknown as AfterSaleDetailRespVO)
 const updateAuditReasonFormRef = ref() // 拒绝售后表单 Ref
 
 /** 获得 userType 颜色 */
@@ -190,7 +197,7 @@ const getUserTypeColor = (type: number) => {
 const getDetail = async () => {
   const id = parseId(params.id)
   if (id) {
-    const res = await AfterSaleApi.getAfterSale(id)
+    const res = await getAfterSaleDetail(id)
     // 没有表单信息则关闭页面返回
     if (res == null) {
       message.notifyError('售后订单不存在')
@@ -205,7 +212,7 @@ const agree = async () => {
   try {
     // 二次确认
     await message.confirm('是否同意售后？')
-    await AfterSaleApi.agree(formData.value.id)
+    await agreeAfterSale(formData.value.id)
     // 提示成功
     message.success(t('common.success'))
     await getDetail()
@@ -222,7 +229,7 @@ const receive = async () => {
   try {
     // 二次确认
     await message.confirm('是否确认收货？')
-    await AfterSaleApi.receive(formData.value.id)
+    await receiveAfterSale(formData.value.id)
     // 提示成功
     message.success(t('common.success'))
     await getDetail()
@@ -234,7 +241,7 @@ const refuse = async () => {
   try {
     // 二次确认
     await message.confirm('是否拒绝收货？')
-    await AfterSaleApi.refuse(formData.value.id)
+    await refuseAfterSale(formData.value.id)
     // 提示成功
     message.success(t('common.success'))
     await getDetail()
@@ -246,7 +253,7 @@ const refund = async () => {
   try {
     // 二次确认
     await message.confirm('是否确认退款？')
-    await AfterSaleApi.refund(formData.value.id)
+    await refundAfterSale(formData.value.id)
     // 提示成功
     message.success(t('common.success'))
     await getDetail()

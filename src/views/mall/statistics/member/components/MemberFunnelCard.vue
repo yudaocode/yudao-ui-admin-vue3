@@ -86,10 +86,10 @@
   </el-card>
 </template>
 <script lang="ts" setup>
-import * as MemberStatisticsApi from '@/api/mall/statistics/member'
+import type { MemberAnalyseRespVO } from '@/api/mall/statistics/member'
 import dayjs from 'dayjs'
 import { calculateRelativeRate, fenToYuan } from '@/utils'
-import { MemberAnalyseRespVO } from '@/api/mall/statistics/member'
+import { getMemberAnalyse } from '@/api/mall/statistics/member'
 import { CardTitle } from '@/components/Card'
 
 /** 会员概览卡片 */
@@ -102,7 +102,8 @@ const analyseData = ref<MemberAnalyseRespVO>() // 会员分析数据
 const handleTimeRangeChange = async (times: [dayjs.ConfigType, dayjs.ConfigType]) => {
   loading.value = true
   // 查询数据
-  analyseData.value = await MemberStatisticsApi.getMemberAnalyse({ times })
+  // times 为日期对象，由 getMemberAnalyse 内部统一格式化
+  analyseData.value = await getMemberAnalyse({ times: times as unknown as string[] })
   loading.value = false
 }
 </script>

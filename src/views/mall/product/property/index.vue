@@ -101,8 +101,9 @@
 </template>
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as PropertyApi from '@/api/mall/product/property'
-import PropertyForm from './PropertyForm.vue'
+import type { ProductPropertyRespVO } from '@/api/mall/product/property'
+import { deleteProperty, getPropertyPage } from '@/api/mall/product/property'
+import PropertyForm from './modules/property-form.vue'
 
 const { push } = useRouter()
 
@@ -113,7 +114,7 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<ProductPropertyRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -126,7 +127,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await PropertyApi.getPropertyPage(queryParams)
+    const data = await getPropertyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -158,7 +159,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await PropertyApi.deleteProperty(id)
+    await deleteProperty(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

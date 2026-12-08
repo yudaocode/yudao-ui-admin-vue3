@@ -122,19 +122,23 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as BargainRecordApi from '@/api/mall/promotion/bargain/bargainRecord'
+import type {
+  BargainRecordPageItemRespVO,
+  BargainRecordPageReqVO
+} from '@/api/mall/promotion/bargain/bargainRecord'
+import { getBargainRecordPage } from '@/api/mall/promotion/bargain/bargainRecord'
 import { fenToYuanFormat } from '@/utils/formatter'
-import BargainRecordListDialog from './BargainRecordListDialog.vue'
+import BargainRecordListDialog from './modules/list-dialog.vue'
 
 defineOptions({ name: 'PromotionBargainRecord' })
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<BargainRecordPageItemRespVO[]>([]) // 列表的数据
+const queryParams = reactive<BargainRecordPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  status: null,
+  status: undefined,
   createTime: [] as string[]
 })
 const queryFormRef = ref() // 搜索的表单
@@ -143,7 +147,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await BargainRecordApi.getBargainRecordPage(queryParams)
+    const data = await getBargainRecordPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

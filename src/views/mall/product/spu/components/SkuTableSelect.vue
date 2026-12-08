@@ -34,7 +34,8 @@
 
 <script lang="ts" setup>
 import { ElTable } from 'element-plus'
-import * as ProductSpuApi from '@/api/mall/product/spu'
+import type { ProductSkuRespVO } from '@/api/mall/product/spu'
+import { getSpuDetail } from '@/api/mall/product/spu'
 import { propTypes } from '@/utils/propTypes'
 import { fenToYuan } from '@/utils'
 
@@ -51,7 +52,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const selectedSkuId = ref() // 选中的商品 spuId
 
 /** 选中时触发 */
-const handleSelected = (row: ProductSpuApi.Sku) => {
+const handleSelected = (row: ProductSkuRespVO) => {
   emits('change', row)
   // 关闭弹窗
   dialogVisible.value = false
@@ -60,7 +61,7 @@ const handleSelected = (row: ProductSpuApi.Sku) => {
 
 // 确认选择时的触发事件
 const emits = defineEmits<{
-  (e: 'change', spu: ProductSpuApi.Sku): void
+  (e: 'change', spu: ProductSkuRespVO): void
 }>()
 
 /** 打开弹窗 */
@@ -70,11 +71,11 @@ const open = () => {
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 查询列表 */
-const getSpuDetail = async () => {
+const loadSpuDetail = async () => {
   loading.value = true
   try {
-    const spu = await ProductSpuApi.getSpu(props.spuId)
-    list.value = spu.skus
+    const spu = await getSpuDetail(props.spuId)
+    list.value = spu.skus ?? []
   } finally {
     loading.value = false
   }
@@ -88,7 +89,7 @@ watch(
     if (!props.spuId) {
       return
     }
-    getSpuDetail()
+    loadSpuDetail()
   }
 )
 </script>

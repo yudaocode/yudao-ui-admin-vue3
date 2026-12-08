@@ -216,17 +216,21 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import * as TradeOrderApi from '@/api/mall/trade/order'
-import * as PickUpStoreApi from '@/api/mall/trade/delivery/pickUpStore'
+import type {
+  TradeOrderDetailRespVO,
+  TradeOrderPageReqVO,
+  TradeOrderSummaryRespVO
+} from '@/api/mall/trade/order'
+import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pickUpStore'
 import { DICT_TYPE } from '@/utils/dict'
 import { fenToYuan, floatToFixed2 } from '@/utils'
 import { fenToYuanFormat } from '@/utils/formatter'
 import SummaryCard from '@/components/SummaryCard/index.vue'
 import { dateFormatter } from '@/utils/formatTime'
 import { DeliveryTypeEnum } from '@/utils/constants'
-import { TradeOrderSummaryRespVO } from '@/api/mall/trade/order'
-import { DeliveryPickUpStoreVO } from '@/api/mall/trade/delivery/pickUpStore'
-import OrderPickUpForm from '@/views/mall/trade/order/form/OrderPickUpForm.vue'
+import { getOrderPage, getOrderSummary } from '@/api/mall/trade/order'
+import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pickUpStore'
+import OrderPickUpForm from '@/views/mall/trade/delivery/pickUpOrder/modules/pick-up-form.vue'
 import { ref, onMounted } from 'vue'
 import { getCurrentUserId } from '@/utils/auth'
 const message = useMessage() // 消息弹窗
@@ -257,9 +261,13 @@ defineOptions({ name: 'PickUpOrder' })
 
 const loading = ref(true) // 列表的加载中
 const total = ref(2) // 列表的总页数
-const list = ref<TradeOrderApi.OrderVO[]>([]) // 列表的数据
+const list = ref<TradeOrderDetailRespVO[]>([]) // 列表的数据
 const queryFormRef = ref<FormInstance>() // 搜索的表单
-const INIT_QUERY_PARAMS = {
+// 自提门店为单选，按单值提交（后端 List<Long> 参数可绑定单值）
+type PickUpOrderQueryParams = Omit<TradeOrderPageReqVO, 'pickUpStoreIds'> & {
+  pickUpStoreIds?: number
+}
+const INIT_QUERY_PARAMS: PickUpOrderQueryParams = {
   // 页数
   pageNo: 1,
   // 每页显示数量
@@ -306,9 +314,9 @@ const getList = async () => {
   loading.value = true
   try {
     // 统计
-    summary.value = await TradeOrderApi.getOrderSummary(unref(queryParams))
+    summary.value = await getOrderSummary(unref(queryParams) as unknown as TradeOrderPageReqVO)
     // 分页
-    const data = await TradeOrderApi.getOrderPage(unref(queryParams))
+    const data = await getOrderPage(unref(queryParams) as unknown as TradeOrderPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -333,9 +341,9 @@ const resetQuery = () => {
 }
 
 /** 自提门店精简列表 */
-const pickUpStoreList = ref<DeliveryPickUpStoreVO[]>([])
+const pickUpStoreList = ref<DeliveryPickUpStoreSimpleRespVO[]>([])
 const getPickUpStoreList = async () => {
-  pickUpStoreList.value = await PickUpStoreApi.getSimpleDeliveryPickUpStoreList()
+  pickUpStoreList.value = await getSimpleDeliveryPickUpStoreList()
   // 移除自己无法核销的门店
   const userId = getCurrentUserId()
   pickUpStoreList.value = pickUpStoreList.value.filter((item) =>

@@ -119,8 +119,10 @@
 import { parseId, isIdType } from '@/utils/id'
 
 import { PromotionSeckillProperty } from './config'
-import * as ProductSpuApi from '@/api/mall/product/spu'
-import * as SeckillActivityApi from '@/api/mall/promotion/seckill/seckillActivity'
+import type { ProductSpuRespVO } from '@/api/mall/product/spu'
+import { getSpuList } from '@/api/mall/product/spu'
+import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckillActivity'
+import { getSeckillActivityListByIds } from '@/api/mall/promotion/seckill/seckillActivity'
 import { fenToYuan } from '@/utils'
 
 /** 秒杀卡片 */
@@ -128,9 +130,9 @@ defineOptions({ name: 'PromotionSeckill' })
 // 定义属性
 const props = defineProps<{ property: PromotionSeckillProperty }>()
 // 商品列表
-const spuList = ref<ProductSpuApi.Spu[]>([])
+const spuList = ref<ProductSpuRespVO[]>([])
 const spuIdList = ref<number[]>([])
-const seckillActivityList = ref<SeckillActivityApi.SeckillActivityVO[]>([])
+const seckillActivityList = ref<SeckillActivityRespVO[]>([])
 
 watch(
   () => props.property.activityIds,
@@ -141,8 +143,7 @@ watch(
       // 检查活动ID的有效性
       if (Array.isArray(activityIds) && activityIds.length > 0) {
         // 获取秒杀活动详情列表
-        seckillActivityList.value =
-          await SeckillActivityApi.getSeckillActivityListByIds(activityIds)
+        seckillActivityList.value = await getSeckillActivityListByIds(activityIds)
 
         // 获取秒杀活动的 SPU 详情列表
         spuList.value = []
@@ -151,7 +152,7 @@ watch(
           .map(parseId)
           .filter(isIdType)
         if (spuIdList.value.length > 0) {
-          spuList.value = await ProductSpuApi.getSpuDetailList(spuIdList.value)
+          spuList.value = await getSpuList(spuIdList.value)
         }
 
         // 更新 SPU 的最低价格

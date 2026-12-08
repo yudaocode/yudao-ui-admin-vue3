@@ -128,8 +128,9 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as BannerApi from '@/api/mall/promotion/banner'
-import BannerForm from './BannerForm.vue'
+import type { BannerPageReqVO, BannerRespVO } from '@/api/mall/promotion/banner'
+import { deleteBanner, getBannerPage } from '@/api/mall/promotion/banner'
+import BannerForm from './modules/form.vue'
 import { createImageViewer } from '@/components/ImageViewer'
 
 defineOptions({ name: 'Banner' })
@@ -139,12 +140,12 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<BannerRespVO[]>([]) // 列表的数据
+const queryParams = reactive<BannerPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  title: null,
-  status: null,
+  title: undefined,
+  status: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -160,7 +161,7 @@ const imagePreview = (imgUrl: string) => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await BannerApi.getBannerPage(queryParams)
+    const data = await getBannerPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -192,7 +193,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await BannerApi.deleteBanner(id)
+    await deleteBanner(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

@@ -218,8 +218,15 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter, formatDate } from '@/utils/formatTime'
-import * as BrokerageWithdrawApi from '@/api/mall/trade/brokerage/withdraw'
-import BrokerageWithdrawRejectForm from './BrokerageWithdrawRejectForm.vue'
+import type {
+  BrokerageWithdrawPageReqVO,
+  BrokerageWithdrawRespVO
+} from '@/api/mall/trade/brokerage/withdraw'
+import {
+  approveBrokerageWithdraw,
+  getBrokerageWithdrawPage
+} from '@/api/mall/trade/brokerage/withdraw'
+import BrokerageWithdrawRejectForm from './modules/reject-form.vue'
 import { BrokerageWithdrawStatusEnum, BrokerageWithdrawTypeEnum } from '@/utils/constants'
 import { fenToYuan } from '@/utils'
 
@@ -229,19 +236,16 @@ const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<BrokerageWithdrawRespVO[]>([]) // 列表的数据
+const queryParams = reactive<BrokerageWithdrawPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  userId: null,
+  userId: undefined,
   type: undefined,
-  userName: null,
-  userAccount: null,
+  userName: undefined,
+  userAccount: undefined,
   bankName: undefined,
   status: undefined,
-  auditReason: null,
-  auditTime: [],
-  remark: null,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -250,7 +254,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await BrokerageWithdrawApi.getBrokerageWithdrawPage(queryParams)
+    const data = await getBrokerageWithdrawPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -281,7 +285,7 @@ const handleApprove = async (id: number) => {
   try {
     loading.value = true
     await message.confirm('确定要审核通过吗？')
-    await BrokerageWithdrawApi.approveBrokerageWithdraw(id)
+    await approveBrokerageWithdraw(id)
     await message.success(t('common.success'))
     await getList()
   } finally {
@@ -294,7 +298,7 @@ const handleRetryTransfer = async (id: number) => {
   try {
     loading.value = true
     await message.confirm('确定要重新转账吗？')
-    await BrokerageWithdrawApi.approveBrokerageWithdraw(id)
+    await approveBrokerageWithdraw(id)
     await message.success(t('common.success'))
     await getList()
   } finally {

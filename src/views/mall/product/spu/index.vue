@@ -240,8 +240,15 @@ import { defaultProps, handleTree, treeToString } from '@/utils/tree'
 import { ProductSpuStatusEnum } from '@/utils/constants'
 import { fenToYuan } from '@/utils'
 import download from '@/utils/download'
-import * as ProductSpuApi from '@/api/mall/product/spu'
-import * as ProductCategoryApi from '@/api/mall/product/category'
+import type { ProductSpuRespVO } from '@/api/mall/product/spu'
+import {
+  deleteSpu,
+  exportSpuList,
+  getSpuCount,
+  getSpuPage,
+  updateStatus
+} from '@/api/mall/product/spu'
+import { getCategoryList } from '@/api/mall/product/category'
 
 defineOptions({ name: 'ProductSpu' })
 
@@ -253,7 +260,7 @@ const { push } = useRouter() // 路由跳转
 const loading = ref(false) // 列表的加载中
 const exportLoading = ref(false) // 导出的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ProductSpuApi.Spu[]>([]) // 列表的数据
+const list = ref<ProductSpuRespVO[]>([]) // 列表的数据
 // tabs 数据
 const tabsData = ref([
   {
@@ -297,7 +304,7 @@ const queryFormRef = ref() // 搜索的表单Ref
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ProductSpuApi.getSpuPage(queryParams.value)
+    const data = await getSpuPage(queryParams.value)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -313,7 +320,7 @@ const handleTabClick = (tab: TabsPaneContext) => {
 
 /** 获得每个 Tab 的数量 */
 const getTabsCount = async () => {
-  const res = await ProductSpuApi.getTabsCount(queryParams.value)
+  const res = await getSpuCount(queryParams.value)
   for (let objName in res) {
     tabsData.value[Number(objName)].count = res[objName]
   }
@@ -326,7 +333,7 @@ const handleStatus02Change = async (row: any, newStatus: number) => {
     const text = newStatus === ProductSpuStatusEnum.RECYCLE.status ? '加入到回收站' : '恢复到仓库'
     await message.confirm(`确认要"${row.name}"${text}吗？`)
     // 发起修改
-    await ProductSpuApi.updateStatus({ id: row.id, status: newStatus })
+    await updateStatus({ id: row.id, status: newStatus })
     message.success(text + '成功')
     // 刷新 tabs 数据
     await getTabsCount()
@@ -342,7 +349,7 @@ const handleStatusChange = async (row: any) => {
     const text = row.status ? '上架' : '下架'
     await message.confirm(`确认要${text}"${row.name}"吗？`)
     // 发起修改
-    await ProductSpuApi.updateStatus({ id: row.id, status: row.status })
+    await updateStatus({ id: row.id, status: row.status })
     message.success(text + '成功')
     // 刷新 tabs 数据
     await getTabsCount()
@@ -363,7 +370,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ProductSpuApi.deleteSpu(id)
+    await deleteSpu(id)
     message.success(t('common.delSuccess'))
     // 刷新tabs数据
     await getTabsCount()
@@ -414,7 +421,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await ProductSpuApi.exportSpu(queryParams.value)
+    const data = await exportSpuList(queryParams.value)
     download.excel(data, '商品列表.xls')
   } catch {
   } finally {
@@ -443,7 +450,7 @@ onMounted(async () => {
   await getTabsCount()
   await getList()
   // 获得分类树
-  const data = await ProductCategoryApi.getCategoryList({})
+  const data = await getCategoryList({})
   categoryList.value = handleTree(data, 'id', 'parentId')
 })
 </script>

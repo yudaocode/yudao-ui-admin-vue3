@@ -31,7 +31,8 @@
   />
 </template>
 <script lang="ts" setup>
-import * as SeckillActivityApi from '@/api/mall/promotion/seckill/seckillActivity'
+import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckillActivity'
+import { getSeckillActivityListByIds } from '@/api/mall/promotion/seckill/seckillActivity'
 import { propTypes } from '@/utils/propTypes'
 import { oneOfType } from 'vue-types'
 import { isArray } from '@/utils/is'
@@ -59,7 +60,7 @@ const canAdd = computed(() => {
 })
 
 // 秒杀活动列表
-const Activitys = ref<SeckillActivityApi.SeckillActivityVO[]>([])
+const Activitys = ref<SeckillActivityRespVO[]>([])
 
 watch(
   () => props.modelValue,
@@ -81,7 +82,7 @@ watch(
       Activitys.value.length === 0 ||
       Activitys.value.some((seckillActivity) => !ids.includes(seckillActivity.id!))
     ) {
-      Activitys.value = await SeckillActivityApi.getSeckillActivityListByIds(ids)
+      Activitys.value = await getSeckillActivityListByIds(ids)
     }
   },
   { immediate: true }
@@ -98,9 +99,7 @@ const openSeckillActivityTableSelect = () => {
  * 选择活动后触发
  * @param activityVOs 选中的活动列表
  */
-const handleActivitySelected = (
-  activityVOs: SeckillActivityApi.SeckillActivityVO | SeckillActivityApi.SeckillActivityVO[]
-) => {
+const handleActivitySelected = (activityVOs: SeckillActivityRespVO | SeckillActivityRespVO[]) => {
   Activitys.value = isArray(activityVOs) ? activityVOs : [activityVOs]
   emitActivityChange()
 }

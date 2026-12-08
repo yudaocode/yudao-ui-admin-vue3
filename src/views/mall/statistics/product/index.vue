@@ -7,8 +7,8 @@
   <ProductRank class="mt-16px" />
 </template>
 <script lang="ts" setup>
-import ProductSummary from './components/ProductSummary.vue'
-import ProductRank from './components/ProductRank.vue'
+import ProductSummary from './modules/summary-card.vue'
+import ProductRank from './modules/rank-card.vue'
 
 /** 商品统计 */
 defineOptions({ name: 'ProductStatistics' })

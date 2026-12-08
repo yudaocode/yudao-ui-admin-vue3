@@ -1,52 +1,52 @@
 import request from '@/config/axios'
-import { DataComparisonRespVO } from '@/api/mall/statistics/common'
+import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
 
-export interface ProductStatisticsVO {
-  id: number
-  day: string
-  spuId: number
-  spuName: string
-  spuPicUrl: string
-  browseCount: number
-  browseUserCount: number
-  favoriteCount: number
-  cartCount: number
-  orderCount: number
-  orderPayCount: number
-  orderPayPrice: number
-  afterSaleCount: number
-  afterSaleRefundPrice: number
-  browseConvertPercent: number
+/** 商品统计分析 Request VO */
+export interface ProductStatisticsReqVO {
+  times?: string[] // 统计时间范围
 }
 
-// 商品统计 API
-export const ProductStatisticsApi = {
-  // 获得商品统计分析
-  getProductStatisticsAnalyse: (params: any) => {
-    return request.get<DataComparisonRespVO<ProductStatisticsVO>>({
-      url: '/statistics/product/analyse',
-      params
-    })
-  },
-  // 获得商品状况明细
-  getProductStatisticsList: (params: any) => {
-    return request.get<ProductStatisticsVO[]>({
-      url: '/statistics/product/list',
-      params
-    })
-  },
-  // 导出获得商品状况明细 Excel
-  exportProductStatisticsExcel: (params: any) => {
-    return request.download({
-      url: '/statistics/product/export-excel',
-      params
-    })
-  },
-  // 获得商品排行榜分页
-  getProductStatisticsRankPage: async (params: any) => {
-    return await request.get({
-      url: `/statistics/product/rank-page`,
-      params
-    })
-  }
+/** 商品统计 Response VO */
+export interface ProductStatisticsRespVO {
+  id: number // 编号，主键自增
+  time: Date // 统计日期
+  spuId: number // 商品SPU编号
+  name: string // 商品名称
+  picUrl: string // 商品封面图
+  browseCount: number // 浏览量
+  browseUserCount: number // 访客量
+  favoriteCount: number // 收藏数量
+  cartCount: number // 加购数量
+  orderCount: number // 下单件数
+  orderPayCount: number // 支付件数
+  orderPayPrice: number // 支付金额，单位：分
+  afterSaleCount: number // 退款件数
+  afterSaleRefundPrice: number // 退款金额，单位：分
+  browseConvertPercent: number // 访客支付转化率（百分比）
+}
+
+/** 获得商品统计分析 */
+export const getProductStatisticsAnalyse = async (params: ProductStatisticsReqVO) => {
+  return await request.get<DataComparisonRespVO<ProductStatisticsRespVO>>({
+    url: '/statistics/product/analyse',
+    params
+  })
+}
+
+/** 获得商品统计明细（日期维度） */
+export const getProductStatisticsList = async (params: ProductStatisticsReqVO) => {
+  return await request.get<ProductStatisticsRespVO[]>({ url: '/statistics/product/list', params })
+}
+
+/** 导出获得商品统计明细 Excel（日期维度） */
+export const exportProductStatisticsExcel = async (params: ProductStatisticsReqVO) => {
+  return await request.download({ url: '/statistics/product/export-excel', params })
+}
+
+/** 获得商品统计排行榜分页（商品维度） */
+export const getProductStatisticsRankPage = async (params: any) => {
+  return await request.get<PageResult<ProductStatisticsRespVO[]>>({
+    url: `/statistics/product/rank-page`,
+    params
+  })
 }

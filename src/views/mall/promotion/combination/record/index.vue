@@ -124,7 +124,7 @@
       </el-table-column>
       <el-table-column align="center" label="昵称" prop="nickname" min-width="100" />
       <el-table-column align="center" label="开团团长" prop="headNickname" min-width="100">
-        <template #default="{ row }: { row: CombinationRecordApi.CombinationRecordVO }">
+        <template #default="{ row }: { row: CombinationRecordPageItemRespVO }">
           {{ row.headNickname || '-' }}
         </template>
       </el-table-column>
@@ -201,11 +201,15 @@
   <CombinationRecordListDialog ref="combinationRecordListRef" />
 </template>
 <script lang="ts" setup>
-import CombinationRecordListDialog from './CombinationRecordListDialog.vue'
+import CombinationRecordListDialog from './modules/list-dialog.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter, defaultShortcuts } from '@/utils/formatTime'
 import { createImageViewer } from '@/components/ImageViewer'
-import * as CombinationRecordApi from '@/api/mall/promotion/combination/combinationRecord'
+import type { CombinationRecordPageItemRespVO } from '@/api/mall/promotion/combination/combinationRecord'
+import {
+  getCombinationRecordPage,
+  getCombinationRecordSummary
+} from '@/api/mall/promotion/combination/combinationRecord'
 
 defineOptions({ name: 'PromotionCombinationRecord' })
 
@@ -219,13 +223,13 @@ const queryFormRef = ref() // 搜索的表单
 const combinationRecordListRef = ref() // 查询表单 Ref
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 总记录数
-const pageList = ref<CombinationRecordApi.CombinationRecordVO[]>([]) // 分页数据
+const pageList = ref<CombinationRecordPageItemRespVO[]>([]) // 分页数据
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await CombinationRecordApi.getCombinationRecordPage(queryParams.value)
-    pageList.value = data.list as CombinationRecordApi.CombinationRecordVO[]
+    const data = await getCombinationRecordPage(queryParams.value)
+    pageList.value = data.list as CombinationRecordPageItemRespVO[]
     total.value = data.total
   } finally {
     loading.value = false
@@ -239,11 +243,11 @@ const recordSummary = ref({
 })
 /** 获得拼团记录统计信息 */
 const getSummary = async () => {
-  recordSummary.value = await CombinationRecordApi.getCombinationRecordSummary()
+  recordSummary.value = await getCombinationRecordSummary()
 }
 
 /** 查看拼团详情 */
-const openRecordListDialog = (row: CombinationRecordApi.CombinationRecordVO) => {
+const openRecordListDialog = (row: CombinationRecordPageItemRespVO) => {
   combinationRecordListRef.value?.open(row.headId || row.id) // 多表达式的原因，团长的 headId 为空，就是自身的情况
 }
 

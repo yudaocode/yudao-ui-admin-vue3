@@ -1,56 +1,57 @@
 import request from '@/config/axios'
 
-/**
- * 产品分类
- */
-export interface CategoryVO {
-  /**
-   * 分类编号
-   */
-  id?: number
-  /**
-   * 父分类编号
-   */
-  parentId?: number
-  /**
-   * 分类名称
-   */
-  name: string
-  /**
-   * 移动端分类图
-   */
-  picUrl: string
-  /**
-   * 分类排序
-   */
-  sort: number
-  /**
-   * 开启状态
-   */
-  status: number
+/** 商品分类新增/更新 Request VO */
+export interface ProductCategorySaveReqVO {
+  id?: number // 分类编号
+  parentId: number // 父分类编号
+  name: string // 分类名称
+  picUrl: string // 移动端分类图
+  sort?: number // 分类排序
+  status: number // 开启状态
+  description?: string // 分类描述
 }
 
-// 创建商品分类
-export const createCategory = (data: CategoryVO) => {
-  return request.post({ url: '/product/category/create', data })
+/** 商品分类 Response VO */
+export interface ProductCategoryRespVO {
+  id: number // 分类编号
+  parentId: number // 父分类编号
+  name: string // 分类名称
+  picUrl: string // 移动端分类图
+  sort: number // 分类排序
+  status: number // 开启状态
+  description?: string // 分类描述
+  createTime: Date // 创建时间
 }
 
-// 更新商品分类
-export const updateCategory = (data: CategoryVO) => {
-  return request.put({ url: '/product/category/update', data })
+/** 商品分类列表查询 Request VO */
+export interface ProductCategoryListReqVO {
+  name?: string // 分类名称
+  status?: number // 开启状态
+  parentId?: number // 父分类编号
+  parentIds?: number[] // 父分类编号数组
 }
 
-// 删除商品分类
-export const deleteCategory = (id: number) => {
-  return request.delete({ url: `/product/category/delete?id=${id}` })
+/** 创建商品分类 */
+export const createCategory = async (data: ProductCategorySaveReqVO) => {
+  return await request.post<number>({ url: '/product/category/create', data })
 }
 
-// 获得商品分类
-export const getCategory = (id: number) => {
-  return request.get({ url: `/product/category/get?id=${id}` })
+/** 更新商品分类 */
+export const updateCategory = async (data: ProductCategorySaveReqVO) => {
+  return await request.put<boolean>({ url: '/product/category/update', data })
 }
 
-// 获得商品分类列表
-export const getCategoryList = (params: any) => {
-  return request.get({ url: '/product/category/list', params })
+/** 删除商品分类 */
+export const deleteCategory = async (id: number) => {
+  return await request.delete<boolean>({ url: '/product/category/delete?id=' + id })
+}
+
+/** 获得商品分类 */
+export const getCategory = async (id: number) => {
+  return await request.get<ProductCategoryRespVO>({ url: '/product/category/get?id=' + id })
+}
+
+/** 获得商品分类列表 */
+export const getCategoryList = async (params: ProductCategoryListReqVO) => {
+  return await request.get<ProductCategoryRespVO[]>({ url: '/product/category/list', params })
 }

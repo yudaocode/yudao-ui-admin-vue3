@@ -171,17 +171,16 @@ import { DICT_TYPE } from '@/utils/dict'
 import { DeliveryTypeEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/formatTime'
 import { floatToFixed2 } from '@/utils'
-import * as TradeOrderApi from '@/api/mall/trade/order'
-import { OrderVO } from '@/api/mall/trade/order'
+import type { TradeOrderDetailItemRespVO, TradeOrderDetailRespVO } from '@/api/mall/trade/order'
 import type { TableColumnCtx, TableInstance } from 'element-plus'
 import { createImageViewer } from '@/components/ImageViewer'
-import type { DeliveryPickUpStoreVO } from '@/api/mall/trade/delivery/pickUpStore'
+import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pickUpStore'
 
 defineOptions({ name: 'OrderTableColumn' })
 
 const props = defineProps<{
-  list: OrderVO[]
-  pickUpStoreList: DeliveryPickUpStoreVO[]
+  list: TradeOrderDetailRespVO[]
+  pickUpStoreList: DeliveryPickUpStoreSimpleRespVO[]
 }>()
 
 const headerStyle = ({ row, columnIndex }: any) => {
@@ -199,8 +198,8 @@ const headerStyle = ({ row, columnIndex }: any) => {
 }
 
 interface SpanMethodProps {
-  row: TradeOrderApi.OrderItemRespVO
-  column: TableColumnCtx<TradeOrderApi.OrderItemRespVO>
+  row: TradeOrderDetailItemRespVO
+  column: TableColumnCtx<TradeOrderDetailItemRespVO>
   rowIndex: number
   columnIndex: number
 }

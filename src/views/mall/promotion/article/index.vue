@@ -145,10 +145,13 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as ArticleApi from '@/api/mall/promotion/article'
-import ArticleForm from './ArticleForm.vue'
-import * as ArticleCategoryApi from '@/api/mall/promotion/articleCategory'
-import * as ProductSpuApi from '@/api/mall/product/spu'
+import type { ArticlePageReqVO, ArticleRespVO } from '@/api/mall/promotion/article'
+import { deleteArticle, getArticlePage } from '@/api/mall/promotion/article'
+import ArticleForm from './modules/form.vue'
+import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/articleCategory'
+import { getSimpleArticleCategoryList } from '@/api/mall/promotion/articleCategory'
+import type { ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
+import { getSpuSimpleList } from '@/api/mall/product/spu'
 import { createImageViewer } from '@/components/ImageViewer'
 
 defineOptions({ name: 'PromotionArticle' })
@@ -158,12 +161,12 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ArticleRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ArticlePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   categoryId: undefined,
-  title: null,
+  title: undefined,
   status: undefined,
   spuId: undefined,
   createTime: []
@@ -179,7 +182,7 @@ const imagePreview = (imgUrl: string) => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ArticleApi.getArticlePage(queryParams)
+    const data = await getArticlePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -211,20 +214,19 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ArticleApi.deleteArticle(id)
+    await deleteArticle(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
   } catch {}
 }
 
-const categoryList = ref<ArticleCategoryApi.ArticleCategoryVO[]>([])
-const spuList = ref<ProductSpuApi.Spu[]>([])
+const categoryList = ref<ArticleCategorySimpleRespVO[]>([])
+const spuList = ref<ProductSpuSimpleRespVO[]>([])
 onMounted(async () => {
   await getList()
   // 加载分类、商品列表
-  categoryList.value =
-    (await ArticleCategoryApi.getSimpleArticleCategoryList()) as ArticleCategoryApi.ArticleCategoryVO[]
-  spuList.value = (await ProductSpuApi.getSpuSimpleList()) as ProductSpuApi.Spu[]
+  categoryList.value = await getSimpleArticleCategoryList()
+  spuList.value = await getSpuSimpleList()
 })
 </script>

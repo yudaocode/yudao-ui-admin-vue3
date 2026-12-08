@@ -32,7 +32,8 @@
 </template>
 <script lang="ts" setup>
 import PointTableSelect from './PointTableSelect.vue'
-import { PointActivityApi, PointActivityVO } from '@/api/mall/promotion/point'
+import type { PointActivityRespVO } from '@/api/mall/promotion/point'
+import { getPointActivityListByIds } from '@/api/mall/promotion/point'
 import { propTypes } from '@/utils/propTypes'
 import { oneOfType } from 'vue-types'
 import { isArray } from '@/utils/is'
@@ -59,7 +60,7 @@ const canAdd = computed(() => {
 })
 
 // 拼团活动列表
-const pointActivityList = ref<PointActivityVO[]>([])
+const pointActivityList = ref<PointActivityRespVO[]>([])
 
 watch(
   () => props.modelValue,
@@ -81,7 +82,7 @@ watch(
       pointActivityList.value.length === 0 ||
       pointActivityList.value.some((pointActivity) => !ids.includes(pointActivity.id!))
     ) {
-      pointActivityList.value = await PointActivityApi.getPointActivityListByIds(ids)
+      pointActivityList.value = await getPointActivityListByIds(ids)
     }
   },
   { immediate: true }
@@ -98,7 +99,7 @@ const openSeckillActivityTableSelect = () => {
  * 选择活动后触发
  * @param activityList 选中的活动列表
  */
-const handleActivitySelected = (activityList: PointActivityVO | PointActivityVO[]) => {
+const handleActivitySelected = (activityList: PointActivityRespVO | PointActivityRespVO[]) => {
   pointActivityList.value = isArray(activityList) ? activityList : [activityList]
   emitActivityChange()
 }

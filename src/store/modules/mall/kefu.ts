@@ -1,7 +1,8 @@
 import { store } from '@/store'
 import { defineStore } from 'pinia'
-import { KeFuConversationApi, KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
-import { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
+import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
+import { getConversation, getConversationList } from '@/api/mall/promotion/kefu/conversation'
+import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
 import { isEmpty } from '@/utils/is'
 
 interface MallKefuInfoVO {
@@ -32,7 +33,7 @@ export const useMallKefuStore = defineStore('mall-kefu', {
     // ======================= 会话相关 =======================
     /** 加载会话缓存列表 */
     async setConversationList() {
-      this.conversationList = await KeFuConversationApi.getConversationList()
+      this.conversationList = await getConversationList()
       this.conversationSort()
     },
     /** 更新会话缓存已读 */
@@ -49,7 +50,7 @@ export const useMallKefuStore = defineStore('mall-kefu', {
         return
       }
 
-      const conversation = await KeFuConversationApi.getConversation(conversationId)
+      const conversation = await getConversation(conversationId)
       this.deleteConversation(conversationId)
       conversation && this.conversationList.push(conversation)
       this.conversationSort()

@@ -1,7 +1,7 @@
 <template>
   <DiyEditor
     v-if="formData && !formLoading"
-    v-model="currentFormData!.property"
+    v-model="currentFormData!.property!"
     :libs="libs"
     :preview-url="previewUrl"
     :show-navigation-bar="selectedTemplateItem !== 0"
@@ -28,8 +28,16 @@
 </template>
 <script lang="ts" setup>
 // TODO @疯狂：要不要建个 decorate 目录，然后挪进去，改成 index.vue，这样可以更明确看到是个独立界面哈，更好找
-import * as DiyTemplateApi from '@/api/mall/promotion/diy/template'
-import * as DiyPageApi from '@/api/mall/promotion/diy/page'
+import type { DiyTemplatePropertyRespVO } from '@/api/mall/promotion/diy/template'
+import {
+  getDiyTemplateProperty,
+  updateDiyTemplateProperty
+} from '@/api/mall/promotion/diy/template'
+import type {
+  DiyPagePropertyRespVO,
+  DiyPagePropertyUpdateRequestVO
+} from '@/api/mall/promotion/diy/page'
+import { updateDiyPageProperty } from '@/api/mall/promotion/diy/page'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DiyComponentLibrary, PAGE_LIBS } from '@/components/DiyEditor/util' // 商城的 DIY 组件，在 DiyEditor 目录下
 import { toNumber } from 'lodash-es'
@@ -50,16 +58,16 @@ const templateItems = reactive([
 const message = useMessage() // 消息弹窗
 
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<DiyTemplateApi.DiyTemplatePropertyVO>()
+const formData = ref<DiyTemplatePropertyRespVO>()
 const formRef = ref() // 表单 Ref
 // 当前编辑的属性
-const currentFormData = ref<DiyTemplateApi.DiyTemplatePropertyVO | DiyPageApi.DiyPageVO>({
+const currentFormData = ref<DiyTemplatePropertyRespVO | DiyPagePropertyRespVO>({
   property: ''
-} as DiyPageApi.DiyPageVO)
+} as unknown as DiyPagePropertyRespVO)
 // templateItem 对应的缓存
-const currentFormDataMap = ref<
-  Map<string, DiyTemplateApi.DiyTemplatePropertyVO | DiyPageApi.DiyPageVO>
->(new Map())
+const currentFormDataMap = ref<Map<string, DiyTemplatePropertyRespVO | DiyPagePropertyRespVO>>(
+  new Map()
+)
 // 商城 H5 预览地址
 const previewUrl = ref('')
 
@@ -67,7 +75,7 @@ const previewUrl = ref('')
 const getPageDetail = async (id: any) => {
   formLoading.value = true
   try {
-    formData.value = await DiyTemplateApi.getDiyTemplateProperty(id)
+    formData.value = await getDiyTemplateProperty(id)
     // 拼接手机预览链接
     const domain = import.meta.env.VITE_MALL_H5_DOMAIN
     previewUrl.value = `${domain}?templateId=${formData.value.id}&tenantId=${getTenantId()}`
@@ -96,7 +104,7 @@ const handleTemplateItemChange = (val: number) => {
   if (val === 0) {
     libs.value = templateLibs
     currentFormData.value = (isEmpty(data) ? formData.value : data) as
-      DiyTemplateApi.DiyTemplatePropertyVO | DiyPageApi.DiyPageVO
+      DiyTemplatePropertyRespVO | DiyPagePropertyRespVO
     return
   }
 
@@ -105,10 +113,10 @@ const handleTemplateItemChange = (val: number) => {
   currentFormData.value = (
     isEmpty(data)
       ? formData.value!.pages.find(
-          (page: DiyPageApi.DiyPageVO) => page.name === templateItems[val].name
+          (page: DiyPagePropertyRespVO) => page.name === templateItems[val].name
         )
       : data
-  ) as DiyTemplateApi.DiyTemplatePropertyVO | DiyPageApi.DiyPageVO
+  ) as DiyTemplatePropertyRespVO | DiyPagePropertyRespVO
 }
 
 // 提交表单
@@ -124,18 +132,18 @@ const submitForm = async () => {
       // 情况一：基础设置
       if (i === 0) {
         // 提交模板属性
-        await DiyTemplateApi.updateDiyTemplateProperty(isEmpty(data) ? unref(formData)! : data)
+        await updateDiyTemplateProperty(isEmpty(data) ? unref(formData)! : data)
         continue
       }
       // 提交页面属性
       // 情况二：提交当前正在编辑的页面
       if (currentFormData.value?.name.includes(templateItems[i].name)) {
-        await DiyPageApi.updateDiyPageProperty(unref(currentFormData)!)
+        await updateDiyPageProperty(unref(currentFormData) as DiyPagePropertyUpdateRequestVO)
         continue
       }
       // 情况三：提交页面编辑缓存
       if (!isEmpty(data)) {
-        await DiyPageApi.updateDiyPageProperty(data!)
+        await updateDiyPageProperty(data!)
       }
     }
     message.success('保存成功')
@@ -155,7 +163,7 @@ const resetForm = () => {
     previewPicUrls: [],
     property: '',
     pages: []
-  } as DiyTemplateApi.DiyTemplatePropertyVO
+  } as unknown as DiyTemplatePropertyRespVO
   formRef.value?.resetFields()
 }
 
@@ -180,12 +188,8 @@ const recoverPageIndex = () => {
   sessionStorage.removeItem(DIY_PAGE_INDEX_KEY)
 
   // 重新初始化数据
-  currentFormData.value = formData.value as
-    DiyTemplateApi.DiyTemplatePropertyVO | DiyPageApi.DiyPageVO
-  currentFormDataMap.value = new Map<
-    string,
-    DiyTemplateApi.DiyTemplatePropertyVO | DiyPageApi.DiyPageVO
-  >()
+  currentFormData.value = formData.value as DiyTemplatePropertyRespVO | DiyPagePropertyRespVO
+  currentFormDataMap.value = new Map<string, DiyTemplatePropertyRespVO | DiyPagePropertyRespVO>()
   // 切换页面
   if (pageIndex !== selectedTemplateItem.value) {
     handleTemplateItemChange(pageIndex)

@@ -115,34 +115,38 @@ import {
   takeLimitCountFormat,
   validityTypeFormat
 } from '@/views/mall/promotion/coupon/formatter'
-import * as CouponTemplateApi from '@/api/mall/promotion/coupon/couponTemplate'
+import type {
+  CouponTemplatePageReqVO,
+  CouponTemplateRespVO
+} from '@/api/mall/promotion/coupon/couponTemplate'
+import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/couponTemplate'
 import { CouponTemplateTakeTypeEnum } from '@/utils/constants'
 
 defineOptions({ name: 'CouponSelect' })
 
 const props = defineProps<{
-  multipleSelection?: CouponTemplateApi.CouponTemplateVO[]
+  multipleSelection?: CouponTemplateRespVO[]
   takeType: number // 领取方式
 }>()
 const emit = defineEmits<{
-  (e: 'update:multipleSelection', v: CouponTemplateApi.CouponTemplateVO[]): void
-  (e: 'change', v: CouponTemplateApi.CouponTemplateVO[]): void
+  (e: 'update:multipleSelection', v: CouponTemplateRespVO[]): void
+  (e: 'change', v: CouponTemplateRespVO[]): void
 }>()
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('选择优惠劵') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<CouponTemplateApi.CouponTemplateVO[]>([]) // 字典表格数据
-const queryParams = reactive({
+const list = ref<CouponTemplateRespVO[]>([]) // 字典表格数据
+const queryParams = reactive<CouponTemplatePageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
-  discountType: null,
+  name: undefined,
+  discountType: undefined,
   canTakeTypes: [CouponTemplateTakeTypeEnum.USER.type] // 只获得直接领取的券
 })
 const queryFormRef = ref() // 搜索的表单
-const selectedCouponList = ref<CouponTemplateApi.CouponTemplateVO[]>([]) // 选择的数据
+const selectedCouponList = ref<CouponTemplateRespVO[]>([]) // 选择的数据
 
 /** 查询列表 */
 const getList = async () => {
@@ -150,7 +154,7 @@ const getList = async () => {
   try {
     // 执行查询
     queryParams.canTakeTypes = [props.takeType] as any
-    const data = await CouponTemplateApi.getCouponTemplatePage(queryParams)
+    const data = await getCouponTemplatePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -177,7 +181,7 @@ const open = async () => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const handleSelectionChange = (val: CouponTemplateApi.CouponTemplateVO[]) => {
+const handleSelectionChange = (val: CouponTemplateRespVO[]) => {
   if (props.multipleSelection) {
     emit('update:multipleSelection', val)
     return

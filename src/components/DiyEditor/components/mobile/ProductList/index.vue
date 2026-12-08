@@ -64,7 +64,8 @@
 </template>
 <script setup lang="ts">
 import { ProductListProperty } from './config'
-import * as ProductSpuApi from '@/api/mall/product/spu'
+import type { ProductSpuRespVO } from '@/api/mall/product/spu'
+import { getSpuList } from '@/api/mall/product/spu'
 import { fenToYuan } from '@/utils'
 
 /** 商品栏 */
@@ -72,13 +73,11 @@ defineOptions({ name: 'ProductList' })
 // 定义属性
 const props = defineProps<{ property: ProductListProperty }>()
 // 商品列表
-const spuList = ref<ProductSpuApi.Spu[]>([])
+const spuList = ref<ProductSpuRespVO[]>([])
 watch(
   () => props.property.spuIds,
   async () => {
-    spuList.value = props.property.spuIds
-      ? await ProductSpuApi.getSpuDetailList(props.property.spuIds)
-      : []
+    spuList.value = props.property.spuIds ? await getSpuList(props.property.spuIds) : []
   },
   {
     immediate: true,

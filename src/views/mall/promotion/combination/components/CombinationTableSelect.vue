@@ -138,16 +138,17 @@
 <script lang="ts" setup>
 import { handleTree } from '@/utils/tree'
 
-import * as ProductCategoryApi from '@/api/mall/product/category'
+import { getCategoryList } from '@/api/mall/product/category'
 import { propTypes } from '@/utils/propTypes'
 import { CHANGE_EVENT } from 'element-plus'
-import * as CombinationActivityApi from '@/api/mall/promotion/combination/combinationActivity'
+import type { CombinationActivityPageItemRespVO } from '@/api/mall/promotion/combination/combinationActivity'
+import { getCombinationActivityPage } from '@/api/mall/promotion/combination/combinationActivity'
 import { fenToYuanFormat } from '@/utils/formatter'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter, formatDate } from '@/utils/formatTime'
 import { fenToYuan } from '@/utils'
 
-type CombinationActivityVO = Required<CombinationActivityApi.CombinationActivityVO>
+type CombinationActivityVO = Required<CombinationActivityPageItemRespVO>
 
 /**
  * 活动表格选择对话框
@@ -209,8 +210,8 @@ defineExpose({ open })
 const getList = async () => {
   loading.value = true
   try {
-    const data = await CombinationActivityApi.getCombinationActivityPage(queryParams.value)
-    list.value = data.list
+    const data = await getCombinationActivityPage(queryParams.value)
+    list.value = data.list as CombinationActivityVO[]
     total.value = data.total
     // checkbox绑定undefined会有问题，需要给一个bool值
     list.value.forEach(
@@ -339,7 +340,7 @@ const categoryTreeList = ref()
 onMounted(async () => {
   await getList()
   // 获得分类树
-  categoryList.value = await ProductCategoryApi.getCategoryList({})
+  categoryList.value = await getCategoryList({})
   categoryTreeList.value = handleTree(categoryList.value, 'id', 'parentId')
 })
 </script>

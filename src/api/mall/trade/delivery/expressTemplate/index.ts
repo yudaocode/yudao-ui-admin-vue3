@@ -1,61 +1,106 @@
 import request from '@/config/axios'
 
-export interface DeliveryExpressTemplateVO {
-  id?: number
-  name: string
-  chargeMode: number
-  sort: number
-  charges: ExpressTemplateChargeVO[]
-  frees: ExpressTemplateFreeVO[]
+/** 快递运费模板分页 Request VO */
+export interface DeliveryExpressTemplatePageReqVO extends PageParam {
+  name?: string // 模板名称
+  chargeMode?: number // 配送计费方式 1:按件 2:按重量 3:按体积
+  createTime?: string[] // 创建时间
 }
 
-export declare type ExpressTemplateChargeVO = {
-  areaIds: number[]
-  startCount: number
-  startPrice: number
-  extraCount: number
-  extraPrice: number
+/** 快递运费模板 Response VO */
+export interface DeliveryExpressTemplateRespVO {
+  name: string // 模板名称
+  chargeMode: number // 配送计费方式 1:按件 2:按重量 3:按体积
+  sort: number // 排序
+  id: number // 编号，自增
+  createTime: Date // 创建时间
 }
 
-export declare type ExpressTemplateFreeVO = {
-  areaIds: number[]
-  freeCount: number
-  freePrice: number
+/** 快递运费模板的详细 Response VO */
+export interface DeliveryExpressTemplateDetailRespVO {
+  name: string // 模板名称
+  chargeMode: number // 配送计费方式 1:按件 2:按重量 3:按体积
+  sort: number // 排序
+  id: number // 编号
+  charges: DeliveryExpressTemplateChargeBaseVO[] // 运费模板运费设置
+  frees: DeliveryExpressTemplateFreeBaseVO[] // 运费模板包邮区域
 }
 
-// 查询快递运费模板列表
-export const getDeliveryExpressTemplatePage = async (params: PageParam) => {
-  return await request.get<PageResult<DeliveryExpressTemplateVO[]>>({
+/** DeliveryExpressTemplateChargeBaseVO */
+export interface DeliveryExpressTemplateChargeBaseVO {
+  id?: number // 编号
+  areaIds: number[] // 区域编号列表
+  startCount: number // 首件数量
+  startPrice: number // 起步价
+  extraCount: number // 续件数量
+  extraPrice: number // 额外价
+}
+
+/** DeliveryExpressTemplateFreeBaseVO */
+export interface DeliveryExpressTemplateFreeBaseVO {
+  areaIds: number[] // 区域编号列表
+  freePrice: number // 包邮金额
+  freeCount: number // 包邮件数
+}
+
+/** 模版精简信息 Response VO */
+export interface DeliveryExpressTemplateSimpleRespVO {
+  id: number // 模版编号
+  name: string // 模板名称
+}
+
+/** 快递运费模板创建 Request VO */
+export interface DeliveryExpressTemplateCreateReqVO {
+  name: string // 模板名称
+  chargeMode: number // 配送计费方式 1:按件 2:按重量 3:按体积
+  sort: number // 排序
+  charges?: DeliveryExpressTemplateChargeBaseVO[] // 区域运费列表
+  frees?: DeliveryExpressTemplateFreeBaseVO[] // 包邮区域列表
+}
+
+/** 快递运费模板更新 Request VO */
+export interface DeliveryExpressTemplateUpdateReqVO {
+  name: string // 模板名称
+  chargeMode: number // 配送计费方式 1:按件 2:按重量 3:按体积
+  sort: number // 排序
+  id: number // 编号
+  charges?: DeliveryExpressTemplateChargeBaseVO[] // 区域运费列表
+  frees?: DeliveryExpressTemplateFreeBaseVO[] // 包邮区域列表
+}
+
+/** 获得快递运费模板分页 */
+export const getDeliveryExpressTemplatePage = async (params: DeliveryExpressTemplatePageReqVO) => {
+  return await request.get<PageResult<DeliveryExpressTemplateRespVO[]>>({
     url: '/trade/delivery/express-template/page',
     params
   })
 }
 
-// 查询快递运费模板详情
+/** 获得快递运费模板 */
 export const getDeliveryExpressTemplate = async (id: number) => {
-  return await request.get<DeliveryExpressTemplateVO>({
+  return await request.get<DeliveryExpressTemplateDetailRespVO>({
     url: '/trade/delivery/express-template/get?id=' + id
   })
 }
 
-// 查询快递运费模板详情
+/** 获取快递模版精简信息列表 */
 export const getSimpleTemplateList = async () => {
-  return await request.get<DeliveryExpressTemplateVO[]>({
+  return await request.get<DeliveryExpressTemplateSimpleRespVO[]>({
     url: '/trade/delivery/express-template/list-all-simple'
   })
 }
 
-// 新增快递运费模板
-export const createDeliveryExpressTemplate = async (data: DeliveryExpressTemplateVO) => {
-  return await request.post({ url: '/trade/delivery/express-template/create', data })
+/** 创建快递运费模板 */
+export const createDeliveryExpressTemplate = async (data: DeliveryExpressTemplateCreateReqVO) => {
+  return await request.post<number>({ url: '/trade/delivery/express-template/create', data })
 }
 
-// 修改快递运费模板
-export const updateDeliveryExpressTemplate = async (data: DeliveryExpressTemplateVO) => {
-  return await request.put({ url: '/trade/delivery/express-template/update', data })
+/** 更新快递运费模板 */
+export const updateDeliveryExpressTemplate = async (data: DeliveryExpressTemplateUpdateReqVO) => {
+  return await request.put<boolean>({ url: '/trade/delivery/express-template/update', data })
 }
 
-// 删除快递运费模板
+/** 删除快递运费模板 */
 export const deleteDeliveryExpressTemplate = async (id: number) => {
-  return await request.delete({ url: '/trade/delivery/express-template/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/trade/delivery/express-template/delete?id=' + id })
 }

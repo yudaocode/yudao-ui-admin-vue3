@@ -130,9 +130,12 @@
   <DeliveryPickUpStoreBindForm ref="formBindRef" />
 </template>
 <script lang="ts" name="DeliveryPickUpStore" setup>
-import * as DeliveryPickUpStoreApi from '@/api/mall/trade/delivery/pickUpStore'
-import DeliveryPickUpStoreForm from './PickUpStoreForm.vue'
-import DeliveryPickUpStoreBindForm from './DeliveryPickUpStoreBindForm.vue'
+import {
+  deleteDeliveryPickUpStore,
+  getDeliveryPickUpStorePage
+} from '@/api/mall/trade/delivery/pickUpStore'
+import DeliveryPickUpStoreForm from './modules/form.vue'
+import DeliveryPickUpStoreBindForm from './modules/bind-form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 
@@ -169,7 +172,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DeliveryPickUpStoreApi.deleteDeliveryPickUpStore(id)
+    await deleteDeliveryPickUpStore(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -180,7 +183,7 @@ const handleDelete = async (id: number) => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DeliveryPickUpStoreApi.getDeliveryPickUpStorePage(queryParams)
+    const data = await getDeliveryPickUpStorePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

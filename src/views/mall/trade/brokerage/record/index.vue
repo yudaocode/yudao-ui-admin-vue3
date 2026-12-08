@@ -121,21 +121,24 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as BrokerageRecordApi from '@/api/mall/trade/brokerage/record'
+import type {
+  BrokerageRecordPageReqVO,
+  BrokerageRecordRespVO
+} from '@/api/mall/trade/brokerage/record'
+import { getBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
 import { fenToYuanFormat } from '@/utils/formatter'
 
 defineOptions({ name: 'TradeBrokerageRecord' })
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<BrokerageRecordRespVO[]>([]) // 列表的数据
+const queryParams = reactive<BrokerageRecordPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  userId: null,
-  bizType: null,
-  price: null,
-  status: null,
+  userId: undefined,
+  bizType: undefined,
+  status: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -144,7 +147,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await BrokerageRecordApi.getBrokerageRecordPage(queryParams)
+    const data = await getBrokerageRecordPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

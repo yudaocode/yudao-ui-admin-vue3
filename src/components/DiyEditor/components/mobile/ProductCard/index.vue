@@ -120,7 +120,8 @@
 </template>
 <script setup lang="ts">
 import { ProductCardProperty } from './config'
-import * as ProductSpuApi from '@/api/mall/product/spu'
+import type { ProductSpuRespVO } from '@/api/mall/product/spu'
+import { getSpuList } from '@/api/mall/product/spu'
 import { fenToYuan } from '../../../../../utils'
 
 /** 商品卡片 */
@@ -128,11 +129,11 @@ defineOptions({ name: 'ProductCard' })
 // 定义属性
 const props = defineProps<{ property: ProductCardProperty }>()
 // 商品列表
-const spuList = ref<ProductSpuApi.Spu[]>([])
+const spuList = ref<ProductSpuRespVO[]>([])
 watch(
   () => props.property.spuIds,
   async () => {
-    spuList.value = await ProductSpuApi.getSpuDetailList(props.property.spuIds)
+    spuList.value = await getSpuList(props.property.spuIds)
   },
   {
     immediate: true,

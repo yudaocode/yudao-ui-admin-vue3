@@ -118,8 +118,9 @@
 </template>
 <script lang="ts" setup>
 import { PromotionPointProperty } from './config'
-import * as ProductSpuApi from '@/api/mall/product/spu'
-import { PointActivityApi, PointActivityVO, SpuExtension0 } from '@/api/mall/promotion/point'
+import { getSpuList } from '@/api/mall/product/spu'
+import type { PointActivityRespVO } from '@/api/mall/promotion/point'
+import { getPointActivityListByIds, SpuExtension0 } from '@/api/mall/promotion/point'
 import { fenToYuan } from '@/utils'
 
 /** 积分商城卡片 */
@@ -129,7 +130,7 @@ const props = defineProps<{ property: PromotionPointProperty }>()
 // 商品列表
 const spuList = ref<SpuExtension0[]>([])
 const spuIdList = ref<number[]>([])
-const pointActivityList = ref<PointActivityVO[]>([])
+const pointActivityList = ref<PointActivityRespVO[]>([])
 
 watch(
   () => props.property.activityIds,
@@ -140,13 +141,13 @@ watch(
       // 检查活动ID的有效性
       if (Array.isArray(activityIds) && activityIds.length > 0) {
         // 获取积分商城活动详情列表
-        pointActivityList.value = await PointActivityApi.getPointActivityListByIds(activityIds)
+        pointActivityList.value = await getPointActivityListByIds(activityIds)
 
         // 获取积分商城活动的 SPU 详情列表
         spuList.value = []
         spuIdList.value = pointActivityList.value.map((activity) => activity.spuId)
         if (spuIdList.value.length > 0) {
-          spuList.value = await ProductSpuApi.getSpuDetailList(spuIdList.value)
+          spuList.value = (await getSpuList(spuIdList.value)) as SpuExtension0[]
         }
 
         // 更新 SPU 的最低兑换积分和所需兑换金额

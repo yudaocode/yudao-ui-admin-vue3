@@ -151,8 +151,16 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter, formatDate } from '@/utils/formatTime'
-import * as CombinationActivityApi from '@/api/mall/promotion/combination/combinationActivity'
-import CombinationActivityForm from './CombinationActivityForm.vue'
+import type {
+  CombinationActivityPageItemRespVO,
+  CombinationActivityPageReqVO
+} from '@/api/mall/promotion/combination/combinationActivity'
+import {
+  closeCombinationActivity,
+  deleteCombinationActivity,
+  getCombinationActivityPage
+} from '@/api/mall/promotion/combination/combinationActivity'
+import CombinationActivityForm from './modules/form.vue'
 import { fenToYuanFormat } from '@/utils/formatter'
 import { fenToYuan } from '@/utils'
 
@@ -163,12 +171,12 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<CombinationActivityPageItemRespVO[]>([]) // 列表的数据
+const queryParams = reactive<CombinationActivityPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
-  status: null
+  name: undefined,
+  status: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -176,7 +184,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await CombinationActivityApi.getCombinationActivityPage(queryParams)
+    const data = await getCombinationActivityPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -208,7 +216,7 @@ const handleClose = async (id: number) => {
     // 关闭的二次确认
     await message.confirm('确认关闭该拼团活动吗？')
     // 发起关闭
-    await CombinationActivityApi.closeCombinationActivity(id)
+    await closeCombinationActivity(id)
     message.success('关闭成功')
     // 刷新列表
     await getList()
@@ -221,7 +229,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await CombinationActivityApi.deleteCombinationActivity(id)
+    await deleteCombinationActivity(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

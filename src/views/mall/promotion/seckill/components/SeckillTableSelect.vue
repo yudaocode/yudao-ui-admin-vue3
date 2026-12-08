@@ -138,16 +138,17 @@
 <script lang="ts" setup>
 import { handleTree } from '@/utils/tree'
 
-import * as ProductCategoryApi from '@/api/mall/product/category'
+import { getCategoryList } from '@/api/mall/product/category'
 import { propTypes } from '@/utils/propTypes'
 import { CHANGE_EVENT } from 'element-plus'
-import * as SeckillActivityApi from '@/api/mall/promotion/seckill/seckillActivity'
+import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckillActivity'
+import { getSeckillActivityPage } from '@/api/mall/promotion/seckill/seckillActivity'
 import { fenToYuanFormat } from '@/utils/formatter'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter, formatDate } from '@/utils/formatTime'
 import { fenToYuan } from '@/utils'
 
-type SeckillActivityVO = Required<SeckillActivityApi.SeckillActivityVO>
+type SeckillActivityVO = Required<SeckillActivityRespVO>
 
 /**
  * 活动表格选择对话框
@@ -207,8 +208,8 @@ defineExpose({ open })
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SeckillActivityApi.getSeckillActivityPage(queryParams.value)
-    list.value = data.list
+    const data = await getSeckillActivityPage(queryParams.value)
+    list.value = data.list as SeckillActivityVO[]
     total.value = data.total
     // checkbox绑定undefined会有问题，需要给一个bool值
     list.value.forEach(
@@ -337,7 +338,7 @@ const categoryTreeList = ref()
 onMounted(async () => {
   await getList()
   // 获得分类树
-  categoryList.value = await ProductCategoryApi.getCategoryList({})
+  categoryList.value = await getCategoryList({})
   categoryTreeList.value = handleTree(categoryList.value, 'id', 'parentId')
 })
 </script>

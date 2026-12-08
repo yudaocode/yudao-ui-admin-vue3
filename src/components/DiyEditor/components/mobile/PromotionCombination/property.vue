@@ -141,7 +141,8 @@
 <script setup lang="ts">
 import { PromotionCombinationProperty } from './config'
 import { useVModel } from '@vueuse/core'
-import * as CombinationActivityApi from '@/api/mall/promotion/combination/combinationActivity'
+import type { CombinationActivityPageItemRespVO } from '@/api/mall/promotion/combination/combinationActivity'
+import { getCombinationActivityPage } from '@/api/mall/promotion/combination/combinationActivity'
 import { CommonStatusEnum } from '@/utils/constants'
 import CombinationShowcase from '@/views/mall/promotion/combination/components/CombinationShowcase.vue'
 
@@ -152,9 +153,9 @@ const props = defineProps<{ modelValue: PromotionCombinationProperty }>()
 const emit = defineEmits(['update:modelValue'])
 const formData = useVModel(props, 'modelValue', emit)
 // 活动列表
-const activityList = ref<CombinationActivityApi.CombinationActivityVO[]>([])
+const activityList = ref<CombinationActivityPageItemRespVO[]>([])
 onMounted(async () => {
-  const { list } = await CombinationActivityApi.getCombinationActivityPage({
+  const { list } = await getCombinationActivityPage({
     status: CommonStatusEnum.ENABLE
   })
   activityList.value = list

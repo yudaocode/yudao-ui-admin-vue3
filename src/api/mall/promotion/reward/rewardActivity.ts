@@ -1,58 +1,89 @@
 import request from '@/config/axios'
 
-export interface RewardActivityVO {
-  id?: number
-  name?: string
-  startTime?: Date
-  endTime?: Date
-  startAndEndTime?: Date[] // 只前端使用
-  remark?: string
-  conditionType?: number
-  productScope?: number
-  rules: RewardRule[]
-  productScopeValues: number[] // 商品范围：值为品类编号列表、商品编号列表
-  // 如下仅用于表单，不提交
-  productCategoryIds: number[]
-  productSpuIds: number[]
+/** 满减送活动创建 Request VO */
+export interface RewardActivityCreateReqVO {
+  name: string // 活动标题
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
+  remark?: string // 备注
+  conditionType: number // 条件类型
+  productScope: number // 商品范围
+  productScopeValues?: number[] // 商品范围编号的数组
+  rules?: RewardActivityRuleVO[]
 }
 
-// 优惠规则
-export interface RewardRule {
-  limit?: number
-  discountPrice?: number
-  freeDelivery?: boolean
-  point: number
-  giveCouponTemplateCounts?: {
-    [key: number]: number
-  }
+/** 优惠规则 */
+export interface RewardActivityRuleVO {
+  limit: number // 优惠门槛
+  discountPrice: number // 优惠价格
+  freeDelivery: boolean // 是否包邮
+  point: number // 赠送的积分
+  giveCouponTemplateCounts?: Record<number, number> // 赠送的优惠劵编号的数组
 }
 
-// 新增满减送活动
-export const createRewardActivity = async (data: RewardActivityVO) => {
-  return await request.post({ url: '/promotion/reward-activity/create', data })
+/** 满减送活动更新 Request VO */
+export interface RewardActivityUpdateReqVO {
+  name: string // 活动标题
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
+  remark?: string // 备注
+  conditionType: number // 条件类型
+  productScope: number // 商品范围
+  productScopeValues?: number[] // 商品范围编号的数组
+  rules?: RewardActivityRuleVO[]
+  id: number // 活动编号
 }
 
-// 更新满减送活动
-export const updateRewardActivity = async (data: RewardActivityVO) => {
-  return await request.put({ url: '/promotion/reward-activity/update', data })
+/** 满减送活动分页 Request VO */
+export interface RewardActivityPageReqVO extends PageParam {
+  name?: string // 活动标题
+  status?: number // 活动状态
 }
 
-// 查询满减送活动列表
-export const getRewardActivityPage = async (params) => {
-  return await request.get({ url: '/promotion/reward-activity/page', params })
+/** 满减送活动 Response VO */
+export interface RewardActivityRespVO {
+  name: string // 活动标题
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
+  remark?: string // 备注
+  conditionType: number // 条件类型
+  productScope: number // 商品范围
+  productScopeValues?: number[] // 商品范围编号的数组
+  rules?: RewardActivityRuleVO[]
+  id: number // 活动编号
+  status: number // 活动状态
+  createTime: Date // 创建时间
 }
 
-// 查询满减送活动详情
-export const getReward = async (id: number) => {
-  return await request.get({ url: '/promotion/reward-activity/get?id=' + id })
+/** 创建满减送活动 */
+export const createRewardActivity = async (data: RewardActivityCreateReqVO) => {
+  return await request.post<number>({ url: '/promotion/reward-activity/create', data })
 }
 
-// 删除满减送活动
+/** 更新满减送活动 */
+export const updateRewardActivity = async (data: RewardActivityUpdateReqVO) => {
+  return await request.put<boolean>({ url: '/promotion/reward-activity/update', data })
+}
+
+/** 获得满减送活动分页 */
+export const getRewardActivityPage = async (params: RewardActivityPageReqVO) => {
+  return await request.get<PageResult<RewardActivityRespVO[]>>({
+    url: '/promotion/reward-activity/page',
+    params
+  })
+}
+
+/** 获得满减送活动 */
+export const getRewardActivity = async (id: number) => {
+  return await request.get<RewardActivityRespVO>({ url: '/promotion/reward-activity/get?id=' + id })
+}
+
+/** 删除满减送活动 */
 export const deleteRewardActivity = async (id: number) => {
-  return await request.delete({ url: '/promotion/reward-activity/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/promotion/reward-activity/delete?id=' + id })
 }
 
-// 关闭满减送活动
+/** 关闭满减送活动 */
 export const closeRewardActivity = async (id: number) => {
-  return await request.put({ url: '/promotion/reward-activity/close?id=' + id })
+  return await request.put<boolean>({ url: '/promotion/reward-activity/close?id=' + id })
 }

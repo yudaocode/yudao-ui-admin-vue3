@@ -139,8 +139,16 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as DiscountActivity from '@/api/mall/promotion/discount/discountActivity'
-import DiscountActivityForm from './DiscountActivityForm.vue'
+import type {
+  DiscountActivityPageReqVO,
+  DiscountActivityRespVO
+} from '@/api/mall/promotion/discount/discountActivity'
+import {
+  closeDiscountActivity,
+  deleteDiscountActivity,
+  getDiscountActivityPage
+} from '@/api/mall/promotion/discount/discountActivity'
+import DiscountActivityForm from './modules/form.vue'
 import { formatDate } from '@/utils/formatTime'
 
 defineOptions({ name: 'DiscountActivity' })
@@ -150,13 +158,13 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<DiscountActivityRespVO[]>([]) // 列表的数据
+const queryParams = reactive<DiscountActivityPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  createTime: null,
-  name: null,
-  status: null
+  createTime: undefined,
+  name: undefined,
+  status: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -164,7 +172,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DiscountActivity.getDiscountActivityPage(queryParams)
+    const data = await getDiscountActivityPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -196,7 +204,7 @@ const handleClose = async (id: number) => {
     // 关闭的二次确认
     await message.confirm('确认关闭该限时折扣活动吗？')
     // 发起关闭
-    await DiscountActivity.closeDiscountActivity(id)
+    await closeDiscountActivity(id)
     message.success('关闭成功')
     // 刷新列表
     await getList()
@@ -209,7 +217,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DiscountActivity.deleteDiscountActivity(id)
+    await deleteDiscountActivity(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

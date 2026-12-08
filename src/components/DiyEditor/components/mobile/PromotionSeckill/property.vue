@@ -141,7 +141,8 @@
 <script setup lang="ts">
 import { PromotionSeckillProperty } from './config'
 import { useVModel } from '@vueuse/core'
-import * as SeckillActivityApi from '@/api/mall/promotion/seckill/seckillActivity'
+import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckillActivity'
+import { getSeckillActivityPage } from '@/api/mall/promotion/seckill/seckillActivity'
 import { CommonStatusEnum } from '@/utils/constants'
 import SeckillShowcase from '@/views/mall/promotion/seckill/components/SeckillShowcase.vue'
 
@@ -152,9 +153,9 @@ const props = defineProps<{ modelValue: PromotionSeckillProperty }>()
 const emit = defineEmits(['update:modelValue'])
 const formData = useVModel(props, 'modelValue', emit)
 // 活动列表
-const activityList = ref<SeckillActivityApi.SeckillActivityVO[]>([])
+const activityList = ref<SeckillActivityRespVO[]>([])
 onMounted(async () => {
-  const { list } = await SeckillActivityApi.getSeckillActivityPage({
+  const { list } = await getSeckillActivityPage({
     status: CommonStatusEnum.ENABLE
   })
   activityList.value = list

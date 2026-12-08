@@ -12,7 +12,8 @@
 </template>
 <script lang="ts" setup>
 import { defaultProps, handleTree } from '@/utils/tree'
-import * as ProductCategoryApi from '@/api/mall/product/category'
+import type { ProductCategoryRespVO } from '@/api/mall/product/category'
+import { getCategoryList } from '@/api/mall/product/category'
 import { oneOfType } from 'vue-types'
 import { propTypes } from '@/utils/propTypes'
 
@@ -42,10 +43,10 @@ const selectCategoryId = computed({
 const emit = defineEmits(['update:modelValue'])
 
 /** 初始化 **/
-const categoryList = ref<ProductCategoryApi.CategoryVO[]>([]) // 分类树
+const categoryList = ref<ProductCategoryRespVO[]>([]) // 分类树
 onMounted(async () => {
   // 获得分类树
-  const data = await ProductCategoryApi.getCategoryList({ parentId: props.parentId })
+  const data = await getCategoryList({ parentId: props.parentId })
   categoryList.value = handleTree(data, 'id', 'parentId')
 })
 </script>

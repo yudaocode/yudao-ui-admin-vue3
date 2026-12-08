@@ -185,11 +185,19 @@
 </template>
 
 <script lang="ts" setup>
-import * as CouponTemplateApi from '@/api/mall/promotion/coupon/couponTemplate'
+import type {
+  CouponTemplatePageReqVO,
+  CouponTemplateRespVO
+} from '@/api/mall/promotion/coupon/couponTemplate'
+import {
+  deleteCouponTemplate,
+  getCouponTemplatePage,
+  updateCouponTemplateStatus
+} from '@/api/mall/promotion/coupon/couponTemplate'
 import { CommonStatusEnum } from '@/utils/constants'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import CouponTemplateForm from './CouponTemplateForm.vue'
+import CouponTemplateForm from './modules/form.vue'
 import {
   discountFormat,
   remainedCountFormat,
@@ -205,14 +213,13 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<CouponTemplateApi.CouponTemplateVO[]>([]) // 字典表格数据
-const queryParams = reactive({
+const list = ref<CouponTemplateRespVO[]>([]) // 字典表格数据
+const queryParams = reactive<CouponTemplatePageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
-  status: null,
-  discountType: null,
-  type: null,
+  name: undefined,
+  status: undefined,
+  discountType: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -222,7 +229,7 @@ const getList = async () => {
   loading.value = true
   try {
     // 执行查询
-    const data = await CouponTemplateApi.getCouponTemplatePage(queryParams)
+    const data = await getCouponTemplatePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -255,7 +262,7 @@ const handleStatusChange = async (row: any) => {
 
   try {
     await message.confirm('确认要"' + text + '""' + row.name + '"优惠劵吗?')
-    await CouponTemplateApi.updateCouponTemplateStatus(row.id, row.status)
+    await updateCouponTemplateStatus(row.id, row.status)
     message.success(text + '成功')
   } catch {
     // 异常时，需要将 row.status 状态重置回之前的
@@ -270,7 +277,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.confirm('是否确认删除优惠劵编号为"' + id + '"的数据项?')
     // 发起删除
-    await CouponTemplateApi.deleteCouponTemplate(id)
+    await deleteCouponTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

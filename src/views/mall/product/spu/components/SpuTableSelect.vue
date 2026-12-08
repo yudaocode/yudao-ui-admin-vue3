@@ -112,12 +112,13 @@
 <script lang="ts" setup>
 import { defaultProps, handleTree } from '@/utils/tree'
 
-import * as ProductCategoryApi from '@/api/mall/product/category'
-import * as ProductSpuApi from '@/api/mall/product/spu'
+import { getCategoryList } from '@/api/mall/product/category'
+import type { ProductSpuPageReqVO, ProductSpuRespVO } from '@/api/mall/product/spu'
+import { getSpuPage } from '@/api/mall/product/spu'
 import { propTypes } from '@/utils/propTypes'
 import { CHANGE_EVENT } from 'element-plus'
 
-type Spu = Required<ProductSpuApi.Spu>
+type Spu = Required<ProductSpuRespVO>
 
 /**
  * 商品表格选择对话框
@@ -146,13 +147,13 @@ const loading = ref(false)
 // 弹窗的是否展示
 const dialogVisible = ref(false)
 // 查询参数
-const queryParams = ref({
+const queryParams = ref<ProductSpuPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   // 默认获取上架的商品
   tabType: 0,
   name: '',
-  categoryId: null,
+  categoryId: undefined,
   createTime: []
 })
 
@@ -180,8 +181,8 @@ defineExpose({ open })
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ProductSpuApi.getSpuPage(queryParams.value)
-    list.value = data.list
+    const data = await getSpuPage(queryParams.value)
+    list.value = data.list as Spu[]
     total.value = data.total
     // checkbox绑定undefined会有问题，需要给一个bool值
     list.value.forEach(
@@ -208,7 +209,7 @@ const resetQuery = () => {
     // 默认获取上架的商品
     tabType: 0,
     name: '',
-    categoryId: null,
+    categoryId: undefined,
     createTime: []
   }
   getList()
@@ -297,7 +298,7 @@ const categoryTreeList = ref()
 onMounted(async () => {
   await getList()
   // 获得分类树
-  categoryList.value = await ProductCategoryApi.getCategoryList({})
+  categoryList.value = await getCategoryList({})
   categoryTreeList.value = handleTree(categoryList.value, 'id', 'parentId')
 })
 </script>

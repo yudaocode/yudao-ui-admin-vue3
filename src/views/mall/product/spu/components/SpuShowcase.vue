@@ -23,7 +23,8 @@
   <SpuTableSelect ref="spuTableSelectRef" :multiple="limit != 1" @change="handleSpuSelected" />
 </template>
 <script lang="ts" setup>
-import * as ProductSpuApi from '@/api/mall/product/spu'
+import type { ProductSpuRespVO } from '@/api/mall/product/spu'
+import { getSpuList } from '@/api/mall/product/spu'
 import SpuTableSelect from '@/views/mall/product/spu/components/SpuTableSelect.vue'
 import { propTypes } from '@/utils/propTypes'
 import { oneOfType } from 'vue-types'
@@ -51,7 +52,7 @@ const canAdd = computed(() => {
 })
 
 // 商品列表
-const productSpus = ref<ProductSpuApi.Spu[]>([])
+const productSpus = ref<ProductSpuRespVO[]>([])
 
 watch(
   () => props.modelValue,
@@ -70,7 +71,7 @@ watch(
     }
     // 只有商品发生变化之后，才去查询商品
     if (productSpus.value.length === 0 || productSpus.value.some((spu) => !ids.includes(spu.id!))) {
-      productSpus.value = await ProductSpuApi.getSpuDetailList(ids)
+      productSpus.value = await getSpuList(ids)
     }
   },
   { immediate: true }
@@ -88,7 +89,7 @@ const openSpuTableSelect = () => {
  *
  * @param spus 选中的商品列表
  */
-const handleSpuSelected = (spus: ProductSpuApi.Spu | ProductSpuApi.Spu[]) => {
+const handleSpuSelected = (spus: ProductSpuRespVO | ProductSpuRespVO[]) => {
   productSpus.value = isArray(spus) ? spus : [spus]
   emitSpuChange()
 }

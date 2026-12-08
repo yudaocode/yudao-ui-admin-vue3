@@ -85,8 +85,9 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as CouponTemplateApi from '@/api/mall/promotion/coupon/couponTemplate'
-import * as CouponApi from '@/api/mall/promotion/coupon/coupon'
+import type { CouponTemplatePageReqVO } from '@/api/mall/promotion/coupon/couponTemplate'
+import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/couponTemplate'
+import { sendCoupon } from '@/api/mall/promotion/coupon/coupon'
 import {
   discountFormat,
   remainedCountFormat,
@@ -103,10 +104,10 @@ const list = ref<any[]>([]) // 列表的数据
 const loading = ref(false) // 列表的加载中
 const sendLoading = ref(false) // 发送按钮的加载中
 const dialogVisible = ref(false) // 弹窗的是否展示
-const queryParams = ref({
+const queryParams = ref<CouponTemplatePageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
+  name: undefined,
   canTakeTypes: [CouponTemplateTakeTypeEnum.ADMIN.type]
 }) // 查询参数
 const queryFormRef = ref() // 搜索的表单
@@ -127,7 +128,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 const getList = async () => {
   loading.value = true
   try {
-    const data = await CouponTemplateApi.getCouponTemplatePage(queryParams.value)
+    const data = await getCouponTemplatePage(queryParams.value)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -151,7 +152,7 @@ const resetQuery = () => {
 const handleSendCoupon = async (templateId: number) => {
   try {
     sendLoading.value = true
-    await CouponApi.sendCoupon({ templateId, userIds })
+    await sendCoupon({ templateId, userIds })
     // 提示
     message.success('发送成功')
     dialogVisible.value = false

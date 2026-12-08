@@ -228,12 +228,15 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import OrderDeliveryForm from '@/views/mall/trade/order/form/OrderDeliveryForm.vue'
-import OrderUpdateRemarkForm from '@/views/mall/trade/order/form/OrderUpdateRemarkForm.vue'
-import * as TradeOrderApi from '@/api/mall/trade/order'
-import * as PickUpStoreApi from '@/api/mall/trade/delivery/pickUpStore'
+import OrderDeliveryForm from '@/views/mall/trade/order/modules/delivery-form.vue'
+import OrderUpdateRemarkForm from '@/views/mall/trade/order/modules/remark-form.vue'
+import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
+import { getOrderPage } from '@/api/mall/trade/order'
+import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pickUpStore'
+import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pickUpStore'
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import * as DeliveryExpressApi from '@/api/mall/trade/delivery/express'
+import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
+import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
 import { OrderTableColumn } from './components'
 
@@ -242,7 +245,7 @@ defineOptions({ name: 'TradeOrder' })
 const { currentRoute, push } = useRouter() // 路由跳转
 const loading = ref(true) // 列表的加载中
 const total = ref(2) // 列表的总页数
-const list = ref<TradeOrderApi.OrderVO[]>([]) // 列表的数据
+const list = ref<TradeOrderDetailRespVO[]>([]) // 列表的数据
 const queryFormRef = ref<FormInstance>() // 搜索的表单
 // 表单搜索
 const queryParams = ref({
@@ -287,7 +290,7 @@ const getList = async () => {
   loading.value = true
   try {
     const { pickUpStoreId, ...params } = unref(queryParams)
-    const data = await TradeOrderApi.getOrderPage({
+    const data = await getOrderPage({
       ...params,
       pickUpStoreIds: pickUpStoreId?.length ? pickUpStoreId : undefined
     })
@@ -331,7 +334,7 @@ const openDetail = (id: number) => {
 /** 操作分发 */
 const deliveryFormRef = ref()
 const updateRemarkForm = ref()
-const handleCommand = (command: string, row: TradeOrderApi.OrderVO) => {
+const handleCommand = (command: string, row: TradeOrderDetailRespVO) => {
   switch (command) {
     case 'remark':
       updateRemarkForm.value?.open(row)
@@ -350,12 +353,12 @@ watch(
   }
 )
 
-const pickUpStoreList = ref<PickUpStoreApi.DeliveryPickUpStoreVO[]>([]) // 自提门店精简列表
-const deliveryExpressList = ref<DeliveryExpressApi.DeliveryExpressVO[]>([]) // 物流公司
+const pickUpStoreList = ref<DeliveryPickUpStoreSimpleRespVO[]>([]) // 自提门店精简列表
+const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([]) // 物流公司
 /** 初始化 **/
 onMounted(async () => {
   await getList()
-  pickUpStoreList.value = await PickUpStoreApi.getSimpleDeliveryPickUpStoreList()
-  deliveryExpressList.value = await DeliveryExpressApi.getSimpleDeliveryExpressList()
+  pickUpStoreList.value = await getSimpleDeliveryPickUpStoreList()
+  deliveryExpressList.value = await getSimpleDeliveryExpressList()
 })
 </script>

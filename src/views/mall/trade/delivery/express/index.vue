@@ -105,8 +105,12 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import * as DeliveryExpressApi from '@/api/mall/trade/delivery/express'
-import ExpressForm from './ExpressForm.vue'
+import {
+  deleteDeliveryExpress,
+  exportDeliveryExpressExcel,
+  getDeliveryExpressPage
+} from '@/api/mall/trade/delivery/express'
+import ExpressForm from './modules/form.vue'
 
 defineOptions({ name: 'Express' })
 
@@ -128,7 +132,7 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DeliveryExpressApi.getDeliveryExpressPage(queryParams)
+    const data = await getDeliveryExpressPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -160,7 +164,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DeliveryExpressApi.deleteDeliveryExpress(id)
+    await deleteDeliveryExpress(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -174,7 +178,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await DeliveryExpressApi.exportDeliveryExpressApi(queryParams)
+    const data = await exportDeliveryExpressExcel(queryParams)
     download.excel(data, '快递公司.xls')
   } catch {
   } finally {

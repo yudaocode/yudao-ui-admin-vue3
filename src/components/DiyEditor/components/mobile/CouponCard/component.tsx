@@ -1,4 +1,4 @@
-import * as CouponTemplateApi from '@/api/mall/promotion/coupon/couponTemplate'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/couponTemplate'
 import { CouponTemplateValidityTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'
 import { floatToFixed2 } from '@/utils'
 import { formatDate } from '@/utils/formatTime'
@@ -8,12 +8,12 @@ import type { PropType } from 'vue'
 export const CouponDiscount = defineComponent({
   name: 'CouponDiscount',
   props: {
-    coupon: { type: Object as PropType<CouponTemplateApi.CouponTemplateVO> }
+    coupon: { type: Object as PropType<CouponTemplateRespVO> }
   },
   setup(props) {
-    const coupon = props.coupon as CouponTemplateApi.CouponTemplateVO
+    const coupon = props.coupon as CouponTemplateRespVO
     // 折扣
-    let value = coupon.discountPercent / 10 + ''
+    let value = coupon.discountPercent! / 10 + ''
     let suffix = ' 折'
     // 满减
     if (coupon.discountType === PromotionDiscountTypeEnum.PRICE.type) {
@@ -33,17 +33,17 @@ export const CouponDiscount = defineComponent({
 export const CouponDiscountDesc = defineComponent({
   name: 'CouponDiscountDesc',
   props: {
-    coupon: { type: Object as PropType<CouponTemplateApi.CouponTemplateVO> }
+    coupon: { type: Object as PropType<CouponTemplateRespVO> }
   },
   setup(props) {
-    const coupon = props.coupon as CouponTemplateApi.CouponTemplateVO
+    const coupon = props.coupon as CouponTemplateRespVO
     // 使用条件
     const useCondition = coupon.usePrice > 0 ? `满${floatToFixed2(coupon.usePrice)}元，` : ''
     // 优惠描述
     const discountDesc =
       coupon.discountType === PromotionDiscountTypeEnum.PRICE.type
         ? `减${floatToFixed2(coupon.discountPrice)}元`
-        : `打${coupon.discountPercent / 10.0}折`
+        : `打${coupon.discountPercent! / 10.0}折`
     return () => (
       <div>
         <span>{useCondition}</span>
@@ -57,10 +57,10 @@ export const CouponDiscountDesc = defineComponent({
 export const CouponValidTerm = defineComponent({
   name: 'CouponValidTerm',
   props: {
-    coupon: { type: Object as PropType<CouponTemplateApi.CouponTemplateVO> }
+    coupon: { type: Object as PropType<CouponTemplateRespVO> }
   },
   setup(props) {
-    const coupon = props.coupon as CouponTemplateApi.CouponTemplateVO
+    const coupon = props.coupon as CouponTemplateRespVO
     const text =
       coupon.validityType === CouponTemplateValidityTypeEnum.DATE.type
         ? `有效期：${formatDate(coupon.validStartTime, 'YYYY-MM-DD')} 至 ${formatDate(

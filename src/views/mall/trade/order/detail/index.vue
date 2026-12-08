@@ -225,18 +225,21 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import * as TradeOrderApi from '@/api/mall/trade/order'
+import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
+import { getOrderDetail, getOrderExpressTrackList, pickUpOrderById } from '@/api/mall/trade/order'
 import { fenToYuan } from '@/utils'
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getDictLabel, getDictObj } from '@/utils/dict'
-import OrderUpdateRemarkForm from '@/views/mall/trade/order/form/OrderUpdateRemarkForm.vue'
-import OrderDeliveryForm from '@/views/mall/trade/order/form/OrderDeliveryForm.vue'
-import OrderUpdateAddressForm from '@/views/mall/trade/order/form/OrderUpdateAddressForm.vue'
-import OrderUpdatePriceForm from '@/views/mall/trade/order/form/OrderUpdatePriceForm.vue'
-import * as DeliveryExpressApi from '@/api/mall/trade/delivery/express'
+import OrderUpdateRemarkForm from '@/views/mall/trade/order/modules/remark-form.vue'
+import OrderDeliveryForm from '@/views/mall/trade/order/modules/delivery-form.vue'
+import OrderUpdateAddressForm from '@/views/mall/trade/order/modules/address-form.vue'
+import OrderUpdatePriceForm from '@/views/mall/trade/order/modules/price-form.vue'
+import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
+import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
-import * as DeliveryPickUpStoreApi from '@/api/mall/trade/delivery/pickUpStore'
+import type { DeliveryPickUpStoreRespVO } from '@/api/mall/trade/delivery/pickUpStore'
+import { getDeliveryPickUpStore } from '@/api/mall/trade/delivery/pickUpStore'
 import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'TradeOrderDetail' })
@@ -260,10 +263,10 @@ const getUserTypeColor = (type: number) => {
 }
 
 // 订单详情
-const formData = ref<TradeOrderApi.OrderVO>({
+const formData = ref<TradeOrderDetailRespVO>({
   items: [],
   logs: []
-})
+} as unknown as TradeOrderDetailRespVO)
 
 /** 各种操作 */
 const updateRemarkForm = ref() // 订单备注表单 Ref
@@ -289,7 +292,7 @@ const handlePickUp = async () => {
     // 二次确认
     await message.confirm('确认核销订单吗？')
     // 提交
-    await TradeOrderApi.pickUpOrder(formData.value.id!)
+    await pickUpOrderById(formData.value.id!)
     message.success('核销成功')
     // 刷新列表
     await getDetail()
@@ -305,7 +308,7 @@ const props = defineProps({
 const id = parseId(params.id || props.id)
 const getDetail = async () => {
   if (id) {
-    const res = (await TradeOrderApi.getOrder(id)) as TradeOrderApi.OrderVO
+    const res = (await getOrderDetail(id)) as TradeOrderDetailRespVO
     // 没有表单信息则关闭页面返回
     if (!res) {
       message.error('交易订单不存在')
@@ -329,22 +332,20 @@ const clipboardSuccess = () => {
 }
 
 /** 初始化 **/
-const deliveryExpressList = ref<DeliveryExpressApi.DeliveryExpressVO[]>([]) // 物流公司
+const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([]) // 物流公司
 const expressTrackList = ref<Array<{ time?: Date | string; content?: string }>>([]) // 物流详情
-const pickUpStore = ref<DeliveryPickUpStoreApi.DeliveryPickUpStoreVO>() // 自提门店
+const pickUpStore = ref<DeliveryPickUpStoreRespVO>() // 自提门店
 onMounted(async () => {
   await getDetail()
   // 如果配送方式为快递，则查询物流公司
   if (formData.value.deliveryType === DeliveryTypeEnum.EXPRESS.type) {
-    deliveryExpressList.value = await DeliveryExpressApi.getSimpleDeliveryExpressList()
+    deliveryExpressList.value = await getSimpleDeliveryExpressList()
     if (formData.value.logisticsId) {
-      expressTrackList.value = await TradeOrderApi.getExpressTrackList(formData.value.id!)
+      expressTrackList.value = await getOrderExpressTrackList(formData.value.id!)
     }
   } else if (formData.value.deliveryType === DeliveryTypeEnum.PICK_UP.type) {
     if (formData.value.pickUpStoreId) {
-      pickUpStore.value = await DeliveryPickUpStoreApi.getDeliveryPickUpStore(
-        formData.value.pickUpStoreId
-      )
+      pickUpStore.value = await getDeliveryPickUpStore(formData.value.pickUpStoreId)
     }
   }
 })
