@@ -18,8 +18,9 @@
 </template>
 
 <script lang="ts" setup>
-import * as TagApi from '@/api/member/tag'
-import TagForm from '@/views/member/tag/TagForm.vue'
+import type { MemberTagRespVO } from '@/api/member/tag'
+import { getSimpleTagList } from '@/api/member/tag'
+import TagForm from '@/views/member/tag/components/form.vue'
 
 defineOptions({ name: 'MemberTagSelect' })
 
@@ -49,10 +50,10 @@ const tagIds = computed({
   }
 })
 
-const tags = ref<TagApi.TagVO[]>([])
+const tags = ref<MemberTagRespVO[]>([])
 
 const getList = async () => {
-  tags.value = await TagApi.getSimpleTagList()
+  tags.value = await getSimpleTagList()
 }
 
 /** 添加用户标签表单弹框 */

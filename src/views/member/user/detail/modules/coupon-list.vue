@@ -93,6 +93,7 @@
 </template>
 
 <script setup lang="ts" name="UserCouponList">
+import type { CouponPageItemRespVO, CouponPageReqVO } from '@/api/mall/promotion/coupon/coupon'
 import { deleteCoupon, getCouponPage } from '@/api/mall/promotion/coupon/coupon'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
@@ -110,14 +111,15 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 字典表格数据
+const list = ref<CouponPageItemRespVO[]>([]) // 字典表格数据
 // 查询参数
-const queryParams = reactive({
+// userIds 按单值提交（后端 Collection 参数可绑定单值）
+const queryParams = reactive<Omit<CouponPageReqVO, 'userIds'> & { userIds?: number }>({
   pageNo: 1,
   pageSize: 10,
   createTime: [],
   status: undefined,
-  userIds: undefined as number | undefined
+  userIds: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -135,7 +137,7 @@ const getList = async () => {
   // 执行查询
   try {
     queryParams.userIds = userId
-    const data = await getCouponPage(queryParams)
+    const data = await getCouponPage(queryParams as unknown as CouponPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {

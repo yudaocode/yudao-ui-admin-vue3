@@ -69,7 +69,8 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import * as BrokerageUserApi from '@/api/mall/trade/brokerage/user'
+import type { BrokerageUserPageReqVO, BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
+import { getBrokerageUserPage } from '@/api/mall/trade/brokerage/user'
 
 /** 推广人列表 */
 defineOptions({ name: 'UserBrokerageList' })
@@ -83,11 +84,12 @@ const { bindUserId }: { bindUserId: number } = defineProps({
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<BrokerageUserApi.BrokerageUserVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<BrokerageUserRespVO[]>([]) // 列表的数据
+// level 为单选按钮值（字符串），空串表示全部
+const queryParams = reactive<Omit<BrokerageUserPageReqVO, 'level'> & { level?: string }>({
   pageNo: 1,
   pageSize: 10,
-  bindUserId: undefined as number | undefined,
+  bindUserId: undefined,
   level: '',
   bindUserTime: []
 })
@@ -98,7 +100,7 @@ const getList = async () => {
   loading.value = true
   try {
     queryParams.bindUserId = bindUserId
-    const data = await BrokerageUserApi.getBrokerageUserPage(queryParams)
+    const data = await getBrokerageUserPage(queryParams as unknown as BrokerageUserPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {

@@ -77,9 +77,11 @@
   </Dialog>
 </template>
 <script setup lang="ts">
+import type { AreaNodeRespVO } from '@/api/system/area'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as UserApi from '@/api/member/user'
-import * as AreaApi from '@/api/system/area'
+import type { MemberUserUpdateReqVO } from '@/api/member/user'
+import { getUser, updateUser } from '@/api/member/user'
+import { getAreaTree } from '@/api/system/area'
 import { defaultProps } from '@/utils/tree'
 import MemberTagSelect from '@/views/member/tag/components/MemberTagSelect.vue'
 import MemberGroupSelect from '@/views/member/group/components/MemberGroupSelect.vue'
@@ -91,11 +93,10 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<UserApi.UserVO>({
+const formData = ref<Partial<MemberUserUpdateReqVO>>({
   id: undefined,
   mobile: undefined,
   email: undefined,
-  password: undefined,
   status: undefined,
   nickname: undefined,
   avatar: undefined,
@@ -113,7 +114,7 @@ const formRules = reactive({
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-const areaList = ref([]) // 地区列表
+const areaList = ref<AreaNodeRespVO[]>([]) // 地区列表
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -126,8 +127,7 @@ const open = async (type: string, id?: number) => {
     formLoading.value = true
     try {
       formData.value = {
-        ...(await UserApi.getUser(id)),
-        password: undefined,
+        ...(await getUser(id)),
         tagIds: [],
         groupId: undefined
       }
@@ -136,7 +136,7 @@ const open = async (type: string, id?: number) => {
     }
   }
   // 获得地区列表
-  areaList.value = await AreaApi.getAreaTree()
+  areaList.value = await getAreaTree()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -150,13 +150,13 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value
+    const data = formData.value as MemberUserUpdateReqVO
     if (formType.value === 'create') {
       // 说明：目前暂时没有新增操作。如果自己业务需要，可以进行扩展
-      // await UserApi.createUser(data)
+      // await createUser(data)
       message.success(t('common.createSuccess'))
     } else {
-      await UserApi.updateUser(data)
+      await updateUser(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -173,7 +173,6 @@ const resetForm = () => {
     id: undefined,
     mobile: undefined,
     email: undefined,
-    password: undefined,
     status: undefined,
     nickname: undefined,
     avatar: undefined,

@@ -22,7 +22,8 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as AddressApi from '@/api/member/address'
+import type { AddressRespVO } from '@/api/member/address'
+import { getAddressList } from '@/api/member/address'
 
 const { userId }: { userId: number } = defineProps({
   userId: {
@@ -32,13 +33,13 @@ const { userId }: { userId: number } = defineProps({
 })
 
 const loading = ref(true) // 列表的加载中
-const list = ref([]) // 列表的数据
+const list = ref<AddressRespVO[]>([]) // 列表的数据
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    list.value = await AddressApi.getAddressList({ userId })
+    list.value = await getAddressList({ userId })
   } finally {
     loading.value = false
   }

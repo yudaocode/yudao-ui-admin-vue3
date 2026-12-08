@@ -57,7 +57,8 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as ConfigApi from '@/api/member/config'
+import type { MemberConfigSaveReqVO } from '@/api/member/config'
+import { getConfig, saveConfig } from '@/api/member/config'
 
 defineOptions({ name: 'MemberConfig' })
 
@@ -66,8 +67,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<ConfigApi.ConfigVO>({
-  id: undefined,
+const formData = ref<MemberConfigSaveReqVO & { id?: number }>({
   pointTradeDeductEnable: true,
   pointTradeDeductUnitPrice: 0,
   pointTradeDeductMaxPrice: 0,
@@ -95,7 +95,7 @@ const onSubmit = async () => {
   formLoading.value = true
   try {
     const data = formData.value
-    await ConfigApi.saveConfig(data)
+    await saveConfig(data)
     message.success(t('common.updateSuccess'))
     dialogVisible.value = false
   } finally {
@@ -104,9 +104,9 @@ const onSubmit = async () => {
 }
 
 /** 获得积分配置 */
-const getConfig = async () => {
+const getConfigInfo = async () => {
   try {
-    const data = await ConfigApi.getConfig()
+    const data = await getConfig()
     if (data === null) {
       return
     }
@@ -116,6 +116,6 @@ const getConfig = async () => {
 }
 
 onMounted(() => {
-  getConfig()
+  getConfigInfo()
 })
 </script>

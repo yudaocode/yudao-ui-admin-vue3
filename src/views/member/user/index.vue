@@ -213,15 +213,16 @@
 </template>
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as UserApi from '@/api/member/user'
+import type { MemberUserRespVO } from '@/api/member/user'
+import { getUserPage } from '@/api/member/user'
 import { DICT_TYPE } from '@/utils/dict'
-import UserForm from './UserForm.vue'
+import UserForm from './modules/form.vue'
 import MemberTagSelect from '@/views/member/tag/components/MemberTagSelect.vue'
 import MemberLevelSelect from '@/views/member/level/components/MemberLevelSelect.vue'
 import MemberGroupSelect from '@/views/member/group/components/MemberGroupSelect.vue'
-import UserLevelUpdateForm from './components/UserLevelUpdateForm.vue'
-import UserPointUpdateForm from './components/UserPointUpdateForm.vue'
-import UserBalanceUpdateForm from './components/UserBalanceUpdateForm.vue'
+import UserLevelUpdateForm from './modules/level-form.vue'
+import UserPointUpdateForm from './modules/point-form.vue'
+import UserBalanceUpdateForm from './modules/balance-form.vue'
 import { CouponSendForm } from '@/views/mall/promotion/coupon/components'
 import { checkPermi } from '@/utils/permission'
 
@@ -231,7 +232,7 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<UserApi.UserVO[]>([]) // 列表的数据
+const list = ref<MemberUserRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -254,7 +255,7 @@ const selectedIds = ref<number[]>([]) // 表格的选中 ID 数组
 const getList = async () => {
   loading.value = true
   try {
-    const data = await UserApi.getUserPage(queryParams)
+    const data = await getUserPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -287,7 +288,7 @@ const openForm = (type: string, id?: number) => {
 }
 
 /** 表格选中事件 */
-const handleSelectionChange = (rows: UserApi.UserVO[]) => {
+const handleSelectionChange = (rows: MemberUserRespVO[]) => {
   selectedIds.value = rows.map((row) => row.id!)
 }
 
@@ -302,7 +303,7 @@ const openCoupon = () => {
 }
 
 /** 操作分发 */
-const handleCommand = (command: string, row: UserApi.UserVO) => {
+const handleCommand = (command: string, row: MemberUserRespVO) => {
   switch (command) {
     case 'handleUpdate':
       openForm('update', row.id)

@@ -107,8 +107,9 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as LevelApi from '@/api/member/level'
-import LevelForm from './LevelForm.vue'
+import type { MemberLevelListReqVO, MemberLevelRespVO } from '@/api/member/level'
+import { deleteLevel, getLevelList } from '@/api/member/level'
+import LevelForm from './modules/form.vue'
 
 /** 会员等级管理 **/
 defineOptions({ name: 'MemberLevel' })
@@ -117,10 +118,10 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
-  name: null,
-  status: null
+const list = ref<MemberLevelRespVO[]>([]) // 列表的数据
+const queryParams = reactive<MemberLevelListReqVO>({
+  name: undefined,
+  status: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -128,7 +129,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    list.value = await LevelApi.getLevelList(queryParams)
+    list.value = await getLevelList(queryParams)
   } finally {
     loading.value = false
   }
@@ -157,7 +158,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await LevelApi.deleteLevel(id)
+    await deleteLevel(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

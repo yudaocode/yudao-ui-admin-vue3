@@ -35,7 +35,8 @@
 
 <script setup lang="ts">
 import { CircleClose, Search } from '@element-plus/icons-vue'
-import * as MemberApi from '@/api/member/user'
+import type { MemberUserRespVO } from '@/api/member/user'
+import { getUserSelectList } from '@/api/member/user'
 import MemberUserSelectDialog from './MemberUserSelectDialog.vue'
 
 defineOptions({ name: 'MemberUserSelect', inheritAttrs: false })
@@ -63,7 +64,7 @@ const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItems = ref<MemberApi.UserVO[]>([]) // 当前选中的会员
+const selectedItems = ref<MemberUserRespVO[]>([]) // 当前选中的会员
 let requestId = 0
 
 /** 当前选中的会员编号 */
@@ -101,13 +102,13 @@ const resolveItemById = async (ids: number[]) => {
   // 已全部缓存时，按当前编号同步缓存，剔除已移除的会员，避免打开弹窗时仍勾选
   const cachedItems = ids
     .map((id) => selectedItems.value.find((item) => item.id === id))
-    .filter((item): item is MemberApi.UserVO => !!item)
+    .filter((item): item is MemberUserRespVO => !!item)
   if (cachedItems.length === ids.length) {
     selectedItems.value = cachedItems
     return
   }
   try {
-    const rows = await MemberApi.getUserSelectList(ids)
+    const rows = await getUserSelectList(ids)
     if (current === requestId) {
       selectedItems.value = rows
     }
@@ -137,7 +138,7 @@ const handleClick = async (e: MouseEvent) => {
 }
 
 /** 接收选中的会员 */
-const handleSelected = (rows: MemberApi.UserVO[]) => {
+const handleSelected = (rows: MemberUserRespVO[]) => {
   if (rows.length === 0) {
     return
   }

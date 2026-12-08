@@ -33,7 +33,8 @@
 </template>
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as GroupApi from '@/api/member/group'
+import type { MemberGroupUpdateReqVO } from '@/api/member/group'
+import { createGroup, getGroup, updateGroup } from '@/api/member/group'
 import { CommonStatusEnum } from '@/utils/constants'
 
 const { t } = useI18n() // 国际化
@@ -43,7 +44,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
+const formData = ref<Partial<MemberGroupUpdateReqVO>>({
   id: undefined,
   name: undefined,
   remark: undefined,
@@ -65,7 +66,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await GroupApi.getGroup(id)
+      formData.value = await getGroup(id)
     } finally {
       formLoading.value = false
     }
@@ -83,12 +84,12 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as GroupApi.GroupVO
+    const data = formData.value as unknown as MemberGroupUpdateReqVO
     if (formType.value === 'create') {
-      await GroupApi.createGroup(data)
+      await createGroup(data)
       message.success(t('common.createSuccess'))
     } else {
-      await GroupApi.updateGroup(data)
+      await updateGroup(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

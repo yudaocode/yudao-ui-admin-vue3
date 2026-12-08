@@ -1,11 +1,11 @@
 <template>
-  <Dialog v-model="dialogVisible" title="修改用户余额" width="600">
+  <Dialog v-model="dialogVisible" title="修改用户积分" width="600">
     <el-form
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="130px"
+      label-width="100px"
     >
       <el-form-item label="用户编号" prop="id">
         <el-input v-model="formData.id" class="!w-240px" disabled />
@@ -13,26 +13,20 @@
       <el-form-item label="用户昵称" prop="nickname">
         <el-input v-model="formData.nickname" class="!w-240px" disabled />
       </el-form-item>
-      <el-form-item label="变动前余额(元)" prop="balance">
-        <el-input :model-value="formData.balance" class="!w-240px" disabled />
+      <el-form-item label="变动前积分" prop="point">
+        <el-input-number v-model="formData.point" class="!w-240px" disabled />
       </el-form-item>
       <el-form-item label="变动类型" prop="changeType">
         <el-radio-group v-model="formData.changeType">
-          <el-radio :label="1">增加</el-radio>
-          <el-radio :label="-1">减少</el-radio>
+          <el-radio :value="1">增加</el-radio>
+          <el-radio :value="-1">减少</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="变动余额(元)" prop="changeBalance">
-        <el-input-number
-          v-model="formData.changeBalance"
-          :min="0"
-          :precision="2"
-          :step="0.1"
-          class="!w-240px"
-        />
+      <el-form-item label="变动积分" prop="changePoint">
+        <el-input-number v-model="formData.changePoint" :min="0" :precision="0" class="!w-240px" />
       </el-form-item>
-      <el-form-item label="变动后余额(元)">
-        <el-input :model-value="balanceResult" class="!w-240px" disabled />
+      <el-form-item label="变动后积分">
+        <el-input-number v-model="pointResult" class="!w-240px" disabled />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -42,12 +36,11 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as UserApi from '@/api/member/user'
-import * as WalletApi from '@/api/pay/wallet/balance'
-import { convertToInteger, formatToFraction } from '@/utils'
+import type { MemberUserUpdatePointReqVO } from '@/api/member/user'
+import { getUser, updateUserPoint } from '@/api/member/user'
 
-/** 修改用户余额表单 */
-defineOptions({ name: 'UpdateBalanceForm' })
+/** 修改用户积分表单 */
+defineOptions({ name: 'UpdatePointForm' })
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -57,12 +50,12 @@ const formLoading = ref(false) // 表单的加载中：1）修改时的数据加
 const formData = ref({
   id: undefined as number | undefined,
   nickname: undefined as string | undefined,
-  balance: '0',
-  changeBalance: 0,
+  point: 0,
+  changePoint: 0,
   changeType: 1
 })
 const formRules = reactive({
-  changeBalance: [{ required: true, message: '变动余额不能为空', trigger: 'blur' }]
+  changePoint: [{ required: true, message: '变动积分不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 
@@ -74,13 +67,14 @@ const open = async (id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      const user = await UserApi.getUser(id)
-      const wallet = await WalletApi.getWallet({ userId: user.id! })
-      formData.value.id = user.id
-      formData.value.nickname = user.nickname
-      formData.value.balance = formatToFraction(wallet.balance)
-      formData.value.changeType = 1 // 默认增加余额
-      formData.value.changeBalance = 0 // 变动余额默认0
+      const user = await getUser(id)
+      formData.value = {
+        id: user.id,
+        nickname: user.nickname,
+        point: user.point!,
+        changeType: 1, // 默认增加积分
+        changePoint: 0 // 变动积分默认0
+      }
     } finally {
       formLoading.value = false
     }
@@ -96,23 +90,23 @@ const submitForm = async () => {
   const valid = await formRef.value.validate()
   if (!valid) return
 
-  if (formData.value.changeBalance <= 0) {
-    message.error('变动余额不能为零')
+  if (formData.value.changePoint < 1) {
+    message.error('变动积分不能小于 1')
     return
   }
-  if (convertToInteger(balanceResult.value) < 0) {
-    message.error('变动后的余额不能小于 0')
+  if (pointResult.value < 0) {
+    message.error('变动后的积分不能小于 0')
     return
   }
 
   // 提交请求
   formLoading.value = true
   try {
-    const data: WalletApi.WalletBalanceUpdateReqVO = {
-      userId: formData.value.id!,
-      balance: convertToInteger(formData.value.changeBalance) * formData.value.changeType
+    const data: MemberUserUpdatePointReqVO = {
+      id: formData.value.id!,
+      point: formData.value.changePoint * formData.value.changeType
     }
-    await WalletApi.updateWalletBalance(data)
+    await updateUserPoint(data)
     // 发送操作成功的事件
     message.success(t('common.updateSuccess'))
     dialogVisible.value = false
@@ -127,18 +121,15 @@ const resetForm = () => {
   formData.value = {
     id: undefined,
     nickname: undefined,
-    balance: '0',
-    changeBalance: 0,
+    point: 0,
+    changePoint: 0,
     changeType: 1
   }
   formRef.value?.resetFields()
 }
 
-/** 变动后的余额 */
-const balanceResult = computed(() =>
-  formatToFraction(
-    convertToInteger(formData.value.balance) +
-      convertToInteger(formData.value.changeBalance) * formData.value.changeType
-  )
+/** 变动后的积分 */
+const pointResult = computed(
+  () => formData.value.point + formData.value.changePoint * formData.value.changeType
 )
 </script>

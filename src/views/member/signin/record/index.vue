@@ -84,18 +84,22 @@
 
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as SignInRecordApi from '@/api/member/signin/record'
+import type {
+  MemberSignInRecordPageReqVO,
+  MemberSignInRecordRespVO
+} from '@/api/member/signin/record'
+import { getSignInRecordPage } from '@/api/member/signin/record'
 
 defineOptions({ name: 'SignInRecord' })
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<MemberSignInRecordRespVO[]>([]) // 列表的数据
+const queryParams = reactive<MemberSignInRecordPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  nickname: null,
-  day: null,
+  nickname: undefined,
+  day: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -104,7 +108,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SignInRecordApi.getSignInRecordPage(queryParams)
+    const data = await getSignInRecordPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

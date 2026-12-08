@@ -4,9 +4,9 @@
   Props:
     multiple — true 多选（checkbox），false 单选（radio）
   Events:
-    selected(rows: UserVO[]) — 确认选择后触发
+    selected(rows: MemberUserRespVO[]) — 确认选择后触发
   Expose:
-    open(rows: UserVO[]) — 打开弹窗并回显选中项
+    open(rows: MemberUserRespVO[]) — 打开弹窗并回显选中项
 -->
 <template>
   <Dialog v-model="dialogVisible" title="选择会员" width="900px" append-to-body>
@@ -94,7 +94,8 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import * as MemberApi from '@/api/member/user'
+import type { MemberUserRespVO } from '@/api/member/user'
+import { getUserSelectPage } from '@/api/member/user'
 
 defineOptions({ name: 'MemberUserSelectDialog' })
 
@@ -102,16 +103,16 @@ const props = defineProps<{
   multiple?: boolean // true 多选，false 单选
 }>()
 const emit = defineEmits<{
-  selected: [rows: MemberApi.UserVO[]]
+  selected: [rows: MemberUserRespVO[]]
 }>()
 const message = useMessage()
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<MemberApi.UserVO[]>([]) // 会员列表
+const list = ref<MemberUserRespVO[]>([]) // 会员列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
-const selectedRows = ref(new Map<number, MemberApi.UserVO>()) // 跨页选中的会员
+const selectedRows = ref(new Map<number, MemberUserRespVO>()) // 跨页选中的会员
 const selectedRadioId = computed(() => selectedRows.value.keys().next().value)
 const allSelected = computed(() => {
   return list.value.length > 0 && list.value.every((row) => selectedRows.value.has(row.id!))
@@ -134,7 +135,7 @@ const getList = async () => {
   const current = ++requestId
   loading.value = true
   try {
-    const data = await MemberApi.getUserSelectPage(queryParams)
+    const data = await getUserSelectPage(queryParams)
     if (current !== requestId) return
     list.value = data.list
     total.value = data.total
@@ -157,12 +158,12 @@ const resetQuery = () => {
 }
 
 /** 选择一位会员 */
-const selectRow = (row: MemberApi.UserVO) => {
+const selectRow = (row: MemberUserRespVO) => {
   selectedRows.value = new Map([[row.id!, row]])
 }
 
 /** 勾选一位会员 */
-const toggleRow = (row: MemberApi.UserVO, checked: boolean) => {
+const toggleRow = (row: MemberUserRespVO, checked: boolean) => {
   if (checked) {
     selectedRows.value.set(row.id!, row)
   } else {
@@ -176,14 +177,14 @@ const togglePage = (checked: boolean) => {
 }
 
 /** 点击表格行 */
-const handleRowClick = (row: MemberApi.UserVO) => {
+const handleRowClick = (row: MemberUserRespVO) => {
   if (!props.multiple) {
     selectRow(row)
   }
 }
 
 /** 双击表格行 */
-const handleRowDblClick = (row: MemberApi.UserVO) => {
+const handleRowDblClick = (row: MemberUserRespVO) => {
   if (props.multiple) {
     toggleRow(row, !selectedRows.value.has(row.id!))
     return
@@ -203,7 +204,7 @@ const confirmSelect = () => {
 }
 
 /** 打开弹窗 */
-const open = (rows: MemberApi.UserVO[] = []) => {
+const open = (rows: MemberUserRespVO[] = []) => {
   selectedRows.value = new Map(rows.map((row) => [row.id!, row]))
   queryParams.nickname = undefined
   queryParams.id = undefined

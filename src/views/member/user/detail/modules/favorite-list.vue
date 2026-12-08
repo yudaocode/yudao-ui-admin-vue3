@@ -44,12 +44,13 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as FavoriteApi from '@/api/mall/product/favorite'
+import type { ProductFavoriteRespVO } from '@/api/mall/product/favorite'
+import { getFavoritePage } from '@/api/mall/product/favorite'
 import { floatToFixed2 } from '@/utils'
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<FavoriteApi.Favorite[]>([]) // 列表的数据
+const list = ref<ProductFavoriteRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -62,7 +63,7 @@ const queryParams = reactive({
 const getList = async () => {
   loading.value = true
   try {
-    const data = await FavoriteApi.getFavoritePage(queryParams)
+    const data = await getFavoritePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

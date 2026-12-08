@@ -56,8 +56,9 @@
   <SignInConfigForm ref="formRef" @success="getList" />
 </template>
 <script lang="ts" setup>
-import * as SignInConfigApi from '@/api/member/signin/config'
-import SignInConfigForm from './SignInConfigForm.vue'
+import type { MemberSignInConfigRespVO } from '@/api/member/signin/config'
+import { deleteSignInConfig, getSignInConfigList } from '@/api/member/signin/config'
+import SignInConfigForm from './modules/form.vue'
 import { DICT_TYPE } from '@/utils/dict'
 
 defineOptions({ name: 'SignInConfig' })
@@ -66,13 +67,13 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref([]) // 列表的数据
+const list = ref<MemberSignInConfigRespVO[]>([]) // 列表的数据
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SignInConfigApi.getSignInConfigList()
+    const data = await getSignInConfigList()
     console.log(data)
     list.value = data
   } finally {
@@ -92,7 +93,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SignInConfigApi.deleteSignInConfig(id)
+    await deleteSignInConfig(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

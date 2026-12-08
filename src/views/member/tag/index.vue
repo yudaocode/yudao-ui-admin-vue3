@@ -88,18 +88,19 @@
 
 <script setup lang="ts" name="MemberTag">
 import { dateFormatter } from '@/utils/formatTime'
-import * as TagApi from '@/api/member/tag'
-import TagForm from './TagForm.vue'
+import type { MemberTagPageReqVO, MemberTagRespVO } from '@/api/member/tag'
+import { deleteTag, getTagPage } from '@/api/member/tag'
+import TagForm from './components/form.vue'
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<MemberTagRespVO[]>([]) // 列表的数据
+const queryParams = reactive<MemberTagPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
+  name: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
@@ -108,7 +109,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await TagApi.getMemberTagPage(queryParams)
+    const data = await getTagPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -140,7 +141,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await TagApi.deleteMemberTag(id)
+    await deleteTag(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

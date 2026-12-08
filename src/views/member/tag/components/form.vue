@@ -18,7 +18,8 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import * as TagApi from '@/api/member/tag'
+import type { MemberTagUpdateReqVO } from '@/api/member/tag'
+import { createTag, getMemberTag, updateTag } from '@/api/member/tag'
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -27,7 +28,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
+const formData = ref<Partial<MemberTagUpdateReqVO>>({
   id: undefined,
   name: undefined
 })
@@ -46,7 +47,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await TagApi.getMemberTag(id)
+      formData.value = await getMemberTag(id)
     } finally {
       formLoading.value = false
     }
@@ -64,12 +65,12 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as TagApi.TagVO
+    const data = formData.value as unknown as MemberTagUpdateReqVO
     if (formType.value === 'create') {
-      await TagApi.createMemberTag(data)
+      await createTag(data)
       message.success(t('common.createSuccess'))
     } else {
-      await TagApi.updateMemberTag(data)
+      await updateTag(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

@@ -142,10 +142,10 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
-import * as UserApi from '@/api/member/user'
+import type { MemberUserRespVO } from '@/api/member/user'
 import { DescriptionsItemLabel } from '@/components/Descriptions/index'
 
-withDefaults(defineProps<{ user: UserApi.UserVO; mode?: string }>(), {
+withDefaults(defineProps<{ user: MemberUserRespVO; mode?: string }>(), {
   mode: 'member'
 })
 </script>

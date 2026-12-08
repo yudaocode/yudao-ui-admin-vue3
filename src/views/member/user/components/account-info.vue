@@ -46,11 +46,11 @@
 </template>
 <script lang="ts" setup>
 import { DescriptionsItemLabel } from '@/components/Descriptions'
-import * as UserApi from '@/api/member/user'
-import * as WalletApi from '@/api/pay/wallet/balance'
+import type { MemberUserRespVO } from '@/api/member/user'
+import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
 import { fenToYuan } from '@/utils'
 
-withDefaults(defineProps<{ user: UserApi.UserVO; wallet: WalletApi.WalletVO; column?: number }>(), {
+withDefaults(defineProps<{ user: MemberUserRespVO; wallet: PayWalletRespVO; column?: number }>(), {
   column: 2
 }) // 用户信息
 </script>

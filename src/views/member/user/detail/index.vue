@@ -71,29 +71,30 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import * as WalletApi from '@/api/pay/wallet/balance'
-import * as UserApi from '@/api/member/user'
+import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
+import { getWallet } from '@/api/pay/wallet/balance'
+import type { MemberUserRespVO } from '@/api/member/user'
+import { getUser } from '@/api/member/user'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import UserForm from '@/views/member/user/UserForm.vue'
-import UserAccountInfo from './UserAccountInfo.vue'
-import UserAddressList from './UserAddressList.vue'
-import UserBasicInfo from './UserBasicInfo.vue'
-import UserBrokerageList from './UserBrokerageList.vue'
-import UserCouponList from './UserCouponList.vue'
-import UserExperienceRecordList from './UserExperienceRecordList.vue'
-import UserOrderList from './UserOrderList.vue'
-import UserPointList from './UserPointList.vue'
-import UserSignList from './UserSignList.vue'
-import UserFavoriteList from './UserFavoriteList.vue'
-import UserAfterSaleList from './UserAftersaleList.vue'
-import UserBalanceList from './UserBalanceList.vue'
+import UserForm from '@/views/member/user/modules/form.vue'
+import { UserAccountInfo, UserBasicInfo } from '../components'
+import UserAddressList from './modules/address-list.vue'
+import UserBrokerageList from './modules/brokerage-list.vue'
+import UserCouponList from './modules/coupon-list.vue'
+import UserExperienceRecordList from './modules/experience-record-list.vue'
+import UserOrderList from './modules/order-list.vue'
+import UserPointList from './modules/point-list.vue'
+import UserSignList from './modules/sign-list.vue'
+import UserFavoriteList from './modules/favorite-list.vue'
+import UserAfterSaleList from './modules/after-sale-list.vue'
+import UserBalanceList from './modules/balance-list.vue'
 import { CardTitle } from '@/components/Card/index'
 import { ElMessage } from 'element-plus'
 
 defineOptions({ name: 'MemberDetail' })
 
 const loading = ref(true) // 加载中
-const user = ref<UserApi.UserVO>({} as UserApi.UserVO)
+const user = ref<MemberUserRespVO>({} as MemberUserRespVO)
 
 /** 添加/修改操作 */
 const formRef = ref()
@@ -105,7 +106,7 @@ const openForm = (type: string) => {
 const getUserData = async (id: number) => {
   loading.value = true
   try {
-    user.value = await UserApi.getUser(id)
+    user.value = await getUser(id)
   } finally {
     loading.value = false
   }
@@ -121,8 +122,8 @@ const WALLET_INIT_DATA = {
   balance: 0,
   totalExpense: 0,
   totalRecharge: 0
-} as WalletApi.WalletVO // 钱包初始化数据
-const wallet = ref<WalletApi.WalletVO>(WALLET_INIT_DATA) // 钱包信息
+} as PayWalletRespVO // 钱包初始化数据
+const wallet = ref<PayWalletRespVO>(WALLET_INIT_DATA) // 钱包信息
 
 /** 查询用户钱包信息 */
 const getUserWallet = async () => {
@@ -131,7 +132,7 @@ const getUserWallet = async () => {
     return
   }
   const params = { userId: id }
-  wallet.value = (await WalletApi.getWallet(params)) || WALLET_INIT_DATA
+  wallet.value = (await getWallet(params)) || WALLET_INIT_DATA
 }
 
 onMounted(() => {

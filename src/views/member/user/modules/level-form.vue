@@ -32,7 +32,8 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import * as UserApi from '@/api/member/user'
+import type { MemberUserUpdateLevelReqVO } from '@/api/member/user'
+import { getUser, updateUserLevel } from '@/api/member/user'
 import MemberLevelSelect from '@/views/member/level/components/MemberLevelSelect.vue'
 
 const { t } = useI18n() // 国际化
@@ -59,7 +60,7 @@ const open = async (id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      const user = await UserApi.getUser(id)
+      const user = await getUser(id)
       formData.value = {
         id: user.id,
         nickname: user.nickname,
@@ -83,12 +84,12 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data: UserApi.UserLevelUpdateReqVO = {
+    const data: MemberUserUpdateLevelReqVO = {
       id: formData.value.id!,
       levelId: formData.value.levelId!,
       reason: formData.value.reason!
     }
-    await UserApi.updateUserLevel(data)
+    await updateUserLevel(data)
     // 发送操作成功的事件
     message.success(t('common.updateSuccess'))
     dialogVisible.value = false

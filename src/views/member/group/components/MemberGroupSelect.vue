@@ -9,7 +9,8 @@
   </el-select>
 </template>
 <script lang="ts" setup>
-import * as GroupApi from '@/api/member/group'
+import type { MemberGroupSimpleRespVO } from '@/api/member/group'
+import { getSimpleGroupList } from '@/api/member/group'
 
 /** 会员分组选择框 **/
 defineOptions({ name: 'MemberGroupSelect' })
@@ -32,10 +33,10 @@ const groupId = computed({
   }
 })
 
-const groupOptions = ref<GroupApi.GroupVO[]>([])
+const groupOptions = ref<MemberGroupSimpleRespVO[]>([])
 
 const getList = async () => {
-  groupOptions.value = await GroupApi.getSimpleGroupList()
+  groupOptions.value = await getSimpleGroupList()
 }
 
 /** 初始化 */

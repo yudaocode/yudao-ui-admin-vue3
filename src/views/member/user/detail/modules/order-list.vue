@@ -183,10 +183,13 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as OrderApi from '@/api/mall/trade/order/index'
+import type { TradeOrderPageItemRespVO } from '@/api/mall/trade/order'
+import { getOrderPage } from '@/api/mall/trade/order'
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import * as PickUpStoreApi from '@/api/mall/trade/delivery/pickUpStore'
-import * as DeliveryExpressApi from '@/api/mall/trade/delivery/express'
+import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pickUpStore'
+import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pickUpStore'
+import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
+import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { FormInstance } from 'element-plus'
 import { OrderTableColumn } from '@/views/mall/trade/order/components'
 import { DeliveryTypeEnum } from '@/utils/constants'
@@ -199,9 +202,9 @@ const { userId } = defineProps<{
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<OrderApi.OrderVO[]>([]) // 列表的数据
-const pickUpStoreList = ref<PickUpStoreApi.DeliveryPickUpStoreVO[]>([]) // 自提门店精简列表
-const deliveryExpressList = ref<DeliveryExpressApi.DeliveryExpressVO[]>([]) // 物流公司
+const list = ref<TradeOrderPageItemRespVO[]>([]) // 列表的数据
+const pickUpStoreList = ref<DeliveryPickUpStoreSimpleRespVO[]>([]) // 自提门店精简列表
+const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([]) // 物流公司
 const queryFormRef = ref<FormInstance>() // 搜索的表单
 // 表单搜索
 const queryParams = ref({
@@ -257,7 +260,7 @@ const resetQuery = () => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await OrderApi.getOrderPage(queryParams.value)
+    const data = await getOrderPage(queryParams.value)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -273,7 +276,7 @@ const openDetail = (id: number) => {
 /** 初始化 **/
 onMounted(async () => {
   await getList()
-  pickUpStoreList.value = await PickUpStoreApi.getSimpleDeliveryPickUpStoreList()
-  deliveryExpressList.value = await DeliveryExpressApi.getSimpleDeliveryExpressList()
+  pickUpStoreList.value = await getSimpleDeliveryPickUpStoreList()
+  deliveryExpressList.value = await getSimpleDeliveryExpressList()
 })
 </script>

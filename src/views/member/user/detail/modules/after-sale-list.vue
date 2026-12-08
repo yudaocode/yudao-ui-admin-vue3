@@ -169,7 +169,8 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import * as AfterSaleApi from '@/api/mall/trade/afterSale/index'
+import type { AfterSalePageReqVO, AfterSaleRespPageItemVO } from '@/api/mall/trade/afterSale'
+import { getAfterSalePage } from '@/api/mall/trade/afterSale'
 import { DICT_TYPE, getDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import { createImageViewer } from '@/components/ImageViewer'
@@ -185,7 +186,7 @@ const props = defineProps<{
 }>()
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<AfterSaleApi.TradeAfterSaleVO[]>([]) // 列表的数据
+const list = ref<AfterSaleRespPageItemVO[]>([]) // 列表的数据
 const statusTabs = ref([
   {
     label: '全部',
@@ -194,17 +195,18 @@ const statusTabs = ref([
 ])
 const queryFormRef = ref() // 搜索的表单
 // 查询参数
-const queryParams = ref({
+// status 为状态 Tab 的 name（字符串），"0" 表示全部、查询时剔除
+const queryParams = ref<Omit<AfterSalePageReqVO, 'status'> & { status?: string }>({
   pageNo: 1,
   pageSize: 10,
-  no: null,
+  no: undefined,
   status: '0',
-  orderNo: null,
-  spuName: null,
+  orderNo: undefined,
+  spuName: undefined,
   createTime: [],
-  way: null,
-  type: null,
-  userId: null
+  way: undefined,
+  type: undefined,
+  userId: undefined
 })
 
 /** 查询列表 */
@@ -216,10 +218,10 @@ const getList = async () => {
     const queryData = data.status === '0' ? (({ status: _status, ...rest }) => rest)(data) : data
     // 执行查询
     if (props.userId) {
-      queryData.userId = props.userId as any
+      queryData.userId = props.userId
     }
-    const res = await AfterSaleApi.getAfterSalePage(queryData)
-    list.value = res.list as AfterSaleApi.TradeAfterSaleVO[]
+    const res = await getAfterSalePage(queryData as unknown as AfterSalePageReqVO)
+    list.value = res.list as AfterSaleRespPageItemVO[]
     total.value = res.total
   } finally {
     loading.value = false

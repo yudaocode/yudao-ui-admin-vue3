@@ -82,7 +82,8 @@
 </template>
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as LevelApi from '@/api/member/level'
+import type { MemberLevelUpdateReqVO } from '@/api/member/level'
+import { createLevel, getLevel, updateLevel } from '@/api/member/level'
 import { CommonStatusEnum } from '@/utils/constants'
 
 /** 会员等级表单 **/
@@ -95,7 +96,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
+const formData = ref<Partial<MemberLevelUpdateReqVO>>({
   id: undefined,
   name: undefined,
   experience: undefined,
@@ -124,7 +125,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await LevelApi.getLevel(id)
+      formData.value = await getLevel(id)
     } finally {
       formLoading.value = false
     }
@@ -142,12 +143,12 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as LevelApi.LevelVO
+    const data = formData.value as unknown as MemberLevelUpdateReqVO
     if (formType.value === 'create') {
-      await LevelApi.createLevel(data)
+      await createLevel(data)
       message.success(t('common.createSuccess'))
     } else {
-      await LevelApi.updateLevel(data)
+      await updateLevel(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

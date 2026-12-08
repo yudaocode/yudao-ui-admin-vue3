@@ -102,19 +102,20 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as RecordApi from '@/api/member/point/record'
+import type { MemberPointRecordPageReqVO, MemberPointRecordRespVO } from '@/api/member/point/record'
+import { getPointRecordPage } from '@/api/member/point/record'
 
 defineOptions({ name: 'PointRecord' })
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<MemberPointRecordRespVO[]>([]) // 列表的数据
+const queryParams = reactive<MemberPointRecordPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  nickname: null,
-  bizType: null,
-  title: null
+  nickname: undefined,
+  bizType: undefined,
+  title: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -122,7 +123,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await RecordApi.getRecordPage(queryParams)
+    const data = await getPointRecordPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

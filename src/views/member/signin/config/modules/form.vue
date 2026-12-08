@@ -38,7 +38,8 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as SignInConfigApi from '@/api/member/signin/config'
+import type { MemberSignInConfigUpdateReqVO } from '@/api/member/signin/config'
+import { createSignInConfig, getSignInConfig, updateSignInConfig } from '@/api/member/signin/config'
 import { CommonStatusEnum } from '@/utils/constants'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 
@@ -49,7 +50,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<SignInConfigApi.SignInConfigVO>({} as SignInConfigApi.SignInConfigVO)
+const formData = ref<Partial<MemberSignInConfigUpdateReqVO>>({})
 // 奖励校验规则
 const awardValidator = (rule: any) => {
   if (!formData.value.point && !formData.value.experience) {
@@ -84,7 +85,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await SignInConfigApi.getSignInConfig(id)
+      formData.value = await getSignInConfig(id)
     } finally {
       formLoading.value = false
     }
@@ -103,10 +104,10 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await SignInConfigApi.createSignInConfig(formData.value)
+      await createSignInConfig(formData.value as MemberSignInConfigUpdateReqVO)
       message.success(t('common.createSuccess'))
     } else {
-      await SignInConfigApi.updateSignInConfig(formData.value)
+      await updateSignInConfig(formData.value as MemberSignInConfigUpdateReqVO)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

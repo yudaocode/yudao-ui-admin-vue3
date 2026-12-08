@@ -9,7 +9,8 @@
   </el-select>
 </template>
 <script lang="ts" setup>
-import * as LevelApi from '@/api/member/level'
+import type { MemberLevelSimpleRespVO } from '@/api/member/level'
+import { getSimpleLevelList } from '@/api/member/level'
 
 /** 会员等级选择框 **/
 defineOptions({ name: 'MemberLevelSelect' })
@@ -32,10 +33,10 @@ const levelId = computed({
   }
 })
 
-const levelOptions = ref<LevelApi.LevelVO[]>([])
+const levelOptions = ref<MemberLevelSimpleRespVO[]>([])
 
 const getList = async () => {
-  levelOptions.value = await LevelApi.getSimpleLevelList()
+  levelOptions.value = await getSimpleLevelList()
 }
 
 /** 初始化 */
