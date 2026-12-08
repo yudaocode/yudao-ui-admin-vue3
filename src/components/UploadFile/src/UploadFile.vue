@@ -80,7 +80,7 @@ const message = useMessage() // 消息弹窗
 const emit = defineEmits(['update:modelValue', 'update:fileSize'])
 
 const props = defineProps({
-  modelValue: { type: [String, Array] as PropType<string | string[]>, required: true },
+  modelValue: { type: [String, Array] as PropType<string | string[] | undefined> }, // 文件地址，不传或 undefined 时为空
   fileType: { type: Array, default: () => ['doc', 'xls', 'ppt', 'txt', 'pdf'] }, // 文件类型，空数组表示不限制格式
   fileSize: { type: Number, default: 5 }, // 大小限制(MB)
   limit: { type: Number, default: 5 }, // 数量限制
@@ -183,8 +183,8 @@ const handlePreview: UploadProps['onPreview'] = (uploadFile) => {
 // 监听模型绑定值变动
 watch(
   () => props.modelValue,
-  (val: string | string[]) => {
-    if (toRaw(val) === emittedModelValue) {
+  (val: string | string[] | undefined) => {
+    if (emittedModelValue !== undefined && toRaw(val) === emittedModelValue) {
       emittedModelValue = undefined
       return // 保留同一批次尚未完成的上传文件
     }

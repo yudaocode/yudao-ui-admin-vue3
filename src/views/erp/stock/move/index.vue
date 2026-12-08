@@ -50,20 +50,11 @@
         />
       </el-form-item>
       <el-form-item label="仓库" prop="fromWarehouseId">
-        <el-select
+        <WarehouseSelect
+          ref="warehouseSelectRef"
           v-model="queryParams.fromWarehouseId"
-          clearable
-          filterable
-          placeholder="请选择仓库"
           class="!w-240px"
-        >
-          <el-option
-            v-for="item in warehouseList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </el-select>
+        />
       </el-form-item>
       <el-form-item label="创建人" prop="creator">
         <el-select
@@ -234,10 +225,10 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { StockMoveApi, StockMoveVO } from '@/api/erp/stock/move'
-import StockMoveForm from './StockMoveForm.vue'
-import { ProductApi, ProductVO } from '@/api/erp/product/product'
-import { WarehouseApi, WarehouseVO } from '@/api/erp/stock/warehouse'
+import * as StockMoveApi from '@/api/erp/stock/move'
+import StockMoveForm from './modules/form.vue'
+import * as ProductApi from '@/api/erp/product/product'
+import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import * as UserApi from '@/api/system/user'
 import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
@@ -249,14 +240,14 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<StockMoveVO[]>([]) // 列表的数据
+const list = ref<StockMoveApi.ErpStockMoveRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   no: undefined,
   productId: undefined,
-  fromWarehouseId: undefined,
+  fromWarehouseId: undefined as number | undefined,
   moveTime: [],
   status: undefined,
   remark: undefined,
@@ -264,8 +255,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
-const productList = ref<ProductVO[]>([]) // 产品列表
-const warehouseList = ref<WarehouseVO[]>([]) // 仓库列表
+const productList = ref<ProductApi.ErpProductRespVO[]>([]) // 产品列表
+const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>() // 仓库下拉 Ref
 const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
 
 /** 查询列表 */
@@ -341,8 +332,8 @@ const handleExport = async () => {
 }
 
 /** 选中操作 */
-const selectionList = ref<StockMoveVO[]>([])
-const handleSelectionChange = (rows: StockMoveVO[]) => {
+const selectionList = ref<StockMoveApi.ErpStockMoveRespVO[]>([])
+const handleSelectionChange = (rows: StockMoveApi.ErpStockMoveRespVO[]) => {
   selectionList.value = rows
 }
 
@@ -351,7 +342,7 @@ onMounted(async () => {
   await getList()
   // 加载产品、仓库列表、客户
   productList.value = await ProductApi.getProductSimpleList()
-  warehouseList.value = await WarehouseApi.getWarehouseSimpleList()
+  await warehouseSelectRef.value?.load()
   userList.value = await UserApi.getSimpleUserList()
 })
 </script>

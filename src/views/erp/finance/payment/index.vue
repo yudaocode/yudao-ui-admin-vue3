@@ -267,13 +267,13 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { FinancePaymentApi, FinancePaymentVO } from '@/api/erp/finance/payment'
-import FinancePaymentForm from './FinancePaymentForm.vue'
+import * as FinancePaymentApi from '@/api/erp/finance/payment'
+import FinancePaymentForm from './modules/form.vue'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import * as UserApi from '@/api/system/user'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { SupplierApi, SupplierVO } from '@/api/erp/purchase/supplier'
-import { AccountApi, AccountVO } from '@/api/erp/finance/account'
+import * as SupplierApi from '@/api/erp/purchase/supplier'
+import * as AccountApi from '@/api/erp/finance/account'
 
 /** ERP 付款单列表 */
 defineOptions({ name: 'ErpPurchaseOrder' })
@@ -282,7 +282,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<FinancePaymentVO[]>([]) // 列表的数据
+const list = ref<FinancePaymentApi.ErpFinancePaymentRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -299,9 +299,9 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
-const supplierList = ref<SupplierVO[]>([]) // 供应商列表
+const supplierList = ref<SupplierApi.ErpSupplierRespVO[]>([]) // 供应商列表
 const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
-const accountList = ref<AccountVO[]>([]) // 账户列表
+const accountList = ref<AccountApi.ErpAccountRespVO[]>([]) // 账户列表
 
 /** 查询列表 */
 const getList = async () => {
@@ -376,8 +376,8 @@ const handleExport = async () => {
 }
 
 /** 选中操作 */
-const selectionList = ref<FinancePaymentVO[]>([])
-const handleSelectionChange = (rows: FinancePaymentVO[]) => {
+const selectionList = ref<FinancePaymentApi.ErpFinancePaymentRespVO[]>([])
+const handleSelectionChange = (rows: FinancePaymentApi.ErpFinancePaymentRespVO[]) => {
   selectionList.value = rows
 }
 

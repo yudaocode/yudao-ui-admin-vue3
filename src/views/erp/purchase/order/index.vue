@@ -280,13 +280,13 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { PurchaseOrderApi, PurchaseOrderVO } from '@/api/erp/purchase/order'
-import PurchaseOrderForm from './PurchaseOrderForm.vue'
-import { ProductApi, ProductVO } from '@/api/erp/product/product'
+import * as PurchaseOrderApi from '@/api/erp/purchase/order'
+import PurchaseOrderForm from './modules/form.vue'
+import * as ProductApi from '@/api/erp/product/product'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import * as UserApi from '@/api/system/user'
 import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { SupplierApi, SupplierVO } from '@/api/erp/purchase/supplier'
+import * as SupplierApi from '@/api/erp/purchase/supplier'
 
 /** ERP 销售订单列表 */
 defineOptions({ name: 'ErpPurchaseOrder' })
@@ -295,7 +295,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<PurchaseOrderVO[]>([]) // 列表的数据
+const list = ref<PurchaseOrderApi.ErpPurchaseOrderRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -312,8 +312,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
-const productList = ref<ProductVO[]>([]) // 产品列表
-const supplierList = ref<SupplierVO[]>([]) // 供应商列表
+const productList = ref<ProductApi.ErpProductRespVO[]>([]) // 产品列表
+const supplierList = ref<SupplierApi.ErpSupplierRespVO[]>([]) // 供应商列表
 const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
 
 /** 查询列表 */
@@ -389,8 +389,8 @@ const handleExport = async () => {
 }
 
 /** 选中操作 */
-const selectionList = ref<PurchaseOrderVO[]>([])
-const handleSelectionChange = (rows: PurchaseOrderVO[]) => {
+const selectionList = ref<PurchaseOrderApi.ErpPurchaseOrderRespVO[]>([])
+const handleSelectionChange = (rows: PurchaseOrderApi.ErpPurchaseOrderRespVO[]) => {
   selectionList.value = rows
 }
 

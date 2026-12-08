@@ -156,8 +156,8 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { WarehouseApi, WarehouseVO } from '@/api/erp/stock/warehouse'
-import WarehouseForm from './WarehouseForm.vue'
+import * as WarehouseApi from '@/api/erp/stock/warehouse'
+import WarehouseForm from './modules/form.vue'
 import { erpPriceTableColumnFormatter } from '@/utils'
 
 /** ERP 仓库列表 */
@@ -167,7 +167,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WarehouseVO[]>([]) // 列表的数据
+const list = ref<WarehouseApi.ErpWarehouseRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -228,13 +228,13 @@ const handleDelete = async (id: number) => {
 }
 
 /** 修改默认状态 */
-const handleDefaultStatusChange = async (row: WarehouseVO) => {
+const handleDefaultStatusChange = async (row: WarehouseApi.ErpWarehouseRespVO) => {
   try {
     // 修改状态的二次确认
     const text = row.defaultStatus ? '设置' : '取消'
     await message.confirm('确认要' + text + '"' + row.name + '"默认吗?')
     // 发起修改状态
-    await WarehouseApi.updateWarehouseDefaultStatus(row.id, row.defaultStatus)
+    await WarehouseApi.updateWarehouseDefaultStatus(row.id, row.defaultStatus as boolean)
     // 刷新列表
     await getList()
   } catch (e) {

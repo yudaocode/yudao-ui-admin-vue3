@@ -1,66 +1,116 @@
 import request from '@/config/axios'
 
-// ERP 收款单 VO
-export interface FinanceReceiptVO {
-  id: number // 收款单编号
+/** ERP 收款单分页 Request VO */
+export interface ErpFinanceReceiptPageReqVO extends PageParam {
+  no?: string // 收款单编号
+  receiptTime?: string[] // 收款时间
+  customerId?: number // 客户编号
+  creator?: string // 创建者
+  financeUserId?: string // 财务人员编号
+  accountId?: number // 收款账户编号
+  status?: number // 收款状态
+  remark?: string // 备注
+  bizNo?: string // 业务编号
+}
+
+/** ERP 收款单 Response VO */
+export interface ErpFinanceReceiptRespVO {
+  id: number // 编号
   no: string // 收款单号
-  customerId: number // 客户编号
+  status: number // 收款状态
   receiptTime: Date // 收款时间
-  totalPrice: number // 合计金额，单位：元
-  status: number // 状态
-  remark: string // 备注
+  financeUserId?: number // 财务人员编号
+  financeUserName?: string // 财务人员名称
+  customerId: number // 客户编号
+  customerName: string // 客户名称
+  accountId: number // 收款账户编号
+  accountName: string // 收款账户名称
+  totalPrice: number // 合计价格，单位：元
+  discountPrice: number // 优惠金额，单位：元
+  receiptPrice: number // 实际价格，单位：元
+  remark?: string // 备注
+  creator?: string // 创建人
+  creatorName?: string // 创建人名称
+  createTime: Date // 创建时间
+  items: ErpFinanceReceiptItemRespVO[] // 收款项列表
 }
 
-// ERP 收款单项 VO
-export interface FinanceReceiptItemVO {
-  receiptPrice: number // 本次收款金额，单位：元
+/** ERP 收款项 Response VO */
+export interface ErpFinanceReceiptItemRespVO {
+  id: number // 收款项编号
+  bizType: number // 业务类型
+  bizId: number // 业务编号
+  bizNo: string // 业务单号
+  totalPrice: number // 应收金额，单位：分
+  receiptedPrice: number // 已收金额，单位：分
+  receiptPrice: number // 本次收款，单位：分
+  remark?: string // 备注
 }
 
-// ERP 收款单 API
-export const FinanceReceiptApi = {
-  // 查询收款单分页
-  getFinanceReceiptPage: async (params: any) => {
-    return await request.get({ url: `/erp/finance-receipt/page`, params })
-  },
+/** ERP 收款单新增/修改 Request VO */
+export interface ErpFinanceReceiptSaveReqVO {
+  id?: number // 编号
+  receiptTime: Date // 收款时间
+  financeUserId?: number // 财务人员编号
+  customerId: number // 客户编号
+  accountId: number // 收款账户编号
+  discountPrice: number // 优惠金额，单位：元
+  remark?: string // 备注
+  items: ErpFinanceReceiptItemSaveReqVO[] // 收款项列表
+}
 
-  // 查询收款单详情
-  getFinanceReceipt: async (id: number) => {
-    return await request.get({ url: `/erp/finance-receipt/get?id=` + id })
-  },
+/** ERP 收款项新增/修改 Request VO */
+export interface ErpFinanceReceiptItemSaveReqVO {
+  id?: number // 收款项编号
+  bizType: number // 业务类型
+  bizId: number // 业务编号
+  receiptedPrice: number // 已收金额，单位：分
+  receiptPrice: number // 本次收款，单位：分
+  remark?: string // 备注
+}
 
-  // 新增收款单
-  createFinanceReceipt: async (data: FinanceReceiptVO) => {
-    return await request.post({ url: `/erp/finance-receipt/create`, data })
-  },
+/** 查询收款单分页 */
+export const getFinanceReceiptPage = async (params: ErpFinanceReceiptPageReqVO) => {
+  return await request.get<PageResult<ErpFinanceReceiptRespVO[]>>({ url: `/erp/finance-receipt/page`, params })
+}
 
-  // 修改收款单
-  updateFinanceReceipt: async (data: FinanceReceiptVO) => {
-    return await request.put({ url: `/erp/finance-receipt/update`, data })
-  },
+/** 查询收款单详情 */
+export const getFinanceReceipt = async (id: number) => {
+  return await request.get<ErpFinanceReceiptRespVO>({ url: `/erp/finance-receipt/get?id=` + id })
+}
 
-  // 更新收款单的状态
-  updateFinanceReceiptStatus: async (id: number, status: number) => {
-    return await request.put({
-      url: `/erp/finance-receipt/update-status`,
-      params: {
-        id,
-        status
-      }
-    })
-  },
+/** 新增收款单 */
+export const createFinanceReceipt = async (data: ErpFinanceReceiptSaveReqVO) => {
+  return await request.post<number>({ url: `/erp/finance-receipt/create`, data })
+}
 
-  // 删除收款单
-  deleteFinanceReceipt: async (ids: number[]) => {
-    return await request.delete({
-      url: `/erp/finance-receipt/delete`,
-      params: {
-        ids: ids.join(',')
-      }
-    })
-  },
+/** 修改收款单 */
+export const updateFinanceReceipt = async (data: ErpFinanceReceiptSaveReqVO) => {
+  return await request.put<boolean>({ url: `/erp/finance-receipt/update`, data })
+}
 
-  // 导出收款单 Excel
-  exportFinanceReceipt: async (params: any) => {
-    return await request.download({ url: `/erp/finance-receipt/export-excel`, params })
-  }
+/** 更新收款单的状态 */
+export const updateFinanceReceiptStatus = async (id: number, status: number) => {
+  return await request.put<boolean>({
+    url: `/erp/finance-receipt/update-status`,
+    params: {
+      id,
+      status
+    }
+  })
+}
+
+/** 删除收款单 */
+export const deleteFinanceReceipt = async (ids: number[]) => {
+  return await request.delete<boolean>({
+    url: `/erp/finance-receipt/delete`,
+    params: {
+      ids: ids.join(',')
+    }
+  })
+}
+
+/** 导出收款单 Excel */
+export const exportFinanceReceipt = async (params: ErpFinanceReceiptPageReqVO) => {
+  return await request.download<Blob>({ url: `/erp/finance-receipt/export-excel`, params })
 }

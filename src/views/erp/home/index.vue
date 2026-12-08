@@ -43,18 +43,10 @@
   </div>
 </template>
 <script lang="ts" setup>
-import SummaryCard from './components/SummaryCard.vue'
-import TimeSummaryChart from './components/TimeSummaryChart.vue'
-import {
-  ErpSaleSummaryRespVO,
-  ErpSaleTimeSummaryRespVO,
-  SaleStatisticsApi
-} from '@/api/erp/statistics/sale'
-import {
-  ErpPurchaseSummaryRespVO,
-  ErpPurchaseTimeSummaryRespVO,
-  PurchaseStatisticsApi
-} from '@/api/erp/statistics/purchase'
+import SummaryCard from './modules/summary-card.vue'
+import TimeSummaryChart from './modules/time-summary-chart.vue'
+import * as SaleStatisticsApi from '@/api/erp/statistics/sale'
+import * as PurchaseStatisticsApi from '@/api/erp/statistics/purchase'
 
 /** 商城首页 */
 defineOptions({ name: 'ErpHome' })
@@ -62,16 +54,16 @@ defineOptions({ name: 'ErpHome' })
 const loading = ref(true) // 加载中
 
 /** 获得销售统计 */
-const saleSummary = ref<ErpSaleSummaryRespVO>() // 销售概况统计
-const saleTimeSummaryList = ref<ErpSaleTimeSummaryRespVO[]>() // 销售时段统计
+const saleSummary = ref<SaleStatisticsApi.ErpSaleSummaryRespVO>() // 销售概况统计
+const saleTimeSummaryList = ref<SaleStatisticsApi.ErpSaleTimeSummaryRespVO[]>() // 销售时段统计
 const getSaleSummary = async () => {
   saleSummary.value = await SaleStatisticsApi.getSaleSummary()
   saleTimeSummaryList.value = await SaleStatisticsApi.getSaleTimeSummary()
 }
 
 /** 获得采购统计 */
-const purchaseSummary = ref<ErpPurchaseSummaryRespVO>() // 采购概况统计
-const purchaseTimeSummaryList = ref<ErpPurchaseTimeSummaryRespVO[]>() // 采购时段统计
+const purchaseSummary = ref<PurchaseStatisticsApi.ErpPurchaseSummaryRespVO>() // 采购概况统计
+const purchaseTimeSummaryList = ref<PurchaseStatisticsApi.ErpPurchaseTimeSummaryRespVO[]>() // 采购时段统计
 const getPurchaseSummary = async () => {
   purchaseSummary.value = await PurchaseStatisticsApi.getPurchaseSummary()
   purchaseTimeSummaryList.value = await PurchaseStatisticsApi.getPurchaseTimeSummary()

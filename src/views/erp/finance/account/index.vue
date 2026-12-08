@@ -131,8 +131,8 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { AccountApi, AccountVO } from '@/api/erp/finance/account'
-import AccountForm from './AccountForm.vue'
+import * as AccountApi from '@/api/erp/finance/account'
+import AccountForm from './modules/form.vue'
 
 /** ERP 结算账户 列表 */
 defineOptions({ name: 'ErpAccount' })
@@ -141,7 +141,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<AccountVO[]>([]) // 列表的数据
+const list = ref<AccountApi.ErpAccountRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -198,13 +198,13 @@ const handleDelete = async (id: number) => {
 }
 
 /** 修改默认状态 */
-const handleDefaultStatusChange = async (row: AccountVO) => {
+const handleDefaultStatusChange = async (row: AccountApi.ErpAccountRespVO) => {
   try {
     // 修改状态的二次确认
     const text = row.defaultStatus ? '设置' : '取消'
     await message.confirm('确认要' + text + '"' + row.name + '"默认吗?')
     // 发起修改状态
-    await AccountApi.updateAccountDefaultStatus(row.id, row.defaultStatus)
+    await AccountApi.updateAccountDefaultStatus(row.id, row.defaultStatus as boolean)
     // 刷新列表
     await getList()
   } catch {

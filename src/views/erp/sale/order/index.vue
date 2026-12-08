@@ -280,13 +280,13 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { SaleOrderApi, SaleOrderVO } from '@/api/erp/sale/order'
-import SaleOrderForm from './SaleOrderForm.vue'
-import { ProductApi, ProductVO } from '@/api/erp/product/product'
+import * as SaleOrderApi from '@/api/erp/sale/order'
+import SaleOrderForm from './modules/form.vue'
+import * as ProductApi from '@/api/erp/product/product'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import * as UserApi from '@/api/system/user'
 import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
+import * as CustomerApi from '@/api/erp/sale/customer'
 
 /** ERP 销售订单列表 */
 defineOptions({ name: 'ErpSaleOrder' })
@@ -295,7 +295,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<SaleOrderVO[]>([]) // 列表的数据
+const list = ref<SaleOrderApi.ErpSaleOrderRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -312,8 +312,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
-const productList = ref<ProductVO[]>([]) // 产品列表
-const customerList = ref<CustomerVO[]>([]) // 客户列表
+const productList = ref<ProductApi.ErpProductRespVO[]>([]) // 产品列表
+const customerList = ref<CustomerApi.ErpCustomerRespVO[]>([]) // 客户列表
 const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
 
 /** 查询列表 */
@@ -389,8 +389,8 @@ const handleExport = async () => {
 }
 
 /** 选中操作 */
-const selectionList = ref<SaleOrderVO[]>([])
-const handleSelectionChange = (rows: SaleOrderVO[]) => {
+const selectionList = ref<SaleOrderApi.ErpSaleOrderRespVO[]>([])
+const handleSelectionChange = (rows: SaleOrderApi.ErpSaleOrderRespVO[]) => {
   selectionList.value = rows
 }
 

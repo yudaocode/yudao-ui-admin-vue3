@@ -267,13 +267,13 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { FinanceReceiptApi, FinanceReceiptVO } from '@/api/erp/finance/receipt'
-import FinanceReceiptForm from './FinanceReceiptForm.vue'
+import * as FinanceReceiptApi from '@/api/erp/finance/receipt'
+import FinanceReceiptForm from './modules/form.vue'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import * as UserApi from '@/api/system/user'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { AccountApi, AccountVO } from '@/api/erp/finance/account'
-import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
+import * as AccountApi from '@/api/erp/finance/account'
+import * as CustomerApi from '@/api/erp/sale/customer'
 
 /** ERP 收款单列表 */
 defineOptions({ name: 'ErpPurchaseOrder' })
@@ -282,7 +282,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<FinanceReceiptVO[]>([]) // 列表的数据
+const list = ref<FinanceReceiptApi.ErpFinanceReceiptRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -299,9 +299,9 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
-const customerList = ref<CustomerVO[]>([]) // 客户列表
+const customerList = ref<CustomerApi.ErpCustomerRespVO[]>([]) // 客户列表
 const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
-const accountList = ref<AccountVO[]>([]) // 账户列表
+const accountList = ref<AccountApi.ErpAccountRespVO[]>([]) // 账户列表
 
 /** 查询列表 */
 const getList = async () => {
@@ -376,8 +376,8 @@ const handleExport = async () => {
 }
 
 /** 选中操作 */
-const selectionList = ref<FinanceReceiptVO[]>([])
-const handleSelectionChange = (rows: FinanceReceiptVO[]) => {
+const selectionList = ref<FinanceReceiptApi.ErpFinanceReceiptRespVO[]>([])
+const handleSelectionChange = (rows: FinanceReceiptApi.ErpFinanceReceiptRespVO[]) => {
   selectionList.value = rows
 }
 

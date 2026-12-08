@@ -28,20 +28,11 @@
         </el-select>
       </el-form-item>
       <el-form-item label="仓库" prop="warehouseId">
-        <el-select
+        <WarehouseSelect
+          ref="warehouseSelectRef"
           v-model="queryParams.warehouseId"
-          clearable
-          filterable
-          placeholder="请选择仓库"
           class="!w-240px"
-        >
-          <el-option
-            v-for="item in warehouseList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </el-select>
+        />
       </el-form-item>
       <el-form-item label="类型" prop="bizType">
         <el-select
@@ -142,9 +133,9 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { StockRecordApi, StockRecordVO } from '@/api/erp/stock/record'
-import { ProductApi, ProductVO } from '@/api/erp/product/product'
-import { WarehouseApi, WarehouseVO } from '@/api/erp/stock/warehouse'
+import * as StockRecordApi from '@/api/erp/stock/record'
+import * as ProductApi from '@/api/erp/product/product'
+import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
 import { erpCountTableColumnFormatter } from '@/utils'
 
 /** ERP 产品库存明细列表 */
@@ -152,21 +143,21 @@ defineOptions({ name: 'ErpStockRecord' })
 
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表的加载中
-const list = ref<StockRecordVO[]>([]) // 列表的数据
+const list = ref<StockRecordApi.ErpStockRecordRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   productId: undefined,
-  warehouseId: undefined,
+  warehouseId: undefined as number | undefined,
   bizType: undefined,
   bizNo: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
-const productList = ref<ProductVO[]>([]) // 产品列表
-const warehouseList = ref<WarehouseVO[]>([]) // 仓库列表
+const productList = ref<ProductApi.ErpProductRespVO[]>([]) // 产品列表
+const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>() // 仓库下拉 Ref
 
 /** 查询列表 */
 const getList = async () => {
@@ -216,6 +207,6 @@ onMounted(async () => {
   await getList()
   // 加载产品、仓库列表
   productList.value = await ProductApi.getProductSimpleList()
-  warehouseList.value = await WarehouseApi.getWarehouseSimpleList()
+  await warehouseSelectRef.value?.load()
 })
 </script>

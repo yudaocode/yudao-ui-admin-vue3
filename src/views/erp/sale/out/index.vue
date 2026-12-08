@@ -63,20 +63,11 @@
         </el-select>
       </el-form-item>
       <el-form-item label="仓库" prop="warehouseId">
-        <el-select
+        <WarehouseSelect
+          ref="warehouseSelectRef"
           v-model="queryParams.warehouseId"
-          clearable
-          filterable
-          placeholder="请选择仓库"
           class="!w-240px"
-        >
-          <el-option
-            v-for="item in warehouseList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </el-select>
+        />
       </el-form-item>
       <el-form-item label="创建人" prop="creator">
         <el-select
@@ -299,9 +290,9 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { SaleOutApi, SaleOutVO } from '@/api/erp/sale/out'
-import SaleOutForm from './SaleOutForm.vue'
-import { ProductApi, ProductVO } from '@/api/erp/product/product'
+import * as SaleOutApi from '@/api/erp/sale/out'
+import SaleOutForm from './modules/form.vue'
+import * as ProductApi from '@/api/erp/product/product'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import * as UserApi from '@/api/system/user'
 import {
@@ -309,9 +300,9 @@ import {
   erpPriceInputFormatter,
   erpPriceTableColumnFormatter
 } from '@/utils'
-import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
-import { WarehouseApi, WarehouseVO } from '@/api/erp/stock/warehouse'
-import { AccountApi, AccountVO } from '@/api/erp/finance/account'
+import * as CustomerApi from '@/api/erp/sale/customer'
+import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
+import * as AccountApi from '@/api/erp/finance/account'
 
 /** ERP 销售出库列表 */
 defineOptions({ name: 'ErpSaleOut' })
@@ -320,7 +311,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<SaleOutVO[]>([]) // 列表的数据
+const list = ref<SaleOutApi.ErpSaleOutRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -328,7 +319,7 @@ const queryParams = reactive({
   no: undefined,
   customerId: undefined,
   productId: undefined,
-  warehouseId: undefined,
+  warehouseId: undefined as number | undefined,
   outTime: [],
   orderNo: undefined,
   receiptStatus: undefined,
@@ -339,11 +330,11 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
-const productList = ref<ProductVO[]>([]) // 产品列表
-const customerList = ref<CustomerVO[]>([]) // 客户列表
+const productList = ref<ProductApi.ErpProductRespVO[]>([]) // 产品列表
+const customerList = ref<CustomerApi.ErpCustomerRespVO[]>([]) // 客户列表
 const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
-const warehouseList = ref<WarehouseVO[]>([]) // 仓库列表
-const accountList = ref<AccountVO[]>([]) // 账户列表
+const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>() // 仓库下拉 Ref
+const accountList = ref<AccountApi.ErpAccountRespVO[]>([]) // 账户列表
 
 /** 查询列表 */
 const getList = async () => {
@@ -418,8 +409,8 @@ const handleExport = async () => {
 }
 
 /** 选中操作 */
-const selectionList = ref<SaleOutVO[]>([])
-const handleSelectionChange = (rows: SaleOutVO[]) => {
+const selectionList = ref<SaleOutApi.ErpSaleOutRespVO[]>([])
+const handleSelectionChange = (rows: SaleOutApi.ErpSaleOutRespVO[]) => {
   selectionList.value = rows
 }
 
@@ -430,7 +421,7 @@ onMounted(async () => {
   productList.value = await ProductApi.getProductSimpleList()
   customerList.value = await CustomerApi.getCustomerSimpleList()
   userList.value = await UserApi.getSimpleUserList()
-  warehouseList.value = await WarehouseApi.getWarehouseSimpleList()
+  await warehouseSelectRef.value?.load()
   accountList.value = await AccountApi.getAccountSimpleList()
 })
 </script>

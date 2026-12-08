@@ -136,8 +136,8 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { handleTree } from '@/utils/tree'
 import download from '@/utils/download'
-import { ProductCategoryApi, ProductCategoryVO } from '@/api/erp/product/category'
-import ProductCategoryForm from './ProductCategoryForm.vue'
+import * as ProductCategoryApi from '@/api/erp/product/category'
+import ProductCategoryForm from './modules/form.vue'
 
 /** ERP 产品分类 列表 */
 defineOptions({ name: 'ErpProductCategory' })
@@ -146,7 +146,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ProductCategoryVO[]>([]) // 列表的数据
+const list = ref<ProductCategoryApi.ErpProductCategoryRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   name: undefined,
   status: undefined

@@ -130,8 +130,8 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
-import { SupplierApi, SupplierVO } from '@/api/erp/purchase/supplier'
-import SupplierForm from './SupplierForm.vue'
+import * as SupplierApi from '@/api/erp/purchase/supplier'
+import SupplierForm from './modules/form.vue'
 
 /** ERP 供应商 列表 */
 defineOptions({ name: 'ErpSupplier' })
@@ -140,7 +140,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<SupplierVO[]>([]) // 列表的数据
+const list = ref<SupplierApi.ErpSupplierRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

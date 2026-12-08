@@ -130,8 +130,8 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
-import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
-import CustomerForm from './CustomerForm.vue'
+import * as CustomerApi from '@/api/erp/sale/customer'
+import CustomerForm from './modules/form.vue'
 
 /** ERP 客户 列表 */
 defineOptions({ name: 'ErpCustomer' })
@@ -140,7 +140,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<CustomerVO[]>([]) // 列表的数据
+const list = ref<CustomerApi.ErpCustomerRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
