@@ -187,7 +187,7 @@
 <script lang="ts" setup>
 import { dateFormatter, defaultShortcuts } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { InventoryHistoryApi, InventoryHistoryVO } from '@/api/wms/inventory/history'
+import * as InventoryHistoryApi from '@/api/wms/inventory/history'
 import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
 import { formatPrice, formatQuantity } from '@/views/wms/utils/format'
 
@@ -195,7 +195,7 @@ import { formatPrice, formatQuantity } from '@/views/wms/utils/format'
 defineOptions({ name: 'WmsInventoryHistory' })
 
 const loading = ref(true) // 列表的加载中
-const list = ref<InventoryHistoryVO[]>([]) // 列表的数据
+const list = ref<InventoryHistoryApi.WmsInventoryHistoryRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

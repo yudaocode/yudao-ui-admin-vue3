@@ -25,7 +25,7 @@
 <script lang="ts" setup>
 import { ElTree } from 'element-plus'
 import { defaultProps, handleTree } from '@/utils/tree'
-import { ItemCategoryApi, ItemCategoryVO } from '@/api/wms/md/item/category'
+import * as ItemCategoryApi from '@/api/wms/md/item/category'
 
 /** WMS 商品分类树组件 */
 defineOptions({ name: 'WmsItemCategoryTree' })
@@ -44,18 +44,18 @@ const emit = defineEmits<{
 }>()
 
 const filterText = ref('') // 过滤关键字
-const categoryList = ref<ItemCategoryVO[]>([]) // 分类树数据
+const categoryList = ref<ItemCategoryApi.WmsItemCategoryRespVO[]>([]) // 分类树数据
 const treeRef = ref<InstanceType<typeof ElTree>>() // 树 Ref
 let currentNodeId: number | null = null // 当前选中的节点 ID
 
 /** 加载分类树 */
 const loadTree = async () => {
-  const data = await ItemCategoryApi.getItemCategorySimpleList()
+  const data = await ItemCategoryApi.getSimpleItemCategoryList()
   categoryList.value = handleTree(data, 'id', 'parentId')
 }
 
 /** 基于名字过滤 */
-const filterNode = (name: string, data: ItemCategoryVO) => {
+const filterNode = (name: string, data: ItemCategoryApi.WmsItemCategoryRespVO) => {
   if (!name) {
     return true
   }
@@ -68,7 +68,7 @@ watch(filterText, (val) => {
 })
 
 /** 处理节点点击：支持点击同一节点取消选中 */
-const handleNodeClick = (row: ItemCategoryVO) => {
+const handleNodeClick = (row: ItemCategoryApi.WmsItemCategoryRespVO) => {
   if (currentNodeId === row.id) {
     treeRef.value?.setCurrentKey(undefined)
     currentNodeId = null

@@ -96,8 +96,8 @@
 <script lang="ts" setup>
 import { formatNullableDate } from '@/utils/formatTime'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { ReceiptOrderApi, ReceiptOrderVO } from '@/api/wms/order/receipt'
-import { ReceiptOrderDetailVO } from '@/api/wms/order/receipt/detail'
+import * as ReceiptOrderApi from '@/api/wms/order/receipt'
+import { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
 import {
   formatPrice,
   formatQuantity,
@@ -105,13 +105,12 @@ import {
   formatSumQuantity,
   multiplyPrice
 } from '@/views/wms/utils/format'
-import Barcode from '@/views/mes/wm/barcode/components/Barcode.vue'
-import { BarcodeFormatEnum } from '@/views/mes/utils/constants'
+import { Barcode, BarcodeFormatEnum } from '@/components/Barcode'
 
 /** WMS 入库单打印 */
 defineOptions({ name: 'WmsReceiptOrderPrint' })
 
-const printData = ref<ReceiptOrderVO>({}) // 打印数据
+const printData = ref<Partial<ReceiptOrderApi.WmsReceiptOrderRespVO>>({}) // 打印数据
 const printButtonRef = ref<HTMLButtonElement>() // 打印按钮
 const tableColumnCount = 5
 const printing = ref(false) // 是否正在准备打印，避免连点触发竞态
@@ -123,7 +122,7 @@ const printObj = ref({
   zIndex: 20003
 })
 
-interface PrintRow extends ReceiptOrderDetailVO {
+interface PrintRow extends WmsReceiptOrderDetailRespVO {
   totalPrice?: number
 }
 

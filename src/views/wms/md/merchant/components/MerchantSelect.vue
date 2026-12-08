@@ -21,7 +21,7 @@
 </template>
 
 <script lang="ts" setup>
-import { MerchantApi, MerchantVO } from '@/api/wms/md/merchant'
+import * as MerchantApi from '@/api/wms/md/merchant'
 import { CustomerMerchantTypeList, SupplierMerchantTypeList } from '@/views/wms/utils/constants'
 
 /** WMS 往来企业选择器 */
@@ -45,11 +45,11 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [merchant: MerchantVO | undefined]
+  change: [merchant: MerchantApi.WmsMerchantRespVO | undefined]
 }>()
 
-const merchantList = ref<MerchantVO[]>([]) // 往来企业列表
-const filteredList = ref<MerchantVO[]>([]) // 过滤后的往来企业列表
+const merchantList = ref<MerchantApi.WmsMerchantRespVO[]>([]) // 往来企业列表
+const filteredList = ref<MerchantApi.WmsMerchantRespVO[]>([]) // 过滤后的往来企业列表
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -63,7 +63,7 @@ const loadSelectableList = async () => {
     : props.customer
       ? CustomerMerchantTypeList
       : undefined
-  merchantList.value = await MerchantApi.getMerchantSimpleList(types ? { types } : undefined)
+  merchantList.value = await MerchantApi.getSimpleMerchantList(types ? { types } : undefined)
   handleFilter('')
 }
 

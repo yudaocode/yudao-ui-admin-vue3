@@ -58,7 +58,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
 import { CommonStatusEnum } from '@/utils/constants'
 import { FormRules } from 'element-plus'
-import { ItemCategoryApi, ItemCategoryVO } from '@/api/wms/md/item/category'
+import * as ItemCategoryApi from '@/api/wms/md/item/category'
 import { generateWmsCode } from '@/views/wms/utils/constants'
 
 /** WMS 商品分类表单 */
@@ -71,7 +71,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<ItemCategoryVO>({
+const formData = ref<Partial<ItemCategoryApi.WmsItemCategorySaveReqVO>>({
   id: undefined,
   parentId: undefined,
   code: undefined,
@@ -112,7 +112,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 /** 获得分类树 */
 const getTree = async () => {
   categoryTree.value = []
-  const data = await ItemCategoryApi.getItemCategorySimpleList()
+  const data = await ItemCategoryApi.getSimpleItemCategoryList()
   let category: Tree = { id: 0, name: '顶级分类', children: [] }
   category.children = handleTree(data, 'id', 'parentId')
   categoryTree.value.push(category)
@@ -132,7 +132,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as ItemCategoryVO
+    const data = formData.value as ItemCategoryApi.WmsItemCategorySaveReqVO
     if (formType.value === 'create') {
       await ItemCategoryApi.createItemCategory(data)
       message.success(t('common.createSuccess'))

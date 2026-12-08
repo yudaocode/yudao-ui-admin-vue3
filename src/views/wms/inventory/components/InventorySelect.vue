@@ -132,10 +132,10 @@
 <script lang="ts" setup>
 import { ElTable } from 'element-plus'
 import type { TableInstance } from 'element-plus'
-import { InventoryApi, InventoryVO } from '@/api/wms/inventory'
+import * as InventoryApi from '@/api/wms/inventory'
 import { formatQuantity } from '@/views/wms/utils/format'
 
-export interface InventorySelectRow extends InventoryVO {
+export interface InventorySelectRow extends InventoryApi.WmsInventoryRespVO {
   price?: number
   availableQuantity?: number
 }
@@ -201,7 +201,7 @@ const getList = async () => {
       onlyPositiveQuantity: true
     }
     const data = await InventoryApi.getInventoryPage(params)
-    list.value = data.list.map((inventory: InventoryVO) => ({
+    list.value = data.list.map((inventory: InventoryApi.WmsInventoryRespVO) => ({
       ...inventory,
       availableQuantity: inventory.quantity
     }))

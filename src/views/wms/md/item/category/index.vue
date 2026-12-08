@@ -133,8 +133,8 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { handleTree } from '@/utils/tree'
-import { ItemCategoryApi, ItemCategoryVO } from '@/api/wms/md/item/category'
-import ItemCategoryForm from './ItemCategoryForm.vue'
+import * as ItemCategoryApi from '@/api/wms/md/item/category'
+import ItemCategoryForm from './modules/form.vue'
 
 /** WMS 商品分类管理 */
 defineOptions({ name: 'WmsItemCategory' })
@@ -143,7 +143,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ItemCategoryVO[]>([]) // 列表的数据
+const list = ref<ItemCategoryApi.WmsItemCategoryRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 100,

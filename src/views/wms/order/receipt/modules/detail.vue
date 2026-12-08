@@ -1,14 +1,14 @@
-<!-- WMS 出库单详情 -->
+<!-- WMS 入库单详情 -->
 <template>
-  <Dialog v-model="dialogVisible" title="出库单详情" width="1200px">
+  <Dialog v-model="dialogVisible" title="入库单详情" width="1200px">
     <div v-loading="loading">
       <div class="mb-16px text-18px font-bold">单据信息</div>
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="出库单号">{{ detailData.no || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="出库类型">
+        <el-descriptions-item label="入库单号">{{ detailData.no || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="入库类型">
           <dict-tag
             v-if="detailData.type !== undefined"
-            :type="DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE"
+            :type="DICT_TYPE.WMS_RECEIPT_ORDER_TYPE"
             :value="detailData.type"
           />
           <span v-else>-</span>
@@ -27,7 +27,7 @@
         <el-descriptions-item label="单据日期">
           {{ formatNullableDate(detailData.orderTime, 'YYYY-MM-DD') }}
         </el-descriptions-item>
-        <el-descriptions-item label="客户">
+        <el-descriptions-item label="供应商">
           {{ detailData.merchantName || '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="业务单号">
@@ -98,8 +98,8 @@
 <script lang="ts" setup>
 import { formatNullableDate } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
-import { ShipmentOrderApi, ShipmentOrderVO } from '@/api/wms/order/shipment'
-import { ShipmentOrderDetailVO } from '@/api/wms/order/shipment/detail'
+import * as ReceiptOrderApi from '@/api/wms/order/receipt'
+import { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
 import {
   formatPrice,
   formatQuantity,
@@ -108,16 +108,16 @@ import {
   multiplyPrice
 } from '@/views/wms/utils/format'
 
-/** WMS 出库单详情 */
-defineOptions({ name: 'WmsShipmentOrderDetail' })
+/** WMS 入库单详情 */
+defineOptions({ name: 'WmsReceiptOrderDetail' })
 
-interface DetailRow extends ShipmentOrderDetailVO {
+interface DetailRow extends WmsReceiptOrderDetailRespVO {
   totalPrice?: number
 }
 
 const loading = ref(false) // 加载中
 const dialogVisible = ref(false) // 弹窗的是否展示
-const detailData = ref<ShipmentOrderVO>({}) // 详情数据
+const detailData = ref<Partial<ReceiptOrderApi.WmsReceiptOrderRespVO>>({}) // 详情数据
 const detailRows = computed<DetailRow[]>(() =>
   (detailData.value.details || []).map((detail) => ({
     ...detail,
@@ -146,7 +146,7 @@ const open = async (id: number) => {
   dialogVisible.value = true
   loading.value = true
   try {
-    detailData.value = await ShipmentOrderApi.getShipmentOrder(id)
+    detailData.value = await ReceiptOrderApi.getReceiptOrder(id)
   } finally {
     loading.value = false
   }

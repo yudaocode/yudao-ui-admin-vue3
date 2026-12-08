@@ -111,8 +111,8 @@
 
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import { WarehouseApi, WarehouseVO } from '@/api/wms/md/warehouse'
-import WarehouseForm from './WarehouseForm.vue'
+import * as WarehouseApi from '@/api/wms/md/warehouse'
+import WarehouseForm from './modules/form.vue'
 import download from '@/utils/download'
 
 /** WMS 仓库管理 */
@@ -122,7 +122,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WarehouseVO[]>([]) // 列表的数据
+const list = ref<WarehouseApi.WmsWarehouseRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

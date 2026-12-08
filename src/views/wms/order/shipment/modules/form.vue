@@ -201,8 +201,8 @@
 <script lang="ts" setup>
 import { FormRules } from 'element-plus'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { ShipmentOrderApi, ShipmentOrderVO } from '@/api/wms/order/shipment'
-import { ShipmentOrderDetailVO } from '@/api/wms/order/shipment/detail'
+import * as ShipmentOrderApi from '@/api/wms/order/shipment'
+import { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/detail'
 import InventorySelect, {
   InventorySelectRow
 } from '@/views/wms/inventory/components/InventorySelect.vue'
@@ -231,7 +231,10 @@ const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const originalFormData = ref('') // 表单原始数据快照
-const formData = ref<ShipmentOrderVO>({
+type ShipmentOrderFormDetail = WmsShipmentOrderDetailRespVO & { availableQuantity?: number }
+type ShipmentOrderFormData = Omit<Partial<ShipmentOrderApi.WmsShipmentOrderRespVO>, 'details'> & { details?: ShipmentOrderFormDetail[] }
+
+const formData = ref<ShipmentOrderFormData>({
   id: undefined,
   no: undefined,
   type: undefined,
@@ -288,7 +291,7 @@ const open = async (type: string, id?: number) => {
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 构建出库明细 */
-function buildDetail(inventory: InventorySelectRow): ShipmentOrderDetailVO {
+function buildDetail(inventory: InventorySelectRow): ShipmentOrderFormDetail {
   return {
     id: undefined,
     itemId: inventory.itemId,
@@ -304,10 +307,10 @@ function buildDetail(inventory: InventorySelectRow): ShipmentOrderDetailVO {
     availableQuantity: inventory.availableQuantity,
     price: undefined,
     totalPrice: undefined
-  }
+  } as unknown as ShipmentOrderFormDetail
 }
 
-function normalizeDetails(details: ShipmentOrderDetailVO[]) {
+function normalizeDetails(details: WmsShipmentOrderDetailRespVO[]) {
   return details.map((detail) => ({
     ...detail,
     totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
@@ -360,7 +363,7 @@ const handleWarehouseChange = () => {
 }
 
 /** 明细数量变化 */
-const handleDetailQuantityChange = (detail: ShipmentOrderDetailVO) => {
+const handleDetailQuantityChange = (detail: WmsShipmentOrderDetailRespVO) => {
   if (detail.price !== undefined && detail.price !== null) {
     detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
     return
@@ -369,17 +372,17 @@ const handleDetailQuantityChange = (detail: ShipmentOrderDetailVO) => {
 }
 
 /** 明细单价变化 */
-const handleDetailPriceChange = (detail: ShipmentOrderDetailVO) => {
+const handleDetailPriceChange = (detail: WmsShipmentOrderDetailRespVO) => {
   detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
 }
 
 /** 明细金额变化 */
-const handleDetailTotalPriceChange = (detail: ShipmentOrderDetailVO) => {
+const handleDetailTotalPriceChange = (detail: WmsShipmentOrderDetailRespVO) => {
   detail.price = dividePrice(detail.totalPrice, detail.quantity)
 }
 
 /** 计算表格的合计行数据 */
-function getDetailSummaries({ columns, data }: { columns: any[]; data: ShipmentOrderDetailVO[] }) {
+function getDetailSummaries({ columns, data }: { columns: any[]; data: WmsShipmentOrderDetailRespVO[] }) {
   return columns.map((column, index) => {
     if (index === 0) {
       return '合计'
@@ -432,7 +435,7 @@ const buildSubmitData = () => {
   return {
     ...order,
     details: details || []
-  } as ShipmentOrderVO
+  } as ShipmentOrderApi.WmsShipmentOrderSaveReqVO
 }
 
 /** 提交表单 */

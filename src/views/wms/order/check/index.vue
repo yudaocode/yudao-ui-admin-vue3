@@ -392,8 +392,8 @@
 <script lang="ts" setup>
 import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CheckOrderApi, CheckOrderVO } from '@/api/wms/order/check'
-import { CheckOrderDetailVO } from '@/api/wms/order/check/detail'
+import * as CheckOrderApi from '@/api/wms/order/check'
+import { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
 import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
 import {
   OrderDeleteStatusList,
@@ -409,9 +409,9 @@ import {
   roundPrice
 } from '@/views/wms/utils/format'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import CheckOrderDetail from './CheckOrderDetail.vue'
-import CheckOrderForm from './CheckOrderForm.vue'
-import CheckOrderPrint from './CheckOrderPrint.vue'
+import CheckOrderDetail from './modules/detail.vue'
+import CheckOrderForm from './modules/form.vue'
+import CheckOrderPrint from './modules/print.vue'
 import download from '@/utils/download'
 
 /** WMS 盘库单 */
@@ -440,7 +440,7 @@ const checkedTableColumns = ref<TableColumnKey[]>([
 ])
 
 const loading = ref(true) // 列表的加载中
-const list = ref<CheckOrderVO[]>([]) // 列表的数据
+const list = ref<CheckOrderApi.WmsCheckOrderRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 
 /** 获得默认的查询参数 */
@@ -466,7 +466,7 @@ function getDefaultQueryParams() {
 }
 const queryParams = reactive(getDefaultQueryParams())
 const exportLoading = ref(false) // 导出的加载中
-const detailMap = reactive<Record<number, CheckOrderDetailVO[]>>({}) // 盘库单明细数据
+const detailMap = reactive<Record<number, WmsCheckOrderDetailRespVO[]>>({}) // 盘库单明细数据
 
 /** 判断表格列是否可见 */
 function isTableColumnVisible(column: TableColumnKey) {
@@ -503,17 +503,17 @@ const getCheckOrderDeleteTip = (status?: number) => {
 }
 
 /** 计算盘库单盈亏金额 */
-const getDifferencePrice = (row: CheckOrderVO) => {
+const getDifferencePrice = (row: CheckOrderApi.WmsCheckOrderRespVO) => {
   return roundPrice(Number(row.actualPrice || 0) - Number(row.totalPrice || 0))
 }
 
 /** 计算明细盈亏数量 */
-const getDetailDifferenceQuantity = (detail: CheckOrderDetailVO) => {
+const getDetailDifferenceQuantity = (detail: WmsCheckOrderDetailRespVO) => {
   return Number(detail.checkQuantity || 0) - Number(detail.quantity || 0)
 }
 
 /** 计算明细实际金额 */
-const getDetailActualPrice = (detail: CheckOrderDetailVO) => {
+const getDetailActualPrice = (detail: WmsCheckOrderDetailRespVO) => {
   if (
     detail.checkQuantity === undefined ||
     detail.checkQuantity === null ||
@@ -526,7 +526,7 @@ const getDetailActualPrice = (detail: CheckOrderDetailVO) => {
 }
 
 /** 计算明细盈亏金额 */
-const getDetailDifferencePrice = (detail: CheckOrderDetailVO) => {
+const getDetailDifferencePrice = (detail: WmsCheckOrderDetailRespVO) => {
   if (detail.price === undefined || detail.price === null) {
     return undefined
   }
@@ -537,7 +537,7 @@ const getDetailDifferencePrice = (detail: CheckOrderDetailVO) => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await CheckOrderApi.getCheckOrderPage(queryParams)
+    const data = await CheckOrderApi.getCheckOrderPage(queryParams as unknown as CheckOrderApi.WmsCheckOrderPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -558,7 +558,7 @@ const resetQuery = () => {
 }
 
 /** 展开明细 */
-const handleExpandChange = async (row: CheckOrderVO, expandedRows: CheckOrderVO[] | boolean) => {
+const handleExpandChange = async (row: CheckOrderApi.WmsCheckOrderRespVO, expandedRows: CheckOrderApi.WmsCheckOrderRespVO[] | boolean) => {
   const expanded = Array.isArray(expandedRows)
     ? expandedRows.some((item) => item.id === row.id)
     : expandedRows
@@ -607,7 +607,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await CheckOrderApi.exportCheckOrder(queryParams)
+    const data = await CheckOrderApi.exportCheckOrder(queryParams as unknown as CheckOrderApi.WmsCheckOrderPageReqVO)
     download.excel(data, '盘库单.xls')
   } catch {
   } finally {

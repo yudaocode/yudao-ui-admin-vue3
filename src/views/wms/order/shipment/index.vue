@@ -404,8 +404,8 @@
 <script lang="ts" setup>
 import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { ShipmentOrderApi, ShipmentOrderVO } from '@/api/wms/order/shipment'
-import { ShipmentOrderDetailVO } from '@/api/wms/order/shipment/detail'
+import * as ShipmentOrderApi from '@/api/wms/order/shipment'
+import { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/detail'
 import MerchantSelect from '@/views/wms/md/merchant/components/MerchantSelect.vue'
 import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
 import {
@@ -421,9 +421,9 @@ import {
   QUANTITY_PRECISION
 } from '@/views/wms/utils/format'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import ShipmentOrderDetail from './ShipmentOrderDetail.vue'
-import ShipmentOrderForm from './ShipmentOrderForm.vue'
-import ShipmentOrderPrint from './ShipmentOrderPrint.vue'
+import ShipmentOrderDetail from './modules/detail.vue'
+import ShipmentOrderForm from './modules/form.vue'
+import ShipmentOrderPrint from './modules/print.vue'
 import download from '@/utils/download'
 
 /** WMS 出库单 */
@@ -457,7 +457,7 @@ const checkedTableColumns = ref<TableColumnKey[]>([
 ])
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ShipmentOrderVO[]>([]) // 列表的数据
+const list = ref<ShipmentOrderApi.WmsShipmentOrderRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 
 /** 获得默认的查询参数 */
@@ -484,7 +484,7 @@ function getDefaultQueryParams() {
 }
 const queryParams = reactive(getDefaultQueryParams())
 const exportLoading = ref(false) // 导出的加载中
-const detailMap = reactive<Record<number, ShipmentOrderDetailVO[]>>({}) // 出库单明细数据
+const detailMap = reactive<Record<number, WmsShipmentOrderDetailRespVO[]>>({}) // 出库单明细数据
 
 /** 判断表格列是否可见 */
 function isTableColumnVisible(column: TableColumnKey) {
@@ -524,7 +524,7 @@ const getShipmentOrderDeleteTip = (status?: number) => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ShipmentOrderApi.getShipmentOrderPage(queryParams)
+    const data = await ShipmentOrderApi.getShipmentOrderPage(queryParams as unknown as ShipmentOrderApi.WmsShipmentOrderPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -550,7 +550,7 @@ const handleWarehouseChange = () => {
 }
 
 /** 计算明细金额 */
-const getDetailTotalPrice = (detail: ShipmentOrderDetailVO) => {
+const getDetailTotalPrice = (detail: WmsShipmentOrderDetailRespVO) => {
   if (detail.totalPrice !== undefined && detail.totalPrice !== null) {
     return detail.totalPrice
   }
@@ -559,8 +559,8 @@ const getDetailTotalPrice = (detail: ShipmentOrderDetailVO) => {
 
 /** 展开明细 */
 const handleExpandChange = async (
-  row: ShipmentOrderVO,
-  expandedRows: ShipmentOrderVO[] | boolean
+  row: ShipmentOrderApi.WmsShipmentOrderRespVO,
+  expandedRows: ShipmentOrderApi.WmsShipmentOrderRespVO[] | boolean
 ) => {
   const expanded = Array.isArray(expandedRows)
     ? expandedRows.some((item) => item.id === row.id)
@@ -610,7 +610,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await ShipmentOrderApi.exportShipmentOrder(queryParams)
+    const data = await ShipmentOrderApi.exportShipmentOrder(queryParams as unknown as ShipmentOrderApi.WmsShipmentOrderPageReqVO)
     download.excel(data, '出库单.xls')
   } catch {
   } finally {

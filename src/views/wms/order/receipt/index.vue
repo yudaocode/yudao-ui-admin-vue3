@@ -404,8 +404,8 @@
 <script lang="ts" setup>
 import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { ReceiptOrderApi, ReceiptOrderVO } from '@/api/wms/order/receipt'
-import { ReceiptOrderDetailVO } from '@/api/wms/order/receipt/detail'
+import * as ReceiptOrderApi from '@/api/wms/order/receipt'
+import { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
 import MerchantSelect from '@/views/wms/md/merchant/components/MerchantSelect.vue'
 import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
 import {
@@ -421,9 +421,9 @@ import {
   QUANTITY_PRECISION
 } from '@/views/wms/utils/format'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import ReceiptOrderDetail from './ReceiptOrderDetail.vue'
-import ReceiptOrderForm from './ReceiptOrderForm.vue'
-import ReceiptOrderPrint from './ReceiptOrderPrint.vue'
+import ReceiptOrderDetail from './modules/detail.vue'
+import ReceiptOrderForm from './modules/form.vue'
+import ReceiptOrderPrint from './modules/print.vue'
 import download from '@/utils/download'
 
 /** WMS 入库单 */
@@ -457,7 +457,7 @@ const checkedTableColumns = ref<TableColumnKey[]>([
 ])
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ReceiptOrderVO[]>([]) // 列表的数据
+const list = ref<ReceiptOrderApi.WmsReceiptOrderRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 
 /** 获得默认的查询参数 */
@@ -484,7 +484,7 @@ function getDefaultQueryParams() {
 }
 const queryParams = reactive(getDefaultQueryParams())
 const exportLoading = ref(false) // 导出的加载中
-const detailMap = reactive<Record<number, ReceiptOrderDetailVO[]>>({}) // 入库单明细数据
+const detailMap = reactive<Record<number, WmsReceiptOrderDetailRespVO[]>>({}) // 入库单明细数据
 
 /** 判断表格列是否可见 */
 function isTableColumnVisible(column: TableColumnKey) {
@@ -524,7 +524,7 @@ const getReceiptOrderDeleteTip = (status?: number) => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ReceiptOrderApi.getReceiptOrderPage(queryParams)
+    const data = await ReceiptOrderApi.getReceiptOrderPage(queryParams as unknown as ReceiptOrderApi.WmsReceiptOrderPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -550,7 +550,7 @@ const handleWarehouseChange = () => {
 }
 
 /** 计算明细金额 */
-const getDetailTotalPrice = (detail: ReceiptOrderDetailVO) => {
+const getDetailTotalPrice = (detail: WmsReceiptOrderDetailRespVO) => {
   if (detail.totalPrice !== undefined && detail.totalPrice !== null) {
     return detail.totalPrice
   }
@@ -559,8 +559,8 @@ const getDetailTotalPrice = (detail: ReceiptOrderDetailVO) => {
 
 /** 展开明细 */
 const handleExpandChange = async (
-  row: ReceiptOrderVO,
-  expandedRows: ReceiptOrderVO[] | boolean
+  row: ReceiptOrderApi.WmsReceiptOrderRespVO,
+  expandedRows: ReceiptOrderApi.WmsReceiptOrderRespVO[] | boolean
 ) => {
   const expanded = Array.isArray(expandedRows)
     ? expandedRows.some((item) => item.id === row.id)
@@ -610,7 +610,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await ReceiptOrderApi.exportReceiptOrder(queryParams)
+    const data = await ReceiptOrderApi.exportReceiptOrder(queryParams as unknown as ReceiptOrderApi.WmsReceiptOrderPageReqVO)
     download.excel(data, '入库单.xls')
   } catch {
   } finally {

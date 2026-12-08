@@ -16,7 +16,7 @@
 
 <script lang="ts" setup>
 import { defaultProps, handleTree } from '@/utils/tree'
-import { ItemCategoryApi, ItemCategoryVO } from '@/api/wms/md/item/category'
+import * as ItemCategoryApi from '@/api/wms/md/item/category'
 
 /** WMS 商品分类选择器 */
 defineOptions({ name: 'WmsItemCategorySelect', inheritAttrs: false })
@@ -37,7 +37,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const categoryTree = ref<ItemCategoryVO[]>([]) // 分类树
+const categoryTree = ref<ItemCategoryApi.WmsItemCategoryRespVO[]>([]) // 分类树
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -46,7 +46,7 @@ const selectValue = computed({
 
 /** 获得分类树 */
 const getCategoryTree = async () => {
-  const data = await ItemCategoryApi.getItemCategorySimpleList()
+  const data = await ItemCategoryApi.getSimpleItemCategoryList()
   categoryTree.value = handleTree(data, 'id', 'parentId')
 }
 

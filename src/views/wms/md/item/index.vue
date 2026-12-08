@@ -167,9 +167,9 @@
 
 <script lang="ts" setup>
 import download from '@/utils/download'
-import { ItemApi, ItemVO } from '@/api/wms/md/item'
-import { ItemSkuVO } from '@/api/wms/md/item/sku'
-import ItemForm from './ItemForm.vue'
+import * as ItemApi from '@/api/wms/md/item'
+import { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
+import ItemForm from './modules/form.vue'
 import ItemCategoryTree from './category/components/ItemCategoryTree.vue'
 import ItemBrandSelect from './brand/components/ItemBrandSelect.vue'
 import { isNullOrUnDef } from '@/utils/is'
@@ -182,7 +182,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ItemSkuVO[]>([]) // 列表的数据
+const list = ref<WmsItemSkuRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive<{
   pageNo: number
@@ -216,7 +216,7 @@ const getList = async () => {
 }
 
 /** 展开商品 SKU 列表 */
-const buildItemSkuRows = (items: ItemVO[]) => {
+const buildItemSkuRows = (items: ItemApi.WmsItemRespVO[]) => {
   return items.flatMap((item) => {
     const skus = item.skus?.length ? item.skus : [{}]
     return skus.map((sku) => ({

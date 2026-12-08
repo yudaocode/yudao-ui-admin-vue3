@@ -91,7 +91,7 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MerchantApi, MerchantVO } from '@/api/wms/md/merchant'
+import * as MerchantApi from '@/api/wms/md/merchant'
 import { generateWmsCode } from '@/views/wms/utils/constants'
 
 /** WMS 往来企业表单 */
@@ -104,7 +104,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<MerchantVO>({
+const formData = ref<Partial<MerchantApi.WmsMerchantSaveReqVO>>({
   id: undefined,
   code: undefined,
   name: undefined,
@@ -152,7 +152,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as MerchantVO
+    const data = formData.value as MerchantApi.WmsMerchantSaveReqVO
     if (formType.value === 'create') {
       await MerchantApi.createMerchant(data)
       message.success(t('common.createSuccess'))

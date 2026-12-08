@@ -44,7 +44,7 @@
 
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
-import { WmsHomeStatisticsApi } from '@/api/wms/home'
+import * as WmsHomeStatisticsApi from '@/api/wms/home'
 import { formatQuantity } from '@/views/wms/utils/format'
 
 defineOptions({ name: 'WmsHomeInventoryCharts' })

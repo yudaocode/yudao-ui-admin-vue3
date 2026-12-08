@@ -128,8 +128,8 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MerchantApi, MerchantVO } from '@/api/wms/md/merchant'
-import MerchantForm from './MerchantForm.vue'
+import * as MerchantApi from '@/api/wms/md/merchant'
+import MerchantForm from './modules/form.vue'
 import download from '@/utils/download'
 
 /** WMS 往来企业 */
@@ -139,7 +139,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<MerchantVO[]>([]) // 列表的数据
+const list = ref<MerchantApi.WmsMerchantRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

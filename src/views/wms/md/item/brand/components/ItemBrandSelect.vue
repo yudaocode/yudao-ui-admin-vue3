@@ -21,7 +21,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ItemBrandApi, ItemBrandVO } from '@/api/wms/md/item/brand'
+import * as ItemBrandApi from '@/api/wms/md/item/brand'
 
 /** WMS 商品品牌选择器 */
 defineOptions({ name: 'WmsItemBrandSelect', inheritAttrs: false })
@@ -42,11 +42,11 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [brand: ItemBrandVO | undefined]
+  change: [brand: ItemBrandApi.WmsItemBrandRespVO | undefined]
 }>()
 
-const brandList = ref<ItemBrandVO[]>([]) // 品牌列表
-const filteredList = ref<ItemBrandVO[]>([]) // 过滤后的品牌列表
+const brandList = ref<ItemBrandApi.WmsItemBrandRespVO[]>([]) // 品牌列表
+const filteredList = ref<ItemBrandApi.WmsItemBrandRespVO[]>([]) // 过滤后的品牌列表
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -75,7 +75,7 @@ const handleChange = (value: number | undefined) => {
 
 /** 初始化 */
 onMounted(async () => {
-  brandList.value = await ItemBrandApi.getItemBrandSimpleList()
+  brandList.value = await ItemBrandApi.getSimpleItemBrandList()
   filteredList.value = brandList.value
 })
 </script>

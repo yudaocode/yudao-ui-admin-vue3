@@ -149,7 +149,7 @@
 </template>
 
 <script lang="ts" setup>
-import { InventoryApi, InventoryVO } from '@/api/wms/inventory'
+import * as InventoryApi from '@/api/wms/inventory'
 import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
 import { formatQuantity } from '@/views/wms/utils/format'
 
@@ -168,7 +168,7 @@ const dimensionOptions = computed(() => [
 ])
 const warehouseDimensionList: InventoryDimension[] = [INVENTORY_DIMENSION.WAREHOUSE]
 
-interface InventoryRow extends InventoryVO {
+interface InventoryRow extends InventoryApi.WmsInventoryRespVO {
   warehouseItemId?: string
   skuWarehouseId?: string
 }
@@ -204,7 +204,7 @@ const getList = async () => {
       ...queryParams,
       onlyPositiveQuantity: filterZero.value ? true : undefined
     })
-    list.value = data.list.map((item: InventoryVO) => ({
+    list.value = data.list.map((item: InventoryApi.WmsInventoryRespVO) => ({
       ...item,
       // 展示字段
       warehouseItemId: `${item.warehouseId || 0}-${item.itemId || 0}`,

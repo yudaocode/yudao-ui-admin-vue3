@@ -218,11 +218,11 @@
 <script lang="ts" setup>
 import { FormRules } from 'element-plus'
 import { h } from 'vue'
-import { CheckOrderApi, CheckOrderVO } from '@/api/wms/order/check'
-import { CheckOrderDetailVO } from '@/api/wms/order/check/detail'
-import { InventoryApi, InventoryVO } from '@/api/wms/inventory'
-import { ItemSkuVO } from '@/api/wms/md/item/sku'
-import { WarehouseVO } from '@/api/wms/md/warehouse'
+import * as CheckOrderApi from '@/api/wms/order/check'
+import { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
+import * as InventoryApi from '@/api/wms/inventory'
+import { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
+import { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
 import ItemSkuSelect from '@/views/wms/md/item/sku/components/ItemSkuSelect.vue'
 import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
 import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
@@ -255,9 +255,11 @@ const formType = ref('')
 const originalFormData = ref('')
 const warehouseDialogVisible = ref(false)
 
-type CheckOrderFormDetail = CheckOrderDetailVO & { actualPrice?: number }
-type CheckOrderFormData = Omit<CheckOrderVO, 'details'> & { details?: CheckOrderFormDetail[] }
-type CheckInventoryRow = InventoryVO & { price?: number; availableQuantity?: number }
+type CheckOrderFormDetail = WmsCheckOrderDetailRespVO & { actualPrice?: number; availableQuantity?: number }
+type CheckOrderFormData = Omit<Partial<CheckOrderApi.WmsCheckOrderRespVO>, 'details'> & {
+  details?: CheckOrderFormDetail[]
+}
+type CheckInventoryRow = InventoryApi.WmsInventoryRespVO & { price?: number; availableQuantity?: number }
 
 const formData = ref<CheckOrderFormData>({
   id: undefined,
@@ -374,7 +376,7 @@ const handleStartCheck = async () => {
 }
 
 /** 记录选中的盘库仓库 */
-const handleWarehouseSelect = (warehouse: WarehouseVO | undefined) => {
+const handleWarehouseSelect = (warehouse: WmsWarehouseRespVO | undefined) => {
   warehouseFormData.warehouseName = warehouse?.name
 }
 
@@ -397,10 +399,10 @@ function buildDetail(inventory: CheckInventoryRow): CheckOrderFormDetail {
     availableQuantity: inventory.availableQuantity,
     price: inventory.price,
     actualPrice: multiplyPrice(inventory.availableQuantity, inventory.price)
-  }
+  } as unknown as CheckOrderFormDetail
 }
 
-function normalizeDetails(details: CheckOrderDetailVO[]) {
+function normalizeDetails(details: WmsCheckOrderDetailRespVO[]) {
   return details.map((detail) => ({
     ...detail,
     actualPrice: multiplyPrice(detail.checkQuantity, detail.price)
@@ -437,7 +439,7 @@ const handleAddSkuInventory = () => {
 }
 
 /** 选择商品 SKU */
-const handleSelectSku = async (skus: ItemSkuVO[]) => {
+const handleSelectSku = async (skus: WmsItemSkuRespVO[]) => {
   if (!skus.length) {
     return
   }
@@ -471,12 +473,12 @@ const getSelectedSkuIds = () => {
 }
 
 /** 查询当前仓库全部库存余额 */
-const loadWarehouseInventoryList = async (): Promise<InventoryVO[]> => {
+const loadWarehouseInventoryList = async (): Promise<InventoryApi.WmsInventoryRespVO[]> => {
   return await InventoryApi.getInventoryList({ warehouseId: formData.value.warehouseId! })
 }
 
 /** 获得当前仓库 SKU 对应库存余额 */
-const getWarehouseInventoryMap = async (): Promise<Map<number, InventoryVO>> => {
+const getWarehouseInventoryMap = async (): Promise<Map<number, InventoryApi.WmsInventoryRespVO>> => {
   const inventories = await loadWarehouseInventoryList()
   return new Map(
     inventories
@@ -486,7 +488,7 @@ const getWarehouseInventoryMap = async (): Promise<Map<number, InventoryVO>> => 
 }
 
 /** 构建零库存盘库明细 */
-function buildZeroInventoryDetail(sku: ItemSkuVO): CheckOrderFormDetail {
+function buildZeroInventoryDetail(sku: WmsItemSkuRespVO): CheckOrderFormDetail {
   return {
     id: undefined,
     itemId: sku.itemId,
@@ -504,7 +506,7 @@ function buildZeroInventoryDetail(sku: ItemSkuVO): CheckOrderFormDetail {
     availableQuantity: 0,
     price: sku.costPrice,
     actualPrice: 0
-  }
+  } as unknown as CheckOrderFormDetail
 }
 
 const handleDeleteDetail = (index: number) => {
@@ -585,7 +587,7 @@ const buildSubmitData = () => {
     details: (details || []).map(
       ({ actualPrice: _rowActualPrice, availableQuantity: _availableQuantity, ...detail }) => detail
     )
-  } as CheckOrderVO
+  } as CheckOrderApi.WmsCheckOrderSaveReqVO
 }
 
 const emit = defineEmits(['success'])

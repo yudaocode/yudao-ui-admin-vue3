@@ -177,12 +177,12 @@
 
 <script lang="ts" setup>
 import { FormRules } from 'element-plus'
-import { ItemApi, ItemVO } from '@/api/wms/md/item'
-import { ItemSkuVO } from '@/api/wms/md/item/sku'
+import * as ItemApi from '@/api/wms/md/item'
+import { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 import { DIMENSION_PRECISION, PRICE_PRECISION, WEIGHT_PRECISION } from '@/views/wms/utils/format'
 import { generateWmsCode } from '@/views/wms/utils/constants'
-import ItemBrandSelect from './brand/components/ItemBrandSelect.vue'
-import ItemCategorySelect from './category/components/ItemCategorySelect.vue'
+import ItemBrandSelect from '../brand/components/ItemBrandSelect.vue'
+import ItemCategorySelect from '../category/components/ItemCategorySelect.vue'
 
 /** WMS 商品表单 */
 defineOptions({ name: 'WmsItemForm' })
@@ -194,7 +194,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<ItemVO>({
+const formData = ref<Partial<ItemApi.WmsItemSaveReqVO>>({
   id: undefined,
   code: undefined,
   name: undefined,
@@ -236,7 +236,7 @@ const open = async (type: string, id?: number) => {
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 构建空规格 */
-function buildEmptySku(): ItemSkuVO {
+function buildEmptySku(): WmsItemSkuRespVO {
   return {
     id: undefined,
     name: undefined,
@@ -249,7 +249,7 @@ function buildEmptySku(): ItemSkuVO {
     netWeight: undefined,
     costPrice: undefined,
     sellingPrice: undefined
-  }
+  } as unknown as WmsItemSkuRespVO
 }
 
 /** 添加规格 */
@@ -274,7 +274,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as ItemVO
+    const data = formData.value as ItemApi.WmsItemSaveReqVO
     if (formType.value === 'create') {
       await ItemApi.createItem(data)
       message.success(t('common.createSuccess'))

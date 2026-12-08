@@ -358,8 +358,8 @@
 <script lang="ts" setup>
 import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MovementOrderApi, MovementOrderVO } from '@/api/wms/order/movement'
-import { MovementOrderDetailVO } from '@/api/wms/order/movement/detail'
+import * as MovementOrderApi from '@/api/wms/order/movement'
+import { WmsMovementOrderDetailRespVO } from '@/api/wms/order/movement/detail'
 import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
 import {
   OrderDeleteStatusList,
@@ -374,9 +374,9 @@ import {
   QUANTITY_PRECISION
 } from '@/views/wms/utils/format'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import MovementOrderDetail from './MovementOrderDetail.vue'
-import MovementOrderForm from './MovementOrderForm.vue'
-import MovementOrderPrint from './MovementOrderPrint.vue'
+import MovementOrderDetail from './modules/detail.vue'
+import MovementOrderForm from './modules/form.vue'
+import MovementOrderPrint from './modules/print.vue'
 import download from '@/utils/download'
 
 /** WMS 移库单 */
@@ -414,7 +414,7 @@ const checkedTableColumns = ref<TableColumnKey[]>([
 ])
 
 const loading = ref(true) // 列表的加载中
-const list = ref<MovementOrderVO[]>([]) // 列表的数据
+const list = ref<MovementOrderApi.WmsMovementOrderRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 
 /** 获得默认的查询参数 */
@@ -439,7 +439,7 @@ function getDefaultQueryParams() {
 }
 const queryParams = reactive(getDefaultQueryParams())
 const exportLoading = ref(false) // 导出的加载中
-const detailMap = reactive<Record<number, MovementOrderDetailVO[]>>({}) // 移库单明细数据
+const detailMap = reactive<Record<number, WmsMovementOrderDetailRespVO[]>>({}) // 移库单明细数据
 
 /** 判断表格列是否可见 */
 function isTableColumnVisible(column: TableColumnKey) {
@@ -479,7 +479,7 @@ const getMovementOrderDeleteTip = (status?: number) => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MovementOrderApi.getMovementOrderPage(queryParams)
+    const data = await MovementOrderApi.getMovementOrderPage(queryParams as unknown as MovementOrderApi.WmsMovementOrderPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -500,7 +500,7 @@ const resetQuery = () => {
 }
 
 /** 计算明细金额 */
-const getDetailTotalPrice = (detail: MovementOrderDetailVO) => {
+const getDetailTotalPrice = (detail: WmsMovementOrderDetailRespVO) => {
   if (detail.totalPrice !== undefined && detail.totalPrice !== null) {
     return detail.totalPrice
   }
@@ -509,8 +509,8 @@ const getDetailTotalPrice = (detail: MovementOrderDetailVO) => {
 
 /** 展开明细 */
 const handleExpandChange = async (
-  row: MovementOrderVO,
-  expandedRows: MovementOrderVO[] | boolean
+  row: MovementOrderApi.WmsMovementOrderRespVO,
+  expandedRows: MovementOrderApi.WmsMovementOrderRespVO[] | boolean
 ) => {
   const expanded = Array.isArray(expandedRows)
     ? expandedRows.some((item) => item.id === row.id)
@@ -560,7 +560,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await MovementOrderApi.exportMovementOrder(queryParams)
+    const data = await MovementOrderApi.exportMovementOrder(queryParams as unknown as MovementOrderApi.WmsMovementOrderPageReqVO)
     download.excel(data, '移库单.xls')
   } catch {
   } finally {

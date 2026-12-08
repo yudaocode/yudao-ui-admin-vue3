@@ -25,7 +25,7 @@
 
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
-import { WmsHomeStatisticsApi, type WmsHomeOrderTrendVO } from '@/api/wms/home'
+import * as WmsHomeStatisticsApi from '@/api/wms/home'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import { OrderTypeEnum } from '@/views/wms/utils/constants'
@@ -37,7 +37,7 @@ interface OrderDefinition {
   title: string
   color: string
   trendField: keyof Pick<
-    WmsHomeOrderTrendVO,
+    WmsHomeStatisticsApi.WmsHomeOrderTrendRespVO,
     'receiptCount' | 'shipmentCount' | 'movementCount' | 'checkCount'
   >
 }

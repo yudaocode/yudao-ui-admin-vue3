@@ -134,10 +134,9 @@
 <script lang="ts" setup>
 import { formatNullableDate } from '@/utils/formatTime'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { CheckOrderApi, CheckOrderVO } from '@/api/wms/order/check'
-import { CheckOrderDetailVO } from '@/api/wms/order/check/detail'
-import Barcode from '@/views/mes/wm/barcode/components/Barcode.vue'
-import { BarcodeFormatEnum } from '@/views/mes/utils/constants'
+import * as CheckOrderApi from '@/api/wms/order/check'
+import { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
+import { Barcode, BarcodeFormatEnum } from '@/components/Barcode'
 import {
   formatPrice,
   formatQuantity,
@@ -152,7 +151,7 @@ import {
 /** WMS 盘库单打印 */
 defineOptions({ name: 'WmsCheckOrderPrint' })
 
-const printData = ref<CheckOrderVO>({}) // 打印数据
+const printData = ref<Partial<CheckOrderApi.WmsCheckOrderRespVO>>({}) // 打印数据
 const printButtonRef = ref<HTMLButtonElement>() // 打印按钮
 const tableColumnCount = 8
 const printing = ref(false) // 是否正在准备打印，避免连点触发竞态
@@ -164,17 +163,17 @@ const printObj = ref({
   zIndex: 20003
 })
 
-interface PrintRow extends CheckOrderDetailVO {
+interface PrintRow extends WmsCheckOrderDetailRespVO {
   actualPrice?: number
   differenceQuantity?: number
   differencePrice?: number
 }
 
-function getDifferenceQuantity(detail: CheckOrderDetailVO) {
+function getDifferenceQuantity(detail: WmsCheckOrderDetailRespVO) {
   return Number(detail.checkQuantity || 0) - Number(detail.quantity || 0)
 }
 
-function getActualPrice(detail: CheckOrderDetailVO) {
+function getActualPrice(detail: WmsCheckOrderDetailRespVO) {
   if (
     detail.checkQuantity === undefined ||
     detail.checkQuantity === null ||
@@ -185,13 +184,13 @@ function getActualPrice(detail: CheckOrderDetailVO) {
   }
   return roundPrice(Number(detail.checkQuantity) * Number(detail.price))
 }
-function getDifferencePrice(detail: CheckOrderDetailVO, differenceQuantity: number) {
+function getDifferencePrice(detail: WmsCheckOrderDetailRespVO, differenceQuantity: number) {
   if (detail.price === undefined || detail.price === null) {
     return undefined
   }
   return roundPrice(differenceQuantity * Number(detail.price))
 }
-function getOrderDifferencePrice(order: CheckOrderVO) {
+function getOrderDifferencePrice(order: Partial<CheckOrderApi.WmsCheckOrderRespVO>) {
   return roundPrice(Number(order.actualPrice || 0) - Number(order.totalPrice || 0))
 }
 const printRows = computed<PrintRow[]>(() =>

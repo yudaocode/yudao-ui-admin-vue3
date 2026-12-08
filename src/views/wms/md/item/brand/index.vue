@@ -107,8 +107,8 @@
 
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import { ItemBrandApi, ItemBrandVO } from '@/api/wms/md/item/brand'
-import ItemBrandForm from './ItemBrandForm.vue'
+import * as ItemBrandApi from '@/api/wms/md/item/brand'
+import ItemBrandForm from './modules/form.vue'
 import download from '@/utils/download'
 
 /** WMS 商品品牌管理 */
@@ -118,7 +118,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ItemBrandVO[]>([]) // 列表的数据
+const list = ref<ItemBrandApi.WmsItemBrandRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

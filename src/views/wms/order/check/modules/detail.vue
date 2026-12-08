@@ -105,8 +105,8 @@
 import { h } from 'vue'
 import { formatNullableDate } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
-import { CheckOrderApi, CheckOrderVO } from '@/api/wms/order/check'
-import { CheckOrderDetailVO } from '@/api/wms/order/check/detail'
+import * as CheckOrderApi from '@/api/wms/order/check'
+import { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
 import {
   formatPrice,
   formatQuantity,
@@ -123,17 +123,17 @@ defineOptions({ name: 'WmsCheckOrderDetail' })
 
 const loading = ref(false)
 const dialogVisible = ref(false)
-const detailData = ref<CheckOrderVO>({})
+const detailData = ref<Partial<CheckOrderApi.WmsCheckOrderRespVO>>({})
 
-function getOrderDifferencePrice(order: CheckOrderVO) {
+function getOrderDifferencePrice(order: Partial<CheckOrderApi.WmsCheckOrderRespVO>) {
   return roundPrice(Number(order.actualPrice || 0) - Number(order.totalPrice || 0))
 }
 
-function getDifferenceQuantity(detail: CheckOrderDetailVO) {
+function getDifferenceQuantity(detail: WmsCheckOrderDetailRespVO) {
   return Number(detail.checkQuantity || 0) - Number(detail.quantity || 0)
 }
 
-function getActualPrice(detail: CheckOrderDetailVO) {
+function getActualPrice(detail: WmsCheckOrderDetailRespVO) {
   if (
     detail.checkQuantity === undefined ||
     detail.checkQuantity === null ||
@@ -144,7 +144,7 @@ function getActualPrice(detail: CheckOrderDetailVO) {
   }
   return roundPrice(Number(detail.checkQuantity) * Number(detail.price))
 }
-function getDifferencePrice(detail: CheckOrderDetailVO) {
+function getDifferencePrice(detail: WmsCheckOrderDetailRespVO) {
   if (detail.price === undefined || detail.price === null) {
     return undefined
   }
@@ -158,7 +158,7 @@ function renderLossText(
 }
 
 /** 计算表格的合计行数据 */
-function getSummaries({ columns, data }: { columns: any[]; data: CheckOrderDetailVO[] }) {
+function getSummaries({ columns, data }: { columns: any[]; data: WmsCheckOrderDetailRespVO[] }) {
   return columns.map((column, index) => {
     if (index === 0) {
       return '合计'

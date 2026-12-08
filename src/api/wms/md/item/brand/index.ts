@@ -1,47 +1,57 @@
 import request from '@/config/axios'
 
-// WMS 商品品牌 VO
-export interface ItemBrandVO {
-  id?: number
-  code?: string
-  name?: string
-  createTime?: Date
+/** WMS 商品品牌分页 Request VO */
+export interface WmsItemBrandPageReqVO extends PageParam {
+  code?: string // 品牌编号
+  name?: string // 品牌名称
 }
 
-// WMS 商品品牌 API
-export const ItemBrandApi = {
-  // 查询商品品牌分页
-  getItemBrandPage: async (params: any) => {
-    return await request.get({ url: '/wms/item-brand/page', params })
-  },
+/** WMS 商品品牌新增/修改 Request VO */
+export interface WmsItemBrandSaveReqVO {
+  id?: number // 编号
+  code: string // 品牌编号
+  name: string // 品牌名称
+}
 
-  // 查询商品品牌精简列表
-  getItemBrandSimpleList: async () => {
-    return await request.get({ url: '/wms/item-brand/simple-list' })
-  },
+/** WMS 商品品牌 Response VO */
+export interface WmsItemBrandRespVO {
+  id: number // 编号
+  code: string // 品牌编号
+  name: string // 品牌名称
+  createTime: Date // 创建时间
+}
 
-  // 查询商品品牌详情
-  getItemBrand: async (id: number) => {
-    return await request.get({ url: '/wms/item-brand/get?id=' + id })
-  },
+/** 查询商品品牌分页 */
+export const getItemBrandPage = async (params: WmsItemBrandPageReqVO) => {
+  return await request.get<PageResult<WmsItemBrandRespVO[]>>({ url: '/wms/item-brand/page', params })
+}
 
-  // 新增商品品牌
-  createItemBrand: async (data: ItemBrandVO) => {
-    return await request.post({ url: '/wms/item-brand/create', data })
-  },
+/** 查询商品品牌精简列表 */
+export const getSimpleItemBrandList = async () => {
+  return await request.get<WmsItemBrandRespVO[]>({ url: '/wms/item-brand/simple-list' })
+}
 
-  // 修改商品品牌
-  updateItemBrand: async (data: ItemBrandVO) => {
-    return await request.put({ url: '/wms/item-brand/update', data })
-  },
+/** 查询商品品牌详情 */
+export const getItemBrand = async (id: number) => {
+  return await request.get<WmsItemBrandRespVO>({ url: '/wms/item-brand/get?id=' + id })
+}
 
-  // 删除商品品牌
-  deleteItemBrand: async (id: number) => {
-    return await request.delete({ url: '/wms/item-brand/delete?id=' + id })
-  },
+/** 新增商品品牌 */
+export const createItemBrand = async (data: WmsItemBrandSaveReqVO) => {
+  return await request.post<number>({ url: '/wms/item-brand/create', data })
+}
 
-  // 导出商品品牌
-  exportItemBrand: async (params) => {
-    return await request.download({ url: '/wms/item-brand/export-excel', params })
-  }
+/** 修改商品品牌 */
+export const updateItemBrand = async (data: WmsItemBrandSaveReqVO) => {
+  return await request.put<boolean>({ url: '/wms/item-brand/update', data })
+}
+
+/** 删除商品品牌 */
+export const deleteItemBrand = async (id: number) => {
+  return await request.delete<boolean>({ url: '/wms/item-brand/delete?id=' + id })
+}
+
+/** 导出商品品牌 */
+export const exportItemBrand = async (params: WmsItemBrandPageReqVO) => {
+  return await request.download({ url: '/wms/item-brand/export-excel', params })
 }

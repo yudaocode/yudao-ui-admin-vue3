@@ -1,4 +1,4 @@
-<!-- WMS 入库单表单 -->
+<!-- WMS 移库单表单 -->
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1280px">
     <el-form
@@ -6,29 +6,28 @@
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="92px"
+      label-width="98px"
     >
       <el-row :gutter="20">
         <el-col :span="8">
-          <el-form-item label="入库单号" prop="no">
-            <el-input v-model="formData.no" maxlength="64" placeholder="请输入入库单号" />
+          <el-form-item label="移库单号" prop="no">
+            <el-input v-model="formData.no" maxlength="64" placeholder="请输入移库单号" />
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="入库类型" prop="type">
-            <el-select v-model="formData.type" class="w-1/1" placeholder="请选择入库类型">
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.WMS_RECEIPT_ORDER_TYPE)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
+          <el-form-item label="来源仓库" prop="sourceWarehouseId">
+            <WarehouseSelect
+              v-model="formData.sourceWarehouseId"
+              @change="handleSourceWarehouseChange"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="仓库" prop="warehouseId">
-            <WarehouseSelect v-model="formData.warehouseId" />
+          <el-form-item label="目标仓库" prop="targetWarehouseId">
+            <WarehouseSelect
+              v-model="formData.targetWarehouseId"
+              @change="handleTargetWarehouseChange"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="8">
@@ -40,16 +39,6 @@
               type="date"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="供应商" prop="merchantId">
-            <MerchantSelect v-model="formData.merchantId" placeholder="请选择供应商" supplier />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="业务单号" prop="bizOrderNo">
-            <el-input v-model="formData.bizOrderNo" maxlength="64" placeholder="请输入业务单号" />
           </el-form-item>
         </el-col>
         <el-col :span="16">
@@ -66,15 +55,10 @@
       </el-row>
 
       <div class="mb-12px flex items-center justify-between">
-        <span class="text-14px font-bold">入库明细</span>
-        <el-tooltip content="请先选择仓库" :disabled="!!formData.warehouseId" placement="top">
+        <span class="text-14px font-bold">移库明细</span>
+        <el-tooltip content="请先选择来源仓库和目标仓库" :disabled="canAddDetail" placement="top">
           <span>
-            <el-button
-              :disabled="!formData.warehouseId"
-              plain
-              type="primary"
-              @click="handleAddDetail"
-            >
+            <el-button :disabled="!canAddDetail" plain type="primary" @click="handleAddDetail">
               <Icon class="mr-5px" icon="ep:plus" />
               添加商品
             </el-button>
@@ -88,84 +72,91 @@
         empty-text="暂无商品明细"
         show-summary
       >
-        <el-table-column label="商品信息" min-width="220">
-          <template #default="scope">
-            <div>{{ scope.row.itemName || '-' }}</div>
-            <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
-              商品编号：{{ scope.row.itemCode }}
+        <el-table-column label="商品信息" min-width="210">
+          <template #default="{ row }">
+            <div>{{ row.itemName || '-' }}</div>
+            <div v-if="row.itemCode" class="text-12px text-gray-500">
+              商品编号：{{ row.itemCode }}
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="规格信息" min-width="220">
-          <template #default="scope">
-            <div>{{ scope.row.skuName || '-' }}</div>
-            <div v-if="scope.row.skuCode" class="text-12px text-gray-500">
-              规格编号：{{ scope.row.skuCode }}
+        <el-table-column label="规格信息" min-width="210">
+          <template #default="{ row }">
+            <div>{{ row.skuName || '-' }}</div>
+            <div v-if="row.skuCode" class="text-12px text-gray-500">
+              规格编号：{{ row.skuCode }}
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="入库数量" prop="quantity" width="160">
-          <template #default="scope">
+        <el-table-column align="right" label="可用库存" width="120">
+          <template #default="{ row }">{{ formatQuantity(row.availableQuantity) || '-' }}</template>
+        </el-table-column>
+        <el-table-column label="移库数量" prop="quantity" width="160">
+          <template #default="{ row }">
             <el-input-number
-              v-model="scope.row.quantity"
+              v-model="row.quantity"
               :controls="false"
               :min="0"
               :precision="QUANTITY_PRECISION"
               class="!w-1/1"
               placeholder="数量"
-              @change="handleDetailQuantityChange(scope.row)"
+              @change="handleDetailQuantityChange(row)"
             />
           </template>
         </el-table-column>
         <el-table-column label="单价(元)" prop="price" width="160">
-          <template #default="scope">
+          <template #default="{ row }">
             <el-input-number
-              v-model="scope.row.price"
+              v-model="row.price"
               :controls="false"
               :min="0"
               :precision="PRICE_PRECISION"
               class="!w-1/1"
               placeholder="单价"
-              @change="handleDetailPriceChange(scope.row)"
+              @change="handleDetailPriceChange(row)"
             />
           </template>
         </el-table-column>
         <el-table-column label="金额(元)" prop="totalPrice" width="160">
-          <template #default="scope">
+          <template #default="{ row }">
             <el-input-number
-              v-model="scope.row.totalPrice"
+              v-model="row.totalPrice"
               :controls="false"
               :min="0"
               :precision="PRICE_PRECISION"
               class="!w-1/1"
               placeholder="金额"
-              @change="handleDetailTotalPriceChange(scope.row)"
+              @change="handleDetailTotalPriceChange(row)"
             />
           </template>
         </el-table-column>
         <el-table-column align="center" label="操作" width="80">
-          <template #default="scope">
-            <el-button link type="danger" @click="handleDeleteDetail(scope.$index)">删除</el-button>
+          <template #default="{ $index }">
+            <el-button link type="danger" @click="handleDeleteDetail($index)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
-      <ItemSkuSelect ref="skuSelectRef" @change="handleSelectSku" />
+      <InventorySelect
+        ref="inventorySelectRef"
+        :warehouse-id="formData.sourceWarehouseId"
+        @change="handleSelectInventory"
+      />
     </el-form>
     <template #footer>
       <div class="flex items-center justify-between">
         <div>
           <el-button
             v-if="isSavedPrepareOrder"
-            v-hasPermi="['wms:receipt-order:complete']"
+            v-hasPermi="['wms:movement-order:complete']"
             :disabled="formLoading"
             type="success"
             @click="handleComplete"
           >
-            完成入库
+            完成移库
           </el-button>
           <el-button
             v-if="isSavedPrepareOrder"
-            v-hasPermi="['wms:receipt-order:cancel']"
+            v-hasPermi="['wms:movement-order:cancel']"
             :disabled="formLoading"
             type="danger"
             @click="handleCancel"
@@ -191,16 +182,16 @@
 
 <script lang="ts" setup>
 import { FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { ReceiptOrderApi, ReceiptOrderVO } from '@/api/wms/order/receipt'
-import { ReceiptOrderDetailVO } from '@/api/wms/order/receipt/detail'
-import { ItemSkuVO } from '@/api/wms/md/item/sku'
-import ItemSkuSelect from '@/views/wms/md/item/sku/components/ItemSkuSelect.vue'
-import MerchantSelect from '@/views/wms/md/merchant/components/MerchantSelect.vue'
+import * as MovementOrderApi from '@/api/wms/order/movement'
+import { WmsMovementOrderDetailRespVO } from '@/api/wms/order/movement/detail'
+import InventorySelect, {
+  InventorySelectRow
+} from '@/views/wms/inventory/components/InventorySelect.vue'
 import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
 import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
 import {
   dividePrice,
+  formatQuantity,
   formatSumPrice,
   formatSumQuantity,
   multiplyPrice,
@@ -209,37 +200,38 @@ import {
 } from '@/views/wms/utils/format'
 import { generateOrderNo } from '@/views/wms/utils/order'
 
-/** WMS 入库单表单 */
-defineOptions({ name: 'WmsReceiptOrderForm' })
+/** WMS 移库单表单 */
+defineOptions({ name: 'WmsMovementOrderForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const originalFormData = ref('') // 表单原始数据快照
-const formData = ref<ReceiptOrderVO>({
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('')
+const originalFormData = ref('')
+type MovementOrderFormDetail = WmsMovementOrderDetailRespVO & { availableQuantity?: number }
+type MovementOrderFormData = Omit<Partial<MovementOrderApi.WmsMovementOrderRespVO>, 'details'> & { details?: MovementOrderFormDetail[] }
+
+const formData = ref<MovementOrderFormData>({
   id: undefined,
   no: undefined,
-  type: undefined,
   orderTime: undefined,
   status: OrderStatusEnum.PREPARE,
-  bizOrderNo: undefined,
-  merchantId: undefined,
-  warehouseId: undefined,
+  sourceWarehouseId: undefined,
+  targetWarehouseId: undefined,
   remark: undefined,
   details: []
 })
 const formRules = reactive<FormRules>({
-  no: [{ required: true, message: '入库单号不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '入库类型不能为空', trigger: 'change' }],
+  no: [{ required: true, message: '移库单号不能为空', trigger: 'blur' }],
   orderTime: [{ required: true, message: '单据日期不能为空', trigger: 'change' }],
-  warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'change' }]
+  sourceWarehouseId: [{ required: true, message: '来源仓库不能为空', trigger: 'change' }],
+  targetWarehouseId: [{ required: true, message: '目标仓库不能为空', trigger: 'change' }]
 })
-const formRef = ref() // 表单 Ref
-const skuSelectRef = ref() // 商品 SKU 选择弹窗 Ref
+const formRef = ref()
+const inventorySelectRef = ref()
 
 const isPrepareOrder = computed(
   () =>
@@ -252,6 +244,9 @@ const isSavedPrepareOrder = computed(
     formData.value.status !== undefined &&
     OrderUpdateStatusList.includes(formData.value.status)
 )
+const canAddDetail = computed(
+  () => !!formData.value.sourceWarehouseId && !!formData.value.targetWarehouseId
+)
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -259,82 +254,105 @@ const open = async (type: string, id?: number) => {
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
-  // 修改时，设置数据
   if (id) {
     formLoading.value = true
     try {
-      const order = await ReceiptOrderApi.getReceiptOrder(id)
-      formData.value = {
-        ...order,
-        details: normalizeDetails(order.details || [])
-      }
+      const order = await MovementOrderApi.getMovementOrder(id)
+      formData.value = { ...order, details: normalizeDetails(order.details || []) }
     } finally {
       formLoading.value = false
     }
   }
   originalFormData.value = JSON.stringify(buildSubmitData())
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+defineExpose({ open })
 
-/** 构建入库明细 */
-function buildDetail(sku: ItemSkuVO): ReceiptOrderDetailVO {
+/** 构建移库明细 */
+function buildDetail(inventory: InventorySelectRow): MovementOrderFormDetail {
   return {
     id: undefined,
-    itemId: sku.itemId,
-    itemCode: sku.itemCode,
-    itemName: sku.itemName,
-    unit: sku.unit,
-    skuId: sku.id,
-    skuCode: sku.code,
-    skuName: sku.name,
+    itemId: inventory.itemId,
+    itemCode: inventory.itemCode,
+    itemName: inventory.itemName,
+    unit: inventory.unit,
+    skuId: inventory.skuId,
+    skuCode: inventory.skuCode,
+    skuName: inventory.skuName,
+    sourceWarehouseId: inventory.warehouseId,
+    sourceWarehouseName: inventory.warehouseName,
+    targetWarehouseId: formData.value.targetWarehouseId,
     quantity: undefined,
+    availableQuantity: inventory.availableQuantity,
     price: undefined,
     totalPrice: undefined
-  }
+  } as unknown as MovementOrderFormDetail
 }
 
-function normalizeDetails(details: ReceiptOrderDetailVO[]) {
+function normalizeDetails(details: WmsMovementOrderDetailRespVO[]) {
   return details.map((detail) => ({
     ...detail,
     totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
   }))
 }
 
-/** 添加商品 */
+/** 打开库存选择弹窗 */
 const handleAddDetail = () => {
-  skuSelectRef.value?.open(getSelectedSkuIds())
+  if (!canAddDetail.value) {
+    return
+  }
+  inventorySelectRef.value?.open(getSelectedInventoryKeys())
 }
 
-/** 选择商品 SKU */
-const handleSelectSku = (skus: ItemSkuVO[]) => {
-  if (!skus.length) {
+/** 选择库存 */
+const handleSelectInventory = (inventories: InventorySelectRow[]) => {
+  if (!inventories.length) {
     return
   }
   formData.value.details = formData.value.details || []
-  const selectedSkuIds = new Set(getSelectedSkuIds())
-  skus.forEach((sku) => {
-    if (!sku.id || selectedSkuIds.has(sku.id)) {
+  inventories.forEach((inventory) => {
+    if (isInventorySelected(inventory)) {
       return
     }
-    formData.value.details!.push(buildDetail(sku))
-    selectedSkuIds.add(sku.id)
+    formData.value.details!.push(buildDetail(inventory))
   })
 }
 
-/** 获得已选 SKU 编号 */
-const getSelectedSkuIds = () => {
-  return (formData.value.details || [])
-    .map((detail) => detail.skuId)
-    .filter((id): id is number => !!id)
+/** 判断库存是否已选择 */
+function isInventorySelected(inventory: InventorySelectRow) {
+  return (formData.value.details || []).some((detail) => {
+    return detail.skuId === inventory.skuId && detail.sourceWarehouseId === inventory.warehouseId
+  })
 }
 
-/** 删除明细 */
+/** 获得已选择的库存标识 */
+function getSelectedInventoryKeys() {
+  return (formData.value.details || [])
+    .map((detail) =>
+      detail.skuId && detail.sourceWarehouseId
+        ? `${detail.skuId}-${detail.sourceWarehouseId}`
+        : undefined
+    )
+    .filter((key): key is string => !!key)
+}
+
 const handleDeleteDetail = (index: number) => {
   formData.value.details?.splice(index, 1)
 }
 
-/** 明细数量变化 */
-const handleDetailQuantityChange = (detail: ReceiptOrderDetailVO) => {
+const handleSourceWarehouseChange = () => {
+  formData.value.details = []
+}
+const handleTargetWarehouseChange = () => {
+  refreshTargetToDetails()
+}
+const refreshTargetToDetails = () => {
+  const details = formData.value.details || []
+  details.forEach((detail) => {
+    detail.targetWarehouseId = formData.value.targetWarehouseId as number
+  })
+}
+
+const handleDetailQuantityChange = (detail: WmsMovementOrderDetailRespVO) => {
   if (detail.price !== undefined && detail.price !== null) {
     detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
     return
@@ -342,18 +360,16 @@ const handleDetailQuantityChange = (detail: ReceiptOrderDetailVO) => {
   detail.price = dividePrice(detail.totalPrice, detail.quantity)
 }
 
-/** 明细单价变化 */
-const handleDetailPriceChange = (detail: ReceiptOrderDetailVO) => {
+const handleDetailPriceChange = (detail: WmsMovementOrderDetailRespVO) => {
   detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
 }
 
-/** 明细金额变化 */
-const handleDetailTotalPriceChange = (detail: ReceiptOrderDetailVO) => {
+const handleDetailTotalPriceChange = (detail: WmsMovementOrderDetailRespVO) => {
   detail.price = dividePrice(detail.totalPrice, detail.quantity)
 }
 
 /** 计算表格的合计行数据 */
-function getDetailSummaries({ columns, data }: { columns: any[]; data: ReceiptOrderDetailVO[] }) {
+function getDetailSummaries({ columns, data }: { columns: any[]; data: WmsMovementOrderDetailRespVO[] }) {
   return columns.map((column, index) => {
     if (index === 0) {
       return '合计'
@@ -370,21 +386,25 @@ function getDetailSummaries({ columns, data }: { columns: any[]; data: ReceiptOr
 
 /** 校验明细 */
 const validateDetails = (required: boolean) => {
+  if (formData.value.sourceWarehouseId === formData.value.targetWarehouseId) {
+    message.error('来源仓库和目标仓库不能相同')
+    return false
+  }
   if (!formData.value.details?.length) {
     if (required) {
-      message.error('至少包含一条入库明细')
+      message.error('至少包含一条移库明细')
       return false
     }
     return true
   }
   for (let i = 0; i < formData.value.details.length; i++) {
     const detail = formData.value.details[i]
-    if (!detail.skuId) {
-      message.error(`第 ${i + 1} 行明细请选择商品规格`)
+    if (!detail.quantity || detail.quantity <= 0) {
+      message.error(`第 ${i + 1} 行明细移库数量必须大于 0`)
       return false
     }
-    if (!detail.quantity || detail.quantity <= 0) {
-      message.error(`第 ${i + 1} 行明细入库数量必须大于 0`)
+    if (detail.availableQuantity !== undefined && detail.quantity > detail.availableQuantity) {
+      message.error(`第 ${i + 1} 行明细移库数量不能大于可用库存`)
       return false
     }
   }
@@ -402,69 +422,67 @@ const buildSubmitData = () => {
   return {
     ...order,
     details: details || []
-  } as ReceiptOrderVO
+  } as MovementOrderApi.WmsMovementOrderSaveReqVO
 }
 
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 const submitForm = async () => {
-  // 校验表单
   await formRef.value.validate()
   if (!validateDetails(false)) {
     return
   }
-  // 提交请求
   formLoading.value = true
   try {
     const data = buildSubmitData()
     if (formType.value === 'create') {
-      await ReceiptOrderApi.createReceiptOrder(data)
+      await MovementOrderApi.createMovementOrder(data)
       message.success(t('common.createSuccess'))
     } else {
-      await ReceiptOrderApi.updateReceiptOrder(data)
+      await MovementOrderApi.updateMovementOrder(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false
   }
 }
 
-/** 完成入库：表单修改过则先保存，再完成 */
+/** 完成移库：表单修改过则先保存，再完成 */
 const handleComplete = async () => {
   await formRef.value.validate()
   if (!validateDetails(true)) {
     return
   }
   try {
-    await message.confirm('确认完成入库？完成后将更新库存。')
+    await message.confirm('确认完成移库？完成后将更新库存。')
     formLoading.value = true
     const data = buildSubmitData()
     if (JSON.stringify(data) !== originalFormData.value) {
-      await ReceiptOrderApi.updateReceiptOrder(data)
+      await MovementOrderApi.updateMovementOrder(data)
     }
-    await ReceiptOrderApi.completeReceiptOrder(formData.value.id!)
-    message.success('入库成功')
+    await MovementOrderApi.completeMovementOrder(formData.value.id!)
+    message.success('移库成功')
     dialogVisible.value = false
     emit('success')
   } catch {
+    // 用户点击确认框取消按钮、或网络异常时跳过
   } finally {
     formLoading.value = false
   }
 }
 
-/** 作废入库单 */
+/** 作废移库单 */
 const handleCancel = async () => {
   try {
-    await message.confirm('确认作废该入库单？作废后不可恢复。')
+    await message.confirm('确认作废该移库单？作废后不可恢复。')
     formLoading.value = true
-    await ReceiptOrderApi.cancelReceiptOrder(formData.value.id!)
+    await MovementOrderApi.cancelMovementOrder(formData.value.id!)
     message.success('作废成功')
     dialogVisible.value = false
     emit('success')
   } catch {
+    // 用户点击确认框取消按钮、或网络异常时跳过
   } finally {
     formLoading.value = false
   }
@@ -474,13 +492,11 @@ const handleCancel = async () => {
 const resetForm = () => {
   formData.value = {
     id: undefined,
-    no: generateOrderNo('RK'),
-    type: undefined,
+    no: generateOrderNo('YK'),
     orderTime: undefined,
     status: OrderStatusEnum.PREPARE,
-    bizOrderNo: undefined,
-    merchantId: undefined,
-    warehouseId: undefined,
+    sourceWarehouseId: undefined,
+    targetWarehouseId: undefined,
     remark: undefined,
     details: []
   }

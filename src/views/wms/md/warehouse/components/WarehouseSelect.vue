@@ -21,7 +21,7 @@
 </template>
 
 <script lang="ts" setup>
-import { WarehouseApi, WarehouseVO } from '@/api/wms/md/warehouse'
+import * as WarehouseApi from '@/api/wms/md/warehouse'
 
 /** WMS 仓库选择器 */
 defineOptions({ name: 'WmsWarehouseSelect', inheritAttrs: false })
@@ -42,11 +42,11 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [warehouse: WarehouseVO | undefined]
+  change: [warehouse: WarehouseApi.WmsWarehouseRespVO | undefined]
 }>()
 
-const warehouseList = ref<WarehouseVO[]>([]) // 仓库列表
-const filteredList = ref<WarehouseVO[]>([]) // 过滤后的仓库列表
+const warehouseList = ref<WarehouseApi.WmsWarehouseRespVO[]>([]) // 仓库列表
+const filteredList = ref<WarehouseApi.WmsWarehouseRespVO[]>([]) // 过滤后的仓库列表
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -75,7 +75,7 @@ const handleChange = (value: number | undefined) => {
 
 /** 初始化 */
 onMounted(async () => {
-  warehouseList.value = await WarehouseApi.getWarehouseSimpleList()
+  warehouseList.value = await WarehouseApi.getSimpleWarehouseList()
   filteredList.value = warehouseList.value
 })
 </script>

@@ -154,7 +154,7 @@
 <script lang="ts" setup>
 import { ElTable } from 'element-plus'
 import type { TableInstance } from 'element-plus'
-import { ItemSkuApi, ItemSkuVO } from '@/api/wms/md/item/sku'
+import * as ItemSkuApi from '@/api/wms/md/item/sku'
 import { formatDimensionText, formatPrice, formatWeight } from '@/views/wms/utils/format'
 
 /** WMS 商品 SKU 选择器 */
@@ -163,10 +163,10 @@ defineOptions({ name: 'WmsItemSkuSelect' })
 const message = useMessage() // 消息弹窗
 const loading = ref(false) // 列表的加载中
 const dialogVisible = ref(false) // 弹窗的是否展示
-const list = ref<ItemSkuVO[]>([]) // 当前页 SKU 列表
+const list = ref<ItemSkuApi.WmsItemSkuRespVO[]>([]) // 当前页 SKU 列表
 const total = ref(0) // 列表的总条数
-const selectedList = ref<ItemSkuVO[]>([]) // 已选择 SKU 列表
-const selectedMap = ref<Map<number, ItemSkuVO>>(new Map()) // 跨页已选择 SKU
+const selectedList = ref<ItemSkuApi.WmsItemSkuRespVO[]>([]) // 已选择 SKU 列表
+const selectedMap = ref<Map<number, ItemSkuApi.WmsItemSkuRespVO>>(new Map()) // 跨页已选择 SKU
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 SKU 编号
 const disabledSelectedIds = ref<Set<number>>(new Set()) // 已在业务明细中使用的 SKU 编号
 const multiple = ref(true) // 是否允许多选
@@ -190,7 +190,7 @@ function getDefaultQueryParams() {
 const queryParams = reactive(getDefaultQueryParams())
 
 const emit = defineEmits<{
-  change: [list: ItemSkuVO[]]
+  change: [list: ItemSkuApi.WmsItemSkuRespVO[]]
 }>()
 
 /** 打开弹窗 */
@@ -253,17 +253,17 @@ const applyPreSelection = () => {
 }
 
 /** 是否允许勾选 SKU */
-const isRowSelectable = (row: ItemSkuVO) => {
+const isRowSelectable = (row: ItemSkuApi.WmsItemSkuRespVO) => {
   return row.id === undefined || !disabledSelectedIds.value.has(row.id)
 }
 
 /** 选择变化 */
-const handleSelectionChange = async (rows: ItemSkuVO[]) => {
+const handleSelectionChange = async (rows: ItemSkuApi.WmsItemSkuRespVO[]) => {
   if (syncingSingleSelection.value) {
     return
   }
   if (!multiple.value) {
-    let row: ItemSkuVO | undefined
+    let row: ItemSkuApi.WmsItemSkuRespVO | undefined
     for (let i = rows.length - 1; i >= 0; i--) {
       const item = rows[i]
       if (item.id && !disabledSelectedIds.value.has(item.id)) {
@@ -301,7 +301,7 @@ const handleSelectionChange = async (rows: ItemSkuVO[]) => {
 }
 
 /** 双击行：切换勾选 */
-const handleRowDblClick = (row: ItemSkuVO) => {
+const handleRowDblClick = (row: ItemSkuApi.WmsItemSkuRespVO) => {
   if (row.id && disabledSelectedIds.value.has(row.id)) {
     return
   }

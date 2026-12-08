@@ -62,7 +62,7 @@
 
 <script lang="ts" setup>
 import { useRouter } from 'vue-router'
-import { WmsHomeStatisticsApi } from '@/api/wms/home'
+import * as WmsHomeStatisticsApi from '@/api/wms/home'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { OrderStatusEnum, OrderTypeEnum } from '@/views/wms/utils/constants'
 
