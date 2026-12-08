@@ -153,7 +153,7 @@
   </el-dialog>
 </template>
 <script lang="ts" setup>
-import * as DataSetApi from '@/api/report/ajreport/dataset'
+import type { AjDataSetTransform } from '@/api/report/ajreport/dataset'
 import { checkPermi } from '@/utils/permission'
 import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
 import {
@@ -169,10 +169,10 @@ import {
 defineOptions({ name: 'ReportAjDataSetTransformList' })
 
 // Monaco 较重，异步加载
-const ScriptEditor = defineAsyncComponent(() => import('./ScriptEditor.vue'))
+const ScriptEditor = defineAsyncComponent(() => import('./script-editor.vue'))
 
 /** 转换行：key 仅用于列表渲染，提交时去掉 */
-type TransformRow = DataSetApi.AjDataSetTransformVO & { key: number }
+type TransformRow = AjDataSetTransform & { key: number }
 
 const transforms = defineModel<TransformRow[]>({ required: true }) // 转换列表，由父组件持有
 
@@ -181,7 +181,7 @@ const message = useMessage() // 消息弹窗
 /** 有脚本权限才能新增、修改、删除 JS/Groovy 转换 */
 const hasScript = computed(() => checkPermi([AJ_PERMISSION.DATA_SET_SCRIPT]))
 
-const isScriptTransform = (item: DataSetApi.AjDataSetTransformVO) =>
+const isScriptTransform = (item: AjDataSetTransform) =>
   AJ_SCRIPT_TRANSFORM_TYPES.includes(item.type)
 
 /** 没有脚本权限时，已有的脚本转换不能改类型、改内容、删除 */
@@ -194,8 +194,7 @@ const canEditTransform = (item: TransformRow) => hasScript.value || !isScriptTra
 const chainLocked = computed(() => !hasScript.value && transforms.value.some(isScriptTransform))
 const canRemoveTransform = (item: TransformRow) => canEditTransform(item) && !chainLocked.value
 
-const isBeforeStage = (item?: DataSetApi.AjDataSetTransformVO) =>
-  item?.stage === AJ_TRANSFORM_STAGE.BEFORE
+const isBeforeStage = (item?: AjDataSetTransform) => item?.stage === AJ_TRANSFORM_STAGE.BEFORE
 
 /**
  * 没有脚本权限时不提供脚本类型；已有的脚本转换保留自己的类型以便显示。

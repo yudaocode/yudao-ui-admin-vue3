@@ -8,7 +8,8 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as DataSetApi from '@/api/report/ajreport/dataset'
+import type { AjDataSetRespVO } from '@/api/report/ajreport/dataset'
+import { getDataSet } from '@/api/report/ajreport/dataset'
 
 defineOptions({ name: 'ReportAjDataSetPreview' })
 
@@ -22,13 +23,13 @@ const loading = ref(false) // 加载中
 const sampleResult = ref<any>({}) // 已保存的结果案例
 
 /** 打开弹窗：展示已保存的 sampleResult */
-const open = async (row: DataSetApi.AjDataSetVO) => {
+const open = async (row: AjDataSetRespVO) => {
   dialogVisible.value = true
   dialogTitle.value = row.name
   sampleResult.value = {}
   loading.value = true
   try {
-    const data = await DataSetApi.getDataSet(row.id!)
+    const data = await getDataSet(row.id!)
     if (data.sampleResult) {
       try {
         sampleResult.value = JSON.parse(data.sampleResult)

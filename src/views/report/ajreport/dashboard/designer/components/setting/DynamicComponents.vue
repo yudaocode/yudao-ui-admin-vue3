@@ -62,7 +62,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import * as DataSetApi from '@/api/report/ajreport/dataset'
+import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/dataset'
 import dictData from '@/views/report/ajreport/dashboard/designer/utils/chartProperties'
 import { PENDING_DATA_APPLIERS_KEY } from '@/views/report/ajreport/dashboard/designer/composables/usePersist'
 import {
@@ -112,7 +112,7 @@ const setCode = computed(() => {
 
 const loadDataSet = async () => {
   try {
-    dataSet.value = await DataSetApi.getSimpleDataSetList()
+    dataSet.value = await getSimpleDataSetList()
   } catch {
     // 失败时宿主请求封装已提示，下拉框保持原样
   }
@@ -124,7 +124,7 @@ const selectDataSet = async () => {
   const code = setCode.value
   let data
   try {
-    data = await DataSetApi.getDataSetByCode(code)
+    data = await getDataSetByCode(code)
   } catch {
     return // 失败时宿主请求封装已提示，参数和字段保持原样（仍属于原数据集，「刷新」不可用，重选数据集即可）
   }

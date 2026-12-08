@@ -95,8 +95,9 @@
 </template>
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as UReportApi from '@/api/report/ureport'
-import UReportFrame from './UReportFrame.vue'
+import type { UReport2FileRespVO } from '@/api/report/ureport'
+import { deleteUReportFile, getUReportFilePage } from '@/api/report/ureport'
+import UReportFrame from './modules/frame.vue'
 
 defineOptions({ name: 'UReport' })
 
@@ -105,7 +106,7 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<UReportApi.UReportFileVO[]>([]) // 列表的数据
+const list = ref<UReport2FileRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -117,7 +118,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await UReportApi.getUReportFilePage(queryParams)
+    const data = await getUReportFilePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -144,12 +145,12 @@ const openFrame = (type: 'design' | 'preview', name?: string) => {
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (row: UReportApi.UReportFileVO) => {
+const handleDelete = async (row: UReport2FileRespVO) => {
   try {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await UReportApi.deleteUReportFile(row.id)
+    await deleteUReportFile(row.id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

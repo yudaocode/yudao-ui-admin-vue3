@@ -7,7 +7,12 @@
 import { ElNotification } from 'element-plus'
 import { SilentRequestError } from '@/config/axios/service'
 import { getAccessToken, getTenantId, getVisitTenantId } from '@/utils/auth'
-import * as DashboardApi from '@/api/report/ajreport/dashboard'
+import type { AjDashboardGetDataReqVO } from '@/api/report/ajreport/dashboard'
+import {
+  getDashboardData as getDashboardDataApi,
+  getDashboardDataPage as getDashboardDataPageApi,
+  getDashboardDesign
+} from '@/api/report/ajreport/dashboard'
 import {
   getShareDashboard,
   getShareDashboardData,
@@ -78,11 +83,11 @@ export function getDashboard(reportCode: string) {
   if (token) {
     return callShare(token, () => getShareDashboard(token))
   }
-  return DashboardApi.getDashboardDesign(reportCode)
+  return getDashboardDesign(reportCode)
 }
 
 /** 管理端取数的请求体带上当前大屏的编码；匿名分享分支不调用 */
-const withReportCode = (data: DashboardApi.AjDashboardGetDataReqVO, reportCode?: string) =>
+const withReportCode = (data: AjDashboardGetDataReqVO, reportCode?: string) =>
   reportCode ? { ...data, reportCode } : data
 
 /** 管理端取数失败的合并提示：同一大屏、同样的错误在这段时间内只提示一次 */
@@ -119,12 +124,12 @@ const notifyDataError = (reportCode: string | undefined, error: unknown) => {
  * @param reportCode 当前大屏的编码：管理端取数的请求体必须带它（后端按它校验大屏的查看权限和可见范围，不带会被拒绝），
  *                   也用于合并提示；匿名分享取数由令牌决定大屏，不带
  */
-export function getDashboardData(data: DashboardApi.AjDashboardGetDataReqVO, reportCode?: string) {
+export function getDashboardData(data: AjDashboardGetDataReqVO, reportCode?: string) {
   const token = shareAccessToken
   if (token) {
     return callShare(token, () => getShareDashboardData(token, data))
   }
-  return DashboardApi.getDashboardData(withReportCode(data, reportCode), true).catch((error) => {
+  return getDashboardDataApi(withReportCode(data, reportCode), true).catch((error) => {
     notifyDataError(reportCode, error)
     throw error
   })
@@ -134,15 +139,12 @@ export function getDashboardData(data: DashboardApi.AjDashboardGetDataReqVO, rep
  * 获得表格的一页数据：contextData 带 pageNo、pageSize，返回当前页的行和全部行数；失败的提示同 getDashboardData
  * @param reportCode 当前大屏的编码，含义同 getDashboardData
  */
-export function getDashboardDataPage(
-  data: DashboardApi.AjDashboardGetDataReqVO,
-  reportCode?: string
-) {
+export function getDashboardDataPage(data: AjDashboardGetDataReqVO, reportCode?: string) {
   const token = shareAccessToken
   if (token) {
     return callShare(token, () => getShareDashboardDataPage(token, data))
   }
-  return DashboardApi.getDashboardDataPage(withReportCode(data, reportCode), true).catch((error) => {
+  return getDashboardDataPageApi(withReportCode(data, reportCode), true).catch((error) => {
     notifyDataError(reportCode, error)
     throw error
   })

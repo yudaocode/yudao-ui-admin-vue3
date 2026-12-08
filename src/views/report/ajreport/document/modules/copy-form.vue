@@ -18,9 +18,9 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as DocumentApi from '@/api/report/ajreport/document'
-import type { AjReportCopyReqVO, AjReportVO } from '@/api/report/ajreport/report'
-import { AJ_CODE_PATTERN } from '../utils/constants'
+import { copyDocument } from '@/api/report/ajreport/document'
+import type { AjReportCopyReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
+import { AJ_CODE_PATTERN } from '../../utils/constants'
 
 defineOptions({ name: 'ReportAjDocumentCopyForm' })
 
@@ -43,7 +43,7 @@ const formRules = reactive({
 const formRef = ref() // 表单 Ref
 
 /** 打开弹窗：新编码默认为「原编码_copy」，可以改；不截断，超过 50 个字符时按表单规则提示 */
-const open = async (row: AjReportVO) => {
+const open = async (row: AjReportRespVO) => {
   formData.value = { id: row.id!, name: row.name, code: `${row.code}_copy` }
   dialogVisible.value = true
   await nextTick()
@@ -58,7 +58,7 @@ const submitForm = async () => {
   if (!valid) return
   formLoading.value = true
   try {
-    await DocumentApi.copyDocument(formData.value)
+    await copyDocument(formData.value)
     message.success('复制成功')
     dialogVisible.value = false
     emit('success')

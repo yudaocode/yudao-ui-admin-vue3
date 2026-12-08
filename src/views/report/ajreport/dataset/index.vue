@@ -177,12 +177,19 @@
 import type { UploadRequestOptions } from 'element-plus'
 import { checkPermi } from '@/utils/permission'
 import download from '@/utils/download'
-import * as DataSetApi from '@/api/report/ajreport/dataset'
+import type { AjDataSetPageReqVO, AjDataSetRespVO } from '@/api/report/ajreport/dataset'
+import {
+  deleteDataSet,
+  deleteDataSetList,
+  exportDataSet,
+  getDataSetPage,
+  importDataSet
+} from '@/api/report/ajreport/dataset'
 import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import DataSourceSelect from '../datasource/components/DataSourceSelect.vue'
-import DataSetForm from './DataSetForm.vue'
-import DataSetPreview from './DataSetPreview.vue'
-import DataSetCopyForm from './DataSetCopyForm.vue'
+import { DataSourceSelect } from '../datasource/components'
+import DataSetForm from './modules/form.vue'
+import DataSetPreview from './modules/preview.vue'
+import DataSetCopyForm from './modules/copy-form.vue'
 
 defineOptions({ name: 'ReportAjDataSet' })
 
@@ -191,8 +198,8 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<DataSetApi.AjDataSetVO[]>([]) // 列表的数据
-const queryParams = reactive<DataSetApi.AjDataSetPageReqVO>({
+const list = ref<AjDataSetRespVO[]>([]) // 列表的数据
+const queryParams = reactive<AjDataSetPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   code: undefined,
@@ -206,7 +213,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DataSetApi.getDataSetPage(queryParams)
+    const data = await getDataSetPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -237,7 +244,7 @@ const previewRef = ref()
 const copyFormRef = ref()
 
 /** 更多操作 */
-const handleCommand = (command: string, row: DataSetApi.AjDataSetVO) => {
+const handleCommand = (command: string, row: AjDataSetRespVO) => {
   switch (command) {
     case 'preview':
       previewRef.value.open(row)
@@ -257,7 +264,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DataSetApi.deleteDataSet(id)
+    await deleteDataSet(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -266,7 +273,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: DataSetApi.AjDataSetVO[]) => {
+const handleRowCheckboxChange = (rows: AjDataSetRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id!)
 }
 
@@ -275,7 +282,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await DataSetApi.deleteDataSetList(checkedIds.value)
+    await deleteDataSetList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表
@@ -288,7 +295,7 @@ const exportLoading = ref(false)
 const handleExport = async () => {
   exportLoading.value = true
   try {
-    const data = await DataSetApi.exportDataSet(checkedIds.value)
+    const data = await exportDataSet(checkedIds.value)
     download.json(data, 'dataset.json')
   } finally {
     exportLoading.value = false
@@ -300,7 +307,7 @@ const importLoading = ref(false)
 const handleImport = async (options: UploadRequestOptions) => {
   importLoading.value = true
   try {
-    const { data } = await DataSetApi.importDataSet(options.file)
+    const { data } = await importDataSet(options.file)
     const tips = [`新建 ${data.createCodes.length} 个`]
     if (data.existCodes.length) {
       tips.push(`编码已存在、跳过 ${data.existCodes.length} 个：${data.existCodes.join('、')}`)

@@ -10,7 +10,7 @@
  *    转不了的、以及其他组件模板数据（__templateMetadata）后端不展开、不导出，导入时去掉并逐项列入未导入项；
  *    解析出的工作簿在 AJ 里不能正常保存时（同工作台保存前的 checkContract）拒绝导入。两种方式都不自动换另一种方式
  */
-import * as DocumentApi from '@/api/report/ajreport/document'
+import { importDocument } from '@/api/report/ajreport/document'
 import { AJ_REPORT_TYPE } from '../../../utils/constants'
 import type { UniverSheetsIo } from './univerRuntime'
 import { checkContract, summarizeContract } from './univerWorkbench'
@@ -68,7 +68,7 @@ const assertContract = (snapshot: Record<string, any>) => {
 
 /** 服务端处理：上传给后端用 POI 解析成工作簿快照（不落库） */
 export const importXlsxOnServer = async (file: File): Promise<XlsxImportResult> => {
-  const result = await DocumentApi.importDocument(AJ_REPORT_TYPE.EXCEL, file)
+  const result = await importDocument(AJ_REPORT_TYPE.EXCEL, file)
   const snapshot = parseSnapshot(result.content)
   if (!snapshot?.sheetOrder?.length) {
     throw new Error('读取 Excel 文件内容失败，目前不支持 xls 文件')

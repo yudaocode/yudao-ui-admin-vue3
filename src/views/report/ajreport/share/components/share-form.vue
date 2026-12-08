@@ -63,10 +63,11 @@
 </template>
 <script lang="ts" setup>
 import type { FormRules } from 'element-plus'
-import * as ShareApi from '@/api/report/ajreport/share'
+import type { AjShareCreateReqVO } from '@/api/report/ajreport/share'
+import { createShare } from '@/api/report/ajreport/share'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { useClipboard } from '@/hooks/web/useClipboard'
-import { AJ_REPORT_TYPE, resolveShareUrl } from '../utils/constants'
+import { AJ_REPORT_TYPE, resolveShareUrl } from '../../utils/constants'
 import { Qrcode } from '@/components/Qrcode'
 
 /** 创建分享弹窗：供数据报表、大屏、打印模板三个列表共用 */
@@ -130,8 +131,8 @@ const submitForm = async () => {
     const data = {
       ...form,
       password: form.passwordEnabled && password ? password : undefined
-    } as ShareApi.AjShareCreateReqVO
-    const share = await ShareApi.createShare(data)
+    } as AjShareCreateReqVO
+    const share = await createShare(data)
     result.value = { url: resolveShareUrl(router, share.url), password: share.password || '' }
     created.value = true
     message.success(t('common.createSuccess'))

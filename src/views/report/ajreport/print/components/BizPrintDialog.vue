@@ -55,7 +55,7 @@
 
 <script lang="ts" setup>
 import { isCancel } from 'axios'
-import * as PrintApi from '@/api/report/ajreport/print'
+import { getPrintByCode } from '@/api/report/ajreport/print'
 import PrintPreview from './PrintPreview.vue'
 import { validatePrintContent, type PrintContent } from '../runtime/templateSafety'
 
@@ -141,7 +141,7 @@ const handlePreview = async () => {
   const stale = () => controller.signal.aborted || !dialogVisible.value
   layoutLoading.value = true
   try {
-    const result = await PrintApi.getPrintByCode(code, controller.signal)
+    const result = await getPrintByCode(code, controller.signal)
     if (stale()) return
     if (!result) {
       loadError.value = '打印模板不存在'

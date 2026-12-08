@@ -133,8 +133,10 @@
 <script lang="ts" setup>
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
-import * as DocumentApi from '@/api/report/ajreport/document'
-import * as ShareAccessApi from '@/api/report/ajreport/share/access'
+import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
+import { exportDocument, getDocumentDesign, previewDocument } from '@/api/report/ajreport/document'
+import type { AjShareDocumentRespVO } from '@/api/report/ajreport/share/access'
+import { exportShareDocument, previewShareDocument } from '@/api/report/ajreport/share/access'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '../../../utils/constants'
 import {
   PDF_MIME_TYPE,
@@ -413,13 +415,13 @@ let browserRuntime: UniverPdfRuntime | null = null
  */
 const render = async () => {
   // 1. 已填快照
-  let data: ShareAccessApi.AjShareDocumentVO | null
+  let data: AjShareDocumentRespVO | null
   try {
     data = props.shareToken
       ? await withShareToken((token) =>
-          ShareAccessApi.previewShareDocument(token, { setParam: setParamText })
+          previewShareDocument(token, { setParam: setParamText })
         )
-      : await DocumentApi.previewDocument({
+      : await previewDocument({
           reportCode: currentReportCode.value,
           setParam: setParamText
         })
@@ -508,9 +510,9 @@ const preview = async () => {
  */
 const loadTemplate = async (mergeUrl: boolean) => {
   if (props.shareToken) return false
-  let detail: DocumentApi.AjDocumentDesignVO | null
+  let detail: AjDocumentDesignRespVO | null
   try {
-    detail = await DocumentApi.getDocumentDesign(currentReportCode.value)
+    detail = await getDocumentDesign(currentReportCode.value)
   } catch {
     // 接口错误宿主已提示；读不到模板时照常按保存的默认值预览
     return false
@@ -562,8 +564,8 @@ const handleExport = async (mode: string) => {
     } else {
       const data = { setParam: current ? JSON.stringify(current.setParam) : setParamText }
       blob = props.shareToken
-        ? await withShareToken((token) => ShareAccessApi.exportShareDocument(token, data))
-        : await DocumentApi.exportDocument({ reportCode: currentReportCode.value, ...data })
+        ? await withShareToken((token) => exportShareDocument(token, data))
+        : await exportDocument({ reportCode: currentReportCode.value, ...data })
     }
     // 导出期间已离开页面：不再下载
     if (unmounted) return

@@ -162,7 +162,8 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
-import * as ShareApi from '@/api/report/ajreport/share'
+import type { AjSharePageReqVO, AjShareRespVO } from '@/api/report/ajreport/share'
+import { delayShare, deleteShare, deleteShareList, getSharePage } from '@/api/report/ajreport/share'
 import { resolveShareUrl } from '../utils/constants'
 import { useClipboard } from '@/hooks/web/useClipboard'
 import { Qrcode } from '@/components/Qrcode'
@@ -176,8 +177,8 @@ const router = useRouter() // 路由：按部署路径补全分享链接
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ShareApi.AjShareVO[]>([]) // 列表的数据
-const queryParams = reactive<ShareApi.AjSharePageReqVO>({
+const list = ref<AjShareRespVO[]>([]) // 列表的数据
+const queryParams = reactive<AjSharePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   code: undefined,
@@ -191,7 +192,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ShareApi.getSharePage(queryParams)
+    const data = await getSharePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -212,7 +213,7 @@ const resetQuery = () => {
 }
 
 /** 复制链接 */
-const handleCopyUrl = async (row: ShareApi.AjShareVO) => {
+const handleCopyUrl = async (row: AjShareRespVO) => {
   if (await copyText(resolveShareUrl(router, row.url))) {
     message.success('已将url路径复制至剪切板！')
   } else {
@@ -221,8 +222,8 @@ const handleCopyUrl = async (row: ShareApi.AjShareVO) => {
 }
 
 /** 延期 */
-const handleDelay = async (row: ShareApi.AjShareVO, days: number) => {
-  await ShareApi.delayShare({ id: row.id!, validDays: days })
+const handleDelay = async (row: AjShareRespVO, days: number) => {
+  await delayShare({ id: row.id!, validDays: days })
   message.success('延期成功！')
   await getList()
 }
@@ -233,7 +234,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ShareApi.deleteShare(id)
+    await deleteShare(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -241,7 +242,7 @@ const handleDelete = async (id: number) => {
 }
 
 /** 更多操作 */
-const handleCommand = (command: string, row: ShareApi.AjShareVO) => {
+const handleCommand = (command: string, row: AjShareRespVO) => {
   switch (command) {
     case 'delay1':
       handleDelay(row, 1)
@@ -260,7 +261,7 @@ const handleCommand = (command: string, row: ShareApi.AjShareVO) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: ShareApi.AjShareVO[]) => {
+const handleRowCheckboxChange = (rows: AjShareRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id!)
 }
 
@@ -269,7 +270,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await ShareApi.deleteShareList(checkedIds.value)
+    await deleteShareList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表

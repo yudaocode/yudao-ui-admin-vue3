@@ -181,7 +181,7 @@
         class="w-full"
         max-height="50vh"
         data-testid="aj-print-dataset-table"
-        @row-click="(row: DataSetApi.AjDataSetSimpleVO) => (dataSetDraft = row.code)"
+        @row-click="(row: AjDataSetRespVO) => (dataSetDraft = row.code)"
       >
         <el-table-column width="55">
           <template #default="{ row }">
@@ -252,8 +252,15 @@
 </template>
 
 <script lang="ts" setup>
-import * as PrintApi from '@/api/report/ajreport/print'
-import * as DataSetApi from '@/api/report/ajreport/dataset'
+import type { AjPrintRespVO } from '@/api/report/ajreport/print'
+import { designPrint, getPrint, getPrintData, getPrintDataSet } from '@/api/report/ajreport/print'
+import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/dataset'
+import {
+  getDataSet,
+  getDataSetByCode,
+  getSimpleDataSetList,
+  testDataSet
+} from '@/api/report/ajreport/dataset'
 import { checkPermi } from '@/utils/permission'
 import PropertyPanel from './PropertyPanel.vue'
 import {
@@ -293,7 +300,7 @@ const message = useMessage()
 
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5]
 
-const template = ref<PrintApi.AjPrintVO>()
+const template = ref<AjPrintRespVO>()
 const version = ref(0)
 const loading = ref(false)
 const ready = ref(false)
@@ -343,9 +350,9 @@ const applySample = () => {
 
 // ========== 数据集 ==========
 
-const dataSetOptions = ref<DataSetApi.AjDataSetSimpleVO[]>([]) // 可选的数据集（仅开启的）
+const dataSetOptions = ref<AjDataSetRespVO[]>([]) // 可选的数据集（仅开启的）
 const setCode = ref('') // 当前选择的数据集编码，空为不关联
-const dataSetMeta = ref<DataSetApi.AjDataSetByCodeVO | null>(null) // 字段、查询参数
+const dataSetMeta = ref<AjDataSetCodeRespVO | null>(null) // 字段、查询参数
 const dataSetLoading = ref(false)
 const tryVisible = ref(false)
 const tryLoading = ref(false)
@@ -375,7 +382,7 @@ const dataSetFields = computed(() =>
 /** 加载可选的数据集 */
 const loadDataSetOptions = async () => {
   try {
-    dataSetOptions.value = (await DataSetApi.getSimpleDataSetList()) || []
+    dataSetOptions.value = (await getSimpleDataSetList()) || []
   } catch {
     dataSetOptions.value = []
   }
@@ -398,8 +405,8 @@ const loadDataSetMeta = async () => {
   dataSetLoading.value = true
   try {
     const result = isSavedDataSet.value
-      ? await PrintApi.getPrintDataSet(template.value!.id!)
-      : await DataSetApi.getDataSetByCode(setCode.value)
+      ? await getPrintDataSet(template.value!.id!)
+      : await getDataSetByCode(setCode.value)
     if (!signal.aborted) dataSetMeta.value = result || null
   } catch {
     // 接口错误宿主已提示
@@ -464,7 +471,7 @@ const handleTry = async () => {
     let rows: Record<string, any>[]
     if (isSavedDataSet.value) {
       // 带上本页已知的版本号（打开或上次保存的）：模板在别处被修改后服务端拒绝，提示重新打开
-      rows = await PrintApi.getPrintData({
+      rows = await getPrintData({
         id: template.value!.id!,
         version: version.value,
         setParam: JSON.stringify({ [setCode.value]: values })
@@ -477,12 +484,12 @@ const handleTry = async () => {
         return
       }
       const option = dataSetOptions.value.find((item) => item.code === setCode.value)
-      const detail = option ? await DataSetApi.getDataSet(option.id) : null
+      const detail = option ? await getDataSet(option.id) : null
       if (!detail) {
         message.warning('数据集不存在或不可选，请重新选择')
         return
       }
-      const result = await DataSetApi.testDataSet({
+      const result = await testDataSet({
         id: detail.id,
         type: detail.type,
         sourceCode: detail.sourceCode,
@@ -631,7 +638,7 @@ const loadTemplate = async () => {
   // 读取模板
   loading.value = true
   try {
-    const result = await PrintApi.getPrint(id)
+    const result = await getPrint(id)
     if (!result) {
       errorMessage.value = '打印模板不存在'
       return
@@ -744,7 +751,7 @@ const handleSave = async () => {
     // 数据集：空串解除关联
     const savingSetCode = setCode.value || ''
     // 只保存版式和数据集关联；名称、备注在列表的编辑弹窗里改，与这里共用版本号
-    version.value = await PrintApi.designPrint({
+    version.value = await designPrint({
       id: current.id!,
       content: JSON.stringify(content),
       setCode: savingSetCode,

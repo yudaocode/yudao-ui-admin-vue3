@@ -5,7 +5,18 @@ import { cloneDeep } from 'lodash-es'
 import { isObject } from '@/utils/is'
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
-import * as DashboardApi from '@/api/report/ajreport/dashboard'
+import type {
+  AjDashboardContentVO,
+  AjDashboardDesignReqVO,
+  AjDashboardDesignRespVO,
+  AjDashboardWidgetVO
+} from '@/api/report/ajreport/dashboard'
+import {
+  designDashboard,
+  exportDashboard as exportDashboardApi,
+  getDashboardDesign,
+  importDashboard
+} from '@/api/report/ajreport/dashboard'
 import { DASHBOARD_REPORT_CODE_KEY } from '@/views/report/ajreport/dashboard/components/core/data/reportCodeContext'
 import { parseDashboardContent } from '@/views/report/ajreport/dashboard/components/core/data/dashboardContent'
 import { getToolByCode } from '@/views/report/ajreport/dashboard/designer/tools/index'
@@ -60,9 +71,9 @@ export const usePersist = (ctx: {
 
   /** 取大屏详情，填回画布和大屏属性 */
   const getData = async () => {
-    let data: DashboardApi.AjDashboardDesignRespVO
+    let data: AjDashboardDesignRespVO
     try {
-      data = await DashboardApi.getDashboardDesign(reportCode)
+      data = await getDashboardDesign(reportCode)
     } catch {
       return // 失败时宿主请求封装已提示，画布保持原样（首次加载失败时 dataLoaded 仍为 false，挡住保存）
     }
@@ -88,7 +99,7 @@ export const usePersist = (ctx: {
   }
 
   /** 组件数据：按类型找到组件配置，把保存的值填回去 */
-  const initWidgetsData = (list: DashboardApi.AjDashboardWidgetVO[]) => {
+  const initWidgetsData = (list: AjDashboardWidgetVO[]) => {
     const widgetsData: any[] = []
     for (let i = 0; i < list.length; i++) {
       const widget = list[i]
@@ -209,7 +220,7 @@ export const usePersist = (ctx: {
       }
     })
     // 完整的设计内容 {dashboard, widgets} 由这里生成，后端原样保存，详情原样返回
-    const content: DashboardApi.AjDashboardContentVO = {
+    const content: AjDashboardContentVO = {
       dashboard: {
         title,
         width: Number(width),
@@ -222,7 +233,7 @@ export const usePersist = (ctx: {
       },
       widgets: widgets.value
     }
-    const screenData: DashboardApi.AjDashboardDesignReqVO = {
+    const screenData: AjDashboardDesignReqVO = {
       reportId: reportId.value,
       reportCode,
       version: dashboardVersion.value,
@@ -232,7 +243,7 @@ export const usePersist = (ctx: {
     try {
       // 失败时宿主请求封装已弹出错误提示（取消的请求除外），这里只在成功时提示
       // 版本冲突（别人已保存、导入，或在后台改过基本信息）时后端返回「数据已被他人修改，请刷新后重试」，不更新本地版本号
-      dashboardVersion.value = await DashboardApi.designDashboard(screenData)
+      dashboardVersion.value = await designDashboard(screenData)
       message.success('保存成功！')
     } catch {
       // 提示已由宿主请求封装弹出
@@ -270,7 +281,7 @@ export const usePersist = (ctx: {
     }
     let res
     try {
-      res = await DashboardApi.exportDashboard({ reportCode, showDataSet })
+      res = await exportDashboardApi({ reportCode, showDataSet })
     } catch {
       return // 失败时宿主请求封装已弹出提示
     }
@@ -284,7 +295,7 @@ export const usePersist = (ctx: {
   const handleUpload = async (options: UploadRequestOptions) => {
     let imported = false
     try {
-      await DashboardApi.importDashboard(reportCode, options.file)
+      await importDashboard(reportCode, options.file)
       imported = true
     } catch {
       // 失败时宿主请求封装已弹出具体原因（如「导入文件不合法：缺少 dashboard.json」），这里不再补弹。画布保持原样。

@@ -187,8 +187,8 @@
 </template>
 <script lang="ts" setup>
 import { checkPermi } from '@/utils/permission'
-import * as DocumentApi from '@/api/report/ajreport/document'
-import type { AjReportPageReqVO, AjReportVO } from '@/api/report/ajreport/report'
+import { deleteDocument, deleteDocumentList, getDocumentPage } from '@/api/report/ajreport/document'
+import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
 import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
 import {
   AJ_DOCUMENT_TYPES,
@@ -197,10 +197,10 @@ import {
   getReportPagePath,
   getReportPermission
 } from '../utils/constants'
-import ReportCard from '../components/ReportCard.vue'
-import ShareForm from '../share/ShareForm.vue'
-import DocumentForm from './DocumentForm.vue'
-import DocumentCopyForm from './DocumentCopyForm.vue'
+import { ReportCard } from '../components'
+import { ShareForm } from '../share/components'
+import DocumentForm from './modules/form.vue'
+import DocumentCopyForm from './modules/copy-form.vue'
 
 /** 数据报表（Excel、Word、PDF）列表：基本信息、可见范围的增删改，设计、预览在新窗口打开 */
 defineOptions({ name: 'ReportAjDocument' })
@@ -211,7 +211,7 @@ const router = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总条数
-const list = ref<AjReportVO[]>([]) // 列表的数据
+const list = ref<AjReportRespVO[]>([]) // 列表的数据
 const queryParams = reactive<AjReportPageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -239,7 +239,7 @@ const typeOptions = computed(() =>
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DocumentApi.getDocumentPage(queryParams)
+    const data = await getDocumentPage(queryParams)
     list.value = data.list
     total.value = data.total
     // 只保留还在当前页的勾选：翻页、筛选、删除之后，看不见的报表不会留在批量删除里
@@ -268,7 +268,7 @@ const openForm = (type: string, id?: number) => {
 }
 
 /** 「更多」里至少有一个有权限的操作时才显示 */
-const hasMoreAction = (row: AjReportVO) => {
+const hasMoreAction = (row: AjReportRespVO) => {
   return checkPermi([
     AJ_PERMISSION.DOCUMENT.update,
     AJ_PERMISSION.DOCUMENT.create,
@@ -291,7 +291,7 @@ const copyFormRef = ref() // 复制表单 Ref
 const shareFormRef = ref() // 分享表单 Ref
 
 /** 更多操作 */
-const handleCommand = (command: string, row: AjReportVO) => {
+const handleCommand = (command: string, row: AjReportRespVO) => {
   switch (command) {
     case 'update':
       openForm('update', row.id)
@@ -320,7 +320,7 @@ const handleDelete = async (id: number) => {
       '删除报表会同时删除报表内容，并同时撤销该报表的全部分享，是否确认删除？'
     )
     // 发起删除
-    await DocumentApi.deleteDocument(id)
+    await deleteDocument(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -349,7 +349,7 @@ const handleDeleteBatch = async () => {
       '删除报表会同时删除报表内容，并同时撤销该报表的全部分享，是否确认删除？'
     )
     // 发起批量删除
-    await DocumentApi.deleteDocumentList(checkedIds.value)
+    await deleteDocumentList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表

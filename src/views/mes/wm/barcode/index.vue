@@ -197,10 +197,11 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import * as WmBarcodeApi from '@/api/mes/wm/barcode'
-import { Barcode, BarcodeDetail } from './components'
+import { Barcode } from '@/components/Barcode'
+import { BarcodeDetail } from './components'
 import BarcodeForm from './modules/form.vue'
 import download from '@/utils/download'
-import BizPrintDialog from '@/views/report/ajreport/print/components/BizPrintDialog.vue'
+import { BizPrintDialog } from '@/views/report/ajreport/print/components'
 import { buildBarcodePrintData } from './components/barcodePrintData'
 
 defineOptions({ name: 'MesWmBarcode' })

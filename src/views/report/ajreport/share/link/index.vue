@@ -76,7 +76,15 @@
   </div>
 </template>
 <script lang="ts" setup>
-import * as ShareAccessApi from '@/api/report/ajreport/share/access'
+import type { AjShareInfoRespVO, AjShareVerifyRespVO } from '@/api/report/ajreport/share/access'
+import {
+  NETWORK_ERROR_CODE,
+  getShareAccessInfo,
+  getShareDashboard,
+  getShareDocument,
+  getSharePrint,
+  verifyShareAccess
+} from '@/api/report/ajreport/share/access'
 import {
   setShareAccessToken,
   setShareAccessRejectedHandler
@@ -105,7 +113,7 @@ const STORAGE_KEY_PREFIX = 'ajreport:share-access:'
 const state = ref<'loading' | 'invalid' | 'password' | 'ready'>('loading') // 页面状态：加载中、失效、输分享码、展示报表
 const errorMessage = ref('分享链接已失效') // 失效页的说明
 const passwordNotice = ref('') // 回到输码页时的说明，例如「访问时间已到」
-const info = ref<ShareAccessApi.AjShareAccessInfoVO>() // 分享信息：报表名称、类型、是否需要分享码
+const info = ref<AjShareInfoRespVO>() // 分享信息：报表名称、类型、是否需要分享码
 const password = ref('') // 只保存在内存里，用于令牌到期前续期；刷新页面后不保留
 const verifying = ref(false) // 校验分享码中
 const accessToken = ref('') // 当前访问令牌，传给查看器
@@ -193,16 +201,13 @@ const backToPassword = (notice: string) => {
 /** 是否临时错误（网络错误、5xx）：令牌未到期时稍后重试，不切失效页 */
 const isTransientError = (error: any) => {
   const code = error?.code
-  return (
-    code === ShareAccessApi.NETWORK_ERROR_CODE ||
-    (typeof code === 'number' && code >= 500 && code < 600)
-  )
+  return code === NETWORK_ERROR_CODE || (typeof code === 'number' && code >= 500 && code < 600)
 }
 
 // ========== 令牌与续期 ==========
 
 /** 使用新的访问令牌：暂存、交给大屏查看器，并安排下次续期 */
-const applyToken = (token: ShareAccessApi.AjShareAccessTokenVO) => {
+const applyToken = (token: AjShareVerifyRespVO) => {
   if (disposed) return
   retryCount = 0
   accessToken.value = token.accessToken
@@ -228,7 +233,7 @@ const renewAccessToken = async (silent: boolean) => {
     throw new Error(notice)
   }
   try {
-    const token = await ShareAccessApi.verifyShareAccess(shareCode.value, password.value)
+    const token = await verifyShareAccess(shareCode.value, password.value)
     applyToken(token)
     return token.accessToken
   } catch (error: any) {
@@ -260,7 +265,7 @@ const handleViewerRejected = () => {
     }
     // 刷新页面后恢复的令牌没有分享码可用于续期：先确认分享本身是否还有效
     try {
-      await ShareAccessApi.getShareAccessInfo(shareCode.value)
+      await getShareAccessInfo(shareCode.value)
     } catch (error: any) {
       if (!isTransientError(error)) {
         showInvalid(error?.message)
@@ -305,7 +310,7 @@ const scheduleRefresh = () => {
 
 /** 校验分享码（没有设置分享码的分享传空）并进入查看器 */
 const verify = async () => {
-  const token = await ShareAccessApi.verifyShareAccess(shareCode.value, password.value)
+  const token = await verifyShareAccess(shareCode.value, password.value)
   viewerKey.value++
   state.value = 'ready'
   applyToken(token)
@@ -323,12 +328,12 @@ const tryRestore = async (): Promise<boolean> => {
   try {
     // 先用令牌取一次报表，确认服务端仍认可，再渲染查看器
     if (isDashboard.value) {
-      await ShareAccessApi.getShareDashboard(stored.accessToken)
+      await getShareDashboard(stored.accessToken)
     } else if (info.value?.reportType === AJ_REPORT_TYPE.PRINT) {
-      await ShareAccessApi.getSharePrint(stored.accessToken)
+      await getSharePrint(stored.accessToken)
     } else {
       // Excel、Word、PDF 报表共用数据报表的匿名接口
-      await ShareAccessApi.getShareDocument(stored.accessToken)
+      await getShareDocument(stored.accessToken)
     }
   } catch {
     clearStoredToken()
@@ -373,7 +378,7 @@ const init = async () => {
   }
   state.value = 'loading'
   try {
-    info.value = await ShareAccessApi.getShareAccessInfo(shareCode.value)
+    info.value = await getShareAccessInfo(shareCode.value)
     if (info.value.reportName) {
       document.title = info.value.reportName
     }

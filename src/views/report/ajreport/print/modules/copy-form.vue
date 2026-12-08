@@ -25,8 +25,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as PrintApi from '@/api/report/ajreport/print'
-import type { AjReportVO } from '@/api/report/ajreport/report'
+import { copyPrint } from '@/api/report/ajreport/print'
+import type { AjReportRespVO } from '@/api/report/ajreport/report'
 
 /** 复制打印模板：版式内容同源，使用新编码、新名称 */
 defineOptions({ name: 'PrintCopyForm' })
@@ -55,8 +55,8 @@ const formRules = reactive({
 })
 const formRef = ref()
 
-/** 打开弹窗：row 是打印分页的列表行（共用 AjReportVO），只用编号、编码、名称 */
-const open = (row: AjReportVO) => {
+/** 打开弹窗：row 是打印分页的列表行（共用 AjReportRespVO），只用编号、编码、名称 */
+const open = (row: AjReportRespVO) => {
   dialogVisible.value = true
   sourceName.value = `${row.name}（${row.code}）`
   formData.value = { id: row.id!, code: `${row.code}_copy`, name: `${row.name}（副本）` }
@@ -70,7 +70,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    await PrintApi.copyPrint(formData.value)
+    await copyPrint(formData.value)
     message.success('复制成功')
     dialogVisible.value = false
     // 发送操作成功的事件

@@ -137,13 +137,13 @@
 <script lang="ts" setup>
 import { formatDate } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
-import * as DashboardApi from '@/api/report/ajreport/dashboard'
-import type { AjReportPageReqVO, AjReportVO } from '@/api/report/ajreport/report'
+import { deleteDashboard, getDashboardPage } from '@/api/report/ajreport/dashboard'
+import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '../utils/constants'
-import ReportCard from '../components/ReportCard.vue'
-import ShareForm from '../share/ShareForm.vue'
-import DashboardForm from './DashboardForm.vue'
-import DashboardCopyForm from './DashboardCopyForm.vue'
+import { ReportCard } from '../components'
+import { ShareForm } from '../share/components'
+import DashboardForm from './modules/form.vue'
+import DashboardCopyForm from './modules/copy-form.vue'
 
 defineOptions({ name: 'ReportAjDashboard' })
 
@@ -153,7 +153,7 @@ const router = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总条数
-const list = ref<AjReportVO[]>([]) // 列表的数据
+const list = ref<AjReportRespVO[]>([]) // 列表的数据
 const queryParams = reactive<AjReportPageReqVO>({
   pageNo: 1,
   pageSize: 8,
@@ -166,7 +166,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DashboardApi.getDashboardPage({
+    const data = await getDashboardPage({
       ...queryParams,
       type: AJ_REPORT_TYPE.DASHBOARD
     })
@@ -218,7 +218,7 @@ const hasMoreAction = computed(() =>
 )
 
 /** 更多操作 */
-const handleCommand = (command: string, row: AjReportVO) => {
+const handleCommand = (command: string, row: AjReportRespVO) => {
   switch (command) {
     case 'update':
       openForm('update', row.id)
@@ -237,7 +237,7 @@ const handleCommand = (command: string, row: AjReportVO) => {
 
 /** 分享操作 */
 const shareFormRef = ref() // 分享表单 Ref
-const openShare = (row: AjReportVO) => {
+const openShare = (row: AjReportRespVO) => {
   shareFormRef.value.open({
     reportCode: row.code,
     reportName: row.name,
@@ -246,14 +246,14 @@ const openShare = (row: AjReportVO) => {
 }
 
 /** 删除操作 */
-const handleDelete = async (row: AjReportVO) => {
+const handleDelete = async (row: AjReportRespVO) => {
   try {
     // 删除的二次确认：后端连带删除大屏内容，并同时撤销该大屏的全部分享
     await message.delConfirm(
       `是否确认删除大屏「${row.name}」？删除会同时撤销该大屏的全部分享，分享链接将无法访问。`
     )
     // 发起删除
-    await DashboardApi.deleteDashboard(row.id!)
+    await deleteDashboard(row.id!)
     message.success(t('common.delSuccess'))
     // 刷新列表：删除当前页最后一张卡片时，回到上一页
     if (list.value.length === 1 && queryParams.pageNo && queryParams.pageNo > 1) {

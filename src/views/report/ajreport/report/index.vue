@@ -22,7 +22,8 @@
 <script lang="ts" setup>
 import type { Component } from 'vue'
 import { useAppStore } from '@/store/modules/app'
-import * as ReportApi from '@/api/report/ajreport/report'
+import type { AjReportRespVO } from '@/api/report/ajreport/report'
+import { getReportByCode } from '@/api/report/ajreport/report'
 import { AJ_REPORT_TYPE } from '../utils/constants'
 
 /**
@@ -45,7 +46,7 @@ const appStore = useAppStore()
 
 const loading = ref(false)
 const errorMessage = ref('')
-const report = ref<ReportApi.AjReportVO>()
+const report = ref<AjReportRespVO>()
 
 const reportCode = computed(() => {
   const code = route.query.reportCode
@@ -80,7 +81,7 @@ const load = async (code: string, isStale: () => boolean) => {
   }
   loading.value = true
   try {
-    const result = await ReportApi.getReportByCode(code, true)
+    const result = await getReportByCode(code, true)
     if (isStale()) return
     if (!result) {
       errorMessage.value = '报表不存在或没有查看权限'

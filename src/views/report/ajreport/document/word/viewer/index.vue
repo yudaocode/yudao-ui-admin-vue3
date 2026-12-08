@@ -114,8 +114,19 @@
 <script lang="ts" setup>
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
-import * as DocumentApi from '@/api/report/ajreport/document'
-import * as ShareAccessApi from '@/api/report/ajreport/share/access'
+import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
+import {
+  exportDocument,
+  getDocumentDesign,
+  previewDocument,
+  printDocument
+} from '@/api/report/ajreport/document'
+import type { AjShareDocumentRespVO } from '@/api/report/ajreport/share/access'
+import {
+  exportShareDocument,
+  previewShareDocument,
+  printShareDocument
+} from '@/api/report/ajreport/share/access'
 import { getUniverIoCapabilities } from '../../excel/components/univerRuntime'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '../../../utils/constants'
 import UniverDoc from '../components/UniverDoc.vue'
@@ -290,13 +301,13 @@ const buildUrlSetParam = (declared: Record<string, Record<string, any> | null>) 
 const preview = async () => {
   loading.value = true
   try {
-    let data: ShareAccessApi.AjShareDocumentVO | null
+    let data: AjShareDocumentRespVO | null
     try {
       data = props.shareToken
         ? await withShareToken((token) =>
-            ShareAccessApi.previewShareDocument(token, { setParam: setParamText })
+            previewShareDocument(token, { setParam: setParamText })
           )
-        : await DocumentApi.previewDocument({
+        : await previewDocument({
             reportCode: currentReportCode.value,
             setParam: setParamText
           })
@@ -350,9 +361,9 @@ const preview = async () => {
  */
 const loadTemplate = async (mergeUrl: boolean) => {
   if (props.shareToken) return false
-  let detail: DocumentApi.AjDocumentDesignVO | null
+  let detail: AjDocumentDesignRespVO | null
   try {
-    detail = await DocumentApi.getDocumentDesign(currentReportCode.value)
+    detail = await getDocumentDesign(currentReportCode.value)
   } catch {
     // 接口错误宿主已提示；读不到模板时照常按保存的默认值预览
     return false
@@ -412,8 +423,8 @@ const handleExport = async (mode: string) => {
     } else {
       const data = { setParam: JSON.stringify(current.setParam) }
       blob = props.shareToken
-        ? await withShareToken((token) => ShareAccessApi.exportShareDocument(token, data))
-        : await DocumentApi.exportDocument({ reportCode: currentReportCode.value, ...data })
+        ? await withShareToken((token) => exportShareDocument(token, data))
+        : await exportDocument({ reportCode: currentReportCode.value, ...data })
     }
     download.file(blob, exportFileName('.docx'), DOCX_MIME_TYPE)
   } catch (error: any) {
@@ -447,8 +458,8 @@ const handlePrint = async () => {
     if (!current) throw new Error('还没有预览结果，请先查询')
     const data = { setParam: JSON.stringify(current.setParam) }
     const blob = props.shareToken
-      ? await withShareToken((token) => ShareAccessApi.printShareDocument(token, data))
-      : await DocumentApi.printDocument({ reportCode: currentReportCode.value, ...data })
+      ? await withShareToken((token) => printShareDocument(token, data))
+      : await printDocument({ reportCode: currentReportCode.value, ...data })
     if (unmounted) return
     removePrintFrame()
     printUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }))

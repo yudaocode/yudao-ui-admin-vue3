@@ -192,8 +192,13 @@
 <script lang="ts" setup>
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
-import * as DocumentApi from '@/api/report/ajreport/document'
-import * as ShareAccessApi from '@/api/report/ajreport/share/access'
+import { exportDocument, getDocumentDesign, previewDocument } from '@/api/report/ajreport/document'
+import type { AjShareDocumentRespVO } from '@/api/report/ajreport/share/access'
+import {
+  exportShareDocument,
+  getShareDocument,
+  previewShareDocument
+} from '@/api/report/ajreport/share/access'
 import {
   AJ_EXCEL_EXPORT_TYPE,
   AJ_EXCEL_PAGE_SIZES,
@@ -519,8 +524,8 @@ const loadTemplate = async (mergeUrl: boolean) => {
   let detail: { reportType?: string; setParam?: string; content?: string } | null
   try {
     detail = props.shareToken
-      ? await withShareToken((token) => ShareAccessApi.getShareDocument(token))
-      : await DocumentApi.getDocumentDesign(currentReportCode.value)
+      ? await withShareToken((token) => getShareDocument(token))
+      : await getDocumentDesign(currentReportCode.value)
   } catch {
     // 管理端接口错误宿主已提示；读不到模板时照常按保存的默认值预览
     return false
@@ -573,13 +578,13 @@ const preview = async (): Promise<boolean> => {
   const identity = viewIdentity.value
   const signal = viewAbort.signal
   // 分享场景请求体只带查询参数；报表由令牌决定。渲染只用公开字段，管理端、匿名的预览结果都满足
-  let data: ShareAccessApi.AjShareDocumentVO | null
+  let data: AjShareDocumentRespVO | null
   try {
     data = props.shareToken
       ? await withShareToken((token) =>
-          ShareAccessApi.previewShareDocument(token, { setParam: setParamText })
+          previewShareDocument(token, { setParam: setParamText })
         )
-      : await DocumentApi.previewDocument({
+      : await previewDocument({
           reportCode: currentReportCode.value,
           setParam: setParamText
         })
@@ -694,8 +699,8 @@ const fetchExportFile = async (exportType: string) => {
   if (!outputReady.value) throw new Error('还没有预览结果，请先查询')
   const data = { setParam: JSON.stringify(output.value!.setParam), exportType }
   return props.shareToken
-    ? await withShareToken((token) => ShareAccessApi.exportShareDocument(token, data))
-    : await DocumentApi.exportDocument({ reportCode: currentReportCode.value, ...data })
+    ? await withShareToken((token) => exportShareDocument(token, data))
+    : await exportDocument({ reportCode: currentReportCode.value, ...data })
 }
 
 /**

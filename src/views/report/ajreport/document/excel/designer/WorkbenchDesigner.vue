@@ -151,7 +151,7 @@
         tooltip-effect="dark"
         class="w-full"
         max-height="36vh"
-        @selection-change="(rows: DataSetApi.AjDataSetSimpleVO[]) => (dataSetSelection = rows)"
+        @selection-change="(rows: AjDataSetRespVO[]) => (dataSetSelection = rows)"
       >
         <el-table-column type="selection" width="55" />
         <el-table-column label="数据集名称" width="140" prop="name" />
@@ -188,8 +188,10 @@
 
 <script lang="ts" setup>
 import { checkPermi } from '@/utils/permission'
-import * as DataSetApi from '@/api/report/ajreport/dataset'
-import * as DocumentApi from '@/api/report/ajreport/document'
+import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/dataset'
+import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/dataset'
+import type { AjDocumentDesignReqVO, AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
+import { designDocument, getDocumentDesign } from '@/api/report/ajreport/document'
 import { AJ_PERMISSION, AJ_REPORT_TYPE, getReportPagePath } from '../../../utils/constants'
 import {
   createChartOptions,
@@ -243,11 +245,11 @@ let excelVersion: number | null = null
 // 详情返回的报表编号：保存时带回，报表删除后同编码重建时后端拒绝旧页面的保存；加载失败时为空，不允许保存
 let reportId: number | null = null
 
-const dataSetOptions = ref<DataSetApi.AjDataSetSimpleVO[]>([]) // 可选的数据集（仅开启的）
+const dataSetOptions = ref<AjDataSetRespVO[]>([]) // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false) // 数据集选择弹窗
-const dataSetSelection = ref<DataSetApi.AjDataSetSimpleVO[]>([])
+const dataSetSelection = ref<AjDataSetRespVO[]>([])
 /** 已加入的数据集；unavailable 表示已登记但不在可选列表（已停用或不可选），只保留绑定 */
-type BoundDataSet = DataSetApi.AjDataSetByCodeVO & { unavailable?: boolean }
+type BoundDataSet = AjDataSetCodeRespVO & { unavailable?: boolean }
 const dataSet = ref<BoundDataSet[]>([])
 // 还没加入的可选数据集（computed：引用稳定，表格的勾选不会因为重新渲染被清空）
 const addableDataSets = computed(() =>
@@ -262,7 +264,7 @@ const sheets = ref<{ id: string; name: string }[]>([]) // 打开查看设置时�
 
 /** 开发环境的调试信息（只读）：最近一次的保存请求体、合同摘要、被拦截的组件命令 */
 const debug = reactive<{
-  lastPayload: DocumentApi.AjDocumentDesignReqVO | null
+  lastPayload: AjDocumentDesignReqVO | null
   lastSummary: UniverWorkbenchContractSummary | null
   blocked: UniverWorkbenchBlocked[]
 }>({ lastPayload: null, lastSummary: null, blocked: [] })
@@ -353,9 +355,9 @@ const design = async () => {
     message.error('缺少报表编码 reportCode')
     return
   }
-  let data: DocumentApi.AjDocumentDesignVO | null
+  let data: AjDocumentDesignRespVO | null
   try {
-    data = await DocumentApi.getDocumentDesign(reportCode)
+    data = await getDocumentDesign(reportCode)
   } catch {
     // 请求失败时宿主已提示；不创建空表格，避免误保存覆盖
     return
@@ -432,7 +434,7 @@ const applyImport = async (snapshot: Record<string, any>): Promise<boolean> => {
 /** 加载可选的数据集 */
 const loadDataSetOptions = async () => {
   try {
-    dataSetOptions.value = (await DataSetApi.getSimpleDataSetList()) || []
+    dataSetOptions.value = (await getSimpleDataSetList()) || []
   } catch {
     dataSetOptions.value = []
   }
@@ -485,7 +487,7 @@ const save = async () => {
         )
       }
     }
-    const payload: DocumentApi.AjDocumentDesignReqVO = {
+    const payload: AjDocumentDesignReqVO = {
       reportId,
       reportCode,
       setCodes: dataSet.value.map((item) => item.code),
@@ -495,7 +497,7 @@ const save = async () => {
     }
     debug.lastPayload = payload
     // 版本号或报表编号不一致（别人已保存，或报表已删除重建）时后端返回冲突提示，不覆盖、不更新本地版本号
-    excelVersion = await DocumentApi.designDocument(payload)
+    excelVersion = await designDocument(payload)
     message.success('保存成功')
   } catch (error) {
     // 接口错误宿主已提示；表格未就绪等本地错误在此提示
@@ -678,9 +680,9 @@ const addSelectedDataSets = async () => {
 
 /** 按数据集编码取字段与参数并加入；已加入的不重复加 */
 const addDataSet = async (setCode: string) => {
-  let data: DataSetApi.AjDataSetByCodeVO | null
+  let data: AjDataSetCodeRespVO | null
   try {
-    data = await DataSetApi.getDataSetByCode(setCode)
+    data = await getDataSetByCode(setCode)
   } catch {
     return false
   }

@@ -192,10 +192,22 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as DataSourceApi from '@/api/report/ajreport/datasource'
+import type {
+  AjDataSourceSaveReqVO,
+  AjDataSourceTypeRespVO
+} from '@/api/report/ajreport/datasource'
+import {
+  createDataSource,
+  getDataSource,
+  getDataSourceTypeList,
+  testDataSourceConnection,
+  updateDataSource
+} from '@/api/report/ajreport/datasource'
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import { AJ_CODE_PATTERN } from '../utils/constants'
+import { AJ_CODE_PATTERN } from '../../utils/constants'
+
+type TypeField = AjDataSourceTypeRespVO['fields'][number] // 连接表单的字段
 
 defineOptions({ name: 'ReportAjDataSourceForm' })
 
@@ -263,7 +275,7 @@ const formRules = reactive({
   description: [{ max: 255, message: '不超过255个字符', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-const typeList = ref<DataSourceApi.AjDataSourceTypeVO[]>([]) // 各数据源类型的连接项定义：只按 type 查 fields，不作为类型下拉的来源
+const typeList = ref<AjDataSourceTypeRespVO[]>([]) // 各数据源类型的连接项定义：只按 type 查 fields，不作为类型下拉的来源
 
 /** 类型下拉：宿主字典 report_aj_data_source_type 的启用项，与列表的搜索、展示一致 */
 const typeOptions = computed(() => getStrDictOptions(DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE))
@@ -333,14 +345,14 @@ const getAuthSecretPlaceholder = (placeholder: string) => {
 }
 
 /** 口令框：同 infra 数据源，已保存的口令不回显；修改时需重新输入，留空即保存为空口令 */
-const getPasswordPlaceholder = (field: DataSourceApi.AjDataSourceTypeFieldVO) => {
+const getPasswordPlaceholder = (field: TypeField) => {
   return formType.value === 'update'
     ? '已保存的' + field.label + '不回显，请重新输入；留空表示无' + field.label
     : field.placeholder || '请输入' + field.label
 }
 
 /** 连接项的校验规则 */
-const getFieldRules = (field: DataSourceApi.AjDataSourceTypeFieldVO) => {
+const getFieldRules = (field: TypeField) => {
   if (!field.required) return []
   return [{ required: true, message: field.label + '必填', trigger: 'blur' }]
 }
@@ -376,10 +388,10 @@ const open = async (type: string, id?: number) => {
   formLoading.value = true
   try {
     // 加载各类型的连接项定义：类型下拉、名称、排序、启用状态取自字典，这里只用其中的 fields
-    typeList.value = await DataSourceApi.getDataSourceTypeList()
+    typeList.value = await getDataSourceTypeList()
     if (id) {
       // 修改时，设置数据
-      const data = await DataSourceApi.getDataSource(id)
+      const data = await getDataSource(id)
       const savedAuth = data.config ? JSON.parse(data.config).auth : undefined
       formData.value = {
         ...data,
@@ -410,7 +422,7 @@ const testConnection = async () => {
   if (!valid) return
   testLoading.value = true
   try {
-    await DataSourceApi.testDataSourceConnection({
+    await testDataSourceConnection({
       type: formData.value.type,
       config: buildConfig()
     })
@@ -438,12 +450,12 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     const { auth: _auth, ...form } = formData.value // 鉴权已合并进 config
-    const data: DataSourceApi.AjDataSourceVO = { ...form, config: buildConfig() }
+    const data: AjDataSourceSaveReqVO = { ...form, config: buildConfig() }
     if (formType.value === 'create') {
-      await DataSourceApi.createDataSource(data)
+      await createDataSource(data)
       message.success(t('common.createSuccess'))
     } else {
-      await DataSourceApi.updateDataSource(data)
+      await updateDataSource(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

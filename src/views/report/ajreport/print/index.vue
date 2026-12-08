@@ -122,12 +122,12 @@
 <script lang="ts" setup>
 import { checkPermi } from '@/utils/permission'
 import { formatDate } from '@/utils/formatTime'
-import * as PrintApi from '@/api/report/ajreport/print'
-import type { AjReportPageReqVO, AjReportVO } from '@/api/report/ajreport/report'
-import PrintForm from './PrintForm.vue'
-import PrintCopyForm from './PrintCopyForm.vue'
-import ReportCard from '../components/ReportCard.vue'
-import ShareForm from '../share/ShareForm.vue'
+import { deletePrint, getPrintPage } from '@/api/report/ajreport/print'
+import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
+import PrintForm from './modules/form.vue'
+import PrintCopyForm from './modules/copy-form.vue'
+import { ReportCard } from '../components'
+import { ShareForm } from '../share/components'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '../utils/constants'
 
 /**
@@ -141,7 +141,7 @@ const router = useRouter()
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总条数
-const list = ref<AjReportVO[]>([]) // 列表的数据
+const list = ref<AjReportRespVO[]>([]) // 列表的数据
 const queryParams = reactive<AjReportPageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -154,7 +154,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await PrintApi.getPrintPage(queryParams)
+    const data = await getPrintPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -182,15 +182,15 @@ const openForm = (type: string, id?: number) => {
 
 /** 复制 */
 const copyFormRef = ref() // 复制表单 Ref
-const openCopy = (row: AjReportVO) => {
+const openCopy = (row: AjReportRespVO) => {
   copyFormRef.value.open(row)
 }
 
 /** 删除操作 */
-const handleDelete = async (row: AjReportVO) => {
+const handleDelete = async (row: AjReportRespVO) => {
   try {
     await message.delConfirm(`是否确认删除打印模板「${row.name}」？`)
-    await PrintApi.deletePrint(row.id!)
+    await deletePrint(row.id!)
     message.success('删除成功')
     await getList()
   } catch {}
@@ -198,7 +198,7 @@ const handleDelete = async (row: AjReportVO) => {
 
 /** 分享：打印模板的编码、类型传给分享弹窗（需 report:aj:print:share） */
 const shareFormRef = ref() // 分享表单 Ref
-const openShare = (row: AjReportVO) => {
+const openShare = (row: AjReportRespVO) => {
   shareFormRef.value.open({
     reportCode: row.code,
     reportName: row.name,
@@ -207,7 +207,7 @@ const openShare = (row: AjReportVO) => {
 }
 
 /** 在新窗口打开设计器、预览打印页 */
-const openPage = (row: AjReportVO, page: 'designer' | 'viewer') => {
+const openPage = (row: AjReportRespVO, page: 'designer' | 'viewer') => {
   const route = router.resolve({ path: `/report/aj/print/${page}`, query: { id: row.id } })
   window.open(route.href, '_blank')
 }
@@ -223,7 +223,7 @@ const hasMoreAction = computed(() =>
 )
 
 /** 更多操作 */
-const handleCommand = (command: string, row: AjReportVO) => {
+const handleCommand = (command: string, row: AjReportRespVO) => {
   switch (command) {
     case 'update':
       openForm('update', row.id)

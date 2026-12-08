@@ -7,15 +7,30 @@
       :rules="formRules"
       label-width="90px"
     >
-      <el-form-item label="大屏名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入大屏名称" />
+      <el-form-item label="报表名称" prop="name">
+        <el-input v-model="formData.name" placeholder="请输入报表名称" />
       </el-form-item>
-      <el-form-item label="大屏编码" prop="code">
+      <el-form-item label="报表编码" prop="code">
         <el-input
           v-model="formData.code"
           :disabled="formType === 'update'"
           placeholder="唯一标识"
         />
+      </el-form-item>
+      <el-form-item label="报表类型" prop="type">
+        <el-select
+          v-model="formData.type"
+          :disabled="formType === 'update'"
+          placeholder="请选择报表类型"
+          class="!w-full"
+        >
+          <el-option
+            v-for="dict in typeOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="制作人" prop="author">
         <el-input v-model="formData.author" placeholder="请输入制作人" />
@@ -43,7 +58,6 @@
         <UploadImg v-model="formData.picUrl" height="120px" width="200px" />
       </el-form-item>
       <!-- 可见范围：有更新权限、能打开这张报表的人都可以改 -->
-      <!-- TODO DONE @AI：可见范围，放在最后，其它的也是噢；已挪到最后，DocumentForm 同步（只有这两个表单用到） -->
       <ViewScopeFormItems
         v-model:view-scope="formData.viewScope"
         v-model:view-user-ids="formData.viewUserIds"
@@ -58,15 +72,20 @@
 </template>
 <script lang="ts" setup>
 import { UploadImg } from '@/components/UploadFile'
-import * as DashboardApi from '@/api/report/ajreport/dashboard'
-import type { AjReportVO as ReportVO } from '@/api/report/ajreport/report'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { createDocument, getDocument, updateDocument } from '@/api/report/ajreport/document'
+import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
+import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import { AJ_CODE_PATTERN, AJ_REPORT_TYPE, AJ_VIEW_SCOPE } from '../utils/constants'
-import ViewScopeFormItems from '../components/ViewScopeFormItems.vue'
+import {
+  AJ_CODE_PATTERN,
+  AJ_DOCUMENT_TYPES,
+  AJ_REPORT_TYPE,
+  AJ_VIEW_SCOPE
+} from '../../utils/constants'
+import { ViewScopeFormItems } from '../../components'
 
-/** 大屏的新增、编辑表单：基本信息和可见范围，设计内容在大屏设计器里 */
-defineOptions({ name: 'ReportAjDashboardForm' })
+/** 数据报表（Excel、Word、PDF）的新增、编辑表单；基本信息和可见范围，设计内容在各类型设计器里 */
+defineOptions({ name: 'ReportAjDocumentForm' })
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -75,12 +94,18 @@ const dialogVisible = ref(false) // 弹窗的展示状态
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单加载中，提交按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const createFormData = (): ReportVO => ({
+/** 类型下拉：只列 Excel、Word、PDF（字典里还有大屏） */
+const typeOptions = computed(() =>
+  getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE).filter((dict) =>
+    AJ_DOCUMENT_TYPES.includes(dict.value)
+  )
+)
+const createFormData = (): AjReportSaveReqVO => ({
   id: undefined,
   code: '',
   name: '',
-  groupName: '', // 分组暂不在表单展示，留空 TODO DONE @AI：不要 default，按需填写呢。已改为留空（后端可选），DocumentForm 同步
-  type: AJ_REPORT_TYPE.DASHBOARD, // 大屏的类型固定 screen
+  groupName: '', // 分组暂不在表单展示，留空
+  type: AJ_REPORT_TYPE.EXCEL,
   picUrl: '',
   description: '',
   author: '',
@@ -90,18 +115,18 @@ const createFormData = (): ReportVO => ({
   viewUserIds: [],
   viewRoleIds: []
 })
-const formData = ref<ReportVO>(createFormData()) // 表单数据
+const formData = ref<AjReportSaveReqVO>(createFormData()) // 表单数据
 const formRules = reactive({
   name: [
-    { required: true, message: '请输入大屏名称', trigger: 'blur' },
+    { required: true, message: '请输入报表名称', trigger: 'blur' },
     { max: 100, message: '不超过100个字符', trigger: 'blur' }
   ],
   code: [
-    // TODO DONE @AI：是不是 disabled 掉，就不用这个校验了噢？检查下；项目未上线、无历史数据，改为普通声明式校验，修改时不再跳过（编码仍禁用）
-    { required: true, message: '请输入大屏编码', trigger: 'blur' },
+    { required: true, message: '请输入报表编码', trigger: 'blur' },
     { max: 50, message: '不超过50个字符', trigger: 'blur' },
     { pattern: AJ_CODE_PATTERN, message: '英文字母、数字或下划线', trigger: 'blur' }
   ],
+  type: [{ required: true, message: '请选择报表类型', trigger: 'change' }],
   author: [{ max: 512, message: '不超过512个字符', trigger: 'blur' }],
   description: [{ max: 255, message: '不超过255个字符', trigger: 'blur' }]
 })
@@ -117,9 +142,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      // TODO DONE @AI：不用 default 吧？相信后端的返回，按照标准的 detail 复制就行了吧。已直接用详情，DocumentForm 同步
-      // TODO DONE @AI：接口可能 success(null)（已删除等），null 时提示并关闭弹窗，不回退默认值
-      const detail = await DashboardApi.getDashboard(id)
+      const detail = await getDocument(id)
       if (!detail) {
         message.error('报表不存在')
         dialogVisible.value = false
@@ -145,17 +168,16 @@ const submitForm = async () => {
   try {
     // 可见范围：选「全部」时不带用户、角色
     const specified = formData.value.viewScope === AJ_VIEW_SCOPE.SPECIFIED
-    const data: ReportVO = {
+    const data: AjReportSaveReqVO = {
       ...formData.value,
       viewUserIds: specified ? formData.value.viewUserIds : [],
       viewRoleIds: specified ? formData.value.viewRoleIds : []
     }
-    // TODO DONE @AI：为什么要 created 事件偶尔？已确认去掉（大屏、数据报表一起）：新建后留在列表，仅提示、关闭弹窗、刷新列表；设计仍走列表上的「设计」按钮
     if (formType.value === 'create') {
-      await DashboardApi.createDashboard(data)
+      await createDocument(data)
       message.success(t('common.createSuccess'))
     } else {
-      await DashboardApi.updateDashboard(data)
+      await updateDocument(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

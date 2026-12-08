@@ -169,8 +169,19 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as DataSetApi from '@/api/report/ajreport/dataset'
-import type { AjDataSourceVO } from '@/api/report/ajreport/datasource'
+import type {
+  AjDataSetParam,
+  AjDataSetRespVO,
+  AjDataSetSaveReqVO,
+  AjDataSetTransform
+} from '@/api/report/ajreport/dataset'
+import {
+  createDataSet,
+  getDataSet,
+  testDataSet,
+  updateDataSet
+} from '@/api/report/ajreport/dataset'
+import type { AjDataSourceRespVO } from '@/api/report/ajreport/datasource'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import {
@@ -187,24 +198,24 @@ import {
   AJ_REDIS_DATA_SOURCE_TYPES,
   AJ_REDIS_QUERY_EXAMPLE,
   type AjDataSourceFamily
-} from '../utils/constants'
-import type { SqlParamHint } from '../utils/sqlCompletion'
-import DataSourceSelect from '../datasource/components/DataSourceSelect.vue'
-import DataSetParamTable from './components/DataSetParamTable.vue'
-import DataSetTransformList from './components/DataSetTransformList.vue'
+} from '../../utils/constants'
+import type { SqlParamHint } from '../../utils/sqlCompletion'
+import { DataSourceSelect } from '../../datasource/components'
+import DataSetParamTable from './param-table.vue'
+import DataSetTransformList from './transform-list.vue'
 
 defineOptions({ name: 'ReportAjDataSetForm' })
 
 // Monaco 和 JSON 编辑器较重，异步加载，不进列表页的同步依赖
-const ScriptEditor = defineAsyncComponent(() => import('./components/ScriptEditor.vue'))
+const ScriptEditor = defineAsyncComponent(() => import('./script-editor.vue'))
 const JsonEditor = defineAsyncComponent(() => import('@/components/JsonEditor/src/JsonEditor.vue'))
 
 const message = useMessage() // 消息弹窗
 
 /** 参数行：key 仅用于前端，nameLocked 表示分页参数名不可改 */
-type ParamRow = DataSetApi.AjDataSetParamVO & { nameLocked?: boolean }
+type ParamRow = AjDataSetParam & { nameLocked?: boolean }
 /** 转换行：key 仅用于列表渲染，提交时去掉 */
-type TransformRow = DataSetApi.AjDataSetTransformVO & { key: number }
+type TransformRow = AjDataSetTransform & { key: number }
 /** HTTP 数据集请求，存成 query 的 JSON 字符串 */
 interface HttpConfig {
   apiUrl: string
@@ -295,7 +306,7 @@ const params = ref<ParamRow[]>([])
 const transforms = ref<TransformRow[]>([])
 
 const isSql = computed(() => formData.value.type === AJ_DATA_SET_TYPE.SQL)
-const dataSources = ref<AjDataSourceVO[]>([]) // 数据源精简列表，由数据源下拉加载后回传
+const dataSources = ref<AjDataSourceRespVO[]>([]) // 数据源精简列表，由数据源下拉加载后回传
 
 /** 所选数据源的执行方式：jdbc、http、mongodb、redis；未选择、或不在精简列表里（如已停用）时为 undefined，只给通用说明 */
 const sourceFamily = computed<AjDataSourceFamily | undefined>(() => {
@@ -513,7 +524,7 @@ const open = async (type: string, id?: number, dataSetType?: string) => {
   if (type === 'update' && id) {
     formLoading.value = true
     try {
-      fillForm(await DataSetApi.getDataSet(id))
+      fillForm(await getDataSet(id))
     } finally {
       formLoading.value = false
     }
@@ -533,7 +544,7 @@ let rowKey = 0
 const nextKey = () => ++rowKey
 
 /** 详情回填 */
-const fillForm = (data: DataSetApi.AjDataSetVO) => {
+const fillForm = (data: AjDataSetRespVO) => {
   // HTTP 类型的 query 是请求配置 JSON，拆到 http 字段编辑
   const isHttp = data.type === AJ_DATA_SET_TYPE.HTTP
   const http = isHttp ? parseHttpConfig(data.query) : createHttpConfig()
@@ -619,14 +630,14 @@ const buildSampleResult = (): string => {
 }
 
 // 提交时去掉前端字段（nameLocked、key）和回填带来的 sort：顺序以列表为准，保存时按提交顺序重新编号
-const buildParams = (): DataSetApi.AjDataSetParamVO[] =>
+const buildParams = (): AjDataSetParam[] =>
   params.value.map(({ nameLocked: _nameLocked, sort: _sort, ...row }) => ({
     ...row,
     name: row.name.trim(),
     validationScript: row.validationScript ?? ''
   }))
 
-const buildTransforms = (): DataSetApi.AjDataSetTransformVO[] =>
+const buildTransforms = (): AjDataSetTransform[] =>
   transforms.value.map(({ key: _key, sort: _sort, ...row }) => row)
 
 /** 取数相关的请求字段：测试预览、保存共用；HTTP 类型不带数据源 */
@@ -694,7 +705,7 @@ const runTest = async () => {
   }
   testing.value = true
   try {
-    const data = await DataSetApi.testDataSet({
+    const data = await testDataSet({
       id: formData.value.id, // 修改时带上编号：没有脚本权限的人在脚本未改动时也能测试
       type: formData.value.type,
       ...buildQueryReq()
@@ -728,17 +739,17 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     const { http: _http, ...form } = formData.value // http 已合成到 query，不单独提交
-    const data: DataSetApi.AjDataSetVO = {
+    const data: AjDataSetSaveReqVO = {
       ...form,
       ...buildQueryReq(),
       name: form.name.trim(),
       sampleResult: buildSampleResult()
     }
     if (formType.value === 'create') {
-      await DataSetApi.createDataSet(data)
+      await createDataSet(data)
       message.success('新增成功')
     } else {
-      await DataSetApi.updateDataSet(data)
+      await updateDataSet(data)
       message.success('修改成功')
     }
     dialogVisible.value = false

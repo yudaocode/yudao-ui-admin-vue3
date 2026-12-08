@@ -225,7 +225,7 @@
           tooltip-effect="dark"
           class="w-full"
           max-height="60vh"
-          @selection-change="(rows: DataSetApi.AjDataSetSimpleVO[]) => (dataSetSelection = rows)"
+          @selection-change="(rows: AjDataSetRespVO[]) => (dataSetSelection = rows)"
         >
           <el-table-column type="selection" width="55" />
           <el-table-column label="数据集名称" width="120" prop="name" />
@@ -265,8 +265,10 @@
 // 用 vue-draggable-plus 的 ESM 组件：vuedraggable 的 UMD 包加载时会调用 Function()，触发 CSP 的 eval 拦截
 import { VueDraggable as AjFieldDraggable, type SortableEvent } from 'vue-draggable-plus'
 import { checkPermi } from '@/utils/permission'
-import * as DataSetApi from '@/api/report/ajreport/dataset'
-import * as DocumentApi from '@/api/report/ajreport/document'
+import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/dataset'
+import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/dataset'
+import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
+import { designDocument, getDocumentDesign } from '@/api/report/ajreport/document'
 import { AJ_PERMISSION, AJ_REPORT_TYPE, getReportPagePath } from '../../../utils/constants'
 import {
   createChartOptions,
@@ -317,11 +319,11 @@ let excelVersion: number | null = null
 // 详情返回的报表编号：保存时带回，报表删除后同编码重建时后端拒绝旧页面的保存；加载失败时为空，不允许保存
 let reportId: number | null = null
 
-const dataSetOptions = ref<DataSetApi.AjDataSetSimpleVO[]>([]) // 可选的数据集（仅开启的）
+const dataSetOptions = ref<AjDataSetRespVO[]>([]) // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false) // 数据集选择弹窗
-const dataSetSelection = ref<DataSetApi.AjDataSetSimpleVO[]>([])
+const dataSetSelection = ref<AjDataSetRespVO[]>([])
 /** 已加入的数据集；unavailable 表示已登记但不在可选列表（已停用或不可选），只保留绑定，不加载字段与参数 */
-type BoundDataSet = DataSetApi.AjDataSetByCodeVO & { sampleFields: string[]; unavailable?: boolean }
+type BoundDataSet = AjDataSetCodeRespVO & { sampleFields: string[]; unavailable?: boolean }
 const dataSet = ref<BoundDataSet[]>([]) // 已加入的数据集，含字段与参数
 let savedSetParam: Record<string, any> = {} // 库里保存的查询参数：不可选的数据集保存时原样带回
 const activeNames = ref<string[]>([])
@@ -388,9 +390,9 @@ const design = async () => {
     return
   }
   // 按报表编码取详情（没有保存过内容时只有报表基本信息）
-  let data: DocumentApi.AjDocumentDesignVO | null
+  let data: AjDocumentDesignRespVO | null
   try {
-    data = await DocumentApi.getDocumentDesign(reportCode)
+    data = await getDocumentDesign(reportCode)
   } catch {
     // 请求失败时宿主已提示；不创建空表格，避免误保存覆盖
     return
@@ -500,7 +502,7 @@ const onDragEnd = () => {
 /** 加载可选的数据集 */
 const loadDataSetOptions = async () => {
   try {
-    dataSetOptions.value = (await DataSetApi.getSimpleDataSetList()) || []
+    dataSetOptions.value = (await getSimpleDataSetList()) || []
   } catch {
     dataSetOptions.value = []
   }
@@ -545,7 +547,7 @@ const save = async () => {
       }
     }
     // 版本号或报表编号不一致（别人已保存，或报表已删除重建）时后端返回冲突提示，不覆盖；需刷新后再改
-    excelVersion = await DocumentApi.designDocument({
+    excelVersion = await designDocument({
       reportId,
       reportCode,
       setCodes: dataSet.value.map((item) => item.code),
@@ -747,9 +749,9 @@ const addSelectedDataSets = async () => {
  * @return 是否已加入（含之前已加入）；取不到数据集时为 false
  */
 const addDataSet = async (setCode: string) => {
-  let data: DataSetApi.AjDataSetByCodeVO | null
+  let data: AjDataSetCodeRespVO | null
   try {
-    data = await DataSetApi.getDataSetByCode(setCode)
+    data = await getDataSetByCode(setCode)
   } catch {
     return false
   }
@@ -761,7 +763,7 @@ const addDataSet = async (setCode: string) => {
 }
 
 /** 移除已加入的数据集 */
-const removeDataSet = (target: DataSetApi.AjDataSetByCodeVO) => {
+const removeDataSet = (target: AjDataSetCodeRespVO) => {
   dataSet.value = dataSet.value.filter((item) => item.code !== target.code)
 }
 

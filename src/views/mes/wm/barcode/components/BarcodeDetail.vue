@@ -91,7 +91,7 @@ import { escapeHtml } from '@/utils'
 import download from '@/utils/download'
 import { Barcode } from '@/components/Barcode'
 import * as WmBarcodeApi from '@/api/mes/wm/barcode'
-import BizPrintDialog from '@/views/report/ajreport/print/components/BizPrintDialog.vue'
+import { BizPrintDialog } from '@/views/report/ajreport/print/components'
 import { buildBarcodePrintData } from './barcodePrintData'
 
 defineOptions({ name: 'BarcodeDetail' })

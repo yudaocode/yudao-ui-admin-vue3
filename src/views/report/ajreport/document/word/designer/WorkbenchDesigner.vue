@@ -187,7 +187,7 @@
           :data="dataSetOptions"
           class="w-full"
           max-height="50vh"
-          @selection-change="(rows: DataSetApi.AjDataSetSimpleVO[]) => (dataSetSelection = rows)"
+          @selection-change="(rows: AjDataSetRespVO[]) => (dataSetSelection = rows)"
         >
           <el-table-column type="selection" width="55" />
           <el-table-column label="数据集名称" width="140" prop="name" />
@@ -223,8 +223,10 @@
 <script lang="ts" setup>
 import { ElMessageBox } from 'element-plus'
 import { checkPermi } from '@/utils/permission'
-import * as DataSetApi from '@/api/report/ajreport/dataset'
-import * as DocumentApi from '@/api/report/ajreport/document'
+import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/dataset'
+import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/dataset'
+import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
+import { designDocument, getDocumentDesign, importDocument } from '@/api/report/ajreport/document'
 import type { UniverIoCapabilities } from '../../excel/components/univerRuntime'
 import { AJ_PERMISSION, AJ_REPORT_TYPE, getReportPagePath } from '../../../utils/constants'
 import {
@@ -299,11 +301,11 @@ const saveTip = computed(() => {
   return '保存'
 })
 
-const dataSetOptions = ref<DataSetApi.AjDataSetSimpleVO[]>([]) // 可选的数据集（仅开启的）
+const dataSetOptions = ref<AjDataSetRespVO[]>([]) // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false)
-const dataSetSelection = ref<DataSetApi.AjDataSetSimpleVO[]>([])
+const dataSetSelection = ref<AjDataSetRespVO[]>([])
 /** 已加入的数据集；unavailable 表示已登记但不在可选列表（已停用或不可选），只保留绑定，不加载字段与参数 */
-type BoundDataSet = DataSetApi.AjDataSetByCodeVO & { unavailable?: boolean }
+type BoundDataSet = AjDataSetCodeRespVO & { unavailable?: boolean }
 const dataSet = ref<BoundDataSet[]>([])
 let savedSetParam: Record<string, any> = {} // 库里保存的查询参数：不可选的数据集保存时原样带回
 
@@ -474,9 +476,9 @@ const design = async () => {
     message.error('缺少报表编码 reportCode')
     return
   }
-  let data: DocumentApi.AjDocumentDesignVO | null
+  let data: AjDocumentDesignRespVO | null
   try {
-    data = await DocumentApi.getDocumentDesign(reportCode)
+    data = await getDocumentDesign(reportCode)
   } catch {
     // 请求失败时宿主已提示；不创建空文档，避免误保存覆盖
     return
@@ -634,7 +636,7 @@ const uploadWord = async (evt: Event) => {
       snapshot = result.snapshot
       warnings = result.warnings
     } else {
-      const result = await DocumentApi.importDocument(AJ_REPORT_TYPE.WORD, file)
+      const result = await importDocument(AJ_REPORT_TYPE.WORD, file)
       snapshot = parseDocSnapshot(result?.content)
       warnings = result?.warnings ?? []
     }
@@ -672,7 +674,7 @@ const uploadWord = async (evt: Event) => {
 /** 加载可选的数据集 */
 const loadDataSetOptions = async () => {
   try {
-    dataSetOptions.value = (await DataSetApi.getSimpleDataSetList()) || []
+    dataSetOptions.value = (await getSimpleDataSetList()) || []
   } catch {
     dataSetOptions.value = []
   }
@@ -691,7 +693,7 @@ const addSelectedDataSets = async () => {
 const fetchDataSet = async (setCode: string) => {
   pendingDataSets.value++
   try {
-    return (await DataSetApi.getDataSetByCode(setCode)) || null
+    return (await getDataSetByCode(setCode)) || null
   } catch {
     return null
   } finally {
@@ -700,7 +702,7 @@ const fetchDataSet = async (setCode: string) => {
 }
 
 /** 加入取到的数据集；已加入的不重复加 */
-const pushDataSet = (data: DataSetApi.AjDataSetByCodeVO) => {
+const pushDataSet = (data: AjDataSetCodeRespVO) => {
   if (dataSet.value.some((item) => item.code === data.code)) return
   dataSet.value.push(data)
 }
@@ -755,7 +757,7 @@ const save = async () => {
       }
     }
     // 版本号不一致（别人已保存，或报表已删除重建）时后端返回冲突提示，不覆盖；需刷新后再改
-    wordVersion = await DocumentApi.designDocument({
+    wordVersion = await designDocument({
       reportId,
       reportCode,
       setCodes: dataSet.value.map((item) => item.code),

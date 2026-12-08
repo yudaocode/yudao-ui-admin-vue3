@@ -108,7 +108,8 @@
   </el-dialog>
 </template>
 <script lang="ts" setup>
-import * as DataSetApi from '@/api/report/ajreport/dataset'
+import type { AjDataSetParam } from '@/api/report/ajreport/dataset'
+import { verifyDataSetParam } from '@/api/report/ajreport/dataset'
 import { checkPermi } from '@/utils/permission'
 import {
   AJ_PARAM_TYPE_OPTIONS,
@@ -119,10 +120,10 @@ import {
 defineOptions({ name: 'ReportAjDataSetParamTable' })
 
 // Monaco 较重，异步加载
-const ScriptEditor = defineAsyncComponent(() => import('./ScriptEditor.vue'))
+const ScriptEditor = defineAsyncComponent(() => import('./script-editor.vue'))
 
 /** 参数行：nameLocked 表示分页参数名不可改，仅前端使用 */
-type ParamRow = DataSetApi.AjDataSetParamVO & { nameLocked?: boolean }
+type ParamRow = AjDataSetParam & { nameLocked?: boolean }
 
 const props = defineProps<{
   setCode?: string // 数据集编码，校验规则时提交给脚本
@@ -181,7 +182,7 @@ const verifyRule = async (row: ParamRow, validationScript: string | undefined) =
   }
   // 同源：整行参数提交，脚本里可以读 data.sampleItem、data.paramName 等
   const { id: _id, nameLocked: _nameLocked, ...param } = row
-  const result = await DataSetApi.verifyDataSetParam({
+  const result = await verifyDataSetParam({
     ...param,
     setCode: props.setCode,
     validationScript

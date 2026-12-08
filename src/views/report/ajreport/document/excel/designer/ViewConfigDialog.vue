@@ -128,7 +128,7 @@
 
 <script lang="ts" setup>
 import { getSimpleDictTypeList, type DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
-import type * as DataSetApi from '@/api/report/ajreport/dataset'
+import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/dataset'
 import type { AjExcelParamConfig, AjExcelViewConfig } from '../components/viewConfig'
 import {
   AJ_EXCEL_PAGE_ORIENTATION,
@@ -142,7 +142,7 @@ const props = withDefaults(
   defineProps<{
     modelValue: boolean
     config: AjExcelViewConfig // 当前查看设置
-    dataSets: DataSetApi.AjDataSetByCodeVO[] // 可编辑参数的数据集（不含不可选的）
+    dataSets: AjDataSetCodeRespVO[] // 可编辑参数的数据集（不含不可选的）
     sheets?: { id: string; name: string; hidden?: boolean }[] // 工作簿里的工作表，展示分页选择用（隐藏的不列出）
   }>(),
   { sheets: () => [] }

@@ -117,9 +117,14 @@
   <DataSourceForm ref="formRef" @success="getList" />
 </template>
 <script lang="ts" setup>
-import * as DataSourceApi from '@/api/report/ajreport/datasource'
+import type { AjDataSourcePageReqVO, AjDataSourceRespVO } from '@/api/report/ajreport/datasource'
+import {
+  deleteDataSource,
+  deleteDataSourceList,
+  getDataSourcePage
+} from '@/api/report/ajreport/datasource'
 import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import DataSourceForm from './DataSourceForm.vue'
+import DataSourceForm from './modules/form.vue'
 
 defineOptions({ name: 'ReportAjDataSource' })
 
@@ -128,8 +133,8 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<DataSourceApi.AjDataSourceVO[]>([]) // 列表的数据
-const queryParams = reactive<DataSourceApi.AjDataSourcePageReqVO>({
+const list = ref<AjDataSourceRespVO[]>([]) // 列表的数据
+const queryParams = reactive<AjDataSourcePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   code: undefined,
@@ -142,7 +147,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DataSourceApi.getDataSourcePage(queryParams)
+    const data = await getDataSourcePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -174,7 +179,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DataSourceApi.deleteDataSource(id)
+    await deleteDataSource(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -183,7 +188,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: DataSourceApi.AjDataSourceVO[]) => {
+const handleRowCheckboxChange = (rows: AjDataSourceRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id!)
 }
 
@@ -192,7 +197,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
-    await DataSourceApi.deleteDataSourceList(checkedIds.value)
+    await deleteDataSourceList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表

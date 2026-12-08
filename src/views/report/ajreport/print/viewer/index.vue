@@ -174,11 +174,12 @@
 </template>
 
 <script lang="ts" setup>
-import * as PrintApi from '@/api/report/ajreport/print'
-import * as ShareAccessApi from '@/api/report/ajreport/share/access'
-import type { AjDataSetByCodeVO } from '@/api/report/ajreport/dataset'
+import type { AjPrintRespVO } from '@/api/report/ajreport/print'
+import { getPrint, getPrintData, getPrintDataSet } from '@/api/report/ajreport/print'
+import { getSharePrint, getSharePrintData } from '@/api/report/ajreport/share/access'
+import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/dataset'
 import { AJ_SHARE_LINK_INVALID_CODE } from '../../utils/constants'
-import PrintPreview from '../components/PrintPreview.vue'
+import { PrintPreview } from '../components'
 import { validatePrintContent, type PrintContent } from '../runtime/templateSafety'
 import { parsePrintSample, summarizePrintSample, type PrintSampleData } from '../runtime/printSample'
 import {
@@ -220,7 +221,7 @@ const message = useMessage()
 
 const shareName = ref(props.fileName) // 分享：模板名称，取到模板后换成服务端返回的
 
-const template = ref<PrintApi.AjPrintVO>()
+const template = ref<AjPrintRespVO>()
 const content = ref<PrintContent>()
 const data = ref<PrintSampleData>()
 const loadError = ref('')
@@ -232,7 +233,7 @@ const renderKey = ref(0)
 const state = ref<{ pageCount: number }>()
 const previewRef = ref<InstanceType<typeof PrintPreview>>()
 const source = ref<(typeof SOURCE)[keyof typeof SOURCE]>(SOURCE.SAMPLE)
-const dataSet = ref<AjDataSetByCodeVO | null>(null) // 模板关联的数据集：字段、查询参数
+const dataSet = ref<AjDataSetCodeRespVO | null>(null) // 模板关联的数据集：字段、查询参数
 const dataSetLoading = ref(false)
 const dataSetParams = ref<{ name: string; value: string; description?: string; required?: boolean }[]>([])
 const dataSetMode = ref<PrintDataSetMode>('single')
@@ -260,7 +261,7 @@ const clearPreview = () => {
 const loadDataSet = async (id: number) => {
   dataSetLoading.value = true
   try {
-    dataSet.value = (await PrintApi.getPrintDataSet(id)) || null
+    dataSet.value = (await getPrintDataSet(id)) || null
     dataSetParams.value = (dataSet.value?.dataSetParams || []).map((param) => ({
       name: param.name,
       value: param.sampleValue ?? '',
@@ -281,7 +282,7 @@ const loadDataSet = async (id: number) => {
 const fetchDataSetData = async () => {
   const setCode = template.value!.setCode!
   const values = Object.fromEntries(dataSetParams.value.map((param) => [param.name, param.value]))
-  const rows = await PrintApi.getPrintData({
+  const rows = await getPrintData({
     id: template.value!.id!,
     version: template.value!.version ?? 0,
     setParam: JSON.stringify({ [setCode]: values })
@@ -297,7 +298,7 @@ const loadTemplate = async () => {
     return
   }
   try {
-    const result = await PrintApi.getPrint(id)
+    const result = await getPrint(id)
     if (!result) {
       loadError.value = '打印模板不存在'
       return
@@ -370,7 +371,7 @@ const loadShare = async () => {
   clearPreview()
   content.value = undefined
   try {
-    const print = await withShareToken((token) => ShareAccessApi.getSharePrint(token))
+    const print = await withShareToken((token) => getSharePrint(token))
     if (!print || !print.content) {
       loadError.value = '打印模板不存在或还没有保存过内容'
       return
@@ -385,7 +386,7 @@ const loadShare = async () => {
     }
     let rows: Record<string, any>[] = []
     if (print.dataSetBound) {
-      rows = await withShareToken((token) => ShareAccessApi.getSharePrintData(token, {}))
+      rows = await withShareToken((token) => getSharePrintData(token, {}))
     }
     const built = buildPrintDataSetData(rows, 'single')
     emptyResult.value = !built

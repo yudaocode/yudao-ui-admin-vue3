@@ -29,8 +29,9 @@
 </template>
 
 <script lang="ts" setup>
-import * as PrintApi from '@/api/report/ajreport/print'
-import { createBlankContent } from './runtime/starterTemplates'
+import type { AjPrintSaveReqVO } from '@/api/report/ajreport/print'
+import { createPrint, getPrint, updatePrint } from '@/api/report/ajreport/print'
+import { createBlankContent } from '../runtime/starterTemplates'
 
 /** 打印模板的新增、编辑（基本信息）；版式与字段绑定在设计器里编辑，数据由调用方提供 */
 defineOptions({ name: 'PrintForm' })
@@ -42,7 +43,7 @@ const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单加载中，提交按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 // 表单数据
-const formData = ref<PrintApi.AjPrintVO>({
+const formData = ref<AjPrintSaveReqVO>({
   id: undefined,
   code: '',
   name: '',
@@ -77,7 +78,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await PrintApi.getPrint(id)
+      formData.value = await getPrint(id)
     } finally {
       formLoading.value = false
     }
@@ -95,12 +96,12 @@ const submitForm = async () => {
   try {
     const data = formData.value
     if (formType.value === 'create') {
-      await PrintApi.createPrint(data)
+      await createPrint(data)
       message.success('新增成功，可在列表点「设计」编辑版式')
     } else {
       // 只提交基本信息：版式内容不回传
       const { id, code, name, remark, version } = data
-      await PrintApi.updatePrint({ id, code, name, remark, version })
+      await updatePrint({ id, code, name, remark, version })
       message.success('修改成功')
     }
     dialogVisible.value = false
