@@ -133,7 +133,7 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { TmToolApi, TmToolVO } from '@/api/mes/tm/tool'
+import * as TmToolApi from '@/api/mes/tm/tool'
 import TmToolTypeSelect from '../type/components/TmToolTypeSelect.vue'
 
 defineOptions({ name: 'TmToolSelectDialog' })
@@ -149,35 +149,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: TmToolVO[]]
+  selected: [rows: TmToolApi.MesTmToolRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<TmToolVO[]>([]) // 工具列表
+const list = ref<TmToolApi.MesTmToolRespVO[]>([]) // 工具列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<TmToolVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<TmToolApi.MesTmToolRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<TmToolVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<TmToolApi.MesTmToolRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: TmToolVO[]) => {
+const handleSelectionChange = (rows: TmToolApi.MesTmToolRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: TmToolVO) => {
+const handleRadioChange = (row: TmToolApi.MesTmToolRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: TmToolVO) => {
+const handleRowClick = (row: TmToolApi.MesTmToolRespVO) => {
   if (props.multiple) {
     return
   }
@@ -186,7 +186,7 @@ const handleRowClick = (row: TmToolVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: TmToolVO) => {
+const handleRowDblClick = (row: TmToolApi.MesTmToolRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

@@ -186,8 +186,8 @@
 <script setup lang="ts">
 import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { DvCheckPlanApi, DvCheckPlanVO } from '@/api/mes/dv/checkplan'
-import CheckPlanForm from './CheckPlanForm.vue'
+import * as DvCheckPlanApi from '@/api/mes/dv/checkplan'
+import CheckPlanForm from './modules/form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { MesDvCheckPlanStatusEnum } from '@/views/mes/utils/constants'
 
@@ -197,7 +197,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<DvCheckPlanVO[]>([]) // 列表的数据
+const list = ref<DvCheckPlanApi.MesDvCheckPlanRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

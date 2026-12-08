@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { CalTeamApi, CalTeamVO } from '@/api/mes/cal/team'
+import * as CalTeamApi from '@/api/mes/cal/team'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import CalTeamSelectDialog from './CalTeamSelectDialog.vue'
 
@@ -66,14 +66,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: CalTeamVO | undefined]
+  change: [item: CalTeamApi.MesCalTeamRespVO | undefined]
 }>()
 
 const dialogRef = ref()
 const hovering = ref(false)
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<CalTeamVO | undefined>()
+const selectedItem = ref<CalTeamApi.MesCalTeamRespVO | undefined>()
 
 /** 输入框显示文本 */
 const displayLabel = computed(() => {
@@ -137,7 +137,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: CalTeamVO[]) => {
+const handleSelected = (rows: CalTeamApi.MesCalTeamRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

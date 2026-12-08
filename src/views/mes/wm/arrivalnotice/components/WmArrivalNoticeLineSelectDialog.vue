@@ -64,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-import { WmArrivalNoticeLineApi, WmArrivalNoticeLineVO } from '@/api/mes/wm/arrivalnotice/line'
+import * as WmArrivalNoticeLineApi from '@/api/mes/wm/arrivalnotice/line'
 
 defineOptions({ name: 'WmArrivalNoticeLineSelectDialog' })
 
@@ -74,32 +74,32 @@ const props = defineProps<{
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: WmArrivalNoticeLineVO[]]
+  selected: [rows: WmArrivalNoticeLineApi.MesWmArrivalNoticeLineRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<WmArrivalNoticeLineVO[]>([]) // 列表
+const list = ref<WmArrivalNoticeLineApi.MesWmArrivalNoticeLineRespVO[]>([]) // 列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<WmArrivalNoticeLineVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<WmArrivalNoticeLineApi.MesWmArrivalNoticeLineRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: WmArrivalNoticeLineVO) => {
+const handleRadioChange = (row: WmArrivalNoticeLineApi.MesWmArrivalNoticeLineRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：点击整行即选中 */
-const handleRowClick = (row: WmArrivalNoticeLineVO) => {
+const handleRowClick = (row: WmArrivalNoticeLineApi.MesWmArrivalNoticeLineRespVO) => {
   selectedRadioId.value = row.id
   currentRadioRow.value = row
 }
 
 /** 双击行：直接确认 */
-const handleRowDblClick = (row: WmArrivalNoticeLineVO) => {
+const handleRowDblClick = (row: WmArrivalNoticeLineApi.MesWmArrivalNoticeLineRespVO) => {
   selectedRadioId.value = row.id
   currentRadioRow.value = row
   confirmSelect()

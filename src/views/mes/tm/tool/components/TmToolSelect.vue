@@ -45,7 +45,7 @@
 </template>
 
 <script setup lang="ts">
-import { TmToolApi, TmToolVO } from '@/api/mes/tm/tool'
+import * as TmToolApi from '@/api/mes/tm/tool'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import TmToolSelectDialog from './TmToolSelectDialog.vue'
 
@@ -71,14 +71,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: TmToolVO | undefined]
+  change: [item: TmToolApi.MesTmToolRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<TmToolVO | undefined>() // 当前选中的工具对象
+const selectedItem = ref<TmToolApi.MesTmToolRespVO | undefined>() // 当前选中的工具对象
 
 /** 输入框显示文本：只展示工具名称，保持简洁 */
 const displayLabel = computed(() => {
@@ -142,7 +142,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: TmToolVO[]) => {
+const handleSelected = (rows: TmToolApi.MesTmToolRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

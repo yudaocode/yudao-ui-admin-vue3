@@ -57,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { DvCheckPlanApi, DvCheckPlanVO } from '@/api/mes/dv/checkplan'
+import * as DvCheckPlanApi from '@/api/mes/dv/checkplan'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import DvCheckPlanSelectDialog from './DvCheckPlanSelectDialog.vue'
 import { DICT_TYPE } from '@/utils/dict'
@@ -86,14 +86,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: DvCheckPlanVO | undefined]
+  change: [item: DvCheckPlanApi.MesDvCheckPlanRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<DvCheckPlanVO | undefined>() // 当前选中的对象
+const selectedItem = ref<DvCheckPlanApi.MesDvCheckPlanRespVO | undefined>() // 当前选中的对象
 
 /** 输入框显示文本：只展示名称，保持简洁 */
 const displayLabel = computed(() => {
@@ -157,7 +157,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: DvCheckPlanVO[]) => {
+const handleSelected = (rows: DvCheckPlanApi.MesDvCheckPlanRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { QcIndicatorResultApi, QcIndicatorResultVO } from '@/api/mes/qc/indicatorresult'
+import * as QcIndicatorResultApi from '@/api/mes/qc/indicatorresult'
 import QcIndicatorResultForm from './QcIndicatorResultForm.vue'
 
 defineOptions({ name: 'QcIndicatorResultList' })
@@ -50,7 +50,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const loading = ref(false) // 列表的加载中
-const list = ref<QcIndicatorResultVO[]>([]) // 列表的数据
+const list = ref<QcIndicatorResultApi.MesQcIndicatorResultRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -69,7 +69,7 @@ const getList = async () => {
   queryParams.qcType = props.qcType
   loading.value = true
   try {
-    const data = await QcIndicatorResultApi.getResultPage(queryParams)
+    const data = await QcIndicatorResultApi.getIndicatorResultPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -83,15 +83,15 @@ const handleAdd = () => {
 }
 
 /** 修改操作 */
-const handleUpdate = (row: QcIndicatorResultVO) => {
+const handleUpdate = (row: QcIndicatorResultApi.MesQcIndicatorResultRespVO) => {
   formRef.value.open('update', row.id)
 }
 
 /** 删除操作 */
-const handleDelete = async (row: QcIndicatorResultVO) => {
+const handleDelete = async (row: QcIndicatorResultApi.MesQcIndicatorResultRespVO) => {
   try {
     await message.delConfirm()
-    await QcIndicatorResultApi.deleteResult(row.id)
+    await QcIndicatorResultApi.deleteIndicatorResult(row.id)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}

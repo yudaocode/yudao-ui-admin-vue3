@@ -1,47 +1,63 @@
 import request from '@/config/axios'
 
-// MES 销售退货单行 VO
-export interface WmReturnSalesLineVO {
-  id?: number
-  returnId: number
-  itemId: number
-  itemCode?: string
-  itemName?: string
-  specification?: string
-  unitMeasureName?: string
-  quantity: number
-  batchId: number
-  batchCode: string
-  qcFlag: boolean
-  rqcId: number
-  qualityStatus?: number
-  remark?: string
+/** MES 销售退货单行分页 Request VO */
+export interface MesWmReturnSalesLinePageReqVO extends PageParam {
+  returnId?: number // 退货单ID
+  itemId?: number // 物料ID
 }
 
-// MES 销售退货单行 API
-export const WmReturnSalesLineApi = {
-  // 查询销售退货单行分页
-  getReturnSalesLinePage: async (params: any) => {
-    return await request.get({ url: '/mes/wm/return-sales-line/page', params })
-  },
+/** MES 销售退货单行新增/修改 Request VO */
+export interface MesWmReturnSalesLineSaveReqVO {
+  id?: number // 行ID
+  returnId: number // 退货单ID
+  itemId: number // 物料ID
+  quantity: number // 退货数量
+  batchId?: number // 批次ID
+  batchCode?: string // 批次号
+  rqcCheckFlag?: boolean // 是否需要质检
+  remark?: string // 备注
+}
 
-  // 查询销售退货单行详情
-  getReturnSalesLine: async (id: number) => {
-    return await request.get({ url: '/mes/wm/return-sales-line/get?id=' + id })
-  },
+/** MES 销售退货单行 Response VO */
+export interface MesWmReturnSalesLineRespVO {
+  id: number // 行ID
+  returnId: number // 退货单ID
+  itemId: number // 物料ID
+  itemCode?: string // 物料编码
+  itemName?: string // 物料名称
+  itemSpecification?: string // 物料规格
+  itemUnit?: string // 计量单位
+  quantity: number // 退货数量
+  batchId?: number // 批次ID
+  rqcId?: number // 退货检验单 ID
+  rqcCheckFlag?: boolean // 是否需要质检
+  batchCode?: string // 批次号
+  qualityStatus?: number // 质量状态
+  remark?: string // 备注
+  createTime: Date // 创建时间
+}
 
-  // 新增销售退货单行
-  createReturnSalesLine: async (data: WmReturnSalesLineVO) => {
-    return await request.post({ url: '/mes/wm/return-sales-line/create', data })
-  },
+/** 查询销售退货单行分页 */
+export const getReturnSalesLinePage = async (params: MesWmReturnSalesLinePageReqVO) => {
+  return await request.get<PageResult<MesWmReturnSalesLineRespVO[]>>({ url: '/mes/wm/return-sales-line/page', params })
+}
 
-  // 修改销售退货单行
-  updateReturnSalesLine: async (data: WmReturnSalesLineVO) => {
-    return await request.put({ url: '/mes/wm/return-sales-line/update', data })
-  },
+/** 查询销售退货单行详情 */
+export const getReturnSalesLine = async (id: number) => {
+  return await request.get<MesWmReturnSalesLineRespVO>({ url: '/mes/wm/return-sales-line/get?id=' + id })
+}
 
-  // 删除销售退货单行
-  deleteReturnSalesLine: async (id: number) => {
-    return await request.delete({ url: '/mes/wm/return-sales-line/delete?id=' + id })
-  }
+/** 新增销售退货单行 */
+export const createReturnSalesLine = async (data: MesWmReturnSalesLineSaveReqVO) => {
+  return await request.post<number>({ url: '/mes/wm/return-sales-line/create', data })
+}
+
+/** 修改销售退货单行 */
+export const updateReturnSalesLine = async (data: MesWmReturnSalesLineSaveReqVO) => {
+  return await request.put<boolean>({ url: '/mes/wm/return-sales-line/update', data })
+}
+
+/** 删除销售退货单行 */
+export const deleteReturnSalesLine = async (id: number) => {
+  return await request.delete<boolean>({ url: '/mes/wm/return-sales-line/delete?id=' + id })
 }

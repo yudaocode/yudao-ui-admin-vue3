@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { WmArrivalNoticeLineApi, WmArrivalNoticeLineVO } from '@/api/mes/wm/arrivalnotice/line'
+import * as WmArrivalNoticeLineApi from '@/api/mes/wm/arrivalnotice/line'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import WmArrivalNoticeLineSelectDialog from './WmArrivalNoticeLineSelectDialog.vue'
 
@@ -76,14 +76,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: WmArrivalNoticeLineVO | undefined]
+  change: [item: WmArrivalNoticeLineApi.MesWmArrivalNoticeLineRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<WmArrivalNoticeLineVO | undefined>() // 当前选中的行对象
+const selectedItem = ref<WmArrivalNoticeLineApi.MesWmArrivalNoticeLineRespVO | undefined>() // 当前选中的行对象
 
 /** 输入框显示文本：展示物料编码 - 物料名称 */
 const displayLabel = computed(() => {
@@ -164,7 +164,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: WmArrivalNoticeLineVO[]) => {
+const handleSelected = (rows: WmArrivalNoticeLineApi.MesWmArrivalNoticeLineRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

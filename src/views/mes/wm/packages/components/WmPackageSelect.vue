@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { WmPackageApi, WmPackageVO } from '@/api/mes/wm/packages'
+import * as WmPackageApi from '@/api/mes/wm/packages'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import WmPackageSelectDialog from './WmPackageSelectDialog.vue'
 
@@ -79,14 +79,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: WmPackageVO | undefined]
+  change: [item: WmPackageApi.MesWmPackageRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<WmPackageVO | undefined>() // 当前选中的装箱单对象
+const selectedItem = ref<WmPackageApi.MesWmPackageRespVO | undefined>() // 当前选中的装箱单对象
 
 /** 输入框显示文本：展示装箱单编号 */
 const displayLabel = computed(() => {
@@ -150,7 +150,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: WmPackageVO[]) => {
+const handleSelected = (rows: WmPackageApi.MesWmPackageRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { DvSubjectApi, DvSubjectVO } from '@/api/mes/dv/subject'
+import * as DvSubjectApi from '@/api/mes/dv/subject'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import DvSubjectSelectDialog from './DvSubjectSelectDialog.vue'
 
@@ -77,14 +77,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: DvSubjectVO | undefined]
+  change: [item: DvSubjectApi.MesDvSubjectRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<DvSubjectVO | undefined>() // 当前选中的项目对象
+const selectedItem = ref<DvSubjectApi.MesDvSubjectRespVO | undefined>() // 当前选中的项目对象
 
 /** 输入框显示文本：只展示项目名称，保持简洁 */
 const displayLabel = computed(() => {
@@ -148,7 +148,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: DvSubjectVO[]) => {
+const handleSelected = (rows: DvSubjectApi.MesDvSubjectRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

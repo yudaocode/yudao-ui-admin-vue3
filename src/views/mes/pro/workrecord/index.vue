@@ -105,10 +105,10 @@
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { ProWorkRecordApi, type ProWorkRecordLogVO } from '@/api/mes/pro/workrecord'
+import * as ProWorkRecordApi from '@/api/mes/pro/workrecord'
 import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import WorkRecordStatusBar from './WorkRecordStatusBar.vue'
+import WorkRecordStatusBar from './modules/status-bar.vue'
 
 defineOptions({ name: 'MesProWorkRecordLog' })
 
@@ -116,7 +116,7 @@ const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ProWorkRecordLogVO[]>([]) // 列表的数据
+const list = ref<ProWorkRecordApi.MesProWorkRecordLogRespVO[]>([]) // 列表的数据
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({
   pageNo: 1,

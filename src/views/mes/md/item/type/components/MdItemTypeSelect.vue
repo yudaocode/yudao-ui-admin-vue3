@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { MdItemTypeApi, MdItemTypeVO } from '@/api/mes/md/item/type'
+import * as MdItemTypeApi from '@/api/mes/md/item/type'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'MdItemTypeSelect', inheritAttrs: false })
@@ -44,12 +44,12 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: MdItemTypeVO | undefined]
+  change: [item: MdItemTypeApi.MesMdItemTypeRespVO | undefined]
 }>()
 
-const allList = ref<MdItemTypeVO[]>([])
+const allList = ref<MdItemTypeApi.MesMdItemTypeRespVO[]>([])
 const treeData = ref<any[]>([])
-const selectedItem = ref<MdItemTypeVO | undefined>() // 当前选中的分类对象（用于 tooltip 展示）
+const selectedItem = ref<MdItemTypeApi.MesMdItemTypeRespVO | undefined>() // 当前选中的分类对象（用于 tooltip 展示）
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -87,7 +87,7 @@ watch(
 )
 
 onMounted(async () => {
-  allList.value = await MdItemTypeApi.getItemTypeSimpleList()
+  allList.value = await MdItemTypeApi.getSimpleItemTypeList()
   treeData.value = markParentsDisabled(handleTree(allList.value))
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {

@@ -100,7 +100,7 @@
 
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { QcDefectRecordApi, QcDefectRecordVO } from '@/api/mes/qc/defectrecord'
+import * as QcDefectRecordApi from '@/api/mes/qc/defectrecord'
 
 /** 缺陷记录内联编辑弹窗（通用组件，供 IQC/IPQC/OQC/RQC 各模块复用） */
 defineOptions({ name: 'DefectRecordInlineList' })
@@ -155,7 +155,7 @@ const getList = async () => {
   loading.value = true
   try {
     const data = await QcDefectRecordApi.getDefectRecordPage(queryParams)
-    list.value = data.list.map((item: QcDefectRecordVO) => ({ ...item, editing: false }))
+    list.value = data.list.map((item: QcDefectRecordApi.MesQcDefectRecordRespVO) => ({ ...item, editing: false }))
     total.value = data.total
   } finally {
     loading.value = false

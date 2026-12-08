@@ -200,9 +200,9 @@
 import { dateFormatter } from '@/utils/formatTime'
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
-import { DvRepairApi } from '@/api/mes/dv/repair'
+import * as DvRepairApi from '@/api/mes/dv/repair'
 import DvMachinerySelect from '@/views/mes/dv/machinery/components/DvMachinerySelect.vue'
-import RepairForm from './RepairForm.vue'
+import RepairForm from './modules/form.vue'
 import { MesDvRepairStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesDvRepair' })
@@ -211,7 +211,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref([]) // 列表的数据
+const list = ref<DvRepairApi.MesDvRepairRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({

@@ -107,8 +107,8 @@
 </template>
 
 <script setup lang="ts">
-import { MdWorkshopApi, MdWorkshopVO } from '@/api/mes/md/workstation/workshop'
-import WorkshopForm from './WorkshopForm.vue'
+import * as MdWorkshopApi from '@/api/mes/md/workstation/workshop'
+import WorkshopForm from './modules/form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'MesMdWorkshop' })
@@ -117,7 +117,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<MdWorkshopVO[]>([]) // 列表的数据
+const list = ref<MdWorkshopApi.MesMdWorkshopRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

@@ -126,7 +126,7 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import { MdClientApi, MdClientVO } from '@/api/mes/md/client'
+import * as MdClientApi from '@/api/mes/md/client'
 
 defineOptions({ name: 'MdClientSelectDialog' })
 
@@ -141,35 +141,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: MdClientVO[]]
+  selected: [rows: MdClientApi.MesMdClientRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<MdClientVO[]>([]) // 客户列表
+const list = ref<MdClientApi.MesMdClientRespVO[]>([]) // 客户列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<MdClientVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<MdClientApi.MesMdClientRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<MdClientVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<MdClientApi.MesMdClientRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: MdClientVO[]) => {
+const handleSelectionChange = (rows: MdClientApi.MesMdClientRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: MdClientVO) => {
+const handleRadioChange = (row: MdClientApi.MesMdClientRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: MdClientVO) => {
+const handleRowClick = (row: MdClientApi.MesMdClientRespVO) => {
   if (props.multiple) {
     return
   }
@@ -178,7 +178,7 @@ const handleRowClick = (row: MdClientVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: MdClientVO) => {
+const handleRowDblClick = (row: MdClientApi.MesMdClientRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

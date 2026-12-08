@@ -36,23 +36,23 @@
 </template>
 
 <script setup lang="ts">
-import { TmToolTypeApi, TmToolTypeVO } from '@/api/mes/tm/tool/type'
+import * as TmToolTypeApi from '@/api/mes/tm/tool/type'
 import { Search as iconSearch } from '@element-plus/icons-vue'
 
 defineOptions({ name: 'TmToolTypeList' })
 
 const emit = defineEmits<{
-  nodeClick: [data: TmToolTypeVO | undefined]
+  nodeClick: [data: TmToolTypeApi.MesTmToolTypeRespVO | undefined]
 }>()
 
 const treeRef = ref() // 树组件 Ref
 const filterText = ref('') // 搜索关键字
-const listData = ref<TmToolTypeVO[]>([]) // 列表数据（扁平，每项是独立根节点）
+const listData = ref<TmToolTypeApi.MesTmToolTypeRespVO[]>([]) // 列表数据（扁平，每项是独立根节点）
 const treeProps = { children: 'children', label: 'name' } // 属性映射
 let currentNodeId: number | undefined // 当前选中节点 ID（用于 toggle 判断）
 
 /** 过滤节点（按名称匹配） */
-const filterNode = (value: string, data: TmToolTypeVO) => {
+const filterNode = (value: string, data: TmToolTypeApi.MesTmToolTypeRespVO) => {
   if (!value) {
     return true
   }
@@ -65,7 +65,7 @@ watch(filterText, (val) => {
 })
 
 /** 点击节点：支持 toggle（再次点击同一节点取消选中） */
-const handleNodeClick = (data: TmToolTypeVO) => {
+const handleNodeClick = (data: TmToolTypeApi.MesTmToolTypeRespVO) => {
   if (currentNodeId === data.id) {
     // 再次点击同一节点：取消选中
     treeRef.value?.setCurrentKey(undefined)
@@ -81,7 +81,7 @@ const handleNodeClick = (data: TmToolTypeVO) => {
 /** 加载类型列表数据 */
 const loadList = async () => {
   // 扁平列表直接赋值（el-tree 每条记录作为独立根节点展示）
-  listData.value = await TmToolTypeApi.getToolTypeSimpleList()
+  listData.value = await TmToolTypeApi.getSimpleToolTypeList()
 }
 
 onMounted(() => {

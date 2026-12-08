@@ -61,36 +61,36 @@
 
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
-import { MdProductBomApi, MdProductBomVO } from '@/api/mes/md/item/productBom'
+import * as MdProductBomApi from '@/api/mes/md/item/productBom'
 
 defineOptions({ name: 'MdProductBomSelectDialog' })
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [row: MdProductBomVO]
+  selected: [row: MdProductBomApi.MesMdProductBomRespVO]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<MdProductBomVO[]>([]) // BOM 子物料列表
+const list = ref<MdProductBomApi.MesMdProductBomRespVO[]>([]) // BOM 子物料列表
 
 // ==================== 选中状态 ====================
 const selectedRadioId = ref<number>() // 选中的 bomItemId
-const currentRow = ref<MdProductBomVO>() // 选中的行对象
+const currentRow = ref<MdProductBomApi.MesMdProductBomRespVO>() // 选中的行对象
 
 /** 单选 radio 变化 */
-const handleRadioChange = (row: MdProductBomVO) => {
+const handleRadioChange = (row: MdProductBomApi.MesMdProductBomRespVO) => {
   currentRow.value = row
 }
 
 /** 单击行：点击整行即选中 */
-const handleRowClick = (row: MdProductBomVO) => {
+const handleRowClick = (row: MdProductBomApi.MesMdProductBomRespVO) => {
   selectedRadioId.value = row.bomItemId
   currentRow.value = row
 }
 
 /** 双击行：直接确认 */
-const handleRowDblClick = (row: MdProductBomVO) => {
+const handleRowDblClick = (row: MdProductBomApi.MesMdProductBomRespVO) => {
   selectedRadioId.value = row.bomItemId
   currentRow.value = row
   confirmSelect()

@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { MdVendorApi, MdVendorVO } from '@/api/mes/md/vendor'
+import * as MdVendorApi from '@/api/mes/md/vendor'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import MdVendorSelectDialog from './MdVendorSelectDialog.vue'
 
@@ -70,14 +70,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: MdVendorVO | undefined]
+  change: [item: MdVendorApi.MesMdVendorRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<MdVendorVO | undefined>() // 当前选中的供应商对象
+const selectedItem = ref<MdVendorApi.MesMdVendorRespVO | undefined>() // 当前选中的供应商对象
 
 /** 输入框显示文本：只展示供应商名称，保持简洁 */
 const displayLabel = computed(() => {
@@ -141,7 +141,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: MdVendorVO[]) => {
+const handleSelected = (rows: MdVendorApi.MesMdVendorRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

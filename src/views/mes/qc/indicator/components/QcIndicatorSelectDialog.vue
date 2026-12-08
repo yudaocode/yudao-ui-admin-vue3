@@ -106,7 +106,7 @@
 
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { QcIndicatorApi, QcIndicatorVO } from '@/api/mes/qc/indicator'
+import * as QcIndicatorApi from '@/api/mes/qc/indicator'
 
 defineOptions({ name: 'QcIndicatorSelectDialog' })
 
@@ -121,35 +121,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: QcIndicatorVO[]]
+  selected: [rows: QcIndicatorApi.MesQcIndicatorRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<QcIndicatorVO[]>([]) // 指标列表
+const list = ref<QcIndicatorApi.MesQcIndicatorRespVO[]>([]) // 指标列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<QcIndicatorVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<QcIndicatorApi.MesQcIndicatorRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<QcIndicatorVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<QcIndicatorApi.MesQcIndicatorRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: QcIndicatorVO[]) => {
+const handleSelectionChange = (rows: QcIndicatorApi.MesQcIndicatorRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: QcIndicatorVO) => {
+const handleRadioChange = (row: QcIndicatorApi.MesQcIndicatorRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: QcIndicatorVO) => {
+const handleRowClick = (row: QcIndicatorApi.MesQcIndicatorRespVO) => {
   if (props.multiple) {
     return
   }
@@ -158,7 +158,7 @@ const handleRowClick = (row: QcIndicatorVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: QcIndicatorVO) => {
+const handleRowDblClick = (row: QcIndicatorApi.MesQcIndicatorRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

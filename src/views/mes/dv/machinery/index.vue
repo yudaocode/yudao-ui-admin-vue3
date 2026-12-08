@@ -181,11 +181,11 @@
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { DvMachineryApi, DvMachineryVO } from '@/api/mes/dv/machinery'
-import { MdWorkshopApi, MdWorkshopVO } from '@/api/mes/md/workstation/workshop'
-import MachineryForm from './MachineryForm.vue'
+import * as DvMachineryApi from '@/api/mes/dv/machinery'
+import * as MdWorkshopApi from '@/api/mes/md/workstation/workshop'
+import MachineryForm from './modules/form.vue'
 import MachineryTypeTree from './type/components/MachineryTypeTree.vue'
-import MachineryImportForm from './MachineryImportForm.vue'
+import MachineryImportForm from './modules/import-form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
@@ -196,7 +196,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<DvMachineryVO[]>([]) // 列表的数据
+const list = ref<DvMachineryApi.MesDvMachineryRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -209,7 +209,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
-const workshopList = ref<MdWorkshopVO[]>([]) // 车间列表
+const workshopList = ref<MdWorkshopApi.MesMdWorkshopRespVO[]>([]) // 车间列表
 
 /** 查询列表 */
 const getList = async () => {
@@ -263,7 +263,7 @@ const handleDelete = async (id: number) => {
 
 /** 查看设备条码 */
 const barcodeDetailRef = ref()
-const handleBarcode = async (row: DvMachineryVO) => {
+const handleBarcode = async (row: DvMachineryApi.MesDvMachineryRespVO) => {
   await barcodeDetailRef.value.openByBusiness(
     row.id,
     BarcodeBizTypeEnum.MACHINERY,
@@ -297,6 +297,6 @@ const handleImport = () => {
 onMounted(async () => {
   await getList()
   // 加载车间列表
-  workshopList.value = await MdWorkshopApi.getWorkshopSimpleList()
+  workshopList.value = await MdWorkshopApi.getSimpleWorkshopList()
 })
 </script>

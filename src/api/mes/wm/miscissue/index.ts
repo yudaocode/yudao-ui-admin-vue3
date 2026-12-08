@@ -1,69 +1,90 @@
 import request from '@/config/axios'
 
-// MES 杂项出库单 VO
-export interface WmMiscIssueVO {
-  id: number
-  code: string
-  name: string
-  type: number
-  sourceDocType: string
-  sourceDocId: number
-  sourceDocCode: string
-  issueDate: string
-  status: number
-  remark: string
-  createTime: string
+/** MES 杂项出库单分页 Request VO */
+export interface MesWmMiscIssuePageReqVO extends PageParam {
+  code?: string // 出库单编号
+  name?: string // 出库单名称
+  type?: number // 杂项类型
+  sourceDocCode?: string // 来源单据编号
+  sourceDocType?: string // 来源单据类型
+  status?: number // 状态
+  issueDate?: string[] // 出库日期范围
 }
 
-// MES 杂项出库单 API
-export const WmMiscIssueApi = {
-  // 查询杂项出库单分页
-  getMiscIssuePage: async (params: any) => {
-    return await request.get({ url: '/mes/wm/misc-issue/page', params })
-  },
+/** MES 杂项出库单新增/修改 Request VO */
+export interface MesWmMiscIssueSaveReqVO {
+  id?: number // 编号
+  code: string // 出库单编号
+  name: string // 出库单名称
+  type: number // 杂项类型
+  sourceDocType?: string // 来源单据类型
+  sourceDocId?: number // 来源单据ID
+  sourceDocCode?: string // 来源单据编号
+  issueDate: string // 出库日期
+  remark?: string // 备注
+}
 
-  // 查询杂项出库单详情
-  getMiscIssue: async (id: number) => {
-    return await request.get({ url: '/mes/wm/misc-issue/get?id=' + id })
-  },
+/** MES 杂项出库单 Response VO */
+export interface MesWmMiscIssueRespVO {
+  id: number // 编号
+  code: string // 出库单编号
+  name: string // 出库单名称
+  type: number // 杂项类型
+  sourceDocType?: string // 来源单据类型
+  sourceDocId?: number // 来源单据ID
+  sourceDocCode?: string // 来源单据编号
+  issueDate: string // 出库日期
+  status: number // 状态
+  remark?: string // 备注
+  createTime: string // 创建时间
+}
 
-  // 新增杂项出库单
-  createMiscIssue: async (data: WmMiscIssueVO) => {
-    return await request.post({ url: '/mes/wm/misc-issue/create', data })
-  },
+/** 查询杂项出库单分页 */
+export const getMiscIssuePage = async (params: MesWmMiscIssuePageReqVO) => {
+  return await request.get<PageResult<MesWmMiscIssueRespVO[]>>({ url: '/mes/wm/misc-issue/page', params })
+}
 
-  // 修改杂项出库单
-  updateMiscIssue: async (data: WmMiscIssueVO) => {
-    return await request.put({ url: '/mes/wm/misc-issue/update', data })
-  },
+/** 查询杂项出库单详情 */
+export const getMiscIssue = async (id: number) => {
+  return await request.get<MesWmMiscIssueRespVO>({ url: '/mes/wm/misc-issue/get?id=' + id })
+}
 
-  // 删除杂项出库单
-  deleteMiscIssue: async (id: number) => {
-    return await request.delete({ url: '/mes/wm/misc-issue/delete?id=' + id })
-  },
+/** 新增杂项出库单 */
+export const createMiscIssue = async (data: MesWmMiscIssueSaveReqVO) => {
+  return await request.post<number>({ url: '/mes/wm/misc-issue/create', data })
+}
 
-  // 提交杂项出库单
-  submitMiscIssue: async (id: number) => {
-    return await request.put({ url: '/mes/wm/misc-issue/submit?id=' + id })
-  },
+/** 修改杂项出库单 */
+export const updateMiscIssue = async (data: MesWmMiscIssueSaveReqVO) => {
+  return await request.put<boolean>({ url: '/mes/wm/misc-issue/update', data })
+}
 
-  // 执行出库
-  finishMiscIssue: async (id: number) => {
-    return await request.put({ url: '/mes/wm/misc-issue/finish?id=' + id })
-  },
+/** 删除杂项出库单 */
+export const deleteMiscIssue = async (id: number) => {
+  return await request.delete<boolean>({ url: '/mes/wm/misc-issue/delete?id=' + id })
+}
 
-  // 取消杂项出库单
-  cancelMiscIssue: async (id: number) => {
-    return await request.put({ url: '/mes/wm/misc-issue/cancel?id=' + id })
-  },
+/** 提交杂项出库单 */
+export const submitMiscIssue = async (id: number) => {
+  return await request.put<boolean>({ url: '/mes/wm/misc-issue/submit?id=' + id })
+}
 
-  // 导出杂项出库单 Excel
-  exportMiscIssue: async (params: any) => {
-    return await request.download({ url: '/mes/wm/misc-issue/export-excel', params })
-  },
+/** 执行出库 */
+export const finishMiscIssue = async (id: number) => {
+  return await request.put<boolean>({ url: '/mes/wm/misc-issue/finish?id=' + id })
+}
 
-  // 校验杂项出库单数量
-  checkMiscIssueQuantity: async (id: number) => {
-    return await request.get({ url: '/mes/wm/misc-issue/check-quantity?id=' + id })
-  }
+/** 取消杂项出库单 */
+export const cancelMiscIssue = async (id: number) => {
+  return await request.put<boolean>({ url: '/mes/wm/misc-issue/cancel?id=' + id })
+}
+
+/** 导出杂项出库单 Excel */
+export const exportMiscIssue = async (params: MesWmMiscIssuePageReqVO) => {
+  return await request.download({ url: '/mes/wm/misc-issue/export-excel', params })
+}
+
+/** 校验杂项出库单数量 */
+export const checkMiscIssueQuantity = async (id: number) => {
+  return await request.get({ url: '/mes/wm/misc-issue/check-quantity?id=' + id })
 }

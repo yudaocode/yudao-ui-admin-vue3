@@ -1,44 +1,58 @@
 import request from '@/config/axios'
 
-// MES 供应商退货单行 VO
-export interface WmReturnVendorLineVO {
-  id?: number
-  returnId: number
-  itemId: number
-  itemCode?: string
-  itemName?: string
-  specification?: string
-  unitMeasureName?: string
-  quantity: number
-  batchId?: number
-  batchCode?: string
-  remark?: string
+/** MES 供应商退货单行分页 Request VO */
+export interface MesWmReturnVendorLinePageReqVO extends PageParam {
+  returnId?: number // 退货单编号
 }
 
-// MES 供应商退货单行 API
-export const WmReturnVendorLineApi = {
-  // 查询供应商退货单行分页
-  getReturnVendorLinePage: async (params: any) => {
-    return await request.get({ url: '/mes/wm/return-vendor-line/page', params })
-  },
+/** MES 供应商退货单行 Save Request VO */
+export interface MesWmReturnVendorLineSaveReqVO {
+  id?: number // 行ID
+  returnId: number // 退货单ID
+  itemId: number // 物料ID
+  quantity: number // 退货数量
+  batchId?: number // 批次ID
+  batchCode?: string // 批次号
+  remark?: string // 备注
+}
 
-  // 查询供应商退货单行详情
-  getReturnVendorLine: async (id: number) => {
-    return await request.get({ url: '/mes/wm/return-vendor-line/get?id=' + id })
-  },
+/** MES 供应商退货单行 Response VO */
+export interface MesWmReturnVendorLineRespVO {
+  id: number // 行ID
+  returnId?: number // 退货单ID
+  itemId?: number // 物料ID
+  itemCode?: string // 物料编码
+  itemName?: string // 物料名称
+  specification?: string // 规格型号
+  unitMeasureName?: string // 计量单位名称
+  quantity?: number // 退货数量
+  batchId?: number // 批次ID
+  batchCode?: string // 批次号
+  remark?: string // 备注
+  createTime?: Date // 创建时间
+}
 
-  // 新增供应商退货单行
-  createReturnVendorLine: async (data: WmReturnVendorLineVO) => {
-    return await request.post({ url: '/mes/wm/return-vendor-line/create', data })
-  },
+/** 查询供应商退货单行分页 */
+export const getReturnVendorLinePage = async (params: MesWmReturnVendorLinePageReqVO) => {
+  return await request.get<PageResult<MesWmReturnVendorLineRespVO[]>>({ url: '/mes/wm/return-vendor-line/page', params })
+}
 
-  // 修改供应商退货单行
-  updateReturnVendorLine: async (data: WmReturnVendorLineVO) => {
-    return await request.put({ url: '/mes/wm/return-vendor-line/update', data })
-  },
+/** 查询供应商退货单行详情 */
+export const getReturnVendorLine = async (id: number) => {
+  return await request.get<MesWmReturnVendorLineRespVO>({ url: '/mes/wm/return-vendor-line/get?id=' + id })
+}
 
-  // 删除供应商退货单行
-  deleteReturnVendorLine: async (id: number) => {
-    return await request.delete({ url: '/mes/wm/return-vendor-line/delete?id=' + id })
-  }
+/** 新增供应商退货单行 */
+export const createReturnVendorLine = async (data: MesWmReturnVendorLineSaveReqVO) => {
+  return await request.post<number>({ url: '/mes/wm/return-vendor-line/create', data })
+}
+
+/** 修改供应商退货单行 */
+export const updateReturnVendorLine = async (data: MesWmReturnVendorLineSaveReqVO) => {
+  return await request.put<boolean>({ url: '/mes/wm/return-vendor-line/update', data })
+}
+
+/** 删除供应商退货单行 */
+export const deleteReturnVendorLine = async (id: number) => {
+  return await request.delete<boolean>({ url: '/mes/wm/return-vendor-line/delete?id=' + id })
 }

@@ -1,54 +1,65 @@
 import request from '@/config/axios'
 
-// MES 采购入库明细 VO
-export interface WmItemReceiptDetailVO {
-  id: number
-  lineId: number
-  receiptId: number
-  itemId: number
-  itemCode: string
-  itemName: string
-  specification: string
-  unitMeasureName: string
-  quantity: number
-  batchId: number
-  warehouseId: number
-  warehouseName: string
-  locationId: number
-  locationName: string
-  areaId: number
-  areaName: string
-  remark: string
-  createTime: string
+/** MES 采购入库明细新增/修改 Request VO */
+export interface MesWmItemReceiptDetailSaveReqVO {
+  id?: number // 编号
+  lineId: number // 入库单行编号
+  receiptId: number // 入库单编号
+  itemId: number // 物料编号
+  quantity: number // 上架数量
+  batchId?: number // 批次编号
+  warehouseId?: number // 仓库编号
+  locationId?: number // 库区编号
+  areaId?: number // 库位编号
+  remark?: string // 备注
 }
 
-// MES 采购入库明细 API
-export const WmItemReceiptDetailApi = {
-  // 查询采购入库明细列表（按行编号）
-  getItemReceiptDetailListByLineId: async (lineId: number) => {
-    return await request.get({
-      url: '/mes/wm/item-receipt-detail/list-by-line',
-      params: { lineId }
-    })
-  },
+/** MES 采购入库明细 Response VO */
+export interface MesWmItemReceiptDetailRespVO {
+  id: number // 编号
+  lineId: number // 入库单行编号
+  receiptId: number // 入库单编号
+  itemId: number // 物料编号
+  itemCode?: string // 物料编码
+  itemName?: string // 物料名称
+  specification?: string // 规格型号
+  unitMeasureName?: string // 计量单位名称
+  quantity?: number // 上架数量
+  batchId?: number // 批次编号
+  warehouseId?: number // 仓库编号
+  warehouseName?: string // 仓库名称
+  locationId?: number // 库区编号
+  locationName?: string // 库区名称
+  areaId?: number // 库位编号
+  areaName?: string // 库位名称
+  remark?: string // 备注
+  createTime: string // 创建时间
+}
 
-  // 查询采购入库明细详情
-  getItemReceiptDetail: async (id: number) => {
-    return await request.get({ url: '/mes/wm/item-receipt-detail/get?id=' + id })
-  },
+/** 查询采购入库明细列表（按行编号） */
+export const getItemReceiptDetailListByLineId = async (lineId: number) => {
+  return await request.get<MesWmItemReceiptDetailRespVO[]>({
+    url: '/mes/wm/item-receipt-detail/list-by-line',
+    params: { lineId }
+  })
+}
 
-  // 新增采购入库明细
-  createItemReceiptDetail: async (data: WmItemReceiptDetailVO) => {
-    return await request.post({ url: '/mes/wm/item-receipt-detail/create', data })
-  },
+/** 查询采购入库明细详情 */
+export const getItemReceiptDetail = async (id: number) => {
+  return await request.get<MesWmItemReceiptDetailRespVO>({ url: '/mes/wm/item-receipt-detail/get?id=' + id })
+}
 
-  // 修改采购入库明细
-  updateItemReceiptDetail: async (data: WmItemReceiptDetailVO) => {
-    return await request.put({ url: '/mes/wm/item-receipt-detail/update', data })
-  },
+/** 新增采购入库明细 */
+export const createItemReceiptDetail = async (data: MesWmItemReceiptDetailSaveReqVO) => {
+  return await request.post<number>({ url: '/mes/wm/item-receipt-detail/create', data })
+}
 
-  // 删除采购入库明细
-  deleteItemReceiptDetail: async (id: number) => {
-    return await request.delete({ url: '/mes/wm/item-receipt-detail/delete?id=' + id })
-  }
+/** 修改采购入库明细 */
+export const updateItemReceiptDetail = async (data: MesWmItemReceiptDetailSaveReqVO) => {
+  return await request.put<boolean>({ url: '/mes/wm/item-receipt-detail/update', data })
+}
+
+/** 删除采购入库明细 */
+export const deleteItemReceiptDetail = async (id: number) => {
+  return await request.delete<boolean>({ url: '/mes/wm/item-receipt-detail/delete?id=' + id })
 }

@@ -144,8 +144,8 @@
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { QcTemplateApi, QcTemplateVO } from '@/api/mes/qc/template'
-import TemplateForm from './TemplateForm.vue'
+import * as QcTemplateApi from '@/api/mes/qc/template'
+import TemplateForm from './modules/form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'MesQcTemplate' })
@@ -154,7 +154,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<QcTemplateVO[]>([]) // 列表的数据
+const list = ref<QcTemplateApi.MesQcTemplateRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

@@ -146,8 +146,8 @@
 import { dateFormatter } from '@/utils/formatTime'
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
-import { DvCheckRecordApi } from '@/api/mes/dv/checkrecord'
-import CheckRecordForm from './CheckRecordForm.vue'
+import * as DvCheckRecordApi from '@/api/mes/dv/checkrecord'
+import CheckRecordForm from './modules/form.vue'
 import DvMachinerySelect from '@/views/mes/dv/machinery/components/DvMachinerySelect.vue'
 import DvCheckPlanSelect from '@/views/mes/dv/checkplan/components/DvCheckPlanSelect.vue'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
@@ -159,7 +159,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref([]) // 列表的数据
+const list = ref<DvCheckRecordApi.MesDvCheckRecordRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({

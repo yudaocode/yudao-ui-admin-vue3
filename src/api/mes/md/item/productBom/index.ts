@@ -1,51 +1,63 @@
 import request from '@/config/axios'
 
-// MES 产品BOM VO
-export interface MdProductBomVO {
-  id?: number // BOM 编号
-  itemId: number // 物料产品 ID
-  bomItemId: number // BOM 物料 ID
+/** MES 产品BOM分页 Request VO */
+export interface MesMdProductBomPageReqVO extends PageParam {
+  itemId: number // 物料产品ID
+  status?: number // 是否启用
+}
+
+/** MES 产品BOM新增/修改 Request VO */
+export interface MesMdProductBomSaveReqVO {
+  id?: number // BOM编号
+  itemId: number // 物料产品ID
+  bomItemId: number // BOM物料ID
   quantity: number // 物料使用比例
   status?: number // 是否启用
   remark?: string // 备注
-  createTime?: Date // 创建时间
-  // ========== 关联展示字段 ==========
-  bomItemCode?: string // BOM 物料编码
-  bomItemName?: string // BOM 物料名称
-  bomItemSpecification?: string // BOM 物料规格
+}
+
+/** MES 产品BOM Response VO */
+export interface MesMdProductBomRespVO {
+  id: number // BOM编号
+  itemId: number // 物料产品ID
+  bomItemId: number // BOM物料ID
+  quantity: number // 物料使用比例
+  status?: number // 是否启用
+  remark?: string // 备注
+  createTime: Date // 创建时间
+  bomItemCode?: string // BOM物料编码
+  bomItemName?: string // BOM物料名称
+  bomItemSpecification?: string // BOM物料规格
   unitMeasureName?: string // 计量单位名称
   itemOrProduct?: string // 产品物料标识
 }
 
-// MES 产品BOM API
-export const MdProductBomApi = {
-  // 创建产品BOM
-  createProductBom: async (data: MdProductBomVO) => {
-    return await request.post({ url: `/mes/md/product-bom/create`, data })
-  },
+/** 创建产品BOM */
+export const createProductBom = async (data: MesMdProductBomSaveReqVO) => {
+  return await request.post<number>({ url: `/mes/md/product-bom/create`, data })
+}
 
-  // 更新产品BOM
-  updateProductBom: async (data: MdProductBomVO) => {
-    return await request.put({ url: `/mes/md/product-bom/update`, data })
-  },
+/** 更新产品BOM */
+export const updateProductBom = async (data: MesMdProductBomSaveReqVO) => {
+  return await request.put<boolean>({ url: `/mes/md/product-bom/update`, data })
+}
 
-  // 删除产品BOM
-  deleteProductBom: async (id: number) => {
-    return await request.delete({ url: `/mes/md/product-bom/delete?id=` + id })
-  },
+/** 删除产品BOM */
+export const deleteProductBom = async (id: number) => {
+  return await request.delete<boolean>({ url: `/mes/md/product-bom/delete?id=` + id })
+}
 
-  // 获得产品BOM
-  getProductBom: async (id: number) => {
-    return await request.get({ url: `/mes/md/product-bom/get?id=` + id })
-  },
+/** 获得产品BOM */
+export const getProductBom = async (id: number) => {
+  return await request.get<MesMdProductBomRespVO>({ url: `/mes/md/product-bom/get?id=` + id })
+}
 
-  // 获得产品BOM分页
-  getProductBomPage: async (params: any) => {
-    return await request.get({ url: `/mes/md/product-bom/page`, params })
-  },
+/** 获得产品BOM分页 */
+export const getProductBomPage = async (params: MesMdProductBomPageReqVO) => {
+  return await request.get<PageResult<MesMdProductBomRespVO[]>>({ url: `/mes/md/product-bom/page`, params })
+}
 
-  // 根据物料产品编号获得产品BOM列表
-  getProductBomListByItemId: async (itemId: number) => {
-    return await request.get({ url: `/mes/md/product-bom/list-by-item-id?itemId=` + itemId })
-  }
+/** 根据物料产品编号获得产品BOM列表 */
+export const getProductBomListByItemId = async (itemId: number) => {
+  return await request.get<MesMdProductBomRespVO[]>({ url: `/mes/md/product-bom/list-by-item-id?itemId=` + itemId })
 }

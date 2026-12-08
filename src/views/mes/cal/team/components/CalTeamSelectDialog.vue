@@ -90,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import { CalTeamApi, CalTeamVO } from '@/api/mes/cal/team'
+import * as CalTeamApi from '@/api/mes/cal/team'
 
 defineOptions({ name: 'CalTeamSelectDialog' })
 
@@ -105,35 +105,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: CalTeamVO[]]
+  selected: [rows: CalTeamApi.MesCalTeamRespVO[]]
 }>()
 
 const dialogVisible = ref(false)
 const loading = ref(false)
-const list = ref<CalTeamVO[]>([])
+const list = ref<CalTeamApi.MesCalTeamRespVO[]>([])
 const total = ref(0)
 
 // ==================== 选中状态 ====================
 const tableRef = ref()
-const selectedRows = ref<CalTeamVO[]>([]) // 多选：选中行
+const selectedRows = ref<CalTeamApi.MesCalTeamRespVO[]>([]) // 多选：选中行
 const selectedRadioId = ref<number>() // 单选：选中 ID
-const currentRadioRow = ref<CalTeamVO>() // 单选：选中行对象
+const currentRadioRow = ref<CalTeamApi.MesCalTeamRespVO>() // 单选：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: CalTeamVO[]) => {
+const handleSelectionChange = (rows: CalTeamApi.MesCalTeamRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: CalTeamVO) => {
+const handleRadioChange = (row: CalTeamApi.MesCalTeamRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中 */
-const handleRowClick = (row: CalTeamVO) => {
+const handleRowClick = (row: CalTeamApi.MesCalTeamRespVO) => {
   if (props.multiple) {
     return
   }
@@ -142,7 +142,7 @@ const handleRowClick = (row: CalTeamVO) => {
 }
 
 /** 双击行：多选切换勾选，单选直接确认 */
-const handleRowDblClick = (row: CalTeamVO) => {
+const handleRowDblClick = (row: CalTeamApi.MesCalTeamRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

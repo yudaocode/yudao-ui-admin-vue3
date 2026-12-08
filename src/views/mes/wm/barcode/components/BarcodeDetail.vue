@@ -89,8 +89,8 @@ import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import { escapeHtml } from '@/utils'
 import download from '@/utils/download'
-import Barcode from './Barcode.vue'
-import { WmBarcodeApi, type WmBarcodeVO } from '@/api/mes/wm/barcode'
+import { Barcode } from '@/components/Barcode'
+import * as WmBarcodeApi from '@/api/mes/wm/barcode'
 import BizPrintDialog from '@/views/report/ajreport/print/components/BizPrintDialog.vue'
 import { buildBarcodePrintData } from './barcodePrintData'
 
@@ -100,12 +100,12 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const barcodeRef = ref<InstanceType<typeof Barcode>>()
-const barcodeData = ref<Partial<WmBarcodeVO>>({})
+const barcodeData = ref<Partial<WmBarcodeApi.MesWmBarcodeRespVO>>({})
 const loading = ref(false) // 按业务加载条码中：期间不能打印、下载、生成
 let loadingRequest: object | undefined // 当前加载请求：改开其它条码后，旧请求的结果丢弃
 
 /** 打开弹窗 - 方式 1：直接传入数据 */
-const open = (row: Partial<WmBarcodeVO>) => {
+const open = (row: Partial<WmBarcodeApi.MesWmBarcodeRespVO>) => {
   loadingRequest = undefined
   loading.value = false
   dialogVisible.value = true
@@ -257,7 +257,7 @@ const handleGenerate = async () => {
       bizId,
       bizCode: bizCode || '',
       bizName: bizName || ''
-    } as WmBarcodeVO)
+    } as WmBarcodeApi.MesWmBarcodeSaveReqVO)
     message.success('条码生成成功')
     // 重新加载条码数据
     const data = await WmBarcodeApi.getBarcodeByBusiness(bizType, bizId)

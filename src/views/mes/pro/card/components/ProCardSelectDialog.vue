@@ -111,7 +111,7 @@
 </template>
 
 <script setup lang="ts">
-import { ProCardApi, ProCardVO } from '@/api/mes/pro/card'
+import * as ProCardApi from '@/api/mes/pro/card'
 import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
 
@@ -128,35 +128,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: ProCardVO[]]
+  selected: [rows: ProCardApi.MesProCardRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<ProCardVO[]>([]) // 流转卡列表
+const list = ref<ProCardApi.MesProCardRespVO[]>([]) // 流转卡列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<ProCardVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<ProCardApi.MesProCardRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<ProCardVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<ProCardApi.MesProCardRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: ProCardVO[]) => {
+const handleSelectionChange = (rows: ProCardApi.MesProCardRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: ProCardVO) => {
+const handleRadioChange = (row: ProCardApi.MesProCardRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: ProCardVO) => {
+const handleRowClick = (row: ProCardApi.MesProCardRespVO) => {
   if (props.multiple) {
     return
   }
@@ -165,7 +165,7 @@ const handleRowClick = (row: ProCardVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: ProCardVO) => {
+const handleRowDblClick = (row: ProCardApi.MesProCardRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

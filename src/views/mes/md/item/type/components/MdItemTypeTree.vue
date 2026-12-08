@@ -35,24 +35,24 @@
 </template>
 
 <script setup lang="ts">
-import { MdItemTypeApi, MdItemTypeVO } from '@/api/mes/md/item/type'
+import * as MdItemTypeApi from '@/api/mes/md/item/type'
 import { handleTree } from '@/utils/tree'
 import { Search as iconSearch } from '@element-plus/icons-vue'
 
 defineOptions({ name: 'MdItemTypeTree' })
 
 const emit = defineEmits<{
-  nodeClick: [data: MdItemTypeVO | undefined]
+  nodeClick: [data: MdItemTypeApi.MesMdItemTypeRespVO | undefined]
 }>()
 
 const treeRef = ref() // 树组件 Ref
 const filterText = ref('') // 搜索关键字
-const treeData = ref<MdItemTypeVO[]>([]) // 树形数据
+const treeData = ref<MdItemTypeApi.MesMdItemTypeRespVO[]>([]) // 树形数据
 const treeProps = { children: 'children', label: 'name' } // 树属性映射
 let currentNodeId: number | undefined // 当前选中节点 ID（用于 toggle 判断）
 
 /** 过滤树节点（按名称匹配） */
-const filterNode = (value: string, data: MdItemTypeVO) => {
+const filterNode = (value: string, data: MdItemTypeApi.MesMdItemTypeRespVO) => {
   if (!value) {
     return true
   }
@@ -65,7 +65,7 @@ watch(filterText, (val) => {
 })
 
 /** 点击树节点：支持 toggle（再次点击同一节点取消选中） */
-const handleNodeClick = (data: MdItemTypeVO) => {
+const handleNodeClick = (data: MdItemTypeApi.MesMdItemTypeRespVO) => {
   if (currentNodeId === data.id) {
     // 再次点击同一节点：取消选中
     treeRef.value?.setCurrentKey(undefined)
@@ -80,7 +80,7 @@ const handleNodeClick = (data: MdItemTypeVO) => {
 
 /** 加载分类树数据 */
 const loadTree = async () => {
-  const list = await MdItemTypeApi.getItemTypeSimpleList()
+  const list = await MdItemTypeApi.getSimpleItemTypeList()
   treeData.value = handleTree(list)
 }
 

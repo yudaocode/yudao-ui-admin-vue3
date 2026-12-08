@@ -140,7 +140,7 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import { MdVendorApi, MdVendorVO } from '@/api/mes/md/vendor'
+import * as MdVendorApi from '@/api/mes/md/vendor'
 
 defineOptions({ name: 'MdVendorSelectDialog' })
 
@@ -155,35 +155,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: MdVendorVO[]]
+  selected: [rows: MdVendorApi.MesMdVendorRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<MdVendorVO[]>([]) // 供应商列表
+const list = ref<MdVendorApi.MesMdVendorRespVO[]>([]) // 供应商列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<MdVendorVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<MdVendorApi.MesMdVendorRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<MdVendorVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<MdVendorApi.MesMdVendorRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: MdVendorVO[]) => {
+const handleSelectionChange = (rows: MdVendorApi.MesMdVendorRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: MdVendorVO) => {
+const handleRadioChange = (row: MdVendorApi.MesMdVendorRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: MdVendorVO) => {
+const handleRowClick = (row: MdVendorApi.MesMdVendorRespVO) => {
   if (props.multiple) {
     return
   }
@@ -192,7 +192,7 @@ const handleRowClick = (row: MdVendorVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: MdVendorVO) => {
+const handleRowDblClick = (row: MdVendorApi.MesMdVendorRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

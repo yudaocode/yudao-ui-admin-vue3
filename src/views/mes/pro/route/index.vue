@@ -155,8 +155,8 @@ import { dateFormatter } from '@/utils/formatTime'
 import { CommonStatusEnum } from '@/utils/constants'
 import { checkPermi } from '@/utils/permission'
 import download from '@/utils/download'
-import { ProRouteApi, ProRouteVO } from '@/api/mes/pro/route'
-import RouteForm from './RouteForm.vue'
+import * as ProRouteApi from '@/api/mes/pro/route'
+import RouteForm from './modules/form.vue'
 
 defineOptions({ name: 'MesProRoute' })
 
@@ -164,7 +164,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ProRouteVO[]>([]) // 列表的数据
+const list = ref<ProRouteApi.MesProRouteRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({
@@ -202,7 +202,7 @@ const resetQuery = () => {
 }
 
 /** 状态开关操作 */
-const handleStatusChange = async (row: ProRouteVO) => {
+const handleStatusChange = async (row: ProRouteApi.MesProRouteRespVO) => {
   try {
     const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
     await message.confirm('确认要“' + text + '”“' + row.name + '”工艺路线吗?')

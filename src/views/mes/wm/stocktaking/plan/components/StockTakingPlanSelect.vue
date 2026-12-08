@@ -9,7 +9,7 @@
     placeholder — 占位文字
   Events:
     update:modelValue — v-model 更新
-    change(item)      — 选中盘点方案变化时触发，传递完整 StockTakingPlanVO（清空时为 undefined）
+    change(item)      — 选中盘点方案变化时触发，传递完整 StockTakingPlanApi.MesWmStockTakingPlanRespVO（清空时为 undefined）
 -->
 <template>
   <div
@@ -53,7 +53,7 @@
 <script setup lang="ts">
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { Search, CircleClose } from '@element-plus/icons-vue'
-import { StockTakingPlanApi, type StockTakingPlanVO } from '@/api/mes/wm/stocktaking/plan/index'
+import * as StockTakingPlanApi from '@/api/mes/wm/stocktaking/plan'
 import StockTakingPlanSelectDialog from './StockTakingPlanSelectDialog.vue'
 
 // 组件有两个根节点（div + Dialog），Vue 不会自动继承 attrs；
@@ -78,14 +78,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: StockTakingPlanVO | undefined]
+  change: [item: StockTakingPlanApi.MesWmStockTakingPlanRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<StockTakingPlanVO | undefined>() // 当前选中的盘点方案对象
+const selectedItem = ref<StockTakingPlanApi.MesWmStockTakingPlanRespVO | undefined>() // 当前选中的盘点方案对象
 
 /** 输入框显示文本：只展示方案名称，保持简洁 */
 const displayLabel = computed(() => {
@@ -149,7 +149,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: StockTakingPlanVO[]) => {
+const handleSelected = (rows: StockTakingPlanApi.MesWmStockTakingPlanRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

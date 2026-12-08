@@ -185,8 +185,8 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { WmReturnIssueApi, WmReturnIssueVO } from '@/api/mes/wm/returnissue'
-import ReturnIssueForm from './ReturnIssueForm.vue'
+import * as WmReturnIssueApi from '@/api/mes/wm/returnissue'
+import ReturnIssueForm from './modules/form.vue'
 import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
 import { MesWmReturnIssueStatusEnum } from '@/views/mes/utils/constants'
 
@@ -196,7 +196,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WmReturnIssueVO[]>([]) // 列表的数据
+const list = ref<WmReturnIssueApi.MesWmReturnIssueRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({

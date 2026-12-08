@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { MdUnitMeasureApi, MdUnitMeasureVO } from '@/api/mes/md/unitmeasure'
+import * as MdUnitMeasureApi from '@/api/mes/md/unitmeasure'
 
 defineOptions({ name: 'MdUnitMeasureSelect', inheritAttrs: false })
 
@@ -56,12 +56,12 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: MdUnitMeasureVO | undefined]
+  change: [item: MdUnitMeasureApi.MesMdUnitMeasureRespVO | undefined]
 }>()
 
-const allList = ref<MdUnitMeasureVO[]>([])
-const filteredList = ref<MdUnitMeasureVO[]>([])
-const selectedItem = ref<MdUnitMeasureVO | undefined>() // 当前选中的单位对象（用于 tooltip 展示）
+const allList = ref<MdUnitMeasureApi.MesMdUnitMeasureRespVO[]>([])
+const filteredList = ref<MdUnitMeasureApi.MesMdUnitMeasureRespVO[]>([])
+const selectedItem = ref<MdUnitMeasureApi.MesMdUnitMeasureRespVO | undefined>() // 当前选中的单位对象（用于 tooltip 展示）
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -105,7 +105,7 @@ watch(
 
 /** 加载计量单位列表 */
 onMounted(async () => {
-  allList.value = await MdUnitMeasureApi.getUnitMeasureSimpleList()
+  allList.value = await MdUnitMeasureApi.getSimpleUnitMeasureList()
   filteredList.value = allList.value
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {

@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { WmArrivalNoticeApi, WmArrivalNoticeVO } from '@/api/mes/wm/arrivalnotice'
+import * as WmArrivalNoticeApi from '@/api/mes/wm/arrivalnotice'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import WmArrivalNoticeSelectDialog from './WmArrivalNoticeSelectDialog.vue'
 
@@ -77,14 +77,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: WmArrivalNoticeVO | undefined]
+  change: [item: WmArrivalNoticeApi.MesWmArrivalNoticeRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<WmArrivalNoticeVO | undefined>() // 当前选中的到货通知单对象
+const selectedItem = ref<WmArrivalNoticeApi.MesWmArrivalNoticeRespVO | undefined>() // 当前选中的到货通知单对象
 
 /** 输入框显示文本：展示通知单编码，保持简洁 */
 const displayLabel = computed(() => {
@@ -148,7 +148,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: WmArrivalNoticeVO[]) => {
+const handleSelected = (rows: WmArrivalNoticeApi.MesWmArrivalNoticeRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

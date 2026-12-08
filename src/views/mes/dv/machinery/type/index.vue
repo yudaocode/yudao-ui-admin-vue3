@@ -113,8 +113,8 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { handleTree } from '@/utils/tree'
-import { DvMachineryTypeApi, DvMachineryTypeVO } from '@/api/mes/dv/machinery/type'
-import MachineryTypeForm from './MachineryTypeForm.vue'
+import * as DvMachineryTypeApi from '@/api/mes/dv/machinery/type'
+import MachineryTypeForm from './modules/form.vue'
 
 defineOptions({ name: 'MesDvMachineryType' })
 
@@ -122,7 +122,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<DvMachineryTypeVO[]>([]) // 列表的数据
+const list = ref<DvMachineryTypeApi.MesDvMachineryTypeRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   name: undefined,
   status: undefined

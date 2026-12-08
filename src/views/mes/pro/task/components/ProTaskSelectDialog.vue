@@ -153,7 +153,7 @@
 <script setup lang="ts">
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { ProTaskApi, ProTaskVO } from '@/api/mes/pro/task'
+import * as ProTaskApi from '@/api/mes/pro/task'
 import ProProcessSelect from '@/views/mes/pro/process/components/ProProcessSelect.vue'
 import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
 import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
@@ -172,35 +172,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: ProTaskVO[]]
+  selected: [rows: ProTaskApi.MesProTaskRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<ProTaskVO[]>([]) // 任务列表
+const list = ref<ProTaskApi.MesProTaskRespVO[]>([]) // 任务列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<ProTaskVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<ProTaskApi.MesProTaskRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<ProTaskVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<ProTaskApi.MesProTaskRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: ProTaskVO[]) => {
+const handleSelectionChange = (rows: ProTaskApi.MesProTaskRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: ProTaskVO) => {
+const handleRadioChange = (row: ProTaskApi.MesProTaskRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: ProTaskVO) => {
+const handleRowClick = (row: ProTaskApi.MesProTaskRespVO) => {
   if (props.multiple) {
     return
   }
@@ -209,7 +209,7 @@ const handleRowClick = (row: ProTaskVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: ProTaskVO) => {
+const handleRowDblClick = (row: ProTaskApi.MesProTaskRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

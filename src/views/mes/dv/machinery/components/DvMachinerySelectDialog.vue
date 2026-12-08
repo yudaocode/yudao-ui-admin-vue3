@@ -126,8 +126,8 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { DvMachineryApi, DvMachineryVO } from '@/api/mes/dv/machinery'
-import { MdWorkshopApi, MdWorkshopVO } from '@/api/mes/md/workstation/workshop'
+import * as DvMachineryApi from '@/api/mes/dv/machinery'
+import * as MdWorkshopApi from '@/api/mes/md/workstation/workshop'
 import MachineryTypeTree from '../type/components/MachineryTypeTree.vue'
 
 defineOptions({ name: 'DvMachinerySelectDialog' })
@@ -143,37 +143,37 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: DvMachineryVO[]]
+  selected: [rows: DvMachineryApi.MesDvMachineryRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<DvMachineryVO[]>([]) // 设备列表
+const list = ref<DvMachineryApi.MesDvMachineryRespVO[]>([]) // 设备列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<DvMachineryVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<DvMachineryApi.MesDvMachineryRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<DvMachineryVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<DvMachineryApi.MesDvMachineryRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
-const workshopList = ref<MdWorkshopVO[]>([]) // 车间列表
+const workshopList = ref<MdWorkshopApi.MesMdWorkshopRespVO[]>([]) // 车间列表
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: DvMachineryVO[]) => {
+const handleSelectionChange = (rows: DvMachineryApi.MesDvMachineryRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: DvMachineryVO) => {
+const handleRadioChange = (row: DvMachineryApi.MesDvMachineryRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: DvMachineryVO) => {
+const handleRowClick = (row: DvMachineryApi.MesDvMachineryRespVO) => {
   if (props.multiple) {
     return
   }
@@ -182,7 +182,7 @@ const handleRowClick = (row: DvMachineryVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: DvMachineryVO) => {
+const handleRowDblClick = (row: DvMachineryApi.MesDvMachineryRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return
@@ -297,7 +297,7 @@ const open = async (selectedIds?: number[]) => {
   preSelectedIds.value = selectedIds ?? []
 
   if (workshopList.value.length === 0) {
-    workshopList.value = await MdWorkshopApi.getWorkshopSimpleList()
+    workshopList.value = await MdWorkshopApi.getSimpleWorkshopList()
   }
 
   // 多选模式清空跨页缓存的勾选

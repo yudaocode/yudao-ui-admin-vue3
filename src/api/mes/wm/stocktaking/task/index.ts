@@ -1,59 +1,90 @@
 import request from '@/config/axios'
 
-export interface StockTakingTaskVO {
-  id?: number
-  code?: string
-  name?: string
-  takingDate?: string
-  type?: number
-  userId?: number
-  userNickname?: string
-  planId?: number
-  planCode?: string
-  planName?: string
-  blindFlag?: boolean
-  frozen?: boolean
-  startTime?: string
-  endTime?: string
-  status?: number
-  remark?: string
-  createTime?: string
+/** MES 盘点任务分页 Request VO */
+export interface MesWmStockTakingTaskPageReqVO extends PageParam {
+  code?: string // 任务编码
+  name?: string // 任务名称
+  type?: number // 盘点类型
+  status?: number // 状态
+  userId?: number // 盘点人 ID
+  planId?: number // 来源方案 ID
+  takingDate?: string[] // 盘点日期范围
 }
 
-export const StockTakingApi = {
-  getStockTakingPage: async (params: any) => {
-    return await request.get({ url: '/mes/wm/stocktaking-task/page', params })
-  },
+/** MES 盘点任务完成 Request VO */
+export interface MesWmStockTakingTaskFinishReqVO {
+  id: number // 任务编号
+}
 
-  getStockTaking: async (id: number) => {
-    return await request.get({ url: '/mes/wm/stocktaking-task/get?id=' + id })
-  },
+/** MES 盘点任务新增/修改 Request VO */
+export interface MesWmStockTakingTaskSaveReqVO {
+  id?: number // 编号
+  code: string // 任务编码
+  name: string // 任务名称
+  takingDate?: string // 盘点日期
+  type: number // 盘点类型
+  userId: number // 盘点人 ID
+  planId: number // 来源方案 ID
+  startTime?: string // 开始时间
+  endTime?: string // 结束时间
+  blindFlag: boolean // 是否盲盘
+  frozen: boolean // 是否冻结库存
+  remark?: string // 备注
+}
 
-  createStockTaking: async (data: StockTakingTaskVO) => {
-    return await request.post({ url: '/mes/wm/stocktaking-task/create', data })
-  },
+/** MES 盘点任务 Response VO */
+export interface MesWmStockTakingTaskRespVO {
+  id: number // 编号
+  code: string // 任务编码
+  name: string // 任务名称
+  takingDate?: string // 盘点日期
+  type: number // 盘点类型
+  userId: number // 盘点人 ID
+  userNickname?: string // 盘点人昵称
+  planId?: number // 来源方案 ID
+  planCode?: string // 来源方案编码
+  planName?: string // 来源方案名称
+  blindFlag: boolean // 是否盲盘
+  frozen: boolean // 是否冻结库存
+  startTime?: string // 开始时间
+  endTime?: string // 结束时间
+  status: number // 状态
+  remark?: string // 备注
+  createTime: string // 创建时间
+}
 
-  updateStockTaking: async (data: StockTakingTaskVO) => {
-    return await request.put({ url: '/mes/wm/stocktaking-task/update', data })
-  },
+export const getStockTakingPage = async (params: MesWmStockTakingTaskPageReqVO) => {
+  return await request.get<PageResult<MesWmStockTakingTaskRespVO[]>>({ url: '/mes/wm/stocktaking-task/page', params })
+}
 
-  deleteStockTaking: async (id: number) => {
-    return await request.delete({ url: '/mes/wm/stocktaking-task/delete?id=' + id })
-  },
+export const getStockTaking = async (id: number) => {
+  return await request.get<MesWmStockTakingTaskRespVO>({ url: '/mes/wm/stocktaking-task/get?id=' + id })
+}
 
-  submitStockTaking: async (id: number) => {
-    return await request.put({ url: '/mes/wm/stocktaking-task/submit', params: { id } })
-  },
+export const createStockTaking = async (data: MesWmStockTakingTaskSaveReqVO) => {
+  return await request.post<number>({ url: '/mes/wm/stocktaking-task/create', data })
+}
 
-  cancelStockTaking: async (id: number) => {
-    return await request.put({ url: '/mes/wm/stocktaking-task/cancel', params: { id } })
-  },
+export const updateStockTaking = async (data: MesWmStockTakingTaskSaveReqVO) => {
+  return await request.put<boolean>({ url: '/mes/wm/stocktaking-task/update', data })
+}
 
-  finishStockTaking: async (id: number) => {
-    return await request.put({ url: '/mes/wm/stocktaking-task/finish', data: { id } })
-  },
+export const deleteStockTaking = async (id: number) => {
+  return await request.delete<boolean>({ url: '/mes/wm/stocktaking-task/delete?id=' + id })
+}
 
-  exportStockTaking: async (params: any) => {
-    return await request.download({ url: '/mes/wm/stocktaking-task/export-excel', params })
-  }
+export const submitStockTaking = async (id: number) => {
+  return await request.put<boolean>({ url: '/mes/wm/stocktaking-task/submit', params: { id } })
+}
+
+export const cancelStockTaking = async (id: number) => {
+  return await request.put<boolean>({ url: '/mes/wm/stocktaking-task/cancel', params: { id } })
+}
+
+export const finishStockTaking = async (id: number) => {
+  return await request.put<boolean>({ url: '/mes/wm/stocktaking-task/finish', data: { id } })
+}
+
+export const exportStockTaking = async (params: MesWmStockTakingTaskPageReqVO) => {
+  return await request.download({ url: '/mes/wm/stocktaking-task/export-excel', params })
 }

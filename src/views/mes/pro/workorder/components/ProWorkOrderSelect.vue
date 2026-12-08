@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { ProWorkOrderApi, ProWorkOrderVO } from '@/api/mes/pro/workorder'
+import * as ProWorkOrderApi from '@/api/mes/pro/workorder'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import ProWorkOrderSelectDialog from './ProWorkOrderSelectDialog.vue'
 
@@ -78,14 +78,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: ProWorkOrderVO | undefined]
+  change: [item: ProWorkOrderApi.MesProWorkOrderRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<ProWorkOrderVO | undefined>() // 当前选中的工单对象
+const selectedItem = ref<ProWorkOrderApi.MesProWorkOrderRespVO | undefined>() // 当前选中的工单对象
 
 /** 输入框显示文本：展示工单编码，保持简洁 */
 const displayLabel = computed(() => {
@@ -149,7 +149,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: ProWorkOrderVO[]) => {
+const handleSelected = (rows: ProWorkOrderApi.MesProWorkOrderRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

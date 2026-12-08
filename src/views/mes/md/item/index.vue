@@ -184,9 +184,9 @@ import { checkPermi } from '@/utils/permission'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import { CommonStatusEnum } from '@/utils/constants'
-import { MdItemApi, MdItemVO } from '@/api/mes/md/item'
-import MdItemForm from './MdItemForm.vue'
-import MdItemImportForm from './MdItemImportForm.vue'
+import * as MdItemApi from '@/api/mes/md/item'
+import MdItemForm from './components/form.vue'
+import MdItemImportForm from './modules/import-form.vue'
 import MdItemTypeTree from './type/components/MdItemTypeTree.vue'
 
 import { BarcodeDetail, PrinterLabel } from '@/views/mes/wm/barcode/components'
@@ -198,7 +198,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<MdItemVO[]>([]) // 列表的数据
+const list = ref<MdItemApi.MesMdItemRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -249,7 +249,7 @@ const openForm = (type: string, id?: number) => {
 }
 
 /** 切换物料状态 */
-const handleStatusChange = async (row: MdItemVO) => {
+const handleStatusChange = async (row: MdItemApi.MesMdItemRespVO) => {
   try {
     // 修改状态的二次确认
     const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'

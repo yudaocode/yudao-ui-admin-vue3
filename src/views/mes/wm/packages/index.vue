@@ -128,10 +128,10 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import { handleTree } from '@/utils/tree'
-import { WmPackageApi, WmPackageVO } from '@/api/mes/wm/packages'
+import * as WmPackageApi from '@/api/mes/wm/packages'
 import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import PackageForm from './PackageForm.vue'
+import PackageForm from './modules/form.vue'
 import { MesWmPackageStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesWmPackages' })
@@ -140,7 +140,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WmPackageVO[]>([]) // 列表的数据
+const list = ref<WmPackageApi.MesWmPackageRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

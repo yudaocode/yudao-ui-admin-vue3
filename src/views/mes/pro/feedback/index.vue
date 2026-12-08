@@ -206,11 +206,11 @@
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { ProFeedbackApi, ProFeedbackVO } from '@/api/mes/pro/feedback'
+import * as ProFeedbackApi from '@/api/mes/pro/feedback'
 import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import FeedbackForm from './FeedbackForm.vue'
+import FeedbackForm from './modules/form.vue'
 import { MesProFeedbackStatusEnum } from '@/views/mes/utils/constants'
 import { getCurrentUserId } from '@/utils/auth'
 
@@ -221,7 +221,7 @@ const { t } = useI18n() // 国际化
 const currentUserId = getCurrentUserId() // 当前登录用户 ID
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ProFeedbackVO[]>([]) // 列表的数据
+const list = ref<ProFeedbackApi.MesProFeedbackRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({

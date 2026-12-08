@@ -53,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import { ProTaskApi, ProTaskVO } from '@/api/mes/pro/task'
+import * as ProTaskApi from '@/api/mes/pro/task'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import ProTaskSelectDialog from './ProTaskSelectDialog.vue'
 
@@ -82,14 +82,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: ProTaskVO | undefined]
+  change: [item: ProTaskApi.MesProTaskRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<ProTaskVO | undefined>() // 当前选中的任务对象
+const selectedItem = ref<ProTaskApi.MesProTaskRespVO | undefined>() // 当前选中的任务对象
 
 /** 输入框显示文本：展示任务编号，保持简洁 */
 const displayLabel = computed(() => {
@@ -153,7 +153,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: ProTaskVO[]) => {
+const handleSelected = (rows: ProTaskApi.MesProTaskRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

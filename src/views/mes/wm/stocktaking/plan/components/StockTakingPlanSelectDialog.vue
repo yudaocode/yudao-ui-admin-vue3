@@ -4,7 +4,7 @@
   Props:
     multiple — true 多选（checkbox），false 单选（radio）；默认 true
   Events:
-    selected(rows: StockTakingPlanVO[]) — 确认选择后触发，单选时数组长度为 1
+    selected(rows: StockTakingPlanApi.MesWmStockTakingPlanRespVO[]) — 确认选择后触发，单选时数组长度为 1
   Expose:
     open(selectedIds?: number[]) — 打开弹窗，可传入已选 ID 用于预选高亮
 -->
@@ -138,7 +138,7 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/formatTime'
-import { StockTakingPlanApi, type StockTakingPlanVO } from '@/api/mes/wm/stocktaking/plan/index'
+import * as StockTakingPlanApi from '@/api/mes/wm/stocktaking/plan'
 
 defineOptions({ name: 'StockTakingPlanSelectDialog' })
 
@@ -153,35 +153,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: StockTakingPlanVO[]]
+  selected: [rows: StockTakingPlanApi.MesWmStockTakingPlanRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<StockTakingPlanVO[]>([]) // 盘点方案列表
+const list = ref<StockTakingPlanApi.MesWmStockTakingPlanRespVO[]>([]) // 盘点方案列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<StockTakingPlanVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<StockTakingPlanApi.MesWmStockTakingPlanRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<StockTakingPlanVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<StockTakingPlanApi.MesWmStockTakingPlanRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: StockTakingPlanVO[]) => {
+const handleSelectionChange = (rows: StockTakingPlanApi.MesWmStockTakingPlanRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: StockTakingPlanVO) => {
+const handleRadioChange = (row: StockTakingPlanApi.MesWmStockTakingPlanRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: StockTakingPlanVO) => {
+const handleRowClick = (row: StockTakingPlanApi.MesWmStockTakingPlanRespVO) => {
   if (props.multiple) {
     return
   }
@@ -190,7 +190,7 @@ const handleRowClick = (row: StockTakingPlanVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: StockTakingPlanVO) => {
+const handleRowDblClick = (row: StockTakingPlanApi.MesWmStockTakingPlanRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

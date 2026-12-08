@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { MdProductBomApi, MdProductBomVO } from '@/api/mes/md/item/productBom'
+import * as MdProductBomApi from '@/api/mes/md/item/productBom'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import MdProductBomSelectDialog from './MdProductBomSelectDialog.vue'
 
@@ -74,14 +74,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [bom: MdProductBomVO | undefined]
+  change: [bom: MdProductBomApi.MesMdProductBomRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedBom = ref<MdProductBomVO | undefined>() // 当前选中的 BOM 对象
+const selectedBom = ref<MdProductBomApi.MesMdProductBomRespVO | undefined>() // 当前选中的 BOM 对象
 
 /** 输入框显示文本 */
 const displayLabel = computed(() => {
@@ -109,7 +109,7 @@ const resolveBomById = async (bomItemId: number | undefined) => {
   }
   try {
     const list = await MdProductBomApi.getProductBomListByItemId(props.itemId)
-    selectedBom.value = list.find((item: MdProductBomVO) => item.bomItemId === bomItemId)
+    selectedBom.value = list.find((item: MdProductBomApi.MesMdProductBomRespVO) => item.bomItemId === bomItemId)
   } catch (e) {
     console.error('[MdProductBomSelect] resolveBomById failed:', e)
   }
@@ -158,7 +158,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (row: MdProductBomVO) => {
+const handleSelected = (row: MdProductBomApi.MesMdProductBomRespVO) => {
   selectedBom.value = row
   emit('update:modelValue', row.bomItemId)
   emit('change', row)

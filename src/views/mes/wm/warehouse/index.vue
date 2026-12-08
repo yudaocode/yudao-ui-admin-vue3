@@ -138,9 +138,9 @@
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
-import { WmWarehouseApi, WmWarehouseVO } from '@/api/mes/wm/warehouse'
+import * as WmWarehouseApi from '@/api/mes/wm/warehouse'
 import * as UserApi from '@/api/system/user'
-import WarehouseForm from './WarehouseForm.vue'
+import WarehouseForm from './modules/form.vue'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 
@@ -151,7 +151,7 @@ const { t } = useI18n() // 国际化
 const router = useRouter()
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WmWarehouseVO[]>([]) // 列表的数据
+const list = ref<WmWarehouseApi.MesWmWarehouseRespVO[]>([]) // 列表的数据
 const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
@@ -218,7 +218,7 @@ const handleDelete = async (id: number) => {
 
 /** 查看仓库条码 */
 const barcodeDetailRef = ref()
-const handleBarcode = async (row: WmWarehouseVO) => {
+const handleBarcode = async (row: WmWarehouseApi.MesWmWarehouseRespVO) => {
   await barcodeDetailRef.value.openByBusiness(
     row.id,
     BarcodeBizTypeEnum.WAREHOUSE,

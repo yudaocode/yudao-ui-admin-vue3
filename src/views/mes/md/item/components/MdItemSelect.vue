@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { MdItemApi, MdItemVO } from '@/api/mes/md/item'
+import * as MdItemApi from '@/api/mes/md/item'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import MdItemSelectDialog from './MdItemSelectDialog.vue'
 
@@ -70,14 +70,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: MdItemVO | undefined]
+  change: [item: MdItemApi.MesMdItemRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<MdItemVO | undefined>() // 当前选中的物料对象
+const selectedItem = ref<MdItemApi.MesMdItemRespVO | undefined>() // 当前选中的物料对象
 
 /** 输入框显示文本：只展示物料名称，保持简洁 */
 const displayLabel = computed(() => {
@@ -141,7 +141,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: MdItemVO[]) => {
+const handleSelected = (rows: MdItemApi.MesMdItemRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

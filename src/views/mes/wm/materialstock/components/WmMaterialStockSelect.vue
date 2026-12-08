@@ -58,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-import { WmMaterialStockApi, WmMaterialStockVO } from '@/api/mes/wm/materialstock'
+import * as WmMaterialStockApi from '@/api/mes/wm/materialstock'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import WmMaterialStockSelectDialog from './WmMaterialStockSelectDialog.vue'
 
@@ -89,14 +89,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: WmMaterialStockVO | undefined]
+  change: [item: WmMaterialStockApi.MesWmMaterialStockRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<WmMaterialStockVO | undefined>() // 当前选中的库存对象
+const selectedItem = ref<WmMaterialStockApi.MesWmMaterialStockRespVO | undefined>() // 当前选中的库存对象
 
 /** 输入框显示文本：展示 仓库 / 批次 / 数量，保持简洁 */
 const displayLabel = computed(() => {
@@ -164,7 +164,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: WmMaterialStockVO[]) => {
+const handleSelected = (rows: WmMaterialStockApi.MesWmMaterialStockRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

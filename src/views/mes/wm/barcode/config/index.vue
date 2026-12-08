@@ -153,8 +153,8 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { WmBarcodeConfigApi as BarcodeConfigApi } from '@/api/mes/wm/barcode/config'
-import BarcodeConfigForm from './BarcodeConfigForm.vue'
+import * as BarcodeConfigApi from '@/api/mes/wm/barcode/config'
+import BarcodeConfigForm from './modules/form.vue'
 
 defineOptions({ name: 'MesWmBarcodeConfig' })
 
@@ -162,7 +162,7 @@ const message = useMessage()
 const { t } = useI18n()
 
 const loading = ref(true)
-const list = ref([])
+const list = ref<BarcodeConfigApi.MesWmBarcodeConfigRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,

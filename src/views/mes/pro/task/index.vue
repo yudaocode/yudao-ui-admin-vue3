@@ -152,20 +152,20 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import { handleTree } from '@/utils/tree'
 import { DICT_TYPE } from '@/utils/dict'
-import { ProWorkOrderApi, ProWorkOrderVO } from '@/api/mes/pro/workorder'
-import { ProTaskApi } from '@/api/mes/pro/task'
+import * as ProWorkOrderApi from '@/api/mes/pro/workorder'
+import * as ProTaskApi from '@/api/mes/pro/task'
 import { MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/views/mes/utils/constants'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
 import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
 import GanttChart from './components/GanttChart.vue'
-import WorkOrderForm2 from './WorkOrderForm2.vue'
+import WorkOrderForm2 from './modules/schedule-form.vue'
 
 defineOptions({ name: 'MesProTask' })
 
 const { push } = useRouter()
 
 const loading = ref(true) // 列表加载状态
-const workOrderList = ref<ProWorkOrderVO[]>([]) // 工单列表数据
+const workOrderList = ref<ProWorkOrderApi.MesProWorkOrderRespVO[]>([]) // 工单列表数据
 const total = ref(0) // 总条数
 const ganttTasks = ref<any[]>([]) // 甘特图数据
 const queryParams = reactive({

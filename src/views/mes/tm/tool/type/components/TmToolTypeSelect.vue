@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { TmToolTypeApi, TmToolTypeVO } from '@/api/mes/tm/tool/type'
+import * as TmToolTypeApi from '@/api/mes/tm/tool/type'
 
 defineOptions({ name: 'TmToolTypeSelect', inheritAttrs: false })
 
@@ -53,12 +53,12 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: TmToolTypeVO | undefined]
+  change: [item: TmToolTypeApi.MesTmToolTypeRespVO | undefined]
 }>()
 
-const allList = ref<TmToolTypeVO[]>([])
-const filteredList = ref<TmToolTypeVO[]>([])
-const selectedItem = ref<TmToolTypeVO | undefined>() // 当前选中的类型对象（用于 tooltip 展示）
+const allList = ref<TmToolTypeApi.MesTmToolTypeRespVO[]>([])
+const filteredList = ref<TmToolTypeApi.MesTmToolTypeRespVO[]>([])
+const selectedItem = ref<TmToolTypeApi.MesTmToolTypeRespVO | undefined>() // 当前选中的类型对象（用于 tooltip 展示）
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -101,7 +101,7 @@ watch(
 
 /** 加载工具类型列表 */
 onMounted(async () => {
-  allList.value = await TmToolTypeApi.getToolTypeSimpleList()
+  allList.value = await TmToolTypeApi.getSimpleToolTypeList()
   filteredList.value = allList.value
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {

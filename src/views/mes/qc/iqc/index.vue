@@ -201,8 +201,8 @@
 <script setup lang="ts">
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { QcIqcApi, QcIqcVO } from '@/api/mes/qc/iqc'
-import IqcForm from './IqcForm.vue'
+import * as QcIqcApi from '@/api/mes/qc/iqc'
+import IqcForm from './components/form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
@@ -215,7 +215,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<QcIqcVO[]>([]) // 列表的数据
+const list = ref<QcIqcApi.MesQcIqcRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

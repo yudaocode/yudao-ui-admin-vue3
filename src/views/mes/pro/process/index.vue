@@ -134,8 +134,8 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { ProProcessApi, ProProcessVO } from '@/api/mes/pro/process'
-import ProProcessForm from './ProProcessForm.vue'
+import * as ProProcessApi from '@/api/mes/pro/process'
+import ProProcessForm from './modules/form.vue'
 
 defineOptions({ name: 'MesProProcess' })
 
@@ -143,7 +143,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ProProcessVO[]>([]) // 列表的数据
+const list = ref<ProProcessApi.MesProProcessRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({

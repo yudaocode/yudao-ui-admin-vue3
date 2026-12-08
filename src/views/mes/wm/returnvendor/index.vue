@@ -164,8 +164,8 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
-import { WmReturnVendorApi, WmReturnVendorVO } from '@/api/mes/wm/returnvendor'
-import ReturnVendorForm from './ReturnVendorForm.vue'
+import * as WmReturnVendorApi from '@/api/mes/wm/returnvendor'
+import ReturnVendorForm from './modules/form.vue'
 import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
 import { MesWmReturnVendorStatusEnum } from '@/views/mes/utils/constants'
 
@@ -175,7 +175,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WmReturnVendorVO[]>([]) // 列表的数据
+const list = ref<WmReturnVendorApi.MesWmReturnVendorRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({

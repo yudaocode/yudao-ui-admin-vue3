@@ -33,18 +33,18 @@
 
 <script lang="ts" setup>
 import { useRouter } from 'vue-router'
-import { MesHomeStatisticsApi, MesHomeSummaryVO } from '@/api/mes/home'
-import HomeKpiCards from './HomeKpiCards.vue'
-import HomeAlertPanel from './HomeAlertPanel.vue'
-import HomeProductionTrend from './HomeProductionTrend.vue'
-import HomeWorkOrderChart from './HomeWorkOrderChart.vue'
-import HomeShortcuts from './HomeShortcuts.vue'
+import * as MesHomeStatisticsApi from '@/api/mes/home'
+import HomeKpiCards from './modules/kpi-cards.vue'
+import HomeAlertPanel from './modules/alert-panel.vue'
+import HomeProductionTrend from './modules/production-trend.vue'
+import HomeWorkOrderChart from './modules/work-order-chart.vue'
+import HomeShortcuts from './modules/shortcuts.vue'
 
 defineOptions({ name: 'MesHome' })
 
 const router = useRouter()
 
-const summary = ref<MesHomeSummaryVO>({
+const summary = ref<MesHomeStatisticsApi.MesHomeSummaryRespVO>({
   workOrderActiveCount: 0,
   workOrderPrepareCount: 0,
   workOrderFinishedCount: 0,

@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { ProProcessApi, ProProcessVO } from '@/api/mes/pro/process'
+import * as ProProcessApi from '@/api/mes/pro/process'
 
 defineOptions({ name: 'ProProcessSelect', inheritAttrs: false })
 
@@ -51,12 +51,12 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: ProProcessVO | undefined]
+  change: [item: ProProcessApi.MesProProcessRespVO | undefined]
 }>()
 
-const allList = ref<ProProcessVO[]>([])
-const filteredList = ref<ProProcessVO[]>([])
-const selectedItem = ref<ProProcessVO | undefined>() // 当前选中的工序对象（用于 tooltip 展示）
+const allList = ref<ProProcessApi.MesProProcessRespVO[]>([])
+const filteredList = ref<ProProcessApi.MesProProcessRespVO[]>([])
+const selectedItem = ref<ProProcessApi.MesProProcessRespVO | undefined>() // 当前选中的工序对象（用于 tooltip 展示）
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -99,7 +99,7 @@ watch(
 
 /** 加载工序列表 */
 onMounted(async () => {
-  allList.value = await ProProcessApi.getProcessSimpleList()
+  allList.value = await ProProcessApi.getSimpleProcessList()
   filteredList.value = allList.value
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {

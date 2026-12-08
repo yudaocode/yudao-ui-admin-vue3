@@ -135,7 +135,7 @@
 <script setup lang="ts">
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
-import { WmPackageApi, WmPackageVO } from '@/api/mes/wm/packages'
+import * as WmPackageApi from '@/api/mes/wm/packages'
 import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
 import { MesWmPackageStatusEnum } from '@/views/mes/utils/constants'
@@ -156,35 +156,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: WmPackageVO[]]
+  selected: [rows: WmPackageApi.MesWmPackageRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<WmPackageVO[]>([]) // 装箱单列表
+const list = ref<WmPackageApi.MesWmPackageRespVO[]>([]) // 装箱单列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<WmPackageVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<WmPackageApi.MesWmPackageRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<WmPackageVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<WmPackageApi.MesWmPackageRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: WmPackageVO[]) => {
+const handleSelectionChange = (rows: WmPackageApi.MesWmPackageRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: WmPackageVO) => {
+const handleRadioChange = (row: WmPackageApi.MesWmPackageRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: WmPackageVO) => {
+const handleRowClick = (row: WmPackageApi.MesWmPackageRespVO) => {
   if (props.multiple) {
     return
   }
@@ -193,7 +193,7 @@ const handleRowClick = (row: WmPackageVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: WmPackageVO) => {
+const handleRowDblClick = (row: WmPackageApi.MesWmPackageRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return
@@ -227,7 +227,7 @@ const getList = async () => {
     const data = await WmPackageApi.getPackagePage(queryParams)
     // 过滤掉被排除的 ID（避免选择自己作为父箱）
     list.value = props.excludeId
-      ? data.list.filter((item: WmPackageVO) => item.id !== props.excludeId)
+      ? data.list.filter((item: WmPackageApi.MesWmPackageRespVO) => item.id !== props.excludeId)
       : data.list
     total.value = data.total
     await nextTick()

@@ -13,14 +13,14 @@
     <el-option v-for="item in filteredList" :key="item.id" :label="item.reason" :value="item.id">
       <div class="flex items-center gap-8px">
         <span>{{ item.reason }}</span>
-        <dict-tag :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="item.level" />
+        <dict-tag :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="item.level!" />
       </div>
     </el-option>
   </el-select>
 </template>
 
 <script setup lang="ts">
-import { ProAndonConfigApi, ProAndonConfigVO } from '@/api/mes/pro/andon/config'
+import * as ProAndonConfigApi from '@/api/mes/pro/andon/config'
 import { DICT_TYPE } from '@/utils/dict'
 
 defineOptions({ name: 'AndonConfigSelect' })
@@ -41,11 +41,11 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: ProAndonConfigVO | undefined]
+  change: [item: ProAndonConfigApi.MesProAndonConfigRespVO | undefined]
 }>()
 
-const allList = ref<ProAndonConfigVO[]>([])
-const filteredList = ref<ProAndonConfigVO[]>([])
+const allList = ref<ProAndonConfigApi.MesProAndonConfigRespVO[]>([])
+const filteredList = ref<ProAndonConfigApi.MesProAndonConfigRespVO[]>([])
 
 const selectValue = computed({
   get: () => props.modelValue,

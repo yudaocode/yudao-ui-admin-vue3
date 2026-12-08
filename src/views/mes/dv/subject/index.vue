@@ -141,8 +141,8 @@
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { DvSubjectApi, DvSubjectVO } from '@/api/mes/dv/subject'
-import SubjectForm from './SubjectForm.vue'
+import * as DvSubjectApi from '@/api/mes/dv/subject'
+import SubjectForm from './modules/form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'MesDvSubject' })
@@ -151,7 +151,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<DvSubjectVO[]>([]) // 列表的数据
+const list = ref<DvSubjectApi.MesDvSubjectRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

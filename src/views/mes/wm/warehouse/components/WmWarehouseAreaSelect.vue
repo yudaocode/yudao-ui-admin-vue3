@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { WmWarehouseAreaApi, WmWarehouseAreaVO } from '@/api/mes/wm/warehouse/area'
+import * as WmWarehouseAreaApi from '@/api/mes/wm/warehouse/area'
 
 defineOptions({ name: 'WmWarehouseAreaSelect', inheritAttrs: false })
 
@@ -54,13 +54,13 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: WmWarehouseAreaVO | undefined]
+  change: [item: WmWarehouseAreaApi.MesWmWarehouseAreaRespVO | undefined]
 }>()
 
-const allList = ref<WmWarehouseAreaVO[]>([])
-const filteredList = ref<WmWarehouseAreaVO[]>([])
+const allList = ref<WmWarehouseAreaApi.MesWmWarehouseAreaRespVO[]>([])
+const filteredList = ref<WmWarehouseAreaApi.MesWmWarehouseAreaRespVO[]>([])
 const filterQuery = ref('')
-const selectedItem = ref<WmWarehouseAreaVO | undefined>() // 当前选中的库位对象（用于 tooltip 展示）
+const selectedItem = ref<WmWarehouseAreaApi.MesWmWarehouseAreaRespVO | undefined>() // 当前选中的库位对象（用于 tooltip 展示）
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -95,7 +95,7 @@ const handleChange = (val: number | undefined) => {
 
 /** 加载库位列表 */
 const loadList = async () => {
-  allList.value = await WmWarehouseAreaApi.getWarehouseAreaSimpleList(props.locationId)
+  allList.value = await WmWarehouseAreaApi.getSimpleWarehouseAreaList(props.locationId)
   applyFilter()
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {

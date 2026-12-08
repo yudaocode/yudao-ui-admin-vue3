@@ -144,7 +144,7 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions, getDictLabel } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
-import { WmSalesNoticeApi, WmSalesNoticeVO } from '@/api/mes/wm/salesnotice'
+import * as WmSalesNoticeApi from '@/api/mes/wm/salesnotice'
 import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
 
 defineOptions({ name: 'WmSalesNoticeSelectDialog' })
@@ -161,35 +161,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: WmSalesNoticeVO[]]
+  selected: [rows: WmSalesNoticeApi.MesWmSalesNoticeRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<WmSalesNoticeVO[]>([]) // 列表
+const list = ref<WmSalesNoticeApi.MesWmSalesNoticeRespVO[]>([]) // 列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<WmSalesNoticeVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<WmSalesNoticeApi.MesWmSalesNoticeRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<WmSalesNoticeVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<WmSalesNoticeApi.MesWmSalesNoticeRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: WmSalesNoticeVO[]) => {
+const handleSelectionChange = (rows: WmSalesNoticeApi.MesWmSalesNoticeRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: WmSalesNoticeVO) => {
+const handleRadioChange = (row: WmSalesNoticeApi.MesWmSalesNoticeRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: WmSalesNoticeVO) => {
+const handleRowClick = (row: WmSalesNoticeApi.MesWmSalesNoticeRespVO) => {
   if (props.multiple) {
     return
   }
@@ -198,7 +198,7 @@ const handleRowClick = (row: WmSalesNoticeVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: WmSalesNoticeVO) => {
+const handleRowDblClick = (row: WmSalesNoticeApi.MesWmSalesNoticeRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

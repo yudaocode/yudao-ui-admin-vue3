@@ -196,9 +196,9 @@
 
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { WmBarcodeApi } from '@/api/mes/wm/barcode'
+import * as WmBarcodeApi from '@/api/mes/wm/barcode'
 import { Barcode, BarcodeDetail } from './components'
-import BarcodeForm from './BarcodeForm.vue'
+import BarcodeForm from './modules/form.vue'
 import download from '@/utils/download'
 import BizPrintDialog from '@/views/report/ajreport/print/components/BizPrintDialog.vue'
 import { buildBarcodePrintData } from './components/barcodePrintData'
@@ -210,7 +210,7 @@ const { t } = useI18n()
 const { push } = useRouter()
 
 const loading = ref(true)
-const list = ref([])
+const list = ref<WmBarcodeApi.MesWmBarcodeRespVO[]>([])
 const total = ref(0)
 const selectedIds = ref<number[]>([])
 const selectedRows = ref<any[]>([])

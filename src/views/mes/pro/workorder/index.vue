@@ -242,8 +242,8 @@ import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { handleTree } from '@/utils/tree'
-import { ProWorkOrderApi, ProWorkOrderVO } from '@/api/mes/pro/workorder'
-import WorkOrderForm from './WorkOrderForm.vue'
+import * as ProWorkOrderApi from '@/api/mes/pro/workorder'
+import WorkOrderForm from './modules/form.vue'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
 import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
@@ -259,7 +259,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ProWorkOrderVO[]>([]) // 列表的数据
+const list = ref<ProWorkOrderApi.MesProWorkOrderRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({
@@ -332,7 +332,7 @@ const handleDelete = async (id: number) => {
 }
 
 /** 查看工单条码 */
-const handleBarcode = async (row: ProWorkOrderVO) => {
+const handleBarcode = async (row: ProWorkOrderApi.MesProWorkOrderRespVO) => {
   await barcodeDetailRef.value.openByBusiness(
     row.id,
     BarcodeBizTypeEnum.WORKORDER,

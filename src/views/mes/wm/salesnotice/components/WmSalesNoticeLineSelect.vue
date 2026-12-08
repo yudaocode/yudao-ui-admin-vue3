@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { WmSalesNoticeLineApi, WmSalesNoticeLineVO } from '@/api/mes/wm/salesnotice/line'
+import * as WmSalesNoticeLineApi from '@/api/mes/wm/salesnotice/line'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import WmSalesNoticeLineSelectDialog from './WmSalesNoticeLineSelectDialog.vue'
 
@@ -77,14 +77,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: WmSalesNoticeLineVO | undefined]
+  change: [item: WmSalesNoticeLineApi.MesWmSalesNoticeLineRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<WmSalesNoticeLineVO | undefined>() // 当前选中的行对象
+const selectedItem = ref<WmSalesNoticeLineApi.MesWmSalesNoticeLineRespVO | undefined>() // 当前选中的行对象
 
 /** 输入框显示文本：展示 "物料编码 - 物料名称"，保持简洁易读 */
 const displayLabel = computed(() => {
@@ -161,7 +161,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: WmSalesNoticeLineVO[]) => {
+const handleSelected = (rows: WmSalesNoticeLineApi.MesWmSalesNoticeLineRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }

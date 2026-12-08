@@ -173,8 +173,8 @@
 <script setup lang="ts">
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { QcIpqcApi, QcIpqcVO } from '@/api/mes/qc/ipqc'
-import IpqcForm from './IpqcForm.vue'
+import * as QcIpqcApi from '@/api/mes/qc/ipqc'
+import IpqcForm from './components/form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
@@ -186,7 +186,7 @@ const message = useMessage()
 const { t } = useI18n()
 
 const loading = ref(true)
-const list = ref<QcIpqcVO[]>([])
+const list = ref<QcIpqcApi.MesQcIpqcRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,

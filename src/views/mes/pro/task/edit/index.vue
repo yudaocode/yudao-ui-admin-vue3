@@ -33,7 +33,7 @@
   </ContentWrap>
 </template>
 <script setup lang="ts">
-import { ProTaskApi } from '@/api/mes/pro/task'
+import * as ProTaskApi from '@/api/mes/pro/task'
 import GanttChart from '../components/GanttChart.vue'
 
 defineOptions({ name: 'MesProTaskGanttEdit' })

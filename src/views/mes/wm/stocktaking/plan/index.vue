@@ -172,8 +172,8 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import { CommonStatusEnum } from '@/utils/constants'
-import { StockTakingPlanApi, type StockTakingPlanVO } from '@/api/mes/wm/stocktaking/plan/index'
-import StockTakingPlanForm from './StockTakingPlanForm.vue'
+import * as StockTakingPlanApi from '@/api/mes/wm/stocktaking/plan'
+import StockTakingPlanForm from './modules/form.vue'
 
 defineOptions({ name: 'MesWmStockTakingPlan' })
 
@@ -181,7 +181,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<StockTakingPlanVO[]>([]) // 列表的数据
+const list = ref<StockTakingPlanApi.MesWmStockTakingPlanRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({
@@ -224,7 +224,7 @@ const openForm = (type: string, id?: number) => {
 }
 
 /** 修改盘点方案状态 */
-const handleStatusChange = async (row: StockTakingPlanVO) => {
+const handleStatusChange = async (row: StockTakingPlanApi.MesWmStockTakingPlanRespVO) => {
   try {
     const newStatus =
       row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE

@@ -97,16 +97,16 @@
 </template>
 
 <script lang="ts" setup>
-import { BatchApi, BatchVO } from '@/api/mes/wm/batch'
+import * as BatchApi from '@/api/mes/wm/batch'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
 import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
 import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
-import BatchTraceDetail from './BatchTraceDetail.vue'
+import BatchTraceDetail from './modules/trace-detail.vue'
 
 defineOptions({ name: 'BatchTrace' })
 
 const loading = ref(true) // 列表的加载中
-const list = ref<BatchVO[]>([]) // 列表的数据
+const list = ref<BatchApi.MesWmBatchRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -146,7 +146,7 @@ const resetQuery = () => {
 }
 
 /** 批次追溯按钮操作 */
-const openDetail = (row: BatchVO) => {
+const openDetail = (row: BatchApi.MesWmBatchRespVO) => {
   detailRef.value.open(row)
 }
 

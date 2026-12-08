@@ -93,10 +93,10 @@
 </template>
 
 <script setup lang="ts">
-import { QcIndicatorResultApi } from '@/api/mes/qc/indicatorresult'
+import * as QcIndicatorResultApi from '@/api/mes/qc/indicatorresult'
 import { getStrDictOptions } from '@/utils/dict'
 import { MesQcResultValueType } from '@/views/mes/utils/constants'
-import { AutoCodeRecordApi } from '@/api/mes/md/autocode/record'
+import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
 
 defineOptions({ name: 'QcIndicatorResultForm' })
 
@@ -112,7 +112,10 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
+// 明细行含前端回填的 valueNumber（数值型检测值），提交前转回 value
+const formData = ref<
+  Omit<Partial<QcIndicatorResultApi.MesQcIndicatorResultRespVO>, 'items'> & { items: any[] }
+>({
   id: undefined as number | undefined,
   code: undefined as string | undefined,
   qcId: undefined as number | undefined,
@@ -140,7 +143,11 @@ const open = async (type: string, id?: number) => {
   // 加载数据
   formLoading.value = true
   try {
-    formData.value = await QcIndicatorResultApi.getDetail(props.qcId, props.qcType, id)
+    formData.value = (await QcIndicatorResultApi.getIndicatorResultDetail(
+      props.qcId,
+      props.qcType,
+      id
+    )) as typeof formData.value
     formData.value.qcId = props.qcId
     formData.value.qcType = props.qcType
     // 回填数值用于 el-input-number 绑定
@@ -184,10 +191,14 @@ const submitForm = async () => {
     })
     // 提交请求
     if (formType.value === 'create') {
-      await QcIndicatorResultApi.createResult(data)
+      await QcIndicatorResultApi.createIndicatorResult(
+        data as QcIndicatorResultApi.MesQcIndicatorResultSaveReqVO
+      )
       message.success(t('common.createSuccess'))
     } else {
-      await QcIndicatorResultApi.updateResult(data)
+      await QcIndicatorResultApi.updateIndicatorResult(
+        data as QcIndicatorResultApi.MesQcIndicatorResultSaveReqVO
+      )
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

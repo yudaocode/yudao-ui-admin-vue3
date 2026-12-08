@@ -32,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-import { WmWarehouseApi, WmWarehouseVO } from '@/api/mes/wm/warehouse'
+import * as WmWarehouseApi from '@/api/mes/wm/warehouse'
 
 defineOptions({ name: 'WmWarehouseSelect', inheritAttrs: false })
 
@@ -52,12 +52,12 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: WmWarehouseVO | undefined]
+  change: [item: WmWarehouseApi.MesWmWarehouseRespVO | undefined]
 }>()
 
-const allList = ref<WmWarehouseVO[]>([])
-const filteredList = ref<WmWarehouseVO[]>([])
-const selectedItem = ref<WmWarehouseVO | undefined>() // 当前选中的仓库对象（用于 tooltip 展示）
+const allList = ref<WmWarehouseApi.MesWmWarehouseRespVO[]>([])
+const filteredList = ref<WmWarehouseApi.MesWmWarehouseRespVO[]>([])
+const selectedItem = ref<WmWarehouseApi.MesWmWarehouseRespVO | undefined>() // 当前选中的仓库对象（用于 tooltip 展示）
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -101,7 +101,7 @@ watch(
 
 /** 加载仓库列表 */
 onMounted(async () => {
-  allList.value = await WmWarehouseApi.getWarehouseSimpleList()
+  allList.value = await WmWarehouseApi.getSimpleWarehouseList()
   filteredList.value = allList.value
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {

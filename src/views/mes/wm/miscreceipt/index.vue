@@ -198,8 +198,8 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { WmMiscReceiptApi, WmMiscReceiptVO } from '@/api/mes/wm/miscreceipt'
-import MiscReceiptForm from './MiscReceiptForm.vue'
+import * as WmMiscReceiptApi from '@/api/mes/wm/miscreceipt'
+import MiscReceiptForm from './modules/form.vue'
 import { MesWmMiscReceiptStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesWmMiscReceipt' })
@@ -208,7 +208,7 @@ const message = useMessage()
 const { t } = useI18n()
 
 const loading = ref(true)
-const list = ref<WmMiscReceiptVO[]>([])
+const list = ref<WmMiscReceiptApi.MesWmMiscReceiptRespVO[]>([])
 const total = ref(0)
 const exportLoading = ref(false)
 const queryParams = reactive({

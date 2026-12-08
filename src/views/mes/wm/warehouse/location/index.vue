@@ -132,9 +132,9 @@ import { isPositiveId, parseId } from '@/utils/id'
 
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
-import { WmWarehouseApi } from '@/api/mes/wm/warehouse'
-import { WmWarehouseLocationApi, WmWarehouseLocationVO } from '@/api/mes/wm/warehouse/location'
-import LocationForm from './LocationForm.vue'
+import * as WmWarehouseApi from '@/api/mes/wm/warehouse'
+import * as WmWarehouseLocationApi from '@/api/mes/wm/warehouse/location'
+import LocationForm from './modules/form.vue'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 
@@ -146,7 +146,7 @@ const router = useRouter()
 const route = useRoute()
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WmWarehouseLocationVO[]>([]) // 列表的数据
+const list = ref<WmWarehouseLocationApi.MesWmWarehouseLocationRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const currentWarehouse = ref<{ id: number; name: string }>({
   id: 0,
@@ -228,7 +228,7 @@ const handleDelete = async (id: number) => {
 
 /** 查看库区条码 */
 const barcodeDetailRef = ref()
-const handleBarcode = async (row: WmWarehouseLocationVO) => {
+const handleBarcode = async (row: WmWarehouseLocationApi.MesWmWarehouseLocationRespVO) => {
   await barcodeDetailRef.value.openByBusiness(
     row.id,
     BarcodeBizTypeEnum.LOCATION,

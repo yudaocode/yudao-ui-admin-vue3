@@ -35,24 +35,24 @@
 </template>
 
 <script setup lang="ts">
-import { DvMachineryTypeApi, DvMachineryTypeVO } from '@/api/mes/dv/machinery/type'
+import * as DvMachineryTypeApi from '@/api/mes/dv/machinery/type'
 import { handleTree } from '@/utils/tree'
 import { Search as iconSearch } from '@element-plus/icons-vue'
 
 defineOptions({ name: 'MachineryTypeTree' })
 
 const emit = defineEmits<{
-  nodeClick: [data: DvMachineryTypeVO | undefined]
+  nodeClick: [data: DvMachineryTypeApi.MesDvMachineryTypeRespVO | undefined]
 }>()
 
 const treeRef = ref() // 树组件 Ref
 const filterText = ref('') // 搜索关键字
-const treeData = ref<DvMachineryTypeVO[]>([]) // 树形数据
+const treeData = ref<DvMachineryTypeApi.MesDvMachineryTypeRespVO[]>([]) // 树形数据
 const treeProps = { children: 'children', label: 'name' } // 树属性映射
 let currentNodeId: number | undefined // 当前选中节点 ID（用于 toggle 判断）
 
 /** 过滤树节点（按名称匹配） */
-const filterNode = (value: string, data: DvMachineryTypeVO) => {
+const filterNode = (value: string, data: DvMachineryTypeApi.MesDvMachineryTypeRespVO) => {
   if (!value) {
     return true
   }
@@ -65,7 +65,7 @@ watch(filterText, (val) => {
 })
 
 /** 点击树节点：支持 toggle（再次点击同一节点取消选中） */
-const handleNodeClick = (data: DvMachineryTypeVO) => {
+const handleNodeClick = (data: DvMachineryTypeApi.MesDvMachineryTypeRespVO) => {
   if (currentNodeId === data.id) {
     // 再次点击同一节点：取消选中
     treeRef.value?.setCurrentKey(undefined)
@@ -80,7 +80,7 @@ const handleNodeClick = (data: DvMachineryTypeVO) => {
 
 /** 加载分类树数据 */
 const loadTree = async () => {
-  const list = await DvMachineryTypeApi.getMachineryTypeSimpleList()
+  const list = await DvMachineryTypeApi.getSimpleMachineryTypeList()
   treeData.value = handleTree(list)
 }
 

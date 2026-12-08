@@ -157,10 +157,10 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
-import { WmProductReceiptApi, WmProductReceiptVO } from '@/api/mes/wm/productreceipt'
+import * as WmProductReceiptApi from '@/api/mes/wm/productreceipt'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
 import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
-import ProductReceiptForm from './ProductReceiptForm.vue'
+import ProductReceiptForm from './modules/form.vue'
 import { MesWmProductReceiptStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesWmProductReceipt' })
@@ -169,7 +169,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WmProductReceiptVO[]>([]) // 列表的数据
+const list = ref<WmProductReceiptApi.MesWmProductReceiptRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({

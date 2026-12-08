@@ -153,8 +153,8 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
-import { ProCardApi, ProCardVO } from '@/api/mes/pro/card'
-import CardForm from './CardForm.vue'
+import * as ProCardApi from '@/api/mes/pro/card'
+import CardForm from './modules/form.vue'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
 import ProWorkOrderSelect from '@/views/mes/pro/workorder/components/ProWorkOrderSelect.vue'
 import { BarcodeBizTypeEnum, MesProCardStatusEnum } from '@/views/mes/utils/constants'
@@ -166,7 +166,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ProCardVO[]>([]) // 列表的数据
+const list = ref<ProCardApi.MesProCardRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({

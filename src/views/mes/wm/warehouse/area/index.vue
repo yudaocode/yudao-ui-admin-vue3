@@ -157,9 +157,9 @@ import { isPositiveId, parseId } from '@/utils/id'
 
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
-import { WmWarehouseLocationApi } from '@/api/mes/wm/warehouse/location'
-import { WmWarehouseAreaApi, WmWarehouseAreaVO } from '@/api/mes/wm/warehouse/area'
-import AreaForm from './AreaForm.vue'
+import * as WmWarehouseLocationApi from '@/api/mes/wm/warehouse/location'
+import * as WmWarehouseAreaApi from '@/api/mes/wm/warehouse/area'
+import AreaForm from './components/form.vue'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 
@@ -170,13 +170,13 @@ const { t } = useI18n() // 国际化
 const route = useRoute()
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WmWarehouseAreaVO[]>([]) // 列表的数据
+const list = ref<WmWarehouseAreaApi.MesWmWarehouseAreaRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const currentLocation = ref<{
   id: number
   name: string
   warehouseId: number
-  warehouseName: string
+  warehouseName?: string
 }>({
   id: 0,
   name: '',
@@ -261,7 +261,7 @@ const handleDelete = async (id: number) => {
 
 /** 查看库位条码 */
 const barcodeDetailRef = ref()
-const handleBarcode = async (row: WmWarehouseAreaVO) => {
+const handleBarcode = async (row: WmWarehouseAreaApi.MesWmWarehouseAreaRespVO) => {
   await barcodeDetailRef.value.openByBusiness(row.id, BarcodeBizTypeEnum.AREA, row.code, row.name)
 }
 

@@ -130,19 +130,19 @@
 
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { QcPendingInspectApi, QcPendingInspectVO } from '@/api/mes/qc/pendinginspect'
+import * as QcPendingInspectApi from '@/api/mes/qc/pendinginspect'
 import { MesQcTypeEnum } from '@/views/mes/utils/constants'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import IqcForm from '@/views/mes/qc/iqc/IqcForm.vue'
-import IpqcForm from '@/views/mes/qc/ipqc/IpqcForm.vue'
-import RqcForm from '@/views/mes/qc/rqc/RqcForm.vue'
-import OqcForm from '@/views/mes/qc/oqc/OqcForm.vue'
+import IqcForm from '@/views/mes/qc/iqc/components/form.vue'
+import IpqcForm from '@/views/mes/qc/ipqc/components/form.vue'
+import RqcForm from '@/views/mes/qc/rqc/components/form.vue'
+import OqcForm from '@/views/mes/qc/oqc/components/form.vue'
 
 defineOptions({ name: 'MesQcPendingInspect' })
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<QcPendingInspectVO[]>([]) // 列表的数据
+const list = ref<QcPendingInspectApi.MesQcPendingInspectRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -178,7 +178,7 @@ const resetQuery = () => {
 
 /** 创建 IQC 来料检验单 */
 const iqcFormRef = ref()
-const handleCreateIqc = (row: QcPendingInspectVO) => {
+const handleCreateIqc = (row: QcPendingInspectApi.MesQcPendingInspectRespVO) => {
   iqcFormRef.value.open('create', undefined, {
     sourceDocType: row.sourceDocType,
     sourceDocId: row.sourceDocId,
@@ -194,7 +194,7 @@ const handleCreateIqc = (row: QcPendingInspectVO) => {
 
 /** 创建 IPQC 过程检验单 */
 const ipqcFormRef = ref()
-const handleCreateIpqc = (row: QcPendingInspectVO) => {
+const handleCreateIpqc = (row: QcPendingInspectApi.MesQcPendingInspectRespVO) => {
   ipqcFormRef.value.open('create', undefined, {
     sourceDocType: row.sourceDocType,
     sourceDocId: row.sourceDocId,
@@ -212,7 +212,7 @@ const handleCreateIpqc = (row: QcPendingInspectVO) => {
 
 /** 创建 RQC 退货检验单 */
 const rqcFormRef = ref()
-const handleCreateRqc = (row: QcPendingInspectVO) => {
+const handleCreateRqc = (row: QcPendingInspectApi.MesQcPendingInspectRespVO) => {
   rqcFormRef.value.open('create', undefined, {
     sourceDocType: row.sourceDocType,
     sourceDocId: row.sourceDocId,
@@ -230,7 +230,7 @@ const handleCreateRqc = (row: QcPendingInspectVO) => {
 
 /** 创建 OQC 出货检验单 */
 const oqcFormRef = ref()
-const handleCreateOqc = (row: QcPendingInspectVO) => {
+const handleCreateOqc = (row: QcPendingInspectApi.MesQcPendingInspectRespVO) => {
   oqcFormRef.value.open('create', undefined, {
     sourceDocType: row.sourceDocType,
     sourceDocId: row.sourceDocId,

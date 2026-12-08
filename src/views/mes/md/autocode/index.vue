@@ -126,8 +126,8 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { AutoCodeRuleApi, AutoCodeRuleVO } from '@/api/mes/md/autocode/rule'
-import AutoCodeRuleForm from './AutoCodeRuleForm.vue'
+import * as AutoCodeRuleApi from '@/api/mes/md/autocode/rule'
+import AutoCodeRuleForm from './modules/form.vue'
 
 defineOptions({ name: 'MesAutoCodeRule' })
 
@@ -135,7 +135,7 @@ const message = useMessage()
 const { t } = useI18n()
 
 const loading = ref(true)
-const list = ref<AutoCodeRuleVO[]>([])
+const list = ref<AutoCodeRuleApi.MesMdAutoCodeRuleRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,

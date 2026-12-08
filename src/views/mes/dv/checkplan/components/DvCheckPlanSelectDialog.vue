@@ -135,7 +135,7 @@
 <script setup lang="ts">
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { dateFormatter2 } from '@/utils/formatTime'
-import { DvCheckPlanApi, DvCheckPlanVO } from '@/api/mes/dv/checkplan'
+import * as DvCheckPlanApi from '@/api/mes/dv/checkplan'
 
 defineOptions({ name: 'DvCheckPlanSelectDialog' })
 
@@ -164,35 +164,35 @@ const alertTitle = computed(() => {
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: DvCheckPlanVO[]]
+  selected: [rows: DvCheckPlanApi.MesDvCheckPlanRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<DvCheckPlanVO[]>([]) // 列表
+const list = ref<DvCheckPlanApi.MesDvCheckPlanRespVO[]>([]) // 列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<DvCheckPlanVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<DvCheckPlanApi.MesDvCheckPlanRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<DvCheckPlanVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<DvCheckPlanApi.MesDvCheckPlanRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: DvCheckPlanVO[]) => {
+const handleSelectionChange = (rows: DvCheckPlanApi.MesDvCheckPlanRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: DvCheckPlanVO) => {
+const handleRadioChange = (row: DvCheckPlanApi.MesDvCheckPlanRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: DvCheckPlanVO) => {
+const handleRowClick = (row: DvCheckPlanApi.MesDvCheckPlanRespVO) => {
   if (props.multiple) {
     return
   }
@@ -201,7 +201,7 @@ const handleRowClick = (row: DvCheckPlanVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: DvCheckPlanVO) => {
+const handleRowDblClick = (row: DvCheckPlanApi.MesDvCheckPlanRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

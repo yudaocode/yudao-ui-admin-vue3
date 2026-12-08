@@ -100,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import { MdWorkstationApi, MdWorkstationVO } from '@/api/mes/md/workstation'
+import * as MdWorkstationApi from '@/api/mes/md/workstation'
 import { CommonStatusEnum } from '@/utils/constants'
 import ProProcessSelect from '@/views/mes/pro/process/components/ProProcessSelect.vue'
 import MdWorkshopSelect from '@/views/mes/md/workstation/components/MdWorkshopSelect.vue'
@@ -119,35 +119,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: MdWorkstationVO[]]
+  selected: [rows: MdWorkstationApi.MesMdWorkstationRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<MdWorkstationVO[]>([]) // 工作站列表
+const list = ref<MdWorkstationApi.MesMdWorkstationRespVO[]>([]) // 工作站列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<MdWorkstationVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<MdWorkstationApi.MesMdWorkstationRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<MdWorkstationVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<MdWorkstationApi.MesMdWorkstationRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: MdWorkstationVO[]) => {
+const handleSelectionChange = (rows: MdWorkstationApi.MesMdWorkstationRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: MdWorkstationVO) => {
+const handleRadioChange = (row: MdWorkstationApi.MesMdWorkstationRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: MdWorkstationVO) => {
+const handleRowClick = (row: MdWorkstationApi.MesMdWorkstationRespVO) => {
   if (props.multiple) {
     return
   }
@@ -156,7 +156,7 @@ const handleRowClick = (row: MdWorkstationVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: MdWorkstationVO) => {
+const handleRowDblClick = (row: MdWorkstationApi.MesMdWorkstationRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

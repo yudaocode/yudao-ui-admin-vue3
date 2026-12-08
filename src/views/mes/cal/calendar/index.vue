@@ -18,9 +18,9 @@
 </template>
 
 <script setup lang="ts">
-import TypeView from './TypeView.vue'
-import TeamView from './TeamView.vue'
-import UserView from './UserView.vue'
+import TypeView from './modules/type-view.vue'
+import TeamView from './modules/team-view.vue'
+import UserView from './modules/user-view.vue'
 
 defineOptions({ name: 'MesCalCalendar' })
 

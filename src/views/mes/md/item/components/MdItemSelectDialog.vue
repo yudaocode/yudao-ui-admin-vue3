@@ -125,8 +125,8 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import { dateFormatter } from '@/utils/formatTime'
-import { MdItemApi, MdItemVO } from '@/api/mes/md/item'
-import { MdItemTypeVO } from '@/api/mes/md/item/type'
+import * as MdItemApi from '@/api/mes/md/item'
+import { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
 import MdItemTypeTree from '@/views/mes/md/item/type/components/MdItemTypeTree.vue'
 
 defineOptions({ name: 'MdItemSelectDialog' })
@@ -142,36 +142,36 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: MdItemVO[]]
+  selected: [rows: MdItemApi.MesMdItemRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<MdItemVO[]>([]) // 物料列表
+const list = ref<MdItemApi.MesMdItemRespVO[]>([]) // 物料列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
 const typeTreeRef = ref() // 分类树 Ref
-const selectedRows = ref<MdItemVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<MdItemApi.MesMdItemRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<MdItemVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<MdItemApi.MesMdItemRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: MdItemVO[]) => {
+const handleSelectionChange = (rows: MdItemApi.MesMdItemRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: MdItemVO) => {
+const handleRadioChange = (row: MdItemApi.MesMdItemRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: MdItemVO) => {
+const handleRowClick = (row: MdItemApi.MesMdItemRespVO) => {
   if (props.multiple) {
     return
   }
@@ -180,7 +180,7 @@ const handleRowClick = (row: MdItemVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: MdItemVO) => {
+const handleRowDblClick = (row: MdItemApi.MesMdItemRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return
@@ -193,7 +193,7 @@ const handleRowDblClick = (row: MdItemVO) => {
 // ==================== 分类树 ====================
 
 /** 点击分类树节点，按分类筛选（支持取消选中） */
-const handleNodeClick = (data: MdItemTypeVO | undefined) => {
+const handleNodeClick = (data: MesMdItemTypeRespVO | undefined) => {
   queryParams.itemTypeId = data?.id
   handleQuery()
 }

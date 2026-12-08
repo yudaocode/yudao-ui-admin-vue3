@@ -144,16 +144,16 @@
   <AreaForm ref="areaFormRef" />
 
   <!-- 批次详情弹窗 -->
-  <BatchForm ref="batchFormRef" />
+  <BatchDetail ref="batchDetailRef" />
 </template>
 
 <script setup lang="ts">
 import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { WmMaterialStockApi, WmMaterialStockVO } from '@/api/mes/wm/materialstock'
+import * as WmMaterialStockApi from '@/api/mes/wm/materialstock'
 import MdItemTypeTree from '@/views/mes/md/item/type/components/MdItemTypeTree.vue'
-import AreaForm from '@/views/mes/wm/warehouse/area/AreaForm.vue'
-import BatchForm from '@/views/mes/wm/batch/BatchForm.vue'
+import AreaForm from '@/views/mes/wm/warehouse/area/components/form.vue'
+import BatchDetail from '@/views/mes/wm/batch/components/detail.vue'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
 import WmWarehouseSelect from '@/views/mes/wm/warehouse/components/WmWarehouseSelect.vue'
 import WmWarehouseLocationSelect from '@/views/mes/wm/warehouse/components/WmWarehouseLocationSelect.vue'
@@ -163,7 +163,7 @@ defineOptions({ name: 'MesWmMaterialStock' })
 const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WmMaterialStockVO[]>([]) // 列表的数据
+const list = ref<WmMaterialStockApi.MesWmMaterialStockRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -215,7 +215,7 @@ const handleTypeNodeClick = (row: any) => {
 }
 
 /** 处理冻结状态切换 */
-const handleFrozenChange = async (row: WmMaterialStockVO) => {
+const handleFrozenChange = async (row: WmMaterialStockApi.MesWmMaterialStockRespVO) => {
   try {
     const text = row.frozen ? '冻结' : '解冻'
     await message.confirm('确认要"' + text + '"该库存记录吗?')
@@ -234,9 +234,9 @@ const openAreaDetail = (areaId: number) => {
 }
 
 /** 打开批次详情弹窗 */
-const batchFormRef = ref()
+const batchDetailRef = ref()
 const openBatchDetail = (batchId: number) => {
-  batchFormRef.value.open(batchId)
+  batchDetailRef.value.open(batchId)
 }
 
 /** 导出按钮操作 */

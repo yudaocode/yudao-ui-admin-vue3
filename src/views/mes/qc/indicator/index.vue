@@ -144,8 +144,8 @@
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { QcIndicatorApi, QcIndicatorVO } from '@/api/mes/qc/indicator'
-import IndicatorForm from './IndicatorForm.vue'
+import * as QcIndicatorApi from '@/api/mes/qc/indicator'
+import IndicatorForm from './modules/form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'MesQcIndicator' })
@@ -154,7 +154,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<QcIndicatorVO[]>([]) // 列表的数据
+const list = ref<QcIndicatorApi.MesQcIndicatorRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({

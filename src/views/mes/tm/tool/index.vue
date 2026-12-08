@@ -183,9 +183,9 @@
 <script setup lang="ts">
 import { dateFormatter, formatDate } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { TmToolApi, TmToolVO } from '@/api/mes/tm/tool'
+import * as TmToolApi from '@/api/mes/tm/tool'
 import TmToolTypeList from './type/components/TmToolTypeList.vue'
-import ToolForm from './ToolForm.vue'
+import ToolForm from './modules/form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { MesMaintenTypeEnum } from '@/views/mes/utils/constants'
 
@@ -195,7 +195,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<TmToolVO[]>([]) // 列表的数据
+const list = ref<TmToolApi.MesTmToolRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

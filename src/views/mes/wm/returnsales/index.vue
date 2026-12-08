@@ -191,9 +191,9 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { WmReturnSalesApi, WmReturnSalesVO } from '@/api/mes/wm/returnsales'
+import * as WmReturnSalesApi from '@/api/mes/wm/returnsales'
 import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
-import ReturnSalesForm from './ReturnSalesForm.vue'
+import ReturnSalesForm from './modules/form.vue'
 import { MesWmReturnSalesStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesWmReturnSales' })
@@ -202,7 +202,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WmReturnSalesVO[]>([]) // 列表的数据
+const list = ref<WmReturnSalesApi.MesWmReturnSalesRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({

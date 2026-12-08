@@ -1,70 +1,90 @@
 import request from '@/config/axios'
 
-// MES 销售退货单 VO
-export interface WmReturnSalesVO {
-  id?: number
-  code?: string
-  name: string
-  salesOrderCode?: string
-  clientId?: number
-  clientCode?: string
-  clientName?: string
-  returnDate?: string
-  returnReason?: string
-  status?: number
-  remark?: string
-  createTime?: string
+/** MES 销售退货单分页 Request VO */
+export interface MesWmReturnSalesPageReqVO extends PageParam {
+  code?: string // 退货单编号
+  name?: string // 退货单名称
+  salesOrderCode?: string // 销售订单编号
+  clientId?: number // 客户 ID
+  status?: number // 状态
+  returnDate?: string[] // 退货日期
 }
 
-// MES 销售退货单 API
-export const WmReturnSalesApi = {
-  // 查询销售退货单分页
-  getReturnSalesPage: async (params: any) => {
-    return await request.get({ url: '/mes/wm/return-sales/page', params })
-  },
+/** MES 销售退货单新增/修改 Request VO */
+export interface MesWmReturnSalesSaveReqVO {
+  id?: number // 编号
+  code: string // 退货单编号
+  name: string // 退货单名称
+  salesOrderCode?: string // 销售订单编号
+  clientId: number // 客户 ID
+  returnDate: string // 退货日期
+  returnReason: string // 退货原因
+  remark?: string // 备注
+}
 
-  // 查询销售退货单详情
-  getReturnSales: async (id: number) => {
-    return await request.get({ url: '/mes/wm/return-sales/get?id=' + id })
-  },
+/** MES 销售退货单 Response VO */
+export interface MesWmReturnSalesRespVO {
+  id: number // 编号
+  code: string // 退货单编号
+  name: string // 退货单名称
+  salesOrderCode?: string // 销售订单编号
+  clientId: number // 客户 ID
+  clientCode?: string // 客户编码
+  clientName?: string // 客户名称
+  clientNickname?: string // 客户简称
+  returnDate?: string // 退货日期
+  returnReason?: string // 退货原因
+  status: number // 状态
+  remark?: string // 备注
+  createTime: string // 创建时间
+}
 
-  // 新增销售退货单
-  createReturnSales: async (data: WmReturnSalesVO) => {
-    return await request.post({ url: '/mes/wm/return-sales/create', data })
-  },
+/** 查询销售退货单分页 */
+export const getReturnSalesPage = async (params: MesWmReturnSalesPageReqVO) => {
+  return await request.get<PageResult<MesWmReturnSalesRespVO[]>>({ url: '/mes/wm/return-sales/page', params })
+}
 
-  // 修改销售退货单
-  updateReturnSales: async (data: WmReturnSalesVO) => {
-    return await request.put({ url: '/mes/wm/return-sales/update', data })
-  },
+/** 查询销售退货单详情 */
+export const getReturnSales = async (id: number) => {
+  return await request.get<MesWmReturnSalesRespVO>({ url: '/mes/wm/return-sales/get?id=' + id })
+}
 
-  // 删除销售退货单
-  deleteReturnSales: async (id: number) => {
-    return await request.delete({ url: '/mes/wm/return-sales/delete?id=' + id })
-  },
+/** 新增销售退货单 */
+export const createReturnSales = async (data: MesWmReturnSalesSaveReqVO) => {
+  return await request.post<number>({ url: '/mes/wm/return-sales/create', data })
+}
 
-  // 提交销售退货单
-  submitReturnSales: async (id: number) => {
-    return await request.put({ url: '/mes/wm/return-sales/submit?id=' + id })
-  },
+/** 修改销售退货单 */
+export const updateReturnSales = async (data: MesWmReturnSalesSaveReqVO) => {
+  return await request.put<boolean>({ url: '/mes/wm/return-sales/update', data })
+}
 
-  // 执行退货
-  finishReturnSales: async (id: number) => {
-    return await request.put({ url: '/mes/wm/return-sales/finish?id=' + id })
-  },
+/** 删除销售退货单 */
+export const deleteReturnSales = async (id: number) => {
+  return await request.delete<boolean>({ url: '/mes/wm/return-sales/delete?id=' + id })
+}
 
-  // 执行上架
-  stockReturnSales: async (id: number) => {
-    return await request.put({ url: '/mes/wm/return-sales/stock?id=' + id })
-  },
+/** 提交销售退货单 */
+export const submitReturnSales = async (id: number) => {
+  return await request.put<boolean>({ url: '/mes/wm/return-sales/submit?id=' + id })
+}
 
-  // 取消销售退货单
-  cancelReturnSales: async (id: number) => {
-    return await request.put({ url: '/mes/wm/return-sales/cancel?id=' + id })
-  },
+/** 执行退货 */
+export const finishReturnSales = async (id: number) => {
+  return await request.put<boolean>({ url: '/mes/wm/return-sales/finish?id=' + id })
+}
 
-  // 导出销售退货单 Excel
-  exportReturnSales: async (params: any) => {
-    return await request.download({ url: '/mes/wm/return-sales/export-excel', params })
-  }
+/** 执行上架 */
+export const stockReturnSales = async (id: number) => {
+  return await request.put<boolean>({ url: '/mes/wm/return-sales/stock?id=' + id })
+}
+
+/** 取消销售退货单 */
+export const cancelReturnSales = async (id: number) => {
+  return await request.put<boolean>({ url: '/mes/wm/return-sales/cancel?id=' + id })
+}
+
+/** 导出销售退货单 Excel */
+export const exportReturnSales = async (params: MesWmReturnSalesPageReqVO) => {
+  return await request.download({ url: '/mes/wm/return-sales/export-excel', params })
 }

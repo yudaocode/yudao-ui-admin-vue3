@@ -1,48 +1,65 @@
 import request from '@/config/axios'
 
-// MES 委外收货明细 VO
-export interface WmOutsourceReceiptDetailVO {
-  id: number
-  lineId: number
-  receiptId: number
-  itemId: number
-  itemCode: string
-  itemName: string
-  batchCode: string
-  quantity: number
-  locationId: number
-  locationName: string
-  remark: string
-  createTime: string
+/** MES 外协入库明细新增/修改 Request VO */
+export interface MesWmOutsourceReceiptDetailSaveReqVO {
+  id?: number // 编号
+  lineId: number // 入库单行编号
+  receiptId: number // 入库单编号
+  itemId: number // 物料编号
+  quantity: number // 上架数量
+  batchId?: number // 批次编号
+  warehouseId?: number // 仓库编号
+  locationId?: number // 库区编号
+  areaId?: number // 库位编号
+  remark?: string // 备注
 }
 
-// MES 委外收货明细 API
-export const WmOutsourceReceiptDetailApi = {
-  // 查询委外收货明细列表（按行编号）
-  getOutsourceReceiptDetailListByLineId: async (lineId: number) => {
-    return await request.get({
-      url: '/mes/wm/outsource-receipt-detail/list-by-line',
-      params: { lineId }
-    })
-  },
+/** MES 外协入库明细 Response VO */
+export interface MesWmOutsourceReceiptDetailRespVO {
+  id: number // 编号
+  lineId: number // 入库单行编号
+  receiptId: number // 入库单编号
+  itemId: number // 物料编号
+  itemCode?: string // 物料编码
+  itemName?: string // 物料名称
+  specification?: string // 规格型号
+  unitMeasureName?: string // 计量单位名称
+  quantity?: number // 上架数量
+  batchId?: number // 批次编号
+  warehouseId?: number // 仓库编号
+  warehouseName?: string // 仓库名称
+  locationId?: number // 库区编号
+  locationName?: string // 库区名称
+  areaId?: number // 库位编号
+  areaName?: string // 库位名称
+  remark?: string // 备注
+  createTime: string // 创建时间
+}
 
-  // 查询委外收货明细详情
-  getOutsourceReceiptDetail: async (id: number) => {
-    return await request.get({ url: '/mes/wm/outsource-receipt-detail/get?id=' + id })
-  },
+/** 查询委外收货明细列表（按行编号） */
+export const getOutsourceReceiptDetailListByLineId = async (lineId: number) => {
+  return await request.get<MesWmOutsourceReceiptDetailRespVO[]>({
+    url: '/mes/wm/outsource-receipt-detail/list-by-line',
+    params: { lineId }
+  })
+}
 
-  // 新增委外收货明细
-  createOutsourceReceiptDetail: async (data: WmOutsourceReceiptDetailVO) => {
-    return await request.post({ url: '/mes/wm/outsource-receipt-detail/create', data })
-  },
+/** 查询委外收货明细详情 */
+export const getOutsourceReceiptDetail = async (id: number) => {
+  return await request.get<MesWmOutsourceReceiptDetailRespVO>({ url: '/mes/wm/outsource-receipt-detail/get?id=' + id })
+}
 
-  // 修改委外收货明细
-  updateOutsourceReceiptDetail: async (data: WmOutsourceReceiptDetailVO) => {
-    return await request.put({ url: '/mes/wm/outsource-receipt-detail/update', data })
-  },
+/** 新增委外收货明细 */
+export const createOutsourceReceiptDetail = async (data: MesWmOutsourceReceiptDetailSaveReqVO) => {
+  return await request.post<number>({ url: '/mes/wm/outsource-receipt-detail/create', data })
+}
 
-  // 删除委外收货明细
-  deleteOutsourceReceiptDetail: async (id: number) => {
-    return await request.delete({ url: '/mes/wm/outsource-receipt-detail/delete?id=' + id })
-  }
+/** 修改委外收货明细 */
+export const updateOutsourceReceiptDetail = async (data: MesWmOutsourceReceiptDetailSaveReqVO) => {
+  return await request.put<boolean>({ url: '/mes/wm/outsource-receipt-detail/update', data })
+}
+
+/** 删除委外收货明细 */
+export const deleteOutsourceReceiptDetail = async (id: number) => {
+  return await request.delete<boolean>({ url: '/mes/wm/outsource-receipt-detail/delete?id=' + id })
 }

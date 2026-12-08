@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { DvMachineryTypeApi, DvMachineryTypeVO } from '@/api/mes/dv/machinery/type'
+import * as DvMachineryTypeApi from '@/api/mes/dv/machinery/type'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'DvMachineryTypeSelect', inheritAttrs: false })
@@ -44,12 +44,12 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: DvMachineryTypeVO | undefined]
+  change: [item: DvMachineryTypeApi.MesDvMachineryTypeRespVO | undefined]
 }>()
 
-const allList = ref<DvMachineryTypeVO[]>([])
+const allList = ref<DvMachineryTypeApi.MesDvMachineryTypeRespVO[]>([])
 const treeData = ref<any[]>([])
-const selectedItem = ref<DvMachineryTypeVO | undefined>() // 当前选中的分类对象（用于 tooltip 展示）
+const selectedItem = ref<DvMachineryTypeApi.MesDvMachineryTypeRespVO | undefined>() // 当前选中的分类对象（用于 tooltip 展示）
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -87,7 +87,7 @@ watch(
 )
 
 onMounted(async () => {
-  allList.value = await DvMachineryTypeApi.getMachineryTypeSimpleList()
+  allList.value = await DvMachineryTypeApi.getSimpleMachineryTypeList()
   treeData.value = markParentsDisabled(handleTree(allList.value))
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {

@@ -190,8 +190,8 @@
 <script setup lang="ts">
 import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { CalPlanApi, CalPlanVO } from '@/api/mes/cal/plan'
-import CalPlanForm from './CalPlanForm.vue'
+import * as CalPlanApi from '@/api/mes/cal/plan'
+import CalPlanForm from './modules/form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { MesCalPlanStatusEnum } from '@/views/mes/utils/constants'
 
@@ -201,7 +201,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<CalPlanVO[]>([]) // 列表的数据
+const list = ref<CalPlanApi.MesCalPlanRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({

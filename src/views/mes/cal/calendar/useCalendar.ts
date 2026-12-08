@@ -1,6 +1,6 @@
 import { ref, watch } from 'vue'
-import { CalCalendarApi, CalCalendarDayVO } from '@/api/mes/cal/calendar'
-import { CalHolidayApi, CalHolidayVO } from '@/api/mes/cal/holiday'
+import * as CalCalendarApi from '@/api/mes/cal/calendar'
+import * as CalHolidayApi from '@/api/mes/cal/holiday'
 import { formatDate } from '@/utils/formatTime'
 import { HolidayType } from '@/views/mes/utils/constants'
 
@@ -12,7 +12,7 @@ import { HolidayType } from '@/views/mes/utils/constants'
 export function useCalendar() {
   const loading = ref(false)
   const currentDate = ref(new Date())
-  const calendarDayMap = ref<Map<string, CalCalendarDayVO>>(new Map())
+  const calendarDayMap = ref<Map<string, CalCalendarApi.CalCalendarDayVO>>(new Map())
   const holidaySet = ref(new Set<string>())
 
   /** 获取节假日列表，按当前月份范围加载 */
@@ -26,7 +26,7 @@ export function useCalendar() {
     if (!list) {
       return
     }
-    list.forEach((item: CalHolidayVO) => {
+    list.forEach((item: CalHolidayApi.MesCalHolidayRespVO) => {
       const day = item.day ? formatDate(item.day as any, 'YYYY-MM-DD') : ''
       if (day && item.type === HolidayType.HOLIDAY) {
         holidaySet.value.add(day)
@@ -48,7 +48,7 @@ export function useCalendar() {
       if (!list) {
         return
       }
-      list.forEach((item: CalCalendarDayVO) => {
+      list.forEach((item: CalCalendarApi.MesCalCalendarRespVO) => {
         const day = item.day ? formatDate(item.day as any, 'YYYY-MM-DD') : ''
         if (day) {
           calendarDayMap.value.set(day, { ...item, day })

@@ -146,7 +146,7 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
-import { WmArrivalNoticeApi, WmArrivalNoticeVO } from '@/api/mes/wm/arrivalnotice'
+import * as WmArrivalNoticeApi from '@/api/mes/wm/arrivalnotice'
 import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
 
 defineOptions({ name: 'WmArrivalNoticeSelectDialog' })
@@ -163,35 +163,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: WmArrivalNoticeVO[]]
+  selected: [rows: WmArrivalNoticeApi.MesWmArrivalNoticeRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<WmArrivalNoticeVO[]>([]) // 列表
+const list = ref<WmArrivalNoticeApi.MesWmArrivalNoticeRespVO[]>([]) // 列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<WmArrivalNoticeVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<WmArrivalNoticeApi.MesWmArrivalNoticeRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<WmArrivalNoticeVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<WmArrivalNoticeApi.MesWmArrivalNoticeRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: WmArrivalNoticeVO[]) => {
+const handleSelectionChange = (rows: WmArrivalNoticeApi.MesWmArrivalNoticeRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: WmArrivalNoticeVO) => {
+const handleRadioChange = (row: WmArrivalNoticeApi.MesWmArrivalNoticeRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: WmArrivalNoticeVO) => {
+const handleRowClick = (row: WmArrivalNoticeApi.MesWmArrivalNoticeRespVO) => {
   if (props.multiple) {
     return
   }
@@ -200,7 +200,7 @@ const handleRowClick = (row: WmArrivalNoticeVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: WmArrivalNoticeVO) => {
+const handleRowDblClick = (row: WmArrivalNoticeApi.MesWmArrivalNoticeRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

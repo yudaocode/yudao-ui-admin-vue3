@@ -141,15 +141,15 @@ import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as WmSnApi from '@/api/mes/wm/sn'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import WmSnGenerateForm from './WmSnGenerateForm.vue'
-import WmSnDetailDialog from './WmSnDetailDialog.vue'
+import WmSnGenerateForm from './modules/form.vue'
+import WmSnDetailDialog from './modules/detail.vue'
 
 defineOptions({ name: 'MesWmSn' })
 
 const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WmSnApi.WmSnGroupVO[]>([]) // 列表的数据
+const list = ref<WmSnApi.MesWmSnGroupRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   // 查询参数
@@ -196,7 +196,7 @@ const openForm = () => {
 
 /** 查看 SN 码明细 */
 const detailRef = ref()
-const openDetail = (row: WmSnApi.WmSnGroupVO) => {
+const openDetail = (row: WmSnApi.MesWmSnGroupRespVO) => {
   detailRef.value.open(row)
 }
 

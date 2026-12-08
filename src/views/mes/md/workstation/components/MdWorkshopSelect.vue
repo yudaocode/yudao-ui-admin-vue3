@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { MdWorkshopApi, MdWorkshopVO } from '@/api/mes/md/workstation/workshop'
+import * as MdWorkshopApi from '@/api/mes/md/workstation/workshop'
 
 defineOptions({ name: 'MdWorkshopSelect', inheritAttrs: false })
 
@@ -53,12 +53,12 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: MdWorkshopVO | undefined]
+  change: [item: MdWorkshopApi.MesMdWorkshopRespVO | undefined]
 }>()
 
-const allList = ref<MdWorkshopVO[]>([])
-const filteredList = ref<MdWorkshopVO[]>([])
-const selectedItem = ref<MdWorkshopVO | undefined>() // 当前选中的车间对象（用于 tooltip 展示）
+const allList = ref<MdWorkshopApi.MesMdWorkshopRespVO[]>([])
+const filteredList = ref<MdWorkshopApi.MesMdWorkshopRespVO[]>([])
+const selectedItem = ref<MdWorkshopApi.MesMdWorkshopRespVO | undefined>() // 当前选中的车间对象（用于 tooltip 展示）
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -102,7 +102,7 @@ watch(
 
 /** 加载车间列表 */
 onMounted(async () => {
-  allList.value = await MdWorkshopApi.getWorkshopSimpleList()
+  allList.value = await MdWorkshopApi.getSimpleWorkshopList()
   filteredList.value = allList.value
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {

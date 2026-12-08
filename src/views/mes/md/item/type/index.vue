@@ -122,8 +122,8 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { handleTree } from '@/utils/tree'
-import { MdItemTypeApi, MdItemTypeVO } from '@/api/mes/md/item/type'
-import MdItemTypeForm from './MdItemTypeForm.vue'
+import * as MdItemTypeApi from '@/api/mes/md/item/type'
+import MdItemTypeForm from './modules/form.vue'
 
 defineOptions({ name: 'MesMdItemType' })
 
@@ -131,7 +131,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<MdItemTypeVO[]>([]) // 列表的数据
+const list = ref<MdItemTypeApi.MesMdItemTypeRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   name: undefined,
   status: undefined

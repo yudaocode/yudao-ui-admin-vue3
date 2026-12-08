@@ -156,7 +156,7 @@
 <script setup lang="ts">
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { ProWorkOrderApi, ProWorkOrderVO } from '@/api/mes/pro/workorder'
+import * as ProWorkOrderApi from '@/api/mes/pro/workorder'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
 import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
 
@@ -175,35 +175,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: ProWorkOrderVO[]]
+  selected: [rows: ProWorkOrderApi.MesProWorkOrderRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<ProWorkOrderVO[]>([]) // 工单列表
+const list = ref<ProWorkOrderApi.MesProWorkOrderRespVO[]>([]) // 工单列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<ProWorkOrderVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<ProWorkOrderApi.MesProWorkOrderRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<ProWorkOrderVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<ProWorkOrderApi.MesProWorkOrderRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: ProWorkOrderVO[]) => {
+const handleSelectionChange = (rows: ProWorkOrderApi.MesProWorkOrderRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: ProWorkOrderVO) => {
+const handleRadioChange = (row: ProWorkOrderApi.MesProWorkOrderRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: ProWorkOrderVO) => {
+const handleRowClick = (row: ProWorkOrderApi.MesProWorkOrderRespVO) => {
   if (props.multiple) {
     return
   }
@@ -212,7 +212,7 @@ const handleRowClick = (row: ProWorkOrderVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: ProWorkOrderVO) => {
+const handleRowDblClick = (row: ProWorkOrderApi.MesProWorkOrderRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

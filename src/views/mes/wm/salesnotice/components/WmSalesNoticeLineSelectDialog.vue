@@ -73,7 +73,7 @@
 
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
-import { WmSalesNoticeLineApi, WmSalesNoticeLineVO } from '@/api/mes/wm/salesnotice/line'
+import * as WmSalesNoticeLineApi from '@/api/mes/wm/salesnotice/line'
 
 defineOptions({ name: 'WmSalesNoticeLineSelectDialog' })
 
@@ -89,35 +89,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: WmSalesNoticeLineVO[]]
+  selected: [rows: WmSalesNoticeLineApi.MesWmSalesNoticeLineRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<WmSalesNoticeLineVO[]>([]) // 列表
+const list = ref<WmSalesNoticeLineApi.MesWmSalesNoticeLineRespVO[]>([]) // 列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<WmSalesNoticeLineVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<WmSalesNoticeLineApi.MesWmSalesNoticeLineRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<WmSalesNoticeLineVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<WmSalesNoticeLineApi.MesWmSalesNoticeLineRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: WmSalesNoticeLineVO[]) => {
+const handleSelectionChange = (rows: WmSalesNoticeLineApi.MesWmSalesNoticeLineRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: WmSalesNoticeLineVO) => {
+const handleRadioChange = (row: WmSalesNoticeLineApi.MesWmSalesNoticeLineRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: WmSalesNoticeLineVO) => {
+const handleRowClick = (row: WmSalesNoticeLineApi.MesWmSalesNoticeLineRespVO) => {
   if (props.multiple) {
     return
   }
@@ -126,7 +126,7 @@ const handleRowClick = (row: WmSalesNoticeLineVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: WmSalesNoticeLineVO) => {
+const handleRowDblClick = (row: WmSalesNoticeLineApi.MesWmSalesNoticeLineRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

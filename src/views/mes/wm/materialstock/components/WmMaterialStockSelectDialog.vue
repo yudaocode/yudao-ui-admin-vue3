@@ -151,8 +151,8 @@
 
 <script setup lang="ts">
 import { dateFormatter2 } from '@/utils/formatTime'
-import { WmMaterialStockApi, WmMaterialStockVO } from '@/api/mes/wm/materialstock'
-import { MdItemTypeVO } from '@/api/mes/md/item/type'
+import * as WmMaterialStockApi from '@/api/mes/wm/materialstock'
+import { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
 import MdItemTypeTree from '@/views/mes/md/item/type/components/MdItemTypeTree.vue'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
 import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
@@ -178,36 +178,36 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: WmMaterialStockVO[]]
+  selected: [rows: WmMaterialStockApi.MesWmMaterialStockRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<WmMaterialStockVO[]>([]) // 库存列表
+const list = ref<WmMaterialStockApi.MesWmMaterialStockRespVO[]>([]) // 库存列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
 const typeTreeRef = ref() // 分类树 Ref
-const selectedRows = ref<WmMaterialStockVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<WmMaterialStockApi.MesWmMaterialStockRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<WmMaterialStockVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<WmMaterialStockApi.MesWmMaterialStockRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: WmMaterialStockVO[]) => {
+const handleSelectionChange = (rows: WmMaterialStockApi.MesWmMaterialStockRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: WmMaterialStockVO) => {
+const handleRadioChange = (row: WmMaterialStockApi.MesWmMaterialStockRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: WmMaterialStockVO) => {
+const handleRowClick = (row: WmMaterialStockApi.MesWmMaterialStockRespVO) => {
   if (props.multiple) {
     return
   }
@@ -216,7 +216,7 @@ const handleRowClick = (row: WmMaterialStockVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: WmMaterialStockVO) => {
+const handleRowDblClick = (row: WmMaterialStockApi.MesWmMaterialStockRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return
@@ -229,7 +229,7 @@ const handleRowDblClick = (row: WmMaterialStockVO) => {
 // ==================== 分类树 ====================
 
 /** 点击分类树节点，按分类筛选（支持取消选中） */
-const handleNodeClick = (data: MdItemTypeVO | undefined) => {
+const handleNodeClick = (data: MesMdItemTypeRespVO | undefined) => {
   queryParams.itemTypeId = data?.id
   handleQuery()
 }

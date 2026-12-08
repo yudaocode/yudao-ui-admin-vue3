@@ -162,9 +162,9 @@
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
-import { WmArrivalNoticeApi, WmArrivalNoticeVO } from '@/api/mes/wm/arrivalnotice'
+import * as WmArrivalNoticeApi from '@/api/mes/wm/arrivalnotice'
 import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
-import ArrivalNoticeForm from './ArrivalNoticeForm.vue'
+import ArrivalNoticeForm from './modules/form.vue'
 import { MesWmArrivalNoticeStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesWmArrivalNotice' })
@@ -173,7 +173,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<WmArrivalNoticeVO[]>([]) // 列表的数据
+const list = ref<WmArrivalNoticeApi.MesWmArrivalNoticeRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const exportLoading = ref(false) // 导出的加载中
 const queryParams = reactive({

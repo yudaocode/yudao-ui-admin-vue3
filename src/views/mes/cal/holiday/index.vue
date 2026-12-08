@@ -30,12 +30,12 @@
   </ContentWrap>
 </template>
 <script setup lang="ts">
-import { CalHolidayApi, CalHolidayVO } from '@/api/mes/cal/holiday'
+import * as CalHolidayApi from '@/api/mes/cal/holiday'
 import { formatDate } from '@/utils/formatTime'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import { SolarDay } from 'tyme4ts'
-import HolidayForm from './HolidayForm.vue'
+import HolidayForm from './modules/form.vue'
 import { checkPermi } from '@/utils/permission'
 import { HolidayType } from '@/views/mes/utils/constants'
 
@@ -58,7 +58,7 @@ const getList = async () => {
   const endDay = current.add(1, 'month').endOf('month').format('YYYY-MM-DD 23:59:59')
   const list = await CalHolidayApi.getHolidayList({ startDay, endDay })
   if (list) {
-    list.forEach((item: CalHolidayVO) => {
+    list.forEach((item: CalHolidayApi.MesCalHolidayRespVO) => {
       // 后端返回的 day 为时间戳（long），格式化为 yyyy-MM-dd
       const day = item.day ? formatDate(item.day as any, 'YYYY-MM-DD') : ''
       if (day && item.type === HolidayType.HOLIDAY) {

@@ -160,9 +160,9 @@
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { ProAndonRecordApi, ProAndonRecordVO } from '@/api/mes/pro/andon/record'
-import AndonRecordForm from './AndonRecordForm.vue'
-import AndonConfigDialog from '../config/AndonConfigForm.vue'
+import * as ProAndonRecordApi from '@/api/mes/pro/andon/record'
+import AndonRecordForm from './modules/form.vue'
+import AndonConfigDialog from '../config/components/list.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { MesProAndonStatusEnum } from '@/views/mes/utils/constants'
 import MdWorkstationSelect from '@/views/mes/md/workstation/components/MdWorkstationSelect.vue'
@@ -175,7 +175,7 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ProAndonRecordVO[]>([]) // 列表的数据
+const list = ref<ProAndonRecordApi.MesProAndonRecordRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,

@@ -255,7 +255,7 @@
 <script setup lang="ts">
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { BatchApi, BatchVO } from '@/api/mes/wm/batch'
+import * as BatchApi from '@/api/mes/wm/batch'
 import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
 import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
 import MdClientSelect from '@/views/mes/md/client/components/MdClientSelect.vue'
@@ -277,35 +277,35 @@ const props = withDefaults(
 
 const message = useMessage()
 const emit = defineEmits<{
-  selected: [rows: BatchVO[]]
+  selected: [rows: BatchApi.MesWmBatchRespVO[]]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<BatchVO[]>([]) // 批次列表
+const list = ref<BatchApi.MesWmBatchRespVO[]>([]) // 批次列表
 const total = ref(0) // 总条数
 
 // ==================== 选中状态 ====================
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<BatchVO[]>([]) // 多选模式：选中行
+const selectedRows = ref<BatchApi.MesWmBatchRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<BatchVO>() // 单选模式：选中行对象
+const currentRadioRow = ref<BatchApi.MesWmBatchRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 
 /** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: BatchVO[]) => {
+const handleSelectionChange = (rows: BatchApi.MesWmBatchRespVO[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：radio 变化 */
-const handleRadioChange = (row: BatchVO) => {
+const handleRadioChange = (row: BatchApi.MesWmBatchRespVO) => {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中 */
-const handleRowClick = (row: BatchVO) => {
+const handleRowClick = (row: BatchApi.MesWmBatchRespVO) => {
   if (props.multiple) {
     return
   }
@@ -314,7 +314,7 @@ const handleRowClick = (row: BatchVO) => {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: BatchVO) => {
+const handleRowDblClick = (row: BatchApi.MesWmBatchRespVO) => {
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

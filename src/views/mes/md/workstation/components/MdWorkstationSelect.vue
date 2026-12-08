@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { MdWorkstationApi, MdWorkstationVO } from '@/api/mes/md/workstation'
+import * as MdWorkstationApi from '@/api/mes/md/workstation'
 import { Search, CircleClose } from '@element-plus/icons-vue'
 import MdWorkstationSelectDialog from './MdWorkstationSelectDialog.vue'
 
@@ -77,14 +77,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: MdWorkstationVO | undefined]
+  change: [item: MdWorkstationApi.MesMdWorkstationRespVO | undefined]
 }>()
 
 const dialogRef = ref() // 弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停
 
 // ==================== 名称回显 ====================
-const selectedItem = ref<MdWorkstationVO | undefined>() // 当前选中的工作站对象
+const selectedItem = ref<MdWorkstationApi.MesMdWorkstationRespVO | undefined>() // 当前选中的工作站对象
 
 /** 输入框显示文本：只展示工作站名称，保持简洁 */
 const displayLabel = computed(() => {
@@ -148,7 +148,7 @@ const handleClick = (e: MouseEvent) => {
 }
 
 /** 弹窗选中回调 */
-const handleSelected = (rows: MdWorkstationVO[]) => {
+const handleSelected = (rows: MdWorkstationApi.MesMdWorkstationRespVO[]) => {
   if (!rows || rows.length === 0) {
     return
   }
