@@ -69,7 +69,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as ProjectApi from '@/api/pms/pm/project'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+import { deleteProject, getProjectPage, restoreProject } from '@/api/pms/pm/project'
 import { dateFormatter } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import {
@@ -83,7 +84,7 @@ defineOptions({ name: 'PmsProjectRecycle' })
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表加载中
 const total = ref(0) // 列表总数
-const projectList = ref<ProjectApi.PmsProjectVO[]>([]) // 项目列表
+const projectList = ref<PmsProjectRespVO[]>([]) // 项目列表
 const queryFormRef = ref() // 查询表单
 const queryParams = reactive({
   pageNo: 1,
@@ -110,7 +111,7 @@ function resetQuery() {
 async function getProjectList() {
   loading.value = true
   try {
-    const data = await ProjectApi.getProjectPage(queryParams)
+    const data = await getProjectPage(queryParams)
     projectList.value = data.list
     total.value = data.total
   } finally {
@@ -119,12 +120,12 @@ async function getProjectList() {
 }
 
 /** 恢复回收站项目 */
-async function handleRestore(project: ProjectApi.PmsProjectVO) {
+async function handleRestore(project: PmsProjectRespVO) {
   try {
     // 1. 恢复的二次确认
     await message.confirm(`确认恢复项目“${project.name}”吗？`)
     // 2. 恢复项目
-    await ProjectApi.restoreProject(project.id)
+    await restoreProject(project.id)
     message.success('项目已恢复')
     // 3. 刷新列表
     await getProjectList()
@@ -132,12 +133,12 @@ async function handleRestore(project: ProjectApi.PmsProjectVO) {
 }
 
 /** 彻底删除回收站项目 */
-async function handleDelete(project: ProjectApi.PmsProjectVO) {
+async function handleDelete(project: PmsProjectRespVO) {
   try {
     // 1. 删除的二次确认
     await message.confirm(`彻底删除后不可恢复，确认删除项目“${project.name}”吗？`)
     // 2. 彻底删除项目
-    await ProjectApi.deleteProject(project.id)
+    await deleteProject(project.id)
     message.success('项目已彻底删除')
     // 3. 刷新列表
     await getProjectList()

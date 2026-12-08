@@ -22,7 +22,7 @@
           v-if="project.id"
           :editable="editable"
           :project="project"
-          @success="getProject"
+          @success="loadProject"
         />
       </el-tab-pane>
       <el-tab-pane label="成员" lazy name="member">
@@ -46,12 +46,13 @@
 import { parseId } from '@/utils/id'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import * as ProjectApi from '@/api/pms/pm/project'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+import { getProject } from '@/api/pms/pm/project'
 import { PmsProjectStatus } from '@/views/pms/pm/utils/constants'
-import ProjectAnnouncementList from './ProjectAnnouncementList.vue'
-import ProjectBasicInfo from './ProjectBasicInfo.vue'
-import ProjectCollaborationConfig from './ProjectCollaborationConfig.vue'
-import ProjectMemberList from './ProjectMemberList.vue'
+import ProjectAnnouncementList from './modules/announcement-list.vue'
+import ProjectBasicInfo from './modules/basic-info.vue'
+import ProjectCollaborationConfig from './modules/collaboration-config.vue'
+import ProjectMemberList from './modules/member-list.vue'
 
 defineOptions({ name: 'PmsProjectConfig' })
 
@@ -62,7 +63,7 @@ const route = useRoute() // 当前路由
 const { push, resolve, currentRoute } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 页签视图操作
 const loading = ref(false) // 项目设置加载中
-const project = ref<ProjectApi.PmsProjectVO>({} as ProjectApi.PmsProjectVO) // 项目详情
+const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO) // 项目详情
 const activeTab = ref<ProjectConfigTab>('basic') // 当前配置页签
 const projectId = computed(() => parseId(route.params.id) as number) // 当前项目编号
 const editable = computed(
@@ -70,10 +71,10 @@ const editable = computed(
 ) // 当前项目是否允许编辑
 
 /** 查询项目详情 */
-async function getProject() {
+async function loadProject() {
   loading.value = true
   try {
-    project.value = await ProjectApi.getProject(projectId.value)
+    project.value = await getProject(projectId.value)
   } finally {
     loading.value = false
   }
@@ -114,7 +115,7 @@ onMounted(() => {
   // 初始化路由指定页签
   initActiveTab()
   // 查询项目设置基础数据
-  getProject()
+  loadProject()
 })
 
 /** 同步浏览器前进、后退触发的页签变化 */

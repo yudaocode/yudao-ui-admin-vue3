@@ -167,15 +167,17 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import * as KnowledgeFavoriteApi from '@/api/pms/kb/interaction/favorite'
-import * as KnowledgeLibraryApi from '@/api/pms/kb/library'
-import * as KnowledgeGroupApi from '@/api/pms/kb/library/group'
-import * as KnowledgeLibraryMemberApi from '@/api/pms/kb/library/member'
+import { createKnowledgeFavorite, deleteKnowledgeFavorite } from '@/api/pms/kb/interaction/favorite'
+import type { PmsKnowledgeLibraryPageReqVO, PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
+import { deleteKnowledgeLibrary, getKnowledgeLibraryPage } from '@/api/pms/kb/library'
+import type { PmsKnowledgeGroupRespVO } from '@/api/pms/kb/library/group'
+import { getKnowledgeGroupList, moveKnowledgeLibraryToGroup } from '@/api/pms/kb/library/group'
+import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
 import { getCurrentUserId } from '@/utils/auth'
 import { dateFormatter } from '@/utils/formatTime'
-import KnowledgeLibraryForm from './KnowledgeLibraryForm.vue'
-import KnowledgeGroupForm from './KnowledgeGroupForm.vue'
-import KnowledgeGroupManageDialog from './KnowledgeGroupManageDialog.vue'
+import KnowledgeLibraryForm from './modules/form.vue'
+import KnowledgeGroupForm from './modules/group-form.vue'
+import KnowledgeGroupManageDialog from './modules/group-manage.vue'
 import { PmsKnowledgeGroupType, PmsKnowledgeObjectType } from '@/views/pms/kb/utils/constants'
 
 defineOptions({ name: 'PmsKnowledgeLibrary' })
@@ -185,13 +187,13 @@ const router = useRouter() // 路由
 const currentUserId = getCurrentUserId() // 当前登录用户，用于判断创建人级操作
 const loading = ref(true) // 数据加载中
 const total = ref(0) // 数据总数
-const list = ref<KnowledgeLibraryApi.PmsKnowledgeLibraryVO[]>([]) // 知识库列表
-const groupList = ref<KnowledgeGroupApi.PmsKnowledgeGroupVO[]>([]) // 知识库分组列表
-const queryParams = reactive({
+const list = ref<PmsKnowledgeLibraryRespVO[]>([]) // 知识库列表
+const groupList = ref<PmsKnowledgeGroupRespVO[]>([]) // 知识库分组列表
+const queryParams = reactive<PmsKnowledgeLibraryPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: '',
-  groupId: undefined as number | undefined
+  groupId: undefined
 }) // 查询参数
 const queryFormRef = ref() // 查询表单 Ref
 const formRef = ref<InstanceType<typeof KnowledgeLibraryForm>>() // 表单 Ref
@@ -205,7 +207,7 @@ const moveTargetGroupList = computed(() =>
 async function getList() {
   loading.value = true
   try {
-    const data = await KnowledgeLibraryApi.getKnowledgeLibraryPage(queryParams)
+    const data = await getKnowledgeLibraryPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -242,12 +244,12 @@ function openDetail(id: number) {
 }
 
 /** 删除按钮操作 */
-async function handleDelete(library: KnowledgeLibraryApi.PmsKnowledgeLibraryVO) {
+async function handleDelete(library: PmsKnowledgeLibraryRespVO) {
   try {
     // 删除的二次确认
     await message.delConfirm(`确认删除知识库“${library.name}”吗？`)
     // 发起删除
-    await KnowledgeLibraryApi.deleteKnowledgeLibrary(library.id)
+    await deleteKnowledgeLibrary(library.id)
     message.success('删除成功')
     // 刷新列表
     await getList()
@@ -255,12 +257,12 @@ async function handleDelete(library: KnowledgeLibraryApi.PmsKnowledgeLibraryVO) 
 }
 
 /** 退出按钮操作 */
-async function handleExit(library: KnowledgeLibraryApi.PmsKnowledgeLibraryVO) {
+async function handleExit(library: PmsKnowledgeLibraryRespVO) {
   try {
     // 退出的二次确认
     await message.confirm(`确认退出知识库“${library.name}”吗？退出后将无法访问私有内容。`)
     // 发起退出
-    await KnowledgeLibraryMemberApi.exitKnowledgeLibrary(library.id)
+    await exitKnowledgeLibrary(library.id)
     message.success('已退出知识库')
     // 刷新分组和列表
     await getGroupList()
@@ -269,22 +271,19 @@ async function handleExit(library: KnowledgeLibraryApi.PmsKnowledgeLibraryVO) {
 }
 
 /** 修改知识库关注状态 */
-async function handleFavoriteStatusChange(library: KnowledgeLibraryApi.PmsKnowledgeLibraryVO) {
+async function handleFavoriteStatusChange(library: PmsKnowledgeLibraryRespVO) {
   try {
     // 修改关注状态的二次确认
     const text = library.favoriteStatus ? '关注' : '取消关注'
     await message.confirm(`确认${text}知识库“${library.name}”吗？`)
     // 发起修改关注状态
     if (library.favoriteStatus) {
-      await KnowledgeFavoriteApi.createKnowledgeFavorite({
+      await createKnowledgeFavorite({
         type: PmsKnowledgeObjectType.LIBRARY,
-        entityId: library.id!
+        entityId: library.id
       })
     } else {
-      await KnowledgeFavoriteApi.deleteKnowledgeFavorite(
-        PmsKnowledgeObjectType.LIBRARY,
-        library.id!
-      )
+      await deleteKnowledgeFavorite(PmsKnowledgeObjectType.LIBRARY, library.id)
     }
     // 刷新列表
     await getList()
@@ -296,7 +295,7 @@ async function handleFavoriteStatusChange(library: KnowledgeLibraryApi.PmsKnowle
 
 /** 查询知识库分组 */
 async function getGroupList() {
-  groupList.value = await KnowledgeGroupApi.getKnowledgeGroupList()
+  groupList.value = await getKnowledgeGroupList()
   if (!groupList.value.some((group) => group.id === queryParams.groupId)) {
     queryParams.groupId = groupList.value[0]?.id
   }
@@ -304,7 +303,7 @@ async function getGroupList() {
 
 /** 移动知识库到分组 */
 async function handleMoveGroup(libraryId: number, groupId: number) {
-  await KnowledgeGroupApi.moveKnowledgeLibraryToGroup(libraryId, groupId)
+  await moveKnowledgeLibraryToGroup(libraryId, groupId)
   message.success('移动成功')
   // 刷新分组和列表
   await getGroupList()

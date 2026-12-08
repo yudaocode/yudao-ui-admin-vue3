@@ -85,26 +85,47 @@
 <script lang="ts" setup>
 import { isPositiveId, parseId } from '@/utils/id'
 
-import * as KnowledgeDocumentApi from '@/api/pms/kb/content/document'
-import * as KnowledgeDocumentLabelApi from '@/api/pms/kb/content/document/label'
-import * as KnowledgeFolderApi from '@/api/pms/kb/content/folder'
-import * as KnowledgeFavoriteApi from '@/api/pms/kb/interaction/favorite'
-import * as KnowledgeDocumentLikeApi from '@/api/pms/kb/interaction/like'
-import * as KnowledgeLibraryApi from '@/api/pms/kb/library'
-import * as KnowledgeLibraryMemberApi from '@/api/pms/kb/library/member'
-import KnowledgeContentMoveDialog from './KnowledgeContentMoveDialog.vue'
-import KnowledgeContentPermissionForm from './KnowledgeContentPermissionForm.vue'
-import KnowledgeDocumentCreateForm from './KnowledgeDocumentCreateForm.vue'
-import KnowledgeFileUploadForm from './KnowledgeFileUploadForm.vue'
-import KnowledgeDocumentShareDialog from './KnowledgeDocumentShareDialog.vue'
-import KnowledgeDocumentUpdateForm from './KnowledgeDocumentUpdateForm.vue'
-import KnowledgeFolderForm from './KnowledgeFolderForm.vue'
-import KnowledgeMemberForm from '../library/KnowledgeMemberForm.vue'
-import KnowledgeDocumentDetail from './KnowledgeDocumentDetail.vue'
-import KnowledgeFolderDetail from './KnowledgeFolderDetail.vue'
-import KnowledgeLibraryHome from './KnowledgeLibraryHome.vue'
-import KnowledgeLibrarySidebar from './KnowledgeLibrarySidebar.vue'
-import KnowledgeRecyclePanel from './KnowledgeRecyclePanel.vue'
+import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
+import { deleteKnowledgeDocument, getKnowledgeDocument } from '@/api/pms/kb/content/document'
+import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
+import { getKnowledgeDocumentLabelList } from '@/api/pms/kb/content/document/label'
+import type {
+  PmsKnowledgeFolderRespVO,
+  PmsKnowledgeTreeDocumentNodeRespVO,
+  PmsKnowledgeTreeFolderNodeRespVO,
+  PmsKnowledgeTreeRespVO
+} from '@/api/pms/kb/content/folder'
+import {
+  deleteKnowledgeFolder,
+  getKnowledgeFolder,
+  getKnowledgeTree
+} from '@/api/pms/kb/content/folder'
+import {
+  createKnowledgeFavorite,
+  deleteKnowledgeFavorite,
+  getKnowledgeFavoriteList
+} from '@/api/pms/kb/interaction/favorite'
+import {
+  createKnowledgeDocumentLike,
+  deleteKnowledgeDocumentLike
+} from '@/api/pms/kb/interaction/like'
+import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
+import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
+import { getKnowledgeLibrary } from '@/api/pms/kb/library'
+import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
+import KnowledgeContentMoveDialog from './modules/move-dialog.vue'
+import KnowledgeContentPermissionForm from './modules/permission-form.vue'
+import KnowledgeDocumentCreateForm from './modules/create-form.vue'
+import KnowledgeFileUploadForm from './modules/upload-form.vue'
+import KnowledgeDocumentShareDialog from './modules/share-dialog.vue'
+import KnowledgeDocumentUpdateForm from './modules/update-form.vue'
+import KnowledgeFolderForm from './modules/folder-form.vue'
+import { KnowledgeMemberForm } from '../library/components'
+import KnowledgeDocumentDetail from './modules/document-detail.vue'
+import KnowledgeFolderDetail from './modules/folder-detail.vue'
+import KnowledgeLibraryHome from './modules/library-home.vue'
+import KnowledgeLibrarySidebar from './modules/library-sidebar.vue'
+import KnowledgeRecyclePanel from './modules/recycle-panel.vue'
 import type { KnowledgeContentView, KnowledgeTreeNode } from './types'
 import { PmsKnowledgeObjectType, PmsKnowledgeRootId } from '@/views/pms/kb/utils/constants'
 import { canEditKnowledgeContent } from '@/views/pms/kb/utils/permission'
@@ -117,12 +138,12 @@ const message = useMessage() // 消息弹窗
 const libraryId = computed(() => parseId(route.params.libraryId) as number) // 知识库编号
 const loading = ref(false) // 页面加载中
 const activeView = ref<KnowledgeContentView>('home') // 当前右侧内容
-const library = ref<KnowledgeLibraryApi.PmsKnowledgeLibraryVO>() // 知识库详情
-const tree = ref<KnowledgeFolderApi.PmsKnowledgeTreeVO>() // 目录树
-const selectedFolder = ref<KnowledgeFolderApi.PmsKnowledgeFolderVO>() // 当前文件夹
-const selectedDocument = ref<KnowledgeDocumentApi.PmsKnowledgeDocumentVO>() // 当前文档
-const labelList = ref<KnowledgeDocumentLabelApi.PmsKnowledgeDocumentLabelVO[]>([]) // 文档标签列表
-const favoriteItems = ref<KnowledgeFavoriteApi.PmsKnowledgeInteractionItemVO[]>([]) // 当前知识库关注内容
+const library = ref<PmsKnowledgeLibraryRespVO>() // 知识库详情
+const tree = ref<PmsKnowledgeTreeRespVO>() // 目录树
+const selectedFolder = ref<PmsKnowledgeFolderRespVO>() // 当前文件夹
+const selectedDocument = ref<PmsKnowledgeDocumentRespVO>() // 当前文档
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([]) // 文档标签列表
+const favoriteItems = ref<PmsKnowledgeInteractionItemRespVO[]>([]) // 当前知识库关注内容
 const favoriteLoading = ref(false) // 关注内容加载中
 const favoriteTabActive = ref(false) // 是否正在查看关注页签
 const folderFormRef = ref<InstanceType<typeof KnowledgeFolderForm>>() // 文件夹表单 Ref
@@ -172,9 +193,9 @@ async function getPageData() {
   try {
     // 并行加载页面所需数据
     const [libraryData, treeDataValue, fetchedLabels] = await Promise.all([
-      KnowledgeLibraryApi.getKnowledgeLibrary(libraryId.value),
-      KnowledgeFolderApi.getKnowledgeTree(libraryId.value),
-      KnowledgeDocumentLabelApi.getKnowledgeDocumentLabelList()
+      getKnowledgeLibrary(libraryId.value),
+      getKnowledgeTree(libraryId.value),
+      getKnowledgeDocumentLabelList()
     ])
     library.value = libraryData
     tree.value = treeDataValue
@@ -195,7 +216,7 @@ async function getRouteContent() {
   // 打开指定文档
   const documentId = parseId(route.params.documentId)
   if (isPositiveId(documentId)) {
-    selectedDocument.value = await KnowledgeDocumentApi.getKnowledgeDocument(documentId, true)
+    selectedDocument.value = await getKnowledgeDocument(documentId, true)
     selectedFolder.value = undefined
     activeView.value = 'document'
     return
@@ -203,7 +224,7 @@ async function getRouteContent() {
   // 打开指定文件夹
   const folderId = parseId(route.params.folderId)
   if (isPositiveId(folderId)) {
-    selectedFolder.value = await KnowledgeFolderApi.getKnowledgeFolder(folderId, true)
+    selectedFolder.value = await getKnowledgeFolder(folderId, true)
     selectedDocument.value = undefined
     activeView.value = 'folder'
     return
@@ -216,14 +237,14 @@ async function getRouteContent() {
 
 /** 查询目录树 */
 async function getTree() {
-  tree.value = await KnowledgeFolderApi.getKnowledgeTree(libraryId.value)
+  tree.value = await getKnowledgeTree(libraryId.value)
 }
 
 /** 查询当前知识库的关注内容 */
 async function getFavoriteItems() {
   favoriteLoading.value = true
   try {
-    favoriteItems.value = await KnowledgeFavoriteApi.getKnowledgeFavoriteList(libraryId.value)
+    favoriteItems.value = await getKnowledgeFavoriteList(libraryId.value)
   } finally {
     favoriteLoading.value = false
   }
@@ -238,7 +259,7 @@ async function handleLibraryTabChange(tab: 'all' | 'favorite') {
 }
 
 /** 构建文件夹树节点 */
-function buildFolderNode(folder: KnowledgeFolderApi.PmsKnowledgeFolderTreeNode): KnowledgeTreeNode {
+function buildFolderNode(folder: PmsKnowledgeTreeFolderNodeRespVO): KnowledgeTreeNode {
   return {
     key: `folder-${folder.id}`,
     entityId: folder.id,
@@ -250,9 +271,7 @@ function buildFolderNode(folder: KnowledgeFolderApi.PmsKnowledgeFolderTreeNode):
 }
 
 /** 构建文档树节点 */
-function buildDocumentNode(
-  document: KnowledgeDocumentApi.PmsKnowledgeDocumentTreeNode
-): KnowledgeTreeNode {
+function buildDocumentNode(document: PmsKnowledgeTreeDocumentNodeRespVO): KnowledgeTreeNode {
   return {
     key: `document-${document.id}`,
     entityId: document.id,
@@ -286,7 +305,7 @@ async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
     return
   }
   if (node.kind === 'folder') {
-    const folder = await KnowledgeFolderApi.getKnowledgeFolder(node.entityId)
+    const folder = await getKnowledgeFolder(node.entityId)
     if (command === 'rename') {
       folderFormRef.value?.open('update', libraryId.value, folder.parentId, folder.id)
     } else if (command === 'move') {
@@ -296,27 +315,27 @@ async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
     }
     return
   }
-  const document = await KnowledgeDocumentApi.getKnowledgeDocument(node.entityId)
+  const document = await getKnowledgeDocument(node.entityId)
   if (command === 'rename') documentUpdateFormRef.value?.open(document.id)
   else if (command === 'move') moveDialogRef.value?.open('document', document)
   else if (command === 'delete') await deleteDocument(document)
 }
 
 /** 删除文件夹并刷新目录树 */
-async function deleteFolder(folder: KnowledgeFolderApi.PmsKnowledgeFolderVO) {
+async function deleteFolder(folder: PmsKnowledgeFolderRespVO) {
   try {
     await message.delConfirm(`确认删除文件夹“${folder.title}”吗？`)
-    await KnowledgeFolderApi.deleteKnowledgeFolder(folder.id)
+    await deleteKnowledgeFolder(folder.id)
     message.success('删除成功')
     await getTree()
   } catch {}
 }
 
 /** 删除文档并刷新目录树 */
-async function deleteDocument(document: KnowledgeDocumentApi.PmsKnowledgeDocumentVO) {
+async function deleteDocument(document: PmsKnowledgeDocumentRespVO) {
   try {
     await message.delConfirm(`确认删除文档“${document.title}”吗？`)
-    await KnowledgeDocumentApi.deleteKnowledgeDocument(document.id)
+    await deleteKnowledgeDocument(document.id)
     message.success('删除成功')
     await getTree()
   } catch {}
@@ -428,14 +447,14 @@ async function handleDocumentCollect() {
   )
 }
 
-/** 切换关注状态 */
-async function toggleFavorite(type: number, entityId: number, favoriteStatus: boolean) {
+/** 切换关注状态，文档的关注状态只在详情接口返回，未返回时按未关注处理 */
+async function toggleFavorite(type: number, entityId: number, favoriteStatus?: boolean) {
   if (favoriteStatus) {
-    await KnowledgeFavoriteApi.deleteKnowledgeFavorite(type, entityId)
+    await deleteKnowledgeFavorite(type, entityId)
     message.success('已取消关注')
     return false
   }
-  await KnowledgeFavoriteApi.createKnowledgeFavorite({ type, entityId })
+  await createKnowledgeFavorite({ type, entityId })
   message.success('关注成功')
   return true
 }
@@ -444,13 +463,11 @@ async function toggleFavorite(type: number, entityId: number, favoriteStatus: bo
 async function handleDocumentLike() {
   if (!selectedDocument.value) return
   if (selectedDocument.value.likeStatus) {
-    await KnowledgeDocumentLikeApi.deleteKnowledgeDocumentLike(selectedDocument.value.id)
+    await deleteKnowledgeDocumentLike(selectedDocument.value.id)
   } else {
-    await KnowledgeDocumentLikeApi.createKnowledgeDocumentLike(selectedDocument.value.id)
+    await createKnowledgeDocumentLike(selectedDocument.value.id)
   }
-  selectedDocument.value = await KnowledgeDocumentApi.getKnowledgeDocument(
-    selectedDocument.value.id
-  )
+  selectedDocument.value = await getKnowledgeDocument(selectedDocument.value.id)
 }
 
 /** 退出知识库 */
@@ -459,7 +476,7 @@ async function handleExitLibrary() {
     // 退出的二次确认
     await message.confirm(`确认退出知识库“${library.value?.name}”吗？退出后将无法访问私有内容。`)
     // 发起退出
-    await KnowledgeLibraryMemberApi.exitKnowledgeLibrary(libraryId.value)
+    await exitKnowledgeLibrary(libraryId.value)
     message.success('已退出知识库')
     await router.push('/pms/kb/library')
   } catch {}
@@ -469,11 +486,9 @@ async function handleExitLibrary() {
 async function handleContentChanged() {
   await getTree()
   if (selectedDocument.value) {
-    selectedDocument.value = await KnowledgeDocumentApi.getKnowledgeDocument(
-      selectedDocument.value.id
-    )
+    selectedDocument.value = await getKnowledgeDocument(selectedDocument.value.id)
   } else if (selectedFolder.value) {
-    selectedFolder.value = await KnowledgeFolderApi.getKnowledgeFolder(selectedFolder.value.id)
+    selectedFolder.value = await getKnowledgeFolder(selectedFolder.value.id)
   }
 }
 

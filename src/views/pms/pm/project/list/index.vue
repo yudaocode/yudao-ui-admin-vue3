@@ -327,10 +327,18 @@ import type { EChartsOption } from 'echarts'
 import { dateFormatter, formatDate } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import Echart from '@/components/Echart/src/Echart.vue'
-import * as ProjectApi from '@/api/pms/pm/project'
-import * as ProjectFavoriteApi from '@/api/pms/pm/project/favorite'
-import * as ProjectMemberApi from '@/api/pms/pm/project/member'
-import * as ProjectGroupApi from '@/api/pms/pm/project/group'
+import type { PmsProjectOverviewTrendPointRespVO, PmsProjectRespVO } from '@/api/pms/pm/project'
+import {
+  archiveProject,
+  getFavoriteProjectList,
+  getProjectOverview,
+  getProjectPage,
+  recycleProject
+} from '@/api/pms/pm/project'
+import { createProjectFavorite, deleteProjectFavorite } from '@/api/pms/pm/project/favorite'
+import { exitProject } from '@/api/pms/pm/project/member'
+import type { PmsProjectGroupRespVO } from '@/api/pms/pm/project/group'
+import { getProjectGroupList, moveProjectToGroup } from '@/api/pms/pm/project/group'
 import {
   PmsProjectGroupType,
   PmsProjectSceneType,
@@ -344,10 +352,15 @@ import {
   formatProjectTypeShort,
   formatProjectWorkItemCounts
 } from '@/views/pms/pm/utils/format'
-import ProjectForm from '../components/ProjectForm.vue'
-import ProjectGroupList from './components/group/ProjectGroupList.vue'
+import ProjectForm from '../components/project-form.vue'
+import ProjectGroupList from './components/group/project-group-list.vue'
 
 defineOptions({ name: 'PmsProjectList' })
+
+/** 星标项目：项目响应 + 前端拼装的近十四日完成趋势 */
+type FavoriteProject = PmsProjectRespVO & {
+  completedTrends?: PmsProjectOverviewTrendPointRespVO[]
+}
 
 const message = useMessage() // 消息弹窗
 const { push, replace } = useRouter() // 路由
@@ -361,8 +374,8 @@ const initialized = ref(false) // 页面是否完成初始化
 const loading = ref(true) // 列表加载中
 const favoriteLoading = ref(false) // 星标项目加载中
 const total = ref(0) // 列表总数
-const projectList = ref<ProjectApi.PmsProjectVO[]>([]) // 项目列表
-const favoriteProjectList = ref<ProjectApi.PmsProjectVO[]>([]) // 星标项目列表
+const projectList = ref<PmsProjectRespVO[]>([]) // 项目列表
+const favoriteProjectList = ref<FavoriteProject[]>([]) // 星标项目列表
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -373,7 +386,7 @@ const queryParams = reactive({
   sortType: PmsProjectSortType.ACCESS_TIME as number
 }) // 查询参数
 const queryFormRef = ref() // 查询表单 Ref
-const groupList = ref<ProjectGroupApi.PmsProjectGroupVO[]>([]) // 当前用户的个人项目分组列表
+const groupList = ref<PmsProjectGroupRespVO[]>([]) // 当前用户的个人项目分组列表
 const formRef = ref<InstanceType<typeof ProjectForm>>() // 项目表单 Ref
 const groupListRef = ref<InstanceType<typeof ProjectGroupList>>() // 项目分组列表弹窗 Ref
 const isParticipatedProjectScene = computed(
@@ -384,7 +397,7 @@ const movableGroupList = computed(() =>
 ) // 可以移动到的个人分组
 
 /** 生成星标项目近十四日完成趋势图配置 */
-function getFavoriteTrendChartOptions(project: ProjectApi.PmsProjectVO): EChartsOption {
+function getFavoriteTrendChartOptions(project: FavoriteProject): EChartsOption {
   const trends = project.completedTrends || []
   return {
     animation: false,
@@ -415,7 +428,7 @@ function getProjectSceneByRoute() {
 async function getProjectList() {
   loading.value = true
   try {
-    const data = await ProjectApi.getProjectPage(queryParams)
+    const data = await getProjectPage(queryParams)
     projectList.value = data.list
     total.value = data.total
   } finally {
@@ -424,14 +437,14 @@ async function getProjectList() {
 }
 
 /** 查询星标项目列表 */
-async function getFavoriteProjectList() {
+async function getFavoriteList() {
   favoriteLoading.value = true
   try {
-    const projects = await ProjectApi.getFavoriteProjectList()
+    const projects = await getFavoriteProjectList()
     favoriteProjectList.value = await Promise.all(
       projects.map(async (project) => ({
         ...project,
-        completedTrends: (await ProjectApi.getProjectOverview(project.id)).completedTrends
+        completedTrends: (await getProjectOverview(project.id)).completedTrends
       }))
     )
   } finally {
@@ -445,7 +458,7 @@ async function getGroupList() {
     groupList.value = []
     return
   }
-  groupList.value = await ProjectGroupApi.getProjectGroupList()
+  groupList.value = await getProjectGroupList()
   if (!queryParams.groupId) {
     queryParams.groupId = groupList.value.find(
       (group) => group.type === PmsProjectGroupType.ALL
@@ -454,7 +467,7 @@ async function getGroupList() {
 }
 
 /** 打开项目详情 */
-function openProjectDetail(project: ProjectApi.PmsProjectVO) {
+function openProjectDetail(project: PmsProjectRespVO) {
   push({
     name: 'PmsProjectDetail',
     params: {
@@ -516,40 +529,40 @@ function openGroupManageDialog() {
 
 /** 移动项目到个人分组 */
 async function handleMoveGroup(projectId: number, groupId: number) {
-  await ProjectGroupApi.moveProjectToGroup({ projectId, groupId })
+  await moveProjectToGroup({ projectId, groupId })
   message.success('项目分组已更新')
   // 并行加载页面所需数据
   await Promise.all([getProjectList(), getGroupList()])
 }
 
 /** 星标或取消星标项目 */
-async function handleCollect(project: ProjectApi.PmsProjectVO) {
+async function handleCollect(project: PmsProjectRespVO) {
   if (project.favoriteStatus) {
-    await ProjectFavoriteApi.deleteProjectFavorite(project.id)
+    await deleteProjectFavorite(project.id)
   } else {
-    await ProjectFavoriteApi.createProjectFavorite(project.id)
+    await createProjectFavorite(project.id)
   }
   const favoriteStatus = !project.favoriteStatus
   message.success(favoriteStatus ? '星标成功' : '已取消星标')
-  await Promise.all([getProjectList(), getFavoriteProjectList()])
+  await Promise.all([getProjectList(), getFavoriteList()])
 }
 
 /** 主动退出项目 */
-async function handleExit(project: ProjectApi.PmsProjectVO) {
+async function handleExit(project: PmsProjectRespVO) {
   try {
     // 退出的二次确认
     await message.confirm(
       `确认退出项目“${project.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`
     )
     // 发起退出
-    await ProjectMemberApi.exitProject(project.id)
+    await exitProject(project.id)
     message.success('已退出项目')
     await handleProjectChanged()
   } catch {}
 }
 
 /** 处理项目生命周期操作 */
-async function handleProjectCommand(command: string, project: ProjectApi.PmsProjectVO) {
+async function handleProjectCommand(command: string, project: PmsProjectRespVO) {
   if (command === 'config') {
     openProjectConfig(project.id)
     return
@@ -566,11 +579,11 @@ async function handleProjectCommand(command: string, project: ProjectApi.PmsProj
     // 操作的二次确认
     if (command === 'archive') {
       await message.confirm(`确认归档项目“${project.name}”吗？`)
-      await ProjectApi.archiveProject(project.id)
+      await archiveProject(project.id)
       message.success('项目已归档')
     } else if (command === 'recycle') {
       await message.confirm(`确认将项目“${project.name}”移入回收站吗？`)
-      await ProjectApi.recycleProject(project.id)
+      await recycleProject(project.id)
       message.success('项目已移入回收站')
     }
     await handleProjectChanged()
@@ -579,7 +592,7 @@ async function handleProjectCommand(command: string, project: ProjectApi.PmsProj
 
 /** 项目发生变化后刷新项目与个人分组 */
 async function handleProjectChanged() {
-  await Promise.all([getProjectList(), getGroupList(), getFavoriteProjectList()])
+  await Promise.all([getProjectList(), getGroupList(), getFavoriteList()])
 }
 
 /** 初始化 */
@@ -601,7 +614,7 @@ onMounted(async () => {
   // 2.1 加载个人项目分组
   await getGroupList()
   // 2.2 并行加载项目列表和星标项目
-  await Promise.all([getProjectList(), getFavoriteProjectList()])
+  await Promise.all([getProjectList(), getFavoriteList()])
   initialized.value = true
 })
 
@@ -615,7 +628,7 @@ watch(
     queryParams.status = PmsProjectStatus.ACTIVE
     queryParams.sceneType = getProjectSceneByRoute()
     queryParams.pageNo = 1
-    await Promise.all([getProjectList(), getFavoriteProjectList()])
+    await Promise.all([getProjectList(), getFavoriteList()])
   }
 )
 </script>

@@ -109,8 +109,15 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as KnowledgeLibraryTemplateApi from '@/api/pms/kb/library/template'
-import KnowledgeLibraryTemplateForm from './KnowledgeLibraryTemplateForm.vue'
+import type {
+  PmsKnowledgeLibraryTemplatePageReqVO,
+  PmsKnowledgeLibraryTemplateRespVO
+} from '@/api/pms/kb/library/template'
+import {
+  deleteKnowledgeLibraryTemplate,
+  getKnowledgeLibraryTemplatePage
+} from '@/api/pms/kb/library/template'
+import KnowledgeLibraryTemplateForm from './modules/form.vue'
 
 defineOptions({ name: 'PmsKnowledgeLibraryTemplate' })
 
@@ -118,8 +125,8 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const loading = ref(true) // 列表加载中
 const total = ref(0) // 列表总数
-const list = ref<KnowledgeLibraryTemplateApi.PmsKnowledgeLibraryTemplateVO[]>([]) // 模板列表
-const queryParams = reactive({
+const list = ref<PmsKnowledgeLibraryTemplateRespVO[]>([]) // 模板列表
+const queryParams = reactive<PmsKnowledgeLibraryTemplatePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: undefined,
@@ -132,7 +139,7 @@ const formRef = ref() // 模板表单 Ref
 async function getList() {
   loading.value = true
   try {
-    const data = await KnowledgeLibraryTemplateApi.getKnowledgeLibraryTemplatePage(queryParams)
+    const data = await getKnowledgeLibraryTemplatePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -162,7 +169,7 @@ async function handleDelete(id: number) {
   try {
     // 删除的二次确认
     await message.delConfirm()
-    await KnowledgeLibraryTemplateApi.deleteKnowledgeLibraryTemplate(id)
+    await deleteKnowledgeLibraryTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

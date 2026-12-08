@@ -107,17 +107,17 @@
 import { parseId } from '@/utils/id'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import * as ProjectApi from '@/api/pms/pm/project'
-import * as ProjectFavoriteApi from '@/api/pms/pm/project/favorite'
-import * as ProjectMemberApi from '@/api/pms/pm/project/member'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+import { getProject } from '@/api/pms/pm/project'
+import { createProjectFavorite, deleteProjectFavorite } from '@/api/pms/pm/project/favorite'
+import { exitProject } from '@/api/pms/pm/project/member'
 import { PmsProjectStatus, PmsProjectType, PmsWorkItemType } from '@/views/pms/pm/utils/constants'
-import IterationList from '@/views/pms/pm/iteration/list/IterationList.vue'
-import WorkItemAllList from '@/views/pms/pm/workitem/list/WorkItemAllList.vue'
-import WorkItemList from '@/views/pms/pm/workitem/list/WorkItemList.vue'
-import PlanningBoard from './PlanningBoard.vue'
-import ProjectGantt from './ProjectGantt.vue'
-import ProjectOverview from './ProjectOverview.vue'
-import ProjectWorkLog from './ProjectWorkLog.vue'
+import { IterationList } from '@/views/pms/pm/iteration/components'
+import { WorkItemAllList, WorkItemList } from '@/views/pms/pm/workitem/list/components'
+import PlanningBoard from './modules/planning-board.vue'
+import ProjectGantt from './modules/gantt.vue'
+import ProjectOverview from './modules/overview.vue'
+import ProjectWorkLog from './modules/work-log.vue'
 
 defineOptions({ name: 'PmsProjectDetail' })
 
@@ -137,7 +137,7 @@ const { delView } = useTagsViewStore() // 视图操作
 const { push, replace, currentRoute } = useRouter() // 路由操作
 const route = useRoute() // 当前路由
 const loading = ref(true) // 项目详情加载中
-const project = ref<ProjectApi.PmsProjectVO>({} as ProjectApi.PmsProjectVO) // 项目详情
+const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO) // 项目详情
 const activeTab = ref<ProjectDetailTab>('task') // 当前项目详情页签
 const agileProject = computed(() => project.value.type === PmsProjectType.AGILE) // 是否为敏捷项目
 const editable = computed(
@@ -157,11 +157,11 @@ const agileTabs: ProjectDetailTab[] = [
 const generalTabs: ProjectDetailTab[] = ['overview', 'task', 'gantt'] // 普通项目页签
 
 /** 查询项目详情 */
-async function getProject() {
+async function loadProject() {
   loading.value = true
   try {
     // 1. 查询项目详情
-    project.value = await ProjectApi.getProject(parseId(route.params.id) as number)
+    project.value = await getProject(parseId(route.params.id) as number)
     // 2. 初始化当前业务页签
     initActiveTab()
   } finally {
@@ -190,9 +190,9 @@ function handleTabChange(tab: string | number) {
 /** 切换项目关注状态 */
 async function handleCollect() {
   if (project.value.favoriteStatus) {
-    await ProjectFavoriteApi.deleteProjectFavorite(project.value.id)
+    await deleteProjectFavorite(project.value.id)
   } else {
-    await ProjectFavoriteApi.createProjectFavorite(project.value.id)
+    await createProjectFavorite(project.value.id)
   }
   // 更新当前页面的关注状态
   project.value.favoriteStatus = !project.value.favoriteStatus
@@ -228,7 +228,7 @@ async function handleExit() {
       `确认退出项目“${project.value.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`
     )
     // 2. 发起退出
-    await ProjectMemberApi.exitProject(project.value.id)
+    await exitProject(project.value.id)
     message.success('已退出项目')
     close()
   } catch {}
@@ -247,7 +247,7 @@ onMounted(() => {
     close()
     return
   }
-  getProject()
+  loadProject()
 })
 
 /** 同步浏览器前进、后退触发的页签变化 */

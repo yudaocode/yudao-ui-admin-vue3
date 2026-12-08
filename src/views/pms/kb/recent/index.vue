@@ -34,7 +34,9 @@
 </template>
 
 <script lang="ts" setup>
-import * as KnowledgeViewRecordApi from '@/api/pms/kb/interaction/view-record'
+import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
+import type { PmsKnowledgeRecentListRespVO } from '@/api/pms/kb/interaction/view-record'
+import { getKnowledgeRecentViewRecordList } from '@/api/pms/kb/interaction/view-record'
 import { dateFormatter } from '@/utils/formatTime'
 import { getKnowledgeObjectIcon, getKnowledgeObjectTypeName } from '@/views/pms/kb/utils/format'
 
@@ -42,8 +44,8 @@ defineOptions({ name: 'PmsKnowledgeRecent' })
 
 const router = useRouter() // 路由对象
 const loading = ref(false) // 数据加载中
-const activeTab = ref<keyof KnowledgeViewRecordApi.PmsKnowledgeRecentListVO>('todayItems') // 当前时间分组
-const recent = reactive<KnowledgeViewRecordApi.PmsKnowledgeRecentListVO>({
+const activeTab = ref<keyof PmsKnowledgeRecentListRespVO>('todayItems') // 当前时间分组
+const recent = reactive<PmsKnowledgeRecentListRespVO>({
   todayItems: [],
   yesterdayItems: [],
   recent30DayItems: []
@@ -55,14 +57,14 @@ const activeItems = computed(() => recent[activeTab.value]) // 当前时间分�
 async function getList() {
   loading.value = true
   try {
-    Object.assign(recent, await KnowledgeViewRecordApi.getKnowledgeRecentViewRecordList())
+    Object.assign(recent, await getKnowledgeRecentViewRecordList())
   } finally {
     loading.value = false
   }
 }
 
 /** 打开内容详情 */
-function openItem(item: KnowledgeViewRecordApi.PmsKnowledgeInteractionItemVO) {
+function openItem(item: PmsKnowledgeInteractionItemRespVO) {
   if (item.documentId) {
     router.push(`/pms/kb/library/${item.libraryId}/document/${item.documentId}`)
     return

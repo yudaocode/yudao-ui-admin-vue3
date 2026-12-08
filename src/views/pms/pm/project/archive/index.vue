@@ -32,7 +32,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as ProjectApi from '@/api/pms/pm/project'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+import { getProjectPage, restoreProject } from '@/api/pms/pm/project'
 import { dateFormatter } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import {
@@ -46,7 +47,7 @@ defineOptions({ name: 'PmsProjectArchive' })
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表加载中
 const total = ref(0) // 列表总数
-const projectList = ref<ProjectApi.PmsProjectVO[]>([]) // 项目列表
+const projectList = ref<PmsProjectRespVO[]>([]) // 项目列表
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -60,7 +61,7 @@ const queryParams = reactive({
 async function getProjectList() {
   loading.value = true
   try {
-    const data = await ProjectApi.getProjectPage(queryParams)
+    const data = await getProjectPage(queryParams)
     projectList.value = data.list
     total.value = data.total
   } finally {
@@ -69,12 +70,12 @@ async function getProjectList() {
 }
 
 /** 恢复归档项目 */
-async function handleRestore(project: ProjectApi.PmsProjectVO) {
+async function handleRestore(project: PmsProjectRespVO) {
   try {
     // 1. 恢复的二次确认
     await message.confirm(`确认恢复项目“${project.name}”吗？`)
     // 2. 恢复项目
-    await ProjectApi.restoreProject(project.id)
+    await restoreProject(project.id)
     message.success('项目已恢复')
     // 3. 刷新列表
     await getProjectList()

@@ -1,5 +1,5 @@
-// PMS 知识交互对象 VO
-export interface PmsKnowledgeInteractionItemVO {
+/** 知识交互对象 Response VO（关注、最近浏览共用） */
+export interface PmsKnowledgeInteractionItemRespVO {
   id: number // 记录编号
   type: number // 对象类型
   entityId: number // 对象编号

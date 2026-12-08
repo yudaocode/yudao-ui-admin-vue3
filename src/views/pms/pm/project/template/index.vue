@@ -124,10 +124,11 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as ProjectTemplateApi from '@/api/pms/pm/project/template'
+import type { PmsProjectTemplateRespVO } from '@/api/pms/pm/project/template'
+import { deleteProjectTemplate, getProjectTemplatePage } from '@/api/pms/pm/project/template'
 import { PmsProjectType } from '@/views/pms/pm/utils/constants'
 import { formatProjectType, getWorkItemTypeName } from '@/views/pms/pm/utils/format'
-import ProjectTemplateForm from './ProjectTemplateForm.vue'
+import ProjectTemplateForm from './modules/form.vue'
 
 defineOptions({ name: 'PmsProjectTemplate' })
 
@@ -135,7 +136,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const loading = ref(true) // 列表加载中
 const total = ref(0) // 列表总数
-const list = ref<ProjectTemplateApi.PmsProjectTemplateVO[]>([]) // 模板列表
+const list = ref<PmsProjectTemplateRespVO[]>([]) // 模板列表
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -149,7 +150,7 @@ const queryFormRef = ref() // 查询表单 Ref
 async function getList() {
   loading.value = true
   try {
-    const data = await ProjectTemplateApi.getProjectTemplatePage(queryParams)
+    const data = await getProjectTemplatePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -181,7 +182,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ProjectTemplateApi.deleteProjectTemplate(id)
+    await deleteProjectTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

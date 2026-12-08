@@ -29,7 +29,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as KnowledgeDocumentShareApi from '@/api/pms/kb/interaction/share'
+import type { PmsKnowledgeDocumentSharePublicRespVO } from '@/api/pms/kb/interaction/share'
+import { getPublicKnowledgeDocument } from '@/api/pms/kb/interaction/share'
 import { FilePreview } from '@/components/FilePreview'
 import { PmsKnowledgeDocumentType } from '@/views/pms/kb/utils/constants'
 
@@ -37,15 +38,13 @@ defineOptions({ name: 'PmsKnowledgeDocumentShare' })
 
 const route = useRoute() // 当前路由
 const loading = ref(false) // 数据加载中
-const document = ref<KnowledgeDocumentShareApi.PmsKnowledgeDocumentSharePublicVO>() // 共享文档详情
+const document = ref<PmsKnowledgeDocumentSharePublicRespVO>() // 共享文档详情
 
 /** 获得共享文档详情 */
 async function getDocument() {
   loading.value = true
   try {
-    document.value = await KnowledgeDocumentShareApi.getPublicKnowledgeDocument(
-      String(route.params.token)
-    )
+    document.value = await getPublicKnowledgeDocument(String(route.params.token))
   } finally {
     loading.value = false
   }

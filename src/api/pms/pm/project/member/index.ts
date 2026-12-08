@@ -1,48 +1,57 @@
 import request from '@/config/axios'
 
-// PMS 项目成员 VO
-export interface PmsProjectMemberVO {
+/** 项目成员保存项 Request VO */
+export interface PmsProjectMemberSaveMemberReqVO {
+  userId: number // 后台用户编号
+  level: number // 成员权限级别
+}
+
+/** 项目成员保存 Request VO */
+export interface PmsProjectMemberSaveReqVO {
+  projectId: number // 项目编号
+  members: PmsProjectMemberSaveMemberReqVO[] // 项目成员列表
+}
+
+/** 项目成员 Response VO */
+export interface PmsProjectMemberRespVO {
   userId: number // 后台用户编号
   nickname: string // 用户昵称
   avatar?: string // 用户头像
   level: number // 成员权限级别
-  creatorStatus: boolean // 是否项目创建人
+  creatorStatus?: boolean // 是否项目创建人
 }
 
-// PMS 项目成员项 VO
-export interface PmsProjectMemberItemReqVO {
-  userId: number // 后台用户编号
-  level: number // 成员权限级别
-}
-
-// 查询项目成员列表
-export const getProjectMemberList = (projectId: number) => {
-  return request.get<PmsProjectMemberVO[]>({
+/** 查询项目成员列表 */
+export const getProjectMemberList = async (projectId: number) => {
+  return await request.get<PmsProjectMemberRespVO[]>({
     url: '/pms/pm/project-member/list',
     params: { projectId }
   })
 }
 
-// 修改项目成员列表
-export const updateProjectMemberList = (
+/** 修改项目成员列表 */
+export const updateProjectMemberList = async (
   projectId: number,
-  members: PmsProjectMemberItemReqVO[]
+  members: PmsProjectMemberSaveMemberReqVO[]
 ) => {
-  return request.put({
+  return await request.put<boolean>({
     url: '/pms/pm/project-member/update-list',
     data: { projectId, members }
   })
 }
 
-// 删除项目成员
-export const deleteProjectMember = (projectId: number, userId: number) => {
-  return request.delete({
+/** 删除项目成员 */
+export const deleteProjectMember = async (projectId: number, userId: number) => {
+  return await request.delete<boolean>({
     url: '/pms/pm/project-member/delete',
     params: { projectId, userId }
   })
 }
 
-// 退出项目
-export const exitProject = (projectId: number) => {
-  return request.delete({ url: '/pms/pm/project-member/exit', params: { projectId } })
+/** 退出项目 */
+export const exitProject = async (projectId: number) => {
+  return await request.delete<boolean>({
+    url: '/pms/pm/project-member/exit',
+    params: { projectId }
+  })
 }

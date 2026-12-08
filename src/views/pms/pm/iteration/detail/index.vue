@@ -242,9 +242,17 @@
 import { parseId } from '@/utils/id'
 
 import type { EChartsOption } from 'echarts'
-import * as IterationApi from '@/api/pms/pm/iteration'
-import * as ProjectApi from '@/api/pms/pm/project'
-import * as WorkItemApi from '@/api/pms/pm/workitem'
+import type { PmsIterationOverviewRespVO, PmsIterationRespVO } from '@/api/pms/pm/iteration'
+import {
+  completeIteration,
+  deleteIteration,
+  getIteration,
+  getIterationOverview
+} from '@/api/pms/pm/iteration'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+import { getProject } from '@/api/pms/pm/project'
+import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
+import { getWorkItemPage } from '@/api/pms/pm/workitem'
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
@@ -257,10 +265,9 @@ import {
   PmsWorkItemType
 } from '@/views/pms/pm/utils/constants'
 import { getAllPageItems } from '@/utils/page'
-import WorkItemAllList from '@/views/pms/pm/workitem/list/WorkItemAllList.vue'
-import WorkItemList from '@/views/pms/pm/workitem/list/WorkItemList.vue'
-import IterationForm from '@/views/pms/pm/iteration/components/IterationForm.vue'
-import IterationStartForm from '@/views/pms/pm/iteration/components/IterationStartForm.vue'
+import { WorkItemAllList, WorkItemList } from '@/views/pms/pm/workitem/list/components'
+import IterationForm from '@/views/pms/pm/iteration/components/iteration-form.vue'
+import IterationStartForm from '@/views/pms/pm/iteration/components/iteration-start-form.vue'
 import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils/format'
 
 defineOptions({ name: 'PmsIterationDetail' })
@@ -271,15 +278,15 @@ const message = useMessage() // 消息弹窗
 const loading = ref(false) // 数据加载中
 const activeTab = ref<'overview' | 'items'>('overview') // 当前详情页签
 const activeWorkItemTab = ref<'all' | 'requirement' | 'task' | 'defect'>('all') // 当前事项类型页签
-const iteration = ref<IterationApi.PmsIterationVO>() // 当前迭代
-const project = ref<ProjectApi.PmsProjectVO>() // 所属项目
-const workItemList = ref<WorkItemApi.PmsWorkItemVO[]>([]) // 迭代事项列表
+const iteration = ref<PmsIterationRespVO>() // 当前迭代
+const project = ref<PmsProjectRespVO>() // 所属项目
+const workItemList = ref<PmsWorkItemRespVO[]>([]) // 迭代事项列表
 const formRef = ref<InstanceType<typeof IterationForm>>() // 迭代表单 Ref
 const startFormRef = ref<InstanceType<typeof IterationStartForm>>() // 开始迭代表单 Ref
 const editable = computed(() =>
   Boolean(project.value?.writeStatus && project.value.status === PmsProjectStatus.ACTIVE)
 ) // 是否允许编辑迭代
-const overview = ref<IterationApi.PmsIterationOverviewVO>({
+const overview = ref<PmsIterationOverviewRespVO>({
   totalCount: 0,
   pendingCount: 0,
   processingCount: 0,
@@ -403,15 +410,15 @@ async function loadData() {
     const currentIteration = iteration.value
     // 并行加载页面所需数据
     const [currentOverview, currentWorkItems] = await Promise.all([
-      IterationApi.getIterationOverview(currentIteration.id!),
-      getAllPageItems<WorkItemApi.PmsWorkItemVO>((pageNo, pageSize) => {
+      getIterationOverview(currentIteration.id!),
+      getAllPageItems<PmsWorkItemRespVO>((pageNo, pageSize) => {
         const params = {
           pageNo,
           pageSize,
           projectId: currentIteration.projectId,
           iterationId: currentIteration.id
         }
-        return WorkItemApi.getWorkItemPage(params)
+        return getWorkItemPage(params)
       })
     ])
     overview.value = currentOverview
@@ -448,7 +455,7 @@ async function handleComplete() {
   if (!iteration.value) return
   try {
     await message.confirm(`确认完成迭代“${iteration.value.name}”吗？`)
-    await IterationApi.completeIteration(iteration.value.id!)
+    await completeIteration(iteration.value.id!)
     message.success('迭代已完成')
     await handleIterationChanged()
   } catch {}
@@ -459,7 +466,7 @@ async function handleDelete() {
   if (!iteration.value) return
   try {
     await message.delConfirm(`确认删除迭代“${iteration.value.name}”吗？`)
-    await IterationApi.deleteIteration(iteration.value.id!)
+    await deleteIteration(iteration.value.id!)
     message.success('删除成功')
     close()
   } catch {}
@@ -468,7 +475,7 @@ async function handleDelete() {
 /** 刷新迭代详情和概览 */
 async function handleIterationChanged() {
   if (!iteration.value?.id) return
-  iteration.value = await IterationApi.getIteration(iteration.value.id)
+  iteration.value = await getIteration(iteration.value.id)
   await loadData()
 }
 
@@ -489,8 +496,8 @@ onMounted(async () => {
   loading.value = true
   try {
     // 1. 查询迭代及所属项目
-    iteration.value = await IterationApi.getIteration(parseId(route.params.id) as number)
-    project.value = await ProjectApi.getProject(iteration.value.projectId)
+    iteration.value = await getIteration(parseId(route.params.id) as number)
+    project.value = await getProject(iteration.value.projectId)
     // 2. 加载迭代统计和事项
     await loadData()
   } finally {

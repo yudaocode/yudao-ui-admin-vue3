@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 
-// PMS 知识库成员 VO
-export interface PmsKnowledgeLibraryMemberVO {
+/** 知识库成员 Response VO */
+export interface PmsKnowledgeLibraryMemberRespVO {
   id: number // 成员编号
   userId?: number // 用户编号
   nickname?: string // 用户姓名
@@ -13,26 +13,38 @@ export interface PmsKnowledgeLibraryMemberVO {
   level: number // 成员等级
 }
 
-// PMS 知识库成员列表修改 VO
-export interface PmsKnowledgeLibraryMemberUpdateReqVO {
-  libraryId: number // 知识库编号
-  members: Array<{ userId?: number; deptId?: number; level: number }> // 成员列表
+/** 知识库成员更新项 Request VO */
+export interface PmsKnowledgeLibraryUpdateMemberListMemberReqVO {
+  userId?: number // 用户编号
+  deptId?: number // 部门编号
+  level: number // 成员等级，参见 PmsKnowledgeLibraryMemberLevelEnum 枚举
 }
 
-// 查询知识库成员列表
-export const getKnowledgeLibraryMemberList = (libraryId: number) => {
-  return request.get<PmsKnowledgeLibraryMemberVO[]>({
+/** 更新知识库成员列表 Request VO */
+export interface PmsKnowledgeLibraryUpdateMemberListReqVO {
+  libraryId: number // 知识库编号
+  members: PmsKnowledgeLibraryUpdateMemberListMemberReqVO[] // 成员列表
+}
+
+/** 查询知识库成员列表 */
+export const getKnowledgeLibraryMemberList = async (libraryId: number) => {
+  return await request.get<PmsKnowledgeLibraryMemberRespVO[]>({
     url: '/pms/kb/library-member/list',
     params: { libraryId }
   })
 }
 
-// 修改知识库成员列表
-export const updateKnowledgeLibraryMemberList = (data: PmsKnowledgeLibraryMemberUpdateReqVO) => {
-  return request.put({ url: '/pms/kb/library-member/update-list', data })
+/** 修改知识库成员列表 */
+export const updateKnowledgeLibraryMemberList = async (
+  data: PmsKnowledgeLibraryUpdateMemberListReqVO
+) => {
+  return await request.put<boolean>({ url: '/pms/kb/library-member/update-list', data })
 }
 
-// 退出知识库
-export const exitKnowledgeLibrary = (libraryId: number) => {
-  return request.delete({ url: '/pms/kb/library-member/exit', params: { libraryId } })
+/** 退出知识库 */
+export const exitKnowledgeLibrary = async (libraryId: number) => {
+  return await request.delete<boolean>({
+    url: '/pms/kb/library-member/exit',
+    params: { libraryId }
+  })
 }

@@ -256,10 +256,21 @@
 </template>
 
 <script lang="ts" setup>
-import * as ProjectMemberApi from '@/api/pms/pm/project/member'
-import * as WorkbenchApi from '@/api/pms/pm/workbench'
-import * as WorkItemApi from '@/api/pms/pm/workitem'
-import * as WorkItemStatusApi from '@/api/pms/pm/workitem/status'
+import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
+import { getProjectMemberList } from '@/api/pms/pm/project/member'
+import type {
+  PmsWorkbenchCountRespVO,
+  PmsWorkbenchIterationRespVO,
+  PmsWorkbenchWorkItemRespVO
+} from '@/api/pms/pm/workbench'
+import {
+  getWorkbenchCount,
+  getWorkbenchIterationPage,
+  getWorkbenchWorkItemPage
+} from '@/api/pms/pm/workbench'
+import { getWorkItem, updateWorkItem, updateWorkItemStatus } from '@/api/pms/pm/workitem'
+import type { PmsWorkItemStatusRespVO } from '@/api/pms/pm/workitem/status'
+import { getWorkItemStatusList } from '@/api/pms/pm/workitem/status'
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import {
@@ -269,9 +280,9 @@ import {
   PmsWorkItemType
 } from '@/views/pms/pm/utils/constants'
 import { getIterationStatusName, getPriorityName } from '@/views/pms/pm/utils/format'
-import WorkItemDetail from '@/views/pms/pm/workitem/detail/WorkItemDetail.vue'
-import IterationSelect from '@/views/pms/pm/iteration/components/IterationSelect.vue'
-import ProjectSelect from './components/ProjectSelect.vue'
+import { WorkItemDetail } from '@/views/pms/pm/workitem/detail/components'
+import { IterationSelect } from '@/views/pms/pm/iteration/components'
+import ProjectSelect from './modules/project-select.vue'
 
 defineOptions({ name: 'PmsWorkbench' })
 
@@ -284,7 +295,7 @@ const { push } = useRouter() // 路由操作
 const activeTab = ref<WorkbenchTab>(PmsWorkbenchTab.ALL) // 当前事项类型
 const tabs = PmsWorkbenchTabOptions // 工作台事项页签
 const priorityOptions = getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY) // 工作项优先级选项
-const countData = ref<WorkbenchApi.PmsWorkbenchCountVO>({
+const countData = ref<PmsWorkbenchCountRespVO>({
   requirementCount: 0,
   taskCount: 0,
   defectCount: 0,
@@ -296,8 +307,8 @@ const displayCountData = computed(() => ({
     countData.value.requirementCount + countData.value.taskCount + countData.value.defectCount
 })) // “全部”页签只展示工作项，不包含独立的迭代页签
 const loading = ref(false) // 列表加载中
-const workItemList = ref<WorkbenchApi.PmsWorkbenchWorkItemVO[]>([]) // 工作项列表
-const iterationList = ref<WorkbenchApi.PmsWorkbenchIterationVO[]>([]) // 迭代列表
+const workItemList = ref<PmsWorkbenchWorkItemRespVO[]>([]) // 工作项列表
+const iterationList = ref<PmsWorkbenchIterationRespVO[]>([]) // 迭代列表
 const total = ref(0) // 列表总数
 const queryParams = reactive({
   pageNo: 1,
@@ -307,25 +318,25 @@ const queryParams = reactive({
   status: undefined as number | undefined,
   priority: undefined as number | undefined,
   iterationId: undefined as number | undefined,
-  endTime: undefined as string[] | undefined
+  endTime: undefined as [string, string] | undefined
 }) // 查询参数
-const statusOptionMap = ref<Record<string, WorkItemStatusApi.PmsWorkItemStatusVO[]>>({}) // 状态选项
-const memberOptionMap = ref<Record<number, ProjectMemberApi.PmsProjectMemberVO[]>>({}) // 成员选项
+const statusOptionMap = ref<Record<string, PmsWorkItemStatusRespVO[]>>({}) // 状态选项
+const memberOptionMap = ref<Record<number, PmsProjectMemberRespVO[]>>({}) // 成员选项
 const quickEditingKey = ref<string>() // 当前行内编辑字段
 const workItemDetailRef = ref<InstanceType<typeof WorkItemDetail>>() // 工作项详情 Ref
 
 /** 获得行内编辑字段键 */
-function getQuickEditKey(item: WorkbenchApi.PmsWorkbenchWorkItemVO, field: QuickEditField) {
+function getQuickEditKey(item: PmsWorkbenchWorkItemRespVO, field: QuickEditField) {
   return `${item.id}-${field}`
 }
 
 /** 判断字段是否处于行内编辑状态 */
-function isQuickEditing(item: WorkbenchApi.PmsWorkbenchWorkItemVO, field: QuickEditField) {
+function isQuickEditing(item: PmsWorkbenchWorkItemRespVO, field: QuickEditField) {
   return quickEditingKey.value === getQuickEditKey(item, field)
 }
 
 /** 开始行内编辑 */
-async function startQuickEdit(item: WorkbenchApi.PmsWorkbenchWorkItemVO, field: QuickEditField) {
+async function startQuickEdit(item: PmsWorkbenchWorkItemRespVO, field: QuickEditField) {
   quickEditingKey.value = getQuickEditKey(item, field)
   if (field === 'statusId') {
     await getStatusOptions(item, true)
@@ -358,13 +369,13 @@ async function getWorkbenchItemList() {
   try {
     const params = { ...queryParams, type: getWorkItemType() }
     if (activeTab.value === PmsWorkbenchTab.ITERATION) {
-      const data = await WorkbenchApi.getWorkbenchIterationPage(params)
+      const data = await getWorkbenchIterationPage(params)
       iterationList.value = data.list
       workItemList.value = []
       total.value = data.total
       return
     }
-    const data = await WorkbenchApi.getWorkbenchWorkItemPage(params)
+    const data = await getWorkbenchWorkItemPage(params)
     workItemList.value = data.list
     iterationList.value = []
     total.value = data.total
@@ -375,7 +386,7 @@ async function getWorkbenchItemList() {
 
 /** 查询各页签数量 */
 async function getCount() {
-  countData.value = await WorkbenchApi.getWorkbenchCount(queryParams)
+  countData.value = await getWorkbenchCount(queryParams)
 }
 
 /** 获得当前页签的工作项类型 */
@@ -404,12 +415,12 @@ function resetQuery() {
 }
 
 /** 获得工作项选项缓存键 */
-function getWorkItemOptionKey(item: WorkbenchApi.PmsWorkbenchWorkItemVO) {
+function getWorkItemOptionKey(item: PmsWorkbenchWorkItemRespVO) {
   return `${item.projectId}-${item.type}`
 }
 
 /** 获得工作项状态选项 */
-function getStatusOptionList(item: WorkbenchApi.PmsWorkbenchWorkItemVO) {
+function getStatusOptionList(item: PmsWorkbenchWorkItemRespVO) {
   return (
     statusOptionMap.value[getWorkItemOptionKey(item)] || [
       {
@@ -427,7 +438,7 @@ function getStatusOptionList(item: WorkbenchApi.PmsWorkbenchWorkItemVO) {
 }
 
 /** 获得项目成员选项 */
-function getMemberOptionList(item: WorkbenchApi.PmsWorkbenchWorkItemVO) {
+function getMemberOptionList(item: PmsWorkbenchWorkItemRespVO) {
   if (memberOptionMap.value[item.projectId]) {
     return memberOptionMap.value[item.projectId]
   }
@@ -444,15 +455,12 @@ function getMemberOptionList(item: WorkbenchApi.PmsWorkbenchWorkItemVO) {
 }
 
 /** 查询工作项状态选项 */
-async function getStatusOptions(item: WorkbenchApi.PmsWorkbenchWorkItemVO, visible: boolean) {
+async function getStatusOptions(item: PmsWorkbenchWorkItemRespVO, visible: boolean) {
   const key = getWorkItemOptionKey(item)
   if (!visible || statusOptionMap.value[key]) {
     return
   }
-  statusOptionMap.value[key] = await WorkItemStatusApi.getWorkItemStatusList(
-    item.projectId,
-    item.type
-  )
+  statusOptionMap.value[key] = await getWorkItemStatusList(item.projectId, item.type)
 }
 
 /** 查询项目成员选项 */
@@ -460,14 +468,14 @@ async function getMemberOptions(projectId: number, visible: boolean) {
   if (!visible || memberOptionMap.value[projectId]) {
     return
   }
-  memberOptionMap.value[projectId] = await ProjectMemberApi.getProjectMemberList(projectId)
+  memberOptionMap.value[projectId] = await getProjectMemberList(projectId)
 }
 
 /** 修改工作项状态 */
-async function handleStatusChange(item: WorkbenchApi.PmsWorkbenchWorkItemVO) {
+async function handleStatusChange(item: PmsWorkbenchWorkItemRespVO) {
   cancelQuickEdit()
   try {
-    await WorkItemApi.updateWorkItemStatus(item.id, item.statusId)
+    await updateWorkItemStatus(item.id, item.statusId)
     message.success('状态已更新')
   } finally {
     await refreshWorkbench()
@@ -475,16 +483,13 @@ async function handleStatusChange(item: WorkbenchApi.PmsWorkbenchWorkItemVO) {
 }
 
 /** 快速修改工作项字段 */
-async function handleQuickUpdate(
-  item: WorkbenchApi.PmsWorkbenchWorkItemVO,
-  field: QuickUpdateField
-) {
+async function handleQuickUpdate(item: PmsWorkbenchWorkItemRespVO, field: QuickUpdateField) {
   cancelQuickEdit()
   try {
     // 1. 查询完整工作项，避免快速修改覆盖未展示字段
-    const workItem = await WorkItemApi.getWorkItem(item.id)
+    const workItem = await getWorkItem(item.id)
     // 2. 合并并提交当前字段
-    await WorkItemApi.updateWorkItem({ ...workItem, [field]: item[field] })
+    await updateWorkItem({ ...workItem, [field]: item[field] })
     message.success('工作项已更新')
   } finally {
     await refreshWorkbench()
@@ -492,12 +497,12 @@ async function handleQuickUpdate(
 }
 
 /** 打开工作项详情 */
-function openWorkItem(item: WorkbenchApi.PmsWorkbenchWorkItemVO) {
+function openWorkItem(item: PmsWorkbenchWorkItemRespVO) {
   workItemDetailRef.value?.open(item.id)
 }
 
 /** 打开迭代详情 */
-async function openIteration(item: WorkbenchApi.PmsWorkbenchIterationVO) {
+async function openIteration(item: PmsWorkbenchIterationRespVO) {
   await push({
     name: 'PmsIterationDetail',
     params: {

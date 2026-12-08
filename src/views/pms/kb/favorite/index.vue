@@ -67,7 +67,12 @@
 </template>
 
 <script lang="ts" setup>
-import * as KnowledgeFavoriteApi from '@/api/pms/kb/interaction/favorite'
+import type { PmsKnowledgeFavoritePageReqVO } from '@/api/pms/kb/interaction/favorite'
+import {
+  deleteKnowledgeFavorite,
+  getKnowledgeFavoritePage
+} from '@/api/pms/kb/interaction/favorite'
+import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
 import { dateFormatter } from '@/utils/formatTime'
 import { PmsKnowledgeObjectType } from '@/views/pms/kb/utils/constants'
 import {
@@ -83,19 +88,19 @@ const message = useMessage() // 消息弹窗
 const router = useRouter() // 路由
 const loading = ref(false) // 数据加载中
 const activeType = ref('all') // 当前对象类型
-const list = ref<KnowledgeFavoriteApi.PmsKnowledgeInteractionItemVO[]>([]) // 关注列表
+const list = ref<PmsKnowledgeInteractionItemRespVO[]>([]) // 关注列表
 const total = ref(0) // 数据总数
-const queryParams = reactive({
+const queryParams = reactive<PmsKnowledgeFavoritePageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  type: undefined as number | undefined
+  type: undefined
 }) // 查询参数
 
 /** 查询列表 */
 async function getList() {
   loading.value = true
   try {
-    const data = await KnowledgeFavoriteApi.getKnowledgeFavoritePage(queryParams)
+    const data = await getKnowledgeFavoritePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -111,7 +116,7 @@ function handleTypeChange(name: string | number) {
 }
 
 /** 打开内容详情 */
-function openItem(item: KnowledgeFavoriteApi.PmsKnowledgeInteractionItemVO) {
+function openItem(item: PmsKnowledgeInteractionItemRespVO) {
   if (item.type === PmsKnowledgeObjectType.LIBRARY) {
     router.push(`/pms/kb/library/${item.libraryId}`)
     return
@@ -124,12 +129,12 @@ function openItem(item: KnowledgeFavoriteApi.PmsKnowledgeInteractionItemVO) {
 }
 
 /** 取消关注 */
-async function handleCancelFavorite(item: KnowledgeFavoriteApi.PmsKnowledgeInteractionItemVO) {
+async function handleCancelFavorite(item: PmsKnowledgeInteractionItemRespVO) {
   try {
     // 取消关注的二次确认
     await message.confirm(`确认取消关注“${item.name}”吗？`)
     // 发起取消关注
-    await KnowledgeFavoriteApi.deleteKnowledgeFavorite(item.type, item.entityId)
+    await deleteKnowledgeFavorite(item.type, item.entityId)
     message.success('已取消关注')
     // 刷新列表
     await getList()

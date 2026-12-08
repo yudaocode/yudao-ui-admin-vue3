@@ -94,10 +94,11 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import * as KnowledgeDocumentApi from '@/api/pms/kb/content/document'
+import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
+import { getKnowledgeDocumentSearchPage } from '@/api/pms/kb/content/document'
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter, defaultShortcuts } from '@/utils/formatTime'
-import KnowledgeLibrarySelect from '@/views/pms/kb/library/components/KnowledgeLibrarySelect.vue'
+import { KnowledgeLibrarySelect } from '@/views/pms/kb/library/components'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import { formatKnowledgeFileSize } from '@/views/pms/kb/utils/format'
 
@@ -107,7 +108,7 @@ const route = useRoute() // 当前路由
 const router = useRouter() // 路由对象
 const loading = ref(true) // 列表加载中
 const total = ref(0) // 列表总数
-const list = ref<KnowledgeDocumentApi.PmsKnowledgeDocumentVO[]>([]) // 文档列表
+const list = ref<PmsKnowledgeDocumentRespVO[]>([]) // 文档列表
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -122,7 +123,7 @@ const queryFormRef = ref() // 查询表单 Ref
 async function getList() {
   loading.value = true
   try {
-    const data = await KnowledgeDocumentApi.getKnowledgeDocumentSearchPage(queryParams)
+    const data = await getKnowledgeDocumentSearchPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -143,7 +144,7 @@ function resetQuery() {
 }
 
 /** 打开文档详情 */
-function openDocumentDetail(document: KnowledgeDocumentApi.PmsKnowledgeDocumentVO) {
+function openDocumentDetail(document: PmsKnowledgeDocumentRespVO) {
   router.push(`/pms/kb/library/${document.libraryId}/document/${document.id}`)
 }
 
