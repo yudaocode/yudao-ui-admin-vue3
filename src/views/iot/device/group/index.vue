@@ -99,8 +99,9 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { DeviceGroupApi, DeviceGroupVO } from '@/api/iot/device/group'
-import DeviceGroupForm from './DeviceGroupForm.vue'
+import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
+import { deleteDeviceGroup, getDeviceGroupPage } from '@/api/iot/device/group'
+import DeviceGroupForm from './modules/form.vue'
 
 /** IoT 设备分组列表 */
 defineOptions({ name: 'IoTDeviceGroup' })
@@ -109,7 +110,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<DeviceGroupVO[]>([]) // 列表的数据
+const list = ref<IotDeviceGroupRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -123,7 +124,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DeviceGroupApi.getDeviceGroupPage(queryParams)
+    const data = await getDeviceGroupPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -155,7 +156,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DeviceGroupApi.deleteDeviceGroup(id)
+    await deleteDeviceGroup(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

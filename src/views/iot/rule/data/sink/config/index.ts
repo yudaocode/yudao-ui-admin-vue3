@@ -1,12 +1,12 @@
-import HttpConfigForm from './HttpConfigForm.vue'
-import TcpConfigForm from './TcpConfigForm.vue'
-import WebSocketConfigForm from './WebSocketConfigForm.vue'
-import MqttConfigForm from './MqttConfigForm.vue'
-import DatabaseConfigForm from './DatabaseConfigForm.vue'
-import RocketMQConfigForm from './RocketMQConfigForm.vue'
-import KafkaMQConfigForm from './KafkaMQConfigForm.vue'
-import RabbitMQConfigForm from './RabbitMQConfigForm.vue'
-import RedisStreamConfigForm from './RedisStreamConfigForm.vue'
+import HttpConfigForm from './http-config-form.vue'
+import TcpConfigForm from './tcp-config-form.vue'
+import WebSocketConfigForm from './websocket-config-form.vue'
+import MqttConfigForm from './mqtt-config-form.vue'
+import DatabaseConfigForm from './database-config-form.vue'
+import RocketMQConfigForm from './rocket-mq-config-form.vue'
+import KafkaMQConfigForm from './kafka-mq-config-form.vue'
+import RabbitMQConfigForm from './rabbit-mq-config-form.vue'
+import RedisStreamConfigForm from './redis-stream-config-form.vue'
 
 export {
   HttpConfigForm,

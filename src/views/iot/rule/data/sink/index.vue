@@ -140,8 +140,9 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { DataSinkApi, DataSinkVO } from '@/api/iot/rule/data/sink'
-import DataSinkForm from './DataSinkForm.vue'
+import type { IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
+import { deleteDataSink, getDataSinkPage } from '@/api/iot/rule/data/sink'
+import DataSinkForm from './modules/form.vue'
 
 /** IoT 数据流转目的 列表 */
 defineOptions({ name: 'IotDataSink' })
@@ -150,7 +151,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<DataSinkVO[]>([]) // 列表的数据
+const list = ref<IotDataSinkRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -166,7 +167,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DataSinkApi.getDataSinkPage(queryParams)
+    const data = await getDataSinkPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -198,7 +199,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DataSinkApi.deleteDataSink(id)
+    await deleteDataSink(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

@@ -141,9 +141,11 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import { IoTOtaFirmwareApi, IoTOtaFirmware } from '@/api/iot/ota/firmware'
-import { ProductApi, ProductVO } from '@/api/iot/product/product'
-import OtaFirmwareForm from './OtaFirmwareForm.vue'
+import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
+import { deleteOtaFirmware, getOtaFirmwarePage } from '@/api/iot/ota/firmware'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import { getSimpleProductList } from '@/api/iot/product/product'
+import OtaFirmwareForm from './modules/form.vue'
 
 /** IoT OTA 固件列表 */
 defineOptions({ name: 'IoTOtaFirmware' })
@@ -153,9 +155,11 @@ const { t } = useI18n() // 国际化
 const { push } = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
-const list = ref<IoTOtaFirmware[]>([]) // 列表的数据
+const list = ref<IotOtaFirmwareRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
-const productList = ref<ProductVO[]>([]) // 产品列表
+const productList = ref<
+  Pick<IotProductRespVO, 'id' | 'name' | 'status' | 'deviceType' | 'productKey'>[]
+>([]) // 产品列表
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -169,7 +173,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await IoTOtaFirmwareApi.getOtaFirmwarePage(queryParams)
+    const data = await getOtaFirmwarePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -217,7 +221,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await IoTOtaFirmwareApi.deleteOtaFirmware(id)
+    await deleteOtaFirmware(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -226,7 +230,7 @@ const handleDelete = async (id: number) => {
 
 /** 初始化 **/
 onMounted(async () => {
-  productList.value = await ProductApi.getSimpleProductList()
+  productList.value = await getSimpleProductList()
   getList()
 })
 </script>

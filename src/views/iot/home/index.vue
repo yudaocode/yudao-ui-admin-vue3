@@ -69,12 +69,13 @@
 </template>
 
 <script setup lang="ts" name="Index">
-import { IotStatisticsSummaryRespVO, StatisticsApi } from '@/api/iot/statistics'
-import ComparisonCard from './components/ComparisonCard.vue'
-import DeviceCountCard from './components/DeviceCountCard.vue'
-import DeviceStateCountCard from './components/DeviceStateCountCard.vue'
-import MessageTrendCard from './components/MessageTrendCard.vue'
-import DeviceMapCard from './components/DeviceMapCard.vue'
+import type { IotStatisticsSummaryRespVO } from '@/api/iot/statistics'
+import { getStatisticsSummary } from '@/api/iot/statistics'
+import ComparisonCard from './modules/comparison-card.vue'
+import DeviceCountCard from './modules/device-count-card.vue'
+import DeviceStateCountCard from './modules/device-state-count-card.vue'
+import MessageTrendCard from './modules/message-trend-card.vue'
+import DeviceMapCard from './modules/device-map-card.vue'
 
 /** IoT 首页 */
 defineOptions({ name: 'IoTHome' })
@@ -101,7 +102,7 @@ const getStats = async () => {
   loading.value = true
   try {
     // 获取基础统计数据
-    statsData.value = await StatisticsApi.getStatisticsSummary()
+    statsData.value = await getStatisticsSummary()
   } finally {
     loading.value = false
   }

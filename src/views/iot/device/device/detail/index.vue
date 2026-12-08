@@ -84,19 +84,22 @@ import { parseId } from '@/utils/id'
 import { checkPermi } from '@/utils/permission'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { DeviceApi, DeviceVO } from '@/api/iot/device/device'
-import { DeviceTypeEnum, ProductApi, ProductVO, ProtocolTypeEnum } from '@/api/iot/product/product'
-import { ThingModelApi, ThingModelData } from '@/api/iot/thingmodel'
-import DeviceDetailsHeader from './DeviceDetailsHeader.vue'
-import DeviceDetailsInfo from './DeviceDetailsInfo.vue'
-import DeviceDetailsThingModel from './DeviceDetailsThingModel.vue'
-import DeviceDetailsMessage from './DeviceDetailsMessage.vue'
-import DeviceDetailsShadow from './DeviceDetailsShadow.vue'
-import DeviceDetailsSimulator from './DeviceDetailsSimulator.vue'
-import DeviceDetailConfig from './DeviceDetailConfig.vue'
-import DeviceModbusConfig from './DeviceModbusConfig.vue'
-import DeviceOpcUaConfig from './DeviceOpcUaConfig.vue'
-import DeviceDetailsSubDevice from './DeviceDetailsSubDevice.vue'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import { DeviceTypeEnum, ProtocolTypeEnum, getProduct } from '@/api/iot/product/product'
+import { getThingModelList } from '@/api/iot/thingmodel'
+import { getDevice } from '@/api/iot/device/device'
+import DeviceDetailsHeader from './modules/header.vue'
+import DeviceDetailsInfo from './modules/info.vue'
+import DeviceDetailsThingModel from './modules/thing-model.vue'
+import DeviceDetailsMessage from './modules/message.vue'
+import DeviceDetailsShadow from './modules/shadow.vue'
+import DeviceDetailsSimulator from './modules/simulator.vue'
+import DeviceDetailConfig from './modules/config.vue'
+import DeviceModbusConfig from './modules/modbus-config.vue'
+import DeviceOpcUaConfig from './modules/opcua-config.vue'
+import DeviceDetailsSubDevice from './modules/sub-device.vue'
 
 defineOptions({ name: 'IoTDeviceDetail' })
 
@@ -104,18 +107,18 @@ const route = useRoute()
 const message = useMessage()
 const id = parseId(route.params.id) as number // 将字符串转换为数字
 const loading = ref(true) // 加载中
-const product = ref<ProductVO>({} as ProductVO) // 产品详情
-const device = ref<DeviceVO>({} as DeviceVO) // 设备详情
+const product = ref<IotProductRespVO>({} as IotProductRespVO) // 产品详情
+const device = ref<IotDeviceRespVO>({} as IotDeviceRespVO) // 设备详情
 const activeTab = ref('info') // 默认激活的标签页
-const thingModelList = ref<ThingModelData[]>([]) // 物模型列表数据
+const thingModelList = ref<IotThingModelRespVO[]>([]) // 物模型列表数据
 
 /** 获取设备详情 */
 const getDeviceData = async () => {
   loading.value = true
   try {
-    device.value = await DeviceApi.getDevice(id)
+    device.value = await getDevice(id)
     await getProductData(device.value.productId)
-    await getThingModelList(device.value.productId)
+    await loadThingModelList(device.value.productId)
   } finally {
     loading.value = false
   }
@@ -123,13 +126,13 @@ const getDeviceData = async () => {
 
 /** 获取产品详情 */
 const getProductData = async (id: number) => {
-  product.value = await ProductApi.getProduct(id)
+  product.value = await getProduct(id)
 }
 
 /** 获取物模型列表 */
-const getThingModelList = async (productId: number) => {
+const loadThingModelList = async (productId: number) => {
   try {
-    const data = await ThingModelApi.getThingModelList({
+    const data = await getThingModelList({
       productId: productId
     })
     thingModelList.value = data || []

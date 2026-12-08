@@ -99,10 +99,11 @@
 import { parseId } from '@/utils/id'
 
 import { formatDate } from '@/utils/formatTime'
-import { IoTOtaFirmwareApi, IoTOtaFirmware } from '@/api/iot/ota/firmware'
-import { IoTOtaTaskRecordApi } from '@/api/iot/ota/task/record'
+import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
+import { getOtaFirmware } from '@/api/iot/ota/firmware'
+import { getOtaTaskRecordStatusStatistics } from '@/api/iot/ota/task/record'
 import { IoTOtaTaskRecordStatusEnum } from '@/views/iot/utils/constants'
-import OtaTaskList from '../../task/OtaTaskList.vue'
+import OtaTaskList from '../../task/components/list.vue'
 
 /** IoT OTA 固件详情 */
 defineOptions({ name: 'IoTOtaFirmwareDetail' })
@@ -111,7 +112,7 @@ const route = useRoute() // 路由
 
 const firmwareId = ref(parseId(route.params.id) as number) // 固件编号
 const firmwareLoading = ref(false) // 固件加载状态
-const firmware = ref<IoTOtaFirmware>({} as IoTOtaFirmware) // 固件信息
+const firmware = ref<IotOtaFirmwareRespVO>({} as IotOtaFirmwareRespVO) // 固件信息
 
 const firmwareStatisticsLoading = ref(false) // 统计信息加载状态
 const firmwareStatistics = ref<Record<string, number>>({}) // 统计信息
@@ -120,7 +121,7 @@ const firmwareStatistics = ref<Record<string, number>>({}) // 统计信息
 const getFirmwareInfo = async () => {
   firmwareLoading.value = true
   try {
-    firmware.value = await IoTOtaFirmwareApi.getOtaFirmware(firmwareId.value)
+    firmware.value = await getOtaFirmware(firmwareId.value)
   } finally {
     firmwareLoading.value = false
   }
@@ -130,9 +131,7 @@ const getFirmwareInfo = async () => {
 const getStatistics = async () => {
   firmwareStatisticsLoading.value = true
   try {
-    firmwareStatistics.value = await IoTOtaTaskRecordApi.getOtaTaskRecordStatusStatistics(
-      firmwareId.value
-    )
+    firmwareStatistics.value = await getOtaTaskRecordStatusStatistics(firmwareId.value)
   } finally {
     firmwareStatisticsLoading.value = false
   }

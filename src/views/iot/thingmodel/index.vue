@@ -99,11 +99,12 @@
   <ThingModelTSL ref="tslRef" />
 </template>
 <script lang="ts" setup>
-import { ThingModelApi, ThingModelData } from '@/api/iot/thingmodel'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
+import { deleteThingModel, getThingModelPage } from '@/api/iot/thingmodel'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import ThingModelForm from './ThingModelForm.vue'
-import ThingModelTSL from './ThingModelTSL.vue'
-import { ProductVO } from '@/api/iot/product/product'
+import ThingModelForm from './modules/form.vue'
+import ThingModelTSL from './modules/tsl.vue'
 import { getDataTypeOptionsLabel, IOT_PROVIDE_KEY } from '@/views/iot/utils/constants'
 import { DataDefinition } from './components'
 
@@ -113,7 +114,7 @@ const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ThingModelData[]>([]) // 列表的数据
+const list = ref<IotThingModelRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -122,14 +123,14 @@ const queryParams = reactive({
   productId: -1
 })
 
-const product = inject<Ref<ProductVO>>(IOT_PROVIDE_KEY.PRODUCT) // 注入产品信息
+const product = inject<Ref<IotProductRespVO>>(IOT_PROVIDE_KEY.PRODUCT) // 注入产品信息
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
     queryParams.productId = product?.value?.id || -1
-    const data = await ThingModelApi.getThingModelPage(queryParams)
+    const data = await getThingModelPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -161,7 +162,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ThingModelApi.deleteThingModel(id)
+    await deleteThingModel(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

@@ -189,10 +189,14 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import { AlertRecordApi, AlertRecord } from '@/api/iot/alert/record'
-import { AlertConfigApi, AlertConfig } from '@/api/iot/alert/config'
-import { ProductApi, ProductVO } from '@/api/iot/product/product'
-import { DeviceApi, DeviceVO } from '@/api/iot/device/device'
+import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
+import type { IotAlertRecordRespVO } from '@/api/iot/alert/record'
+import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
+import { getAlertRecordPage, processAlertRecord } from '@/api/iot/alert/record'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import { getSimpleProductList } from '@/api/iot/product/product'
+import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { DICT_TYPE, getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
 
 /** IoT 告警记录列表 */
@@ -201,11 +205,13 @@ defineOptions({ name: 'IotAlertRecord' })
 const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
-const list = ref<AlertRecord[]>([]) // 列表的数据
+const list = ref<IotAlertRecordRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
-const alertConfigList = ref<AlertConfig[]>([]) // 告警配置列表
-const productList = ref<ProductVO[]>([]) // 产品列表
-const deviceList = ref<DeviceVO[]>([]) // 设备列表
+const alertConfigList = ref<Pick<IotAlertConfigRespVO, 'id' | 'name'>[]>([]) // 告警配置列表
+const productList = ref<
+  Pick<IotProductRespVO, 'id' | 'name' | 'status' | 'deviceType' | 'productKey'>[]
+>([]) // 产品列表
+const deviceList = ref<Pick<IotDeviceRespVO, 'id' | 'deviceName' | 'productId' | 'state'>[]>([]) // 设备列表
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -248,7 +254,7 @@ const getDeviceName = (deviceId: number) => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await AlertRecordApi.getAlertRecordPage(queryParams)
+    const data = await getAlertRecordPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -274,13 +280,13 @@ const handleProductChange = () => {
 }
 
 /** 处理告警记录 */
-const handleProcess = async (row: AlertRecord) => {
+const handleProcess = async (row: IotAlertRecordRespVO) => {
   try {
     const { value: processRemark } = await ElMessageBox.prompt('请输入处理原因', '处理告警记录', {
       confirmButtonText: '确定',
       cancelButtonText: '取消'
     })
-    await AlertRecordApi.processAlertRecord(row.id, processRemark)
+    await processAlertRecord(row.id, processRemark)
     message.success('处理成功')
     await getList()
   } catch (error) {}
@@ -289,8 +295,8 @@ const handleProcess = async (row: AlertRecord) => {
 /** 初始化 **/
 onMounted(async () => {
   await getList()
-  alertConfigList.value = await AlertConfigApi.getSimpleAlertConfigList()
-  productList.value = await ProductApi.getSimpleProductList()
-  deviceList.value = await DeviceApi.getSimpleDeviceList()
+  alertConfigList.value = await getSimpleAlertConfigList()
+  productList.value = await getSimpleProductList()
+  deviceList.value = await getSimpleDeviceList()
 })
 </script>

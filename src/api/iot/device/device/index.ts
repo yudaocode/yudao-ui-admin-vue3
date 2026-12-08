@@ -1,184 +1,286 @@
 import request from '@/config/axios'
 
-// IoT 设备 VO
-export interface DeviceVO {
-  id: number // 设备 ID，主键，自增
-  deviceName: string // 设备名称
+/** IoT 设备分页 Request VO */
+export interface IotDevicePageReqVO extends PageParam {
+  deviceName?: string // 设备名称
+  nickname?: string // 备注名称
+  productId?: number // 产品编号
+  deviceType?: number // 设备类型
+  status?: number // 设备状态
+  groupId?: number // 设备分组编号
+  gatewayId?: number // 网关设备 ID
+}
+
+/** IoT 设备新增/修改 Request VO */
+export interface IotDeviceSaveReqVO {
+  id?: number // 设备编号
+  deviceName?: string // 设备名称
+  nickname?: string // 备注名称
+  serialNumber?: string // 设备序列号
+  picUrl?: string // 设备图片
+  groupIds?: number[] // 设备分组编号数组
   productId: number // 产品编号
-  productName?: string // 产品名称（只有部分接口返回，例如 getDeviceLocationList）
-  productKey: string // 产品标识
-  deviceType: number // 设备类型
-  nickname: string // 设备备注名称
-  gatewayId: number // 网关设备 ID
-  state: number // 设备状态
-  onlineTime: Date // 最后上线时间
-  offlineTime: Date // 最后离线时间
-  activeTime: Date // 设备激活时间
-  createTime: Date // 创建时间
-  ip: string // 设备的 IP 地址
-  firmwareVersion: string // 设备的固件版本
-  deviceSecret: string // 设备密钥，用于设备认证，需安全存储
-  mqttClientId: string // MQTT 客户端 ID
-  mqttUsername: string // MQTT 用户名
-  mqttPassword: string // MQTT 密码
+  gatewayId?: number // 网关设备 ID
+  config?: string // 设备配置
   latitude?: number // 设备位置的纬度
   longitude?: number // 设备位置的经度
-  areaId: number // 地区编码
-  address: string // 设备详细地址
-  serialNumber: string // 设备序列号
-  config: string // 设备配置
-  groupIds?: number[] // 添加分组 ID
 }
 
-// IoT 设备属性详细 VO
-export interface IotDevicePropertyDetailRespVO {
-  identifier: string // 属性标识符
-  value: string // 最新值
-  updateTime: Date // 更新时间
-  name: string // 属性名称
-  dataType: string // 数据类型
-  dataSpecs: any // 数据定义
-  dataSpecsList: any[] // 数据定义列表
+/** IoT 设备 Response VO */
+export interface IotDeviceRespVO {
+  id: number // 设备编号
+  deviceName: string // 设备名称
+  nickname?: string // 设备备注名称
+  serialNumber?: string // 设备序列号
+  picUrl?: string // 设备图片
+  groupIds?: number[] // 设备分组编号数组
+  productId: number // 产品编号
+  productName?: string // 产品名称
+  productKey: string // 产品标识
+  deviceType: number // 设备类型
+  gatewayId?: number // 网关设备 ID
+  state: number // 设备状态
+  onlineTime?: Date // 最后上线时间
+  offlineTime?: Date // 最后离线时间
+  activeTime?: Date // 设备激活时间
+  deviceSecret?: string // 设备密钥，用于设备认证
+  config?: string // 设备配置
+  latitude?: number // 设备位置的纬度
+  longitude?: number // 设备位置的经度
+  createTime: Date // 创建时间
 }
 
-// IoT 设备属性 VO
-export interface IotDevicePropertyRespVO {
-  identifier: string // 属性标识符
-  value: string // 最新值
-  updateTime: Date // 更新时间
+/** IoT 设备更新分组 Request VO */
+export interface IotDeviceUpdateGroupReqVO {
+  ids: number[] // 设备编号列表
+  groupIds: number[] // 分组编号列表
 }
 
-// 设备认证参数 VO
-export interface IotDeviceAuthInfoVO {
+/** IoT 设备绑定网关 Request VO */
+export interface IotDeviceBindGatewayReqVO {
+  subIds: number[] // 子设备编号列表
+  gatewayId: number // 网关设备编号
+}
+
+/** IoT 设备解绑网关 Request VO */
+export interface IotDeviceUnbindGatewayReqVO {
+  subIds: number[] // 子设备编号列表
+  gatewayId: number // 网关设备编号
+}
+
+/** IoT 设备认证信息 Response VO */
+export interface IotDeviceAuthInfoRespVO {
   clientId: string // 客户端 ID
   username: string // 用户名
   password: string // 密码
 }
 
-// IoT 设备发送消息 Request VO
+/** IoT 设备属性 Response VO */
+export interface IotDevicePropertyRespVO {
+  identifier: string // 属性标识符
+  value: any // 属性值
+  updateTime: number // 更新时间
+}
+
+/** IoT 设备属性详细 Response VO */
+export interface IotDevicePropertyDetailRespVO extends IotDevicePropertyRespVO {
+  name: string // 属性名称
+  dataType: string // 数据类型
+  dataSpecs?: any // 数据定义
+  dataSpecsList?: any[] // 数据定义列表
+}
+
+/** IoT 设备属性历史数据 Request VO */
+export interface IotDevicePropertyHistoryListReqVO {
+  deviceId: number // 设备编号
+  identifier: string // 属性标识符
+  times: string[] // 时间范围
+}
+
+/** IoT 设备消息分页 Request VO */
+export interface IotDeviceMessagePageReqVO extends PageParam {
+  deviceId: number // 设备编号
+  method?: string // 消息类型
+  upstream?: boolean // 是否上行
+  reply?: boolean // 是否回复
+  identifier?: string // 标识符
+  raw?: boolean // 是否有原始帧：true 只看带原始帧（raw 非空）的消息，false 只看没有原始帧的消息
+  times?: string[] // 时间范围
+}
+
+/** IoT 设备消息 Response VO */
+export interface IotDeviceMessageRespVO {
+  id: string // 消息编号
+  reportTime: Date // 上报时间
+  ts: Date // 记录时间戳
+  deviceId: number // 设备编号
+  serverId?: string // 服务编号
+  upstream?: boolean // 是否上行消息
+  reply?: boolean // 是否回复消息
+  identifier?: string // 标识符
+  requestId?: string // 请求编号
+  method: string // 请求方法
+  params?: any // 请求参数
+  data?: any // 响应结果
+  code?: number // 响应错误码
+  msg?: string // 响应提示
+  raw?: string // 与设备实际收发的原始字节（Base64）；为空表示没有原始帧
+}
+
+/** IoT 设备消息对 Response VO */
+export interface IotDeviceMessageRespPairVO {
+  request: IotDeviceMessageRespVO // 请求消息
+  reply?: IotDeviceMessageRespVO // 响应消息
+}
+
+/** IoT 设备发送消息 Request VO */
 export interface IotDeviceMessageSendReqVO {
   deviceId: number // 设备编号
   method: string // 请求方法
   params?: any // 请求参数
 }
 
-// 设备 API
-export const DeviceApi = {
-  // 查询设备分页
-  getDevicePage: async (params: any) => {
-    return await request.get({ url: `/iot/device/page`, params })
-  },
+/** 查询设备分页 */
+export const getDevicePage = async (params: IotDevicePageReqVO) => {
+  return await request.get<PageResult<IotDeviceRespVO[]>>({ url: `/iot/device/page`, params })
+}
 
-  // 查询设备详情
-  getDevice: async (id: number) => {
-    return await request.get({ url: `/iot/device/get?id=` + id })
-  },
+/** 查询设备详情 */
+export const getDevice = async (id: number) => {
+  return await request.get<IotDeviceRespVO>({ url: `/iot/device/get?id=` + id })
+}
 
-  // 新增设备
-  createDevice: async (data: DeviceVO) => {
-    return await request.post({ url: `/iot/device/create`, data })
-  },
+/** 新增设备 */
+export const createDevice = async (data: IotDeviceSaveReqVO) => {
+  return await request.post<number>({ url: `/iot/device/create`, data })
+}
 
-  // 修改设备
-  updateDevice: async (data: DeviceVO) => {
-    return await request.put({ url: `/iot/device/update`, data })
-  },
+/** 修改设备 */
+export const updateDevice = async (data: IotDeviceSaveReqVO) => {
+  return await request.put<boolean>({ url: `/iot/device/update`, data })
+}
 
-  // 修改设备分组
-  updateDeviceGroup: async (data: { ids: number[]; groupIds: number[] }) => {
-    return await request.put({ url: `/iot/device/update-group`, data })
-  },
+/** 修改设备分组 */
+export const updateDeviceGroup = async (data: IotDeviceUpdateGroupReqVO) => {
+  return await request.put<boolean>({ url: `/iot/device/update-group`, data })
+}
 
-  // 删除单个设备
-  deleteDevice: async (id: number) => {
-    return await request.delete({ url: `/iot/device/delete?id=` + id })
-  },
+/** 删除设备 */
+export const deleteDevice = async (id: number) => {
+  return await request.delete<boolean>({ url: `/iot/device/delete?id=` + id })
+}
 
-  // 删除多个设备
-  deleteDeviceList: async (ids: number[]) => {
-    return await request.delete({ url: `/iot/device/delete-list`, params: { ids: ids.join(',') } })
-  },
+/** 批量删除设备 */
+export const deleteDeviceList = async (ids: number[]) => {
+  return await request.delete<boolean>({
+    url: `/iot/device/delete-list`,
+    params: { ids: ids.join(',') }
+  })
+}
 
-  // 导出设备
-  exportDeviceExcel: async (params: any) => {
-    return await request.download({ url: `/iot/device/export-excel`, params })
-  },
+/** 导出设备 Excel */
+export const exportDevice = async (params: IotDevicePageReqVO) => {
+  return await request.download({ url: `/iot/device/export-excel`, params })
+}
 
-  // 获取设备数量
-  getDeviceCount: async (productId: number) => {
-    return await request.get({ url: `/iot/device/count?productId=` + productId })
-  },
+/** 获取设备数量 */
+export const getDeviceCount = async (productId: number) => {
+  return await request.get<number>({ url: `/iot/device/count?productId=` + productId })
+}
 
-  // 获取设备的精简信息列表
-  getSimpleDeviceList: async (deviceType?: number, productId?: number) => {
-    return await request.get({ url: `/iot/device/simple-list?`, params: { deviceType, productId } })
-  },
+/** 获取设备精简列表 */
+export const getSimpleDeviceList = async (deviceType?: number, productId?: number) => {
+  return await request.get<Pick<IotDeviceRespVO, 'id' | 'deviceName' | 'productId' | 'state'>[]>({
+    url: `/iot/device/simple-list?`,
+    params: { deviceType, productId }
+  })
+}
 
-  // 获取设备位置列表（用于地图展示）
-  getDeviceLocationList: async () => {
-    return await request.get<DeviceVO[]>({ url: `/iot/device/location-list` })
-  },
+/** 获取设备位置列表（用于地图展示） */
+export const getDeviceLocationList = async () => {
+  return await request.get<IotDeviceRespVO[]>({ url: `/iot/device/location-list` })
+}
 
-  // 根据产品编号，获取设备的精简信息列表
-  getDeviceListByProductId: async (productId: number) => {
-    return await request.get({ url: `/iot/device/simple-list?`, params: { productId } })
-  },
+/** 根据产品编号，获取设备精简列表 */
+export const getDeviceListByProductId = async (productId: number) => {
+  return await request.get<Pick<IotDeviceRespVO, 'id' | 'deviceName' | 'productId' | 'state'>[]>({
+    url: `/iot/device/simple-list?`,
+    params: { productId }
+  })
+}
 
-  // 获取导入模板
-  importDeviceTemplate: async () => {
-    return await request.download({ url: `/iot/device/get-import-template` })
-  },
+/** 下载设备导入模板 */
+export const importDeviceTemplate = async () => {
+  return await request.download({ url: `/iot/device/get-import-template` })
+}
 
-  // 获取设备属性最新数据
-  getLatestDeviceProperties: async (params: any) => {
-    return await request.get({ url: `/iot/device/property/get-latest`, params })
-  },
+/** 获取设备属性最新数据 */
+export const getLatestDeviceProperties = async (params: { deviceId: number; [key: string]: any }) => {
+  return await request.get<IotDevicePropertyDetailRespVO[]>({
+    url: `/iot/device/property/get-latest`,
+    params
+  })
+}
 
-  // 获取设备属性历史数据
-  getHistoryDevicePropertyList: async (params: any) => {
-    return await request.get({ url: `/iot/device/property/history-list`, params })
-  },
+/** 获取设备属性历史数据 */
+export const getHistoryDevicePropertyList = async (params: IotDevicePropertyHistoryListReqVO) => {
+  return await request.get<IotDevicePropertyRespVO[]>({
+    url: `/iot/device/property/history-list`,
+    params
+  })
+}
 
-  // 获取设备认证信息
-  getDeviceAuthInfo: async (id: number) => {
-    return await request.get({ url: `/iot/device/get-auth-info`, params: { id } })
-  },
+/** 获取设备认证信息 */
+export const getDeviceAuthInfo = async (id: number) => {
+  return await request.get<IotDeviceAuthInfoRespVO>({
+    url: `/iot/device/get-auth-info`,
+    params: { id }
+  })
+}
 
-  // 查询设备消息分页
-  getDeviceMessagePage: async (params: PageParam) => {
-    return await request.get({ url: `/iot/device/message/page`, params })
-  },
+/** 查询设备消息分页 */
+export const getDeviceMessagePage = async (params: IotDeviceMessagePageReqVO) => {
+  return await request.get<PageResult<IotDeviceMessageRespVO[]>>({
+    url: `/iot/device/message/page`,
+    params
+  })
+}
 
-  // 查询设备消息配对分页
-  getDeviceMessagePairPage: async (params: any) => {
-    return await request.get({ url: `/iot/device/message/pair-page`, params })
-  },
+/** 查询设备消息对分页 */
+export const getDeviceMessagePairPage = async (params: IotDeviceMessagePageReqVO) => {
+  return await request.get<PageResult<IotDeviceMessageRespPairVO[]>>({
+    url: `/iot/device/message/pair-page`,
+    params
+  })
+}
 
-  // 发送设备消息
-  sendDeviceMessage: async (params: IotDeviceMessageSendReqVO) => {
-    return await request.post({ url: `/iot/device/message/send`, data: params })
-  },
+/** 发送设备消息 */
+export const sendDeviceMessage = async (data: IotDeviceMessageSendReqVO) => {
+  return await request.post<boolean>({ url: `/iot/device/message/send`, data })
+}
 
-  // 绑定子设备到网关
-  bindDeviceGateway: async (data: { subIds: number[]; gatewayId: number }) => {
-    return await request.put({ url: `/iot/device/bind-gateway`, data })
-  },
+/** 绑定子设备到网关 */
+export const bindDeviceGateway = async (data: IotDeviceBindGatewayReqVO) => {
+  return await request.put<boolean>({ url: `/iot/device/bind-gateway`, data })
+}
 
-  // 解绑子设备与网关
-  unbindDeviceGateway: async (data: { subIds: number[]; gatewayId: number }) => {
-    return await request.put({ url: `/iot/device/unbind-gateway`, data })
-  },
+/** 解绑子设备与网关 */
+export const unbindDeviceGateway = async (data: IotDeviceUnbindGatewayReqVO) => {
+  return await request.put<boolean>({ url: `/iot/device/unbind-gateway`, data })
+}
 
-  // 获取网关的子设备列表
-  getSubDeviceList: async (gatewayId: number) => {
-    return await request.get<DeviceVO[]>({
-      url: `/iot/device/sub-device-list`,
-      params: { gatewayId }
-    })
-  },
+/** 获取网关的子设备列表 */
+export const getSubDeviceList = async (gatewayId: number) => {
+  return await request.get<IotDeviceRespVO[]>({
+    url: `/iot/device/sub-device-list`,
+    params: { gatewayId }
+  })
+}
 
-  // 获取未绑定网关的子设备分页
-  getUnboundSubDevicePage: async (params: any) => {
-    return await request.get({ url: `/iot/device/unbound-sub-device-page`, params })
-  }
+/** 获取未绑定网关的子设备分页 */
+export const getUnboundSubDevicePage = async (params: IotDevicePageReqVO) => {
+  return await request.get<PageResult<IotDeviceRespVO[]>>({
+    url: `/iot/device/unbound-sub-device-page`,
+    params
+  })
 }

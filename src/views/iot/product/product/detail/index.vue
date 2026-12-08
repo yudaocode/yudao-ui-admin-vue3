@@ -17,11 +17,12 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import { ProductApi, ProductVO } from '@/api/iot/product/product'
-import { DeviceApi } from '@/api/iot/device/device'
-import ProductDetailsHeader from './ProductDetailsHeader.vue'
-import ProductDetailsInfo from './ProductDetailsInfo.vue'
-import ProductDetailsScript from './ProductDetailsScript.vue'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import { getProduct } from '@/api/iot/product/product'
+import { getDeviceCount } from '@/api/iot/device/device'
+import ProductDetailsHeader from './modules/header.vue'
+import ProductDetailsInfo from './modules/info.vue'
+import ProductDetailsScript from './modules/script.vue'
 import IoTProductThingModel from '@/views/iot/thingmodel/index.vue'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useRouter } from 'vue-router'
@@ -36,7 +37,7 @@ const route = useRoute()
 const message = useMessage()
 const id = parseId(route.params.id) as number // 编号
 const loading = ref(true) // 加载中
-const product = ref<ProductVO>({} as ProductVO) // 详情
+const product = ref<IotProductRespVO>({} as IotProductRespVO) // 详情
 const activeTab = ref('info') // 默认为 info 标签页
 
 provide(IOT_PROVIDE_KEY.PRODUCT, product) // 提供产品信息给产品信息详情页的所有子组件
@@ -45,7 +46,7 @@ provide(IOT_PROVIDE_KEY.PRODUCT, product) // 提供产品信息给产品信息�
 const getProductData = async (id: number) => {
   loading.value = true
   try {
-    product.value = await ProductApi.getProduct(id)
+    product.value = await getProduct(id)
   } finally {
     loading.value = false
   }
@@ -59,9 +60,9 @@ const refreshProductData = async () => {
 }
 
 /** 查询设备数量 */
-const getDeviceCount = async (productId: number) => {
+const loadDeviceCount = async (productId: number) => {
   try {
-    return await DeviceApi.getDeviceCount(productId)
+    return await getDeviceCount(productId)
   } catch (error) {
     console.error('Error fetching device count:', error, 'productId:', productId)
     return 0
@@ -83,7 +84,7 @@ onMounted(async () => {
   }
   // 查询设备数量
   if (product.value.id) {
-    product.value.deviceCount = await getDeviceCount(product.value.id)
+    product.value.deviceCount = await loadDeviceCount(product.value.id)
   }
 })
 </script>

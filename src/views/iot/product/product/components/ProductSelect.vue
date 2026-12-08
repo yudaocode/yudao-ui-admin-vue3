@@ -19,8 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { ProductApi } from '@/api/iot/product/product'
-
+import { getSimpleProductList } from '@/api/iot/product/product'
 /** 产品下拉选择器组件 */
 defineOptions({ name: 'ProductSelect' })
 
@@ -51,7 +50,7 @@ const handleChange = (value?: number) => {
 const getProductList = async () => {
   try {
     loading.value = true
-    const res = await ProductApi.getSimpleProductList(props.deviceType)
+    const res = await getSimpleProductList(props.deviceType)
     productList.value = res || []
   } finally {
     loading.value = false

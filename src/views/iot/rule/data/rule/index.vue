@@ -125,8 +125,9 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { DataRuleApi, DataRule } from '@/api/iot/rule/data/rule'
-import DataRuleForm from './DataRuleForm.vue'
+import type { IotDataRuleRespVO } from '@/api/iot/rule/data/rule'
+import { deleteDataRule, getDataRulePage } from '@/api/iot/rule/data/rule'
+import DataRuleForm from './modules/form.vue'
 
 /** IoT 数据流转规则列表 */
 defineOptions({ name: 'IotDataRule' })
@@ -135,7 +136,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<DataRule[]>([]) // 列表的数据
+const list = ref<IotDataRuleRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -150,7 +151,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DataRuleApi.getDataRulePage(queryParams)
+    const data = await getDataRulePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -182,7 +183,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DataRuleApi.deleteDataRule(id)
+    await deleteDataRule(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

@@ -376,14 +376,22 @@ import { parseId } from '@/utils/id'
 
 import { DICT_TYPE, getIntDictOptions, getDictLabel } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { DeviceApi, DeviceVO } from '@/api/iot/device/device'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
+import { getSimpleProductList } from '@/api/iot/product/product'
+import {
+  deleteDevice,
+  deleteDeviceList,
+  exportDevice,
+  getDevicePage
+} from '@/api/iot/device/device'
+import { getSimpleDeviceGroupList } from '@/api/iot/device/group'
 import { DeviceStateEnum } from '@/views/iot/utils/constants'
-import DeviceForm from './DeviceForm.vue'
-import { ProductApi, ProductVO } from '@/api/iot/product/product'
-import { DeviceGroupApi, DeviceGroupVO } from '@/api/iot/device/group'
+import DeviceForm from './modules/form.vue'
 import download from '@/utils/download'
-import DeviceGroupForm from './DeviceGroupForm.vue'
-import DeviceImportForm from './DeviceImportForm.vue'
+import DeviceGroupForm from './modules/group-form.vue'
+import DeviceImportForm from './modules/import-form.vue'
 import defaultPicUrl from '@/assets/imgs/iot/device.png'
 import defaultIconUrl from '@/assets/svgs/iot/card-fill.svg'
 
@@ -395,7 +403,7 @@ const { t } = useI18n() // 国际化
 const route = useRoute() // 路由对象
 
 const loading = ref(true) // 列表加载中
-const list = ref<DeviceVO[]>([]) // 列表的数据
+const list = ref<IotDeviceRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -409,8 +417,10 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出加载状态
-const products = ref<ProductVO[]>([]) // 产品列表
-const deviceGroups = ref<DeviceGroupVO[]>([]) // 设备分组列表
+const products = ref<
+  Pick<IotProductRespVO, 'id' | 'name' | 'status' | 'deviceType' | 'productKey'>[]
+>([]) // 产品列表
+const deviceGroups = ref<Pick<IotDeviceGroupRespVO, 'id' | 'name'>[]>([]) // 设备分组列表
 const selectedIds = ref<number[]>([]) // 选中的设备编号数组
 const viewMode = ref<'card' | 'list'>('card') // 视图模式状态
 
@@ -418,7 +428,7 @@ const viewMode = ref<'card' | 'list'>('card') // 视图模式状态
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DeviceApi.getDevicePage(queryParams)
+    const data = await getDevicePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -462,7 +472,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 起删除
-    await DeviceApi.deleteDevice(id)
+    await deleteDevice(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -476,7 +486,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await DeviceApi.exportDeviceExcel(queryParams)
+    const data = await exportDevice(queryParams)
     download.excel(data, '物联网设备.xls')
   } catch {
   } finally {
@@ -485,7 +495,7 @@ const handleExport = async () => {
 }
 
 /** 多选框选中数据 */
-const handleSelectionChange = (selection: DeviceVO[]) => {
+const handleSelectionChange = (selection: IotDeviceRespVO[]) => {
   selectedIds.value = selection.map((item) => item.id)
 }
 
@@ -494,7 +504,7 @@ const handleDeleteList = async () => {
   try {
     await message.delConfirm()
     // 执行批量删除
-    await DeviceApi.deleteDeviceList(selectedIds.value)
+    await deleteDeviceList(selectedIds.value)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -532,8 +542,8 @@ onMounted(async () => {
   await getList()
 
   // 获取产品列表
-  products.value = await ProductApi.getSimpleProductList()
+  products.value = await getSimpleProductList()
   // 获取分组列表
-  deviceGroups.value = await DeviceGroupApi.getSimpleDeviceGroupList()
+  deviceGroups.value = await getSimpleDeviceGroupList()
 })
 </script>

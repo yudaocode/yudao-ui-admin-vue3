@@ -244,8 +244,9 @@
 
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import { ProductApi, ProductVO } from '@/api/iot/product/product'
-import ProductForm from './ProductForm.vue'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import { deleteProduct, exportProduct, getProductPage } from '@/api/iot/product/product'
+import ProductForm from './modules/form.vue'
 import { DICT_TYPE } from '@/utils/dict'
 import download from '@/utils/download'
 import defaultPicUrl from '@/assets/imgs/iot/device.png'
@@ -262,7 +263,7 @@ const route = useRoute()
 
 const loading = ref(true) // 列表的加载中
 const activeName = ref('info') // 当前激活的标签页
-const list = ref<ProductVO[]>([]) // 列表的数据
+const list = ref<IotProductRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -278,7 +279,7 @@ const viewMode = ref<'card' | 'list'>('card') // 视图模式状态
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ProductApi.getProductPage(queryParams)
+    const data = await getProductPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -310,7 +311,7 @@ const openDetail = (id: number) => {
 }
 
 /** 打开物模型 */
-const openObjectModel = (item: ProductVO) => {
+const openObjectModel = (item: IotProductRespVO) => {
   push({
     name: 'IoTProductDetail',
     params: { id: item.id },
@@ -324,7 +325,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ProductApi.deleteProduct(id)
+    await deleteProduct(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -338,7 +339,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await ProductApi.exportProduct(queryParams)
+    const data = await exportProduct(queryParams)
     download.excel(data, '物联网产品.xls')
   } catch {
   } finally {

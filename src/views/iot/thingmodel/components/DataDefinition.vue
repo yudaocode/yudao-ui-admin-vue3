@@ -8,16 +8,16 @@
           IoTDataSpecsDataTypeEnum.INT,
           IoTDataSpecsDataTypeEnum.DOUBLE,
           IoTDataSpecsDataTypeEnum.FLOAT
-        ].includes(data.property.dataType as any)
+        ].includes(data.property!.dataType as any)
       "
     >
       取值范围：{{
-        `${getDataSpecsValue(data.property, 'min')}~${getDataSpecsValue(data.property, 'max')}`
+        `${getDataSpecsValue(data.property!, 'min')}~${getDataSpecsValue(data.property!, 'max')}`
       }}
     </div>
     <!-- 非列表型：文本 -->
-    <div v-if="IoTDataSpecsDataTypeEnum.TEXT === data.property.dataType">
-      数据长度：{{ getDataSpecsValue(data.property, 'length') }}
+    <div v-if="IoTDataSpecsDataTypeEnum.TEXT === data.property!.dataType">
+      数据长度：{{ getDataSpecsValue(data.property!, 'length') }}
     </div>
     <!-- 列表型: 数组、结构、时间（特殊） -->
     <div
@@ -26,7 +26,7 @@
           IoTDataSpecsDataTypeEnum.ARRAY,
           IoTDataSpecsDataTypeEnum.STRUCT,
           IoTDataSpecsDataTypeEnum.DATE
-        ].includes(data.property.dataType as any)
+        ].includes(data.property!.dataType as any)
       "
     >
       -
@@ -35,14 +35,14 @@
     <div
       v-if="
         ([IoTDataSpecsDataTypeEnum.BOOL, IoTDataSpecsDataTypeEnum.ENUM] as string[]).includes(
-          data.property.dataType
+          data.property!.dataType
         )
       "
     >
       <div>
-        {{ IoTDataSpecsDataTypeEnum.BOOL === data.property.dataType ? '布尔值' : '枚举值' }}：
+        {{ IoTDataSpecsDataTypeEnum.BOOL === data.property!.dataType ? '布尔值' : '枚举值' }}：
       </div>
-      <div v-for="item in data.property.dataSpecsList || []" :key="item.value">
+      <div v-for="item in data.property!.dataSpecsList || []" :key="item.value">
         {{ `${item.name}-${item.value}` }}
       </div>
     </div>
@@ -58,7 +58,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ThingModelData, ThingModelProperty } from '@/api/iot/thingmodel'
+import type { IotThingModelRespVO, ThingModelProperty } from '@/api/iot/thingmodel'
 import {
   getEventTypeLabel,
   getThingModelServiceCallTypeLabel,
@@ -69,7 +69,7 @@ import {
 /** 数据定义展示组件 */
 defineOptions({ name: 'DataDefinition' })
 
-defineProps<{ data: ThingModelData }>()
+defineProps<{ data: IotThingModelRespVO }>()
 
 const getDataSpecsValue = (property: ThingModelProperty, key: string) => {
   return property.dataSpecs?.[key]
