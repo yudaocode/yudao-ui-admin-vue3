@@ -106,7 +106,8 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { DramaProjectApi, DramaProjectVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaProjectRespVO } from '@/api/ai1/creation/drama/project'
+import { deleteDramaProjectMy, getDramaProjectMyPage } from '@/api/ai1/creation/drama/project'
 
 /** AI 短剧：我的项目 */
 defineOptions({ name: 'AiDramaMyList' })
@@ -116,7 +117,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(false) // 列表的加载中
-const list = ref<DramaProjectVO[]>([]) // 列表的数据
+const list = ref<AiDramaProjectRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -130,7 +131,7 @@ const queryParams = reactive({
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DramaProjectApi.getProjectMyPage(queryParams)
+    const data = await getDramaProjectMyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -157,7 +158,7 @@ const resetQuery = () => {
 const handleDelete = async (id: number) => {
   try {
     await message.delConfirm('删除后剧本、资产、分镜一并删除，是否继续？')
-    await DramaProjectApi.deleteProjectMy(id)
+    await deleteDramaProjectMy(id)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}

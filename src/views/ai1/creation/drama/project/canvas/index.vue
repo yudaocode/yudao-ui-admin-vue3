@@ -271,9 +271,11 @@ import { MiniMap } from '@vue-flow/minimap'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import '@vue-flow/minimap/dist/style.css'
-import { DramaProjectApi, DramaProjectDetailVO } from '@/api/ai1/creation/drama/project'
-import { DramaCanvasApi } from '@/api/ai1/creation/drama/canvas'
-import { ModelApi, ModelVO } from '@/api/ai1/model'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import { getDramaProjectDetailMy } from '@/api/ai1/creation/drama/project'
+import { getDramaCanvas, saveDramaCanvas } from '@/api/ai1/creation/drama/canvas'
+import type { AiModelRespVO } from '@/api/ai1/model'
+import { getSimpleModelList } from '@/api/ai1/model'
 import { AiModelTypeEnum, AiPlatformEnum, AiVideoTypeEnum } from '@/views/ai1/utils/constants'
 import { isVideoModelOfType } from '@/views/ai1/utils/video'
 import { getSelectedImageUrl } from '@/views/ai1/utils/drama'
@@ -293,12 +295,12 @@ import {
   newDramaCanvasNode,
   removeDramaCanvasNodes
 } from './canvas'
-import { useCanvasExecution } from './useCanvasExecution'
-import { useDramaAutoSave } from './useAutoSave'
-import CanvasNodeCard from './CanvasNodeCard.vue'
-import CanvasInspector from './CanvasInspector.vue'
-import ResourceGraph from './ResourceGraph.vue'
-import ComposeForm from '../form/ComposeForm.vue'
+import { useCanvasExecution } from './use-canvas-execution'
+import { useDramaAutoSave } from './use-auto-save'
+import CanvasNodeCard from './modules/canvas-node-card.vue'
+import CanvasInspector from './modules/canvas-inspector.vue'
+import ResourceGraph from './modules/resource-graph.vue'
+import ComposeForm from './modules/compose-form.vue'
 import { until } from '@vueuse/core'
 
 // 3D 导演：首次打开时再加载
@@ -307,7 +309,7 @@ const DirectorStudio = defineAsyncComponent(() => import('../director/index.vue'
 /** AI 短剧：画布 */
 defineOptions({ name: 'AiDramaCanvas' })
 
-const props = defineProps<{ detail: DramaProjectDetailVO }>()
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits(['refresh'])
 const message = useMessage() // 消息弹窗
 
@@ -333,18 +335,18 @@ const directorVisible = ref(false) // 是否已打开过 3D 导演
 const directorRef = ref()
 const composeRef = ref()
 
-const imageModels = ref<ModelVO[]>([])
-const videoModels = ref<ModelVO[]>([])
-const voiceModels = ref<ModelVO[]>([])
+const imageModels = ref<AiModelRespVO[]>([])
+const videoModels = ref<AiModelRespVO[]>([])
+const voiceModels = ref<AiModelRespVO[]>([])
 
 /** 项目详情：执行节点时需要即时的业务数据，自行加载；父页面的轮询结果同步过来 */
-const detail = ref<DramaProjectDetailVO>(props.detail)
+const detail = ref<AiDramaProjectDetailRespVO>(props.detail)
 watch(
   () => props.detail,
   (value) => (detail.value = value)
 )
 const handleRefresh = async () => {
-  detail.value = await DramaProjectApi.getProjectDetailMy(projectId)
+  detail.value = await getDramaProjectDetailMy(projectId)
   emit('refresh')
 }
 
@@ -367,7 +369,7 @@ const loadCanvas = async () => {
   try {
     // 先等在途的保存结束，再加载：加载结果的修订号不被旧的回包覆盖
     await waitSaved()
-    const data = await DramaCanvasApi.getCanvas(projectId)
+    const data = await getDramaCanvas(projectId)
     if (current !== generation) {
       return
     }
@@ -407,7 +409,7 @@ const persist = async () => {
     doc.value.viewport = { x: viewport.value.x, y: viewport.value.y, zoom: viewport.value.zoom }
     // 以本次提交的文档为保存基线：保存期间的后续修改仍为未保存
     const json = JSON.stringify(doc.value)
-    const nextRevision = await DramaCanvasApi.saveCanvas({
+    const nextRevision = await saveDramaCanvas({
       projectId,
       revision: revision.value,
       document: JSON.parse(json)
@@ -807,7 +809,7 @@ const execution = useCanvasExecution({
   },
   persist,
   refresh: async () => {
-    detail.value = await DramaProjectApi.getProjectDetailMy(projectId)
+    detail.value = await getDramaProjectDetailMy(projectId)
   }
 })
 
@@ -908,13 +910,13 @@ onMounted(async () => {
   window.addEventListener('beforeunload', handleBeforeUnload)
   await loadCanvas()
   // Midjourney 不支持，不展示
-  imageModels.value = (await ModelApi.getModelSimpleList(AiModelTypeEnum.IMAGE)).filter(
-    (item: ModelVO) => item.platform !== AiPlatformEnum.MIDJOURNEY
+  imageModels.value = (await getSimpleModelList(AiModelTypeEnum.IMAGE)).filter(
+    (item: AiModelRespVO) => item.platform !== AiPlatformEnum.MIDJOURNEY
   )
-  videoModels.value = (await ModelApi.getModelSimpleList(AiModelTypeEnum.VIDEO)).filter((item) =>
-    isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform, item.model)
+  videoModels.value = (await getSimpleModelList(AiModelTypeEnum.VIDEO)).filter((item) =>
+    isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform!, item.model!)
   )
-  voiceModels.value = await ModelApi.getModelSimpleList(AiModelTypeEnum.VOICE)
+  voiceModels.value = await getSimpleModelList(AiModelTypeEnum.VOICE)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', handleBeforeUnload)

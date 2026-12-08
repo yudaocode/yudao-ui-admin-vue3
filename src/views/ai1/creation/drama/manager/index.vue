@@ -13,8 +13,8 @@
 </template>
 
 <script setup lang="ts">
-import ProjectList from './ProjectList.vue'
-import TaskList from './TaskList.vue'
+import ProjectList from './modules/project-list.vue'
+import TaskList from './modules/task-list.vue'
 
 /** AI 短剧制作管理 */
 defineOptions({ name: 'AiDramaManager' })

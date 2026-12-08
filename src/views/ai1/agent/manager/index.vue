@@ -160,7 +160,8 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import { AgentApi, Agent } from '@/api/ai1/agent'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+import { getAgentPage, updateAgentPublicStatus } from '@/api/ai1/agent'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 
 /** AI Agent 管理：仅负责查询、公开/不公开；新建、修改、删除在【我的 Agent】 */
@@ -169,7 +170,7 @@ defineOptions({ name: 'AiAgent' })
 const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Agent[]>([]) // 列表的数据
+const list = ref<AiAgentRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -185,7 +186,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await AgentApi.getAgentPage(queryParams)
+    const data = await getAgentPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -206,13 +207,13 @@ const resetQuery = () => {
 }
 
 /** 公开 / 不公开 */
-const handlePublicStatus = async (row: Agent) => {
+const handlePublicStatus = async (row: AiAgentRespVO) => {
   const publicStatus = !row.publicStatus
   try {
     await message.confirm(
       `确认要将 Agent「${row.name}」设为【${publicStatus ? '公开' : '不公开'}】吗？`
     )
-    await AgentApi.updateAgentPublicStatus(row.id!, publicStatus)
+    await updateAgentPublicStatus(row.id!, publicStatus)
     message.success('操作成功')
     await getList()
   } catch {}

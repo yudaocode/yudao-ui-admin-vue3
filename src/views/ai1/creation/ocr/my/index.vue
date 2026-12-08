@@ -159,11 +159,13 @@
 import { useClipboard, useEventListener } from '@vueuse/core'
 import type { UploadRequestOptions } from 'element-plus'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { OcrApi, OcrModelVO, OcrVO } from '@/api/ai1/creation/ocr'
+import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
+import type { AiModelRespVO } from '@/api/ai1/model'
+import { getOcrModelList, recognizeOcr } from '@/api/ai1/creation/ocr'
 import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
-import OcrImagePane from './components/OcrImagePane.vue'
-import OcrHistoryDrawer from './components/OcrHistoryDrawer.vue'
+import OcrImagePane from './modules/image-pane.vue'
+import OcrHistoryDrawer from './modules/history-drawer.vue'
 
 /** AI 图片识别：图片转文字工作台 */
 defineOptions({ name: 'AiOcr' })
@@ -176,13 +178,13 @@ const historyRef = ref<InstanceType<typeof OcrHistoryDrawer>>()
 // ========== 识别服务 ==========
 
 const modelLoading = ref(false)
-const models = ref<OcrModelVO[]>([]) // 可用的识别服务：后端已按启用、密钥、平台过滤并排序
+const models = ref<AiModelRespVO[]>([]) // 可用的识别服务：后端已按启用、密钥、平台过滤并排序
 const modelId = ref<number>()
 
 const getModelList = async () => {
   modelLoading.value = true
   try {
-    models.value = await OcrApi.getOcrModelList()
+    models.value = await getOcrModelList()
     if (!models.value.some((model) => model.id === modelId.value)) {
       modelId.value = models.value[0]?.id
     }
@@ -197,7 +199,7 @@ const file = ref<File>() // 当前图片文件：只有本次上传的图片可�
 const fileUrl = ref<string>() // 当前图片上传到文件服务后的地址
 const objectUrl = ref<string>() // 本地预览地址，切换图片时释放
 const fileName = ref<string>() // 文件名
-const record = ref<OcrVO>() // 当前识别记录
+const record = ref<AiOcrRespVO>() // 当前识别记录
 const recognizing = ref(false) // 识别中
 const requestError = ref<string>() // 请求失败（未生成识别记录）的提示
 
@@ -307,7 +309,7 @@ const recognize = async () => {
       }
       fileUrl.value = url
     }
-    const data = await OcrApi.recognizeOcr({ modelId: modelId.value, fileUrl: fileUrl.value })
+    const data = await recognizeOcr({ modelId: modelId.value, fileUrl: fileUrl.value })
     // 识别期间切换了图片或打开了记录，不覆盖当前内容
     if (file.value !== currentFile) {
       return
@@ -352,7 +354,7 @@ const handleDownload = () => {
 // ========== 识别记录 ==========
 
 /** 打开记录：展示识别结果；没有本地文件，重新识别需要重新上传 */
-const openRecord = (item: OcrVO) => {
+const openRecord = (item: AiOcrRespVO) => {
   if (item.id === record.value?.id) {
     historyRef.value?.close()
     return

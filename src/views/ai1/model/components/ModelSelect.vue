@@ -46,7 +46,8 @@
   </el-select>
 </template>
 <script lang="ts" setup>
-import { ModelApi, ModelVO } from '@/api/ai1/model'
+import type { AiModelRespVO } from '@/api/ai1/model'
+import { getSimpleModelList } from '@/api/ai1/model'
 
 /** AI 模型选择器 */
 defineOptions({ name: 'AiModelSelect', inheritAttrs: false })
@@ -65,10 +66,10 @@ const props = withDefaults(
 )
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  loaded: [list: ModelVO[]]
+  loaded: [list: AiModelRespVO[]]
 }>()
 
-const list = ref<ModelVO[]>([]) // 模型列表
+const list = ref<AiModelRespVO[]>([]) // 模型列表
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -78,9 +79,9 @@ const selectedModel = computed(() => list.value.find((item) => item.id === props
 
 /** 加载模型列表 */
 const getList = async () => {
-  const models = await ModelApi.getModelSimpleList(props.type, props.platform)
+  const models = await getSimpleModelList(props.type, props.platform)
   list.value = props.providerId
-    ? models.filter((item: ModelVO) => item.providerId === props.providerId)
+    ? models.filter((item: AiModelRespVO) => item.providerId === props.providerId)
     : models
   emit('loaded', list.value)
 }

@@ -1,10 +1,24 @@
 import request from '@/config/axios'
 
-// AI 请求日志 VO
-export interface RequestLogVO {
+/** AI 请求日志分页 Request VO */
+export interface AiRequestLogPageReqVO extends PageParam {
+  requestId?: string // 请求编号（本地 UUID）
+  userId?: number // 用户编号
+  bizType?: number // 业务类型，参见 ai1_request_log_biz_type 字典
+  agentId?: number // Agent 编号
+  sessionId?: number // 会话编号
+  platform?: string // 平台
+  modelId?: number // 模型编号
+  model?: string // 模型标识，模糊匹配
+  status?: number // 状态，参见 ai1_request_log_status 字典
+  beginTime?: string[] // 开始时间
+}
+
+/** AI 请求日志 Response VO */
+export interface AiRequestLogRespVO {
   id: number // 编号
   requestId: string // 请求编号（服务端生成的 UUID）
-  userId: number // 用户编号
+  userId?: number // 用户编号
   userNickname?: string | null // 用户昵称，用户不存在时为空
   bizType: number // 业务类型，参见 ai1_request_log_biz_type 字典
   bizId?: number | null // 业务编号
@@ -16,8 +30,8 @@ export interface RequestLogVO {
   status: number // 状态，参见 ai1_request_log_status 字典
   errorMessage?: string | null // 错误信息
   beginTime: number // 开始时间
-  endTime?: number | null // 结束时间
-  duration?: number | null // 耗时（毫秒）
+  endTime: number | null // 结束时间
+  duration: number | null // 耗时（毫秒）
   inputTokens?: number | null // 输入 Token，未知为 null
   outputTokens?: number | null // 输出 Token，未知为 null
   totalTokens?: number | null // 合计 Token，未知为 null
@@ -25,8 +39,8 @@ export interface RequestLogVO {
   createTime: number // 创建时间
 }
 
-// AI 请求日志统计 VO
-export interface RequestLogStatisticsVO {
+/** AI 请求日志统计 Response VO */
+export interface AiRequestLogStatisticsRespVO {
   requestCount: number // 请求总数
   successCount: number // 成功数
   failCount: number // 失败数
@@ -38,20 +52,23 @@ export interface RequestLogStatisticsVO {
   unknownUsageCount: number // 用量未知条数
 }
 
-// AI 请求日志 API
-export const RequestLogApi = {
-  // 查询请求日志分页
-  getRequestLogPage: async (params: any): Promise<PageResult<RequestLogVO[]>> => {
-    return await request.get({ url: `/ai1/request-log/page`, params })
-  },
+/** 获得请求日志分页 */
+export const getRequestLogPage = async (params: AiRequestLogPageReqVO) => {
+  return await request.get<PageResult<AiRequestLogRespVO[]>>({
+    url: '/ai1/request-log/page',
+    params
+  })
+}
 
-  // 查询请求日志详情
-  getRequestLog: async (id: number): Promise<RequestLogVO> => {
-    return await request.get({ url: `/ai1/request-log/get?id=` + id })
-  },
+/** 获得请求日志 */
+export const getRequestLog = async (id: number) => {
+  return await request.get<AiRequestLogRespVO>({ url: '/ai1/request-log/get?id=' + id })
+}
 
-  // 查询请求日志统计
-  getRequestLogStatistics: async (params: any): Promise<RequestLogStatisticsVO> => {
-    return await request.get({ url: `/ai1/request-log/statistics`, params })
-  }
+/** 获得请求日志统计 */
+export const getRequestLogStatistics = async (params: AiRequestLogPageReqVO) => {
+  return await request.get<AiRequestLogStatisticsRespVO>({
+    url: '/ai1/request-log/statistics',
+    params
+  })
 }

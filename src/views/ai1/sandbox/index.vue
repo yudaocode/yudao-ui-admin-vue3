@@ -17,7 +17,7 @@
 </template>
 
 <script setup lang="ts">
-import { SandboxConfig } from '@/api/ai1/sandbox'
+import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
 import SandboxConfigList from './config/index.vue'
 import SandboxInstanceList from './instance/index.vue'
 
@@ -28,7 +28,7 @@ const activeTab = ref('config') // 当前页签：config 沙箱配置；instance
 const instanceConfigId = ref<number>() // 沙箱实例页签预填的配置：从「查看容器」进入时带入
 
 /** 查看容器：切到沙箱实例页签，按该配置筛选 */
-const openInstance = (config: SandboxConfig) => {
+const openInstance = (config: AiSandboxConfigRespVO) => {
   instanceConfigId.value = config.id
   activeTab.value = 'instance'
 }

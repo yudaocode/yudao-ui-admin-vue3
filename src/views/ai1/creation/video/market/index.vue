@@ -53,9 +53,9 @@
 
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { VideoApi, VideoVO } from '@/api/ai1/creation/video'
-import VideoList from '../my/components/VideoList.vue'
-import VideoDetailDialog from '../components/VideoDetailDialog.vue'
+import type { AiVideoRespVO } from '@/api/ai1/creation/video'
+import { getVideoMarketPage } from '@/api/ai1/creation/video'
+import { VideoDetailDialog, VideoList } from '../components'
 import { setPendingSameId } from '../same'
 
 /** AI 视频：视频市场，展示管理员公开的作品 */
@@ -64,7 +64,7 @@ defineOptions({ name: 'AiVideoMarket' })
 const { push } = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
-const list = ref<VideoVO[]>([]) // 列表的数据
+const list = ref<AiVideoRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -79,7 +79,7 @@ const detailRef = ref() // 详情弹窗
 const getList = async () => {
   loading.value = true
   try {
-    const data = await VideoApi.getVideoMarketPage(queryParams)
+    const data = await getVideoMarketPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -100,12 +100,12 @@ const resetQuery = () => {
 }
 
 /** 详情 */
-const openDetail = (item: VideoVO) => {
+const openDetail = (item: AiVideoRespVO) => {
   detailRef.value?.open(item.id)
 }
 
 /** 做同款：记下作品编号后回到视频创作页，由创作页带入左侧表单 */
-const handleSame = (item: VideoVO) => {
+const handleSame = (item: AiVideoRespVO) => {
   setPendingSameId(item.id)
   push('/ai1/creation/video')
 }

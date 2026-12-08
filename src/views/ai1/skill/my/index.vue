@@ -142,8 +142,9 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { SkillApi, SkillVO } from '@/api/ai1/skill'
-import SkillForm from '../SkillForm.vue'
+import type { AiSkillRespVO } from '@/api/ai1/skill'
+import { deleteSkillMy, getSkillMyPage, importSkillMy } from '@/api/ai1/skill'
+import SkillForm from '../modules/form.vue'
 
 /** Skills 配置：我的 AI 技能的新增、ZIP 导入、维护；公开技能在独立的「Skills 市场」浏览 */
 defineOptions({ name: 'AiSkillConfig' })
@@ -152,7 +153,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<SkillVO[]>([]) // 列表的数据
+const list = ref<AiSkillRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -166,7 +167,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SkillApi.getSkillMyPage(queryParams)
+    const data = await getSkillMyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -211,7 +212,7 @@ const handleImportChange = async (event: Event) => {
   }
   importing.value = true
   try {
-    await SkillApi.importSkillMy(file)
+    await importSkillMy(file)
     message.success('导入成功')
     await getList()
   } finally {
@@ -221,16 +222,16 @@ const handleImportChange = async (event: Event) => {
 
 /** 打开文件管理：能否修改以后端校验为准 */
 const { push } = useRouter() // 路由
-const openFile = (row: SkillVO) => {
+const openFile = (row: AiSkillRespVO) => {
   push({ name: 'AiSkillFile', params: { skillId: row.id }, query: { from: 'config' } })
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (row: SkillVO) => {
+const handleDelete = async (row: AiSkillRespVO) => {
   try {
     const agentTip = row.agentNames?.length ? `被 Agent【${row.agentNames.join('、')}】引用，` : ''
     await message.delConfirm(`${agentTip}删除技能将同时删除其全部文件，是否确认删除？`)
-    await SkillApi.deleteSkillMy(row.id!)
+    await deleteSkillMy(row.id!)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}

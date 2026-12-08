@@ -1,9 +1,9 @@
 import dayjs from 'dayjs'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import type { Mcp } from '@/api/ai1/mcp'
-import type { SessionMessage, SessionMessageChunk } from '@/api/ai1/session/message'
-import type { SpeechVO } from '@/api/ai1/creation/speech'
-import type { VideoVO } from '@/api/ai1/creation/video'
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
+import type { AiSessionMessageRespVO, SessionMessageChunk } from '@/api/ai1/session/message'
+import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
+import type { AiVideoRespVO } from '@/api/ai1/creation/video'
 import {
   AiMcpTransportEnum,
   AiPptLanguageEnum,
@@ -149,7 +149,7 @@ export const formatSessionMessageTokens = (value?: number | null) =>
   value === undefined || value === null ? '-' : formatTokenCount(value)
 
 /** 格式化会话消息的附加信息：思考、工具、引用只给数量，附件只给文件名 */
-export const formatSessionMessageExtraText = (message: SessionMessage) => {
+export const formatSessionMessageExtraText = (message: AiSessionMessageRespVO) => {
   const countPart = (type: string) =>
     (message.parts || []).filter((part) => part.type === type).length
   const partLabel = (type: string) =>
@@ -202,7 +202,7 @@ export const getMusicTitle = (title?: string | null): string => title || '未命
 // ========== 【MCP】相关 ==========
 
 /** 获得 MCP 服务地址：本地进程没有地址（启动命令在编辑表单回显）；地址由接口去除查询参数后返回 */
-export const formatMcpDisplayUrl = (mcp: Pick<Mcp, 'transport' | 'url'>): string =>
+export const formatMcpDisplayUrl = (mcp: Pick<AiMcpRespVO, 'transport' | 'url'>): string =>
   mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : mcp.url || '-'
 
 // ========== 【思考配置】相关 ==========
@@ -232,7 +232,7 @@ export const formatDramaDuration = (seconds?: number) => {
 // ========== 【视频】相关 ==========
 
 /** 格式化生成参数：分辨率、比例、时长与其它参数一起展示，只展示有值的 */
-export const formatVideoOptions = (video: VideoVO) => {
+export const formatVideoOptions = (video: AiVideoRespVO) => {
   const params = {
     resolution: video.resolution,
     ratio: video.ratio,
@@ -273,7 +273,7 @@ export const formatSpeechSize = (size?: number) => {
 export const formatSpeechSpeed = (speed?: number) => `${Number((speed ?? 1).toFixed(2))}x`
 
 /** 音色名字：推荐音色显示名字，其它显示音色本身 */
-export const getSpeechVoiceLabel = (speech: SpeechVO) => {
+export const getSpeechVoiceLabel = (speech: AiSpeechRespVO) => {
   const voices = SPEECH_PLATFORM_CONFIGS[speech.platform]?.voices || []
   const voice = voices.find((item) => item.value === speech.voice)
   return voice ? `${voice.name}（${voice.value}）` : speech.voice

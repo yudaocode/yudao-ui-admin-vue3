@@ -73,10 +73,10 @@
 <script setup lang="ts">
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { CommonStatusEnum } from '@/utils/constants'
-import * as WorkflowApi from '@/api/ai1/workflow'
-import BasicInfo from './BasicInfo.vue'
-import WorkflowDesign from './WorkflowDesign.vue'
-import { isVueFlowGraph } from '../graph/graph'
+import { createWorkflow, getWorkflow, updateWorkflow } from '@/api/ai1/workflow'
+import BasicInfo from './modules/basic-info.vue'
+import WorkflowDesign from './modules/workflow-design.vue'
+import { isVueFlowGraph } from '../utils/graph'
 
 const router = useRouter()
 const { delView } = useTagsViewStore()
@@ -163,8 +163,9 @@ const actionType = route.params.type as string // 路由中的操作类型；upd
 const initData = async () => {
   // 编辑情况下，需要加载工作流配置
   if (actionType === 'update') {
-    const workflowId = route.params.id as string
-    formData.value = await WorkflowApi.getWorkflow(workflowId)
+    // 路由参数按原值传递，不转数字（避免大编号丢精度）
+    const workflowId = route.params.id as unknown as number
+    formData.value = await getWorkflow(workflowId)
     loadWorkflowGraph(formData.value.graph)
     checkGraphUnreadable()
   }
@@ -216,9 +217,9 @@ const handleSave = async () => {
       graph: JSON.stringify(workflowData.value)
     }
     if (actionType === 'update') {
-      await WorkflowApi.updateWorkflow(data)
+      await updateWorkflow(data)
     } else {
-      await WorkflowApi.createWorkflow(data)
+      await createWorkflow(data)
     }
 
     // 保存成功，提示并跳转到列表页

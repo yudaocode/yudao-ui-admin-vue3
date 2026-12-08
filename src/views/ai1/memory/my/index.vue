@@ -28,14 +28,15 @@
 </template>
 
 <script setup lang="ts">
-import { Agent, AgentApi } from '@/api/ai1/agent'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+import { getSimpleAgentList } from '@/api/ai1/agent'
 import SessionMemoryDrawer from '@/views/ai1/session/components/SessionMemoryDrawer.vue'
 
 defineOptions({ name: 'AiMemoryMy' })
 
 const loading = ref(false) // 加载中
 const keyword = ref('') // Agent 筛选关键词
-const agents = ref<Agent[]>([]) // 已开启记忆的可用 Agent
+const agents = ref<AiAgentRespVO[]>([]) // 已开启记忆的可用 Agent
 const selectedAgentId = ref<number>() // 当前编辑的 Agent
 const memoryRef = ref<InstanceType<typeof SessionMemoryDrawer>>()
 
@@ -45,7 +46,7 @@ const filteredAgents = computed(() => {
 })
 
 /** 打开个人记忆编辑 */
-const openMemory = async (agent: Agent) => {
+const openMemory = async (agent: AiAgentRespVO) => {
   selectedAgentId.value = agent.id
   await nextTick()
   await memoryRef.value?.open()
@@ -55,7 +56,7 @@ const openMemory = async (agent: Agent) => {
 onMounted(async () => {
   loading.value = true
   try {
-    agents.value = (await AgentApi.getAgentSimpleList()).filter((agent) => agent.memoryEnabled)
+    agents.value = (await getSimpleAgentList()).filter((agent) => agent.memoryEnabled)
   } finally {
     loading.value = false
   }

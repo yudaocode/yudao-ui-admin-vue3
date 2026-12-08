@@ -5,7 +5,7 @@ import { AiSessionMessagePartTypeEnum, AiSessionMessageRoleEnum } from '@/views/
 import { DICT_TYPE, getDictObj } from '@/utils/dict'
 import type { InjectionKey, Ref } from 'vue'
 import type {
-  SessionMessage,
+  AiSessionMessageRespVO,
   SessionMessageAsk,
   SessionMessageSubAgent,
   SessionMessageWebPage
@@ -20,22 +20,22 @@ export const AI_SESSION_UPDATE_KEY: InjectionKey<{ version: Ref<number>; viewers
   Symbol('AiSessionUpdate')
 
 /** AI 会话页的消息：在接口返回的消息上，补充页面接收流时的临时状态 */
-export interface AiSessionMessageItem extends SessionMessage {
+export interface AiSessionMessageItem extends AiSessionMessageRespVO {
   errorMessage?: string // 错误提示：来自 SSE 的 error 事件，不落库
   interrupted?: boolean // 是否已中断接收：切换会话、断线时标记，服务端可能仍在生成
   compacting?: boolean // 是否正在整理上下文：来自 SSE 的 compaction 事件，不落库
 }
 
 /** 是否为用户消息 */
-export const isSessionUserMessage = (message: Pick<SessionMessage, 'role'>): boolean =>
+export const isSessionUserMessage = (message: Pick<AiSessionMessageRespVO, 'role'>): boolean =>
   message.role === AiSessionMessageRoleEnum.USER
 
 /** 是否为上下文摘要消息 */
-export const isSessionSummaryMessage = (message: Pick<SessionMessage, 'role'>): boolean =>
+export const isSessionSummaryMessage = (message: Pick<AiSessionMessageRespVO, 'role'>): boolean =>
   message.role === AiSessionMessageRoleEnum.SUMMARY
 
 /** 获得会话消息的正文：只拼接正文片段，不含思考、工具 */
-export const getSessionMessageText = (message: Pick<SessionMessage, 'parts'>): string =>
+export const getSessionMessageText = (message: Pick<AiSessionMessageRespVO, 'parts'>): string =>
   (message.parts || [])
     .filter((part) => part.type === AiSessionMessagePartTypeEnum.TEXT)
     .map((part) => part.text)
@@ -43,7 +43,7 @@ export const getSessionMessageText = (message: Pick<SessionMessage, 'parts'>): s
 
 /** 获得会话消息中 ask_question 的提问：取第一个带提问的工具片段 */
 export const getSessionMessageAsk = (
-  message: Pick<SessionMessage, 'parts'>
+  message: Pick<AiSessionMessageRespVO, 'parts'>
 ): SessionMessageAsk | undefined =>
   (message.parts || []).find((part) => part.toolCall?.ask)?.toolCall?.ask
 
@@ -62,7 +62,7 @@ export const getSessionMessageStatusInfo = (status?: number) => {
 
 /** 获得会话消息中 call_agent 的子会话 */
 export const getSessionSubAgents = (
-  message: Pick<SessionMessage, 'parts'>
+  message: Pick<AiSessionMessageRespVO, 'parts'>
 ): SessionMessageSubAgent[] =>
   (message.parts || [])
     .map((part) => part.toolCall?.subAgent)

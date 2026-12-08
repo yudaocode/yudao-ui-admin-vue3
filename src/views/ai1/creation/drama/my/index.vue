@@ -4,7 +4,7 @@
 
   <ContentWrap>
     <!-- 「新建项目」「短剧市场」在我的项目的查询操作区，与芋道其它列表的新增入口一致 -->
-    <MyList
+    <DramaProjectMyList
       ref="myListRef"
       @edit="openForm"
       @create="openForm()"
@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import MyList from '../project/components/MyList.vue'
+import { DramaProjectMyList } from '../project/components'
 
 /** AI 短剧：项目列表 */
 defineOptions({ name: 'AiDrama' })

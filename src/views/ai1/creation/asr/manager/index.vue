@@ -132,10 +132,11 @@
 <script setup lang="ts">
 import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { AsrApi, AsrVO } from '@/api/ai1/creation/asr'
+import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
+import { deleteAsr, getAsrPage } from '@/api/ai1/creation/asr'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import { AiAsrStatusEnum } from '@/views/ai1/utils/constants'
-import AsrDetail from './AsrDetail.vue'
+import AsrDetail from './modules/detail.vue'
 
 /** AI 语音识别 列表 */
 defineOptions({ name: 'AiAsrManager' })
@@ -144,7 +145,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<AsrVO[]>([]) // 列表的数据
+const list = ref<AiAsrRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -161,7 +162,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await AsrApi.getAsrPage(queryParams)
+    const data = await getAsrPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -201,7 +202,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await AsrApi.deleteAsr(id)
+    await deleteAsr(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

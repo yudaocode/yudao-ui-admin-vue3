@@ -54,14 +54,14 @@
 
 <script setup lang="ts">
 import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
-import { UsageQuery } from '@/api/ai1/usage'
+import type { AiUsageReqVO } from '@/api/ai1/usage'
 import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import AgentSelect from '@/views/ai1/agent/components/AgentSelect.vue'
 import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import UsageSummaryCard from './components/UsageSummaryCard.vue'
-import UsageTrendChart from './components/UsageTrendChart.vue'
-import UsageDetailTable from './components/UsageDetailTable.vue'
+import UsageSummaryCard from './modules/summary-card.vue'
+import UsageTrendChart from './modules/trend-chart.vue'
+import UsageDetailTable from './modules/detail-table.vue'
 
 /** AI 用量分析 */
 defineOptions({ name: 'AiUsage' })
@@ -70,13 +70,13 @@ const route = useRoute() // 路由：支持 ?agentId= 预填
 const message = useMessage() // 消息弹窗
 
 const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive<UsageQuery>({
+const queryParams = reactive<AiUsageReqVO>({
   agentId: undefined,
   modelId: undefined,
   userId: undefined,
   beginTime: []
 })
-const searchParams = reactive<UsageQuery>({}) // 最近一次搜索的条件：子组件的切换与分页都基于它，避免带上未提交的表单值
+const searchParams = reactive<AiUsageReqVO>({}) // 最近一次搜索的条件：子组件的切换与分页都基于它，避免带上未提交的表单值
 
 const summaryRef = ref<InstanceType<typeof UsageSummaryCard>>() // 汇总
 const trendRef = ref<InstanceType<typeof UsageTrendChart>>() // 趋势

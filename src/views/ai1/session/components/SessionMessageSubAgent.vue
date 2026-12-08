@@ -37,11 +37,8 @@
 
 <script setup lang="ts">
 import { SilentRequestError } from '@/config/axios/service'
-import {
-  SessionMessageApi,
-  type SessionMessageNotice,
-  type SessionMessageToolCall
-} from '@/api/ai1/session/message'
+import type { SessionMessageNotice, SessionMessageToolCall } from '@/api/ai1/session/message'
+import { stopSessionMessageMy } from '@/api/ai1/session/message'
 import { AiSessionMessageStatusEnum, AiToolCallStatusEnum } from '@/views/ai1/utils/constants'
 import { getSessionMessageStatusInfo } from '@/views/ai1/utils/session'
 import SessionSubAgentDrawer from './SessionSubAgentDrawer.vue'
@@ -114,7 +111,7 @@ const stopping = ref(false)
 const handleStop = async () => {
   stopping.value = true
   try {
-    await SessionMessageApi.stopSessionMessageMy(subAgent.value!.messageId)
+    await stopSessionMessageMy(subAgent.value!.messageId)
     message.success('已请求停止')
   } catch (error) {
     // 停止请求以 silent 发出，失败只在这里提示一次

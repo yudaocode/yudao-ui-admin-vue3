@@ -23,9 +23,10 @@
 </template>
 
 <script setup lang="ts">
-import Left from './components/Left.vue'
-import Right from './components/Right.vue'
-import { AiWriteGenerateRespVO, WriteApi, WriteVO } from '@/api/ai1/creation/write'
+import Left from './modules/left.vue'
+import Right from './modules/right.vue'
+import type { AiWriteGenerateReqVO, AiWriteGenerateRespVO } from '@/api/ai1/creation/write'
+import { writeStream } from '@/api/ai1/creation/write'
 import { AiWriteTypeEnum, WriteExample } from '@/views/ai1/utils/constants'
 
 defineOptions({ name: 'AiWrite' })
@@ -45,7 +46,7 @@ const stopStream = () => {
 
 /** 执行写作：不自动重试 */
 const rightRef = ref<InstanceType<typeof Right>>()
-const submit = (data: WriteVO) => {
+const submit = (data: AiWriteGenerateReqVO) => {
   if (isWriting.value) {
     return
   }
@@ -53,7 +54,7 @@ const submit = (data: WriteVO) => {
   writeResult.value = ''
   writeResp.value = undefined
   isWriting.value = true
-  WriteApi.writeStream({
+  writeStream({
     data,
     onMessage: async (res) => {
       const { code, data, msg } = JSON.parse(res.data)

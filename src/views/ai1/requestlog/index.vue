@@ -190,20 +190,21 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { RequestLogApi, RequestLogVO } from '@/api/ai1/requestlog'
+import type { AiRequestLogRespVO } from '@/api/ai1/requestlog'
+import { getRequestLogPage } from '@/api/ai1/requestlog'
 import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
 import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
 import AgentSelect from '@/views/ai1/agent/components/AgentSelect.vue'
 import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import { formatTokenCount } from '@/views/ai1/utils/format'
-import RequestLogDetail from './RequestLogDetail.vue'
-import RequestLogStatistics from './RequestLogStatistics.vue'
+import RequestLogDetail from './modules/detail.vue'
+import RequestLogStatistics from './modules/statistics.vue'
 
 /** AI 请求日志 */
 defineOptions({ name: 'AiRequestLog' })
 
 const loading = ref(true) // 列表的加载中
-const list = ref<RequestLogVO[]>([]) // 列表的数据
+const list = ref<AiRequestLogRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总数
 const queryParams = reactive({
   pageNo: 1,
@@ -228,7 +229,7 @@ const statisticsRef = ref<InstanceType<typeof RequestLogStatistics>>() // 统计
 const getList = async () => {
   loading.value = true
   try {
-    const data = await RequestLogApi.getRequestLogPage({
+    const data = await getRequestLogPage({
       ...searchParams.value,
       pageNo: queryParams.pageNo,
       pageSize: queryParams.pageSize

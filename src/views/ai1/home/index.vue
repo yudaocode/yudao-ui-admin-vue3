@@ -33,14 +33,16 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { SessionApi, Session } from '@/api/ai1/session'
-import { AgentApi, Agent } from '@/api/ai1/agent'
-import RecentList from './components/RecentList.vue'
-import AgentList from './components/AgentList.vue'
-import QuickEntryList from './components/QuickEntryList.vue'
-import AiHomeUsage from './components/AiHomeUsage.vue'
+import type { AiSessionRespVO } from '@/api/ai1/session'
+import { getSessionMyList } from '@/api/ai1/session'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+import { getSimpleAgentList } from '@/api/ai1/agent'
+import RecentList from './modules/recent-list.vue'
+import AgentList from './modules/agent-list.vue'
+import QuickEntryList from './modules/quick-entry-list.vue'
+import AiHomeUsage from './modules/home-usage.vue'
 
-// TODO DONE @AI：按照项目的习惯，应该要拆分成多个小组件，拼接吧。（已拆为 components 下最近会话、常用 Agent、快捷入口、使用概览四个组件，公共方法放 utils.ts）
+// TODO DONE @AI：按照项目的习惯，应该要拆分成多个小组件，拼接吧。（已拆为 modules 下最近会话、常用 Agent、快捷入口、使用概览四个组件，公共方法放 utils.ts）
 // TODO @芋艿：待评审；
 /** AI 首页 */
 defineOptions({ name: 'AiHome' })
@@ -57,7 +59,7 @@ const usageRef = ref<InstanceType<typeof AiHomeUsage>>() // 使用概览
 // ==================== 会话 ====================
 
 const sessionLoading = ref(true) // 会话的加载中
-const sessionList = ref<Session[]>([]) // 我的全部会话
+const sessionList = ref<AiSessionRespVO[]>([]) // 我的全部会话
 
 /** 最近会话：按最近活跃时间倒序 */
 const recentSessions = computed(() =>
@@ -65,12 +67,12 @@ const recentSessions = computed(() =>
     .sort((a, b) => dayjs(b.updateTime).valueOf() - dayjs(a.updateTime).valueOf())
     .slice(0, RECENT_SESSION_SIZE)
 )
-const lastSession = computed<Session | undefined>(() => recentSessions.value[0]) // 最后一条会话
+const lastSession = computed<AiSessionRespVO | undefined>(() => recentSessions.value[0]) // 最后一条会话
 
 /** 加载我的会话 */
 const getSessionList = async () => {
   try {
-    sessionList.value = await SessionApi.getSessionMyList()
+    sessionList.value = await getSessionMyList()
   } catch {
     sessionList.value = []
   } finally {
@@ -102,19 +104,19 @@ const openSessionList = () => {
 }
 
 /** 继续会话：定位到指定会话 */
-const openSession = (session: Session) => {
+const openSession = (session: AiSessionRespVO) => {
   openSessionPage({ id: String(session.id) })
 }
 
 // ==================== 常用 Agent ====================
 
 const agentLoading = ref(true) // Agent 的加载中
-const agentList = ref<Agent[]>([]) // 当前可用的 Agent
+const agentList = ref<AiAgentRespVO[]>([]) // 当前可用的 Agent
 
 /** 常用 Agent：先按最近会话用过的顺序，不足时用可用列表补齐；只包含当前可用的 Agent */
 const commonAgents = computed(() => {
-  const result: Agent[] = []
-  const add = (agent?: Agent) => {
+  const result: AiAgentRespVO[] = []
+  const add = (agent?: AiAgentRespVO) => {
     if (agent && result.length < COMMON_AGENT_SIZE && !result.includes(agent)) {
       result.push(agent)
     }
@@ -130,7 +132,7 @@ const commonAgents = computed(() => {
 /** 加载当前可用的 Agent */
 const getAgentList = async () => {
   try {
-    agentList.value = await AgentApi.getAgentSimpleList()
+    agentList.value = await getSimpleAgentList()
   } catch {
     agentList.value = []
   } finally {

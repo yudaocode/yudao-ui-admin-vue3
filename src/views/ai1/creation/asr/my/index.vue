@@ -199,8 +199,10 @@ import { useClipboard } from '@vueuse/core'
 import type { UploadFile, UploadRequestOptions } from 'element-plus'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
-import { ModelApi, ModelVO } from '@/api/ai1/model'
-import { AsrApi, AsrVO } from '@/api/ai1/creation/asr'
+import type { AiModelRespVO } from '@/api/ai1/model'
+import { getSimpleModelList } from '@/api/ai1/model'
+import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
+import { recognizeAsr } from '@/api/ai1/creation/asr'
 import { AiAsrStatusEnum, AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import {
   convertToWav,
@@ -209,7 +211,7 @@ import {
   WavRecorder
 } from '@/views/ai1/utils/asr'
 import { useUpload } from '@/components/UploadFile/src/useUpload'
-import AsrHistoryDrawer from './components/AsrHistoryDrawer.vue'
+import AsrHistoryDrawer from './modules/history-drawer.vue'
 
 /** AI 语音识别：音频转文字工作台 */
 defineOptions({ name: 'AiAsr' })
@@ -223,7 +225,7 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024 // 选择音频的最大字节数：在�
 // ========== 识别模型 ==========
 
 const modelLoading = ref(false)
-const models = ref<ModelVO[]>([]) // 可用的语音识别模型
+const models = ref<AiModelRespVO[]>([]) // 可用的语音识别模型
 const modelId = ref<number>()
 const model = computed(() => models.value.find((item) => item.id === modelId.value))
 const maxSeconds = computed(() => getAsrMaxSeconds(model.value?.platform)) // 当前模型的最长音频时长
@@ -231,7 +233,7 @@ const maxSeconds = computed(() => getAsrMaxSeconds(model.value?.platform)) // �
 const getModelList = async () => {
   modelLoading.value = true
   try {
-    models.value = (await ModelApi.getModelSimpleList(AiModelTypeEnum.ASR)) || []
+    models.value = (await getSimpleModelList(AiModelTypeEnum.ASR)) || []
     modelId.value = models.value[0]?.id
   } finally {
     modelLoading.value = false
@@ -244,7 +246,7 @@ const audio = ref<Blob>() // 当前音频：选择的文件，或录音的 WAV�
 const audioName = ref('') // 音频名称，用于展示、下载的文件名
 const objectUrl = ref<string>() // 本地预览地址，切换音频时释放
 const fileUrl = ref<string>() // 当前音频转 WAV、上传到文件服务后的地址
-const record = ref<AsrVO>() // 当前识别记录
+const record = ref<AiAsrRespVO>() // 当前识别记录
 const recognizing = ref(false) // 识别中
 const requestError = ref<string>() // 请求失败（未生成识别记录）的提示
 
@@ -409,7 +411,7 @@ const recognize = async () => {
       fileUrl.value = url
     }
     // 2. 识别：成功、失败都会生成一条记录
-    const data = await AsrApi.recognizeAsr({ modelId: currentModel.id, fileUrl: fileUrl.value })
+    const data = await recognizeAsr({ modelId: currentModel.id, fileUrl: fileUrl.value })
     // 识别期间切换了音频或打开了记录，不覆盖当前内容
     if (audio.value !== currentAudio) {
       return
@@ -454,7 +456,7 @@ const handleDownload = () => {
 // ========== 识别记录 ==========
 
 /** 打开记录：展示识别结果；没有本地音频，重新识别需要重新上传或录音 */
-const openRecord = (item: AsrVO) => {
+const openRecord = (item: AiAsrRespVO) => {
   if (item.id === record.value?.id) {
     historyRef.value?.close()
     return

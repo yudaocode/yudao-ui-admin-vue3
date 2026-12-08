@@ -149,7 +149,8 @@
 <script setup lang="ts">
 import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { SpeechApi, SpeechVO } from '@/api/ai1/creation/speech'
+import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
+import { deleteSpeech, getSpeechPage } from '@/api/ai1/creation/speech'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import { AiSpeechStatusEnum, AiSpeechStatusLabels, isSpeechRunning } from '@/views/ai1/utils/speech'
 import {
@@ -158,7 +159,7 @@ import {
   getSpeechFormatLabel,
   getSpeechVoiceLabel
 } from '@/views/ai1/utils/format'
-import SpeechDetail from './SpeechDetail.vue'
+import SpeechDetail from './modules/detail.vue'
 
 /** AI 语音 列表 */
 defineOptions({ name: 'AiSpeechManager' })
@@ -167,7 +168,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<SpeechVO[]>([]) // 列表的数据
+const list = ref<AiSpeechRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -184,7 +185,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SpeechApi.getSpeechPage(queryParams)
+    const data = await getSpeechPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -224,7 +225,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SpeechApi.deleteSpeech(id)
+    await deleteSpeech(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

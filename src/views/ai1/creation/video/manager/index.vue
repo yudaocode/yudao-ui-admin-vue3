@@ -182,7 +182,8 @@
 <script setup lang="ts">
 import { getIntDictOptions, getStrDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { VideoApi, VideoVO } from '@/api/ai1/creation/video'
+import type { AiVideoRespVO } from '@/api/ai1/creation/video'
+import { getVideoPage, updateVideo } from '@/api/ai1/creation/video'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import { AiVideoStatusEnum } from '@/views/ai1/utils/constants'
 
@@ -193,7 +194,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<VideoVO[]>([]) // 列表的数据
+const list = ref<AiVideoRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -212,7 +213,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await VideoApi.getVideoPage(queryParams)
+    const data = await getVideoPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -233,11 +234,11 @@ const resetQuery = () => {
 }
 
 /** 公开 / 不公开：已公开的作品不论当前状态都可撤回，未公开的作品需生成成功才能公开 */
-const handlePublicStatus = async (row: VideoVO) => {
+const handlePublicStatus = async (row: AiVideoRespVO) => {
   const publicStatus = !row.publicStatus
   try {
     await message.confirm(`确认要将该视频设为【${publicStatus ? '公开' : '不公开'}】吗？`)
-    await VideoApi.updateVideo({ id: row.id, publicStatus })
+    await updateVideo({ id: row.id, publicStatus })
     message.success(t('common.updateSuccess'))
     await getList()
   } catch {}

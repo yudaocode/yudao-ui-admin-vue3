@@ -151,13 +151,14 @@
   </ContentWrap>
 
   <!-- 只读预览弹窗：仅摘要与工具，不含请求头、配置，也不触发连接测试 -->
-  <McpPreview ref="previewRef" :get-mcp="McpApi.getMcp" />
+  <McpPreview ref="previewRef" :get-mcp="getMcp" />
 </template>
 
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { McpApi, Mcp } from '@/api/ai1/mcp'
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
+import { getMcp, getMcpPage, updateMcpPublicStatus } from '@/api/ai1/mcp'
 import { AiMcpTransportOptions } from '@/views/ai1/utils/constants'
 import { formatMcpDisplayUrl } from '@/views/ai1/utils/format'
 import McpPreview from '../components/McpPreview.vue'
@@ -168,7 +169,7 @@ defineOptions({ name: 'AiMcp' })
 const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Mcp[]>([]) // 列表的数据
+const list = ref<AiMcpRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -183,7 +184,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await McpApi.getMcpPage(queryParams)
+    const data = await getMcpPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -210,13 +211,13 @@ const openPreview = (id: number) => {
 }
 
 /** 公开 / 不公开 */
-const handlePublicStatus = async (row: Mcp) => {
+const handlePublicStatus = async (row: AiMcpRespVO) => {
   const publicStatus = !row.publicStatus
   try {
     await message.confirm(
       `确认要将MCP【${row.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`
     )
-    await McpApi.updateMcpPublicStatus(row.id!, publicStatus)
+    await updateMcpPublicStatus(row.id!, publicStatus)
     message.success('操作成功')
     await getList()
   } catch {}

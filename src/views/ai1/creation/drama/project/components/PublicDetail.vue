@@ -57,7 +57,8 @@
 </template>
 
 <script setup lang="ts">
-import { DramaProjectApi, DramaPublicVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaPublicRespVO } from '@/api/ai1/creation/drama/project'
+import { getDramaProjectMarketDetail } from '@/api/ai1/creation/drama/project'
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDramaDuration } from '@/views/ai1/utils/format'
 
@@ -66,14 +67,14 @@ defineOptions({ name: 'AiDramaPublicDetail' })
 
 const dialogVisible = ref(false)
 const loading = ref(false)
-const detail = ref<DramaPublicVO>()
+const detail = ref<AiDramaPublicRespVO>()
 
 const open = async (id: number) => {
   dialogVisible.value = true
   detail.value = undefined
   loading.value = true
   try {
-    detail.value = await DramaProjectApi.getProjectMarketDetail(id)
+    detail.value = await getDramaProjectMarketDetail(id)
   } finally {
     loading.value = false
   }

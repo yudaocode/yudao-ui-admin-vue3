@@ -2,8 +2,8 @@
  * AI 语音：平台能力、状态、文本长度、下载用的工具方法
  */
 
-import { SpeechVO } from '@/api/ai1/creation/speech'
-import { ModelVO } from '@/api/ai1/model'
+import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
+import type { AiModelRespVO } from '@/api/ai1/model'
 
 /** 朗读文本的计数单位：GBK 字节 */
 export const SPEECH_TEXT_UNIT_GBK = 'gbk'
@@ -97,18 +97,19 @@ export const SPEECH_PLATFORM_CONFIGS: Record<string, SpeechPlatformConfig> = {
 }
 
 /** 语音模型：AI 模型 + 平台的能力 */
-export type SpeechModel = Pick<ModelVO, 'id' | 'name' | 'model' | 'platform'> & SpeechPlatformConfig
+export type SpeechModel = Pick<AiModelRespVO, 'id' | 'name' | 'model' | 'platform'> &
+  SpeechPlatformConfig
 
 /** 构建语音模型：只保留支持语音合成的平台 */
-export const buildSpeechModels = (models: ModelVO[]): SpeechModel[] =>
+export const buildSpeechModels = (models: AiModelRespVO[]): SpeechModel[] =>
   models
-    .filter((model) => !!SPEECH_PLATFORM_CONFIGS[model.platform])
+    .filter((model) => !!SPEECH_PLATFORM_CONFIGS[model.platform!])
     .map((model) => ({
       id: model.id,
       name: model.name,
       model: model.model,
       platform: model.platform,
-      ...SPEECH_PLATFORM_CONFIGS[model.platform]
+      ...SPEECH_PLATFORM_CONFIGS[model.platform!]
     }))
 
 /** AI 语音的状态 */
@@ -126,11 +127,11 @@ export const AiSpeechStatusLabels: Record<number, string> = {
 }
 
 /** 是否生成中 */
-export const isSpeechRunning = (speech?: SpeechVO) =>
+export const isSpeechRunning = (speech?: AiSpeechRespVO) =>
   speech?.status === AiSpeechStatusEnum.IN_PROGRESS
 
 /** 是否可播放、下载 */
-export const canPlaySpeech = (speech?: SpeechVO) =>
+export const canPlaySpeech = (speech?: AiSpeechRespVO) =>
   speech?.status === AiSpeechStatusEnum.SUCCESS && !!speech.audioUrl
 
 /**
@@ -154,7 +155,7 @@ export const getSpeechFileExtension = (format?: string) =>
 /**
  * 下载音频：优先按文件名下载；音频地址跨域不允许读取时，在新窗口打开
  */
-export const downloadSpeech = async (speech: SpeechVO) => {
+export const downloadSpeech = async (speech: AiSpeechRespVO) => {
   if (!speech.audioUrl) {
     return
   }

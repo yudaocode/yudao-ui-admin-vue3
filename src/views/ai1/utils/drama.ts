@@ -7,8 +7,8 @@ import {
   AiDramaVisualAssetKindEnum,
   isAiDramaRunning
 } from '@/views/ai1/utils/constants'
-import type { DramaProjectDetailVO } from '@/api/ai1/creation/drama/project'
-import type { DramaVisualAssetVO } from '@/api/ai1/creation/drama/asset'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaVisualAssetRespVO } from '@/api/ai1/creation/drama/asset'
 
 /** 画幅 */
 export const DRAMA_ASPECT_RATIOS = ['9:16', '16:9', '1:1', '3:4', '4:3']
@@ -38,13 +38,16 @@ export const getSelectedImageUrl = (imageUrls?: string[], selectedIndex?: number
 }
 
 /** 获得当前的道具：不含历史版本 */
-export const getDramaProps = (visualAssets?: DramaVisualAssetVO[]) =>
+export const getDramaProps = (visualAssets?: AiDramaVisualAssetRespVO[]) =>
   (visualAssets || []).filter(
     (item) => item.kind === AiDramaVisualAssetKindEnum.PROP && !item.parentId
   )
 
 /** 获得镜头的当前关键帧 */
-export const getDramaStoryboardFrame = (visualAssets: DramaVisualAssetVO[], storyboardId: number) =>
+export const getDramaStoryboardFrame = (
+  visualAssets: AiDramaVisualAssetRespVO[],
+  storyboardId: number
+) =>
   visualAssets.find(
     (item) =>
       item.kind === AiDramaVisualAssetKindEnum.SHOT_FRAME &&
@@ -53,7 +56,7 @@ export const getDramaStoryboardFrame = (visualAssets: DramaVisualAssetVO[], stor
   )
 
 /** 是否有历史版本：可撤销 */
-export const hasDramaArchive = (visualAssets: DramaVisualAssetVO[], id: number) =>
+export const hasDramaArchive = (visualAssets: AiDramaVisualAssetRespVO[], id: number) =>
   visualAssets.some((item) => item.parentId === id)
 
 /**
@@ -61,7 +64,7 @@ export const hasDramaArchive = (visualAssets: DramaVisualAssetVO[], id: number) 
  *
  * 没有剧本时为故事想法；剧本已修改时为剧本审阅；没有分镜时为资产配置；否则为分镜与成片
  */
-export const getDramaStep = (detail: DramaProjectDetailVO) => {
+export const getDramaStep = (detail: AiDramaProjectDetailRespVO) => {
   if (!detail.script?.content) {
     return AiDramaStepEnum.IDEA
   }
@@ -77,7 +80,7 @@ export const getDramaStep = (detail: DramaProjectDetailVO) => {
 }
 
 /** 项目详情中是否有生成中的任务：出图、镜头视频、成片 */
-export const hasDramaRunning = (detail?: DramaProjectDetailVO) => {
+export const hasDramaRunning = (detail?: AiDramaProjectDetailRespVO) => {
   if (!detail) {
     return false
   }

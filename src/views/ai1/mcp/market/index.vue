@@ -74,7 +74,8 @@
 </template>
 
 <script setup lang="ts">
-import { McpApi, Mcp } from '@/api/ai1/mcp'
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
+import { getMcpMarketPage } from '@/api/ai1/mcp'
 import { AiMcpTransportOptions } from '@/views/ai1/utils/constants'
 import McpToolTable from '../components/McpToolTable.vue'
 import MarketCard from '@/views/ai1/components/MarketCard.vue'
@@ -83,7 +84,7 @@ import MarketCard from '@/views/ai1/components/MarketCard.vue'
 defineOptions({ name: 'AiMcpMarket' })
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Mcp[]>([]) // 列表的数据
+const list = ref<AiMcpRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -100,7 +101,7 @@ const transportLabel = (transport: string) =>
 const getList = async () => {
   loading.value = true
   try {
-    const data = await McpApi.getMcpMarketPage(queryParams)
+    const data = await getMcpMarketPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -122,8 +123,8 @@ const resetQuery = () => {
 
 /** 查看 Tool */
 const detailVisible = ref(false)
-const detail = ref<Mcp>()
-const openDetail = (item: Mcp) => {
+const detail = ref<AiMcpRespVO>()
+const openDetail = (item: AiMcpRespVO) => {
   detail.value = item
   detailVisible.value = true
 }

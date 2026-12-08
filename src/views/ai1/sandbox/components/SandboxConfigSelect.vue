@@ -11,7 +11,8 @@
   </el-select>
 </template>
 <script lang="ts" setup>
-import { SandboxApi, SandboxConfig } from '@/api/ai1/sandbox'
+import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
+import { getSimpleSandboxConfigList, getUsableSandboxConfigSimpleList } from '@/api/ai1/sandbox'
 
 /** AI 沙箱配置选择器 */
 defineOptions({ name: 'AiSandboxConfigSelect', inheritAttrs: false })
@@ -31,7 +32,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const list = ref<Pick<SandboxConfig, 'id' | 'name' | 'status'>[]>([]) // 沙箱配置列表
+const list = ref<Pick<AiSandboxConfigRespVO, 'id' | 'name' | 'status'>[]>([]) // 沙箱配置列表
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -41,7 +42,7 @@ defineExpose({ list }) // 提供列表，用于展示配置名称
 /** 初始化 */
 onMounted(async () => {
   list.value = props.admin
-    ? await SandboxApi.getSandboxConfigSimpleList()
-    : await SandboxApi.getUsableSandboxConfigSimpleList()
+    ? await getSimpleSandboxConfigList()
+    : await getUsableSandboxConfigSimpleList()
 })
 </script>

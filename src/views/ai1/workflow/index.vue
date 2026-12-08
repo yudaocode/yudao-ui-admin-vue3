@@ -135,13 +135,14 @@
 </template>
 
 <script setup lang="ts">
+import type { AiWorkflowRespVO } from '@/api/ai1/workflow'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import * as WorkflowApi from '@/api/ai1/workflow'
+import { deleteWorkflow, getWorkflow, getWorkflowPage } from '@/api/ai1/workflow'
 import { dateFormatter } from '@/utils/formatTime'
-import WorkflowRunDrawer from './run/WorkflowRunDrawer.vue'
-import WorkflowRunRecordList from './run/WorkflowRunRecordList.vue'
-import { parseWorkflowGraph } from './graph/graph'
+import WorkflowRunDrawer from './components/workflow-run-drawer.vue'
+import WorkflowRunRecordList from './components/workflow-run-record-list.vue'
+import { parseWorkflowGraph } from './utils/graph'
 
 defineOptions({ name: 'AiWorkflow' })
 
@@ -150,7 +151,7 @@ const { t } = useI18n() // 国际化
 const { push } = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
-const list = ref([]) // 列表的数据
+const list = ref<AiWorkflowRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -166,7 +167,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await WorkflowApi.getWorkflowPage(queryParams)
+    const data = await getWorkflowPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -192,7 +193,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await WorkflowApi.deleteWorkflow(id)
+    await deleteWorkflow(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -216,7 +217,7 @@ const recordListRef = ref<InstanceType<typeof WorkflowRunRecordList>>()
 
 /** 运行已保存的工作流：读取保存的图，按开始节点参数填写后运行 */
 const openRun = async (row: { id: number; name: string }) => {
-  const workflow = await WorkflowApi.getWorkflow(row.id)
+  const workflow = await getWorkflow(row.id)
   runDrawerRef.value?.open({
     mode: 'run',
     graph: parseWorkflowGraph(workflow.graph),

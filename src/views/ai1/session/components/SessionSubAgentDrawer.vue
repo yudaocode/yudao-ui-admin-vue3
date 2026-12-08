@@ -42,7 +42,8 @@
 </template>
 
 <script setup lang="ts">
-import { SessionMessageApi, type SessionMessage } from '@/api/ai1/session/message'
+import type { AiSessionMessageRespVO } from '@/api/ai1/session/message'
+import { getSessionMessageMyList } from '@/api/ai1/session/message'
 import { AiSessionMessageStatusEnum } from '@/views/ai1/utils/constants'
 import {
   AI_SESSION_UPDATE_KEY,
@@ -58,7 +59,7 @@ defineOptions({ name: 'AiSessionSubAgentDrawer' })
 const visible = ref(false) // 是否展示
 const loading = ref(false) // 加载中
 const title = ref('') // 标题
-const list = ref<SessionMessage[]>([]) // 子会话的消息
+const list = ref<AiSessionMessageRespVO[]>([]) // 子会话的消息
 let sessionId: number | undefined // 子会话编号
 let refreshing = false // 是否正在回读
 let refreshPending = false // 回读中又收到更新：结束后再回读一次
@@ -92,7 +93,7 @@ const getList = async (silent = false) => {
   refreshing = true
   loading.value = !silent
   try {
-    const data = await SessionMessageApi.getSessionMessageMyList(id!)
+    const data = await getSessionMessageMyList(id!)
     if (id === sessionId && visible.value) {
       list.value = data
     }

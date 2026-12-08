@@ -82,7 +82,8 @@
 </template>
 
 <script setup lang="ts">
-import { AgentApi, Agent } from '@/api/ai1/agent'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+import { getAgentMarketPage } from '@/api/ai1/agent'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import MarketCard from '@/views/ai1/components/MarketCard.vue'
 
@@ -92,7 +93,7 @@ defineOptions({ name: 'AiAgentMarket' })
 const router = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Agent[]>([]) // 列表的数据
+const list = ref<AiAgentRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -106,7 +107,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await AgentApi.getAgentMarketPage(queryParams)
+    const data = await getAgentMarketPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -127,7 +128,7 @@ const resetQuery = () => {
 }
 
 /** 开始对话 */
-const startChat = (row: Agent) => {
+const startChat = (row: AiAgentRespVO) => {
   router.push({ name: 'AiSession', query: { agentId: String(row.id) } })
 }
 

@@ -145,10 +145,11 @@
 <script setup lang="ts">
 import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { OcrApi, OcrVO } from '@/api/ai1/creation/ocr'
+import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
+import { deleteOcr, getOcrPage } from '@/api/ai1/creation/ocr'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
-import OcrDetail from './OcrDetail.vue'
+import OcrDetail from './modules/detail.vue'
 
 /** AI 文字识别 列表 */
 defineOptions({ name: 'AiOcrManager' })
@@ -157,7 +158,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<OcrVO[]>([]) // 列表的数据
+const list = ref<AiOcrRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -174,7 +175,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await OcrApi.getOcrPage(queryParams)
+    const data = await getOcrPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -214,7 +215,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await OcrApi.deleteOcr(id)
+    await deleteOcr(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

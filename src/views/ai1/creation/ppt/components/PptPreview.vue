@@ -201,7 +201,14 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { PptApi, PptSlideImageVO, PptSlideVO, PptVO } from '@/api/ai1/creation/ppt'
+import type { AiPptRespVO, AiPptSlide, AiPptSlideImage } from '@/api/ai1/creation/ppt'
+import {
+  exportPptMy,
+  getPpt,
+  getPptMy,
+  redrawSlideMy,
+  updateSlideImageMy
+} from '@/api/ai1/creation/ppt'
 import { AiPptExportFormatEnum, AiPptStatusEnum } from '@/views/ai1/utils/constants'
 import PptSlideImage from './PptSlideImage.vue'
 
@@ -224,10 +231,10 @@ const POLL_INTERVAL = 3000 // 生成中时的刷新间隔
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(false) // 弹窗的加载中
-const ppt = ref<PptVO>() // PPT 详情
+const ppt = ref<AiPptRespVO>() // PPT 详情
 const currentIndex = ref(0) // 当前页（slides 的下标）
-const slides = computed<PptSlideVO[]>(() => ppt.value?.slides || []) // 分镜列表
-const currentSlide = computed<PptSlideVO | undefined>(() => slides.value[currentIndex.value])
+const slides = computed<AiPptSlide[]>(() => ppt.value?.slides || []) // 分镜列表
+const currentSlide = computed<AiPptSlide | undefined>(() => slides.value[currentIndex.value])
 const isRunning = computed(() => ppt.value?.status === AiPptStatusEnum.IN_PROGRESS)
 const isSlideRedrawing = computed(
   () => isRunning.value && currentSlide.value?.status === AiPptStatusEnum.IN_PROGRESS
@@ -241,7 +248,7 @@ const open = async (id: number) => {
   ppt.value = undefined
   currentIndex.value = 0
   dialogVisible.value = true
-  await getPpt()
+  await loadPpt()
   // 加载期间已关闭（或卸载）时，不再开始轮询
   if (dialogVisible.value) {
     startPolling()
@@ -250,7 +257,7 @@ const open = async (id: number) => {
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 加载详情；silent 为 true 时不显示加载状态（轮询使用） */
-const getPpt = async (silent = false) => {
+const loadPpt = async (silent = false) => {
   if (!pptId) {
     return
   }
@@ -258,7 +265,7 @@ const getPpt = async (silent = false) => {
     loading.value = true
   }
   try {
-    const data = props.readonly ? await PptApi.getPpt(pptId) : await PptApi.getPptMy(pptId)
+    const data = props.readonly ? await getPpt(pptId) : await getPptMy(pptId)
     const wasRunning = isRunning.value
     ppt.value = data
     if (currentIndex.value >= slides.value.length) {
@@ -274,7 +281,7 @@ const getPpt = async (silent = false) => {
 }
 
 /** 本页当前版本的完整提示词：重绘过的取对应版本，否则取分镜的提示词 */
-const getCurrentPrompt = (slide: PptSlideVO) => {
+const getCurrentPrompt = (slide: AiPptSlide) => {
   const image = slide.images?.find((item) => item.url === slide.imageUrl)
   return image?.prompt || slide.imagePrompt
 }
@@ -282,7 +289,7 @@ const getCurrentPrompt = (slide: PptSlideVO) => {
 // ========== 修改本页 ==========
 
 const editVisible = ref(false) // 修改抽屉的是否展示
-const editPrompt = ref('') // 编辑中的生图提示词
+const editPrompt = ref<string | undefined>('') // 编辑中的生图提示词；该页没有提示词时为空
 
 /** 打开修改本页：带入本页当前版本的提示词 */
 const openEdit = () => {
@@ -299,24 +306,24 @@ const handleRedraw = async () => {
   if (!ppt.value || !currentSlide.value) {
     return
   }
-  const prompt = editPrompt.value.trim()
+  const prompt = editPrompt.value?.trim()
   if (!prompt) {
     message.warning('请输入生图提示词')
     return
   }
   redrawing.value = true
   try {
-    await PptApi.redrawSlideMy({ id: ppt.value.id, slideIndex: currentSlide.value.index, prompt })
+    await redrawSlideMy({ id: ppt.value.id, slideIndex: currentSlide.value.index, prompt })
     message.success('已提交重绘')
     emit('refresh')
-    await getPpt(true)
+    await loadPpt(true)
   } finally {
     redrawing.value = false
   }
 }
 
 /** 切换历史版本：立即设为当前，不重新生成 */
-const handleSwitchImage = async (image: PptSlideImageVO) => {
+const handleSwitchImage = async (image: AiPptSlideImage) => {
   if (!ppt.value || !currentSlide.value || image.url === currentSlide.value.imageUrl) {
     return
   }
@@ -324,14 +331,14 @@ const handleSwitchImage = async (image: PptSlideImageVO) => {
     message.warning('任务生成中，请稍后再切换')
     return
   }
-  await PptApi.updateSlideImageMy({
+  await updateSlideImageMy({
     id: ppt.value.id,
     slideIndex: currentSlide.value.index,
     imageUrl: image.url
   })
   message.success('已设为当前版本')
   emit('refresh')
-  await getPpt(true)
+  await loadPpt(true)
 }
 
 // ========== 导出 ==========
@@ -343,7 +350,7 @@ const handleExport = async (format: AiPptExportFormatEnum) => {
   }
   exporting.value = true
   try {
-    const data = await PptApi.exportPptMy(ppt.value.id, format)
+    const data = await exportPptMy(ppt.value.id, format)
     download[format](data, `${ppt.value.title}.${format}`)
   } finally {
     exporting.value = false
@@ -363,7 +370,7 @@ const startPolling = () => {
     }
     polling = true
     try {
-      await getPpt(true)
+      await loadPpt(true)
     } finally {
       polling = false
     }

@@ -136,7 +136,8 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { SkillApi, SkillVO } from '@/api/ai1/skill'
+import type { AiSkillRespVO } from '@/api/ai1/skill'
+import { getSkillPage, updateSkillPublicStatus } from '@/api/ai1/skill'
 
 /** Skills 管理（控制台）：只保留查询与公开/不公开；新建、导入、编辑、删除由用户在【Skills 配置】完成 */
 defineOptions({ name: 'AiSkill' })
@@ -145,7 +146,7 @@ const message = useMessage() // 消息弹窗
 const { push } = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
-const list = ref<SkillVO[]>([]) // 列表的数据
+const list = ref<AiSkillRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -160,7 +161,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SkillApi.getSkillPage(queryParams)
+    const data = await getSkillPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -181,7 +182,7 @@ const resetQuery = () => {
 }
 
 /** 预览：只读查看技能文件，审核权限可查看他人私有技能 */
-const handlePreview = (row: SkillVO) => {
+const handlePreview = (row: AiSkillRespVO) => {
   push({
     name: 'AiSkillFile',
     params: { skillId: row.id },
@@ -190,13 +191,13 @@ const handlePreview = (row: SkillVO) => {
 }
 
 /** 公开 / 不公开 */
-const handlePublicStatus = async (row: SkillVO) => {
+const handlePublicStatus = async (row: AiSkillRespVO) => {
   const publicStatus = !row.publicStatus
   try {
     await message.confirm(
       `确认要将技能【${row.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`
     )
-    await SkillApi.updateSkillPublicStatus(row.id!, publicStatus)
+    await updateSkillPublicStatus(row.id!, publicStatus)
     message.success('操作成功')
     await getList()
   } catch {}

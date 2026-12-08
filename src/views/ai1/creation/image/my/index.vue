@@ -86,8 +86,9 @@
 </template>
 
 <script setup lang="ts">
-import { ModelApi, ModelVO } from '@/api/ai1/model'
-import { ImageVO } from '@/api/ai1/creation/image'
+import type { AiModelRespVO } from '@/api/ai1/model'
+import { getSimpleModelList } from '@/api/ai1/model'
+import type { AiImageRespVO } from '@/api/ai1/creation/image'
 import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import {
   AiImagePlatformEnum,
@@ -95,10 +96,10 @@ import {
   IMAGE_MODEL_CAPABILITIES,
   getImageModelCapability,
   isImagePlatform
-} from '../constants/imageCapabilities'
-import ImageDrawForm from './components/ImageDrawForm.vue'
-import ImageMidjourneyForm from './components/ImageMidjourneyForm.vue'
-import ImageWorks from './components/ImageWorks.vue'
+} from '../constants'
+import ImageDrawForm from './modules/draw-form.vue'
+import ImageMidjourneyForm from './modules/midjourney-form.vue'
+import ImageWorks from './modules/works.vue'
 
 /** AI 绘图：统一创作工作台 */
 defineOptions({ name: 'AiImage' })
@@ -106,7 +107,7 @@ defineOptions({ name: 'AiImage' })
 const message = useMessage() // 消息弹窗
 
 interface ModelItem {
-  model: ModelVO
+  model: AiModelRespVO
   disabledReason?: string // 不可选的原因
   legacy?: boolean
   unregistered?: boolean // 未登记：按平台保守能力
@@ -154,11 +155,11 @@ const modelGroups = computed(() => {
 const disabledModels = computed(() => models.value.filter((item) => item.disabledReason))
 
 /** 构建模型的下拉项：能力标签、不可选原因 */
-const buildModelItem = (model: ModelVO): ModelItem => {
+const buildModelItem = (model: AiModelRespVO): ModelItem => {
   if (model.platform === AiImagePlatformEnum.MIDJOURNEY) {
     return { model, tags: ['五种模式', '按钮动作'] }
   }
-  const capability = getImageModelCapability(model.platform, model.model)
+  const capability = getImageModelCapability(model.platform!, model.model!)
   if (!capability) {
     return { model, disabledReason: DOU_BAO_UNREGISTERED, tags: [] }
   }
@@ -189,7 +190,7 @@ const handleSubmitted = () => {
 /** 重新生成：切换到原模型，回填参数 */
 const drawFormRef = ref<InstanceType<typeof ImageDrawForm>>()
 const midjourneyFormRef = ref<InstanceType<typeof ImageMidjourneyForm>>()
-const handleRegenerate = async (image: ImageVO) => {
+const handleRegenerate = async (image: AiImageRespVO) => {
   const item =
     models.value.find((item) => item.model.id === image.modelId) ||
     models.value.find(
@@ -212,8 +213,8 @@ const handleRegenerate = async (image: ImageVO) => {
 const loadModels = async () => {
   modelsError.value = false
   try {
-    const list: ModelVO[] = await ModelApi.getModelSimpleList(AiModelTypeEnum.IMAGE)
-    models.value = list.filter((model) => isImagePlatform(model.platform)).map(buildModelItem)
+    const list: AiModelRespVO[] = await getSimpleModelList(AiModelTypeEnum.IMAGE)
+    models.value = list.filter((model) => isImagePlatform(model.platform!)).map(buildModelItem)
     if (!models.value.some((item) => item.model.id === modelId.value)) {
       modelId.value = models.value.find((item) => !item.disabledReason)?.model.id
     }

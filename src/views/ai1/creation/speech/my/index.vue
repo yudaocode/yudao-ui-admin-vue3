@@ -65,14 +65,15 @@
 
 <script setup lang="ts">
 import { useIntervalFn } from '@vueuse/core'
-import { SpeechApi, SpeechVO } from '@/api/ai1/creation/speech'
-import { ModelApi } from '@/api/ai1/model'
+import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
+import { deleteSpeechMy, getSpeechMy, getSpeechMyPage } from '@/api/ai1/creation/speech'
+import { getSimpleModelList } from '@/api/ai1/model'
 import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import { buildSpeechModels, isSpeechRunning, SpeechModel } from '@/views/ai1/utils/speech'
-import SpeechCreatePanel from './components/SpeechCreatePanel.vue'
-import SpeechList from './components/SpeechList.vue'
-import SpeechPlayer from './components/SpeechPlayer.vue'
-import SpeechDetailDrawer from './components/SpeechDetailDrawer.vue'
+import SpeechCreatePanel from './modules/create-panel.vue'
+import SpeechList from './modules/list.vue'
+import SpeechPlayer from './modules/player.vue'
+import SpeechDetailDrawer from './modules/detail-drawer.vue'
 
 /** AI 语音：用户合成页 */
 defineOptions({ name: 'AiSpeech' })
@@ -95,7 +96,7 @@ const models = ref<SpeechModel[]>([]) // 已启用的语音模型：只保留支
 const getModels = async () => {
   modelLoading.value = true
   try {
-    models.value = buildSpeechModels(await ModelApi.getModelSimpleList(AiModelTypeEnum.VOICE))
+    models.value = buildSpeechModels(await getSimpleModelList(AiModelTypeEnum.VOICE))
   } finally {
     modelLoading.value = false
   }
@@ -104,7 +105,7 @@ const getModels = async () => {
 // ========== 我的语音 ==========
 
 const loading = ref(false) // 列表的加载中
-const list = ref<SpeechVO[]>([]) // 列表的数据
+const list = ref<AiSpeechRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -116,7 +117,7 @@ const hasRunning = computed(() => list.value.some((item) => isSpeechRunning(item
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SpeechApi.getSpeechMyPage(queryParams)
+    const data = await getSpeechMyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -132,27 +133,27 @@ const handleSubmitted = () => {
 
 // ========== 操作 ==========
 
-const handlePlay = (item: SpeechVO) => {
+const handlePlay = (item: AiSpeechRespVO) => {
   playerRef.value?.play(item)
 }
 
-const openDetail = (item: SpeechVO) => {
+const openDetail = (item: AiSpeechRespVO) => {
   detailRef.value?.open(item.id)
 }
 
 /** 再次生成：带入左侧面板 */
-const handleAgain = (item: SpeechVO) => {
+const handleAgain = (item: AiSpeechRespVO) => {
   createPanelRef.value?.fill(item)
 }
 
 /** 删除：当前页删空时，由分页组件回到上一页 */
-const handleDelete = async (item: SpeechVO) => {
+const handleDelete = async (item: AiSpeechRespVO) => {
   try {
     await message.delConfirm('确认删除该语音？删除后不可恢复。')
   } catch {
     return
   }
-  await SpeechApi.deleteSpeechMy(item.id)
+  await deleteSpeechMy(item.id)
   message.success(t('common.delSuccess'))
   if (playerState.value.id === item.id) {
     playerRef.value?.close()
@@ -172,7 +173,7 @@ const poll = async () => {
   polling = true
   try {
     for (const running of list.value.filter((item) => isSpeechRunning(item))) {
-      const speech = await SpeechApi.getSpeechMy(running.id).catch(() => undefined)
+      const speech = await getSpeechMy(running.id).catch(() => undefined)
       // 已翻页、刷新的，列表中找不到，不再更新
       const index = list.value.findIndex((item) => item.id === running.id)
       if (speech && index >= 0) {

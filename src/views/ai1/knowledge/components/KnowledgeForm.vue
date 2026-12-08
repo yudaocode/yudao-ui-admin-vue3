@@ -258,7 +258,8 @@
 
 <script setup lang="ts">
 import { getIntDictOptions, getStrDictOptions, DICT_TYPE } from '@/utils/dict'
-import { KnowledgeApi, KnowledgeVO } from '@/api/ai1/knowledge'
+import type { AiKnowledgeSaveReqVO } from '@/api/ai1/knowledge'
+import { createKnowledgeMy, getKnowledge, updateKnowledgeMy } from '@/api/ai1/knowledge'
 import { CommonStatusEnum } from '@/utils/constants'
 import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
 import { AiModelTypeEnum } from '../../utils/constants'
@@ -285,7 +286,7 @@ const formType = ref('') // 表单的类型：create - 新增；update - 修改�
 const activeTab = ref('basic') // 当前页签
 const formRef = ref() // 表单 Ref
 
-const createDefaultFormData = (): KnowledgeVO => ({
+const createDefaultFormData = (): Partial<AiKnowledgeSaveReqVO> => ({
   id: undefined,
   avatar: undefined,
   name: '',
@@ -299,7 +300,7 @@ const createDefaultFormData = (): KnowledgeVO => ({
   parseConfig: getDefaultParseConfig(),
   dedupConfig: getDefaultDedupConfig()
 })
-const formData = ref<KnowledgeVO>(createDefaultFormData())
+const formData = ref<Partial<AiKnowledgeSaveReqVO>>(createDefaultFormData())
 
 const needOcrModel = computed(
   () =>
@@ -351,7 +352,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await KnowledgeApi.getKnowledge(id)
+      formData.value = await getKnowledge(id)
     } finally {
       formLoading.value = false
     }
@@ -377,12 +378,12 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value
+    const data = formData.value as AiKnowledgeSaveReqVO
     if (formType.value === 'create') {
-      await KnowledgeApi.createKnowledgeMy(data)
+      await createKnowledgeMy(data)
       message.success(t('common.createSuccess'))
     } else {
-      await KnowledgeApi.updateKnowledgeMy(data)
+      await updateKnowledgeMy(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

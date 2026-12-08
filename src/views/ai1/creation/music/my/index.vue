@@ -59,14 +59,13 @@
 </template>
 
 <script setup lang="ts">
-import { MusicApi, MusicVO } from '@/api/ai1/creation/music'
+import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+import { concatMusic, deleteMusicMy, getMusicMyPage } from '@/api/ai1/creation/music'
 import { isAiMusicRunning } from '@/views/ai1/utils/constants'
 import { getMusicTitle } from '@/views/ai1/utils/format'
-import MusicCreatePanel from './components/MusicCreatePanel.vue'
-import MusicList from './components/MusicList.vue'
-import MusicPlayer from './components/MusicPlayer.vue'
-import MusicDetailDrawer from './components/MusicDetailDrawer.vue'
-import MusicEditDialog from './components/MusicEditDialog.vue'
+import MusicCreatePanel from './modules/create-panel.vue'
+import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components'
+import MusicEditDialog from './modules/edit-form.vue'
 
 /** AI 音乐：用户创作页 */
 defineOptions({ name: 'AiMusic' })
@@ -87,7 +86,7 @@ const playerState = ref<{ id?: number; playing: boolean }>({ playing: false }) /
 // ========== 我的作品 ==========
 
 const myLoading = ref(false)
-const myList = ref<MusicVO[]>([])
+const myList = ref<AiMusicRespVO[]>([])
 const myTotal = ref(0)
 const myQuery = reactive({ pageNo: 1, pageSize: 10 })
 const hasRunning = computed(() => myList.value.some((item) => isAiMusicRunning(item.status)))
@@ -98,7 +97,7 @@ const getMyList = async (silent = false) => {
     myLoading.value = true
   }
   try {
-    const data = await MusicApi.getMusicMyPage(myQuery)
+    const data = await getMusicMyPage(myQuery)
     myList.value = data.list
     myTotal.value = data.total
   } finally {
@@ -115,7 +114,7 @@ const handleSubmitted = () => {
 // ========== 作品操作 ==========
 
 /** 播放：播放列表为当前列表中已完成的作品 */
-const handlePlay = (item: MusicVO) => {
+const handlePlay = (item: AiMusicRespVO) => {
   playerRef.value?.play(
     item,
     myList.value.filter((music) => music.status === item.status)
@@ -123,17 +122,17 @@ const handlePlay = (item: MusicVO) => {
 }
 
 /** 详情 */
-const openDetail = (item: MusicVO) => {
+const openDetail = (item: AiMusicRespVO) => {
   detailRef.value?.open(item.id)
 }
 
 /** 续写：带入左侧面板 */
-const handleExtend = (item: MusicVO) => {
+const handleExtend = (item: AiMusicRespVO) => {
   createPanelRef.value?.setExtendSource(item)
 }
 
 /** 合并为完整歌曲 */
-const handleConcat = async (item: MusicVO) => {
+const handleConcat = async (item: AiMusicRespVO) => {
   try {
     await message.confirm(
       `确认将续写作品《${getMusicTitle(item.title)}》与原曲合并为完整歌曲？` +
@@ -142,25 +141,25 @@ const handleConcat = async (item: MusicVO) => {
   } catch {
     return
   }
-  await MusicApi.concatMusic(item.id)
+  await concatMusic(item.id)
   message.success('合并任务已提交')
   handleSubmitted()
 }
 
 /** 编辑名称与封面 */
-const openEdit = (item: MusicVO) => {
+const openEdit = (item: AiMusicRespVO) => {
   editRef.value?.open(item)
 }
 
 /** 删除 */
-const handleDelete = async (item: MusicVO) => {
+const handleDelete = async (item: AiMusicRespVO) => {
   try {
     const title = getMusicTitle(item.title)
     await message.delConfirm(`确认删除作品《${title}》？删除后不可恢复。`)
   } catch {
     return
   }
-  await MusicApi.deleteMusicMy(item.id)
+  await deleteMusicMy(item.id)
   message.success(t('common.delSuccess'))
   if (playerState.value.id === item.id) {
     playerRef.value?.close()

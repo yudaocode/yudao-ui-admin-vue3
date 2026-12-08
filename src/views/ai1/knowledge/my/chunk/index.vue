@@ -106,9 +106,14 @@
 
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { KnowledgeChunkApi, KnowledgeChunkVO } from '@/api/ai1/knowledge/chunk'
-import { KnowledgeDocumentApi } from '@/api/ai1/knowledge/document'
-import KnowledgeChunkForm from './KnowledgeChunkForm.vue'
+import type { AiKnowledgeChunkRespVO } from '@/api/ai1/knowledge/chunk'
+import {
+  deleteKnowledgeChunk,
+  getKnowledgeChunkPage,
+  updateKnowledgeChunkStatus
+} from '@/api/ai1/knowledge/chunk'
+import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
+import KnowledgeChunkForm from './modules/form.vue'
 import { CommonStatusEnum } from '@/utils/constants'
 import { KnowledgeChunkSourceEnum } from '../../constants'
 
@@ -121,7 +126,7 @@ const route = useRoute() // 路由
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<KnowledgeChunkVO[]>([]) // 列表的数据
+const list = ref<AiKnowledgeChunkRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const documentName = ref('') // 所属文档名称
 const knowledgeId = ref<number>() // 所属知识库编号，用于返回
@@ -139,7 +144,11 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await KnowledgeChunkApi.getKnowledgeChunkPage(queryParams)
+    // 文档编号在初始化时从路由读取，缺失时不会查询列表
+    const data = await getKnowledgeChunkPage({
+      ...queryParams,
+      documentId: queryParams.documentId!
+    })
     list.value = data.list
     total.value = data.total
   } finally {
@@ -169,18 +178,18 @@ const openForm = (type: string, id?: number) => {
 const handleDelete = async (id: number) => {
   try {
     await message.delConfirm()
-    await KnowledgeChunkApi.deleteKnowledgeChunk(id)
+    await deleteKnowledgeChunk(id)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}
 }
 
 /** 修改状态操作 */
-const handleStatusChange = async (row: KnowledgeChunkVO) => {
+const handleStatusChange = async (row: AiKnowledgeChunkRespVO) => {
   try {
     const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
     await message.confirm('确认要"' + text + '"该分段吗?停用的分段不参与召回。')
-    await KnowledgeChunkApi.updateKnowledgeChunkStatus({ id: row.id, status: row.status })
+    await updateKnowledgeChunkStatus({ id: row.id as number, status: row.status as number })
     message.success(t('common.updateSuccess'))
     await getList()
   } catch {
@@ -208,7 +217,7 @@ onMounted(async () => {
   queryParams.id = route.query.chunkId ? Number(route.query.chunkId) : undefined
   // 获得所属文档：用于展示文档名称、返回文档列表
   try {
-    const document = await KnowledgeDocumentApi.getKnowledgeDocument(queryParams.documentId)
+    const document = await getKnowledgeDocument(queryParams.documentId)
     documentName.value = document.name
     knowledgeId.value = document.knowledgeId
   } catch {}

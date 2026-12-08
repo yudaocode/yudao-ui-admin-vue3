@@ -87,7 +87,8 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
-import { VideoApi, VideoVO } from '@/api/ai1/creation/video'
+import type { AiVideoRespVO } from '@/api/ai1/creation/video'
+import { getVideo, getVideoDetail } from '@/api/ai1/creation/video'
 import { AiVideoStatusEnum } from '@/views/ai1/utils/constants'
 import { VIDEO_MODE_LABELS, VIDEO_ROLE_LABELS } from '@/views/ai1/utils/video'
 import { formatVideoOptions } from '@/views/ai1/utils/format'
@@ -95,11 +96,11 @@ import { formatVideoOptions } from '@/views/ai1/utils/format'
 /** AI 视频：作品详情 */
 defineOptions({ name: 'AiVideoDetailDialog' })
 
-const emit = defineEmits<{ same: [item: VideoVO] }>()
+const emit = defineEmits<{ same: [item: AiVideoRespVO] }>()
 
 const dialogVisible = ref(false)
 const loading = ref(false)
-const detail = ref<VideoVO | null>()
+const detail = ref<AiVideoRespVO | null>()
 const scope = ref('mine') // 详情的来源：mine - 创作页（我的、公开作品）；admin - 视频生成管理
 const title = computed(() => (scope.value === 'admin' ? '视频详情' : '作品详情'))
 
@@ -110,8 +111,7 @@ const open = async (id: number, detailScope = 'mine') => {
   detail.value = undefined
   loading.value = true
   try {
-    detail.value =
-      detailScope === 'admin' ? await VideoApi.getVideo(id) : await VideoApi.getVideoDetail(id)
+    detail.value = detailScope === 'admin' ? await getVideo(id) : await getVideoDetail(id)
   } finally {
     loading.value = false
   }

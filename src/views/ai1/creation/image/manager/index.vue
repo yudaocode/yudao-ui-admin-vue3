@@ -203,7 +203,8 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE, getStrDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { ImageApi, ImageVO } from '@/api/ai1/creation/image'
+import type { AiImageRespVO } from '@/api/ai1/creation/image'
+import { getImagePage, updateImage } from '@/api/ai1/creation/image'
 import * as UserApi from '@/api/system/user'
 import { AiImageStatusEnum } from '@/views/ai1/utils/constants'
 
@@ -213,7 +214,7 @@ defineOptions({ name: 'AiImageManager' })
 const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ImageVO[]>([]) // 列表的数据
+const list = ref<AiImageRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -233,7 +234,7 @@ const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ImageApi.getImagePage(queryParams)
+    const data = await getImagePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -254,11 +255,11 @@ const resetQuery = () => {
 }
 
 /** 公开 / 不公开 */
-const handlePublicStatus = async (row: ImageVO) => {
+const handlePublicStatus = async (row: AiImageRespVO) => {
   const publicStatus = !row.publicStatus
   try {
     await message.confirm(`确认要将该图片设为【${publicStatus ? '公开' : '不公开'}】吗？`)
-    await ImageApi.updateImage({ id: row.id, publicStatus })
+    await updateImage({ id: row.id, publicStatus })
     message.success('操作成功')
     await getList()
   } catch {}

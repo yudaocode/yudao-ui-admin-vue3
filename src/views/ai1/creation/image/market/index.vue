@@ -27,15 +27,15 @@
 </template>
 
 <script setup lang="ts">
-import { ImageApi, ImageVO } from '@/api/ai1/creation/image'
-import ImageCard from '../my/components/ImageCard.vue'
-import ImageDetail from '../my/components/ImageDetail.vue'
+import type { AiImageRespVO } from '@/api/ai1/creation/image'
+import { getImageMarketPage } from '@/api/ai1/creation/image'
+import { ImageCard, ImageDetail } from '../components'
 
 /** AI 绘图：图片市场，展示管理员公开的作品 */
 defineOptions({ name: 'AiImageMarket' })
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ImageVO[]>([]) // 列表的数据
+const list = ref<AiImageRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({ pageNo: 1, pageSize: 10 })
 
@@ -43,7 +43,7 @@ const queryParams = reactive({ pageNo: 1, pageSize: 10 })
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ImageApi.getImageMarketPage(queryParams)
+    const data = await getImageMarketPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -53,7 +53,7 @@ const getList = async () => {
 
 /** 详情 */
 const detailRef = ref<InstanceType<typeof ImageDetail>>()
-const handleDetail = (image: ImageVO) => {
+const handleDetail = (image: AiImageRespVO) => {
   detailRef.value?.open(image.id, 'public')
 }
 

@@ -171,9 +171,10 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { PptApi, PptVO } from '@/api/ai1/creation/ppt'
+import type { AiPptRespVO } from '@/api/ai1/creation/ppt'
+import { deletePptMy, exportPptMy, getPptMyPage, resumePptMy } from '@/api/ai1/creation/ppt'
 import { AiPptExportFormatEnum, AiPptStatusEnum } from '@/views/ai1/utils/constants'
-import PptCreatePanel from './components/PptCreatePanel.vue'
+import PptCreatePanel from './modules/create-panel.vue'
 import PptPreview from '../components/PptPreview.vue'
 import PptOutlineForm from '../components/PptOutlineForm.vue'
 
@@ -186,7 +187,7 @@ const { t } = useI18n() // 国际化
 const POLL_INTERVAL = 3000 // 有生成中任务时的刷新间隔
 
 const loading = ref(false) // 列表的加载中
-const list = ref<PptVO[]>([]) // 列表的数据
+const list = ref<AiPptRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总数
 const queryParams = reactive({ pageNo: 1, pageSize: 10 })
 /** 是否有生成中的任务：有则轮询刷新 */
@@ -200,7 +201,7 @@ const getList = async (silent = false) => {
     loading.value = true
   }
   try {
-    const data = await PptApi.getPptMyPage(queryParams)
+    const data = await getPptMyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -209,7 +210,7 @@ const getList = async (silent = false) => {
 }
 
 /** 生成中的进度文案：分镜阶段没有页数；每页都有图时为单页重绘 */
-const getProgressText = (item: PptVO) => {
+const getProgressText = (item: AiPptRespVO) => {
   if (!item.slideCount) {
     return '正在生成分镜…'
   }
@@ -227,22 +228,22 @@ const handleSubmitted = () => {
 
 /** 预览 */
 const previewRef = ref()
-const openPreview = (item: PptVO) => {
+const openPreview = (item: AiPptRespVO) => {
   previewRef.value.open(item.id)
 }
 
 /** 查看大纲 */
 const outlineRef = ref()
-const openOutline = (item: PptVO) => {
+const openOutline = (item: AiPptRespVO) => {
   outlineRef.value.open(item.id)
 }
 
 /** 继续生成 */
 const resumingId = ref<number>() // 继续生成中的 PPT 编号
-const handleResume = async (item: PptVO) => {
+const handleResume = async (item: AiPptRespVO) => {
   resumingId.value = item.id
   try {
-    await PptApi.resumePptMy(item.id)
+    await resumePptMy(item.id)
     message.success('已继续生成')
     await getList(true)
   } finally {
@@ -252,10 +253,10 @@ const handleResume = async (item: PptVO) => {
 
 /** 导出：文件名取标题 */
 const exportingId = ref<number>() // 导出中的 PPT 编号
-const handleExport = async (item: PptVO, format: AiPptExportFormatEnum) => {
+const handleExport = async (item: AiPptRespVO, format: AiPptExportFormatEnum) => {
   exportingId.value = item.id
   try {
-    const data = await PptApi.exportPptMy(item.id, format)
+    const data = await exportPptMy(item.id, format)
     download[format](data, `${item.title}.${format}`)
   } finally {
     exportingId.value = undefined
@@ -263,13 +264,13 @@ const handleExport = async (item: PptVO, format: AiPptExportFormatEnum) => {
 }
 
 /** 删除 */
-const handleDelete = async (item: PptVO) => {
+const handleDelete = async (item: AiPptRespVO) => {
   try {
     await message.delConfirm('确定删除该 PPT 吗？图片文件不随任务删除。')
   } catch {
     return
   }
-  await PptApi.deletePptMy(item.id)
+  await deletePptMy(item.id)
   message.success(t('common.delSuccess'))
   await getList()
 }

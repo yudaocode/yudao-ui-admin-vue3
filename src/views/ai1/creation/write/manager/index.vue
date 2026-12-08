@@ -168,12 +168,8 @@
 <script setup lang="ts">
 import { DICT_TYPE, getDictLabel, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import {
-  WriteApi,
-  AiWritePageReqVO,
-  AiWriteRespVo,
-  AiWriteSceneParams
-} from '@/api/ai1/creation/write'
+import type { AiWritePageReqVO, AiWriteRespVO, AiWriteSceneParams } from '@/api/ai1/creation/write'
+import { deleteWrite, getWritePage } from '@/api/ai1/creation/write'
 import * as UserApi from '@/api/system/user'
 import { formatTokenCount } from '@/views/ai1/utils/format'
 
@@ -184,7 +180,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<AiWriteRespVo[]>([]) // 列表的数据
+const list = ref<AiWriteRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive<AiWritePageReqVO>({
   pageNo: 1,
@@ -201,7 +197,7 @@ const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 const getList = async () => {
   loading.value = true
   try {
-    const data = await WriteApi.getWritePage(queryParams)
+    const data = await getWritePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -251,7 +247,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await WriteApi.deleteWrite(id)
+    await deleteWrite(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

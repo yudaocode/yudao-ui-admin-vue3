@@ -131,12 +131,13 @@ import { parseId } from '@/utils/id'
 
 import { dateFormatter } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
-import { SessionApi, Session } from '@/api/ai1/session'
-import { SandboxConfig } from '@/api/ai1/sandbox'
+import type { AiSessionRespVO } from '@/api/ai1/session'
+import { getSessionPage } from '@/api/ai1/session'
+import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
 import AgentSelect from '@/views/ai1/agent/components/AgentSelect.vue'
 import SandboxConfigSelect from '@/views/ai1/sandbox/components/SandboxConfigSelect.vue'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
-import SessionDetail from './SessionDetail.vue'
+import SessionDetail from './modules/detail.vue'
 
 /** AI 会话管理 */
 defineOptions({ name: 'AiSessionManager' })
@@ -144,7 +145,7 @@ defineOptions({ name: 'AiSessionManager' })
 const route = useRoute() // 路由
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Session[]>([]) // 列表的数据
+const list = ref<AiSessionRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -161,14 +162,14 @@ const sandboxConfigSelectRef = ref() // 沙箱配置筛选：含已停用
 
 /** 沙箱配置名称：已删除或无权查看时显示编号 */
 const getSandboxConfigName = (id: number) =>
-  sandboxConfigSelectRef.value?.list.find((item: SandboxConfig) => item.id === id)?.name ||
+  sandboxConfigSelectRef.value?.list.find((item: AiSandboxConfigRespVO) => item.id === id)?.name ||
   `配置#${id}`
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SessionApi.getSessionPage(queryParams)
+    const data = await getSessionPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -207,7 +208,7 @@ watch(
 
 /** 查看会话明细 */
 const detailRef = ref()
-const openDetail = (row: Session) => {
+const openDetail = (row: AiSessionRespVO) => {
   detailRef.value.open(row)
 }
 

@@ -228,7 +228,13 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import { SandboxApi, SandboxConfig, SandboxConfigTest } from '@/api/ai1/sandbox'
+import type { AiSandboxConfigSaveReqVO, AiSandboxConfigTestRespVO } from '@/api/ai1/sandbox'
+import {
+  createSandboxConfig,
+  getSandboxConfig,
+  testSandboxConfig,
+  updateSandboxConfig
+} from '@/api/ai1/sandbox'
 import { AiSandboxBackendTypeEnum } from '@/views/ai1/utils/constants'
 import * as UserApi from '@/api/system/user'
 
@@ -242,12 +248,12 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const createFormData = (): SandboxConfig => ({
+const createFormData = (): AiSandboxConfigSaveReqVO => ({
   id: undefined,
   name: '',
   backendType: AiSandboxBackendTypeEnum.DOCKER,
   image: undefined,
-  workspaceRoot: undefined,
+  workspaceRoot: '',
   idleTimeoutSeconds: 1200,
   reuseEnabled: false,
   backendConfig: {
@@ -259,7 +265,7 @@ const createFormData = (): SandboxConfig => ({
   userIds: [],
   status: CommonStatusEnum.DISABLE // 新增默认关闭：选择可用用户、测试通过后再开启
 })
-const formData = ref<SandboxConfig>(createFormData())
+const formData = ref<AiSandboxConfigSaveReqVO>(createFormData())
 const isDocker = computed(() => formData.value.backendType === AiSandboxBackendTypeEnum.DOCKER)
 const formRules = reactive({
   name: [{ required: true, message: '配置名称不能为空', trigger: 'blur' }],
@@ -295,9 +301,9 @@ const formRules = reactive({
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 const formRef = ref() // 表单 Ref
-const userList = ref<UserApi.UserVO[]>([]) // 可选用户：本租户
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 可选用户：本租户
 const testLoading = ref(false) // 测试中
-const testResult = ref<SandboxConfigTest>() // 测试结果
+const testResult = ref<AiSandboxConfigTestRespVO>() // 测试结果
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -310,9 +316,10 @@ const open = async (type: string, id?: number) => {
     userList.value = await UserApi.getSimpleUserList()
     // 修改时，设置数据
     if (id) {
-      const data = await SandboxApi.getSandboxConfig(id)
+      const data = await getSandboxConfig(id)
       formData.value = {
         ...data,
+        workspaceRoot: data.workspaceRoot!,
         backendConfig: { ...createFormData().backendConfig, ...data.backendConfig },
         userIds: data.userIds ?? []
       }
@@ -333,7 +340,7 @@ const handleTest = async () => {
   testLoading.value = true
   testResult.value = undefined
   try {
-    testResult.value = await SandboxApi.testSandboxConfig({ ...formData.value })
+    testResult.value = await testSandboxConfig({ ...formData.value })
   } finally {
     testLoading.value = false
   }
@@ -349,10 +356,10 @@ const submitForm = async () => {
   try {
     const data = { ...formData.value }
     if (formType.value === 'create') {
-      await SandboxApi.createSandboxConfig(data)
+      await createSandboxConfig(data)
       message.success(t('common.createSuccess'))
     } else {
-      await SandboxApi.updateSandboxConfig(data)
+      await updateSandboxConfig(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

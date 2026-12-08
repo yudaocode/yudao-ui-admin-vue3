@@ -105,11 +105,12 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import { MemoryApi, Memory } from '@/api/ai1/memory'
+import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
+import { deleteMemory, deleteMemoryList, getMemoryPage } from '@/api/ai1/memory'
 import AgentSelect from '@/views/ai1/agent/components/AgentSelect.vue'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
-import MemoryDetail from './MemoryDetail.vue'
-import MemoryForm from './MemoryForm.vue'
+import MemoryDetail from './modules/detail.vue'
+import MemoryForm from './modules/form.vue'
 
 /** AI 长期记忆 */
 defineOptions({ name: 'AiMemory' })
@@ -118,7 +119,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Memory[]>([]) // 列表的数据
+const list = ref<AiAgentMemoryRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -132,7 +133,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MemoryApi.getMemoryPage(queryParams)
+    const data = await getMemoryPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -154,7 +155,7 @@ const resetQuery = () => {
 
 /** 查看详情 */
 const detailRef = ref()
-const openDetail = (row: Memory) => {
+const openDetail = (row: AiAgentMemoryRespVO) => {
   detailRef.value.open(row)
 }
 
@@ -170,7 +171,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm('删除后将根据历史对话重新生成该记忆，是否确认删除？')
     // 发起删除
-    await MemoryApi.deleteMemory(id)
+    await deleteMemory(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -179,7 +180,7 @@ const handleDelete = async (id: number) => {
 
 /** 批量删除按钮操作 */
 const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: Memory[]) => {
+const handleRowCheckboxChange = (rows: AiAgentMemoryRespVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
@@ -188,7 +189,7 @@ const handleDeleteBatch = async () => {
     // 删除的二次确认
     await message.delConfirm('删除后将根据历史对话重新生成所选记忆，是否确认删除？')
     // 发起批量删除
-    await MemoryApi.deleteMemoryList(checkedIds.value)
+    await deleteMemoryList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表

@@ -170,7 +170,8 @@
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { PptApi, PptVO } from '@/api/ai1/creation/ppt'
+import type { AiPptRespVO } from '@/api/ai1/creation/ppt'
+import { deletePpt, exportPpt, getPptPage } from '@/api/ai1/creation/ppt'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import { AiPptExportFormatEnum, AiPptStatusEnum } from '@/views/ai1/utils/constants'
 import PptPreview from '../components/PptPreview.vue'
@@ -183,7 +184,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<PptVO[]>([]) // 列表的数据
+const list = ref<AiPptRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -199,7 +200,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await PptApi.getPptPage(queryParams)
+    const data = await getPptPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -233,10 +234,10 @@ const openOutline = (id: number) => {
 
 /** 导出：文件名取标题 */
 const exportingId = ref<number>() // 导出中的 PPT 编号
-const handleExport = async (row: PptVO, format: AiPptExportFormatEnum) => {
+const handleExport = async (row: AiPptRespVO, format: AiPptExportFormatEnum) => {
   exportingId.value = row.id
   try {
-    const data = await PptApi.exportPpt(row.id, format)
+    const data = await exportPpt(row.id, format)
     download[format](data, `${row.title}.${format}`)
   } finally {
     exportingId.value = undefined
@@ -249,7 +250,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm('确定删除该 PPT 吗？只删除记录，图片文件不随之删除。')
     // 发起删除
-    await PptApi.deletePpt(id)
+    await deletePpt(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

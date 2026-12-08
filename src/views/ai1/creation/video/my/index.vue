@@ -69,12 +69,12 @@
 
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { VideoApi, VideoVO } from '@/api/ai1/creation/video'
+import type { AiVideoRespVO } from '@/api/ai1/creation/video'
+import { deleteVideoMy, getVideoDetail, getVideoMyPage } from '@/api/ai1/creation/video'
 import { setPendingSameId, takePendingSameId } from '../same'
 import { isAiVideoRunning } from '@/views/ai1/utils/constants'
-import VideoCreatePanel from './components/VideoCreatePanel.vue'
-import VideoList from './components/VideoList.vue'
-import VideoDetailDialog from '../components/VideoDetailDialog.vue'
+import VideoCreatePanel from './modules/create-panel.vue'
+import { VideoDetailDialog, VideoList } from '../components'
 
 /** AI 视频：用户创作页 */
 defineOptions({ name: 'AiVideo' })
@@ -92,7 +92,7 @@ const detailRef = ref()
 // ========== 我的作品 ==========
 
 const myLoading = ref(false)
-const myList = ref<VideoVO[]>([])
+const myList = ref<AiVideoRespVO[]>([])
 const myTotal = ref(0)
 const myQuery = reactive({ pageNo: 1, pageSize: 10, type: undefined as number | undefined })
 const hasRunning = computed(() => myList.value.some((item) => isAiVideoRunning(item.status)))
@@ -103,7 +103,7 @@ const getMyList = async (silent = false) => {
     myLoading.value = true
   }
   try {
-    const data = await VideoApi.getVideoMyPage(myQuery)
+    const data = await getVideoMyPage(myQuery)
     myList.value = data.list
     myTotal.value = data.total
   } finally {
@@ -125,12 +125,12 @@ const handleSearch = () => {
 
 // ========== 作品操作 ==========
 
-const openDetail = (item: VideoVO) => {
+const openDetail = (item: AiVideoRespVO) => {
   detailRef.value?.open(item.id)
 }
 
 /** 做同款：带回左侧表单 */
-const handleSame = async (item: VideoVO) => {
+const handleSame = async (item: AiVideoRespVO) => {
   await createPanelRef.value?.applySame(item)
   message.success('已带入创作参数')
 }
@@ -152,16 +152,16 @@ const applyPendingSame = async () => {
   if (!sameId) {
     return
   }
-  await handleSame(await VideoApi.getVideoDetail(sameId))
+  await handleSame(await getVideoDetail(sameId))
 }
 
-const handleDelete = async (item: VideoVO) => {
+const handleDelete = async (item: AiVideoRespVO) => {
   try {
     await message.delConfirm('确认删除该作品？删除后不可恢复。')
   } catch {
     return
   }
-  await VideoApi.deleteVideoMy(item.id)
+  await deleteVideoMy(item.id)
   message.success(t('common.delSuccess'))
   await getMyList()
 }

@@ -98,20 +98,21 @@
   </ContentWrap>
 
   <!-- 详情 -->
-  <PublicDetail ref="detailRef" />
+  <DramaProjectPublicDetail ref="detailRef" />
 </template>
 
 <script setup lang="ts">
-import { DramaProjectApi, DramaPublicVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaPublicRespVO } from '@/api/ai1/creation/drama/project'
+import { getDramaProjectMarketPage } from '@/api/ai1/creation/drama/project'
 import { DRAMA_ASPECT_RATIOS, DRAMA_DURATION_TYPES } from '@/views/ai1/utils/drama'
 import { formatDramaDuration } from '@/views/ai1/utils/format'
-import PublicDetail from '../project/components/PublicDetail.vue'
+import { DramaProjectPublicDetail } from '../project/components'
 
 /** AI 短剧：短剧市场，展示管理员公开的成片 */
 defineOptions({ name: 'AiDramaMarket' })
 
 const loading = ref(true) // 列表的加载中
-const list = ref<DramaPublicVO[]>([]) // 列表的数据
+const list = ref<AiDramaPublicRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -127,7 +128,7 @@ const detailRef = ref() // 详情弹窗
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DramaProjectApi.getProjectMarketPage(queryParams)
+    const data = await getDramaProjectMarketPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

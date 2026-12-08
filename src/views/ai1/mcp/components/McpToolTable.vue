@@ -23,14 +23,14 @@
 </template>
 
 <script setup lang="ts">
-import { McpTool } from '@/api/ai1/mcp'
+import type { AiMcpTool } from '@/api/ai1/mcp'
 
 /** MCP 工具列表：只读展示接口返回的工具，市场与预览共用 */
 defineOptions({ name: 'AiMcpToolTable' })
 
 withDefaults(
   defineProps<{
-    tools?: McpTool[] // 工具列表
+    tools?: AiMcpTool[] // 工具列表
     allowedTools?: string[] // 允许使用的工具名
     showAllowed?: boolean // 是否展示“允许使用”列
     emptyText?: string // 无数据时的提示

@@ -62,10 +62,9 @@
 </template>
 
 <script setup lang="ts">
-import { MusicApi, MusicVO } from '@/api/ai1/creation/music'
-import MusicList from '../my/components/MusicList.vue'
-import MusicPlayer from '../my/components/MusicPlayer.vue'
-import MusicDetailDrawer from '../my/components/MusicDetailDrawer.vue'
+import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+import { getMusicMarketPage } from '@/api/ai1/creation/music'
+import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components'
 
 /** AI 音乐：音乐市场，展示管理员公开的作品 */
 defineOptions({ name: 'AiMusicMarket' })
@@ -76,7 +75,7 @@ const detailRef = ref()
 const playerState = ref<{ id?: number; playing: boolean }>({ playing: false }) // 播放器状态
 
 const loading = ref(false) // 列表的加载中
-const list = ref<MusicVO[]>([]) // 列表的数据
+const list = ref<AiMusicRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({ pageNo: 1, pageSize: 10, title: undefined as string | undefined })
 const queryFormRef = ref() // 搜索的表单
@@ -85,7 +84,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MusicApi.getMusicMarketPage(queryParams)
+    const data = await getMusicMarketPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -106,7 +105,7 @@ const resetQuery = () => {
 }
 
 /** 播放：播放列表为当前页中已完成的作品 */
-const handlePlay = (item: MusicVO) => {
+const handlePlay = (item: AiMusicRespVO) => {
   playerRef.value?.play(
     item,
     list.value.filter((music) => music.status === item.status)
@@ -114,7 +113,7 @@ const handlePlay = (item: MusicVO) => {
 }
 
 /** 详情 */
-const openDetail = (item: MusicVO) => {
+const openDetail = (item: AiMusicRespVO) => {
   detailRef.value?.open(item.id)
 }
 

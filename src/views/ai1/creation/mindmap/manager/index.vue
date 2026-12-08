@@ -106,7 +106,7 @@
 
   <!-- 思维导图的预览 -->
   <el-drawer v-model="previewVisible" :with-header="false" size="800px">
-    <Right
+    <MindMapRight
       v-if="previewVisible2"
       :content="previewContent"
       :input-tokens="previewRow?.inputTokens"
@@ -119,9 +119,10 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import { AiMindMapApi, MindMapVO } from '@/api/ai1/creation/mindmap'
+import type { AiMindMapRespVO } from '@/api/ai1/creation/mindmap'
+import { deleteMindMap, getMindMapPage } from '@/api/ai1/creation/mindmap'
 import * as UserApi from '@/api/system/user'
-import Right from '@/views/ai1/creation/mindmap/my/components/Right.vue'
+import { MindMapRight } from '../components'
 import { formatTokenCount } from '@/views/ai1/utils/format'
 
 /** AI 思维导图 列表 */
@@ -131,7 +132,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<MindMapVO[]>([]) // 列表的数据
+const list = ref<AiMindMapRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -147,7 +148,7 @@ const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 const getList = async () => {
   loading.value = true
   try {
-    const data = await AiMindMapApi.getMindMapPage(queryParams)
+    const data = await getMindMapPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -173,7 +174,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await AiMindMapApi.deleteMindMap(id)
+    await deleteMindMap(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -183,9 +184,9 @@ const handleDelete = async (id: number) => {
 /** 预览操作按钮 */
 const previewVisible = ref(false) // drawer 的显示隐藏
 const previewVisible2 = ref(false) // right 的显示隐藏
-const previewContent = ref('')
-const previewRow = ref<MindMapVO>() // 预览的记录，用于展示 Token 业务快照
-const openPreview = async (row: MindMapVO) => {
+const previewContent = ref<string | undefined>('') // 预览的导图内容；生成中、失败的记录为空
+const previewRow = ref<AiMindMapRespVO>() // 预览的记录，用于展示 Token 业务快照
+const openPreview = async (row: AiMindMapRespVO) => {
   previewRow.value = row
   previewVisible2.value = false
   previewVisible.value = true

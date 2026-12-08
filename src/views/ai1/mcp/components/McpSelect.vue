@@ -11,7 +11,8 @@
   </el-select>
 </template>
 <script lang="ts" setup>
-import { McpApi, Mcp } from '@/api/ai1/mcp'
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
+import { getSimpleMcpList } from '@/api/ai1/mcp'
 
 /** AI MCP 选择器：当前用户可用的（本人的，或已公开且启用的） */
 defineOptions({ name: 'AiMcpSelect', inheritAttrs: false })
@@ -29,7 +30,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
 }>()
 
-const list = ref<Pick<Mcp, 'id' | 'name'>[]>([]) // MCP 列表
+const list = ref<Pick<AiMcpRespVO, 'id' | 'name'>[]>([]) // MCP 列表
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -37,6 +38,6 @@ const selectValue = computed({
 
 /** 初始化 */
 onMounted(async () => {
-  list.value = await McpApi.getMcpSimpleList()
+  list.value = await getSimpleMcpList()
 })
 </script>

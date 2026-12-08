@@ -65,14 +65,15 @@
 </template>
 
 <script setup lang="ts">
-import { SkillApi, SkillVO } from '@/api/ai1/skill'
+import type { AiSkillRespVO } from '@/api/ai1/skill'
+import { getSkillMarketPage } from '@/api/ai1/skill'
 import MarketCard from '@/views/ai1/components/MarketCard.vue'
 
 /** AI 技能市场 */
 defineOptions({ name: 'AiSkillMarket' })
 
 const loading = ref(true) // 列表的加载中
-const list = ref<SkillVO[]>([]) // 列表的数据
+const list = ref<AiSkillRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -85,7 +86,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SkillApi.getSkillMarketPage(queryParams)
+    const data = await getSkillMarketPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -107,7 +108,7 @@ const resetQuery = () => {
 
 /** 只读查看技能文件 */
 const { push } = useRouter() // 路由
-const handleView = (item: SkillVO) => {
+const handleView = (item: AiSkillRespVO) => {
   push({
     name: 'AiSkillFile',
     params: { skillId: item.id },

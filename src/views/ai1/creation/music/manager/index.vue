@@ -224,7 +224,8 @@
 <script setup lang="ts">
 import { getIntDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { MusicApi, MusicVO } from '@/api/ai1/creation/music'
+import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+import { getMusicPage, updateMusic } from '@/api/ai1/creation/music'
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import { AiMusicStatusEnum, isAiMusicRunning } from '@/views/ai1/utils/constants'
 import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
@@ -236,7 +237,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<MusicVO[]>([]) // 列表的数据
+const list = ref<AiMusicRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -255,7 +256,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MusicApi.getMusicPage(queryParams)
+    const data = await getMusicPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -276,11 +277,11 @@ const resetQuery = () => {
 }
 
 /** 公开 / 不公开 */
-const handlePublicStatus = async (row: MusicVO) => {
+const handlePublicStatus = async (row: AiMusicRespVO) => {
   const publicStatus = !row.publicStatus
   try {
     await message.confirm(`确认要将该音乐设为【${publicStatus ? '公开' : '不公开'}】吗？`)
-    await MusicApi.updateMusic({ id: row.id, publicStatus })
+    await updateMusic({ id: row.id, publicStatus })
     message.success(t('common.updateSuccess'))
     await getList()
   } catch {}
@@ -289,8 +290,8 @@ const handlePublicStatus = async (row: MusicVO) => {
 /** 试听 */
 const audioRef = ref<HTMLAudioElement>()
 const playingId = ref<number>() // 正在播放的音乐编号
-const canPlay = (row: MusicVO) => row.status === AiMusicStatusEnum.SUCCESS && !!row.audioUrl
-const handlePlay = (row: MusicVO) => {
+const canPlay = (row: AiMusicRespVO) => row.status === AiMusicStatusEnum.SUCCESS && !!row.audioUrl
+const handlePlay = (row: AiMusicRespVO) => {
   const audio = audioRef.value
   if (!audio || !canPlay(row)) {
     return

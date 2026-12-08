@@ -145,7 +145,8 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { KnowledgeApi, KnowledgeVO } from '@/api/ai1/knowledge'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+import { deleteKnowledgeMy, getKnowledgeMyPage, rebuildKnowledgeIndex } from '@/api/ai1/knowledge'
 import KnowledgeForm from '../components/KnowledgeForm.vue'
 import { KnowledgeRetrievalModeEnum, KnowledgeSearchIndexStatusEnum } from '../constants'
 
@@ -157,7 +158,7 @@ const { t } = useI18n() // 国际化
 const router = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
-const list = ref<KnowledgeVO[]>([]) // 列表的数据
+const list = ref<AiKnowledgeRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -173,7 +174,7 @@ const getList = async (silent = false) => {
     loading.value = true
   }
   try {
-    const data = await KnowledgeApi.getKnowledgeMyPage(queryParams)
+    const data = await getKnowledgeMyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -211,7 +212,7 @@ const openForm = (type: string, id?: number) => {
 }
 
 /** 文档管理：本人始终可新增、编辑、删除文档与分段 */
-const handleDocument = (row: KnowledgeVO) => {
+const handleDocument = (row: AiKnowledgeRespVO) => {
   router.push({ name: 'AiKnowledgeDocument', query: { knowledgeId: row.id } })
 }
 
@@ -221,7 +222,7 @@ const handleRetrieval = (id: number) => {
 }
 
 /** 更多菜单操作 */
-const handleCommand = async (command: string, row: KnowledgeVO) => {
+const handleCommand = async (command: string, row: AiKnowledgeRespVO) => {
   if (command === 'delete') {
     await handleDelete(row)
   } else if (command === 'rebuild') {
@@ -230,23 +231,23 @@ const handleCommand = async (command: string, row: KnowledgeVO) => {
 }
 
 /** 重建全文索引操作 */
-const handleRebuildIndex = async (row: KnowledgeVO) => {
+const handleRebuildIndex = async (row: AiKnowledgeRespVO) => {
   try {
     await message.confirm(
       `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。`
     )
-    await KnowledgeApi.rebuildKnowledgeIndex(row.id!)
+    await rebuildKnowledgeIndex(row.id!)
     message.success('已开始后台重建，可在列表查看状态')
     await getList()
   } catch {}
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (row: KnowledgeVO) => {
+const handleDelete = async (row: AiKnowledgeRespVO) => {
   try {
     const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : ''
     await message.delConfirm(`${agentTip}是否确认删除该知识库？`)
-    await KnowledgeApi.deleteKnowledgeMy(row.id!)
+    await deleteKnowledgeMy(row.id!)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}

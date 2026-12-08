@@ -153,7 +153,8 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { KnowledgeApi, KnowledgeVO } from '@/api/ai1/knowledge'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+import { getKnowledgePage, updateKnowledgePublicStatus } from '@/api/ai1/knowledge'
 import KnowledgeForm from '../components/KnowledgeForm.vue'
 
 /** AI 知识库管理：仅负责查询、公开/不公开；新建、修改、删除在【我的知识库】 */
@@ -162,7 +163,7 @@ defineOptions({ name: 'AiKnowledge' })
 const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
-const list = ref<KnowledgeVO[]>([]) // 列表的数据
+const list = ref<AiKnowledgeRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -179,7 +180,7 @@ const formRef = ref() // 查看弹窗
 const getList = async () => {
   loading.value = true
   try {
-    const data = await KnowledgeApi.getKnowledgePage(queryParams)
+    const data = await getKnowledgePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -200,13 +201,13 @@ const resetQuery = () => {
 }
 
 /** 公开 / 不公开 */
-const handlePublicStatus = async (row: KnowledgeVO) => {
+const handlePublicStatus = async (row: AiKnowledgeRespVO) => {
   const publicStatus = !row.publicStatus
   try {
     await message.confirm(
       `确认要将知识库【${row.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`
     )
-    await KnowledgeApi.updateKnowledgePublicStatus(row.id!, publicStatus)
+    await updateKnowledgePublicStatus(row.id!, publicStatus)
     message.success('操作成功')
     await getList()
   } catch {}

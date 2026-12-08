@@ -184,10 +184,17 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import { KnowledgeDocumentApi, KnowledgeDocumentVO } from '@/api/ai1/knowledge/document'
+import type { AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
+import {
+  deleteKnowledgeDocument,
+  deleteKnowledgeDocumentList,
+  getKnowledgeDocumentPage,
+  rechunkKnowledgeDocument,
+  reprocessKnowledgeDocumentList
+} from '@/api/ai1/knowledge/document'
 import { useRoute, useRouter } from 'vue-router'
-import KnowledgeDocumentPreview from './KnowledgeDocumentPreview.vue'
-import KnowledgeDocumentImages from './KnowledgeDocumentImages.vue'
+import KnowledgeDocumentPreview from './modules/preview.vue'
+import KnowledgeDocumentImages from './modules/images.vue'
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import {
   formatDuration,
@@ -207,14 +214,14 @@ const route = useRoute() // 路由
 const router = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
-const list = ref<KnowledgeDocumentVO[]>([]) // 列表的数据
+const list = ref<AiKnowledgeDocumentRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   name: undefined,
   processStatus: undefined,
-  knowledgeId: undefined
+  knowledgeId: undefined as number | undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const tableRef = ref() // 表格
@@ -229,7 +236,11 @@ const getList = async (silent = false) => {
     loading.value = true
   }
   try {
-    const data = await KnowledgeDocumentApi.getKnowledgeDocumentPage(queryParams)
+    // 知识库编号在初始化时从路由读取，缺失时不会查询列表
+    const data = await getKnowledgeDocumentPage({
+      ...queryParams,
+      knowledgeId: queryParams.knowledgeId!
+    })
     list.value = data.list
     total.value = data.total
   } finally {
@@ -253,7 +264,7 @@ const resetQuery = () => {
   handleQuery()
 }
 
-const handleSelectionChange = (rows: KnowledgeDocumentVO[]) => {
+const handleSelectionChange = (rows: AiKnowledgeDocumentRespVO[]) => {
   selectedIds.value = rows.map((row) => row.id)
 }
 
@@ -284,12 +295,12 @@ const handleChunk = (id: number) => {
 }
 
 /** 预览、图片 */
-const openImages = (row: KnowledgeDocumentVO) => {
+const openImages = (row: AiKnowledgeDocumentRespVO) => {
   imagesRef.value.open(row)
 }
 
 /** 更多菜单 */
-const handleCommand = (command: string, row: KnowledgeDocumentVO) => {
+const handleCommand = (command: string, row: AiKnowledgeDocumentRespVO) => {
   switch (command) {
     case 'preview':
       previewRef.value.open(row.id)
@@ -310,20 +321,20 @@ const handleCommand = (command: string, row: KnowledgeDocumentVO) => {
 }
 
 /** 重新解析 */
-const handleReparse = async (row: KnowledgeDocumentVO) => {
+const handleReparse = async (row: AiKnowledgeDocumentRespVO) => {
   try {
     const tip = row.processErrorMessage ? `上次失败原因：${row.processErrorMessage}。` : ''
     await message.confirm(
       `${tip}将按知识库当前的解析设置重新读取原文，分段规则不变；分段、索引和已提取图片按新结果更新。确认重新解析【${row.name}】吗？`
     )
-    await KnowledgeDocumentApi.reprocessKnowledgeDocumentList([row.id])
+    await reprocessKnowledgeDocumentList([row.id])
     message.success('已开始重新解析')
     await getList()
   } catch {}
 }
 
 /** 重新分段 */
-const handleRechunk = async (row: KnowledgeDocumentVO) => {
+const handleRechunk = async (row: AiKnowledgeDocumentRespVO) => {
   try {
     const smartTip =
       row.chunkStrategy === KnowledgeChunkStrategyEnum.SMART
@@ -332,7 +343,7 @@ const handleRechunk = async (row: KnowledgeDocumentVO) => {
     await message.confirm(
       `将按该文档保存的分段规则、Token 上限和分段重叠重建正文分段，原件与图片仍可预览。${smartTip}确认重新分段【${row.name}】吗？`
     )
-    await KnowledgeDocumentApi.rechunkKnowledgeDocument(row.id)
+    await rechunkKnowledgeDocument(row.id)
     message.success('已开始重新分段')
     await getList()
   } catch {}
@@ -344,19 +355,19 @@ const handleBatchReprocess = async () => {
     await message.confirm(
       `确认重新处理选中的 ${selectedIds.value.length} 份文档吗？处理中的文档将自动跳过。`
     )
-    await KnowledgeDocumentApi.reprocessKnowledgeDocumentList(selectedIds.value)
+    await reprocessKnowledgeDocumentList(selectedIds.value)
     message.success('已开始重新处理')
     await getList()
   } catch {}
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (row: KnowledgeDocumentVO) => {
+const handleDelete = async (row: AiKnowledgeDocumentRespVO) => {
   try {
     await message.delConfirm(
       `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？`
     )
-    await KnowledgeDocumentApi.deleteKnowledgeDocument(row.id)
+    await deleteKnowledgeDocument(row.id)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}
@@ -368,7 +379,7 @@ const handleBatchDelete = async () => {
     await message.delConfirm(
       `将删除选中的 ${selectedIds.value.length} 份文档，并一并移除其分段、索引和已提取图片，是否确认？`
     )
-    await KnowledgeDocumentApi.deleteKnowledgeDocumentList(selectedIds.value)
+    await deleteKnowledgeDocumentList(selectedIds.value)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}

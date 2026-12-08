@@ -260,15 +260,30 @@ import { getFileNameFromUrl } from '@/utils/file'
 import { useFullscreen } from '@vueuse/core'
 import { useCache } from '@/hooks/web/useCache'
 import { SilentRequestError } from '@/config/axios/service'
-import { AgentApi, Agent } from '@/api/ai1/agent'
-import { ModelApi, ModelVO } from '@/api/ai1/model'
-import { SessionApi, Session } from '@/api/ai1/session'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+import { getSimpleAgentList } from '@/api/ai1/agent'
+import type { AiModelRespVO } from '@/api/ai1/model'
+import { getSimpleModelList } from '@/api/ai1/model'
+import type { AiSessionRespVO } from '@/api/ai1/session'
 import {
-  SessionMessageApi,
-  SessionMessage,
+  createSessionMy,
+  deleteSessionMy,
+  getSessionMyList,
+  updateSessionModelMy,
+  updateSessionMy
+} from '@/api/ai1/session'
+import type {
+  AiSessionMessageRespVO,
   SessionMessageAsk,
   SessionMessageAskAnswer,
   SessionStreamHandlers
+} from '@/api/ai1/session/message'
+import {
+  answerSessionMessage,
+  getSessionMessageMyList,
+  resumeSessionMessageStream,
+  sendSessionMessageStream,
+  stopSessionMessageMy
 } from '@/api/ai1/session/message'
 import {
   AiModelTypeEnum,
@@ -288,8 +303,8 @@ import {
   isSessionSummaryMessage
 } from '@/views/ai1/utils/session'
 import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
-import SessionList from '../SessionList.vue'
-import SessionMessageList from '../SessionMessageList.vue'
+import SessionList from '../modules/session-list.vue'
+import SessionMessageList from '../modules/message-list.vue'
 import SessionMemoryDrawer from '../components/SessionMemoryDrawer.vue'
 import SessionMessageInput from '../components/SessionMessageInput.vue'
 import SessionMessageSources from '../components/SessionMessageSources.vue'
@@ -335,7 +350,7 @@ watch(isFullscreen, (value) => {
 
 // ==================== Agent ====================
 
-const agentList = ref<Agent[]>([]) // Agent 列表
+const agentList = ref<AiAgentRespVO[]>([]) // Agent 列表
 const agentLoading = ref(false) // Agent 列表加载中
 const activeAgentId = ref<number>() // 当前选中的 Agent 编号
 const activeAgent = computed(() => agentList.value.find((item) => item.id === activeAgentId.value))
@@ -344,7 +359,7 @@ const activeAgent = computed(() => agentList.value.find((item) => item.id === ac
 const getAgentList = async () => {
   agentLoading.value = true
   try {
-    agentList.value = await AgentApi.getAgentSimpleList()
+    agentList.value = await getSimpleAgentList()
   } finally {
     agentLoading.value = false
   }
@@ -392,7 +407,7 @@ const resolveInitialAgentId = (): number | undefined => {
 
 // ==================== 会话 ====================
 
-const sessionList = ref<Session[]>([]) // 会话列表
+const sessionList = ref<AiSessionRespVO[]>([]) // 会话列表
 const sessionLoading = ref(false) // 会话列表加载中
 const activeSessionId = ref<number>() // 当前选中的会话编号，为空表示新会话
 const activeSession = computed(() =>
@@ -403,7 +418,7 @@ const activeSession = computed(() =>
 const getSessionList = async () => {
   sessionLoading.value = true
   try {
-    sessionList.value = await SessionApi.getSessionMyList()
+    sessionList.value = await getSessionMyList()
   } finally {
     sessionLoading.value = false
   }
@@ -446,16 +461,16 @@ const selectSession = async (sessionId: number) => {
 }
 
 /** 修改会话标题 */
-const handleSessionRename = async (session: Session, title: string) => {
-  await SessionApi.updateSessionMy({ id: session.id, title })
+const handleSessionRename = async (session: AiSessionRespVO, title: string) => {
+  await updateSessionMy({ id: session.id, title })
   session.title = title
   message.success(t('common.updateSuccess'))
 }
 
 /** 置顶、取消置顶会话 */
-const handleSessionPin = async (session: Session) => {
+const handleSessionPin = async (session: AiSessionRespVO) => {
   const pinned = !session.pinned
-  await SessionApi.updateSessionMy({ id: session.id, pinned })
+  await updateSessionMy({ id: session.id, pinned })
   message.success(pinned ? '已置顶' : '已取消置顶')
   await getSessionList()
 }
@@ -472,10 +487,10 @@ const handleMenuCommand = (command: string) => {
 }
 
 /** 删除会话 */
-const handleSessionDelete = async (session: Session) => {
+const handleSessionDelete = async (session: AiSessionRespVO) => {
   try {
     await message.delConfirm(`确认删除会话「${session.title}」？`)
-    await SessionApi.deleteSessionMy(session.id)
+    await deleteSessionMy(session.id)
     if (session.id === activeSessionId.value) {
       resetSession()
     }
@@ -496,7 +511,7 @@ const currentModelId = computed(() =>
   activeSessionId.value ? activeSession.value?.modelId : draftModelId.value
 ) // 当前选中的会话模型
 
-const chatModelList = ref<ModelVO[]>([]) // 对话模型列表，用于读取思考档位
+const chatModelList = ref<AiModelRespVO[]>([]) // 对话模型列表，用于读取思考档位
 const reasoningLevel = ref<string>() // 思考档位
 /** 生效模型：会话改选的模型优先，否则 Agent 默认模型 */
 const effectiveModel = computed(() => {
@@ -543,7 +558,7 @@ const handleSettingChange = async (data: { webSearch?: boolean; reasoningLevel?:
     return
   }
   try {
-    await SessionApi.updateSessionMy({ id: session.id, ...data })
+    await updateSessionMy({ id: session.id, ...data })
     Object.assign(session, data)
   } catch {
     // 只在仍停留在该会话时回滚，且只回滚本次修改的字段；已切到其它会话、新会话时不覆盖它们的设置
@@ -569,7 +584,7 @@ const handleModelChange = async (modelId?: number) => {
     return
   }
   const session = activeSession.value
-  await SessionApi.updateSessionModelMy({ id: session.id, modelId })
+  await updateSessionModelMy({ id: session.id, modelId })
   // 服务端同时把思考档位恢复为模型默认
   session.modelId = modelId
   session.reasoningLevel = undefined
@@ -600,7 +615,7 @@ const getSessionMessageList = async () => {
   messageLoading.value = true
   refreshPending = false // 此前收到的更新由本次加载覆盖
   try {
-    const list = await SessionMessageApi.getSessionMessageMyList(sessionId)
+    const list = await getSessionMessageMyList(sessionId)
     // 加载期间切换了会话、离开了页面或已在接收，丢弃结果
     if (sessionId !== activeSessionId.value || !pageActive || streaming.value) {
       return
@@ -706,7 +721,9 @@ const applySubAgent = (data: any) => {
  * 回读到的消息保留本地已结束的子 Agent 卡片：子 Agent 结束后不会再回到生成中，
  * 发出较早、返回较晚的回读不能把已收到 subagent_done 的卡片退回生成中
  */
-const keepFinishedSubAgents = <T extends Pick<SessionMessage, 'parts'>>(messages: T[]): T[] => {
+const keepFinishedSubAgents = <T extends Pick<AiSessionMessageRespVO, 'parts'>>(
+  messages: T[]
+): T[] => {
   // 1. 本地已结束的子 Agent 卡片，按子会话编号
   const finished = new Map(
     messageList.value
@@ -770,7 +787,7 @@ const syncFollow = () => {
     return
   }
   const connection = openConnection(new AbortController(), (controller, handlers) =>
-    SessionMessageApi.resumeSessionMessageStream(anchor.id, undefined, controller, handlers)
+    resumeSessionMessageStream(anchor.id, undefined, controller, handlers)
   )
   connection.handlers = createFollowHandlers(connection, sessionId)
   followController = connection.controller
@@ -919,7 +936,7 @@ const adoptStream = (connection: SessionConnection, sessionId: number, messageId
   runStream(
     assistantMessage,
     (controller, handlers) =>
-      SessionMessageApi.resumeSessionMessageStream(messageId, undefined, controller, handlers),
+      resumeSessionMessageStream(messageId, undefined, controller, handlers),
     controller,
     connection
   ).catch(() => {})
@@ -952,7 +969,7 @@ const refreshSessionMessages = async () => {
   const length = messageList.value.length
   const tail = messageList.value[length - 1]
   try {
-    const list = await SessionMessageApi.getSessionMessageMyList(sessionId).catch(() => undefined)
+    const list = await getSessionMessageMyList(sessionId).catch(() => undefined)
     // 回读失败：等下一次更新或重连；期间切换了会话、离开了页面：丢弃，不写到当前会话上
     if (!list || sessionId !== activeSessionId.value || !pageActive) {
       return
@@ -1179,7 +1196,7 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
     streaming.value = true // 防止重复发送
     try {
       // 新会话选择的模型、联网、思考档位随创建一并保存
-      const sessionId = await SessionApi.createSessionMy({
+      const sessionId = await createSessionMy({
         agentId: activeAgentId.value,
         modelId: draftModelId.value,
         webSearch: settings.webSearch,
@@ -1245,7 +1262,7 @@ const sendMessage = async (override?: { content: string; attachments?: string[] 
   await runStream(
     assistantMessage,
     (controller, handlers) =>
-      SessionMessageApi.sendSessionMessageStream(
+      sendSessionMessageStream(
         {
           sessionId,
           content,
@@ -1320,7 +1337,7 @@ const handleAnswer = async (
     // 1. 提交回答
     let continuationMessageId: number
     try {
-      continuationMessageId = await SessionMessageApi.answerSessionMessage(
+      continuationMessageId = await answerSessionMessage(
         buildAnswerData(askMessage, ask, answers),
         true
       )
@@ -1332,7 +1349,7 @@ const handleAnswer = async (
     }
 
     // 2. 回读消息列表：提问以服务端保存的回答展示，续接消息以服务端状态为准
-    const list = await SessionMessageApi.getSessionMessageMyList(sessionId).catch(() => undefined)
+    const list = await getSessionMessageMyList(sessionId).catch(() => undefined)
     // 已切换会话，或期间已有接收（例如切回会话时已自动续传）
     if (sessionId !== activeSessionId.value || streaming.value) {
       return
@@ -1375,7 +1392,7 @@ const handleAnswer = async (
   }
   const target = continuation
   await runStream(target, (controller, handlers) =>
-    SessionMessageApi.resumeSessionMessageStream(target.id, undefined, controller, handlers)
+    resumeSessionMessageStream(target.id, undefined, controller, handlers)
   )
 }
 
@@ -1394,20 +1411,14 @@ const resumeMessage = async (assistantMessage: AiSessionMessageItem) => {
   const ask = askMessage ? getSessionMessageAsk(askMessage) : undefined
   await runStream(assistantMessage, async (controller, handlers) => {
     if (askMessage && ask?.answers?.length) {
-      await SessionMessageApi.answerSessionMessage(
-        buildAnswerData(askMessage, ask, ask.answers),
-        true
-      ).catch(() => {})
+      await answerSessionMessage(buildAnswerData(askMessage, ask, ask.answers), true).catch(
+        () => {}
+      )
       if (controller.signal.aborted) {
         return
       }
     }
-    return await SessionMessageApi.resumeSessionMessageStream(
-      assistantMessage.id,
-      undefined,
-      controller,
-      handlers
-    )
+    return await resumeSessionMessageStream(assistantMessage.id, undefined, controller, handlers)
   })
 }
 
@@ -1526,12 +1537,7 @@ const runStream = async (
       }
       const messageId = state.messageId
       opener = (controller, handlers) =>
-        SessionMessageApi.resumeSessionMessageStream(
-          messageId,
-          state.lastEventId,
-          controller,
-          handlers
-        )
+        resumeSessionMessageStream(messageId, state.lastEventId, controller, handlers)
     }
     // 已到终态、没有交给跟随（例如已切换会话）：断开仍开着的连接
     if (connection && !followed) {
@@ -1565,9 +1571,7 @@ const runStream = async (
  * 只作用于这条消息，之后的回复由跟随连接转发；回读期间切换了会话、它又开始接收时丢弃，不覆盖新的一轮
  */
 const finishMessage = async (assistantMessage: AiSessionMessageItem) => {
-  const list = await SessionMessageApi.getSessionMessageMyList(assistantMessage.sessionId).catch(
-    () => undefined
-  )
+  const list = await getSessionMessageMyList(assistantMessage.sessionId).catch(() => undefined)
   if (
     !list ||
     streamingMessage === assistantMessage ||
@@ -1739,9 +1743,7 @@ const appendSummaryMessage = async (
   if (!summaryMessageId || messageList.value.some((item) => item.id === summaryMessageId)) {
     return
   }
-  const list = await SessionMessageApi.getSessionMessageMyList(assistantMessage.sessionId).catch(
-    () => undefined
-  )
+  const list = await getSessionMessageMyList(assistantMessage.sessionId).catch(() => undefined)
   mergeSummaryMessages(assistantMessage, list)
   scrollToBottom()
 }
@@ -1751,7 +1753,10 @@ const appendSummaryMessage = async (
  *
  * 只看当前会话、且该助手消息仍在列表中，不看是否仍是当前这一轮接收：同一会话很快开始下一轮时，上一轮的摘要卡也不会漏掉
  */
-const mergeSummaryMessages = (assistantMessage: AiSessionMessageItem, list?: SessionMessage[]) => {
+const mergeSummaryMessages = (
+  assistantMessage: AiSessionMessageItem,
+  list?: AiSessionMessageRespVO[]
+) => {
   const start = list?.findIndex((item) => item.id === assistantMessage.id) ?? -1
   let index = messageList.value.findIndex((item) => item === assistantMessage)
   if (!list || start < 0 || index < 0 || assistantMessage.sessionId !== activeSessionId.value) {
@@ -1773,9 +1778,7 @@ const reconcileMessage = async (
   assistantMessage: AiSessionMessageItem,
   controller: AbortController
 ) => {
-  const list = await SessionMessageApi.getSessionMessageMyList(assistantMessage.sessionId).catch(
-    () => undefined
-  )
+  const list = await getSessionMessageMyList(assistantMessage.sessionId).catch(() => undefined)
   // 顺带补上本轮的摘要卡：finished 事件丢失时也能在终态回读时出现
   mergeSummaryMessages(assistantMessage, list)
   const saved = list?.find((item) => item.id === assistantMessage.id)
@@ -1803,7 +1806,7 @@ const reconcileMessage = async (
 /** 把列表中排在助手回复之后、本地还没有的消息接到列表末尾：只看当前会话、且该助手消息仍在列表中 */
 const mergeFollowingMessages = (
   assistantMessage: AiSessionMessageItem,
-  list?: SessionMessage[]
+  list?: AiSessionMessageRespVO[]
 ) => {
   // 1. 助手消息不在回读的列表中、已切换会话、已不在本地列表中（例如已被回读替换）：不合并
   const start = list?.findIndex((item) => item.id === assistantMessage.id) ?? -1
@@ -1872,7 +1875,7 @@ const submitStop = async (controller: AbortController) => {
   stopSubmitted = true
   clearStopTimer()
   try {
-    await SessionMessageApi.stopSessionMessageMy(assistantMessage.id)
+    await stopSessionMessageMy(assistantMessage.id)
   } catch (error) {
     if (isCurrentStream(controller) && stopRequested.value) {
       resetStop()
@@ -1930,7 +1933,7 @@ let initialized = false // 是否已初始化
 
 /** 初始化 */
 onMounted(async () => {
-  ModelApi.getModelSimpleList(AiModelTypeEnum.CHAT).then((list) => (chatModelList.value = list))
+  getSimpleModelList(AiModelTypeEnum.CHAT).then((list) => (chatModelList.value = list))
   await Promise.all([getAgentList(), getSessionList()])
   const sessionId = parseId(route.query.id)
   if (sessionId) {

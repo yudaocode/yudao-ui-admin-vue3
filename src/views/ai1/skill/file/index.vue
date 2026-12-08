@@ -42,9 +42,10 @@
 <script setup lang="ts">
 import { parseId } from '@/utils/id'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { SkillApi, SkillFileVO, SkillVO } from '@/api/ai1/skill'
-import SkillFileTree from './SkillFileTree.vue'
-import SkillFileEditor from './SkillFileEditor.vue'
+import type { AiSkillFileRespVO, AiSkillRespVO } from '@/api/ai1/skill'
+import { getSkill } from '@/api/ai1/skill'
+import SkillFileTree from './modules/file-tree.vue'
+import SkillFileEditor from './modules/file-editor.vue'
 
 /** AI 技能文件管理：按文件暂存未保存的修改，离开前确认 */
 defineOptions({ name: 'AiSkillFile' })
@@ -55,13 +56,13 @@ const { params, query } = useRoute() // 路由参数
 const skillId = parseId(params.skillId) // 技能编号
 const readonly = query.readonly === 'true' // 是否只读：由入口页面决定，最终以后端校验为准
 const fromManager = query.from === 'manager' // 是否由控制台【Skills 管理】进入：默认预览，返回管理页
-const skill = ref<SkillVO>() // 技能信息
-const selectedNode = ref<SkillFileVO>() // 选中的节点
+const skill = ref<AiSkillRespVO>() // 技能信息
+const selectedNode = ref<AiSkillFileRespVO>() // 选中的节点
 const drafts = reactive<Record<number, string>>({}) // 各文件未保存的内容
 const dirtyIds = computed(() => Object.keys(drafts).map(Number)) // 有未保存修改的文件编号
 
 /** 选中节点 */
-const handleSelect = (node?: SkillFileVO) => {
+const handleSelect = (node?: AiSkillFileRespVO) => {
   selectedNode.value = node
 }
 
@@ -124,6 +125,6 @@ onMounted(async () => {
     close()
     return
   }
-  skill.value = await SkillApi.getSkill(skillId)
+  skill.value = await getSkill(skillId)
 })
 </script>

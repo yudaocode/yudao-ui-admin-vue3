@@ -13,7 +13,7 @@
       </div>
       <!--右边生成思维导图区域-->
       <div class="h-full min-w-0 flex-1">
-        <Right
+        <MindMapRight
           ref="rightRef"
           :content="canvasContent"
           :stream-content="streamContent"
@@ -30,9 +30,10 @@
 </template>
 
 <script lang="ts" setup>
-import Left from './components/Left.vue'
-import Right from './components/Right.vue'
-import { AiMindMapApi, AiMindMapGenerateReqVO } from '@/api/ai1/creation/mindmap'
+import Left from './modules/left.vue'
+import { MindMapRight } from '../components'
+import type { AiMindMapGenerateReqVO } from '@/api/ai1/creation/mindmap'
+import { generateMindMap } from '@/api/ai1/creation/mindmap'
 import { MindMapContentExample } from '@/views/ai1/utils/constants'
 import type { MindMapStatus } from '@/views/ai1/utils/mindmap'
 
@@ -43,7 +44,7 @@ defineOptions({
 const message = useMessage() // 消息提示
 
 const leftRef = ref<InstanceType<typeof Left>>() // 左边组件
-const rightRef = ref<InstanceType<typeof Right>>() // 右边组件
+const rightRef = ref<InstanceType<typeof MindMapRight>>() // 右边组件
 
 // 以下状态只在当前页面内存：keep-alive 切换菜单保留，刷新、关闭页签、重新登录后不恢复
 const canvasContent = ref(MindMapContentExample) // 画布渲染的 Markdown；首次进入为内置示例
@@ -110,7 +111,7 @@ const submit = (data: AiMindMapGenerateReqVO) => {
   showUsage.value = true
   const controller = new AbortController()
   ctrl = controller
-  AiMindMapApi.generateMindMap({
+  generateMindMap({
     data,
     onMessage: async (res) => {
       const { code, data, msg } = JSON.parse(res.data)

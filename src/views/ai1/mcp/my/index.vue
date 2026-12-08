@@ -138,10 +138,11 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { McpApi, Mcp } from '@/api/ai1/mcp'
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
+import { deleteMcpMy, getMcpMyPage } from '@/api/ai1/mcp'
 import { AiMcpTransportOptions } from '@/views/ai1/utils/constants'
 import { formatMcpDisplayUrl } from '@/views/ai1/utils/format'
-import McpForm from '../McpForm.vue'
+import McpForm from '../modules/form.vue'
 
 /** MCP 配置：我的 AI MCP 的新增、编辑（同一弹窗内测试连接与工具选择）；公开 MCP 在独立的「MCP 市场」浏览 */
 defineOptions({ name: 'AiMcpConfig' })
@@ -152,7 +153,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Mcp[]>([]) // 列表的数据
+const list = ref<AiMcpRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -166,7 +167,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await McpApi.getMcpMyPage(queryParams)
+    const data = await getMcpMyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -193,11 +194,11 @@ const openForm = (type: string, id?: number) => {
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (row: Mcp) => {
+const handleDelete = async (row: AiMcpRespVO) => {
   try {
     const agentTip = row.agentNames?.length ? `被 Agent【${row.agentNames.join('、')}】引用，` : ''
     await message.delConfirm(`${agentTip}是否确认删除该 MCP？`)
-    await McpApi.deleteMcpMy(row.id!)
+    await deleteMcpMy(row.id!)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}

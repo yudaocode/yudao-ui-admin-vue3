@@ -117,23 +117,44 @@ export interface SessionMessageWebPage {
   [key: string]: any
 }
 
-/** AI 会话消息信息 */
-export interface SessionMessage {
-  id: number // 编号
+/** AI 会话消息 Response VO */
+export interface AiSessionMessageRespVO {
+  id: number // 编号；助手消息的编号同时作为续传的结果流标识
   sessionId: number // 会话编号
   role: (typeof AiSessionMessageRoleEnum)[keyof typeof AiSessionMessageRoleEnum] // 角色 TODO @AI：使用 string；这里不要改噢；
   parts: SessionMessagePart[] // 消息片段
   status: number // 状态：0 生成中；1 完成；2 失败；3 已停止
-  modelId?: number // 模型编号
-  model?: string // 模型标识
+  modelId?: number // 实际使用的模型编号
+  model?: string // 实际使用的模型标识
   requestId?: string // 请求编号，对应请求日志
   inputTokens?: number // 输入 Token 数
   outputTokens?: number // 输出 Token 数
-  totalTokens?: number // 总 Token 数
+  totalTokens?: number // 合计 Token 数
   attachments?: SessionMessageAttachment[] // 附件：文件名 + 临时访问地址
   chunks?: SessionMessageChunk[] // 知识库引用
   webSearchPages?: SessionMessageWebPage[] // 联网搜索结果
   createTime: Date // 创建时间
+}
+
+/** AI 会话消息分页 Request VO */
+export interface AiSessionMessagePageReqVO extends PageParam {
+  sessionId: number // 会话编号
+}
+
+/** AI 会话消息发送 Request VO */
+export interface AiSessionMessageSendReqVO {
+  sessionId: number // 会话编号
+  content: string // 提问内容
+  webSearch?: boolean // 本轮是否提供联网搜索，默认关闭
+  attachmentUrls?: string[] // 附件地址数组
+  reasoningLevel?: string // 本轮思考档位，为空时使用模型默认档位
+}
+
+/** AI 会话消息回答提问 Request VO */
+export interface AiSessionMessageAnswerReqVO {
+  messageId: number // 提问所在的助手消息编号
+  toolCallId: string // 提问的工具调用编号
+  answers: SessionMessageAskAnswer[] // 回答，与问题一一对应；跳过的题传 skipped 为 true
 }
 
 /** AI 会话消息 SSE 事件 */
@@ -217,79 +238,72 @@ const openSessionStream = (
   })
 }
 
-// AI 会话消息 API
-export const SessionMessageApi = {
-  // 获得【我的】会话消息列表
-  getSessionMessageMyList: async (sessionId: number): Promise<SessionMessage[]> => {
-    return await request.get({ url: `/ai1/session/message/my-list?sessionId=` + sessionId })
-  },
+/** 获得【我的】会话消息列表 */
+export const getSessionMessageMyList = async (sessionId: number) => {
+  return await request.get<AiSessionMessageRespVO[]>({
+    url: '/ai1/session/message/my-list?sessionId=' + sessionId
+  })
+}
 
-  // 获得会话消息列表（管理端）
-  getSessionMessageList: async (sessionId: number): Promise<SessionMessage[]> => {
-    return await request.get({ url: `/ai1/session/message/list?sessionId=` + sessionId })
-  },
+/** 获得会话消息列表（管理端） */
+export const getSessionMessageList = async (sessionId: number) => {
+  return await request.get<AiSessionMessageRespVO[]>({
+    url: '/ai1/session/message/list?sessionId=' + sessionId
+  })
+}
 
-  // 获得会话消息分页（管理端）
-  getSessionMessagePage: async (params: { sessionId: number } & PageParam) => {
-    return await request.get({ url: `/ai1/session/message/page`, params })
-  },
+/** 获得会话消息分页（管理端） */
+export const getSessionMessagePage = async (params: AiSessionMessagePageReqVO) => {
+  return await request.get<PageResult<AiSessionMessageRespVO[]>>({
+    url: '/ai1/session/message/page',
+    params
+  })
+}
 
-  // 停止【我的】会话中正在生成的消息：指定助手消息，只停止这一条，迟到的请求不会停掉之后的新一轮
-  stopSessionMessageMy: async (messageId: number) => {
-    // silent：失败原因交给调用方提示一次，例如“正在整理上下文，暂时不能停止”，避免拦截器与调用方各提示一条
-    return await request.post({
-      url: `/ai1/session/message/stop-my?messageId=` + messageId,
-      silent: true
-    })
-  },
+/** 停止【我的】会话中正在生成的消息：指定助手消息，只停止这一条，迟到的请求不会停掉之后的新一轮 */
+export const stopSessionMessageMy = async (messageId: number) => {
+  // silent：失败原因交给调用方提示一次，例如“正在整理上下文，暂时不能停止”，避免拦截器与调用方各提示一条
+  return await request.post<boolean>({
+    url: '/ai1/session/message/stop-my?messageId=' + messageId,
+    silent: true
+  })
+}
 
-  // 发送消息（流式）；为什么不用 axios 呢？因为它不支持 SSE 调用
-  sendSessionMessageStream: async (
-    data: {
-      sessionId: number
-      content: string
-      webSearch?: boolean
-      attachmentUrls?: string[]
-      reasoningLevel?: string
-    },
-    controller: AbortController,
-    handlers: SessionStreamHandlers
-  ) => {
-    if (controller.signal.aborted) {
-      return
-    }
-    return await openSessionStream(`/ai1/session/message/send-stream`, data, controller, handlers)
-  },
-
-  // 回答提问（可逐题跳过）：登记回答并投递续接任务，返回续接的助手消息编号；流式结果走续传接口。
-  // 重复提交时返回原来的续接消息，并在其还没开始执行时重新投递
-  answerSessionMessage: async (
-    data: {
-      messageId: number
-      toolCallId: string
-      answers: SessionMessageAskAnswer[] // 回答，与问题一一对应；跳过的题传 skipped 为 true
-    },
-    silent = false
-  ): Promise<number> => {
-    return await request.post({ url: `/ai1/session/message/answer`, data, silent })
-  },
-
-  // 续传消息（流式）：根会话的消息同发送消息，结束后仍有后台子 Agent、或可能自动续轮时不关闭，同一连接继续接收之后的新回复
-  resumeSessionMessageStream: (
-    messageId: number,
-    lastEventId: string | undefined,
-    controller: AbortController,
-    handlers: SessionStreamHandlers
-  ) => {
-    const params = new URLSearchParams({ messageId: String(messageId) })
-    if (lastEventId) {
-      params.set('lastEventId', lastEventId)
-    }
-    return openSessionStream(
-      `/ai1/session/message/resume-stream?${params.toString()}`,
-      undefined,
-      controller,
-      handlers
-    )
+/** 发送消息（流式）；为什么不用 axios 呢？因为它不支持 SSE 调用 */
+export const sendSessionMessageStream = async (
+  data: AiSessionMessageSendReqVO,
+  controller: AbortController,
+  handlers: SessionStreamHandlers
+) => {
+  if (controller.signal.aborted) {
+    return
   }
+  return await openSessionStream(`/ai1/session/message/send-stream`, data, controller, handlers)
+}
+
+/**
+ * 回答提问（可逐题跳过）：登记回答并投递续接任务，返回续接的助手消息编号；流式结果走续传接口。
+ * 重复提交时返回原来的续接消息，并在其还没开始执行时重新投递
+ */
+export const answerSessionMessage = async (data: AiSessionMessageAnswerReqVO, silent = false) => {
+  return await request.post<number>({ url: '/ai1/session/message/answer', data, silent })
+}
+
+/** 续传消息（流式）：根会话的消息同发送消息，结束后仍有后台子 Agent、或可能自动续轮时不关闭，同一连接继续接收之后的新回复 */
+export const resumeSessionMessageStream = (
+  messageId: number,
+  lastEventId: string | undefined,
+  controller: AbortController,
+  handlers: SessionStreamHandlers
+) => {
+  const params = new URLSearchParams({ messageId: String(messageId) })
+  if (lastEventId) {
+    params.set('lastEventId', lastEventId)
+  }
+  return openSessionStream(
+    `/ai1/session/message/resume-stream?${params.toString()}`,
+    undefined,
+    controller,
+    handlers
+  )
 }

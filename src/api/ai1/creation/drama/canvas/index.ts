@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 画布文档：节点、连线；预演节点打开 3D 导演
+/** 画布文档：节点、连线；预演节点打开 3D 导演 */
 export interface DramaCanvasDocument {
   schema: 1
   nodes: {
@@ -15,36 +15,53 @@ export interface DramaCanvasDocument {
   viewport?: { x: number; y: number; zoom: number }
 }
 
-// 画布、3D 导演工程：revision 为 0 表示还没有保存过
-export interface DramaCanvasVO<T = any> {
-  revision: number
-  document?: T
+/** AI 短剧画布 Response VO */
+export interface AiDramaCanvasRespVO<T = any> {
+  revision: number // 修订号：未保存过时为 0
+  document?: T // 画布文档：节点、连线等；未保存过时为空
 }
 
-// AI 短剧画布、3D 导演 API
-export const DramaCanvasApi = {
-  getCanvas: async (projectId: number): Promise<DramaCanvasVO<DramaCanvasDocument>> => {
-    return await request.get({ url: `/ai1/drama/canvas/get?projectId=${projectId}` })
-  },
-  // 保存画布：返回新的修订号；修订号不一致时报错
-  saveCanvas: async (data: {
-    projectId: number
-    revision: number
-    document: DramaCanvasDocument
-  }): Promise<number> => {
-    return await request.put({ url: `/ai1/drama/canvas/save`, data })
-  },
-  getDirector: async (projectId: number, nodeId: string): Promise<DramaCanvasVO> => {
-    return await request.get({
-      url: `/ai1/drama/canvas/get-director?projectId=${projectId}&nodeId=${encodeURIComponent(nodeId)}`
-    })
-  },
-  saveDirector: async (data: {
-    projectId: number
-    nodeId: string
-    revision: number
-    document: any
-  }): Promise<number> => {
-    return await request.put({ url: `/ai1/drama/canvas/save-director`, data })
-  }
+/** AI 短剧画布保存 Request VO */
+export interface AiDramaCanvasSaveReqVO<T = any> {
+  projectId: number // 项目编号
+  revision: number // 读取时的修订号：与当前不一致时拒绝保存
+  document: T // 画布文档
+}
+
+/** AI 短剧 3D 导演工程 Response VO */
+export interface AiDramaDirectorRespVO<T = any> {
+  revision: number // 修订号：未保存过时为 0
+  document?: T // 导演工程文档：场景对象、相机、时间轴等；未保存过时为空
+}
+
+/** AI 短剧 3D 导演工程保存 Request VO */
+export interface AiDramaDirectorSaveReqVO<T = any> {
+  projectId: number // 项目编号
+  nodeId: string // 画布预演节点编号
+  revision: number // 读取时的修订号：与当前不一致时拒绝保存
+  document: T // 导演工程文档
+}
+
+/** 获得【我的】项目的画布：未保存过时，修订号为 0、文档为空 */
+export const getDramaCanvas = async <T = DramaCanvasDocument>(projectId: number) => {
+  return await request.get<AiDramaCanvasRespVO<T>>({
+    url: `/ai1/drama/canvas/get?projectId=${projectId}`
+  })
+}
+
+/** 保存【我的】项目的画布：修订号与当前不一致时拒绝；返回新的修订号 */
+export const saveDramaCanvas = async <T = DramaCanvasDocument>(data: AiDramaCanvasSaveReqVO<T>) => {
+  return await request.put<number>({ url: `/ai1/drama/canvas/save`, data })
+}
+
+/** 获得【我的】项目的 3D 导演工程：未保存过时，修订号为 0、文档为空 */
+export const getDramaDirector = async <T = any>(projectId: number, nodeId: string) => {
+  return await request.get<AiDramaDirectorRespVO<T>>({
+    url: `/ai1/drama/canvas/get-director?projectId=${projectId}&nodeId=${encodeURIComponent(nodeId)}`
+  })
+}
+
+/** 保存【我的】项目的 3D 导演工程：修订号与当前不一致时拒绝；返回新的修订号 */
+export const saveDramaDirector = async <T = any>(data: AiDramaDirectorSaveReqVO<T>) => {
+  return await request.put<number>({ url: `/ai1/drama/canvas/save-director`, data })
 }

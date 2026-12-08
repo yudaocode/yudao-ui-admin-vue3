@@ -80,14 +80,15 @@
 <script setup lang="ts">
 import { parseId } from '@/utils/id'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { DramaProjectApi, DramaProjectDetailVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import { createDramaProject, getDramaProjectDetailMy } from '@/api/ai1/creation/drama/project'
 import { DICT_TYPE } from '@/utils/dict'
 import { AiDramaStepEnum } from '@/views/ai1/utils/constants'
 import { getDramaStep, hasDramaRunning } from '@/views/ai1/utils/drama'
-import IdeaStep from './IdeaStep.vue'
-import ScriptStep from './ScriptStep.vue'
-import AssetStep from './AssetStep.vue'
-import StoryboardStep from './StoryboardStep.vue'
+import IdeaStep from './modules/idea-step.vue'
+import ScriptStep from './modules/script-step.vue'
+import AssetStep from './modules/asset-step.vue'
+import StoryboardStep from './modules/storyboard-step.vue'
 
 // 画布：点击「画布」时再加载
 const DramaCanvas = defineAsyncComponent(() => import('../canvas/index.vue'))
@@ -110,7 +111,7 @@ const STEPS = [
 const POLL_INTERVAL = 5000 // 生成中的轮询间隔（毫秒）
 
 const loading = ref(false)
-const detail = ref<DramaProjectDetailVO>()
+const detail = ref<AiDramaProjectDetailRespVO>()
 const step = ref<number>(AiDramaStepEnum.IDEA)
 const stepIndex = computed(() => STEPS.findIndex((item) => item.value === step.value))
 const running = computed(() => hasDramaRunning(detail.value))
@@ -119,7 +120,7 @@ const running = computed(() => hasDramaRunning(detail.value))
 const loadDetail = async () => {
   loading.value = true
   try {
-    const data = await DramaProjectApi.getProjectDetailMy(projectId!)
+    const data = await getDramaProjectDetailMy(projectId!)
     if (!detail.value) {
       step.value = getDramaStep(data)
     }
@@ -238,7 +239,7 @@ const handleCreateCanvas = async () => {
   } catch {
     return
   }
-  const id = await DramaProjectApi.createProject({ name })
+  const id = await createDramaProject({ name })
   delView(unref(currentRoute))
   await push({ name: 'AiDramaProject', params: { id }, query: { canvas: '1' } })
 }
@@ -261,7 +262,7 @@ watch(running, (value) => {
   stopPolling()
   if (value) {
     timer = setInterval(async () => {
-      detail.value = await DramaProjectApi.getProjectDetailMy(projectId!)
+      detail.value = await getDramaProjectDetailMy(projectId!)
     }, POLL_INTERVAL)
   }
 })

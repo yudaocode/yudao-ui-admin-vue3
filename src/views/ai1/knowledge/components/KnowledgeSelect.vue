@@ -11,7 +11,8 @@
   </el-select>
 </template>
 <script lang="ts" setup>
-import { KnowledgeApi, KnowledgeVO } from '@/api/ai1/knowledge'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+import { getSimpleKnowledgeList } from '@/api/ai1/knowledge'
 
 /** AI 知识库 选择器：当前用户可用的（本人的，或已公开且启用的） */
 defineOptions({ name: 'AiKnowledgeSelect', inheritAttrs: false })
@@ -29,7 +30,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
 }>()
 
-const list = ref<Pick<KnowledgeVO, 'id' | 'name'>[]>([]) // 知识库 列表
+const list = ref<Pick<AiKnowledgeRespVO, 'id' | 'name'>[]>([]) // 知识库 列表
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -37,6 +38,6 @@ const selectValue = computed({
 
 /** 初始化 */
 onMounted(async () => {
-  list.value = await KnowledgeApi.getKnowledgeSimpleList()
+  list.value = await getSimpleKnowledgeList()
 })
 </script>

@@ -314,9 +314,9 @@
 
 <script setup lang="ts">
 import * as FileApi from '@/api/infra/file'
-import type { DramaProjectDetailVO } from '@/api/ai1/creation/drama/project'
-import { DramaCanvasApi } from '@/api/ai1/creation/drama/canvas'
-import { DramaAssetApi } from '@/api/ai1/creation/drama/asset'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import { getDramaDirector, saveDramaDirector } from '@/api/ai1/creation/drama/canvas'
+import { createDramaMotionReference } from '@/api/ai1/creation/drama/asset'
 import {
   battleDirector,
   cameraAt,
@@ -346,17 +346,17 @@ import {
   type ObjectKey,
   type Vec3
 } from './director'
-import DirectorViewport from './DirectorViewport.vue'
-import DirectorTimeline from './DirectorTimeline.vue'
-import DirectorInspector from './DirectorInspector.vue'
-import DirectorCaptureDialog from './DirectorCaptureDialog.vue'
-import { useDramaAutoSave } from '../canvas/useAutoSave'
+import DirectorViewport from './modules/director-viewport.vue'
+import DirectorTimeline from './modules/director-timeline.vue'
+import DirectorInspector from './modules/director-inspector.vue'
+import DirectorCaptureDialog from './modules/director-capture-dialog.vue'
+import { useDramaAutoSave } from '../canvas/use-auto-save'
 import { until } from '@vueuse/core'
 
 /** AI 短剧：3D 导演 */
 defineOptions({ name: 'AiDramaDirector' })
 
-const props = defineProps<{ detail: DramaProjectDetailVO }>()
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ saved: [nodeId: string, summary: string]; refresh: [] }>()
 const message = useMessage() // 消息弹窗
 
@@ -428,10 +428,10 @@ const open = async (id: string, nodeTitle: string, sourceNodeId?: string) => {
     // 先等上一个工程在途的保存结束，再加载：不被旧的回包覆盖修订号
     await waitSaved()
     const projectId = props.detail.project.id
-    const data = await DramaCanvasApi.getDirector(projectId, id)
+    const data = await getDramaDirector(projectId, id)
     let document = data.document
     if (!document && sourceNodeId) {
-      document = (await DramaCanvasApi.getDirector(projectId, sourceNodeId)).document
+      document = (await getDramaDirector(projectId, sourceNodeId)).document
     }
     if (current !== generation) {
       return
@@ -482,7 +482,7 @@ const persist = async (silent = false) => {
     // 以本次提交的文档为保存基线：保存期间的后续修改仍为未保存，回包只更新修订号
     const json = JSON.stringify(doc.value)
     const snapshot: DirectorDocument = JSON.parse(json)
-    const nextRevision = await DramaCanvasApi.saveDirector({
+    const nextRevision = await saveDramaDirector({
       projectId: props.detail.project.id,
       nodeId: id,
       revision: revision.value,
@@ -972,7 +972,7 @@ const handleExportVideo = async () => {
   progress.value = 0
   controller = new AbortController()
   try {
-    const { exportDirectorVideo } = await import('./directorExport')
+    const { exportDirectorVideo } = await import('./director-export')
     videoBlob.value = await exportDirectorVideo(
       doc.value,
       (value) => (progress.value = value),
@@ -996,7 +996,7 @@ const handleExportFrame = async () => {
   stop()
   exporting.value = true
   try {
-    const { exportDirectorFrame } = await import('./directorExport')
+    const { exportDirectorFrame } = await import('./director-export')
     saveBlob(
       await exportDirectorFrame(doc.value, frame.value),
       `${filename()}-第${frame.value}帧.png`
@@ -1016,7 +1016,7 @@ const handleSaveReference = async () => {
   try {
     const file = new File([videoBlob.value!], `${filename()}-白模预演.mp4`, { type: 'video/mp4' })
     const { data: fileUrl } = await FileApi.updateFile({ file })
-    await DramaAssetApi.createMotionReference({
+    await createDramaMotionReference({
       projectId: props.detail.project.id,
       name: `${title.value.slice(0, 40)} · 白模预演`,
       fileUrl

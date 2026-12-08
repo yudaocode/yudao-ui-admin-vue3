@@ -5,7 +5,8 @@
   </el-select>
 </template>
 <script lang="ts" setup>
-import { ModelProviderApi, ModelProviderVO } from '@/api/ai1/model/provider'
+import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
+import { getSimpleModelProviderList } from '@/api/ai1/model/provider'
 
 /** AI 模型供应商选择器 */
 defineOptions({ name: 'AiModelProviderSelect', inheritAttrs: false })
@@ -23,7 +24,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const list = ref<ModelProviderVO[]>([]) // 模型供应商列表
+const list = ref<AiModelProviderRespVO[]>([]) // 模型供应商列表
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -31,6 +32,6 @@ const selectValue = computed({
 
 /** 加载模型供应商列表 */
 onMounted(async () => {
-  list.value = await ModelProviderApi.getModelProviderSimpleList()
+  list.value = await getSimpleModelProviderList()
 })
 </script>

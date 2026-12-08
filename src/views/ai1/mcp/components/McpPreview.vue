@@ -41,7 +41,7 @@
 
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
-import { Mcp } from '@/api/ai1/mcp'
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
 import { AiMcpTransportOptions } from '@/views/ai1/utils/constants'
 import { formatMcpDisplayUrl } from '@/views/ai1/utils/format'
 import McpToolTable from './McpToolTable.vue'
@@ -51,7 +51,7 @@ defineOptions({ name: 'AiMcpPreview' })
 
 const props = withDefaults(
   defineProps<{
-    getMcp: (id: number) => Promise<Mcp> // 获取 MCP 详情的接口
+    getMcp: (id: number) => Promise<AiMcpRespVO> // 获取 MCP 详情的接口
     emptyText?: string // 没有已发现工具时的提示
   }>(),
   {
@@ -61,7 +61,7 @@ const props = withDefaults(
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(false) // 加载中
-const preview = ref<Mcp>() // 预览的 MCP
+const preview = ref<AiMcpRespVO>() // 预览的 MCP
 
 /** 打开弹窗 */
 const open = async (id: number) => {

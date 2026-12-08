@@ -199,7 +199,12 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import { CommonStatusEnum } from '@/utils/constants'
-import { SandboxApi, SandboxConfig } from '@/api/ai1/sandbox'
+import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
+import {
+  deleteSandboxConfig,
+  getSandboxConfigPage,
+  updateSandboxConfigStatus
+} from '@/api/ai1/sandbox'
 import * as UserApi from '@/api/system/user'
 import SandboxForm from './SandboxForm.vue'
 
@@ -207,7 +212,7 @@ import SandboxForm from './SandboxForm.vue'
 defineOptions({ name: 'AiSandboxConfigList' })
 
 const emit = defineEmits<{
-  openInstance: [config: SandboxConfig] // 查看容器：切到沙箱实例页签，按该配置筛选
+  openInstance: [config: AiSandboxConfigRespVO] // 查看容器：切到沙箱实例页签，按该配置筛选
 }>()
 
 const message = useMessage() // 消息弹窗
@@ -215,7 +220,7 @@ const { t } = useI18n() // 国际化
 const router = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
-const list = ref<SandboxConfig[]>([]) // 列表的数据
+const list = ref<AiSandboxConfigRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -231,7 +236,7 @@ const userMap = ref<Map<number, string>>(new Map()) // 用户编号 → 昵称
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SandboxApi.getSandboxConfigPage(queryParams)
+    const data = await getSandboxConfigPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -261,7 +266,7 @@ const openForm = (type: string, id?: number) => {
 }
 
 /** 开启、停用：停用后下拉不再显示，已绑定的 Agent 执行时不挂沙箱工具，执行结束的容器随即回收 */
-const handleStatusChange = async (row: SandboxConfig) => {
+const handleStatusChange = async (row: AiSandboxConfigRespVO) => {
   const enable = row.status === CommonStatusEnum.ENABLE
   try {
     await message.confirm(
@@ -269,7 +274,7 @@ const handleStatusChange = async (row: SandboxConfig) => {
         ? `确认要开启沙箱配置【${row.name}】吗？`
         : `确认要停用沙箱配置【${row.name}】吗？停用后 Agent 下拉不再显示；已绑定的 Agent 执行时不挂沙箱工具，执行结束的容器随即回收，会话与文件保留，重新开启即恢复。`
     )
-    await SandboxApi.updateSandboxConfigStatus(row.id!, row.status)
+    await updateSandboxConfigStatus(row.id!, row.status)
     message.success(t('common.updateSuccess'))
     await getList()
   } catch {
@@ -279,22 +284,22 @@ const handleStatusChange = async (row: SandboxConfig) => {
 }
 
 /** 删除按钮操作：仍被 Agent 绑定、或仍有未回收的容器时由后端拒绝 */
-const handleDelete = async (row: SandboxConfig) => {
+const handleDelete = async (row: AiSandboxConfigRespVO) => {
   try {
     await message.delConfirm()
-    await SandboxApi.deleteSandboxConfig(row.id!)
+    await deleteSandboxConfig(row.id!)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}
 }
 
 /** 查看容器：切到沙箱实例页签，按该配置筛选 */
-const openInstance = (row: SandboxConfig) => {
+const openInstance = (row: AiSandboxConfigRespVO) => {
   emit('openInstance', row)
 }
 
 /** 查看会话：在会话管理中预填沙箱配置 */
-const openSession = (row: SandboxConfig) => {
+const openSession = (row: AiSandboxConfigRespVO) => {
   router.push({ name: 'AiSessionManager', query: { sandboxConfigId: String(row.id) } })
 }
 

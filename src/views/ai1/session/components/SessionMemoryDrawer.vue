@@ -35,7 +35,8 @@
 
 <script setup lang="ts">
 import { formatDate } from '@/utils/formatTime'
-import { MemoryApi, Memory } from '@/api/ai1/memory'
+import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
+import { clearMemoryMy, getMemoryMy, updateMemoryMy } from '@/api/ai1/memory'
 
 defineOptions({ name: 'SessionMemoryDrawer' })
 
@@ -48,7 +49,7 @@ const message = useMessage() // 消息弹窗
 const visible = ref(false) // 是否显示
 const loading = ref(false) // 加载中
 const saving = ref(false) // 保存中
-const memory = ref<Memory>() // 长期记忆
+const memory = ref<AiAgentMemoryRespVO>() // 长期记忆
 const MEMORY_MAX_LENGTH = 2000 // 记忆正文长度上限，与后端 @Size 一致
 const content = ref('') // 编辑中的正文
 
@@ -66,7 +67,7 @@ defineExpose({ open })
 const getMemory = async () => {
   loading.value = true
   try {
-    memory.value = (await MemoryApi.getMemoryMy(props.agentId!)) || undefined
+    memory.value = (await getMemoryMy(props.agentId!)) || undefined
     content.value = memory.value?.content || ''
   } finally {
     loading.value = false
@@ -85,7 +86,7 @@ const handleSave = async () => {
   }
   saving.value = true
   try {
-    await MemoryApi.updateMemoryMy({ agentId: props.agentId!, content: content.value })
+    await updateMemoryMy({ agentId: props.agentId!, content: content.value })
     message.success('保存成功')
     await getMemory()
   } finally {
@@ -97,7 +98,7 @@ const handleSave = async () => {
 const handleClear = async () => {
   try {
     await message.confirm('清空后，已有对话不会再被归档为记忆，确认清空？')
-    await MemoryApi.clearMemoryMy(props.agentId!)
+    await clearMemoryMy(props.agentId!)
     message.success('已清空')
     await getMemory()
   } catch {}

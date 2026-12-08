@@ -11,7 +11,8 @@
   </el-select>
 </template>
 <script lang="ts" setup>
-import { AgentApi, Agent } from '@/api/ai1/agent'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+import { getAgentAdminSimpleList, getSimpleAgentList } from '@/api/ai1/agent'
 
 /** AI Agent 选择器 */
 defineOptions({ name: 'AiAgentSelect', inheritAttrs: false })
@@ -32,7 +33,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
 }>()
 
-const list = ref<Pick<Agent, 'id' | 'name' | 'avatar'>[]>([]) // Agent 列表
+const list = ref<Pick<AiAgentRespVO, 'id' | 'name' | 'avatar'>[]>([]) // Agent 列表
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -41,7 +42,7 @@ const selectValue = computed({
 /** 初始化 */
 onMounted(async () => {
   list.value = props.admin
-    ? await AgentApi.getAgentAdminSimpleList(props.status)
-    : await AgentApi.getAgentSimpleList()
+    ? await getAgentAdminSimpleList(props.status)
+    : await getSimpleAgentList()
 })
 </script>

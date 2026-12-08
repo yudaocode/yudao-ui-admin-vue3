@@ -69,11 +69,12 @@
 <script lang="ts" setup>
 import { useRoute, useRouter } from 'vue-router'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import UploadStep from './UploadStep.vue'
-import SplitStep from './SplitStep.vue'
-import ProcessStep from './ProcessStep.vue'
-import { KnowledgeDocumentApi } from '@/api/ai1/knowledge/document'
-import { KnowledgeApi, KnowledgeVO } from '@/api/ai1/knowledge'
+import UploadStep from './modules/upload-step.vue'
+import SplitStep from './modules/split-step.vue'
+import ProcessStep from './modules/process-step.vue'
+import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+import { getKnowledge } from '@/api/ai1/knowledge'
 import { KnowledgeChunkStrategyEnum } from '../../../constants'
 import { pick } from 'lodash-es'
 
@@ -87,7 +88,7 @@ const documentSegmentRef = ref()
 const processCompleteRef = ref()
 const currentStep = ref(0) // 步骤控制
 const steps = [{ title: '导入来源' }, { title: '导入规则' }, { title: '提交导入' }]
-const knowledge = ref<KnowledgeVO>() // 知识库，用于只读展示解析设置
+const knowledge = ref<AiKnowledgeRespVO>() // 知识库，用于只读展示解析设置
 const formData = ref({
   knowledgeId: undefined as any, // 知识库编号
   id: undefined as any, // 编辑的文档编号(documentId)
@@ -128,7 +129,7 @@ const initData = async () => {
   // 【修改场景】从路由参数中获取文档 ID，只改分段规则
   const documentId = route.query.id
   if (documentId) {
-    const document = await KnowledgeDocumentApi.getKnowledgeDocument(documentId as any)
+    const document = await getKnowledgeDocument(documentId as any)
     Object.assign(
       formData.value,
       pick(document, [
@@ -150,7 +151,7 @@ const initData = async () => {
   }
   // 解析设置只读展示
   if (formData.value.knowledgeId) {
-    knowledge.value = await KnowledgeApi.getKnowledge(formData.value.knowledgeId)
+    knowledge.value = await getKnowledge(formData.value.knowledgeId)
   }
 }
 

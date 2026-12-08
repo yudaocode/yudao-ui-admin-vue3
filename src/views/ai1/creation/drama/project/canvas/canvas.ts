@@ -3,8 +3,8 @@
  *
  * 节点执行（保存剧本、出图、生成视频等）调用各自的业务接口，并把业务编号记在节点的 business 中；画布只保存文档
  */
-import type { DramaProjectDetailVO } from '@/api/ai1/creation/drama/project'
-import type { DramaStoryboardVO } from '@/api/ai1/creation/drama/storyboard'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
 import {
   getDramaProps,
   getDramaStoryboardFrame,
@@ -284,7 +284,7 @@ export interface DramaResource {
   title: string
   subtitle: string
   imageUrl?: string
-  storyboard?: DramaStoryboardVO
+  storyboard?: AiDramaStoryboardRespVO
 }
 
 export interface DramaResourceLink {
@@ -303,7 +303,7 @@ export const DRAMA_RESOURCE_LABELS: Record<DramaResourceKind, string> = {
 }
 
 /** 构建资源关系图：角色形象、场景、道具、角色声音指向引用它们的镜头 */
-export const buildDramaResourceGraph = (detail: DramaProjectDetailVO) => {
+export const buildDramaResourceGraph = (detail: AiDramaProjectDetailRespVO) => {
   const resources: DramaResource[] = []
   detail.characters.forEach((character) => {
     character.appearances.forEach((appearance) =>
@@ -395,12 +395,12 @@ export const buildDramaResourceGraph = (detail: DramaProjectDetailVO) => {
  * 资源连到镜头（或断开）后，镜头需要保存的引用；连线只改业务引用，不改图片、视频
  */
 export const bindDramaResource = (
-  detail: DramaProjectDetailVO,
-  storyboard: DramaStoryboardVO,
+  detail: AiDramaProjectDetailRespVO,
+  storyboard: AiDramaStoryboardRespVO,
   resource: DramaResource,
   remove = false
-): DramaStoryboardVO => {
-  const result: DramaStoryboardVO = JSON.parse(JSON.stringify(storyboard))
+): AiDramaStoryboardRespVO => {
+  const result: AiDramaStoryboardRespVO = JSON.parse(JSON.stringify(storyboard))
   if (resource.kind === 'character') {
     // 同一角色只保留一个形象
     const character = detail.characters.find((item) =>

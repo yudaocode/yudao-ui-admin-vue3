@@ -135,8 +135,9 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { SandboxConfig } from '@/api/ai1/sandbox'
-import { SandboxInstanceApi, SandboxInstance } from '@/api/ai1/sandbox/instance'
+import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
+import type { AiSandboxInstanceRespVO } from '@/api/ai1/sandbox/instance'
+import { getSandboxInstancePage } from '@/api/ai1/sandbox/instance'
 import SandboxConfigSelect from '../components/SandboxConfigSelect.vue'
 
 /** AI 沙箱实例：已回收的实例仍可查 */
@@ -149,7 +150,7 @@ const props = defineProps<{
 const router = useRouter() // 路由
 
 const loading = ref(true) // 列表的加载中
-const list = ref<SandboxInstance[]>([]) // 列表的数据
+const list = ref<AiSandboxInstanceRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -162,14 +163,14 @@ const sandboxConfigSelectRef = ref() // 沙箱配置筛选：含已停用
 
 /** 沙箱配置名称：已删除时显示编号 */
 const getSandboxConfigName = (id: number) =>
-  sandboxConfigSelectRef.value?.list.find((item: SandboxConfig) => item.id === id)?.name ||
+  sandboxConfigSelectRef.value?.list.find((item: AiSandboxConfigRespVO) => item.id === id)?.name ||
   `配置#${id}`
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SandboxInstanceApi.getSandboxInstancePage(queryParams)
+    const data = await getSandboxInstancePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -190,7 +191,7 @@ const resetQuery = () => {
 }
 
 /** 查看会话：在会话管理中按配置与实例筛选 */
-const openSession = (row: SandboxInstance) => {
+const openSession = (row: AiSandboxInstanceRespVO) => {
   router.push({
     name: 'AiSessionManager',
     query: { sandboxConfigId: String(row.sandboxConfigId), sandboxInstanceId: String(row.id) }

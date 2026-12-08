@@ -88,7 +88,8 @@
 <script setup lang="ts">
 import { formatDate } from '@/utils/formatTime'
 import { useUserStore } from '@/store/modules/user'
-import { KnowledgeApi, KnowledgeMarketVO } from '@/api/ai1/knowledge'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+import { getKnowledgeMarketPage } from '@/api/ai1/knowledge'
 import MarketCard from '@/views/ai1/components/MarketCard.vue'
 import KnowledgeForm from '../components/KnowledgeForm.vue'
 
@@ -101,7 +102,7 @@ const userStore = useUserStore()
 const currentUserId = computed(() => userStore.getUser.id)
 
 const loading = ref(true) // 列表的加载中
-const list = ref<KnowledgeMarketVO[]>([]) // 列表的数据
+const list = ref<AiKnowledgeRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -115,7 +116,7 @@ const formRef = ref() // 查看弹窗
 const getList = async () => {
   loading.value = true
   try {
-    const data = await KnowledgeApi.getKnowledgeMarketPage(queryParams)
+    const data = await getKnowledgeMarketPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

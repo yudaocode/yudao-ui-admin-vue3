@@ -68,14 +68,13 @@
           />
         </el-form-item>
         <el-form-item label="重排模型">
-          <el-select v-model="rerankModelId" clearable placeholder="沿用库配置" class="!w-full">
-            <el-option
-              v-for="item in rerankModelList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </el-select>
+          <ModelSelect
+            v-model="rerankModelId"
+            :type="AiModelTypeEnum.RERANK"
+            clearable
+            placeholder="沿用库配置"
+            class="!w-full"
+          />
         </el-form-item>
         <el-form-item label="召回候选上限">
           <el-input-number
@@ -373,15 +372,16 @@
 
 <script setup lang="ts">
 import { useMessage } from '@/hooks/web/useMessage'
-import {
-  KnowledgeChunkApi,
-  KnowledgeChunkSearchItem,
-  KnowledgeChunkSearchReq,
-  KnowledgeChunkSearchResp
+import type {
+  AiKnowledgeChunkSearchItem,
+  AiKnowledgeChunkSearchReqVO,
+  AiKnowledgeChunkSearchRespVO
 } from '@/api/ai1/knowledge/chunk'
-import { KnowledgeApi, KnowledgeSearchConfig, KnowledgeVO } from '@/api/ai1/knowledge'
-import { ModelApi, ModelVO } from '@/api/ai1/model'
+import { searchKnowledgeChunk, searchKnowledgeChunkForCompare } from '@/api/ai1/knowledge/chunk'
+import type { AiKnowledgeRespVO, AiKnowledgeSearchConfig } from '@/api/ai1/knowledge'
+import { getKnowledge, updateKnowledgeSearchConfig } from '@/api/ai1/knowledge'
 import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
 import { getIntDictOptions, getDictLabel, DICT_TYPE } from '@/utils/dict'
 import { getDefaultSearchConfig, KnowledgeRetrievalModeEnum } from '../../constants'
 
@@ -393,17 +393,16 @@ const route = useRoute() // 路由
 const router = useRouter() // 路由
 
 const knowledgeId = ref<number>()
-const knowledge = ref<KnowledgeVO>()
-const rerankModelList = ref<ModelVO[]>([])
+const knowledge = ref<AiKnowledgeRespVO>()
 const loading = ref(false) // 加载状态
 const saving = ref(false)
 const searched = ref(false)
-const resp = ref<KnowledgeChunkSearchResp>()
+const resp = ref<AiKnowledgeChunkSearchRespVO>()
 const queryContent = ref('')
 const rerankModelId = ref<number>()
 const expanded = reactive<Record<number, boolean>>({})
 /** 本次参数覆盖：全部可空，null 表示沿用库配置 */
-const overrides = reactive<Record<keyof KnowledgeSearchConfig, number | null>>({
+const overrides = reactive<Record<keyof AiKnowledgeSearchConfig, number | null>>({
   topK: null,
   similarityThreshold: null,
   neighborChunkCount: null,
@@ -415,7 +414,7 @@ const overrides = reactive<Record<keyof KnowledgeSearchConfig, number | null>>({
 })
 
 /** 库配置：只用于展示与 placeholder，未配置的字段按默认值展示；召回、重排候选数为空时由后端按 Top K 推导，不套用默认值 */
-const libConfig = computed<KnowledgeSearchConfig>(() => {
+const libConfig = computed<AiKnowledgeSearchConfig>(() => {
   const config = knowledge.value?.searchConfig || {}
   return {
     ...getDefaultSearchConfig(),
@@ -424,7 +423,7 @@ const libConfig = computed<KnowledgeSearchConfig>(() => {
     rerankCandidateCount: config.rerankCandidateCount
   }
 })
-const results = computed<KnowledgeChunkSearchItem[]>(() => resp.value?.list || [])
+const results = computed<AiKnowledgeChunkSearchItem[]>(() => resp.value?.list || [])
 const modeLabel = computed(() =>
   getDictLabel(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE, knowledge.value?.retrievalMode)
 )
@@ -447,14 +446,14 @@ const stageCosts = computed(() => {
 })
 
 /** 仅保留有值的覆盖项 */
-const getEffectiveOverrides = (): KnowledgeSearchConfig => {
+const getEffectiveOverrides = (): AiKnowledgeSearchConfig => {
   const data: Record<string, number> = {}
   Object.entries(overrides).forEach(([key, value]) => {
     if (value !== null && value !== undefined) {
       data[key] = value
     }
   })
-  return data as KnowledgeSearchConfig
+  return data as AiKnowledgeSearchConfig
 }
 const hasOverrides = computed(
   () => Object.keys(getEffectiveOverrides()).length > 0 || !!rerankModelId.value
@@ -471,7 +470,7 @@ const getRetrievalResult = async () => {
   loading.value = true
   resp.value = undefined
   try {
-    resp.value = await KnowledgeChunkApi.searchKnowledgeChunk({
+    resp.value = await searchKnowledgeChunk({
       knowledgeId: knowledgeId.value!,
       content: queryContent.value,
       searchConfig: getEffectiveOverrides(),
@@ -490,7 +489,7 @@ const getRetrievalResult = async () => {
 /** 对比的一列：未运行 / 检索中 / 失败 / 完成（完成后再区分无命中、已降级、有结果） */
 interface CompareColumn {
   status: 'idle' | 'loading' | 'error' | 'done'
-  resp?: KnowledgeChunkSearchResp
+  resp?: AiKnowledgeChunkSearchRespVO
   error?: string
 }
 type CompareMode = 'VECTOR' | 'HYBRID'
@@ -534,7 +533,7 @@ const handleCompare = async () => {
   compareVisible.value = true
   comparing.value = true
   compareQuery.value = queryContent.value
-  const req: KnowledgeChunkSearchReq = {
+  const req: AiKnowledgeChunkSearchReqVO = {
     knowledgeId: knowledgeId.value!,
     content: queryContent.value,
     searchConfig: getEffectiveOverrides(),
@@ -548,7 +547,7 @@ const handleCompare = async () => {
         column.resp = undefined
         column.error = undefined
         try {
-          const result = await KnowledgeChunkApi.searchKnowledgeChunkForCompare({
+          const result = await searchKnowledgeChunkForCompare({
             ...req,
             retrievalMode: mode
           })
@@ -579,14 +578,16 @@ const handleSaveConfig = async () => {
   }
   saving.value = true
   try {
-    await KnowledgeApi.updateKnowledgeSearchConfig({
+    await updateKnowledgeSearchConfig({
       id: knowledgeId.value!,
       searchConfig: getEffectiveOverrides(),
       rerankModelId: rerankModelId.value ?? knowledge.value?.rerankModelId ?? null
     })
     message.success('已保存为库配置')
     await loadKnowledge()
-    Object.keys(overrides).forEach((key) => (overrides[key as keyof KnowledgeSearchConfig] = null))
+    Object.keys(overrides).forEach(
+      (key) => (overrides[key as keyof AiKnowledgeSearchConfig] = null)
+    )
     rerankModelId.value = undefined
   } finally {
     saving.value = false
@@ -594,7 +595,7 @@ const handleSaveConfig = async () => {
 }
 
 /** 文档名、分段号、页码、章节跳到分段页，按 documentId、chunkId 定位 */
-const goChunk = (item: KnowledgeChunkSearchItem) => {
+const goChunk = (item: AiKnowledgeChunkSearchItem) => {
   router.push({
     name: 'AiKnowledgeChunk',
     query: { documentId: item.documentId, chunkId: item.chunkId }
@@ -602,7 +603,7 @@ const goChunk = (item: KnowledgeChunkSearchItem) => {
 }
 
 const loadKnowledge = async () => {
-  knowledge.value = await KnowledgeApi.getKnowledge(knowledgeId.value!)
+  knowledge.value = await getKnowledge(knowledgeId.value!)
 }
 
 /** 初始化 **/
@@ -614,7 +615,6 @@ onMounted(async () => {
     return
   }
   knowledgeId.value = Number(route.query.knowledgeId)
-  rerankModelList.value = await ModelApi.getModelSimpleList(AiModelTypeEnum.RERANK)
   await loadKnowledge()
 })
 </script>

@@ -180,14 +180,15 @@
 </template>
 
 <script setup lang="ts">
-import { ModelApi, ModelVO } from '@/api/ai1/model'
-import ModelForm from './ModelForm.vue'
+import type { AiModelRespVO } from '@/api/ai1/model'
+import { deleteModel, getModelPage, testModel } from '@/api/ai1/model'
+import ModelForm from './modules/model-form.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import { checkPermi } from '@/utils/permission'
-import { ModelProviderVO } from '@/api/ai1/model/provider'
-import ProviderList from './ProviderList.vue'
-import ModelImportForm from './ModelImportForm.vue'
+import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
+import ProviderList from './modules/provider-list.vue'
+import ModelImportForm from './modules/model-import-form.vue'
 
 /** API 模型列表：左侧模型供应商，右侧选中供应商下的模型 */
 defineOptions({ name: 'AiModel' })
@@ -198,13 +199,13 @@ const { t } = useI18n() // 国际化
 // ========== 左侧：模型供应商 ==========
 
 const providerLoading = ref(true) // 供应商列表的加载中
-const selectedProvider = ref<ModelProviderVO>() // 选中的供应商
+const selectedProvider = ref<AiModelProviderRespVO>() // 选中的供应商
 const isSelectedProviderEnabled = computed(
   () => selectedProvider.value?.status === CommonStatusEnum.ENABLE
 )
 
 /** 选中的供应商变化或其数据已更新：回到第一页，刷新模型列表 */
-const handleProviderChange = (provider?: ModelProviderVO) => {
+const handleProviderChange = (provider?: AiModelProviderRespVO) => {
   selectedProvider.value = provider
   handleQuery()
 }
@@ -212,7 +213,7 @@ const handleProviderChange = (provider?: ModelProviderVO) => {
 // ========== 右侧：模型列表 ==========
 
 const loading = ref(false) // 列表的加载中
-const list = ref<ModelVO[]>([]) // 列表的数据
+const list = ref<AiModelRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -234,7 +235,7 @@ const getList = async () => {
   }
   loading.value = true
   try {
-    const data = await ModelApi.getModelPage({ ...queryParams, providerId })
+    const data = await getModelPage({ ...queryParams, providerId })
     list.value = data.list
     total.value = data.total
   } finally {
@@ -271,10 +272,10 @@ const openImport = () => {
 
 /** 验证按钮操作：按类型实际调用一次，展示根因 */
 const testingId = ref<number>()
-const handleTest = async (row: ModelVO) => {
+const handleTest = async (row: AiModelRespVO) => {
   testingId.value = row.id
   try {
-    const result = await ModelApi.testModel(row.id!)
+    const result = await testModel(row.id!)
     const detail = `${result.message}${result.elapsedMs !== undefined ? `（${result.elapsedMs}ms）` : ''}`
     if (result.success) {
       message.success(detail)
@@ -292,7 +293,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ModelApi.deleteModel(id)
+    await deleteModel(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
