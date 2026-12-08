@@ -171,7 +171,7 @@
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as BusinessApi from '@/api/crm/business'
-import BusinessForm from './BusinessForm.vue'
+import BusinessForm from './modules/form.vue'
 import { erpPriceTableColumnFormatter } from '@/utils'
 import { TabsPaneContext } from 'element-plus'
 
@@ -182,12 +182,12 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<BusinessApi.CrmBusinessRespVO[]>([]) // 列表的数据
+const queryParams = reactive<BusinessApi.CrmBusinessPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  sceneType: '1', // 默认和 activeName 相等
-  name: null
+  sceneType: 1, // 默认和 activeName 相等
+  name: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
@@ -222,7 +222,7 @@ const handleTabClick = (tab: TabsPaneContext) => {
   if (tab.paneName === undefined) {
     return
   }
-  queryParams.sceneType = String(tab.paneName)
+  queryParams.sceneType = Number(tab.paneName)
   handleQuery()
 }
 

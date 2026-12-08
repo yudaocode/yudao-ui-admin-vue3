@@ -1,12 +1,33 @@
 import request from '@/config/axios'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+import type { UserSimpleRespVO } from '@/api/system/user'
 
-export interface CustomerLimitConfigVO {
-  id?: number
-  type?: number
-  userIds?: string
-  deptIds?: string
-  maxCount?: number
-  dealCountEnabled?: boolean
+/** 客户限制配置分页 Request VO */
+export interface CrmCustomerLimitConfigPageReqVO extends PageParam {
+  type?: number // 规则类型
+}
+
+/** 客户限制配置 Response VO */
+export interface CrmCustomerLimitConfigRespVO {
+  id: number // 编号
+  type: number // 规则类型
+  userIds?: number[] // 规则适用人群
+  deptIds?: number[] // 规则适用部门
+  maxCount: number // 数量上限
+  dealCountEnabled?: boolean // 成交客户是否占有拥有客户数
+  users?: UserSimpleRespVO[] // 规则适用人群名称
+  depts?: DeptSimpleRespVO[] // 规则适用部门名称
+  createTime: Date // 创建时间
+}
+
+/** 客户限制配置创建/更新 Request VO */
+export interface CrmCustomerLimitConfigSaveReqVO {
+  id?: number // 编号
+  type: number // 规则类型
+  userIds?: number[] // 规则适用人群
+  deptIds?: number[] // 规则适用部门
+  maxCount: number // 数量上限
+  dealCountEnabled?: boolean // 成交客户是否占有拥有客户数（当 type = 1 时）
 }
 
 /**
@@ -23,27 +44,32 @@ export enum LimitConfType {
   CUSTOMER_LOCK_LIMIT = 2
 }
 
-// 查询客户限制配置列表
-export const getCustomerLimitConfigPage = async (params) => {
-  return await request.get({ url: `/crm/customer-limit-config/page`, params })
+/** 查询客户限制配置列表 */
+export const getCustomerLimitConfigPage = async (params: CrmCustomerLimitConfigPageReqVO) => {
+  return await request.get<PageResult<CrmCustomerLimitConfigRespVO[]>>({
+    url: `/crm/customer-limit-config/page`,
+    params
+  })
 }
 
-// 查询客户限制配置详情
+/** 查询客户限制配置详情 */
 export const getCustomerLimitConfig = async (id: number) => {
-  return await request.get({ url: `/crm/customer-limit-config/get?id=` + id })
+  return await request.get<CrmCustomerLimitConfigRespVO>({
+    url: `/crm/customer-limit-config/get?id=` + id
+  })
 }
 
-// 新增客户限制配置
-export const createCustomerLimitConfig = async (data: CustomerLimitConfigVO) => {
-  return await request.post({ url: `/crm/customer-limit-config/create`, data })
+/** 新增客户限制配置 */
+export const createCustomerLimitConfig = async (data: CrmCustomerLimitConfigSaveReqVO) => {
+  return await request.post<number>({ url: `/crm/customer-limit-config/create`, data })
 }
 
-// 修改客户限制配置
-export const updateCustomerLimitConfig = async (data: CustomerLimitConfigVO) => {
-  return await request.put({ url: `/crm/customer-limit-config/update`, data })
+/** 修改客户限制配置 */
+export const updateCustomerLimitConfig = async (data: CrmCustomerLimitConfigSaveReqVO) => {
+  return await request.put<boolean>({ url: `/crm/customer-limit-config/update`, data })
 }
 
-// 删除客户限制配置
+/** 删除客户限制配置 */
 export const deleteCustomerLimitConfig = async (id: number) => {
-  return await request.delete({ url: `/crm/customer-limit-config/delete?id=` + id })
+  return await request.delete<boolean>({ url: `/crm/customer-limit-config/delete?id=` + id })
 }

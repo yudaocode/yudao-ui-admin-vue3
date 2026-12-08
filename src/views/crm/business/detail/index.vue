@@ -60,19 +60,19 @@
 <script lang="ts" setup>
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as BusinessApi from '@/api/crm/business'
-import BusinessDetailsHeader from './BusinessDetailsHeader.vue'
-import BusinessDetailsInfo from './BusinessDetailsInfo.vue'
+import BusinessDetailsHeader from './modules/header.vue'
+import BusinessDetailsInfo from './modules/info.vue'
 import PermissionList from '@/views/crm/permission/components/PermissionList.vue' // 团队成员列表（权限）
 import { BizTypeEnum } from '@/api/crm/permission'
-import { OperateLogVO } from '@/api/system/operatelog'
+import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import { getOperateLogPage } from '@/api/crm/operateLog'
-import BusinessForm from '@/views/crm/business/BusinessForm.vue'
+import BusinessForm from '@/views/crm/business/modules/form.vue'
 import CrmTransferForm from '@/views/crm/permission/components/TransferForm.vue'
 import FollowUpList from '@/views/crm/followup/index.vue'
 import ContactList from '@/views/crm/contact/components/ContactList.vue'
-import BusinessUpdateStatusForm from '@/views/crm/business/BusinessUpdateStatusForm.vue'
+import BusinessUpdateStatusForm from '@/views/crm/business/detail/modules/status-form.vue'
 import ContractList from '@/views/crm/contract/components/ContractList.vue'
-import BusinessProductList from '@/views/crm/business/detail/BusinessProductList.vue'
+import BusinessProductList from '@/views/crm/business/detail/modules/product-list.vue'
 
 defineOptions({ name: 'CrmBusinessDetail' })
 
@@ -80,7 +80,7 @@ const message = useMessage()
 
 const businessId = ref(0) // 线索编号
 const loading = ref(true) // 加载中
-const business = ref<BusinessApi.BusinessVO>({} as BusinessApi.BusinessVO) // 商机详情
+const business = ref<BusinessApi.CrmBusinessRespVO>({} as BusinessApi.CrmBusinessRespVO) // 商机详情
 const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表 Ref
 
 /** 获取详情 */
@@ -113,7 +113,7 @@ const transfer = () => {
 }
 
 /** 获取操作日志 */
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
+const logList = ref<CrmOperateLogRespVO[]>([]) // 操作日志列表
 const getOperateLog = async (contactId: number) => {
   if (!contactId) {
     return

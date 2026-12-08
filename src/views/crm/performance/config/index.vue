@@ -51,7 +51,7 @@
         </el-select>
       </el-form-item>
       <el-form-item
-        v-if="queryParams.objectType === PerformanceConfigObjectTypeEnum.DEPT"
+        v-if="queryParams.objectType === PerformanceConfigApi.PerformanceConfigObjectTypeEnum.DEPT"
         label="部门"
         prop="objectId"
       >
@@ -68,7 +68,7 @@
         />
       </el-form-item>
       <el-form-item
-        v-if="queryParams.objectType === PerformanceConfigObjectTypeEnum.USER"
+        v-if="queryParams.objectType === PerformanceConfigApi.PerformanceConfigObjectTypeEnum.USER"
         label="员工"
         prop="objectId"
       >
@@ -179,13 +179,9 @@
 <script setup lang="ts">
 import * as DeptApi from '@/api/system/dept'
 import * as UserApi from '@/api/system/user'
-import {
-  PerformanceConfigObjectTypeEnum,
-  PerformanceConfigApi,
-  CrmPerformanceConfigVO
-} from '@/api/crm/performance/config'
+import * as PerformanceConfigApi from '@/api/crm/performance/config'
 import { BizTypeEnum } from '@/api/crm/permission'
-import PerformanceConfigForm from './PerformanceConfigForm.vue'
+import PerformanceConfigForm from './modules/form.vue'
 import { dateFormatter } from '@/utils/formatTime'
 import { defaultProps, handleTree } from '@/utils/tree'
 import { erpPriceTableColumnFormatter } from '@/utils'
@@ -202,8 +198,8 @@ const bizTypeOptions = [
 ]
 // 目标对象类型选项
 const objectTypeOptions = [
-  { label: '部门', value: PerformanceConfigObjectTypeEnum.DEPT },
-  { label: '员工', value: PerformanceConfigObjectTypeEnum.USER }
+  { label: '部门', value: PerformanceConfigApi.PerformanceConfigObjectTypeEnum.DEPT },
+  { label: '员工', value: PerformanceConfigApi.PerformanceConfigObjectTypeEnum.USER }
 ]
 // 月度目标字段
 const monthFields = [
@@ -223,7 +219,7 @@ const monthFields = [
 
 const loading = ref(false) // 加载中
 const total = ref(0) // 列表总数
-const list = ref<CrmPerformanceConfigVO[]>([]) // 列表的数据
+const list = ref<PerformanceConfigApi.CrmPerformanceConfigRespVO[]>([]) // 列表的数据
 const queryFormRef = ref() // 搜索的表单
 const deptList = ref<Tree[]>([]) // 部门树形结构
 const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 全量用户清单

@@ -169,7 +169,7 @@ import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as ClueApi from '@/api/crm/clue'
-import ClueForm from './ClueForm.vue'
+import ClueForm from './modules/form.vue'
 import { TabsPaneContext } from 'element-plus'
 
 defineOptions({ name: 'CrmClue' })
@@ -179,14 +179,14 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ClueApi.CrmClueRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ClueApi.CrmCluePageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  sceneType: '1', // 默认和 activeName 相等
-  name: null,
-  telephone: null,
-  mobile: null,
+  sceneType: 1, // 默认和 activeName 相等
+  name: undefined,
+  telephone: undefined,
+  mobile: undefined,
   transformStatus: false
 })
 const queryFormRef = ref() // 搜索的表单
@@ -222,7 +222,7 @@ const handleTabClick = (tab: TabsPaneContext) => {
   if (tab.paneName === undefined) {
     return
   }
-  queryParams.sceneType = String(tab.paneName)
+  queryParams.sceneType = Number(tab.paneName)
   handleQuery()
 }
 

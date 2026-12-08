@@ -69,7 +69,7 @@
 <script setup lang="ts">
 import * as BusinessApi from '@/api/crm/business'
 import * as ContactApi from '@/api/crm/contact'
-import BusinessForm from './../BusinessForm.vue'
+import BusinessForm from '../modules/form.vue'
 import { BizTypeEnum } from '@/api/crm/permission'
 import BusinessListModal from './BusinessListModal.vue'
 import { erpPriceTableColumnFormatter } from '@/utils'
@@ -86,12 +86,12 @@ const props = defineProps<{
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<BusinessApi.CrmBusinessRespVO[]>([]) // 列表的数据
+const queryParams = reactive<BusinessApi.CrmBusinessPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  customerId: undefined as unknown, // 允许 undefined + number
-  contactId: undefined as unknown // 允许 undefined + number
+  customerId: undefined,
+  contactId: undefined
 })
 
 /** 查询列表 */
@@ -102,7 +102,7 @@ const getList = async () => {
     queryParams.customerId = undefined
     queryParams.contactId = undefined
     // 执行查询
-    let data = { list: [], total: 0 }
+    let data: PageResult<BusinessApi.CrmBusinessRespVO[]> = { list: [], total: 0 }
     switch (props.bizType) {
       case BizTypeEnum.CRM_CUSTOMER:
         queryParams.customerId = props.bizId
@@ -149,8 +149,8 @@ const createContactBusinessList = async (businessIds: number[]) => {
   const data = {
     contactId: props.bizId,
     businessIds: businessIds
-  } as ContactApi.ContactBusinessReqVO
-  businessRef.value.getSelectionRows().forEach((row: BusinessApi.BusinessVO) => {
+  } as ContactApi.CrmContactBusinessReqVO
+  businessRef.value.getSelectionRows().forEach((row: BusinessApi.CrmBusinessRespVO) => {
     data.businessIds.push(row.id)
   })
   await ContactApi.createContactBusinessList(data)
@@ -164,8 +164,10 @@ const businessRef = ref()
 const deleteContactBusinessList = async () => {
   const data = {
     contactId: props.bizId,
-    businessIds: businessRef.value.getSelectionRows().map((row: BusinessApi.BusinessVO) => row.id)
-  } as ContactApi.ContactBusinessReqVO
+    businessIds: businessRef.value
+      .getSelectionRows()
+      .map((row: BusinessApi.CrmBusinessRespVO) => row.id)
+  } as ContactApi.CrmContactBusinessReqVO
   if (data.businessIds.length === 0) {
     return message.error('未选择商机')
   }

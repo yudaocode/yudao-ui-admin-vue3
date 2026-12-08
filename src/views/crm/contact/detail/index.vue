@@ -44,14 +44,14 @@
 <script lang="ts" setup>
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as ContactApi from '@/api/crm/contact'
-import ContactDetailsHeader from '@/views/crm/contact/detail/ContactDetailsHeader.vue'
-import ContactDetailsInfo from '@/views/crm/contact/detail/ContactDetailsInfo.vue'
+import ContactDetailsHeader from '@/views/crm/contact/detail/modules/header.vue'
+import ContactDetailsInfo from '@/views/crm/contact/detail/modules/info.vue'
 import BusinessList from '@/views/crm/business/components/BusinessList.vue' // 商机列表
 import PermissionList from '@/views/crm/permission/components/PermissionList.vue' // 团队成员列表（权限）
 import { BizTypeEnum } from '@/api/crm/permission'
-import { OperateLogVO } from '@/api/system/operatelog'
+import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import { getOperateLogPage } from '@/api/crm/operateLog'
-import ContactForm from '@/views/crm/contact/ContactForm.vue'
+import ContactForm from '@/views/crm/contact/modules/form.vue'
 import CrmTransferForm from '@/views/crm/permission/components/TransferForm.vue'
 import FollowUpList from '@/views/crm/followup/index.vue'
 
@@ -61,7 +61,7 @@ const message = useMessage()
 
 const contactId = ref(0) // 线索编号
 const loading = ref(true) // 加载中
-const contact = ref<ContactApi.ContactVO>({} as ContactApi.ContactVO) // 联系人详情
+const contact = ref<ContactApi.CrmContactRespVO>({} as ContactApi.CrmContactRespVO) // 联系人详情
 const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表 Ref
 
 /** 获取详情 */
@@ -88,7 +88,7 @@ const transfer = () => {
 }
 
 /** 获取操作日志 */
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
+const logList = ref<CrmOperateLogRespVO[]>([]) // 操作日志列表
 const getOperateLog = async (contactId: number) => {
   if (!contactId) {
     return

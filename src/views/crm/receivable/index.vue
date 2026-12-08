@@ -209,7 +209,7 @@ import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as ReceivableApi from '@/api/crm/receivable'
-import ReceivableForm from './ReceivableForm.vue'
+import ReceivableForm from './components/form.vue'
 import * as CustomerApi from '@/api/crm/customer'
 import { TabsPaneContext } from 'element-plus'
 import { erpPriceTableColumnFormatter } from '@/utils'
@@ -220,25 +220,25 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ReceivableApi.ReceivableVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ReceivableApi.CrmReceivableRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ReceivableApi.CrmReceivablePageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  sceneType: '1', // 默认和 activeName 相等
+  sceneType: 1, // 默认和 activeName 相等
   no: undefined,
   customerId: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 const activeName = ref('1') // 列表 tab
-const customerList = ref<CustomerApi.CustomerVO[]>([]) // 客户列表
+const customerList = ref<CustomerApi.CrmCustomerRespVO[]>([]) // 客户列表
 
 /** tab 切换 */
 const handleTabClick = (tab: TabsPaneContext) => {
   if (tab.paneName === undefined) {
     return
   }
-  queryParams.sceneType = String(tab.paneName)
+  queryParams.sceneType = Number(tab.paneName)
   handleQuery()
 }
 
@@ -286,7 +286,7 @@ const handleDelete = async (id: number) => {
 }
 
 /** 提交审核 **/
-const handleSubmit = async (row: ReceivableApi.ReceivableVO) => {
+const handleSubmit = async (row: ReceivableApi.CrmReceivableRespVO) => {
   await message.confirm(`您确定提交编号为【${row.no}】的回款审核吗？`)
   await ReceivableApi.submitReceivable(row.id)
   message.success('提交审核成功！')
@@ -294,7 +294,7 @@ const handleSubmit = async (row: ReceivableApi.ReceivableVO) => {
 }
 
 /** 查看审批 */
-const handleProcessDetail = (row: ReceivableApi.ReceivableVO) => {
+const handleProcessDetail = (row: ReceivableApi.CrmReceivableRespVO) => {
   push({ name: 'BpmProcessInstanceDetail', query: { id: row.processInstanceId } })
 }
 

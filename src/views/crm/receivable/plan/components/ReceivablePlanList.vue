@@ -81,7 +81,7 @@
 </template>
 <script lang="ts" setup>
 import * as ReceivablePlanApi from '@/api/crm/receivable/plan'
-import ReceivableForm from './../ReceivablePlanForm.vue'
+import ReceivableForm from '../modules/form.vue'
 import { dateFormatter2 } from '@/utils/formatTime'
 import { erpPriceTableColumnFormatter } from '@/utils'
 
@@ -95,12 +95,12 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ReceivablePlanApi.ReceivablePlanVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ReceivablePlanApi.CrmReceivablePlanRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ReceivablePlanApi.CrmReceivablePlanPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  customerId: undefined as unknown, // 允许 undefined + number
-  contractId: undefined as unknown // 允许 undefined + number
+  customerId: undefined,
+  contractId: undefined
 })
 
 /** 查询列表 */
@@ -139,9 +139,9 @@ const openForm = (type: string, id?: number) => {
 
 /** 创建回款 */
 const emits = defineEmits<{
-  (e: 'createReceivable', v: ReceivablePlanApi.ReceivablePlanVO)
+  (e: 'createReceivable', v: ReceivablePlanApi.CrmReceivablePlanRespVO)
 }>()
-const createReceivable = (row: ReceivablePlanApi.ReceivablePlanVO) => {
+const createReceivable = (row: ReceivablePlanApi.CrmReceivablePlanRespVO) => {
   emits('createReceivable', row)
 }
 

@@ -52,14 +52,14 @@
 </template>
 <script lang="ts" setup>
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { OperateLogVO } from '@/api/system/operatelog'
+import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import * as ContractApi from '@/api/crm/contract'
-import ContractDetailsInfo from './ContractDetailsInfo.vue'
-import ContractDetailsHeader from './ContractDetailsHeader.vue'
-import ContractProductList from './ContractProductList.vue'
+import ContractDetailsInfo from './modules/info.vue'
+import ContractDetailsHeader from './modules/header.vue'
+import ContractProductList from './modules/product-list.vue'
 import { BizTypeEnum } from '@/api/crm/permission'
 import { getOperateLogPage } from '@/api/crm/operateLog'
-import ContractForm from '@/views/crm/contract/ContractForm.vue'
+import ContractForm from '@/views/crm/contract/modules/form.vue'
 import CrmTransferForm from '@/views/crm/permission/components/TransferForm.vue'
 import PermissionList from '@/views/crm/permission/components/PermissionList.vue'
 import FollowUpList from '@/views/crm/followup/index.vue'
@@ -73,7 +73,7 @@ const route = useRoute()
 const message = useMessage()
 const contractId = ref(0) // 编号
 const loading = ref(true) // 加载中
-const contract = ref<ContractApi.ContractVO>({} as ContractApi.ContractVO) // 详情
+const contract = ref<ContractApi.CrmContractRespVO>({} as ContractApi.CrmContractRespVO) // 详情
 const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表 Ref
 
 /** 编辑 */
@@ -94,7 +94,7 @@ const getContractData = async () => {
 }
 
 /** 获取操作日志 */
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
+const logList = ref<CrmOperateLogRespVO[]>([]) // 操作日志列表
 const getOperateLog = async (contractId: number) => {
   if (!contractId) {
     return

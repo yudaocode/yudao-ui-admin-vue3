@@ -89,9 +89,9 @@
 <script lang="ts" setup>
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as CustomerApi from '@/api/crm/customer'
-import CustomerForm from '@/views/crm/customer/CustomerForm.vue'
-import CustomerDetailsInfo from './CustomerDetailsInfo.vue' // 客户明细 - 详细信息
-import CustomerDetailsHeader from './CustomerDetailsHeader.vue' // 客户明细 - 头部
+import CustomerForm from '@/views/crm/customer/modules/form.vue'
+import CustomerDetailsInfo from './modules/info.vue' // 客户明细 - 详细信息
+import CustomerDetailsHeader from './modules/header.vue' // 客户明细 - 头部
 import ContactList from '@/views/crm/contact/components/ContactList.vue' // 联系人列表
 import ContractList from '@/views/crm/contract/components/ContractList.vue' // 合同列表
 import BusinessList from '@/views/crm/business/components/BusinessList.vue' // 商机列表
@@ -101,9 +101,9 @@ import PermissionList from '@/views/crm/permission/components/PermissionList.vue
 import CrmTransferForm from '@/views/crm/permission/components/TransferForm.vue'
 import FollowUpList from '@/views/crm/followup/index.vue'
 import { BizTypeEnum } from '@/api/crm/permission'
-import type { OperateLogVO } from '@/api/system/operatelog'
+import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import { getOperateLogPage } from '@/api/crm/operateLog'
-import CustomerDistributeForm from '@/views/crm/customer/pool/CustomerDistributeForm.vue'
+import CustomerDistributeForm from '@/views/crm/customer/components/distribute-form.vue'
 
 defineOptions({ name: 'CrmCustomerDetail' })
 
@@ -116,7 +116,7 @@ const { push, currentRoute } = useRouter() // 路由
 const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表 Ref
 
 /** 获取详情 */
-const customer = ref<CustomerApi.CustomerVO>({} as CustomerApi.CustomerVO) // 客户详情
+const customer = ref<CustomerApi.CrmCustomerRespVO>({} as CustomerApi.CrmCustomerRespVO) // 客户详情
 const getCustomer = async () => {
   loading.value = true
   try {
@@ -193,7 +193,7 @@ const handlePutPool = async () => {
 }
 
 /** 获取操作日志 */
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
+const logList = ref<CrmOperateLogRespVO[]>([]) // 操作日志列表
 const getOperateLog = async () => {
   if (!customerId.value) {
     return

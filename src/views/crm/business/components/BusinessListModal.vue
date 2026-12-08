@@ -74,7 +74,7 @@
 </template>
 <script setup lang="ts">
 import * as BusinessApi from '@/api/crm/business'
-import BusinessForm from '../BusinessForm.vue'
+import BusinessForm from '../modules/form.vue'
 import { erpPriceTableColumnFormatter } from '@/utils'
 
 const message = useMessage() // 消息弹窗
@@ -86,7 +86,7 @@ defineOptions({ name: 'BusinessListModal' })
 const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<BusinessApi.CrmBusinessRespVO[]>([]) // 列表的数据
 const queryFormRef = ref() // 搜索的表单
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const queryParams = reactive({
@@ -140,7 +140,7 @@ const businessRef = ref()
 const submitForm = async () => {
   const businessIds = businessRef.value
     .getSelectionRows()
-    .map((row: BusinessApi.BusinessVO) => row.id)
+    .map((row: BusinessApi.CrmBusinessRespVO) => row.id)
   if (businessIds.length === 0) {
     return message.error('未选择商机')
   }

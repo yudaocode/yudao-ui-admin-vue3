@@ -76,7 +76,7 @@
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
 import * as ProductCategoryApi from '@/api/crm/product/category'
-import ProductCategoryForm from './ProductCategoryForm.vue'
+import ProductCategoryForm from './modules/form.vue'
 import { handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'CrmProductCategory' })
@@ -86,8 +86,8 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const list = ref<any[]>([]) // 列表的数据
-const queryParams = reactive({
-  name: null
+const queryParams = reactive<ProductCategoryApi.CrmProductCategoryListReqVO>({
+  name: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 

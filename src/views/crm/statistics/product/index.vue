@@ -115,8 +115,8 @@ import * as ProductCategoryApi from '@/api/crm/product/category'
 import { useUserStore } from '@/store/modules/user'
 import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
 import { defaultProps, handleTree } from '@/utils/tree'
-import ProductSalesList from './components/ProductSalesList.vue'
-import ProductCategorySummary from './components/ProductCategorySummary.vue'
+import ProductSalesList from './modules/product-sales-list.vue'
+import ProductCategorySummary from './modules/product-category-summary.vue'
 
 defineOptions({ name: 'CrmStatisticsProduct' })
 
@@ -135,7 +135,7 @@ const queryFormRef = ref() // 搜索的表单
 const deptList = ref<Tree[]>([]) // 部门树形结构
 const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 全量用户清单
 const productCategoryList = ref<any[]>([]) // 产品分类树
-const productList = ref<ProductApi.ProductVO[]>([]) // 产品列表
+const productList = ref<ProductApi.CrmProductRespVO[]>([]) // 产品列表
 
 /** 根据选择的部门筛选员工清单 */
 const userListByDeptId = computed(() =>

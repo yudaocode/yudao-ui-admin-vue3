@@ -59,7 +59,7 @@
 </template>
 <script setup lang="ts">
 import * as ContractApi from '@/api/crm/contract'
-import ContractForm from './../ContractForm.vue'
+import ContractForm from '../modules/form.vue'
 import { BizTypeEnum } from '@/api/crm/permission'
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
@@ -73,7 +73,7 @@ const props = defineProps<{
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<ContractApi.CrmContractRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -89,7 +89,7 @@ const getList = async () => {
     queryParams.customerId = undefined
     queryParams.businessId = undefined
     // 执行查询
-    let data = { list: [], total: 0 }
+    let data: PageResult<ContractApi.CrmContractRespVO[]> = { list: [], total: 0 }
     switch (props.bizType) {
       case BizTypeEnum.CRM_CUSTOMER:
         queryParams.customerId = props.bizId

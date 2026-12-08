@@ -78,10 +78,10 @@ import * as UserApi from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
 import { beginOfDay, endOfDay, formatDate } from '@/utils/formatTime'
 import { defaultProps, handleTree } from '@/utils/tree'
-import ContractCountPerformance from './components/ContractCountPerformance.vue'
-import ContractPricePerformance from './components/ContractPricePerformance.vue'
-import ReceivablePricePerformance from './components/ReceivablePricePerformance.vue'
-import ContractSummary from './components/ContractSummary.vue'
+import ContractCountPerformance from './modules/contract-count-performance.vue'
+import ContractPricePerformance from './modules/contract-price-performance.vue'
+import ReceivablePricePerformance from './modules/receivable-price-performance.vue'
+import ContractSummary from './modules/contract-summary.vue'
 
 defineOptions({ name: 'CrmStatisticsPerformance' })
 

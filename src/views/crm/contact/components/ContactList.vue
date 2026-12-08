@@ -70,7 +70,7 @@
 </template>
 <script lang="ts" setup>
 import * as ContactApi from '@/api/crm/contact'
-import ContactForm from './../ContactForm.vue'
+import ContactForm from '../modules/form.vue'
 import { DICT_TYPE } from '@/utils/dict'
 import { BizTypeEnum } from '@/api/crm/permission'
 import ContactListModal from './ContactListModal.vue'
@@ -85,12 +85,12 @@ const props = defineProps<{
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ContactApi.CrmContactRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ContactApi.CrmContactPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  customerId: undefined as unknown, // 允许 undefined + number
-  businessId: undefined as unknown // 允许 undefined + number
+  customerId: undefined,
+  businessId: undefined
 })
 const message = useMessage()
 
@@ -101,7 +101,7 @@ const getList = async () => {
     // 置空参数
     queryParams.customerId = undefined
     // 执行查询
-    let data = { list: [], total: 0 }
+    let data: PageResult<ContactApi.CrmContactRespVO[]> = { list: [], total: 0 }
     switch (props.bizType) {
       case BizTypeEnum.CRM_CUSTOMER:
         queryParams.customerId = props.bizId
@@ -148,8 +148,8 @@ const createContactBusinessList = async (contactIds: number[]) => {
   const data = {
     businessId: props.bizId,
     contactIds: contactIds
-  } as ContactApi.ContactBusiness2ReqVO
-  contactRef.value.getSelectionRows().forEach((row: ContactApi.ContactVO) => {
+  } as ContactApi.CrmContactBusiness2ReqVO
+  contactRef.value.getSelectionRows().forEach((row: ContactApi.CrmContactRespVO) => {
     data.contactIds.push(row.id)
   })
   await ContactApi.createContactBusinessList2(data)
@@ -163,8 +163,10 @@ const contactRef = ref()
 const deleteContactBusinessList = async () => {
   const data = {
     businessId: props.bizId,
-    contactIds: contactRef.value.getSelectionRows().map((row: ContactApi.ContactVO) => row.id)
-  } as ContactApi.ContactBusiness2ReqVO
+    contactIds: contactRef.value
+      .getSelectionRows()
+      .map((row: ContactApi.CrmContactRespVO) => row.id)
+  } as ContactApi.CrmContactBusiness2ReqVO
   if (data.contactIds.length === 0) {
     return message.error('未选择联系人')
   }

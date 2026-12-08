@@ -69,7 +69,7 @@
 <script lang="ts" setup>
 import * as ReceivablePlanApi from '@/api/crm/receivable/plan'
 import * as ReceivableApi from '@/api/crm/receivable'
-import ReceivableForm from './../ReceivableForm.vue'
+import ReceivableForm from './form.vue'
 import { dateFormatter2 } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import { erpPriceTableColumnFormatter } from '@/utils'
@@ -84,12 +84,12 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ReceivableApi.CrmReceivableRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ReceivableApi.CrmReceivablePageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  customerId: undefined as unknown, // 允许 undefined + number
-  contractId: undefined as unknown // 允许 undefined + number
+  customerId: undefined,
+  contractId: undefined
 })
 
 /** 查询列表 */
@@ -144,7 +144,7 @@ const handleDelete = async (id: number) => {
 
 /** 从回款计划创建回款 */
 const createReceivable = (planData: any) => {
-  const data = planData as unknown as ReceivablePlanApi.ReceivablePlanVO
+  const data = planData as unknown as ReceivablePlanApi.CrmReceivablePlanRespVO
   formRef.value.open('create', undefined, data)
 }
 defineExpose({ createReceivable })

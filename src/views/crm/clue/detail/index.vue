@@ -50,14 +50,14 @@
 <script lang="ts" setup>
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as ClueApi from '@/api/crm/clue'
-import ClueForm from '@/views/crm/clue/ClueForm.vue'
-import ClueDetailsHeader from './ClueDetailsHeader.vue' // 线索明细 - 头部
-import ClueDetailsInfo from './ClueDetailsInfo.vue' // 线索明细 - 详细信息
+import ClueForm from '@/views/crm/clue/modules/form.vue'
+import ClueDetailsHeader from './modules/header.vue' // 线索明细 - 头部
+import ClueDetailsInfo from './modules/info.vue' // 线索明细 - 详细信息
 import PermissionList from '@/views/crm/permission/components/PermissionList.vue' // 团队成员列表（权限）
 import CrmTransferForm from '@/views/crm/permission/components/TransferForm.vue'
 import FollowUpList from '@/views/crm/followup/index.vue'
 import { BizTypeEnum } from '@/api/crm/permission'
-import type { OperateLogVO } from '@/api/system/operatelog'
+import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import { getOperateLogPage } from '@/api/crm/operateLog'
 
 defineOptions({ name: 'CrmClueDetail' })
@@ -71,7 +71,7 @@ const { currentRoute } = useRouter() // 路由
 const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表 Ref
 
 /** 获取详情 */
-const clue = ref<ClueApi.ClueVO>({} as ClueApi.ClueVO) // 线索详情
+const clue = ref<ClueApi.CrmClueRespVO>({} as ClueApi.CrmClueRespVO) // 线索详情
 const getClue = async () => {
   loading.value = true
   try {
@@ -103,7 +103,7 @@ const handleTransform = async () => {
 }
 
 /** 获取操作日志 */
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
+const logList = ref<CrmOperateLogRespVO[]>([]) // 操作日志列表
 const getOperateLog = async () => {
   const data = await getOperateLogPage({
     bizType: BizTypeEnum.CRM_CLUE,

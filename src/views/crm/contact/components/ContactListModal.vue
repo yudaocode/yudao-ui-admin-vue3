@@ -80,7 +80,7 @@
 </template>
 <script lang="ts" setup>
 import * as ContactApi from '@/api/crm/contact'
-import ContactForm from '../ContactForm.vue'
+import ContactForm from '../modules/form.vue'
 import { DICT_TYPE } from '@/utils/dict'
 
 const message = useMessage() // 消息弹窗
@@ -92,7 +92,7 @@ defineOptions({ name: 'ContactListModal' })
 const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+const list = ref<ContactApi.CrmContactRespVO[]>([]) // 列表的数据
 const queryFormRef = ref() // 搜索的表单
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const queryParams = reactive({
@@ -144,7 +144,9 @@ const openForm = () => {
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 const contactRef = ref()
 const submitForm = async () => {
-  const contactIds = contactRef.value.getSelectionRows().map((row: ContactApi.ContactVO) => row.id)
+  const contactIds = contactRef.value
+    .getSelectionRows()
+    .map((row: ContactApi.CrmContactRespVO) => row.id)
   if (contactIds.length === 0) {
     return message.error('未选择联系人')
   }

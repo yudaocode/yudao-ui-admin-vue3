@@ -52,7 +52,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const formLoading = ref(false)
-const formData = ref({
+const formData = ref<ContractConfigApi.CrmContractConfigRespVO>({
   notifyEnabled: false,
   notifyDays: undefined
 })
@@ -88,7 +88,7 @@ const onSubmit = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as ContractConfigApi.ContractConfigVO
+    const data = formData.value as ContractConfigApi.CrmContractConfigRespVO
     await ContractConfigApi.saveContractConfig(data)
     message.success(t('common.updateSuccess'))
     await getConfig()

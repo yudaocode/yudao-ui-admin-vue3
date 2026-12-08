@@ -30,14 +30,14 @@
 </template>
 
 <script lang="ts" setup>
-import CustomerFollowList from './components/CustomerFollowList.vue'
-import CustomerTodayContactList from './components/CustomerTodayContactList.vue'
-import CustomerPutPoolRemindList from './components/CustomerPutPoolRemindList.vue'
-import ClueFollowList from './components/ClueFollowList.vue'
-import ContractAuditList from './components/ContractAuditList.vue'
-import ContractRemindList from './components/ContractRemindList.vue'
-import ReceivablePlanRemindList from './components/ReceivablePlanRemindList.vue'
-import ReceivableAuditList from './components/ReceivableAuditList.vue'
+import CustomerFollowList from './modules/customer-follow-list.vue'
+import CustomerTodayContactList from './modules/customer-today-contact-list.vue'
+import CustomerPutPoolRemindList from './modules/customer-put-pool-remind-list.vue'
+import ClueFollowList from './modules/clue-follow-list.vue'
+import ContractAuditList from './modules/contract-audit-list.vue'
+import ContractRemindList from './modules/contract-remind-list.vue'
+import ReceivablePlanRemindList from './modules/receivable-plan-remind-list.vue'
+import ReceivableAuditList from './modules/receivable-audit-list.vue'
 import * as CustomerApi from '@/api/crm/customer'
 import * as ClueApi from '@/api/crm/clue'
 import * as ContractApi from '@/api/crm/contract'

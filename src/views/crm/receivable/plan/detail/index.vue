@@ -33,13 +33,13 @@
 <script lang="ts" setup>
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as ReceivablePlanApi from '@/api/crm/receivable/plan'
-import ReceivablePlanDetailsHeader from './ReceivablePlanDetailsHeader.vue'
-import ReceivablePlanDetailsInfo from './ReceivablePlanDetailsInfo.vue'
+import ReceivablePlanDetailsHeader from './modules/header.vue'
+import ReceivablePlanDetailsInfo from './modules/info.vue'
 import PermissionList from '@/views/crm/permission/components/PermissionList.vue' // 团队成员列表（权限）
 import { BizTypeEnum } from '@/api/crm/permission'
-import { OperateLogVO } from '@/api/system/operatelog'
+import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import { getOperateLogPage } from '@/api/crm/operateLog'
-import ReceivablePlanForm from '@/views/crm/receivable/plan/ReceivablePlanForm.vue'
+import ReceivablePlanForm from '@/views/crm/receivable/plan/modules/form.vue'
 
 defineOptions({ name: 'CrmReceivablePlanDetail' })
 
@@ -47,8 +47,8 @@ const message = useMessage()
 
 const receivablePlanId = ref(0) // 回款计划编号
 const loading = ref(true) // 加载中
-const receivablePlan = ref<ReceivablePlanApi.ReceivablePlanVO>(
-  {} as ReceivablePlanApi.ReceivablePlanVO
+const receivablePlan = ref<ReceivablePlanApi.CrmReceivablePlanRespVO>(
+  {} as ReceivablePlanApi.CrmReceivablePlanRespVO
 ) // 回款计划详情
 const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表 Ref
 
@@ -70,7 +70,7 @@ const openForm = (type: string, id?: number) => {
 }
 
 /** 获取操作日志 */
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
+const logList = ref<CrmOperateLogRespVO[]>([]) // 操作日志列表
 const getOperateLog = async (receivablePlanId: number) => {
   if (!receivablePlanId) {
     return

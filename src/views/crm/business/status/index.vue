@@ -81,7 +81,7 @@
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
 import * as BusinessStatusApi from '@/api/crm/business/status'
-import BusinessStatusForm from './BusinessStatusForm.vue'
+import BusinessStatusForm from './modules/form.vue'
 
 defineOptions({ name: 'CrmBusinessStatus' })
 
@@ -89,7 +89,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref([]) // 列表的数据
+const list = ref<BusinessStatusApi.CrmBusinessStatusRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,

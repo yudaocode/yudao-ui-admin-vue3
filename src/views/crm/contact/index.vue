@@ -220,7 +220,7 @@
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as ContactApi from '@/api/crm/contact'
-import ContactForm from './ContactForm.vue'
+import ContactForm from './modules/form.vue'
 import { DICT_TYPE } from '@/utils/dict'
 import * as CustomerApi from '@/api/crm/customer'
 import { TabsPaneContext } from 'element-plus'
@@ -232,11 +232,11 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ContactApi.CrmContactRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ContactApi.CrmContactPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  sceneType: '1', // 默认和 activeName 相等
+  sceneType: 1, // 默认和 activeName 相等
   mobile: undefined,
   telephone: undefined,
   email: undefined,
@@ -247,7 +247,7 @@ const queryParams = reactive({
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 const activeName = ref('1') // 列表 tab
-const customerList = ref<CustomerApi.CustomerVO[]>([]) // 客户列表
+const customerList = ref<CustomerApi.CrmCustomerRespVO[]>([]) // 客户列表
 
 /** 查询列表 */
 const getList = async () => {
@@ -278,7 +278,7 @@ const handleTabClick = (tab: TabsPaneContext) => {
   if (tab.paneName === undefined) {
     return
   }
-  queryParams.sceneType = String(tab.paneName)
+  queryParams.sceneType = Number(tab.paneName)
   handleQuery()
 }
 

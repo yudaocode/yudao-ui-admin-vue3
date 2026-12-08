@@ -214,11 +214,11 @@ import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as ReceivablePlanApi from '@/api/crm/receivable/plan'
-import ReceivablePlanForm from './ReceivablePlanForm.vue'
+import ReceivablePlanForm from './modules/form.vue'
 import * as CustomerApi from '@/api/crm/customer'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
 import { TabsPaneContext } from 'element-plus'
-import ReceivableForm from '@/views/crm/receivable/ReceivableForm.vue'
+import ReceivableForm from '@/views/crm/receivable/components/form.vue'
 
 defineOptions({ name: 'ReceivablePlan' })
 
@@ -227,25 +227,25 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ReceivablePlanApi.ReceivablePlanVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ReceivablePlanApi.CrmReceivablePlanRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ReceivablePlanApi.CrmReceivablePlanPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  sceneType: '1', // 默认和 activeName 相等
+  sceneType: 1, // 默认和 activeName 相等
   customerId: undefined,
   contractNo: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 const activeName = ref('1') // 列表 tab
-const customerList = ref<CustomerApi.CustomerVO[]>([]) // 客户列表
+const customerList = ref<CustomerApi.CrmCustomerRespVO[]>([]) // 客户列表
 
 /** tab 切换 */
 const handleTabClick = (tab: TabsPaneContext) => {
   if (tab.paneName === undefined) {
     return
   }
-  queryParams.sceneType = String(tab.paneName)
+  queryParams.sceneType = Number(tab.paneName)
   handleQuery()
 }
 
@@ -281,7 +281,7 @@ const openForm = (type: string, id?: number) => {
 
 /** 创建回款操作 */
 const receivableFormRef = ref()
-const openReceivableForm = (row: ReceivablePlanApi.ReceivablePlanVO) => {
+const openReceivableForm = (row: ReceivablePlanApi.CrmReceivablePlanRespVO) => {
   receivableFormRef.value.open('create', undefined, row)
 }
 

@@ -225,8 +225,8 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as CustomerApi from '@/api/crm/customer'
-import CustomerForm from './CustomerForm.vue'
-import CustomerImportForm from './CustomerImportForm.vue'
+import CustomerForm from './modules/form.vue'
+import CustomerImportForm from './modules/import-form.vue'
 import { TabsPaneContext } from 'element-plus'
 
 defineOptions({ name: 'CrmCustomer' })
@@ -236,11 +236,11 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<CustomerApi.CrmCustomerRespVO[]>([]) // 列表的数据
+const queryParams = reactive<CustomerApi.CrmCustomerPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  sceneType: '1', // 默认和 activeName 相等
+  sceneType: 1, // 默认和 activeName 相等
   name: '',
   mobile: '',
   industryId: undefined,
@@ -254,7 +254,7 @@ const activeName = ref('1') // 列表 tab
 
 /** tab 切换 */
 const handleTabClick = (tab: TabsPaneContext) => {
-  queryParams.sceneType = tab.paneName as string
+  queryParams.sceneType = Number(tab.paneName)
   handleQuery()
 }
 

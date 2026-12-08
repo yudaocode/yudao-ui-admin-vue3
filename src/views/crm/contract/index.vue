@@ -264,7 +264,7 @@
 import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as ContractApi from '@/api/crm/contract'
-import ContractForm from './ContractForm.vue'
+import ContractForm from './modules/form.vue'
 import { DICT_TYPE } from '@/utils/dict'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
 import * as CustomerApi from '@/api/crm/customer'
@@ -277,27 +277,26 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<ContractApi.ContractVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<ContractApi.CrmContractRespVO[]>([]) // 列表的数据
+const queryParams = reactive<ContractApi.CrmContractPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  sceneType: '1', // 默认和 activeName 相等
-  name: null,
-  customerId: null,
-  orderDate: [],
-  no: null
+  sceneType: 1, // 默认和 activeName 相等
+  name: undefined,
+  customerId: undefined,
+  no: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 const activeName = ref('1') // 列表 tab
-const customerList = ref<CustomerApi.CustomerVO[]>([]) // 客户列表
+const customerList = ref<CustomerApi.CrmCustomerRespVO[]>([]) // 客户列表
 
 /** tab 切换 */
 const handleTabClick = (tab: TabsPaneContext) => {
   if (tab.paneName === undefined) {
     return
   }
-  queryParams.sceneType = String(tab.paneName)
+  queryParams.sceneType = Number(tab.paneName)
   handleQuery()
 }
 
@@ -360,7 +359,7 @@ const handleExport = async () => {
 }
 
 /** 提交审核 **/
-const handleSubmit = async (row: ContractApi.ContractVO) => {
+const handleSubmit = async (row: ContractApi.CrmContractRespVO) => {
   await message.confirm(`您确定提交【${row.name}】审核吗？`)
   await ContractApi.submitContract(row.id)
   message.success('提交审核成功！')
@@ -368,7 +367,7 @@ const handleSubmit = async (row: ContractApi.ContractVO) => {
 }
 
 /** 查看审批 */
-const handleProcessDetail = (row: ContractApi.ContractVO) => {
+const handleProcessDetail = (row: ContractApi.CrmContractRespVO) => {
   push({ name: 'BpmProcessInstanceDetail', query: { id: row.processInstanceId } })
 }
 

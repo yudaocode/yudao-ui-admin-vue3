@@ -58,7 +58,7 @@ import * as ContactApi from '@/api/crm/contact'
 import * as CustomerApi from '@/api/crm/customer'
 import * as ContractApi from '@/api/crm/contract'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { BizTypeEnum, PermissionLevelEnum, TransferReqVO } from '@/api/crm/permission'
+import { BizTypeEnum, PermissionLevelEnum } from '@/api/crm/permission'
 
 defineOptions({ name: 'CrmTransferForm' })
 
@@ -72,7 +72,7 @@ const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const userOptions = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
 const oldOwnerHandler = ref(false) // 老负责人的处理方式
-const formData = ref<TransferReqVO>({} as TransferReqVO)
+const formData = ref<CustomerApi.CrmCustomerTransferReqVO>({} as CustomerApi.CrmCustomerTransferReqVO)
 const formRules = reactive({
   newOwnerUserId: [{ required: true, message: '新负责人不能为空', trigger: 'blur' }],
   oldOwnerPermissionLevel: [
@@ -116,7 +116,7 @@ const submitForm = async () => {
     formLoading.value = false
   }
 }
-const transfer = async (data: TransferReqVO) => {
+const transfer = async (data: CustomerApi.CrmCustomerTransferReqVO) => {
   switch (props.bizType) {
     case BizTypeEnum.CRM_CLUE:
       return await ClueApi.transferClue(data)
@@ -153,7 +153,7 @@ const getDialogTitle = () => {
 /** 重置表单 */
 const resetForm = () => {
   formRef.value?.resetFields()
-  formData.value = {} as TransferReqVO
+  formData.value = {} as CustomerApi.CrmCustomerTransferReqVO
 }
 onMounted(async () => {
   // 获得用户列表

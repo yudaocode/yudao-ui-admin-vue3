@@ -1,16 +1,23 @@
 import request from '@/config/axios'
 
-export interface ContractConfigVO {
-  notifyEnabled?: boolean
-  notifyDays?: number
+/** CRM 合同配置 Response VO */
+export interface CrmContractConfigRespVO {
+  notifyEnabled?: boolean // 是否开启提前提醒
+  notifyDays?: number // 提前提醒天数
 }
 
-// 获取合同配置
+/** CRM 合同配置 Request VO */
+export interface CrmContractConfigSaveReqVO {
+  notifyEnabled?: boolean // 是否开启提前提醒
+  notifyDays?: number // 提前提醒天数
+}
+
+/** 获取合同配置 */
 export const getContractConfig = async () => {
-  return await request.get({ url: `/crm/contract-config/get` })
+  return await request.get<CrmContractConfigRespVO>({ url: `/crm/contract-config/get` })
 }
 
-// 更新合同配置
-export const saveContractConfig = async (data: ContractConfigVO) => {
-  return await request.put({ url: `/crm/contract-config/save`, data })
+/** 更新合同配置 */
+export const saveContractConfig = async (data: CrmContractConfigSaveReqVO) => {
+  return await request.put<boolean>({ url: `/crm/contract-config/save`, data })
 }

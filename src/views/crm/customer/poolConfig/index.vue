@@ -80,7 +80,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const formLoading = ref(false)
-const formData = ref({
+const formData = ref<CustomerPoolConfigApi.CrmCustomerPoolConfigRespVO>({
   enabled: false,
   contactExpireDays: undefined,
   dealExpireDays: undefined,
@@ -123,7 +123,7 @@ const onSubmit = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as CustomerPoolConfigApi.CustomerPoolConfigVO
+    const data = formData.value as CustomerPoolConfigApi.CrmCustomerPoolConfigRespVO
     await CustomerPoolConfigApi.saveCustomerPoolConfig(data)
     message.success(t('common.updateSuccess'))
     await getConfig()

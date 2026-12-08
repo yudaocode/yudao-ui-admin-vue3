@@ -78,14 +78,14 @@
   </el-col>
 </template>
 <script lang="ts" setup>
-import ContractPriceRank from './components/ContractPriceRank.vue'
-import ReceivablePriceRank from './components/ReceivablePriceRank.vue'
-import ContractCountRank from './components/ContractCountRank.vue'
-import ProductSalesRank from './components/ProductSalesRank.vue'
-import CustomerCountRank from './components/CustomerCountRank.vue'
-import ContactCountRank from './components/ContactCountRank.vue'
-import FollowCountRank from './components/FollowCountRank.vue'
-import FollowCustomerCountRank from './components/FollowCustomerCountRank.vue'
+import ContractPriceRank from './modules/contract-price-rank.vue'
+import ReceivablePriceRank from './modules/receivable-price-rank.vue'
+import ContractCountRank from './modules/contract-count-rank.vue'
+import ProductSalesRank from './modules/product-sales-rank.vue'
+import CustomerCountRank from './modules/customer-count-rank.vue'
+import ContactCountRank from './modules/contact-count-rank.vue'
+import FollowCountRank from './modules/follow-count-rank.vue'
+import FollowCustomerCountRank from './modules/follow-customer-count-rank.vue'
 import { defaultProps, handleTree } from '@/utils/tree'
 import * as DeptApi from '@/api/system/dept'
 import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'

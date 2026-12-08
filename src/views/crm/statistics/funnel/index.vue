@@ -120,9 +120,9 @@ import * as BusinessStatusApi from '@/api/crm/business/status'
 import { useUserStore } from '@/store/modules/user'
 import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
 import { defaultProps, handleTree } from '@/utils/tree'
-import FunnelBusiness from './components/FunnelBusiness.vue'
-import BusinessSummary from './components/BusinessSummary.vue'
-import BusinessInversionRateSummary from './components/BusinessInversionRateSummary.vue'
+import FunnelBusiness from './modules/funnel-business.vue'
+import BusinessSummary from './modules/business-summary.vue'
+import BusinessInversionRateSummary from './modules/business-inversion-rate-summary.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'CrmStatisticsFunnel' })
@@ -142,7 +142,7 @@ const queryParams = reactive({
 const queryFormRef = ref() // 搜索的表单
 const deptList = ref<Tree[]>([]) // 部门树形结构
 const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 全量用户清单
-const statusTypeList = ref<BusinessStatusApi.BusinessStatusTypeVO[]>([]) // 商机状态组
+const statusTypeList = ref<BusinessStatusApi.CrmBusinessStatusRespVO[]>([]) // 商机状态组
 
 /** 根据选择的部门筛选员工清单 */
 const userListByDeptId = computed(() =>

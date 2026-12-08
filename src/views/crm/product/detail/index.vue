@@ -15,10 +15,10 @@
 import { parseId } from '@/utils/id'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { OperateLogVO } from '@/api/system/operatelog'
+import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import * as ProductApi from '@/api/crm/product'
-import ProductDetailsHeader from '@/views/crm/product/detail/ProductDetailsHeader.vue'
-import ProductDetailsInfo from '@/views/crm/product/detail/ProductDetailsInfo.vue'
+import ProductDetailsHeader from './modules/header.vue'
+import ProductDetailsInfo from './modules/info.vue'
 import { BizTypeEnum } from '@/api/crm/permission'
 import { getOperateLogPage } from '@/api/crm/operateLog'
 
@@ -28,7 +28,7 @@ const route = useRoute()
 const message = useMessage()
 const id = parseId(route.params.id) as number // 编号
 const loading = ref(true) // 加载中
-const product = ref<ProductApi.ProductVO>({} as ProductApi.ProductVO) // 详情
+const product = ref<ProductApi.CrmProductRespVO>({} as ProductApi.CrmProductRespVO) // 详情
 
 /** 获取详情 */
 const getProductData = async (id: number) => {
@@ -42,7 +42,7 @@ const getProductData = async (id: number) => {
 }
 
 /** 获取操作日志 */
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
+const logList = ref<CrmOperateLogRespVO[]>([]) // 操作日志列表
 const getOperateLog = async (productId: number) => {
   if (!productId) {
     return

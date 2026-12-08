@@ -85,10 +85,10 @@ import * as UserApi from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
 import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
 import { defaultProps, handleTree } from '@/utils/tree'
-import PortraitCustomerArea from './components/PortraitCustomerArea.vue'
-import PortraitCustomerIndustry from './components/PortraitCustomerIndustry.vue'
-import PortraitCustomerSource from './components/PortraitCustomerSource.vue'
-import PortraitCustomerLevel from './components/PortraitCustomerLevel.vue'
+import PortraitCustomerArea from './modules/portrait-customer-area.vue'
+import PortraitCustomerIndustry from './modules/portrait-customer-industry.vue'
+import PortraitCustomerSource from './modules/portrait-customer-source.vue'
+import PortraitCustomerLevel from './modules/portrait-customer-level.vue'
 
 defineOptions({ name: 'CrmStatisticsPortrait' })
 

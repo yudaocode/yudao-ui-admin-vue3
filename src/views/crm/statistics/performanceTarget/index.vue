@@ -114,10 +114,7 @@
 import { EChartsOption } from 'echarts'
 import * as DeptApi from '@/api/system/dept'
 import * as UserApi from '@/api/system/user'
-import {
-  CrmStatisticsPerformanceTargetRespVO,
-  StatisticsPerformanceTargetApi
-} from '@/api/crm/statistics/performanceTarget'
+import * as StatisticsPerformanceTargetApi from '@/api/crm/statistics/performanceTarget'
 import { BizTypeEnum } from '@/api/crm/permission'
 import { useUserStore } from '@/store/modules/user'
 import { defaultProps, handleTree } from '@/utils/tree'
@@ -140,7 +137,7 @@ const bizTypeOptions = [
 
 const queryFormRef = ref() // 搜索的表单
 const loading = ref(false) // 加载中
-const list = ref<CrmStatisticsPerformanceTargetRespVO[]>([]) // 列表的数据
+const list = ref<StatisticsPerformanceTargetApi.CrmStatisticsPerformanceTargetRespVO[]>([]) // 列表的数据
 const deptList = ref<Tree[]>([]) // 部门树形结构
 const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 全量用户清单
 
@@ -236,19 +233,19 @@ const loadData = async () => {
     list.value = data
     // 2.2 更新 Echarts 数据
     if (echartsOption.xAxis && echartsOption.xAxis['data']) {
-      echartsOption.xAxis['data'] = data.map((item: CrmStatisticsPerformanceTargetRespVO) =>
+      echartsOption.xAxis['data'] = data.map((item: StatisticsPerformanceTargetApi.CrmStatisticsPerformanceTargetRespVO) =>
         formatMonth(item.month)
       )
     }
     if (echartsOption.series) {
       echartsOption.series[0]['data'] = data.map(
-        (item: CrmStatisticsPerformanceTargetRespVO) => item.targetPrice
+        (item: StatisticsPerformanceTargetApi.CrmStatisticsPerformanceTargetRespVO) => item.targetPrice
       )
       echartsOption.series[1]['data'] = data.map(
-        (item: CrmStatisticsPerformanceTargetRespVO) => item.currentPrice
+        (item: StatisticsPerformanceTargetApi.CrmStatisticsPerformanceTargetRespVO) => item.currentPrice
       )
       echartsOption.series[2]['data'] = data.map(
-        (item: CrmStatisticsPerformanceTargetRespVO) => item.completionRate
+        (item: StatisticsPerformanceTargetApi.CrmStatisticsPerformanceTargetRespVO) => item.completionRate
       )
     }
   } finally {

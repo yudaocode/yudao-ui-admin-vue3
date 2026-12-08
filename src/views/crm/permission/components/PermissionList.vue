@@ -61,7 +61,7 @@ const props = defineProps<{
   showAction: boolean //是否展示操作按钮
 }>()
 const loading = ref(true) // 列表的加载中
-const list = ref<PermissionApi.PermissionVO[]>([]) // 列表的数据
+const list = ref<PermissionApi.CrmPermissionRespVO[]>([]) // 列表的数据
 const formData = ref({
   ownerUserId: 0
 })
@@ -87,9 +87,9 @@ const getList = async () => {
     loading.value = false
   }
 }
-const multipleSelection = ref<PermissionApi.PermissionVO[]>([]) // 选择的团队成员
+const multipleSelection = ref<PermissionApi.CrmPermissionRespVO[]>([]) // 选择的团队成员
 const elTableRef = ref<TableInstance>()
-const handleSelectionChange = (val: PermissionApi.PermissionVO[]) => {
+const handleSelectionChange = (val: PermissionApi.CrmPermissionRespVO[]) => {
   if (val.findIndex((item) => item.level === PermissionApi.PermissionLevelEnum.OWNER) !== -1) {
     message.warning('不能选择负责人！')
     elTableRef.value?.clearSelection()
