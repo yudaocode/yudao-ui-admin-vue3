@@ -59,11 +59,11 @@
 
 <script lang="ts" setup>
 import WxAccountSelect from '@/views/mp/components/wx-account-select'
-import MenuEditor from './components/MenuEditor.vue'
-import MenuPreviewer from './components/MenuPreviewer.vue'
-import * as MpMenuApi from '@/api/mp/menu'
+import MenuEditor from './modules/editor.vue'
+import MenuPreviewer from './modules/previewer.vue'
+import { deleteMenu, getMenuList, saveMenu } from '@/api/mp/menu'
 import * as UtilsTree from '@/utils/tree'
-import { RawMenu, Menu } from './components/types'
+import { RawMenu, Menu } from './modules/types'
 
 defineOptions({ name: 'MpMenu' })
 
@@ -120,7 +120,7 @@ const onAccountChanged = (id: number, name: string) => {
 const getList = async () => {
   loading.value = false
   try {
-    const data = await MpMenuApi.getMenuList(accountId.value)
+    const data = await getMenuList(accountId.value)
     const menuData = menuListToFrontend(data)
     menuList.value = UtilsTree.handleTree(menuData, 'id')
   } finally {
@@ -232,7 +232,7 @@ const onSave = async () => {
   try {
     await message.confirm('确定要保存吗?')
     loading.value = true
-    await MpMenuApi.saveMenu(accountId.value, menuListToBackend())
+    await saveMenu(accountId.value, menuListToBackend())
     getList()
     message.notifySuccess('发布成功')
   } finally {
@@ -244,7 +244,7 @@ const onClear = async () => {
   try {
     await message.confirm('确定要删除吗?')
     loading.value = true
-    await MpMenuApi.deleteMenu(accountId.value)
+    await deleteMenu(accountId.value)
     handleQuery()
     message.notifySuccess('清空成功')
   } finally {

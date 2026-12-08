@@ -31,8 +31,10 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as MpTagApi from '@/api/mp/tag'
-import * as MpUserApi from '@/api/mp/user'
+import type { MpTagSimpleRespVO } from '@/api/mp/tag'
+import { getSimpleTagList } from '@/api/mp/tag'
+import type { MpUserUpdateReqVO } from '@/api/mp/user'
+import { getUser, updateUser } from '@/api/mp/user'
 
 defineOptions({ name: 'MpUserForm' })
 
@@ -41,7 +43,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
-const formData = ref({
+const formData = ref<Partial<MpUserUpdateReqVO>>({
   id: undefined,
   nickname: undefined,
   remark: undefined,
@@ -49,7 +51,7 @@ const formData = ref({
 })
 const formRules = reactive({}) // 表单的校验
 const formRef = ref() // 表单 Ref
-const tagList = ref<MpTagApi.SimpleTagVO[]>([]) // 公众号标签列表
+const tagList = ref<MpTagSimpleRespVO[]>([]) // 公众号标签列表
 
 /** 打开弹窗 */
 const open = async (id: number) => {
@@ -59,13 +61,13 @@ const open = async (id: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await MpUserApi.getUser(id)
+      formData.value = await getUser(id)
     } finally {
       formLoading.value = false
     }
   }
   // 加载标签
-  tagList.value = await MpTagApi.getSimpleTagList()
+  tagList.value = await getSimpleTagList()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -79,7 +81,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    await MpUserApi.updateUser(formData.value)
+    await updateUser(formData.value as MpUserUpdateReqVO)
     message.success(t('common.updateSuccess'))
     dialogVisible.value = false
     // 发送操作成功的事件

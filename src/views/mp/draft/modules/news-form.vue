@@ -127,8 +127,8 @@
 
 <script lang="ts" setup>
 import { Editor } from '@/components/Editor'
-import { createEditorConfig } from '../editor-config'
-import CoverSelect from './CoverSelect.vue'
+import { createEditorConfig } from './editor-config'
+import CoverSelect from './cover-select.vue'
 import { type NewsItem, createEmptyNewsItem } from './types'
 
 defineOptions({ name: 'NewsForm' })

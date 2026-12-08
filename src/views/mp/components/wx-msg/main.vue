@@ -33,6 +33,7 @@
 <script lang="ts" setup>
 import WxReplySelect, { Reply, ReplyType } from '@/views/mp/components/wx-reply'
 import MsgList from './components/MsgList.vue'
+import type { MpMessageRespVO, MpMessageSendReqVO } from '@/api/mp/message'
 import { getMessagePage, sendMessage } from '@/api/mp/message'
 import { getUser } from '@/api/mp/user'
 import profile from '@/assets/imgs/profile.jpg'
@@ -52,7 +53,7 @@ const props = defineProps({
 const accountId = ref(-1) // 公众号ID，需要通过userId初始化
 const loading = ref(false) // 消息列表是否正在加载中
 const hasMore = ref(true) // 是否可以加载更多
-const list = ref<any[]>([]) // 消息列表
+const list = ref<MpMessageRespVO[]>([]) // 消息列表
 const queryParams = reactive({
   pageNo: 1, // 当前页数
   pageSize: 14, // 每页显示多少条
@@ -81,8 +82,8 @@ const msgDivRef = ref<HTMLDivElement | null>(null) // 消息显示窗口ref，�
 /** 完成加载 */
 onMounted(async () => {
   const data = await getUser(props.userId)
-  user.nickname = data.nickname?.length > 0 ? data.nickname : user.nickname
-  user.avatar = data.headImageUrl?.length > 0 ? data.headImageUrl : user.avatar
+  user.nickname = data.nickname || user.nickname
+  user.avatar = data.headImageUrl || user.avatar
   accountId.value = data.accountId
   reply.value.accountId = data.accountId
 
@@ -104,7 +105,7 @@ const sendMsg = async () => {
     message.success('图文消息条数限制在 1 条以内，已默认发送第一条')
   }
 
-  const data = await sendMessage({ userId: props.userId, ...reply.value })
+  const data = await sendMessage({ userId: props.userId, ...reply.value } as MpMessageSendReqVO)
   sendLoading.value = false
 
   list.value = [...list.value, ...[data]]

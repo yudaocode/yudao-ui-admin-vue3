@@ -35,20 +35,21 @@
 <script lang="ts" setup>
 import WxReplySelect, { type Reply } from '@/views/mp/components/wx-reply'
 import type { FormInstance } from 'element-plus'
+import type { MpAutoReplyCreateReqVO, MpAutoReplyUpdateReqVO } from '@/api/mp/auto-reply'
 import { MsgType } from './types'
 import { DICT_TYPE, getDictOptions, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'ReplyForm' })
 
 const props = defineProps<{
-  modelValue: any
+  modelValue: Partial<MpAutoReplyCreateReqVO & MpAutoReplyUpdateReqVO>
   reply: Reply
   msgType: MsgType
 }>()
 
 const emit = defineEmits<{
   (e: 'update:reply', v: Reply)
-  (e: 'update:modelValue', v: any)
+  (e: 'update:modelValue', v: Partial<MpAutoReplyCreateReqVO & MpAutoReplyUpdateReqVO>)
 }>()
 
 const reply = computed<Reply>({
@@ -56,7 +57,7 @@ const reply = computed<Reply>({
   set: (val) => emit('update:reply', val)
 })
 
-const replyForm = computed<any>({
+const replyForm = computed<Partial<MpAutoReplyCreateReqVO & MpAutoReplyUpdateReqVO>>({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val)
 })

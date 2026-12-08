@@ -20,8 +20,9 @@
 </template>
 
 <script lang="ts" setup>
+import type { MpMaterialRespVO } from '@/api/mp/material'
 const props = defineProps<{
-  list: any[]
+  list: MpMaterialRespVO[]
   loading: boolean
 }>()
 

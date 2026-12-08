@@ -101,8 +101,14 @@
   <AccountForm ref="formRef" @success="getList" />
 </template>
 <script lang="ts" setup>
-import * as AccountApi from '@/api/mp/account'
-import AccountForm from './AccountForm.vue'
+import type { MpAccountPageReqVO, MpAccountRespVO } from '@/api/mp/account'
+import {
+  clearAccountQuota,
+  deleteAccount,
+  generateAccountQrCode,
+  getAccountPage
+} from '@/api/mp/account'
+import AccountForm from './modules/form.vue'
 
 defineOptions({ name: 'MpAccount' })
 
@@ -111,13 +117,13 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<MpAccountRespVO[]>([]) // 列表的数据
+const queryParams = reactive<MpAccountPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: null,
-  account: null,
-  appId: null
+  name: undefined,
+  account: undefined,
+  appId: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -125,7 +131,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await AccountApi.getAccountPage(queryParams)
+    const data = await getAccountPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -152,12 +158,12 @@ const openForm = (type: string, id?: number) => {
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (id) => {
+const handleDelete = async (id: number) => {
   try {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await AccountApi.deleteAccount(id)
+    await deleteAccount(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -165,12 +171,12 @@ const handleDelete = async (id) => {
 }
 
 /** 生成二维码的按钮操作 */
-const handleGenerateQrCode = async (row) => {
+const handleGenerateQrCode = async (row: MpAccountRespVO) => {
   try {
     // 生成二维码的二次确认
     await message.confirm('是否确认生成公众号账号编号为"' + row.name + '"的二维码?')
     // 发起生成二维码
-    await AccountApi.generateAccountQrCode(row.id)
+    await generateAccountQrCode(row.id)
     message.success('生成二维码成功')
     // 刷新列表
     await getList()
@@ -178,12 +184,12 @@ const handleGenerateQrCode = async (row) => {
 }
 
 /** 清空二维码 API 配额的按钮操作 */
-const handleCleanQuota = async (row) => {
+const handleCleanQuota = async (row: MpAccountRespVO) => {
   try {
     // 清空 API 配额的二次确认
     await message.confirm('是否确认清空生成公众号账号编号为"' + row.name + '"的 API 配额?')
     // 发起清空 API 配额
-    await AccountApi.clearAccountQuota(row.id)
+    await clearAccountQuota(row.id)
     message.success('清空 API 配额成功')
   } catch {}
 }

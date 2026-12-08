@@ -68,7 +68,12 @@
 
 <script lang="ts" setup>
 import { formatDate, addTime, betweenDay, beginOfDay, endOfDay } from '@/utils/formatTime'
-import * as StatisticsApi from '@/api/mp/statistics'
+import {
+  getInterfaceSummary,
+  getUpstreamMessage,
+  getUserCumulate,
+  getUserSummary
+} from '@/api/mp/statistics'
 import WxAccountSelect from '@/views/mp/components/wx-account-select'
 
 defineOptions({ name: 'MpStatistics' })
@@ -263,7 +268,7 @@ const initUserSummaryChart = async () => {
   userSummaryOption.series[1].data = []
   try {
     // 用户增减数据
-    const data = await StatisticsApi.getUserSummary({
+    const data = await getUserSummary({
       accountId: accountId.value,
       date: [formatDate(dateRange.value[0]), formatDate(dateRange.value[1])]
     })
@@ -286,7 +291,7 @@ const initUserCumulateChart = async () => {
   userCumulateOption.series[0].data = []
   // 发起请求
   try {
-    const data = await StatisticsApi.getUserCumulate({
+    const data = await getUserCumulate({
       accountId: accountId.value,
       date: [formatDate(dateRange.value[0]), formatDate(dateRange.value[1])]
     })
@@ -308,7 +313,7 @@ const initUpstreamMessageChart = async () => {
   upstreamMessageOption.series[1].data = []
   // 发起请求
   try {
-    const data = await StatisticsApi.getUpstreamMessage({
+    const data = await getUpstreamMessage({
       accountId: accountId.value,
       date: [formatDate(dateRange.value[0]), formatDate(dateRange.value[1])]
     })
@@ -333,7 +338,7 @@ const interfaceSummaryChart = async () => {
   interfaceSummaryOption.series[3].data = []
   // 发起请求
   try {
-    const data = await StatisticsApi.getInterfaceSummary({
+    const data = await getInterfaceSummary({
       accountId: accountId.value,
       date: [formatDate(dateRange.value[0]), formatDate(dateRange.value[1])]
     })

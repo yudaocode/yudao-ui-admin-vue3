@@ -49,7 +49,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as FreePublishApi from '@/api/mp/freePublish'
+import type { MpFreePublishItem, MpFreePublishPageReqVO } from '@/api/mp/freePublish'
+import { deleteFreePublish, getFreePublishPage } from '@/api/mp/freePublish'
 import WxNews from '@/views/mp/components/wx-news'
 import WxAccountSelect from '@/views/mp/components/wx-account-select'
 
@@ -60,9 +61,9 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<any[]>([]) // 列表的数据
+const list = ref<MpFreePublishItem[]>([]) // 列表的数据
 
-const queryParams = reactive({
+const queryParams = reactive<MpFreePublishPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   accountId: -1
@@ -79,7 +80,7 @@ const onAccountChanged = (id: number) => {
 const getList = async () => {
   try {
     loading.value = true
-    const data = await FreePublishApi.getFreePublishPage(queryParams)
+    const data = await getFreePublishPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -88,12 +89,12 @@ const getList = async () => {
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (item: any) => {
+const handleDelete = async (item: MpFreePublishItem) => {
   try {
     // 删除的二次确认
     await message.delConfirm('删除后用户将无法访问此页面，确定删除？')
     // 发起删除
-    await FreePublishApi.deleteFreePublish(queryParams.accountId, item.articleId)
+    await deleteFreePublish(queryParams.accountId, item.articleId)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

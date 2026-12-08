@@ -52,8 +52,17 @@
 </template>
 
 <script setup lang="ts">
-import { MessageTemplateApi, MsgTemplateVO, MsgTemplateSendVO } from '@/api/mp/messageTemplate'
-import * as MpUserApi from '@/api/mp/user'
+import type { MpMessageTemplateRespVO, MpMessageTemplateSendReqVO } from '@/api/mp/message-template'
+import { sendMessageTemplate } from '@/api/mp/message-template'
+import type { MpUserRespVO } from '@/api/mp/user'
+import { getUserPage } from '@/api/mp/user'
+
+/** 表单数据：data 是 JSON 文本，提交时再解析；小程序信息提交时拼成 miniprogram */
+type SendFormData = Omit<MpMessageTemplateSendReqVO, 'data'> & {
+  data?: string
+  miniProgramAppId?: string
+  miniProgramPagePath?: string
+}
 
 const message = useMessage() // 消息弹窗
 const templateDataPlaceholder =
@@ -65,7 +74,7 @@ const templateTitle = ref('') // 模板标题
 const accountId = ref<number>() // 公众号账号编号
 
 const formRef = ref() // 表单 Ref
-const formData = ref<MsgTemplateSendVO>({
+const formData = ref<SendFormData>({
   id: undefined!,
   userId: undefined!,
   data: '',
@@ -79,7 +88,7 @@ const formRules = reactive({
 
 // 用户搜索相关
 const userLoading = ref(false)
-const userList = ref<any[]>([])
+const userList = ref<MpUserRespVO[]>([])
 
 /** 搜索用户 */
 const searchUser = async (query: string) => {
@@ -88,7 +97,7 @@ const searchUser = async (query: string) => {
   }
   userLoading.value = true
   try {
-    const data = await MpUserApi.getUserPage({
+    const data = await getUserPage({
       pageNo: 1,
       pageSize: 20,
       accountId: accountId.value,
@@ -101,7 +110,7 @@ const searchUser = async (query: string) => {
 }
 
 /** 打开弹窗 */
-const open = async (row: MsgTemplateVO) => {
+const open = async (row: MpMessageTemplateRespVO) => {
   resetForm()
   dialogVisible.value = true
   // 设置表单数据
@@ -122,7 +131,8 @@ const submitForm = async () => {
   // 提交请求
   loading.value = true
   try {
-    const sendData: MsgTemplateSendVO = {
+    // 沿用原有提交内容：表单字段全部提交（miniProgramAppId、miniProgramPagePath 后端不接收）
+    const sendData: Omit<SendFormData, 'data'> & { data?: string | Record<string, string> } = {
       ...formData.value
     }
     // 如果填写了小程序信息，需要拼接成 miniprogram 字段
@@ -133,7 +143,7 @@ const submitForm = async () => {
       })
     }
     // 如果填写了 data 字段
-    if (sendData.data) {
+    if (typeof sendData.data === 'string' && sendData.data) {
       try {
         sendData.data = JSON.parse(sendData.data)
       } catch (e) {
@@ -141,7 +151,7 @@ const submitForm = async () => {
         return
       }
     }
-    await MessageTemplateApi.sendMessageTemplate(sendData)
+    await sendMessageTemplate(sendData as MpMessageTemplateSendReqVO)
     message.success('发送成功')
     dialogVisible.value = false
   } finally {

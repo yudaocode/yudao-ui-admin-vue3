@@ -136,9 +136,9 @@ import WxNews from '@/views/mp/components/wx-news'
 import WxVoicePlayer from '@/views/mp/components/wx-voice-play'
 import WxVideoPlayer from '@/views/mp/components/wx-video-play'
 import { NewsType } from './types'
-import * as MpMaterialApi from '@/api/mp/material'
-import * as MpFreePublishApi from '@/api/mp/freePublish'
-import * as MpDraftApi from '@/api/mp/draft'
+import { getMaterialPage } from '@/api/mp/material'
+import { getFreePublishPage } from '@/api/mp/freePublish'
+import { getDraftPage } from '@/api/mp/draft'
 import { dateFormatter } from '@/utils/formatTime'
 
 defineOptions({ name: 'WxMaterialSelect' })
@@ -192,7 +192,7 @@ const getPage = async () => {
 }
 
 const getMaterialPageFun = async () => {
-  const data = await MpMaterialApi.getMaterialPage({
+  const data = await getMaterialPage({
     ...queryParams,
     type: props.type
   })
@@ -201,7 +201,7 @@ const getMaterialPageFun = async () => {
 }
 
 const getFreePublishPageFun = async () => {
-  const data = await MpFreePublishApi.getFreePublishPage(queryParams)
+  const data = await getFreePublishPage(queryParams)
   data.list.forEach((item: any) => {
     const articles = item.content.newsItem
     articles.forEach((article: any) => {
@@ -213,7 +213,7 @@ const getFreePublishPageFun = async () => {
 }
 
 const getDraftPageFun = async () => {
-  const data = await MpDraftApi.getDraftPage(queryParams)
+  const data = await getDraftPage(queryParams)
   data.list.forEach((draft: any) => {
     const articles = draft.content.newsItem
     articles.forEach((article: any) => {

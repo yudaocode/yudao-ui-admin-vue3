@@ -107,11 +107,13 @@
 </template>
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as MpUserApi from '@/api/mp/user'
-import * as MpTagApi from '@/api/mp/tag'
+import type { MpUserPageReqVO, MpUserRespVO } from '@/api/mp/user'
+import { getUserPage, syncUser } from '@/api/mp/user'
+import type { MpTagSimpleRespVO } from '@/api/mp/tag'
+import { getSimpleTagList } from '@/api/mp/tag'
 import WxAccountSelect from '@/views/mp/components/wx-account-select'
 import type { FormInstance } from 'element-plus'
-import UserForm from './UserForm.vue'
+import UserForm from './modules/form.vue'
 import { ref } from 'vue'
 
 defineOptions({ name: 'MpUser' })
@@ -121,10 +123,10 @@ const message = useMessage() // 消息
 const isDialog = ref(false) // 是不是弹窗调用
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<any[]>([]) // 列表的数据
+const list = ref<MpUserRespVO[]>([]) // 列表的数据
 const multipleSelection = ref<String[]>([])
 
-const queryParams = reactive({
+const queryParams = reactive<MpUserPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   accountId: -1,
@@ -132,7 +134,7 @@ const queryParams = reactive({
   nickname: ''
 })
 const queryFormRef = ref<FormInstance | null>(null) // 搜索的表单
-const tagList = ref<MpTagApi.SimpleTagVO[]>([]) // 公众号标签列表
+const tagList = ref<MpTagSimpleRespVO[]>([]) // 公众号标签列表
 
 /** 侦听公众号变化 **/
 const onAccountChanged = (id: number) => {
@@ -146,7 +148,7 @@ const getList = async () => {
   try {
     multipleSelection.value = []
     loading.value = true
-    const data = await MpUserApi.getUserPage(queryParams)
+    const data = await getUserPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -181,7 +183,7 @@ const openForm = (id: number) => {
 const handleSync = async () => {
   try {
     await message.confirm('是否确认同步粉丝？')
-    await MpUserApi.syncUser(queryParams.accountId)
+    await syncUser(queryParams.accountId)
     message.success('开始从微信公众号同步粉丝信息，同步需要一段时间，建议稍后再查询')
     await getList()
   } catch {}
@@ -222,6 +224,6 @@ const handleSelectionChange = (val: any[]) => {
 
 /** 初始化 */
 onMounted(async () => {
-  tagList.value = await MpTagApi.getSimpleTagList()
+  tagList.value = await getSimpleTagList()
 })
 </script>

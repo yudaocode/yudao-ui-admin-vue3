@@ -63,15 +63,10 @@
 
 <script lang="ts" setup>
 import WxAccountSelect from '@/views/mp/components/wx-account-select'
-import * as MpDraftApi from '@/api/mp/draft'
-import * as MpFreePublishApi from '@/api/mp/freePublish'
-import {
-  type Article,
-  type NewsItem,
-  NewsForm,
-  DraftTable,
-  createEmptyNewsItem
-} from './components/'
+import type { MpDraftItem, MpDraftPageReqVO } from '@/api/mp/draft'
+import { createDraft, deleteDraft, getDraftPage, updateDraft } from '@/api/mp/draft'
+import { submitFreePublish } from '@/api/mp/freePublish'
+import { type NewsItem, NewsForm, DraftTable, createEmptyNewsItem } from './modules'
 // import drafts from './mock' // 可以用改本地数据模拟，避免API调用超限
 
 defineOptions({ name: 'MpDraft' })
@@ -82,13 +77,13 @@ const accountId = ref(-1)
 provide('accountId', accountId)
 
 const loading = ref(true) // 列表的加载中
-const list = ref<any[]>([]) // 列表的数据
+const list = ref<MpDraftItem[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 
-const queryParams = reactive({
+const queryParams = reactive<MpDraftPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  accountId: accountId
+  accountId: -1
 })
 
 // ========== 草稿新建 or 修改 ==========
@@ -101,6 +96,7 @@ const isSubmitting = ref(false)
 /** 侦听公众号变化 **/
 const onAccountChanged = (id: number) => {
   accountId.value = id
+  queryParams.accountId = id
   queryParams.pageNo = 1
   getList()
 }
@@ -120,11 +116,11 @@ const onBeforeDialogClose = async (onDone: () => void) => {
 const getList = async () => {
   loading.value = true
   try {
-    const drafts = await MpDraftApi.getDraftPage(queryParams)
+    const drafts = await getDraftPage(queryParams)
     drafts.list.forEach((draft) => {
       const newsList = draft.content.newsItem
       // 将 thumbUrl 转成 picUrl，保证 wx-news 组件可以预览封面
-      newsList.forEach((item) => {
+      newsList.forEach((item: NewsItem) => {
         item.picUrl = item.thumbUrl
       })
     })
@@ -144,7 +140,7 @@ const handleAdd = () => {
 }
 
 /** 更新按钮操作 */
-const onUpdate = (item: Article) => {
+const onUpdate = (item: MpDraftItem) => {
   mediaId.value = item.mediaId
   newsList.value = JSON.parse(JSON.stringify(item.content.newsItem))
   isCreating.value = false
@@ -156,10 +152,10 @@ const onSubmitNewsItem = async () => {
   isSubmitting.value = true
   try {
     if (isCreating.value) {
-      await MpDraftApi.createDraft(accountId.value, newsList.value)
+      await createDraft(accountId.value, newsList.value)
       message.notifySuccess('新增成功')
     } else {
-      await MpDraftApi.updateDraft(accountId.value, mediaId.value, newsList.value)
+      await updateDraft(accountId.value, mediaId.value, newsList.value)
       message.notifySuccess('更新成功')
     }
   } finally {
@@ -170,7 +166,7 @@ const onSubmitNewsItem = async () => {
 }
 
 // ======================== 草稿箱发布 ========================
-const onPublish = async (item: Article) => {
+const onPublish = async (item: MpDraftItem) => {
   const mediaId = item.mediaId
   const content =
     '你正在通过发布的方式发表内容。 发布不占用群发次数，一天可多次发布。' +
@@ -178,7 +174,7 @@ const onPublish = async (item: Article) => {
     '发布后，你可以前往发表记录获取链接，也可以将发布内容添加到自定义菜单、自动回复、话题和页面模板中。'
   try {
     await message.confirm(content)
-    await MpFreePublishApi.submitFreePublish(accountId.value, mediaId)
+    await submitFreePublish(accountId.value, mediaId)
     message.notifySuccess('发布成功')
     await getList()
   } catch {
@@ -187,11 +183,11 @@ const onPublish = async (item: Article) => {
 }
 
 /** 删除按钮操作 */
-const onDelete = async (item: Article) => {
+const onDelete = async (item: MpDraftItem) => {
   const mediaId = item.mediaId
   try {
     await message.confirm('此操作将永久删除该草稿, 是否继续?')
-    await MpDraftApi.deleteDraft(accountId.value, mediaId)
+    await deleteDraft(accountId.value, mediaId)
     message.notifySuccess('删除成功')
     await getList()
   } catch {

@@ -5,7 +5,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as MpAccountApi from '@/api/mp/account'
+import type { MpAccountSimpleRespVO } from '@/api/mp/account'
+import { getSimpleAccountList } from '@/api/mp/account'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 
 const message = useMessage() // 消息弹窗
@@ -14,19 +15,19 @@ const { push, currentRoute } = useRouter() // 路由
 
 defineOptions({ name: 'WxAccountSelect' })
 
-const account: MpAccountApi.AccountVO = reactive({
+const account: MpAccountSimpleRespVO = reactive({
   id: -1,
   name: ''
 })
 
-const accountList = ref<MpAccountApi.AccountVO[]>([])
+const accountList = ref<MpAccountSimpleRespVO[]>([])
 
 const emit = defineEmits<{
   (e: 'change', id: number, name: string)
 }>()
 
 const handleQuery = async () => {
-  accountList.value = await MpAccountApi.getSimpleAccountList()
+  accountList.value = await getSimpleAccountList()
   if (accountList.value.length == 0) {
     message.error('未配置公众号，请在【公众号管理 -> 账号管理】菜单，进行配置')
     delView(unref(currentRoute))

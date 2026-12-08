@@ -126,7 +126,7 @@
 
 <script lang="ts" setup>
 import type { PropType } from 'vue'
-import type { MpMessageVO } from '@/api/mp/message'
+import type { MpMessageRespVO } from '@/api/mp/message'
 import WxVideoPlayer from '@/views/mp/components/wx-video-play'
 import WxVoicePlayer from '@/views/mp/components/wx-voice-play'
 import WxLocation from '@/views/mp/components/wx-location'
@@ -137,7 +137,7 @@ import { MsgType } from '@/views/mp/components/wx-msg/types'
 
 const props = defineProps({
   list: {
-    type: Array as PropType<MpMessageVO[]>,
+    type: Array as PropType<MpMessageRespVO[]>,
     required: true
   },
   loading: {

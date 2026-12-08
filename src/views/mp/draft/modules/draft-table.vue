@@ -38,17 +38,17 @@
 <script lang="ts" setup>
 import WxNews from '@/views/mp/components/wx-news'
 
-import { Article } from './types'
+import type { MpDraftItem } from '@/api/mp/draft'
 
 const props = defineProps<{
-  list: Article[]
+  list: MpDraftItem[]
   loading: boolean
 }>()
 
 const emit = defineEmits<{
-  (e: 'publish', v: Article)
-  (e: 'update', v: Article)
-  (e: 'delete', v: Article)
+  (e: 'publish', v: MpDraftItem)
+  (e: 'update', v: MpDraftItem)
+  (e: 'delete', v: MpDraftItem)
 }>()
 </script>
 

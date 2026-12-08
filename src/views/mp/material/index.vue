@@ -87,28 +87,29 @@
 </template>
 <script lang="ts" setup name="MpMaterial">
 import WxAccountSelect from '@/views/mp/components/wx-account-select'
-import ImageTable from './components/ImageTable.vue'
-import VoiceTable from './components/VoiceTable.vue'
-import VideoTable from './components/VideoTable.vue'
-import UploadFile from './components/UploadFile.vue'
-import UploadVideo from './components/UploadVideo.vue'
-import { UploadType } from './components/upload'
-import * as MpMaterialApi from '@/api/mp/material'
+import ImageTable from './modules/image-table.vue'
+import VoiceTable from './modules/voice-table.vue'
+import VideoTable from './modules/video-table.vue'
+import UploadFile from './modules/upload-file.vue'
+import UploadVideo from './modules/upload-video.vue'
+import { UploadType } from './modules/upload'
+import type { MpMaterialPageReqVO, MpMaterialRespVO } from '@/api/mp/material'
+import { deletePermanentMaterial, getMaterialPage } from '@/api/mp/material'
 const message = useMessage() // 消息
 
 const type = ref<UploadType>(UploadType.Image) // 素材类型
 const loading = ref(false) // 遮罩层
-const list = ref<any[]>([]) // 总条数
+const list = ref<MpMaterialRespVO[]>([]) // 总条数
 const total = ref(0) // 数据列表
 
 const accountId = ref(-1)
 provide('accountId', accountId)
 
 // 查询参数
-const queryParams = reactive({
+const queryParams = reactive<MpMaterialPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  accountId: accountId,
+  accountId: -1,
   permanent: true
 })
 const showCreateVideo = ref(false) // 是否新建视频的弹窗
@@ -125,7 +126,7 @@ const onAccountChanged = (id: number) => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MpMaterialApi.getMaterialPage({
+    const data = await getMaterialPage({
       ...queryParams,
       type: type.value
     })
@@ -154,7 +155,7 @@ const onTabChange = () => {
 /** 处理删除操作 */
 const handleDelete = async (id: number) => {
   await message.confirm('此操作将永久删除该文件, 是否继续?')
-  await MpMaterialApi.deletePermanentMaterial(id)
+  await deletePermanentMaterial(id)
   message.alertSuccess('删除成功')
 }
 </script>

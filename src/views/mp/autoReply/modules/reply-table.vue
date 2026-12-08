@@ -100,11 +100,12 @@ import WxMusic from '@/views/mp/components/wx-music'
 import WxNews from '@/views/mp/components/wx-news'
 import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
+import type { MpAutoReplyRespVO } from '@/api/mp/auto-reply'
 import { MsgType } from './types'
 
 const props = defineProps<{
   loading: boolean
-  list: any[]
+  list: MpAutoReplyRespVO[]
   msgType: MsgType
 }>()
 

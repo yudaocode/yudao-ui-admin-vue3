@@ -18,7 +18,8 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as MpTagApi from '@/api/mp/tag'
+import type { MpTagCreateReqVO, MpTagUpdateReqVO } from '@/api/mp/tag'
+import { createTag, getTag, updateTag } from '@/api/mp/tag'
 import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'MpTagForm' })
@@ -30,7 +31,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref<'create' | 'update' | ''>('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
+const formData = ref<Partial<MpTagCreateReqVO & MpTagUpdateReqVO>>({
   accountId: -1,
   name: ''
 })
@@ -54,7 +55,7 @@ const open = async (type: 'create' | 'update', accountId: number, id?: number) =
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await MpTagApi.getTag(id)
+      formData.value = await getTag(id)
     } finally {
       formLoading.value = false
     }
@@ -71,12 +72,12 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as MpTagApi.TagVO
+    const data = formData.value
     if (formType.value === 'create') {
-      await MpTagApi.createTag(data)
+      await createTag(data as MpTagCreateReqVO)
       message.success(t('common.createSuccess'))
     } else {
-      await MpTagApi.updateTag(data)
+      await updateTag(data as MpTagUpdateReqVO)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

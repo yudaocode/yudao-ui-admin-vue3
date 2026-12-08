@@ -84,8 +84,9 @@
 </template>
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as MpTagApi from '@/api/mp/tag'
-import TagForm from './TagForm.vue'
+import type { MpTagPageReqVO, MpTagRespVO } from '@/api/mp/tag'
+import { deleteTag, getTagPage, syncTag } from '@/api/mp/tag'
+import TagForm from './modules/form.vue'
 import WxAccountSelect from '@/views/mp/components/wx-account-select'
 
 defineOptions({ name: 'MpTag' })
@@ -95,9 +96,9 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<any[]>([]) // 列表的数据
+const list = ref<MpTagRespVO[]>([]) // 列表的数据
 
-const queryParams = reactive({
+const queryParams = reactive<MpTagPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   accountId: -1
@@ -116,7 +117,7 @@ const onAccountChanged = (id: number) => {
 const getList = async () => {
   try {
     loading.value = true
-    const data = await MpTagApi.getTagPage(queryParams)
+    const data = await getTagPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -135,7 +136,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await MpTagApi.deleteTag(id)
+    await deleteTag(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -148,7 +149,7 @@ const handleDelete = async (id: number) => {
 const handleSync = async () => {
   try {
     await message.confirm('是否确认同步标签？')
-    await MpTagApi.syncTag(queryParams.accountId as number)
+    await syncTag(queryParams.accountId)
     message.success('同步标签成功')
     await getList()
   } catch {

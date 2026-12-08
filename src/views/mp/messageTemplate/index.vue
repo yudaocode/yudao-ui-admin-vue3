@@ -73,8 +73,13 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import { MessageTemplateApi, MsgTemplateVO } from '@/api/mp/messageTemplate'
-import MessageTemplateSendForm from './MessageTemplateSendForm.vue'
+import type { MpMessageTemplateListReqVO, MpMessageTemplateRespVO } from '@/api/mp/message-template'
+import {
+  deleteMessageTemplate,
+  getMessageTemplateList,
+  syncMessageTemplate
+} from '@/api/mp/message-template'
+import MessageTemplateSendForm from './modules/send-form.vue'
 import WxAccountSelect from '@/views/mp/components/wx-account-select'
 
 /** 公众号消息模板列表 */
@@ -84,8 +89,8 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<MsgTemplateVO[]>([]) // 列表的数据
-const queryParams = reactive({
+const list = ref<MpMessageTemplateRespVO[]>([]) // 列表的数据
+const queryParams = reactive<MpMessageTemplateListReqVO>({
   accountId: -1
 })
 const syncLoading = ref(false) // 同步模板的加载中
@@ -100,7 +105,7 @@ const onAccountChanged = (accountId: number) => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MessageTemplateApi.getMessageTemplateList(queryParams)
+    const data = await getMessageTemplateList(queryParams)
     if (data) {
       list.value = data
     }
@@ -114,7 +119,7 @@ const handleSync = async () => {
   try {
     await message.confirm('是否确认同步消息模板？')
     syncLoading.value = true
-    await MessageTemplateApi.syncMessageTemplate(queryParams.accountId)
+    await syncMessageTemplate(queryParams.accountId)
     message.success('同步消息模板成功')
     await getList()
   } finally {
@@ -124,7 +129,7 @@ const handleSync = async () => {
 
 /** 发送消息操作 */
 const sendFormRef = ref()
-const handleSend = (row: MsgTemplateVO) => {
+const handleSend = (row: MpMessageTemplateRespVO) => {
   sendFormRef.value.open(row)
 }
 
@@ -134,7 +139,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await MessageTemplateApi.deleteMessageTemplate(id)
+    await deleteMessageTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

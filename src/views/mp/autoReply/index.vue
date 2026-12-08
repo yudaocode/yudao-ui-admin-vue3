@@ -68,35 +68,46 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
-import ReplyForm from '@/views/mp/autoReply/components/ReplyForm.vue'
+import ReplyForm from './modules/reply-form.vue'
 import { type Reply, ReplyType } from '@/views/mp/components/wx-reply'
 import WxAccountSelect from '@/views/mp/components/wx-account-select'
-import * as MpAutoReplyApi from '@/api/mp/autoReply'
+import type {
+  MpAutoReplyCreateReqVO,
+  MpAutoReplyPageReqVO,
+  MpAutoReplyRespVO,
+  MpAutoReplyUpdateReqVO
+} from '@/api/mp/auto-reply'
+import {
+  createAutoReply,
+  deleteAutoReply,
+  getAutoReply,
+  getAutoReplyPage,
+  updateAutoReply
+} from '@/api/mp/auto-reply'
 import { ContentWrap } from '@/components/ContentWrap'
 import type { TabPaneName } from 'element-plus'
-import ReplyTable from './components/ReplyTable.vue'
-import { MsgType } from './components/types'
+import ReplyTable from './modules/reply-table.vue'
+import { MsgType } from './modules/types'
 
 defineOptions({ name: 'MpAutoReply' })
 
 const message = useMessage() // 消息
 
-const accountId = ref(-1) // 公众号ID
 const msgType = ref<MsgType>(MsgType.Keyword) // 消息类型
 const loading = ref(true) // 遮罩层
 const total = ref(0) // 总条数
-const list = ref<any[]>([]) // 自动回复列表
+const list = ref<MpAutoReplyRespVO[]>([]) // 自动回复列表
 const formRef = ref<InstanceType<typeof ReplyForm> | null>(null) // 表单 ref
 // 查询参数
-const queryParams = reactive({
+const queryParams = reactive<MpAutoReplyPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  accountId: accountId
+  accountId: -1
 })
 
 const isCreating = ref(false) // 是否新建（否则编辑）
 const showDialog = ref(false) // 是否显示弹出层
-const replyForm = ref<any>({}) // 表单参数
+const replyForm = ref<Partial<MpAutoReplyCreateReqVO & MpAutoReplyUpdateReqVO>>({}) // 表单参数
 // 回复消息
 const reply = ref<Reply>({
   type: ReplyType.Text,
@@ -105,7 +116,7 @@ const reply = ref<Reply>({
 
 /** 侦听账号变化 */
 const onAccountChanged = (id: number) => {
-  accountId.value = id
+  queryParams.accountId = id
   reply.value.accountId = id
   queryParams.pageNo = 1
   getList()
@@ -115,7 +126,7 @@ const onAccountChanged = (id: number) => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MpAutoReplyApi.getAutoReplyPage({
+    const data = await getAutoReplyPage({
       ...queryParams,
       type: msgType.value
     })
@@ -154,7 +165,7 @@ const onCreate = () => {
 const onUpdate = async (id: number) => {
   reset()
 
-  const data = await MpAutoReplyApi.getAutoReply(id)
+  const data = await getAutoReply(id)
   // 设置属性
   replyForm.value = { ...data }
   delete replyForm.value['responseMessageType']
@@ -164,7 +175,7 @@ const onUpdate = async (id: number) => {
   delete replyForm.value['responseDescription']
   delete replyForm.value['responseArticles']
   reply.value = {
-    type: data.responseMessageType,
+    type: data.responseMessageType as ReplyType,
     accountId: queryParams.accountId,
     content: data.responseContent,
     mediaId: data.responseMediaId,
@@ -186,7 +197,7 @@ const onUpdate = async (id: number) => {
 /** 删除按钮操作 */
 const onDelete = async (id: number) => {
   await message.confirm('是否确认删除此数据?')
-  await MpAutoReplyApi.deleteAutoReply(id)
+  await deleteAutoReply(id)
   await getList()
   message.success('删除成功')
 }
@@ -209,10 +220,10 @@ const onSubmit = async () => {
   submitForm.responseHqMusicUrl = reply.value.hqMusicUrl
 
   if (replyForm.value.id !== undefined) {
-    await MpAutoReplyApi.updateAutoReply(submitForm)
+    await updateAutoReply(submitForm)
     message.success('修改成功')
   } else {
-    await MpAutoReplyApi.createAutoReply(submitForm)
+    await createAutoReply(submitForm)
     message.success('新增成功')
   }
 

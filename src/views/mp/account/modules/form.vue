@@ -69,7 +69,8 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as AccountApi from '@/api/mp/account'
+import type { MpAccountCreateReqVO, MpAccountUpdateReqVO } from '@/api/mp/account'
+import { createAccount, getAccount, updateAccount } from '@/api/mp/account'
 
 defineOptions({ name: 'MpAccountForm' })
 
@@ -80,8 +81,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
-  id: undefined,
+const formData = ref<MpAccountCreateReqVO | MpAccountUpdateReqVO>({
   name: '',
   account: '',
   appId: '',
@@ -109,7 +109,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await AccountApi.getAccount(id)
+      formData.value = await getAccount(id)
     } finally {
       formLoading.value = false
     }
@@ -129,10 +129,10 @@ const submitForm = async () => {
   try {
     const data = formData.value
     if (formType.value === 'create') {
-      await AccountApi.createAccount(data)
+      await createAccount(data)
       message.success(t('common.createSuccess'))
     } else {
-      await AccountApi.updateAccount(data)
+      await updateAccount(data as MpAccountUpdateReqVO)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -146,7 +146,6 @@ const submitForm = async () => {
 /** 表单重置 */
 const resetForm = () => {
   formData.value = {
-    id: undefined,
     name: '',
     account: '',
     appId: '',
