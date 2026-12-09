@@ -1,36 +1,25 @@
-<!-- 客户城市分布 -->
-<template>
-  <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-row :gutter="20">
-      <el-col :span="12">
-        <el-skeleton :loading="loading" animated>
-          <Echart :height="500" :options="echartsOption" />
-        </el-skeleton>
-      </el-col>
-      <el-col :span="12">
-        <el-skeleton :loading="loading" animated>
-          <Echart :height="500" :options="echartsOption2" />
-        </el-skeleton>
-      </el-col>
-    </el-row>
-  </el-card>
-</template>
 <script lang="ts" setup>
-import { EChartsOption } from 'echarts'
+import type { EChartsOption } from 'echarts'
+
+import type {
+  CrmStatisticCustomerAreaRespVO,
+  CrmStatisticsPortraitReqVO
+} from '@/api/crm/statistics/portrait'
+
+import { getCustomerArea } from '@/api/crm/statistics/portrait'
 import china from '@/assets/map/json/china.json'
 import echarts from '@/plugins/echarts'
-import * as StatisticsPortraitApi from '@/api/crm/statistics/portrait'
 import { areaReplace } from '@/utils'
 
 defineOptions({ name: 'PortraitCustomerArea' })
-const props = defineProps<{ queryParams: any }>() // 搜索参数
+
+const props = defineProps<{ queryParams: CrmStatisticsPortraitReqVO }>()
 
 // 注册地图
 echarts?.registerMap('china', china as any)
 
-const loading = ref(false) // 加载中
-const areaStatisticsList = ref<StatisticsPortraitApi.CrmStatisticCustomerAreaRespVO[]>([]) // 列表的数据
+const loading = ref(false)
+const areaStatisticsList = ref<CrmStatisticCustomerAreaRespVO[]>([])
 
 const echartsOption = reactive<EChartsOption>({
   title: {
@@ -94,12 +83,12 @@ const echartsOption2 = reactive<EChartsOption>({
   ]
 }) as EChartsOption // 地图配置（成交客户）
 
-/** 获取统计数据 */
-const loadData = async () => {
+/** 加载统计数据 */
+async function loadData() {
   // 1. 加载统计数据
   loading.value = true
-  const areaList = await StatisticsPortraitApi.getCustomerArea(props.queryParams)
-  areaStatisticsList.value = areaList.map((item: StatisticsPortraitApi.CrmStatisticCustomerAreaRespVO) => {
+  const areaList = await getCustomerArea(props.queryParams)
+  areaStatisticsList.value = areaList.map((item: CrmStatisticCustomerAreaRespVO) => {
     return {
       ...item,
       areaName: areaReplace(item.areaName)
@@ -109,9 +98,9 @@ const loadData = async () => {
   buildRightMap()
   loading.value = false
 }
-defineExpose({ loadData })
 
-const buildLeftMap = () => {
+/** 填充全部客户地图 */
+function buildLeftMap() {
   let min = 0
   let max = 0
   echartsOption.series![0].data = areaStatisticsList.value.map((item) => {
@@ -123,7 +112,8 @@ const buildLeftMap = () => {
   echartsOption.visualMap!['max'] = max
 }
 
-const buildRightMap = () => {
+/** 填充成交客户地图 */
+function buildRightMap() {
   let min = 0
   let max = 0
   echartsOption2.series![0].data = areaStatisticsList.value.map((item) => {
@@ -139,4 +129,24 @@ const buildRightMap = () => {
 onMounted(() => {
   loadData()
 })
+
+defineExpose({ loadData })
 </script>
+
+<template>
+  <!-- Echarts图 -->
+  <el-card shadow="never">
+    <el-row :gutter="20">
+      <el-col :span="12">
+        <el-skeleton :loading="loading" animated>
+          <Echart :height="500" :options="echartsOption" />
+        </el-skeleton>
+      </el-col>
+      <el-col :span="12">
+        <el-skeleton :loading="loading" animated>
+          <Echart :height="500" :options="echartsOption2" />
+        </el-skeleton>
+      </el-col>
+    </el-row>
+  </el-card>
+</template>

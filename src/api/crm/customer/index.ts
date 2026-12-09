@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** CRM 客户分页 Request VO */
+/** 客户分页 Request VO */
 export interface CrmCustomerPageReqVO extends PageParam {
   name?: string // 客户名称
   mobile?: string // 手机
@@ -13,7 +13,7 @@ export interface CrmCustomerPageReqVO extends PageParam {
   followUpStatus?: boolean // 跟进状态
 }
 
-/** CRM 客户 Response VO */
+/** 客户 Response VO */
 export interface CrmCustomerRespVO {
   id: number // 编号
   name: string // 客户名称
@@ -29,8 +29,8 @@ export interface CrmCustomerRespVO {
   mobile?: string // 手机
   telephone?: string // 电话
   qq?: string // QQ
-  wechat?: string // wechat
-  email?: string // email
+  wechat?: string // 微信
+  email?: string // 邮箱
   areaId?: number // 地区编号
   areaName?: string // 地区名称
   detailAddress?: string // 详细地址
@@ -45,7 +45,7 @@ export interface CrmCustomerRespVO {
   poolDay?: number // 距离加入公海时间
 }
 
-/** CRM 客户新增/修改 Request VO */
+/** 客户新增/修改 Request VO */
 export interface CrmCustomerSaveReqVO {
   id?: number // 编号
   name: string // 客户名称
@@ -64,7 +64,7 @@ export interface CrmCustomerSaveReqVO {
   remark?: string // 备注
 }
 
-/** CRM 客户转移 Request VO */
+/** 客户转移 Request VO */
 export interface CrmCustomerTransferReqVO {
   id: number // 客户编号
   newOwnerUserId: number // 新负责人的用户编号
@@ -72,13 +72,13 @@ export interface CrmCustomerTransferReqVO {
   toBizTypes?: number[] // 同时转移
 }
 
-/** CRM 客户锁定/解锁 Request VO */
+/** 客户锁定/解锁 Request VO */
 export interface CrmCustomerLockReqVO {
   id?: number // 客户编号
   lockStatus?: boolean // 客户锁定状态
 }
 
-/** CRM 客户分配公海给对应负责人 Request VO */
+/** 客户分配公海给对应负责人 Request VO */
 export interface CrmCustomerDistributeReqVO {
   ids: number[] // 客户编号
   ownerUserId: number // 负责人
@@ -98,12 +98,12 @@ export interface CrmCustomerImportRespVO {
   failureCustomerNames: Record<string, string> // 导入失败的客户集合，key 为客户名，value 为失败原因
 }
 
-/** 查询客户列表 */
+/** 查询客户分页 */
 export const getCustomerPage = async (params: CrmCustomerPageReqVO) => {
   return await request.get<PageResult<CrmCustomerRespVO[]>>({ url: `/crm/customer/page`, params })
 }
 
-/** 进入公海客户提醒的客户列表 */
+/** 查询待进入公海的客户分页 */
 export const getPutPoolRemindCustomerPage = async (params: CrmCustomerPageReqVO) => {
   return await request.get<PageResult<CrmCustomerRespVO[]>>({
     url: `/crm/customer/put-pool-remind-page`,
@@ -111,22 +111,22 @@ export const getPutPoolRemindCustomerPage = async (params: CrmCustomerPageReqVO)
   })
 }
 
-/** 获得待进入公海客户数量 */
+/** 查询待进入公海的客户数量 */
 export const getPutPoolRemindCustomerCount = async () => {
   return await request.get<number>({ url: `/crm/customer/put-pool-remind-count` })
 }
 
-/** 获得今日需联系客户数量 */
+/** 查询今日需联系客户数量 */
 export const getTodayContactCustomerCount = async () => {
   return await request.get<number>({ url: `/crm/customer/today-contact-count` })
 }
 
-/** 获得分配给我、待跟进的线索数量的客户数量 */
+/** 查询分配给我的、待跟进的客户数量 */
 export const getFollowCustomerCount = async () => {
   return await request.get<number>({ url: `/crm/customer/follow-count` })
 }
 
-/** 查询客户详情 */
+/** 查询客户 */
 export const getCustomer = async (id: number) => {
   return await request.get<CrmCustomerRespVO>({ url: `/crm/customer/get?id=` + id })
 }
@@ -136,7 +136,7 @@ export const createCustomer = async (data: CrmCustomerSaveReqVO) => {
   return await request.post<number>({ url: `/crm/customer/create`, data })
 }
 
-/** 修改客户 */
+/** 更新客户 */
 export const updateCustomer = async (data: CrmCustomerSaveReqVO) => {
   return await request.put<boolean>({ url: `/crm/customer/update`, data })
 }
@@ -165,21 +165,19 @@ export const importCustomerTemplate = () => {
 }
 
 /** 导入客户 */
-export const handleImport = async (formData: FormData) => {
+export const importCustomer = async (formData: FormData) => {
   return await request.upload<IResponse<CrmCustomerImportRespVO>>({
     url: `/crm/customer/import`,
     data: formData
   })
 }
 
-/** 客户列表 */
-export const getCustomerSimpleList = async () => {
+/** 查询客户精简列表 */
+export const getSimpleCustomerList = async () => {
   return await request.get<CrmCustomerRespVO[]>({ url: `/crm/customer/simple-list` })
 }
 
-// ======================= 业务操作 =======================
-
-/** 客户转移 */
+/** 转移客户 */
 export const transferCustomer = async (data: CrmCustomerTransferReqVO) => {
   return await request.put<boolean>({ url: '/crm/customer/transfer', data })
 }
@@ -197,7 +195,7 @@ export const receiveCustomer = async (ids: number[]) => {
   })
 }
 
-/** 分配公海给对应负责人 */
+/** 分配公海客户给负责人 */
 export const distributeCustomer = async (ids: number[], ownerUserId: number) => {
   return await request.put<boolean>({
     url: '/crm/customer/distribute',

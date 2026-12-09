@@ -1,3 +1,18 @@
+<!-- 客户详情：详细资料 -->
+<script lang="ts" setup>
+import type { CrmCustomerRespVO } from '@/api/crm/customer'
+
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'CrmCustomerDetailsInfo' })
+const { customer } = defineProps<{
+  customer: CrmCustomerRespVO // 客户明细
+}>()
+
+const activeNames = ref(['basicInfo', 'systemInfo'])
+</script>
+
 <template>
   <ContentWrap>
     <el-collapse v-model="activeNames" class="">
@@ -10,7 +25,7 @@
             {{ customer.name }}
           </el-descriptions-item>
           <el-descriptions-item label="客户来源">
-            <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="customer.source" />
+            <DictTag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="customer.source" />
           </el-descriptions-item>
           <el-descriptions-item label="手机">{{ customer.mobile }}</el-descriptions-item>
           <el-descriptions-item label="电话">{{ customer.telephone }}</el-descriptions-item>
@@ -21,10 +36,10 @@
           <el-descriptions-item label="QQ">{{ customer.qq }}</el-descriptions-item>
           <el-descriptions-item label="微信">{{ customer.wechat }}</el-descriptions-item>
           <el-descriptions-item label="客户行业">
-            <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_INDUSTRY" :value="customer.industryId" />
+            <DictTag :type="DICT_TYPE.CRM_CUSTOMER_INDUSTRY" :value="customer.industryId" />
           </el-descriptions-item>
           <el-descriptions-item label="客户级别">
-            <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="customer.level" />
+            <DictTag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="customer.level" />
           </el-descriptions-item>
           <el-descriptions-item label="下次联系时间">
             {{ formatDate(customer.contactNextTime) }}
@@ -57,16 +72,5 @@
     </el-collapse>
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import * as CustomerApi from '@/api/crm/customer'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
 
-defineOptions({ name: 'CrmCustomerDetailsInfo' })
-const { customer } = defineProps<{
-  customer: CustomerApi.CrmCustomerRespVO // 客户明细
-}>()
-
-const activeNames = ref(['basicInfo', 'systemInfo']) // 展示的折叠面板
-</script>
 <style lang="scss" scoped></style>

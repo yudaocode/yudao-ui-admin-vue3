@@ -1,6 +1,80 @@
+<!-- 合同配置页 -->
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
+import type { CrmContractConfigRespVO } from '@/api/crm/contract/config'
+
+import { getContractConfig, saveContractConfig } from '@/api/crm/contract/config'
+import { CardTitle } from '@/components/Card'
+
+defineOptions({ name: 'CrmContractConfig' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const formLoading = ref(false)
+const formData = ref<CrmContractConfigRespVO>({
+  notifyEnabled: false,
+  notifyDays: undefined
+})
+const formRules = reactive({})
+const formRef = ref<FormInstance>()
+
+/** 加载合同配置 */
+async function getConfig() {
+  try {
+    formLoading.value = true
+    const data = await getContractConfig()
+    if (data === null) {
+      return
+    }
+    formData.value = data
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 保存合同配置 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  const days: (number | undefined)[] = []
+  if (formData.value.notifyEnabled) days.push(formData.value.notifyDays)
+  if (days.some((day) => !Number.isInteger(day) || Number(day) < 0)) {
+    message.warning('请填写非负整数天数')
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as CrmContractConfigRespVO
+    await saveContractConfig(data)
+    message.success(t('common.updateSuccess'))
+    await getConfig()
+    formLoading.value = false
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 关闭提前提醒时，清空提醒天数 */
+function handleNotifyEnabledChange() {
+  if (!formData.value.notifyEnabled) {
+    formData.value.notifyDays = undefined
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getConfig()
+})
+</script>
+
 <template>
-  <doc-alert title="【合同】合同管理、合同提醒" url="https://doc.iocoder.cn/crm/contract/" />
-  <doc-alert title="【通用】数据权限" url="https://doc.iocoder.cn/crm/permission/" />
+  <DocAlert title="【合同】合同管理、合同提醒" url="https://doc.iocoder.cn/crm/contract/" />
+  <DocAlert title="【通用】数据权限" url="https://doc.iocoder.cn/crm/permission/" />
 
   <ContentWrap>
     <el-form
@@ -15,7 +89,11 @@
         <template #header>
           <div class="flex items-center justify-between">
             <CardTitle title="合同配置设置" />
-            <el-button type="primary" @click="onSubmit" v-hasPermi="['crm:contract-config:update']">
+            <el-button
+              type="primary"
+              @click="submitForm"
+              v-hasPermi="['crm:contract-config:update']"
+            >
               保存
             </el-button>
           </div>
@@ -24,7 +102,7 @@
         <el-form-item label="提前提醒设置" prop="notifyEnabled">
           <el-radio-group
             v-model="formData.notifyEnabled"
-            @change="changeNotifyEnable"
+            @change="handleNotifyEnabledChange"
             class="ml-4"
           >
             <el-radio :value="false" size="large">不提醒</el-radio>
@@ -42,70 +120,3 @@
     </el-form>
   </ContentWrap>
 </template>
-<script setup lang="ts">
-import * as ContractConfigApi from '@/api/crm/contract/config'
-import { CardTitle } from '@/components/Card'
-
-defineOptions({ name: 'CrmContractConfig' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const formLoading = ref(false)
-const formData = ref<ContractConfigApi.CrmContractConfigRespVO>({
-  notifyEnabled: false,
-  notifyDays: undefined
-})
-const formRules = reactive({})
-const formRef = ref() // 表单 Ref
-
-/** 获取配置 */
-const getConfig = async () => {
-  try {
-    formLoading.value = true
-    const data = await ContractConfigApi.getContractConfig()
-    if (data === null) {
-      return
-    }
-    formData.value = data
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交配置 */
-const onSubmit = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  const days: (number | undefined)[] = []
-  if (formData.value.notifyEnabled) days.push(formData.value.notifyDays)
-  if (days.some((day) => !Number.isInteger(day) || Number(day) < 0)) {
-    message.warning('请填写非负整数天数')
-    return
-  }
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as ContractConfigApi.CrmContractConfigRespVO
-    await ContractConfigApi.saveContractConfig(data)
-    message.success(t('common.updateSuccess'))
-    await getConfig()
-    formLoading.value = false
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 更改提前提醒设置 */
-const changeNotifyEnable = () => {
-  if (!formData.value.notifyEnabled) {
-    formData.value.notifyDays = undefined
-  }
-}
-
-onMounted(() => {
-  getConfig()
-})
-</script>

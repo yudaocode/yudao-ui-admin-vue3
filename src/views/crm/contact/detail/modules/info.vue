@@ -1,3 +1,17 @@
+<!-- 联系人详情：详细资料 -->
+<script lang="ts" setup>
+import type { CrmContactRespVO } from '@/api/crm/contact'
+
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+const { contact } = defineProps<{
+  contact: CrmContactRespVO
+}>()
+
+const activeNames = ref(['basicInfo', 'systemInfo'])
+</script>
+
 <template>
   <ContentWrap>
     <el-collapse v-model="activeNames">
@@ -19,10 +33,10 @@
           <el-descriptions-item label="职务">{{ contact.post }}</el-descriptions-item>
           <el-descriptions-item label="直属上级">{{ contact.parentName }}</el-descriptions-item>
           <el-descriptions-item label="关键决策人">
-            <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="contact.master ?? ''" />
+            <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="contact.master ?? ''" />
           </el-descriptions-item>
           <el-descriptions-item label="性别">
-            <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="contact.sex ?? ''" />
+            <DictTag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="contact.sex ?? ''" />
           </el-descriptions-item>
           <el-descriptions-item label="下次联系时间">
             {{ formatDate(contact.contactNextTime) }}
@@ -55,15 +69,3 @@
     </el-collapse>
   </ContentWrap>
 </template>
-<script setup lang="ts">
-import * as ContactApi from '@/api/crm/contact'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-
-const { contact } = defineProps<{
-  contact: ContactApi.CrmContactRespVO
-}>()
-
-// 展示的折叠面板
-const activeNames = ref(['basicInfo', 'systemInfo'])
-</script>

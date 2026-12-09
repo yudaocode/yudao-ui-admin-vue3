@@ -1,8 +1,77 @@
 <!-- 待回款提醒 -->
+<script lang="ts" setup>
+import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
+
+import { getReceivablePlanPage } from '@/api/crm/receivable/plan'
+import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
+import { ReceivableForm } from '@/views/crm/receivable/components'
+
+import { RECEIVABLE_REMIND_TYPE } from './common'
+
+defineOptions({ name: 'ReceivablePlanRemindList' })
+
+const { push } = useRouter()
+
+const receivableFormRef = ref<InstanceType<typeof ReceivableForm>>()
+const loading = ref(true)
+const total = ref(0)
+const list = ref<CrmReceivablePlanRespVO[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  remindType: 1
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getReceivablePlanPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 创建回款 */
+function handleCreateReceivable(row: CrmReceivablePlanRespVO) {
+  receivableFormRef.value?.open('create', undefined, row)
+}
+
+/** 打开回款计划详情 */
+function handleDetail(id: number) {
+  push({ name: 'CrmReceivablePlanDetail', params: { id } })
+}
+
+/** 打开客户详情 */
+function handleCustomerDetail(id: number) {
+  push({ name: 'CrmCustomerDetail', params: { id } })
+}
+
+/** 激活 */
+onActivated(async () => {
+  await handleRefresh()
+})
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+})
+</script>
+
 <template>
   <ContentWrap>
     <div class="pb-5 text-xl">待回款提醒</div>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -35,7 +104,7 @@
           <el-link
             :underline="false"
             type="primary"
-            @click="openCustomerDetail(scope.row.customerId)"
+            @click="handleCustomerDetail(scope.row.customerId)"
           >
             {{ scope.row.customerName }}
           </el-link>
@@ -44,7 +113,7 @@
       <el-table-column align="center" label="合同编号" prop="contractNo" width="200px" />
       <el-table-column align="center" label="期数" prop="period">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.period }}
           </el-link>
         </template>
@@ -73,7 +142,7 @@
       />
       <el-table-column align="center" label="回款方式" prop="returnType" width="130px">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" :value="scope.row.returnType" />
+          <DictTag :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" :value="scope.row.returnType" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="备注" prop="remark" />
@@ -132,7 +201,7 @@
             v-hasPermi="['crm:receivable:create']"
             link
             type="success"
-            @click="openReceivableForm(scope.row)"
+            @click="handleCreateReceivable(scope.row)"
             :disabled="!!scope.row.receivableId"
           >
             创建回款
@@ -145,75 +214,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <ReceivableForm ref="receivableFormRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <ReceivableForm ref="receivableFormRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
-import * as ReceivablePlanApi from '@/api/crm/receivable/plan'
-import { RECEIVABLE_REMIND_TYPE } from './common'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { ReceivableForm } from '@/views/crm/receivable/components'
-
-defineOptions({ name: 'ReceivablePlanRemindList' })
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ReceivablePlanApi.CrmReceivablePlanRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  remindType: 1
-})
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ReceivablePlanApi.getReceivablePlanPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 创建回款操作 */
-const receivableFormRef = ref()
-const openReceivableForm = (row: ReceivablePlanApi.CrmReceivablePlanRespVO) => {
-  receivableFormRef.value.open('create', undefined, row)
-}
-
-/** 打开详情 */
-const { push } = useRouter()
-const openDetail = (id: number) => {
-  push({ name: 'CrmReceivablePlanDetail', params: { id } })
-}
-
-/** 打开客户详情 */
-const openCustomerDetail = (id: number) => {
-  push({ name: 'CrmCustomerDetail', params: { id } })
-}
-
-/** 激活时 */
-onActivated(async () => {
-  await getList()
-})
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-})
-</script>

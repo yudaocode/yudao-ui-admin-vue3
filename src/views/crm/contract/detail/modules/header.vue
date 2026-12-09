@@ -1,4 +1,14 @@
-<!-- 合同详情头部组件-->
+<!-- 合同详情：头部概要 -->
+<script lang="ts" setup>
+import type { CrmContractRespVO } from '@/api/crm/contract'
+
+import { erpPriceInputFormatter } from '@/utils'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'ContractDetailsHeader' })
+defineProps<{ contract: CrmContractRespVO }>()
+</script>
+
 <template>
   <div>
     <div class="flex items-start justify-between">
@@ -35,11 +45,3 @@
     </el-descriptions>
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import * as ContractApi from '@/api/crm/contract'
-import { formatDate } from '@/utils/formatTime'
-import { erpPriceInputFormatter } from '@/utils'
-
-defineOptions({ name: 'ContractDetailsHeader' })
-defineProps<{ contract: ContractApi.CrmContractRespVO }>()
-</script>

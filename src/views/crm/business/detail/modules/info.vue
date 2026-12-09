@@ -1,3 +1,17 @@
+<!-- 商机详情：详细资料 -->
+<script lang="ts" setup>
+import type { CrmBusinessRespVO } from '@/api/crm/business'
+
+import { erpPriceInputFormatter } from '@/utils'
+import { formatDate } from '@/utils/formatTime'
+
+const { business } = defineProps<{
+  business: CrmBusinessRespVO
+}>()
+
+const activeNames = ref(['basicInfo', 'systemInfo'])
+</script>
+
 <template>
   <ContentWrap>
     <el-collapse v-model="activeNames">
@@ -47,15 +61,3 @@
     </el-collapse>
   </ContentWrap>
 </template>
-<script setup lang="ts">
-import * as BusinessApi from '@/api/crm/business'
-import { formatDate } from '@/utils/formatTime'
-import { erpPriceInputFormatter } from '@/utils'
-
-const { business } = defineProps<{
-  business: BusinessApi.CrmBusinessRespVO
-}>()
-
-// 展示的折叠面板
-const activeNames = ref(['basicInfo', 'systemInfo'])
-</script>

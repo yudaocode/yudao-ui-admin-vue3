@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** CRM 联系人分页 Request VO */
+/** 联系人分页 Request VO */
 export interface CrmContactPageReqVO extends PageParam {
   name?: string // 姓名
   customerId?: number // 客户编号
@@ -13,7 +13,7 @@ export interface CrmContactPageReqVO extends PageParam {
   businessId?: number // 商机编号
 }
 
-/** CRM 联系人 Response VO */
+/** 联系人 Response VO */
 export interface CrmContactRespVO {
   id: number // 主键
   name?: string // 联系人姓名
@@ -45,7 +45,7 @@ export interface CrmContactRespVO {
   updateTime: Date // 更新时间
 }
 
-/** CRM 联系人创建/更新 Request VO */
+/** 联系人新增/修改 Request VO */
 export interface CrmContactSaveReqVO {
   id?: number // 主键
   name: string // 姓名
@@ -67,31 +67,31 @@ export interface CrmContactSaveReqVO {
   businessId?: number // 关联商机 ID
 }
 
-/** CRM 联系人转移 Request VO */
+/** 联系人转移 Request VO */
 export interface CrmContactTransferReqVO {
   id: number // 联系人编号
   newOwnerUserId: number // 新负责人的用户编号
   oldOwnerPermissionLevel?: number // 老负责人加入团队后的权限级别
 }
 
-/** CRM 联系人商机 Request VO */
+/** 联系人商机关联 Request VO（基于联系人） */
 export interface CrmContactBusinessReqVO {
   contactId: number // 联系人编号
   businessIds: number[] // 商机编号数组
 }
 
-/** CRM 联系人商机 Request VO */
+/** 联系人商机关联 Request VO（基于商机） */
 export interface CrmContactBusiness2ReqVO {
   businessId: number // 商机编号
   contactIds: number[] // 联系人编号数组
 }
 
-/** 查询 CRM 联系人列表 */
+/** 查询联系人分页 */
 export const getContactPage = async (params: CrmContactPageReqVO) => {
   return await request.get<PageResult<CrmContactRespVO[]>>({ url: `/crm/contact/page`, params })
 }
 
-/** 查询 CRM 联系人列表，基于指定客户 */
+/** 查询指定客户的联系人分页 */
 export const getContactPageByCustomer = async (params: CrmContactPageReqVO) => {
   return await request.get<PageResult<CrmContactRespVO[]>>({
     url: `/crm/contact/page-by-customer`,
@@ -99,7 +99,7 @@ export const getContactPageByCustomer = async (params: CrmContactPageReqVO) => {
   })
 }
 
-/** 查询 CRM 联系人列表，基于指定商机 */
+/** 查询指定商机的联系人分页 */
 export const getContactPageByBusiness = async (params: CrmContactPageReqVO) => {
   return await request.get<PageResult<CrmContactRespVO[]>>({
     url: `/crm/contact/page-by-business`,
@@ -107,37 +107,37 @@ export const getContactPageByBusiness = async (params: CrmContactPageReqVO) => {
   })
 }
 
-/** 查询 CRM 联系人详情 */
+/** 查询联系人 */
 export const getContact = async (id: number) => {
   return await request.get<CrmContactRespVO>({ url: `/crm/contact/get?id=` + id })
 }
 
-/** 新增 CRM 联系人 */
+/** 新增联系人 */
 export const createContact = async (data: CrmContactSaveReqVO) => {
   return await request.post<number>({ url: `/crm/contact/create`, data })
 }
 
-/** 修改 CRM 联系人 */
+/** 更新联系人 */
 export const updateContact = async (data: CrmContactSaveReqVO) => {
   return await request.put<boolean>({ url: `/crm/contact/update`, data })
 }
 
-/** 删除 CRM 联系人 */
+/** 删除联系人 */
 export const deleteContact = async (id: number) => {
   return await request.delete<boolean>({ url: `/crm/contact/delete?id=` + id })
 }
 
-/** 导出 CRM 联系人 Excel */
+/** 导出联系人 Excel */
 export const exportContact = async (params: CrmContactPageReqVO) => {
   return await request.download<Blob>({ url: `/crm/contact/export-excel`, params })
 }
 
-/** 获得 CRM 联系人列表（精简） */
+/** 查询联系人精简列表 */
 export const getSimpleContactList = async () => {
   return await request.get<CrmContactRespVO[]>({ url: `/crm/contact/simple-all-list` })
 }
 
-/** 获得 CRM 联系人列表，基于指定客户 */
+/** 查询指定客户的联系人列表 */
 export const getContactListByCustomer = async (customerId: number) => {
   return await request.get<CrmContactRespVO[]>({
     url: `/crm/contact/list-by-customer`,
@@ -145,27 +145,27 @@ export const getContactListByCustomer = async (customerId: number) => {
   })
 }
 
-/** 批量新增联系人商机关联 */
+/** 新增联系人与商机的关联【通过联系人，关联商机】 */
 export const createContactBusinessList = async (data: CrmContactBusinessReqVO) => {
   return await request.post<boolean>({ url: `/crm/contact/create-business-list`, data })
 }
 
-/** 批量新增联系人商机关联 */
+/** 新增联系人与商机的关联【通过商机，关联联系人】 */
 export const createContactBusinessList2 = async (data: CrmContactBusiness2ReqVO) => {
   return await request.post<boolean>({ url: `/crm/contact/create-business-list2`, data })
 }
 
-/** 解除联系人商机关联 */
+/** 删除联系人与商机的关联【通过联系人，取关商机】 */
 export const deleteContactBusinessList = async (data: CrmContactBusinessReqVO) => {
   return await request.delete<boolean>({ url: `/crm/contact/delete-business-list`, data })
 }
 
-/** 解除联系人商机关联 */
+/** 删除联系人与商机的关联【通过商机，取关联系人】 */
 export const deleteContactBusinessList2 = async (data: CrmContactBusiness2ReqVO) => {
   return await request.delete<boolean>({ url: `/crm/contact/delete-business-list2`, data })
 }
 
-/** 联系人转移 */
+/** 转移联系人 */
 export const transferContact = async (data: CrmContactTransferReqVO) => {
   return await request.put<boolean>({ url: '/crm/contact/transfer', data })
 }

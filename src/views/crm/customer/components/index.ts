@@ -1,1 +1,1 @@
-export { default as CustomerDistributeForm } from './distribute-form.vue'
+export { default as CustomerForm } from './form.vue'

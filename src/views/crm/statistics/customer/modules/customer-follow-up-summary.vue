@@ -1,38 +1,21 @@
-<!-- 客户跟进次数分析 -->
-<template>
-  <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
-      <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
-
-  <!-- 统计列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="序号" align="center" type="index" width="80" />
-      <el-table-column label="员工姓名" align="center" prop="ownerUserName" min-width="200" />
-      <el-table-column label="跟进次数" align="right" prop="followUpRecordCount" min-width="200" />
-      <el-table-column
-        label="跟进客户数"
-        align="right"
-        prop="followUpCustomerCount"
-        min-width="200"
-      />
-    </el-table>
-  </el-card>
-</template>
 <script setup lang="ts">
-import * as StatisticsCustomerApi from '@/api/crm/statistics/customer'
+import type { EChartsOption } from 'echarts'
+
+import type {
+  CrmStatisticsCustomerReqVO,
+  CrmStatisticsFollowUpSummaryByDateRespVO,
+  CrmStatisticsFollowUpSummaryByUserRespVO
+} from '@/api/crm/statistics/customer'
+
+import { getFollowUpSummaryByDate, getFollowUpSummaryByUser } from '@/api/crm/statistics/customer'
 import { Echart } from '@/components/Echart'
-import { EChartsOption } from 'echarts'
 
 defineOptions({ name: 'CustomerFollowupSummary' })
 
-const props = defineProps<{ queryParams: any }>() // 搜索参数
+const props = defineProps<{ queryParams: CrmStatisticsCustomerReqVO }>()
 
-const loading = ref(false) // 加载中
-const list = ref<StatisticsCustomerApi.CrmStatisticsFollowUpSummaryByUserRespVO[]>([]) // 列表的数据
+const loading = ref(false)
+const list = ref<CrmStatisticsFollowUpSummaryByUserRespVO[]>([])
 
 const echartsOption = reactive<EChartsOption>({
   grid: {
@@ -103,38 +86,34 @@ const echartsOption = reactive<EChartsOption>({
   }
 }) as EChartsOption // 柱状图配置：纵向
 
-/** 获取数据并填充图表 */
-const fetchAndFill = async () => {
+/** 加载统计数据并填充图表 */
+async function fetchAndFill() {
   // 1. 加载统计数据
   loading.value = true
-  const followUpSummaryByDate = await StatisticsCustomerApi.getFollowUpSummaryByDate(
-    props.queryParams
-  )
-  const followUpSummaryByUser = await StatisticsCustomerApi.getFollowUpSummaryByUser(
-    props.queryParams
-  )
+  const followUpSummaryByDate = await getFollowUpSummaryByDate(props.queryParams)
+  const followUpSummaryByUser = await getFollowUpSummaryByUser(props.queryParams)
   // 2.1 更新 Echarts 数据
   if (echartsOption.xAxis && echartsOption.xAxis['data']) {
     echartsOption.xAxis['data'] = followUpSummaryByDate.map(
-      (s: StatisticsCustomerApi.CrmStatisticsFollowUpSummaryByDateRespVO) => s.time
+      (s: CrmStatisticsFollowUpSummaryByDateRespVO) => s.time
     )
   }
   if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
     echartsOption.series[0]['data'] = followUpSummaryByDate.map(
-      (s: StatisticsCustomerApi.CrmStatisticsFollowUpSummaryByDateRespVO) => s.followUpCustomerCount
+      (s: CrmStatisticsFollowUpSummaryByDateRespVO) => s.followUpCustomerCount
     )
   }
   if (echartsOption.series && echartsOption.series[1] && echartsOption.series[1]['data']) {
     echartsOption.series[1]['data'] = followUpSummaryByDate.map(
-      (s: StatisticsCustomerApi.CrmStatisticsFollowUpSummaryByDateRespVO) => s.followUpRecordCount
+      (s: CrmStatisticsFollowUpSummaryByDateRespVO) => s.followUpRecordCount
     )
   }
   // 2.2 更新列表数据
   list.value = followUpSummaryByUser
 }
 
-/** 获取统计数据 */
-const loadData = async () => {
+/** 加载统计数据 */
+async function loadData() {
   loading.value = true
   try {
     await fetchAndFill()
@@ -142,10 +121,35 @@ const loadData = async () => {
     loading.value = false
   }
 }
-defineExpose({ loadData })
 
 /** 初始化 */
 onMounted(() => {
   loadData()
 })
+
+defineExpose({ loadData })
 </script>
+
+<template>
+  <!-- Echarts图 -->
+  <el-card shadow="never">
+    <el-skeleton :loading="loading" animated>
+      <Echart :height="500" :options="echartsOption" />
+    </el-skeleton>
+  </el-card>
+
+  <!-- 统计列表 -->
+  <el-card shadow="never" class="mt-16px">
+    <el-table v-loading="loading" :data="list">
+      <el-table-column label="序号" align="center" type="index" width="80" />
+      <el-table-column label="员工姓名" align="center" prop="ownerUserName" min-width="200" />
+      <el-table-column label="跟进次数" align="right" prop="followUpRecordCount" min-width="200" />
+      <el-table-column
+        label="跟进客户数"
+        align="right"
+        prop="followUpCustomerCount"
+        min-width="200"
+      />
+    </el-table>
+  </el-card>
+</template>

@@ -1,3 +1,13 @@
+<!-- 回款详情：头部概要 -->
+<script lang="ts" setup>
+import type { CrmReceivableRespVO } from '@/api/crm/receivable'
+
+import { erpPriceInputFormatter } from '@/utils'
+import { formatDate } from '@/utils/formatTime'
+
+const { receivable } = defineProps<{ receivable: CrmReceivableRespVO }>()
+</script>
+
 <template>
   <div>
     <div class="flex items-start justify-between">
@@ -34,10 +44,3 @@
     </el-descriptions>
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import * as ReceivableApi from '@/api/crm/receivable'
-import { formatDate } from '@/utils/formatTime'
-import { erpPriceInputFormatter } from '@/utils'
-
-const { receivable } = defineProps<{ receivable: ReceivableApi.CrmReceivableRespVO }>()
-</script>

@@ -1,49 +1,22 @@
-<!-- 客户来源分析 -->
-<template>
-  <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-row :gutter="20">
-      <el-col :span="12">
-        <el-skeleton :loading="loading" animated>
-          <Echart :height="500" :options="echartsOption" />
-        </el-skeleton>
-      </el-col>
-      <el-col :span="12">
-        <el-skeleton :loading="loading" animated>
-          <Echart :height="500" :options="echartsOption2" />
-        </el-skeleton>
-      </el-col>
-    </el-row>
-  </el-card>
-
-  <!-- 统计列表 -->
-  <el-card class="mt-16px" shadow="never">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="序号" type="index" width="80" />
-      <el-table-column align="center" label="客户级别" prop="level" width="200">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="scope.row.level" />
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="客户个数" min-width="200" prop="customerCount" />
-      <el-table-column align="center" label="成交个数" min-width="200" prop="dealCount" />
-      <el-table-column align="center" label="级别占比(%)" min-width="200" prop="levelPortion" />
-      <el-table-column align="center" label="成交占比(%)" min-width="200" prop="dealPortion" />
-    </el-table>
-  </el-card>
-</template>
 <script lang="ts" setup>
-import * as StatisticsPortraitApi from '@/api/crm/statistics/portrait'
-import { EChartsOption } from 'echarts'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import type { EChartsOption } from 'echarts'
+
+import type {
+  CrmStatisticCustomerLevelRespVO,
+  CrmStatisticsPortraitReqVO
+} from '@/api/crm/statistics/portrait'
+
+import { getCustomerLevel } from '@/api/crm/statistics/portrait'
 import { erpCalculatePercentage, getSumValue } from '@/utils'
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { isEmpty } from '@/utils/is'
 
 defineOptions({ name: 'PortraitCustomerLevel' })
-const props = defineProps<{ queryParams: any }>() // 搜索参数
 
-const loading = ref(false) // 加载中
-const list = ref<StatisticsPortraitApi.CrmStatisticCustomerLevelRespVO[]>([]) // 列表的数据
+const props = defineProps<{ queryParams: CrmStatisticsPortraitReqVO }>()
+
+const loading = ref(false)
+const list = ref<CrmStatisticCustomerLevelRespVO[]>([])
 
 const echartsOption = reactive<EChartsOption>({
   title: {
@@ -139,14 +112,14 @@ const echartsOption2 = reactive<EChartsOption>({
   ]
 }) as EChartsOption // 饼图配置（成交客户）
 
-/** 获取统计数据 */
-const loadData = async () => {
+/** 加载统计数据 */
+async function loadData() {
   // 1. 加载统计数据
   loading.value = true
-  const levelList = await StatisticsPortraitApi.getCustomerLevel(props.queryParams)
+  const levelList = await getCustomerLevel(props.queryParams)
   // 2.1 更新 Echarts 数据
   if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
-    echartsOption.series[0]['data'] = levelList.map((r: StatisticsPortraitApi.CrmStatisticCustomerLevelRespVO) => {
+    echartsOption.series[0]['data'] = levelList.map((r: CrmStatisticCustomerLevelRespVO) => {
       return {
         name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_LEVEL, r.level),
         value: r.customerCount
@@ -155,7 +128,7 @@ const loadData = async () => {
   }
   // 2.2 更新 Echarts2 数据
   if (echartsOption2.series && echartsOption2.series[0] && echartsOption2.series[0]['data']) {
-    echartsOption2.series[0]['data'] = levelList.map((r: StatisticsPortraitApi.CrmStatisticCustomerLevelRespVO) => {
+    echartsOption2.series[0]['data'] = levelList.map((r: CrmStatisticCustomerLevelRespVO) => {
       return {
         name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_LEVEL, r.level),
         value: r.dealCount
@@ -167,15 +140,14 @@ const loadData = async () => {
   list.value = levelList
   loading.value = false
 }
-defineExpose({ loadData })
 
 /** 计算比例 */
-const calculateProportion = (levelList: StatisticsPortraitApi.CrmStatisticCustomerLevelRespVO[]) => {
+function calculateProportion(levelList: CrmStatisticCustomerLevelRespVO[]) {
   if (isEmpty(levelList)) {
     return
   }
   // 这里类型丢失了所以重新搞个变量
-  const list = levelList as unknown as (StatisticsPortraitApi.CrmStatisticCustomerLevelRespVO & {
+  const list = levelList as unknown as (CrmStatisticCustomerLevelRespVO & {
     levelPortion?: number | string
     dealPortion?: number | string
   })[]
@@ -193,4 +165,40 @@ const calculateProportion = (levelList: StatisticsPortraitApi.CrmStatisticCustom
 onMounted(() => {
   loadData()
 })
+
+defineExpose({ loadData })
 </script>
+
+<template>
+  <!-- Echarts图 -->
+  <el-card shadow="never">
+    <el-row :gutter="20">
+      <el-col :span="12">
+        <el-skeleton :loading="loading" animated>
+          <Echart :height="500" :options="echartsOption" />
+        </el-skeleton>
+      </el-col>
+      <el-col :span="12">
+        <el-skeleton :loading="loading" animated>
+          <Echart :height="500" :options="echartsOption2" />
+        </el-skeleton>
+      </el-col>
+    </el-row>
+  </el-card>
+
+  <!-- 统计列表 -->
+  <el-card class="mt-16px" shadow="never">
+    <el-table v-loading="loading" :data="list">
+      <el-table-column align="center" label="序号" type="index" width="80" />
+      <el-table-column align="center" label="客户级别" prop="level" width="200">
+        <template #default="scope">
+          <DictTag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="scope.row.level" />
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="客户个数" min-width="200" prop="customerCount" />
+      <el-table-column align="center" label="成交个数" min-width="200" prop="dealCount" />
+      <el-table-column align="center" label="级别占比(%)" min-width="200" prop="levelPortion" />
+      <el-table-column align="center" label="成交占比(%)" min-width="200" prop="dealPortion" />
+    </el-table>
+  </el-card>
+</template>

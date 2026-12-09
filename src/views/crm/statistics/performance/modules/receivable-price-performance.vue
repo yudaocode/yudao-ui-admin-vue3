@@ -1,40 +1,23 @@
-<!-- 员工业绩统计 -->
-<template>
-  <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
-      <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
-
-  <!-- 统计列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="tableData">
-      <el-table-column
-        v-for="item in columnsData"
-        :key="item.prop"
-        :label="item.label"
-        :prop="item.prop"
-        align="center"
-      >
-        <template #default="scope">
-          {{ scope.row[item.prop] }}
-        </template>
-      </el-table-column>
-    </el-table>
-  </el-card>
-</template>
 <script setup lang="ts">
-import { EChartsOption } from 'echarts'
-import * as StatisticsPerformanceApi from '@/api/crm/statistics/performance'
+import type { EChartsOption } from 'echarts'
+
+import type {
+  CrmStatisticsPerformanceReqVO,
+  CrmStatisticsPerformanceRespVO
+} from '@/api/crm/statistics/performance'
+
+import { getReceivablePricePerformance } from '@/api/crm/statistics/performance'
+
+type TableColumn = { label: string; prop: string }
+type TableRow = { title: string; [key: string]: string | number }
 
 defineOptions({ name: 'ContractPricePerformance' })
-const props = defineProps<{ queryParams: any }>() // 搜索参数
 
-const loading = ref(false) // 加载中
-const list = ref<StatisticsPerformanceApi.CrmStatisticsPerformanceRespVO[]>([]) // 列表的数据
+const props = defineProps<{ queryParams: CrmStatisticsPerformanceReqVO }>()
 
-/** 柱状图配置：纵向 */
+const loading = ref(false)
+const list = ref<CrmStatisticsPerformanceRespVO[]>([])
+
 const echartsOption = reactive<EChartsOption>({
   grid: {
     left: 20,
@@ -144,30 +127,28 @@ const echartsOption = reactive<EChartsOption>({
     name: '日期',
     data: []
   }
-}) as EChartsOption
+}) as EChartsOption // 柱状图配置：纵向
 
-/** 获取统计数据 */
-const loadData = async () => {
+/** 加载统计数据 */
+async function loadData() {
   // 1. 加载统计数据
   loading.value = true
-  const performanceList = await StatisticsPerformanceApi.getReceivablePricePerformance(
-    props.queryParams
-  )
+  const performanceList = await getReceivablePricePerformance(props.queryParams)
 
   // 2.1 更新 Echarts 数据
   if (echartsOption.xAxis && echartsOption.xAxis['data']) {
-    echartsOption.xAxis['data'] = performanceList.map((s: StatisticsPerformanceApi.CrmStatisticsPerformanceRespVO) => s.time)
+    echartsOption.xAxis['data'] = performanceList.map((s: CrmStatisticsPerformanceRespVO) => s.time)
   }
   if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
     echartsOption.series[0]['data'] = performanceList.map(
-      (s: StatisticsPerformanceApi.CrmStatisticsPerformanceRespVO) => s.currentMonthCount
+      (s: CrmStatisticsPerformanceRespVO) => s.currentMonthCount
     )
   }
   if (echartsOption.series && echartsOption.series[1] && echartsOption.series[1]['data']) {
     echartsOption.series[1]['data'] = performanceList.map(
-      (s: StatisticsPerformanceApi.CrmStatisticsPerformanceRespVO) => s.lastMonthCount
+      (s: CrmStatisticsPerformanceRespVO) => s.lastMonthCount
     )
-    echartsOption.series[3]['data'] = performanceList.map((s: StatisticsPerformanceApi.CrmStatisticsPerformanceRespVO) =>
+    echartsOption.series[3]['data'] = performanceList.map((s: CrmStatisticsPerformanceRespVO) =>
       s.lastMonthCount !== 0
         ? (((s.currentMonthCount - s.lastMonthCount) / s.lastMonthCount) * 100).toFixed(2)
         : 'NULL'
@@ -175,9 +156,9 @@ const loadData = async () => {
   }
   if (echartsOption.series && echartsOption.series[2] && echartsOption.series[1]['data']) {
     echartsOption.series[2]['data'] = performanceList.map(
-      (s: StatisticsPerformanceApi.CrmStatisticsPerformanceRespVO) => s.lastYearCount
+      (s: CrmStatisticsPerformanceRespVO) => s.lastYearCount
     )
-    echartsOption.series[4]['data'] = performanceList.map((s: StatisticsPerformanceApi.CrmStatisticsPerformanceRespVO) =>
+    echartsOption.series[4]['data'] = performanceList.map((s: CrmStatisticsPerformanceRespVO) =>
       s.lastYearCount !== 0
         ? (((s.currentMonthCount - s.lastYearCount) / s.lastYearCount) * 100).toFixed(2)
         : 'NULL'
@@ -190,12 +171,7 @@ const loadData = async () => {
   loading.value = false
 }
 
-// 初始化数据
-type TableColumn = { label: string; prop: string }
-
-type TableRow = { title: string; [key: string]: string | number }
-
-const columnsData = reactive<TableColumn[]>([])
+const columnsData = reactive<TableColumn[]>([]) // 转置表格：首列为指标，之后每月一列
 const tableData = reactive<TableRow[]>([
   { title: '当月回款金额统计（元）' },
   { title: '上月回款金额统计（元）' },
@@ -204,10 +180,10 @@ const tableData = reactive<TableRow[]>([
   { title: '同比增长率（%）' }
 ])
 
-// 定义 init 方法
-const convertListData = () => {
+/** 行列转置统计数据 */
+function convertListData() {
   const columnObj = { label: '日期', prop: 'title' }
-  columnsData.splice(0, columnsData.length) //清空数组
+  columnsData.splice(0, columnsData.length) // 清空数组
   columnsData.push(columnObj)
 
   list.value.forEach((item, index) => {
@@ -227,10 +203,36 @@ const convertListData = () => {
   })
 }
 
-defineExpose({ loadData })
-
 /** 初始化 */
 onMounted(async () => {
   await loadData()
 })
+
+defineExpose({ loadData })
 </script>
+
+<template>
+  <!-- Echarts图 -->
+  <el-card shadow="never">
+    <el-skeleton :loading="loading" animated>
+      <Echart :height="500" :options="echartsOption" />
+    </el-skeleton>
+  </el-card>
+
+  <!-- 统计列表 -->
+  <el-card shadow="never" class="mt-16px">
+    <el-table v-loading="loading" :data="tableData">
+      <el-table-column
+        v-for="item in columnsData"
+        :key="item.prop"
+        :label="item.label"
+        :prop="item.prop"
+        align="center"
+      >
+        <template #default="scope">
+          {{ scope.row[item.prop] }}
+        </template>
+      </el-table-column>
+    </el-table>
+  </el-card>
+</template>

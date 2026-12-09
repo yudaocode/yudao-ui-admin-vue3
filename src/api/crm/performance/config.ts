@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** CRM 业绩目标设置分页 Request VO */
+/** 业绩目标设置分页 Request VO */
 export interface CrmPerformanceConfigPageReqVO extends PageParam {
   objectId?: number // 目标对象编号
   objectType?: number // 目标对象类型，参见 CrmPerformanceConfigObjectTypeEnum 枚举
@@ -8,7 +8,7 @@ export interface CrmPerformanceConfigPageReqVO extends PageParam {
   bizType?: number // 目标类型，参见 CrmPerformanceConfigBizTypeEnum 枚举
 }
 
-/** CRM 业绩目标设置 Response VO */
+/** 业绩目标设置 Response VO */
 export interface CrmPerformanceConfigRespVO {
   id: number // 编号
   objectId: number // 目标对象编号
@@ -32,7 +32,7 @@ export interface CrmPerformanceConfigRespVO {
   createTime: Date // 创建时间
 }
 
-/** CRM 业绩目标设置新增/修改 Request VO */
+/** 业绩目标设置新增/修改 Request VO */
 export interface CrmPerformanceConfigSaveReqVO {
   id?: number // 编号
   objectId: number // 目标对象编号
@@ -58,7 +58,7 @@ export enum PerformanceConfigObjectTypeEnum {
   USER = 3
 }
 
-/** 查询业绩目标设置分页 */
+/** 查询业绩目标分页 */
 export const getPerformanceConfigPage = async (params: CrmPerformanceConfigPageReqVO) => {
   return await request.get<PageResult<CrmPerformanceConfigRespVO[]>>({
     url: '/crm/performance-config/page',
@@ -66,24 +66,24 @@ export const getPerformanceConfigPage = async (params: CrmPerformanceConfigPageR
   })
 }
 
-/** 获得业绩目标设置详情 */
+/** 查询业绩目标 */
 export const getPerformanceConfig = async (id: number) => {
   return await request.get<CrmPerformanceConfigRespVO>({
     url: `/crm/performance-config/get?id=${id}`
   })
 }
 
-/** 新增业绩目标设置 */
+/** 新增业绩目标 */
 export const createPerformanceConfig = async (data: CrmPerformanceConfigSaveReqVO) => {
   return await request.post<number>({ url: '/crm/performance-config/create', data })
 }
 
-/** 修改业绩目标设置 */
+/** 更新业绩目标 */
 export const updatePerformanceConfig = async (data: CrmPerformanceConfigSaveReqVO) => {
   return await request.put<boolean>({ url: '/crm/performance-config/update', data })
 }
 
-/** 删除业绩目标设置 */
+/** 删除业绩目标 */
 export const deletePerformanceConfig = async (id: number) => {
   return await request.delete<boolean>({ url: `/crm/performance-config/delete?id=${id}` })
 }

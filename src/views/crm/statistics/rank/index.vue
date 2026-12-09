@@ -1,4 +1,93 @@
-<!-- BI 排行版 -->
+<!-- 排行榜页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { CrmStatisticsRankReqVO } from '@/api/crm/statistics/rank'
+
+import { getSimpleDeptList } from '@/api/system/dept'
+import { useUserStore } from '@/store/modules/user'
+import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
+import { defaultProps, handleTree } from '@/utils/tree'
+
+import ContactCountRank from './modules/contact-count-rank.vue'
+import ContractCountRank from './modules/contract-count-rank.vue'
+import ContractPriceRank from './modules/contract-price-rank.vue'
+import CustomerCountRank from './modules/customer-count-rank.vue'
+import FollowCountRank from './modules/follow-count-rank.vue'
+import FollowCustomerCountRank from './modules/follow-customer-count-rank.vue'
+import ProductSalesRank from './modules/product-sales-rank.vue'
+import ReceivablePriceRank from './modules/receivable-price-rank.vue'
+
+defineOptions({ name: 'CrmStatisticsRank' })
+
+const queryParams = reactive<CrmStatisticsRankReqVO>({
+  deptId: useUserStore().getUser.deptId,
+  times: [
+    // 默认显示最近一周的数据
+    formatDate(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
+    formatDate(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
+  ]
+})
+const queryFormRef = ref<FormInstance>()
+const deptList = ref<Tree[]>([])
+
+const activeTab = ref('contractPriceRank')
+const contractPriceRankRef = ref<InstanceType<typeof ContractPriceRank>>()
+const receivablePriceRankRef = ref<InstanceType<typeof ReceivablePriceRank>>()
+const contractCountRankRef = ref<InstanceType<typeof ContractCountRank>>()
+const productSalesRankRef = ref<InstanceType<typeof ProductSalesRank>>()
+const customerCountRankRef = ref<InstanceType<typeof CustomerCountRank>>()
+const contactCountRankRef = ref<InstanceType<typeof ContactCountRank>>()
+const followCountRankRef = ref<InstanceType<typeof FollowCountRank>>()
+const followCustomerCountRankRef = ref<InstanceType<typeof FollowCustomerCountRank>>()
+
+/** 搜索：刷新当前页签的排行 */
+function handleQuery() {
+  switch (activeTab.value) {
+    case 'contractPriceRank': // 合同金额排行
+      contractPriceRankRef.value?.loadData?.()
+      break
+    case 'receivablePriceRank': // 回款金额排行
+      receivablePriceRankRef.value?.loadData?.()
+      break
+    case 'contractCountRank': // 签约合同排行
+      contractCountRankRef.value?.loadData?.()
+      break
+    case 'productSalesRank': // 产品销量排行
+      productSalesRankRef.value?.loadData?.()
+      break
+    case 'customerCountRank': // 新增客户数排行
+      customerCountRankRef.value?.loadData?.()
+      break
+    case 'contactCountRank': // 新增联系人数排行
+      contactCountRankRef.value?.loadData?.()
+      break
+    case 'followCountRank': // 跟进次数排行
+      followCountRankRef.value?.loadData?.()
+      break
+    case 'followCustomerCountRank': // 跟进客户数排行
+      followCustomerCountRankRef.value?.loadData?.()
+      break
+  }
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 切换页签时刷新当前页签 */
+watch(activeTab, () => {
+  handleQuery()
+})
+
+/** 初始化 */
+onMounted(async () => {
+  deptList.value = handleTree(await getSimpleDeptList())
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -34,7 +123,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -77,87 +166,3 @@
     </el-tabs>
   </el-col>
 </template>
-<script lang="ts" setup>
-import ContractPriceRank from './modules/contract-price-rank.vue'
-import ReceivablePriceRank from './modules/receivable-price-rank.vue'
-import ContractCountRank from './modules/contract-count-rank.vue'
-import ProductSalesRank from './modules/product-sales-rank.vue'
-import CustomerCountRank from './modules/customer-count-rank.vue'
-import ContactCountRank from './modules/contact-count-rank.vue'
-import FollowCountRank from './modules/follow-count-rank.vue'
-import FollowCustomerCountRank from './modules/follow-customer-count-rank.vue'
-import { defaultProps, handleTree } from '@/utils/tree'
-import * as DeptApi from '@/api/system/dept'
-import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
-import { useUserStore } from '@/store/modules/user'
-
-defineOptions({ name: 'CrmStatisticsRank' })
-
-const queryParams = reactive({
-  deptId: useUserStore().getUser.deptId,
-  times: [
-    // 默认显示最近一周的数据
-    formatDate(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
-    formatDate(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
-  ]
-})
-
-const queryFormRef = ref() // 搜索的表单
-const deptList = ref<Tree[]>([]) // 树形结构
-const activeTab = ref('contractPriceRank')
-const contractPriceRankRef = ref() // ContractPriceRank 组件的引用
-const receivablePriceRankRef = ref() // ReceivablePriceRank 组件的引用
-const contractCountRankRef = ref() // ContractCountRank 组件的引用
-const productSalesRankRef = ref() // ProductSalesRank 组件的引用
-const customerCountRankRef = ref() // CustomerCountRank 组件的引用
-const contactCountRankRef = ref() // ContactCountRank 组件的引用
-const followCountRankRef = ref() // FollowCountRank 组件的引用
-const followCustomerCountRankRef = ref() // FollowCustomerCountRank 组件的引用
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  switch (activeTab.value) {
-    case 'contractPriceRank': // 合同金额排行
-      contractPriceRankRef.value?.loadData?.()
-      break
-    case 'receivablePriceRank': // 回款金额排行
-      receivablePriceRankRef.value?.loadData?.()
-      break
-    case 'contractCountRank': // 签约合同排行
-      contractCountRankRef.value?.loadData?.()
-      break
-    case 'productSalesRank': // 产品销量排行
-      productSalesRankRef.value?.loadData?.()
-      break
-    case 'customerCountRank': // 新增客户数排行
-      customerCountRankRef.value?.loadData?.()
-      break
-    case 'contactCountRank': // 新增联系人数排行
-      contactCountRankRef.value?.loadData?.()
-      break
-    case 'followCountRank': // 跟进次数排行
-      followCountRankRef.value?.loadData?.()
-      break
-    case 'followCustomerCountRank': // 跟进客户数排行
-      followCustomerCountRankRef.value?.loadData?.()
-      break
-  }
-}
-
-// 当 activeTab 改变时，刷新当前活动的 tab
-watch(activeTab, () => {
-  handleQuery()
-})
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-// 加载部门树
-onMounted(async () => {
-  deptList.value = handleTree(await DeptApi.getSimpleDeptList())
-})
-</script>
-<style lang="scss" scoped></style>

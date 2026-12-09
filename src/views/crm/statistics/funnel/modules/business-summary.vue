@@ -1,4 +1,164 @@
-<!-- 新增商机分析 -->
+<script lang="ts" setup>
+import type { EChartsOption } from 'echarts'
+
+import type { CrmBusinessRespVO } from '@/api/crm/business'
+import type {
+  CrmStatisticsBusinessSummaryByDateRespVO,
+  CrmStatisticsFunnelReqVO
+} from '@/api/crm/statistics/funnel'
+
+import { getBusinessPageByDate, getBusinessSummaryByDate } from '@/api/crm/statistics/funnel'
+import { erpPriceTableColumnFormatter } from '@/utils'
+import { dateFormatter } from '@/utils/formatTime'
+
+defineOptions({ name: 'BusinessSummary' })
+
+const props = defineProps<{ queryParams: CrmStatisticsFunnelReqVO }>()
+
+const { push } = useRouter()
+
+const queryParams0 = reactive({
+  pageNo: 1,
+  pageSize: 10
+})
+const loading = ref(false)
+const list = ref<CrmBusinessRespVO[]>([])
+const total = ref(0)
+
+/** 同步搜索参数 */
+function syncQueryParams() {
+  Object.assign(queryParams0, props.queryParams)
+}
+
+const echartsOption = reactive<EChartsOption>({
+  grid: {
+    left: 30,
+    right: 30, // 让 X 轴右侧显示完整
+    bottom: 20,
+    containLabel: true
+  },
+  legend: {},
+  series: [
+    {
+      name: '新增商机数量',
+      type: 'bar',
+      yAxisIndex: 0,
+      data: []
+    },
+    {
+      name: '新增商机金额',
+      type: 'bar',
+      yAxisIndex: 1,
+      data: []
+    }
+  ],
+  toolbox: {
+    feature: {
+      dataZoom: {
+        xAxisIndex: false // 数据区域缩放：Y 轴不缩放
+      },
+      brush: {
+        type: ['lineX', 'clear'] // 区域缩放按钮、还原按钮
+      },
+      saveAsImage: { show: true, name: '新增商机分析' } // 保存为图片
+    }
+  },
+  tooltip: {
+    trigger: 'axis',
+    axisPointer: {
+      type: 'shadow'
+    }
+  },
+  yAxis: [
+    {
+      type: 'value',
+      name: '新增商机数量',
+      min: 0,
+      minInterval: 1 // 显示整数刻度
+    },
+    {
+      type: 'value',
+      name: '新增商机金额',
+      min: 0,
+      minInterval: 1, // 显示整数刻度
+      splitLine: {
+        lineStyle: {
+          type: 'dotted', // 右侧网格线虚化, 减少混乱
+          opacity: 0.7
+        }
+      }
+    }
+  ],
+  xAxis: {
+    type: 'category',
+    name: '日期',
+    data: []
+  }
+}) as EChartsOption // 柱状图配置：纵向
+
+/** 加载统计数据并填充图表 */
+async function fetchAndFill() {
+  syncQueryParams()
+  // 1. 加载统计数据
+  const businessSummaryByDate = await getBusinessSummaryByDate(queryParams0)
+  // 2.1 更新 Echarts 数据
+  if (echartsOption.xAxis && echartsOption.xAxis['data']) {
+    echartsOption.xAxis['data'] = businessSummaryByDate.map(
+      (s: CrmStatisticsBusinessSummaryByDateRespVO) => s.time
+    )
+  }
+  if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
+    echartsOption.series[0]['data'] = businessSummaryByDate.map(
+      (s: CrmStatisticsBusinessSummaryByDateRespVO) => s.businessCreateCount
+    )
+  }
+  if (echartsOption.series && echartsOption.series[1] && echartsOption.series[1]['data']) {
+    echartsOption.series[1]['data'] = businessSummaryByDate.map(
+      (s: CrmStatisticsBusinessSummaryByDateRespVO) => s.totalPrice
+    )
+  }
+
+  // 2.2 更新列表数据
+  queryParams0.pageNo = 1
+  await getList()
+}
+
+/** 加载商机列表 */
+async function getList() {
+  syncQueryParams()
+  const data = await getBusinessPageByDate(queryParams0)
+  list.value = data.list
+  total.value = data.total
+}
+
+/** 查看商机详情 */
+function handleDetail(id: number) {
+  push({ name: 'CrmBusinessDetail', params: { id } })
+}
+
+/** 查看客户详情 */
+function handleCustomerDetail(id: number) {
+  push({ name: 'CrmCustomerDetail', params: { id } })
+}
+
+/** 加载统计数据 */
+async function loadData() {
+  loading.value = true
+  try {
+    await fetchAndFill()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  loadData()
+})
+
+defineExpose({ loadData })
+</script>
+
 <template>
   <!-- Echarts图 -->
   <el-card shadow="never">
@@ -13,7 +173,7 @@
       <el-table-column align="center" fixed="left" label="序号" type="index" width="80" />
       <el-table-column align="center" fixed="left" label="商机名称" prop="name" width="160">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
           </el-link>
         </template>
@@ -23,7 +183,7 @@
           <el-link
             :underline="false"
             type="primary"
-            @click="openCustomerDetail(scope.row.customerId)"
+            @click="handleCustomerDetail(scope.row.customerId)"
           >
             {{ scope.row.customerName }}
           </el-link>
@@ -99,155 +259,3 @@
     />
   </el-card>
 </template>
-<script lang="ts" setup>
-import * as StatisticFunnelApi from '@/api/crm/statistics/funnel'
-import type { CrmBusinessRespVO } from '@/api/crm/business'
-import { EChartsOption } from 'echarts'
-import { erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter } from '@/utils/formatTime'
-
-defineOptions({ name: 'BusinessSummary' })
-
-const props = defineProps<{ queryParams: any }>() // 搜索参数
-const queryParams0 = reactive({
-  pageNo: 1,
-  pageSize: 10
-})
-const loading = ref(false) // 加载中
-const list = ref<CrmBusinessRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表总数
-
-/** 同步搜索参数 */
-const syncQueryParams = () => {
-  Object.assign(queryParams0, props.queryParams)
-}
-
-const echartsOption = reactive<EChartsOption>({
-  grid: {
-    left: 30,
-    right: 30, // 让 X 轴右侧显示完整
-    bottom: 20,
-    containLabel: true
-  },
-  legend: {},
-  series: [
-    {
-      name: '新增商机数量',
-      type: 'bar',
-      yAxisIndex: 0,
-      data: []
-    },
-    {
-      name: '新增商机金额',
-      type: 'bar',
-      yAxisIndex: 1,
-      data: []
-    }
-  ],
-  toolbox: {
-    feature: {
-      dataZoom: {
-        xAxisIndex: false // 数据区域缩放：Y 轴不缩放
-      },
-      brush: {
-        type: ['lineX', 'clear'] // 区域缩放按钮、还原按钮
-      },
-      saveAsImage: { show: true, name: '新增商机分析' } // 保存为图片
-    }
-  },
-  tooltip: {
-    trigger: 'axis',
-    axisPointer: {
-      type: 'shadow'
-    }
-  },
-  yAxis: [
-    {
-      type: 'value',
-      name: '新增商机数量',
-      min: 0,
-      minInterval: 1 // 显示整数刻度
-    },
-    {
-      type: 'value',
-      name: '新增商机金额',
-      min: 0,
-      minInterval: 1, // 显示整数刻度
-      splitLine: {
-        lineStyle: {
-          type: 'dotted', // 右侧网格线虚化, 减少混乱
-          opacity: 0.7
-        }
-      }
-    }
-  ],
-  xAxis: {
-    type: 'category',
-    name: '日期',
-    data: []
-  }
-}) as EChartsOption // 柱状图配置：纵向
-
-/** 获取数据并填充图表 */
-const fetchAndFill = async () => {
-  syncQueryParams()
-  // 1. 加载统计数据
-  const businessSummaryByDate = await StatisticFunnelApi.getBusinessSummaryByDate(queryParams0)
-  // 2.1 更新 Echarts 数据
-  if (echartsOption.xAxis && echartsOption.xAxis['data']) {
-    echartsOption.xAxis['data'] = businessSummaryByDate.map(
-      (s: StatisticFunnelApi.CrmStatisticsBusinessSummaryByDateRespVO) => s.time
-    )
-  }
-  if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
-    echartsOption.series[0]['data'] = businessSummaryByDate.map(
-      (s: StatisticFunnelApi.CrmStatisticsBusinessSummaryByDateRespVO) => s.businessCreateCount
-    )
-  }
-  if (echartsOption.series && echartsOption.series[1] && echartsOption.series[1]['data']) {
-    echartsOption.series[1]['data'] = businessSummaryByDate.map(
-      (s: StatisticFunnelApi.CrmStatisticsBusinessSummaryByDateRespVO) => s.totalPrice
-    )
-  }
-
-  // 2.2 更新列表数据
-  queryParams0.pageNo = 1
-  await getList()
-}
-
-/** 获取商机列表 */
-const getList = async () => {
-  syncQueryParams()
-  const data = await StatisticFunnelApi.getBusinessPageByDate(queryParams0)
-  list.value = data.list
-  total.value = data.total
-}
-
-/** 打开商机详情 */
-const { push } = useRouter()
-const openDetail = (id: number) => {
-  push({ name: 'CrmBusinessDetail', params: { id } })
-}
-
-/** 打开客户详情 */
-const openCustomerDetail = (id: number) => {
-  push({ name: 'CrmCustomerDetail', params: { id } })
-}
-
-/** 获取统计数据 */
-const loadData = async () => {
-  loading.value = true
-  try {
-    await fetchAndFill()
-  } finally {
-    loading.value = false
-  }
-}
-
-defineExpose({ loadData })
-
-/** 初始化 */
-onMounted(() => {
-  loadData()
-})
-</script>

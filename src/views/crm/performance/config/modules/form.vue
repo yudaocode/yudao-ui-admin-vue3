@@ -1,6 +1,167 @@
-<!-- 业绩目标设置表单 -->
+<!-- 业绩目标新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { CrmPerformanceConfigSaveReqVO } from '@/api/crm/performance/config'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import {
+  createPerformanceConfig,
+  getPerformanceConfig,
+  PerformanceConfigObjectTypeEnum,
+  updatePerformanceConfig
+} from '@/api/crm/performance/config'
+import { BizTypeEnum } from '@/api/crm/permission'
+import { getSimpleDeptList } from '@/api/system/dept'
+import { getSimpleUserList } from '@/api/system/user'
+import { erpPriceInputFormatter } from '@/utils'
+import { defaultProps, handleTree } from '@/utils/tree'
+
+defineOptions({ name: 'CrmPerformanceConfigForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const bizTypeOptions = [
+  { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
+  { label: '回款目标', value: BizTypeEnum.CRM_RECEIVABLE }
+]
+const objectTypeOptions = [
+  { label: '部门', value: PerformanceConfigObjectTypeEnum.DEPT },
+  { label: '员工', value: PerformanceConfigObjectTypeEnum.USER }
+]
+const monthFields = [
+  { label: '一月', prop: 'januaryTargetPrice' },
+  { label: '二月', prop: 'februaryTargetPrice' },
+  { label: '三月', prop: 'marchTargetPrice' },
+  { label: '四月', prop: 'aprilTargetPrice' },
+  { label: '五月', prop: 'mayTargetPrice' },
+  { label: '六月', prop: 'juneTargetPrice' },
+  { label: '七月', prop: 'julyTargetPrice' },
+  { label: '八月', prop: 'augustTargetPrice' },
+  { label: '九月', prop: 'septemberTargetPrice' },
+  { label: '十月', prop: 'octoberTargetPrice' },
+  { label: '十一月', prop: 'novemberTargetPrice' },
+  { label: '十二月', prop: 'decemberTargetPrice' }
+] as const
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const title = computed(() => `${formType.value === 'create' ? '新增' : '编辑'}业绩目标`)
+const formLoading = ref(false)
+const formData = ref<any>(buildDefaultData()) // 表单数据；年份选择器的值是 YYYY 文本，提交前转成数字
+const formRules = reactive<FormRules>({
+  year: [{ required: true, message: '年份不能为空', trigger: 'change' }],
+  bizType: [{ required: true, message: '目标类型不能为空', trigger: 'change' }],
+  objectType: [{ required: true, message: '对象类型不能为空', trigger: 'change' }],
+  objectId: [{ required: true, message: '目标对象不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const deptList = ref<Tree[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+
+const yearTargetPrice = computed(() =>
+  monthFields.reduce((sum, item) => sum + Number(formData.value[item.prop] || 0), 0)
+)
+const yearTargetPriceText = computed(() => erpPriceInputFormatter(yearTargetPrice.value))
+
+/** 构建表单默认值，年份取当前年 */
+function buildDefaultData() {
+  return {
+    id: undefined,
+    objectId: undefined,
+    objectType: PerformanceConfigObjectTypeEnum.DEPT,
+    year: String(new Date().getFullYear()),
+    bizType: BizTypeEnum.CRM_CONTRACT,
+    januaryTargetPrice: 0,
+    februaryTargetPrice: 0,
+    marchTargetPrice: 0,
+    aprilTargetPrice: 0,
+    mayTargetPrice: 0,
+    juneTargetPrice: 0,
+    julyTargetPrice: 0,
+    augustTargetPrice: 0,
+    septemberTargetPrice: 0,
+    octoberTargetPrice: 0,
+    novemberTargetPrice: 0,
+    decemberTargetPrice: 0
+  }
+}
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  await loadOptions()
+  if (!id) return
+  formLoading.value = true
+  try {
+    const data = await getPerformanceConfig(id)
+    formData.value = {
+      ...data,
+      year: String(data.year)
+    }
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = {
+      ...formData.value,
+      year: Number(formData.value.year)
+    } as CrmPerformanceConfigSaveReqVO
+    if (formType.value === 'create') {
+      await createPerformanceConfig(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updatePerformanceConfig(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 对象类型变化时重置目标对象 */
+function handleObjectTypeChange() {
+  formData.value.objectId = undefined
+}
+
+/** 加载部门树和员工选项 */
+async function loadOptions() {
+  if (!deptList.value.length) {
+    deptList.value = handleTree(await getSimpleDeptList())
+  }
+  if (!userList.value.length) {
+    userList.value = await getSimpleUserList()
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = buildDefaultData()
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -51,7 +212,7 @@
       </el-row>
       <el-form-item label="目标对象" prop="objectId">
         <el-tree-select
-          v-if="formData.objectType === PerformanceConfigApi.PerformanceConfigObjectTypeEnum.DEPT"
+          v-if="formData.objectType === PerformanceConfigObjectTypeEnum.DEPT"
           v-model="formData.objectId"
           :data="deptList"
           :props="defaultProps"
@@ -100,170 +261,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import * as DeptApi from '@/api/system/dept'
-import * as UserApi from '@/api/system/user'
-import * as PerformanceConfigApi from '@/api/crm/performance/config'
-import { BizTypeEnum } from '@/api/crm/permission'
-import { defaultProps, handleTree } from '@/utils/tree'
-import { erpPriceInputFormatter } from '@/utils'
-
-defineOptions({ name: 'CrmPerformanceConfigForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-
-// 目标类型选项
-const bizTypeOptions = [
-  { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
-  { label: '回款目标', value: BizTypeEnum.CRM_RECEIVABLE }
-]
-// 目标对象类型选项
-const objectTypeOptions = [
-  { label: '部门', value: PerformanceConfigApi.PerformanceConfigObjectTypeEnum.DEPT },
-  { label: '员工', value: PerformanceConfigApi.PerformanceConfigObjectTypeEnum.USER }
-]
-// 月度目标字段
-const monthFields = [
-  { label: '一月', prop: 'januaryTargetPrice' },
-  { label: '二月', prop: 'februaryTargetPrice' },
-  { label: '三月', prop: 'marchTargetPrice' },
-  { label: '四月', prop: 'aprilTargetPrice' },
-  { label: '五月', prop: 'mayTargetPrice' },
-  { label: '六月', prop: 'juneTargetPrice' },
-  { label: '七月', prop: 'julyTargetPrice' },
-  { label: '八月', prop: 'augustTargetPrice' },
-  { label: '九月', prop: 'septemberTargetPrice' },
-  { label: '十月', prop: 'octoberTargetPrice' },
-  { label: '十一月', prop: 'novemberTargetPrice' },
-  { label: '十二月', prop: 'decemberTargetPrice' }
-] as const
-
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单加载中
-const formType = ref('') // 表单类型
-const formRef = ref() // 表单 Ref
-const deptList = ref<Tree[]>([]) // 部门树形结构
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 全量用户清单
-const formData = ref<any>({
-  id: undefined,
-  objectId: undefined,
-  objectType: PerformanceConfigApi.PerformanceConfigObjectTypeEnum.DEPT,
-  year: String(new Date().getFullYear()),
-  bizType: BizTypeEnum.CRM_CONTRACT,
-  januaryTargetPrice: 0,
-  februaryTargetPrice: 0,
-  marchTargetPrice: 0,
-  aprilTargetPrice: 0,
-  mayTargetPrice: 0,
-  juneTargetPrice: 0,
-  julyTargetPrice: 0,
-  augustTargetPrice: 0,
-  septemberTargetPrice: 0,
-  octoberTargetPrice: 0,
-  novemberTargetPrice: 0,
-  decemberTargetPrice: 0
-})
-const formRules = reactive({
-  year: [{ required: true, message: '年份不能为空', trigger: 'change' }],
-  bizType: [{ required: true, message: '目标类型不能为空', trigger: 'change' }],
-  objectType: [{ required: true, message: '对象类型不能为空', trigger: 'change' }],
-  objectId: [{ required: true, message: '目标对象不能为空', trigger: 'change' }]
-})
-
-/** 年度目标金额 */
-const yearTargetPrice = computed(() =>
-  monthFields.reduce((sum, item) => sum + Number(formData.value[item.prop] || 0), 0)
-)
-/** 年度目标金额展示文本 */
-const yearTargetPriceText = computed(() => erpPriceInputFormatter(yearTargetPrice.value))
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  await loadOptions()
-  if (id) {
-    formLoading.value = true
-    try {
-      const data = await PerformanceConfigApi.getPerformanceConfig(id)
-      formData.value = {
-        ...data,
-        year: String(data.year)
-      }
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open })
-
-const emit = defineEmits(['success'])
-/** 提交表单 */
-const submitForm = async () => {
-  if (!formRef.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  formLoading.value = true
-  try {
-    const data = {
-      ...formData.value,
-      year: Number(formData.value.year)
-    } as PerformanceConfigApi.CrmPerformanceConfigRespVO
-    if (formType.value === 'create') {
-      await PerformanceConfigApi.createPerformanceConfig(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await PerformanceConfigApi.updatePerformanceConfig(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 对象类型变化时重置目标对象 */
-const handleObjectTypeChange = () => {
-  formData.value.objectId = undefined
-}
-
-/** 加载部门和员工选项 */
-const loadOptions = async () => {
-  if (!deptList.value.length) {
-    deptList.value = handleTree(await DeptApi.getSimpleDeptList())
-  }
-  if (!userList.value.length) {
-    userList.value = await UserApi.getSimpleUserList()
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    objectId: undefined,
-    objectType: PerformanceConfigApi.PerformanceConfigObjectTypeEnum.DEPT,
-    year: String(new Date().getFullYear()),
-    bizType: BizTypeEnum.CRM_CONTRACT,
-    januaryTargetPrice: 0,
-    februaryTargetPrice: 0,
-    marchTargetPrice: 0,
-    aprilTargetPrice: 0,
-    mayTargetPrice: 0,
-    juneTargetPrice: 0,
-    julyTargetPrice: 0,
-    augustTargetPrice: 0,
-    septemberTargetPrice: 0,
-    octoberTargetPrice: 0,
-    novemberTargetPrice: 0,
-    decemberTargetPrice: 0
-  }
-  formRef.value?.resetFields()
-}
-</script>

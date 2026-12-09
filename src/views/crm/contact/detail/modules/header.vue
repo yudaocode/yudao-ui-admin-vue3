@@ -1,3 +1,12 @@
+<!-- 联系人详情：头部概要 -->
+<script lang="ts" setup>
+import type { CrmContactRespVO } from '@/api/crm/contact'
+
+import { formatDate } from '@/utils/formatTime'
+
+const { contact } = defineProps<{ contact: CrmContactRespVO }>()
+</script>
+
 <template>
   <div>
     <div class="flex items-start justify-between">
@@ -25,9 +34,3 @@
     </el-descriptions>
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import * as ContactApi from '@/api/crm/contact'
-import { formatDate } from '@/utils/formatTime'
-
-const { contact } = defineProps<{ contact: ContactApi.CrmContactRespVO }>()
-</script>

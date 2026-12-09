@@ -1,4 +1,19 @@
-<!-- 合同详情组件 -->
+<!-- 合同详情：详细资料 -->
+<script lang="ts" setup>
+import type { CrmContractRespVO } from '@/api/crm/contract'
+
+import { erpPriceInputFormatter } from '@/utils'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'ContractDetailsInfo' })
+defineProps<{
+  contract: CrmContractRespVO
+}>()
+
+const activeNames = ref(['contractInfo', 'systemInfo'])
+</script>
+
 <template>
   <ContentWrap>
     <el-collapse v-model="activeNames">
@@ -33,7 +48,7 @@
             {{ contract.remark }}
           </el-descriptions-item>
           <el-descriptions-item label="合同状态">
-            <dict-tag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="contract.auditStatus" />
+            <DictTag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="contract.auditStatus" />
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>
@@ -60,17 +75,3 @@
     </el-collapse>
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import * as ContractApi from '@/api/crm/contract'
-import { formatDate } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-import { erpPriceInputFormatter } from '@/utils'
-
-defineOptions({ name: 'ContractDetailsInfo' })
-defineProps<{
-  contract: ContractApi.CrmContractRespVO
-}>()
-
-// 展示的折叠面板
-const activeNames = ref(['contractInfo', 'systemInfo'])
-</script>

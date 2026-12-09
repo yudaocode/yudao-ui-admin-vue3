@@ -1,9 +1,134 @@
+<!-- 客户列表页 -->
+<script lang="ts" setup>
+import type { FormInstance, TabsPaneContext } from 'element-plus'
+
+import type { CrmCustomerPageReqVO, CrmCustomerRespVO } from '@/api/crm/customer'
+
+import { deleteCustomer, exportCustomer, getCustomerPage } from '@/api/crm/customer'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateFormatter } from '@/utils/formatTime'
+
+import { CustomerForm } from './components'
+import CustomerImportForm from './modules/import-form.vue'
+
+defineOptions({ name: 'CrmCustomer' })
+
+const message = useMessage()
+const { t } = useI18n()
+const { currentRoute, push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<CrmCustomerRespVO[]>([])
+const queryParams = reactive<CrmCustomerPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  sceneType: 1, // 默认和 activeName 相等
+  name: '',
+  mobile: '',
+  industryId: undefined,
+  level: undefined,
+  source: undefined,
+  pool: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const activeName = ref('1') // 场景页签
+const formRef = ref<InstanceType<typeof CustomerForm>>()
+const importFormRef = ref<InstanceType<typeof CustomerImportForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getCustomerPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑客户 */
+function handleForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 查看客户详情 */
+function handleDetail(id: number) {
+  push({ name: 'CrmCustomerDetail', params: { id } })
+}
+
+/** 删除客户 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteCustomer(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导入客户 */
+function handleImport() {
+  importFormRef.value?.open()
+}
+
+/** 导出客户 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportCustomer(queryParams)
+    download.excel(data, '客户.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 切换场景页签 */
+function handleTabClick(tab: TabsPaneContext) {
+  queryParams.sceneType = Number(tab.paneName)
+  handleQuery()
+}
+
+/** 监听路由变化，刷新列表 */
+watch(
+  () => currentRoute.value,
+  () => {
+    handleRefresh()
+  }
+)
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="【客户】客户管理、公海客户" url="https://doc.iocoder.cn/crm/customer/" />
-  <doc-alert title="【通用】数据权限" url="https://doc.iocoder.cn/crm/permission/" />
+  <DocAlert title="【客户】客户管理、公海客户" url="https://doc.iocoder.cn/crm/customer/" />
+  <DocAlert title="【通用】数据权限" url="https://doc.iocoder.cn/crm/permission/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -79,11 +204,15 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button v-hasPermi="['crm:customer:create']" type="primary" @click="openForm('create')">
+        <el-button
+          v-hasPermi="['crm:customer:create']"
+          type="primary"
+          @click="handleForm('create')"
+        >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -115,14 +244,14 @@
     <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
       <el-table-column align="center" fixed="left" label="客户名称" prop="name" width="160">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
           </el-link>
         </template>
       </el-table-column>
       <el-table-column align="center" label="客户来源" prop="source" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="scope.row.source" />
+          <DictTag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="scope.row.source" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="手机" prop="mobile" width="120" />
@@ -130,12 +259,12 @@
       <el-table-column align="center" label="邮箱" prop="email" width="180" />
       <el-table-column align="center" label="客户级别" prop="level" width="135">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="scope.row.level" />
+          <DictTag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="scope.row.level" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="客户行业" prop="industryId" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_INDUSTRY" :value="scope.row.industryId" />
+          <DictTag :type="DICT_TYPE.CRM_CUSTOMER_INDUSTRY" :value="scope.row.industryId" />
         </template>
       </el-table-column>
       <el-table-column
@@ -148,12 +277,12 @@
       <el-table-column align="center" label="备注" prop="remark" width="200" />
       <el-table-column align="center" label="锁定状态" prop="lockStatus">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.lockStatus" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.lockStatus" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="成交状态" prop="dealStatus">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.dealStatus" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.dealStatus" />
         </template>
       </el-table-column>
       <el-table-column
@@ -191,7 +320,7 @@
             v-hasPermi="['crm:customer:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
           >
             编辑
           </el-button>
@@ -211,133 +340,11 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <CustomerForm ref="formRef" @success="getList" />
-  <CustomerImportForm ref="importFormRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <CustomerForm ref="formRef" @success="handleRefresh" />
+  <CustomerImportForm ref="importFormRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import download from '@/utils/download'
-import * as CustomerApi from '@/api/crm/customer'
-import CustomerForm from './modules/form.vue'
-import CustomerImportForm from './modules/import-form.vue'
-import { TabsPaneContext } from 'element-plus'
-
-defineOptions({ name: 'CrmCustomer' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<CustomerApi.CrmCustomerRespVO[]>([]) // 列表的数据
-const queryParams = reactive<CustomerApi.CrmCustomerPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  sceneType: 1, // 默认和 activeName 相等
-  name: '',
-  mobile: '',
-  industryId: undefined,
-  level: undefined,
-  source: undefined,
-  pool: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-const activeName = ref('1') // 列表 tab
-
-/** tab 切换 */
-const handleTabClick = (tab: TabsPaneContext) => {
-  queryParams.sceneType = Number(tab.paneName)
-  handleQuery()
-}
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await CustomerApi.getCustomerPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 打开客户详情 */
-const { currentRoute, push } = useRouter()
-const openDetail = (id: number) => {
-  push({ name: 'CrmCustomerDetail', params: { id } })
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await CustomerApi.deleteCustomer(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导入按钮操作 */
-const importFormRef = ref<InstanceType<typeof CustomerImportForm>>()
-const handleImport = () => {
-  importFormRef.value?.open()
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await CustomerApi.exportCustomer(queryParams)
-    download.excel(data, '客户.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 监听路由变化更新列表 */
-watch(
-  () => currentRoute.value,
-  () => {
-    getList()
-  }
-)
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

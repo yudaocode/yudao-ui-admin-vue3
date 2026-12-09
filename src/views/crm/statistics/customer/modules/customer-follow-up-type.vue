@@ -1,39 +1,23 @@
-<!-- 客户跟进方式分析 -->
-<template>
-  <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
-      <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
-
-  <!-- 统计列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="序号" align="center" type="index" width="80" />
-      <el-table-column label="跟进方式" align="center" prop="followUpType" min-width="200">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.CRM_FOLLOW_UP_TYPE" :value="scope.row.followUpType" />
-        </template>
-      </el-table-column>
-      <el-table-column label="个数" align="center" prop="followUpRecordCount" min-width="200" />
-      <el-table-column label="占比(%)" align="center" prop="portion" min-width="200" />
-    </el-table>
-  </el-card>
-</template>
 <script setup lang="ts">
-import * as StatisticsCustomerApi from '@/api/crm/statistics/customer'
-import { EChartsOption } from 'echarts'
+import type { EChartsOption } from 'echarts'
+
+import type {
+  CrmStatisticsCustomerReqVO,
+  CrmStatisticsFollowUpSummaryByTypeRespVO
+} from '@/api/crm/statistics/customer'
+
 import { sumBy } from 'lodash-es'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+
+import { getFollowUpSummaryByType } from '@/api/crm/statistics/customer'
 import { erpCalculatePercentage } from '@/utils'
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 
 defineOptions({ name: 'CustomerFollowupType' })
 
-const props = defineProps<{ queryParams: any }>() // 搜索参数
+const props = defineProps<{ queryParams: CrmStatisticsCustomerReqVO }>()
 
-const loading = ref(false) // 加载中
-const list = ref<StatisticsCustomerApi.CrmStatisticsFollowUpSummaryByTypeRespVO[]>([]) // 列表的数据
+const loading = ref(false)
+const list = ref<CrmStatisticsFollowUpSummaryByTypeRespVO[]>([])
 
 const echartsOption = reactive<EChartsOption>({
   title: {
@@ -70,16 +54,14 @@ const echartsOption = reactive<EChartsOption>({
   ]
 }) as EChartsOption // 饼图配置
 
-/** 获取数据并填充图表 */
-const fetchAndFill = async () => {
+/** 加载统计数据并填充图表 */
+async function fetchAndFill() {
   // 1. 加载统计数据
-  const followUpSummaryByType = await StatisticsCustomerApi.getFollowUpSummaryByType(
-    props.queryParams
-  )
+  const followUpSummaryByType = await getFollowUpSummaryByType(props.queryParams)
   // 2.1 更新 Echarts 数据
   if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
     echartsOption.series[0]['data'] = followUpSummaryByType.map(
-      (row: StatisticsCustomerApi.CrmStatisticsFollowUpSummaryByTypeRespVO) => {
+      (row: CrmStatisticsFollowUpSummaryByTypeRespVO) => {
         return {
           name: getDictLabel(DICT_TYPE.CRM_FOLLOW_UP_TYPE, row.followUpType),
           value: row.followUpRecordCount
@@ -89,7 +71,7 @@ const fetchAndFill = async () => {
   }
   // 2.2 更新列表数据
   const totalCount = sumBy(followUpSummaryByType, 'followUpRecordCount')
-  list.value = followUpSummaryByType.map((row: StatisticsCustomerApi.CrmStatisticsFollowUpSummaryByTypeRespVO) => {
+  list.value = followUpSummaryByType.map((row: CrmStatisticsFollowUpSummaryByTypeRespVO) => {
     return {
       ...row,
       portion: erpCalculatePercentage(row.followUpRecordCount, totalCount)
@@ -97,8 +79,8 @@ const fetchAndFill = async () => {
   })
 }
 
-/** 获取统计数据 */
-const loadData = async () => {
+/** 加载统计数据 */
+async function loadData() {
   loading.value = true
   try {
     await fetchAndFill()
@@ -107,10 +89,33 @@ const loadData = async () => {
   }
 }
 
-defineExpose({ loadData })
-
 /** 初始化 */
 onMounted(() => {
   loadData()
 })
+
+defineExpose({ loadData })
 </script>
+
+<template>
+  <!-- Echarts图 -->
+  <el-card shadow="never">
+    <el-skeleton :loading="loading" animated>
+      <Echart :height="500" :options="echartsOption" />
+    </el-skeleton>
+  </el-card>
+
+  <!-- 统计列表 -->
+  <el-card shadow="never" class="mt-16px">
+    <el-table v-loading="loading" :data="list">
+      <el-table-column label="序号" align="center" type="index" width="80" />
+      <el-table-column label="跟进方式" align="center" prop="followUpType" min-width="200">
+        <template #default="scope">
+          <DictTag :type="DICT_TYPE.CRM_FOLLOW_UP_TYPE" :value="scope.row.followUpType" />
+        </template>
+      </el-table-column>
+      <el-table-column label="个数" align="center" prop="followUpRecordCount" min-width="200" />
+      <el-table-column label="占比(%)" align="center" prop="portion" min-width="200" />
+    </el-table>
+  </el-card>
+</template>

@@ -1,37 +1,25 @@
-<!-- 成交周期分析 -->
-<template>
-  <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
-      <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
-
-  <!-- 统计列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="序号" align="center" type="index" width="80" />
-      <el-table-column label="日期" align="center" prop="ownerUserName" min-width="200" />
-      <el-table-column
-        label="成交周期(天)"
-        align="center"
-        prop="customerDealCycle"
-        min-width="200"
-      />
-      <el-table-column label="成交客户数" align="center" prop="customerDealCount" min-width="200" />
-    </el-table>
-  </el-card>
-</template>
 <script setup lang="ts">
-import * as StatisticsCustomerApi from '@/api/crm/statistics/customer'
-import { EChartsOption } from 'echarts'
+import type { EChartsOption } from 'echarts'
+
+import type {
+  CrmStatisticsCustomerDealCycleByDateRespVO,
+  CrmStatisticsCustomerDealCycleByUserRespVO,
+  CrmStatisticsCustomerReqVO,
+  CrmStatisticsCustomerSummaryByDateRespVO
+} from '@/api/crm/statistics/customer'
+
+import {
+  getCustomerDealCycleByDate,
+  getCustomerDealCycleByUser,
+  getCustomerSummaryByDate
+} from '@/api/crm/statistics/customer'
 
 defineOptions({ name: 'CustomerDealCycleByUser' })
 
-const props = defineProps<{ queryParams: any }>() // 搜索参数
+const props = defineProps<{ queryParams: CrmStatisticsCustomerReqVO }>()
 
-const loading = ref(false) // 加载中
-const list = ref<StatisticsCustomerApi.CrmStatisticsCustomerDealCycleByUserRespVO[]>([]) // 列表的数据
+const loading = ref(false)
+const list = ref<CrmStatisticsCustomerDealCycleByUserRespVO[]>([])
 
 const echartsOption = reactive<EChartsOption>({
   grid: {
@@ -99,40 +87,34 @@ const echartsOption = reactive<EChartsOption>({
   }
 }) as EChartsOption // 柱状图配置：纵向
 
-/** 获取数据并填充图表 */
-const fetchAndFill = async () => {
+/** 加载统计数据并填充图表 */
+async function fetchAndFill() {
   // 1. 加载统计数据
-  const customerDealCycleByDate = await StatisticsCustomerApi.getCustomerDealCycleByDate(
-    props.queryParams
-  )
-  const customerSummaryByDate = await StatisticsCustomerApi.getCustomerSummaryByDate(
-    props.queryParams
-  )
-  const customerDealCycleByUser = await StatisticsCustomerApi.getCustomerDealCycleByUser(
-    props.queryParams
-  )
+  const customerDealCycleByDate = await getCustomerDealCycleByDate(props.queryParams)
+  const customerSummaryByDate = await getCustomerSummaryByDate(props.queryParams)
+  const customerDealCycleByUser = await getCustomerDealCycleByUser(props.queryParams)
   // 2.1 更新 Echarts 数据
   if (echartsOption.xAxis && echartsOption.xAxis['data']) {
     echartsOption.xAxis['data'] = customerDealCycleByDate.map(
-      (s: StatisticsCustomerApi.CrmStatisticsCustomerDealCycleByDateRespVO) => s.time
+      (s: CrmStatisticsCustomerDealCycleByDateRespVO) => s.time
     )
   }
   if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
     echartsOption.series[0]['data'] = customerDealCycleByDate.map(
-      (s: StatisticsCustomerApi.CrmStatisticsCustomerDealCycleByDateRespVO) => s.customerDealCycle
+      (s: CrmStatisticsCustomerDealCycleByDateRespVO) => s.customerDealCycle
     )
   }
   if (echartsOption.series && echartsOption.series[1] && echartsOption.series[1]['data']) {
     echartsOption.series[1]['data'] = customerSummaryByDate.map(
-      (s: StatisticsCustomerApi.CrmStatisticsCustomerSummaryByDateRespVO) => s.customerDealCount
+      (s: CrmStatisticsCustomerSummaryByDateRespVO) => s.customerDealCount
     )
   }
   // 2.2 更新列表数据
   list.value = customerDealCycleByUser
 }
 
-/** 获取统计数据 */
-const loadData = async () => {
+/** 加载统计数据 */
+async function loadData() {
   loading.value = true
   try {
     await fetchAndFill()
@@ -140,10 +122,35 @@ const loadData = async () => {
     loading.value = false
   }
 }
-defineExpose({ loadData })
 
 /** 初始化 */
 onMounted(() => {
   loadData()
 })
+
+defineExpose({ loadData })
 </script>
+
+<template>
+  <!-- Echarts图 -->
+  <el-card shadow="never">
+    <el-skeleton :loading="loading" animated>
+      <Echart :height="500" :options="echartsOption" />
+    </el-skeleton>
+  </el-card>
+
+  <!-- 统计列表 -->
+  <el-card shadow="never" class="mt-16px">
+    <el-table v-loading="loading" :data="list">
+      <el-table-column label="序号" align="center" type="index" width="80" />
+      <el-table-column label="日期" align="center" prop="ownerUserName" min-width="200" />
+      <el-table-column
+        label="成交周期(天)"
+        align="center"
+        prop="customerDealCycle"
+        min-width="200"
+      />
+      <el-table-column label="成交客户数" align="center" prop="customerDealCount" min-width="200" />
+    </el-table>
+  </el-card>
+</template>

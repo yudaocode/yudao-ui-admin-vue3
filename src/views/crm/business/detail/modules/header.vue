@@ -1,3 +1,13 @@
+<!-- 商机详情：头部概要 -->
+<script lang="ts" setup>
+import type { CrmBusinessRespVO } from '@/api/crm/business'
+
+import { erpPriceInputFormatter } from '@/utils'
+import { formatDate } from '@/utils/formatTime'
+
+const { business } = defineProps<{ business: CrmBusinessRespVO }>()
+</script>
+
 <template>
   <div>
     <div class="flex items-start justify-between">
@@ -28,10 +38,3 @@
     </el-descriptions>
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import * as BusinessApi from '@/api/crm/business'
-import { formatDate } from '@/utils/formatTime'
-import { erpPriceInputFormatter } from '@/utils'
-
-const { business } = defineProps<{ business: BusinessApi.CrmBusinessRespVO }>()
-</script>

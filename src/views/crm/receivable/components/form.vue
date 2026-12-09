@@ -1,5 +1,166 @@
+<!-- 回款新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { CrmContractRespVO } from '@/api/crm/contract'
+import type { CrmCustomerRespVO } from '@/api/crm/customer'
+import type { CrmReceivableRespVO, CrmReceivableSaveReqVO } from '@/api/crm/receivable'
+import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { getSimpleContractList } from '@/api/crm/contract'
+import { getSimpleCustomerList } from '@/api/crm/customer'
+import { createReceivable, getReceivable, updateReceivable } from '@/api/crm/receivable'
+import { getSimpleReceivablePlanList } from '@/api/crm/receivable/plan'
+import { getSimpleUserList } from '@/api/system/user'
+import { getCurrentUserId } from '@/utils/auth'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const title = computed(() => `${formType.value === 'create' ? '新增' : '编辑'}回款`)
+const formLoading = ref(false)
+const formData = ref<Partial<CrmReceivableRespVO>>({})
+const formRules = reactive<FormRules>({
+  customerId: [{ required: true, message: '客户不能为空', trigger: 'blur' }],
+  contractId: [{ required: true, message: '合同不能为空', trigger: 'blur' }],
+  returnTime: [{ required: true, message: '回款日期不能为空', trigger: 'blur' }],
+  price: [{ required: true, message: '回款金额不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const userOptions = ref<UserSimpleRespVO[]>([])
+const customerList = ref<CrmCustomerRespVO[]>([])
+const contractList = ref<CrmContractRespVO[]>([])
+const receivablePlanList = ref<CrmReceivablePlanRespVO[]>([])
+
+/**
+ * 打开表单
+ *
+ * @param type 表单类型：create - 新增；update - 修改
+ * @param id 回款编号，修改时加载详情
+ * @param receivablePlan 预填的客户、合同或回款计划
+ */
+async function open(type: string, id?: number, receivablePlan?: Partial<CrmReceivablePlanRespVO>) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      const data = (await getReceivable(id)) as CrmReceivableRespVO
+      formData.value = data
+      contractList.value = await getSimpleContractList(data.customerId!)
+      formData.value.contractId = data?.contract?.id
+    } finally {
+      formLoading.value = false
+    }
+  }
+  userOptions.value = await getSimpleUserList()
+  customerList.value = await getSimpleCustomerList()
+  // 新增时默认负责人为当前用户
+  if (formType.value === 'create') {
+    formData.value.ownerUserId = getCurrentUserId()
+  }
+  // 预填客户、合同和回款计划
+  if (receivablePlan) {
+    formData.value.customerId = receivablePlan.customerId
+    await handleCustomerChange(receivablePlan.customerId)
+    formData.value.contractId = receivablePlan.contractId
+    if (receivablePlan.contractId) {
+      await handleContractChange(receivablePlan.contractId)
+    }
+    if (receivablePlan.id) {
+      formData.value.planId = receivablePlan.id
+      formData.value.price = receivablePlan.price
+      formData.value.returnType = receivablePlan.returnType
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as CrmReceivableSaveReqVO
+    if (formType.value === 'create') {
+      await createReceivable(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateReceivable(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {}
+  formRef.value?.resetFields()
+}
+
+/** 切换客户：清空旧客户关联的回款数据，再加载合同列表 */
+async function handleCustomerChange(customerId?: number) {
+  formData.value.contractId = undefined
+  formData.value.planId = undefined
+  formData.value.price = undefined
+  formData.value.returnTime = undefined
+  formData.value.returnType = undefined
+  contractList.value = []
+  receivablePlanList.value = []
+  if (customerId) {
+    contractList.value = await getSimpleContractList(customerId)
+  }
+}
+
+/** 切换合同：加载回款计划，并按合同未回款金额预填 */
+async function handleContractChange(contractId?: number) {
+  formData.value.planId = undefined
+  if (contractId) {
+    receivablePlanList.value = []
+    receivablePlanList.value = await getSimpleReceivablePlanList(
+      formData.value.customerId!,
+      contractId
+    )
+    const contract = contractList.value.find((item) => item.id === contractId)
+    if (contract) {
+      formData.value.price = (contract.totalPrice ?? 0) - (contract.totalReceivablePrice ?? 0)
+    }
+  }
+}
+
+/** 切换回款计划：按计划预填金额和回款方式 */
+function handleReceivablePlanChange(planId: number) {
+  if (!planId) {
+    return
+  }
+  const receivablePlan = receivablePlanList.value.find((item) => item.id === planId)
+  if (!receivablePlan) {
+    return
+  }
+  formData.value.price = receivablePlan.price
+  formData.value.returnType = receivablePlan.returnType
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle">
+  <Dialog v-model="dialogVisible" :title="title">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -143,159 +304,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import * as ReceivablePlanApi from '@/api/crm/receivable/plan'
-import * as ReceivableApi from '@/api/crm/receivable'
-import { CrmReceivableRespVO } from '@/api/crm/receivable'
-import * as UserApi from '@/api/system/user'
-import * as CustomerApi from '@/api/crm/customer'
-import * as ContractApi from '@/api/crm/contract'
-import { getCurrentUserId } from '@/utils/auth'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const userOptions = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<ReceivableApi.CrmReceivableRespVO>>({})
-const formRules = reactive({
-  customerId: [{ required: true, message: '客户不能为空', trigger: 'blur' }],
-  contractId: [{ required: true, message: '合同不能为空', trigger: 'blur' }],
-  returnTime: [{ required: true, message: '回款日期不能为空', trigger: 'blur' }],
-  price: [{ required: true, message: '回款金额不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const customerList = ref<CustomerApi.CrmCustomerRespVO[]>([]) // 客户列表
-const contractList = ref<ContractApi.CrmContractRespVO[]>([]) // 合同列表
-const receivablePlanList = ref<ReceivablePlanApi.CrmReceivablePlanRespVO[]>([]) // 回款计划列表
-
-/** 打开弹窗 */
-const open = async (
-  type: string,
-  id?: number,
-  receivablePlan?: ReceivablePlanApi.CrmReceivablePlanRespVO
-) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      const data = (await ReceivableApi.getReceivable(id)) as CrmReceivableRespVO
-      formData.value = data
-      contractList.value = await ContractApi.getContractSimpleList(data.customerId!)
-      formData.value.contractId = data?.contract?.id
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 获得用户列表
-  userOptions.value = await UserApi.getSimpleUserList()
-  // 获得客户列表
-  customerList.value = await CustomerApi.getCustomerSimpleList()
-  // 默认新建时选中自己
-  if (formType.value === 'create') {
-    formData.value.ownerUserId = getCurrentUserId()
-  }
-  // 从回款计划创建回款
-  if (receivablePlan) {
-    formData.value.customerId = receivablePlan.customerId
-    await handleCustomerChange(receivablePlan.customerId)
-    formData.value.contractId = receivablePlan.contractId
-    if (receivablePlan.contractId) {
-      await handleContractChange(receivablePlan.contractId)
-    }
-    if (receivablePlan.id) {
-      formData.value.planId = receivablePlan.id
-      formData.value.price = receivablePlan.price
-      formData.value.returnType = receivablePlan.returnType
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as ReceivableApi.CrmReceivableSaveReqVO
-    if (formType.value === 'create') {
-      await ReceivableApi.createReceivable(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await ReceivableApi.updateReceivable(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {}
-  formRef.value?.resetFields()
-}
-
-/** 处理切换客户 */
-const handleCustomerChange = async (customerId: number) => {
-  // 清空旧客户关联的回款数据
-  formData.value.contractId = undefined
-  formData.value.planId = undefined
-  formData.value.price = undefined
-  formData.value.returnTime = undefined
-  formData.value.returnType = undefined
-  contractList.value = []
-  receivablePlanList.value = []
-  // 获得合同列表
-  if (customerId) {
-    contractList.value = await ContractApi.getContractSimpleList(customerId)
-  }
-}
-
-/** 处理切换合同 */
-const handleContractChange = async (contractId: number) => {
-  // 重置回款计划编号
-  formData.value.planId = undefined
-  if (contractId) {
-    // 获得回款计划列表
-    receivablePlanList.value = []
-    receivablePlanList.value = await ReceivablePlanApi.getReceivablePlanSimpleList(
-      formData.value.customerId!,
-      contractId
-    )
-    // 设置金额
-    const contract = contractList.value.find((item) => item.id === contractId)
-    if (contract) {
-      formData.value.price = (contract.totalPrice ?? 0) - (contract.totalReceivablePrice ?? 0)
-    }
-  }
-}
-
-/** 处理切换回款计划 */
-const handleReceivablePlanChange = (planId: number) => {
-  if (!planId) {
-    return
-  }
-  const receivablePlan = receivablePlanList.value.find((item) => item.id === planId)
-  if (!receivablePlan) {
-    return
-  }
-  formData.value.price = receivablePlan.price
-  formData.value.returnType = receivablePlan.returnType
-}
-</script>

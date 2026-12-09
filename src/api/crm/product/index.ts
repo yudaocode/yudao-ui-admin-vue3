@@ -1,12 +1,12 @@
 import request from '@/config/axios'
 
-/** CRM 产品分页 Request VO */
+/** 产品分页 Request VO */
 export interface CrmProductPageReqVO extends PageParam {
   name?: string // 产品名称
   status?: number // 状态
 }
 
-/** CRM 产品创建/修改 Request VO */
+/** 产品新增/修改 Request VO */
 export interface CrmProductSaveReqVO {
   id?: number // 产品编号
   name: string // 产品名称
@@ -19,7 +19,7 @@ export interface CrmProductSaveReqVO {
   ownerUserId: number // 负责人的用户编号
 }
 
-/** CRM 产品 Response VO */
+/** 产品 Response VO */
 export interface CrmProductRespVO {
   id: number // 产品编号
   name: string // 产品名称
@@ -38,17 +38,17 @@ export interface CrmProductRespVO {
   updateTime: Date // 更新时间
 }
 
-/** 查询产品列表 */
+/** 查询产品分页 */
 export const getProductPage = async (params: CrmProductPageReqVO) => {
   return await request.get<PageResult<CrmProductRespVO[]>>({ url: `/crm/product/page`, params })
 }
 
-/** 获得产品精简列表 */
-export const getProductSimpleList = async () => {
+/** 查询产品精简列表 */
+export const getSimpleProductList = async () => {
   return await request.get<CrmProductRespVO[]>({ url: `/crm/product/simple-list` })
 }
 
-/** 查询产品详情 */
+/** 查询产品 */
 export const getProduct = async (id: number) => {
   return await request.get<CrmProductRespVO>({ url: `/crm/product/get?id=` + id })
 }
@@ -58,7 +58,7 @@ export const createProduct = async (data: CrmProductSaveReqVO) => {
   return await request.post<number>({ url: `/crm/product/create`, data })
 }
 
-/** 修改产品 */
+/** 更新产品 */
 export const updateProduct = async (data: CrmProductSaveReqVO) => {
   return await request.put<boolean>({ url: `/crm/product/update`, data })
 }

@@ -1,42 +1,20 @@
-<!-- 客户总量统计 -->
-<template>
-  <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
-      <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
-
-  <!-- 统计列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="序号" align="center" type="index" width="80" fixed="left" />
-      <el-table-column label="员工姓名" prop="ownerUserName" min-width="100" fixed="left" />
-      <el-table-column
-        label="进入公海客户数"
-        align="right"
-        prop="customerPutCount"
-        min-width="200"
-      />
-      <el-table-column
-        label="公海领取客户数"
-        align="right"
-        prop="customerTakeCount"
-        min-width="200"
-      />
-    </el-table>
-  </el-card>
-</template>
 <script setup lang="ts">
-import * as StatisticsCustomerApi from '@/api/crm/statistics/customer'
-import { EChartsOption } from 'echarts'
+import type { EChartsOption } from 'echarts'
+
+import type {
+  CrmStatisticsCustomerReqVO,
+  CrmStatisticsPoolSummaryByDateRespVO,
+  CrmStatisticsPoolSummaryByUserRespVO
+} from '@/api/crm/statistics/customer'
+
+import { getPoolSummaryByDate, getPoolSummaryByUser } from '@/api/crm/statistics/customer'
 
 defineOptions({ name: 'CustomerPoolSummary' })
 
-const props = defineProps<{ queryParams: any }>() // 搜索参数
+const props = defineProps<{ queryParams: CrmStatisticsCustomerReqVO }>()
 
-const loading = ref(false) // 加载中
-const list = ref<StatisticsCustomerApi.CrmStatisticsPoolSummaryByUserRespVO[]>([]) // 列表的数据
+const loading = ref(false)
+const list = ref<CrmStatisticsPoolSummaryByUserRespVO[]>([])
 
 const echartsOption = reactive<EChartsOption>({
   grid: {
@@ -104,25 +82,25 @@ const echartsOption = reactive<EChartsOption>({
   }
 }) as EChartsOption // 柱状图配置：纵向
 
-/** 获取数据并填充图表 */
-const fetchAndFill = async () => {
+/** 加载统计数据并填充图表 */
+async function fetchAndFill() {
   // 1. 加载统计数据
-  const poolSummaryByDate = await StatisticsCustomerApi.getPoolSummaryByDate(props.queryParams)
-  const poolSummaryByUser = await StatisticsCustomerApi.getPoolSummaryByUser(props.queryParams)
+  const poolSummaryByDate = await getPoolSummaryByDate(props.queryParams)
+  const poolSummaryByUser = await getPoolSummaryByUser(props.queryParams)
   // 2.1 更新 Echarts 数据
   if (echartsOption.xAxis && echartsOption.xAxis['data']) {
     echartsOption.xAxis['data'] = poolSummaryByDate.map(
-      (s: StatisticsCustomerApi.CrmStatisticsPoolSummaryByDateRespVO) => s.time
+      (s: CrmStatisticsPoolSummaryByDateRespVO) => s.time
     )
   }
   if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
     echartsOption.series[0]['data'] = poolSummaryByDate.map(
-      (s: StatisticsCustomerApi.CrmStatisticsPoolSummaryByDateRespVO) => s.customerPutCount
+      (s: CrmStatisticsPoolSummaryByDateRespVO) => s.customerPutCount
     )
   }
   if (echartsOption.series && echartsOption.series[1] && echartsOption.series[1]['data']) {
     echartsOption.series[1]['data'] = poolSummaryByDate.map(
-      (s: StatisticsCustomerApi.CrmStatisticsPoolSummaryByDateRespVO) => s.customerTakeCount
+      (s: CrmStatisticsPoolSummaryByDateRespVO) => s.customerTakeCount
     )
   }
 
@@ -130,8 +108,8 @@ const fetchAndFill = async () => {
   list.value = poolSummaryByUser
 }
 
-/** 获取统计数据 */
-const loadData = async () => {
+/** 加载统计数据 */
+async function loadData() {
   loading.value = true
   try {
     await fetchAndFill()
@@ -140,10 +118,39 @@ const loadData = async () => {
   }
 }
 
-defineExpose({ loadData })
-
 /** 初始化 */
 onMounted(() => {
   loadData()
 })
+
+defineExpose({ loadData })
 </script>
+
+<template>
+  <!-- Echarts图 -->
+  <el-card shadow="never">
+    <el-skeleton :loading="loading" animated>
+      <Echart :height="500" :options="echartsOption" />
+    </el-skeleton>
+  </el-card>
+
+  <!-- 统计列表 -->
+  <el-card shadow="never" class="mt-16px">
+    <el-table v-loading="loading" :data="list">
+      <el-table-column label="序号" align="center" type="index" width="80" fixed="left" />
+      <el-table-column label="员工姓名" prop="ownerUserName" min-width="100" fixed="left" />
+      <el-table-column
+        label="进入公海客户数"
+        align="right"
+        prop="customerPutCount"
+        min-width="200"
+      />
+      <el-table-column
+        label="公海领取客户数"
+        align="right"
+        prop="customerTakeCount"
+        min-width="200"
+      />
+    </el-table>
+  </el-card>
+</template>

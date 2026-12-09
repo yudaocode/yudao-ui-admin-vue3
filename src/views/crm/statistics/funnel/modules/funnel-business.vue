@@ -1,54 +1,21 @@
-<!-- 销售漏斗分析 -->
-<template>
-  <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-row>
-      <el-col :span="24">
-        <el-button-group class="mb-10px">
-          <el-button :type="active ? 'primary' : 'default'" @click="handleActive(true)">
-            阶段视角
-          </el-button>
-          <el-button :type="!active ? 'primary' : 'default'" @click="handleActive(false)">
-            金额视角
-          </el-button>
-        </el-button-group>
-        <el-skeleton :loading="loading" animated>
-          <Echart :height="500" :options="echartsOption" />
-        </el-skeleton>
-      </el-col>
-    </el-row>
-  </el-card>
-
-  <!-- 统计列表 -->
-  <el-card class="mt-16px" shadow="never">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="序号" type="index" width="80" />
-      <el-table-column align="center" label="阶段" prop="statusName" min-width="160" />
-      <el-table-column align="center" label="赢单率" prop="statusPercent" min-width="120">
-        <template #default="{ row }">{{ row.statusPercent || 0 }}%</template>
-      </el-table-column>
-      <el-table-column align="center" label="商机数" min-width="200" prop="businessCount" />
-      <el-table-column
-        align="right"
-        label="商机总金额(元)"
-        min-width="200"
-        prop="totalPrice"
-        :formatter="erpPriceTableColumnFormatter"
-      />
-    </el-table>
-  </el-card>
-</template>
 <script lang="ts" setup>
-import * as StatisticFunnelApi from '@/api/crm/statistics/funnel'
-import { EChartsOption } from 'echarts'
+import type { EChartsOption } from 'echarts'
+
+import type {
+  CrmStatisticsBusinessSummaryByStatusRespVO,
+  CrmStatisticsFunnelReqVO
+} from '@/api/crm/statistics/funnel'
+
+import { getBusinessSummaryByStatus } from '@/api/crm/statistics/funnel'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
 
 defineOptions({ name: 'FunnelBusiness' })
-const props = defineProps<{ queryParams: any }>() // 搜索参数
+
+const props = defineProps<{ queryParams: CrmStatisticsFunnelReqVO }>()
 
 const active = ref(true) // 是否为阶段视角
-const loading = ref(false) // 加载中
-const list = ref<StatisticFunnelApi.CrmStatisticsBusinessSummaryByStatusRespVO[]>([]) // 列表的数据
+const loading = ref(false)
+const list = ref<CrmStatisticsBusinessSummaryByStatusRespVO[]>([])
 
 const echartsOption = reactive<EChartsOption>({
   title: {
@@ -115,13 +82,14 @@ const echartsOption = reactive<EChartsOption>({
   ]
 }) as EChartsOption // 销售漏斗
 
-const handleActive = async (val: boolean) => {
+/** 切换漏斗视角：阶段数量或金额 */
+async function handleActive(val: boolean) {
   active.value = val
   fillChart(list.value)
 }
 
 /** 填充漏斗图 */
-const fillChart = (data: StatisticFunnelApi.CrmStatisticsBusinessSummaryByStatusRespVO[]) => {
+function fillChart(data: CrmStatisticsBusinessSummaryByStatusRespVO[]) {
   if (!echartsOption.series || !echartsOption.series[0]) {
     return
   }
@@ -139,20 +107,61 @@ const fillChart = (data: StatisticFunnelApi.CrmStatisticsBusinessSummaryByStatus
   echartsOption.series[0]['data'] = chartData
 }
 
-/** 获取统计数据 */
-const loadData = async () => {
+/** 加载统计数据 */
+async function loadData() {
   loading.value = true
   try {
-    list.value = await StatisticFunnelApi.getBusinessSummaryByStatus(props.queryParams)
+    list.value = await getBusinessSummaryByStatus(props.queryParams)
     fillChart(list.value)
   } finally {
     loading.value = false
   }
 }
-defineExpose({ loadData })
 
 /** 初始化 */
 onMounted(() => {
   loadData()
 })
+
+defineExpose({ loadData })
 </script>
+
+<template>
+  <!-- Echarts图 -->
+  <el-card shadow="never">
+    <el-row>
+      <el-col :span="24">
+        <el-button-group class="mb-10px">
+          <el-button :type="active ? 'primary' : 'default'" @click="handleActive(true)">
+            阶段视角
+          </el-button>
+          <el-button :type="!active ? 'primary' : 'default'" @click="handleActive(false)">
+            金额视角
+          </el-button>
+        </el-button-group>
+        <el-skeleton :loading="loading" animated>
+          <Echart :height="500" :options="echartsOption" />
+        </el-skeleton>
+      </el-col>
+    </el-row>
+  </el-card>
+
+  <!-- 统计列表 -->
+  <el-card class="mt-16px" shadow="never">
+    <el-table v-loading="loading" :data="list">
+      <el-table-column align="center" label="序号" type="index" width="80" />
+      <el-table-column align="center" label="阶段" prop="statusName" min-width="160" />
+      <el-table-column align="center" label="赢单率" prop="statusPercent" min-width="120">
+        <template #default="{ row }">{{ row.statusPercent || 0 }}%</template>
+      </el-table-column>
+      <el-table-column align="center" label="商机数" min-width="200" prop="businessCount" />
+      <el-table-column
+        align="right"
+        label="商机总金额(元)"
+        min-width="200"
+        prop="totalPrice"
+        :formatter="erpPriceTableColumnFormatter"
+      />
+    </el-table>
+  </el-card>
+</template>

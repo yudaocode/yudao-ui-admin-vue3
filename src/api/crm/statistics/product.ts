@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** CRM 产品分析 Request VO */
+/** 产品分析 Request VO */
 export interface CrmStatisticsProductReqVO {
   deptId?: number // 部门 id
   userId?: number // 负责人用户 id
@@ -11,7 +11,7 @@ export interface CrmStatisticsProductReqVO {
   productId?: number // 产品编号
 }
 
-/** CRM 产品销售情况 Response VO */
+/** 产品销售情况 Response VO */
 export interface CrmStatisticsProductSalesRespVO {
   categoryId: number // 产品分类编号
   categoryName: string // 产品分类名称
@@ -29,7 +29,7 @@ export interface CrmStatisticsProductSalesRespVO {
   productTotalPrice: number // 销售金额
 }
 
-/** CRM 产品分类销售分析 Response VO */
+/** 产品分类销售分析 Response VO */
 export interface CrmStatisticsProductCategoryRespVO {
   categoryId: number // 产品分类编号
   categoryName: string // 产品分类名称
@@ -38,7 +38,7 @@ export interface CrmStatisticsProductCategoryRespVO {
   productTotalPrice: number // 销售金额
 }
 
-/** 获得产品销售情况统计 */
+/** 查询产品销售情况统计 */
 export const getProductSalesList = async (params: CrmStatisticsProductReqVO) => {
   return await request.get<CrmStatisticsProductSalesRespVO[]>({
     url: '/crm/statistics-product/get-product-sales-list',
@@ -46,7 +46,7 @@ export const getProductSalesList = async (params: CrmStatisticsProductReqVO) => 
   })
 }
 
-/** 获得产品分类销售分析 */
+/** 查询产品分类销售分析 */
 export const getProductCategorySummary = async (params: CrmStatisticsProductReqVO) => {
   return await request.get<CrmStatisticsProductCategoryRespVO[]>({
     url: '/crm/statistics-product/get-product-category-summary',

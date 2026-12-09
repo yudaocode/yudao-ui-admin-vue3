@@ -1,3 +1,90 @@
+<!-- 变更商机状态表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { CrmBusinessRespVO } from '@/api/crm/business'
+import type { CrmBusinessStatusStatusRespVO } from '@/api/crm/business/status'
+
+import { updateBusinessStatus } from '@/api/crm/business'
+import { DEFAULT_STATUSES, getSimpleBusinessStatusList } from '@/api/crm/business/status'
+
+/** 表单数据：status 为下拉值，正数是商机阶段编号，负数是结束状态 */
+type StatusFormData = {
+  id?: number
+  statusId?: number
+  endStatus?: number
+  status?: number
+}
+
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const defaultData: StatusFormData = {
+  id: undefined,
+  statusId: undefined,
+  endStatus: undefined,
+  status: undefined
+}
+const formData = ref<StatusFormData>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  status: [{ required: true, message: '商机阶段不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const statusList = ref<CrmBusinessStatusStatusRespVO[]>([])
+
+/** 打开表单，回显商机当前阶段并加载该状态组的阶段 */
+async function open(business: CrmBusinessRespVO) {
+  dialogVisible.value = true
+  resetForm()
+  formData.value = {
+    id: business.id,
+    statusId: business.statusId,
+    endStatus: business.endStatus,
+    status: business.endStatus != null ? -business.endStatus : business.statusId
+  }
+  formLoading.value = true
+  try {
+    statusList.value = await getSimpleBusinessStatusList(business.statusTypeId)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    await updateBusinessStatus({
+      id: formData.value.id!,
+      statusId: formData.value.status! > 0 ? formData.value.status : undefined,
+      endStatus: formData.value.status! < 0 ? -formData.value.status! : undefined
+    })
+    message.success('更新商机状态成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="变更商机状态" v-model="dialogVisible" width="400">
     <el-form
@@ -16,7 +103,7 @@
             :value="item.id!"
           />
           <el-option
-            v-for="item in BusinessStatusApi.DEFAULT_STATUSES"
+            v-for="item in DEFAULT_STATUSES"
             :key="item.endStatus"
             :label="item.name + '(赢单率：' + item.percent + '%)'"
             :value="-item.endStatus"
@@ -30,78 +117,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import * as BusinessApi from '@/api/crm/business'
-import * as BusinessStatusApi from '@/api/crm/business/status'
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formData = ref({
-  id: undefined as number | undefined,
-  statusId: undefined as number | undefined,
-  endStatus: undefined as number | undefined,
-  status: undefined as number | undefined
-})
-const formRules = reactive({
-  status: [{ required: true, message: '商机阶段不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const statusList = ref<BusinessStatusApi.CrmBusinessStatusStatusRespVO[]>([]) // 商机状态列表
-
-/** 打开弹窗 */
-const open = async (business: BusinessApi.CrmBusinessRespVO) => {
-  dialogVisible.value = true
-  resetForm()
-  formData.value = {
-    id: business.id,
-    statusId: business.statusId,
-    endStatus: business.endStatus,
-    status: business.endStatus != null ? -business.endStatus : business.statusId
-  }
-  // 加载状态列表
-  formLoading.value = true
-  try {
-    statusList.value = await BusinessStatusApi.getBusinessStatusSimpleList(business.statusTypeId)
-  } finally {
-    formLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    await BusinessApi.updateBusinessStatus({
-      id: formData.value.id!,
-      statusId: formData.value.status! > 0 ? formData.value.status : undefined,
-      endStatus: formData.value.status! < 0 ? -formData.value.status! : undefined
-    })
-    message.success('更新商机状态成功')
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    statusId: undefined,
-    endStatus: undefined,
-    status: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

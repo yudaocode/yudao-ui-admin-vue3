@@ -1,3 +1,15 @@
+<!-- 合同详情：产品清单 -->
+<script setup lang="ts">
+import type { CrmContractRespVO } from '@/api/crm/contract'
+
+import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { DICT_TYPE } from '@/utils/dict'
+
+const { contract } = defineProps<{
+  contract: CrmContractRespVO
+}>()
+</script>
+
 <template>
   <ContentWrap>
     <el-table :data="contract.products" :stripe="true" :show-overflow-tooltip="true">
@@ -15,7 +27,7 @@
       <el-table-column label="产品条码" align="center" prop="productNo" min-width="120" />
       <el-table-column align="center" label="产品单位" prop="productUnit" min-width="160">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.CRM_PRODUCT_UNIT" :value="row.productUnit" />
+          <DictTag :type="DICT_TYPE.CRM_PRODUCT_UNIT" :value="row.productUnit" />
         </template>
       </el-table-column>
       <el-table-column
@@ -55,12 +67,3 @@
     </el-row>
   </ContentWrap>
 </template>
-<script setup lang="ts">
-import * as ContractApi from '@/api/crm/contract'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
-
-const { contract } = defineProps<{
-  contract: ContractApi.CrmContractRespVO
-}>()
-</script>

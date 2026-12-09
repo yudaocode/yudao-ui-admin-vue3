@@ -1,8 +1,84 @@
 <!-- 待审核合同 -->
+<script lang="ts" setup name="CheckContract">
+import type { CrmContractRespVO } from '@/api/crm/contract'
+
+import { getContractPage } from '@/api/crm/contract'
+import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
+
+import { AUDIT_STATUS } from './common'
+
+const { push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<CrmContractRespVO[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  sceneType: 1, // 我负责的
+  auditStatus: 10
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getContractPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 查看审批 */
+function handleProcessDetail(row: CrmContractRespVO) {
+  push({ name: 'BpmProcessInstanceDetail', query: { id: row.processInstanceId } })
+}
+
+/** 打开合同详情 */
+function handleDetail(id: number) {
+  push({ name: 'CrmContractDetail', params: { id } })
+}
+
+/** 打开客户详情 */
+function handleCustomerDetail(id: number) {
+  push({ name: 'CrmCustomerDetail', params: { id } })
+}
+
+/** 打开联系人详情 */
+function handleContactDetail(id: number) {
+  push({ name: 'CrmContactDetail', params: { id } })
+}
+
+/** 打开商机详情 */
+function handleBusinessDetail(id: number) {
+  push({ name: 'CrmBusinessDetail', params: { id } })
+}
+
+/** 激活 */
+onActivated(async () => {
+  await handleRefresh()
+})
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
   <ContentWrap>
     <div class="pb-5 text-xl">待审核合同</div>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -33,7 +109,7 @@
       <el-table-column align="center" fixed="left" label="合同编号" prop="no" width="180" />
       <el-table-column align="center" fixed="left" label="合同名称" prop="name" width="160">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
           </el-link>
         </template>
@@ -43,7 +119,7 @@
           <el-link
             :underline="false"
             type="primary"
-            @click="openCustomerDetail(scope.row.customerId)"
+            @click="handleCustomerDetail(scope.row.customerId)"
           >
             {{ scope.row.customerName }}
           </el-link>
@@ -54,7 +130,7 @@
           <el-link
             :underline="false"
             type="primary"
-            @click="openBusinessDetail(scope.row.businessId)"
+            @click="handleBusinessDetail(scope.row.businessId)"
           >
             {{ scope.row.businessName }}
           </el-link>
@@ -93,7 +169,7 @@
           <el-link
             :underline="false"
             type="primary"
-            @click="openContactDetail(scope.row.signContactId)"
+            @click="handleContactDetail(scope.row.signContactId)"
           >
             {{ scope.row.signContactName }}
           </el-link>
@@ -145,7 +221,7 @@
       <el-table-column align="center" label="创建人" prop="creatorName" width="120" />
       <el-table-column align="center" fixed="right" label="合同状态" prop="auditStatus" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="scope.row.auditStatus" />
+          <DictTag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="scope.row.auditStatus" />
         </template>
       </el-table-column>
       <el-table-column fixed="right" label="操作" width="90">
@@ -166,81 +242,9 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts" name="CheckContract">
-import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
-import * as ContractApi from '@/api/crm/contract'
-import { DICT_TYPE } from '@/utils/dict'
-import { AUDIT_STATUS } from './common'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ContractApi.CrmContractRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  sceneType: 1, // 我负责的
-  auditStatus: 10
-})
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ContractApi.getContractPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 查看审批 */
-const handleProcessDetail = (row: ContractApi.CrmContractRespVO) => {
-  push({ name: 'BpmProcessInstanceDetail', query: { id: row.processInstanceId } })
-}
-
-/** 打开合同详情 */
-const { push } = useRouter()
-const openDetail = (id: number) => {
-  push({ name: 'CrmContractDetail', params: { id } })
-}
-
-/** 打开客户详情 */
-const openCustomerDetail = (id: number) => {
-  push({ name: 'CrmCustomerDetail', params: { id } })
-}
-
-/** 打开联系人详情 */
-const openContactDetail = (id: number) => {
-  push({ name: 'CrmContactDetail', params: { id } })
-}
-
-/** 打开商机详情 */
-const openBusinessDetail = (id: number) => {
-  push({ name: 'CrmBusinessDetail', params: { id } })
-}
-
-/** 激活时 */
-onActivated(async () => {
-  await getList()
-})
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>
 
 <style scoped></style>

@@ -1,3 +1,22 @@
+<!-- 产品详情：头部概要 -->
+<script lang="ts" setup>
+import type { CrmProductRespVO } from '@/api/crm/product'
+
+import { erpPriceInputFormatter } from '@/utils'
+import { DICT_TYPE } from '@/utils/dict'
+import { ProductForm } from '@/views/crm/product/components'
+
+const { product } = defineProps<{ product: CrmProductRespVO }>()
+const emit = defineEmits<{ refresh: [] }>()
+
+const formRef = ref<InstanceType<typeof ProductForm>>()
+
+/** 编辑产品 */
+function handleEdit() {
+  formRef.value?.open('update', product.id)
+}
+</script>
+
 <template>
   <div>
     <div class="flex items-start justify-between">
@@ -10,9 +29,7 @@
       </div>
       <div>
         <!-- 右上：按钮 -->
-        <el-button @click="openForm('update', product.id)" v-hasPermi="['crm:product:update']">
-          编辑
-        </el-button>
+        <el-button @click="handleEdit" v-hasPermi="['crm:product:update']"> 编辑 </el-button>
       </div>
     </div>
   </div>
@@ -20,7 +37,7 @@
     <el-descriptions :column="5" direction="vertical">
       <el-descriptions-item label="产品类别">{{ product.categoryName }}</el-descriptions-item>
       <el-descriptions-item label="产品单位">
-        <dict-tag :type="DICT_TYPE.CRM_PRODUCT_UNIT" :value="product.unit ?? ''" />
+        <DictTag :type="DICT_TYPE.CRM_PRODUCT_UNIT" :value="product.unit ?? ''" />
       </el-descriptions-item>
       <el-descriptions-item label="产品价格">
         {{ erpPriceInputFormatter(product.price) }} 元
@@ -28,19 +45,6 @@
       <el-descriptions-item label="产品编码">{{ product.no }}</el-descriptions-item>
     </el-descriptions>
   </ContentWrap>
-  <!-- 表单弹窗：添加/修改 -->
-  <ProductForm ref="formRef" @success="$emit('refresh')" />
+  <!-- 表单弹窗 -->
+  <ProductForm ref="formRef" @success="emit('refresh')" />
 </template>
-<script setup lang="ts">
-import ProductForm from '@/views/crm/product/modules/form.vue'
-import { DICT_TYPE } from '@/utils/dict'
-import { erpPriceInputFormatter } from '@/utils'
-import * as ProductApi from '@/api/crm/product'
-
-// 操作修改
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-const { product } = defineProps<{ product: ProductApi.CrmProductRespVO }>()
-</script>

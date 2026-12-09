@@ -1,3 +1,17 @@
+<!-- 线索详情：头部概要 -->
+<script lang="ts" setup>
+import type { CrmClueRespVO } from '@/api/crm/clue'
+
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'CrmClueDetailsHeader' })
+defineProps<{
+  clue: CrmClueRespVO // 线索信息
+  loading: boolean // 加载中
+}>()
+</script>
+
 <template>
   <div v-loading="loading">
     <div class="flex items-start justify-between">
@@ -18,7 +32,7 @@
   <ContentWrap class="mt-10px">
     <el-descriptions :column="5" direction="vertical">
       <el-descriptions-item label="线索来源">
-        <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="clue.source" />
+        <DictTag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="clue.source" />
       </el-descriptions-item>
       <el-descriptions-item label="手机"> {{ clue.mobile }} </el-descriptions-item>
       <el-descriptions-item label="负责人">
@@ -30,14 +44,3 @@
     </el-descriptions>
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import * as ClueApi from '@/api/crm/clue'
-import { formatDate } from '@/utils/formatTime'
-
-defineOptions({ name: 'CrmClueDetailsHeader' })
-defineProps<{
-  clue: ClueApi.CrmClueRespVO // 线索信息
-  loading: boolean // 加载中
-}>()
-</script>

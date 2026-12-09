@@ -1,75 +1,47 @@
-<template>
-  <ReceivableDetailsHeader v-loading="loading" :receivable="receivable">
-    <el-button v-if="permissionListRef?.validateWrite" @click="openForm('update', receivable.id)">
-      编辑
-    </el-button>
-  </ReceivableDetailsHeader>
-  <el-col>
-    <el-tabs>
-      <el-tab-pane label="详细资料">
-        <ReceivableDetailsInfo :receivable="receivable" />
-      </el-tab-pane>
-      <el-tab-pane label="操作日志">
-        <OperateLogV2 :log-list="logList" />
-      </el-tab-pane>
-      <el-tab-pane label="团队成员">
-        <PermissionList
-          ref="permissionListRef"
-          :biz-id="receivable.id!"
-          :biz-type="BizTypeEnum.CRM_RECEIVABLE"
-          :show-action="true"
-          @quit-team="close"
-        />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
-
-  <!-- 表单弹窗：添加/修改 -->
-  <ReceivableForm ref="formRef" @success="getReceivable(receivable.id)" />
-</template>
+<!-- 回款详情页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { CrmOperateLogRespVO } from '@/api/crm/operate-log'
+import type { CrmReceivableRespVO } from '@/api/crm/receivable'
 
+import { getOperateLogPage } from '@/api/crm/operate-log'
+import { BizTypeEnum } from '@/api/crm/permission'
+import { getReceivable } from '@/api/crm/receivable'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import * as ReceivableApi from '@/api/crm/receivable'
+import { parseId } from '@/utils/id'
+import { PermissionList } from '@/views/crm/permission/components'
+import { ReceivableForm } from '@/views/crm/receivable/components'
+
 import ReceivableDetailsHeader from './modules/header.vue'
 import ReceivableDetailsInfo from './modules/info.vue'
-import { PermissionList } from '@/views/crm/permission/components' // 团队成员列表（权限）
-import { BizTypeEnum } from '@/api/crm/permission'
-import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
-import { getOperateLogPage } from '@/api/crm/operateLog'
-import { ReceivableForm } from '@/views/crm/receivable/components'
 
 defineOptions({ name: 'CrmReceivablePlanDetail' })
 const props = defineProps<{ id?: number }>()
 
 const route = useRoute()
 const message = useMessage()
-const receivableId = ref(0) // 回款编号
-const loading = ref(true) // 加载中
-const receivable = ref<ReceivableApi.CrmReceivableRespVO>({} as ReceivableApi.CrmReceivableRespVO) // 回款详情
-const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表 Ref
+const { delView } = useTagsViewStore()
+const { currentRoute } = useRouter()
 
-/** 获取详情 */
-const getReceivable = async (id: number) => {
+const receivableId = ref(0)
+const loading = ref(true)
+const detailData = ref<CrmReceivableRespVO>({} as CrmReceivableRespVO)
+const logList = ref<CrmOperateLogRespVO[]>([])
+const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表，提供写权限判断
+const formRef = ref<InstanceType<typeof ReceivableForm>>()
+
+/** 加载回款详情 */
+async function getDetail(id: number) {
   loading.value = true
   try {
-    receivable.value = await ReceivableApi.getReceivable(id)
+    detailData.value = await getReceivable(id)
     await getOperateLog(id)
   } finally {
     loading.value = false
   }
 }
 
-/** 编辑 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 获取操作日志 */
-const logList = ref<CrmOperateLogRespVO[]>([]) // 操作日志列表
-const getOperateLog = async (receivableId: number) => {
+/** 加载回款操作日志 */
+async function getOperateLog(receivableId: number) {
   if (!receivableId) {
     return
   }
@@ -80,10 +52,13 @@ const getOperateLog = async (receivableId: number) => {
   logList.value = data.list
 }
 
-/** 关闭窗口 */
-const { delView } = useTagsViewStore() // 视图操作
-const { currentRoute } = useRouter() // 路由
-const close = () => {
+/** 编辑回款 */
+function handleEdit() {
+  formRef.value?.open('update', detailData.value.id)
+}
+
+/** 关闭当前标签页 */
+function handleClose() {
   delView(unref(currentRoute))
 }
 
@@ -92,10 +67,38 @@ onMounted(async () => {
   const id = parseId(props.id || route.params.id)
   if (!id) {
     message.warning('参数错误，回款不能为空！')
-    close()
+    handleClose()
     return
   }
   receivableId.value = id
-  await getReceivable(receivableId.value)
+  await getDetail(receivableId.value)
 })
 </script>
+
+<template>
+  <ReceivableDetailsHeader v-loading="loading" :receivable="detailData">
+    <el-button v-if="permissionListRef?.validateWrite" @click="handleEdit"> 编辑 </el-button>
+  </ReceivableDetailsHeader>
+  <el-col>
+    <el-tabs>
+      <el-tab-pane label="详细资料">
+        <ReceivableDetailsInfo :receivable="detailData" />
+      </el-tab-pane>
+      <el-tab-pane label="操作日志">
+        <OperateLogV2 :log-list="logList" />
+      </el-tab-pane>
+      <el-tab-pane label="团队成员">
+        <PermissionList
+          ref="permissionListRef"
+          :biz-id="detailData.id!"
+          :biz-type="BizTypeEnum.CRM_RECEIVABLE"
+          :show-action="true"
+          @quit-team="handleClose"
+        />
+      </el-tab-pane>
+    </el-tabs>
+  </el-col>
+
+  <!-- 表单弹窗 -->
+  <ReceivableForm ref="formRef" @success="getDetail(detailData.id)" />
+</template>

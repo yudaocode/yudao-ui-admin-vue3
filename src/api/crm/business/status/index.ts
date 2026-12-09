@@ -5,15 +5,12 @@ export interface CrmBusinessStatusSaveReqVO {
   id?: number // 主键
   name: string // 状态类型名
   deptIds?: number[] // 使用的部门编号
-  statuses: CrmBusinessStatusStatusSaveReqVO[] // 商机状态集合
-}
-
-/** 商机状态 Request VO */
-export interface CrmBusinessStatusStatusSaveReqVO {
-  id?: number // 状态编号
-  name: string // 状态名
-  percent: number // 赢单率
-  sort?: number // 排序
+  statuses: {
+    id?: number // 状态编号
+    name: string // 状态名
+    percent: number // 赢单率
+    sort?: number // 排序
+  }[] // 商机状态集合
 }
 
 /** 商机状态组 Response VO */
@@ -44,6 +41,7 @@ export interface BusinessStatusFormItem {
   key?: string // 阶段标识，仅前端展示
 }
 
+/** 默认商机状态 */
 export const DEFAULT_STATUSES = [
   {
     endStatus: 1,
@@ -65,7 +63,7 @@ export const DEFAULT_STATUSES = [
   }
 ] satisfies BusinessStatusFormItem[]
 
-/** 查询商机状态组列表 */
+/** 查询商机状态分页 */
 export const getBusinessStatusPage = async (params: PageParam) => {
   return await request.get<PageResult<CrmBusinessStatusRespVO[]>>({
     url: `/crm/business-status/page`,
@@ -73,17 +71,17 @@ export const getBusinessStatusPage = async (params: PageParam) => {
   })
 }
 
-/** 新增商机状态组 */
+/** 新增商机状态 */
 export const createBusinessStatus = async (data: CrmBusinessStatusSaveReqVO) => {
   return await request.post<number>({ url: `/crm/business-status/create`, data })
 }
 
-/** 修改商机状态组 */
+/** 更新商机状态 */
 export const updateBusinessStatus = async (data: CrmBusinessStatusSaveReqVO) => {
   return await request.put<boolean>({ url: `/crm/business-status/update`, data })
 }
 
-/** 查询商机状态类型详情 */
+/** 查询商机状态 */
 export const getBusinessStatus = async (id: number) => {
   return await request.get<CrmBusinessStatusRespVO>({ url: `/crm/business-status/get?id=` + id })
 }
@@ -93,15 +91,15 @@ export const deleteBusinessStatus = async (id: number) => {
   return await request.delete<boolean>({ url: `/crm/business-status/delete?id=` + id })
 }
 
-/** 获得商机状态组列表 */
-export const getBusinessStatusTypeSimpleList = async () => {
+/** 查询商机状态组精简列表 */
+export const getSimpleBusinessStatusTypeList = async () => {
   return await request.get<CrmBusinessStatusRespVO[]>({
     url: `/crm/business-status/type-simple-list`
   })
 }
 
-/** 获得商机阶段列表 */
-export const getBusinessStatusSimpleList = async (typeId: number) => {
+/** 查询指定商机状态组的状态列表 */
+export const getSimpleBusinessStatusList = async (typeId: number) => {
   return await request.get<CrmBusinessStatusStatusRespVO[]>({
     url: `/crm/business-status/status-simple-list`,
     params: { typeId }

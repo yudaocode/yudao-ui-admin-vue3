@@ -1,3 +1,18 @@
+<!-- 回款计划详情：详细资料 -->
+<script lang="ts" setup>
+import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
+
+import { erpPriceInputFormatter } from '@/utils'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+const { receivablePlan } = defineProps<{
+  receivablePlan: CrmReceivablePlanRespVO
+}>()
+
+const activeNames = ref(['basicInfo', 'systemInfo'])
+</script>
+
 <template>
   <ContentWrap>
     <el-collapse v-model="activeNames">
@@ -20,7 +35,7 @@
             {{ formatDate(receivablePlan.returnTime, 'YYYY-MM-DD') }}
           </el-descriptions-item>
           <el-descriptions-item label="计划回款方式">
-            <dict-tag
+            <DictTag
               :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE"
               :value="receivablePlan.returnType ?? ''"
             />
@@ -68,16 +83,3 @@
     </el-collapse>
   </ContentWrap>
 </template>
-<script setup lang="ts">
-import * as ReceivablePlanApi from '@/api/crm/receivable/plan'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { erpPriceInputFormatter } from '@/utils'
-
-const { receivablePlan } = defineProps<{
-  receivablePlan: ReceivablePlanApi.CrmReceivablePlanRespVO
-}>()
-
-// 展示的折叠面板
-const activeNames = ref(['basicInfo', 'systemInfo'])
-</script>

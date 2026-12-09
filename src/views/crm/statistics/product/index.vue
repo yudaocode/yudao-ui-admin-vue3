@@ -1,4 +1,82 @@
-<!-- 数据统计 - 产品分析 -->
+<!-- 产品分析页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { CrmProductRespVO } from '@/api/crm/product'
+import type { CrmStatisticsProductReqVO } from '@/api/crm/statistics/product'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { getSimpleProductList } from '@/api/crm/product'
+import { getProductCategoryList } from '@/api/crm/product/category'
+import { getSimpleDeptList } from '@/api/system/dept'
+import { getSimpleUserList } from '@/api/system/user'
+import { useUserStore } from '@/store/modules/user'
+import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
+import { defaultProps, handleTree } from '@/utils/tree'
+
+import ProductCategorySummary from './modules/product-category-summary.vue'
+import ProductSalesList from './modules/product-sales-list.vue'
+
+defineOptions({ name: 'CrmStatisticsProduct' })
+
+const queryParams = reactive<CrmStatisticsProductReqVO>({
+  deptId: useUserStore().getUser.deptId,
+  userId: undefined,
+  categoryId: undefined,
+  productId: undefined,
+  times: [
+    formatDate(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 30))),
+    formatDate(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
+  ]
+})
+const queryFormRef = ref<FormInstance>()
+const deptList = ref<Tree[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const productCategoryList = ref<any[]>([]) // 产品分类树
+const productList = ref<CrmProductRespVO[]>([])
+
+const userListByDeptId = computed(() =>
+  queryParams.deptId
+    ? userList.value.filter((user: UserSimpleRespVO) => user.deptId === queryParams.deptId)
+    : []
+)
+
+const activeTab = ref('productSalesList')
+const productSalesListRef = ref<InstanceType<typeof ProductSalesList>>()
+const productCategorySummaryRef = ref<InstanceType<typeof ProductCategorySummary>>()
+
+/** 搜索：刷新当前页签的统计 */
+function handleQuery() {
+  switch (activeTab.value) {
+    case 'productSalesList': // 产品销售情况统计
+      productSalesListRef.value?.loadData?.()
+      break
+    case 'productCategorySummary': // 产品分类销售分析
+      productCategorySummaryRef.value?.loadData?.()
+      break
+  }
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 切换页签时刷新当前页签 */
+watch(activeTab, () => {
+  handleQuery()
+})
+
+/** 初始化 */
+onMounted(async () => {
+  deptList.value = handleTree(await getSimpleDeptList())
+  userList.value = await getSimpleUserList()
+  productCategoryList.value = handleTree(await getProductCategoryList({}), 'id', 'parentId')
+  productList.value = await getSimpleProductList()
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -86,7 +164,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           查询
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -106,80 +184,3 @@
     </el-tabs>
   </el-col>
 </template>
-
-<script lang="ts" setup>
-import * as DeptApi from '@/api/system/dept'
-import * as UserApi from '@/api/system/user'
-import * as ProductApi from '@/api/crm/product'
-import * as ProductCategoryApi from '@/api/crm/product/category'
-import { useUserStore } from '@/store/modules/user'
-import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
-import { defaultProps, handleTree } from '@/utils/tree'
-import ProductSalesList from './modules/product-sales-list.vue'
-import ProductCategorySummary from './modules/product-category-summary.vue'
-
-defineOptions({ name: 'CrmStatisticsProduct' })
-
-const queryParams = reactive({
-  deptId: useUserStore().getUser.deptId,
-  userId: undefined,
-  categoryId: undefined,
-  productId: undefined,
-  times: [
-    formatDate(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 30))),
-    formatDate(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
-  ]
-})
-
-const queryFormRef = ref() // 搜索的表单
-const deptList = ref<Tree[]>([]) // 部门树形结构
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 全量用户清单
-const productCategoryList = ref<any[]>([]) // 产品分类树
-const productList = ref<ProductApi.CrmProductRespVO[]>([]) // 产品列表
-
-/** 根据选择的部门筛选员工清单 */
-const userListByDeptId = computed(() =>
-  queryParams.deptId
-    ? userList.value.filter((user: UserApi.UserSimpleRespVO) => user.deptId === queryParams.deptId)
-    : []
-)
-
-const activeTab = ref('productSalesList') // 活跃标签
-const productSalesListRef = ref() // 产品销售情况统计
-const productCategorySummaryRef = ref() // 产品分类销售分析
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  switch (activeTab.value) {
-    case 'productSalesList':
-      productSalesListRef.value?.loadData?.()
-      break
-    case 'productCategorySummary':
-      productCategorySummaryRef.value?.loadData?.()
-      break
-  }
-}
-
-/** 当 activeTab 改变时，刷新当前活动的 tab */
-watch(activeTab, () => {
-  handleQuery()
-})
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 初始化 */
-onMounted(async () => {
-  deptList.value = handleTree(await DeptApi.getSimpleDeptList())
-  userList.value = await UserApi.getSimpleUserList()
-  productCategoryList.value = handleTree(
-    await ProductCategoryApi.getProductCategoryList({}),
-    'id',
-    'parentId'
-  )
-  productList.value = await ProductApi.getProductSimpleList()
-})
-</script>

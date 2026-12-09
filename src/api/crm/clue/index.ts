@@ -31,8 +31,8 @@ export interface CrmClueRespVO {
   mobile?: string // 手机号
   telephone?: string // 电话
   qq?: string // QQ
-  wechat?: string // wechat
-  email?: string // email
+  wechat?: string // 微信
+  email?: string // 邮箱
   areaId?: number // 地区编号
   areaName?: string // 地区名称
   detailAddress?: string // 详细地址
@@ -46,7 +46,7 @@ export interface CrmClueRespVO {
   updateTime: Date // 更新时间
 }
 
-/** CRM 线索创建/更新 Request VO */
+/** 线索新增/修改 Request VO */
 export interface CrmClueSaveReqVO {
   id?: number // 编号
   name: string // 线索名称
@@ -74,12 +74,12 @@ export interface CrmClueTransferReqVO {
   oldOwnerPermissionLevel?: number // 老负责人加入团队后的权限级别，参见 CrmPermissionLevelEnum 枚举
 }
 
-/** 查询线索列表 */
+/** 查询线索分页 */
 export const getCluePage = async (params: CrmCluePageReqVO) => {
   return await request.get<PageResult<CrmClueRespVO[]>>({ url: `/crm/clue/page`, params })
 }
 
-/** 查询线索详情 */
+/** 查询线索 */
 export const getClue = async (id: number) => {
   return await request.get<CrmClueRespVO>({ url: `/crm/clue/get?id=` + id })
 }
@@ -89,7 +89,7 @@ export const createClue = async (data: CrmClueSaveReqVO) => {
   return await request.post<number>({ url: `/crm/clue/create`, data })
 }
 
-/** 修改线索 */
+/** 更新线索 */
 export const updateClue = async (data: CrmClueSaveReqVO) => {
   return await request.put<boolean>({ url: `/crm/clue/update`, data })
 }
@@ -104,17 +104,17 @@ export const exportClue = async (params: CrmCluePageReqVO) => {
   return await request.download<Blob>({ url: `/crm/clue/export-excel`, params })
 }
 
-/** 线索转移 */
+/** 转移线索 */
 export const transferClue = async (data: CrmClueTransferReqVO) => {
   return await request.put<boolean>({ url: '/crm/clue/transfer', data })
 }
 
-/** 线索转化为客户 */
+/** 转化线索为客户 */
 export const transformClue = async (id: number) => {
   return await request.put<boolean>({ url: '/crm/clue/transform', params: { id } })
 }
 
-/** 获得分配给我的、待跟进的线索数量 */
+/** 查询分配给我的、待跟进的线索数量 */
 export const getFollowClueCount = async () => {
   return await request.get<number>({ url: '/crm/clue/follow-count' })
 }

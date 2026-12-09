@@ -1,3 +1,18 @@
+<!-- 线索详情：详细资料 -->
+<script lang="ts" setup>
+import type { CrmClueRespVO } from '@/api/crm/clue'
+
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'CrmClueDetailsInfo' })
+const { clue } = defineProps<{
+  clue: CrmClueRespVO // 线索明细
+}>()
+
+const activeNames = ref(['basicInfo', 'systemInfo'])
+</script>
+
 <template>
   <ContentWrap>
     <el-collapse v-model="activeNames" class="">
@@ -10,7 +25,7 @@
             {{ clue.name }}
           </el-descriptions-item>
           <el-descriptions-item label="客户来源">
-            <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="clue.source" />
+            <DictTag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="clue.source" />
           </el-descriptions-item>
           <el-descriptions-item label="手机">{{ clue.mobile }}</el-descriptions-item>
           <el-descriptions-item label="电话">{{ clue.telephone }}</el-descriptions-item>
@@ -21,10 +36,10 @@
           <el-descriptions-item label="QQ">{{ clue.qq }}</el-descriptions-item>
           <el-descriptions-item label="微信">{{ clue.wechat }}</el-descriptions-item>
           <el-descriptions-item label="客户行业">
-            <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_INDUSTRY" :value="clue.industryId" />
+            <DictTag :type="DICT_TYPE.CRM_CUSTOMER_INDUSTRY" :value="clue.industryId" />
           </el-descriptions-item>
           <el-descriptions-item label="客户级别">
-            <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="clue.level" />
+            <DictTag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="clue.level" />
           </el-descriptions-item>
           <el-descriptions-item label="下次联系时间">
             {{ formatDate(clue.contactNextTime) }}
@@ -57,16 +72,5 @@
     </el-collapse>
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import * as ClueApi from '@/api/crm/clue'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
 
-defineOptions({ name: 'CrmClueDetailsInfo' })
-const { clue } = defineProps<{
-  clue: ClueApi.CrmClueRespVO // 线索明细
-}>()
-
-const activeNames = ref(['basicInfo', 'systemInfo']) // 展示的折叠面板
-</script>
 <style lang="scss" scoped></style>

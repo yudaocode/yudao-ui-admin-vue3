@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 import type { CrmContractRespVO } from '@/api/crm/contract'
 
-/** CRM 回款分页 Request VO */
+/** 回款分页 Request VO */
 export interface CrmReceivablePageReqVO extends PageParam {
   no?: string // 回款编号
   planId?: number // 回款计划编号
@@ -11,7 +11,7 @@ export interface CrmReceivablePageReqVO extends PageParam {
   auditStatus?: number // 审批状态，参见 CrmAuditStatusEnum 枚举
 }
 
-/** CRM 回款 Response VO */
+/** 回款 Response VO */
 export interface CrmReceivableRespVO {
   id: number // 编号
   no?: string // 回款编号
@@ -35,7 +35,7 @@ export interface CrmReceivableRespVO {
   creatorName?: string // 创建人名字
 }
 
-/** CRM 回款新增/修改 Request VO */
+/** 回款新增/修改 Request VO */
 export interface CrmReceivableSaveReqVO {
   id?: number // 编号
   ownerUserId: number // 负责人编号
@@ -48,7 +48,7 @@ export interface CrmReceivableSaveReqVO {
   remark?: string // 备注
 }
 
-/** 查询回款列表 */
+/** 查询回款分页 */
 export const getReceivablePage = async (params: CrmReceivablePageReqVO) => {
   return await request.get<PageResult<CrmReceivableRespVO[]>>({
     url: `/crm/receivable/page`,
@@ -56,7 +56,7 @@ export const getReceivablePage = async (params: CrmReceivablePageReqVO) => {
   })
 }
 
-/** 查询回款列表，基于指定客户 */
+/** 查询指定客户的回款分页 */
 export const getReceivablePageByCustomer = async (params: CrmReceivablePageReqVO) => {
   return await request.get<PageResult<CrmReceivableRespVO[]>>({
     url: `/crm/receivable/page-by-customer`,
@@ -64,7 +64,7 @@ export const getReceivablePageByCustomer = async (params: CrmReceivablePageReqVO
   })
 }
 
-/** 查询回款详情 */
+/** 查询回款 */
 export const getReceivable = async (id: number) => {
   return await request.get<CrmReceivableRespVO>({ url: `/crm/receivable/get?id=` + id })
 }
@@ -74,7 +74,7 @@ export const createReceivable = async (data: CrmReceivableSaveReqVO) => {
   return await request.post<number>({ url: `/crm/receivable/create`, data })
 }
 
-/** 修改回款 */
+/** 更新回款 */
 export const updateReceivable = async (data: CrmReceivableSaveReqVO) => {
   return await request.put<boolean>({ url: `/crm/receivable/update`, data })
 }
@@ -89,12 +89,12 @@ export const exportReceivable = async (params: CrmReceivablePageReqVO) => {
   return await request.download<Blob>({ url: `/crm/receivable/export-excel`, params })
 }
 
-/** 提交审核 */
+/** 提交回款审批 */
 export const submitReceivable = async (id: number) => {
   return await request.put<boolean>({ url: `/crm/receivable/submit?id=${id}` })
 }
 
-/** 获得待审核回款数量 */
+/** 查询待审核回款数量 */
 export const getAuditReceivableCount = async () => {
   return await request.get<number>({ url: '/crm/receivable/audit-count' })
 }

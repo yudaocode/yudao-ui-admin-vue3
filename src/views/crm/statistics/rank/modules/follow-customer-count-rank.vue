@@ -1,32 +1,18 @@
-<!-- 跟进客户数排行 -->
-<template>
-  <!-- 柱状图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
-      <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
-
-  <!-- 排行列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="公司排名" align="center" type="index" width="80" />
-      <el-table-column label="员工" align="center" prop="nickname" min-width="200" />
-      <el-table-column label="部门" align="center" prop="deptName" min-width="200" />
-      <el-table-column label="跟进客户数（个）" align="center" prop="count" min-width="200" />
-    </el-table>
-  </el-card>
-</template>
 <script setup lang="ts">
-import * as StatisticsRankApi from '@/api/crm/statistics/rank'
-import { EChartsOption } from 'echarts'
+import type { EChartsOption } from 'echarts'
+
+import type { CrmStatisticsRankReqVO, CrmStatisticsRankRespVO } from '@/api/crm/statistics/rank'
+
 import { clone } from 'lodash-es'
 
-defineOptions({ name: 'FollowCustomerCountRank' })
-const props = defineProps<{ queryParams: any }>() // 搜索参数
+import { getFollowCustomerCountRank } from '@/api/crm/statistics/rank'
 
-const loading = ref(false) // 加载中
-const list = ref<StatisticsRankApi.CrmStatisticsRankRespVO[]>([]) // 列表的数据
+defineOptions({ name: 'FollowCustomerCountRank' })
+
+const props = defineProps<{ queryParams: CrmStatisticsRankReqVO }>()
+
+const loading = ref(false)
+const list = ref<CrmStatisticsRankRespVO[]>([])
 
 const echartsOption = reactive<EChartsOption>({
   dataset: {
@@ -75,11 +61,11 @@ const echartsOption = reactive<EChartsOption>({
   }
 }) as EChartsOption // 柱状图配置：横向
 
-/** 获取跟进客户数排行 */
-const loadData = async () => {
+/** 加载跟进客户数排行 */
+async function loadData() {
   // 1. 加载排行数据
   loading.value = true
-  const rankingList = await StatisticsRankApi.getFollowCustomerCountRank(props.queryParams)
+  const rankingList = await getFollowCustomerCountRank(props.queryParams)
   // 2.1 更新 Echarts 数据
   if (echartsOption.dataset && echartsOption.dataset['source']) {
     echartsOption.dataset['source'] = clone(rankingList).reverse()
@@ -88,10 +74,30 @@ const loadData = async () => {
   list.value = rankingList
   loading.value = false
 }
-defineExpose({ loadData })
 
 /** 初始化 */
 onMounted(() => {
   loadData()
 })
+
+defineExpose({ loadData })
 </script>
+
+<template>
+  <!-- 柱状图 -->
+  <el-card shadow="never">
+    <el-skeleton :loading="loading" animated>
+      <Echart :height="500" :options="echartsOption" />
+    </el-skeleton>
+  </el-card>
+
+  <!-- 排行列表 -->
+  <el-card shadow="never" class="mt-16px">
+    <el-table v-loading="loading" :data="list">
+      <el-table-column label="公司排名" align="center" type="index" width="80" />
+      <el-table-column label="员工" align="center" prop="nickname" min-width="200" />
+      <el-table-column label="部门" align="center" prop="deptName" min-width="200" />
+      <el-table-column label="跟进客户数（个）" align="center" prop="count" min-width="200" />
+    </el-table>
+  </el-card>
+</template>
