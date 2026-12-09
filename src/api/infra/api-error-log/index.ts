@@ -37,7 +37,7 @@ export interface ApiErrorLogRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获得 API 错误日志分页 */
+/** 查询 API 错误日志分页 */
 export const getApiErrorLogPage = async (params: ApiErrorLogPageReqVO) => {
   return await request.get<PageResult<ApiErrorLogRespVO[]>>({
     url: '/infra/api-error-log/page',
@@ -45,14 +45,14 @@ export const getApiErrorLogPage = async (params: ApiErrorLogPageReqVO) => {
   })
 }
 
-/** 更新 API 错误日志的状态 */
+/** 更新 API 错误日志的处理状态 */
 export const updateApiErrorLogStatus = async (id: number, processStatus: number) => {
   return await request.put<boolean>({
     url: '/infra/api-error-log/update-status?id=' + id + '&processStatus=' + processStatus
   })
 }
 
-/** 导出 API 错误日志 */
+/** 导出 API 错误日志 Excel */
 export const exportApiErrorLog = async (params: ApiErrorLogPageReqVO) => {
   return await request.download<Blob>({ url: '/infra/api-error-log/export-excel', params })
 }

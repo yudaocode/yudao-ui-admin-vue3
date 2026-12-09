@@ -18,7 +18,7 @@ export interface DataSourceConfigRespVO {
   createTime: Date // 创建时间
 }
 
-/** 创建数据源配置 */
+/** 新增数据源配置 */
 export const createDataSourceConfig = async (data: DataSourceConfigSaveReqVO) => {
   return await request.post<number>({ url: '/infra/data-source-config/create', data })
 }
@@ -41,14 +41,14 @@ export const deleteDataSourceConfigList = async (ids: number[]) => {
   })
 }
 
-/** 获得数据源配置 */
+/** 查询数据源配置 */
 export const getDataSourceConfig = async (id: number) => {
   return await request.get<DataSourceConfigRespVO>({
     url: '/infra/data-source-config/get?id=' + id
   })
 }
 
-/** 获得数据源配置列表 */
+/** 查询数据源配置列表 */
 export const getDataSourceConfigList = async () => {
   return await request.get<DataSourceConfigRespVO[]>({ url: '/infra/data-source-config/list' })
 }

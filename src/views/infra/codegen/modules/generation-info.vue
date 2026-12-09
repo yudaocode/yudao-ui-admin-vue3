@@ -1,3 +1,63 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { CodegenColumnRespVO, CodegenTableRespVO } from '@/api/infra/codegen'
+
+import { createEmptyCodegenTableRespVO, getCodegenTableList } from '@/api/infra/codegen'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { MenuSelect } from '@/views/system/menu/components'
+
+defineOptions({ name: 'InfraCodegenGenerateInfoForm' })
+
+const props = defineProps<{
+  table?: CodegenTableRespVO // 表定义，由编辑页加载后传入
+  columns?: CodegenColumnRespVO[] // 字段定义，用于选择主子表、树表的关联字段
+}>()
+
+const formRef = ref<FormInstance>()
+const formData = ref<CodegenTableRespVO>(createEmptyCodegenTableRespVO())
+const rules = reactive({
+  templateType: [required],
+  frontType: [required],
+  scene: [required],
+  moduleName: [required],
+  businessName: [required],
+  businessPackage: [required],
+  className: [required],
+  classComment: [required],
+  masterTableId: [required],
+  subJoinColumnId: [required],
+  subJoinMany: [required],
+  treeParentColumnId: [required],
+  treeNameColumnId: [required]
+})
+const tables = ref<CodegenTableRespVO[]>([]) // 同数据源的表定义，用于选择主表
+
+/** 校验表单，失败时返回 false */
+async function validate() {
+  if (!formRef.value) return false
+  return await formRef.value.validate(() => undefined)
+}
+
+/** 同步父页面传入的表定义，并加载同数据源的表定义 */
+watch(
+  () => props.table,
+  async (table) => {
+    if (!table) return
+    formData.value = table
+    if (table.dataSourceConfigId >= 0) {
+      tables.value = await getCodegenTableList(formData.value.dataSourceConfigId)
+    }
+  },
+  {
+    deep: true,
+    immediate: true
+  }
+)
+
+defineExpose({ validate })
+</script>
+
 <template>
   <el-form ref="formRef" :model="formData" :rules="rules" label-width="150px">
     <el-row>
@@ -253,64 +313,3 @@
     </el-row>
   </el-form>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import type { CodegenColumnRespVO, CodegenTableRespVO } from '@/api/infra/codegen'
-import { createEmptyCodegenTableRespVO, getCodegenTableList } from '@/api/infra/codegen'
-import { MenuSelect } from '@/views/system/menu/components'
-import type { PropType } from 'vue'
-
-defineOptions({ name: 'InfraCodegenGenerateInfoForm' })
-
-const props = defineProps({
-  table: {
-    type: Object as PropType<Nullable<CodegenTableRespVO>>,
-    default: () => null
-  },
-  columns: {
-    type: Array as unknown as PropType<CodegenColumnRespVO[]>,
-    default: () => null
-  }
-})
-
-const formRef = ref()
-const formData = ref<CodegenTableRespVO>(createEmptyCodegenTableRespVO())
-
-const rules = reactive({
-  templateType: [required],
-  frontType: [required],
-  scene: [required],
-  moduleName: [required],
-  businessName: [required],
-  businessPackage: [required],
-  className: [required],
-  classComment: [required],
-  masterTableId: [required],
-  subJoinColumnId: [required],
-  subJoinMany: [required],
-  treeParentColumnId: [required],
-  treeNameColumnId: [required]
-})
-
-const tables = ref<CodegenTableRespVO[]>([]) // 表定义列表
-
-watch(
-  () => props.table,
-  async (table) => {
-    if (!table) return
-    formData.value = table
-    // 加载表列表
-    if (table.dataSourceConfigId >= 0) {
-      tables.value = await getCodegenTableList(formData.value.dataSourceConfigId)
-    }
-  },
-  {
-    deep: true,
-    immediate: true
-  }
-)
-
-defineExpose({
-  validate: async () => unref(formRef)?.validate()
-})
-</script>

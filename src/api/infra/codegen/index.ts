@@ -155,14 +155,14 @@ export const createEmptyCodegenTableRespVO = (): CodegenTableRespVO => ({
   treeNameColumnId: undefined
 })
 
-/** 获得数据源下的代码生成表定义列表 */
+/** 查询表定义列表 */
 export const getCodegenTableList = async (dataSourceConfigId: number) => {
   return await request.get<CodegenTableRespVO[]>({
     url: '/infra/codegen/table/list?dataSourceConfigId=' + dataSourceConfigId
   })
 }
 
-/** 获得代码生成表定义分页 */
+/** 查询表定义分页 */
 export const getCodegenTablePage = async (params: CodegenTablePageReqVO) => {
   return await request.get<PageResult<CodegenTableRespVO[]>>({
     url: '/infra/codegen/table/page',
@@ -170,12 +170,12 @@ export const getCodegenTablePage = async (params: CodegenTablePageReqVO) => {
   })
 }
 
-/** 获得代码生成表和字段的明细 */
+/** 查询表和字段定义详情 */
 export const getCodegenDetail = async (tableId: number) => {
   return await request.get<CodegenDetailRespVO>({ url: '/infra/codegen/detail?tableId=' + tableId })
 }
 
-/** 更新代码生成表和字段定义 */
+/** 更新数据库的表和字段定义 */
 export const updateCodegenTable = async (data: CodegenUpdateReqVO) => {
   return await request.put<boolean>({ url: '/infra/codegen/update', data })
 }
@@ -197,7 +197,7 @@ export const downloadCodegen = async (tableId: number) => {
   return await request.download<Blob>({ url: '/infra/codegen/download?tableId=' + tableId })
 }
 
-/** 获得数据库自带的表定义列表 */
+/** 查询数据库自带的表定义列表 */
 export const getDatabaseTableList = async (params: {
   dataSourceConfigId: number
   name?: string
@@ -206,17 +206,17 @@ export const getDatabaseTableList = async (params: {
   return await request.get<DatabaseTableRespVO[]>({ url: '/infra/codegen/db/table/list', params })
 }
 
-/** 基于数据库的表结构，创建代码生成器的表和字段定义 */
+/** 基于数据库的表结构，新增代码生成器的表和字段定义 */
 export const createCodegenList = async (data: CodegenCreateListReqVO) => {
   return await request.post<number[]>({ url: '/infra/codegen/create-list', data })
 }
 
-/** 删除代码生成表定义 */
+/** 删除数据库的表和字段定义 */
 export const deleteCodegenTable = async (tableId: number) => {
   return await request.delete<boolean>({ url: '/infra/codegen/delete?tableId=' + tableId })
 }
 
-/** 批量删除代码生成表定义 */
+/** 批量删除数据库的表和字段定义 */
 export const deleteCodegenTableList = async (tableIds: number[]) => {
   return await request.delete<boolean>({
     url: '/infra/codegen/delete-list',

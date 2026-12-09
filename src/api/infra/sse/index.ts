@@ -15,7 +15,7 @@ export interface SseDemoSendReqVO {
   text: string // 消息内容
 }
 
-/** 获得 SSE 配置 */
+/** 查询 SSE 配置 */
 export const getSseConfig = async () => {
   return await request.get<SseConfigRespVO>({ url: '/infra/sse/get-config' })
 }
@@ -25,7 +25,7 @@ export const sendSseDemo = async (data: SseDemoSendReqVO) => {
   return await request.post<string>({ url: '/infra/sse/send-demo', data })
 }
 
-/** 关闭 SSE 连接。SSE 接口与 WebSocket 一样不带 /admin-api 前缀，所以 baseURL 使用 VITE_BASE_URL */
+/** 关闭 SSE 连接：SSE 接口与 WebSocket 一样不带 /admin-api 前缀，所以 baseURL 使用 VITE_BASE_URL */
 export const closeSseConnection = async (connectionId: string, ssePath = '/infra/sse') => {
   return await request.post<boolean>({
     baseURL: import.meta.env.VITE_BASE_URL,

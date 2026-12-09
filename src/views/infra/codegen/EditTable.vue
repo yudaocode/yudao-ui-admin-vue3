@@ -1,3 +1,78 @@
+<!-- 代码生成配置编辑页 -->
+<script lang="ts" setup>
+import type { CodegenDetailRespVO, CodegenUpdateReqVO } from '@/api/infra/codegen'
+
+import {
+  createEmptyCodegenTableRespVO,
+  getCodegenDetail,
+  updateCodegenTable
+} from '@/api/infra/codegen'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { parseId } from '@/utils/id'
+
+import BasicInfoForm from './modules/basic-info.vue'
+import ColumInfoForm from './modules/column-info.vue'
+import GenerateInfoForm from './modules/generation-info.vue'
+
+defineOptions({ name: 'InfraCodegenEditTable' })
+
+const { t } = useI18n()
+const message = useMessage()
+const { push, currentRoute } = useRouter()
+const { query } = useRoute()
+const { delView } = useTagsViewStore()
+
+const formLoading = ref(false)
+const activeName = ref('colum') // 当前激活的页签
+const basicInfoRef = ref<InstanceType<typeof BasicInfoForm>>()
+const generateInfoRef = ref<InstanceType<typeof GenerateInfoForm>>()
+const formData = ref<CodegenDetailRespVO>({
+  table: createEmptyCodegenTableRespVO(),
+  columns: []
+})
+
+/** 加载代码生成表和字段定义 */
+async function getDetail() {
+  const id = parseId(query.id)
+  if (!id) return
+  formLoading.value = true
+  try {
+    formData.value = await getCodegenDetail(id)
+  } catch (error) {
+    handleClose()
+    throw error
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!basicInfoRef.value || !generateInfoRef.value) return
+  if (!(await basicInfoRef.value.validate())) return
+  if (!(await generateInfoRef.value.validate())) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    await updateCodegenTable(formData.value as CodegenUpdateReqVO)
+    message.success(t('common.updateSuccess'))
+    handleClose()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 关闭当前标签页并返回代码生成列表 */
+function handleClose() {
+  delView(unref(currentRoute))
+  push('/infra/codegen')
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <ContentWrap v-loading="formLoading">
     <el-tabs v-model="activeName">
@@ -18,76 +93,8 @@
     <el-form>
       <el-form-item style="float: right">
         <el-button :loading="formLoading" type="primary" @click="submitForm">保存</el-button>
-        <el-button @click="close">返回</el-button>
+        <el-button @click="handleClose">返回</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { CodegenDetailRespVO, CodegenUpdateReqVO } from '@/api/infra/codegen'
-import {
-  createEmptyCodegenTableRespVO,
-  getCodegenDetail,
-  updateCodegenTable
-} from '@/api/infra/codegen'
-import BasicInfoForm from './modules/basic-info.vue'
-import ColumInfoForm from './modules/column-info.vue'
-import GenerateInfoForm from './modules/generation-info.vue'
-
-defineOptions({ name: 'InfraCodegenEditTable' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const { push, currentRoute } = useRouter() // 路由
-const { query } = useRoute() // 查询参数
-const { delView } = useTagsViewStore() // 视图操作
-
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const activeName = ref('colum') // Tag 激活的窗口
-const basicInfoRef = ref<ComponentRef<typeof BasicInfoForm>>()
-const generateInfoRef = ref<ComponentRef<typeof GenerateInfoForm>>()
-const formData = ref<CodegenDetailRespVO>({
-  table: createEmptyCodegenTableRespVO(),
-  columns: []
-})
-
-/** 获得详情 */
-const getDetail = async () => {
-  const id = query.id as unknown as number
-  if (!id) {
-    return
-  }
-  formLoading.value = true
-  try {
-    formData.value = await getCodegenDetail(id)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交按钮 */
-const submitForm = async () => {
-  // 参数校验
-  if (!unref(formData)) return
-  await unref(basicInfoRef)?.validate()
-  await unref(generateInfoRef)?.validate()
-  try {
-    // 提交请求
-    await updateCodegenTable(formData.value as CodegenUpdateReqVO)
-    message.success(t('common.updateSuccess'))
-    close()
-  } catch {}
-}
-
-/** 关闭按钮 */
-const close = () => {
-  delView(unref(currentRoute))
-  push('/infra/codegen')
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

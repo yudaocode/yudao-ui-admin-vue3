@@ -1,6 +1,122 @@
+<!-- 示例联系人列表页 -->
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
+import type { Demo01ContactPageReqVO, Demo01ContactRespVO } from '@/api/infra/demo/demo01'
+
+import {
+  deleteDemo01Contact,
+  deleteDemo01ContactList,
+  exportDemo01Contact,
+  getDemo01ContactPage
+} from '@/api/infra/demo/demo01'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateFormatter } from '@/utils/formatTime'
+import { isEmpty } from '@/utils/is'
+
+import Demo01ContactForm from './modules/form.vue'
+
+defineOptions({ name: 'Demo01Contact' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<Demo01ContactRespVO[]>([])
+const queryParams = reactive<Demo01ContactPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  sex: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const checkedIds = ref<number[]>([])
+const formRef = ref<InstanceType<typeof Demo01ContactForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getDemo01ContactPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑示例联系人 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
+/** 删除示例联系人 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteDemo01Contact(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 记录勾选的示例联系人编号 */
+function handleRowCheckboxChange(rows: Demo01ContactRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id)
+}
+
+/** 批量删除示例联系人 */
+async function handleDeleteBatch() {
+  try {
+    await message.delConfirm()
+    // 发起批量删除
+    await deleteDemo01ContactList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出示例联系人 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportDemo01Contact(queryParams)
+    download.excel(data, '示例联系人.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleQuery)
+</script>
+
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -40,11 +156,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['infra:demo01-contact:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -110,7 +226,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['infra:demo01-contact:update']"
           >
             编辑
@@ -131,124 +247,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <Demo01ContactForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗：新增/修改 -->
+  <Demo01ContactForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { isEmpty } from '@/utils/is'
-import { dateFormatter } from '@/utils/formatTime'
-import download from '@/utils/download'
-import type { Demo01ContactPageReqVO, Demo01ContactRespVO } from '@/api/infra/demo/demo01'
-import {
-  deleteDemo01Contact,
-  deleteDemo01ContactList,
-  exportDemo01Contact,
-  getDemo01ContactPage
-} from '@/api/infra/demo/demo01'
-import Demo01ContactForm from './modules/form.vue'
-
-/** 示例联系人 列表 */
-defineOptions({ name: 'Demo01Contact' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<Demo01ContactRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive<Demo01ContactPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  sex: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getDemo01ContactPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteDemo01Contact(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除示例联系人 */
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    await deleteDemo01ContactList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (records: Demo01ContactRespVO[]) => {
-  checkedIds.value = records.map((item) => item.id)
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await exportDemo01Contact(queryParams)
-    download.excel(data, '示例联系人.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

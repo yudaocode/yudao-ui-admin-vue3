@@ -1,16 +1,10 @@
-<template>
-  <doc-alert title="服务监控" url="https://doc.iocoder.cn/server-monitor/" />
-
-  <ContentWrap :bodyStyle="{ padding: '0px' }" class="!mb-0">
-    <IFrame v-if="!loading" v-loading="loading" :src="src" />
-  </ContentWrap>
-</template>
+<!-- Spring Boot Admin 服务监控页 -->
 <script lang="ts" setup>
 import { getConfigValueByKey } from '@/api/infra/config'
 
 defineOptions({ name: 'InfraAdminServer' })
 
-const loading = ref(true) // 是否加载中
+const loading = ref(true)
 const src = ref(import.meta.env.VITE_BASE_URL + '/admin/applications')
 
 /** 初始化 */
@@ -28,3 +22,11 @@ onMounted(async () => {
   }
 })
 </script>
+
+<template>
+  <doc-alert title="服务监控" url="https://doc.iocoder.cn/server-monitor/" />
+
+  <ContentWrap :bodyStyle="{ padding: '0px' }" class="!mb-0">
+    <IFrame v-if="!loading" v-loading="loading" :src="src" />
+  </ContentWrap>
+</template>

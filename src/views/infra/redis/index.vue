@@ -1,82 +1,15 @@
-<template>
-  <doc-alert title="Redis 缓存" url="https://doc.iocoder.cn/redis-cache/" />
-  <doc-alert title="本地缓存" url="https://doc.iocoder.cn/local-cache/" />
-
-  <el-scrollbar height="calc(100vh - 88px - 40px - 50px)">
-    <el-row>
-      <!-- 基本信息 -->
-      <el-col :span="24" class="card-box" shadow="hover">
-        <el-card>
-          <el-descriptions title="基本信息" :column="6" border>
-            <el-descriptions-item label="Redis版本 :">
-              {{ cache?.info?.redis_version }}
-            </el-descriptions-item>
-            <el-descriptions-item label="运行模式 :">
-              {{ cache?.info?.redis_mode == 'standalone' ? '单机' : '集群' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="端口 :">
-              {{ cache?.info?.tcp_port }}
-            </el-descriptions-item>
-            <el-descriptions-item label="客户端数 :">
-              {{ cache?.info?.connected_clients }}
-            </el-descriptions-item>
-            <el-descriptions-item label="运行时间(天) :">
-              {{ cache?.info?.uptime_in_days }}
-            </el-descriptions-item>
-            <el-descriptions-item label="使用内存 :">
-              {{ cache?.info?.used_memory_human }}
-            </el-descriptions-item>
-            <el-descriptions-item label="使用CPU :">
-              {{ cache?.info ? parseFloat(cache?.info?.used_cpu_user_children).toFixed(2) : '' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="内存配置 :">
-              {{ cache?.info?.maxmemory_human }}
-            </el-descriptions-item>
-            <el-descriptions-item label="AOF是否开启 :">
-              {{ cache?.info?.aof_enabled == '0' ? '否' : '是' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="RDB是否成功 :">
-              {{ cache?.info?.rdb_last_bgsave_status }}
-            </el-descriptions-item>
-            <el-descriptions-item label="Key数量 :">
-              {{ cache?.dbSize }}
-            </el-descriptions-item>
-            <el-descriptions-item label="网络入口/出口 :">
-              {{ cache?.info?.instantaneous_input_kbps }}kps/
-              {{ cache?.info?.instantaneous_output_kbps }}kps
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-      </el-col>
-      <!-- 命令统计 -->
-      <el-col :span="12" class="mt-3">
-        <el-card :gutter="12" shadow="hover">
-          <Echart :options="commandStatsRefChika" :height="420" />
-        </el-card>
-      </el-col>
-      <!-- 内存使用量统计 -->
-      <el-col :span="12" class="mt-3">
-        <el-card class="ml-3" :gutter="12" shadow="hover">
-          <Echart :options="usedmemoryEchartChika" :height="420" />
-        </el-card>
-      </el-col>
-    </el-row>
-  </el-scrollbar>
-</template>
+<!-- Redis 监控页 -->
 <script lang="ts" setup>
-import type { RedisMonitorRespVO } from '@/api/infra/redis'
-import { getRedisMonitorInfo } from '@/api/infra/redis'
 import type { EChartsOption } from 'echarts'
+
+import type { RedisMonitorRespVO } from '@/api/infra/redis'
+
+import { getRedisMonitorInfo } from '@/api/infra/redis'
 
 const cache = ref<RedisMonitorRespVO>()
 
-// 基本信息
-const readRedisInfo = async () => {
-  cache.value = await getRedisMonitorInfo()
-}
-
 // 内存使用情况
-const usedmemoryEchartChika = reactive<EChartsOption>({
+const usedMemoryChartOptions = reactive<EChartsOption>({
   title: {
     // 仪表盘标题。
     text: '内存使用情况',
@@ -161,8 +94,8 @@ const usedmemoryEchartChika = reactive<EChartsOption>({
   ]
 }) as EChartsOption
 
-// 指令使用情况
-const commandStatsRefChika = reactive<EChartsOption>({
+// 命令统计
+const commandStatsChartOptions = reactive<EChartsOption>({
   title: {
     text: '命令统计',
     left: 'center'
@@ -207,65 +140,117 @@ const commandStatsRefChika = reactive<EChartsOption>({
   ]
 }) as EChartsOption
 
-/** 加载数据 */
-const getSummary = () => {
-  // 初始化命令图表
-  initCommandStatsChart()
-  usedMemoryInstance()
+/** 加载 Redis 监控信息 */
+async function getRedisInfo() {
+  const data = await getRedisMonitorInfo()
+  cache.value = data
+  initCommandStatsChart(data)
+  initUsedMemoryChart(data)
 }
 
-/** 命令使用情况 */
-const initCommandStatsChart = async () => {
-  const usedMemorySeries = usedmemoryEchartChika.series![0] as any
-  usedMemorySeries.data = []
-  // 发起请求
-  try {
-    const data = await getRedisMonitorInfo()
-    cache.value = data
-    // 处理数据
-    const commandStats = [] as any[]
-    const nameList = [] as string[]
-    data.commandStats.forEach((row) => {
-      commandStats.push({
-        name: row.command,
-        value: row.calls
-      })
-      nameList.push(row.command)
+/** 渲染命令统计图表 */
+function initCommandStatsChart(data: RedisMonitorRespVO) {
+  const commandStats = [] as any[]
+  const nameList = [] as string[]
+  data.commandStats.forEach((row) => {
+    commandStats.push({
+      name: row.command,
+      value: row.calls
     })
-    ;(commandStatsRefChika.legend as any).data = nameList
-    ;(commandStatsRefChika.series![0] as any).data = commandStats
-  } catch {}
+    nameList.push(row.command)
+  })
+  ;(commandStatsChartOptions.legend as any).data = nameList
+  ;(commandStatsChartOptions.series![0] as any).data = commandStats
 }
-const usedMemoryInstance = async () => {
-  try {
-    const data = await getRedisMonitorInfo()
-    cache.value = data
-    // 仪表盘详情，用于显示数据。
-    const usedMemorySeries = usedmemoryEchartChika.series![0] as any
-    usedMemorySeries.detail = {
-      show: true, // 是否显示详情,默认 true。
-      offsetCenter: [0, '50%'], // 相对于仪表盘中心的偏移位置，数组第一项是水平方向的偏移，第二项是垂直方向的偏移。可以是绝对的数值，也可以是相对于仪表盘半径的百分比。
-      color: 'auto', // 文字的颜色,默认 auto。
-      fontSize: 30, // 文字的字体大小,默认 15。
-      formatter: cache.value!.info.used_memory_human // 格式化函数或者字符串
-    }
 
-    usedMemorySeries.data[0] = {
-      value: cache.value!.info.used_memory_human,
+/** 渲染内存使用情况图表 */
+function initUsedMemoryChart(data: RedisMonitorRespVO) {
+  // 仪表盘详情，用于显示数据。
+  const usedMemorySeries = usedMemoryChartOptions.series![0] as any
+  usedMemorySeries.detail = {
+    show: true, // 是否显示详情,默认 true。
+    offsetCenter: [0, '50%'], // 相对于仪表盘中心的偏移位置，数组第一项是水平方向的偏移，第二项是垂直方向的偏移。可以是绝对的数值，也可以是相对于仪表盘半径的百分比。
+    color: 'auto', // 文字的颜色,默认 auto。
+    fontSize: 30, // 文字的字体大小,默认 15。
+    formatter: data.info.used_memory_human // 格式化函数或者字符串
+  }
+  usedMemorySeries.data = [
+    {
+      value: data.info.used_memory_human,
       name: '内存消耗'
     }
-    console.log(cache.value!.info)
-    ;(usedmemoryEchartChika as any).tooltip = {
-      formatter: '{b} <br/>{a} : ' + cache.value!.info.used_memory_human
-    }
-  } catch {}
+  ]
+  ;(usedMemoryChartOptions as any).tooltip = {
+    formatter: '{b} <br/>{a} : ' + data.info.used_memory_human
+  }
 }
 
-/** 初始化 **/
-onMounted(() => {
-  // 读取 redis 信息
-  readRedisInfo()
-  // 加载数据
-  getSummary()
-})
+/** 初始化 */
+onMounted(getRedisInfo)
 </script>
+
+<template>
+  <doc-alert title="Redis 缓存" url="https://doc.iocoder.cn/redis-cache/" />
+  <doc-alert title="本地缓存" url="https://doc.iocoder.cn/local-cache/" />
+
+  <el-scrollbar height="calc(100vh - 88px - 40px - 50px)">
+    <el-row>
+      <!-- 基本信息 -->
+      <el-col :span="24" class="card-box" shadow="hover">
+        <el-card>
+          <el-descriptions title="基本信息" :column="6" border>
+            <el-descriptions-item label="Redis版本 :">
+              {{ cache?.info?.redis_version }}
+            </el-descriptions-item>
+            <el-descriptions-item label="运行模式 :">
+              {{ cache?.info?.redis_mode == 'standalone' ? '单机' : '集群' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="端口 :">
+              {{ cache?.info?.tcp_port }}
+            </el-descriptions-item>
+            <el-descriptions-item label="客户端数 :">
+              {{ cache?.info?.connected_clients }}
+            </el-descriptions-item>
+            <el-descriptions-item label="运行时间(天) :">
+              {{ cache?.info?.uptime_in_days }}
+            </el-descriptions-item>
+            <el-descriptions-item label="使用内存 :">
+              {{ cache?.info?.used_memory_human }}
+            </el-descriptions-item>
+            <el-descriptions-item label="使用CPU :">
+              {{ cache?.info ? parseFloat(cache?.info?.used_cpu_user_children).toFixed(2) : '' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="内存配置 :">
+              {{ cache?.info?.maxmemory_human }}
+            </el-descriptions-item>
+            <el-descriptions-item label="AOF是否开启 :">
+              {{ cache?.info?.aof_enabled == '0' ? '否' : '是' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="RDB是否成功 :">
+              {{ cache?.info?.rdb_last_bgsave_status }}
+            </el-descriptions-item>
+            <el-descriptions-item label="Key数量 :">
+              {{ cache?.dbSize }}
+            </el-descriptions-item>
+            <el-descriptions-item label="网络入口/出口 :">
+              {{ cache?.info?.instantaneous_input_kbps }}kps/
+              {{ cache?.info?.instantaneous_output_kbps }}kps
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-card>
+      </el-col>
+      <!-- 命令统计 -->
+      <el-col :span="12" class="mt-3">
+        <el-card :gutter="12" shadow="hover">
+          <Echart :options="commandStatsChartOptions" :height="420" />
+        </el-card>
+      </el-col>
+      <!-- 内存使用量统计 -->
+      <el-col :span="12" class="mt-3">
+        <el-card class="ml-3" :gutter="12" shadow="hover">
+          <Echart :options="usedMemoryChartOptions" :height="420" />
+        </el-card>
+      </el-col>
+    </el-row>
+  </el-scrollbar>
+</template>

@@ -24,17 +24,17 @@ export interface JobLogRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获得定时任务日志分页 */
+/** 查询定时任务日志分页 */
 export const getJobLogPage = async (params: JobLogPageReqVO) => {
   return await request.get<PageResult<JobLogRespVO[]>>({ url: '/infra/job-log/page', params })
 }
 
-/** 获得定时任务日志 */
+/** 查询定时任务日志 */
 export const getJobLog = async (id: number) => {
   return await request.get<JobLogRespVO>({ url: '/infra/job-log/get?id=' + id })
 }
 
-/** 导出定时任务日志 */
+/** 导出定时任务日志 Excel */
 export const exportJobLog = async (params: JobLogPageReqVO) => {
   return await request.download<Blob>({ url: '/infra/job-log/export-excel', params })
 }

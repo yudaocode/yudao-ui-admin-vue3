@@ -1,3 +1,214 @@
+<!-- WebSocket 推送演示页 -->
+<script lang="ts" setup>
+import { useWebSocket } from '@vueuse/core'
+
+import { getRefreshToken } from '@/utils/auth'
+import { formatDate } from '@/utils/formatTime'
+import { UserSelect } from '@/views/system/user/components'
+
+defineOptions({ name: 'InfraWebSocket' })
+
+/** 上行消息类型 */
+const SEND_TYPE = 'demo-message-send'
+
+type Direction = 'receive' | 'send' | 'system'
+type MessageItem = { id: string; time: number; direction: Direction; type: string; text: string }
+const DIRECTION_META = {
+  receive: { text: '接收', tag: 'success' as const },
+  send: { text: '发送', tag: 'primary' as const },
+  system: { text: '系统', tag: 'info' as const }
+}
+
+const message = useMessage() // 消息弹窗
+
+const refreshToken = getRefreshToken() // 使用 refreshToken 的原因：WebSocket 无法方便的刷新访问令牌
+const server =
+  (import.meta.env.VITE_BASE_URL + '/infra/ws').replace('http', 'ws') + '?token=' + refreshToken // WebSocket 服务地址
+/** 展示用的服务地址：令牌只保留首尾 4 位 */
+const maskedServer = computed(() => {
+  const token = refreshToken || ''
+  const masked = token.length > 8 ? `${token.slice(0, 4)}****${token.slice(-4)}` : '****'
+  return token ? server.replace(token, masked) : server
+})
+
+/** 发起 WebSocket 连接 */
+const { status, data, send, close, open } = useWebSocket(server, {
+  autoReconnect: true,
+  heartbeat: true
+})
+const isOpen = computed(() => status.value === 'OPEN') // WebSocket 连接是否打开
+
+/** 连接状态的展示：文案、标签颜色、圆点颜色、操作提示 */
+const statusMeta = computed(() => {
+  switch (status.value) {
+    case 'OPEN':
+      return {
+        text: '已连接',
+        tag: 'success' as const,
+        dot: 'bg-[var(--el-color-success)]',
+        hint: '连接已建立，可以发送消息'
+      }
+    case 'CONNECTING':
+      return {
+        text: '连接中',
+        tag: 'warning' as const,
+        dot: 'bg-[var(--el-color-warning)]',
+        hint: '正在建立连接…'
+      }
+    default:
+      return {
+        text: '未连接',
+        tag: 'info' as const,
+        dot: 'bg-[var(--el-text-color-placeholder)]',
+        hint: '连接未建立，开启连接后才能发送消息'
+      }
+  }
+})
+
+/** 连接时长、最近心跳 */
+const openedAt = ref<number>() // 本次连接建立的时间
+const lastPongAt = ref<number>() // 最近一次收到 pong 的时间
+const now = ref(Date.now()) // 当前时间，用于计算连接时长
+let timer: ReturnType<typeof setInterval> | undefined
+const duration = computed(() => {
+  if (!isOpen.value || !openedAt.value) {
+    return '-'
+  }
+  const seconds = Math.max(0, Math.floor((now.value - openedAt.value) / 1000))
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`
+})
+
+/** 状态栏 */
+const statusItems = computed(() => [
+  {
+    label: '连接状态',
+    value: `${statusMeta.value.text} ${status.value}`,
+    class: isOpen.value
+      ? 'text-[var(--el-color-success)]'
+      : status.value === 'CLOSED'
+        ? 'text-[var(--el-text-color-secondary)]'
+        : 'text-[var(--el-color-warning)]'
+  },
+  { label: '协议 / 方向', value: 'ws:// · 双向（全双工）', class: '' },
+  {
+    label: '心跳',
+    value: `ping → pong · 最近 ${lastPongAt.value ? formatDate(new Date(lastPongAt.value), 'HH:mm:ss') : '-'}`,
+    class: ''
+  },
+  { label: '自动重连', value: '异常断开后自动重连', class: '' },
+  { label: '已连接时长', value: duration.value, class: '' }
+])
+
+/** 消息记录 */
+const messageList = ref<MessageItem[]>([]) // 最新的在前
+const filter = ref<'all' | Direction>('all')
+const filteredMessages = computed(() =>
+  filter.value === 'all'
+    ? messageList.value
+    : messageList.value.filter((item) => item.direction === filter.value)
+)
+const countOf = (direction: Direction) =>
+  messageList.value.filter((item) => item.direction === direction).length
+function append(direction: Direction, type: string, text: string) {
+  messageList.value.unshift({
+    id: `${Date.now()}-${Math.random()}`,
+    time: Date.now(),
+    direction,
+    type,
+    text
+  })
+}
+
+/** 监听连接状态，记录系统消息 */
+watch(
+  status,
+  (value, oldValue) => {
+    if (value === 'OPEN') {
+      openedAt.value = Date.now()
+      append('system', 'open', '连接成功')
+    } else if (value === 'CLOSED' && oldValue) {
+      openedAt.value = undefined
+      append('system', 'close', '连接已关闭')
+    }
+  },
+  { immediate: true }
+)
+
+/** 监听接收到的数据 */
+watchEffect(() => {
+  if (!data.value) {
+    return
+  }
+  try {
+    // 1. 收到心跳
+    if (data.value === 'pong') {
+      lastPongAt.value = Date.now()
+      return
+    }
+
+    // 2.1 解析 type 消息类型
+    const jsonMessage = JSON.parse(data.value)
+    const type = jsonMessage.type
+    const content = JSON.parse(jsonMessage.content)
+    if (!type) {
+      message.error('未知的消息类型：' + data.value)
+      return
+    }
+    // 2.2 消息类型：demo-message-receive
+    if (type === 'demo-message-receive') {
+      const single = content.single
+      append(
+        'receive',
+        type,
+        `【${single ? '单发' : '群发'}】用户编号(${content.fromUserId})：${content.text}`
+      )
+      return
+    }
+    // 2.3 消息类型：notice-push
+    if (type === 'notice-push') {
+      append('receive', type, `【系统通知】：${content.title}`)
+      return
+    }
+    message.error('未处理消息：' + data.value)
+  } catch (error) {
+    message.error('处理消息发生异常：' + data.value)
+    console.error(error)
+  }
+})
+
+/** 发送消息 */
+const sendText = ref('') // 发送内容
+const sendUserId = ref<number>() // 接收人，为空时群发
+const buildFrame = () =>
+  JSON.stringify({
+    type: SEND_TYPE,
+    // 先 JSON 化 message 消息内容，再 JSON 化整个消息
+    content: JSON.stringify({ text: sendText.value, toUserId: sendUserId.value ?? '' })
+  })
+const framePreview = computed(() => buildFrame())
+function handleSend() {
+  send(buildFrame())
+  append('send', SEND_TYPE, sendText.value)
+  sendText.value = ''
+}
+
+/** 主动关闭连接 */
+function handleClose() {
+  close()
+  // useWebSocket 主动 close 时会先清空内部连接，onclose 不再回写状态，这里手动同步为 CLOSED，以便再次开启连接
+  status.value = 'CLOSED'
+}
+
+/** 初始化 */
+onMounted(() => {
+  timer = setInterval(() => (now.value = Date.now()), 1000)
+})
+
+/** 销毁：停止计时 */
+onUnmounted(() => clearInterval(timer))
+</script>
+
 <template>
   <doc-alert title="WebSocket 实时通信" url="https://doc.iocoder.cn/websocket/" />
 
@@ -137,210 +348,3 @@
     </el-col>
   </el-row>
 </template>
-<script lang="ts" setup>
-import { formatDate } from '@/utils/formatTime'
-import { useWebSocket } from '@vueuse/core'
-import { getRefreshToken } from '@/utils/auth'
-import { UserSelect } from '@/views/system/user/components'
-
-defineOptions({ name: 'InfraWebSocket' })
-
-/** 上行消息类型 */
-const SEND_TYPE = 'demo-message-send'
-
-type Direction = 'receive' | 'send' | 'system'
-type MessageItem = { id: string; time: number; direction: Direction; type: string; text: string }
-const DIRECTION_META = {
-  receive: { text: '接收', tag: 'success' as const },
-  send: { text: '发送', tag: 'primary' as const },
-  system: { text: '系统', tag: 'info' as const }
-}
-
-const message = useMessage() // 消息弹窗
-
-const refreshToken = getRefreshToken() // 使用 refreshToken 的原因：WebSocket 无法方便的刷新访问令牌
-const server =
-  (import.meta.env.VITE_BASE_URL + '/infra/ws').replace('http', 'ws') + '?token=' + refreshToken // WebSocket 服务地址
-/** 展示用的服务地址：令牌只保留首尾 4 位 */
-const maskedServer = computed(() => {
-  const token = refreshToken || ''
-  const masked = token.length > 8 ? `${token.slice(0, 4)}****${token.slice(-4)}` : '****'
-  return token ? server.replace(token, masked) : server
-})
-
-/** 发起 WebSocket 连接 */
-const { status, data, send, close, open } = useWebSocket(server, {
-  autoReconnect: true,
-  heartbeat: true
-})
-const isOpen = computed(() => status.value === 'OPEN') // WebSocket 连接是否打开
-
-/** 连接状态的展示：文案、标签颜色、圆点颜色、操作提示 */
-const statusMeta = computed(() => {
-  switch (status.value) {
-    case 'OPEN':
-      return {
-        text: '已连接',
-        tag: 'success' as const,
-        dot: 'bg-[var(--el-color-success)]',
-        hint: '连接已建立，可以发送消息'
-      }
-    case 'CONNECTING':
-      return {
-        text: '连接中',
-        tag: 'warning' as const,
-        dot: 'bg-[var(--el-color-warning)]',
-        hint: '正在建立连接…'
-      }
-    default:
-      return {
-        text: '未连接',
-        tag: 'info' as const,
-        dot: 'bg-[var(--el-text-color-placeholder)]',
-        hint: '连接未建立，开启连接后才能发送消息'
-      }
-  }
-})
-
-/** 连接时长、最近心跳 */
-const openedAt = ref<number>() // 本次连接建立的时间
-const lastPongAt = ref<number>() // 最近一次收到 pong 的时间
-const now = ref(Date.now()) // 当前时间，用于计算连接时长
-let timer: ReturnType<typeof setInterval> | undefined
-const duration = computed(() => {
-  if (!isOpen.value || !openedAt.value) {
-    return '-'
-  }
-  const seconds = Math.max(0, Math.floor((now.value - openedAt.value) / 1000))
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`
-})
-
-/** 状态栏 */
-const statusItems = computed(() => [
-  {
-    label: '连接状态',
-    value: `${statusMeta.value.text} ${status.value}`,
-    class: isOpen.value
-      ? 'text-[var(--el-color-success)]'
-      : status.value === 'CLOSED'
-        ? 'text-[var(--el-text-color-secondary)]'
-        : 'text-[var(--el-color-warning)]'
-  },
-  { label: '协议 / 方向', value: 'ws:// · 双向（全双工）', class: '' },
-  {
-    label: '心跳',
-    value: `ping → pong · 最近 ${lastPongAt.value ? formatDate(new Date(lastPongAt.value), 'HH:mm:ss') : '-'}`,
-    class: ''
-  },
-  { label: '自动重连', value: '异常断开后自动重连', class: '' },
-  { label: '已连接时长', value: duration.value, class: '' }
-])
-
-/** 消息记录 */
-const messageList = ref<MessageItem[]>([]) // 最新的在前
-const filter = ref<'all' | Direction>('all')
-const filteredMessages = computed(() =>
-  filter.value === 'all'
-    ? messageList.value
-    : messageList.value.filter((item) => item.direction === filter.value)
-)
-const countOf = (direction: Direction) =>
-  messageList.value.filter((item) => item.direction === direction).length
-const append = (direction: Direction, type: string, text: string) => {
-  messageList.value.unshift({
-    id: `${Date.now()}-${Math.random()}`,
-    time: Date.now(),
-    direction,
-    type,
-    text
-  })
-}
-
-/** 监听连接状态，记录系统消息 */
-watch(
-  status,
-  (value, oldValue) => {
-    if (value === 'OPEN') {
-      openedAt.value = Date.now()
-      append('system', 'open', '连接成功')
-    } else if (value === 'CLOSED' && oldValue) {
-      openedAt.value = undefined
-      append('system', 'close', '连接已关闭')
-    }
-  },
-  { immediate: true }
-)
-
-/** 监听接收到的数据 */
-watchEffect(() => {
-  if (!data.value) {
-    return
-  }
-  try {
-    // 1. 收到心跳
-    if (data.value === 'pong') {
-      lastPongAt.value = Date.now()
-      return
-    }
-
-    // 2.1 解析 type 消息类型
-    const jsonMessage = JSON.parse(data.value)
-    const type = jsonMessage.type
-    const content = JSON.parse(jsonMessage.content)
-    if (!type) {
-      message.error('未知的消息类型：' + data.value)
-      return
-    }
-    // 2.2 消息类型：demo-message-receive
-    if (type === 'demo-message-receive') {
-      const single = content.single
-      append(
-        'receive',
-        type,
-        `【${single ? '单发' : '群发'}】用户编号(${content.fromUserId})：${content.text}`
-      )
-      return
-    }
-    // 2.3 消息类型：notice-push
-    if (type === 'notice-push') {
-      append('receive', type, `【系统通知】：${content.title}`)
-      return
-    }
-    message.error('未处理消息：' + data.value)
-  } catch (error) {
-    message.error('处理消息发生异常：' + data.value)
-    console.error(error)
-  }
-})
-
-/** 发送消息 */
-const sendText = ref('') // 发送内容
-const sendUserId = ref<number>() // 接收人，为空时群发
-const buildFrame = () =>
-  JSON.stringify({
-    type: SEND_TYPE,
-    // 先 JSON 化 message 消息内容，再 JSON 化整个消息
-    content: JSON.stringify({ text: sendText.value, toUserId: sendUserId.value ?? '' })
-  })
-const framePreview = computed(() => buildFrame())
-const handleSend = () => {
-  send(buildFrame())
-  append('send', SEND_TYPE, sendText.value)
-  sendText.value = ''
-}
-
-/** 主动关闭连接 */
-const handleClose = () => {
-  close()
-  // useWebSocket 主动 close 时会先清空内部连接，onclose 不再回写状态，这里手动同步为 CLOSED，以便再次开启连接
-  status.value = 'CLOSED'
-}
-
-/** 初始化 **/
-onMounted(() => {
-  timer = setInterval(() => (now.value = Date.now()), 1000)
-})
-
-onUnmounted(() => clearInterval(timer))
-</script>

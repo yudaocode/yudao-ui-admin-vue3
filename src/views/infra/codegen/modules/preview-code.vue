@@ -1,124 +1,66 @@
-<template>
-  <Dialog
-    v-model="dialogVisible"
-    align-center
-    class="app-infra-codegen-preview-container"
-    title="代码预览"
-    width="80%"
-  >
-    <div class="flex">
-      <!-- 代码目录树 -->
-      <el-card
-        v-loading="loading"
-        :gutter="12"
-        class="w-1/3"
-        element-loading-text="生成文件目录中..."
-        shadow="hover"
-      >
-        <el-scrollbar height="100%">
-          <el-tree
-            ref="treeRef"
-            :data="preview.fileTree"
-            :expand-on-click-node="false"
-            default-expand-all
-            highlight-current
-            node-key="id"
-            @node-click="handleNodeClick"
-          />
-        </el-scrollbar>
-      </el-card>
-      <!-- 代码 -->
-      <el-card
-        v-loading="loading"
-        :gutter="12"
-        class="ml-3 w-2/3"
-        element-loading-text="加载代码中..."
-        shadow="hover"
-      >
-        <el-tabs v-model="preview.activeName">
-          <el-tab-pane
-            v-for="item in previewFiles"
-            :key="item.filePath"
-            :label="item.filePath.substring(item.filePath.lastIndexOf('/') + 1)"
-            :name="item.filePath"
-          >
-            <el-button class="float-right" type="primary" @click="copy(item.code)">
-              {{ t('common.copy') }}
-            </el-button>
-            <el-scrollbar height="600px">
-              <pre><code v-dompurify-html="highlightedCode(item)" class="hljs"></code></pre>
-            </el-scrollbar>
-          </el-tab-pane>
-        </el-tabs>
-      </el-card>
-    </div>
-  </Dialog>
-</template>
 <script lang="ts" setup>
-import { useClipboard } from '@vueuse/core'
-import { handleTree2 } from '@/utils/tree'
 import type { CodegenPreviewRespVO } from '@/api/infra/codegen'
-import { previewCodegen } from '@/api/infra/codegen'
 
-import hljs from 'highlight.js' // 导入代码高亮文件
-import 'highlight.js/styles/github.css' // 导入代码高亮样式
+import { useClipboard } from '@vueuse/core'
+import hljs from 'highlight.js'
 import java from 'highlight.js/lib/languages/java'
 import xml from 'highlight.js/lib/languages/java'
 import javascript from 'highlight.js/lib/languages/javascript'
 import sql from 'highlight.js/lib/languages/sql'
 import typescript from 'highlight.js/lib/languages/typescript'
+import 'highlight.js/styles/github.css'
+
+import { previewCodegen } from '@/api/infra/codegen'
+import { handleTree2 } from '@/utils/tree'
 
 defineOptions({ name: 'InfraCodegenPreviewCode' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+/** 文件树节点 */
+interface FileNode {
+  id: string // 从根开始的完整路径
+  label: string // 节点名
+  parentId: string // 父节点路径，根节点为「/」
+}
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const loading = ref(false) // 加载中的状态
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
 const preview = reactive({
   fileTree: [], // 文件树
-  activeName: '' // 激活的文件名
+  activeName: '' // 当前展示的文件路径
 })
 const previewFiles = ref<CodegenPreviewRespVO[]>()
 
-/** 点击文件 */
-const handleNodeClick = async (data, node) => {
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  try {
+    loading.value = true
+    const data = await previewCodegen(id)
+    previewFiles.value = data
+    const files = handleFiles(data)
+    preview.fileTree = handleTree2(files, 'id', 'parentId', 'children', '/')
+    // 默认展示首个文件
+    preview.activeName = data[0].filePath
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 点击文件节点时切换到对应代码，目录节点不处理 */
+function handleNodeClick(data, node) {
   if (node && !node.isLeaf) {
     return false
   }
   preview.activeName = data.id
 }
 
-/** 生成 files 目录 **/
-interface filesType {
-  id: string
-  label: string
-  parentId: string
-}
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  dialogVisible.value = true
-  try {
-    loading.value = true
-    // 生成代码
-    const data = await previewCodegen(id)
-    previewFiles.value = data
-    // 处理文件
-    let file = handleFiles(data)
-    preview.fileTree = handleTree2(file, 'id', 'parentId', 'children', '/')
-    // 点击首个文件
-    preview.activeName = data[0].filePath
-  } finally {
-    loading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 处理文件 */
-const handleFiles = (datas: CodegenPreviewRespVO[]) => {
+/** 把生成文件的路径转换为文件树节点，Java 包路径合并为一个节点 */
+function handleFiles(datas: CodegenPreviewRespVO[]) {
   let exists = {} // key：file 的 id；value：true
-  let files: filesType[] = []
+  let files: FileNode[] = []
   // 遍历每个元素
   for (const data of datas) {
     let paths = data.filePath.split('/')
@@ -179,8 +121,8 @@ const handleFiles = (datas: CodegenPreviewRespVO[]) => {
   return files
 }
 
-/** 复制 **/
-const copy = async (text: string) => {
+/** 复制代码 */
+async function handleCopy(text: string) {
   const { copy, copied, isSupported } = useClipboard({ legacy: true, source: text })
   if (!isSupported) {
     message.error(t('common.copyError'))
@@ -192,18 +134,15 @@ const copy = async (text: string) => {
   }
 }
 
-/**
- * 代码高亮
- */
-const highlightedCode = (item) => {
+/** 高亮代码，语言取文件扩展名 */
+function highlightedCode(item: CodegenPreviewRespVO) {
   const language = item.filePath.substring(item.filePath.lastIndexOf('.') + 1)
   const result = hljs.highlight(language, item.code || '', true)
   return result.value || '&nbsp;'
 }
 
-/** 初始化 **/
-onMounted(async () => {
-  // 注册代码高亮的各种语言
+/** 初始化：注册代码高亮的语言 */
+onMounted(() => {
   hljs.registerLanguage('java', java)
   hljs.registerLanguage('xml', xml)
   hljs.registerLanguage('html', xml)
@@ -212,7 +151,66 @@ onMounted(async () => {
   hljs.registerLanguage('sql', sql)
   hljs.registerLanguage('typescript', typescript)
 })
+
+defineExpose({ open })
 </script>
+
+<template>
+  <Dialog
+    v-model="dialogVisible"
+    align-center
+    class="app-infra-codegen-preview-container"
+    title="代码预览"
+    width="80%"
+  >
+    <div class="flex">
+      <!-- 代码目录树 -->
+      <el-card
+        v-loading="loading"
+        :gutter="12"
+        class="w-1/3"
+        element-loading-text="生成文件目录中..."
+        shadow="hover"
+      >
+        <el-scrollbar height="100%">
+          <el-tree
+            ref="treeRef"
+            :data="preview.fileTree"
+            :expand-on-click-node="false"
+            default-expand-all
+            highlight-current
+            node-key="id"
+            @node-click="handleNodeClick"
+          />
+        </el-scrollbar>
+      </el-card>
+      <!-- 代码 -->
+      <el-card
+        v-loading="loading"
+        :gutter="12"
+        class="ml-3 w-2/3"
+        element-loading-text="加载代码中..."
+        shadow="hover"
+      >
+        <el-tabs v-model="preview.activeName">
+          <el-tab-pane
+            v-for="item in previewFiles"
+            :key="item.filePath"
+            :label="item.filePath.substring(item.filePath.lastIndexOf('/') + 1)"
+            :name="item.filePath"
+          >
+            <el-button class="float-right" type="primary" @click="handleCopy(item.code)">
+              {{ t('common.copy') }}
+            </el-button>
+            <el-scrollbar height="600px">
+              <pre><code v-dompurify-html="highlightedCode(item)" class="hljs"></code></pre>
+            </el-scrollbar>
+          </el-tab-pane>
+        </el-tabs>
+      </el-card>
+    </div>
+  </Dialog>
+</template>
 <style lang="scss">
 .app-infra-codegen-preview-container {
   display: flex;

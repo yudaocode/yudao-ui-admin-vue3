@@ -1,8 +1,90 @@
+<!-- API 访问日志列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { ApiAccessLogPageReqVO, ApiAccessLogRespVO } from '@/api/infra/api-access-log'
+
+import { exportApiAccessLog, getApiAccessLogPage } from '@/api/infra/api-access-log'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { formatDate } from '@/utils/formatTime'
+
+import ApiAccessLogDetail from './modules/detail.vue'
+
+defineOptions({ name: 'InfraApiAccessLog' })
+
+const message = useMessage()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<ApiAccessLogRespVO[]>([])
+const queryParams = reactive<ApiAccessLogPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined,
+  userType: undefined,
+  applicationName: undefined,
+  requestUrl: undefined,
+  duration: undefined,
+  resultCode: undefined,
+  beginTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const detailRef = ref<InstanceType<typeof ApiAccessLogDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getApiAccessLogPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 查看 API 访问日志详情 */
+function handleDetail(row: ApiAccessLogRespVO) {
+  detailRef.value?.open(row)
+}
+
+/** 导出 API 访问日志 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportApiAccessLog(queryParams)
+    download.excel(data, 'API 访问日志.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleQuery)
+</script>
+
 <template>
   <doc-alert title="系统日志" url="https://doc.iocoder.cn/system-log/" />
 
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -74,7 +156,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="success"
           plain
@@ -126,7 +208,7 @@
           <el-button
             link
             type="primary"
-            @click="openDetail(scope.row)"
+            @click="handleDetail(scope.row)"
             v-hasPermi="['infra:api-access-log:query']"
           >
             详细
@@ -134,94 +216,15 @@
         </template>
       </el-table-column>
     </el-table>
-    <!-- 分页组件 -->
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：详情 -->
+  <!-- 详情弹窗 -->
   <ApiAccessLogDetail ref="detailRef" />
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
-import type { ApiAccessLogPageReqVO, ApiAccessLogRespVO } from '@/api/infra/api-access-log'
-import { exportApiAccessLog, getApiAccessLogPage } from '@/api/infra/api-access-log'
-import ApiAccessLogDetail from './modules/detail.vue'
-
-defineOptions({ name: 'InfraApiAccessLog' })
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ApiAccessLogRespVO[]>([]) // 列表的数据
-const queryParams = reactive<ApiAccessLogPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  userId: undefined,
-  userType: undefined,
-  applicationName: undefined,
-  requestUrl: undefined,
-  duration: undefined,
-  resultCode: undefined,
-  beginTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getApiAccessLogPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 详情操作 */
-const detailRef = ref()
-const openDetail = (data: ApiAccessLogRespVO) => {
-  detailRef.value.open(data)
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await exportApiAccessLog(queryParams)
-    download.excel(data, 'API 访问日志.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

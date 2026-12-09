@@ -23,7 +23,7 @@ export interface JobSaveReqVO {
 export interface JobRespVO {
   id: number // 任务编号
   name: string // 任务名称
-  status: number // 任务状态
+  status: number // 任务状态，参见 JobStatusEnum 枚举
   handlerName: string // 处理器的名字
   handlerParam?: string // 处理器的参数
   cronExpression: string // CRON 表达式
@@ -33,17 +33,17 @@ export interface JobRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获得定时任务分页 */
+/** 查询定时任务分页 */
 export const getJobPage = async (params: JobPageReqVO) => {
   return await request.get<PageResult<JobRespVO[]>>({ url: '/infra/job/page', params })
 }
 
-/** 获得定时任务 */
+/** 查询定时任务 */
 export const getJob = async (id: number) => {
   return await request.get<JobRespVO>({ url: '/infra/job/get?id=' + id })
 }
 
-/** 创建定时任务 */
+/** 新增定时任务 */
 export const createJob = async (data: JobSaveReqVO) => {
   return await request.post<number>({ url: '/infra/job/create', data })
 }
@@ -66,7 +66,7 @@ export const deleteJobList = async (ids: number[]) => {
   })
 }
 
-/** 导出定时任务 */
+/** 导出定时任务 Excel */
 export const exportJob = async (params: JobPageReqVO) => {
   return await request.download<Blob>({ url: '/infra/job/export-excel', params })
 }
@@ -76,17 +76,17 @@ export const updateJobStatus = async (id: number, status: number) => {
   return await request.put<boolean>({ url: '/infra/job/update-status', params: { id, status } })
 }
 
-/** 触发定时任务（立即执行一次） */
+/** 触发定时任务 */
 export const triggerJob = async (id: number) => {
   return await request.put<boolean>({ url: '/infra/job/trigger?id=' + id })
 }
 
-/** 获得定时任务的下 n 次执行时间 */
+/** 查询定时任务的下 n 次执行时间 */
 export const getJobNextTimes = async (id: number) => {
   return await request.get<Date[]>({ url: '/infra/job/get_next_times?id=' + id })
 }
 
-/** 同步定时任务到 Quartz */
+/** 同步定时任务 */
 export const syncJob = async () => {
   return await request.post<boolean>({ url: '/infra/job/sync' })
 }

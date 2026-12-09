@@ -1,6 +1,39 @@
+<script lang="ts" setup>
+import type { JobRespVO } from '@/api/infra/job'
+
+import { getJob, getJobNextTimes } from '@/api/infra/job'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'InfraJobDetail' })
+
+const dialogVisible = ref(false)
+const detailLoading = ref(false)
+const detailData = ref({} as JobRespVO)
+const nextTimes = ref<Date[]>([]) // 后续执行时间
+
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  if (!id) return
+  detailLoading.value = true
+  try {
+    detailData.value = await getJob(id)
+    nextTimes.value = await getJobNextTimes(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="任务详细" width="700px">
-    <el-descriptions :column="1" border>
+    <el-descriptions v-loading="detailLoading" :column="1" border>
       <el-descriptions-item label="任务编号" min-width="60">
         {{ detailData.id }}
       </el-descriptions-item>
@@ -42,33 +75,3 @@
     </el-descriptions>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import type { JobRespVO } from '@/api/infra/job'
-import { getJob, getJobNextTimes } from '@/api/infra/job'
-
-defineOptions({ name: 'InfraJobDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref({} as JobRespVO) // 详情数据
-const nextTimes = ref<Date[]>([]) // 下一轮执行时间的数组
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  dialogVisible.value = true
-  // 查看，设置数据
-  if (id) {
-    detailLoading.value = true
-    try {
-      detailData.value = await getJob(id)
-      // 获取下一次执行时间
-      nextTimes.value = await getJobNextTimes(id)
-    } finally {
-      detailLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>

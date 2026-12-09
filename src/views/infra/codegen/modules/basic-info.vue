@@ -1,3 +1,47 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { CodegenTableRespVO } from '@/api/infra/codegen'
+
+import { createEmptyCodegenTableRespVO } from '@/api/infra/codegen'
+
+defineOptions({ name: 'InfraCodegenBasicInfoForm' })
+
+const props = defineProps<{
+  table?: CodegenTableRespVO // 表定义，由编辑页加载后传入
+}>()
+
+const formRef = ref<FormInstance>()
+const formData = ref<CodegenTableRespVO>(createEmptyCodegenTableRespVO())
+const rules = reactive({
+  tableName: [required],
+  tableComment: [required],
+  className: [required],
+  author: [required]
+})
+
+/** 校验表单，失败时返回 false */
+async function validate() {
+  if (!formRef.value) return false
+  return await formRef.value.validate(() => undefined)
+}
+
+/** 同步父页面传入的表定义 */
+watch(
+  () => props.table,
+  (table) => {
+    if (!table) return
+    formData.value = table
+  },
+  {
+    deep: true,
+    immediate: true
+  }
+)
+
+defineExpose({ validate })
+</script>
+
 <template>
   <el-form ref="formRef" :model="formData" :rules="rules" label-width="120px">
     <el-row>
@@ -40,43 +84,3 @@
     </el-row>
   </el-form>
 </template>
-<script lang="ts" setup>
-import type { CodegenTableRespVO } from '@/api/infra/codegen'
-import { createEmptyCodegenTableRespVO } from '@/api/infra/codegen'
-import { PropType } from 'vue'
-
-defineOptions({ name: 'InfraCodegenBasicInfoForm' })
-
-const props = defineProps({
-  table: {
-    type: Object as PropType<Nullable<CodegenTableRespVO>>,
-    default: () => null
-  }
-})
-
-const formRef = ref()
-const formData = ref<CodegenTableRespVO>(createEmptyCodegenTableRespVO())
-const rules = reactive({
-  tableName: [required],
-  tableComment: [required],
-  className: [required],
-  author: [required]
-})
-
-/** 监听 table 属性，复制给 formData 属性 */
-watch(
-  () => props.table,
-  (table) => {
-    if (!table) return
-    formData.value = table
-  },
-  {
-    deep: true,
-    immediate: true
-  }
-)
-
-defineExpose({
-  validate: async () => unref(formRef)?.validate()
-})
-</script>

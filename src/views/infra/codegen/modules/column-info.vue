@@ -1,3 +1,43 @@
+<script lang="ts" setup>
+import type { CodegenColumnRespVO } from '@/api/infra/codegen'
+import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
+
+import { Refresh } from '@element-plus/icons-vue'
+
+import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
+
+defineOptions({ name: 'InfraCodegenColumInfoForm' })
+
+const props = defineProps<{
+  columns?: CodegenColumnRespVO[] // 字段定义，由编辑页加载后传入
+}>()
+
+const formData = ref<CodegenColumnRespVO[]>([])
+const tableHeight = document.documentElement.scrollHeight - 350 + 'px'
+const dictOptions = ref<DictTypeSimpleRespVO[]>()
+
+/** 加载字典类型选项 */
+async function getDictOptions() {
+  dictOptions.value = await getSimpleDictTypeList()
+}
+
+/** 同步父页面传入的字段定义 */
+watch(
+  () => props.columns,
+  (columns) => {
+    if (!columns) return
+    formData.value = columns
+  },
+  {
+    deep: true,
+    immediate: true
+  }
+)
+
+/** 初始化 */
+onMounted(getDictOptions)
+</script>
+
 <template>
   <el-table ref="dragTable" :data="formData" :max-height="tableHeight" row-key="columnId">
     <el-table-column
@@ -127,44 +167,3 @@
     </el-table-column>
   </el-table>
 </template>
-<script lang="ts" setup>
-import { PropType } from 'vue'
-import { Refresh } from '@element-plus/icons-vue'
-import type { CodegenColumnRespVO } from '@/api/infra/codegen'
-import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
-import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
-
-defineOptions({ name: 'InfraCodegenColumInfoForm' })
-
-const props = defineProps({
-  columns: {
-    type: Array as unknown as PropType<CodegenColumnRespVO[]>,
-    default: () => null
-  }
-})
-
-const formData = ref<CodegenColumnRespVO[]>([])
-const tableHeight = document.documentElement.scrollHeight - 350 + 'px'
-
-/** 查询字典下拉列表 */
-const dictOptions = ref<DictTypeSimpleRespVO[]>()
-const getDictOptions = async () => {
-  dictOptions.value = await getSimpleDictTypeList()
-}
-
-watch(
-  () => props.columns,
-  (columns) => {
-    if (!columns) return
-    formData.value = columns
-  },
-  {
-    deep: true,
-    immediate: true
-  }
-)
-
-onMounted(async () => {
-  await getDictOptions()
-})
-</script>

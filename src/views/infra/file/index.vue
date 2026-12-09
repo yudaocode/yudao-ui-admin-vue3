@@ -1,3 +1,124 @@
+<!-- 文件列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { FilePageReqVO, FileRespVO } from '@/api/infra/file'
+
+import { useClipboard } from '@vueuse/core'
+
+import { deleteFile, deleteFileList, getFilePage } from '@/api/infra/file'
+import { FilePreviewDialog } from '@/components/FilePreview'
+import { fileSizeFormatter } from '@/utils'
+import { dateFormatter } from '@/utils/formatTime'
+
+import FileForm from './modules/form.vue'
+
+defineOptions({ name: 'InfraFile' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<FileRespVO[]>([])
+const queryParams = reactive<FilePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  type: undefined,
+  path: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const checkedIds = ref<number[]>([])
+const formRef = ref<InstanceType<typeof FileForm>>()
+const previewRef = ref<InstanceType<typeof FilePreviewDialog>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getFilePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 上传文件 */
+function handleUpload() {
+  formRef.value?.open()
+}
+
+/** 预览文件：文件名用于识别类型，type 为 MIME，由预览组件转换为扩展名 */
+function handlePreview(row: FileRespVO) {
+  previewRef.value?.open({
+    url: row.url,
+    fileName: row.name,
+    fileType: row.type,
+    downloadable: true
+  })
+}
+
+/** 复制链接到剪贴板 */
+async function handleCopyUrl(text: string) {
+  const { copy, copied, isSupported } = useClipboard({ legacy: true, source: text })
+  if (!isSupported) {
+    message.error(t('common.copyError'))
+    return
+  }
+  await copy()
+  if (unref(copied)) {
+    message.success(t('common.copySuccess'))
+  }
+}
+
+/** 删除文件 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteFile(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 记录勾选的文件编号 */
+function handleRowCheckboxChange(rows: FileRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id)
+}
+
+/** 批量删除文件 */
+async function handleDeleteBatch() {
+  try {
+    await message.delConfirm()
+    // 发起批量删除
+    await deleteFileList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleQuery)
+</script>
+
 <template>
   <doc-alert title="上传下载" url="https://doc.iocoder.cn/file/" />
   <!-- 搜索 -->
@@ -40,8 +161,8 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="openForm">
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button type="primary" plain @click="handleUpload">
           <Icon icon="ep:upload" class="mr-5px" /> 上传文件
         </el-button>
         <el-button
@@ -81,10 +202,10 @@
             lazy
             :src="row.url"
             fit="cover"
-            @click="openPreview(row)"
+            @click="handlePreview(row)"
           />
           <template v-else>
-            <el-link type="primary" :underline="false" @click="openPreview(row)">预览</el-link>
+            <el-link type="primary" :underline="false" @click="handlePreview(row)">预览</el-link>
             <el-link
               class="ml-12px"
               type="primary"
@@ -107,7 +228,7 @@
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">
-          <el-button link type="primary" @click="copyToClipboard(scope.row.url)">
+          <el-button link type="primary" @click="handleCopyUrl(scope.row.url)">
             复制链接
           </el-button>
           <el-button
@@ -126,129 +247,12 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <FileForm ref="formRef" @success="getList" />
+  <!-- 上传弹窗 -->
+  <FileForm ref="formRef" @success="handleRefresh" />
   <!-- 文件预览弹窗 -->
   <FilePreviewDialog ref="previewRef" />
 </template>
-<script lang="ts" setup>
-import { fileSizeFormatter } from '@/utils'
-import { dateFormatter } from '@/utils/formatTime'
-import type { FilePageReqVO, FileRespVO } from '@/api/infra/file'
-import { deleteFile, deleteFileList, getFilePage } from '@/api/infra/file'
-import FileForm from './modules/form.vue'
-import { FilePreviewDialog } from '@/components/FilePreview'
-import { useClipboard } from '@vueuse/core'
-
-defineOptions({ name: 'InfraFile' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<FileRespVO[]>([]) // 列表的数据
-const queryParams = reactive<FilePageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  type: undefined,
-  path: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getFilePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = () => {
-  formRef.value.open()
-}
-
-/** 预览操作：文件名用于识别类型，type 为 MIME，由预览组件转换为扩展名 */
-const previewRef = ref<InstanceType<typeof FilePreviewDialog>>()
-const openPreview = (row: { url: string; name: string; type?: string }) => {
-  previewRef.value?.open({
-    url: row.url,
-    fileName: row.name,
-    fileType: row.type,
-    downloadable: true
-  })
-}
-
-/** 复制到剪贴板方法 */
-const copyToClipboard = async (text: string) => {
-  const { copy, copied, isSupported } = useClipboard({ legacy: true, source: text })
-  if (!isSupported) {
-    message.error(t('common.copyError'))
-    return
-  }
-  await copy()
-  if (unref(copied)) {
-    message.success(t('common.copySuccess'))
-  }
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteFile(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除按钮操作 */
-const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: FileRespVO[]) => {
-  checkedIds.value = rows.map((row) => row.id)
-}
-
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起批量删除
-    await deleteFileList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

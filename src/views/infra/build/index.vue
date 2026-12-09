@@ -1,33 +1,4 @@
-<template>
-  <ContentWrap :body-style="{ padding: '0px' }" class="!mb-0">
-    <!-- 表单设计器 -->
-    <div
-      class="h-[calc(100vh-var(--top-tool-height)-var(--tags-view-height)-var(--app-content-padding)-var(--app-content-padding)-2px)]"
-    >
-      <fc-designer class="my-designer" ref="designer" :config="designerConfig">
-        <template #handle>
-          <el-button size="small" type="primary" plain @click="showJson">生成JSON</el-button>
-          <el-button size="small" type="success" plain @click="showOption">生成Options</el-button>
-          <el-button size="small" type="danger" plain @click="showTemplate">生成组件</el-button>
-        </template>
-      </fc-designer>
-    </div>
-  </ContentWrap>
-
-  <!-- 弹窗：表单预览 -->
-  <Dialog v-model="dialogVisible" :title="dialogTitle" max-height="600">
-    <div v-if="dialogVisible" ref="editor">
-      <el-button style="float: right" @click="copy(formData)">
-        {{ t('common.copy') }}
-      </el-button>
-      <el-scrollbar height="580">
-        <div>
-          <pre><code v-dompurify-html="highlightedCode(formData)" class="hljs"></code></pre>
-        </div>
-      </el-scrollbar>
-    </div>
-  </Dialog>
-</template>
+<!-- 表单构建页 -->
 <script lang="ts" setup>
 import { useFormCreateDesigner } from '@/components/FormCreate'
 import { useClipboard } from '@vueuse/core'
@@ -77,40 +48,41 @@ const designerConfig = ref({
   appendConfigData: [] // 定义渲染规则所需的formData
 })
 const designer = ref() // 表单设计器
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
 const formType = ref(-1) // 表单的类型：0 - 生成 JSON；1 - 生成 Options；2 - 生成组件
-const formData = ref('') // 表单数据
+const formData = ref('')
 useFormCreateDesigner(designer) // 表单设计器增强
 
 /** 打开弹窗 */
-const openModel = (title: string) => {
+function openModel(title: string) {
   dialogVisible.value = true
   dialogTitle.value = title
 }
 
 /** 生成 JSON */
-const showJson = () => {
+function showJson() {
   openModel('生成 JSON')
   formType.value = 0
   formData.value = designer.value.getRule()
 }
 
 /** 生成 Options */
-const showOption = () => {
+function showOption() {
   openModel('生成 Options')
   formType.value = 1
   formData.value = designer.value.getOption()
 }
 
 /** 生成组件 */
-const showTemplate = () => {
+function showTemplate() {
   openModel('生成组件')
   formType.value = 2
   formData.value = makeTemplate()
 }
 
-const makeTemplate = () => {
+/** 生成组件模板代码 */
+function makeTemplate() {
   const rule = designer.value.getRule()
   const opt = designer.value.getOption()
   return `<template>
@@ -136,8 +108,8 @@ const makeTemplate = () => {
   <\/script>`
 }
 
-/** 复制 **/
-const copy = async (text: string) => {
+/** 复制 */
+async function handleCopy(text: string) {
   const textToCopy = JSON.stringify(text, null, 2)
   const { copy, copied, isSupported } = useClipboard({ legacy: true, source: textToCopy })
   if (!isSupported) {
@@ -150,16 +122,13 @@ const copy = async (text: string) => {
   }
 }
 
-/**
- * 代码高亮
- */
-const highlightedCode = (code: string) => {
+/** 代码高亮 */
+function highlightedCode(code: string) {
   // 处理语言和代码
   let language = 'json'
   if (formType.value === 2) {
     language = 'xml'
   }
-  // debugger
   if (!isString(code)) {
     code = JSON.stringify(code, null, 2)
   }
@@ -168,13 +137,44 @@ const highlightedCode = (code: string) => {
   return result.value || '&nbsp;'
 }
 
-/** 初始化 **/
-onMounted(async () => {
+/** 初始化 */
+onMounted(() => {
   // 注册代码高亮的各种语言
   hljs.registerLanguage('xml', xml)
   hljs.registerLanguage('json', json)
 })
 </script>
+
+<template>
+  <ContentWrap :body-style="{ padding: '0px' }" class="!mb-0">
+    <!-- 表单设计器 -->
+    <div
+      class="h-[calc(100vh-var(--top-tool-height)-var(--tags-view-height)-var(--app-content-padding)-var(--app-content-padding)-2px)]"
+    >
+      <fc-designer class="my-designer" ref="designer" :config="designerConfig">
+        <template #handle>
+          <el-button size="small" type="primary" plain @click="showJson">生成JSON</el-button>
+          <el-button size="small" type="success" plain @click="showOption">生成Options</el-button>
+          <el-button size="small" type="danger" plain @click="showTemplate">生成组件</el-button>
+        </template>
+      </fc-designer>
+    </div>
+  </ContentWrap>
+
+  <!-- 弹窗：表单预览 -->
+  <Dialog v-model="dialogVisible" :title="dialogTitle" max-height="600">
+    <div v-if="dialogVisible" ref="editor">
+      <el-button style="float: right" @click="handleCopy(formData)">
+        {{ t('common.copy') }}
+      </el-button>
+      <el-scrollbar height="580">
+        <div>
+          <pre><code v-dompurify-html="highlightedCode(formData)" class="hljs"></code></pre>
+        </div>
+      </el-scrollbar>
+    </div>
+  </Dialog>
+</template>
 
 <style>
 .my-designer {

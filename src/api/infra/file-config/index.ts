@@ -45,7 +45,7 @@ export interface FileConfigRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获得文件配置分页 */
+/** 查询文件配置分页 */
 export const getFileConfigPage = async (params: FileConfigPageReqVO) => {
   return await request.get<PageResult<FileConfigRespVO[]>>({
     url: '/infra/file-config/page',
@@ -53,7 +53,7 @@ export const getFileConfigPage = async (params: FileConfigPageReqVO) => {
   })
 }
 
-/** 获得文件配置 */
+/** 查询文件配置 */
 export const getFileConfig = async (id: number) => {
   return await request.get<FileConfigRespVO>({ url: '/infra/file-config/get?id=' + id })
 }
@@ -63,7 +63,7 @@ export const updateFileConfigMaster = async (id: number) => {
   return await request.put<boolean>({ url: '/infra/file-config/update-master?id=' + id })
 }
 
-/** 创建文件配置 */
+/** 新增文件配置 */
 export const createFileConfig = async (data: FileConfigSaveReqVO) => {
   return await request.post<number>({ url: '/infra/file-config/create', data })
 }

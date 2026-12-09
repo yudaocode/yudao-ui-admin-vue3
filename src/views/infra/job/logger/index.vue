@@ -1,10 +1,92 @@
+<!-- 定时任务日志列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { JobLogPageReqVO, JobLogRespVO } from '@/api/infra/job-log'
+
+import { exportJobLog, getJobLogPage } from '@/api/infra/job-log'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { formatDate } from '@/utils/formatTime'
+import { parseId } from '@/utils/id'
+
+import JobLogDetail from './modules/detail.vue'
+
+defineOptions({ name: 'InfraJobLog' })
+
+const message = useMessage()
+const { query } = useRoute()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<JobLogRespVO[]>([])
+const queryParams = reactive<JobLogPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  jobId: parseId(query.id), // 从定时任务页跳转时带入，只看该任务的日志
+  handlerName: undefined,
+  beginTime: undefined,
+  endTime: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const detailRef = ref<InstanceType<typeof JobLogDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getJobLogPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 查看定时任务日志详情 */
+function handleDetail(id: number) {
+  return detailRef.value?.open(id)
+}
+
+/** 导出定时任务日志 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportJobLog(queryParams)
+    download.excel(data, '定时任务执行日志.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleQuery)
+</script>
+
 <template>
   <doc-alert title="定时任务" url="https://doc.iocoder.cn/job/" />
   <doc-alert title="异步任务" url="https://doc.iocoder.cn/async-task/" />
   <doc-alert title="消息队列" url="https://doc.iocoder.cn/message-queue/" />
 
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -59,7 +141,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="success"
           plain
@@ -101,7 +183,7 @@
           <el-button
             type="primary"
             link
-            @click="openDetail(scope.row.id)"
+            @click="handleDetail(scope.row.id)"
             v-hasPermi="['infra:job:query']"
           >
             详细
@@ -109,94 +191,15 @@
         </template>
       </el-table-column>
     </el-table>
-    <!-- 分页组件 -->
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：查看 -->
+  <!-- 详情弹窗 -->
   <JobLogDetail ref="detailRef" />
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import download from '@/utils/download'
-import JobLogDetail from './modules/detail.vue'
-import type { JobLogPageReqVO, JobLogRespVO } from '@/api/infra/job-log'
-import { exportJobLog, getJobLogPage } from '@/api/infra/job-log'
-import { parseId } from '@/utils/id'
-
-defineOptions({ name: 'InfraJobLog' })
-
-const message = useMessage() // 消息弹窗
-const { query } = useRoute() // 查询参数
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<JobLogRespVO[]>([]) // 列表的数据
-const queryParams = reactive<JobLogPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  jobId: parseId(query.id),
-  handlerName: undefined,
-  beginTime: undefined,
-  endTime: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getJobLogPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 查看操作 */
-const detailRef = ref()
-const openDetail = (rowId?: number) => {
-  detailRef.value.open(rowId)
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await exportJobLog(queryParams)
-    download.excel(data, '定时任务执行日志.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

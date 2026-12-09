@@ -37,7 +37,7 @@ export interface FilePresignedUrlRespVO {
   path: string // 文件路径
 }
 
-/** 获得文件分页 */
+/** 查询文件分页 */
 export const getFilePage = async (params: FilePageReqVO) => {
   return await request.get<PageResult<FileRespVO[]>>({ url: '/infra/file/page', params })
 }
@@ -55,7 +55,7 @@ export const deleteFileList = async (ids: number[]) => {
   })
 }
 
-/** 获取文件预签名地址 */
+/** 查询文件预签名地址 */
 export const getFilePresignedUrl = async (name: string, directory?: string) => {
   return await request.get<FilePresignedUrlRespVO>({
     url: '/infra/file/presigned-url',
@@ -63,7 +63,7 @@ export const getFilePresignedUrl = async (name: string, directory?: string) => {
   })
 }
 
-/** 创建文件 */
+/** 新增文件 */
 export const createFile = async (data: FileCreateReqVO) => {
   return await request.post<number>({ url: '/infra/file/create', data })
 }

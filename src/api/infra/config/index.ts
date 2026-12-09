@@ -32,12 +32,12 @@ export interface ConfigRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获得参数配置分页 */
+/** 查询参数配置分页 */
 export const getConfigPage = async (params: ConfigPageReqVO) => {
   return await request.get<PageResult<ConfigRespVO[]>>({ url: '/infra/config/page', params })
 }
 
-/** 获得参数配置 */
+/** 查询参数配置 */
 export const getConfig = async (id: number) => {
   return await request.get<ConfigRespVO>({ url: '/infra/config/get?id=' + id })
 }
@@ -47,7 +47,7 @@ export const getConfigValueByKey = async (key: string) => {
   return await request.get<string>({ url: '/infra/config/get-value-by-key?key=' + key })
 }
 
-/** 创建参数配置 */
+/** 新增参数配置 */
 export const createConfig = async (data: ConfigSaveReqVO) => {
   return await request.post<number>({ url: '/infra/config/create', data })
 }
@@ -70,7 +70,7 @@ export const deleteConfigList = async (ids: number[]) => {
   })
 }
 
-/** 导出参数配置 */
+/** 导出参数配置 Excel */
 export const exportConfig = async (params: ConfigPageReqVO) => {
   return await request.download<Blob>({ url: '/infra/config/export-excel', params })
 }

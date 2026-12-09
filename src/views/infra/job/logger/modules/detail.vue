@@ -1,6 +1,37 @@
+<script lang="ts" setup>
+import type { JobLogRespVO } from '@/api/infra/job-log'
+
+import { getJobLog } from '@/api/infra/job-log'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'JobLogDetail' })
+
+const dialogVisible = ref(false)
+const detailLoading = ref(false)
+const detailData = ref({} as JobLogRespVO)
+
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  if (!id) return
+  detailLoading.value = true
+  try {
+    detailData.value = await getJobLog(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="任务详细" width="700px">
-    <el-descriptions :column="1" border>
+    <el-descriptions v-loading="detailLoading" :column="1" border>
       <el-descriptions-item label="日志编号" min-width="60">
         {{ detailData.id }}
       </el-descriptions-item>
@@ -31,30 +62,3 @@
     </el-descriptions>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import type { JobLogRespVO } from '@/api/infra/job-log'
-import { getJobLog } from '@/api/infra/job-log'
-
-defineOptions({ name: 'JobLogDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref({} as JobLogRespVO) // 详情数据
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  dialogVisible.value = true
-  // 查看，设置数据
-  if (id) {
-    detailLoading.value = true
-    try {
-      detailData.value = await getJobLog(id)
-    } finally {
-      detailLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>

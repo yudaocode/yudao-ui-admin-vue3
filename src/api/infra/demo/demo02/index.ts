@@ -20,6 +20,7 @@ export interface Demo02CategoryRespVO {
   name: string // 名字
   parentId: number // 父级编号
   createTime: Date // 创建时间
+  children?: Demo02CategoryRespVO[] // 子分类，前端构树用
 }
 
 /** 查询示例分类列表 */
@@ -27,7 +28,7 @@ export const getDemo02CategoryList = async (params?: Demo02CategoryListReqVO) =>
   return await request.get<Demo02CategoryRespVO[]>({ url: `/infra/demo02-category/list`, params })
 }
 
-/** 查询示例分类详情 */
+/** 查询示例分类 */
 export const getDemo02Category = async (id: number) => {
   return await request.get<Demo02CategoryRespVO>({ url: `/infra/demo02-category/get?id=` + id })
 }
@@ -37,7 +38,7 @@ export const createDemo02Category = async (data: Demo02CategorySaveReqVO) => {
   return await request.post<number>({ url: `/infra/demo02-category/create`, data })
 }
 
-/** 修改示例分类 */
+/** 更新示例分类 */
 export const updateDemo02Category = async (data: Demo02CategorySaveReqVO) => {
   return await request.put<boolean>({ url: `/infra/demo02-category/update`, data })
 }

@@ -1,6 +1,93 @@
+<script lang="ts" setup>
+import type { TableInstance } from 'element-plus'
+
+import type { DatabaseTableRespVO } from '@/api/infra/codegen'
+import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
+
+import { createCodegenList, getDatabaseTableList } from '@/api/infra/codegen'
+import { getDataSourceConfigList } from '@/api/infra/data-source-config'
+
+defineOptions({ name: 'InfraCodegenImportTable' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const dbTableLoading = ref(true)
+const dbTableList = ref<DatabaseTableRespVO[]>([])
+const queryParams = reactive<{ dataSourceConfigId: number; name?: string; comment?: string }>({
+  name: undefined,
+  comment: undefined,
+  dataSourceConfigId: 0
+})
+const dataSourceConfigList = ref<DataSourceConfigRespVO[]>([])
+const tableRef = ref<TableInstance>()
+const tableList = ref<string[]>([]) // 勾选的表名
+
+/** 打开弹窗 */
+async function open() {
+  dataSourceConfigList.value = await getDataSourceConfigList()
+  queryParams.dataSourceConfigId = dataSourceConfigList.value[0].id
+  dialogVisible.value = true
+  await handleRefresh()
+}
+
+/** 查询数据库表 */
+async function handleRefresh() {
+  dbTableLoading.value = true
+  try {
+    dbTableList.value = await getDatabaseTableList(queryParams)
+  } finally {
+    dbTableLoading.value = false
+  }
+}
+
+/** 重置搜索条件，数据源回到第一个 */
+async function handleReset() {
+  queryParams.name = undefined
+  queryParams.comment = undefined
+  queryParams.dataSourceConfigId = dataSourceConfigList.value[0].id
+  await handleRefresh()
+}
+
+/** 点击行时切换勾选 */
+function handleRowClick(row: DatabaseTableRespVO) {
+  tableRef.value?.toggleRowSelection(row)
+}
+
+/** 记录勾选的表名 */
+function handleSelectionChange(selection: DatabaseTableRespVO[]) {
+  tableList.value = selection.map((item) => item.name)
+}
+
+/** 导入勾选的表 */
+async function handleImport() {
+  dbTableLoading.value = true
+  try {
+    await createCodegenList({
+      dataSourceConfigId: queryParams.dataSourceConfigId,
+      tableNames: tableList.value
+    })
+    message.success('导入成功')
+    emit('success')
+    handleClose()
+  } finally {
+    dbTableLoading.value = false
+  }
+}
+
+/** 关闭弹窗 */
+function handleClose() {
+  dialogVisible.value = false
+  tableList.value = []
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="导入表" width="800px">
-    <!-- 搜索栏 -->
+    <!-- 搜索 -->
     <el-form ref="queryFormRef" :inline="true" :model="queryParams" label-width="68px">
       <el-form-item label="数据源" prop="dataSourceConfigId">
         <el-select
@@ -22,7 +109,7 @@
           class="!w-240px"
           clearable
           placeholder="请输入表名称"
-          @keyup.enter="getList"
+          @keyup.enter="handleRefresh"
         />
       </el-form-item>
       <el-form-item label="表描述" prop="comment">
@@ -31,15 +118,15 @@
           class="!w-240px"
           clearable
           placeholder="请输入表描述"
-          @keyup.enter="getList"
+          @keyup.enter="handleRefresh"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="getList">
+        <el-button @click="handleRefresh">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -65,98 +152,11 @@
       <el-button
         :disabled="tableList.length === 0 || dbTableLoading"
         type="primary"
-        @click="handleImportTable"
+        @click="handleImport"
       >
         导入
       </el-button>
-      <el-button @click="close">关闭</el-button>
+      <el-button @click="handleClose">关闭</el-button>
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import type { DatabaseTableRespVO } from '@/api/infra/codegen'
-import { createCodegenList, getDatabaseTableList } from '@/api/infra/codegen'
-import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
-import { getDataSourceConfigList } from '@/api/infra/data-source-config'
-import { ElTable } from 'element-plus'
-import type { TableInstance } from 'element-plus'
-
-defineOptions({ name: 'InfraCodegenImportTable' })
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dbTableLoading = ref(true) // 数据源的加载中
-const dbTableList = ref<DatabaseTableRespVO[]>([]) // 表的列表
-const queryParams = reactive({
-  name: undefined,
-  comment: undefined,
-  dataSourceConfigId: 0
-})
-const dataSourceConfigList = ref<DataSourceConfigRespVO[]>([]) // 数据源列表
-
-/** 查询表数据 */
-const getList = async () => {
-  dbTableLoading.value = true
-  try {
-    dbTableList.value = await getDatabaseTableList(queryParams)
-  } finally {
-    dbTableLoading.value = false
-  }
-}
-
-/** 重置操作 */
-const resetQuery = async () => {
-  queryParams.name = undefined
-  queryParams.comment = undefined
-  queryParams.dataSourceConfigId = dataSourceConfigList.value[0].id as number
-  await getList()
-}
-
-/** 打开弹窗 */
-const open = async () => {
-  // 加载数据源的列表
-  dataSourceConfigList.value = await getDataSourceConfigList()
-  queryParams.dataSourceConfigId = dataSourceConfigList.value[0].id as number
-  dialogVisible.value = true
-  // 加载表的列表
-  await getList()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 关闭弹窗 */
-const close = () => {
-  dialogVisible.value = false
-  tableList.value = []
-}
-
-const tableRef = ref<TableInstance>() // 表格的 Ref
-const tableList = ref<string[]>([]) // 选中的表名
-
-/** 处理某一行的点击 */
-const handleRowClick = (row) => {
-  unref(tableRef)?.toggleRowSelection(row)
-}
-
-/** 多选框选中数据 */
-const handleSelectionChange = (selection) => {
-  tableList.value = selection.map((item) => item.name)
-}
-
-/** 导入按钮操作 */
-const handleImportTable = async () => {
-  dbTableLoading.value = true
-  try {
-    await createCodegenList({
-      dataSourceConfigId: queryParams.dataSourceConfigId,
-      tableNames: tableList.value
-    })
-    message.success('导入成功')
-    emit('success')
-    close()
-  } finally {
-    dbTableLoading.value = false
-  }
-}
-const emit = defineEmits(['success'])
-</script>

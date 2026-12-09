@@ -36,7 +36,7 @@ export const getDemo01ContactPage = async (params: Demo01ContactPageReqVO) => {
   })
 }
 
-/** 查询示例联系人详情 */
+/** 查询示例联系人 */
 export const getDemo01Contact = async (id: number) => {
   return await request.get<Demo01ContactRespVO>({ url: `/infra/demo01-contact/get?id=` + id })
 }
@@ -46,7 +46,7 @@ export const createDemo01Contact = async (data: Demo01ContactSaveReqVO) => {
   return await request.post<number>({ url: `/infra/demo01-contact/create`, data })
 }
 
-/** 修改示例联系人 */
+/** 更新示例联系人 */
 export const updateDemo01Contact = async (data: Demo01ContactSaveReqVO) => {
   return await request.put<boolean>({ url: `/infra/demo01-contact/update`, data })
 }

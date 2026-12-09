@@ -1,3 +1,24 @@
+<script lang="ts" setup>
+import type { ApiErrorLogRespVO } from '@/api/infra/api-error-log'
+
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'ApiErrorLogDetail' })
+
+const dialogVisible = ref(false)
+const detailData = ref({} as ApiErrorLogRespVO)
+
+/** 打开弹窗 */
+function open(data: ApiErrorLogRespVO) {
+  dialogVisible.value = true
+  // 列表行已包含全部详情字段，直接展示
+  detailData.value = data
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="详情" width="800">
     <el-descriptions :column="1" border>
@@ -55,27 +76,3 @@
     </el-descriptions>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import type { ApiErrorLogRespVO } from '@/api/infra/api-error-log'
-
-defineOptions({ name: 'ApiErrorLogDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref({} as ApiErrorLogRespVO) // 详情数据
-
-/** 打开弹窗 */
-const open = async (data: ApiErrorLogRespVO) => {
-  dialogVisible.value = true
-  // 设置数据
-  detailLoading.value = true
-  try {
-    detailData.value = data
-  } finally {
-    detailLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>

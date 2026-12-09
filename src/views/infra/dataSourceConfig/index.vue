@@ -1,12 +1,85 @@
+<!-- 数据源配置列表页 -->
+<script lang="ts" setup>
+import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
+
+import {
+  deleteDataSourceConfig,
+  deleteDataSourceConfigList,
+  getDataSourceConfigList
+} from '@/api/infra/data-source-config'
+import { dateFormatter } from '@/utils/formatTime'
+
+import DataSourceConfigForm from './modules/form.vue'
+
+defineOptions({ name: 'InfraDataSourceConfig' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<DataSourceConfigRespVO[]>([])
+const checkedIds = ref<number[]>([])
+const formRef = ref<InstanceType<typeof DataSourceConfigForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    list.value = await getDataSourceConfigList()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑数据源配置 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
+/** 删除数据源配置 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteDataSourceConfig(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 记录勾选的数据源配置编号 */
+function handleRowCheckboxChange(rows: DataSourceConfigRespVO[]) {
+  // 过滤掉编号为 0 的主数据源
+  checkedIds.value = rows.map((row) => row.id).filter((id) => id !== 0)
+}
+
+/** 批量删除数据源配置 */
+async function handleDeleteBatch() {
+  try {
+    await message.delConfirm()
+    // 发起批量删除
+    await deleteDataSourceConfigList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 操作栏 -->
     <el-form class="-mb-15px" :inline="true">
       <el-form-item>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['infra:data-source-config:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -44,7 +117,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['infra:data-source-config:update']"
             :disabled="scope.row.id === 0"
           >
@@ -64,78 +137,6 @@
     </el-table>
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <DataSourceConfigForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <DataSourceConfigForm ref="formRef" @success="handleRefresh" />
 </template>
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
-import {
-  deleteDataSourceConfig,
-  deleteDataSourceConfigList,
-  getDataSourceConfigList
-} from '@/api/infra/data-source-config'
-import DataSourceConfigForm from './modules/form.vue'
-
-defineOptions({ name: 'InfraDataSourceConfig' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<DataSourceConfigRespVO[]>([]) // 列表的数据
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    list.value = await getDataSourceConfigList()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteDataSourceConfig(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除按钮操作 */
-const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: DataSourceConfigRespVO[]) => {
-  // 过滤掉id为 0 的主数据源
-  checkedIds.value = rows.map((row) => row.id!).filter((id) => id !== 0 && Boolean(id))
-}
-
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起批量删除
-    await deleteDataSourceConfigList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>
