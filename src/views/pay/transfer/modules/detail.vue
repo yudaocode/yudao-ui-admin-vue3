@@ -1,3 +1,30 @@
+<script lang="ts" setup>
+import type { PayTransferRespVO } from '@/api/pay/transfer'
+
+import { getTransfer } from '@/api/pay/transfer'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'PayTransferDetail' })
+
+const dialogVisible = ref(false)
+const detailLoading = ref(false)
+const detailData = ref<PayTransferRespVO>({} as PayTransferRespVO)
+
+/** 打开弹窗 */
+async function open(id: number) {
+  detailLoading.value = true
+  dialogVisible.value = true
+  try {
+    detailData.value = await getTransfer(id)
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="转账单详情" width="700px" :loading="detailLoading">
     <el-descriptions :column="2" label-class-name="desc-label">
@@ -9,7 +36,7 @@
       </el-descriptions-item>
       <el-descriptions-item label="应用编号">{{ detailData.appId }}</el-descriptions-item>
       <el-descriptions-item label="转账状态">
-        <dict-tag
+        <DictTag
           v-if="detailData.status !== undefined"
           :type="DICT_TYPE.PAY_TRANSFER_STATUS"
           :value="detailData.status"
@@ -34,7 +61,7 @@
       <el-descriptions-item label="收款人姓名">{{ detailData.userName }}</el-descriptions-item>
       <el-descriptions-item label="收款人账号">{{ detailData.userAccount }}</el-descriptions-item>
       <el-descriptions-item label="支付渠道">
-        <dict-tag
+        <DictTag
           v-if="detailData.channelCode"
           :type="DICT_TYPE.PAY_CHANNEL_CODE"
           :value="detailData.channelCode"
@@ -62,31 +89,3 @@
     </div>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import type { PayTransferRespVO } from '@/api/pay/transfer'
-import { getTransfer } from '@/api/pay/transfer'
-import { formatDate } from '@/utils/formatTime'
-
-defineOptions({ name: 'PayTransferDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref<PayTransferRespVO>({} as PayTransferRespVO)
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  // 设置数据
-  detailLoading.value = true
-  dialogVisible.value = true
-  try {
-    detailData.value = await getTransfer(id)
-  } finally {
-    detailLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>
-
-<style scoped></style>

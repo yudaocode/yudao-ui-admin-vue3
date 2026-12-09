@@ -1,104 +1,106 @@
+<script lang="ts" setup>
+import type { PayRefundDetailsRespVO } from '@/api/pay/refund'
+
+import { getRefund } from '@/api/pay/refund'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'PayRefundDetail' })
+
+const dialogVisible = ref(false)
+const detailLoading = ref(false)
+const detailData = ref<PayRefundDetailsRespVO>({} as PayRefundDetailsRespVO)
+
+/** 打开弹窗 */
+async function open(id: number) {
+  detailLoading.value = true
+  dialogVisible.value = true
+  try {
+    detailData.value = await getRefund(id)
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="详情" width="700px" :loading="detailLoading">
     <el-descriptions :column="2" label-class-name="desc-label">
       <el-descriptions-item label="商户退款单号">
-        <el-tag size="small">{{ refundDetail.merchantRefundId }}</el-tag>
+        <el-tag size="small">{{ detailData.merchantRefundId }}</el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="渠道退款单号">
-        <el-tag type="success" size="small" v-if="refundDetail.channelRefundNo">{{
-          refundDetail.channelRefundNo
+        <el-tag type="success" size="small" v-if="detailData.channelRefundNo">{{
+          detailData.channelRefundNo
         }}</el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="商户支付单号">
-        <el-tag size="small">{{ refundDetail.merchantOrderId }}</el-tag>
+        <el-tag size="small">{{ detailData.merchantOrderId }}</el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="渠道支付单号">
-        <el-tag type="success" size="small">{{ refundDetail.channelOrderNo }}</el-tag>
+        <el-tag type="success" size="small">{{ detailData.channelOrderNo }}</el-tag>
       </el-descriptions-item>
-      <el-descriptions-item label="应用编号">{{ refundDetail.appId }}</el-descriptions-item>
-      <el-descriptions-item label="应用名称">{{ refundDetail.appName }}</el-descriptions-item>
+      <el-descriptions-item label="应用编号">{{ detailData.appId }}</el-descriptions-item>
+      <el-descriptions-item label="应用名称">{{ detailData.appName }}</el-descriptions-item>
       <el-descriptions-item label="支付金额">
         <el-tag type="success" size="small">
-          ￥{{ (refundDetail.payPrice! / 100.0).toFixed(2) }}
+          ￥{{ (detailData.payPrice! / 100.0).toFixed(2) }}
         </el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="退款金额">
         <el-tag size="small" type="danger">
-          ￥{{ (refundDetail.refundPrice! / 100.0).toFixed(2) }}
+          ￥{{ (detailData.refundPrice! / 100.0).toFixed(2) }}
         </el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="退款状态">
-        <dict-tag
-          v-if="refundDetail.status !== undefined"
+        <DictTag
+          v-if="detailData.status !== undefined"
           :type="DICT_TYPE.PAY_REFUND_STATUS"
-          :value="refundDetail.status"
+          :value="detailData.status"
         />
       </el-descriptions-item>
       <el-descriptions-item label="退款时间">
-        {{ formatDate(refundDetail.successTime) }}
+        {{ formatDate(detailData.successTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(refundDetail.createTime) }}
+        {{ formatDate(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="更新时间">
-        {{ formatDate(refundDetail.updateTime) }}
+        {{ formatDate(detailData.updateTime) }}
       </el-descriptions-item>
     </el-descriptions>
     <!-- 分割线 -->
     <el-divider />
     <el-descriptions :column="2" label-class-name="desc-label">
       <el-descriptions-item label="退款渠道">
-        <dict-tag
-          v-if="refundDetail.channelCode"
+        <DictTag
+          v-if="detailData.channelCode"
           :type="DICT_TYPE.PAY_CHANNEL_CODE"
-          :value="refundDetail.channelCode"
+          :value="detailData.channelCode"
         />
       </el-descriptions-item>
-      <el-descriptions-item label="退款原因">{{ refundDetail.reason }}</el-descriptions-item>
-      <el-descriptions-item label="退款 IP">{{ refundDetail.userIp }}</el-descriptions-item>
-      <el-descriptions-item label="通知 URL">{{ refundDetail.notifyUrl }}</el-descriptions-item>
+      <el-descriptions-item label="退款原因">{{ detailData.reason }}</el-descriptions-item>
+      <el-descriptions-item label="退款 IP">{{ detailData.userIp }}</el-descriptions-item>
+      <el-descriptions-item label="通知 URL">{{ detailData.notifyUrl }}</el-descriptions-item>
     </el-descriptions>
     <!-- 分割线 -->
     <el-divider />
     <el-descriptions :column="2" label-class-name="desc-label">
       <el-descriptions-item label="渠道错误码">
-        {{ refundDetail.channelErrorCode }}
+        {{ detailData.channelErrorCode }}
       </el-descriptions-item>
       <el-descriptions-item label="渠道错误码描述">
-        {{ refundDetail.channelErrorMsg }}
+        {{ detailData.channelErrorMsg }}
       </el-descriptions-item>
     </el-descriptions>
     <el-descriptions :column="1" label-class-name="desc-label" direction="vertical" border>
       <el-descriptions-item label="支付通道异步回调内容">
         <el-text style="overflow-wrap: anywhere; white-space: pre-wrap">
-          {{ refundDetail.channelNotifyData }}
+          {{ detailData.channelNotifyData }}
         </el-text>
       </el-descriptions-item>
     </el-descriptions>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import type { PayRefundDetailsRespVO } from '@/api/pay/refund'
-import { getRefund } from '@/api/pay/refund'
-
-defineOptions({ name: 'PayRefundDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const refundDetail = ref<PayRefundDetailsRespVO>({} as PayRefundDetailsRespVO)
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  // 设置数据
-  detailLoading.value = true
-  dialogVisible.value = true
-  try {
-    refundDetail.value = await getRefund(id)
-  } finally {
-    detailLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>

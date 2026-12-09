@@ -1,7 +1,96 @@
+<!-- 退款订单列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { PayRefundPageItemRespVO, PayRefundPageReqVO } from '@/api/pay/refund'
+
+import { exportRefund, getRefundPage } from '@/api/pay/refund'
+import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateFormatter } from '@/utils/formatTime'
+import { PayAppSelect } from '@/views/pay/app/components'
+
+import RefundDetail from './modules/detail.vue'
+
+defineOptions({ name: 'PayRefund' })
+
+const message = useMessage()
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<PayRefundPageItemRespVO[]>([])
+const queryParams = reactive<PayRefundPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  appId: undefined,
+  channelCode: undefined,
+  merchantOrderId: undefined,
+  merchantRefundId: undefined,
+  channelOrderNo: undefined,
+  channelRefundNo: undefined,
+  status: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const appSelectRef = ref<InstanceType<typeof PayAppSelect>>()
+const exportLoading = ref(false)
+const detailRef = ref<InstanceType<typeof RefundDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getRefundPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 查看退款订单详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 导出退款订单 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportRefund(queryParams)
+    download.excel(data, '支付订单.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  // 加载支付应用选项
+  await appSelectRef.value?.loadAppList()
+})
+</script>
+
 <template>
   <doc-alert title="支付宝、微信退款接入" url="https://doc.iocoder.cn/pay/refund-demo/" />
 
-  <!-- 搜索工作栏 -->
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       class="-mb-15px"
@@ -92,7 +181,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </el-button>
-        <el-button @click="resetQuery"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </el-button>
+        <el-button @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </el-button>
         <el-button
           type="success"
           plain
@@ -148,12 +237,12 @@
       </el-table-column>
       <el-table-column label="退款状态" align="center" prop="status" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PAY_REFUND_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.PAY_REFUND_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="退款渠道" align="center" width="140">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="scope.row.channelCode"
             :type="DICT_TYPE.PAY_CHANNEL_CODE"
             :value="scope.row.channelCode"
@@ -177,7 +266,7 @@
           <el-button
             type="primary"
             link
-            @click="openDetail(scope.row.id)"
+            @click="handleDetail(scope.row.id)"
             v-hasPermi="['pay:refund:query']"
           >
             详情
@@ -190,101 +279,14 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：预览 -->
-  <RefundDetail ref="detailRef" @success="getList" />
+  <!-- 详情弹窗 -->
+  <RefundDetail ref="detailRef" @success="handleRefresh" />
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { PayRefundPageItemRespVO } from '@/api/pay/refund'
-import { exportRefund, getRefundPage } from '@/api/pay/refund'
-import { PayAppSelect } from '@/views/pay/app/components'
-import RefundDetail from './modules/detail.vue'
-import download from '@/utils/download'
 
-defineOptions({ name: 'PayRefund' })
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(false) // 列表遮罩层
-const total = ref(0) // 列表的总页数
-const list = ref<PayRefundPageItemRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  merchantId: undefined as number | undefined,
-  appId: undefined as number | undefined,
-  channelCode: undefined as string | undefined,
-  merchantOrderId: undefined as string | undefined,
-  merchantRefundId: undefined as string | undefined,
-  status: undefined as number | undefined,
-  payPrice: undefined as number | undefined,
-  refundPrice: undefined as number | undefined,
-  channelOrderNo: undefined as string | undefined,
-  channelRefundNo: undefined as string | undefined,
-  createTime: [] as string[],
-  successTime: [] as string[]
-})
-const queryFormRef = ref() // 搜索的表单
-const appSelectRef = ref<InstanceType<typeof PayAppSelect>>() // 支付应用选择框
-const exportLoading = ref(false) // 导出等待
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getRefundPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await exportRefund(queryParams)
-    download.excel(data, '支付订单.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 预览详情 */
-const detailRef = ref()
-const openDetail = (id: number) => {
-  detailRef.value.open(id)
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 获得筛选项
-  await appSelectRef.value?.loadAppList()
-})
-</script>
 <style>
 .order-font {
   padding: 2px 0;

@@ -1,3 +1,140 @@
+<!-- 支付应用列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { PayAppPageItemRespVO, PayAppPageReqVO } from '@/api/pay/app'
+
+import { deleteApp, getAppPage, updateAppStatus } from '@/api/pay/app'
+import { CommonStatusEnum, PayChannelEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+import AlipayChannelForm from './modules/alipay-channel-form.vue'
+import AppForm from './modules/app-form.vue'
+import MockChannelForm from './modules/mock-channel-form.vue'
+import WalletChannelForm from './modules/wallet-channel-form.vue'
+import WeixinChannelForm from './modules/weixin-channel-form.vue'
+
+defineOptions({ name: 'PayApp' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<PayAppPageItemRespVO[]>([])
+const queryParams = reactive<PayAppPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  status: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof AppForm>>()
+const alipayFormRef = ref<InstanceType<typeof AlipayChannelForm>>()
+const weixinFormRef = ref<InstanceType<typeof WeixinChannelForm>>()
+const mockFormRef = ref<InstanceType<typeof MockChannelForm>>()
+const walletFormRef = ref<InstanceType<typeof WalletChannelForm>>()
+
+const alipayChannels = [
+  PayChannelEnum.ALIPAY_APP,
+  PayChannelEnum.ALIPAY_PC,
+  PayChannelEnum.ALIPAY_WAP,
+  PayChannelEnum.ALIPAY_QR,
+  PayChannelEnum.ALIPAY_BAR
+]
+const wxChannels = [
+  PayChannelEnum.WX_LITE,
+  PayChannelEnum.WX_PUB,
+  PayChannelEnum.WX_APP,
+  PayChannelEnum.WX_NATIVE,
+  PayChannelEnum.WX_WAP,
+  PayChannelEnum.WX_BAR
+]
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getAppPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑支付应用 */
+function handleForm(type: string, id?: number) {
+  return formRef.value?.open(type, id)
+}
+
+/** 删除支付应用 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteApp(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 更新支付应用状态 */
+async function handleStatusChange(row: PayAppPageItemRespVO) {
+  const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
+  try {
+    await message.confirm('确认要"' + text + '""' + row.name + '"应用吗?')
+    await updateAppStatus({ id: row.id, status: row.status })
+    message.success(text + '成功')
+  } catch {
+    // 取消或失败时，还原开关状态
+    row.status =
+      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+  }
+}
+
+/** 判断支付应用是否已配置该渠道 */
+function isChannelExists(channelCodes: string[] | undefined, channelCode: string) {
+  if (!channelCodes) return false
+  return channelCodes.includes(channelCode)
+}
+
+/** 新增或编辑支付渠道 */
+function handleChannelForm(row: PayAppPageItemRespVO, channelCode: string) {
+  if (channelCode.indexOf('alipay_') === 0) {
+    alipayFormRef.value?.open(row.id, channelCode)
+    return
+  }
+  if (channelCode.indexOf('wx_') === 0) {
+    weixinFormRef.value?.open(row.id, channelCode)
+    return
+  }
+  if (channelCode.indexOf('mock') === 0) {
+    mockFormRef.value?.open(row.id, channelCode)
+  }
+  if (channelCode.indexOf('wallet') === 0) {
+    walletFormRef.value?.open(row.id, channelCode)
+  }
+}
+
+/** 初始化 */
+onMounted(handleQuery)
+</script>
+
 <template>
   <doc-alert title="支付功能开启" url="https://doc.iocoder.cn/pay/build/" />
   <!-- 搜索 -->
@@ -49,11 +186,11 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button v-hasPermi="['pay:app:create']" plain type="primary" @click="openForm('create')">
+        <el-button v-hasPermi="['pay:app:create']" plain type="primary" @click="handleForm('create')">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -89,7 +226,7 @@
               circle
               size="small"
               type="success"
-              @click="openChannelForm(scope.row, channel.code)"
+              @click="handleChannelForm(scope.row, channel.code)"
             >
               <Icon icon="ep:check" />
             </el-button>
@@ -98,7 +235,7 @@
               circle
               size="small"
               type="danger"
-              @click="openChannelForm(scope.row, channel.code)"
+              @click="handleChannelForm(scope.row, channel.code)"
             >
               <Icon icon="ep:close" />
             </el-button>
@@ -118,7 +255,7 @@
               circle
               size="small"
               type="success"
-              @click="openChannelForm(scope.row, channel.code)"
+              @click="handleChannelForm(scope.row, channel.code)"
             >
               <Icon icon="ep:check" />
             </el-button>
@@ -127,7 +264,7 @@
               circle
               size="small"
               type="danger"
-              @click="openChannelForm(scope.row, channel.code)"
+              @click="handleChannelForm(scope.row, channel.code)"
             >
               <Icon icon="ep:close" />
             </el-button>
@@ -142,7 +279,7 @@
               circle
               size="small"
               type="success"
-              @click="openChannelForm(scope.row, PayChannelEnum.WALLET.code)"
+              @click="handleChannelForm(scope.row, PayChannelEnum.WALLET.code)"
             >
               <Icon icon="ep:check" />
             </el-button>
@@ -151,7 +288,7 @@
               circle
               size="small"
               type="danger"
-              @click="openChannelForm(scope.row, PayChannelEnum.WALLET.code)"
+              @click="handleChannelForm(scope.row, PayChannelEnum.WALLET.code)"
             >
               <Icon icon="ep:close" />
             </el-button>
@@ -166,7 +303,7 @@
               circle
               size="small"
               type="success"
-              @click="openChannelForm(scope.row, PayChannelEnum.MOCK.code)"
+              @click="handleChannelForm(scope.row, PayChannelEnum.MOCK.code)"
             >
               <Icon icon="ep:check" />
             </el-button>
@@ -175,7 +312,7 @@
               circle
               size="small"
               type="danger"
-              @click="openChannelForm(scope.row, PayChannelEnum.MOCK.code)"
+              @click="handleChannelForm(scope.row, PayChannelEnum.MOCK.code)"
             >
               <Icon icon="ep:close" />
             </el-button>
@@ -188,7 +325,7 @@
             v-hasPermi="['pay:app:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
           >
             编辑
           </el-button>
@@ -208,166 +345,14 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <AppForm ref="formRef" @success="getList" />
-  <AlipayChannelForm ref="alipayFormRef" @success="getList" />
-  <WeixinChannelForm ref="weixinFormRef" @success="getList" />
-  <MockChannelForm ref="mockFormRef" @success="getList" />
-  <WalletChannelForm ref="walletFormRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <AppForm ref="formRef" @success="handleRefresh" />
+  <AlipayChannelForm ref="alipayFormRef" @success="handleRefresh" />
+  <WeixinChannelForm ref="weixinFormRef" @success="handleRefresh" />
+  <MockChannelForm ref="mockFormRef" @success="handleRefresh" />
+  <WalletChannelForm ref="walletFormRef" @success="handleRefresh" />
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import type { PayAppPageItemRespVO } from '@/api/pay/app'
-import { deleteApp, getAppPage, updateAppStatus } from '@/api/pay/app'
-import AppForm from './modules/app-form.vue'
-import { CommonStatusEnum, PayChannelEnum } from '@/utils/constants'
-import AlipayChannelForm from './modules/alipay-channel-form.vue'
-import WeixinChannelForm from './modules/weixin-channel-form.vue'
-import MockChannelForm from './modules/mock-channel-form.vue'
-import WalletChannelForm from './modules/wallet-channel-form.vue'
-
-defineOptions({ name: 'PayApp' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<PayAppPageItemRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  status: undefined,
-  remark: undefined,
-  payNotifyUrl: undefined,
-  refundNotifyUrl: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-const alipayChannels = [
-  PayChannelEnum.ALIPAY_APP,
-  PayChannelEnum.ALIPAY_PC,
-  PayChannelEnum.ALIPAY_WAP,
-  PayChannelEnum.ALIPAY_QR,
-  PayChannelEnum.ALIPAY_BAR
-]
-
-const wxChannels = [
-  PayChannelEnum.WX_LITE,
-  PayChannelEnum.WX_PUB,
-  PayChannelEnum.WX_APP,
-  PayChannelEnum.WX_NATIVE,
-  PayChannelEnum.WX_WAP,
-  PayChannelEnum.WX_BAR
-]
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getAppPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 应用状态修改 */
-const handleStatusChange = async (row: any) => {
-  let text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
-  try {
-    await message.confirm('确认要"' + text + '""' + row.name + '"应用吗?')
-    await updateAppStatus({ id: row.id, status: row.status })
-    message.success(text + '成功')
-  } catch {
-    row.status =
-      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
-  }
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteApp(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/**
- * 根据渠道编码判断渠道列表中是否存在
- *
- * @param channels 渠道列表
- * @param channelCode 渠道编码
- */
-const isChannelExists = (channels, channelCode) => {
-  if (!channels) {
-    return false
-  }
-  return channels.indexOf(channelCode) !== -1
-}
-
-/**
- * 新增支付渠道信息
- */
-const alipayFormRef = ref()
-const weixinFormRef = ref()
-const mockFormRef = ref()
-const walletFormRef = ref()
-const channelParam = reactive({
-  appId: null, // 应用 ID
-  payCode: null // 渠道编码
-})
-const openChannelForm = async (row, payCode) => {
-  channelParam.appId = row.id
-  channelParam.payCode = payCode
-  if (payCode.indexOf('alipay_') === 0) {
-    alipayFormRef.value.open(row.id, payCode)
-    return
-  }
-  if (payCode.indexOf('wx_') === 0) {
-    weixinFormRef.value.open(row.id, payCode)
-    return
-  }
-  if (payCode.indexOf('mock') === 0) {
-    mockFormRef.value.open(row.id, payCode)
-  }
-  if (payCode.indexOf('wallet') === 0) {
-    walletFormRef.value.open(row.id, payCode)
-  }
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-})
-</script>

@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface PayAppPageReqVO extends PageParam {
   name?: string // 应用名
   appKey?: string // 应用标识
-  status?: number // 开启状态
+  status?: number // 开启状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -64,37 +64,37 @@ export interface PayAppPageItemRespVO {
   channelCodes: string[] // 已配置的支付渠道编码
 }
 
-/** 获得支付应用信息分页 */
-export const getAppPage = async (params: PayAppPageReqVO) => {
+/** 查询支付应用分页 */
+export async function getAppPage(params: PayAppPageReqVO) {
   return await request.get<PageResult<PayAppPageItemRespVO[]>>({ url: '/pay/app/page', params })
 }
 
-/** 获得支付应用信息 */
-export const getApp = async (id: number) => {
+/** 查询支付应用 */
+export async function getApp(id: number) {
   return await request.get<PayAppRespVO>({ url: '/pay/app/get?id=' + id })
 }
 
-/** 创建支付应用信息 */
-export const createApp = async (data: PayAppCreateReqVO) => {
+/** 新增支付应用 */
+export async function createApp(data: PayAppCreateReqVO) {
   return await request.post<number>({ url: '/pay/app/create', data })
 }
 
-/** 更新支付应用信息 */
-export const updateApp = async (data: PayAppUpdateReqVO) => {
+/** 更新支付应用 */
+export async function updateApp(data: PayAppUpdateReqVO) {
   return await request.put<boolean>({ url: '/pay/app/update', data })
 }
 
 /** 更新支付应用状态 */
-export const updateAppStatus = async (data: PayAppUpdateStatusReqVO) => {
+export async function updateAppStatus(data: PayAppUpdateStatusReqVO) {
   return await request.put<boolean>({ url: '/pay/app/update-status', data })
 }
 
-/** 删除支付应用信息 */
-export const deleteApp = async (id: number) => {
+/** 删除支付应用 */
+export async function deleteApp(id: number) {
   return await request.delete<boolean>({ url: '/pay/app/delete?id=' + id })
 }
 
-/** 获得应用信息列表 */
-export const getAppList = async () => {
+/** 查询支付应用列表 */
+export async function getAppList() {
   return await request.get<PayAppRespVO[]>({ url: '/pay/app/list' })
 }

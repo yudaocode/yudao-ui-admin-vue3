@@ -1,6 +1,189 @@
+<!-- 支付宝支付渠道新增和编辑表单 -->
+<script lang="ts" setup>
+import type {
+  FormInstance,
+  FormRules,
+  UploadRequestHandler,
+  UploadRequestOptions
+} from 'element-plus'
+
+import type { PayChannelRespVO } from '@/api/pay/channel'
+
+import { createChannel, getChannel, updateChannel } from '@/api/pay/channel'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'AlipayChannelForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}支付渠道`)
+const formLoading = ref(false)
+const formData = ref<any>({
+  appId: '',
+  code: '',
+  status: undefined,
+  feeRate: undefined,
+  remark: '',
+  config: {
+    appId: '',
+    serverUrl: null,
+    signType: '',
+    mode: null,
+    privateKey: '',
+    alipayPublicKey: '',
+    appCertContent: '',
+    alipayPublicCertContent: '',
+    rootCertContent: '',
+    encryptType: '',
+    encryptKey: ''
+  }
+})
+const formRules = reactive<FormRules>({
+  feeRate: [{ required: true, message: '请输入渠道费率', trigger: 'blur' }],
+  status: [{ required: true, message: '渠道状态不能为空', trigger: 'blur' }],
+  'config.appId': [{ required: true, message: '请输入开放平台上创建的应用的 ID', trigger: 'blur' }],
+  'config.serverUrl': [{ required: true, message: '请传入网关地址', trigger: 'blur' }],
+  'config.signType': [{ required: true, message: '请传入签名算法类型', trigger: 'blur' }],
+  'config.mode': [{ required: true, message: '公钥类型不能为空', trigger: 'blur' }],
+  'config.privateKey': [{ required: true, message: '请输入商户私钥', trigger: 'blur' }],
+  'config.alipayPublicKey': [
+    { required: true, message: '请输入支付宝公钥字符串', trigger: 'blur' }
+  ],
+  'config.appCertContent': [{ required: true, message: '请上传商户公钥应用证书', trigger: 'blur' }],
+  'config.alipayPublicCertContent': [
+    { required: true, message: '请上传支付宝公钥证书', trigger: 'blur' }
+  ],
+  'config.rootCertContent': [{ required: true, message: '请上传指定根证书', trigger: 'blur' }],
+  'config.encryptKey': [{ required: true, message: '请输入接口内容加密密钥', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const fileAccept = '.crt'
+
+/** 打开表单 */
+async function open(appId: number, code: string) {
+  dialogVisible.value = true
+  formLoading.value = true
+  resetForm(appId, code)
+  try {
+    const data = await getChannel(appId, code)
+    if (data && data.id) {
+      formData.value = data
+      formData.value.config = JSON.parse(data.config)
+    }
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = { ...formData.value } as unknown as PayChannelRespVO
+    data.config = JSON.stringify(formData.value.config)
+    if (!data.id) {
+      await createChannel(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateChannel(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm(appId: number, code: string) {
+  formData.value = {
+    appId,
+    code,
+    status: CommonStatusEnum.ENABLE,
+    remark: '',
+    feeRate: null,
+    config: {
+      appId: '',
+      serverUrl: null,
+      signType: 'RSA2',
+      mode: null,
+      privateKey: '',
+      alipayPublicKey: '',
+      appCertContent: '',
+      alipayPublicCertContent: '',
+      rootCertContent: '',
+      encryptType: '',
+      encryptKey: ''
+    }
+  }
+  formRef.value?.resetFields()
+}
+
+/** 校验证书文件的格式和大小 */
+function fileBeforeUpload(file: File) {
+  const format = '.' + file.name.split('.')[1]
+  if (format !== fileAccept) {
+    message.error(`请上传指定格式"${fileAccept}"文件`)
+    return false
+  }
+  const isRightSize = file.size / 1024 / 1024 < 2
+  if (!isRightSize) {
+    message.error('文件大小超过 2MB')
+  }
+  return isRightSize
+}
+
+/** 读取证书文件内容 */
+function readCertFile(
+  event: UploadRequestOptions,
+  setContent: (content: string) => void
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const readFile = new FileReader()
+    readFile.onload = (e) => {
+      setContent(String(e.target?.result || ''))
+      resolve()
+    }
+    readFile.onerror = () => reject(readFile.error)
+    readFile.readAsText(event.file)
+  })
+}
+
+const appCertUpload: UploadRequestHandler = (event) => {
+  return readCertFile(event, (content) => {
+    formData.value.config.appCertContent = content
+  })
+}
+
+const alipayPublicCertUpload: UploadRequestHandler = (event) => {
+  return readCertFile(event, (content) => {
+    formData.value.config.alipayPublicCertContent = content
+  })
+}
+
+const rootCertUpload: UploadRequestHandler = (event) => {
+  return readCertFile(event, (content) => {
+    formData.value.config.rootCertContent = content
+  })
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <div>
-    <Dialog v-model="dialogVisible" :title="dialogTitle" width="830px">
+    <Dialog v-model="dialogVisible" :title="title" width="830px">
       <el-form
         ref="formRef"
         v-loading="formLoading"
@@ -19,9 +202,9 @@
         <el-form-item label="渠道状态" label-width="180px" prop="status">
           <el-radio-group v-model="formData.status">
             <el-radio
-              v-for="dict in getDictOptions(DICT_TYPE.COMMON_STATUS)"
-              :key="parseInt(dict.value)"
-              :value="parseInt(dict.value)"
+              v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+              :key="dict.value"
+              :value="dict.value"
             >
               {{ dict.label }}
             </el-radio>
@@ -187,176 +370,3 @@
     </Dialog>
   </div>
 </template>
-<script lang="ts" setup>
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getDictOptions } from '@/utils/dict'
-import type { PayChannelRespVO } from '@/api/pay/channel'
-import { createChannel, getChannel, updateChannel } from '@/api/pay/channel'
-import type { UploadRequestHandler, UploadRequestOptions } from 'element-plus'
-
-defineOptions({ name: 'AlipayChannelForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<any>({
-  appId: '',
-  code: '',
-  status: undefined,
-  feeRate: undefined,
-  remark: '',
-  config: {
-    appId: '',
-    serverUrl: null,
-    signType: '',
-    mode: null,
-    privateKey: '',
-    alipayPublicKey: '',
-    appCertContent: '',
-    alipayPublicCertContent: '',
-    rootCertContent: '',
-    encryptType: '',
-    encryptKey: ''
-  }
-})
-const formRules = {
-  feeRate: [{ required: true, message: '请输入渠道费率', trigger: 'blur' }],
-  status: [{ required: true, message: '渠道状态不能为空', trigger: 'blur' }],
-  'config.appId': [{ required: true, message: '请输入开放平台上创建的应用的 ID', trigger: 'blur' }],
-  'config.serverUrl': [{ required: true, message: '请传入网关地址', trigger: 'blur' }],
-  'config.signType': [{ required: true, message: '请传入签名算法类型', trigger: 'blur' }],
-  'config.mode': [{ required: true, message: '公钥类型不能为空', trigger: 'blur' }],
-  'config.privateKey': [{ required: true, message: '请输入商户私钥', trigger: 'blur' }],
-  'config.alipayPublicKey': [
-    { required: true, message: '请输入支付宝公钥字符串', trigger: 'blur' }
-  ],
-  'config.appCertContent': [{ required: true, message: '请上传商户公钥应用证书', trigger: 'blur' }],
-  'config.alipayPublicCertContent': [
-    { required: true, message: '请上传支付宝公钥证书', trigger: 'blur' }
-  ],
-  'config.rootCertContent': [{ required: true, message: '请上传指定根证书', trigger: 'blur' }],
-  'config.encryptKey': [{ required: true, message: '请输入接口内容加密密钥', trigger: 'blur' }]
-}
-const fileAccept = '.crt'
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (appId, code) => {
-  dialogVisible.value = true
-  formLoading.value = true
-  resetForm(appId, code)
-  // 加载数据
-  try {
-    const data = await getChannel(appId, code)
-    if (data && data.id) {
-      formData.value = data
-      formData.value.config = JSON.parse(data.config)
-    }
-    dialogTitle.value = !formData.value.id ? '创建支付渠道' : '编辑支付渠道'
-  } finally {
-    formLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = { ...formData.value } as unknown as PayChannelRespVO
-    data.config = JSON.stringify(formData.value.config)
-    if (!data.id) {
-      await createChannel(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateChannel(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = (appId, code) => {
-  formData.value = {
-    appId: appId,
-    code: code,
-    status: CommonStatusEnum.ENABLE,
-    remark: '',
-    feeRate: null,
-    config: {
-      appId: '',
-      serverUrl: null,
-      signType: 'RSA2',
-      mode: null,
-      privateKey: '',
-      alipayPublicKey: '',
-      appCertContent: '',
-      alipayPublicCertContent: '',
-      rootCertContent: '',
-      encryptType: '',
-      encryptKey: ''
-    }
-  }
-  formRef.value?.resetFields()
-}
-
-const fileBeforeUpload = (file: File) => {
-  let format = '.' + file.name.split('.')[1]
-  if (format !== fileAccept) {
-    message.error(`请上传指定格式"${fileAccept}"文件`)
-    return false
-  }
-  let isRightSize = file.size / 1024 / 1024 < 2
-  if (!isRightSize) {
-    message.error('文件大小超过 2MB')
-  }
-  return isRightSize
-}
-
-const readCertFile = (
-  event: UploadRequestOptions,
-  setContent: (content: string) => void
-): Promise<void> => {
-  return new Promise((resolve, reject) => {
-    const readFile = new FileReader()
-    readFile.onload = (e) => {
-      setContent(String(e.target?.result || ''))
-      resolve()
-    }
-    readFile.onerror = () => reject(readFile.error)
-    readFile.readAsText(event.file)
-  })
-}
-
-const appCertUpload: UploadRequestHandler = (event) => {
-  return readCertFile(event, (content) => {
-    formData.value.config.appCertContent = content
-  })
-}
-
-const alipayPublicCertUpload: UploadRequestHandler = (event) => {
-  return readCertFile(event, (content) => {
-    formData.value.config.alipayPublicCertContent = content
-  })
-}
-
-const rootCertUpload: UploadRequestHandler = (event) => {
-  return readCertFile(event, (content) => {
-    formData.value.config.rootCertContent = content
-  })
-}
-</script>

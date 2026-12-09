@@ -1,8 +1,37 @@
+<script lang="ts" setup>
+import type { PayNotifyTaskDetailRespVO } from '@/api/pay/notify'
+
+import { getNotifyTaskDetail } from '@/api/pay/notify'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'PayNotifyDetail' })
+
+const dialogVisible = ref(false)
+const detailLoading = ref(false)
+const detailData = ref<PayNotifyTaskDetailRespVO>({
+  logs: []
+} as unknown as PayNotifyTaskDetailRespVO)
+
+/** 打开弹窗 */
+async function open(id: number) {
+  detailLoading.value = true
+  dialogVisible.value = true
+  try {
+    detailData.value = await getNotifyTaskDetail(id)
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="通知详情" width="50%" :loading="detailLoading">
     <el-descriptions :column="2">
       <el-descriptions-item label="通知状态" :span="2">
-        <dict-tag :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="detailData.status!" />
+        <DictTag :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="detailData.status!" />
       </el-descriptions-item>
       <el-descriptions-item label="商户订单编号" :span="2">
         <el-tag>{{ detailData.merchantOrderId }}</el-tag>
@@ -19,7 +48,7 @@
 
       <el-descriptions-item label="关联编号">{{ detailData.dataId }}</el-descriptions-item>
       <el-descriptions-item label="通知类型">
-        <dict-tag :type="DICT_TYPE.PAY_NOTIFY_TYPE" :value="detailData.type!" />
+        <DictTag :type="DICT_TYPE.PAY_NOTIFY_TYPE" :value="detailData.type!" />
       </el-descriptions-item>
 
       <el-descriptions-item label="通知次数">{{ detailData.notifyTimes }}</el-descriptions-item>
@@ -51,7 +80,7 @@
           <el-table-column label="日志编号" align="center" prop="id" />
           <el-table-column label="通知状态" align="center" prop="status">
             <template #default="scope">
-              <dict-tag :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="scope.row.status" />
+              <DictTag :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="scope.row.status" />
             </template>
           </el-table-column>
           <el-table-column label="通知次数" align="center" prop="notifyTimes" />
@@ -66,30 +95,3 @@
     </el-descriptions>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import type { PayNotifyTaskDetailRespVO } from '@/api/pay/notify'
-import { getNotifyTaskDetail } from '@/api/pay/notify'
-import { formatDate } from '@/utils/formatTime'
-
-defineOptions({ name: 'PayNotifyDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref<PayNotifyTaskDetailRespVO>({
-  logs: []
-} as unknown as PayNotifyTaskDetailRespVO)
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  // 设置数据
-  detailLoading.value = true
-  dialogVisible.value = true
-  try {
-    detailData.value = await getNotifyTaskDetail(id)
-  } finally {
-    detailLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>

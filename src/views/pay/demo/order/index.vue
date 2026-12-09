@@ -1,3 +1,138 @@
+<!-- 示例订单列表页 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { PayDemoOrderCreateReqVO, PayDemoOrderRespVO } from '@/api/pay/demo/order'
+
+import { createDemoOrder, getDemoOrderPage, refundDemoOrder } from '@/api/pay/demo/order'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter, formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'PayDemoOrder' })
+
+const { t } = useI18n()
+const router = useRouter()
+const message = useMessage()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<PayDemoOrderRespVO[]>([])
+const queryParams = reactive<PageParam>({
+  pageNo: 1,
+  pageSize: 10
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getDemoOrderPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 前往收银台支付示例订单 */
+function handlePay(row: PayDemoOrderRespVO) {
+  router.push({
+    name: 'PayCashier',
+    query: {
+      id: row.payOrderId,
+      returnUrl: encodeURIComponent('/pay/demo/order?id=' + row.id)
+    }
+  })
+}
+
+/** 发起示例订单退款 */
+async function handleRefund(row: PayDemoOrderRespVO) {
+  const id = row.id
+  try {
+    await message.confirm('是否确认退款编号为"' + id + '"的示例订单?')
+    // 发起退款
+    await refundDemoOrder(id)
+    // 刷新列表
+    await handleRefresh()
+    message.success('发起退款成功！')
+  } catch {}
+}
+
+// ========== 发起订单弹窗 ==========
+
+// 示例商品列表
+const spus = ref([
+  {
+    id: 1,
+    name: '华为手机',
+    price: 1
+  },
+  {
+    id: 2,
+    name: '小米电视',
+    price: 10
+  },
+  {
+    id: 3,
+    name: '苹果手表',
+    price: 100
+  },
+  {
+    id: 4,
+    name: '华硕笔记本',
+    price: 1000
+  },
+  {
+    id: 5,
+    name: '蔚来汽车',
+    price: 200000
+  }
+])
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<Partial<PayDemoOrderCreateReqVO>>({})
+const formRules = reactive<FormRules<PayDemoOrderCreateReqVO>>({
+  spuId: [{ required: true, message: '商品编号不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 新增示例订单 */
+function handleForm() {
+  resetForm()
+  dialogVisible.value = true
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    await createDemoOrder(formData.value as PayDemoOrderCreateReqVO)
+    message.success(t('common.createSuccess'))
+    dialogVisible.value = false
+  } finally {
+    formLoading.value = false
+    handleRefresh()
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    spuId: undefined
+  }
+  formRef.value?.resetFields()
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert title="支付宝支付接入" url="https://doc.iocoder.cn/pay/alipay-pay-demo/" />
   <doc-alert title="支付宝、微信退款接入" url="https://doc.iocoder.cn/pay/refund-demo/" />
@@ -7,7 +142,7 @@
   <!-- 操作工具栏 -->
   <el-row :gutter="10" class="mb8">
     <el-col :span="1.5">
-      <el-button type="primary" plain @click="openForm"><Icon icon="ep:plus" />发起订单</el-button>
+      <el-button type="primary" plain @click="handleForm()"><Icon icon="ep:plus" />发起订单</el-button>
     </el-col>
   </el-row>
 
@@ -37,7 +172,7 @@
       <el-table-column label="支付单号" align="center" prop="payOrderId" />
       <el-table-column label="是否支付" align="center" prop="payStatus">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.payStatus" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.payStatus" />
         </template>
       </el-table-column>
       <el-table-column
@@ -69,16 +204,16 @@
         </template>
       </el-table-column>
     </el-table>
-    <!-- 分页组件 -->
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 对话框(添加 / 修改) -->
+  <!-- 表单弹窗 -->
   <Dialog title="发起订单" v-model="dialogVisible" width="500px">
     <el-form
       ref="formRef"
@@ -109,133 +244,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup name="PayDemoOrder">
-import type { PayDemoOrderRespVO } from '@/api/pay/demo/order'
-import { createDemoOrder, getDemoOrderPage, refundDemoOrder } from '@/api/pay/demo/order'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-
-const { t } = useI18n() // 国际化
-const router = useRouter() // 路由对象
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<PayDemoOrderRespVO[]>([]) // 列表的数据
-// 查询条件
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10
-})
-
-const formRef = ref()
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getDemoOrderPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 支付按钮操作 */
-const handlePay = (row: any) => {
-  router.push({
-    name: 'PayCashier',
-    query: {
-      id: row.payOrderId,
-      returnUrl: encodeURIComponent('/pay/demo/order?id=' + row.id)
-    }
-  })
-}
-
-/** 退款按钮操作 */
-const handleRefund = async (row: any) => {
-  const id = row.id
-  try {
-    await message.confirm('是否确认退款编号为"' + id + '"的示例订单?')
-    await refundDemoOrder(id)
-    await getList()
-    message.success('发起退款成功！')
-  } catch {}
-}
-
-// ========== 弹窗 ==========
-
-// 商品数组
-const spus = ref([
-  {
-    id: 1,
-    name: '华为手机',
-    price: 1
-  },
-  {
-    id: 2,
-    name: '小米电视',
-    price: 10
-  },
-  {
-    id: 3,
-    name: '苹果手表',
-    price: 100
-  },
-  {
-    id: 4,
-    name: '华硕笔记本',
-    price: 1000
-  },
-  {
-    id: 5,
-    name: '蔚来汽车',
-    price: 200000
-  }
-])
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formData = ref<any>({}) // 表单数据
-const formRules = {
-  spuId: [{ required: true, message: '商品编号不能为空', trigger: 'blur' }]
-}
-
-/** 表单重置 */
-const reset = () => {
-  formData.value = {
-    spuId: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-/** 新增按钮操作 */
-const openForm = () => {
-  reset()
-  dialogVisible.value = true
-}
-
-/** 提交按钮 */
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    await createDemoOrder(formData.value)
-    message.success(t('common.createSuccess'))
-    dialogVisible.value = false
-  } finally {
-    formLoading.value = false
-    getList()
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

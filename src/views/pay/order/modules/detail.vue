@@ -1,3 +1,35 @@
+<script lang="ts" setup>
+import type { PayOrderDetailsRespVO } from '@/api/pay/order'
+
+import { getOrderDetail } from '@/api/pay/order'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'PayOrderDetail' })
+
+const dialogVisible = ref(false)
+const detailLoading = ref(false)
+const detailData = ref<PayOrderDetailsRespVO>({
+  extension: {}
+} as PayOrderDetailsRespVO)
+
+/** 打开弹窗 */
+async function open(id: number) {
+  detailLoading.value = true
+  dialogVisible.value = true
+  try {
+    detailData.value = await getOrderDetail(id)
+    if (!detailData.value.extension) {
+      detailData.value.extension = {} as NonNullable<PayOrderDetailsRespVO['extension']>
+    }
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="订单详情" width="700px" :loading="detailLoading">
     <el-descriptions :column="2" label-class-name="desc-label">
@@ -10,7 +42,7 @@
       <el-descriptions-item label="应用编号">{{ detailData.appId }}</el-descriptions-item>
       <el-descriptions-item label="应用名称">{{ detailData.appName }}</el-descriptions-item>
       <el-descriptions-item label="支付状态">
-        <dict-tag
+        <DictTag
           v-if="detailData.status !== undefined"
           :type="DICT_TYPE.PAY_ORDER_STATUS"
           :value="detailData.status"
@@ -49,7 +81,7 @@
       <el-descriptions-item label="商品标题">{{ detailData.subject }}</el-descriptions-item>
       <el-descriptions-item label="商品描述">{{ detailData.body }}</el-descriptions-item>
       <el-descriptions-item label="支付渠道">
-        <dict-tag
+        <DictTag
           v-if="detailData.channelCode"
           :type="DICT_TYPE.PAY_CHANNEL_CODE"
           :value="detailData.channelCode"
@@ -80,36 +112,7 @@
     </el-descriptions>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import type { PayOrderDetailsRespVO, PayOrderExtensionRespVO } from '@/api/pay/order'
-import { getOrderDetail } from '@/api/pay/order'
-import { formatDate } from '@/utils/formatTime'
 
-defineOptions({ name: 'PayOrderDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref<PayOrderDetailsRespVO>({
-  extension: {}
-} as PayOrderDetailsRespVO)
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  // 设置数据
-  detailLoading.value = true
-  dialogVisible.value = true
-  try {
-    detailData.value = await getOrderDetail(id)
-    if (!detailData.value.extension) {
-      detailData.value.extension = {} as PayOrderExtensionRespVO
-    }
-  } finally {
-    detailLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>
 <style>
 .tag-purple {
   color: #722ed1;

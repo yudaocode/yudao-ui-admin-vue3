@@ -1,5 +1,92 @@
+<!-- 示例提现单新增表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { PayDemoWithdrawCreateReqVO } from '@/api/pay/demo/withdraw'
+
+import { createDemoWithdraw } from '@/api/pay/demo/withdraw'
+import { yuanToFen } from '@/utils'
+
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = '新增示例提现单'
+const formLoading = ref(false)
+const defaultData: PayDemoWithdrawCreateReqVO = {
+  subject: '',
+  price: 0,
+  type: 1,
+  userName: '',
+  userAccount: ''
+}
+const formData = ref<PayDemoWithdrawCreateReqVO>({ ...defaultData })
+const formRules = reactive<FormRules<PayDemoWithdrawCreateReqVO>>({
+  subject: [{ required: true, message: '提现标题不能为空', trigger: 'blur' }],
+  price: [{ required: true, message: '提现金额不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '提现类型不能为空', trigger: 'change' }],
+  userAccount: [{ required: true, message: '收款人账号不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+function open() {
+  dialogVisible.value = true
+  resetForm()
+}
+
+/** 关闭表单 */
+function close() {
+  dialogVisible.value = false
+  resetForm()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = { ...formData.value }
+    data.price = yuanToFen(data.price)
+    await createDemoWithdraw(data)
+    message.success(t('common.createSuccess'))
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+/** 根据提现类型获取账号输入框的占位符文本 */
+function getAccountPlaceholder() {
+  if (formData.value.type === 1) {
+    return '请输入支付宝账号'
+  } else if (formData.value.type === 2) {
+    return '请输入微信 openid'
+  } else if (formData.value.type === 3) {
+    return '请输入钱包编号'
+  }
+  return '请输入收款人账号'
+}
+
+defineExpose({ open, close })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="800px">
+  <Dialog :title="title" v-model="dialogVisible" width="800px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -40,91 +127,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import type { PayDemoWithdrawCreateReqVO } from '@/api/pay/demo/withdraw'
-import { createDemoWithdraw } from '@/api/pay/demo/withdraw'
-import { yuanToFen } from '@/utils'
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<PayDemoWithdrawCreateReqVO>({
-  subject: '',
-  price: 0,
-  type: 1,
-  userName: '',
-  userAccount: ''
-})
-const formRules = reactive({
-  subject: [{ required: true, message: '提现标题不能为空', trigger: 'blur' }],
-  price: [{ required: true, message: '提现金额不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '提现类型不能为空', trigger: 'change' }],
-  userAccount: [{ required: true, message: '收款人账号不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (type: string) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-}
-/** 关闭弹窗 */
-const close = async () => {
-  dialogVisible.value = false
-  resetForm()
-}
-defineExpose({ open, close }) // 提供 open， close 方法，用于打开, 关闭弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = { ...formData.value }
-    data.price = yuanToFen(data.price)
-    if (formType.value === 'create') {
-      await createDemoWithdraw(data)
-      message.success(t('common.createSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    subject: '',
-    price: 0,
-    type: 1,
-    userName: '',
-    userAccount: ''
-  }
-  formRef.value?.resetFields()
-}
-
-/** 根据提现类型获取账号输入框的占位符文本 */
-const getAccountPlaceholder = () => {
-  if (formData.value.type === 1) {
-    return '请输入支付宝账号'
-  } else if (formData.value.type === 2) {
-    return '请输入微信 openid'
-  } else if (formData.value.type === 3) {
-    return '请输入钱包编号'
-  }
-  return '请输入收款人账号'
-}
-</script>
