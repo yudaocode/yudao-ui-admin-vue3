@@ -1,5 +1,41 @@
+<script lang="ts" setup>
+import type { MailAccountSimpleRespVO } from '@/api/system/mail/account'
+import type { MailLogRespVO } from '@/api/system/mail/log'
+
+import { getSimpleMailAccountList } from '@/api/system/mail/account'
+import { getMailLog } from '@/api/system/mail/log'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'SystemMailLogDetail' })
+
+const dialogVisible = ref(false)
+const detailLoading = ref(false)
+const detailData = ref({} as MailLogRespVO)
+const accountList = ref<MailAccountSimpleRespVO[]>([])
+
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  detailLoading.value = true
+  try {
+    detailData.value = {} as MailLogRespVO
+    detailData.value = await getMailLog(id)
+    // 加载邮箱账号选项
+    accountList.value = await getSimpleMailAccountList()
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="详情" width="800">
+  <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="邮件日志详情" width="800">
     <el-descriptions v-loading="detailLoading" :column="1" border>
       <el-descriptions-item label="日志主键" min-width="120">
         {{ detailData.id }}
@@ -15,7 +51,7 @@
       </el-descriptions-item>
       <el-descriptions-item label="接收用户">
         <span v-if="detailData.userType && detailData.userId">
-          <dict-tag :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
+          <DictTag :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
           ({{ detailData.userId }})
         </span>
         <span v-else>无</span>
@@ -55,7 +91,7 @@
         {{ formatDate(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="发送状态">
-        <dict-tag :type="DICT_TYPE.SYSTEM_MAIL_SEND_STATUS" :value="detailData.sendStatus" />
+        <DictTag :type="DICT_TYPE.SYSTEM_MAIL_SEND_STATUS" :value="detailData.sendStatus" />
       </el-descriptions-item>
       <el-descriptions-item label="发送时间">
         {{ formatDate(detailData.sendTime) }}
@@ -69,33 +105,3 @@
     </el-descriptions>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import type { MailLogRespVO } from '@/api/system/mail/log'
-import { getMailLog } from '@/api/system/mail/log'
-import type { MailAccountSimpleRespVO } from '@/api/system/mail/account'
-import { getSimpleMailAccountList } from '@/api/system/mail/account'
-
-defineOptions({ name: 'SystemMailLogDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref({} as MailLogRespVO) // 详情数据
-const accountList = ref<MailAccountSimpleRespVO[]>([]) // 邮箱账号列表
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  dialogVisible.value = true
-  // 设置数据
-  detailLoading.value = true
-  try {
-    detailData.value = {} as MailLogRespVO
-    detailData.value = await getMailLog(id)
-    accountList.value = await getSimpleMailAccountList()
-  } finally {
-    detailLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>

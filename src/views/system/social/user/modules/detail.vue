@@ -1,8 +1,31 @@
+<script lang="ts" setup>
+import type { SocialUserRespVO } from '@/api/system/social/user'
+
+import { getSocialUser } from '@/api/system/social/user'
+import { DICT_TYPE } from '@/utils/dict'
+
+const dialogVisible = ref(false)
+const detailData = ref({} as SocialUserRespVO)
+
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  try {
+    detailData.value = await getSocialUser(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="详情" width="800">
     <el-descriptions :column="1" border>
       <el-descriptions-item label="社交平台" min-width="160">
-        <dict-tag :type="DICT_TYPE.SYSTEM_SOCIAL_TYPE" :value="detailData.type" />
+        <DictTag :type="DICT_TYPE.SYSTEM_SOCIAL_TYPE" :value="detailData.type" />
       </el-descriptions-item>
       <el-descriptions-item label="用户昵称" min-width="120">
         {{ detailData.nickname }}
@@ -38,24 +61,3 @@
     </el-descriptions>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import type { SocialUserRespVO } from '@/api/system/social/user'
-import { getSocialUser } from '@/api/system/social/user'
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref({} as SocialUserRespVO) // 详情数据
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  dialogVisible.value = true
-  // 设置数据
-  try {
-    detailData.value = await getSocialUser(id)
-  } finally {
-    detailLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>

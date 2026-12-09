@@ -1,6 +1,105 @@
-<template>
-  <doc-alert title="邮件配置" url="https://doc.iocoder.cn/mail" />
+<!-- 邮箱账号列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { MailAccountPageReqVO, MailAccountRespVO } from '@/api/system/mail/account'
+
+import {
+  deleteMailAccount,
+  deleteMailAccountList,
+  getMailAccountPage
+} from '@/api/system/mail/account'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+import MailAccountForm from './modules/form.vue'
+
+defineOptions({ name: 'SystemMailAccount' })
+
+const { t } = useI18n()
+const message = useMessage()
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<MailAccountRespVO[]>([])
+const queryFormRef = ref<FormInstance>()
+const queryParams = reactive<MailAccountPageReqVO & { createTime?: string[] }>({
+  pageNo: 1,
+  pageSize: 10,
+  mail: '',
+  username: '',
+  createTime: []
+})
+const checkedIds = ref<number[]>([])
+const formRef = ref<InstanceType<typeof MailAccountForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMailAccountPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑邮箱账号 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
+/** 删除邮箱账号 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteMailAccount(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 记录勾选的邮箱账号编号 */
+function handleRowCheckboxChange(rows: MailAccountRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id)
+}
+
+/** 批量删除邮箱账号 */
+async function handleDeleteBatch() {
+  try {
+    await message.delConfirm()
+    // 发起批量删除
+    await deleteMailAccountList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleQuery)
+</script>
+
+<template>
+  <DocAlert title="邮件配置" url="https://doc.iocoder.cn/mail" />
+
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       class="-mb-15px"
@@ -40,11 +139,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['system:mail-account:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -73,12 +172,12 @@
       <el-table-column label="SMTP 服务器端口" align="center" prop="port" />
       <el-table-column label="是否开启 SSL" align="center" prop="sslEnable">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.sslEnable" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.sslEnable" />
         </template>
       </el-table-column>
       <el-table-column label="是否开启 STARTTLS" align="center" prop="starttlsEnable">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.starttlsEnable" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.starttlsEnable" />
         </template>
       </el-table-column>
       <el-table-column
@@ -93,7 +192,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['system:mail-account:update']"
           >
             编辑
@@ -114,105 +213,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <MailAccountForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <MailAccountForm ref="formRef" @success="handleRefresh" />
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { MailAccountPageReqVO, MailAccountRespVO } from '@/api/system/mail/account'
-import {
-  deleteMailAccount,
-  deleteMailAccountList,
-  getMailAccountPage
-} from '@/api/system/mail/account'
-import MailAccountForm from './modules/form.vue'
-
-defineOptions({ name: 'SystemMailAccount' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<MailAccountRespVO[]>([]) // 列表的数据
-const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive<MailAccountPageReqVO & { createTime?: string[] }>({
-  pageNo: 1,
-  pageSize: 10,
-  mail: '',
-  username: '',
-  createTime: []
-})
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getMailAccountPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteMailAccount(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除按钮操作 */
-const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: MailAccountRespVO[]) => {
-  checkedIds.value = rows.map((row) => row.id!)
-}
-
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起批量删除
-    await deleteMailAccountList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

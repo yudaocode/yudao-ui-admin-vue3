@@ -4,9 +4,9 @@ import request from '@/config/axios'
 export interface OperateLogPageReqVO extends PageParam {
   userId?: number // 用户编号
   bizId?: number // 操作模块业务编号
-  type?: string // 操作模块，模拟匹配
-  subType?: string // 操作名，模拟匹配
-  action?: string // 操作明细，模拟匹配
+  type?: string // 操作模块，模糊匹配
+  subType?: string // 操作名，模糊匹配
+  action?: string // 操作明细，模糊匹配
   createTime?: string[] // 开始时间
 }
 
@@ -37,7 +37,7 @@ export const getOperateLogPage = async (params: OperateLogPageReqVO) => {
   })
 }
 
-/** 导出操作日志 */
+/** 导出操作日志 Excel */
 export const exportOperateLog = async (params: OperateLogPageReqVO) => {
   return await request.download<Blob>({ url: '/system/operate-log/export-excel', params })
 }

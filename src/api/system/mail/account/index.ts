@@ -47,7 +47,7 @@ export const getMailAccountPage = async (params: MailAccountPageReqVO) => {
   })
 }
 
-/** 查询邮箱账号详情 */
+/** 查询邮箱账号 */
 export const getMailAccount = async (id: number) => {
   return await request.get<MailAccountRespVO>({ url: '/system/mail-account/get?id=' + id })
 }
@@ -57,7 +57,7 @@ export const createMailAccount = async (data: MailAccountSaveReqVO) => {
   return await request.post<number>({ url: '/system/mail-account/create', data })
 }
 
-/** 修改邮箱账号 */
+/** 更新邮箱账号 */
 export const updateMailAccount = async (data: MailAccountSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/mail-account/update', data })
 }

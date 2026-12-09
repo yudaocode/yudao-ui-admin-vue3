@@ -1,8 +1,95 @@
-<template>
-  <doc-alert title="系统日志" url="https://doc.iocoder.cn/system-log/" />
+<!-- 操作日志列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { OperateLogPageReqVO, OperateLogRespVO } from '@/api/system/operatelog'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { exportOperateLog, getOperateLogPage } from '@/api/system/operatelog'
+import { getSimpleUserList } from '@/api/system/user'
+import download from '@/utils/download'
+import { dateFormatter } from '@/utils/formatTime'
+
+import OperateLogDetail from './modules/detail.vue'
+
+defineOptions({ name: 'SystemOperateLog' })
+
+const message = useMessage()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<OperateLogRespVO[]>([])
+const queryParams = reactive<OperateLogPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined,
+  type: undefined,
+  subType: undefined,
+  action: undefined,
+  createTime: [],
+  bizId: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const userList = ref<UserSimpleRespVO[]>([]) // 操作人选项
+const detailRef = ref<InstanceType<typeof OperateLogDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getOperateLogPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 查看操作日志详情 */
+function handleDetail(row: OperateLogRespVO) {
+  detailRef.value?.open(row)
+}
+
+/** 导出操作日志 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportOperateLog(queryParams)
+    download.excel(data, '操作日志.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleQuery()
+  // 加载操作人选项
+  userList.value = await getSimpleUserList()
+})
+</script>
+
+<template>
+  <DocAlert title="系统日志" url="https://doc.iocoder.cn/system-log/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -75,7 +162,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="success"
           plain
@@ -111,7 +198,7 @@
           <el-button
             link
             type="primary"
-            @click="openDetail(scope.row)"
+            @click="handleDetail(scope.row)"
             v-hasPermi="['system:operate-log:query']"
           >
             详情
@@ -124,91 +211,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：详情 -->
+  <!-- 详情弹窗 -->
   <OperateLogDetail ref="detailRef" />
 </template>
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import download from '@/utils/download'
-import type { OperateLogPageReqVO, OperateLogRespVO } from '@/api/system/operatelog'
-import { exportOperateLog, getOperateLogPage } from '@/api/system/operatelog'
-import OperateLogDetail from './modules/detail.vue'
-import * as UserApi from '@/api/system/user'
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-
-defineOptions({ name: 'SystemOperateLog' })
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<OperateLogRespVO[]>([]) // 列表的数据
-const queryParams = reactive<OperateLogPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  userId: undefined,
-  type: undefined,
-  subType: undefined,
-  action: undefined,
-  createTime: [],
-  bizId: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getOperateLogPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 详情操作 */
-const detailRef = ref()
-const openDetail = (data: OperateLogRespVO) => {
-  detailRef.value.open(data)
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await exportOperateLog(queryParams)
-    download.excel(data, '操作日志.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 获得用户列表
-  userList.value = await UserApi.getSimpleUserList()
-})
-</script>

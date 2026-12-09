@@ -43,7 +43,7 @@ export const getSmsLogPage = async (params: SmsLogPageReqVO) => {
   return await request.get<PageResult<SmsLogRespVO[]>>({ url: '/system/sms-log/page', params })
 }
 
-/** 导出短信日志 */
+/** 导出短信日志 Excel */
 export const exportSmsLog = async (params: SmsLogPageReqVO) => {
   return await request.download<Blob>({ url: '/system/sms-log/export-excel', params })
 }

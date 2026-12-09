@@ -1,8 +1,141 @@
-<template>
-  <doc-alert title="短信配置" url="https://doc.iocoder.cn/sms/" />
+<!-- 短信模板列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { SmsChannelSimpleRespVO } from '@/api/system/sms/smsChannel'
+import type { SmsTemplatePageReqVO, SmsTemplateRespVO } from '@/api/system/sms/smsTemplate'
+
+import { getSimpleSmsChannelList } from '@/api/system/sms/smsChannel'
+import {
+  deleteSmsTemplate,
+  deleteSmsTemplateList,
+  exportSmsTemplate,
+  getSmsTemplatePage
+} from '@/api/system/sms/smsTemplate'
+import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateFormatter } from '@/utils/formatTime'
+
+import SmsTemplateForm from './modules/form.vue'
+import SmsTemplateSendForm from './modules/send-form.vue'
+
+defineOptions({ name: 'SystemSmsTemplate' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<SmsTemplateRespVO[]>([])
+const queryFormRef = ref<FormInstance>()
+const queryParams = reactive<SmsTemplatePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  type: undefined,
+  status: undefined,
+  code: '',
+  content: '',
+  apiTemplateId: '',
+  channelId: undefined,
+  createTime: []
+})
+const exportLoading = ref(false)
+const checkedIds = ref<number[]>([])
+const channelList = ref<SmsChannelSimpleRespVO[]>([]) // 短信渠道选项
+const formRef = ref<InstanceType<typeof SmsTemplateForm>>()
+const sendFormRef = ref<InstanceType<typeof SmsTemplateSendForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSmsTemplatePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑短信模板 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
+/** 删除短信模板 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteSmsTemplate(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 记录勾选的短信模板编号 */
+function handleRowCheckboxChange(rows: SmsTemplateRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id)
+}
+
+/** 批量删除短信模板 */
+async function handleDeleteBatch() {
+  try {
+    await message.delConfirm()
+    // 发起批量删除
+    await deleteSmsTemplateList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出短信模板 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportSmsTemplate(queryParams)
+    download.excel(data, '短信模板.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 测试发送短信 */
+function handleSend(id: number) {
+  sendFormRef.value?.open(id)
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleQuery()
+  // 加载短信渠道选项
+  channelList.value = await getSimpleSmsChannelList()
+})
+</script>
+
+<template>
+  <DocAlert title="短信配置" url="https://doc.iocoder.cn/sms/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -89,11 +222,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['system:sms-template:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" />新增
@@ -147,12 +280,12 @@
       />
       <el-table-column label="短信类型" align="center" prop="type">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="80">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
@@ -168,7 +301,7 @@
           <div>
             {{ channelList.find((channel) => channel.id === scope.row.channelId)?.signature }}
           </div>
-          <dict-tag :type="DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE" :value="scope.row.channelCode" />
+          <DictTag :type="DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE" :value="scope.row.channelCode" />
         </template>
       </el-table-column>
       <el-table-column
@@ -183,7 +316,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['system:sms-template:update']"
           >
             修改
@@ -191,7 +324,7 @@
           <el-button
             link
             type="primary"
-            @click="openSendForm(scope.row.id)"
+            @click="handleSend(scope.row.id)"
             v-hasPermi="['system:sms-template:send-sms']"
           >
             测试
@@ -212,141 +345,12 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <SmsTemplateForm ref="formRef" @success="getList" />
-  <!-- 表单弹窗：测试发送 -->
+  <!-- 表单弹窗 -->
+  <SmsTemplateForm ref="formRef" @success="handleRefresh" />
+  <!-- 测试发送弹窗 -->
   <SmsTemplateSendForm ref="sendFormRef" />
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions, getDictLabel } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { SmsTemplatePageReqVO, SmsTemplateRespVO } from '@/api/system/sms/smsTemplate'
-import {
-  deleteSmsTemplate,
-  deleteSmsTemplateList,
-  exportSmsTemplate,
-  getSmsTemplatePage
-} from '@/api/system/sms/smsTemplate'
-import type { SmsChannelSimpleRespVO } from '@/api/system/sms/smsChannel'
-import { getSimpleSmsChannelList } from '@/api/system/sms/smsChannel'
-import download from '@/utils/download'
-import SmsTemplateForm from './modules/form.vue'
-import SmsTemplateSendForm from './modules/send-form.vue'
-
-defineOptions({ name: 'SystemSmsTemplate' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<SmsTemplateRespVO[]>([]) // 列表的数据
-const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive<SmsTemplatePageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  type: undefined,
-  status: undefined,
-  code: '',
-  content: '',
-  apiTemplateId: '',
-  channelId: undefined,
-  createTime: []
-})
-const exportLoading = ref(false) // 导出的加载中
-const channelList = ref<SmsChannelSimpleRespVO[]>([]) // 短信渠道列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getSmsTemplatePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 发送短信按钮 */
-const sendFormRef = ref()
-const openSendForm = (id: number) => {
-  sendFormRef.value.open(id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteSmsTemplate(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除按钮操作 */
-const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: SmsTemplateRespVO[]) => {
-  checkedIds.value = rows.map((row) => row.id!)
-}
-
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起批量删除
-    await deleteSmsTemplateList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await exportSmsTemplate(queryParams)
-    download.excel(data, '短信模板.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 加载渠道列表
-  channelList.value = await getSimpleSmsChannelList()
-})
-</script>

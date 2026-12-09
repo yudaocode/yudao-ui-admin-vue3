@@ -1,5 +1,100 @@
+<!-- 邮箱账号新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MailAccountSaveReqVO } from '@/api/system/mail/account'
+
+import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/system/mail/account'
+import { DICT_TYPE, getBoolDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'SystemMailAccountForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}邮箱账号`)
+const formLoading = ref(false)
+const defaultData: Partial<MailAccountSaveReqVO> = {
+  mail: '',
+  username: '',
+  password: '',
+  host: '',
+  port: 465,
+  sslEnable: true,
+  starttlsEnable: false,
+  timeout: 0
+}
+const formData = ref<Partial<MailAccountSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<MailAccountSaveReqVO>>({
+  mail: [
+    { required: true, message: '邮箱不能为空', trigger: 'blur' },
+    { type: 'email', message: '请输入正确的邮箱格式', trigger: ['blur', 'change'] }
+  ],
+  username: [{ required: true, message: '用户名不能为空', trigger: 'blur' }],
+  password: [{ required: true, message: '密码不能为空', trigger: 'blur' }],
+  host: [{ required: true, message: 'SMTP 服务器域名不能为空', trigger: 'blur' }],
+  port: [{ required: true, message: 'SMTP 服务器端口不能为空', trigger: 'blur' }],
+  sslEnable: [{ required: true, message: '是否开启 SSL 不能为空', trigger: 'blur' }],
+  starttlsEnable: [{ required: true, message: '是否开启 STARTTLS 不能为空', trigger: 'blur' }],
+  timeout: [{ required: true, message: 'SMTP 读取超时不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+async function open(id?: number) {
+  resetForm()
+  dialogVisible.value = true
+  if (!id) return
+  formData.value.id = id
+  formLoading.value = true
+  try {
+    formData.value = await getMailAccount(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as MailAccountSaveReqVO
+    if (data.id) {
+      await updateMailAccount(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createMailAccount(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.clearValidate()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle">
+  <Dialog v-model="dialogVisible" :title="title">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -65,103 +160,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getBoolDictOptions } from '@/utils/dict'
-import type { MailAccountSaveReqVO } from '@/api/system/mail/account'
-import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/system/mail/account'
-
-defineOptions({ name: 'SystemMailAccountForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<MailAccountSaveReqVO>({
-  id: undefined,
-  mail: '',
-  username: '',
-  password: '',
-  host: '',
-  port: 465,
-  sslEnable: true,
-  starttlsEnable: false,
-  timeout: 0
-})
-const formRules = reactive({
-  mail: [
-    { required: true, message: '邮箱不能为空', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱格式', trigger: ['blur', 'change'] }
-  ],
-  username: [{ required: true, message: '用户名不能为空', trigger: 'blur' }],
-  password: [{ required: true, message: '密码不能为空', trigger: 'blur' }],
-  host: [{ required: true, message: 'SMTP 服务器域名不能为空', trigger: 'blur' }],
-  port: [{ required: true, message: 'SMTP 服务器端口不能为空', trigger: 'blur' }],
-  sslEnable: [{ required: true, message: '是否开启 SSL 不能为空', trigger: 'blur' }],
-  starttlsEnable: [{ required: true, message: '是否开启 STARTTLS 不能为空', trigger: 'blur' }],
-  timeout: [{ required: true, message: 'SMTP 读取超时不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getMailAccount(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value
-    if (formType.value === 'create') {
-      await createMailAccount(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateMailAccount(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    mail: '',
-    username: '',
-    password: '',
-    host: '',
-    port: 465,
-    sslEnable: true,
-    starttlsEnable: false,
-    timeout: 0
-  }
-  formRef.value?.resetFields()
-}
-</script>

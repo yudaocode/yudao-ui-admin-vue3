@@ -1,18 +1,7 @@
 <!-- 系统菜单树选择器：单选上级菜单，可选「主类目」根节点（id = 0）；placeholder / clearable / disabled 等透传给 el-tree-select -->
-<template>
-  <el-tree-select
-    v-model="selectValue"
-    :data="menuTree"
-    :default-expanded-keys="showRoot ? [0] : []"
-    :props="defaultProps"
-    check-strictly
-    node-key="id"
-  />
-</template>
-
 <script lang="ts" setup>
-import { defaultProps, handleTree } from '@/utils/tree'
 import { getSimpleMenuList } from '@/api/system/menu'
+import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'MenuSelect' })
 
@@ -35,16 +24,17 @@ const selectValue = computed({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val)
 })
-
-/** 获取菜单树 */
-const menuList = ref<Tree[]>() // 菜单树（不含「主类目」根节点），请求成功前为空
+/** 菜单树（不含「主类目」根节点），请求成功前为空 */
+const menuList = ref<Tree[]>()
 const menuTree = computed<Tree[]>(() => {
   if (!menuList.value) {
     return []
   }
   return props.showRoot ? [{ id: 0, name: '主类目', children: menuList.value }] : menuList.value
 })
-const getTree = async () => {
+
+/** 加载菜单树 */
+async function loadMenuTree() {
   try {
     menuList.value = handleTree(await getSimpleMenuList())
   } catch {
@@ -52,7 +42,17 @@ const getTree = async () => {
   }
 }
 
-onMounted(() => {
-  getTree()
-})
+/** 初始化 */
+onMounted(loadMenuTree)
 </script>
+
+<template>
+  <el-tree-select
+    v-model="selectValue"
+    :data="menuTree"
+    :default-expanded-keys="showRoot ? [0] : []"
+    :props="defaultProps"
+    check-strictly
+    node-key="id"
+  />
+</template>

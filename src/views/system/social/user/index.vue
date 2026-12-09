@@ -1,8 +1,77 @@
-<template>
-  <doc-alert title="三方登录" url="https://doc.iocoder.cn/social-user/" />
+<!-- 社交用户列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { SocialUserPageReqVO, SocialUserRespVO } from '@/api/system/social/user'
+
+import { getSocialUserPage } from '@/api/system/social/user'
+import { createImageViewer } from '@/components/ImageViewer'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+import SocialUserDetail from './modules/detail.vue'
+
+defineOptions({ name: 'SocialUser' })
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<SocialUserRespVO[]>([])
+const queryParams = reactive<SocialUserPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  type: undefined,
+  openid: undefined,
+  nickname: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const detailRef = ref<InstanceType<typeof SocialUserDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSocialUserPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 查看社交用户详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 预览用户头像 */
+function handleImagePreview(imgUrl: string) {
+  createImageViewer({
+    urlList: [imgUrl]
+  })
+}
+
+/** 初始化 */
+onMounted(handleQuery)
+</script>
+
+<template>
+  <DocAlert title="三方登录" url="https://doc.iocoder.cn/social-user/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -59,7 +128,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -72,14 +141,18 @@
     <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
       <el-table-column align="center" label="社交平台" prop="type">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.SYSTEM_SOCIAL_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.SYSTEM_SOCIAL_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="社交 openid" prop="openid" />
       <el-table-column align="center" label="用户昵称" prop="nickname" />
       <el-table-column align="center" label="用户头像" prop="avatar">
         <template #default="{ row }">
-          <el-image :src="row.avatar" class="h-30px w-30px" @click="imagePreview(row.avatar)" />
+          <el-image
+            :src="row.avatar"
+            class="h-30px w-30px"
+            @click="handleImagePreview(row.avatar)"
+          />
         </template>
       </el-table-column>
       <el-table-column
@@ -102,7 +175,7 @@
             v-hasPermi="['system:social-user:query']"
             link
             type="primary"
-            @click="openDetail(scope.row.id)"
+            @click="handleDetail(scope.row.id)"
           >
             详情
           </el-button>
@@ -114,75 +187,10 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：详情 -->
+  <!-- 详情弹窗 -->
   <SocialUserDetail ref="detailRef" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { SocialUserPageReqVO, SocialUserRespVO } from '@/api/system/social/user'
-import { getSocialUserPage } from '@/api/system/social/user'
-import SocialUserDetail from './modules/detail.vue'
-import { createImageViewer } from '@/components/ImageViewer'
-
-defineOptions({ name: 'SocialUser' })
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<SocialUserRespVO[]>([]) // 列表的数据
-const queryParams = reactive<SocialUserPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  type: undefined,
-  openid: undefined,
-  nickname: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getSocialUserPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-const imagePreview = (imgUrl: string) => {
-  createImageViewer({
-    urlList: [imgUrl]
-  })
-}
-
-/** 详情操作 */
-const detailRef = ref()
-const openDetail = (id: number) => {
-  detailRef.value.open(id)
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

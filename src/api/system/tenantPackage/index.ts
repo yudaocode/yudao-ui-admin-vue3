@@ -41,7 +41,7 @@ export const getTenantPackagePage = async (params: TenantPackagePageReqVO) => {
   })
 }
 
-/** 查询租户套餐详情 */
+/** 查询租户套餐 */
 export const getTenantPackage = async (id: number) => {
   return await request.get<TenantPackageRespVO>({ url: '/system/tenant-package/get?id=' + id })
 }
@@ -51,7 +51,7 @@ export const createTenantPackage = async (data: TenantPackageSaveReqVO) => {
   return await request.post<number>({ url: '/system/tenant-package/create', data })
 }
 
-/** 修改租户套餐 */
+/** 更新租户套餐 */
 export const updateTenantPackage = async (data: TenantPackageSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/tenant-package/update', data })
 }
@@ -69,7 +69,7 @@ export const deleteTenantPackageList = async (ids: number[]) => {
   })
 }
 
-/** 获取租户套餐精简信息列表 */
+/** 查询租户套餐精简列表 */
 export const getSimpleTenantPackageList = async () => {
   return await request.get<TenantPackageSimpleRespVO[]>({
     url: '/system/tenant-package/simple-list'

@@ -1,18 +1,3 @@
-<template>
-  <el-cascader
-    v-loading="loading"
-    :model-value="modelValue"
-    :options="areaTree"
-    :props="cascaderProps"
-    :disabled="disabled"
-    :clearable="clearable"
-    :filterable="filterable"
-    :placeholder="placeholder"
-    :show-all-levels="showAllLevels"
-    @update:model-value="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { CascaderNode, CascaderOption } from 'element-plus'
 
@@ -46,8 +31,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const areaTree = ref<Tree[]>([]) // 地区树
-const loading = ref(false) // 地区树的加载中
+const areaTree = ref<Tree[]>([])
+const loading = ref(false)
 
 /** 级联选择器配置 */
 const cascaderProps = computed(() => ({
@@ -63,12 +48,12 @@ const cascaderProps = computed(() => ({
 }))
 
 /** 选中变化 */
-const handleChange = (value: unknown) => {
+function handleChange(value: unknown) {
   emit('update:modelValue', typeof value === 'number' ? value : undefined)
 }
 
-/** 获得地区树 */
-const loadAreaTree = async () => {
+/** 加载地区树 */
+async function loadAreaTree() {
   loading.value = true
   try {
     areaTree.value = await getAreaTree()
@@ -78,7 +63,20 @@ const loadAreaTree = async () => {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadAreaTree()
-})
+onMounted(loadAreaTree)
 </script>
+
+<template>
+  <el-cascader
+    v-loading="loading"
+    :model-value="modelValue"
+    :options="areaTree"
+    :props="cascaderProps"
+    :disabled="disabled"
+    :clearable="clearable"
+    :filterable="filterable"
+    :placeholder="placeholder"
+    :show-all-levels="showAllLevels"
+    @update:model-value="handleChange"
+  />
+</template>

@@ -47,12 +47,12 @@ export const getSmsChannelPage = async (params: SmsChannelPageReqVO) => {
   })
 }
 
-/** 获得短信渠道精简列表 */
+/** 查询短信渠道精简列表 */
 export const getSimpleSmsChannelList = async () => {
   return await request.get<SmsChannelSimpleRespVO[]>({ url: '/system/sms-channel/simple-list' })
 }
 
-/** 查询短信渠道详情 */
+/** 查询短信渠道 */
 export const getSmsChannel = async (id: number) => {
   return await request.get<SmsChannelRespVO>({ url: '/system/sms-channel/get?id=' + id })
 }
@@ -62,7 +62,7 @@ export const createSmsChannel = async (data: SmsChannelSaveReqVO) => {
   return await request.post<number>({ url: '/system/sms-channel/create', data })
 }
 
-/** 修改短信渠道 */
+/** 更新短信渠道 */
 export const updateSmsChannel = async (data: SmsChannelSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/sms-channel/update', data })
 }

@@ -1,6 +1,105 @@
-<template>
-  <doc-alert title="短信配置" url="https://doc.iocoder.cn/sms/" />
+<!-- 短信渠道列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { SmsChannelPageReqVO, SmsChannelRespVO } from '@/api/system/sms/smsChannel'
+
+import {
+  deleteSmsChannel,
+  deleteSmsChannelList,
+  getSmsChannelPage
+} from '@/api/system/sms/smsChannel'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+import SmsChannelForm from './modules/form.vue'
+
+defineOptions({ name: 'SystemSmsChannel' })
+
+const { t } = useI18n()
+const message = useMessage()
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<SmsChannelRespVO[]>([])
+const queryFormRef = ref<FormInstance>()
+const queryParams = reactive<SmsChannelPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  signature: undefined,
+  status: undefined,
+  createTime: []
+})
+const checkedIds = ref<number[]>([])
+const formRef = ref<InstanceType<typeof SmsChannelForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSmsChannelPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑短信渠道 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
+/** 删除短信渠道 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteSmsChannel(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 记录勾选的短信渠道编号 */
+function handleRowCheckboxChange(rows: SmsChannelRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id)
+}
+
+/** 批量删除短信渠道 */
+async function handleDeleteBatch() {
+  try {
+    await message.delConfirm()
+    // 发起批量删除
+    await deleteSmsChannelList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleQuery)
+</script>
+
+<template>
+  <DocAlert title="短信配置" url="https://doc.iocoder.cn/sms/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       class="-mb-15px"
@@ -46,11 +145,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['system:sms-channel:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -76,12 +175,12 @@
       <el-table-column label="短信签名" align="center" prop="signature" />
       <el-table-column label="渠道编码" align="center" prop="code">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE" :value="scope.row.code" />
+          <DictTag :type="DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE" :value="scope.row.code" />
         </template>
       </el-table-column>
       <el-table-column label="启用状态" align="center" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
@@ -118,7 +217,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['system:sms-channel:update']"
           >
             编辑
@@ -139,105 +238,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <SmsChannelForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <SmsChannelForm ref="formRef" @success="handleRefresh" />
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { SmsChannelPageReqVO, SmsChannelRespVO } from '@/api/system/sms/smsChannel'
-import {
-  deleteSmsChannel,
-  deleteSmsChannelList,
-  getSmsChannelPage
-} from '@/api/system/sms/smsChannel'
-import SmsChannelForm from './modules/form.vue'
-
-defineOptions({ name: 'SystemSmsChannel' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<SmsChannelRespVO[]>([]) // 列表的数据
-const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive<SmsChannelPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  signature: undefined,
-  status: undefined,
-  createTime: []
-})
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getSmsChannelPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteSmsChannel(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除按钮操作 */
-const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: SmsChannelRespVO[]) => {
-  checkedIds.value = rows.map((row) => row.id)
-}
-
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起批量删除
-    await deleteSmsChannelList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

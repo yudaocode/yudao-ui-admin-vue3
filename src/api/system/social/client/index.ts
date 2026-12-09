@@ -44,7 +44,7 @@ export const getSocialClientPage = async (params: SocialClientPageReqVO) => {
   })
 }
 
-/** 查询社交客户端详情 */
+/** 查询社交客户端 */
 export const getSocialClient = async (id: number) => {
   return await request.get<SocialClientRespVO>({ url: `/system/social-client/get?id=` + id })
 }
@@ -54,7 +54,7 @@ export const createSocialClient = async (data: SocialClientSaveReqVO) => {
   return await request.post<number>({ url: `/system/social-client/create`, data })
 }
 
-/** 修改社交客户端 */
+/** 更新社交客户端 */
 export const updateSocialClient = async (data: SocialClientSaveReqVO) => {
   return await request.put<boolean>({ url: `/system/social-client/update`, data })
 }

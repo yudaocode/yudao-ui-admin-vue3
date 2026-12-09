@@ -1,11 +1,32 @@
+<script lang="ts" setup>
+import type { LoginLogRespVO } from '@/api/system/loginLog'
+
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'SystemLoginLogDetail' })
+
+const dialogVisible = ref(false)
+const detailData = ref({} as LoginLogRespVO)
+
+/** 打开弹窗 */
+function open(data: LoginLogRespVO) {
+  dialogVisible.value = true
+  // 列表行已包含全部详情字段，直接展示
+  detailData.value = data
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" title="详情" width="800">
+  <Dialog v-model="dialogVisible" title="登录日志详情" width="800">
     <el-descriptions :column="1" border>
       <el-descriptions-item label="日志编号" min-width="120">
         {{ detailData.id }}
       </el-descriptions-item>
       <el-descriptions-item label="登录类型">
-        <dict-tag :type="DICT_TYPE.SYSTEM_LOGIN_TYPE" :value="detailData.logType" />
+        <DictTag :type="DICT_TYPE.SYSTEM_LOGIN_TYPE" :value="detailData.logType" />
       </el-descriptions-item>
       <el-descriptions-item label="用户名称">
         {{ detailData.username }}
@@ -17,7 +38,7 @@
         {{ detailData.userAgent }}
       </el-descriptions-item>
       <el-descriptions-item label="登陆结果">
-        <dict-tag :type="DICT_TYPE.SYSTEM_LOGIN_RESULT" :value="detailData.result" />
+        <DictTag :type="DICT_TYPE.SYSTEM_LOGIN_RESULT" :value="detailData.result" />
       </el-descriptions-item>
       <el-descriptions-item label="登录日期">
         {{ formatDate(detailData.createTime) }}
@@ -25,27 +46,3 @@
     </el-descriptions>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import type { LoginLogRespVO } from '@/api/system/loginLog'
-
-defineOptions({ name: 'SystemLoginLogDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref({} as LoginLogRespVO) // 详情数据
-
-/** 打开弹窗 */
-const open = async (data: LoginLogRespVO) => {
-  dialogVisible.value = true
-  // 设置数据
-  detailLoading.value = true
-  try {
-    detailData.value = data
-  } finally {
-    detailLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>

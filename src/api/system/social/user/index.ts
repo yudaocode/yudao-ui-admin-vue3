@@ -45,7 +45,7 @@ export const getSocialUserPage = async (params: SocialUserPageReqVO) => {
   })
 }
 
-/** 查询社交用户详情 */
+/** 查询社交用户 */
 export const getSocialUser = async (id: number) => {
   return await request.get<SocialUserRespVO>({ url: `/system/social-user/get?id=` + id })
 }
@@ -60,7 +60,7 @@ export const unbindSocialUser = async (data: SocialUserUnbindReqVO) => {
   return await request.delete<boolean>({ url: '/system/social-user/unbind', data })
 }
 
-/** 获得绑定社交用户列表 */
+/** 查询绑定社交用户列表 */
 export const getBindSocialUserList = async () => {
   return await request.get<
     Pick<SocialUserRespVO, 'avatar' | 'id' | 'nickname' | 'openid' | 'type'>[]

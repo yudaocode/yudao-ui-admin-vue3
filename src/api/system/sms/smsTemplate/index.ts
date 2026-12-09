@@ -67,7 +67,7 @@ export const getSmsTemplatePage = async (params: SmsTemplatePageReqVO) => {
   })
 }
 
-/** 查询短信模板详情 */
+/** 查询短信模板 */
 export const getSmsTemplate = async (id: number) => {
   return await request.get<SmsTemplateRespVO>({ url: '/system/sms-template/get?id=' + id })
 }
@@ -77,7 +77,7 @@ export const createSmsTemplate = async (data: SmsTemplateSaveReqVO) => {
   return await request.post<number>({ url: '/system/sms-template/create', data })
 }
 
-/** 修改短信模板 */
+/** 更新短信模板 */
 export const updateSmsTemplate = async (data: SmsTemplateSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/sms-template/update', data })
 }
@@ -95,7 +95,7 @@ export const deleteSmsTemplateList = async (ids: number[]) => {
   })
 }
 
-/** 导出短信模板 */
+/** 导出短信模板 Excel */
 export const exportSmsTemplate = async (params: SmsTemplatePageReqVO) => {
   return await request.download<Blob>({ url: '/system/sms-template/export-excel', params })
 }

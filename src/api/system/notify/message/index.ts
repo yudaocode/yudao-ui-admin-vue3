@@ -60,7 +60,7 @@ export const updateAllNotifyMessageRead = async () => {
   return await request.put<boolean>({ url: '/system/notify-message/update-all-read' })
 }
 
-/** 查询当前用户的最新站内信列表 */
+/** 查询当前用户的最新未读站内信列表 */
 export const getUnreadNotifyMessageList = async () => {
   return await request.get<NotifyMessageRespVO[]>({
     url: '/system/notify-message/get-unread-list'

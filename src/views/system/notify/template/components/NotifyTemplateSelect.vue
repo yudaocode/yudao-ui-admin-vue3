@@ -1,3 +1,51 @@
+<script setup lang="ts">
+import type { NotifyTemplateSimpleRespVO } from '@/api/system/notify/template'
+
+import { getSimpleNotifyTemplateList } from '@/api/system/notify/template'
+
+defineOptions({ name: 'NotifyTemplateSelect' })
+
+withDefaults(
+  defineProps<{
+    disabled?: boolean
+    modelValue?: string
+    placeholder?: string
+  }>(),
+  {
+    disabled: false,
+    modelValue: undefined,
+    placeholder: '请选择站内信模板'
+  }
+)
+
+const emit = defineEmits<{
+  'update:modelValue': [value?: string]
+  change: [value?: string]
+}>()
+
+const loading = ref(false)
+const templateList = ref<NotifyTemplateSimpleRespVO[]>([])
+
+/** 选中变化 */
+function handleChange(value?: string) {
+  emit('update:modelValue', value)
+  emit('change', value)
+}
+
+/** 加载站内信模板选项 */
+async function loadTemplateList() {
+  loading.value = true
+  try {
+    templateList.value = await getSimpleNotifyTemplateList()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(loadTemplateList)
+</script>
+
 <template>
   <el-select
     :model-value="modelValue"
@@ -17,52 +65,3 @@
     />
   </el-select>
 </template>
-
-<script setup lang="ts">
-import {
-  getSimpleNotifyTemplateList,
-  type NotifyTemplateSimpleRespVO
-} from '@/api/system/notify/template'
-
-/** 站内信模板下拉选择器 */
-defineOptions({ name: 'NotifyTemplateSelect' })
-
-withDefaults(
-  defineProps<{
-    disabled?: boolean
-    modelValue?: string
-    placeholder?: string
-  }>(),
-  {
-    disabled: false,
-    modelValue: undefined,
-    placeholder: '请选择站内信模板'
-  }
-)
-
-const emit = defineEmits<{
-  (e: 'update:modelValue', value?: string): void
-  (e: 'change', value?: string): void
-}>()
-
-const loading = ref(false)
-const templateList = ref<NotifyTemplateSimpleRespVO[]>([])
-
-const handleChange = (value?: string) => {
-  emit('update:modelValue', value)
-  emit('change', value)
-}
-
-const getTemplateList = async () => {
-  try {
-    loading.value = true
-    templateList.value = (await getSimpleNotifyTemplateList()) || []
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(() => {
-  getTemplateList()
-})
-</script>

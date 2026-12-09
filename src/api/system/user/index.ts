@@ -66,7 +66,7 @@ export interface UserUpdateStatusReqVO {
   status: number // 状态，见 CommonStatusEnum 枚举
 }
 
-/** 获取用户精简信息列表 */
+/** 查询用户精简信息列表 */
 export const getSimpleUserList = async () => {
   return await request.get<UserSimpleRespVO[]>({ url: '/system/user/simple-list' })
 }
@@ -97,7 +97,7 @@ export const getUserList = async (ids: number[]) => {
   })
 }
 
-/** 查询用户详情 */
+/** 查询用户 */
 export const getUser = async (id: number) => {
   return await request.get<UserRespVO>({ url: '/system/user/get?id=' + id })
 }
@@ -107,7 +107,7 @@ export const createUser = async (data: UserSaveReqVO) => {
   return await request.post<number>({ url: '/system/user/create', data })
 }
 
-/** 修改用户 */
+/** 更新用户 */
 export const updateUser = async (data: UserSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/user/update', data })
 }
@@ -125,7 +125,7 @@ export const deleteUserList = async (ids: number[]) => {
   })
 }
 
-/** 导出用户 */
+/** 导出用户 Excel */
 export const exportUser = async (params: UserPageReqVO) => {
   return await request.download<Blob>({ url: '/system/user/export-excel', params })
 }
@@ -135,13 +135,13 @@ export const importUserTemplate = async () => {
   return await request.download<Blob>({ url: '/system/user/get-import-template' })
 }
 
-/** 用户密码重置 */
+/** 重置用户密码 */
 export const resetUserPassword = async (id: number, password: string) => {
   const data: UserUpdatePasswordReqVO = { id, password }
   return await request.put<boolean>({ url: '/system/user/update-password', data })
 }
 
-/** 用户状态修改 */
+/** 更新用户状态 */
 export const updateUserStatus = async (id: number, status: number) => {
   const data: UserUpdateStatusReqVO = { id, status }
   return await request.put<boolean>({ url: '/system/user/update-status', data })

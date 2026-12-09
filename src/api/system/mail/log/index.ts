@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** 邮箱日志分页 Request VO */
+/** 邮件日志分页 Request VO */
 export interface MailLogPageReqVO extends PageParam {
   userId?: number // 用户编号
   userType?: number // 用户类型，参见 UserTypeEnum 枚举
@@ -39,7 +39,7 @@ export const getMailLogPage = async (params: MailLogPageReqVO) => {
   return await request.get<PageResult<MailLogRespVO[]>>({ url: '/system/mail-log/page', params })
 }
 
-/** 查询邮件日志详情 */
+/** 查询邮件日志 */
 export const getMailLog = async (id: number) => {
   return await request.get<MailLogRespVO>({ url: '/system/mail-log/get?id=' + id })
 }

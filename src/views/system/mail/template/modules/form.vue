@@ -1,5 +1,101 @@
+<!-- 邮件模板新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MailAccountSimpleRespVO } from '@/api/system/mail/account'
+import type { MailTemplateSaveReqVO } from '@/api/system/mail/template'
+
+import { getSimpleMailAccountList } from '@/api/system/mail/account'
+import { createMailTemplate, getMailTemplate, updateMailTemplate } from '@/api/system/mail/template'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'SystemMailTemplateForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}邮件模板`)
+const formLoading = ref(false)
+const defaultData: Partial<MailTemplateSaveReqVO> = {
+  name: '',
+  code: '',
+  accountId: undefined,
+  nickname: '',
+  title: '',
+  content: '',
+  status: CommonStatusEnum.ENABLE
+}
+const formData = ref<Partial<MailTemplateSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<MailTemplateSaveReqVO>>({
+  accountId: [{ required: true, message: '邮箱账号不能为空', trigger: 'change' }],
+  code: [{ required: true, message: '模板编码不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '模板名称不能为空', trigger: 'blur' }],
+  title: [{ required: true, message: '模板标题不能为空', trigger: 'blur' }],
+  content: [{ required: true, message: '模板内容不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const accountList = ref<MailAccountSimpleRespVO[]>([])
+
+/** 打开表单 */
+async function open(id?: number) {
+  resetForm()
+  dialogVisible.value = true
+  if (id) {
+    formData.value.id = id
+    formLoading.value = true
+    try {
+      formData.value = await getMailTemplate(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
+    } finally {
+      formLoading.value = false
+    }
+  }
+  // 加载邮箱账号选项
+  accountList.value = await getSimpleMailAccountList()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as MailTemplateSaveReqVO
+    if (data.id) {
+      await updateMailTemplate(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createMailTemplate(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.clearValidate()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" :width="800">
+  <Dialog v-model="dialogVisible" :title="title" :width="800">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -50,100 +146,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import type { MailTemplateSaveReqVO } from '@/api/system/mail/template'
-import { createMailTemplate, getMailTemplate, updateMailTemplate } from '@/api/system/mail/template'
-import type { MailAccountSimpleRespVO } from '@/api/system/mail/account'
-import { getSimpleMailAccountList } from '@/api/system/mail/account'
-import { CommonStatusEnum } from '@/utils/constants'
-
-defineOptions({ name: 'SystemMailTemplateForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<MailTemplateSaveReqVO>>({
-  id: undefined,
-  name: '',
-  code: '',
-  accountId: undefined,
-  nickname: '',
-  title: '',
-  content: '',
-  status: CommonStatusEnum.ENABLE
-})
-const formRules = reactive({
-  accountId: [{ required: true, message: '邮箱账号不能为空', trigger: 'change' }],
-  code: [{ required: true, message: '模板编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '模板名称不能为空', trigger: 'blur' }],
-  title: [{ required: true, message: '模板标题不能为空', trigger: 'blur' }],
-  content: [{ required: true, message: '模板内容不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const accountList = ref<MailAccountSimpleRespVO[]>([]) // 邮箱账号列表
-
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getMailTemplate(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 加载邮箱账号列表
-  accountList.value = await getSimpleMailAccountList()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  formLoading.value = true
-  try {
-    const data = formData.value as MailTemplateSaveReqVO // 已通过表单必填校验
-    if (formType.value === 'create') {
-      await createMailTemplate(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateMailTemplate(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    name: '',
-    code: '',
-    accountId: undefined,
-    nickname: '',
-    title: '',
-    content: '',
-    status: CommonStatusEnum.ENABLE
-  }
-  formRef.value?.resetFields()
-}
-</script>

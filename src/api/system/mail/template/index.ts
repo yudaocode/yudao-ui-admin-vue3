@@ -68,7 +68,7 @@ export const getMailTemplatePage = async (params: MailTemplatePageReqVO) => {
   })
 }
 
-/** 查询邮件模版详情 */
+/** 查询邮件模版 */
 export const getMailTemplate = async (id: number) => {
   return await request.get<MailTemplateRespVO>({ url: '/system/mail-template/get?id=' + id })
 }
@@ -78,7 +78,7 @@ export const createMailTemplate = async (data: MailTemplateSaveReqVO) => {
   return await request.post<number>({ url: '/system/mail-template/create', data })
 }
 
-/** 修改邮件模版 */
+/** 更新邮件模版 */
 export const updateMailTemplate = async (data: MailTemplateSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/mail-template/update', data })
 }

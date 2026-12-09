@@ -30,7 +30,7 @@ export const getNoticePage = async (params: NoticePageReqVO) => {
   return await request.get<PageResult<NoticeRespVO[]>>({ url: '/system/notice/page', params })
 }
 
-/** 查询通知公告详情 */
+/** 查询通知公告 */
 export const getNotice = async (id: number) => {
   return await request.get<NoticeRespVO>({ url: '/system/notice/get?id=' + id })
 }
@@ -40,7 +40,7 @@ export const createNotice = async (data: NoticeSaveReqVO) => {
   return await request.post<number>({ url: '/system/notice/create', data })
 }
 
-/** 修改通知公告 */
+/** 更新通知公告 */
 export const updateNotice = async (data: NoticeSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/notice/update', data })
 }

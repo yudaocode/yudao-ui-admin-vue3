@@ -37,12 +37,12 @@ export const getRolePage = async (params: RolePageReqVO) => {
   return await request.get<PageResult<RoleRespVO[]>>({ url: '/system/role/page', params })
 }
 
-/** 获取角色精简信息列表 */
+/** 查询角色精简列表 */
 export const getSimpleRoleList = async () => {
   return await request.get<RoleRespVO[]>({ url: '/system/role/simple-list' })
 }
 
-/** 查询角色详情 */
+/** 查询角色 */
 export const getRole = async (id: number) => {
   return await request.get<RoleRespVO>({ url: '/system/role/get?id=' + id })
 }
@@ -52,7 +52,7 @@ export const createRole = async (data: RoleSaveReqVO) => {
   return await request.post<number>({ url: '/system/role/create', data })
 }
 
-/** 修改角色 */
+/** 更新角色 */
 export const updateRole = async (data: RoleSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/role/update', data })
 }
@@ -70,7 +70,7 @@ export const deleteRoleList = async (ids: number[]) => {
   })
 }
 
-/** 导出角色 */
+/** 导出角色 Excel */
 export const exportRole = async (params: RolePageReqVO) => {
   return await request.download<Blob>({ url: '/system/role/export-excel', params })
 }

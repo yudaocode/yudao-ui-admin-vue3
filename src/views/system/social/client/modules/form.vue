@@ -1,5 +1,94 @@
+<!-- 社交客户端新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { SocialClientSaveReqVO } from '@/api/system/social/client'
+
+import { createSocialClient, getSocialClient, updateSocialClient } from '@/api/system/social/client'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}社交客户端`)
+const formLoading = ref(false)
+const defaultData: Partial<SocialClientSaveReqVO> = {
+  name: undefined,
+  socialType: undefined,
+  userType: undefined,
+  clientId: undefined,
+  clientSecret: undefined,
+  publicKey: undefined,
+  agentId: undefined,
+  status: 0
+}
+const formData = ref<Partial<SocialClientSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<SocialClientSaveReqVO>>({
+  name: [{ required: true, message: '应用名不能为空', trigger: 'blur' }],
+  socialType: [{ required: true, message: '社交平台不能为空', trigger: 'blur' }],
+  userType: [{ required: true, message: '用户类型不能为空', trigger: 'blur' }],
+  clientId: [{ required: true, message: '客户端编号不能为空', trigger: 'blur' }],
+  clientSecret: [{ required: true, message: '客户端密钥不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+async function open(id?: number) {
+  resetForm()
+  dialogVisible.value = true
+  if (!id) return
+  formData.value.id = id
+  formLoading.value = true
+  try {
+    formData.value = await getSocialClient(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as SocialClientSaveReqVO
+    if (data.id) {
+      await updateSocialClient(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createSocialClient(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.clearValidate()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle">
+  <Dialog v-model="dialogVisible" :title="title">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -65,96 +154,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import type { SocialClientSaveReqVO } from '@/api/system/social/client'
-import { createSocialClient, getSocialClient, updateSocialClient } from '@/api/system/social/client'
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<SocialClientSaveReqVO>>({
-  id: undefined,
-  name: undefined,
-  socialType: undefined,
-  userType: undefined,
-  clientId: undefined,
-  clientSecret: undefined,
-  publicKey: undefined,
-  agentId: undefined,
-  status: 0
-})
-const formRules = reactive({
-  name: [{ required: true, message: '应用名不能为空', trigger: 'blur' }],
-  socialType: [{ required: true, message: '社交平台不能为空', trigger: 'blur' }],
-  userType: [{ required: true, message: '用户类型不能为空', trigger: 'blur' }],
-  clientId: [{ required: true, message: '客户端编号不能为空', trigger: 'blur' }],
-  clientSecret: [{ required: true, message: '客户端密钥不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getSocialClient(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as SocialClientSaveReqVO // 已通过表单必填校验
-    if (formType.value === 'create') {
-      await createSocialClient(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateSocialClient(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    name: undefined,
-    socialType: undefined,
-    userType: undefined,
-    clientId: undefined,
-    clientSecret: undefined,
-    publicKey: undefined,
-    agentId: undefined,
-    status: 0
-  }
-  formRef.value?.resetFields()
-}
-</script>

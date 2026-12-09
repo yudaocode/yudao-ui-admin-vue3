@@ -1,17 +1,7 @@
-<!--
-  部门树选择组件（通用复用）
-
-  功能：搜索输入框 + 部门树，支持点击同一节点取消选中
-  Props:
-    filterPlaceholder — 搜索输入框占位文字（默认 '请输入部门名称'）
-  Events:
-    node-click(deptId: number | undefined) — 点击节点后触发，取消选中时传 undefined
-  Expose:
-    reset() — 清空选中状态
--->
 <script setup lang="ts">
-import { ElTree } from 'element-plus'
-import * as DeptApi from '@/api/system/dept'
+import type { TreeInstance } from 'element-plus'
+
+import { getSimpleDeptList } from '@/api/system/dept'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'DeptTreeSelect' })
@@ -26,33 +16,28 @@ withDefaults(
 )
 
 const emit = defineEmits<{
-  'node-click': [deptId: number | undefined]
+  'node-click': [deptId: number | undefined] // 点击节点；再次点击同一节点取消选中时为 undefined
 }>()
 
 const filterText = ref('') // 过滤关键字
-const deptList = ref<Tree[]>([]) // 部门树数据
-const treeRef = ref<InstanceType<typeof ElTree>>() // 树 Ref
-let currentNodeId: number | null = null // 当前选中的节点 ID
+const deptList = ref<Tree[]>([])
+const treeRef = ref<TreeInstance>()
+let currentNodeId: number | null = null // 当前选中的节点编号
 
 /** 加载部门树 */
-const loadTree = async () => {
-  const res = await DeptApi.getSimpleDeptList()
-  deptList.value = handleTree(res)
+async function loadTree() {
+  const data = await getSimpleDeptList()
+  deptList.value = handleTree(data)
 }
 
 /** 基于名字过滤 */
-const filterNode = (name: string, data: Tree) => {
+function filterNode(name: string, data: Tree) {
   if (!name) return true
   return data.name.includes(name)
 }
 
-/** 监听过滤关键字 */
-watch(filterText, (val) => {
-  treeRef.value?.filter(val)
-})
-
 /** 处理节点点击：支持点击同一节点取消选中 */
-const handleNodeClick = (row: { [key: string]: any }) => {
+function handleNodeClick(row: { [key: string]: any }) {
   if (currentNodeId === row.id) {
     // 再次点击同一节点 → 取消选中
     treeRef.value?.setCurrentKey(undefined)
@@ -66,22 +51,25 @@ const handleNodeClick = (row: { [key: string]: any }) => {
 }
 
 /** 清空选中状态 */
-const reset = () => {
+function reset() {
   currentNodeId = null
   filterText.value = ''
   treeRef.value?.setCurrentKey(undefined)
 }
 
-const setCurrent = (deptId: number) => {
+/** 设置当前选中的部门 */
+function setCurrent(deptId: number) {
   treeRef.value?.setCurrentKey(deptId)
 }
 
-defineExpose({ reset, setCurrent })
+watch(filterText, (val) => {
+  treeRef.value?.filter(val)
+})
 
 /** 初始化 */
-onMounted(async () => {
-  await loadTree()
-})
+onMounted(loadTree)
+
+defineExpose({ reset, setCurrent })
 </script>
 
 <template>

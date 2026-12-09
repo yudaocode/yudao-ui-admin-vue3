@@ -1,3 +1,28 @@
+<script lang="ts" setup>
+import type { SmsChannelSimpleRespVO } from '@/api/system/sms/smsChannel'
+import type { SmsLogRespVO } from '@/api/system/sms/smsLog'
+
+import { getSimpleSmsChannelList } from '@/api/system/sms/smsChannel'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'SystemSmsLogDetail' })
+
+const dialogVisible = ref(false)
+const detailData = ref<SmsLogRespVO>({} as SmsLogRespVO) // 直接使用列表行数据
+const channelList = ref<SmsChannelSimpleRespVO[]>([]) // 短信渠道选项
+
+/** 打开弹窗 */
+async function open(row: SmsLogRespVO) {
+  dialogVisible.value = true
+  detailData.value = row
+  // 加载短信渠道选项
+  channelList.value = await getSimpleSmsChannelList()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="详情" width="800">
     <el-descriptions :column="1" border>
@@ -6,11 +31,11 @@
       </el-descriptions-item>
       <el-descriptions-item label="短信渠道">
         {{ channelList.find((channel) => channel.id === detailData.channelId)?.signature }}
-        <dict-tag :type="DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE" :value="detailData.channelCode" />
+        <DictTag :type="DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE" :value="detailData.channelCode" />
       </el-descriptions-item>
       <el-descriptions-item label="短信模板">
         {{ detailData.templateId }} | {{ detailData.templateCode }}
-        <dict-tag :type="DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE" :value="detailData.templateType!" />
+        <DictTag :type="DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE" :value="detailData.templateType!" />
       </el-descriptions-item>
       <el-descriptions-item label="API 的模板编号">
         {{ detailData.apiTemplateId }}
@@ -18,7 +43,7 @@
       <el-descriptions-item label="用户信息">
         {{ detailData.mobile }}
         <span v-if="detailData.userType && detailData.userId">
-          <dict-tag :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
+          <DictTag :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
           ({{ detailData.userId }})
         </span>
       </el-descriptions-item>
@@ -32,7 +57,7 @@
         {{ formatDate(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="发送状态">
-        <dict-tag :type="DICT_TYPE.SYSTEM_SMS_SEND_STATUS" :value="detailData.sendStatus!" />
+        <DictTag :type="DICT_TYPE.SYSTEM_SMS_SEND_STATUS" :value="detailData.sendStatus!" />
       </el-descriptions-item>
       <el-descriptions-item label="发送时间">
         {{ formatDate(detailData.sendTime) }}
@@ -47,7 +72,7 @@
         {{ detailData.apiRequestId }}
       </el-descriptions-item>
       <el-descriptions-item label="API 接收状态">
-        <dict-tag :type="DICT_TYPE.SYSTEM_SMS_RECEIVE_STATUS" :value="detailData.receiveStatus!" />
+        <DictTag :type="DICT_TYPE.SYSTEM_SMS_RECEIVE_STATUS" :value="detailData.receiveStatus!" />
         {{ formatDate(detailData.receiveTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="API 接收结果">
@@ -56,32 +81,3 @@
     </el-descriptions>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import type { SmsLogRespVO } from '@/api/system/sms/smsLog'
-import type { SmsChannelSimpleRespVO } from '@/api/system/sms/smsChannel'
-import { getSimpleSmsChannelList } from '@/api/system/sms/smsChannel'
-
-defineOptions({ name: 'SystemSmsLogDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref<SmsLogRespVO>({} as SmsLogRespVO) // 详情数据
-const channelList = ref<SmsChannelSimpleRespVO[]>([]) // 短信渠道列表
-
-/** 打开弹窗 */
-const open = async (data: SmsLogRespVO) => {
-  dialogVisible.value = true
-  // 设置数据
-  detailLoading.value = true
-  try {
-    detailData.value = data
-  } finally {
-    detailLoading.value = false
-  }
-  // 加载渠道列表
-  channelList.value = await getSimpleSmsChannelList()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>

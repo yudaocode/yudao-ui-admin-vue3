@@ -1,3 +1,22 @@
+<script lang="ts" setup>
+import type { OperateLogRespVO } from '@/api/system/operatelog'
+
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'SystemOperateLogDetail' })
+
+const dialogVisible = ref(false)
+const detailData = ref({} as OperateLogRespVO) // 直接使用列表行数据
+
+/** 打开弹窗 */
+function open(row: OperateLogRespVO) {
+  dialogVisible.value = true
+  detailData.value = row
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="详情" width="800">
     <el-descriptions :column="1" border>
@@ -43,26 +62,3 @@
     </el-descriptions>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { formatDate } from '@/utils/formatTime'
-import type { OperateLogRespVO } from '@/api/system/operatelog'
-
-defineOptions({ name: 'SystemOperateLogDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref({} as OperateLogRespVO) // 详情数据
-
-/** 打开弹窗 */
-const open = async (data: OperateLogRespVO) => {
-  dialogVisible.value = true
-  // 设置数据
-  detailLoading.value = true
-  try {
-    detailData.value = data
-  } finally {
-    detailLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>

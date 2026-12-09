@@ -1,3 +1,57 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import { getAreaByIp } from '@/api/system/area'
+
+defineOptions({ name: 'SystemAreaForm' })
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref({
+  ip: '',
+  result: undefined as string | undefined
+})
+const formRules = reactive<FormRules>({
+  ip: [{ required: true, message: 'IP 地址不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开弹窗 */
+function open() {
+  dialogVisible.value = true
+  resetForm()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    formData.value.result = await getAreaByIp(formData.value.ip.trim())
+    message.success('查询成功')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    ip: '',
+    result: undefined
+  }
+  formRef.value?.clearValidate()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="IP 查询">
     <el-form
@@ -20,53 +74,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { getAreaByIp } from '@/api/system/area'
-
-defineOptions({ name: 'SystemAreaForm' })
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：提交的按钮禁用
-const formData = ref({
-  ip: '',
-  result: undefined as string | undefined
-})
-const formRules = reactive({
-  ip: [{ required: true, message: 'IP 地址不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async () => {
-  dialogVisible.value = true
-  resetForm()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    formData.value.result = await getAreaByIp(formData.value.ip!.trim())
-    message.success('查询成功')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    ip: '',
-    result: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

@@ -53,17 +53,17 @@ export interface MenuSimpleRespVO {
   children?: MenuSimpleRespVO[] // 子菜单，前端构树使用
 }
 
-/** 获取菜单精简信息列表 */
+/** 查询菜单精简列表 */
 export const getSimpleMenuList = async () => {
   return await request.get<MenuSimpleRespVO[]>({ url: '/system/menu/simple-list' })
 }
 
-/** 获取菜单列表 */
+/** 查询菜单列表 */
 export const getMenuList = async (params?: MenuListReqVO) => {
   return await request.get<MenuRespVO[]>({ url: '/system/menu/list', params })
 }
 
-/** 获取菜单详情 */
+/** 查询菜单 */
 export const getMenu = async (id: number) => {
   return await request.get<MenuRespVO>({ url: '/system/menu/get?id=' + id })
 }
@@ -73,7 +73,7 @@ export const createMenu = async (data: MenuSaveVO) => {
   return await request.post<number>({ url: '/system/menu/create', data })
 }
 
-/** 修改菜单 */
+/** 更新菜单 */
 export const updateMenu = async (data: MenuSaveVO) => {
   return await request.put<boolean>({ url: '/system/menu/update', data })
 }

@@ -12,6 +12,215 @@
   Expose:
     open(selectedIds?: number[]) — 打开弹窗，可传入已选 ID 用于预选高亮
 -->
+<script lang="ts" setup>
+import type { TableInstance } from 'element-plus'
+
+import type { UserRespVO } from '@/api/system/user'
+
+import { getUserPage } from '@/api/system/user'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { DeptTreeSelect } from '@/views/system/dept/components'
+
+defineOptions({ name: 'UserSelectDialogV2' })
+
+type UserSelectRow = UserRespVO & {
+  disabled?: boolean
+}
+
+const props = withDefaults(
+  defineProps<{
+    title?: string
+    multiple?: boolean // true 多选（checkbox），false 单选（radio）
+    deptId?: number // 部门 ID
+  }>(),
+  {
+    title: '人员选择',
+    multiple: true
+  }
+)
+const emit = defineEmits<{
+  selected: [rows: UserRespVO[], activityId?: any]
+}>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const list = ref<UserSelectRow[]>([])
+const total = ref(0)
+const activityId = ref() // 打开弹窗时透传的业务标识，随 selected 事件回传
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  username: undefined as string | undefined,
+  nickname: undefined as string | undefined,
+  mobile: undefined as string | undefined,
+  status: CommonStatusEnum.ENABLE as number | undefined, // 默认只查启用
+  deptId: undefined as number | undefined // 左侧部门树选中的部门
+})
+const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>()
+const tableRef = ref<TableInstance>()
+const selectedRows = ref<UserSelectRow[]>([]) // 多选模式：选中行
+const selectedRadioId = ref<number>() // 单选模式：选中 ID
+const currentRadioRow = ref<UserSelectRow>() // 单选模式：选中行对象
+const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
+const preDisabledIds = ref<number[]>([]) // 打开弹窗时传入的禁选 ID
+
+/** 刷新当前页 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getUserPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+    list.value.forEach((row) => {
+      row.disabled = preDisabledIds.value.includes(row.id)
+    })
+    await nextTick()
+    applyPreSelection()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索：回到第一页 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置：恢复默认条件并清空部门树选中 */
+async function handleReset() {
+  queryParams.username = undefined
+  queryParams.mobile = undefined
+  queryParams.status = CommonStatusEnum.ENABLE
+  queryParams.deptId = undefined
+  deptTreeRef.value?.reset()
+  await handleQuery()
+}
+
+/** 选择部门后按部门筛选 */
+async function handleDeptNodeClick(deptId: number | undefined) {
+  queryParams.deptId = deptId
+  await handleQuery()
+}
+
+/** 恢复预选状态（当前页可见范围内） */
+function applyPreSelection() {
+  if (preSelectedIds.value.length === 0) {
+    return
+  }
+  if (props.multiple) {
+    const table = tableRef.value
+    if (!table) {
+      return
+    }
+    list.value.forEach((row) => {
+      if (preSelectedIds.value.includes(row.id)) {
+        table.toggleRowSelection(row, true)
+      }
+    })
+  } else {
+    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
+    if (match) {
+      selectedRadioId.value = match.id
+      currentRadioRow.value = match
+    }
+  }
+}
+
+/** 多选：禁选 ID 不可勾选 */
+function selectable(row: UserSelectRow) {
+  return !preDisabledIds.value.includes(row.id)
+}
+
+/** 多选：记录勾选行 */
+function handleSelectionChange(rows: UserSelectRow[]) {
+  if (props.multiple) {
+    selectedRows.value = rows
+  }
+}
+
+/** 单选：记录选中行 */
+function handleRadioChange(row: UserSelectRow) {
+  currentRadioRow.value = row
+}
+
+/** 单击行：单选模式下点击整行即选中，多选不处理（避免和双击冲突） */
+function handleRowClick(row: UserSelectRow) {
+  if (row.disabled) {
+    return
+  }
+  if (props.multiple) {
+    return
+  }
+  selectedRadioId.value = row.id
+  currentRadioRow.value = row
+}
+
+/** 双击行：多选模式切换勾选，单选模式直接确认 */
+function handleRowDblClick(row: UserSelectRow) {
+  if (row.disabled) {
+    return
+  }
+  if (props.multiple) {
+    tableRef.value?.toggleRowSelection(row)
+    return
+  }
+  selectedRadioId.value = row.id
+  currentRadioRow.value = row
+  confirmSelect()
+}
+
+/** 确认选择 */
+function confirmSelect() {
+  if (props.multiple) {
+    if (selectedRows.value.length === 0) {
+      message.warning('请至少选择一条数据')
+      return
+    }
+    emit('selected', selectedRows.value, activityId.value)
+  } else {
+    if (!currentRadioRow.value) {
+      message.warning('请选择一条数据')
+      return
+    }
+    emit('selected', [currentRadioRow.value], activityId.value)
+  }
+  dialogVisible.value = false
+}
+
+/** 打开弹窗，可传入已选 ID 用于预选高亮 */
+async function open(selectedIds?: number[], disabledIds?: number[], _activityId?: any) {
+  preDisabledIds.value = disabledIds ?? []
+  activityId.value = _activityId
+  dialogVisible.value = true
+  // 重置查询条件和页码，避免二次打开继承上次过滤上下文
+  queryParams.username = undefined
+  queryParams.mobile = undefined
+  queryParams.status = CommonStatusEnum.ENABLE
+  queryParams.deptId = props.deptId
+  queryParams.pageNo = 1
+  // 清空上一次的选中状态
+  selectedRows.value = []
+  selectedRadioId.value = undefined
+  currentRadioRow.value = undefined
+  preSelectedIds.value = (selectedIds ?? []).filter((id) => !preDisabledIds.value.includes(id))
+  // 清空部门树选中，多选模式清空跨页缓存的勾选
+  await nextTick()
+  deptTreeRef.value?.reset()
+  tableRef.value?.clearSelection()
+  await handleRefresh()
+  if (queryParams.deptId) {
+    deptTreeRef.value?.setCurrent(queryParams.deptId)
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="80%" align-center append-to-body>
     <el-row class="h-[calc(100vh-196px)]" :gutter="15">
@@ -71,7 +280,7 @@
               <el-button @click="handleQuery">
                 <Icon icon="ep:search" class="mr-5px" /> 搜索
               </el-button>
-              <el-button @click="resetQuery">
+              <el-button @click="handleReset">
                 <Icon icon="ep:refresh" class="mr-5px" /> 重置
               </el-button>
             </el-form-item>
@@ -123,7 +332,7 @@
             <el-table-column label="手机号码" align="center" prop="mobile" width="130" />
             <el-table-column label="状态" align="center" prop="status" width="80">
               <template #default="scope">
-                <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+                <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
               </template>
             </el-table-column>
             <el-table-column
@@ -138,7 +347,7 @@
             :total="total"
             v-model:page="queryParams.pageNo"
             v-model:limit="queryParams.pageSize"
-            @pagination="getList"
+            @pagination="handleRefresh"
           />
         </ContentWrap>
       </el-col>
@@ -149,219 +358,6 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import * as UserApi from '@/api/system/user'
-import { DeptTreeSelect } from '@/views/system/dept/components'
-import { dateFormatter } from '@/utils/formatTime'
-
-defineOptions({ name: 'UserSelectDialogV2' })
-
-type UserSelectRow = UserApi.UserRespVO & {
-  disabled?: boolean
-}
-
-const props = withDefaults(
-  defineProps<{
-    title?: string
-    multiple?: boolean // true 多选（checkbox），false 单选（radio）
-    deptId?: number // 部门 ID
-  }>(),
-  {
-    title: '人员选择',
-    multiple: true
-  }
-)
-
-const message = useMessage()
-const emit = defineEmits<{
-  selected: [rows: UserApi.UserRespVO[], activityId?: any]
-}>()
-
-const dialogVisible = ref(false) // 弹窗是否展示
-const loading = ref(false) // 列表加载中
-const list = ref<UserSelectRow[]>([]) // 用户列表
-const total = ref(0) // 总条数
-const activityId = ref()
-
-// ==================== 部门树 ====================
-const deptTreeRef = ref() // 部门树 Ref
-
-/** 部门节点点击 */
-const handleDeptNodeClick = (deptId: number | undefined) => {
-  queryParams.deptId = deptId
-  handleQuery()
-}
-
-// ==================== 选中状态 ====================
-const tableRef = ref() // 表格 Ref
-const selectedRows = ref<UserSelectRow[]>([]) // 多选模式：选中行
-const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<UserSelectRow>() // 单选模式：选中行对象
-const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
-const preDisabledIds = ref<number[]>([]) // 打开弹窗时传入的禁选 ID
-
-/** 多选：是否可以选中 */
-const selectable = (row: UserSelectRow) => {
-  return !preDisabledIds.value.includes(row.id)
-}
-
-/** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: UserSelectRow[]) => {
-  if (props.multiple) {
-    selectedRows.value = rows
-  }
-}
-
-/** 单选：radio 变化 */
-const handleRadioChange = (row: UserSelectRow) => {
-  currentRadioRow.value = row
-}
-
-/** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: UserSelectRow) => {
-  if (row.disabled) {
-    return
-  }
-  if (props.multiple) {
-    return
-  }
-  selectedRadioId.value = row.id
-  currentRadioRow.value = row
-}
-
-/** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: UserSelectRow) => {
-  if (row.disabled) {
-    return
-  }
-  if (props.multiple) {
-    tableRef.value?.toggleRowSelection(row)
-    return
-  }
-  selectedRadioId.value = row.id
-  currentRadioRow.value = row
-  confirmSelect()
-}
-
-// ==================== 用户查询 ====================
-const queryParams = reactive({
-  pageNo: 1, // 页码
-  pageSize: 10, // 每页条数
-  username: undefined as string | undefined, // 用户名称
-  nickname: undefined as string | undefined, // 用户昵称
-  mobile: undefined as string | undefined, // 手机号码
-  status: CommonStatusEnum.ENABLE as number | undefined, // 状态：默认只查启用
-  deptId: undefined as number | undefined // 部门 ID（从左侧树选择）
-})
-
-/** 查询用户列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await UserApi.getUserPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-    list.value.forEach((row) => {
-      row.disabled = preDisabledIds.value.includes(row.id)
-    })
-    await nextTick()
-    applyPreSelection()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 恢复预选状态（当前页可见范围内） */
-const applyPreSelection = () => {
-  if (preSelectedIds.value.length === 0) {
-    return
-  }
-  if (props.multiple) {
-    const table = tableRef.value
-    if (!table) {
-      return
-    }
-    list.value.forEach((row) => {
-      if (preSelectedIds.value.includes(row.id)) {
-        table.toggleRowSelection(row, true)
-      }
-    })
-  } else {
-    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
-    if (match) {
-      selectedRadioId.value = match.id
-      currentRadioRow.value = match
-    }
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置查询条件 */
-const resetQuery = () => {
-  queryParams.username = undefined
-  queryParams.mobile = undefined
-  queryParams.status = CommonStatusEnum.ENABLE
-  queryParams.deptId = undefined
-  // 清空部门树选中
-  deptTreeRef.value?.reset()
-  handleQuery()
-}
-
-/** 确认选择 */
-const confirmSelect = () => {
-  if (props.multiple) {
-    if (selectedRows.value.length === 0) {
-      message.warning('请至少选择一条数据')
-      return
-    }
-    emit('selected', selectedRows.value, activityId.value)
-  } else {
-    if (!currentRadioRow.value) {
-      message.warning('请选择一条数据')
-      return
-    }
-    emit('selected', [currentRadioRow.value], activityId.value)
-  }
-  dialogVisible.value = false
-}
-
-// ==================== 打开弹窗 ====================
-
-/** 打开弹窗，可传入已选 ID 用于预选高亮 */
-const open = async (selectedIds?: number[], disabledIds?: number[], _activityId?: any) => {
-  preDisabledIds.value = disabledIds ?? []
-  activityId.value = _activityId
-  dialogVisible.value = true
-  // 重置查询条件 + 页码，避免二次打开继承上次过滤上下文
-  queryParams.username = undefined
-  queryParams.mobile = undefined
-  queryParams.status = CommonStatusEnum.ENABLE
-  queryParams.deptId = props.deptId
-  queryParams.pageNo = 1
-  // 清空上一次的选中状态
-  selectedRows.value = []
-  selectedRadioId.value = undefined
-  currentRadioRow.value = undefined
-  preSelectedIds.value = (selectedIds ?? []).filter((id) => !preDisabledIds.value.includes(id))
-  // 清空部门树选中 + 多选模式清空跨页缓存的勾选
-  await nextTick()
-  deptTreeRef.value?.reset()
-  tableRef.value?.clearSelection()
-  await getList()
-  if (queryParams.deptId) {
-    deptTreeRef.value?.setCurrent(queryParams.deptId)
-  }
-}
-defineExpose({ open })
-</script>
 
 <style lang="scss" scoped>
 /* 隐藏 radio 的 label 文字，只保留圆圈 */

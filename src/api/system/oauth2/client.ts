@@ -55,7 +55,7 @@ export const getOAuth2ClientPage = async (params: OAuth2ClientPageReqVO) => {
   })
 }
 
-/** 查询 OAuth2 客户端详情 */
+/** 查询 OAuth2 客户端 */
 export const getOAuth2Client = async (id: number) => {
   return await request.get<OAuth2ClientRespVO>({ url: '/system/oauth2-client/get?id=' + id })
 }
@@ -65,7 +65,7 @@ export const createOAuth2Client = async (data: OAuth2ClientSaveReqVO) => {
   return await request.post<number>({ url: '/system/oauth2-client/create', data })
 }
 
-/** 修改 OAuth2 客户端 */
+/** 更新 OAuth2 客户端 */
 export const updateOAuth2Client = async (data: OAuth2ClientSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/oauth2-client/update', data })
 }

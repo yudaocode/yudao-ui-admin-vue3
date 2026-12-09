@@ -64,7 +64,7 @@ export const getNotifyTemplatePage = async (params: NotifyTemplatePageReqVO) => 
   })
 }
 
-/** 查询站内信模版详情 */
+/** 查询站内信模版 */
 export const getNotifyTemplate = async (id: number) => {
   return await request.get<NotifyTemplateRespVO>({ url: '/system/notify-template/get?id=' + id })
 }
@@ -74,7 +74,7 @@ export const createNotifyTemplate = async (data: NotifyTemplateSaveReqVO) => {
   return await request.post<number>({ url: '/system/notify-template/create', data })
 }
 
-/** 修改站内信模版 */
+/** 更新站内信模版 */
 export const updateNotifyTemplate = async (data: NotifyTemplateSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/notify-template/update', data })
 }

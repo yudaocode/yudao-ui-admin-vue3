@@ -27,7 +27,7 @@ export const getLoginLogPage = async (params: LoginLogPageReqVO) => {
   return await request.get<PageResult<LoginLogRespVO[]>>({ url: '/system/login-log/page', params })
 }
 
-/** 导出登录日志 */
+/** 导出登录日志 Excel */
 export const exportLoginLog = async (params: LoginLogPageReqVO) => {
   return await request.download<Blob>({ url: '/system/login-log/export-excel', params })
 }

@@ -1,7 +1,6 @@
 <script lang="ts" setup>
-import { parseId, isIdType } from '@/utils/id'
-
-import * as DeptApi from '@/api/system/dept'
+import { getSimpleDeptList } from '@/api/system/dept'
+import { isIdType, parseId } from '@/utils/id'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'DeptSelect' })
@@ -28,11 +27,11 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
 }>()
 
-const deptTree = ref<Tree[]>([]) // 部门树
-const loading = ref(false) // 部门树的加载中
+const deptTree = ref<Tree[]>([])
+const loading = ref(false)
 
 /** 选中变化 */
-const handleChange = (value: unknown) => {
+function handleChange(value: unknown) {
   if (Array.isArray(value)) {
     emit('update:modelValue', value.map(parseId).filter(isIdType))
     return
@@ -40,20 +39,18 @@ const handleChange = (value: unknown) => {
   emit('update:modelValue', parseId(value))
 }
 
-/** 获得部门树 */
-const getDeptTree = async () => {
+/** 加载部门树 */
+async function loadDeptTree() {
   loading.value = true
   try {
-    deptTree.value = handleTree(await DeptApi.getSimpleDeptList())
+    deptTree.value = handleTree(await getSimpleDeptList())
   } finally {
     loading.value = false
   }
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDeptTree()
-})
+onMounted(loadDeptTree)
 </script>
 
 <template>

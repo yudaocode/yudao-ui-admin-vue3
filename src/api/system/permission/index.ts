@@ -19,7 +19,7 @@ export interface PermissionAssignRoleDataScopeReqVO {
   dataScopeDeptIds?: number[] // 部门编号列表，只有范围类型为 DEPT_CUSTOM 时，该字段才需要
 }
 
-/** 获得角色拥有的菜单编号 */
+/** 查询角色拥有的菜单编号列表 */
 export const getRoleMenuList = async (roleId: number) => {
   return await request.get<number[]>({
     url: '/system/permission/list-role-menus?roleId=' + roleId
@@ -36,7 +36,7 @@ export const assignRoleDataScope = async (data: PermissionAssignRoleDataScopeReq
   return await request.post<boolean>({ url: '/system/permission/assign-role-data-scope', data })
 }
 
-/** 获得用户拥有的角色编号列表 */
+/** 查询用户拥有的角色编号列表 */
 export const getUserRoleList = async (userId: number) => {
   return await request.get<number[]>({
     url: '/system/permission/list-user-roles?userId=' + userId

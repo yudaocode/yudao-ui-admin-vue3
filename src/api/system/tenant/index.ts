@@ -43,12 +43,12 @@ export const getTenantPage = async (params: TenantPageReqVO) => {
   return await request.get<PageResult<TenantRespVO[]>>({ url: '/system/tenant/page', params })
 }
 
-/** 查询租户详情 */
+/** 查询租户 */
 export const getTenant = async (id: number) => {
   return await request.get<TenantRespVO>({ url: '/system/tenant/get?id=' + id })
 }
 
-/** 获取租户精简信息列表 */
+/** 查询租户精简列表 */
 export const getSimpleTenantList = async () => {
   return await request.get<Pick<TenantRespVO, 'id' | 'name'>[]>({
     url: '/system/tenant/simple-list'
@@ -60,7 +60,7 @@ export const createTenant = async (data: TenantSaveReqVO) => {
   return await request.post<number>({ url: '/system/tenant/create', data })
 }
 
-/** 修改租户 */
+/** 更新租户 */
 export const updateTenant = async (data: TenantSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/tenant/update', data })
 }
@@ -78,7 +78,7 @@ export const deleteTenantList = async (ids: number[]) => {
   })
 }
 
-/** 导出租户 */
+/** 导出租户 Excel */
 export const exportTenant = async (params: TenantPageReqVO) => {
   return await request.download<Blob>({ url: '/system/tenant/export-excel', params })
 }

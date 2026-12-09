@@ -1,9 +1,59 @@
+<!-- 地区树表页 -->
+<script setup lang="tsx">
+import type { Column } from 'element-plus'
+
+import type { AreaNodeRespVO } from '@/api/system/area'
+
+import { getAreaTree } from '@/api/system/area'
+
+import AreaForm from './modules/form.vue'
+
+defineOptions({ name: 'SystemArea' })
+
+// 表格的 column 字段
+const columns: Column[] = [
+  {
+    dataKey: 'id', // 需要渲染当前列的数据字段
+    title: '编号', // 显示在单元格表头的文本
+    width: 400, // 当前列的宽度，必须设置
+    fixed: true, // 是否固定列
+    key: 'id' // 树形展开对应的 key
+  },
+  {
+    dataKey: 'name',
+    title: '地名',
+    width: 200
+  }
+]
+const loading = ref(true)
+const list = ref<AreaNodeRespVO[]>([])
+const formRef = ref<InstanceType<typeof AreaForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    list.value = await getAreaTree()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开 IP 查询 */
+function handleIpQuery() {
+  formRef.value?.open()
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert title="地区 & IP" url="https://doc.iocoder.cn/area-and-ip/" />
+  <DocAlert title="地区 & IP" url="https://doc.iocoder.cn/area-and-ip/" />
 
   <!-- 操作栏 -->
   <ContentWrap>
-    <el-button type="primary" plain @click="openForm()">
+    <el-button type="primary" plain @click="handleIpQuery">
       <Icon icon="ep:plus" class="mr-5px" /> IP 查询
     </el-button>
   </ContentWrap>
@@ -28,53 +78,6 @@
     </div>
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
+  <!-- IP 查询弹窗 -->
   <AreaForm ref="formRef" />
 </template>
-<script setup lang="tsx">
-import { Column } from 'element-plus'
-import type { AreaNodeRespVO } from '@/api/system/area'
-import { getAreaTree } from '@/api/system/area'
-import AreaForm from './modules/form.vue'
-
-defineOptions({ name: 'SystemArea' })
-
-// 表格的 column 字段
-const columns: Column[] = [
-  {
-    dataKey: 'id', // 需要渲染当前列的数据字段
-    title: '编号', // 显示在单元格表头的文本
-    width: 400, // 当前列的宽度，必须设置
-    fixed: true, // 是否固定列
-    key: 'id' // 树形展开对应的 key
-  },
-  {
-    dataKey: 'name',
-    title: '地名',
-    width: 200
-  }
-]
-const loading = ref(true) // 列表的加载中
-const list = ref<AreaNodeRespVO[]>([]) // 表格的数据
-
-/** 获得数据列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    list.value = await getAreaTree()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = () => {
-  formRef.value.open()
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>
