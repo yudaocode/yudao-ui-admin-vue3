@@ -21,7 +21,7 @@ export interface ErpStockOutRespVO {
   outTime: Date // 出库时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
-  status: number // 状态
+  status: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
   fileUrl?: string // 附件 URL
   creator?: string // 创建人
@@ -70,7 +70,7 @@ export const getStockOutPage = async (params: ErpStockOutPageReqVO) => {
   return await request.get<PageResult<ErpStockOutRespVO[]>>({ url: `/erp/stock-out/page`, params })
 }
 
-/** 查询其它出库单详情 */
+/** 查询其它出库单 */
 export const getStockOut = async (id: number) => {
   return await request.get<ErpStockOutRespVO>({ url: `/erp/stock-out/get?id=` + id })
 }
@@ -80,7 +80,7 @@ export const createStockOut = async (data: ErpStockOutSaveReqVO) => {
   return await request.post<number>({ url: `/erp/stock-out/create`, data })
 }
 
-/** 修改其它出库单 */
+/** 更新其它出库单 */
 export const updateStockOut = async (data: ErpStockOutSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/stock-out/update`, data })
 }

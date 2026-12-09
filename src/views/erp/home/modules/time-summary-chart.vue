@@ -1,19 +1,10 @@
-<template>
-  <el-card shadow="never">
-    <template #header>
-      <CardTitle :title="props.title" />
-    </template>
-    <!-- 折线图 -->
-    <Echart :height="300" :options="lineChartOptions" />
-  </el-card>
-</template>
 <script lang="ts" setup>
-import { EChartsOption } from 'echarts'
+import type { EChartsOption } from 'echarts'
+
 import { CardTitle } from '@/components/Card'
 import { propTypes } from '@/utils/propTypes'
 
-/** 会员用户统计卡片 */
-defineOptions({ name: 'MemberStatisticsCard' })
+defineOptions({ name: 'ErpTimeSummaryChart' })
 
 const props = defineProps({
   title: propTypes.string.def('').isRequired,
@@ -82,3 +73,13 @@ watch(
   }
 )
 </script>
+
+<template>
+  <el-card shadow="never">
+    <template #header>
+      <CardTitle :title="props.title" />
+    </template>
+    <!-- 折线图 -->
+    <Echart :height="300" :options="lineChartOptions" />
+  </el-card>
+</template>

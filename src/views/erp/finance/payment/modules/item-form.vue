@@ -1,3 +1,121 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { ErpPurchaseInRespVO } from '@/api/erp/purchase/in'
+import type { ErpPurchaseReturnRespVO } from '@/api/erp/purchase/return'
+
+import { erpPriceInputFormatter, getSumValue } from '@/utils'
+import { ErpBizType } from '@/utils/constants'
+
+import PurchaseInPaymentEnableList from './purchase-in-select.vue'
+import PurchaseReturnRefundEnableList from './purchase-return-select.vue'
+
+const props = defineProps<{
+  items: any[]
+  supplierId?: number
+  disabled?: boolean
+}>()
+
+const message = useMessage()
+
+const formLoading = ref(false)
+const formData = ref<any[]>([])
+const formRules = reactive<FormRules>({
+  paymentPrice: [{ required: true, message: '本次付款不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const purchaseInPaymentEnableListRef = ref<InstanceType<typeof PurchaseInPaymentEnableList>>()
+const purchaseReturnRefundEnableListRef = ref<InstanceType<typeof PurchaseReturnRefundEnableList>>()
+
+/** 初始化设置付款项 */
+watch(
+  () => props.items,
+  async (val) => {
+    formData.value = val
+  },
+  { immediate: true }
+)
+
+/** 合计 */
+function getSummaries(param: SummaryMethodProps) {
+  const { columns, data } = param
+  const sums: string[] = []
+  columns.forEach((column, index: number) => {
+    if (index === 0) {
+      sums[index] = '合计'
+      return
+    }
+    if (['totalPrice', 'paidPrice', 'paymentPrice'].includes(column.property)) {
+      const sum = getSumValue(data.map((item) => Number(item[column.property])))
+      sums[index] = erpPriceInputFormatter(sum)
+    } else {
+      sums[index] = ''
+    }
+  })
+  return sums
+}
+
+/** 打开可付款的采购入库单列表 */
+function handleOpenPurchaseIn() {
+  if (!props.supplierId) {
+    message.error('请选择供应商')
+    return
+  }
+  purchaseInPaymentEnableListRef.value!.open(props.supplierId)
+}
+
+/** 添加采购入库项 */
+function handleAddPurchaseIn(rows: ErpPurchaseInRespVO[]) {
+  rows.forEach((row) => {
+    const paymentPrice = (row as ErpPurchaseInRespVO & { paymentPrice: number }).paymentPrice
+    formData.value.push({
+      bizId: row.id,
+      bizType: ErpBizType.PURCHASE_IN,
+      bizNo: row.no,
+      totalPrice: row.totalPrice,
+      paidPrice: paymentPrice,
+      paymentPrice: row.totalPrice - paymentPrice
+    })
+  })
+}
+
+/** 打开可退款的采购退货单列表 */
+function handleOpenPurchaseReturn() {
+  if (!props.supplierId) {
+    message.error('请选择供应商')
+    return
+  }
+  purchaseReturnRefundEnableListRef.value!.open(props.supplierId)
+}
+
+/** 添加采购退货项 */
+function handleAddPurchaseReturn(rows: ErpPurchaseReturnRespVO[]) {
+  rows.forEach((row) => {
+    const refundPrice = (row as ErpPurchaseReturnRespVO & { refundPrice: number }).refundPrice
+    formData.value.push({
+      bizId: row.id,
+      bizType: ErpBizType.PURCHASE_RETURN,
+      bizNo: row.no,
+      totalPrice: -row.totalPrice,
+      paidPrice: -refundPrice,
+      paymentPrice: -row.totalPrice + refundPrice
+    })
+  })
+}
+
+/** 移除付款项 */
+function handleRemove(index: number) {
+  formData.value.splice(index, 1)
+}
+
+/** 校验付款项 */
+function validate() {
+  return formRef.value!.validate()
+}
+
+defineExpose({ validate })
+</script>
+
 <template>
   <el-form
     ref="formRef"
@@ -52,7 +170,7 @@
       </el-table-column>
       <el-table-column align="center" fixed="right" label="操作" width="60">
         <template #default="{ $index }">
-          <el-button @click="handleDelete($index)" link>—</el-button>
+          <el-button @click="handleRemove($index)" link>—</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -73,110 +191,3 @@
     @success="handleAddPurchaseReturn"
   />
 </template>
-<script setup lang="ts">
-import { erpPriceInputFormatter, getSumValue } from '@/utils'
-import PurchaseInPaymentEnableList from './purchase-in-select.vue'
-import PurchaseReturnRefundEnableList from './purchase-return-select.vue'
-import { ErpPurchaseInRespVO } from '@/api/erp/purchase/in'
-import { ErpBizType } from '@/utils/constants'
-import { ErpPurchaseReturnRespVO } from '@/api/erp/purchase/return'
-
-const props = defineProps<{
-  items: any[]
-  supplierId?: number
-  disabled?: boolean
-}>()
-const message = useMessage()
-
-const formLoading = ref(false) // 表单的加载中
-const formData = ref<any[]>([])
-const formRules = reactive({
-  paymentPrice: [{ required: true, message: '本次付款不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 初始化设置入库项 */
-watch(
-  () => props.items,
-  async (val) => {
-    formData.value = val
-  },
-  { immediate: true }
-)
-
-/** 合计 */
-const getSummaries = (param: SummaryMethodProps) => {
-  const { columns, data } = param
-  const sums: string[] = []
-  columns.forEach((column, index: number) => {
-    if (index === 0) {
-      sums[index] = '合计'
-      return
-    }
-    if (['totalPrice', 'paidPrice', 'paymentPrice'].includes(column.property)) {
-      const sum = getSumValue(data.map((item) => Number(item[column.property])))
-      sums[index] = erpPriceInputFormatter(sum)
-    } else {
-      sums[index] = ''
-    }
-  })
-  return sums
-}
-
-/** 新增【采购入库】按钮操作 */
-const purchaseInPaymentEnableListRef = ref()
-const handleOpenPurchaseIn = () => {
-  if (!props.supplierId) {
-    message.error('请选择供应商')
-    return
-  }
-  purchaseInPaymentEnableListRef.value.open(props.supplierId)
-}
-const handleAddPurchaseIn = (rows: ErpPurchaseInRespVO[]) => {
-  rows.forEach((row) => {
-    const paymentPrice = (row as ErpPurchaseInRespVO & { paymentPrice: number }).paymentPrice
-    formData.value.push({
-      bizId: row.id,
-      bizType: ErpBizType.PURCHASE_IN,
-      bizNo: row.no,
-      totalPrice: row.totalPrice,
-      paidPrice: paymentPrice,
-      paymentPrice: row.totalPrice - paymentPrice
-    })
-  })
-}
-
-/** 新增【采购退货】按钮操作 */
-const purchaseReturnRefundEnableListRef = ref()
-const handleOpenPurchaseReturn = () => {
-  if (!props.supplierId) {
-    message.error('请选择供应商')
-    return
-  }
-  purchaseReturnRefundEnableListRef.value.open(props.supplierId)
-}
-const handleAddPurchaseReturn = (rows: ErpPurchaseReturnRespVO[]) => {
-  rows.forEach((row) => {
-    const refundPrice = (row as ErpPurchaseReturnRespVO & { refundPrice: number }).refundPrice
-    formData.value.push({
-      bizId: row.id,
-      bizType: ErpBizType.PURCHASE_RETURN,
-      bizNo: row.no,
-      totalPrice: -row.totalPrice,
-      paidPrice: -refundPrice,
-      paymentPrice: -row.totalPrice + refundPrice
-    })
-  })
-}
-
-/** 删除按钮操作 */
-const handleDelete = (index: number) => {
-  formData.value.splice(index, 1)
-}
-
-/** 表单校验 */
-const validate = () => {
-  return formRef.value.validate()
-}
-defineExpose({ validate })
-</script>

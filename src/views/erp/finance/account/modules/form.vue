@@ -1,5 +1,91 @@
+<!-- 结算账户新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { ErpAccountSaveReqVO } from '@/api/erp/finance/account'
+
+import { createAccount, getAccount, updateAccount } from '@/api/erp/finance/account'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'AccountForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create 新增；update 编辑
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}结算账户`)
+const formLoading = ref(false)
+const defaultData: Partial<ErpAccountSaveReqVO> & { defaultStatus?: boolean } = {
+  id: undefined,
+  name: undefined,
+  no: undefined,
+  remark: undefined,
+  status: undefined,
+  sort: undefined,
+  defaultStatus: undefined
+}
+const formData = ref<Partial<ErpAccountSaveReqVO> & { defaultStatus?: boolean }>({
+  ...defaultData
+})
+const formRules = reactive<FormRules<ErpAccountSaveReqVO>>({
+  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }],
+  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  if (!id) return
+  formLoading.value = true
+  try {
+    formData.value = await getAccount(id)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as ErpAccountSaveReqVO
+    if (formType.value === 'create') {
+      await createAccount(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateAccount(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog v-model="dialogVisible" :title="title">
     <el-form
       ref="formRef"
       :model="formData"
@@ -37,89 +123,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as AccountApi from '@/api/erp/finance/account'
-
-/** ERP 结算 表单 */
-defineOptions({ name: 'AccountForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<AccountApi.ErpAccountRespVO>>({
-  id: undefined,
-  name: undefined,
-  no: undefined,
-  remark: undefined,
-  status: undefined,
-  sort: undefined,
-  defaultStatus: undefined
-})
-const formRules = reactive({
-  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await AccountApi.getAccount(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as AccountApi.ErpAccountSaveReqVO
-    if (formType.value === 'create') {
-      await AccountApi.createAccount(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await AccountApi.updateAccount(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    name: undefined,
-    no: undefined,
-    remark: undefined,
-    status: undefined,
-    sort: undefined,
-    defaultStatus: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

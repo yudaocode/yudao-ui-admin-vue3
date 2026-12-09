@@ -1,5 +1,171 @@
+<!-- 销售订单新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { ErpAccountRespVO } from '@/api/erp/finance/account'
+import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
+import type {
+  ErpSaleOrderRespVO,
+  ErpSaleOrderSaveReqVO,
+  SaleOrderItemVO
+} from '@/api/erp/sale/order'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { getAccountSimpleList } from '@/api/erp/finance/account'
+import { getCustomerSimpleList } from '@/api/erp/sale/customer'
+import { createSaleOrder, getSaleOrder, updateSaleOrder } from '@/api/erp/sale/order'
+import { getSimpleUserList } from '@/api/system/user'
+import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
+
+import SaleOrderItemForm from './item-form.vue'
+
+/** 销售订单表单数据：金额参与实时计算，明细为前端表单行 */
+type SaleOrderFormData = Omit<Partial<ErpSaleOrderRespVO>, 'items'> &
+  Pick<ErpSaleOrderRespVO, 'discountPercent' | 'discountPrice' | 'totalPrice' | 'depositPrice'> & {
+    items: SaleOrderItemVO[]
+  }
+
+defineOptions({ name: 'SaleOrderForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create 新增；update 编辑；detail 详情
+const title = computed(() => (formType.value ? t('action.' + formType.value) : ''))
+const formLoading = ref(false)
+const formData = ref<SaleOrderFormData>({
+  id: undefined as number | undefined,
+  customerId: undefined as number | undefined,
+  accountId: undefined as number | undefined,
+  saleUserId: undefined as number | undefined,
+  orderTime: undefined,
+  remark: undefined as string | undefined,
+  fileUrl: '',
+  discountPercent: 0,
+  discountPrice: 0,
+  totalPrice: 0,
+  depositPrice: 0,
+  items: [] as SaleOrderItemVO[],
+  no: undefined as string | undefined
+})
+const formRules = reactive<FormRules<SaleOrderFormData>>({
+  customerId: [{ required: true, message: '客户不能为空', trigger: 'blur' }],
+  orderTime: [{ required: true, message: '订单时间不能为空', trigger: 'blur' }]
+})
+const disabled = computed(() => formType.value === 'detail')
+const formRef = ref<FormInstance>()
+const customerList = ref<ErpCustomerRespVO[]>([])
+const accountList = ref<ErpAccountRespVO[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const subTabsName = ref('item')
+const itemFormRef = ref<InstanceType<typeof SaleOrderItemForm>>()
+const importFormRef = ref()
+
+/** 计算 discountPrice、totalPrice 价格 */
+watch(
+  () => formData.value,
+  (val) => {
+    if (!val) {
+      return
+    }
+    const totalPrice = val.items.reduce((prev, curr) => prev + (curr.totalPrice || 0), 0)
+    const discountPrice =
+      val.discountPercent != null
+        ? (erpPriceMultiply(totalPrice, val.discountPercent / 100.0) ?? 0)
+        : 0
+    formData.value.discountPrice = discountPrice
+    formData.value.totalPrice = totalPrice - discountPrice
+  },
+  { deep: true }
+)
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getSaleOrder(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+  customerList.value = await getCustomerSimpleList()
+  userList.value = await getSimpleUserList()
+  accountList.value = await getAccountSimpleList()
+  const defaultAccount = accountList.value.find((item) => item.defaultStatus)
+  if (defaultAccount) {
+    formData.value.accountId = defaultAccount.id
+  }
+}
+
+/** 导入销售订单明细 */
+function handleImport() {
+  importFormRef.value?.open()
+}
+
+/** 导入明细：把后端解析的明细行追加到当前表单，并移除默认空行 */
+function handleImportItems(rows: any[]) {
+  // 新增表单默认初始化一行未选择产品的空行，导入时将其移除
+  const validItems = (formData.value.items || []).filter((item) => item.productId)
+  formData.value.items = [...validItems, ...rows]
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  await itemFormRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as ErpSaleOrderSaveReqVO
+    if (formType.value === 'create') {
+      await createSaleOrder(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateSaleOrder(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined as number | undefined,
+    customerId: undefined as number | undefined,
+    accountId: undefined as number | undefined,
+    saleUserId: undefined as number | undefined,
+    orderTime: undefined,
+    remark: undefined as string | undefined,
+    fileUrl: '',
+    discountPercent: 0,
+    discountPrice: 0,
+    totalPrice: 0,
+    depositPrice: 0,
+    items: [] as SaleOrderItemVO[],
+    no: undefined
+  }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="1080">
+  <Dialog :title="title" v-model="dialogVisible" width="1080">
     <el-form
       ref="formRef"
       :model="formData"
@@ -85,7 +251,7 @@
               ref="itemFormRef"
               :items="formData.items"
               :disabled="disabled"
-              @import="openImportForm"
+              @import="handleImport"
             />
           </el-tab-pane>
         </el-tabs>
@@ -167,162 +333,3 @@
     @success="handleImportItems"
   />
 </template>
-<script setup lang="ts">
-import * as SaleOrderApi from '@/api/erp/sale/order'
-import SaleOrderItemForm from './item-form.vue'
-import * as CustomerApi from '@/api/erp/sale/customer'
-import * as AccountApi from '@/api/erp/finance/account'
-import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
-import * as UserApi from '@/api/system/user'
-
-/** 销售订单表单数据：金额参与实时计算，明细为前端表单行 */
-type SaleOrderFormData = Omit<Partial<SaleOrderApi.ErpSaleOrderRespVO>, 'items'> &
-  Pick<
-    SaleOrderApi.ErpSaleOrderRespVO,
-    'discountPercent' | 'discountPrice' | 'totalPrice' | 'depositPrice'
-  > & {
-    items: SaleOrderApi.SaleOrderItemVO[] // 订单明细
-  }
-
-/** ERP 销售订单表单 */
-defineOptions({ name: 'SaleOrderForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
-const formData = ref<SaleOrderFormData>({
-  id: undefined as number | undefined,
-  customerId: undefined as number | undefined,
-  accountId: undefined as number | undefined,
-  saleUserId: undefined as number | undefined,
-  orderTime: undefined,
-  remark: undefined as string | undefined,
-  fileUrl: '',
-  discountPercent: 0,
-  discountPrice: 0,
-  totalPrice: 0,
-  depositPrice: 0,
-  items: [] as SaleOrderApi.SaleOrderItemVO[],
-  no: undefined as string | undefined // 订单单号，后端返回
-})
-const formRules = reactive({
-  customerId: [{ required: true, message: '客户不能为空', trigger: 'blur' }],
-  orderTime: [{ required: true, message: '订单时间不能为空', trigger: 'blur' }]
-})
-const disabled = computed(() => formType.value === 'detail')
-const formRef = ref() // 表单 Ref
-const customerList = ref<CustomerApi.ErpCustomerRespVO[]>([]) // 客户列表
-const accountList = ref<AccountApi.ErpAccountRespVO[]>([]) // 账户列表
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-
-/** 子表的表单 */
-const subTabsName = ref('item')
-const itemFormRef = ref<InstanceType<typeof SaleOrderItemForm>>()
-
-/** Excel 明细导入 */
-const importFormRef = ref()
-const openImportForm = () => {
-  importFormRef.value.open()
-}
-/** 导入明细：把后端解析的明细行追加到当前表单，并移除默认空行 */
-const handleImportItems = (rows: any[]) => {
-  // 新增表单默认初始化一行未选择产品的空行，导入时将其移除
-  const validItems = (formData.value.items || []).filter((item) => item.productId)
-  formData.value.items = [...validItems, ...rows]
-}
-
-/** 计算 discountPrice、totalPrice 价格 */
-watch(
-  () => formData.value,
-  (val) => {
-    if (!val) {
-      return
-    }
-    const totalPrice = val.items.reduce((prev, curr) => prev + (curr.totalPrice || 0), 0)
-    const discountPrice =
-      val.discountPercent != null
-        ? (erpPriceMultiply(totalPrice, val.discountPercent / 100.0) ?? 0)
-        : 0
-    formData.value.discountPrice = discountPrice
-    formData.value.totalPrice = totalPrice - discountPrice
-  },
-  { deep: true }
-)
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await SaleOrderApi.getSaleOrder(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 加载客户列表
-  customerList.value = await CustomerApi.getCustomerSimpleList()
-  // 加载用户列表
-  userList.value = await UserApi.getSimpleUserList()
-  // 加载账户列表
-  accountList.value = await AccountApi.getAccountSimpleList()
-  const defaultAccount = accountList.value.find((item) => item.defaultStatus)
-  if (defaultAccount) {
-    formData.value.accountId = defaultAccount.id
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  await itemFormRef.value!.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as SaleOrderApi.ErpSaleOrderSaveReqVO
-    if (formType.value === 'create') {
-      await SaleOrderApi.createSaleOrder(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await SaleOrderApi.updateSaleOrder(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined as number | undefined,
-    customerId: undefined as number | undefined,
-    accountId: undefined as number | undefined,
-    saleUserId: undefined as number | undefined,
-    orderTime: undefined,
-    remark: undefined as string | undefined,
-    fileUrl: '',
-    discountPercent: 0,
-    discountPrice: 0,
-    totalPrice: 0,
-    depositPrice: 0,
-    items: [] as SaleOrderApi.SaleOrderItemVO[],
-    no: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

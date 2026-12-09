@@ -6,7 +6,7 @@ export interface ErpPurchaseOrderPageReqVO extends PageParam {
   supplierId?: number // 供应商编号
   orderTime?: string[] // 采购时间
   remark?: string // 备注
-  status?: number // 采购状态
+  status?: number // 采购状态，参见 ErpAuditStatus 枚举
   creator?: string // 创建者
   productId?: number // 产品编号
   inStatus?: number // 入库状态
@@ -19,7 +19,7 @@ export interface ErpPurchaseOrderPageReqVO extends PageParam {
 export interface ErpPurchaseOrderRespVO {
   id: number // 编号
   no: string // 采购单编号
-  status: number // 采购状态
+  status: number // 采购状态，参见 ErpAuditStatus 枚举
   supplierId: number // 供应商编号
   supplierName?: string // 供应商名称
   accountId: number // 结算账户编号
@@ -115,7 +115,7 @@ export const getPurchaseOrderPage = async (params: ErpPurchaseOrderPageReqVO) =>
   return await request.get<PageResult<ErpPurchaseOrderRespVO[]>>({ url: `/erp/purchase-order/page`, params })
 }
 
-/** 查询采购订单详情 */
+/** 查询采购订单 */
 export const getPurchaseOrder = async (id: number) => {
   return await request.get<ErpPurchaseOrderRespVO>({ url: `/erp/purchase-order/get?id=` + id })
 }
@@ -125,7 +125,7 @@ export const createPurchaseOrder = async (data: ErpPurchaseOrderSaveReqVO) => {
   return await request.post<number>({ url: `/erp/purchase-order/create`, data })
 }
 
-/** 修改采购订单 */
+/** 更新采购订单 */
 export const updatePurchaseOrder = async (data: ErpPurchaseOrderSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/purchase-order/update`, data })
 }

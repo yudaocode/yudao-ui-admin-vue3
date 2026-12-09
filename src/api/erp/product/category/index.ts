@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** ERP 产品分类列表 Request VO */
 export interface ErpProductCategoryListReqVO {
   name?: string // 分类名称
-  status?: number // 开启状态
+  status?: number // 开启状态，参见 CommonStatusEnum 枚举
 }
 
 /** ERP 产品分类 Response VO */
@@ -13,7 +13,7 @@ export interface ErpProductCategoryRespVO {
   name: string // 分类名称
   code: string // 分类编码
   sort?: number // 分类排序
-  status: number // 开启状态
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
   createTime: Date // 创建时间
 }
 
@@ -24,7 +24,7 @@ export interface ErpProductCategorySaveReqVO {
   name: string // 分类名称
   code: string // 分类编码
   sort: number // 分类排序
-  status: number // 开启状态
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
 }
 
 /** 查询产品分类列表 */
@@ -37,7 +37,7 @@ export const getProductCategorySimpleList = async () => {
   return await request.get<ErpProductCategoryRespVO[]>({ url: `/erp/product-category/simple-list` })
 }
 
-/** 查询产品分类详情 */
+/** 查询产品分类 */
 export const getProductCategory = async (id: number) => {
   return await request.get<ErpProductCategoryRespVO>({ url: `/erp/product-category/get?id=` + id })
 }
@@ -47,7 +47,7 @@ export const createProductCategory = async (data: ErpProductCategorySaveReqVO) =
   return await request.post<number>({ url: `/erp/product-category/create`, data })
 }
 
-/** 修改产品分类 */
+/** 更新产品分类 */
 export const updateProductCategory = async (data: ErpProductCategorySaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/product-category/update`, data })
 }

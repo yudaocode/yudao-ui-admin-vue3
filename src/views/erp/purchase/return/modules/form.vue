@@ -1,5 +1,192 @@
+<!-- 采购退货新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { ErpAccountRespVO } from '@/api/erp/finance/account'
+import type { ErpPurchaseOrderRespVO, PurchaseOrderItemVO } from '@/api/erp/purchase/order'
+import type { ErpPurchaseReturnRespVO, ErpPurchaseReturnSaveReqVO } from '@/api/erp/purchase/return'
+import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { getAccountSimpleList } from '@/api/erp/finance/account'
+import {
+  createPurchaseReturn,
+  getPurchaseReturn,
+  updatePurchaseReturn
+} from '@/api/erp/purchase/return'
+import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
+import { getSimpleUserList } from '@/api/system/user'
+import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
+
+import PurchaseReturnItemForm from './item-form.vue'
+import PurchaseOrderReturnEnableList from './purchase-order-select.vue'
+
+/** 采购退货表单数据：金额参与实时计算，明细为前端表单行 */
+type PurchaseReturnFormData = Omit<Partial<ErpPurchaseReturnRespVO>, 'items'> &
+  Pick<
+    ErpPurchaseReturnRespVO,
+    'discountPercent' | 'discountPrice' | 'totalPrice' | 'otherPrice'
+  > & {
+    items: PurchaseOrderItemVO[]
+  }
+
+defineOptions({ name: 'PurchaseReturnForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create 新增；update 编辑；detail 详情
+const title = computed(() => (formType.value ? t('action.' + formType.value) : ''))
+const formLoading = ref(false)
+const formData = ref<PurchaseReturnFormData>({
+  id: undefined as number | undefined,
+  supplierId: undefined as number | undefined,
+  accountId: undefined as number | undefined,
+  orderId: undefined as number | undefined,
+  returnTime: undefined,
+  remark: undefined as string | undefined,
+  fileUrl: '',
+  discountPercent: 0,
+  discountPrice: 0,
+  totalPrice: 0,
+  otherPrice: 0,
+  orderNo: undefined as string | undefined,
+  items: [] as PurchaseOrderItemVO[],
+  no: undefined as string | undefined // 退货单号，后端返回
+})
+const formRules = reactive<FormRules<PurchaseReturnFormData>>({
+  supplierId: [{ required: true, message: '供应商不能为空', trigger: 'blur' }],
+  returnTime: [{ required: true, message: '退货时间不能为空', trigger: 'blur' }]
+})
+const disabled = computed(() => formType.value === 'detail')
+const formRef = ref<FormInstance>()
+const supplierList = ref<ErpSupplierRespVO[]>([])
+const accountList = ref<ErpAccountRespVO[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const subTabsName = ref('item')
+const itemFormRef = ref<InstanceType<typeof PurchaseReturnItemForm>>()
+const purchaseOrderReturnEnableListRef = ref<InstanceType<typeof PurchaseOrderReturnEnableList>>()
+
+/** 计算 discountPrice、totalPrice 价格 */
+watch(
+  () => formData.value,
+  (val) => {
+    if (!val) {
+      return
+    }
+    // 计算
+    const totalPrice = val.items.reduce((prev, curr) => prev + (curr.totalPrice || 0), 0)
+    const discountPrice =
+      val.discountPercent != null
+        ? (erpPriceMultiply(totalPrice, val.discountPercent / 100.0) ?? 0)
+        : 0
+    formData.value.discountPrice = discountPrice
+    formData.value.totalPrice = totalPrice - discountPrice + val.otherPrice
+  },
+  { deep: true }
+)
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getPurchaseReturn(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+  supplierList.value = await getSupplierSimpleList()
+  userList.value = await getSimpleUserList()
+  accountList.value = await getAccountSimpleList()
+  const defaultAccount = accountList.value.find((item) => item.defaultStatus)
+  if (defaultAccount) {
+    formData.value.accountId = defaultAccount.id
+  }
+}
+
+/** 打开可退货的订单列表 */
+function openPurchaseOrderReturnEnableList() {
+  purchaseOrderReturnEnableListRef.value?.open()
+}
+
+/** 选择采购订单后回填退货单 */
+function handlePurchaseOrderChange(order: ErpPurchaseOrderRespVO) {
+  // 将订单设置到退货单
+  formData.value.orderId = order.id
+  formData.value.orderNo = order.no
+  formData.value.supplierId = order.supplierId
+  formData.value.accountId = order.accountId
+  formData.value.discountPercent = order.discountPercent ?? 0
+  formData.value.remark = order.remark
+  formData.value.fileUrl = order.fileUrl ?? ''
+  // 将订单项设置到退货单项
+  const items = order.items as PurchaseOrderItemVO[]
+  items.forEach((item) => {
+    item.count = (item.inCount ?? 0) - (item.returnCount ?? 0)
+    item.orderItemId = item.id
+    item.id = undefined
+  })
+  formData.value.items = items.filter((item) => item.count > 0)
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  await itemFormRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as ErpPurchaseReturnSaveReqVO
+    if (formType.value === 'create') {
+      await createPurchaseReturn(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updatePurchaseReturn(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined as number | undefined,
+    supplierId: undefined as number | undefined,
+    accountId: undefined as number | undefined,
+    orderId: undefined as number | undefined,
+    returnTime: undefined,
+    remark: undefined as string | undefined,
+    fileUrl: '',
+    discountPercent: 0,
+    discountPrice: 0,
+    totalPrice: 0,
+    otherPrice: 0,
+    orderNo: undefined,
+    items: [] as PurchaseOrderItemVO[],
+    no: undefined
+  }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="1440">
+  <Dialog :title="title" v-model="dialogVisible" width="1440">
     <el-form
       ref="formRef"
       :model="formData"
@@ -165,180 +352,3 @@
     @success="handlePurchaseOrderChange"
   />
 </template>
-<script setup lang="ts">
-import * as PurchaseReturnApi from '@/api/erp/purchase/return'
-import PurchaseReturnItemForm from './item-form.vue'
-import * as SupplierApi from '@/api/erp/purchase/supplier'
-import * as AccountApi from '@/api/erp/finance/account'
-import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
-import PurchaseOrderReturnEnableList from './purchase-order-select.vue'
-import { PurchaseOrderItemVO, ErpPurchaseOrderRespVO } from '@/api/erp/purchase/order'
-import * as UserApi from '@/api/system/user'
-
-/** 采购退货表单数据：金额参与实时计算，明细为前端表单行 */
-type PurchaseReturnFormData = Omit<Partial<PurchaseReturnApi.ErpPurchaseReturnRespVO>, 'items'> &
-  Pick<
-    PurchaseReturnApi.ErpPurchaseReturnRespVO,
-    'discountPercent' | 'discountPrice' | 'totalPrice' | 'otherPrice'
-  > & {
-    items: PurchaseOrderItemVO[] // 退货明细
-  }
-
-/** ERP 采购退货表单 */
-defineOptions({ name: 'PurchaseReturnForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
-const formData = ref<PurchaseReturnFormData>({
-  id: undefined as number | undefined,
-  supplierId: undefined as number | undefined,
-  accountId: undefined as number | undefined,
-  orderId: undefined as number | undefined,
-  returnTime: undefined,
-  remark: undefined as string | undefined,
-  fileUrl: '',
-  discountPercent: 0,
-  discountPrice: 0,
-  totalPrice: 0,
-  otherPrice: 0,
-  orderNo: undefined as string | undefined,
-  items: [] as PurchaseOrderItemVO[],
-  no: undefined as string | undefined // 退货单号，后端返回
-})
-const formRules = reactive({
-  supplierId: [{ required: true, message: '供应商不能为空', trigger: 'blur' }],
-  returnTime: [{ required: true, message: '退货时间不能为空', trigger: 'blur' }]
-})
-const disabled = computed(() => formType.value === 'detail')
-const formRef = ref() // 表单 Ref
-const supplierList = ref<SupplierApi.ErpSupplierRespVO[]>([]) // 供应商列表
-const accountList = ref<AccountApi.ErpAccountRespVO[]>([]) // 账户列表
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-
-/** 子表的表单 */
-const subTabsName = ref('item')
-const itemFormRef = ref()
-
-/** 计算 discountPrice、totalPrice 价格 */
-watch(
-  () => formData.value,
-  (val) => {
-    if (!val) {
-      return
-    }
-    // 计算
-    const totalPrice = val.items.reduce((prev, curr) => prev + (curr.totalPrice || 0), 0)
-    const discountPrice =
-      val.discountPercent != null
-        ? (erpPriceMultiply(totalPrice, val.discountPercent / 100.0) ?? 0)
-        : 0
-    formData.value.discountPrice = discountPrice
-    formData.value.totalPrice = totalPrice - discountPrice + val.otherPrice
-  },
-  { deep: true }
-)
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await PurchaseReturnApi.getPurchaseReturn(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 加载供应商列表
-  supplierList.value = await SupplierApi.getSupplierSimpleList()
-  // 加载用户列表
-  userList.value = await UserApi.getSimpleUserList()
-  // 加载账户列表
-  accountList.value = await AccountApi.getAccountSimpleList()
-  const defaultAccount = accountList.value.find((item) => item.defaultStatus)
-  if (defaultAccount) {
-    formData.value.accountId = defaultAccount.id
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 打开【可退货的订单列表】弹窗 */
-const purchaseOrderReturnEnableListRef = ref() // 可退货的订单列表 Ref
-const openPurchaseOrderReturnEnableList = () => {
-  purchaseOrderReturnEnableListRef.value.open()
-}
-
-const handlePurchaseOrderChange = (order: ErpPurchaseOrderRespVO) => {
-  // 将订单设置到退货单
-  formData.value.orderId = order.id
-  formData.value.orderNo = order.no
-  formData.value.supplierId = order.supplierId
-  formData.value.accountId = order.accountId
-  formData.value.discountPercent = order.discountPercent ?? 0
-  formData.value.remark = order.remark
-  formData.value.fileUrl = order.fileUrl ?? ''
-  // 将订单项设置到退货单项
-  const items = order.items as PurchaseOrderItemVO[]
-  items.forEach((item) => {
-    item.count = (item.inCount ?? 0) - (item.returnCount ?? 0)
-    item.orderItemId = item.id
-    item.id = undefined
-  })
-  formData.value.items = items.filter((item) => item.count > 0)
-}
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  await itemFormRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as PurchaseReturnApi.ErpPurchaseReturnSaveReqVO
-    if (formType.value === 'create') {
-      await PurchaseReturnApi.createPurchaseReturn(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await PurchaseReturnApi.updatePurchaseReturn(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined as number | undefined,
-    supplierId: undefined as number | undefined,
-    accountId: undefined as number | undefined,
-    orderId: undefined as number | undefined,
-    returnTime: undefined,
-    remark: undefined as string | undefined,
-    fileUrl: '',
-    discountPercent: 0,
-    discountPrice: 0,
-    totalPrice: 0,
-    otherPrice: 0,
-    orderNo: undefined,
-    items: [] as PurchaseOrderItemVO[],
-    no: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

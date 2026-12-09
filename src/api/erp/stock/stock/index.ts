@@ -23,12 +23,12 @@ export const getStockPage = async (params: ErpStockPageReqVO) => {
   return await request.get<PageResult<ErpStockRespVO[]>>({ url: `/erp/stock/page`, params })
 }
 
-/** 查询产品库存详情 */
+/** 查询产品库存 */
 export const getStock = async (id: number) => {
   return await request.get<ErpStockRespVO | null>({ url: `/erp/stock/get?id=` + id })
 }
 
-/** 查询产品库存详情（按产品 + 仓库） */
+/** 按产品和仓库查询产品库存 */
 export const getStockByProductAndWarehouse = async (productId: number, warehouseId: number) => {
   return await request.get<ErpStockRespVO | null>({
     url: `/erp/stock/get`,
@@ -36,7 +36,7 @@ export const getStockByProductAndWarehouse = async (productId: number, warehouse
   })
 }
 
-/** 获得产品库存数量 */
+/** 查询产品库存数量 */
 export const getStockCount = async (productId: number) => {
   return await request.get<number>({ url: `/erp/stock/get-count`, params: { productId } })
 }

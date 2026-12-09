@@ -18,7 +18,7 @@ export interface ErpStockCheckRespVO {
   checkTime: Date // 盘点时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
-  status: number // 状态
+  status: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
   fileUrl?: string // 附件 URL
   creator?: string // 创建人
@@ -69,7 +69,7 @@ export const getStockCheckPage = async (params: ErpStockCheckPageReqVO) => {
   return await request.get<PageResult<ErpStockCheckRespVO[]>>({ url: `/erp/stock-check/page`, params })
 }
 
-/** 查询库存盘点单详情 */
+/** 查询库存盘点单 */
 export const getStockCheck = async (id: number) => {
   return await request.get<ErpStockCheckRespVO>({ url: `/erp/stock-check/get?id=` + id })
 }
@@ -79,7 +79,7 @@ export const createStockCheck = async (data: ErpStockCheckSaveReqVO) => {
   return await request.post<number>({ url: `/erp/stock-check/create`, data })
 }
 
-/** 修改库存盘点单 */
+/** 更新库存盘点单 */
 export const updateStockCheck = async (data: ErpStockCheckSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/stock-check/update`, data })
 }

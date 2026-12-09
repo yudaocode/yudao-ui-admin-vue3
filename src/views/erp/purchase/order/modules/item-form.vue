@@ -1,3 +1,146 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+import type { PurchaseOrderItemVO } from '@/api/erp/purchase/order'
+
+import { getProductSimpleList } from '@/api/erp/product/product'
+import { getStockCount } from '@/api/erp/stock/stock'
+import {
+  erpCountInputFormatter,
+  erpPriceInputFormatter,
+  erpPriceMultiply,
+  getSumValue
+} from '@/utils'
+
+const props = defineProps<{
+  items: any[]
+  disabled?: boolean
+}>()
+const emit = defineEmits<{ import: [] }>()
+
+const formLoading = ref(false)
+const formData = ref<any[]>([])
+const formRules = reactive<FormRules>({
+  productId: [{ required: true, message: '产品不能为空', trigger: 'blur' }],
+  productPrice: [{ required: true, message: '产品单价不能为空', trigger: 'blur' }],
+  count: [{ required: true, message: '产品数量不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const productList = ref<ErpProductRespVO[]>([])
+
+/** 初始化设置订单项 */
+watch(
+  () => props.items,
+  async (val) => {
+    formData.value = val
+  },
+  { immediate: true }
+)
+
+/** 监听订单项变化，计算订单项总价 */
+watch(
+  () => formData.value,
+  (val) => {
+    if (!val || val.length === 0) {
+      return
+    }
+    // 循环处理
+    val.forEach((item) => {
+      item.totalProductPrice = erpPriceMultiply(item.productPrice, item.count)
+      item.taxPrice = erpPriceMultiply(item.totalProductPrice, item.taxPercent / 100.0)
+      if (item.totalProductPrice != null) {
+        item.totalPrice = item.totalProductPrice + (item.taxPrice || 0)
+      } else {
+        item.totalPrice = undefined
+      }
+    })
+  },
+  { deep: true }
+)
+
+/** 合计 */
+function getSummaries(param: SummaryMethodProps) {
+  const { columns, data } = param
+  const sums: string[] = []
+  columns.forEach((column, index: number) => {
+    if (index === 0) {
+      sums[index] = '合计'
+      return
+    }
+    if (['count', 'totalProductPrice', 'taxPrice', 'totalPrice'].includes(column.property)) {
+      const sum = getSumValue(data.map((item) => Number(item[column.property])))
+      sums[index] =
+        column.property === 'count' ? erpCountInputFormatter(sum) : erpPriceInputFormatter(sum)
+    } else {
+      sums[index] = ''
+    }
+  })
+
+  return sums
+}
+
+/** 添加采购订单项 */
+function handleAdd() {
+  const row = {
+    id: undefined,
+    productId: undefined,
+    productUnitName: undefined,
+    productBarCode: undefined,
+    productPrice: undefined,
+    stockCount: undefined,
+    count: 1,
+    totalProductPrice: undefined,
+    taxPercent: undefined,
+    taxPrice: undefined,
+    totalPrice: undefined,
+    remark: undefined
+  }
+  formData.value.push(row)
+}
+
+/** 移除采购订单项 */
+function handleRemove(index: number) {
+  formData.value.splice(index, 1)
+}
+
+/** 处理产品变更 */
+function onChangeProduct(productId: number | undefined, row: PurchaseOrderItemVO) {
+  const product = productList.value.find((item) => item.id === productId)
+  if (product) {
+    row.productUnitName = product.unitName
+    row.productBarCode = product.barCode
+    row.productPrice = product.purchasePrice
+  }
+  setStockCount(row)
+}
+
+/** 加载库存 */
+async function setStockCount(row: any) {
+  if (!row.productId) {
+    return
+  }
+  const count = await getStockCount(row.productId)
+  row.stockCount = count || 0
+}
+
+/** 校验采购订单项 */
+function validate() {
+  return formRef.value!.validate()
+}
+
+defineExpose({ validate })
+
+/** 初始化 */
+onMounted(async () => {
+  productList.value = await getProductSimpleList()
+  // 默认添加一个
+  if (formData.value.length === 0) {
+    handleAdd()
+  }
+})
+</script>
+
 <template>
   <el-form
     ref="formRef"
@@ -130,7 +273,7 @@
       </el-table-column>
       <el-table-column align="center" fixed="right" label="操作" width="60">
         <template #default="{ $index }">
-          <el-button @click="handleDelete($index)" link>—</el-button>
+          <el-button @click="handleRemove($index)" link>—</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -142,139 +285,3 @@
     </el-button>
   </el-row>
 </template>
-<script setup lang="ts">
-import * as ProductApi from '@/api/erp/product/product'
-import * as StockApi from '@/api/erp/stock/stock'
-import {
-  erpCountInputFormatter,
-  erpPriceInputFormatter,
-  erpPriceMultiply,
-  getSumValue
-} from '@/utils'
-
-const props = defineProps<{
-  items: any[]
-  disabled?: boolean
-}>()
-const formLoading = ref(false) // 表单的加载中
-const formData = ref<any[]>([])
-const formRules = reactive({
-  productId: [{ required: true, message: '产品不能为空', trigger: 'blur' }],
-  productPrice: [{ required: true, message: '产品单价不能为空', trigger: 'blur' }],
-  count: [{ required: true, message: '产品数量不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const productList = ref<ProductApi.ErpProductRespVO[]>([]) // 产品列表
-
-/** 初始化设置入库项 */
-watch(
-  () => props.items,
-  async (val) => {
-    formData.value = val
-  },
-  { immediate: true }
-)
-
-/** 监听合同产品变化，计算合同产品总价 */
-watch(
-  () => formData.value,
-  (val) => {
-    if (!val || val.length === 0) {
-      return
-    }
-    // 循环处理
-    val.forEach((item) => {
-      item.totalProductPrice = erpPriceMultiply(item.productPrice, item.count)
-      item.taxPrice = erpPriceMultiply(item.totalProductPrice, item.taxPercent / 100.0)
-      if (item.totalProductPrice != null) {
-        item.totalPrice = item.totalProductPrice + (item.taxPrice || 0)
-      } else {
-        item.totalPrice = undefined
-      }
-    })
-  },
-  { deep: true }
-)
-
-/** 合计 */
-const getSummaries = (param: SummaryMethodProps) => {
-  const { columns, data } = param
-  const sums: string[] = []
-  columns.forEach((column, index: number) => {
-    if (index === 0) {
-      sums[index] = '合计'
-      return
-    }
-    if (['count', 'totalProductPrice', 'taxPrice', 'totalPrice'].includes(column.property)) {
-      const sum = getSumValue(data.map((item) => Number(item[column.property])))
-      sums[index] =
-        column.property === 'count' ? erpCountInputFormatter(sum) : erpPriceInputFormatter(sum)
-    } else {
-      sums[index] = ''
-    }
-  })
-
-  return sums
-}
-
-/** 新增按钮操作 */
-const handleAdd = () => {
-  const row = {
-    id: undefined,
-    productId: undefined,
-    productUnitName: undefined, // 产品单位
-    productBarCode: undefined, // 产品条码
-    productPrice: undefined,
-    stockCount: undefined,
-    count: 1,
-    totalProductPrice: undefined,
-    taxPercent: undefined,
-    taxPrice: undefined,
-    totalPrice: undefined,
-    remark: undefined
-  }
-  formData.value.push(row)
-}
-
-/** 删除按钮操作 */
-const handleDelete = (index: number) => {
-  formData.value.splice(index, 1)
-}
-
-/** 处理产品变更 */
-const onChangeProduct = (productId, row) => {
-  const product = productList.value.find((item) => item.id === productId)
-  if (product) {
-    row.productUnitName = product.unitName
-    row.productBarCode = product.barCode
-    row.productPrice = product.purchasePrice
-  }
-  // 加载库存
-  setStockCount(row)
-}
-
-/** 加载库存 */
-const setStockCount = async (row: any) => {
-  if (!row.productId) {
-    return
-  }
-  const count = await StockApi.getStockCount(row.productId)
-  row.stockCount = count || 0
-}
-
-/** 表单校验 */
-const validate = () => {
-  return formRef.value.validate()
-}
-const emit = defineEmits(['import'])
-defineExpose({ validate })
-
-/** 初始化 */
-onMounted(async () => {
-  productList.value = await ProductApi.getProductSimpleList()
-  // 默认添加一个
-  if (formData.value.length === 0) {
-    handleAdd()
-  }
-})
-</script>

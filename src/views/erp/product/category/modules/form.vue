@@ -1,5 +1,108 @@
+<!-- 产品分类新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { ErpProductCategorySaveReqVO } from '@/api/erp/product/category'
+
+import {
+  createProductCategory,
+  getProductCategory,
+  getProductCategoryList,
+  updateProductCategory
+} from '@/api/erp/product/category'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { defaultProps, handleTree } from '@/utils/tree'
+
+defineOptions({ name: 'ProductCategoryForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create 新增；update 编辑
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}产品分类`)
+const formLoading = ref(false)
+const defaultData: Partial<ErpProductCategorySaveReqVO> = {
+  parentId: undefined,
+  name: undefined,
+  code: undefined,
+  sort: undefined,
+  status: CommonStatusEnum.ENABLE
+}
+const formData = ref<Partial<ErpProductCategorySaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<ErpProductCategorySaveReqVO>>({
+  parentId: [{ required: true, message: '上级编号不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
+  code: [{ required: true, message: '编码不能为空', trigger: 'blur' }],
+  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const productCategoryTree = ref<Tree[]>([])
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getProductCategory(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+  await loadProductCategoryTree()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as ErpProductCategorySaveReqVO
+    if (formType.value === 'create') {
+      await createProductCategory(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateProductCategory(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+/** 加载产品分类树 */
+async function loadProductCategoryTree() {
+  productCategoryTree.value = []
+  const data = await getProductCategoryList()
+  const root: Tree = { id: 0, name: '顶级产品分类', children: [] }
+  root.children = handleTree(data, 'id', 'parentId')
+  productCategoryTree.value.push(root)
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog :title="title" v-model="dialogVisible">
     <el-form
       ref="formRef"
       :model="formData"
@@ -44,102 +147,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as ProductCategoryApi from '@/api/erp/product/category'
-import { defaultProps, handleTree } from '@/utils/tree'
-import { CommonStatusEnum } from '@/utils/constants'
-
-/** ERP 产品分类 表单 */
-defineOptions({ name: 'ProductCategoryForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<ProductCategoryApi.ErpProductCategoryRespVO>>({
-  id: undefined,
-  parentId: undefined,
-  name: undefined,
-  code: undefined,
-  sort: undefined,
-  status: CommonStatusEnum.ENABLE
-})
-const formRules = reactive({
-  parentId: [{ required: true, message: '上级编号不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
-  code: [{ required: true, message: '编码不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const productCategoryTree = ref() // 树形结构
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await ProductCategoryApi.getProductCategory(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  await getProductCategoryTree()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as ProductCategoryApi.ErpProductCategorySaveReqVO
-    if (formType.value === 'create') {
-      await ProductCategoryApi.createProductCategory(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await ProductCategoryApi.updateProductCategory(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    parentId: undefined,
-    name: undefined,
-    code: undefined,
-    sort: undefined,
-    status: CommonStatusEnum.ENABLE
-  }
-  formRef.value?.resetFields()
-}
-
-/** 获得产品分类树 */
-const getProductCategoryTree = async () => {
-  productCategoryTree.value = []
-  const data = await ProductCategoryApi.getProductCategoryList()
-  const root: Tree = { id: 0, name: '顶级产品分类', children: [] }
-  root.children = handleTree(data, 'id', 'parentId')
-  productCategoryTree.value.push(root)
-}
-</script>

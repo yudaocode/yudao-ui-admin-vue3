@@ -1,5 +1,147 @@
+<!-- 付款单新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { ErpAccountRespVO } from '@/api/erp/finance/account'
+import type { ErpFinancePaymentRespVO, ErpFinancePaymentSaveReqVO } from '@/api/erp/finance/payment'
+import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { getAccountSimpleList } from '@/api/erp/finance/account'
+import {
+  createFinancePayment,
+  getFinancePayment,
+  updateFinancePayment
+} from '@/api/erp/finance/payment'
+import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
+import { getSimpleUserList } from '@/api/system/user'
+import { erpPriceInputFormatter } from '@/utils'
+
+import FinancePaymentItemForm from './item-form.vue'
+
+/** 付款单表单数据：金额参与实时计算 */
+type FinancePaymentFormData = Partial<ErpFinancePaymentRespVO> &
+  Pick<ErpFinancePaymentRespVO, 'totalPrice' | 'discountPrice' | 'paymentPrice' | 'items'> & {
+    fileUrl?: string // 附件地址，前端独有字段，后端不返回
+  }
+
+defineOptions({ name: 'FinancePaymentForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create 新增；update 编辑；detail 详情
+const title = computed(() => (formType.value ? t('action.' + formType.value) : ''))
+const formLoading = ref(false)
+const formData = ref<FinancePaymentFormData>(buildDefaultData())
+const formRules = reactive<FormRules<ErpFinancePaymentSaveReqVO>>({
+  supplierId: [{ required: true, message: '供应商不能为空', trigger: 'blur' }],
+  paymentTime: [{ required: true, message: '付款时间不能为空', trigger: 'blur' }]
+})
+const disabled = computed(() => formType.value === 'detail')
+const formRef = ref<FormInstance>()
+const supplierList = ref<ErpSupplierRespVO[]>([])
+const accountList = ref<ErpAccountRespVO[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const subTabsName = ref('item')
+const itemFormRef = ref<InstanceType<typeof FinancePaymentItemForm>>()
+
+/** 构建默认表单数据 */
+function buildDefaultData(): FinancePaymentFormData {
+  return {
+    id: undefined,
+    supplierId: undefined,
+    accountId: undefined,
+    financeUserId: undefined,
+    paymentTime: undefined,
+    remark: undefined,
+    fileUrl: '',
+    totalPrice: 0,
+    discountPrice: 0,
+    paymentPrice: 0,
+    items: [],
+    no: undefined // 付款单号，后端返回
+  }
+}
+
+/** 计算 discountPrice、totalPrice 价格 */
+watch(
+  () => formData.value,
+  (val) => {
+    if (!val) {
+      return
+    }
+    const totalPrice = val.items.reduce((prev, curr) => prev + (curr.paymentPrice || 0), 0)
+    formData.value.totalPrice = totalPrice
+    formData.value.paymentPrice = totalPrice - val.discountPrice
+  },
+  { deep: true }
+)
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  formType.value = type
+  resetForm()
+  dialogVisible.value = true
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getFinancePayment(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+  // 加载供应商列表
+  supplierList.value = await getSupplierSimpleList()
+  // 加载用户列表
+  userList.value = await getSimpleUserList()
+  // 加载账户列表
+  accountList.value = await getAccountSimpleList()
+  const defaultAccount = accountList.value.find((item) => item.defaultStatus)
+  if (defaultAccount) {
+    formData.value.accountId = defaultAccount.id
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value || !itemFormRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  await itemFormRef.value.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as ErpFinancePaymentSaveReqVO
+    if (formType.value === 'create') {
+      await createFinancePayment(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateFinancePayment(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = buildDefaultData()
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="1080">
+  <Dialog :title="title" v-model="dialogVisible" width="1080">
     <el-form
       ref="formRef"
       :model="formData"
@@ -144,144 +286,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import * as FinancePaymentApi from '@/api/erp/finance/payment'
-import FinancePaymentItemForm from './item-form.vue'
-import * as SupplierApi from '@/api/erp/purchase/supplier'
-import { erpPriceInputFormatter } from '@/utils'
-import * as UserApi from '@/api/system/user'
-import * as AccountApi from '@/api/erp/finance/account'
-
-/** 付款单表单数据：金额参与实时计算 */
-type FinancePaymentFormData = Partial<FinancePaymentApi.ErpFinancePaymentRespVO> &
-  Pick<
-    FinancePaymentApi.ErpFinancePaymentRespVO,
-    'totalPrice' | 'discountPrice' | 'paymentPrice' | 'items'
-  > & {
-    fileUrl?: string // 附件地址，前端独有字段，后端不返回
-  }
-
-/** ERP 付款单表单 */
-defineOptions({ name: 'FinancePaymentForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
-const formData = ref<FinancePaymentFormData>({
-  id: undefined as number | undefined,
-  supplierId: undefined as number | undefined,
-  accountId: undefined as number | undefined,
-  financeUserId: undefined as number | undefined,
-  paymentTime: undefined,
-  remark: undefined as string | undefined,
-  fileUrl: '',
-  totalPrice: 0,
-  discountPrice: 0,
-  paymentPrice: 0,
-  items: [] as FinancePaymentApi.ErpFinancePaymentItemRespVO[],
-  no: undefined as string | undefined // 付款单号，后端返回
-})
-const formRules = reactive({
-  supplierId: [{ required: true, message: '供应商不能为空', trigger: 'blur' }],
-  paymentTime: [{ required: true, message: '付款时间不能为空', trigger: 'blur' }]
-})
-const disabled = computed(() => formType.value === 'detail')
-const formRef = ref() // 表单 Ref
-const supplierList = ref<SupplierApi.ErpSupplierRespVO[]>([]) // 供应商列表
-const accountList = ref<AccountApi.ErpAccountRespVO[]>([]) // 账户列表
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-
-/** 子表的表单 */
-const subTabsName = ref('item')
-const itemFormRef = ref()
-
-/** 计算 discountPrice、totalPrice 价格 */
-watch(
-  () => formData.value,
-  (val) => {
-    if (!val) {
-      return
-    }
-    const totalPrice = val.items.reduce((prev, curr) => prev + (curr.paymentPrice || 0), 0)
-    formData.value.totalPrice = totalPrice
-    formData.value.paymentPrice = totalPrice - val.discountPrice
-  },
-  { deep: true }
-)
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await FinancePaymentApi.getFinancePayment(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 加载供应商列表
-  supplierList.value = await SupplierApi.getSupplierSimpleList()
-  // 加载用户列表
-  userList.value = await UserApi.getSimpleUserList()
-  // 加载账户列表
-  accountList.value = await AccountApi.getAccountSimpleList()
-  const defaultAccount = accountList.value.find((item) => item.defaultStatus)
-  if (defaultAccount) {
-    formData.value.accountId = defaultAccount.id
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  await itemFormRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as FinancePaymentApi.ErpFinancePaymentSaveReqVO
-    if (formType.value === 'create') {
-      await FinancePaymentApi.createFinancePayment(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await FinancePaymentApi.updateFinancePayment(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined as number | undefined,
-    supplierId: undefined as number | undefined,
-    accountId: undefined as number | undefined,
-    financeUserId: undefined as number | undefined,
-    paymentTime: undefined,
-    remark: undefined as string | undefined,
-    fileUrl: '',
-    totalPrice: 0,
-    discountPrice: 0,
-    paymentPrice: 0,
-    items: [] as FinancePaymentApi.ErpFinancePaymentItemRespVO[],
-    no: undefined as string | undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

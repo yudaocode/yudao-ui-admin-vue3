@@ -18,7 +18,7 @@ export interface ErpStockMoveRespVO {
   moveTime: Date // 调拨时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
-  status: number // 状态
+  status: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
   fileUrl?: string // 附件 URL
   creator?: string // 创建人
@@ -69,7 +69,7 @@ export const getStockMovePage = async (params: ErpStockMovePageReqVO) => {
   return await request.get<PageResult<ErpStockMoveRespVO[]>>({ url: `/erp/stock-move/page`, params })
 }
 
-/** 查询库存调拨单详情 */
+/** 查询库存调拨单 */
 export const getStockMove = async (id: number) => {
   return await request.get<ErpStockMoveRespVO>({ url: `/erp/stock-move/get?id=` + id })
 }
@@ -79,7 +79,7 @@ export const createStockMove = async (data: ErpStockMoveSaveReqVO) => {
   return await request.post<number>({ url: `/erp/stock-move/create`, data })
 }
 
-/** 修改库存调拨单 */
+/** 更新库存调拨单 */
 export const updateStockMove = async (data: ErpStockMoveSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/stock-move/update`, data })
 }

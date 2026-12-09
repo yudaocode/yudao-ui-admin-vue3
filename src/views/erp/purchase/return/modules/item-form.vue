@@ -1,3 +1,128 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
+
+import { getStockByProductAndWarehouse, getStockCount } from '@/api/erp/stock/stock'
+import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import {
+  erpCountInputFormatter,
+  erpPriceInputFormatter,
+  erpPriceMultiply,
+  getSumValue
+} from '@/utils'
+
+const props = defineProps<{
+  items: any[]
+  disabled?: boolean
+}>()
+
+const formLoading = ref(false)
+const formData = ref<any[]>([])
+const formRules = reactive<FormRules>({
+  warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'blur' }],
+  productId: [{ required: true, message: '产品不能为空', trigger: 'blur' }],
+  count: [{ required: true, message: '产品数量不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const warehouseList = ref<ErpWarehouseRespVO[]>([])
+const defaultWarehouse = ref<ErpWarehouseRespVO>()
+
+/** 初始化设置退货项 */
+watch(
+  () => props.items,
+  async (val) => {
+    val.forEach((item) => {
+      if (item.warehouseId == null) {
+        item.warehouseId = defaultWarehouse.value?.id
+      }
+      if (item.stockCount === null && item.warehouseId != null) {
+        setStockCount(item)
+      }
+    })
+    formData.value = val
+  },
+  { immediate: true }
+)
+
+/** 监听退货项变化，计算退货项总价 */
+watch(
+  () => formData.value,
+  (val) => {
+    if (!val || val.length === 0) {
+      return
+    }
+    // 循环处理
+    val.forEach((item) => {
+      item.totalProductPrice = erpPriceMultiply(item.productPrice, item.count)
+      item.taxPrice = erpPriceMultiply(item.totalProductPrice, item.taxPercent / 100.0)
+      if (item.totalProductPrice != null) {
+        item.totalPrice = item.totalProductPrice + (item.taxPrice || 0)
+      } else {
+        item.totalPrice = undefined
+      }
+    })
+  },
+  { deep: true }
+)
+
+/** 合计 */
+function getSummaries(param: SummaryMethodProps) {
+  const { columns, data } = param
+  const sums: string[] = []
+  columns.forEach((column, index: number) => {
+    if (index === 0) {
+      sums[index] = '合计'
+      return
+    }
+    if (['count', 'totalProductPrice', 'taxPrice', 'totalPrice'].includes(column.property)) {
+      const sum = getSumValue(data.map((item) => Number(item[column.property])))
+      sums[index] =
+        column.property === 'count' ? erpCountInputFormatter(sum) : erpPriceInputFormatter(sum)
+    } else {
+      sums[index] = ''
+    }
+  })
+
+  return sums
+}
+
+/** 移除采购退货项 */
+function handleRemove(index: number) {
+  formData.value.splice(index, 1)
+}
+
+/** 处理仓库变更 */
+function onChangeWarehouse(_warehouseId: number | undefined, row: any) {
+  setStockCount(row)
+}
+
+/** 加载库存 */
+async function setStockCount(row: any) {
+  if (!row.productId) {
+    return
+  }
+  const count =
+    row.warehouseId == null
+      ? await getStockCount(row.productId)
+      : (await getStockByProductAndWarehouse(row.productId, row.warehouseId))?.count
+  row.stockCount = count || 0
+}
+
+/** 校验采购退货项 */
+function validate() {
+  return formRef.value!.validate()
+}
+
+defineExpose({ validate })
+
+/** 初始化 */
+onMounted(async () => {
+  warehouseList.value = await getWarehouseSimpleList()
+  defaultWarehouse.value = warehouseList.value.find((item) => item.defaultStatus)
+})
+</script>
+
 <template>
   <el-form
     ref="formRef"
@@ -161,7 +286,7 @@
       </el-table-column>
       <el-table-column align="center" fixed="right" label="操作" width="60">
         <template #default="{ $index }">
-          <el-button :disabled="formData.length === 1" @click="handleDelete($index)" link>
+          <el-button :disabled="formData.length === 1" @click="handleRemove($index)" link>
             —
           </el-button>
         </template>
@@ -169,121 +294,3 @@
     </el-table>
   </el-form>
 </template>
-<script setup lang="ts">
-import * as StockApi from '@/api/erp/stock/stock'
-import {
-  erpCountInputFormatter,
-  erpPriceInputFormatter,
-  erpPriceMultiply,
-  getSumValue
-} from '@/utils'
-import * as WarehouseApi from '@/api/erp/stock/warehouse'
-
-const props = defineProps<{
-  items: any[]
-  disabled?: boolean
-}>()
-const formLoading = ref(false) // 表单的加载中
-const formData = ref<any[]>([])
-const formRules = reactive({
-  warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'blur' }],
-  productId: [{ required: true, message: '产品不能为空', trigger: 'blur' }],
-  count: [{ required: true, message: '产品数量不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const warehouseList = ref<WarehouseApi.ErpWarehouseRespVO[]>([]) // 仓库列表
-const defaultWarehouse = ref<WarehouseApi.ErpWarehouseRespVO>() // 默认仓库
-
-/** 初始化设置出库项 */
-watch(
-  () => props.items,
-  async (val) => {
-    val.forEach((item) => {
-      if (item.warehouseId == null) {
-        item.warehouseId = defaultWarehouse.value?.id
-      }
-      if (item.stockCount === null && item.warehouseId != null) {
-        setStockCount(item)
-      }
-    })
-    formData.value = val
-  },
-  { immediate: true }
-)
-
-/** 监听合同产品变化，计算合同产品总价 */
-watch(
-  () => formData.value,
-  (val) => {
-    if (!val || val.length === 0) {
-      return
-    }
-    // 循环处理
-    val.forEach((item) => {
-      item.totalProductPrice = erpPriceMultiply(item.productPrice, item.count)
-      item.taxPrice = erpPriceMultiply(item.totalProductPrice, item.taxPercent / 100.0)
-      if (item.totalProductPrice != null) {
-        item.totalPrice = item.totalProductPrice + (item.taxPrice || 0)
-      } else {
-        item.totalPrice = undefined
-      }
-    })
-  },
-  { deep: true }
-)
-
-/** 合计 */
-const getSummaries = (param: SummaryMethodProps) => {
-  const { columns, data } = param
-  const sums: string[] = []
-  columns.forEach((column, index: number) => {
-    if (index === 0) {
-      sums[index] = '合计'
-      return
-    }
-    if (['count', 'totalProductPrice', 'taxPrice', 'totalPrice'].includes(column.property)) {
-      const sum = getSumValue(data.map((item) => Number(item[column.property])))
-      sums[index] =
-        column.property === 'count' ? erpCountInputFormatter(sum) : erpPriceInputFormatter(sum)
-    } else {
-      sums[index] = ''
-    }
-  })
-
-  return sums
-}
-
-/** 删除按钮操作 */
-const handleDelete = (index: number) => {
-  formData.value.splice(index, 1)
-}
-
-/** 处理仓库变更 */
-const onChangeWarehouse = (_warehouseId: number, row: any) => {
-  setStockCount(row)
-}
-
-/** 加载库存 */
-const setStockCount = async (row: any) => {
-  if (!row.productId) {
-    return
-  }
-  const count =
-    row.warehouseId == null
-      ? await StockApi.getStockCount(row.productId)
-      : (await StockApi.getStockByProductAndWarehouse(row.productId, row.warehouseId))?.count
-  row.stockCount = count || 0
-}
-
-/** 表单校验 */
-const validate = () => {
-  return formRef.value.validate()
-}
-defineExpose({ validate })
-
-/** 初始化 */
-onMounted(async () => {
-  warehouseList.value = await WarehouseApi.getWarehouseSimpleList()
-  defaultWarehouse.value = warehouseList.value.find((item) => item.defaultStatus)
-})
-</script>

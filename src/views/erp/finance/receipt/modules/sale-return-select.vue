@@ -1,4 +1,89 @@
 <!-- 可退款的销售退货单列表 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+import type { ErpSaleReturnPageReqVO, ErpSaleReturnRespVO } from '@/api/erp/sale/return'
+
+import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSaleReturnPage } from '@/api/erp/sale/return'
+import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { dateFormatter2 } from '@/utils/formatTime'
+
+defineOptions({ name: 'SaleReturnRefundEnableList' })
+const emit = defineEmits<{ success: [value: ErpSaleReturnRespVO[]] }>()
+
+const list = ref<ErpSaleReturnRespVO[]>([])
+const total = ref(0)
+const loading = ref(false)
+const dialogVisible = ref(false)
+const queryParams = reactive<ErpSaleReturnPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  productId: undefined,
+  returnTime: [],
+  refundEnable: true,
+  customerId: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const productList = ref<ErpProductRespVO[]>([])
+const selectionList = ref<ErpSaleReturnRespVO[]>([])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSaleReturnPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  selectionList.value = []
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 记录勾选的销售退货单 */
+function handleSelectionChange(rows: ErpSaleReturnRespVO[]) {
+  selectionList.value = rows
+}
+
+/** 打开弹窗 */
+async function open(customerId: number) {
+  dialogVisible.value = true
+  await nextTick() // 等待，避免 queryFormRef 为空
+  // 加载可退款的销售退货单列表
+  queryParams.customerId = customerId
+  await handleReset()
+  // 加载产品列表
+  productList.value = await getProductSimpleList()
+}
+
+/** 提交选择 */
+function submitForm() {
+  try {
+    emit('success', selectionList.value)
+  } finally {
+    // 关闭弹窗
+    dialogVisible.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog
     title="选择销售退货（仅展示可退款）"
@@ -8,7 +93,7 @@
     width="1080"
   >
     <ContentWrap>
-      <!-- 搜索工作栏 -->
+      <!-- 搜索 -->
       <el-form
         class="-mb-15px"
         :model="queryParams"
@@ -54,11 +139,12 @@
         </el-form-item>
         <el-form-item>
           <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+          <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         </el-form-item>
       </el-form>
     </ContentWrap>
 
+    <!-- 列表 -->
     <ContentWrap>
       <el-table
         v-loading="loading"
@@ -105,7 +191,7 @@
         v-model:limit="queryParams.pageSize"
         v-model:page="queryParams.pageNo"
         :total="total"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
     <template #footer>
@@ -116,84 +202,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { ElTable } from 'element-plus'
-import { dateFormatter2 } from '@/utils/formatTime'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import * as ProductApi from '@/api/erp/product/product'
-import * as SaleReturnApi from '@/api/erp/sale/return'
-
-defineOptions({ name: 'SaleReturnPaymentEnableList' })
-
-const list = ref<SaleReturnApi.ErpSaleReturnRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const loading = ref(false) // 列表的加载中
-const dialogVisible = ref(false) // 弹窗的是否展示
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  productId: undefined,
-  returnTime: [],
-  refundEnable: true,
-  customerId: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const productList = ref<ProductApi.ErpProductRespVO[]>([]) // 产品列表
-
-/** 选中操作 */
-const selectionList = ref<SaleReturnApi.ErpSaleReturnRespVO[]>([])
-const handleSelectionChange = (rows: SaleReturnApi.ErpSaleReturnRespVO[]) => {
-  selectionList.value = rows
-}
-
-/** 打开弹窗 */
-const open = async (customerId: number) => {
-  dialogVisible.value = true
-  await nextTick() // 等待，避免 queryFormRef 为空
-  // 加载列表
-  queryParams.customerId = customerId
-  await resetQuery()
-  // 加载产品列表
-  productList.value = await ProductApi.getProductSimpleList()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交选择 */
-const emits = defineEmits<{
-  (e: 'success', value: SaleReturnApi.ErpSaleReturnRespVO[]): void
-}>()
-const submitForm = () => {
-  try {
-    emits('success', selectionList.value)
-  } finally {
-    // 关闭弹窗
-    dialogVisible.value = false
-  }
-}
-
-/** 加载列表  */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await SaleReturnApi.getSaleReturnPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  selectionList.value = []
-  getList()
-}
-</script>

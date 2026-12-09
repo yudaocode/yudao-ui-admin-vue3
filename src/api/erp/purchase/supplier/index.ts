@@ -17,7 +17,7 @@ export interface ErpSupplierRespVO {
   email?: string // 电子邮箱
   fax?: string // 传真
   remark?: string // 备注
-  status: number // 开启状态
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
   sort: number // 排序
   taxNo?: string // 纳税人识别号
   taxPercent?: number // 税率
@@ -56,7 +56,7 @@ export const getSupplierSimpleList = async () => {
   return await request.get<ErpSupplierRespVO[]>({ url: `/erp/supplier/simple-list` })
 }
 
-/** 查询供应商详情 */
+/** 查询供应商 */
 export const getSupplier = async (id: number) => {
   return await request.get<ErpSupplierRespVO>({ url: `/erp/supplier/get?id=` + id })
 }
@@ -66,7 +66,7 @@ export const createSupplier = async (data: ErpSupplierSaveReqVO) => {
   return await request.post<number>({ url: `/erp/supplier/create`, data })
 }
 
-/** 修改供应商 */
+/** 更新供应商 */
 export const updateSupplier = async (data: ErpSupplierSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/supplier/update`, data })
 }

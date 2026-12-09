@@ -6,7 +6,7 @@ export interface ErpSaleOutPageReqVO extends PageParam {
   customerId?: number // 客户编号
   outTime?: string[] // 出库时间
   remark?: string // 备注
-  status?: number // 出库状态
+  status?: number // 出库状态，参见 ErpAuditStatus 枚举
   creator?: string // 创建者
   productId?: number // 产品编号
   warehouseId?: number // 仓库编号
@@ -20,7 +20,7 @@ export interface ErpSaleOutPageReqVO extends PageParam {
 export interface ErpSaleOutRespVO {
   id: number // 编号
   no: string // 出库单编号
-  status: number // 出库状态
+  status: number // 出库状态，参见 ErpAuditStatus 枚举
   customerId: number // 客户编号
   customerName?: string // 客户名称
   accountId: number // 结算账户编号
@@ -95,7 +95,7 @@ export const getSaleOutPage = async (params: ErpSaleOutPageReqVO) => {
   return await request.get<PageResult<ErpSaleOutRespVO[]>>({ url: `/erp/sale-out/page`, params })
 }
 
-/** 查询销售出库详情 */
+/** 查询销售出库 */
 export const getSaleOut = async (id: number) => {
   return await request.get<ErpSaleOutRespVO>({ url: `/erp/sale-out/get?id=` + id })
 }
@@ -105,7 +105,7 @@ export const createSaleOut = async (data: ErpSaleOutSaveReqVO) => {
   return await request.post<number>({ url: `/erp/sale-out/create`, data })
 }
 
-/** 修改销售出库 */
+/** 更新销售出库 */
 export const updateSaleOut = async (data: ErpSaleOutSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/sale-out/update`, data })
 }

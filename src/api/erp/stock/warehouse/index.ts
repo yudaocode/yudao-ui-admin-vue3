@@ -16,7 +16,7 @@ export interface ErpWarehouseRespVO {
   principal?: string // 负责人
   warehousePrice?: number // 仓储费，单位：元
   truckagePrice?: number // 搬运费，单位：元
-  status: number // 开启状态
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
   defaultStatus?: boolean // 是否默认
   createTime: Date // 创建时间
 }
@@ -44,7 +44,7 @@ export const getWarehouseSimpleList = async () => {
   return await request.get<ErpWarehouseRespVO[]>({ url: `/erp/warehouse/simple-list` })
 }
 
-/** 查询仓库详情 */
+/** 查询仓库 */
 export const getWarehouse = async (id: number) => {
   return await request.get<ErpWarehouseRespVO>({ url: `/erp/warehouse/get?id=` + id })
 }
@@ -54,12 +54,12 @@ export const createWarehouse = async (data: ErpWarehouseSaveReqVO) => {
   return await request.post<number>({ url: `/erp/warehouse/create`, data })
 }
 
-/** 修改仓库 */
+/** 更新仓库 */
 export const updateWarehouse = async (data: ErpWarehouseSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/warehouse/update`, data })
 }
 
-/** 修改仓库默认状态 */
+/** 更新仓库默认状态 */
 export const updateWarehouseDefaultStatus = async (id: number, defaultStatus: boolean) => {
   return await request.put<boolean>({
     url: `/erp/warehouse/update-default-status`,

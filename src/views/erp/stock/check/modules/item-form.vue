@@ -1,3 +1,156 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
+
+import { getProductSimpleList } from '@/api/erp/product/product'
+import { getStockByProductAndWarehouse } from '@/api/erp/stock/stock'
+import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import {
+  erpCountInputFormatter,
+  erpPriceInputFormatter,
+  erpPriceMultiply,
+  getSumValue
+} from '@/utils'
+
+const props = defineProps<{
+  items: any[]
+  disabled?: boolean
+}>()
+const emit = defineEmits<{ import: [] }>()
+
+const formLoading = ref(false)
+const formData = ref<any[]>([])
+const formRules = reactive<FormRules>({
+  inId: [{ required: true, message: '盘点编号不能为空', trigger: 'blur' }],
+  warehouseId: [{ required: true, message: '仓库名字不能为空', trigger: 'blur' }],
+  productId: [{ required: true, message: '产品不能为空', trigger: 'blur' }],
+  count: [{ required: true, message: '产品数量不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const productList = ref<ErpProductRespVO[]>([])
+const warehouseList = ref<ErpWarehouseRespVO[]>([])
+const defaultWarehouse = ref<ErpWarehouseRespVO>()
+
+/** 初始化设置盘点项 */
+watch(
+  () => props.items,
+  async (val) => {
+    formData.value = val
+  },
+  { immediate: true }
+)
+
+/** 监听盘点项变化，计算盈亏数量和合计金额 */
+watch(
+  () => formData.value,
+  (val) => {
+    if (!val || val.length === 0) {
+      return
+    }
+    // 循环处理
+    val.forEach((item) => {
+      if (item.stockCount != null && item.actualCount != null) {
+        item.count = item.actualCount - item.stockCount
+      } else {
+        item.count = undefined
+      }
+      item.totalPrice = erpPriceMultiply(item.productPrice, item.count)
+    })
+  },
+  { deep: true }
+)
+
+/** 合计 */
+function getSummaries(param: SummaryMethodProps) {
+  const { columns, data } = param
+  const sums: string[] = []
+  columns.forEach((column, index) => {
+    if (index === 0) {
+      sums[index] = '合计'
+      return
+    }
+    if (['count', 'totalPrice'].includes(column.property)) {
+      const sum = getSumValue(data.map((item) => Number(item[column.property])))
+      sums[index] =
+        column.property === 'count' ? erpCountInputFormatter(sum) : erpPriceInputFormatter(sum)
+    } else {
+      sums[index] = ''
+    }
+  })
+
+  return sums
+}
+
+/** 添加库存盘点项 */
+function handleAdd() {
+  const row = {
+    id: undefined,
+    warehouseId: defaultWarehouse.value?.id,
+    productId: undefined,
+    productUnitName: undefined,
+    productBarCode: undefined,
+    productPrice: undefined,
+    stockCount: undefined,
+    actualCount: undefined,
+    count: undefined,
+    totalPrice: undefined,
+    remark: undefined
+  }
+  formData.value.push(row)
+}
+
+/** 移除库存盘点项 */
+function handleRemove(index: number) {
+  formData.value.splice(index, 1)
+}
+
+/** 处理仓库变更 */
+function onChangeWarehouse(_warehouseId: number | undefined, row) {
+  setStockCount(row)
+}
+
+/** 处理产品变更 */
+function onChangeProduct(productId: number | undefined, row) {
+  const product = productList.value.find((item) => item.id === productId)
+  if (product) {
+    row.productUnitName = product.unitName
+    row.productBarCode = product.barCode
+    row.productPrice = product.minPrice
+  }
+  setStockCount(row)
+}
+
+/** 加载库存 */
+async function setStockCount(row) {
+  if (!row.productId || !row.warehouseId) {
+    return
+  }
+  const stock = await getStockByProductAndWarehouse(row.productId, row.warehouseId)
+  row.stockCount = stock ? stock.count : 0
+  row.actualCount = row.stockCount
+}
+
+/** 校验库存盘点项 */
+function validate() {
+  return formRef.value!.validate()
+}
+
+defineExpose({ validate })
+
+/** 初始化 */
+onMounted(async () => {
+  productList.value = await getProductSimpleList()
+  warehouseList.value = await getWarehouseSimpleList()
+  defaultWarehouse.value = warehouseList.value.find((item) => item.defaultStatus)
+  // 默认添加一个
+  if (formData.value.length === 0) {
+    handleAdd()
+  }
+})
+</script>
+
 <template>
   <el-form
     ref="formRef"
@@ -132,7 +285,7 @@
       </el-table-column>
       <el-table-column align="center" fixed="right" label="操作" width="60">
         <template #default="{ $index }">
-          <el-button @click="handleDelete($index)" link>—</el-button>
+          <el-button @click="handleRemove($index)" link>—</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -144,150 +297,3 @@
     </el-button>
   </el-row>
 </template>
-<script setup lang="ts">
-import * as ProductApi from '@/api/erp/product/product'
-import * as WarehouseApi from '@/api/erp/stock/warehouse'
-import * as StockApi from '@/api/erp/stock/stock'
-import {
-  erpCountInputFormatter,
-  erpPriceInputFormatter,
-  erpPriceMultiply,
-  getSumValue
-} from '@/utils'
-
-const props = defineProps<{
-  items: any[]
-  disabled?: boolean
-}>()
-const formLoading = ref(false) // 表单的加载中
-const formData = ref<any[]>([])
-const formRules = reactive<Recordable<any[]>>({
-  inId: [{ required: true, message: '盘点编号不能为空', trigger: 'blur' }],
-  warehouseId: [{ required: true, message: '仓库名字不能为空', trigger: 'blur' }],
-  productId: [{ required: true, message: '产品不能为空', trigger: 'blur' }],
-  count: [{ required: true, message: '产品数量不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const productList = ref<ProductApi.ErpProductRespVO[]>([]) // 产品列表
-const warehouseList = ref<WarehouseApi.ErpWarehouseRespVO[]>([]) // 仓库列表
-const defaultWarehouse = ref<WarehouseApi.ErpWarehouseRespVO>() // 默认仓库
-
-/** 初始化设置盘点项 */
-watch(
-  () => props.items,
-  async (val) => {
-    formData.value = val
-  },
-  { immediate: true }
-)
-
-/** 监听合同产品变化，计算合同产品总价 */
-watch(
-  () => formData.value,
-  (val) => {
-    if (!val || val.length === 0) {
-      return
-    }
-    // 循环处理
-    val.forEach((item) => {
-      if (item.stockCount != null && item.actualCount != null) {
-        item.count = item.actualCount - item.stockCount
-      } else {
-        item.count = undefined
-      }
-      item.totalPrice = erpPriceMultiply(item.productPrice, item.count)
-    })
-  },
-  { deep: true }
-)
-
-/** 合计 */
-const getSummaries = (param: SummaryMethodProps) => {
-  const { columns, data } = param
-  const sums: string[] = []
-  columns.forEach((column, index) => {
-    if (index === 0) {
-      sums[index] = '合计'
-      return
-    }
-    if (['count', 'totalPrice'].includes(column.property)) {
-      const sum = getSumValue(data.map((item) => Number(item[column.property])))
-      sums[index] =
-        column.property === 'count' ? erpCountInputFormatter(sum) : erpPriceInputFormatter(sum)
-    } else {
-      sums[index] = ''
-    }
-  })
-
-  return sums
-}
-
-/** 新增按钮操作 */
-const handleAdd = () => {
-  const row = {
-    id: undefined,
-    warehouseId: defaultWarehouse.value?.id,
-    productId: undefined,
-    productUnitName: undefined, // 产品单位
-    productBarCode: undefined, // 产品条码
-    productPrice: undefined,
-    stockCount: undefined,
-    actualCount: undefined,
-    count: undefined,
-    totalPrice: undefined,
-    remark: undefined
-  }
-  formData.value.push(row)
-}
-
-/** 删除按钮操作 */
-const handleDelete = (index) => {
-  formData.value.splice(index, 1)
-}
-
-/** 处理仓库变更 */
-const onChangeWarehouse = (_warehouseId, row) => {
-  // 加载库存
-  setStockCount(row)
-}
-
-/** 处理产品变更 */
-const onChangeProduct = (productId, row) => {
-  const product = productList.value.find((item) => item.id === productId)
-  if (product) {
-    row.productUnitName = product.unitName
-    row.productBarCode = product.barCode
-    row.productPrice = product.minPrice
-  }
-  // 加载库存
-  setStockCount(row)
-}
-
-/** 加载库存 */
-const setStockCount = async (row) => {
-  if (!row.productId || !row.warehouseId) {
-    return
-  }
-  const stock = await StockApi.getStockByProductAndWarehouse(row.productId, row.warehouseId)
-  row.stockCount = stock ? stock.count : 0
-  row.actualCount = row.stockCount
-}
-
-/** 表单校验 */
-const validate = () => {
-  return formRef.value.validate()
-}
-const emit = defineEmits(['import'])
-defineExpose({ validate })
-
-/** 初始化 */
-onMounted(async () => {
-  productList.value = await ProductApi.getProductSimpleList()
-  warehouseList.value = await WarehouseApi.getWarehouseSimpleList()
-  defaultWarehouse.value = warehouseList.value.find((item) => item.defaultStatus)
-  // 默认添加一个
-  if (formData.value.length === 0) {
-    handleAdd()
-  }
-})
-</script>

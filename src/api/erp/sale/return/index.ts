@@ -6,7 +6,7 @@ export interface ErpSaleReturnPageReqVO extends PageParam {
   customerId?: number // 客户编号
   returnTime?: string[] // 退货时间
   remark?: string // 备注
-  status?: number // 退货状态
+  status?: number // 退货状态，参见 ErpAuditStatus 枚举
   creator?: string // 创建者
   productId?: number // 产品编号
   warehouseId?: number // 仓库编号
@@ -20,7 +20,7 @@ export interface ErpSaleReturnPageReqVO extends PageParam {
 export interface ErpSaleReturnRespVO {
   id: number // 编号
   no: string // 退货单编号
-  status: number // 退货状态
+  status: number // 退货状态，参见 ErpAuditStatus 枚举
   customerId: number // 客户编号
   customerName?: string // 客户名称
   accountId: number // 结算账户编号
@@ -95,7 +95,7 @@ export const getSaleReturnPage = async (params: ErpSaleReturnPageReqVO) => {
   return await request.get<PageResult<ErpSaleReturnRespVO[]>>({ url: `/erp/sale-return/page`, params })
 }
 
-/** 查询销售退货详情 */
+/** 查询销售退货 */
 export const getSaleReturn = async (id: number) => {
   return await request.get<ErpSaleReturnRespVO>({ url: `/erp/sale-return/get?id=` + id })
 }
@@ -105,7 +105,7 @@ export const createSaleReturn = async (data: ErpSaleReturnSaveReqVO) => {
   return await request.post<number>({ url: `/erp/sale-return/create`, data })
 }
 
-/** 修改销售退货 */
+/** 更新销售退货 */
 export const updateSaleReturn = async (data: ErpSaleReturnSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/sale-return/update`, data })
 }

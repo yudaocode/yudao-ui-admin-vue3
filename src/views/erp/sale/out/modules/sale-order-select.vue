@@ -1,4 +1,86 @@
 <!-- 可出库的订单列表 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+import type { ErpSaleOrderPageReqVO, ErpSaleOrderRespVO } from '@/api/erp/sale/order'
+
+import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSaleOrderPage } from '@/api/erp/sale/order'
+import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { dateFormatter2 } from '@/utils/formatTime'
+
+defineOptions({ name: 'ErpSaleOrderOutEnableList' })
+const emit = defineEmits<{ success: [value: ErpSaleOrderRespVO] }>()
+
+const list = ref<ErpSaleOrderRespVO[]>([])
+const total = ref(0)
+const loading = ref(false)
+const dialogVisible = ref(false)
+const queryParams = reactive<ErpSaleOrderPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  productId: undefined,
+  orderTime: [],
+  outEnable: true
+})
+const queryFormRef = ref<FormInstance>()
+const productList = ref<ErpProductRespVO[]>([])
+const currentRowValue = ref<number>()
+const currentRow = ref<ErpSaleOrderRespVO>()
+
+/** 选中订单 */
+function handleCurrentChange(row: ErpSaleOrderRespVO) {
+  currentRow.value = row
+}
+
+/** 打开弹窗 */
+async function open() {
+  dialogVisible.value = true
+  await nextTick() // 等待，避免 queryFormRef 为空
+  await handleReset()
+  productList.value = await getProductSimpleList()
+}
+
+/** 提交选择 */
+function submitForm() {
+  try {
+    emit('success', currentRow.value!)
+  } finally {
+    dialogVisible.value = false
+  }
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSaleOrderPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  currentRowValue.value = undefined
+  currentRow.value = undefined
+  handleRefresh()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog
     title="选择销售订单（仅展示可出库）"
@@ -8,7 +90,7 @@
     width="1080"
   >
     <ContentWrap>
-      <!-- 搜索工作栏 -->
+      <!-- 搜索 -->
       <el-form
         class="-mb-15px"
         :model="queryParams"
@@ -54,11 +136,12 @@
         </el-form-item>
         <el-form-item>
           <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+          <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         </el-form-item>
       </el-form>
     </ContentWrap>
 
+    <!-- 列表 -->
     <ContentWrap>
       <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
         <el-table-column align="center" width="65">
@@ -113,7 +196,7 @@
         v-model:limit="queryParams.pageSize"
         v-model:page="queryParams.pageNo"
         :total="total"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
     <template #footer>
@@ -122,85 +205,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { ElTable } from 'element-plus'
-import * as SaleOrderApi from '@/api/erp/sale/order'
-import { dateFormatter2 } from '@/utils/formatTime'
-import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import * as ProductApi from '@/api/erp/product/product'
-
-defineOptions({ name: 'ErpSaleOrderOutEnableList' })
-
-const list = ref<SaleOrderApi.ErpSaleOrderRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const loading = ref(false) // 列表的加载中
-const dialogVisible = ref(false) // 弹窗的是否展示
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  productId: undefined,
-  orderTime: [],
-  outEnable: true
-})
-const queryFormRef = ref() // 搜索的表单
-const productList = ref<ProductApi.ErpProductRespVO[]>([]) // 产品列表
-
-/** 选中行 */
-const currentRowValue = ref<number>() // 选中行的 value
-const currentRow = ref<SaleOrderApi.ErpSaleOrderRespVO>() // 选中行
-const handleCurrentChange = (row: SaleOrderApi.ErpSaleOrderRespVO) => {
-  currentRow.value = row
-}
-
-/** 打开弹窗 */
-const open = async () => {
-  dialogVisible.value = true
-  await nextTick() // 等待，避免 queryFormRef 为空
-  // 加载可出库的订单列表
-  await resetQuery()
-  // 加载产品列表
-  productList.value = await ProductApi.getProductSimpleList()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交选择 */
-const emits = defineEmits<{
-  (e: 'success', value: SaleOrderApi.ErpSaleOrderRespVO): void
-}>()
-const submitForm = () => {
-  try {
-    emits('success', currentRow.value!)
-  } finally {
-    // 关闭弹窗
-    dialogVisible.value = false
-  }
-}
-
-/** 加载列表  */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await SaleOrderApi.getSaleOrderPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  currentRowValue.value = undefined
-  currentRow.value = undefined
-  getList()
-}
-</script>

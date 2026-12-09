@@ -16,7 +16,7 @@ export interface ErpProductRespVO {
   categoryName: string // 产品分类
   unitId: number // 单位编号
   unitName: string // 单位
-  status: number // 产品状态
+  status: number // 产品状态，参见 CommonStatusEnum 枚举
   standard?: string // 产品规格
   remark?: string // 产品备注
   expiryDay?: number // 保质期天数
@@ -34,7 +34,7 @@ export interface ProductSaveReqVO {
   barCode: string // 产品条码
   categoryId: number // 产品分类编号
   unitId: number // 单位编号
-  status: number // 产品状态
+  status: number // 产品状态，参见 CommonStatusEnum 枚举
   standard?: string // 产品规格
   remark?: string // 产品备注
   expiryDay?: number // 保质期天数
@@ -54,7 +54,7 @@ export const getProductSimpleList = async () => {
   return await request.get<ErpProductRespVO[]>({ url: `/erp/product/simple-list` })
 }
 
-/** 查询产品详情 */
+/** 查询产品 */
 export const getProduct = async (id: number) => {
   return await request.get<ErpProductRespVO>({ url: `/erp/product/get?id=` + id })
 }
@@ -64,7 +64,7 @@ export const createProduct = async (data: ProductSaveReqVO) => {
   return await request.post<number>({ url: `/erp/product/create`, data })
 }
 
-/** 修改产品 */
+/** 更新产品 */
 export const updateProduct = async (data: ProductSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/product/update`, data })
 }

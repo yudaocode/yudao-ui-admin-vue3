@@ -1,3 +1,14 @@
+<script lang="ts" setup>
+import { propTypes } from '@/utils/propTypes'
+
+defineOptions({ name: 'ErpSummaryCard' })
+
+defineProps({
+  title: propTypes.string.def('').isRequired,
+  value: propTypes.number.def(0).isRequired
+})
+</script>
+
 <template>
   <div class="flex flex-col gap-2 bg-[var(--el-bg-color-overlay)] p-6">
     <div class="flex items-center justify-between text-gray-500">
@@ -8,14 +19,3 @@
     </div>
   </div>
 </template>
-<script lang="ts" setup>
-import { propTypes } from '@/utils/propTypes'
-
-/** 价格展示 Card */
-defineOptions({ name: 'ErpSummaryCard' })
-
-defineProps({
-  title: propTypes.string.def('').isRequired,
-  value: propTypes.number.def(0).isRequired
-})
-</script>

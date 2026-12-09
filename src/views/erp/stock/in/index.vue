@@ -1,8 +1,152 @@
-<template>
-  <doc-alert title="【库存】其它入库、其它出库" url="https://doc.iocoder.cn/erp/stock-in-out/" />
+<!-- 其它入库单列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
+import type { ErpStockInPageReqVO, ErpStockInRespVO } from '@/api/erp/stock/in'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
+import {
+  deleteStockIn,
+  exportStockIn,
+  getStockInPage,
+  updateStockInStatus
+} from '@/api/erp/stock/in'
+import { getSimpleUserList } from '@/api/system/user'
+import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateFormatter2 } from '@/utils/formatTime'
+import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
+
+import StockInForm from './modules/form.vue'
+
+defineOptions({ name: 'ErpStockIn' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<ErpStockInRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<ErpStockInPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  productId: undefined,
+  supplierId: undefined,
+  warehouseId: undefined,
+  inTime: [],
+  status: undefined,
+  remark: undefined,
+  creator: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const selectionList = ref<ErpStockInRespVO[]>([])
+const productList = ref<ErpProductRespVO[]>([])
+const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>()
+const supplierList = ref<ErpSupplierRespVO[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const formRef = ref<InstanceType<typeof StockInForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getStockInPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑其它入库单 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id ? 'update' : 'create', id)
+}
+
+/** 查看其它入库单详情 */
+function handleDetail(id: number) {
+  return formRef.value?.open('detail', id)
+}
+
+/** 删除其它入库单 */
+async function handleDelete(ids: number[]) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteStockIn(ids)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+    selectionList.value = selectionList.value.filter((item) => !ids.includes(item.id))
+  } catch {}
+}
+
+/** 记录勾选的其它入库单 */
+function handleSelectionChange(rows: ErpStockInRespVO[]) {
+  selectionList.value = rows
+}
+
+/** 导出其它入库单 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportStockIn(queryParams)
+    download.excel(data, '其它入库单.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 审批或反审批其它入库单 */
+async function handleUpdateStatus(id: number, status: number) {
+  try {
+    await message.confirm(`确定${status === 20 ? '审批' : '反审批'}该入库单吗？`)
+    // 发起审批或反审批
+    await updateStockInStatus(id, status)
+    message.success(`${status === 20 ? '审批' : '反审批'}成功`)
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  // 加载产品、仓库列表、供应商
+  productList.value = await getProductSimpleList()
+  await warehouseSelectRef.value?.load()
+  supplierList.value = await getSupplierSimpleList()
+  userList.value = await getSimpleUserList()
+})
+</script>
+
+<template>
+  <DocAlert title="【库存】其它入库、其它出库" url="https://doc.iocoder.cn/erp/stock-in-out/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -106,13 +250,8 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="openForm('create')"
-          v-hasPermi="['erp:stock-in:create']"
-        >
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['erp:stock-in:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
         <el-button
@@ -172,22 +311,18 @@
       />
       <el-table-column label="状态" align="center" fixed="right" width="90" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" fixed="right" width="220">
         <template #default="scope">
-          <el-button
-            link
-            @click="openForm('detail', scope.row.id)"
-            v-hasPermi="['erp:stock-in:query']"
-          >
+          <el-button link @click="handleDetail(scope.row.id)" v-hasPermi="['erp:stock-in:query']">
             详情
           </el-button>
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['erp:stock-in:update']"
             :disabled="scope.row.status === 20"
           >
@@ -227,140 +362,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <StockInForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <StockInForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/formatTime'
-import download from '@/utils/download'
-import * as StockInApi from '@/api/erp/stock/in'
-import StockInForm from './modules/form.vue'
-import * as ProductApi from '@/api/erp/product/product'
-import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
-import * as SupplierApi from '@/api/erp/purchase/supplier'
-import type { UserSimpleRespVO } from '@/api/system/user'
-import * as UserApi from '@/api/system/user'
-import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
-
-/** ERP 其它入库单列表 */
-defineOptions({ name: 'ErpStockIn' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<StockInApi.ErpStockInRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  productId: undefined,
-  supplierId: undefined,
-  warehouseId: undefined as number | undefined,
-  inTime: [],
-  status: undefined,
-  remark: undefined,
-  creator: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-const productList = ref<ProductApi.ErpProductRespVO[]>([]) // 产品列表
-const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>() // 仓库下拉 Ref
-const supplierList = ref<SupplierApi.ErpSupplierRespVO[]>([]) // 供应商列表
-const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await StockInApi.getStockInPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (ids: number[]) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await StockInApi.deleteStockIn(ids)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-    selectionList.value = selectionList.value.filter((item) => !ids.includes(item.id))
-  } catch {}
-}
-
-/** 审批/反审批操作 */
-const handleUpdateStatus = async (id: number, status: number) => {
-  try {
-    // 审批的二次确认
-    await message.confirm(`确定${status === 20 ? '审批' : '反审批'}该入库单吗？`)
-    // 发起审批
-    await StockInApi.updateStockInStatus(id, status)
-    message.success(`${status === 20 ? '审批' : '反审批'}成功`)
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await StockInApi.exportStockIn(queryParams)
-    download.excel(data, '其它入库单.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 选中操作 */
-const selectionList = ref<StockInApi.ErpStockInRespVO[]>([])
-const handleSelectionChange = (rows: StockInApi.ErpStockInRespVO[]) => {
-  selectionList.value = rows
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 加载产品、仓库列表、供应商
-  productList.value = await ProductApi.getProductSimpleList()
-  await warehouseSelectRef.value?.load()
-  supplierList.value = await SupplierApi.getSupplierSimpleList()
-  userList.value = await UserApi.getSimpleUserList()
-})
-</script>

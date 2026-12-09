@@ -6,7 +6,7 @@ export interface ErpSaleOrderPageReqVO extends PageParam {
   customerId?: number // 客户编号
   orderTime?: string[] // 下单时间
   remark?: string // 备注
-  status?: number // 销售状态
+  status?: number // 销售状态，参见 ErpAuditStatus 枚举
   creator?: string // 创建者
   productId?: number // 产品编号
   outStatus?: number // 出库状态
@@ -19,7 +19,7 @@ export interface ErpSaleOrderPageReqVO extends PageParam {
 export interface ErpSaleOrderRespVO {
   id: number // 编号
   no: string // 销售单编号
-  status: number // 销售状态
+  status: number // 销售状态，参见 ErpAuditStatus 枚举
   customerId: number // 客户编号
   customerName?: string // 客户名称
   accountId: number // 结算账户编号
@@ -117,7 +117,7 @@ export const getSaleOrderPage = async (params: ErpSaleOrderPageReqVO) => {
   return await request.get<PageResult<ErpSaleOrderRespVO[]>>({ url: `/erp/sale-order/page`, params })
 }
 
-/** 查询销售订单详情 */
+/** 查询销售订单 */
 export const getSaleOrder = async (id: number) => {
   return await request.get<ErpSaleOrderRespVO>({ url: `/erp/sale-order/get?id=` + id })
 }
@@ -127,7 +127,7 @@ export const createSaleOrder = async (data: ErpSaleOrderSaveReqVO) => {
   return await request.post<number>({ url: `/erp/sale-order/create`, data })
 }
 
-/** 修改销售订单 */
+/** 更新销售订单 */
 export const updateSaleOrder = async (data: ErpSaleOrderSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/sale-order/update`, data })
 }

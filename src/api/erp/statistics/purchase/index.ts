@@ -14,12 +14,12 @@ export interface ErpPurchaseTimeSummaryRespVO {
   price: number // 采购金额
 }
 
-/** 获得采购统计 */
+/** 查询采购统计 */
 export const getPurchaseSummary = async () => {
   return await request.get<ErpPurchaseSummaryRespVO>({ url: `/erp/purchase-statistics/summary` })
 }
 
-/** 获得采购时间段统计 */
+/** 查询采购时间段统计 */
 export const getPurchaseTimeSummary = async () => {
   return await request.get<ErpPurchaseTimeSummaryRespVO[]>({
     url: `/erp/purchase-statistics/time-summary`

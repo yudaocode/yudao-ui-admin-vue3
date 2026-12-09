@@ -17,7 +17,7 @@ export interface ErpCustomerRespVO {
   email?: string // 电子邮箱
   fax?: string // 传真
   remark?: string // 备注
-  status: number // 开启状态
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
   sort: number // 排序
   taxNo?: string // 纳税人识别号
   taxPercent?: number // 税率
@@ -37,7 +37,7 @@ export interface ErpCustomerSaveReqVO {
   email?: string // 电子邮箱
   fax?: string // 传真
   remark?: string // 备注
-  status: number // 开启状态
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
   sort: number // 排序
   taxNo?: string // 纳税人识别号
   taxPercent?: number // 税率
@@ -56,7 +56,7 @@ export const getCustomerSimpleList = async () => {
   return await request.get<ErpCustomerRespVO[]>({ url: `/erp/customer/simple-list` })
 }
 
-/** 查询客户详情 */
+/** 查询客户 */
 export const getCustomer = async (id: number) => {
   return await request.get<ErpCustomerRespVO>({ url: `/erp/customer/get?id=` + id })
 }
@@ -66,7 +66,7 @@ export const createCustomer = async (data: ErpCustomerSaveReqVO) => {
   return await request.post<number>({ url: `/erp/customer/create`, data })
 }
 
-/** 修改客户 */
+/** 更新客户 */
 export const updateCustomer = async (data: ErpCustomerSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/customer/update`, data })
 }

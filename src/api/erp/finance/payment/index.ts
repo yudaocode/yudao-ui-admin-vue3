@@ -8,7 +8,7 @@ export interface ErpFinancePaymentPageReqVO extends PageParam {
   creator?: string // 创建者
   financeUserId?: string // 财务人员编号
   accountId?: number // 结算账户编号
-  status?: number // 付款状态
+  status?: number // 付款状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
   bizNo?: string // 业务编号
 }
@@ -17,7 +17,7 @@ export interface ErpFinancePaymentPageReqVO extends PageParam {
 export interface ErpFinancePaymentRespVO {
   id: number // 编号
   no: string // 付款单号
-  status: number // 付款状态
+  status: number // 付款状态，参见 ErpAuditStatus 枚举
   paymentTime: Date // 付款时间
   financeUserId?: number // 财务人员编号
   financeUserName?: string // 财务人员名称
@@ -38,7 +38,7 @@ export interface ErpFinancePaymentRespVO {
 /** ERP 付款项 Response VO */
 export interface ErpFinancePaymentItemRespVO {
   id: number // 付款项编号
-  bizType: number // 业务类型
+  bizType: number // 业务类型，参见 ErpBizTypeEnum 枚举
   bizId: number // 业务编号
   bizNo: string // 业务单号
   totalPrice: number // 应付金额，单位：分
@@ -62,7 +62,7 @@ export interface ErpFinancePaymentSaveReqVO {
 /** ERP 付款项新增/修改 Request VO */
 export interface ErpFinancePaymentItemSaveReqVO {
   id?: number // 付款项编号
-  bizType: number // 业务类型
+  bizType: number // 业务类型，参见 ErpBizTypeEnum 枚举
   bizId: number // 业务编号
   paidPrice: number // 已付金额，单位：分
   paymentPrice: number // 本次付款，单位：分
@@ -74,7 +74,7 @@ export const getFinancePaymentPage = async (params: ErpFinancePaymentPageReqVO) 
   return await request.get<PageResult<ErpFinancePaymentRespVO[]>>({ url: `/erp/finance-payment/page`, params })
 }
 
-/** 查询付款单详情 */
+/** 查询付款单 */
 export const getFinancePayment = async (id: number) => {
   return await request.get<ErpFinancePaymentRespVO>({ url: `/erp/finance-payment/get?id=` + id })
 }
@@ -84,7 +84,7 @@ export const createFinancePayment = async (data: ErpFinancePaymentSaveReqVO) => 
   return await request.post<number>({ url: `/erp/finance-payment/create`, data })
 }
 
-/** 修改付款单 */
+/** 更新付款单 */
 export const updateFinancePayment = async (data: ErpFinancePaymentSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/finance-payment/update`, data })
 }

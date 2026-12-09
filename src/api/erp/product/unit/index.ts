@@ -3,14 +3,14 @@ import request from '@/config/axios'
 /** ERP 产品单位分页 Request VO */
 export interface ErpProductUnitPageReqVO extends PageParam {
   name?: string // 单位名字
-  status?: number // 单位状态
+  status?: number // 单位状态，参见 CommonStatusEnum 枚举
 }
 
 /** ERP 产品单位 Response VO */
 export interface ErpProductUnitRespVO {
   id: number // 单位编号
   name: string // 单位名字
-  status: number // 单位状态
+  status: number // 单位状态，参见 CommonStatusEnum 枚举
   createTime: Date // 创建时间
 }
 
@@ -31,7 +31,7 @@ export const getProductUnitSimpleList = async () => {
   return await request.get<ErpProductUnitRespVO[]>({ url: `/erp/product-unit/simple-list` })
 }
 
-/** 查询产品单位详情 */
+/** 查询产品单位 */
 export const getProductUnit = async (id: number) => {
   return await request.get<ErpProductUnitRespVO>({ url: `/erp/product-unit/get?id=` + id })
 }
@@ -41,7 +41,7 @@ export const createProductUnit = async (data: ErpProductUnitSaveReqVO) => {
   return await request.post<number>({ url: `/erp/product-unit/create`, data })
 }
 
-/** 修改产品单位 */
+/** 更新产品单位 */
 export const updateProductUnit = async (data: ErpProductUnitSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/product-unit/update`, data })
 }

@@ -8,7 +8,7 @@ export interface ErpFinanceReceiptPageReqVO extends PageParam {
   creator?: string // 创建者
   financeUserId?: string // 财务人员编号
   accountId?: number // 收款账户编号
-  status?: number // 收款状态
+  status?: number // 收款状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
   bizNo?: string // 业务编号
 }
@@ -17,7 +17,7 @@ export interface ErpFinanceReceiptPageReqVO extends PageParam {
 export interface ErpFinanceReceiptRespVO {
   id: number // 编号
   no: string // 收款单号
-  status: number // 收款状态
+  status: number // 收款状态，参见 ErpAuditStatus 枚举
   receiptTime: Date // 收款时间
   financeUserId?: number // 财务人员编号
   financeUserName?: string // 财务人员名称
@@ -38,7 +38,7 @@ export interface ErpFinanceReceiptRespVO {
 /** ERP 收款项 Response VO */
 export interface ErpFinanceReceiptItemRespVO {
   id: number // 收款项编号
-  bizType: number // 业务类型
+  bizType: number // 业务类型，参见 ErpBizTypeEnum 枚举
   bizId: number // 业务编号
   bizNo: string // 业务单号
   totalPrice: number // 应收金额，单位：分
@@ -62,7 +62,7 @@ export interface ErpFinanceReceiptSaveReqVO {
 /** ERP 收款项新增/修改 Request VO */
 export interface ErpFinanceReceiptItemSaveReqVO {
   id?: number // 收款项编号
-  bizType: number // 业务类型
+  bizType: number // 业务类型，参见 ErpBizTypeEnum 枚举
   bizId: number // 业务编号
   receiptedPrice: number // 已收金额，单位：分
   receiptPrice: number // 本次收款，单位：分
@@ -74,7 +74,7 @@ export const getFinanceReceiptPage = async (params: ErpFinanceReceiptPageReqVO) 
   return await request.get<PageResult<ErpFinanceReceiptRespVO[]>>({ url: `/erp/finance-receipt/page`, params })
 }
 
-/** 查询收款单详情 */
+/** 查询收款单 */
 export const getFinanceReceipt = async (id: number) => {
   return await request.get<ErpFinanceReceiptRespVO>({ url: `/erp/finance-receipt/get?id=` + id })
 }
@@ -84,7 +84,7 @@ export const createFinanceReceipt = async (data: ErpFinanceReceiptSaveReqVO) => 
   return await request.post<number>({ url: `/erp/finance-receipt/create`, data })
 }
 
-/** 修改收款单 */
+/** 更新收款单 */
 export const updateFinanceReceipt = async (data: ErpFinanceReceiptSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/finance-receipt/update`, data })
 }

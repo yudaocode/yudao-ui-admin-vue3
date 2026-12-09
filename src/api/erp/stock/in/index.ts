@@ -21,7 +21,7 @@ export interface ErpStockInRespVO {
   inTime: Date // 入库时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
-  status: number // 状态
+  status: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
   fileUrl?: string // 附件 URL
   creator?: string // 创建人
@@ -70,7 +70,7 @@ export const getStockInPage = async (params: ErpStockInPageReqVO) => {
   return await request.get<PageResult<ErpStockInRespVO[]>>({ url: `/erp/stock-in/page`, params })
 }
 
-/** 查询其它入库单详情 */
+/** 查询其它入库单 */
 export const getStockIn = async (id: number) => {
   return await request.get<ErpStockInRespVO>({ url: `/erp/stock-in/get?id=` + id })
 }
@@ -80,7 +80,7 @@ export const createStockIn = async (data: ErpStockInSaveReqVO) => {
   return await request.post<number>({ url: `/erp/stock-in/create`, data })
 }
 
-/** 修改其它入库单 */
+/** 更新其它入库单 */
 export const updateStockIn = async (data: ErpStockInSaveReqVO) => {
   return await request.put<boolean>({ url: `/erp/stock-in/update`, data })
 }

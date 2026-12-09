@@ -1,9 +1,86 @@
-<!-- ERP 产品库存列表 -->
-<template>
-  <doc-alert title="【库存】产品库存、库存明细" url="https://doc.iocoder.cn/erp/stock/" />
+<!-- 产品库存列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+import type { ErpStockPageReqVO, ErpStockRespVO } from '@/api/erp/stock/stock'
+
+import { getProductSimpleList } from '@/api/erp/product/product'
+import { exportStock, getStockPage } from '@/api/erp/stock/stock'
+import { erpCountTableColumnFormatter } from '@/utils'
+import download from '@/utils/download'
+import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
+
+defineOptions({ name: 'ErpStock' })
+
+const message = useMessage()
+
+const loading = ref(true)
+const list = ref<ErpStockRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<ErpStockPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  productId: undefined,
+  warehouseId: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const productList = ref<ErpProductRespVO[]>([])
+const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getStockPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 导出产品库存 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportStock(queryParams)
+    download.excel(data, '产品库存.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  // 加载产品、仓库列表
+  productList.value = await getProductSimpleList()
+  await warehouseSelectRef.value?.load()
+})
+</script>
+
+<template>
+  <DocAlert title="【库存】产品库存、库存明细" url="https://doc.iocoder.cn/erp/stock/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -36,7 +113,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="success"
           plain
@@ -69,80 +146,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import download from '@/utils/download'
-import * as StockApi from '@/api/erp/stock/stock'
-import * as ProductApi from '@/api/erp/product/product'
-import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
-import { erpCountTableColumnFormatter } from '@/utils'
-
-/** ERP 产品库存列表 */
-defineOptions({ name: 'ErpStock' })
-
-const message = useMessage() // 消息弹窗
-const loading = ref(true) // 列表的加载中
-const list = ref<StockApi.ErpStockRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  productId: undefined,
-  warehouseId: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-const productList = ref<ProductApi.ErpProductRespVO[]>([]) // 产品列表
-const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>() // 仓库下拉 Ref
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await StockApi.getStockPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await StockApi.exportStock(queryParams)
-    download.excel(data, '产品库存.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 加载产品、仓库列表
-  productList.value = await ProductApi.getProductSimpleList()
-  await warehouseSelectRef.value?.load()
-})
-</script>
