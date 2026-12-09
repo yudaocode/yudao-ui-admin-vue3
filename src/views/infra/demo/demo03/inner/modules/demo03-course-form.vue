@@ -23,13 +23,13 @@ async function load(studentId: number) {
   }
 }
 
-/** 新增学生课程 */
+/** 添加学生课程 */
 function handleAdd() {
   formData.value.push({ id: undefined, name: undefined, score: undefined })
 }
 
-/** 删除学生课程 */
-function handleDelete(index: number) {
+/** 移除学生课程 */
+function handleRemove(index: number) {
   formData.value.splice(index, 1)
 }
 
@@ -72,7 +72,7 @@ defineExpose({ load, validate, getData })
       </el-table-column>
       <el-table-column align="center" fixed="right" label="操作" width="60">
         <template #default="{ $index }">
-          <el-button @click="handleDelete($index)" link>—</el-button>
+          <el-button @click="handleRemove($index)" link>—</el-button>
         </template>
       </el-table-column>
     </el-table>

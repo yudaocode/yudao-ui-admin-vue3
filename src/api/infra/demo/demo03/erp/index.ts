@@ -51,7 +51,7 @@ export const getDemo03StudentPage = async (params: Demo03StudentErpPageReqVO) =>
   })
 }
 
-/** 查询学生详情 */
+/** 查询学生 */
 export const getDemo03Student = async (id: number) => {
   return await request.get<Demo03StudentErpRespVO>({
     url: `/infra/demo03-student-erp/get?id=` + id
@@ -63,7 +63,7 @@ export const createDemo03Student = async (data: Demo03StudentErpSaveReqVO) => {
   return await request.post<number>({ url: `/infra/demo03-student-erp/create`, data })
 }
 
-/** 修改学生 */
+/** 更新学生 */
 export const updateDemo03Student = async (data: Demo03StudentErpSaveReqVO) => {
   return await request.put<boolean>({ url: `/infra/demo03-student-erp/update`, data })
 }
@@ -85,7 +85,7 @@ export const exportDemo03Student = async (params: Demo03StudentErpPageReqVO) => 
   return await request.download<Blob>({ url: `/infra/demo03-student-erp/export-excel`, params })
 }
 
-/** 获得学生课程分页 */
+/** 查询学生课程分页 */
 export const getDemo03CoursePage = async (params: PageParam & { studentId: number }) => {
   return await request.get<PageResult<Demo03Course[]>>({
     url: `/infra/demo03-student-erp/demo03-course/page`,
@@ -98,7 +98,7 @@ export const createDemo03Course = async (data: Demo03Course) => {
   return await request.post<number>({ url: `/infra/demo03-student-erp/demo03-course/create`, data })
 }
 
-/** 修改学生课程 */
+/** 更新学生课程 */
 export const updateDemo03Course = async (data: Demo03Course) => {
   return await request.put<boolean>({ url: `/infra/demo03-student-erp/demo03-course/update`, data })
 }
@@ -117,14 +117,14 @@ export const deleteDemo03CourseList = async (ids: number[]) => {
   })
 }
 
-/** 获得学生课程 */
+/** 查询学生课程 */
 export const getDemo03Course = async (id: number) => {
   return await request.get<Demo03Course>({
     url: `/infra/demo03-student-erp/demo03-course/get?id=` + id
   })
 }
 
-/** 获得学生班级分页 */
+/** 查询学生班级分页 */
 export const getDemo03GradePage = async (params: PageParam & { studentId: number }) => {
   return await request.get<PageResult<Demo03Grade[]>>({
     url: `/infra/demo03-student-erp/demo03-grade/page`,
@@ -137,7 +137,7 @@ export const createDemo03Grade = async (data: Demo03Grade) => {
   return await request.post<number>({ url: `/infra/demo03-student-erp/demo03-grade/create`, data })
 }
 
-/** 修改学生班级 */
+/** 更新学生班级 */
 export const updateDemo03Grade = async (data: Demo03Grade) => {
   return await request.put<boolean>({ url: `/infra/demo03-student-erp/demo03-grade/update`, data })
 }
@@ -156,7 +156,7 @@ export const deleteDemo03GradeList = async (ids: number[]) => {
   })
 }
 
-/** 获得学生班级 */
+/** 查询学生班级 */
 export const getDemo03Grade = async (id: number) => {
   return await request.get<Demo03Grade>({
     url: `/infra/demo03-student-erp/demo03-grade/get?id=` + id

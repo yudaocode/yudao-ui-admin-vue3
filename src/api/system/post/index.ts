@@ -44,7 +44,7 @@ export const getSimplePostList = async () => {
   return await request.get<PostSimpleRespVO[]>({ url: '/system/post/simple-list' })
 }
 
-/** 查询岗位详情 */
+/** 查询岗位 */
 export const getPost = async (id: number) => {
   return await request.get<PostRespVO>({ url: '/system/post/get?id=' + id })
 }
@@ -54,7 +54,7 @@ export const createPost = async (data: PostSaveReqVO) => {
   return await request.post<number>({ url: '/system/post/create', data })
 }
 
-/** 修改岗位 */
+/** 更新岗位 */
 export const updatePost = async (data: PostSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/post/update', data })
 }
@@ -72,7 +72,7 @@ export const deletePostList = async (ids: number[]) => {
   })
 }
 
-/** 导出岗位 */
+/** 导出岗位 Excel */
 export const exportPost = async (params: PostPageReqVO) => {
   return await request.download<Blob>({ url: '/system/post/export-excel', params })
 }

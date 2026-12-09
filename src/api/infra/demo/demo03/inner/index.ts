@@ -53,7 +53,7 @@ export const getDemo03StudentPage = async (params: Demo03StudentInnerPageReqVO) 
   })
 }
 
-/** 查询学生详情 */
+/** 查询学生 */
 export const getDemo03Student = async (id: number) => {
   return await request.get<Demo03StudentInnerRespVO>({
     url: `/infra/demo03-student-inner/get?id=` + id
@@ -65,7 +65,7 @@ export const createDemo03Student = async (data: Demo03StudentInnerSaveReqVO) => 
   return await request.post<number>({ url: `/infra/demo03-student-inner/create`, data })
 }
 
-/** 修改学生 */
+/** 更新学生 */
 export const updateDemo03Student = async (data: Demo03StudentInnerSaveReqVO) => {
   return await request.put<boolean>({ url: `/infra/demo03-student-inner/update`, data })
 }
@@ -87,16 +87,16 @@ export const exportDemo03Student = async (params: Demo03StudentInnerPageReqVO) =
   return await request.download<Blob>({ url: `/infra/demo03-student-inner/export-excel`, params })
 }
 
-/** 获得学生课程列表 */
+/** 查询学生课程列表 */
 export const getDemo03CourseListByStudentId = async (studentId: number) => {
   return await request.get<Demo03Course[]>({
     url: `/infra/demo03-student-inner/demo03-course/list-by-student-id?studentId=` + studentId
   })
 }
 
-/** 获得学生班级 */
+/** 查询学生班级 */
 export const getDemo03GradeByStudentId = async (studentId: number) => {
-  return await request.get<Demo03Grade>({
+  return await request.get<Demo03Grade | null>({
     url: `/infra/demo03-student-inner/demo03-grade/get-by-student-id?studentId=` + studentId
   })
 }

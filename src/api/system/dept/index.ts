@@ -49,7 +49,7 @@ export const getDeptList = (params?: DeptListReqVO) => {
   return request.get<DeptRespVO[]>({ url: '/system/dept/list', params })
 }
 
-/** 查询部门详情 */
+/** 查询部门 */
 export const getDept = (id: number) => {
   return request.get<DeptRespVO>({ url: '/system/dept/get?id=' + id })
 }
@@ -59,7 +59,7 @@ export const createDept = (data: DeptSaveReqVO) => {
   return request.post<number>({ url: '/system/dept/create', data })
 }
 
-/** 修改部门 */
+/** 更新部门 */
 export const updateDept = (data: DeptSaveReqVO) => {
   return request.put<boolean>({ url: '/system/dept/update', data })
 }

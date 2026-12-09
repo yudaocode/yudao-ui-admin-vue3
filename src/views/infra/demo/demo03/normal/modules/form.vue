@@ -67,7 +67,7 @@ async function open(id?: number) {
 async function submitForm() {
   if (!formRef.value || !demo03CourseFormRef.value || !demo03GradeFormRef.value) return
   // 校验表单
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value.validate(() => undefined)
   if (!valid) return
   if (!(await demo03CourseFormRef.value.validate())) {
     subTabsName.value = 'demo03Course'
