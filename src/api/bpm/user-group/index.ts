@@ -27,7 +27,7 @@ export interface BpmUserGroupRespVO {
   createTime: string // 创建时间
 }
 
-/** 创建用户组 */
+/** 新增用户组 */
 export const createUserGroup = async (data: BpmUserGroupSaveReqVO) => {
   return await request.post<number>({
     url: '/bpm/user-group/create',
@@ -48,12 +48,12 @@ export const deleteUserGroup = async (id: number) => {
   return await request.delete<boolean>({ url: '/bpm/user-group/delete?id=' + id })
 }
 
-/** 获得用户组 */
+/** 查询用户组 */
 export const getUserGroup = async (id: number) => {
   return await request.get<BpmUserGroupRespVO>({ url: '/bpm/user-group/get?id=' + id })
 }
 
-/** 获得用户组分页 */
+/** 查询用户组分页 */
 export const getUserGroupPage = async (params: BpmUserGroupPageReqVO) => {
   return await request.get<PageResult<BpmUserGroupRespVO[]>>({
     url: '/bpm/user-group/page',
@@ -61,7 +61,7 @@ export const getUserGroupPage = async (params: BpmUserGroupPageReqVO) => {
   })
 }
 
-/** 获取用户组精简信息列表 */
+/** 查询用户组精简列表 */
 export const getSimpleUserGroupList = async () => {
   return await request.get<BpmUserGroupRespVO[]>({ url: '/bpm/user-group/simple-list' })
 }

@@ -1,8 +1,125 @@
-<template>
-  <doc-alert title="审批接入（业务表单）" url="https://doc.iocoder.cn/bpm/use-business-form/" />
+<!-- 请假申请列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { BpmOALeavePageReqVO, BpmOALeaveRespVO } from '@/api/bpm/oa/leave'
+
+import { getLeavePage } from '@/api/bpm/oa/leave'
+import { cancelProcessInstanceByStartUser } from '@/api/bpm/process-instance'
+import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+defineOptions({ name: 'BpmOALeave' })
+
+const message = useMessage()
+const router = useRouter()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BpmOALeaveRespVO[]>([])
+const queryParams = reactive<BpmOALeavePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  type: undefined,
+  status: undefined,
+  reason: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getLeavePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 发起请假 */
+function handleCreate() {
+  router.push({ name: 'OALeaveCreate' })
+}
+
+/** 查看请假详情 */
+function handleDetail(row: BpmOALeaveRespVO) {
+  router.push({
+    name: 'OALeaveDetail',
+    query: {
+      id: row.id
+    }
+  })
+}
+
+/** 重新发起请假 */
+function handleReCreate(row: BpmOALeaveRespVO) {
+  router.push({
+    name: 'OALeaveCreate',
+    query: {
+      id: row.id
+    }
+  })
+}
+
+/** 取消请假 */
+async function handleCancel(row: BpmOALeaveRespVO) {
+  const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
+    confirmButtonText: t('common.ok'),
+    cancelButtonText: t('common.cancel'),
+    inputPattern: /^[\s\S]*.*\S[\s\S]*$/, // 判断非空，且非空格
+    inputErrorMessage: '取消原因不能为空'
+  })
+  // 发起取消
+  await cancelProcessInstanceByStartUser(row.processInstanceId, value)
+  message.success('取消成功')
+  // 刷新列表
+  await handleRefresh()
+}
+
+/** 查看审批进度 */
+function handleProcessDetail(row: BpmOALeaveRespVO) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: row.processInstanceId
+    }
+  })
+}
+
+/** 从其它页面返回时刷新列表 */
+watch(
+  () => router.currentRoute.value,
+  () => {
+    handleRefresh()
+  }
+)
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <DocAlert title="审批接入（业务表单）" url="https://doc.iocoder.cn/bpm/use-business-form/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -65,7 +182,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -83,7 +200,7 @@
       <el-table-column align="center" label="申请编号" prop="id" />
       <el-table-column align="center" label="状态" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -102,7 +219,7 @@
       />
       <el-table-column align="center" label="请假类型" prop="type">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.BPM_OA_LEAVE_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.BPM_OA_LEAVE_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="原因" prop="reason" />
@@ -136,7 +253,7 @@
             v-hasPermi="['bpm:process-instance:cancel']"
             link
             type="danger"
-            @click="cancelLeave(scope.row)"
+            @click="handleCancel(scope.row)"
           >
             取消
           </el-button>
@@ -157,121 +274,7 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { getLeavePage } from '@/api/bpm/oa/leave'
-import type { BpmOALeaveRespVO } from '@/api/bpm/oa/leave'
-import { cancelProcessInstanceByStartUser } from '@/api/bpm/process-instance'
-
-defineOptions({ name: 'BpmOALeave' })
-
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<BpmOALeaveRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  type: undefined,
-  status: undefined,
-  reason: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getLeavePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加操作 */
-const handleCreate = () => {
-  router.push({ name: 'OALeaveCreate' })
-}
-
-/** 重新发起操作 */
-const handleReCreate = (row: BpmOALeaveRespVO) => {
-  router.push({
-    name: 'OALeaveCreate',
-    query: {
-      id: row.id
-    }
-  })
-}
-
-/** 详情操作 */
-const handleDetail = (row: BpmOALeaveRespVO) => {
-  router.push({
-    name: 'OALeaveDetail',
-    query: {
-      id: row.id
-    }
-  })
-}
-
-/** 取消请假操作 */
-const cancelLeave = async (row: BpmOALeaveRespVO) => {
-  // 二次确认
-  const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
-    confirmButtonText: t('common.ok'),
-    cancelButtonText: t('common.cancel'),
-    inputPattern: /^[\s\S]*.*\S[\s\S]*$/, // 判断非空，且非空格
-    inputErrorMessage: '取消原因不能为空'
-  })
-  // 发起取消
-  await cancelProcessInstanceByStartUser(row.processInstanceId, value)
-  message.success('取消成功')
-  // 刷新列表
-  await getList()
-}
-
-/** 审批进度 */
-const handleProcessDetail = (row) => {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: {
-      id: row.processInstanceId
-    }
-  })
-}
-
-watch(
-  () => router.currentRoute.value,
-  () => {
-    getList()
-  }
-)
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

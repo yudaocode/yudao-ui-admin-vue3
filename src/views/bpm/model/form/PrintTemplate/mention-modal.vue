@@ -1,5 +1,10 @@
-<script setup lang="ts">
-const emit = defineEmits(['hideMentionModal', 'insertMention'])
+<script lang="ts" setup>
+const emit = defineEmits<{
+  hideMentionModal: []
+  insertMention: [id: any, name: any]
+}>()
+
+const formFields = inject<any>('formFieldsObj')
 
 const inputRef = ref()
 const top = ref('')
@@ -16,6 +21,7 @@ const list = ref([
   { id: 'printUser', name: '打印人' },
   { id: 'printTime', name: '打印时间' }
 ])
+/** 按输入过滤后的可选项 */
 const searchedList = computed(() => {
   const searchValStr = searchVal.value.trim().toLowerCase()
   return list.value.filter((item) => {
@@ -23,7 +29,9 @@ const searchedList = computed(() => {
     return name.indexOf(searchValStr) >= 0
   })
 })
-const inputKeyupHandler = (event: any) => {
+
+/** 输入框按键：Esc 关闭，Enter 插入第一个可选项 */
+function inputKeyupHandler(event: any) {
   if (event.key === 'Escape') {
     emit('hideMentionModal')
   }
@@ -35,12 +43,14 @@ const inputKeyupHandler = (event: any) => {
     }
   }
 }
-const insertMentionHandler = (id: any, name: any) => {
+
+/** 插入选中的 @mention 并关闭选择框 */
+function insertMentionHandler(id: any, name: any) {
   emit('insertMention', id, name)
   emit('hideMentionModal')
 }
 
-const formFields = inject<any>('formFieldsObj')
+/** 初始化：追加表单字段，并定位到光标位置 */
 onMounted(() => {
   if (formFields.value && formFields.value.length > 0) {
     const cloneFormField = formFields.value.map((item) => {

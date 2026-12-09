@@ -32,7 +32,7 @@ export const getProcessExpressionPage = async (params: BpmProcessExpressionPageR
   })
 }
 
-/** 查询流程表达式详情 */
+/** 查询流程表达式 */
 export const getProcessExpression = async (id: number) => {
   return await request.get<BpmProcessExpressionRespVO>({
     url: `/bpm/process-expression/get?id=` + id
@@ -44,7 +44,7 @@ export const createProcessExpression = async (data: BpmProcessExpressionSaveReqV
   return await request.post<number>({ url: `/bpm/process-expression/create`, data })
 }
 
-/** 修改流程表达式 */
+/** 更新流程表达式 */
 export const updateProcessExpression = async (data: BpmProcessExpressionSaveReqVO) => {
   return await request.put<boolean>({ url: `/bpm/process-expression/update`, data })
 }
@@ -54,7 +54,7 @@ export const deleteProcessExpression = async (id: number) => {
   return await request.delete<boolean>({ url: `/bpm/process-expression/delete?id=` + id })
 }
 
-/** 导出流程表达式 Excel（后端暂无 export-excel 接口，沿用现有写法） */
+/** 导出流程表达式 Excel（后端暂无 export-excel 接口，保留现有调用） */
 export const exportProcessExpression = async (params: BpmProcessExpressionPageReqVO) => {
   return await request.download({ url: `/bpm/process-expression/export-excel`, params })
 }

@@ -1,3 +1,84 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules, UploadFile, UploadUserFile } from 'element-plus'
+
+import { importModel } from '@/api/bpm/model'
+
+defineOptions({ name: 'BpmModelImportForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const file = ref<File>()
+const fileList = ref<UploadUserFile[]>([])
+const formRef = ref<FormInstance>()
+const formData = reactive({ key: '', name: '' })
+const formRules: FormRules = {
+  key: [{ required: true, message: '请输入流程标识' }],
+  name: [{ required: true, message: '请输入流程名称' }]
+}
+
+/** 打开导入弹窗 */
+function open() {
+  dialogVisible.value = true
+  resetForm()
+}
+
+/** 选择流程模型文件，并回填流程标识、名称 */
+async function handleChange(uploadFile: UploadFile) {
+  if (!uploadFile.raw) return
+  if (!uploadFile.name.toLowerCase().endsWith('.json')) {
+    message.error('仅支持上传 JSON 格式的流程模型文件')
+    resetFile()
+    return
+  }
+  try {
+    const data = JSON.parse(await uploadFile.raw.text())
+    file.value = uploadFile.raw
+    formData.key = data.key || ''
+    formData.name = data.name || ''
+  } catch {
+    resetFile()
+    message.error('JSON 文件格式不正确')
+  }
+}
+
+/** 提交导入 */
+async function submitForm() {
+  if (!file.value) return message.warning('请上传流程模型文件')
+  // 校验表单
+  await formRef.value?.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    await importModel(file.value, formData.key, formData.name)
+    message.success('导入成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 清空已选文件 */
+function resetFile() {
+  file.value = undefined
+  fileList.value = []
+}
+
+/** 重置表单 */
+function resetForm() {
+  resetFile()
+  formData.key = ''
+  formData.name = ''
+  formRef.value?.clearValidate()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="导入流程模型" width="640">
     <el-alert
@@ -35,74 +116,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance, FormRules, UploadFile, UploadUserFile } from 'element-plus'
-
-import { importModel } from '@/api/bpm/model'
-
-defineOptions({ name: 'BpmModelImportForm' })
-
-const emit = defineEmits(['success'])
-const message = useMessage()
-const dialogVisible = ref(false)
-const formLoading = ref(false)
-const file = ref<File>()
-const fileList = ref<UploadUserFile[]>([])
-const formRef = ref<FormInstance>()
-const formData = reactive({ key: '', name: '' })
-const formRules: FormRules = {
-  key: [{ required: true, message: '请输入流程标识' }],
-  name: [{ required: true, message: '请输入流程名称' }]
-}
-
-const open = () => {
-  dialogVisible.value = true
-  resetForm()
-}
-defineExpose({ open })
-
-const handleChange = async (uploadFile: UploadFile) => {
-  if (!uploadFile.raw) return
-  if (!uploadFile.name.toLowerCase().endsWith('.json')) {
-    message.error('仅支持上传 JSON 格式的流程模型文件')
-    resetFile()
-    return
-  }
-  try {
-    const data = JSON.parse(await uploadFile.raw.text())
-    file.value = uploadFile.raw
-    formData.key = data.key || ''
-    formData.name = data.name || ''
-  } catch {
-    resetFile()
-    message.error('JSON 文件格式不正确')
-  }
-}
-
-const submitForm = async () => {
-  if (!file.value) return message.warning('请上传流程模型文件')
-  await formRef.value?.validate()
-  formLoading.value = true
-  try {
-    await importModel(file.value, formData.key, formData.name)
-    message.success('导入成功')
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-const resetFile = () => {
-  file.value = undefined
-  fileList.value = []
-}
-
-const resetForm = () => {
-  resetFile()
-  formData.key = ''
-  formData.name = ''
-  formRef.value?.clearValidate()
-}
-</script>

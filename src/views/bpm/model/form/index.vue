@@ -1,3 +1,354 @@
+<!-- 流程模型新增和编辑页 -->
+<script lang="ts" setup>
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
+import type { BpmFormRespVO } from '@/api/bpm/form'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { useRoute, useRouter } from 'vue-router'
+
+import { getSimpleCategoryList } from '@/api/bpm/category'
+import { getProcessDefinition } from '@/api/bpm/definition'
+import { getSimpleFormList } from '@/api/bpm/form'
+import { createModel, deployModel, getModel, updateModel } from '@/api/bpm/model'
+import { getSimpleDeptList } from '@/api/system/dept'
+import { getSimpleUserList } from '@/api/system/user'
+import { useMessage } from '@/hooks/web/useMessage'
+import { useTagsView } from '@/hooks/web/useTagsView'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { getCurrentUserId } from '@/utils/auth'
+import { BpmAutoApproveType, BpmModelFormType, BpmModelType } from '@/utils/constants'
+
+import BasicInfo from './modules/basic-info.vue'
+import ExtraSettings from './modules/extra-setting.vue'
+import FormDesign from './modules/form-design.vue'
+import ProcessDesign from './modules/process-design.vue'
+
+const router = useRouter()
+const { delView } = useTagsViewStore()
+const tagsView = useTagsView()
+const route = useRoute()
+const message = useMessage()
+
+const basicInfoRef = ref()
+const formDesignRef = ref()
+const processDesignRef = ref()
+const extraSettingsRef = ref()
+
+const currentStep = ref(-1) // 当前步骤，-1 表示数据初始化完成前全部不展示
+const steps = [
+  { title: '基本信息', validator: validateBasic },
+  { title: '表单设计', validator: validateForm },
+  { title: '流程设计', validator: validateProcess },
+  { title: '更多设置', validator: null }
+]
+const formData: any = ref({
+  id: undefined,
+  name: '',
+  key: '',
+  category: undefined,
+  icon: undefined,
+  description: '',
+  type: BpmModelType.BPMN,
+  formType: BpmModelFormType.NORMAL,
+  formId: '',
+  formCustomCreatePath: '',
+  formCustomViewPath: '',
+  visible: true,
+  startUserType: undefined,
+  startUserIds: [],
+  startDeptIds: [],
+  managerUserIds: [],
+  allowCancelRunningProcess: true,
+  processIdRule: {
+    enable: false,
+    prefix: '',
+    infix: '',
+    postfix: '',
+    length: 5
+  },
+  autoApprovalType: BpmAutoApproveType.NONE,
+  titleSetting: {
+    enable: false,
+    title: ''
+  },
+  summarySetting: {
+    enable: false,
+    summary: []
+  },
+  allowWithdrawTask: false,
+  printTemplateSetting: {
+    enable: false
+  }
+})
+
+const processData = ref<any>() // 流程数据：BPMN XML 或 Simple 模型
+provide('processData', processData)
+provide('modelData', formData)
+const formList = ref<BpmFormRespVO[]>([])
+const categoryList = ref<BpmCategoryRespVO[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const deptList = ref<DeptSimpleRespVO[]>([])
+const actionType = route.params.type as string // 打开场景：definition 恢复、update 修改、copy 复制，其余为新增
+const saveLoading = ref(false)
+
+/** 基本信息校验 */
+async function validateBasic() {
+  await basicInfoRef.value?.validate()
+}
+
+/** 表单设计校验 */
+async function validateForm() {
+  await formDesignRef.value?.validate()
+}
+
+/** 流程设计校验 */
+async function validateProcess() {
+  await processDesignRef.value?.validate()
+}
+
+/** 初始化数据 */
+async function initData() {
+  if (actionType === 'definition') {
+    // 情况一：流程定义场景（恢复）
+    const definitionId = route.params.id as string
+    const data = await getProcessDefinition(definitionId)
+    // 将 definition => model，最终赋值：modelType => type、modelId => id
+    // 流程定义可能没有关联模型，此时 id 保留 undefined
+    const { modelType, modelId, ...definitionData } = data
+    if (definitionData.simpleModel) {
+      definitionData.simpleModel = JSON.parse(definitionData.simpleModel)
+    }
+    formData.value = { ...definitionData, type: modelType, id: modelId }
+    formData.value.startUserType =
+      formData.value.startUserIds?.length > 0 ? 1 : formData.value?.startDeptIds?.length > 0 ? 2 : 0
+  } else if (['update', 'copy'].includes(actionType)) {
+    // 情况二：修改场景/复制场景
+    const modelId = route.params.id as string
+    formData.value = await getModel(modelId)
+    formData.value.startUserType =
+      formData.value.startUserIds?.length > 0 ? 1 : formData.value?.startDeptIds?.length > 0 ? 2 : 0
+
+    // 特殊：复制场景
+    if (route.params.type === 'copy') {
+      delete formData.value.id
+      if (formData.value.bpmnXml) {
+        formData.value.bpmnXml = formData.value.bpmnXml.replaceAll(
+          formData.value.name,
+          formData.value.name + '副本'
+        )
+        formData.value.bpmnXml = formData.value.bpmnXml.replaceAll(
+          formData.value.key,
+          formData.value.key + '_copy'
+        )
+      }
+      formData.value.name += '副本'
+      formData.value.key += '_copy'
+      tagsView.setTitle('复制流程')
+    }
+  } else {
+    // 情况三：新增场景
+    formData.value.startUserType = 0 // 全体
+    formData.value.managerUserIds.push(getCurrentUserId())
+  }
+
+  // 获取表单列表
+  formList.value = await getSimpleFormList()
+  // 获取分类列表
+  categoryList.value = await getSimpleCategoryList()
+  // 获取用户列表
+  userList.value = await getSimpleUserList()
+  // 获取部门列表
+  deptList.value = await getSimpleDeptList()
+
+  // 最终，设置 currentStep 切换到第一步
+  currentStep.value = 0
+
+  // 兼容，以前未配置更多设置的流程
+  extraSettingsRef.value.initData()
+}
+
+/** 校验所有步骤数据是否完整 */
+async function validateAllSteps() {
+  try {
+    // 基本信息校验
+    try {
+      await validateBasic()
+    } catch (error) {
+      currentStep.value = 0
+      throw new Error('请完善基本信息')
+    }
+
+    // 表单设计校验
+    try {
+      await validateForm()
+    } catch (error) {
+      currentStep.value = 1
+      throw new Error('请完善自定义表单信息')
+    }
+
+    // 流程设计校验
+    try {
+      await validateProcess()
+    } catch (error) {
+      currentStep.value = 2
+      throw new Error('请设计流程')
+    }
+
+    return true
+  } catch (error) {
+    throw error
+  }
+}
+
+/** 保存流程模型 */
+async function handleSave() {
+  if (saveLoading.value) return
+  saveLoading.value = true
+  try {
+    // 保存前校验所有步骤的数据
+    await validateAllSteps()
+
+    // 更新表单数据
+    const modelData = {
+      ...formData.value
+    }
+
+    if (actionType === 'definition') {
+      // 情况一：流程定义场景（恢复）
+      await updateModel(modelData)
+      // 提示成功
+      message.success('恢复成功，可点击【发布】按钮，进行发布模型')
+    } else if (actionType === 'update') {
+      // 修改场景
+      await updateModel(modelData)
+      // 提示成功
+      message.success('修改成功，可点击【发布】按钮，进行发布模型')
+    } else if (actionType === 'copy') {
+      // 情况三：复制场景
+      formData.value.id = await createModel(modelData)
+      // 提示成功
+      message.success('复制成功，可点击【发布】按钮，进行发布模型')
+    } else {
+      // 情况四：新增场景
+      formData.value.id = await createModel(modelData)
+      // 提示成功
+      message.success('新建成功，可点击【发布】按钮，进行发布模型')
+    }
+
+    // 返回列表页（排除更新的情况）
+    if (actionType !== 'update') {
+      await router.push({ name: 'BpmModel' })
+    }
+  } catch (error: any) {
+    console.error('保存失败:', error)
+    message.warning(error.message || '请完善所有步骤的必填信息')
+  } finally {
+    saveLoading.value = false
+  }
+}
+
+/** 发布流程模型 */
+async function handleDeploy() {
+  try {
+    // 修改场景下直接发布，新增场景下需要先确认
+    if (!formData.value.id) {
+      await message.confirm('是否确认发布该流程？')
+    }
+    // 校验所有步骤
+    await validateAllSteps()
+
+    // 更新表单数据
+    const modelData = {
+      ...formData.value
+    }
+
+    // 先保存所有数据
+    if (formData.value.id) {
+      await updateModel(modelData)
+    } else {
+      formData.value.id = await createModel(modelData)
+    }
+
+    // 发布
+    await deployModel(formData.value.id)
+    message.success('发布成功')
+    // 返回列表页
+    await router.push({ name: 'BpmModel' })
+  } catch (error: any) {
+    console.error('发布失败:', error)
+    message.warning(error.message || '发布失败')
+  }
+}
+
+/** 步骤切换处理 */
+async function handleStepClick(index: number) {
+  try {
+    if (index !== 0) {
+      await validateBasic()
+    }
+    if (index !== 1) {
+      await validateForm()
+    }
+    if (index !== 2) {
+      await validateProcess()
+    }
+
+    // 切换步骤
+    currentStep.value = index
+
+    // 如果切换到流程设计步骤，等待组件渲染完成后刷新设计器
+    if (index === 2) {
+      await nextTick()
+      // 等待更长时间确保组件完全初始化
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      if (processDesignRef.value?.refresh) {
+        await processDesignRef.value.refresh()
+      }
+    }
+  } catch (error) {
+    console.error('步骤切换失败:', error)
+    message.warning('请先完善当前步骤必填信息')
+  }
+}
+
+/** 返回列表页 */
+function handleBack() {
+  // 先删除当前页签
+  delView(unref(router.currentRoute))
+  // 跳转到列表页
+  router.push({ name: 'BpmModel' })
+}
+
+/** 根据类型切换流程数据 */
+watch(
+  async () => formData.value.type,
+  () => {
+    if (formData.value.type === BpmModelType.BPMN) {
+      processData.value = formData.value.bpmnXml
+    } else if (formData.value.type === BpmModelType.SIMPLE) {
+      processData.value = formData.value.simpleModel
+    }
+  },
+  {
+    immediate: true
+  }
+)
+
+/** 初始化 */
+onMounted(async () => {
+  await initData()
+})
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  // 清理所有的引用
+  basicInfoRef.value = null
+  formDesignRef.value = null
+  processDesignRef.value = null
+})
+</script>
+
 <template>
   <ContentWrap>
     <div class="mx-auto">
@@ -83,362 +434,6 @@
     </div>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { useRoute, useRouter } from 'vue-router'
-import { useMessage } from '@/hooks/web/useMessage'
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import { getCurrentUserId } from '@/utils/auth'
-import { createModel, deployModel, getModel, updateModel } from '@/api/bpm/model'
-import { getSimpleFormList } from '@/api/bpm/form'
-import type { BpmFormRespVO } from '@/api/bpm/form'
-import { getSimpleCategoryList } from '@/api/bpm/category'
-import type { BpmCategoryRespVO } from '@/api/bpm/category'
-import * as UserApi from '@/api/system/user'
-import * as DeptApi from '@/api/system/dept'
-import { getProcessDefinition } from '@/api/bpm/definition'
-import { BpmModelFormType, BpmModelType, BpmAutoApproveType } from '@/utils/constants'
-import BasicInfo from './modules/basic-info.vue'
-import FormDesign from './modules/form-design.vue'
-import ProcessDesign from './modules/process-design.vue'
-import ExtraSettings from './modules/extra-setting.vue'
-import { useTagsView } from '@/hooks/web/useTagsView'
-
-const router = useRouter()
-const { delView } = useTagsViewStore() // 视图操作
-const tagsView = useTagsView()
-const route = useRoute()
-const message = useMessage()
-
-// 组件引用
-const basicInfoRef = ref()
-const formDesignRef = ref()
-const processDesignRef = ref()
-const extraSettingsRef = ref()
-
-/** 步骤校验函数 */
-const validateBasic = async () => {
-  await basicInfoRef.value?.validate()
-}
-
-/** 表单设计校验 */
-const validateForm = async () => {
-  await formDesignRef.value?.validate()
-}
-
-/** 流程设计校验 */
-const validateProcess = async () => {
-  await processDesignRef.value?.validate()
-}
-
-const currentStep = ref(-1) // 步骤控制。-1 用于，一开始全部不展示等当前页面数据初始化完成
-
-const steps = [
-  { title: '基本信息', validator: validateBasic },
-  { title: '表单设计', validator: validateForm },
-  { title: '流程设计', validator: validateProcess },
-  { title: '更多设置', validator: null }
-]
-
-// 表单数据
-const formData: any = ref({
-  id: undefined,
-  name: '',
-  key: '',
-  category: undefined,
-  icon: undefined,
-  description: '',
-  type: BpmModelType.BPMN,
-  formType: BpmModelFormType.NORMAL,
-  formId: '',
-  formCustomCreatePath: '',
-  formCustomViewPath: '',
-  visible: true,
-  startUserType: undefined,
-  startUserIds: [],
-  startDeptIds: [],
-  managerUserIds: [],
-  allowCancelRunningProcess: true,
-  processIdRule: {
-    enable: false,
-    prefix: '',
-    infix: '',
-    postfix: '',
-    length: 5
-  },
-  autoApprovalType: BpmAutoApproveType.NONE,
-  titleSetting: {
-    enable: false,
-    title: ''
-  },
-  summarySetting: {
-    enable: false,
-    summary: []
-  },
-  allowWithdrawTask: false,
-  printTemplateSetting: {
-    enable: false
-  }
-})
-
-// 流程数据
-const processData = ref<any>()
-
-provide('processData', processData)
-provide('modelData', formData)
-
-// 数据列表
-const formList = ref<Pick<BpmFormRespVO, 'id' | 'name'>[]>([])
-const categoryList = ref<BpmCategoryRespVO[]>([])
-const userList = ref<UserApi.UserSimpleRespVO[]>([])
-const deptList = ref<DeptApi.DeptSimpleRespVO[]>([])
-
-/** 初始化数据 */
-const actionType = route.params.type as string
-const initData = async () => {
-  if (actionType === 'definition') {
-    // 情况一：流程定义场景（恢复）
-    const definitionId = route.params.id as string
-    const data = await getProcessDefinition(definitionId)
-    // 将 definition => model，最终赋值：modelType => type、modelId => id
-    // 流程定义可能没有关联模型，此时 id 保留 undefined
-    const { modelType, modelId, ...definitionData } = data
-    if (definitionData.simpleModel) {
-      definitionData.simpleModel = JSON.parse(definitionData.simpleModel)
-    }
-    formData.value = { ...definitionData, type: modelType, id: modelId }
-    formData.value.startUserType =
-      formData.value.startUserIds?.length > 0 ? 1 : formData.value?.startDeptIds?.length > 0 ? 2 : 0
-  } else if (['update', 'copy'].includes(actionType)) {
-    // 情况二：修改场景/复制场景
-    const modelId = route.params.id as string
-    formData.value = await getModel(modelId)
-    formData.value.startUserType =
-      formData.value.startUserIds?.length > 0 ? 1 : formData.value?.startDeptIds?.length > 0 ? 2 : 0
-
-    // 特殊：复制场景
-    if (route.params.type === 'copy') {
-      delete formData.value.id
-      if (formData.value.bpmnXml) {
-        formData.value.bpmnXml = formData.value.bpmnXml.replaceAll(
-          formData.value.name,
-          formData.value.name + '副本'
-        )
-        formData.value.bpmnXml = formData.value.bpmnXml.replaceAll(
-          formData.value.key,
-          formData.value.key + '_copy'
-        )
-      }
-      formData.value.name += '副本'
-      formData.value.key += '_copy'
-      tagsView.setTitle('复制流程')
-    }
-  } else {
-    // 情况三：新增场景
-    formData.value.startUserType = 0 // 全体
-    formData.value.managerUserIds.push(getCurrentUserId())
-  }
-
-  // 获取表单列表
-  formList.value = await getSimpleFormList()
-  // 获取分类列表
-  categoryList.value = await getSimpleCategoryList()
-  // 获取用户列表
-  userList.value = await UserApi.getSimpleUserList()
-  // 获取部门列表
-  deptList.value = await DeptApi.getSimpleDeptList()
-
-  // 最终，设置 currentStep 切换到第一步
-  currentStep.value = 0
-
-  // 兼容，以前未配置更多设置的流程
-  extraSettingsRef.value.initData()
-}
-
-/** 根据类型切换流程数据 */
-watch(
-  async () => formData.value.type,
-  () => {
-    if (formData.value.type === BpmModelType.BPMN) {
-      processData.value = formData.value.bpmnXml
-    } else if (formData.value.type === BpmModelType.SIMPLE) {
-      processData.value = formData.value.simpleModel
-    }
-    console.log('加载流程数据', processData.value)
-  },
-  {
-    immediate: true
-  }
-)
-
-/** 校验所有步骤数据是否完整 */
-const validateAllSteps = async () => {
-  try {
-    // 基本信息校验
-    try {
-      await validateBasic()
-    } catch (error) {
-      currentStep.value = 0
-      throw new Error('请完善基本信息')
-    }
-
-    // 表单设计校验
-    try {
-      await validateForm()
-    } catch (error) {
-      currentStep.value = 1
-      throw new Error('请完善自定义表单信息')
-    }
-
-    // 流程设计校验
-
-    // 表单设计校验
-    try {
-      await validateProcess()
-    } catch (error) {
-      currentStep.value = 2
-      throw new Error('请设计流程')
-    }
-
-    return true
-  } catch (error) {
-    throw error
-  }
-}
-
-/** 保存操作 */
-const saveLoading = ref(false) // 保存加载中
-const handleSave = async () => {
-  if (saveLoading.value) return
-  saveLoading.value = true
-  try {
-    // 保存前校验所有步骤的数据
-    await validateAllSteps()
-
-    // 更新表单数据
-    const modelData = {
-      ...formData.value
-    }
-
-    if (actionType === 'definition') {
-      // 情况一：流程定义场景（恢复）
-      await updateModel(modelData)
-      // 提示成功
-      message.success('恢复成功，可点击【发布】按钮，进行发布模型')
-    } else if (actionType === 'update') {
-      // 修改场景
-      await updateModel(modelData)
-      // 提示成功
-      message.success('修改成功，可点击【发布】按钮，进行发布模型')
-    } else if (actionType === 'copy') {
-      // 情况三：复制场景
-      formData.value.id = await createModel(modelData)
-      // 提示成功
-      message.success('复制成功，可点击【发布】按钮，进行发布模型')
-    } else {
-      // 情况四：新增场景
-      formData.value.id = await createModel(modelData)
-      // 提示成功
-      message.success('新建成功，可点击【发布】按钮，进行发布模型')
-    }
-
-    // 返回列表页（排除更新的情况）
-    if (actionType !== 'update') {
-      await router.push({ name: 'BpmModel' })
-    }
-  } catch (error: any) {
-    console.error('保存失败:', error)
-    message.warning(error.message || '请完善所有步骤的必填信息')
-  } finally {
-    saveLoading.value = false
-  }
-}
-
-/** 发布操作 */
-const handleDeploy = async () => {
-  try {
-    // 修改场景下直接发布，新增场景下需要先确认
-    if (!formData.value.id) {
-      await message.confirm('是否确认发布该流程？')
-    }
-    // 校验所有步骤
-    await validateAllSteps()
-
-    // 更新表单数据
-    const modelData = {
-      ...formData.value
-    }
-
-    // 先保存所有数据
-    if (formData.value.id) {
-      await updateModel(modelData)
-    } else {
-      formData.value.id = await createModel(modelData)
-    }
-
-    // 发布
-    await deployModel(formData.value.id)
-    message.success('发布成功')
-    // 返回列表页
-    await router.push({ name: 'BpmModel' })
-  } catch (error: any) {
-    console.error('发布失败:', error)
-    message.warning(error.message || '发布失败')
-  }
-}
-
-/** 步骤切换处理 */
-const handleStepClick = async (index: number) => {
-  try {
-    if (index !== 0) {
-      await validateBasic()
-    }
-    if (index !== 1) {
-      await validateForm()
-    }
-    if (index !== 2) {
-      await validateProcess()
-    }
-
-    // 切换步骤
-    currentStep.value = index
-
-    // 如果切换到流程设计步骤，等待组件渲染完成后刷新设计器
-    if (index === 2) {
-      await nextTick()
-      // 等待更长时间确保组件完全初始化
-      await new Promise((resolve) => setTimeout(resolve, 200))
-      if (processDesignRef.value?.refresh) {
-        await processDesignRef.value.refresh()
-      }
-    }
-  } catch (error) {
-    console.error('步骤切换失败:', error)
-    message.warning('请先完善当前步骤必填信息')
-  }
-}
-
-/** 返回列表页 */
-const handleBack = () => {
-  // 先删除当前页签
-  delView(unref(router.currentRoute))
-  // 跳转到列表页
-  router.push({ name: 'BpmModel' })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await initData()
-})
-
-// 添加组件卸载前的清理代码
-onBeforeUnmount(() => {
-  // 清理所有的引用
-  basicInfoRef.value = null
-  formDesignRef.value = null
-  processDesignRef.value = null
-})
-</script>
 
 <style lang="scss" scoped>
 .border-bottom {

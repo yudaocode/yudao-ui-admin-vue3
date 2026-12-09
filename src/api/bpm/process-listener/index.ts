@@ -39,7 +39,7 @@ export const getProcessListenerPage = async (params: BpmProcessListenerPageReqVO
   })
 }
 
-/** 查询流程监听器详情 */
+/** 查询流程监听器 */
 export const getProcessListener = async (id: number) => {
   return await request.get<BpmProcessListenerRespVO>({
     url: `/bpm/process-listener/get?id=` + id
@@ -51,7 +51,7 @@ export const createProcessListener = async (data: BpmProcessListenerSaveReqVO) =
   return await request.post<number>({ url: `/bpm/process-listener/create`, data })
 }
 
-/** 修改流程监听器 */
+/** 更新流程监听器 */
 export const updateProcessListener = async (data: BpmProcessListenerSaveReqVO) => {
   return await request.put<boolean>({ url: `/bpm/process-listener/update`, data })
 }

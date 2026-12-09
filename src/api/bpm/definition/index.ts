@@ -25,7 +25,7 @@ export interface BpmProcessDefinitionRespVO extends Partial<BpmModelMetaInfoVO> 
   simpleModel?: string // SIMPLE 设计器模型数据 JSON 格式
 }
 
-/** 获得流程定义 */
+/** 查询流程定义 */
 export const getProcessDefinition = async (id?: string, key?: string) => {
   return await request.get<BpmProcessDefinitionRespVO>({
     url: '/bpm/process-definition/get',
@@ -33,7 +33,7 @@ export const getProcessDefinition = async (id?: string, key?: string) => {
   })
 }
 
-/** 获得流程定义分页 */
+/** 查询流程定义分页 */
 export const getProcessDefinitionPage = async (params: BpmProcessDefinitionPageReqVO) => {
   return await request.get<PageResult<BpmProcessDefinitionRespVO[]>>({
     url: '/bpm/process-definition/page',
@@ -41,7 +41,7 @@ export const getProcessDefinitionPage = async (params: BpmProcessDefinitionPageR
   })
 }
 
-/** 获得流程定义列表 */
+/** 查询流程定义列表 */
 export const getProcessDefinitionList = async (params: { suspensionState: number }) => {
   return await request.get<BpmProcessDefinitionRespVO[]>({
     url: '/bpm/process-definition/list',
@@ -49,9 +49,9 @@ export const getProcessDefinitionList = async (params: { suspensionState: number
   })
 }
 
-/** 获得流程定义精简列表（后端只返回 id、name、key） */
+/** 查询流程定义精简列表（后端只返回 id、name、key） */
 export const getSimpleProcessDefinitionList = async () => {
-  return await request.get<Pick<BpmProcessDefinitionRespVO, 'id' | 'name' | 'key'>[]>({
+  return await request.get<BpmProcessDefinitionRespVO[]>({
     url: '/bpm/process-definition/simple-list'
   })
 }

@@ -1,8 +1,189 @@
-<template>
-  <doc-alert title="工作流手册" url="https://doc.iocoder.cn/bpm/" />
+<!-- 流程实例报表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { ElMessageBox } from 'element-plus'
+
+import { getProcessDefinition as getProcessDefinitionApi } from '@/api/bpm/definition'
+import {
+  cancelProcessInstanceByAdmin,
+  getProcessInstanceManagerPage
+} from '@/api/bpm/process-instance'
+import { getSimpleUserList } from '@/api/system/user'
+import { collectFieldRules, parseFormFields } from '@/components/FormCreate/src/utils'
+import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+defineOptions({ name: 'BpmProcessInstanceReport' })
+
+const router = useRouter()
+const { query } = useRoute()
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BpmProcessInstanceRespVO[]>([])
+const formFields = ref()
+const processDefinitionId = query.processDefinitionId as string
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  startUserId: undefined,
+  name: '',
+  // 路由参数只接受单个流程标识
+  processDefinitionKey:
+    typeof query.processDefinitionKey === 'string' ? query.processDefinitionKey : undefined,
+  status: undefined,
+  createTime: [],
+  endTime: [],
+  formFieldsParams: {} as Record<string, any> // 表单字段的查询条件，见 initFormFieldsParams 方法
+})
+const queryFormRef = ref<FormInstance>()
+const userList = ref<UserSimpleRespVO[]>([])
+let listRequestId = 0 // 列表请求的序号，避免较早的请求较晚返回时，覆盖较新的结果
+
+/** 刷新列表 */
+async function handleRefresh() {
+  const requestId = ++listRequestId
+  loading.value = true
+  try {
+    const data = await getProcessInstanceManagerPage({
+      ...queryParams,
+      formFieldsParams: JSON.stringify(queryParams.formFieldsParams)
+    })
+    if (requestId !== listRequestId) {
+      return
+    }
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    if (requestId === listRequestId) {
+      loading.value = false
+    }
+  }
+}
+
+/** 加载流程定义 */
+async function getProcessDefinition() {
+  const processDefinition = await getProcessDefinitionApi(processDefinitionId)
+  formFields.value = parseFormCreateFields(processDefinition.formFields)
+  initFormFieldsParams()
+}
+
+/** 解析表单字段，并设置每个字段的查询方式（queryOp） */
+function parseFormCreateFields(formFields?: string[]) {
+  const result: Array<Record<string, any>> = []
+  if (formFields) {
+    const rules = formFields.map((fieldStr: string) => JSON.parse(fieldStr))
+    rules.forEach((rule) => parseFormFields(rule, result))
+    const ruleMap = new Map<string, Record<string, any>>(
+      collectFieldRules(rules).map((rule) => [rule.field, rule])
+    )
+    result.forEach((item) => {
+      const rule = ruleMap.get(item.field)
+      item.queryOp = rule ? getFormFieldQueryOp(rule) : undefined
+    })
+  }
+  return result
+}
+
+/**
+ * 获得表单字段的查询方式，与后端 formFieldsParams 的 op 一致；返回 undefined 时，表示暂不支持
+ *
+ * 1. 输入框（多行输入框的 type 也是 input）：模糊匹配
+ * 2. 计数器：数字范围
+ * 3. 日期（date、datetime 类型），并且是默认的值格式：日期区间。值按 YYYY-MM-DD、YYYY-MM-DD HH:mm:ss 字符串比较
+ */
+function getFormFieldQueryOp(rule: Record<string, any>) {
+  if (rule.type === 'input') {
+    return 'like'
+  }
+  if (rule.type === 'inputNumber') {
+    return 'numberRange'
+  }
+  const { type = 'date', valueFormat } = rule.props || {}
+  if (
+    rule.type === 'datePicker' &&
+    ['date', 'datetime'].includes(type) &&
+    (!valueFormat || ['YYYY-MM-DD', 'YYYY-MM-DD HH:mm:ss'].includes(valueFormat))
+  ) {
+    return 'dateRange'
+  }
+  return undefined
+}
+
+/** 初始化表单字段的查询条件：{ op, value }，其中范围的 value 为 [开始, 结束]，为空时不筛选 */
+function initFormFieldsParams() {
+  const params: Record<string, any> = {}
+  formFields.value?.forEach((item: Record<string, any>) => {
+    if (item.queryOp) {
+      params[item.field] = {
+        op: item.queryOp,
+        value: item.queryOp === 'numberRange' ? [undefined, undefined] : undefined
+      }
+    }
+  })
+  queryParams.formFieldsParams = params
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  initFormFieldsParams()
+  await handleQuery()
+}
+
+/** 查看流程实例详情 */
+function handleDetail(row: BpmProcessInstanceRespVO) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: row.id
+    }
+  })
+}
+
+/** 取消流程实例 */
+async function handleCancel(row: BpmProcessInstanceRespVO) {
+  // 输入取消原因
+  const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
+    confirmButtonText: t('common.ok'),
+    cancelButtonText: t('common.cancel'),
+    inputPattern: /^[\s\S]*.*\S[\s\S]*$/, // 判断非空，且非空格
+    inputErrorMessage: '取消原因不能为空'
+  })
+  // 发起取消
+  await cancelProcessInstanceByAdmin(row.id, value)
+  message.success('取消成功')
+  // 刷新列表
+  await handleRefresh()
+}
+
+/** 初始化 */
+onMounted(async () => {
+  // 加载流程定义，用于 table column 的展示
+  await getProcessDefinition()
+  await handleRefresh()
+  userList.value = await getSimpleUserList()
+})
+</script>
+
+<template>
+  <DocAlert title="工作流手册" url="https://doc.iocoder.cn/bpm/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -116,7 +297,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -128,7 +309,7 @@
       <el-table-column label="流程发起人" align="center" prop="startUser.nickname" width="120" />
       <el-table-column label="流程状态" prop="status" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -170,7 +351,7 @@
           <el-button
             link
             type="primary"
-            v-if="scope.row.status === 1"
+            v-if="scope.row.status === BpmProcessInstanceStatus.RUNNING"
             v-hasPermi="['bpm:process-instance:cancel']"
             @click="handleCancel(scope.row)"
           >
@@ -179,187 +360,11 @@
         </template>
       </el-table-column>
     </el-table>
-    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import {
-  cancelProcessInstanceByAdmin,
-  getProcessInstanceManagerPage
-} from '@/api/bpm/process-instance'
-import type { BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
-import * as UserApi from '@/api/system/user'
-import { getProcessDefinition as getProcessDefinitionApi } from '@/api/bpm/definition'
-import { collectFieldRules, parseFormFields } from '@/components/FormCreate/src/utils'
-import { ElMessageBox } from 'element-plus'
-
-defineOptions({ name: 'BpmProcessInstanceReport' })
-
-const router = useRouter() // 路由
-const { query } = useRoute()
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<BpmProcessInstanceRespVO[]>([]) // 列表的数据
-const formFields = ref()
-const processDefinitionId = query.processDefinitionId as string
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  startUserId: undefined,
-  name: '',
-  // 路由参数只接受单个流程标识
-  processDefinitionKey:
-    typeof query.processDefinitionKey === 'string' ? query.processDefinitionKey : undefined,
-  status: undefined,
-  createTime: [],
-  endTime: [],
-  formFieldsParams: {} as Record<string, any> // 表单字段的查询条件，见 initFormFieldsParams 方法
-})
-const queryFormRef = ref() // 搜索的表单
-const userList = ref<any[]>([]) // 用户列表
-let listRequestId = 0 // 列表请求的序号，避免较早的请求较晚返回时，覆盖较新的结果
-
-/** 查询列表 */
-const getList = async () => {
-  const requestId = ++listRequestId
-  loading.value = true
-  try {
-    const data = await getProcessInstanceManagerPage({
-      ...queryParams,
-      formFieldsParams: JSON.stringify(queryParams.formFieldsParams)
-    })
-    if (requestId !== listRequestId) {
-      return
-    }
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    if (requestId === listRequestId) {
-      loading.value = false
-    }
-  }
-}
-
-/** 获取流程定义 */
-const getProcessDefinition = async () => {
-  const processDefinition = await getProcessDefinitionApi(processDefinitionId)
-  formFields.value = parseFormCreateFields(processDefinition.formFields)
-  initFormFieldsParams()
-}
-
-/** 解析表单字段，并设置每个字段的查询方式（queryOp） */
-const parseFormCreateFields = (formFields?: string[]) => {
-  const result: Array<Record<string, any>> = []
-  if (formFields) {
-    const rules = formFields.map((fieldStr: string) => JSON.parse(fieldStr))
-    rules.forEach((rule) => parseFormFields(rule, result))
-    const ruleMap = new Map<string, Record<string, any>>(
-      collectFieldRules(rules).map((rule) => [rule.field, rule])
-    )
-    result.forEach((item) => {
-      const rule = ruleMap.get(item.field)
-      item.queryOp = rule ? getFormFieldQueryOp(rule) : undefined
-    })
-  }
-  return result
-}
-
-/**
- * 获得表单字段的查询方式，与后端 formFieldsParams 的 op 一致；返回 undefined 时，表示暂不支持
- *
- * 1. 输入框（多行输入框的 type 也是 input）：模糊匹配
- * 2. 计数器：数字范围
- * 3. 日期（date、datetime 类型），并且是默认的值格式：日期区间。值按 YYYY-MM-DD、YYYY-MM-DD HH:mm:ss 字符串比较
- */
-const getFormFieldQueryOp = (rule: Record<string, any>) => {
-  if (rule.type === 'input') {
-    return 'like'
-  }
-  if (rule.type === 'inputNumber') {
-    return 'numberRange'
-  }
-  const { type = 'date', valueFormat } = rule.props || {}
-  if (
-    rule.type === 'datePicker' &&
-    ['date', 'datetime'].includes(type) &&
-    (!valueFormat || ['YYYY-MM-DD', 'YYYY-MM-DD HH:mm:ss'].includes(valueFormat))
-  ) {
-    return 'dateRange'
-  }
-  return undefined
-}
-
-/** 初始化表单字段的查询条件：{ op, value }，其中范围的 value 为 [开始, 结束]，为空时不筛选 */
-const initFormFieldsParams = () => {
-  const params: Record<string, any> = {}
-  formFields.value?.forEach((item: Record<string, any>) => {
-    if (item.queryOp) {
-      params[item.field] = {
-        op: item.queryOp,
-        value: item.queryOp === 'numberRange' ? [undefined, undefined] : undefined
-      }
-    }
-  })
-  queryParams.formFieldsParams = params
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  initFormFieldsParams()
-  handleQuery()
-}
-
-/** 查看详情 */
-const handleDetail = (row) => {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: {
-      id: row.id
-    }
-  })
-}
-
-/** 取消按钮操作 */
-const handleCancel = async (row) => {
-  // 二次确认
-  const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
-    confirmButtonText: t('common.ok'),
-    cancelButtonText: t('common.cancel'),
-    inputPattern: /^[\s\S]*.*\S[\s\S]*$/, // 判断非空，且非空格
-    inputErrorMessage: '取消原因不能为空'
-  })
-  // 发起取消
-  await cancelProcessInstanceByAdmin(row.id, value)
-  message.success('取消成功')
-  // 刷新列表
-  await getList()
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  // 获取流程定义，用于 table column 的展示
-  await getProcessDefinition()
-  // 获取流程列表
-  await getList()
-  // 获取用户列表
-  userList.value = await UserApi.getSimpleUserList()
-})
-</script>

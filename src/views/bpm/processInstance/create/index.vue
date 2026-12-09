@@ -1,3 +1,197 @@
+<!-- 发起流程页 -->
+<script lang="ts" setup>
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
+import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
+
+import { groupBy } from 'lodash-es'
+
+import { getSimpleCategoryList } from '@/api/bpm/category'
+import { getProcessDefinitionList as getProcessDefinitionListApi } from '@/api/bpm/definition'
+import { getProcessInstance } from '@/api/bpm/process-instance'
+import { subString } from '@/utils/index'
+
+import ProcessDefinitionDetail from './modules/form.vue'
+
+defineOptions({ name: 'BpmProcessInstanceCreate' })
+
+const { proxy } = getCurrentInstance() as any
+const route = useRoute()
+const message = useMessage()
+
+const searchName = ref('') // 当前搜索关键字
+const processInstanceId: any = route.query.processInstanceId // 流程实例编号。场景：重新发起时
+const loading = ref(true)
+const categoryList: any = ref([])
+const categoryActive: any = ref({}) // 选中的分类
+const processDefinitionList = ref<BpmProcessDefinitionRespVO[]>([])
+const filteredProcessDefinitionList = ref<BpmProcessDefinitionRespVO[]>([]) // 搜索过滤后的流程定义
+const selectProcessDefinition = ref() // 选择的流程定义
+const processDefinitionDetailRef = ref()
+
+/** 流程定义的分组 */
+const processDefinitionGroup: any = computed(() => {
+  if (!processDefinitionList.value?.length) {
+    return {}
+  }
+
+  const grouped = groupBy(filteredProcessDefinitionList.value, 'category')
+  // 按照 categoryList 的顺序重新组织数据
+  const orderedGroup = {}
+  categoryList.value.forEach((category: any) => {
+    if (grouped[category.code]) {
+      orderedGroup[category.code] = grouped[category.code]
+    }
+  })
+  return orderedGroup
+})
+
+/** 过滤出有流程的分类列表。目的：只展示有流程的分类 */
+const availableCategories = computed(() => {
+  if (!categoryList.value?.length || !processDefinitionGroup.value) {
+    return []
+  }
+
+  // 获取所有有流程的分类代码
+  const availableCategoryCodes = Object.keys(processDefinitionGroup.value)
+
+  // 过滤出有流程的分类
+  return categoryList.value.filter((category: BpmCategoryRespVO) =>
+    availableCategoryCodes.includes(category.code)
+  )
+})
+
+/** 加载流程分类和流程定义 */
+async function getList() {
+  loading.value = true
+  try {
+    // 所有流程分类数据
+    await getCategoryList()
+    // 所有流程定义数据
+    await getProcessDefinitionList()
+
+    // 如果 processInstanceId 非空，说明是重新发起
+    if (processInstanceId?.length > 0) {
+      const processInstance = await getProcessInstance(processInstanceId)
+      if (!processInstance) {
+        message.error('重新发起流程失败，原因：流程实例不存在')
+        return
+      }
+      const processDefinition = processDefinitionList.value.find(
+        (item: any) => item.key == processInstance.processDefinition?.key
+      )
+      if (!processDefinition) {
+        message.error('重新发起流程失败，原因：流程定义不存在')
+        return
+      }
+      await handleSelect(processDefinition, processInstance.formVariables)
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 加载所有流程分类 */
+async function getCategoryList() {
+  categoryList.value = await getSimpleCategoryList()
+}
+
+/** 加载所有流程定义 */
+async function getProcessDefinitionList() {
+  processDefinitionList.value = await getProcessDefinitionListApi({
+    suspensionState: 1
+  })
+  // 初始化过滤列表为全部流程定义
+  filteredProcessDefinitionList.value = processDefinitionList.value
+
+  // 在获取完所有数据后，设置第一个有效分类为激活状态
+  if (availableCategories.value.length > 0 && !categoryActive.value?.code) {
+    categoryActive.value = availableCategories.value[0]
+  }
+}
+
+/** 搜索流程定义 */
+function handleQuery() {
+  if (searchName.value.trim()) {
+    // 如果有搜索关键字，按流程定义的名称过滤
+    filteredProcessDefinitionList.value = processDefinitionList.value.filter((definition: any) =>
+      definition.name.toLowerCase().includes(searchName.value.toLowerCase())
+    )
+  } else {
+    // 如果没有搜索关键字，恢复所有数据
+    filteredProcessDefinitionList.value = processDefinitionList.value
+  }
+}
+
+/** 左侧分类切换 */
+function handleCategoryClick(category: any) {
+  categoryActive.value = category
+  const categoryRef = proxy.$refs[`category-${category.code}`] // 获取点击分类对应的 DOM 元素
+  if (categoryRef?.length) {
+    const scrollWrapper = proxy.$refs.scrollWrapper // 获取右侧滚动容器
+    const categoryOffsetTop = categoryRef[0].offsetTop
+
+    // 滚动到对应位置
+    scrollWrapper.scrollTo({ top: categoryOffsetTop, behavior: 'smooth' })
+  }
+}
+
+/** 通过分类 code 获取对应的名称 */
+function getCategoryName(categoryCode: string) {
+  return categoryList.value?.find((ctg: any) => ctg.code === categoryCode)?.name
+}
+
+/** 选择要发起的流程 */
+async function handleSelect(row, formVariables?) {
+  // 设置选择的流程
+  selectProcessDefinition.value = row
+  // 初始化流程定义详情
+  await nextTick()
+  processDefinitionDetailRef.value?.initProcessInfo(row, formVariables)
+}
+
+/** 处理滚动事件，和左侧分类联动 */
+function handleScroll(e: any) {
+  // 直接使用事件对象获取滚动位置
+  const scrollTop = e.scrollTop
+
+  // 获取所有分类区域的位置信息
+  const categoryPositions = categoryList.value
+    .map((category: BpmCategoryRespVO) => {
+      const categoryRef = proxy.$refs[`category-${category.code}`]
+      if (categoryRef?.[0]) {
+        return {
+          code: category.code,
+          offsetTop: categoryRef[0].offsetTop,
+          height: categoryRef[0].offsetHeight
+        }
+      }
+      return null
+    })
+    .filter(Boolean)
+
+  // 查找当前滚动位置对应的分类
+  let currentCategory = categoryPositions[0]
+  for (const position of categoryPositions) {
+    // 为了更好的用户体验，可以添加一个缓冲区域（比如 50px）
+    if (scrollTop >= position.offsetTop - 50) {
+      currentCategory = position
+    } else {
+      break
+    }
+  }
+
+  // 更新当前 active 的分类
+  if (currentCategory && categoryActive.value.code !== currentCategory.code) {
+    categoryActive.value = categoryList.value.find(
+      (c: BpmCategoryRespVO) => c.code === currentCategory.code
+    )
+  }
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <!-- 第一步，通过流程定义的列表，选择对应的流程 -->
   <template v-if="!selectProcessDefinition">
@@ -90,208 +284,6 @@
     @cancel="selectProcessDefinition = undefined"
   />
 </template>
-
-<script lang="ts" setup>
-import { getProcessDefinitionList as getProcessDefinitionListApi } from '@/api/bpm/definition'
-import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
-import { getProcessInstance } from '@/api/bpm/process-instance'
-import { getSimpleCategoryList } from '@/api/bpm/category'
-import type { BpmCategoryRespVO } from '@/api/bpm/category'
-import ProcessDefinitionDetail from './modules/form.vue'
-import { groupBy } from 'lodash-es'
-import { subString } from '@/utils/index'
-
-defineOptions({ name: 'BpmProcessInstanceCreate' })
-
-const { proxy } = getCurrentInstance() as any
-const route = useRoute() // 路由
-const message = useMessage() // 消息
-
-const searchName = ref('') // 当前搜索关键字
-const processInstanceId: any = route.query.processInstanceId // 流程实例编号。场景：重新发起时
-const loading = ref(true) // 加载中
-const categoryList: any = ref([]) // 分类的列表
-const categoryActive: any = ref({}) // 选中的分类
-const processDefinitionList = ref<BpmProcessDefinitionRespVO[]>([]) // 流程定义的列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    // 所有流程分类数据
-    await getCategoryList()
-    // 所有流程定义数据
-    await getProcessDefinitionList()
-
-    // 如果 processInstanceId 非空，说明是重新发起
-    if (processInstanceId?.length > 0) {
-      const processInstance = await getProcessInstance(processInstanceId)
-      if (!processInstance) {
-        message.error('重新发起流程失败，原因：流程实例不存在')
-        return
-      }
-      const processDefinition = processDefinitionList.value.find(
-        (item: any) => item.key == processInstance.processDefinition?.key
-      )
-      if (!processDefinition) {
-        message.error('重新发起流程失败，原因：流程定义不存在')
-        return
-      }
-      await handleSelect(processDefinition, processInstance.formVariables)
-    }
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 获取所有流程分类数据 */
-const getCategoryList = async () => {
-  try {
-    // 流程分类
-    categoryList.value = await getSimpleCategoryList()
-  } finally {
-  }
-}
-
-/** 获取所有流程定义数据 */
-const getProcessDefinitionList = async () => {
-  try {
-    // 流程定义
-    processDefinitionList.value = await getProcessDefinitionListApi({
-      suspensionState: 1
-    })
-    // 初始化过滤列表为全部流程定义
-    filteredProcessDefinitionList.value = processDefinitionList.value
-
-    // 在获取完所有数据后，设置第一个有效分类为激活状态
-    if (availableCategories.value.length > 0 && !categoryActive.value?.code) {
-      categoryActive.value = availableCategories.value[0]
-    }
-  } finally {
-  }
-}
-
-/** 搜索流程 */
-const filteredProcessDefinitionList = ref<BpmProcessDefinitionRespVO[]>([]) // 用于存储搜索过滤后的流程定义
-const handleQuery = () => {
-  if (searchName.value.trim()) {
-    // 如果有搜索关键字，进行过滤
-    filteredProcessDefinitionList.value = processDefinitionList.value.filter(
-      (definition: any) => definition.name.toLowerCase().includes(searchName.value.toLowerCase()) // 假设搜索依据是流程定义的名称
-    )
-  } else {
-    // 如果没有搜索关键字，恢复所有数据
-    filteredProcessDefinitionList.value = processDefinitionList.value
-  }
-}
-
-/** 流程定义的分组 */
-const processDefinitionGroup: any = computed(() => {
-  if (!processDefinitionList.value?.length) {
-    return {}
-  }
-
-  const grouped = groupBy(filteredProcessDefinitionList.value, 'category')
-  // 按照 categoryList 的顺序重新组织数据
-  const orderedGroup = {}
-  categoryList.value.forEach((category: any) => {
-    if (grouped[category.code]) {
-      orderedGroup[category.code] = grouped[category.code]
-    }
-  })
-  return orderedGroup
-})
-
-/** 左侧分类切换 */
-const handleCategoryClick = (category: any) => {
-  categoryActive.value = category
-  const categoryRef = proxy.$refs[`category-${category.code}`] // 获取点击分类对应的 DOM 元素
-  if (categoryRef?.length) {
-    const scrollWrapper = proxy.$refs.scrollWrapper // 获取右侧滚动容器
-    const categoryOffsetTop = categoryRef[0].offsetTop
-
-    // 滚动到对应位置
-    scrollWrapper.scrollTo({ top: categoryOffsetTop, behavior: 'smooth' })
-  }
-}
-
-/** 通过分类 code 获取对应的名称 */
-const getCategoryName = (categoryCode: string) => {
-  return categoryList.value?.find((ctg: any) => ctg.code === categoryCode)?.name
-}
-
-// ========== 表单相关 ==========
-const selectProcessDefinition = ref() // 选择的流程定义
-const processDefinitionDetailRef = ref()
-
-/** 处理选择流程的按钮操作 **/
-const handleSelect = async (row, formVariables?) => {
-  // 设置选择的流程
-  selectProcessDefinition.value = row
-  // 初始化流程定义详情
-  await nextTick()
-  processDefinitionDetailRef.value?.initProcessInfo(row, formVariables)
-}
-
-/** 处理滚动事件，和左侧分类联动 */
-const handleScroll = (e: any) => {
-  // 直接使用事件对象获取滚动位置
-  const scrollTop = e.scrollTop
-
-  // 获取所有分类区域的位置信息
-  const categoryPositions = categoryList.value
-    .map((category: BpmCategoryRespVO) => {
-      const categoryRef = proxy.$refs[`category-${category.code}`]
-      if (categoryRef?.[0]) {
-        return {
-          code: category.code,
-          offsetTop: categoryRef[0].offsetTop,
-          height: categoryRef[0].offsetHeight
-        }
-      }
-      return null
-    })
-    .filter(Boolean)
-
-  // 查找当前滚动位置对应的分类
-  let currentCategory = categoryPositions[0]
-  for (const position of categoryPositions) {
-    // 为了更好的用户体验，可以添加一个缓冲区域（比如 50px）
-    if (scrollTop >= position.offsetTop - 50) {
-      currentCategory = position
-    } else {
-      break
-    }
-  }
-
-  // 更新当前 active 的分类
-  if (currentCategory && categoryActive.value.code !== currentCategory.code) {
-    categoryActive.value = categoryList.value.find(
-      (c: BpmCategoryRespVO) => c.code === currentCategory.code
-    )
-  }
-}
-
-/** 过滤出有流程的分类列表。目的：只展示有流程的分类 */
-const availableCategories = computed(() => {
-  if (!categoryList.value?.length || !processDefinitionGroup.value) {
-    return []
-  }
-
-  // 获取所有有流程的分类代码
-  const availableCategoryCodes = Object.keys(processDefinitionGroup.value)
-
-  // 过滤出有流程的分类
-  return categoryList.value.filter((category: BpmCategoryRespVO) =>
-    availableCategoryCodes.includes(category.code)
-  )
-})
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>
 
 <style lang="scss" scoped>
 .flow-icon {

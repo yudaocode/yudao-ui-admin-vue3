@@ -1,11 +1,123 @@
+<!-- 待办任务列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
+import type { BpmTaskPageReqVO, BpmTaskRespVO } from '@/api/bpm/task'
+
+import { getSimpleCategoryList } from '@/api/bpm/category'
+import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
+import { getTaskRevisionPage, getTaskTodoPage } from '@/api/bpm/task'
+import { dateFormatter } from '@/utils/formatTime'
+
+defineOptions({ name: 'BpmTodoTask' })
+
+const { push } = useRouter()
+
+const activeTab = ref('approval')
+const revisionLoading = ref(false)
+const revisionList = ref<any[]>([])
+const revisionTotal = ref(0)
+const revisionQueryParams = reactive<BpmTaskPageReqVO>({ pageNo: 1, pageSize: 10 })
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BpmTaskRespVO[]>([])
+const processDefinitionList = ref<any[]>([])
+const queryParams = reactive<BpmTaskPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: '',
+  category: undefined,
+  processDefinitionKey: '',
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const categoryList = ref<BpmCategoryRespVO[]>([])
+const showPopover = ref(false) // 高级筛选是否展示
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getTaskTodoPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 刷新待我修改的任务列表 */
+async function handleRevisionRefresh() {
+  revisionLoading.value = true
+  try {
+    const data = await getTaskRevisionPage(revisionQueryParams)
+    revisionList.value = data.list
+    revisionTotal.value = data.total
+  } finally {
+    revisionLoading.value = false
+  }
+}
+
+/** 切换 Tab，刷新对应列表 */
+function handleTabChange() {
+  if (activeTab.value === 'revision') {
+    handleRevisionRefresh()
+  } else {
+    handleRefresh()
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 办理任务 */
+function handleAudit(row: any) {
+  push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: row.processInstance.id,
+      taskId: row.id
+    }
+  })
+}
+
+/** 修改退回的任务 */
+function handleRevision(row: any) {
+  push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: row.processInstanceId,
+      taskId: row.id
+    }
+  })
+}
+
+/** 激活 */
+onActivated(handleTabChange)
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  categoryList.value = await getSimpleCategoryList()
+  processDefinitionList.value = await getSimpleProcessDefinitionList()
+})
+</script>
+
 <template>
-  <doc-alert title="审批通过、不通过、驳回" url="https://doc.iocoder.cn/bpm/task-todo-done/" />
-  <doc-alert title="审批加签、减签" url="https://doc.iocoder.cn/bpm/sign/" />
-  <doc-alert
-    title="审批转办、委派、抄送"
-    url="https://doc.iocoder.cn/bpm/task-delegation-and-cc/"
-  />
-  <doc-alert title="审批加签、减签" url="https://doc.iocoder.cn/bpm/sign/" />
+  <DocAlert title="审批通过、不通过、驳回" url="https://doc.iocoder.cn/bpm/task-todo-done/" />
+  <DocAlert title="审批加签、减签" url="https://doc.iocoder.cn/bpm/sign/" />
+  <DocAlert title="审批转办、委派、抄送" url="https://doc.iocoder.cn/bpm/task-delegation-and-cc/" />
+  <DocAlert title="审批加签、减签" url="https://doc.iocoder.cn/bpm/sign/" />
 
   <ContentWrap>
     <el-tabs v-model="activeTab" @tab-change="handleTabChange">
@@ -14,8 +126,8 @@
     </el-tabs>
   </ContentWrap>
 
+  <!-- 搜索 -->
   <ContentWrap v-if="activeTab === 'approval'">
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -102,7 +214,7 @@
           </el-form-item>
           <el-form-item class="font-bold" label-position="top">
             <div class="flex justify-end w-full">
-              <el-button @click="resetQuery">清空</el-button>
+              <el-button @click="handleReset">清空</el-button>
               <el-button @click="showPopover = false">取消</el-button>
               <el-button type="primary" @click="handleQuery">确认</el-button>
             </div>
@@ -162,15 +274,15 @@
         </template>
       </el-table-column>
     </el-table>
-    <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
+  <!-- 待我修改列表 -->
   <ContentWrap v-else>
     <el-table v-loading="revisionLoading" :data="revisionList" empty-text="暂无待修改任务">
       <el-table-column align="center" label="流程" prop="processInstance.name" min-width="180" />
@@ -219,121 +331,7 @@
       v-model:limit="revisionQueryParams.pageSize"
       v-model:page="revisionQueryParams.pageNo"
       :total="revisionTotal"
-      @pagination="getRevisionList"
+      @pagination="handleRevisionRefresh"
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import { getTaskRevisionPage, getTaskTodoPage } from '@/api/bpm/task'
-import type { BpmTaskRespVO } from '@/api/bpm/task'
-import { getSimpleCategoryList } from '@/api/bpm/category'
-import type { BpmCategoryRespVO } from '@/api/bpm/category'
-import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
-
-defineOptions({ name: 'BpmTodoTask' })
-
-const { push } = useRouter() // 路由
-
-const activeTab = ref('approval')
-const revisionLoading = ref(false)
-const revisionList = ref<any[]>([])
-const revisionTotal = ref(0)
-const revisionQueryParams = reactive({ pageNo: 1, pageSize: 10 })
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<BpmTaskRespVO[]>([]) // 列表的数据
-const processDefinitionList = ref<any[]>([]) // 流程定义列表
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: '',
-  category: undefined,
-  processDefinitionKey: '',
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-const categoryList = ref<BpmCategoryRespVO[]>([]) // 流程分类列表
-const showPopover = ref(false) // 高级筛选是否展示
-
-/** 查询任务列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getTaskTodoPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 查询待我修改的任务列表 */
-const getRevisionList = async () => {
-  revisionLoading.value = true
-  try {
-    const data = await getTaskRevisionPage(revisionQueryParams)
-    revisionList.value = data.list
-    revisionTotal.value = data.total
-  } finally {
-    revisionLoading.value = false
-  }
-}
-
-/** 切换 Tab，刷新对应列表 */
-const handleTabChange = () => {
-  if (activeTab.value === 'revision') {
-    getRevisionList()
-  } else {
-    getList()
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 处理审批按钮 */
-const handleAudit = (row: any) => {
-  push({
-    name: 'BpmProcessInstanceDetail',
-    query: {
-      id: row.processInstance.id,
-      taskId: row.id
-    }
-  })
-}
-
-/** 处理修改按钮 */
-const handleRevision = (row: any) => {
-  push({
-    name: 'BpmProcessInstanceDetail',
-    query: {
-      id: row.processInstanceId,
-      taskId: row.id
-    }
-  })
-}
-
-/** 激活时（如从详情页重新提交后返回），刷新当前 Tab 的列表 **/
-onActivated(() => {
-  handleTabChange()
-})
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  categoryList.value = await getSimpleCategoryList()
-  // 获取流程定义列表
-  processDefinitionList.value = await getSimpleProcessDefinitionList()
-})
-</script>

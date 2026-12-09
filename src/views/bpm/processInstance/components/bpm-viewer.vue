@@ -1,12 +1,8 @@
-<template>
-  <el-card v-loading="loading" class="box-card">
-    <MyProcessViewer key="designer" :xml="view.bpmnXml || ''" :view="view" class="process-viewer" />
-  </el-card>
-</template>
 <script lang="ts" setup>
 import { onMounted } from 'vue'
-import { propTypes } from '@/utils/propTypes'
+
 import { MyProcessViewer } from '@/components/bpmnProcessDesigner/package'
+import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'BpmProcessInstanceBpmnViewer' })
 
@@ -20,11 +16,10 @@ const view = ref({
   bpmnXml: ''
 }) // BPMN 流程图数据
 
-/** 只有 loading 完成时，才去加载流程列表 */
+/** 监听流程模型视图 */
 watch(
   () => props.modelView,
   async (newModelView) => {
-    // 加载最新
     if (newModelView) {
       //@ts-ignore
       view.value = {
@@ -44,7 +39,7 @@ watch(
 )
 
 /** 初始同步 props 到 view */
-const syncView = () => {
+function syncView() {
   if (props.modelView) {
     //@ts-ignore
     view.value = props.modelView
@@ -54,11 +49,16 @@ const syncView = () => {
   }
 }
 
-/** mounted：初始同步 */
-onMounted(() => {
-  syncView()
-})
+/** 初始化 */
+onMounted(syncView)
 </script>
+
+<template>
+  <el-card v-loading="loading" class="box-card">
+    <MyProcessViewer key="designer" :xml="view.bpmnXml || ''" :view="view" class="process-viewer" />
+  </el-card>
+</template>
+
 <style lang="scss" scoped>
 .box-card {
   display: flex;

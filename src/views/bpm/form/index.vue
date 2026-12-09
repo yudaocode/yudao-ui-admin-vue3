@@ -1,8 +1,116 @@
-<template>
-  <doc-alert title="审批接入（流程表单）" url="https://doc.iocoder.cn/bpm/use-bpm-form/" />
+<!-- 流程表单列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { BpmFormPageReqVO, BpmFormRespVO } from '@/api/bpm/form'
+
+import { deleteForm, getForm, getFormPage } from '@/api/bpm/form'
+import { useFormCreate } from '@/plugins/formCreate'
+import { DICT_TYPE } from '@/utils/dict'
+import { setConfAndFields2 } from '@/utils/formCreate'
+import { dateFormatter } from '@/utils/formatTime'
+
+defineOptions({ name: 'BpmForm' })
+
+useFormCreate() // 按需安装 form-create，需在渲染表单之前
+
+const message = useMessage()
+const { t } = useI18n()
+const { currentRoute, push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BpmFormRespVO[]>([])
+const queryParams = reactive<BpmFormPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const detailVisible = ref(false)
+const detailData = ref({
+  rule: [],
+  option: {}
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getFormPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增、编辑或复制流程表单 */
+function handleForm(type: string, id?: number) {
+  const toRouter: { name: string; query: { type: string; id?: number } } = {
+    name: 'BpmFormEditor',
+    query: {
+      type
+    }
+  }
+  // 表单新建的时候 id 传的是 event，需要排除
+  if (typeof id === 'number' || typeof id === 'string') {
+    toRouter.query.id = id
+  }
+  push(toRouter)
+}
+
+/** 查看流程表单详情 */
+async function handleDetail(id: number) {
+  const data = await getForm(id)
+  setConfAndFields2(detailData, data.conf, data.fields)
+  detailVisible.value = true
+}
+
+/** 删除流程表单 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteForm(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 表单保存返回后重新加载列表 */
+watch(
+  () => currentRoute.value,
+  () => {
+    handleRefresh()
+  },
+  {
+    immediate: true
+  }
+)
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <DocAlert title="审批接入（流程表单）" url="https://doc.iocoder.cn/bpm/use-bpm-form/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -24,7 +132,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -32,7 +140,7 @@
           v-hasPermi="['bpm:form:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm('create')"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -48,7 +156,7 @@
       <el-table-column align="center" label="表单名" prop="name" />
       <el-table-column align="center" label="状态" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="备注" prop="remark" />
@@ -64,7 +172,7 @@
             v-hasPermi="['bpm:form:update']"
             link
             type="primary"
-            @click="openForm('copy', scope.row.id)"
+            @click="handleForm('copy', scope.row.id)"
           >
             复制
           </el-button>
@@ -72,11 +180,11 @@
             v-hasPermi="['bpm:form:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
           >
             编辑
           </el-button>
-          <el-button v-hasPermi="['bpm:form:query']" link @click="openDetail(scope.row.id)">
+          <el-button v-hasPermi="['bpm:form:query']" link @click="handleDetail(scope.row.id)">
             详情
           </el-button>
           <el-button
@@ -95,120 +203,12 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单详情的弹窗 -->
+  <!-- 详情弹窗 -->
   <Dialog v-model="detailVisible" title="表单详情" width="800">
     <form-create :option="detailData.option" :rule="detailData.rule" />
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { deleteForm, getForm, getFormPage } from '@/api/bpm/form'
-import type { BpmFormPageReqVO, BpmFormRespVO } from '@/api/bpm/form'
-import { setConfAndFields2 } from '@/utils/formCreate'
-import { useFormCreate } from '@/plugins/formCreate'
-
-defineOptions({ name: 'BpmForm' })
-
-useFormCreate() // 按需安装 form-create，需在渲染表单之前
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { currentRoute, push } = useRouter() // 路由
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<BpmFormRespVO[]>([]) // 列表的数据
-const queryParams = reactive<BpmFormPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getFormPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const openForm = (type: string, id?: number) => {
-  const toRouter: { name: string; query: { type: string; id?: number } } = {
-    name: 'BpmFormEditor',
-    query: {
-      type
-    }
-  }
-  console.log(typeof id)
-  // 表单新建的时候id传的是event需要排除
-  if (typeof id === 'number' || typeof id === 'string') {
-    toRouter.query.id = id
-  }
-  push(toRouter)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteForm(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 详情操作 */
-const detailVisible = ref(false)
-const detailData = ref({
-  rule: [],
-  option: {}
-})
-const openDetail = async (rowId: number) => {
-  // 设置表单
-  const data = await getForm(rowId)
-  setConfAndFields2(detailData, data.conf, data.fields)
-  // 弹窗打开
-  detailVisible.value = true
-}
-/**表单保存返回后重新加载列表 */
-watch(
-  () => currentRoute.value,
-  () => {
-    getList()
-  },
-  {
-    immediate: true
-  }
-)
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

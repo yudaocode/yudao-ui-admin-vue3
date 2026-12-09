@@ -1,3 +1,73 @@
+<script lang="ts" setup>
+import type { BpmCommentRespVO } from '@/api/bpm/comment'
+
+import { getCommentListByProcessInstanceId } from '@/api/bpm/comment'
+import { DICT_TYPE, getDictObj } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'BpmProcessInstanceCommentList' })
+
+const props = withDefaults(
+  defineProps<{
+    id?: string
+    loading?: boolean
+  }>(),
+  {
+    loading: false
+  }
+)
+
+const commentLoading = ref(false)
+const comments = ref<BpmCommentRespVO[]>([])
+
+/** 评论类型颜色映射 */
+const commentColorMap: Record<string, string> = {
+  primary: 'var(--el-color-primary)',
+  success: 'var(--el-color-success)',
+  warning: 'var(--el-color-warning)',
+  danger: 'var(--el-color-danger)',
+  info: 'var(--el-color-info)'
+}
+
+/** 获得评论类型简称 */
+function getCommentText(type: string) {
+  return (getDictObj(DICT_TYPE.BPM_COMMENT_TYPE, type)?.label || '评论').substring(0, 1)
+}
+
+/** 获得评论类型颜色 */
+function getCommentColor(type: string) {
+  const dict = getDictObj(DICT_TYPE.BPM_COMMENT_TYPE, type)
+  return (
+    dict?.cssClass ||
+    commentColorMap[(dict?.colorType || 'primary') as string] ||
+    commentColorMap.primary
+  )
+}
+
+/** 加载评论列表 */
+async function getList() {
+  if (!props.id) {
+    comments.value = []
+    return
+  }
+  commentLoading.value = true
+  try {
+    comments.value = await getCommentListByProcessInstanceId(props.id)
+  } finally {
+    commentLoading.value = false
+  }
+}
+
+/** 流程实例编号变化时，重新加载评论列表 */
+watch(
+  () => props.id,
+  () => getList(),
+  { immediate: true }
+)
+
+defineExpose({ getList })
+</script>
+
 <template>
   <div class="min-h-100% py-24px px-28px" v-loading="props.loading || commentLoading">
     <div
@@ -35,7 +105,7 @@
               </el-avatar>
               <span>{{ comment.user?.nickname || '系统' }}</span>
             </div>
-            <dict-tag class="shrink-0" :type="DICT_TYPE.BPM_COMMENT_TYPE" :value="comment.type" />
+            <DictTag class="shrink-0" :type="DICT_TYPE.BPM_COMMENT_TYPE" :value="comment.type" />
             <div
               v-if="comment.task?.name"
               class="inline-flex items-center h-26px min-w-0 max-w-520px gap-6px px-8px text-13px border border-[var(--el-color-primary-light-7)] rounded-6px bg-[var(--el-color-primary-light-9)] text-[var(--el-text-color-regular)]"
@@ -64,70 +134,3 @@
     </el-timeline>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { formatDate } from '@/utils/formatTime'
-import { DICT_TYPE, getDictObj } from '@/utils/dict'
-import { getCommentListByProcessInstanceId } from '@/api/bpm/comment'
-import type { BpmCommentRespVO } from '@/api/bpm/comment'
-
-defineOptions({ name: 'BpmProcessInstanceCommentList' })
-
-const props = withDefaults(
-  defineProps<{
-    id?: string
-    loading?: boolean
-  }>(),
-  {
-    loading: false
-  }
-)
-
-const commentLoading = ref(false) // 评论列表的加载中
-const comments = ref<BpmCommentRespVO[]>([]) // 评论列表
-
-const commentColorMap: Record<string, string> = {
-  primary: 'var(--el-color-primary)',
-  success: 'var(--el-color-success)',
-  warning: 'var(--el-color-warning)',
-  danger: 'var(--el-color-danger)',
-  info: 'var(--el-color-info)'
-} // 评论类型颜色映射
-
-/** 获得评论类型简称 */
-const getCommentText = (type: string) => {
-  return (getDictObj(DICT_TYPE.BPM_COMMENT_TYPE, type)?.label || '评论').substring(0, 1)
-}
-
-/** 获得评论类型颜色 */
-const getCommentColor = (type: string) => {
-  const dict = getDictObj(DICT_TYPE.BPM_COMMENT_TYPE, type)
-  return (
-    dict?.cssClass ||
-    commentColorMap[(dict?.colorType || 'primary') as string] ||
-    commentColorMap.primary
-  )
-}
-
-/** 查询评论列表 */
-const getList = async () => {
-  if (!props.id) {
-    comments.value = []
-    return
-  }
-  commentLoading.value = true
-  try {
-    comments.value = await getCommentListByProcessInstanceId(props.id)
-  } finally {
-    commentLoading.value = false
-  }
-}
-
-watch(
-  () => props.id,
-  () => getList(),
-  { immediate: true }
-)
-
-defineExpose({ getList })
-</script>

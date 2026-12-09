@@ -175,7 +175,7 @@ export interface BpmProcessInstanceCopyRespVO {
   summary?: { key: string; value: string }[] // 流程摘要
 }
 
-/** 获得我的流程实例分页 */
+/** 查询我的流程实例分页 */
 export const getProcessInstanceMyPage = async (params: BpmProcessInstancePageReqVO) => {
   return await request.get<PageResult<BpmProcessInstanceRespVO[]>>({
     url: '/bpm/process-instance/my-page',
@@ -183,7 +183,7 @@ export const getProcessInstanceMyPage = async (params: BpmProcessInstancePageReq
   })
 }
 
-/** 获得管理流程实例分页 */
+/** 查询管理流程实例分页 */
 export const getProcessInstanceManagerPage = async (params: BpmProcessInstancePageReqVO) => {
   return await request.get<PageResult<BpmProcessInstanceRespVO[]>>({
     url: '/bpm/process-instance/manager-page',
@@ -191,7 +191,7 @@ export const getProcessInstanceManagerPage = async (params: BpmProcessInstancePa
   })
 }
 
-/** 新建流程实例 */
+/** 发起流程实例 */
 export const createProcessInstance = async (data: BpmProcessInstanceCreateReqVO) => {
   return await request.post<string>({ url: '/bpm/process-instance/create', data: data })
 }
@@ -217,14 +217,14 @@ export const cancelProcessInstanceByAdmin = async (id: string, reason: string) =
   return await request.delete<boolean>({ url: '/bpm/process-instance/cancel-by-admin', data: data })
 }
 
-/** 获得流程实例 */
+/** 查询流程实例 */
 export const getProcessInstance = async (id: string) => {
   return await request.get<BpmProcessInstanceRespVO>({
     url: '/bpm/process-instance/get?id=' + id
   })
 }
 
-/** 获得抄送流程分页 */
+/** 查询抄送流程分页 */
 export const getProcessInstanceCopyPage = async (params: BpmProcessInstanceCopyPageReqVO) => {
   return await request.get<PageResult<BpmProcessInstanceCopyRespVO[]>>({
     url: '/bpm/process-instance/copy/page',
@@ -232,7 +232,7 @@ export const getProcessInstanceCopyPage = async (params: BpmProcessInstanceCopyP
   })
 }
 
-/** 获得审批详情 */
+/** 查询审批详情 */
 export const getApprovalDetail = async (params: BpmApprovalDetailReqVO) => {
   return await request.get<BpmApprovalDetailRespVO>({
     url: '/bpm/process-instance/get-approval-detail',
@@ -240,7 +240,7 @@ export const getApprovalDetail = async (params: BpmApprovalDetailReqVO) => {
   })
 }
 
-/** 获得下一个执行的流程节点 */
+/** 查询下一个执行的流程节点 */
 export const getNextApprovalNodes = async (params: BpmApprovalDetailReqVO) => {
   return await request.get<BpmApprovalDetailActivityNode[]>({
     url: '/bpm/process-instance/get-next-approval-nodes',
@@ -248,19 +248,19 @@ export const getNextApprovalNodes = async (params: BpmApprovalDetailReqVO) => {
   })
 }
 
-/** 获得表单字段权限（后端暂无 get-form-fields-permission 接口，沿用现有写法） */
+/** 查询表单字段权限（后端暂无 get-form-fields-permission 接口，沿用现有写法） */
 export const getFormFieldsPermission = async (params: any) => {
   return await request.get({ url: '/bpm/process-instance/get-form-fields-permission', params })
 }
 
-/** 获得流程实例的 BPMN 模型视图 */
+/** 查询流程实例的 BPMN 模型视图 */
 export const getProcessInstanceBpmnModelView = async (id: string) => {
   return await request.get<BpmProcessInstanceBpmnModelViewRespVO>({
     url: '/bpm/process-instance/get-bpmn-model-view?id=' + id
   })
 }
 
-/** 获得流程实例的打印数据 */
+/** 查询流程实例的打印数据 */
 export const getProcessInstancePrintData = async (id: string) => {
   return await request.get<BpmProcessPrintDataRespVO>({
     url: '/bpm/process-instance/get-print-data?processInstanceId=' + id

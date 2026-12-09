@@ -1,8 +1,116 @@
-<template>
-  <doc-alert title="工作流手册" url="https://doc.iocoder.cn/bpm/" />
+<!-- 流程实例管理列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
+import type {
+  BpmProcessInstancePageReqVO,
+  BpmProcessInstanceRespVO
+} from '@/api/bpm/process-instance'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { ElMessageBox } from 'element-plus'
+
+import { getSimpleCategoryList } from '@/api/bpm/category'
+import {
+  cancelProcessInstanceByAdmin,
+  getProcessInstanceManagerPage
+} from '@/api/bpm/process-instance'
+import { getSimpleUserList } from '@/api/system/user'
+import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter, formatPast2 } from '@/utils/formatTime'
+
+// 它和【我的流程】的差异是，该菜单可以看全部的流程实例
+defineOptions({ name: 'BpmProcessInstanceManager' })
+
+const router = useRouter()
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BpmProcessInstanceRespVO[]>([])
+const queryParams = reactive<BpmProcessInstancePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  startUserId: undefined,
+  name: '',
+  processDefinitionKey: undefined,
+  category: undefined,
+  status: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const categoryList = ref<BpmCategoryRespVO[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getProcessInstanceManagerPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 查看流程实例详情 */
+function handleDetail(row: BpmProcessInstanceRespVO) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: row.id
+    }
+  })
+}
+
+/** 取消流程实例 */
+async function handleCancel(row: BpmProcessInstanceRespVO) {
+  // 输入取消原因
+  const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
+    confirmButtonText: t('common.ok'),
+    cancelButtonText: t('common.cancel'),
+    inputPattern: /^[\s\S]*.*\S[\s\S]*$/, // 判断非空，且非空格
+    inputErrorMessage: '取消原因不能为空'
+  })
+  // 发起取消
+  await cancelProcessInstanceByAdmin(row.id, value)
+  message.success('取消成功')
+  // 刷新列表
+  await handleRefresh()
+}
+
+/** 激活时刷新列表 */
+onActivated(handleRefresh)
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  categoryList.value = await getSimpleCategoryList()
+  userList.value = await getSimpleUserList()
+})
+</script>
+
+<template>
+  <DocAlert title="工作流手册" url="https://doc.iocoder.cn/bpm/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -81,7 +189,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -101,7 +209,7 @@
       <el-table-column label="发起部门" align="center" prop="startUser.deptName" width="120" />
       <el-table-column label="流程状态" prop="status" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -144,7 +252,7 @@
           <el-button
             link
             type="primary"
-            v-if="scope.row.status === 1"
+            v-if="scope.row.status === BpmProcessInstanceStatus.RUNNING"
             v-hasPermi="['bpm:process-instance:cancel-by-admin']"
             @click="handleCancel(scope.row)"
           >
@@ -153,111 +261,11 @@
         </template>
       </el-table-column>
     </el-table>
-    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, formatPast2 } from '@/utils/formatTime'
-import { ElMessageBox } from 'element-plus'
-import {
-  cancelProcessInstanceByAdmin,
-  getProcessInstanceManagerPage
-} from '@/api/bpm/process-instance'
-import type { BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
-import { getSimpleCategoryList } from '@/api/bpm/category'
-import type { BpmCategoryRespVO } from '@/api/bpm/category'
-import * as UserApi from '@/api/system/user'
-
-// 它和【我的流程】的差异是，该菜单可以看全部的流程实例
-defineOptions({ name: 'BpmProcessInstanceManager' })
-
-const router = useRouter() // 路由
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<BpmProcessInstanceRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  startUserId: undefined,
-  name: '',
-  processDefinitionKey: undefined,
-  category: undefined,
-  status: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-const categoryList = ref<BpmCategoryRespVO[]>([]) // 流程分类列表
-const userList = ref<any[]>([]) // 用户列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getProcessInstanceManagerPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 查看详情 */
-const handleDetail = (row: BpmProcessInstanceRespVO) => {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: {
-      id: row.id
-    }
-  })
-}
-
-/** 取消按钮操作 */
-const handleCancel = async (row: BpmProcessInstanceRespVO) => {
-  // 二次确认
-  const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
-    confirmButtonText: t('common.ok'),
-    cancelButtonText: t('common.cancel'),
-    inputPattern: /^[\s\S]*.*\S[\s\S]*$/, // 判断非空，且非空格
-    inputErrorMessage: '取消原因不能为空'
-  })
-  // 发起取消
-  await cancelProcessInstanceByAdmin(row.id, value)
-  message.success('取消成功')
-  // 刷新列表
-  await getList()
-}
-
-/** 激活时 **/
-onActivated(() => {
-  getList()
-})
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  categoryList.value = await getSimpleCategoryList()
-  userList.value = await UserApi.getSimpleUserList()
-})
-</script>

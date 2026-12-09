@@ -1,96 +1,40 @@
-<template>
-  <el-row :gutter="20">
-    <el-col :span="isUpdate ? 24 : 16">
-      <ContentWrap title="申请信息">
-        <el-form
-          ref="formRef"
-          v-loading="formLoading"
-          :model="formData"
-          :rules="formRules"
-          label-width="80px"
-        >
-          <el-form-item label="请假类型" prop="type">
-            <el-select v-model="formData.type" clearable placeholder="请选择请假类型">
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.BPM_OA_LEAVE_TYPE)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
-              v-model="formData.startTime"
-              clearable
-              placeholder="请选择开始时间"
-              type="datetime"
-              value-format="x"
-            />
-          </el-form-item>
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
-              v-model="formData.endTime"
-              clearable
-              placeholder="请选择结束时间"
-              type="datetime"
-              value-format="x"
-            />
-          </el-form-item>
-          <el-form-item label="原因" prop="reason">
-            <el-input v-model="formData.reason" placeholder="请输入请假原因" type="textarea" />
-          </el-form-item>
-          <el-form-item>
-            <el-button :disabled="formLoading" type="primary" @click="submitForm">
-              确 定
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </ContentWrap>
-    </el-col>
-
-    <!-- 审批相关：流程信息。编辑时，不发起流程，所以不展示 -->
-    <el-col v-if="!isUpdate" :span="8">
-      <ContentWrap title="审批流程" :bodyStyle="{ padding: '0 20px 0' }">
-        <ProcessInstanceTimeline
-          ref="timelineRef"
-          :activity-nodes="activityNodes"
-          :show-status-icon="false"
-          @select-user-confirm="selectUserConfirm"
-        />
-      </ContentWrap>
-    </el-col>
-  </el-row>
-</template>
+<!-- 请假申请发起和编辑页 -->
 <script lang="ts" setup>
-import dayjs from 'dayjs'
-import { parseId } from '@/utils/id'
-
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { createLeave, getLeave, updateLeave } from '@/api/bpm/oa/leave'
 import type { BpmOALeaveCreateReqVO, BpmOALeaveUpdateReqVO } from '@/api/bpm/oa/leave'
-import { useTagsViewStore } from '@/store/modules/tagsView'
-
-// 审批相关：import
-import { getProcessDefinition } from '@/api/bpm/definition'
-import { ProcessInstanceTimeline } from '@/views/bpm/processInstance/components'
-import { getApprovalDetail as getApprovalDetailApi } from '@/api/bpm/process-instance'
 import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
+
+import dayjs from 'dayjs'
+
+import { getProcessDefinition } from '@/api/bpm/definition'
+import { createLeave, getLeave, updateLeave } from '@/api/bpm/oa/leave'
+import { getApprovalDetail as getApprovalDetailApi } from '@/api/bpm/process-instance'
 import { CandidateStrategy, NodeId } from '@/components/SimpleProcessDesignerV2/src/consts'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { parseId } from '@/utils/id'
+import { ProcessInstanceTimeline } from '@/views/bpm/processInstance/components'
 
-defineOptions({ name: 'BpmOALeaveCreate' })
-
-const message = useMessage() // 消息弹窗
-const { delView } = useTagsViewStore() // 视图操作
-const { push, back, currentRoute } = useRouter() // 路由
-const { query } = useRoute() // 查询参数
-const isUpdate = query.type === 'update' && !!query.id // 是否编辑：只修改请假申请，审批由流程详情的【通过】处理
-
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 /** 请假表单：字段未填写时为 undefined，提交前由表单必填校验保证 */
 type LeaveFormData = Partial<
   Pick<BpmOALeaveCreateReqVO, 'type' | 'reason' | 'startTime' | 'endTime'>
 >
+/** 发起人自选审批人的用户任务 */
+type StartUserSelectTask = {
+  id: string
+  name: string
+}
+
+defineOptions({ name: 'BpmOALeaveCreate' })
+
+const message = useMessage()
+const { delView } = useTagsViewStore()
+const { push, back, currentRoute } = useRouter()
+const { query } = useRoute()
+
+/** 是否编辑：只修改请假申请，审批由流程详情的【通过】处理 */
+const isUpdate = query.type === 'update' && !!query.id
+
+const formLoading = ref(false)
 const formData = ref<LeaveFormData>({
   type: undefined,
   reason: undefined,
@@ -103,14 +47,10 @@ const formRules = reactive({
   startTime: [{ required: true, message: '请假开始时间不能为空', trigger: 'change' }],
   endTime: [{ required: true, message: '请假结束时间不能为空', trigger: 'change' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 const originalData = ref<Record<string, any>>({}) // 加载的请假数据，编辑时用于判断修改了哪些字段
 
 // 审批相关：变量
-type StartUserSelectTask = {
-  id: string
-  name: string
-}
 const processDefineKey = 'oa_leave' // 流程定义 Key
 const startUserSelectTasks = ref<StartUserSelectTask[]>([]) // 发起人需要选择审批人的用户任务列表
 const startUserSelectAssignees = ref<Record<string, number[]>>({}) // 发起人选择审批人的数据
@@ -119,7 +59,7 @@ const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 审批节点�
 const processDefinitionId = ref('')
 
 /** 提交表单 */
-const submitForm = async () => {
+async function submitForm() {
   // 1.1 校验表单
   if (!formRef) return
   const valid = await formRef.value.validate()
@@ -160,7 +100,7 @@ const submitForm = async () => {
 }
 
 /** 编辑：只提交修改了的字段，保存后关闭编辑页，返回详情 */
-const submitUpdateForm = async () => {
+async function submitUpdateForm() {
   formLoading.value = true
   try {
     // 1. 只传业务编号和修改了的字段，流程信息由后端从请假申请中读取
@@ -180,52 +120,49 @@ const submitUpdateForm = async () => {
   }
 }
 
-/** 审批相关：获取审批详情 */
-const getApprovalDetail = async () => {
-  try {
-    const data = await getApprovalDetailApi({
-      processDefinitionId: processDefinitionId.value,
-      // TODO 小北：可以支持 processDefinitionKey 查询
-      activityId: NodeId.START_USER_NODE_ID,
-      processVariablesStr: JSON.stringify({ day: daysDifference() }) // 解决 GET 无法传递对象的问题，后端 String 再转 JSON
-    })
+/** 审批相关：加载审批详情 */
+async function getApprovalDetail() {
+  const data = await getApprovalDetailApi({
+    processDefinitionId: processDefinitionId.value,
+    // TODO 小北：可以支持 processDefinitionKey 查询
+    activityId: NodeId.START_USER_NODE_ID,
+    processVariablesStr: JSON.stringify({ day: daysDifference() }) // 解决 GET 无法传递对象的问题，后端 String 再转 JSON
+  })
 
-    if (!data) {
-      message.error('查询不到审批详情信息！')
-      return
-    }
-    // 获取审批节点，显示 Timeline 的数据
-    activityNodes.value = data.activityNodes
+  if (!data) {
+    message.error('查询不到审批详情信息！')
+    return
+  }
+  // 获取审批节点，显示 Timeline 的数据
+  activityNodes.value = data.activityNodes
 
-    // 获取发起人自选的任务
-    startUserSelectTasks.value = data.activityNodes?.filter(
-      (node: BpmApprovalDetailActivityNode) =>
-        CandidateStrategy.START_USER_SELECT === node.candidateStrategy
-    )
-    // 恢复之前的选择审批人
-    if (startUserSelectTasks.value?.length > 0) {
-      for (const node of startUserSelectTasks.value) {
-        if (
-          tempStartUserSelectAssignees.value[node.id] &&
-          tempStartUserSelectAssignees.value[node.id].length > 0
-        ) {
-          startUserSelectAssignees.value[node.id] = tempStartUserSelectAssignees.value[node.id]
-        } else {
-          startUserSelectAssignees.value[node.id] = []
-        }
+  // 获取发起人自选的任务
+  startUserSelectTasks.value = data.activityNodes?.filter(
+    (node: BpmApprovalDetailActivityNode) =>
+      CandidateStrategy.START_USER_SELECT === node.candidateStrategy
+  )
+  // 恢复之前的选择审批人
+  if (startUserSelectTasks.value?.length > 0) {
+    for (const node of startUserSelectTasks.value) {
+      if (
+        tempStartUserSelectAssignees.value[node.id] &&
+        tempStartUserSelectAssignees.value[node.id].length > 0
+      ) {
+        startUserSelectAssignees.value[node.id] = tempStartUserSelectAssignees.value[node.id]
+      } else {
+        startUserSelectAssignees.value[node.id] = []
       }
     }
-  } finally {
   }
 }
 
 /** 审批相关：选择发起人 */
-const selectUserConfirm = (id: string, userList: any[]) => {
+function selectUserConfirm(id: string, userList: any[]) {
   startUserSelectAssignees.value[id] = userList?.map((item: any) => item.id)
 }
 
 /** 计算请假天数：开始、结束时间相差的完整天数，不足一天的部分舍去；时间未选择时为 null */
-const daysDifference = () => {
+function daysDifference() {
   const { startTime, endTime } = formData.value
   if (!startTime || !endTime) {
     return null
@@ -233,8 +170,8 @@ const daysDifference = () => {
   return Math.abs(dayjs(Number(endTime)).diff(Number(startTime), 'day'))
 }
 
-/** 获取请假数据，用于重新发起、编辑时自动填充 */
-const getDetail = async (id: number) => {
+/** 加载请假详情，用于重新发起、编辑时自动填充 */
+async function getDetail(id: number) {
   try {
     formLoading.value = true
     const data = await getLeave(id)
@@ -299,3 +236,68 @@ watch(
   }
 )
 </script>
+
+<template>
+  <el-row :gutter="20">
+    <el-col :span="isUpdate ? 24 : 16">
+      <ContentWrap title="申请信息">
+        <el-form
+          ref="formRef"
+          v-loading="formLoading"
+          :model="formData"
+          :rules="formRules"
+          label-width="80px"
+        >
+          <el-form-item label="请假类型" prop="type">
+            <el-select v-model="formData.type" clearable placeholder="请选择请假类型">
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.BPM_OA_LEAVE_TYPE)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="开始时间" prop="startTime">
+            <el-date-picker
+              v-model="formData.startTime"
+              clearable
+              placeholder="请选择开始时间"
+              type="datetime"
+              value-format="x"
+            />
+          </el-form-item>
+          <el-form-item label="结束时间" prop="endTime">
+            <el-date-picker
+              v-model="formData.endTime"
+              clearable
+              placeholder="请选择结束时间"
+              type="datetime"
+              value-format="x"
+            />
+          </el-form-item>
+          <el-form-item label="原因" prop="reason">
+            <el-input v-model="formData.reason" placeholder="请输入请假原因" type="textarea" />
+          </el-form-item>
+          <el-form-item>
+            <el-button :disabled="formLoading" type="primary" @click="submitForm">
+              确 定
+            </el-button>
+          </el-form-item>
+        </el-form>
+      </ContentWrap>
+    </el-col>
+
+    <!-- 审批相关：流程信息。编辑时，不发起流程，所以不展示 -->
+    <el-col v-if="!isUpdate" :span="8">
+      <ContentWrap title="审批流程" :bodyStyle="{ padding: '0 20px 0' }">
+        <ProcessInstanceTimeline
+          ref="timelineRef"
+          :activity-nodes="activityNodes"
+          :show-status-icon="false"
+          @select-user-confirm="selectUserConfirm"
+        />
+      </ContentWrap>
+    </el-col>
+  </el-row>
+</template>

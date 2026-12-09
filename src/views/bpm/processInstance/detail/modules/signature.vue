@@ -1,3 +1,34 @@
+<script lang="ts" setup>
+import Vue3Signature from 'vue3-signature'
+
+import { updateFile } from '@/api/infra/file'
+import download from '@/utils/download'
+
+const emit = defineEmits<{ success: [url: any] }>()
+
+const message = useMessage()
+
+const signDialogVisible = ref(false)
+const signature = ref()
+
+/** 打开签名弹窗 */
+async function open() {
+  signDialogVisible.value = true
+}
+
+/** 提交签名 */
+async function submit() {
+  message.success('签名上传中请稍等。。。')
+  const res = await updateFile({
+    file: download.base64ToFile(signature.value.save('image/png'), '签名')
+  })
+  emit('success', res.data)
+  signDialogVisible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <el-dialog v-model="signDialogVisible" title="签名" width="935">
     <div class="position-relative">
@@ -21,30 +52,5 @@
     </template>
   </el-dialog>
 </template>
-
-<script setup lang="ts">
-import Vue3Signature from 'vue3-signature'
-import * as FileApi from '@/api/infra/file'
-import download from '@/utils/download'
-
-const message = useMessage() // 消息弹窗
-const signDialogVisible = ref(false)
-const signature = ref()
-
-const open = async () => {
-  signDialogVisible.value = true
-}
-defineExpose({ open })
-
-const emits = defineEmits(['success'])
-const submit = async () => {
-  message.success('签名上传中请稍等。。。')
-  const res = await FileApi.updateFile({
-    file: download.base64ToFile(signature.value.save('image/png'), '签名')
-  })
-  emits('success', res.data)
-  signDialogVisible.value = false
-}
-</script>
 
 <style scoped></style>

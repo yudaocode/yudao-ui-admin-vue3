@@ -1,17 +1,11 @@
-<template>
-  <div v-loading="loading" class="process-viewer-container">
-    <SimpleProcessViewer
-      :flow-node="simpleModel"
-      :tasks="tasks"
-      :process-instance="processInstance"
-    />
-  </div>
-</template>
 <script lang="ts" setup>
-import { propTypes } from '@/utils/propTypes'
-import { TaskStatusEnum } from '@/api/bpm/task'
-import { SimpleFlowNode, NodeType } from '@/components/SimpleProcessDesignerV2/src/consts'
+import type { SimpleFlowNode } from '@/components/SimpleProcessDesignerV2/src/consts'
+
 import { SimpleProcessViewer } from '@/components/SimpleProcessDesignerV2/src/'
+import { NodeType } from '@/components/SimpleProcessDesignerV2/src/consts'
+import { BpmTaskStatusEnum } from '@/utils/constants'
+import { propTypes } from '@/utils/propTypes'
+
 defineOptions({ name: 'BpmProcessInstanceSimpleViewer' })
 
 const props = defineProps({
@@ -20,9 +14,10 @@ const props = defineProps({
   simpleJson: propTypes.string // Simple 模型结构数据 (json 格式)
 })
 const simpleModel = ref<any>({})
-const tasks = ref([]) // 用户任务
-const processInstance = ref() // 流程实例
+const tasks = ref([])
+const processInstance = ref()
 
+/** 按流程实例的进度，设置 Simple 模型各节点的状态 */
 function setSimpleModelNodeTaskStatus(
   simpleModel: SimpleFlowNode | undefined,
   processStatus: number,
@@ -40,7 +35,7 @@ function setSimpleModelNodeTaskStatus(
     if (finishedActivityIds.includes(simpleModel.id)) {
       simpleModel.activityStatus = processStatus
     } else {
-      simpleModel.activityStatus = TaskStatusEnum.NOT_START
+      simpleModel.activityStatus = BpmTaskStatusEnum.NOT_START
     }
     return
   }
@@ -51,42 +46,42 @@ function setSimpleModelNodeTaskStatus(
     simpleModel.type === NodeType.TRANSACTOR_NODE ||
     simpleModel.type === NodeType.CHILD_PROCESS_NODE
   ) {
-    simpleModel.activityStatus = TaskStatusEnum.NOT_START
+    simpleModel.activityStatus = BpmTaskStatusEnum.NOT_START
     if (rejectedTaskActivityIds.includes(simpleModel.id)) {
-      simpleModel.activityStatus = TaskStatusEnum.REJECT
+      simpleModel.activityStatus = BpmTaskStatusEnum.REJECT
     } else if (unfinishedTaskActivityIds.includes(simpleModel.id)) {
-      simpleModel.activityStatus = TaskStatusEnum.RUNNING
+      simpleModel.activityStatus = BpmTaskStatusEnum.RUNNING
     } else if (cancelledTaskActivityIds.includes(simpleModel.id)) {
-      simpleModel.activityStatus = TaskStatusEnum.CANCEL
+      simpleModel.activityStatus = BpmTaskStatusEnum.CANCEL
     } else if (finishedActivityIds.includes(simpleModel.id)) {
-      simpleModel.activityStatus = TaskStatusEnum.APPROVE
+      simpleModel.activityStatus = BpmTaskStatusEnum.APPROVE
     }
   }
   // 抄送节点
   if (simpleModel.type === NodeType.COPY_TASK_NODE) {
     // 抄送节点,只有通过和未执行状态
     if (finishedActivityIds.includes(simpleModel.id)) {
-      simpleModel.activityStatus = TaskStatusEnum.APPROVE
+      simpleModel.activityStatus = BpmTaskStatusEnum.APPROVE
     } else {
-      simpleModel.activityStatus = TaskStatusEnum.NOT_START
+      simpleModel.activityStatus = BpmTaskStatusEnum.NOT_START
     }
   }
   // 延迟器节点
   if (simpleModel.type === NodeType.DELAY_TIMER_NODE) {
     // 延迟器节点,只有通过和未执行状态
     if (finishedActivityIds.includes(simpleModel.id)) {
-      simpleModel.activityStatus = TaskStatusEnum.APPROVE
+      simpleModel.activityStatus = BpmTaskStatusEnum.APPROVE
     } else {
-      simpleModel.activityStatus = TaskStatusEnum.NOT_START
+      simpleModel.activityStatus = BpmTaskStatusEnum.NOT_START
     }
   }
   // 触发器节点
   if (simpleModel.type === NodeType.TRIGGER_NODE) {
     // 触发器节点,只有通过和未执行状态
     if (finishedActivityIds.includes(simpleModel.id)) {
-      simpleModel.activityStatus = TaskStatusEnum.APPROVE
+      simpleModel.activityStatus = BpmTaskStatusEnum.APPROVE
     } else {
-      simpleModel.activityStatus = TaskStatusEnum.NOT_START
+      simpleModel.activityStatus = BpmTaskStatusEnum.NOT_START
     }
   }
 
@@ -94,9 +89,9 @@ function setSimpleModelNodeTaskStatus(
   if (simpleModel.type === NodeType.CONDITION_NODE) {
     // 条件节点,只有通过和未执行状态
     if (finishedSequenceFlowActivityIds.includes(simpleModel.id)) {
-      simpleModel.activityStatus = TaskStatusEnum.APPROVE
+      simpleModel.activityStatus = BpmTaskStatusEnum.APPROVE
     } else {
-      simpleModel.activityStatus = TaskStatusEnum.NOT_START
+      simpleModel.activityStatus = BpmTaskStatusEnum.NOT_START
     }
   }
   // 网关节点
@@ -108,9 +103,9 @@ function setSimpleModelNodeTaskStatus(
   ) {
     // 网关节点。只有通过和未执行状态
     if (finishedActivityIds.includes(simpleModel.id)) {
-      simpleModel.activityStatus = TaskStatusEnum.APPROVE
+      simpleModel.activityStatus = BpmTaskStatusEnum.APPROVE
     } else {
-      simpleModel.activityStatus = TaskStatusEnum.NOT_START
+      simpleModel.activityStatus = BpmTaskStatusEnum.NOT_START
     }
     simpleModel.conditionNodes?.forEach((node) => {
       setSimpleModelNodeTaskStatus(
@@ -153,7 +148,7 @@ function getCancelledTaskActivityIds(tasks: any[], finishedActivityIds: string[]
     }
     const lastCreateTime = Math.max(...activityTasks.map((task) => getTime(task.createTime)))
     const handledEndTimes = activityTasks
-      .filter((task) => task.status !== TaskStatusEnum.CANCEL && task.endTime)
+      .filter((task) => task.status !== BpmTaskStatusEnum.CANCEL && task.endTime)
       .map((task) => getTime(task.endTime))
     return handledEndTimes.length === 0 || Math.max(...handledEndTimes) < lastCreateTime
   })
@@ -189,6 +184,7 @@ watch(
   // 不加 immediate 会错过唯一一次赋值，导致流程图空白
   { immediate: true }
 )
+
 /** 监控模型结构数据 */
 watch(
   () => props.simpleJson,
@@ -201,5 +197,15 @@ watch(
   { immediate: true }
 )
 </script>
+
+<template>
+  <div v-loading="loading" class="process-viewer-container">
+    <SimpleProcessViewer
+      :flow-node="simpleModel"
+      :tasks="tasks"
+      :process-instance="processInstance"
+    />
+  </div>
+</template>
 
 <style lang="scss" scoped></style>

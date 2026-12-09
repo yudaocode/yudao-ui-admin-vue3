@@ -1,3 +1,259 @@
+<!-- 流程实例详情页 -->
+<script lang="ts" setup>
+import type { Api as FormCreateApi } from '@form-create/element-ui'
+
+import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import {
+  getApprovalDetail as getApprovalDetailApi,
+  getProcessInstanceBpmnModelView
+} from '@/api/bpm/process-instance'
+import { resubmitTask } from '@/api/bpm/task'
+import { getSimpleUserList } from '@/api/system/user'
+import approveSvg from '@/assets/svgs/bpm/approve.svg'
+import cancelSvg from '@/assets/svgs/bpm/cancel.svg'
+import rejectSvg from '@/assets/svgs/bpm/reject.svg'
+import runningSvg from '@/assets/svgs/bpm/running.svg'
+import { FieldPermissionType } from '@/components/SimpleProcessDesignerV2/src/consts'
+import {
+  applySubFormsPermission,
+  hasSubForm,
+  isSubFieldPermissionField
+} from '@/components/SimpleProcessDesignerV2/src/utils'
+import { useFormCreate } from '@/plugins/formCreate'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { BpmModelFormType, BpmModelType, BpmTaskStatusEnum } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/dict'
+import { setConfAndFields2 } from '@/utils/formCreate'
+import { formatDate } from '@/utils/formatTime'
+import { checkPermi } from '@/utils/permission'
+import { registerComponent } from '@/utils/routerHelper'
+import {
+  ProcessInstanceBpmnViewer,
+  ProcessInstanceSimpleViewer,
+  ProcessInstanceTimeline
+} from '@/views/bpm/processInstance/components'
+
+import ProcessInstanceCommentList from './modules/comment-list.vue'
+import ProcessInstanceOperationButton from './modules/operation-button.vue'
+import PrintDialog from './modules/process-print.vue'
+import ProcessInstanceTaskList from './modules/task-list.vue'
+
+defineOptions({ name: 'BpmProcessInstanceDetail' })
+const props = defineProps<{
+  id: string // 流程实例的编号
+  taskId?: string // 任务编号
+  activityId?: string // 流程活动编号，用于抄送查看
+}>()
+
+useFormCreate() // 按需安装 form-create，需在渲染表单之前
+const message = useMessage()
+const { push, currentRoute } = useRouter()
+const { delView } = useTagsViewStore()
+
+const revisionTaskId = ref<string>() // 退回修改中的任务编号：当前用户是修改人时，由后端返回
+const revisionId = ref<string>() // 退回修改的批次编号：重新提交时传递，避免过期的页面提交
+const resubmitLoading = ref(false)
+const processInstanceLoading = ref(false)
+const processInstance = ref<any>({})
+const processDefinition = ref<any>({})
+const processModelView = ref<any>({})
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([])
+const BusinessFormComponent = ref<any>(null) // 业务表单的异步组件
+const userOptions = ref<UserSimpleRespVO[]>([])
+const activeTab = ref('form')
+const operationButtonRef = ref()
+const commentListRef = ref()
+const printRef = ref()
+const auditIconsMap = {
+  [BpmTaskStatusEnum.RUNNING]: runningSvg,
+  [BpmTaskStatusEnum.APPROVE]: approveSvg,
+  [BpmTaskStatusEnum.REJECT]: rejectSvg,
+  [BpmTaskStatusEnum.CANCEL]: cancelSvg
+}
+
+const fApi = ref<FormCreateApi>()
+const detailForm = ref({
+  rule: [],
+  option: {},
+  value: {}
+}) // 流程实例的表单详情
+const writableFields: Array<string> = [] // 表单可以编辑的字段
+const fieldsPermission = ref<Record<string, string>>() // 表单字段权限，打印时沿用
+
+/** 加载流程实例详情 */
+function getDetail() {
+  // 加载审批详情
+  getApprovalDetail()
+  // 加载流程模型视图
+  getProcessModelView()
+}
+
+/** 加载审批详情 */
+async function getApprovalDetail() {
+  processInstanceLoading.value = true
+  try {
+    const param = {
+      processInstanceId: props.id,
+      activityId: props.activityId,
+      taskId: props.taskId
+    }
+    const data = await getApprovalDetailApi(param)
+    if (!data) {
+      message.error('查询不到审批详情信息！')
+      return
+    }
+    if (!data.processDefinition || !data.processInstance) {
+      message.error('查询不到流程信息！')
+      return
+    }
+    processInstance.value = data.processInstance
+    processDefinition.value = data.processDefinition
+    revisionTaskId.value = data.revisionTaskId
+    revisionId.value = data.revisionId
+
+    // 设置表单信息
+    if (processDefinition.value.formType === BpmModelFormType.NORMAL) {
+      // 获取表单字段权限
+      const formFieldsPermission = data.formFieldsPermission
+      fieldsPermission.value = formFieldsPermission
+      // 清空可编辑字段为空
+      writableFields.splice(0)
+      // 子表单的子字段权限需要在渲染前写入规则，所以包含子表单时，重新设置表单
+      if (detailForm.value.rule?.length > 0 && !hasSubForm(detailForm.value.rule)) {
+        // 避免刷新 form-create 显示不了
+        detailForm.value.value = processInstance.value.formVariables
+      } else {
+        setConfAndFields2(
+          detailForm,
+          processDefinition.value.formConf,
+          processDefinition.value.formFields,
+          processInstance.value.formVariables
+        )
+        applySubFormsPermission(detailForm.value.rule, formFieldsPermission)
+      }
+      nextTick().then(() => {
+        fApi.value?.btn.show(false)
+        fApi.value?.resetBtn.show(false)
+        fApi.value?.disabled(true)
+        // 设置表单字段权限
+        if (formFieldsPermission) {
+          Object.keys(formFieldsPermission)
+            .filter((item) => !isSubFieldPermissionField(item)) // 子表单的子字段权限，已写入规则
+            .forEach((item) => {
+              setFieldPermission(item, formFieldsPermission[item])
+            })
+        }
+      })
+    } else {
+      // 注意：data.processDefinition.formCustomViewPath 是组件的全路径，例如说：/crm/contract/detail/index.vue
+      // 未配置查看路径时没有可渲染的业务表单，保留 undefined
+      const formCustomViewPath = data.processDefinition.formCustomViewPath
+      BusinessFormComponent.value = formCustomViewPath
+        ? registerComponent(formCustomViewPath)
+        : undefined
+    }
+
+    // 获取审批节点，显示 Timeline 的数据
+    activityNodes.value = data.activityNodes
+
+    // 获取待办任务显示操作按钮
+    operationButtonRef.value?.loadTodoTask(data.todoTask)
+  } finally {
+    processInstanceLoading.value = false
+  }
+}
+
+/** 加载流程模型视图 */
+async function getProcessModelView() {
+  if (BpmModelType.BPMN === processDefinition.value?.modelType) {
+    // 重置，解决 BPMN 流程图刷新不会重新渲染问题
+    processModelView.value = {
+      bpmnXml: ''
+    }
+  }
+  const data = await getProcessInstanceBpmnModelView(props.id)
+  if (data) {
+    processModelView.value = data
+  }
+}
+
+/** 设置表单权限 */
+function setFieldPermission(field: string, permission: string) {
+  if (permission === FieldPermissionType.READ) {
+    fApi.value?.disabled(true, field)
+  }
+  if (permission === FieldPermissionType.WRITE) {
+    fApi.value?.disabled(false, field)
+    // 加入可以编辑的字段。子字段全部隐藏的子表单已经隐藏，不加入，避免提交看不到的值
+    if (!fApi.value?.getRule(field)?.hidden) {
+      writableFields.push(field)
+    }
+  }
+  if (permission === FieldPermissionType.NONE) {
+    fApi.value?.hidden(true, field)
+  }
+}
+
+/** 操作成功后刷新 */
+function refresh() {
+  // 重新加载详情
+  getDetail()
+  // 重新加载评论
+  commentListRef.value?.getList()
+}
+
+/** 退回修改后，重新提交 */
+async function handleResubmit() {
+  if (!revisionTaskId.value) {
+    return
+  }
+  // 校验流程表单
+  try {
+    await fApi.value?.validate()
+  } catch {
+    message.warning('表单校验不通过，请先完善表单!!')
+    return
+  }
+  resubmitLoading.value = true
+  try {
+    // 只提交可编辑的字段，后端会按退回目标节点的表单字段权限校验
+    const variables: Record<string, any> = {}
+    writableFields.forEach((field) => {
+      variables[field] = fApi.value?.getValue(field)
+    })
+    await resubmitTask({
+      taskId: revisionTaskId.value,
+      revisionId: revisionId.value!,
+      variables
+    })
+    message.success('重新提交成功，等待审批人继续审批')
+    // 只有待办权限的修改人，提交后不能再查看该流程详情，所以关闭当前页，回到待办列表
+    if (!checkPermi(['bpm:process-instance:query'])) {
+      delView(unref(currentRoute))
+      await push({ name: 'BpmTodoTask' })
+      return
+    }
+    // 刷新后，后端不再返回 revisionTaskId，切换回普通的操作栏
+    refresh()
+  } finally {
+    resubmitLoading.value = false
+  }
+}
+
+/** 打印流程实例 */
+async function handlePrint() {
+  printRef.value.open(props.id, fieldsPermission.value)
+}
+
+/** 初始化 */
+onMounted(async () => {
+  getDetail()
+  userOptions.value = await getSimpleUserList()
+})
+</script>
+
 <template>
   <ContentWrap :bodyStyle="{ padding: '10px 20px 0' }" class="position-relative">
     <div class="processInstance-wrap-main">
@@ -15,7 +271,7 @@
         <el-divider class="!my-8px" />
         <div class="flex items-center gap-5 mb-10px h-40px">
           <div class="text-26px font-bold mb-5px">{{ processInstance.name }}</div>
-          <dict-tag
+          <DictTag
             v-if="processInstance.status"
             :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
             :value="processInstance.status"
@@ -148,260 +404,6 @@
   <!-- 打印预览弹窗 -->
   <PrintDialog ref="printRef" />
 </template>
-<script lang="ts" setup>
-import { formatDate } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-import { BpmModelType, BpmModelFormType } from '@/utils/constants'
-import { setConfAndFields2 } from '@/utils/formCreate'
-import { useFormCreate } from '@/plugins/formCreate'
-import { registerComponent } from '@/utils/routerHelper'
-import { checkPermi } from '@/utils/permission'
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { Api as FormCreateApi } from '@form-create/element-ui'
-import {
-  getApprovalDetail as getApprovalDetailApi,
-  getProcessInstanceBpmnModelView
-} from '@/api/bpm/process-instance'
-import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
-import { TaskStatusEnum, resubmitTask } from '@/api/bpm/task'
-import * as UserApi from '@/api/system/user'
-import {
-  ProcessInstanceBpmnViewer,
-  ProcessInstanceSimpleViewer,
-  ProcessInstanceTimeline
-} from '@/views/bpm/processInstance/components'
-import ProcessInstanceTaskList from './modules/task-list.vue'
-import ProcessInstanceCommentList from './modules/comment-list.vue'
-import ProcessInstanceOperationButton from './modules/operation-button.vue'
-import { FieldPermissionType } from '@/components/SimpleProcessDesignerV2/src/consts'
-import {
-  applySubFormsPermission,
-  hasSubForm,
-  isSubFieldPermissionField
-} from '@/components/SimpleProcessDesignerV2/src/utils'
-import runningSvg from '@/assets/svgs/bpm/running.svg'
-import approveSvg from '@/assets/svgs/bpm/approve.svg'
-import rejectSvg from '@/assets/svgs/bpm/reject.svg'
-import cancelSvg from '@/assets/svgs/bpm/cancel.svg'
-import PrintDialog from './modules/process-print.vue'
-
-defineOptions({ name: 'BpmProcessInstanceDetail' })
-useFormCreate() // 按需安装 form-create，需在渲染表单之前
-const props = defineProps<{
-  id: string // 流程实例的编号
-  taskId?: string // 任务编号
-  activityId?: string //流程活动编号，用于抄送查看
-}>()
-const message = useMessage() // 消息弹窗
-const { push, currentRoute } = useRouter() // 路由
-const { delView } = useTagsViewStore() // 视图操作
-const revisionTaskId = ref<string>() // 退回修改中的任务编号：当前用户是修改人时，由后端返回
-const revisionId = ref<string>() // 退回修改的批次编号：重新提交时传递，避免过期的页面提交
-const resubmitLoading = ref(false) // 重新提交的加载中
-const processInstanceLoading = ref(false) // 流程实例的加载中
-const processInstance = ref<any>({}) // 流程实例
-const processDefinition = ref<any>({}) // 流程定义
-const processModelView = ref<any>({}) // 流程模型视图
-const operationButtonRef = ref() // 操作按钮组件 ref
-const commentListRef = ref() // 评论列表组件 ref
-const auditIconsMap = {
-  [TaskStatusEnum.RUNNING]: runningSvg,
-  [TaskStatusEnum.APPROVE]: approveSvg,
-  [TaskStatusEnum.REJECT]: rejectSvg,
-  [TaskStatusEnum.CANCEL]: cancelSvg
-}
-
-// ========== 申请信息 ==========
-const fApi = ref<FormCreateApi>() //
-const detailForm = ref({
-  rule: [],
-  option: {},
-  value: {}
-}) // 流程实例的表单详情
-
-const writableFields: Array<string> = [] // 表单可以编辑的字段
-const fieldsPermission = ref<Record<string, string>>() // 表单字段权限，打印时沿用
-
-/** 获得详情 */
-const getDetail = () => {
-  // 获得审批详情
-  getApprovalDetail()
-  // 获得流程模型视图
-  getProcessModelView()
-}
-
-/** 加载流程实例 */
-const BusinessFormComponent = ref<any>(null) // 异步组件
-/** 获取审批详情 */
-const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 审批节点信息
-const getApprovalDetail = async () => {
-  processInstanceLoading.value = true
-  try {
-    const param = {
-      processInstanceId: props.id,
-      activityId: props.activityId,
-      taskId: props.taskId
-    }
-    const data = await getApprovalDetailApi(param)
-    if (!data) {
-      message.error('查询不到审批详情信息！')
-      return
-    }
-    if (!data.processDefinition || !data.processInstance) {
-      message.error('查询不到流程信息！')
-      return
-    }
-    processInstance.value = data.processInstance
-    processDefinition.value = data.processDefinition
-    revisionTaskId.value = data.revisionTaskId
-    revisionId.value = data.revisionId
-
-    // 设置表单信息
-    if (processDefinition.value.formType === BpmModelFormType.NORMAL) {
-      // 获取表单字段权限
-      const formFieldsPermission = data.formFieldsPermission
-      fieldsPermission.value = formFieldsPermission
-      // 清空可编辑字段为空
-      writableFields.splice(0)
-      // 子表单的子字段权限需要在渲染前写入规则，所以包含子表单时，重新设置表单
-      if (detailForm.value.rule?.length > 0 && !hasSubForm(detailForm.value.rule)) {
-        // 避免刷新 form-create 显示不了
-        detailForm.value.value = processInstance.value.formVariables
-      } else {
-        setConfAndFields2(
-          detailForm,
-          processDefinition.value.formConf,
-          processDefinition.value.formFields,
-          processInstance.value.formVariables
-        )
-        applySubFormsPermission(detailForm.value.rule, formFieldsPermission)
-      }
-      nextTick().then(() => {
-        fApi.value?.btn.show(false)
-        fApi.value?.resetBtn.show(false)
-        fApi.value?.disabled(true)
-        // 设置表单字段权限
-        if (formFieldsPermission) {
-          Object.keys(formFieldsPermission)
-            .filter((item) => !isSubFieldPermissionField(item)) // 子表单的子字段权限，已写入规则
-            .forEach((item) => {
-              setFieldPermission(item, formFieldsPermission[item])
-            })
-        }
-      })
-    } else {
-      // 注意：data.processDefinition.formCustomViewPath 是组件的全路径，例如说：/crm/contract/detail/index.vue
-      // 未配置查看路径时没有可渲染的业务表单，保留 undefined
-      const formCustomViewPath = data.processDefinition.formCustomViewPath
-      BusinessFormComponent.value = formCustomViewPath
-        ? registerComponent(formCustomViewPath)
-        : undefined
-    }
-
-    // 获取审批节点，显示 Timeline 的数据
-    activityNodes.value = data.activityNodes
-
-    // 获取待办任务显示操作按钮
-    operationButtonRef.value?.loadTodoTask(data.todoTask)
-  } finally {
-    processInstanceLoading.value = false
-  }
-}
-
-/** 获取流程模型视图*/
-const getProcessModelView = async () => {
-  if (BpmModelType.BPMN === processDefinition.value?.modelType) {
-    // 重置，解决 BPMN 流程图刷新不会重新渲染问题
-    processModelView.value = {
-      bpmnXml: ''
-    }
-  }
-  const data = await getProcessInstanceBpmnModelView(props.id)
-  if (data) {
-    processModelView.value = data
-  }
-}
-
-/** 设置表单权限 */
-const setFieldPermission = (field: string, permission: string) => {
-  if (permission === FieldPermissionType.READ) {
-    fApi.value?.disabled(true, field)
-  }
-  if (permission === FieldPermissionType.WRITE) {
-    fApi.value?.disabled(false, field)
-    // 加入可以编辑的字段。子字段全部隐藏的子表单已经隐藏，不加入，避免提交看不到的值
-    if (!fApi.value?.getRule(field)?.hidden) {
-      writableFields.push(field)
-    }
-  }
-  if (permission === FieldPermissionType.NONE) {
-    fApi.value?.hidden(true, field)
-  }
-}
-
-/** 操作成功后刷新 */
-const refresh = () => {
-  // 重新获取详情
-  getDetail()
-  // 重新获取评论
-  commentListRef.value?.getList()
-}
-
-/** 退回修改后，重新提交 */
-const handleResubmit = async () => {
-  if (!revisionTaskId.value) {
-    return
-  }
-  // 校验流程表单
-  try {
-    await fApi.value?.validate()
-  } catch {
-    message.warning('表单校验不通过，请先完善表单!!')
-    return
-  }
-  resubmitLoading.value = true
-  try {
-    // 只提交可编辑的字段，后端会按退回目标节点的表单字段权限校验
-    const variables: Record<string, any> = {}
-    writableFields.forEach((field) => {
-      variables[field] = fApi.value?.getValue(field)
-    })
-    await resubmitTask({
-      taskId: revisionTaskId.value,
-      revisionId: revisionId.value!,
-      variables
-    })
-    message.success('重新提交成功，等待审批人继续审批')
-    // 只有待办权限的修改人，提交后不能再查看该流程详情，所以关闭当前页，回到待办列表
-    if (!checkPermi(['bpm:process-instance:query'])) {
-      delView(unref(currentRoute))
-      await push({ name: 'BpmTodoTask' })
-      return
-    }
-    // 刷新后，后端不再返回 revisionTaskId，切换回普通的操作栏
-    refresh()
-  } finally {
-    resubmitLoading.value = false
-  }
-}
-
-/** 处理打印 */
-const printRef = ref()
-const handlePrint = async () => {
-  printRef.value.open(props.id, fieldsPermission.value)
-}
-
-/** 当前的 Tab */
-const activeTab = ref('form')
-
-/** 初始化 */
-const userOptions = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-onMounted(async () => {
-  getDetail()
-  // 获得用户列表
-  userOptions.value = await UserApi.getSimpleUserList()
-})
-</script>
 
 <style lang="scss" scoped>
 $wrap-padding-height: 20px;

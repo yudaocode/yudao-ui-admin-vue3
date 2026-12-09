@@ -1,14 +1,96 @@
-<template>
-  <doc-alert title="审批通过、不通过、驳回" url="https://doc.iocoder.cn/bpm/task-todo-done/" />
-  <doc-alert title="审批加签、减签" url="https://doc.iocoder.cn/bpm/sign/" />
-  <doc-alert
-    title="审批转办、委派、抄送"
-    url="https://doc.iocoder.cn/bpm/task-delegation-and-cc/"
-  />
-  <doc-alert title="审批加签、减签" url="https://doc.iocoder.cn/bpm/sign/" />
+<!-- 已办任务列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
+import type { BpmTaskPageReqVO, BpmTaskRespVO } from '@/api/bpm/task'
+
+import { getSimpleCategoryList } from '@/api/bpm/category'
+import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
+import { getTaskDonePage, withdrawTask } from '@/api/bpm/task'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter, formatPast2 } from '@/utils/formatTime'
+
+defineOptions({ name: 'BpmDoneTask' })
+
+const { push } = useRouter()
+const message = useMessage()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BpmTaskRespVO[]>([])
+const processDefinitionList = ref<any[]>([])
+const queryParams = reactive<BpmTaskPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: '',
+  category: undefined,
+  status: undefined,
+  processDefinitionKey: '',
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const categoryList = ref<BpmCategoryRespVO[]>([])
+const showPopover = ref(false) // 高级筛选是否展示
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getTaskDonePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 查看流程实例详情 */
+function handleDetail(row: any) {
+  push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: row.processInstance.id,
+      taskId: row.id
+    }
+  })
+}
+
+/** 撤回任务 */
+async function handleWithdraw(row: BpmTaskRespVO) {
+  await withdrawTask(row.id)
+  message.success('撤回成功')
+  await handleRefresh()
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  categoryList.value = await getSimpleCategoryList()
+  processDefinitionList.value = await getSimpleProcessDefinitionList()
+})
+</script>
+
+<template>
+  <DocAlert title="审批通过、不通过、驳回" url="https://doc.iocoder.cn/bpm/task-todo-done/" />
+  <DocAlert title="审批加签、减签" url="https://doc.iocoder.cn/bpm/sign/" />
+  <DocAlert title="审批转办、委派、抄送" url="https://doc.iocoder.cn/bpm/task-delegation-and-cc/" />
+  <DocAlert title="审批加签、减签" url="https://doc.iocoder.cn/bpm/sign/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -115,7 +197,7 @@
           <el-form-item class="bold-label" label-position="top">
             <el-button @click="handleQuery"> 确认</el-button>
             <el-button @click="showPopover = false"> 取消</el-button>
-            <el-button @click="resetQuery"> 清空</el-button>
+            <el-button @click="handleReset"> 清空</el-button>
           </el-form-item>
         </el-popover>
       </el-form-item>
@@ -168,7 +250,7 @@
       />
       <el-table-column align="center" label="审批状态" prop="status" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.BPM_TASK_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.BPM_TASK_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="审批建议" prop="reason" min-width="180" />
@@ -187,98 +269,15 @@
       <el-table-column align="center" label="操作" fixed="right" width="130">
         <template #default="scope">
           <el-button link type="warning" @click="handleWithdraw(scope.row)">撤回</el-button>
-          <el-button link type="primary" @click="handleAudit(scope.row)">历史</el-button>
+          <el-button link type="primary" @click="handleDetail(scope.row)">历史</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, formatPast2 } from '@/utils/formatTime'
-import { getTaskDonePage, withdrawTask } from '@/api/bpm/task'
-import type { BpmTaskRespVO } from '@/api/bpm/task'
-import { getSimpleCategoryList } from '@/api/bpm/category'
-import type { BpmCategoryRespVO } from '@/api/bpm/category'
-import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
-
-defineOptions({ name: 'BpmDoneTask' })
-
-const { push } = useRouter() // 路由
-const message = useMessage()
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<BpmTaskRespVO[]>([]) // 列表的数据
-const processDefinitionList = ref<any[]>([]) // 流程定义列表
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: '',
-  category: undefined,
-  status: undefined,
-  processDefinitionKey: '',
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-const categoryList = ref<BpmCategoryRespVO[]>([]) // 流程分类列表
-const showPopover = ref(false) // 高级筛选是否展示
-
-/** 查询任务列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getTaskDonePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 处理审批按钮 */
-const handleAudit = (row: any) => {
-  push({
-    name: 'BpmProcessInstanceDetail',
-    query: {
-      id: row.processInstance.id,
-      taskId: row.id
-    }
-  })
-}
-
-/** 测回按钮 */
-const handleWithdraw = (row: any) => {
-  withdrawTask(row.id).then(() => {
-    message.success('撤回成功')
-    getList()
-  })
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  categoryList.value = await getSimpleCategoryList()
-  // 获取流程定义列表
-  processDefinitionList.value = await getSimpleProcessDefinitionList()
-})
-</script>

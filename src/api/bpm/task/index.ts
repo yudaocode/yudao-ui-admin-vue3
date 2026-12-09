@@ -1,55 +1,6 @@
 import request from '@/config/axios'
 import type { UserSimpleBaseVO } from '@/api/bpm/process-instance'
 
-/**
- * 任务状态枚举
- */
-export enum TaskStatusEnum {
-  /**
-   * 跳过
-   */
-  SKIP = -2,
-  /**
-   * 未开始
-   */
-  NOT_START = -1,
-
-  /**
-   * 待审批
-   */
-  WAIT = 0,
-  /**
-   * 审批中
-   */
-  RUNNING = 1,
-  /**
-   * 审批通过
-   */
-  APPROVE = 2,
-
-  /**
-   * 审批不通过
-   */
-  REJECT = 3,
-
-  /**
-   * 已取消
-   */
-  CANCEL = 4,
-  /**
-   * 已退回
-   */
-  RETURN = 5,
-  /**
-   * 审批通过中
-   */
-  APPROVING = 7,
-  /**
-   * 已退回，等待修改：修改人重新提交后，由审批人继续审批
-   */
-  WAIT_REVISION = 8
-}
-
 /** 流程任务分页查询 Request VO */
 export interface BpmTaskPageReqVO extends PageParam {
   name?: string // 流程任务名
@@ -175,27 +126,27 @@ export interface BpmTaskResubmitReqVO {
   variables: Record<string, any> // 修改的表单变量，只能包含退回目标节点可编辑的字段
 }
 
-/** 获得待办任务分页 */
+/** 查询待办任务分页 */
 export const getTaskTodoPage = async (params: BpmTaskPageReqVO) => {
   return await request.get<PageResult<BpmTaskRespVO[]>>({ url: '/bpm/task/todo-page', params })
 }
 
-/** 获得退回修改中的任务分页（待我修改） */
+/** 查询退回修改中的任务分页（待我修改） */
 export const getTaskRevisionPage = async (params: BpmTaskPageReqVO) => {
   return await request.get<PageResult<BpmTaskRespVO[]>>({ url: '/bpm/task/revision-page', params })
 }
 
-/** 退回修改后，重新提交 */
+/** 退回修改后重新提交 */
 export const resubmitTask = async (data: BpmTaskResubmitReqVO) => {
   return await request.put<boolean>({ url: '/bpm/task/resubmit', data })
 }
 
-/** 获得已办任务分页 */
+/** 查询已办任务分页 */
 export const getTaskDonePage = async (params: BpmTaskPageReqVO) => {
   return await request.get<PageResult<BpmTaskRespVO[]>>({ url: '/bpm/task/done-page', params })
 }
 
-/** 获得全部任务的分页 */
+/** 查询全部任务分页 */
 export const getTaskManagerPage = async (params: BpmTaskPageReqVO) => {
   return await request.get<PageResult<BpmTaskRespVO[]>>({ url: '/bpm/task/manager-page', params })
 }
@@ -210,62 +161,62 @@ export const rejectTask = async (data: BpmTaskRejectReqVO) => {
   return await request.put<boolean>({ url: '/bpm/task/reject', data })
 }
 
-/** 获得指定流程实例的任务列表 */
+/** 查询指定流程实例的任务列表 */
 export const getTaskListByProcessInstanceId = async (processInstanceId: string) => {
   return await request.get<BpmTaskRespVO[]>({
     url: '/bpm/task/list-by-process-instance-id?processInstanceId=' + processInstanceId
   })
 }
 
-/** 获得所有可退回的节点（后端只返回 name、taskDefinitionKey） */
+/** 查询所有可退回的节点（后端只返回 name、taskDefinitionKey） */
 export const getTaskListByReturn = async (id: string) => {
-  return await request.get<Pick<BpmTaskRespVO, 'name' | 'taskDefinitionKey'>[]>({
+  return await request.get<BpmTaskRespVO[]>({
     url: '/bpm/task/list-by-return',
     params: { id }
   })
 }
 
-/** 退回 */
+/** 退回任务 */
 export const returnTask = async (data: BpmTaskReturnReqVO) => {
   return await request.put<boolean>({ url: '/bpm/task/return', data })
 }
 
-/** 委派 */
+/** 委派任务 */
 export const delegateTask = async (data: BpmTaskDelegateReqVO) => {
   return await request.put<boolean>({ url: '/bpm/task/delegate', data })
 }
 
-/** 转派 */
+/** 转派任务 */
 export const transferTask = async (data: BpmTaskTransferReqVO) => {
   return await request.put<boolean>({ url: '/bpm/task/transfer', data })
 }
 
-/** 加签 */
+/** 加签任务 */
 export const createSignTask = async (data: BpmTaskSignCreateReqVO) => {
   return await request.put<boolean>({ url: '/bpm/task/create-sign', data })
 }
 
-/** 减签 */
+/** 减签任务 */
 export const deleteSignTask = async (data: BpmTaskSignDeleteReqVO) => {
   return await request.delete<boolean>({ url: '/bpm/task/delete-sign', data })
 }
 
-/** 抄送 */
+/** 抄送任务 */
 export const copyTask = async (data: BpmTaskCopyReqVO) => {
   return await request.put<boolean>({ url: '/bpm/task/copy', data })
 }
 
-/** 撤回 */
+/** 撤回任务 */
 export const withdrawTask = async (taskId: string) => {
   return await request.put<boolean>({ url: '/bpm/task/withdraw', params: { taskId } })
 }
 
-/** 获得我的待办任务（后端暂无 my-todo 接口，沿用现有写法） */
+/** 查询我的待办任务（后端暂无 my-todo 接口，沿用现有写法） */
 export const myTodoTask = async (processInstanceId: string) => {
   return await request.get({ url: '/bpm/task/my-todo?processInstanceId=' + processInstanceId })
 }
 
-/** 获得指定父任务的子任务列表（减签使用） */
+/** 查询指定父级任务的子任务列表 */
 export const getTaskListByParentTaskId = async (parentTaskId: string) => {
   return await request.get<BpmTaskRespVO[]>({
     url: '/bpm/task/list-by-parent-task-id?parentTaskId=' + parentTaskId

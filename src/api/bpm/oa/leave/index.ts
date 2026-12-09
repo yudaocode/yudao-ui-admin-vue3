@@ -38,22 +38,22 @@ export interface BpmOALeaveRespVO {
   createTime: string // 申请时间
 }
 
-/** 创建请假申请 */
+/** 新增请假申请 */
 export const createLeave = async (data: BpmOALeaveCreateReqVO) => {
   return await request.post<number>({ url: '/bpm/oa/leave/create', data: data })
 }
 
-/** 更新请假申请：只能在审批中修改，审批结果由流程详情的【通过】处理 */
+/** 更新请假申请 */
 export const updateLeave = async (data: BpmOALeaveUpdateReqVO) => {
   return await request.put<boolean>({ url: '/bpm/oa/leave/update', data })
 }
 
-/** 获得请假申请 */
+/** 查询请假申请 */
 export const getLeave = async (id: number) => {
   return await request.get<BpmOALeaveRespVO>({ url: '/bpm/oa/leave/get?id=' + id })
 }
 
-/** 获得请假申请分页 */
+/** 查询请假申请分页 */
 export const getLeavePage = async (params: BpmOALeavePageReqVO) => {
   return await request.get<PageResult<BpmOALeaveRespVO[]>>({ url: '/bpm/oa/leave/page', params })
 }

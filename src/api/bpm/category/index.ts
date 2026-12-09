@@ -39,7 +39,7 @@ export const getSimpleCategoryList = async () => {
   return await request.get<BpmCategoryRespVO[]>({ url: `/bpm/category/simple-list` })
 }
 
-/** 查询流程分类详情 */
+/** 查询流程分类 */
 export const getCategory = async (id: number) => {
   return await request.get<BpmCategoryRespVO>({ url: `/bpm/category/get?id=` + id })
 }
@@ -49,12 +49,12 @@ export const createCategory = async (data: BpmCategorySaveReqVO) => {
   return await request.post<number>({ url: `/bpm/category/create`, data })
 }
 
-/** 修改流程分类 */
+/** 更新流程分类 */
 export const updateCategory = async (data: BpmCategorySaveReqVO) => {
   return await request.put<boolean>({ url: `/bpm/category/update`, data })
 }
 
-/** 批量修改流程分类的排序 */
+/** 批量更新流程分类排序 */
 export const updateCategorySortBatch = async (ids: number[]) => {
   return await request.put<boolean>({
     url: `/bpm/category/update-sort-batch`,

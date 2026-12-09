@@ -1,3 +1,68 @@
+<script lang="ts" setup>
+import type { Rule } from '@form-create/element-ui'
+
+import type { BpmFormRespVO } from '@/api/bpm/form'
+
+import { getForm } from '@/api/bpm/form'
+import { useFormCreate } from '@/plugins/formCreate'
+import { BpmModelFormType } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { setConfAndFields2 } from '@/utils/formCreate'
+
+defineProps<{
+  formList: BpmFormRespVO[] // 表单精简列表
+}>()
+const modelData = defineModel<any>()
+
+useFormCreate() // 按需安装 form-create，需在渲染表单之前
+
+const formRef = ref()
+/** 表单预览数据 */
+const formPreview = ref({
+  formData: {},
+  rule: [] as Rule[],
+  option: {
+    submitBtn: false,
+    resetBtn: false,
+    formData: {}
+  }
+})
+
+const rules = {
+  formType: [{ required: true, message: '表单类型不能为空', trigger: 'blur' }],
+  formId: [{ required: true, message: '流程表单不能为空', trigger: 'blur' }],
+  formCustomCreatePath: [{ required: true, message: '表单提交路由不能为空', trigger: 'blur' }],
+  formCustomViewPath: [{ required: true, message: '表单查看地址不能为空', trigger: 'blur' }]
+}
+
+/** 表单校验 */
+async function validate() {
+  await formRef.value?.validate()
+}
+
+/** 监听表单编号变化，加载只读的表单预览 */
+watch(
+  () => modelData.value.formId,
+  async (newFormId) => {
+    if (newFormId && modelData.value.formType === BpmModelFormType.NORMAL) {
+      const data = await getForm(newFormId)
+      setConfAndFields2(formPreview.value, data.conf, data.fields)
+      // 设置只读
+      formPreview.value.rule.forEach((item) => {
+        item.props = { ...item.props, disabled: true }
+      })
+    } else {
+      formPreview.value.rule = []
+    }
+  },
+  { immediate: true }
+)
+
+defineExpose({
+  validate
+})
+</script>
+
 <template>
   <el-form ref="formRef" :model="modelData" :rules="rules" label-width="120px" class="mt-20px">
     <el-form-item label="表单类型" prop="formType" class="mb-20px">
@@ -79,69 +144,3 @@
     </div>
   </el-form>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { getForm } from '@/api/bpm/form'
-import type { BpmFormRespVO } from '@/api/bpm/form'
-import { setConfAndFields2 } from '@/utils/formCreate'
-import { useFormCreate } from '@/plugins/formCreate'
-import { BpmModelFormType } from '@/utils/constants'
-import type { Rule } from '@form-create/element-ui'
-
-useFormCreate() // 按需安装 form-create，需在渲染表单之前
-
-defineProps<{
-  formList: Pick<BpmFormRespVO, 'id' | 'name'>[] // 表单精简列表
-}>()
-
-const formRef = ref()
-
-// 创建本地数据副本
-const modelData = defineModel<any>()
-
-// 表单预览数据
-const formPreview = ref({
-  formData: {},
-  rule: [] as Rule[],
-  option: {
-    submitBtn: false,
-    resetBtn: false,
-    formData: {}
-  }
-})
-
-// 监听表单ID变化，加载表单数据
-watch(
-  () => modelData.value.formId,
-  async (newFormId) => {
-    if (newFormId && modelData.value.formType === BpmModelFormType.NORMAL) {
-      const data = await getForm(newFormId)
-      setConfAndFields2(formPreview.value, data.conf, data.fields)
-      // 设置只读
-      formPreview.value.rule.forEach((item) => {
-        item.props = { ...item.props, disabled: true }
-      })
-    } else {
-      formPreview.value.rule = []
-    }
-  },
-  { immediate: true }
-)
-
-const rules = {
-  formType: [{ required: true, message: '表单类型不能为空', trigger: 'blur' }],
-  formId: [{ required: true, message: '流程表单不能为空', trigger: 'blur' }],
-  formCustomCreatePath: [{ required: true, message: '表单提交路由不能为空', trigger: 'blur' }],
-  formCustomViewPath: [{ required: true, message: '表单查看地址不能为空', trigger: 'blur' }]
-}
-
-/** 表单校验 */
-const validate = async () => {
-  await formRef.value?.validate()
-}
-
-defineExpose({
-  validate
-})
-</script>

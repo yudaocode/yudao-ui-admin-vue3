@@ -1,5 +1,108 @@
+<!-- 流程监听器新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { BpmProcessListenerSaveReqVO } from '@/api/bpm/process-listener'
+
+import {
+  createProcessListener,
+  getProcessListener,
+  updateProcessListener
+} from '@/api/bpm/process-listener'
+import {
+  BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS,
+  BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS,
+  CommonStatusEnum
+} from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'ProcessListenerForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create 新增；update 编辑
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}流程监听器`)
+const formLoading = ref(false)
+const defaultData: Partial<BpmProcessListenerSaveReqVO> = {
+  id: undefined,
+  name: undefined,
+  type: undefined,
+  status: CommonStatusEnum.ENABLE,
+  event: undefined,
+  valueType: undefined,
+  value: undefined
+}
+const formData = ref<Partial<BpmProcessListenerSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<BpmProcessListenerSaveReqVO>>({
+  name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '类型不能为空', trigger: 'change' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
+  event: [{ required: true, message: '监听事件不能为空', trigger: 'blur' }],
+  valueType: [{ required: true, message: '值类型不能为空', trigger: 'change' }],
+  value: [{ required: true, message: '值不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 当前类型可选的监听事件 */
+const eventOptions = computed(() =>
+  formData.value.type === 'execution'
+    ? BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS
+    : BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS
+)
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  if (!id) return
+  formLoading.value = true
+  try {
+    formData.value = await getProcessListener(id)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as BpmProcessListenerSaveReqVO
+    if (formType.value === 'create') {
+      await createProcessListener(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateProcessListener(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog :title="title" v-model="dialogVisible">
     <el-form
       ref="formRef"
       :model="formData"
@@ -68,108 +171,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import {
-  BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS,
-  BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS
-} from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions, DICT_TYPE } from '@/utils/dict'
-import {
-  createProcessListener,
-  getProcessListener,
-  updateProcessListener
-} from '@/api/bpm/process-listener'
-import type { BpmProcessListenerSaveReqVO } from '@/api/bpm/process-listener'
-import { CommonStatusEnum } from '@/utils/constants'
-
-/** BPM 流程 表单 */
-defineOptions({ name: 'ProcessListenerForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<BpmProcessListenerSaveReqVO>>({
-  id: undefined,
-  name: undefined as string | undefined,
-  type: undefined as string | undefined,
-  status: undefined as number | undefined,
-  event: undefined as string | undefined,
-  valueType: undefined as string | undefined,
-  value: undefined as string | undefined
-})
-const formRules = reactive({
-  name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '类型不能为空', trigger: 'change' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
-  event: [{ required: true, message: '监听事件不能为空', trigger: 'blur' }],
-  valueType: [{ required: true, message: '值类型不能为空', trigger: 'change' }],
-  value: [{ required: true, message: '值不能为空', trigger: 'blur' }]
-})
-const eventOptions = computed(() =>
-  formData.value.type === 'execution'
-    ? BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS
-    : BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS
-)
-
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getProcessListener(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as BpmProcessListenerSaveReqVO
-    if (formType.value === 'create') {
-      await createProcessListener(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateProcessListener(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    name: undefined,
-    type: undefined,
-    status: CommonStatusEnum.ENABLE,
-    event: undefined,
-    valueType: undefined,
-    value: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

@@ -1,3 +1,185 @@
+<script lang="ts" setup>
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+
+const props = defineProps({
+  categoryList: {
+    type: Array as PropType<BpmCategoryRespVO[]>,
+    required: true
+  },
+  userList: {
+    type: Array,
+    required: true
+  },
+  deptList: {
+    type: Array,
+    required: true
+  }
+})
+const modelData = defineModel<any>()
+
+const formRef = ref()
+const selectedStartUsers = ref<UserSimpleRespVO[]>([])
+const selectedStartDepts = ref<DeptSimpleRespVO[]>([])
+const selectedManagerUsers = ref<UserSimpleRespVO[]>([])
+const userSelectFormRef = ref()
+const deptSelectFormRef = ref()
+const currentSelectType = ref<'start' | 'manager'>('start') // 当前选择的用户类型：发起人或管理员
+
+const rules = {
+  name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],
+  key: [
+    { required: true, message: '流程标识不能为空', trigger: 'blur' },
+    {
+      validator: (_rule: any, value: string) => {
+        if (!value) {
+          return Promise.resolve()
+        }
+        if (!/^[a-zA-Z_][\-_.0-9_a-zA-Z$]*$/.test(value)) {
+          return Promise.reject(
+            new Error('只能包含字母、数字、下划线、连字符和点号，且必须以字母或下划线开头')
+          )
+        }
+        return Promise.resolve()
+      },
+      trigger: 'blur'
+    }
+  ],
+  category: [{ required: true, message: '流程分类不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '是否可见不能为空', trigger: 'blur' }],
+  visible: [{ required: true, message: '是否可见不能为空', trigger: 'blur' }],
+  managerUserIds: [{ required: true, message: '流程管理员不能为空', trigger: 'blur' }]
+}
+
+/** 打开发起人选择 */
+function openStartUserSelect() {
+  currentSelectType.value = 'start'
+  userSelectFormRef.value.open(0, selectedStartUsers.value)
+}
+
+/** 打开部门选择 */
+function openStartDeptSelect() {
+  deptSelectFormRef.value.open(selectedStartDepts.value)
+}
+
+/** 打开管理员选择 */
+function openManagerUserSelect() {
+  currentSelectType.value = 'manager'
+  userSelectFormRef.value.open(0, selectedManagerUsers.value)
+}
+
+/** 处理用户选择确认 */
+function handleUserSelectConfirm(_, users: UserSimpleRespVO[]) {
+  if (currentSelectType.value === 'start') {
+    modelData.value = {
+      ...modelData.value,
+      startUserIds: users.map((u) => u.id)
+    }
+  } else {
+    modelData.value = {
+      ...modelData.value,
+      managerUserIds: users.map((u) => u.id)
+    }
+  }
+}
+
+/** 处理部门选择确认 */
+function handleDeptSelectConfirm(depts: DeptSimpleRespVO[]) {
+  modelData.value = {
+    ...modelData.value,
+    startDeptIds: depts.map((d) => d.id)
+  }
+}
+
+/** 处理发起人类型变化 */
+function handleStartUserTypeChange(value: number) {
+  if (value === 0) {
+    modelData.value = {
+      ...modelData.value,
+      startUserIds: [],
+      startDeptIds: []
+    }
+  } else if (value === 1) {
+    modelData.value = {
+      ...modelData.value,
+      startDeptIds: []
+    }
+  } else if (value === 2) {
+    modelData.value = {
+      ...modelData.value,
+      startUserIds: []
+    }
+  }
+}
+
+/** 移除发起人 */
+function handleRemoveStartUser(user: UserSimpleRespVO) {
+  modelData.value = {
+    ...modelData.value,
+    startUserIds: modelData.value.startUserIds.filter((id: number) => id !== user.id)
+  }
+}
+
+/** 移除部门 */
+function handleRemoveStartDept(dept: DeptSimpleRespVO) {
+  modelData.value = {
+    ...modelData.value,
+    startDeptIds: modelData.value.startDeptIds.filter((id: number) => id !== dept.id)
+  }
+}
+
+/** 移除管理员 */
+function handleRemoveManagerUser(user: UserSimpleRespVO) {
+  modelData.value = {
+    ...modelData.value,
+    managerUserIds: modelData.value.managerUserIds.filter((id: number) => id !== user.id)
+  }
+}
+
+/** 表单校验 */
+async function validate() {
+  await formRef.value?.validate()
+}
+
+/** 根据模型数据回显已选的发起人、部门和管理员 */
+watch(
+  () => modelData.value,
+  (newVal) => {
+    if (newVal.startUserIds?.length) {
+      selectedStartUsers.value = props.userList.filter((user: UserSimpleRespVO) =>
+        newVal.startUserIds.includes(user.id)
+      ) as UserSimpleRespVO[]
+    } else {
+      selectedStartUsers.value = []
+    }
+    if (newVal.startDeptIds?.length) {
+      selectedStartDepts.value = props.deptList.filter((dept: DeptSimpleRespVO) =>
+        newVal.startDeptIds.includes(dept.id)
+      ) as DeptSimpleRespVO[]
+    } else {
+      selectedStartDepts.value = []
+    }
+    if (newVal.managerUserIds?.length) {
+      selectedManagerUsers.value = props.userList.filter((user: UserSimpleRespVO) =>
+        newVal.managerUserIds.includes(user.id)
+      ) as UserSimpleRespVO[]
+    } else {
+      selectedManagerUsers.value = []
+    }
+  },
+  {
+    immediate: true
+  }
+)
+
+defineExpose({
+  validate
+})
+</script>
+
 <template>
   <el-form ref="formRef" :model="modelData" :rules="rules" label-width="120px" class="mt-20px">
     <el-form-item label="流程标识" prop="key" class="mb-20px">
@@ -154,189 +336,6 @@
     @confirm="handleDeptSelectConfirm"
   />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import type { UserSimpleRespVO } from '@/api/system/user'
-import type { DeptSimpleRespVO } from '@/api/system/dept'
-import type { BpmCategoryRespVO } from '@/api/bpm/category'
-
-const props = defineProps({
-  categoryList: {
-    type: Array as PropType<BpmCategoryRespVO[]>,
-    required: true
-  },
-  userList: {
-    type: Array,
-    required: true
-  },
-  deptList: {
-    type: Array,
-    required: true
-  }
-})
-
-const formRef = ref()
-const selectedStartUsers = ref<UserSimpleRespVO[]>([])
-const selectedStartDepts = ref<DeptSimpleRespVO[]>([])
-const selectedManagerUsers = ref<UserSimpleRespVO[]>([])
-const userSelectFormRef = ref()
-const deptSelectFormRef = ref()
-const currentSelectType = ref<'start' | 'manager'>('start')
-
-const rules = {
-  name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],
-  key: [
-    { required: true, message: '流程标识不能为空', trigger: 'blur' },
-    {
-      validator: (_rule: any, value: string) => {
-        if (!value) {
-          return Promise.resolve()
-        }
-        if (!/^[a-zA-Z_][\-_.0-9_a-zA-Z$]*$/.test(value)) {
-          return Promise.reject(
-            new Error('只能包含字母、数字、下划线、连字符和点号，且必须以字母或下划线开头')
-          )
-        }
-        return Promise.resolve()
-      },
-      trigger: 'blur'
-    }
-  ],
-  category: [{ required: true, message: '流程分类不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '是否可见不能为空', trigger: 'blur' }],
-  visible: [{ required: true, message: '是否可见不能为空', trigger: 'blur' }],
-  managerUserIds: [{ required: true, message: '流程管理员不能为空', trigger: 'blur' }]
-}
-
-// 创建本地数据副本
-const modelData = defineModel<any>()
-
-// 初始化选中的用户
-watch(
-  () => modelData.value,
-  (newVal) => {
-    if (newVal.startUserIds?.length) {
-      selectedStartUsers.value = props.userList.filter((user: UserSimpleRespVO) =>
-        newVal.startUserIds.includes(user.id)
-      ) as UserSimpleRespVO[]
-    } else {
-      selectedStartUsers.value = []
-    }
-    if (newVal.startDeptIds?.length) {
-      selectedStartDepts.value = props.deptList.filter((dept: DeptSimpleRespVO) =>
-        newVal.startDeptIds.includes(dept.id)
-      ) as DeptSimpleRespVO[]
-    } else {
-      selectedStartDepts.value = []
-    }
-    if (newVal.managerUserIds?.length) {
-      selectedManagerUsers.value = props.userList.filter((user: UserSimpleRespVO) =>
-        newVal.managerUserIds.includes(user.id)
-      ) as UserSimpleRespVO[]
-    } else {
-      selectedManagerUsers.value = []
-    }
-  },
-  {
-    immediate: true
-  }
-)
-
-/** 打开发起人选择 */
-const openStartUserSelect = () => {
-  currentSelectType.value = 'start'
-  userSelectFormRef.value.open(0, selectedStartUsers.value)
-}
-
-/** 打开部门选择 */
-const openStartDeptSelect = () => {
-  deptSelectFormRef.value.open(selectedStartDepts.value)
-}
-
-/** 打开管理员选择 */
-const openManagerUserSelect = () => {
-  currentSelectType.value = 'manager'
-  userSelectFormRef.value.open(0, selectedManagerUsers.value)
-}
-
-/** 处理用户选择确认 */
-const handleUserSelectConfirm = (_, users: UserSimpleRespVO[]) => {
-  if (currentSelectType.value === 'start') {
-    modelData.value = {
-      ...modelData.value,
-      startUserIds: users.map((u) => u.id)
-    }
-  } else {
-    modelData.value = {
-      ...modelData.value,
-      managerUserIds: users.map((u) => u.id)
-    }
-  }
-}
-
-/** 处理部门选择确认 */
-const handleDeptSelectConfirm = (depts: DeptSimpleRespVO[]) => {
-  modelData.value = {
-    ...modelData.value,
-    startDeptIds: depts.map((d) => d.id)
-  }
-}
-
-/** 处理发起人类型变化 */
-const handleStartUserTypeChange = (value: number) => {
-  if (value === 0) {
-    modelData.value = {
-      ...modelData.value,
-      startUserIds: [],
-      startDeptIds: []
-    }
-  } else if (value === 1) {
-    modelData.value = {
-      ...modelData.value,
-      startDeptIds: []
-    }
-  } else if (value === 2) {
-    modelData.value = {
-      ...modelData.value,
-      startUserIds: []
-    }
-  }
-}
-
-/** 移除发起人 */
-const handleRemoveStartUser = (user: UserSimpleRespVO) => {
-  modelData.value = {
-    ...modelData.value,
-    startUserIds: modelData.value.startUserIds.filter((id: number) => id !== user.id)
-  }
-}
-
-/** 移除部门 */
-const handleRemoveStartDept = (dept: DeptSimpleRespVO) => {
-  modelData.value = {
-    ...modelData.value,
-    startDeptIds: modelData.value.startDeptIds.filter((id: number) => id !== dept.id)
-  }
-}
-
-/** 移除管理员 */
-const handleRemoveManagerUser = (user: UserSimpleRespVO) => {
-  modelData.value = {
-    ...modelData.value,
-    managerUserIds: modelData.value.managerUserIds.filter((id: number) => id !== user.id)
-  }
-}
-
-/** 表单校验 */
-const validate = async () => {
-  await formRef.value?.validate()
-}
-
-defineExpose({
-  validate
-})
-</script>
 
 <style lang="scss" scoped>
 .bg-gray-100 {

@@ -26,14 +26,14 @@ export interface BpmCommentRespVO {
   user?: UserSimpleBaseVO // 评论人
 }
 
-/** 获得指定流程实例的评论列表 */
+/** 查询指定流程实例的评论列表 */
 export const getCommentListByProcessInstanceId = async (processInstanceId: string) => {
   return await request.get<BpmCommentRespVO[]>({
     url: '/bpm/comment/list-by-process-instance-id?processInstanceId=' + processInstanceId
   })
 }
 
-/** 创建流程评论 */
+/** 新增流程评论 */
 export const createComment = async (taskId: string, message: string) => {
   const data: BpmCommentCreateReqVO = { taskId, message }
   return await request.post<boolean>({ url: '/bpm/comment/create', data })

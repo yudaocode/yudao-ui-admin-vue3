@@ -1,3 +1,19 @@
+<script lang="ts" setup>
+import { getFileNameFromUrl, isImage } from '@/utils/file'
+
+defineOptions({ name: 'BpmTaskEvidenceCell' })
+
+withDefaults(
+  defineProps<{
+    attachments?: string[]
+    signPicUrl?: string
+  }>(),
+  {
+    attachments: () => []
+  }
+)
+</script>
+
 <template>
   <div
     v-if="attachments.length || signPicUrl"
@@ -54,19 +70,3 @@
   </div>
   <span v-else class="text-[var(--el-text-color-placeholder)]">-</span>
 </template>
-
-<script lang="ts" setup>
-import { getFileNameFromUrl, isImage } from '@/utils/file'
-
-defineOptions({ name: 'BpmTaskEvidenceCell' })
-
-withDefaults(
-  defineProps<{
-    attachments?: string[]
-    signPicUrl?: string
-  }>(),
-  {
-    attachments: () => []
-  }
-)
-</script>

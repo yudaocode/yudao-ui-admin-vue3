@@ -1,6 +1,5 @@
 // @ts-ignore
 import { DictDataVO } from '@/api/system/dict/types'
-import { TaskStatusEnum } from '@/api/bpm/task'
 /**
  * 节点类型
  */
@@ -123,7 +122,7 @@ export interface SimpleFlowNode {
   // 条件设置
   conditionSetting?: ConditionSetting
   // 活动的状态，用于前端节点状态展示
-  activityStatus?: TaskStatusEnum
+  activityStatus?: number
   // 延迟设置
   delaySetting?: DelaySetting
   // 路由分支

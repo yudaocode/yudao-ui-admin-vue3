@@ -74,22 +74,22 @@ export interface BpmSimpleModelUpdateReqVO {
   simpleModel: SimpleFlowNode // 仿钉钉流程设计模型对象
 }
 
-/** 获得模型列表 */
+/** 查询流程模型列表 */
 export const getModelList = async (name: string | undefined) => {
   return await request.get<BpmModelRespVO[]>({ url: '/bpm/model/list', params: { name } })
 }
 
-/** 获得模型 */
+/** 查询流程模型 */
 export const getModel = async (id: string) => {
   return await request.get<BpmModelRespVO>({ url: '/bpm/model/get?id=' + id })
 }
 
-/** 修改模型 */
+/** 更新流程模型 */
 export const updateModel = async (data: BpmModelSaveReqVO) => {
   return await request.put<boolean>({ url: '/bpm/model/update', data: data })
 }
 
-/** 批量修改流程模型的排序 */
+/** 批量更新流程模型排序 */
 export const updateModelSortBatch = async (ids: string[]) => {
   return await request.put<boolean>({
     url: `/bpm/model/update-sort-batch`,
@@ -99,12 +99,12 @@ export const updateModelSortBatch = async (ids: string[]) => {
   })
 }
 
-/** 修改模型的 BPMN */
+/** 更新流程模型的 BPMN XML */
 export const updateModelBpmn = async (data: BpmModeUpdateBpmnReqVO) => {
   return await request.put<boolean>({ url: '/bpm/model/update-bpmn', data: data })
 }
 
-/** 修改模型的状态 */
+/** 更新流程模型状态 */
 export const updateModelState = async (id: string, state: number) => {
   const data: BpmModelUpdateStateReqVO = {
     id: id,
@@ -113,12 +113,12 @@ export const updateModelState = async (id: string, state: number) => {
   return await request.put<boolean>({ url: '/bpm/model/update-state', data: data })
 }
 
-/** 新建模型 */
+/** 新增流程模型 */
 export const createModel = async (data: BpmModelSaveReqVO) => {
   return await request.post<string>({ url: '/bpm/model/create', data: data })
 }
 
-/** 导入模型 */
+/** 导入流程模型 */
 export const importModel = async (file: File, key?: string, name?: string) => {
   const data = new FormData()
   data.append('file', file)
@@ -135,27 +135,27 @@ export const importModel = async (file: File, key?: string, name?: string) => {
   })
 }
 
-/** 导出模型 */
+/** 导出流程模型 */
 export const exportModel = async (id: string) => {
   return await request.get<BpmModelSaveReqVO>({ url: '/bpm/model/export?id=' + id })
 }
 
-/** 删除模型 */
+/** 删除流程模型 */
 export const deleteModel = async (id: string) => {
   return await request.delete<boolean>({ url: '/bpm/model/delete?id=' + id })
 }
 
-/** 部署模型 */
+/** 部署流程模型 */
 export const deployModel = async (id: string) => {
   return await request.post<boolean>({ url: '/bpm/model/deploy?id=' + id })
 }
 
-/** 清理模型 */
+/** 清理流程模型 */
 export const cleanModel = async (id: string) => {
   return await request.delete<boolean>({ url: '/bpm/model/clean?id=' + id })
 }
 
-/** 获得仿钉钉流程设计模型 */
+/** 查询仿钉钉流程设计模型 */
 export const getSimpleModel = async (id: string) => {
   return await request.get<SimpleFlowNode>({
     url: '/bpm/model/simple/get?id=' + id
