@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** WMS 商品 SKU 分页 Request VO */
 export interface WmsItemSkuPageReqVO extends PageParam {
-  itemCode?: string // 商品编号
+  itemCode?: string // 商品编码
   itemName?: string // 商品名称
   categoryId?: number // 商品分类编号
   brandId?: number // 商品品牌编号
@@ -35,7 +35,7 @@ export interface WmsItemSkuRespVO {
   createTime: Date // 创建时间
 }
 
-/** 按 SKU 维度分页（支持商品 / 品牌 / 分类多表联查筛选） */
+/** 查询商品 SKU 分页 */
 export const getItemSkuPage = async (params: WmsItemSkuPageReqVO) => {
   return await request.get<PageResult<WmsItemSkuRespVO[]>>({ url: '/wms/item-sku/page', params })
 }

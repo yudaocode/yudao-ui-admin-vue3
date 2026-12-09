@@ -15,6 +15,7 @@ export const WEIGHT_PRECISION = 3
 /** 长宽高小数位 */
 export const DIMENSION_PRECISION = 1
 
+/** 转换成有限小数，空值、空串和非法值返回 undefined */
 function toFiniteDecimal(value: DecimalValue) {
   if (isNullOrUnDef(value)) {
     return undefined
@@ -29,6 +30,7 @@ function toFiniteDecimal(value: DecimalValue) {
   return decimalValue
 }
 
+/** 汇总有限小数，跳过空值和非法值 */
 function sumDecimal<T>(list: T[], getter: (item: T) => DecimalValue) {
   return list.reduce((sum, item) => {
     const decimalValue = toFiniteDecimal(getter(item))

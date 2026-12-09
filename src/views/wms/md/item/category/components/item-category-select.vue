@@ -1,24 +1,10 @@
-<!-- WMS 商品分类选择器 -->
-<template>
-  <el-tree-select
-    v-bind="$attrs"
-    v-model="selectValue"
-    :data="categoryTree"
-    :disabled="disabled"
-    :props="defaultProps"
-    check-strictly
-    class="w-1/1"
-    default-expand-all
-    :placeholder="placeholder"
-    value-key="id"
-  />
-</template>
-
+<!-- 商品分类选择器 -->
 <script lang="ts" setup>
-import { defaultProps, handleTree } from '@/utils/tree'
-import * as ItemCategoryApi from '@/api/wms/md/item/category'
+import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
 
-/** WMS 商品分类选择器 */
+import { getSimpleItemCategoryList } from '@/api/wms/md/item/category'
+import { defaultProps, handleTree } from '@/utils/tree'
+
 defineOptions({ name: 'WmsItemCategorySelect', inheritAttrs: false })
 
 const props = withDefaults(
@@ -37,16 +23,16 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const categoryTree = ref<ItemCategoryApi.WmsItemCategoryRespVO[]>([]) // 分类树
+const categoryTree = ref<WmsItemCategoryRespVO[]>([])
 
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
 })
 
-/** 获得分类树 */
-const getCategoryTree = async () => {
-  const data = await ItemCategoryApi.getSimpleItemCategoryList()
+/** 加载商品分类树 */
+async function getCategoryTree() {
+  const data = await getSimpleItemCategoryList()
   categoryTree.value = handleTree(data, 'id', 'parentId')
 }
 
@@ -55,3 +41,18 @@ onMounted(async () => {
   await getCategoryTree()
 })
 </script>
+
+<template>
+  <el-tree-select
+    v-bind="$attrs"
+    v-model="selectValue"
+    :data="categoryTree"
+    :disabled="disabled"
+    :props="defaultProps"
+    check-strictly
+    class="w-1/1"
+    default-expand-all
+    :placeholder="placeholder"
+    value-key="id"
+  />
+</template>

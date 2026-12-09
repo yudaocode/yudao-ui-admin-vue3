@@ -2,8 +2,8 @@ import request from '@/config/axios'
 
 /** WMS 库存统计分页 Request VO */
 export interface WmsInventoryPageReqVO extends PageParam {
-  type: string // 统计维度
-  itemCode?: string // 商品编号
+  type: string // 统计维度：warehouse 按仓库，item 按商品
+  itemCode?: string // 商品编码
   itemName?: string // 商品名称
   skuId?: number // 商品 SKU 编号
   skuCode?: string // 规格编号

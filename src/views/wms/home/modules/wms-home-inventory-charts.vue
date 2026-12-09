@@ -1,50 +1,7 @@
-<template>
-  <el-row :gutter="16">
-    <el-col :lg="12" :md="24" :sm="24" :xl="12" :xs="24">
-      <div
-        class="mb-16px border border-[var(--el-border-color-light)] border-solid rounded-[var(--wms-card-radius)] bg-[var(--el-bg-color)] p-18px shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
-      >
-        <div
-          class="mb-12px flex items-center justify-between gap-12px lt-sm:flex-col lt-sm:items-start"
-        >
-          <div>
-            <div class="text-16px font-600 text-[var(--el-text-color-primary)]">货物占比</div>
-            <div class="text-13px text-[var(--el-text-color-secondary)]">
-              按商品库存数量汇总 Top 5
-            </div>
-          </div>
-        </div>
-        <el-skeleton :loading="loading" animated>
-          <Echart :height="300" :options="goodsShareChartOptions" />
-        </el-skeleton>
-      </div>
-    </el-col>
-    <el-col :lg="12" :md="24" :sm="24" :xl="12" :xs="24">
-      <div
-        class="mb-16px border border-[var(--el-border-color-light)] border-solid rounded-[var(--wms-card-radius)] bg-[var(--el-bg-color)] p-18px shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
-      >
-        <div
-          class="mb-12px flex items-center justify-between gap-12px lt-sm:flex-col lt-sm:items-start"
-        >
-          <div>
-            <div class="text-16px font-600 text-[var(--el-text-color-primary)]">库存分布</div>
-            <div class="text-13px text-[var(--el-text-color-secondary)]">按仓库库存数量汇总</div>
-          </div>
-          <div class="text-14px font-600 text-[var(--el-text-color-primary)]">
-            总库存 {{ formatQuantityText(totalQuantity) }}
-          </div>
-        </div>
-        <el-skeleton :loading="loading" animated>
-          <Echart :height="300" :options="inventoryDistributionChartOptions" />
-        </el-skeleton>
-      </div>
-    </el-col>
-  </el-row>
-</template>
-
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
-import * as WmsHomeStatisticsApi from '@/api/wms/home'
+
+import { getInventorySummary } from '@/api/wms/home'
 import { formatQuantity } from '@/views/wms/utils/format'
 
 defineOptions({ name: 'WmsHomeInventoryCharts' })
@@ -86,11 +43,11 @@ const chartAxisLabelStyle = {
 }
 
 /** 构建图表数据项，并过滤零库存数据 */
-const buildChartItemList = <T,>(
+function buildChartItemList<T>(
   list: T[] | undefined,
   nameGetter: (item: T) => string,
   valueGetter: (item: T) => number | undefined
-) => {
+) {
   return (list || [])
     .map((item) => ({
       name: nameGetter(item),
@@ -100,7 +57,7 @@ const buildChartItemList = <T,>(
 }
 
 /** 格式化货物占比图例，补充库存占比 */
-const formatGoodsLegend = (name: string) => {
+function formatGoodsLegend(name: string) {
   const total = goodsShareList.value.reduce((sum, item) => sum + item.value, 0)
   const item = goodsShareList.value.find((goods) => goods.name === name)
   if (!total || !item) {
@@ -110,10 +67,10 @@ const formatGoodsLegend = (name: string) => {
 }
 
 /** 加载库存汇总数据 */
-const load = async (warehouseId?: number) => {
+async function load(warehouseId?: number) {
   loading.value = true
   try {
-    const data = await WmsHomeStatisticsApi.getInventorySummary({
+    const data = await getInventorySummary({
       ...(warehouseId ? { warehouseId } : {}),
       goodsLimit: GOODS_SHARE_LIMIT,
       warehouseLimit: WAREHOUSE_DISTRIBUTION_LIMIT
@@ -209,3 +166,47 @@ const inventoryDistributionChartOptions = computed<EChartsOption>(() => ({
 
 defineExpose({ load })
 </script>
+
+<template>
+  <el-row :gutter="16">
+    <el-col :lg="12" :md="24" :sm="24" :xl="12" :xs="24">
+      <div
+        class="mb-16px border border-[var(--el-border-color-light)] border-solid rounded-[var(--wms-card-radius)] bg-[var(--el-bg-color)] p-18px shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
+      >
+        <div
+          class="mb-12px flex items-center justify-between gap-12px lt-sm:flex-col lt-sm:items-start"
+        >
+          <div>
+            <div class="text-16px font-600 text-[var(--el-text-color-primary)]">货物占比</div>
+            <div class="text-13px text-[var(--el-text-color-secondary)]">
+              按商品库存数量汇总 Top 5
+            </div>
+          </div>
+        </div>
+        <el-skeleton :loading="loading" animated>
+          <Echart :height="300" :options="goodsShareChartOptions" />
+        </el-skeleton>
+      </div>
+    </el-col>
+    <el-col :lg="12" :md="24" :sm="24" :xl="12" :xs="24">
+      <div
+        class="mb-16px border border-[var(--el-border-color-light)] border-solid rounded-[var(--wms-card-radius)] bg-[var(--el-bg-color)] p-18px shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
+      >
+        <div
+          class="mb-12px flex items-center justify-between gap-12px lt-sm:flex-col lt-sm:items-start"
+        >
+          <div>
+            <div class="text-16px font-600 text-[var(--el-text-color-primary)]">库存分布</div>
+            <div class="text-13px text-[var(--el-text-color-secondary)]">按仓库库存数量汇总</div>
+          </div>
+          <div class="text-14px font-600 text-[var(--el-text-color-primary)]">
+            总库存 {{ formatQuantityText(totalQuantity) }}
+          </div>
+        </div>
+        <el-skeleton :loading="loading" animated>
+          <Echart :height="300" :options="inventoryDistributionChartOptions" />
+        </el-skeleton>
+      </div>
+    </el-col>
+  </el-row>
+</template>

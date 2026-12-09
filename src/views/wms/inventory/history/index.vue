@@ -1,9 +1,70 @@
-<!-- WMS 库存流水 -->
-<template>
-  <doc-alert title="【库存】库存记录、流水、统计" url="https://doc.iocoder.cn/wms/inventory/" />
+<!-- 库存流水列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type {
+  WmsInventoryHistoryPageReqVO,
+  WmsInventoryHistoryRespVO
+} from '@/api/wms/inventory/history'
+
+import { getInventoryHistoryPage } from '@/api/wms/inventory/history'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter, defaultShortcuts } from '@/utils/formatTime'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { formatPrice, formatQuantity } from '@/views/wms/utils/format'
+
+defineOptions({ name: 'WmsInventoryHistory' })
+
+const loading = ref(true)
+const list = ref<WmsInventoryHistoryRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<WmsInventoryHistoryPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  orderType: undefined,
+  orderNo: undefined,
+  itemCode: undefined,
+  itemName: undefined,
+  skuCode: undefined,
+  skuName: undefined,
+  warehouseId: undefined,
+  createTime: undefined
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getInventoryHistoryPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <DocAlert title="【库存】库存记录、流水、统计" url="https://doc.iocoder.cn/wms/inventory/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -91,7 +152,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -99,7 +160,7 @@
     </el-form>
   </ContentWrap>
 
-  <!-- 库存流水列表 -->
+  <!-- 列表 -->
   <ContentWrap>
     <div class="mb-12px text-16px font-500">库存流水</div>
     <el-table
@@ -112,7 +173,7 @@
       <el-table-column fixed="left" label="单据号" prop="orderNo" width="180" />
       <el-table-column align="center" fixed="left" label="单据类型" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.WMS_ORDER_TYPE" :value="scope.row.orderType" />
+          <DictTag :type="DICT_TYPE.WMS_ORDER_TYPE" :value="scope.row.orderType" />
         </template>
       </el-table-column>
       <el-table-column label="商品信息" min-width="220">
@@ -179,64 +240,7 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter, defaultShortcuts } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as InventoryHistoryApi from '@/api/wms/inventory/history'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
-import { formatPrice, formatQuantity } from '@/views/wms/utils/format'
-
-/** WMS 库存流水 */
-defineOptions({ name: 'WmsInventoryHistory' })
-
-const loading = ref(true) // 列表的加载中
-const list = ref<InventoryHistoryApi.WmsInventoryHistoryRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  orderType: undefined as number | undefined,
-  orderNo: undefined as string | undefined,
-  itemCode: undefined as string | undefined,
-  itemName: undefined as string | undefined,
-  skuCode: undefined as string | undefined,
-  skuName: undefined as string | undefined,
-  warehouseId: undefined as number | undefined,
-  createTime: undefined as string[] | undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询库存流水列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await InventoryHistoryApi.getInventoryHistoryPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getList()
-})
-</script>

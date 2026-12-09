@@ -44,6 +44,8 @@ export const CustomerMerchantTypeList = [
  * @param prefix 可选前缀，按业务域区分编号种类：
  *   - `I` 商品编号
  *   - `S` SKU 编号
+ *   - `C` 商品分类编号
+ *   - `B` 商品品牌编号
  *   - `W` 仓库编号
  *   - `M` 往来企业编号
  *   - 不传 / 空串 用于 SKU 条码（条码业务习惯纯数字）

@@ -1,1 +1,1 @@
-export { default as ItemSkuSelect } from './ItemSkuSelect.vue'
+export { default as ItemSkuSelect } from './item-sku-select.vue'

@@ -1,6 +1,137 @@
-<!-- WMS 商品表单 -->
+<!-- 商品新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { WmsItemSaveReqVO, WmsItemSkuSaveReqVO } from '@/api/wms/md/item'
+
+import { createItem, getItem, updateItem } from '@/api/wms/md/item'
+import { generateWmsCode } from '@/views/wms/utils/constants'
+import { DIMENSION_PRECISION, PRICE_PRECISION, WEIGHT_PRECISION } from '@/views/wms/utils/format'
+
+import { ItemBrandSelect } from '../brand/components'
+import { ItemCategorySelect } from '../category/components'
+
+defineOptions({ name: 'WmsItemForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}商品`)
+const formLoading = ref(false)
+const formData = ref<Partial<WmsItemSaveReqVO>>({
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  categoryId: undefined,
+  unit: undefined,
+  brandId: undefined,
+  remark: undefined,
+  skus: []
+})
+const formRules = reactive<FormRules<WmsItemSaveReqVO>>({
+  code: [{ required: true, message: '商品编号不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '商品名称不能为空', trigger: 'blur' }],
+  categoryId: [{ required: true, message: '商品分类不能为空', trigger: 'change' }],
+  skus: [{ required: true, message: '至少包含一个商品规格', trigger: 'change' }]
+})
+const skuNameRules = [{ required: true, message: '规格名称不能为空', trigger: 'blur' }]
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  if (!id) return
+  formLoading.value = true
+  try {
+    const item = await getItem(id)
+    formData.value = {
+      ...item,
+      skus: item.skus?.length ? item.skus : [buildEmptySku()]
+    }
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 构建空规格 */
+function buildEmptySku(): WmsItemSkuSaveReqVO {
+  return {
+    id: undefined,
+    name: undefined,
+    barCode: undefined,
+    code: undefined,
+    length: undefined,
+    width: undefined,
+    height: undefined,
+    grossWeight: undefined,
+    netWeight: undefined,
+    costPrice: undefined,
+    sellingPrice: undefined
+  } as unknown as WmsItemSkuSaveReqVO
+}
+
+/** 添加规格 */
+function handleAddSku() {
+  formData.value.skus?.push(buildEmptySku())
+}
+
+/** 移除规格 */
+function handleRemoveSku(index: number) {
+  if (!formData.value.skus || formData.value.skus.length <= 1) {
+    message.error('至少包含一个商品规格')
+    return
+  }
+  formData.value.skus.splice(index, 1)
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as WmsItemSaveReqVO
+    if (formType.value === 'update') {
+      await updateItem(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createItem(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    code: undefined,
+    name: undefined,
+    categoryId: undefined,
+    unit: undefined,
+    brandId: undefined,
+    remark: undefined,
+    skus: [buildEmptySku()]
+  }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1200px">
+  <Dialog v-model="dialogVisible" :title="title" width="1200px">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -163,7 +294,7 @@
         </el-table-column>
         <el-table-column align="center" label="操作" width="80">
           <template #default="scope">
-            <el-button link type="danger" @click="handleDeleteSku(scope.$index)">删除</el-button>
+            <el-button link type="danger" @click="handleRemoveSku(scope.$index)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -174,134 +305,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { FormRules } from 'element-plus'
-import * as ItemApi from '@/api/wms/md/item'
-import { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
-import { DIMENSION_PRECISION, PRICE_PRECISION, WEIGHT_PRECISION } from '@/views/wms/utils/format'
-import { generateWmsCode } from '@/views/wms/utils/constants'
-import { ItemBrandSelect } from '../brand/components'
-import { ItemCategorySelect } from '../category/components'
-
-/** WMS 商品表单 */
-defineOptions({ name: 'WmsItemForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<ItemApi.WmsItemSaveReqVO>>({
-  id: undefined,
-  code: undefined,
-  name: undefined,
-  categoryId: undefined,
-  unit: undefined,
-  brandId: undefined,
-  remark: undefined,
-  skus: []
-})
-const formRules = reactive<FormRules>({
-  code: [{ required: true, message: '商品编号不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '商品名称不能为空', trigger: 'blur' }],
-  categoryId: [{ required: true, message: '商品分类不能为空', trigger: 'change' }],
-  skus: [{ required: true, message: '至少包含一个商品规格', trigger: 'change' }]
-})
-const skuNameRules = [{ required: true, message: '规格名称不能为空', trigger: 'blur' }]
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      const item = await ItemApi.getItem(id)
-      formData.value = {
-        ...item,
-        skus: item.skus?.length ? item.skus : [buildEmptySku()]
-      }
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 构建空规格 */
-function buildEmptySku(): WmsItemSkuRespVO {
-  return {
-    id: undefined,
-    name: undefined,
-    barCode: undefined,
-    code: undefined,
-    length: undefined,
-    width: undefined,
-    height: undefined,
-    grossWeight: undefined,
-    netWeight: undefined,
-    costPrice: undefined,
-    sellingPrice: undefined
-  } as unknown as WmsItemSkuRespVO
-}
-
-/** 添加规格 */
-const handleAddSku = () => {
-  formData.value.skus?.push(buildEmptySku())
-}
-
-/** 删除规格 */
-const handleDeleteSku = (index: number) => {
-  if (!formData.value.skus || formData.value.skus.length <= 1) {
-    message.error('至少包含一个商品规格')
-    return
-  }
-  formData.value.skus.splice(index, 1)
-}
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as ItemApi.WmsItemSaveReqVO
-    if (formType.value === 'create') {
-      await ItemApi.createItem(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await ItemApi.updateItem(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    name: undefined,
-    categoryId: undefined,
-    unit: undefined,
-    brandId: undefined,
-    remark: undefined,
-    skus: [buildEmptySku()]
-  }
-  formRef.value?.resetFields()
-}
-</script>

@@ -1,3 +1,131 @@
+<script lang="ts" setup>
+import { useRouter } from 'vue-router'
+
+import { getOrderSummary } from '@/api/wms/home'
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { OrderStatusEnum, OrderTypeEnum } from '@/views/wms/utils/constants'
+
+defineOptions({ name: 'WmsHomeOrderSummaryCards' })
+
+interface StatusItem {
+  label: string
+  value: number
+  color: string
+}
+
+interface OrderSummaryItem {
+  orderType: number
+  title: string
+  color: string
+  routeName: string
+  total?: number
+  statusCounts?: Partial<Record<number, number>>
+}
+
+const router = useRouter()
+const message = useMessage()
+
+/** 读取单据状态名称 */
+function getOrderStatusLabel(status: number, defaultLabel: string) {
+  return getDictLabel(DICT_TYPE.WMS_ORDER_STATUS, status) || defaultLabel
+}
+
+const loading = ref(false)
+const statusList: StatusItem[] = [
+  {
+    label: getOrderStatusLabel(OrderStatusEnum.PREPARE, '草稿'),
+    value: OrderStatusEnum.PREPARE,
+    color: '#409eff'
+  },
+  {
+    label: getOrderStatusLabel(OrderStatusEnum.FINISHED, '已完成'),
+    value: OrderStatusEnum.FINISHED,
+    color: '#67c23a'
+  },
+  {
+    label: getOrderStatusLabel(OrderStatusEnum.CANCELED, '已作废'),
+    value: OrderStatusEnum.CANCELED,
+    color: '#909399'
+  }
+]
+const orderDefinitions: OrderSummaryItem[] = [
+  {
+    orderType: OrderTypeEnum.RECEIPT,
+    title: getDictLabel(DICT_TYPE.WMS_ORDER_TYPE, OrderTypeEnum.RECEIPT).replace(/单$/, ''),
+    color: '#2f7df6',
+    routeName: 'WmsReceiptOrder'
+  },
+  {
+    orderType: OrderTypeEnum.SHIPMENT,
+    title: getDictLabel(DICT_TYPE.WMS_ORDER_TYPE, OrderTypeEnum.SHIPMENT).replace(/单$/, ''),
+    color: '#18a058',
+    routeName: 'WmsShipmentOrder'
+  },
+  {
+    orderType: OrderTypeEnum.MOVEMENT,
+    title: getDictLabel(DICT_TYPE.WMS_ORDER_TYPE, OrderTypeEnum.MOVEMENT).replace(/单$/, ''),
+    color: '#f59e0b',
+    routeName: 'WmsMovementOrder'
+  },
+  {
+    orderType: OrderTypeEnum.CHECK,
+    title: getDictLabel(DICT_TYPE.WMS_ORDER_TYPE, OrderTypeEnum.CHECK).replace(/单$/, ''),
+    color: '#7c3aed',
+    routeName: 'WmsCheckOrder'
+  }
+]
+
+const summaryList = ref<OrderSummaryItem[]>(orderDefinitions)
+
+/** 加载单据汇总数据 */
+async function load(warehouseId?: number) {
+  loading.value = true
+  try {
+    const data = await getOrderSummary(warehouseId ? { warehouseId } : {})
+    summaryList.value = orderDefinitions.map((definition) => {
+      const summary = data.find((item) => item.type === definition.orderType)
+      const statusCounts = summary?.statuses?.reduce(
+        (result, item) => {
+          result[item.status] = item.count
+          return result
+        },
+        {} as Partial<Record<number, number>>
+      )
+      return {
+        ...definition,
+        total: summary?.total,
+        statusCounts
+      }
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 跳转到对应单据列表 */
+async function handleNavigate(name: string) {
+  try {
+    await router.push({ name })
+  } catch {
+    message.warning('当前菜单尚未加载，请从左侧菜单进入对应页面')
+  }
+}
+
+/** 计算状态进度条占比 */
+function getStatusPercent(item: OrderSummaryItem, status: number) {
+  const count = item.statusCounts?.[status]
+  if (item.total === undefined || count === undefined) {
+    return undefined
+  }
+  if (item.total === 0) {
+    return '0%'
+  }
+  return `${(count / item.total) * 100}%`
+}
+
+defineExpose({ load })
+</script>
+
 <template>
   <el-skeleton :loading="loading" animated>
     <template #template>
@@ -59,130 +187,3 @@
     </div>
   </el-skeleton>
 </template>
-
-<script lang="ts" setup>
-import { useRouter } from 'vue-router'
-import * as WmsHomeStatisticsApi from '@/api/wms/home'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { OrderStatusEnum, OrderTypeEnum } from '@/views/wms/utils/constants'
-
-defineOptions({ name: 'WmsHomeOrderSummaryCards' })
-
-interface StatusItem {
-  label: string
-  value: number
-  color: string
-}
-
-interface OrderSummaryItem {
-  orderType: number
-  title: string
-  color: string
-  routeName: string
-  total?: number
-  statusCounts?: Partial<Record<number, number>>
-}
-
-const router = useRouter()
-const message = useMessage()
-
-/** 获取单据状态名称 */
-const getOrderStatusLabel = (status: number, defaultLabel: string) => {
-  return getDictLabel(DICT_TYPE.WMS_ORDER_STATUS, status) || defaultLabel
-}
-
-const loading = ref(false)
-const statusList: StatusItem[] = [
-  {
-    label: getOrderStatusLabel(OrderStatusEnum.PREPARE, '草稿'),
-    value: OrderStatusEnum.PREPARE,
-    color: '#409eff'
-  },
-  {
-    label: getOrderStatusLabel(OrderStatusEnum.FINISHED, '已完成'),
-    value: OrderStatusEnum.FINISHED,
-    color: '#67c23a'
-  },
-  {
-    label: getOrderStatusLabel(OrderStatusEnum.CANCELED, '已作废'),
-    value: OrderStatusEnum.CANCELED,
-    color: '#909399'
-  }
-]
-const orderDefinitions: OrderSummaryItem[] = [
-  {
-    orderType: OrderTypeEnum.RECEIPT,
-    title: getDictLabel(DICT_TYPE.WMS_ORDER_TYPE, OrderTypeEnum.RECEIPT).replace(/单$/, ''),
-    color: '#2f7df6',
-    routeName: 'WmsReceiptOrder'
-  },
-  {
-    orderType: OrderTypeEnum.SHIPMENT,
-    title: getDictLabel(DICT_TYPE.WMS_ORDER_TYPE, OrderTypeEnum.SHIPMENT).replace(/单$/, ''),
-    color: '#18a058',
-    routeName: 'WmsShipmentOrder'
-  },
-  {
-    orderType: OrderTypeEnum.MOVEMENT,
-    title: getDictLabel(DICT_TYPE.WMS_ORDER_TYPE, OrderTypeEnum.MOVEMENT).replace(/单$/, ''),
-    color: '#f59e0b',
-    routeName: 'WmsMovementOrder'
-  },
-  {
-    orderType: OrderTypeEnum.CHECK,
-    title: getDictLabel(DICT_TYPE.WMS_ORDER_TYPE, OrderTypeEnum.CHECK).replace(/单$/, ''),
-    color: '#7c3aed',
-    routeName: 'WmsCheckOrder'
-  }
-]
-
-const summaryList = ref<OrderSummaryItem[]>(orderDefinitions)
-
-/** 加载单据汇总数据 */
-const load = async (warehouseId?: number) => {
-  loading.value = true
-  try {
-    const data = await WmsHomeStatisticsApi.getOrderSummary(warehouseId ? { warehouseId } : {})
-    summaryList.value = orderDefinitions.map((definition) => {
-      const summary = data.find((item) => item.type === definition.orderType)
-      const statusCounts = summary?.statuses?.reduce(
-        (result, item) => {
-          result[item.status] = item.count
-          return result
-        },
-        {} as Partial<Record<number, number>>
-      )
-      return {
-        ...definition,
-        total: summary?.total,
-        statusCounts
-      }
-    })
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 跳转到对应单据列表 */
-const handleNavigate = async (name: string) => {
-  try {
-    await router.push({ name })
-  } catch {
-    message.warning('当前菜单尚未加载，请从左侧菜单进入对应页面')
-  }
-}
-
-/** 计算状态进度条占比 */
-function getStatusPercent(item: OrderSummaryItem, status: number) {
-  const count = item.statusCounts?.[status]
-  if (item.total === undefined || count === undefined) {
-    return undefined
-  }
-  if (item.total === 0) {
-    return '0%'
-  }
-  return `${(count / item.total) * 100}%`
-}
-
-defineExpose({ load })
-</script>

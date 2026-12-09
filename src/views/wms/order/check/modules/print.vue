@@ -1,4 +1,127 @@
-<!-- WMS 盘库单打印 -->
+<!-- 盘库单打印 -->
+<script lang="ts" setup>
+import type { WmsCheckOrderRespVO } from '@/api/wms/order/check'
+import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
+
+import { getCheckOrder } from '@/api/wms/order/check'
+import { Barcode, BarcodeFormatEnum } from '@/components/Barcode'
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { formatNullableDate } from '@/utils/formatTime'
+import {
+  formatPrice,
+  formatQuantity,
+  formatSumPrice,
+  formatSumQuantity,
+  getLossClass,
+  roundPrice,
+  sumPrice,
+  sumQuantity
+} from '@/views/wms/utils/format'
+
+defineOptions({ name: 'WmsCheckOrderPrint' })
+
+const printData = ref<Partial<WmsCheckOrderRespVO>>({})
+const printButtonRef = ref<HTMLButtonElement>()
+const tableColumnCount = 8
+/** 是否正在准备打印，避免连点触发竞态 */
+const printing = ref(false)
+const printObj = ref({
+  id: 'wmsCheckOrderPrint',
+  popTitle: '&nbsp',
+  extraCss: '/print.css',
+  extraHead: '',
+  zIndex: 20003
+})
+
+interface PrintRow extends WmsCheckOrderDetailRespVO {
+  actualPrice?: number
+  differenceQuantity?: number
+  differencePrice?: number
+}
+
+/** 计算明细盈亏数量 */
+function getDifferenceQuantity(detail: WmsCheckOrderDetailRespVO) {
+  return Number(detail.checkQuantity || 0) - Number(detail.quantity || 0)
+}
+
+/** 计算明细实际金额 */
+function getActualPrice(detail: WmsCheckOrderDetailRespVO) {
+  if (
+    detail.checkQuantity === undefined ||
+    detail.checkQuantity === null ||
+    detail.price === undefined ||
+    detail.price === null
+  ) {
+    return undefined
+  }
+  return roundPrice(Number(detail.checkQuantity) * Number(detail.price))
+}
+
+/** 计算明细盈亏金额 */
+function getDifferencePrice(detail: WmsCheckOrderDetailRespVO, differenceQuantity: number) {
+  if (detail.price === undefined || detail.price === null) {
+    return undefined
+  }
+  return roundPrice(differenceQuantity * Number(detail.price))
+}
+
+/** 计算盘库单盈亏金额 */
+function getOrderDifferencePrice(order: Partial<WmsCheckOrderRespVO>) {
+  return roundPrice(Number(order.actualPrice || 0) - Number(order.totalPrice || 0))
+}
+
+const printRows = computed<PrintRow[]>(() =>
+  (printData.value.details || []).map((detail) => {
+    const differenceQuantity = getDifferenceQuantity(detail)
+    return {
+      ...detail,
+      actualPrice: getActualPrice(detail),
+      differenceQuantity,
+      differencePrice: getDifferencePrice(detail, differenceQuantity)
+    }
+  })
+)
+const totalDifferenceQuantity = computed(() =>
+  sumQuantity(printRows.value, (detail) => detail.differenceQuantity)
+)
+const totalDifferencePrice = computed(() =>
+  sumPrice(printRows.value, (detail) => detail.differencePrice)
+)
+
+/** 等待新条码 DOM 完成生成和绘制，避免打印插件复制到旧 DOM */
+async function waitForPrintReady() {
+  await nextTick()
+  await nextTick()
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve())
+    })
+  })
+}
+
+/** 打印盘库单 */
+async function print(id: number) {
+  if (printing.value) {
+    return
+  }
+  printing.value = true
+  try {
+    printData.value = {}
+    await nextTick()
+    const data = await getCheckOrder(id)
+    printData.value = data
+
+    // 等待新条码 DOM 重建并完成绘制，避免打印到上一张条码
+    await waitForPrintReady()
+    printButtonRef.value?.click()
+  } finally {
+    printing.value = false
+  }
+}
+
+defineExpose({ print })
+</script>
+
 <template>
   <div class="hidden">
     <button ref="printButtonRef" v-print="printObj" type="button"></button>
@@ -130,116 +253,3 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { formatNullableDate } from '@/utils/formatTime'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import * as CheckOrderApi from '@/api/wms/order/check'
-import { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
-import { Barcode, BarcodeFormatEnum } from '@/components/Barcode'
-import {
-  formatPrice,
-  formatQuantity,
-  formatSumPrice,
-  formatSumQuantity,
-  getLossClass,
-  roundPrice,
-  sumPrice,
-  sumQuantity
-} from '@/views/wms/utils/format'
-
-/** WMS 盘库单打印 */
-defineOptions({ name: 'WmsCheckOrderPrint' })
-
-const printData = ref<Partial<CheckOrderApi.WmsCheckOrderRespVO>>({}) // 打印数据
-const printButtonRef = ref<HTMLButtonElement>() // 打印按钮
-const tableColumnCount = 8
-const printing = ref(false) // 是否正在准备打印，避免连点触发竞态
-const printObj = ref({
-  id: 'wmsCheckOrderPrint',
-  popTitle: '&nbsp',
-  extraCss: '/print.css',
-  extraHead: '',
-  zIndex: 20003
-})
-
-interface PrintRow extends WmsCheckOrderDetailRespVO {
-  actualPrice?: number
-  differenceQuantity?: number
-  differencePrice?: number
-}
-
-function getDifferenceQuantity(detail: WmsCheckOrderDetailRespVO) {
-  return Number(detail.checkQuantity || 0) - Number(detail.quantity || 0)
-}
-
-function getActualPrice(detail: WmsCheckOrderDetailRespVO) {
-  if (
-    detail.checkQuantity === undefined ||
-    detail.checkQuantity === null ||
-    detail.price === undefined ||
-    detail.price === null
-  ) {
-    return undefined
-  }
-  return roundPrice(Number(detail.checkQuantity) * Number(detail.price))
-}
-function getDifferencePrice(detail: WmsCheckOrderDetailRespVO, differenceQuantity: number) {
-  if (detail.price === undefined || detail.price === null) {
-    return undefined
-  }
-  return roundPrice(differenceQuantity * Number(detail.price))
-}
-function getOrderDifferencePrice(order: Partial<CheckOrderApi.WmsCheckOrderRespVO>) {
-  return roundPrice(Number(order.actualPrice || 0) - Number(order.totalPrice || 0))
-}
-const printRows = computed<PrintRow[]>(() =>
-  (printData.value.details || []).map((detail) => {
-    const differenceQuantity = getDifferenceQuantity(detail)
-    return {
-      ...detail,
-      actualPrice: getActualPrice(detail),
-      differenceQuantity,
-      differencePrice: getDifferencePrice(detail, differenceQuantity)
-    }
-  })
-)
-const totalDifferenceQuantity = computed(() =>
-  sumQuantity(printRows.value, (detail) => detail.differenceQuantity)
-)
-const totalDifferencePrice = computed(() =>
-  sumPrice(printRows.value, (detail) => detail.differencePrice)
-)
-
-/** 等待新条码 DOM 完成生成和绘制，避免打印插件复制到旧 DOM */
-const waitForPrintReady = async () => {
-  await nextTick()
-  await nextTick()
-  await new Promise<void>((resolve) => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => resolve())
-    })
-  })
-}
-
-/** 打印盘库单 */
-const print = async (id: number) => {
-  if (printing.value) {
-    return
-  }
-  printing.value = true
-  try {
-    printData.value = {}
-    await nextTick()
-    const data = await CheckOrderApi.getCheckOrder(id)
-    printData.value = data
-
-    // 等待新条码 DOM 重建并完成绘制，避免打印到上一张条码
-    await waitForPrintReady()
-    printButtonRef.value?.click()
-  } finally {
-    printing.value = false
-  }
-}
-defineExpose({ print })
-</script>

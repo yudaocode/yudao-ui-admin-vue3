@@ -31,7 +31,7 @@ export const getSimpleItemBrandList = async () => {
   return await request.get<WmsItemBrandRespVO[]>({ url: '/wms/item-brand/simple-list' })
 }
 
-/** 查询商品品牌详情 */
+/** 查询商品品牌 */
 export const getItemBrand = async (id: number) => {
   return await request.get<WmsItemBrandRespVO>({ url: '/wms/item-brand/get?id=' + id })
 }
@@ -41,7 +41,7 @@ export const createItemBrand = async (data: WmsItemBrandSaveReqVO) => {
   return await request.post<number>({ url: '/wms/item-brand/create', data })
 }
 
-/** 修改商品品牌 */
+/** 更新商品品牌 */
 export const updateItemBrand = async (data: WmsItemBrandSaveReqVO) => {
   return await request.put<boolean>({ url: '/wms/item-brand/update', data })
 }
@@ -51,7 +51,7 @@ export const deleteItemBrand = async (id: number) => {
   return await request.delete<boolean>({ url: '/wms/item-brand/delete?id=' + id })
 }
 
-/** 导出商品品牌 */
+/** 导出商品品牌 Excel */
 export const exportItemBrand = async (params: WmsItemBrandPageReqVO) => {
   return await request.download({ url: '/wms/item-brand/export-excel', params })
 }

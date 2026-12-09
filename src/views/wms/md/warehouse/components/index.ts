@@ -1,1 +1,1 @@
-export { default as WarehouseSelect } from './WarehouseSelect.vue'
+export { default as WarehouseSelect } from './warehouse-select.vue'

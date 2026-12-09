@@ -1,31 +1,9 @@
-<template>
-  <div
-    class="mb-16px border border-[var(--el-border-color-light)] border-solid rounded-[var(--wms-card-radius)] bg-[var(--el-bg-color)] p-18px shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
-  >
-    <div
-      class="mb-12px flex items-center justify-between gap-12px lt-sm:flex-col lt-sm:items-start"
-    >
-      <div>
-        <div class="text-16px font-600 text-[var(--el-text-color-primary)]">单据趋势</div>
-        <div class="text-13px text-[var(--el-text-color-secondary)]">
-          入库、出库、移库、盘库单据数量
-        </div>
-      </div>
-      <el-segmented
-        v-model="trendDays"
-        :options="trendDayOptions"
-        @change="handleTrendDaysChange"
-      />
-    </div>
-    <el-skeleton :loading="loading" animated>
-      <Echart :height="330" :options="chartOptions" />
-    </el-skeleton>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
-import * as WmsHomeStatisticsApi from '@/api/wms/home'
+
+import type { WmsHomeOrderTrendRespVO } from '@/api/wms/home'
+
+import { getOrderTrend } from '@/api/wms/home'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import { OrderTypeEnum } from '@/views/wms/utils/constants'
@@ -37,7 +15,7 @@ interface OrderDefinition {
   title: string
   color: string
   trendField: keyof Pick<
-    WmsHomeStatisticsApi.WmsHomeOrderTrendRespVO,
+    WmsHomeOrderTrendRespVO,
     'receiptCount' | 'shipmentCount' | 'movementCount' | 'checkCount'
   >
 }
@@ -103,11 +81,11 @@ const chartAxisLabelStyle = {
 }
 
 /** 加载单据趋势数据 */
-const load = async (selectedWarehouseId?: number) => {
+async function load(selectedWarehouseId?: number) {
   warehouseId.value = selectedWarehouseId
   loading.value = true
   try {
-    const data = await WmsHomeStatisticsApi.getOrderTrend(
+    const data = await getOrderTrend(
       trendDays.value,
       selectedWarehouseId ? { warehouseId: selectedWarehouseId } : {}
     )
@@ -123,7 +101,7 @@ const load = async (selectedWarehouseId?: number) => {
 }
 
 /** 切换趋势统计天数 */
-const handleTrendDaysChange = async () => {
+async function handleTrendDaysChange() {
   await load(warehouseId.value)
 }
 
@@ -160,3 +138,28 @@ const chartOptions = computed<EChartsOption>(() => ({
 
 defineExpose({ load })
 </script>
+
+<template>
+  <div
+    class="mb-16px border border-[var(--el-border-color-light)] border-solid rounded-[var(--wms-card-radius)] bg-[var(--el-bg-color)] p-18px shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
+  >
+    <div
+      class="mb-12px flex items-center justify-between gap-12px lt-sm:flex-col lt-sm:items-start"
+    >
+      <div>
+        <div class="text-16px font-600 text-[var(--el-text-color-primary)]">单据趋势</div>
+        <div class="text-13px text-[var(--el-text-color-secondary)]">
+          入库、出库、移库、盘库单据数量
+        </div>
+      </div>
+      <el-segmented
+        v-model="trendDays"
+        :options="trendDayOptions"
+        @change="handleTrendDaysChange"
+      />
+    </div>
+    <el-skeleton :loading="loading" animated>
+      <Echart :height="330" :options="chartOptions" />
+    </el-skeleton>
+  </div>
+</template>

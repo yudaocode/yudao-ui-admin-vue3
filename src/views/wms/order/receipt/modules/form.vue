@@ -1,6 +1,326 @@
-<!-- WMS 入库单表单 -->
+<!-- 入库单新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
+import type { WmsReceiptOrderRespVO, WmsReceiptOrderSaveReqVO } from '@/api/wms/order/receipt'
+import type { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
+
+import {
+  cancelReceiptOrder,
+  completeReceiptOrder,
+  createReceiptOrder,
+  getReceiptOrder,
+  updateReceiptOrder
+} from '@/api/wms/order/receipt'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { ItemSkuSelect } from '@/views/wms/md/item/sku/components'
+import { MerchantSelect } from '@/views/wms/md/merchant/components'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
+import {
+  dividePrice,
+  formatSumPrice,
+  formatSumQuantity,
+  multiplyPrice,
+  PRICE_PRECISION,
+  QUANTITY_PRECISION
+} from '@/views/wms/utils/format'
+import { generateOrderNo } from '@/views/wms/utils/order'
+
+type ReceiptOrderFormDetail = WmsReceiptOrderDetailRespVO
+type ReceiptOrderFormData = Omit<Partial<WmsReceiptOrderRespVO>, 'details'> & {
+  details?: ReceiptOrderFormDetail[]
+}
+
+defineOptions({ name: 'WmsReceiptOrderForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}入库单`)
+const formLoading = ref(false)
+/** 表单原始数据快照，完成入库前用来判断是否需要先保存 */
+const originalFormData = ref('')
+const formData = ref<ReceiptOrderFormData>({
+  id: undefined,
+  no: undefined,
+  type: undefined,
+  orderTime: undefined,
+  status: OrderStatusEnum.PREPARE,
+  bizOrderNo: undefined,
+  merchantId: undefined,
+  warehouseId: undefined,
+  remark: undefined,
+  details: []
+})
+const formRules = reactive<FormRules>({
+  no: [{ required: true, message: '入库单号不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '入库类型不能为空', trigger: 'change' }],
+  orderTime: [{ required: true, message: '单据日期不能为空', trigger: 'change' }],
+  warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const skuSelectRef = ref<InstanceType<typeof ItemSkuSelect>>()
+
+const isPrepareOrder = computed(
+  () =>
+    !formData.value.id ||
+    (formData.value.status !== undefined && OrderUpdateStatusList.includes(formData.value.status))
+)
+const isSavedPrepareOrder = computed(
+  () =>
+    !!formData.value.id &&
+    formData.value.status !== undefined &&
+    OrderUpdateStatusList.includes(formData.value.status)
+)
+
+/** 打开表单 */
+async function open(id?: number) {
+  formType.value = id ? 'update' : 'create'
+  dialogVisible.value = true
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      const order = await getReceiptOrder(id)
+      formData.value = {
+        ...order,
+        details: normalizeDetails(order.details || [])
+      }
+    } finally {
+      formLoading.value = false
+    }
+  }
+  originalFormData.value = JSON.stringify(buildSubmitData())
+}
+
+/** 构建入库明细 */
+function buildDetail(sku: WmsItemSkuRespVO): ReceiptOrderFormDetail {
+  return {
+    id: undefined,
+    itemId: sku.itemId,
+    itemCode: sku.itemCode,
+    itemName: sku.itemName,
+    unit: sku.unit,
+    skuId: sku.id,
+    skuCode: sku.code,
+    skuName: sku.name,
+    quantity: undefined,
+    price: undefined,
+    totalPrice: undefined
+  } as unknown as ReceiptOrderFormDetail
+}
+
+/** 补全明细的金额 */
+function normalizeDetails(details: WmsReceiptOrderDetailRespVO[]) {
+  return details.map((detail) => ({
+    ...detail,
+    totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
+  }))
+}
+
+/** 添加入库单明细 */
+function handleAddDetail() {
+  skuSelectRef.value?.open(getSelectedSkuIds())
+}
+
+/** 选择商品 SKU */
+function handleSelectSku(skus: WmsItemSkuRespVO[]) {
+  if (!skus.length) {
+    return
+  }
+  formData.value.details = formData.value.details || []
+  const selectedSkuIds = new Set(getSelectedSkuIds())
+  skus.forEach((sku) => {
+    if (!sku.id || selectedSkuIds.has(sku.id)) {
+      return
+    }
+    formData.value.details!.push(buildDetail(sku))
+    selectedSkuIds.add(sku.id)
+  })
+}
+
+/** 获得已选 SKU 编号 */
+function getSelectedSkuIds() {
+  return (formData.value.details || [])
+    .map((detail) => detail.skuId)
+    .filter((id): id is number => !!id)
+}
+
+/** 移除入库单明细 */
+function handleRemoveDetail(index: number) {
+  formData.value.details?.splice(index, 1)
+}
+
+/** 明细数量变化 */
+function handleDetailQuantityChange(detail: WmsReceiptOrderDetailRespVO) {
+  if (detail.price !== undefined && detail.price !== null) {
+    detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
+    return
+  }
+  detail.price = dividePrice(detail.totalPrice, detail.quantity)
+}
+
+/** 明细单价变化 */
+function handleDetailPriceChange(detail: WmsReceiptOrderDetailRespVO) {
+  detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
+}
+
+/** 明细金额变化 */
+function handleDetailTotalPriceChange(detail: WmsReceiptOrderDetailRespVO) {
+  detail.price = dividePrice(detail.totalPrice, detail.quantity)
+}
+
+/** 计算表格的合计行数据 */
+function getDetailSummaries({
+  columns,
+  data
+}: {
+  columns: any[]
+  data: WmsReceiptOrderDetailRespVO[]
+}) {
+  return columns.map((column, index) => {
+    if (index === 0) {
+      return '合计'
+    }
+    if (column.property === 'quantity') {
+      return formatSumQuantity(data, (detail) => detail.quantity)
+    }
+    if (column.property === 'totalPrice') {
+      return formatSumPrice(data, (detail) => detail.totalPrice)
+    }
+    return ''
+  })
+}
+
+/** 校验明细 */
+function validateDetails(required: boolean) {
+  if (!formData.value.details?.length) {
+    if (required) {
+      message.error('至少包含一条入库明细')
+      return false
+    }
+    return true
+  }
+  for (let i = 0; i < formData.value.details.length; i++) {
+    const detail = formData.value.details[i]
+    if (!detail.skuId) {
+      message.error(`第 ${i + 1} 行明细请选择商品规格`)
+      return false
+    }
+    if (!detail.quantity || detail.quantity <= 0) {
+      message.error(`第 ${i + 1} 行明细入库数量必须大于 0`)
+      return false
+    }
+  }
+  return true
+}
+
+/** 构建提交数据 */
+function buildSubmitData() {
+  const {
+    totalQuantity: _totalQuantity,
+    totalPrice: _totalPrice,
+    details,
+    ...order
+  } = formData.value
+  return {
+    ...order,
+    details: details || []
+  } as WmsReceiptOrderSaveReqVO
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  if (!validateDetails(false)) {
+    return
+  }
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = buildSubmitData()
+    if (formType.value === 'update') {
+      await updateReceiptOrder(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createReceiptOrder(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 完成入库：表单修改过则先保存，再完成 */
+async function handleComplete() {
+  await formRef.value!.validate()
+  if (!validateDetails(true)) {
+    return
+  }
+  try {
+    await message.confirm('确认完成入库？完成后将更新库存。')
+    formLoading.value = true
+    const data = buildSubmitData()
+    if (JSON.stringify(data) !== originalFormData.value) {
+      await updateReceiptOrder(data)
+    }
+    await completeReceiptOrder(formData.value.id!)
+    message.success('入库成功')
+    dialogVisible.value = false
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 作废入库单 */
+async function handleCancel() {
+  try {
+    await message.confirm('确认作废该入库单？作废后不可恢复。')
+    formLoading.value = true
+    await cancelReceiptOrder(formData.value.id!)
+    message.success('作废成功')
+    dialogVisible.value = false
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    no: generateOrderNo('RK'),
+    type: undefined,
+    orderTime: undefined,
+    status: OrderStatusEnum.PREPARE,
+    bizOrderNo: undefined,
+    merchantId: undefined,
+    warehouseId: undefined,
+    remark: undefined,
+    details: []
+  }
+  originalFormData.value = ''
+  nextTick(() => formRef.value?.clearValidate())
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1280px">
+  <Dialog v-model="dialogVisible" :title="title" width="1280px">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -145,7 +465,7 @@
         </el-table-column>
         <el-table-column align="center" label="操作" width="80">
           <template #default="scope">
-            <el-button link type="danger" @click="handleDeleteDetail(scope.$index)">删除</el-button>
+            <el-button link type="danger" @click="handleRemoveDetail(scope.$index)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -188,306 +508,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as ReceiptOrderApi from '@/api/wms/order/receipt'
-import { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
-import { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
-import { ItemSkuSelect } from '@/views/wms/md/item/sku/components'
-import { MerchantSelect } from '@/views/wms/md/merchant/components'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
-import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
-import {
-  dividePrice,
-  formatSumPrice,
-  formatSumQuantity,
-  multiplyPrice,
-  PRICE_PRECISION,
-  QUANTITY_PRECISION
-} from '@/views/wms/utils/format'
-import { generateOrderNo } from '@/views/wms/utils/order'
-
-/** WMS 入库单表单 */
-defineOptions({ name: 'WmsReceiptOrderForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const originalFormData = ref('') // 表单原始数据快照
-type ReceiptOrderFormDetail = WmsReceiptOrderDetailRespVO
-type ReceiptOrderFormData = Omit<Partial<ReceiptOrderApi.WmsReceiptOrderRespVO>, 'details'> & { details?: ReceiptOrderFormDetail[] }
-
-const formData = ref<ReceiptOrderFormData>({
-  id: undefined,
-  no: undefined,
-  type: undefined,
-  orderTime: undefined,
-  status: OrderStatusEnum.PREPARE,
-  bizOrderNo: undefined,
-  merchantId: undefined,
-  warehouseId: undefined,
-  remark: undefined,
-  details: []
-})
-const formRules = reactive<FormRules>({
-  no: [{ required: true, message: '入库单号不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '入库类型不能为空', trigger: 'change' }],
-  orderTime: [{ required: true, message: '单据日期不能为空', trigger: 'change' }],
-  warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-const skuSelectRef = ref() // 商品 SKU 选择弹窗 Ref
-
-const isPrepareOrder = computed(
-  () =>
-    !formData.value.id ||
-    (formData.value.status !== undefined && OrderUpdateStatusList.includes(formData.value.status))
-)
-const isSavedPrepareOrder = computed(
-  () =>
-    !!formData.value.id &&
-    formData.value.status !== undefined &&
-    OrderUpdateStatusList.includes(formData.value.status)
-)
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      const order = await ReceiptOrderApi.getReceiptOrder(id)
-      formData.value = {
-        ...order,
-        details: normalizeDetails(order.details || [])
-      }
-    } finally {
-      formLoading.value = false
-    }
-  }
-  originalFormData.value = JSON.stringify(buildSubmitData())
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 构建入库明细 */
-function buildDetail(sku: WmsItemSkuRespVO): ReceiptOrderFormDetail {
-  return {
-    id: undefined,
-    itemId: sku.itemId,
-    itemCode: sku.itemCode,
-    itemName: sku.itemName,
-    unit: sku.unit,
-    skuId: sku.id,
-    skuCode: sku.code,
-    skuName: sku.name,
-    quantity: undefined,
-    price: undefined,
-    totalPrice: undefined
-  } as unknown as ReceiptOrderFormDetail
-}
-
-function normalizeDetails(details: WmsReceiptOrderDetailRespVO[]) {
-  return details.map((detail) => ({
-    ...detail,
-    totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
-  }))
-}
-
-/** 添加商品 */
-const handleAddDetail = () => {
-  skuSelectRef.value?.open(getSelectedSkuIds())
-}
-
-/** 选择商品 SKU */
-const handleSelectSku = (skus: WmsItemSkuRespVO[]) => {
-  if (!skus.length) {
-    return
-  }
-  formData.value.details = formData.value.details || []
-  const selectedSkuIds = new Set(getSelectedSkuIds())
-  skus.forEach((sku) => {
-    if (!sku.id || selectedSkuIds.has(sku.id)) {
-      return
-    }
-    formData.value.details!.push(buildDetail(sku))
-    selectedSkuIds.add(sku.id)
-  })
-}
-
-/** 获得已选 SKU 编号 */
-const getSelectedSkuIds = () => {
-  return (formData.value.details || [])
-    .map((detail) => detail.skuId)
-    .filter((id): id is number => !!id)
-}
-
-/** 删除明细 */
-const handleDeleteDetail = (index: number) => {
-  formData.value.details?.splice(index, 1)
-}
-
-/** 明细数量变化 */
-const handleDetailQuantityChange = (detail: WmsReceiptOrderDetailRespVO) => {
-  if (detail.price !== undefined && detail.price !== null) {
-    detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
-    return
-  }
-  detail.price = dividePrice(detail.totalPrice, detail.quantity)
-}
-
-/** 明细单价变化 */
-const handleDetailPriceChange = (detail: WmsReceiptOrderDetailRespVO) => {
-  detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
-}
-
-/** 明细金额变化 */
-const handleDetailTotalPriceChange = (detail: WmsReceiptOrderDetailRespVO) => {
-  detail.price = dividePrice(detail.totalPrice, detail.quantity)
-}
-
-/** 计算表格的合计行数据 */
-function getDetailSummaries({ columns, data }: { columns: any[]; data: WmsReceiptOrderDetailRespVO[] }) {
-  return columns.map((column, index) => {
-    if (index === 0) {
-      return '合计'
-    }
-    if (column.property === 'quantity') {
-      return formatSumQuantity(data, (detail) => detail.quantity)
-    }
-    if (column.property === 'totalPrice') {
-      return formatSumPrice(data, (detail) => detail.totalPrice)
-    }
-    return ''
-  })
-}
-
-/** 校验明细 */
-const validateDetails = (required: boolean) => {
-  if (!formData.value.details?.length) {
-    if (required) {
-      message.error('至少包含一条入库明细')
-      return false
-    }
-    return true
-  }
-  for (let i = 0; i < formData.value.details.length; i++) {
-    const detail = formData.value.details[i]
-    if (!detail.skuId) {
-      message.error(`第 ${i + 1} 行明细请选择商品规格`)
-      return false
-    }
-    if (!detail.quantity || detail.quantity <= 0) {
-      message.error(`第 ${i + 1} 行明细入库数量必须大于 0`)
-      return false
-    }
-  }
-  return true
-}
-
-/** 构建提交数据 */
-const buildSubmitData = () => {
-  const {
-    totalQuantity: _totalQuantity,
-    totalPrice: _totalPrice,
-    details,
-    ...order
-  } = formData.value
-  return {
-    ...order,
-    details: details || []
-  } as ReceiptOrderApi.WmsReceiptOrderSaveReqVO
-}
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  if (!validateDetails(false)) {
-    return
-  }
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = buildSubmitData()
-    if (formType.value === 'create') {
-      await ReceiptOrderApi.createReceiptOrder(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await ReceiptOrderApi.updateReceiptOrder(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 完成入库：表单修改过则先保存，再完成 */
-const handleComplete = async () => {
-  await formRef.value.validate()
-  if (!validateDetails(true)) {
-    return
-  }
-  try {
-    await message.confirm('确认完成入库？完成后将更新库存。')
-    formLoading.value = true
-    const data = buildSubmitData()
-    if (JSON.stringify(data) !== originalFormData.value) {
-      await ReceiptOrderApi.updateReceiptOrder(data)
-    }
-    await ReceiptOrderApi.completeReceiptOrder(formData.value.id!)
-    message.success('入库成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 作废入库单 */
-const handleCancel = async () => {
-  try {
-    await message.confirm('确认作废该入库单？作废后不可恢复。')
-    formLoading.value = true
-    await ReceiptOrderApi.cancelReceiptOrder(formData.value.id!)
-    message.success('作废成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    no: generateOrderNo('RK'),
-    type: undefined,
-    orderTime: undefined,
-    status: OrderStatusEnum.PREPARE,
-    bizOrderNo: undefined,
-    merchantId: undefined,
-    warehouseId: undefined,
-    remark: undefined,
-    details: []
-  }
-  originalFormData.value = ''
-  nextTick(() => formRef.value?.clearValidate())
-}
-</script>

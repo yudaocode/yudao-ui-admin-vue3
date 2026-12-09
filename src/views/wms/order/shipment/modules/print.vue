@@ -1,4 +1,80 @@
-<!-- WMS 出库单打印 -->
+<!-- 出库单打印 -->
+<script lang="ts" setup>
+import type { WmsShipmentOrderRespVO } from '@/api/wms/order/shipment'
+import type { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/detail'
+
+import { getShipmentOrder } from '@/api/wms/order/shipment'
+import { Barcode, BarcodeFormatEnum } from '@/components/Barcode'
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { formatNullableDate } from '@/utils/formatTime'
+import {
+  formatPrice,
+  formatQuantity,
+  formatSumPrice,
+  formatSumQuantity,
+  multiplyPrice
+} from '@/views/wms/utils/format'
+
+defineOptions({ name: 'WmsShipmentOrderPrint' })
+
+const printData = ref<Partial<WmsShipmentOrderRespVO>>({})
+const printButtonRef = ref<HTMLButtonElement>()
+const tableColumnCount = 5
+/** 是否正在准备打印，避免连点触发竞态 */
+const printing = ref(false)
+const printObj = ref({
+  id: 'wmsShipmentOrderPrint',
+  popTitle: '&nbsp',
+  extraCss: '/print.css',
+  extraHead: '',
+  zIndex: 20003
+})
+
+interface PrintRow extends WmsShipmentOrderDetailRespVO {
+  totalPrice?: number
+}
+
+const printRows = computed<PrintRow[]>(() =>
+  (printData.value.details || []).map((detail) => ({
+    ...detail,
+    totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
+  }))
+)
+
+/** 等待新条码 DOM 完成生成和绘制，避免打印插件复制到旧 DOM */
+async function waitForPrintReady() {
+  await nextTick()
+  await nextTick()
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve())
+    })
+  })
+}
+
+/** 打印出库单 */
+async function print(id: number) {
+  if (printing.value) {
+    return
+  }
+  printing.value = true
+  try {
+    printData.value = {}
+    await nextTick()
+    const data = await getShipmentOrder(id)
+    printData.value = data
+
+    // 等待新条码 DOM 重建并完成绘制，避免打印到上一张条码
+    await waitForPrintReady()
+    printButtonRef.value?.click()
+  } finally {
+    printing.value = false
+  }
+}
+
+defineExpose({ print })
+</script>
+
 <template>
   <div class="hidden">
     <button ref="printButtonRef" v-print="printObj" type="button"></button>
@@ -92,76 +168,3 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { formatNullableDate } from '@/utils/formatTime'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import * as ShipmentOrderApi from '@/api/wms/order/shipment'
-import { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/detail'
-import {
-  formatPrice,
-  formatQuantity,
-  formatSumPrice,
-  formatSumQuantity,
-  multiplyPrice
-} from '@/views/wms/utils/format'
-import { Barcode, BarcodeFormatEnum } from '@/components/Barcode'
-
-/** WMS 出库单打印 */
-defineOptions({ name: 'WmsShipmentOrderPrint' })
-
-const printData = ref<Partial<ShipmentOrderApi.WmsShipmentOrderRespVO>>({}) // 打印数据
-const printButtonRef = ref<HTMLButtonElement>() // 打印按钮
-const tableColumnCount = 5
-const printing = ref(false) // 是否正在准备打印，避免连点触发竞态
-const printObj = ref({
-  id: 'wmsShipmentOrderPrint',
-  popTitle: '&nbsp',
-  extraCss: '/print.css',
-  extraHead: '',
-  zIndex: 20003
-})
-
-interface PrintRow extends WmsShipmentOrderDetailRespVO {
-  totalPrice?: number
-}
-
-const printRows = computed<PrintRow[]>(() =>
-  (printData.value.details || []).map((detail) => ({
-    ...detail,
-    totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
-  }))
-)
-
-/** 等待新条码 DOM 完成生成和绘制，避免打印插件复制到旧 DOM */
-const waitForPrintReady = async () => {
-  await nextTick()
-  await nextTick()
-  await new Promise<void>((resolve) => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => resolve())
-    })
-  })
-}
-
-/** 打印出库单 */
-const print = async (id: number) => {
-  if (printing.value) {
-    return
-  }
-  printing.value = true
-  try {
-    printData.value = {}
-    await nextTick()
-    const data = await ShipmentOrderApi.getShipmentOrder(id)
-    printData.value = data
-
-    // 等待新条码 DOM 重建并完成绘制，避免打印到上一张条码
-    await waitForPrintReady()
-    printButtonRef.value?.click()
-  } finally {
-    printing.value = false
-  }
-}
-defineExpose({ print })
-</script>

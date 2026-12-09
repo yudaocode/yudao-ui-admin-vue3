@@ -1,1 +1,1 @@
-export { default as MerchantSelect } from './MerchantSelect.vue'
+export { default as MerchantSelect } from './merchant-select.vue'

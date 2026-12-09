@@ -3,7 +3,7 @@ import request from '@/config/axios'
 
 /** WMS 商品分页 Request VO */
 export interface WmsItemPageReqVO extends PageParam {
-  code?: string // 商品编号
+  code?: string // 商品编码
   name?: string // 商品名称
   categoryId?: number // 商品分类编号
   brandId?: number // 商品品牌编号
@@ -12,7 +12,7 @@ export interface WmsItemPageReqVO extends PageParam {
 
 /** WMS 商品列表 Request VO */
 export interface WmsItemListReqVO {
-  code?: string // 商品编号
+  code?: string // 商品编码
   name?: string // 商品名称
   categoryId?: number // 商品分类编号
   brandId?: number // 商品品牌编号
@@ -22,7 +22,7 @@ export interface WmsItemListReqVO {
 /** WMS 商品创建/更新 Request VO */
 export interface WmsItemSaveReqVO {
   id?: number // 编号
-  code: string // 商品编号
+  code: string // 商品编码
   name: string // 商品名称
   categoryId: number // 商品分类编号
   unit?: string // 单位
@@ -50,7 +50,7 @@ export interface WmsItemSkuSaveReqVO {
 /** WMS 商品 Response VO */
 export interface WmsItemRespVO {
   id: number // 编号
-  code?: string // 商品编号
+  code?: string // 商品编码
   name: string // 商品名称
   categoryId: number // 商品分类编号
   categoryName?: string // 商品分类名称
@@ -72,7 +72,7 @@ export const getSimpleItemList = async (params?: WmsItemListReqVO) => {
   return await request.get<WmsItemRespVO[]>({ url: '/wms/item/simple-list', params })
 }
 
-/** 查询商品详情 */
+/** 查询商品 */
 export const getItem = async (id: number) => {
   return await request.get<WmsItemRespVO>({ url: '/wms/item/get?id=' + id })
 }
@@ -82,7 +82,7 @@ export const createItem = async (data: WmsItemSaveReqVO) => {
   return await request.post<number>({ url: '/wms/item/create', data })
 }
 
-/** 修改商品 */
+/** 更新商品 */
 export const updateItem = async (data: WmsItemSaveReqVO) => {
   return await request.put<boolean>({ url: '/wms/item/update', data })
 }
@@ -92,7 +92,7 @@ export const deleteItem = async (id: number) => {
   return await request.delete<boolean>({ url: '/wms/item/delete?id=' + id })
 }
 
-/** 导出商品 */
+/** 导出商品 Excel */
 export const exportItem = async (params: WmsItemPageReqVO) => {
   return await request.download({ url: '/wms/item/export-excel', params })
 }

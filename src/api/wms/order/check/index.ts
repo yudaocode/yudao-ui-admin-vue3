@@ -45,7 +45,7 @@ export interface WmsCheckOrderRespVO {
   id: number // 编号
   no: string // 盘库单号
   orderTime: string // 单据日期
-  status: number // 盘库状态
+  status: number // 盘库状态，参见 WmsOrderStatusEnum 枚举
   remark?: string // 备注
   warehouseId: number // 仓库编号
   warehouseName?: string // 仓库名称
@@ -66,16 +66,9 @@ export const getCheckOrderPage = async (params: WmsCheckOrderPageReqVO) => {
   return await request.get<PageResult<WmsCheckOrderRespVO[]>>({ url: '/wms/check-order/page', params })
 }
 
-/** 查询盘库单详情 */
+/** 查询盘库单 */
 export const getCheckOrder = async (id: number) => {
   return await request.get<WmsCheckOrderRespVO>({ url: '/wms/check-order/get?id=' + id })
-}
-
-/** 查询盘库单明细 */
-export const getCheckOrderDetailListByOrderId = async (orderId: number) => {
-  return await request.get<WmsCheckOrderDetailRespVO[]>({
-    url: '/wms/check-order-detail/list-by-order-id?orderId=' + orderId
-  })
 }
 
 /** 新增盘库单 */
@@ -83,12 +76,12 @@ export const createCheckOrder = async (data: WmsCheckOrderSaveReqVO) => {
   return await request.post<number>({ url: '/wms/check-order/create', data })
 }
 
-/** 修改盘库单 */
+/** 更新盘库单 */
 export const updateCheckOrder = async (data: WmsCheckOrderSaveReqVO) => {
   return await request.put<boolean>({ url: '/wms/check-order/update', data })
 }
 
-/** 完成盘库 */
+/** 完成盘库单 */
 export const completeCheckOrder = async (id: number) => {
   return await request.put<boolean>({ url: '/wms/check-order/complete?id=' + id })
 }
@@ -103,7 +96,7 @@ export const deleteCheckOrder = async (id: number) => {
   return await request.delete<boolean>({ url: '/wms/check-order/delete?id=' + id })
 }
 
-/** 导出盘库单 */
+/** 导出盘库单 Excel */
 export const exportCheckOrder = async (params: WmsCheckOrderPageReqVO) => {
   return await request.download({ url: '/wms/check-order/export-excel', params })
 }

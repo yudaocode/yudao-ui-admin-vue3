@@ -43,7 +43,7 @@ export interface WmsMovementOrderRespVO {
   id: number // 编号
   no: string // 移库单号
   orderTime: string // 单据日期
-  status: number // 移库状态
+  status: number // 移库状态，参见 WmsOrderStatusEnum 枚举
   remark?: string // 备注
   sourceWarehouseId: number // 来源仓库编号
   sourceWarehouseName?: string // 来源仓库名称
@@ -65,16 +65,9 @@ export const getMovementOrderPage = async (params: WmsMovementOrderPageReqVO) =>
   return await request.get<PageResult<WmsMovementOrderRespVO[]>>({ url: '/wms/movement-order/page', params })
 }
 
-/** 查询移库单详情 */
+/** 查询移库单 */
 export const getMovementOrder = async (id: number) => {
   return await request.get<WmsMovementOrderRespVO>({ url: '/wms/movement-order/get?id=' + id })
-}
-
-/** 查询移库单明细 */
-export const getMovementOrderDetailListByOrderId = async (orderId: number) => {
-  return await request.get<WmsMovementOrderDetailRespVO[]>({
-    url: '/wms/movement-order-detail/list-by-order-id?orderId=' + orderId
-  })
 }
 
 /** 新增移库单 */
@@ -82,12 +75,12 @@ export const createMovementOrder = async (data: WmsMovementOrderSaveReqVO) => {
   return await request.post<number>({ url: '/wms/movement-order/create', data })
 }
 
-/** 修改移库单 */
+/** 更新移库单 */
 export const updateMovementOrder = async (data: WmsMovementOrderSaveReqVO) => {
   return await request.put<boolean>({ url: '/wms/movement-order/update', data })
 }
 
-/** 完成移库 */
+/** 完成移库单 */
 export const completeMovementOrder = async (id: number) => {
   return await request.put<boolean>({ url: '/wms/movement-order/complete?id=' + id })
 }
@@ -102,7 +95,7 @@ export const deleteMovementOrder = async (id: number) => {
   return await request.delete<boolean>({ url: '/wms/movement-order/delete?id=' + id })
 }
 
-/** 导出移库单 */
+/** 导出移库单 Excel */
 export const exportMovementOrder = async (params: WmsMovementOrderPageReqVO) => {
   return await request.download({ url: '/wms/movement-order/export-excel', params })
 }

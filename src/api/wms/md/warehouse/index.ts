@@ -35,7 +35,7 @@ export const getSimpleWarehouseList = async () => {
   return await request.get<WmsWarehouseRespVO[]>({ url: '/wms/warehouse/simple-list' })
 }
 
-/** 查询仓库详情 */
+/** 查询仓库 */
 export const getWarehouse = async (id: number) => {
   return await request.get<WmsWarehouseRespVO>({ url: '/wms/warehouse/get?id=' + id })
 }
@@ -45,7 +45,7 @@ export const createWarehouse = async (data: WmsWarehouseSaveReqVO) => {
   return await request.post<number>({ url: '/wms/warehouse/create', data })
 }
 
-/** 修改仓库 */
+/** 更新仓库 */
 export const updateWarehouse = async (data: WmsWarehouseSaveReqVO) => {
   return await request.put<boolean>({ url: '/wms/warehouse/update', data })
 }
@@ -55,7 +55,7 @@ export const deleteWarehouse = async (id: number) => {
   return await request.delete<boolean>({ url: '/wms/warehouse/delete?id=' + id })
 }
 
-/** 导出仓库 */
+/** 导出仓库 Excel */
 export const exportWarehouse = async (params: WmsWarehousePageReqVO) => {
   return await request.download({ url: '/wms/warehouse/export-excel', params })
 }

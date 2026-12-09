@@ -1,4 +1,481 @@
-<!-- WMS 盘库单表单 -->
+<!-- 盘库单新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { WmsInventoryRespVO } from '@/api/wms/inventory'
+import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
+import type { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
+import type { WmsCheckOrderRespVO, WmsCheckOrderSaveReqVO } from '@/api/wms/order/check'
+import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
+
+import { h } from 'vue'
+
+import { getInventoryList } from '@/api/wms/inventory'
+import {
+  cancelCheckOrder,
+  completeCheckOrder,
+  createCheckOrder,
+  getCheckOrder,
+  updateCheckOrder
+} from '@/api/wms/order/check'
+import { ItemSkuSelect } from '@/views/wms/md/item/sku/components'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
+import {
+  dividePrice,
+  formatPrice,
+  formatQuantity,
+  formatSumPrice,
+  formatSumQuantity,
+  getLossClass,
+  multiplyPrice,
+  PRICE_PRECISION,
+  QUANTITY_PRECISION,
+  roundPrice,
+  sumPrice,
+  sumQuantity
+} from '@/views/wms/utils/format'
+import { generateOrderNo } from '@/views/wms/utils/order'
+
+type CheckOrderFormDetail = WmsCheckOrderDetailRespVO & {
+  actualPrice?: number
+  availableQuantity?: number
+}
+type CheckOrderFormData = Omit<Partial<WmsCheckOrderRespVO>, 'details'> & {
+  details?: CheckOrderFormDetail[]
+}
+type CheckInventoryRow = WmsInventoryRespVO & { price?: number; availableQuantity?: number }
+
+defineOptions({ name: 'WmsCheckOrderForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}盘库单`)
+const formLoading = ref(false)
+/** 表单原始数据快照，完成盘库前用来判断是否需要先保存 */
+const originalFormData = ref('')
+/** 新增盘库单前先选择仓库的弹窗 */
+const warehouseDialogVisible = ref(false)
+const formData = ref<CheckOrderFormData>({
+  id: undefined,
+  no: undefined,
+  orderTime: undefined,
+  status: OrderStatusEnum.PREPARE,
+  warehouseId: undefined,
+  remark: undefined,
+  details: []
+})
+const formRules = reactive<FormRules>({
+  no: [{ required: true, message: '盘库单号不能为空', trigger: 'blur' }],
+  orderTime: [{ required: true, message: '单据日期不能为空', trigger: 'change' }],
+  warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const skuSelectRef = ref<InstanceType<typeof ItemSkuSelect>>()
+const warehouseFormRef = ref<FormInstance>()
+const warehouseFormData = reactive({
+  warehouseId: undefined as number | undefined,
+  warehouseName: undefined as string | undefined
+})
+const warehouseFormRules = reactive<FormRules>({
+  warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'change' }]
+})
+
+/** 计算明细盈亏数量 */
+function getDifferenceQuantity(detail: CheckOrderFormDetail) {
+  return Number(detail.checkQuantity || 0) - Number(detail.quantity || 0)
+}
+
+/** 计算明细账面金额 */
+function getBookPrice(detail: CheckOrderFormDetail) {
+  return multiplyPrice(detail.quantity, detail.price)
+}
+
+/** 计算明细实际金额 */
+function getActualPrice(detail: CheckOrderFormDetail) {
+  return detail.actualPrice ?? multiplyPrice(detail.checkQuantity, detail.price)
+}
+
+/** 计算明细盈亏金额 */
+function getDifferencePrice(detail: CheckOrderFormDetail) {
+  if (detail.price === undefined || detail.price === null) {
+    return undefined
+  }
+  return roundPrice(getDifferenceQuantity(detail) * Number(detail.price))
+}
+
+/** 按盈亏着色渲染合计 */
+function renderLossText(
+  value: number | string | null | undefined,
+  formatter: (value?: number | string | null) => string
+) {
+  return h('span', { class: getLossClass(value) }, formatter(value))
+}
+
+const totalQuantity = computed(() =>
+  sumQuantity(formData.value.details || [], (detail) => getDifferenceQuantity(detail))
+)
+const totalPrice = computed(() =>
+  sumPrice(formData.value.details || [], (detail) => getBookPrice(detail))
+)
+const actualPrice = computed(() =>
+  sumPrice(formData.value.details || [], (detail) => getActualPrice(detail))
+)
+const differencePrice = computed(() => roundPrice(actualPrice.value - totalPrice.value) || 0)
+const isPrepareOrder = computed(
+  () =>
+    !formData.value.id ||
+    (formData.value.status !== undefined && OrderUpdateStatusList.includes(formData.value.status))
+)
+const isSavedPrepareOrder = computed(
+  () =>
+    !!formData.value.id &&
+    formData.value.status !== undefined &&
+    OrderUpdateStatusList.includes(formData.value.status)
+)
+
+/** 打开表单：新增时先选择仓库，编辑时加载盘库单 */
+async function open(id?: number) {
+  formType.value = id ? 'update' : 'create'
+  if (!id) {
+    dialogVisible.value = false
+    resetForm()
+    warehouseDialogVisible.value = true
+    warehouseFormData.warehouseId = undefined
+    warehouseFormData.warehouseName = undefined
+    await nextTick()
+    warehouseFormRef.value?.clearValidate()
+    return
+  }
+  dialogVisible.value = true
+  resetForm()
+  formLoading.value = true
+  try {
+    const order = await getCheckOrder(id)
+    formData.value = { ...order, details: normalizeDetails(order.details || []) }
+  } finally {
+    formLoading.value = false
+  }
+  originalFormData.value = JSON.stringify(buildSubmitData())
+}
+
+/** 选择仓库后开始盘库 */
+async function handleStartCheck() {
+  await warehouseFormRef.value!.validate()
+  warehouseDialogVisible.value = false
+  dialogVisible.value = true
+  resetForm()
+  formData.value.warehouseId = warehouseFormData.warehouseId
+  formData.value.warehouseName = warehouseFormData.warehouseName
+  await nextTick()
+  originalFormData.value = JSON.stringify(buildSubmitData())
+}
+
+/** 记录选中的盘库仓库 */
+function handleWarehouseSelect(warehouse: WmsWarehouseRespVO | undefined) {
+  warehouseFormData.warehouseName = warehouse?.name
+}
+
+/** 构建盘库明细 */
+function buildDetail(inventory: CheckInventoryRow): CheckOrderFormDetail {
+  return {
+    id: undefined,
+    itemId: inventory.itemId,
+    itemCode: inventory.itemCode,
+    itemName: inventory.itemName,
+    unit: inventory.unit,
+    skuId: inventory.skuId,
+    skuCode: inventory.skuCode,
+    skuName: inventory.skuName,
+    inventoryId: inventory.id,
+    warehouseId: inventory.warehouseId,
+    warehouseName: inventory.warehouseName,
+    quantity: inventory.availableQuantity,
+    checkQuantity: inventory.availableQuantity,
+    availableQuantity: inventory.availableQuantity,
+    price: inventory.price,
+    actualPrice: multiplyPrice(inventory.availableQuantity, inventory.price)
+  } as unknown as CheckOrderFormDetail
+}
+
+/** 补全明细的金额 */
+function normalizeDetails(details: WmsCheckOrderDetailRespVO[]) {
+  return details.map((detail) => ({
+    ...detail,
+    actualPrice: multiplyPrice(detail.checkQuantity, detail.price)
+  }))
+}
+
+/** 导入当前仓库的全部库存余额 */
+async function handleImportAllInventory() {
+  if (!formData.value.warehouseId) {
+    message.warning('请先选择仓库')
+    return
+  }
+  if (formData.value.details?.length) {
+    await message.confirm('导入仓库库存会覆盖当前盘库明细，是否继续？')
+  }
+  formLoading.value = true
+  try {
+    const inventories = await loadWarehouseInventoryList()
+    formData.value.details = inventories.map((inventory) =>
+      buildDetail({ ...inventory, availableQuantity: inventory.quantity })
+    )
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 打开盘点商品添加弹窗 */
+function handleAddSkuInventory() {
+  if (!formData.value.warehouseId) {
+    message.warning('请先选择仓库')
+    return
+  }
+  skuSelectRef.value?.open(getSelectedSkuIds(), { multiple: false })
+}
+
+/** 选择商品 SKU */
+async function handleSelectSku(skus: WmsItemSkuRespVO[]) {
+  if (!skus.length) {
+    return
+  }
+  formLoading.value = true
+  try {
+    const warehouseInventoryMap = await getWarehouseInventoryMap()
+    formData.value.details = formData.value.details || []
+    const selectedSkuIds = new Set(getSelectedSkuIds())
+    skus.forEach((sku) => {
+      if (!sku.id || selectedSkuIds.has(sku.id)) {
+        return
+      }
+      const inventory = warehouseInventoryMap.get(sku.id)
+      formData.value.details!.push(
+        inventory
+          ? buildDetail({ ...inventory, availableQuantity: inventory.quantity })
+          : buildZeroInventoryDetail(sku)
+      )
+      selectedSkuIds.add(sku.id)
+    })
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 获得已选 SKU 编号 */
+function getSelectedSkuIds() {
+  return (formData.value.details || [])
+    .map((detail) => detail.skuId)
+    .filter((id): id is number => !!id)
+}
+
+/** 查询当前仓库全部库存余额 */
+async function loadWarehouseInventoryList(): Promise<WmsInventoryRespVO[]> {
+  return await getInventoryList({ warehouseId: formData.value.warehouseId! })
+}
+
+/** 获得当前仓库 SKU 对应库存余额 */
+async function getWarehouseInventoryMap(): Promise<Map<number, WmsInventoryRespVO>> {
+  const inventories = await loadWarehouseInventoryList()
+  return new Map(
+    inventories
+      .filter((inventory) => !!inventory.skuId)
+      .map((inventory) => [inventory.skuId!, inventory] as const)
+  )
+}
+
+/** 构建零库存盘库明细 */
+function buildZeroInventoryDetail(sku: WmsItemSkuRespVO): CheckOrderFormDetail {
+  return {
+    id: undefined,
+    itemId: sku.itemId,
+    itemCode: sku.itemCode,
+    itemName: sku.itemName,
+    unit: sku.unit,
+    skuId: sku.id,
+    skuCode: sku.code,
+    skuName: sku.name,
+    inventoryId: undefined,
+    warehouseId: formData.value.warehouseId,
+    warehouseName: formData.value.warehouseName,
+    quantity: 0,
+    checkQuantity: 0,
+    availableQuantity: 0,
+    price: sku.costPrice,
+    actualPrice: 0
+  } as unknown as CheckOrderFormDetail
+}
+
+/** 移除盘库单明细 */
+function handleRemoveDetail(index: number) {
+  formData.value.details?.splice(index, 1)
+}
+
+/** 明细实盘数量变化 */
+function handleDetailCheckQuantityChange(detail: CheckOrderFormDetail) {
+  if (detail.price !== undefined && detail.price !== null) {
+    detail.actualPrice = multiplyPrice(detail.checkQuantity, detail.price)
+    return
+  }
+  detail.price = dividePrice(detail.actualPrice, detail.checkQuantity)
+}
+
+/** 明细单价变化 */
+function handleDetailPriceChange(detail: CheckOrderFormDetail) {
+  detail.actualPrice = multiplyPrice(detail.checkQuantity, detail.price)
+}
+
+/** 明细实际金额变化 */
+function handleDetailActualPriceChange(detail: CheckOrderFormDetail) {
+  detail.price = dividePrice(detail.actualPrice, detail.checkQuantity)
+}
+
+/** 计算表格的合计行数据 */
+function getDetailSummaries({ columns, data }: { columns: any[]; data: CheckOrderFormDetail[] }) {
+  return columns.map((column, index) => {
+    if (index === 0) {
+      return '合计'
+    }
+    if (column.property === 'quantity') {
+      return formatSumQuantity(data, (detail) => detail.quantity)
+    }
+    if (column.property === 'checkQuantity') {
+      return formatSumQuantity(data, (detail) => detail.checkQuantity)
+    }
+    if (column.property === 'actualPrice') {
+      return formatSumPrice(data, (detail) => getActualPrice(detail))
+    }
+    if (column.property === 'differenceQuantity') {
+      return renderLossText(totalQuantity.value, formatQuantity)
+    }
+    if (column.property === 'differencePrice') {
+      return renderLossText(differencePrice.value, formatPrice)
+    }
+    return ''
+  })
+}
+
+/** 校验明细 */
+function validateDetails(required: boolean) {
+  if (!formData.value.details?.length) {
+    if (required) {
+      message.error('至少包含一条盘库明细')
+      return false
+    }
+    return true
+  }
+  for (let i = 0; i < formData.value.details.length; i++) {
+    const detail = formData.value.details[i]
+    if (detail.checkQuantity === undefined || detail.checkQuantity < 0) {
+      message.error(`第 ${i + 1} 行明细实盘数量不能小于 0`)
+      return false
+    }
+  }
+  return true
+}
+
+/** 构建提交数据 */
+function buildSubmitData() {
+  const {
+    totalQuantity: _totalQuantity,
+    totalPrice: _totalPrice,
+    actualPrice: _actualPrice,
+    details,
+    ...order
+  } = formData.value
+  return {
+    ...order,
+    details: (details || []).map(
+      ({ actualPrice: _rowActualPrice, availableQuantity: _availableQuantity, ...detail }) => detail
+    )
+  } as WmsCheckOrderSaveReqVO
+}
+
+/** 提交表单 */
+async function submitForm() {
+  await formRef.value!.validate()
+  if (!validateDetails(false)) {
+    return
+  }
+  formLoading.value = true
+  try {
+    const data = buildSubmitData()
+    if (formType.value === 'update') {
+      await updateCheckOrder(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createCheckOrder(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 完成盘库：表单修改过则先保存，再完成 */
+async function handleComplete() {
+  await formRef.value!.validate()
+  if (!validateDetails(true)) {
+    return
+  }
+  try {
+    await message.confirm('确认完成盘库？完成后将更新库存。')
+    formLoading.value = true
+    const data = buildSubmitData()
+    if (JSON.stringify(data) !== originalFormData.value) {
+      await updateCheckOrder(data)
+    }
+    await completeCheckOrder(formData.value.id!)
+    message.success('盘库成功')
+    dialogVisible.value = false
+    emit('success')
+  } catch {
+    // 用户点击确认框取消按钮、或网络异常时跳过
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 作废盘库单 */
+async function handleCancel() {
+  try {
+    await message.confirm('确认作废该盘库单？作废后不可恢复。')
+    formLoading.value = true
+    await cancelCheckOrder(formData.value.id!)
+    message.success('作废成功')
+    dialogVisible.value = false
+    emit('success')
+  } catch {
+    // 用户点击确认框取消按钮、或网络异常时跳过
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    no: generateOrderNo('PK'),
+    orderTime: undefined,
+    status: OrderStatusEnum.PREPARE,
+    warehouseId: undefined,
+    remark: undefined,
+    details: []
+  }
+  originalFormData.value = ''
+  nextTick(() => formRef.value?.clearValidate())
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="warehouseDialogVisible" title="选择盘库仓库" width="420px">
     <el-form
@@ -17,7 +494,7 @@
     </template>
   </Dialog>
 
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1280px">
+  <Dialog v-model="dialogVisible" :title="title" width="1280px">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -171,7 +648,7 @@
         </el-table-column>
         <el-table-column align="center" label="操作" width="80">
           <template #default="{ $index }">
-            <el-button link type="danger" @click="handleDeleteDetail($index)">删除</el-button>
+            <el-button link type="danger" @click="handleRemoveDetail($index)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -214,457 +691,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { FormRules } from 'element-plus'
-import { h } from 'vue'
-import * as CheckOrderApi from '@/api/wms/order/check'
-import { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
-import * as InventoryApi from '@/api/wms/inventory'
-import { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
-import { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
-import { ItemSkuSelect } from '@/views/wms/md/item/sku/components'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
-import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
-import {
-  dividePrice,
-  getLossClass,
-  formatPrice,
-  formatQuantity,
-  formatSumPrice,
-  formatSumQuantity,
-  multiplyPrice,
-  PRICE_PRECISION,
-  QUANTITY_PRECISION,
-  roundPrice,
-  sumPrice,
-  sumQuantity
-} from '@/views/wms/utils/format'
-import { generateOrderNo } from '@/views/wms/utils/order'
-
-/** WMS 盘库单表单 */
-defineOptions({ name: 'WmsCheckOrderForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('')
-const originalFormData = ref('')
-const warehouseDialogVisible = ref(false)
-
-type CheckOrderFormDetail = WmsCheckOrderDetailRespVO & { actualPrice?: number; availableQuantity?: number }
-type CheckOrderFormData = Omit<Partial<CheckOrderApi.WmsCheckOrderRespVO>, 'details'> & {
-  details?: CheckOrderFormDetail[]
-}
-type CheckInventoryRow = InventoryApi.WmsInventoryRespVO & { price?: number; availableQuantity?: number }
-
-const formData = ref<CheckOrderFormData>({
-  id: undefined,
-  no: undefined,
-  orderTime: undefined,
-  status: OrderStatusEnum.PREPARE,
-  warehouseId: undefined,
-  remark: undefined,
-  details: []
-})
-const formRules = reactive<FormRules>({
-  no: [{ required: true, message: '盘库单号不能为空', trigger: 'blur' }],
-  orderTime: [{ required: true, message: '单据日期不能为空', trigger: 'change' }],
-  warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'change' }]
-})
-const formRef = ref()
-const skuSelectRef = ref()
-const warehouseFormRef = ref()
-const warehouseFormData = reactive({
-  warehouseId: undefined as number | undefined,
-  warehouseName: undefined as string | undefined
-})
-const warehouseFormRules = reactive<FormRules>({
-  warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'change' }]
-})
-
-function getDifferenceQuantity(detail: CheckOrderFormDetail) {
-  return Number(detail.checkQuantity || 0) - Number(detail.quantity || 0)
-}
-
-function getBookPrice(detail: CheckOrderFormDetail) {
-  return multiplyPrice(detail.quantity, detail.price)
-}
-
-function getActualPrice(detail: CheckOrderFormDetail) {
-  return detail.actualPrice ?? multiplyPrice(detail.checkQuantity, detail.price)
-}
-
-function getDifferencePrice(detail: CheckOrderFormDetail) {
-  if (detail.price === undefined || detail.price === null) {
-    return undefined
-  }
-  return roundPrice(getDifferenceQuantity(detail) * Number(detail.price))
-}
-
-function renderLossText(
-  value: number | string | null | undefined,
-  formatter: (value?: number | string | null) => string
-) {
-  return h('span', { class: getLossClass(value) }, formatter(value))
-}
-const totalQuantity = computed(() =>
-  sumQuantity(formData.value.details || [], (detail) => getDifferenceQuantity(detail))
-)
-const totalPrice = computed(() =>
-  sumPrice(formData.value.details || [], (detail) => getBookPrice(detail))
-)
-const actualPrice = computed(() =>
-  sumPrice(formData.value.details || [], (detail) => getActualPrice(detail))
-)
-const differencePrice = computed(() => roundPrice(actualPrice.value - totalPrice.value) || 0)
-const isPrepareOrder = computed(
-  () =>
-    !formData.value.id ||
-    (formData.value.status !== undefined && OrderUpdateStatusList.includes(formData.value.status))
-)
-const isSavedPrepareOrder = computed(
-  () =>
-    !!formData.value.id &&
-    formData.value.status !== undefined &&
-    OrderUpdateStatusList.includes(formData.value.status)
-)
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  formType.value = type
-  if (type === 'create') {
-    dialogVisible.value = false
-    resetForm()
-    warehouseDialogVisible.value = true
-    warehouseFormData.warehouseId = undefined
-    warehouseFormData.warehouseName = undefined
-    await nextTick()
-    warehouseFormRef.value?.clearValidate()
-    return
-  }
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  resetForm()
-  if (id) {
-    formLoading.value = true
-    try {
-      const order = await CheckOrderApi.getCheckOrder(id)
-      formData.value = { ...order, details: normalizeDetails(order.details || []) }
-    } finally {
-      formLoading.value = false
-    }
-  }
-  originalFormData.value = JSON.stringify(buildSubmitData())
-}
-defineExpose({ open })
-
-/** 选择仓库后开始盘库 */
-const handleStartCheck = async () => {
-  await warehouseFormRef.value.validate()
-  warehouseDialogVisible.value = false
-  dialogVisible.value = true
-  dialogTitle.value = t('action.create')
-  resetForm()
-  formData.value.warehouseId = warehouseFormData.warehouseId
-  formData.value.warehouseName = warehouseFormData.warehouseName
-  await nextTick()
-  originalFormData.value = JSON.stringify(buildSubmitData())
-}
-
-/** 记录选中的盘库仓库 */
-const handleWarehouseSelect = (warehouse: WmsWarehouseRespVO | undefined) => {
-  warehouseFormData.warehouseName = warehouse?.name
-}
-
-/** 构建盘库明细 */
-function buildDetail(inventory: CheckInventoryRow): CheckOrderFormDetail {
-  return {
-    id: undefined,
-    itemId: inventory.itemId,
-    itemCode: inventory.itemCode,
-    itemName: inventory.itemName,
-    unit: inventory.unit,
-    skuId: inventory.skuId,
-    skuCode: inventory.skuCode,
-    skuName: inventory.skuName,
-    inventoryId: inventory.id,
-    warehouseId: inventory.warehouseId,
-    warehouseName: inventory.warehouseName,
-    quantity: inventory.availableQuantity,
-    checkQuantity: inventory.availableQuantity,
-    availableQuantity: inventory.availableQuantity,
-    price: inventory.price,
-    actualPrice: multiplyPrice(inventory.availableQuantity, inventory.price)
-  } as unknown as CheckOrderFormDetail
-}
-
-function normalizeDetails(details: WmsCheckOrderDetailRespVO[]) {
-  return details.map((detail) => ({
-    ...detail,
-    actualPrice: multiplyPrice(detail.checkQuantity, detail.price)
-  }))
-}
-
-/** 导入当前仓库的全部库存余额 */
-const handleImportAllInventory = async () => {
-  if (!formData.value.warehouseId) {
-    message.warning('请先选择仓库')
-    return
-  }
-  if (formData.value.details?.length) {
-    await message.confirm('导入仓库库存会覆盖当前盘库明细，是否继续？')
-  }
-  formLoading.value = true
-  try {
-    const inventories = await loadWarehouseInventoryList()
-    formData.value.details = inventories.map((inventory) =>
-      buildDetail({ ...inventory, availableQuantity: inventory.quantity })
-    )
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 打开盘点商品添加弹窗 */
-const handleAddSkuInventory = () => {
-  if (!formData.value.warehouseId) {
-    message.warning('请先选择仓库')
-    return
-  }
-  skuSelectRef.value?.open(getSelectedSkuIds(), { multiple: false })
-}
-
-/** 选择商品 SKU */
-const handleSelectSku = async (skus: WmsItemSkuRespVO[]) => {
-  if (!skus.length) {
-    return
-  }
-  formLoading.value = true
-  try {
-    const warehouseInventoryMap = await getWarehouseInventoryMap()
-    formData.value.details = formData.value.details || []
-    const selectedSkuIds = new Set(getSelectedSkuIds())
-    skus.forEach((sku) => {
-      if (!sku.id || selectedSkuIds.has(sku.id)) {
-        return
-      }
-      const inventory = warehouseInventoryMap.get(sku.id)
-      formData.value.details!.push(
-        inventory
-          ? buildDetail({ ...inventory, availableQuantity: inventory.quantity })
-          : buildZeroInventoryDetail(sku)
-      )
-      selectedSkuIds.add(sku.id)
-    })
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 获得已选 SKU 编号 */
-const getSelectedSkuIds = () => {
-  return (formData.value.details || [])
-    .map((detail) => detail.skuId)
-    .filter((id): id is number => !!id)
-}
-
-/** 查询当前仓库全部库存余额 */
-const loadWarehouseInventoryList = async (): Promise<InventoryApi.WmsInventoryRespVO[]> => {
-  return await InventoryApi.getInventoryList({ warehouseId: formData.value.warehouseId! })
-}
-
-/** 获得当前仓库 SKU 对应库存余额 */
-const getWarehouseInventoryMap = async (): Promise<Map<number, InventoryApi.WmsInventoryRespVO>> => {
-  const inventories = await loadWarehouseInventoryList()
-  return new Map(
-    inventories
-      .filter((inventory) => !!inventory.skuId)
-      .map((inventory) => [inventory.skuId!, inventory] as const)
-  )
-}
-
-/** 构建零库存盘库明细 */
-function buildZeroInventoryDetail(sku: WmsItemSkuRespVO): CheckOrderFormDetail {
-  return {
-    id: undefined,
-    itemId: sku.itemId,
-    itemCode: sku.itemCode,
-    itemName: sku.itemName,
-    unit: sku.unit,
-    skuId: sku.id,
-    skuCode: sku.code,
-    skuName: sku.name,
-    inventoryId: undefined,
-    warehouseId: formData.value.warehouseId,
-    warehouseName: formData.value.warehouseName,
-    quantity: 0,
-    checkQuantity: 0,
-    availableQuantity: 0,
-    price: sku.costPrice,
-    actualPrice: 0
-  } as unknown as CheckOrderFormDetail
-}
-
-const handleDeleteDetail = (index: number) => {
-  formData.value.details?.splice(index, 1)
-}
-
-const handleDetailCheckQuantityChange = (detail: CheckOrderFormDetail) => {
-  if (detail.price !== undefined && detail.price !== null) {
-    detail.actualPrice = multiplyPrice(detail.checkQuantity, detail.price)
-    return
-  }
-  detail.price = dividePrice(detail.actualPrice, detail.checkQuantity)
-}
-
-const handleDetailPriceChange = (detail: CheckOrderFormDetail) => {
-  detail.actualPrice = multiplyPrice(detail.checkQuantity, detail.price)
-}
-
-const handleDetailActualPriceChange = (detail: CheckOrderFormDetail) => {
-  detail.price = dividePrice(detail.actualPrice, detail.checkQuantity)
-}
-
-/** 计算表格的合计行数据 */
-function getDetailSummaries({ columns, data }: { columns: any[]; data: CheckOrderFormDetail[] }) {
-  return columns.map((column, index) => {
-    if (index === 0) {
-      return '合计'
-    }
-    if (column.property === 'quantity') {
-      return formatSumQuantity(data, (detail) => detail.quantity)
-    }
-    if (column.property === 'checkQuantity') {
-      return formatSumQuantity(data, (detail) => detail.checkQuantity)
-    }
-    if (column.property === 'actualPrice') {
-      return formatSumPrice(data, (detail) => getActualPrice(detail))
-    }
-    if (column.property === 'differenceQuantity') {
-      return renderLossText(totalQuantity.value, formatQuantity)
-    }
-    if (column.property === 'differencePrice') {
-      return renderLossText(differencePrice.value, formatPrice)
-    }
-    return ''
-  })
-}
-
-/** 校验明细 */
-const validateDetails = (required: boolean) => {
-  if (!formData.value.details?.length) {
-    if (required) {
-      message.error('至少包含一条盘库明细')
-      return false
-    }
-    return true
-  }
-  for (let i = 0; i < formData.value.details.length; i++) {
-    const detail = formData.value.details[i]
-    if (detail.checkQuantity === undefined || detail.checkQuantity < 0) {
-      message.error(`第 ${i + 1} 行明细实盘数量不能小于 0`)
-      return false
-    }
-  }
-  return true
-}
-
-/** 构建提交数据 */
-const buildSubmitData = () => {
-  const {
-    totalQuantity: _totalQuantity,
-    totalPrice: _totalPrice,
-    actualPrice: _actualPrice,
-    details,
-    ...order
-  } = formData.value
-  return {
-    ...order,
-    details: (details || []).map(
-      ({ actualPrice: _rowActualPrice, availableQuantity: _availableQuantity, ...detail }) => detail
-    )
-  } as CheckOrderApi.WmsCheckOrderSaveReqVO
-}
-
-const emit = defineEmits(['success'])
-const submitForm = async () => {
-  await formRef.value.validate()
-  if (!validateDetails(false)) {
-    return
-  }
-  formLoading.value = true
-  try {
-    const data = buildSubmitData()
-    if (formType.value === 'create') {
-      await CheckOrderApi.createCheckOrder(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await CheckOrderApi.updateCheckOrder(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 完成盘库：表单修改过则先保存，再完成 */
-const handleComplete = async () => {
-  await formRef.value.validate()
-  if (!validateDetails(true)) {
-    return
-  }
-  try {
-    await message.confirm('确认完成盘库？完成后将更新库存。')
-    formLoading.value = true
-    const data = buildSubmitData()
-    if (JSON.stringify(data) !== originalFormData.value) {
-      await CheckOrderApi.updateCheckOrder(data)
-    }
-    await CheckOrderApi.completeCheckOrder(formData.value.id!)
-    message.success('盘库成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-    // 用户点击确认框取消按钮、或网络异常时跳过
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 作废盘库单 */
-const handleCancel = async () => {
-  try {
-    await message.confirm('确认作废该盘库单？作废后不可恢复。')
-    formLoading.value = true
-    await CheckOrderApi.cancelCheckOrder(formData.value.id!)
-    message.success('作废成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-    // 用户点击确认框取消按钮、或网络异常时跳过
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    no: generateOrderNo('PK'),
-    orderTime: undefined,
-    status: OrderStatusEnum.PREPARE,
-    warehouseId: undefined,
-    remark: undefined,
-    details: []
-  }
-  originalFormData.value = ''
-  nextTick(() => formRef.value?.clearValidate())
-}
-</script>

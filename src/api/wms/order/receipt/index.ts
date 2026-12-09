@@ -46,9 +46,9 @@ export interface WmsReceiptOrderSaveReqVO {
 export interface WmsReceiptOrderRespVO {
   id: number // 编号
   no: string // 入库单号
-  type: number // 入库类型
+  type: number // 入库类型，参见 WmsReceiptOrderTypeEnum 枚举
   orderTime: string // 单据日期
-  status: number // 入库状态
+  status: number // 入库状态，参见 WmsOrderStatusEnum 枚举
   bizOrderNo?: string // 业务单号
   merchantId?: number // 供应商编号
   merchantName?: string // 供应商名称
@@ -71,16 +71,9 @@ export const getReceiptOrderPage = async (params: WmsReceiptOrderPageReqVO) => {
   return await request.get<PageResult<WmsReceiptOrderRespVO[]>>({ url: '/wms/receipt-order/page', params })
 }
 
-/** 查询入库单详情 */
+/** 查询入库单 */
 export const getReceiptOrder = async (id: number) => {
   return await request.get<WmsReceiptOrderRespVO>({ url: '/wms/receipt-order/get?id=' + id })
-}
-
-/** 查询入库单明细 */
-export const getReceiptOrderDetailListByOrderId = async (orderId: number) => {
-  return await request.get<WmsReceiptOrderDetailRespVO[]>({
-    url: '/wms/receipt-order-detail/list-by-order-id?orderId=' + orderId
-  })
 }
 
 /** 新增入库单 */
@@ -88,12 +81,12 @@ export const createReceiptOrder = async (data: WmsReceiptOrderSaveReqVO) => {
   return await request.post<number>({ url: '/wms/receipt-order/create', data })
 }
 
-/** 修改入库单 */
+/** 更新入库单 */
 export const updateReceiptOrder = async (data: WmsReceiptOrderSaveReqVO) => {
   return await request.put<boolean>({ url: '/wms/receipt-order/update', data })
 }
 
-/** 完成入库 */
+/** 完成入库单 */
 export const completeReceiptOrder = async (id: number) => {
   return await request.put<boolean>({ url: '/wms/receipt-order/complete?id=' + id })
 }
@@ -108,7 +101,7 @@ export const deleteReceiptOrder = async (id: number) => {
   return await request.delete<boolean>({ url: '/wms/receipt-order/delete?id=' + id })
 }
 
-/** 导出入库单 */
+/** 导出入库单 Excel */
 export const exportReceiptOrder = async (params: WmsReceiptOrderPageReqVO) => {
   return await request.download({ url: '/wms/receipt-order/export-excel', params })
 }

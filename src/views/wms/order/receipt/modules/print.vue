@@ -1,4 +1,80 @@
-<!-- WMS 入库单打印 -->
+<!-- 入库单打印 -->
+<script lang="ts" setup>
+import type { WmsReceiptOrderRespVO } from '@/api/wms/order/receipt'
+import type { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
+
+import { getReceiptOrder } from '@/api/wms/order/receipt'
+import { Barcode, BarcodeFormatEnum } from '@/components/Barcode'
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { formatNullableDate } from '@/utils/formatTime'
+import {
+  formatPrice,
+  formatQuantity,
+  formatSumPrice,
+  formatSumQuantity,
+  multiplyPrice
+} from '@/views/wms/utils/format'
+
+defineOptions({ name: 'WmsReceiptOrderPrint' })
+
+const printData = ref<Partial<WmsReceiptOrderRespVO>>({})
+const printButtonRef = ref<HTMLButtonElement>()
+const tableColumnCount = 5
+/** 是否正在准备打印，避免连点触发竞态 */
+const printing = ref(false)
+const printObj = ref({
+  id: 'wmsReceiptOrderPrint',
+  popTitle: '&nbsp',
+  extraCss: '/print.css',
+  extraHead: '',
+  zIndex: 20003
+})
+
+interface PrintRow extends WmsReceiptOrderDetailRespVO {
+  totalPrice?: number
+}
+
+const printRows = computed<PrintRow[]>(() =>
+  (printData.value.details || []).map((detail) => ({
+    ...detail,
+    totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
+  }))
+)
+
+/** 等待新条码 DOM 完成生成和绘制，避免打印插件复制到旧 DOM */
+async function waitForPrintReady() {
+  await nextTick()
+  await nextTick()
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve())
+    })
+  })
+}
+
+/** 打印入库单 */
+async function print(id: number) {
+  if (printing.value) {
+    return
+  }
+  printing.value = true
+  try {
+    printData.value = {}
+    await nextTick()
+    const data = await getReceiptOrder(id)
+    printData.value = data
+
+    // 等待新条码 DOM 重建并完成绘制，避免打印到上一张条码
+    await waitForPrintReady()
+    printButtonRef.value?.click()
+  } finally {
+    printing.value = false
+  }
+}
+
+defineExpose({ print })
+</script>
+
 <template>
   <div class="hidden">
     <button ref="printButtonRef" v-print="printObj" type="button"></button>
@@ -92,76 +168,3 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { formatNullableDate } from '@/utils/formatTime'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import * as ReceiptOrderApi from '@/api/wms/order/receipt'
-import { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
-import {
-  formatPrice,
-  formatQuantity,
-  formatSumPrice,
-  formatSumQuantity,
-  multiplyPrice
-} from '@/views/wms/utils/format'
-import { Barcode, BarcodeFormatEnum } from '@/components/Barcode'
-
-/** WMS 入库单打印 */
-defineOptions({ name: 'WmsReceiptOrderPrint' })
-
-const printData = ref<Partial<ReceiptOrderApi.WmsReceiptOrderRespVO>>({}) // 打印数据
-const printButtonRef = ref<HTMLButtonElement>() // 打印按钮
-const tableColumnCount = 5
-const printing = ref(false) // 是否正在准备打印，避免连点触发竞态
-const printObj = ref({
-  id: 'wmsReceiptOrderPrint',
-  popTitle: '&nbsp',
-  extraCss: '/print.css',
-  extraHead: '',
-  zIndex: 20003
-})
-
-interface PrintRow extends WmsReceiptOrderDetailRespVO {
-  totalPrice?: number
-}
-
-const printRows = computed<PrintRow[]>(() =>
-  (printData.value.details || []).map((detail) => ({
-    ...detail,
-    totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
-  }))
-)
-
-/** 等待新条码 DOM 完成生成和绘制，避免打印插件复制到旧 DOM */
-const waitForPrintReady = async () => {
-  await nextTick()
-  await nextTick()
-  await new Promise<void>((resolve) => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => resolve())
-    })
-  })
-}
-
-/** 打印入库单 */
-const print = async (id: number) => {
-  if (printing.value) {
-    return
-  }
-  printing.value = true
-  try {
-    printData.value = {}
-    await nextTick()
-    const data = await ReceiptOrderApi.getReceiptOrder(id)
-    printData.value = data
-
-    // 等待新条码 DOM 重建并完成绘制，避免打印到上一张条码
-    await waitForPrintReady()
-    printButtonRef.value?.click()
-  } finally {
-    printing.value = false
-  }
-}
-defineExpose({ print })
-</script>

@@ -2,14 +2,14 @@ import request from '@/config/axios'
 
 /** WMS 库存流水分页 Request VO */
 export interface WmsInventoryHistoryPageReqVO extends PageParam {
-  itemCode?: string // 商品编号
+  itemCode?: string // 商品编码
   itemName?: string // 商品名称
   skuId?: number // 商品 SKU 编号
   skuCode?: string // 规格编号
   skuName?: string // 规格名称
   warehouseId?: number // 仓库编号
   orderNo?: string // 单据号
-  orderType?: number // 单据类型
+  orderType?: number // 单据类型，参见 WmsOrderTypeEnum 枚举
   createTime?: string[] // 操作时间
 }
 
@@ -33,11 +33,11 @@ export interface WmsInventoryHistoryRespVO {
   remark?: string // 备注
   orderId?: number // 单据编号
   orderNo?: string // 单据号
-  orderType?: number // 单据类型
+  orderType?: number // 单据类型，参见 WmsOrderTypeEnum 枚举
   createTime: Date // 创建时间
 }
 
-/** 查询库存记录分页 */
+/** 查询库存流水分页 */
 export const getInventoryHistoryPage = async (params: WmsInventoryHistoryPageReqVO) => {
   return await request.get<PageResult<WmsInventoryHistoryRespVO[]>>({ url: '/wms/inventory-history/page', params })
 }

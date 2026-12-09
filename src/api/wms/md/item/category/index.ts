@@ -25,7 +25,7 @@ export interface WmsItemCategoryRespVO {
   code: string // 分类编号
   name: string // 分类名称
   sort: number // 排序
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   createTime: Date // 创建时间
 }
 
@@ -39,7 +39,7 @@ export const getSimpleItemCategoryList = async () => {
   return await request.get<WmsItemCategoryRespVO[]>({ url: '/wms/item-category/simple-list' })
 }
 
-/** 查询商品分类详情 */
+/** 查询商品分类 */
 export const getItemCategory = async (id: number) => {
   return await request.get<WmsItemCategoryRespVO>({ url: '/wms/item-category/get?id=' + id })
 }
@@ -49,7 +49,7 @@ export const createItemCategory = async (data: WmsItemCategorySaveReqVO) => {
   return await request.post<number>({ url: '/wms/item-category/create', data })
 }
 
-/** 修改商品分类 */
+/** 更新商品分类 */
 export const updateItemCategory = async (data: WmsItemCategorySaveReqVO) => {
   return await request.put<boolean>({ url: '/wms/item-category/update', data })
 }

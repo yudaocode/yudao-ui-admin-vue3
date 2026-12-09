@@ -46,9 +46,9 @@ export interface WmsShipmentOrderSaveReqVO {
 export interface WmsShipmentOrderRespVO {
   id: number // 编号
   no: string // 出库单号
-  type: number // 出库类型
+  type: number // 出库类型，参见 WmsShipmentOrderTypeEnum 枚举
   orderTime: string // 单据日期
-  status: number // 出库状态
+  status: number // 出库状态，参见 WmsOrderStatusEnum 枚举
   bizOrderNo?: string // 业务单号
   merchantId?: number // 客户编号
   merchantName?: string // 客户名称
@@ -71,16 +71,9 @@ export const getShipmentOrderPage = async (params: WmsShipmentOrderPageReqVO) =>
   return await request.get<PageResult<WmsShipmentOrderRespVO[]>>({ url: '/wms/shipment-order/page', params })
 }
 
-/** 查询出库单详情 */
+/** 查询出库单 */
 export const getShipmentOrder = async (id: number) => {
   return await request.get<WmsShipmentOrderRespVO>({ url: '/wms/shipment-order/get?id=' + id })
-}
-
-/** 查询出库单明细 */
-export const getShipmentOrderDetailListByOrderId = async (orderId: number) => {
-  return await request.get<WmsShipmentOrderDetailRespVO[]>({
-    url: '/wms/shipment-order-detail/list-by-order-id?orderId=' + orderId
-  })
 }
 
 /** 新增出库单 */
@@ -88,12 +81,12 @@ export const createShipmentOrder = async (data: WmsShipmentOrderSaveReqVO) => {
   return await request.post<number>({ url: '/wms/shipment-order/create', data })
 }
 
-/** 修改出库单 */
+/** 更新出库单 */
 export const updateShipmentOrder = async (data: WmsShipmentOrderSaveReqVO) => {
   return await request.put<boolean>({ url: '/wms/shipment-order/update', data })
 }
 
-/** 完成出库 */
+/** 完成出库单 */
 export const completeShipmentOrder = async (id: number) => {
   return await request.put<boolean>({ url: '/wms/shipment-order/complete?id=' + id })
 }
@@ -108,7 +101,7 @@ export const deleteShipmentOrder = async (id: number) => {
   return await request.delete<boolean>({ url: '/wms/shipment-order/delete?id=' + id })
 }
 
-/** 导出出库单 */
+/** 导出出库单 Excel */
 export const exportShipmentOrder = async (params: WmsShipmentOrderPageReqVO) => {
   return await request.download({ url: '/wms/shipment-order/export-excel', params })
 }

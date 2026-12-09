@@ -38,7 +38,7 @@ export interface WmsMerchantRespVO {
   id: number // 编号
   code: string // 往来企业编号
   name: string // 往来企业名称
-  type: number // 往来企业类型
+  type: number // 往来企业类型，参见 WmsMerchantTypeEnum 枚举
   level?: string // 级别
   bankName?: string // 开户行
   bankAccount?: string // 银行账户
@@ -61,7 +61,7 @@ export const getSimpleMerchantList = async (params?: WmsMerchantListReqVO) => {
   return await request.get<WmsMerchantRespVO[]>({ url: '/wms/merchant/simple-list', params })
 }
 
-/** 查询往来企业详情 */
+/** 查询往来企业 */
 export const getMerchant = async (id: number) => {
   return await request.get<WmsMerchantRespVO>({ url: '/wms/merchant/get?id=' + id })
 }
@@ -71,7 +71,7 @@ export const createMerchant = async (data: WmsMerchantSaveReqVO) => {
   return await request.post<number>({ url: '/wms/merchant/create', data })
 }
 
-/** 修改往来企业 */
+/** 更新往来企业 */
 export const updateMerchant = async (data: WmsMerchantSaveReqVO) => {
   return await request.put<boolean>({ url: '/wms/merchant/update', data })
 }
@@ -81,7 +81,7 @@ export const deleteMerchant = async (id: number) => {
   return await request.delete<boolean>({ url: '/wms/merchant/delete?id=' + id })
 }
 
-/** 导出往来企业 */
+/** 导出往来企业 Excel */
 export const exportMerchant = async (params: WmsMerchantPageReqVO) => {
   return await request.download({ url: '/wms/merchant/export-excel', params })
 }

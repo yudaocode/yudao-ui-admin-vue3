@@ -1,6 +1,92 @@
-<!-- WMS 商品分类管理 -->
+<!-- 商品分类树表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
+
+import { deleteItemCategory, getItemCategoryList } from '@/api/wms/md/item/category'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { handleTree } from '@/utils/tree'
+
+import ItemCategoryForm from './modules/form.vue'
+
+defineOptions({ name: 'WmsItemCategory' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<WmsItemCategoryRespVO[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 100,
+  code: undefined,
+  name: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const isExpandAll = ref(true) // 是否展开，默认全部展开
+const refreshTable = ref(true) // 重新渲染表格状态
+const formRef = ref<InstanceType<typeof ItemCategoryForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getItemCategoryList(queryParams)
+    list.value = handleTree(data, 'id', 'parentId')
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑商品分类 */
+function handleForm(id?: number, parentId?: number) {
+  formRef.value?.open(id, parentId)
+}
+
+/** 删除商品分类 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteItemCategory(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 展开或折叠全部商品分类 */
+function handleToggleExpandAll() {
+  refreshTable.value = false
+  isExpandAll.value = !isExpandAll.value
+  nextTick(() => {
+    refreshTable.value = true
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
-  <!-- 搜索工作栏 -->
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       ref="queryFormRef"
@@ -47,7 +133,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -55,12 +141,12 @@
           v-hasPermi="['wms:item-category:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
-        <el-button plain type="danger" @click="toggleExpandAll">
+        <el-button plain type="danger" @click="handleToggleExpandAll">
           <Icon class="mr-5px" icon="ep:sort" />
           展开/折叠
         </el-button>
@@ -68,7 +154,7 @@
     </el-form>
   </ContentWrap>
 
-  <!-- 分类列表 -->
+  <!-- 列表 -->
   <ContentWrap>
     <el-table
       v-if="refreshTable"
@@ -84,7 +170,7 @@
       <el-table-column align="center" label="排序" prop="sort" width="120" />
       <el-table-column align="center" label="状态" prop="status" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -100,7 +186,7 @@
             v-hasPermi="['wms:item-category:create']"
             link
             type="primary"
-            @click="openForm('create', undefined, scope.row.id)"
+            @click="handleForm(undefined, scope.row.id)"
           >
             新增下级
           </el-button>
@@ -108,7 +194,7 @@
             v-hasPermi="['wms:item-category:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             修改
           </el-button>
@@ -125,89 +211,6 @@
     </el-table>
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <ItemCategoryForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <ItemCategoryForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { handleTree } from '@/utils/tree'
-import * as ItemCategoryApi from '@/api/wms/md/item/category'
-import ItemCategoryForm from './modules/form.vue'
-
-/** WMS 商品分类管理 */
-defineOptions({ name: 'WmsItemCategory' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<ItemCategoryApi.WmsItemCategoryRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 100,
-  code: undefined,
-  name: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const isExpandAll = ref(true) // 是否展开，默认全部展开
-const refreshTable = ref(true) // 重新渲染表格状态
-
-/** 查询商品分类列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ItemCategoryApi.getItemCategoryList(queryParams)
-    list.value = handleTree(data, 'id', 'parentId')
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 展开/折叠操作 */
-const toggleExpandAll = () => {
-  refreshTable.value = false
-  isExpandAll.value = !isExpandAll.value
-  nextTick(() => {
-    refreshTable.value = true
-  })
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number, parentId?: number) => {
-  formRef.value.open(type, id, parentId)
-}
-
-/** 删除分类 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await ItemCategoryApi.deleteItemCategory(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

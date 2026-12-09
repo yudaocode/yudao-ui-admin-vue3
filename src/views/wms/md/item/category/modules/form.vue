@@ -1,6 +1,117 @@
-<!-- WMS 商品分类表单 -->
+<!-- 商品分类新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { WmsItemCategorySaveReqVO } from '@/api/wms/md/item/category'
+
+import {
+  createItemCategory,
+  getItemCategory,
+  getSimpleItemCategoryList,
+  updateItemCategory
+} from '@/api/wms/md/item/category'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { defaultProps, handleTree } from '@/utils/tree'
+import { generateWmsCode } from '@/views/wms/utils/constants'
+
+defineOptions({ name: 'WmsItemCategoryForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}商品分类`)
+const formLoading = ref(false)
+const formData = ref<Partial<WmsItemCategorySaveReqVO>>({
+  id: undefined,
+  parentId: undefined,
+  code: undefined,
+  name: undefined,
+  sort: 0,
+  status: CommonStatusEnum.ENABLE
+})
+const formRules = reactive<FormRules<WmsItemCategorySaveReqVO>>({
+  parentId: [{ required: true, message: '上级分类不能为空', trigger: 'blur' }],
+  code: [{ required: true, message: '分类编号不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
+  sort: [{ required: true, message: '显示排序不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const categoryTree = ref<Tree[]>([]) // 上级分类树
+
+/** 打开表单 */
+async function open(id?: number, parentId?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm(parentId)
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getItemCategory(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+  // 加载上级分类树
+  await getTree()
+}
+
+/** 加载上级分类树 */
+async function getTree() {
+  categoryTree.value = []
+  const data = await getSimpleItemCategoryList()
+  const category: Tree = { id: 0, name: '顶级分类', children: [] }
+  category.children = handleTree(data, 'id', 'parentId')
+  categoryTree.value.push(category)
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as WmsItemCategorySaveReqVO
+    if (formType.value === 'update') {
+      await updateItemCategory(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createItemCategory(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm(parentId?: number) {
+  formData.value = {
+    id: undefined,
+    parentId,
+    code: undefined,
+    name: undefined,
+    sort: 0,
+    status: CommonStatusEnum.ENABLE
+  }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle">
+  <Dialog v-model="dialogVisible" :title="title">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -53,111 +164,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { defaultProps, handleTree } from '@/utils/tree'
-import { CommonStatusEnum } from '@/utils/constants'
-import { FormRules } from 'element-plus'
-import * as ItemCategoryApi from '@/api/wms/md/item/category'
-import { generateWmsCode } from '@/views/wms/utils/constants'
-
-/** WMS 商品分类表单 */
-defineOptions({ name: 'WmsItemCategoryForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<ItemCategoryApi.WmsItemCategorySaveReqVO>>({
-  id: undefined,
-  parentId: undefined,
-  code: undefined,
-  name: undefined,
-  sort: 0,
-  status: CommonStatusEnum.ENABLE
-})
-const formRules = reactive<FormRules>({
-  parentId: [{ required: true, message: '上级分类不能为空', trigger: 'blur' }],
-  code: [{ required: true, message: '分类编号不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '显示排序不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const categoryTree = ref() // 树形结构
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number, parentId?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm(parentId)
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await ItemCategoryApi.getItemCategory(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 获得分类树
-  await getTree()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 获得分类树 */
-const getTree = async () => {
-  categoryTree.value = []
-  const data = await ItemCategoryApi.getSimpleItemCategoryList()
-  let category: Tree = { id: 0, name: '顶级分类', children: [] }
-  category.children = handleTree(data, 'id', 'parentId')
-  categoryTree.value.push(category)
-}
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) {
-    return
-  }
-  const valid = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as ItemCategoryApi.WmsItemCategorySaveReqVO
-    if (formType.value === 'create') {
-      await ItemCategoryApi.createItemCategory(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await ItemCategoryApi.updateItemCategory(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = (parentId?: number) => {
-  formData.value = {
-    id: undefined,
-    parentId,
-    code: undefined,
-    name: undefined,
-    sort: 0,
-    status: CommonStatusEnum.ENABLE
-  }
-  formRef.value?.resetFields()
-}
-</script>

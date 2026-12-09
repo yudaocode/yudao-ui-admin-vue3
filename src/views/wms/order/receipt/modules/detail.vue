@@ -1,4 +1,65 @@
-<!-- WMS 入库单详情 -->
+<!-- 入库单详情 -->
+<script lang="ts" setup>
+import type { WmsReceiptOrderRespVO } from '@/api/wms/order/receipt'
+import type { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
+
+import { getReceiptOrder } from '@/api/wms/order/receipt'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatNullableDate } from '@/utils/formatTime'
+import {
+  formatPrice,
+  formatQuantity,
+  formatSumPrice,
+  formatSumQuantity,
+  multiplyPrice
+} from '@/views/wms/utils/format'
+
+defineOptions({ name: 'WmsReceiptOrderDetail' })
+
+interface DetailRow extends WmsReceiptOrderDetailRespVO {
+  totalPrice?: number
+}
+
+const loading = ref(false)
+const dialogVisible = ref(false)
+const detailData = ref<Partial<WmsReceiptOrderRespVO>>({})
+const detailRows = computed<DetailRow[]>(() =>
+  (detailData.value.details || []).map((detail) => ({
+    ...detail,
+    totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
+  }))
+)
+
+/** 计算表格的合计行数据 */
+function getSummaries({ columns, data }: { columns: any[]; data: DetailRow[] }) {
+  return columns.map((column, index) => {
+    if (index === 0) {
+      return '合计'
+    }
+    if (column.property === 'quantity') {
+      return formatSumQuantity(data, (detail) => detail.quantity)
+    }
+    if (column.property === 'totalPrice') {
+      return formatSumPrice(data, (detail) => detail.totalPrice)
+    }
+    return ''
+  })
+}
+
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  loading.value = true
+  try {
+    detailData.value = await getReceiptOrder(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="入库单详情" width="1200px">
     <div v-loading="loading">
@@ -6,7 +67,7 @@
       <el-descriptions :column="2" border>
         <el-descriptions-item label="入库单号">{{ detailData.no || '-' }}</el-descriptions-item>
         <el-descriptions-item label="入库类型">
-          <dict-tag
+          <DictTag
             v-if="detailData.type !== undefined"
             :type="DICT_TYPE.WMS_RECEIPT_ORDER_TYPE"
             :value="detailData.type"
@@ -17,7 +78,7 @@
           {{ detailData.warehouseName || '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="单据状态">
-          <dict-tag
+          <DictTag
             v-if="detailData.status !== undefined"
             :type="DICT_TYPE.WMS_ORDER_STATUS"
             :value="detailData.status"
@@ -94,62 +155,3 @@
     </div>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { formatNullableDate } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-import * as ReceiptOrderApi from '@/api/wms/order/receipt'
-import { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
-import {
-  formatPrice,
-  formatQuantity,
-  formatSumPrice,
-  formatSumQuantity,
-  multiplyPrice
-} from '@/views/wms/utils/format'
-
-/** WMS 入库单详情 */
-defineOptions({ name: 'WmsReceiptOrderDetail' })
-
-interface DetailRow extends WmsReceiptOrderDetailRespVO {
-  totalPrice?: number
-}
-
-const loading = ref(false) // 加载中
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailData = ref<Partial<ReceiptOrderApi.WmsReceiptOrderRespVO>>({}) // 详情数据
-const detailRows = computed<DetailRow[]>(() =>
-  (detailData.value.details || []).map((detail) => ({
-    ...detail,
-    totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
-  }))
-)
-
-/** 计算表格的合计行数据 */
-function getSummaries({ columns, data }: { columns: any[]; data: DetailRow[] }) {
-  return columns.map((column, index) => {
-    if (index === 0) {
-      return '合计'
-    }
-    if (column.property === 'quantity') {
-      return formatSumQuantity(data, (detail) => detail.quantity)
-    }
-    if (column.property === 'totalPrice') {
-      return formatSumPrice(data, (detail) => detail.totalPrice)
-    }
-    return ''
-  })
-}
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  dialogVisible.value = true
-  loading.value = true
-  try {
-    detailData.value = await ReceiptOrderApi.getReceiptOrder(id)
-  } finally {
-    loading.value = false
-  }
-}
-defineExpose({ open })
-</script>

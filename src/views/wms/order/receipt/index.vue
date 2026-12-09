@@ -1,9 +1,236 @@
-<!-- WMS 入库单 -->
+<!-- 入库单列表页 -->
+<script lang="ts" setup>
+import type { WmsReceiptOrderPageReqVO, WmsReceiptOrderRespVO } from '@/api/wms/order/receipt'
+import type { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
+
+import {
+  deleteReceiptOrder,
+  exportReceiptOrder,
+  getReceiptOrderPage
+} from '@/api/wms/order/receipt'
+import { getReceiptOrderDetailListByOrderId } from '@/api/wms/order/receipt/detail'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { MerchantSelect } from '@/views/wms/md/merchant/components'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import {
+  OrderDeleteStatusList,
+  OrderStatusEnum,
+  OrderUpdateStatusList
+} from '@/views/wms/utils/constants'
+import {
+  formatPrice,
+  formatQuantity,
+  multiplyPrice,
+  PRICE_PRECISION,
+  QUANTITY_PRECISION
+} from '@/views/wms/utils/format'
+
+import ReceiptOrderDetail from './modules/detail.vue'
+import ReceiptOrderForm from './modules/form.vue'
+import ReceiptOrderPrint from './modules/print.vue'
+
+defineOptions({ name: 'WmsReceiptOrder' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+type TableColumnKey =
+  'no' | 'status' | 'type' | 'warehouse' | 'quantityAmount' | 'merchant' | 'operateInfo' | 'remark'
+
+const tableColumnOptions: Array<{ label: string; value: TableColumnKey }> = [
+  { label: '单号/业务单号', value: 'no' },
+  { label: '入库状态', value: 'status' },
+  { label: '入库类型', value: 'type' },
+  { label: '仓库', value: 'warehouse' },
+  { label: '数量/金额(元)', value: 'quantityAmount' },
+  { label: '供应商', value: 'merchant' },
+  { label: '操作信息', value: 'operateInfo' },
+  { label: '备注', value: 'remark' }
+]
+const checkedTableColumns = ref<TableColumnKey[]>([
+  'no',
+  'status',
+  'type',
+  'warehouse',
+  'quantityAmount',
+  'merchant',
+  'operateInfo',
+  'remark'
+])
+
+const loading = ref(true)
+const list = ref<WmsReceiptOrderRespVO[]>([])
+const total = ref(0)
+
+/** 获得默认的查询参数 */
+function getDefaultQueryParams() {
+  return {
+    pageNo: 1,
+    pageSize: 10,
+    no: undefined as string | undefined,
+    status: undefined as number | undefined,
+    warehouseId: undefined as number | undefined,
+    merchantId: undefined as number | undefined,
+    orderTime: undefined as string[] | undefined,
+    totalQuantityMin: undefined as number | undefined,
+    totalQuantityMax: undefined as number | undefined,
+    totalPriceMin: undefined as number | undefined,
+    totalPriceMax: undefined as number | undefined,
+    type: undefined as number | undefined,
+    bizOrderNo: undefined as string | undefined,
+    creator: undefined as number | undefined,
+    updater: undefined as number | undefined,
+    createTime: undefined as string[] | undefined,
+    updateTime: undefined as string[] | undefined
+  }
+}
+const queryParams = reactive(getDefaultQueryParams())
+const exportLoading = ref(false)
+const formRef = ref<InstanceType<typeof ReceiptOrderForm>>()
+const detailRef = ref<InstanceType<typeof ReceiptOrderDetail>>()
+const printRef = ref<InstanceType<typeof ReceiptOrderPrint>>()
+/** 展开行的入库单明细，按入库单编号缓存 */
+const detailMap = reactive<Record<number, WmsReceiptOrderDetailRespVO[]>>({})
+
+/** 判断表格列是否可见 */
+function isTableColumnVisible(column: TableColumnKey) {
+  return checkedTableColumns.value.includes(column)
+}
+
+/** 是否允许修改入库单 */
+function canUpdateReceiptOrder(status?: number) {
+  return status !== undefined && OrderUpdateStatusList.includes(status)
+}
+
+/** 是否允许删除入库单 */
+function canDeleteReceiptOrder(status?: number) {
+  return status !== undefined && OrderDeleteStatusList.includes(status)
+}
+
+/** 获得入库单修改禁用提示 */
+function getReceiptOrderUpdateTip(status?: number) {
+  if (status === OrderStatusEnum.FINISHED) {
+    return '已入库，无法修改'
+  }
+  if (status === OrderStatusEnum.CANCELED) {
+    return '已作废，无法修改'
+  }
+  return '当前状态无法修改'
+}
+
+/** 获得入库单删除禁用提示 */
+function getReceiptOrderDeleteTip(status?: number) {
+  if (status === OrderStatusEnum.FINISHED) {
+    return '已入库，无法删除'
+  }
+  return '当前状态无法删除'
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getReceiptOrderPage(queryParams as unknown as WmsReceiptOrderPageReqVO)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  Object.assign(queryParams, getDefaultQueryParams())
+  await handleQuery()
+}
+
+/** 仓库变化 */
+function handleWarehouseChange() {
+  handleQuery()
+}
+
+/** 计算明细金额 */
+function getDetailTotalPrice(detail: WmsReceiptOrderDetailRespVO) {
+  if (detail.totalPrice !== undefined && detail.totalPrice !== null) {
+    return detail.totalPrice
+  }
+  return multiplyPrice(detail.quantity, detail.price)
+}
+
+/** 展开明细 */
+async function handleExpandChange(
+  row: WmsReceiptOrderRespVO,
+  expandedRows: WmsReceiptOrderRespVO[] | boolean
+) {
+  const expanded = Array.isArray(expandedRows)
+    ? expandedRows.some((item) => item.id === row.id)
+    : expandedRows
+  if (!row.id || !expanded) {
+    return
+  }
+  delete detailMap[row.id]
+  detailMap[row.id] = await getReceiptOrderDetailListByOrderId(row.id)
+}
+
+/** 新增或编辑入库单 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看入库单详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 打印入库单 */
+function handlePrint(id: number) {
+  printRef.value?.print(id)
+}
+
+/** 删除入库单 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteReceiptOrder(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出入库单 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportReceiptOrder(queryParams as unknown as WmsReceiptOrderPageReqVO)
+    download.excel(data, '入库单.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert title="【单据】入库" url="https://doc.iocoder.cn/wms/order/receipt/" />
+  <DocAlert title="【单据】入库" url="https://doc.iocoder.cn/wms/order/receipt/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -160,7 +387,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -189,7 +416,7 @@
           v-hasPermi="['wms:receipt-order:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -208,7 +435,7 @@
     </el-form>
   </ContentWrap>
 
-  <!-- 入库单列表 -->
+  <!-- 列表 -->
   <ContentWrap>
     <el-table
       v-loading="loading"
@@ -264,7 +491,7 @@
         <template #default="scope">
           <div>
             单号：
-            <el-button link type="primary" @click="openDetail(scope.row.id)">
+            <el-button link type="primary" @click="handleDetail(scope.row.id)">
               {{ scope.row.no }}
             </el-button>
           </div>
@@ -281,7 +508,7 @@
         width="110"
       >
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -291,7 +518,7 @@
         width="120"
       >
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.WMS_RECEIPT_ORDER_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.WMS_RECEIPT_ORDER_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
       <el-table-column v-if="isTableColumnVisible('warehouse')" label="仓库" min-width="160">
@@ -352,7 +579,7 @@
                 :disabled="!canUpdateReceiptOrder(scope.row.status)"
                 link
                 type="primary"
-                @click="openForm('update', scope.row.id)"
+                @click="handleForm(scope.row.id)"
               >
                 修改
               </el-button>
@@ -391,235 +618,12 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <ReceiptOrderForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <ReceiptOrderForm ref="formRef" @success="handleRefresh" />
   <ReceiptOrderDetail ref="detailRef" />
   <ReceiptOrderPrint ref="printRef" />
 </template>
-
-<script lang="ts" setup>
-import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as ReceiptOrderApi from '@/api/wms/order/receipt'
-import { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
-import { MerchantSelect } from '@/views/wms/md/merchant/components'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
-import {
-  OrderDeleteStatusList,
-  OrderStatusEnum,
-  OrderUpdateStatusList
-} from '@/views/wms/utils/constants'
-import {
-  formatPrice,
-  formatQuantity,
-  multiplyPrice,
-  PRICE_PRECISION,
-  QUANTITY_PRECISION
-} from '@/views/wms/utils/format'
-import { UserSelectV2 } from '@/views/system/user/components'
-import ReceiptOrderDetail from './modules/detail.vue'
-import ReceiptOrderForm from './modules/form.vue'
-import ReceiptOrderPrint from './modules/print.vue'
-import download from '@/utils/download'
-
-/** WMS 入库单 */
-defineOptions({ name: 'WmsReceiptOrder' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-type TableColumnKey =
-  'no' | 'status' | 'type' | 'warehouse' | 'quantityAmount' | 'merchant' | 'operateInfo' | 'remark'
-
-const tableColumnOptions: Array<{ label: string; value: TableColumnKey }> = [
-  { label: '单号/业务单号', value: 'no' },
-  { label: '入库状态', value: 'status' },
-  { label: '入库类型', value: 'type' },
-  { label: '仓库', value: 'warehouse' },
-  { label: '数量/金额(元)', value: 'quantityAmount' },
-  { label: '供应商', value: 'merchant' },
-  { label: '操作信息', value: 'operateInfo' },
-  { label: '备注', value: 'remark' }
-]
-const checkedTableColumns = ref<TableColumnKey[]>([
-  'no',
-  'status',
-  'type',
-  'warehouse',
-  'quantityAmount',
-  'merchant',
-  'operateInfo',
-  'remark'
-])
-
-const loading = ref(true) // 列表的加载中
-const list = ref<ReceiptOrderApi.WmsReceiptOrderRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-
-/** 获得默认的查询参数 */
-function getDefaultQueryParams() {
-  return {
-    pageNo: 1,
-    pageSize: 10,
-    no: undefined as string | undefined,
-    status: undefined as number | undefined,
-    warehouseId: undefined as number | undefined,
-    merchantId: undefined as number | undefined,
-    orderTime: undefined as string[] | undefined,
-    totalQuantityMin: undefined as number | undefined,
-    totalQuantityMax: undefined as number | undefined,
-    totalPriceMin: undefined as number | undefined,
-    totalPriceMax: undefined as number | undefined,
-    type: undefined as number | undefined,
-    bizOrderNo: undefined as string | undefined,
-    creator: undefined as number | undefined,
-    updater: undefined as number | undefined,
-    createTime: undefined as string[] | undefined,
-    updateTime: undefined as string[] | undefined
-  }
-}
-const queryParams = reactive(getDefaultQueryParams())
-const exportLoading = ref(false) // 导出的加载中
-const detailMap = reactive<Record<number, WmsReceiptOrderDetailRespVO[]>>({}) // 入库单明细数据
-
-/** 判断表格列是否可见 */
-function isTableColumnVisible(column: TableColumnKey) {
-  return checkedTableColumns.value.includes(column)
-}
-
-/** 是否允许修改入库单 */
-const canUpdateReceiptOrder = (status?: number) => {
-  return status !== undefined && OrderUpdateStatusList.includes(status)
-}
-
-/** 是否允许删除入库单 */
-const canDeleteReceiptOrder = (status?: number) => {
-  return status !== undefined && OrderDeleteStatusList.includes(status)
-}
-
-/** 获得入库单修改禁用提示 */
-const getReceiptOrderUpdateTip = (status?: number) => {
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已入库，无法修改'
-  }
-  if (status === OrderStatusEnum.CANCELED) {
-    return '已作废，无法修改'
-  }
-  return '当前状态无法修改'
-}
-
-/** 获得入库单删除禁用提示 */
-const getReceiptOrderDeleteTip = (status?: number) => {
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已入库，无法删除'
-  }
-  return '当前状态无法删除'
-}
-
-/** 查询入库单列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ReceiptOrderApi.getReceiptOrderPage(queryParams as unknown as ReceiptOrderApi.WmsReceiptOrderPageReqVO)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  Object.assign(queryParams, getDefaultQueryParams())
-  handleQuery()
-}
-
-/** 仓库变化 */
-const handleWarehouseChange = () => {
-  handleQuery()
-}
-
-/** 计算明细金额 */
-const getDetailTotalPrice = (detail: WmsReceiptOrderDetailRespVO) => {
-  if (detail.totalPrice !== undefined && detail.totalPrice !== null) {
-    return detail.totalPrice
-  }
-  return multiplyPrice(detail.quantity, detail.price)
-}
-
-/** 展开明细 */
-const handleExpandChange = async (
-  row: ReceiptOrderApi.WmsReceiptOrderRespVO,
-  expandedRows: ReceiptOrderApi.WmsReceiptOrderRespVO[] | boolean
-) => {
-  const expanded = Array.isArray(expandedRows)
-    ? expandedRows.some((item) => item.id === row.id)
-    : expandedRows
-  if (!row.id || !expanded) {
-    return
-  }
-  delete detailMap[row.id]
-  detailMap[row.id] = await ReceiptOrderApi.getReceiptOrderDetailListByOrderId(row.id)
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 查看入库单详情 */
-const detailRef = ref()
-const openDetail = (id: number) => {
-  detailRef.value.open(id)
-}
-
-/** 打印入库单 */
-const printRef = ref()
-const handlePrint = (id: number) => {
-  printRef.value.print(id)
-}
-
-/** 删除入库单 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await ReceiptOrderApi.deleteReceiptOrder(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await ReceiptOrderApi.exportReceiptOrder(queryParams as unknown as ReceiptOrderApi.WmsReceiptOrderPageReqVO)
-    download.excel(data, '入库单.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getList()
-})
-</script>

@@ -1,4 +1,66 @@
-<!-- WMS 移库单详情 -->
+<!-- 移库单详情 -->
+<script lang="ts" setup>
+import type { WmsMovementOrderRespVO } from '@/api/wms/order/movement'
+import type { WmsMovementOrderDetailRespVO } from '@/api/wms/order/movement/detail'
+
+import { getMovementOrder } from '@/api/wms/order/movement'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatNullableDate } from '@/utils/formatTime'
+import {
+  formatPrice,
+  formatQuantity,
+  formatSumPrice,
+  formatSumQuantity,
+  multiplyPrice
+} from '@/views/wms/utils/format'
+
+defineOptions({ name: 'WmsMovementOrderDetail' })
+
+const loading = ref(false)
+const dialogVisible = ref(false)
+const detailData = ref<Partial<WmsMovementOrderRespVO>>({})
+
+interface DetailRow extends WmsMovementOrderDetailRespVO {
+  totalPrice?: number
+}
+
+const detailRows = computed<DetailRow[]>(() =>
+  (detailData.value.details || []).map((detail) => ({
+    ...detail,
+    totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
+  }))
+)
+
+/** 计算表格的合计行数据 */
+function getSummaries({ columns, data }: { columns: any[]; data: DetailRow[] }) {
+  return columns.map((column, index) => {
+    if (index === 0) {
+      return '合计'
+    }
+    if (column.property === 'quantity') {
+      return formatSumQuantity(data, (detail) => detail.quantity)
+    }
+    if (column.property === 'totalPrice') {
+      return formatSumPrice(data, (detail) => detail.totalPrice)
+    }
+    return ''
+  })
+}
+
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  loading.value = true
+  try {
+    detailData.value = await getMovementOrder(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="移库单详情" width="1200px">
     <div v-loading="loading">
@@ -15,7 +77,7 @@
           {{ formatNullableDate(detailData.orderTime, 'YYYY-MM-DD') }}
         </el-descriptions-item>
         <el-descriptions-item label="单据状态">
-          <dict-tag
+          <DictTag
             v-if="detailData.status !== undefined"
             :type="DICT_TYPE.WMS_ORDER_STATUS"
             :value="detailData.status"
@@ -76,63 +138,3 @@
     </div>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { formatNullableDate } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-import * as MovementOrderApi from '@/api/wms/order/movement'
-import { WmsMovementOrderDetailRespVO } from '@/api/wms/order/movement/detail'
-import {
-  formatPrice,
-  formatQuantity,
-  formatSumPrice,
-  formatSumQuantity,
-  multiplyPrice
-} from '@/views/wms/utils/format'
-
-/** WMS 移库单详情 */
-defineOptions({ name: 'WmsMovementOrderDetail' })
-
-const loading = ref(false)
-const dialogVisible = ref(false)
-const detailData = ref<Partial<MovementOrderApi.WmsMovementOrderRespVO>>({})
-
-interface DetailRow extends WmsMovementOrderDetailRespVO {
-  totalPrice?: number
-}
-
-const detailRows = computed<DetailRow[]>(() =>
-  (detailData.value.details || []).map((detail) => ({
-    ...detail,
-    totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
-  }))
-)
-
-/** 计算表格的合计行数据 */
-function getSummaries({ columns, data }: { columns: any[]; data: DetailRow[] }) {
-  return columns.map((column, index) => {
-    if (index === 0) {
-      return '合计'
-    }
-    if (column.property === 'quantity') {
-      return formatSumQuantity(data, (detail) => detail.quantity)
-    }
-    if (column.property === 'totalPrice') {
-      return formatSumPrice(data, (detail) => detail.totalPrice)
-    }
-    return ''
-  })
-}
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  dialogVisible.value = true
-  loading.value = true
-  try {
-    detailData.value = await MovementOrderApi.getMovementOrder(id)
-  } finally {
-    loading.value = false
-  }
-}
-defineExpose({ open })
-</script>

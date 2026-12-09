@@ -1,6 +1,146 @@
-<!-- WMS 商品管理 -->
+<!-- 商品列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { WmsItemPageReqVO, WmsItemRespVO } from '@/api/wms/md/item'
+import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
+
+import { deleteItem, exportItem, getItemPage } from '@/api/wms/md/item'
+import download from '@/utils/download'
+import { isNullOrUnDef } from '@/utils/is'
+import { formatDimensionText, formatPrice, formatWeight } from '@/views/wms/utils/format'
+
+import { ItemBrandSelect } from './brand/components'
+import { ItemCategoryTree } from './category/components'
+import ItemForm from './modules/form.vue'
+
+defineOptions({ name: 'WmsItem' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<WmsItemSkuRespVO[]>([]) // 按 SKU 展开的商品列表
+const total = ref(0)
+const queryParams = reactive<WmsItemPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  name: undefined,
+  categoryId: undefined,
+  brandId: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const categoryTreeRef = ref<InstanceType<typeof ItemCategoryTree>>()
+const exportLoading = ref(false)
+const formRef = ref<InstanceType<typeof ItemForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getItemPage(queryParams)
+    list.value = buildItemSkuRows(data.list || [])
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 展开商品 SKU 列表 */
+function buildItemSkuRows(items: WmsItemRespVO[]) {
+  return items.flatMap((item) => {
+    const skus = item.skus?.length ? item.skus : [{}]
+    return skus.map((sku) => ({
+      ...sku,
+      itemId: item.id,
+      itemCode: item.code,
+      itemName: item.name,
+      categoryId: item.categoryId,
+      categoryName: item.categoryName,
+      unit: item.unit,
+      brandId: item.brandId,
+      brandName: item.brandName
+    }))
+  })
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  categoryTreeRef.value?.reset()
+  queryParams.categoryId = undefined
+  handleQuery()
+}
+
+/** 按商品分类筛选 */
+function handleCategoryNodeClick(categoryId: number | undefined) {
+  queryParams.categoryId = categoryId
+  handleQuery()
+}
+
+/** 新增或编辑商品 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除商品 */
+async function handleDelete(id: number, name?: string) {
+  try {
+    await message.confirm('确认删除商品【' + name + '】吗？')
+    // 发起删除
+    await deleteItem(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出商品 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportItem(queryParams)
+    download.excel(data, '商品.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 合并商品维度的重复单元格 */
+function spanMethod({ rowIndex, columnIndex }: { rowIndex: number; columnIndex: number }) {
+  if (![0, 5].includes(columnIndex)) {
+    return { rowspan: 1, colspan: 1 }
+  }
+  const row = list.value[rowIndex]
+  if (rowIndex > 0 && list.value[rowIndex - 1]?.itemId === row.itemId) {
+    return { rowspan: 0, colspan: 0 }
+  }
+  let rowspan = 1
+  for (let index = rowIndex + 1; index < list.value.length; index++) {
+    if (list.value[index]?.itemId !== row.itemId) {
+      break
+    }
+    rowspan++
+  }
+  return { rowspan, colspan: 1 }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert title="【基础】商品、SKU、分类、品牌" url="https://doc.iocoder.cn/wms/md/item/" />
+  <DocAlert title="【基础】商品、SKU、分类、品牌" url="https://doc.iocoder.cn/wms/md/item/" />
 
   <el-row :gutter="20">
     <el-col :span="4" :xs="24">
@@ -9,7 +149,7 @@
       </ContentWrap>
     </el-col>
     <el-col :span="20" :xs="24">
-      <!-- 搜索工作栏 -->
+      <!-- 搜索 -->
       <ContentWrap>
         <el-form
           ref="queryFormRef"
@@ -44,16 +184,11 @@
               <Icon class="mr-5px" icon="ep:search" />
               搜索
             </el-button>
-            <el-button @click="resetQuery">
+            <el-button @click="handleReset">
               <Icon class="mr-5px" icon="ep:refresh" />
               重置
             </el-button>
-            <el-button
-              v-hasPermi="['wms:item:create']"
-              plain
-              type="primary"
-              @click="openForm('create')"
-            >
+            <el-button v-hasPermi="['wms:item:create']" plain type="primary" @click="handleForm()">
               <Icon class="mr-5px" icon="ep:plus" />
               新增
             </el-button>
@@ -71,7 +206,7 @@
         </el-form>
       </ContentWrap>
 
-      <!-- 商品列表 -->
+      <!-- 列表 -->
       <ContentWrap>
         <el-table
           v-loading="loading"
@@ -135,7 +270,7 @@
                 v-hasPermi="['wms:item:update']"
                 link
                 type="primary"
-                @click="openForm('update', scope.row.itemId)"
+                @click="handleForm(scope.row.itemId)"
               >
                 修改
               </el-button>
@@ -155,159 +290,12 @@
           v-model:limit="queryParams.pageSize"
           v-model:page="queryParams.pageNo"
           :total="total"
-          @pagination="getList"
+          @pagination="handleRefresh"
         />
       </ContentWrap>
     </el-col>
   </el-row>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <ItemForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <ItemForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import download from '@/utils/download'
-import * as ItemApi from '@/api/wms/md/item'
-import { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
-import ItemForm from './modules/form.vue'
-import { ItemCategoryTree } from './category/components'
-import { ItemBrandSelect } from './brand/components'
-import { isNullOrUnDef } from '@/utils/is'
-import { formatDimensionText, formatPrice, formatWeight } from '@/views/wms/utils/format'
-
-/** WMS 商品管理 */
-defineOptions({ name: 'WmsItem' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<WmsItemSkuRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive<{
-  pageNo: number
-  pageSize: number
-  code?: string
-  name?: string
-  categoryId?: number
-  brandId?: number
-}>({
-  pageNo: 1,
-  pageSize: 10,
-  code: undefined,
-  name: undefined,
-  categoryId: undefined,
-  brandId: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const categoryTreeRef = ref() // 分类树
-const exportLoading = ref(false) // 导出的加载中
-
-/** 查询商品列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ItemApi.getItemPage(queryParams)
-    list.value = buildItemSkuRows(data.list || [])
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 展开商品 SKU 列表 */
-const buildItemSkuRows = (items: ItemApi.WmsItemRespVO[]) => {
-  return items.flatMap((item) => {
-    const skus = item.skus?.length ? item.skus : [{}]
-    return skus.map((sku) => ({
-      ...sku,
-      itemId: item.id,
-      itemCode: item.code,
-      itemName: item.name,
-      categoryId: item.categoryId,
-      categoryName: item.categoryName,
-      unit: item.unit,
-      brandId: item.brandId,
-      brandName: item.brandName
-    }))
-  })
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  categoryTreeRef.value?.reset()
-  queryParams.categoryId = undefined
-  handleQuery()
-}
-
-/** 分类树点击 */
-const handleCategoryNodeClick = (categoryId: number | undefined) => {
-  queryParams.categoryId = categoryId
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除商品 */
-const handleDelete = async (id: number, name?: string) => {
-  try {
-    // 删除的二次确认
-    await message.confirm('确认删除商品【' + name + '】吗？')
-    // 发起删除
-    await ItemApi.deleteItem(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await ItemApi.exportItem(queryParams)
-    download.excel(data, '商品.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 合并商品维度的重复单元格 */
-const spanMethod = ({ rowIndex, columnIndex }: { rowIndex: number; columnIndex: number }) => {
-  if (![0, 5].includes(columnIndex)) {
-    return { rowspan: 1, colspan: 1 }
-  }
-  const row = list.value[rowIndex]
-  if (rowIndex > 0 && list.value[rowIndex - 1]?.itemId === row.itemId) {
-    return { rowspan: 0, colspan: 0 }
-  }
-  let rowspan = 1
-  for (let index = rowIndex + 1; index < list.value.length; index++) {
-    if (list.value[index]?.itemId !== row.itemId) {
-      break
-    }
-    rowspan++
-  }
-  return { rowspan, colspan: 1 }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getList()
-})
-</script>
