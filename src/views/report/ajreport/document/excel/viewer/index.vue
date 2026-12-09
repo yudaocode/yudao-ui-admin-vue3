@@ -225,10 +225,8 @@ import { exportXlsxInBrowser, XLSX_IO_MODE, type XlsxIoMode } from '../component
 
 defineOptions({ name: 'AjExcelViewer' })
 
-/** 导出 Word 的文件类型（docx） */
-const DOCX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-/** 浏览器处理导出 xlsx 的文件类型 */
-const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+const DOCX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' // 导出 Word 的文件类型（docx）
+const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' // 浏览器处理导出 xlsx 的文件类型
 
 /** 分页条的每页行数选项：从小到大排列（AJ_EXCEL_PAGE_SIZES 的第一个是默认值，不是最小值） */
 const PAGE_SIZE_OPTIONS = [...AJ_EXCEL_PAGE_SIZES].sort((a, b) => a - b)
@@ -324,8 +322,7 @@ let setParamText = ''
 // 打印用的隐藏 iframe 及其 PDF 地址：下次打印或离开页面时移除、释放
 let printFrame: HTMLIFrameElement | null = null
 let printUrl = ''
-// 页面已离开：打印请求返回后不再创建 iframe 与 PDF 地址
-let unmounted = false
+let unmounted = false // 页面已离开：打印请求返回后不再创建 iframe 与 PDF 地址
 
 const currentReportCode = computed(
   () => props.reportCode || (route.query.reportCode as string | undefined) || ''
@@ -344,12 +341,10 @@ const outputReady = computed(
 const hasViewPermission = computed(
   () => !!props.shareToken || checkPermi([AJ_PERMISSION.DOCUMENT.query, AJ_PERMISSION.DOCUMENT.design])
 )
-// 有查询参数时才显示查询条件区及其开关
-const hasParams = computed(() => paramGroups.value.some((group) => group.children.length > 0))
-// 不止一个数据集有参数时，在每组前标出数据集编码，区分同名参数
+const hasParams = computed(() => paramGroups.value.some((group) => group.children.length > 0)) // 有查询参数时才显示查询条件区及其开关
 const showGroupName = computed(
   () => paramGroups.value.filter((group) => group.children.length > 0).length > 1
-)
+) // 不止一个数据集有参数时，在每组前标出数据集编码，区分同名参数
 
 /** 匿名请求：提示「链接已失效」时先换一次新令牌再重试一次（延期会让旧令牌作废）；换不到则由分享页切到失效状态 */
 const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promise<T> => {

@@ -15,10 +15,9 @@ defineOptions({ name: 'InfraBuild' })
 
 useFcDesigner() // 按需安装表单设计器，需在渲染设计器之前
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息
+const { t } = useI18n()
+const message = useMessage()
 
-// 表单设计器配置
 const designerConfig = ref({
   switchType: [], // 是否可以切换组件类型,或者可以相互切换的字段
   autoActive: true, // 是否自动选中拖入的组件
@@ -47,7 +46,7 @@ const designerConfig = ref({
   showDevice: true, // 是否显示多端适配选项
   appendConfigData: [] // 定义渲染规则所需的formData
 })
-const designer = ref() // 表单设计器
+const designer = ref()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formType = ref(-1) // 表单的类型：0 - 生成 JSON；1 - 生成 Options；2 - 生成组件

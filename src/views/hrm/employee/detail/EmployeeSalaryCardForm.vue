@@ -46,15 +46,15 @@ import { AreaSelect } from '@/views/system/area/components'
 
 defineOptions({ name: 'HrmEmployeeSalaryCardForm' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formData = ref<SalaryCardApi.HrmEmployeeSalaryCardVO>(createDefaultFormData()) // 表单数据
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<SalaryCardApi.HrmEmployeeSalaryCardVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   bankCardNumber: [{ required: true, message: '银行卡号不能为空', trigger: 'blur' }]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单 Ref
+})
+const formRef = ref<FormInstance>()
 
 /** 创建默认表单数据 */
 function createDefaultFormData(): SalaryCardApi.HrmEmployeeSalaryCardVO {
@@ -84,7 +84,7 @@ async function open(employeeId: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>()
 
 /** 提交表单 */
 async function submitForm() {

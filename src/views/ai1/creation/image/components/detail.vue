@@ -166,7 +166,6 @@ const dialogTitle = computed(() =>
 
 const inputImages = computed(() => detail.value?.inputImages || [])
 
-/** 尺寸：MJ 记录的宽高为比例；宽高为 0 表示未知 */
 const sizeText = computed(() => {
   const image = detail.value
   if (!image) {
@@ -182,9 +181,8 @@ const sizeText = computed(() => {
     return image.seedreamOptions.resultSize || image.seedreamOptions.size || '-'
   }
   return image.width && image.height ? `${image.width}x${image.height}` : '-'
-})
+}) // 尺寸：MJ 记录的宽高为比例；宽高为 0 表示未知
 
-/** 参数：三类 Options 中有值的字段 */
 const PARAM_LABELS: Record<string, string> = {
   // 通用模型
   quality: '画质',
@@ -216,7 +214,7 @@ const PARAM_LABELS: Record<string, string> = {
   watermark: '水印',
   resultSize: '结果尺寸',
   errorCode: '错误码'
-}
+} // 参数：三类 Options 中有值的字段
 const HIDDEN_PARAMS = ['finalPrompt', 'buttons', 'customId', 'usage']
 const params = computed(() => {
   const image = detail.value

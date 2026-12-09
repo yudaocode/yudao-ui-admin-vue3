@@ -50,7 +50,6 @@ const active = ref(true) // 是否为阶段视角
 const loading = ref(false) // 加载中
 const list = ref<StatisticFunnelApi.CrmStatisticsBusinessSummaryByStatusRespVO[]>([]) // 列表的数据
 
-/** 销售漏斗 */
 const echartsOption = reactive<EChartsOption>({
   title: {
     text: '销售漏斗'
@@ -114,7 +113,7 @@ const echartsOption = reactive<EChartsOption>({
       data: []
     }
   ]
-}) as EChartsOption
+}) as EChartsOption // 销售漏斗
 
 const handleActive = async (val: boolean) => {
   active.value = val

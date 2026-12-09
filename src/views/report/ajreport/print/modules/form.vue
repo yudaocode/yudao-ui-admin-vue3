@@ -36,13 +36,12 @@ import { createBlankContent } from '../runtime/starterTemplates'
 /** 打印模板的新增、编辑（基本信息）；版式与字段绑定在设计器里编辑，数据由调用方提供 */
 defineOptions({ name: 'PrintForm' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的展示状态
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单加载中，提交按钮禁用
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-// 表单数据
 const formData = ref<AjPrintSaveReqVO>({
   id: undefined,
   code: '',
@@ -66,7 +65,7 @@ const formRules = reactive({
     { max: 100, message: '长度不能超过 100', trigger: 'blur' }
   ]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {

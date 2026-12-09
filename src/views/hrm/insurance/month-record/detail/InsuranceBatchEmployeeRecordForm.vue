@@ -110,17 +110,17 @@ import { InsuranceSchemeSelect } from '../../scheme/components'
 
 defineOptions({ name: 'HrmInsuranceBatchEmployeeRecordForm' })
 
-const { executeBatch } = useBatchOperation() // 批量操作
+const { executeBatch } = useBatchOperation()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formData = ref({ ids: [] as number[], schemeId: undefined as number | undefined }) // 表单数据
-const schemeType = ref<number>() // 参保方案类型
-const projectList = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeProjectVO[]>([]) // 参保项目列表
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref({ ids: [] as number[], schemeId: undefined as number | undefined })
+const schemeType = ref<number>()
+const projectList = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeProjectVO[]>([])
 const formRules = reactive<FormRules>({
   schemeId: [{ required: true, message: '请选择社保方案', trigger: 'change' }]
 })
-const formRef = ref<FormInstance>() // 表单 Ref
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 function open(ids: number[]) {
@@ -134,7 +134,7 @@ function open(ids: number[]) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开组件
 
-const emit = defineEmits(['success']) // 定义组件事件
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

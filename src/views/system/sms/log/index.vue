@@ -33,7 +33,7 @@ const queryParams = reactive<SmsLogPageReqVO>({
   receiveTime: []
 })
 const exportLoading = ref(false)
-const channelList = ref<SmsChannelSimpleRespVO[]>([]) // 短信渠道选项
+const channelList = ref<SmsChannelSimpleRespVO[]>([])
 const detailRef = ref<InstanceType<typeof SmsLogDetail>>()
 
 /** 刷新列表 */

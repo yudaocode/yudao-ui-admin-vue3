@@ -223,8 +223,7 @@ const isCard = computed(() => props.type === ImContentType.CARD)
 const isMerge = computed(() => props.type === ImContentType.MERGE)
 const isMaterial = computed(() => props.type === ImContentType.MATERIAL)
 
-/** 媒体上传中：uploadProgress 非 null 即视为上传中 */
-const isUploading = computed(() => props.uploadProgress != null)
+const isUploading = computed(() => props.uploadProgress != null) // 媒体上传中：uploadProgress 非 null 即视为上传中
 const uploadProgress = computed(() => props.uploadProgress ?? 0)
 const uploadProgressText = computed(() => `${uploadProgress.value}%`)
 
@@ -266,7 +265,6 @@ const mergePayload = computed(() =>
   isMerge.value ? (parsedContent.value as MergeMessage | null) : null
 )
 
-/** 合并消息内嵌前 N 条派生「{昵称}：{摘要}」 */
 const mergePreviewLines = computed(() => {
   if (!mergePayload.value) {
     return []
@@ -274,10 +272,10 @@ const mergePreviewLines = computed(() => {
   return mergePayload.value.messages
     .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
     .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`)
-})
+}) // 合并消息内嵌前 N 条派生「{昵称}：{摘要}」
 
-/** 表情 payload：非法宽高派生成 undefined，让 <img> 走 CSS max-w / max-h 兜底 */
 const FACE_DIMENSION_MAX = 2048
+/** 表情 payload：非法宽高派生成 undefined，让 <img> 走 CSS max-w / max-h 兜底 */
 const facePayload = computed(() => {
   if (!isFace.value) {
     return null
@@ -291,8 +289,7 @@ const facePayload = computed(() => {
   return { ...raw, width: sanitize(raw.width), height: sanitize(raw.height) }
 })
 
-/** 文件图标 + 配色：按扩展名分发 */
-const fileIconInfo = computed(() => getFileIconInfo(filePayload.value?.name))
+const fileIconInfo = computed(() => getFileIconInfo(filePayload.value?.name)) // 文件图标 + 配色：按扩展名分发
 
 /** 文本 / 文件 / 语音气泡的整体 class（含 selfSend 配色 + ::before 三角的 side class） */
 function bubbleClass(variant: 'text' | 'file' | 'voice'): string[] {

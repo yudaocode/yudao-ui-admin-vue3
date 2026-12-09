@@ -31,9 +31,9 @@ const props = withDefaults(
   }
 )
 
-const message = useMessage() // 消息弹窗
-const fmsStore = useFmsStore() // FMS 状态
-const printPreviewRef = ref<InstanceType<typeof FmsPrintPreview>>() // 打印预览 Ref
+const message = useMessage()
+const fmsStore = useFmsStore()
+const printPreviewRef = ref<InstanceType<typeof FmsPrintPreview>>()
 
 /** 打印账表 */
 async function handlePrint() {

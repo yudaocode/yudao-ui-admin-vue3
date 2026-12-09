@@ -375,7 +375,6 @@ defineExpose({ open })
 
 // ==================== 预过滤提示 ====================
 
-/** 拼装 el-alert 提示文字 */
 const alertTitle = computed(() => {
   const parts: string[] = []
   if (props.batchId != null) {
@@ -388,9 +387,8 @@ const alertTitle = computed(() => {
     parts.push('只看虚拟仓')
   }
   return `已按${parts.join('/')}预过滤`
-})
+}) // 拼装 el-alert 提示文字
 
-/** 是否显示 alert 提示 */
 const showAlert = computed(() => {
   return props.batchId != null || props.warehouseId != null || props.virtualFilter === 'only'
 })

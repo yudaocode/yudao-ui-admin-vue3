@@ -235,8 +235,7 @@ if (!project && createJob.value) {
 const saving = ref(false)
 const generating = ref(false)
 
-/** 高级设置：默认折叠，标题显示当前取值 */
-const advancedActive = ref<string[]>([])
+const advancedActive = ref<string[]>([]) // 高级设置：默认折叠，标题显示当前取值
 const styleOptions = computed(() => getIntDictOptions(DICT_TYPE.AI_DRAMA_STYLE))
 const advancedSummary = computed(() => {
   const model = chatModelList.value.find((item) => item.id === chatModelId.value)

@@ -34,10 +34,10 @@ import { HrmTeamOverview, HrmTeamSurvey } from './components'
 
 defineOptions({ name: 'HrmTeamHome' })
 
-const router = useRouter() // 路由
-const loading = ref(false) // 加载中
-const summary = ref<HomeApi.HrmTeamHomeStatisticsRespVO>() // 工作台汇总数据
-const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>() // 日历组件 Ref
+const router = useRouter()
+const loading = ref(false)
+const summary = ref<HomeApi.HrmTeamHomeStatisticsRespVO>()
+const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>()
 
 /** 获得团队工作台统计 */
 async function getSummary() {

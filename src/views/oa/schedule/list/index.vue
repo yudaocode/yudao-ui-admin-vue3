@@ -162,13 +162,13 @@ import { OaScheduleForm, OaScheduleDetail } from './components'
 
 defineOptions({ name: 'OaScheduleList' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const userStore = useUserStoreWithOut() // 当前用户信息
+const message = useMessage()
+const { t } = useI18n()
+const userStore = useUserStoreWithOut()
 
-const loading = ref(true) // 列表加载中
-const list = ref<ScheduleApi.OaScheduleVO[]>([]) // 日程列表
-const total = ref(0) // 列表总数
+const loading = ref(true)
+const list = ref<ScheduleApi.OaScheduleVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   includeMine: true,
   includeReceived: true,
@@ -178,8 +178,8 @@ const queryParams = reactive({
   type: undefined,
   priority: undefined,
   startTime: []
-}) // 查询参数
-const queryFormRef = ref() // 搜索的表单
+})
+const queryFormRef = ref()
 
 /** 查询日程列表 */
 async function getList() {
@@ -207,8 +207,8 @@ function resetQuery() {
   handleQuery()
 }
 
+const formRef = ref<InstanceType<typeof OaScheduleForm>>()
 /** 添加/修改操作 */
-const formRef = ref<InstanceType<typeof OaScheduleForm>>() // 日程表单 Ref
 function openForm(type: string, id?: number) {
   formRef.value?.open(type, id)
 }
@@ -226,8 +226,8 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
+const detailRef = ref<InstanceType<typeof OaScheduleDetail>>()
 /** 查看日程详情 */
-const detailRef = ref<InstanceType<typeof OaScheduleDetail>>() // 日程详情 Ref
 function openDetail(id: number) {
   detailRef.value?.open(id)
 }

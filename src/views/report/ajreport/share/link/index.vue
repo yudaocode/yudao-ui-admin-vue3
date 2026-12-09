@@ -105,8 +105,8 @@ const WordViewer = defineAsyncComponent(() => import('../../document/word/viewer
 const PdfViewer = defineAsyncComponent(() => import('../../document/pdf/viewer/index.vue'))
 const PrintViewer = defineAsyncComponent(() => import('../../print/viewer/index.vue'))
 
-const route = useRoute() // 路由
-const message = useMessage() // 消息弹窗
+const route = useRoute()
+const message = useMessage()
 
 /** 访问令牌在 sessionStorage 里的键前缀；只存短时令牌和到期时刻，不存分享码 */
 const STORAGE_KEY_PREFIX = 'ajreport:share-access:'
@@ -115,7 +115,7 @@ const errorMessage = ref('分享链接已失效') // 失效页的说明
 const passwordNotice = ref('') // 回到输码页时的说明，例如「访问时间已到」
 const info = ref<AjShareInfoRespVO>() // 分享信息：报表名称、类型、是否需要分享码
 const password = ref('') // 只保存在内存里，用于令牌到期前续期；刷新页面后不保留
-const verifying = ref(false) // 校验分享码中
+const verifying = ref(false)
 const accessToken = ref('') // 当前访问令牌，传给查看器
 const viewerKey = ref(0) // 大屏查看器的 key：重新校验后重建
 let tokenExpiresAt = 0 // 当前访问令牌的到期时刻（毫秒）
@@ -124,7 +124,7 @@ let retryCount = 0 // 本次续期遇到临时错误后已重试的次数，换�
 let disposed = false // 页面已离开：之后返回的请求不再替换令牌、安排续期
 
 const shareCode = computed(() => String(route.params.shareCode || '')) // 分享编码，取自路由
-const isDashboard = computed(() => info.value?.reportType === AJ_REPORT_TYPE.DASHBOARD) // 是否大屏
+const isDashboard = computed(() => info.value?.reportType === AJ_REPORT_TYPE.DASHBOARD)
 /** 能自动续期：没有分享码的分享，或页面内存里还有本次输入的分享码 */
 const canRenew = computed(() => !info.value?.passwordRequired || !!password.value)
 

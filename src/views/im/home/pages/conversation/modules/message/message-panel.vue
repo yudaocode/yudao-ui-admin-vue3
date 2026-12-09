@@ -386,12 +386,11 @@ const headerMemberCount = computed(() => {
   return group?.memberCount ?? group?.members?.length ?? 0
 })
 
-/** 顶部副标题：仅当群备注 ≠ 原群名时显示原群名（对齐微信 PC 双行 header） */
 const headerSubtitle = computed(() => {
   const remark = groupInfo.value?.groupRemark
   const name = groupInfo.value?.name
   return remark && name && remark !== name ? name : ''
-})
+}) // 顶部副标题：仅当群备注 ≠ 原群名时显示原群名（对齐微信 PC 双行 header）
 
 const BOTTOM_THRESHOLD = 80 // "是否停留在底部"的阈值：距离底部 < 80px 视为底部
 const showJumpToBottom = ref(false) // 当前是否已不在底部（显示"回到底部"按钮）
@@ -495,8 +494,7 @@ const historyDialogRef = ref<InstanceType<typeof MessageHistory>>()
 const sideVisible = ref(false) // 信息抽屉开关：群聊 / 私聊共用一个 ref
 const muteMemberDialogRef = ref<InstanceType<typeof GroupMuteMemberDialog>>()
 const callMemberPickerRef = ref<InstanceType<typeof RtcCallMemberPickerDialog>>()
-/** 群通话发起：成员选择弹窗打开期间临时持有的 mediaType */
-const pendingMediaType = ref<number | null>(null)
+const pendingMediaType = ref<number | null>(null) // 群通话发起：成员选择弹窗打开期间临时持有的 mediaType
 
 /** 消息右键菜单「禁言」→ 打开时长选择弹窗 */
 function handleMuteMember(groupId: number, userId: number, displayName: string) {
@@ -508,9 +506,8 @@ function toggleSide() {
   sideVisible.value = !sideVisible.value
 }
 
-/** 私聊通话入口：popover 触发；点 语音 / 视频 直接发起 */
-const callPopoverVisible = ref(false)
-const callInviting = ref(false) // 通话发起中
+const callPopoverVisible = ref(false) // 私聊通话入口：popover 触发；点 语音 / 视频 直接发起
+const callInviting = ref(false)
 async function startPrivateCall(mediaType: number) {
   callPopoverVisible.value = false
   const conversation = conversationStore.activeConversation
@@ -588,14 +585,13 @@ async function doInvite(reqVO: {
   }
 }
 
-/** 当前私聊对应的好友（抽屉头部展示用） */
 const privateFriend = computed(() => {
   const conversation = conversationStore.activeConversation
   if (!conversation || conversation.type !== ImConversationType.PRIVATE) {
     return undefined
   }
   return friendStore.getFriend(conversation.targetId)
-})
+}) // 当前私聊对应的好友（抽屉头部展示用）
 
 /** 计算距离底部的像素 */
 function distanceFromBottom(): number {

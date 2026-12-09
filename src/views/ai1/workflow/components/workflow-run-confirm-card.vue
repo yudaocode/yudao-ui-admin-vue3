@@ -116,7 +116,7 @@ const emit = defineEmits<{
   stop: [] // 点击终止运行，由详情确认后停止
 }>()
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const loading = ref(false)
 const loaded = ref(false) // 节点输入已加载成功：之前不能提交，包括没有表单字段的确认
 const loadFailed = ref(false) // 节点输入加载失败：展示重新加载
@@ -131,7 +131,6 @@ let unmounted = false // 已卸载：在途请求返回后不再更新、不再�
 const fields = computed<WorkflowConfirmField[]>(() => inputs.value?.fields || [])
 const expireTime = computed<number | undefined>(() => inputs.value?.expireTime)
 const expired = computed(() => !!expireTime.value && expireTime.value <= now.value)
-/** 剩余时间：x 小时 y 分钟；已超时时提示 */
 const remainingText = computed(() => {
   if (!expireTime.value) {
     return ''
@@ -142,7 +141,7 @@ const remainingText = computed(() => {
   }
   const hours = Math.floor(minutes / 60)
   return `剩余 ${hours > 0 ? `${hours} 小时 ` : ''}${minutes % 60} 分钟`
-})
+}) // 剩余时间：x 小时 y 分钟；已超时时提示
 
 /** 加载等待确认的节点输入，初始化表单值；先清空上一次的内容，加载成功前不能提交 */
 const load = async () => {

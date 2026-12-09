@@ -24,10 +24,10 @@ const props = defineProps({
 
 const emit = defineEmits(['done'])
 
-const loading = ref(true) // 加载状态
+const loading = ref(true)
 const canvasRef = ref<Nullable<HTMLCanvasElement>>(null) // 二维码的 Canvas 引用
 const imgRef = ref<Nullable<HTMLImageElement>>(null) // 一维码的图片引用
-const isQRCode = computed(() => props.format === BarcodeFormatEnum.QR_CODE) // 判断是否为二维码
+const isQRCode = computed(() => props.format === BarcodeFormatEnum.QR_CODE)
 const wrapStyle = computed(() => {
   if (isQRCode.value) {
     return {

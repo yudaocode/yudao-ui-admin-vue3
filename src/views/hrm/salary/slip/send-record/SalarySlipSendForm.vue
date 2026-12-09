@@ -186,24 +186,24 @@ import SalarySlipTemplateOptionEditor from '../template/SalarySlipTemplateOption
 
 defineOptions({ name: 'HrmSalarySlipSendForm' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const dialogVisible = ref(false) // 弹窗是否显示
-const currentStep = ref(0) // 当前步骤
-const sendLoading = ref(false) // 发放中
-const templateLoading = ref(false) // 模板加载中
-const employeeLoading = ref(false) // 员工列表加载中
-const employeeLoaded = ref(false) // 是否已加载员工列表
-const employeeTotal = ref(0) // 员工总数
-const monthRecordId = ref<number>() // 工资表编号
+const message = useMessage()
+const { t } = useI18n()
+const dialogVisible = ref(false)
+const currentStep = ref(0)
+const sendLoading = ref(false)
+const templateLoading = ref(false)
+const employeeLoading = ref(false)
+const employeeLoaded = ref(false)
+const employeeTotal = ref(0)
+const monthRecordId = ref<number>()
 const employeeList = ref<SalarySlipSendRecordApi.SalarySlipSendEmployeeVO[]>([]) // 待发员工
-const selectedEmployeeIdSet = ref<Set<number>>(new Set()) // 已选员工编号
-const templateList = ref<SalarySlipTemplateApi.SalarySlipTemplateVO[]>([]) // 工资条模板
-const selectedTemplateId = ref<number>() // 选中的模板编号
+const selectedEmployeeIdSet = ref<Set<number>>(new Set())
+const templateList = ref<SalarySlipTemplateApi.SalarySlipTemplateVO[]>([])
+const selectedTemplateId = ref<number>()
 const sendTemplate = ref<SalarySlipTemplateApi.SalarySlipTemplateVO>() // 本次发放的模板快照
-const templateFormRef = ref<InstanceType<typeof SalarySlipTemplateForm>>() // 模板表单
-const templateEditorRef = ref<InstanceType<typeof SalarySlipTemplateOptionEditor>>() // 模板明细
-const employeeTableRef = ref() // 员工表格
+const templateFormRef = ref<InstanceType<typeof SalarySlipTemplateForm>>()
+const templateEditorRef = ref<InstanceType<typeof SalarySlipTemplateOptionEditor>>()
+const employeeTableRef = ref()
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -211,9 +211,8 @@ const queryParams = reactive({
   deptId: undefined as number | undefined,
   sent: false as boolean | undefined
 }) // 员工筛选
-const selectedEmployeeIds = computed(() => Array.from(selectedEmployeeIdSet.value)) // 选中的员工编号
+const selectedEmployeeIds = computed(() => Array.from(selectedEmployeeIdSet.value))
 
-/** 当前选中的工资条模板 */
 const selectedTemplate = computed(() =>
   templateList.value.find((template) => template.id === selectedTemplateId.value)
 )
@@ -323,7 +322,7 @@ function handleSelectionChange(rows: SalarySlipSendRecordApi.SalarySlipSendEmplo
   selectedEmployeeIdSet.value = new Set(selectedEmployeeIdSet.value)
 }
 
-const emit = defineEmits(['success']) // 定义 success 事件
+const emit = defineEmits(['success'])
 
 /** 发放工资条 */
 async function submitForm(all: boolean) {

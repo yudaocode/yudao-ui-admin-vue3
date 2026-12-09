@@ -368,8 +368,7 @@ const unavailableSetCode = computed(() => {
   const saved = template.value?.setCode
   return saved && !dataSetOptions.value.some((item) => item.code === saved) ? saved : ''
 })
-/** 当前选择与库里保存的关联一致：试查走模板取数接口 */
-const isSavedDataSet = computed(() => !!setCode.value && setCode.value === template.value?.setCode)
+const isSavedDataSet = computed(() => !!setCode.value && setCode.value === template.value?.setCode) // 当前选择与库里保存的关联一致：试查走模板取数接口
 const dataSetTitle = computed(() =>
   dataSetMeta.value ? `${dataSetMeta.value.name}（${setCode.value}）` : setCode.value
 )
@@ -422,7 +421,7 @@ const dataSetLabel = (code: string) => {
   return code === unavailableSetCode.value ? `${code}（已停用或不可选，保存时保留关联）` : code
 }
 
-const dataSetVisible = ref(false) // 数据集管理弹窗
+const dataSetVisible = ref(false)
 const dataSetDraft = ref('') // 弹窗里的选择：点「确定」才应用，取消不改当前关联
 
 /** 打开数据集管理：从当前关联开始选 */
@@ -453,13 +452,12 @@ const openTryDialog = () => {
   tryVisible.value = true
 }
 
-/** 试查结果的列：前 20 行字段的并集 */
 const tryColumns = computed(() => {
   const columns = new Set<string>()
   for (const row of (tryRows.value || []).slice(0, 20))
     Object.keys(row).forEach((key) => columns.add(key))
   return [...columns]
-})
+}) // 试查结果的列：前 20 行字段的并集
 
 /** 试查：已保存的关联按模板取数；未保存的新选择用数据集测试预览，沿用数据集的权限 */
 const handleTry = async () => {
@@ -545,24 +543,22 @@ const fieldGroups = computed<FieldGroup[]>(() => {
   return groups
 })
 
-/** 属性面板的字段下拉：同一字段只列一次 */
 const fieldOptions = computed(() => {
   const seen = new Set<string>()
   return fieldGroups.value
     .flatMap((group) => group.fields)
     .filter((field) => !seen.has(field.value) && seen.add(field.value))
     .map((field) => ({ ...field, label: `${field.label} · ${field.value}` }))
-})
+}) // 属性面板的字段下拉：同一字段只列一次
 
 /** 明细表格的列：样例优先，其次数据集（两者都是无原型对象，按路径取不会命中原型属性） */
 const tableColumns = (path: string): string[] | undefined =>
   sampleFields.value.tables[path] || dataSetFields.value.tables[path]
 
-/** 表格列字段：选中表格绑定的明细数组的行内字段 */
 const columnFieldOptions = computed(() => {
   const path = selection.value?.options.field
   return (tableColumns(path) || []).map((field) => ({ label: field, value: field }))
-})
+}) // 表格列字段：选中表格绑定的明细数组的行内字段
 
 /** 字段转画布元素 */
 const fieldPayload = (field: { label: string; value: string }) => {

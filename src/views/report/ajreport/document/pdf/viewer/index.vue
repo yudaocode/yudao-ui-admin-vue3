@@ -155,8 +155,7 @@ import {
 
 defineOptions({ name: 'AjPdfViewer' })
 
-/** 导出的处理方式 */
-const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const
+const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const // 导出的处理方式
 
 const props = defineProps({
   // 内嵌查看时填满父容器，独立查看时使用整屏高度
@@ -200,8 +199,7 @@ const paramGroups = ref<ParamGroup[]>([]) // 查询表单
 const collapsed = ref(true) // 默认收起查询栏
 const loading = ref(false)
 const exporting = ref(false)
-// 中文字体来源（标题栏悬停提示）
-const fontLabel = ref('')
+const fontLabel = ref('') // 中文字体来源（标题栏悬停提示）
 /**
  * 屏幕上这一版预览：浏览器生成成功才记下。blob 是这份 PDF，打印、浏览器处理导出都用它；
  * url 是它的对象地址（打印、回退显示用，换版、离开页面时释放）；
@@ -215,8 +213,7 @@ const rendered = shallowRef<{
   setParam: Record<string, Record<string, any> | null>
   fallback: string
 } | null>(null)
-// 预览失败的原因：屏幕上还没有预览时显示在空白处
-const previewError = ref('')
+const previewError = ref('') // 预览失败的原因：屏幕上还没有预览时显示在空白处
 // 当前的只读查看及其挂载节点：每次预览各用一个子节点，换版、离开页面时连同节点一起销毁
 let viewHandle: AjPdfViewHandle | null = null
 let viewElement: HTMLElement | null = null
@@ -236,8 +233,7 @@ const canExport = computed(() => !!props.shareToken || !!currentReportCode.value
 const hasViewPermission = computed(
   () => !!props.shareToken || checkPermi([AJ_PERMISSION.DOCUMENT.query, AJ_PERMISSION.DOCUMENT.design])
 )
-// 打印：查询中、或屏幕上没有成功的预览时不可用
-const outputReady = computed(() => !loading.value && !!rendered.value)
+const outputReady = computed(() => !loading.value && !!rendered.value) // 打印：查询中、或屏幕上没有成功的预览时不可用
 
 /** 匿名请求：提示「链接已失效」时先换一次新令牌再重试一次；换不到则由分享页切到失效状态 */
 const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promise<T> => {
@@ -401,8 +397,7 @@ const failPreview = (text: string, notify: boolean) => {
   return false
 }
 
-// 生成 PDF 用的 pdf 入口：只记成功的加载，失败时下次预览重试
-let browserRuntime: UniverPdfRuntime | null = null
+let browserRuntime: UniverPdfRuntime | null = null // 生成 PDF 用的 pdf 入口：只记成功的加载，失败时下次预览重试
 
 /**
  * 预览：

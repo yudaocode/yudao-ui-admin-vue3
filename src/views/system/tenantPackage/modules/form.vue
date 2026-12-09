@@ -30,10 +30,10 @@ const formRules = reactive<FormRules<TenantPackageSaveReqVO>>({
   menuIds: [{ required: true, message: '关联的菜单编号不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const menuOptions = ref<any[]>([]) // 菜单树
-const menuExpand = ref(false) // 是否展开全部
+const menuOptions = ref<any[]>([])
+const menuExpand = ref(false)
 const treeRef = ref<TreeInstance>()
-const treeNodeAll = ref(false) // 是否全选
+const treeNodeAll = ref(false)
 
 /** 构建表单默认值，含数组字段，每次返回新对象 */
 function buildDefaultData(): Partial<TenantPackageSaveReqVO> {

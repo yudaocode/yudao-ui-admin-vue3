@@ -96,11 +96,10 @@ const validateWorkflow = async () => {
 }
 
 const currentStep = ref(-1) // 当前步骤；-1 表示数据未加载完成
-/** 步骤及其校验：切换步骤、保存前依次执行 */
 const steps = [
   { title: '基本信息', validator: validateBasic },
   { title: '工作流设计', validator: validateWorkflow }
-]
+] // 步骤及其校验：切换步骤、保存前依次执行
 
 /** 工作流表单；graph 为已保存的图字符串，保存时以 workflowData 为准 */
 const formData: any = ref({

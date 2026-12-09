@@ -36,7 +36,6 @@ const formRules = reactive<FormRules<DictDataSaveReqVO>>({
 })
 const formRef = ref<FormInstance>()
 
-/** 数据标签回显样式 */
 const colorTypeOptions = readonly([
   {
     value: 'default',
@@ -62,7 +61,7 @@ const colorTypeOptions = readonly([
     value: 'danger',
     label: '危险'
   }
-])
+]) // 数据标签回显样式
 
 /** 打开表单 */
 async function open(id?: number, dictType?: string) {

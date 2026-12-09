@@ -189,24 +189,20 @@ const props = defineProps({
 })
 const prefix = inject<string>('prefix')
 
-// 审批人与提交人为同一人时
-const assignStartUserHandlerTypeEl = ref()
+const assignStartUserHandlerTypeEl = ref() // 审批人与提交人为同一人时
 const assignStartUserHandlerType = ref()
 
-// 审批人拒绝时
-const rejectHandlerTypeEl = ref()
+const rejectHandlerTypeEl = ref() // 审批人拒绝时
 const rejectHandlerType = ref()
 const returnNodeIdEl = ref()
 const returnNodeId = ref()
 const returnTaskList = ref<ReturnTask[]>([])
 
-// 审批人为空时
-const assignEmptyHandlerTypeEl = ref()
+const assignEmptyHandlerTypeEl = ref() // 审批人为空时
 const assignEmptyHandlerType = ref()
 const assignEmptyUserIdsEl = ref()
 const assignEmptyUserIds = ref<Array<string | number>>([])
 
-// 操作按钮
 const buttonsSettingEl = ref<any[]>([])
 const { btnDisplayNameEdit, changeBtnDisplayName } = useButtonsSetting()
 const btnDisplayNameBlurEvent = (index: number) => {
@@ -216,18 +212,14 @@ const btnDisplayNameBlurEvent = (index: number) => {
   updateElementExtensions()
 }
 
-// 字段权限
 const fieldsPermissionEl = ref<any[]>([])
 const { formType, fieldsPermissionConfig, getNodeConfigFormFields, getFieldsPermission } =
   useFormFieldsPermission(FieldPermissionType.READ)
 
-// 审批类型
 const approveType = ref({ value: ApproveType.USER })
 
-// 是否需要签名
 const signEnable = ref({ value: false })
 
-// 审批意见
 const reasonRequire = ref({ value: false })
 
 const elExtensionElements = ref()
@@ -473,7 +465,6 @@ function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
 
 function useButtonsSetting() {
   const buttonsSetting = ref<ButtonSetting[]>()
-  // 操作按钮显示名称可编辑
   const btnDisplayNameEdit = ref<boolean[]>([])
   const changeBtnDisplayName = (index: number) => {
     btnDisplayNameEdit.value[index] = true
@@ -487,7 +478,7 @@ function useButtonsSetting() {
 
 // DONE @lesan：这个页面，有一些 idea 红色报错，咱要不要 fix 下！
 
-const userOptions = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
+const userOptions = ref<UserApi.UserSimpleRespVO[]>([])
 onMounted(async () => {
   // 获得用户列表
   userOptions.value = await UserApi.getSimpleUserList()

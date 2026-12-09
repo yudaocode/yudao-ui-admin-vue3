@@ -40,7 +40,7 @@ const formRules = reactive<FormRules<SmsTemplateSaveReqVO>>({
   channelId: [{ required: true, message: '短信渠道编号不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const channelList = ref<SmsChannelSimpleRespVO[]>([]) // 短信渠道选项
+const channelList = ref<SmsChannelSimpleRespVO[]>([])
 
 /** 打开表单 */
 async function open(id?: number) {

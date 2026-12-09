@@ -72,9 +72,9 @@ import { BpmProcessInstanceStatus } from '@/utils/constants'
 defineOptions({ name: 'OaReimbursementDetail' })
 
 const props = defineProps<{ id?: number | string }>() // 费用报销编号，BPM 通过业务编号传入
-const route = useRoute() // 路由参数
-const detailLoading = ref(false) // 详情的加载中
-const detailData = ref<ReimbursementApi.ReimbursementVO>({ items: [], fileUrls: [] }) // 详情数据
+const route = useRoute()
+const detailLoading = ref(false)
+const detailData = ref<ReimbursementApi.ReimbursementVO>({ items: [], fileUrls: [] })
 
 /** 查询详情 */
 async function getInfo() {

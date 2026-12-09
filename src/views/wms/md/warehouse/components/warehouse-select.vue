@@ -26,7 +26,7 @@ const emit = defineEmits<{
 }>()
 
 const warehouseList = ref<WmsWarehouseRespVO[]>([])
-const filteredList = ref<WmsWarehouseRespVO[]>([]) // 过滤后的仓库列表
+const filteredList = ref<WmsWarehouseRespVO[]>([])
 
 const selectValue = computed({
   get: () => props.modelValue,

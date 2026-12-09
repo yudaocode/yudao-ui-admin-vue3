@@ -23,7 +23,7 @@ const { query } = useRoute()
 const { delView } = useTagsViewStore()
 
 const formLoading = ref(false)
-const activeName = ref('colum') // 当前激活的页签
+const activeName = ref('colum')
 const basicInfoRef = ref<InstanceType<typeof BasicInfoForm>>()
 const generateInfoRef = ref<InstanceType<typeof GenerateInfoForm>>()
 const formData = ref<CodegenDetailRespVO>({

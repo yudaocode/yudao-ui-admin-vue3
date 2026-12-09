@@ -325,16 +325,16 @@ const alphabetOptions = [
   ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((value) => ({ label: value, value }))
 ] // 姓名拼音首字母选项
 
-const message = useMessage() // 消息弹窗
-const currentUserId = useUserStore().getUser.id // 当前用户编号
-const loading = ref(true) // 列表加载中
-const list = ref<ContactApi.OaContactVO[]>([]) // 外部联系人列表
-const total = ref(0) // 列表总数
+const message = useMessage()
+const currentUserId = useUserStore().getUser.id
+const loading = ref(true)
+const list = ref<ContactApi.OaContactVO[]>([])
+const total = ref(0)
 const activeCategory = ref('all') // 左侧当前选中的分类
-const categoryList = ref<ContactCategoryApi.OaContactCategoryVO[]>([]) // 联系人分类列表
-const categoryDialogRef = ref<InstanceType<typeof OaContactCategoryList>>() // 分类管理弹窗 Ref
-const detailRef = ref<InstanceType<typeof OaContactDetail>>() // 联系人详情弹窗 Ref
-const formRef = ref<InstanceType<typeof OaContactForm>>() // 联系人表单 Ref
+const categoryList = ref<ContactCategoryApi.OaContactCategoryVO[]>([])
+const categoryDialogRef = ref<InstanceType<typeof OaContactCategoryList>>()
+const detailRef = ref<InstanceType<typeof OaContactDetail>>()
+const formRef = ref<InstanceType<typeof OaContactForm>>()
 const activeScene = ref<number>(OA_CONTACT_SCENE_TYPE.MINE) // 当前列表场景，不作为查询参数传递
 const queryParams = reactive({
   pageNo: 1,
@@ -343,18 +343,18 @@ const queryParams = reactive({
   categoryId: undefined as number | undefined,
   handleStatus: undefined as boolean | undefined,
   alphabet: ''
-}) // 查询参数
-const queryFormRef = ref() // 搜索表单 Ref
+})
+const queryFormRef = ref()
 
-const shareDialogVisible = ref(false) // 共享弹窗是否显示
-const shareLoading = ref(false) // 共享请求提交中
-const shareContactId = ref<number>() // 共享联系人编号
+const shareDialogVisible = ref(false)
+const shareLoading = ref(false)
+const shareContactId = ref<number>()
 const shareUserIds = ref<number[]>([]) // 共享接收人编号列表
 const sharedUserIds = ref<number[]>([]) // 已共享的接收人编号列表
-const handleDialogVisible = ref(false) // 处理共享弹窗是否显示
-const handleLoading = ref(false) // 共享处理请求提交中
-const handleDialogTitle = ref('处理共享联系人') // 处理共享弹窗标题
-const handleContactId = ref<number>() // 处理联系人编号
+const handleDialogVisible = ref(false)
+const handleLoading = ref(false)
+const handleDialogTitle = ref('处理共享联系人')
+const handleContactId = ref<number>()
 const handleCategoryId = ref<number>() // 接收人的分类编号
 
 /** 查询联系人列表 */

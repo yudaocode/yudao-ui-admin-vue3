@@ -127,12 +127,12 @@ const emit = defineEmits<{
   selected: [rows: EmployeeApi.HrmEmployeeVO[]]
 }>() // 定义 selected 事件，用于返回选中的员工
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<EmployeeSelectRow[]>([]) // 列表的数据
+const dialogVisible = ref(false)
+const loading = ref(false)
+const total = ref(0)
+const list = ref<EmployeeSelectRow[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -144,11 +144,11 @@ const queryParams = reactive({
 
 // ==================== 选中状态 ====================
 
-const tableRef = ref() // 表格 Ref
+const tableRef = ref()
 const selectedRowMap = ref(new Map<number, EmployeeSelectRow>()) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
 const selectedRadioRow = ref<EmployeeSelectRow>() // 单选模式：选中行
-const disabledIds = ref<number[]>([]) // 禁选员工 ID
+const disabledIds = ref<number[]>([])
 
 // ==================== 员工查询 ====================
 

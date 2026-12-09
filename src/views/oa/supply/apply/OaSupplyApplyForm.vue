@@ -120,20 +120,20 @@ import { OaSupplyItemSelect } from '@/views/oa/supply/item/components'
 
 defineOptions({ name: 'OaSupplyApplyForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单加载中
-const formData = ref<SupplyApplyApi.SupplyApplyVO>({ items: [], fileUrls: [] }) // 表单数据
+const { t } = useI18n()
+const message = useMessage()
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formData = ref<SupplyApplyApi.SupplyApplyVO>({ items: [], fileUrls: [] })
 const formRules = reactive({
   applyTime: [{ required: true, message: '领用日期不能为空', trigger: 'change' }],
   useType: [{ required: true, message: '使用类型不能为空', trigger: 'change' }],
   pickupMethod: [{ required: true, message: '领取方式不能为空', trigger: 'change' }],
   reason: [{ required: true, whitespace: true, message: '申请事由不能为空', trigger: 'blur' }]
-}) // 表单校验规则
-const formRef = ref() // 表单引用
-const itemSelectRef = ref() // 物品选择弹窗
+})
+const formRef = ref()
+const itemSelectRef = ref()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -167,7 +167,7 @@ function handleSelectItem(item: SupplyItemVO) {
   })
 }
 
-const emit = defineEmits(['success']) // 操作成功
+const emit = defineEmits(['success'])
 
 /** 保存申请，草稿仅表示尚未提交审批 */
 async function submitForm() {

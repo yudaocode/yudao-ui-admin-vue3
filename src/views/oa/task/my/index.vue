@@ -145,10 +145,10 @@ import { getTaskStatusProgress } from '@/views/oa/utils/format'
 
 defineOptions({ name: 'OaTaskMy' })
 
-const message = useMessage() // 消息弹窗
-const loading = ref(true) // 列表加载中
-const list = ref<TaskApi.OaTaskVO[]>([]) // 任务列表
-const total = ref(0) // 列表总数
+const message = useMessage()
+const loading = ref(true)
+const list = ref<TaskApi.OaTaskVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -158,9 +158,9 @@ const queryParams = reactive({
   canceled: undefined,
   publisherUserId: undefined,
   publishTime: undefined
-}) // 查询参数
-const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
-const detailRef = ref<InstanceType<typeof OaTaskDetail>>() // 任务详情 Ref
+})
+const queryFormRef = ref<FormInstance>()
+const detailRef = ref<InstanceType<typeof OaTaskDetail>>()
 
 /** 查询任务列表 */
 async function getList() {

@@ -30,15 +30,15 @@ import FmsHomeShortcuts from './modules/shortcuts.vue'
 
 defineOptions({ name: 'FmsHome' })
 
-const fmsStore = useFmsStore() // FMS Store
+const fmsStore = useFmsStore()
 
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId)
 const loading = ref(false) // 首页加载状态
-const metricLoading = ref(false) // 指标明细加载状态
+const metricLoading = ref(false)
 const home = ref<FmsHomeRespVO>() // 首页数据
-const metricDetail = ref<FmsHomeMetricDetailRespVO>() // 指标明细
-const selectedMetricKey = ref<string>() // 选中的指标标识
-let metricRequestSequence = 0 // 指标明细请求序号
+const metricDetail = ref<FmsHomeMetricDetailRespVO>()
+const selectedMetricKey = ref<string>()
+let metricRequestSequence = 0
 
 watch(accountSetId, init, { immediate: true })
 

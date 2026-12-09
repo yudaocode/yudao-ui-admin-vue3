@@ -26,10 +26,10 @@ const formData = reactive({
   dataScopeDeptIds: []
 })
 const formRef = ref<FormInstance>()
-const deptOptions = ref<any[]>([]) // 部门树
-const deptExpand = ref(true) // 是否展开全部
-const treeRef = ref() // 部门树组件
-const treeNodeAll = ref(false) // 是否全选
+const deptOptions = ref<any[]>([])
+const deptExpand = ref(true)
+const treeRef = ref()
+const treeNodeAll = ref(false)
 const checkStrictly = ref(true) // 父子是否联动，为 true 时选中父节点自动选中子节点
 
 /** 打开弹窗 */

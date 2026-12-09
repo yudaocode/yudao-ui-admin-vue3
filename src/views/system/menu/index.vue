@@ -34,8 +34,7 @@ const queryFormRef = ref<FormInstance>()
 const isExpandAll = ref(false) // 是否展开，默认全部折叠
 const expandedRowKeys = ref<number[]>([])
 const formRef = ref<InstanceType<typeof MenuForm>>()
-/** 菜单状态更新中的映射，key 为菜单编号，value 为是否更新中 */
-const menuStatusUpdating = ref<Record<number, boolean>>({})
+const menuStatusUpdating = ref<Record<number, boolean>>({}) // 菜单状态更新中的映射，key 为菜单编号，value 为是否更新中
 
 /** 虚拟列表表格的列（Column<T> 的 T 为单元格数据 cellData 的类型，各列取自 MenuRespVO 不同字段） */
 const columns: Column<MenuRespVO[keyof MenuRespVO]>[] = [

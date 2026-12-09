@@ -167,14 +167,14 @@ import OaAnnouncementForm from './OaAnnouncementForm.vue'
 
 defineOptions({ name: 'OaAnnouncementList' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
+const message = useMessage()
+const { t } = useI18n()
 
-const loading = ref(true) // 列表的加载中
-const list = ref<AnnouncementApi.OaAnnouncementVO[]>([]) // 公告列表
-const total = ref(0) // 列表的总条数
-const formRef = ref<InstanceType<typeof OaAnnouncementForm>>() // 公告表单 Ref
-const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>() // 公告详情 Ref
+const loading = ref(true)
+const list = ref<AnnouncementApi.OaAnnouncementVO[]>([])
+const total = ref(0)
+const formRef = ref<InstanceType<typeof OaAnnouncementForm>>()
+const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>()
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -182,8 +182,8 @@ const queryParams = reactive({
   type: undefined,
   priority: undefined,
   createTime: []
-}) // 查询参数
-const queryFormRef = ref() // 搜索表单 Ref
+})
+const queryFormRef = ref()
 
 /** 查询公告列表 */
 async function getList() {

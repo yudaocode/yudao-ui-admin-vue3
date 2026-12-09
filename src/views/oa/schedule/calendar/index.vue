@@ -185,11 +185,11 @@ const queryParams = reactive({
   title: undefined,
   type: undefined,
   priority: undefined
-}) // 查询参数
-const queryFormRef = ref() // 搜索的表单
-const calendarLoading = ref(false) // 日历加载中
-const calendarDate = ref(new Date()) // 当前日历日期
-const calendarView = ref<'month' | 'week' | 'day'>('month') // 当前视图
+})
+const queryFormRef = ref()
+const calendarLoading = ref(false)
+const calendarDate = ref(new Date())
+const calendarView = ref<'month' | 'week' | 'day'>('month')
 const viewLabel = computed(() => ({ month: '月', week: '周', day: '日' })[calendarView.value])
 const calendarRange = computed(() => {
   const date = dayjs(calendarDate.value)
@@ -216,7 +216,7 @@ const calendarTitle = computed(() =>
     ? dayjs(calendarDate.value).format('YYYY 年 MM 月')
     : `${calendarRange.value[0].slice(0, 10)} ~ ${calendarRange.value[1].slice(0, 10)}`
 )
-const calendarList = ref<ScheduleApi.OaScheduleVO[]>([]) // 当前月份日程列表
+const calendarList = ref<ScheduleApi.OaScheduleVO[]>([])
 const calendarScheduleMap = computed(() => {
   const result = new Map<string, ScheduleApi.OaScheduleVO[]>()
   // 跨天日程分别归入覆盖的每个自然日
@@ -300,8 +300,8 @@ function handleCalendarDateChange(date: string) {
   calendarDate.value = dayjs(date).toDate()
 }
 
+const detailRef = ref<InstanceType<typeof OaScheduleDetail>>()
 /** 查看日程详情 */
-const detailRef = ref<InstanceType<typeof OaScheduleDetail>>() // 日程详情 Ref
 function openDetail(id: number) {
   detailRef.value?.open(id)
 }
@@ -314,8 +314,8 @@ function resetQuery() {
   handleQuery()
 }
 
+const formRef = ref<InstanceType<typeof OaScheduleForm>>()
 /** 添加/修改操作 */
-const formRef = ref<InstanceType<typeof OaScheduleForm>>() // 日程表单 Ref
 function openForm(type: string, id?: number) {
   formRef.value?.open(type, id)
 }

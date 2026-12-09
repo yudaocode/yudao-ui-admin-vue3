@@ -298,12 +298,12 @@ import {
 
 defineOptions({ name: 'HrmRecruitPostForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref<RecruitPostApi.HrmRecruitPostVO>({
   id: undefined,
@@ -327,8 +327,8 @@ const formData = ref<RecruitPostApi.HrmRecruitPostVO>({
   emergencyLevel: HrmRecruitEmergencyLevel.URGENT,
   postTypeId: undefined
 })
-const salaryNegotiable = ref(false) // 薪资是否面议
-const ageUnlimited = ref(false) // 年龄是否不限
+const salaryNegotiable = ref(false)
+const ageUnlimited = ref(false)
 
 /** 校验薪资范围 */
 function validateSalaryRange(_rule: unknown, _value: unknown, callback: (error?: Error) => void) {
@@ -358,7 +358,6 @@ function validateAgeRange(_rule: unknown, _value: unknown, callback: (error?: Er
   callback()
 }
 
-/** 表单校验规则 */
 const formRules = reactive<FormRules>({
   postName: [
     { required: true, message: '职位名称不能为空', trigger: 'blur' },
@@ -370,8 +369,8 @@ const formRules = reactive<FormRules>({
   minSalary: [{ validator: validateSalaryRange, trigger: ['blur', 'change'] }],
   minAge: [{ validator: validateAgeRange, trigger: ['blur', 'change'] }]
 })
-const formRef = ref<FormInstance>() // 表单 Ref
-const postTypeTree = ref<Tree[]>([]) // 招聘职位类型树
+const formRef = ref<FormInstance>()
+const postTypeTree = ref<Tree[]>([])
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -430,7 +429,7 @@ function handleAgeUnlimitedChange() {
 
 const emit = defineEmits<{
   success: []
-}>() // 定义 success 事件，用于操作成功后的回调
+}>()
 
 /** 提交表单 */
 async function submitForm() {

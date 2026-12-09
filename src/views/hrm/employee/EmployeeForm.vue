@@ -410,14 +410,14 @@ import {
 
 defineOptions({ name: 'HrmEmployeeForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；candidate - 候选人转员工
-const formData = ref<EmployeeApi.HrmEmployeeVO>(createDefaultFormData()) // 表单数据
+const formData = ref<EmployeeApi.HrmEmployeeVO>(createDefaultFormData())
 const formRules: FormRules = {
   name: [{ required: true, message: '员工姓名不能为空', trigger: 'blur' }],
   jobNumber: [
@@ -464,9 +464,9 @@ const formRules: FormRules = {
       trigger: 'change'
     }
   ]
-} // 表单校验规则
-const formRef = ref<FormInstance>() // 表单 Ref
-const activeTab = ref('personal') // 当前选中的页签
+}
+const formRef = ref<FormInstance>()
+const activeTab = ref('personal')
 const createFieldVisibleMap = ref<Record<number, Set<string>>>({}) // 新建员工字段配置
 const entryStatusOptions = computed(() => {
   const options = getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS)
@@ -611,7 +611,7 @@ async function open(type: string, id?: number, defaultData?: Partial<EmployeeApi
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 
 /** 确认入职和再入职不允许选择未来时间 */
 function disableFutureDate(date: Date) {

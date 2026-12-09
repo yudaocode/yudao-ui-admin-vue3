@@ -50,18 +50,14 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: number | string | number[] | string[] | undefined): void
 }>()
 
-// 树形选择器配置
 const treeProps = {
   label: 'name',
   value: 'id',
   children: 'children'
 }
 
-// 部门树形数据
 const deptTree = ref<any[]>([])
-// 原始部门列表（用于 returnType='name' 时查找名称）
-const deptList = ref<DeptSimpleRespVO[]>([])
-// 当前选中值
+const deptList = ref<DeptSimpleRespVO[]>([]) // 原始部门列表（用于 returnType='name' 时查找名称）
 const selectedValue = ref<number | string | number[] | string[] | undefined>()
 
 // 加载部门树形数据

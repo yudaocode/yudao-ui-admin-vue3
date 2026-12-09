@@ -361,7 +361,7 @@ const ADDABLE_NODE_TYPES = [
   AiWorkflowNodeTypeEnum.CODE
 ]
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const {
   fitView,
   findNode,
@@ -406,8 +406,7 @@ const buildInitialGraph = () => {
 const initialGraph = buildInitialGraph() // 只在创建时读取一次，之后以 Vue Flow 内部状态为准
 
 const selectedId = ref<string>() // 选中的节点编号，右侧面板编辑该节点
-/** 选中的节点；已删除时为空 */
-const selectedNode = computed(() => (selectedId.value ? findNode(selectedId.value) : undefined))
+const selectedNode = computed(() => (selectedId.value ? findNode(selectedId.value) : undefined)) // 选中的节点；已删除时为空
 
 /** 节点卡片摘要中需要模型名称的模型类型：对话（大模型、思维导图）、图片及多媒体节点 */
 const SUMMARY_MODEL_TYPES = [
@@ -698,8 +697,7 @@ const getData = (): WorkflowGraph => {
   )
 }
 
-/** 最近一次校验的错误，用于标记节点、连线 */
-const graphErrors = ref<WorkflowGraphError[]>([])
+const graphErrors = ref<WorkflowGraphError[]>([]) // 最近一次校验的错误，用于标记节点、连线
 /** 节点的校验错误：用于节点卡片标红和右侧面板展示 */
 const errorsOf = (nodeId: string) => graphErrors.value.filter((item) => item.nodeId === nodeId)
 

@@ -58,7 +58,7 @@ const fmsStore = useFmsStore() // FMS 状态
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
-const currentAuxiliaryType = ref<FmsAuxiliaryTypeRespVO>() // 当前辅助核算类别
+const currentAuxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
 const formData = ref<FmsAuxiliaryItemSaveReqVO>({
   id: undefined,
   accountSetId: 0,

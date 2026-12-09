@@ -157,11 +157,11 @@ import OaSupplyApplyDetail from './OaSupplyApplyDetail.vue'
 
 defineOptions({ name: 'OaSupplyApply' })
 
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
-const loading = ref(true) // 列表加载中
-const list = ref<SupplyApplyApi.SupplyApplyVO[]>([]) // 列表数据
-const total = ref(0) // 列表总数
+const message = useMessage()
+const router = useRouter()
+const loading = ref(true)
+const list = ref<SupplyApplyApi.SupplyApplyVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -169,10 +169,10 @@ const queryParams = reactive({
   status: undefined,
   deptId: undefined,
   createTime: []
-}) // 查询条件
-const queryFormRef = ref() // 搜索表单
-const formRef = ref() // 申请表单
-const detailRef = ref() // 详情弹窗
+})
+const queryFormRef = ref()
+const formRef = ref()
+const detailRef = ref()
 
 /** 查询列表 */
 async function getList() {

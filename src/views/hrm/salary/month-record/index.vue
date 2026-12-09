@@ -178,15 +178,15 @@ import SalarySlipSendForm from '../slip/send-record/SalarySlipSendForm.vue'
 
 defineOptions({ name: 'HrmSalaryMonthRecord' })
 
-const message = useMessage() // 消息弹窗
-const pageLoading = ref(false) // 页面加载中
-const createLoading = ref(false) // 工资表创建中
+const message = useMessage()
+const pageLoading = ref(false)
+const createLoading = ref(false)
 const record = ref<SalaryMonthRecordApi.SalaryMonthRecordVO>({}) // 工资表
 const loading = ref(false) // 员工工资加载中
-const total = ref(0) // 员工工资总数
-const list = ref<SalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecordVO[]>([]) // 员工工资列表
-const employeeChangeCount = ref<Record<number, number>>({}) // 员工异动分类数量
-const summaryList = ref<SalaryOptionValueVO[]>([]) // 工资项汇总
+const total = ref(0)
+const list = ref<SalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecordVO[]>([])
+const employeeChangeCount = ref<Record<number, number>>({})
+const summaryList = ref<SalaryOptionValueVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -195,14 +195,14 @@ const queryParams = reactive({
   jobNumber: undefined as string | undefined,
   deptId: undefined as number | undefined,
   employeeChangeType: HrmSalaryEmployeeChangeType.ALL
-}) // 查询参数
-const batchFormRef = ref<InstanceType<typeof SalaryBatchEmployeeRecordForm>>() // 批量编辑表单
-const computeFormRef = ref<InstanceType<typeof SalaryMonthComputeForm>>() // 核算表单
-const slipSendFormRef = ref<InstanceType<typeof SalarySlipSendForm>>() // 工资条发放表单
-const readinessAlertRef = ref<InstanceType<typeof SalaryPayrollReadinessAlert>>() // 核算准备提示
-const isArchived = computed(() => record.value.status === HrmSalaryMonthStatus.HISTORY) // 是否已归档
-const isComputed = computed(() => record.value.status === HrmSalaryMonthStatus.COMPUTED) // 是否已核算
-const isWritable = computed(() => !isArchived.value) // 是否可编辑
+})
+const batchFormRef = ref<InstanceType<typeof SalaryBatchEmployeeRecordForm>>()
+const computeFormRef = ref<InstanceType<typeof SalaryMonthComputeForm>>()
+const slipSendFormRef = ref<InstanceType<typeof SalarySlipSendForm>>()
+const readinessAlertRef = ref<InstanceType<typeof SalaryPayrollReadinessAlert>>()
+const isArchived = computed(() => record.value.status === HrmSalaryMonthStatus.HISTORY)
+const isComputed = computed(() => record.value.status === HrmSalaryMonthStatus.COMPUTED)
+const isWritable = computed(() => !isArchived.value)
 const employeeChangeTabs = [
   { type: HrmSalaryEmployeeChangeType.ALL, label: '计薪人数' },
   { type: HrmSalaryEmployeeChangeType.ENTRY, label: '新入职' },
@@ -210,7 +210,7 @@ const employeeChangeTabs = [
   { type: HrmSalaryEmployeeChangeType.REGULAR, label: '转正' },
   { type: HrmSalaryEmployeeChangeType.TRANSFER, label: '调岗' }
 ]
-const optionColumns = computed(() => getLeafOptions(record.value.optionHeaders)) // 动态薪资项列
+const optionColumns = computed(() => getLeafOptions(record.value.optionHeaders))
 const summaryMap = computed<Record<number, number>>(() =>
   Object.fromEntries(
     summaryList.value

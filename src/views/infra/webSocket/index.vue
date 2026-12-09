@@ -8,7 +8,6 @@ import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'InfraWebSocket' })
 
-/** 上行消息类型 */
 const SEND_TYPE = 'demo-message-send'
 
 type Direction = 'receive' | 'send' | 'system'
@@ -19,26 +18,23 @@ const DIRECTION_META = {
   system: { text: '系统', tag: 'info' as const }
 }
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 const refreshToken = getRefreshToken() // 使用 refreshToken 的原因：WebSocket 无法方便的刷新访问令牌
 const server =
-  (import.meta.env.VITE_BASE_URL + '/infra/ws').replace('http', 'ws') + '?token=' + refreshToken // WebSocket 服务地址
-/** 展示用的服务地址：令牌只保留首尾 4 位 */
+  (import.meta.env.VITE_BASE_URL + '/infra/ws').replace('http', 'ws') + '?token=' + refreshToken
 const maskedServer = computed(() => {
   const token = refreshToken || ''
   const masked = token.length > 8 ? `${token.slice(0, 4)}****${token.slice(-4)}` : '****'
   return token ? server.replace(token, masked) : server
-})
+}) // 展示用的服务地址：令牌只保留首尾 4 位
 
-/** 发起 WebSocket 连接 */
 const { status, data, send, close, open } = useWebSocket(server, {
   autoReconnect: true,
   heartbeat: true
 })
-const isOpen = computed(() => status.value === 'OPEN') // WebSocket 连接是否打开
+const isOpen = computed(() => status.value === 'OPEN')
 
-/** 连接状态的展示：文案、标签颜色、圆点颜色、操作提示 */
 const statusMeta = computed(() => {
   switch (status.value) {
     case 'OPEN':
@@ -63,10 +59,10 @@ const statusMeta = computed(() => {
         hint: '连接未建立，开启连接后才能发送消息'
       }
   }
-})
+}) // 连接状态的展示：文案、标签颜色、圆点颜色、操作提示
 
 /** 连接时长、最近心跳 */
-const openedAt = ref<number>() // 本次连接建立的时间
+const openedAt = ref<number>()
 const lastPongAt = ref<number>() // 最近一次收到 pong 的时间
 const now = ref(Date.now()) // 当前时间，用于计算连接时长
 let timer: ReturnType<typeof setInterval> | undefined
@@ -79,7 +75,6 @@ const duration = computed(() => {
   return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`
 })
 
-/** 状态栏 */
 const statusItems = computed(() => [
   {
     label: '连接状态',
@@ -100,7 +95,6 @@ const statusItems = computed(() => [
   { label: '已连接时长', value: duration.value, class: '' }
 ])
 
-/** 消息记录 */
 const messageList = ref<MessageItem[]>([]) // 最新的在前
 const filter = ref<'all' | Direction>('all')
 const filteredMessages = computed(() =>
@@ -177,8 +171,7 @@ watchEffect(() => {
   }
 })
 
-/** 发送消息 */
-const sendText = ref('') // 发送内容
+const sendText = ref('')
 const sendUserId = ref<number>() // 接收人，为空时群发
 const buildFrame = () =>
   JSON.stringify({
@@ -187,6 +180,7 @@ const buildFrame = () =>
     content: JSON.stringify({ text: sendText.value, toUserId: sendUserId.value ?? '' })
   })
 const framePreview = computed(() => buildFrame())
+/** 发送消息 */
 function handleSend() {
   send(buildFrame())
   append('send', SEND_TYPE, sendText.value)

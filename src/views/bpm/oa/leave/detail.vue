@@ -25,8 +25,7 @@ const { push } = useRouter()
 const detailLoading = ref(false)
 const detailData = ref<any>({})
 
-/** 是否展示编辑：非只读，并且有请假的业务权限 */
-const updatable = computed(() => !props.readonly && checkPermi(['bpm:oa-leave:create']))
+const updatable = computed(() => !props.readonly && checkPermi(['bpm:oa-leave:create'])) // 是否展示编辑：非只读，并且有请假的业务权限
 
 /** 编辑请假：跳转到 create.vue 的编辑模式，只传递业务编号 */
 function handleUpdate() {

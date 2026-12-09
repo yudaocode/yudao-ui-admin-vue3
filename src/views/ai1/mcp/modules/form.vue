@@ -241,7 +241,6 @@ const formData = ref<Partial<AiMcpRespVO>>({
   description: undefined,
   requestTimeoutMs: undefined
 })
-// 配置项
 const configForm = ref({
   headers: '', // 远程：请求头
   command: '', // 本地：启动命令
@@ -286,12 +285,12 @@ const transportOptions = computed(() =>
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 const formRef = ref() // 表单 Ref
 
-const testing = ref(false) // 测试连接中
+const testing = ref(false)
 const testResult = ref<AiMcpConnectRespVO>() // 本次打开后最近一次测试结果
 const tools = ref<AiMcpTool[]>([]) // 可勾选的工具：编辑时回显已保存的快照，测试成功后替换为本轮结果
 const toolsConfig = ref<string>() // 工具列表对应的连接配置（MCP 配置预览）；新增未测试时为空
-const selectedTools = ref<string[]>([]) // 勾选的工具
-const toolTableRef = ref() // 工具表格 Ref
+const selectedTools = ref<string[]>([])
+const toolTableRef = ref()
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -318,10 +317,9 @@ const open = async (type: string, id?: number) => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-/** 工具列表是否过期：测试成功（或打开回显）后，又修改了连接配置 */
 const toolsExpired = computed(
   () => toolsConfig.value !== undefined && toolsConfig.value !== previewConfig.value
-)
+) // 工具列表是否过期：测试成功（或打开回显）后，又修改了连接配置
 
 /** 新增时：最近一次测试（针对当前连接配置）成功，且至少勾选一个工具，才能保存 */
 const saveDisabled = computed(
@@ -333,7 +331,6 @@ const saveDisabled = computed(
       selectedTools.value.length === 0)
 )
 
-/** 工具列表为空时的提示 */
 const toolsEmptyText = computed(() => {
   if (testResult.value?.connectable && toolsConfig.value === previewConfig.value) {
     return '未发现可用工具'
@@ -405,13 +402,11 @@ const parseConfigForm = (data: AiMcpRespVO) => {
   }
 }
 
-/** 请求头的校验提示 */
 const headersError = computed(() => {
   const text = configForm.value.headers
   return text.trim() && !jsonParseObject(text) ? '请求头需为合法 JSON 对象' : ''
 })
 
-/** 环境变量的校验提示 */
 const envError = computed(() => {
   const text = configForm.value.env
   return text.trim() && !jsonParseObject(text) ? '环境变量需为合法 JSON 对象' : ''
@@ -455,7 +450,6 @@ const buildConfig = (): Record<string, any> | undefined => {
   return config
 }
 
-/** MCP 配置预览 */
 const previewConfig = computed(() => {
   const config = buildConfig()
   return config ? JSON.stringify(config, null, 2) : ''

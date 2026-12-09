@@ -179,7 +179,7 @@ const message = useMessage()
 const canUpdate = checkPermi(['iot:device:shadow-update']) // 是否有影子修改权限
 const loading = ref(false) // 加载中
 const updating = ref(false) // 下发期望中
-const resetting = ref(false) // 重置中
+const resetting = ref(false)
 const statusUpdating = ref(false) // 开关更新中
 const shadow = ref<IotDeviceShadowRespVO>({
   version: 0,
@@ -193,7 +193,6 @@ const shadow = ref<IotDeviceShadowRespVO>({
 const shadowEnabled = ref(CommonStatusEnum.ENABLE) // 开关的展示值
 const desiredForm = ref<Record<string, any>>({}) // 期望值表单，只保存用户填写的属性
 
-/** 可写属性列表（引导填写 desired） */
 const writableProperties = computed(() => {
   return props.thingModelList.filter((item) => {
     if (item.type !== IoTThingModelTypeEnum.PROPERTY) return false
@@ -203,9 +202,8 @@ const writableProperties = computed(() => {
       accessMode === IoTThingModelAccessModeEnum.WRITE_ONLY.value
     )
   })
-})
+}) // 可写属性列表（引导填写 desired）
 
-/** 原始影子文档 */
 const rawJson = computed(() =>
   JSON.stringify(
     {

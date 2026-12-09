@@ -164,13 +164,13 @@ import type { FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocSendForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const userStore = useUserStore() // 当前用户
+const { t } = useI18n()
+const message = useMessage()
+const userStore = useUserStore()
 
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单加载中：1）修改时的数据加载；2）提交的按钮禁用
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
 const formData = ref<SendApi.OfficialDocSendVO>({
   year: new Date().getFullYear(),
@@ -196,7 +196,7 @@ const formRules = reactive<FormRules>({
   sendDeptId: [{ required: true, message: '发文部门不能为空', trigger: 'change' }],
   mainDeptIds: [{ required: true, message: '主送部门不能为空', trigger: 'change' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 const selectedTemplate = ref<TemplateApi.OfficialDocTemplateVO>() // 当前模板详情，用于文号和预览
 
 /** 打开弹窗 */
@@ -220,8 +220,8 @@ async function open(type: string, id?: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
+const emit = defineEmits(['success'])
 /** 保存草稿，提交审批由列表单独操作 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 async function submitForm() {
   // 校验表单
   if (!formRef.value) return

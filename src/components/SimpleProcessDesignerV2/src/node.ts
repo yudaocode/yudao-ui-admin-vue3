@@ -53,9 +53,9 @@ export function useFormFieldsPermission(defaultPermission: FieldPermissionType) 
   // 字段权限配置. 需要有 field, title,  permissioin 属性；子表单还有 children 子字段权限
   const fieldsPermissionConfig = ref<Array<Record<string, any>>>([])
 
-  const formType = inject<Ref<number | undefined>>('formType', ref()) // 表单类型
+  const formType = inject<Ref<number | undefined>>('formType', ref())
 
-  const formFields = inject<Ref<string[]>>('formFields', ref([])) // 流程表单字段
+  const formFields = inject<Ref<string[]>>('formFields', ref([]))
 
   // 合并已经设置的表单字段权限，当前流程表单字段 (可能新增，或删除了字段)
   // 未设置的字段使用默认权限；未设置的子字段，权限为空，表示继承子表单
@@ -90,8 +90,7 @@ export function useFormFieldsPermission(defaultPermission: FieldPermissionType) 
     ])
   }
 
-  // 获取表单的所有字段，作为下拉框选项
-  const formFieldOptions = useFormFields()
+  const formFieldOptions = useFormFields() // 获取表单的所有字段，作为下拉框选项
 
   return {
     formType,
@@ -106,7 +105,7 @@ export function useFormFieldsPermission(defaultPermission: FieldPermissionType) 
  * @description 获取流程表单的字段
  */
 export function useFormFields() {
-  const formFields = inject<Ref<string[]>>('formFields', ref([])) // 流程表单字段
+  const formFields = inject<Ref<string[]>>('formFields', ref([]))
   return parseFormCreateFields(unref(formFields))
 }
 
@@ -190,13 +189,13 @@ export type CopyTaskFormType = {
  * @description 节点表单数据。 用于审批节点、抄送节点
  */
 export function useNodeForm(nodeType: NodeType) {
-  const roleOptions = inject<Ref<RoleApi.RoleRespVO[]>>('roleList', ref([])) // 角色列表
-  const postOptions = inject<Ref<PostApi.PostSimpleRespVO[]>>('postList', ref([])) // 岗位列表
-  const userOptions = inject<Ref<UserApi.UserSimpleRespVO[]>>('userList', ref([])) // 用户列表
-  const deptOptions = inject<Ref<DeptApi.DeptSimpleRespVO[]>>('deptList', ref([])) // 部门列表
-  const userGroupOptions = inject<Ref<BpmUserGroupRespVO[]>>('userGroupList', ref([])) // 用户组列表
-  const deptTreeOptions = inject('deptTree', ref()) // 部门树
-  const formFields = inject<Ref<string[]>>('formFields', ref([])) // 流程表单字段
+  const roleOptions = inject<Ref<RoleApi.RoleRespVO[]>>('roleList', ref([]))
+  const postOptions = inject<Ref<PostApi.PostSimpleRespVO[]>>('postList', ref([]))
+  const userOptions = inject<Ref<UserApi.UserSimpleRespVO[]>>('userList', ref([]))
+  const deptOptions = inject<Ref<DeptApi.DeptSimpleRespVO[]>>('deptList', ref([]))
+  const userGroupOptions = inject<Ref<BpmUserGroupRespVO[]>>('userGroupList', ref([]))
+  const deptTreeOptions = inject('deptTree', ref())
+  const formFields = inject<Ref<string[]>>('formFields', ref([]))
   const configForm = ref<UserTaskFormType | CopyTaskFormType>()
   if (nodeType === NodeType.USER_TASK_NODE || nodeType === NodeType.TRANSACTOR_NODE) {
     configForm.value = {
@@ -466,7 +465,6 @@ export function useNodeForm(nodeType: NodeType) {
  * @description 抽屉配置
  */
 export function useDrawer() {
-  // 抽屉配置是否可见
   const settingVisible = ref(false)
   // 关闭配置抽屉
   const closeDrawer = () => {
@@ -487,9 +485,7 @@ export function useDrawer() {
  * @description 节点名称配置
  */
 export function useNodeName(nodeType: NodeType) {
-  // 节点名称
   const nodeName = ref<string>()
-  // 节点名称输入框
   const showInput = ref(false)
   // 点击节点名称编辑图标
   const clickIcon = () => {
@@ -509,7 +505,6 @@ export function useNodeName(nodeType: NodeType) {
 }
 
 export function useNodeName2(node: Ref<SimpleFlowNode>, nodeType: NodeType) {
-  // 显示节点名称输入框
   const showInput = ref(false)
   // 节点名称输入框失去焦点
   const blurEvent = () => {

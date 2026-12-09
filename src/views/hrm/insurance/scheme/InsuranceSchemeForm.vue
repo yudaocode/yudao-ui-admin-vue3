@@ -244,8 +244,8 @@ interface ProjectSummaryParam {
 
 type ProjectSectionKey = 'social' | 'providentFund'
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
 const SOCIAL_PROJECT_TYPES = [
   HrmInsuranceProjectType.ENDOWMENT,
@@ -257,25 +257,24 @@ const SOCIAL_PROJECT_TYPES = [
   HrmInsuranceProjectType.SUPPLEMENTARY_ENDOWMENT,
   HrmInsuranceProjectType.DISABILITY
 ]
-const PROVIDENT_FUND_PROJECT_TYPES = [HrmInsuranceProjectType.PROVIDENT_FUND] // 公积金项目类型
+const PROVIDENT_FUND_PROJECT_TYPES = [HrmInsuranceProjectType.PROVIDENT_FUND]
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型
-const standardLoading = ref(false) // 标准参保数据的加载中
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('')
+const standardLoading = ref(false)
 const insuranceTypeList = ref<InsuranceStandardApi.InsuranceStandardTypeVO[]>([]) // 标准参保方案列表
-const formData = ref<InsuranceSchemeApi.InsuranceSchemeVO>(createDefaultFormData()) // 表单数据
+const formData = ref<InsuranceSchemeApi.InsuranceSchemeVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '方案名称不能为空', trigger: 'blur' }],
   areaId: [{ required: true, message: '参保城市不能为空', trigger: 'change' }],
   type: [{ required: true, message: '方案类型不能为空', trigger: 'change' }],
   projectList: [{ validator: validateProjectList, trigger: 'change' }]
 })
-const formRef = ref<FormInstance>() // 表单 Ref
-const projectDropdownRefs = ref<Partial<Record<ProjectSectionKey, DropdownInstance>>>({}) // 项目下拉 Ref
+const formRef = ref<FormInstance>()
+const projectDropdownRefs = ref<Partial<Record<ProjectSectionKey, DropdownInstance>>>({})
 
-/** 社保、公积金项目分区 */
 const projectSections = computed(() => [
   {
     key: 'social' as const,
@@ -316,7 +315,7 @@ async function open(type: string, id?: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开组件
 
-const emit = defineEmits<{ success: [] }>() // 定义组件事件
+const emit = defineEmits<{ success: [] }>()
 
 /** 提交表单 */
 async function submitForm() {

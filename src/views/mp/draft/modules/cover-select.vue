@@ -68,7 +68,7 @@ import { NewsItem } from './types'
 const message = useMessage()
 
 const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-permanent' // 上传永久素材的地址
-const HEADERS = { Authorization: 'Bearer ' + getAccessToken() } // 设置上传的请求头部
+const HEADERS = { Authorization: 'Bearer ' + getAccessToken() }
 
 const props = defineProps<{
   modelValue: NewsItem

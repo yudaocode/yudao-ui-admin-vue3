@@ -41,8 +41,8 @@ const formRules = reactive<FormRules<UserSaveReqVO>>({
   ]
 })
 const formRef = ref<FormInstance>()
-const deptList = ref<Tree[]>([]) // 部门树
-const postList = ref<PostSimpleRespVO[]>([]) // 岗位选项
+const deptList = ref<Tree[]>([])
+const postList = ref<PostSimpleRespVO[]>([])
 
 /** 构建表单默认值，含数组字段，每次返回新对象 */
 function buildDefaultData(): Partial<UserSaveReqVO> {

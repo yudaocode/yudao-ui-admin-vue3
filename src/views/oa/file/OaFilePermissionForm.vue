@@ -98,11 +98,11 @@ import { OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '@/views/oa/utils
 
 defineOptions({ name: 'OaFilePermissionForm' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单加载中
+const message = useMessage()
+const { t } = useI18n()
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
 const formData = ref<PermissionApi.OaFilePermissionVO>({
   id: undefined,
@@ -118,7 +118,7 @@ const formRules = reactive<FormRules>({
   subjectId: [{ required: true, message: '共享对象不能为空', trigger: 'change' }],
   level: [{ required: true, message: '权限不能为空', trigger: 'change' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 
 /** 打开弹窗 */
 async function open(type: string, nodeId: number, row?: PermissionApi.OaFilePermissionVO) {
@@ -139,8 +139,8 @@ function handleSubjectTypeChange() {
   formRef.value?.clearValidate('subjectId')
 }
 
+const emit = defineEmits(['success'])
 /** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 async function submitForm() {
   // 校验表单
   if (!formRef.value) return

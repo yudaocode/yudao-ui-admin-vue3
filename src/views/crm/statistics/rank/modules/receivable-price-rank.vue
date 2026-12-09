@@ -35,7 +35,6 @@ const props = defineProps<{ queryParams: any }>() // 搜索参数
 const loading = ref(false) // 加载中
 const list = ref<StatisticsRankApi.CrmStatisticsRankRespVO[]>([]) // 列表的数据
 
-/** 柱状图配置：横向 */
 const echartsOption = reactive<EChartsOption>({
   dataset: {
     dimensions: ['nickname', 'count'],
@@ -82,7 +81,7 @@ const echartsOption = reactive<EChartsOption>({
     name: '签订人',
     nameGap: 30
   }
-}) as EChartsOption
+}) as EChartsOption // 柱状图配置：横向
 
 /** 获取回款金额排行 */
 const loadData = async () => {

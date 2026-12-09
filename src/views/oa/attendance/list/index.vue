@@ -134,12 +134,12 @@ import OaAttendanceForm from './OaAttendanceForm.vue'
 
 defineOptions({ name: 'OaAttendanceList' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
+const message = useMessage()
+const { t } = useI18n()
 
-const loading = ref(true) // 列表的加载中
-const list = ref<AttendanceApi.OaAttendanceVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总条数
+const loading = ref(true)
+const list = ref<AttendanceApi.OaAttendanceVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -148,7 +148,7 @@ const queryParams = reactive({
   status: undefined as number | undefined,
   attendanceTime: [] as string[]
 })
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref()
 
 /** 查询列表 */
 async function getList() {
@@ -174,8 +174,8 @@ function resetQuery() {
   handleQuery()
 }
 
-/** 修改操作 */
 const formRef = ref()
+/** 修改操作 */
 function openForm(id: number) {
   formRef.value.open(id)
 }

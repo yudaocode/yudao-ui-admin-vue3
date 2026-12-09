@@ -37,7 +37,6 @@ const props = defineProps<{ queryParams: any }>() // 搜索参数
 const loading = ref(false) // 加载中
 const list = ref<StatisticsProductApi.CrmStatisticsProductCategoryRespVO[]>([]) // 列表的数据
 
-/** 饼图配置 */
 const echartsOption = reactive<EChartsOption>({
   title: {
     text: '产品分类销量占比',
@@ -69,7 +68,7 @@ const echartsOption = reactive<EChartsOption>({
       data: []
     }
   ]
-}) as EChartsOption
+}) as EChartsOption // 饼图配置
 
 /** 获取产品分类销售分析 */
 const loadData = async () => {

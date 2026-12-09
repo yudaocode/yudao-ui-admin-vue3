@@ -94,7 +94,7 @@ import {
 } from '@/views/ai1/utils/mindmap'
 
 const md = markdownit()
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 const props = withDefaults(
   defineProps<{
@@ -127,19 +127,15 @@ const toolBarRef = ref<HTMLDivElement>() // 思维导图右下角的工具栏，
 const contentAreaHeight = ref(0) // 画布区域的高度，随容器变化
 const exporting = ref(false) // 是否正在导出 PNG
 const rootTitle = ref('') // 已渲染导图的根节点内容（HTML），用于导出文件名
-const renderError = ref(false) // 当前内容是否渲染失败
+const renderError = ref(false)
 let markMap: Markmap | null = null
 let resizeObserver: ResizeObserver | null = null
 const transformer = new Transformer()
 
-/** 是否有要渲染的导图内容 */
 const hasMap = computed(() => !!props.content && props.content.trim().length > 0)
-/** 画布是否可见：有内容且渲染成功 */
-const showCanvas = computed(() => hasMap.value && !renderError.value)
-/** 画布上有渲染成功的导图、且不在生成中，才可下载 */
-const canDownload = computed(() => showCanvas.value && !props.isGenerating)
-/** 生成中的 Markdown 渲染结果 */
-const html = computed(() => (props.isGenerating ? md.render(props.streamContent || '') : ''))
+const showCanvas = computed(() => hasMap.value && !renderError.value) // 画布是否可见：有内容且渲染成功
+const canDownload = computed(() => showCanvas.value && !props.isGenerating) // 画布上有渲染成功的导图、且不在生成中，才可下载
+const html = computed(() => (props.isGenerating ? md.render(props.streamContent || '') : '')) // 生成中的 Markdown 渲染结果
 
 const STATUS_TAGS: Record<
   string,

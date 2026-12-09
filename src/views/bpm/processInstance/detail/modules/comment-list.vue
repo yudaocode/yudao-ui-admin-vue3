@@ -20,7 +20,6 @@ const props = withDefaults(
 const commentLoading = ref(false)
 const comments = ref<BpmCommentRespVO[]>([])
 
-/** 评论类型颜色映射 */
 const commentColorMap: Record<string, string> = {
   primary: 'var(--el-color-primary)',
   success: 'var(--el-color-success)',

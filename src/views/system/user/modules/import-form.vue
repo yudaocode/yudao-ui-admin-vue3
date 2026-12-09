@@ -15,8 +15,8 @@ const formLoading = ref(false)
 const uploadRef = ref<UploadInstance>()
 const importUrl =
   import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/system/user/import'
-const uploadHeaders = ref() // 上传请求头
-const fileList = ref<UploadUserFile[]>([]) // 待上传文件
+const uploadHeaders = ref()
+const fileList = ref<UploadUserFile[]>([])
 const updateSupport = ref(0) // 是否更新已经存在的用户数据
 
 /** 打开表单 */

@@ -53,9 +53,9 @@ const emit = defineEmits<{
 }>()
 
 const fmsStore = useFmsStore() // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(false) // 辅助核算项目列表的加载中
-const auxiliaryItemList = ref<FmsAuxiliaryItemRespVO[]>([]) // 辅助核算项目列表
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(false)
+const auxiliaryItemList = ref<FmsAuxiliaryItemRespVO[]>([])
 
 /** 选中变化 */
 function handleChange(value: unknown) {

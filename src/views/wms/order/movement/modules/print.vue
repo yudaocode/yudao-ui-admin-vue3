@@ -20,8 +20,7 @@ defineOptions({ name: 'WmsMovementOrderPrint' })
 const printData = ref<Partial<WmsMovementOrderRespVO>>({})
 const printButtonRef = ref<HTMLButtonElement>()
 const tableColumnCount = 5
-/** 是否正在准备打印，避免连点触发竞态 */
-const printing = ref(false)
+const printing = ref(false) // 是否正在准备打印，避免连点触发竞态
 const printObj = ref({
   id: 'wmsMovementOrderPrint',
   popTitle: '&nbsp',

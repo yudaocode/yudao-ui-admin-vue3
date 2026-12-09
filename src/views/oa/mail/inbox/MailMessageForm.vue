@@ -92,14 +92,14 @@ import { MailAddressSelect } from '../account/components'
 defineOptions({ name: 'OaMailMessageForm' })
 
 const props = defineProps<{ data: MessageApi.MailMessageVO }>()
-const emit = defineEmits(['success', 'close']) // 定义成功和关闭事件
-const message = useMessage() // 消息弹窗
-const formLoading = ref(false) // 表单提交中
+const emit = defineEmits(['success', 'close'])
+const message = useMessage()
+const formLoading = ref(false)
 const fileList = ref<UploadUserFile[]>([]) // 本次新增附件
-const formRef = ref() // 表单 Ref
-const editorRef = ref() // 正文编辑器 Ref
+const formRef = ref()
+const editorRef = ref()
 const wordCount = ref(0) // 正文字数（不计空白字符）
-const formData = ref<MessageApi.MailMessageVO>({ ...props.data }) // 表单数据
+const formData = ref<MessageApi.MailMessageVO>({ ...props.data })
 
 /** 更新正文字数 */
 function handleEditorChange(editor: IDomEditor) {

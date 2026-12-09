@@ -58,7 +58,7 @@ const props = defineProps<{
 }>()
 
 const dayNumber = computed(() => props.day.split('-')[2]) // 取日期中的"日"部分展示
-const isHoliday = computed(() => props.holidaySet.has(props.day)) // 是否节假日
+const isHoliday = computed(() => props.holidaySet.has(props.day))
 const isWeekend = computed(() => {
   const date = new Date(props.day)
   const weekDay = date.getDay()
@@ -66,10 +66,9 @@ const isWeekend = computed(() => {
 })
 
 const calDay = computed(() => props.calendarDayMap.get(props.day)) // 当天排班数据
-const teamShifts = computed(() => calDay.value?.teamShifts || []) // 当天班组排班列表
+const teamShifts = computed(() => calDay.value?.teamShifts || [])
 const shiftType = computed(() => calDay.value?.shiftType) // 当天轮班方式（用于区分配色）
 
-/** 解析当天的农历、节气、节日信息 */
 const lunarInfo = computed(() => {
   const parts = props.day.split('-')
   const year = parseInt(parts[0])
@@ -93,19 +92,17 @@ const lunarInfo = computed(() => {
   } catch {
     return { solarFestival: null, lunarFestival: null, termName: null, lunarText: '' }
   }
-})
+}) // 解析当天的农历、节气、节日信息
 
-/** 优先级：公历节日 > 农历节日 > 节气 > 农历月日 */
 const lunarDisplay = computed(() => {
   const info = lunarInfo.value
   return info.solarFestival || info.lunarFestival || info.termName || info.lunarText
-})
+}) // 优先级：公历节日 > 农历节日 > 节气 > 农历月日
 
-/** 当天是否有节日或节气（用于高亮显示农历文字） */
 const hasFestivalDay = computed(() => {
   const info = lunarInfo.value
   return !!(info.solarFestival || info.lunarFestival || info.termName)
-})
+}) // 当天是否有节日或节气（用于高亮显示农历文字）
 </script>
 
 <style scoped>

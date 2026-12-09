@@ -158,15 +158,15 @@ import {
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否显示
-const dialogTitle = ref('定薪/调薪') // 弹窗标题
-const formLoading = ref(false) // 表单加载中
-const salaryOptionList = ref<SalaryOptionApi.SalaryOptionVO[]>([]) // 薪资项列表
-const salaryTemplateList = ref<SalaryChangeTemplateApi.HrmSalaryChangeTemplateVO[]>([]) // 调薪模板列表
-const selectedTemplateId = ref<number>() // 已选调薪模板
-const minEffectDate = ref<string>() // 最早调薪生效日期
+const { t } = useI18n()
+const message = useMessage()
+const dialogVisible = ref(false)
+const dialogTitle = ref('定薪/调薪')
+const formLoading = ref(false)
+const salaryOptionList = ref<SalaryOptionApi.SalaryOptionVO[]>([])
+const salaryTemplateList = ref<SalaryChangeTemplateApi.HrmSalaryChangeTemplateVO[]>([])
+const selectedTemplateId = ref<number>()
+const minEffectDate = ref<string>()
 let salaryDraftMap = new Map<number, SalaryOptionApi.SalaryOptionValueVO>() // 正式工资草稿
 let probationDraftMap = new Map<number, SalaryOptionApi.SalaryOptionValueVO>() // 试用期工资草稿
 const beforeTotal = ref(0) // 调整前正式工资
@@ -179,17 +179,16 @@ const formData = ref<SalaryEmployeeInfoApi.SalaryEmployeeInfoUpdateReqVO>({
   remark: '',
   salaryOptions: [],
   probationSalaryOptions: []
-}) // 表单数据
+})
 const formRules = reactive<FormRules>({
   employeeId: [{ required: true, message: '员工不能为空', trigger: 'change' }],
   recordType: [{ required: true, message: '记录类型不能为空', trigger: 'change' }],
   changeReason: [{ required: true, message: '调整原因不能为空', trigger: 'change' }],
   effectTime: [{ required: true, message: '生效日期不能为空', trigger: 'change' }]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单
-const templateSelectRef = ref<InstanceType<typeof SalaryChangeTemplateSelect>>() // 调薪模板选择器
+})
+const formRef = ref<FormInstance>()
+const templateSelectRef = ref<InstanceType<typeof SalaryChangeTemplateSelect>>()
 
-/** 薪资项表格行 */
 const salaryOptionRows = computed(() => {
   const regularOptions = formData.value.salaryOptions || []
   const probationOptions = formData.value.probationSalaryOptions || []
@@ -259,7 +258,7 @@ async function open(employeeId?: number, recordId?: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

@@ -18,17 +18,16 @@ const { proxy } = getCurrentInstance() as any
 const route = useRoute()
 const message = useMessage()
 
-const searchName = ref('') // 当前搜索关键字
+const searchName = ref('')
 const processInstanceId: any = route.query.processInstanceId // 流程实例编号。场景：重新发起时
 const loading = ref(true)
 const categoryList: any = ref([])
-const categoryActive: any = ref({}) // 选中的分类
+const categoryActive: any = ref({})
 const processDefinitionList = ref<BpmProcessDefinitionRespVO[]>([])
-const filteredProcessDefinitionList = ref<BpmProcessDefinitionRespVO[]>([]) // 搜索过滤后的流程定义
-const selectProcessDefinition = ref() // 选择的流程定义
+const filteredProcessDefinitionList = ref<BpmProcessDefinitionRespVO[]>([])
+const selectProcessDefinition = ref()
 const processDefinitionDetailRef = ref()
 
-/** 流程定义的分组 */
 const processDefinitionGroup: any = computed(() => {
   if (!processDefinitionList.value?.length) {
     return {}
@@ -45,7 +44,6 @@ const processDefinitionGroup: any = computed(() => {
   return orderedGroup
 })
 
-/** 过滤出有流程的分类列表。目的：只展示有流程的分类 */
 const availableCategories = computed(() => {
   if (!categoryList.value?.length || !processDefinitionGroup.value) {
     return []
@@ -58,7 +56,7 @@ const availableCategories = computed(() => {
   return categoryList.value.filter((category: BpmCategoryRespVO) =>
     availableCategoryCodes.includes(category.code)
   )
-})
+}) // 过滤出有流程的分类列表。目的：只展示有流程的分类
 
 /** 加载流程分类和流程定义 */
 async function getList() {

@@ -65,7 +65,7 @@ const props = defineProps<{
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
-const isReadOnly = computed(() => props.formType !== 'update') // 是否只读
+const isReadOnly = computed(() => props.formType !== 'update')
 
 // ==================== 列表 ====================
 const loading = ref(false) // 列表的加载中

@@ -232,10 +232,10 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>() // 表单 Ref
 
 const parentSubject = ref<FmsSubjectRespVO>() // 上级科目
-const subjectUsage = ref<FmsSubjectUsageRespVO>(createEmptySubjectUsage()) // 科目使用情况
-const subjectCodeRule = ref('') // 科目编码规则
+const subjectUsage = ref<FmsSubjectUsageRespVO>(createEmptySubjectUsage())
+const subjectCodeRule = ref('')
 const originalAuxiliaryTypeIds = ref<number[]>([]) // 修改前的辅助核算类别编号数组
-const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别数组
+const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([])
 const subjectCandidates = ref<FmsSubjectRespVO[]>([]) // 当前账套同类科目，用于编码识别和重名提示
 const explicitParent = ref(false) // 是否由“新建下级”入口明确指定上级
 
@@ -267,7 +267,6 @@ const auxiliaryTypeDisabled = computed(
     subjectUsage.value.childCount > 0 ||
     (subjectUsage.value.used && originalAuxiliaryTypeIds.value.length > 0)
 )
-/** 是否需要迁移历史辅助核算数据 */
 const auxiliaryMigrationRequired = computed(
   () =>
     formType.value === 'update' &&

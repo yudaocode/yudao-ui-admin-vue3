@@ -177,8 +177,7 @@ import {
 
 defineOptions({ name: 'AjPdfDesigner' })
 
-/** 导入的处理方式 */
-const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const
+const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const // 导入的处理方式
 
 const route = useRoute()
 const router = useRouter()
@@ -241,8 +240,7 @@ type BoundDataSet = AjDataSetCodeRespVO & { unavailable?: boolean }
 const dataSet = ref<BoundDataSet[]>([])
 let savedSetParam: Record<string, any> = {} // 库里保存的查询参数：不可选的数据集保存时原样带回
 
-// 浏览器处理能力：随资源包清单走，未声明时只有服务端
-const ioCapabilities = ref<UniverIoCapabilities>({})
+const ioCapabilities = ref<UniverIoCapabilities>({}) // 浏览器处理能力：随资源包清单走，未声明时只有服务端
 const importVisible = ref(false)
 const importMode = ref<string>(IO_MODE.SERVER)
 

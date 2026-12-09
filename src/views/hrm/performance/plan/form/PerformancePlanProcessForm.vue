@@ -290,7 +290,7 @@ const props = defineProps<{
 }>()
 
 const model = defineModel<PerformancePlanVO>({ required: true }) // 绩效计划表单数据
-const targetConfirmationStage = computed(() => model.value.targetConfirmationStage || {}) // 目标确认阶段
+const targetConfirmationStage = computed(() => model.value.targetConfirmationStage || {})
 const reviewWeightTotal = computed(() =>
   Number(
     (model.value.reviewStages || [])

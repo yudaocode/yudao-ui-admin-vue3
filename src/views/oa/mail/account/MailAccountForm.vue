@@ -66,13 +66,13 @@ import type { FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaMailAccountForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单加载状态
-const formType = ref('create') // 表单类型
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('create')
 const formData = ref<AccountApi.MailAccountVO>({
   providerId: undefined,
   mail: '',
@@ -90,7 +90,7 @@ const formRules = reactive<FormRules>({
   username: [{ required: true, message: '请输入登录名', trigger: 'blur' }],
   password: [{ validator: validatePassword, trigger: 'blur' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 
 /** 校验新增账号的授权码或密码，修改时允许留空 */
 function validatePassword(_rule: unknown, value: string, callback: (error?: Error) => void) {
@@ -126,8 +126,8 @@ function handleMailBlur() {
   }
 }
 
+const emit = defineEmits(['success'])
 /** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 async function submitForm() {
   // 校验表单
   const valid = await formRef.value.validate()

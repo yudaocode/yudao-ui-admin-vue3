@@ -71,11 +71,10 @@ const roleLabel = computed(() => {
   return getDictLabel(DICT_TYPE.IM_GROUP_MEMBER_ROLE, props.member.role)
 })
 
-/** 角色标签样式：群主用主色；管理员用次要色 */
 const roleLabelClass = computed(() => {
   if (props.member.role === ImGroupMemberRole.OWNER) {
     return 'text-[var(--el-color-primary)] bg-[var(--el-color-primary-light-9)]'
   }
   return 'text-[var(--el-color-info)] bg-[var(--el-fill-color)]'
-})
+}) // 角色标签样式：群主用主色；管理员用次要色
 </script>

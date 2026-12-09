@@ -29,10 +29,10 @@ import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
 /** BPM 流程 表单 */
 defineOptions({ name: 'ProcessExpressionDialog' })
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const loading = ref(true) // 列表的加载中
-const list = ref<BpmProcessExpressionRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
+const dialogVisible = ref(false)
+const loading = ref(true)
+const list = ref<BpmProcessExpressionRespVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -61,8 +61,8 @@ const getList = async () => {
   }
 }
 
-/** 提交表单 */
-const emit = defineEmits(['success', 'select']) // 定义 success/select 事件，用于操作成功后的回调
+const emit = defineEmits(['success', 'select'])
+/** 选择流程表达式 */
 const select = async (row: BpmProcessExpressionRespVO) => {
   dialogVisible.value = false
   // 发送操作成功的事件

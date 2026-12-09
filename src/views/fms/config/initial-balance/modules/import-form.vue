@@ -71,8 +71,8 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
 const templateLoading = ref(false) // 模板的下载中
-const accountSetId = ref(0) // 账套编号
-const fileList = ref<UploadUserFile[]>([]) // 文件列表
+const accountSetId = ref(0)
+const fileList = ref<UploadUserFile[]>([])
 const result = ref<number>() // 导入数量
 const uploadRef = ref() // 上传 Ref
 

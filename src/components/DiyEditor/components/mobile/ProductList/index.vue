@@ -70,9 +70,7 @@ import { fenToYuan } from '@/utils'
 
 /** 商品栏 */
 defineOptions({ name: 'ProductList' })
-// 定义属性
 const props = defineProps<{ property: ProductListProperty }>()
-// 商品列表
 const spuList = ref<ProductSpuRespVO[]>([])
 watch(
   () => props.property.spuIds,
@@ -84,17 +82,11 @@ watch(
     deep: true
   }
 )
-// 手机宽度
 const phoneWidth = ref(375)
-// 容器
 const containerRef = ref()
-// 商品的列数
 const columns = ref(2)
-// 滚动条宽度
 const scrollbarWidth = ref('100%')
-// 商品图大小
 const imageSize = ref('0')
-// 商品网络列数
 const gridTemplateColumns = ref('')
 // 计算布局参数
 watch(

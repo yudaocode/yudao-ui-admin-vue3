@@ -34,18 +34,18 @@ import { useBatchOperation } from '@/views/hrm/utils/batch'
 
 defineOptions({ name: 'HrmRecruitCandidateChannelListForm' })
 
-const { executeBatch } = useBatchOperation() // 批量操作执行方法
+const { executeBatch } = useBatchOperation()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const candidateIds = ref<number[]>([]) // 候选人编号数组
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const candidateIds = ref<number[]>([])
 const formData = reactive({
   channelId: undefined as number | undefined
-}) // 表单数据
+})
 const formRules = reactive<FormRules>({
   channelId: [{ required: true, message: '招聘渠道不能为空', trigger: 'change' }]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单 Ref
+})
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 function open(ids: number[]) {
@@ -57,7 +57,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits<{
   success: []
-}>() // 定义 success 事件，用于操作成功后的回调
+}>()
 
 /** 提交表单 */
 async function submitForm() {

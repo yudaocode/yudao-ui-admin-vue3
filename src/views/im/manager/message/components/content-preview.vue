@@ -183,8 +183,7 @@ const isCard = computed(() => props.type === ImContentType.CARD)
 const isFace = computed(() => props.type === ImContentType.FACE)
 const isMerge = computed(() => props.type === ImContentType.MERGE)
 
-/** 文本内容：从 TextMessage payload 取 .content */
-const textContent = computed(() => parseMessage<TextMessage>(props.content || '')?.content ?? '')
+const textContent = computed(() => parseMessage<TextMessage>(props.content || '')?.content ?? '') // 文本内容：从 TextMessage payload 取 .content
 
 const imagePayload = computed(() =>
   isImage.value ? parseMessage<ImageMessage>(props.content || '') : null
@@ -208,7 +207,6 @@ const mergePayload = computed(() =>
   isMerge.value ? parseMessage<MergeMessage>(props.content || '') : null
 )
 
-/** 合并转发预览行：取前 N 条派生「{昵称}：{摘要}」 */
 const mergePreviewLines = computed(() => {
   if (!mergePayload.value) {
     return []
@@ -216,7 +214,7 @@ const mergePreviewLines = computed(() => {
   return mergePayload.value.messages
     .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
     .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`)
-})
+}) // 合并转发预览行：取前 N 条派生「{昵称}：{摘要}」
 
 /** 点击视频封面：在新标签打开视频 url（不在管理后台内嵌播放，避免列表里多个 video 同时占资源） */
 function openVideo() {
@@ -226,10 +224,8 @@ function openVideo() {
   }
 }
 
-/** 文件图标：按扩展名分配 icon + 颜色 */
-const fileIconInfo = computed(() => getFileIconInfo(filePayload.value?.name))
+const fileIconInfo = computed(() => getFileIconInfo(filePayload.value?.name)) // 文件图标：按扩展名分配 icon + 颜色
 
-/** 系统事件 / 未知类型 fallback：取 JSON 首层 content，否则原文 */
 const fallbackText = computed(() => {
   const raw = props.content || ''
   if (!raw) {
@@ -242,15 +238,12 @@ const fallbackText = computed(() => {
     }
   } catch {}
   return raw
-})
+}) // 系统事件 / 未知类型 fallback：取 JSON 首层 content，否则原文
 
-/** 是否好友会话事件气泡（FRIEND_ADD / FRIEND_DELETE） */
-const isFriendChatTipType = computed(() => isFriendChatTip(props.type ?? -1))
+const isFriendChatTipType = computed(() => isFriendChatTip(props.type ?? -1)) // 是否好友会话事件气泡（FRIEND_ADD / FRIEND_DELETE）
 
-/** 好友会话事件文案：固定文案，不依赖 payload */
-const friendChatTipText = computed(() => resolveFriendNotificationText({ type: props.type }))
+const friendChatTipText = computed(() => resolveFriendNotificationText({ type: props.type })) // 好友会话事件文案：固定文案，不依赖 payload
 
-/** 是否群广播事件 */
 const isGroupNotificationType = computed(() => isGroupNotification(props.type ?? -1))
 
 /** 群广播事件文案：admin 端 operator 用 senderNickname 直接覆盖，其它 id 退化为 用户(id) */
@@ -262,8 +255,7 @@ const groupNotificationText = computed(() =>
   )
 )
 
-/** 是否通话事件气泡（RTC_CALL_START / RTC_CALL_END） */
-const isRtcCallTipType = computed(() => isRtcCallTip(props.type ?? -1))
+const isRtcCallTipType = computed(() => isRtcCallTip(props.type ?? -1)) // 是否通话事件气泡（RTC_CALL_START / RTC_CALL_END）
 
 /** 通话事件文案：START 显示「{发起人} 发起了{媒体}通话」；END 显示「{媒体}通话已结束 [原因] [时长]」 */
 const rtcCallTipText = computed(() => {

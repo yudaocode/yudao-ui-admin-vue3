@@ -38,10 +38,10 @@ import {
 
 defineOptions({ name: 'HrmHrHome' })
 
-const router = useRouter() // 路由
-const loading = ref(false) // 加载中
-const summary = ref<HomeApi.HrmHrHomeStatisticsRespVO>() // 工作台汇总数据
-const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>() // 日历组件 Ref
+const router = useRouter()
+const loading = ref(false)
+const summary = ref<HomeApi.HrmHrHomeStatisticsRespVO>()
+const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>()
 
 /** 获得首页统计汇总 */
 async function getSummary() {

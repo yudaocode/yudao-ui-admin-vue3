@@ -51,8 +51,7 @@ const visible = ref(false)
 const submitting = ref(false)
 const groupId = ref(0)
 const members = ref<GroupMemberLite[]>([])
-/** 当前管理员 userId 列表：默认勾选 + 提交时 diff */
-const currentAdminIds = ref<number[]>([])
+const currentAdminIds = ref<number[]>([]) // 当前管理员 userId 列表：默认勾选 + 提交时 diff
 const hideIds = ref<number[]>([])
 const maxSize = ref(GROUP_ADMIN_MAX_COUNT)
 const selectedIds = ref<number[]>([])

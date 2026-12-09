@@ -152,7 +152,7 @@ import {
 } from '@/views/ai1/utils/constants'
 import { ModelSelect } from '@/views/ai1/model/components'
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 defineProps<{
   isWriting: boolean
@@ -164,10 +164,9 @@ const emits = defineEmits<{
   (e: 'reset'): void
 }>()
 
-/** 场景选项：字典 ai1_write_type 中前端已支持（有示例）的场景 */
 const sceneOptions = computed(() =>
   getIntDictOptions(DICT_TYPE.AI_WRITE_TYPE).filter((item) => item.value in WriteExample)
-)
+) // 场景选项：字典 ai1_write_type 中前端已支持（有示例）的场景
 const sourceLanguageOptions = computed(() => getIntDictOptions(DICT_TYPE.AI_WRITE_LANGUAGE)) // 含“自动”检测
 const targetLanguageOptions = computed(() =>
   getIntDictOptions(DICT_TYPE.AI_WRITE_LANGUAGE).filter(

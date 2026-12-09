@@ -59,12 +59,11 @@ const RUN_BORDER_CLASSES: Record<string, string> = {
   info: 'border-[var(--el-color-info)]'
 }
 
-/** 节点运行状态的字典项；没有运行状态时为空 */
 const runStatusDict = computed(() =>
   props.runStatus === undefined
     ? undefined
     : getDictObj(DICT_TYPE.AI_WORKFLOW_NODE_RUN_STATUS, props.runStatus)
-)
+) // 节点运行状态的字典项；没有运行状态时为空
 
 const borderClass = computed(() => {
   if (props.invalid) {

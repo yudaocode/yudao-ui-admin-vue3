@@ -51,7 +51,7 @@ const props = defineProps<{
 }>()
 
 const model = defineModel<PerformancePlanVO>({ required: true }) // 绩效计划表单数据
-const resultLevelFormRef = ref<InstanceType<typeof PerformanceResultLevelForm>>() // 结果等级表单 Ref
+const resultLevelFormRef = ref<InstanceType<typeof PerformanceResultLevelForm>>()
 const resultTemplateOptions = computed(() =>
   props.resultTemplateList.filter(
     (template): template is ResultTemplateVO & { id: number } => template.id !== undefined

@@ -23,9 +23,8 @@ export interface DramaScriptCreateJob {
   projectId?: number
 }
 
-/** 连接中断的提示：生成在服务端后台继续，结果不确定 */
 const INTERRUPTED_ERROR =
-  '连接已中断，生成可能仍在后台完成，请稍后在项目列表中查看，确认没有新项目后再重试'
+  '连接已中断，生成可能仍在后台完成，请稍后在项目列表中查看，确认没有新项目后再重试' // 连接中断的提示：生成在服务端后台继续，结果不确定
 
 const job = shallowRef<DramaScriptCreateJob>()
 let jobCtrl: AbortController | undefined // 当前任务的请求：身份变化时中断

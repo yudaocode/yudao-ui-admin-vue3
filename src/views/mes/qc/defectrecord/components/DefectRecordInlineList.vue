@@ -114,7 +114,7 @@ const emit = defineEmits(['refresh']) // 通知父组件刷新行统计
 const message = useMessage()
 const { t } = useI18n()
 
-const isDetail = computed(() => props.formType === 'detail') // 是否为详情模式（只读）
+const isDetail = computed(() => props.formType === 'detail')
 const dialogVisible = ref(false)
 const loading = ref(false)
 const list = ref<any[]>([])

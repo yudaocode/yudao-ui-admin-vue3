@@ -83,11 +83,11 @@ import { InsuranceSchemeSelect } from '@/views/hrm/insurance/scheme/components'
 
 defineOptions({ name: 'HrmEmployeeInsuranceInfoForm' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formData = ref<InsuranceEmployeeInfoApi.HrmInsuranceEmployeeInfoVO>(createDefaultFormData()) // 表单数据
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<InsuranceEmployeeInfoApi.HrmInsuranceEmployeeInfoVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   firstSocialSecurity: [
     { required: true, message: '请选择是否本地首次缴纳社保', trigger: 'change' }
@@ -95,8 +95,8 @@ const formRules = reactive<FormRules>({
   firstAccumulationFund: [
     { required: true, message: '请选择是否本地首次缴纳公积金', trigger: 'change' }
   ]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单 Ref
+})
+const formRef = ref<FormInstance>()
 
 /** 初始化员工参保信息 */
 function createDefaultFormData(): InsuranceEmployeeInfoApi.HrmInsuranceEmployeeInfoVO {
@@ -132,7 +132,7 @@ async function open(employeeId: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开组件
 
-const emit = defineEmits<{ success: [] }>() // 定义组件事件
+const emit = defineEmits<{ success: [] }>()
 
 /** 提交表单 */
 async function submitForm() {

@@ -35,7 +35,6 @@ const props = defineProps<{ queryParams: any }>() // 搜索参数
 const loading = ref(false) // 加载中
 const list = ref<StatisticsCustomerApi.CrmStatisticsFollowUpSummaryByTypeRespVO[]>([]) // 列表的数据
 
-/** 饼图配置 */
 const echartsOption = reactive<EChartsOption>({
   title: {
     text: '客户跟进方式分析',
@@ -69,7 +68,7 @@ const echartsOption = reactive<EChartsOption>({
       }
     }
   ]
-}) as EChartsOption
+}) as EChartsOption // 饼图配置
 
 /** 获取数据并填充图表 */
 const fetchAndFill = async () => {

@@ -93,8 +93,7 @@ const exportLoading = ref(false)
 const formRef = ref<InstanceType<typeof MovementOrderForm>>()
 const detailRef = ref<InstanceType<typeof MovementOrderDetail>>()
 const printRef = ref<InstanceType<typeof MovementOrderPrint>>()
-/** 展开行的移库单明细，按移库单编号缓存 */
-const detailMap = reactive<Record<number, WmsMovementOrderDetailRespVO[]>>({})
+const detailMap = reactive<Record<number, WmsMovementOrderDetailRespVO[]>>({}) // 展开行的移库单明细，按移库单编号缓存
 
 /** 判断表格列是否可见 */
 function isTableColumnVisible(column: TableColumnKey) {

@@ -125,7 +125,7 @@ const formRules = computed(() => {
   }
 
   return rules
-})
+}) // 按执行器类型和已选内容裁剪校验规则
 
 const thingModelProperties = ref<ThingModelProperty[]>([])
 const loadingThingModel = ref(false)
@@ -146,7 +146,7 @@ const paramsValue = computed({
       innerFormRef.value?.validateField('params').catch(() => {})
     })
   }
-})
+}) // 参数的 JSON 文本，写入时同步到执行器并触发参数校验
 
 const isPropertySetAction = computed(() => {
   return action.value.type === IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET

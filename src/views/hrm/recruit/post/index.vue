@@ -207,14 +207,14 @@ import {
 
 defineOptions({ name: 'HrmRecruitPost' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
+const message = useMessage()
+const { t } = useI18n()
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总条数
-const list = ref<RecruitPostApi.HrmRecruitPostVO[]>([]) // 列表的数据
-const statusCounts = ref<RecruitPostApi.HrmRecruitPostStatusCountVO[]>([]) // 招聘状态统计
-const activeStatus = ref(String(HrmRecruitPostStatus.RECRUITING)) // 当前选中的招聘状态
+const loading = ref(true)
+const total = ref(0)
+const list = ref<RecruitPostApi.HrmRecruitPostVO[]>([])
+const statusCounts = ref<RecruitPostApi.HrmRecruitPostStatusCountVO[]>([])
+const activeStatus = ref(String(HrmRecruitPostStatus.RECRUITING))
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -225,9 +225,8 @@ const queryParams = reactive({
   ownerEmployeeId: undefined as number | undefined,
   status: HrmRecruitPostStatus.RECRUITING as HrmRecruitPostStatusValue
 })
-const queryFormRef = ref<FormInstance>() // 搜索的表单
+const queryFormRef = ref<FormInstance>()
 
-/** 招聘状态页签 */
 const statusTabOptions = computed(() => {
   const countMap = Object.fromEntries(statusCounts.value.map((item) => [item.status, item.count]))
   return getIntDictOptions(DICT_TYPE.HRM_RECRUIT_POST_STATUS).map((item) => ({
@@ -282,14 +281,14 @@ function handleStatusTabClick(tab: TabsPaneContext) {
   handleQuery()
 }
 
-const formRef = ref<InstanceType<typeof RecruitPostForm>>() // 表单 Ref
+const formRef = ref<InstanceType<typeof RecruitPostForm>>()
 
 /** 添加/修改操作 */
 function openForm(type: string, id?: number) {
   formRef.value?.open(type, id)
 }
 
-const { push } = useRouter() // 路由操作
+const { push } = useRouter()
 
 /** 打开详情 */
 function openDetail(id: number) {

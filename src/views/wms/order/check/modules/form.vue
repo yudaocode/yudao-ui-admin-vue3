@@ -56,10 +56,8 @@ const dialogVisible = ref(false)
 const formType = ref<'create' | 'update'>('create')
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}盘库单`)
 const formLoading = ref(false)
-/** 表单原始数据快照，完成盘库前用来判断是否需要先保存 */
-const originalFormData = ref('')
-/** 新增盘库单前先选择仓库的弹窗 */
-const warehouseDialogVisible = ref(false)
+const originalFormData = ref('') // 表单原始数据快照，完成盘库前用来判断是否需要先保存
+const warehouseDialogVisible = ref(false) // 新增盘库单前先选择仓库的弹窗
 const formData = ref<CheckOrderFormData>({
   id: undefined,
   no: undefined,

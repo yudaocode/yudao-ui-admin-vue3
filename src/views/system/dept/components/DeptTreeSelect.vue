@@ -19,10 +19,10 @@ const emit = defineEmits<{
   'node-click': [deptId: number | undefined] // 点击节点；再次点击同一节点取消选中时为 undefined
 }>()
 
-const filterText = ref('') // 过滤关键字
+const filterText = ref('')
 const deptList = ref<Tree[]>([])
 const treeRef = ref<TreeInstance>()
-let currentNodeId: number | null = null // 当前选中的节点编号
+let currentNodeId: number | null = null
 
 /** 加载部门树 */
 async function loadTree() {

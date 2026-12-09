@@ -320,7 +320,7 @@ let excelVersion: number | null = null
 let reportId: number | null = null
 
 const dataSetOptions = ref<AjDataSetRespVO[]>([]) // 可选的数据集（仅开启的）
-const dataSetVisible = ref(false) // 数据集选择弹窗
+const dataSetVisible = ref(false)
 const dataSetSelection = ref<AjDataSetRespVO[]>([])
 /** 已加入的数据集；unavailable 表示已登记但不在可选列表（已停用或不可选），只保留绑定，不加载字段与参数 */
 type BoundDataSet = AjDataSetCodeRespVO & { sampleFields: string[]; unavailable?: boolean }
@@ -335,7 +335,6 @@ const sheets = ref<{ id: string; name: string }[]>([]) // 打开查看设置时�
 // 当前正在拖拽的字段占位符，如 #{数据集编码.字段}；拖拽结束后清空
 let draggableFieldLabel: string | null = null
 
-/** 当前单元格的配置 */
 const cellForm = reactive({
   coordinate: '',
   value: '',

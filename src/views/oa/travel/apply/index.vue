@@ -197,13 +197,13 @@ import { BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaTravelApply' })
 
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
-const loading = ref(false) // 列表加载中
-const list = ref<TravelApi.TravelApplyVO[]>([]) // 列表数据
-const total = ref(0) // 总条数
-const formRef = ref() // 新增、修改表单
-const detailRef = ref() // 详情 Ref
+const message = useMessage()
+const router = useRouter()
+const loading = ref(false)
+const list = ref<TravelApi.TravelApplyVO[]>([])
+const total = ref(0)
+const formRef = ref()
+const detailRef = ref()
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -212,8 +212,8 @@ const queryParams = reactive({
   deptId: undefined,
   createTime: [],
   reimburseStatus: undefined
-}) // 查询参数
-const queryFormRef = ref() // 搜索表单
+})
+const queryFormRef = ref()
 
 /** 查询列表 */
 async function getList() {

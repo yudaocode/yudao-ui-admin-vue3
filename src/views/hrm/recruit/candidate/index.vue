@@ -466,18 +466,18 @@ import {
 
 defineOptions({ name: 'HrmRecruitCandidate' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { executeBatch } = useBatchOperation() // 批量操作执行方法
-const route = useRoute() // 当前路由
+const message = useMessage()
+const { t } = useI18n()
+const { executeBatch } = useBatchOperation()
+const route = useRoute()
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总条数
-const list = ref<RecruitCandidateApi.HrmRecruitCandidateVO[]>([]) // 列表的数据
-const statusCounts = ref<RecruitCandidateApi.HrmRecruitCandidateStatusCountVO[]>([]) // 候选人状态统计
-const activeStatus = ref('all') // 当前选中的候选人状态
-const showMoreQuery = ref(false) // 是否展示更多搜索条件
-const selectedIds = ref<number[]>([]) // 选中的候选人编号数组
+const loading = ref(true)
+const total = ref(0)
+const list = ref<RecruitCandidateApi.HrmRecruitCandidateVO[]>([])
+const statusCounts = ref<RecruitCandidateApi.HrmRecruitCandidateStatusCountVO[]>([])
+const activeStatus = ref('all')
+const showMoreQuery = ref(false)
+const selectedIds = ref<number[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -499,9 +499,8 @@ const queryParams = reactive({
   status: undefined as HrmRecruitCandidateStatusValue | undefined,
   createTime: [] as string[]
 })
-const queryFormRef = ref<FormInstance>() // 搜索的表单
+const queryFormRef = ref<FormInstance>()
 
-/** 候选人状态页签 */
 const statusTabOptions = computed(() => {
   const countMap = Object.fromEntries(statusCounts.value.map((item) => [item.status, item.count]))
   return getIntDictOptions(DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS).map((item) => ({
@@ -511,12 +510,10 @@ const statusTabOptions = computed(() => {
   }))
 })
 
-/** 全部候选人数量 */
 const allStatusCount = computed(() =>
   statusCounts.value.reduce((totalCount, item) => totalCount + item.count, 0)
 )
 
-/** 当前选中的候选人状态值 */
 const activeStatusValue = computed<HrmRecruitCandidateStatusValue | undefined>(() =>
   activeStatus.value === 'all'
     ? undefined
@@ -528,7 +525,6 @@ function isActiveStatusIn(statuses: number[]) {
   return activeStatusValue.value !== undefined && statuses.includes(activeStatusValue.value)
 }
 
-/** 是否允许批量流转状态 */
 const canBatchUpdateStatus = computed(() =>
   isActiveStatusIn([
     HrmRecruitCandidateStatus.NEW,
@@ -537,7 +533,6 @@ const canBatchUpdateStatus = computed(() =>
   ])
 )
 
-/** 是否允许批量安排面试 */
 const canBatchInterview = computed(() =>
   isActiveStatusIn([
     HrmRecruitCandidateStatus.NEW,
@@ -546,9 +541,8 @@ const canBatchInterview = computed(() =>
   ])
 )
 
-const canBatchUpdatePostOrChannel = computed(() => canBatchUpdateStatus.value) // 是否可批量修改职位或渠道
+const canBatchUpdatePostOrChannel = computed(() => canBatchUpdateStatus.value)
 
-/** 是否允许批量淘汰 */
 const canBatchEliminate = computed(() =>
   isActiveStatusIn([
     HrmRecruitCandidateStatus.NEW,
@@ -560,7 +554,6 @@ const canBatchEliminate = computed(() =>
   ])
 )
 
-/** 是否允许批量删除 */
 const candidateDeleteStatuses: number[] = [
   HrmRecruitCandidateStatus.NEW,
   HrmRecruitCandidateStatus.PRIMARY_PASS,
@@ -568,9 +561,8 @@ const candidateDeleteStatuses: number[] = [
   HrmRecruitCandidateStatus.INTERVIEW_PASS,
   HrmRecruitCandidateStatus.ELIMINATED
 ]
-const canBatchDelete = computed(() => isActiveStatusIn(candidateDeleteStatuses)) // 是否可批量删除
+const canBatchDelete = computed(() => isActiveStatusIn(candidateDeleteStatuses))
 
-/** 是否拥有任一批量操作权限 */
 const hasBatchPermission = computed(
   () =>
     checkPermi(['hrm:recruit:candidate:update']) ||
@@ -578,7 +570,6 @@ const hasBatchPermission = computed(
     checkPermi(['hrm:recruit:candidate:delete'])
 )
 
-/** 当前状态是否存在可用的非删除批量操作 */
 const hasBatchNonDeleteOperations = computed(
   () =>
     (checkPermi(['hrm:recruit:candidate:update']) &&
@@ -588,7 +579,6 @@ const hasBatchNonDeleteOperations = computed(
     (checkPermi(['hrm:recruit:interview:create']) && canBatchInterview.value)
 )
 
-/** 当前状态是否存在可用的批量操作 */
 const hasBatchOperations = computed(
   () =>
     hasBatchNonDeleteOperations.value ||
@@ -654,21 +644,21 @@ function handleSelectionChange(rows: RecruitCandidateApi.HrmRecruitCandidateVO[]
   selectedIds.value = rows.map((row) => row.id!)
 }
 
-const formRef = ref<InstanceType<typeof RecruitCandidateForm>>() // 表单 Ref
+const formRef = ref<InstanceType<typeof RecruitCandidateForm>>()
 
 /** 添加/修改操作 */
 function openForm(type: string, id?: number) {
   formRef.value?.open(type, id)
 }
 
-const { push } = useRouter() // 路由操作
+const { push } = useRouter()
 
 /** 打开详情 */
 function openDetail(id: number) {
   push({ name: 'HrmRecruitCandidateDetail', params: { id } })
 }
 
-const interviewFormRef = ref<InstanceType<typeof RecruitInterviewForm>>() // 面试表单 Ref
+const interviewFormRef = ref<InstanceType<typeof RecruitInterviewForm>>()
 
 /** 安排面试 */
 function openInterview(candidateId: number) {
@@ -688,7 +678,7 @@ function openBatchInterview() {
   interviewFormRef.value?.open('batch', selectedIds.value)
 }
 
-const interviewResultFormRef = ref<InstanceType<typeof RecruitInterviewResultForm>>() // 面试结果表单 Ref
+const interviewResultFormRef = ref<InstanceType<typeof RecruitInterviewResultForm>>()
 
 /** 登记面试结果 */
 async function openInterviewResult(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
@@ -718,7 +708,7 @@ async function openInterviewCancel(candidate: RecruitCandidateApi.HrmRecruitCand
   interviewResultFormRef.value?.open(interview, HrmRecruitInterviewResult.CANCELED)
 }
 
-const statusListFormRef = ref<InstanceType<typeof RecruitCandidateStatusListForm>>() // 批量修改状态表单 Ref
+const statusListFormRef = ref<InstanceType<typeof RecruitCandidateStatusListForm>>()
 
 /** 批量修改操作 */
 function openBatchStatusForm() {
@@ -728,21 +718,21 @@ function openBatchStatusForm() {
   statusListFormRef.value?.open(selectedIds.value, activeStatusValue.value)
 }
 
-const postListFormRef = ref<InstanceType<typeof RecruitCandidatePostListForm>>() // 批量修改职位表单 Ref
+const postListFormRef = ref<InstanceType<typeof RecruitCandidatePostListForm>>()
 
 /** 批量修改应聘职位 */
 function openBatchPostForm() {
   postListFormRef.value?.open(selectedIds.value)
 }
 
-const channelListFormRef = ref<InstanceType<typeof RecruitCandidateChannelListForm>>() // 批量修改渠道表单 Ref
+const channelListFormRef = ref<InstanceType<typeof RecruitCandidateChannelListForm>>()
 
 /** 批量修改招聘渠道 */
 function openBatchChannelForm() {
   channelListFormRef.value?.open(selectedIds.value)
 }
 
-const eliminateFormRef = ref<InstanceType<typeof RecruitCandidateEliminateForm>>() // 淘汰表单 Ref
+const eliminateFormRef = ref<InstanceType<typeof RecruitCandidateEliminateForm>>()
 
 /** 淘汰操作 */
 function openEliminateForm(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
@@ -786,8 +776,8 @@ function openEntryForm(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
     remark: candidate.remark
   })
 }
-const employeeFormRef = ref<InstanceType<typeof EmployeeForm>>() // 员工表单 Ref
-const cleanFormRef = ref<InstanceType<typeof RecruitCandidateCleanForm>>() // 清理候选人表单 Ref
+const employeeFormRef = ref<InstanceType<typeof EmployeeForm>>()
+const cleanFormRef = ref<InstanceType<typeof RecruitCandidateCleanForm>>()
 
 /** 一键清理 */
 function openCleanForm() {

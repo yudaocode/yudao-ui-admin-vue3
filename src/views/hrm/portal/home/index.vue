@@ -29,13 +29,13 @@ import EmployeeSurvey from './EmployeeSurvey.vue'
 
 defineOptions({ name: 'HrmPortalHome' })
 
-const router = useRouter() // 路由
-const accessible = ref(false) // 是否可访问
+const router = useRouter()
+const accessible = ref(false)
 const initialized = ref(false) // 是否已完成首次访问检查
-const loading = ref(false) // 加载中
-const employee = ref<EmployeeApi.HrmPortalEmployeeVO>() // 员工信息
-const salarySlipSummary = ref<SalarySlipApi.SalarySlipUnreadSummaryVO>() // 工资条汇总数据
-const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>() // 日历组件 Ref
+const loading = ref(false)
+const employee = ref<EmployeeApi.HrmPortalEmployeeVO>()
+const salarySlipSummary = ref<SalarySlipApi.SalarySlipUnreadSummaryVO>()
+const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>()
 
 /** 员工端仅为个人备忘展示具体时间 */
 function isCalendarItemTimeVisible(item: HrmHomeCalendarItemVO) {

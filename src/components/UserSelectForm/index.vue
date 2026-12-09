@@ -47,18 +47,17 @@ defineOptions({ name: 'UserSelectForm' })
 const emit = defineEmits<{
   confirm: [id: any, userList: any[]]
 }>()
-const { t } = useI18n() // 国际
-const message = useMessage() // 消息弹窗
-const deptTree = ref<Tree[]>([]) // 部门树形结构化
+const { t } = useI18n()
+const message = useMessage()
+const deptTree = ref<Tree[]>([])
 const deptList = ref<any[]>([]) // 保存扁平化的部门列表数据
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 所有用户列表
+const userList = ref<UserApi.UserSimpleRespVO[]>([])
 const filteredUserList = ref<UserApi.UserSimpleRespVO[]>([]) // 当前部门过滤后的用户列表
-const selectedUserIdList: any = ref([]) // 选中的用户列表
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
+const selectedUserIdList: any = ref([])
+const dialogVisible = ref(false)
+const formLoading = ref(false)
 const activityId = ref()
 
-/** 计算属性：合并已选择的用户和当前部门过滤后的用户 */
 const transferUserList = computed(() => {
   // 1.1 获取所有已选择的用户
   const selectedUsers = userList.value.filter((user: any) =>
@@ -72,7 +71,7 @@ const transferUserList = computed(() => {
 
   // 2. 合并并去重
   return [...selectedUsers, ...filteredUnselectedUsers]
-})
+}) // 计算属性：合并已选择的用户和当前部门过滤后的用户
 
 /** 打开弹窗 */
 const open = async (id: number, selectedList?: any[]) => {

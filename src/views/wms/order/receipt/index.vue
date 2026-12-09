@@ -92,8 +92,7 @@ const exportLoading = ref(false)
 const formRef = ref<InstanceType<typeof ReceiptOrderForm>>()
 const detailRef = ref<InstanceType<typeof ReceiptOrderDetail>>()
 const printRef = ref<InstanceType<typeof ReceiptOrderPrint>>()
-/** 展开行的入库单明细，按入库单编号缓存 */
-const detailMap = reactive<Record<number, WmsReceiptOrderDetailRespVO[]>>({})
+const detailMap = reactive<Record<number, WmsReceiptOrderDetailRespVO[]>>({}) // 展开行的入库单明细，按入库单编号缓存
 
 /** 判断表格列是否可见 */
 function isTableColumnVisible(column: TableColumnKey) {

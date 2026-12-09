@@ -157,14 +157,13 @@ const message = useMessage()
 
 const keyword = ref('')
 
-/** userId → member 映射，已选反查 / 三态判定共用 */
 const byId = computed(() => {
   const map = new Map<number, GroupMemberLite>()
   for (const member of props.members) {
     map.set(member.userId, member)
   }
   return map
-})
+}) // userId → member 映射，已选反查 / 三态判定共用
 
 const hideSet = computed(() => new Set(props.hideIds))
 const lockedSet = computed(() => new Set(props.lockedIds))

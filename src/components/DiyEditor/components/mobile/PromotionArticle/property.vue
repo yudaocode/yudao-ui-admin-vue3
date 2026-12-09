@@ -35,10 +35,8 @@ defineOptions({ name: 'PromotionArticleProperty' })
 const props = defineProps<{ modelValue: PromotionArticleProperty }>()
 const emit = defineEmits(['update:modelValue'])
 const formData = useVModel(props, 'modelValue', emit)
-// 文章列表
 const articles = ref<ArticleRespVO[]>([])
 
-// 加载中
 const loading = ref(false)
 // 查询文章列表
 const queryArticleList = async (title?: string) => {

@@ -333,10 +333,9 @@ const isMaterial = computed(
     conversationStore.activeConversation?.type === ImConversationType.CHANNEL
 )
 
-/** 当前是否在公众号 / 频道会话内：限制右键菜单只展示转发 / 删除 */
 const isChannelConversation = computed(
   () => conversationStore.activeConversation?.type === ImConversationType.CHANNEL
-)
+) // 当前是否在公众号 / 频道会话内：限制右键菜单只展示转发 / 删除
 
 // ==================== 事件消息（撤回 / 好友 / 群广播） ====================
 // 这三类不走普通气泡，渲染成居中灰色 tip；判断 + 文案配对放一起，新增第四类事件只需在本块改完
@@ -344,7 +343,6 @@ const isChannelConversation = computed(
 /** 是否已撤回：pull / WS 两路都会调 recallMessage 把原消息更新为 type=RECALL，渲染只需识别 type */
 const isRecall = computed(() => props.message.type === ImContentType.RECALL)
 
-/** 撤回提示 segments：依赖 activeConversation 实时算 sender 名 */
 const recallTipSegments = computed(() => {
   const conversation = conversationStore.activeConversation
   return buildRecallTipSegments(
@@ -353,18 +351,15 @@ const recallTipSegments = computed(() => {
     conversation?.type ?? 0,
     conversation?.targetId ?? 0
   )
-})
+}) // 撤回提示 segments：依赖 activeConversation 实时算 sender 名
 
-/** 是否会话内好友事件气泡（FRIEND_ADD / FRIEND_DELETE） */
-const isFriendChatTipMessage = computed(() => isFriendChatTip(props.message.type))
+const isFriendChatTipMessage = computed(() => isFriendChatTip(props.message.type)) // 是否会话内好友事件气泡（FRIEND_ADD / FRIEND_DELETE）
 
-/** 好友事件 segments */
 const friendChatTipSegments = computed(() => resolveFriendNotificationSegments(props.message))
 
 /** 是否群广播事件（GROUP_CREATE..GROUP_BANNED 段位，排除 GROUP_MEMBER_SETTING_UPDATE 个人信号） */
 const isGroupNotificationMessage = computed(() => isGroupNotification(props.message.type))
 
-/** 群广播事件 segments */
 const groupNotificationSegments = computed(() =>
   resolveGroupNotificationSegments(props.message, (id: number) =>
     getSenderDisplayName(id, ImConversationType.GROUP, props.message.targetId ?? 0)
@@ -380,7 +375,6 @@ const rtcCallEndPrivatePayload = computed(() => {
   return payload?.conversationType === ImConversationType.PRIVATE ? payload : null
 })
 
-/** 是否私聊通话气泡 */
 const isRtcCallPrivateBubbleMessage = computed(() => rtcCallEndPrivatePayload.value !== null)
 
 /** 私聊通话气泡文案（按 operatorUserId 是否当前用户区分；对齐微信两端不同视角） */
@@ -388,7 +382,6 @@ const rtcCallPrivateBubbleText = computed(() =>
   resolveRtcCallPrivateBubbleText(rtcCallEndPrivatePayload.value)
 )
 
-/** 是否会话内群通话事件居中 tip */
 const isRtcCallTipMessage = computed(() => {
   if (!isRtcCallTip(props.message.type)) {
     return false
@@ -398,18 +391,15 @@ const isRtcCallTipMessage = computed(() => {
     return false
   }
   return !isRtcCallPrivateBubbleMessage.value
-})
+}) // 是否会话内群通话事件居中 tip
 
-/** 通话事件 segments；仅群聊 tip 用 */
-const rtcCallTipSegments = computed(() => resolveRtcCallTipSegments(props.message))
+const rtcCallTipSegments = computed(() => resolveRtcCallTipSegments(props.message)) // 通话事件 segments；仅群聊 tip 用
 
 // ==================== 消息内容解析 / payload ====================
 
-/** 引用对象：气泡内嵌入展示；非引用消息返回 null，模板 v-if 不渲染 */
-const quote = computed(() => getQuoteFromMessage(props.message.content))
+const quote = computed(() => getQuoteFromMessage(props.message.content)) // 引用对象：气泡内嵌入展示；非引用消息返回 null，模板 v-if 不渲染
 
-/** MessagePanel 注入的弹窗触发函数 */
-const openForwardDialog = inject(IM_FORWARD_DIALOG_KEY)
+const openForwardDialog = inject(IM_FORWARD_DIALOG_KEY) // MessagePanel 注入的弹窗触发函数
 const openMergeDetail = inject(IM_MERGE_DETAIL_DIALOG_KEY)
 const redialRtcCall = inject(IM_RTC_REDIAL_KEY)
 
@@ -422,8 +412,7 @@ function handleRtcCallBubbleClick() {
   redialRtcCall?.(mediaType)
 }
 
-/** 多选模式：模块级单例 composable */
-const multiSelect = useMessageMultiSelect()
+const multiSelect = useMessageMultiSelect() // 多选模式：模块级单例 composable
 
 /** 合并消息气泡点击：打开详情弹窗（嵌套合并由弹窗内部 push 栈） */
 function handleMergeOpen(content: string) {
@@ -479,13 +468,12 @@ const showSendingLoading = computed(
 
 // ==================== 发送人 / 已读 / @ ====================
 
-/** 群聊 + 对方消息 时，在气泡上方显示发送者昵称 */
 const showSenderName = computed(() => {
   if (props.message.selfSend) {
     return false
   }
   return conversationStore.activeConversation?.type === ImConversationType.GROUP
-})
+}) // 群聊 + 对方消息 时，在气泡上方显示发送者昵称
 
 /** 发送者头像；私聊的 conversation.avatar 就是对方头像（openConversation 入参约定） */
 const senderAvatar = computed(() => {
@@ -500,7 +488,6 @@ const senderAvatar = computed(() => {
   return conversation.avatar || ''
 })
 
-/** 头像色卡 fallback 文本：永远是真实昵称，不掺备注 */
 const senderRealNickname = computed(() => {
   const conversation = conversationStore.activeConversation
   return getSenderRealNickname(
@@ -508,7 +495,7 @@ const senderRealNickname = computed(() => {
     conversation?.type ?? 0,
     conversation?.targetId ?? 0
   )
-})
+}) // 头像色卡 fallback 文本：永远是真实昵称，不掺备注
 
 /** 气泡上方发送人显示名（仅群聊对方消息显示）：好友备注 > 群备注 > 真实昵称 */
 const senderDisplayName = computed(() => {
@@ -577,18 +564,16 @@ const groupMembersForReadStatus = computed<GroupMemberLite[]>(() => {
   })
 })
 
-/** 是否 @我（群消息展示小徽标） */
 const isAtMe = computed(() => {
   const myId = getCurrentUserId()
   if (!myId) {
     return false
   }
   return (props.message.atUserIds || []).includes(myId)
-})
+}) // 是否 @我（群消息展示小徽标）
 
 // ==================== 右键菜单 / 操作 ====================
 
-/** 右键菜单 key 常量；push 端和分发端从同一处取，typo 编译期就能抓 */
 const MENU_KEYS = {
   COPY: 'COPY',
   REPLY: 'REPLY',
@@ -601,7 +586,7 @@ const MENU_KEYS = {
   KICK: 'KICK',
   RECALL: 'RECALL',
   DELETE: 'DELETE'
-} as const
+} as const // 右键菜单 key 常量；push 端和分发端从同一处取，typo 编译期就能抓
 type MenuKey = (typeof MENU_KEYS)[keyof typeof MENU_KEYS]
 
 /**
@@ -799,20 +784,18 @@ async function handleAddToFace() {
   }
 }
 
-/** 当前激活会话对应的群（私聊场景为 undefined） */
 const currentGroup = computed(() => {
   const conversation = conversationStore.activeConversation
   if (!conversation || conversation.type !== ImConversationType.GROUP) {
     return undefined
   }
   return groupStore.getGroup(conversation.targetId)
-})
+}) // 当前激活会话对应的群（私聊场景为 undefined）
 
-/** 当前用户在该群里的角色；私聊或非群成员 → undefined */
 const myGroupRole = computed(() => {
   const myId = getCurrentUserId()
   return currentGroup.value?.members?.find((m) => m.userId === myId)?.role
-})
+}) // 当前用户在该群里的角色；私聊或非群成员 → undefined
 
 /** 是否可管理该消息发送人：我的角色高于目标角色（群主 > 管理员 > 普通成员）；目标角色未知时不展示 */
 const canManageSender = computed(() => {
@@ -834,10 +817,8 @@ const canForward = computed(
   () => isNormalMessage(props.message.type) && !!props.message.id && !isRecall.value
 )
 
-/** 多选模式是否激活；切换会话由 index.vue 主动 exitMultiSelect */
-const isInMultiSelect = computed(() => multiSelect.state.active)
+const isInMultiSelect = computed(() => multiSelect.state.active) // 多选模式是否激活；切换会话由 index.vue 主动 exitMultiSelect
 
-/** 当前消息是否已勾选 */
 const isMessageChecked = computed(() => {
   if (!isInMultiSelect.value) {
     return false

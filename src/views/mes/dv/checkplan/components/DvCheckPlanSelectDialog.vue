@@ -150,7 +150,6 @@ const props = withDefaults(
   }
 )
 
-/** 拼装 el-alert 提示文字 */
 const alertTitle = computed(() => {
   const parts: string[] = []
   if (props.type != null) {
@@ -160,7 +159,7 @@ const alertTitle = computed(() => {
     parts.push(`状态【${getDictLabel(DICT_TYPE.MES_DV_CHECK_PLAN_STATUS, props.status)}】`)
   }
   return `仅展示${parts.join('且')}的方案`
-})
+}) // 拼装 el-alert 提示文字
 
 const message = useMessage()
 const emit = defineEmits<{

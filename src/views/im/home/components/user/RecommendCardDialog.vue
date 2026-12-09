@@ -132,14 +132,12 @@ const { sendRaw, send } = useMessageSender()
 
 const visible = ref(false)
 const target = ref<CardTarget | null>(null)
-/** 当前视图：默认会话选择，「创建聊天」入口切到好友选择 */
-const view = ref<'conversation' | 'contact'>('conversation')
+const view = ref<'conversation' | 'contact'>('conversation') // 当前视图：默认会话选择，「创建聊天」入口切到好友选择
 const selectedKeys = ref<string[]>([])
 const selectedFriendIds = ref<number[]>([])
 const leaveMessage = ref('')
 const sending = ref(false)
-/** 表情面板显隐：右侧 smile icon 切换 */
-const emojiVisible = ref(false)
+const emojiVisible = ref(false) // 表情面板显隐：右侧 smile icon 切换
 
 defineExpose({
   /** 打开推荐弹窗：reset → 灌参 → visible=true */
@@ -183,8 +181,7 @@ const hideKeys = computed<string[]>(() => {
   return [getConversationKey({ type: t.targetType, targetId: t.targetId })]
 })
 
-/** 好友视图候选列表：直接复用 friendStore Lite 视图 */
-const friends = computed<FriendLite[]>(() => friendStore.getActiveFriendLiteList)
+const friends = computed<FriendLite[]>(() => friendStore.getActiveFriendLiteList) // 好友视图候选列表：直接复用 friendStore Lite 视图
 
 /** 把选中的 emoji 拼到留言末尾；FacePicker 自身负责关闭面板 */
 function handleEmojiSelect(emoji: string) {

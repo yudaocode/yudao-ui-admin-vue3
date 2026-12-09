@@ -29,8 +29,7 @@
 </template>
 
 <script lang="ts">
-// 模块级单例协调前后两个 IM 页面实例
-let activeImShellOwner: object | null = null
+let activeImShellOwner: object | null = null // 模块级单例协调前后两个 IM 页面实例
 </script>
 
 <script lang="ts" setup>
@@ -75,7 +74,7 @@ const rtcStore = useRtcStore()
 const { pullOnce, cancelPull } = useMessagePuller()
 const { readActive, syncPrivateReadStatus } = useMessageSender()
 const voicePlayer = useVoicePlayer()
-const childRouteReady = ref(false) // 子路由是否允许挂载
+const childRouteReady = ref(false)
 let disposed = false // 当前 IM 主壳是否已经卸载
 
 /** 判断当前首页初始化任务仍属于本组件 */

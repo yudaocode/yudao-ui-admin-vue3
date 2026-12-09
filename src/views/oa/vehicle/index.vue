@@ -217,11 +217,11 @@ import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaVehicle' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(false) // 列表加载状态
-const list = ref<VehicleApi.VehicleVO[]>([]) // 列表数据
-const total = ref(0) // 总记录数
+const message = useMessage()
+const { t } = useI18n()
+const loading = ref(false)
+const list = ref<VehicleApi.VehicleVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   // 搜索参数
   pageNo: 1,
@@ -237,8 +237,8 @@ const queryParams = reactive({
   commercialInsuranceExpireTime: [],
   inspectionExpireTime: []
 })
-const queryFormRef = ref() // 搜索表单
-const formRef = ref() // 新增和修改表单
+const queryFormRef = ref()
+const formRef = ref()
 
 /** 查询列表 */
 async function getList() {

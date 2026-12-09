@@ -215,7 +215,7 @@ const {
   createUploadProgressHandler,
   requireMediaHandler
 } = useMediaUploader()
-const muteOverlay = useMuteOverlay() // 禁言 / 封禁覆盖层
+const muteOverlay = useMuteOverlay()
 
 const editorRef = useTemplateRef<HTMLDivElement>('editorRef')
 const imageInputRef = useTemplateRef<HTMLInputElement>('imageInputRef')
@@ -575,14 +575,13 @@ function onInput() {
 
 // ==================== 引用 / 回复 ====================
 
-/** 当前会话的「正在回复」对象，从会话草稿派生 */
 const replyTarget = computed<QuoteMessage | undefined>(() => {
   const conversation = conversationStore.activeConversation
   if (!conversation) {
     return undefined
   }
   return conversationStore.getConversationDraft(conversation)?.reply
-})
+}) // 当前会话的「正在回复」对象，从会话草稿派生
 
 /** 清掉当前 reply 但保留正文草稿：点 × 关闭 / 发送即将进行时调 */
 function clearConversationReplyDraft() {
@@ -634,7 +633,6 @@ const isGroup = computed(
   () => conversationStore.activeConversation?.type === ImConversationType.GROUP
 )
 
-/** 从 groupStore 读当前激活群的成员（切会话时由 MessagePanel 预拉） */
 const groupMembers = computed<GroupMemberLite[]>(() => {
   const conversation = conversationStore.activeConversation
   if (!conversation || conversation.type !== ImConversationType.GROUP) {
@@ -651,7 +649,7 @@ const groupMembers = computed<GroupMemberLite[]>(() => {
       status: member.status
     }
   })
-})
+}) // 从 groupStore 读当前激活群的成员（切会话时由 MessagePanel 预拉）
 
 /** 当前用户是否能 @ 全员；群主 + 管理员都允许（对齐微信 PC：admin 也能 @ 所有人） */
 const canAtAll = computed<boolean>(() => {

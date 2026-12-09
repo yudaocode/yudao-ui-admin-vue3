@@ -45,7 +45,7 @@ const props = defineProps<{
 }>()
 
 const loading = ref(false) // 加载中
-const error = ref(false) // 是否加载失败
+const error = ref(false)
 const summary = ref<AiUsageSummaryRespVO>() // 汇总数据
 
 /** 指标卡：使用规模、请求、Token 各 4 张 */

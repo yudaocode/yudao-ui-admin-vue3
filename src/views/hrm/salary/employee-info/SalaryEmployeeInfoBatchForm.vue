@@ -131,12 +131,12 @@ import {
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoBatchForm' })
 
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否显示
-const formLoading = ref(false) // 表单提交中
-const minEffectDate = ref<string>() // 最早调薪生效日期
+const message = useMessage()
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const minEffectDate = ref<string>()
 const formData =
-  ref<SalaryEmployeeInfoApi.SalaryEmployeeInfoUpdateListReqVO>(createDefaultFormData()) // 表单数据
+  ref<SalaryEmployeeInfoApi.SalaryEmployeeInfoUpdateListReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   employeeIds: [
     {
@@ -153,8 +153,8 @@ const formRules = reactive<FormRules>({
   type: [{ required: true, message: '调薪方式不能为空', trigger: 'change' }],
   changeReason: [{ required: true, message: '调整原因不能为空', trigger: 'change' }],
   effectTime: [{ required: true, message: '生效日期不能为空', trigger: 'change' }]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单
+})
+const formRef = ref<FormInstance>()
 
 /** 创建表单默认值 */
 function createDefaultFormData(): SalaryEmployeeInfoApi.SalaryEmployeeInfoUpdateListReqVO {
@@ -200,7 +200,7 @@ async function open(employeeIds: number[]) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件
+const emit = defineEmits(['success'])
 
 /** 提交批量调薪 */
 async function submitForm() {

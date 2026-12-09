@@ -210,7 +210,7 @@ defineOptions({ name: 'ReportAjDataSetForm' })
 const ScriptEditor = defineAsyncComponent(() => import('./script-editor.vue'))
 const JsonEditor = defineAsyncComponent(() => import('@/components/JsonEditor/src/JsonEditor.vue'))
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 /** 参数行：key 仅用于前端，nameLocked 表示分页参数名不可改 */
 type ParamRow = AjDataSetParam & { nameLocked?: boolean }
@@ -295,12 +295,12 @@ const createFormData = () => ({
   http: createHttpConfig()
 })
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref(createFormData())
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 const activeTab = ref('params')
 const params = ref<ParamRow[]>([])
 const transforms = ref<TransformRow[]>([])
@@ -419,12 +419,11 @@ const CACHE_TIME_TIP =
   '0 为不缓存。只对关系型数据库数据源、不含 JS/Groovy 脚本的数据集，在后台登录用户取数时生效；' +
   '按租户、登录用户与角色、参数、分页分别缓存，修改数据集或数据源后失效。测试预览、匿名分享不走缓存'
 
-/** 数据源类型未知时的参数写法说明：不按某一种执行方式下结论 */
 const GENERIC_PARAM_USAGE = {
   value: '关系型数据库数据源按值绑定（?）；HTTP 类数据源（如 Elasticsearch SQL）按文本替换',
   fragment:
     '参数类型为 sql 时：关系型数据库数据源把校验脚本返回的文本作为 SQL 片段拼入，只有脚本权限能配置；HTTP 类数据源按文本替换'
-}
+} // 数据源类型未知时的参数写法说明：不按某一种执行方式下结论
 /** HTTP 类数据源的参数写法说明：所有参数（含类型为 sql 的校验脚本返回值）都按文本替换 */
 const HTTP_PARAM_USAGE =
   '按文本替换进语句，不绑定、不转义；参数类型为 sql 时同样替换为校验脚本的返回值'

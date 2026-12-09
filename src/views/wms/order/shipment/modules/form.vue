@@ -44,8 +44,7 @@ const dialogVisible = ref(false)
 const formType = ref<'create' | 'update'>('create')
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}出库单`)
 const formLoading = ref(false)
-/** 表单原始数据快照，完成出库前用来判断是否需要先保存 */
-const originalFormData = ref('')
+const originalFormData = ref('') // 表单原始数据快照，完成出库前用来判断是否需要先保存
 const formData = ref<ShipmentOrderFormData>({
   id: undefined,
   no: undefined,

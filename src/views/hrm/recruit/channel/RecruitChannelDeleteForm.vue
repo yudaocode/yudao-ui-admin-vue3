@@ -38,12 +38,12 @@ import { RecruitChannelSelect } from './components'
 
 defineOptions({ name: 'HrmRecruitChannelDeleteForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const channelName = ref('') // 待删除的渠道名称
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const channelName = ref('')
 const formData = ref({
   id: undefined as number | undefined,
   transferChannelId: undefined as number | undefined
@@ -51,7 +51,7 @@ const formData = ref({
 const formRules = reactive<FormRules>({
   transferChannelId: [{ required: true, message: '承接渠道不能为空', trigger: 'change' }]
 })
-const formRef = ref<FormInstance>() // 表单 Ref
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 function open(channel: RecruitChannelApi.HrmRecruitChannelVO) {
@@ -65,7 +65,7 @@ function open(channel: RecruitChannelApi.HrmRecruitChannelVO) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

@@ -21,13 +21,13 @@ import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaNoteShareForm' })
 
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 表单是否展示
-const formLoading = ref(false) // 加载及提交中
-const noteId = ref<number>() // 笔记编号
+const message = useMessage()
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const noteId = ref<number>()
 const title = ref('') // 笔记标题
-const receiverUserIds = ref<number[]>([]) // 当前接收人
-const emit = defineEmits<{ success: [] }>() // 保存成功通知
+const receiverUserIds = ref<number[]>([])
+const emit = defineEmits<{ success: [] }>()
 
 /** 打开共享表单 */
 async function open(id: number) {

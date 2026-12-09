@@ -86,10 +86,10 @@ const STEP = 0.25
 
 const inputRef = ref<HTMLInputElement>()
 const imageRef = ref<HTMLImageElement>()
-const fit = ref(true) // 是否适应容器
+const fit = ref(true)
 const scale = ref(1) // 缩放比例，相对图片原始尺寸
 const naturalWidth = ref(0) // 图片原始宽度
-const dragging = ref(false) // 是否拖拽悬停中
+const dragging = ref(false)
 
 const imageStyle = computed(() =>
   fit.value || !naturalWidth.value ? {} : { width: `${naturalWidth.value * scale.value}px` }

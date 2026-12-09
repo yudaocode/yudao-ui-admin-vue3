@@ -47,8 +47,7 @@ const uploadData: UploadData = reactive({
   accountId: accountId!
 })
 
-/** 上传前检查 */
-const onBeforeUpload = props.type === UploadType.Image ? beforeImageUpload : beforeVoiceUpload
+const onBeforeUpload = props.type === UploadType.Image ? beforeImageUpload : beforeVoiceUpload // 上传前检查
 
 /** 上传成功处理 */
 const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {

@@ -21,11 +21,11 @@ import { getVisitTenantId, setVisitTenantId } from '@/utils/auth'
 import { useMessage } from '@/hooks/web/useMessage'
 import { useTagsView } from '@/hooks/web/useTagsView'
 
-const message = useMessage() // 消息弹窗
-const tagsView = useTagsView() // 标签页操作
+const message = useMessage()
+const tagsView = useTagsView()
 
 const value = ref(getVisitTenantId()) // 当前选中的租户 ID
-const tenants = ref<Pick<TenantRespVO, 'id' | 'name'>[]>([]) // 租户列表
+const tenants = ref<Pick<TenantRespVO, 'id' | 'name'>[]>([])
 
 const handleChange = (id: number) => {
   // 设置访问租户 ID

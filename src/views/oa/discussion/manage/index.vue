@@ -130,15 +130,15 @@ import OaDiscussionForm from './OaDiscussionForm.vue'
 
 defineOptions({ name: 'OaDiscussionManage' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
+const message = useMessage()
+const { t } = useI18n()
 
-const userStore = useUserStoreWithOut() // 用户信息 Store
-const currentUserId = userStore.getUser.id // 当前用户编号
+const userStore = useUserStoreWithOut()
+const currentUserId = userStore.getUser.id
 const isSuperAdmin = userStore.getRoles.includes('super_admin') // 管理员可查询全部讨论
-const loading = ref(true) // 列表加载中
-const list = ref<DiscussionApi.OaDiscussionVO[]>([]) // 讨论列表
-const total = ref(0) // 列表总数
+const loading = ref(true)
+const list = ref<DiscussionApi.OaDiscussionVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -146,8 +146,8 @@ const queryParams = reactive({
   type: undefined,
   userId: undefined as number | undefined,
   sortingFields: [] as ReturnType<typeof buildSortingField>[]
-}) // 查询参数
-const queryFormRef = ref() // 搜索的表单
+})
+const queryFormRef = ref()
 
 /** 查询讨论列表 */
 async function getList() {
@@ -179,14 +179,14 @@ function handleSortChange(params: { prop: string | null; order: string | null })
   handleQuery()
 }
 
+const formRef = ref<InstanceType<typeof OaDiscussionForm>>()
 /** 添加/修改操作 */
-const formRef = ref<InstanceType<typeof OaDiscussionForm>>() // 讨论表单 Ref
 function openForm(type: string, id?: number) {
   formRef.value?.open(type, id)
 }
 
+const router = useRouter()
 /** 打开讨论详情 */
-const router = useRouter() // 路由
 function openDetail(id: number) {
   router.push({
     name: 'OaDiscussionDetail',

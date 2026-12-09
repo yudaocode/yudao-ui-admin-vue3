@@ -169,12 +169,12 @@ import { BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaTravelApplyForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单加载及保存状态
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formData = ref<TravelApi.TravelApplyVO>({
   status: BpmProcessInstanceStatus.NOT_START,
   items: [],
@@ -184,10 +184,9 @@ const formRules = reactive({
   reason: [{ required: true, message: '出差事由不能为空', trigger: 'blur' }],
   startTime: [{ required: true, message: '开始日期不能为空', trigger: 'change' }],
   endTime: [{ required: true, message: '结束日期不能为空', trigger: 'change' }]
-}) // 表单校验规则
-const formRef = ref() // 表单 Ref
+})
+const formRef = ref()
 
-/** 按经过的时长计算天数，以 24 小时为一天，向上取整 */
 const days = computed(() => {
   if (!formData.value.startTime || !formData.value.endTime) return undefined
   return Math.ceil(
@@ -197,7 +196,7 @@ const days = computed(() => {
       true
     ) / 24
   )
-})
+}) // 按经过的时长计算天数，以 24 小时为一天，向上取整
 
 /** 新增明细 */
 function addItem() {
@@ -226,8 +225,8 @@ async function open(type: string, id?: number) {
 
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-/** 提交表单：保存草稿，审批由列表发起 */
 const emit = defineEmits(['success']) // 保存成功后刷新列表
+/** 提交表单：保存草稿，审批由列表发起 */
 async function submitForm() {
   // 1. 校验表单及明细
   const valid = await formRef.value.validate()

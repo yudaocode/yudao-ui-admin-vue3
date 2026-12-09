@@ -303,8 +303,7 @@ import ResourceGraph from './modules/resource-graph.vue'
 import ComposeForm from './modules/compose-form.vue'
 import { until } from '@vueuse/core'
 
-// 3D 导演：首次打开时再加载
-const DirectorStudio = defineAsyncComponent(() => import('../director/index.vue'))
+const DirectorStudio = defineAsyncComponent(() => import('../director/index.vue')) // 3D 导演：首次打开时再加载
 
 /** AI 短剧：画布 */
 defineOptions({ name: 'AiDramaCanvas' })

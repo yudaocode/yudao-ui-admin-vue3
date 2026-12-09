@@ -20,10 +20,10 @@ import { getRefreshToken, getTenantId } from '@/utils/auth'
 /** UReport2 设计器、预览弹窗 */
 defineOptions({ name: 'UReportFrame' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
 const frameType = ref<'design' | 'preview'>('design') // 弹窗的类型：design - 新建、设计；preview - 预览
 const src = ref('') // iframe 地址
 

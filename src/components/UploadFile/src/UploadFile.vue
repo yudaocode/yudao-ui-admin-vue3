@@ -76,7 +76,7 @@ import { UploadFile } from 'element-plus/es/components/upload/src/upload'
 
 defineOptions({ name: 'UploadFile' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const emit = defineEmits(['update:modelValue', 'update:fileSize'])
 
 const props = defineProps({

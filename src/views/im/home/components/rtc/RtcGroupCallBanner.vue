@@ -168,13 +168,11 @@ watch(
   { immediate: true }
 )
 
-/** 在通话中的成员（已加入）+ 接入中的成员（已邀请未接通） */
-const memberList = useGroupCallMembers(computed(() => props.groupId))
+const memberList = useGroupCallMembers(computed(() => props.groupId)) // 在通话中的成员（已加入）+ 接入中的成员（已邀请未接通）
 
-/** 本端是否正在该房间通话（处于 INVITING / RUNNING） */
 const isInThisCall = computed(
   () => rtcStore.isActive && rtcStore.call?.room === activeCall.value?.room
-)
+) // 本端是否正在该房间通话（处于 INVITING / RUNNING）
 
 /**
  * 服务端是否记录我已加入；刷新后 LiveKit 连接已断但 webhook 还没把 status 标为 LEFT 时仍为 true；
@@ -185,8 +183,7 @@ const serverSaysJoined = computed(() => {
   return activeCall.value?.joinedUserIds?.includes(myId) ?? false
 })
 
-/** 加入按钮禁用：仅在本端实际持有 LiveKit 连接时禁用 */
-const joinDisabled = computed(() => isInThisCall.value || joining.value)
+const joinDisabled = computed(() => isInThisCall.value || joining.value) // 加入按钮禁用：仅在本端实际持有 LiveKit 连接时禁用
 
 /** 加入按钮文案；本端连着 → 已在通话中；服务端还残留我但本端断了 → 重新加入；其它 → 加入 */
 const joinLabel = computed(() => {

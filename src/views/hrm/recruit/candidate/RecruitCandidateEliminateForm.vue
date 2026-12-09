@@ -42,27 +42,27 @@ import { RecruitEliminateReasonSelect } from '@/views/hrm/recruit/setting/elimin
 
 defineOptions({ name: 'HrmRecruitCandidateEliminateForm' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { executeBatch } = useBatchOperation() // 批量操作执行方法
+const message = useMessage()
+const { t } = useI18n()
+const { executeBatch } = useBatchOperation()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单提交中
-const batchMode = ref(false) // 是否批量淘汰
-const candidateIds = ref<number[]>([]) // 候选人编号数组
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const batchMode = ref(false)
+const candidateIds = ref<number[]>([])
 const candidateName = ref('') // 单个候选人姓名
 const formData = reactive({
   eliminate: '',
   remark: ''
-}) // 表单数据
+})
 const formRules = reactive<FormRules>({
   eliminate: [
     { required: true, message: '淘汰原因不能为空', trigger: 'change' },
     { max: 255, message: '淘汰原因不能超过 255 个字符', trigger: 'change' }
   ],
   remark: [{ max: 255, message: '备注不能超过 255 个字符', trigger: 'blur' }]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单 Ref
+})
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 function open(ids: number | number[], name = '') {
@@ -77,7 +77,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits<{
   success: []
-}>() // 定义 success 事件，用于操作成功后的回调
+}>()
 
 /** 提交表单 */
 async function submitForm() {

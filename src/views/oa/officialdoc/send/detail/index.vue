@@ -88,11 +88,11 @@ import { OaOfficialDocPreview } from '../../components'
 defineOptions({ name: 'OaOfficialDocSendBusinessDetail' })
 
 const props = defineProps<{ id?: number | string }>()
-const userStore = useUserStore() // 当前用户
-const formRef = ref<InstanceType<typeof OaOfficialDocSendForm>>() // 草稿编辑表单
-const route = useRoute() // 路由参数
-const loading = ref(false) // 详情加载状态
-const detail = ref<SendApi.OfficialDocSendVO>({}) // 公文详情
+const userStore = useUserStore()
+const formRef = ref<InstanceType<typeof OaOfficialDocSendForm>>()
+const route = useRoute()
+const loading = ref(false)
+const detail = ref<SendApi.OfficialDocSendVO>({})
 const template = ref<TemplateApi.OfficialDocTemplateVO>() // 套红模板
 
 /** 查询详情 */

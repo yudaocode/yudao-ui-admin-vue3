@@ -60,7 +60,6 @@ async function handleRefund(row: PayDemoOrderRespVO) {
 
 // ========== 发起订单弹窗 ==========
 
-// 示例商品列表
 const spus = ref([
   {
     id: 1,
@@ -87,7 +86,7 @@ const spus = ref([
     name: '蔚来汽车',
     price: 200000
   }
-])
+]) // 示例商品列表
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)

@@ -146,21 +146,21 @@ const router = useRouter() // 路由
 const PROFIT_LOSS_SCHEME_ID = -1 // 结转损益方案的页面选择标识
 const loading = ref(false) // 方案数据的加载中
 const generating = ref(false) // 结转凭证的生成中
-const voucherWords = ref<FmsVoucherWordRespVO[]>([]) // 凭证字列表
-const leafSubjects = ref<FmsSubjectRespVO[]>([]) // 末级科目列表
-const closingSchemes = ref<FmsClosingSchemeRespVO[]>([]) // 结账方案列表
-const selectedSchemeIds = ref<number[]>([]) // 选中的方案编号数组
-const schemeFormRef = ref<InstanceType<typeof ClosingSchemeForm>>() // 结账方案表单
-const closingTemplateSelectRef = ref<InstanceType<typeof ClosingTemplateSelect>>() // 结账模板选择弹窗
-const profitLossSettingsFormRef = ref<InstanceType<typeof ProfitLossSettingsForm>>() // 结转损益设置表单
-const specialClosingSettingsFormRef = ref<InstanceType<typeof SpecialClosingSettingsForm>>() // 专用结转设置表单
+const voucherWords = ref<FmsVoucherWordRespVO[]>([])
+const leafSubjects = ref<FmsSubjectRespVO[]>([])
+const closingSchemes = ref<FmsClosingSchemeRespVO[]>([])
+const selectedSchemeIds = ref<number[]>([])
+const schemeFormRef = ref<InstanceType<typeof ClosingSchemeForm>>()
+const closingTemplateSelectRef = ref<InstanceType<typeof ClosingTemplateSelect>>()
+const profitLossSettingsFormRef = ref<InstanceType<typeof ProfitLossSettingsForm>>()
+const specialClosingSettingsFormRef = ref<InstanceType<typeof SpecialClosingSettingsForm>>()
 const monthLabel = computed(() => dayjs(`${props.month}-01`).format('YYYY年MM月')) // 会计期间文本
 const otherSchemes = computed(() =>
   closingSchemes.value.filter((item) => item.type !== FMS_CLOSING_TYPE.PROFIT_LOSS)
 ) // 非结转损益方案列表
 const profitLossScheme = computed(() =>
   closingSchemes.value.find((item) => item.type === FMS_CLOSING_TYPE.PROFIT_LOSS)
-) // 结转损益方案
+)
 const allSchemeIds = computed(() => [
   PROFIT_LOSS_SCHEME_ID,
   ...otherSchemes.value.map((item) => item.id)
@@ -169,10 +169,10 @@ const allSchemesChecked = computed(
   () =>
     allSchemeIds.value.length > 0 &&
     allSchemeIds.value.every((id) => selectedSchemeIds.value.includes(id))
-) // 是否选中全部方案
+)
 const someSchemesChecked = computed(
   () => selectedSchemeIds.value.length > 0 && !allSchemesChecked.value
-) // 是否只选中部分方案
+)
 
 /** 初始化方案数据 */
 async function init() {

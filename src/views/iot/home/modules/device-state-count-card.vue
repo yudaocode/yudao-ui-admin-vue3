@@ -59,7 +59,6 @@ const deviceOnlineCountChartRef = ref()
 const deviceOfflineChartRef = ref()
 const deviceActiveChartRef = ref()
 
-/** 是否有数据 */
 const hasData = computed(() => {
   if (!props.statsData) return false
   return props.statsData.deviceCount !== -1

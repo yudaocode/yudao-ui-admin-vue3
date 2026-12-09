@@ -105,7 +105,6 @@ async function handleTrendDaysChange() {
   await load(warehouseId.value)
 }
 
-/** 单据趋势图表配置 */
 const chartOptions = computed<EChartsOption>(() => ({
   color: orderDefinitions.map((item) => item.color),
   grid: { top: 48, left: 28, right: 24, bottom: 24, containLabel: true },
@@ -134,7 +133,7 @@ const chartOptions = computed<EChartsOption>(() => ({
     data: trendSeriesMap[item.orderType],
     emphasis: { focus: 'series' }
   }))
-}))
+})) // 单据趋势图表配置
 
 defineExpose({ load })
 </script>

@@ -32,7 +32,6 @@ echarts?.registerMap('china', china as any)
 const loading = ref(false) // 加载中
 const areaStatisticsList = ref<StatisticsPortraitApi.CrmStatisticCustomerAreaRespVO[]>([]) // 列表的数据
 
-/** 地图配置（全部客户） */
 const echartsOption = reactive<EChartsOption>({
   title: {
     text: '全部客户',
@@ -62,9 +61,8 @@ const echartsOption = reactive<EChartsOption>({
       data: []
     }
   ]
-}) as EChartsOption
+}) as EChartsOption // 地图配置（全部客户）
 
-/** 地图配置（成交客户） */
 const echartsOption2 = reactive<EChartsOption>({
   title: {
     text: '成交客户',
@@ -94,7 +92,7 @@ const echartsOption2 = reactive<EChartsOption>({
       data: []
     }
   ]
-}) as EChartsOption
+}) as EChartsOption // 地图配置（成交客户）
 
 /** 获取统计数据 */
 const loadData = async () => {

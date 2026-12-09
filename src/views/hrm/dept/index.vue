@@ -127,16 +127,16 @@ const EMPTY_STATISTICS: EmployeeStatistics = {
   nonFullTimeCount: 0
 }
 
-const router = useRouter() // 路由
+const router = useRouter()
 
 const loading = ref(true) // 组织树加载中
-const deptTree = ref<DeptTreeNode[]>([]) // 组织树
+const deptTree = ref<DeptTreeNode[]>([])
 const queryParams = reactive({
   name: undefined as string | undefined
 })
 const appliedName = ref<string>() // 已应用的部门名称
-const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
-const filteredDeptList = computed(() => filterDeptTree(deptTree.value, appliedName.value)) // 过滤后的部门列表
+const queryFormRef = ref<FormInstance>()
+const filteredDeptList = computed(() => filterDeptTree(deptTree.value, appliedName.value))
 
 /** 查询组织树和员工统计 */
 async function getList() {

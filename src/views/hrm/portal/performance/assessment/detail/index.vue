@@ -167,12 +167,12 @@ import { isCompletionRateQuota } from '@/views/hrm/utils/performance'
 
 defineOptions({ name: 'HrmPortalPerformanceAssessmentDetail' })
 
-const message = useMessage() // 消息弹窗
-const drawerVisible = ref(false) // 抽屉是否展示
-const loading = ref(false) // 加载中
-const activeTab = ref('detail') // 当前页签
-const assessment = ref<PerformanceAssessmentApi.PortalPerformanceAssessmentVO>() // 考核详情
-const recordList = ref<PerformanceAssessmentApi.PerformanceRecordVO[]>([]) // 流程记录列表
+const message = useMessage()
+const drawerVisible = ref(false)
+const loading = ref(false)
+const activeTab = ref('detail')
+const assessment = ref<PerformanceAssessmentApi.PortalPerformanceAssessmentVO>()
+const recordList = ref<PerformanceAssessmentApi.PerformanceRecordVO[]>([])
 
 /** 打开绩效考核详情 */
 async function open(

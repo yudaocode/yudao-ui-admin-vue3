@@ -32,7 +32,7 @@ export const useDramaAutoSave = (options: DramaAutoSaveOptions) => {
   const delay = options.delay ?? 1200
   const enabled = useStorage(options.storageKey, false) // 是否开启自动保存，默认关闭
   const paused = ref(false) // 自动保存失败后暂停，手动保存成功或重新勾选后恢复
-  const running = ref(false) // 自动保存进行中
+  const running = ref(false)
   const waiting = ref(false) // 到点时不能保存，等能保存时再排队
   let timer: ReturnType<typeof setTimeout> | undefined
 

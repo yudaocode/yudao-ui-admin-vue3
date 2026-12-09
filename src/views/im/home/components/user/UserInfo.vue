@@ -243,8 +243,7 @@ const friendStore = useFriendStore()
 /** 起手 user + getSimpleUser 合并后的完整对象（性别 / 部门补齐用） */
 const full = ref<User | null>(props.user)
 
-/** 主标题：备注优先（好友场景），其次原昵称 */
-const headerName = computed(() => props.displayName || full.value?.nickname || '')
+const headerName = computed(() => props.displayName || full.value?.nickname || '') // 主标题：备注优先（好友场景），其次原昵称
 
 const deptText = computed(() => full.value?.deptName || '-')
 
@@ -256,8 +255,7 @@ const friendInfo = computed(() =>
   props.user?.id ? friendStore.getFriend(props.user.id) : undefined
 )
 
-/** 是否已拉黑：菜单项「加入黑名单 / 移出黑名单」按这个切换 */
-const isBlocked = computed(() => !!friendInfo.value?.blocked)
+const isBlocked = computed(() => !!friendInfo.value?.blocked) // 是否已拉黑：菜单项「加入黑名单 / 移出黑名单」按这个切换
 
 /** 备注内联编辑：editingRemark 控制输入态；user 切换时由下面的 watch 复位避免脏态泄漏 */
 const editingRemark = ref(false)

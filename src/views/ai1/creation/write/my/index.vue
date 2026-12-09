@@ -33,8 +33,8 @@ defineOptions({ name: 'AiWrite' })
 
 const message = useMessage()
 
-const writeResult = ref('') // 写作结果
-const isWriting = ref(false) // 是否正在写作中
+const writeResult = ref('')
+const isWriting = ref(false)
 const abortController = ref<AbortController>() // // 写作进行中 abort 控制器(控制 stream 写作)
 const writeResp = ref<AiWriteGenerateRespVO>() // 最近一帧的生成结果，用于展示 Token 用量；示例、重置时为空，不展示
 
@@ -44,8 +44,8 @@ const stopStream = () => {
   isWriting.value = false
 }
 
-/** 执行写作：不自动重试 */
 const rightRef = ref<InstanceType<typeof Right>>()
+/** 执行写作：不自动重试 */
 const submit = (data: AiWriteGenerateReqVO) => {
   if (isWriting.value) {
     return

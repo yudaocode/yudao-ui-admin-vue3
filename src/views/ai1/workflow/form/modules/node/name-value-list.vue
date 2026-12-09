@@ -36,8 +36,7 @@ const emit = defineEmits<{
 }>()
 
 const model = defineModel<WorkflowNameValue[]>()
-/** 列表：缺省时视为空数组 */
-const items = computed(() => model.value || [])
+const items = computed(() => model.value || []) // 列表：缺省时视为空数组
 
 /** 添加一项：缺省时先建数组 */
 const handleAdd = () => {

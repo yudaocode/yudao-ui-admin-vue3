@@ -6,7 +6,6 @@ defineOptions({ name: 'SystemNoticePushForm' })
 
 type PushMode = 'WEBSOCKET' | 'SSE'
 
-/** 推送方式：每种协议各自的使用文档 */
 const PUSH_MODES: {
   value: PushMode
   label: string
@@ -28,7 +27,7 @@ const PUSH_MODES: {
     docText: 'SSE 文档',
     docUrl: 'https://doc.iocoder.cn/sse/' // SSE 文档待发布，发布后确认路径
   }
-]
+] // 推送方式：每种协议各自的使用文档
 const PUSH_MODE_KEY = 'yudao.push.mode' // 上次选择的推送方式
 
 const message = useMessage()
@@ -36,7 +35,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false) // 推送中
 const noticeId = ref<number>() // 待推送的公告编号
-const pushMode = ref<PushMode>('WEBSOCKET') // 推送方式
+const pushMode = ref<PushMode>('WEBSOCKET')
 
 /** 打开弹窗 */
 async function open(id: number) {

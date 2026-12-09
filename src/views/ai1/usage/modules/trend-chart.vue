@@ -36,10 +36,10 @@ const props = defineProps<{
   queryParams: AiUsageReqVO // 搜索条件
 }>()
 
-const trendTab = ref<'user' | 'token' | 'request'>('user') // 趋势页签
-const granularity = ref<string>(AiUsageGranularityEnum.DAY) // 统计粒度
+const trendTab = ref<'user' | 'token' | 'request'>('user')
+const granularity = ref<string>(AiUsageGranularityEnum.DAY)
 const loading = ref(false) // 加载中
-const error = ref(false) // 是否加载失败
+const error = ref(false)
 const list = ref<AiUsageTrendRespVO[]>([]) // 趋势数据
 const loaded = shallowRef<{ granularity: string; beginTime?: string[] }>({
   granularity: AiUsageGranularityEnum.DAY
@@ -54,7 +54,6 @@ const empty = computed(
     list.value.every((item) => !item.messageCount && !item.requestCount && !item.sessionCount)
 )
 
-/** 趋势图配置 */
 const options = computed<EChartsOption>(() => {
   const trends = list.value
   const { granularity: loadedGranularity, beginTime } = loaded.value

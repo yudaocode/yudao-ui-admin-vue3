@@ -9,9 +9,9 @@ import type { MpAccountSimpleRespVO } from '@/api/mp/account'
 import { getSimpleAccountList } from '@/api/mp/account'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 
-const message = useMessage() // 消息弹窗
-const { delView } = useTagsViewStore() // 视图操作
-const { push, currentRoute } = useRouter() // 路由
+const message = useMessage()
+const { delView } = useTagsViewStore()
+const { push, currentRoute } = useRouter()
 
 defineOptions({ name: 'WxAccountSelect' })
 

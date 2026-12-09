@@ -178,18 +178,13 @@ const users = ref<UserSimpleRespVO[]>([])
 const searched = ref(false)
 const loading = ref(false)
 
-/** 当前步骤：search=搜索列表；apply=申请表单 */
-const step = ref<'search' | 'apply'>('search')
-/** 申请目标用户 */
+const step = ref<'search' | 'apply'>('search') // 当前步骤：search=搜索列表；apply=申请表单
 const targetUser = ref<UserSimpleRespVO | null>(null)
-/** 申请理由（默认填「我是 ${当前昵称}」，对齐微信交互） */
-const applyContent = ref('')
-/** 对接收方的备注（仅自己可见） */
-const displayName = ref('')
+const applyContent = ref('') // 申请理由（默认填「我是 ${当前昵称}」，对齐微信交互）
+const displayName = ref('') // 对接收方的备注（仅自己可见）
 const submitting = ref(false)
 
-/** 弹窗标题随步骤切换 */
-const dialogTitle = computed(() => (step.value === 'apply' ? '申请添加朋友' : '添加好友'))
+const dialogTitle = computed(() => (step.value === 'apply' ? '申请添加朋友' : '添加好友')) // 弹窗标题随步骤切换
 
 /** 是否预填模式（presetUser 不为空 → 跳过搜索，关闭即销毁，无「取消返回搜索」按钮） */
 const presetMode = computed(() => !!presetUser.value)

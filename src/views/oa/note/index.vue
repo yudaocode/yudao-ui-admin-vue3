@@ -223,17 +223,17 @@ import { OA_NOTE_SCENE_TYPE, OA_PRIORITY } from '../utils/constants'
 
 defineOptions({ name: 'OaNote' })
 
-const message = useMessage() // 消息弹窗
-const shareFormRef = ref<InstanceType<typeof OaNoteShareForm>>() // 共享表单 Ref
-const selectedIds = ref<number[]>([]) // 选中笔记编号
+const message = useMessage()
+const shareFormRef = ref<InstanceType<typeof OaNoteShareForm>>()
+const selectedIds = ref<number[]>([])
 const deleteLoading = ref(false) // 批量删除中
-const loading = ref(true) // 列表加载中
-const list = ref<NoteApi.OaNoteVO[]>([]) // 笔记列表
-const total = ref(0) // 列表总数
-const categoryList = ref<NoteCategoryApi.OaNoteCategoryVO[]>([]) // 笔记目录列表
-const detailRef = ref<InstanceType<typeof OaNoteDetail>>() // 笔记详情 Ref
-const formRef = ref<InstanceType<typeof OaNoteForm>>() // 笔记表单 Ref
-const categoryDialogRef = ref<InstanceType<typeof OaNoteCategoryList>>() // 目录管理弹窗 Ref
+const loading = ref(true)
+const list = ref<NoteApi.OaNoteVO[]>([])
+const total = ref(0)
+const categoryList = ref<NoteCategoryApi.OaNoteCategoryVO[]>([])
+const detailRef = ref<InstanceType<typeof OaNoteDetail>>()
+const formRef = ref<InstanceType<typeof OaNoteForm>>()
+const categoryDialogRef = ref<InstanceType<typeof OaNoteCategoryList>>()
 const activeScene = ref<number>(OA_NOTE_SCENE_TYPE.MINE) // 当前列表场景，不作为查询参数传递
 const queryParams = reactive({
   pageNo: 1,
@@ -244,8 +244,8 @@ const queryParams = reactive({
   priority: undefined,
   favorite: undefined,
   createTime: []
-}) // 查询参数
-const queryFormRef = ref() // 搜索表单 Ref
+})
+const queryFormRef = ref()
 
 /** 查询笔记列表 */
 async function getList() {

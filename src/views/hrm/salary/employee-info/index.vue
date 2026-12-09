@@ -190,13 +190,13 @@ import SalaryEmployeeInfoImportForm from './SalaryEmployeeInfoImportForm.vue'
 
 defineOptions({ name: 'HrmSalaryEmployeeInfo' })
 
-const router = useRouter() // 路由
-const loading = ref(false) // 列表加载中
-const total = ref(0) // 列表总数
-const list = ref<SalaryEmployeeInfoApi.SalaryEmployeeInfoVO[]>([]) // 薪资档案列表
-const activeStatus = ref(String(HrmEmployeeStatusTab.ACTIVE)) // 当前员工状态
-const statusCountMap = ref<Record<number, number>>({}) // 员工状态数量
-const selectedEmployeeIds = ref<number[]>([]) // 选中员工编号
+const router = useRouter()
+const loading = ref(false)
+const total = ref(0)
+const list = ref<SalaryEmployeeInfoApi.SalaryEmployeeInfoVO[]>([])
+const activeStatus = ref(String(HrmEmployeeStatusTab.ACTIVE))
+const statusCountMap = ref<Record<number, number>>({})
+const selectedEmployeeIds = ref<number[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -205,11 +205,11 @@ const queryParams = reactive({
   postName: undefined,
   statusCategory: HrmEmployeeStatusTab.ACTIVE as number,
   changeType: undefined
-}) // 查询参数
-const queryFormRef = ref<FormInstance>() // 查询表单
-const employeeInfoFormRef = ref<InstanceType<typeof SalaryEmployeeInfoForm>>() // 定薪/调薪表单
-const employeeInfoBatchFormRef = ref<InstanceType<typeof SalaryEmployeeInfoBatchForm>>() // 批量调薪表单
-const importFormRef = ref<InstanceType<typeof SalaryEmployeeInfoImportForm>>() // 导入表单
+})
+const queryFormRef = ref<FormInstance>()
+const employeeInfoFormRef = ref<InstanceType<typeof SalaryEmployeeInfoForm>>()
+const employeeInfoBatchFormRef = ref<InstanceType<typeof SalaryEmployeeInfoBatchForm>>()
+const importFormRef = ref<InstanceType<typeof SalaryEmployeeInfoImportForm>>()
 const statusItems = [
   { status: HrmEmployeeStatusTab.ACTIVE, label: '在职' },
   { status: HrmEmployeeStatusTab.FULL_TIME, label: '全职' },

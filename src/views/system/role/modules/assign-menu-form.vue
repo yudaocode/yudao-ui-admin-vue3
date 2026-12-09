@@ -23,10 +23,10 @@ const formData = reactive({
   menuIds: [] as number[]
 })
 const formRef = ref<FormInstance>()
-const menuOptions = ref<any[]>([]) // 菜单树
-const menuExpand = ref(false) // 是否展开全部
-const treeRef = ref() // 菜单树组件
-const treeNodeAll = ref(false) // 是否全选
+const menuOptions = ref<any[]>([])
+const menuExpand = ref(false)
+const treeRef = ref()
+const treeNodeAll = ref(false)
 
 /** 打开弹窗 */
 async function open(row: RoleRespVO) {

@@ -158,17 +158,17 @@ type EmployeeRow = HrmEmployeeCreateFromUserReqVO & {
   nickname: string
 }
 
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否展示
-const loading = ref(false) // 加载中
+const message = useMessage()
+const dialogVisible = ref(false)
+const loading = ref(false)
 const formData = reactive<{
   employees: EmployeeRow[]
 }>({
   employees: []
-}) // 表单数据
-const selectedUserIds = ref<number[]>([]) // 选中的用户编号
+})
+const selectedUserIds = ref<number[]>([])
 const boundUserIds = ref<number[]>([]) // 已绑定员工档案的用户编号
-const formRef = ref<FormInstance>() // 表单 Ref
+const formRef = ref<FormInstance>()
 
 /** 打开批量建档弹窗 */
 async function open() {
@@ -185,7 +185,7 @@ async function open() {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开组件
 
-const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>()
 
 /** 根据系统用户选择结果生成可编辑的员工行 */
 function handleUserChange(value: UserApi.UserRespVO | UserApi.UserRespVO[] | undefined) {

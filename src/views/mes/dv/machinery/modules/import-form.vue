@@ -54,8 +54,8 @@ const formLoading = ref(false) // 表单的加载中
 const uploadRef = ref()
 const importUrl =
   import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/mes/dv/machinery/import'
-const uploadHeaders = ref() // 上传 Header 头
-const fileList = ref([]) // 文件列表
+const uploadHeaders = ref()
+const fileList = ref([])
 const updateSupport = ref(0) // 是否更新已经存在的设备数据
 
 /** 打开弹窗 */

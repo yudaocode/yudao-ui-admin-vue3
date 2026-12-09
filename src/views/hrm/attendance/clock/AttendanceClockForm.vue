@@ -96,14 +96,14 @@ import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 /** 打卡记录表单 */
 defineOptions({ name: 'HrmAttendanceClockForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const shiftLoading = ref(false) // 实际班次的加载中
+const shiftLoading = ref(false)
 const shiftInfo = ref<AttendanceClockApi.HrmAttendanceClockShiftVO>() // 员工当天实际班次
 const formData = ref<AttendanceClockApi.HrmAttendanceClockVO>({
   id: undefined,
@@ -112,14 +112,14 @@ const formData = ref<AttendanceClockApi.HrmAttendanceClockVO>({
   attendanceTime: undefined,
   clockTime: undefined,
   remark: ''
-}) // 表单数据
+})
 const formRules = reactive<FormRules>({
   employeeId: [{ required: true, message: '员工不能为空', trigger: 'change' }],
   type: [{ required: true, message: '打卡类型不能为空', trigger: 'change' }],
   attendanceTime: [{ required: true, message: '打卡日期不能为空', trigger: 'change' }],
   clockTime: [{ required: true, message: '打卡时间不能为空', trigger: 'change' }]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单 Ref
+})
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -140,7 +140,7 @@ async function open(type: string, id?: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {
@@ -264,7 +264,6 @@ function formatShiftTimeRange(beginTime: Date, endTime: Date) {
   return `${formatDate(beginTime, 'MM-DD HH:mm')} 至 ${formatDate(endTime, 'MM-DD HH:mm')}`
 }
 
-/** 员工实际班次提示 */
 const shiftTimeTip = computed(() => {
   if (!shiftInfo.value) {
     return ''

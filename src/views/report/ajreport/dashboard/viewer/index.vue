@@ -145,7 +145,7 @@ const getWidgetKey = (widget: Record<string, any>, index: number) =>
     ? `notification-${getReportCode()}-${widget.value.widgetId}`
     : `${renderKey.value}-${index}`
 
-let refreshTimer: ReturnType<typeof setTimeout> | null = null // 定时刷新
+let refreshTimer: ReturnType<typeof setTimeout> | null = null
 let resizeFrame: number | null = null // 窗口缩放：每帧最多重新计算一次缩放
 let dashboardRequest: Promise<any> | null = null // 最近一次取大屏详情的请求：只有它的结果渲染、安排定时刷新；离开、卸载时置空
 

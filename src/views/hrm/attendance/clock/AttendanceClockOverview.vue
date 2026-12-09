@@ -145,12 +145,12 @@ import AttendanceClockDailyDetail from './AttendanceClockDailyDetail.vue'
 /** 月度打卡概况列表 */
 defineOptions({ name: 'HrmAttendanceClockOverview' })
 
-const message = useMessage() // 消息弹窗
-const loading = ref(false) // 列表的加载中
-const exportLoading = ref(false) // 导出的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<AttendanceStatisticsApi.HrmAttendanceMonthDailyOverviewVO[]>([]) // 列表的数据
-const queryFormRef = ref() // 搜索的表单
+const message = useMessage()
+const loading = ref(false)
+const exportLoading = ref(false)
+const total = ref(0)
+const list = ref<AttendanceStatisticsApi.HrmAttendanceMonthDailyOverviewVO[]>([])
+const queryFormRef = ref()
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -159,7 +159,7 @@ const queryParams = reactive({
   deptIds: [] as number[]
 })
 
-const dailyDetailRef = ref<InstanceType<typeof AttendanceClockDailyDetail>>() // 每日考勤详情 Ref
+const dailyDetailRef = ref<InstanceType<typeof AttendanceClockDailyDetail>>()
 const dayColumns = computed(() => {
   const month = dayjs(queryParams.month)
   return Array.from({ length: month.daysInMonth() }, (_, index) => {

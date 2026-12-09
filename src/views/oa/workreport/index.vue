@@ -209,13 +209,13 @@ import { DeptSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'OaWorkReport' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const loading = ref(true) // 列表加载中
-const list = ref<WorkReportApi.OaWorkReportVO[]>([]) // 工作汇报列表
-const total = ref(0) // 列表总数
-const activeType = ref<number>(OA_WORK_REPORT_TYPE.DAILY) // 当前汇报类型
+const loading = ref(true)
+const list = ref<WorkReportApi.OaWorkReportVO[]>([])
+const total = ref(0)
+const activeType = ref<number>(OA_WORK_REPORT_TYPE.DAILY)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -228,9 +228,9 @@ const queryParams = reactive({
   endTime: undefined,
   status: undefined,
   createTime: undefined
-}) // 查询参数
-const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
-const formRef = ref<InstanceType<typeof OaWorkReportForm>>() // 工作汇报表单 Ref
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof OaWorkReportForm>>()
 
 /** 查询工作汇报列表 */
 async function getList() {

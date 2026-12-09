@@ -22,10 +22,10 @@ const emit = defineEmits<{
   'node-click': [categoryId: number | undefined]
 }>()
 
-const filterText = ref('') // 过滤关键字
+const filterText = ref('')
 const categoryList = ref<WmsItemCategoryRespVO[]>([])
 const treeRef = ref<InstanceType<typeof ElTree>>()
-let currentNodeId: number | null = null // 当前选中的节点编号
+let currentNodeId: number | null = null
 
 /** 加载商品分类树 */
 async function loadTree() {

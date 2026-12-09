@@ -27,18 +27,18 @@ import { useBatchOperation } from '@/views/hrm/utils/batch'
 
 defineOptions({ name: 'HrmEmployeeInsuranceSchemeForm' })
 
-const { executeBatch } = useBatchOperation() // 批量操作
+const { executeBatch } = useBatchOperation()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const employeeIds = ref<number[]>([]) // 员工编号
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const employeeIds = ref<number[]>([])
 const formData = ref({
   schemeId: undefined as number | undefined
-}) // 表单数据
+})
 const formRules = reactive<FormRules>({
   schemeId: [{ required: true, message: '社保方案不能为空', trigger: 'change' }]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单 Ref
+})
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 function open(ids: number[]) {
@@ -49,7 +49,7 @@ function open(ids: number[]) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开组件
 
-const emit = defineEmits<{ success: [] }>() // 定义组件事件
+const emit = defineEmits<{ success: [] }>()
 
 /** 提交表单 */
 async function submitForm() {

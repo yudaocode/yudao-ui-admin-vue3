@@ -88,10 +88,10 @@ const props = defineProps<{
   record: SalaryMonthRecordApi.SalaryMonthRecordVO
 }>()
 
-const loading = ref(false) // 列表加载中
-const total = ref(0) // 列表总数
-const list = ref<SalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecordVO[]>([]) // 员工工资列表
-const summaryList = ref<SalaryOptionValueVO[]>([]) // 工资项汇总
+const loading = ref(false)
+const total = ref(0)
+const list = ref<SalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecordVO[]>([])
+const summaryList = ref<SalaryOptionValueVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -99,9 +99,9 @@ const queryParams = reactive({
   employeeName: undefined as string | undefined,
   jobNumber: undefined as string | undefined,
   deptId: undefined as number | undefined
-}) // 查询参数
-const queryFormRef = ref<FormInstance>() // 查询表单
-const optionColumns = computed(() => getLeafOptions(props.record.optionHeaders)) // 动态薪资项列
+})
+const queryFormRef = ref<FormInstance>()
+const optionColumns = computed(() => getLeafOptions(props.record.optionHeaders))
 const summaryMap = computed<Record<number, number>>(() =>
   Object.fromEntries(
     summaryList.value

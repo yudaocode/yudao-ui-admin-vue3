@@ -76,10 +76,10 @@ const { push } = useRouter()
 const router = useRouter()
 const isDark = computed(() => useAppStore().getIsDark)
 
-const isModelSorting = ref(false) // 是否处于模型排序状态
+const isModelSorting = ref(false)
 const originalData = ref<ModelInfo[]>([]) // 模型排序前的原始数据，用于取消排序时恢复
 const modelList = ref<ModelInfo[]>([])
-const isExpand = ref(false) // 是否展开模型列表
+const isExpand = ref(false)
 const formDetailVisible = ref(false)
 const formDetailPreview = ref({
   rule: [],
@@ -90,12 +90,10 @@ const renameCategoryForm = ref({
   name: ''
 })
 
-/** 表格头部样式 */
 const tableHeaderStyle = computed(() => ({
   backgroundColor: isDark.value ? '' : '#edeff0',
   paddingLeft: '10px'
 }))
-/** 表格单元格样式 */
 const tableCellStyle = computed(() => ({
   paddingLeft: '10px'
 }))

@@ -82,8 +82,8 @@ const props = defineProps({
 const emit = defineEmits(['update:formData', 'change'])
 
 const dataSetValue = ref('')
-const dataSet = ref<any[]>([]) // 数据集
-const userNameList = ref<any[]>([]) // 用户
+const dataSet = ref<any[]>([])
+const userNameList = ref<any[]>([])
 const sampleFields = ref<string[]>([]) // 样例字段：结果样例第一行的字段名，供选择图表属性
 const chartProperties = ref<Record<string, any>>({})
 // 组件级字段显示名（原字段名 → 显示名），点「刷新」时随取数配置保存为 dynamicData.fieldMapping；用数组存，字段名为 constructor 等也不受原型影响
@@ -99,7 +99,6 @@ const loadedSetCode = ref('')
 // 回显时清除，回显不算修改
 const dirty = ref(false)
 
-/** 当前选中数据集的编码 */
 const setCode = computed(() => {
   let code = ''
   dataSet.value.forEach((el) => {
@@ -108,7 +107,7 @@ const setCode = computed(() => {
     }
   })
   return code
-})
+}) // 当前选中数据集的编码
 
 const loadDataSet = async () => {
   try {

@@ -77,13 +77,12 @@ defineExpose({
   }
 })
 
-/** 选中的新群主对象（取数组首项） */
 const newOwner = computed<GroupMemberLite | undefined>(() => {
   if (selectedIds.value.length === 0) {
     return undefined
   }
   return members.value.find((member) => member.userId === selectedIds.value[0])
-})
+}) // 选中的新群主对象（取数组首项）
 
 /** 二次确认转让：转让后旧群主降为普通成员，无法撤销 */
 async function handleOk() {

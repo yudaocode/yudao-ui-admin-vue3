@@ -108,7 +108,7 @@ const props = defineProps<{
   formType?: string
 }>()
 
-const isReadOnly = computed(() => props.formType === 'detail') // 是否只读
+const isReadOnly = computed(() => props.formType === 'detail')
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗

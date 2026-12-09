@@ -12,7 +12,7 @@ export const useDictSelectRule = () => {
   const label = '字典选择器'
   const name = 'DictSelect'
   const rules = cloneDeep(selectRule)
-  const dictOptions = ref<{ label: string; value: string }[]>([]) // 字典类型下拉数据
+  const dictOptions = ref<{ label: string; value: string }[]>([])
   onMounted(async () => {
     const data = await getSimpleDictTypeList()
     if (!data || data.length === 0) {

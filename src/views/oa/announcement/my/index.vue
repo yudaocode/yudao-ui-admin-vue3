@@ -181,13 +181,13 @@ import { OaAnnouncementDetail } from '../list/components'
 
 defineOptions({ name: 'OaAnnouncementMy' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
+const message = useMessage()
+const { t } = useI18n()
 
-const loading = ref(true) // 列表的加载中
-const list = ref<AnnouncementApi.OaAnnouncementVO[]>([]) // 公告列表
-const total = ref(0) // 列表的总条数
-const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>() // 公告详情 Ref
+const loading = ref(true)
+const list = ref<AnnouncementApi.OaAnnouncementVO[]>([])
+const total = ref(0)
+const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>()
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -196,8 +196,8 @@ const queryParams = reactive({
   priority: undefined,
   readStatus: undefined,
   createTime: []
-}) // 查询参数
-const queryFormRef = ref() // 搜索表单 Ref
+})
+const queryFormRef = ref()
 
 /** 查询公告列表 */
 async function getList() {
@@ -237,8 +237,8 @@ function handleRead(id: number) {
   }
 }
 
-/** 转发公告 */
 const forwardingIds = ref<number[]>([]) // 正在确认或提交转发的公告编号
+/** 转发公告 */
 async function handleForward(announcement: AnnouncementApi.OaAnnouncementVO) {
   if (!announcement.id || announcement.forwarded || forwardingIds.value.includes(announcement.id)) {
     return

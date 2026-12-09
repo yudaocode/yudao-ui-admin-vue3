@@ -75,17 +75,14 @@ const hovering = ref(false)
 // ==================== 名称回显 ====================
 const selectedItem = ref<CalTeamApi.MesCalTeamRespVO | undefined>()
 
-/** 输入框显示文本 */
 const displayLabel = computed(() => {
   return selectedItem.value?.name ?? ''
 })
 
-/** 是否显示清除图标 */
 const showClear = computed(() => {
   return props.clearable && !props.disabled && hovering.value && props.modelValue != null
 })
 
-/** 后缀图标 */
 const suffixIcon = computed(() => {
   return showClear.value ? CircleClose : Search
 })

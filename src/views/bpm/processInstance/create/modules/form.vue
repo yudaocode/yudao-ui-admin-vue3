@@ -42,12 +42,12 @@ const { push, currentRoute } = useRouter()
 const message = useMessage()
 const { delView } = useTagsViewStore()
 
-const processInstanceStartLoading = ref(false) // 流程实例发起中
+const processInstanceStartLoading = ref(false)
 const detailForm: any = ref({
   rule: [],
   option: {},
   value: {}
-}) // 流程表单详情
+})
 const fApi = ref<FormCreateApi>()
 let subFormsPermission: string | undefined // 已写入表单规则的字段权限（子表单的子字段权限）
 const startUserSelectTasks: any = ref([]) // 发起人需要选择审批人或抄送人的任务列表

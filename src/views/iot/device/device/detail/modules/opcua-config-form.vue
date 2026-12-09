@@ -149,10 +149,9 @@ const formData = ref<IotDeviceOpcUaConfigSaveReqVO & { id?: number }>(buildDefau
 const formRef = ref() // 表单 Ref
 const legacyAdjusted = ref(false) // 编辑的历史配置是否被调整为用户名认证
 
-/** 认证方式选项：只支持用户名认证 */
 const authTypeOptions = OpcUaAuthTypeOptions.filter(
   (item) => item.value === OpcUaAuthTypeEnum.USERNAME
-)
+) // 认证方式选项：只支持用户名认证
 
 /** 校验端点地址：opc.tcp://主机:端口[/路径]，不能带用户信息、查询参数和片段 */
 const validateEndpointUrl = (_rule: any, value: string, callback: any) => {

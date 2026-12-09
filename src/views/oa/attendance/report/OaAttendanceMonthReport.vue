@@ -53,13 +53,13 @@ import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaAttendanceMonthReport' })
 
-const loading = ref(true) // 列表的加载中
-const list = ref<AttendanceApi.OaAttendanceMonthReportVO[]>([]) // 月报列表
+const loading = ref(true)
+const list = ref<AttendanceApi.OaAttendanceMonthReportVO[]>([])
 const queryParams = reactive({
   month: formatDate(new Date(), 'YYYY-MM'),
   userId: undefined as number | undefined
 })
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref()
 
 /** 查询考勤月报 */
 async function getList() {

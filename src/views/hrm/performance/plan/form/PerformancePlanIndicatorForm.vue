@@ -43,8 +43,8 @@ defineProps<{
 }>()
 
 const model = defineModel<PerformancePlanVO>({ required: true }) // 绩效计划表单数据
-const templateLoading = ref(false) // 考核模板的加载中
-const configEditorRef = ref<InstanceType<typeof PerformanceAssessmentConfigEditor>>() // 考核配置编辑器 Ref
+const templateLoading = ref(false)
+const configEditorRef = ref<InstanceType<typeof PerformanceAssessmentConfigEditor>>()
 const assessmentConfig = computed({
   get: () => model.value.assessmentConfig || createDefaultAssessmentConfig(),
   set: (value) => {

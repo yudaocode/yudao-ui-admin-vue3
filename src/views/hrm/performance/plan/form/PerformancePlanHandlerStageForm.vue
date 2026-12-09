@@ -87,7 +87,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: PerformanceHandlerStageVO[]]
-}>() // 定义 modelValue 更新事件
+}>()
 
 /** 新增处理阶段 */
 function addStage() {

@@ -33,13 +33,12 @@ import { AJ_REPORT_TYPE } from '../utils/constants'
  */
 defineOptions({ name: 'ReportAjReport' })
 
-// 各查看器体积大，按类型异步加载
 const viewers: Record<string, Component> = {
   [AJ_REPORT_TYPE.DASHBOARD]: defineAsyncComponent(() => import('../dashboard/viewer/index.vue')),
   [AJ_REPORT_TYPE.EXCEL]: defineAsyncComponent(() => import('../document/excel/viewer/index.vue')),
   [AJ_REPORT_TYPE.WORD]: defineAsyncComponent(() => import('../document/word/viewer/index.vue')),
   [AJ_REPORT_TYPE.PDF]: defineAsyncComponent(() => import('../document/pdf/viewer/index.vue'))
-}
+} // 各查看器体积大，按类型异步加载
 
 const route = useRoute()
 const appStore = useAppStore()

@@ -72,16 +72,14 @@ const emit = defineEmits<{
   'node-click': [nodeKey: string]
 }>()
 
-/** 每个实例使用独立的 flow id，避免与编辑器画布共享状态 */
-const flowId = `ai-workflow-run-graph-${Math.random().toString(36).slice(2, 10)}`
+const flowId = `ai-workflow-run-graph-${Math.random().toString(36).slice(2, 10)}` // 每个实例使用独立的 flow id，避免与编辑器画布共享状态
 const { fitView } = useVueFlow(flowId)
 
-/** 用普通节点卡片渲染的类型；循环用容器卡片单独注册 */
 const cardNodeTypes = computed(() =>
   [...new Set(props.graph.nodes.map((node) => node.type))].filter(
     (type) => type !== AiWorkflowNodeTypeEnum.LOOP
   )
-)
+) // 用普通节点卡片渲染的类型；循环用容器卡片单独注册
 
 /** 节点：父节点在前；循环带容器宽高，体内节点带所在循环（position 相对循环） */
 const flowNodes = computed(() =>

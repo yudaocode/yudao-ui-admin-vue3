@@ -99,13 +99,13 @@ import { OaVehicleSelect } from '@/views/oa/vehicle/components'
 
 defineOptions({ name: 'OaVehicleApplyForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单加载中：修改时加载数据、提交时禁用按钮
+const { t } = useI18n()
+const message = useMessage()
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<VehicleApplyApi.VehicleApplyVO>({ fileUrls: [] }) // 表单数据
+const formData = ref<VehicleApplyApi.VehicleApplyVO>({ fileUrls: [] })
 const formRules = reactive<FormRules>({
   vehicleId: [{ required: true, message: '车辆不能为空', trigger: 'change' }],
   startTime: [{ required: true, message: '预计出车时间不能为空', trigger: 'change' }],
@@ -114,7 +114,7 @@ const formRules = reactive<FormRules>({
   endLocation: [{ required: true, message: '预计回车地点不能为空', trigger: 'blur' }],
   reason: [{ required: true, message: '用车事由不能为空', trigger: 'blur' }]
 })
-const formRef = ref() // 表单引用
+const formRef = ref()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -139,7 +139,7 @@ function handleVehicleSelected(vehicle?: VehicleVO) {
   formData.value.vehicleNo = vehicle?.no
 }
 
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

@@ -21,14 +21,13 @@ const list = ref([
   { id: 'printUser', name: '打印人' },
   { id: 'printTime', name: '打印时间' }
 ])
-/** 按输入过滤后的可选项 */
 const searchedList = computed(() => {
   const searchValStr = searchVal.value.trim().toLowerCase()
   return list.value.filter((item) => {
     const name = item.name.toLowerCase()
     return name.indexOf(searchValStr) >= 0
   })
-})
+}) // 按输入过滤后的可选项
 
 /** 输入框按键：Esc 关闭，Enter 插入第一个可选项 */
 function inputKeyupHandler(event: any) {

@@ -87,12 +87,12 @@ import WorkflowRunDetail from './workflow-run-detail.vue'
 /** AI 工作流：运行记录 */
 defineOptions({ name: 'AiWorkflowRunRecordList' })
 
-const message = useMessage() // 消息弹窗
-const visible = ref(false) // 弹窗是否展示
+const message = useMessage()
+const visible = ref(false)
 const workflowName = ref<string>() // 工作流名称，展示在标题中
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<AiWorkflowRunRespVO[]>([]) // 列表的数据
+const loading = ref(false)
+const total = ref(0)
+const list = ref<AiWorkflowRunRespVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -104,8 +104,7 @@ let currentQuery = {} // 最近一次查询：只回填它的结果与加载状�
 const detailVisible = ref(false) // 运行详情弹窗是否展示
 const detailId = ref<number>() // 查看详情的运行编号
 
-/** 弹窗标题：指定工作流时带上名称 */
-const title = computed(() => (workflowName.value ? `运行记录：${workflowName.value}` : '运行记录'))
+const title = computed(() => (workflowName.value ? `运行记录：${workflowName.value}` : '运行记录')) // 弹窗标题：指定工作流时带上名称
 
 /** 查询列表 */
 const getList = async () => {

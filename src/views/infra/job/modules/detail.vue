@@ -10,7 +10,7 @@ defineOptions({ name: 'InfraJobDetail' })
 const dialogVisible = ref(false)
 const detailLoading = ref(false)
 const detailData = ref({} as JobRespVO)
-const nextTimes = ref<Date[]>([]) // 后续执行时间
+const nextTimes = ref<Date[]>([])
 
 /** 打开弹窗 */
 async function open(id: number) {

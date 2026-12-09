@@ -78,15 +78,15 @@ const emit = defineEmits<{
   change: [state: { id?: number; playing: boolean }] // 当前语音、播放状态变化
 }>()
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 const audioRef = ref<HTMLAudioElement>()
-const current = ref<AiSpeechRespVO>() // 当前语音
-const playing = ref(false) // 是否播放中
+const current = ref<AiSpeechRespVO>()
+const playing = ref(false)
 const currentTime = ref(0) // 当前进度（秒）
 const duration = ref(0) // 总时长（秒）
 const sliderValue = ref(0) // 进度条的值；拖动时不跟随播放进度
-const seeking = ref(false) // 是否拖动中
+const seeking = ref(false)
 
 watch([() => current.value?.id, playing], ([id, value]) => emit('change', { id, playing: value }))
 

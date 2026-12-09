@@ -93,11 +93,9 @@ const textStyle = computed(() => ({
   borderRadius: props.radius
 }))
 
-/** 色卡首字：中文取 1 个字、英文 / 拉丁取前 2 个字母 */
-const avatarText = computed(() => getAvatarText(props.name))
+const avatarText = computed(() => getAvatarText(props.name)) // 色卡首字：中文取 1 个字、英文 / 拉丁取前 2 个字母
 
-/** 色卡底色：按昵称 charCode 哈希取调色板色 */
-const textColor = computed(() => getAvatarBgColor(props.name))
+const textColor = computed(() => getAvatarBgColor(props.name)) // 色卡底色：按昵称 charCode 哈希取调色板色
 
 /** 头像点击：previewable 走 el-image 预览不弹名片；否则按 user / id 任一入参打开名片 */
 function handleClick(e: MouseEvent) {

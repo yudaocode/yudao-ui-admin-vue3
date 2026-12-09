@@ -43,19 +43,15 @@ const emit = defineEmits<{
 
 const groupStore = useGroupStore()
 
-/** 弹窗显隐 */
 const visible = ref(false)
-/** 当前群编号；open 时由调用方传入 */
-const groupId = ref(0)
+const groupId = ref(0) // 当前群编号；open 时由调用方传入
 /** 弹窗用途；invite=发起群通话选邀请人 / add=通话中追加成员 */
 const mode = ref<PickerMode>('invite')
-/** 置灰的 userId 列表；add 场景把已在通话内的人禁用 */
-const excludeUserIds = ref<number[]>([])
+const excludeUserIds = ref<number[]>([]) // 置灰的 userId 列表；add 场景把已在通话内的人禁用
 /** 当前选中的 userId 列表；GroupMemberPickerPanel v-model 绑过来 */
 const selectedIds = ref<number[]>([])
 
-/** 标题；按用途切换 */
-const title = computed(() => (mode.value === 'add' ? '添加成员' : '选择成员'))
+const title = computed(() => (mode.value === 'add' ? '添加成员' : '选择成员')) // 标题；按用途切换
 
 /** 群成员列表；从 groupStore 现取，map 成 GroupMemberLite */
 const members = computed<GroupMemberLite[]>(() => {
@@ -70,17 +66,14 @@ const members = computed<GroupMemberLite[]>(() => {
   }))
 })
 
-/** 自己不出现在选项里 */
 const hideIds = computed<number[]>(() => {
   const myId = getCurrentUserId()
   return myId ? [myId] : []
-})
+}) // 自己不出现在选项里
 
-/** 已在通话内的成员置灰 */
-const disabledIds = computed<number[]>(() => excludeUserIds.value)
+const disabledIds = computed<number[]>(() => excludeUserIds.value) // 已在通话内的成员置灰
 
-/** 是否可提交：至少选 1 个 */
-const canSubmit = computed(() => selectedIds.value.length > 0)
+const canSubmit = computed(() => selectedIds.value.length > 0) // 是否可提交：至少选 1 个
 
 /** 打开弹窗；excludeUserIds 用于「添加成员」时把已在通话内的人置灰 */
 function open(opts: { groupId: number; mode?: PickerMode; excludeUserIds?: number[] }) {

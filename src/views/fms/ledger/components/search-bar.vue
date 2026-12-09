@@ -140,8 +140,8 @@ const emit = defineEmits<{
   export: []
 }>()
 
-const fmsStore = useFmsStore() // FMS 状态
-const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
+const fmsStore = useFmsStore()
+const currentMonth = formatDate(new Date(), 'YYYY-MM')
 const monthRange = ref<string[]>([props.startMonth || currentMonth, props.endMonth || currentMonth]) // 会计期间范围
 const query = reactive<Partial<FmsLedgerListReqVO>>({
   subjectId: props.subjectId,

@@ -73,14 +73,14 @@ import { Qrcode } from '@/components/Qrcode'
 /** 创建分享弹窗：供数据报表、大屏、打印模板三个列表共用 */
 defineOptions({ name: 'ReportAjShareForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const { copy: copyText } = useClipboard() // 复制到剪贴板
+const { t } = useI18n()
+const message = useMessage()
+const { copy: copyText } = useClipboard()
 const router = useRouter() // 路由：按部署路径补全分享链接
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：提交的按钮禁用
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const created = ref(false) // 是否已创建：创建后展示链接和分享码
 const formData = ref<{
   reportCode: string
@@ -98,7 +98,7 @@ const formRules = reactive<FormRules>({
   // 自定义分享码，同后端 AjShareCreateReqVO.password
   password: [{ pattern: /^[0-9a-zA-Z]{4,10}$/, message: '4 ~ 10 位字母或数字', trigger: 'blur' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 const result = ref({ url: '', password: '' }) // 创建结果；分享码只在这里出现一次
 const shareText = computed(() =>
   result.value.password

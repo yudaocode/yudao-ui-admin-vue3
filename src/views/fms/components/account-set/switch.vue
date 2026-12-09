@@ -60,9 +60,9 @@ defineOptions({ name: 'FmsAccountSetSwitch' })
 
 // ==================== 路由与状态 ====================
 
-const FMS_ROUTE_PREFIX = '/fms' // FMS 路由前缀
-const FMS_HOME_PATH = '/fms/home' // FMS 首页
-const FMS_ACCOUNT_SET_PATH = '/fms/config/account-set' // 账套管理
+const FMS_ROUTE_PREFIX = '/fms'
+const FMS_HOME_PATH = '/fms/home'
+const FMS_ACCOUNT_SET_PATH = '/fms/config/account-set'
 
 const route = useRoute()
 const router = useRouter()
@@ -70,12 +70,12 @@ const message = useMessage()
 const fmsStore = useFmsStore()
 const tagsViewStore = useTagsViewStore()
 
-const loading = ref(false) // 账套列表的加载中
-const switching = ref(false) // 是否正在切换账套
-const accountSetListLoaded = ref(false) // 是否已成功加载账套列表
+const loading = ref(false)
+const switching = ref(false)
+const accountSetListLoaded = ref(false)
 const accountSetGuideShown = ref(false) // 是否已展示账套开通引导，避免重复弹出
-const selectedAccountSetId = ref<number>() // 选择器当前选中的账套编号
-const accountSetGuideRef = ref<InstanceType<typeof FmsAccountSetGuide>>() // 账套开通引导
+const selectedAccountSetId = ref<number>()
+const accountSetGuideRef = ref<InstanceType<typeof FmsAccountSetGuide>>()
 
 const isFmsRoute = computed(() => isFmsRoutePath(route.path))
 const accountSetId = computed(() => fmsStore.getAccountSetId)

@@ -55,8 +55,7 @@ const displayItems = computed(() => {
 
 const allLoaded = computed(() => displayItems.value.length >= props.items.length)
 
-/** 仅当超过一页时才显示「已到底部」，避免短列表也出现这条提示 */
-const showFooter = computed(() => allLoaded.value && props.items.length > props.pageSize)
+const showFooter = computed(() => allLoaded.value && props.items.length > props.pageSize) // 仅当超过一页时才显示「已到底部」，避免短列表也出现这条提示
 
 // el-scrollbar 根节点是 overflow:hidden 的，真正的滚动容器是内部 .el-scrollbar__wrap
 let wrapEl: HTMLElement | null = null

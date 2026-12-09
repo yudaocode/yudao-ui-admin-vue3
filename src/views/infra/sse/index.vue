@@ -6,27 +6,25 @@ import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'InfraSse' })
 
-/** 演示事件类型 */
 const DEMO_EVENT = 'demo-sse-test'
 /** 需要订阅的业务事件：服务端使用 messageType 作为 SSE 的 event 名，必须按名称订阅，onmessage 收不到 */
 const BUSINESS_EVENTS = [DEMO_EVENT, 'notice-push']
-/** 系统事件：连接、关闭、异常 */
-const SYSTEM_EVENTS = ['connected', 'close', 'error']
+const SYSTEM_EVENTS = ['connected', 'close', 'error'] // 系统事件：连接、关闭、异常
 
 type SseEventItem = { id: string; kind: string; time: string; eventId: string; text: string }
 type SseStatus = 'CLOSED' | 'CONNECTING' | 'OPEN' | 'RECONNECTING'
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 const ssePath = ref('/infra/sse') // SSE 接口路径前缀
 const heartbeatInterval = ref(25000) // 心跳间隔，单位：毫秒
 const retryInterval = ref(5000) // 重连间隔，单位：毫秒
 
-const status = ref<SseStatus>('CLOSED') // 连接状态
+const status = ref<SseStatus>('CLOSED')
 const connected = computed(() => status.value === 'OPEN')
 const connectionId = ref('') // 服务端分配的连接编号，用于主动关闭
-const openedAt = ref<number>() // 本次连接建立的时间
-const reconnectCount = ref(0) // 自动重连次数
+const openedAt = ref<number>()
+const reconnectCount = ref(0)
 const now = ref(Date.now()) // 当前时间，用于计算连接时长
 let timer: ReturnType<typeof setInterval> | undefined
 
@@ -47,14 +45,12 @@ const server = computed(
   () =>
     `${import.meta.env.VITE_BASE_URL}${ssePath.value}/connect?clientId=${clientId}&token=${encodeURIComponent(refreshToken)}`
 )
-/** 展示用的服务地址：令牌只保留首尾 4 位 */
 const maskedServer = computed(() => {
   const token = refreshToken || ''
   const masked = token.length > 8 ? `${token.slice(0, 4)}****${token.slice(-4)}` : '****'
   return server.value.replace(encodeURIComponent(token), masked)
-})
+}) // 展示用的服务地址：令牌只保留首尾 4 位
 
-/** 连接状态的展示：文案、标签颜色、圆点颜色、操作提示 */
 const statusMeta = computed(() => {
   switch (status.value) {
     case 'OPEN':
@@ -86,9 +82,8 @@ const statusMeta = computed(() => {
         hint: '连接未建立，开启连接后才能接收事件'
       }
   }
-})
+}) // 连接状态的展示：文案、标签颜色、圆点颜色、操作提示
 
-/** 连接时长，格式 HH:mm:ss */
 const duration = computed(() => {
   if (!connected.value || !openedAt.value) {
     return '-'
@@ -96,9 +91,8 @@ const duration = computed(() => {
   const seconds = Math.max(0, Math.floor((now.value - openedAt.value) / 1000))
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`
-})
+}) // 连接时长，格式 HH:mm:ss
 
-/** 状态栏 */
 const statusItems = computed(() => [
   {
     label: '连接状态',
@@ -119,7 +113,6 @@ const statusItems = computed(() => [
   { label: '已连接时长', value: duration.value, class: '' }
 ])
 
-/** 事件流 */
 const events = ref<SseEventItem[]>([]) // 最新的在前
 const filter = ref<'all' | 'business' | 'system'>('all')
 const businessCount = computed(
@@ -180,8 +173,8 @@ function handleClose(event: MessageEvent) {
   }
 }
 
-/** 处理业务事件：data 与 WebSocket 一致，为 {type, content, eventId, timestamp} */
 const receivedEventIds: string[] = [] // 最近收到的 eventId
+/** 处理业务事件：data 与 WebSocket 一致，为 {type, content, eventId, timestamp} */
 function handleBusinessEvent(event: MessageEvent) {
   const data = parseJson(event.data)
   if (!data) {
@@ -209,8 +202,8 @@ function handleBusinessEvent(event: MessageEvent) {
   append(event.type, text, eventId)
 }
 
-/** 关闭本地的 EventSource，停止自动重连 */
 const source = shallowRef<EventSource>()
+/** 关闭本地的 EventSource，停止自动重连 */
 function closeSource() {
   source.value?.close()
   source.value = undefined
@@ -265,10 +258,10 @@ async function handleDisconnect() {
   append('close', '已主动关闭连接')
 }
 
-/** 发送测试事件 */
-const sendText = ref('hello sse') // 发送内容
+const sendText = ref('hello sse')
 const toUserId = ref<number>() // 接收人，为空时群发
 const sending = ref(false)
+/** 发送测试事件 */
 async function handleSend() {
   sending.value = true
   try {

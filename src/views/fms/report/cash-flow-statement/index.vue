@@ -246,20 +246,20 @@ defineOptions({ name: 'FmsCashFlowStatement' })
 
 const message = useMessage()
 const fmsStore = useFmsStore()
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(false) // 列表的加载中
-const exportLoading = ref(false) // 导出的加载中
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(false)
+const exportLoading = ref(false)
 const submitting = ref(false) // 辅助数据保存的提交中
-const adjustmentMode = ref(false) // 是否为辅助数据调整模式
+const adjustmentMode = ref(false)
 const statementAdjustmentMode = ref(false) // 是否为现金流量表人工调整模式
-const list = ref<FmsReportItemRespVO[]>([]) // 现金流量表的项目列表
-const checkResult = ref<FmsCashFlowCheckRespVO>() // 检查结果
+const list = ref<FmsReportItemRespVO[]>([])
+const checkResult = ref<FmsCashFlowCheckRespVO>()
 const adjustmentList = ref<FmsCashFlowAdjustmentRespVO[]>([]) // 现金流量辅助数据列表
 const tableList = computed<Array<FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO>>(() =>
   adjustmentMode.value ? adjustmentList.value : list.value
 ) // 表格数据：辅助数据调整模式展示辅助数据列表，否则展示项目列表
 const periodLabel = ref('') // 会计期间文本，用于导出文件名
-const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>() // 公式编辑弹窗
+const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>()
 const queryParams = reactive<FmsReportListReqVO>({
   accountSetId: 0,
   startMonth: '',

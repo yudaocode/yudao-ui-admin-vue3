@@ -33,7 +33,6 @@ const props = defineProps<{ queryParams: any }>() // 搜索参数
 const loading = ref(false) // 加载中
 const list = ref<StatisticsCustomerApi.CrmStatisticsCustomerDealCycleByProductRespVO[]>([]) // 列表的数据
 
-/** 柱状图配置：纵向 */
 const echartsOption = reactive<EChartsOption>({
   grid: {
     left: 20,
@@ -98,7 +97,7 @@ const echartsOption = reactive<EChartsOption>({
     name: '产品名称',
     data: []
   }
-}) as EChartsOption
+}) as EChartsOption // 柱状图配置：纵向
 
 /** 获取数据并填充图表 */
 const fetchAndFill = async () => {

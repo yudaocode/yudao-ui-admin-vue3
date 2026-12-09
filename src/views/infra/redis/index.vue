@@ -8,7 +8,6 @@ import { getRedisMonitorInfo } from '@/api/infra/redis'
 
 const cache = ref<RedisMonitorRespVO>()
 
-// 内存使用情况
 const usedMemoryChartOptions = reactive<EChartsOption>({
   title: {
     // 仪表盘标题。
@@ -94,7 +93,6 @@ const usedMemoryChartOptions = reactive<EChartsOption>({
   ]
 }) as EChartsOption
 
-// 命令统计
 const commandStatsChartOptions = reactive<EChartsOption>({
   title: {
     text: '命令统计',

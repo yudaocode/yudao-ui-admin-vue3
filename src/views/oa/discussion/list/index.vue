@@ -95,9 +95,9 @@ import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaDiscussionList' })
 
-const loading = ref(true) // 列表加载中
-const list = ref<DiscussionApi.OaDiscussionVO[]>([]) // 讨论列表
-const total = ref(0) // 列表总数
+const loading = ref(true)
+const list = ref<DiscussionApi.OaDiscussionVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -105,8 +105,8 @@ const queryParams = reactive({
   type: undefined,
   userId: undefined as number | undefined,
   sortingFields: [] as ReturnType<typeof buildSortingField>[]
-}) // 查询参数
-const queryFormRef = ref() // 搜索的表单
+})
+const queryFormRef = ref()
 
 /** 查询讨论列表 */
 async function getList() {
@@ -138,8 +138,8 @@ function handleSortChange(params: { prop: string | null; order: string | null })
   handleQuery()
 }
 
+const router = useRouter()
 /** 打开讨论详情 */
-const router = useRouter() // 路由
 function openDetail(id: number) {
   router.push({
     name: 'OaDiscussionDetail',

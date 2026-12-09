@@ -15,11 +15,11 @@ defineOptions({ name: 'ReportAjDataSetPreview' })
 
 const JsonEditor = defineAsyncComponent(() => import('@/components/JsonEditor/src/JsonEditor.vue'))
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const loading = ref(false) // 加载中
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const loading = ref(false)
 const sampleResult = ref<any>({}) // 已保存的结果案例
 
 /** 打开弹窗：展示已保存的 sampleResult */

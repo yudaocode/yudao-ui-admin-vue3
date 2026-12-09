@@ -48,7 +48,6 @@ const point = computed(() => {
   return coordinate ? gcj02ToBd09(coordinate.longitude, coordinate.latitude) : undefined
 })
 
-/** 百度地图标注页外链 */
 const mapUrl = computed(() => {
   if (!point.value) {
     return undefined
@@ -62,7 +61,7 @@ const mapUrl = computed(() => {
     src: 'webapp.yudao.admin'
   })
   return `https://api.map.baidu.com/marker?${params.toString()}`
-})
+}) // 百度地图标注页外链
 
 defineExpose({
   locationX: props.locationX,

@@ -403,7 +403,6 @@ type ActiveFilter =
 const keyword = ref('')
 const activeFilter = ref<ActiveFilter | null>(null)
 
-/** chip 文案：日期 / 群成员 多带值，其他直接 tab 名 */
 const filterChipLabel = computed(() => {
   if (!activeFilter.value) {
     return ''
@@ -422,7 +421,7 @@ const filterChipLabel = computed(() => {
     default:
       return ''
   }
-})
+}) // chip 文案：日期 / 群成员 多带值，其他直接 tab 名
 
 /** 点 tab 落筛选；同 kind 重复点击 → 当 toggle 关掉（避免迷惑） */
 function setFilter(filter: ActiveFilter) {

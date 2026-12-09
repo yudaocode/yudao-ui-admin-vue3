@@ -117,20 +117,20 @@ import { InsuranceSchemeSelect } from '../../scheme/components'
 
 defineOptions({ name: 'HrmInsuranceEmployeeRecordForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
+const dialogVisible = ref(false)
+const formLoading = ref(false)
 const formData = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO>({
   socialSecurityProjectList: [],
   providentFundProjectList: []
-}) // 表单数据
-const projectList = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeProjectVO[]>([]) // 参保项目列表
+})
+const projectList = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeProjectVO[]>([])
 const formRules = reactive<FormRules>({
   schemeId: [{ required: true, message: '请选择社保方案', trigger: 'change' }]
 })
-const formRef = ref<FormInstance>() // 表单 Ref
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(row: InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO) {
@@ -153,7 +153,7 @@ async function open(row: InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeR
 }
 defineExpose({ open }) // 提供 open 方法，用于打开组件
 
-const emit = defineEmits(['success']) // 定义组件事件
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

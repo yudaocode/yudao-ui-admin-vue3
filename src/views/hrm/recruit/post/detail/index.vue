@@ -39,13 +39,13 @@ import RecruitPostDetailsInfo from './RecruitPostDetailsInfo.vue'
 
 defineOptions({ name: 'HrmRecruitPostDetail' })
 
-const route = useRoute() // 路由
-const message = useMessage() // 消息弹窗
-const { currentRoute, push } = useRouter() // 路由操作
-const { delView } = useTagsViewStore() // 视图操作
-const postId = parseId(route.params.id) as number // 招聘职位编号
-const loading = ref(true) // 详情的加载中
-const post = ref<RecruitPostApi.HrmRecruitPostVO>({} as RecruitPostApi.HrmRecruitPostVO) // 招聘职位详情
+const route = useRoute()
+const message = useMessage()
+const { currentRoute, push } = useRouter()
+const { delView } = useTagsViewStore()
+const postId = parseId(route.params.id) as number
+const loading = ref(true)
+const post = ref<RecruitPostApi.HrmRecruitPostVO>({} as RecruitPostApi.HrmRecruitPostVO)
 
 /** 关闭窗口 */
 function close() {
@@ -70,7 +70,7 @@ async function getPost() {
   }
 }
 
-const logList = ref<OperateLogRespVO[]>([]) // 操作日志列表
+const logList = ref<OperateLogRespVO[]>([])
 
 /** 获取操作日志 */
 async function getOperateLog() {
@@ -81,7 +81,7 @@ async function getOperateLog() {
   logList.value = data.list
 }
 
-const formRef = ref<InstanceType<typeof RecruitPostForm>>() // 表单 Ref
+const formRef = ref<InstanceType<typeof RecruitPostForm>>()
 
 /** 编辑 */
 function openForm() {

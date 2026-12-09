@@ -183,11 +183,11 @@ import { OaMeetingRoomScheduleDialog } from './components'
 
 defineOptions({ name: 'OaMeetingRoom' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(true) // 列表加载中
-const list = ref<MeetingRoomApi.MeetingRoomVO[]>([]) // 列表数据
-const total = ref(0) // 总条数
+const message = useMessage()
+const { t } = useI18n()
+const loading = ref(true)
+const list = ref<MeetingRoomApi.MeetingRoomVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -197,9 +197,9 @@ const queryParams = reactive({
   type: undefined as number | undefined,
   status: undefined as number | undefined
 })
-const queryFormRef = ref() // 搜索表单引用
-const formRef = ref() // 表单引用
-const scheduleRef = ref() // 日程弹窗引用
+const queryFormRef = ref()
+const formRef = ref()
+const scheduleRef = ref()
 
 /** 查询列表 */
 async function getList() {

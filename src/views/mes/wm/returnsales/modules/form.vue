@@ -132,11 +132,11 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
 const formType = ref<string>('create') // 表单的类型：create / update / stock / finish / detail
-const isEditable = computed(() => ['create', 'update'].includes(formType.value)) // 是否为编辑模式
+const isEditable = computed(() => ['create', 'update'].includes(formType.value))
 const isStock = computed(() => formType.value === 'stock') // 是否为上架模式
 const isFinish = computed(() => formType.value === 'finish') // 是否为执行退货模式
-const isDetail = computed(() => ['detail', 'finish'].includes(formType.value)) // 是否为详情模式
-const isHeaderReadonly = computed(() => ['stock', 'detail', 'finish'].includes(formType.value)) // 表头是否只读
+const isDetail = computed(() => ['detail', 'finish'].includes(formType.value))
+const isHeaderReadonly = computed(() => ['stock', 'detail', 'finish'].includes(formType.value))
 const dialogTitle = computed(() => {
   const titles = {
     create: '新增销售退货单',

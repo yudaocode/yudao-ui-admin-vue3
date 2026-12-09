@@ -41,7 +41,7 @@ const queryParams = reactive<SmsTemplatePageReqVO>({
 })
 const exportLoading = ref(false)
 const checkedIds = ref<number[]>([])
-const channelList = ref<SmsChannelSimpleRespVO[]>([]) // 短信渠道选项
+const channelList = ref<SmsChannelSimpleRespVO[]>([])
 const formRef = ref<InstanceType<typeof SmsTemplateForm>>()
 const sendFormRef = ref<InstanceType<typeof SmsTemplateSendForm>>()
 

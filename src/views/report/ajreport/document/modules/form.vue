@@ -87,19 +87,18 @@ import { ViewScopeFormItems } from '../../components'
 /** 数据报表（Excel、Word、PDF）的新增、编辑表单；基本信息和可见范围，设计内容在各类型设计器里 */
 defineOptions({ name: 'ReportAjDocumentForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的展示状态
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单加载中，提交按钮禁用
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-/** 类型下拉：只列 Excel、Word、PDF（字典里还有大屏） */
 const typeOptions = computed(() =>
   getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE).filter((dict) =>
     AJ_DOCUMENT_TYPES.includes(dict.value)
   )
-)
+) // 类型下拉：只列 Excel、Word、PDF（字典里还有大屏）
 const createFormData = (): AjReportSaveReqVO => ({
   id: undefined,
   code: '',
@@ -115,7 +114,7 @@ const createFormData = (): AjReportSaveReqVO => ({
   viewUserIds: [],
   viewRoleIds: []
 })
-const formData = ref<AjReportSaveReqVO>(createFormData()) // 表单数据
+const formData = ref<AjReportSaveReqVO>(createFormData())
 const formRules = reactive({
   name: [
     { required: true, message: '请输入报表名称', trigger: 'blur' },
@@ -130,7 +129,7 @@ const formRules = reactive({
   author: [{ max: 512, message: '不超过512个字符', trigger: 'blur' }],
   description: [{ max: 255, message: '不超过255个字符', trigger: 'blur' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {

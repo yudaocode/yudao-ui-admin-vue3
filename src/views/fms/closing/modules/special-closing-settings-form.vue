@@ -105,8 +105,8 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const submitting = ref(false) // 表单的提交中
 const formRef = ref<FormInstance>() // 表单 Ref
-const schemeName = ref('专用结转') // 方案名称
-const schemeType = ref<number>(FMS_CLOSING_TYPE.UNPAID_VAT) // 方案类型
+const schemeName = ref('专用结转')
+const schemeType = ref<number>(FMS_CLOSING_TYPE.UNPAID_VAT)
 const formData = reactive<SpecialClosingSettingsFormData>({
   id: 0,
   accountSetId: props.accountSetId,

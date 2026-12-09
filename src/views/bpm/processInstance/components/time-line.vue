@@ -39,7 +39,6 @@ const emit = defineEmits<{
 
 const { push } = useRouter()
 
-/** 审批任务状态的头像角标图标 */
 const statusIconMap2 = {
   // 跳过
   '-2': { color: '#cccccc', icon: 'ep:arrow-down' },
@@ -63,9 +62,8 @@ const statusIconMap2 = {
   '7': { color: '#00b32a', icon: 'ep:circle-check-filled' },
   // 已退回，等待退回目标处理人修改
   '8': { color: '#f46b6c', icon: 'ep:remove-filled' }
-}
+} // 审批任务状态的头像角标图标
 
-/** 审批节点状态的时间线图标 */
 const statusIconMap = {
   // 跳过
   '-2': { color: '#909398', icon: ArrowDown },
@@ -88,9 +86,8 @@ const statusIconMap = {
   '7': { color: '#00b32a', icon: Check },
   // 已退回，等待退回目标处理人修改
   '8': { color: '#f46b6c', icon: Loading }
-}
+} // 审批节点状态的时间线图标
 
-/** 审批节点类型的图标 */
 const nodeTypeSvgMap = {
   // 结束节点
   [NodeType.END_EVENT_NODE]: { color: '#909398', svg: finishSvg },
@@ -110,13 +107,12 @@ const nodeTypeSvgMap = {
   [NodeType.CHILD_PROCESS_NODE]: { color: '#14bb83', svg: childProcessSvg }
 }
 
-/** 只有状态是 -1、0、1、8 才展示头像右下角的状态图标 */
 const onlyStatusIconShow = [
   BpmTaskStatusEnum.NOT_START,
   BpmTaskStatusEnum.WAIT,
   BpmTaskStatusEnum.RUNNING,
   BpmTaskStatusEnum.WAIT_REVISION
-]
+] // 只有状态是 -1、0、1、8 才展示头像右下角的状态图标
 
 const customApproveUsers: any = ref({}) // key：activityId，value：用户列表
 const userSelectFormRef = ref()

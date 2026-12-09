@@ -128,8 +128,8 @@ interface SummaryMethodProps {
 const message = useMessage()
 const fmsStore = useFmsStore()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const loading = ref(false) // 弹窗的加载中
+const dialogVisible = ref(false)
+const loading = ref(false)
 const formulaType = ref<FormulaType>('balance') // 当前报表类型
 const currentItem = ref<FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO>() // 当前编辑的报表项目
 const subjects = ref<FmsSubjectRespVO[]>([]) // 账套下的平铺科目列表
@@ -150,14 +150,12 @@ const incomeFormulaRuleOptions = getIntDictOptions(DICT_TYPE.FMS_FORMULA_RULE).f
   ].some((rule) => rule === item.value)
 )
 
-/** 启用状态的科目 */
 const enabledSubjects = computed(() =>
   subjects.value.filter((subject) => subject.status === FMS_SUBJECT_STATUS.ENABLED)
 )
-/** 取数规则选项：资产负债表使用余额类规则，其他报表使用发生额类规则 */
 const ruleOptions = computed(() =>
   formulaType.value === 'balance' ? balanceFormulaRuleOptions : incomeFormulaRuleOptions
-)
+) // 取数规则选项：资产负债表使用余额类规则，其他报表使用发生额类规则
 
 /** 打开弹窗 */
 async function open(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO, type: FormulaType) {

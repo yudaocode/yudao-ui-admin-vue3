@@ -131,12 +131,12 @@ const props = defineProps<{
   sendRecordId: number
 }>()
 
-const message = useMessage() // 消息弹窗
-const { executeBatch } = useBatchOperation() // 批量操作
-const loading = ref(false) // 列表加载中
-const total = ref(0) // 列表总数
-const list = ref<SalarySlipApi.SalarySlipVO[]>([]) // 工资条列表
-const selectedRows = ref<SalarySlipApi.SalarySlipVO[]>([]) // 已选工资条
+const message = useMessage()
+const { executeBatch } = useBatchOperation()
+const loading = ref(false)
+const total = ref(0)
+const list = ref<SalarySlipApi.SalarySlipVO[]>([])
+const selectedRows = ref<SalarySlipApi.SalarySlipVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -145,10 +145,10 @@ const queryParams = reactive({
   deptId: undefined as number | undefined,
   readStatus: undefined as number | undefined,
   remark: undefined as string | undefined
-}) // 查询参数
-const queryFormRef = ref<FormInstance>() // 查询表单
+})
+const queryFormRef = ref<FormInstance>()
 const tableRef = ref<TableInstance>() // 工资条表格
-const detailRef = ref<InstanceType<typeof SalarySlipDetail>>() // 工资条明细
+const detailRef = ref<InstanceType<typeof SalarySlipDetail>>()
 
 /** 查询工资条列表 */
 async function getList() {

@@ -57,23 +57,20 @@ const emit = defineEmits<{
 const attrs = useAttrs()
 
 const dialogRef = ref<InstanceType<typeof UserSelectDialogV2>>()
-const hovering = ref(false) // 鼠标是否悬停
+const hovering = ref(false)
 const selectedItems = ref<UserRespVO[]>([]) // 当前选中的用户，用于名称回显
 
-/** 输入框显示文本：展示用户昵称，保持简洁 */
 const displayLabel = computed(() => {
   return selectedItems.value.map((item) => item.nickname || item.username).join('、')
-})
+}) // 输入框显示文本：展示用户昵称，保持简洁
 
-/** 是否显示清除图标 */
 const showClear = computed(() => {
   return props.clearable && !props.disabled && hovering.value && props.modelValue != null
 })
 
-/** 后缀图标：悬停且有值时显示清除，否则显示搜索 */
 const suffixIcon = computed(() => {
   return showClear.value ? CircleClose : Search
-})
+}) // 后缀图标：悬停且有值时显示清除，否则显示搜索
 
 /** 根据 ID 查询用户信息，用于编辑回显 */
 async function resolveItemById(id: number | number[] | undefined) {

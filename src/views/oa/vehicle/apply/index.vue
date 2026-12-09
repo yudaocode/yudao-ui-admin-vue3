@@ -222,11 +222,11 @@ import { OA_VEHICLE_RETURN_STATUS } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaVehicleApply' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(false) // 列表加载中
-const list = ref<VehicleApplyApi.VehicleApplyVO[]>([]) // 列表数据
-const total = ref(0) // 总条数
+const message = useMessage()
+const { t } = useI18n()
+const loading = ref(false)
+const list = ref<VehicleApplyApi.VehicleApplyVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   // 搜索参数
   pageNo: 1,
@@ -238,11 +238,11 @@ const queryParams = reactive({
   createTime: [],
   returnStatus: undefined
 })
-const queryFormRef = ref() // 搜索表单引用
-const formRef = ref() // 表单引用
-const detailRef = ref() // 详情引用
-const returnFormRef = ref() // 还车表单引用
-const router = useRouter() // 路由
+const queryFormRef = ref()
+const formRef = ref()
+const detailRef = ref()
+const returnFormRef = ref()
+const router = useRouter()
 
 /** 保存还车草稿后进入还车列表继续提交 */
 function handleReturnSuccess() {

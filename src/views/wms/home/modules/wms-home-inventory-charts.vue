@@ -91,7 +91,6 @@ async function load(warehouseId?: number) {
   }
 }
 
-/** 货物占比图表配置 */
 const goodsShareChartOptions = computed<EChartsOption>(() => ({
   color: ['#2f7df6', '#18a058', '#f59e0b', '#7c3aed', '#14b8a6'],
   textStyle: chartTextStyle,
@@ -123,7 +122,6 @@ const goodsShareChartOptions = computed<EChartsOption>(() => ({
   ]
 }))
 
-/** 库存分布图表配置 */
 const inventoryDistributionChartOptions = computed<EChartsOption>(() => ({
   color: ['#2f7df6'],
   grid: { top: 12, left: 24, right: 40, bottom: 16, containLabel: true },

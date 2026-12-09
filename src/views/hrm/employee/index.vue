@@ -402,18 +402,18 @@ import EmployeeInsuranceSchemeForm from './EmployeeInsuranceSchemeForm.vue'
 
 defineOptions({ name: 'HrmEmployee' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const router = useRouter() // 路由
-const route = useRoute() // 当前路由
+const message = useMessage()
+const { t } = useI18n()
+const router = useRouter()
+const route = useRoute()
 const employeePath = route.path // 缓存页面只响应自身路由
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<EmployeeApi.HrmEmployeeVO[]>([]) // 列表的数据
-const statusCounts = ref<EmployeeApi.HrmEmployeeStatusCountVO[]>([]) // 员工状态统计
-const activeStatus = ref(String(HrmEmployeeStatusTab.FULL_TIME)) // 当前选中的员工状态
-const showMoreQuery = ref(false) // 是否展示更多搜索条件
+const loading = ref(true)
+const total = ref(0)
+const list = ref<EmployeeApi.HrmEmployeeVO[]>([])
+const statusCounts = ref<EmployeeApi.HrmEmployeeStatusCountVO[]>([])
+const activeStatus = ref(String(HrmEmployeeStatusTab.FULL_TIME))
+const showMoreQuery = ref(false)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -435,7 +435,7 @@ const queryParams = reactive({
   surveyType: undefined as number | undefined,
   todoType: undefined as number | undefined
 })
-const queryFormRef = ref<FormInstance>() // 搜索的表单
+const queryFormRef = ref<FormInstance>()
 const statusItems = [
   { status: HrmEmployeeStatusTab.ACTIVE, label: '在职' },
   { status: HrmEmployeeStatusTab.FULL_TIME, label: '全职' },
@@ -476,7 +476,6 @@ const statusItems = [
   { status: HrmEmployeeStatusTab.LEFT, label: '已离职' }
 ]
 
-/** 员工状态页签 */
 const statusTabOptions = computed(() => {
   const countMap = Object.fromEntries(statusCounts.value.map((item) => [item.status, item.count]))
   const items = statusItems.map((item) => ({
@@ -608,21 +607,21 @@ function openDetail(id?: number) {
   router.push({ name: 'HrmEmployeeDetail', params: { id } })
 }
 
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 
 /** 添加/修改操作 */
 function openForm(type: string, id?: number) {
   formRef.value.open(type, id)
 }
 
-const createFromUserFormRef = ref<InstanceType<typeof EmployeeCreateFromUserForm>>() // 后台用户建档表单 Ref
+const createFromUserFormRef = ref<InstanceType<typeof EmployeeCreateFromUserForm>>()
 
 /** 打开从后台用户批量建档弹窗 */
 function openCreateFromUser() {
   createFromUserFormRef.value?.open()
 }
 
-const importFormRef = ref() // 导入表单 Ref
+const importFormRef = ref()
 
 /** 导入按钮操作 */
 function handleImport() {
@@ -637,7 +636,7 @@ function openRehire(id?: number) {
   formRef.value.open('rehire', id)
 }
 
-const insuranceSchemeFormRef = ref<InstanceType<typeof EmployeeInsuranceSchemeForm>>() // 参保方案表单
+const insuranceSchemeFormRef = ref<InstanceType<typeof EmployeeInsuranceSchemeForm>>()
 
 /** 获得员工的更多操作 */
 function getEmployeeMoreActions(employee: EmployeeApi.HrmEmployeeVO) {
@@ -684,12 +683,12 @@ function getEmployeeMoreActions(employee: EmployeeApi.HrmEmployeeVO) {
   return actions
 }
 
-const regularFormRef = ref<InstanceType<typeof EmployeeRegularForm>>() // 转正表单 Ref
-const transferFormRef = ref<InstanceType<typeof EmployeeTransferForm>>() // 调岗表单 Ref
-const promoteFormRef = ref<InstanceType<typeof EmployeePromoteForm>>() // 晋升表单 Ref
-const demoteFormRef = ref<InstanceType<typeof EmployeeDemoteForm>>() // 降级表单 Ref
-const fullTimeFormRef = ref<InstanceType<typeof EmployeeFullTimeForm>>() // 转全职表单 Ref
-const quitFormRef = ref<InstanceType<typeof EmployeeQuitForm>>() // 离职表单 Ref
+const regularFormRef = ref<InstanceType<typeof EmployeeRegularForm>>()
+const transferFormRef = ref<InstanceType<typeof EmployeeTransferForm>>()
+const promoteFormRef = ref<InstanceType<typeof EmployeePromoteForm>>()
+const demoteFormRef = ref<InstanceType<typeof EmployeeDemoteForm>>()
+const fullTimeFormRef = ref<InstanceType<typeof EmployeeFullTimeForm>>()
+const quitFormRef = ref<InstanceType<typeof EmployeeQuitForm>>()
 
 /** 办理员工离职 */
 function openQuit(employee: EmployeeApi.HrmEmployeeVO) {
@@ -780,8 +779,8 @@ async function handleEmployeeChanged() {
   await refreshList()
 }
 
-const checkedIds = ref<number[]>([]) // 选中的编号
-const checkedEmployees = ref<EmployeeApi.HrmEmployeeVO[]>([]) // 选中的员工
+const checkedIds = ref<number[]>([])
+const checkedEmployees = ref<EmployeeApi.HrmEmployeeVO[]>([])
 
 /** 表格选择变化操作 */
 function handleSelectionChange(rows: EmployeeApi.HrmEmployeeVO[]) {
@@ -789,7 +788,7 @@ function handleSelectionChange(rows: EmployeeApi.HrmEmployeeVO[]) {
   checkedIds.value = rows.map((row) => row.id).filter((id): id is number => id !== undefined)
 }
 
-const exportLoading = ref(false) // 导出的加载中
+const exportLoading = ref(false)
 
 /** 导出按钮操作 */
 async function handleExport() {
@@ -822,7 +821,7 @@ async function handleDelete(id?: number) {
   } catch {}
 }
 
-const batchDeleteLoading = ref(false) // 批量删除的加载中
+const batchDeleteLoading = ref(false)
 
 /** 批量删除员工 */
 async function handleBatchDelete() {

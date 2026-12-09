@@ -161,14 +161,12 @@ const allModels = ref<AiModelRespVO[]>([]) // 全部视频模型
 const modelLoading = ref(false)
 
 const isGenerate = computed(() => config.value.type === AiVideoTypeEnum.GENERATE)
-/** 当前创作类型可用的模型 */
 const typeModels = computed(() =>
   allModels.value.filter((item) => isVideoModelOfType(config.value.type, item.platform, item.model))
-)
+) // 当前创作类型可用的模型
 const selectedModel = computed(() =>
   allModels.value.find((item) => item.id === config.value.modelId)
 )
-/** 模型的表单能力：与生成方式、时长、生成音频有关 */
 const capability = computed(() =>
   getVideoModelCapability(
     selectedModel.value?.platform,
@@ -177,7 +175,7 @@ const capability = computed(() =>
     config.value.duration,
     config.value.options?.generateAudio
   )
-)
+) // 模型的表单能力：与生成方式、时长、生成音频有关
 /** 提示词是否必填：数字人口播、动作模仿以模型为准，未选模型时文生视频必填 */
 const promptRequired = computed(() =>
   selectedModel.value
@@ -194,10 +192,9 @@ const inputRoles = computed(() =>
       (role !== 'reference_image' || capability.value.maxReferenceImages > 0)
   )
 )
-/** 必须提供的输入文件：参考生视频的素材任选其一，不逐个必填 */
 const requiredRoles = computed(() =>
   config.value.mode === AiVideoModeEnum.REFERENCE && isGenerate.value ? [] : inputRoles.value
-)
+) // 必须提供的输入文件：参考生视频的素材任选其一，不逐个必填
 /** 每个角色的文件数上限：参考图按模型，其余各 1 个 */
 const getInputMax = (role: string) =>
   role === 'reference_image' ? capability.value.maxReferenceImages : 1

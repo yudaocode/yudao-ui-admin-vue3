@@ -138,19 +138,19 @@ import { buildFmsTablePrintHtml } from '@/views/fms/utils/print'
 
 defineOptions({ name: 'FmsVoucherStatistics' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const router = useRouter()
 const fmsStore = useFmsStore()
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId)
 
-const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
-const loading = ref(false) // 列表的加载中
+const currentMonth = formatDate(new Date(), 'YYYY-MM')
+const loading = ref(false)
 const monthRange = ref<string[]>([currentMonth, currentMonth]) // 凭证期间范围
-const voucherWords = ref<FmsVoucherWordRespVO[]>([]) // 凭证字列表
-const list = ref<FmsVoucherStatisticsRespVO[]>([]) // 凭证汇总列表
-const queryParams = reactive<FmsVoucherStatisticsReqVO>(createDefaultQuery()) // 查询参数
+const voucherWords = ref<FmsVoucherWordRespVO[]>([])
+const list = ref<FmsVoucherStatisticsRespVO[]>([])
+const queryParams = reactive<FmsVoucherStatisticsReqVO>(createDefaultQuery())
 const queryFormRef = ref<FormInstance>() // 搜索的表单 Ref
-const printPreviewRef = ref<InstanceType<typeof FmsPrintPreview>>() // 打印预览 Ref
+const printPreviewRef = ref<InstanceType<typeof FmsPrintPreview>>()
 
 watch(accountSetId, () => init())
 

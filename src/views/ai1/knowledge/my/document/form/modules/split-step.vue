@@ -286,17 +286,17 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue'])
-const message = useMessage() // 消息提示
-const parent = inject('parent', null) // 获取父组件实例
+const message = useMessage()
+const parent = inject('parent', null)
 
 const modelData = computed({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val)
-}) // 表单数据
+})
 
-const splitLoading = ref(false) // 分段加载状态
-const currentFile = ref<any>(null) // 当前选中的文件
-const submitLoading = ref(false) // 提交按钮加载状态
+const splitLoading = ref(false)
+const currentFile = ref<any>(null)
+const submitLoading = ref(false)
 const ruleFormRef = ref()
 const previewVisible = ref(false) // 导入预览弹窗
 const previewList = ref<AiKnowledgeDocumentImportPreviewRespVO[]>([]) // 最近一次导入预览的结果，与 modelData.list 顺序一一对应

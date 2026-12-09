@@ -82,8 +82,7 @@ const members = computed<GroupMemberLite[]>(() => {
   }))
 })
 
-/** 全量好友：直接复用 friendStore Lite 视图 */
-const friends = computed(() => friendStore.getActiveFriendLiteList)
+const friends = computed(() => friendStore.getActiveFriendLiteList) // 全量好友：直接复用 friendStore Lite 视图
 
 /** 已在群里的好友 id：传给 Panel 的 disabledIds 置灰 + 不计入已选 */
 const disabledIds = computed<number[]>(() =>
@@ -124,8 +123,7 @@ const willExceedLimit = computed(
   () => activeMemberCount.value + selectedIds.value.length > GROUP_MAX_MEMBER
 )
 
-/** 添加按钮可点：至少有 1 个新邀请的好友 + 不超群人数上限 */
-const canSubmit = computed(() => selectedIds.value.length > 0 && !willExceedLimit.value)
+const canSubmit = computed(() => selectedIds.value.length > 0 && !willExceedLimit.value) // 添加按钮可点：至少有 1 个新邀请的好友 + 不超群人数上限
 
 /** 邀请入群：调 /im/group/invite，成功后 emit reload 让父侧刷新群成员 */
 async function handleOk() {

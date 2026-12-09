@@ -129,13 +129,13 @@ import { OA_TASK_TYPE, OA_TASK_STATUS } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaTaskForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否显示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const { t } = useI18n()
+const message = useMessage()
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('create') // 表单的类型：create - 新增；update - 修改
-const formData = ref<TaskApi.OaTaskVO>(createDefaultFormData()) // 表单数据
+const formData = ref<TaskApi.OaTaskVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   title: [{ required: true, message: '任务标题不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '任务类型不能为空', trigger: 'change' }],
@@ -144,8 +144,8 @@ const formRules = reactive<FormRules>({
   startTime: [{ required: true, message: '开始时间不能为空', trigger: 'change' }],
   endTime: [{ required: true, message: '结束时间不能为空', trigger: 'change' }],
   description: [{ required: true, message: '任务描述不能为空', trigger: 'blur' }]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单 Ref
+})
+const formRef = ref<FormInstance>()
 
 const emit = defineEmits<{ success: [] }>()
 

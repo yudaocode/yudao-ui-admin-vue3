@@ -145,22 +145,21 @@ import {
 
 defineOptions({ name: 'HrmEmployeeDetail' })
 
-const message = useMessage() // 消息弹窗
-const route = useRoute() // 路由
-const { currentRoute, push } = useRouter() // 路由操作
-const { delView } = useTagsViewStore() // 视图操作
+const message = useMessage()
+const route = useRoute()
+const { currentRoute, push } = useRouter()
+const { delView } = useTagsViewStore()
 
-const employeeId = parseId(route.params.id) as number // 员工编号
-const detailLoading = ref(true) // 详情的加载中
-const employee = ref<EmployeeApi.HrmEmployeeVO>({} as EmployeeApi.HrmEmployeeVO) // 员工详情
-const logList = ref<OperateLogRespVO[]>([]) // 操作日志列表
-const activeTab = ref('post') // 当前选中的页签
+const employeeId = parseId(route.params.id) as number
+const detailLoading = ref(true)
+const employee = ref<EmployeeApi.HrmEmployeeVO>({} as EmployeeApi.HrmEmployeeVO)
+const logList = ref<OperateLogRespVO[]>([])
+const activeTab = ref('post')
 const changeableEntryStatuses: number[] = [
   HrmEmployeeEntryStatus.ACTIVE,
   HrmEmployeeEntryStatus.PENDING_LEAVE
 ] // 允许办理异动的入职状态
 
-/** 员工异动操作 */
 const changeActionOptions = computed(() => {
   const actions: Array<{ label: string; changeType: number; icon: string }> = [
     { label: '调整部门/岗位', changeType: HrmEmployeeChangeType.TRANSFER, icon: 'ep:sort' },
@@ -187,7 +186,6 @@ const changeActionOptions = computed(() => {
   return actions
 })
 
-/** 更多操作选项 */
 const moreActionOptions = computed(() => {
   const actions: Array<{ label: string; command: string; icon: string }> = []
   if (
@@ -243,7 +241,7 @@ async function getOperateLog() {
   logList.value = data.list
 }
 
-const employeeFormRef = ref<InstanceType<typeof EmployeeForm>>() // 员工表单 Ref
+const employeeFormRef = ref<InstanceType<typeof EmployeeForm>>()
 
 /** 确认员工入职 */
 function handleConfirmEntry() {
@@ -260,11 +258,11 @@ function openRehire() {
   employeeFormRef.value?.open('rehire', employeeId)
 }
 
-const regularFormRef = ref<InstanceType<typeof EmployeeRegularForm>>() // 转正表单 Ref
-const transferFormRef = ref<InstanceType<typeof EmployeeTransferForm>>() // 调岗表单 Ref
-const promoteFormRef = ref<InstanceType<typeof EmployeePromoteForm>>() // 晋升表单 Ref
-const demoteFormRef = ref<InstanceType<typeof EmployeeDemoteForm>>() // 降级表单 Ref
-const fullTimeFormRef = ref<InstanceType<typeof EmployeeFullTimeForm>>() // 转全职表单 Ref
+const regularFormRef = ref<InstanceType<typeof EmployeeRegularForm>>()
+const transferFormRef = ref<InstanceType<typeof EmployeeTransferForm>>()
+const promoteFormRef = ref<InstanceType<typeof EmployeePromoteForm>>()
+const demoteFormRef = ref<InstanceType<typeof EmployeeDemoteForm>>()
+const fullTimeFormRef = ref<InstanceType<typeof EmployeeFullTimeForm>>()
 
 /** 打开员工异动表单 */
 function openChangeAction(command: string | number | object) {
@@ -290,7 +288,7 @@ function openChangeAction(command: string | number | object) {
   }
 }
 
-const quitFormRef = ref<InstanceType<typeof EmployeeQuitForm>>() // 员工离职表单 Ref
+const quitFormRef = ref<InstanceType<typeof EmployeeQuitForm>>()
 
 /** 打开员工离职表单 */
 function openQuit() {
@@ -339,7 +337,7 @@ function handleMoreCommand(command: string) {
   }
 }
 
-const postInfoRef = ref<InstanceType<typeof EmployeePostInfo>>() // 岗位信息 Ref
+const postInfoRef = ref<InstanceType<typeof EmployeePostInfo>>()
 
 /** 员工异动成功 */
 async function handleEmployeeChangeSuccess() {

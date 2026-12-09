@@ -161,12 +161,12 @@ interface FinanceParameterFormData {
 const message = useMessage() // 消息弹窗
 const fmsStore = useFmsStore() // FMS 状态
 
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(false) // 页面加载中
-const submitLoading = ref(false) // 提交按钮加载中
-const accountSet = ref<FmsAccountSetRespVO>() // 账套信息
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(false)
+const submitLoading = ref(false)
+const accountSet = ref<FmsAccountSetRespVO>()
 const currency = ref<FmsCurrencyRespVO>() // 本位币信息
-const financeParameter = ref<FmsFinanceParameterRespVO>() // 财务参数
+const financeParameter = ref<FmsFinanceParameterRespVO>()
 const originalLevel = ref(FMS_DEFAULT_SUBJECT_LEVEL) // 原科目级次
 const originalRules = ref(parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE)) // 原科目编码规则
 const formData = reactive<FinanceParameterFormData>(createEmptyFormData())

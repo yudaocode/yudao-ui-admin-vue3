@@ -41,8 +41,8 @@ const emit = defineEmits<{
   confirm: [deptList: any[]]
 }>()
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
 const props = defineProps({
   // 是否严格的遵循父子不互相关联
@@ -58,10 +58,10 @@ const props = defineProps({
 })
 
 const treeRef = ref()
-const deptTree = ref<Tree[]>([]) // 部门树形结构
-const selectedDeptIds = ref<number[]>([]) // 选中的部门 ID 列表
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
+const deptTree = ref<Tree[]>([])
+const selectedDeptIds = ref<number[]>([])
+const dialogVisible = ref(false)
+const formLoading = ref(false)
 
 /** 打开弹窗 */
 const open = async (selectedList?: DeptApi.DeptSimpleRespVO[]) => {

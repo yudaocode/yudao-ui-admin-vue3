@@ -32,12 +32,12 @@ import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 defineOptions({ name: 'HrmPerformancePlanAssessmentAddForm' })
 
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否展示
-const formLoading = ref(false) // 表单加载中
-const formRef = ref<FormInstance>() // 表单 Ref
-const planId = ref<number>() // 绩效计划编号
-const selectableEmployeeIds = ref(new Set<number>()) // 可选员工编号
+const message = useMessage()
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const planId = ref<number>()
+const selectableEmployeeIds = ref(new Set<number>())
 const formData = ref({
   employeeIds: [] as number[]
 })
@@ -68,7 +68,7 @@ function isEmployeeSelectable(employee: HrmEmployeeVO) {
   return !!employee.id && selectableEmployeeIds.value.has(employee.id)
 }
 
-const emit = defineEmits(['success']) // 定义组件事件
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

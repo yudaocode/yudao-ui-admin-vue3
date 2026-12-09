@@ -258,25 +258,25 @@ import PerformancePlanDetailsInfo from './PerformancePlanDetailsInfo.vue'
 defineOptions({ name: 'HrmPerformancePlanDetail' })
 
 const RESULT_LEVEL_EMPTY_VALUE = '__RESULT_LEVEL_EMPTY__' // 未定级绩效结果的筛选哨兵值
-const route = useRoute() // 当前路由
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { currentRoute, push } = useRouter() // 路由操作
-const { delView } = useTagsViewStore() // 页签操作
-const id = parseId(route.params.id) as number // 绩效计划编号
-const loading = ref(false) // 详情加载中
-const employeeLoading = ref(false) // 参评员工加载中
-const plan = ref<PerformancePlanApi.PerformancePlanVO>({ name: '' }) // 绩效计划
-const employeeList = ref<PerformanceAssessmentApi.PerformanceAssessmentVO[]>([]) // 参评员工列表
-const employeeTotal = ref(0) // 参评员工总数
-const levelList = ref<string[]>([]) // 结果等级列表
-const stageCountList = ref<PerformanceAssessmentApi.PerformanceStageCountVO[]>([]) // 阶段统计列表
-const selectedEmployeeIds = ref<number[]>([]) // 选中的员工编号
-const logList = ref<OperateLogRespVO[]>([]) // 操作日志列表
-const activeTab = ref(route.query.tab === 'employees' ? 'employees' : 'details') // 当前页签
-const assessmentAddFormRef = ref<InstanceType<typeof PerformancePlanAssessmentAddForm>>() // 新增考核表单 Ref
-const employeeQueryFormRef = ref() // 员工搜索表单 Ref
-const employeeTableRef = ref<TableInstance>() // 员工表格 Ref
+const route = useRoute()
+const message = useMessage()
+const { t } = useI18n()
+const { currentRoute, push } = useRouter()
+const { delView } = useTagsViewStore()
+const id = parseId(route.params.id) as number
+const loading = ref(false)
+const employeeLoading = ref(false)
+const plan = ref<PerformancePlanApi.PerformancePlanVO>({ name: '' })
+const employeeList = ref<PerformanceAssessmentApi.PerformanceAssessmentVO[]>([])
+const employeeTotal = ref(0)
+const levelList = ref<string[]>([])
+const stageCountList = ref<PerformanceAssessmentApi.PerformanceStageCountVO[]>([])
+const selectedEmployeeIds = ref<number[]>([])
+const logList = ref<OperateLogRespVO[]>([])
+const activeTab = ref(route.query.tab === 'employees' ? 'employees' : 'details')
+const assessmentAddFormRef = ref<InstanceType<typeof PerformancePlanAssessmentAddForm>>()
+const employeeQueryFormRef = ref()
+const employeeTableRef = ref<TableInstance>()
 const employeeQuery = reactive({
   pageNo: 1,
   pageSize: 10,

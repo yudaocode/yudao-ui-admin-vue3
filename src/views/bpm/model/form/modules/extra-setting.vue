@@ -11,7 +11,6 @@ import PrintTemplate from '../PrintTemplate/custom-print-template.vue'
 
 const modelData = defineModel<any>()
 
-/** 自定义流程编号的时间精度选项 */
 const timeOptions = ref([
   {
     value: '',
@@ -33,8 +32,7 @@ const timeOptions = ref([
     value: 'SECOND',
     label: '精确到秒'
   }
-])
-/** 自定义流程编号的示例 */
+]) // 自定义流程编号的时间精度选项
 const numberExample = computed(() => {
   if (modelData.value.processIdRule.enable) {
     let infix = ''
@@ -63,9 +61,8 @@ const numberExample = computed(() => {
   } else {
     return ''
   }
-})
+}) // 自定义流程编号的示例
 
-/** 是否开启流程前置通知 */
 const processBeforeTriggerEnable = ref(false)
 
 /** 开关流程前置通知，开启时初始化请求设置 */
@@ -82,7 +79,6 @@ function handleProcessBeforeTriggerEnableChange(val: boolean | string | number) 
   }
 }
 
-/** 是否开启流程后置通知 */
 const processAfterTriggerEnable = ref(false)
 
 /** 开关流程后置通知，开启时初始化请求设置 */
@@ -99,7 +95,6 @@ function handleProcessAfterTriggerEnableChange(val: boolean | string | number) {
   }
 }
 
-/** 是否开启任务前置通知 */
 const taskBeforeTriggerEnable = ref(false)
 
 /** 开关任务前置通知，开启时初始化请求设置 */
@@ -116,7 +111,6 @@ function handleTaskBeforeTriggerEnableChange(val: boolean | string | number) {
   }
 }
 
-/** 是否开启任务后置通知 */
 const taskAfterTriggerEnable = ref(false)
 
 /** 开关任务后置通知，开启时初始化请求设置 */
@@ -133,9 +127,7 @@ function handleTaskAfterTriggerEnableChange(val: boolean | string | number) {
   }
 }
 
-/** 已解析表单字段 */
-const formFields = ref<Array<{ field: string; title: string }>>([])
-/** 标题设置可选的字段：流程变量 + 表单字段 */
+const formFields = ref<Array<{ field: string; title: string }>>([]) // 已解析表单字段
 const formFieldOptions4Title = computed(() => {
   let cloneFormField = formFields.value.map((item) => {
     return {
@@ -157,8 +149,7 @@ const formFieldOptions4Title = computed(() => {
     value: ProcessVariableEnum.START_USER_ID
   })
   return cloneFormField
-})
-/** 摘要设置可选的表单字段 */
+}) // 标题设置可选的字段：流程变量 + 表单字段
 const formFieldOptions4Summary = computed(() => {
   return formFields.value.map((item) => {
     return {
@@ -168,7 +159,6 @@ const formFieldOptions4Summary = computed(() => {
   })
 })
 
-/** 未解析的表单字段 */
 const unParsedFormFields = ref<string[]>([])
 /** 暴露给子组件 HttpRequestSetting 使用 */
 provide('formFields', unParsedFormFields)
@@ -243,7 +233,6 @@ watch(
   { immediate: true }
 )
 
-/** 默认的打印模板 */
 const defaultTemplate =
   '<p style="text-align: center;"><span data-w-e-type="mention" data-w-e-is-void="" data-w-e-is-inline="" data-value="流程名称" data-info="%7B%22id%22%3A%22processName%22%7D">@流程名称</span></p><p style="text-align: right;">打印人：<span data-w-e-type="mention" data-w-e-is-void="" data-w-e-is-inline="" data-value="打印人" data-info="%7B%22id%22%3A%22printUser%22%7D">@打印人</span></p><p style="text-align: right;">流程编号：<span data-w-e-type="mention" data-w-e-is-void="" data-w-e-is-inline="" data-value="流程编号" data-info="%7B%22id%22%3A%22processNum%22%7D">@流程编号</span> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;打印时间：<span data-w-e-type="mention" data-w-e-is-void="" data-w-e-is-inline="" data-value="打印时间" data-info="%7B%22id%22%3A%22printTime%22%7D">@打印时间</span></p><table style="width: 100%;"><tbody><tr><td colSpan="1" rowSpan="1" width="auto">发起人</td><td colSpan="1" rowSpan="1" width="auto"><span data-w-e-type="mention" data-w-e-is-void data-w-e-is-inline data-value="发起人" data-info="%7B%22id%22%3A%22startUser%22%7D">@发起人</span></td><td colSpan="1" rowSpan="1" width="auto">发起时间</td><td colSpan="1" rowSpan="1" width="auto"><span data-w-e-type="mention" data-w-e-is-void data-w-e-is-inline data-value="发起时间" data-info="%7B%22id%22%3A%22startTime%22%7D">@发起时间</span></td></tr><tr><td colSpan="1" rowSpan="1" width="auto">所属部门</td><td colSpan="1" rowSpan="1" width="auto"><span data-w-e-type="mention" data-w-e-is-void data-w-e-is-inline data-value="发起人部门" data-info="%7B%22id%22%3A%22startUserDept%22%7D">@发起人部门</span></td><td colSpan="1" rowSpan="1" width="auto">流程状态</td><td colSpan="1" rowSpan="1" width="auto"><span data-w-e-type="mention" data-w-e-is-void data-w-e-is-inline data-value="流程状态" data-info="%7B%22id%22%3A%22processStatus%22%7D">@流程状态</span></td></tr></tbody></table><p><span data-w-e-type="process-record" data-w-e-is-void data-w-e-is-inline>流程记录</span></p>'
 

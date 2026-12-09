@@ -22,7 +22,7 @@ const statusColorMap: Record<number, string> = {
   [MesProWorkOrderStatusEnum.CONFIRMED]: '#409EFF', // 已确认
   [MesProWorkOrderStatusEnum.FINISHED]: '#67C23A', // 已完成
   [MesProWorkOrderStatusEnum.CANCELED]: '#F56C6C' // 已取消
-} // 工单状态对应的颜色映射
+}
 const workOrderChartOptions = reactive<EChartsOption>({
   tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
   legend: { bottom: 0, type: 'scroll' },
@@ -37,7 +37,7 @@ const workOrderChartOptions = reactive<EChartsOption>({
       data: []
     }
   ]
-}) as EChartsOption // ECharts 饼图配置
+}) as EChartsOption
 
 /** 加载工单状态分布数据并更新饼图 */
 const loadData = async () => {

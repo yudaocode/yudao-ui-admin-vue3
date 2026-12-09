@@ -162,14 +162,14 @@ import { DeptSelect } from '@/views/system/dept/components'
 /** 请假记录 */
 defineOptions({ name: 'HrmAttendanceLeave' })
 
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
-const loading = ref(true) // 列表的加载中
-const exportLoading = ref(false) // 导出的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<AttendanceLeaveApi.HrmAttendanceLeaveVO[]>([]) // 列表的数据
-const queryFormRef = ref<FormInstance>() // 搜索的表单
-const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
+const message = useMessage()
+const router = useRouter()
+const loading = ref(true)
+const exportLoading = ref(false)
+const total = ref(0)
+const list = ref<AttendanceLeaveApi.HrmAttendanceLeaveVO[]>([])
+const queryFormRef = ref<FormInstance>()
+const currentMonth = formatDate(new Date(), 'YYYY-MM')
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,

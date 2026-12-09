@@ -1,6 +1,6 @@
 import type { UploadRawFile } from 'element-plus'
 
-const message = useMessage() // 消息
+const message = useMessage()
 
 enum UploadType {
   Image = 'image',

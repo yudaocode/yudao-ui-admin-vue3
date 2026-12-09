@@ -74,12 +74,12 @@ import { SalaryTaxRuleSelect } from '../tax-rule/components'
 
 defineOptions({ name: 'HrmSalaryGroupForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单加载中
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
 const formData = ref<SalaryGroupApi.SalaryGroupVO>({
   id: undefined,
@@ -93,7 +93,7 @@ const formRules = reactive<FormRules>({
   taxRuleId: [{ required: true, message: '计税规则不能为空', trigger: 'change' }],
   employeeIds: [{ validator: validateSalaryGroupScope, trigger: 'change' }]
 })
-const formRef = ref<FormInstance>() // 表单 Ref
+const formRef = ref<FormInstance>()
 
 /** 校验薪资组适用范围 */
 function validateSalaryGroupScope(
@@ -126,7 +126,7 @@ async function open(type: string, id?: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

@@ -51,8 +51,8 @@ const emit = defineEmits<{
 }>()
 
 const fmsStore = useFmsStore() // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(false) // 会计科目列表的加载中
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(false)
 const subjectList = ref<FmsSubjectRespVO[]>([]) // 自动加载的会计科目列表
 const subjectOptions = computed(() =>
   treeToList<FmsSubjectRespVO[]>(props.options || subjectList.value)

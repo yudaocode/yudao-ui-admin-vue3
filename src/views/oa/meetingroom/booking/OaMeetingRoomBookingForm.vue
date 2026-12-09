@@ -111,16 +111,16 @@ import { OaMeetingRoomReminderType } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaMeetingRoomBookingForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单加载中
+const { t } = useI18n()
+const message = useMessage()
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
 const formData = ref<MeetingRoomBookingApi.MeetingRoomBookingVO>({
   attendeeUserIds: [],
   fileUrls: []
-}) // 表单数据
+})
 const formRules = reactive<FormRules>({
   roomId: [{ required: true, message: '会议室不能为空', trigger: 'change' }],
   title: [{ required: true, message: '会议主题不能为空', trigger: 'blur' }],
@@ -145,8 +145,8 @@ const formRules = reactive<FormRules>({
   moderatorUserId: [{ required: true, message: '主持人不能为空', trigger: 'change' }],
   reminderType: [{ required: true, message: '提醒方式不能为空', trigger: 'change' }]
 })
-const formRef = ref() // 表单引用
-const roomSelectRef = ref() // 会议室选择弹窗引用
+const formRef = ref()
+const roomSelectRef = ref()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -165,7 +165,7 @@ async function open(type: string, id?: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 
 /** 选择会议室，回显名称和位置 */
 function handleRoomSelect(room: MeetingRoomVO) {

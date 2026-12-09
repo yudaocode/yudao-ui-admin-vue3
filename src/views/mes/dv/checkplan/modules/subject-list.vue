@@ -69,7 +69,7 @@ const props = defineProps<{
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
-const isUpdate = computed(() => ['create', 'update'].includes(props.formType)) // 是否为编辑模式
+const isUpdate = computed(() => ['create', 'update'].includes(props.formType))
 
 const loading = ref(false) // 列表的加载中
 const list = ref<DvCheckPlanSubjectApi.MesDvCheckPlanSubjectRespVO[]>([]) // 列表的数据

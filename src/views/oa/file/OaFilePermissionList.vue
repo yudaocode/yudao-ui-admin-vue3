@@ -56,14 +56,14 @@ import OaFilePermissionForm from './OaFilePermissionForm.vue'
 
 defineOptions({ name: 'OaFilePermissionList' })
 
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗的是否展示
-const loading = ref(false) // 列表加载中
-const nodeId = ref(0) // 文件节点编号
-const list = ref<PermissionApi.OaFilePermissionVO[]>([]) // 共享权限列表
-const formRef = ref() // 共享表单 Ref
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-const deptList = ref<DeptApi.DeptSimpleRespVO[]>([]) // 部门列表
+const message = useMessage()
+const dialogVisible = ref(false)
+const loading = ref(false)
+const nodeId = ref(0)
+const list = ref<PermissionApi.OaFilePermissionVO[]>([])
+const formRef = ref()
+const userList = ref<UserApi.UserSimpleRespVO[]>([])
+const deptList = ref<DeptApi.DeptSimpleRespVO[]>([])
 
 /** 打开弹窗 */
 async function open(id: number) {
@@ -108,8 +108,8 @@ function openForm(type: string, row?: PermissionApi.OaFilePermissionVO) {
   formRef.value.open(type, nodeId.value, row)
 }
 
+const emit = defineEmits(['success'])
 /** 共享变更后刷新列表 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 async function handleSuccess() {
   await getList()
   emit('success')

@@ -94,23 +94,14 @@ const props = defineProps({
     required: true
   }
 })
-// 可发起流程的用户编号
-const startUserIds = inject<Ref<any[]>>('startUserIds')
-// 可发起流程的部门编号
-const startDeptIds = inject<Ref<any[]>>('startDeptIds')
-// 用户列表
+const startUserIds = inject<Ref<any[]>>('startUserIds') // 可发起流程的用户编号
+const startDeptIds = inject<Ref<any[]>>('startDeptIds') // 可发起流程的部门编号
 const userOptions = inject<Ref<UserApi.UserSimpleRespVO[]>>('userList')
-// 部门列表
 const deptOptions = inject<Ref<DeptApi.DeptSimpleRespVO[]>>('deptList')
-// 抽屉配置
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
-// 当前节点
 const currentNode = useWatchNode(props)
-// 节点名称
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.COPY_TASK_NODE)
-// 激活的 Tab 标签页
 const activeTabName = ref('user')
-// 表单字段权限配置
 const { formType, fieldsPermissionConfig, getNodeConfigFormFields, getFieldsPermission } =
   useFormFieldsPermission(FieldPermissionType.WRITE)
 const getUserNicknames = (userIds: number[]): string => {

@@ -27,7 +27,6 @@ const { push, currentRoute } = useRouter()
 const { query } = useRoute()
 const { delView } = useTagsViewStore()
 
-/** 表单设计器配置 */
 const designerConfig = ref({
   switchType: [], // 是否可以切换组件类型,或者可以相互切换的字段
   autoActive: true, // 是否自动选中拖入的组件

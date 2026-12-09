@@ -118,10 +118,10 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const submitting = ref(false) // 表单的提交中
 const formRef = ref<FormInstance>() // 表单 Ref
-const voucherDate = ref('') // 凭证日期
+const voucherDate = ref('')
 const profitLossSubjects = computed(() =>
   props.subjects.filter((item) => item.type === FMS_SUBJECT_TYPE.PROFIT_LOSS)
-) // 损益类科目列表
+)
 const closingSubjects = computed(() =>
   props.subjects.filter((item) => item.type !== FMS_SUBJECT_TYPE.PROFIT_LOSS)
 ) // 非损益类科目列表

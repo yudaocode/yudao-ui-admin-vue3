@@ -164,9 +164,9 @@ const props = defineProps<{
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<FmsAuxiliaryItemRespVO[]>([]) // 辅助核算项目列表
+const loading = ref(false)
+const total = ref(0)
+const list = ref<FmsAuxiliaryItemRespVO[]>([])
 const queryParams = reactive<FmsAuxiliaryItemPageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -180,7 +180,7 @@ const checkedIds = ref<number[]>([]) // 选中的编号数组
 const formRef = ref<InstanceType<typeof FmsAuxiliaryItemForm>>() // 表单 Ref
 const importFormRef = ref<InstanceType<typeof FmsAuxiliaryItemImportForm>>() // 导入表单 Ref
 
-const isInventory = computed(() => props.auxiliaryType?.type === FMS_AUXILIARY_TYPE.INVENTORY) // 是否存货类别
+const isInventory = computed(() => props.auxiliaryType?.type === FMS_AUXILIARY_TYPE.INVENTORY)
 
 /** 查询辅助核算项目列表 */
 async function getList() {

@@ -18,7 +18,6 @@ import { CardTitle } from '@/components/Card'
 defineOptions({ name: 'MemberStatisticsCard' })
 
 const loading = ref(true) // 加载中
-/** 折线图配置 */
 const lineChartOptions = reactive<EChartsOption>({
   dataset: {
     dimensions: ['date', 'count'],

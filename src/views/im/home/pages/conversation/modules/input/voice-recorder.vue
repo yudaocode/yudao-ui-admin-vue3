@@ -106,8 +106,7 @@ const VOICE_MIME_TYPE_OPTIONS = [
   { mimeType: 'audio/ogg;codecs=opus', extension: 'ogg' }
 ]
 
-/** 计时器展示文案：mm:ss */
-const timerText = computed(() => formatSeconds(duration.value))
+const timerText = computed(() => formatSeconds(duration.value)) // 计时器展示文案：mm:ss
 
 /** 仅在面板可见时挂全局点击监听；关闭时同步重置录制资源 */
 watch(visible, (v) => {

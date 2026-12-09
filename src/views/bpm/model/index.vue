@@ -19,7 +19,7 @@ const { push } = useRouter()
 const message = useMessage()
 
 const loading = ref(true)
-const isCategorySorting = ref(false) // 是否处于分类排序状态
+const isCategorySorting = ref(false)
 const queryParams = reactive({
   name: undefined
 })

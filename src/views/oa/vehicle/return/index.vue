@@ -199,12 +199,12 @@ import OaVehicleReturnDetail from './OaVehicleReturnDetail.vue'
 
 defineOptions({ name: 'OaVehicleReturn' })
 
-const router = useRouter() // 路由
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(true) // 列表的加载中
-const list = ref<VehicleReturnApi.VehicleReturnVO[]>([]) // 列表数据
-const total = ref(0) // 总条数
+const router = useRouter()
+const message = useMessage()
+const { t } = useI18n()
+const loading = ref(true)
+const list = ref<VehicleReturnApi.VehicleReturnVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -215,7 +215,7 @@ const queryParams = reactive({
   deptId: undefined,
   createTime: []
 })
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref()
 
 /** 查询列表 */
 async function getList() {
@@ -241,8 +241,8 @@ function resetQuery() {
   handleQuery()
 }
 
+const formRef = ref()
 /** 添加/修改操作 */
-const formRef = ref() // 表单 Ref
 function openForm(type: string, id?: number) {
   formRef.value.open(type, id)
 }
@@ -255,8 +255,8 @@ function handleProcessDetail(row: VehicleReturnApi.VehicleReturnVO) {
   })
 }
 
+const detailRef = ref()
 /** 查看详情操作 */
-const detailRef = ref() // 详情 Ref
 function openDetail(id: number) {
   detailRef.value.open(id)
 }

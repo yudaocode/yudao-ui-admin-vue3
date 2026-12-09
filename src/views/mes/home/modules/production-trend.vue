@@ -20,7 +20,7 @@ import * as MesHomeStatisticsApi from '@/api/mes/home'
 
 defineOptions({ name: 'HomeProductionTrend' })
 
-const trendDays = ref(7) // 当前选中的天数范围
+const trendDays = ref(7)
 const trendChartOptions = reactive<EChartsOption>({
   tooltip: {
     trigger: 'axis',

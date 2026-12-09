@@ -51,7 +51,7 @@ useFormCreate() // 按需安装 form-create，需在渲染表单之前
 const router = useRouter()
 const message = useMessage()
 
-const userId = getCurrentUserId() // 当前登录的用户编号
+const userId = getCurrentUserId()
 const formLoading = ref(false)
 const popOverVisible = ref({
   approve: false,
@@ -64,8 +64,8 @@ const popOverVisible = ref({
   comment: false,
   cancel: false,
   deleteSign: false
-}) // 气泡卡是否展示
-const returnList = ref<BpmTaskRespVO[]>([]) // 退回节点
+})
+const returnList = ref<BpmTaskRespVO[]>([])
 const APPROVAL_ATTACHMENT_FILE_TYPES = [
   'doc',
   'docx',
@@ -85,18 +85,18 @@ const APPROVAL_ATTACHMENT_FILE_TYPES = [
 const APPROVAL_ATTACHMENT_FILE_SIZE = 5
 
 // ========== 审批信息 ==========
-const runningTask = ref<any>() // 运行中的任务
+const runningTask = ref<any>()
 const approveForm = ref<any>({}) // 审批通过时，额外的补充信息
 const approveFormFApi = ref<any>({}) // approveForms 的 fAPi
-const nodeTypeName = ref('审批') // 节点类型名称
+const nodeTypeName = ref('审批')
 
 // 审批通过意见表单
 const reasonRequire = ref()
 const approveFormRef = ref<FormInstance>()
 const signRef = ref()
 const approveSignFormRef = ref()
-const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>([]) // 下一个审批节点信息
-const nextAssigneesTimelineRef = ref() // 下一个节点审批人时间线组件的引用
+const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>([])
+const nextAssigneesTimelineRef = ref()
 let nextApprovalRequestId = 0 // 请求序号；onChange 高频触发时，丢弃过期请求结果
 let pendingNextNodesTask: Promise<unknown> | null = null // 跟踪 onChange 触发的最新一轮重算，提交前需 await 等其完成
 const approveReasonForm = reactive({

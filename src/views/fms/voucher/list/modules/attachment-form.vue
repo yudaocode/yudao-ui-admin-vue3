@@ -28,15 +28,15 @@ import { FMS_VOUCHER_ATTACHMENT_FILE_TYPES, FMS_VOUCHER_STATUS } from '@/views/f
 defineOptions({ name: 'FmsVoucherAttachmentForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const message = useMessage() // 消息弹窗
-const fmsStore = useFmsStore() // FMS 状态
+const message = useMessage()
+const fmsStore = useFmsStore()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
+const dialogVisible = ref(false)
 const formLoading = ref(false) // 表单的提交中
-const accountSetId = ref(0) // 账套编号
-const voucherId = ref(0) // 凭证编号
-const attachmentUrls = ref<string[]>([]) // 附件地址列表
-const editable = ref(false) // 附件的是否可编辑
+const accountSetId = ref(0)
+const voucherId = ref(0)
+const attachmentUrls = ref<string[]>([])
+const editable = ref(false)
 
 /** 打开凭证附件弹窗 */
 function open(currentAccountSetId: number, voucher: FmsVoucherRespVO) {

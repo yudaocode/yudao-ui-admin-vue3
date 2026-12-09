@@ -210,11 +210,10 @@ const emit = defineEmits<{
 
 const localValue = useVModel(props, 'modelValue', emit)
 
-const loading = ref(false) // 加载状态
-const propertyList = ref<PropertySelectorItem[]>([]) // 属性列表
-const thingModelTSL = ref<IotThingModelTSLRespVO | null>(null) // 物模型TSL数据
+const loading = ref(false)
+const propertyList = ref<PropertySelectorItem[]>([])
+const thingModelTSL = ref<IotThingModelTSLRespVO | null>(null)
 
-// 计算属性：属性分组
 const propertyGroups = computed(() => {
   const groups: { label: string; options: any[] }[] = []
 
@@ -253,7 +252,6 @@ const propertyGroups = computed(() => {
   return groups.filter((group) => group.options.length > 0)
 })
 
-// 计算属性：当前选中的属性
 const selectedProperty = computed(() => {
   return propertyList.value.find((p) => p.identifier === localValue.value)
 })

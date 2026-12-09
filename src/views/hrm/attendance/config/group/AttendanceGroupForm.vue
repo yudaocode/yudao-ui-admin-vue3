@@ -316,18 +316,18 @@ import AttendanceGroupWifiForm from './AttendanceGroupWifiForm.vue'
 /** 考勤组表单 */
 defineOptions({ name: 'HrmAttendanceGroupForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
 type AttendanceGroupFormData = AttendanceGroupApi.HrmAttendanceGroupVO & {
   deductRule: AttendanceGroupApi.HrmAttendanceDeductRule
 }
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<AttendanceGroupFormData>(createDefaultFormData()) // 表单数据
+const formData = ref<AttendanceGroupFormData>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '考勤组名称不能为空', trigger: 'blur' }],
   deptIds: [{ validator: validateScope, trigger: 'change' }],
@@ -351,15 +351,15 @@ const formRules = reactive<FormRules>({
     { required: true, message: '请输入缺卡扣款金额', trigger: 'blur' }
   ]
 })
-const formRef = ref<FormInstance>() // 表单 Ref
-const shiftFormRef = ref<InstanceType<typeof AttendanceGroupShiftForm>>() // 班次表单 Ref
-const specialDateFormRef = ref<InstanceType<typeof AttendanceGroupSpecialDateForm>>() // 特殊日期表单 Ref
-const pointFormRef = ref<InstanceType<typeof AttendanceGroupPointForm>>() // 打卡地点表单 Ref
-const wifiFormRef = ref<InstanceType<typeof AttendanceGroupWifiForm>>() // 打卡 WiFi 表单 Ref
-const currentShiftIndex = ref<number>() // 当前班次下标
-const currentSpecialDateIndex = ref<number>() // 当前特殊日期下标
-const currentPointIndex = ref<number>() // 当前考勤地点下标
-const currentWifiIndex = ref<number>() // 当前 WiFi 下标
+const formRef = ref<FormInstance>()
+const shiftFormRef = ref<InstanceType<typeof AttendanceGroupShiftForm>>()
+const specialDateFormRef = ref<InstanceType<typeof AttendanceGroupSpecialDateForm>>()
+const pointFormRef = ref<InstanceType<typeof AttendanceGroupPointForm>>()
+const wifiFormRef = ref<InstanceType<typeof AttendanceGroupWifiForm>>()
+const currentShiftIndex = ref<number>()
+const currentSpecialDateIndex = ref<number>()
+const currentPointIndex = ref<number>()
+const currentWifiIndex = ref<number>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -384,7 +384,7 @@ async function open(type: string, id?: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

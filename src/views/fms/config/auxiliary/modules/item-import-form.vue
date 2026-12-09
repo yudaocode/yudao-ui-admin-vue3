@@ -80,18 +80,18 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 导入的加载中
 const templateLoading = ref(false) // 模板下载的加载中
-const accountSetId = ref(0) // 账套编号
-const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>() // 辅助核算类别
-const fileList = ref<UploadUserFile[]>([]) // 上传文件列表
-const importResult = ref<FmsAuxiliaryItemImportRespVO>() // 导入结果
-const uploadRef = ref<UploadInstance>() // 上传 Ref
+const accountSetId = ref(0)
+const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
+const fileList = ref<UploadUserFile[]>([])
+const importResult = ref<FmsAuxiliaryItemImportRespVO>()
+const uploadRef = ref<UploadInstance>()
 const failureRows = computed(() =>
   Object.entries(importResult.value?.failureReasons || {}).map(([label, reason]) => ({
     label,
     reason
   }))
-) // 导入失败列表
-const failureCount = computed(() => failureRows.value.length) // 导入失败数量
+)
+const failureCount = computed(() => failureRows.value.length)
 const templateTip = computed(() => {
   if (
     auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.CUSTOMER ||
@@ -103,7 +103,7 @@ const templateTip = computed(() => {
     return '编码、名称为必填项，规格、单位可选；已有编码不会被覆盖'
   }
   return '编码、名称为必填项；已有编码不会被覆盖'
-}) // 导入模板说明
+})
 
 /** 打开弹窗 */
 function open(currentAccountSetId: number, currentAuxiliaryType: FmsAuxiliaryTypeRespVO) {

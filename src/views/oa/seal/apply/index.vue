@@ -263,12 +263,12 @@ import OaSealApplyDetail from './OaSealApplyDetail.vue'
 
 defineOptions({ name: 'OaSealApply' })
 
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
+const message = useMessage()
+const router = useRouter()
 
-const loading = ref(false) // 列表的加载中
-const list = ref<SealApplyApi.SealApplyVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总条数
+const loading = ref(false)
+const list = ref<SealApplyApi.SealApplyVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -283,9 +283,9 @@ const queryParams = reactive({
   useStatus: undefined,
   urgent: undefined
 })
-const queryFormRef = ref() // 搜索的表单
-const formRef = ref() // 添加、修改表单 Ref
-const detailRef = ref() // 详情 Ref
+const queryFormRef = ref()
+const formRef = ref()
+const detailRef = ref()
 
 /** 查询列表 */
 async function getList() {

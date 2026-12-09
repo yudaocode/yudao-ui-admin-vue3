@@ -121,13 +121,13 @@ import { formatHrmDays, formatHrmMoney } from '@/views/hrm/utils/format'
 /** 月度考勤管理 */
 defineOptions({ name: 'HrmAttendanceMonth' })
 
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
-const loading = ref(false) // 列表的加载中
-const exportLoading = ref(false) // 导出的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<AttendanceStatisticsApi.HrmAttendanceMonthRecordVO[]>([]) // 列表的数据
-const queryFormRef = ref() // 搜索的表单
+const message = useMessage()
+const router = useRouter()
+const loading = ref(false)
+const exportLoading = ref(false)
+const total = ref(0)
+const list = ref<AttendanceStatisticsApi.HrmAttendanceMonthRecordVO[]>([])
+const queryFormRef = ref()
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,

@@ -182,16 +182,16 @@ import AttendanceClockForm from './AttendanceClockForm.vue'
 /** 打卡记录列表 */
 defineOptions({ name: 'HrmAttendanceClockRecordList' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(false) // 列表的加载中
-const exportLoading = ref(false) // 导出的加载中
-const batchDeleteLoading = ref(false) // 批量删除的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<AttendanceClockApi.HrmAttendanceClockVO[]>([]) // 列表的数据
-const checkedIds = ref<number[]>([]) // 选中的打卡记录编号
-const month = ref(formatDate(new Date(), 'YYYY-MM')) // 查询月份
-const queryFormRef = ref() // 搜索的表单
+const message = useMessage()
+const { t } = useI18n()
+const loading = ref(false)
+const exportLoading = ref(false)
+const batchDeleteLoading = ref(false)
+const total = ref(0)
+const list = ref<AttendanceClockApi.HrmAttendanceClockVO[]>([])
+const checkedIds = ref<number[]>([])
+const month = ref(formatDate(new Date(), 'YYYY-MM'))
+const queryFormRef = ref()
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -238,7 +238,7 @@ function resetQuery() {
   handleQuery()
 }
 
-const formRef = ref<InstanceType<typeof AttendanceClockForm>>() // 表单 Ref
+const formRef = ref<InstanceType<typeof AttendanceClockForm>>()
 
 /** 添加/修改操作 */
 function openForm(type: string, id?: number) {

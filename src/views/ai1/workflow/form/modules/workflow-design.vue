@@ -62,15 +62,14 @@ defineOptions({ name: 'AiWorkflowDesign' })
 /** 工作流表单（由 form/index.vue 通过 v-model 传入），用于取编号与名称 */
 const formData = defineModel<Record<string, any>>()
 
-const message = useMessage() // 消息弹窗
-const graphEditorRef = ref<InstanceType<typeof WorkflowGraphEditor>>() // 画布编辑器
+const message = useMessage()
+const graphEditorRef = ref<InstanceType<typeof WorkflowGraphEditor>>()
 const runDrawerRef = ref<InstanceType<typeof WorkflowRunDrawer>>() // 调试运行抽屉
-const recordListRef = ref<InstanceType<typeof WorkflowRunRecordList>>() // 运行记录弹窗
+const recordListRef = ref<InstanceType<typeof WorkflowRunRecordList>>()
 const workflowData = inject('workflowData') as Ref // 工作流图，由 form/index.vue 提供，保存时提交
 const graphErrors = ref<WorkflowGraphError[]>([]) // 最近一次运行前校验的错误
 
-/** 运行记录关联已保存的工作流；新建未保存时为空 */
-const workflowId = computed<number | undefined>(() => formData.value?.id)
+const workflowId = computed<number | undefined>(() => formData.value?.id) // 运行记录关联已保存的工作流；新建未保存时为空
 
 /** 获取当前编辑器中的流程数据 */
 const getEditorData = () => graphEditorRef.value!.getData() as WorkflowGraph

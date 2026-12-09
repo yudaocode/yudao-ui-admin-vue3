@@ -170,13 +170,13 @@ import * as VehicleApi from '@/api/oa/vehicle'
 
 defineOptions({ name: 'OaVehicleForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单加载中：修改时加载数据、提交时禁用按钮
+const { t } = useI18n()
+const message = useMessage()
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<VehicleApi.VehicleVO>({ picUrl: '' }) // 表单数据
+const formData = ref<VehicleApi.VehicleVO>({ picUrl: '' })
 
 const formRules = reactive<FormRules>({
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
@@ -187,7 +187,7 @@ const formRules = reactive<FormRules>({
   barePrice: [{ required: true, message: '裸车价格不能为空', trigger: 'change' }],
   sort: [{ required: true, message: '显示顺序不能为空', trigger: 'change' }]
 })
-const formRef = ref() // 表单引用
+const formRef = ref()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -207,7 +207,7 @@ async function open(type: string, id?: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

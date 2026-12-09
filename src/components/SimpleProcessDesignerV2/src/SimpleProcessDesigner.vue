@@ -40,7 +40,7 @@ defineOptions({
   name: 'SimpleProcessDesigner'
 })
 
-const emits = defineEmits(['success']) // 保存成功事件
+const emits = defineEmits(['success'])
 
 const props = defineProps({
   modelName: {
@@ -99,12 +99,12 @@ watch(
   { immediate: true }
 )
 
-const roleOptions = ref<RoleApi.RoleRespVO[]>([]) // 角色列表
-const postOptions = ref<PostApi.PostSimpleRespVO[]>([]) // 岗位列表
-const userOptions = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-const deptOptions = ref<DeptApi.DeptSimpleRespVO[]>([]) // 部门列表
+const roleOptions = ref<RoleApi.RoleRespVO[]>([])
+const postOptions = ref<PostApi.PostSimpleRespVO[]>([])
+const userOptions = ref<UserApi.UserSimpleRespVO[]>([])
+const deptOptions = ref<DeptApi.DeptSimpleRespVO[]>([])
 const deptTreeOptions = ref()
-const userGroupOptions = ref<BpmUserGroupRespVO[]>([]) // 用户组列表
+const userGroupOptions = ref<BpmUserGroupRespVO[]>([])
 
 provide('formFields', formFields)
 provide('formType', formType)

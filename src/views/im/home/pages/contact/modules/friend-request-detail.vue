@@ -108,14 +108,12 @@ const message = useMessage()
 /** 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id */
 const currentUserId = computed(() => getCurrentUserId())
 
-/** 是不是我发起的（fromUserId === currentUserId） */
-const iSentIt = computed(() => props.request.fromUserId === currentUserId.value)
+const iSentIt = computed(() => props.request.fromUserId === currentUserId.value) // 是不是我发起的（fromUserId === currentUserId）
 
 /** 是否「已拒绝」态：模板里多处用到，computed 一次省得到处写枚举比对 */
 const refused = computed(() => props.request.handleResult === ImFriendRequestHandleResult.REFUSED)
 
-/** 是否「已通过」态：转走 UserInfo 好友详情入口 */
-const agreed = computed(() => props.request.handleResult === ImFriendRequestHandleResult.AGREED)
+const agreed = computed(() => props.request.handleResult === ImFriendRequestHandleResult.AGREED) // 是否「已通过」态：转走 UserInfo 好友详情入口
 
 /** 对端的用户编号 / 昵称 / 头像 */
 const peerUserId = computed(() =>

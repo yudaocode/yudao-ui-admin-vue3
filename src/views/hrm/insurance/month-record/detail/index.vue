@@ -194,19 +194,19 @@ import InsuranceMonthEmployeeDetail from './InsuranceMonthEmployeeDetail.vue'
 
 defineOptions({ name: 'HrmInsuranceMonthRecordDetail' })
 
-const route = useRoute() // 路由
-const message = useMessage() // 消息弹窗
-const { currentRoute, push } = useRouter() // 路由操作
-const { delView } = useTagsViewStore() // 视图操作
-const id = parseId(route.params.id) as number // 月度社保表编号
+const route = useRoute()
+const message = useMessage()
+const { currentRoute, push } = useRouter()
+const { delView } = useTagsViewStore()
+const id = parseId(route.params.id) as number
 
-const recordLoading = ref(true) // 月度社保表的加载中
-const loading = ref(true) // 员工月度社保列表的加载中
-const monthRecord = ref<InsuranceMonthRecordApi.InsuranceMonthRecordVO>({}) // 月度社保表
-const list = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO[]>([]) // 员工月度社保列表
-const total = ref(0) // 员工月度社保总条数
-const selectedRecords = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO[]>([]) // 选中的员工月度社保记录
-const activeStatus = ref<number>(HrmInsuranceEmployeeStatus.NORMAL) // 当前参保状态
+const recordLoading = ref(true)
+const loading = ref(true)
+const monthRecord = ref<InsuranceMonthRecordApi.InsuranceMonthRecordVO>({})
+const list = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO[]>([])
+const total = ref(0)
+const selectedRecords = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO[]>([])
+const activeStatus = ref<number>(HrmInsuranceEmployeeStatus.NORMAL)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -216,19 +216,17 @@ const queryParams = reactive({
   areaId: undefined as number | undefined,
   status: Number(HrmInsuranceEmployeeStatus.NORMAL)
 })
-const queryFormRef = ref<FormInstance>() // 搜索的表单 Ref
-const formRef = ref<InstanceType<typeof InsuranceEmployeeRecordForm>>() // 员工月度社保表单 Ref
-const batchFormRef = ref<InstanceType<typeof InsuranceBatchEmployeeRecordForm>>() // 批量调整表单 Ref
-const addEmployeeFormRef = ref<InstanceType<typeof InsuranceAddEmployeeForm>>() // 添加参保人员表单 Ref
-const detailRef = ref<InstanceType<typeof InsuranceMonthEmployeeDetail>>() // 员工月度社保详情 Ref
-const editable = computed(() => monthRecord.value.status === HrmInsuranceMonthStatus.UNARCHIVED) // 是否可编辑
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof InsuranceEmployeeRecordForm>>()
+const batchFormRef = ref<InstanceType<typeof InsuranceBatchEmployeeRecordForm>>()
+const addEmployeeFormRef = ref<InstanceType<typeof InsuranceAddEmployeeForm>>()
+const detailRef = ref<InstanceType<typeof InsuranceMonthEmployeeDetail>>()
+const editable = computed(() => monthRecord.value.status === HrmInsuranceMonthStatus.UNARCHIVED)
 
-/** 选中的员工月度社保记录编号 */
 const selectedIds = computed(() =>
   selectedRecords.value.map((row) => row.id).filter((recordId): recordId is number => !!recordId)
 )
 
-/** 可停止参保的员工月度社保记录编号 */
 const stoppableSelectedIds = computed(() =>
   selectedRecords.value
     .filter((row) => row.status === HrmInsuranceEmployeeStatus.NORMAL)

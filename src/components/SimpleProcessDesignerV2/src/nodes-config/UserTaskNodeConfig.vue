@@ -609,15 +609,10 @@ const deptLevelLabel = computed(() => {
   }
   return label
 })
-// 监控节点的变化
-const currentNode = useWatchNode(props)
-// 整个流程的节点树，用于选择超时自动跳转的节点
-const processNodeTree = inject<Ref<SimpleFlowNode | undefined>>('processNodeTree', ref())
-// 抽屉配置
+const currentNode = useWatchNode(props) // 监控节点的变化
+const processNodeTree = inject<Ref<SimpleFlowNode | undefined>>('processNodeTree', ref()) // 整个流程的节点树，用于选择超时自动跳转的节点
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
-// 节点名称配置
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.USER_TASK_NODE)
-// 激活的 Tab 标签页
 const activeTabName = ref('user')
 // 表单字段权限设置
 const {
@@ -627,7 +622,6 @@ const {
   getNodeConfigFormFields,
   getFieldsPermission
 } = useFormFieldsPermission(FieldPermissionType.READ)
-// 表单内用户字段选项, 必须是必填和用户选择器
 const userFieldOnFormOptions = computed(() => {
   // 固定添加发起人 ID 字段
   formFieldOptions.unshift({
@@ -637,18 +631,15 @@ const userFieldOnFormOptions = computed(() => {
     required: true
   })
   return formFieldOptions.filter((item) => item.type === 'UserSelect')
-})
-// 表单内部门字段选项, 必须是必填和部门选择器
+}) // 表单内用户字段选项, 必须是必填和用户选择器
 const deptFieldOnFormOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'DeptSelect')
-})
-// 操作按钮设置
+}) // 表单内部门字段选项, 必须是必填和部门选择器
 const { buttonsSetting, btnDisplayNameEdit, changeBtnDisplayName, btnDisplayNameBlurEvent } =
   useButtonsSetting()
 const approveType = ref(ApproveType.USER)
 // 审批人表单设置
-const formRef = ref() // 表单 Ref
-// 表单校验规则
+const formRef = ref()
 const formRules = reactive({
   candidateStrategy: [{ required: true, message: '审批人设置不能为空', trigger: 'change' }],
   userIds: [{ required: true, message: '用户不能为空', trigger: 'change' }],
@@ -720,8 +711,7 @@ const approveMethodChanged = () => {
   }
   formRef.value.clearValidate('approveRatio')
 }
-// 审批拒绝 可退回的节点
-const returnTaskList = ref<SimpleFlowNode[]>([])
+const returnTaskList = ref<SimpleFlowNode[]>([]) // 审批拒绝 可退回的节点
 // 审批人超时未处理设置
 const {
   timeoutHandlerChange,
@@ -740,13 +730,12 @@ const {
 
 const userTaskListenerRef = ref()
 
-/** 选择已保存的流程表达式 */
 const processExpressionDialogRef = ref()
+/** 选择已保存的流程表达式 */
 const selectProcessExpression = (expression: BpmProcessExpressionRespVO) => {
   configForm.value.expression = expression.expression
 }
 
-/** 节点类型名称 */
 const nodeTypeName = computed(() => {
   return currentNode.value.type === NodeType.TRANSACTOR_NODE ? '办理' : '审批'
 })
@@ -933,7 +922,6 @@ defineExpose({ openDrawer, showUserTaskNodeConfig }) // 暴露方法给父组件
 /** 操作按钮设置 */
 function useButtonsSetting() {
   const buttonsSetting = ref<ButtonSetting[]>()
-  // 操作按钮显示名称可编辑
   const btnDisplayNameEdit = ref<boolean[]>([])
   const changeBtnDisplayName = (index: number) => {
     btnDisplayNameEdit.value[index] = true
@@ -953,7 +941,6 @@ function useButtonsSetting() {
 
 /** 审批人超时未处理配置 */
 function useTimeoutHandler() {
-  // 时间单位
   const timeUnit = ref(TimeUnitType.HOUR)
 
   // 超时开关改变
@@ -965,13 +952,12 @@ function useTimeoutHandler() {
       configForm.value.maxRemindCount = 1
     }
   }
-  // 超时执行的动作
   const cTimeoutType = computed(() => {
     if (!configForm.value.timeoutHandlerEnable) {
       return undefined
     }
     return configForm.value.timeoutHandlerType
-  })
+  }) // 超时执行的动作
 
   // 超时处理动作改变
   const timeoutHandlerTypeChanged = () => {
@@ -995,7 +981,6 @@ function useTimeoutHandler() {
       configForm.value.timeDuration = 1
     }
   }
-  // 超时时间的 ISO 表示
   const isoTimeDuration = computed(() => {
     if (!configForm.value.timeoutHandlerEnable) {
       return undefined
@@ -1013,7 +998,6 @@ function useTimeoutHandler() {
     return strTimeDuration
   })
 
-  // 超时最大提醒次数
   const cTimeoutMaxRemindCount = computed(() => {
     if (!configForm.value.timeoutHandlerEnable) {
       return undefined
@@ -1028,7 +1012,6 @@ function useTimeoutHandler() {
   // 原因是：并行分支、包容分支内可能有多个任务同时进行，跳转后其它分支的任务会挂起，或者在聚合时重复执行后续节点
   // 目标节点的审批人不能是自选：跨分支跳转时，没有经过选择审批人的环节
   const timeoutJumpNodeList = ref<SimpleFlowNode[]>([])
-  // 当前节点是否支持自动跳转
   const timeoutJumpSupported = ref(true)
   const loadTimeoutJumpNodes = () => {
     const jumpNodes: SimpleFlowNode[] = []
@@ -1063,7 +1046,6 @@ function useTimeoutHandler() {
     }
     return TIMEOUT_HANDLER_TYPES
   })
-  // 超时自动跳转的目标节点
   const cTimeoutJumpNodeId = computed(() => {
     if (cTimeoutType.value !== TimeoutHandlerType.AUTO_JUMP) {
       return undefined

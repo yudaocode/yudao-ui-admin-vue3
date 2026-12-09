@@ -26,40 +26,30 @@ const prefixCls = getPrefixCls('tool-header')
 
 const appStore = useAppStore()
 
-// 面包屑
 const breadcrumb = computed(() => appStore.getBreadcrumb)
 
-// 折叠图标
 const hamburger = computed(() => appStore.getHamburger)
 
-// 全屏图标
 const screenfull = computed(() => appStore.getScreenfull)
 
-// 搜索图片
 const search = computed(() => appStore.search)
 
-// 尺寸图标
 const size = computed(() => appStore.getSize)
 
-// 布局
 const layout = computed(() => appStore.getLayout)
 
-// 多语言图标
 const locale = computed(() => appStore.getLocale)
 
 // 消息图标
 const message = computed(() => appStore.getMessage)
 
-// IM即时通讯图标
-const im = computed(() => appStore.getIm)
+const im = computed(() => appStore.getIm) // IM即时通讯图标
 
 // 是否隐藏全局设置入口，仅 VITE_HIDE_GLOBAL_SETTING 为 'true' 时隐藏
 const hideSetting = import.meta.env.VITE_HIDE_GLOBAL_SETTING === 'true'
 
-// 是否是移动端
 const mobile = computed(() => appStore.getMobile)
 
-// 租户切换权限
 const hasTenantVisitPermission = computed(
   () => import.meta.env.VITE_APP_TENANT_ENABLE === 'true' && checkPermi(['system:tenant:visit'])
 )

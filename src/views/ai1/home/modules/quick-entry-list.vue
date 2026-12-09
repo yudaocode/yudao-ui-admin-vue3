@@ -123,7 +123,6 @@ const getCreationPath = () => {
   return paths.sort((a, b) => index(a) - index(b) || a.length - b.length)[0]
 }
 
-/** 快捷入口：只保留当前用户可访问的 */
 const quickEntries: QuickEntry[] = (
   [
     { key: 'agent', title: 'Agent 配置', icon: 'ep:cpu', path: '/ai1/agent' },
@@ -145,7 +144,7 @@ const quickEntries: QuickEntry[] = (
       description: '运行已启用的流程'
     }
   ] as QuickEntry[]
-).filter((entry) => entry.path && isAccessible(entry.path))
+).filter((entry) => entry.path && isAccessible(entry.path)) // 快捷入口：只保留当前用户可访问的
 
 const resourceCounts = reactive<Record<string, number | undefined>>({}) // 我的资源数量，取自个人分页的 total
 

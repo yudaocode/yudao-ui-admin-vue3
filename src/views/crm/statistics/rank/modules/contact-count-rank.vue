@@ -28,7 +28,6 @@ const props = defineProps<{ queryParams: any }>() // 搜索参数
 const loading = ref(false) // 加载中
 const list = ref<StatisticsRankApi.CrmStatisticsRankRespVO[]>([]) // 列表的数据
 
-/** 柱状图配置：横向 */
 const echartsOption = reactive<EChartsOption>({
   dataset: {
     dimensions: ['nickname', 'count'],
@@ -74,7 +73,7 @@ const echartsOption = reactive<EChartsOption>({
     type: 'category',
     name: '创建人'
   }
-}) as EChartsOption
+}) as EChartsOption // 柱状图配置：横向
 
 /** 获取新增联系人数排行 */
 const loadData = async () => {

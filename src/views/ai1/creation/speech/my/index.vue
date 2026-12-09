@@ -86,7 +86,7 @@ const POLL_INTERVAL = 3000 // 有生成中的语音时的刷新间隔
 const createPanelRef = ref()
 const playerRef = ref()
 const detailRef = ref()
-const playerState = ref<{ id?: number; playing: boolean }>({ playing: false }) // 播放器状态
+const playerState = ref<{ id?: number; playing: boolean }>({ playing: false })
 
 // ========== 模型 ==========
 
@@ -104,14 +104,14 @@ const getModels = async () => {
 
 // ========== 我的语音 ==========
 
-const loading = ref(false) // 列表的加载中
+const loading = ref(false)
 const list = ref<AiSpeechRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10
 })
-const hasRunning = computed(() => list.value.some((item) => isSpeechRunning(item))) // 是否有生成中的语音
+const hasRunning = computed(() => list.value.some((item) => isSpeechRunning(item)))
 
 /** 查询列表 */
 const getList = async () => {
@@ -186,10 +186,9 @@ const poll = async () => {
   }
 }
 
-// 只有一个定时器：resume 时先清除旧的；组件卸载时自动停止
 const { pause: stopPolling, resume: startPolling } = useIntervalFn(poll, POLL_INTERVAL, {
   immediate: false
-})
+}) // 只有一个定时器：resume 时先清除旧的；组件卸载时自动停止
 
 /** 初始化 */
 onMounted(() => {

@@ -38,7 +38,7 @@ const queryParams = reactive<DictDataPageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
-const dictTypeList = ref<DictTypeSimpleRespVO[]>([]) // 字典类型选项
+const dictTypeList = ref<DictTypeSimpleRespVO[]>([])
 const checkedIds = ref<number[]>([])
 const formRef = ref<InstanceType<typeof DictDataForm>>()
 

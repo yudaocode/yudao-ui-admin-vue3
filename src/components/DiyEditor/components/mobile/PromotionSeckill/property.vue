@@ -152,7 +152,6 @@ defineOptions({ name: 'PromotionSeckillProperty' })
 const props = defineProps<{ modelValue: PromotionSeckillProperty }>()
 const emit = defineEmits(['update:modelValue'])
 const formData = useVModel(props, 'modelValue', emit)
-// 活动列表
 const activityList = ref<SeckillActivityRespVO[]>([])
 onMounted(async () => {
   const { list } = await getSeckillActivityPage({

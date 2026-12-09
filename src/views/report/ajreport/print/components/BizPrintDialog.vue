@@ -70,24 +70,23 @@ defineProps<{
   title: string
 }>()
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
+const dialogVisible = ref(false)
 const rows = ref<Record<string, any>[]>([]) // 打印行：业务页已映射好的数据
 const templateCode = ref('') // 业务绑定的模板编码
 const loadedCode = ref('') // 已读取到的模板编码，用作 PDF 文件名
-const layoutLoading = ref(false) // 读取模板中
-const pdfLoading = ref(false) // 生成 PDF 中
+const layoutLoading = ref(false)
+const pdfLoading = ref(false)
 const content = ref<PrintContent>() // 校验后的模板内容
 const loadError = ref('') // 模板读取或校验失败的原因
 const rendered = ref(false) // 是否已渲染完成：完成后才可打印、下载
-const pageCount = ref<number>() // 渲染后的页数
+const pageCount = ref<number>()
 const renderKey = ref(0) // 每次预览重建预览组件
-const previewRef = ref<InstanceType<typeof PrintPreview>>() // 预览组件 Ref
+const previewRef = ref<InstanceType<typeof PrintPreview>>()
 let previewController: AbortController | undefined // 当前模板请求：再次预览、重开、关闭时中止
 
-/** 读取模板或生成 PDF 进行中：期间不再预览、打印 */
-const busy = computed(() => layoutLoading.value || pdfLoading.value)
+const busy = computed(() => layoutLoading.value || pdfLoading.value) // 读取模板或生成 PDF 进行中：期间不再预览、打印
 
 /** 清除当前预览：内容、页数、打印与下载状态 */
 const clearPreview = () => {
@@ -101,8 +100,7 @@ const clearPreview = () => {
   loadedCode.value = ''
 }
 
-/** 单条传对象，多条传数组（每条一份，页码续排） */
-const previewData = computed(() => (rows.value.length === 1 ? rows.value[0] : rows.value))
+const previewData = computed(() => (rows.value.length === 1 ? rows.value[0] : rows.value)) // 单条传对象，多条传数组（每条一份，页码续排）
 const emptyText = computed(() => (layoutLoading.value ? '正在读取打印模板…' : '打印模板未能预览'))
 
 /**

@@ -45,7 +45,7 @@ defineOptions({ name: 'MesCalHoliday' })
 
 const message = useMessage()
 const currentDate = ref(new Date())
-const holidaySet = ref(new Set<string>()) // 节假日日期集合
+const holidaySet = ref(new Set<string>())
 const formRef = ref()
 const lastFetchedMonth = ref('') // 用于避免同月重复请求
 

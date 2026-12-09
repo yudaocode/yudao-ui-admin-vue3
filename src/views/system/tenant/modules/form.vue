@@ -31,7 +31,7 @@ const formRules = reactive<FormRules<TenantSaveReqVO>>({
   password: [{ required: true, message: '用户密码不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const packageList = ref<TenantPackageSimpleRespVO[]>([]) // 租户套餐选项
+const packageList = ref<TenantPackageSimpleRespVO[]>([])
 
 /** 构建表单默认值，含数组字段，每次返回新对象 */
 function buildDefaultData(): Partial<TenantSaveReqVO> {

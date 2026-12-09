@@ -168,15 +168,10 @@ defineProps({
   multiple: propTypes.bool.def(false)
 })
 
-// 列表的总页数
 const total = ref(0)
-// 列表的数据
 const list = ref<SeckillActivityVO[]>([])
-// 列表的加载中
 const loading = ref(false)
-// 弹窗的是否展示
 const dialogVisible = ref(false)
-// 查询参数
 const queryParams = ref({
   pageNo: 1,
   pageSize: 10,
@@ -249,16 +244,11 @@ const formatSeckillPrice = (products) => {
   return `￥${fenToYuan(seckillPrice)}`
 }
 
-// 是否全选
 const isCheckAll = ref(false)
-// 全选框是否处于中间状态：不是全部选中 && 任意一个选中
-const isIndeterminate = ref(false)
-// 选中的活动
+const isIndeterminate = ref(false) // 全选框是否处于中间状态：不是全部选中 && 任意一个选中
 const checkedActivitys = ref<SeckillActivityVO[]>([])
-// 选中状态：key为活动ID，value为是否选中
-const checkedStatus = ref<Record<string, boolean>>({})
+const checkedStatus = ref<Record<string, boolean>>({}) // 选中状态：key为活动ID，value为是否选中
 
-// 选中的活动 activityId
 const selectedActivityId = ref()
 /** 单选中时触发 */
 const handleSingleSelected = (seckillActivityVO: SeckillActivityVO) => {
@@ -276,10 +266,9 @@ const handleEmitChange = () => {
   emits(CHANGE_EVENT, [...checkedActivitys.value])
 }
 
-/** 确认选择时的触发事件 */
 const emits = defineEmits<{
   change: [SeckillActivityApi: SeckillActivityVO | SeckillActivityVO[] | any]
-}>()
+}>() // 确认选择时的触发事件
 
 /** 全选/全不选 */
 const handleCheckAll = (checked: boolean) => {
@@ -330,9 +319,7 @@ const calculateIsCheckAll = () => {
     !isCheckAll.value && list.value.some((activityVO) => checkedStatus.value[activityVO.id])
 }
 
-// 分类列表
 const categoryList = ref()
-// 分类树
 const categoryTreeList = ref()
 /** 初始化 **/
 onMounted(async () => {

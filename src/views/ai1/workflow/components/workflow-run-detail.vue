@@ -248,9 +248,9 @@ const emit = defineEmits<{
   finished: [run: AiWorkflowRunRespVO] // 运行进入终态（成功、失败或已取消）
 }>()
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const loading = ref(false) // 运行加载中；轮询期间保留已有内容
-const stopping = ref(false) // 停止请求中
+const stopping = ref(false)
 const run = ref<AiWorkflowRunRespVO>() // 当前运行，含节点摘要
 const graph = ref<{ nodes: any[]; edges: any[] }>({ nodes: [], edges: [] }) // 本次运行使用的图
 const nodeDetails = ref<Record<string, AiWorkflowNodeRunRespVO>>({}) // rowKey → 节点输入输出快照，展开时按需加载
@@ -270,8 +270,7 @@ const active = computed(() => running.value || waiting.value) // 未结束：未
 /** 行编号：节点编号#轮次，循环外的轮次为 -1 */
 const toRowKey = (nodeKey: string, iterationIndex?: number) => `${nodeKey}#${iterationIndex ?? -1}`
 
-/** 输出音频的节点类型：语音合成、生成音乐 */
-const AUDIO_NODE_TYPES: string[] = [AiWorkflowNodeTypeEnum.SPEECH, AiWorkflowNodeTypeEnum.MUSIC]
+const AUDIO_NODE_TYPES: string[] = [AiWorkflowNodeTypeEnum.SPEECH, AiWorkflowNodeTypeEnum.MUSIC] // 输出音频的节点类型：语音合成、生成音乐
 
 /** 生图节点输出中的图片地址 */
 const getImageUrl = (outputs?: Record<string, unknown> | null) =>
@@ -285,12 +284,11 @@ const getMediaUrl = (outputs?: Record<string, unknown> | null) =>
 const getNodeStatusDict = (status: number) =>
   getDictObj(DICT_TYPE.AI_WORKFLOW_NODE_RUN_STATUS, status)
 
-/** nodeKey → 节点运行状态；循环体内的节点取最近一轮 */
 const statusMap = computed(() => {
   const result: Record<string, number> = {}
   run.value?.nodes?.forEach((node) => (result[node.nodeKey] = node.status))
   return result
-})
+}) // nodeKey → 节点运行状态；循环体内的节点取最近一轮
 
 /** 表格行：已执行的节点按开始时间在前，未执行的节点按图中顺序在后 */
 const nodeRows = computed<NodeRow[]>(() => {
@@ -313,10 +311,9 @@ const nodeRows = computed<NodeRow[]>(() => {
   return [...executed, ...pending]
 })
 
-/** 等待确认的行：同一时间只有一个 */
 const waitingRow = computed(() =>
   nodeRows.value.find((row) => row.status === AiWorkflowNodeRunStatusEnum.WAITING)
-)
+) // 等待确认的行：同一时间只有一个
 
 /** 停止轮询 */
 const clearPoll = () => {

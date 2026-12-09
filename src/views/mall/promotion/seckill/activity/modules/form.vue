@@ -173,8 +173,7 @@ const formLoading = ref(false) // 表单的加载中：1）修改时的数据加
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formRef = ref<FormInstance>() // 表单 Ref
 
-// 半宽表单项的栅格：小屏整行，其余半行
-const colProps = { xs: 24, sm: 12, md: 12, lg: 12, xl: 12 }
+const colProps = { xs: 24, sm: 12, md: 12, lg: 12, xl: 12 } // 半宽表单项的栅格：小屏整行，其余半行
 
 /** 表单初始数据：新增与每次打开时重置使用 */
 const createFormData = (): Recordable => ({

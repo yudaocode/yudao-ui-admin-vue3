@@ -11,7 +11,6 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-/** 发送请求加上模板内容、参数名和各参数值，用于渲染动态参数输入项 */
 const formData = ref<
   SmsTemplateSendReqVO & {
     content: string
@@ -24,7 +23,7 @@ const formData = ref<
   mobile: '',
   templateCode: '',
   templateParams: {}
-})
+}) // 发送请求加上模板内容、参数名和各参数值，用于渲染动态参数输入项
 const formRules = reactive({
   mobile: [{ required: true, message: '手机不能为空', trigger: 'blur' }],
   templateCode: [{ required: true, message: '模版编码不能为空', trigger: 'blur' }],

@@ -170,11 +170,11 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
 const formType = ref<string>('create') // 表单类型：create / update / confirm / finish / detail
-const isEditable = computed(() => ['create', 'update'].includes(formType.value)) // 是否为编辑模式
+const isEditable = computed(() => ['create', 'update'].includes(formType.value))
 const isConfirm = computed(() => formType.value === 'confirm') // 是否为完成维修模式
 const isFinish = computed(() => formType.value === 'finish') // 是否为验收模式
 const isDetail = computed(() => formType.value === 'detail') // 是否为详情模式（仅 detail 全局只读）
-const isHeaderReadonly = computed(() => ['confirm', 'finish', 'detail'].includes(formType.value)) // 是否只读
+const isHeaderReadonly = computed(() => ['confirm', 'finish', 'detail'].includes(formType.value))
 const showFinishFields = computed(() => {
   const status = formData.value.status
   if (status == null) {

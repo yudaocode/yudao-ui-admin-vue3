@@ -49,7 +49,6 @@ const props = defineProps<{ queryParams: any }>() // 搜索参数
 const loading = ref(false) // 加载中
 const list = ref<StatisticsPerformanceApi.CrmStatisticsPerformanceSummaryRespVO[]>([]) // 列表的数据
 
-/** 柱状图配置：纵向 */
 const echartsOption = reactive<EChartsOption>({
   grid: {
     left: 20,
@@ -101,7 +100,7 @@ const echartsOption = reactive<EChartsOption>({
       data: []
     }
   ]
-}) as EChartsOption
+}) as EChartsOption // 柱状图配置：纵向
 
 /** 获取合同汇总表 */
 const loadData = async () => {

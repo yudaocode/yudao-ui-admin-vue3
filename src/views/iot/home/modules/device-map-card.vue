@@ -40,13 +40,10 @@ let mapInstance: any = null
 const loading = ref(true)
 const deviceList = ref<IotDeviceRespVO[]>([])
 
-/** 是否有数据 */
 const hasData = computed(() => deviceList.value.length > 0)
 
-/** 状态图例列表（从字典获取） */
-const stateOptions = computed(() => getIntDictOptions(DICT_TYPE.IOT_DEVICE_STATE))
+const stateOptions = computed(() => getIntDictOptions(DICT_TYPE.IOT_DEVICE_STATE)) // 状态图例列表（从字典获取）
 
-/** 设备状态颜色映射 */
 const stateColorMap: Record<number, string> = {
   [DeviceStateEnum.INACTIVE]: '#EAB308', // 待激活 - 黄色
   [DeviceStateEnum.ONLINE]: '#22C55E', // 在线 - 绿色

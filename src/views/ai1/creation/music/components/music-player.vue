@@ -86,12 +86,12 @@ const emit = defineEmits<{
   change: [state: { id?: number; playing: boolean }] // 当前歌曲、播放状态变化
 }>()
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 const audioRef = ref<HTMLAudioElement>()
 const playlist = ref<AiMusicRespVO[]>([]) // 播放列表：当前列表中可播放的作品
 const current = ref<AiMusicRespVO>() // 当前歌曲
-const playing = ref(false) // 是否播放中
+const playing = ref(false)
 const currentTime = ref(0) // 当前进度（秒）
 const duration = ref(0) // 总时长（秒）
 const sliderValue = ref(0) // 进度条的值；拖动时不跟随播放进度

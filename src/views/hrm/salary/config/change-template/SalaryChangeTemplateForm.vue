@@ -33,18 +33,18 @@ import { SalaryChangeOptionSelect } from '../option/components'
 
 defineOptions({ name: 'HrmSalaryChangeTemplateForm' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
+const message = useMessage()
+const { t } = useI18n()
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<SalaryChangeTemplateApi.HrmSalaryChangeTemplateVO>(createDefaultFormData()) // 表单数据
+const formData = ref<SalaryChangeTemplateApi.HrmSalaryChangeTemplateVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '模板名称不能为空', trigger: 'blur' }]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单 Ref
-const optionSelectRef = ref<InstanceType<typeof SalaryChangeOptionSelect>>() // 调薪项选择器 Ref
+})
+const formRef = ref<FormInstance>()
+const optionSelectRef = ref<InstanceType<typeof SalaryChangeOptionSelect>>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -67,7 +67,7 @@ async function open(type: string, id?: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

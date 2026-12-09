@@ -246,7 +246,7 @@ let excelVersion: number | null = null
 let reportId: number | null = null
 
 const dataSetOptions = ref<AjDataSetRespVO[]>([]) // 可选的数据集（仅开启的）
-const dataSetVisible = ref(false) // 数据集选择弹窗
+const dataSetVisible = ref(false)
 const dataSetSelection = ref<AjDataSetRespVO[]>([])
 /** 已加入的数据集；unavailable 表示已登记但不在可选列表（已停用或不可选），只保留绑定 */
 type BoundDataSet = AjDataSetCodeRespVO & { unavailable?: boolean }

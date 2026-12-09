@@ -23,15 +23,12 @@ const router = useRouter()
 const dialogVisible = ref(false) // 弹窗是否可见
 const reason = ref<GuideReason>('empty') // 引导原因
 
-/** 当前用户是否可以自行处理账套问题 */
 const canHandle = computed(() =>
   reason.value === 'empty'
     ? checkPermi(['fms:config:account-set:create'])
     : checkPermi(['fms:config:account-set:initialize'])
-)
-/** 引导标题 */
-const title = computed(() => (reason.value === 'empty' ? '当前账号暂无账套' : '当前账套尚未初始化'))
-/** 引导说明 */
+) // 当前用户是否可以自行处理账套问题
+const title = computed(() => (reason.value === 'empty' ? '当前账号暂无账套' : '当前账套尚未初始化')) // 引导标题
 const description = computed(() => {
   if (reason.value === 'empty') {
     return canHandle.value

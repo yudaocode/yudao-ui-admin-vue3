@@ -394,14 +394,13 @@ const busy = computed(() => exporting.value || loading.value)
 
 const end = computed(() => totalFrames(doc.value) - 1)
 const object = computed(() => doc.value.objects.find((item) => item.id === selected.value))
-/** 场景栏底部：已锁定、已隐藏的对象数 */
 const sceneSummary = computed(() => {
   const locked = doc.value.objects.filter((item) => item.locked).length
   const hidden = doc.value.objects.filter((item) => !item.visible).length
   return [locked ? `${locked} 个已锁定` : '', hidden ? `${hidden} 个已隐藏` : '']
     .filter(Boolean)
     .join(' · ')
-})
+}) // 场景栏底部：已锁定、已隐藏的对象数
 
 // ========== 打开、保存 ==========
 
@@ -573,8 +572,7 @@ const handleClose = async (done: () => void) => {
   }
 }
 
-/** 是否有未保存的修改：只算打开中的工程（关闭时已确认放弃的不算） */
-const unsaved = computed(() => dialogVisible.value && dirty.value)
+const unsaved = computed(() => dialogVisible.value && dirty.value) // 是否有未保存的修改：只算打开中的工程（关闭时已确认放弃的不算）
 defineExpose({ open, confirmLeave, dirty: unsaved })
 
 // ========== 编辑：每次修改先校验，再记入撤销 ==========

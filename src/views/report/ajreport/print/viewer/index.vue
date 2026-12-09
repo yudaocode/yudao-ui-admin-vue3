@@ -213,8 +213,7 @@ const props = defineProps({
   }
 })
 
-/** 数据来源 */
-const SOURCE = { DATA_SET: 'dataSet', SAMPLE: 'sample' } as const
+const SOURCE = { DATA_SET: 'dataSet', SAMPLE: 'sample' } as const // 数据来源
 
 const route = useRoute()
 const message = useMessage()
@@ -244,10 +243,9 @@ const title = computed(() => {
   return template.value ? `${template.value.name}（${template.value.code}）` : '打印模板预览'
 })
 const rowSummary = computed(() => summarizePrintSample(data.value))
-/** 按数据集取数时需等数据集加载完且可用；样例 JSON 不受影响 */
 const dataSetReady = computed(
   () => source.value !== SOURCE.DATA_SET || (!dataSetLoading.value && !!dataSet.value)
-)
+) // 按数据集取数时需等数据集加载完且可用；样例 JSON 不受影响
 
 /** 样例、查询条件变化或解析失败时清掉旧预览，避免打印、下载的不是当前数据 */
 const clearPreview = () => {

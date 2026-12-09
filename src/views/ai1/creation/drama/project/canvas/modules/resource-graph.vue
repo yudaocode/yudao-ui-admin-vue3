@@ -67,14 +67,13 @@ const emit = defineEmits(['refresh'])
 const message = useMessage() // 消息弹窗
 const { fitView } = useVueFlow(`drama-resource-${props.detail.project.id}`)
 
-/** 资源列的横坐标：资源在左，镜头在右 */
 const COLUMNS: Record<DramaResourceKind, number> = {
   character: 0,
   voice: 0,
   location: 300,
   prop: 300,
   shot: 700
-}
+} // 资源列的横坐标：资源在左，镜头在右
 
 const graph = computed(() => buildDramaResourceGraph(props.detail))
 

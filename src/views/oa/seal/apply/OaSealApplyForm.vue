@@ -168,14 +168,14 @@ import { OaSealApplyType, OaSealUseMode } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaSealApplyForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<SealApplyApi.SealApplyVO>({ fileUrls: [] }) // 表单数据
+const formData = ref<SealApplyApi.SealApplyVO>({ fileUrls: [] })
 const formRules = reactive<FormRules>({
   sealId: [{ required: true, message: '印章不能为空', trigger: 'change' }],
   reason: [{ required: true, message: '用印事由不能为空', trigger: 'blur' }],
@@ -185,7 +185,7 @@ const formRules = reactive<FormRules>({
   expectedUseTime: [{ required: true, message: '预计用印时间不能为空', trigger: 'change' }],
   urgent: [{ required: true, message: '是否紧急不能为空', trigger: 'change' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -205,8 +205,8 @@ async function open(type: string, id?: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
+const emit = defineEmits(['success'])
 /** 保存草稿，提交审批由列表单独操作 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 async function submitForm() {
   // 1.1 校验表单
   const valid = await formRef.value.validate().catch(() => false)

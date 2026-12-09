@@ -46,12 +46,11 @@ const formRules = reactive<FormRules<BpmProcessListenerSaveReqVO>>({
 })
 const formRef = ref<FormInstance>()
 
-/** 当前类型可选的监听事件 */
 const eventOptions = computed(() =>
   formData.value.type === 'execution'
     ? BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS
     : BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS
-)
+) // 当前类型可选的监听事件
 
 /** 打开表单 */
 async function open(id?: number) {

@@ -12,8 +12,7 @@ export const CouponDiscount = defineComponent({
   },
   setup(props) {
     const coupon = props.coupon as CouponTemplateRespVO
-    // 折扣
-    let value = coupon.discountPercent! / 10 + ''
+    let value = coupon.discountPercent! / 10 + '' // 折扣
     let suffix = ' 折'
     // 满减
     if (coupon.discountType === PromotionDiscountTypeEnum.PRICE.type) {
@@ -37,9 +36,7 @@ export const CouponDiscountDesc = defineComponent({
   },
   setup(props) {
     const coupon = props.coupon as CouponTemplateRespVO
-    // 使用条件
     const useCondition = coupon.usePrice > 0 ? `满${floatToFixed2(coupon.usePrice)}元，` : ''
-    // 优惠描述
     const discountDesc =
       coupon.discountType === PromotionDiscountTypeEnum.PRICE.type
         ? `减${floatToFixed2(coupon.discountPrice)}元`

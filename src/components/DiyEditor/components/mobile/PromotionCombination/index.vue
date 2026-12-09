@@ -127,9 +127,7 @@ import { fenToYuan } from '@/utils'
 
 /** 拼团卡片 */
 defineOptions({ name: 'PromotionCombination' })
-// 定义属性
 const props = defineProps<{ property: PromotionCombinationProperty }>()
-// 商品列表
 const spuList = ref<ProductSpuRespVO[]>([])
 const spuIdList = ref<number[]>([])
 const combinationActivityList = ref<CombinationActivityRespVO[]>([])
@@ -190,7 +188,6 @@ const calculateSpace = (index: number) => {
   return { marginLeft, marginTop }
 }
 
-// 容器
 const containerRef = ref()
 // 计算商品的宽度
 const calculateWidth = () => {

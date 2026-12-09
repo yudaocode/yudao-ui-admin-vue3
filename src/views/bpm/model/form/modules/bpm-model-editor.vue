@@ -26,8 +26,8 @@ const formType = ref(BpmModelFormType.NORMAL) // 表单类型，暂仅限流程�
 provide('formFields', formFields)
 provide('formType', formType)
 const xmlString = inject('processData') as Ref // 注入的流程数据
-const modelData = inject('modelData') as Ref // 注入的模型数据
-const modeler = shallowRef() // BPMN Modeler
+const modelData = inject('modelData') as Ref
+const modeler = shallowRef()
 const controlForm = ref({
   simulation: true,
   labelEditing: false,
@@ -36,7 +36,7 @@ const controlForm = ref({
   headerButtonSize: 'mini',
   additionalModel: [CustomContentPadProvider, CustomPaletteProvider]
 })
-const model = ref<BpmModelRespVO>() // 流程模型的信息
+const model = ref<BpmModelRespVO>()
 
 /** 初始化 modeler */
 async function initModeler(item: any) {

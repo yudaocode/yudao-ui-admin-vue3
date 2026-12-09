@@ -104,7 +104,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: PerformanceScopeVO[]]
-}>() // 定义 modelValue 更新事件
+}>()
 
 const hasEmployeeDeptScope = computed(() =>
   props.modelValue.some((scope) => scope.type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT)

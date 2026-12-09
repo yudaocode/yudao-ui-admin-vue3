@@ -196,10 +196,9 @@ const localValue = useVModel(props, 'modelValue', emit, {
   defaultValue: ''
 })
 
-const paramsJson = ref('') // JSON参数字符串
-const jsonError = ref('') // JSON验证错误信息
+const paramsJson = ref('')
+const jsonError = ref('')
 
-// 计算属性：参数列表
 const paramsList = computed(() => {
   switch (props.type) {
     case JsonParamsInputTypeEnum.SERVICE:
@@ -215,7 +214,6 @@ const paramsList = computed(() => {
   }
 })
 
-// 计算属性：标题
 const title = computed(() => {
   switch (props.type) {
     case JsonParamsInputTypeEnum.SERVICE:
@@ -231,7 +229,6 @@ const title = computed(() => {
   }
 })
 
-// 计算属性：标题图标
 const titleIcon = computed(() => {
   switch (props.type) {
     case JsonParamsInputTypeEnum.SERVICE:
@@ -247,7 +244,6 @@ const titleIcon = computed(() => {
   }
 })
 
-// 计算属性：参数图标
 const paramsIcon = computed(() => {
   switch (props.type) {
     case JsonParamsInputTypeEnum.SERVICE:
@@ -263,7 +259,6 @@ const paramsIcon = computed(() => {
   }
 })
 
-// 计算属性：参数标签
 const paramsLabel = computed(() => {
   switch (props.type) {
     case JsonParamsInputTypeEnum.SERVICE:
@@ -279,7 +274,6 @@ const paramsLabel = computed(() => {
   }
 })
 
-// 计算属性：空状态消息
 const emptyMessage = computed(() => {
   switch (props.type) {
     case JsonParamsInputTypeEnum.SERVICE:

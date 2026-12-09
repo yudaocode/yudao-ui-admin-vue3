@@ -58,21 +58,21 @@ import DeptEmployeeList from './DeptEmployeeList.vue'
 
 defineOptions({ name: 'HrmDeptDetail' })
 
-const route = useRoute() // 路由
-const message = useMessage() // 消息弹窗
-const { currentRoute, push } = useRouter() // 路由操作
-const { delView } = useTagsViewStore() // 视图操作
-const deptId = parseId(route.params.id) as number // 部门编号
-const loading = ref(true) // 详情加载中
-const dept = ref<DeptApi.DeptRespVO>({} as DeptApi.DeptRespVO) // 部门详情
-const parentDeptName = ref<string>() // 上级部门名称
-const leaderUserName = ref<string>() // 部门负责人名称
+const route = useRoute()
+const message = useMessage()
+const { currentRoute, push } = useRouter()
+const { delView } = useTagsViewStore()
+const deptId = parseId(route.params.id) as number
+const loading = ref(true)
+const dept = ref<DeptApi.DeptRespVO>({} as DeptApi.DeptRespVO)
+const parentDeptName = ref<string>()
+const leaderUserName = ref<string>()
 const statistics = ref({
   activeCount: 0,
   fullTimeCount: 0,
   nonFullTimeCount: 0
 }) // 部门直属员工统计
-const activeTab = ref('details') // 当前页签
+const activeTab = ref('details')
 
 /** 关闭详情 */
 function close() {

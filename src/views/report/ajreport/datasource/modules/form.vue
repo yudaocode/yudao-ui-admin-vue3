@@ -211,11 +211,10 @@ type TypeField = AjDataSourceTypeRespVO['fields'][number] // 连接表单的字�
 
 defineOptions({ name: 'ReportAjDataSourceForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-/** HTTP 数据源的类型值 */
-const AJ_HTTP_TYPE = 'http'
+const AJ_HTTP_TYPE = 'http' // HTTP 数据源的类型值
 const AUTH_HEADER_PLACEHOLDER = 'JSON 对象，例如说 {"Content-Type":"application/json"}'
 
 /** 第三方鉴权：只有 HTTP 数据源；开启时提交为 config.auth，关闭时不提交 */
@@ -243,10 +242,10 @@ interface FormData {
   auth: AuthFormData
 }
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const testLoading = ref(false) // 测试连接的加载中
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const testLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const testPassed = ref(false) // 当前连接配置是否已测试通过（同源：测试成功后方可保存）
 const createFormData = (): FormData => ({
@@ -274,7 +273,7 @@ const formRules = reactive({
   ],
   description: [{ max: 255, message: '不超过255个字符', trigger: 'blur' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 const typeList = ref<AjDataSourceTypeRespVO[]>([]) // 各数据源类型的连接项定义：只按 type 查 fields，不作为类型下拉的来源
 
 /** 类型下拉：宿主字典 report_aj_data_source_type 的启用项，与列表的搜索、展示一致 */
@@ -285,10 +284,8 @@ const getTypeFields = (type: string) => {
   return typeList.value.find((item) => item.type === type)?.fields || []
 }
 
-/** 当前类型的连接项定义 */
-const currentFields = computed(() => getTypeFields(formData.value.type))
+const currentFields = computed(() => getTypeFields(formData.value.type)) // 当前类型的连接项定义
 
-/** 当前类型是否有口令框 */
 const hasPasswordField = computed(() =>
   currentFields.value.some((field) => field.inputType === 'password')
 )

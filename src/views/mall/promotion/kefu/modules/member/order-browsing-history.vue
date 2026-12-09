@@ -10,8 +10,8 @@ import { concat } from 'lodash-es'
 
 defineOptions({ name: 'OrderBrowsingHistory' })
 
-const list = ref<any>([]) // 列表
-const total = ref(0) // 总数
+const list = ref<any>([])
+const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -20,7 +20,7 @@ const queryParams = reactive({
 const skipGetMessageList = computed(() => {
   // 已加载到最后一页的话则不触发新的消息获取
   return total.value > 0 && Math.ceil(total.value / queryParams.pageSize) === queryParams.pageNo
-}) // 跳过消息获取
+})
 
 /** 获得浏览记录 */
 const getHistoryList = async (val: KeFuConversationRespVO) => {

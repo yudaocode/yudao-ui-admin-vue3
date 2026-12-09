@@ -100,12 +100,12 @@ const emit = defineEmits<{
   again: [item: AiSpeechRespVO]
 }>()
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
+const message = useMessage()
+const { t } = useI18n()
 
-const visible = ref(false) // 是否展示
-const loading = ref(false) // 加载中
-const detail = ref<AiSpeechRespVO>() // 详情
+const visible = ref(false)
+const loading = ref(false)
+const detail = ref<AiSpeechRespVO>()
 
 const statusTagType = computed(() => {
   switch (detail.value?.status) {

@@ -193,18 +193,18 @@ interface PerformanceScoreRow {
   comment?: string
 }
 
-const route = useRoute() // 当前路由
-const { currentRoute, push } = useRouter() // 路由操作
-const { delView } = useTagsViewStore() // 页签操作
-const assessmentId = parseId(route.params.id) // 考核编号
-const employeeId = parseId(route.query.employeeId) // 员工编号
-const planId = parseId(route.query.planId) // 绩效计划编号
-const archived = route.query.archived === 'true' // 是否已归档
-const loading = ref(false) // 加载中
-const recordLoading = ref(false) // 流程记录加载中
-const detail = ref<PerformanceAssessmentApi.PerformanceAssessmentVO>({}) // 详情数据
-const processRecordList = ref<PerformanceAssessmentApi.PerformanceProcessRecordVO[]>([]) // 流程记录列表
-const activeTab = ref('score') // 当前页签
+const route = useRoute()
+const { currentRoute, push } = useRouter()
+const { delView } = useTagsViewStore()
+const assessmentId = parseId(route.params.id)
+const employeeId = parseId(route.query.employeeId)
+const planId = parseId(route.query.planId)
+const archived = route.query.archived === 'true'
+const loading = ref(false)
+const recordLoading = ref(false)
+const detail = ref<PerformanceAssessmentApi.PerformanceAssessmentVO>({})
+const processRecordList = ref<PerformanceAssessmentApi.PerformanceProcessRecordVO[]>([])
+const activeTab = ref('score')
 const stageList = computed(() =>
   [...(detail.value.stages || [])].sort((first, second) => (first.sort || 0) - (second.sort || 0))
 )

@@ -74,13 +74,11 @@ import { getUrlValue } from '@/utils'
 
 // APP 链接选择弹框
 defineOptions({ name: 'AppLinkSelectDialog' })
-// 选中的分组，默认选中第一个
-const activeGroup = ref(APP_LINK_GROUP_LIST[0].name)
-// 选中的 APP 链接
+const activeGroup = ref(APP_LINK_GROUP_LIST[0].name) // 选中的分组，默认选中第一个
 const activeAppLink = ref({} as AppLink)
 
-/** 打开弹窗 */
 const dialogVisible = ref(false)
+/** 打开弹窗 */
 const open = (link: string) => {
   // 进入页面时先重置 activeAppLink
   activeAppLink.value = { name: '', path: '' }
@@ -124,18 +122,17 @@ const handleAppLinkSelected = (appLink: AppLink) => {
   }
 }
 
-// 处理绑定值更新
 const emit = defineEmits<{
   change: [link: string]
   appLinkChange: [appLink: AppLink]
 }>()
+// 处理绑定值更新
 const handleSubmit = () => {
   dialogVisible.value = false
   emit('change', activeAppLink.value.path)
   emit('appLinkChange', activeAppLink.value)
 }
 
-// 分组标题引用列表
 const groupTitleRefs = ref<HTMLInputElement[]>([])
 /**
  * 处理右侧链接列表滚动
@@ -156,8 +153,7 @@ const handleScroll = ({ scrollTop }: { scrollTop: number }) => {
   }
 }
 
-// 右侧滚动条
-const linkScrollbar = ref<ScrollbarInstance>()
+const linkScrollbar = ref<ScrollbarInstance>() // 右侧滚动条
 // 处理分组选中
 const handleGroupSelected = (group: string) => {
   activeGroup.value = group
@@ -168,9 +164,7 @@ const handleGroupSelected = (group: string) => {
   }
 }
 
-// 分组滚动条
 const groupScrollbar = ref<ScrollbarInstance>()
-// 分组引用列表
 const groupBtnRefs = ref<ButtonInstance[]>([])
 // 自动滚动分组按钮，确保分组按钮保持在可视区域内
 const scrollToGroupBtn = (group: string) => {
@@ -187,7 +181,6 @@ const isSameLink = (link1: string, link2: string) => {
   return split(link1, '?', 1)[0] === split(link2, '?', 1)[0]
 }
 
-// 详情选择对话框
 const detailSelectDialog = ref<{
   visible: boolean
   id?: number

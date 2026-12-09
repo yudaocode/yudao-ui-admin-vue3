@@ -139,14 +139,14 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaReimbursementForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<ReimbursementApi.ReimbursementVO>({ items: [], fileUrls: [] }) // 表单数据
+const formData = ref<ReimbursementApi.ReimbursementVO>({ items: [], fileUrls: [] })
 const formRules = reactive<FormRules>({
   customerName: [{ required: true, message: '相关客户不能为空', trigger: 'blur' }],
   title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
@@ -155,7 +155,7 @@ const formRules = reactive<FormRules>({
   paymentMethod: [{ required: true, message: '报销方式不能为空', trigger: 'change' }],
   reason: [{ required: true, message: '申请原因不能为空', trigger: 'blur' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 
 const totalPrice = computed(
   () =>
@@ -163,10 +163,10 @@ const totalPrice = computed(
       (total, item) => total + Math.round((item.price || 0) * 100),
       0
     ) / 100
-) // 报销总金额
+)
 const invoiceCount = computed(() =>
   (formData.value.items || []).reduce((total, item) => total + (item.invoiceCount || 0), 0)
-) // 票据总数
+)
 
 /** 新增费用明细 */
 function addItem() {
@@ -196,7 +196,7 @@ async function open(type: string, id?: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

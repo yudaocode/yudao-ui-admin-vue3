@@ -99,13 +99,13 @@ defineOptions({ name: 'FmsDetailLedger' })
 const router = useRouter()
 const route = useRoute()
 const fmsStore = useFmsStore()
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(false) // 列表的加载中
-const list = ref<FmsLedgerDetailRespVO[]>([]) // 明细账列表
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(false)
+const list = ref<FmsLedgerDetailRespVO[]>([])
 const subjects = ref<FmsSubjectRespVO[]>([]) // 会计科目树
-const subjectKeyword = ref('') // 科目搜索关键字
-const subjectTreeRef = ref<InstanceType<typeof ElTree>>() // 科目树 Ref
-const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
+const subjectKeyword = ref('')
+const subjectTreeRef = ref<InstanceType<typeof ElTree>>()
+const currentMonth = formatDate(new Date(), 'YYYY-MM')
 const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,

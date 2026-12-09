@@ -29,7 +29,7 @@ const emit = defineEmits<{
 }>()
 
 const merchantList = ref<WmsMerchantRespVO[]>([])
-const filteredList = ref<WmsMerchantRespVO[]>([]) // 过滤后的往来企业列表
+const filteredList = ref<WmsMerchantRespVO[]>([])
 
 const selectValue = computed({
   get: () => props.modelValue,

@@ -10,7 +10,7 @@ defineOptions({ name: 'SystemSmsLogDetail' })
 
 const dialogVisible = ref(false)
 const detailData = ref<SmsLogRespVO>({} as SmsLogRespVO) // 直接使用列表行数据
-const channelList = ref<SmsChannelSimpleRespVO[]>([]) // 短信渠道选项
+const channelList = ref<SmsChannelSimpleRespVO[]>([])
 
 /** 打开弹窗 */
 async function open(row: SmsLogRespVO) {

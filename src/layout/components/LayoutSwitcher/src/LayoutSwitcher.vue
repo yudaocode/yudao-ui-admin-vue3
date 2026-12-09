@@ -28,7 +28,6 @@ const prefixCls = getPrefixCls('layout-switcher')
 
 const appStore = useAppStore()
 
-// 与设置抽屉 LayoutRadioPicker 的文案一致
 const layoutLabels: Record<VbenLayoutType, string> = {
   'sidebar-nav': 'setting.vertical',
   'sidebar-mixed-nav': 'setting.twoColumn',
@@ -36,7 +35,7 @@ const layoutLabels: Record<VbenLayoutType, string> = {
   'header-sidebar-nav': 'setting.headerSidebarNav',
   'mixed-nav': 'setting.mixedMenu',
   'header-mixed-nav': 'setting.headerTwoColumn'
-}
+} // 与设置抽屉 LayoutRadioPicker 的文案一致
 
 const currentLabel = computed(() => t(layoutLabels[normalizeLayout(appStore.getLayout)]))
 

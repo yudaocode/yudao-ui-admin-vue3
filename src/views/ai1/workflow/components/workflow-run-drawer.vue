@@ -108,18 +108,18 @@ const emit = defineEmits<{
   change: [run: AiWorkflowRunRespVO | undefined, statusMap: Record<string, number>] // 每次轮询结果，用于画布节点着色；切换运行时为空
 }>()
 
-const message = useMessage() // 消息弹窗
-const visible = ref(false) // 抽屉是否展示
+const message = useMessage()
+const visible = ref(false)
 const mode = ref<'debug' | 'run'>('debug') // 运行方式，见 WorkflowRunDrawerOptions.mode
 const graph = ref<any>() // 用于读取开始节点参数；debug 时也是提交运行的图
 const workflowId = ref<number>() // 工作流编号；与 mode 一起判断再次打开是否为同一目标
 const workflowName = ref<string>() // 工作流名称，run 时展示在标题中
-const parameters = ref<RunParameter[]>([]) // 运行参数定义
+const parameters = ref<RunParameter[]>([])
 const formData = ref<Record<string, string>>({}) // 参数名 → 填写的值
-const formRef = ref<FormInstance>() // 参数表单
+const formRef = ref<FormInstance>()
 const detailRef = ref<InstanceType<typeof WorkflowRunDetail>>() // 运行详情，抽屉的停止按钮经由它停止运行
 const runId = ref<number>() // 最近一次运行的编号；为空时不展示运行详情
-const starting = ref(false) // 正在提交运行
+const starting = ref(false)
 const running = ref(false) // 最近一次运行是否未结束（运行中或等待确认）；未结束时禁用参数表单、不能再次运行
 const waiting = ref(false) // 最近一次运行是否在等待确认
 let openCycle = {} // 当前打开周期：每次打开换新；提交运行的结果只在同一周期内回填，关闭后再打开时作废在途的结果

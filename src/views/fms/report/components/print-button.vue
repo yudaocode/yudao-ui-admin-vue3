@@ -25,7 +25,7 @@ const props = defineProps<{
 
 const message = useMessage()
 const fmsStore = useFmsStore()
-const printPreviewRef = ref<InstanceType<typeof FmsPrintPreview>>() // 打印预览弹窗
+const printPreviewRef = ref<InstanceType<typeof FmsPrintPreview>>()
 
 /** 打印：构造目标表格的打印 HTML 并打开预览 */
 function handlePrint() {

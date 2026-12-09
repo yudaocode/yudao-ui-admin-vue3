@@ -63,10 +63,10 @@ defineOptions({ name: 'FmsGeneralLedger' })
 
 const router = useRouter()
 const fmsStore = useFmsStore()
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(false) // 列表的加载中
-const list = ref<FmsLedgerGeneralRespVO[]>([]) // 总账列表
-const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(false)
+const list = ref<FmsLedgerGeneralRespVO[]>([])
+const currentMonth = formatDate(new Date(), 'YYYY-MM')
 const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,

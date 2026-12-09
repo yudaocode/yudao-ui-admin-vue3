@@ -142,11 +142,9 @@ function togglePinnedExpanded() {
   )
 }
 
-/** 置顶会话：单独切片，给折叠头计数 + 折叠区渲染用 */
-const pinnedConversations = computed(() => filteredConversations.value.filter((c) => c.top))
+const pinnedConversations = computed(() => filteredConversations.value.filter((c) => c.top)) // 置顶会话：单独切片，给折叠头计数 + 折叠区渲染用
 
-/** 非置顶会话：折叠态下始终铺开在折叠头之下 */
-const normalConversations = computed(() => filteredConversations.value.filter((c) => !c.top))
+const normalConversations = computed(() => filteredConversations.value.filter((c) => !c.top)) // 非置顶会话：折叠态下始终铺开在折叠头之下
 
 /**
  * 置顶分两堆：visible（折叠头之上 = 未读 + 当前激活）/ foldable（折叠头之下）；一次 partition 完成
@@ -225,8 +223,7 @@ function handleGroupCreated(groupId: number) {
 // 工具栏「消息」Tab 二次点击 → uiStore.nextUnreadJumpNonce 递增 → 本页 watch 滚动到下一条未读
 // 含免打扰会话（小红点也算未读）；通过维护 lastJumpedConversationKey 让连续点击顺序穿过整个未读列表
 
-/** 上次命中的未读会话 key；为空时从未读列表头开始 */
-let lastJumpedConversationKey: string | null = null
+let lastJumpedConversationKey: string | null = null // 上次命中的未读会话 key；为空时从未读列表头开始
 
 /** 滚动到下一个未读会话（含免打扰）；目标被搜索框过滤或藏在置顶折叠区时先解除拦截再滚 */
 async function jumpToNextUnread() {

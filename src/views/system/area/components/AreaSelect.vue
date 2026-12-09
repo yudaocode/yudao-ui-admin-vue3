@@ -34,7 +34,6 @@ const emit = defineEmits<{
 const areaTree = ref<Tree[]>([])
 const loading = ref(false)
 
-/** 级联选择器配置 */
 const cascaderProps = computed(() => ({
   ...defaultProps,
   checkStrictly: props.checkStrictly,

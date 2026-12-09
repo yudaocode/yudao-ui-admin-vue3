@@ -10,7 +10,6 @@ import AreaForm from './modules/form.vue'
 
 defineOptions({ name: 'SystemArea' })
 
-// 表格的 column 字段
 const columns: Column[] = [
   {
     dataKey: 'id', // 需要渲染当前列的数据字段

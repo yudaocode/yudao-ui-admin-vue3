@@ -134,8 +134,7 @@ import { DOCX_MIME_TYPE, loadUniverDocsRuntime, parseDocSnapshot } from '../comp
 
 defineOptions({ name: 'AjWordViewer' })
 
-/** 导出的处理方式 */
-const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const
+const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const // 导出的处理方式
 
 const props = defineProps({
   // 内嵌查看时填满父容器，独立查看时使用整屏高度
@@ -197,8 +196,7 @@ let setParamText = ''
 // 打印用的隐藏 iframe 及其 PDF 地址：下次打印或离开页面时移除、释放
 let printFrame: HTMLIFrameElement | null = null
 let printUrl = ''
-// 页面已离开：打印请求返回后不再创建 iframe 与 PDF 地址
-let unmounted = false
+let unmounted = false // 页面已离开：打印请求返回后不再创建 iframe 与 PDF 地址
 
 const currentReportCode = computed(
   () => props.reportCode || (route.query.reportCode as string | undefined) || ''
@@ -207,10 +205,8 @@ const canExport = computed(() => !!props.shareToken || !!currentReportCode.value
 const hasViewPermission = computed(
   () => !!props.shareToken || checkPermi([AJ_PERMISSION.DOCUMENT.query, AJ_PERMISSION.DOCUMENT.design])
 )
-// 浏览器处理：后台与匿名分享相同，以资源包声明的能力为准
-const browserExportEnabled = computed(() => docxExportCapable.value)
-// 导出、打印：查询中、或屏幕上没有成功的预览时不可用
-const outputReady = computed(() => !loading.value && !!rendered.value)
+const browserExportEnabled = computed(() => docxExportCapable.value) // 浏览器处理：后台与匿名分享相同，以资源包声明的能力为准
+const outputReady = computed(() => !loading.value && !!rendered.value) // 导出、打印：查询中、或屏幕上没有成功的预览时不可用
 
 /** 匿名请求：提示「链接已失效」时先换一次新令牌再重试一次；换不到则由分享页切到失效状态 */
 const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promise<T> => {

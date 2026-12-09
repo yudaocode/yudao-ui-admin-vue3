@@ -99,21 +99,20 @@ import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaAttendanceWeekReport' })
 
-const loading = ref(true) // 列表的加载中
-const list = ref<AttendanceApi.OaAttendanceWeekReportVO[]>([]) // 周报列表
+const loading = ref(true)
+const list = ref<AttendanceApi.OaAttendanceWeekReportVO[]>([])
 const queryParams = reactive({
   startDate: getWeekStartDate(dayjs()),
   userId: undefined as number | undefined
 })
-const queryFormRef = ref() // 搜索的表单
-const formRef = ref() // 考勤修改表单
+const queryFormRef = ref()
+const formRef = ref()
 
 /** 修改考勤记录 */
 function openForm(id: number) {
   formRef.value.open(id)
 }
 
-/** 当前周的日期列 */
 const weekDays = computed(() => {
   const weekDayLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
   const weekStartDate = dayjs(getWeekStartDate(dayjs(queryParams.startDate)))

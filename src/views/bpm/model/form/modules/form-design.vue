@@ -17,7 +17,6 @@ const modelData = defineModel<any>()
 useFormCreate() // 按需安装 form-create，需在渲染表单之前
 
 const formRef = ref()
-/** 表单预览数据 */
 const formPreview = ref({
   formData: {},
   rule: [] as Rule[],

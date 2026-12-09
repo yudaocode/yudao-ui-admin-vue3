@@ -83,7 +83,6 @@ const mode = ref<'edit' | 'preview'>('edit')
 const inputRef = ref<InputInstance>()
 const content = computed(() => props.modelValue || '')
 
-// 工具栏快捷语法配置
 const toolbarActions: ToolbarAction[] = [
   { name: '标题', icon: 'lucide:heading-2', prefix: '## ', suffix: '', placeholder: '标题' },
   { name: '粗体', icon: 'lucide:bold', prefix: '**', suffix: '**', placeholder: '粗体文本' },

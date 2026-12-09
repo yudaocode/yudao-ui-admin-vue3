@@ -589,23 +589,23 @@ interface VoucherFormData {
   attachmentCount: number // 附单据张数
 }
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const route = useRoute()
 const router = useRouter()
 const fmsStore = useFmsStore()
 const subjectTypeOptions = getIntDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE)
 const userStore = useUserStore()
 
-const loading = ref(false) // 页面的加载中
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const voucherWords = ref<FmsVoucherWordRespVO[]>([]) // 凭证字列表
+const loading = ref(false)
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const voucherWords = ref<FmsVoucherWordRespVO[]>([])
 const subjects = ref<FmsSubjectRespVO[]>([]) // 会计科目树
-const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别列表
+const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([])
 const currentMonth = ref('') // 当前会计期间
-const auxiliaryOptions = reactive<Record<number, FmsAuxiliaryItemRespVO[]>>({}) // 辅助核算项目选项
-const subjectBalances = ref<FmsVoucherSubjectBalanceRespVO[]>([]) // 科目余额列表
+const auxiliaryOptions = reactive<Record<number, FmsAuxiliaryItemRespVO[]>>({})
+const subjectBalances = ref<FmsVoucherSubjectBalanceRespVO[]>([])
 const auxiliaryBalances = reactive(new Map<symbol, FmsVoucherSubjectBalanceRespVO>()) // 分录辅助核算余额 Map
-const detail = ref<FmsVoucherRespVO>() // 凭证详情
+const detail = ref<FmsVoucherRespVO>()
 const formData = reactive<VoucherFormData>({
   id: undefined,
   voucherWordId: undefined,
@@ -614,14 +614,14 @@ const formData = reactive<VoucherFormData>({
   attachmentCount: 0
 }) // 凭证表单数据
 const entries = ref<VoucherEntryForm[]>([]) // 凭证分录列表
-const templateSaveFormRef = ref<InstanceType<typeof FmsVoucherTemplateSaveForm>>() // 凭证模板保存表单 Ref
-const templateSelectRef = ref<InstanceType<typeof FmsVoucherTemplateSelect>>() // 凭证模板选择器 Ref
-const digestLibraryRef = ref<InstanceType<typeof FmsDigestLibrary>>() // 常用摘要库 Ref
+const templateSaveFormRef = ref<InstanceType<typeof FmsVoucherTemplateSaveForm>>()
+const templateSelectRef = ref<InstanceType<typeof FmsVoucherTemplateSelect>>()
+const digestLibraryRef = ref<InstanceType<typeof FmsDigestLibrary>>()
 const digestEntryIndex = ref<number>() // 当前摘要分录索引
-const entryTableWrapRef = ref<HTMLElement>() // 凭证分录表格 Ref
-const printFormRef = ref<InstanceType<typeof FmsVoucherPrintForm>>() // 凭证打印表单 Ref
-const subjectFormRef = ref<InstanceType<typeof FmsSubjectForm>>() // 科目表单 Ref
-const auxiliaryItemFormRef = ref<InstanceType<typeof FmsAuxiliaryItemForm>>() // 辅助核算项目表单 Ref
+const entryTableWrapRef = ref<HTMLElement>()
+const printFormRef = ref<InstanceType<typeof FmsVoucherPrintForm>>()
+const subjectFormRef = ref<InstanceType<typeof FmsSubjectForm>>()
+const auxiliaryItemFormRef = ref<InstanceType<typeof FmsAuxiliaryItemForm>>()
 const creatingAuxiliaryTypeId = ref<number>() // 正在新增项目的辅助核算类别编号
 
 const flatSubjects = computed(() => treeToList<FmsSubjectRespVO[]>(subjects.value)) // 平铺会计科目列表
@@ -671,9 +671,9 @@ const nextVoucherId = computed(() =>
     ? voucherIds.value[currentVoucherIndex.value + 1]
     : undefined
 ) // 下一张凭证编号
-const debitTotal = computed(() => sumAmount('debitAmount')) // 借方合计金额
-const creditTotal = computed(() => sumAmount('creditAmount')) // 贷方合计金额
-const balanced = computed(() => debitTotal.value === creditTotal.value) // 借贷金额是否平衡
+const debitTotal = computed(() => sumAmount('debitAmount'))
+const creditTotal = computed(() => sumAmount('creditAmount'))
+const balanced = computed(() => debitTotal.value === creditTotal.value)
 const amountInWords = computed(() => (balanced.value ? formatUppercaseMoney(debitTotal.value) : '')) // 合计金额大写
 const voucherPeriod = computed(() => {
   const month = formatDate(formData.voucherTime, 'YYYY-MM')

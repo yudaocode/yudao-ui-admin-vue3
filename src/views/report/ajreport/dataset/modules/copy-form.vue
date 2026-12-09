@@ -21,10 +21,10 @@ import { AJ_CODE_PATTERN } from '../../utils/constants'
 
 defineOptions({ name: 'ReportAjDataSetCopyForm' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 提交的按钮禁用
+const dialogVisible = ref(false)
+const formLoading = ref(false)
 const formData = ref<AjDataSetCopyReqVO>({ id: 0, code: '', name: '' })
 const formRules = reactive({
   name: [
@@ -37,7 +37,7 @@ const formRules = reactive({
     { pattern: AJ_CODE_PATTERN, message: '英文字母、数字或下划线', trigger: 'blur' }
   ]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 
 /** 打开弹窗：新编码默认为「原编码_copy」，可以改；不截断，超过 50 个字符时按表单规则提示 */
 const open = async (row: AjDataSetRespVO) => {

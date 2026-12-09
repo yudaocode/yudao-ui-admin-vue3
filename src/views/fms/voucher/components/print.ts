@@ -28,14 +28,11 @@ interface VoucherPrintPage {
   totalPages: number
 }
 
-/** 标准纸张尺寸，单位：毫米 */
 const STANDARD_PAPER_SIZE: Record<'A4' | 'B5', { width: number; height: number }> = {
   A4: { width: 210, height: 297 },
   B5: { width: 176, height: 250 }
-}
-/** 凭证打印基础页边距，单位：毫米 */
-const VOUCHER_PRINT_BASE_MARGIN = 8
-/** 每页凭证分录数量 */
+} // 标准纸张尺寸，单位：毫米
+const VOUCHER_PRINT_BASE_MARGIN = 8 // 凭证打印基础页边距，单位：毫米
 const VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE = 4
 
 /** 默认凭证打印设置 */

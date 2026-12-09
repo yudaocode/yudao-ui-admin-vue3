@@ -51,8 +51,8 @@ const props = defineProps({
 })
 
 const accountId = ref(-1) // 公众号ID，需要通过userId初始化
-const loading = ref(false) // 消息列表是否正在加载中
-const hasMore = ref(true) // 是否可以加载更多
+const loading = ref(false)
+const hasMore = ref(true)
 const list = ref<MpMessageRespVO[]>([]) // 消息列表
 const queryParams = reactive({
   pageNo: 1, // 当前页数
@@ -68,7 +68,7 @@ const user: User = reactive({
 })
 
 // ========= 消息发送 =========
-const sendLoading = ref(false) // 发送消息是否加载中
+const sendLoading = ref(false)
 // 微信发送消息
 const reply = ref<Reply>({
   type: ReplyType.Text,

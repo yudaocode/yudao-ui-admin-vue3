@@ -237,27 +237,24 @@ async function cleanupRtcOwner(owner: RtcActionOwner): Promise<void> {
 
 // ==================== 视图模型 ====================
 
-/** 当前是否视频通话 */
 const isVideo = computed(() => {
   const t =
     rtcStore.call?.mediaType || rtcStore.incomingPayload?.mediaType || ImRtcCallMediaType.VOICE
   return t === ImRtcCallMediaType.VIDEO
 })
 
-/** 当前是否群通话；决定浮动窗大小 */
 const isGroup = computed(
   () =>
     (rtcStore.call?.conversationType ?? rtcStore.incomingPayload?.conversationType) ===
     ImConversationType.GROUP
-)
+) // 当前是否群通话；决定浮动窗大小
 
-/** 初始摄像头是否打开；群通话默认全部关闭，进入后用户主动开 */
 const initialCamera = computed(() => {
   if (rtcStore.call?.conversationType === ImConversationType.GROUP) {
     return false
   }
   return isVideo.value
-})
+}) // 初始摄像头是否打开；群通话默认全部关闭，进入后用户主动开
 
 /** 本端视频流；优先 ScreenShare（屏共时也铺底），无则 Camera；显式订阅 screenShareEnabled / cameraEnabled 触发重算 */
 const localStream = computed<MediaStream | null>(() => {
@@ -289,7 +286,6 @@ const remoteVideoStream = computed<MediaStream | null>(() => {
   return null
 })
 
-/** 远端音频流（仅 1v1 用） */
 const remoteAudioStream = computed<MediaStream | null>(() => {
   if (isGroup.value) {
     return null
@@ -301,7 +297,7 @@ const remoteAudioStream = computed<MediaStream | null>(() => {
     }
   }
   return null
-})
+}) // 远端音频流（仅 1v1 用）
 
 /** 群通话网格用：自己 + 远端在房 + 待加入成员；昵称 / 头像走 user.ts helper 自动处理 self / 群成员 / 好友 / 兜底 */
 const participants = computed<CallParticipantVM[]>(() => {

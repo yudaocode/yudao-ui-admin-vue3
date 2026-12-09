@@ -115,15 +115,13 @@ const visibleMembers = computed<GroupMemberLite[]>(() => {
   )
 })
 
-/** 已读 = 可见成员 ∩ readUserIds */
 const readMembers = computed(() =>
   visibleMembers.value.filter((member) => readUserIds.value.includes(member.userId))
-)
+) // 已读 = 可见成员 ∩ readUserIds
 
-/** 未读 = 可见成员 − readUserIds */
 const unreadMembers = computed(() =>
   visibleMembers.value.filter((member) => !readUserIds.value.includes(member.userId))
-)
+) // 未读 = 可见成员 − readUserIds
 
 /**
  * 拉取已读用户 id 列表

@@ -153,7 +153,6 @@ const areaStatisticsList = shallowRef<MemberAreaStatisticsRespVO[]>() // 省份�
 // 注册地图
 echarts?.registerMap('china', china as any)
 
-/** 会员终端统计图配置 */
 const terminalChartOptions = reactive<EChartsOption>({
   tooltip: {
     trigger: 'item',
@@ -180,7 +179,6 @@ const terminalChartOptions = reactive<EChartsOption>({
   ]
 }) as EChartsOption
 
-/** 会员性别统计图配置 */
 const sexChartOptions = reactive<EChartsOption>({
   tooltip: {
     trigger: 'item',

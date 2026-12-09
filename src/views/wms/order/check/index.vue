@@ -82,8 +82,7 @@ const exportLoading = ref(false)
 const formRef = ref<InstanceType<typeof CheckOrderForm>>()
 const detailRef = ref<InstanceType<typeof CheckOrderDetail>>()
 const printRef = ref<InstanceType<typeof CheckOrderPrint>>()
-/** 展开行的盘库单明细，按盘库单编号缓存 */
-const detailMap = reactive<Record<number, WmsCheckOrderDetailRespVO[]>>({})
+const detailMap = reactive<Record<number, WmsCheckOrderDetailRespVO[]>>({}) // 展开行的盘库单明细，按盘库单编号缓存
 
 /** 判断表格列是否可见 */
 function isTableColumnVisible(column: TableColumnKey) {

@@ -18,7 +18,6 @@ defineOptions({ name: 'MemberTerminalCard' })
 
 const loading = ref(true) // 加载中
 
-/** 会员终端统计图配置 */
 const terminalChartOptions = reactive<EChartsOption>({
   tooltip: {
     trigger: 'item',

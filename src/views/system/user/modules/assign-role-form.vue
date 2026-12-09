@@ -17,7 +17,7 @@ const dialogVisible = ref(false)
 const formLoading = ref(false)
 const formData = ref(buildDefaultData())
 const formRef = ref<FormInstance>()
-const roleList = ref<RoleRespVO[]>([]) // 角色选项
+const roleList = ref<RoleRespVO[]>([])
 
 /** 构建表单默认值，含数组字段，每次返回新对象 */
 function buildDefaultData() {

@@ -49,12 +49,12 @@ import { DICT_TYPE } from '@/utils/dict'
 
 defineOptions({ name: 'OaHomeAnnouncement' })
 
-const { push } = useRouter() // 路由跳转
+const { push } = useRouter()
 const loading = ref(false) // 区块加载中
-const loadError = ref(false) // 区块加载失败
-const list = ref<AnnouncementApi.OaAnnouncementVO[]>([]) // 公告列表
+const loadError = ref(false)
+const list = ref<AnnouncementApi.OaAnnouncementVO[]>([])
 
-const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>() // 公告详情
+const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>()
 
 /** 详情读取成功后同步当前列表的阅读状态 */
 function handleRead(id: number) {

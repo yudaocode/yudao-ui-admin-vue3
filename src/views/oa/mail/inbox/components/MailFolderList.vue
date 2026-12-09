@@ -65,7 +65,7 @@ defineProps<{
   composing: boolean
   operating: boolean
 }>()
-const accountId = defineModel<number>('accountId') // 当前账号
+const accountId = defineModel<number>('accountId')
 const emit = defineEmits<{
   'account-change': []
   'folder-change': [key: string]

@@ -122,7 +122,6 @@ const syncQueryParams = () => {
   Object.assign(queryParams0, props.queryParams)
 }
 
-/** 柱状图配置：纵向 */
 const echartsOption = reactive<EChartsOption>({
   color: ['#6ca2ff', '#6ac9d7', '#ff7474'],
   tooltip: {
@@ -225,7 +224,7 @@ const echartsOption = reactive<EChartsOption>({
       data: []
     }
   ]
-}) as EChartsOption
+}) as EChartsOption // 柱状图配置：纵向
 
 /** 获取数据并填充图表 */
 const fetchAndFill = async () => {

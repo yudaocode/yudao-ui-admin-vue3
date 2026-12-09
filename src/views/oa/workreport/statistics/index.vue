@@ -178,8 +178,8 @@ import OaWorkReportStatisticsDetail from './OaWorkReportStatisticsDetail.vue'
 defineOptions({ name: 'OaWorkReportStatistics' })
 
 const loading = ref(false) // 统计加载中
-const activeType = ref<number>(OA_WORK_REPORT_TYPE.DAILY) // 当前汇报类型
-const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>() // 部门树 Ref
+const activeType = ref<number>(OA_WORK_REPORT_TYPE.DAILY)
+const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>()
 const reportDate = ref<[string, string]>(getDefaultReportDate(activeType.value)) // 统计日期范围
 const queryParams = reactive<WorkReportApi.OaWorkReportStatisticsReqVO>({
   type: OA_WORK_REPORT_TYPE.DAILY,
@@ -188,16 +188,16 @@ const queryParams = reactive<WorkReportApi.OaWorkReportStatisticsReqVO>({
   queryStartTime: '',
   queryEndTime: '',
   deptId: undefined
-}) // 查询参数
-const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
+})
+const queryFormRef = ref<FormInstance>()
 const statistics = ref<WorkReportApi.OaWorkReportStatisticsVO>({
   userCount: 0,
   expectedCount: 0,
   submittedCount: 0,
   missingCount: 0,
   users: []
-}) // 汇报统计
-const statisticsDetailRef = ref<InstanceType<typeof OaWorkReportStatisticsDetail>>() // 员工汇报明细 Ref
+})
+const statisticsDetailRef = ref<InstanceType<typeof OaWorkReportStatisticsDetail>>()
 
 /** 获得默认统计日期范围：月报从年初开始，日报和周报从月初开始 */
 function getDefaultReportDate(type: number): [string, string] {

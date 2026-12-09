@@ -20,7 +20,6 @@ const props = defineProps({
   value: propTypes.object.isRequired
 })
 
-/** 折线图配置 */
 const lineChartOptions = reactive<EChartsOption>({
   dataset: {
     dimensions: ['time', 'price'],

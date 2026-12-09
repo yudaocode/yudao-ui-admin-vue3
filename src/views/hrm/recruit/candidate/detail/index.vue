@@ -47,16 +47,16 @@ import RecruitCandidateMaterialFiles from './RecruitCandidateMaterialFiles.vue'
 
 defineOptions({ name: 'HrmRecruitCandidateDetail' })
 
-const route = useRoute() // 路由
-const message = useMessage() // 消息弹窗
-const { currentRoute, push } = useRouter() // 路由操作
-const { delView } = useTagsViewStore() // 视图操作
-const candidateId = parseId(route.params.id) as number // 招聘候选人编号
-const loading = ref(true) // 详情的加载中
-const activeTab = ref('detail') // 当前选中的页签
+const route = useRoute()
+const message = useMessage()
+const { currentRoute, push } = useRouter()
+const { delView } = useTagsViewStore()
+const candidateId = parseId(route.params.id) as number
+const loading = ref(true)
+const activeTab = ref('detail')
 const candidate = ref<RecruitCandidateApi.HrmRecruitCandidateVO>(
   {} as RecruitCandidateApi.HrmRecruitCandidateVO
-) // 候选人详情
+)
 
 /** 关闭窗口 */
 function close() {
@@ -81,14 +81,14 @@ async function getCandidate() {
   }
 }
 
-const interviewList = ref<RecruitInterviewApi.HrmRecruitInterviewVO[]>([]) // 面试记录列表
+const interviewList = ref<RecruitInterviewApi.HrmRecruitInterviewVO[]>([])
 
 /** 获取面试记录 */
 async function getInterviewList() {
   interviewList.value = await RecruitInterviewApi.getRecruitInterviewListByCandidate(candidateId)
 }
 
-const logList = ref<OperateLogRespVO[]>([]) // 操作日志列表
+const logList = ref<OperateLogRespVO[]>([])
 
 /** 获取操作日志 */
 async function getOperateLog() {
@@ -99,7 +99,7 @@ async function getOperateLog() {
   logList.value = data.list
 }
 
-const formRef = ref<InstanceType<typeof RecruitCandidateForm>>() // 表单 Ref
+const formRef = ref<InstanceType<typeof RecruitCandidateForm>>()
 
 /** 编辑 */
 function openForm() {

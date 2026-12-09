@@ -113,10 +113,10 @@ type TreeNode = Parameters<AllowDropFunction>[1]
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
-const treeRef = ref<TreeInstance>() // 树组件 Ref
+const treeRef = ref<TreeInstance>()
 const loading = ref(false) // 树的加载中
-const treeData = ref<AiSkillFileRespVO[]>([]) // 树的数据
-const selectedNode = ref<AiSkillFileRespVO>() // 当前选中的节点
+const treeData = ref<AiSkillFileRespVO[]>([])
+const selectedNode = ref<AiSkillFileRespVO>()
 
 /** 是否为目录节点 */
 const isDirectory = (node: AiSkillFileRespVO) => node.type === AiSkillFileTypeEnum.DIRECTORY

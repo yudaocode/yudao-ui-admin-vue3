@@ -26,7 +26,7 @@ defineOptions({ name: 'FmsPrintPreview' })
 const dialogVisible = ref(false) // 弹窗是否可见
 const title = ref('') // 打印预览标题
 const html = ref('') // 待预览的 HTML
-const previewIframeRef = ref<HTMLIFrameElement>() // 打印预览 iframe
+const previewIframeRef = ref<HTMLIFrameElement>()
 
 /** 打开打印预览 */
 function open(previewTitle: string, previewHtml: string) {

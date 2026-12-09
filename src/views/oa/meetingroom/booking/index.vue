@@ -295,12 +295,12 @@ import OaMeetingRoomBookingForm from './OaMeetingRoomBookingForm.vue'
 
 defineOptions({ name: 'OaMeetingRoomBooking' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const router = useRouter() // 路由
-const loading = ref(true) // 列表加载中
-const list = ref<MeetingRoomBookingApi.MeetingRoomBookingVO[]>([]) // 列表数据
-const total = ref(0) // 总条数
+const message = useMessage()
+const { t } = useI18n()
+const router = useRouter()
+const loading = ref(true)
+const list = ref<MeetingRoomBookingApi.MeetingRoomBookingVO[]>([])
+const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -316,9 +316,9 @@ const queryParams = reactive({
   creator: undefined,
   createTime: []
 })
-const queryFormRef = ref() // 搜索表单引用
-const formRef = ref() // 表单引用
-const detailRef = ref() // 详情弹窗引用
+const queryFormRef = ref()
+const formRef = ref()
+const detailRef = ref()
 
 /** 查询列表 */
 async function getList() {

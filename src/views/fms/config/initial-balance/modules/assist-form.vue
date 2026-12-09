@@ -36,7 +36,7 @@ import { FmsAuxiliaryItemSelect } from '@/views/fms/config/auxiliary/components'
 defineOptions({ name: 'FmsInitialAssistForm' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const subject = ref<FmsInitialBalanceRespVO>() // 当前科目
+const subject = ref<FmsInitialBalanceRespVO>()
 const formData = reactive<{ items: Record<number, number[]> }>({ items: {} }) // 表单数据
 const selectedItems = ref<Record<number, FmsAuxiliaryItemRespVO[]>>({}) // 各类别选中的项目
 const formRules = computed<FormRules>(() => {

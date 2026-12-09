@@ -251,8 +251,7 @@ const WorkbenchDesigner = defineAsyncComponent(() => import('./WorkbenchDesigner
 
 defineOptions({ name: 'AjWordDesigner' })
 
-/** 导入导出的处理方式 */
-const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const
+const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const // 导入导出的处理方式
 
 const route = useRoute()
 const router = useRouter()
@@ -291,18 +290,16 @@ const saveTip = computed(() => {
 })
 
 const dataSetOptions = ref<AjDataSetRespVO[]>([]) // 可选的数据集（仅开启的）
-const dataSetVisible = ref(false) // 数据集选择弹窗
+const dataSetVisible = ref(false)
 const dataSetSelection = ref<AjDataSetRespVO[]>([])
 /** 已加入的数据集；unavailable 表示已登记但不在可选列表（已停用或不可选），只保留绑定，不加载字段与参数 */
 type BoundDataSet = AjDataSetCodeRespVO & { unavailable?: boolean }
 const dataSet = ref<BoundDataSet[]>([]) // 已加入的数据集，含字段与参数
 let savedSetParam: Record<string, any> = {} // 库里保存的查询参数：不可选的数据集保存时原样带回
 const activeNames = ref<string[]>([])
-// 当前正在拖拽的字段占位符；拖拽结束后清空
-let draggingToken: string | null = null
+let draggingToken: string | null = null // 当前正在拖拽的字段占位符；拖拽结束后清空
 
-// 浏览器处理能力：随资源包清单走，未声明时只有服务端
-const ioCapabilities = ref<UniverIoCapabilities>({})
+const ioCapabilities = ref<UniverIoCapabilities>({}) // 浏览器处理能力：随资源包清单走，未声明时只有服务端
 const importVisible = ref(false)
 const importMode = ref<string>(IO_MODE.SERVER)
 

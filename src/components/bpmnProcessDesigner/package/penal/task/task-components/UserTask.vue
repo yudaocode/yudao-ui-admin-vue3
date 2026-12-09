@@ -248,21 +248,19 @@ const userTaskForm = ref<UserTaskForm>({
 const bpmnElement = ref()
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
-const roleOptions = ref<RoleApi.RoleRespVO[]>([]) // 角色列表
-const deptTreeOptions = ref() // 部门树
-const postOptions = ref<PostApi.PostSimpleRespVO[]>([]) // 岗位列表
-const userOptions = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-const userGroupOptions = ref<BpmUserGroupRespVO[]>([]) // 用户组列表
+const roleOptions = ref<RoleApi.RoleRespVO[]>([])
+const deptTreeOptions = ref()
+const postOptions = ref<PostApi.PostSimpleRespVO[]>([])
+const userOptions = ref<UserApi.UserSimpleRespVO[]>([])
+const userGroupOptions = ref<BpmUserGroupRespVO[]>([])
 
 const { formFieldOptions } = useFormFieldsPermission(FieldPermissionType.READ)
-// 表单内用户字段选项, 必须是必填和用户选择器
 const userFieldOnFormOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'UserSelect')
-})
-// 表单内部门字段选项, 必须是必填和部门选择器
+}) // 表单内用户字段选项, 必须是必填和用户选择器
 const deptFieldOnFormOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'DeptSelect')
-})
+}) // 表单内部门字段选项, 必须是必填和部门选择器
 
 const deptLevel = ref(1)
 const deptLevelLabel = computed(() => {
@@ -426,8 +424,8 @@ const updateSkipExpression = () => {
   }
 }
 
-// 打开监听器弹窗
 const processExpressionDialogRef = ref()
+// 打开监听器弹窗
 const openProcessExpressionDialog = async () => {
   processExpressionDialogRef.value.open()
 }

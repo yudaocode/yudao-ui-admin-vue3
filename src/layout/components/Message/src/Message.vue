@@ -14,8 +14,8 @@ const { t } = useI18n()
 const { push } = useRouter()
 const userStore = useUserStoreWithOut()
 const activeName = ref('notice')
-const unreadCount = ref(0) // 未读消息数量
-const list = ref<any[]>([]) // 消息列表
+const unreadCount = ref(0)
+const list = ref<any[]>([])
 let unreadCountTimer: ReturnType<typeof setInterval> | undefined
 
 // 获得消息列表

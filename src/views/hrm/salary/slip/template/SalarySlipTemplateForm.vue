@@ -59,27 +59,27 @@ import SalarySlipTemplateOptionEditor from './SalarySlipTemplateOptionEditor.vue
 
 defineOptions({ name: 'HrmSalarySlipTemplateForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否显示
-const dialogTitle = ref('') // 弹窗标题
+const { t } = useI18n()
+const message = useMessage()
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formLoading = ref(false) // 表单加载中
+const formLoading = ref(false)
 const formData = ref<SalarySlipTemplateApi.SalarySlipTemplateVO>({
   id: undefined,
   name: '',
   hideEmpty: false,
   options: []
-}) // 表单数据
+})
 const salaryOptionList = ref<SalaryOptionApi.SalaryOptionVO[]>([]) // 可选薪资项
-const salaryOptionAllList = ref<SalaryOptionApi.SalaryOptionVO[]>([]) // 全部薪资项
-const selectedCodes = ref<number[]>([]) // 已选薪资项编码
+const salaryOptionAllList = ref<SalaryOptionApi.SalaryOptionVO[]>([])
+const selectedCodes = ref<number[]>([])
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '模板名称不能为空', trigger: 'blur' }]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单
-const optionSelectRef = ref<InstanceType<typeof SalaryOptionSelect>>() // 薪资项选择器
-const optionEditorRef = ref<InstanceType<typeof SalarySlipTemplateOptionEditor>>() // 工资条模板明细
+})
+const formRef = ref<FormInstance>()
+const optionSelectRef = ref<InstanceType<typeof SalaryOptionSelect>>()
+const optionEditorRef = ref<InstanceType<typeof SalarySlipTemplateOptionEditor>>()
 
 /** 打开表单 */
 async function open(type: string, id?: number) {
@@ -123,7 +123,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits<{
   success: [id: number]
-}>() // 定义 success 事件
+}>()
 
 /** 提交表单 */
 async function submitForm() {

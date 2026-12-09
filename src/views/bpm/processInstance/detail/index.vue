@@ -78,7 +78,7 @@ const detailForm = ref({
   rule: [],
   option: {},
   value: {}
-}) // 流程实例的表单详情
+})
 const writableFields: Array<string> = [] // 表单可以编辑的字段
 const fieldsPermission = ref<Record<string, string>>() // 表单字段权限，打印时沿用
 

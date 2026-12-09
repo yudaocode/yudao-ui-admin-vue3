@@ -139,13 +139,13 @@ const emit = defineEmits<{
   selected: [rows: ImGroupManagerRespVO[]]
 }>()
 
-const dialogVisible = ref(false) // 弹窗是否展示
-const loading = ref(false) // 列表加载中
-const list = ref<ImGroupManagerRespVO[]>([]) // 群列表
-const total = ref(0) // 总条数
+const dialogVisible = ref(false)
+const loading = ref(false)
+const list = ref<ImGroupManagerRespVO[]>([])
+const total = ref(0)
 
 // ==================== 选中状态 ====================
-const tableRef = ref() // 表格 Ref
+const tableRef = ref()
 const selectedRows = ref<ImGroupManagerRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
 const currentRadioRow = ref<ImGroupManagerRespVO>() // 单选模式：选中行对象

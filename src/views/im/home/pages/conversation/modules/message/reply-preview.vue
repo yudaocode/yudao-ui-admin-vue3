@@ -125,8 +125,7 @@ import {
 
 defineOptions({ name: 'ImReplyPreview' })
 
-/** 文本摘要在引用块里展示的最大字符数 */
-const MAX_TEXT_PREVIEW_LEN = 60
+const MAX_TEXT_PREVIEW_LEN = 60 // 文本摘要在引用块里展示的最大字符数
 
 const props = withDefaults(
   defineProps<{
@@ -196,14 +195,12 @@ const isCard = computed(() => props.quote.type === ImContentType.CARD)
 const isFace = computed(() => props.quote.type === ImContentType.FACE)
 const isMaterial = computed(() => props.quote.type === ImContentType.MATERIAL)
 
-/** 文本超过 MAX_TEXT_PREVIEW_LEN 截断，长内容不撑爆引用块 */
 const textPreview = computed(() => {
   const text = parsedPayload.value?.content ?? ''
   return text.length <= MAX_TEXT_PREVIEW_LEN ? text : `${text.substring(0, MAX_TEXT_PREVIEW_LEN)}…`
-})
+}) // 文本超过 MAX_TEXT_PREVIEW_LEN 截断，长内容不撑爆引用块
 
-/** 文件 icon：按扩展名挑色，跟主气泡渲染同源 */
-const fileIcon = computed(() => getFileIconInfo(parsedPayload.value?.name))
+const fileIcon = computed(() => getFileIconInfo(parsedPayload.value?.name)) // 文件 icon：按扩展名挑色，跟主气泡渲染同源
 
 /** 缩略图 URL：图片 / 视频 / 表情贴图 / 频道素材封面从 quote.content 直接取，不依赖本地缓存 */
 const thumbnailUrl = computed<string | undefined>(() => {

@@ -85,8 +85,7 @@ const reply = computed<Reply>({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val)
 })
-// 作为多个标签保存各自Reply的缓存
-const tabCache = new Map<ReplyType, Reply>()
+const tabCache = new Map<ReplyType, Reply>() // 作为多个标签保存各自Reply的缓存
 // 采用独立的ref来保存当前tab，避免在watch标签变化，对reply进行赋值会产生了循环调用
 const currentTab = ref<ReplyType>(props.modelValue.type || ReplyType.Text)
 

@@ -115,19 +115,19 @@ import { HrmEmployeeSelect } from './components'
 
 defineOptions({ name: 'HrmEmployeeFullTimeForm' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的提交中
-const formData = ref<HrmEmployeeConvertToFullTimeReqVO>({}) // 表单数据
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<HrmEmployeeConvertToFullTimeReqVO>({})
 const formRules: FormRules = {
   reason: [{ required: true, message: '请选择异动原因', trigger: 'change' }],
   probation: [{ required: true, message: '请设置试用期', trigger: 'change' }],
   effectTime: [{ required: true, message: '请选择生效日期', trigger: 'change' }]
-} // 表单校验规则
-const formRef = ref<FormInstance>() // 表单 Ref
-const employee = ref<HrmEmployeeVO>() // 员工信息
-const changeReasonOptions = HrmEmployeeChangeReasonOptions // 异动原因选项
+}
+const formRef = ref<FormInstance>()
+const employee = ref<HrmEmployeeVO>()
+const changeReasonOptions = HrmEmployeeChangeReasonOptions
 
 /** 打开弹窗 */
 function open(row: HrmEmployeeVO) {
@@ -137,7 +137,7 @@ function open(row: HrmEmployeeVO) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

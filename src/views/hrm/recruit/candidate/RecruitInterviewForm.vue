@@ -91,17 +91,17 @@ import { useBatchOperation } from '@/views/hrm/utils/batch'
 
 defineOptions({ name: 'HrmRecruitInterviewForm' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { executeBatch } = useBatchOperation() // 批量操作执行方法
+const message = useMessage()
+const { t } = useI18n()
+const { executeBatch } = useBatchOperation()
 
 type FormType = 'create' | 'update' | 'batch'
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref<FormType>('create') // 表单的类型：create - 新增；update - 修改；batch - 批量新增
-const candidateIds = ref<number[]>([]) // 候选人编号数组
+const candidateIds = ref<number[]>([])
 const formData = ref<RecruitInterviewApi.HrmRecruitInterviewVO>({
   id: undefined,
   candidateId: 0,
@@ -111,13 +111,13 @@ const formData = ref<RecruitInterviewApi.HrmRecruitInterviewVO>({
   interviewTime: undefined,
   address: '',
   remark: ''
-}) // 表单数据
+})
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '面试方式不能为空', trigger: 'change' }],
   interviewEmployeeId: [{ required: true, message: '主面试官不能为空', trigger: 'change' }],
   interviewTime: [{ required: true, message: '面试时间不能为空', trigger: 'change' }]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单 Ref
+})
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 function open(
@@ -144,7 +144,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits<{
   success: []
-}>() // 定义 success 事件，用于操作成功后的回调
+}>()
 
 /** 提交表单 */
 async function submitForm() {

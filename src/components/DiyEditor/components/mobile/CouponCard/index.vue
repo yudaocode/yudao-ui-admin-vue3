@@ -101,9 +101,7 @@ import {
 
 /** 商品卡片 */
 defineOptions({ name: 'CouponCard' })
-// 定义属性
 const props = defineProps<{ property: CouponCardProperty }>()
-// 商品列表
 const couponList = ref<CouponTemplateRespVO[]>([])
 watch(
   () => props.property.couponIds,
@@ -118,13 +116,9 @@ watch(
   }
 )
 
-// 手机宽度
 const phoneWidth = ref(375)
-// 容器
 const containerRef = ref()
-// 滚动条宽度
 const scrollbarWidth = ref('100%')
-// 优惠券的宽度
 const couponWidth = ref(375)
 // 计算布局参数
 watch(

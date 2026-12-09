@@ -59,14 +59,14 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaResignApplyForm' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n()
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<ResignApplyApi.ResignApplyVO>({ hasPendingReimbursement: false }) // 表单数据
+const formData = ref<ResignApplyApi.ResignApplyVO>({ hasPendingReimbursement: false })
 const formRules = reactive<FormRules>({
   unfinishedWork: [{ required: true, message: '未完成事宜不能为空', trigger: 'blur' }],
   title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
@@ -77,7 +77,7 @@ const formRules = reactive<FormRules>({
     { required: true, message: '是否有费用报销未完成不能为空', trigger: 'change' }
   ]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -97,7 +97,7 @@ async function open(type: string, id?: number) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

@@ -152,7 +152,6 @@ defineOptions({ name: 'PromotionCombinationProperty' })
 const props = defineProps<{ modelValue: PromotionCombinationProperty }>()
 const emit = defineEmits(['update:modelValue'])
 const formData = useVModel(props, 'modelValue', emit)
-// 活动列表
 const activityList = ref<CombinationActivityPageItemRespVO[]>([])
 onMounted(async () => {
   const { list } = await getCombinationActivityPage({

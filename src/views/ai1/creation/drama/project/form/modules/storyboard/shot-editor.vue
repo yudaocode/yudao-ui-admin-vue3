@@ -157,8 +157,7 @@ const voiceRef = ref()
 const importVideoRef = ref()
 const saving = ref(false)
 const generating = ref(false)
-/** 未保存的修改：切换镜头时暂存，切回时恢复；不弹确认 */
-const drafts = new Map<number, StoryboardFieldsState>()
+const drafts = new Map<number, StoryboardFieldsState>() // 未保存的修改：切换镜头时暂存，切回时恢复；不弹确认
 
 const running = computed(() => isAiDramaRunning(props.storyboard.videoStatus))
 const frame = computed(() =>
@@ -192,8 +191,7 @@ watch(
   { immediate: true }
 )
 
-/** 组件已卸载：离开后迟到的回包不再写入表单 */
-let disposed = false
+let disposed = false // 组件已卸载：离开后迟到的回包不再写入表单
 onBeforeUnmount(() => (disposed = true))
 
 /** 回包时是否仍在编辑发起操作的镜头：快速切镜、离开后迟到的回包不能写入其它镜头的表单 */
