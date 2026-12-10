@@ -1,236 +1,18 @@
+<!-- Word 报表设计器（yudao-univer 接入 Y5，布局同 Excel 报表设计器） -->
 <!--
- * Word 报表设计器（yudao-univer 接入 Y5，布局同 Excel 报表设计器）。
  * 文档引擎是 Univer docs + yudao-univer 的 docs 增强插件，本页面只通过 UniverDoc 暴露的方法操作文档；
  * 报表内容是 Univer 文档快照（IDocumentData），单值字段写成行内 #{数据集编码.字段}，明细行配置在快照的模板元数据里，
  * 由服务端按同一份合同取数、填数（AjWordSnapshotFiller）。浏览器不取数、不填数。
- * 默认用通用资源包 docs-workbench 入口的 yudao-univer 工作台（WorkbenchDesigner.vue）；地址带 designer=classic 时用本页面
+ * 默认用通用资源包 docs-workbench 入口的 yudao-univer 工作台（workbench-designer.vue）；地址带 designer=classic 时用本页面
  * （经典设计器，同一资源包的经典入口），两者保存的内容相同。
  * 预览由服务端按库里保存的内容填数后返回文档快照，导出 docx、打印 PDF 同样在查看器里完成；导入 docx 只转换不保存，返回不保留元素的 warnings。
  * Word 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 报表同样如此）。
  !-->
-<template>
-  <WorkbenchDesigner v-if="designerMode === 'workbench'" />
-  <div
-    v-else
-    class="box-border h-100vh w-full flex overflow-hidden border border-[#d7dde4] border-solid bg-white"
-  >
-    <el-result
-      v-if="!hasDesignPermission"
-      class="w-full"
-      icon="warning"
-      title="无权限"
-      :sub-title="`您没有 Word 报表的设计权限（${AJ_PERMISSION.DOCUMENT.design}），请联系管理员`"
-    />
-    <template v-else>
-      <!-- 左侧：数据集及字段，字段拖进正文或双击插入到光标处 -->
-      <div
-        class="aj-word-designer__datasets box-border w-230px flex-[0_0_230px] overflow-y-auto rounded-4px border-r border-r-[#e8eaec] border-r-solid p-20px text-14px"
-      >
-        <div class="leading-30px">
-          数据集管理
-          <el-button class="ml-20px align-middle !text-16px" link @click="dataSetVisible = true">
-            <Icon icon="ep:circle-plus" />
-          </el-button>
-        </div>
-        <el-collapse v-model="activeNames">
-          <el-collapse-item
-            v-for="item in dataSet"
-            :key="item.code"
-            :title="item.unavailable ? item.name + '（已停用或不可选）' : item.name"
-            :name="item.code"
-          >
-            <el-popconfirm :title="'确定删除' + item.name + '吗？'" @confirm="removeDataSet(item)">
-              <template #reference>
-                <el-button link class="absolute right-30px top-10px !text-[#333]">
-                  <Icon icon="ep:close" />
-                </el-button>
-              </template>
-            </el-popconfirm>
-            <div v-if="item.unavailable" class="ml-10px text-12px leading-20px text-[#909399]">
-              保存时保留该绑定，不能插入新字段；不再需要时删除
-            </div>
-            <div v-else class="ml-10px">
-              <div
-                v-for="field in item.sampleFields"
-                :key="field"
-                class="relative m-0 block w-full cursor-pointer leading-30px"
-                draggable="true"
-                :title="'拖入正文，或双击插入 ' + fieldToken(item.code, field)"
-                @dragstart="onFieldDragStart(item.code, field, $event)"
-                @dragend="onFieldDragEnd"
-                @dblclick="insertField(item.code, field)"
-              >
-                <div class="px-10px hover:bg-[#f7fafd]">
-                  <span>{{ field }}</span>
-                </div>
-              </div>
-            </div>
-          </el-collapse-item>
-        </el-collapse>
-        <div class="mt-10px text-12px leading-18px text-[#909399]">
-          字段拖入正文、或双击插入到光标处，写成
-          #{数据集编码.字段}；表格里的明细行在右侧「行设置」里设置
-        </div>
-      </div>
-
-      <!-- 中间：工具栏与文档 -->
-      <div class="relative min-w-0 flex-auto">
-        <div class="aj-word-designer__toolbar absolute left-3px top-5px z-100 flex items-center">
-          <el-tooltip effect="dark" content="返回" placement="bottom-start">
-            <el-button link @click="goBack">
-              <Icon icon="ep:back" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="dark" content="预览" placement="bottom-start">
-            <el-button link @click="preview">
-              <Icon icon="ep:view" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="dark" :content="saveTip" placement="bottom-start">
-            <el-button link :loading="saving" :disabled="!canSave" @click="save">
-              <Icon icon="ep:document-checked" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="dark" content="导入docx" placement="bottom-start">
-            <el-button link :loading="importing" @click="openImport">
-              <Icon icon="ep:upload" />
-            </el-button>
-          </el-tooltip>
-          <input
-            ref="fileInputRef"
-            class="hidden"
-            type="file"
-            accept=".docx"
-            @change="uploadWord"
-          />
-          <!-- 报表管理里的报表名称（只读）：名称在报表管理里修改 -->
-          <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{
-            reportName
-          }}</span>
-        </div>
-        <!-- 字段从左侧拖到正文上：插到光标处（先在正文里点一下放好光标） -->
-        <div
-          class="absolute inset-x-0 bottom-0 top-45px"
-          @dragover.capture="onDocDragOver"
-          @drop.capture="onDocDrop"
-        >
-          <UniverDoc ref="docRef" @selection="handleSelection" />
-        </div>
-      </div>
-
-      <!-- 右侧：当前位置与明细行设置 -->
-      <div
-        class="box-border w-230px flex-[0_0_230px] overflow-y-auto rounded-4px border-l border-l-[#e8eaec] border-l-solid p-20px text-14px"
-      >
-        <el-tabs v-model="activeTab">
-          <el-tab-pane label="基础配置" name="first">
-            <el-form label-width="70px">
-              <el-form-item label="当前位置">
-                <span class="text-13px text-[#606266]">{{ positionText }}</span>
-              </el-form-item>
-            </el-form>
-            <div class="text-12px leading-18px text-[#909399]">
-              单值字段写成
-              #{数据集编码.字段}，预览、导出时服务端按数据集的第一行取值；表格里含字段的行可在「行设置」设为明细行
-            </div>
-          </el-tab-pane>
-          <el-tab-pane v-if="activeRow" label="行设置" name="row">
-            <el-form :model="rowForm" label-width="70px">
-              <el-form-item label="位置">
-                <span class="text-13px text-[#606266]">
-                  表格 {{ activeRow.tableId }} · 第 {{ activeRow.rowIndex + 1 }} 行
-                </span>
-              </el-form-item>
-              <el-form-item label="明细行">
-                <el-switch v-model="rowForm.enabled" @change="applyRowLoop" />
-              </el-form-item>
-              <template v-if="rowForm.enabled">
-                <el-form-item label="数据集">
-                  <el-select v-model="rowForm.listKey" class="!w-full" @change="applyRowLoop">
-                    <el-option
-                      v-for="code in rowDataSetOptions"
-                      :key="code"
-                      :label="code"
-                      :value="code"
-                    />
-                  </el-select>
-                </el-form-item>
-                <el-form-item label="无数据时">
-                  <el-select v-model="rowForm.emptyStrategy" class="!w-full" @change="applyRowLoop">
-                    <el-option label="保留空行" value="keep-blank" />
-                    <el-option label="删除该行" value="remove" />
-                    <el-option label="显示提示" value="placeholder" />
-                  </el-select>
-                </el-form-item>
-                <el-form-item v-if="rowForm.emptyStrategy === 'placeholder'" label="提示文字">
-                  <el-input
-                    v-model="rowForm.emptyPlaceholderText"
-                    placeholder="暂无明细数据"
-                    @change="applyRowLoop"
-                  />
-                </el-form-item>
-                <el-form-item label="表头">
-                  <el-checkbox
-                    v-model="rowForm.repeatHeaderRow"
-                    :disabled="activeRow.rowIndex === 0"
-                    @change="applyRowLoop"
-                  >
-                    跨页重复第一行
-                  </el-checkbox>
-                </el-form-item>
-              </template>
-              <div class="text-12px leading-18px text-[#909399]">
-                明细行按数据集的每行数据复制一行，只支持单层；行里不能有跨行合并的单元格
-              </div>
-            </el-form>
-          </el-tab-pane>
-        </el-tabs>
-      </div>
-
-      <el-dialog v-model="dataSetVisible" title="数据集管理">
-        <el-table
-          :data="dataSetOptions"
-          tooltip-effect="dark"
-          class="w-full"
-          max-height="60vh"
-          @selection-change="(rows: AjDataSetRespVO[]) => (dataSetSelection = rows)"
-        >
-          <el-table-column type="selection" width="55" />
-          <el-table-column label="数据集名称" width="120" prop="name" />
-          <el-table-column prop="description" label="数据集描述" width="180" />
-          <el-table-column prop="code" label="数据集编码" show-overflow-tooltip />
-        </el-table>
-        <template #footer>
-          <el-button @click="dataSetVisible = false">取 消</el-button>
-          <el-button type="primary" @click="addSelectedDataSets">确定 </el-button>
-        </template>
-      </el-dialog>
-
-      <!-- 导入 docx：按次选择处理方式，默认服务端；两种方式都只生成可预览的文档，点保存才写库 -->
-      <el-dialog v-model="importVisible" title="导入docx" width="440px">
-        <el-radio-group v-model="importMode" class="flex flex-col !items-start">
-          <el-radio :value="IO_MODE.SERVER">服务端处理（默认）：上传到后端，用 POI 解析</el-radio>
-          <el-radio v-if="ioCapabilities.docxImport" :value="IO_MODE.BROWSER">
-            浏览器处理：用 yudao-univer 在本地解析，不上传文件
-          </el-radio>
-        </el-radio-group>
-        <div class="mt-10px text-12px leading-18px text-[#909399]">
-          导入后替换当前文档内容并列出不保留的元素，点「保存」才写库；处理失败时提示错误，不会自动换另一种方式
-        </div>
-        <template #footer>
-          <el-button @click="importVisible = false">取 消</el-button>
-          <el-button type="primary" @click="chooseImportFile">选择文件</el-button>
-        </template>
-      </el-dialog>
-    </template>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { ElMessageBox } from 'element-plus'
 import { checkPermi } from '@/utils/permission'
-import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/dataset'
-import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/dataset'
+import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
+import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { designDocument, getDocumentDesign, importDocument } from '@/api/report/ajreport/document'
 import {
@@ -238,7 +20,7 @@ import {
   type UniverIoCapabilities
 } from '../../excel/components/univerRuntime'
 import { AJ_PERMISSION, AJ_REPORT_TYPE, getReportPagePath } from '../../../utils/constants'
-import UniverDoc from '../components/UniverDoc.vue'
+import { UniverDoc } from '../components'
 import {
   loadUniverDocsRuntime,
   parseDocSnapshot,
@@ -247,7 +29,7 @@ import {
   type AjWordSelection
 } from '../components/univerDocs'
 
-const WorkbenchDesigner = defineAsyncComponent(() => import('./WorkbenchDesigner.vue'))
+const WorkbenchDesigner = defineAsyncComponent(() => import('./modules/workbench-designer.vue'))
 
 defineOptions({ name: 'AjWordDesigner' })
 
@@ -715,6 +497,224 @@ onMounted(async () => {
   await design()
 })
 </script>
+
+<template>
+  <WorkbenchDesigner v-if="designerMode === 'workbench'" />
+  <div
+    v-else
+    class="box-border h-100vh w-full flex overflow-hidden border border-[#d7dde4] border-solid bg-white"
+  >
+    <el-result
+      v-if="!hasDesignPermission"
+      class="w-full"
+      icon="warning"
+      title="无权限"
+      :sub-title="`您没有 Word 报表的设计权限（${AJ_PERMISSION.DOCUMENT.design}），请联系管理员`"
+    />
+    <template v-else>
+      <!-- 左侧：数据集及字段，字段拖进正文或双击插入到光标处 -->
+      <div
+        class="aj-word-designer__datasets box-border w-230px flex-[0_0_230px] overflow-y-auto rounded-4px border-r border-r-[#e8eaec] border-r-solid p-20px text-14px"
+      >
+        <div class="leading-30px">
+          数据集管理
+          <el-button class="ml-20px align-middle !text-16px" link @click="dataSetVisible = true">
+            <Icon icon="ep:circle-plus" />
+          </el-button>
+        </div>
+        <el-collapse v-model="activeNames">
+          <el-collapse-item
+            v-for="item in dataSet"
+            :key="item.code"
+            :title="item.unavailable ? item.name + '（已停用或不可选）' : item.name"
+            :name="item.code"
+          >
+            <el-popconfirm :title="'确定删除' + item.name + '吗？'" @confirm="removeDataSet(item)">
+              <template #reference>
+                <el-button link class="absolute right-30px top-10px !text-[#333]">
+                  <Icon icon="ep:close" />
+                </el-button>
+              </template>
+            </el-popconfirm>
+            <div v-if="item.unavailable" class="ml-10px text-12px leading-20px text-[#909399]">
+              保存时保留该绑定，不能插入新字段；不再需要时删除
+            </div>
+            <div v-else class="ml-10px">
+              <div
+                v-for="field in item.sampleFields"
+                :key="field"
+                class="relative m-0 block w-full cursor-pointer leading-30px"
+                draggable="true"
+                :title="'拖入正文，或双击插入 ' + fieldToken(item.code, field)"
+                @dragstart="onFieldDragStart(item.code, field, $event)"
+                @dragend="onFieldDragEnd"
+                @dblclick="insertField(item.code, field)"
+              >
+                <div class="px-10px hover:bg-[#f7fafd]">
+                  <span>{{ field }}</span>
+                </div>
+              </div>
+            </div>
+          </el-collapse-item>
+        </el-collapse>
+        <div class="mt-10px text-12px leading-18px text-[#909399]">
+          字段拖入正文、或双击插入到光标处，写成
+          #{数据集编码.字段}；表格里的明细行在右侧「行设置」里设置
+        </div>
+      </div>
+
+      <!-- 中间：工具栏与文档 -->
+      <div class="relative min-w-0 flex-auto">
+        <div class="aj-word-designer__toolbar absolute left-3px top-5px z-100 flex items-center">
+          <el-tooltip effect="dark" content="返回" placement="bottom-start">
+            <el-button link @click="goBack">
+              <Icon icon="ep:back" />
+            </el-button>
+          </el-tooltip>
+          <el-tooltip effect="dark" content="预览" placement="bottom-start">
+            <el-button link @click="preview">
+              <Icon icon="ep:view" />
+            </el-button>
+          </el-tooltip>
+          <el-tooltip effect="dark" :content="saveTip" placement="bottom-start">
+            <el-button link :loading="saving" :disabled="!canSave" @click="save">
+              <Icon icon="ep:document-checked" />
+            </el-button>
+          </el-tooltip>
+          <el-tooltip effect="dark" content="导入docx" placement="bottom-start">
+            <el-button link :loading="importing" @click="openImport">
+              <Icon icon="ep:upload" />
+            </el-button>
+          </el-tooltip>
+          <input
+            ref="fileInputRef"
+            class="hidden"
+            type="file"
+            accept=".docx"
+            @change="uploadWord"
+          />
+          <!-- 报表管理里的报表名称（只读）：名称在报表管理里修改 -->
+          <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{
+            reportName
+          }}</span>
+        </div>
+        <!-- 字段从左侧拖到正文上：插到光标处（先在正文里点一下放好光标） -->
+        <div
+          class="absolute inset-x-0 bottom-0 top-45px"
+          @dragover.capture="onDocDragOver"
+          @drop.capture="onDocDrop"
+        >
+          <UniverDoc ref="docRef" @selection="handleSelection" />
+        </div>
+      </div>
+
+      <!-- 右侧：当前位置与明细行设置 -->
+      <div
+        class="box-border w-230px flex-[0_0_230px] overflow-y-auto rounded-4px border-l border-l-[#e8eaec] border-l-solid p-20px text-14px"
+      >
+        <el-tabs v-model="activeTab">
+          <el-tab-pane label="基础配置" name="first">
+            <el-form label-width="70px">
+              <el-form-item label="当前位置">
+                <span class="text-13px text-[#606266]">{{ positionText }}</span>
+              </el-form-item>
+            </el-form>
+            <div class="text-12px leading-18px text-[#909399]">
+              单值字段写成
+              #{数据集编码.字段}，预览、导出时服务端按数据集的第一行取值；表格里含字段的行可在「行设置」设为明细行
+            </div>
+          </el-tab-pane>
+          <el-tab-pane v-if="activeRow" label="行设置" name="row">
+            <el-form :model="rowForm" label-width="70px">
+              <el-form-item label="位置">
+                <span class="text-13px text-[#606266]">
+                  表格 {{ activeRow.tableId }} · 第 {{ activeRow.rowIndex + 1 }} 行
+                </span>
+              </el-form-item>
+              <el-form-item label="明细行">
+                <el-switch v-model="rowForm.enabled" @change="applyRowLoop" />
+              </el-form-item>
+              <template v-if="rowForm.enabled">
+                <el-form-item label="数据集">
+                  <el-select v-model="rowForm.listKey" class="!w-full" @change="applyRowLoop">
+                    <el-option
+                      v-for="code in rowDataSetOptions"
+                      :key="code"
+                      :label="code"
+                      :value="code"
+                    />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="无数据时">
+                  <el-select v-model="rowForm.emptyStrategy" class="!w-full" @change="applyRowLoop">
+                    <el-option label="保留空行" value="keep-blank" />
+                    <el-option label="删除该行" value="remove" />
+                    <el-option label="显示提示" value="placeholder" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item v-if="rowForm.emptyStrategy === 'placeholder'" label="提示文字">
+                  <el-input
+                    v-model="rowForm.emptyPlaceholderText"
+                    placeholder="暂无明细数据"
+                    @change="applyRowLoop"
+                  />
+                </el-form-item>
+                <el-form-item label="表头">
+                  <el-checkbox
+                    v-model="rowForm.repeatHeaderRow"
+                    :disabled="activeRow.rowIndex === 0"
+                    @change="applyRowLoop"
+                  >
+                    跨页重复第一行
+                  </el-checkbox>
+                </el-form-item>
+              </template>
+              <div class="text-12px leading-18px text-[#909399]">
+                明细行按数据集的每行数据复制一行，只支持单层；行里不能有跨行合并的单元格
+              </div>
+            </el-form>
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+
+      <el-dialog v-model="dataSetVisible" title="数据集管理">
+        <el-table
+          :data="dataSetOptions"
+          tooltip-effect="dark"
+          class="w-full"
+          max-height="60vh"
+          @selection-change="(rows: AjDataSetRespVO[]) => (dataSetSelection = rows)"
+        >
+          <el-table-column type="selection" width="55" />
+          <el-table-column label="数据集名称" width="120" prop="name" />
+          <el-table-column prop="description" label="数据集描述" width="180" />
+          <el-table-column prop="code" label="数据集编码" show-overflow-tooltip />
+        </el-table>
+        <template #footer>
+          <el-button @click="dataSetVisible = false">取 消</el-button>
+          <el-button type="primary" @click="addSelectedDataSets">确定 </el-button>
+        </template>
+      </el-dialog>
+
+      <!-- 导入 docx：按次选择处理方式，默认服务端；两种方式都只生成可预览的文档，点保存才写库 -->
+      <el-dialog v-model="importVisible" title="导入docx" width="440px">
+        <el-radio-group v-model="importMode" class="flex flex-col !items-start">
+          <el-radio :value="IO_MODE.SERVER">服务端处理（默认）：上传到后端，用 POI 解析</el-radio>
+          <el-radio v-if="ioCapabilities.docxImport" :value="IO_MODE.BROWSER">
+            浏览器处理：用 yudao-univer 在本地解析，不上传文件
+          </el-radio>
+        </el-radio-group>
+        <div class="mt-10px text-12px leading-18px text-[#909399]">
+          导入后替换当前文档内容并列出不保留的元素，点「保存」才写库；处理失败时提示错误，不会自动换另一种方式
+        </div>
+        <template #footer>
+          <el-button @click="importVisible = false">取 消</el-button>
+          <el-button type="primary" @click="chooseImportFile">选择文件</el-button>
+        </template>
+      </el-dialog>
+    </template>
+  </div>
+</template>
 
 <style scoped lang="scss">
 // 工具栏的图标按钮：覆盖 el-button 链接按钮的内边距、字号、颜色

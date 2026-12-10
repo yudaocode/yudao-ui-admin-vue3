@@ -4,9 +4,6 @@
  * @Last Modified by:   qianlishi
  * @Last Modified time: 2022-3-14 14:04:24
  !-->
-<template>
-  <div class="wh-full overflow-hidden" :style="computedStyleColor">{{ styleColor.text }}</div>
-</template>
 <script lang="ts" setup>
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
@@ -218,3 +215,7 @@ onMounted(() => {
   setOptionsData()
 })
 </script>
+
+<template>
+  <div class="wh-full overflow-hidden" :style="computedStyleColor">{{ styleColor.text }}</div>
+</template>

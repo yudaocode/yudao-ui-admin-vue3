@@ -3,19 +3,6 @@
   方向：径向（每个名称占一个角度扇区，柱子从内向外）或环形（每个名称一圈，柱子沿圆周）。
   径向刻度默认放在 0° 方向并隐藏与柱子重叠的分隔线，避免刻度文字压在柱子上
 -->
-<template>
-  <div :style="styleObj">
-    <Echart
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import { useFlowChartData } from '../flow/useFlowChartData'
@@ -120,3 +107,16 @@ watch(
 setOptionsData()
 registerLinkageTarget() // 联动-目标组件逻辑
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

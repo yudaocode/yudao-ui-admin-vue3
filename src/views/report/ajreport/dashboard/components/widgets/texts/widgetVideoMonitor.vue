@@ -1,64 +1,6 @@
-<template>
-  <div class="h-full w-full flex flex-row rounded-10px p-10px" :style="styleObj">
-    <div
-      class="h-full min-w-200px flex flex-[0.3] flex-col pr-10px"
-      :style="videoListStyle2"
-      v-loading="loading"
-      v-if="isShowList"
-    >
-      <!-- video-check-list、check-box、list-active 也是 setProStyle、handleCheck 查找元素写 CSS 变量的选择器，不能去掉；
-           悬停色、选中色、选中文字色取这些 CSS 变量（--hover-list-color、--hover-list-font-color），未写入时用默认色 -->
-      <div
-        class="video-check-list flex-1 overflow-y-auto rounded-10px bg-[rgb(0_59_81)] px-10px py-6px"
-        :style="videoListStyle"
-      >
-        <ul>
-          <li
-            class="!mb-4px flex flex-row cursor-pointer list-none items-center rounded-10px !px-10px !py-4px text-white hover:bg-[var(--hover-list-color,rgb(10_39_50/100%))]"
-            :style="videoListLiStyle"
-            @click="handleCheck(item)"
-            v-for="item in monitorPointList"
-            :key="item.devid"
-            :class="
-              checkVideos.indexOf(item.devid) !== -1
-                ? 'list-active bg-[var(--hover-list-color,rgb(10_39_50/100%))] !c-[var(--hover-list-font-color,#fff)]'
-                : ''
-            "
-          >
-            <span
-              :style="videoListCheckStyle"
-              class="check-box inline-block h-14px w-14px border-2 border-white rounded-4px border-solid"
-              :class="
-                checkVideos.indexOf(item.devid) !== -1
-                  ? 'check-active relative bg-[rgb(10_39_50/100%)]'
-                  : ''
-              "
-            ></span>
-            <span class="ml-10px font-bold">{{ item.monitorName }}</span>
-          </li>
-        </ul>
-        <div
-          class="h-full w-full flex flex-row items-center justify-center text-14px text-white font-bold"
-          v-if="monitorPointList.length === 0"
-        >
-          <span>暂无数据</span>
-        </div>
-      </div>
-    </div>
-    <!-- 监控视频区域 -->
-    <div class="flex flex-1 flex-row items-center justify-center text-14px">
-      <FlvVideo
-        :indexs="JSON.parse(JSON.stringify(checkVideos))"
-        :styleObj="videoWrapperStyle"
-        ref="video"
-      />
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
-import FlvVideo from './FlvVideo.vue'
+import FlvVideo from './flv-video.vue'
 
 defineOptions({ name: 'WidgetVideoMonitor' })
 
@@ -252,6 +194,64 @@ onBeforeUnmount(() => {
   if (autoPlayTimer) clearTimeout(autoPlayTimer)
 })
 </script>
+
+<template>
+  <div class="h-full w-full flex flex-row rounded-10px p-10px" :style="styleObj">
+    <div
+      class="h-full min-w-200px flex flex-[0.3] flex-col pr-10px"
+      :style="videoListStyle2"
+      v-loading="loading"
+      v-if="isShowList"
+    >
+      <!-- video-check-list、check-box、list-active 也是 setProStyle、handleCheck 查找元素写 CSS 变量的选择器，不能去掉；
+           悬停色、选中色、选中文字色取这些 CSS 变量（--hover-list-color、--hover-list-font-color），未写入时用默认色 -->
+      <div
+        class="video-check-list flex-1 overflow-y-auto rounded-10px bg-[rgb(0_59_81)] px-10px py-6px"
+        :style="videoListStyle"
+      >
+        <ul>
+          <li
+            class="!mb-4px flex flex-row cursor-pointer list-none items-center rounded-10px !px-10px !py-4px text-white hover:bg-[var(--hover-list-color,rgb(10_39_50/100%))]"
+            :style="videoListLiStyle"
+            @click="handleCheck(item)"
+            v-for="item in monitorPointList"
+            :key="item.devid"
+            :class="
+              checkVideos.indexOf(item.devid) !== -1
+                ? 'list-active bg-[var(--hover-list-color,rgb(10_39_50/100%))] !c-[var(--hover-list-font-color,#fff)]'
+                : ''
+            "
+          >
+            <span
+              :style="videoListCheckStyle"
+              class="check-box inline-block h-14px w-14px border-2 border-white rounded-4px border-solid"
+              :class="
+                checkVideos.indexOf(item.devid) !== -1
+                  ? 'check-active relative bg-[rgb(10_39_50/100%)]'
+                  : ''
+              "
+            ></span>
+            <span class="ml-10px font-bold">{{ item.monitorName }}</span>
+          </li>
+        </ul>
+        <div
+          class="h-full w-full flex flex-row items-center justify-center text-14px text-white font-bold"
+          v-if="monitorPointList.length === 0"
+        >
+          <span>暂无数据</span>
+        </div>
+      </div>
+    </div>
+    <!-- 监控视频区域 -->
+    <div class="flex flex-1 flex-row items-center justify-center text-14px">
+      <FlvVideo
+        :indexs="JSON.parse(JSON.stringify(checkVideos))"
+        :styleObj="videoWrapperStyle"
+        ref="video"
+      />
+    </div>
+  </div>
+</template>
 
 <style scoped lang="scss">
 /* 选中的勾：伪元素画 ✓，颜色取 setProStyle 写入的 CSS 变量 --after-active-color */

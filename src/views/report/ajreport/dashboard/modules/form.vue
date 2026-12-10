@@ -1,5 +1,121 @@
+<!-- 大屏新增和编辑表单：基本信息和可见范围，设计内容在大屏设计器里 -->
+<script lang="ts" setup>
+import { UploadImg } from '@/components/UploadFile'
+import { createDashboard, getDashboard, updateDashboard } from '@/api/report/ajreport/dashboard'
+import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { CommonStatusEnum } from '@/utils/constants'
+import { AJ_CODE_PATTERN, AJ_REPORT_TYPE, AJ_VIEW_SCOPE } from '../../utils/constants'
+import { ViewScopeFormItems } from '../../components'
+
+defineOptions({ name: 'ReportAjDashboardForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const isUpdate = ref(false) // 打开时按入口编号确定，详情未返回或加载失败时仍按编辑处理
+const title = computed(() => `${isUpdate.value ? '编辑' : '新增'}大屏`)
+const formLoading = ref(false)
+const createFormData = (): AjReportSaveReqVO => ({
+  id: undefined,
+  code: '',
+  name: '',
+  groupName: '', // 分组暂不在表单展示，留空（后端可选）
+  type: AJ_REPORT_TYPE.DASHBOARD, // 大屏的类型固定 screen
+  picUrl: '',
+  description: '',
+  author: '',
+  status: CommonStatusEnum.ENABLE,
+  version: undefined,
+  viewScope: AJ_VIEW_SCOPE.ALL, // 新建默认全部可见
+  viewUserIds: [],
+  viewRoleIds: []
+})
+const formData = ref<AjReportSaveReqVO>(createFormData())
+const formRules = reactive({
+  name: [
+    { required: true, message: '请输入大屏名称', trigger: 'blur' },
+    { max: 100, message: '不超过100个字符', trigger: 'blur' }
+  ],
+  code: [
+    // 编码修改时禁用，校验规则新增和修改一致
+    { required: true, message: '请输入大屏编码', trigger: 'blur' },
+    { max: 50, message: '不超过50个字符', trigger: 'blur' },
+    { pattern: AJ_CODE_PATTERN, message: '英文字母、数字或下划线', trigger: 'blur' }
+  ],
+  author: [{ max: 512, message: '不超过512个字符', trigger: 'blur' }],
+  description: [{ max: 255, message: '不超过255个字符', trigger: 'blur' }]
+})
+const formRef = ref()
+
+/** 打开弹窗 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  isUpdate.value = !!id
+  resetForm()
+  // 修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      // 直接使用详情；接口可能返回 null（已删除等），此时提示并关闭弹窗，不回退默认值
+      const detail = await getDashboard(id)
+      if (!detail) {
+        message.error('报表不存在')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = detail
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    // 可见范围：选「全部」时不带用户、角色
+    const specified = formData.value.viewScope === AJ_VIEW_SCOPE.SPECIFIED
+    const data: AjReportSaveReqVO = {
+      ...formData.value,
+      viewUserIds: specified ? formData.value.viewUserIds : [],
+      viewRoleIds: specified ? formData.value.viewRoleIds : []
+    }
+    // 新增后留在列表，只提示、关闭弹窗、刷新列表；设计走列表上的「设计」按钮
+    if (isUpdate.value) {
+      await updateDashboard(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createDashboard(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = createFormData()
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open }) // 提供打开弹窗的方法
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="640">
+  <Dialog v-model="dialogVisible" :title="title" width="640">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -11,11 +127,7 @@
         <el-input v-model="formData.name" placeholder="请输入大屏名称" />
       </el-form-item>
       <el-form-item label="大屏编码" prop="code">
-        <el-input
-          v-model="formData.code"
-          :disabled="formType === 'update'"
-          placeholder="唯一标识"
-        />
+        <el-input v-model="formData.code" :disabled="isUpdate" placeholder="唯一标识" />
       </el-form-item>
       <el-form-item label="制作人" prop="author">
         <el-input v-model="formData.author" placeholder="请输入制作人" />
@@ -42,8 +154,7 @@
       <el-form-item label="缩略图" prop="picUrl">
         <UploadImg v-model="formData.picUrl" height="120px" width="200px" />
       </el-form-item>
-      <!-- 可见范围：有更新权限、能打开这张报表的人都可以改 -->
-      <!-- TODO DONE @AI：可见范围，放在最后，其它的也是噢；已挪到最后，DocumentForm 同步（只有这两个表单用到） -->
+      <!-- 可见范围：放在表单最后；有更新权限、能打开这张报表的人都可以改 -->
       <ViewScopeFormItems
         v-model:view-scope="formData.viewScope"
         v-model:view-user-ids="formData.viewUserIds"
@@ -56,119 +167,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { UploadImg } from '@/components/UploadFile'
-import { createDashboard, getDashboard, updateDashboard } from '@/api/report/ajreport/dashboard'
-import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import { AJ_CODE_PATTERN, AJ_REPORT_TYPE, AJ_VIEW_SCOPE } from '../../utils/constants'
-import { ViewScopeFormItems } from '../../components'
-
-/** 大屏的新增、编辑表单：基本信息和可见范围，设计内容在大屏设计器里 */
-defineOptions({ name: 'ReportAjDashboardForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const createFormData = (): AjReportSaveReqVO => ({
-  id: undefined,
-  code: '',
-  name: '',
-  groupName: '', // 分组暂不在表单展示，留空 TODO DONE @AI：不要 default，按需填写呢。已改为留空（后端可选），DocumentForm 同步
-  type: AJ_REPORT_TYPE.DASHBOARD, // 大屏的类型固定 screen
-  picUrl: '',
-  description: '',
-  author: '',
-  status: CommonStatusEnum.ENABLE,
-  version: undefined,
-  viewScope: AJ_VIEW_SCOPE.ALL, // 新建默认全部可见
-  viewUserIds: [],
-  viewRoleIds: []
-})
-const formData = ref<AjReportSaveReqVO>(createFormData())
-const formRules = reactive({
-  name: [
-    { required: true, message: '请输入大屏名称', trigger: 'blur' },
-    { max: 100, message: '不超过100个字符', trigger: 'blur' }
-  ],
-  code: [
-    // TODO DONE @AI：是不是 disabled 掉，就不用这个校验了噢？检查下；项目未上线、无历史数据，改为普通声明式校验，修改时不再跳过（编码仍禁用）
-    { required: true, message: '请输入大屏编码', trigger: 'blur' },
-    { max: 50, message: '不超过50个字符', trigger: 'blur' },
-    { pattern: AJ_CODE_PATTERN, message: '英文字母、数字或下划线', trigger: 'blur' }
-  ],
-  author: [{ max: 512, message: '不超过512个字符', trigger: 'blur' }],
-  description: [{ max: 255, message: '不超过255个字符', trigger: 'blur' }]
-})
-const formRef = ref()
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      // TODO DONE @AI：不用 default 吧？相信后端的返回，按照标准的 detail 复制就行了吧。已直接用详情，DocumentForm 同步
-      // TODO DONE @AI：接口可能 success(null)（已删除等），null 时提示并关闭弹窗，不回退默认值
-      const detail = await getDashboard(id)
-      if (!detail) {
-        message.error('报表不存在')
-        dialogVisible.value = false
-        return
-      }
-      formData.value = detail
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供打开弹窗的方法
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    // 可见范围：选「全部」时不带用户、角色
-    const specified = formData.value.viewScope === AJ_VIEW_SCOPE.SPECIFIED
-    const data: AjReportSaveReqVO = {
-      ...formData.value,
-      viewUserIds: specified ? formData.value.viewUserIds : [],
-      viewRoleIds: specified ? formData.value.viewRoleIds : []
-    }
-    // TODO DONE @AI：为什么要 created 事件偶尔？已确认去掉（大屏、数据报表一起）：新建后留在列表，仅提示、关闭弹窗、刷新列表；设计仍走列表上的「设计」按钮
-    if (formType.value === 'create') {
-      await createDashboard(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateDashboard(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = createFormData()
-  formRef.value?.resetFields()
-}
-</script>

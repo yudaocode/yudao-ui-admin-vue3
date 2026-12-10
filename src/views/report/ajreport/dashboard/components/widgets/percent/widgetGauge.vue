@@ -1,16 +1,3 @@
-<template>
-  <div :style="styleObj">
-    <Echart
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
@@ -348,3 +335,16 @@ onMounted(() => {
   registerLinkageTarget()
 })
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

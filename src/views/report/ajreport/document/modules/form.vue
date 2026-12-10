@@ -1,5 +1,129 @@
+<!-- 数据报表新增和编辑表单：Excel、Word、PDF 共用，基本信息和可见范围，设计内容在各类型设计器里 -->
+<script lang="ts" setup>
+import { UploadImg } from '@/components/UploadFile'
+import { createDocument, getDocument, updateDocument } from '@/api/report/ajreport/document'
+import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
+import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { CommonStatusEnum } from '@/utils/constants'
+import {
+  AJ_CODE_PATTERN,
+  AJ_DOCUMENT_TYPES,
+  AJ_REPORT_TYPE,
+  AJ_VIEW_SCOPE
+} from '../../utils/constants'
+import { ViewScopeFormItems } from '../../components'
+
+defineOptions({ name: 'ReportAjDocumentForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const isUpdate = ref(false) // 打开时按入口编号确定，详情未返回或加载失败时仍按编辑处理
+const title = computed(() => `${isUpdate.value ? '编辑' : '新增'}报表`)
+const formLoading = ref(false)
+const typeOptions = computed(() =>
+  getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE).filter((dict) =>
+    AJ_DOCUMENT_TYPES.includes(dict.value)
+  )
+) // 类型下拉：只列 Excel、Word、PDF（字典里还有大屏）
+const createFormData = (): AjReportSaveReqVO => ({
+  id: undefined,
+  code: '',
+  name: '',
+  groupName: '', // 分组暂不在表单展示，留空
+  type: AJ_REPORT_TYPE.EXCEL,
+  picUrl: '',
+  description: '',
+  author: '',
+  status: CommonStatusEnum.ENABLE,
+  version: undefined,
+  viewScope: AJ_VIEW_SCOPE.ALL, // 新建默认全部可见
+  viewUserIds: [],
+  viewRoleIds: []
+})
+const formData = ref<AjReportSaveReqVO>(createFormData())
+const formRules = reactive({
+  name: [
+    { required: true, message: '请输入报表名称', trigger: 'blur' },
+    { max: 100, message: '不超过100个字符', trigger: 'blur' }
+  ],
+  code: [
+    { required: true, message: '请输入报表编码', trigger: 'blur' },
+    { max: 50, message: '不超过50个字符', trigger: 'blur' },
+    { pattern: AJ_CODE_PATTERN, message: '英文字母、数字或下划线', trigger: 'blur' }
+  ],
+  type: [{ required: true, message: '请选择报表类型', trigger: 'change' }],
+  author: [{ max: 512, message: '不超过512个字符', trigger: 'blur' }],
+  description: [{ max: 255, message: '不超过255个字符', trigger: 'blur' }]
+})
+const formRef = ref()
+
+/** 打开弹窗 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  isUpdate.value = !!id
+  resetForm()
+  // 修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      const detail = await getDocument(id)
+      if (!detail) {
+        message.error('报表不存在')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = detail
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    // 可见范围：选「全部」时不带用户、角色
+    const specified = formData.value.viewScope === AJ_VIEW_SCOPE.SPECIFIED
+    const data: AjReportSaveReqVO = {
+      ...formData.value,
+      viewUserIds: specified ? formData.value.viewUserIds : [],
+      viewRoleIds: specified ? formData.value.viewRoleIds : []
+    }
+    if (isUpdate.value) {
+      await updateDocument(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createDocument(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = createFormData()
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open }) // 提供打开弹窗的方法
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="640">
+  <Dialog v-model="dialogVisible" :title="title" width="640">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -11,16 +135,12 @@
         <el-input v-model="formData.name" placeholder="请输入报表名称" />
       </el-form-item>
       <el-form-item label="报表编码" prop="code">
-        <el-input
-          v-model="formData.code"
-          :disabled="formType === 'update'"
-          placeholder="唯一标识"
-        />
+        <el-input v-model="formData.code" :disabled="isUpdate" placeholder="唯一标识" />
       </el-form-item>
       <el-form-item label="报表类型" prop="type">
         <el-select
           v-model="formData.type"
-          :disabled="formType === 'update'"
+          :disabled="isUpdate"
           placeholder="请选择报表类型"
           class="!w-full"
         >
@@ -70,126 +190,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { UploadImg } from '@/components/UploadFile'
-import { createDocument, getDocument, updateDocument } from '@/api/report/ajreport/document'
-import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import {
-  AJ_CODE_PATTERN,
-  AJ_DOCUMENT_TYPES,
-  AJ_REPORT_TYPE,
-  AJ_VIEW_SCOPE
-} from '../../utils/constants'
-import { ViewScopeFormItems } from '../../components'
-
-/** 数据报表（Excel、Word、PDF）的新增、编辑表单；基本信息和可见范围，设计内容在各类型设计器里 */
-defineOptions({ name: 'ReportAjDocumentForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const typeOptions = computed(() =>
-  getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE).filter((dict) =>
-    AJ_DOCUMENT_TYPES.includes(dict.value)
-  )
-) // 类型下拉：只列 Excel、Word、PDF（字典里还有大屏）
-const createFormData = (): AjReportSaveReqVO => ({
-  id: undefined,
-  code: '',
-  name: '',
-  groupName: '', // 分组暂不在表单展示，留空
-  type: AJ_REPORT_TYPE.EXCEL,
-  picUrl: '',
-  description: '',
-  author: '',
-  status: CommonStatusEnum.ENABLE,
-  version: undefined,
-  viewScope: AJ_VIEW_SCOPE.ALL, // 新建默认全部可见
-  viewUserIds: [],
-  viewRoleIds: []
-})
-const formData = ref<AjReportSaveReqVO>(createFormData())
-const formRules = reactive({
-  name: [
-    { required: true, message: '请输入报表名称', trigger: 'blur' },
-    { max: 100, message: '不超过100个字符', trigger: 'blur' }
-  ],
-  code: [
-    { required: true, message: '请输入报表编码', trigger: 'blur' },
-    { max: 50, message: '不超过50个字符', trigger: 'blur' },
-    { pattern: AJ_CODE_PATTERN, message: '英文字母、数字或下划线', trigger: 'blur' }
-  ],
-  type: [{ required: true, message: '请选择报表类型', trigger: 'change' }],
-  author: [{ max: 512, message: '不超过512个字符', trigger: 'blur' }],
-  description: [{ max: 255, message: '不超过255个字符', trigger: 'blur' }]
-})
-const formRef = ref()
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      const detail = await getDocument(id)
-      if (!detail) {
-        message.error('报表不存在')
-        dialogVisible.value = false
-        return
-      }
-      formData.value = detail
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供打开弹窗的方法
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    // 可见范围：选「全部」时不带用户、角色
-    const specified = formData.value.viewScope === AJ_VIEW_SCOPE.SPECIFIED
-    const data: AjReportSaveReqVO = {
-      ...formData.value,
-      viewUserIds: specified ? formData.value.viewUserIds : [],
-      viewRoleIds: specified ? formData.value.viewRoleIds : []
-    }
-    if (formType.value === 'create') {
-      await createDocument(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateDocument(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = createFormData()
-  formRef.value?.resetFields()
-}
-</script>

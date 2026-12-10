@@ -1,12 +1,3 @@
-<template>
-  <el-input
-    class="widget-input"
-    :style="styleObj"
-    v-model="inputValue"
-    :placeholder="placeholder"
-    @change="change"
-  />
-</template>
 <script lang="ts" setup>
 import {
   useWidget,
@@ -68,6 +59,17 @@ onMounted(() => {
   inputValue.value = toInputText(optionsSetup.value.defaultValue)
 })
 </script>
+
+<template>
+  <el-input
+    class="widget-input"
+    :style="styleObj"
+    v-model="inputValue"
+    :placeholder="placeholder"
+    @change="change"
+  />
+</template>
+
 <style scoped lang="scss">
 .widget-input {
   :deep(.el-input__wrapper) {

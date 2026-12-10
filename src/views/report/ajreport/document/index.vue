@@ -1,3 +1,181 @@
+<!-- 数据报表列表页 -->
+<script lang="ts" setup>
+import { checkPermi } from '@/utils/permission'
+import { deleteDocument, deleteDocumentList, getDocumentPage } from '@/api/report/ajreport/document'
+import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
+import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import {
+  AJ_DOCUMENT_TYPES,
+  AJ_PERMISSION,
+  AJ_REPORT_TYPE,
+  getReportPagePath,
+  getReportPermission
+} from '../utils/constants'
+import { ReportCard } from '../components'
+import { ShareForm } from '../share/components'
+import DocumentForm from './modules/form.vue'
+import DocumentCopyForm from './modules/copy-form.vue'
+
+/** 数据报表（Excel、Word、PDF）列表：基本信息、可见范围的增删改，设计、预览在新窗口打开 */
+defineOptions({ name: 'ReportAjDocument' })
+
+const message = useMessage()
+const { t } = useI18n()
+const router = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<AjReportRespVO[]>([])
+const queryParams = reactive<AjReportPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  type: undefined,
+  name: undefined,
+  code: undefined,
+  author: undefined
+})
+const queryFormRef = ref()
+
+const TYPE_ICONS: Record<string, string> = {
+  [AJ_REPORT_TYPE.EXCEL]: 'fa-solid:file-excel',
+  [AJ_REPORT_TYPE.WORD]: 'fa-solid:file-word',
+  [AJ_REPORT_TYPE.PDF]: 'fa-solid:file-pdf'
+} // 各类型在卡片上的图标
+const typeOptions = computed(() =>
+  getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE).filter((dict) =>
+    AJ_DOCUMENT_TYPES.includes(dict.value)
+  )
+) // 类型筛选：只列 Excel、Word、PDF（字典里还有大屏）
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getDocumentPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+    // 只保留还在当前页的勾选：翻页、筛选、删除之后，看不见的报表不会留在批量删除里
+    checkedIds.value = checkedIds.value.filter((id) => data.list.some((row) => row.id === id))
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+const formRef = ref()
+/** 新增或编辑数据报表 */
+function handleForm(id?: number) {
+  formRef.value.open(id)
+}
+
+/** 「更多」里至少有一个有权限的操作时才显示 */
+function hasMoreAction(row: AjReportRespVO) {
+  return checkPermi([
+    AJ_PERMISSION.DOCUMENT.update,
+    AJ_PERMISSION.DOCUMENT.create,
+    getReportPermission(row.type, 'share'),
+    AJ_PERMISSION.DOCUMENT.delete
+  ])
+}
+
+/** 在新窗口打开预览、设计页（路由由宿主的静态路由提供） */
+function handleOpenPage(row: { code: string; type: string }, page: 'viewer' | 'designer') {
+  const route = router.resolve({
+    path: getReportPagePath(row.type, page),
+    query: { reportCode: row.code }
+  })
+  window.open(route.href, '_blank')
+}
+
+const copyFormRef = ref()
+const shareFormRef = ref()
+
+/** 更多操作 */
+function handleCommand(command: string, row: AjReportRespVO) {
+  switch (command) {
+    case 'update':
+      handleForm(row.id)
+      break
+    case 'share':
+      shareFormRef.value.open({
+        reportCode: row.code,
+        reportName: row.name,
+        reportType: row.type
+      })
+      break
+    case 'copy':
+      copyFormRef.value.open(row)
+      break
+    case 'delete':
+      handleDelete(row.id!)
+      break
+  }
+}
+
+/** 删除数据报表 */
+async function handleDelete(id: number) {
+  try {
+    // 删除的二次确认：后端会连带删除报表内容，并同时撤销该报表的全部分享
+    await message.delConfirm(
+      '删除报表会同时删除报表内容，并同时撤销该报表的全部分享，是否确认删除？'
+    )
+    // 发起删除
+    await deleteDocument(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+const canDelete = computed(() => checkPermi([AJ_PERMISSION.DOCUMENT.delete]))
+const checkedIds = ref<number[]>([]) // 勾选的报表编号，只含当前页的
+const allChecked = computed(
+  () => list.value.length > 0 && list.value.every((row) => checkedIds.value.includes(row.id!))
+)
+/** 勾选或取消勾选单个数据报表 */
+function handleCheck(id: number, checked: boolean) {
+  checkedIds.value = checked
+    ? checkedIds.value.concat(id)
+    : checkedIds.value.filter((item) => item !== id)
+}
+/** 全选或取消全选当前页的数据报表 */
+function handleCheckAll(checked: boolean) {
+  checkedIds.value = checked ? list.value.map((row) => row.id!) : []
+}
+
+/** 批量删除数据报表 */
+async function handleDeleteBatch() {
+  try {
+    // 删除的二次确认：后端会连带删除报表内容，并同时撤销该报表的全部分享
+    await message.delConfirm(
+      '删除报表会同时删除报表内容，并同时撤销该报表的全部分享，是否确认删除？'
+    )
+    // 发起批量删除
+    await deleteDocumentList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -52,11 +230,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['report:aj:document:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -76,13 +254,7 @@
 
   <!-- 列表 -->
   <ContentWrap>
-    <!-- 全选当前页：有删除权限时才有勾选 -->
-    <!-- TODO @AI：这种交互是必须的么？貌似项目里都没类似的，帮忙看看噢。其它的也检查下。（先讨论）
-     不是必须：卡片列表里只有这里有勾选、全选当前页、批量删除；大屏、打印模板同样是卡片，只在「更多」里单个删除；
-     数据源、数据集、分享是表格，用 el-table 的多选（项目通用）。倾向去掉卡片勾选和全选、批量删除，与大屏、打印模板一致
-     System 风格核对：system/user、system/post 等都是 el-table 的 selection-change + 工具栏「批量删除」，没有卡片勾选；
-     项目里只有本页给 ReportCard 开了 checkable。去掉属于删减产品能力（/report/aj/document/delete-list 也会没有前端入口），
-     本轮不改，保留为讨论项：确认去掉后连同 ReportCard 的 checkable 一起删 -->
+    <!-- 全选当前页：有删除权限时才有勾选；卡片列表中只有本页开启 ReportCard 的 checkable，是批量删除（delete-list）的前端入口 -->
     <div v-if="canDelete && list.length > 0" class="mb-12px">
       <el-checkbox
         :model-value="allChecked"
@@ -113,7 +285,7 @@
         @update:checked="(value) => handleCheck(item.id!, value)"
       >
         <template #tags>
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status!" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="item.status!" />
         </template>
         <div v-if="item.author" class="truncate" :title="item.author">
           制作人：{{ item.author }}
@@ -126,7 +298,7 @@
             v-if="checkPermi([getReportPermission(item.type, 'query')])"
             link
             type="primary"
-            @click="openReportPage(item, 'viewer')"
+            @click="handleOpenPage(item, 'viewer')"
           >
             <Icon icon="ep:view" class="mr-3px" /> 预览
           </el-button>
@@ -134,7 +306,7 @@
             v-if="checkPermi([getReportPermission(item.type, 'design')])"
             link
             type="primary"
-            @click="openReportPage(item, 'designer')"
+            @click="handleOpenPage(item, 'designer')"
           >
             <Icon icon="ep:edit" class="mr-3px" /> 设计
           </el-button>
@@ -174,191 +346,14 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <DocumentForm ref="formRef" @success="getList" />
+  <DocumentForm ref="formRef" @success="handleRefresh" />
   <!-- 复制弹窗 -->
-  <DocumentCopyForm ref="copyFormRef" @success="getList" />
+  <DocumentCopyForm ref="copyFormRef" @success="handleRefresh" />
   <!-- 分享弹窗 -->
   <ShareForm ref="shareFormRef" />
 </template>
-<script lang="ts" setup>
-import { checkPermi } from '@/utils/permission'
-import { deleteDocument, deleteDocumentList, getDocumentPage } from '@/api/report/ajreport/document'
-import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import {
-  AJ_DOCUMENT_TYPES,
-  AJ_PERMISSION,
-  AJ_REPORT_TYPE,
-  getReportPagePath,
-  getReportPermission
-} from '../utils/constants'
-import { ReportCard } from '../components'
-import { ShareForm } from '../share/components'
-import DocumentForm from './modules/form.vue'
-import DocumentCopyForm from './modules/copy-form.vue'
-
-/** 数据报表（Excel、Word、PDF）列表：基本信息、可见范围的增删改，设计、预览在新窗口打开 */
-defineOptions({ name: 'ReportAjDocument' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const router = useRouter() // 路由
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总条数
-const list = ref<AjReportRespVO[]>([]) // 列表的数据
-const queryParams = reactive<AjReportPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  type: undefined,
-  name: undefined,
-  code: undefined,
-  author: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 各类型在卡片上的图标 */
-const TYPE_ICONS: Record<string, string> = {
-  [AJ_REPORT_TYPE.EXCEL]: 'fa-solid:file-excel',
-  [AJ_REPORT_TYPE.WORD]: 'fa-solid:file-word',
-  [AJ_REPORT_TYPE.PDF]: 'fa-solid:file-pdf'
-}
-/** 类型筛选：只列 Excel、Word、PDF（字典里还有大屏） */
-const typeOptions = computed(() =>
-  getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE).filter((dict) =>
-    AJ_DOCUMENT_TYPES.includes(dict.value)
-  )
-)
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getDocumentPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-    // 只保留还在当前页的勾选：翻页、筛选、删除之后，看不见的报表不会留在批量删除里
-    checkedIds.value = checkedIds.value.filter((id) => data.list.some((row) => row.id === id))
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref() // 表单 Ref
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 「更多」里至少有一个有权限的操作时才显示 */
-const hasMoreAction = (row: AjReportRespVO) => {
-  return checkPermi([
-    AJ_PERMISSION.DOCUMENT.update,
-    AJ_PERMISSION.DOCUMENT.create,
-    getReportPermission(row.type, 'share'),
-    AJ_PERMISSION.DOCUMENT.delete
-  ])
-}
-
-/** 在新窗口打开预览、设计页（路由由宿主的静态路由提供） */
-const openReportPage = (row: { code: string; type: string }, page: 'viewer' | 'designer') => {
-  const route = router.resolve({
-    path: getReportPagePath(row.type, page),
-    query: { reportCode: row.code }
-  })
-  window.open(route.href, '_blank')
-}
-
-/** 复制、分享操作 */
-const copyFormRef = ref() // 复制表单 Ref
-const shareFormRef = ref() // 分享表单 Ref
-
-/** 更多操作 */
-const handleCommand = (command: string, row: AjReportRespVO) => {
-  switch (command) {
-    case 'update':
-      openForm('update', row.id)
-      break
-    case 'share':
-      shareFormRef.value.open({
-        reportCode: row.code,
-        reportName: row.name,
-        reportType: row.type
-      })
-      break
-    case 'copy':
-      copyFormRef.value.open(row)
-      break
-    case 'delete':
-      handleDelete(row.id!)
-      break
-  }
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认：后端会连带删除报表内容，并同时撤销该报表的全部分享
-    await message.delConfirm(
-      '删除报表会同时删除报表内容，并同时撤销该报表的全部分享，是否确认删除？'
-    )
-    // 发起删除
-    await deleteDocument(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除按钮操作 */
-const canDelete = computed(() => checkPermi([AJ_PERMISSION.DOCUMENT.delete]))
-const checkedIds = ref<number[]>([]) // 勾选的报表编号，只含当前页的
-const allChecked = computed(
-  () => list.value.length > 0 && list.value.every((row) => checkedIds.value.includes(row.id!))
-)
-const handleCheck = (id: number, checked: boolean) => {
-  checkedIds.value = checked
-    ? checkedIds.value.concat(id)
-    : checkedIds.value.filter((item) => item !== id)
-}
-const handleCheckAll = (checked: boolean) => {
-  checkedIds.value = checked ? list.value.map((row) => row.id!) : []
-}
-
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认：后端会连带删除报表内容，并同时撤销该报表的全部分享
-    await message.delConfirm(
-      '删除报表会同时删除报表内容，并同时撤销该报表的全部分享，是否确认删除？'
-    )
-    // 发起批量删除
-    await deleteDocumentList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

@@ -1,17 +1,3 @@
-<template>
-  <div :style="styleObj">
-    <Echart
-      v-if="show"
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axis'
@@ -505,3 +491,17 @@ onMounted(() => {
   registerChartLinkage(myVChart) // 联动-源组件逻辑（需要 myVChart 的 chart，所以放在 mounted）
 })
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      v-if="show"
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

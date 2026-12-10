@@ -117,7 +117,7 @@ const receiveFile = async (option: AxiosRequestConfig) => {
 /** 访问令牌放在请求头 Aj-Share-Token 里 */
 const withToken = (shareToken: string) => ({ 'Aj-Share-Token': shareToken })
 
-/** 获得分享信息：不存在、已禁用、已过期时统一返回链接已失效 */
+/** 查询分享基本信息：不存在、已禁用、已过期时统一返回链接已失效 */
 export const getShareAccessInfo = async (code: string) => {
   return await send<AjShareInfoRespVO>({
     method: 'GET',
@@ -135,7 +135,7 @@ export const verifyShareAccess = async (code: string, password?: string) => {
   })
 }
 
-/** 获得大屏设计内容（匿名）：报表不存在时返回空对象 */
+/** 查询大屏设计内容（匿名）：报表不存在时返回空对象 */
 export const getShareDashboard = async (shareToken: string) => {
   return await send<AjDashboardDesignRespVO>({
     method: 'GET',
@@ -144,7 +144,7 @@ export const getShareDashboard = async (shareToken: string) => {
   })
 }
 
-/** 大屏组件取数（匿名）：数据集必须是该大屏已保存组件引用的 */
+/** 查询大屏单个图层的数据（匿名）：数据集必须是该大屏已保存组件引用的 */
 export const getShareDashboardData = async (shareToken: string, data: AjDashboardGetDataReqVO) => {
   return await send<AjDashboardDataRespVO>({
     method: 'POST',
@@ -154,7 +154,7 @@ export const getShareDashboardData = async (shareToken: string, data: AjDashboar
   })
 }
 
-/** 大屏表格分页取数（匿名）：contextData 带 pageNo、pageSize */
+/** 查询大屏表格组件的数据分页（匿名）：contextData 带 pageNo、pageSize */
 export const getShareDashboardDataPage = async (
   shareToken: string,
   data: AjDashboardGetDataReqVO
@@ -167,7 +167,7 @@ export const getShareDashboardDataPage = async (
   })
 }
 
-/** 获得数据报表（匿名）：还没保存过内容时返回空 */
+/** 查询数据报表（匿名）：还没保存过内容时返回空 */
 export const getShareDocument = async (shareToken: string) => {
   return await send<AjShareDocumentRespVO | null>({
     method: 'GET',
@@ -206,7 +206,7 @@ export const printShareDocument = async (shareToken: string, data: AjShareDocume
   })
 }
 
-/** 获得打印模板（匿名） */
+/** 查询打印模板（匿名） */
 export const getSharePrint = async (shareToken: string) => {
   return await send<AjSharePrintRespVO | null>({
     method: 'GET',
@@ -215,7 +215,7 @@ export const getSharePrint = async (shareToken: string) => {
   })
 }
 
-/** 打印模板取数（匿名）：没有关联数据集时返回空数组 */
+/** 按打印模板关联的数据集取数（匿名）：没有关联数据集时返回空数组 */
 export const getSharePrintData = async (shareToken: string, data: AjSharePrintReqVO = {}) => {
   return await send<Record<string, any>[]>({
     method: 'POST',

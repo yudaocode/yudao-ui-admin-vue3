@@ -4,18 +4,6 @@
  * @LastEditors: qianlishi qianlishi@anji-plus.com
  * @LastEditTime: 2023-04-20 13:54:57
 -->
-<template>
-  <el-date-picker
-    :key="pickerKey"
-    :style="styleObj"
-    v-model="timeValue"
-    :value-format="valueFormat"
-    :shortcuts="shortcutOptions"
-    :disabled-date="disabledDate"
-    :type="pickerType"
-    @change="change"
-  />
-</template>
 <script lang="ts" setup>
 import {
   useWidget,
@@ -218,6 +206,20 @@ onMounted(() => {
   registerLinkageTarget() // 联动-目标组件逻辑
 })
 </script>
+
+<template>
+  <el-date-picker
+    :key="pickerKey"
+    :style="styleObj"
+    v-model="timeValue"
+    :value-format="valueFormat"
+    :shortcuts="shortcutOptions"
+    :disabled-date="disabledDate"
+    :type="pickerType"
+    @change="change"
+  />
+</template>
+
 <!-- 日期范围控件的起止输入框需保持白底深色字，背景色设置只作用在外层容器上；
      Element Plus 的输入框默认透明，设了半透明背景后文字几乎看不清。
      日期控件根节点拿不到本组件的 scoped 标记，所以这里用不带 scoped 的样式，并限定在设计器/查看器根类之下 -->

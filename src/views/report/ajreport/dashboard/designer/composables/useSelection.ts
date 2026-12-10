@@ -10,11 +10,11 @@ import { computed, nextTick, onBeforeUnmount, ref, shallowRef, type Ref } from '
  * 并单独记一次撤销（不与前后的修改合并）。
  * 未编组的多选仍按原来的方式整体拖动（startMulDrag、mulWidgetMove）
  *
- * 画布上的组件实例来自 index.vue 的 v-for 模板引用（WidgetShell.vue），读它暴露的 value（位置、groupId）、setActive，以及 $el（根节点）。
+ * 画布上的组件实例来自 index.vue 的 v-for 模板引用（widget-shell.vue），读它暴露的 value（位置、groupId）、setActive，以及 $el（根节点）。
  */
 export const useSelection = (ctx: {
   widgets: Ref<any[]> // 画布上的组件
-  widgetRefs: Ref<any[]> // 画布上的组件实例（WidgetShell.vue）
+  widgetRefs: Ref<any[]> // 画布上的组件实例（widget-shell.vue）
   grade: Ref<boolean> // 是否显示网格
   delayRun: (fn: () => void, ms: number) => void // 卸载时会清理的延时执行
   getWorkbenchPoint: (clientX: number, clientY: number) => { x: number; y: number }

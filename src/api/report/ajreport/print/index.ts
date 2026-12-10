@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
-import type { AjDataSetCodeRespVO } from '../dataset'
+import type { AjDataSetCodeRespVO } from '../data-set'
 import type { AjReportPageReqVO, AjReportRespVO } from '../report'
 
 /** 打印模板 Response VO */
@@ -57,7 +57,7 @@ export const getPrintPage = async (params: AjReportPageReqVO) => {
   })
 }
 
-/** 查询打印模板详情 */
+/** 查询打印模板 */
 export const getPrint = async (id: number) => {
   return await request.get<AjPrintRespVO>({ url: '/report/aj/print/get', params: { id } })
 }
@@ -77,7 +77,7 @@ export const createPrint = async (data: AjPrintSaveReqVO) => {
   return await request.post<number>({ url: '/report/aj/print/create', data })
 }
 
-/** 修改打印模板：只改名称、备注，必须带 version */
+/** 更新打印模板：只改名称、备注，必须带 version */
 export const updatePrint = async (data: AjPrintSaveReqVO) => {
   return await request.put<boolean>({ url: '/report/aj/print/update', data })
 }
@@ -89,7 +89,7 @@ export const designPrint = async (data: AjPrintDesignReqVO) => {
 
 /** 删除打印模板 */
 export const deletePrint = async (id: number) => {
-  return await request.delete({ url: '/report/aj/print/delete', params: { id } })
+  return await request.delete<boolean>({ url: '/report/aj/print/delete', params: { id } })
 }
 
 /** 复制打印模板 */
@@ -97,7 +97,7 @@ export const copyPrint = async (data: AjPrintCopyReqVO) => {
   return await request.post<number>({ url: '/report/aj/print/copy', data })
 }
 
-/** 获得模板关联的数据集：未关联或数据集已删除时为空 */
+/** 查询打印模板关联的数据集：未关联或数据集已删除时为空 */
 export const getPrintDataSet = async (id: number) => {
   return await request.get<AjDataSetCodeRespVO | null>({
     url: '/report/aj/print/get-data-set',
@@ -105,7 +105,7 @@ export const getPrintDataSet = async (id: number) => {
   })
 }
 
-/** 按模板关联的数据集取数 */
+/** 按打印模板关联的数据集取数 */
 export const getPrintData = async (data: AjPrintDataReqVO) => {
   return await request.post<Record<string, any>[]>({
     url: '/report/aj/print/data',

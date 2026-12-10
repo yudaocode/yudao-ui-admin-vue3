@@ -1,3 +1,131 @@
+<!-- 报表分享列表页 -->
+<script lang="ts" setup>
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { checkPermi } from '@/utils/permission'
+import type { AjSharePageReqVO, AjShareRespVO } from '@/api/report/ajreport/share'
+import { delayShare, deleteShare, deleteShareList, getSharePage } from '@/api/report/ajreport/share'
+import { resolveShareUrl } from '../utils/constants'
+import { useClipboard } from '@/hooks/web/useClipboard'
+import { Qrcode } from '@/components/Qrcode'
+
+defineOptions({ name: 'ReportAjShare' })
+
+const message = useMessage()
+const { t } = useI18n()
+const { copy: copyText } = useClipboard()
+const router = useRouter() // 路由：按部署路径补全分享链接
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<AjShareRespVO[]>([])
+const queryParams = reactive<AjSharePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  reportCode: undefined,
+  reportName: undefined,
+  validDays: undefined
+})
+const queryFormRef = ref()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSharePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 复制链接 */
+async function handleCopyUrl(row: AjShareRespVO) {
+  if (await copyText(resolveShareUrl(router, row.url))) {
+    message.success('已将url路径复制至剪切板！')
+  } else {
+    message.error('复制失败，请手动复制')
+  }
+}
+
+/** 延期分享 */
+async function handleDelay(row: AjShareRespVO, days: number) {
+  await delayShare({ id: row.id!, validDays: days })
+  message.success('延期成功！')
+  await handleRefresh()
+}
+
+/** 删除分享 */
+async function handleDelete(id: number) {
+  try {
+    // 删除的二次确认
+    await message.delConfirm()
+    // 发起删除
+    await deleteShare(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 更多操作 */
+function handleCommand(command: string, row: AjShareRespVO) {
+  switch (command) {
+    case 'delay1':
+      handleDelay(row, 1)
+      break
+    case 'delay7':
+      handleDelay(row, 7)
+      break
+    case 'delay30':
+      handleDelay(row, 30)
+      break
+    case 'delete':
+      handleDelete(row.id!)
+      break
+  }
+}
+
+const checkedIds = ref<number[]>([])
+/** 记录勾选的分享编号 */
+function handleRowCheckboxChange(rows: AjShareRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id!)
+}
+
+/** 批量删除分享 */
+async function handleDeleteBatch() {
+  try {
+    // 删除的二次确认
+    await message.delConfirm()
+    // 发起批量删除
+    await deleteShareList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -52,7 +180,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="danger"
           plain
@@ -86,13 +214,13 @@
       />
       <el-table-column label="报表类型" align="center" prop="reportType" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.REPORT_AJ_REPORT_TYPE" :value="scope.row.reportType" />
+          <DictTag :type="DICT_TYPE.REPORT_AJ_REPORT_TYPE" :value="scope.row.reportType" />
         </template>
       </el-table-column>
       <el-table-column label="分享编码" align="center" prop="code" min-width="110" />
       <el-table-column label="有效期类型" align="center" prop="validDays" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS" :value="scope.row.validDays" />
+          <DictTag :type="DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS" :value="scope.row.validDays" />
         </template>
       </el-table-column>
       <el-table-column
@@ -154,132 +282,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { checkPermi } from '@/utils/permission'
-import type { AjSharePageReqVO, AjShareRespVO } from '@/api/report/ajreport/share'
-import { delayShare, deleteShare, deleteShareList, getSharePage } from '@/api/report/ajreport/share'
-import { resolveShareUrl } from '../utils/constants'
-import { useClipboard } from '@/hooks/web/useClipboard'
-import { Qrcode } from '@/components/Qrcode'
-
-defineOptions({ name: 'ReportAjShare' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { copy: copyText } = useClipboard() // 复制到剪贴板
-const router = useRouter() // 路由：按部署路径补全分享链接
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<AjShareRespVO[]>([]) // 列表的数据
-const queryParams = reactive<AjSharePageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  code: undefined,
-  reportCode: undefined,
-  reportName: undefined,
-  validDays: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询分享列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getSharePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 复制链接 */
-const handleCopyUrl = async (row: AjShareRespVO) => {
-  if (await copyText(resolveShareUrl(router, row.url))) {
-    message.success('已将url路径复制至剪切板！')
-  } else {
-    message.error('复制失败，请手动复制')
-  }
-}
-
-/** 延期 */
-const handleDelay = async (row: AjShareRespVO, days: number) => {
-  await delayShare({ id: row.id!, validDays: days })
-  message.success('延期成功！')
-  await getList()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteShare(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 更多操作 */
-const handleCommand = (command: string, row: AjShareRespVO) => {
-  switch (command) {
-    case 'delay1':
-      handleDelay(row, 1)
-      break
-    case 'delay7':
-      handleDelay(row, 7)
-      break
-    case 'delay30':
-      handleDelay(row, 30)
-      break
-    case 'delete':
-      handleDelete(row.id!)
-      break
-  }
-}
-
-/** 批量删除按钮操作 */
-const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: AjShareRespVO[]) => {
-  checkedIds.value = rows.map((row) => row.id!)
-}
-
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起批量删除
-    await deleteShareList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

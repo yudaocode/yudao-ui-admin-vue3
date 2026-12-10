@@ -1,201 +1,3 @@
-<template>
-  <!-- 分页时上下排列：表格区占剩余高度、内容超出时可上下滚动看完当前页，分页条在下方占自己的高度；不分页时同原来 -->
-  <div :class="pageEnabled ? 'flex flex-col' : ''" :style="styleObj">
-    <div ref="pageArea" :class="pageEnabled ? 'min-h-0 flex-1 overflow-y-auto' : ''">
-      <roll-list
-        v-if="hackReset"
-        :options="rollOptions"
-        :count="displayRows.length"
-        :row-height="tableRowHeight().height"
-        @end="handleRollEnd"
-      >
-        <!--表头-->
-        <template #head>
-          <div class="w-full flex flex-row">
-            <div
-              v-for="(item, index) in header"
-              :key="index"
-              class="h-50px w-full leading-50px"
-              :style="[
-                headerTableStyle,
-                tableFiledWidth(index),
-                tableRowHeight(),
-                headerAlign(item)
-              ]"
-            >
-              {{ item.name }}
-            </div>
-          </div>
-        </template>
-        <!--数据（上循环、连续平滑滚动时末尾追加前 vis 行的副本，下循环时开头加上最后 vis 行的副本，用于无缝滚动；
-            平滑滚动「不足一屏也滚动」时按行循环补足一屏再加副本）-->
-        <template #default>
-          <li
-            v-for="(row, rowIdx) in rollList"
-            :key="rowIdx"
-            class="h-50px flex flex-row"
-            :style="tableRowHeight()"
-          >
-            <!-- 列的条件样式（见 tableCondition.ts）排在最后，命中时覆盖表体文字颜色和奇偶行背景；
-               min-w-0：单行省略时长文本不把未指定宽度的列撑宽，各列同表头等分；水平位置见 bodyAlign -->
-            <div
-              v-for="(itemChild, idx) in header"
-              :key="idx"
-              class="min-w-0 w-full flex flex-wrap items-center"
-              :class="row.tree && idx === 0 ? '!flex-nowrap' : ''"
-              :style="[
-                bodyTableStyle,
-                bodyTable(row.index),
-                tableFiledWidth(idx),
-                tableRowHeight(),
-                bodyAlign(itemChild),
-                getTableConditionStyle(itemChild.conditions, row.item[itemChild.key])
-              ]"
-            >
-              <!-- 树形行：首列按层级缩进，有子节点的行显示展开、折叠图标（叶子留同宽空位，同层对齐） -->
-              <span
-                v-if="row.tree && idx === 0"
-                class="inline-flex shrink-0 items-center"
-                :style="{ paddingLeft: row.tree.depth * treeIndent + 'px' }"
-              >
-                <span
-                  v-if="row.tree.hasChildren"
-                  class="inline-flex h-16px w-16px cursor-pointer items-center justify-center"
-                  :title="isTreeCollapsed(row.tree) ? '展开' : '折叠'"
-                  @click.stop="toggleTreeNode(row.tree.key)"
-                >
-                  <Icon :icon="isTreeCollapsed(row.tree) ? 'ep:caret-right' : 'ep:caret-bottom'" />
-                </span>
-                <span v-else class="inline-block w-16px"></span>
-              </span>
-              <!-- 显示方式为 HTML 且值是字符串时按净化后的 HTML 渲染，其余同原来按文本显示；
-                 HTML 限制在单元格宽高内，换行多时超出部分隐藏，不盖住下一行 -->
-              <span
-                v-if="isHtmlColumn(itemChild) && typeof row.item[itemChild.key] === 'string'"
-                v-table-html="row.item[itemChild.key]"
-                class="max-h-full max-w-full overflow-hidden"
-              ></span>
-              <!-- 显示方式为图片：只把可信地址作为 img 的 src，空值、地址无效、加载失败显示文字（见 TableImageCell） -->
-              <table-image-cell
-                v-else-if="isImageColumn(itemChild)"
-                :value="row.item[itemChild.key]"
-                :alt="itemChild.name"
-              />
-              <!-- 文本同样限制在单元格内、不盖住下一行：默认单行，超出显示省略号；开启「文字换行」时在行高内折行，
-                 超出部分隐藏。悬浮显示全文 -->
-              <span
-                v-else
-                class="max-h-full max-w-full overflow-hidden"
-                :class="optionsSetUp.bodyTextWrap ? 'break-words' : 'truncate'"
-                :title="toCellTitle(row.item[itemChild.key])"
-              >
-                {{ row.item[itemChild.key] }}
-              </span>
-            </div>
-          </li>
-        </template>
-      </roll-list>
-    </div>
-
-    <!-- 树形提示只在设计器里显示：数据里的缺父、环、重复编号汇总；动态数据分页时不按树形显示 -->
-    <div
-      v-if="!ispreview && treeHint"
-      class="shrink-0 truncate px-6px py-2px text-12px text-[#e6a23c]"
-      :title="treeHint"
-    >
-      {{ treeHint }}
-    </div>
-
-    <!-- 分页（setup.pageEnabled 开启时）：在表格下方，文字颜色跟随表体文字颜色。
-         页码是已显示的页：翻页取数成功后才和行、总数一起更新；失败时显示原因，可再点页码或「重试」 -->
-    <div
-      v-if="pageEnabled"
-      class="flex shrink-0 items-center justify-end gap-8px px-6px py-4px text-12px"
-      :style="{ color: optionsSetUp.bodyColor }"
-    >
-      <span v-if="pageError" class="min-w-0 truncate" :title="pageError">{{ pageError }}</span>
-      <span v-if="pageError" class="shrink-0 cursor-pointer underline" @click="retryPage"
-        >重试</span
-      >
-      <!-- 颜色变量定义在 .el-pagination 自身上，覆盖值要写在同一元素上 -->
-      <el-pagination
-        :style="pagerStyle"
-        size="small"
-        layout="total, prev, pager, next"
-        :current-page="pageNo"
-        :page-size="pagerPageSize"
-        :pager-count="5"
-        :total="total"
-        @current-change="handlePageChange"
-      />
-    </div>
-
-    <!-- 导出按钮，仅在预览模式显示；高度、字号随表头字号计算，其余为固定样式 -->
-    <div
-      v-if="ispreview && optionsSetUp.showExportButton"
-      class="absolute right-10px z-100"
-      :style="exportButtonContainerStyle"
-    >
-      <div
-        class="flex cursor-pointer items-center justify-center rounded-4px bg-[rgb(39_174_96/90%)] px-12px text-white shadow-[0_2px_12px_0_rgb(0_0_0/10%)] transition-all duration-300 hover:scale-105 hover:bg-[rgb(39_174_96)]"
-        :style="exportButtonStyle"
-        @click="openExportDialog"
-      >
-        <span class="text-14px font-500">导出</span>
-      </div>
-    </div>
-
-    <!-- 导出对话框 -->
-    <el-dialog
-      title="导出表格数据"
-      v-model="exportDialogVisible"
-      :width="dialogWidth"
-      :fullscreen="isMobile"
-      :close-on-click-modal="false"
-      center
-      append-to-body
-      :z-index="9999"
-      class="aj-dashboard-table-export-dialog"
-    >
-      <el-form :model="exportForm" label-width="100px" size="small">
-        <el-form-item label="文件名称">
-          <el-input v-model="exportForm.fileName" placeholder="请输入文件名称" clearable />
-        </el-form-item>
-        <el-form-item label="导出格式">
-          <el-radio-group v-model="exportForm.format">
-            <el-radio value="excel">Excel格式(.xlsx)</el-radio>
-            <el-radio value="csv">CSV格式(.csv)</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item>
-          <div class="mt-5px rounded-4px bg-[#f5f7fa] px-15px py-10px">
-            <p class="mx-0 my-5px flex items-center text-13px text-[#606266]">
-              <Icon icon="ep:info-filled" class="mr-5px text-[#409eff]" /> 表格名称：数据表
-            </p>
-            <!-- 动态数据分页时只有当前页在前端，导出当前页并写明范围；其余情况导出全部行 -->
-            <p v-if="isDynamicPage" class="mx-0 my-5px flex items-center text-13px text-[#606266]">
-              <Icon icon="ep:tickets" class="mr-5px text-[#409eff]" /> 导出范围：当前第
-              {{ pageNo }} 页 {{ exportRows.length }}行 {{ header.length }}列（共 {{ total }} 行）
-            </p>
-            <p v-else class="mx-0 my-5px flex items-center text-13px text-[#606266]">
-              <Icon icon="ep:tickets" class="mr-5px text-[#409eff]" /> 数据总量：{{
-                exportRows.length
-              }}行 {{ header.length }}列
-            </p>
-          </div>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button size="small" @click="exportDialogVisible = false">取 消</el-button>
-          <el-button size="small" type="primary" @click="confirmExport" :loading="exporting"
-            >确定导出</el-button
-          >
-        </span>
-      </template>
-    </el-dialog>
-  </div>
-</template>
 <script lang="ts" setup>
 import { toDisplayString } from 'vue'
 import { isEqual } from 'lodash-es'
@@ -205,7 +7,7 @@ import type {
 } from '@/api/report/ajreport/dashboard'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import { isAjPageEnabled } from '@/views/report/ajreport/utils/constants'
-import RollList from './RollList.vue'
+import RollList from './roll-list.vue'
 import { buildXlsxBlob } from './xlsxWriter'
 import {
   escapeCsvFormula,
@@ -215,7 +17,7 @@ import {
   vTableHtml
 } from './tableHtml'
 import { getTableConditionStyle } from './tableCondition'
-import TableImageCell from './TableImageCell.vue'
+import TableImageCell from './table-image-cell.vue'
 import {
   buildTreeRows,
   describeTreeIssues,
@@ -1011,6 +813,206 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', checkDeviceType)
 })
 </script>
+
+<template>
+  <!-- 分页时上下排列：表格区占剩余高度、内容超出时可上下滚动看完当前页，分页条在下方占自己的高度；不分页时同原来 -->
+  <div :class="pageEnabled ? 'flex flex-col' : ''" :style="styleObj">
+    <div ref="pageArea" :class="pageEnabled ? 'min-h-0 flex-1 overflow-y-auto' : ''">
+      <roll-list
+        v-if="hackReset"
+        :options="rollOptions"
+        :count="displayRows.length"
+        :row-height="tableRowHeight().height"
+        @end="handleRollEnd"
+      >
+        <!--表头-->
+        <template #head>
+          <div class="w-full flex flex-row">
+            <div
+              v-for="(item, index) in header"
+              :key="index"
+              class="h-50px w-full leading-50px"
+              :style="[
+                headerTableStyle,
+                tableFiledWidth(index),
+                tableRowHeight(),
+                headerAlign(item)
+              ]"
+            >
+              {{ item.name }}
+            </div>
+          </div>
+        </template>
+        <!--数据（上循环、连续平滑滚动时末尾追加前 vis 行的副本，下循环时开头加上最后 vis 行的副本，用于无缝滚动；
+            平滑滚动「不足一屏也滚动」时按行循环补足一屏再加副本）-->
+        <template #default>
+          <li
+            v-for="(row, rowIdx) in rollList"
+            :key="rowIdx"
+            class="h-50px flex flex-row"
+            :style="tableRowHeight()"
+          >
+            <!-- 列的条件样式（见 tableCondition.ts）排在最后，命中时覆盖表体文字颜色和奇偶行背景；
+               min-w-0：单行省略时长文本不把未指定宽度的列撑宽，各列同表头等分；水平位置见 bodyAlign -->
+            <div
+              v-for="(itemChild, idx) in header"
+              :key="idx"
+              class="min-w-0 w-full flex flex-wrap items-center"
+              :class="row.tree && idx === 0 ? '!flex-nowrap' : ''"
+              :style="[
+                bodyTableStyle,
+                bodyTable(row.index),
+                tableFiledWidth(idx),
+                tableRowHeight(),
+                bodyAlign(itemChild),
+                getTableConditionStyle(itemChild.conditions, row.item[itemChild.key])
+              ]"
+            >
+              <!-- 树形行：首列按层级缩进，有子节点的行显示展开、折叠图标（叶子留同宽空位，同层对齐） -->
+              <span
+                v-if="row.tree && idx === 0"
+                class="inline-flex shrink-0 items-center"
+                :style="{ paddingLeft: row.tree.depth * treeIndent + 'px' }"
+              >
+                <span
+                  v-if="row.tree.hasChildren"
+                  class="inline-flex h-16px w-16px cursor-pointer items-center justify-center"
+                  :title="isTreeCollapsed(row.tree) ? '展开' : '折叠'"
+                  @click.stop="toggleTreeNode(row.tree.key)"
+                >
+                  <Icon :icon="isTreeCollapsed(row.tree) ? 'ep:caret-right' : 'ep:caret-bottom'" />
+                </span>
+                <span v-else class="inline-block w-16px"></span>
+              </span>
+              <!-- 显示方式为 HTML 且值是字符串时按净化后的 HTML 渲染，其余同原来按文本显示；
+                 HTML 限制在单元格宽高内，换行多时超出部分隐藏，不盖住下一行 -->
+              <span
+                v-if="isHtmlColumn(itemChild) && typeof row.item[itemChild.key] === 'string'"
+                v-table-html="row.item[itemChild.key]"
+                class="max-h-full max-w-full overflow-hidden"
+              ></span>
+              <!-- 显示方式为图片：只把可信地址作为 img 的 src，空值、地址无效、加载失败显示文字（见 TableImageCell） -->
+              <table-image-cell
+                v-else-if="isImageColumn(itemChild)"
+                :value="row.item[itemChild.key]"
+                :alt="itemChild.name"
+              />
+              <!-- 文本同样限制在单元格内、不盖住下一行：默认单行，超出显示省略号；开启「文字换行」时在行高内折行，
+                 超出部分隐藏。悬浮显示全文 -->
+              <span
+                v-else
+                class="max-h-full max-w-full overflow-hidden"
+                :class="optionsSetUp.bodyTextWrap ? 'break-words' : 'truncate'"
+                :title="toCellTitle(row.item[itemChild.key])"
+              >
+                {{ row.item[itemChild.key] }}
+              </span>
+            </div>
+          </li>
+        </template>
+      </roll-list>
+    </div>
+
+    <!-- 树形提示只在设计器里显示：数据里的缺父、环、重复编号汇总；动态数据分页时不按树形显示 -->
+    <div
+      v-if="!ispreview && treeHint"
+      class="shrink-0 truncate px-6px py-2px text-12px text-[#e6a23c]"
+      :title="treeHint"
+    >
+      {{ treeHint }}
+    </div>
+
+    <!-- 分页（setup.pageEnabled 开启时）：在表格下方，文字颜色跟随表体文字颜色。
+         页码是已显示的页：翻页取数成功后才和行、总数一起更新；失败时显示原因，可再点页码或「重试」 -->
+    <div
+      v-if="pageEnabled"
+      class="flex shrink-0 items-center justify-end gap-8px px-6px py-4px text-12px"
+      :style="{ color: optionsSetUp.bodyColor }"
+    >
+      <span v-if="pageError" class="min-w-0 truncate" :title="pageError">{{ pageError }}</span>
+      <span v-if="pageError" class="shrink-0 cursor-pointer underline" @click="retryPage"
+        >重试</span
+      >
+      <!-- 颜色变量定义在 .el-pagination 自身上，覆盖值要写在同一元素上 -->
+      <el-pagination
+        :style="pagerStyle"
+        size="small"
+        layout="total, prev, pager, next"
+        :current-page="pageNo"
+        :page-size="pagerPageSize"
+        :pager-count="5"
+        :total="total"
+        @current-change="handlePageChange"
+      />
+    </div>
+
+    <!-- 导出按钮，仅在预览模式显示；高度、字号随表头字号计算，其余为固定样式 -->
+    <div
+      v-if="ispreview && optionsSetUp.showExportButton"
+      class="absolute right-10px z-100"
+      :style="exportButtonContainerStyle"
+    >
+      <div
+        class="flex cursor-pointer items-center justify-center rounded-4px bg-[rgb(39_174_96/90%)] px-12px text-white shadow-[0_2px_12px_0_rgb(0_0_0/10%)] transition-all duration-300 hover:scale-105 hover:bg-[rgb(39_174_96)]"
+        :style="exportButtonStyle"
+        @click="openExportDialog"
+      >
+        <span class="text-14px font-500">导出</span>
+      </div>
+    </div>
+
+    <!-- 导出对话框 -->
+    <el-dialog
+      title="导出表格数据"
+      v-model="exportDialogVisible"
+      :width="dialogWidth"
+      :fullscreen="isMobile"
+      :close-on-click-modal="false"
+      center
+      append-to-body
+      :z-index="9999"
+      class="aj-dashboard-table-export-dialog"
+    >
+      <el-form :model="exportForm" label-width="100px" size="small">
+        <el-form-item label="文件名称">
+          <el-input v-model="exportForm.fileName" placeholder="请输入文件名称" clearable />
+        </el-form-item>
+        <el-form-item label="导出格式">
+          <el-radio-group v-model="exportForm.format">
+            <el-radio value="excel">Excel格式(.xlsx)</el-radio>
+            <el-radio value="csv">CSV格式(.csv)</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item>
+          <div class="mt-5px rounded-4px bg-[#f5f7fa] px-15px py-10px">
+            <p class="mx-0 my-5px flex items-center text-13px text-[#606266]">
+              <Icon icon="ep:info-filled" class="mr-5px text-[#409eff]" /> 表格名称：数据表
+            </p>
+            <!-- 动态数据分页时只有当前页在前端，导出当前页并写明范围；其余情况导出全部行 -->
+            <p v-if="isDynamicPage" class="mx-0 my-5px flex items-center text-13px text-[#606266]">
+              <Icon icon="ep:tickets" class="mr-5px text-[#409eff]" /> 导出范围：当前第
+              {{ pageNo }} 页 {{ exportRows.length }}行 {{ header.length }}列（共 {{ total }} 行）
+            </p>
+            <p v-else class="mx-0 my-5px flex items-center text-13px text-[#606266]">
+              <Icon icon="ep:tickets" class="mr-5px text-[#409eff]" /> 数据总量：{{
+                exportRows.length
+              }}行 {{ header.length }}列
+            </p>
+          </div>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button size="small" @click="exportDialogVisible = false">取 消</el-button>
+          <el-button size="small" type="primary" @click="confirmExport" :loading="exporting"
+            >确定导出</el-button
+          >
+        </span>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
 <style lang="scss">
 /*
  * 导出对话框：append-to-body 后对话框不在本组件 DOM 下，scoped 的 :deep 匹配不到，这里不用 scoped，

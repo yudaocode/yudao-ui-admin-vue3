@@ -1,12 +1,3 @@
-<template>
-  <div :style="styleObj">
-    <div :style="containerStyle" class="flex items-center justify-center">
-      <div :style="progressBarStyle">
-        <div :style="flowingLightStyle"></div>
-      </div>
-    </div>
-  </div>
-</template>
 <script lang="ts" setup>
 defineOptions({ name: 'WidgetFlowLine' })
 
@@ -61,6 +52,17 @@ const flowingLightStyle = computed(() => {
   }
 })
 </script>
+
+<template>
+  <div :style="styleObj">
+    <div :style="containerStyle" class="flex items-center justify-center">
+      <div :style="progressBarStyle">
+        <div :style="flowingLightStyle"></div>
+      </div>
+    </div>
+  </div>
+</template>
+
 <style>
 /* 非 scoped：keyframes 要被内联 animation 按名称引用，加 ajreport_ 前缀避免影响宿主 */
 @keyframes ajreport_left_to_right {

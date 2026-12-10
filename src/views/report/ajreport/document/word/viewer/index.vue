@@ -1,116 +1,10 @@
+<!-- Word 报表查看器（yudao-univer 接入 Y5，布局同 Excel 报表查看器），也供匿名分享页复用 -->
 <!--
- * Word 报表查看器（yudao-univer 接入 Y5，布局同 Excel 报表查看器），也供匿名分享页复用：
  * 传入 shareToken 时使用通用的匿名预览、导出和打印接口，携带 Aj-Share-Token，且不带登录令牌。
  * 正文是服务端按报表编码与查询参数取数、填好数据的文档快照，只读显示；浏览器不取数、不填数。
  * 导出 docx 按次选择：服务端处理（默认）按屏幕上这一版预览的查询参数重新取数生成；浏览器处理只把屏幕上这一版预览编码成 docx。
  * 打印用服务端按同样条件生成的 PDF。预览失败（取数失败或文档没显示出来）时不算这一版，导出、打印仍用上一版成功的预览，没有时不可用。
  !-->
-<template>
-  <div
-    class="w-full flex flex-col overflow-hidden bg-white"
-    :class="embedded ? 'h-full' : 'h-100vh'"
-  >
-    <el-result
-      v-if="!hasViewPermission"
-      class="w-full"
-      icon="warning"
-      title="无权限"
-      :sub-title="`您没有查看该 Word 报表的权限（${AJ_PERMISSION.DOCUMENT.query}），请联系管理员`"
-    />
-    <template v-else>
-      <div
-        class="flex flex-[0_0_36px] items-center overflow-x-auto overflow-y-hidden border-b border-b-[#e8eaec] border-b-solid px-12px"
-      >
-        <el-button
-          v-if="paramGroups.length"
-          class="mr-16px !text-[#444]"
-          link
-          @click="collapsed = !collapsed"
-        >
-          <Icon :icon="collapsed ? 'ep:d-arrow-right' : 'ep:d-arrow-left'" class="mr-4px" />
-          查询条件
-        </el-button>
-        <!-- 导出 docx：浏览器处理只在资源包声明支持时出现（后台、匿名分享相同）；默认服务端 -->
-        <el-dropdown
-          v-if="canExport && browserExportEnabled"
-          trigger="click"
-          :disabled="exporting || !outputReady"
-          @command="handleExport"
-        >
-          <el-button
-            class="mr-16px !text-[#444]"
-            link
-            :loading="exporting"
-            :disabled="!outputReady"
-          >
-            <Icon icon="ep:download" class="mr-4px" />导出docx
-            <Icon icon="ep:arrow-down" class="ml-2px" />
-          </el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item :command="IO_MODE.SERVER">
-                服务端处理（默认）：按当前查询条件重新取数生成
-              </el-dropdown-item>
-              <el-dropdown-item :command="IO_MODE.BROWSER" :disabled="!rendered">
-                浏览器处理：把当前预览编码成 docx，不重新取数
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-        <el-button
-          v-else-if="canExport"
-          class="mr-16px !text-[#444]"
-          link
-          :loading="exporting"
-          :disabled="!outputReady"
-          @click="handleExport(IO_MODE.SERVER)"
-        >
-          <Icon icon="ep:download" class="mr-4px" />导出docx
-        </el-button>
-        <!-- 打印：服务端用同一份填好数据的文档生成 PDF，在浏览器打印预览里打印 -->
-        <el-button
-          v-if="canExport"
-          class="mr-16px !text-[#444]"
-          link
-          :loading="printing"
-          :disabled="!outputReady"
-          @click="handlePrint"
-        >
-          <Icon icon="ep:printer" class="mr-4px" />打印
-        </el-button>
-        <span class="ml-auto truncate text-12px text-[#909399]">只读预览</span>
-      </div>
-      <div class="relative min-h-0 flex flex-auto">
-        <!-- 查询栏：参数来自服务端返回的查询参数（数据集声明的参数） -->
-        <div
-          v-if="paramGroups.length"
-          class="box-border rounded-4px bg-white text-14px transition-all duration-200 ease-in-out"
-          :class="
-            collapsed
-              ? 'flex-[0_0_0px] w-0 overflow-hidden p-0'
-              : 'flex-[0_0_200px] w-200px overflow-y-auto p-20px border-r border-r-[#e8eaec] border-r-solid shadow-[2px_0_8px_rgba(0,0,0,0.1)]'
-          "
-        >
-          <el-form @submit.prevent>
-            <h2 class="text-14px leading-30px">查询条件</h2>
-            <div v-for="group in paramGroups" :key="group.name">
-              <h4 class="text-12px">{{ group.name }}</h4>
-              <div v-for="param in group.children" :key="param.name" class="mb-10px text-12px">
-                <label class="leading-20px">{{ param.name }}：</label>
-                <el-input v-model="param.value" />
-              </div>
-            </div>
-            <el-button class="w-full" :loading="loading" @click="searchPreview">查询</el-button>
-          </el-form>
-        </div>
-        <div class="relative min-w-0 flex-auto">
-          <UniverDoc ref="docRef" />
-        </div>
-      </div>
-    </template>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
@@ -129,7 +23,7 @@ import {
 } from '@/api/report/ajreport/share/access'
 import { getUniverIoCapabilities } from '../../excel/components/univerRuntime'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '../../../utils/constants'
-import UniverDoc from '../components/UniverDoc.vue'
+import { UniverDoc } from '../components'
 import { DOCX_MIME_TYPE, loadUniverDocsRuntime, parseDocSnapshot } from '../components/univerDocs'
 
 defineOptions({ name: 'AjWordViewer' })
@@ -492,3 +386,109 @@ onBeforeUnmount(() => {
   removePrintFrame()
 })
 </script>
+
+<template>
+  <div
+    class="w-full flex flex-col overflow-hidden bg-white"
+    :class="embedded ? 'h-full' : 'h-100vh'"
+  >
+    <el-result
+      v-if="!hasViewPermission"
+      class="w-full"
+      icon="warning"
+      title="无权限"
+      :sub-title="`您没有查看该 Word 报表的权限（${AJ_PERMISSION.DOCUMENT.query}），请联系管理员`"
+    />
+    <template v-else>
+      <div
+        class="flex flex-[0_0_36px] items-center overflow-x-auto overflow-y-hidden border-b border-b-[#e8eaec] border-b-solid px-12px"
+      >
+        <el-button
+          v-if="paramGroups.length"
+          class="mr-16px !text-[#444]"
+          link
+          @click="collapsed = !collapsed"
+        >
+          <Icon :icon="collapsed ? 'ep:d-arrow-right' : 'ep:d-arrow-left'" class="mr-4px" />
+          查询条件
+        </el-button>
+        <!-- 导出 docx：浏览器处理只在资源包声明支持时出现（后台、匿名分享相同）；默认服务端 -->
+        <el-dropdown
+          v-if="canExport && browserExportEnabled"
+          trigger="click"
+          :disabled="exporting || !outputReady"
+          @command="handleExport"
+        >
+          <el-button
+            class="mr-16px !text-[#444]"
+            link
+            :loading="exporting"
+            :disabled="!outputReady"
+          >
+            <Icon icon="ep:download" class="mr-4px" />导出docx
+            <Icon icon="ep:arrow-down" class="ml-2px" />
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item :command="IO_MODE.SERVER">
+                服务端处理（默认）：按当前查询条件重新取数生成
+              </el-dropdown-item>
+              <el-dropdown-item :command="IO_MODE.BROWSER" :disabled="!rendered">
+                浏览器处理：把当前预览编码成 docx，不重新取数
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+        <el-button
+          v-else-if="canExport"
+          class="mr-16px !text-[#444]"
+          link
+          :loading="exporting"
+          :disabled="!outputReady"
+          @click="handleExport(IO_MODE.SERVER)"
+        >
+          <Icon icon="ep:download" class="mr-4px" />导出docx
+        </el-button>
+        <!-- 打印：服务端用同一份填好数据的文档生成 PDF，在浏览器打印预览里打印 -->
+        <el-button
+          v-if="canExport"
+          class="mr-16px !text-[#444]"
+          link
+          :loading="printing"
+          :disabled="!outputReady"
+          @click="handlePrint"
+        >
+          <Icon icon="ep:printer" class="mr-4px" />打印
+        </el-button>
+        <span class="ml-auto truncate text-12px text-[#909399]">只读预览</span>
+      </div>
+      <div class="relative min-h-0 flex flex-auto">
+        <!-- 查询栏：参数来自服务端返回的查询参数（数据集声明的参数） -->
+        <div
+          v-if="paramGroups.length"
+          class="box-border rounded-4px bg-white text-14px transition-all duration-200 ease-in-out"
+          :class="
+            collapsed
+              ? 'flex-[0_0_0px] w-0 overflow-hidden p-0'
+              : 'flex-[0_0_200px] w-200px overflow-y-auto p-20px border-r border-r-[#e8eaec] border-r-solid shadow-[2px_0_8px_rgba(0,0,0,0.1)]'
+          "
+        >
+          <el-form @submit.prevent>
+            <h2 class="text-14px leading-30px">查询条件</h2>
+            <div v-for="group in paramGroups" :key="group.name">
+              <h4 class="text-12px">{{ group.name }}</h4>
+              <div v-for="param in group.children" :key="param.name" class="mb-10px text-12px">
+                <label class="leading-20px">{{ param.name }}：</label>
+                <el-input v-model="param.value" />
+              </div>
+            </div>
+            <el-button class="w-full" :loading="loading" @click="searchPreview">查询</el-button>
+          </el-form>
+        </div>
+        <div class="relative min-w-0 flex-auto">
+          <UniverDoc ref="docRef" />
+        </div>
+      </div>
+    </template>
+  </div>
+</template>

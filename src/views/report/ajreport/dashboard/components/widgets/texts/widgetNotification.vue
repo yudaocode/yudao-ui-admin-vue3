@@ -3,20 +3,6 @@
  * 参考上游 AJ-Report PR !31（通知，开发中），数据为 [{ title, message, type }]：静态数据，或数据集按字段用途映射。
  * 标题、内容一律按纯文本显示；定时刷新时只弹出新出现的通知，与上一轮相同的不再弹出
  !-->
-<template>
-  <div v-if="!ispreview" class="wh-full overflow-hidden notification-preview">
-    <div v-if="items.length === 0" class="notification-empty">通知：暂无数据</div>
-    <div
-      v-for="(item, index) in items"
-      :key="index"
-      class="notification-item"
-      :class="'is-' + item.type"
-    >
-      <div class="notification-title">{{ item.title }}</div>
-      <div class="notification-message">{{ item.message }}</div>
-    </div>
-  </div>
-</template>
 <script lang="ts" setup>
 import { ElNotification, type NotificationHandle, type NotificationType } from 'element-plus'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
@@ -188,6 +174,22 @@ onBeforeUnmount(() => {
   handles.clear()
 })
 </script>
+
+<template>
+  <div v-if="!ispreview" class="wh-full overflow-hidden notification-preview">
+    <div v-if="items.length === 0" class="notification-empty">通知：暂无数据</div>
+    <div
+      v-for="(item, index) in items"
+      :key="index"
+      class="notification-item"
+      :class="'is-' + item.type"
+    >
+      <div class="notification-title">{{ item.title }}</div>
+      <div class="notification-message">{{ item.message }}</div>
+    </div>
+  </div>
+</template>
+
 <style scoped lang="scss">
 .notification-preview {
   padding: 6px;

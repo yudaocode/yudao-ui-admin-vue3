@@ -1,40 +1,3 @@
-<template>
-  <div class="relative h-full w-full overflow-hidden" :style="containerStyle">
-    <transition :name="transitionName">
-      <iframe
-        v-if="hasIframes"
-        :ref="`iframe-${currentIframeIndex}`"
-        :key="`iframe-${currentIframeIndex}`"
-        :style="iframeStyle"
-        :src="processedUrl"
-        width="100%"
-        height="100%"
-        class="absolute left-0 top-0 h-full w-full border-none"
-      ></iframe>
-    </transition>
-
-    <!-- 有多个地址时显示切换圆点 -->
-    <div
-      v-if="hasMultipleUrls"
-      class="absolute bottom-10px left-1/2 z-10 flex gap-8px -translate-x-1/2"
-    >
-      <div
-        v-for="(iframe, index) in iframeUrls"
-        :key="index"
-        class="h-10px w-10px cursor-pointer rounded-full transition-all duration-300"
-        :class="
-          currentIframeIndex === index
-            ? 'bg-white shadow-[0_0_5px_rgb(255_255_255/80%)]'
-            : 'bg-[rgb(255_255_255/50%)]'
-        "
-        @click="switchToIframe(index)"
-        :title="iframe.name || `地址${index + 1}`"
-      >
-      </div>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data/widgetData'
 
@@ -160,6 +123,43 @@ onBeforeUnmount(() => {
   clearSwitchTimer()
 })
 </script>
+
+<template>
+  <div class="relative h-full w-full overflow-hidden" :style="containerStyle">
+    <transition :name="transitionName">
+      <iframe
+        v-if="hasIframes"
+        :ref="`iframe-${currentIframeIndex}`"
+        :key="`iframe-${currentIframeIndex}`"
+        :style="iframeStyle"
+        :src="processedUrl"
+        width="100%"
+        height="100%"
+        class="absolute left-0 top-0 h-full w-full border-none"
+      ></iframe>
+    </transition>
+
+    <!-- 有多个地址时显示切换圆点 -->
+    <div
+      v-if="hasMultipleUrls"
+      class="absolute bottom-10px left-1/2 z-10 flex gap-8px -translate-x-1/2"
+    >
+      <div
+        v-for="(iframe, index) in iframeUrls"
+        :key="index"
+        class="h-10px w-10px cursor-pointer rounded-full transition-all duration-300"
+        :class="
+          currentIframeIndex === index
+            ? 'bg-white shadow-[0_0_5px_rgb(255_255_255/80%)]'
+            : 'bg-[rgb(255_255_255/50%)]'
+        "
+        @click="switchToIframe(index)"
+        :title="iframe.name || `地址${index + 1}`"
+      >
+      </div>
+    </div>
+  </div>
+</template>
 
 <style scoped lang="scss">
 /* 切换效果：<transition> 按配置的 transitionEffect 使用下面其中一组类名 */

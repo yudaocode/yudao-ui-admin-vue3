@@ -3,19 +3,6 @@
   core/charts/statChartData.ts 的 buildCandlestickData：缺值或高低不合法的日期保留位置、K 线为空。
   上涨（收盘 ≥ 开盘）、下跌颜色可配置，默认红涨绿跌
 -->
-<template>
-  <div :style="styleObj">
-    <Echart
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { CandlestickChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
@@ -111,3 +98,16 @@ watch(
 setOptionsData()
 registerLinkageTarget() // 联动-目标组件逻辑
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

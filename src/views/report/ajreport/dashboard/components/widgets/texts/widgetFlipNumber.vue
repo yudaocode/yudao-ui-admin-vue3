@@ -4,26 +4,6 @@
  * 静态数据为一个数值；动态数据沿用文本组件的取数约定（chartType widget-text，字段用途「文本数字」），取第一行。
  * 格式化见 flipNumber.ts：支持小数位数、千分位、前后缀；空值、非数字显示 --
  !-->
-<template>
-  <div class="flip-number" :style="boxStyle">
-    <!-- 辅助技术只读这一份完整数值；下面的前后缀、翻牌是装饰 -->
-    <span class="flip-number__sr">{{ accessibleText }}</span>
-    <span v-if="prefix" class="flip-number__affix" aria-hidden="true">{{ prefix }}</span>
-    <!-- 按从右往左的位置作 key：位数变化时个位、十位……仍对应同一张牌，只翻变了的位 -->
-    <span
-      v-for="(char, index) in chars"
-      :key="chars.length - index"
-      :class="isDigit(char) ? 'flip-number__card' : 'flip-number__symbol'"
-      :style="isDigit(char) ? cardStyle : undefined"
-      aria-hidden="true"
-    >
-      <Transition name="flip-number" :css="flipKeys.has(chars.length - index)">
-        <span :key="char" class="flip-number__char">{{ char }}</span>
-      </Transition>
-    </span>
-    <span v-if="suffix" class="flip-number__affix" aria-hidden="true">{{ suffix }}</span>
-  </div>
-</template>
 <script lang="ts" setup>
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 import { FLIP_NUMBER_EMPTY, formatFlipNumber, toFlipDecimals } from './flipNumber'
@@ -132,6 +112,28 @@ onMounted(() => {
   setOptionsData()
 })
 </script>
+
+<template>
+  <div class="flip-number" :style="boxStyle">
+    <!-- 辅助技术只读这一份完整数值；下面的前后缀、翻牌是装饰 -->
+    <span class="flip-number__sr">{{ accessibleText }}</span>
+    <span v-if="prefix" class="flip-number__affix" aria-hidden="true">{{ prefix }}</span>
+    <!-- 按从右往左的位置作 key：位数变化时个位、十位……仍对应同一张牌，只翻变了的位 -->
+    <span
+      v-for="(char, index) in chars"
+      :key="chars.length - index"
+      :class="isDigit(char) ? 'flip-number__card' : 'flip-number__symbol'"
+      :style="isDigit(char) ? cardStyle : undefined"
+      aria-hidden="true"
+    >
+      <Transition name="flip-number" :css="flipKeys.has(chars.length - index)">
+        <span :key="char" class="flip-number__char">{{ char }}</span>
+      </Transition>
+    </span>
+    <span v-if="suffix" class="flip-number__affix" aria-hidden="true">{{ suffix }}</span>
+  </div>
+</template>
+
 <style scoped lang="scss">
 .flip-number {
   display: flex;

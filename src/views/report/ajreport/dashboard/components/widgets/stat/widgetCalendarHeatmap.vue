@@ -3,19 +3,6 @@
   整形规则见 core/charts/statChartData.ts 的 buildCalendarHeatmapData：不存在的日期（如 2023-02-29）跳过、闰日保留，
   没有数据的日子按「无观测」显示底色，不补 0。范围可配置为年份（YYYY）或月份（YYYY-MM），留空时按数据自动
 -->
-<template>
-  <div :style="styleObj">
-    <Echart
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { CalendarComponent } from 'echarts/components'
 import echarts from '@/plugins/echarts'
@@ -120,3 +107,16 @@ watch(
 setOptionsData()
 registerLinkageTarget() // 联动-目标组件逻辑
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

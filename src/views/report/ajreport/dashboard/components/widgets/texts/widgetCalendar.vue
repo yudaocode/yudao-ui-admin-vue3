@@ -1,55 +1,3 @@
-<template>
-  <div class="h-full w-full flex flex-col border border-[#ddd] border-solid" :style="styleObj">
-    <div
-      class="flex items-center justify-between bg-[rgb(10_115_255)] p-10px text-white"
-      :style="headerStyle"
-    >
-      <button
-        class="cursor-pointer border border-[#ddd] rounded-4px border-solid bg-transparent px-10px py-5px text-16px text-white hover:opacity-50"
-        :style="headerBtnStyle"
-        @click="prevMonth"
-        v-if="showButton"
-        >&lt;</button
-      >
-      <div class="text-18px font-bold">{{ currentMonthTitle }}</div>
-      <button
-        class="cursor-pointer border border-[#ddd] rounded-4px border-solid bg-transparent px-10px py-5px text-16px text-white hover:opacity-50"
-        :style="headerBtnStyle"
-        @click="nextMonth"
-        v-if="showButton"
-        >&gt;</button
-      >
-    </div>
-
-    <div class="h-full flex flex-col">
-      <div class="grid grid-cols-[repeat(7,1fr)] bg-[rgb(10_39_50)] text-white" :style="weekStyle">
-        <div class="py-8px text-center font-bold" v-for="day in weekdays" :key="day">{{ day }}</div>
-      </div>
-      <div
-        class="grid grid-cols-[repeat(7,1fr)] flex-1 gap-1px bg-[rgb(221_221_221)]"
-        :style="dayStyle"
-      >
-        <div
-          class="relative min-h-60px w-full flex flex-col cursor-pointer p-5px"
-          v-for="day in currentMonthDays"
-          :key="day.date"
-          :class="dayCellClass(day)"
-          :style="cellStyle(day.isToday, day.date === selectDayStr)"
-          @click="selectDay(day)"
-        >
-          <slot name="day" :day="day">
-            <div class="w-30px font-bold">{{ day.day }}</div>
-            <div
-              class="flex flex-1 flex-row items-center px-10px text-left"
-              v-html="text[day.date] || ''"
-            ></div>
-          </slot>
-        </div>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import dayjs, { type Dayjs } from 'dayjs'
 import {
@@ -241,3 +189,55 @@ onMounted(() => {
   setOptionsData()
 })
 </script>
+
+<template>
+  <div class="h-full w-full flex flex-col border border-[#ddd] border-solid" :style="styleObj">
+    <div
+      class="flex items-center justify-between bg-[rgb(10_115_255)] p-10px text-white"
+      :style="headerStyle"
+    >
+      <button
+        class="cursor-pointer border border-[#ddd] rounded-4px border-solid bg-transparent px-10px py-5px text-16px text-white hover:opacity-50"
+        :style="headerBtnStyle"
+        @click="prevMonth"
+        v-if="showButton"
+        >&lt;</button
+      >
+      <div class="text-18px font-bold">{{ currentMonthTitle }}</div>
+      <button
+        class="cursor-pointer border border-[#ddd] rounded-4px border-solid bg-transparent px-10px py-5px text-16px text-white hover:opacity-50"
+        :style="headerBtnStyle"
+        @click="nextMonth"
+        v-if="showButton"
+        >&gt;</button
+      >
+    </div>
+
+    <div class="h-full flex flex-col">
+      <div class="grid grid-cols-[repeat(7,1fr)] bg-[rgb(10_39_50)] text-white" :style="weekStyle">
+        <div class="py-8px text-center font-bold" v-for="day in weekdays" :key="day">{{ day }}</div>
+      </div>
+      <div
+        class="grid grid-cols-[repeat(7,1fr)] flex-1 gap-1px bg-[rgb(221_221_221)]"
+        :style="dayStyle"
+      >
+        <div
+          class="relative min-h-60px w-full flex flex-col cursor-pointer p-5px"
+          v-for="day in currentMonthDays"
+          :key="day.date"
+          :class="dayCellClass(day)"
+          :style="cellStyle(day.isToday, day.date === selectDayStr)"
+          @click="selectDay(day)"
+        >
+          <slot name="day" :day="day">
+            <div class="w-30px font-bold">{{ day.day }}</div>
+            <div
+              class="flex flex-1 flex-row items-center px-10px text-left"
+              v-html="text[day.date] || ''"
+            ></div>
+          </slot>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

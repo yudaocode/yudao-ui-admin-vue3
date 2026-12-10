@@ -1,10 +1,5 @@
 <!-- 尺寸写在 DataV 组件根节点上（同 widgetDecoration）：DataV 只监听自身根节点的 style 变化重新计算尺寸，
      写在外层 div 上时，设计器里拖动改变大小后边框不跟随 -->
-<template>
-  <div>
-    <component :is="dvComponent" :style="styleObj" />
-  </div>
-</template>
 <script lang="ts">
 import { defineAsyncComponent } from 'vue'
 
@@ -30,6 +25,7 @@ const getDvComponent = (showtype) => {
   return asyncComponents[exportName]
 }
 </script>
+
 <script lang="ts" setup>
 defineOptions({ name: 'WidgetBorder' })
 
@@ -54,3 +50,9 @@ const styleObj = computed(() => {
   }
 })
 </script>
+
+<template>
+  <div>
+    <component :is="dvComponent" :style="styleObj" />
+  </div>
+</template>

@@ -1,135 +1,12 @@
+<!-- PDF 报表查看器，也供匿名分享页复用 -->
 <!--
- * PDF 报表查看器，也供匿名分享页复用：传入 shareToken 时走 /report/aj/share-access/document-preview 等匿名接口，
+ * 传入 shareToken 时走 /report/aj/share-access/document-preview 等匿名接口，
  * 带 Aj-Share-Token，不做权限检查、不带登录令牌、401 不跳登录页。
  * 预览：预览接口按查询参数返回已填快照（匿名为按渲染白名单组装的公开快照），资源包 io.encodePdf 用中文字体
  * （见 univerPdfs.ts 的 resolveAjPdfFonts）在浏览器生成一次 PDF；只读查看显示它，不可用时由浏览器自带的 PDF 查看显示同一份。
  * 失败时清掉画面、显示原因，不改用服务端生成。
  * 打印、浏览器处理导出都用屏幕上这一份；服务端处理导出按当前查询条件重新取数，由服务端生成。
  !-->
-<template>
-  <div
-    class="w-full flex flex-col overflow-hidden bg-white"
-    :class="embedded ? 'h-full' : 'h-100vh'"
-  >
-    <el-result
-      v-if="!hasViewPermission"
-      class="w-full"
-      icon="warning"
-      title="无权限"
-      :sub-title="`您没有查看该 PDF 报表的权限（${AJ_PERMISSION.DOCUMENT.query}），请联系管理员`"
-    />
-    <template v-else>
-      <div
-        class="flex flex-[0_0_36px] items-center overflow-x-auto overflow-y-hidden border-b border-b-[#e8eaec] border-b-solid px-12px"
-      >
-        <el-button
-          v-if="paramGroups.length"
-          class="mr-16px !text-[#444]"
-          link
-          @click="collapsed = !collapsed"
-        >
-          <Icon :icon="collapsed ? 'ep:d-arrow-right' : 'ep:d-arrow-left'" class="mr-4px" />
-          查询条件
-        </el-button>
-        <!-- 导出 PDF：浏览器处理保存屏幕上这一份；服务端处理按当前查询条件重新取数生成 -->
-        <el-dropdown
-          v-if="canExport"
-          trigger="click"
-          :disabled="exporting || loading"
-          @command="handleExport"
-        >
-          <el-button class="mr-16px !text-[#444]" link :loading="exporting" :disabled="loading">
-            <Icon icon="ep:download" class="mr-4px" />导出PDF
-            <Icon icon="ep:arrow-down" class="ml-2px" />
-          </el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item :command="IO_MODE.BROWSER" :disabled="!rendered">
-                浏览器处理：保存屏幕上的预览（同一份浏览器生成的 PDF）
-              </el-dropdown-item>
-              <el-dropdown-item :command="IO_MODE.SERVER">
-                服务端处理：按当前查询条件重新取数，由服务端生成
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-        <!-- 打印：打印屏幕上这一份 PDF（隐藏 iframe），不重新请求 -->
-        <el-button
-          v-if="canExport"
-          class="mr-16px !text-[#444]"
-          link
-          :disabled="!outputReady"
-          @click="handlePrint"
-        >
-          <Icon icon="ep:printer" class="mr-4px" />打印
-        </el-button>
-        <span class="ml-auto truncate text-12px text-[#909399]" :title="fontLabel">
-          只读预览 · 浏览器生成
-        </span>
-      </div>
-      <div class="relative min-h-0 flex flex-auto">
-        <!-- 查询栏：参数来自服务端返回的查询参数（数据集声明的参数） -->
-        <div
-          v-if="paramGroups.length"
-          class="box-border rounded-4px bg-white text-14px transition-all duration-200 ease-in-out"
-          :class="
-            collapsed
-              ? 'flex-[0_0_0px] w-0 overflow-hidden p-0'
-              : 'flex-[0_0_200px] w-200px overflow-y-auto p-20px border-r border-r-[#e8eaec] border-r-solid shadow-[2px_0_8px_rgba(0,0,0,0.1)]'
-          "
-        >
-          <el-form @submit.prevent>
-            <h2 class="text-14px leading-30px">查询条件</h2>
-            <div v-for="group in paramGroups" :key="group.name">
-              <h4 class="text-12px">{{ group.name }}</h4>
-              <div v-for="param in group.children" :key="param.name" class="mb-10px text-12px">
-                <label class="leading-20px">{{ param.name }}：</label>
-                <el-input v-model="param.value" />
-              </div>
-            </div>
-            <el-button
-              class="w-full"
-              :loading="loading"
-              :disabled="exporting"
-              @click="searchPreview"
-            >
-              查询
-            </el-button>
-          </el-form>
-        </div>
-        <!-- 浏览器生成的 PDF：资源包 pdf 入口的只读查看；不可用时退回浏览器自带的 PDF 查看（对象地址，换版或离开页面时释放） -->
-        <div
-          v-loading="loading"
-          class="relative min-w-0 flex-auto bg-[#f5f7fa]"
-          :data-render-source="rendered ? 'browser' : ''"
-        >
-          <div v-show="!rendered?.fallback" ref="containerRef" class="wh-full"></div>
-          <div v-if="rendered?.fallback" class="absolute inset-0 flex flex-col">
-            <el-alert
-              class="flex-none"
-              type="warning"
-              show-icon
-              :closable="false"
-              :title="`报表组件不可用，已改用浏览器自带的 PDF 查看：${rendered.fallback}`"
-            />
-            <iframe
-              :key="rendered.url"
-              class="block min-h-0 w-full flex-auto border-0"
-              :src="rendered.url"
-              :title="fileName || currentReportCode || 'PDF'"
-            ></iframe>
-          </div>
-          <el-empty
-            v-else-if="!rendered && !loading"
-            class="absolute inset-0"
-            :description="previewError || '暂无预览'"
-          />
-        </div>
-      </div>
-    </template>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
@@ -619,3 +496,127 @@ onBeforeUnmount(() => {
   if (rendered.value) URL.revokeObjectURL(rendered.value.url)
 })
 </script>
+
+<template>
+  <div
+    class="w-full flex flex-col overflow-hidden bg-white"
+    :class="embedded ? 'h-full' : 'h-100vh'"
+  >
+    <el-result
+      v-if="!hasViewPermission"
+      class="w-full"
+      icon="warning"
+      title="无权限"
+      :sub-title="`您没有查看该 PDF 报表的权限（${AJ_PERMISSION.DOCUMENT.query}），请联系管理员`"
+    />
+    <template v-else>
+      <div
+        class="flex flex-[0_0_36px] items-center overflow-x-auto overflow-y-hidden border-b border-b-[#e8eaec] border-b-solid px-12px"
+      >
+        <el-button
+          v-if="paramGroups.length"
+          class="mr-16px !text-[#444]"
+          link
+          @click="collapsed = !collapsed"
+        >
+          <Icon :icon="collapsed ? 'ep:d-arrow-right' : 'ep:d-arrow-left'" class="mr-4px" />
+          查询条件
+        </el-button>
+        <!-- 导出 PDF：浏览器处理保存屏幕上这一份；服务端处理按当前查询条件重新取数生成 -->
+        <el-dropdown
+          v-if="canExport"
+          trigger="click"
+          :disabled="exporting || loading"
+          @command="handleExport"
+        >
+          <el-button class="mr-16px !text-[#444]" link :loading="exporting" :disabled="loading">
+            <Icon icon="ep:download" class="mr-4px" />导出PDF
+            <Icon icon="ep:arrow-down" class="ml-2px" />
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item :command="IO_MODE.BROWSER" :disabled="!rendered">
+                浏览器处理：保存屏幕上的预览（同一份浏览器生成的 PDF）
+              </el-dropdown-item>
+              <el-dropdown-item :command="IO_MODE.SERVER">
+                服务端处理：按当前查询条件重新取数，由服务端生成
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+        <!-- 打印：打印屏幕上这一份 PDF（隐藏 iframe），不重新请求 -->
+        <el-button
+          v-if="canExport"
+          class="mr-16px !text-[#444]"
+          link
+          :disabled="!outputReady"
+          @click="handlePrint"
+        >
+          <Icon icon="ep:printer" class="mr-4px" />打印
+        </el-button>
+        <span class="ml-auto truncate text-12px text-[#909399]" :title="fontLabel">
+          只读预览 · 浏览器生成
+        </span>
+      </div>
+      <div class="relative min-h-0 flex flex-auto">
+        <!-- 查询栏：参数来自服务端返回的查询参数（数据集声明的参数） -->
+        <div
+          v-if="paramGroups.length"
+          class="box-border rounded-4px bg-white text-14px transition-all duration-200 ease-in-out"
+          :class="
+            collapsed
+              ? 'flex-[0_0_0px] w-0 overflow-hidden p-0'
+              : 'flex-[0_0_200px] w-200px overflow-y-auto p-20px border-r border-r-[#e8eaec] border-r-solid shadow-[2px_0_8px_rgba(0,0,0,0.1)]'
+          "
+        >
+          <el-form @submit.prevent>
+            <h2 class="text-14px leading-30px">查询条件</h2>
+            <div v-for="group in paramGroups" :key="group.name">
+              <h4 class="text-12px">{{ group.name }}</h4>
+              <div v-for="param in group.children" :key="param.name" class="mb-10px text-12px">
+                <label class="leading-20px">{{ param.name }}：</label>
+                <el-input v-model="param.value" />
+              </div>
+            </div>
+            <el-button
+              class="w-full"
+              :loading="loading"
+              :disabled="exporting"
+              @click="searchPreview"
+            >
+              查询
+            </el-button>
+          </el-form>
+        </div>
+        <!-- 浏览器生成的 PDF：资源包 pdf 入口的只读查看；不可用时退回浏览器自带的 PDF 查看（对象地址，换版或离开页面时释放） -->
+        <div
+          v-loading="loading"
+          class="relative min-w-0 flex-auto bg-[#f5f7fa]"
+          :data-render-source="rendered ? 'browser' : ''"
+        >
+          <div v-show="!rendered?.fallback" ref="containerRef" class="wh-full"></div>
+          <div v-if="rendered?.fallback" class="absolute inset-0 flex flex-col">
+            <el-alert
+              class="flex-none"
+              type="warning"
+              show-icon
+              :closable="false"
+              :title="`报表组件不可用，已改用浏览器自带的 PDF 查看：${rendered.fallback}`"
+            />
+            <iframe
+              :key="rendered.url"
+              class="block min-h-0 w-full flex-auto border-0"
+              :src="rendered.url"
+              :title="fileName || currentReportCode || 'PDF'"
+            ></iframe>
+          </div>
+          <el-empty
+            v-else-if="!rendered && !loading"
+            class="absolute inset-0"
+            :description="previewError || '暂无预览'"
+          />
+        </div>
+      </div>
+    </template>
+  </div>
+</template>

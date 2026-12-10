@@ -1,5 +1,5 @@
 /**
- * 表格组件 widgetTable 的列「显示方式」：纯文本（缺省）、HTML 或图片（图片列见 TableImageCell.vue）。
+ * 表格组件 widgetTable 的列「显示方式」：纯文本（缺省）、HTML 或图片（图片列见 table-image-cell.vue）。
  *
  * HTML 列只保留加粗、斜体和换行（strong、b、em、i、br），不保留任何属性（含 aria-*、data-*）；
  * 用 vue-dompurify-html 单独建的指令和净化配置，不影响宿主全局的 v-dompurify-html。

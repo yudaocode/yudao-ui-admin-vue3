@@ -3,19 +3,6 @@
   （日期无法识别、主题为空、负数的行跳过；某主题缺的日期补 0，ECharts 主题河流要求各主题日期对齐）。
   时间轴按日期显示（YYYY-MM-DD），右侧边距留给主题标签，标签默认显示在河道内
 -->
-<template>
-  <div :style="styleObj">
-    <Echart
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { ThemeRiverChart } from 'echarts/charts'
 import { SingleAxisComponent } from 'echarts/components'
@@ -122,3 +109,16 @@ watch(
 setOptionsData()
 registerLinkageTarget() // 联动-目标组件逻辑
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

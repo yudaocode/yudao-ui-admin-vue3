@@ -1,16 +1,3 @@
-<template>
-  <div :style="styleObj">
-    <Echart
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="chartOptions"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { cloneDeep } from 'lodash-es'
 import { Echart } from '@/components/Echart'
@@ -705,3 +692,16 @@ watch(
 editorOptions()
 registerLinkageTarget() // 联动-目标组件逻辑
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="chartOptions"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

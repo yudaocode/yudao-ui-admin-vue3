@@ -1,11 +1,3 @@
-<template>
-  <div class="wh-full overflow-hidden" :style="styleColor">
-    <component :is="'marquee'" behavior="" :direction="styleColor.direction">{{
-      styleColor.text
-    }}</component>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
 
@@ -84,3 +76,11 @@ onMounted(() => {
   setOptionsData()
 })
 </script>
+
+<template>
+  <div class="wh-full overflow-hidden" :style="styleColor">
+    <component :is="'marquee'" behavior="" :direction="styleColor.direction">{{
+      styleColor.text
+    }}</component>
+  </div>
+</template>

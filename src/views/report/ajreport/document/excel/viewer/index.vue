@@ -1,11 +1,10 @@
+<!-- Excel 报表查看器（移植自 AJ-Report excelreport/viewer），也供匿名分享页复用 -->
 <!--
- * @Descripttion:
  * @Author: qianlishi
  * @Date: 2021-3-19 10:23:24
  * @Last Modified by:   Raod
  * @Last Modified time: 2022-1-26 11:04:24
  *
- * Excel 报表查看器（移植自 AJ-Report excelreport/viewer），也供匿名分享页复用：
  * 传入 shareToken 时使用通用的匿名预览和导出接口，并携带 Aj-Share-Token，
  * 且不带登录令牌、401 不跳登录页。
  * 预览：服务端按报表编码与查询参数展开数据集，返回可直接渲染的工作簿快照（公式格只带重算值），浏览器只读显示，不取数、不重算。
@@ -17,178 +16,6 @@
  * 展示分页（上游跟进 AF.23）：查看设置开启后，底部分页条把一个工作表按行切页（见 sheetPagination.ts），其他工作表不变；
  * 每次查询回到第 1 页；查看者可临时关掉分页看完整工作表。导出、打印仍是完整工作簿
  !-->
-<template>
-  <div
-    class="w-full flex flex-col overflow-hidden bg-white"
-    :class="embedded ? 'h-full' : 'h-100vh'"
-  >
-    <el-result
-      v-if="!hasViewPermission"
-      class="w-full"
-      icon="warning"
-      title="无权限"
-      :sub-title="`您没有查看该 Excel 报表的权限（${AJ_PERMISSION.DOCUMENT.query}），请联系管理员`"
-    />
-    <template v-else>
-      <!-- 窄屏放不下时工具栏横向滚动，按钮不被截断 -->
-      <div
-        class="flex flex-[0_0_36px] items-center overflow-x-auto overflow-y-hidden border-b border-b-[#e8eaec] border-b-solid px-12px"
-      >
-        <!-- 查询条件的展开、收起：收起后表格占满高度 -->
-        <el-button v-if="hasParams" class="mr-16px !text-[#444]" link @click="toggleQueryBar">
-          <Icon :icon="collapsed ? 'ep:arrow-down' : 'ep:arrow-up'" class="mr-4px" />
-          查询条件
-        </el-button>
-        <!-- 导出 xlsx：浏览器处理只在资源包开放时出现（后台、匿名分享相同）；默认服务端 -->
-        <el-dropdown
-          v-if="canExport && xlsxExportCapable"
-          trigger="click"
-          :disabled="exporting || !outputReady"
-          @command="(mode: XlsxIoMode) => handleExport(AJ_EXCEL_EXPORT_TYPE.EXCEL, mode)"
-        >
-          <el-button
-            class="mr-16px !text-[#444]"
-            link
-            :loading="exporting"
-            :disabled="!outputReady"
-          >
-            <Icon icon="ep:download" class="mr-4px" />导出excel
-            <Icon icon="ep:arrow-down" class="ml-2px" />
-          </el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item :command="XLSX_IO_MODE.SERVER">
-                服务端处理（默认）：按当前查询条件重新取数生成
-              </el-dropdown-item>
-              <el-dropdown-item :command="XLSX_IO_MODE.BROWSER">
-                浏览器处理：直接导出当前预览，保留公式，常见图表转为 Excel 原生图表
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-        <el-button
-          v-else-if="canExport"
-          class="mr-16px !text-[#444]"
-          link
-          :loading="exporting"
-          :disabled="!outputReady"
-          @click="handleExport(AJ_EXCEL_EXPORT_TYPE.EXCEL)"
-        >
-          <Icon icon="ep:download" class="mr-4px" />导出excel
-        </el-button>
-        <el-button
-          v-if="canExport"
-          class="mr-16px !text-[#444]"
-          link
-          :loading="exporting"
-          :disabled="!outputReady"
-          @click="handleExport(AJ_EXCEL_EXPORT_TYPE.PDF)"
-        >
-          <Icon icon="ep:document" class="mr-4px" />导出pdf
-        </el-button>
-        <!-- 导出 Word：服务端把第一个工作表写成可编辑的 docx 表格，取数、权限同导出 Excel、PDF -->
-        <el-button
-          v-if="canExport"
-          class="mr-16px !text-[#444]"
-          link
-          :loading="exporting"
-          :disabled="!outputReady"
-          @click="handleExport(AJ_EXCEL_EXPORT_TYPE.WORD)"
-        >
-          <Icon icon="ep:tickets" class="mr-4px" />导出word
-        </el-button>
-        <!-- 打印：按查看设置的 A4 纸张方向生成 PDF（与导出 PDF 同一份），在浏览器打印预览里打印（上游跟进 UP-F03） -->
-        <el-button
-          v-if="canExport"
-          class="mr-16px !text-[#444]"
-          link
-          :loading="exporting"
-          :disabled="!outputReady"
-          @click="handlePrint"
-        >
-          <Icon icon="ep:printer" class="mr-4px" />打印
-        </el-button>
-      </div>
-      <!-- 查询条件：表格上方紧凑排列，放不下时换行；多个数据集都有参数时在每组前标出数据集编码 -->
-      <div
-        v-if="hasParams && !collapsed"
-        class="flex flex-[0_0_auto] flex-wrap items-center gap-x-16px gap-y-8px border-b border-b-[#e8eaec] border-b-solid px-12px py-8px text-12px"
-      >
-        <template v-for="(group, groupIndex) in paramGroups" :key="groupIndex + 'excel'">
-          <span
-            v-if="showGroupName && group.children.length"
-            class="rounded-2px bg-[#f4f4f5] px-6px leading-20px text-[#909399]"
-          >
-            {{ group.name }}
-          </span>
-          <div
-            v-for="(param, paramIndex) in group.children"
-            :key="paramIndex + 'excel2'"
-            class="flex items-center"
-          >
-            <!-- 按查看设置显示中文标签与控件（上游跟进 UP-F01）；没有设置时同旧报表：参数名 + 文本框 -->
-            <label
-              class="mr-6px whitespace-nowrap text-[#606266]"
-              :title="group.name + '.' + param.name"
-            >
-              {{ param.config?.label || param.name }}：
-            </label>
-            <QueryParamField
-              v-model="param.value"
-              :config="param.config"
-              size="small"
-              :width-class="fieldWidthClass(param.config)"
-            />
-          </div>
-        </template>
-        <div class="flex items-center">
-          <el-button type="primary" size="small" :loading="querying" @click="searchPreview">
-            查询
-          </el-button>
-          <el-button size="small" :disabled="querying" @click="resetQuery">重置</el-button>
-        </div>
-      </div>
-      <div class="relative min-h-0 flex-auto">
-        <UniverSheet ref="frameRef" />
-      </div>
-      <!-- 展示分页：查看设置开启且有可分页的工作表时显示；关掉开关看完整工作表，查询后回到第 1 页 -->
-      <div
-        v-if="paging.available"
-        class="flex flex-[0_0_auto] flex-wrap items-center gap-x-12px gap-y-4px border-t border-t-[#e8eaec] border-t-solid px-12px py-4px text-12px text-[#606266]"
-      >
-        <!-- 分页的工作表不能分页（生效的筛选、不能按页映射的条件格式）时，显示完整工作表，只提示原因 -->
-        <span v-if="paging.fallback" class="text-[#e6a23c]">
-          工作表「{{ paging.sheetName }}」{{ paging.fallback }}，已显示完整工作表
-        </span>
-        <el-switch
-          v-else
-          v-model="paging.on"
-          size="small"
-          active-text="分页显示"
-          @change="requestRender"
-        />
-        <template v-if="!paging.fallback && paging.on">
-          <span class="max-w-240px truncate" :title="paging.sheetName">
-            工作表「{{ paging.sheetName }}」
-          </span>
-          <el-pagination
-            v-model:current-page="paging.page"
-            v-model:page-size="paging.pageSize"
-            :page-sizes="PAGE_SIZE_OPTIONS"
-            :total="paging.total"
-            size="small"
-            background
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handlePageSizeChange"
-            @current-change="requestRender"
-          />
-        </template>
-        <span v-else-if="!paging.fallback" class="text-[#909399]">当前显示完整工作表</span>
-      </div>
-    </template>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
@@ -206,8 +33,8 @@ import {
   AJ_PERMISSION,
   AJ_REPORT_TYPE
 } from '../../../utils/constants'
-import QueryParamField from '../components/QueryParamField.vue'
-import UniverSheet from '../components/UniverSheet.vue'
+import QueryParamField from './modules/query-param-field.vue'
+import { UniverSheet } from '../components'
 import {
   getPagingFallbackReason,
   paginateSnapshot,
@@ -877,3 +704,175 @@ onBeforeUnmount(() => {
   removePrintFrame()
 })
 </script>
+
+<template>
+  <div
+    class="w-full flex flex-col overflow-hidden bg-white"
+    :class="embedded ? 'h-full' : 'h-100vh'"
+  >
+    <el-result
+      v-if="!hasViewPermission"
+      class="w-full"
+      icon="warning"
+      title="无权限"
+      :sub-title="`您没有查看该 Excel 报表的权限（${AJ_PERMISSION.DOCUMENT.query}），请联系管理员`"
+    />
+    <template v-else>
+      <!-- 窄屏放不下时工具栏横向滚动，按钮不被截断 -->
+      <div
+        class="flex flex-[0_0_36px] items-center overflow-x-auto overflow-y-hidden border-b border-b-[#e8eaec] border-b-solid px-12px"
+      >
+        <!-- 查询条件的展开、收起：收起后表格占满高度 -->
+        <el-button v-if="hasParams" class="mr-16px !text-[#444]" link @click="toggleQueryBar">
+          <Icon :icon="collapsed ? 'ep:arrow-down' : 'ep:arrow-up'" class="mr-4px" />
+          查询条件
+        </el-button>
+        <!-- 导出 xlsx：浏览器处理只在资源包开放时出现（后台、匿名分享相同）；默认服务端 -->
+        <el-dropdown
+          v-if="canExport && xlsxExportCapable"
+          trigger="click"
+          :disabled="exporting || !outputReady"
+          @command="(mode: XlsxIoMode) => handleExport(AJ_EXCEL_EXPORT_TYPE.EXCEL, mode)"
+        >
+          <el-button
+            class="mr-16px !text-[#444]"
+            link
+            :loading="exporting"
+            :disabled="!outputReady"
+          >
+            <Icon icon="ep:download" class="mr-4px" />导出excel
+            <Icon icon="ep:arrow-down" class="ml-2px" />
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item :command="XLSX_IO_MODE.SERVER">
+                服务端处理（默认）：按当前查询条件重新取数生成
+              </el-dropdown-item>
+              <el-dropdown-item :command="XLSX_IO_MODE.BROWSER">
+                浏览器处理：直接导出当前预览，保留公式，常见图表转为 Excel 原生图表
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+        <el-button
+          v-else-if="canExport"
+          class="mr-16px !text-[#444]"
+          link
+          :loading="exporting"
+          :disabled="!outputReady"
+          @click="handleExport(AJ_EXCEL_EXPORT_TYPE.EXCEL)"
+        >
+          <Icon icon="ep:download" class="mr-4px" />导出excel
+        </el-button>
+        <el-button
+          v-if="canExport"
+          class="mr-16px !text-[#444]"
+          link
+          :loading="exporting"
+          :disabled="!outputReady"
+          @click="handleExport(AJ_EXCEL_EXPORT_TYPE.PDF)"
+        >
+          <Icon icon="ep:document" class="mr-4px" />导出pdf
+        </el-button>
+        <!-- 导出 Word：服务端把第一个工作表写成可编辑的 docx 表格，取数、权限同导出 Excel、PDF -->
+        <el-button
+          v-if="canExport"
+          class="mr-16px !text-[#444]"
+          link
+          :loading="exporting"
+          :disabled="!outputReady"
+          @click="handleExport(AJ_EXCEL_EXPORT_TYPE.WORD)"
+        >
+          <Icon icon="ep:tickets" class="mr-4px" />导出word
+        </el-button>
+        <!-- 打印：按查看设置的 A4 纸张方向生成 PDF（与导出 PDF 同一份），在浏览器打印预览里打印（上游跟进 UP-F03） -->
+        <el-button
+          v-if="canExport"
+          class="mr-16px !text-[#444]"
+          link
+          :loading="exporting"
+          :disabled="!outputReady"
+          @click="handlePrint"
+        >
+          <Icon icon="ep:printer" class="mr-4px" />打印
+        </el-button>
+      </div>
+      <!-- 查询条件：表格上方紧凑排列，放不下时换行；多个数据集都有参数时在每组前标出数据集编码 -->
+      <div
+        v-if="hasParams && !collapsed"
+        class="flex flex-[0_0_auto] flex-wrap items-center gap-x-16px gap-y-8px border-b border-b-[#e8eaec] border-b-solid px-12px py-8px text-12px"
+      >
+        <template v-for="(group, groupIndex) in paramGroups" :key="groupIndex + 'excel'">
+          <span
+            v-if="showGroupName && group.children.length"
+            class="rounded-2px bg-[#f4f4f5] px-6px leading-20px text-[#909399]"
+          >
+            {{ group.name }}
+          </span>
+          <div
+            v-for="(param, paramIndex) in group.children"
+            :key="paramIndex + 'excel2'"
+            class="flex items-center"
+          >
+            <!-- 按查看设置显示中文标签与控件（上游跟进 UP-F01）；没有设置时同旧报表：参数名 + 文本框 -->
+            <label
+              class="mr-6px whitespace-nowrap text-[#606266]"
+              :title="group.name + '.' + param.name"
+            >
+              {{ param.config?.label || param.name }}：
+            </label>
+            <QueryParamField
+              v-model="param.value"
+              :config="param.config"
+              size="small"
+              :width-class="fieldWidthClass(param.config)"
+            />
+          </div>
+        </template>
+        <div class="flex items-center">
+          <el-button type="primary" size="small" :loading="querying" @click="searchPreview">
+            查询
+          </el-button>
+          <el-button size="small" :disabled="querying" @click="resetQuery">重置</el-button>
+        </div>
+      </div>
+      <div class="relative min-h-0 flex-auto">
+        <UniverSheet ref="frameRef" />
+      </div>
+      <!-- 展示分页：查看设置开启且有可分页的工作表时显示；关掉开关看完整工作表，查询后回到第 1 页 -->
+      <div
+        v-if="paging.available"
+        class="flex flex-[0_0_auto] flex-wrap items-center gap-x-12px gap-y-4px border-t border-t-[#e8eaec] border-t-solid px-12px py-4px text-12px text-[#606266]"
+      >
+        <!-- 分页的工作表不能分页（生效的筛选、不能按页映射的条件格式）时，显示完整工作表，只提示原因 -->
+        <span v-if="paging.fallback" class="text-[#e6a23c]">
+          工作表「{{ paging.sheetName }}」{{ paging.fallback }}，已显示完整工作表
+        </span>
+        <el-switch
+          v-else
+          v-model="paging.on"
+          size="small"
+          active-text="分页显示"
+          @change="requestRender"
+        />
+        <template v-if="!paging.fallback && paging.on">
+          <span class="max-w-240px truncate" :title="paging.sheetName">
+            工作表「{{ paging.sheetName }}」
+          </span>
+          <el-pagination
+            v-model:current-page="paging.page"
+            v-model:page-size="paging.pageSize"
+            :page-sizes="PAGE_SIZE_OPTIONS"
+            :total="paging.total"
+            size="small"
+            background
+            layout="total, sizes, prev, pager, next, jumper"
+            @size-change="handlePageSizeChange"
+            @current-change="requestRender"
+          />
+        </template>
+        <span v-else-if="!paging.fallback" class="text-[#909399]">当前显示完整工作表</span>
+      </div>
+    </template>
+  </div>
+</template>

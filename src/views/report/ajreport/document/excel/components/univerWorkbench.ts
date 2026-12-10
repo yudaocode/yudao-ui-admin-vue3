@@ -49,7 +49,7 @@ export interface UniverWorkbenchBlocked {
 /** mountWorkbench 的选项 */
 export interface UniverWorkbenchMountOptions {
   datasets?: UniverWorkbenchDataset[] // 左栏字段树的数据集
-  /** 图表由宿主的 ECharts 画在运行时提供的容器里（见 UniverSheet.vue） */
+  /** 图表由宿主的 ECharts 画在运行时提供的容器里（见 univer-sheet.vue） */
   renderChart?: (
     element: HTMLElement,
     chart: AjExcelChart,

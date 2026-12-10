@@ -1,34 +1,3 @@
-<template>
-  <div class="wh-full overflow-hidden" :style="styleColor" :data-background="asBackground || null">
-    <!-- 可放大时包一层原生按钮：可 Tab 聚焦，Enter、Space 打开，读屏读出按钮名称；其余情况与原来一样只有图片 -->
-    <button
-      v-if="zoomable"
-      type="button"
-      class="block wh-full cursor-zoom-in border-0 bg-transparent p-0"
-      :aria-label="zoomLabel"
-      :title="zoomLabel"
-      @click="handleZoom"
-    >
-      <img
-        class="wh-full"
-        :class="transStyle.startRotate ? 'startImg' : ''"
-        :style="imgStyle"
-        :src="imageUrl"
-        alt=""
-        @error="handleImageError"
-      />
-    </button>
-    <img
-      v-else
-      class="wh-full"
-      :class="transStyle.startRotate ? 'startImg' : ''"
-      :style="imgStyle"
-      :src="imageUrl"
-      alt=""
-      @error="handleImageError"
-    />
-  </div>
-</template>
 <script lang="ts" setup>
 import { createImageViewer } from '@/components/ImageViewer'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
@@ -196,6 +165,38 @@ onMounted(() => {
   setOptionsData()
 })
 </script>
+
+<template>
+  <div class="wh-full overflow-hidden" :style="styleColor" :data-background="asBackground || null">
+    <!-- 可放大时包一层原生按钮：可 Tab 聚焦，Enter、Space 打开，读屏读出按钮名称；其余情况与原来一样只有图片 -->
+    <button
+      v-if="zoomable"
+      type="button"
+      class="block wh-full cursor-zoom-in border-0 bg-transparent p-0"
+      :aria-label="zoomLabel"
+      :title="zoomLabel"
+      @click="handleZoom"
+    >
+      <img
+        class="wh-full"
+        :class="transStyle.startRotate ? 'startImg' : ''"
+        :style="imgStyle"
+        :src="imageUrl"
+        alt=""
+        @error="handleImageError"
+      />
+    </button>
+    <img
+      v-else
+      class="wh-full"
+      :class="transStyle.startRotate ? 'startImg' : ''"
+      :style="imgStyle"
+      :src="imageUrl"
+      alt=""
+      @error="handleImageError"
+    />
+  </div>
+</template>
 
 <style scoped lang="scss">
 .startImg {

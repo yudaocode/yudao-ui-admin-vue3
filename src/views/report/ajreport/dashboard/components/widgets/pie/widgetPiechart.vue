@@ -1,25 +1,10 @@
-<template>
-  <div :style="styleObj">
-    <Echart
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-    <!-- 点击动作「弹窗」 -->
-    <ClickActionDialog v-model:url="clickDialogUrl" />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import {
   useWidget,
   widgetProps
 } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
-import ClickActionDialog from '@/views/report/ajreport/dashboard/components/core/linkage/ClickActionDialog.vue'
+import ClickActionDialog from '@/views/report/ajreport/dashboard/components/core/linkage/click-action-dialog.vue'
 
 defineOptions({ name: 'WidgetPiechart' })
 
@@ -328,3 +313,18 @@ onMounted(() => {
   registerChartLinkage(myVChart) // 联动-源组件逻辑（需要 myVChart 的 chart，所以放在 mounted）
 })
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+    <!-- 点击动作「弹窗」 -->
+    <ClickActionDialog v-model:url="clickDialogUrl" />
+  </div>
+</template>

@@ -1,26 +1,3 @@
-<template>
-  <!-- HLS 直播流（.m3u8）：播放器建在这个空容器里（见 hlsPlayer.ts）；其余地址同原来用 video 标签 -->
-  <div
-    v-if="hls"
-    ref="hlsHost"
-    class="block overflow-hidden bg-black wh-full"
-    :style="boxStyle"
-    :data-hls-mode="hlsMode"
-  ></div>
-  <video
-    v-else
-    class="block wh-full"
-    :style="styleColor"
-    :src="styleColor.videoAdress"
-    controls
-    :loop="styleColor.loop"
-    :autoplay="styleColor.autoplay"
-    :muted="styleColor.autoplay"
-  >
-    您的浏览器不支持 video 标签。
-  </video>
-</template>
-
 <script lang="ts" setup>
 import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data/widgetData'
 import { isHlsUrl, mountHlsPlayer } from './hlsPlayer'
@@ -99,3 +76,26 @@ watch(
 onMounted(mountHls)
 onBeforeUnmount(unmountHls)
 </script>
+
+<template>
+  <!-- HLS 直播流（.m3u8）：播放器建在这个空容器里（见 hlsPlayer.ts）；其余地址同原来用 video 标签 -->
+  <div
+    v-if="hls"
+    ref="hlsHost"
+    class="block overflow-hidden bg-black wh-full"
+    :style="boxStyle"
+    :data-hls-mode="hlsMode"
+  ></div>
+  <video
+    v-else
+    class="block wh-full"
+    :style="styleColor"
+    :src="styleColor.videoAdress"
+    controls
+    :loop="styleColor.loop"
+    :autoplay="styleColor.autoplay"
+    :muted="styleColor.autoplay"
+  >
+    您的浏览器不支持 video 标签。
+  </video>
+</template>

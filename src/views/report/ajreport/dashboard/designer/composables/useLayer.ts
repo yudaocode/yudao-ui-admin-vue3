@@ -18,7 +18,7 @@ export type LayerAlign =
 export const useLayer = (ctx: {
   widgets: Ref<any[]> // 画布上的组件
   widgetIndex: Ref<number> // 当前选中组件的下标
-  widgetRefs: Ref<any[]> // 画布上的组件实例（WidgetShell.vue）
+  widgetRefs: Ref<any[]> // 画布上的组件实例（widget-shell.vue）
   selection: ReturnType<typeof useSelection>
   layerClick: (event, index: number) => void // 按图层点击的方式选中组件
 }) => {

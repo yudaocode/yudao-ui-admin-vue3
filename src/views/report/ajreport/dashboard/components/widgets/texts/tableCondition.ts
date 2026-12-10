@@ -1,7 +1,7 @@
 /**
  * 表格组件 widgetTable 的列「条件样式」：按单元格的值匹配规则，改文字颜色、背景色。
  *
- * 规则存在列配置 dynamicAddTable[].conditions（编辑列弹窗 DynamicAddTable.vue 里配置），没有该字段的列不变。
+ * 规则存在列配置 dynamicAddTable[].conditions（编辑列弹窗 dynamic-add-table.vue 里配置），没有该字段的列不变。
  * 设计器、后台预览、匿名分享都由 widgetTable 渲染，同一个值显示相同；导出 XLSX、CSV 不带样式。
  */
 

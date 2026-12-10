@@ -3,19 +3,6 @@
   建树复用表格树形行的规则（见 texts/tableTree.ts）：缺父的行升为根、环断开、重复编号挂成叶子，都不丢行。
   ECharts 树图只有一个根：数据里有多个根时，挂到「根节点名称」配置的虚拟根下
 -->
-<template>
-  <div :style="styleObj">
-    <Echart
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { TreeChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
@@ -134,3 +121,16 @@ watch(
 setOptionsData()
 registerLinkageTarget() // 联动-目标组件逻辑
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

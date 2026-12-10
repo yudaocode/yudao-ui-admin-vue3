@@ -1,5 +1,76 @@
+<!-- UReport2 报表列表页 -->
+<script lang="ts" setup>
+import { dateFormatter } from '@/utils/formatTime'
+import type { UReport2FilePageReqVO, UReport2FileRespVO } from '@/api/report/ureport'
+import { deleteUReportFile, getUReportFilePage } from '@/api/report/ureport'
+import UReportFrame from './modules/frame.vue'
+
+defineOptions({ name: 'UReport' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<UReport2FileRespVO[]>([])
+const queryParams = reactive<UReport2FilePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined
+})
+const queryFormRef = ref()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getUReportFilePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+const frameRef = ref()
+/** 新建、设计、预览操作 */
+function openFrame(type: 'design' | 'preview', name?: string) {
+  frameRef.value.open(type, name)
+}
+
+/** 删除 UReport2 报表模板 */
+async function handleDelete(row: UReport2FileRespVO) {
+  try {
+    // 删除的二次确认
+    await message.delConfirm()
+    // 发起删除
+    await deleteUReportFile(row.id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="UReport2 报表" url="https://doc.iocoder.cn/report/ureport/" />
+  <DocAlert title="UReport2 报表" url="https://doc.iocoder.cn/report/ureport/" />
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -21,7 +92,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
@@ -86,79 +157,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 设计器、预览弹窗 -->
-  <UReportFrame ref="frameRef" @success="getList" />
+  <UReportFrame ref="frameRef" @success="handleRefresh" />
 </template>
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import type { UReport2FileRespVO } from '@/api/report/ureport'
-import { deleteUReportFile, getUReportFilePage } from '@/api/report/ureport'
-import UReportFrame from './modules/frame.vue'
-
-defineOptions({ name: 'UReport' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<UReport2FileRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getUReportFilePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 新建、设计、预览操作 */
-const frameRef = ref()
-const openFrame = (type: 'design' | 'preview', name?: string) => {
-  frameRef.value.open(type, name)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (row: UReport2FileRespVO) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteUReportFile(row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

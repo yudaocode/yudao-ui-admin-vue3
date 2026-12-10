@@ -31,6 +31,14 @@ export const AJ_DATA_SOURCE_FAMILY = {
 } as const
 export type AjDataSourceFamily = (typeof AJ_DATA_SOURCE_FAMILY)[keyof typeof AJ_DATA_SOURCE_FAMILY]
 
+/** 数据源连接表单字段的输入框类型，与后端 AjDataSourceTypeRespVO.Field 的 inputType 一致；SELECT 是保留的下拉写法，后端当前不返回 */
+export const AJ_DATA_SOURCE_INPUT_TYPE = {
+  TEXT: 'text',
+  PASSWORD: 'password',
+  TEXTAREA: 'textarea',
+  SELECT: 'select'
+} as const
+
 /** MongoDB 数据集的查询配置示例：只读 find，参数写在引号里，整体是 ${参数} 时按参数值的类型绑定 */
 export const AJ_MONGODB_QUERY_EXAMPLE = `{
   "collection": "orders",
@@ -305,7 +313,7 @@ export const getReportPermission = (
 
 /**
  * 预览、设计页面的路由路径（路由由宿主静态路由提供）。
- * 打印模板的预览、设计器路由用 id 作查询参数（不是 reportCode），见 print/index.vue 的 openPage
+ * 打印模板的预览、设计器路由用 id 作查询参数（不是 reportCode），见 print/index.vue 的 handleOpenPage
  */
 export const getReportPagePath = (reportType: string | undefined, page: 'viewer' | 'designer') => {
   if (reportType === AJ_REPORT_TYPE.PRINT) {

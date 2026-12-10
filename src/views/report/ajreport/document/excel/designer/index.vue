@@ -1,272 +1,25 @@
+<!-- Excel 报表设计器（移植自 AJ-Report excelreport/designer） -->
 <!--
  * @Author: lide1202@hotmail.com
  * @Date: 2021-3-13 11:04:24
  * @Last Modified by:   lide1202@hotmail.com
  * @Last Modified time: 2021-3-13 11:04:24
  *
- * Excel 报表设计器（移植自 AJ-Report excelreport/designer）。
  * 表格引擎是 Univer（上游跟进 AF.24，原为 Luckysheet），本页面只通过 UniverSheet 暴露的方法操作表格；
  * 报表内容是 Univer 工作簿快照，单元格的扩展属性在单元格 custom 里，查看设置在工作簿 custom 里。
- * 默认用通用资源包 sheets-workbench 入口的 yudao-univer 工作台（WorkbenchDesigner.vue）；地址带 designer=classic 时用本页面
+ * 默认用通用资源包 sheets-workbench 入口的 yudao-univer 工作台（workbench-designer.vue）；地址带 designer=classic 时用本页面
  * （经典设计器，同一资源包的经典入口），两者保存的内容相同。
  * 预览、导出（xlsx、pdf、docx）都在查看器里由服务端按库里保存的内容展开数据集后生成；浏览器不取数、不展开数据集。
- * 导入 xlsx 见 XlsxImportForm.vue：服务端或浏览器处理（资源包开放时），解析成功即替换整个工作簿；导入与保存互斥。
+ * 导入 xlsx 见 xlsx-import-form.vue：服务端或浏览器处理（资源包开放时），解析成功即替换整个工作簿；导入与保存互斥。
  * Excel 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，同 Word、PDF 报表）。
  !-->
-<template>
-  <WorkbenchDesigner v-if="designerMode === 'workbench'" />
-  <div
-    v-else
-    class="box-border h-100vh w-full flex overflow-hidden border border-[#d7dde4] border-solid bg-white"
-  >
-    <el-result
-      v-if="!hasDesignPermission"
-      class="w-full"
-      icon="warning"
-      title="无权限"
-      :sub-title="`您没有 Excel 报表的设计权限（${AJ_PERMISSION.DOCUMENT.design}），请联系管理员`"
-    />
-    <template v-else>
-      <!-- 左侧：数据集及字段，字段可拖进单元格 -->
-      <div
-        class="aj-excel-designer__datasets box-border w-230px flex-[0_0_230px] overflow-y-auto rounded-4px border-r border-r-[#e8eaec] border-r-solid p-20px text-14px"
-      >
-        <div class="leading-30px">
-          数据集管理
-          <el-button class="ml-20px align-middle !text-16px" link @click="dataSetVisible = true">
-            <Icon icon="ep:circle-plus" />
-          </el-button>
-        </div>
-        <el-collapse v-model="activeNames">
-          <el-collapse-item
-            v-for="item in dataSet"
-            :key="item.code"
-            :title="item.unavailable ? item.name + '（已停用或不可选）' : item.name"
-            :name="item.code"
-          >
-            <el-popconfirm :title="'确定删除' + item.name + '吗？'" @confirm="removeDataSet(item)">
-              <template #reference>
-                <el-button link class="absolute right-30px top-10px !text-[#333]">
-                  <Icon icon="ep:close" />
-                </el-button>
-              </template>
-            </el-popconfirm>
-            <div v-if="item.unavailable" class="ml-10px text-12px leading-20px text-[#909399]">
-              保存时保留该绑定，不能拖入新字段；不再需要时删除
-            </div>
-            <AjFieldDraggable
-              v-else
-              v-model="item.sampleFields"
-              :sort="false"
-              group="people"
-              class="ml-10px"
-              @start="onDragStart(item.code, $event)"
-              @end="onDragEnd"
-            >
-              <div
-                v-for="field in item.sampleFields"
-                :key="field"
-                class="relative m-0 block w-full cursor-pointer leading-30px"
-              >
-                <div class="px-10px hover:bg-[#f7fafd]">
-                  <span>{{ field }}</span>
-                </div>
-              </div>
-            </AjFieldDraggable>
-          </el-collapse-item>
-        </el-collapse>
-      </div>
-
-      <!-- 中间：工具栏与表格 -->
-      <div class="relative min-w-0 flex-auto">
-        <div class="aj-excel-designer__toolbar absolute left-3px top-5px z-100 flex items-center">
-          <el-tooltip effect="dark" content="返回" placement="bottom-start">
-            <el-button link @click="goBack">
-              <Icon icon="ep:back" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="dark" content="预览" placement="bottom-start">
-            <el-button link @click="preview">
-              <Icon icon="ep:view" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="dark" content="保存" placement="bottom-start">
-            <el-button link :loading="saving" :disabled="!ready || importing" @click="save">
-              <Icon icon="ep:document-checked" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="dark" content="查看设置" placement="bottom-start">
-            <el-button link @click="openViewConfig">
-              <Icon icon="ep:setting" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip
-            effect="dark"
-            content="导入xlsx：导入会替换整个工作簿，保存才写库"
-            placement="bottom-start"
-          >
-            <el-button
-              link
-              :loading="importing"
-              :disabled="!ready || saving"
-              @click="importRef?.open()"
-            >
-              <Icon icon="ep:upload" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="dark" content="插入图表（先选中数据区域）" placement="bottom-start">
-            <el-button link @click="insertChart">
-              <Icon icon="ep:histogram" />
-            </el-button>
-          </el-tooltip>
-          <!-- 报表管理里的报表名称（只读）：名称在报表管理里修改 -->
-          <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{
-            reportName
-          }}</span>
-        </div>
-        <!-- 字段从左侧拖到单元格上：落点由表格给出（drop 事件） -->
-        <div class="absolute inset-x-0 bottom-0 top-45px" @dragover.prevent>
-          <UniverSheet
-            ref="frameRef"
-            @selection="handleSelection"
-            @drop="handleDrop"
-            @chart-click="selectChart"
-          />
-        </div>
-      </div>
-
-      <!-- 右侧：当前单元格配置 -->
-      <div
-        class="box-border w-230px flex-[0_0_230px] overflow-y-auto rounded-4px border-l border-l-[#e8eaec] border-l-solid p-20px text-14px"
-      >
-        <el-tabs v-model="activeTab">
-          <el-tab-pane label="基础配置" name="first">
-            <el-form :model="cellForm" label-width="70px">
-              <el-form-item label="坐标">
-                <el-input v-model="cellForm.coordinate" />
-              </el-form-item>
-              <el-form-item label="值">
-                <el-input v-model="cellForm.value" />
-              </el-form-item>
-              <el-form-item v-if="cellForm.autoIsShow" label="自动扩展">
-                <el-col :span="12">
-                  <el-switch v-model="cellForm.auto" @change="handleAutoChange" />
-                </el-col>
-                <el-col :span="12">
-                  <el-tooltip
-                    effect="dark"
-                    content="只针对静态数据的单元格，具体参考文档"
-                    placement="top"
-                  >
-                    <Icon icon="ep:question-filled" />
-                  </el-tooltip>
-                </el-col>
-              </el-form-item>
-              <!-- 动态单元格的扩展方式（上游跟进 UP-F05）：横向扩展、分组（交叉表）、条件隐藏行 -->
-              <template v-if="cellForm.dynamic">
-                <el-form-item label="扩展方向">
-                  <el-radio-group v-model="cellForm.expand" @change="handleExpandChange">
-                    <el-radio value="v">纵向</el-radio>
-                    <!-- 合并的动态单元格后端只支持纵向扩展、不分组，不允许选 -->
-                    <el-radio value="h" :disabled="cellForm.merged && cellForm.expand !== 'h'">
-                      横向
-                    </el-radio>
-                  </el-radio-group>
-                </el-form-item>
-                <el-form-item label="分组">
-                  <el-col :span="12">
-                    <el-switch
-                      v-model="cellForm.group"
-                      :disabled="cellForm.merged && !cellForm.group"
-                      @change="handleGroupChange"
-                    />
-                  </el-col>
-                  <el-col :span="12">
-                    <el-tooltip
-                      effect="dark"
-                      content="相同的值只出一格；同一行左侧有纵向分组、或同一列上方有横向分组的单元格按分组汇总（数值求和），两者都有即交叉表"
-                      placement="top"
-                    >
-                      <Icon icon="ep:question-filled" />
-                    </el-tooltip>
-                  </el-col>
-                </el-form-item>
-                <el-form-item v-if="cellForm.merged" label=" ">
-                  <span class="text-12px text-[var(--el-text-color-secondary)]">
-                    合并的单元格只支持纵向扩展、不分组
-                  </span>
-                </el-form-item>
-                <el-form-item v-if="cellForm.expand !== 'h'" label="隐藏行">
-                  <el-input
-                    v-model="cellForm.hideIf"
-                    placeholder="如 <0、=0、空"
-                    clearable
-                    @change="handleHideIfChange"
-                  />
-                </el-form-item>
-              </template>
-            </el-form>
-          </el-tab-pane>
-          <!-- 图表设置：点击表格里的图表后显示 -->
-          <el-tab-pane v-if="currentChart" label="图表" name="chart">
-            <ChartPanel
-              :options="currentChart.chartOptions"
-              @change="updateCurrentChart"
-              @use-selection="useSelectionAsChartRange"
-              @remove="removeCurrentChart"
-            />
-          </el-tab-pane>
-        </el-tabs>
-      </div>
-
-      <el-dialog v-model="dataSetVisible" title="数据集管理">
-        <el-table
-          :data="dataSetOptions"
-          tooltip-effect="dark"
-          class="w-full"
-          max-height="60vh"
-          @selection-change="(rows: AjDataSetRespVO[]) => (dataSetSelection = rows)"
-        >
-          <el-table-column type="selection" width="55" />
-          <el-table-column label="数据集名称" width="120" prop="name" />
-          <el-table-column prop="description" label="数据集描述" width="180" />
-          <el-table-column prop="code" label="数据集编码" show-overflow-tooltip />
-        </el-table>
-        <template #footer>
-          <el-button @click="dataSetVisible = false">取 消</el-button>
-          <el-button type="primary" @click="addSelectedDataSets">确定 </el-button>
-        </template>
-      </el-dialog>
-
-      <!-- 查看设置（上游跟进 UP-F01、UP-F03、UP-F04）：首次打开时才加载组件，确定后随“保存”写入报表 -->
-      <ViewConfigDialog
-        v-if="viewConfigLoaded"
-        v-model="viewConfigVisible"
-        :config="viewConfig"
-        :data-sets="dataSet.filter((item) => !item.unavailable)"
-        :sheets="sheets"
-        @confirm="(config: AjExcelViewConfig) => (viewConfig = config)"
-      />
-
-      <!-- 导入 xlsx：解析成功即替换工作簿；导入与保存互斥 -->
-      <XlsxImportForm
-        ref="importRef"
-        v-model:loading="importing"
-        entry="sheets"
-        :disabled="saving || !ready"
-        :apply="applyImport"
-      />
-    </template>
-  </div>
-</template>
-
 <script lang="ts" setup>
 // 不能叫 draggable：unplugin-vue-components 会把它解析成宿主 src/components/Draggable，覆盖这里的导入
 // 用 vue-draggable-plus 的 ESM 组件：vuedraggable 的 UMD 包加载时会调用 Function()，触发 CSP 的 eval 拦截
 import { VueDraggable as AjFieldDraggable, type SortableEvent } from 'vue-draggable-plus'
 import { checkPermi } from '@/utils/permission'
-import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/dataset'
-import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/dataset'
+import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
+import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { designDocument, getDocumentDesign } from '@/api/report/ajreport/document'
 import { AJ_PERMISSION, AJ_REPORT_TYPE, getReportPagePath } from '../../../utils/constants'
@@ -276,8 +29,8 @@ import {
   rangeText,
   refreshChartOptions
 } from '../components/excelChart'
-import UniverSheet from '../components/UniverSheet.vue'
-import XlsxImportForm from '../components/XlsxImportForm.vue'
+import { UniverSheet } from '../components'
+import XlsxImportForm from './modules/xlsx-import-form.vue'
 import { blankChartData, readSeriesChartData } from '../components/xlsxNative'
 import type { AjExcelChart, UniverCellInfo } from '../components/univerRuntime'
 import {
@@ -288,9 +41,9 @@ import {
   type AjExcelViewConfig
 } from '../components/viewConfig'
 
-const ViewConfigDialog = defineAsyncComponent(() => import('./ViewConfigDialog.vue'))
-const ChartPanel = defineAsyncComponent(() => import('./ChartPanel.vue'))
-const WorkbenchDesigner = defineAsyncComponent(() => import('./WorkbenchDesigner.vue'))
+const ViewConfigDialog = defineAsyncComponent(() => import('./modules/view-config-dialog.vue'))
+const ChartPanel = defineAsyncComponent(() => import('./modules/chart-panel.vue'))
+const WorkbenchDesigner = defineAsyncComponent(() => import('./modules/workbench-designer.vue'))
 
 defineOptions({ name: 'AjExcelDesigner' })
 
@@ -806,6 +559,253 @@ onMounted(async () => {
   await design()
 })
 </script>
+
+<template>
+  <WorkbenchDesigner v-if="designerMode === 'workbench'" />
+  <div
+    v-else
+    class="box-border h-100vh w-full flex overflow-hidden border border-[#d7dde4] border-solid bg-white"
+  >
+    <el-result
+      v-if="!hasDesignPermission"
+      class="w-full"
+      icon="warning"
+      title="无权限"
+      :sub-title="`您没有 Excel 报表的设计权限（${AJ_PERMISSION.DOCUMENT.design}），请联系管理员`"
+    />
+    <template v-else>
+      <!-- 左侧：数据集及字段，字段可拖进单元格 -->
+      <div
+        class="aj-excel-designer__datasets box-border w-230px flex-[0_0_230px] overflow-y-auto rounded-4px border-r border-r-[#e8eaec] border-r-solid p-20px text-14px"
+      >
+        <div class="leading-30px">
+          数据集管理
+          <el-button class="ml-20px align-middle !text-16px" link @click="dataSetVisible = true">
+            <Icon icon="ep:circle-plus" />
+          </el-button>
+        </div>
+        <el-collapse v-model="activeNames">
+          <el-collapse-item
+            v-for="item in dataSet"
+            :key="item.code"
+            :title="item.unavailable ? item.name + '（已停用或不可选）' : item.name"
+            :name="item.code"
+          >
+            <el-popconfirm :title="'确定删除' + item.name + '吗？'" @confirm="removeDataSet(item)">
+              <template #reference>
+                <el-button link class="absolute right-30px top-10px !text-[#333]">
+                  <Icon icon="ep:close" />
+                </el-button>
+              </template>
+            </el-popconfirm>
+            <div v-if="item.unavailable" class="ml-10px text-12px leading-20px text-[#909399]">
+              保存时保留该绑定，不能拖入新字段；不再需要时删除
+            </div>
+            <AjFieldDraggable
+              v-else
+              v-model="item.sampleFields"
+              :sort="false"
+              group="people"
+              class="ml-10px"
+              @start="onDragStart(item.code, $event)"
+              @end="onDragEnd"
+            >
+              <div
+                v-for="field in item.sampleFields"
+                :key="field"
+                class="relative m-0 block w-full cursor-pointer leading-30px"
+              >
+                <div class="px-10px hover:bg-[#f7fafd]">
+                  <span>{{ field }}</span>
+                </div>
+              </div>
+            </AjFieldDraggable>
+          </el-collapse-item>
+        </el-collapse>
+      </div>
+
+      <!-- 中间：工具栏与表格 -->
+      <div class="relative min-w-0 flex-auto">
+        <div class="aj-excel-designer__toolbar absolute left-3px top-5px z-100 flex items-center">
+          <el-tooltip effect="dark" content="返回" placement="bottom-start">
+            <el-button link @click="goBack">
+              <Icon icon="ep:back" />
+            </el-button>
+          </el-tooltip>
+          <el-tooltip effect="dark" content="预览" placement="bottom-start">
+            <el-button link @click="preview">
+              <Icon icon="ep:view" />
+            </el-button>
+          </el-tooltip>
+          <el-tooltip effect="dark" content="保存" placement="bottom-start">
+            <el-button link :loading="saving" :disabled="!ready || importing" @click="save">
+              <Icon icon="ep:document-checked" />
+            </el-button>
+          </el-tooltip>
+          <el-tooltip effect="dark" content="查看设置" placement="bottom-start">
+            <el-button link @click="openViewConfig">
+              <Icon icon="ep:setting" />
+            </el-button>
+          </el-tooltip>
+          <el-tooltip
+            effect="dark"
+            content="导入xlsx：导入会替换整个工作簿，保存才写库"
+            placement="bottom-start"
+          >
+            <el-button
+              link
+              :loading="importing"
+              :disabled="!ready || saving"
+              @click="importRef?.open()"
+            >
+              <Icon icon="ep:upload" />
+            </el-button>
+          </el-tooltip>
+          <el-tooltip effect="dark" content="插入图表（先选中数据区域）" placement="bottom-start">
+            <el-button link @click="insertChart">
+              <Icon icon="ep:histogram" />
+            </el-button>
+          </el-tooltip>
+          <!-- 报表管理里的报表名称（只读）：名称在报表管理里修改 -->
+          <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{
+            reportName
+          }}</span>
+        </div>
+        <!-- 字段从左侧拖到单元格上：落点由表格给出（drop 事件） -->
+        <div class="absolute inset-x-0 bottom-0 top-45px" @dragover.prevent>
+          <UniverSheet
+            ref="frameRef"
+            @selection="handleSelection"
+            @drop="handleDrop"
+            @chart-click="selectChart"
+          />
+        </div>
+      </div>
+
+      <!-- 右侧：当前单元格配置 -->
+      <div
+        class="box-border w-230px flex-[0_0_230px] overflow-y-auto rounded-4px border-l border-l-[#e8eaec] border-l-solid p-20px text-14px"
+      >
+        <el-tabs v-model="activeTab">
+          <el-tab-pane label="基础配置" name="first">
+            <el-form :model="cellForm" label-width="70px">
+              <el-form-item label="坐标">
+                <el-input v-model="cellForm.coordinate" />
+              </el-form-item>
+              <el-form-item label="值">
+                <el-input v-model="cellForm.value" />
+              </el-form-item>
+              <el-form-item v-if="cellForm.autoIsShow" label="自动扩展">
+                <el-col :span="12">
+                  <el-switch v-model="cellForm.auto" @change="handleAutoChange" />
+                </el-col>
+                <el-col :span="12">
+                  <el-tooltip
+                    effect="dark"
+                    content="只针对静态数据的单元格，具体参考文档"
+                    placement="top"
+                  >
+                    <Icon icon="ep:question-filled" />
+                  </el-tooltip>
+                </el-col>
+              </el-form-item>
+              <!-- 动态单元格的扩展方式（上游跟进 UP-F05）：横向扩展、分组（交叉表）、条件隐藏行 -->
+              <template v-if="cellForm.dynamic">
+                <el-form-item label="扩展方向">
+                  <el-radio-group v-model="cellForm.expand" @change="handleExpandChange">
+                    <el-radio value="v">纵向</el-radio>
+                    <!-- 合并的动态单元格后端只支持纵向扩展、不分组，不允许选 -->
+                    <el-radio value="h" :disabled="cellForm.merged && cellForm.expand !== 'h'">
+                      横向
+                    </el-radio>
+                  </el-radio-group>
+                </el-form-item>
+                <el-form-item label="分组">
+                  <el-col :span="12">
+                    <el-switch
+                      v-model="cellForm.group"
+                      :disabled="cellForm.merged && !cellForm.group"
+                      @change="handleGroupChange"
+                    />
+                  </el-col>
+                  <el-col :span="12">
+                    <el-tooltip
+                      effect="dark"
+                      content="相同的值只出一格；同一行左侧有纵向分组、或同一列上方有横向分组的单元格按分组汇总（数值求和），两者都有即交叉表"
+                      placement="top"
+                    >
+                      <Icon icon="ep:question-filled" />
+                    </el-tooltip>
+                  </el-col>
+                </el-form-item>
+                <el-form-item v-if="cellForm.merged" label=" ">
+                  <span class="text-12px text-[var(--el-text-color-secondary)]">
+                    合并的单元格只支持纵向扩展、不分组
+                  </span>
+                </el-form-item>
+                <el-form-item v-if="cellForm.expand !== 'h'" label="隐藏行">
+                  <el-input
+                    v-model="cellForm.hideIf"
+                    placeholder="如 <0、=0、空"
+                    clearable
+                    @change="handleHideIfChange"
+                  />
+                </el-form-item>
+              </template>
+            </el-form>
+          </el-tab-pane>
+          <!-- 图表设置：点击表格里的图表后显示 -->
+          <el-tab-pane v-if="currentChart" label="图表" name="chart">
+            <ChartPanel
+              :options="currentChart.chartOptions"
+              @change="updateCurrentChart"
+              @use-selection="useSelectionAsChartRange"
+              @remove="removeCurrentChart"
+            />
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+
+      <el-dialog v-model="dataSetVisible" title="数据集管理">
+        <el-table
+          :data="dataSetOptions"
+          tooltip-effect="dark"
+          class="w-full"
+          max-height="60vh"
+          @selection-change="(rows: AjDataSetRespVO[]) => (dataSetSelection = rows)"
+        >
+          <el-table-column type="selection" width="55" />
+          <el-table-column label="数据集名称" width="120" prop="name" />
+          <el-table-column prop="description" label="数据集描述" width="180" />
+          <el-table-column prop="code" label="数据集编码" show-overflow-tooltip />
+        </el-table>
+        <template #footer>
+          <el-button @click="dataSetVisible = false">取 消</el-button>
+          <el-button type="primary" @click="addSelectedDataSets">确定 </el-button>
+        </template>
+      </el-dialog>
+
+      <!-- 查看设置（上游跟进 UP-F01、UP-F03、UP-F04）：首次打开时才加载组件，确定后随“保存”写入报表 -->
+      <ViewConfigDialog
+        v-if="viewConfigLoaded"
+        v-model="viewConfigVisible"
+        :config="viewConfig"
+        :data-sets="dataSet.filter((item) => !item.unavailable)"
+        :sheets="sheets"
+        @confirm="(config: AjExcelViewConfig) => (viewConfig = config)"
+      />
+
+      <!-- 导入 xlsx：解析成功即替换工作簿；导入与保存互斥 -->
+      <XlsxImportForm
+        ref="importRef"
+        v-model:loading="importing"
+        entry="sheets"
+        :disabled="saving || !ready"
+        :apply="applyImport"
+      />
+    </template>
+  </div>
+</template>
 
 <style scoped lang="scss">
 // 工具栏的图标按钮：覆盖 el-button 链接按钮的内边距、字号、颜色

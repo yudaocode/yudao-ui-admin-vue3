@@ -1,40 +1,9 @@
-<template>
-  <el-radio-group
-    class="el-radio-button-custom"
-    v-model="selectValue"
-    size="default"
-    :style="styleObj"
-    @change="
-      (val) =>
-        change(
-          val,
-          options.find((item) => item.value === val)
-        )
-    "
-    v-if="model === '2'"
-  >
-    <el-radio-button v-for="item in options" :key="item.value" :value="item.value">{{
-      item.label
-    }}</el-radio-button>
-  </el-radio-group>
-  <anji-select
-    v-else
-    class="select"
-    :style="styleObj"
-    :placeholder="placeholder"
-    v-model:value="selectValue"
-    :localOptions="options"
-    label="label"
-    option="value"
-    @change="change"
-  />
-</template>
 <script lang="ts" setup>
 import {
   useWidget,
   widgetProps
 } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
-import AnjiSelect from './AnjiSelect.vue'
+import AnjiSelect from './anji-select.vue'
 
 defineOptions({ name: 'WidgetSelect' })
 
@@ -148,6 +117,39 @@ onMounted(() => {
   registerLinkageTarget() // 联动-目标组件逻辑
 })
 </script>
+
+<template>
+  <el-radio-group
+    class="el-radio-button-custom"
+    v-model="selectValue"
+    size="default"
+    :style="styleObj"
+    @change="
+      (val) =>
+        change(
+          val,
+          options.find((item) => item.value === val)
+        )
+    "
+    v-if="model === '2'"
+  >
+    <el-radio-button v-for="item in options" :key="item.value" :value="item.value">{{
+      item.label
+    }}</el-radio-button>
+  </el-radio-group>
+  <anji-select
+    v-else
+    class="select"
+    :style="styleObj"
+    :placeholder="placeholder"
+    v-model:value="selectValue"
+    :localOptions="options"
+    label="label"
+    option="value"
+    @change="change"
+  />
+</template>
+
 <style scoped lang="scss">
 .select {
   :deep(.el-select) {

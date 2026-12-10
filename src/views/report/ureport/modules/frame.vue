@@ -1,24 +1,9 @@
-<template>
-  <Dialog
-    v-model="dialogVisible"
-    :title="dialogTitle"
-    :fullscreen="false"
-    :default-fullscreen="true"
-    :before-close="handleBeforeClose"
-  >
-    <iframe
-      v-if="src"
-      :src="src"
-      class="block h-[calc(100vh-110px)] w-full border-none"
-      allowfullscreen="true"
-    ></iframe>
-  </Dialog>
-</template>
 <script lang="ts" setup>
 import { getRefreshToken, getTenantId } from '@/utils/auth'
 
 /** UReport2 设计器、预览弹窗 */
 defineOptions({ name: 'UReportFrame' })
+const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
 
@@ -38,7 +23,7 @@ const FILE_PREFIX = 'db:'
  *    - designer 设计器：编码两次。设计器页面读取地址栏中未解码的 _u，加载模板时再经表单提交编码一次，随后 Servlet 解码一次、ReportUtils 解码两次
  *    - preview 预览页：编码三次。Servlet 解码一次后，BaseServletAction.decode 再解码两次；预览页内的分页、打印、导出请求，直接复用地址栏中的 _u
  */
-const buildSrc = (path: 'designer' | 'preview', name?: string) => {
+function buildSrc(path: 'designer' | 'preview', name?: string) {
   const params = new URLSearchParams({ token: getRefreshToken() || '' })
   const tenantId = getTenantId()
   if (tenantId) {
@@ -56,7 +41,7 @@ const buildSrc = (path: 'designer' | 'preview', name?: string) => {
 }
 
 /** 打开弹窗 */
-const open = (type: 'design' | 'preview', name?: string) => {
+function open(type: 'design' | 'preview', name?: string) {
   frameType.value = type
   if (type === 'preview') {
     dialogTitle.value = '预览：' + name
@@ -67,11 +52,9 @@ const open = (type: 'design' | 'preview', name?: string) => {
   }
   dialogVisible.value = true
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 关闭弹窗：设计器中未保存的内容会丢失，所以需要二次确认；关闭后刷新列表，展示设计器中保存的模板 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const handleBeforeClose = async (done: () => void) => {
+async function handleBeforeClose(done: () => void) {
   if (frameType.value === 'design') {
     try {
       await message.confirm('关闭后，设计器中未保存的内容将丢失，是否确认关闭？')
@@ -85,4 +68,23 @@ const handleBeforeClose = async (done: () => void) => {
     emit('success')
   }
 }
+
+defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 </script>
+
+<template>
+  <Dialog
+    v-model="dialogVisible"
+    :title="dialogTitle"
+    :fullscreen="false"
+    :default-fullscreen="true"
+    :before-close="handleBeforeClose"
+  >
+    <iframe
+      v-if="src"
+      :src="src"
+      class="block h-[calc(100vh-110px)] w-full border-none"
+      allowfullscreen="true"
+    ></iframe>
+  </Dialog>
+</template>

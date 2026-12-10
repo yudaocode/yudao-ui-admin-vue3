@@ -1,17 +1,3 @@
-<template>
-  <div :style="styleObj">
-    <Echart
-      v-if="vChartVisible"
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import {
@@ -596,3 +582,17 @@ onMounted(() => {
   registerLinkageTarget() // 联动-目标组件逻辑
 })
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      v-if="vChartVisible"
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

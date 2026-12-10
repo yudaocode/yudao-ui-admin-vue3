@@ -4,19 +4,6 @@
  * @Last Modified by:   qianlishi
  * @Last Modified time: 2022-3-14 14:04:24
  !-->
-<template>
-  <!-- 图标和文字都在链接内，点哪个都跳转 -->
-  <a
-    class="wh-full overflow-hidden no-underline"
-    :href="styleColor.linkAdress"
-    :style="styleColor"
-    :target="styleColor.jumpMode"
-  >
-    <img v-if="iconUrl" class="shrink-0 object-contain" :src="iconUrl" :style="iconStyle" alt="" />
-    <span>{{ styleColor.text }}</span>
-  </a>
-</template>
-
 <script lang="ts" setup>
 import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data/widgetData'
 import { toTrustedImageUrl } from './imageUrl'
@@ -84,3 +71,16 @@ const styleColor = computed(() => ({
   jumpMode: transStyle.value.jumpMode == 'other' ? '_blank' : '_self'
 }))
 </script>
+
+<template>
+  <!-- 图标和文字都在链接内，点哪个都跳转 -->
+  <a
+    class="wh-full overflow-hidden no-underline"
+    :href="styleColor.linkAdress"
+    :style="styleColor"
+    :target="styleColor.jumpMode"
+  >
+    <img v-if="iconUrl" class="shrink-0 object-contain" :src="iconUrl" :style="iconStyle" alt="" />
+    <span>{{ styleColor.text }}</span>
+  </a>
+</template>

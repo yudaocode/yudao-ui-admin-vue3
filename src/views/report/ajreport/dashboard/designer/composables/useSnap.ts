@@ -1,5 +1,5 @@
 import { ref, type Ref } from 'vue'
-import type { DraggablePayload } from '../components/DraggableResizable.vue'
+import type { DraggablePayload } from '../modules/draggable-resizable.vue'
 
 /** 参考线：axis 为 x 时是竖线（画布横坐标 pos），为 y 时是横线（画布纵坐标 pos） */
 export interface SnapLine {

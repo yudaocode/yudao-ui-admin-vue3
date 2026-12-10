@@ -1,213 +1,20 @@
+<!-- 大屏设计器 -->
 <!--
- * @Descripttion: 大屏报表设计器-主体页面
  * @Author: Devli
  * @Date: 2021-3-19 10:23:27
  * @LastEditors: qianlishi
  * @LastEditTime: 2023-03-17 17:38:44
 -->
-<template>
-  <div class="layout aj-dashboard-designer box-border flex w-full h-full overflow-hidden">
-    <el-result
-      v-if="!hasDesignPermission"
-      class="w-full"
-      icon="warning"
-      title="无权限"
-      sub-title="当前账号没有大屏设计权限（report:aj:dashboard:design）"
-    />
-    <template v-else>
-      <DesignerSidebar
-        v-if="toolIsShow"
-        v-model:layer-widget="layerWidget"
-        :width="widthLeftForTools"
-        :widget-tools="widgetTools"
-        :widget-index="widgetIndex"
-        @drag-start="dragStart"
-        @drag-end="dragEnd"
-        @layer-sort="handleLayerSort"
-        @layer-click="layerClick"
-      />
-
-      <div
-        class="layout-left-fold flex h-full pt-[26%] overflow-hidden text-12px cursor-pointer bg-[#242a30]"
-        :style="{ width: widthLeftForToolsHideButton + 'px' }"
-        @click="toolIsShow = !toolIsShow"
-      >
-        <Icon icon="ep:arrow-right" :size="18" />
-      </div>
-
-      <div
-        class="layout-middle relative box-border items-center h-full text-center align-middle bg-[#242a30] border border-solid border-[#242a30]"
-        :style="{ width: middleWidth + 'px', height: middleHeight + 'px' }"
-      >
-        <DesignerToolbar
-          ref="toolbarRef"
-          :current-size-range-index="currentSizeRangeIndex"
-          :default-size-index="defaultSize.index"
-          :scale-num="scaleNum"
-          :import-request="handleUpload"
-          :snap-enabled="snapEnabled"
-          :history-items="historyItems"
-          @save="saveData"
-          @preview="viewScreen"
-          @undo="handleUndo"
-          @redo="handleRedo"
-          @toggle-snap="toggleSnap"
-          @set-size="setSize"
-          @export="exportDashboard"
-          @history-open="refreshHistory"
-          @history-jump="handleHistoryJump"
-          @shortcut-help="shortcutHelpVisible = true"
-        />
-        <!-- 中间操作内容  主体：高度扣掉 40px 工具栏，画布超出时在这里横纵滚动；按住空格时可拖动平移（见 useShortcuts） -->
-        <div
-          ref="workbenchContainerRef"
-          class="workbench-container relative box-border p-0 m-0 h-[calc(100%-40px)] overflow-auto origin-top-left"
-          :class="{ 'is-space-pan': spaceHeld || panning, 'is-space-panning': panning }"
-          @mousedown="handleMouseDown"
-        >
-          <!-- 外层按当前生效的缩放比例占位，放大后滚动条能到画布四边 -->
-          <div
-            :style="{
-              width: (+bigscreenWidth + 18) * currentScale + 'px',
-              height: (+bigscreenHeight + 18) * currentScale + 'px'
-            }"
-            class="vue-ruler-tool-wrap"
-          >
-            <!-- 大屏设计页面的标尺插件 -->
-            <RulerTool
-              ref="rulerToolRef"
-              v-model="dashboard.presetLine"
-              class="vueRuler"
-              :step-length="50"
-              :parent="true"
-              :position="'relative'"
-              :is-scale-revise="true"
-              v-model:visible="dashboard.presetLineVisible"
-              :style="{
-                width: +bigscreenWidth + 18 + 'px',
-                height: +bigscreenHeight + 18 + 'px',
-                transform: `scale(${currentScale})`,
-                transformOrigin: '0 0'
-              }"
-            >
-              <div
-                id="workbench"
-                class="relative p-0 m-0 select-none bg-[#1e1e1e] origin-top-left"
-                :style="{
-                  width: bigscreenWidth + 'px',
-                  height: bigscreenHeight + 'px',
-                  'background-color': dashboard.backgroundColor,
-                  'background-image': 'url(' + dashboard.backgroundImageUrl + ')',
-                  'background-position': '0% 0%',
-                  'background-size': '100% 100%',
-                  'background-repeat': 'initial',
-                  'background-attachment': 'initial',
-                  'background-origin': 'initial',
-                  'background-clip': 'initial'
-                }"
-                @click.self="setOptionsOnClickScreen"
-                @drop="widgetOnDragged($event)"
-                @dragover="dragOver($event)"
-                @mousedown.self="handleCanvasMouseDown($event)"
-                @mouseup="handleCanvasMouseUp($event)"
-                @mousemove="handleCanvasMouseMove($event)"
-              >
-                <div v-if="grade" class="bg-grid"></div>
-                <Widget
-                  ref="widgetRefs"
-                  v-for="(widget, index) in widgets"
-                  :key="index"
-                  v-model:value="widget.value"
-                  :index="index"
-                  :step="step"
-                  :snap="snapEnabled ? snapWidgetMove : undefined"
-                  :external-move="isGroupDragTarget(widget.value)"
-                  :type="widget.type"
-                  :bigscreen="{ bigscreenWidth, bigscreenHeight }"
-                  @on-activated="setOptionsOnClickWidget"
-                  @contextmenu.prevent="rightClick($event, index)"
-                  @mousedown.prevent="handleWidgetMousedown($event, index)"
-                  @mouseup.prevent="grade = false"
-                />
-                <!-- 吸附对齐的参考线：画布坐标，盖在组件（激活时 z-index 9999）之上，不挡鼠标 -->
-                <div
-                  v-for="line in snapLines"
-                  :key="line.axis"
-                  class="pointer-events-none absolute z-10000 bg-[#f56c6c]"
-                  :style="getSnapLineStyle(line)"
-                ></div>
-              </div>
-            </RulerTool>
-          </div>
-        </div>
-      </div>
-
-      <div
-        ref="optionsPanelRef"
-        class="inline-block h-full"
-        :style="{ width: widthLeftForOptions + 'px' }"
-      >
-        <el-tabs v-model="activeName" type="border-card" :stretch="true">
-          <el-tab-pane
-            v-if="!isEmpty(widgetOptions.setup) || !isEmpty(widgetOptions.collapse)"
-            name="first"
-            label="配置"
-          >
-            <DynamicForm
-              :options="widgetOptions.setup"
-              :layer-widget="layerWidget"
-              :widget-index="widgetIndex"
-              :widget-params-config="widgetParamsConfig"
-              @on-changed="(val) => widgetValueChanged('setup', val)"
-            />
-          </el-tab-pane>
-          <el-tab-pane v-if="!isEmpty(widgetOptions.data)" name="second" label="数据">
-            <!-- 数据面板按组件重建（见 dataPanelOwner）：面板上未点「刷新」的修改只属于这个组件 -->
-            <DynamicForm
-              :key="dataPanelOwner"
-              :options="widgetOptions.data"
-              @on-changed="(val) => widgetValueChanged('data', val)"
-            />
-          </el-tab-pane>
-          <el-tab-pane v-if="!isEmpty(widgetOptions.position)" name="third" label="坐标">
-            <DynamicForm
-              :options="widgetOptions.position"
-              @on-changed="(val) => widgetValueChanged('position', val)"
-            />
-          </el-tab-pane>
-        </el-tabs>
-      </div>
-
-      <ContentMenu
-        v-model:visible="visibleContentMenu"
-        :style-obj="styleObj"
-        @delete-layer="deleteLayer"
-        @lock-layer="lockLayer"
-        @unlock-layer="unlockLayer"
-        @copy-layer="copyLayer"
-        @move-layer-to-top="moveLayerToTop"
-        @move-layer-to-bottom="moveLayerToBottom"
-        @move-layer-up="moveLayerUp"
-        @move-layer-down="moveLayerDown"
-        @alignment="alignment"
-        @group-layer="groupLayer"
-        @ungroup-layer="ungroupLayer"
-      />
-      <ShortcutHelp v-model="shortcutHelpVisible" />
-    </template>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { widgetTools, getToolByCode } from './tools/index'
 import { resetLinkage } from '@/views/report/ajreport/dashboard/components/core/linkage/linkageState'
-import Widget from './components/WidgetShell.vue'
-import DynamicForm from './components/setting/DynamicForm.vue'
-import RulerTool from '@/views/report/ajreport/dashboard/designer/components/RulerTool.vue' // 大屏设计页面的标尺
-import ContentMenu from './components/contentMenu.vue'
-import DesignerToolbar from './components/DesignerToolbar.vue'
-import DesignerSidebar from './components/DesignerSidebar.vue'
-import ShortcutHelp from './components/ShortcutHelp.vue'
+import Widget from './modules/widget-shell.vue'
+import DynamicForm from './modules/setting/dynamic-form.vue'
+import RulerTool from '@/views/report/ajreport/dashboard/designer/modules/ruler-tool.vue' // 大屏设计页面的标尺
+import ContentMenu from './modules/content-menu.vue'
+import DesignerToolbar from './modules/designer-toolbar.vue'
+import DesignerSidebar from './modules/designer-sidebar.vue'
+import ShortcutHelp from './modules/shortcut-help.vue'
 import { useSelection } from './composables/useSelection'
 import { useLayer } from './composables/useLayer'
 import { usePersist } from './composables/usePersist'
@@ -276,7 +83,7 @@ let currentWidgetTotal = 0 // 开始拖入时画布上的组件数
 
 const toolbarRef = ref() // 顶部工具栏
 const rulerToolRef = ref() // 标尺
-const widgetRefs = ref<any[]>([]) // 画布上的组件实例（components/WidgetShell.vue）
+const widgetRefs = ref<any[]>([]) // 画布上的组件实例（modules/widget-shell.vue）
 const optionsPanelRef = ref<HTMLElement>() // 右侧配置面板
 const workbenchContainerRef = ref<HTMLElement>() // 画布滚动区：空格拖动、⌘/Ctrl + 滚轮缩放
 const shortcutHelpVisible = ref(false) // 快捷键帮助
@@ -361,7 +168,7 @@ const setSize = (num: number) => {
 /** 初始化 修正插件样式：按大屏尺寸重写标尺刻度 */
 const initVueRulerTool = () => {
   if (!rulerToolRef.value) return
-  const vueRulerToolDom = rulerToolRef.value.$el // 操作面板 标尺组件（components/RulerTool.vue）
+  const vueRulerToolDom = rulerToolRef.value.$el // 操作面板 标尺组件（modules/ruler-tool.vue）
   const contentDom = vueRulerToolDom.querySelector('.vue-ruler-content')
   const vueRulerX = vueRulerToolDom.querySelector('.vue-ruler-h') // 横向标尺
   const vueRulerY = vueRulerToolDom.querySelector('.vue-ruler-v') // 纵向标尺
@@ -925,3 +732,196 @@ if (hasDesignPermission) {
   getData()
 }
 </script>
+
+<template>
+  <div class="layout aj-dashboard-designer box-border flex w-full h-full overflow-hidden">
+    <el-result
+      v-if="!hasDesignPermission"
+      class="w-full"
+      icon="warning"
+      title="无权限"
+      sub-title="当前账号没有大屏设计权限（report:aj:dashboard:design）"
+    />
+    <template v-else>
+      <DesignerSidebar
+        v-if="toolIsShow"
+        v-model:layer-widget="layerWidget"
+        :width="widthLeftForTools"
+        :widget-tools="widgetTools"
+        :widget-index="widgetIndex"
+        @drag-start="dragStart"
+        @drag-end="dragEnd"
+        @layer-sort="handleLayerSort"
+        @layer-click="layerClick"
+      />
+
+      <div
+        class="layout-left-fold flex h-full pt-[26%] overflow-hidden text-12px cursor-pointer bg-[#242a30]"
+        :style="{ width: widthLeftForToolsHideButton + 'px' }"
+        @click="toolIsShow = !toolIsShow"
+      >
+        <Icon icon="ep:arrow-right" :size="18" />
+      </div>
+
+      <div
+        class="layout-middle relative box-border items-center h-full text-center align-middle bg-[#242a30] border border-solid border-[#242a30]"
+        :style="{ width: middleWidth + 'px', height: middleHeight + 'px' }"
+      >
+        <DesignerToolbar
+          ref="toolbarRef"
+          :current-size-range-index="currentSizeRangeIndex"
+          :default-size-index="defaultSize.index"
+          :scale-num="scaleNum"
+          :import-request="handleUpload"
+          :snap-enabled="snapEnabled"
+          :history-items="historyItems"
+          @save="saveData"
+          @preview="viewScreen"
+          @undo="handleUndo"
+          @redo="handleRedo"
+          @toggle-snap="toggleSnap"
+          @set-size="setSize"
+          @export="exportDashboard"
+          @history-open="refreshHistory"
+          @history-jump="handleHistoryJump"
+          @shortcut-help="shortcutHelpVisible = true"
+        />
+        <!-- 中间操作内容  主体：高度扣掉 40px 工具栏，画布超出时在这里横纵滚动；按住空格时可拖动平移（见 useShortcuts） -->
+        <div
+          ref="workbenchContainerRef"
+          class="workbench-container relative box-border p-0 m-0 h-[calc(100%-40px)] overflow-auto origin-top-left"
+          :class="{ 'is-space-pan': spaceHeld || panning, 'is-space-panning': panning }"
+          @mousedown="handleMouseDown"
+        >
+          <!-- 外层按当前生效的缩放比例占位，放大后滚动条能到画布四边 -->
+          <div
+            :style="{
+              width: (+bigscreenWidth + 18) * currentScale + 'px',
+              height: (+bigscreenHeight + 18) * currentScale + 'px'
+            }"
+            class="vue-ruler-tool-wrap"
+          >
+            <!-- 大屏设计页面的标尺插件 -->
+            <RulerTool
+              ref="rulerToolRef"
+              v-model="dashboard.presetLine"
+              class="vueRuler"
+              :step-length="50"
+              :parent="true"
+              :position="'relative'"
+              :is-scale-revise="true"
+              v-model:visible="dashboard.presetLineVisible"
+              :style="{
+                width: +bigscreenWidth + 18 + 'px',
+                height: +bigscreenHeight + 18 + 'px',
+                transform: `scale(${currentScale})`,
+                transformOrigin: '0 0'
+              }"
+            >
+              <div
+                id="workbench"
+                class="relative p-0 m-0 select-none bg-[#1e1e1e] origin-top-left"
+                :style="{
+                  width: bigscreenWidth + 'px',
+                  height: bigscreenHeight + 'px',
+                  'background-color': dashboard.backgroundColor,
+                  'background-image': 'url(' + dashboard.backgroundImageUrl + ')',
+                  'background-position': '0% 0%',
+                  'background-size': '100% 100%',
+                  'background-repeat': 'initial',
+                  'background-attachment': 'initial',
+                  'background-origin': 'initial',
+                  'background-clip': 'initial'
+                }"
+                @click.self="setOptionsOnClickScreen"
+                @drop="widgetOnDragged($event)"
+                @dragover="dragOver($event)"
+                @mousedown.self="handleCanvasMouseDown($event)"
+                @mouseup="handleCanvasMouseUp($event)"
+                @mousemove="handleCanvasMouseMove($event)"
+              >
+                <div v-if="grade" class="bg-grid"></div>
+                <Widget
+                  ref="widgetRefs"
+                  v-for="(widget, index) in widgets"
+                  :key="index"
+                  v-model:value="widget.value"
+                  :index="index"
+                  :step="step"
+                  :snap="snapEnabled ? snapWidgetMove : undefined"
+                  :external-move="isGroupDragTarget(widget.value)"
+                  :type="widget.type"
+                  :bigscreen="{ bigscreenWidth, bigscreenHeight }"
+                  @on-activated="setOptionsOnClickWidget"
+                  @contextmenu.prevent="rightClick($event, index)"
+                  @mousedown.prevent="handleWidgetMousedown($event, index)"
+                  @mouseup.prevent="grade = false"
+                />
+                <!-- 吸附对齐的参考线：画布坐标，盖在组件（激活时 z-index 9999）之上，不挡鼠标 -->
+                <div
+                  v-for="line in snapLines"
+                  :key="line.axis"
+                  class="pointer-events-none absolute z-10000 bg-[#f56c6c]"
+                  :style="getSnapLineStyle(line)"
+                ></div>
+              </div>
+            </RulerTool>
+          </div>
+        </div>
+      </div>
+
+      <div
+        ref="optionsPanelRef"
+        class="inline-block h-full"
+        :style="{ width: widthLeftForOptions + 'px' }"
+      >
+        <el-tabs v-model="activeName" type="border-card" :stretch="true">
+          <el-tab-pane
+            v-if="!isEmpty(widgetOptions.setup) || !isEmpty(widgetOptions.collapse)"
+            name="first"
+            label="配置"
+          >
+            <DynamicForm
+              :options="widgetOptions.setup"
+              :layer-widget="layerWidget"
+              :widget-index="widgetIndex"
+              :widget-params-config="widgetParamsConfig"
+              @on-changed="(val) => widgetValueChanged('setup', val)"
+            />
+          </el-tab-pane>
+          <el-tab-pane v-if="!isEmpty(widgetOptions.data)" name="second" label="数据">
+            <!-- 数据面板按组件重建（见 dataPanelOwner）：面板上未点「刷新」的修改只属于这个组件 -->
+            <DynamicForm
+              :key="dataPanelOwner"
+              :options="widgetOptions.data"
+              @on-changed="(val) => widgetValueChanged('data', val)"
+            />
+          </el-tab-pane>
+          <el-tab-pane v-if="!isEmpty(widgetOptions.position)" name="third" label="坐标">
+            <DynamicForm
+              :options="widgetOptions.position"
+              @on-changed="(val) => widgetValueChanged('position', val)"
+            />
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+
+      <ContentMenu
+        v-model:visible="visibleContentMenu"
+        :style-obj="styleObj"
+        @delete-layer="deleteLayer"
+        @lock-layer="lockLayer"
+        @unlock-layer="unlockLayer"
+        @copy-layer="copyLayer"
+        @move-layer-to-top="moveLayerToTop"
+        @move-layer-to-bottom="moveLayerToBottom"
+        @move-layer-up="moveLayerUp"
+        @move-layer-down="moveLayerDown"
+        @alignment="alignment"
+        @group-layer="groupLayer"
+        @ungroup-layer="ungroupLayer"
+      />
+      <ShortcutHelp v-model="shortcutHelpVisible" />
+    </template>
+  </div>
+</template>

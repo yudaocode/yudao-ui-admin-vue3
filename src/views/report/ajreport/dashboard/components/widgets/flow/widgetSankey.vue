@@ -2,19 +2,6 @@
   桑基图：静态数据、动态数据都是「源节点、目标节点、数值」的行，整形规则见 core/charts/flowChartData.ts
   （重复边合并；自环、成环的边跳过并在控制台提示，ECharts 桑基图要求无环）
 -->
-<template>
-  <div :style="styleObj">
-    <Echart
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { SankeyChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
@@ -143,3 +130,16 @@ editorOptions()
 setOptionsData()
 registerLinkageTarget() // 联动-目标组件逻辑
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

@@ -1,183 +1,14 @@
+<!-- 打印模板预览页，也供匿名分享页复用 -->
 <!--
- * 打印模板预览：关联数据集按查询参数取数，或样例 JSON（只在本页内存）→ 预览 → 浏览器打印 / 下载 PDF。
- * 也供匿名分享页复用：传入 shareToken 时凭令牌取模板版式和数据（服务端按模板关联的数据集取数，单份方式），
+ * 关联数据集按查询参数取数，或样例 JSON（只在本页内存）→ 预览 → 浏览器打印 / 下载 PDF。
+ * 传入 shareToken 时凭令牌取模板版式和数据（服务端按模板关联的数据集取数，单份方式），
  * 只读：不显示侧栏（样例、查询条件、打印方式），只提供浏览器打印；没有关联数据集或数据为空时用空数据展示版式。
 -->
-<template>
-  <div class="aj-print-preview-page">
-    <div class="aj-print-preview-page__toolbar">
-      <div class="aj-print-preview-page__title">
-        <Icon icon="ep:printer" class="mr-6px" />
-        <span>{{ title }}</span>
-      </div>
-      <div class="flex items-center gap-8px">
-        <el-button
-          v-if="!shareToken"
-          :disabled="!content || !dataSetReady"
-          :loading="previewLoading"
-          type="primary"
-          @click="handlePreview"
-        >
-          <Icon icon="ep:refresh" class="mr-5px" />
-          {{ source === SOURCE.DATA_SET ? '查询并预览' : '按样例预览' }}
-        </el-button>
-        <el-button :disabled="!rendered || previewLoading" @click="handlePrint">
-          <Icon icon="ep:printer" class="mr-5px" /> 浏览器打印
-        </el-button>
-        <el-button
-          v-if="!shareToken"
-          :disabled="!rendered || previewLoading"
-          :loading="pdfLoading"
-          @click="handleDownloadPdf"
-        >
-          <Icon icon="ep:download" class="mr-5px" /> 下载 PDF
-        </el-button>
-      </div>
-    </div>
-    <div class="aj-print-preview-page__body">
-      <div v-if="!shareToken" class="aj-print-preview-page__side">
-        <el-alert
-          v-if="loadError"
-          type="error"
-          :title="loadError"
-          :closable="false"
-          show-icon
-          class="mb-12px"
-        />
-        <template v-if="template">
-          <!-- 数据来源：模板关联了数据集时默认按数据集取数，样例 JSON 试打照常可用 -->
-          <el-radio-group
-            v-if="template.setCode"
-            v-model="source"
-            size="small"
-            :disabled="previewLoading || pdfLoading"
-            @change="clearPreview"
-          >
-            <el-radio-button :value="SOURCE.DATA_SET">数据集</el-radio-button>
-            <el-radio-button :value="SOURCE.SAMPLE">样例 JSON</el-radio-button>
-          </el-radio-group>
-          <template v-if="source === SOURCE.DATA_SET">
-            <div class="side-label">数据集</div>
-            <div class="side-value">
-              {{ dataSet ? `${dataSet.name}（${dataSet.code}）` : template.setCode }}
-            </div>
-            <el-alert
-              v-if="!dataSetLoading && !dataSet"
-              type="warning"
-              title="关联的数据集不存在（可能已删除），请在设计器里重新选择"
-              :closable="false"
-              show-icon
-              class="mt-8px"
-            />
-            <template v-if="dataSetParams.length">
-              <div class="side-label">查询条件</div>
-              <el-form label-position="top" size="small" @submit.prevent>
-                <el-form-item
-                  v-for="param in dataSetParams"
-                  :key="param.name"
-                  :label="param.description ? `${param.name}（${param.description}）` : param.name"
-                  :required="param.required"
-                  class="!mb-8px"
-                >
-                  <el-input
-                    v-model="param.value"
-                    :disabled="previewLoading || pdfLoading"
-                    @input="clearPreview"
-                  />
-                </el-form-item>
-              </el-form>
-            </template>
-            <div class="side-label">打印方式</div>
-            <el-radio-group
-              v-model="dataSetMode"
-              class="flex flex-col !items-start"
-              :disabled="previewLoading || pdfLoading"
-              @change="clearPreview"
-            >
-              <el-radio v-for="item in PRINT_DATA_SET_MODES" :key="item.value" :value="item.value">
-                {{ item.label }}
-              </el-radio>
-            </el-radio-group>
-          </template>
-          <template v-else>
-            <div class="side-label">
-              样例 JSON（对象为单份，对象数组为批量；只在本页使用，不保存、不发后端）
-            </div>
-            <!-- 预览渲染、PDF 生成期间暂时禁用编辑：进行中的任务不能被中途取消，避免改了样例后旧任务结束时误解锁 -->
-            <el-input
-              v-model="sampleText"
-              type="textarea"
-              :rows="12"
-              :disabled="previewLoading || pdfLoading"
-              @input="clearPreview"
-            />
-          </template>
-          <div class="side-label">{{ source === SOURCE.DATA_SET ? '查询结果' : '样例数据' }}</div>
-          <div class="side-value">{{ emptyResult ? '查询结果为空' : rowSummary || '-' }}</div>
-          <div class="side-label">页数</div>
-          <div class="side-value">{{ state?.pageCount ?? '-' }}</div>
-          <div class="side-tip">
-            {{
-              source === SOURCE.DATA_SET
-                ? '按模板已保存的数据集与左侧查询条件取数；预览、打印、下载 PDF 用同一次查询结果，改了条件需重新预览。'
-                : '预览、打印、下载 PDF 用同一份样例数据，不向后端取数。'
-            }}
-            浏览器打印无法得知用户是否真的打印；下载的 PDF 是栅格图片，文字不可选。
-          </div>
-        </template>
-      </div>
-      <div v-loading="!!shareToken && previewLoading" class="aj-print-preview-page__canvas">
-        <!-- 分享：没有侧栏，加载失败、没有数据的提示放在预览上方 -->
-        <template v-if="shareToken">
-          <el-alert
-            v-if="loadError"
-            class="mb-12px"
-            type="error"
-            :title="loadError"
-            :closable="false"
-            show-icon
-          >
-            <el-button size="small" type="primary" plain @click="loadShare">重试</el-button>
-          </el-alert>
-          <el-alert
-            v-else-if="emptyResult"
-            class="mb-12px"
-            type="info"
-            title="没有可展示的数据，当前只显示模板版式"
-            :closable="false"
-            show-icon
-          />
-        </template>
-        <PrintPreview
-          v-if="content && data"
-          ref="previewRef"
-          :key="renderKey"
-          class="min-h-0 flex-1"
-          :content="content"
-          :data="data"
-          @rendered="handleRendered"
-          @error="handleError"
-        />
-        <el-empty
-          v-else-if="!shareToken"
-          :description="
-            source === SOURCE.DATA_SET
-              ? emptyResult
-                ? '查询结果为空，没有可打印的数据，请调整查询条件'
-                : '填写左侧查询条件后点击「查询并预览」'
-              : '编辑左侧样例 JSON 后点击「按样例预览」'
-          "
-        />
-      </div>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import type { AjPrintRespVO } from '@/api/report/ajreport/print'
 import { getPrint, getPrintData, getPrintDataSet } from '@/api/report/ajreport/print'
 import { getSharePrint, getSharePrintData } from '@/api/report/ajreport/share/access'
-import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/dataset'
+import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/data-set'
 import { AJ_SHARE_LINK_INVALID_CODE } from '../../utils/constants'
 import { PrintPreview } from '../components'
 import { validatePrintContent, type PrintContent } from '../runtime/templateSafety'
@@ -439,6 +270,176 @@ const handleDownloadPdf = async () => {
 /** 初始化：分享按令牌加载，后台按路由的模板编号加载 */
 onMounted(() => (props.shareToken ? loadShare() : loadTemplate()))
 </script>
+
+<template>
+  <div class="aj-print-preview-page">
+    <div class="aj-print-preview-page__toolbar">
+      <div class="aj-print-preview-page__title">
+        <Icon icon="ep:printer" class="mr-6px" />
+        <span>{{ title }}</span>
+      </div>
+      <div class="flex items-center gap-8px">
+        <el-button
+          v-if="!shareToken"
+          :disabled="!content || !dataSetReady"
+          :loading="previewLoading"
+          type="primary"
+          @click="handlePreview"
+        >
+          <Icon icon="ep:refresh" class="mr-5px" />
+          {{ source === SOURCE.DATA_SET ? '查询并预览' : '按样例预览' }}
+        </el-button>
+        <el-button :disabled="!rendered || previewLoading" @click="handlePrint">
+          <Icon icon="ep:printer" class="mr-5px" /> 浏览器打印
+        </el-button>
+        <el-button
+          v-if="!shareToken"
+          :disabled="!rendered || previewLoading"
+          :loading="pdfLoading"
+          @click="handleDownloadPdf"
+        >
+          <Icon icon="ep:download" class="mr-5px" /> 下载 PDF
+        </el-button>
+      </div>
+    </div>
+    <div class="aj-print-preview-page__body">
+      <div v-if="!shareToken" class="aj-print-preview-page__side">
+        <el-alert
+          v-if="loadError"
+          type="error"
+          :title="loadError"
+          :closable="false"
+          show-icon
+          class="mb-12px"
+        />
+        <template v-if="template">
+          <!-- 数据来源：模板关联了数据集时默认按数据集取数，样例 JSON 试打照常可用 -->
+          <el-radio-group
+            v-if="template.setCode"
+            v-model="source"
+            size="small"
+            :disabled="previewLoading || pdfLoading"
+            @change="clearPreview"
+          >
+            <el-radio-button :value="SOURCE.DATA_SET">数据集</el-radio-button>
+            <el-radio-button :value="SOURCE.SAMPLE">样例 JSON</el-radio-button>
+          </el-radio-group>
+          <template v-if="source === SOURCE.DATA_SET">
+            <div class="side-label">数据集</div>
+            <div class="side-value">
+              {{ dataSet ? `${dataSet.name}（${dataSet.code}）` : template.setCode }}
+            </div>
+            <el-alert
+              v-if="!dataSetLoading && !dataSet"
+              type="warning"
+              title="关联的数据集不存在（可能已删除），请在设计器里重新选择"
+              :closable="false"
+              show-icon
+              class="mt-8px"
+            />
+            <template v-if="dataSetParams.length">
+              <div class="side-label">查询条件</div>
+              <el-form label-position="top" size="small" @submit.prevent>
+                <el-form-item
+                  v-for="param in dataSetParams"
+                  :key="param.name"
+                  :label="param.description ? `${param.name}（${param.description}）` : param.name"
+                  :required="param.required"
+                  class="!mb-8px"
+                >
+                  <el-input
+                    v-model="param.value"
+                    :disabled="previewLoading || pdfLoading"
+                    @input="clearPreview"
+                  />
+                </el-form-item>
+              </el-form>
+            </template>
+            <div class="side-label">打印方式</div>
+            <el-radio-group
+              v-model="dataSetMode"
+              class="flex flex-col !items-start"
+              :disabled="previewLoading || pdfLoading"
+              @change="clearPreview"
+            >
+              <el-radio v-for="item in PRINT_DATA_SET_MODES" :key="item.value" :value="item.value">
+                {{ item.label }}
+              </el-radio>
+            </el-radio-group>
+          </template>
+          <template v-else>
+            <div class="side-label">
+              样例 JSON（对象为单份，对象数组为批量；只在本页使用，不保存、不发后端）
+            </div>
+            <!-- 预览渲染、PDF 生成期间暂时禁用编辑：进行中的任务不能被中途取消，避免改了样例后旧任务结束时误解锁 -->
+            <el-input
+              v-model="sampleText"
+              type="textarea"
+              :rows="12"
+              :disabled="previewLoading || pdfLoading"
+              @input="clearPreview"
+            />
+          </template>
+          <div class="side-label">{{ source === SOURCE.DATA_SET ? '查询结果' : '样例数据' }}</div>
+          <div class="side-value">{{ emptyResult ? '查询结果为空' : rowSummary || '-' }}</div>
+          <div class="side-label">页数</div>
+          <div class="side-value">{{ state?.pageCount ?? '-' }}</div>
+          <div class="side-tip">
+            {{
+              source === SOURCE.DATA_SET
+                ? '按模板已保存的数据集与左侧查询条件取数；预览、打印、下载 PDF 用同一次查询结果，改了条件需重新预览。'
+                : '预览、打印、下载 PDF 用同一份样例数据，不向后端取数。'
+            }}
+            浏览器打印无法得知用户是否真的打印；下载的 PDF 是栅格图片，文字不可选。
+          </div>
+        </template>
+      </div>
+      <div v-loading="!!shareToken && previewLoading" class="aj-print-preview-page__canvas">
+        <!-- 分享：没有侧栏，加载失败、没有数据的提示放在预览上方 -->
+        <template v-if="shareToken">
+          <el-alert
+            v-if="loadError"
+            class="mb-12px"
+            type="error"
+            :title="loadError"
+            :closable="false"
+            show-icon
+          >
+            <el-button size="small" type="primary" plain @click="loadShare">重试</el-button>
+          </el-alert>
+          <el-alert
+            v-else-if="emptyResult"
+            class="mb-12px"
+            type="info"
+            title="没有可展示的数据，当前只显示模板版式"
+            :closable="false"
+            show-icon
+          />
+        </template>
+        <PrintPreview
+          v-if="content && data"
+          ref="previewRef"
+          :key="renderKey"
+          class="min-h-0 flex-1"
+          :content="content"
+          :data="data"
+          @rendered="handleRendered"
+          @error="handleError"
+        />
+        <el-empty
+          v-else-if="!shareToken"
+          :description="
+            source === SOURCE.DATA_SET
+              ? emptyResult
+                ? '查询结果为空，没有可打印的数据，请调整查询条件'
+                : '填写左侧查询条件后点击「查询并预览」'
+              : '编辑左侧样例 JSON 后点击「按样例预览」'
+          "
+        />
+      </div>
+    </div>
+  </div>
+</template>
 
 <style lang="scss" scoped>
 // 整页两栏：左侧样例与统计、右侧预览，各自滚动

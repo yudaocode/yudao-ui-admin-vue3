@@ -29,7 +29,7 @@ import {
 } from '@/views/report/ajreport/utils/constants'
 
 /**
- * 保存前要先应用的面板修改：数据面板（DynamicComponents.vue）改了数据集、参数、字段用途但没点「刷新」时，
+ * 保存前要先应用的面板修改：数据面板（dynamic-components.vue）改了数据集、参数、字段用途但没点「刷新」时，
  * 由它在这里登记，保存时先按「刷新」同样回传给组件，再保存。
  * 返回 false 表示有修改但现在还不能应用（新选的数据集还在加载或加载失败），这次不保存
  */
@@ -47,7 +47,7 @@ export const usePersist = (ctx: {
   dashboard: Ref<Record<string, any>> // 大屏属性（标题、宽高、背景、刷新间隔）
   bigscreenWidth: Ref<number | string>
   bigscreenHeight: Ref<number | string>
-  toolbarRef: Ref<any> // 顶部工具栏（DesignerToolbar.vue），导入后清空已选文件
+  toolbarRef: Ref<any> // 顶部工具栏（designer-toolbar.vue），导入后清空已选文件
   screenOptions: Ref<Record<string, any>> // 本设计器的大屏根配置项，打开、导入时重建
   selectScreen: () => void // 右侧面板切到大屏
   resetSelectionAfterWidgetsReplaced: () => void
@@ -290,7 +290,7 @@ export const usePersist = (ctx: {
 
   /**
    * el-upload 的 http-request：POST /report/aj/dashboard/import，表单字段 reportCode、file
-   * 导入按钮和上传控件在顶部工具栏 DesignerToolbar.vue 里，结束后通过它清空已选文件
+   * 导入按钮和上传控件在顶部工具栏 designer-toolbar.vue 里，结束后通过它清空已选文件
    */
   const handleUpload = async (options: UploadRequestOptions) => {
     let imported = false

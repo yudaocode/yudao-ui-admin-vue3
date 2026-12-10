@@ -1,5 +1,6 @@
+<!-- PDF 套打设计器（yudao-univer 工作台，布局同 Word 设计器工作台） -->
 <!--
- * PDF 套打设计器（yudao-univer 工作台，布局同 Word 设计器工作台）：左栏（页面 / 数据集字段树）、画布、右侧属性面板由资源包的 pdf-workbench 入口提供，
+ * 左栏（页面 / 数据集字段树）、画布、右侧属性面板由资源包的 pdf-workbench 入口提供，
  * 本页面是 AJ 宿主：顶部工具栏（返回、预览、保存、导入 PDF、数据集管理）与保存合同。
  * 报表内容是 yudao-univer PDF 快照（IPdfUnitData）：底图、页尺寸与顺序、套打元素，元素的 bindingField 为「数据集编码.字段」，
  * 由服务端按同一份合同取数、叠加生成 PDF；字段树、示例数据不写进模板。浏览器不取数、不填数。
@@ -8,150 +9,11 @@
  * 导入 PDF 只转换不保存（底图去掉活动内容），服务端返回去掉内容的 warnings。
  * PDF 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 报表同样如此）。
  !-->
-<template>
-  <div
-    class="box-border h-100vh w-full flex flex-col overflow-hidden border border-[#d7dde4] border-solid bg-white"
-  >
-    <el-result
-      v-if="!hasDesignPermission"
-      class="w-full"
-      icon="warning"
-      title="无权限"
-      :sub-title="`您没有 PDF 报表的设计权限（${AJ_PERMISSION.DOCUMENT.design}），请联系管理员`"
-    />
-    <el-result
-      v-else-if="unavailableReason"
-      class="w-full"
-      icon="error"
-      title="PDF 报表设计器不可用"
-      :sub-title="unavailableReason"
-    >
-      <template #extra>
-        <el-button @click="goBack">返回</el-button>
-      </template>
-    </el-result>
-    <template v-else>
-      <!-- 顶部：AJ 宿主工具栏 -->
-      <div
-        class="aj-pdf-workbench__toolbar box-border h-40px flex flex-[0_0_40px] items-center border-b border-b-[#e8eaec] border-b-solid px-6px"
-      >
-        <el-tooltip effect="dark" content="返回" placement="bottom-start">
-          <el-button link @click="goBack">
-            <Icon icon="ep:back" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip effect="dark" content="预览" placement="bottom-start">
-          <el-button link @click="preview">
-            <Icon icon="ep:view" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip effect="dark" :content="saveTip" placement="bottom-start">
-          <el-button link :loading="saving" :disabled="!canSave" @click="save">
-            <Icon icon="ep:document-checked" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip effect="dark" content="导入PDF" placement="bottom-start">
-          <el-button link :loading="importing" :disabled="!loaded || mounting" @click="openImport">
-            <Icon icon="ep:upload" />
-          </el-button>
-        </el-tooltip>
-        <input ref="fileInputRef" class="hidden" type="file" accept=".pdf" @change="uploadPdf" />
-        <el-tooltip
-          effect="dark"
-          content="数据集管理：字段在左栏「数据集」页签，点击或拖到画布插入绑定元素"
-          placement="bottom-start"
-        >
-          <el-button link @click="dataSetVisible = true">
-            <Icon icon="ep:coin" />
-            <span class="ml-2px text-13px">数据集（{{ dataSet.length }}）</span>
-          </el-button>
-        </el-tooltip>
-        <!-- 报表管理里的报表名称（只读）：名称在报表管理里修改 -->
-        <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{ reportName }}</span>
-        <span class="flex-auto"></span>
-        <span v-if="runtimeVersion" class="mr-8px text-12px text-[#909399]">
-          工作台 {{ runtimeVersion }}
-        </span>
-      </div>
-
-      <!-- yudao-univer PDF 工作台：左栏、画布、右侧属性面板 -->
-      <div v-loading="mounting" class="relative min-h-0 flex-auto">
-        <div ref="containerRef" class="wh-full"></div>
-        <el-alert
-          v-if="errorMessage"
-          class="absolute left-16px right-16px top-16px z-10 !w-auto"
-          type="error"
-          show-icon
-          :closable="false"
-          :title="errorMessage"
-        />
-      </div>
-
-      <!-- 数据集管理：已加入的数据集（字段在工作台左栏「数据集」页签），以及可加入的数据集 -->
-      <el-dialog v-model="dataSetVisible" title="数据集管理" width="640px">
-        <div class="mb-8px text-13px text-[#606266]">
-          已加入（字段在工作台左栏「数据集」页签，点击或拖到画布插入）：
-        </div>
-        <div class="mb-12px flex flex-wrap gap-6px">
-          <el-tag
-            v-for="item in dataSet"
-            :key="item.code"
-            :type="item.unavailable ? 'info' : 'primary'"
-            closable
-            @close="confirmRemoveDataSet(item)"
-          >
-            {{
-              item.unavailable
-                ? item.code + '（已停用或不可选，保存时保留绑定）'
-                : item.name + '（' + item.code + '）'
-            }}
-          </el-tag>
-          <span v-if="!dataSet.length" class="text-12px text-[#909399]">暂无</span>
-        </div>
-        <el-table
-          :data="dataSetOptions"
-          class="w-full"
-          max-height="50vh"
-          @selection-change="(rows: AjDataSetRespVO[]) => (dataSetSelection = rows)"
-        >
-          <el-table-column type="selection" width="55" />
-          <el-table-column label="数据集名称" width="140" prop="name" />
-          <el-table-column prop="description" label="数据集描述" width="180" />
-          <el-table-column prop="code" label="数据集编码" show-overflow-tooltip />
-        </el-table>
-        <template #footer>
-          <el-button @click="dataSetVisible = false">取 消</el-button>
-          <el-button type="primary" @click="addSelectedDataSets">确定</el-button>
-        </template>
-      </el-dialog>
-
-      <!-- 导入 PDF：同 Word，按次选择处理方式，默认服务端；只生成可预览的内容，点保存才写库 -->
-      <el-dialog v-model="importVisible" title="导入PDF" width="440px">
-        <el-radio-group v-model="importMode" class="flex flex-col !items-start">
-          <el-radio :value="IO_MODE.SERVER">
-            服务端处理（默认）：上传到后端，用 PDFBox 解析
-          </el-radio>
-          <el-radio v-if="ioCapabilities.pdfImport" :value="IO_MODE.BROWSER">
-            浏览器处理：用 yudao-univer 在本地解析，不上传文件
-          </el-radio>
-        </el-radio-group>
-        <div class="mt-10px text-12px leading-18px text-[#909399]">
-          导入的文件作为新模板的底图（保留页数、页尺寸），替换当前全部内容，点「保存」才写库；处理失败时提示错误、当前内容不变，不会自动换另一种方式；已加入的数据集保持不变
-        </div>
-        <template #footer>
-          <el-button @click="importVisible = false">取 消</el-button>
-          <el-button type="primary" @click="chooseImportFile">选择文件</el-button>
-        </template>
-      </el-dialog>
-    </template>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { ElMessageBox } from 'element-plus'
 import { checkPermi } from '@/utils/permission'
-import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/dataset'
-import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/dataset'
+import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
+import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { designDocument, getDocumentDesign, importDocument } from '@/api/report/ajreport/document'
 import type { UniverIoCapabilities } from '../../excel/components/univerRuntime'
@@ -690,6 +552,145 @@ onBeforeUnmount(() => {
   releaseStyle = null
 })
 </script>
+
+<template>
+  <div
+    class="box-border h-100vh w-full flex flex-col overflow-hidden border border-[#d7dde4] border-solid bg-white"
+  >
+    <el-result
+      v-if="!hasDesignPermission"
+      class="w-full"
+      icon="warning"
+      title="无权限"
+      :sub-title="`您没有 PDF 报表的设计权限（${AJ_PERMISSION.DOCUMENT.design}），请联系管理员`"
+    />
+    <el-result
+      v-else-if="unavailableReason"
+      class="w-full"
+      icon="error"
+      title="PDF 报表设计器不可用"
+      :sub-title="unavailableReason"
+    >
+      <template #extra>
+        <el-button @click="goBack">返回</el-button>
+      </template>
+    </el-result>
+    <template v-else>
+      <!-- 顶部：AJ 宿主工具栏 -->
+      <div
+        class="aj-pdf-workbench__toolbar box-border h-40px flex flex-[0_0_40px] items-center border-b border-b-[#e8eaec] border-b-solid px-6px"
+      >
+        <el-tooltip effect="dark" content="返回" placement="bottom-start">
+          <el-button link @click="goBack">
+            <Icon icon="ep:back" />
+          </el-button>
+        </el-tooltip>
+        <el-tooltip effect="dark" content="预览" placement="bottom-start">
+          <el-button link @click="preview">
+            <Icon icon="ep:view" />
+          </el-button>
+        </el-tooltip>
+        <el-tooltip effect="dark" :content="saveTip" placement="bottom-start">
+          <el-button link :loading="saving" :disabled="!canSave" @click="save">
+            <Icon icon="ep:document-checked" />
+          </el-button>
+        </el-tooltip>
+        <el-tooltip effect="dark" content="导入PDF" placement="bottom-start">
+          <el-button link :loading="importing" :disabled="!loaded || mounting" @click="openImport">
+            <Icon icon="ep:upload" />
+          </el-button>
+        </el-tooltip>
+        <input ref="fileInputRef" class="hidden" type="file" accept=".pdf" @change="uploadPdf" />
+        <el-tooltip
+          effect="dark"
+          content="数据集管理：字段在左栏「数据集」页签，点击或拖到画布插入绑定元素"
+          placement="bottom-start"
+        >
+          <el-button link @click="dataSetVisible = true">
+            <Icon icon="ep:coin" />
+            <span class="ml-2px text-13px">数据集（{{ dataSet.length }}）</span>
+          </el-button>
+        </el-tooltip>
+        <!-- 报表管理里的报表名称（只读）：名称在报表管理里修改 -->
+        <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{ reportName }}</span>
+        <span class="flex-auto"></span>
+        <span v-if="runtimeVersion" class="mr-8px text-12px text-[#909399]">
+          工作台 {{ runtimeVersion }}
+        </span>
+      </div>
+
+      <!-- yudao-univer PDF 工作台：左栏、画布、右侧属性面板 -->
+      <div v-loading="mounting" class="relative min-h-0 flex-auto">
+        <div ref="containerRef" class="wh-full"></div>
+        <el-alert
+          v-if="errorMessage"
+          class="absolute left-16px right-16px top-16px z-10 !w-auto"
+          type="error"
+          show-icon
+          :closable="false"
+          :title="errorMessage"
+        />
+      </div>
+
+      <!-- 数据集管理：已加入的数据集（字段在工作台左栏「数据集」页签），以及可加入的数据集 -->
+      <el-dialog v-model="dataSetVisible" title="数据集管理" width="640px">
+        <div class="mb-8px text-13px text-[#606266]">
+          已加入（字段在工作台左栏「数据集」页签，点击或拖到画布插入）：
+        </div>
+        <div class="mb-12px flex flex-wrap gap-6px">
+          <el-tag
+            v-for="item in dataSet"
+            :key="item.code"
+            :type="item.unavailable ? 'info' : 'primary'"
+            closable
+            @close="confirmRemoveDataSet(item)"
+          >
+            {{
+              item.unavailable
+                ? item.code + '（已停用或不可选，保存时保留绑定）'
+                : item.name + '（' + item.code + '）'
+            }}
+          </el-tag>
+          <span v-if="!dataSet.length" class="text-12px text-[#909399]">暂无</span>
+        </div>
+        <el-table
+          :data="dataSetOptions"
+          class="w-full"
+          max-height="50vh"
+          @selection-change="(rows: AjDataSetRespVO[]) => (dataSetSelection = rows)"
+        >
+          <el-table-column type="selection" width="55" />
+          <el-table-column label="数据集名称" width="140" prop="name" />
+          <el-table-column prop="description" label="数据集描述" width="180" />
+          <el-table-column prop="code" label="数据集编码" show-overflow-tooltip />
+        </el-table>
+        <template #footer>
+          <el-button @click="dataSetVisible = false">取 消</el-button>
+          <el-button type="primary" @click="addSelectedDataSets">确定</el-button>
+        </template>
+      </el-dialog>
+
+      <!-- 导入 PDF：同 Word，按次选择处理方式，默认服务端；只生成可预览的内容，点保存才写库 -->
+      <el-dialog v-model="importVisible" title="导入PDF" width="440px">
+        <el-radio-group v-model="importMode" class="flex flex-col !items-start">
+          <el-radio :value="IO_MODE.SERVER">
+            服务端处理（默认）：上传到后端，用 PDFBox 解析
+          </el-radio>
+          <el-radio v-if="ioCapabilities.pdfImport" :value="IO_MODE.BROWSER">
+            浏览器处理：用 yudao-univer 在本地解析，不上传文件
+          </el-radio>
+        </el-radio-group>
+        <div class="mt-10px text-12px leading-18px text-[#909399]">
+          导入的文件作为新模板的底图（保留页数、页尺寸），替换当前全部内容，点「保存」才写库；处理失败时提示错误、当前内容不变，不会自动换另一种方式；已加入的数据集保持不变
+        </div>
+        <template #footer>
+          <el-button @click="importVisible = false">取 消</el-button>
+          <el-button type="primary" @click="chooseImportFile">选择文件</el-button>
+        </template>
+      </el-dialog>
+    </template>
+  </div>
+</template>
 
 <style scoped lang="scss">
 // 工具栏的图标按钮：覆盖 el-button 链接按钮的内边距、字号、颜色

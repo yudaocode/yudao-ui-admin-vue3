@@ -1,17 +1,3 @@
-<template>
-  <div :style="styleObj">
-    <Echart
-      v-if="mapReady"
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { Echart } from '@/components/Echart'
 import echarts from '@/plugins/echarts'
@@ -572,3 +558,17 @@ onBeforeUnmount(() => {
   mapLoadSeq++ // 作废还在进行的地图加载；定时刷新由 useWidget 在卸载时清理
 })
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      v-if="mapReady"
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

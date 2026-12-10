@@ -1,28 +1,10 @@
-<template>
-  <Dialog v-model="dialogVisible" title="数据报表--复制" width="480" :fullscreen="false">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-      <el-form-item label="报表名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入报表名称" />
-      </el-form-item>
-      <el-form-item label="报表编码" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入报表编码" />
-      </el-form-item>
-      <div class="pl-100px text-12px text-[var(--el-text-color-secondary)]">
-        复制基本信息、可见范围和设计内容，不复制分享
-      </div>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
 <script lang="ts" setup>
 import { copyDocument } from '@/api/report/ajreport/document'
 import type { AjReportCopyReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
 import { AJ_CODE_PATTERN } from '../../utils/constants'
 
 defineOptions({ name: 'ReportAjDocumentCopyForm' })
+const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
 
@@ -43,17 +25,15 @@ const formRules = reactive({
 const formRef = ref()
 
 /** 打开弹窗：新编码默认为「原编码_copy」，可以改；不截断，超过 50 个字符时按表单规则提示 */
-const open = async (row: AjReportRespVO) => {
+async function open(row: AjReportRespVO) {
   formData.value = { id: row.id!, name: row.name, code: `${row.code}_copy` }
   dialogVisible.value = true
   await nextTick()
   formRef.value?.clearValidate()
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
+async function submitForm() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   formLoading.value = true
@@ -66,4 +46,26 @@ const submitForm = async () => {
     formLoading.value = false
   }
 }
+
+defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="数据报表--复制" width="480" :fullscreen="false">
+    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+      <el-form-item label="报表名称" prop="name">
+        <el-input v-model="formData.name" placeholder="请输入报表名称" />
+      </el-form-item>
+      <el-form-item label="报表编码" prop="code">
+        <el-input v-model="formData.code" placeholder="请输入报表编码" />
+      </el-form-item>
+      <div class="pl-100px text-12px text-[var(--el-text-color-secondary)]">
+        复制基本信息、可见范围和设计内容，不复制分享
+      </div>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

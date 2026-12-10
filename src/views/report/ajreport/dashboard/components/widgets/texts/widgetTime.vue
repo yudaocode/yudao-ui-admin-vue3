@@ -1,6 +1,3 @@
-<template>
-  <div class="wh-full overflow-hidden" :style="styleColor">{{ timestr }}</div>
-</template>
 <script lang="ts" setup>
 import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data/widgetData'
 
@@ -100,3 +97,7 @@ onBeforeUnmount(() => {
   timer = null
 })
 </script>
+
+<template>
+  <div class="wh-full overflow-hidden" :style="styleColor">{{ timestr }}</div>
+</template>

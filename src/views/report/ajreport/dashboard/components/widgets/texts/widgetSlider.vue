@@ -1,43 +1,3 @@
-<template>
-  <!-- 图片轮播：选择器（数字 / 圆点）、左右切换按钮、自动播放、循环；图片来自配置的槽位或数据集，方向、选择器、轮播时间来自配置 -->
-  <div
-    class="slideBox relative overflow-hidden"
-    :style="boxStyle"
-    @mouseenter="hover = true"
-    @mouseleave="hover = false"
-  >
-    <div class="relative z-0 h-full">
-      <ul ref="list" class="m-0 flex list-none p-0" :style="ulStyle">
-        <li v-for="(src, index) in renderSlides" :key="index" class="flex-none" :style="liStyle">
-          <img :src="src" alt="" draggable="false" class="block h-full w-full object-cover" />
-        </li>
-      </ul>
-    </div>
-    <!-- 选择器（数字 15px 方块 / 圆点 10px / 不显示）：当前页红底白字 -->
-    <div
-      v-if="selectorMode !== 'none'"
-      class="absolute bottom-5px right-5px z-1 overflow-hidden"
-      :class="selectorMode === 'dot' ? 'h-10px' : 'h-15px'"
-    >
-      <ul class="float-left overflow-hidden">
-        <li
-          v-for="(_src, index) in slides"
-          :key="index"
-          class="float-left !mr-2px cursor-pointer text-center leading-14px"
-          :class="[
-            selectorMode === 'dot' ? 'h-10px w-10px rounded-[50%]' : 'h-15px w-15px',
-            current === index ? 'bg-[#f00] text-white' : 'bg-white'
-          ]"
-          @click="goTo(index)"
-        >
-          <template v-if="selectorMode === 'number'">{{ index + 1 }}</template>
-        </li>
-      </ul>
-    </div>
-    <a class="prev" :class="{ vertical: isVertical }" href="#" @click.prevent="prev"></a>
-    <a class="next" :class="{ vertical: isVertical }" href="#" @click.prevent="next"></a>
-  </div>
-</template>
 <script lang="ts" setup>
 import {
   SLIDER_IMAGE_COUNT,
@@ -212,6 +172,47 @@ onBeforeUnmount(() => {
   clearTimeout(snapTimer)
 })
 </script>
+
+<template>
+  <!-- 图片轮播：选择器（数字 / 圆点）、左右切换按钮、自动播放、循环；图片来自配置的槽位或数据集，方向、选择器、轮播时间来自配置 -->
+  <div
+    class="slideBox relative overflow-hidden"
+    :style="boxStyle"
+    @mouseenter="hover = true"
+    @mouseleave="hover = false"
+  >
+    <div class="relative z-0 h-full">
+      <ul ref="list" class="m-0 flex list-none p-0" :style="ulStyle">
+        <li v-for="(src, index) in renderSlides" :key="index" class="flex-none" :style="liStyle">
+          <img :src="src" alt="" draggable="false" class="block h-full w-full object-cover" />
+        </li>
+      </ul>
+    </div>
+    <!-- 选择器（数字 15px 方块 / 圆点 10px / 不显示）：当前页红底白字 -->
+    <div
+      v-if="selectorMode !== 'none'"
+      class="absolute bottom-5px right-5px z-1 overflow-hidden"
+      :class="selectorMode === 'dot' ? 'h-10px' : 'h-15px'"
+    >
+      <ul class="float-left overflow-hidden">
+        <li
+          v-for="(_src, index) in slides"
+          :key="index"
+          class="float-left !mr-2px cursor-pointer text-center leading-14px"
+          :class="[
+            selectorMode === 'dot' ? 'h-10px w-10px rounded-[50%]' : 'h-15px w-15px',
+            current === index ? 'bg-[#f00] text-white' : 'bg-white'
+          ]"
+          @click="goTo(index)"
+        >
+          <template v-if="selectorMode === 'number'">{{ index + 1 }}</template>
+        </li>
+      </ul>
+    </div>
+    <a class="prev" :class="{ vertical: isVertical }" href="#" @click.prevent="prev"></a>
+    <a class="next" :class="{ vertical: isVertical }" href="#" @click.prevent="next"></a>
+  </div>
+</template>
 
 <style scoped lang="scss">
 /* 前后切换按钮：base64 雪碧图，按 background-position 取左右箭头；垂直轮播时旋转并改到上下居中，作为一组保留在样式里 */

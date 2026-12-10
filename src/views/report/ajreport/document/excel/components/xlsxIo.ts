@@ -1,5 +1,5 @@
 /**
- * Excel 报表 XLSX 导入导出的两种处理方式（服务端、浏览器）共用的逻辑，设计器导入见 XlsxImportForm.vue，查看器导出见 viewer/index.vue。
+ * Excel 报表 XLSX 导入导出的两种处理方式（服务端、浏览器）共用的逻辑，设计器导入见 xlsx-import-form.vue，查看器导出见 viewer/index.vue。
  * 1. 服务端处理：导入上传给后端用 POI 解析（AjXlsxSnapshotImporter），导出由后端按查询参数重新取数生成；
  * 2. 浏览器处理：复用资源包 sheets、sheets-workbench 入口的编解码（io.decodeXlsx、encodeXlsxWithReport），文件不上传；
  *    导出只编码查看器里这一版已完成的预览快照（后台、匿名分享各自接口按同一权限取好的数），不重新取数、不请求后台：

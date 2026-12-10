@@ -4,33 +4,6 @@
  * @Last Modified by:   lide1202@hotmail.com
  * @Last Modified time: 2021-3-13 11:04:24
  !-->
-<template>
-  <div class="button">
-    <el-button
-      :style="{
-        position: styleColor.position,
-        width: styleColor.width,
-        height: styleColor.height,
-        left: styleColor.left,
-        right: styleColor.right,
-        top: styleColor.top,
-        color: styleColor.color,
-        borderRadius: styleColor.borderRadius,
-        'line-height': styleColor['line-height'],
-        'text-align': styleColor['text-align'],
-        'font-weight': styleColor['font-weight'],
-        'font-size': styleColor['font-size'],
-        'letter-spacing': styleColor['letter-spacing'],
-        'background-color': styleColor['background-color'],
-        display: styleColor.display
-      }"
-      @click="click"
-    >
-      {{ styleColor.text }}
-    </el-button>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import {
   useWidget,
@@ -111,3 +84,30 @@ onMounted(() => {
   registerLinkageTarget() // 联动-目标组件逻辑
 })
 </script>
+
+<template>
+  <div class="button">
+    <el-button
+      :style="{
+        position: styleColor.position,
+        width: styleColor.width,
+        height: styleColor.height,
+        left: styleColor.left,
+        right: styleColor.right,
+        top: styleColor.top,
+        color: styleColor.color,
+        borderRadius: styleColor.borderRadius,
+        'line-height': styleColor['line-height'],
+        'text-align': styleColor['text-align'],
+        'font-weight': styleColor['font-weight'],
+        'font-size': styleColor['font-size'],
+        'letter-spacing': styleColor['letter-spacing'],
+        'background-color': styleColor['background-color'],
+        display: styleColor.display
+      }"
+      @click="click"
+    >
+      {{ styleColor.text }}
+    </el-button>
+  </div>
+</template>

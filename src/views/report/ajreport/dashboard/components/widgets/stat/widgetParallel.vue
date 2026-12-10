@@ -2,19 +2,6 @@
   平行坐标：每行是一条折线，name 为折线名称，其余键各是一根坐标轴（动态数据按字段用途「坐标轴」的字段顺序），
   整形规则见 core/charts/statChartData.ts 的 buildParallelData：有非数字值的轴按分类轴，缺值在该轴断开、不补 0
 -->
-<template>
-  <div :style="styleObj">
-    <Echart
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { ParallelChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
@@ -106,3 +93,16 @@ watch(
 setOptionsData()
 registerLinkageTarget() // 联动-目标组件逻辑
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

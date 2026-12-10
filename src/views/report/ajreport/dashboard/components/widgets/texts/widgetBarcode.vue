@@ -4,12 +4,6 @@
  * 条码按组件宽度铺满、条高随组件高度，文字和留白随之缩放（见 barcode.ts）。
  * 内容为空或有 CODE128 不支持的字符时清掉条码、显示提示，不报错
  !-->
-<template>
-  <div class="flex items-center justify-center overflow-hidden" :style="styleObj">
-    <svg v-show="!tip" ref="svgRef" class="block h-full w-full" />
-    <span v-if="tip" class="px-8px text-center text-14px text-[#8a96a3]">{{ tip }}</span>
-  </div>
-</template>
 <script lang="ts" setup>
 import JsBarcode from 'jsbarcode'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/useWidget'
@@ -117,3 +111,10 @@ onMounted(() => {
   setOptionsData()
 })
 </script>
+
+<template>
+  <div class="flex items-center justify-center overflow-hidden" :style="styleObj">
+    <svg v-show="!tip" ref="svgRef" class="block h-full w-full" />
+    <span v-if="tip" class="px-8px text-center text-14px text-[#8a96a3]">{{ tip }}</span>
+  </div>
+</template>

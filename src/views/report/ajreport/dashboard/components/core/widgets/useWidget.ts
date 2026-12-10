@@ -28,7 +28,7 @@ import {
  * 联动的发送、监听在 linkage/linkageLogic.ts，这里按调用时的 props 和联动配置显式传参。
  */
 
-/** 两个壳（designer/components/WidgetShell.vue、viewer/WidgetView.vue）传给每个渲染组件的三个属性 */
+/** 两个壳（designer/modules/widget-shell.vue、viewer/modules/widget-view.vue）传给每个渲染组件的三个属性 */
 export const widgetProps = {
   value: Object as PropType<Record<string, any>>,
   ispreview: Boolean,

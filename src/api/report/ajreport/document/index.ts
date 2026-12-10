@@ -59,9 +59,9 @@ export const getDocumentPage = async (params: AjReportPageReqVO) => {
   })
 }
 
-/** 查询数据报表详情：基本信息、可见范围，不含设计内容 */
+/** 查询数据报表：基本信息、可见范围，不含设计内容 */
 export const getDocument = async (id: number) => {
-  return await request.get<AjReportRespVO>({ url: '/report/aj/document/get?id=' + id })
+  return await request.get<AjReportRespVO>({ url: '/report/aj/document/get', params: { id } })
 }
 
 /** 新增数据报表 */
@@ -69,14 +69,14 @@ export const createDocument = async (data: AjReportSaveReqVO) => {
   return await request.post<number>({ url: '/report/aj/document/create', data })
 }
 
-/** 修改数据报表：必须带 version */
+/** 更新数据报表：必须带 version */
 export const updateDocument = async (data: AjReportSaveReqVO) => {
   return await request.put<boolean>({ url: '/report/aj/document/update', data })
 }
 
 /** 删除数据报表，同时撤销分享 */
 export const deleteDocument = async (id: number) => {
-  return await request.delete<boolean>({ url: '/report/aj/document/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/report/aj/document/delete', params: { id } })
 }
 
 /** 批量删除数据报表 */
@@ -102,9 +102,8 @@ export const getDocumentDesign = async (reportCode: string) => {
 
 /**
  * 保存数据报表设计：返回新的版本号
- * TODO CANCEL @AI：保存后，为什么要返回新的噢？不是应该重新加载下最新的数据么？和目前交互有关系？
- * 有关系：保存后设计器继续编辑，下次保存要带版本号做并发校验（5 个设计器都用返回值更新）；重新加载要多一次请求，
- * 还会重建画布、丢掉撤销记录和选区，且可能静默读到别人随后保存的版本，绕过冲突提示
+ * 设计器保存后继续编辑，下次保存要带这个版本号做并发校验；不重新加载，避免重建画布、丢失撤销记录和选区，
+ * 也避免静默读到别人随后保存的版本、绕过冲突提示
  */
 export const designDocument = async (data: AjDocumentDesignReqVO) => {
   return await request.put<number>({ url: '/report/aj/document/design', data })
@@ -145,9 +144,8 @@ export const exportDocument = async (data: AjDocumentPreviewReqVO) => {
 
 /**
  * 打印数据报表：目前只支持 Word 报表，返回 PDF 文件流
- * TODO CANCEL @AI：word、pdf、excel 是一致的么？还是存在差别；有差别，都是浏览器打印一份 PDF，只是来源不同：
- * Excel 用导出接口 exportType=pdf（与导出 PDF 同一份）；PDF 报表直接打印浏览器生成的预览，不再请求；
- * Word 的导出是 docx，只能走本接口排版成 PDF（只有 Word 处理类实现，其余类型报「不支持打印」）。按要求不合并处理类，保留本接口
+ * 三类报表都由浏览器打印一份 PDF，只是来源不同：Excel 用导出接口 exportType=pdf；PDF 报表直接打印浏览器生成的预览；
+ * Word 的导出是 docx，只能走本接口排版成 PDF（只有 Word 处理类实现，其余类型报「不支持打印」）
  */
 export const printDocument = async (data: AjDocumentPreviewReqVO) => {
   return (await request.postOriginal({

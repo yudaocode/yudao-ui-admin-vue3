@@ -2,19 +2,6 @@
   关系图：静态数据、动态数据都是「源节点、目标节点、权重、分类」的行，整形规则见 core/charts/statChartData.ts 的 buildGraphData
   （目标为空的行是孤立节点；重复边合并；自环只登记节点）。节点大小按连线数在最小、最大尺寸间缩放
 -->
-<template>
-  <div :style="styleObj">
-    <Echart
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { GraphChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
@@ -145,3 +132,16 @@ watch(
 setOptionsData()
 registerLinkageTarget() // 联动-目标组件逻辑
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>

@@ -2,64 +2,6 @@
   基础图形（上游 I4LRQA）：矩形、圆形（椭圆）、直线、箭头，线型实线 / 虚线 / 点线，填充色、线条色可配置。
   SVG 按组件像素尺寸画（viewBox 同宽高），拉伸组件时线宽、虚线间隔不变形；直线、箭头沿组件水平中线，用「角度」旋转
 -->
-<template>
-  <!-- 预览里不拦截鼠标：图形叠在图表上时不挡住下面组件的点击、悬浮提示；设计器里照常选中、拖动 -->
-  <div :style="styleObj" :class="ispreview ? 'pointer-events-none' : ''" :data-shape="shape.type">
-    <svg
-      class="block overflow-visible"
-      :width="size.width"
-      :height="size.height"
-      :viewBox="`0 0 ${size.width} ${size.height}`"
-      :style="{ transform: `rotate(${shape.rotate}deg)` }"
-    >
-      <defs v-if="shape.type === 'arrow'">
-        <!-- 箭头大小随线宽；颜色同线条色 -->
-        <marker
-          :id="markerId"
-          viewBox="0 0 10 10"
-          refX="8"
-          refY="5"
-          markerUnits="strokeWidth"
-          :markerWidth="arrowSize"
-          :markerHeight="arrowSize"
-          orient="auto-start-reverse"
-        >
-          <path d="M 0 0 L 10 5 L 0 10 z" :fill="shape.stroke" />
-        </marker>
-      </defs>
-      <rect
-        v-if="shape.type === 'rect'"
-        :x="inset"
-        :y="inset"
-        :width="Math.max(size.width - shape.strokeWidth, 0)"
-        :height="Math.max(size.height - shape.strokeWidth, 0)"
-        :rx="shape.radius"
-        :ry="shape.radius"
-        v-bind="paint"
-      />
-      <ellipse
-        v-else-if="shape.type === 'circle'"
-        :cx="size.width / 2"
-        :cy="size.height / 2"
-        :rx="Math.max(size.width / 2 - inset, 0)"
-        :ry="Math.max(size.height / 2 - inset, 0)"
-        v-bind="paint"
-      />
-      <line
-        v-else
-        :x1="lineStart"
-        :y1="size.height / 2"
-        :x2="lineEnd"
-        :y2="size.height / 2"
-        v-bind="paint"
-        fill="none"
-        :marker-end="shape.type === 'arrow' ? `url(#${markerId})` : undefined"
-        :marker-start="shape.type === 'arrow' && shape.arrowBoth ? `url(#${markerId})` : undefined"
-      />
-    </svg>
-  </div>
-</template>
-
 <script lang="ts" setup>
 defineOptions({ name: 'WidgetShape' })
 
@@ -145,3 +87,61 @@ const styleObj = computed(() => {
   }
 })
 </script>
+
+<template>
+  <!-- 预览里不拦截鼠标：图形叠在图表上时不挡住下面组件的点击、悬浮提示；设计器里照常选中、拖动 -->
+  <div :style="styleObj" :class="ispreview ? 'pointer-events-none' : ''" :data-shape="shape.type">
+    <svg
+      class="block overflow-visible"
+      :width="size.width"
+      :height="size.height"
+      :viewBox="`0 0 ${size.width} ${size.height}`"
+      :style="{ transform: `rotate(${shape.rotate}deg)` }"
+    >
+      <defs v-if="shape.type === 'arrow'">
+        <!-- 箭头大小随线宽；颜色同线条色 -->
+        <marker
+          :id="markerId"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerUnits="strokeWidth"
+          :markerWidth="arrowSize"
+          :markerHeight="arrowSize"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" :fill="shape.stroke" />
+        </marker>
+      </defs>
+      <rect
+        v-if="shape.type === 'rect'"
+        :x="inset"
+        :y="inset"
+        :width="Math.max(size.width - shape.strokeWidth, 0)"
+        :height="Math.max(size.height - shape.strokeWidth, 0)"
+        :rx="shape.radius"
+        :ry="shape.radius"
+        v-bind="paint"
+      />
+      <ellipse
+        v-else-if="shape.type === 'circle'"
+        :cx="size.width / 2"
+        :cy="size.height / 2"
+        :rx="Math.max(size.width / 2 - inset, 0)"
+        :ry="Math.max(size.height / 2 - inset, 0)"
+        v-bind="paint"
+      />
+      <line
+        v-else
+        :x1="lineStart"
+        :y1="size.height / 2"
+        :x2="lineEnd"
+        :y2="size.height / 2"
+        v-bind="paint"
+        fill="none"
+        :marker-end="shape.type === 'arrow' ? `url(#${markerId})` : undefined"
+        :marker-start="shape.type === 'arrow' && shape.arrowBoth ? `url(#${markerId})` : undefined"
+      />
+    </svg>
+  </div>
+</template>

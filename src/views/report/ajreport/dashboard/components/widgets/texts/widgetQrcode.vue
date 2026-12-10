@@ -3,20 +3,6 @@
  * 静态数据为一段文本；动态数据沿用文本组件的取数约定（chartType widget-text，字段用途「文本数字」），取第一行。
  * 二维码按组件宽、高中较小的一边画成正方形并居中；颜色换算见 qrcode.ts。内容为空、过长或颜色无效时显示提示，不报错
  !-->
-<template>
-  <div class="flex items-center justify-center overflow-hidden" :style="styleObj">
-    <Qrcode
-      v-if="text && !failed"
-      :text="text"
-      :width="size"
-      :options="qrOptions"
-      @error="failed = true"
-    />
-    <span v-else class="px-8px text-center text-14px text-[#8a96a3]">
-      {{ failed ? '内容过长或配置无效，无法生成二维码' : '暂无二维码内容' }}
-    </span>
-  </div>
-</template>
 <script lang="ts" setup>
 import type { QRCodeErrorCorrectionLevel } from 'qrcode'
 import { Qrcode } from '@/components/Qrcode'
@@ -98,3 +84,18 @@ onMounted(() => {
   setOptionsData()
 })
 </script>
+
+<template>
+  <div class="flex items-center justify-center overflow-hidden" :style="styleObj">
+    <Qrcode
+      v-if="text && !failed"
+      :text="text"
+      :width="size"
+      :options="qrOptions"
+      @error="failed = true"
+    />
+    <span v-else class="px-8px text-center text-14px text-[#8a96a3]">
+      {{ failed ? '内容过长或配置无效，无法生成二维码' : '暂无二维码内容' }}
+    </span>
+  </div>
+</template>

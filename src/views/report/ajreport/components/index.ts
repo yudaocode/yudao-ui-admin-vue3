@@ -1,2 +1,2 @@
-export { default as ReportCard } from './ReportCard.vue'
-export { default as ViewScopeFormItems } from './ViewScopeFormItems.vue'
+export { default as ReportCard } from './report-card.vue'
+export { default as ViewScopeFormItems } from './view-scope-form-items.vue'

@@ -1,8 +1,3 @@
-<template>
-  <div>
-    <component :is="dvComponent" :style="styleObj" />
-  </div>
-</template>
 <script lang="ts">
 import { defineAsyncComponent } from 'vue'
 
@@ -28,6 +23,7 @@ const getDvComponent = (showtype) => {
   return asyncComponents[exportName]
 }
 </script>
+
 <script lang="ts" setup>
 defineOptions({ name: 'WidgetDecoration' })
 
@@ -52,3 +48,9 @@ const styleObj = computed(() => {
   }
 })
 </script>
+
+<template>
+  <div>
+    <component :is="dvComponent" :style="styleObj" />
+  </div>
+</template>

@@ -1,5 +1,5 @@
+<!-- 大屏预览页，也供匿名分享页复用 -->
 <!--
- * @Descripttion: 大屏设计器 -- 预览
  * @Author: Devli
  * @Date: 2021-3-13 11:04:24
  * @Last Modified by:   Raod
@@ -15,41 +15,8 @@
  * 查询参数（可选）：
  *   ajDashboardFit=contain|width|height|fill|fluid：只覆盖本次查看的适配方式，不保存（原有的 ajDashboardFit=fill 照旧）
  !-->
-<template>
-  <!-- 画布外层用 m-auto 居中：内容超出（定宽、定高滚动）时外边距归零，滚动条能到达画布的每一边 -->
-  <div
-    ref="viewerRef"
-    class="aj-dashboard-viewer wh-full flex text-center"
-    :class="viewerOverflowClass"
-    :data-fit-mode="fitMode"
-    :style="{ backgroundColor: dashboard.backgroundColor }"
-  >
-    <el-result
-      v-if="!hasPermission"
-      class="w-full"
-      icon="warning"
-      title="无权限"
-      sub-title="当前账号没有查看大屏的权限（report:aj:dashboard:query）"
-    />
-    <!-- 外层按缩放后的尺寸占位，内层保留设计尺寸、用 transform 缩放：避免按设计尺寸占位产生滚动条和白边 -->
-    <div v-else class="m-auto shrink-0 overflow-hidden" :style="wrapStyle">
-      <div :style="bigScreenStyle">
-        <Widget
-          v-for="(widget, index) in widgets"
-          :key="getWidgetKey(widget, index)"
-          v-model:value="widget.value"
-          :index="index"
-          :type="widget.type"
-          :entrance="playEntrance"
-          :fluid-scale="fluidScale"
-        />
-      </div>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
-import Widget from './WidgetView.vue'
+import Widget from './modules/widget-view.vue'
 import {
   getDashboard,
   setShareAccessToken,
@@ -220,11 +187,9 @@ const getData = async () => {
   playEntrance.value = entrancePending
   entrancePending = false
   widgets.value = content.widgets
-  // TODO CANCEL @AI：renderKey是否必须噢？如果非必须，可以考虑去掉；其它类似的也是噢；
-  // 必须：每次取数解析出的是新组件数组，key 只用 index 时 Vue 复用旧实例，而组件只在 setup、onMounted 里
+  // renderKey 必须递增：每次取数解析出的是新组件数组，key 只用 index 时 Vue 复用旧实例，而组件只在 setup、onMounted 里
   // 取数、登记联动监听（listenLinkageMessage 按登记时的联动配置）、绑定图表点击、启动组件定时刷新，复用就不会按新设计重新取数，
-  // 联动也停在旧配置。通知组件按组件编号保持实例（见 getWidgetKey）。打印预览的 renderKey 用意不同：每次预览换新的
-  // PrintPreview，旧实例卸载时销毁宿主 iframe，不在同一个 iframe 里沿用上一次的状态，不在本 TODO 范围内改
+  // 联动也停在旧配置。通知组件按组件编号保持实例（见 getWidgetKey）
   renderKey.value++
   // 换上新组件后再缩放：宽度自适应改写的是新组件的坐标，组件按改写后的坐标创建
   layoutRatio = 0
@@ -374,6 +339,39 @@ onBeforeUnmount(() => {
   resetLinkage()
 })
 </script>
+
+<template>
+  <!-- 画布外层用 m-auto 居中：内容超出（定宽、定高滚动）时外边距归零，滚动条能到达画布的每一边 -->
+  <div
+    ref="viewerRef"
+    class="aj-dashboard-viewer wh-full flex text-center"
+    :class="viewerOverflowClass"
+    :data-fit-mode="fitMode"
+    :style="{ backgroundColor: dashboard.backgroundColor }"
+  >
+    <el-result
+      v-if="!hasPermission"
+      class="w-full"
+      icon="warning"
+      title="无权限"
+      sub-title="当前账号没有查看大屏的权限（report:aj:dashboard:query）"
+    />
+    <!-- 外层按缩放后的尺寸占位，内层保留设计尺寸、用 transform 缩放：避免按设计尺寸占位产生滚动条和白边 -->
+    <div v-else class="m-auto shrink-0 overflow-hidden" :style="wrapStyle">
+      <div :style="bigScreenStyle">
+        <Widget
+          v-for="(widget, index) in widgets"
+          :key="getWidgetKey(widget, index)"
+          v-model:value="widget.value"
+          :index="index"
+          :type="widget.type"
+          :entrance="playEntrance"
+          :fluid-scale="fluidScale"
+        />
+      </div>
+    </div>
+  </div>
+</template>
 
 <style scoped lang="scss">
 /* 查看器是无布局的独立页，宿主没有给它设置字体时西文和数字会退回衬线体 */

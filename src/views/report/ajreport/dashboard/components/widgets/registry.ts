@@ -1,5 +1,5 @@
 /**
- * 大屏组件的渲染注册表：设计器画布的 designer/components/WidgetShell.vue 和预览、分享用的 viewer/WidgetView.vue 共用这一份。
+ * 大屏组件的渲染注册表：设计器画布的 designer/modules/widget-shell.vue 和预览、分享用的 viewer/modules/widget-view.vue 共用这一份。
  * 键名沿用两个壳原来 components 里的写法，<component :is="type"> 仍由 Vue 按原样、转驼峰、转驼峰后首字母大写三种写法匹配保存的 type，
  * 所以 widget-text、widgetLineMap、WidgetPieNightingaleRoseArea 这些已保存的写法不受影响；匹配不到的 type 照旧当未知元素渲染。
  * 新增组件：这里加一行导入和注册，组件配置仍在 designer/tools/widgetDefinitions.ts。

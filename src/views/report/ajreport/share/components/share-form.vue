@@ -1,3 +1,106 @@
+<script lang="ts" setup>
+import type { FormRules } from 'element-plus'
+import type { AjShareCreateReqVO } from '@/api/report/ajreport/share'
+import { createShare } from '@/api/report/ajreport/share'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { useClipboard } from '@/hooks/web/useClipboard'
+import { AJ_REPORT_TYPE, resolveShareUrl } from '../../utils/constants'
+import { Qrcode } from '@/components/Qrcode'
+
+/** 创建分享弹窗：供数据报表、大屏、打印模板三个列表共用 */
+defineOptions({ name: 'ReportAjShareForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+const { copy: copyText } = useClipboard()
+const router = useRouter() // 路由：按部署路径补全分享链接
+
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const created = ref(false) // 是否已创建：创建后展示链接和分享码
+const formData = ref<{
+  reportCode: string
+  validDays?: number
+  passwordEnabled: boolean
+  password: string
+}>({
+  reportCode: '',
+  validDays: undefined,
+  passwordEnabled: false,
+  password: ''
+})
+const formRules = reactive<FormRules>({
+  validDays: [{ required: true, message: '有效期不能为空', trigger: 'change' }],
+  // 自定义分享码，同后端 AjShareCreateReqVO.password
+  password: [{ pattern: /^[0-9a-zA-Z]{4,10}$/, message: '4 ~ 10 位字母或数字', trigger: 'blur' }]
+})
+const formRef = ref()
+const result = ref({ url: '', password: '' }) // 创建结果；分享码只在这里出现一次
+const shareText = computed(() =>
+  result.value.password
+    ? `AJ-Report分享链接：${result.value.url}  分享码：${result.value.password}`
+    : `AJ-Report分享链接：${result.value.url}`
+) // 「复制链接和分享码」的内容
+
+/** 打开弹窗 */
+function open(report: { reportCode: string; reportName: string; reportType: string }) {
+  dialogVisible.value = true
+  // 打印模板显示为「打印模板」，其余类型沿用「报表」
+  const typeName = report.reportType === AJ_REPORT_TYPE.PRINT ? '打印模板' : '报表'
+  dialogTitle.value = '【' + report.reportName + '】' + typeName + '分享'
+  resetForm()
+  formData.value.reportCode = report.reportCode
+}
+
+/** 提交表单：创建分享链接 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    // 没开启分享码时不提交自定义分享码
+    const { password, ...form } = formData.value
+    const data = {
+      ...form,
+      password: form.passwordEnabled && password ? password : undefined
+    } as AjShareCreateReqVO
+    const share = await createShare(data)
+    result.value = { url: resolveShareUrl(router, share.url), password: share.password || '' }
+    created.value = true
+    message.success(t('common.createSuccess'))
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  created.value = false
+  formData.value = {
+    reportCode: '',
+    validDays: getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS)[0]?.value, // 默认字典第一项
+    passwordEnabled: false,
+    password: ''
+  }
+  result.value = { url: '', password: '' }
+}
+
+/** 复制到剪贴板 */
+async function copy(text: string) {
+  if (await copyText(text)) {
+    message.success(t('common.copySuccess'))
+  } else {
+    message.error(t('common.copyError'))
+  }
+}
+
+defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="520" :fullscreen="false">
     <el-form
@@ -61,104 +164,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import type { FormRules } from 'element-plus'
-import type { AjShareCreateReqVO } from '@/api/report/ajreport/share'
-import { createShare } from '@/api/report/ajreport/share'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { useClipboard } from '@/hooks/web/useClipboard'
-import { AJ_REPORT_TYPE, resolveShareUrl } from '../../utils/constants'
-import { Qrcode } from '@/components/Qrcode'
-
-/** 创建分享弹窗：供数据报表、大屏、打印模板三个列表共用 */
-defineOptions({ name: 'ReportAjShareForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-const { copy: copyText } = useClipboard()
-const router = useRouter() // 路由：按部署路径补全分享链接
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const created = ref(false) // 是否已创建：创建后展示链接和分享码
-const formData = ref<{
-  reportCode: string
-  validDays?: number
-  passwordEnabled: boolean
-  password: string
-}>({
-  reportCode: '',
-  validDays: undefined,
-  passwordEnabled: false,
-  password: ''
-})
-const formRules = reactive<FormRules>({
-  validDays: [{ required: true, message: '有效期不能为空', trigger: 'change' }],
-  // 自定义分享码，同后端 AjShareCreateReqVO.password
-  password: [{ pattern: /^[0-9a-zA-Z]{4,10}$/, message: '4 ~ 10 位字母或数字', trigger: 'blur' }]
-})
-const formRef = ref()
-const result = ref({ url: '', password: '' }) // 创建结果；分享码只在这里出现一次
-const shareText = computed(() =>
-  result.value.password
-    ? `AJ-Report分享链接：${result.value.url}  分享码：${result.value.password}`
-    : `AJ-Report分享链接：${result.value.url}`
-) // 「复制链接和分享码」的内容
-
-/** 打开弹窗 */
-const open = (report: { reportCode: string; reportName: string; reportType: string }) => {
-  dialogVisible.value = true
-  // 打印模板显示为「打印模板」，其余类型沿用「报表」
-  const typeName = report.reportType === AJ_REPORT_TYPE.PRINT ? '打印模板' : '报表'
-  dialogTitle.value = '【' + report.reportName + '】' + typeName + '分享'
-  resetForm()
-  formData.value.reportCode = report.reportCode
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单：创建分享链接 */
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    // 没开启分享码时不提交自定义分享码
-    const { password, ...form } = formData.value
-    const data = {
-      ...form,
-      password: form.passwordEnabled && password ? password : undefined
-    } as AjShareCreateReqVO
-    const share = await createShare(data)
-    result.value = { url: resolveShareUrl(router, share.url), password: share.password || '' }
-    created.value = true
-    message.success(t('common.createSuccess'))
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  created.value = false
-  formData.value = {
-    reportCode: '',
-    validDays: getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS)[0]?.value, // 默认字典第一项
-    passwordEnabled: false,
-    password: ''
-  }
-  result.value = { url: '', password: '' }
-}
-
-/** 复制到剪贴板 */
-const copy = async (text: string) => {
-  if (await copyText(text)) {
-    message.success(t('common.copySuccess'))
-  } else {
-    message.error(t('common.copyError'))
-  }
-}
-</script>

@@ -1,24 +1,4 @@
-<template>
-  <!-- 看表宿主页：按报表编码取类型，再渲染对应类型的查看器（内嵌模式）。容器高度按布局的 CSS 变量计算 -->
-  <div
-    class="overflow-hidden bg-white"
-    :style="{ height: hostHeight }"
-    v-loading="loading"
-  >
-    <el-empty
-      v-if="!loading && errorMessage"
-      class="h-full"
-      :description="errorMessage || '报表不存在或没有查看权限'"
-    />
-    <component
-      :is="viewerComponent"
-      v-else-if="viewerComponent && report"
-      :key="viewerKey"
-      :report-code="report.code"
-      embedded
-    />
-  </div>
-</template>
+<!-- 报表查看页 -->
 <script lang="ts" setup>
 import type { Component } from 'vue'
 import { useAppStore } from '@/store/modules/app'
@@ -70,7 +50,7 @@ const hostHeight = computed(
  *
  * @param isStale 编码已经变了、或页面已离开时返回 true：晚到的结果丢弃，不盖掉新编码的内容
  */
-const load = async (code: string, isStale: () => boolean) => {
+async function load(code: string, isStale: () => boolean) {
   report.value = undefined
   errorMessage.value = ''
   if (!code) {
@@ -107,3 +87,25 @@ watch(
   { immediate: true }
 )
 </script>
+
+<template>
+  <!-- 看表宿主页：按报表编码取类型，再渲染对应类型的查看器（内嵌模式）。容器高度按布局的 CSS 变量计算 -->
+  <div
+    class="overflow-hidden bg-white"
+    :style="{ height: hostHeight }"
+    v-loading="loading"
+  >
+    <el-empty
+      v-if="!loading && errorMessage"
+      class="h-full"
+      :description="errorMessage || '报表不存在或没有查看权限'"
+    />
+    <component
+      :is="viewerComponent"
+      v-else-if="viewerComponent && report"
+      :key="viewerKey"
+      :report-code="report.code"
+      embedded
+    />
+  </div>
+</template>

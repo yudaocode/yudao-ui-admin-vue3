@@ -45,7 +45,7 @@ export interface AjShareDelayReqVO {
   validDays: number // 延期天数：1、7、30
 }
 
-/** 创建分享 */
+/** 新增分享 */
 export const createShare = async (data: AjShareCreateReqVO) => {
   return await request.post<AjShareCreateRespVO>({ url: '/report/aj/share/create', data })
 }
@@ -55,14 +55,14 @@ export const getSharePage = async (params: AjSharePageReqVO) => {
   return await request.get<PageResult<AjShareRespVO[]>>({ url: '/report/aj/share/page', params })
 }
 
-/** 分享延期 */
+/** 延期分享 */
 export const delayShare = async (data: AjShareDelayReqVO) => {
   return await request.put<boolean>({ url: '/report/aj/share/delay', data })
 }
 
 /** 删除分享 */
 export const deleteShare = async (id: number) => {
-  return await request.delete<boolean>({ url: '/report/aj/share/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/report/aj/share/delete', params: { id } })
 }
 
 /** 批量删除分享 */

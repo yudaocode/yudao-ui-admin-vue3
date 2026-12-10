@@ -2,19 +2,6 @@
   箱线图：每行是「分类 + 样本值」或「分类 + 最小、Q1、中位、Q3、最大」，整形规则见 core/charts/statChartData.ts 的 buildBoxplotData
   （五值严格按用途读取、不完整或无序的行跳过；样本按四分位计算，1.5 倍四分位距外为离群点）
 -->
-<template>
-  <div :style="styleObj">
-    <Echart
-      ref="myVChart"
-      class="overflow-hidden"
-      :options="options"
-      height="100%"
-      theme="default"
-      not-merge="auto"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { BoxplotChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
@@ -117,3 +104,16 @@ watch(
 setOptionsData()
 registerLinkageTarget() // 联动-目标组件逻辑
 </script>
+
+<template>
+  <div :style="styleObj">
+    <Echart
+      ref="myVChart"
+      class="overflow-hidden"
+      :options="options"
+      height="100%"
+      theme="default"
+      not-merge="auto"
+    />
+  </div>
+</template>
