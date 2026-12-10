@@ -43,7 +43,7 @@ export interface PmsProjectWorkLogReportItemRespVO {
   workItemId: number // 工作项编号
   serialNumber: number // 项目内工作项序号
   name: string // 工作项标题
-  type: number // 工作项类型
+  type: number // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
   totalHours: number // 工作项总工时
   dailyHours: Record<string, number> // 每日工时，键为日期，值为小时数
 }
@@ -63,7 +63,7 @@ export interface PmsProjectWorkLogReportRespVO {
   groups: PmsProjectWorkLogReportGroupRespVO[] // 迭代分组
 }
 
-/** 查询工作项工时记录详情 */
+/** 查询工作项工时记录 */
 export const getWorkItemWorkLog = async (id: number) => {
   return await request.get<PmsWorkItemWorkLogRespVO>({
     url: '/pms/pm/work-item-work-log/get',
@@ -71,7 +71,7 @@ export const getWorkItemWorkLog = async (id: number) => {
   })
 }
 
-/** 查询工时汇总 */
+/** 查询工作项工时汇总 */
 export const getWorkItemWorkLogSummary = async (workItemId: number) => {
   return await request.get<PmsWorkItemWorkLogSummaryRespVO>({
     url: '/pms/pm/work-item-work-log/summary',
@@ -79,12 +79,12 @@ export const getWorkItemWorkLogSummary = async (workItemId: number) => {
   })
 }
 
-/** 新增工作项工时 */
+/** 新增工作项工时记录 */
 export const createWorkItemWorkLog = async (data: PmsWorkItemWorkLogSaveReqVO) => {
   return await request.post<number>({ url: '/pms/pm/work-item-work-log/create', data })
 }
 
-/** 修改工作项工时 */
+/** 更新工作项工时记录 */
 export const updateWorkItemWorkLog = async (data: PmsWorkItemWorkLogSaveReqVO) => {
   return await request.put<boolean>({ url: '/pms/pm/work-item-work-log/update', data })
 }

@@ -1,100 +1,20 @@
-<template>
-  <doc-alert title="【PMS】文档与协作" url="https://doc.iocoder.cn/pms/kb/document/" />
-
-  <!-- 知识库工作区 -->
-  <div
-    v-loading="loading"
-    class="knowledge-library-workspace grid min-h-[calc(100vh-120px)] grid-cols-[240px_minmax(0,1fr)] gap-16px max-[900px]:grid-cols-1"
-  >
-    <!-- 左侧导航与目录 -->
-    <ContentWrap :body-style="{ padding: '0' }" class="!mb-0">
-      <KnowledgeLibrarySidebar
-        :active-view="activeView"
-        :can-create-document="canCreateDocument"
-        :can-create-folder="canCreateFolder"
-        :current-node-key="currentNodeKey"
-        :tree-data="treeData"
-        :write-status="Boolean(tree?.writeStatus)"
-        @create="handleCreateCommand"
-        @home="handleHome"
-        @node-click="handleNodeClick"
-        @node-action="handleNodeAction"
-        @recycle="handleRecycle"
-      />
-    </ContentWrap>
-
-    <!-- 右侧业务内容 -->
-    <ContentWrap :body-style="{ padding: '24px 32px' }" class="knowledge-library-main !mb-0">
-      <KnowledgeRecyclePanel
-        v-if="activeView === 'recycle'"
-        :library-id="libraryId"
-        @success="handleRecycleChanged"
-      />
-      <KnowledgeDocumentDetail
-        v-else-if="activeView === 'document' && selectedDocument"
-        :document="selectedDocument"
-        :labels="selectedDocumentLabels"
-        @collect="handleDocumentCollect"
-        @delete="handleContentDeleted"
-        @like="handleDocumentLike"
-        @move="moveDialogRef?.open('document', selectedDocument)"
-        @permission="permissionFormRef?.open(selectedDocument.permissionId)"
-        @share="shareDialogRef?.open(selectedDocument.id)"
-        @update="openDocumentUpdateForm"
-      />
-      <KnowledgeFolderDetail
-        v-else-if="activeView === 'folder' && selectedFolder"
-        :children="selectedFolderChildren"
-        :folder="selectedFolder"
-        @collect="handleFolderCollect"
-        @delete="handleContentDeleted"
-        @move="moveDialogRef?.open('folder', selectedFolder)"
-        @node-click="handleNodeClick"
-        @permission="permissionFormRef?.open(selectedFolder.permissionId)"
-        @update="openFolderForm('update')"
-      />
-      <KnowledgeLibraryHome
-        v-else
-        :key="libraryId"
-        :library="library"
-        :tree-data="treeData"
-        :favorite-items="favoriteItems"
-        :favorite-loading="favoriteLoading"
-        :write-status="Boolean(tree?.writeStatus)"
-        @collect="handleLibraryCollect"
-        @exit="handleExitLibrary"
-        @member="memberFormRef?.open(libraryId)"
-        @node-click="handleNodeClick"
-        @search="handleLibrarySearch"
-        @tab-change="handleLibraryTabChange"
-      />
-    </ContentWrap>
-  </div>
-
-  <!-- 内容管理弹窗 -->
-  <KnowledgeFolderForm ref="folderFormRef" @success="handleContentChanged" />
-  <KnowledgeDocumentCreateForm ref="documentCreateFormRef" @success="handleContentChanged" />
-  <KnowledgeFileUploadForm ref="fileUploadFormRef" @success="handleContentChanged" />
-  <KnowledgeDocumentUpdateForm ref="documentUpdateFormRef" @success="handleContentChanged" />
-  <KnowledgeMemberForm ref="memberFormRef" @success="getPageData" />
-  <KnowledgeDocumentShareDialog ref="shareDialogRef" />
-  <KnowledgeContentPermissionForm ref="permissionFormRef" @success="handleContentChanged" />
-  <KnowledgeContentMoveDialog ref="moveDialogRef" @success="handleMoveChanged" />
-</template>
-
+<!-- 知识库详情页 -->
 <script lang="ts" setup>
-import { isPositiveId, parseId } from '@/utils/id'
-
 import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
-import { deleteKnowledgeDocument, getKnowledgeDocument } from '@/api/pms/kb/content/document'
 import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
-import { getKnowledgeDocumentLabelList } from '@/api/pms/kb/content/document/label'
 import type {
   PmsKnowledgeFolderRespVO,
   PmsKnowledgeTreeDocumentNodeRespVO,
   PmsKnowledgeTreeFolderNodeRespVO,
   PmsKnowledgeTreeRespVO
 } from '@/api/pms/kb/content/folder'
+import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
+import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
+
+import type { KnowledgeContentView, KnowledgeTreeNode } from './types'
+
+import { deleteKnowledgeDocument, getKnowledgeDocument } from '@/api/pms/kb/content/document'
+import { getKnowledgeDocumentLabelList } from '@/api/pms/kb/content/document/label'
 import {
   deleteKnowledgeFolder,
   getKnowledgeFolder,
@@ -109,51 +29,51 @@ import {
   createKnowledgeDocumentLike,
   deleteKnowledgeDocumentLike
 } from '@/api/pms/kb/interaction/like'
-import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
-import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
 import { getKnowledgeLibrary } from '@/api/pms/kb/library'
 import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
-import KnowledgeContentMoveDialog from './modules/move-dialog.vue'
-import KnowledgeContentPermissionForm from './modules/permission-form.vue'
-import KnowledgeDocumentCreateForm from './modules/create-form.vue'
-import KnowledgeFileUploadForm from './modules/upload-form.vue'
-import KnowledgeDocumentShareDialog from './modules/share-dialog.vue'
-import KnowledgeDocumentUpdateForm from './modules/update-form.vue'
-import KnowledgeFolderForm from './modules/folder-form.vue'
-import { KnowledgeMemberForm } from '../library/components'
-import KnowledgeDocumentDetail from './modules/document-detail.vue'
-import KnowledgeFolderDetail from './modules/folder-detail.vue'
-import KnowledgeLibraryHome from './modules/library-home.vue'
-import KnowledgeLibrarySidebar from './modules/library-sidebar.vue'
-import KnowledgeRecyclePanel from './modules/recycle-panel.vue'
-import type { KnowledgeContentView, KnowledgeTreeNode } from './types'
+import { isPositiveId, parseId } from '@/utils/id'
 import { PmsKnowledgeObjectType, PmsKnowledgeRootId } from '@/views/pms/kb/utils/constants'
 import { canEditKnowledgeContent } from '@/views/pms/kb/utils/permission'
 
+import { KnowledgeMemberForm } from '../library/components'
+import KnowledgeDocumentCreateForm from './modules/create-form.vue'
+import KnowledgeDocumentDetail from './modules/document-detail.vue'
+import KnowledgeFolderDetail from './modules/folder-detail.vue'
+import KnowledgeFolderForm from './modules/folder-form.vue'
+import KnowledgeLibraryHome from './modules/library-home.vue'
+import KnowledgeLibrarySidebar from './modules/library-sidebar.vue'
+import KnowledgeContentMoveDialog from './modules/move-dialog.vue'
+import KnowledgeContentPermissionForm from './modules/permission-form.vue'
+import KnowledgeRecyclePanel from './modules/recycle-panel.vue'
+import KnowledgeDocumentShareDialog from './modules/share-dialog.vue'
+import KnowledgeDocumentUpdateForm from './modules/update-form.vue'
+import KnowledgeFileUploadForm from './modules/upload-form.vue'
+
 defineOptions({ name: 'PmsKnowledgeLibraryDetail' })
 
-const route = useRoute() // 当前路由
-const router = useRouter() // 路由
-const message = useMessage() // 消息弹窗
-const libraryId = computed(() => parseId(route.params.libraryId) as number) // 知识库编号
-const loading = ref(false) // 页面加载中
+const route = useRoute()
+const router = useRouter()
+const message = useMessage()
+
+const libraryId = computed(() => parseId(route.params.libraryId) as number)
+const loading = ref(false)
 const activeView = ref<KnowledgeContentView>('home') // 当前右侧内容
-const library = ref<PmsKnowledgeLibraryRespVO>() // 知识库详情
-const tree = ref<PmsKnowledgeTreeRespVO>() // 目录树
-const selectedFolder = ref<PmsKnowledgeFolderRespVO>() // 当前文件夹
-const selectedDocument = ref<PmsKnowledgeDocumentRespVO>() // 当前文档
-const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([]) // 文档标签列表
-const favoriteItems = ref<PmsKnowledgeInteractionItemRespVO[]>([]) // 当前知识库关注内容
-const favoriteLoading = ref(false) // 关注内容加载中
-const favoriteTabActive = ref(false) // 是否正在查看关注页签
-const folderFormRef = ref<InstanceType<typeof KnowledgeFolderForm>>() // 文件夹表单 Ref
-const documentCreateFormRef = ref<InstanceType<typeof KnowledgeDocumentCreateForm>>() // 文档新增表单 Ref
-const fileUploadFormRef = ref<InstanceType<typeof KnowledgeFileUploadForm>>() // 文件上传表单 Ref
-const documentUpdateFormRef = ref<InstanceType<typeof KnowledgeDocumentUpdateForm>>() // 文档编辑表单 Ref
-const memberFormRef = ref<InstanceType<typeof KnowledgeMemberForm>>() // 成员表单 Ref
-const shareDialogRef = ref<InstanceType<typeof KnowledgeDocumentShareDialog>>() // 文档分享 Ref
-const permissionFormRef = ref<InstanceType<typeof KnowledgeContentPermissionForm>>() // 内容协作权限 Ref
-const moveDialogRef = ref<InstanceType<typeof KnowledgeContentMoveDialog>>() // 内容移动弹窗 Ref
+const library = ref<PmsKnowledgeLibraryRespVO>()
+const tree = ref<PmsKnowledgeTreeRespVO>()
+const selectedFolder = ref<PmsKnowledgeFolderRespVO>()
+const selectedDocument = ref<PmsKnowledgeDocumentRespVO>()
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([])
+const favoriteItems = ref<PmsKnowledgeInteractionItemRespVO[]>([]) // 当前知识库的关注内容
+const favoriteLoading = ref(false)
+const favoriteTabActive = ref(false)
+const folderFormRef = ref<InstanceType<typeof KnowledgeFolderForm>>()
+const documentCreateFormRef = ref<InstanceType<typeof KnowledgeDocumentCreateForm>>()
+const fileUploadFormRef = ref<InstanceType<typeof KnowledgeFileUploadForm>>()
+const documentUpdateFormRef = ref<InstanceType<typeof KnowledgeDocumentUpdateForm>>()
+const memberFormRef = ref<InstanceType<typeof KnowledgeMemberForm>>()
+const shareDialogRef = ref<InstanceType<typeof KnowledgeDocumentShareDialog>>()
+const permissionFormRef = ref<InstanceType<typeof KnowledgeContentPermissionForm>>()
+const moveDialogRef = ref<InstanceType<typeof KnowledgeContentMoveDialog>>()
 
 const treeData = computed<KnowledgeTreeNode[]>(() => {
   if (!tree.value) return []
@@ -161,16 +81,16 @@ const treeData = computed<KnowledgeTreeNode[]>(() => {
     ...tree.value.folders.map(buildFolderNode),
     ...tree.value.documents.map(buildDocumentNode)
   ]
-}) // 目录树节点
+})
 const currentNodeKey = computed(() => {
   if (activeView.value === 'folder') return `folder-${selectedFolder.value?.id}`
   if (activeView.value === 'document') return `document-${selectedDocument.value?.id}`
   return undefined
-}) // 当前目录节点标识
+})
 const selectedDocumentLabels = computed(() => {
   const labelIds = new Set(selectedDocument.value?.labelIds ?? [])
   return labelList.value.filter((label) => labelIds.has(label.id))
-}) // 当前文档标签
+})
 const selectedFolderChildren = computed(() => {
   if (!selectedFolder.value) return []
   return findTreeNode(treeData.value, `folder-${selectedFolder.value.id}`)?.children ?? []
@@ -179,15 +99,15 @@ const canCreateFolder = computed(
   () =>
     Boolean(tree.value?.writeStatus) ||
     canEditKnowledgeContent(selectedFolder.value?.currentUserLevel)
-) // 是否可新建文件夹
+)
 const canCreateDocument = computed(
   () =>
     Boolean(tree.value?.writeStatus) ||
     canEditKnowledgeContent(selectedFolder.value?.currentUserLevel) ||
     canEditKnowledgeContent(selectedDocument.value?.currentUserLevel)
-) // 是否可新建文档
+)
 
-/** 查询知识库页面数据 */
+/** 加载知识库页面数据 */
 async function getPageData() {
   loading.value = true
   try {
@@ -235,12 +155,12 @@ async function getRouteContent() {
   selectedDocument.value = undefined
 }
 
-/** 查询目录树 */
+/** 加载目录树 */
 async function getTree() {
   tree.value = await getKnowledgeTree(libraryId.value)
 }
 
-/** 查询当前知识库的关注内容 */
+/** 加载当前知识库的关注内容 */
 async function getFavoriteItems() {
   favoriteLoading.value = true
   try {
@@ -473,7 +393,6 @@ async function handleDocumentLike() {
 /** 退出知识库 */
 async function handleExitLibrary() {
   try {
-    // 退出的二次确认
     await message.confirm(`确认退出知识库“${library.value?.name}”吗？退出后将无法访问私有内容。`)
     // 发起退出
     await exitKnowledgeLibrary(libraryId.value)
@@ -512,18 +431,102 @@ function findTreeNode(nodes: KnowledgeTreeNode[], key: string): KnowledgeTreeNod
   }
 }
 
-/** 初始化 */
-onMounted(() => {
-  getPageData()
-})
-
 watch(libraryId, () => {
   getPageData()
 })
 watch([() => route.params.folderId, () => route.params.documentId], () => {
   getRouteContent()
 })
+
+/** 初始化 */
+onMounted(() => {
+  getPageData()
+})
 </script>
+
+<template>
+  <DocAlert title="【PMS】文档与协作" url="https://doc.iocoder.cn/pms/kb/document/" />
+
+  <!-- 知识库工作区 -->
+  <div
+    v-loading="loading"
+    class="knowledge-library-workspace grid min-h-[calc(100vh-120px)] grid-cols-[240px_minmax(0,1fr)] gap-16px max-[900px]:grid-cols-1"
+  >
+    <!-- 左侧导航与目录 -->
+    <ContentWrap :body-style="{ padding: '0' }" class="!mb-0">
+      <KnowledgeLibrarySidebar
+        :active-view="activeView"
+        :can-create-document="canCreateDocument"
+        :can-create-folder="canCreateFolder"
+        :current-node-key="currentNodeKey"
+        :tree-data="treeData"
+        :write-status="Boolean(tree?.writeStatus)"
+        @create="handleCreateCommand"
+        @home="handleHome"
+        @node-click="handleNodeClick"
+        @node-action="handleNodeAction"
+        @recycle="handleRecycle"
+      />
+    </ContentWrap>
+
+    <!-- 右侧业务内容 -->
+    <ContentWrap :body-style="{ padding: '24px 32px' }" class="knowledge-library-main !mb-0">
+      <KnowledgeRecyclePanel
+        v-if="activeView === 'recycle'"
+        :library-id="libraryId"
+        @success="handleRecycleChanged"
+      />
+      <KnowledgeDocumentDetail
+        v-else-if="activeView === 'document' && selectedDocument"
+        :document="selectedDocument"
+        :labels="selectedDocumentLabels"
+        @collect="handleDocumentCollect"
+        @delete="handleContentDeleted"
+        @like="handleDocumentLike"
+        @move="moveDialogRef?.open('document', selectedDocument)"
+        @permission="permissionFormRef?.open(selectedDocument.permissionId)"
+        @share="shareDialogRef?.open(selectedDocument.id)"
+        @update="openDocumentUpdateForm"
+      />
+      <KnowledgeFolderDetail
+        v-else-if="activeView === 'folder' && selectedFolder"
+        :children="selectedFolderChildren"
+        :folder="selectedFolder"
+        @collect="handleFolderCollect"
+        @delete="handleContentDeleted"
+        @move="moveDialogRef?.open('folder', selectedFolder)"
+        @node-click="handleNodeClick"
+        @permission="permissionFormRef?.open(selectedFolder.permissionId)"
+        @update="openFolderForm('update')"
+      />
+      <KnowledgeLibraryHome
+        v-else
+        :key="libraryId"
+        :library="library"
+        :tree-data="treeData"
+        :favorite-items="favoriteItems"
+        :favorite-loading="favoriteLoading"
+        :write-status="Boolean(tree?.writeStatus)"
+        @collect="handleLibraryCollect"
+        @exit="handleExitLibrary"
+        @member="memberFormRef?.open(libraryId)"
+        @node-click="handleNodeClick"
+        @search="handleLibrarySearch"
+        @tab-change="handleLibraryTabChange"
+      />
+    </ContentWrap>
+  </div>
+
+  <!-- 内容管理弹窗 -->
+  <KnowledgeFolderForm ref="folderFormRef" @success="handleContentChanged" />
+  <KnowledgeDocumentCreateForm ref="documentCreateFormRef" @success="handleContentChanged" />
+  <KnowledgeFileUploadForm ref="fileUploadFormRef" @success="handleContentChanged" />
+  <KnowledgeDocumentUpdateForm ref="documentUpdateFormRef" @success="handleContentChanged" />
+  <KnowledgeMemberForm ref="memberFormRef" @success="getPageData" />
+  <KnowledgeDocumentShareDialog ref="shareDialogRef" />
+  <KnowledgeContentPermissionForm ref="permissionFormRef" @success="handleContentChanged" />
+  <KnowledgeContentMoveDialog ref="moveDialogRef" @success="handleMoveChanged" />
+</template>
 
 <style lang="scss" scoped>
 .knowledge-library-workspace :deep(.el-card) {

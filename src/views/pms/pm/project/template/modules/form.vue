@@ -1,290 +1,24 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1100px" @closed="handleClosed">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="96px"
-    >
-      <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-        <!-- 模板基本信息 -->
-        <el-tab-pane label="基本信息" name="basic">
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <el-form-item label="模板名称" prop="name">
-                <el-input
-                  v-model="formData.name"
-                  maxlength="100"
-                  placeholder="请输入模板名称"
-                  show-word-limit
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="项目类型" prop="projectType">
-                <el-select
-                  v-model="formData.projectType"
-                  class="!w-100%"
-                  placeholder="请选择项目类型"
-                  @change="handleProjectTypeChange"
-                >
-                  <el-option label="通用项目" :value="PmsProjectType.GENERAL" />
-                  <el-option label="敏捷开发项目" :value="PmsProjectType.AGILE" />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <el-form-item label="模板状态" prop="status">
-                <el-radio-group v-model="formData.status">
-                  <el-radio
-                    v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-                    :key="dict.value"
-                    :value="dict.value"
-                  >
-                    {{ dict.label }}
-                  </el-radio>
-                </el-radio-group>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="显示顺序" prop="sort">
-                <el-input-number v-model="formData.sort" :min="0" class="!w-100%" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-form-item label="模板描述" prop="description">
-            <el-input
-              v-model="formData.description"
-              :rows="4"
-              maxlength="500"
-              placeholder="请输入模板适用场景"
-              show-word-limit
-              type="textarea"
-            />
-          </el-form-item>
-        </el-tab-pane>
-
-        <!-- 启用的事项类型 -->
-        <el-tab-pane :label="`事项类型（${formData.itemTypes.length}）`" name="itemType">
-          <div class="mb-20px">
-            <el-alert
-              :closable="false"
-              description="项目创建时会根据这里的事项类型初始化可用能力；取消事项类型会同步移除其状态和看板"
-              title="事项类型是模板的全局关系；项目创建后不提供项目级维护"
-              type="info"
-            />
-          </div>
-          <el-form-item class="!mb-0px" label="事项类型" prop="itemTypes">
-            <el-checkbox-group v-model="formData.itemTypes" @change="handleItemTypesChange">
-              <el-checkbox
-                v-for="item in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE)"
-                :key="item.value"
-                :value="item.value"
-              >
-                {{ item.label }}
-              </el-checkbox>
-            </el-checkbox-group>
-          </el-form-item>
-        </el-tab-pane>
-
-        <!-- 工作项状态 -->
-        <el-tab-pane :label="`状态（${formData.statuses.length}）`" name="status">
-          <div class="mb-16px flex items-center gap-16px">
-            <el-alert
-              :closable="false"
-              class="flex-1"
-              title="拖拽调整状态顺序；每种事项类型必须且只能配置一个初始状态"
-              type="info"
-            />
-            <el-button type="primary" @click="addStatus">
-              <Icon icon="ep:plus" />新增状态
-            </el-button>
-          </div>
-          <div class="space-y-16px">
-            <div v-for="group in statusGroups" :key="group.value">
-              <div class="mb-8px flex items-center gap-8px text-14px font-500">
-                <span>{{ group.label }}</span>
-                <span class="text-[var(--el-text-color-secondary)]"
-                  >（{{ group.statuses.length }}）</span
-                >
-              </div>
-              <el-table
-                :ref="(table) => setStatusTableRef(group.value, table)"
-                :data="group.statuses"
-                max-height="430px"
-                row-key="code"
-              >
-                <el-table-column align="center" width="44">
-                  <template #default>
-                    <el-tooltip content="拖动排序" placement="top">
-                      <Icon
-                        class="status-drag-handle cursor-move text-[var(--el-text-color-secondary)]"
-                        icon="ep:rank"
-                      />
-                    </el-tooltip>
-                  </template>
-                </el-table-column>
-                <el-table-column label="编码" min-width="150">
-                  <template #default="scope">
-                    <el-input v-model="scope.row.code" placeholder="如 task_todo" />
-                  </template>
-                </el-table-column>
-                <el-table-column label="名称" min-width="130">
-                  <template #default="scope">
-                    <el-input v-model="scope.row.name" placeholder="请输入状态名称" />
-                  </template>
-                </el-table-column>
-                <el-table-column label="事项类型" min-width="130">
-                  <template #default="scope">
-                    <el-select v-model="scope.row.workItemType" @change="handleStatusTypeChange">
-                      <el-option
-                        v-for="item in enabledWorkItemTypeOptions"
-                        :key="item.value"
-                        :label="item.label"
-                        :value="item.value"
-                      />
-                    </el-select>
-                  </template>
-                </el-table-column>
-                <el-table-column label="语义状态" min-width="130">
-                  <template #default="scope">
-                    <el-select v-model="scope.row.statusType">
-                      <el-option
-                        v-for="item in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE)"
-                        :key="item.value"
-                        :label="item.label"
-                        :value="item.value"
-                      />
-                    </el-select>
-                  </template>
-                </el-table-column>
-                <el-table-column align="center" label="初始" width="80">
-                  <template #default="scope">
-                    <el-radio
-                      :model-value="scope.row.defaultStatus"
-                      :value="true"
-                      class="!mr-0px"
-                      @change="handleDefaultStatusChange(scope.row)"
-                    >
-                      初始
-                    </el-radio>
-                  </template>
-                </el-table-column>
-                <el-table-column align="center" fixed="right" label="操作" width="70">
-                  <template #default="scope">
-                    <el-button
-                      link
-                      type="danger"
-                      @click="removeStatusByItem(group.statuses[scope.$index])"
-                    >
-                      删除
-                    </el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </div>
-          </div>
-        </el-tab-pane>
-
-        <!-- 看板列 -->
-        <el-tab-pane :label="`看板（${formData.boards.length}）`" name="board">
-          <div class="mb-16px flex items-center gap-16px">
-            <el-alert
-              :closable="false"
-              class="flex-1"
-              title="拖拽调整看板列顺序；同一状态只能归属一个看板列"
-              type="info"
-            />
-            <el-button type="primary" @click="addBoard"
-              ><Icon icon="ep:plus" />新增看板列</el-button
-            >
-          </div>
-          <el-table ref="boardTableRef" :data="formData.boards" max-height="430px">
-            <el-table-column align="center" width="44">
-              <template #default>
-                <el-tooltip content="拖动排序" placement="top">
-                  <Icon
-                    class="board-drag-handle cursor-move text-[var(--el-text-color-secondary)]"
-                    icon="ep:rank"
-                  />
-                </el-tooltip>
-              </template>
-            </el-table-column>
-            <el-table-column label="编码" min-width="140">
-              <template #default="scope">
-                <el-input v-model="scope.row.code" placeholder="如 todo" />
-              </template>
-            </el-table-column>
-            <el-table-column label="名称" min-width="130">
-              <template #default="scope">
-                <el-input v-model="scope.row.name" placeholder="请输入看板列名称" />
-              </template>
-            </el-table-column>
-            <el-table-column label="事项类型" min-width="130">
-              <template #default="scope">
-                <el-select v-model="scope.row.workItemType" @change="scope.row.statusCodes = []">
-                  <el-option
-                    v-for="item in enabledWorkItemTypeOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                  />
-                </el-select>
-              </template>
-            </el-table-column>
-            <el-table-column label="关联状态" min-width="260">
-              <template #default="scope">
-                <el-select
-                  v-model="scope.row.statusCodes"
-                  class="!w-100%"
-                  multiple
-                  placeholder="请选择关联状态"
-                >
-                  <el-option
-                    v-for="status in getStatusOptions(scope.row.workItemType, scope.row.code)"
-                    :key="status.code"
-                    :label="status.name || status.code"
-                    :value="status.code"
-                  />
-                </el-select>
-              </template>
-            </el-table-column>
-            <el-table-column align="center" fixed="right" label="操作" width="70">
-              <template #default="scope">
-                <el-button link type="danger" @click="removeBoard(scope.$index)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-      </el-tabs>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
+<!-- 项目模板新增和编辑表单 -->
 <script lang="ts" setup>
-import { cloneDeep } from 'lodash-es'
-import type { FormInstance, FormRules } from 'element-plus'
+import type { FormInstance, FormRules, TableInstance } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
-import Sortable from 'sortablejs'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
+
 import type {
   PmsProjectTemplateSaveBoardTemplateReqVO,
   PmsProjectTemplateSaveReqVO,
   PmsProjectTemplateSaveStatusTemplateReqVO
 } from '@/api/pms/pm/project/template'
+
+import { cloneDeep } from 'lodash-es'
+import Sortable from 'sortablejs'
+
 import {
   createProjectTemplate,
   getProjectTemplate,
   updateProjectTemplate
 } from '@/api/pms/pm/project/template'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import {
   PmsProjectType,
   PmsWorkItemStatusType,
@@ -293,36 +27,37 @@ import {
 import { getWorkItemTypeCode } from '@/views/pms/pm/utils/format'
 
 defineOptions({ name: 'PmsProjectTemplateForm' })
+const emit = defineEmits<{ success: [] }>()
 
 type ProjectTemplateTab = 'basic' | 'itemType' | 'status' | 'board'
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单加载中
-const formType = ref('') // 表单类型
-const activeTab = ref<ProjectTemplateTab>('basic') // 当前页签
-const previousProjectType = ref<number>(PmsProjectType.GENERAL) // 切换前的项目类型
-const formData = ref<PmsProjectTemplateSaveReqVO>(getDefaultFormData()) // 表单数据
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}项目模板`)
+const formLoading = ref(false)
+const activeTab = ref<ProjectTemplateTab>('basic')
+const previousProjectType = ref<number>(PmsProjectType.GENERAL)
+const formData = ref<PmsProjectTemplateSaveReqVO>(getDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '请输入模板名称', trigger: 'blur' }],
   projectType: [{ required: true, message: '请选择项目类型', trigger: 'change' }],
   status: [{ required: true, message: '请选择模板状态', trigger: 'change' }],
   sort: [{ required: true, message: '请输入显示顺序', trigger: 'blur' }],
   itemTypes: [{ required: true, message: '请选择事项类型', trigger: 'change' }]
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单 Ref
-const statusTableRefs = ref<Record<number, HTMLElement | null>>({}) // 状态分组表格 Ref
-const boardTableRef = ref() // 看板表格 Ref
-const statusSortables = new Map<number, Sortable>() // 状态分组拖拽实例
+})
+const formRef = ref<FormInstance>()
+const statusTableRefs = ref<Record<number, HTMLElement | null>>({})
+const boardTableRef = ref<TableInstance>()
+const statusSortables = new Map<number, Sortable>()
 let boardSortable: Sortable | undefined // 看板拖拽实例
-const emit = defineEmits<{ success: [] }>() // 操作成功事件
 const enabledWorkItemTypeOptions = computed(() =>
   getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE).filter((item) =>
     formData.value.itemTypes.includes(item.value)
   )
-) // 已启用的事项类型选项
+)
 const statusGroups = computed(() =>
   enabledWorkItemTypeOptions.value
     .map((item) => ({
@@ -332,25 +67,21 @@ const statusGroups = computed(() =>
     .filter((group) => group.statuses.length > 0)
 ) // 按事项类型分组的状态列表
 
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
+/** 打开表单 */
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  formType.value = id ? 'update' : 'create'
   activeTab.value = 'basic'
   resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getProjectTemplate(id)
-      previousProjectType.value = formData.value.projectType
-    } finally {
-      formLoading.value = false
-    }
+  if (!id) return
+  formLoading.value = true
+  try {
+    formData.value = await getProjectTemplate(id)
+    previousProjectType.value = formData.value.projectType
+  } finally {
+    formLoading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 切换项目类型时恢复对应的默认配置 */
 async function handleProjectTypeChange(projectType: number) {
@@ -478,8 +209,8 @@ function updateBoardSort() {
   formData.value.boards.forEach((board, index) => (board.sort = (index + 1) * 10))
 }
 
-/** 新增状态 */
-function addStatus() {
+/** 添加状态 */
+function handleAddStatus() {
   const workItemType = formData.value.itemTypes[0] || PmsWorkItemType.TASK
   formData.value.statuses.push({
     code: '',
@@ -492,8 +223,8 @@ function addStatus() {
   })
 }
 
-/** 删除状态 */
-function removeStatus(index: number) {
+/** 移除状态 */
+function handleRemoveStatus(index: number) {
   const statusCode = formData.value.statuses[index].code
   formData.value.statuses.splice(index, 1)
   formData.value.boards.forEach((board) => {
@@ -502,14 +233,14 @@ function removeStatus(index: number) {
   updateStatusSort()
 }
 
-/** 删除分组中的状态 */
-function removeStatusByItem(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
+/** 移除分组中的状态 */
+function handleRemoveStatusByItem(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
   const index = formData.value.statuses.indexOf(status)
-  if (index >= 0) removeStatus(index)
+  if (index >= 0) handleRemoveStatus(index)
 }
 
-/** 新增看板列 */
-function addBoard() {
+/** 添加看板列 */
+function handleAddBoard() {
   formData.value.boards.push({
     code: '',
     name: '',
@@ -519,8 +250,8 @@ function addBoard() {
   })
 }
 
-/** 删除看板列 */
-function removeBoard(index: number) {
+/** 移除看板列 */
+function handleRemoveBoard(index: number) {
   formData.value.boards.splice(index, 1)
   updateBoardSort()
 }
@@ -551,10 +282,10 @@ async function submitForm() {
   }
   // 校验状态和看板配置
   if (!validateCollaborationConfig()) return
-  // 提交请求
   const data = buildSubmitData()
   formLoading.value = true
   try {
+    // 提交请求
     if (formType.value === 'create') {
       await createProjectTemplate(data)
       message.success(t('common.createSuccess'))
@@ -650,9 +381,6 @@ function handleClosed() {
   boardSortable = undefined
 }
 
-/** 组件卸载时销毁拖拽实例 */
-onBeforeUnmount(handleClosed)
-
 /** 获得默认表单数据 */
 function getDefaultFormData(): PmsProjectTemplateSaveReqVO {
   const projectType = PmsProjectType.GENERAL
@@ -739,4 +467,279 @@ function createBoard(
 ): PmsProjectTemplateSaveBoardTemplateReqVO {
   return { code, name, workItemType, sort, statusCodes }
 }
+
+/** 卸载 */
+onBeforeUnmount(handleClosed)
+
+defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="title" width="1100px" @closed="handleClosed">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="96px"
+    >
+      <el-tabs v-model="activeTab" @tab-change="handleTabChange">
+        <!-- 模板基本信息 -->
+        <el-tab-pane label="基本信息" name="basic">
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="模板名称" prop="name">
+                <el-input
+                  v-model="formData.name"
+                  maxlength="100"
+                  placeholder="请输入模板名称"
+                  show-word-limit
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="项目类型" prop="projectType">
+                <el-select
+                  v-model="formData.projectType"
+                  class="!w-100%"
+                  placeholder="请选择项目类型"
+                  @change="handleProjectTypeChange"
+                >
+                  <el-option label="通用项目" :value="PmsProjectType.GENERAL" />
+                  <el-option label="敏捷开发项目" :value="PmsProjectType.AGILE" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="模板状态" prop="status">
+                <el-radio-group v-model="formData.status">
+                  <el-radio
+                    v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+                    :key="dict.value"
+                    :value="dict.value"
+                  >
+                    {{ dict.label }}
+                  </el-radio>
+                </el-radio-group>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="显示顺序" prop="sort">
+                <el-input-number v-model="formData.sort" :min="0" class="!w-100%" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-form-item label="模板描述" prop="description">
+            <el-input
+              v-model="formData.description"
+              :rows="4"
+              maxlength="500"
+              placeholder="请输入模板适用场景"
+              show-word-limit
+              type="textarea"
+            />
+          </el-form-item>
+        </el-tab-pane>
+
+        <!-- 启用的事项类型 -->
+        <el-tab-pane :label="`事项类型（${formData.itemTypes.length}）`" name="itemType">
+          <div class="mb-20px">
+            <el-alert
+              :closable="false"
+              description="项目创建时会根据这里的事项类型初始化可用能力；取消事项类型会同步移除其状态和看板"
+              title="事项类型是模板的全局关系；项目创建后不提供项目级维护"
+              type="info"
+            />
+          </div>
+          <el-form-item class="!mb-0px" label="事项类型" prop="itemTypes">
+            <el-checkbox-group v-model="formData.itemTypes" @change="handleItemTypesChange">
+              <el-checkbox
+                v-for="item in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE)"
+                :key="item.value"
+                :value="item.value"
+              >
+                {{ item.label }}
+              </el-checkbox>
+            </el-checkbox-group>
+          </el-form-item>
+        </el-tab-pane>
+
+        <!-- 工作项状态 -->
+        <el-tab-pane :label="`状态（${formData.statuses.length}）`" name="status">
+          <div class="mb-16px flex items-center gap-16px">
+            <el-alert
+              :closable="false"
+              class="flex-1"
+              title="拖拽调整状态顺序；每种事项类型必须且只能配置一个初始状态"
+              type="info"
+            />
+            <el-button type="primary" @click="handleAddStatus">
+              <Icon icon="ep:plus" />新增状态
+            </el-button>
+          </div>
+          <div class="space-y-16px">
+            <div v-for="group in statusGroups" :key="group.value">
+              <div class="mb-8px flex items-center gap-8px text-14px font-500">
+                <span>{{ group.label }}</span>
+                <span class="text-[var(--el-text-color-secondary)]"
+                  >（{{ group.statuses.length }}）</span
+                >
+              </div>
+              <el-table
+                :ref="(table) => setStatusTableRef(group.value, table)"
+                :data="group.statuses"
+                max-height="430px"
+                row-key="code"
+              >
+                <el-table-column align="center" width="44">
+                  <template #default>
+                    <el-tooltip content="拖动排序" placement="top">
+                      <Icon
+                        class="status-drag-handle cursor-move text-[var(--el-text-color-secondary)]"
+                        icon="ep:rank"
+                      />
+                    </el-tooltip>
+                  </template>
+                </el-table-column>
+                <el-table-column label="编码" min-width="150">
+                  <template #default="scope">
+                    <el-input v-model="scope.row.code" placeholder="如 task_todo" />
+                  </template>
+                </el-table-column>
+                <el-table-column label="名称" min-width="130">
+                  <template #default="scope">
+                    <el-input v-model="scope.row.name" placeholder="请输入状态名称" />
+                  </template>
+                </el-table-column>
+                <el-table-column label="事项类型" min-width="130">
+                  <template #default="scope">
+                    <el-select v-model="scope.row.workItemType" @change="handleStatusTypeChange">
+                      <el-option
+                        v-for="item in enabledWorkItemTypeOptions"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value"
+                      />
+                    </el-select>
+                  </template>
+                </el-table-column>
+                <el-table-column label="语义状态" min-width="130">
+                  <template #default="scope">
+                    <el-select v-model="scope.row.statusType">
+                      <el-option
+                        v-for="item in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE)"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value"
+                      />
+                    </el-select>
+                  </template>
+                </el-table-column>
+                <el-table-column align="center" label="初始" width="80">
+                  <template #default="scope">
+                    <el-radio
+                      :model-value="scope.row.defaultStatus"
+                      :value="true"
+                      class="!mr-0px"
+                      @change="handleDefaultStatusChange(scope.row)"
+                    >
+                      初始
+                    </el-radio>
+                  </template>
+                </el-table-column>
+                <el-table-column align="center" fixed="right" label="操作" width="70">
+                  <template #default="scope">
+                    <el-button
+                      link
+                      type="danger"
+                      @click="handleRemoveStatusByItem(group.statuses[scope.$index])"
+                    >
+                      删除
+                    </el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+          </div>
+        </el-tab-pane>
+
+        <!-- 看板列 -->
+        <el-tab-pane :label="`看板（${formData.boards.length}）`" name="board">
+          <div class="mb-16px flex items-center gap-16px">
+            <el-alert
+              :closable="false"
+              class="flex-1"
+              title="拖拽调整看板列顺序；同一状态只能归属一个看板列"
+              type="info"
+            />
+            <el-button type="primary" @click="handleAddBoard"
+              ><Icon icon="ep:plus" />新增看板列</el-button
+            >
+          </div>
+          <el-table ref="boardTableRef" :data="formData.boards" max-height="430px">
+            <el-table-column align="center" width="44">
+              <template #default>
+                <el-tooltip content="拖动排序" placement="top">
+                  <Icon
+                    class="board-drag-handle cursor-move text-[var(--el-text-color-secondary)]"
+                    icon="ep:rank"
+                  />
+                </el-tooltip>
+              </template>
+            </el-table-column>
+            <el-table-column label="编码" min-width="140">
+              <template #default="scope">
+                <el-input v-model="scope.row.code" placeholder="如 todo" />
+              </template>
+            </el-table-column>
+            <el-table-column label="名称" min-width="130">
+              <template #default="scope">
+                <el-input v-model="scope.row.name" placeholder="请输入看板列名称" />
+              </template>
+            </el-table-column>
+            <el-table-column label="事项类型" min-width="130">
+              <template #default="scope">
+                <el-select v-model="scope.row.workItemType" @change="scope.row.statusCodes = []">
+                  <el-option
+                    v-for="item in enabledWorkItemTypeOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+              </template>
+            </el-table-column>
+            <el-table-column label="关联状态" min-width="260">
+              <template #default="scope">
+                <el-select
+                  v-model="scope.row.statusCodes"
+                  class="!w-100%"
+                  multiple
+                  placeholder="请选择关联状态"
+                >
+                  <el-option
+                    v-for="status in getStatusOptions(scope.row.workItemType, scope.row.code)"
+                    :key="status.code"
+                    :label="status.name || status.code"
+                    :value="status.code"
+                  />
+                </el-select>
+              </template>
+            </el-table-column>
+            <el-table-column align="center" fixed="right" label="操作" width="70">
+              <template #default="scope">
+                <el-button link type="danger" @click="handleRemoveBoard(scope.$index)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+      </el-tabs>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

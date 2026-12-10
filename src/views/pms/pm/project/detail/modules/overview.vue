@@ -1,3 +1,151 @@
+<!-- 项目概况 -->
+<script lang="ts" setup>
+import type { EChartsOption } from 'echarts'
+
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+import type { PmsProjectOverviewRespVO, PmsProjectRespVO } from '@/api/pms/pm/project'
+import type { PmsProjectAnnouncementRespVO } from '@/api/pms/pm/project/announcement'
+
+import { getIterationPage } from '@/api/pms/pm/iteration'
+import { getProjectOverview } from '@/api/pms/pm/project'
+import { getProjectAnnouncementList } from '@/api/pms/pm/project/announcement'
+import { useUserStore } from '@/store/modules/user'
+import { formatDate } from '@/utils/formatTime'
+import { getAllPageItems } from '@/utils/page'
+import { PmsIterationStatus, PmsProjectType } from '@/views/pms/pm/utils/constants'
+import {
+  formatProjectCompletionRate,
+  getIterationStatusName,
+  getIterationStatusTagType,
+  getWorkItemTypeName
+} from '@/views/pms/pm/utils/format'
+import { WorkItemDetail } from '@/views/pms/pm/workitem/detail/components'
+
+defineOptions({ name: 'PmsProjectOverview' })
+
+const props = defineProps<{
+  project: PmsProjectRespVO
+  editable: boolean
+}>()
+
+const { push } = useRouter()
+
+const loading = ref(false)
+const announcements = ref<PmsProjectAnnouncementRespVO[]>([])
+const iterations = ref<PmsIterationRespVO[]>([]) // 敏捷项目未完成迭代
+const overview = ref<PmsProjectOverviewRespVO>({
+  totalCount: 0,
+  pendingCount: 0,
+  processingCount: 0,
+  completedCount: 0,
+  typeCountMap: {},
+  completedTrends: [],
+  assignedWorkItems: []
+})
+const latestAnnouncement = computed(() => announcements.value[0])
+const isAgileProject = computed(() => props.project.type === PmsProjectType.AGILE)
+const trendChartOptions = computed<EChartsOption>(() => ({
+  tooltip: { trigger: 'axis' },
+  legend: { top: 0, data: ['工作项数量'] },
+  grid: { top: 44, right: 18, bottom: 14, left: 12, containLabel: true },
+  xAxis: {
+    type: 'category',
+    boundaryGap: false,
+    data: overview.value.completedTrends.map((point) => point.date.slice(5)),
+    axisTick: { show: false }
+  },
+  yAxis: { type: 'value', minInterval: 1, axisTick: { show: false } },
+  series: [
+    {
+      name: '工作项数量',
+      type: 'line',
+      smooth: true,
+      symbol: 'circle',
+      symbolSize: 6,
+      data: overview.value.completedTrends.map((point) => point.count),
+      lineStyle: { width: 2, color: '#409eff' },
+      itemStyle: { color: '#409eff' }
+    }
+  ]
+})) // 近 14 日完成工作项折线图
+const workItemDetailRef = ref<InstanceType<typeof WorkItemDetail>>()
+
+/** 加载项目概况 */
+async function loadOverview() {
+  loading.value = true
+  try {
+    const iterationPromise = isAgileProject.value
+      ? getAllPageItems<PmsIterationRespVO>((pageNo, pageSize) => {
+          const params = { pageNo, pageSize, projectId: props.project.id }
+          return getIterationPage(params)
+        })
+      : Promise.resolve([] as PmsIterationRespVO[])
+    const [currentOverview, currentAnnouncements, currentIterations] = await Promise.all([
+      getProjectOverview(props.project.id),
+      getProjectAnnouncementList(props.project.id),
+      iterationPromise
+    ])
+    overview.value = currentOverview
+    announcements.value = currentAnnouncements
+    iterations.value = currentIterations.filter(
+      (iteration) => iteration.status !== PmsIterationStatus.COMPLETED
+    )
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开项目公告设置 */
+function handleAnnouncementConfig() {
+  push({
+    name: 'PmsProjectConfig',
+    params: {
+      id: props.project.id
+    },
+    query: {
+      tabs: 'announcement'
+    }
+  })
+}
+
+/** 进入当前项目的全部事项并筛选当前用户负责的事项 */
+function handleAssignedWorkItems() {
+  push({
+    name: 'PmsProjectDetail',
+    params: { id: props.project.id },
+    query: {
+      tabs: isAgileProject.value ? 'all' : 'task',
+      assigneeUserId: String(useUserStore().getUser.id)
+    }
+  })
+}
+
+/** 查看工作项详情 */
+function handleDetail(id: number) {
+  workItemDetailRef.value?.open(id)
+}
+
+/** 进入项目迭代列表 */
+function handleIterationList() {
+  push({
+    name: 'PmsProjectDetail',
+    params: { id: props.project.id },
+    query: { tabs: 'iteration' }
+  })
+}
+
+/** 查看迭代详情 */
+function handleIterationDetail(iteration: PmsIterationRespVO) {
+  if (!iteration.id) return
+  push({ name: 'PmsIterationDetail', params: { id: iteration.id } })
+}
+
+/** 初始化 */
+onMounted(() => {
+  loadOverview()
+})
+</script>
+
 <template>
   <!-- 项目一览：统一布局和信息层级 -->
   <div v-loading="loading" class="grid grid-cols-2 gap-16px max-[1200px]:grid-cols-1">
@@ -6,7 +154,7 @@
       <template #header>
         <div class="flex items-center justify-between">
           <span class="font-600">项目公告</span>
-          <el-button v-if="editable" link type="primary" @click="openAnnouncementConfig">
+          <el-button v-if="editable" link type="primary" @click="handleAnnouncementConfig">
             <Icon icon="ep:plus" />新建公告
           </el-button>
         </div>
@@ -29,7 +177,7 @@
             {{ latestAnnouncement.content }}
           </div>
         </div>
-        <el-button class="mt-12px" link type="primary" @click="openAnnouncementConfig">
+        <el-button class="mt-12px" link type="primary" @click="handleAnnouncementConfig">
           查看全部公告
         </el-button>
       </template>
@@ -45,7 +193,7 @@
               共 {{ iterations.length }} 个未完成迭代
             </span>
           </div>
-          <el-button link type="primary" @click="openIterationList">查看更多</el-button>
+          <el-button link type="primary" @click="handleIterationList">查看更多</el-button>
         </div>
       </template>
       <el-empty v-if="iterations.length === 0" :image-size="64" description="暂无未完成迭代" />
@@ -54,7 +202,7 @@
           v-for="iteration in iterations"
           :key="iteration.id"
           class="cursor-pointer rounded-4px border-0 border-b border-solid border-[var(--el-border-color-lighter)] p-10px last:border-b-0 hover:bg-[var(--el-fill-color-light)]"
-          @click="openIteration(iteration)"
+          @click="handleIterationDetail(iteration)"
         >
           <div class="flex items-center justify-between gap-8px">
             <span class="truncate font-500">{{ iteration.name }}</span>
@@ -121,7 +269,7 @@
       <template #header>
         <div class="flex items-center justify-between">
           <span class="font-600">分配给我的</span>
-          <el-button link type="primary" @click="openAssignedWorkItems">查看更多</el-button>
+          <el-button link type="primary" @click="handleAssignedWorkItems">查看更多</el-button>
         </div>
       </template>
       <el-empty
@@ -133,7 +281,7 @@
         v-for="item in overview.assignedWorkItems.slice(0, 5)"
         :key="item.id"
         class="flex cursor-pointer items-center gap-8px border-0 border-b border-solid border-[var(--el-border-color-lighter)] py-10px last:border-b-0"
-        @click="openWorkItem(item.id)"
+        @click="handleDetail(item.id)"
       >
         <div class="min-w-0 flex-1">
           <div class="truncate">{{ item.name }}</div>
@@ -148,148 +296,3 @@
   <!-- 工作项详情 -->
   <WorkItemDetail ref="workItemDetailRef" @success="loadOverview" />
 </template>
-
-<script lang="ts" setup>
-import type { EChartsOption } from 'echarts'
-import { useUserStore } from '@/store/modules/user'
-import type { PmsProjectOverviewRespVO, PmsProjectRespVO } from '@/api/pms/pm/project'
-import { getProjectOverview } from '@/api/pms/pm/project'
-import type { PmsProjectAnnouncementRespVO } from '@/api/pms/pm/project/announcement'
-import { getProjectAnnouncementList } from '@/api/pms/pm/project/announcement'
-import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
-import { getIterationPage } from '@/api/pms/pm/iteration'
-import { formatDate } from '@/utils/formatTime'
-import { getAllPageItems } from '@/utils/page'
-import { WorkItemDetail } from '@/views/pms/pm/workitem/detail/components'
-import { PmsIterationStatus, PmsProjectType } from '@/views/pms/pm/utils/constants'
-import {
-  formatProjectCompletionRate,
-  getWorkItemTypeName,
-  getIterationStatusName,
-  getIterationStatusTagType
-} from '@/views/pms/pm/utils/format'
-
-defineOptions({ name: 'PmsProjectOverview' })
-
-const props = defineProps<{
-  project: PmsProjectRespVO
-  editable: boolean
-}>()
-
-const { push } = useRouter() // 路由操作
-const loading = ref(false) // 项目概况加载中
-const announcements = ref<PmsProjectAnnouncementRespVO[]>([]) // 项目公告
-const iterations = ref<PmsIterationRespVO[]>([]) // 敏捷项目未完成迭代
-const overview = ref<PmsProjectOverviewRespVO>({
-  totalCount: 0,
-  pendingCount: 0,
-  processingCount: 0,
-  completedCount: 0,
-  typeCountMap: {},
-  completedTrends: [],
-  assignedWorkItems: []
-}) // 项目概况
-const latestAnnouncement = computed(() => announcements.value[0]) // 最新项目公告
-const isAgileProject = computed(() => props.project.type === PmsProjectType.AGILE)
-const trendChartOptions = computed<EChartsOption>(() => ({
-  tooltip: { trigger: 'axis' },
-  legend: { top: 0, data: ['工作项数量'] },
-  grid: { top: 44, right: 18, bottom: 14, left: 12, containLabel: true },
-  xAxis: {
-    type: 'category',
-    boundaryGap: false,
-    data: overview.value.completedTrends.map((point) => point.date.slice(5)),
-    axisTick: { show: false }
-  },
-  yAxis: { type: 'value', minInterval: 1, axisTick: { show: false } },
-  series: [
-    {
-      name: '工作项数量',
-      type: 'line',
-      smooth: true,
-      symbol: 'circle',
-      symbolSize: 6,
-      data: overview.value.completedTrends.map((point) => point.count),
-      lineStyle: { width: 2, color: '#409eff' },
-      itemStyle: { color: '#409eff' }
-    }
-  ]
-})) // 近 14 日完成工作项折线图
-const workItemDetailRef = ref<InstanceType<typeof WorkItemDetail>>() // 工作项详情 Ref
-
-/** 查询项目概况 */
-async function loadOverview() {
-  loading.value = true
-  try {
-    // 并行加载页面所需数据
-    const iterationPromise = isAgileProject.value
-      ? getAllPageItems<PmsIterationRespVO>((pageNo, pageSize) => {
-          const params = { pageNo, pageSize, projectId: props.project.id }
-          return getIterationPage(params)
-        })
-      : Promise.resolve([] as PmsIterationRespVO[])
-    const [currentOverview, currentAnnouncements, currentIterations] = await Promise.all([
-      getProjectOverview(props.project.id),
-      getProjectAnnouncementList(props.project.id),
-      iterationPromise
-    ])
-    overview.value = currentOverview
-    announcements.value = currentAnnouncements
-    iterations.value = currentIterations.filter(
-      (iteration) => iteration.status !== PmsIterationStatus.COMPLETED
-    )
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开项目公告配置 */
-function openAnnouncementConfig() {
-  push({
-    name: 'PmsProjectConfig',
-    params: {
-      id: props.project.id
-    },
-    query: {
-      tabs: 'announcement'
-    }
-  })
-}
-
-/** 进入当前项目的全部事项并筛选当前用户负责的事项 */
-function openAssignedWorkItems() {
-  push({
-    name: 'PmsProjectDetail',
-    params: { id: props.project.id },
-    query: {
-      tabs: isAgileProject.value ? 'all' : 'task',
-      assigneeUserId: String(useUserStore().getUser.id)
-    }
-  })
-}
-
-/** 打开工作项详情 */
-function openWorkItem(id: number) {
-  workItemDetailRef.value?.open(id)
-}
-
-/** 进入项目迭代列表 */
-function openIterationList() {
-  push({
-    name: 'PmsProjectDetail',
-    params: { id: props.project.id },
-    query: { tabs: 'iteration' }
-  })
-}
-
-/** 进入迭代详情 */
-function openIteration(iteration: PmsIterationRespVO) {
-  if (!iteration.id) return
-  push({ name: 'PmsIterationDetail', params: { id: iteration.id } })
-}
-
-/** 初始化 */
-onMounted(() => {
-  loadOverview()
-})
-</script>

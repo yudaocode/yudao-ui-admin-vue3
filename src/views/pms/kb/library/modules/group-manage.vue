@@ -1,3 +1,108 @@
+<script lang="ts" setup>
+import type { TableInstance } from 'element-plus'
+
+import type { PmsKnowledgeGroupRespVO } from '@/api/pms/kb/library/group'
+
+import Sortable from 'sortablejs'
+
+import {
+  deleteKnowledgeGroup,
+  getKnowledgeGroupList,
+  updateKnowledgeGroupSort
+} from '@/api/pms/kb/library/group'
+import { PmsKnowledgeGroupType } from '@/views/pms/kb/utils/constants'
+
+import KnowledgeGroupForm from './group-form.vue'
+
+defineOptions({ name: 'PmsKnowledgeGroupManageDialog' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const groupList = ref<PmsKnowledgeGroupRespVO[]>([])
+const tableRef = ref<TableInstance>()
+const groupFormRef = ref<InstanceType<typeof KnowledgeGroupForm>>()
+/** 表格拖拽实例 */
+let sortable: Sortable | undefined
+
+/** 打开弹窗 */
+async function open() {
+  dialogVisible.value = true
+  await handleRefresh()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    groupList.value = await getKnowledgeGroupList()
+    await nextTick()
+    initSortable()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑知识库分组 */
+function handleForm(id?: number) {
+  groupFormRef.value?.open(id)
+}
+
+/** 初始化表格拖拽排序 */
+function initSortable() {
+  sortable?.destroy()
+  const tableBody = tableRef.value?.$el.querySelector('.el-table__body-wrapper tbody')
+  if (!tableBody) return
+  sortable = Sortable.create(tableBody, {
+    animation: 150,
+    handle: '.drag-handle',
+    onEnd: ({ newIndex, oldIndex }) => {
+      if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) return
+      groupList.value.splice(newIndex, 0, groupList.value.splice(oldIndex, 1)[0])
+    }
+  })
+}
+
+/** 保存分组排序 */
+async function handleSaveSort() {
+  loading.value = true
+  try {
+    await updateKnowledgeGroupSort(
+      groupList.value.map((group, index) => ({ id: group.id, sort: index }))
+    )
+    message.success('排序保存成功')
+    // 发送操作成功的事件
+    emit('success')
+    await handleRefresh()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 删除知识库分组 */
+async function handleDelete(group: PmsKnowledgeGroupRespVO) {
+  // 发起删除
+  await deleteKnowledgeGroup(group.id)
+  message.success('删除成功')
+  // 刷新列表
+  emit('success')
+  await handleRefresh()
+}
+
+/** 分组表单提交成功 */
+async function handleFormSuccess() {
+  emit('success')
+  await handleRefresh()
+}
+
+defineExpose({ open })
+
+/** 卸载 */
+onBeforeUnmount(() => sortable?.destroy())
+</script>
+
 <template>
   <!-- 知识库分组管理弹窗 -->
   <Dialog v-model="dialogVisible" title="管理知识库分组" width="720px">
@@ -8,7 +113,7 @@
       <el-button
         v-hasPermi="['pms:kb:library:create']"
         type="primary"
-        @click="groupFormRef?.open('create')"
+        @click="handleForm()"
       >
         新增分组
       </el-button>
@@ -33,7 +138,7 @@
               v-hasPermi="['pms:kb:library:update']"
               link
               type="primary"
-              @click="groupFormRef?.open('update', scope.row.id)"
+              @click="handleForm(scope.row.id)"
             >
               编辑
             </el-button>
@@ -67,96 +172,5 @@
   </Dialog>
 
   <!-- 新增或修改知识库分组 -->
-  <KnowledgeGroupForm ref="groupFormRef" @success="handleGroupChanged" />
+  <KnowledgeGroupForm ref="groupFormRef" @success="handleFormSuccess" />
 </template>
-
-<script lang="ts" setup>
-import Sortable from 'sortablejs'
-import type { PmsKnowledgeGroupRespVO } from '@/api/pms/kb/library/group'
-import {
-  deleteKnowledgeGroup,
-  getKnowledgeGroupList,
-  updateKnowledgeGroupSort
-} from '@/api/pms/kb/library/group'
-import KnowledgeGroupForm from './group-form.vue'
-import { PmsKnowledgeGroupType } from '@/views/pms/kb/utils/constants'
-
-defineOptions({ name: 'PmsKnowledgeGroupManageDialog' })
-
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否显示
-const loading = ref(false) // 列表加载中
-const groupList = ref<PmsKnowledgeGroupRespVO[]>([]) // 分组列表
-const tableRef = ref() // 表格 Ref
-const groupFormRef = ref<InstanceType<typeof KnowledgeGroupForm>>() // 分组表单 Ref
-let sortable: Sortable | undefined // 表格拖拽实例
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-
-/** 打开弹窗 */
-async function open() {
-  dialogVisible.value = true
-  await getList()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    groupList.value = await getKnowledgeGroupList()
-    await nextTick()
-    initSortable()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化表格拖拽排序 */
-function initSortable() {
-  sortable?.destroy()
-  const tableBody = tableRef.value?.$el.querySelector('.el-table__body-wrapper tbody')
-  if (!tableBody) return
-  sortable = Sortable.create(tableBody, {
-    animation: 150,
-    handle: '.drag-handle',
-    onEnd: ({ newIndex, oldIndex }) => {
-      if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) return
-      groupList.value.splice(newIndex, 0, groupList.value.splice(oldIndex, 1)[0])
-    }
-  })
-}
-
-/** 保存分组排序 */
-async function handleSaveSort() {
-  loading.value = true
-  try {
-    await updateKnowledgeGroupSort(
-      groupList.value.map((group, index) => ({ id: group.id, sort: index }))
-    )
-    message.success('排序保存成功')
-    // 发送操作成功的事件
-    emit('success')
-    await getList()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 删除知识库分组 */
-async function handleDelete(group: PmsKnowledgeGroupRespVO) {
-  // 发起删除
-  await deleteKnowledgeGroup(group.id)
-  message.success('删除成功')
-  // 刷新列表
-  emit('success')
-  await getList()
-}
-
-/** 处理分组数据变化 */
-async function handleGroupChanged() {
-  emit('success')
-  await getList()
-}
-
-onBeforeUnmount(() => sortable?.destroy())
-</script>

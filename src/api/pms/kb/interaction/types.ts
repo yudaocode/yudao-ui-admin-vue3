@@ -1,7 +1,7 @@
 /** 知识交互对象 Response VO（关注、最近浏览共用） */
 export interface PmsKnowledgeInteractionItemRespVO {
   id: number // 记录编号
-  type: number // 对象类型
+  type: number // 对象类型，参见 PmsKnowledgeObjectTypeEnum 枚举
   entityId: number // 对象编号
   libraryId: number // 知识库编号
   libraryName: string // 知识库名称

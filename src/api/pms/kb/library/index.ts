@@ -1,5 +1,4 @@
 import request from '@/config/axios'
-import type { PmsKnowledgeLibraryTemplateRespVO } from './template'
 
 /** 知识库 Response VO */
 export interface PmsKnowledgeLibraryRespVO {
@@ -54,19 +53,12 @@ export const getKnowledgeLibrary = async (id: number) => {
   })
 }
 
-/** 查询知识库模板列表 */
-export const getKnowledgeLibraryTemplateList = async () => {
-  return await request.get<PmsKnowledgeLibraryTemplateRespVO[]>({
-    url: '/pms/kb/library-template/simple-list'
-  })
-}
-
 /** 新增知识库 */
 export const createKnowledgeLibrary = async (data: PmsKnowledgeLibrarySaveReqVO) => {
   return await request.post<number>({ url: '/pms/kb/library/create', data })
 }
 
-/** 修改知识库 */
+/** 更新知识库 */
 export const updateKnowledgeLibrary = async (data: PmsKnowledgeLibrarySaveReqVO) => {
   return await request.put<boolean>({ url: '/pms/kb/library/update', data })
 }

@@ -1,3 +1,211 @@
+<script lang="ts" setup>
+import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
+
+import { getProject } from '@/api/pms/pm/project'
+import {
+  archiveWorkItem,
+  getWorkItem,
+  recycleWorkItem,
+  updateWorkItem,
+  updateWorkItemStatus
+} from '@/api/pms/pm/workitem'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { getFileNameFromUrl } from '@/utils/file'
+import { formatDate } from '@/utils/formatTime'
+import { checkPermi } from '@/utils/permission'
+import {
+  PmsProjectStatus,
+  PmsProjectType,
+  PmsWorkItemLifecycleStatus,
+  PmsWorkItemType
+} from '@/views/pms/pm/utils/constants'
+import {
+  getPriorityName,
+  getWorkItemDefectTypeName,
+  getWorkItemStatusTagType,
+  getWorkItemTypeName
+} from '@/views/pms/pm/utils/format'
+
+import { IterationSelect } from '../../../iteration/components'
+import { ProjectMemberSelect } from '../../../project/components'
+import { WorkItemSelect } from '../../components'
+import WorkItemForm from '../../list/components/work-item-form.vue'
+import { WorkItemStatusSelect } from '../../status/components'
+import { WorkItemWorkLogList } from '../../worklog/components'
+import WorkItemActivity from './work-item-activity.vue'
+import WorkItemComment from './work-item-comment.vue'
+import WorkItemSubtaskList from './work-item-subtask-list.vue'
+
+defineOptions({ name: 'PmsWorkItemDetail' })
+const emit = defineEmits<{ success: [] }>()
+
+type InlineEditField =
+  | 'statusId'
+  | 'assigneeUserId'
+  | 'priority'
+  | 'iterationId'
+  | 'relatedRequirementId'
+  | 'progress'
+  | 'estimatedHours'
+  | 'startTime'
+  | 'endTime'
+
+const message = useMessage()
+
+const drawerVisible = ref(false)
+const loading = ref(false)
+const editable = ref(false)
+const projectType = ref<number>(PmsProjectType.GENERAL)
+const workItem = ref<PmsWorkItemRespVO>()
+const activeTab = ref('comment')
+const expandedPanels = ref(['basic'])
+const workItemFormRef = ref<InstanceType<typeof WorkItemForm>>()
+const workItemActivityRef = ref<InstanceType<typeof WorkItemActivity>>()
+const workItemTypeName = computed(() => getWorkItemTypeName(workItem.value?.type || 0))
+const canUpdate = computed(() => editable.value && checkPermi(['pms:pm:work-item:update'])) // 可编辑且有更新权限时允许更新工作项
+const inlineEditingField = ref<InlineEditField>()
+
+/** 打开工作项详情 */
+async function open(id: number) {
+  drawerVisible.value = true
+  activeTab.value = 'comment'
+  inlineEditingField.value = undefined
+  await loadWorkItem(id)
+}
+
+/** 开始编辑工作项属性 */
+function startInlineEditing(field: InlineEditField) {
+  if (canUpdate.value) {
+    inlineEditingField.value = field
+  }
+}
+
+/** 结束编辑工作项属性 */
+function cancelInlineEditing() {
+  inlineEditingField.value = undefined
+}
+
+/** 判断工作项属性是否处于编辑状态 */
+function isInlineEditing(field: InlineEditField) {
+  return inlineEditingField.value === field
+}
+
+/** 加载工作项详情 */
+async function loadWorkItem(id: number) {
+  loading.value = true
+  try {
+    const currentWorkItem = await getWorkItem(id)
+    const project = await getProject(currentWorkItem.projectId)
+    workItem.value = currentWorkItem
+    projectType.value = project.type
+    editable.value = Boolean(
+      project.writeStatus &&
+      project.status === PmsProjectStatus.ACTIVE &&
+      currentWorkItem.lifecycleStatus === PmsWorkItemLifecycleStatus.ACTIVE
+    )
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 编辑工作项 */
+function handleEdit() {
+  if (workItem.value?.id) {
+    workItemFormRef.value?.open('update', workItem.value.id)
+  }
+}
+
+/** 快速切换工作项状态 */
+async function handleQuickStatusChange(statusId: number) {
+  if (!workItem.value?.id) {
+    return
+  }
+  cancelInlineEditing()
+  await updateWorkItemStatus(workItem.value.id, statusId)
+  await loadWorkItem(workItem.value.id)
+  message.success('状态已更新')
+  workItemActivityRef.value?.getWorkItemActivityList()
+  emit('success')
+}
+
+/** 就地保存工作项属性 */
+async function saveInlineWorkItem() {
+  if (!workItem.value?.id) {
+    return
+  }
+  cancelInlineEditing()
+  try {
+    await updateWorkItem(workItem.value)
+    await loadWorkItem(workItem.value.id)
+    workItemActivityRef.value?.getWorkItemActivityList()
+    message.success('工作项已更新')
+    emit('success')
+  } catch {
+    await loadWorkItem(workItem.value.id)
+  }
+}
+
+/** 处理扩展信息变化 */
+function handleExtensionChanged() {
+  workItemActivityRef.value?.getWorkItemActivityList()
+  emit('success')
+}
+
+/** 处理工作项编辑成功 */
+async function handleFormSuccess() {
+  if (!workItem.value?.id) {
+    return
+  }
+  await loadWorkItem(workItem.value.id)
+  emit('success')
+}
+
+/** 处理更多操作 */
+function handleMoreCommand(command: 'edit' | 'archive' | 'recycle') {
+  if (command === 'edit') {
+    handleEdit()
+    return
+  }
+  if (command === 'archive') {
+    handleArchive()
+    return
+  }
+  handleRecycle()
+}
+
+/** 归档工作项 */
+async function handleArchive() {
+  if (!workItem.value?.id) {
+    return
+  }
+  try {
+    await message.confirm(`确认归档${workItemTypeName.value}“${workItem.value.name}”吗？`)
+    await archiveWorkItem(workItem.value.id)
+    message.success('归档成功')
+    drawerVisible.value = false
+    emit('success')
+  } catch {}
+}
+
+/** 将工作项移入回收站 */
+async function handleRecycle() {
+  if (!workItem.value?.id) {
+    return
+  }
+  try {
+    await message.delConfirm(
+      `确认将${workItemTypeName.value}“${workItem.value.name}”移入回收站吗？`
+    )
+    await recycleWorkItem(workItem.value.id)
+    message.success('已移入回收站')
+    drawerVisible.value = false
+    emit('success')
+  } catch {}
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <el-drawer
     v-model="drawerVisible"
@@ -65,10 +273,10 @@
         <div class="min-w-0 overflow-y-auto px-32px py-24px">
           <section class="mb-28px">
             <div v-if="editable" class="mb-18px flex items-center gap-8px">
-              <el-button v-if="editable" link type="primary" @click="openEditForm">
+              <el-button v-if="editable" link type="primary" @click="handleEdit">
                 <Icon class="mr-4px" icon="ep:edit" />编辑描述
               </el-button>
-              <el-button link type="primary" @click="openEditForm">
+              <el-button link type="primary" @click="handleEdit">
                 <Icon class="mr-4px" icon="ep:paperclip" />上传附件
               </el-button>
             </div>
@@ -442,209 +650,6 @@
     </div>
   </el-drawer>
 
-  <!-- 工作项编辑表单 -->
+  <!-- 表单弹窗 -->
   <WorkItemForm ref="workItemFormRef" @success="handleFormSuccess" />
 </template>
-
-<script lang="ts" setup>
-import { getProject } from '@/api/pms/pm/project'
-import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
-import {
-  archiveWorkItem,
-  getWorkItem,
-  recycleWorkItem,
-  updateWorkItem,
-  updateWorkItemStatus
-} from '@/api/pms/pm/workitem'
-import { checkPermi } from '@/utils/permission'
-import { formatDate } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { getFileNameFromUrl } from '@/utils/file'
-import {
-  PmsProjectStatus,
-  PmsProjectType,
-  PmsWorkItemLifecycleStatus,
-  PmsWorkItemType
-} from '@/views/pms/pm/utils/constants'
-import {
-  getPriorityName,
-  getWorkItemDefectTypeName,
-  getWorkItemStatusTagType,
-  getWorkItemTypeName
-} from '@/views/pms/pm/utils/format'
-import { WorkItemStatusSelect } from '../../status/components'
-import { IterationSelect } from '../../../iteration/components'
-import { ProjectMemberSelect } from '../../../project/components'
-import { WorkItemSelect } from '../../components'
-import { WorkItemWorkLogList } from '../../worklog/components'
-import WorkItemActivity from './work-item-activity.vue'
-import WorkItemComment from './work-item-comment.vue'
-import WorkItemForm from '../../list/components/work-item-form.vue'
-import WorkItemSubtaskList from './work-item-subtask-list.vue'
-
-defineOptions({ name: 'PmsWorkItemDetail' })
-
-const message = useMessage() // 消息弹窗
-const drawerVisible = ref(false) // 详情抽屉是否展示
-const loading = ref(false) // 详情加载中
-const editable = ref(false) // 是否允许编辑
-const projectType = ref<number>(PmsProjectType.GENERAL) // 项目类型
-const workItem = ref<PmsWorkItemRespVO>() // 工作项详情
-const activeTab = ref('comment') // 当前协作信息页签
-const expandedPanels = ref(['basic']) // 展开的属性面板
-const workItemFormRef = ref<InstanceType<typeof WorkItemForm>>() // 工作项表单 Ref
-const workItemActivityRef = ref<InstanceType<typeof WorkItemActivity>>() // 工作项动态 Ref
-const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于详情变更后的回调
-const workItemTypeName = computed(() => getWorkItemTypeName(workItem.value?.type || 0)) // 工作项类型名称
-const canUpdate = computed(() => editable.value && checkPermi(['pms:pm:work-item:update'])) // 是否允许更新工作项
-type InlineEditField =
-  | 'statusId'
-  | 'assigneeUserId'
-  | 'priority'
-  | 'iterationId'
-  | 'relatedRequirementId'
-  | 'progress'
-  | 'estimatedHours'
-  | 'startTime'
-  | 'endTime'
-const inlineEditingField = ref<InlineEditField>() // 当前正在编辑的属性
-
-/** 打开工作项详情 */
-async function open(id: number) {
-  drawerVisible.value = true
-  activeTab.value = 'comment'
-  inlineEditingField.value = undefined
-  await loadWorkItem(id)
-}
-defineExpose({ open }) // 提供 open 方法，用于打开详情
-
-/** 开始编辑工作项属性 */
-function startInlineEditing(field: InlineEditField) {
-  if (canUpdate.value) {
-    inlineEditingField.value = field
-  }
-}
-
-/** 结束编辑工作项属性 */
-function cancelInlineEditing() {
-  inlineEditingField.value = undefined
-}
-
-/** 判断工作项属性是否处于编辑状态 */
-function isInlineEditing(field: InlineEditField) {
-  return inlineEditingField.value === field
-}
-
-/** 查询工作项详情 */
-async function loadWorkItem(id: number) {
-  loading.value = true
-  try {
-    const currentWorkItem = await getWorkItem(id)
-    const project = await getProject(currentWorkItem.projectId)
-    workItem.value = currentWorkItem
-    projectType.value = project.type
-    editable.value = Boolean(
-      project.writeStatus &&
-      project.status === PmsProjectStatus.ACTIVE &&
-      currentWorkItem.lifecycleStatus === PmsWorkItemLifecycleStatus.ACTIVE
-    )
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开工作项编辑表单 */
-function openEditForm() {
-  if (workItem.value?.id) {
-    workItemFormRef.value?.open('update', workItem.value.id)
-  }
-}
-
-/** 快速切换工作项状态 */
-async function handleQuickStatusChange(statusId: number) {
-  if (!workItem.value?.id) {
-    return
-  }
-  cancelInlineEditing()
-  await updateWorkItemStatus(workItem.value.id, statusId)
-  await loadWorkItem(workItem.value.id)
-  message.success('状态已更新')
-  workItemActivityRef.value?.getWorkItemActivityList()
-  emit('success')
-}
-
-/** 就地保存工作项属性 */
-async function saveInlineWorkItem() {
-  if (!workItem.value?.id) {
-    return
-  }
-  cancelInlineEditing()
-  try {
-    await updateWorkItem(workItem.value)
-    await loadWorkItem(workItem.value.id)
-    workItemActivityRef.value?.getWorkItemActivityList()
-    message.success('工作项已更新')
-    emit('success')
-  } catch {
-    await loadWorkItem(workItem.value.id)
-  }
-}
-
-/** 处理扩展信息变化 */
-function handleExtensionChanged() {
-  workItemActivityRef.value?.getWorkItemActivityList()
-  emit('success')
-}
-
-/** 处理工作项编辑成功 */
-async function handleFormSuccess() {
-  if (!workItem.value?.id) {
-    return
-  }
-  await loadWorkItem(workItem.value.id)
-  emit('success')
-}
-
-/** 处理更多操作 */
-function handleMoreCommand(command: 'edit' | 'archive' | 'recycle') {
-  if (command === 'edit') {
-    openEditForm()
-    return
-  }
-  if (command === 'archive') {
-    handleArchive()
-    return
-  }
-  handleRecycle()
-}
-
-/** 归档工作项 */
-async function handleArchive() {
-  if (!workItem.value?.id) {
-    return
-  }
-  try {
-    await message.confirm(`确认归档${workItemTypeName.value}“${workItem.value.name}”吗？`)
-    await archiveWorkItem(workItem.value.id)
-    message.success('归档成功')
-    drawerVisible.value = false
-    emit('success')
-  } catch {}
-}
-
-/** 将工作项移入回收站 */
-async function handleRecycle() {
-  if (!workItem.value?.id) {
-    return
-  }
-  try {
-    await message.delConfirm(
-      `确认将${workItemTypeName.value}“${workItem.value.name}”移入回收站吗？`
-    )
-    await recycleWorkItem(workItem.value.id)
-    message.success('已移入回收站')
-    drawerVisible.value = false
-    emit('success')
-  } catch {}
-}
-</script>

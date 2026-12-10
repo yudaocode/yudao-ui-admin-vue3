@@ -1,5 +1,121 @@
+<!-- 项目新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { PmsProjectSaveReqVO } from '@/api/pms/pm/project'
+
+import { createProject, getProject, updateProject } from '@/api/pms/pm/project'
+import { PmsProjectLevel, PmsProjectType } from '@/views/pms/pm/utils/constants'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'PmsProjectForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}项目`)
+const formLoading = ref(false)
+const formData = ref<PmsProjectSaveReqVO>(getDefaultFormData())
+const formRules = reactive<FormRules<PmsProjectSaveReqVO>>({
+  type: [{ required: true, message: '请选择项目类型', trigger: 'change' }],
+  name: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
+  icon: [{ required: true, message: '请选择项目封面', trigger: 'change' }],
+  openStatus: [{ required: true, message: '请选择项目可见范围', trigger: 'change' }],
+  startTime: [{ validator: validateProjectTimeRange, trigger: 'change' }],
+  endTime: [{ validator: validateProjectTimeRange, trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const projectTypeTip = computed(() =>
+  formData.value.type === PmsProjectType.AGILE
+    ? '适合敏捷研发协作，提供需求、迭代、任务、缺陷和甘特图。'
+    : '适合日常任务协作，提供项目概况、任务和甘特图。'
+)
+
+/** 校验项目时间范围 */
+function validateProjectTimeRange(
+  _rule: unknown,
+  _value: unknown,
+  callback: (error?: Error) => void
+) {
+  if (
+    formData.value.startTime &&
+    formData.value.endTime &&
+    Number(formData.value.startTime) >= Number(formData.value.endTime)
+  ) {
+    callback(new Error('开始时间必须早于截止时间'))
+    return
+  }
+  callback()
+}
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  if (!id) return
+  formLoading.value = true
+  try {
+    formData.value = await getProject(id)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formType.value === 'create') {
+      await createProject(formData.value)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateProject(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = getDefaultFormData()
+  formRef.value?.resetFields()
+}
+
+/** 获得默认表单数据 */
+function getDefaultFormData(): PmsProjectSaveReqVO {
+  return {
+    id: undefined,
+    name: '',
+    type: PmsProjectType.GENERAL,
+    level: PmsProjectLevel.NORMAL,
+    description: '',
+    openStatus: false,
+    icon: 'ep:folder',
+    startTime: undefined,
+    endTime: undefined,
+    memberUserIds: []
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="760px">
+  <Dialog v-model="dialogVisible" :title="title" width="760px">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -97,118 +213,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { PmsProjectSaveReqVO } from '@/api/pms/pm/project'
-import { createProject, getProject, updateProject } from '@/api/pms/pm/project'
-import { PmsProjectLevel, PmsProjectType } from '@/views/pms/pm/utils/constants'
-import { UserSelectV2 } from '@/views/system/user/components'
-import type { FormRules } from 'element-plus'
-
-defineOptions({ name: 'PmsProjectForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单加载中
-const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<PmsProjectSaveReqVO>(getDefaultFormData()) // 表单数据
-const formRules = reactive<FormRules>({
-  type: [{ required: true, message: '请选择项目类型', trigger: 'change' }],
-  name: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
-  icon: [{ required: true, message: '请选择项目封面', trigger: 'change' }],
-  openStatus: [{ required: true, message: '请选择项目可见范围', trigger: 'change' }],
-  startTime: [{ validator: validateProjectTimeRange, trigger: 'change' }],
-  endTime: [{ validator: validateProjectTimeRange, trigger: 'change' }]
-}) // 表单校验规则
-const formRef = ref() // 表单 Ref
-const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
-const projectTypeTip = computed(() =>
-  formData.value.type === PmsProjectType.AGILE
-    ? '适合敏捷研发协作，提供需求、迭代、任务、缺陷和甘特图。'
-    : '适合日常任务协作，提供项目概况、任务和甘特图。'
-) // 当前项目类型说明
-
-/** 校验项目时间范围 */
-function validateProjectTimeRange(
-  _rule: unknown,
-  _value: unknown,
-  callback: (error?: Error) => void
-) {
-  if (
-    formData.value.startTime &&
-    formData.value.endTime &&
-    Number(formData.value.startTime) >= Number(formData.value.endTime)
-  ) {
-    callback(new Error('开始时间必须早于截止时间'))
-    return
-  }
-  callback()
-}
-
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时加载项目详情
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getProject(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await createProject(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateProject(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = getDefaultFormData()
-  formRef.value?.resetFields()
-}
-
-/** 获得默认表单数据 */
-function getDefaultFormData(): PmsProjectSaveReqVO {
-  return {
-    id: undefined,
-    name: '',
-    type: PmsProjectType.GENERAL,
-    level: PmsProjectLevel.NORMAL,
-    description: '',
-    openStatus: false,
-    icon: 'ep:folder',
-    startTime: undefined,
-    endTime: undefined,
-    memberUserIds: []
-  }
-}
-</script>

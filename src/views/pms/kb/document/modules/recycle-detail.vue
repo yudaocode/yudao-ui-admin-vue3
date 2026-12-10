@@ -1,3 +1,104 @@
+<script lang="ts" setup>
+import type {
+  PmsKnowledgeRecycleDetailRespVO,
+  PmsKnowledgeRecyclePreviewRespVO,
+  PmsKnowledgeRecycleRespVO
+} from '@/api/pms/kb/recycle'
+
+import { getKnowledgeContentRecyclePreview } from '@/api/pms/kb/recycle'
+import { FilePreview } from '@/components/FilePreview'
+import { formatDate } from '@/utils/formatTime'
+import { PmsKnowledgeObjectType } from '@/views/pms/kb/utils/constants'
+import { formatKnowledgeFileSize } from '@/views/pms/kb/utils/format'
+
+type DetailNode = {
+  key: string
+  id: number
+  type: number
+  name: string
+  parentId?: number
+  folderId?: number
+}
+
+defineOptions({ name: 'PmsKnowledgeRecycleDetail' })
+const props = defineProps<{
+  detail: PmsKnowledgeRecycleDetailRespVO
+}>()
+const emit = defineEmits<{
+  back: []
+  restore: [record: PmsKnowledgeRecycleRespVO]
+  'permanent-delete': [record: PmsKnowledgeRecycleRespVO]
+}>()
+
+const currentKey = ref('')
+const previewLoading = ref(false)
+const preview = ref<PmsKnowledgeRecyclePreviewRespVO>()
+const nodes = computed<DetailNode[]>(() => [
+  {
+    key: nodeKey(props.detail.root.type, props.detail.root.entityId),
+    id: props.detail.root.entityId,
+    type: props.detail.root.type,
+    name: props.detail.root.name
+  },
+  ...props.detail.children.map((item) => ({
+    key: nodeKey(item.type, item.id),
+    id: item.id,
+    type: item.type,
+    name: item.name,
+    parentId: item.parentId,
+    folderId: item.folderId
+  }))
+])
+const currentNode = computed(
+  () => nodes.value.find((node) => node.key === currentKey.value) || nodes.value[0]
+)
+const currentChildren = computed(() => {
+  if (!currentNode.value || currentNode.value.type !== PmsKnowledgeObjectType.FOLDER) return []
+  return nodes.value.filter(
+    (node) =>
+      node.key !== currentNode.value.key &&
+      (node.parentId === currentNode.value.id ||
+        ((!node.parentId || node.parentId === 0) && node.folderId === currentNode.value.id))
+  )
+})
+const breadcrumbs = computed(() => {
+  if (!currentNode.value) return []
+  const result: DetailNode[] = []
+  let node: DetailNode | undefined = currentNode.value
+  while (node) {
+    result.unshift(node)
+    const parentId = node.parentId || node.folderId
+    node = parentId ? nodes.value.find((item) => item.id === parentId) : undefined
+  }
+  if (result[0]?.key !== nodes.value[0]?.key) result.unshift(nodes.value[0])
+  return result
+})
+
+/** 获得节点标识 */
+function nodeKey(type: number, id: number) {
+  return `${type}-${id}`
+}
+
+/** 打开回收站详情节点，并按需加载文档或文件预览 */
+async function openNode(key: string) {
+  currentKey.value = key
+  const node = nodes.value.find((item) => item.key === key)
+  if (!node || node.type === PmsKnowledgeObjectType.FOLDER) {
+    preview.value = undefined
+    return
+  }
+  previewLoading.value = true
+  try {
+    preview.value = await getKnowledgeContentRecyclePreview(props.detail.root.id, node.id)
+  } finally {
+    previewLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => openNode(nodes.value[0]?.key || ''))
+</script>
+
 <template>
   <div>
     <!-- 详情头部：提供返回回收站、层级导航和当前对象操作 -->
@@ -102,102 +203,3 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import type {
-  PmsKnowledgeRecycleDetailRespVO,
-  PmsKnowledgeRecyclePreviewRespVO,
-  PmsKnowledgeRecycleRespVO
-} from '@/api/pms/kb/recycle'
-import { getKnowledgeContentRecyclePreview } from '@/api/pms/kb/recycle'
-import { FilePreview } from '@/components/FilePreview'
-import { formatDate } from '@/utils/formatTime'
-import { PmsKnowledgeObjectType } from '@/views/pms/kb/utils/constants'
-import { formatKnowledgeFileSize } from '@/views/pms/kb/utils/format'
-
-defineOptions({ name: 'PmsKnowledgeRecycleDetail' })
-
-const props = defineProps<{
-  detail: PmsKnowledgeRecycleDetailRespVO
-}>()
-const emit = defineEmits<{
-  back: []
-  restore: [record: PmsKnowledgeRecycleRespVO]
-  'permanent-delete': [record: PmsKnowledgeRecycleRespVO]
-}>()
-
-type DetailNode = {
-  key: string
-  id: number
-  type: number
-  name: string
-  parentId?: number
-  folderId?: number
-}
-
-const currentKey = ref('')
-const previewLoading = ref(false)
-const preview = ref<PmsKnowledgeRecyclePreviewRespVO>()
-const nodes = computed<DetailNode[]>(() => [
-  {
-    key: nodeKey(props.detail.root.type, props.detail.root.entityId),
-    id: props.detail.root.entityId,
-    type: props.detail.root.type,
-    name: props.detail.root.name
-  },
-  ...props.detail.children.map((item) => ({
-    key: nodeKey(item.type, item.id),
-    id: item.id,
-    type: item.type,
-    name: item.name,
-    parentId: item.parentId,
-    folderId: item.folderId
-  }))
-])
-const currentNode = computed(
-  () => nodes.value.find((node) => node.key === currentKey.value) || nodes.value[0]
-)
-const currentChildren = computed(() => {
-  if (!currentNode.value || currentNode.value.type !== PmsKnowledgeObjectType.FOLDER) return []
-  return nodes.value.filter(
-    (node) =>
-      node.key !== currentNode.value.key &&
-      (node.parentId === currentNode.value.id ||
-        ((!node.parentId || node.parentId === 0) && node.folderId === currentNode.value.id))
-  )
-})
-const breadcrumbs = computed(() => {
-  if (!currentNode.value) return []
-  const result: DetailNode[] = []
-  let node: DetailNode | undefined = currentNode.value
-  while (node) {
-    result.unshift(node)
-    const parentId = node.parentId || node.folderId
-    node = parentId ? nodes.value.find((item) => item.id === parentId) : undefined
-  }
-  if (result[0]?.key !== nodes.value[0]?.key) result.unshift(nodes.value[0])
-  return result
-})
-
-function nodeKey(type: number, id: number) {
-  return `${type}-${id}`
-}
-
-/** 打开回收站详情节点，并按需加载文档或文件预览 */
-async function openNode(key: string) {
-  currentKey.value = key
-  const node = nodes.value.find((item) => item.key === key)
-  if (!node || node.type === PmsKnowledgeObjectType.FOLDER) {
-    preview.value = undefined
-    return
-  }
-  previewLoading.value = true
-  try {
-    preview.value = await getKnowledgeContentRecyclePreview(props.detail.root.id, node.id)
-  } finally {
-    previewLoading.value = false
-  }
-}
-
-onMounted(() => openNode(nodes.value[0]?.key || ''))
-</script>

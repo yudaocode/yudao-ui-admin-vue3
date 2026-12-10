@@ -1,3 +1,166 @@
+<script lang="ts" setup>
+import type {
+  PmsWorkItemCommentRespVO,
+  PmsWorkItemCommentSaveReqVO
+} from '@/api/pms/pm/workitem/comment'
+
+import {
+  createWorkItemComment,
+  deleteWorkItemComment,
+  getWorkItemCommentList,
+  updateWorkItemComment
+} from '@/api/pms/pm/workitem/comment'
+import { useUserStore } from '@/store/modules/user'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'PmsWorkItemComment' })
+
+const props = withDefaults(
+  defineProps<{
+    workItemId: number
+    editable: boolean
+    showTitle?: boolean
+  }>(),
+  { showTitle: true }
+)
+const emit = defineEmits<{ changed: [] }>()
+
+const message = useMessage()
+const loginUser = computed(() => useUserStore().getUser)
+const loginUserId = computed(() => loginUser.value.id)
+
+const loading = ref(false)
+const submitting = ref(false)
+const commentList = ref<PmsWorkItemCommentRespVO[]>([])
+const newContent = ref('')
+const replyMainId = ref<number>() // 当前回复的主评论编号
+const replyUserId = ref<number>()
+const replyUserName = ref('')
+const replyContent = ref('')
+const editingId = ref<number>()
+const editingContent = ref('')
+
+/** 加载评论列表 */
+async function loadCommentList() {
+  loading.value = true
+  try {
+    commentList.value = await getWorkItemCommentList(props.workItemId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 发表评论 */
+async function submitRootComment() {
+  if (!newContent.value.trim()) {
+    message.warning('请输入评论内容')
+    return
+  }
+  submitting.value = true
+  try {
+    await createWorkItemComment({
+      ...getDefaultCommentData(),
+      content: newContent.value
+    })
+    message.success('评论成功')
+    newContent.value = ''
+    await loadCommentList()
+    emit('changed')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 开始回复评论 */
+function startReply(
+  mainComment: PmsWorkItemCommentRespVO,
+  targetComment: PmsWorkItemCommentRespVO
+) {
+  replyMainId.value = mainComment.id
+  replyUserId.value = targetComment.userId
+  replyUserName.value = targetComment.userName || '-'
+  replyContent.value = ''
+}
+
+/** 取消回复评论 */
+function cancelReply() {
+  replyMainId.value = undefined
+  replyUserId.value = undefined
+  replyUserName.value = ''
+  replyContent.value = ''
+}
+
+/** 提交评论回复 */
+async function submitReply() {
+  if (!replyContent.value.trim() || !replyMainId.value) {
+    message.warning('请输入回复内容')
+    return
+  }
+  submitting.value = true
+  try {
+    await createWorkItemComment({
+      ...getDefaultCommentData(),
+      mainId: replyMainId.value,
+      replyUserId: replyUserId.value,
+      content: replyContent.value
+    })
+    message.success('回复成功')
+    cancelReply()
+    await loadCommentList()
+    emit('changed')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 开始编辑评论 */
+function startEdit(comment: PmsWorkItemCommentRespVO) {
+  editingId.value = comment.id
+  editingContent.value = comment.content
+}
+
+/** 取消编辑评论 */
+function cancelEdit() {
+  editingId.value = undefined
+  editingContent.value = ''
+}
+
+/** 提交评论修改 */
+async function submitEdit(comment: PmsWorkItemCommentRespVO) {
+  if (!editingContent.value.trim()) {
+    message.warning('请输入评论内容')
+    return
+  }
+  await updateWorkItemComment({
+    ...comment,
+    content: editingContent.value
+  })
+  message.success('更新成功')
+  cancelEdit()
+  await loadCommentList()
+  emit('changed')
+}
+
+/** 删除评论 */
+async function handleDelete(comment: PmsWorkItemCommentRespVO) {
+  await deleteWorkItemComment(comment.id!)
+  message.success('删除成功')
+  await loadCommentList()
+  emit('changed')
+}
+
+/** 获得默认评论数据 */
+function getDefaultCommentData(): PmsWorkItemCommentSaveReqVO {
+  return {
+    workItemId: props.workItemId,
+    content: ''
+  }
+}
+
+/** 工作项变化时刷新评论 */
+watch(() => props.workItemId, loadCommentList, { immediate: true })
+</script>
+
 <template>
   <el-divider v-if="showTitle" content-position="left">评论</el-divider>
   <div v-loading="loading">
@@ -166,168 +329,3 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import type {
-  PmsWorkItemCommentRespVO,
-  PmsWorkItemCommentSaveReqVO
-} from '@/api/pms/pm/workitem/comment'
-import {
-  createWorkItemComment,
-  deleteWorkItemComment,
-  getWorkItemCommentList,
-  updateWorkItemComment
-} from '@/api/pms/pm/workitem/comment'
-import { useUserStore } from '@/store/modules/user'
-import { formatDate } from '@/utils/formatTime'
-
-defineOptions({ name: 'PmsWorkItemComment' })
-
-const props = withDefaults(
-  defineProps<{
-    workItemId: number
-    editable: boolean
-    showTitle?: boolean
-  }>(),
-  { showTitle: true }
-)
-const emit = defineEmits<{ changed: [] }>() // 定义 changed 事件，用于评论变化后的回调
-
-const message = useMessage() // 消息弹窗
-const loginUser = computed(() => useUserStore().getUser) // 当前登录用户
-const loginUserId = computed(() => loginUser.value.id) // 当前登录用户编号
-const loading = ref(false) // 评论加载中
-const submitting = ref(false) // 评论提交中
-const commentList = ref<PmsWorkItemCommentRespVO[]>([]) // 评论列表
-const newContent = ref('') // 新评论内容
-const replyMainId = ref<number>() // 当前回复的主评论编号
-const replyUserId = ref<number>() // 当前回复对象用户编号
-const replyUserName = ref('') // 当前回复对象姓名
-const replyContent = ref('') // 回复内容
-const editingId = ref<number>() // 当前编辑的评论编号
-const editingContent = ref('') // 编辑中的评论内容
-
-/** 查询工作项评论列表 */
-async function getCommentList() {
-  loading.value = true
-  try {
-    commentList.value = await getWorkItemCommentList(props.workItemId)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 发表评论 */
-async function submitRootComment() {
-  if (!newContent.value.trim()) {
-    message.warning('请输入评论内容')
-    return
-  }
-  submitting.value = true
-  try {
-    await createWorkItemComment({
-      ...getDefaultCommentData(),
-      content: newContent.value
-    })
-    message.success('评论成功')
-    newContent.value = ''
-    await getCommentList()
-    emit('changed')
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 开始回复评论 */
-function startReply(
-  mainComment: PmsWorkItemCommentRespVO,
-  targetComment: PmsWorkItemCommentRespVO
-) {
-  replyMainId.value = mainComment.id
-  replyUserId.value = targetComment.userId
-  replyUserName.value = targetComment.userName || '-'
-  replyContent.value = ''
-}
-
-/** 取消回复评论 */
-function cancelReply() {
-  replyMainId.value = undefined
-  replyUserId.value = undefined
-  replyUserName.value = ''
-  replyContent.value = ''
-}
-
-/** 提交评论回复 */
-async function submitReply() {
-  if (!replyContent.value.trim() || !replyMainId.value) {
-    message.warning('请输入回复内容')
-    return
-  }
-  submitting.value = true
-  try {
-    await createWorkItemComment({
-      ...getDefaultCommentData(),
-      mainId: replyMainId.value,
-      replyUserId: replyUserId.value,
-      content: replyContent.value
-    })
-    message.success('回复成功')
-    cancelReply()
-    await getCommentList()
-    emit('changed')
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 开始编辑评论 */
-function startEdit(comment: PmsWorkItemCommentRespVO) {
-  editingId.value = comment.id
-  editingContent.value = comment.content
-}
-
-/** 取消编辑评论 */
-function cancelEdit() {
-  editingId.value = undefined
-  editingContent.value = ''
-}
-
-/** 提交评论修改 */
-async function submitEdit(comment: PmsWorkItemCommentRespVO) {
-  if (!editingContent.value.trim()) {
-    message.warning('请输入评论内容')
-    return
-  }
-  await updateWorkItemComment({
-    ...comment,
-    content: editingContent.value
-  })
-  message.success('更新成功')
-  cancelEdit()
-  await getCommentList()
-  emit('changed')
-}
-
-/** 删除评论 */
-async function handleDelete(comment: PmsWorkItemCommentRespVO) {
-  await deleteWorkItemComment(comment.id!)
-  message.success('删除成功')
-  await getCommentList()
-  emit('changed')
-}
-
-/** 获得默认评论数据 */
-function getDefaultCommentData(): PmsWorkItemCommentSaveReqVO {
-  return {
-    workItemId: props.workItemId,
-    content: ''
-  }
-}
-
-/** 监听工作项变化并刷新评论 */
-watch(
-  () => props.workItemId,
-  () => getCommentList(),
-  { immediate: true }
-)
-</script>

@@ -3,12 +3,12 @@ import type { PmsKnowledgeInteractionItemRespVO } from '../types'
 
 /** 知识收藏（关注）分页 Request VO */
 export interface PmsKnowledgeFavoritePageReqVO extends PageParam {
-  type?: number // 对象类型
+  type?: number // 对象类型，参见 PmsKnowledgeObjectTypeEnum 枚举
 }
 
 /** 知识收藏（关注）保存 Request VO */
 export interface PmsKnowledgeFavoriteSaveReqVO {
-  type: number // 对象类型
+  type: number // 对象类型，参见 PmsKnowledgeObjectTypeEnum 枚举
   entityId: number // 对象编号
 }
 
@@ -25,7 +25,7 @@ export const deleteKnowledgeFavorite = async (type: number, entityId: number) =>
   })
 }
 
-/** 查询关注列表分页 */
+/** 查询我的关注分页 */
 export const getKnowledgeFavoritePage = async (params: PmsKnowledgeFavoritePageReqVO) => {
   return await request.get<PageResult<PmsKnowledgeInteractionItemRespVO[]>>({
     url: '/pms/kb/favorite/page',
@@ -33,7 +33,7 @@ export const getKnowledgeFavoritePage = async (params: PmsKnowledgeFavoritePageR
   })
 }
 
-/** 查询指定知识库内的关注内容 */
+/** 查询知识库内我的关注列表 */
 export const getKnowledgeFavoriteList = async (libraryId: number) => {
   return await request.get<PmsKnowledgeInteractionItemRespVO[]>({
     url: '/pms/kb/favorite/list',

@@ -1,5 +1,191 @@
+<!-- 知识库新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { PmsKnowledgeLibrarySaveReqVO } from '@/api/pms/kb/library'
+import type { PmsKnowledgeLibraryTemplateRespVO } from '@/api/pms/kb/library/template'
+
+import {
+  createKnowledgeLibrary,
+  getKnowledgeLibrary,
+  updateKnowledgeLibrary
+} from '@/api/pms/kb/library'
+import { getSimpleKnowledgeLibraryTemplateList } from '@/api/pms/kb/library/template'
+import { getCurrentUserId } from '@/utils/auth'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+import { KnowledgeMemberForm } from '../components'
+
+/** 知识库表单数据：编辑时带上响应中的创建人，用于判断可见范围是否可改 */
+type KnowledgeLibraryFormData = PmsKnowledgeLibrarySaveReqVO & { creatorUserId?: number }
+
+defineOptions({ name: 'PmsKnowledgeLibraryForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const templateSelecting = ref(false)
+const title = computed(() => {
+  if (templateSelecting.value) return '选择知识库模板'
+  return formType.value === 'update' ? '编辑知识库' : '新建知识库'
+})
+const formLoading = ref(false)
+const templateLoading = ref(false)
+const templateList = ref<PmsKnowledgeLibraryTemplateRespVO[]>([])
+const selectedTemplateId = ref(0) // 0 表示空白知识库
+const formData = ref<KnowledgeLibraryFormData>(getDefaultFormData())
+const currentUserId = getCurrentUserId() // 创建人用户编号，不能重复加入初始成员
+const initialAdminUserIds = ref<number[]>([]) // 创建时的初始管理员
+const initialMemberUserIds = ref<number[]>([]) // 创建时的普通成员
+const formRules = reactive<FormRules>({
+  name: [{ required: true, message: '请输入知识库名称', trigger: 'blur' }],
+  openStatus: [{ required: true, message: '请选择可见范围', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const memberFormRef = ref<InstanceType<typeof KnowledgeMemberForm>>()
+const selectedTemplate = computed(() =>
+  templateList.value.find((template) => template.id === selectedTemplateId.value)
+)
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  templateSelecting.value = !id
+  selectedTemplateId.value = 0
+  resetForm()
+  if (!id) {
+    await getTemplateList()
+  } else {
+    formLoading.value = true
+    try {
+      formData.value = {
+        ...(await getKnowledgeLibrary(id)),
+        adminUserIds: [],
+        memberUserIds: [],
+        templateId: undefined
+      }
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 加载知识库模板 */
+async function getTemplateList() {
+  templateLoading.value = true
+  try {
+    templateList.value = await getSimpleKnowledgeLibraryTemplateList()
+  } finally {
+    templateLoading.value = false
+  }
+}
+
+/** 进入知识库基本信息表单 */
+function handleTemplateNext() {
+  formData.value = selectedTemplate.value
+    ? {
+        ...getDefaultFormData(),
+        name: selectedTemplate.value.name,
+        description: selectedTemplate.value.description,
+        coverUrl: selectedTemplate.value.coverUrl,
+        templateId: selectedTemplateId.value
+      }
+    : getDefaultFormData()
+  resetInitialMembers()
+  templateSelecting.value = false
+  nextTick(() => formRef.value?.clearValidate())
+}
+
+/** 返回知识库模板选择 */
+function handleTemplateBack() {
+  templateSelecting.value = true
+}
+
+/** 重置创建时的初始成员 */
+function resetInitialMembers() {
+  initialAdminUserIds.value = []
+  initialMemberUserIds.value = []
+}
+
+/** 校验初始管理员和普通成员不能重复 */
+function validateInitialMembers() {
+  const memberUserIdSet = new Set(initialMemberUserIds.value)
+  return !initialAdminUserIds.value.some((userId) => memberUserIdSet.has(userId))
+}
+
+/** 打开知识库成员表单 */
+function handleMemberForm() {
+  if (!formData.value.id) return
+  memberFormRef.value?.open(formData.value.id)
+}
+
+/** 处理知识库成员更新成功 */
+function handleMemberSuccess() {
+  emit('success')
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  if (formType.value === 'create' && !validateInitialMembers()) {
+    message.warning('同一用户不能同时设置为初始管理员和普通成员')
+    return
+  }
+  // 提交请求
+  formLoading.value = true
+  try {
+    if (formType.value === 'create') {
+      await createKnowledgeLibrary({
+        ...formData.value,
+        adminUserIds: [...initialAdminUserIds.value],
+        memberUserIds: [...initialMemberUserIds.value]
+      })
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateKnowledgeLibrary(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = getDefaultFormData()
+  resetInitialMembers()
+  formRef.value?.resetFields()
+}
+
+/** 获得默认表单数据 */
+function getDefaultFormData(): PmsKnowledgeLibrarySaveReqVO {
+  return {
+    id: undefined,
+    name: '',
+    description: '',
+    openStatus: false,
+    coverUrl: undefined,
+    adminUserIds: [],
+    memberUserIds: [],
+    templateId: undefined
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
+  <Dialog v-model="dialogVisible" :title="title" width="680px">
     <!-- 知识库模板选择 -->
     <div
       v-if="formType === 'create' && templateSelecting"
@@ -173,7 +359,7 @@
         <el-button
           v-if="formType === 'update'"
           v-hasPermi="['pms:kb:library:update']"
-          @click="openMemberForm"
+          @click="handleMemberForm"
         >
           成员管理
         </el-button>
@@ -208,184 +394,3 @@
   <!-- 知识库成员管理 -->
   <KnowledgeMemberForm ref="memberFormRef" @success="handleMemberSuccess" />
 </template>
-
-<script lang="ts" setup>
-import type { PmsKnowledgeLibrarySaveReqVO } from '@/api/pms/kb/library'
-import {
-  createKnowledgeLibrary,
-  getKnowledgeLibrary,
-  getKnowledgeLibraryTemplateList,
-  updateKnowledgeLibrary
-} from '@/api/pms/kb/library'
-import type { PmsKnowledgeLibraryTemplateRespVO } from '@/api/pms/kb/library/template'
-import { getCurrentUserId } from '@/utils/auth'
-import { UserSelectV2 } from '@/views/system/user/components'
-import type { FormRules } from 'element-plus'
-import { KnowledgeMemberForm } from '../components'
-
-defineOptions({ name: 'PmsKnowledgeLibraryForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否显示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单提交中
-const formType = ref('') // 表单类型：create - 新增；update - 修改
-const templateSelecting = ref(false) // 是否正在选择知识库模板
-const templateLoading = ref(false) // 模板加载中
-const templateList = ref<PmsKnowledgeLibraryTemplateRespVO[]>([]) // 知识库模板列表
-const selectedTemplateId = ref(0) // 0 表示空白知识库
-/** 知识库表单数据：编辑时带上响应中的创建人，用于判断可见范围是否可改 */
-type KnowledgeLibraryFormData = PmsKnowledgeLibrarySaveReqVO & { creatorUserId?: number }
-
-const formData = ref<KnowledgeLibraryFormData>(getDefaultFormData()) // 表单数据
-const currentUserId = getCurrentUserId() // 创建人用户编号，不能重复加入初始成员
-const initialAdminUserIds = ref<number[]>([]) // 创建时的初始管理员
-const initialMemberUserIds = ref<number[]>([]) // 创建时的普通成员
-const formRules = reactive<FormRules>({
-  name: [{ required: true, message: '请输入知识库名称', trigger: 'blur' }],
-  openStatus: [{ required: true, message: '请选择可见范围', trigger: 'change' }]
-}) // 表单校验规则
-const formRef = ref() // 表单 Ref
-const memberFormRef = ref() // 知识库成员表单 Ref
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const selectedTemplate = computed(() =>
-  templateList.value.find((template) => template.id === selectedTemplateId.value)
-) // 当前选中的知识库模板
-
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  formType.value = type
-  templateSelecting.value = type === 'create'
-  dialogTitle.value =
-    type === 'create' && templateSelecting.value ? '选择知识库模板' : t('action.' + type)
-  selectedTemplateId.value = 0
-  resetForm()
-  if (type === 'create') {
-    await getTemplateList()
-  } else if (id) {
-    formLoading.value = true
-    try {
-      formData.value = {
-        ...(await getKnowledgeLibrary(id)),
-        adminUserIds: [],
-        memberUserIds: [],
-        templateId: undefined
-      }
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 查询知识库模板 */
-async function getTemplateList() {
-  templateLoading.value = true
-  try {
-    templateList.value = await getKnowledgeLibraryTemplateList()
-  } finally {
-    templateLoading.value = false
-  }
-}
-
-/** 进入知识库基本信息表单 */
-function handleTemplateNext() {
-  formData.value = selectedTemplate.value
-    ? {
-        ...getDefaultFormData(),
-        name: selectedTemplate.value.name,
-        description: selectedTemplate.value.description,
-        coverUrl: selectedTemplate.value.coverUrl,
-        templateId: selectedTemplateId.value
-      }
-    : getDefaultFormData()
-  resetInitialMembers()
-  templateSelecting.value = false
-  dialogTitle.value = '新建知识库'
-  nextTick(() => formRef.value?.clearValidate())
-}
-
-/** 返回知识库模板选择 */
-function handleTemplateBack() {
-  templateSelecting.value = true
-  dialogTitle.value = '选择知识库模板'
-}
-
-/** 重置创建时的初始成员 */
-function resetInitialMembers() {
-  initialAdminUserIds.value = []
-  initialMemberUserIds.value = []
-}
-
-/** 校验初始管理员和普通成员不能重复 */
-function validateInitialMembers() {
-  const memberUserIdSet = new Set(initialMemberUserIds.value)
-  return !initialAdminUserIds.value.some((userId) => memberUserIdSet.has(userId))
-}
-
-/** 打开知识库成员表单 */
-function openMemberForm() {
-  if (!formData.value.id) return
-  memberFormRef.value?.open(formData.value.id)
-}
-
-/** 处理知识库成员更新成功 */
-function handleMemberSuccess() {
-  emit('success')
-}
-
-/** 提交表单 */
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  if (formType.value === 'create' && !validateInitialMembers()) {
-    message.warning('同一用户不能同时设置为初始管理员和普通成员')
-    return
-  }
-  // 提交请求
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await createKnowledgeLibrary({
-        ...formData.value,
-        adminUserIds: [...initialAdminUserIds.value],
-        memberUserIds: [...initialMemberUserIds.value]
-      })
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateKnowledgeLibrary(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = getDefaultFormData()
-  resetInitialMembers()
-  formRef.value?.resetFields()
-}
-
-/** 获得默认表单数据 */
-function getDefaultFormData(): PmsKnowledgeLibrarySaveReqVO {
-  return {
-    id: undefined,
-    name: '',
-    description: '',
-    openStatus: false,
-    coverUrl: undefined,
-    adminUserIds: [],
-    memberUserIds: [],
-    templateId: undefined
-  }
-}
-</script>

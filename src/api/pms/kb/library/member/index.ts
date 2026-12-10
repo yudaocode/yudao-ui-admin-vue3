@@ -10,7 +10,7 @@ export interface PmsKnowledgeLibraryMemberRespVO {
   deptName?: string // 部门名称
   parentDeptId?: number // 父部门编号
   parentDeptName?: string // 父部门名称
-  level: number // 成员等级
+  level: number // 成员等级，参见 PmsKnowledgeLibraryMemberLevelEnum 枚举
 }
 
 /** 知识库成员更新项 Request VO */
@@ -34,7 +34,7 @@ export const getKnowledgeLibraryMemberList = async (libraryId: number) => {
   })
 }
 
-/** 修改知识库成员列表 */
+/** 更新知识库成员列表 */
 export const updateKnowledgeLibraryMemberList = async (
   data: PmsKnowledgeLibraryUpdateMemberListReqVO
 ) => {

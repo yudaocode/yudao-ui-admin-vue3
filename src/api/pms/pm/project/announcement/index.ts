@@ -28,7 +28,7 @@ export const getProjectAnnouncementList = async (projectId: number) => {
   })
 }
 
-/** 查询项目公告详情 */
+/** 查询项目公告 */
 export const getProjectAnnouncement = async (id: number) => {
   return await request.get<PmsProjectAnnouncementRespVO>({
     url: '/pms/pm/project-announcement/get',
@@ -41,7 +41,7 @@ export const createProjectAnnouncement = async (data: PmsProjectAnnouncementSave
   return await request.post<number>({ url: '/pms/pm/project-announcement/create', data })
 }
 
-/** 修改项目公告 */
+/** 更新项目公告 */
 export const updateProjectAnnouncement = async (data: PmsProjectAnnouncementSaveReqVO) => {
   return await request.put<boolean>({ url: '/pms/pm/project-announcement/update', data })
 }

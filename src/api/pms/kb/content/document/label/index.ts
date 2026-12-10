@@ -21,7 +21,7 @@ export interface PmsKnowledgeDocumentLabelPageReqVO extends PageParam {
   labelId: number // 文档标签编号
 }
 
-/** 查询文档标签详情 */
+/** 查询文档标签 */
 export const getKnowledgeDocumentLabel = async (id: number) => {
   return await request.get<PmsKnowledgeDocumentLabelRespVO>({
     url: '/pms/kb/document-label/get',
@@ -41,7 +41,7 @@ export const createKnowledgeDocumentLabel = async (data: PmsKnowledgeDocumentLab
   return await request.post<number>({ url: '/pms/kb/document-label/create', data })
 }
 
-/** 修改文档标签 */
+/** 更新文档标签 */
 export const updateKnowledgeDocumentLabel = async (data: PmsKnowledgeDocumentLabelSaveReqVO) => {
   return await request.put<boolean>({ url: '/pms/kb/document-label/update', data })
 }
@@ -51,7 +51,7 @@ export const deleteKnowledgeDocumentLabel = async (id: number) => {
   return await request.delete<boolean>({ url: '/pms/kb/document-label/delete', params: { id } })
 }
 
-/** 查询标签下的文档分页 */
+/** 查询指定标签的文档分页 */
 export const getKnowledgeDocumentPageByLabel = async (
   params: PmsKnowledgeDocumentLabelPageReqVO
 ) => {

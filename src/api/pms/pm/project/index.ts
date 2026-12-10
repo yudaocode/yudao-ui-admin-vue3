@@ -3,18 +3,18 @@ import request from '@/config/axios'
 /** 项目分页 Request VO */
 export interface PmsProjectPageReqVO extends PageParam {
   name?: string // 项目名称
-  sceneType?: number // 列表场景
+  sceneType?: number // 列表场景，参见 PmsProjectSceneTypeEnum 枚举
   groupId?: number // 个人项目分组编号
-  status?: number // 项目状态
-  sortType?: number // 排序类型
+  status?: number // 项目状态，参见 PmsProjectStatusEnum 枚举
+  sortType?: number // 排序类型，参见 PmsProjectSortTypeEnum 枚举
 }
 
 /** 项目新增/修改 Request VO */
 export interface PmsProjectSaveReqVO {
   id?: number // 项目编号
   name: string // 项目名称
-  type: number // 项目类型
-  level: number // 项目优先级
+  type: number // 项目类型，参见 PmsProjectTypeEnum 枚举
+  level: number // 项目优先级，参见 PmsProjectLevelEnum 枚举
   description?: string // 项目描述
   openStatus: boolean // 是否公开
   icon: string // 项目图标
@@ -27,9 +27,9 @@ export interface PmsProjectSaveReqVO {
 export interface PmsProjectRespVO {
   id: number // 项目编号
   name: string // 项目名称
-  status: number // 项目状态
-  type: number // 项目类型
-  level: number // 项目优先级
+  status: number // 项目状态，参见 PmsProjectStatusEnum 枚举
+  type: number // 项目类型，参见 PmsProjectTypeEnum 枚举
+  level: number // 项目优先级，参见 PmsProjectLevelEnum 枚举
   description?: string // 项目描述
   openStatus: boolean // 是否公开
   icon: string // 项目图标
@@ -64,9 +64,9 @@ export interface PmsProjectOverviewTrendPointRespVO {
 export interface PmsProjectOverviewAssignedWorkItemRespVO {
   id: number // 工作项编号
   serialNumber: number // 项目内序号
-  type: number // 工作项类型
+  type: number // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
   name: string // 工作项标题
-  status: number // 语义状态
+  status: number // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
   endTime?: number // 截止时间
   progress: number // 完成进度
 }
@@ -77,7 +77,7 @@ export interface PmsProjectOverviewRespVO {
   pendingCount: number // 未开始工作项数量
   processingCount: number // 进行中工作项数量
   completedCount: number // 已完成工作项数量
-  typeCountMap: Record<number, number> // 按工作项类型统计
+  typeCountMap: Record<number, number> // 按工作项类型统计，键为工作项类型（参见 PmsWorkItemTypeEnum 枚举）
   completedTrends: PmsProjectOverviewTrendPointRespVO[] // 近十四日完成趋势
   assignedWorkItems: PmsProjectOverviewAssignedWorkItemRespVO[] // 分配给当前用户的未完成工作项
 }
@@ -102,7 +102,7 @@ export const createProject = async (data: PmsProjectSaveReqVO) => {
   return await request.post<number>({ url: '/pms/pm/project/create', data })
 }
 
-/** 修改项目 */
+/** 更新项目 */
 export const updateProject = async (data: PmsProjectSaveReqVO) => {
   return await request.put<boolean>({ url: '/pms/pm/project/update', data })
 }
@@ -117,7 +117,7 @@ export const recycleProject = async (id: number) => {
   return await request.put<boolean>({ url: '/pms/pm/project/recycle', params: { id } })
 }
 
-/** 恢复回收站项目 */
+/** 恢复项目 */
 export const restoreProject = async (id: number) => {
   return await request.put<boolean>({ url: '/pms/pm/project/restore', params: { id } })
 }
@@ -127,7 +127,7 @@ export const deleteProject = async (id: number) => {
   return await request.delete<boolean>({ url: '/pms/pm/project/delete', params: { id } })
 }
 
-/** 查询项目概览 */
+/** 查询项目概况 */
 export const getProjectOverview = async (projectId: number) => {
   return await request.get<PmsProjectOverviewRespVO>({
     url: '/pms/pm/project/overview',

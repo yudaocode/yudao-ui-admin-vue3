@@ -5,7 +5,7 @@ export interface PmsKnowledgeGroupRespVO {
   id: number // 知识库分组编号
   name: string // 分组名称
   sort: number // 显示顺序
-  type: number // 分组类型
+  type: number // 分组类型，参见 PmsKnowledgeGroupTypeEnum 枚举
   libraryCount: number // 分组内知识库数量
   createTime: number // 创建时间
 }
@@ -33,12 +33,12 @@ export interface PmsKnowledgeLibraryMoveGroupReqVO {
   groupId?: number // 目标分组编号；为空表示移出分组
 }
 
-/** 查询当前用户的知识库分组列表 */
+/** 查询知识库分组列表 */
 export const getKnowledgeGroupList = async () => {
   return await request.get<PmsKnowledgeGroupRespVO[]>({ url: '/pms/kb/group/list' })
 }
 
-/** 查询知识库分组详情 */
+/** 查询知识库分组 */
 export const getKnowledgeGroup = async (id: number) => {
   return await request.get<PmsKnowledgeGroupRespVO>({ url: '/pms/kb/group/get', params: { id } })
 }
@@ -48,12 +48,12 @@ export const createKnowledgeGroup = async (data: PmsKnowledgeGroupSaveReqVO) => 
   return await request.post<number>({ url: '/pms/kb/group/create', data })
 }
 
-/** 修改知识库分组 */
+/** 更新知识库分组 */
 export const updateKnowledgeGroup = async (data: PmsKnowledgeGroupSaveReqVO) => {
   return await request.put<boolean>({ url: '/pms/kb/group/update', data })
 }
 
-/** 修改知识库分组排序 */
+/** 更新知识库分组排序 */
 export const updateKnowledgeGroupSort = async (items: PmsKnowledgeGroupSortItemReqVO[]) => {
   const data: PmsKnowledgeGroupSortReqVO = { items }
   return await request.put<boolean>({ url: '/pms/kb/group/update-sort', data })

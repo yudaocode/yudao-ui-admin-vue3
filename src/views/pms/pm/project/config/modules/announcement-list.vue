@@ -1,3 +1,57 @@
+<!-- 项目公告列表 -->
+<script lang="ts" setup>
+import type { PmsProjectAnnouncementRespVO } from '@/api/pms/pm/project/announcement'
+
+import {
+  deleteProjectAnnouncement,
+  getProjectAnnouncementList
+} from '@/api/pms/pm/project/announcement'
+import { dateFormatter } from '@/utils/formatTime'
+
+import ProjectAnnouncementForm from './announcement-form.vue'
+
+defineOptions({ name: 'PmsProjectAnnouncementList' })
+
+const props = defineProps<{ projectId: number; editable: boolean }>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<PmsProjectAnnouncementRespVO[]>([])
+const formRef = ref<InstanceType<typeof ProjectAnnouncementForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    list.value = await getProjectAnnouncementList(props.projectId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑项目公告 */
+function handleForm(id?: number) {
+  return formRef.value?.open(props.projectId, id)
+}
+
+/** 删除项目公告 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteProjectAnnouncement(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <div>
     <!-- 公告列表标题与操作 -->
@@ -7,7 +61,7 @@
         v-if="editable"
         v-hasPermi="['pms:pm:project:update']"
         type="primary"
-        @click="openForm('create')"
+        @click="handleForm()"
       >
         发布公告
       </el-button>
@@ -45,7 +99,7 @@
             v-hasPermi="['pms:pm:project:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -61,60 +115,7 @@
       </el-table-column>
     </el-table>
 
-    <!-- 添加或修改项目公告对话框 -->
-    <ProjectAnnouncementForm ref="formRef" @success="getList" />
+    <!-- 表单弹窗 -->
+    <ProjectAnnouncementForm ref="formRef" @success="handleRefresh" />
   </div>
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import type { PmsProjectAnnouncementRespVO } from '@/api/pms/pm/project/announcement'
-import {
-  deleteProjectAnnouncement,
-  getProjectAnnouncementList
-} from '@/api/pms/pm/project/announcement'
-import ProjectAnnouncementForm from './announcement-form.vue'
-
-defineOptions({ name: 'PmsProjectAnnouncementList' })
-
-const props = defineProps<{ projectId: number; editable: boolean }>()
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(true) // 列表的加载中
-const list = ref<PmsProjectAnnouncementRespVO[]>([]) // 列表的数据
-const formRef = ref<InstanceType<typeof ProjectAnnouncementForm>>() // 公告表单 Ref
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    list.value = await getProjectAnnouncementList(props.projectId)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, props.projectId, id)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteProjectAnnouncement(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

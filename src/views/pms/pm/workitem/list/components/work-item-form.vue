@@ -1,5 +1,167 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { PmsWorkItemSaveReqVO } from '@/api/pms/pm/workitem'
+
+import { getProject } from '@/api/pms/pm/project'
+import { createWorkItem, getWorkItem, updateWorkItem } from '@/api/pms/pm/workitem'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { IterationSelect } from '@/views/pms/pm/iteration/components'
+import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
+import {
+  PmsProjectType,
+  PmsWorkItemDefectType,
+  PmsWorkItemPriority,
+  PmsWorkItemType
+} from '@/views/pms/pm/utils/constants'
+import { getWorkItemTypeName } from '@/views/pms/pm/utils/format'
+
+import { WorkItemSelect } from '../../components'
+import { WorkItemLabelList, WorkItemLabelSelect } from '../../label/components'
+
+defineOptions({ name: 'PmsWorkItemForm' })
+const emit = defineEmits<{ success: [] }>()
+
+type WorkItemFormType = 'create' | 'update'
+
+interface WorkItemCreateContext {
+  projectId: number
+  projectType: number
+  type: number
+  iterationId?: number
+}
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref<WorkItemFormType>('create')
+const projectId = ref(0)
+const projectType = ref<number>(PmsProjectType.GENERAL)
+const type = ref<number>(PmsWorkItemType.TASK)
+const workItemTypeName = computed(() => getWorkItemTypeName(type.value))
+const title = computed(
+  () => `${formType.value === 'create' ? '新建' : '编辑'}${workItemTypeName.value}`
+)
+const formLoading = ref(false)
+const formData = ref<PmsWorkItemSaveReqVO>(getDefaultFormData())
+const formRules = computed(() => ({
+  name: [{ required: true, message: `${workItemTypeName.value}标题不能为空`, trigger: 'blur' }],
+  priority: [{ required: true, message: '优先级不能为空', trigger: 'change' }],
+  startTime: [{ validator: validateWorkItemTimeRange, trigger: 'change' }],
+  endTime: [{ validator: validateWorkItemTimeRange, trigger: 'change' }],
+  defectType:
+    type.value === PmsWorkItemType.DEFECT
+      ? [{ required: true, message: '缺陷类型不能为空', trigger: 'change' }]
+      : []
+}))
+const formRef = ref<FormInstance>()
+const labelManageRef = ref<InstanceType<typeof WorkItemLabelList>>()
+const labelSelectRef = ref<InstanceType<typeof WorkItemLabelSelect>>()
+
+/** 打开表单 */
+async function open(
+  currentFormType: WorkItemFormType,
+  id?: number,
+  createContext?: WorkItemCreateContext
+) {
+  formType.value = currentFormType
+  formLoading.value = true
+  try {
+    if (currentFormType === 'update' && id) {
+      // 修改场景通过工作项详情确定项目和事项类型
+      const workItem = await getWorkItem(id)
+      projectId.value = workItem.projectId
+      projectType.value = (await getProject(workItem.projectId)).type
+      type.value = workItem.type
+      formData.value = {
+        ...workItem,
+        fileUrls: workItem.fileUrls ?? [],
+        labelIds: workItem.labelIds ?? []
+      }
+      dialogVisible.value = true
+      return
+    }
+    // 新建场景没有工作项编号，需要由业务入口提供项目和事项类型
+    if (!createContext) return
+    projectId.value = createContext.projectId
+    projectType.value = createContext.projectType
+    type.value = createContext.type
+    resetForm()
+    formData.value.iterationId = createContext.iterationId
+    dialogVisible.value = true
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 校验工作项时间范围 */
+function validateWorkItemTimeRange(
+  _rule: unknown,
+  _value: unknown,
+  callback: (error?: Error) => void
+) {
+  if (
+    formData.value.startTime &&
+    formData.value.endTime &&
+    Number(formData.value.startTime) >= Number(formData.value.endTime)
+  ) {
+    callback(new Error('开始时间必须早于截止时间'))
+    return
+  }
+  callback()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formType.value === 'create') {
+      await createWorkItem(formData.value)
+      message.success('创建成功')
+    } else {
+      await updateWorkItem(formData.value)
+      message.success('更新成功')
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = getDefaultFormData()
+  formRef.value?.resetFields()
+}
+
+/** 获得表单默认值 */
+function getDefaultFormData(): PmsWorkItemSaveReqVO {
+  return {
+    projectId: projectId.value,
+    type: type.value,
+    name: '',
+    priority: PmsWorkItemPriority.MEDIUM,
+    memberUserIds: [],
+    progress: 0,
+    defectType: type.value === PmsWorkItemType.DEFECT ? PmsWorkItemDefectType.FUNCTION : undefined,
+    fileUrls: [],
+    labelIds: [],
+    childWorkItemNames: []
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" max-height="55vh" scroll :title="dialogTitle" width="900px">
+  <Dialog v-model="dialogVisible" max-height="55vh" scroll :title="title" width="900px">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -7,7 +169,6 @@
       :rules="formRules"
       label-width="96px"
     >
-      <!-- 基本信息 -->
       <el-form-item :label="`${workItemTypeName}标题`" prop="name">
         <el-input
           v-model="formData.name"
@@ -208,160 +369,3 @@
   <!-- 标签管理 -->
   <WorkItemLabelList ref="labelManageRef" @success="labelSelectRef?.getWorkItemLabelList()" />
 </template>
-
-<script lang="ts" setup>
-import { getProject } from '@/api/pms/pm/project'
-import type { PmsWorkItemSaveReqVO } from '@/api/pms/pm/workitem'
-import { createWorkItem, getWorkItem, updateWorkItem } from '@/api/pms/pm/workitem'
-import {
-  PmsProjectType,
-  PmsWorkItemDefectType,
-  PmsWorkItemPriority,
-  PmsWorkItemType
-} from '@/views/pms/pm/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { getWorkItemTypeName } from '@/views/pms/pm/utils/format'
-import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
-import { IterationSelect } from '@/views/pms/pm/iteration/components'
-import { WorkItemSelect } from '../../components'
-import { WorkItemLabelList, WorkItemLabelSelect } from '../../label/components'
-
-defineOptions({ name: 'PmsWorkItemForm' })
-
-type WorkItemFormType = 'create' | 'update'
-
-interface WorkItemCreateContext {
-  projectId: number
-  projectType: number
-  type: number
-  iterationId?: number
-}
-
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否展示
-const formLoading = ref(false) // 表单加载中
-const formType = ref<WorkItemFormType>('create') // 表单类型
-const projectId = ref(0) // 项目编号
-const projectType = ref<number>(PmsProjectType.GENERAL) // 项目类型
-const type = ref<number>(PmsWorkItemType.TASK) // 工作项类型
-const formData = ref<PmsWorkItemSaveReqVO>(getDefaultFormData()) // 表单数据
-const workItemTypeName = computed(() => getWorkItemTypeName(type.value)) // 工作项业务名称
-const dialogTitle = computed(
-  () => `${formType.value === 'create' ? '新建' : '编辑'}${workItemTypeName.value}`
-) // 弹窗标题
-const formRules = computed(() => ({
-  name: [{ required: true, message: `${workItemTypeName.value}标题不能为空`, trigger: 'blur' }],
-  priority: [{ required: true, message: '优先级不能为空', trigger: 'change' }],
-  startTime: [{ validator: validateWorkItemTimeRange, trigger: 'change' }],
-  endTime: [{ validator: validateWorkItemTimeRange, trigger: 'change' }],
-  defectType:
-    type.value === PmsWorkItemType.DEFECT
-      ? [{ required: true, message: '缺陷类型不能为空', trigger: 'change' }]
-      : []
-})) // 表单校验规则
-const formRef = ref() // 表单 Ref
-const labelManageRef = ref<InstanceType<typeof WorkItemLabelList>>() // 标签列表弹窗 Ref
-const labelSelectRef = ref<InstanceType<typeof WorkItemLabelSelect>>() // 标签选择 Ref
-const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
-
-/** 打开工作项表单 */
-async function open(
-  currentFormType: WorkItemFormType,
-  id?: number,
-  createContext?: WorkItemCreateContext
-) {
-  formType.value = currentFormType
-  formLoading.value = true
-  try {
-    if (currentFormType === 'update' && id) {
-      // 修改场景通过工作项详情确定项目和事项类型
-      const workItem = await getWorkItem(id)
-      projectId.value = workItem.projectId
-      projectType.value = (await getProject(workItem.projectId)).type
-      type.value = workItem.type
-      formData.value = {
-        ...workItem,
-        fileUrls: workItem.fileUrls ?? [],
-        labelIds: workItem.labelIds ?? []
-      }
-      dialogVisible.value = true
-      return
-    }
-    // 新建场景没有工作项编号，需要由业务入口提供项目和事项类型
-    if (!createContext) {
-      return
-    }
-    projectId.value = createContext.projectId
-    projectType.value = createContext.projectType
-    type.value = createContext.type
-    resetForm()
-    formData.value.iterationId = createContext.iterationId
-    dialogVisible.value = true
-  } finally {
-    formLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开表单
-
-/** 校验工作项时间范围 */
-function validateWorkItemTimeRange(
-  _rule: unknown,
-  _value: unknown,
-  callback: (error?: Error) => void
-) {
-  if (
-    formData.value.startTime &&
-    formData.value.endTime &&
-    Number(formData.value.startTime) >= Number(formData.value.endTime)
-  ) {
-    callback(new Error('开始时间必须早于截止时间'))
-    return
-  }
-  callback()
-}
-
-/** 提交表单 */
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value || !(await formRef.value.validate())) {
-    return
-  }
-  // 新增或修改工作项
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await createWorkItem(formData.value)
-      message.success('创建成功')
-    } else {
-      await updateWorkItem(formData.value)
-      message.success('更新成功')
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = getDefaultFormData()
-  formRef.value?.resetFields()
-}
-
-/** 获得表单默认值 */
-function getDefaultFormData(): PmsWorkItemSaveReqVO {
-  return {
-    projectId: projectId.value,
-    type: type.value,
-    name: '',
-    priority: PmsWorkItemPriority.MEDIUM,
-    memberUserIds: [],
-    progress: 0,
-    defectType: type.value === PmsWorkItemType.DEFECT ? PmsWorkItemDefectType.FUNCTION : undefined,
-    fileUrls: [],
-    labelIds: [],
-    childWorkItemNames: []
-  }
-}
-</script>

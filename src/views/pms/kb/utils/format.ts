@@ -1,5 +1,6 @@
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { formatFileSize } from '@/utils/file'
+
 import { PmsKnowledgeDocumentStatus, PmsKnowledgeObjectType } from './constants'
 
 /** 格式化知识对象类型名称 */

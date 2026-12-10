@@ -1,3 +1,30 @@
+<script lang="ts" setup>
+import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
+
+import { getKnowledgeDocumentLabelList } from '@/api/pms/kb/content/document/label'
+
+defineOptions({ name: 'PmsKnowledgeDocumentLabelSelect' })
+defineProps<{
+  modelValue: number[]
+}>()
+const emit = defineEmits<{
+  'update:modelValue': [value: number[]]
+}>()
+
+const loading = ref(false)
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([])
+
+/** 初始化 */
+onMounted(async () => {
+  loading.value = true
+  try {
+    labelList.value = await getKnowledgeDocumentLabelList()
+  } finally {
+    loading.value = false
+  }
+})
+</script>
+
 <template>
   <el-select
     :model-value="modelValue"
@@ -11,30 +38,3 @@
     <el-option v-for="label in labelList" :key="label.id" :label="label.name" :value="label.id" />
   </el-select>
 </template>
-
-<script lang="ts" setup>
-import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
-import { getKnowledgeDocumentLabelList } from '@/api/pms/kb/content/document/label'
-
-defineOptions({ name: 'PmsKnowledgeDocumentLabelSelect' })
-
-defineProps<{
-  modelValue: number[]
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number[]]
-}>()
-
-const loading = ref(false)
-const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([])
-
-onMounted(async () => {
-  loading.value = true
-  try {
-    labelList.value = await getKnowledgeDocumentLabelList()
-  } finally {
-    loading.value = false
-  }
-})
-</script>

@@ -1,3 +1,87 @@
+<!-- 项目设置页 -->
+<script lang="ts" setup>
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+
+import { getProject } from '@/api/pms/pm/project'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { parseId } from '@/utils/id'
+import { PmsProjectStatus } from '@/views/pms/pm/utils/constants'
+
+import ProjectAnnouncementList from './modules/announcement-list.vue'
+import ProjectBasicInfo from './modules/basic-info.vue'
+import ProjectCollaborationConfig from './modules/collaboration-config.vue'
+import ProjectMemberList from './modules/member-list.vue'
+
+defineOptions({ name: 'PmsProjectConfig' })
+
+type ProjectConfigTab = 'basic' | 'member' | 'announcement' | 'configuration'
+
+const message = useMessage()
+const route = useRoute()
+const { push, resolve, currentRoute } = useRouter()
+const { delView } = useTagsViewStore()
+
+const loading = ref(false)
+const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO)
+const activeTab = ref<ProjectConfigTab>('basic')
+const projectId = computed(() => parseId(route.params.id) as number)
+const editable = computed(
+  () => project.value.writeStatus && project.value.status === PmsProjectStatus.ACTIVE
+)
+
+/** 加载项目详情 */
+async function loadProject() {
+  loading.value = true
+  try {
+    project.value = await getProject(projectId.value)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 切换项目设置页签 */
+function handleTabChange(tab: string | number) {
+  const tabs = String(tab)
+  const url = resolve({
+    name: String(route.name),
+    params: route.params,
+    query: {
+      ...route.query,
+      tabs
+    }
+  }).href
+  window.history.replaceState(window.history.state, '', url)
+}
+
+/** 根据路由初始化项目设置页签 */
+function initActiveTab() {
+  activeTab.value = String(route.query.tabs || 'basic') as ProjectConfigTab
+}
+
+/** 关闭项目设置 */
+function close() {
+  delView(unref(currentRoute))
+  push({ name: 'PmsProjectDetail', params: { id: projectId.value } })
+}
+
+/** 初始化 */
+onMounted(() => {
+  if (!projectId.value) {
+    message.warning('参数错误，项目不能为空！')
+    close()
+    return
+  }
+  initActiveTab()
+  loadProject()
+})
+
+/** 同步浏览器前进、后退触发的页签变化 */
+watch(
+  () => route.query.tabs,
+  () => initActiveTab()
+)
+</script>
+
 <template>
   <ContentWrap v-loading="loading">
     <!-- 项目设置标题 -->
@@ -41,86 +125,3 @@
     </el-tabs>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { PmsProjectRespVO } from '@/api/pms/pm/project'
-import { getProject } from '@/api/pms/pm/project'
-import { PmsProjectStatus } from '@/views/pms/pm/utils/constants'
-import ProjectAnnouncementList from './modules/announcement-list.vue'
-import ProjectBasicInfo from './modules/basic-info.vue'
-import ProjectCollaborationConfig from './modules/collaboration-config.vue'
-import ProjectMemberList from './modules/member-list.vue'
-
-defineOptions({ name: 'PmsProjectConfig' })
-
-type ProjectConfigTab = 'basic' | 'member' | 'announcement' | 'configuration'
-
-const message = useMessage() // 消息弹窗
-const route = useRoute() // 当前路由
-const { push, resolve, currentRoute } = useRouter() // 路由操作
-const { delView } = useTagsViewStore() // 页签视图操作
-const loading = ref(false) // 项目设置加载中
-const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO) // 项目详情
-const activeTab = ref<ProjectConfigTab>('basic') // 当前配置页签
-const projectId = computed(() => parseId(route.params.id) as number) // 当前项目编号
-const editable = computed(
-  () => project.value.writeStatus && project.value.status === PmsProjectStatus.ACTIVE
-) // 当前项目是否允许编辑
-
-/** 查询项目详情 */
-async function loadProject() {
-  loading.value = true
-  try {
-    project.value = await getProject(projectId.value)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 切换项目设置页签 */
-function handleTabChange(tab: string | number) {
-  const tabs = String(tab)
-  const url = resolve({
-    name: String(route.name),
-    params: route.params,
-    query: {
-      ...route.query,
-      tabs
-    }
-  }).href
-  window.history.replaceState(window.history.state, '', url)
-}
-
-/** 根据路由初始化项目设置页签 */
-function initActiveTab() {
-  activeTab.value = String(route.query.tabs || 'basic') as ProjectConfigTab
-}
-
-/** 关闭项目设置 */
-function close() {
-  delView(unref(currentRoute))
-  push({ name: 'PmsProjectDetail', params: { id: projectId.value } })
-}
-
-/** 初始化 */
-onMounted(() => {
-  if (!projectId.value) {
-    message.warning('参数错误，项目不能为空！')
-    close()
-    return
-  }
-  // 初始化路由指定页签
-  initActiveTab()
-  // 查询项目设置基础数据
-  loadProject()
-})
-
-/** 同步浏览器前进、后退触发的页签变化 */
-watch(
-  () => route.query.tabs,
-  () => initActiveTab()
-)
-</script>

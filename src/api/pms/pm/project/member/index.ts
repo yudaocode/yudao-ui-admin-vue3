@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** 项目成员保存项 Request VO */
 export interface PmsProjectMemberSaveMemberReqVO {
   userId: number // 后台用户编号
-  level: number // 成员权限级别
+  level: number // 成员权限级别，参见 PmsProjectMemberLevelEnum 枚举
 }
 
 /** 项目成员保存 Request VO */
@@ -17,7 +17,7 @@ export interface PmsProjectMemberRespVO {
   userId: number // 后台用户编号
   nickname: string // 用户昵称
   avatar?: string // 用户头像
-  level: number // 成员权限级别
+  level: number // 成员权限级别，参见 PmsProjectMemberLevelEnum 枚举
   creatorStatus?: boolean // 是否项目创建人
 }
 
@@ -29,7 +29,7 @@ export const getProjectMemberList = async (projectId: number) => {
   })
 }
 
-/** 修改项目成员列表 */
+/** 更新项目成员列表 */
 export const updateProjectMemberList = async (
   projectId: number,
   members: PmsProjectMemberSaveMemberReqVO[]

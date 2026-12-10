@@ -1,3 +1,270 @@
+<!-- 迭代详情页 -->
+<script lang="ts" setup>
+import type { EChartsOption } from 'echarts'
+
+import type { PmsIterationOverviewRespVO, PmsIterationRespVO } from '@/api/pms/pm/iteration'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
+
+import {
+  completeIteration,
+  deleteIteration,
+  getIteration,
+  getIterationOverview
+} from '@/api/pms/pm/iteration'
+import { getProject } from '@/api/pms/pm/project'
+import { getWorkItemPage } from '@/api/pms/pm/workitem'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+import { parseId } from '@/utils/id'
+import { getAllPageItems } from '@/utils/page'
+import { checkPermi } from '@/utils/permission'
+import { IterationForm, IterationStartForm } from '@/views/pms/pm/iteration/components'
+import {
+  PmsIterationOverviewCardOptions,
+  PmsIterationStatus,
+  PmsProjectStatus,
+  PmsProjectType,
+  PmsWorkItemStatusType,
+  PmsWorkItemType
+} from '@/views/pms/pm/utils/constants'
+import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils/format'
+import { WorkItemAllList, WorkItemList } from '@/views/pms/pm/workitem/list/components'
+
+defineOptions({ name: 'PmsIterationDetail' })
+
+const { push } = useRouter()
+const route = useRoute()
+const message = useMessage()
+
+const loading = ref(false)
+const activeTab = ref<'overview' | 'items'>('overview')
+const activeWorkItemTab = ref<'all' | 'requirement' | 'task' | 'defect'>('all')
+const iteration = ref<PmsIterationRespVO>()
+const project = ref<PmsProjectRespVO>()
+const workItemList = ref<PmsWorkItemRespVO[]>([])
+const formRef = ref<InstanceType<typeof IterationForm>>()
+const startFormRef = ref<InstanceType<typeof IterationStartForm>>()
+const editable = computed(() =>
+  Boolean(project.value?.writeStatus && project.value.status === PmsProjectStatus.ACTIVE)
+) // 项目进行中且有写权限时允许编辑迭代
+const overview = ref<PmsIterationOverviewRespVO>({
+  totalCount: 0,
+  pendingCount: 0,
+  processingCount: 0,
+  completedCount: 0,
+  progress: 0,
+  typeCountMap: {},
+  typeStatusCountMap: {},
+  statusTrends: [],
+  burnDowns: [],
+  recentActivities: []
+})
+const cards = computed(() =>
+  PmsIterationOverviewCardOptions.map((option) => ({
+    label: option.label,
+    value: overview.value[option.field]
+  }))
+)
+const typeDistribution = computed(() =>
+  getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE).map((option) => ({
+    type: option.value,
+    name: option.label,
+    count: overview.value.typeCountMap[option.value] || 0
+  }))
+)
+const statusTrendChartOptions = computed<EChartsOption>(() => ({
+  tooltip: { trigger: 'axis' },
+  legend: { top: 0, data: ['已完成', '进行中', '未开始'] },
+  grid: { top: 40, right: 16, bottom: 12, left: 12, containLabel: true },
+  xAxis: {
+    type: 'category',
+    boundaryGap: false,
+    data: overview.value.statusTrends.map((item) => item.date.slice(5))
+  },
+  yAxis: { type: 'value', minInterval: 1 },
+  series: [
+    {
+      name: '已完成',
+      type: 'line',
+      data: overview.value.statusTrends.map((item) => item.completedCount),
+      itemStyle: { color: '#36b37e' }
+    },
+    {
+      name: '进行中',
+      type: 'line',
+      data: overview.value.statusTrends.map((item) => item.processingCount),
+      itemStyle: { color: '#ffab00' }
+    },
+    {
+      name: '未开始',
+      type: 'line',
+      data: overview.value.statusTrends.map((item) => item.pendingCount),
+      itemStyle: { color: '#0065ff' }
+    }
+  ]
+})) // 近 14 天事项状态趋势
+const distributionChartOptions = computed<EChartsOption>(() => ({
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  legend: { bottom: 0, data: ['已完成', '进行中', '未开始'] },
+  grid: { top: 10, right: 16, bottom: 36, left: 12, containLabel: true },
+  xAxis: { type: 'value', minInterval: 1 },
+  yAxis: { type: 'category', data: typeDistribution.value.map((item) => item.name) },
+  series: [
+    {
+      name: '已完成',
+      type: 'bar',
+      stack: 'total',
+      data: typeDistribution.value.map(
+        (item) =>
+          overview.value.typeStatusCountMap[item.type]?.[PmsWorkItemStatusType.COMPLETED] || 0
+      ),
+      itemStyle: { color: '#36b37e' }
+    },
+    {
+      name: '进行中',
+      type: 'bar',
+      stack: 'total',
+      data: typeDistribution.value.map(
+        (item) =>
+          overview.value.typeStatusCountMap[item.type]?.[PmsWorkItemStatusType.PROCESSING] || 0
+      ),
+      itemStyle: { color: '#ffab00' }
+    },
+    {
+      name: '未开始',
+      type: 'bar',
+      stack: 'total',
+      data: typeDistribution.value.map(
+        (item) => overview.value.typeStatusCountMap[item.type]?.[PmsWorkItemStatusType.PENDING] || 0
+      ),
+      itemStyle: { color: '#0065ff' }
+    }
+  ]
+})) // 事项类型和状态交叉分布
+const statusDistribution = computed(() => {
+  const statusCountMap = {
+    [PmsWorkItemStatusType.PENDING]: overview.value.pendingCount,
+    [PmsWorkItemStatusType.PROCESSING]: overview.value.processingCount,
+    [PmsWorkItemStatusType.COMPLETED]: overview.value.completedCount
+  }
+  return getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE).map((option) => ({
+    name: option.label,
+    count: statusCountMap[option.value],
+    progressStatus:
+      option.value === PmsWorkItemStatusType.COMPLETED ? ('success' as const) : undefined
+  }))
+})
+const teamNames = computed(() => {
+  const names = new Set<string>()
+  workItemList.value.forEach((item) => {
+    if (item.assigneeUserName) names.add(item.assigneeUserName)
+    item.memberUserNames?.forEach((name) => names.add(name))
+  })
+  return Array.from(names)
+})
+
+/** 加载迭代概览数据 */
+async function loadData() {
+  if (!iteration.value) return
+  loading.value = true
+  try {
+    const currentIteration = iteration.value
+    const [currentOverview, currentWorkItems] = await Promise.all([
+      getIterationOverview(currentIteration.id!),
+      getAllPageItems<PmsWorkItemRespVO>((pageNo, pageSize) => {
+        const params = {
+          pageNo,
+          pageSize,
+          projectId: currentIteration.projectId,
+          iterationId: currentIteration.id
+        }
+        return getWorkItemPage(params)
+      })
+    ])
+    overview.value = currentOverview
+    workItemList.value = currentWorkItems
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 计算工作项类型占比 */
+function getTypePercentage(count: number) {
+  return overview.value.totalCount > 0 ? Math.round((count * 100) / overview.value.totalCount) : 0
+}
+
+/** 开始迭代 */
+function handleStartForm() {
+  if (iteration.value) {
+    startFormRef.value?.open(iteration.value)
+  }
+}
+
+/** 处理迭代更多操作 */
+function handleIterationCommand(command: 'edit' | 'delete') {
+  if (!iteration.value) return
+  if (command === 'edit') {
+    formRef.value?.open('update', iteration.value.projectId, iteration.value.id)
+    return
+  }
+  handleDelete()
+}
+
+/** 完成迭代 */
+async function handleComplete() {
+  if (!iteration.value) return
+  try {
+    await message.confirm(`确认完成迭代“${iteration.value.name}”吗？`)
+    await completeIteration(iteration.value.id!)
+    message.success('迭代已完成')
+    await handleIterationChanged()
+  } catch {}
+}
+
+/** 删除迭代 */
+async function handleDelete() {
+  if (!iteration.value) return
+  try {
+    await message.delConfirm(`确认删除迭代“${iteration.value.name}”吗？`)
+    await deleteIteration(iteration.value.id!)
+    message.success('删除成功')
+    close()
+  } catch {}
+}
+
+/** 刷新迭代详情和概览 */
+async function handleIterationChanged() {
+  if (!iteration.value?.id) return
+  iteration.value = await getIteration(iteration.value.id)
+  await loadData()
+}
+
+/** 返回所属项目的迭代列表 */
+function close() {
+  if (!iteration.value) return
+  push({
+    name: 'PmsProjectDetail',
+    params: { id: iteration.value.projectId },
+    query: { tabs: 'iteration' }
+  })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  loading.value = true
+  try {
+    // 加载迭代及所属项目
+    iteration.value = await getIteration(parseId(route.params.id) as number)
+    project.value = await getProject(iteration.value.projectId)
+    // 加载迭代统计和事项
+    await loadData()
+  } finally {
+    loading.value = false
+  }
+})
+</script>
+
 <template>
   <ContentWrap v-loading="loading">
     <!-- 迭代详情标题 -->
@@ -27,7 +294,7 @@
             checkPermi(['pms:pm:iteration:update'])
           "
           type="primary"
-          @click="openStartForm"
+          @click="handleStartForm"
         >
           开始迭代
         </el-button>
@@ -233,274 +500,7 @@
       </el-tabs>
     </div>
   </ContentWrap>
-  <!-- 迭代编辑和开始弹窗 -->
+  <!-- 表单弹窗 -->
   <IterationForm ref="formRef" @success="handleIterationChanged" />
   <IterationStartForm ref="startFormRef" @success="handleIterationChanged" />
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { EChartsOption } from 'echarts'
-import type { PmsIterationOverviewRespVO, PmsIterationRespVO } from '@/api/pms/pm/iteration'
-import {
-  completeIteration,
-  deleteIteration,
-  getIteration,
-  getIterationOverview
-} from '@/api/pms/pm/iteration'
-import type { PmsProjectRespVO } from '@/api/pms/pm/project'
-import { getProject } from '@/api/pms/pm/project'
-import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
-import { getWorkItemPage } from '@/api/pms/pm/workitem'
-import { formatDate } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { checkPermi } from '@/utils/permission'
-import {
-  PmsIterationStatus,
-  PmsIterationOverviewCardOptions,
-  PmsProjectStatus,
-  PmsProjectType,
-  PmsWorkItemStatusType,
-  PmsWorkItemType
-} from '@/views/pms/pm/utils/constants'
-import { getAllPageItems } from '@/utils/page'
-import { WorkItemAllList, WorkItemList } from '@/views/pms/pm/workitem/list/components'
-import { IterationForm, IterationStartForm } from '@/views/pms/pm/iteration/components'
-import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils/format'
-
-defineOptions({ name: 'PmsIterationDetail' })
-
-const { push } = useRouter() // 路由操作
-const route = useRoute() // 当前路由
-const message = useMessage() // 消息弹窗
-const loading = ref(false) // 数据加载中
-const activeTab = ref<'overview' | 'items'>('overview') // 当前详情页签
-const activeWorkItemTab = ref<'all' | 'requirement' | 'task' | 'defect'>('all') // 当前事项类型页签
-const iteration = ref<PmsIterationRespVO>() // 当前迭代
-const project = ref<PmsProjectRespVO>() // 所属项目
-const workItemList = ref<PmsWorkItemRespVO[]>([]) // 迭代事项列表
-const formRef = ref<InstanceType<typeof IterationForm>>() // 迭代表单 Ref
-const startFormRef = ref<InstanceType<typeof IterationStartForm>>() // 开始迭代表单 Ref
-const editable = computed(() =>
-  Boolean(project.value?.writeStatus && project.value.status === PmsProjectStatus.ACTIVE)
-) // 是否允许编辑迭代
-const overview = ref<PmsIterationOverviewRespVO>({
-  totalCount: 0,
-  pendingCount: 0,
-  processingCount: 0,
-  completedCount: 0,
-  progress: 0,
-  typeCountMap: {},
-  typeStatusCountMap: {},
-  statusTrends: [],
-  burnDowns: [],
-  recentActivities: []
-}) // 迭代概览
-const cards = computed(() =>
-  PmsIterationOverviewCardOptions.map((option) => ({
-    label: option.label,
-    value: overview.value[option.field]
-  }))
-) // 状态统计卡片
-const typeDistribution = computed(() =>
-  getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE).map((option) => ({
-    type: option.value,
-    name: option.label,
-    count: overview.value.typeCountMap[option.value] || 0
-  }))
-) // 事项类型分布
-const statusTrendChartOptions = computed<EChartsOption>(() => ({
-  tooltip: { trigger: 'axis' },
-  legend: { top: 0, data: ['已完成', '进行中', '未开始'] },
-  grid: { top: 40, right: 16, bottom: 12, left: 12, containLabel: true },
-  xAxis: {
-    type: 'category',
-    boundaryGap: false,
-    data: overview.value.statusTrends.map((item) => item.date.slice(5))
-  },
-  yAxis: { type: 'value', minInterval: 1 },
-  series: [
-    {
-      name: '已完成',
-      type: 'line',
-      data: overview.value.statusTrends.map((item) => item.completedCount),
-      itemStyle: { color: '#36b37e' }
-    },
-    {
-      name: '进行中',
-      type: 'line',
-      data: overview.value.statusTrends.map((item) => item.processingCount),
-      itemStyle: { color: '#ffab00' }
-    },
-    {
-      name: '未开始',
-      type: 'line',
-      data: overview.value.statusTrends.map((item) => item.pendingCount),
-      itemStyle: { color: '#0065ff' }
-    }
-  ]
-})) // 近 14 天事项状态趋势
-const distributionChartOptions = computed<EChartsOption>(() => ({
-  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-  legend: { bottom: 0, data: ['已完成', '进行中', '未开始'] },
-  grid: { top: 10, right: 16, bottom: 36, left: 12, containLabel: true },
-  xAxis: { type: 'value', minInterval: 1 },
-  yAxis: { type: 'category', data: typeDistribution.value.map((item) => item.name) },
-  series: [
-    {
-      name: '已完成',
-      type: 'bar',
-      stack: 'total',
-      data: typeDistribution.value.map(
-        (item) =>
-          overview.value.typeStatusCountMap[item.type]?.[PmsWorkItemStatusType.COMPLETED] || 0
-      ),
-      itemStyle: { color: '#36b37e' }
-    },
-    {
-      name: '进行中',
-      type: 'bar',
-      stack: 'total',
-      data: typeDistribution.value.map(
-        (item) =>
-          overview.value.typeStatusCountMap[item.type]?.[PmsWorkItemStatusType.PROCESSING] || 0
-      ),
-      itemStyle: { color: '#ffab00' }
-    },
-    {
-      name: '未开始',
-      type: 'bar',
-      stack: 'total',
-      data: typeDistribution.value.map(
-        (item) => overview.value.typeStatusCountMap[item.type]?.[PmsWorkItemStatusType.PENDING] || 0
-      ),
-      itemStyle: { color: '#0065ff' }
-    }
-  ]
-})) // 事项类型和状态交叉分布
-const statusDistribution = computed(() => {
-  const statusCountMap = {
-    [PmsWorkItemStatusType.PENDING]: overview.value.pendingCount,
-    [PmsWorkItemStatusType.PROCESSING]: overview.value.processingCount,
-    [PmsWorkItemStatusType.COMPLETED]: overview.value.completedCount
-  }
-  return getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE).map((option) => ({
-    name: option.label,
-    count: statusCountMap[option.value],
-    progressStatus:
-      option.value === PmsWorkItemStatusType.COMPLETED ? ('success' as const) : undefined
-  }))
-}) // 当前状态分布
-const teamNames = computed(() => {
-  const names = new Set<string>()
-  workItemList.value.forEach((item) => {
-    if (item.assigneeUserName) names.add(item.assigneeUserName)
-    item.memberUserNames?.forEach((name) => names.add(name))
-  })
-  return Array.from(names)
-}) // 迭代参与成员
-
-/** 加载迭代概览数据 */
-async function loadData() {
-  if (!iteration.value) return
-  loading.value = true
-  try {
-    const currentIteration = iteration.value
-    // 并行加载页面所需数据
-    const [currentOverview, currentWorkItems] = await Promise.all([
-      getIterationOverview(currentIteration.id!),
-      getAllPageItems<PmsWorkItemRespVO>((pageNo, pageSize) => {
-        const params = {
-          pageNo,
-          pageSize,
-          projectId: currentIteration.projectId,
-          iterationId: currentIteration.id
-        }
-        return getWorkItemPage(params)
-      })
-    ])
-    overview.value = currentOverview
-    workItemList.value = currentWorkItems
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 计算工作项类型占比 */
-function getTypePercentage(count: number) {
-  return overview.value.totalCount > 0 ? Math.round((count * 100) / overview.value.totalCount) : 0
-}
-
-/** 打开开始迭代弹窗 */
-function openStartForm() {
-  if (iteration.value) {
-    startFormRef.value?.open(iteration.value)
-  }
-}
-
-/** 处理迭代更多操作 */
-function handleIterationCommand(command: 'edit' | 'delete') {
-  if (!iteration.value) return
-  if (command === 'edit') {
-    formRef.value?.open('update', iteration.value.projectId, iteration.value.id)
-    return
-  }
-  handleDelete()
-}
-
-/** 完成迭代 */
-async function handleComplete() {
-  if (!iteration.value) return
-  try {
-    await message.confirm(`确认完成迭代“${iteration.value.name}”吗？`)
-    await completeIteration(iteration.value.id!)
-    message.success('迭代已完成')
-    await handleIterationChanged()
-  } catch {}
-}
-
-/** 删除迭代 */
-async function handleDelete() {
-  if (!iteration.value) return
-  try {
-    await message.delConfirm(`确认删除迭代“${iteration.value.name}”吗？`)
-    await deleteIteration(iteration.value.id!)
-    message.success('删除成功')
-    close()
-  } catch {}
-}
-
-/** 刷新迭代详情和概览 */
-async function handleIterationChanged() {
-  if (!iteration.value?.id) return
-  iteration.value = await getIteration(iteration.value.id)
-  await loadData()
-}
-
-/** 返回所属项目的迭代列表 */
-function close() {
-  if (!iteration.value) {
-    return
-  }
-  push({
-    name: 'PmsProjectDetail',
-    params: { id: iteration.value.projectId },
-    query: { tabs: 'iteration' }
-  })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  loading.value = true
-  try {
-    // 1. 查询迭代及所属项目
-    iteration.value = await getIteration(parseId(route.params.id) as number)
-    project.value = await getProject(iteration.value.projectId)
-    // 2. 加载迭代统计和事项
-    await loadData()
-  } finally {
-    loading.value = false
-  }
-})
-</script>

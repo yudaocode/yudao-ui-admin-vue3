@@ -1,3 +1,47 @@
+<script lang="ts" setup>
+import type { ElTree } from 'element-plus'
+
+import type { KnowledgeContentView, KnowledgeTreeNode } from '../types'
+
+import {
+  canDeleteKnowledgeContent,
+  canEditKnowledgeContent,
+  canManageKnowledgeContent
+} from '@/views/pms/kb/utils/permission'
+
+import { getKnowledgeTreeNodeIcon } from '../types'
+
+defineOptions({ name: 'PmsKnowledgeLibrarySidebar' })
+const props = defineProps<{
+  treeData: KnowledgeTreeNode[]
+  currentNodeKey?: string
+  activeView: KnowledgeContentView
+  writeStatus: boolean
+  canCreateFolder: boolean
+  canCreateDocument: boolean
+}>()
+const emit = defineEmits<{
+  home: []
+  create: [command: 'document' | 'folder' | 'upload']
+  'node-click': [node: KnowledgeTreeNode]
+  'node-action': [node: KnowledgeTreeNode, command: string]
+  recycle: []
+}>()
+
+const treeRef = ref<InstanceType<typeof ElTree>>()
+const defaultExpandedNodeKeys = computed(() => (props.currentNodeKey ? [props.currentNodeKey] : [])) // 默认展开当前内容的目录链路
+
+/** 同步目录树的当前节点，并自动展开其全部父级目录 */
+async function setCurrentNode() {
+  await nextTick()
+  treeRef.value?.setCurrentKey(props.currentNodeKey, true)
+}
+
+watch([() => props.currentNodeKey, () => props.treeData], () => {
+  setCurrentNode()
+})
+</script>
+
 <template>
   <div class="px-4px pb-16px pl-16px pt-8px text-14px">
     <!-- 主页入口 -->
@@ -22,7 +66,7 @@
           v-if="canCreateFolder || canCreateDocument"
           v-hasPermi="['pms:kb:library:update']"
           trigger="click"
-          @command="emit('create', $event)"
+          @command="emit('create', $event as 'document' | 'folder' | 'upload')"
         >
           <el-button link><Icon icon="ep:plus" /></el-button>
           <template #dropdown>
@@ -62,7 +106,7 @@
               canDeleteKnowledgeContent(data.currentUserLevel)
             "
             trigger="click"
-            @command="emit('node-action', data, $event)"
+            @command="emit('node-action', data, $event as string)"
           >
             <el-button class="!h-24px !w-24px opacity-0 group-hover:opacity-100" link @click.stop
               ><Icon icon="ep:more-filled"
@@ -135,45 +179,6 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { ElTree } from 'element-plus'
-import {
-  getKnowledgeTreeNodeIcon,
-  type KnowledgeContentView,
-  type KnowledgeTreeNode
-} from '../types'
-import {
-  canDeleteKnowledgeContent,
-  canEditKnowledgeContent,
-  canManageKnowledgeContent
-} from '@/views/pms/kb/utils/permission'
-
-defineOptions({ name: 'PmsKnowledgeLibrarySidebar' })
-
-const props = defineProps<{
-  treeData: KnowledgeTreeNode[]
-  currentNodeKey?: string
-  activeView: KnowledgeContentView
-  writeStatus: boolean
-  canCreateFolder: boolean
-  canCreateDocument: boolean
-}>() // 组件参数
-const emit = defineEmits(['home', 'create', 'node-click', 'node-action', 'recycle']) // 组件事件
-const treeRef = ref<InstanceType<typeof ElTree>>() // 目录树 Ref
-
-const defaultExpandedNodeKeys = computed(() => (props.currentNodeKey ? [props.currentNodeKey] : [])) // 默认展开当前内容的目录链路
-
-/** 同步目录树的当前节点，并自动展开其全部父级目录 */
-async function setCurrentNode() {
-  await nextTick()
-  treeRef.value?.setCurrentKey(props.currentNodeKey, true)
-}
-
-watch([() => props.currentNodeKey, () => props.treeData], () => {
-  setCurrentNode()
-})
-</script>
 
 <style lang="scss" scoped>
 .knowledge-sidebar-tree {

@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface PmsIterationPageReqVO extends PageParam {
   projectId: number // 项目编号
   name?: string // 迭代名称
-  status?: number // 迭代状态
+  status?: number // 迭代状态，参见 PmsIterationStatusEnum 枚举
 }
 
 /** 项目迭代新增/修改 Request VO */
@@ -32,7 +32,7 @@ export interface PmsIterationRespVO {
   projectId: number // 项目编号
   name: string // 迭代名称
   ownerUserId?: number // 负责人用户编号
-  status: number // 迭代状态
+  status: number // 迭代状态，参见 PmsIterationStatusEnum 枚举
   ownerUserName?: string // 负责人姓名
   startTime?: number | string // 开始时间
   endTime?: number | string // 结束时间
@@ -78,14 +78,14 @@ export interface PmsIterationOverviewRespVO {
   processingCount: number // 进行中工作项数量
   completedCount: number // 已完成工作项数量
   progress: number // 完成进度百分比
-  typeCountMap: Record<number, number> // 工作项类型数量统计
-  typeStatusCountMap: Record<number, Record<number, number>> // 工作项类型和状态数量统计
+  typeCountMap: Record<number, number> // 工作项类型数量统计，键为工作项类型（参见 PmsWorkItemTypeEnum 枚举）
+  typeStatusCountMap: Record<number, Record<number, number>> // 工作项类型和语义状态数量统计，外层键为工作项类型（参见 PmsWorkItemTypeEnum 枚举），内层键为语义状态（参见 PmsWorkItemStatusTypeEnum 枚举）
   statusTrends: PmsIterationOverviewTrendItemRespVO[] // 状态趋势
   burnDowns: PmsIterationOverviewBurnDownItemRespVO[] // 燃尽图数据
   recentActivities: PmsIterationOverviewActivityItemRespVO[] // 最近动态列表
 }
 
-/** 查询迭代分页 */
+/** 查询项目迭代分页 */
 export const getIterationPage = async (params: PmsIterationPageReqVO) => {
   return await request.get<PageResult<PmsIterationRespVO[]>>({
     url: '/pms/pm/iteration/page',
@@ -93,12 +93,12 @@ export const getIterationPage = async (params: PmsIterationPageReqVO) => {
   })
 }
 
-/** 查询迭代详情 */
+/** 查询项目迭代 */
 export const getIteration = async (id: number) => {
   return await request.get<PmsIterationRespVO>({ url: '/pms/pm/iteration/get', params: { id } })
 }
 
-/** 查询迭代概览 */
+/** 查询项目迭代概览 */
 export const getIterationOverview = async (id: number) => {
   return await request.get<PmsIterationOverviewRespVO>({
     url: '/pms/pm/iteration/overview',
@@ -106,27 +106,27 @@ export const getIterationOverview = async (id: number) => {
   })
 }
 
-/** 新增迭代 */
+/** 新增项目迭代 */
 export const createIteration = async (data: PmsIterationSaveReqVO) => {
   return await request.post<number>({ url: '/pms/pm/iteration/create', data })
 }
 
-/** 修改迭代 */
+/** 更新项目迭代 */
 export const updateIteration = async (data: PmsIterationSaveReqVO) => {
   return await request.put<boolean>({ url: '/pms/pm/iteration/update', data })
 }
 
-/** 开始迭代 */
+/** 开始项目迭代 */
 export const startIteration = async (data: PmsIterationStartReqVO) => {
   return await request.put<boolean>({ url: '/pms/pm/iteration/start', data })
 }
 
-/** 完成迭代 */
+/** 完成项目迭代 */
 export const completeIteration = async (id: number) => {
   return await request.put<boolean>({ url: '/pms/pm/iteration/complete', params: { id } })
 }
 
-/** 删除迭代 */
+/** 删除项目迭代 */
 export const deleteIteration = async (id: number) => {
   return await request.delete<boolean>({ url: '/pms/pm/iteration/delete', params: { id } })
 }

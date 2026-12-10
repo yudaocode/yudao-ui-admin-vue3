@@ -1,3 +1,83 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { PmsWorkItemStatusRespVO } from '@/api/pms/pm/workitem/status'
+
+import {
+  deleteWorkItemStatus,
+  getWorkItemStatus,
+  getWorkItemStatusList
+} from '@/api/pms/pm/workitem/status'
+
+defineOptions({ name: 'PmsWorkItemStatusDeleteForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref({
+  id: undefined as number | undefined,
+  statusName: '',
+  transferStatusId: undefined as number | undefined
+})
+const formRules = reactive<FormRules>({
+  transferStatusId: [{ required: true, message: '迁移目标状态不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const statusList = ref<PmsWorkItemStatusRespVO[]>([]) // 可迁移的目标状态
+
+/** 打开表单 */
+async function open(id: number) {
+  dialogVisible.value = true
+  resetForm()
+  formLoading.value = true
+  try {
+    const status = await getWorkItemStatus(id)
+    statusList.value = (await getWorkItemStatusList(status.projectId, status.workItemType)).filter(
+      (item) => item.id !== id
+    )
+    formData.value.id = status.id
+    formData.value.statusName = status.name
+    formData.value.transferStatusId = statusList.value[0]?.id
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    await deleteWorkItemStatus(formData.value.id!, formData.value.transferStatusId)
+    message.success('状态已删除，工作项迁移完成')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    statusName: '',
+    transferStatusId: undefined
+  }
+  statusList.value = []
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="迁移并删除状态" width="480px">
     <el-form
@@ -25,79 +105,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { FormRules } from 'element-plus'
-import type { PmsWorkItemStatusRespVO } from '@/api/pms/pm/workitem/status'
-import {
-  deleteWorkItemStatus,
-  getWorkItemStatus,
-  getWorkItemStatusList
-} from '@/api/pms/pm/workitem/status'
-
-defineOptions({ name: 'PmsWorkItemStatusDeleteForm' })
-
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formData = ref({
-  id: undefined as number | undefined,
-  statusName: '',
-  transferStatusId: undefined as number | undefined
-})
-const formRules = reactive<FormRules>({
-  transferStatusId: [{ required: true, message: '迁移目标状态不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-const statusList = ref<PmsWorkItemStatusRespVO[]>([]) // 可迁移目标状态列表
-
-/** 打开弹窗 */
-async function open(id: number) {
-  dialogVisible.value = true
-  resetForm()
-  formLoading.value = true
-  try {
-    const status = await getWorkItemStatus(id)
-    statusList.value = (await getWorkItemStatusList(status.projectId, status.workItemType)).filter(
-      (item) => item.id !== id
-    )
-    formData.value.id = status.id
-    formData.value.statusName = status.name
-    formData.value.transferStatusId = statusList.value[0]?.id
-  } finally {
-    formLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    await deleteWorkItemStatus(formData.value.id!, formData.value.transferStatusId)
-    message.success('状态已删除，工作项迁移完成')
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = {
-    id: undefined,
-    statusName: '',
-    transferStatusId: undefined
-  }
-  statusList.value = []
-  formRef.value?.resetFields()
-}
-</script>

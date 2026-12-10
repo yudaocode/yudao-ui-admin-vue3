@@ -3,9 +3,9 @@ import request from '@/config/axios'
 /** 工作项状态创建 Request VO */
 export interface PmsWorkItemStatusCreateReqVO {
   projectId: number // 项目编号
-  workItemType: number // 工作项类型
+  workItemType: number // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
   name: string // 状态名称
-  statusType: number // 语义状态
+  statusType: number // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
   description?: string // 状态描述
 }
 
@@ -13,7 +13,7 @@ export interface PmsWorkItemStatusCreateReqVO {
 export interface PmsWorkItemStatusConfigUpdateReqVO {
   id: number // 状态编号
   name: string // 状态名称
-  statusType: number // 语义状态
+  statusType: number // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
   description?: string // 状态描述
 }
 
@@ -38,7 +38,7 @@ export interface PmsWorkItemBoardConfigSaveBoardReqVO {
 /** 工作项看板配置保存 Request VO */
 export interface PmsWorkItemBoardConfigSaveReqVO {
   projectId: number // 项目编号
-  workItemType: number // 工作项类型
+  workItemType: number // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
   boards: PmsWorkItemBoardConfigSaveBoardReqVO[] // 看板列列表
 }
 
@@ -46,9 +46,9 @@ export interface PmsWorkItemBoardConfigSaveReqVO {
 export interface PmsWorkItemStatusRespVO {
   id: number // 状态编号
   projectId: number // 项目编号
-  workItemType: number // 工作项类型
+  workItemType: number // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
   name: string // 状态名称
-  statusType: number // 语义状态
+  statusType: number // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
   description?: string // 状态描述
   boardName: string // 所属看板列名称
   defaultStatus: boolean // 是否初始状态
@@ -68,7 +68,7 @@ export interface PmsWorkItemBoardConfigRespVO {
   unassignedStatusIds: number[] // 未放入看板的状态编号列表
 }
 
-/** 查询工作项状态详情 */
+/** 查询工作项状态 */
 export const getWorkItemStatus = async (id: number) => {
   return await request.get<PmsWorkItemStatusRespVO>({
     url: '/pms/pm/work-item-status/get',
@@ -76,7 +76,7 @@ export const getWorkItemStatus = async (id: number) => {
   })
 }
 
-/** 查询工作项状态列表 */
+/** 查询工作项看板状态列表 */
 export const getWorkItemStatusList = async (projectId: number, type: number) => {
   return await request.get<PmsWorkItemStatusRespVO[]>({
     url: '/pms/pm/work-item-status/list',
@@ -89,12 +89,12 @@ export const createWorkItemStatus = async (data: PmsWorkItemStatusCreateReqVO) =
   return await request.post<number>({ url: '/pms/pm/work-item-status/create', data })
 }
 
-/** 修改工作项状态配置 */
+/** 更新工作项状态 */
 export const updateWorkItemStatusConfig = async (data: PmsWorkItemStatusConfigUpdateReqVO) => {
   return await request.put<boolean>({ url: '/pms/pm/work-item-status/update', data })
 }
 
-/** 修改默认工作项状态 */
+/** 更新工作项初始状态 */
 export const updateDefaultWorkItemStatus = async (id: number) => {
   return await request.put<boolean>({
     url: '/pms/pm/work-item-status/update-default',
@@ -102,7 +102,7 @@ export const updateDefaultWorkItemStatus = async (id: number) => {
   })
 }
 
-/** 修改工作项状态顺序 */
+/** 更新工作项状态顺序 */
 export const updateWorkItemStatusSort = async (statusIds: number[]) => {
   return await request.put<boolean>({
     url: '/pms/pm/work-item-status/update-sort',
@@ -110,7 +110,7 @@ export const updateWorkItemStatusSort = async (statusIds: number[]) => {
   })
 }
 
-/** 查询工作项看板配置 */
+/** 查询工作项看板列和状态映射 */
 export const getWorkItemBoardConfig = async (projectId: number, type: number) => {
   return await request.get<PmsWorkItemBoardConfigRespVO>({
     url: '/pms/pm/work-item-status/get-board-config',
@@ -118,7 +118,7 @@ export const getWorkItemBoardConfig = async (projectId: number, type: number) =>
   })
 }
 
-/** 修改工作项看板配置 */
+/** 更新工作项看板列和状态映射 */
 export const updateWorkItemBoardConfig = async (
   projectId: number,
   workItemType: number,
@@ -130,7 +130,7 @@ export const updateWorkItemBoardConfig = async (
   })
 }
 
-/** 删除工作项状态 */
+/** 删除工作项状态并迁移工作项 */
 export const deleteWorkItemStatus = async (id: number, transferStatusId?: number) => {
   return await request.delete<boolean>({
     url: '/pms/pm/work-item-status/delete',

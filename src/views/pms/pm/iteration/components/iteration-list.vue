@@ -1,7 +1,159 @@
-<template>
-  <doc-alert title="【PMS】项目详情与迭代" url="https://doc.iocoder.cn/pms/pm/project/detail/" />
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
-  <!-- 迭代搜索与操作 -->
+import type { PmsIterationPageReqVO, PmsIterationRespVO } from '@/api/pms/pm/iteration'
+
+import { completeIteration, deleteIteration, getIterationPage } from '@/api/pms/pm/iteration'
+import { dateFormatter } from '@/utils/formatTime'
+import { checkPermi } from '@/utils/permission'
+import { PmsIterationStatus } from '@/views/pms/pm/utils/constants'
+import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils/format'
+
+import IterationForm from './iteration-form.vue'
+import IterationStartForm from './iteration-start-form.vue'
+
+defineOptions({ name: 'PmsIterationList' })
+
+const props = defineProps<{
+  active?: boolean
+  projectId: number
+  editable: boolean
+}>()
+
+const message = useMessage()
+const { push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const iterationList = ref<PmsIterationRespVO[]>([])
+const showFilterPopover = ref(false)
+const queryParams = reactive<PmsIterationPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  projectId: props.projectId,
+  name: '',
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof IterationForm>>()
+const startFormRef = ref<InstanceType<typeof IterationStartForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getIterationPage(queryParams)
+    iterationList.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 确认高级筛选 */
+async function handleAdvancedQuery() {
+  showFilterPopover.value = false
+  await handleQuery()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  showFilterPopover.value = false
+  await handleQuery()
+}
+
+/** 查看迭代详情 */
+function handleDetail(iteration: PmsIterationRespVO) {
+  push({
+    name: 'PmsIterationDetail',
+    params: {
+      id: iteration.id
+    }
+  })
+}
+
+/** 点击迭代行查看详情 */
+function handleRowClick(iteration: PmsIterationRespVO) {
+  handleDetail(iteration)
+}
+
+/** 处理迭代操作 */
+function handleIterationCommand(command: string, iteration: PmsIterationRespVO) {
+  if (command === 'start') {
+    handleStartForm(iteration)
+  } else if (command === 'complete') {
+    handleComplete(iteration)
+  } else if (command === 'edit') {
+    handleForm('update', iteration.id)
+  } else if (command === 'delete') {
+    handleDelete(iteration)
+  }
+}
+
+/** 新增或编辑迭代 */
+function handleForm(type: string, id?: number) {
+  formRef.value?.open(type, props.projectId, id)
+}
+
+/** 开始迭代 */
+function handleStartForm(iteration: PmsIterationRespVO) {
+  startFormRef.value?.open(iteration)
+}
+
+/** 完成迭代 */
+async function handleComplete(iteration: PmsIterationRespVO) {
+  try {
+    await message.confirm(`确认完成迭代“${iteration.name}”吗？`)
+    // 发起完成
+    await completeIteration(iteration.id!)
+    message.success('迭代已完成')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 删除迭代 */
+async function handleDelete(iteration: PmsIterationRespVO) {
+  try {
+    await message.delConfirm(`确认删除迭代“${iteration.name}”吗？`)
+    // 发起删除
+    await deleteIteration(iteration.id!)
+    message.success('删除成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 离开当前页签时收起高级筛选 */
+watch(
+  () => props.active,
+  (active) => {
+    if (active === false) {
+      showFilterPopover.value = false
+    }
+  }
+)
+
+/** 离开缓存页面时收起高级筛选 */
+onDeactivated(() => {
+  showFilterPopover.value = false
+})
+
+/** 初始化 */
+onMounted(handleRefresh)
+
+defineExpose({ refresh: handleRefresh })
+</script>
+
+<template>
+  <DocAlert title="【PMS】项目详情与迭代" url="https://doc.iocoder.cn/pms/pm/project/detail/" />
+
+  <!-- 搜索 -->
   <div class="mb-16px flex flex-wrap items-center justify-between gap-12px">
     <el-form ref="queryFormRef" :inline="true" :model="queryParams" class="-mb-15px">
       <el-form-item prop="name">
@@ -40,7 +192,7 @@
             </el-select>
           </el-form-item>
           <div class="flex justify-end">
-            <el-button @click="resetQuery">清空</el-button>
+            <el-button @click="handleReset">清空</el-button>
             <el-button @click="showFilterPopover = false">取消</el-button>
             <el-button type="primary" @click="handleAdvancedQuery">确认</el-button>
           </div>
@@ -51,7 +203,7 @@
       v-if="editable"
       v-hasPermi="['pms:pm:iteration:create']"
       type="primary"
-      @click="openForm('create')"
+      @click="handleForm('create')"
     >
       新建迭代
     </el-button>
@@ -70,7 +222,7 @@
     </el-table-column>
     <el-table-column label="迭代名称" min-width="200">
       <template #default="scope">
-        <el-button link type="primary" @click.stop="openDetail(scope.row)">
+        <el-button link type="primary" @click.stop="handleDetail(scope.row)">
           {{ scope.row.name }}
         </el-button>
       </template>
@@ -135,161 +287,10 @@
     v-model:limit="queryParams.pageSize"
     v-model:page="queryParams.pageNo"
     :total="total"
-    @pagination="getIterationList"
+    @pagination="handleRefresh"
   />
 
-  <!-- 表单弹窗：添加/修改、开始迭代 -->
-  <IterationForm ref="formRef" @success="getIterationList" />
-  <IterationStartForm ref="startFormRef" @success="getIterationList" />
+  <!-- 表单弹窗 -->
+  <IterationForm ref="formRef" @success="handleRefresh" />
+  <IterationStartForm ref="startFormRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
-import { completeIteration, deleteIteration, getIterationPage } from '@/api/pms/pm/iteration'
-import { PmsIterationStatus } from '@/views/pms/pm/utils/constants'
-import IterationForm from './iteration-form.vue'
-import IterationStartForm from './iteration-start-form.vue'
-import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils/format'
-import { checkPermi } from '@/utils/permission'
-
-defineOptions({ name: 'PmsIterationList' })
-
-const props = defineProps<{
-  active?: boolean
-  projectId: number
-  editable: boolean
-}>()
-
-const message = useMessage() // 消息弹窗
-const { push } = useRouter() // 路由操作
-const loading = ref(true) // 列表加载中
-const total = ref(0) // 列表总数
-const iterationList = ref<PmsIterationRespVO[]>([]) // 迭代列表
-const showFilterPopover = ref(false) // 是否显示高级筛选
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  projectId: props.projectId,
-  name: '',
-  status: undefined as number | undefined
-}) // 查询参数
-const queryFormRef = ref() // 查询表单 Ref
-const formRef = ref<InstanceType<typeof IterationForm>>() // 迭代表单 Ref
-const startFormRef = ref<InstanceType<typeof IterationStartForm>>() // 开始迭代表单 Ref
-
-/** 查询迭代分页 */
-async function getIterationList() {
-  loading.value = true
-  try {
-    const data = await getIterationPage(queryParams)
-    iterationList.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getIterationList()
-}
-
-/** 高级筛选确认 */
-function handleAdvancedQuery() {
-  showFilterPopover.value = false
-  handleQuery()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  showFilterPopover.value = false
-  handleQuery()
-}
-
-/** 打开迭代详情 */
-function openDetail(iteration: PmsIterationRespVO) {
-  push({
-    name: 'PmsIterationDetail',
-    params: {
-      id: iteration.id
-    }
-  })
-}
-
-/** 点击迭代行查看详情 */
-function handleRowClick(iteration: PmsIterationRespVO) {
-  openDetail(iteration)
-}
-
-/** 处理迭代操作 */
-function handleIterationCommand(command: string, iteration: PmsIterationRespVO) {
-  if (command === 'start') {
-    openStartForm(iteration)
-  } else if (command === 'complete') {
-    handleComplete(iteration)
-  } else if (command === 'edit') {
-    openForm('update', iteration.id)
-  } else if (command === 'delete') {
-    handleDelete(iteration)
-  }
-}
-
-/** 打开迭代表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, props.projectId, id)
-}
-
-/** 打开开始迭代表单 */
-function openStartForm(iteration: PmsIterationRespVO) {
-  startFormRef.value?.open(iteration)
-}
-
-/** 完成迭代 */
-async function handleComplete(iteration: PmsIterationRespVO) {
-  try {
-    // 完成的二次确认
-    await message.confirm(`确认完成迭代“${iteration.name}”吗？`)
-    // 发起完成
-    await completeIteration(iteration.id!)
-    message.success('迭代已完成')
-    await getIterationList()
-  } catch {}
-}
-
-/** 删除迭代 */
-async function handleDelete(iteration: PmsIterationRespVO) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm(`确认删除迭代“${iteration.name}”吗？`)
-    // 发起删除
-    await deleteIteration(iteration.id!)
-    message.success('删除成功')
-    await getIterationList()
-  } catch {}
-}
-
-defineExpose({ refresh: getIterationList })
-
-/** 离开当前页签时收起高级筛选 */
-watch(
-  () => props.active,
-  (active) => {
-    if (active === false) {
-      showFilterPopover.value = false
-    }
-  }
-)
-
-/** 离开缓存页面时收起高级筛选 */
-onDeactivated(() => {
-  showFilterPopover.value = false
-})
-
-/** 初始化 */
-onMounted(() => {
-  getIterationList()
-})
-</script>

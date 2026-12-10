@@ -1,3 +1,146 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { PmsWorkItemPageReqVO, PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
+
+import { exportWorkItemList, getWorkItemPage } from '@/api/pms/pm/workitem'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateFormatter } from '@/utils/formatTime'
+import { parseId } from '@/utils/id'
+import { IterationSelect } from '@/views/pms/pm/iteration/components'
+import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
+import {
+  PmsProjectType,
+  PmsWorkItemLifecycleStatus,
+  PmsWorkItemStatusType,
+  PmsWorkItemType
+} from '@/views/pms/pm/utils/constants'
+import { getPriorityName, getWorkItemTypeName } from '@/views/pms/pm/utils/format'
+import { WorkItemLabelSelect } from '@/views/pms/pm/workitem/label/components'
+
+import { WorkItemDetail } from '../../detail/components'
+import WorkItemForm from './work-item-form.vue'
+
+defineOptions({ name: 'PmsWorkItemAllList' })
+
+const props = defineProps<{
+  active?: boolean
+  projectId: number
+  projectType: number
+  editable: boolean
+  iterationId?: number
+}>()
+const emit = defineEmits<{ changed: [] }>()
+
+const route = useRoute()
+
+const loading = ref(false)
+const workItemList = ref<PmsWorkItemRespVO[]>([])
+const total = ref(0)
+const showFilterPopover = ref(false)
+const queryParams = reactive<PmsWorkItemPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  projectId: props.projectId,
+  types: [] as number[],
+  name: undefined as string | undefined,
+  statuses: [] as number[],
+  priorities: [] as number[],
+  iterationId: props.iterationId,
+  iterationIds: [] as number[],
+  excludedIterationIds: [] as number[],
+  assigneeUserIds: route.query.assigneeUserId
+    ? [parseId(route.query.assigneeUserId) as number]
+    : ([] as number[]),
+  labelIds: [] as number[],
+  unplannedOnly: false,
+  rootOnly: true,
+  lifecycleStatus: PmsWorkItemLifecycleStatus.ACTIVE
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof WorkItemForm>>()
+const detailRef = ref<InstanceType<typeof WorkItemDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getWorkItemPage(queryParams)
+    workItemList.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 确认高级筛选 */
+async function handleAdvancedQuery() {
+  showFilterPopover.value = false
+  await handleQuery()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  showFilterPopover.value = false
+  await handleQuery()
+}
+
+/** 查看工作项详情 */
+function handleDetail(workItem: PmsWorkItemRespVO) {
+  detailRef.value?.open(workItem.id!)
+}
+
+/** 新增工作项 */
+function handleCreate(type: number) {
+  formRef.value?.open('create', undefined, {
+    projectId: props.projectId,
+    projectType: props.projectType,
+    type,
+    iterationId: props.iterationId
+  })
+}
+
+/** 刷新工作项并通知上层统计同步 */
+async function handleDataChanged() {
+  await handleRefresh()
+  emit('changed')
+}
+
+/** 导出全部事项 */
+async function handleExport() {
+  const data = await exportWorkItemList(queryParams)
+  download.excel(data, '全部事项.xlsx')
+}
+
+/** 离开当前页签时收起高级筛选 */
+watch(
+  () => props.active,
+  (active) => {
+    if (active === false) {
+      showFilterPopover.value = false
+    }
+  }
+)
+
+/** 离开缓存页面时收起高级筛选 */
+onDeactivated(() => {
+  showFilterPopover.value = false
+})
+
+/** 初始化 */
+onMounted(handleRefresh)
+
+defineExpose({ refresh: handleRefresh })
+</script>
+
 <template>
   <!-- 搜索与操作 -->
   <div class="mb-16px flex flex-wrap items-center justify-between gap-12px">
@@ -138,7 +281,7 @@
             </el-form-item>
           </div>
           <div class="flex justify-end">
-            <el-button @click="resetQuery">清空</el-button>
+            <el-button @click="handleReset">清空</el-button>
             <el-button @click="showFilterPopover = false">取消</el-button>
             <el-button type="primary" @click="handleAdvancedQuery">确认</el-button>
           </div>
@@ -146,11 +289,7 @@
       </el-form-item>
     </el-form>
     <div class="flex items-center gap-12px">
-      <el-dropdown
-        v-if="editable"
-        v-hasPermi="['pms:pm:work-item:create']"
-        @command="openCreateForm"
-      >
+      <el-dropdown v-if="editable" v-hasPermi="['pms:pm:work-item:create']" @command="handleCreate">
         <el-button type="primary">新建</el-button>
         <template #dropdown>
           <el-dropdown-menu>
@@ -174,7 +313,7 @@
     </el-table-column>
     <el-table-column label="标题" min-width="240">
       <template #default="scope">
-        <el-button link type="primary" @click="openDetail(scope.row)">
+        <el-button link type="primary" @click="handleDetail(scope.row)">
           {{ scope.row.name }}
         </el-button>
       </template>
@@ -194,152 +333,11 @@
     v-model:limit="queryParams.pageSize"
     v-model:page="queryParams.pageNo"
     :total="total"
-    @pagination="getWorkItemList"
+    @pagination="handleRefresh"
   />
 
-  <!-- 工作项新增表单 -->
+  <!-- 表单弹窗 -->
   <WorkItemForm ref="formRef" @success="handleDataChanged" />
-  <!-- 工作项详情 -->
+  <!-- 详情抽屉 -->
   <WorkItemDetail ref="detailRef" @success="handleDataChanged" />
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import { dateFormatter } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import download from '@/utils/download'
-import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
-import { exportWorkItemList, getWorkItemPage } from '@/api/pms/pm/workitem'
-import {
-  PmsProjectType,
-  PmsWorkItemLifecycleStatus,
-  PmsWorkItemStatusType,
-  PmsWorkItemType
-} from '@/views/pms/pm/utils/constants'
-import { WorkItemDetail } from '../../detail/components'
-import WorkItemForm from './work-item-form.vue'
-import { IterationSelect } from '@/views/pms/pm/iteration/components'
-import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
-import { WorkItemLabelSelect } from '@/views/pms/pm/workitem/label/components'
-import { getPriorityName, getWorkItemTypeName } from '@/views/pms/pm/utils/format'
-
-defineOptions({ name: 'PmsWorkItemAllList' })
-
-const props = defineProps<{
-  active?: boolean
-  projectId: number
-  projectType: number
-  editable: boolean
-  iterationId?: number
-}>()
-const emit = defineEmits<{ changed: [] }>()
-const route = useRoute() // 当前项目路由
-
-const loading = ref(false) // 列表加载中
-const workItemList = ref<PmsWorkItemRespVO[]>([]) // 全部事项列表
-const total = ref(0) // 列表总数
-const showFilterPopover = ref(false) // 是否显示高级筛选
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  projectId: props.projectId,
-  types: [] as number[],
-  name: undefined as string | undefined,
-  statuses: [] as number[],
-  priorities: [] as number[],
-  iterationId: props.iterationId,
-  iterationIds: [] as number[],
-  excludedIterationIds: [] as number[],
-  assigneeUserIds: route.query.assigneeUserId
-    ? [parseId(route.query.assigneeUserId) as number]
-    : ([] as number[]),
-  labelIds: [] as number[],
-  unplannedOnly: false,
-  rootOnly: true,
-  lifecycleStatus: PmsWorkItemLifecycleStatus.ACTIVE
-}) // 查询参数
-const queryFormRef = ref() // 查询表单 Ref
-const formRef = ref<InstanceType<typeof WorkItemForm>>() // 工作项表单 Ref
-const detailRef = ref<InstanceType<typeof WorkItemDetail>>() // 工作项详情 Ref
-
-/** 查询全部工作项列表 */
-async function getWorkItemList() {
-  loading.value = true
-  try {
-    const data = await getWorkItemPage(queryParams)
-    workItemList.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getWorkItemList()
-}
-
-/** 高级筛选确认 */
-function handleAdvancedQuery() {
-  showFilterPopover.value = false
-  handleQuery()
-}
-
-/** 重置搜索条件 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  showFilterPopover.value = false
-  handleQuery()
-}
-
-/** 打开工作项详情 */
-function openDetail(workItem: PmsWorkItemRespVO) {
-  detailRef.value?.open(workItem.id!)
-}
-
-/** 新建工作项 */
-function openCreateForm(type: number) {
-  formRef.value?.open('create', undefined, {
-    projectId: props.projectId,
-    projectType: props.projectType,
-    type,
-    iterationId: props.iterationId
-  })
-}
-
-/** 刷新工作项并通知上层统计同步 */
-async function handleDataChanged() {
-  await getWorkItemList()
-  emit('changed')
-}
-
-/** 导出全部事项 */
-async function handleExport() {
-  const data = await exportWorkItemList(queryParams)
-  download.excel(data, '全部事项.xlsx')
-}
-
-defineExpose({ refresh: getWorkItemList })
-
-/** 离开当前页签时收起高级筛选 */
-watch(
-  () => props.active,
-  (active) => {
-    if (active === false) {
-      showFilterPopover.value = false
-    }
-  }
-)
-
-/** 离开缓存页面时收起高级筛选 */
-onDeactivated(() => {
-  showFilterPopover.value = false
-})
-
-/** 初始化 */
-onMounted(() => {
-  getWorkItemList()
-})
-</script>

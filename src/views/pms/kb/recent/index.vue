@@ -1,5 +1,52 @@
+<!-- 最近浏览列表页 -->
+<script lang="ts" setup>
+import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
+import type { PmsKnowledgeRecentListRespVO } from '@/api/pms/kb/interaction/view-record'
+
+import { getKnowledgeRecentViewRecordList } from '@/api/pms/kb/interaction/view-record'
+import { dateFormatter } from '@/utils/formatTime'
+import { getKnowledgeObjectIcon, getKnowledgeObjectTypeName } from '@/views/pms/kb/utils/format'
+
+defineOptions({ name: 'PmsKnowledgeRecent' })
+
+const router = useRouter()
+
+const loading = ref(false)
+const activeTab = ref<keyof PmsKnowledgeRecentListRespVO>('todayItems') // 当前时间分组
+const recent = reactive<PmsKnowledgeRecentListRespVO>({
+  todayItems: [],
+  yesterdayItems: [],
+  recent30DayItems: []
+})
+const activeItems = computed(() => recent[activeTab.value]) // 当前时间分组的访问记录
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    Object.assign(recent, await getKnowledgeRecentViewRecordList())
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开内容详情 */
+function openItem(item: PmsKnowledgeInteractionItemRespVO) {
+  if (item.documentId) {
+    router.push(`/pms/kb/library/${item.libraryId}/document/${item.documentId}`)
+    return
+  }
+  router.push(`/pms/kb/library/${item.libraryId}/folder/${item.folderId}`)
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="【PMS】文档与协作" url="https://doc.iocoder.cn/pms/kb/document/" />
+  <DocAlert title="【PMS】文档与协作" url="https://doc.iocoder.cn/pms/kb/document/" />
 
   <ContentWrap>
     <!-- 时间分组 -->
@@ -32,48 +79,3 @@
     </el-table>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
-import type { PmsKnowledgeRecentListRespVO } from '@/api/pms/kb/interaction/view-record'
-import { getKnowledgeRecentViewRecordList } from '@/api/pms/kb/interaction/view-record'
-import { dateFormatter } from '@/utils/formatTime'
-import { getKnowledgeObjectIcon, getKnowledgeObjectTypeName } from '@/views/pms/kb/utils/format'
-
-defineOptions({ name: 'PmsKnowledgeRecent' })
-
-const router = useRouter() // 路由对象
-const loading = ref(false) // 数据加载中
-const activeTab = ref<keyof PmsKnowledgeRecentListRespVO>('todayItems') // 当前时间分组
-const recent = reactive<PmsKnowledgeRecentListRespVO>({
-  todayItems: [],
-  yesterdayItems: [],
-  recent30DayItems: []
-}) // 最近浏览数据
-
-const activeItems = computed(() => recent[activeTab.value]) // 当前时间分组的访问记录
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    Object.assign(recent, await getKnowledgeRecentViewRecordList())
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开内容详情 */
-function openItem(item: PmsKnowledgeInteractionItemRespVO) {
-  if (item.documentId) {
-    router.push(`/pms/kb/library/${item.libraryId}/document/${item.documentId}`)
-    return
-  }
-  router.push(`/pms/kb/library/${item.libraryId}/folder/${item.folderId}`)
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

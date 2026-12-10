@@ -5,14 +5,14 @@ import type { PmsWorkItemStatusRespVO } from './status'
 /** 工作项分页 Request VO */
 export interface PmsWorkItemPageReqVO extends PageParam {
   projectId: number // 项目编号
-  type?: number // 工作项类型
-  types?: number[] // 工作项类型列表
+  type?: number // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
+  types?: number[] // 工作项类型列表，参见 PmsWorkItemTypeEnum 枚举
   name?: string // 工作项标题
-  status?: number // 语义状态
-  statuses?: number[] // 语义状态列表
-  priority?: number // 优先级
-  priorities?: number[] // 优先级列表
-  lifecycleStatus?: number // 生命周期状态，1 正常，2 已归档，3 回收站
+  status?: number // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
+  statuses?: number[] // 语义状态列表，参见 PmsWorkItemStatusTypeEnum 枚举
+  priority?: number // 优先级，参见 PmsWorkItemPriorityEnum 枚举
+  priorities?: number[] // 优先级列表，参见 PmsWorkItemPriorityEnum 枚举
+  lifecycleStatus?: number // 生命周期状态，参见 PmsWorkItemLifecycleStatusEnum 枚举
   statusId?: number // 看板状态编号
   iterationId?: number // 迭代编号
   iterationIds?: number[] // 迭代编号列表
@@ -33,16 +33,16 @@ export type PmsWorkItemBoardReqVO = PmsWorkItemPageReqVO
 export interface PmsWorkItemSaveReqVO {
   id?: number // 工作项编号
   projectId: number // 项目编号
-  type: number // 工作项类型
+  type: number // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
   name: string // 工作项标题
   description?: string // 工作项描述
-  priority: number // 优先级
+  priority: number // 优先级，参见 PmsWorkItemPriorityEnum 枚举
   assigneeUserId?: number // 负责人用户编号
   memberUserIds?: number[] // 参与人用户编号列表
   iterationId?: number // 所属迭代编号
   parentId?: number // 父工作项编号
   relatedRequirementId?: number // 关联需求编号
-  defectType?: number // 缺陷类型
+  defectType?: number // 缺陷类型，参见 PmsWorkItemDefectTypeEnum 枚举
   startTime?: number | string // 开始时间
   endTime?: number | string // 截止时间
   estimatedHours?: number // 预估工时，单位：小时
@@ -89,19 +89,19 @@ export interface PmsWorkItemPlanningSortReqVO {
 export interface PmsWorkItemRespVO {
   id: number // 工作项编号
   projectId: number // 项目编号
-  type: number // 工作项类型
+  type: number // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
   serialNumber: number // 项目内工作项序号
   name: string // 工作项标题
   description?: string // 工作项描述
-  priority: number // 优先级
+  priority: number // 优先级，参见 PmsWorkItemPriorityEnum 枚举
   assigneeUserId?: number // 负责人用户编号
   assigneeUserName?: string // 负责人姓名
   memberUserIds?: number[] // 参与人用户编号列表
   memberUserNames?: string[] // 参与人姓名列表
   statusId: number // 看板状态编号
   statusName: string // 看板状态名称
-  status: number // 语义状态
-  lifecycleStatus: number // 生命周期状态，1 正常，2 已归档，3 回收站
+  status: number // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
+  lifecycleStatus: number // 生命周期状态，参见 PmsWorkItemLifecycleStatusEnum 枚举
   archiveTime?: number // 归档时间
   recycleTime?: number // 移入回收站时间
   iterationId?: number // 所属迭代编号
@@ -109,7 +109,7 @@ export interface PmsWorkItemRespVO {
   parentId?: number // 父工作项编号
   relatedRequirementId?: number // 关联需求编号
   relatedRequirementName?: string // 关联需求标题
-  defectType?: number // 缺陷类型
+  defectType?: number // 缺陷类型，参见 PmsWorkItemDefectTypeEnum 枚举
   startTime?: number | string // 开始时间
   endTime?: number | string // 截止时间
   estimatedHours?: number // 预估工时
@@ -158,17 +158,17 @@ export const createWorkItem = async (data: PmsWorkItemSaveReqVO) => {
   return await request.post<number>({ url: '/pms/pm/work-item/create', data })
 }
 
-/** 修改工作项 */
+/** 更新工作项 */
 export const updateWorkItem = async (data: PmsWorkItemSaveReqVO) => {
   return await request.put<boolean>({ url: '/pms/pm/work-item/update', data })
 }
 
-/** 修改工作项名称 */
+/** 更新工作项名称 */
 export const updateWorkItemName = async (id: number, name: string) => {
   return await request.put<boolean>({ url: '/pms/pm/work-item/update-name', data: { id, name } })
 }
 
-/** 修改工作项状态 */
+/** 更新工作项状态 */
 export const updateWorkItemStatus = async (id: number, statusId: number) => {
   return await request.put<boolean>({
     url: '/pms/pm/work-item/update-status',
@@ -176,7 +176,7 @@ export const updateWorkItemStatus = async (id: number, statusId: number) => {
   })
 }
 
-/** 修改工作项所属迭代 */
+/** 更新工作项所属迭代 */
 export const updateWorkItemIteration = async (id: number, iterationId?: number) => {
   return await request.put<boolean>({
     url: '/pms/pm/work-item/update-iteration',
@@ -184,7 +184,7 @@ export const updateWorkItemIteration = async (id: number, iterationId?: number) 
   })
 }
 
-/** 修改看板工作项顺序 */
+/** 更新看板列内工作项顺序 */
 export const updateWorkItemSort = async (statusId: number, workItemIds: number[]) => {
   return await request.put<boolean>({
     url: '/pms/pm/work-item/update-sort',
@@ -192,7 +192,7 @@ export const updateWorkItemSort = async (statusId: number, workItemIds: number[]
   })
 }
 
-/** 修改待规划工作项个人顺序 */
+/** 更新待规划或迭代内工作项顺序 */
 export const updateWorkItemPlanningSort = async (
   projectId: number,
   iterationId: number | undefined,
@@ -214,12 +214,12 @@ export const recycleWorkItem = async (id: number) => {
   return await request.put<boolean>({ url: '/pms/pm/work-item/recycle', params: { id } })
 }
 
-/** 恢复回收站工作项 */
+/** 恢复工作项 */
 export const restoreWorkItem = async (id: number) => {
   return await request.put<boolean>({ url: '/pms/pm/work-item/restore', params: { id } })
 }
 
-/** 彻底删除回收站工作项 */
+/** 彻底删除回收站中的工作项 */
 export const deleteWorkItem = async (id: number) => {
   return await request.delete<boolean>({ url: '/pms/pm/work-item/delete', params: { id } })
 }

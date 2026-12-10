@@ -1,9 +1,67 @@
+<!-- 归档项目列表页 -->
+<script lang="ts" setup>
+import type { PmsProjectPageReqVO, PmsProjectRespVO } from '@/api/pms/pm/project'
+
+import { getProjectPage, restoreProject } from '@/api/pms/pm/project'
+import { dateFormatter } from '@/utils/formatTime'
+import { checkPermi } from '@/utils/permission'
+import {
+  PmsProjectSceneType,
+  PmsProjectSortType,
+  PmsProjectStatus
+} from '@/views/pms/pm/utils/constants'
+
+defineOptions({ name: 'PmsProjectArchive' })
+
+const message = useMessage()
+
+const loading = ref(true)
+const total = ref(0)
+const projectList = ref<PmsProjectRespVO[]>([])
+const queryParams = reactive<PmsProjectPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: '',
+  sceneType: PmsProjectSceneType.ALL,
+  status: PmsProjectStatus.ARCHIVED,
+  sortType: PmsProjectSortType.ACCESS_TIME
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getProjectPage(queryParams)
+    projectList.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 恢复归档项目 */
+async function handleRestore(project: PmsProjectRespVO) {
+  try {
+    await message.confirm(`确认恢复项目“${project.name}”吗？`)
+    // 发起恢复
+    await restoreProject(project.id)
+    message.success('项目已恢复')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert
+  <DocAlert
     title="【PMS】项目中心、工作台与项目管理"
     url="https://doc.iocoder.cn/pms/pm/project/"
   />
 
+  <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="projectList" :show-overflow-tooltip="true">
       <el-table-column label="项目名称" min-width="320" prop="name" />
@@ -26,64 +84,7 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getProjectList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import type { PmsProjectRespVO } from '@/api/pms/pm/project'
-import { getProjectPage, restoreProject } from '@/api/pms/pm/project'
-import { dateFormatter } from '@/utils/formatTime'
-import { checkPermi } from '@/utils/permission'
-import {
-  PmsProjectSceneType,
-  PmsProjectSortType,
-  PmsProjectStatus
-} from '@/views/pms/pm/utils/constants'
-
-defineOptions({ name: 'PmsProjectArchive' })
-
-const message = useMessage() // 消息弹窗
-const loading = ref(true) // 列表加载中
-const total = ref(0) // 列表总数
-const projectList = ref<PmsProjectRespVO[]>([]) // 项目列表
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: '',
-  sceneType: PmsProjectSceneType.ALL,
-  status: PmsProjectStatus.ARCHIVED,
-  sortType: PmsProjectSortType.ACCESS_TIME
-}) // 查询参数
-
-/** 查询归档项目分页 */
-async function getProjectList() {
-  loading.value = true
-  try {
-    const data = await getProjectPage(queryParams)
-    projectList.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 恢复归档项目 */
-async function handleRestore(project: PmsProjectRespVO) {
-  try {
-    // 1. 恢复的二次确认
-    await message.confirm(`确认恢复项目“${project.name}”吗？`)
-    // 2. 恢复项目
-    await restoreProject(project.id)
-    message.success('项目已恢复')
-    // 3. 刷新列表
-    await getProjectList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getProjectList()
-})
-</script>

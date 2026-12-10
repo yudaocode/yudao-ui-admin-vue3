@@ -1,3 +1,62 @@
+<script lang="ts" setup>
+import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
+
+import {
+  deleteKnowledgeDocumentLabel,
+  getKnowledgeDocumentLabelList
+} from '@/api/pms/kb/content/document/label'
+
+import KnowledgeLabelForm from './form.vue'
+
+defineOptions({ name: 'PmsKnowledgeLabelManageDialog' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([])
+const labelFormRef = ref<InstanceType<typeof KnowledgeLabelForm>>()
+
+/** 打开弹窗 */
+async function open() {
+  dialogVisible.value = true
+  await handleRefresh()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    labelList.value = await getKnowledgeDocumentLabelList()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑文档标签 */
+function handleForm(label?: PmsKnowledgeDocumentLabelRespVO) {
+  labelFormRef.value?.open(label?.id)
+}
+
+/** 删除文档标签 */
+async function handleDelete(label: PmsKnowledgeDocumentLabelRespVO) {
+  // 发起删除
+  await deleteKnowledgeDocumentLabel(label.id)
+  message.success('删除成功')
+  await handleRefresh()
+  emit('success')
+}
+
+/** 标签表单提交成功 */
+async function handleFormSuccess() {
+  await handleRefresh()
+  emit('success')
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="管理文档标签" width="720px">
     <div class="mb-16px flex items-center justify-between">
@@ -7,7 +66,7 @@
       <el-button
         v-hasPermi="['pms:kb:library:update']"
         type="primary"
-        @click="labelFormRef?.open('create')"
+        @click="handleForm()"
       >
         新增标签
       </el-button>
@@ -26,7 +85,7 @@
             v-hasPermi="['pms:kb:library:update']"
             link
             type="primary"
-            @click="labelFormRef?.open('update', scope.row.id)"
+            @click="handleForm(scope.row)"
           >
             编辑
           </el-button>
@@ -48,54 +107,5 @@
   </Dialog>
 
   <!-- 新增或修改文档标签 -->
-  <KnowledgeLabelForm ref="labelFormRef" @success="handleLabelChanged" />
+  <KnowledgeLabelForm ref="labelFormRef" @success="handleFormSuccess" />
 </template>
-
-<script lang="ts" setup>
-import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
-import {
-  deleteKnowledgeDocumentLabel,
-  getKnowledgeDocumentLabelList
-} from '@/api/pms/kb/content/document/label'
-import KnowledgeLabelForm from './form.vue'
-
-defineOptions({ name: 'PmsKnowledgeLabelManageDialog' })
-
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否显示
-const loading = ref(false) // 列表加载中
-const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([]) // 标签列表
-const labelFormRef = ref<InstanceType<typeof KnowledgeLabelForm>>() // 标签表单 Ref
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-
-/** 打开弹窗 */
-async function open() {
-  dialogVisible.value = true
-  await getLabelList()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 查询列表 */
-async function getLabelList() {
-  loading.value = true
-  try {
-    labelList.value = await getKnowledgeDocumentLabelList()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 删除文档标签 */
-async function handleDelete(label: PmsKnowledgeDocumentLabelRespVO) {
-  // 发起删除
-  await deleteKnowledgeDocumentLabel(label.id)
-  message.success('删除成功')
-  await handleLabelChanged()
-}
-
-/** 处理标签数据变化 */
-async function handleLabelChanged() {
-  await getLabelList()
-  emit('success')
-}
-</script>

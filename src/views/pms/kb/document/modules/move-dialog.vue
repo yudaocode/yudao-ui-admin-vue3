@@ -1,62 +1,19 @@
-<template>
-  <Dialog
-    v-model="dialogVisible"
-    :title="`移动${contentKind === 'folder' ? '文件夹' : '文档'}`"
-    width="560px"
-  >
-    <el-form
-      ref="formRef"
-      v-loading="loading"
-      :model="formData"
-      :rules="formRules"
-      label-width="100px"
-    >
-      <el-form-item label="当前内容">
-        <el-input :model-value="contentTitle" disabled />
-      </el-form-item>
-      <el-form-item label="目标知识库" prop="targetLibraryId">
-        <KnowledgeLibrarySelect
-          v-model="formData.targetLibraryId"
-          class="!w-100%"
-          placeholder="请选择目标知识库"
-          @change="loadTargetTree"
-        />
-      </el-form-item>
-      <el-form-item label="目标位置" prop="targetKey">
-        <el-tree-select
-          v-model="formData.targetKey"
-          class="!w-100%"
-          check-strictly
-          :data="targetOptions"
-          default-expand-all
-          node-key="value"
-          placeholder="请选择目标位置"
-          :props="{ label: 'label', children: 'children', disabled: 'disabled' }"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="loading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
 import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
-import { moveKnowledgeDocument } from '@/api/pms/kb/content/document'
 import type {
   PmsKnowledgeFolderRespVO,
   PmsKnowledgeTreeDocumentNodeRespVO,
   PmsKnowledgeTreeFolderNodeRespVO,
   PmsKnowledgeTreeRespVO
 } from '@/api/pms/kb/content/folder'
+
+import { moveKnowledgeDocument } from '@/api/pms/kb/content/document'
 import { getKnowledgeTree, moveKnowledgeFolder } from '@/api/pms/kb/content/folder'
 import { KnowledgeLibrarySelect } from '@/views/pms/kb/library/components'
 import { PmsKnowledgeRootId } from '@/views/pms/kb/utils/constants'
 import { canManageKnowledgeContent } from '@/views/pms/kb/utils/permission'
-
-defineOptions({ name: 'PmsKnowledgeContentMoveDialog' })
 
 interface TargetOption {
   value: string
@@ -68,28 +25,30 @@ interface TargetOption {
   children: TargetOption[]
 }
 
-const message = useMessage() // 消息弹窗
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const dialogVisible = ref(false) // 弹窗是否显示
+defineOptions({ name: 'PmsKnowledgeContentMoveDialog' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
 const loading = ref(false) // 数据加载和提交中
-const contentKind = ref<'folder' | 'document'>('document') // 内容类型
-const contentId = ref(0) // 内容编号
-const contentTitle = ref('') // 内容标题
-const sourceLibraryId = ref(0) // 源知识库编号
+const contentKind = ref<'folder' | 'document'>('document')
+const contentId = ref(0)
+const contentTitle = ref('')
+const sourceLibraryId = ref(0)
 const sourceParentId = ref(0) // 源父文件夹或父文档编号
 const sourceFolderId = ref(0) // 源文档所属文件夹编号
 const targetTree = ref<PmsKnowledgeTreeRespVO>() // 目标知识库目录树
 const formData = reactive({
   targetLibraryId: undefined as number | undefined,
   targetKey: ''
-}) // 表单数据
-const formRules = reactive({
+})
+const formRules = reactive<FormRules>({
   targetLibraryId: [{ required: true, message: '请选择目标知识库', trigger: 'change' }],
   targetKey: [{ required: true, message: '请选择目标位置', trigger: 'change' }]
-}) // 表单校验规则
-const formRef = ref() // 表单 Ref
+})
+const formRef = ref<FormInstance>()
 
-// 内容移动目标选项
 const targetOptions = computed<TargetOption[]>(() => {
   if (!targetTree.value) return []
   const root: TargetOption = {
@@ -107,14 +66,14 @@ const targetOptions = computed<TargetOption[]>(() => {
     ]
   }
   return [root]
-})
+}) // 内容移动目标选项
 
 /** 打开弹窗 */
 async function open(
   kind: 'folder' | 'document',
   content: PmsKnowledgeFolderRespVO | PmsKnowledgeDocumentRespVO
 ) {
-  // 1. 初始化待移动内容
+  // 初始化待移动内容
   dialogVisible.value = true
   contentKind.value = kind
   contentId.value = content.id
@@ -124,12 +83,12 @@ async function open(
   sourceFolderId.value =
     kind === 'document' ? (content as PmsKnowledgeDocumentRespVO).folderId : PmsKnowledgeRootId
 
-  // 2. 重置目标位置表单
+  // 重置目标位置表单
   formData.targetLibraryId = content.libraryId
   formData.targetKey = ''
   formRef.value?.resetFields()
 
-  // 3. 加载目标知识库目录树
+  // 加载目标知识库目录树
   loading.value = true
   try {
     await loadTargetTree()
@@ -137,7 +96,6 @@ async function open(
     loading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 加载目标目录树 */
 async function loadTargetTree() {
@@ -260,20 +218,20 @@ function findTargetOption(options: TargetOption[], value: string): TargetOption 
 
 /** 提交表单 */
 async function submitForm() {
-  // 1.1 校验表单
+  // 校验表单
   if (!formRef.value) return
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value.validate(() => undefined)
   if (!valid) return
   const target = findTargetOption(targetOptions.value, formData.targetKey)
   if (!target || !formData.targetLibraryId) return
-  // 1.2 校验目标位置可编辑
+  // 校验目标位置可编辑
   if (target.disabled) {
     message.warning('当前账号不能移动到该位置')
     return
   }
   loading.value = true
   try {
-    // 3. 根据内容类型发起移动请求
+    // 根据内容类型发起移动请求
     if (contentKind.value === 'folder') {
       if (
         formData.targetLibraryId === sourceLibraryId.value &&
@@ -305,12 +263,58 @@ async function submitForm() {
         targetParentId
       })
     }
-    // 3. 关闭弹窗并通知父组件刷新
     message.success('移动成功')
     dialogVisible.value = false
+    // 发送操作成功的事件
     emit('success')
   } finally {
     loading.value = false
   }
 }
+
+defineExpose({ open })
 </script>
+
+<template>
+  <Dialog
+    v-model="dialogVisible"
+    :title="`移动${contentKind === 'folder' ? '文件夹' : '文档'}`"
+    width="560px"
+  >
+    <el-form
+      ref="formRef"
+      v-loading="loading"
+      :model="formData"
+      :rules="formRules"
+      label-width="100px"
+    >
+      <el-form-item label="当前内容">
+        <el-input :model-value="contentTitle" disabled />
+      </el-form-item>
+      <el-form-item label="目标知识库" prop="targetLibraryId">
+        <KnowledgeLibrarySelect
+          v-model="formData.targetLibraryId"
+          class="!w-100%"
+          placeholder="请选择目标知识库"
+          @change="loadTargetTree"
+        />
+      </el-form-item>
+      <el-form-item label="目标位置" prop="targetKey">
+        <el-tree-select
+          v-model="formData.targetKey"
+          class="!w-100%"
+          check-strictly
+          :data="targetOptions"
+          default-expand-all
+          node-key="value"
+          placeholder="请选择目标位置"
+          :props="{ label: 'label', children: 'children', disabled: 'disabled' }"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="loading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

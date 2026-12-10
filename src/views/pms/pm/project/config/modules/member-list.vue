@@ -1,3 +1,52 @@
+<!-- 项目成员列表 -->
+<script lang="ts" setup>
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
+
+import { deleteProjectMember, getProjectMemberList } from '@/api/pms/pm/project/member'
+import { formatProjectMemberLevel } from '@/views/pms/pm/utils/format'
+
+import ProjectMemberForm from './member-form.vue'
+
+defineOptions({ name: 'PmsProjectMemberList' })
+
+const props = defineProps<{
+  project: PmsProjectRespVO
+  editable: boolean
+}>()
+
+const message = useMessage()
+
+const loading = ref(false)
+const memberList = ref<PmsProjectMemberRespVO[]>([])
+const memberFormRef = ref<InstanceType<typeof ProjectMemberForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    memberList.value = await getProjectMemberList(props.project.id)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 删除项目成员 */
+async function handleDelete(member: PmsProjectMemberRespVO) {
+  try {
+    await message.delConfirm(`确认将“${member.nickname}”移出项目吗？`)
+    // 发起删除
+    await deleteProjectMember(props.project.id, member.userId)
+    message.success('成员已移出项目')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <div>
     <!-- 成员列表标题与操作 -->
@@ -63,54 +112,7 @@
       </el-table-column>
     </el-table>
 
-    <!-- 成员表单 -->
-    <ProjectMemberForm ref="memberFormRef" @success="getMemberList" />
+    <!-- 表单弹窗 -->
+    <ProjectMemberForm ref="memberFormRef" @success="handleRefresh" />
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { PmsProjectRespVO } from '@/api/pms/pm/project'
-import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
-import { deleteProjectMember, getProjectMemberList } from '@/api/pms/pm/project/member'
-import { formatProjectMemberLevel } from '@/views/pms/pm/utils/format'
-import ProjectMemberForm from './member-form.vue'
-
-defineOptions({ name: 'PmsProjectMemberList' })
-
-const props = defineProps<{
-  project: PmsProjectRespVO
-  editable: boolean
-}>()
-
-const message = useMessage() // 消息弹窗
-const loading = ref(false) // 成员列表加载中
-const memberList = ref<PmsProjectMemberRespVO[]>([]) // 项目成员列表
-const memberFormRef = ref<InstanceType<typeof ProjectMemberForm>>() // 项目成员表单 Ref
-
-/** 查询项目成员列表 */
-async function getMemberList() {
-  loading.value = true
-  try {
-    memberList.value = await getProjectMemberList(props.project.id)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 删除项目成员 */
-async function handleDelete(member: PmsProjectMemberRespVO) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm(`确认将“${member.nickname}”移出项目吗？`)
-    // 删除成员并刷新列表
-    await deleteProjectMember(props.project.id, member.userId)
-    message.success('成员已移出项目')
-    await getMemberList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getMemberList()
-})
-</script>

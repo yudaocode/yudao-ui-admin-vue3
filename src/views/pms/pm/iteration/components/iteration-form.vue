@@ -1,5 +1,97 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { PmsIterationSaveReqVO } from '@/api/pms/pm/iteration'
+import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
+
+import { createIteration, getIteration, updateIteration } from '@/api/pms/pm/iteration'
+import { getProjectMemberList } from '@/api/pms/pm/project/member'
+
+defineOptions({ name: 'PmsIterationForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create - 新增；update - 编辑
+const title = computed(() => `${formType.value === 'create' ? '新建' : '编辑'}迭代`)
+const formLoading = ref(false)
+const projectId = ref(0)
+const memberList = ref<PmsProjectMemberRespVO[]>([])
+const formData = ref<PmsIterationSaveReqVO>(getDefaultFormData())
+const formRules = reactive<FormRules<PmsIterationSaveReqVO>>({
+  name: [{ required: true, message: '迭代名称不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+async function open(type: string, currentProjectId: number, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  projectId.value = currentProjectId
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getIteration(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+  memberList.value = await getProjectMemberList(currentProjectId)
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  if (
+    formData.value.startTime &&
+    formData.value.endTime &&
+    Number(formData.value.startTime) >= Number(formData.value.endTime)
+  ) {
+    message.warning('迭代开始时间必须早于结束时间')
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formType.value === 'create') {
+      await createIteration(formData.value)
+      message.success('创建成功')
+    } else {
+      await updateIteration(formData.value)
+      message.success('更新成功')
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = getDefaultFormData()
+  formRef.value?.resetFields()
+}
+
+/** 获得默认表单数据 */
+function getDefaultFormData(): PmsIterationSaveReqVO {
+  return {
+    projectId: projectId.value,
+    name: ''
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="720px">
+  <Dialog v-model="dialogVisible" :title="title" width="720px">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -7,11 +99,9 @@
       :rules="formRules"
       label-width="92px"
     >
-      <!-- 迭代基本信息 -->
       <el-form-item label="迭代名称" prop="name">
         <el-input v-model="formData.name" maxlength="100" placeholder="请输入迭代名称" />
       </el-form-item>
-      <!-- 迭代周期 -->
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="开始时间" prop="startTime">
@@ -74,90 +164,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { PmsIterationSaveReqVO } from '@/api/pms/pm/iteration'
-import { createIteration, getIteration, updateIteration } from '@/api/pms/pm/iteration'
-import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
-import { getProjectMemberList } from '@/api/pms/pm/project/member'
-
-defineOptions({ name: 'PmsIterationForm' })
-
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否显示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单提交中
-const formType = ref('') // 表单类型：create - 新增；update - 修改
-const projectId = ref(0) // 项目编号
-const memberList = ref<PmsProjectMemberRespVO[]>([]) // 项目成员列表
-const formData = ref<PmsIterationSaveReqVO>(getDefaultFormData()) // 表单数据
-const formRules = reactive({
-  name: [{ required: true, message: '迭代名称不能为空', trigger: 'blur' }]
-}) // 表单校验规则
-const formRef = ref() // 表单 Ref
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-
-/** 打开弹窗 */
-async function open(type: string, currentProjectId: number, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '新建迭代' : '编辑迭代'
-  formType.value = type
-  projectId.value = currentProjectId
-  resetForm()
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getIteration(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  memberList.value = await getProjectMemberList(currentProjectId)
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  if (
-    formData.value.startTime &&
-    formData.value.endTime &&
-    Number(formData.value.startTime) >= Number(formData.value.endTime)
-  ) {
-    message.warning('迭代开始时间必须早于结束时间')
-    return
-  }
-  // 提交请求
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await createIteration(formData.value)
-      message.success('创建成功')
-    } else {
-      await updateIteration(formData.value)
-      message.success('更新成功')
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = getDefaultFormData()
-  formRef.value?.resetFields()
-}
-
-/** 获得默认表单数据 */
-function getDefaultFormData(): PmsIterationSaveReqVO {
-  return {
-    projectId: projectId.value,
-    name: ''
-  }
-}
-</script>

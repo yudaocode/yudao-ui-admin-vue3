@@ -1,23 +1,6 @@
-<template>
-  <el-select
-    :model-value="modelValue"
-    clearable
-    filterable
-    :loading="loading"
-    :placeholder="placeholder"
-    @update:model-value="emit('update:modelValue', $event)"
-  >
-    <el-option
-      v-for="workItem in workItemList"
-      :key="workItem.id"
-      :label="`#${workItem.serialNumber} ${workItem.name}`"
-      :value="workItem.id!"
-    />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
 import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
+
 import { getWorkItemPage } from '@/api/pms/pm/workitem'
 import { getAllPageItems } from '@/utils/page'
 
@@ -33,13 +16,15 @@ const props = withDefaults(
   }>(),
   { placeholder: '请选择工作项' }
 )
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined]
+}>()
 
-const loading = ref(false) // 选项加载中
-const workItemList = ref<PmsWorkItemRespVO[]>([]) // 工作项选项
+const loading = ref(false)
+const workItemList = ref<PmsWorkItemRespVO[]>([])
 
-/** 查询工作项选项 */
-async function getWorkItemList() {
+/** 加载工作项选项 */
+async function loadWorkItemList() {
   loading.value = true
   try {
     const list = await getAllPageItems<PmsWorkItemRespVO>((pageNo, pageSize) => {
@@ -57,5 +42,23 @@ async function getWorkItemList() {
   }
 }
 
-watch(() => [props.projectId, props.type, props.excludeId], getWorkItemList, { immediate: true })
+watch(() => [props.projectId, props.type, props.excludeId], loadWorkItemList, { immediate: true })
 </script>
+
+<template>
+  <el-select
+    :model-value="modelValue"
+    clearable
+    filterable
+    :loading="loading"
+    :placeholder="placeholder"
+    @update:model-value="emit('update:modelValue', $event)"
+  >
+    <el-option
+      v-for="workItem in workItemList"
+      :key="workItem.id"
+      :label="`#${workItem.serialNumber} ${workItem.name}`"
+      :value="workItem.id!"
+    />
+  </el-select>
+</template>

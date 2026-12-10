@@ -1,3 +1,27 @@
+<!-- 项目协作配置 -->
+<script lang="ts" setup>
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { PmsWorkItemConfigurationOptions } from '@/views/pms/pm/utils/constants'
+import { WorkItemStatusList } from '@/views/pms/pm/workitem/status/components'
+
+defineOptions({ name: 'PmsProjectCollaborationConfig' })
+
+const props = defineProps<{ projectId: number; projectType: number }>()
+
+const statusListRef = ref<InstanceType<typeof WorkItemStatusList>>()
+const configurationList = computed(() =>
+  PmsWorkItemConfigurationOptions.filter((option) =>
+    option.projectTypes.some((projectType) => projectType === props.projectType)
+  ).map((option) => ({
+    ...option,
+    name: getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, option.type),
+    projectTypeName: option.projectTypes
+      .map((projectType) => getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, projectType))
+      .join('、')
+  }))
+) // 当前项目可配置的事项类型
+</script>
+
 <template>
   <div>
     <el-table :data="configurationList">
@@ -20,26 +44,3 @@
     <WorkItemStatusList ref="statusListRef" />
   </div>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { PmsWorkItemConfigurationOptions } from '@/views/pms/pm/utils/constants'
-import { WorkItemStatusList } from '@/views/pms/pm/workitem/status/components'
-
-defineOptions({ name: 'PmsProjectCollaborationConfig' })
-
-const props = defineProps<{ projectId: number; projectType: number }>()
-
-const statusListRef = ref<InstanceType<typeof WorkItemStatusList>>() // 状态列表 Ref
-const configurationList = computed(() =>
-  PmsWorkItemConfigurationOptions.filter((option) =>
-    option.projectTypes.some((projectType) => projectType === props.projectType)
-  ).map((option) => ({
-    ...option,
-    name: getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, option.type),
-    projectTypeName: option.projectTypes
-      .map((projectType) => getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, projectType))
-      .join('、')
-  }))
-) // 当前项目可配置的事项类型
-</script>

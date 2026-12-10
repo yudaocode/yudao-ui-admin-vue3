@@ -36,7 +36,7 @@ export const createWorkItemComment = async (data: PmsWorkItemCommentSaveReqVO) =
   return await request.post<number>({ url: '/pms/pm/work-item-comment/create', data })
 }
 
-/** 修改工作项评论 */
+/** 更新工作项评论 */
 export const updateWorkItemComment = async (data: PmsWorkItemCommentSaveReqVO) => {
   return await request.put<boolean>({ url: '/pms/pm/work-item-comment/update', data })
 }

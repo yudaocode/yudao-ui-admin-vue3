@@ -1,5 +1,102 @@
+<!-- 项目成员新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
+
+import { updateProjectMemberList } from '@/api/pms/pm/project/member'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { PmsProjectMemberLevel } from '@/views/pms/pm/utils/constants'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'PmsProjectMemberForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const projectName = ref('')
+const title = computed(
+  () => `${projectName.value} - ${formType.value === 'create' ? '新增成员' : '修改成员'}`
+)
+const formLoading = ref(false)
+const projectId = ref<number>()
+const currentMember = ref<PmsProjectMemberRespVO>()
+const existingUserIds = ref<number[]>([]) // 已加入项目的用户编号
+const formData = ref(getDefaultFormData())
+const formRules = reactive<FormRules>({
+  userIds: [{ required: true, message: '请选择项目成员', trigger: 'change' }],
+  level: [{ required: true, message: '请选择权限级别', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const assignableLevelOptions = getIntDictOptions(DICT_TYPE.PMS_PROJECT_MEMBER_LEVEL).filter(
+  (option) => option.value !== PmsProjectMemberLevel.OWNER
+)
+
+/** 打开表单 */
+function open(
+  type: 'create' | 'update',
+  id: number,
+  name: string,
+  memberList: PmsProjectMemberRespVO[],
+  member?: PmsProjectMemberRespVO
+) {
+  dialogVisible.value = true
+  resetForm()
+  formType.value = type
+  projectName.value = name
+  projectId.value = id
+  currentMember.value = member
+  existingUserIds.value = memberList.map((item) => item.userId)
+  formData.value.userIds = member ? [member.userId] : []
+  formData.value.level = member?.level || PmsProjectMemberLevel.WRITE
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value || !projectId.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    await updateProjectMemberList(
+      projectId.value,
+      formData.value.userIds.map((userId) => ({ userId, level: formData.value.level }))
+    )
+    message.success(formType.value === 'create' ? '成员添加成功' : '成员修改成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  projectId.value = undefined
+  currentMember.value = undefined
+  existingUserIds.value = []
+  formData.value = getDefaultFormData()
+  formRef.value?.resetFields()
+}
+
+/** 获得默认表单数据 */
+function getDefaultFormData() {
+  return {
+    userIds: [] as number[],
+    level: PmsProjectMemberLevel.WRITE as number
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="560px">
+  <Dialog v-model="dialogVisible" :title="title" width="560px">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -40,91 +137,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance, FormRules } from 'element-plus'
-import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
-import { updateProjectMemberList } from '@/api/pms/pm/project/member'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { UserSelectV2 } from '@/views/system/user/components'
-import { PmsProjectMemberLevel } from '@/views/pms/pm/utils/constants'
-
-defineOptions({ name: 'PmsProjectMemberForm' })
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：提交的按钮禁用
-const formType = ref<'create' | 'update'>('create') // 表单类型
-const projectId = ref<number>() // 当前项目编号
-const currentMember = ref<PmsProjectMemberRespVO>() // 当前编辑成员
-const existingUserIds = ref<number[]>([]) // 已加入项目的用户编号
-const formData = ref({
-  userIds: [] as number[],
-  level: PmsProjectMemberLevel.WRITE as number
-})
-const formRules = reactive<FormRules>({
-  userIds: [{ required: true, message: '请选择项目成员', trigger: 'change' }],
-  level: [{ required: true, message: '请选择权限级别', trigger: 'change' }]
-})
-const formRef = ref<FormInstance>() // 表单 Ref
-const assignableLevelOptions = getIntDictOptions(DICT_TYPE.PMS_PROJECT_MEMBER_LEVEL).filter(
-  (option) => option.value !== PmsProjectMemberLevel.OWNER
-) // 可以分配的成员权限级别
-
-/** 打开弹窗 */
-function open(
-  type: 'create' | 'update',
-  id: number,
-  projectName: string,
-  memberList: PmsProjectMemberRespVO[],
-  member?: PmsProjectMemberRespVO
-) {
-  dialogVisible.value = true
-  dialogTitle.value = `${projectName} - ${type === 'create' ? '新增成员' : '修改成员'}`
-  resetForm()
-  formType.value = type
-  projectId.value = id
-  currentMember.value = member
-  existingUserIds.value = memberList.map((item) => item.userId)
-  formData.value.userIds = member ? [member.userId] : []
-  formData.value.level = member?.level || PmsProjectMemberLevel.WRITE
-}
-defineExpose({ open }) // 提供 open 方法
-
-/** 提交表单 */
-const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value || !projectId.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    await updateProjectMemberList(
-      projectId.value,
-      formData.value.userIds.map((userId) => ({ userId, level: formData.value.level }))
-    )
-    message.success(formType.value === 'create' ? '成员添加成功' : '成员修改成功')
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  projectId.value = undefined
-  currentMember.value = undefined
-  existingUserIds.value = []
-  formData.value = {
-    userIds: [],
-    level: PmsProjectMemberLevel.WRITE
-  }
-  formRef.value?.resetFields()
-}
-</script>

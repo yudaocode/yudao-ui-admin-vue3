@@ -1,3 +1,130 @@
+<script lang="ts" setup>
+import type {
+  PmsKnowledgeDocumentCommentRespVO,
+  PmsKnowledgeDocumentCommentSaveReqVO
+} from '@/api/pms/kb/interaction/comment'
+
+import {
+  createKnowledgeDocumentComment,
+  deleteKnowledgeDocumentComment,
+  getKnowledgeDocumentCommentList
+} from '@/api/pms/kb/interaction/comment'
+import { useUserStore } from '@/store/modules/user'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'PmsKnowledgeDocumentComment' })
+const props = defineProps<{ documentId: number }>()
+
+const message = useMessage()
+
+const loginUserId = computed(() => useUserStore().getUser.id)
+const loading = ref(false)
+const submitting = ref(false)
+const comments = ref<PmsKnowledgeDocumentCommentRespVO[]>([])
+const newContent = ref('')
+const replyMainId = ref<number>() // 当前回复的主评论编号
+const replyUserId = ref<number>()
+const replyUserName = ref('')
+const replyContent = ref('')
+const commentCount = computed(() =>
+  comments.value.reduce((count, comment) => count + 1 + (comment.children?.length || 0), 0)
+) // 评论总数（包含回复）
+
+/** 加载评论列表 */
+async function getList() {
+  loading.value = true
+  try {
+    comments.value = await getKnowledgeDocumentCommentList(props.documentId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 发表评论 */
+async function submitRootComment() {
+  // 校验评论内容
+  if (!newContent.value.trim()) {
+    message.warning('请输入评论内容')
+    return
+  }
+  submitting.value = true
+  try {
+    // 提交请求
+    const data: PmsKnowledgeDocumentCommentSaveReqVO = {
+      documentId: props.documentId,
+      content: newContent.value
+    }
+    await createKnowledgeDocumentComment(data)
+    message.success('评论成功')
+    newContent.value = ''
+    await getList()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 开始回复评论 */
+function startReply(
+  mainComment: PmsKnowledgeDocumentCommentRespVO,
+  targetComment: PmsKnowledgeDocumentCommentRespVO
+) {
+  replyMainId.value = mainComment.id
+  replyUserId.value = targetComment.userId
+  replyUserName.value = targetComment.userName || ''
+  replyContent.value = ''
+}
+
+/** 取消回复评论 */
+function cancelReply() {
+  replyMainId.value = undefined
+  replyUserId.value = undefined
+  replyUserName.value = ''
+  replyContent.value = ''
+}
+
+/** 提交评论回复 */
+async function submitReply() {
+  // 校验回复内容和主评论
+  if (!replyContent.value.trim() || !replyMainId.value) {
+    message.warning('请输入回复内容')
+    return
+  }
+  submitting.value = true
+  try {
+    // 提交请求
+    const data: PmsKnowledgeDocumentCommentSaveReqVO = {
+      documentId: props.documentId,
+      mainId: replyMainId.value,
+      replyUserId: replyUserId.value,
+      content: replyContent.value
+    }
+    await createKnowledgeDocumentComment(data)
+    message.success('回复成功')
+    cancelReply()
+    await getList()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 删除评论 */
+async function handleDelete(comment: PmsKnowledgeDocumentCommentRespVO) {
+  try {
+    await message.delConfirm('确认删除这条评论吗？')
+    // 发起删除
+    await deleteKnowledgeDocumentComment(comment.id)
+    message.success('删除成功')
+    await getList()
+  } catch {}
+}
+
+watch(
+  () => props.documentId,
+  () => getList(),
+  { immediate: true }
+)
+</script>
+
 <template>
   <!-- 文档评论 -->
   <el-divider content-position="left">
@@ -102,134 +229,6 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import type {
-  PmsKnowledgeDocumentCommentRespVO,
-  PmsKnowledgeDocumentCommentSaveReqVO
-} from '@/api/pms/kb/interaction/comment'
-import {
-  createKnowledgeDocumentComment,
-  deleteKnowledgeDocumentComment,
-  getKnowledgeDocumentCommentList
-} from '@/api/pms/kb/interaction/comment'
-import { useUserStore } from '@/store/modules/user'
-import { formatDate } from '@/utils/formatTime'
-
-defineOptions({ name: 'PmsKnowledgeDocumentComment' })
-
-const props = defineProps<{ documentId: number }>()
-const message = useMessage() // 消息弹窗
-const loginUserId = computed(() => useUserStore().getUser.id) // 当前登录用户编号
-const loading = ref(false) // 评论加载中
-const submitting = ref(false) // 评论提交中
-const comments = ref<PmsKnowledgeDocumentCommentRespVO[]>([]) // 评论列表
-const newContent = ref('') // 新评论内容
-const replyMainId = ref<number>() // 当前回复的主评论编号
-const replyUserId = ref<number>() // 当前回复对象用户编号
-const replyUserName = ref('') // 当前回复对象姓名
-const replyContent = ref('') // 回复内容
-const commentCount = computed(() =>
-  comments.value.reduce((count, comment) => count + 1 + (comment.children?.length || 0), 0)
-) // 评论总数（包含回复）
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    comments.value = await getKnowledgeDocumentCommentList(props.documentId)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 发表评论 */
-async function submitRootComment() {
-  // 1. 校验评论内容
-  if (!newContent.value.trim()) {
-    message.warning('请输入评论内容')
-    return
-  }
-  submitting.value = true
-  try {
-    // 2. 提交评论
-    const data: PmsKnowledgeDocumentCommentSaveReqVO = {
-      documentId: props.documentId,
-      content: newContent.value
-    }
-    await createKnowledgeDocumentComment(data)
-    message.success('评论成功')
-    // 3. 清空输入并刷新评论列表
-    newContent.value = ''
-    await getList()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 开始回复评论 */
-function startReply(
-  mainComment: PmsKnowledgeDocumentCommentRespVO,
-  targetComment: PmsKnowledgeDocumentCommentRespVO
-) {
-  replyMainId.value = mainComment.id
-  replyUserId.value = targetComment.userId
-  replyUserName.value = targetComment.userName || ''
-  replyContent.value = ''
-}
-
-/** 取消回复评论 */
-function cancelReply() {
-  replyMainId.value = undefined
-  replyUserId.value = undefined
-  replyUserName.value = ''
-  replyContent.value = ''
-}
-
-/** 提交评论回复 */
-async function submitReply() {
-  // 1. 校验回复内容和主评论
-  if (!replyContent.value.trim() || !replyMainId.value) {
-    message.warning('请输入回复内容')
-    return
-  }
-  submitting.value = true
-  try {
-    // 2. 提交评论回复
-    const data: PmsKnowledgeDocumentCommentSaveReqVO = {
-      documentId: props.documentId,
-      mainId: replyMainId.value,
-      replyUserId: replyUserId.value,
-      content: replyContent.value
-    }
-    await createKnowledgeDocumentComment(data)
-    message.success('回复成功')
-    // 3. 重置回复状态并刷新列表
-    cancelReply()
-    await getList()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 删除评论 */
-async function handleDelete(comment: PmsKnowledgeDocumentCommentRespVO) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm('确认删除这条评论吗？')
-    // 发起删除
-    await deleteKnowledgeDocumentComment(comment.id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-watch(
-  () => props.documentId,
-  () => getList(),
-  { immediate: true }
-)
-</script>
 
 <style lang="scss" scoped>
 .knowledge-comment-avatar {

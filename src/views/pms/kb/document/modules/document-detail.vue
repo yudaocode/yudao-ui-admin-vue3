@@ -1,3 +1,76 @@
+<script lang="ts" setup>
+import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
+import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
+
+import { deleteKnowledgeDocument } from '@/api/pms/kb/content/document'
+import { FilePreview } from '@/components/FilePreview'
+import { useUserStore } from '@/store/modules/user'
+import { formatDate } from '@/utils/formatTime'
+import { PmsKnowledgeContentLevel, PmsKnowledgeDocumentType } from '@/views/pms/kb/utils/constants'
+import {
+  formatKnowledgeFileSize,
+  getKnowledgeDocumentStatusName,
+  getKnowledgeDocumentStatusTagType
+} from '@/views/pms/kb/utils/format'
+import { canDeleteKnowledgeContent, canEditKnowledgeContent } from '@/views/pms/kb/utils/permission'
+
+import KnowledgeDocumentComment from './document-comment.vue'
+
+defineOptions({ name: 'PmsKnowledgeDocumentDetail' })
+const props = defineProps<{
+  document: PmsKnowledgeDocumentRespVO
+  labels: PmsKnowledgeDocumentLabelRespVO[]
+}>()
+const emit = defineEmits<{
+  collect: []
+  like: []
+  permission: []
+  share: []
+  update: []
+  move: []
+  delete: []
+}>()
+
+const message = useMessage()
+
+const canManage = computed(
+  () => props.document.currentUserLevel === PmsKnowledgeContentLevel.MANAGE
+) // 是否可管理文档协作权限
+const loginUserId = computed(() => useUserStore().getUser.id)
+const likeSummary = computed(() => {
+  // 点赞用户只在文档详情接口返回，列表投影没有该字段时不展示摘要
+  if (!props.document.likeUsers) return ''
+  // 优先表达“您”和其他点赞人数
+  const likeUsers = props.document.likeUsers.filter((user) => user.nickname)
+  if (props.document.likeStatus) {
+    const otherCount = likeUsers.filter((user) => user.id !== loginUserId.value).length
+    return otherCount > 0 ? `您和其他 ${otherCount} 人` : '您赞了该文档'
+  }
+  return likeUsers.length > 0 ? `${likeUsers.length} 人赞了该文档` : ''
+})
+
+/** 处理更多操作 */
+async function handleMoreCommand(command: string) {
+  if (command === 'delete') {
+    await handleDelete()
+    return
+  }
+  if (command === 'move') emit('move')
+}
+
+/** 删除文档 */
+async function handleDelete() {
+  try {
+    await message.delConfirm(`确认删除文档“${props.document.title}”及其子文档吗？`)
+    // 发起删除
+    await deleteKnowledgeDocument(props.document.id)
+    message.success('删除成功')
+    // 通知父组件刷新目录树
+    emit('delete')
+  } catch {}
+}
+</script>
+
 <template>
   <!-- 文档信息与快捷操作 -->
   <div
@@ -154,70 +227,6 @@
     :document-id="document.id"
   />
 </template>
-
-<script lang="ts" setup>
-import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
-import { deleteKnowledgeDocument } from '@/api/pms/kb/content/document'
-import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
-import { FilePreview } from '@/components/FilePreview'
-import { useUserStore } from '@/store/modules/user'
-import { formatDate } from '@/utils/formatTime'
-import KnowledgeDocumentComment from './document-comment.vue'
-import { PmsKnowledgeContentLevel, PmsKnowledgeDocumentType } from '@/views/pms/kb/utils/constants'
-import { canDeleteKnowledgeContent, canEditKnowledgeContent } from '@/views/pms/kb/utils/permission'
-import {
-  getKnowledgeDocumentStatusName,
-  getKnowledgeDocumentStatusTagType,
-  formatKnowledgeFileSize
-} from '@/views/pms/kb/utils/format'
-
-defineOptions({ name: 'PmsKnowledgeDocumentDetail' })
-
-const props = defineProps<{
-  document: PmsKnowledgeDocumentRespVO
-  labels: PmsKnowledgeDocumentLabelRespVO[]
-}>() // 组件参数
-const emit = defineEmits(['collect', 'like', 'permission', 'share', 'update', 'move', 'delete']) // 组件事件
-const message = useMessage() // 消息弹窗
-
-const canManage = computed(
-  () => props.document.currentUserLevel === PmsKnowledgeContentLevel.MANAGE
-) // 是否可管理文档协作权限
-const loginUserId = computed(() => useUserStore().getUser.id) // 当前登录用户编号
-const likeSummary = computed(() => {
-  // 点赞用户只在文档详情接口返回，列表投影没有该字段时不展示摘要
-  if (!props.document.likeUsers) return ''
-  // 优先表达“您”和其他点赞人数
-  const likeUsers = props.document.likeUsers.filter((user) => user.nickname)
-  if (props.document.likeStatus) {
-    const otherCount = likeUsers.filter((user) => user.id !== loginUserId.value).length
-    return otherCount > 0 ? `您和其他 ${otherCount} 人` : '您赞了该文档'
-  }
-  return likeUsers.length > 0 ? `${likeUsers.length} 人赞了该文档` : ''
-}) // 点赞摘要文案
-
-/** 处理更多操作 */
-async function handleMoreCommand(command: string) {
-  if (command === 'delete') {
-    await handleDelete()
-    return
-  }
-  if (command === 'move') emit('move')
-}
-
-/** 删除文档 */
-async function handleDelete() {
-  try {
-    // 删除的二次确认
-    await message.delConfirm(`确认删除文档“${props.document.title}”及其子文档吗？`)
-    // 发起删除
-    await deleteKnowledgeDocument(props.document.id)
-    message.success('删除成功')
-    // 通知父组件刷新目录树
-    emit('delete')
-  } catch {}
-}
-</script>
 
 <!-- 富文本由 v-html 动态插入，使用唯一的全局命名空间保证子节点样式稳定生效 -->
 <style lang="scss">

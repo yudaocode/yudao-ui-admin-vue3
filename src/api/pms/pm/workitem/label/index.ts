@@ -28,7 +28,7 @@ export const createWorkItemLabel = async (data: PmsWorkItemLabelSaveReqVO) => {
   return await request.post<number>({ url: '/pms/pm/work-item-label/create', data })
 }
 
-/** 修改工作项标签 */
+/** 更新工作项标签 */
 export const updateWorkItemLabel = async (data: PmsWorkItemLabelSaveReqVO) => {
   return await request.put<boolean>({ url: '/pms/pm/work-item-label/update', data })
 }

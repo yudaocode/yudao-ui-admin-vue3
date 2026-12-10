@@ -1,28 +1,9 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="460px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="80px"
-    >
-      <el-form-item label="标签名称" prop="name">
-        <el-input v-model="formData.name" maxlength="255" placeholder="请输入标签名称" />
-      </el-form-item>
-      <el-form-item label="标签颜色" prop="color">
-        <el-color-picker v-model="formData.color" />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
+<!-- 文档标签新增和编辑表单 -->
 <script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
 import type { PmsKnowledgeDocumentLabelSaveReqVO } from '@/api/pms/kb/content/document/label'
+
 import {
   createKnowledgeDocumentLabel,
   getKnowledgeDocumentLabel,
@@ -30,49 +11,48 @@ import {
 } from '@/api/pms/kb/content/document/label'
 
 defineOptions({ name: 'PmsKnowledgeLabelForm' })
+const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗是否显示
-const dialogTitle = ref('') // 弹窗标题
-const formLoading = ref(false) // 表单提交中
-const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<PmsKnowledgeDocumentLabelSaveReqVO>(getDefaultFormData()) // 表单数据
-const formRules = reactive({
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}标签`)
+const formLoading = ref(false)
+const formData = ref<PmsKnowledgeDocumentLabelSaveReqVO>(getDefaultFormData())
+const formRules = reactive<FormRules>({
   name: [{ required: true, message: '请输入标签名称', trigger: 'blur' }],
   color: [{ required: true, message: '请选择标签颜色', trigger: 'change' }]
-}) // 表单校验规则
-const formRef = ref() // 表单 Ref
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+})
+const formRef = ref<FormInstance>()
 
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
+/** 打开表单 */
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
   resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getKnowledgeDocumentLabel(id)
-    } finally {
-      formLoading.value = false
-    }
+  if (!id) return
+  formData.value.id = id
+  formLoading.value = true
+  try {
+    formData.value = await getKnowledgeDocumentLabel(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  } finally {
+    formLoading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
   if (!formRef.value) return
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value.validate(() => undefined)
   if (!valid) return
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createKnowledgeDocumentLabel(formData.value)
       message.success(t('common.createSuccess'))
     } else {
@@ -80,6 +60,7 @@ async function submitForm() {
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
+    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false
@@ -100,4 +81,29 @@ function getDefaultFormData(): PmsKnowledgeDocumentLabelSaveReqVO {
     color: '#409EFF'
   }
 }
+
+defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="title" width="460px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="80px"
+    >
+      <el-form-item label="标签名称" prop="name">
+        <el-input v-model="formData.name" maxlength="255" placeholder="请输入标签名称" />
+      </el-form-item>
+      <el-form-item label="标签颜色" prop="color">
+        <el-color-picker v-model="formData.color" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>
