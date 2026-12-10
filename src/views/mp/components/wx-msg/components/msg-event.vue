@@ -1,3 +1,11 @@
+<script lang="ts" setup>
+const props = defineProps<{
+  item: any
+}>()
+
+const item = ref(props.item)
+</script>
+
 <template>
   <div>
     <div v-if="item.event === 'subscribe'">
@@ -42,11 +50,3 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-const props = defineProps<{
-  item: any
-}>()
-
-const item = ref(props.item)
-</script>

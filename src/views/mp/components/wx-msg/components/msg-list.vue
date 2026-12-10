@@ -1,3 +1,35 @@
+<script lang="ts" setup>
+import type { User } from '../types'
+
+import avatarWechat from '@/assets/imgs/wechat.png'
+import { formatDate } from '@/utils/formatTime'
+
+import Msg from './msg.vue'
+
+defineOptions({ name: 'MsgList' })
+
+const props = defineProps<{
+  list: any[]
+  accountId: number
+  user: User
+}>()
+
+enum SendFrom {
+  User = 1,
+  MpBot = 2
+}
+
+/** 获取消息发送方的头像 */
+function getAvatar(sendFrom: SendFrom) {
+  return sendFrom === SendFrom.User ? props.user.avatar : avatarWechat
+}
+
+/** 获取消息发送方的昵称 */
+function getNickname(sendFrom: SendFrom) {
+  return sendFrom === SendFrom.User ? props.user.nickname : '公众号'
+}
+</script>
+
 <template>
   <div class="execution" v-for="item in props.list" :key="item.id">
     <div
@@ -24,31 +56,6 @@
     </div>
   </div>
 </template>
-<script lang="ts" setup>
-import Msg from './Msg.vue'
-import { formatDate } from '@/utils/formatTime'
-import { User } from '../types'
-import avatarWechat from '@/assets/imgs/wechat.png'
-
-defineOptions({ name: 'MsgList' })
-
-const props = defineProps<{
-  list: any[]
-  accountId: number
-  user: User
-}>()
-
-enum SendFrom {
-  User = 1,
-  MpBot = 2
-}
-
-const getAvatar = (sendFrom: SendFrom) =>
-  sendFrom === SendFrom.User ? props.user.avatar : avatarWechat
-
-const getNickname = (sendFrom: SendFrom) =>
-  sendFrom === SendFrom.User ? props.user.nickname : '公众号'
-</script>
 
 <style lang="scss" scoped>
 /* 因为 joolun 实现依赖 avue 组件，该页面使用了 comment.scss、card.scc  */

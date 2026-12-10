@@ -1,3 +1,37 @@
+<script lang="ts" setup>
+import type { Reply } from './types'
+
+import { WxMaterialSelect } from '@/views/mp/components/wx-material-select'
+import { WxNews } from '@/views/mp/components/wx-news'
+
+import { NewsType } from './types'
+
+const props = defineProps<{
+  modelValue: Reply
+  newsType: NewsType
+}>()
+const emit = defineEmits<{
+  'update:modelValue': [value: Reply]
+}>()
+const reply = computed<Reply>({
+  get: () => props.modelValue,
+  set: (val) => emit('update:modelValue', val)
+})
+
+const showDialog = ref(false)
+
+/** 选择素材后设置 */
+function selectMaterial(item: any) {
+  showDialog.value = false
+  reply.value.articles = item.content.newsItem
+}
+
+/** 删除已选图文 */
+function onDelete() {
+  reply.value.articles = []
+}
+</script>
+
 <template>
   <div>
     <el-row>
@@ -31,35 +65,6 @@
     </el-row>
   </div>
 </template>
-
-<script lang="ts" setup>
-import WxNews from '@/views/mp/components/wx-news'
-import WxMaterialSelect from '@/views/mp/components/wx-material-select'
-import { Reply, NewsType } from './types'
-
-const props = defineProps<{
-  modelValue: Reply
-  newsType: NewsType
-}>()
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: Reply)
-}>()
-const reply = computed<Reply>({
-  get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val)
-})
-
-const showDialog = ref(false)
-
-const selectMaterial = (item: any) => {
-  showDialog.value = false
-  reply.value.articles = item.content.newsItem
-}
-
-const onDelete = () => {
-  reply.value.articles = []
-}
-</script>
 
 <style lang="scss" scoped>
 .select-item {

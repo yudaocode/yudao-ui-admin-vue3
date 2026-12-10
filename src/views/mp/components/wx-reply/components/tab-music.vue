@@ -1,3 +1,67 @@
+<script lang="ts" setup>
+import type { UploadRawFile } from 'element-plus'
+
+import type { Reply } from './types'
+
+import { getAccessToken } from '@/utils/auth'
+import { WxMaterialSelect } from '@/views/mp/components/wx-material-select'
+import { UploadType, useBeforeUpload } from '@/views/mp/hooks/use-upload'
+
+const message = useMessage()
+
+const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-temporary'
+const HEADERS = { Authorization: 'Bearer ' + getAccessToken() }
+
+const props = defineProps<{
+  modelValue: Reply
+}>()
+const emit = defineEmits<{
+  'update:modelValue': [value: Reply]
+}>()
+const reply = computed<Reply>({
+  get: () => props.modelValue,
+  set: (val) => emit('update:modelValue', val)
+})
+
+const showDialog = ref(false)
+const fileList = ref([])
+const uploadData = reactive({
+  accountId: reply.value.accountId,
+  type: 'thumb', // 音乐类型为thumb
+  title: '',
+  introduction: ''
+})
+
+/** 上传前校验封面图片 */
+function beforeImageUpload(rawFile: UploadRawFile) {
+  return useBeforeUpload(UploadType.Image, 2)(rawFile)
+}
+
+/** 上传成功后选中素材 */
+function onUploadSuccess(res: any) {
+  if (res.code !== 0) {
+    message.error('上传出错：' + res.msg)
+    return false
+  }
+
+  // 清空上传时的各种数据
+  fileList.value = []
+  uploadData.title = ''
+  uploadData.introduction = ''
+
+  // 上传好的文件，本质是个素材，所以可以进行选中
+  selectMaterial(res.data)
+}
+
+/** 选择素材后设置 */
+function selectMaterial(item: any) {
+  showDialog.value = false
+
+  reply.value.thumbMediaId = item.mediaId
+  reply.value.thumbMediaUrl = item.url
+}
+</script>
+
 <template>
   <div>
     <el-row align="middle" justify="center">
@@ -6,7 +70,7 @@
           <el-col :span="24">
             <el-row align="middle" justify="center">
               <img style="width: 100px" v-if="reply.thumbMediaUrl" :src="reply.thumbMediaUrl" />
-              <icon v-else icon="ep:plus" />
+              <Icon v-else icon="ep:plus" />
             </el-row>
             <el-row align="middle" justify="center" style="margin-top: 2%">
               <div class="thumb-but">
@@ -62,60 +126,3 @@
     <el-input v-model="reply.hqMusicUrl" placeholder="请输入高质量音乐链接" />
   </div>
 </template>
-
-<script lang="ts" setup>
-import WxMaterialSelect from '@/views/mp/components/wx-material-select'
-import type { UploadRawFile } from 'element-plus'
-import { UploadType, useBeforeUpload } from '@/views/mp/hooks/useUpload'
-import { getAccessToken } from '@/utils/auth'
-import { Reply } from './types'
-
-const message = useMessage()
-
-const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-temporary'
-const HEADERS = { Authorization: 'Bearer ' + getAccessToken() } // 设置上传的请求头部
-
-const props = defineProps<{
-  modelValue: Reply
-}>()
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: Reply)
-}>()
-const reply = computed<Reply>({
-  get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val)
-})
-
-const showDialog = ref(false)
-const fileList = ref([])
-const uploadData = reactive({
-  accountId: reply.value.accountId,
-  type: 'thumb', // 音乐类型为thumb
-  title: '',
-  introduction: ''
-})
-
-const beforeImageUpload = (rawFile: UploadRawFile) => useBeforeUpload(UploadType.Image, 2)(rawFile)
-
-const onUploadSuccess = (res: any) => {
-  if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
-    return false
-  }
-
-  // 清空上传时的各种数据
-  fileList.value = []
-  uploadData.title = ''
-  uploadData.introduction = ''
-
-  // 上传好的文件，本质是个素材，所以可以进行选中
-  selectMaterial(res.data)
-}
-
-const selectMaterial = (item: any) => {
-  showDialog.value = false
-
-  reply.value.thumbMediaId = item.mediaId
-  reply.value.thumbMediaUrl = item.url
-}
-</script>

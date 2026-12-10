@@ -1,3 +1,1 @@
-import WxAccountSelect from './main.vue'
-
-export default WxAccountSelect
+export { default as WxAccountSelect } from './main.vue'

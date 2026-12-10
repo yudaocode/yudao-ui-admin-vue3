@@ -1,3 +1,85 @@
+<script lang="ts" setup>
+import type {
+  FormInstance,
+  FormRules,
+  UploadInstance,
+  UploadProps,
+  UploadUserFile
+} from 'element-plus'
+
+import type { UploadData } from './upload'
+
+import { HEADERS, UPLOAD_URL, UploadType, beforeVideoUpload } from './upload'
+
+const props = withDefaults(defineProps<{ modelValue?: boolean }>(), { modelValue: false })
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+  uploaded: []
+}>()
+
+const message = useMessage()
+
+const accountId = inject<number>('accountId')
+
+const uploadRules: FormRules = {
+  title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
+  introduction: [{ required: true, message: '请输入描述', trigger: 'blur' }]
+}
+
+const showDialog = computed<boolean>({
+  get() {
+    return props.modelValue
+  },
+  set(val) {
+    emit('update:modelValue', val)
+  }
+})
+
+const fileList = ref<UploadUserFile[]>([])
+
+const uploadData: UploadData = reactive({
+  type: UploadType.Video,
+  title: '',
+  introduction: '',
+  accountId: accountId!
+})
+
+const uploadFormRef = ref<FormInstance>()
+const uploadVideoRef = ref<UploadInstance>()
+
+/** 校验后提交视频 */
+function submitVideo() {
+  uploadFormRef.value?.validate((valid) => {
+    if (!valid) {
+      return
+    }
+    uploadVideoRef.value?.submit()
+  })
+}
+
+/** 上传成功处理 */
+const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
+  if (res.code !== 0) {
+    message.error('上传出错：' + res.msg)
+    return false
+  }
+
+  // 清空上传时的各种数据
+  fileList.value = []
+  uploadData.title = ''
+  uploadData.introduction = ''
+
+  showDialog.value = false
+  message.notifySuccess('上传成功')
+  emit('uploaded')
+}
+
+/** 上传失败处理 */
+function onUploadError(err: Error) {
+  message.error(`上传失败: ${err.message}`)
+}
+</script>
+
 <template>
   <el-dialog title="新建视频" v-model="showDialog" width="600px">
     <el-upload
@@ -46,84 +128,3 @@
     </template>
   </el-dialog>
 </template>
-
-<script lang="ts" setup>
-import type {
-  FormInstance,
-  FormRules,
-  UploadInstance,
-  UploadProps,
-  UploadUserFile
-} from 'element-plus'
-import { HEADERS, UploadData, UPLOAD_URL, UploadType, beforeVideoUpload } from './upload'
-
-const message = useMessage()
-
-const accountId = inject<number>('accountId')
-
-const uploadRules: FormRules = {
-  title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
-  introduction: [{ required: true, message: '请输入描述', trigger: 'blur' }]
-}
-
-const props = defineProps({
-  modelValue: {
-    type: Boolean,
-    default: false
-  }
-})
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: boolean)
-  (e: 'uploaded', v: void)
-}>()
-
-const showDialog = computed<boolean>({
-  get() {
-    return props.modelValue
-  },
-  set(val) {
-    emit('update:modelValue', val)
-  }
-})
-
-const fileList = ref<UploadUserFile[]>([])
-
-const uploadData: UploadData = reactive({
-  type: UploadType.Video,
-  title: '',
-  introduction: '',
-  accountId: accountId!
-})
-
-const uploadFormRef = ref<FormInstance | null>(null)
-const uploadVideoRef = ref<UploadInstance | null>(null)
-
-const submitVideo = () => {
-  uploadFormRef.value?.validate((valid) => {
-    if (!valid) {
-      return
-    }
-    uploadVideoRef.value?.submit()
-  })
-}
-
-/** 上传成功处理 */
-const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
-  if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
-    return false
-  }
-
-  // 清空上传时的各种数据
-  fileList.value = []
-  uploadData.title = ''
-  uploadData.introduction = ''
-
-  showDialog.value = false
-  message.notifySuccess('上传成功')
-  emit('uploaded')
-}
-
-/** 上传失败处理 */
-const onUploadError = (err: Error) => message.error(`上传失败: ${err.message}`)
-</script>

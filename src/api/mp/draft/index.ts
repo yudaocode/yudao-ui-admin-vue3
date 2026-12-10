@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** 管理后台 - 公众号草稿的分页 Request VO */
+/** 公众号草稿的分页 Request VO */
 export interface MpDraftPageReqVO extends PageParam {
   accountId: number // 公众号账号的编号
 }
@@ -37,7 +37,7 @@ export interface MpDraftCreateReq {
   articles: MpDraftArticle[] // 图文条目
 }
 
-/** 获得公众号草稿分页 */
+/** 查询草稿分页 */
 export const getDraftPage = (query: MpDraftPageReqVO) => {
   return request.get<PageResult<MpDraftItem[]>>({
     url: '/mp/draft/page',
@@ -45,7 +45,7 @@ export const getDraftPage = (query: MpDraftPageReqVO) => {
   })
 }
 
-/** 创建公众号草稿 */
+/** 新增草稿 */
 export const createDraft = (accountId: number, articles: MpDraftArticle[]) => {
   return request.post<string>({
     url: '/mp/draft/create?accountId=' + accountId,
@@ -55,16 +55,15 @@ export const createDraft = (accountId: number, articles: MpDraftArticle[]) => {
   })
 }
 
-/** 更新公众号草稿 */
+/** 更新草稿 */
 export const updateDraft = (accountId: number, mediaId: string, articles: MpDraftArticle[]) => {
   return request.put<boolean>({
     url: '/mp/draft/update?accountId=' + accountId + '&mediaId=' + mediaId,
-    method: 'put',
     data: articles
   })
 }
 
-/** 删除公众号草稿 */
+/** 删除草稿 */
 export const deleteDraft = (accountId: number, mediaId: string) => {
   return request.delete<boolean>({
     url: '/mp/draft/delete?accountId=' + accountId + '&mediaId=' + mediaId

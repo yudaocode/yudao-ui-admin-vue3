@@ -8,8 +8,9 @@ enum UploadType {
   Video = 'video'
 }
 
-const useBeforeUpload = (type: UploadType, maxSizeMB: number) => {
-  const fn = (rawFile: UploadRawFile): boolean => {
+/** 创建上传前的文件类型、大小校验函数 */
+function useBeforeUpload(type: UploadType, maxSizeMB: number) {
+  return (rawFile: UploadRawFile): boolean => {
     let allowTypes: string[] = []
     let name = ''
 
@@ -43,8 +44,6 @@ const useBeforeUpload = (type: UploadType, maxSizeMB: number) => {
 
     return true
   }
-
-  return fn
 }
 
 export { UploadType, useBeforeUpload }

@@ -1,3 +1,1 @@
-import WxNews from './main.vue'
-
-export default WxNews
+export { default as WxNews } from './main.vue'

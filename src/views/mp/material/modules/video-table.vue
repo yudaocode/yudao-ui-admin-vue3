@@ -1,3 +1,25 @@
+<script lang="ts" setup>
+import type { MpMaterialRespVO } from '@/api/mp/material'
+
+import { dateFormatter } from '@/utils/formatTime'
+import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
+
+const props = defineProps<{
+  list: MpMaterialRespVO[]
+  loading: boolean
+}>()
+
+const emit = defineEmits<{
+  delete: [id: number]
+  download: [url: string]
+}>()
+
+/** 下载视频 */
+function handleDownload(url: string) {
+  window.open(url, '_blank')
+}
+</script>
+
 <template>
   <el-table :data="props.list" stripe border v-loading="props.loading" style="margin-top: 10px">
     <el-table-column label="编号" align="center" prop="mediaId" />
@@ -37,24 +59,3 @@
     </el-table-column>
   </el-table>
 </template>
-
-<script lang="ts" setup>
-import type { MpMaterialRespVO } from '@/api/mp/material'
-import WxVideoPlayer from '@/views/mp/components/wx-video-play'
-import { dateFormatter } from '@/utils/formatTime'
-
-const props = defineProps<{
-  list: MpMaterialRespVO[]
-  loading: boolean
-}>()
-
-const emit = defineEmits<{
-  (e: 'delete', v: number)
-  (e: 'download', v: string)
-}>()
-
-// 下载文件
-const handleDownload = (url: string) => {
-  window.open(url, '_blank')
-}
-</script>

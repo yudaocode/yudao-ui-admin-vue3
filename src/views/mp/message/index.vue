@@ -1,3 +1,76 @@
+<!-- 公众号消息列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { MpMessagePageReqVO, MpMessageRespVO } from '@/api/mp/message'
+
+import { getMessagePage } from '@/api/mp/message'
+import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MsgType, WxMsg } from '@/views/mp/components/wx-msg'
+
+import MessageTable from './modules/message-table.vue'
+
+defineOptions({ name: 'MpMessage' })
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<MpMessageRespVO[]>([])
+const queryParams = reactive<MpMessagePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  openid: '',
+  accountId: -1,
+  type: MsgType.Text,
+  createTime: [] as string[]
+})
+const queryFormRef = ref<FormInstance>()
+const messageBox = reactive({
+  show: false,
+  userId: 0
+}) // 粉丝消息弹窗
+
+/** 切换公众号 */
+function onAccountChanged(id: number) {
+  queryParams.accountId = id
+  queryParams.pageNo = 1
+  handleQuery()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  try {
+    loading.value = true
+    const data = await getMessagePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  // 暂存 accountId，并在 reset 后恢复
+  const accountId = queryParams.accountId
+  queryFormRef.value?.resetFields()
+  queryParams.accountId = accountId
+  handleQuery()
+}
+
+/** 打开粉丝消息弹窗 */
+async function handleSend(userId: number) {
+  messageBox.userId = userId
+  messageBox.show = true
+}
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -48,7 +121,7 @@
           <Icon icon="ep:search" class="mr-5px" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
         </el-button>
@@ -64,7 +137,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
@@ -79,75 +152,3 @@
     <WxMsg :user-id="messageBox.userId" />
   </el-dialog>
 </template>
-<script lang="ts" setup>
-import type { MpMessagePageReqVO, MpMessageRespVO } from '@/api/mp/message'
-import { getMessagePage } from '@/api/mp/message'
-import WxMsg from '@/views/mp/components/wx-msg'
-import WxAccountSelect from '@/views/mp/components/wx-account-select'
-import MessageTable from './modules/message-table.vue'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import { MsgType } from '@/views/mp/components/wx-msg/types'
-import type { FormInstance } from 'element-plus'
-
-defineOptions({ name: 'MpMessage' })
-
-const loading = ref(false)
-const total = ref(0) // 数据的总页数
-const list = ref<MpMessageRespVO[]>([]) // 当前页的列表数据
-
-// 搜索参数
-const queryParams = reactive<MpMessagePageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  openid: '',
-  accountId: -1,
-  type: MsgType.Text,
-  createTime: [] as string[]
-})
-const queryFormRef = ref<FormInstance | null>(null) // 搜索的表单
-
-// 消息对话框
-const messageBox = reactive({
-  show: false,
-  userId: 0
-})
-
-/** 侦听accountId */
-const onAccountChanged = (id: number) => {
-  queryParams.accountId = id
-  queryParams.pageNo = 1
-  handleQuery()
-}
-
-/** 查询列表 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-const getList = async () => {
-  try {
-    loading.value = true
-    const data = await getMessagePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 重置按钮操作 */
-const resetQuery = async () => {
-  // 暂存 accountId，并在 reset 后恢复
-  const accountId = queryParams.accountId
-  queryFormRef.value?.resetFields()
-  queryParams.accountId = accountId
-  handleQuery()
-}
-
-/** 打开消息发送窗口 */
-const handleSend = async (userId: number) => {
-  messageBox.userId = userId
-  messageBox.show = true
-}
-</script>

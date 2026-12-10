@@ -4,6 +4,109 @@
   芋道源码：
   ① 移除 avue 组件，使用 ElementUI 原生组件
 -->
+<script lang="ts" setup>
+import { getDraftPage } from '@/api/mp/draft'
+import { getFreePublishPage } from '@/api/mp/free-publish'
+import { getMaterialPage } from '@/api/mp/material'
+import { dateFormatter } from '@/utils/formatTime'
+import { WxNews } from '@/views/mp/components/wx-news'
+import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
+import { WxVoicePlayer } from '@/views/mp/components/wx-voice-play'
+
+import { NewsType } from './types'
+
+defineOptions({ name: 'WxMaterialSelect' })
+
+const props = withDefaults(
+  defineProps<{
+    type: string
+    accountId: number
+    newsType?: NewsType
+  }>(),
+  {
+    newsType: NewsType.Published
+  }
+)
+
+const emit = defineEmits<{
+  'select-material': [item: any]
+}>()
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<any[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  accountId: props.accountId
+})
+
+/** 选中素材 */
+function selectMaterialFun(item: any) {
+  emit('select-material', item)
+}
+
+/** 按类型查询素材、已发布图文或草稿图文 */
+async function getPage() {
+  loading.value = true
+  try {
+    if (props.type === 'news' && props.newsType === NewsType.Published) {
+      // 【图文】+ 【已发布】
+      await getFreePublishPageFun()
+    } else if (props.type === 'news' && props.newsType === NewsType.Draft) {
+      // 【图文】+ 【草稿】
+      await getDraftPageFun()
+    } else {
+      // 【素材】
+      await getMaterialPageFun()
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 查询素材分页 */
+async function getMaterialPageFun() {
+  const data = await getMaterialPage({
+    ...queryParams,
+    type: props.type
+  })
+  list.value = data.list
+  total.value = data.total
+}
+
+/** 查询已发布图文分页 */
+async function getFreePublishPageFun() {
+  const data = await getFreePublishPage(queryParams)
+  data.list.forEach((item: any) => {
+    const articles = item.content.newsItem
+    articles.forEach((article: any) => {
+      article.picUrl = article.thumbUrl
+    })
+  })
+  list.value = data.list
+  total.value = data.total
+}
+
+/** 查询草稿图文分页 */
+async function getDraftPageFun() {
+  const data = await getDraftPage(queryParams)
+  data.list.forEach((draft: any) => {
+    const articles = draft.content.newsItem
+    articles.forEach((article: any) => {
+      article.picUrl = article.thumbUrl
+    })
+  })
+  list.value = data.list
+  total.value = data.total
+}
+
+/** 初始化 */
+onMounted(() => {
+  getPage()
+})
+</script>
+
 <template>
   <div class="pb-30px">
     <!-- 类型：image -->
@@ -131,103 +234,6 @@
   </div>
 </template>
 
-<script lang="ts" setup>
-import WxNews from '@/views/mp/components/wx-news'
-import WxVoicePlayer from '@/views/mp/components/wx-voice-play'
-import WxVideoPlayer from '@/views/mp/components/wx-video-play'
-import { NewsType } from './types'
-import { getMaterialPage } from '@/api/mp/material'
-import { getFreePublishPage } from '@/api/mp/freePublish'
-import { getDraftPage } from '@/api/mp/draft'
-import { dateFormatter } from '@/utils/formatTime'
-
-defineOptions({ name: 'WxMaterialSelect' })
-
-const props = withDefaults(
-  defineProps<{
-    type: string
-    accountId: number
-    newsType?: NewsType
-  }>(),
-  {
-    newsType: NewsType.Published
-  }
-)
-
-const emit = defineEmits(['select-material'])
-
-// 遮罩层
-const loading = ref(false)
-// 总条数
-const total = ref(0)
-// 数据列表
-const list = ref<any[]>([])
-// 查询参数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  accountId: props.accountId
-})
-
-const selectMaterialFun = (item) => {
-  emit('select-material', item)
-}
-
-const getPage = async () => {
-  loading.value = true
-  try {
-    if (props.type === 'news' && props.newsType === NewsType.Published) {
-      // 【图文】+ 【已发布】
-      await getFreePublishPageFun()
-    } else if (props.type === 'news' && props.newsType === NewsType.Draft) {
-      // 【图文】+ 【草稿】
-      await getDraftPageFun()
-    } else {
-      // 【素材】
-      await getMaterialPageFun()
-    }
-  } finally {
-    loading.value = false
-  }
-}
-
-const getMaterialPageFun = async () => {
-  const data = await getMaterialPage({
-    ...queryParams,
-    type: props.type
-  })
-  list.value = data.list
-  total.value = data.total
-}
-
-const getFreePublishPageFun = async () => {
-  const data = await getFreePublishPage(queryParams)
-  data.list.forEach((item: any) => {
-    const articles = item.content.newsItem
-    articles.forEach((article: any) => {
-      article.picUrl = article.thumbUrl
-    })
-  })
-  list.value = data.list
-  total.value = data.total
-}
-
-const getDraftPageFun = async () => {
-  const data = await getDraftPage(queryParams)
-  data.list.forEach((draft: any) => {
-    const articles = draft.content.newsItem
-    articles.forEach((article: any) => {
-      article.picUrl = article.thumbUrl
-    })
-  })
-  list.value = data.list
-  total.value = data.total
-}
-
-onMounted(async () => {
-  getPage()
-})
-</script>
 <style lang="scss" scoped>
 @media (width >= 992px) and (width <= 1300px) {
   .waterfall {

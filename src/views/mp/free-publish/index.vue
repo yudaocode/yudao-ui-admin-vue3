@@ -1,5 +1,61 @@
+<!-- 已发布图文列表页 -->
+<script lang="ts" setup>
+import type { MpFreePublishItem, MpFreePublishPageReqVO } from '@/api/mp/free-publish'
+
+import { deleteFreePublish, getFreePublishPage } from '@/api/mp/free-publish'
+import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { WxNews } from '@/views/mp/components/wx-news'
+
+defineOptions({ name: 'MpFreePublish' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<MpFreePublishItem[]>([])
+const queryParams = reactive<MpFreePublishPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  accountId: -1
+})
+
+/** 切换公众号 */
+function onAccountChanged(id: number) {
+  queryParams.accountId = id
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  try {
+    loading.value = true
+    const data = await getFreePublishPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 删除已发布的图文 */
+async function handleDelete(item: MpFreePublishItem) {
+  try {
+    await message.delConfirm('删除后用户将无法访问此页面，确定删除？')
+    // 发起删除
+    await deleteFreePublish(queryParams.accountId, item.articleId)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {
+    //
+  }
+}
+</script>
+
 <template>
-  <doc-alert title="公众号图文" url="https://doc.iocoder.cn/mp/article/" />
+  <DocAlert title="公众号图文" url="https://doc.iocoder.cn/mp/article/" />
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
@@ -25,7 +81,7 @@
         v-for="item in list"
         :key="item.articleId"
       >
-        <wx-news :articles="item.content.newsItem" />
+        <WxNews :articles="item.content.newsItem" />
         <el-row justify="center" class="ope-row">
           <el-button
             type="danger"
@@ -43,66 +99,11 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
 
-<script lang="ts" setup>
-import type { MpFreePublishItem, MpFreePublishPageReqVO } from '@/api/mp/freePublish'
-import { deleteFreePublish, getFreePublishPage } from '@/api/mp/freePublish'
-import WxNews from '@/views/mp/components/wx-news'
-import WxAccountSelect from '@/views/mp/components/wx-account-select'
-
-defineOptions({ name: 'MpFreePublish' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<MpFreePublishItem[]>([]) // 列表的数据
-
-const queryParams = reactive<MpFreePublishPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  accountId: -1
-})
-
-/** 侦听公众号变化 **/
-const onAccountChanged = (id: number) => {
-  queryParams.accountId = id
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 查询列表 */
-const getList = async () => {
-  try {
-    loading.value = true
-    const data = await getFreePublishPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (item: MpFreePublishItem) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm('删除后用户将无法访问此页面，确定删除？')
-    // 发起删除
-    await deleteFreePublish(queryParams.accountId, item.articleId)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {
-    //
-  }
-}
-</script>
 <style lang="scss" scoped>
 @media (width >= 992px) and (width <= 1300px) {
   .waterfall {

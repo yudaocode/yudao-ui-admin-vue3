@@ -1,3 +1,72 @@
+<script lang="ts" setup>
+import { WxMaterialSelect } from '@/views/mp/components/wx-material-select'
+import { WxNews } from '@/views/mp/components/wx-news'
+import { WxReplySelect } from '@/views/mp/components/wx-reply'
+
+import menuOptions from './menu-options'
+
+const props = defineProps<{
+  accountId: number
+  modelValue: any
+  isParent: boolean
+}>()
+const emit = defineEmits<{
+  delete: []
+  'update:modelValue': [value: any]
+}>()
+
+const message = useMessage()
+
+const menu = computed({
+  get() {
+    return props.modelValue
+  },
+  set(val) {
+    emit('update:modelValue', val)
+  }
+})
+const showNewsDialog = ref(false)
+const hackResetWxReplySelect = ref(false)
+const isLeave = computed<boolean>(() => !(menu.value.children?.length > 0))
+
+/** 切换菜单时重建回复选择组件 */
+watch(menu, () => {
+  hackResetWxReplySelect.value = false // 销毁组件
+  nextTick(() => {
+    hackResetWxReplySelect.value = true // 重建组件
+  })
+})
+
+/** 选择跳转的图文素材 */
+function selectMaterial(item: any) {
+  const articleId = item.articleId
+  const articles = item.content.newsItem
+  // 提示，针对多图文
+  if (articles.length > 1) {
+    message.alertWarning('您选择的是多图文，将默认跳转第一篇')
+  }
+  showNewsDialog.value = false
+
+  // 设置菜单的回复
+  menu.value.articleId = articleId
+  menu.value.replyArticles = []
+  articles.forEach((article) => {
+    menu.value.replyArticles.push({
+      title: article.title,
+      description: article.digest,
+      picUrl: article.picUrl,
+      url: article.url
+    })
+  })
+}
+
+/** 移除跳转的图文素材 */
+function deleteMaterial() {
+  delete menu.value['articleId']
+  delete menu.value['replyArticles']
+}
+</script>
+
 <template>
   <div>
     <div class="configure_page">
@@ -78,7 +147,7 @@
               <WxNews :articles="menu.replyArticles" />
               <el-row class="ope-row" justify="center" align="middle">
                 <el-button type="danger" circle @click="deleteMaterial">
-                  <icon icon="ep:delete" />
+                  <Icon icon="ep:delete" />
                 </el-button>
               </el-row>
             </div>
@@ -111,73 +180,6 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import WxReplySelect from '@/views/mp/components/wx-reply'
-import WxNews from '@/views/mp/components/wx-news'
-import WxMaterialSelect from '@/views/mp/components/wx-material-select'
-import menuOptions from './menuOptions'
-
-const message = useMessage()
-
-const props = defineProps<{
-  accountId: number
-  modelValue: any
-  isParent: boolean
-}>()
-
-const emit = defineEmits<{
-  (e: 'delete', v: void)
-  (e: 'update:modelValue', v: any)
-}>()
-
-const menu = computed({
-  get() {
-    return props.modelValue
-  },
-  set(val) {
-    emit('update:modelValue', val)
-  }
-})
-const showNewsDialog = ref(false)
-const hackResetWxReplySelect = ref(false)
-const isLeave = computed<boolean>(() => !(menu.value.children?.length > 0))
-
-watch(menu, () => {
-  hackResetWxReplySelect.value = false // 销毁组件
-  nextTick(() => {
-    hackResetWxReplySelect.value = true // 重建组件
-  })
-})
-
-// ======================== 菜单编辑（素材选择） ========================
-const selectMaterial = (item: any) => {
-  const articleId = item.articleId
-  const articles = item.content.newsItem
-  // 提示，针对多图文
-  if (articles.length > 1) {
-    message.alertWarning('您选择的是多图文，将默认跳转第一篇')
-  }
-  showNewsDialog.value = false
-
-  // 设置菜单的回复
-  menu.value.articleId = articleId
-  menu.value.replyArticles = []
-  articles.forEach((article) => {
-    menu.value.replyArticles.push({
-      title: article.title,
-      description: article.digest,
-      picUrl: article.picUrl,
-      url: article.url
-    })
-  })
-}
-
-const deleteMaterial = () => {
-  delete menu.value['articleId']
-  delete menu.value['replyArticles']
-}
-</script>
 
 <style lang="scss" scoped>
 .el-input {

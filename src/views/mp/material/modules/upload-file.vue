@@ -1,44 +1,18 @@
-<template>
-  <el-upload
-    :action="UPLOAD_URL"
-    :headers="HEADERS"
-    multiple
-    :limit="1"
-    :file-list="fileList"
-    :data="uploadData"
-    :on-error="onUploadError"
-    :before-upload="onBeforeUpload"
-    :on-success="onUploadSuccess"
-  >
-    <el-button type="primary" plain> 点击上传 </el-button>
-    <template #tip>
-      <span class="el-upload__tip" style="margin-left: 5px">
-        <slot></slot>
-      </span>
-    </template>
-  </el-upload>
-</template>
 <script lang="ts" setup>
 import type { UploadProps, UploadUserFile } from 'element-plus'
-import {
-  HEADERS,
-  UPLOAD_URL,
-  UploadData,
-  UploadType,
-  beforeImageUpload,
-  beforeVoiceUpload
-} from './upload'
 
-const message = useMessage()
+import type { UploadData } from './upload'
+
+import { HEADERS, UPLOAD_URL, UploadType, beforeImageUpload, beforeVoiceUpload } from './upload'
 
 const props = defineProps<{ type: UploadType }>()
+const emit = defineEmits<{ uploaded: [] }>()
+
+const message = useMessage()
 
 const accountId = inject<number>('accountId')
 
 const fileList = ref<UploadUserFile[]>([])
-const emit = defineEmits<{
-  (e: 'uploaded', v: void)
-}>()
 
 const uploadData: UploadData = reactive({
   type: UploadType.Image,
@@ -66,8 +40,31 @@ const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
 }
 
 /** 上传失败处理 */
-const onUploadError = (err: Error) => message.error('上传失败: ' + err.message)
+function onUploadError(err: Error) {
+  message.error('上传失败: ' + err.message)
+}
 </script>
+
+<template>
+  <el-upload
+    :action="UPLOAD_URL"
+    :headers="HEADERS"
+    multiple
+    :limit="1"
+    :file-list="fileList"
+    :data="uploadData"
+    :on-error="onUploadError"
+    :before-upload="onBeforeUpload"
+    :on-success="onUploadSuccess"
+  >
+    <el-button type="primary" plain> 点击上传 </el-button>
+    <template #tip>
+      <span class="el-upload__tip" style="margin-left: 5px">
+        <slot></slot>
+      </span>
+    </template>
+  </el-upload>
+</template>
 
 <style lang="scss" scoped>
 .el-upload__tip {

@@ -1,3 +1,19 @@
+<script lang="ts" setup>
+import type { MpMaterialRespVO } from '@/api/mp/material'
+
+import { dateFormatter } from '@/utils/formatTime'
+import { WxVoicePlayer } from '@/views/mp/components/wx-voice-play'
+
+const props = defineProps<{
+  list: MpMaterialRespVO[]
+  loading: boolean
+}>()
+
+const emit = defineEmits<{
+  delete: [id: number]
+}>()
+</script>
+
 <template>
   <el-table :data="props.list" stripe border v-loading="props.loading" style="margin-top: 10px">
     <el-table-column label="编号" align="center" prop="mediaId" />
@@ -35,18 +51,3 @@
     </el-table-column>
   </el-table>
 </template>
-
-<script lang="ts" setup>
-import type { MpMaterialRespVO } from '@/api/mp/material'
-import WxVoicePlayer from '@/views/mp/components/wx-voice-play'
-import { dateFormatter } from '@/utils/formatTime'
-
-const props = defineProps<{
-  list: MpMaterialRespVO[]
-  loading: boolean
-}>()
-
-const emit = defineEmits<{
-  (e: 'delete', v: number)
-}>()
-</script>

@@ -8,8 +8,32 @@
       存在的问题：mediaId 有效期是 3 天，超过时间后无法播放
     2）重构后的做法：后端接收到微信公众号的视频消息后，将视频消息的 media_id 的文件内容保存到文件服务器中，这样前端可以直接使用 URL 播放。
   ② 体验优化：弹窗关闭后，自动暂停视频的播放
-
 -->
+<script lang="ts" setup>
+import 'video.js/dist/video-js.css'
+import { VideoPlayer } from '@videojs-player/vue'
+
+defineOptions({ name: 'WxVideoPlayer' })
+
+const props = defineProps({
+  url: {
+    type: String,
+    required: true
+  }
+})
+
+const dialogVideo = ref(false)
+
+// const handleEvent = (log) => {
+//   console.log('Basic player event', log)
+// }
+
+/** 打开视频播放弹窗 */
+function playVideo() {
+  dialogVideo.value = true
+}
+</script>
+
 <template>
   <div @click="playVideo()">
     <!-- 提示 -->
@@ -47,27 +71,3 @@
     </el-dialog>
   </div>
 </template>
-
-<script lang="ts" setup>
-import 'video.js/dist/video-js.css'
-import { VideoPlayer } from '@videojs-player/vue'
-
-defineOptions({ name: 'WxVideoPlayer' })
-
-const props = defineProps({
-  url: {
-    type: String,
-    required: true
-  }
-})
-
-const dialogVideo = ref(false)
-
-// const handleEvent = (log) => {
-//   console.log('Basic player event', log)
-// }
-
-const playVideo = () => {
-  dialogVideo.value = true
-}
-</script>

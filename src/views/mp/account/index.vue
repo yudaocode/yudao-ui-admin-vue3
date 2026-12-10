@@ -1,5 +1,105 @@
+<!-- 公众号账号列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { MpAccountPageReqVO, MpAccountRespVO } from '@/api/mp/account'
+
+import {
+  clearAccountQuota,
+  deleteAccount,
+  generateAccountQrCode,
+  getAccountPage
+} from '@/api/mp/account'
+
+import AccountForm from './modules/form.vue'
+
+defineOptions({ name: 'MpAccount' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<MpAccountRespVO[]>([])
+const queryParams = reactive<MpAccountPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  account: undefined,
+  appId: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof AccountForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getAccountPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑公众号账号 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除公众号账号 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteAccount(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 生成公众号二维码 */
+async function handleGenerateQrCode(row: MpAccountRespVO) {
+  try {
+    await message.confirm('是否确认生成公众号账号编号为"' + row.name + '"的二维码?')
+    // 发起生成二维码
+    await generateAccountQrCode(row.id)
+    message.success('生成二维码成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 清空公众号 API 配额 */
+async function handleCleanQuota(row: MpAccountRespVO) {
+  try {
+    await message.confirm('是否确认清空生成公众号账号编号为"' + row.name + '"的 API 配额?')
+    // 发起清空 API 配额
+    await clearAccountQuota(row.id)
+    message.success('清空 API 配额成功')
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert title="公众号接入" url="https://doc.iocoder.cn/mp/account/" />
+  <DocAlert title="公众号接入" url="https://doc.iocoder.cn/mp/account/" />
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
@@ -21,8 +121,8 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
-        <el-button type="primary" @click="openForm('create')" v-hasPermi="['mp:account:create']">
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
+        <el-button type="primary" @click="handleForm()" v-hasPermi="['mp:account:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
       </el-form-item>
@@ -64,7 +164,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['mp:account:update']"
           >
             编辑
@@ -93,109 +193,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 对话框(添加 / 修改) -->
-  <AccountForm ref="formRef" @success="getList" />
+  <AccountForm ref="formRef" @success="handleRefresh" />
 </template>
-<script lang="ts" setup>
-import type { MpAccountPageReqVO, MpAccountRespVO } from '@/api/mp/account'
-import {
-  clearAccountQuota,
-  deleteAccount,
-  generateAccountQrCode,
-  getAccountPage
-} from '@/api/mp/account'
-import AccountForm from './modules/form.vue'
-
-defineOptions({ name: 'MpAccount' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<MpAccountRespVO[]>([]) // 列表的数据
-const queryParams = reactive<MpAccountPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  account: undefined,
-  appId: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getAccountPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteAccount(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 生成二维码的按钮操作 */
-const handleGenerateQrCode = async (row: MpAccountRespVO) => {
-  try {
-    // 生成二维码的二次确认
-    await message.confirm('是否确认生成公众号账号编号为"' + row.name + '"的二维码?')
-    // 发起生成二维码
-    await generateAccountQrCode(row.id)
-    message.success('生成二维码成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 清空二维码 API 配额的按钮操作 */
-const handleCleanQuota = async (row: MpAccountRespVO) => {
-  try {
-    // 清空 API 配额的二次确认
-    await message.confirm('是否确认清空生成公众号账号编号为"' + row.name + '"的 API 配额?')
-    // 发起清空 API 配额
-    await clearAccountQuota(row.id)
-    message.success('清空 API 配额成功')
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

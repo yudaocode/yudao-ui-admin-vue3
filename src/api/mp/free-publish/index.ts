@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** 管理后台 - 公众号已发布列表的分页 Request VO */
+/** 公众号已发布列表的分页 Request VO */
 export interface MpFreePublishPageReqVO extends PageParam {
   accountId: number // 公众号账号的编号
 }
@@ -33,7 +33,7 @@ export interface MpFreePublishItem {
   updateTime: string // 更新时间
 }
 
-/** 获得公众号已发布图文分页 */
+/** 查询已发布的图文分页 */
 export const getFreePublishPage = (query: MpFreePublishPageReqVO) => {
   return request.get<PageResult<MpFreePublishItem[]>>({
     url: '/mp/free-publish/page',
@@ -41,14 +41,14 @@ export const getFreePublishPage = (query: MpFreePublishPageReqVO) => {
   })
 }
 
-/** 删除公众号已发布图文 */
+/** 删除已发布的图文 */
 export const deleteFreePublish = (accountId: number, articleId: string) => {
   return request.delete<boolean>({
     url: '/mp/free-publish/delete?accountId=' + accountId + '&articleId=' + articleId
   })
 }
 
-/** 发布公众号草稿 */
+/** 发布草稿 */
 export const submitFreePublish = (accountId: number, mediaId: string) => {
   return request.post<string>({
     url: '/mp/free-publish/submit?accountId=' + accountId + '&mediaId=' + mediaId

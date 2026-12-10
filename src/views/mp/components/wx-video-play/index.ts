@@ -1,3 +1,1 @@
-import WxVideoPlayer from './main.vue'
-
-export default WxVideoPlayer
+export { default as WxVideoPlayer } from './main.vue'

@@ -1,13 +1,13 @@
 import request from '@/config/axios'
 import type { MpMessageArticle } from '@/api/mp/message'
 
-/** 管理后台 - 公众号菜单保存 Request VO */
+/** 公众号菜单保存 Request VO */
 export interface MpMenuSaveReqVO {
   accountId: number // 公众号账号的编号
   menus: MpMenuSaveReqMenu[] // 菜单数组
 }
 
-/** 管理后台 - 公众号菜单保存时的每个菜单 */
+/** 公众号菜单保存时的每个菜单 */
 export interface MpMenuSaveReqMenu {
   name?: string // 菜单名称
   menuKey?: string // 菜单标识，对应公众号按钮的 key
@@ -17,7 +17,7 @@ export interface MpMenuSaveReqMenu {
   miniProgramAppId?: string // 小程序的 appId
   miniProgramPagePath?: string // 小程序的页面路径
   articleId?: string // 跳转图文的媒体编号
-  replyMessageType?: string // 回复的消息类型 枚举 TEXT、IMAGE、VOICE、VIDEO、NEWS、MUSIC
+  replyMessageType?: string // 回复的消息类型，参见 WxConsts.XmlMsgType 枚举
   replyContent?: string // 回复的消息内容
   replyMediaId?: string // 回复的媒体 id
   replyMediaUrl?: string // 回复的媒体 URL
@@ -31,7 +31,7 @@ export interface MpMenuSaveReqMenu {
   children?: MpMenuSaveReqMenu[] // 子菜单数组
 }
 
-/** 管理后台 - 公众号菜单 Response VO */
+/** 公众号菜单 Response VO */
 export interface MpMenuRespVO {
   name?: string // 菜单名称
   menuKey?: string // 菜单标识，对应公众号按钮的 key
@@ -41,7 +41,7 @@ export interface MpMenuRespVO {
   miniProgramAppId?: string // 小程序的 appId
   miniProgramPagePath?: string // 小程序的页面路径
   articleId?: string // 跳转图文的媒体编号
-  replyMessageType?: string // 回复的消息类型 枚举 TEXT、IMAGE、VOICE、VIDEO、NEWS、MUSIC
+  replyMessageType?: string // 回复的消息类型，参见 WxConsts.XmlMsgType 枚举
   replyContent?: string // 回复的消息内容
   replyMediaId?: string // 回复的媒体 id
   replyMediaUrl?: string // 回复的媒体 URL
@@ -58,7 +58,7 @@ export interface MpMenuRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获得公众号菜单列表 */
+/** 查询公众号菜单列表 */
 export const getMenuList = (accountId: number) => {
   return request.get<MpMenuRespVO[]>({
     url: '/mp/menu/list?accountId=' + accountId

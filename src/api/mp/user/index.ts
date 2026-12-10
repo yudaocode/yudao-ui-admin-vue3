@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** 管理后台 - 公众号粉丝分页 Request VO */
+/** 公众号粉丝分页 Request VO */
 export interface MpUserPageReqVO extends PageParam {
   accountId: number // 公众号账号的编号
   openid?: string // 公众号粉丝标识，模糊匹配
@@ -8,7 +8,7 @@ export interface MpUserPageReqVO extends PageParam {
   nickname?: string // 公众号粉丝昵称，模糊匹配
 }
 
-/** 管理后台 - 公众号粉丝更新 Request VO */
+/** 公众号粉丝更新 Request VO */
 export interface MpUserUpdateReqVO {
   id: number // 编号
   nickname?: string // 昵称
@@ -16,12 +16,12 @@ export interface MpUserUpdateReqVO {
   tagIds?: number[] // 标签编号数组
 }
 
-/** 管理后台 - 公众号粉丝 Response VO */
+/** 公众号粉丝 Response VO */
 export interface MpUserRespVO {
   id: number // 编号
   openid: string // 公众号粉丝标识
   unionId: string // 微信生态唯一标识
-  subscribeStatus: number // 关注状态 参见 CommonStatusEnum 枚举
+  subscribeStatus: number // 关注状态，参见 CommonStatusEnum 枚举
   subscribeTime: Date // 关注时间
   unsubscribeTime?: Date // 取消关注时间
   nickname?: string // 昵称
@@ -45,14 +45,14 @@ export const updateUser = (data: MpUserUpdateReqVO) => {
   })
 }
 
-/** 获得公众号粉丝 */
+/** 查询公众号粉丝 */
 export const getUser = (id: number) => {
   return request.get<MpUserRespVO>({
     url: '/mp/user/get?id=' + id
   })
 }
 
-/** 获得公众号粉丝分页 */
+/** 查询公众号粉丝分页 */
 export const getUserPage = (query: MpUserPageReqVO) => {
   return request.get<PageResult<MpUserRespVO[]>>({
     url: '/mp/user/page',

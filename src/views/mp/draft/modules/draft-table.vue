@@ -1,3 +1,20 @@
+<script lang="ts" setup>
+import type { MpDraftItem } from '@/api/mp/draft'
+
+import { WxNews } from '@/views/mp/components/wx-news'
+
+const props = defineProps<{
+  list: MpDraftItem[]
+  loading: boolean
+}>()
+
+const emit = defineEmits<{
+  publish: [item: MpDraftItem]
+  update: [item: MpDraftItem]
+  delete: [item: MpDraftItem]
+}>()
+</script>
+
 <template>
   <div class="waterfall" v-loading="props.loading">
     <template v-for="(item, index) in props.list" :key="index">
@@ -34,23 +51,6 @@
     </template>
   </div>
 </template>
-
-<script lang="ts" setup>
-import WxNews from '@/views/mp/components/wx-news'
-
-import type { MpDraftItem } from '@/api/mp/draft'
-
-const props = defineProps<{
-  list: MpDraftItem[]
-  loading: boolean
-}>()
-
-const emit = defineEmits<{
-  (e: 'publish', v: MpDraftItem)
-  (e: 'update', v: MpDraftItem)
-  (e: 'delete', v: MpDraftItem)
-}>()
-</script>
 
 <style lang="scss" scoped>
 .waterfall {

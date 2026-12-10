@@ -1,6 +1,6 @@
 import type { UploadProps, UploadRawFile } from 'element-plus'
 import { getRefreshToken } from '@/utils/auth'
-import { UploadType, useBeforeUpload } from '@/views/mp/hooks/useUpload'
+import { UploadType, useBeforeUpload } from '@/views/mp/hooks/use-upload'
 
 const HEADERS = { Authorization: 'Bearer ' + getRefreshToken() } // 请求头（解决 el-upload 上传过程中，无法刷新令牌的问题）
 const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-permanent'

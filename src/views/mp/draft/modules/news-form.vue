@@ -1,3 +1,77 @@
+<script lang="ts" setup>
+import type { NewsItem } from './types'
+
+import { Editor } from '@/components/Editor'
+
+import CoverSelect from './cover-select.vue'
+import { createEditorConfig } from './editor-config'
+import { createEmptyNewsItem } from './types'
+
+defineOptions({ name: 'NewsForm' })
+
+const message = useMessage()
+
+const props = defineProps<{
+  isCreating: boolean
+  modelValue: NewsItem[] | null
+}>()
+
+const accountId = inject<number>('accountId')
+
+const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-permanent' // 上传永久素材的地址
+const editorConfig = createEditorConfig(UPLOAD_URL, unref(accountId))
+
+const emit = defineEmits<{
+  'update:modelValue': [value: NewsItem[]]
+}>()
+const newsList = computed<NewsItem[]>({
+  get() {
+    return props.modelValue === null ? [createEmptyNewsItem()] : props.modelValue
+  },
+  set(val) {
+    emit('update:modelValue', val)
+  }
+})
+
+const activeNewsIndex = ref(0)
+const activeNewsItem = computed<NewsItem>(() => newsList.value[activeNewsIndex.value])
+
+/** 将图文向下移动 */
+function moveDownNews(index: number) {
+  const temp = newsList.value[index]
+  newsList.value[index] = newsList.value[index + 1]
+  newsList.value[index + 1] = temp
+  activeNewsIndex.value = index + 1
+}
+
+/** 将图文向上移动 */
+function moveUpNews(index: number) {
+  const temp = newsList.value[index]
+  newsList.value[index] = newsList.value[index - 1]
+  newsList.value[index - 1] = temp
+  activeNewsIndex.value = index - 1
+}
+
+/** 移除图文 */
+async function removeNews(index: number) {
+  try {
+    await message.confirm('确定删除该图文吗?')
+    newsList.value.splice(index, 1)
+    if (activeNewsIndex.value === index) {
+      activeNewsIndex.value = 0
+    }
+  } catch {
+    // empty
+  }
+}
+
+/** 添加图文 */
+function plusNews() {
+  newsList.value.push(createEmptyNewsItem())
+  activeNewsIndex.value = newsList.value.length - 1
+}
+</script>
+
 <template>
   <el-container>
     <el-aside width="40%">
@@ -124,79 +198,6 @@
     </el-main>
   </el-container>
 </template>
-
-<script lang="ts" setup>
-import { Editor } from '@/components/Editor'
-import { createEditorConfig } from './editor-config'
-import CoverSelect from './cover-select.vue'
-import { type NewsItem, createEmptyNewsItem } from './types'
-
-defineOptions({ name: 'NewsForm' })
-
-const message = useMessage()
-
-const props = defineProps<{
-  isCreating: boolean
-  modelValue: NewsItem[] | null
-}>()
-
-const accountId = inject<number>('accountId')
-
-// ========== 文件上传 ==========
-const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-permanent' // 上传永久素材的地址
-const editorConfig = createEditorConfig(UPLOAD_URL, unref(accountId))
-
-// v-model=newsList
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: NewsItem[])
-}>()
-const newsList = computed<NewsItem[]>({
-  get() {
-    return props.modelValue === null ? [createEmptyNewsItem()] : props.modelValue
-  },
-  set(val) {
-    emit('update:modelValue', val)
-  }
-})
-
-const activeNewsIndex = ref(0)
-const activeNewsItem = computed<NewsItem>(() => newsList.value[activeNewsIndex.value])
-
-// 将图文向下移动
-const moveDownNews = (index: number) => {
-  const temp = newsList.value[index]
-  newsList.value[index] = newsList.value[index + 1]
-  newsList.value[index + 1] = temp
-  activeNewsIndex.value = index + 1
-}
-
-// 将图文向上移动
-const moveUpNews = (index: number) => {
-  const temp = newsList.value[index]
-  newsList.value[index] = newsList.value[index - 1]
-  newsList.value[index - 1] = temp
-  activeNewsIndex.value = index - 1
-}
-
-// 删除指定 index 的图文
-const removeNews = async (index: number) => {
-  try {
-    await message.confirm('确定删除该图文吗?')
-    newsList.value.splice(index, 1)
-    if (activeNewsIndex.value === index) {
-      activeNewsIndex.value = 0
-    }
-  } catch {
-    // empty
-  }
-}
-
-// 添加一个图文
-const plusNews = () => {
-  newsList.value.push(createEmptyNewsItem())
-  activeNewsIndex.value = newsList.value.length - 1
-}
-</script>
 
 <style lang="scss" scoped>
 .ope-row {

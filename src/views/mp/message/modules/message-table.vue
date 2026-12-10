@@ -1,3 +1,22 @@
+<script lang="ts" setup>
+import type { MpMessageRespVO } from '@/api/mp/message'
+
+import { dateFormatter } from '@/utils/formatTime'
+import { WxLocation } from '@/views/mp/components/wx-location'
+import { WxMusic } from '@/views/mp/components/wx-music'
+import { MsgType } from '@/views/mp/components/wx-msg'
+import { WxNews } from '@/views/mp/components/wx-news'
+import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
+import { WxVoicePlayer } from '@/views/mp/components/wx-voice-play'
+
+const props = defineProps<{
+  list: MpMessageRespVO[]
+  loading: boolean
+}>()
+
+const emit = defineEmits<{ send: [userId: number] }>()
+</script>
+
 <template>
   <div>
     <el-table v-loading="props.loading" :data="props.list">
@@ -68,7 +87,7 @@
           <!-- 【消息】区域 -->
           <div v-else-if="scope.row.type === MsgType.Text">{{ scope.row.content }}</div>
           <div v-else-if="scope.row.type === MsgType.Voice">
-            <wx-voice-player :url="scope.row.mediaUrl" :content="scope.row.recognition" />
+            <WxVoicePlayer :url="scope.row.mediaUrl" :content="scope.row.recognition" />
           </div>
           <div v-else-if="scope.row.type === MsgType.Image">
             <a target="_blank" :href="scope.row.mediaUrl">
@@ -76,7 +95,7 @@
             </a>
           </div>
           <div v-else-if="scope.row.type === MsgType.Video || scope.row.type === 'shortvideo'">
-            <wx-video-player :url="scope.row.mediaUrl" style="margin-top: 10px" />
+            <WxVideoPlayer :url="scope.row.mediaUrl" style="margin-top: 10px" />
           </div>
           <div v-else-if="scope.row.type === MsgType.Link">
             <el-tag>链接</el-tag>
@@ -123,28 +142,3 @@
     <!-- 分页组件 -->
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { PropType } from 'vue'
-import type { MpMessageRespVO } from '@/api/mp/message'
-import WxVideoPlayer from '@/views/mp/components/wx-video-play'
-import WxVoicePlayer from '@/views/mp/components/wx-voice-play'
-import WxLocation from '@/views/mp/components/wx-location'
-import WxMusic from '@/views/mp/components/wx-music'
-import WxNews from '@/views/mp/components/wx-news'
-import { dateFormatter } from '@/utils/formatTime'
-import { MsgType } from '@/views/mp/components/wx-msg/types'
-
-const props = defineProps({
-  list: {
-    type: Array as PropType<MpMessageRespVO[]>,
-    required: true
-  },
-  loading: {
-    type: Boolean,
-    required: true
-  }
-})
-
-const emit = defineEmits<{ (e: 'send', v: number) }>()
-</script>

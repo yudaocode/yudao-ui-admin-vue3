@@ -1,3 +1,76 @@
+<script lang="ts" setup>
+import type { UploadRawFile } from 'element-plus'
+
+import type { Reply } from './types'
+
+import { getAccessToken } from '@/utils/auth'
+import { WxMaterialSelect } from '@/views/mp/components/wx-material-select'
+import { UploadType, useBeforeUpload } from '@/views/mp/hooks/use-upload'
+
+const message = useMessage()
+
+const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-temporary'
+const HEADERS = { Authorization: 'Bearer ' + getAccessToken() }
+
+const props = defineProps<{
+  modelValue: Reply
+}>()
+const emit = defineEmits<{
+  'update:modelValue': [value: Reply]
+}>()
+const reply = computed<Reply>({
+  get: () => props.modelValue,
+  set: (val) => emit('update:modelValue', val)
+})
+
+const showDialog = ref(false)
+const fileList = ref([])
+const uploadData = reactive({
+  accountId: reply.value.accountId,
+  type: 'image',
+  title: '',
+  introduction: ''
+})
+
+/** 上传前校验图片 */
+function beforeImageUpload(rawFile: UploadRawFile) {
+  return useBeforeUpload(UploadType.Image, 2)(rawFile)
+}
+
+/** 上传成功后选中素材 */
+function onUploadSuccess(res: any) {
+  if (res.code !== 0) {
+    message.error('上传出错：' + res.msg)
+    return false
+  }
+
+  // 清空上传时的各种数据
+  fileList.value = []
+  uploadData.title = ''
+  uploadData.introduction = ''
+
+  // 上传好的文件，本质是个素材，所以可以进行选中
+  selectMaterial(res.data)
+}
+
+/** 删除已选图片 */
+function onDelete() {
+  reply.value.mediaId = null
+  reply.value.url = null
+  reply.value.name = null
+}
+
+/** 选择素材后设置 */
+function selectMaterial(item: any) {
+  showDialog.value = false
+
+  // reply.value.type = 'image'
+  reply.value.mediaId = item.mediaId
+  reply.value.url = item.url
+  reply.value.name = item.name
+}
+</script>
+
 <template>
   <div>
     <!-- 情况一：已经选择好素材、或者上传好图片 -->
@@ -54,70 +127,6 @@
     </el-row>
   </div>
 </template>
-
-<script lang="ts" setup>
-import WxMaterialSelect from '@/views/mp/components/wx-material-select'
-import { UploadType, useBeforeUpload } from '@/views/mp/hooks/useUpload'
-import type { UploadRawFile } from 'element-plus'
-import { getAccessToken } from '@/utils/auth'
-import { Reply } from './types'
-const message = useMessage()
-
-const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-temporary'
-const HEADERS = { Authorization: 'Bearer ' + getAccessToken() } // 设置上传的请求头部
-
-const props = defineProps<{
-  modelValue: Reply
-}>()
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: Reply)
-}>()
-const reply = computed<Reply>({
-  get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val)
-})
-
-const showDialog = ref(false)
-const fileList = ref([])
-const uploadData = reactive({
-  accountId: reply.value.accountId,
-  type: 'image',
-  title: '',
-  introduction: ''
-})
-
-const beforeImageUpload = (rawFile: UploadRawFile) => useBeforeUpload(UploadType.Image, 2)(rawFile)
-
-const onUploadSuccess = (res: any) => {
-  if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
-    return false
-  }
-
-  // 清空上传时的各种数据
-  fileList.value = []
-  uploadData.title = ''
-  uploadData.introduction = ''
-
-  // 上传好的文件，本质是个素材，所以可以进行选中
-  selectMaterial(res.data)
-}
-
-const onDelete = () => {
-  reply.value.mediaId = null
-  reply.value.url = null
-  reply.value.name = null
-}
-
-const selectMaterial = (item) => {
-  showDialog.value = false
-
-  // reply.value.type = 'image'
-  reply.value.mediaId = item.mediaId
-  reply.value.url = item.url
-  reply.value.name = item.name
-}
-</script>
 
 <style lang="scss" scoped>
 .select-item {

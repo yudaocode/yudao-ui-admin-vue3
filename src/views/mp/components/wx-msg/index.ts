@@ -1,6 +1,2 @@
-import WxMsg from './main.vue'
-import { MsgType } from './types'
-
-export { MsgType }
-
-export default WxMsg
+export { default as WxMsg } from './main.vue'
+export { MsgType } from './types'

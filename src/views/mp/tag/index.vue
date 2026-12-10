@@ -1,5 +1,81 @@
+<!-- 公众号标签列表页 -->
+<script lang="ts" setup>
+import type { MpTagPageReqVO, MpTagRespVO } from '@/api/mp/tag'
+
+import { deleteTag, getTagPage, syncTag } from '@/api/mp/tag'
+import { dateFormatter } from '@/utils/formatTime'
+import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+
+import TagForm from './modules/form.vue'
+
+defineOptions({ name: 'MpTag' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<MpTagRespVO[]>([])
+const queryParams = reactive<MpTagPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  accountId: -1
+})
+const formRef = ref<InstanceType<typeof TagForm>>()
+
+/** 切换公众号 */
+function onAccountChanged(id: number) {
+  queryParams.accountId = id
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  try {
+    loading.value = true
+    const data = await getTagPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑公众号标签 */
+function handleForm(id?: number) {
+  formRef.value?.open(id, queryParams.accountId)
+}
+
+/** 删除公众号标签 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteTag(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {
+    //
+  }
+}
+
+/** 同步公众号标签 */
+async function handleSync() {
+  try {
+    await message.confirm('是否确认同步标签？')
+    await syncTag(queryParams.accountId)
+    message.success('同步标签成功')
+    await handleRefresh()
+  } catch {
+    //
+  }
+}
+</script>
+
 <template>
-  <doc-alert title="公众号标签" url="https://doc.iocoder.cn/mp/tag/" />
+  <DocAlert title="公众号标签" url="https://doc.iocoder.cn/mp/tag/" />
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
@@ -17,7 +93,7 @@
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['mp:tag:create']"
           :disabled="queryParams.accountId === 0"
         >
@@ -54,7 +130,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['mp:tag:update']"
           >
             修改
@@ -75,85 +151,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <TagForm ref="formRef" @success="getList" />
+  <TagForm ref="formRef" @success="handleRefresh" />
 </template>
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import type { MpTagPageReqVO, MpTagRespVO } from '@/api/mp/tag'
-import { deleteTag, getTagPage, syncTag } from '@/api/mp/tag'
-import TagForm from './modules/form.vue'
-import WxAccountSelect from '@/views/mp/components/wx-account-select'
-
-defineOptions({ name: 'MpTag' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<MpTagRespVO[]>([]) // 列表的数据
-
-const queryParams = reactive<MpTagPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  accountId: -1
-})
-
-const formRef = ref<InstanceType<typeof TagForm> | null>(null)
-
-/** 侦听公众号变化 **/
-const onAccountChanged = (id: number) => {
-  queryParams.accountId = id
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 查询列表 */
-const getList = async () => {
-  try {
-    loading.value = true
-    const data = await getTagPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 添加/修改操作 */
-const openForm = (type: 'create' | 'update', id?: number) => {
-  formRef.value?.open(type, queryParams.accountId, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteTag(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {
-    //
-  }
-}
-
-/** 同步操作 */
-const handleSync = async () => {
-  try {
-    await message.confirm('是否确认同步标签？')
-    await syncTag(queryParams.accountId)
-    message.success('同步标签成功')
-    await getList()
-  } catch {
-    //
-  }
-}
-</script>

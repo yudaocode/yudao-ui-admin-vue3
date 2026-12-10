@@ -1,3 +1,27 @@
+<script lang="ts" setup>
+import type { MpAutoReplyRespVO } from '@/api/mp/auto-reply'
+
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { WxMusic } from '@/views/mp/components/wx-music'
+import { WxNews } from '@/views/mp/components/wx-news'
+import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
+import { WxVoicePlayer } from '@/views/mp/components/wx-voice-play'
+
+import { MsgType } from './types'
+
+const props = defineProps<{
+  loading: boolean
+  list: MpAutoReplyRespVO[]
+  msgType: MsgType
+}>()
+
+const emit = defineEmits<{
+  'on-update': [id: number]
+  'on-delete': [id: number]
+}>()
+</script>
+
 <template>
   <el-table v-loading="props.loading" :data="props.list">
     <el-table-column
@@ -19,12 +43,12 @@
       v-if="msgType === MsgType.Keyword"
     >
       <template #default="scope">
-        <dict-tag :type="DICT_TYPE.MP_AUTO_REPLY_REQUEST_MATCH" :value="scope.row.requestMatch" />
+        <DictTag :type="DICT_TYPE.MP_AUTO_REPLY_REQUEST_MATCH" :value="scope.row.requestMatch" />
       </template>
     </el-table-column>
     <el-table-column label="回复消息类型" align="center">
       <template #default="scope">
-        <dict-tag :type="DICT_TYPE.MP_MESSAGE_TYPE" :value="scope.row.responseMessageType" />
+        <DictTag :type="DICT_TYPE.MP_MESSAGE_TYPE" :value="scope.row.responseMessageType" />
       </template>
     </el-table-column>
     <el-table-column label="回复内容" align="center">
@@ -93,24 +117,3 @@
     </el-table-column>
   </el-table>
 </template>
-<script lang="ts" setup>
-import WxVideoPlayer from '@/views/mp/components/wx-video-play'
-import WxVoicePlayer from '@/views/mp/components/wx-voice-play'
-import WxMusic from '@/views/mp/components/wx-music'
-import WxNews from '@/views/mp/components/wx-news'
-import { dateFormatter } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-import type { MpAutoReplyRespVO } from '@/api/mp/auto-reply'
-import { MsgType } from './types'
-
-const props = defineProps<{
-  loading: boolean
-  list: MpAutoReplyRespVO[]
-  msgType: MsgType
-}>()
-
-const emit = defineEmits<{
-  (e: 'on-update', v: number)
-  (e: 'on-delete', v: number)
-}>()
-</script>

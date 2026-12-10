@@ -1,3 +1,1 @@
-import WxVoicePlayer from './main.vue'
-
-export default WxVoicePlayer
+export { default as WxVoicePlayer } from './main.vue'

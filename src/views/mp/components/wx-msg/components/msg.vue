@@ -1,3 +1,22 @@
+<script lang="ts" setup>
+import { WxLocation } from '@/views/mp/components/wx-location'
+import { WxMusic } from '@/views/mp/components/wx-music'
+import { WxNews } from '@/views/mp/components/wx-news'
+import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
+import { WxVoicePlayer } from '@/views/mp/components/wx-voice-play'
+
+import { MsgType } from '../types'
+import MsgEvent from './msg-event.vue'
+
+defineOptions({ name: 'Msg' })
+
+const props = defineProps<{
+  item: any
+}>()
+
+const item = ref<any>(props.item)
+</script>
+
 <template>
   <div>
     <MsgEvent v-if="item.type === MsgType.Event" :item="item" />
@@ -47,23 +66,5 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import WxVideoPlayer from '@/views/mp/components/wx-video-play'
-import WxVoicePlayer from '@/views/mp/components/wx-voice-play'
-import WxNews from '@/views/mp/components/wx-news'
-import WxLocation from '@/views/mp/components/wx-location'
-import WxMusic from '@/views/mp/components/wx-music'
-import MsgEvent from './MsgEvent.vue'
-import { MsgType } from '../types'
-
-defineOptions({ name: 'Msg' })
-
-const props = defineProps<{
-  item: any
-}>()
-
-const item = ref<any>(props.item)
-</script>
 
 <style scoped></style>

@@ -1,3 +1,16 @@
+<script lang="ts" setup>
+import type { MpMaterialRespVO } from '@/api/mp/material'
+
+const props = defineProps<{
+  list: MpMaterialRespVO[]
+  loading: boolean
+}>()
+
+const emit = defineEmits<{
+  delete: [id: number]
+}>()
+</script>
+
 <template>
   <div class="waterfall" v-loading="props.loading">
     <div class="waterfall-item" v-for="item in props.list" :key="item.id">
@@ -18,18 +31,6 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { MpMaterialRespVO } from '@/api/mp/material'
-const props = defineProps<{
-  list: MpMaterialRespVO[]
-  loading: boolean
-}>()
-
-const emit = defineEmits<{
-  (e: 'delete', v: number)
-}>()
-</script>
 
 <style lang="scss" scoped>
 @media (width >= 992px) and (width <= 1300px) {

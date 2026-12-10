@@ -1,24 +1,4 @@
 <!-- 微信消息 - 定位 -->
-<template>
-  <div>
-    <el-link type="primary" target="_blank" rel="noopener noreferrer" :href="mapUrl">
-      <el-col>
-        <el-row v-if="point">
-          <MapView
-            :longitude="point.longitude"
-            :latitude="point.latitude"
-            class="pointer-events-none h-180px w-250px"
-          />
-        </el-row>
-        <el-row>
-          <Icon icon="ep:location" />
-          {{ label }}
-        </el-row>
-      </el-col>
-    </el-link>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { gcj02ToBd09, MapView, toMapCoordinate } from '@/components/Map'
 
@@ -69,3 +49,23 @@ defineExpose({
   label: props.label
 })
 </script>
+
+<template>
+  <div>
+    <el-link type="primary" target="_blank" rel="noopener noreferrer" :href="mapUrl">
+      <el-col>
+        <el-row v-if="point">
+          <MapView
+            :longitude="point.longitude"
+            :latitude="point.latitude"
+            class="pointer-events-none h-180px w-250px"
+          />
+        </el-row>
+        <el-row>
+          <Icon icon="ep:location" />
+          {{ label }}
+        </el-row>
+      </el-col>
+    </el-link>
+  </div>
+</template>

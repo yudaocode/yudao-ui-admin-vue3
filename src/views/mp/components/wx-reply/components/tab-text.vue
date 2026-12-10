@@ -1,15 +1,11 @@
-<template>
-  <el-input type="textarea" :rows="5" placeholder="请输入内容" v-model="content" />
-</template>
-
 <script lang="ts" setup>
 const props = defineProps<{
   modelValue?: string | null
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: string | null)
-  (e: 'input', v: string | null)
+  'update:modelValue': [value: null | string]
+  input: [value: null | string]
 }>()
 
 const content = computed<string | null | undefined>({
@@ -20,3 +16,7 @@ const content = computed<string | null | undefined>({
   }
 })
 </script>
+
+<template>
+  <el-input type="textarea" :rows="5" placeholder="请输入内容" v-model="content" />
+</template>

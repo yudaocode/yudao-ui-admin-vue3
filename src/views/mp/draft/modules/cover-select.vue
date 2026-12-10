@@ -1,3 +1,79 @@
+<script lang="ts" setup>
+import type { UploadFiles, UploadProps, UploadRawFile } from 'element-plus'
+
+import type { NewsItem } from './types'
+
+import { getAccessToken } from '@/utils/auth'
+import { WxMaterialSelect } from '@/views/mp/components/wx-material-select'
+import { UploadType, useBeforeUpload } from '@/views/mp/hooks/use-upload'
+
+const message = useMessage()
+
+const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-permanent' // 上传永久素材的地址
+const HEADERS = { Authorization: 'Bearer ' + getAccessToken() }
+
+const props = defineProps<{
+  modelValue: NewsItem
+  isFirst: boolean
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: NewsItem]
+}>()
+const newsItem = computed<NewsItem>({
+  get() {
+    return props.modelValue
+  },
+  set(val) {
+    emit('update:modelValue', val)
+  }
+})
+
+const accountId = inject<number>('accountId')
+const showImageDialog = ref(false)
+
+const fileList = ref<UploadFiles>([])
+interface UploadData {
+  type: UploadType
+  accountId: number
+}
+const uploadData: UploadData = reactive({
+  type: UploadType.Image,
+  accountId: accountId!
+})
+
+/** 选择素材库中的图片作为封面 */
+function onMaterialSelected(item: any) {
+  showImageDialog.value = false
+  newsItem.value.thumbMediaId = item.mediaId
+  newsItem.value.thumbUrl = item.url
+}
+
+/** 上传封面前校验 */
+const onBeforeUpload: UploadProps['beforeUpload'] = (rawFile: UploadRawFile) =>
+  useBeforeUpload(UploadType.Image, 2)(rawFile)
+
+/** 上传封面成功 */
+const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
+  if (res.code !== 0) {
+    message.error('上传出错：' + res.msg)
+    return false
+  }
+
+  // 重置上传文件的表单
+  fileList.value = []
+
+  // 设置草稿的封面字段
+  newsItem.value.thumbMediaId = res.data.mediaId
+  newsItem.value.thumbUrl = res.data.url
+}
+
+/** 上传封面失败 */
+function onUploadError(err: Error) {
+  message.error('上传失败: ' + err.message)
+}
+</script>
+
 <template>
   <div>
     <p>封面:</p>
@@ -58,76 +134,6 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import WxMaterialSelect from '@/views/mp/components/wx-material-select'
-import { getAccessToken } from '@/utils/auth'
-import type { UploadFiles, UploadProps, UploadRawFile } from 'element-plus'
-import { UploadType, useBeforeUpload } from '@/views/mp/hooks/useUpload'
-import { NewsItem } from './types'
-const message = useMessage()
-
-const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-permanent' // 上传永久素材的地址
-const HEADERS = { Authorization: 'Bearer ' + getAccessToken() }
-
-const props = defineProps<{
-  modelValue: NewsItem
-  isFirst: boolean
-}>()
-
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: NewsItem)
-}>()
-const newsItem = computed<NewsItem>({
-  get() {
-    return props.modelValue
-  },
-  set(val) {
-    emit('update:modelValue', val)
-  }
-})
-
-const accountId = inject<number>('accountId')
-const showImageDialog = ref(false)
-
-const fileList = ref<UploadFiles>([])
-interface UploadData {
-  type: UploadType
-  accountId: number
-}
-const uploadData: UploadData = reactive({
-  type: UploadType.Image,
-  accountId: accountId!
-})
-
-/** 素材选择完成事件*/
-const onMaterialSelected = (item: any) => {
-  showImageDialog.value = false
-  newsItem.value.thumbMediaId = item.mediaId
-  newsItem.value.thumbUrl = item.url
-}
-
-const onBeforeUpload: UploadProps['beforeUpload'] = (rawFile: UploadRawFile) =>
-  useBeforeUpload(UploadType.Image, 2)(rawFile)
-
-const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
-  if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
-    return false
-  }
-
-  // 重置上传文件的表单
-  fileList.value = []
-
-  // 设置草稿的封面字段
-  newsItem.value.thumbMediaId = res.data.mediaId
-  newsItem.value.thumbUrl = res.data.url
-}
-
-const onUploadError = (err: Error) => {
-  message.error('上传失败: ' + err.message)
-}
-</script>
 
 <style lang="scss" scoped>
 .el-upload__tip {
