@@ -11,7 +11,7 @@ export interface SmsChannelPageReqVO extends PageParam {
 export interface SmsChannelSaveReqVO {
   id?: number // 编号
   signature: string // 短信签名
-  code: string // 渠道编码，参见 SmsChannelEnum 枚举类
+  code: string // 渠道编码，参见 SmsChannelEnum 枚举
   status: number // 启用状态，参见 CommonStatusEnum 枚举
   remark?: string // 备注
   apiKey: string // 短信 API 的账号
@@ -23,7 +23,7 @@ export interface SmsChannelSaveReqVO {
 export interface SmsChannelRespVO {
   id: number // 编号
   signature: string // 短信签名
-  code: string // 渠道编码，参见 SmsChannelEnum 枚举类
+  code: string // 渠道编码，参见 SmsChannelEnum 枚举
   status: number // 启用状态，参见 CommonStatusEnum 枚举
   remark?: string // 备注
   apiKey: string // 短信 API 的账号
@@ -36,7 +36,7 @@ export interface SmsChannelRespVO {
 export interface SmsChannelSimpleRespVO {
   id: number // 编号
   signature: string // 短信签名
-  code: string // 渠道编码，参见 SmsChannelEnum 枚举类
+  code: string // 渠道编码，参见 SmsChannelEnum 枚举
 }
 
 /** 查询短信渠道分页 */

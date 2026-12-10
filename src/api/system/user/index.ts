@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface UserPageReqVO extends PageParam {
   username?: string // 用户账号，模糊匹配
   mobile?: string // 手机号码，模糊匹配
-  status?: number // 展示状态，参见 CommonStatusEnum 枚举类
+  status?: number // 展示状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
   deptId?: number // 部门编号，同时筛选子部门
   roleId?: number // 角色编号
@@ -20,7 +20,7 @@ export interface UserSaveReqVO {
   postIds?: number[] // 岗位编号数组
   email?: string // 用户邮箱
   mobile?: string // 手机号码
-  sex?: number // 用户性别，参见 SexEnum 枚举类
+  sex?: number // 用户性别，参见 SexEnum 枚举
   avatar?: string // 用户头像
   password?: string // 密码，仅创建时需要
 }
@@ -36,9 +36,9 @@ export interface UserRespVO {
   postIds?: number[] // 岗位编号数组
   email?: string // 用户邮箱
   mobile?: string // 手机号码
-  sex?: number // 用户性别，参见 SexEnum 枚举类
+  sex?: number // 用户性别，参见 SexEnum 枚举
   avatar?: string // 用户头像
-  status: number // 状态，参见 CommonStatusEnum 枚举类
+  status: number // 状态，参见 CommonStatusEnum 枚举
   loginIp: string // 最后登录 IP
   loginDate: Date // 最后登录时间
   createTime: Date // 创建时间
@@ -49,7 +49,7 @@ export interface UserSimpleRespVO {
   id: number // 用户编号
   nickname: string // 用户昵称
   avatar?: string // 头像
-  sex?: number // 用户性别，参见 SexEnum 枚举类
+  sex?: number // 用户性别，参见 SexEnum 枚举
   deptId?: number // 部门编号
   deptName?: string // 部门名称
 }
@@ -66,17 +66,17 @@ export interface UserUpdateStatusReqVO {
   status: number // 状态，见 CommonStatusEnum 枚举
 }
 
-/** 查询用户精简信息列表 */
+/** 查询用户精简列表 */
 export const getSimpleUserList = async () => {
   return await request.get<UserSimpleRespVO[]>({ url: '/system/user/simple-list' })
 }
 
-/** 按用户编号查询用户精简信息（点头像弹名片） */
+/** 查询用户精简信息 */
 export const getSimpleUser = async (id: number | string) => {
   return await request.get<UserSimpleRespVO>({ url: '/system/user/get-simple', params: { id } })
 }
 
-/** 按昵称模糊搜索用户（加好友） */
+/** 按昵称查询用户精简列表 */
 export const getSimpleUserListByNickname = async (nickname: string) => {
   return await request.get<UserSimpleRespVO[]>({
     url: '/system/user/list-by-nickname',

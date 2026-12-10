@@ -15,7 +15,7 @@ export interface PermissionAssignRoleMenuReqVO {
 /** 赋予角色数据权限 Request VO */
 export interface PermissionAssignRoleDataScopeReqVO {
   roleId: number // 角色编号
-  dataScope: number // 数据范围，参见 DataScopeEnum 枚举类
+  dataScope: number // 数据范围，参见 DataScopeEnum 枚举
   dataScopeDeptIds?: number[] // 部门编号列表，只有范围类型为 DEPT_CUSTOM 时，该字段才需要
 }
 

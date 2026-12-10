@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface RolePageReqVO extends PageParam {
   name?: string // 角色名称，模糊匹配
   code?: string // 角色标识，模糊匹配
-  status?: number // 展示状态，参见 CommonStatusEnum 枚举类
+  status?: number // 展示状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -24,10 +24,10 @@ export interface RoleRespVO {
   name: string // 角色名称
   code: string // 角色标志
   sort: number // 显示顺序
-  status: number // 状态，参见 CommonStatusEnum 枚举类
-  type: number // 角色类型，参见 RoleTypeEnum 枚举类
+  status: number // 状态，参见 CommonStatusEnum 枚举
+  type: number // 角色类型，参见 RoleTypeEnum 枚举
   remark?: string // 备注
-  dataScope: number // 数据范围，参见 DataScopeEnum 枚举类
+  dataScope: number // 数据范围，参见 DataScopeEnum 枚举
   dataScopeDeptIds?: number[] // 数据范围(指定部门数组)
   createTime: Date // 创建时间
 }

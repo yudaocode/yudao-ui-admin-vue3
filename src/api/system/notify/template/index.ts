@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface NotifyTemplatePageReqVO extends PageParam {
   code?: string // 模版编码
   name?: string // 模版名称
-  status?: number // 状态，参见 CommonStatusEnum 枚举类
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -43,7 +43,7 @@ export interface NotifyTemplateSimpleRespVO {
 
 /** 站内信模板的发送 Request VO */
 export interface NotifyTemplateSendReqVO {
-  userId: number // 用户id
+  userId: number // 用户编号
   userType: number // 用户类型，参见 UserTypeEnum 枚举
   templateCode: string // 模板编码
   templateParams?: Record<string, any> // 模板参数
