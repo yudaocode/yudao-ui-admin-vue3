@@ -1,1 +1,1 @@
-export { default as CombinationShowcase } from './CombinationShowcase.vue'
+export { default as CombinationShowcase } from './combination-showcase.vue'

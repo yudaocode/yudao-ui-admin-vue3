@@ -1,3 +1,14 @@
+<script lang="ts" setup>
+import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
+
+import { UserTypeEnum } from '@/utils/constants'
+
+defineOptions({ name: 'MessageItem' })
+defineProps<{
+  message: KeFuMessageRespVO
+}>()
+</script>
+
 <template>
   <!-- 消息组件 -->
   <div
@@ -12,13 +23,3 @@
     <slot></slot>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { UserTypeEnum } from '@/utils/constants'
-import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
-
-defineOptions({ name: 'MessageItem' })
-defineProps<{
-  message: KeFuMessageRespVO
-}>()
-</script>

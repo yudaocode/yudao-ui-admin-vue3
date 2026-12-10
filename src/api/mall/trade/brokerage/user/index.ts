@@ -51,12 +51,12 @@ export interface BrokerageUserUpdateBrokerageEnabledReqVO {
   enabled: boolean // 推广资格
 }
 
-/** 创建分销用户 */
+/** 新增分销用户 */
 export const createBrokerageUser = async (data: BrokerageUserCreateReqVO) => {
   return await request.post<number>({ url: '/trade/brokerage-user/create', data })
 }
 
-/** 获得分销用户分页 */
+/** 查询分销用户分页 */
 export const getBrokerageUserPage = async (params: BrokerageUserPageReqVO) => {
   return await request.get<PageResult<BrokerageUserRespVO[]>>({
     url: '/trade/brokerage-user/page',
@@ -64,12 +64,12 @@ export const getBrokerageUserPage = async (params: BrokerageUserPageReqVO) => {
   })
 }
 
-/** 获得分销用户 */
+/** 查询分销用户 */
 export const getBrokerageUser = async (id: number) => {
   return await request.get<BrokerageUserRespVO>({ url: '/trade/brokerage-user/get?id=' + id })
 }
 
-/** 修改推广员 */
+/** 更新推广员 */
 export const updateBindUser = async (data: BrokerageUserUpdateBrokerageUserReqVO) => {
   return await request.put<boolean>({ url: '/trade/brokerage-user/update-bind-user', data })
 }
@@ -79,7 +79,7 @@ export const clearBindUser = async (data: BrokerageUserClearBrokerageUserReqVO) 
   return await request.put<boolean>({ url: '/trade/brokerage-user/clear-bind-user', data })
 }
 
-/** 修改推广资格 */
+/** 更新推广资格 */
 export const updateBrokerageEnabled = async (data: BrokerageUserUpdateBrokerageEnabledReqVO) => {
   return await request.put<boolean>({ url: '/trade/brokerage-user/update-brokerage-enable', data })
 }

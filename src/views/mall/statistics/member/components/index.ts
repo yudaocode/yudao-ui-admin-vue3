@@ -1,2 +1,2 @@
-export { default as MemberTerminalCard } from './MemberTerminalCard.vue'
-export { default as MemberFunnelCard } from './MemberFunnelCard.vue'
+export { default as MemberTerminalCard } from './member-terminal-card.vue'
+export { default as MemberFunnelCard } from './member-funnel-card.vue'

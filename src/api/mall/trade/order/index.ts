@@ -57,8 +57,8 @@ export interface TradeOrderPageItemRespVO {
   receiverDetailAddress: string // 收件人详细地址
   afterSaleStatus?: number // 售后状态
   refundPrice: number // 退款金额
-  couponId?: number // 优惠劵编号
-  couponPrice: number // 优惠劵减免金额
+  couponId?: number // 优惠券编号
+  couponPrice: number // 优惠券减免金额
   pointPrice: number // 积分抵扣的金额
   vipPrice: number // VIP 减免金额
   brokerageUserId?: number // 推广人编号
@@ -142,8 +142,8 @@ export interface TradeOrderDetailRespVO {
   receiverDetailAddress: string // 收件人详细地址
   afterSaleStatus?: number // 售后状态
   refundPrice: number // 退款金额
-  couponId?: number // 优惠劵编号
-  couponPrice: number // 优惠劵减免金额
+  couponId?: number // 优惠券编号
+  couponPrice: number // 优惠券减免金额
   pointPrice: number // 积分抵扣的金额
   vipPrice: number // VIP 减免金额
   brokerageUserId?: number // 推广人编号
@@ -208,7 +208,7 @@ export interface TradeOrderUpdateAddressReqVO {
   receiverDetailAddress: string // 收件人详细地址
 }
 
-/** 获得交易订单分页 */
+/** 查询交易订单分页 */
 export const getOrderPage = async (params: TradeOrderPageReqVO) => {
   return await request.get<PageResult<TradeOrderPageItemRespVO[]>>({
     url: '/trade/order/page',
@@ -216,17 +216,17 @@ export const getOrderPage = async (params: TradeOrderPageReqVO) => {
   })
 }
 
-/** 获得交易订单统计 */
+/** 查询交易订单统计 */
 export const getOrderSummary = async (params: TradeOrderPageReqVO) => {
   return await request.get<TradeOrderSummaryRespVO>({ url: '/trade/order/summary', params })
 }
 
-/** 获得交易订单详情 */
+/** 查询交易订单详情 */
 export const getOrderDetail = async (id: number) => {
   return await request.get<TradeOrderDetailRespVO>({ url: '/trade/order/get-detail?id=' + id })
 }
 
-/** 获得交易订单的物流轨迹 */
+/** 查询交易订单的物流轨迹列表 */
 export const getOrderExpressTrackList = async (id: number) => {
   return await request.get<any[]>({ url: '/trade/order/get-express-track-list?id=' + id })
 }
@@ -236,7 +236,7 @@ export const deliveryOrder = async (data: TradeOrderDeliveryReqVO) => {
   return await request.put<boolean>({ url: '/trade/order/delivery', data })
 }
 
-/** 订单备注 */
+/** 更新订单备注 */
 export const updateOrderRemark = async (data: TradeOrderRemarkReqVO) => {
   return await request.put<boolean>({ url: '/trade/order/update-remark', data })
 }
@@ -246,17 +246,17 @@ export const updateOrderPrice = async (data: TradeOrderUpdatePriceReqVO) => {
   return await request.put<boolean>({ url: '/trade/order/update-price', data })
 }
 
-/** 修改订单收货地址 */
+/** 更新订单收货地址 */
 export const updateOrderAddress = async (data: TradeOrderUpdateAddressReqVO) => {
   return await request.put<boolean>({ url: '/trade/order/update-address', data })
 }
 
-/** 订单核销 */
+/** 按编号核销订单 */
 export const pickUpOrderById = async (id: number) => {
   return await request.put<boolean>({ url: '/trade/order/pick-up-by-id?id=' + id })
 }
 
-/** 订单核销 */
+/** 按核销码核销订单 */
 export const pickUpOrderByVerifyCode = async (pickUpVerifyCode: string) => {
   return await request.put<boolean>({
     url: `/trade/order/pick-up-by-verify-code`,

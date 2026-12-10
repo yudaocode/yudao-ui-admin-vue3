@@ -1,5 +1,6 @@
-import SkuList from './SkuList.vue'
 import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
+
+import SkuList from './sku-list.vue'
 
 interface PropertyAndValues {
   id: number
@@ -35,7 +36,7 @@ type SkuListSpu = Partial<Omit<ProductSpuRespVO, 'skus'>> & { skus?: SkuRow[] }
  * @param spu
  * @return PropertyAndValues 规格列表
  */
-const getPropertyList = (spu: Pick<SkuListSpu, 'specType' | 'skus'>): PropertyAndValues[] => {
+function getPropertyList(spu: Pick<SkuListSpu, 'specType' | 'skus'>): PropertyAndValues[] {
   //  直接拿返回的 skus 属性逆向生成出 propertyList
   const properties: PropertyAndValues[] = []
   // 只有是多规格才处理
@@ -59,5 +60,5 @@ const getPropertyList = (spu: Pick<SkuListSpu, 'specType' | 'skus'>): PropertyAn
 
 export type { PropertyAndValues, RuleConfig, SkuListSpu, SkuRow }
 export { SkuList, getPropertyList }
-export { default as SpuShowcase } from './SpuShowcase.vue'
-export { default as SkuTableSelect } from './SkuTableSelect.vue'
+export { default as SpuShowcase } from './spu-showcase.vue'
+export { default as SkuTableSelect } from './sku-table-select.vue'

@@ -1,7 +1,99 @@
-<template>
-  <doc-alert title="【营销】优惠劵" url="https://doc.iocoder.cn/mall/promotion-coupon/" />
+<!-- 优惠券列表页 -->
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
 
-  <!-- 搜索工作栏 -->
+import type { CouponPageItemRespVO } from '@/api/mall/promotion/coupon/coupon'
+
+import { deleteCoupon, getCouponPage } from '@/api/mall/promotion/coupon/coupon'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { discountFormat } from '@/views/mall/promotion/coupon/formatter'
+
+defineOptions({ name: 'PromotionCoupon' })
+
+const message = useMessage()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<CouponPageItemRespVO[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  createTime: [],
+  status: undefined,
+  nickname: undefined
+})
+const queryFormRef = ref<FormInstance>()
+
+const activeTab = ref('all') // Tab 筛选
+const statusTabs = reactive([
+  {
+    label: '全部',
+    value: 'all'
+  }
+])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getCouponPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 回收优惠券 */
+async function handleDelete(id: number) {
+  try {
+    await message.confirm(
+      '回收将会收回会员领取的待使用的优惠券，已使用的将无法回收，确定要回收所选优惠券吗？'
+    )
+    // 发起删除
+    await deleteCoupon(id)
+    message.notifySuccess('回收成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 切换状态页签 */
+function onTabChange(tabName) {
+  queryParams.status = tabName === 'all' ? undefined : tabName
+  handleRefresh()
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+  // 设置 statuses 过滤
+  for (const dict of getIntDictOptions(DICT_TYPE.PROMOTION_COUPON_STATUS)) {
+    statusTabs.push({
+      label: dict.label,
+      value: String(dict.value)
+    })
+  }
+})
+</script>
+
+<template>
+  <DocAlert title="【营销】优惠劵" url="https://doc.iocoder.cn/mall/promotion-coupon/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       ref="queryFormRef"
@@ -32,7 +124,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" />搜索 </el-button>
-        <el-button @click="resetQuery"> <Icon icon="ep:refresh" class="mr-5px" />重置 </el-button>
+        <el-button @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" />重置 </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -54,23 +146,23 @@
       <el-table-column label="优惠券名称" align="center" min-width="140" prop="name" />
       <el-table-column label="类型" align="center" prop="discountType">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PROMOTION_PRODUCT_SCOPE" :value="scope.row.productScope" />
+          <DictTag :type="DICT_TYPE.PROMOTION_PRODUCT_SCOPE" :value="scope.row.productScope" />
         </template>
       </el-table-column>
       <el-table-column label="优惠" min-width="100" prop="discount">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PROMOTION_DISCOUNT_TYPE" :value="scope.row.discountType" />
+          <DictTag :type="DICT_TYPE.PROMOTION_DISCOUNT_TYPE" :value="scope.row.discountType" />
           {{ discountFormat(scope.row) }}
         </template>
       </el-table-column>
       <el-table-column label="领取方式" align="center" prop="takeType">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PROMOTION_COUPON_TAKE_TYPE" :value="scope.row.takeType" />
+          <DictTag :type="DICT_TYPE.PROMOTION_COUPON_TAKE_TYPE" :value="scope.row.takeType" />
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PROMOTION_COUPON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.PROMOTION_COUPON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -105,98 +197,7 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts" name="PromotionCoupon">
-import { deleteCoupon, getCouponPage } from '@/api/mall/promotion/coupon/coupon'
-import type { CouponPageItemRespVO } from '@/api/mall/promotion/coupon/coupon'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { discountFormat } from '@/views/mall/promotion/coupon/formatter'
-
-defineOptions({ name: 'PromotionCoupon' })
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<CouponPageItemRespVO[]>([]) // 字典表格数据
-// 查询参数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  createTime: [],
-  status: undefined,
-  nickname: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-const activeTab = ref('all') // Tab 筛选
-const statusTabs = reactive([
-  {
-    label: '全部',
-    value: 'all'
-  }
-])
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  // 执行查询
-  try {
-    const data = await getCouponPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 二次确认
-    await message.confirm(
-      '回收将会收回会员领取的待使用的优惠券，已使用的将无法回收，确定要回收所选优惠券吗？'
-    )
-    // 发起删除
-    await deleteCoupon(id)
-    message.notifySuccess('回收成功')
-    // 重新加载列表
-    await getList()
-  } catch {}
-}
-
-/** tab 切换 */
-const onTabChange = (tabName) => {
-  queryParams.status = tabName === 'all' ? undefined : tabName
-  getList()
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-  // 设置 statuses 过滤
-  for (const dict of getIntDictOptions(DICT_TYPE.PROMOTION_COUPON_STATUS)) {
-    statusTabs.push({
-      label: dict.label,
-      value: String(dict.value)
-    })
-  }
-})
-</script>

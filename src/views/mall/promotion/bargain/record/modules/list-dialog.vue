@@ -1,3 +1,58 @@
+<script setup lang="ts">
+import type { BargainHelpRespVO } from '@/api/mall/promotion/bargain/bargain-help'
+
+import { getBargainHelpPage } from '@/api/mall/promotion/bargain/bargain-help'
+import { fenToYuanFormat } from '@/utils/formatter'
+import { dateFormatter } from '@/utils/formatTime'
+
+/** 助力列表 */
+defineOptions({ name: 'BargainRecordListDialog' })
+
+const dialogVisible = ref(false)
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BargainHelpRespVO[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  recordId: undefined
+})
+const queryFormRef = ref()
+
+/** 打开弹窗 */
+async function open(recordId: any) {
+  dialogVisible.value = true
+  queryParams.recordId = recordId
+  handleReset()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getBargainHelpPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="助力列表">
     <!-- 列表 -->
@@ -29,61 +84,8 @@
         :total="total"
         v-model:page="queryParams.pageNo"
         v-model:limit="queryParams.pageSize"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import type { BargainHelpRespVO } from '@/api/mall/promotion/bargain/bargainHelp'
-import { getBargainHelpPage } from '@/api/mall/promotion/bargain/bargainHelp'
-import { fenToYuanFormat } from '@/utils/formatter'
-
-/** 助力列表 */
-defineOptions({ name: 'BargainRecordListDialog' })
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<BargainHelpRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  recordId: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 打开弹窗 */
-const dialogVisible = ref(false) // 弹窗的是否展示
-const open = async (recordId: any) => {
-  dialogVisible.value = true
-  queryParams.recordId = recordId
-  resetQuery()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getBargainHelpPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-</script>

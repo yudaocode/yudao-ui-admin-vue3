@@ -40,7 +40,7 @@ export interface BrokerageWithdrawRejectReqVO {
   auditReason: string // 审核驳回原因
 }
 
-/** 获得佣金提现分页 */
+/** 查询佣金提现分页 */
 export const getBrokerageWithdrawPage = async (params: BrokerageWithdrawPageReqVO) => {
   return await request.get<PageResult<BrokerageWithdrawRespVO[]>>({
     url: '/trade/brokerage-withdraw/page',
@@ -48,19 +48,19 @@ export const getBrokerageWithdrawPage = async (params: BrokerageWithdrawPageReqV
   })
 }
 
-/** 获得佣金提现 */
+/** 查询佣金提现 */
 export const getBrokerageWithdraw = async (id: number) => {
   return await request.get<BrokerageWithdrawRespVO>({
     url: '/trade/brokerage-withdraw/get?id=' + id
   })
 }
 
-/** 通过申请 */
+/** 通过佣金提现申请 */
 export const approveBrokerageWithdraw = async (id: number) => {
   return await request.put<boolean>({ url: '/trade/brokerage-withdraw/approve?id=' + id })
 }
 
-/** 驳回申请 */
+/** 驳回佣金提现申请 */
 export const rejectBrokerageWithdraw = async (data: BrokerageWithdrawRejectReqVO) => {
   return await request.put<boolean>({ url: '/trade/brokerage-withdraw/reject', data })
 }

@@ -1,3 +1,26 @@
+<script lang="ts" setup>
+import { toNumber } from 'lodash-es'
+
+import { calculateRelativeRate } from '@/utils'
+import { propTypes } from '@/utils/propTypes'
+
+/** 交易对照卡片 */
+defineOptions({ name: 'ComparisonCard' })
+
+const props = defineProps({
+  title: propTypes.string.def('').isRequired,
+  tag: propTypes.string.def(''),
+  prefix: propTypes.string.def(''),
+  value: propTypes.number.def(0).isRequired,
+  reference: propTypes.number.def(0).isRequired,
+  decimals: propTypes.number.def(0)
+})
+
+const percent = computed(() =>
+  calculateRelativeRate(props.value as number, props.reference as number)
+) // 环比
+</script>
+
 <template>
   <div class="flex flex-col gap-2 bg-[var(--el-bg-color-overlay)] p-6">
     <div class="flex items-center justify-between text-gray-500">
@@ -18,25 +41,3 @@
     </div>
   </div>
 </template>
-<script lang="ts" setup>
-import { propTypes } from '@/utils/propTypes'
-import { toNumber } from 'lodash-es'
-import { calculateRelativeRate } from '@/utils'
-
-/** 交易对照卡片 */
-defineOptions({ name: 'ComparisonCard' })
-
-const props = defineProps({
-  title: propTypes.string.def('').isRequired,
-  tag: propTypes.string.def(''),
-  prefix: propTypes.string.def(''),
-  value: propTypes.number.def(0).isRequired,
-  reference: propTypes.number.def(0).isRequired,
-  decimals: propTypes.number.def(0)
-})
-
-// 计算环比
-const percent = computed(() =>
-  calculateRelativeRate(props.value as number, props.reference as number)
-)
-</script>

@@ -51,7 +51,7 @@ export interface DiyTemplatePropertyUpdateRequestVO {
   property: string // 模板属性，JSON 格式
 }
 
-/** 获得装修模板分页 */
+/** 查询装修模板分页 */
 export const getDiyTemplatePage = async (params: DiyTemplatePageReqVO) => {
   return await request.get<PageResult<DiyTemplateRespVO[]>>({
     url: '/promotion/diy-template/page',
@@ -59,12 +59,12 @@ export const getDiyTemplatePage = async (params: DiyTemplatePageReqVO) => {
   })
 }
 
-/** 获得装修模板 */
+/** 查询装修模板 */
 export const getDiyTemplate = async (id: number) => {
   return await request.get<DiyTemplateRespVO>({ url: '/promotion/diy-template/get?id=' + id })
 }
 
-/** 创建装修模板 */
+/** 新增装修模板 */
 export const createDiyTemplate = async (data: DiyTemplateCreateReqVO) => {
   return await request.post<number>({ url: '/promotion/diy-template/create', data })
 }
@@ -84,7 +84,7 @@ export const useDiyTemplate = async (id: number) => {
   return await request.put<boolean>({ url: '/promotion/diy-template/use?id=' + id })
 }
 
-/** 获得装修模板属性 */
+/** 查询装修模板属性 */
 export const getDiyTemplateProperty = async (id: number) => {
   return await request.get<DiyTemplatePropertyRespVO>({
     url: '/promotion/diy-template/get-property?id=' + id

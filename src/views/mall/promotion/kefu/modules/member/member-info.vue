@@ -1,4 +1,120 @@
 <!-- 右侧信息：会员信息 + 最近浏览 + 交易订单 -->
+<script lang="ts" setup>
+import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
+import type { MemberUserRespVO } from '@/api/member/user'
+import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
+
+import { ElScrollbar as ElScrollbarType } from 'element-plus/es/components/scrollbar/index'
+import { debounce } from 'lodash-es'
+
+import { getUser } from '@/api/member/user'
+import { getWallet } from '@/api/pay/wallet/balance'
+import { CardTitle } from '@/components/Card'
+import { isEmpty } from '@/utils/is'
+import { UserAccountInfo, UserBasicInfo } from '@/views/member/user/components'
+
+import OrderBrowsingHistory from './order-browsing-history.vue'
+import ProductBrowsingHistory from './product-browsing-history.vue'
+
+defineOptions({ name: 'KeFuMemberInfo' })
+
+const activeTab = ref('会员信息')
+const tabActivation = computed(() => (tab: string) => activeTab.value === tab)
+
+const productBrowsingHistoryRef = ref<InstanceType<typeof ProductBrowsingHistory>>()
+const orderBrowsingHistoryRef = ref<InstanceType<typeof OrderBrowsingHistory>>()
+/** tab 切换 */
+async function handleClick(tab: string) {
+  if (isEmpty(conversation)) {
+    return
+  }
+  activeTab.value = tab
+  await nextTick()
+  await getHistoryList()
+}
+
+/** 获得历史数据 */
+async function getHistoryList() {
+  switch (activeTab.value) {
+    case '会员信息':
+      await getUserData()
+      await getUserWallet()
+      break
+    case '最近浏览':
+      await productBrowsingHistoryRef.value?.getHistoryList(conversation.value)
+      break
+    case '交易订单':
+      await orderBrowsingHistoryRef.value?.getHistoryList(conversation.value)
+      break
+    default:
+      break
+  }
+}
+
+/** 加载下一页数据 */
+async function loadMore() {
+  switch (activeTab.value) {
+    case '会员信息':
+      break
+    case '最近浏览':
+      await productBrowsingHistoryRef.value?.loadMore()
+      break
+    case '交易订单':
+      await orderBrowsingHistoryRef.value?.loadMore()
+      break
+    default:
+      break
+  }
+}
+
+const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO)
+/** 浏览历史初始化 */
+async function initHistory(val: KeFuConversationRespVO) {
+  activeTab.value = '会员信息'
+  conversation.value = val
+  await nextTick()
+  await getHistoryList()
+}
+defineExpose({ initHistory })
+
+const scrollbarRef = ref<InstanceType<typeof ElScrollbarType>>()
+/** 处理消息列表滚动事件(debounce 限流) */
+const handleScroll = debounce(() => {
+  const wrap = scrollbarRef.value?.wrapRef
+  // 触底重置
+  if (Math.abs(wrap!.scrollHeight - wrap!.clientHeight - wrap!.scrollTop) < 1) {
+    loadMore()
+  }
+}, 200)
+
+const WALLET_INIT_DATA = {
+  balance: 0,
+  totalExpense: 0,
+  totalRecharge: 0
+} as PayWalletRespVO
+const wallet = ref<PayWalletRespVO>(WALLET_INIT_DATA)
+/** 查询用户钱包信息 */
+async function getUserWallet() {
+  if (!conversation.value.userId) {
+    wallet.value = WALLET_INIT_DATA
+    return
+  }
+  wallet.value = (await getWallet({ userId: conversation.value.userId })) || WALLET_INIT_DATA
+}
+
+const loading = ref(true)
+const user = ref<MemberUserRespVO>({} as MemberUserRespVO)
+/** 获得用户 */
+async function getUserData() {
+  loading.value = true
+  try {
+    user.value = await getUser(conversation.value.userId)
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+
 <template>
   <el-container class="kefu">
     <el-header class="kefu-header">
@@ -52,119 +168,6 @@
     </el-main>
   </el-container>
 </template>
-
-<script lang="ts" setup>
-import ProductBrowsingHistory from './product-browsing-history.vue'
-import OrderBrowsingHistory from './order-browsing-history.vue'
-import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
-import { isEmpty } from '@/utils/is'
-import { debounce } from 'lodash-es'
-import { ElScrollbar as ElScrollbarType } from 'element-plus/es/components/scrollbar/index'
-import { CardTitle } from '@/components/Card'
-import { UserAccountInfo, UserBasicInfo } from '@/views/member/user/components'
-import type { MemberUserRespVO } from '@/api/member/user'
-import { getUser } from '@/api/member/user'
-import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
-import { getWallet } from '@/api/pay/wallet/balance'
-
-defineOptions({ name: 'MemberBrowsingHistory' })
-
-const activeTab = ref('会员信息')
-const tabActivation = computed(() => (tab: string) => activeTab.value === tab)
-
-/** tab 切换 */
-const productBrowsingHistoryRef = ref<InstanceType<typeof ProductBrowsingHistory>>()
-const orderBrowsingHistoryRef = ref<InstanceType<typeof OrderBrowsingHistory>>()
-const handleClick = async (tab: string) => {
-  if (isEmpty(conversation)) {
-    return
-  }
-  activeTab.value = tab
-  await nextTick()
-  await getHistoryList()
-}
-
-/** 获得历史数据 */
-const getHistoryList = async () => {
-  switch (activeTab.value) {
-    case '会员信息':
-      await getUserData()
-      await getUserWallet()
-      break
-    case '最近浏览':
-      await productBrowsingHistoryRef.value?.getHistoryList(conversation.value)
-      break
-    case '交易订单':
-      await orderBrowsingHistoryRef.value?.getHistoryList(conversation.value)
-      break
-    default:
-      break
-  }
-}
-
-/** 加载下一页数据 */
-const loadMore = async () => {
-  switch (activeTab.value) {
-    case '会员信息':
-      break
-    case '最近浏览':
-      await productBrowsingHistoryRef.value?.loadMore()
-      break
-    case '交易订单':
-      await orderBrowsingHistoryRef.value?.loadMore()
-      break
-    default:
-      break
-  }
-}
-
-/** 浏览历史初始化 */
-const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO) // 用户会话
-const initHistory = async (val: KeFuConversationRespVO) => {
-  activeTab.value = '会员信息'
-  conversation.value = val
-  await nextTick()
-  await getHistoryList()
-}
-defineExpose({ initHistory })
-
-/** 处理消息列表滚动事件(debounce 限流) */
-const scrollbarRef = ref<InstanceType<typeof ElScrollbarType>>()
-const handleScroll = debounce(() => {
-  const wrap = scrollbarRef.value?.wrapRef
-  // 触底重置
-  if (Math.abs(wrap!.scrollHeight - wrap!.clientHeight - wrap!.scrollTop) < 1) {
-    loadMore()
-  }
-}, 200)
-
-/** 查询用户钱包信息 */
-const WALLET_INIT_DATA = {
-  balance: 0,
-  totalExpense: 0,
-  totalRecharge: 0
-} as PayWalletRespVO // 钱包初始化数据
-const wallet = ref<PayWalletRespVO>(WALLET_INIT_DATA) // 钱包信息
-const getUserWallet = async () => {
-  if (!conversation.value.userId) {
-    wallet.value = WALLET_INIT_DATA
-    return
-  }
-  wallet.value = (await getWallet({ userId: conversation.value.userId })) || WALLET_INIT_DATA
-}
-
-/** 获得用户 */
-const loading = ref(true) // 加载中
-const user = ref<MemberUserRespVO>({} as MemberUserRespVO)
-const getUserData = async () => {
-  loading.value = true
-  try {
-    user.value = await getUser(conversation.value.userId)
-  } finally {
-    loading.value = false
-  }
-}
-</script>
 
 <style lang="scss" scoped>
 .kefu {

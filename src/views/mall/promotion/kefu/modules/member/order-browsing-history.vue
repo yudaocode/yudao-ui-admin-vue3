@@ -1,12 +1,10 @@
-<template>
-  <OrderItem v-for="item in list" :key="item.id" :order="item" class="mb-10px" />
-</template>
-
 <script lang="ts" setup>
-import OrderItem from '@/views/mall/promotion/kefu/modules/message/order-item.vue'
 import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
-import { getOrderPage } from '@/api/mall/trade/order'
+
 import { concat } from 'lodash-es'
+
+import { getOrderPage } from '@/api/mall/trade/order'
+import OrderItem from '@/views/mall/promotion/kefu/modules/message/order-item.vue'
 
 defineOptions({ name: 'OrderBrowsingHistory' })
 
@@ -23,7 +21,7 @@ const skipGetMessageList = computed(() => {
 })
 
 /** 获得浏览记录 */
-const getHistoryList = async (val: KeFuConversationRespVO) => {
+async function getHistoryList(val: KeFuConversationRespVO) {
   queryParams.userId = val.userId
   const res = await getOrderPage(queryParams)
   total.value = res.total
@@ -31,7 +29,7 @@ const getHistoryList = async (val: KeFuConversationRespVO) => {
 }
 
 /** 加载下一页数据 */
-const loadMore = async () => {
+async function loadMore() {
   if (skipGetMessageList.value) {
     return
   }
@@ -42,3 +40,7 @@ const loadMore = async () => {
 }
 defineExpose({ getHistoryList, loadMore })
 </script>
+
+<template>
+  <OrderItem v-for="item in list" :key="item.id" :order="item" class="mb-10px" />
+</template>

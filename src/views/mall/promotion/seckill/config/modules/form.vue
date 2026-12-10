@@ -1,5 +1,103 @@
+<!-- 秒杀时段新增和编辑表单 -->
+<script setup lang="ts">
+import type { SeckillConfigUpdateReqVO } from '@/api/mall/promotion/seckill/seckill-config'
+
+import {
+  createSeckillConfig,
+  getSeckillConfig,
+  updateSeckillConfig
+} from '@/api/mall/promotion/seckill/seckill-config'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'SeckillConfigForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create 新增；update 编辑
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}秒杀时段`)
+const formLoading = ref(false)
+const formData = ref<Partial<SeckillConfigUpdateReqVO>>({
+  id: undefined as number | undefined,
+  name: undefined as string | undefined,
+  startTime: undefined as string | undefined,
+  endTime: undefined as string | undefined,
+  sliderPicUrls: undefined as string[] | undefined,
+  status: undefined as number | undefined
+})
+const formRules = reactive({
+  name: [{ required: true, message: '秒杀时段名称不能为空', trigger: 'blur' }],
+  startTime: [{ required: true, message: '开始时间点不能为空', trigger: 'blur' }],
+  endTime: [{ required: true, message: '结束时间点不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '活动状态不能为空', trigger: 'blur' }]
+})
+const formRef = ref()
+const sliderPicUrls = computed({
+  get: () => formData.value.sliderPicUrls || [],
+  set: (val: string[]) => {
+    formData.value.sliderPicUrls = val
+  }
+}) // 秒杀轮播图：空值按空数组交给上传组件
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getSeckillConfig(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as SeckillConfigUpdateReqVO
+    if (formType.value === 'create') {
+      await createSeckillConfig(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateSeckillConfig(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    name: undefined,
+    startTime: undefined,
+    endTime: undefined,
+    sliderPicUrls: [],
+    status: CommonStatusEnum.ENABLE
+  }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog :title="title" v-model="dialogVisible">
     <el-form
       ref="formRef"
       :model="formData"
@@ -45,100 +143,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import type { SeckillConfigUpdateReqVO } from '@/api/mall/promotion/seckill/seckillConfig'
-import {
-  createSeckillConfig,
-  getSeckillConfig,
-  updateSeckillConfig
-} from '@/api/mall/promotion/seckill/seckillConfig'
-import { CommonStatusEnum } from '@/utils/constants'
-
-/** 秒杀时段 表单 */
-defineOptions({ name: 'SeckillConfigForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<SeckillConfigUpdateReqVO>>({
-  id: undefined as number | undefined,
-  name: undefined as string | undefined,
-  startTime: undefined as string | undefined,
-  endTime: undefined as string | undefined,
-  sliderPicUrls: undefined as string[] | undefined,
-  status: undefined as number | undefined
-})
-const formRules = reactive({
-  name: [{ required: true, message: '秒杀时段名称不能为空', trigger: 'blur' }],
-  startTime: [{ required: true, message: '开始时间点不能为空', trigger: 'blur' }],
-  endTime: [{ required: true, message: '结束时间点不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '活动状态不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const sliderPicUrls = computed({
-  get: () => formData.value.sliderPicUrls || [],
-  set: (val: string[]) => {
-    formData.value.sliderPicUrls = val
-  }
-})
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getSeckillConfig(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as SeckillConfigUpdateReqVO
-    if (formType.value === 'create') {
-      await createSeckillConfig(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateSeckillConfig(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    name: undefined,
-    startTime: undefined,
-    endTime: undefined,
-    sliderPicUrls: [],
-    status: CommonStatusEnum.ENABLE
-  }
-  formRef.value?.resetFields()
-}
-</script>

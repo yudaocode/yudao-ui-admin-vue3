@@ -1,4 +1,109 @@
 <!-- 商品发布 - 基础设置 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+import type { PropType } from 'vue'
+
+import type { ProductBrandSimpleRespVO } from '@/api/mall/product/brand'
+import type { ProductCategoryRespVO } from '@/api/mall/product/category'
+import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
+
+import { RefreshRight } from '@element-plus/icons-vue'
+
+import { getSimpleBrandList } from '@/api/mall/product/brand'
+import { getCategoryList } from '@/api/mall/product/category'
+import { copyValueToTarget } from '@/utils'
+import { propTypes } from '@/utils/propTypes'
+import { defaultProps, handleTree } from '@/utils/tree'
+
+defineOptions({ name: 'ProductSpuInfoForm' })
+
+const props = defineProps({
+  propFormData: {
+    type: Object as PropType<Partial<ProductSpuSaveReqVO>>,
+    default: () => {}
+  },
+  isDetail: propTypes.bool.def(false) // 是否作为详情组件
+})
+const emit = defineEmits<{ 'update:activeName': [value: string] }>()
+
+const message = useMessage()
+
+const formRef = ref<FormInstance>()
+const formData = reactive<Partial<ProductSpuSaveReqVO>>({
+  name: '', // 商品名称
+  categoryId: undefined, // 商品分类
+  keyword: '', // 关键字
+  picUrl: '', // 商品封面图
+  sliderPicUrls: [], // 商品轮播图
+  introduction: '', // 商品简介
+  brandId: undefined // 商品品牌
+})
+const sliderPicUrls = computed({
+  get: () => formData.sliderPicUrls || [],
+  set: (value: string[]) => {
+    formData.sliderPicUrls = value
+  }
+})
+const rules = reactive({
+  name: [required],
+  categoryId: [required],
+  keyword: [required],
+  introduction: [required],
+  picUrl: [required],
+  sliderPicUrls: [required],
+  brandId: [required]
+})
+const brandList = ref<ProductBrandSimpleRespVO[]>([])
+const categoryList = ref<ProductCategoryRespVO[]>([]) // 商品分类树
+
+/** 表单校验 */
+async function validate() {
+  if (!formRef) return
+  try {
+    await unref(formRef)?.validate()
+    // 校验通过更新数据
+    Object.assign(props.propFormData, formData)
+  } catch (e) {
+    message.error('【基础设置】不完善，请填写相关信息')
+    emit('update:activeName', 'info')
+    throw e // 目的截断之后的校验
+  }
+}
+
+/** 加载商品分类树 */
+async function refreshCategoryList() {
+  const data = await getCategoryList({})
+  categoryList.value = handleTree(data, 'id')
+}
+
+/** 加载商品品牌列表 */
+async function refreshBrandList() {
+  brandList.value = await getSimpleBrandList()
+}
+
+/** 将传进来的值赋值给 formData */
+watch(
+  () => props.propFormData,
+  (data) => {
+    if (!data) {
+      return
+    }
+    copyValueToTarget(formData, data)
+  },
+  {
+    immediate: true
+  }
+)
+
+/** 初始化 */
+onMounted(async () => {
+  await refreshCategoryList()
+  await refreshBrandList()
+})
+
+defineExpose({ validate })
+</script>
+
 <template>
   <el-form ref="formRef" :disabled="isDetail" :model="formData" :rules="rules" label-width="120px">
     <el-form-item label="商品名称" prop="name">
@@ -59,101 +164,3 @@
     </el-form-item>
   </el-form>
 </template>
-<script lang="ts" setup>
-import { PropType } from 'vue'
-import { copyValueToTarget } from '@/utils'
-import { propTypes } from '@/utils/propTypes'
-import { defaultProps, handleTree } from '@/utils/tree'
-import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
-import type { ProductCategoryRespVO } from '@/api/mall/product/category'
-import { getCategoryList } from '@/api/mall/product/category'
-import type { ProductBrandSimpleRespVO } from '@/api/mall/product/brand'
-import { getSimpleBrandList } from '@/api/mall/product/brand'
-import { RefreshRight } from '@element-plus/icons-vue'
-
-defineOptions({ name: 'ProductSpuInfoForm' })
-const props = defineProps({
-  propFormData: {
-    type: Object as PropType<Partial<ProductSpuSaveReqVO>>,
-    default: () => {}
-  },
-  isDetail: propTypes.bool.def(false) // 是否作为详情组件
-})
-
-const message = useMessage() // 消息弹窗
-
-const formRef = ref() // 表单 Ref
-const formData = reactive<Partial<ProductSpuSaveReqVO>>({
-  name: '', // 商品名称
-  categoryId: undefined, // 商品分类
-  keyword: '', // 关键字
-  picUrl: '', // 商品封面图
-  sliderPicUrls: [], // 商品轮播图
-  introduction: '', // 商品简介
-  brandId: undefined // 商品品牌
-})
-const sliderPicUrls = computed({
-  get: () => formData.sliderPicUrls || [],
-  set: (value: string[]) => {
-    formData.sliderPicUrls = value
-  }
-})
-const rules = reactive({
-  name: [required],
-  categoryId: [required],
-  keyword: [required],
-  introduction: [required],
-  picUrl: [required],
-  sliderPicUrls: [required],
-  brandId: [required]
-})
-
-/** 将传进来的值赋值给 formData */
-watch(
-  () => props.propFormData,
-  (data) => {
-    if (!data) {
-      return
-    }
-    copyValueToTarget(formData, data)
-  },
-  {
-    immediate: true
-  }
-)
-
-/** 表单校验 */
-const emit = defineEmits(['update:activeName'])
-const validate = async () => {
-  if (!formRef) return
-  try {
-    await unref(formRef)?.validate()
-    // 校验通过更新数据
-    Object.assign(props.propFormData, formData)
-  } catch (e) {
-    message.error('【基础设置】不完善，请填写相关信息')
-    emit('update:activeName', 'info')
-    throw e // 目的截断之后的校验
-  }
-}
-defineExpose({ validate })
-
-/** 初始化 */
-const brandList = ref<ProductBrandSimpleRespVO[]>([]) // 商品品牌列表
-const categoryList = ref<ProductCategoryRespVO[]>([]) // 商品分类树
-async function refreshCategoryList() {
-  // 获得分类树
-  const data = await getCategoryList({})
-  categoryList.value = handleTree(data, 'id')
-}
-
-async function refreshBrandList() {
-  brandList.value = await getSimpleBrandList()
-}
-
-onMounted(async () => {
-  await refreshCategoryList()
-  // 获取商品品牌列表
-  await refreshBrandList()
-})
-</script>

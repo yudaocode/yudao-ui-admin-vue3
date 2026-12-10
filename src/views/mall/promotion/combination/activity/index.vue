@@ -1,8 +1,111 @@
+<!-- 拼团活动列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type {
+  CombinationActivityPageItemRespVO,
+  CombinationActivityPageReqVO
+} from '@/api/mall/promotion/combination/combination-activity'
+
+import {
+  closeCombinationActivity,
+  deleteCombinationActivity,
+  getCombinationActivityPage
+} from '@/api/mall/promotion/combination/combination-activity'
+import { fenToYuan } from '@/utils'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { fenToYuanFormat } from '@/utils/formatter'
+import { dateFormatter, formatDate } from '@/utils/formatTime'
+
+import CombinationActivityForm from './modules/form.vue'
+
+defineOptions({ name: 'PromotionBargainActivity' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<CombinationActivityPageItemRespVO[]>([])
+const queryParams = reactive<CombinationActivityPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof CombinationActivityForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getCombinationActivityPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑拼团活动 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除拼团活动 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteCombinationActivity(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 关闭拼团活动 */
+async function handleClose(id: number) {
+  try {
+    await message.confirm('确认关闭该拼团活动吗？')
+    // 发起关闭
+    await closeCombinationActivity(id)
+    message.success('关闭成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 格式化拼团价：取活动商品的最低拼团价 */
+function formatCombinationPrice(products) {
+  const combinationPrice = Math.min(...products.map((item) => item.combinationPrice))
+  return `￥${fenToYuan(combinationPrice)}`
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="【营销】拼团活动" url="https://doc.iocoder.cn/mall/promotion-combination/" />
+  <DocAlert title="【营销】拼团活动" url="https://doc.iocoder.cn/mall/promotion-combination/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -39,7 +142,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -47,7 +150,7 @@
           v-hasPermi="['promotion:combination-activity:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -94,7 +197,7 @@
       <el-table-column label="购买次数" min-width="100" prop="recordCount" />
       <el-table-column align="center" label="活动状态" min-width="100" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -110,7 +213,7 @@
             v-hasPermi="['promotion:combination-activity:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -140,109 +243,10 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <CombinationActivityForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <CombinationActivityForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
-import type {
-  CombinationActivityPageItemRespVO,
-  CombinationActivityPageReqVO
-} from '@/api/mall/promotion/combination/combinationActivity'
-import {
-  closeCombinationActivity,
-  deleteCombinationActivity,
-  getCombinationActivityPage
-} from '@/api/mall/promotion/combination/combinationActivity'
-import CombinationActivityForm from './modules/form.vue'
-import { fenToYuanFormat } from '@/utils/formatter'
-import { fenToYuan } from '@/utils'
-
-defineOptions({ name: 'PromotionBargainActivity' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<CombinationActivityPageItemRespVO[]>([]) // 列表的数据
-const queryParams = reactive<CombinationActivityPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getCombinationActivityPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 关闭按钮操作 */
-const handleClose = async (id: number) => {
-  try {
-    // 关闭的二次确认
-    await message.confirm('确认关闭该拼团活动吗？')
-    // 发起关闭
-    await closeCombinationActivity(id)
-    message.success('关闭成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteCombinationActivity(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-const formatCombinationPrice = (products) => {
-  const combinationPrice = Math.min(...products.map((item) => item.combinationPrice))
-  return `￥${fenToYuan(combinationPrice)}`
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-})
-</script>

@@ -1,3 +1,45 @@
+<script lang="ts" setup>
+import type { CombinationRecordPageItemRespVO } from '@/api/mall/promotion/combination/combination-record'
+
+import { getCombinationRecordPage } from '@/api/mall/promotion/combination/combination-record'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+/** 拼团成员列表 */
+defineOptions({ name: 'CombinationRecordListDialog' })
+
+const dialogVisible = ref(false)
+const loading = ref(true)
+const total = ref(0)
+const list = ref<CombinationRecordPageItemRespVO[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  headId: undefined
+})
+
+/** 打开弹窗 */
+async function open(headId: any) {
+  dialogVisible.value = true
+  queryParams.headId = headId
+  await handleRefresh()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getCombinationRecordPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="拼团列表" width="950">
     <!-- 列表 -->
@@ -31,7 +73,7 @@
         />
         <el-table-column align="center" label="拼团状态" prop="status" min-width="150">
           <template #default="scope">
-            <dict-tag
+            <DictTag
               :type="DICT_TYPE.PROMOTION_COMBINATION_RECORD_STATUS"
               :value="scope.row.status"
             />
@@ -43,48 +85,8 @@
         v-model:limit="queryParams.pageSize"
         v-model:page="queryParams.pageNo"
         :total="total"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import type { CombinationRecordPageItemRespVO } from '@/api/mall/promotion/combination/combinationRecord'
-import { getCombinationRecordPage } from '@/api/mall/promotion/combination/combinationRecord'
-import { DICT_TYPE } from '@/utils/dict'
-
-/** 助力列表 */
-defineOptions({ name: 'CombinationRecordListDialog' })
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<CombinationRecordPageItemRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  headId: undefined
-})
-
-/** 打开弹窗 */
-const dialogVisible = ref(false) // 弹窗的是否展示
-const open = async (headId: any) => {
-  dialogVisible.value = true
-  queryParams.headId = headId
-  await getList()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getCombinationRecordPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-</script>

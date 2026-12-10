@@ -43,7 +43,7 @@ export const updateKeFuMessageReadStatus = async (conversationId: number) => {
   })
 }
 
-/** 获得客服消息列表 */
+/** 查询客服消息列表 */
 export const getKeFuMessageList = async (params: KeFuMessageListReqVO) => {
   return await request.get<KeFuMessageRespVO[]>({ url: '/promotion/kefu-message/list', params })
 }

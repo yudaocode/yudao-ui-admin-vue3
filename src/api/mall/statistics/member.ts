@@ -66,12 +66,12 @@ export interface MemberRegisterCountRespVO {
   count: number // 数量
 }
 
-/** 获得会员统计（实时统计） */
+/** 查询会员统计（实时统计） */
 export const getMemberSummary = async () => {
   return await request.get<MemberSummaryRespVO>({ url: '/statistics/member/summary' })
 }
 
-/** 获得会员分析数据 */
+/** 查询会员分析数据 */
 export const getMemberAnalyse = (params: MemberAnalyseReqVO) => {
   return request.get<MemberAnalyseRespVO>({
     url: '/statistics/member/analyse',
@@ -79,35 +79,35 @@ export const getMemberAnalyse = (params: MemberAnalyseReqVO) => {
   })
 }
 
-/** 按照省份，获得会员统计列表 */
+/** 查询会员统计列表（按省份） */
 export const getMemberAreaStatisticsList = async () => {
   return await request.get<MemberAreaStatisticsRespVO[]>({
     url: '/statistics/member/area-statistics-list'
   })
 }
 
-/** 按照性别，获得会员统计列表 */
+/** 查询会员统计列表（按性别） */
 export const getMemberSexStatisticsList = async () => {
   return await request.get<MemberSexStatisticsRespVO[]>({
     url: '/statistics/member/sex-statistics-list'
   })
 }
 
-/** 按照终端，获得会员统计列表 */
+/** 查询会员统计列表（按终端） */
 export const getMemberTerminalStatisticsList = async () => {
   return await request.get<MemberTerminalStatisticsRespVO[]>({
     url: '/statistics/member/terminal-statistics-list'
   })
 }
 
-/** 获得用户数量对照 */
+/** 查询会员数量对照 */
 export const getUserCountComparison = async () => {
   return await request.get<DataComparisonRespVO<MemberCountRespVO>>({
     url: '/statistics/member/user-count-comparison'
   })
 }
 
-/** 获得会员注册数量列表 */
+/** 查询会员注册数量列表 */
 export const getMemberRegisterCountList = (
   beginTime: dayjs.ConfigType,
   endTime: dayjs.ConfigType

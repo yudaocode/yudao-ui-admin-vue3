@@ -1,1 +1,1 @@
-export { default as SeckillShowcase } from './SeckillShowcase.vue'
+export { default as SeckillShowcase } from './seckill-showcase.vue'

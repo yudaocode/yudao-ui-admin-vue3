@@ -1,28 +1,25 @@
-<template>
-  <el-container class="kefu-layout">
-    <!-- 会话列表 -->
-    <KeFuConversationList ref="keFuConversationRef" @change="handleChange" />
-    <!-- 会话详情（选中会话的消息列表） -->
-    <KeFuMessageList ref="keFuChatBoxRef" />
-    <!-- 会员信息（选中会话的会员信息） -->
-    <MemberInfo ref="memberInfoRef" />
-  </el-container>
-</template>
-
+<!-- 客服中心页 -->
 <script lang="ts" setup>
-import KeFuConversationList from './modules/conversation-list.vue'
-import KeFuMessageList from './modules/message-list.vue'
-import MemberInfo from './modules/member/member-info.vue'
-import { WebSocketMessageTypeConstants } from './modules/tools/constants'
 import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
-import { getRefreshToken } from '@/utils/auth'
+
 import { useWebSocket } from '@vueuse/core'
+
 import { useMallKefuStore } from '@/store/modules/mall/kefu'
+import { getRefreshToken } from '@/utils/auth'
+
+import KeFuConversationList from './modules/conversation-list.vue'
+import MemberInfo from './modules/member/member-info.vue'
+import KeFuMessageList from './modules/message-list.vue'
+import { WebSocketMessageTypeConstants } from './modules/tools/constants'
 
 defineOptions({ name: 'KeFu' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const kefuStore = useMallKefuStore()
+
+const keFuConversationRef = ref<InstanceType<typeof KeFuConversationList>>()
+const keFuChatBoxRef = ref<InstanceType<typeof KeFuMessageList>>()
+const memberInfoRef = ref<InstanceType<typeof MemberInfo>>()
 
 // ======================= WebSocket start =======================
 const server = ref(
@@ -80,17 +77,14 @@ watch(
 // ======================= WebSocket end =======================
 
 /** 加载指定会话的消息列表 */
-const keFuChatBoxRef = ref<InstanceType<typeof KeFuMessageList>>()
-const memberInfoRef = ref<InstanceType<typeof MemberInfo>>()
-const handleChange = (conversation: KeFuConversationRespVO) => {
+function handleChange(conversation: KeFuConversationRespVO) {
   keFuChatBoxRef.value?.getNewMessageList(conversation)
   memberInfoRef.value?.initHistory(conversation)
 }
 
-const keFuConversationRef = ref<InstanceType<typeof KeFuConversationList>>()
 /** 初始化 */
 onMounted(() => {
-  /** 加载会话列表 */
+  // 加载会话列表
   kefuStore.setConversationList().then(() => {
     keFuConversationRef.value?.calculationLastMessageTime()
   })
@@ -104,6 +98,17 @@ onBeforeUnmount(() => {
   close()
 })
 </script>
+
+<template>
+  <el-container class="kefu-layout">
+    <!-- 会话列表 -->
+    <KeFuConversationList ref="keFuConversationRef" @change="handleChange" />
+    <!-- 会话详情（选中会话的消息列表） -->
+    <KeFuMessageList ref="keFuChatBoxRef" />
+    <!-- 会员信息（选中会话的会员信息） -->
+    <MemberInfo ref="memberInfoRef" />
+  </el-container>
+</template>
 
 <style lang="scss">
 .kefu-layout {

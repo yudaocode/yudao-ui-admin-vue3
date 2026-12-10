@@ -1,1 +1,1 @@
-export { default as PointShowcase } from './PointShowcase.vue'
+export { default as PointShowcase } from './point-showcase.vue'

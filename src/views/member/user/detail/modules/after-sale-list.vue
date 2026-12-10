@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { FormInstance, TabsPaneContext } from 'element-plus'
 
-import type { AfterSalePageReqVO, AfterSaleRespPageItemVO } from '@/api/mall/trade/afterSale'
+import type { AfterSalePageReqVO, AfterSaleRespPageItemVO } from '@/api/mall/trade/after-sale'
 
 import { cloneDeep } from 'lodash-es'
 
-import { getAfterSalePage } from '@/api/mall/trade/afterSale'
+import { getAfterSalePage } from '@/api/mall/trade/after-sale'
 import { createImageViewer } from '@/components/ImageViewer'
 import { fenToYuan } from '@/utils'
 import { DICT_TYPE, getDictOptions } from '@/utils/dict'

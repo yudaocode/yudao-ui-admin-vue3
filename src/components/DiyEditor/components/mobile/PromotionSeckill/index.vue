@@ -121,8 +121,8 @@ import { parseId, isIdType } from '@/utils/id'
 import { PromotionSeckillProperty } from './config'
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import { getSpuList } from '@/api/mall/product/spu'
-import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckillActivity'
-import { getSeckillActivityListByIds } from '@/api/mall/promotion/seckill/seckillActivity'
+import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckill-activity'
+import { getSeckillActivityListByIds } from '@/api/mall/promotion/seckill/seckill-activity'
 import { fenToYuan } from '@/utils'
 
 /** 秒杀卡片 */

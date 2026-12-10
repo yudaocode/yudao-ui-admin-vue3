@@ -25,7 +25,7 @@ export interface ProductStatisticsRespVO {
   browseConvertPercent: number // 访客支付转化率（百分比）
 }
 
-/** 获得商品统计分析 */
+/** 查询商品统计分析 */
 export const getProductStatisticsAnalyse = async (params: ProductStatisticsReqVO) => {
   return await request.get<DataComparisonRespVO<ProductStatisticsRespVO>>({
     url: '/statistics/product/analyse',
@@ -33,17 +33,17 @@ export const getProductStatisticsAnalyse = async (params: ProductStatisticsReqVO
   })
 }
 
-/** 获得商品统计明细（日期维度） */
+/** 查询商品统计明细（日期维度） */
 export const getProductStatisticsList = async (params: ProductStatisticsReqVO) => {
   return await request.get<ProductStatisticsRespVO[]>({ url: '/statistics/product/list', params })
 }
 
-/** 导出获得商品统计明细 Excel（日期维度） */
-export const exportProductStatisticsExcel = async (params: ProductStatisticsReqVO) => {
+/** 导出商品统计明细 Excel（日期维度） */
+export const exportProductStatistics = async (params: ProductStatisticsReqVO) => {
   return await request.download({ url: '/statistics/product/export-excel', params })
 }
 
-/** 获得商品统计排行榜分页（商品维度） */
+/** 查询商品统计排行榜分页（商品维度） */
 export const getProductStatisticsRankPage = async (params: any) => {
   return await request.get<PageResult<ProductStatisticsRespVO[]>>({
     url: `/statistics/product/rank-page`,

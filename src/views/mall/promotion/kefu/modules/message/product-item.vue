@@ -1,36 +1,5 @@
-<template>
-  <div class="product-warp" style="cursor: pointer" @click.stop="openDetail(spuId)">
-    <!-- 左侧商品图片-->
-    <div class="product-warp-left mr-24px">
-      <el-image
-        :initial-index="0"
-        :preview-src-list="[picUrl]"
-        :src="picUrl"
-        class="product-warp-left-img"
-        fit="contain"
-        preview-teleported
-        @click.stop
-      />
-    </div>
-    <!-- 右侧商品信息 -->
-    <div class="product-warp-right">
-      <div class="description">{{ title }}</div>
-      <div class="my-5px">
-        <span class="mr-20px">库存: {{ stock || 0 }}</span>
-        <span>销量: {{ salesCount || 0 }}</span>
-      </div>
-      <div class="flex justify-between items-center">
-        <span class="price">￥{{ fenToYuan(price) }}</span>
-        <el-button size="small" text type="primary">详情</el-button>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { fenToYuan } from '@/utils'
-
-const { push } = useRouter()
 
 defineOptions({ name: 'ProductItem' })
 defineProps({
@@ -60,11 +29,42 @@ defineProps({
   }
 })
 
+const { push } = useRouter()
+
 /** 查看商品详情 */
-const openDetail = (spuId: number) => {
+function openDetail(spuId: number) {
   push({ name: 'ProductSpuDetail', params: { id: spuId } })
 }
 </script>
+
+<template>
+  <div class="product-warp" style="cursor: pointer" @click.stop="openDetail(spuId)">
+    <!-- 左侧商品图片-->
+    <div class="product-warp-left mr-24px">
+      <el-image
+        :initial-index="0"
+        :preview-src-list="[picUrl]"
+        :src="picUrl"
+        class="product-warp-left-img"
+        fit="contain"
+        preview-teleported
+        @click.stop
+      />
+    </div>
+    <!-- 右侧商品信息 -->
+    <div class="product-warp-right">
+      <div class="description">{{ title }}</div>
+      <div class="my-5px">
+        <span class="mr-20px">库存: {{ stock || 0 }}</span>
+        <span>销量: {{ salesCount || 0 }}</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <span class="price">￥{{ fenToYuan(price) }}</span>
+        <el-button size="small" text type="primary">详情</el-button>
+      </div>
+    </div>
+  </div>
+</template>
 
 <style lang="scss" scoped>
 .button {

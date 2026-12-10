@@ -1,18 +1,18 @@
 import request from '@/config/axios'
 
-/** 优惠劵分页 Request VO */
+/** 优惠券分页 Request VO */
 export interface CouponPageReqVO extends PageParam {
-  templateId?: number // 优惠劵模板编号
+  templateId?: number // 优惠券模板编号
   status?: number // 优惠码状态
   createTime?: string[] // 创建时间
   nickname?: string // 用户昵称
   userIds?: number[] // 用户编号
 }
 
-/** 优惠劵分页的每一项 Response VO */
+/** 优惠券分页的每一项 Response VO */
 export interface CouponPageItemRespVO {
-  templateId: number // 优惠劵模板编号
-  name: string // 优惠劵名
+  templateId: number // 优惠券模板编号
+  name: string // 优惠券名
   status: number // 优惠码状态
   userId: number // 用户编号
   takeType: number // 领取方式
@@ -27,23 +27,23 @@ export interface CouponPageItemRespVO {
   discountLimitPrice?: number // 折扣上限
   useOrderId?: number // 使用订单号
   useTime?: Date // 使用时间
-  id: number // 优惠劵编号
+  id: number // 优惠券编号
   createTime: Date // 创建时间
   nickname?: string // 用户昵称
 }
 
-/** 优惠劵发放 Request VO */
+/** 优惠券发放 Request VO */
 export interface CouponSendReqVO {
-  templateId: number // 优惠劵模板编号
+  templateId: number // 优惠券模板编号
   userIds: number[] // 用户编号列表
 }
 
-/** 回收优惠劵 */
+/** 回收优惠券 */
 export const deleteCoupon = async (id: number) => {
   return await request.delete<boolean>({ url: '/promotion/coupon/delete?id=' + id })
 }
 
-/** 获得优惠劵分页 */
+/** 查询优惠券分页 */
 export const getCouponPage = async (params: CouponPageReqVO) => {
   return await request.get<PageResult<CouponPageItemRespVO[]>>({
     url: '/promotion/coupon/page',
@@ -51,7 +51,7 @@ export const getCouponPage = async (params: CouponPageReqVO) => {
   })
 }
 
-/** 发送优惠劵 */
+/** 发送优惠券 */
 export const sendCoupon = async (data: CouponSendReqVO) => {
   return await request.post<boolean>({ url: '/promotion/coupon/send', data })
 }

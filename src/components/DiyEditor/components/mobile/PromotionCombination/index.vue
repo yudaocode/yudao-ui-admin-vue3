@@ -121,8 +121,8 @@ import { parseId, isIdType } from '@/utils/id'
 import { PromotionCombinationProperty } from './config'
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import { getSpuList } from '@/api/mall/product/spu'
-import type { CombinationActivityRespVO } from '@/api/mall/promotion/combination/combinationActivity'
-import { getCombinationActivityListByIds } from '@/api/mall/promotion/combination/combinationActivity'
+import type { CombinationActivityRespVO } from '@/api/mall/promotion/combination/combination-activity'
+import { getCombinationActivityListByIds } from '@/api/mall/promotion/combination/combination-activity'
 import { fenToYuan } from '@/utils'
 
 /** 拼团卡片 */

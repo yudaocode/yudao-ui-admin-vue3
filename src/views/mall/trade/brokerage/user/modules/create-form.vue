@@ -1,3 +1,101 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { BrokerageUserCreateReqVO, BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
+import type { MemberUserRespVO } from '@/api/member/user'
+
+import { createBrokerageUser, getBrokerageUser } from '@/api/mall/trade/brokerage/user'
+import { getUser } from '@/api/member/user'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'BrokerageUserCreateForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<Partial<BrokerageUserCreateReqVO>>({
+  userId: undefined,
+  bindUserId: undefined
+})
+const formRef = ref<FormInstance>()
+const formRules = reactive({
+  userId: [{ required: true, message: '分销员不能为空', trigger: 'blur' }],
+  bindUserId: [{ required: true, message: '推广人不能为空', trigger: 'blur' }]
+})
+const userInfo = reactive<{
+  bindUser: BrokerageUserRespVO | undefined
+  user: MemberUserRespVO | undefined
+}>({
+  bindUser: undefined,
+  user: undefined
+}) // 查询到的推广员和分销员
+
+/** 打开表单 */
+async function open() {
+  resetForm()
+  dialogVisible.value = true
+}
+
+/** 创建分销员 */
+async function submitForm() {
+  if (formLoading.value) return
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    await createBrokerageUser(formData.value as BrokerageUserCreateReqVO)
+    message.success(t('common.createSuccess'))
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formRef.value?.resetFields()
+  formData.value = {
+    userId: undefined,
+    bindUserId: undefined
+  }
+
+  userInfo.bindUser = undefined
+  userInfo.user = undefined
+}
+
+/** 查询推广员和分销员 */
+async function handleGetUser(id: any, userType: string) {
+  if (!id) {
+    message.warning(`请先输入${userType}编号后重试！！！`)
+    return
+  }
+  if (userType === '推广员' && formData.value.bindUserId == formData.value.userId) {
+    message.error('不能绑定自己为推广人')
+    return
+  }
+  const user = userType === '推广员' ? await getBrokerageUser(id) : await getUser(id)
+  if (userType === '推广员') {
+    userInfo.bindUser = user as BrokerageUserRespVO
+  } else {
+    userInfo.user = user as MemberUserRespVO
+  }
+  if (!user) {
+    message.warning(`${userType}不存在`)
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="创建分销员" width="800">
     <el-form
@@ -70,98 +168,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import type { BrokerageUserCreateReqVO, BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
-import { createBrokerageUser, getBrokerageUser } from '@/api/mall/trade/brokerage/user'
-import type { MemberUserRespVO } from '@/api/member/user'
-import { getUser } from '@/api/member/user'
-import { formatDate } from '@/utils/formatTime'
-
-defineOptions({ name: 'BrokerageUserCreateForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<Partial<BrokerageUserCreateReqVO>>({
-  userId: undefined,
-  bindUserId: undefined
-})
-const formRef = ref() // 表单 Ref
-const formRules = reactive({
-  userId: [{ required: true, message: '分销员不能为空', trigger: 'blur' }],
-  bindUserId: [{ required: true, message: '推广人不能为空', trigger: 'blur' }]
-})
-
-/** 打开弹窗 */
-const open = async () => {
-  resetForm()
-  dialogVisible.value = true
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-/** 创建分销员 */
-const submitForm = async () => {
-  if (formLoading.value) return
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-
-  // 提交请求
-  formLoading.value = true
-  try {
-    // 发起修改
-    await createBrokerageUser(formData.value as BrokerageUserCreateReqVO)
-    message.success(t('common.createSuccess'))
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formRef.value?.resetFields()
-  formData.value = {
-    userId: undefined,
-    bindUserId: undefined
-  }
-
-  userInfo.bindUser = undefined
-  userInfo.user = undefined
-}
-
-/** 查询推广员和分销员 */
-const userInfo = reactive<{
-  bindUser: BrokerageUserRespVO | undefined
-  user: MemberUserRespVO | undefined
-}>({
-  bindUser: undefined,
-  user: undefined
-})
-const handleGetUser = async (id: any, userType: string) => {
-  if (!id) {
-    message.warning(`请先输入${userType}编号后重试！！！`)
-    return
-  }
-  if (userType === '推广员' && formData.value.bindUserId == formData.value.userId) {
-    message.error('不能绑定自己为推广人')
-    return
-  }
-  const user = userType === '推广员' ? await getBrokerageUser(id) : await getUser(id)
-  if (userType === '推广员') {
-    userInfo.bindUser = user as BrokerageUserRespVO
-  } else {
-    userInfo.user = user as MemberUserRespVO
-  }
-  if (!user) {
-    message.warning(`${userType}不存在`)
-  }
-}
-</script>

@@ -1,23 +1,17 @@
 <!-- 图片选择 -->
-<template>
-  <div>
-    <img :src="Picture" class="w-35px h-35px" @click="selectAndUpload" />
-  </div>
-</template>
-
 <script lang="ts" setup>
-import Picture from '@/views/mall/promotion/kefu/modules/asserts/picture.svg'
 import * as FileApi from '@/api/infra/file'
+import Picture from '@/views/mall/promotion/kefu/modules/asserts/picture.svg'
 
 defineOptions({ name: 'PictureSelectUpload' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
-/** 选择并上传文件 */
 const emits = defineEmits<{
   (e: 'send-picture', v: string): void
 }>()
-const selectAndUpload = async () => {
+/** 选择并上传文件 */
+async function selectAndUpload() {
   const files: any = await getFiles()
   message.success('图片发送中请稍等。。。')
   const res = await FileApi.updateFile({ file: files[0].file })
@@ -89,5 +83,11 @@ async function getFiles(options = {}) {
   }
 }
 </script>
+
+<template>
+  <div>
+    <img :src="Picture" class="w-35px h-35px" @click="selectAndUpload" />
+  </div>
+</template>
 
 <style lang="scss" scoped></style>

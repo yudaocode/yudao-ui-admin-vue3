@@ -1,8 +1,67 @@
+<!-- 分销佣金记录列表页 -->
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
+import type {
+  BrokerageRecordPageReqVO,
+  BrokerageRecordRespVO
+} from '@/api/mall/trade/brokerage/record'
+
+import { getBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { fenToYuanFormat } from '@/utils/formatter'
+import { dateFormatter } from '@/utils/formatTime'
+
+defineOptions({ name: 'TradeBrokerageRecord' })
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BrokerageRecordRespVO[]>([])
+const queryParams = reactive<BrokerageRecordPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined,
+  bizType: undefined,
+  status: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getBrokerageRecordPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value!.resetFields()
+  handleQuery()
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="【交易】分销返佣" url="https://doc.iocoder.cn/mall/trade-brokerage/" />
+  <DocAlert title="【交易】分销返佣" url="https://doc.iocoder.cn/mall/trade-brokerage/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -57,7 +116,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -75,7 +134,7 @@
       <el-table-column label="昵称" align="center" prop="userNickname" min-width="80px" />
       <el-table-column label="业务类型" align="center" prop="bizType" min-width="85">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.BROKERAGE_RECORD_BIZ_TYPE" :value="scope.row.bizType" />
+          <DictTag :type="DICT_TYPE.BROKERAGE_RECORD_BIZ_TYPE" :value="scope.row.bizType" />
         </template>
       </el-table-column>
       <el-table-column label="业务编号" align="center" prop="bizId" min-width="80" />
@@ -90,7 +149,7 @@
       <el-table-column label="说明" align="center" prop="description" min-width="120" />
       <el-table-column label="状态" align="center" prop="status" min-width="85">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.BROKERAGE_RECORD_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.BROKERAGE_RECORD_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -113,62 +172,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type {
-  BrokerageRecordPageReqVO,
-  BrokerageRecordRespVO
-} from '@/api/mall/trade/brokerage/record'
-import { getBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
-import { fenToYuanFormat } from '@/utils/formatter'
-
-defineOptions({ name: 'TradeBrokerageRecord' })
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<BrokerageRecordRespVO[]>([]) // 列表的数据
-const queryParams = reactive<BrokerageRecordPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  userId: undefined,
-  bizType: undefined,
-  status: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getBrokerageRecordPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

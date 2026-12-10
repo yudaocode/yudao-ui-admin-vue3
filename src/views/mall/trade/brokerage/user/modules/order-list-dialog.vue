@@ -1,7 +1,77 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type {
+  BrokerageRecordPageReqVO,
+  BrokerageRecordRespVO
+} from '@/api/mall/trade/brokerage/record'
+
+import { getBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
+import { BrokerageRecordBizTypeEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { fenToYuanFormat } from '@/utils/formatter'
+import { dateFormatter } from '@/utils/formatTime'
+
+/** 推广订单列表 */
+defineOptions({ name: 'BrokerageOrderListDialog' })
+
+const dialogVisible = ref(false)
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BrokerageRecordRespVO[]>([])
+const queryParams = reactive<BrokerageRecordPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined,
+  bizType: BrokerageRecordBizTypeEnum.ORDER.type,
+  sourceUserLevel: 0,
+  createTime: [],
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 打开弹窗 */
+async function open(userId: any) {
+  dialogVisible.value = true
+  queryParams.userId = userId
+  handleReset()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    // 处理全部的情况
+    const data = await getBrokerageRecordPage({
+      ...queryParams,
+      sourceUserLevel: queryParams.sourceUserLevel === 0 ? undefined : queryParams.sourceUserLevel
+    })
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="推广订单列表" width="75%">
     <ContentWrap>
-      <!-- 搜索工作栏 -->
+      <!-- 搜索 -->
       <el-form
         ref="queryFormRef"
         :inline="true"
@@ -47,7 +117,7 @@
             <Icon class="mr-5px" icon="ep:search" />
             搜索
           </el-button>
-          <el-button @click="resetQuery">
+          <el-button @click="handleReset">
             <Icon class="mr-5px" icon="ep:refresh" />
             重置
           </el-button>
@@ -75,7 +145,7 @@
         />
         <el-table-column align="center" label="状态" min-width="85" prop="status">
           <template #default="scope">
-            <dict-tag :type="DICT_TYPE.BROKERAGE_RECORD_STATUS" :value="scope.row.status" />
+            <DictTag :type="DICT_TYPE.BROKERAGE_RECORD_STATUS" :value="scope.row.status" />
           </template>
         </el-table-column>
         <el-table-column
@@ -91,74 +161,8 @@
         v-model:limit="queryParams.pageSize"
         v-model:page="queryParams.pageNo"
         :total="total"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import type {
-  BrokerageRecordPageReqVO,
-  BrokerageRecordRespVO
-} from '@/api/mall/trade/brokerage/record'
-import { getBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
-import { BrokerageRecordBizTypeEnum } from '@/utils/constants'
-import { fenToYuanFormat } from '@/utils/formatter'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-
-/** 推广订单列表 */
-defineOptions({ name: 'BrokerageOrderListDialog' })
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<BrokerageRecordRespVO[]>([]) // 列表的数据
-const queryParams = reactive<BrokerageRecordPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  userId: undefined,
-  bizType: BrokerageRecordBizTypeEnum.ORDER.type,
-  sourceUserLevel: 0,
-  createTime: [],
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 打开弹窗 */
-const dialogVisible = ref(false) // 弹窗的是否展示
-const open = async (userId: any) => {
-  dialogVisible.value = true
-  queryParams.userId = userId
-  resetQuery()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    // 处理全部的情况
-    const data = await getBrokerageRecordPage({
-      ...queryParams,
-      sourceUserLevel: queryParams.sourceUserLevel === 0 ? undefined : queryParams.sourceUserLevel
-    })
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-</script>

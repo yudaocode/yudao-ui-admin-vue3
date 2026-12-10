@@ -1,4 +1,4 @@
-import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/couponTemplate'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 import { CouponTemplateValidityTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'
 import { floatToFixed2 } from '@/utils'
 import { formatDate } from '@/utils/formatTime'

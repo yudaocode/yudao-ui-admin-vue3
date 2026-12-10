@@ -79,8 +79,8 @@
 <script setup lang="ts">
 import { CouponCardProperty } from './config'
 import { useVModel } from '@vueuse/core'
-import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/couponTemplate'
-import { getCouponTemplateList } from '@/api/mall/promotion/coupon/couponTemplate'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
+import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
 import { floatToFixed2 } from '@/utils'
 import { CouponTemplateTakeTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'
 import { CouponSelect } from '@/views/mall/promotion/coupon/components'

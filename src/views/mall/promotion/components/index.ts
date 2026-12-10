@@ -1,5 +1,5 @@
-import SpuSelect from './SpuSelect.vue'
-import SpuAndSkuList from './SpuAndSkuList.vue'
+import SpuSelect from './spu-select.vue'
+import SpuAndSkuList from './spu-and-sku-list.vue'
 import type { PropertyAndValues } from '@/views/mall/product/spu/components'
 
 type SpuProperty<T> = {

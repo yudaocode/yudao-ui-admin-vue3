@@ -56,14 +56,14 @@ export interface TradeOrderTrendRespVO {
   orderPayPrice: number // 订单支付金额
 }
 
-/** 获得交易统计 */
+/** 查询交易统计 */
 export const getTradeSummaryComparison = async () => {
   return await request.get<DataComparisonRespVO<TradeSummaryRespVO>>({
     url: '/statistics/trade/summary'
   })
 }
 
-/** 获得交易状况统计 */
+/** 查询交易状况统计 */
 export const getTradeStatisticsAnalyse = (params: TradeTrendReqVO) => {
   return request.get<DataComparisonRespVO<TradeTrendSummaryRespVO>>({
     url: '/statistics/trade/analyse',
@@ -71,7 +71,7 @@ export const getTradeStatisticsAnalyse = (params: TradeTrendReqVO) => {
   })
 }
 
-/** 获得交易状况明细 */
+/** 查询交易状况明细 */
 export const getTradeStatisticsList = (params: TradeTrendReqVO) => {
   return request.get<TradeTrendSummaryRespVO[]>({
     url: '/statistics/trade/list',
@@ -79,27 +79,27 @@ export const getTradeStatisticsList = (params: TradeTrendReqVO) => {
   })
 }
 
-/** 导出获得交易状况明细 Excel */
-export const exportTradeStatisticsExcel = (params: TradeTrendReqVO) => {
+/** 导出交易状况明细 Excel */
+export const exportTradeStatistics = (params: TradeTrendReqVO) => {
   return request.download({
     url: '/statistics/trade/export-excel',
     params: formatDateParam(params)
   })
 }
 
-/** 获得交易订单数量 */
+/** 查询交易订单数量 */
 export const getOrderCount = async () => {
   return await request.get<TradeOrderCountRespVO>({ url: '/statistics/trade/order-count' })
 }
 
-/** 获得交易订单数量 */
+/** 查询交易订单支付对照 */
 export const getOrderComparison = async () => {
   return await request.get<DataComparisonRespVO<TradeOrderSummaryRespVO>>({
     url: '/statistics/trade/order-comparison'
   })
 }
 
-/** 获得订单量趋势统计 */
+/** 查询订单量趋势统计 */
 export const getOrderCountTrendComparison = (
   type: number,
   beginTime: dayjs.ConfigType,

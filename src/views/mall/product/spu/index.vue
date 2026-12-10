@@ -1,8 +1,230 @@
-<!-- 商品中心 - 商品列表  -->
-<template>
-  <doc-alert title="【商品】商品 SPU 与 SKU" url="https://doc.iocoder.cn/mall/product-spu-sku/" />
+<!-- 商品列表页 -->
+<script lang="ts" setup>
+import type { TabsPaneContext } from 'element-plus'
 
-  <!-- 搜索工作栏 -->
+import type { ProductSpuRespVO } from '@/api/mall/product/spu'
+
+import { getCategoryList } from '@/api/mall/product/category'
+import {
+  deleteSpu,
+  exportSpu,
+  getSpuCount,
+  getSpuPage,
+  updateSpuStatus
+} from '@/api/mall/product/spu'
+import { createImageViewer } from '@/components/ImageViewer'
+import { fenToYuan } from '@/utils'
+import { ProductSpuStatusEnum } from '@/utils/constants'
+import download from '@/utils/download'
+import { dateFormatter } from '@/utils/formatTime'
+import { parseId } from '@/utils/id'
+import { defaultProps, handleTree, treeToString } from '@/utils/tree'
+
+defineOptions({ name: 'ProductSpu' })
+
+const message = useMessage()
+const route = useRoute()
+const { t } = useI18n()
+const { push } = useRouter()
+
+const loading = ref(false)
+const exportLoading = ref(false)
+const total = ref(0)
+const list = ref<ProductSpuRespVO[]>([])
+const tabsData = ref([
+  {
+    name: '出售中',
+    type: 0,
+    count: 0
+  },
+  {
+    name: '仓库中',
+    type: 1,
+    count: 0
+  },
+  {
+    name: '已售罄',
+    type: 2,
+    count: 0
+  },
+  {
+    name: '警戒库存',
+    type: 3,
+    count: 0
+  },
+  {
+    name: '回收站',
+    type: 4,
+    count: 0
+  }
+]) // 商品状态页签
+const queryParams = ref({
+  pageNo: 1,
+  pageSize: 10,
+  tabType: 0,
+  name: '',
+  categoryId: undefined as number | undefined,
+  createTime: undefined
+})
+const queryFormRef = ref()
+const categoryList = ref() // 商品分类树
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSpuPage(queryParams.value)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 切换页签 */
+function handleTabClick(tab: TabsPaneContext) {
+  queryParams.value.tabType = tab.paneName as number
+  handleRefresh()
+}
+
+/** 查询各页签的商品数量 */
+async function getTabsCount() {
+  const res = await getSpuCount(queryParams.value)
+  for (let objName in res) {
+    tabsData.value[Number(objName)].count = res[objName]
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleRefresh()
+  getTabsCount() // 搜索后同步刷新 tab 数量（跟随筛选）
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑商品 */
+function handleForm(id?: number) {
+  // 修改
+  if (id != null) {
+    push({ name: 'ProductSpuEdit', params: { id } })
+    return
+  }
+  // 新增
+  push({ name: 'ProductSpuAdd' })
+}
+
+/** 查看商品详情 */
+function handleDetail(id: number) {
+  push({ name: 'ProductSpuDetail', params: { id } })
+}
+
+/** 删除商品 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteSpu(id)
+    message.success(t('common.delSuccess'))
+    // 刷新tabs数据
+    await getTabsCount()
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出商品 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportSpu(queryParams.value)
+    download.excel(data, '商品列表.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 添加到仓库 / 回收站的状态 */
+async function handleStatus02Change(row: any, newStatus: number) {
+  try {
+    // 二次确认
+    const text = newStatus === ProductSpuStatusEnum.RECYCLE.status ? '加入到回收站' : '恢复到仓库'
+    await message.confirm(`确认要"${row.name}"${text}吗？`)
+    // 发起修改
+    await updateSpuStatus({ id: row.id, status: newStatus })
+    message.success(text + '成功')
+    // 刷新 tabs 数据
+    await getTabsCount()
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 更新上架/下架状态 */
+async function handleStatusChange(row: any) {
+  try {
+    // 二次确认
+    const text = row.status ? '上架' : '下架'
+    await message.confirm(`确认要${text}"${row.name}"吗？`)
+    // 发起修改
+    await updateSpuStatus({ id: row.id, status: row.status })
+    message.success(text + '成功')
+    // 刷新 tabs 数据
+    await getTabsCount()
+    // 刷新列表
+    await handleRefresh()
+  } catch {
+    // 异常时，需要重置回之前的值
+    row.status =
+      row.status === ProductSpuStatusEnum.DISABLE.status
+        ? ProductSpuStatusEnum.ENABLE.status
+        : ProductSpuStatusEnum.DISABLE.status
+  }
+}
+
+/** 商品图预览 */
+function imagePreview(imgUrl: string) {
+  createImageViewer({
+    urlList: [imgUrl]
+  })
+}
+
+/** 获取分类的节点的完整结构 */
+function formatCategoryName(categoryId: number) {
+  return treeToString(categoryList.value, categoryId)
+}
+
+/** 激活时 */
+onActivated(() => {
+  handleRefresh()
+})
+
+/** 初始化 */
+onMounted(async () => {
+  // 解析路由的 categoryId
+  if (route.query.categoryId) {
+    queryParams.value.categoryId = parseId(route.query.categoryId)
+  }
+  // 加载各页签的商品数量
+  await getTabsCount()
+  await handleRefresh()
+  // 加载商品分类树
+  const data = await getCategoryList({})
+  categoryList.value = handleTree(data, 'id', 'parentId')
+})
+</script>
+
+<template>
+  <DocAlert title="【商品】商品 SPU 与 SKU" url="https://doc.iocoder.cn/mall/product-spu-sku/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       ref="queryFormRef"
@@ -47,16 +269,11 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button
-          v-hasPermi="['product:spu:create']"
-          plain
-          type="primary"
-          @click="openForm(undefined)"
-        >
+        <el-button v-hasPermi="['product:spu:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -181,12 +398,12 @@
       />
       <el-table-column align="center" fixed="right" label="操作" min-width="200">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)"> 详情 </el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)"> 详情 </el-button>
           <el-button
             v-hasPermi="['product:spu:update']"
             link
             type="primary"
-            @click="openForm(row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -226,234 +443,11 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
 
-import { TabsPaneContext } from 'element-plus'
-import { createImageViewer } from '@/components/ImageViewer'
-import { dateFormatter } from '@/utils/formatTime'
-import { defaultProps, handleTree, treeToString } from '@/utils/tree'
-import { ProductSpuStatusEnum } from '@/utils/constants'
-import { fenToYuan } from '@/utils'
-import download from '@/utils/download'
-import type { ProductSpuRespVO } from '@/api/mall/product/spu'
-import {
-  deleteSpu,
-  exportSpuList,
-  getSpuCount,
-  getSpuPage,
-  updateStatus
-} from '@/api/mall/product/spu'
-import { getCategoryList } from '@/api/mall/product/category'
-
-defineOptions({ name: 'ProductSpu' })
-
-const message = useMessage() // 消息弹窗
-const route = useRoute() // 路由
-const { t } = useI18n() // 国际化
-const { push } = useRouter() // 路由跳转
-
-const loading = ref(false) // 列表的加载中
-const exportLoading = ref(false) // 导出的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ProductSpuRespVO[]>([]) // 列表的数据
-// tabs 数据
-const tabsData = ref([
-  {
-    name: '出售中',
-    type: 0,
-    count: 0
-  },
-  {
-    name: '仓库中',
-    type: 1,
-    count: 0
-  },
-  {
-    name: '已售罄',
-    type: 2,
-    count: 0
-  },
-  {
-    name: '警戒库存',
-    type: 3,
-    count: 0
-  },
-  {
-    name: '回收站',
-    type: 4,
-    count: 0
-  }
-])
-
-const queryParams = ref({
-  pageNo: 1,
-  pageSize: 10,
-  tabType: 0,
-  name: '',
-  categoryId: undefined as number | undefined,
-  createTime: undefined
-}) // 查询参数
-const queryFormRef = ref() // 搜索的表单Ref
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getSpuPage(queryParams.value)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 切换 Tab */
-const handleTabClick = (tab: TabsPaneContext) => {
-  queryParams.value.tabType = tab.paneName as number
-  getList()
-}
-
-/** 获得每个 Tab 的数量 */
-const getTabsCount = async () => {
-  const res = await getSpuCount(queryParams.value)
-  for (let objName in res) {
-    tabsData.value[Number(objName)].count = res[objName]
-  }
-}
-
-/** 添加到仓库 / 回收站的状态 */
-const handleStatus02Change = async (row: any, newStatus: number) => {
-  try {
-    // 二次确认
-    const text = newStatus === ProductSpuStatusEnum.RECYCLE.status ? '加入到回收站' : '恢复到仓库'
-    await message.confirm(`确认要"${row.name}"${text}吗？`)
-    // 发起修改
-    await updateStatus({ id: row.id, status: newStatus })
-    message.success(text + '成功')
-    // 刷新 tabs 数据
-    await getTabsCount()
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 更新上架/下架状态 */
-const handleStatusChange = async (row: any) => {
-  try {
-    // 二次确认
-    const text = row.status ? '上架' : '下架'
-    await message.confirm(`确认要${text}"${row.name}"吗？`)
-    // 发起修改
-    await updateStatus({ id: row.id, status: row.status })
-    message.success(text + '成功')
-    // 刷新 tabs 数据
-    await getTabsCount()
-    // 刷新列表
-    await getList()
-  } catch {
-    // 异常时，需要重置回之前的值
-    row.status =
-      row.status === ProductSpuStatusEnum.DISABLE.status
-        ? ProductSpuStatusEnum.ENABLE.status
-        : ProductSpuStatusEnum.DISABLE.status
-  }
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteSpu(id)
-    message.success(t('common.delSuccess'))
-    // 刷新tabs数据
-    await getTabsCount()
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 商品图预览 */
-const imagePreview = (imgUrl: string) => {
-  createImageViewer({
-    urlList: [imgUrl]
-  })
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  getList()
-  getTabsCount() // 搜索后同步刷新 tab 数量（跟随筛选）
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 新增或修改 */
-const openForm = (id?: number) => {
-  // 修改
-  if (id != null) {
-    push({ name: 'ProductSpuEdit', params: { id } })
-    return
-  }
-  // 新增
-  push({ name: 'ProductSpuAdd' })
-}
-
-/** 查看商品详情 */
-const openDetail = (id: number) => {
-  push({ name: 'ProductSpuDetail', params: { id } })
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await exportSpuList(queryParams.value)
-    download.excel(data, '商品列表.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 获取分类的节点的完整结构 */
-const categoryList = ref() // 分类树
-const formatCategoryName = (categoryId: number) => {
-  return treeToString(categoryList.value, categoryId)
-}
-
-/** 激活时 */
-onActivated(() => {
-  getList()
-})
-
-/** 初始化 **/
-onMounted(async () => {
-  // 解析路由的 categoryId
-  if (route.query.categoryId) {
-    queryParams.value.categoryId = parseId(route.query.categoryId)
-  }
-  // 获得商品信息
-  await getTabsCount()
-  await getList()
-  // 获得分类树
-  const data = await getCategoryList({})
-  categoryList.value = handleTree(data, 'id', 'parentId')
-})
-</script>
 <style lang="scss" scoped>
 .spu-table-expand {
   padding-left: 42px;

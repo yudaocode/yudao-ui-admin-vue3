@@ -31,7 +31,7 @@ export interface BrokerageRecordRespVO {
   sourceUserNickname?: string // 来源用户昵称
 }
 
-/** 获得佣金记录分页 */
+/** 查询佣金记录分页 */
 export const getBrokerageRecordPage = async (params: BrokerageRecordPageReqVO) => {
   return await request.get<PageResult<BrokerageRecordRespVO[]>>({
     url: '/trade/brokerage-record/page',
@@ -39,7 +39,7 @@ export const getBrokerageRecordPage = async (params: BrokerageRecordPageReqVO) =
   })
 }
 
-/** 获得佣金记录 */
+/** 查询佣金记录 */
 export const getBrokerageRecord = async (id: number) => {
   return await request.get<BrokerageRecordRespVO>({ url: '/trade/brokerage-record/get?id=' + id })
 }

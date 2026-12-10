@@ -46,7 +46,7 @@ export interface ProductPropertyValueSaveReqVO {
   remark?: string // 备注
 }
 
-/** 创建属性项 */
+/** 新增属性项 */
 export const createProperty = async (data: ProductPropertySaveReqVO) => {
   return await request.post<number>({ url: '/product/property/create', data })
 }
@@ -61,12 +61,12 @@ export const deleteProperty = async (id: number) => {
   return await request.delete<boolean>({ url: '/product/property/delete?id=' + id })
 }
 
-/** 获得属性项 */
+/** 查询属性项 */
 export const getProperty = async (id: number) => {
   return await request.get<ProductPropertyRespVO>({ url: '/product/property/get?id=' + id })
 }
 
-/** 获得属性项分页 */
+/** 查询属性项分页 */
 export const getPropertyPage = async (params: ProductPropertyPageReqVO) => {
   return await request.get<PageResult<ProductPropertyRespVO[]>>({
     url: '/product/property/page',
@@ -74,12 +74,12 @@ export const getPropertyPage = async (params: ProductPropertyPageReqVO) => {
   })
 }
 
-/** 获得属性项精简列表 */
-export const getPropertySimpleList = async () => {
+/** 查询属性项精简列表 */
+export const getSimplePropertyList = async () => {
   return await request.get<ProductPropertyRespVO[]>({ url: '/product/property/simple-list' })
 }
 
-/** 获得属性值分页 */
+/** 查询属性值分页 */
 export const getPropertyValuePage = async (params: ProductPropertyValuePageReqVO) => {
   return await request.get<PageResult<ProductPropertyValueRespVO[]>>({
     url: '/product/property/value/page',
@@ -87,14 +87,14 @@ export const getPropertyValuePage = async (params: ProductPropertyValuePageReqVO
   })
 }
 
-/** 获得属性值 */
+/** 查询属性值 */
 export const getPropertyValue = async (id: number) => {
   return await request.get<ProductPropertyValueRespVO>({
     url: '/product/property/value/get?id=' + id
   })
 }
 
-/** 创建属性值 */
+/** 新增属性值 */
 export const createPropertyValue = async (data: ProductPropertyValueSaveReqVO) => {
   return await request.post<number>({ url: '/product/property/value/create', data })
 }
@@ -109,8 +109,8 @@ export const deletePropertyValue = async (id: number) => {
   return await request.delete<boolean>({ url: '/product/property/value/delete?id=' + id })
 }
 
-/** 获得属性值精简列表 */
-export const getPropertyValueSimpleList = (
+/** 查询属性值精简列表 */
+export const getSimplePropertyValueList = (
   propertyId: number
 ): Promise<ProductPropertyValueRespVO[]> => {
   return request.get<ProductPropertyValueRespVO[]>({

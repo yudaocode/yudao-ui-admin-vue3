@@ -43,7 +43,7 @@ export interface ProductBrandSimpleRespVO {
   name: string // 品牌名称
 }
 
-/** 创建品牌 */
+/** 新增品牌 */
 export const createBrand = async (data: ProductBrandCreateReqVO) => {
   return await request.post<number>({ url: '/product/brand/create', data })
 }
@@ -58,17 +58,17 @@ export const deleteBrand = async (id: number) => {
   return await request.delete<boolean>({ url: '/product/brand/delete?id=' + id })
 }
 
-/** 获得品牌 */
+/** 查询品牌 */
 export const getBrand = async (id: number) => {
   return await request.get<ProductBrandRespVO>({ url: '/product/brand/get?id=' + id })
 }
 
-/** 获得品牌分页 */
+/** 查询品牌分页 */
 export const getBrandPage = async (params: ProductBrandPageReqVO) => {
   return await request.get<PageResult<ProductBrandRespVO[]>>({ url: '/product/brand/page', params })
 }
 
-/** 获取品牌精简信息列表 */
+/** 查询品牌精简列表 */
 export const getSimpleBrandList = async () => {
   return await request.get<ProductBrandSimpleRespVO[]>({ url: '/product/brand/list-all-simple' })
 }

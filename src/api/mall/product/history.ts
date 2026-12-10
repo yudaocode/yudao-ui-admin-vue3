@@ -20,7 +20,7 @@ export interface ProductBrowseHistoryRespVO {
   stock?: number // 库存
 }
 
-/** 获得商品浏览记录分页 */
+/** 查询商品浏览记录分页 */
 export const getBrowseHistoryPage = async (params: ProductBrowseHistoryPageReqVO) => {
   return await request.get<PageResult<ProductBrowseHistoryRespVO[]>>({
     url: '/product/browse-history/page',

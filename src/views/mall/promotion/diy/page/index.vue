@@ -1,8 +1,89 @@
+<!-- 装修页面列表页 -->
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
+import type { DiyPagePageReqVO, DiyPageRespVO } from '@/api/mall/promotion/diy/page'
+
+import { deleteDiyPage, getDiyPagePage } from '@/api/mall/promotion/diy/page'
+import { dateFormatter } from '@/utils/formatTime'
+
+import DiyPageForm from './modules/form.vue'
+
+defineOptions({ name: 'DiyPage' })
+
+const message = useMessage()
+const { t } = useI18n()
+const { push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<DiyPageRespVO[]>([])
+const queryParams = reactive<DiyPagePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  createTime: [] as string[]
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof DiyPageForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getDiyPagePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑装修页面 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除装修页面 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteDiyPage(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 打开装修页面 */
+function handleDecorate(id: number) {
+  push({ name: 'DiyPageDecorate', params: { id } })
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="【营销】商城装修" url="https://doc.iocoder.cn/mall/diy/" />
+  <DocAlert title="【营销】商城装修" url="https://doc.iocoder.cn/mall/diy/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -32,11 +113,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['promotion:diy-page:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -84,7 +165,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['promotion:diy-page:update']"
           >
             编辑
@@ -105,88 +186,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <DiyPageForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <DiyPageForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import type { DiyPagePageReqVO, DiyPageRespVO } from '@/api/mall/promotion/diy/page'
-import { deleteDiyPage, getDiyPagePage } from '@/api/mall/promotion/diy/page'
-import DiyPageForm from './modules/form.vue'
-
-/** 装修页面 */
-defineOptions({ name: 'DiyPage' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<DiyPageRespVO[]>([]) // 列表的数据
-const queryParams = reactive<DiyPagePageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  createTime: [] as string[]
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getDiyPagePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteDiyPage(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 打开装修页面 */
-const { push } = useRouter()
-const handleDecorate = (id: number) => {
-  push({ name: 'DiyPageDecorate', params: { id } })
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

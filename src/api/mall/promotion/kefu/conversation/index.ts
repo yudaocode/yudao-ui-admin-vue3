@@ -22,12 +22,12 @@ export interface KeFuConversationUpdatePinnedReqVO {
   adminPinned: boolean // 管理端置顶
 }
 
-/** 获得客服会话列表 */
+/** 查询客服会话列表 */
 export const getConversationList = async () => {
   return await request.get<KeFuConversationRespVO[]>({ url: '/promotion/kefu-conversation/list' })
 }
 
-/** 获得客服会话 */
+/** 查询客服会话 */
 export const getConversation = async (id: number) => {
   return await request.get<KeFuConversationRespVO>({
     url: '/promotion/kefu-conversation/get?id=' + id

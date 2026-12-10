@@ -1,3 +1,112 @@
+<!-- 商品虚拟评论新增表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { ProductSkuRespVO } from '@/api/mall/product/spu'
+
+import { createComment, getComment } from '@/api/mall/product/comment'
+import { SkuTableSelect, SpuShowcase } from '@/views/mall/product/spu/components'
+
+defineOptions({ name: 'ProductCommentForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref({
+  id: undefined as number | undefined,
+  userId: undefined as number | undefined,
+  userNickname: undefined as string | undefined,
+  userAvatar: undefined as string | undefined,
+  spuId: 0,
+  skuId: undefined as number | undefined,
+  descriptionScores: 5,
+  benefitScores: 5,
+  content: undefined as string | undefined,
+  picUrls: [] as string[]
+})
+const formRules = reactive({
+  spuId: [{ required: true, message: '商品不能为空', trigger: 'blur' }],
+  skuId: [{ required: true, message: '规格不能为空', trigger: 'blur' }],
+  userAvatar: [{ required: true, message: '用户头像不能为空', trigger: 'blur' }],
+  userNickname: [{ required: true, message: '用户名称不能为空', trigger: 'blur' }],
+  content: [{ required: true, message: '评论内容不能为空', trigger: 'blur' }],
+  descriptionScores: [{ required: true, message: '描述星级不能为空', trigger: 'blur' }],
+  benefitScores: [{ required: true, message: '服务星级不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const skuData = ref<ProductSkuRespVO>()
+const skuTableSelectRef = ref<InstanceType<typeof SkuTableSelect>>()
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  resetForm()
+  if (id) {
+    formData.value.id = id
+    formLoading.value = true
+    try {
+      formData.value = await getComment(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (!formData.value.id) {
+      await createComment(unref(formData.value) as any)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    userId: undefined,
+    userNickname: undefined,
+    userAvatar: undefined,
+    spuId: 0,
+    skuId: undefined,
+    descriptionScores: 5,
+    benefitScores: 5,
+    content: undefined,
+    picUrls: []
+  }
+  formRef.value?.resetFields()
+}
+
+/** 打开商品规格选择 */
+function handleSelectSku() {
+  skuTableSelectRef.value!.open()
+}
+
+/** 选中商品规格 */
+function handleSkuChange(sku: ProductSkuRespVO) {
+  skuData.value = sku
+  formData.value.skuId = sku.id
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="添加虚拟评论">
     <el-form
@@ -46,109 +155,7 @@
   </Dialog>
   <SkuTableSelect ref="skuTableSelectRef" :spu-id="formData.spuId" @change="handleSkuChange" />
 </template>
-<script lang="ts" setup>
-import { createComment, getComment } from '@/api/mall/product/comment'
-import { SpuShowcase, SkuTableSelect } from '@/views/mall/product/spu/components'
-import type { ProductSkuRespVO } from '@/api/mall/product/spu'
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
-  id: undefined as number | undefined,
-  userId: undefined as number | undefined,
-  userNickname: undefined as string | undefined,
-  userAvatar: undefined as string | undefined,
-  spuId: 0,
-  skuId: undefined as number | undefined,
-  descriptionScores: 5,
-  benefitScores: 5,
-  content: undefined as string | undefined,
-  picUrls: [] as string[]
-})
-const formRules = reactive({
-  spuId: [{ required: true, message: '商品不能为空', trigger: 'blur' }],
-  skuId: [{ required: true, message: '规格不能为空', trigger: 'blur' }],
-  userAvatar: [{ required: true, message: '用户头像不能为空', trigger: 'blur' }],
-  userNickname: [{ required: true, message: '用户名称不能为空', trigger: 'blur' }],
-  content: [{ required: true, message: '评论内容不能为空', trigger: 'blur' }],
-  descriptionScores: [{ required: true, message: '描述星级不能为空', trigger: 'blur' }],
-  benefitScores: [{ required: true, message: '服务星级不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const skuData = ref<ProductSkuRespVO>()
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getComment(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await createComment(unref(formData.value) as any)
-      message.success(t('common.createSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    userId: undefined,
-    userNickname: undefined,
-    userAvatar: undefined,
-    spuId: 0,
-    skuId: undefined,
-    descriptionScores: 5,
-    benefitScores: 5,
-    content: undefined,
-    picUrls: []
-  }
-  formRef.value?.resetFields()
-}
-
-/** SKU 表格选择 */
-const skuTableSelectRef = ref()
-const handleSelectSku = () => {
-  skuTableSelectRef.value.open()
-}
-const handleSkuChange = (sku: ProductSkuRespVO) => {
-  skuData.value = sku
-  formData.value.skuId = sku.id
-}
-</script>
 <style>
 .select-box {
   display: flex;

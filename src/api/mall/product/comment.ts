@@ -62,7 +62,7 @@ export interface ProductCommentReplyReqVO {
   replyContent: string // 商家回复内容
 }
 
-/** 获得商品评价分页 */
+/** 查询商品评价分页 */
 export const getCommentPage = async (params: ProductCommentPageReqVO) => {
   return await request.get<PageResult<ProductCommentRespVO[]>>({
     url: '/product/comment/page',
@@ -70,22 +70,22 @@ export const getCommentPage = async (params: ProductCommentPageReqVO) => {
   })
 }
 
-/** 获得商品评价 */
+/** 查询商品评价 */
 export const getComment = async (id: number) => {
   return await request.get<ProductCommentRespVO>({ url: '/product/comment/get?id=' + id })
 }
 
-/** 添加自评 */
+/** 新增虚拟评价 */
 export const createComment = async (data: ProductCommentCreateReqVO) => {
   return await request.post<boolean>({ url: '/product/comment/create', data })
 }
 
-/** 显示 / 隐藏评论 */
+/** 更新商品评价可见性 */
 export const updateCommentVisible = async (data: ProductCommentUpdateVisibleReqVO) => {
   return await request.put<boolean>({ url: '/product/comment/update-visible', data })
 }
 
-/** 商家回复 */
-export const commentReply = async (data: ProductCommentReplyReqVO) => {
+/** 回复商品评价 */
+export const replyComment = async (data: ProductCommentReplyReqVO) => {
   return await request.put<boolean>({ url: '/product/comment/reply', data })
 }

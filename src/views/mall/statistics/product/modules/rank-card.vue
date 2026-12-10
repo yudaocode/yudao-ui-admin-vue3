@@ -1,3 +1,59 @@
+<script lang="ts" setup>
+import type { ProductStatisticsRespVO } from '@/api/mall/statistics/product'
+
+import { getProductStatisticsRankPage } from '@/api/mall/statistics/product'
+import { CardTitle } from '@/components/Card'
+import { buildSortingField } from '@/utils'
+import { fenToYuanFormat } from '@/utils/formatter'
+
+/** 商品排行 */
+defineOptions({ name: 'ProductRank' })
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<ProductStatisticsRespVO[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  times: [],
+  sortingFields: {}
+})
+
+/** 查询商品排行列表 */
+async function getSpuList() {
+  loading.value = true
+  try {
+    const data = await getProductStatisticsRankPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 排序变化时，重新查询 */
+function handleSortChange(params: any) {
+  queryParams.sortingFields = [buildSortingField(params)]
+  getSpuList()
+}
+
+/** 时间范围变化时，重新查询 */
+function handleDateRangeChange(times: any[]) {
+  queryParams.times = times as []
+  getSpuList()
+}
+
+/** 格式化访客-支付转化率 */
+function formatConvertRate(row: ProductStatisticsRespVO) {
+  return `${row.browseConvertPercent}%`
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await getSpuList()
+})
+</script>
+
 <template>
   <el-card shadow="never">
     <template #header>
@@ -52,57 +108,5 @@
     />
   </el-card>
 </template>
-<script lang="ts" setup>
-import type { ProductStatisticsRespVO } from '@/api/mall/statistics/product'
-import { getProductStatisticsRankPage } from '@/api/mall/statistics/product'
-import { CardTitle } from '@/components/Card'
-import { buildSortingField } from '@/utils'
-import { fenToYuanFormat } from '@/utils/formatter'
 
-/** 商品排行 */
-defineOptions({ name: 'ProductRank' })
-
-// 格式化：访客-支付转化率
-const formatConvertRate = (row: ProductStatisticsRespVO) => {
-  return `${row.browseConvertPercent}%`
-}
-
-const handleSortChange = (params: any) => {
-  queryParams.sortingFields = [buildSortingField(params)]
-  getSpuList()
-}
-
-const handleDateRangeChange = (times: any[]) => {
-  queryParams.times = times as []
-  getSpuList()
-}
-
-// 查询参数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  times: [],
-  sortingFields: {}
-})
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ProductStatisticsRespVO[]>([]) // 列表的数据
-
-/** 查询商品列表 */
-const getSpuList = async () => {
-  loading.value = true
-  try {
-    const data = await getProductStatisticsRankPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getSpuList()
-})
-</script>
 <style lang="scss" scoped></style>

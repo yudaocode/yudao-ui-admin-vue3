@@ -75,7 +75,7 @@ export type SkuExtension = ProductSkuRespVO & {
   productConfig: Partial<PointProductSaveReqVO>
 }
 
-/** 获得积分商城活动分页 */
+/** 查询积分商城活动分页 */
 export const getPointActivityPage = async (params: PointActivityPageReqVO) => {
   return await request.get<PageResult<PointActivityRespVO[]>>({
     url: '/promotion/point-activity/page',
@@ -83,19 +83,19 @@ export const getPointActivityPage = async (params: PointActivityPageReqVO) => {
   })
 }
 
-/** 获得积分商城活动 */
+/** 查询积分商城活动 */
 export const getPointActivity = async (id: number) => {
   return await request.get<PointActivityRespVO>({ url: '/promotion/point-activity/get?id=' + id })
 }
 
-/** 获得积分商城活动列表，基于活动编号数组 */
+/** 查询指定编号的积分商城活动列表 */
 export const getPointActivityListByIds = async (ids: number[]) => {
   return request.get<PointActivityRespVO[]>({
     url: `/promotion/point-activity/list-by-ids?ids=${ids}`
   })
 }
 
-/** 创建积分商城活动 */
+/** 新增积分商城活动 */
 export const createPointActivity = async (data: PointActivitySaveReqVO) => {
   return await request.post<number>({ url: '/promotion/point-activity/create', data })
 }

@@ -1,5 +1,156 @@
+<!-- 交易统计页 -->
+<script lang="ts" setup>
+import type { EChartsOption } from 'echarts'
+
+import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
+import type { TradeSummaryRespVO, TradeTrendSummaryRespVO } from '@/api/mall/statistics/trade'
+
+import dayjs from 'dayjs'
+
+import {
+  exportTradeStatistics,
+  getTradeStatisticsAnalyse,
+  getTradeStatisticsList,
+  getTradeSummaryComparison
+} from '@/api/mall/statistics/trade'
+import { CardTitle } from '@/components/Card'
+import { SummaryCard } from '@/components/SummaryCard'
+import { calculateRelativeRate, fenToYuanNumber } from '@/utils'
+import download from '@/utils/download'
+import * as DateUtil from '@/utils/formatTime'
+
+import TradeStatisticValue from './modules/trade-statistic-value.vue'
+
+defineOptions({ name: 'TradeStatistics' })
+
+const message = useMessage()
+
+const trendLoading = ref(true)
+const exportLoading = ref(false)
+const summary = ref<DataComparisonRespVO<TradeSummaryRespVO>>() // 交易统计数据
+const trendSummary = ref<DataComparisonRespVO<TradeTrendSummaryRespVO>>() // 交易状况统计数据
+const shortcutDateRangePicker = ref()
+
+const lineChartOptions = reactive<EChartsOption>({
+  dataset: {
+    dimensions: ['date', 'turnoverPrice', 'orderPayPrice', 'rechargePrice', 'expensePrice'],
+    source: []
+  },
+  grid: {
+    left: 20,
+    right: 20,
+    bottom: 20,
+    top: 80,
+    containLabel: true
+  },
+  legend: {
+    top: 50
+  },
+  series: [
+    { name: '营业额', type: 'line', smooth: true },
+    { name: '商品支付金额', type: 'line', smooth: true },
+    { name: '充值金额', type: 'line', smooth: true },
+    { name: '支出金额', type: 'line', smooth: true }
+  ],
+  toolbox: {
+    feature: {
+      // 数据区域缩放
+      dataZoom: {
+        yAxisIndex: false // Y轴不缩放
+      },
+      brush: {
+        type: ['lineX', 'clear'] // 区域缩放按钮、还原按钮
+      },
+      saveAsImage: { show: true, name: '交易状况' } // 保存为图片
+    }
+  },
+  tooltip: {
+    trigger: 'axis',
+    axisPointer: {
+      type: 'cross'
+    },
+    padding: [5, 10]
+  },
+  xAxis: {
+    type: 'category',
+    boundaryGap: false,
+    axisTick: {
+      show: false
+    }
+  },
+  yAxis: {
+    axisTick: {
+      show: false
+    }
+  }
+}) as EChartsOption
+
+/** 查询交易状况 */
+async function getTradeTrendData() {
+  trendLoading.value = true
+  // 1. 处理时间: 开始与截止在同一天的, 折线图出不来, 需要延长一天
+  const times = shortcutDateRangePicker.value.times
+  if (DateUtil.isSameDay(times[0], times[1])) {
+    // 前天
+    times[0] = DateUtil.formatDate(dayjs(times[0]).subtract(1, 'd'))
+  }
+  // 查询数据
+  await Promise.all([loadTradeStatisticsAnalyse(), loadTradeStatisticsList()])
+  trendLoading.value = false
+}
+
+/** 查询交易统计 */
+async function getTradeStatisticsSummary() {
+  summary.value = await getTradeSummaryComparison()
+}
+
+/** 查询交易状况数据统计 */
+async function loadTradeStatisticsAnalyse() {
+  const times = shortcutDateRangePicker.value.times
+  trendSummary.value = await getTradeStatisticsAnalyse({ times })
+}
+
+/** 查询交易状况数据列表 */
+async function loadTradeStatisticsList() {
+  // 查询数据
+  const times = shortcutDateRangePicker.value.times
+  const list = await getTradeStatisticsList({ times })
+  // 处理数据
+  for (let item of list) {
+    item.turnoverPrice = fenToYuanNumber(item.turnoverPrice)
+    item.orderPayPrice = fenToYuanNumber(item.orderPayPrice)
+    item.rechargePrice = fenToYuanNumber(item.rechargePrice)
+    item.expensePrice = fenToYuanNumber(item.expensePrice)
+  }
+  // 更新 Echarts 数据
+  if (lineChartOptions.dataset && lineChartOptions.dataset['source']) {
+    lineChartOptions.dataset['source'] = list
+  }
+}
+
+/** 导出交易状况 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const times = shortcutDateRangePicker.value.times
+    const data = await exportTradeStatistics({ times })
+    download.excel(data, '交易状况.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await getTradeStatisticsSummary()
+})
+</script>
+
 <template>
-  <doc-alert title="【统计】会员、商品、交易统计" url="https://doc.iocoder.cn/mall/statistics/" />
+  <DocAlert title="【统计】会员、商品、交易统计" url="https://doc.iocoder.cn/mall/statistics/" />
 
   <div class="flex flex-col">
     <el-row :gutter="16" class="summary">
@@ -211,154 +362,7 @@
     </el-card>
   </div>
 </template>
-<script lang="ts" setup>
-import type { TradeSummaryRespVO, TradeTrendSummaryRespVO } from '@/api/mall/statistics/trade'
-import TradeStatisticValue from './modules/trade-statistic-value.vue'
-import { SummaryCard } from '@/components/SummaryCard'
-import { EChartsOption } from 'echarts'
-import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
-import {
-  exportTradeStatisticsExcel,
-  getTradeStatisticsAnalyse,
-  getTradeStatisticsList,
-  getTradeSummaryComparison
-} from '@/api/mall/statistics/trade'
-import { calculateRelativeRate, fenToYuanNumber } from '@/utils'
-import download from '@/utils/download'
-import { CardTitle } from '@/components/Card'
-import * as DateUtil from '@/utils/formatTime'
-import dayjs from 'dayjs'
 
-/** 交易统计 */
-defineOptions({ name: 'TradeStatistics' })
-
-const message = useMessage() // 消息弹窗
-
-const trendLoading = ref(true) // 交易状态加载中
-const exportLoading = ref(false) // 导出的加载中
-const summary = ref<DataComparisonRespVO<TradeSummaryRespVO>>() // 交易统计数据
-const trendSummary = ref<DataComparisonRespVO<TradeTrendSummaryRespVO>>() // 交易状况统计数据
-const shortcutDateRangePicker = ref()
-
-/** 折线图配置 */
-const lineChartOptions = reactive<EChartsOption>({
-  dataset: {
-    dimensions: ['date', 'turnoverPrice', 'orderPayPrice', 'rechargePrice', 'expensePrice'],
-    source: []
-  },
-  grid: {
-    left: 20,
-    right: 20,
-    bottom: 20,
-    top: 80,
-    containLabel: true
-  },
-  legend: {
-    top: 50
-  },
-  series: [
-    { name: '营业额', type: 'line', smooth: true },
-    { name: '商品支付金额', type: 'line', smooth: true },
-    { name: '充值金额', type: 'line', smooth: true },
-    { name: '支出金额', type: 'line', smooth: true }
-  ],
-  toolbox: {
-    feature: {
-      // 数据区域缩放
-      dataZoom: {
-        yAxisIndex: false // Y轴不缩放
-      },
-      brush: {
-        type: ['lineX', 'clear'] // 区域缩放按钮、还原按钮
-      },
-      saveAsImage: { show: true, name: '交易状况' } // 保存为图片
-    }
-  },
-  tooltip: {
-    trigger: 'axis',
-    axisPointer: {
-      type: 'cross'
-    },
-    padding: [5, 10]
-  },
-  xAxis: {
-    type: 'category',
-    boundaryGap: false,
-    axisTick: {
-      show: false
-    }
-  },
-  yAxis: {
-    axisTick: {
-      show: false
-    }
-  }
-}) as EChartsOption
-
-/** 处理交易状况查询 */
-const getTradeTrendData = async () => {
-  trendLoading.value = true
-  // 1. 处理时间: 开始与截止在同一天的, 折线图出不来, 需要延长一天
-  const times = shortcutDateRangePicker.value.times
-  if (DateUtil.isSameDay(times[0], times[1])) {
-    // 前天
-    times[0] = DateUtil.formatDate(dayjs(times[0]).subtract(1, 'd'))
-  }
-  // 查询数据
-  await Promise.all([loadTradeStatisticsAnalyse(), loadTradeStatisticsList()])
-  trendLoading.value = false
-}
-
-/** 查询交易统计 */
-const getTradeStatisticsSummary = async () => {
-  summary.value = await getTradeSummaryComparison()
-}
-
-/** 查询交易状况数据统计 */
-const loadTradeStatisticsAnalyse = async () => {
-  const times = shortcutDateRangePicker.value.times
-  trendSummary.value = await getTradeStatisticsAnalyse({ times })
-}
-
-/** 查询交易状况数据列表 */
-const loadTradeStatisticsList = async () => {
-  // 查询数据
-  const times = shortcutDateRangePicker.value.times
-  const list = await getTradeStatisticsList({ times })
-  // 处理数据
-  for (let item of list) {
-    item.turnoverPrice = fenToYuanNumber(item.turnoverPrice)
-    item.orderPayPrice = fenToYuanNumber(item.orderPayPrice)
-    item.rechargePrice = fenToYuanNumber(item.rechargePrice)
-    item.expensePrice = fenToYuanNumber(item.expensePrice)
-  }
-  // 更新 Echarts 数据
-  if (lineChartOptions.dataset && lineChartOptions.dataset['source']) {
-    lineChartOptions.dataset['source'] = list
-  }
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const times = shortcutDateRangePicker.value.times
-    const data = await exportTradeStatisticsExcel({ times })
-    download.excel(data, '交易状况.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getTradeStatisticsSummary()
-})
-</script>
 <style lang="scss" scoped>
 .summary {
   .el-col {

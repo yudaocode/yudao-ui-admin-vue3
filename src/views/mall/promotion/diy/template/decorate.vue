@@ -1,78 +1,56 @@
-<template>
-  <DiyEditor
-    v-if="formData && !formLoading"
-    v-model="currentFormData!.property!"
-    :libs="libs"
-    :preview-url="previewUrl"
-    :show-navigation-bar="selectedTemplateItem !== 0"
-    :show-page-config="selectedTemplateItem !== 0"
-    :show-tab-bar="selectedTemplateItem === 0"
-    :title="templateItems[selectedTemplateItem].name"
-    @reset="handleEditorReset"
-    @save="submitForm"
-  >
-    <template #toolBarLeft>
-      <el-radio-group
-        :model-value="selectedTemplateItem"
-        class="h-full!"
-        @change="handleTemplateItemChange"
-      >
-        <el-tooltip v-for="(item, index) in templateItems" :key="index" :content="item.name">
-          <el-radio-button :value="index">
-            <Icon :icon="item.icon" :size="24" />
-          </el-radio-button>
-        </el-tooltip>
-      </el-radio-group>
-    </template>
-  </DiyEditor>
-</template>
+<!-- 装修模板编辑页 -->
 <script lang="ts" setup>
 // TODO @疯狂：要不要建个 decorate 目录，然后挪进去，改成 index.vue，这样可以更明确看到是个独立界面哈，更好找
-import type { DiyTemplatePropertyRespVO } from '@/api/mall/promotion/diy/template'
-import {
-  getDiyTemplateProperty,
-  updateDiyTemplateProperty
-} from '@/api/mall/promotion/diy/template'
 import type {
   DiyPagePropertyRespVO,
   DiyPagePropertyUpdateRequestVO
 } from '@/api/mall/promotion/diy/page'
-import { updateDiyPageProperty } from '@/api/mall/promotion/diy/page'
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import { DiyComponentLibrary, PAGE_LIBS } from '@/components/DiyEditor/util' // 商城的 DIY 组件，在 DiyEditor 目录下
-import { toNumber } from 'lodash-es'
-import { isEmpty } from '@/utils/is'
-import { getTenantId } from '@/utils/auth'
+import type { DiyTemplatePropertyRespVO } from '@/api/mall/promotion/diy/template'
+import type { DiyComponentLibrary } from '@/components/DiyEditor/util'
 
-/** 装修模板表单 */
+import { toNumber } from 'lodash-es'
+
+import { updateDiyPageProperty } from '@/api/mall/promotion/diy/page'
+import {
+  getDiyTemplateProperty,
+  updateDiyTemplateProperty
+} from '@/api/mall/promotion/diy/template'
+import { PAGE_LIBS } from '@/components/DiyEditor/util' // 商城的 DIY 组件，在 DiyEditor 目录下
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { getTenantId } from '@/utils/auth'
+import { isEmpty } from '@/utils/is'
+
 defineOptions({ name: 'DiyTemplateDecorate' })
 
-// 左上角工具栏操作按钮
-const selectedTemplateItem = ref(0)
+const DIY_PAGE_INDEX_KEY = 'diy_page_index' // 无感刷新：记录当前编辑页面的 sessionStorage 标识
+
+const message = useMessage()
+const { currentRoute } = useRouter()
+const { delView } = useTagsViewStore()
+
+const selectedTemplateItem = ref(0) // 左上角工具栏当前选中项
 const templateItems = reactive([
   { name: '基础设置', icon: 'ep:iphone' },
   { name: '首页', icon: 'ep:home-filled' },
   { name: '我的', icon: 'ep:user-filled' }
 ])
 
-const message = useMessage() // 消息弹窗
-
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const formLoading = ref(false)
 const formData = ref<DiyTemplatePropertyRespVO>()
-const formRef = ref() // 表单 Ref
-// 当前编辑的属性
+const formRef = ref()
 const currentFormData = ref<DiyTemplatePropertyRespVO | DiyPagePropertyRespVO>({
   property: ''
-} as unknown as DiyPagePropertyRespVO)
-// templateItem 对应的缓存
+} as unknown as DiyPagePropertyRespVO) // 当前编辑的属性
 const currentFormDataMap = ref<Map<string, DiyTemplatePropertyRespVO | DiyPagePropertyRespVO>>(
   new Map()
-)
-// 商城 H5 预览地址
-const previewUrl = ref('')
+) // templateItem 对应的缓存
+const previewUrl = ref('') // 商城 H5 预览地址
 
-// 获取详情
-const getPageDetail = async (id: any) => {
+const templateLibs = [] as DiyComponentLibrary[] // 模板组件库
+const libs = ref<DiyComponentLibrary[]>(templateLibs)
+
+/** 加载装修模板详情 */
+async function getPageDetail(id: any) {
   formLoading.value = true
   try {
     formData.value = await getDiyTemplateProperty(id)
@@ -84,12 +62,8 @@ const getPageDetail = async (id: any) => {
   }
 }
 
-// 模板组件库
-const templateLibs = [] as DiyComponentLibrary[]
-// 当前组件库
-const libs = ref<DiyComponentLibrary[]>(templateLibs)
-// 模板选项切换
-const handleTemplateItemChange = (val: number) => {
+/** 切换模板选项 */
+function handleTemplateItemChange(val: number) {
   // 缓存模版编辑数据
   currentFormDataMap.value.set(
     templateItems[selectedTemplateItem.value].name,
@@ -119,8 +93,8 @@ const handleTemplateItemChange = (val: number) => {
   ) as DiyTemplatePropertyRespVO | DiyPagePropertyRespVO
 }
 
-// 提交表单
-const submitForm = async () => {
+/** 保存装修模板 */
+async function submitForm() {
   // 校验表单
   if (!formRef) return
   // 提交请求
@@ -152,8 +126,8 @@ const submitForm = async () => {
   }
 }
 
-// 重置表单
-const resetForm = () => {
+/** 重置表单 */
+function resetForm() {
   formData.value = {
     id: undefined,
     name: '',
@@ -167,21 +141,19 @@ const resetForm = () => {
   formRef.value?.resetFields()
 }
 
-// 重置时记录当前编辑的页面
-const handleEditorReset = () => storePageIndex()
+/** 编辑器重置时，记录当前编辑的页面 */
+function handleEditorReset() {
+  return storePageIndex()
+}
 
 //#region 无感刷新
-// 记录标识
-const DIY_PAGE_INDEX_KEY = 'diy_page_index'
-
-// 1. 记录
+/** 1. 记录当前编辑的页面 */
 function storePageIndex() {
-  debugger
   return sessionStorage.setItem(DIY_PAGE_INDEX_KEY, `${selectedTemplateItem.value}`)
 }
-// 2. 恢复
-const recoverPageIndex = () => {
-  debugger
+
+/** 2. 恢复重置前编辑的页面 */
+function recoverPageIndex() {
   // 恢复重置前的页面，默认是第一个页面
   const pageIndex = toNumber(sessionStorage.getItem(DIY_PAGE_INDEX_KEY)) || 0
   // 移除标记
@@ -197,9 +169,7 @@ const recoverPageIndex = () => {
 }
 //#endregion
 
-/** 初始化 **/
-const { currentRoute } = useRouter() // 路由
-const { delView } = useTagsViewStore() // 视图操作
+/** 初始化 */
 onMounted(async () => {
   resetForm()
   if (!currentRoute.value.params.id) {
@@ -214,3 +184,32 @@ onMounted(async () => {
   recoverPageIndex()
 })
 </script>
+
+<template>
+  <DiyEditor
+    v-if="formData && !formLoading"
+    v-model="currentFormData!.property!"
+    :libs="libs"
+    :preview-url="previewUrl"
+    :show-navigation-bar="selectedTemplateItem !== 0"
+    :show-page-config="selectedTemplateItem !== 0"
+    :show-tab-bar="selectedTemplateItem === 0"
+    :title="templateItems[selectedTemplateItem].name"
+    @reset="handleEditorReset"
+    @save="submitForm"
+  >
+    <template #toolBarLeft>
+      <el-radio-group
+        :model-value="selectedTemplateItem"
+        class="h-full!"
+        @change="handleTemplateItemChange"
+      >
+        <el-tooltip v-for="(item, index) in templateItems" :key="index" :content="item.name">
+          <el-radio-button :value="index">
+            <Icon :icon="item.icon" :size="24" />
+          </el-radio-button>
+        </el-tooltip>
+      </el-radio-group>
+    </template>
+  </DiyEditor>
+</template>

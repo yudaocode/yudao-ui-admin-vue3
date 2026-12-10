@@ -1,5 +1,229 @@
+<!-- 优惠券模板新增和编辑表单 -->
+<script lang="ts" setup>
+import type { CouponTemplateUpdateReqVO } from '@/api/mall/promotion/coupon/coupon-template'
+
+import {
+  createCouponTemplate,
+  getCouponTemplate,
+  updateCouponTemplate
+} from '@/api/mall/promotion/coupon/coupon-template'
+import { convertToInteger, formatToFraction } from '@/utils'
+import {
+  CouponTemplateValidityTypeEnum,
+  PromotionDiscountTypeEnum,
+  PromotionProductScopeEnum
+} from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { ProductCategorySelect } from '@/views/mall/product/category/components'
+import { SpuShowcase } from '@/views/mall/product/spu/components'
+
+defineOptions({ name: 'CouponTemplateForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+/** 表单数据：后端 VO（金额以元展示）+ 仅前端使用的有效期区间、商品/分类选择 */
+type CouponTemplateFormData = Partial<CouponTemplateUpdateReqVO> & {
+  validTimes?: Date[]
+  productSpuIds?: number[]
+  productCategoryIds?: number | number[]
+}
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create 新增；update 编辑
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}优惠券模板`)
+const formLoading = ref(false)
+const formData = ref<CouponTemplateFormData>({
+  id: undefined,
+  name: undefined,
+  discountType: PromotionDiscountTypeEnum.PRICE.type,
+  discountPrice: undefined,
+  discountPercent: undefined,
+  discountLimitPrice: undefined,
+  usePrice: undefined,
+  takeType: 1,
+  totalCount: undefined,
+  takeLimitCount: undefined,
+  validityType: CouponTemplateValidityTypeEnum.DATE.type,
+  validTimes: [],
+  validStartTime: undefined,
+  validEndTime: undefined,
+  fixedStartTerm: undefined,
+  fixedEndTerm: undefined,
+  productScope: PromotionProductScopeEnum.ALL.scope,
+  description: undefined,
+  productScopeValues: [], // 商品范围：值为 品类编号列表 或 商品编号列表 ，用于提交
+  productCategoryIds: [], // 仅用于表单，不提交
+  productSpuIds: [] // 仅用于表单，不提交
+})
+const formRules = reactive({
+  name: [{ required: true, message: '优惠券名称不能为空', trigger: 'blur' }],
+  discountType: [{ required: true, message: '优惠券类型不能为空', trigger: 'change' }],
+  discountPrice: [{ required: true, message: '优惠券面额不能为空', trigger: 'blur' }],
+  discountPercent: [{ required: true, message: '优惠券折扣不能为空', trigger: 'blur' }],
+  discountLimitPrice: [{ required: true, message: '最多优惠不能为空', trigger: 'blur' }],
+  usePrice: [{ required: true, message: '满多少元可以使用不能为空', trigger: 'blur' }],
+  takeType: [{ required: true, message: '领取方式不能为空', trigger: 'change' }],
+  totalCount: [{ required: true, message: '发放数量不能为空', trigger: 'blur' }],
+  takeLimitCount: [{ required: true, message: '每人限领个数不能为空', trigger: 'blur' }],
+  validityType: [{ required: true, message: '有效期类型不能为空', trigger: 'change' }],
+  validTimes: [{ required: true, message: '固定日期不能为空', trigger: 'change' }],
+  fixedStartTerm: [{ required: true, message: '开始领取天数不能为空', trigger: 'blur' }],
+  fixedEndTerm: [{ required: true, message: '开始领取天数不能为空', trigger: 'blur' }],
+  productScope: [{ required: true, message: '商品范围不能为空', trigger: 'blur' }],
+  productSpuIds: [{ required: true, message: '商品不能为空', trigger: 'blur' }],
+  productCategoryIds: [{ required: true, message: '分类不能为空', trigger: 'blur' }]
+})
+const formRef = ref()
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  // 修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      const data = await getCouponTemplate(id)
+      formData.value = {
+        ...data,
+        discountPrice: formatToFraction(data.discountPrice) as any,
+        discountPercent:
+          data.discountPercent !== undefined ? data.discountPercent / 10.0 : undefined,
+        discountLimitPrice: formatToFraction(data.discountLimitPrice) as any,
+        usePrice: formatToFraction(data.usePrice) as any,
+        validTimes: [data.validStartTime!, data.validEndTime!]
+      }
+      // 获得商品范围
+      await getProductScope()
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = {
+      ...formData.value,
+      discountPrice: convertToInteger(formData.value.discountPrice),
+      discountPercent:
+        formData.value.discountPercent !== undefined
+          ? formData.value.discountPercent * 10
+          : undefined,
+      discountLimitPrice: convertToInteger(formData.value.discountLimitPrice),
+      usePrice: convertToInteger(formData.value.usePrice),
+      validStartTime:
+        formData.value.validTimes && formData.value.validTimes.length === 2
+          ? formData.value.validTimes[0]
+          : undefined,
+      validEndTime:
+        formData.value.validTimes && formData.value.validTimes.length === 2
+          ? formData.value.validTimes[1]
+          : undefined,
+      totalCount: formData.value.takeType === 1 ? formData.value.totalCount : -1,
+      takeLimitCount: formData.value.takeType === 1 ? formData.value.takeLimitCount : -1
+    } as unknown as CouponTemplateUpdateReqVO
+
+    // 设置商品范围
+    setProductScopeValues(data)
+
+    if (formType.value === 'create') {
+      await createCouponTemplate(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateCouponTemplate(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    name: undefined,
+    description: undefined,
+    discountType: PromotionDiscountTypeEnum.PRICE.type,
+    discountPrice: undefined,
+    discountPercent: undefined,
+    discountLimitPrice: undefined,
+    usePrice: undefined,
+    takeType: 1,
+    totalCount: undefined,
+    takeLimitCount: undefined,
+    validityType: CouponTemplateValidityTypeEnum.DATE.type,
+    validTimes: [],
+    validStartTime: undefined,
+    validEndTime: undefined,
+    fixedStartTerm: undefined,
+    fixedEndTerm: undefined,
+    productScope: PromotionProductScopeEnum.ALL.scope,
+    productScopeValues: [],
+    productSpuIds: [],
+    productCategoryIds: []
+  }
+  formRef.value?.resetFields()
+}
+
+/** 获得商品范围 */
+async function getProductScope() {
+  switch (formData.value.productScope) {
+    case PromotionProductScopeEnum.SPU.scope:
+      // 设置商品编号
+      formData.value.productSpuIds = formData.value.productScopeValues
+      break
+    case PromotionProductScopeEnum.CATEGORY.scope:
+      await nextTick(() => {
+        let productCategoryIds: number | number[] | undefined = formData.value.productScopeValues
+        if (Array.isArray(productCategoryIds) && productCategoryIds.length > 0) {
+          // 单选时使用数组不能反显
+          productCategoryIds = productCategoryIds[0]
+        }
+        // 设置品类编号
+        formData.value.productCategoryIds = productCategoryIds
+      })
+      break
+    default:
+      break
+  }
+}
+
+/** 设置商品范围 */
+function setProductScopeValues(data: CouponTemplateUpdateReqVO) {
+  switch (formData.value.productScope) {
+    case PromotionProductScopeEnum.SPU.scope:
+      data.productScopeValues = formData.value.productSpuIds
+      break
+    case PromotionProductScopeEnum.CATEGORY.scope:
+      data.productScopeValues = Array.isArray(formData.value.productCategoryIds)
+        ? formData.value.productCategoryIds
+        : [formData.value.productCategoryIds!]
+      break
+    default:
+      break
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle">
+  <Dialog v-model="dialogVisible" :title="title">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -191,225 +415,5 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import type { CouponTemplateUpdateReqVO } from '@/api/mall/promotion/coupon/couponTemplate'
-import {
-  createCouponTemplate,
-  getCouponTemplate,
-  updateCouponTemplate
-} from '@/api/mall/promotion/coupon/couponTemplate'
-import {
-  CouponTemplateValidityTypeEnum,
-  PromotionDiscountTypeEnum,
-  PromotionProductScopeEnum
-} from '@/utils/constants'
-import { SpuShowcase } from '@/views/mall/product/spu/components'
-import { ProductCategorySelect } from '@/views/mall/product/category/components'
-import { convertToInteger, formatToFraction } from '@/utils'
-
-defineOptions({ name: 'CouponTemplateForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-/** 表单数据：后端 VO（金额以元展示）+ 仅前端使用的有效期区间、商品/分类选择 */
-type CouponTemplateFormData = Partial<CouponTemplateUpdateReqVO> & {
-  validTimes?: Date[]
-  productSpuIds?: number[]
-  productCategoryIds?: number | number[]
-}
-const formData = ref<CouponTemplateFormData>({
-  id: undefined,
-  name: undefined,
-  discountType: PromotionDiscountTypeEnum.PRICE.type,
-  discountPrice: undefined,
-  discountPercent: undefined,
-  discountLimitPrice: undefined,
-  usePrice: undefined,
-  takeType: 1,
-  totalCount: undefined,
-  takeLimitCount: undefined,
-  validityType: CouponTemplateValidityTypeEnum.DATE.type,
-  validTimes: [],
-  validStartTime: undefined,
-  validEndTime: undefined,
-  fixedStartTerm: undefined,
-  fixedEndTerm: undefined,
-  productScope: PromotionProductScopeEnum.ALL.scope,
-  description: undefined,
-  productScopeValues: [], // 商品范围：值为 品类编号列表 或 商品编号列表 ，用于提交
-  productCategoryIds: [], // 仅用于表单，不提交
-  productSpuIds: [] // 仅用于表单，不提交
-})
-const formRules = reactive({
-  name: [{ required: true, message: '优惠券名称不能为空', trigger: 'blur' }],
-  discountType: [{ required: true, message: '优惠券类型不能为空', trigger: 'change' }],
-  discountPrice: [{ required: true, message: '优惠券面额不能为空', trigger: 'blur' }],
-  discountPercent: [{ required: true, message: '优惠券折扣不能为空', trigger: 'blur' }],
-  discountLimitPrice: [{ required: true, message: '最多优惠不能为空', trigger: 'blur' }],
-  usePrice: [{ required: true, message: '满多少元可以使用不能为空', trigger: 'blur' }],
-  takeType: [{ required: true, message: '领取方式不能为空', trigger: 'change' }],
-  totalCount: [{ required: true, message: '发放数量不能为空', trigger: 'blur' }],
-  takeLimitCount: [{ required: true, message: '每人限领个数不能为空', trigger: 'blur' }],
-  validityType: [{ required: true, message: '有效期类型不能为空', trigger: 'change' }],
-  validTimes: [{ required: true, message: '固定日期不能为空', trigger: 'change' }],
-  fixedStartTerm: [{ required: true, message: '开始领取天数不能为空', trigger: 'blur' }],
-  fixedEndTerm: [{ required: true, message: '开始领取天数不能为空', trigger: 'blur' }],
-  productScope: [{ required: true, message: '商品范围不能为空', trigger: 'blur' }],
-  productSpuIds: [{ required: true, message: '商品不能为空', trigger: 'blur' }],
-  productCategoryIds: [{ required: true, message: '分类不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      const data = await getCouponTemplate(id)
-      formData.value = {
-        ...data,
-        discountPrice: formatToFraction(data.discountPrice) as any,
-        discountPercent:
-          data.discountPercent !== undefined ? data.discountPercent / 10.0 : undefined,
-        discountLimitPrice: formatToFraction(data.discountLimitPrice) as any,
-        usePrice: formatToFraction(data.usePrice) as any,
-        validTimes: [data.validStartTime!, data.validEndTime!]
-      }
-      // 获得商品范围
-      await getProductScope()
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = {
-      ...formData.value,
-      discountPrice: convertToInteger(formData.value.discountPrice),
-      discountPercent:
-        formData.value.discountPercent !== undefined
-          ? formData.value.discountPercent * 10
-          : undefined,
-      discountLimitPrice: convertToInteger(formData.value.discountLimitPrice),
-      usePrice: convertToInteger(formData.value.usePrice),
-      validStartTime:
-        formData.value.validTimes && formData.value.validTimes.length === 2
-          ? formData.value.validTimes[0]
-          : undefined,
-      validEndTime:
-        formData.value.validTimes && formData.value.validTimes.length === 2
-          ? formData.value.validTimes[1]
-          : undefined,
-      totalCount: formData.value.takeType === 1 ? formData.value.totalCount : -1,
-      takeLimitCount: formData.value.takeType === 1 ? formData.value.takeLimitCount : -1
-    } as unknown as CouponTemplateUpdateReqVO
-
-    // 设置商品范围
-    setProductScopeValues(data)
-
-    if (formType.value === 'create') {
-      await createCouponTemplate(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateCouponTemplate(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    name: undefined,
-    description: undefined,
-    discountType: PromotionDiscountTypeEnum.PRICE.type,
-    discountPrice: undefined,
-    discountPercent: undefined,
-    discountLimitPrice: undefined,
-    usePrice: undefined,
-    takeType: 1,
-    totalCount: undefined,
-    takeLimitCount: undefined,
-    validityType: CouponTemplateValidityTypeEnum.DATE.type,
-    validTimes: [],
-    validStartTime: undefined,
-    validEndTime: undefined,
-    fixedStartTerm: undefined,
-    fixedEndTerm: undefined,
-    productScope: PromotionProductScopeEnum.ALL.scope,
-    productScopeValues: [],
-    productSpuIds: [],
-    productCategoryIds: []
-  }
-  formRef.value?.resetFields()
-}
-
-/** 获得商品范围 */
-const getProductScope = async () => {
-  switch (formData.value.productScope) {
-    case PromotionProductScopeEnum.SPU.scope:
-      // 设置商品编号
-      formData.value.productSpuIds = formData.value.productScopeValues
-      break
-    case PromotionProductScopeEnum.CATEGORY.scope:
-      await nextTick(() => {
-        let productCategoryIds: number | number[] | undefined = formData.value.productScopeValues
-        if (Array.isArray(productCategoryIds) && productCategoryIds.length > 0) {
-          // 单选时使用数组不能反显
-          productCategoryIds = productCategoryIds[0]
-        }
-        // 设置品类编号
-        formData.value.productCategoryIds = productCategoryIds
-      })
-      break
-    default:
-      break
-  }
-}
-
-/** 设置商品范围 */
-function setProductScopeValues(data: CouponTemplateUpdateReqVO) {
-  switch (formData.value.productScope) {
-    case PromotionProductScopeEnum.SPU.scope:
-      data.productScopeValues = formData.value.productSpuIds
-      break
-    case PromotionProductScopeEnum.CATEGORY.scope:
-      data.productScopeValues = Array.isArray(formData.value.productCategoryIds)
-        ? formData.value.productCategoryIds
-        : [formData.value.productCategoryIds!]
-      break
-    default:
-      break
-  }
-}
-</script>
 
 <style lang="scss" scoped></style>

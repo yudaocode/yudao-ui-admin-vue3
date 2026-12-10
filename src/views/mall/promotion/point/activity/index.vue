@@ -1,8 +1,101 @@
+<!-- 积分商城活动列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { PointActivityPageReqVO, PointActivityRespVO } from '@/api/mall/promotion/point'
+
+import {
+  closePointActivity,
+  deletePointActivity,
+  getPointActivityPage
+} from '@/api/mall/promotion/point'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { fenToYuanFormat } from '@/utils/formatter'
+import { dateFormatter } from '@/utils/formatTime'
+
+import PointActivityForm from './modules/form.vue'
+
+defineOptions({ name: 'PointActivity' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<PointActivityRespVO[]>([])
+const queryParams = reactive<PointActivityPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof PointActivityForm>>()
+const getRedeemedQuantity = computed(() => (row: any) => (row.totalStock || 0) - (row.stock || 0))
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getPointActivityPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑积分商城活动 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 关闭积分商城活动 */
+async function handleClose(id: number) {
+  try {
+    await message.confirm('确认关闭该积分商城活动吗？')
+    // 发起关闭
+    await closePointActivity(id)
+    message.success('关闭成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 删除积分商城活动 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deletePointActivity(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="【营销】积分商城活动" url="https://doc.iocoder.cn/mall/promotion-point/" />
+  <DocAlert title="【营销】积分商城活动" url="https://doc.iocoder.cn/mall/promotion-point/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -30,7 +123,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -38,7 +131,7 @@
           v-hasPermi="['promotion:point-activity:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -70,7 +163,7 @@
       />
       <el-table-column align="center" label="活动状态" min-width="100" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="库存" min-width="80" prop="stock" />
@@ -93,7 +186,7 @@
             v-hasPermi="['promotion:point-activity:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -123,100 +216,10 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <PointActivityForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <PointActivityForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import PointActivityForm from './modules/form.vue'
-import { fenToYuanFormat } from '@/utils/formatter'
-import type { PointActivityPageReqVO, PointActivityRespVO } from '@/api/mall/promotion/point'
-import {
-  closePointActivity,
-  deletePointActivity,
-  getPointActivityPage
-} from '@/api/mall/promotion/point'
-
-defineOptions({ name: 'PointActivity' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<PointActivityRespVO[]>([]) // 列表的数据
-const queryParams = reactive<PointActivityPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const getRedeemedQuantity = computed(() => (row: any) => (row.totalStock || 0) - (row.stock || 0)) // 获得商品已兑换数量
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getPointActivityPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 关闭按钮操作 */
-const handleClose = async (id: number) => {
-  try {
-    // 关闭的二次确认
-    await message.confirm('确认关闭该积分商城活动吗？')
-    // 发起关闭
-    await closePointActivity(id)
-    message.success('关闭成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deletePointActivity(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-})
-</script>

@@ -1,3 +1,250 @@
+<script lang="ts" setup>
+import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
+import type { KeFuMessageListReqVO, KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
+
+import type { Emoji } from './tools/emoji'
+
+import dayjs from 'dayjs'
+import relativeTime from 'dayjs/plugin/relativeTime'
+import { ElScrollbar as ElScrollbarType } from 'element-plus'
+import { debounce } from 'lodash-es'
+
+import {
+  getKeFuMessageList,
+  sendKeFuMessage,
+  updateKeFuMessageReadStatus
+} from '@/api/mall/promotion/kefu/message'
+import { useMallKefuStore } from '@/store/modules/mall/kefu'
+import { jsonParse } from '@/utils'
+import { UserTypeEnum } from '@/utils/constants'
+import { formatDate } from '@/utils/formatTime'
+import { isEmpty } from '@/utils/is'
+
+import OrderItem from './message/order-item.vue'
+import ProductItem from './message/product-item.vue'
+import { KeFuMessageContentTypeEnum } from './tools/constants'
+import { useEmoji } from './tools/emoji'
+import EmojiSelectPopover from './tools/emoji-select-popover.vue'
+import PictureSelectUpload from './tools/picture-select-upload.vue'
+
+dayjs.extend(relativeTime)
+
+defineOptions({ name: 'KeFuMessageList' })
+
+const message = ref('') // 输入框中的消息内容
+const { replaceEmoji } = useEmoji()
+const messageTool = useMessage()
+const messageList = ref<KeFuMessageRespVO[]>([])
+const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO)
+const showNewMessageTip = ref(false)
+// limit 不传，使用后端默认值 10
+const queryParams = reactive<KeFuMessageListReqVO>({
+  conversationId: 0,
+  createTime: undefined
+})
+const total = ref(0)
+const refreshContent = ref(false) // 内容刷新,主要解决会话消息页面高度不一致导致的滚动功能精度失效
+const kefuStore = useMallKefuStore()
+
+const getMessageContent = computed(() => (item: any) => jsonParse(item.content))
+/** 获得消息列表 */
+async function getMessageList() {
+  const res = await getKeFuMessageList(queryParams)
+  if (isEmpty(res)) {
+    // 当返回的是空列表说明没有消息或者已经查询完了历史消息
+    skipGetMessageList.value = true
+    return
+  }
+  queryParams.createTime = formatDate(res.at(-1)!.createTime) as any
+
+  // 情况一：加载最新消息
+  if (!queryParams.createTime) {
+    messageList.value = res
+  } else {
+    // 情况二：加载历史消息
+    for (const item of res) {
+      pushMessage(item)
+    }
+  }
+  refreshContent.value = true
+}
+
+/** 添加消息 */
+function pushMessage(message: any) {
+  if (messageList.value.some((val) => val.id === message.id)) {
+    return
+  }
+  messageList.value.push(message)
+}
+
+const getMessageList0 = computed(() => {
+  messageList.value.sort((a: any, b: any) => a.createTime - b.createTime)
+  return messageList.value
+}) // 按照时间倒序，获取消息列表
+
+/** 刷新消息列表 */
+async function refreshMessageList(message?: any) {
+  if (!conversation.value) {
+    return
+  }
+
+  if (typeof message !== 'undefined') {
+    // 当前查询会话与消息所属会话不一致则不做处理
+    if (message.conversationId !== conversation.value.id) {
+      return
+    }
+    pushMessage(message)
+  } else {
+    queryParams.createTime = undefined
+    await getMessageList()
+  }
+
+  if (loadHistory.value) {
+    // 右下角显示有新消息提示
+    showNewMessageTip.value = true
+  } else {
+    // 滚动到最新消息处
+    await handleToNewMessage()
+  }
+}
+
+/** 获得新会话的消息列表, 点击切换时，读取缓存；然后异步获取新消息，merge 下； */
+async function getNewMessageList(val: KeFuConversationRespVO) {
+  // 1. 缓存当前会话消息列表
+  kefuStore.saveMessageList(conversation.value.id, messageList.value)
+  // 2.1 会话切换,重置相关参数
+  messageList.value = kefuStore.getConversationMessageList(val.id) || []
+  total.value = messageList.value.length || 0
+  loadHistory.value = false
+  refreshContent.value = false
+  skipGetMessageList.value = false
+  // 2.2 设置会话相关属性
+  conversation.value = val
+  queryParams.conversationId = val.id
+  queryParams.createTime = undefined
+  // 3. 获取消息
+  await refreshMessageList()
+}
+defineExpose({ getNewMessageList, refreshMessageList })
+
+const showKeFuMessageList = computed(() => !isEmpty(conversation.value))
+const skipGetMessageList = ref(false)
+
+/** 处理表情选择 */
+function handleEmojiSelect(item: Emoji) {
+  message.value += item.name
+}
+
+/** 处理图片发送 */
+async function handleSendPicture(picUrl: string) {
+  // 组织发送消息
+  const msg = {
+    conversationId: conversation.value.id,
+    contentType: KeFuMessageContentTypeEnum.IMAGE,
+    content: JSON.stringify({ picUrl })
+  }
+  await sendMessage(msg)
+}
+
+/** 发送文本消息 */
+async function handleSendMessage(event: any) {
+  // shift 不发送
+  if (event.shiftKey) {
+    return
+  }
+  // 1. 校验消息是否为空
+  if (isEmpty(unref(message.value)?.trim())) {
+    messageTool.notifyWarning('请输入消息后再发送哦！')
+    message.value = ''
+    return
+  }
+  // 2. 组织发送消息
+  const msg = {
+    conversationId: conversation.value.id,
+    contentType: KeFuMessageContentTypeEnum.TEXT,
+    content: JSON.stringify({ text: message.value })
+  }
+  await sendMessage(msg)
+}
+
+/** 真正发送消息 【共用】*/
+async function sendMessage(msg: any) {
+  // 发送消息
+  await sendKeFuMessage(msg)
+  message.value = ''
+  // 加载消息列表
+  await refreshMessageList()
+  // 更新会话缓存
+  await kefuStore.updateConversation(conversation.value.id)
+}
+
+const innerRef = ref<HTMLDivElement>()
+const scrollbarRef = ref<InstanceType<typeof ElScrollbarType>>()
+/** 滚动到底部 */
+async function scrollToBottom() {
+  // 1. 首次加载时滚动到最新消息，如果加载的是历史消息则不滚动
+  if (loadHistory.value) {
+    return
+  }
+  // 2.1 滚动到最新消息，关闭新消息提示
+  await nextTick()
+  scrollbarRef.value!.setScrollTop(innerRef.value!.clientHeight)
+  showNewMessageTip.value = false
+  // 2.2 消息已读
+  await updateKeFuMessageReadStatus(conversation.value.id)
+}
+
+/** 查看新消息 */
+async function handleToNewMessage() {
+  loadHistory.value = false
+  await scrollToBottom()
+}
+
+const loadHistory = ref(false)
+/** 处理消息列表滚动事件(debounce 限流) */
+const handleScroll = debounce(({ scrollTop }) => {
+  if (skipGetMessageList.value) {
+    return
+  }
+  // 触顶自动加载下一页数据
+  if (Math.floor(scrollTop) === 0) {
+    handleOldMessage()
+  }
+  const wrap = scrollbarRef.value?.wrapRef
+  // 触底重置
+  if (Math.abs(wrap!.scrollHeight - wrap!.clientHeight - wrap!.scrollTop) < 1) {
+    loadHistory.value = false
+    refreshMessageList()
+  }
+}, 200)
+/** 加载历史消息 */
+async function handleOldMessage() {
+  // 记录已有页面高度
+  const oldPageHeight = innerRef.value?.clientHeight
+  if (!oldPageHeight) {
+    return
+  }
+  loadHistory.value = true
+  await getMessageList()
+  // 等页面加载完后，获得上一页最后一条消息的位置，控制滚动到它所在位置
+  scrollbarRef.value!.setScrollTop(innerRef.value!.clientHeight - oldPageHeight)
+}
+
+/**
+ * 是否显示时间
+ *
+ * @param {*} item - 数据
+ * @param {*} index - 索引
+ */
+const showTime = computed(() => (item: KeFuMessageRespVO, index: number) => {
+  if (unref(messageList.value)[index + 1]) {
+    let dateString = dayjs(unref(messageList.value)[index + 1].createTime).fromNow()
+    return dateString !== dayjs(unref(item).createTime).fromNow()
+  }
+  return false
+})
+</script>
+
 <template>
   <el-container v-if="showKeFuMessageList" class="kefu">
     <el-header class="kefu-header">
@@ -132,250 +379,6 @@
     </el-main>
   </el-container>
 </template>
-
-<script lang="ts" setup>
-import { ElScrollbar as ElScrollbarType } from 'element-plus'
-import type { KeFuMessageListReqVO, KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
-import {
-  getKeFuMessageList,
-  sendKeFuMessage,
-  updateKeFuMessageReadStatus
-} from '@/api/mall/promotion/kefu/message'
-import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
-import EmojiSelectPopover from './tools/emoji-select-popover.vue'
-import PictureSelectUpload from './tools/picture-select-upload.vue'
-import ProductItem from './message/product-item.vue'
-import OrderItem from './message/order-item.vue'
-import { Emoji, useEmoji } from './tools/emoji'
-import { KeFuMessageContentTypeEnum } from './tools/constants'
-import { isEmpty } from '@/utils/is'
-import { UserTypeEnum } from '@/utils/constants'
-import { formatDate } from '@/utils/formatTime'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
-import { debounce } from 'lodash-es'
-import { jsonParse } from '@/utils'
-import { useMallKefuStore } from '@/store/modules/mall/kefu'
-
-dayjs.extend(relativeTime)
-
-defineOptions({ name: 'KeFuMessageList' })
-
-const message = ref('') // 消息弹窗
-const { replaceEmoji } = useEmoji()
-const messageTool = useMessage()
-const messageList = ref<KeFuMessageRespVO[]>([]) // 消息列表
-const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO) // 用户会话
-const showNewMessageTip = ref(false) // 显示有新消息提示
-// limit 不传，使用后端默认值 10
-const queryParams = reactive<KeFuMessageListReqVO>({
-  conversationId: 0,
-  createTime: undefined
-})
-const total = ref(0) // 消息总条数
-const refreshContent = ref(false) // 内容刷新,主要解决会话消息页面高度不一致导致的滚动功能精度失效
-const kefuStore = useMallKefuStore() // 客服缓存
-
-/** 获悉消息内容 */
-const getMessageContent = computed(() => (item: any) => jsonParse(item.content))
-/** 获得消息列表 */
-const getMessageList = async () => {
-  const res = await getKeFuMessageList(queryParams)
-  if (isEmpty(res)) {
-    // 当返回的是空列表说明没有消息或者已经查询完了历史消息
-    skipGetMessageList.value = true
-    return
-  }
-  queryParams.createTime = formatDate(res.at(-1)!.createTime) as any
-
-  // 情况一：加载最新消息
-  if (!queryParams.createTime) {
-    messageList.value = res
-  } else {
-    // 情况二：加载历史消息
-    for (const item of res) {
-      pushMessage(item)
-    }
-  }
-  refreshContent.value = true
-}
-
-/** 添加消息 */
-const pushMessage = (message: any) => {
-  if (messageList.value.some((val) => val.id === message.id)) {
-    return
-  }
-  messageList.value.push(message)
-}
-
-/** 按照时间倒序，获取消息列表 */
-const getMessageList0 = computed(() => {
-  messageList.value.sort((a: any, b: any) => a.createTime - b.createTime)
-  return messageList.value
-})
-
-/** 刷新消息列表 */
-const refreshMessageList = async (message?: any) => {
-  if (!conversation.value) {
-    return
-  }
-
-  if (typeof message !== 'undefined') {
-    // 当前查询会话与消息所属会话不一致则不做处理
-    if (message.conversationId !== conversation.value.id) {
-      return
-    }
-    pushMessage(message)
-  } else {
-    queryParams.createTime = undefined
-    await getMessageList()
-  }
-
-  if (loadHistory.value) {
-    // 右下角显示有新消息提示
-    showNewMessageTip.value = true
-  } else {
-    // 滚动到最新消息处
-    await handleToNewMessage()
-  }
-}
-
-/** 获得新会话的消息列表, 点击切换时，读取缓存；然后异步获取新消息，merge 下； */
-const getNewMessageList = async (val: KeFuConversationRespVO) => {
-  // 1. 缓存当前会话消息列表
-  kefuStore.saveMessageList(conversation.value.id, messageList.value)
-  // 2.1 会话切换,重置相关参数
-  messageList.value = kefuStore.getConversationMessageList(val.id) || []
-  total.value = messageList.value.length || 0
-  loadHistory.value = false
-  refreshContent.value = false
-  skipGetMessageList.value = false
-  // 2.2 设置会话相关属性
-  conversation.value = val
-  queryParams.conversationId = val.id
-  queryParams.createTime = undefined
-  // 3. 获取消息
-  await refreshMessageList()
-}
-defineExpose({ getNewMessageList, refreshMessageList })
-
-const showKeFuMessageList = computed(() => !isEmpty(conversation.value)) // 是否显示聊天区域
-const skipGetMessageList = ref(false) // 跳过消息获取
-
-/** 处理表情选择 */
-const handleEmojiSelect = (item: Emoji) => {
-  message.value += item.name
-}
-
-/** 处理图片发送 */
-const handleSendPicture = async (picUrl: string) => {
-  // 组织发送消息
-  const msg = {
-    conversationId: conversation.value.id,
-    contentType: KeFuMessageContentTypeEnum.IMAGE,
-    content: JSON.stringify({ picUrl })
-  }
-  await sendMessage(msg)
-}
-
-/** 发送文本消息 */
-const handleSendMessage = async (event: any) => {
-  // shift 不发送
-  if (event.shiftKey) {
-    return
-  }
-  // 1. 校验消息是否为空
-  if (isEmpty(unref(message.value)?.trim())) {
-    messageTool.notifyWarning('请输入消息后再发送哦！')
-    message.value = ''
-    return
-  }
-  // 2. 组织发送消息
-  const msg = {
-    conversationId: conversation.value.id,
-    contentType: KeFuMessageContentTypeEnum.TEXT,
-    content: JSON.stringify({ text: message.value })
-  }
-  await sendMessage(msg)
-}
-
-/** 真正发送消息 【共用】*/
-const sendMessage = async (msg: any) => {
-  // 发送消息
-  await sendKeFuMessage(msg)
-  message.value = ''
-  // 加载消息列表
-  await refreshMessageList()
-  // 更新会话缓存
-  await kefuStore.updateConversation(conversation.value.id)
-}
-
-/** 滚动到底部 */
-const innerRef = ref<HTMLDivElement>()
-const scrollbarRef = ref<InstanceType<typeof ElScrollbarType>>()
-const scrollToBottom = async () => {
-  // 1. 首次加载时滚动到最新消息，如果加载的是历史消息则不滚动
-  if (loadHistory.value) {
-    return
-  }
-  // 2.1 滚动到最新消息，关闭新消息提示
-  await nextTick()
-  scrollbarRef.value!.setScrollTop(innerRef.value!.clientHeight)
-  showNewMessageTip.value = false
-  // 2.2 消息已读
-  await updateKeFuMessageReadStatus(conversation.value.id)
-}
-
-/** 查看新消息 */
-const handleToNewMessage = async () => {
-  loadHistory.value = false
-  await scrollToBottom()
-}
-
-const loadHistory = ref(false) // 加载历史消息
-/** 处理消息列表滚动事件(debounce 限流) */
-const handleScroll = debounce(({ scrollTop }) => {
-  if (skipGetMessageList.value) {
-    return
-  }
-  // 触顶自动加载下一页数据
-  if (Math.floor(scrollTop) === 0) {
-    handleOldMessage()
-  }
-  const wrap = scrollbarRef.value?.wrapRef
-  // 触底重置
-  if (Math.abs(wrap!.scrollHeight - wrap!.clientHeight - wrap!.scrollTop) < 1) {
-    loadHistory.value = false
-    refreshMessageList()
-  }
-}, 200)
-/** 加载历史消息 */
-const handleOldMessage = async () => {
-  // 记录已有页面高度
-  const oldPageHeight = innerRef.value?.clientHeight
-  if (!oldPageHeight) {
-    return
-  }
-  loadHistory.value = true
-  await getMessageList()
-  // 等页面加载完后，获得上一页最后一条消息的位置，控制滚动到它所在位置
-  scrollbarRef.value!.setScrollTop(innerRef.value!.clientHeight - oldPageHeight)
-}
-
-/**
- * 是否显示时间
- *
- * @param {*} item - 数据
- * @param {*} index - 索引
- */
-const showTime = computed(() => (item: KeFuMessageRespVO, index: number) => {
-  if (unref(messageList.value)[index + 1]) {
-    let dateString = dayjs(unref(messageList.value)[index + 1].createTime).fromNow()
-    return dateString !== dayjs(unref(item).createTime).fromNow()
-  }
-  return false
-})
-</script>
 
 <style lang="scss" scoped>
 .kefu {

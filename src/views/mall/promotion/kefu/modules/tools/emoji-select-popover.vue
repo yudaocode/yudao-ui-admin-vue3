@@ -1,4 +1,24 @@
 <!-- emoji 表情选择组件 -->
+<script lang="ts" setup>
+import type { Emoji } from './emoji'
+
+import { useEmoji } from './emoji'
+
+defineOptions({ name: 'EmojiSelectPopover' })
+
+const { getEmojiList } = useEmoji()
+const emojiList = computed(() => getEmojiList())
+
+const emits = defineEmits<{
+  (e: 'select-emoji', v: Emoji)
+}>()
+/** 选择 emoji 表情 */
+function handleSelect(item: Emoji) {
+  // 整个 emoji 数据传递出去，方便以后输入框直接显示表情
+  emits('select-emoji', item)
+}
+</script>
+
 <template>
   <el-popover :width="500" placement="top" trigger="click">
     <template #reference>
@@ -23,20 +43,3 @@
     </ElScrollbar>
   </el-popover>
 </template>
-
-<script lang="ts" setup>
-defineOptions({ name: 'EmojiSelectPopover' })
-import { Emoji, useEmoji } from './emoji'
-
-const { getEmojiList } = useEmoji()
-const emojiList = computed(() => getEmojiList())
-
-/** 选择 emoji 表情 */
-const emits = defineEmits<{
-  (e: 'select-emoji', v: Emoji)
-}>()
-const handleSelect = (item: Emoji) => {
-  // 整个 emoji 数据传递出去，方便以后输入框直接显示表情
-  emits('select-emoji', item)
-}
-</script>

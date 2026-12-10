@@ -1,32 +1,27 @@
-<template>
-  <DiyEditor
-    v-if="formData && !formLoading"
-    v-model="formData.property!"
-    :title="formData.name"
-    :libs="PAGE_LIBS"
-    @save="submitForm"
-  />
-</template>
+<!-- 装修页面编辑页 -->
 <script setup lang="ts">
 import type {
   DiyPagePropertyRespVO,
   DiyPagePropertyUpdateRequestVO
 } from '@/api/mall/promotion/diy/page'
-import { getDiyPageProperty, updateDiyPageProperty } from '@/api/mall/promotion/diy/page'
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import { PAGE_LIBS } from '@/components/DiyEditor/util'
 
-/** 装修页面表单 */
+import { getDiyPageProperty, updateDiyPageProperty } from '@/api/mall/promotion/diy/page'
+import { PAGE_LIBS } from '@/components/DiyEditor/util'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+
 defineOptions({ name: 'DiyPageDecorate' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
+const { currentRoute } = useRouter()
+const { delView } = useTagsViewStore()
+const route = useRoute()
 
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const formLoading = ref(false)
 const formData = ref<DiyPagePropertyRespVO>()
-const formRef = ref() // 表单 Ref
+const formRef = ref()
 
-// 获取详情
-const getPageDetail = async (id: any) => {
+/** 加载装修页面详情 */
+async function getPageDetail(id: any) {
   formLoading.value = true
   try {
     formData.value = await getDiyPageProperty(id)
@@ -35,8 +30,8 @@ const getPageDetail = async (id: any) => {
   }
 }
 
-// 提交表单
-const submitForm = async () => {
+/** 保存装修页面 */
+async function submitForm() {
   // 校验表单
   if (!formRef) return
   // 提交请求
@@ -49,8 +44,8 @@ const submitForm = async () => {
   }
 }
 
-// 重置表单
-const resetForm = () => {
+/** 重置表单 */
+function resetForm() {
   formData.value = {
     id: undefined,
     templateId: undefined,
@@ -62,10 +57,7 @@ const resetForm = () => {
   formRef.value?.resetFields()
 }
 
-/** 初始化 **/
-const { currentRoute } = useRouter() // 路由
-const { delView } = useTagsViewStore() // 视图操作
-const route = useRoute()
+/** 初始化 */
 onMounted(() => {
   resetForm()
   if (!route.params.id) {
@@ -76,3 +68,13 @@ onMounted(() => {
   getPageDetail(route.params.id)
 })
 </script>
+
+<template>
+  <DiyEditor
+    v-if="formData && !formLoading"
+    v-model="formData.property!"
+    :title="formData.name"
+    :libs="PAGE_LIBS"
+    @save="submitForm"
+  />
+</template>

@@ -91,8 +91,8 @@
 </template>
 <script setup lang="ts">
 import { CouponCardProperty } from './config'
-import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/couponTemplate'
-import { getCouponTemplateList } from '@/api/mall/promotion/coupon/couponTemplate'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
+import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
 import { CouponDiscount } from './component'
 import {
   CouponDiscountDesc,

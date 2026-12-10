@@ -1,48 +1,9 @@
-<template>
-  <div v-if="isObject(getMessageContent)">
-    <div :key="getMessageContent.id" class="order-list-card-box mt-14px">
-      <div class="order-card-header flex items-center justify-between p-x-5px">
-        <div class="order-no">
-          订单号：
-          <span style="cursor: pointer" @click="openDetail(getMessageContent.id)">
-            {{ getMessageContent.no }}
-          </span>
-        </div>
-        <div :class="formatOrderColor(getMessageContent)" class="order-state font-16">
-          {{ formatOrderStatus(getMessageContent) }}
-        </div>
-      </div>
-      <div v-for="item in getMessageContent.items" :key="item.id" class="border-bottom">
-        <ProductItem
-          :num="item.count"
-          :picUrl="item.picUrl"
-          :price="item.price"
-          :skuText="item.properties.map((property: any) => property.valueName).join(' ')"
-          :spu-id="item.spuId"
-          :title="item.spuName"
-        />
-      </div>
-      <div class="pay-box flex justify-end pr-5px">
-        <div class="flex items-center">
-          <div class="discounts-title pay-color">
-            共 {{ getMessageContent?.productCount }} 件商品,总金额:
-          </div>
-          <div class="discounts-money pay-color">
-            ￥{{ fenToYuan(getMessageContent?.payPrice) }}
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
-import { fenToYuan, jsonParse } from '@/utils'
 import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
+
+import { fenToYuan, jsonParse } from '@/utils'
 import { isObject } from '@/utils/is'
 import ProductItem from '@/views/mall/promotion/kefu/modules/message/product-item.vue'
-
-const { push } = useRouter()
 
 defineOptions({ name: 'OrderItem' })
 const props = defineProps<{
@@ -50,13 +11,14 @@ const props = defineProps<{
   order?: any
 }>()
 
+const { push } = useRouter()
+
 const getMessageContent = computed(() =>
   typeof props.message !== 'undefined' ? jsonParse(props!.message!.content) : props.order
 )
 
 /** 查看订单详情 */
-const openDetail = (id: number) => {
-  console.log(getMessageContent)
+function openDetail(id: number) {
   push({ name: 'TradeOrderDetail', params: { id } })
 }
 
@@ -106,6 +68,44 @@ function formatOrderStatus(order: any) {
   return '已关闭'
 }
 </script>
+
+<template>
+  <div v-if="isObject(getMessageContent)">
+    <div :key="getMessageContent.id" class="order-list-card-box mt-14px">
+      <div class="order-card-header flex items-center justify-between p-x-5px">
+        <div class="order-no">
+          订单号：
+          <span style="cursor: pointer" @click="openDetail(getMessageContent.id)">
+            {{ getMessageContent.no }}
+          </span>
+        </div>
+        <div :class="formatOrderColor(getMessageContent)" class="order-state font-16">
+          {{ formatOrderStatus(getMessageContent) }}
+        </div>
+      </div>
+      <div v-for="item in getMessageContent.items" :key="item.id" class="border-bottom">
+        <ProductItem
+          :num="item.count"
+          :picUrl="item.picUrl"
+          :price="item.price"
+          :skuText="item.properties.map((property: any) => property.valueName).join(' ')"
+          :spu-id="item.spuId"
+          :title="item.spuName"
+        />
+      </div>
+      <div class="pay-box flex justify-end pr-5px">
+        <div class="flex items-center">
+          <div class="discounts-title pay-color">
+            共 {{ getMessageContent?.productCount }} 件商品,总金额:
+          </div>
+          <div class="discounts-money pay-color">
+            ￥{{ fenToYuan(getMessageContent?.payPrice) }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
 
 <style lang="scss" scoped>
 .order-list-card-box {

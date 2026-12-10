@@ -101,7 +101,7 @@ export interface ProductSkuSaveReqVO {
   properties?: ProductSkuSavePropertyReqVO[] // 属性数组
 }
 
-/** 商品 SPU Status 更新 Request VO */
+/** 商品 SPU 状态更新 Request VO */
 export interface ProductSpuUpdateStatusReqVO {
   id: number // 商品编号
   status: number // 商品状态
@@ -125,17 +125,17 @@ export interface GiveCouponTemplate {
   name?: string // 优惠券名称
 }
 
-/** 获得商品 SPU 分页 */
+/** 查询商品 SPU 分页 */
 export const getSpuPage = async (params: ProductSpuPageReqVO) => {
   return await request.get<PageResult<ProductSpuRespVO[]>>({ url: '/product/spu/page', params })
 }
 
-/** 获得商品 SPU 分页 tab count（支持按 name/categoryId/createTime 筛选） */
+/** 查询商品 SPU 各 Tab 数量（支持按 name/categoryId/createTime 筛选） */
 export const getSpuCount = async (params?: ProductSpuPageReqVO) => {
   return await request.get<Record<number, number>>({ url: '/product/spu/get-count', params })
 }
 
-/** 创建商品 SPU */
+/** 新增商品 SPU */
 export const createSpu = async (data: ProductSpuSaveReqVO) => {
   return await request.post<number>({ url: '/product/spu/create', data })
 }
@@ -145,17 +145,17 @@ export const updateSpu = async (data: ProductSpuSaveReqVO) => {
   return await request.put<boolean>({ url: '/product/spu/update', data })
 }
 
-/** 更新商品 SPU Status */
-export const updateStatus = async (data: ProductSpuUpdateStatusReqVO) => {
+/** 更新商品 SPU 状态 */
+export const updateSpuStatus = async (data: ProductSpuUpdateStatusReqVO) => {
   return await request.put<boolean>({ url: '/product/spu/update-status', data })
 }
 
-/** 获得商品 SPU 明细 */
+/** 查询商品 SPU 详情 */
 export const getSpuDetail = async (id: number) => {
   return await request.get<ProductSpuRespVO>({ url: '/product/spu/get-detail?id=' + id })
 }
 
-/** 获得商品 SPU 详情列表 */
+/** 查询商品 SPU 详情列表 */
 export const getSpuList = (ids: number[]) => {
   return request.get<ProductSpuRespVO[]>({ url: `/product/spu/list?spuIds=${ids}` })
 }
@@ -165,12 +165,12 @@ export const deleteSpu = async (id: number) => {
   return await request.delete<boolean>({ url: '/product/spu/delete?id=' + id })
 }
 
-/** 导出商品 */
-export const exportSpuList = async (params: ProductSpuPageReqVO) => {
+/** 导出商品 SPU Excel */
+export const exportSpu = async (params: ProductSpuPageReqVO) => {
   return await request.download({ url: '/product/spu/export-excel', params })
 }
 
-/** 获得商品 SPU 精简列表 */
-export const getSpuSimpleList = async () => {
+/** 查询商品 SPU 精简列表 */
+export const getSimpleSpuList = async () => {
   return await request.get<ProductSpuSimpleRespVO[]>({ url: '/product/spu/list-all-simple' })
 }

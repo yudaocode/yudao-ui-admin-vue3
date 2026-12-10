@@ -1,3 +1,137 @@
+<script lang="ts" setup>
+import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
+
+import {
+  deleteConversation,
+  updateConversationPinned
+} from '@/api/mall/promotion/kefu/conversation'
+import { useAppStore } from '@/store/modules/app'
+import { useMallKefuStore } from '@/store/modules/mall/kefu'
+import { jsonParse } from '@/utils'
+import { formatPast } from '@/utils/formatTime'
+
+import { KeFuMessageContentTypeEnum } from './tools/constants'
+import { useEmoji } from './tools/emoji'
+
+defineOptions({ name: 'KeFuConversationList' })
+
+const message = useMessage()
+const appStore = useAppStore()
+const kefuStore = useMallKefuStore()
+const { replaceEmoji } = useEmoji()
+const activeConversationId = ref(-1)
+const collapse = computed(() => appStore.getCollapse)
+
+const lastMessageTimeMap = ref<Map<number, string>>(new Map<number, string>())
+/** 计算消息最后发送时间距离现在过去了多久 */
+function calculationLastMessageTime() {
+  kefuStore.getConversationList?.forEach((item) => {
+    lastMessageTimeMap.value.set(item.id, formatPast(item.lastMessageTime, 'YYYY-MM-DD'))
+  })
+}
+defineExpose({ calculationLastMessageTime })
+
+const emits = defineEmits<{
+  (e: 'change', v: KeFuConversationRespVO): void
+}>()
+/** 打开右侧的消息列表 */
+function openRightMessage(item: KeFuConversationRespVO) {
+  // 同一个会话则不处理
+  if (activeConversationId.value === item.id) {
+    return
+  }
+  activeConversationId.value = item.id
+  emits('change', item)
+}
+
+/** 获得会话最后一条消息的展示文本：文本消息显示内容，其它类型显示类型标签 */
+const getConversationDisplayText = computed(
+  () => (lastMessageContentType: number, lastMessageContent: string) => {
+    switch (lastMessageContentType) {
+      case KeFuMessageContentTypeEnum.SYSTEM:
+        return '[系统消息]'
+      case KeFuMessageContentTypeEnum.VIDEO:
+        return '[视频消息]'
+      case KeFuMessageContentTypeEnum.IMAGE:
+        return '[图片消息]'
+      case KeFuMessageContentTypeEnum.PRODUCT:
+        return '[商品消息]'
+      case KeFuMessageContentTypeEnum.ORDER:
+        return '[订单消息]'
+      case KeFuMessageContentTypeEnum.VOICE:
+        return '[语音消息]'
+      case KeFuMessageContentTypeEnum.TEXT:
+        return replaceEmoji(jsonParse(lastMessageContent).text || lastMessageContent)
+      default:
+        return ''
+    }
+  }
+)
+
+//======================= 右键菜单 =======================
+const showRightMenu = ref(false)
+const rightMenuStyle = ref<any>({})
+const rightClickConversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO)
+
+/** 打开右键菜单 */
+function rightClick(mouseEvent: PointerEvent, item: KeFuConversationRespVO) {
+  rightClickConversation.value = item
+  // 显示右键菜单
+  showRightMenu.value = true
+  rightMenuStyle.value = {
+    top: mouseEvent.clientY - 110 + 'px',
+    left: collapse.value ? mouseEvent.clientX - 80 + 'px' : mouseEvent.clientX - 210 + 'px'
+  }
+}
+/** 关闭右键菜单 */
+function closeRightMenu() {
+  showRightMenu.value = false
+}
+
+/** 置顶会话 */
+async function handleUpdateConversationPinned(adminPinned: boolean) {
+  // 1. 会话置顶/取消置顶
+  await updateConversationPinned({
+    id: rightClickConversation.value.id,
+    adminPinned
+  })
+  message.notifySuccess(adminPinned ? '置顶成功' : '取消置顶成功')
+  // 2. 关闭右键菜单，更新会话列表
+  closeRightMenu()
+  await kefuStore.updateConversation(rightClickConversation.value.id)
+}
+
+/** 删除会话 */
+async function handleDeleteConversation() {
+  // 1. 删除会话
+  await message.confirm('您确定要删除该会话吗？')
+  await deleteConversation(rightClickConversation.value.id)
+  // 2. 关闭右键菜单，更新会话列表
+  closeRightMenu()
+  kefuStore.deleteConversation(rightClickConversation.value.id)
+}
+
+/** 监听右键菜单的显示状态，添加点击事件监听器 */
+watch(showRightMenu, (val) => {
+  if (val) {
+    document.body.addEventListener('click', closeRightMenu)
+  } else {
+    document.body.removeEventListener('click', closeRightMenu)
+  }
+})
+
+const timer = ref<any>()
+/** 初始化 */
+onMounted(() => {
+  timer.value = setInterval(calculationLastMessageTime, 1000 * 10) // 十秒计算一次
+})
+/** 组件卸载前 */
+onBeforeUnmount(() => {
+  clearInterval(timer.value)
+  document.body.removeEventListener('click', closeRightMenu)
+})
+</script>
+
 <template>
   <el-aside class="kefu pt-5px h-100%" width="260px">
     <div class="color-[#999] font-bold my-10px">
@@ -70,138 +204,6 @@
     </ul>
   </el-aside>
 </template>
-
-<script lang="ts" setup>
-import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
-import {
-  deleteConversation,
-  updateConversationPinned
-} from '@/api/mall/promotion/kefu/conversation'
-import { useEmoji } from './tools/emoji'
-import { formatPast } from '@/utils/formatTime'
-import { KeFuMessageContentTypeEnum } from './tools/constants'
-import { useAppStore } from '@/store/modules/app'
-import { useMallKefuStore } from '@/store/modules/mall/kefu'
-import { jsonParse } from '@/utils'
-
-defineOptions({ name: 'KeFuConversationList' })
-
-const message = useMessage() // 消息弹窗
-const appStore = useAppStore()
-const kefuStore = useMallKefuStore() // 客服缓存
-const { replaceEmoji } = useEmoji()
-const activeConversationId = ref(-1) // 选中的会话
-const collapse = computed(() => appStore.getCollapse) // 折叠菜单
-
-/** 计算消息最后发送时间距离现在过去了多久 */
-const lastMessageTimeMap = ref<Map<number, string>>(new Map<number, string>())
-const calculationLastMessageTime = () => {
-  kefuStore.getConversationList?.forEach((item) => {
-    lastMessageTimeMap.value.set(item.id, formatPast(item.lastMessageTime, 'YYYY-MM-DD'))
-  })
-}
-defineExpose({ calculationLastMessageTime })
-
-/** 打开右侧的消息列表 */
-const emits = defineEmits<{
-  (e: 'change', v: KeFuConversationRespVO): void
-}>()
-const openRightMessage = (item: KeFuConversationRespVO) => {
-  // 同一个会话则不处理
-  if (activeConversationId.value === item.id) {
-    return
-  }
-  activeConversationId.value = item.id
-  emits('change', item)
-}
-
-/** 获得消息类型 */
-const getConversationDisplayText = computed(
-  () => (lastMessageContentType: number, lastMessageContent: string) => {
-    switch (lastMessageContentType) {
-      case KeFuMessageContentTypeEnum.SYSTEM:
-        return '[系统消息]'
-      case KeFuMessageContentTypeEnum.VIDEO:
-        return '[视频消息]'
-      case KeFuMessageContentTypeEnum.IMAGE:
-        return '[图片消息]'
-      case KeFuMessageContentTypeEnum.PRODUCT:
-        return '[商品消息]'
-      case KeFuMessageContentTypeEnum.ORDER:
-        return '[订单消息]'
-      case KeFuMessageContentTypeEnum.VOICE:
-        return '[语音消息]'
-      case KeFuMessageContentTypeEnum.TEXT:
-        return replaceEmoji(jsonParse(lastMessageContent).text || lastMessageContent)
-      default:
-        return ''
-    }
-  }
-)
-
-//======================= 右键菜单 =======================
-const showRightMenu = ref(false) // 显示右键菜单
-const rightMenuStyle = ref<any>({}) // 右键菜单 Style
-const rightClickConversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO) // 右键选中的会话对象
-
-/** 打开右键菜单 */
-const rightClick = (mouseEvent: PointerEvent, item: KeFuConversationRespVO) => {
-  rightClickConversation.value = item
-  // 显示右键菜单
-  showRightMenu.value = true
-  rightMenuStyle.value = {
-    top: mouseEvent.clientY - 110 + 'px',
-    left: collapse.value ? mouseEvent.clientX - 80 + 'px' : mouseEvent.clientX - 210 + 'px'
-  }
-}
-/** 关闭右键菜单 */
-const closeRightMenu = () => {
-  showRightMenu.value = false
-}
-
-/** 置顶会话 */
-const handleUpdateConversationPinned = async (adminPinned: boolean) => {
-  // 1. 会话置顶/取消置顶
-  await updateConversationPinned({
-    id: rightClickConversation.value.id,
-    adminPinned
-  })
-  message.notifySuccess(adminPinned ? '置顶成功' : '取消置顶成功')
-  // 2. 关闭右键菜单，更新会话列表
-  closeRightMenu()
-  await kefuStore.updateConversation(rightClickConversation.value.id)
-}
-
-/** 删除会话 */
-const handleDeleteConversation = async () => {
-  // 1. 删除会话
-  await message.confirm('您确定要删除该会话吗？')
-  await deleteConversation(rightClickConversation.value.id)
-  // 2. 关闭右键菜单，更新会话列表
-  closeRightMenu()
-  kefuStore.deleteConversation(rightClickConversation.value.id)
-}
-
-/** 监听右键菜单的显示状态，添加点击事件监听器 */
-watch(showRightMenu, (val) => {
-  if (val) {
-    document.body.addEventListener('click', closeRightMenu)
-  } else {
-    document.body.removeEventListener('click', closeRightMenu)
-  }
-})
-
-const timer = ref<any>()
-/** 初始化 */
-onMounted(() => {
-  timer.value = setInterval(calculationLastMessageTime, 1000 * 10) // 十秒计算一次
-})
-/** 组件卸载前 */
-onBeforeUnmount(() => {
-  clearInterval(timer.value)
-  document.body.removeEventListener('click', closeRightMenu)
-})
-</script>
 
 <style lang="scss" scoped>
 .kefu {

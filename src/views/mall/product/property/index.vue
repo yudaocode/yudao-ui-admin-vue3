@@ -1,7 +1,88 @@
-<template>
-  <doc-alert title="【商品】商品属性" url="https://doc.iocoder.cn/mall/product-property/" />
+<!-- 商品属性列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
-  <!-- 搜索工作栏 -->
+import type { ProductPropertyPageReqVO, ProductPropertyRespVO } from '@/api/mall/product/property'
+
+import { deleteProperty, getPropertyPage } from '@/api/mall/product/property'
+import { dateFormatter } from '@/utils/formatTime'
+
+import PropertyForm from './modules/property-form.vue'
+
+defineOptions({ name: 'ProductProperty' })
+
+const message = useMessage()
+const { t } = useI18n()
+const { push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<ProductPropertyRespVO[]>([])
+const queryParams = reactive<ProductPropertyPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof PropertyForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getPropertyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value!.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑商品属性 */
+function handleForm(id?: number) {
+  formRef.value!.open(id)
+}
+
+/** 删除商品属性 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteProperty(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 跳转商品属性值列表 */
+function goValueList(id: number) {
+  push({ name: 'ProductPropertyValue', params: { propertyId: id } })
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
+<template>
+  <DocAlert title="【商品】商品属性" url="https://doc.iocoder.cn/mall/product-property/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       ref="queryFormRef"
@@ -35,7 +116,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -43,7 +124,7 @@
           v-hasPermi="['product:property:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -71,7 +152,7 @@
             v-hasPermi="['product:property:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -92,87 +173,10 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <PropertyForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <PropertyForm ref="formRef" @success="handleRefresh" />
 </template>
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import type { ProductPropertyRespVO } from '@/api/mall/product/property'
-import { deleteProperty, getPropertyPage } from '@/api/mall/product/property'
-import PropertyForm from './modules/property-form.vue'
-
-const { push } = useRouter()
-
-defineOptions({ name: 'ProductProperty' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ProductPropertyRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getPropertyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteProperty(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 跳转商品属性列表 */
-const goValueList = (id: number) => {
-  push({ name: 'ProductPropertyValue', params: { propertyId: id } })
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

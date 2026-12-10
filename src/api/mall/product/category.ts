@@ -31,7 +31,7 @@ export interface ProductCategoryListReqVO {
   parentIds?: number[] // 父分类编号数组
 }
 
-/** 创建商品分类 */
+/** 新增商品分类 */
 export const createCategory = async (data: ProductCategorySaveReqVO) => {
   return await request.post<number>({ url: '/product/category/create', data })
 }
@@ -46,12 +46,12 @@ export const deleteCategory = async (id: number) => {
   return await request.delete<boolean>({ url: '/product/category/delete?id=' + id })
 }
 
-/** 获得商品分类 */
+/** 查询商品分类 */
 export const getCategory = async (id: number) => {
   return await request.get<ProductCategoryRespVO>({ url: '/product/category/get?id=' + id })
 }
 
-/** 获得商品分类列表 */
+/** 查询商品分类列表 */
 export const getCategoryList = async (params: ProductCategoryListReqVO) => {
   return await request.get<ProductCategoryRespVO[]>({ url: '/product/category/list', params })
 }

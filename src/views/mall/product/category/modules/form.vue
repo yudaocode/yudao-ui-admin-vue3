@@ -1,5 +1,106 @@
+<!-- 商品分类新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { ProductCategoryRespVO, ProductCategorySaveReqVO } from '@/api/mall/product/category'
+
+import {
+  createCategory,
+  getCategory,
+  getCategoryList,
+  updateCategory
+} from '@/api/mall/product/category'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'ProductCategoryForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create 新增；update 编辑
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}商品分类`)
+const formLoading = ref(false)
+const formData = ref<Partial<ProductCategorySaveReqVO>>({
+  id: undefined,
+  parentId: 0,
+  name: '',
+  picUrl: '',
+  sort: 0,
+  status: CommonStatusEnum.ENABLE
+})
+const formRules = reactive<FormRules<ProductCategorySaveReqVO>>({
+  parentId: [{ required: true, message: '请选择上级分类', trigger: 'blur' }],
+  name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
+  picUrl: [{ required: true, message: '分类图片不能为空', trigger: 'blur' }],
+  sort: [{ required: true, message: '分类排序不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const categoryList = ref<ProductCategoryRespVO[]>([]) // 一级分类，作为上级分类选项
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getCategory(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+  // 加载一级分类
+  categoryList.value = await getCategoryList({ parentId: 0 })
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as ProductCategorySaveReqVO
+    if (formType.value === 'create') {
+      await createCategory(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateCategory(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    parentId: 0,
+    name: '',
+    picUrl: '',
+    sort: 0,
+    status: CommonStatusEnum.ENABLE
+  }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog v-model="dialogVisible" :title="title">
     <el-form
       ref="formRef"
       :model="formData"
@@ -46,100 +147,3 @@
     </template>
   </Dialog>
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import type { ProductCategorySaveReqVO } from '@/api/mall/product/category'
-import {
-  createCategory,
-  getCategory,
-  getCategoryList,
-  updateCategory
-} from '@/api/mall/product/category'
-
-defineOptions({ name: 'ProductCategory' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<ProductCategorySaveReqVO>>({
-  id: undefined,
-  parentId: 0,
-  name: '',
-  picUrl: '',
-  sort: 0,
-  status: CommonStatusEnum.ENABLE
-})
-const formRules = reactive({
-  parentId: [{ required: true, message: '请选择上级分类', trigger: 'blur' }],
-  name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
-  picUrl: [{ required: true, message: '分类图片不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '分类排序不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const categoryList = ref<any[]>([]) // 分类树
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getCategory(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 获得分类树
-  categoryList.value = await getCategoryList({ parentId: 0 })
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as ProductCategorySaveReqVO
-    if (formType.value === 'create') {
-      await createCategory(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateCategory(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    parentId: 0,
-    name: '',
-    picUrl: '',
-    sort: 0,
-    status: CommonStatusEnum.ENABLE
-  }
-  formRef.value?.resetFields()
-}
-</script>

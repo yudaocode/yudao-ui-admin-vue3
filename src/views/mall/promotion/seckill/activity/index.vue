@@ -1,8 +1,122 @@
+<!-- 秒杀活动列表页 -->
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
+import type {
+  SeckillActivityPageReqVO,
+  SeckillActivityRespVO
+} from '@/api/mall/promotion/seckill/seckill-activity'
+import type { SeckillConfigRespVO } from '@/api/mall/promotion/seckill/seckill-config'
+
+import {
+  closeSeckillActivity,
+  deleteSeckillActivity,
+  getSeckillActivityPage
+} from '@/api/mall/promotion/seckill/seckill-activity'
+import { getSeckillConfigList } from '@/api/mall/promotion/seckill/seckill-config'
+import { fenToYuan } from '@/utils'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { fenToYuanFormat } from '@/utils/formatter'
+import { dateFormatter, formatDate } from '@/utils/formatTime'
+
+import SeckillActivityForm from './modules/form.vue'
+
+defineOptions({ name: 'SeckillActivity' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<SeckillActivityRespVO[]>([])
+const queryParams = reactive<SeckillActivityPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof SeckillActivityForm>>()
+const configList = ref<SeckillConfigRespVO[]>([]) // 时段配置精简列表
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSeckillActivityPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑秒杀活动 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 关闭秒杀活动 */
+async function handleClose(id: number) {
+  try {
+    await message.confirm('确认关闭该秒杀活动吗？')
+    // 发起关闭
+    await closeSeckillActivity(id)
+    message.success('关闭成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 删除秒杀活动 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteSeckillActivity(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 格式化秒杀时段：名称[开始时间 ~ 结束时间] */
+function formatConfigNames(configId) {
+  const config = configList.value.find((item) => item.id === configId)
+  return config != null ? `${config.name}[${config.startTime} ~ ${config.endTime}]` : ''
+}
+
+/** 格式化秒杀价：取活动商品的最低秒杀价 */
+function formatSeckillPrice(products) {
+  const seckillPrice = Math.min(...products.map((item) => item.seckillPrice))
+  return `￥${fenToYuan(seckillPrice)}`
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  // 获得秒杀时间段
+  configList.value = await getSeckillConfigList()
+})
+</script>
+
 <template>
-  <doc-alert title="【营销】秒杀活动" url="https://doc.iocoder.cn/mall/promotion-seckill/" />
+  <DocAlert title="【营销】秒杀活动" url="https://doc.iocoder.cn/mall/promotion-seckill/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -36,11 +150,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['promotion:seckill-activity:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -97,7 +211,7 @@
       </el-table-column>
       <el-table-column label="活动状态" align="center" prop="status" min-width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="库存" align="center" prop="stock" min-width="80" />
@@ -114,7 +228,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['promotion:seckill-activity:update']"
           >
             编辑
@@ -145,120 +259,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <SeckillActivityForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <SeckillActivityForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type {
-  SeckillActivityPageReqVO,
-  SeckillActivityRespVO
-} from '@/api/mall/promotion/seckill/seckillActivity'
-import {
-  closeSeckillActivity,
-  deleteSeckillActivity,
-  getSeckillActivityPage
-} from '@/api/mall/promotion/seckill/seckillActivity'
-import type { SeckillConfigRespVO } from '@/api/mall/promotion/seckill/seckillConfig'
-import { getSeckillConfigList } from '@/api/mall/promotion/seckill/seckillConfig'
-import SeckillActivityForm from './modules/form.vue'
-import { formatDate } from '@/utils/formatTime'
-import { fenToYuanFormat } from '@/utils/formatter'
-import { fenToYuan } from '@/utils'
-
-defineOptions({ name: 'SeckillActivity' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<SeckillActivityRespVO[]>([]) // 列表的数据
-const queryParams = reactive<SeckillActivityPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getSeckillActivityPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 关闭按钮操作 */
-const handleClose = async (id: number) => {
-  try {
-    // 关闭的二次确认
-    await message.confirm('确认关闭该秒杀活动吗？')
-    // 发起关闭
-    await closeSeckillActivity(id)
-    message.success('关闭成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteSeckillActivity(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-const configList = ref<SeckillConfigRespVO[]>([]) // 时段配置精简列表
-const formatConfigNames = (configId) => {
-  const config = configList.value.find((item) => item.id === configId)
-  return config != null ? `${config.name}[${config.startTime} ~ ${config.endTime}]` : ''
-}
-
-const formatSeckillPrice = (products) => {
-  const seckillPrice = Math.min(...products.map((item) => item.seckillPrice))
-  return `￥${fenToYuan(seckillPrice)}`
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 获得秒杀时间段
-  configList.value = await getSeckillConfigList()
-})
-</script>

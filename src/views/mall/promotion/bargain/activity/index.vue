@@ -1,8 +1,104 @@
+<!-- 砍价活动列表页 -->
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
+import type {
+  BargainActivityPageItemRespVO,
+  BargainActivityPageReqVO
+} from '@/api/mall/promotion/bargain/bargain-activity'
+
+import {
+  closeBargainActivity,
+  getBargainActivityPage
+} from '@/api/mall/promotion/bargain/bargain-activity'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { fenToYuanFormat } from '@/utils/formatter'
+
+import BargainActivityForm from './modules/form.vue'
+
+defineOptions({ name: 'PromotionBargainActivity' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BargainActivityPageItemRespVO[]>([])
+const queryParams = reactive<BargainActivityPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof BargainActivityForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getBargainActivityPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑砍价活动 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除砍价活动 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await closeBargainActivity(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+// TODO 芋艿：这里要改下
+/** 关闭砍价活动 */
+async function handleClose(id: number) {
+  try {
+    await message.confirm('确认关闭该砍价活动吗？')
+    // 发起关闭
+    await closeBargainActivity(id)
+    message.success('关闭成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="【营销】砍价活动" url="https://doc.iocoder.cn/mall/promotion-bargain/" />
+  <DocAlert title="【营销】砍价活动" url="https://doc.iocoder.cn/mall/promotion-bargain/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -36,11 +132,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['promotion:bargain-activity:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -88,7 +184,7 @@
       <el-table-column label="助力人数" prop="helpUserCount" min-width="100" />
       <el-table-column label="活动状态" align="center" prop="status" min-width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="库存" align="center" prop="stock" min-width="80" />
@@ -105,7 +201,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['promotion:bargain-activity:update']"
           >
             编辑
@@ -136,104 +232,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <BargainActivityForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <BargainActivityForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type {
-  BargainActivityPageItemRespVO,
-  BargainActivityPageReqVO
-} from '@/api/mall/promotion/bargain/bargainActivity'
-import {
-  closeBargainActivity,
-  getBargainActivityPage
-} from '@/api/mall/promotion/bargain/bargainActivity'
-import BargainActivityForm from './modules/form.vue'
-import { formatDate } from '@/utils/formatTime'
-import { fenToYuanFormat } from '@/utils/formatter'
-
-defineOptions({ name: 'PromotionBargainActivity' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<BargainActivityPageItemRespVO[]>([]) // 列表的数据
-const queryParams = reactive<BargainActivityPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getBargainActivityPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-// TODO 芋艿：这里要改下
-/** 关闭按钮操作 */
-const handleClose = async (id: number) => {
-  try {
-    // 关闭的二次确认
-    await message.confirm('确认关闭该砍价活动吗？')
-    // 发起关闭
-    await closeBargainActivity(id)
-    message.success('关闭成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await closeBargainActivity(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-})
-</script>

@@ -52,7 +52,7 @@ export interface DeliveryExpressExportReqVO {
   createTime?: string[] // 创建时间
 }
 
-/** 获得快递公司分页 */
+/** 查询快递公司分页 */
 export const getDeliveryExpressPage = async (params: DeliveryExpressPageReqVO) => {
   return await request.get<PageResult<DeliveryExpressRespVO[]>>({
     url: '/trade/delivery/express/page',
@@ -60,19 +60,19 @@ export const getDeliveryExpressPage = async (params: DeliveryExpressPageReqVO) =
   })
 }
 
-/** 获得快递公司 */
+/** 查询快递公司 */
 export const getDeliveryExpress = async (id: number) => {
   return await request.get<DeliveryExpressRespVO>({ url: '/trade/delivery/express/get?id=' + id })
 }
 
-/** 获取快递公司精简信息列表 */
+/** 查询快递公司精简列表 */
 export const getSimpleDeliveryExpressList = async () => {
   return await request.get<DeliveryExpressSimpleRespVO[]>({
     url: '/trade/delivery/express/list-all-simple'
   })
 }
 
-/** 创建快递公司 */
+/** 新增快递公司 */
 export const createDeliveryExpress = async (data: DeliveryExpressCreateReqVO) => {
   return await request.post<number>({ url: '/trade/delivery/express/create', data })
 }
@@ -88,6 +88,6 @@ export const deleteDeliveryExpress = async (id: number) => {
 }
 
 /** 导出快递公司 Excel */
-export const exportDeliveryExpressExcel = async (params: DeliveryExpressExportReqVO) => {
+export const exportDeliveryExpress = async (params: DeliveryExpressExportReqVO) => {
   return await request.download({ url: '/trade/delivery/express/export-excel', params })
 }

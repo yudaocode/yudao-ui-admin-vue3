@@ -1,5 +1,196 @@
+<!-- 会员统计页 -->
+<script lang="ts" setup>
+import type { EChartsOption } from 'echarts'
+
+import type {
+  MemberAreaStatisticsRespVO,
+  MemberSexStatisticsRespVO,
+  MemberSummaryRespVO,
+  MemberTerminalStatisticsRespVO
+} from '@/api/mall/statistics/member'
+import type { DictDataType } from '@/utils/dict'
+
+import {
+  getMemberAreaStatisticsList,
+  getMemberSexStatisticsList,
+  getMemberSummary,
+  getMemberTerminalStatisticsList
+} from '@/api/mall/statistics/member'
+import china from '@/assets/map/json/china.json'
+import { CardTitle } from '@/components/Card'
+import { SummaryCard } from '@/components/SummaryCard'
+import echarts from '@/plugins/echarts'
+import { areaReplace, fenToYuan, fenToYuanNumber } from '@/utils'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { fenToYuanFormat } from '@/utils/formatter'
+
+import { MemberFunnelCard, MemberTerminalCard } from './components'
+
+defineOptions({ name: 'MemberStatistics' })
+
+const loading = ref(true)
+const summary = ref<MemberSummaryRespVO>() // 会员统计数据
+const areaStatisticsList = shallowRef<MemberAreaStatisticsRespVO[]>() // 省份会员统计
+
+// 注册地图
+echarts?.registerMap('china', china as any)
+
+const terminalChartOptions = reactive<EChartsOption>({
+  tooltip: {
+    trigger: 'item',
+    confine: true,
+    formatter: '{a} <br/>{b} : {c} ({d}%)'
+  },
+  legend: {
+    orient: 'vertical',
+    left: 'right'
+  },
+  roseType: 'area',
+  series: [
+    {
+      name: '会员终端',
+      type: 'pie',
+      label: {
+        show: false
+      },
+      labelLine: {
+        show: false
+      },
+      data: []
+    }
+  ]
+}) as EChartsOption
+
+const sexChartOptions = reactive<EChartsOption>({
+  tooltip: {
+    trigger: 'item',
+    confine: true,
+    formatter: '{a} <br/>{b} : {c} ({d}%)'
+  },
+  legend: {
+    orient: 'vertical',
+    left: 'right'
+  },
+  roseType: 'area',
+  series: [
+    {
+      name: '会员性别',
+      type: 'pie',
+      label: {
+        show: false
+      },
+      labelLine: {
+        show: false
+      },
+      data: []
+    }
+  ]
+}) as EChartsOption
+
+const areaChartOptions = reactive<EChartsOption>({
+  tooltip: {
+    trigger: 'item',
+    formatter: (params: any) => {
+      return `${params?.data?.areaName || params?.name}<br/>
+会员数量：${params?.data?.userCount || 0}<br/>
+订单创建数量：${params?.data?.orderCreateUserCount || 0}<br/>
+订单支付数量：${params?.data?.orderPayUserCount || 0}<br/>
+订单支付金额：${fenToYuan(params?.data?.orderPayPrice || 0)}`
+    }
+  },
+  visualMap: {
+    text: ['高', '低'],
+    realtime: false,
+    calculable: true,
+    top: 'middle',
+    inRange: {
+      color: ['#fff', '#3b82f6']
+    }
+  },
+  series: [
+    {
+      name: '会员地域分布',
+      type: 'map',
+      map: 'china',
+      roam: false,
+      selectedMode: false,
+      data: []
+    }
+  ]
+}) as EChartsOption
+
+/** 加载会员统计 */
+async function loadMemberSummary() {
+  summary.value = await getMemberSummary()
+}
+
+/** 按照省份，加载会员统计列表 */
+async function loadMemberAreaStatisticsList() {
+  const list = await getMemberAreaStatisticsList()
+  areaStatisticsList.value = list.map((item: MemberAreaStatisticsRespVO) => {
+    return {
+      ...item,
+      areaName: areaReplace(item.areaName)
+    }
+  })
+  let min = 0
+  let max = 0
+  areaChartOptions.series![0].data = areaStatisticsList.value.map((item) => {
+    min = Math.min(min, item.orderPayUserCount || 0)
+    max = Math.max(max, item.orderPayUserCount || 0)
+    return { ...item, name: item.areaName, value: item.orderPayUserCount || 0 }
+  })
+  areaChartOptions.visualMap!['min'] = min
+  areaChartOptions.visualMap!['max'] = max
+}
+
+/** 按照性别，加载会员统计列表 */
+async function loadMemberSexStatisticsList() {
+  const list = await getMemberSexStatisticsList()
+  const dictDataList = getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)
+  dictDataList.push({ label: '未知', value: null } as any)
+  sexChartOptions.series![0].data = dictDataList.map((dictData: DictDataType) => {
+    const userCount = list.find(
+      (item: MemberSexStatisticsRespVO) => item.sex === dictData.value
+    )?.userCount
+    return {
+      name: dictData.label,
+      value: userCount || 0
+    }
+  })
+}
+
+/** 按照终端，加载会员统计列表 */
+async function loadMemberTerminalStatisticsList() {
+  const list = await getMemberTerminalStatisticsList()
+  const dictDataList = getIntDictOptions(DICT_TYPE.TERMINAL)
+  dictDataList.push({ label: '未知', value: null } as any)
+  terminalChartOptions.series![0].data = dictDataList.map((dictData: DictDataType) => {
+    const userCount = list.find(
+      (item: MemberTerminalStatisticsRespVO) => item.terminal === dictData.value
+    )?.userCount
+    return {
+      name: dictData.label,
+      value: userCount || 0
+    }
+  })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  loading.value = true
+  await Promise.all([
+    loadMemberSummary(),
+    loadMemberTerminalStatisticsList(),
+    loadMemberAreaStatisticsList(),
+    loadMemberSexStatisticsList()
+  ])
+  loading.value = false
+})
+</script>
+
 <template>
-  <doc-alert title="【统计】会员、商品、交易统计" url="https://doc.iocoder.cn/mall/statistics/" />
+  <DocAlert title="【统计】会员、商品、交易统计" url="https://doc.iocoder.cn/mall/statistics/" />
 
   <div class="flex flex-col">
     <el-row :gutter="16" class="summary">
@@ -120,192 +311,7 @@
     </el-row>
   </div>
 </template>
-<script lang="ts" setup>
-import type {
-  MemberAreaStatisticsRespVO,
-  MemberSexStatisticsRespVO,
-  MemberSummaryRespVO,
-  MemberTerminalStatisticsRespVO
-} from '@/api/mall/statistics/member'
-import {
-  getMemberAreaStatisticsList,
-  getMemberSexStatisticsList,
-  getMemberSummary,
-  getMemberTerminalStatisticsList
-} from '@/api/mall/statistics/member'
-import { SummaryCard } from '@/components/SummaryCard'
-import { EChartsOption } from 'echarts'
-import china from '@/assets/map/json/china.json'
-import { areaReplace, fenToYuan, fenToYuanNumber } from '@/utils'
-import { DICT_TYPE, DictDataType, getIntDictOptions } from '@/utils/dict'
-import echarts from '@/plugins/echarts'
-import { fenToYuanFormat } from '@/utils/formatter'
-import { MemberFunnelCard, MemberTerminalCard } from './components'
-import { CardTitle } from '@/components/Card'
 
-/** 会员统计 */
-defineOptions({ name: 'MemberStatistics' })
-
-const loading = ref(true) // 加载中
-const summary = ref<MemberSummaryRespVO>() // 会员统计数据
-const areaStatisticsList = shallowRef<MemberAreaStatisticsRespVO[]>() // 省份会员统计
-
-// 注册地图
-echarts?.registerMap('china', china as any)
-
-const terminalChartOptions = reactive<EChartsOption>({
-  tooltip: {
-    trigger: 'item',
-    confine: true,
-    formatter: '{a} <br/>{b} : {c} ({d}%)'
-  },
-  legend: {
-    orient: 'vertical',
-    left: 'right'
-  },
-  roseType: 'area',
-  series: [
-    {
-      name: '会员终端',
-      type: 'pie',
-      label: {
-        show: false
-      },
-      labelLine: {
-        show: false
-      },
-      data: []
-    }
-  ]
-}) as EChartsOption
-
-const sexChartOptions = reactive<EChartsOption>({
-  tooltip: {
-    trigger: 'item',
-    confine: true,
-    formatter: '{a} <br/>{b} : {c} ({d}%)'
-  },
-  legend: {
-    orient: 'vertical',
-    left: 'right'
-  },
-  roseType: 'area',
-  series: [
-    {
-      name: '会员性别',
-      type: 'pie',
-      label: {
-        show: false
-      },
-      labelLine: {
-        show: false
-      },
-      data: []
-    }
-  ]
-}) as EChartsOption
-
-const areaChartOptions = reactive<EChartsOption>({
-  tooltip: {
-    trigger: 'item',
-    formatter: (params: any) => {
-      return `${params?.data?.areaName || params?.name}<br/>
-会员数量：${params?.data?.userCount || 0}<br/>
-订单创建数量：${params?.data?.orderCreateUserCount || 0}<br/>
-订单支付数量：${params?.data?.orderPayUserCount || 0}<br/>
-订单支付金额：${fenToYuan(params?.data?.orderPayPrice || 0)}`
-    }
-  },
-  visualMap: {
-    text: ['高', '低'],
-    realtime: false,
-    calculable: true,
-    top: 'middle',
-    inRange: {
-      color: ['#fff', '#3b82f6']
-    }
-  },
-  series: [
-    {
-      name: '会员地域分布',
-      type: 'map',
-      map: 'china',
-      roam: false,
-      selectedMode: false,
-      data: []
-    }
-  ]
-}) as EChartsOption
-
-/** 查询会员统计 */
-const loadMemberSummary = async () => {
-  summary.value = await getMemberSummary()
-}
-
-/** 按照省份，查询会员统计列表 */
-const loadMemberAreaStatisticsList = async () => {
-  const list = await getMemberAreaStatisticsList()
-  areaStatisticsList.value = list.map((item: MemberAreaStatisticsRespVO) => {
-    return {
-      ...item,
-      areaName: areaReplace(item.areaName)
-    }
-  })
-  let min = 0
-  let max = 0
-  areaChartOptions.series![0].data = areaStatisticsList.value.map((item) => {
-    min = Math.min(min, item.orderPayUserCount || 0)
-    max = Math.max(max, item.orderPayUserCount || 0)
-    return { ...item, name: item.areaName, value: item.orderPayUserCount || 0 }
-  })
-  areaChartOptions.visualMap!['min'] = min
-  areaChartOptions.visualMap!['max'] = max
-}
-
-/** 按照性别，查询会员统计列表 */
-const loadMemberSexStatisticsList = async () => {
-  const list = await getMemberSexStatisticsList()
-  const dictDataList = getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)
-  dictDataList.push({ label: '未知', value: null } as any)
-  sexChartOptions.series![0].data = dictDataList.map((dictData: DictDataType) => {
-    const userCount = list.find(
-      (item: MemberSexStatisticsRespVO) => item.sex === dictData.value
-    )?.userCount
-    return {
-      name: dictData.label,
-      value: userCount || 0
-    }
-  })
-}
-
-/** 按照终端，查询会员统计列表 */
-const loadMemberTerminalStatisticsList = async () => {
-  const list = await getMemberTerminalStatisticsList()
-  const dictDataList = getIntDictOptions(DICT_TYPE.TERMINAL)
-  dictDataList.push({ label: '未知', value: null } as any)
-  terminalChartOptions.series![0].data = dictDataList.map((dictData: DictDataType) => {
-    const userCount = list.find(
-      (item: MemberTerminalStatisticsRespVO) => item.terminal === dictData.value
-    )?.userCount
-    return {
-      name: dictData.label,
-      value: userCount || 0
-    }
-  })
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  loading.value = true
-  await Promise.all([
-    loadMemberSummary(),
-    loadMemberTerminalStatisticsList(),
-    loadMemberAreaStatisticsList(),
-    loadMemberSexStatisticsList()
-  ])
-  loading.value = false
-})
-</script>
 <style lang="scss" scoped>
 .summary {
   .el-col {

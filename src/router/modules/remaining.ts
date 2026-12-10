@@ -592,7 +592,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'after-sale/detail/:id(\\d+)',
-        component: () => import('@/views/mall/trade/afterSale/detail/index.vue'),
+        component: () => import('@/views/mall/trade/after-sale/detail/index.vue'),
         name: 'TradeAfterSaleDetail',
         meta: { title: '退款详情', icon: 'ep:view', activeMenu: '/mall/trade/after-sale' }
       }

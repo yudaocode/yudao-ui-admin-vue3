@@ -1,22 +1,15 @@
 <!-- 商品发布 - 商品详情 -->
-<template>
-  <el-form ref="formRef" :model="formData" :rules="rules" label-width="120px" :disabled="isDetail">
-    <!--富文本编辑器组件-->
-    <el-form-item label="商品详情" prop="description">
-      <Editor :readonly="isDetail" v-model:modelValue="formData.description" />
-    </el-form-item>
-  </el-form>
-</template>
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+import type { PropType } from 'vue'
+
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
+
 import { Editor } from '@/components/Editor'
-import { PropType } from 'vue'
-import { propTypes } from '@/utils/propTypes'
 import { copyValueToTarget } from '@/utils'
+import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'ProductDescriptionForm' })
-
-const message = useMessage() // 消息弹窗
 
 const props = defineProps({
   propFormData: {
@@ -26,14 +19,31 @@ const props = defineProps({
   activeName: propTypes.string.def(''),
   isDetail: propTypes.bool.def(false) // 是否作为详情组件
 })
-const formRef = ref() // 表单Ref
+const emit = defineEmits<{ 'update:activeName': [value: string] }>()
+
+const message = useMessage()
+
+const formRef = ref<FormInstance>()
 const formData = ref<Partial<ProductSpuSaveReqVO>>({
   description: '' // 商品详情
 })
-// 表单规则
 const rules = reactive({
   description: [required]
 })
+
+/** 表单校验 */
+async function validate() {
+  if (!formRef) return
+  try {
+    await unref(formRef)?.validate()
+    // 校验通过更新数据
+    Object.assign(props.propFormData, formData.value)
+  } catch (e) {
+    message.error('【商品详情】不完善，请填写相关信息')
+    emit('update:activeName', 'description')
+    throw e // 目的截断之后的校验
+  }
+}
 
 /** 富文本编辑器如果输入过再清空会有残留，需再重置一次 */
 watch(
@@ -63,19 +73,14 @@ watch(
   }
 )
 
-/** 表单校验 */
-const emit = defineEmits(['update:activeName'])
-const validate = async () => {
-  if (!formRef) return
-  try {
-    await unref(formRef)?.validate()
-    // 校验通过更新数据
-    Object.assign(props.propFormData, formData.value)
-  } catch (e) {
-    message.error('【商品详情】不完善，请填写相关信息')
-    emit('update:activeName', 'description')
-    throw e // 目的截断之后的校验
-  }
-}
 defineExpose({ validate })
 </script>
+
+<template>
+  <el-form ref="formRef" :model="formData" :rules="rules" label-width="120px" :disabled="isDetail">
+    <!--富文本编辑器组件-->
+    <el-form-item label="商品详情" prop="description">
+      <Editor :readonly="isDetail" v-model:modelValue="formData.description" />
+    </el-form-item>
+  </el-form>
+</template>

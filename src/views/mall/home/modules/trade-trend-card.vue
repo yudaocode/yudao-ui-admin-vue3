@@ -1,42 +1,26 @@
-<template>
-  <el-card shadow="never">
-    <template #header>
-      <div class="flex flex-row items-center justify-between">
-        <CardTitle title="交易量趋势" />
-        <!-- 查询条件 -->
-        <div class="flex flex-row items-center gap-2">
-          <el-radio-group v-model="timeRangeType" @change="handleTimeRangeTypeChange">
-            <el-radio-button v-for="[key, value] in timeRange.entries()" :key="key" :value="key">
-              {{ value.name }}
-            </el-radio-button>
-          </el-radio-group>
-        </div>
-      </div>
-    </template>
-    <!-- 折线图 -->
-    <Echart :height="300" :options="eChartOptions" />
-  </el-card>
-</template>
 <script lang="ts" setup>
-import dayjs, { Dayjs } from 'dayjs'
-import { EChartsOption } from 'echarts'
+import type { Dayjs } from 'dayjs'
+import type { EChartsOption } from 'echarts'
+
+import dayjs from 'dayjs'
+
 import { getOrderCountTrendComparison } from '@/api/mall/statistics/trade'
+import { CardTitle } from '@/components/Card'
 import { fenToYuanNumber } from '@/utils'
 import { formatDate } from '@/utils/formatTime'
-import { CardTitle } from '@/components/Card'
 
 /** 交易量趋势 */
 defineOptions({ name: 'TradeTrendCard' })
 
+/** 日期类型 */
 enum TimeRangeTypeEnum {
   DAY30 = 1,
   WEEK = 7,
   MONTH = 30,
   YEAR = 365
-} // 日期类型
+}
 const timeRangeType = ref(TimeRangeTypeEnum.DAY30) // 日期快捷选择按钮, 默认30天
-const loading = ref(true) // 加载中
-// 时间范围 Map
+const loading = ref(true)
 const timeRange = new Map()
   .set(TimeRangeTypeEnum.DAY30, {
     name: '30天',
@@ -71,8 +55,7 @@ const timeRange = new Map()
       { name: '去年数量', type: 'line', smooth: true, data: [] },
       { name: '今年数量', type: 'line', smooth: true, data: [] }
     ]
-  })
-/** 图表配置 */
+  }) // 各时间范围的名称和图表系列
 const eChartOptions = reactive<EChartsOption>({
   grid: {
     left: 20,
@@ -140,7 +123,7 @@ const eChartOptions = reactive<EChartsOption>({
 }) as EChartsOption
 
 /** 时间范围类型单选按钮选中 */
-const handleTimeRangeTypeChange = async () => {
+async function handleTimeRangeTypeChange() {
   // 设置时间范围
   let beginTime: Dayjs
   let endTime: Dayjs
@@ -167,11 +150,11 @@ const handleTimeRangeTypeChange = async () => {
   await loadOrderCountTrendComparison(beginTime, endTime)
 }
 
-/** 查询订单数量趋势对照数据 */
-const loadOrderCountTrendComparison = async (
+/** 加载订单数量趋势对照数据 */
+async function loadOrderCountTrendComparison(
   beginTime: dayjs.ConfigType,
   endTime: dayjs.ConfigType
-) => {
+) {
   loading.value = true
   // 查询数据
   const list = await getOrderCountTrendComparison(timeRangeType.value, beginTime, endTime)
@@ -197,8 +180,28 @@ const loadOrderCountTrendComparison = async (
   loading.value = false
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(() => {
   handleTimeRangeTypeChange()
 })
 </script>
+
+<template>
+  <el-card shadow="never">
+    <template #header>
+      <div class="flex flex-row items-center justify-between">
+        <CardTitle title="交易量趋势" />
+        <!-- 查询条件 -->
+        <div class="flex flex-row items-center gap-2">
+          <el-radio-group v-model="timeRangeType" @change="handleTimeRangeTypeChange">
+            <el-radio-button v-for="[key, value] in timeRange.entries()" :key="key" :value="key">
+              {{ value.name }}
+            </el-radio-button>
+          </el-radio-group>
+        </div>
+      </div>
+    </template>
+    <!-- 折线图 -->
+    <Echart :height="300" :options="eChartOptions" />
+  </el-card>
+</template>

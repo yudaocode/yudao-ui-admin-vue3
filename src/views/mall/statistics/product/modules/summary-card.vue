@@ -1,3 +1,173 @@
+<script lang="ts" setup>
+import type { EChartsOption } from 'echarts'
+
+import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
+import type { ProductStatisticsRespVO } from '@/api/mall/statistics/product'
+
+import dayjs from 'dayjs'
+
+import {
+  exportProductStatistics,
+  getProductStatisticsAnalyse,
+  getProductStatisticsList
+} from '@/api/mall/statistics/product'
+import { CardTitle } from '@/components/Card'
+import { SummaryCard } from '@/components/SummaryCard'
+import { calculateRelativeRate, fenToYuanNumber } from '@/utils'
+import download from '@/utils/download'
+import * as DateUtil from '@/utils/formatTime'
+
+/** 商品概况 */
+defineOptions({ name: 'ProductSummary' })
+
+const message = useMessage()
+
+const trendLoading = ref(true)
+const exportLoading = ref(false)
+const trendSummary = ref<DataComparisonRespVO<ProductStatisticsRespVO>>() // 商品状况统计数据
+const shortcutDateRangePicker = ref()
+
+const lineChartOptions = reactive<EChartsOption>({
+  dataset: {
+    dimensions: ['time', 'browseCount', 'browseUserCount', 'orderPayPrice', 'afterSaleRefundPrice'],
+    source: []
+  },
+  grid: {
+    left: 20,
+    right: 20,
+    bottom: 20,
+    top: 80,
+    containLabel: true
+  },
+  legend: {
+    top: 50
+  },
+  series: [
+    { name: '商品浏览量', type: 'line', smooth: true, itemStyle: { color: '#B37FEB' } },
+    { name: '商品访客数', type: 'line', smooth: true, itemStyle: { color: '#FFAB2B' } },
+    { name: '支付金额', type: 'bar', yAxisIndex: 1, itemStyle: { color: '#1890FF' } },
+    { name: '退款金额', type: 'bar', yAxisIndex: 1, itemStyle: { color: '#00C050' } }
+  ],
+  toolbox: {
+    feature: {
+      // 数据区域缩放
+      dataZoom: {
+        yAxisIndex: false // Y轴不缩放
+      },
+      brush: {
+        type: ['lineX', 'clear'] // 区域缩放按钮、还原按钮
+      },
+      saveAsImage: { show: true, name: '商品状况' } // 保存为图片
+    }
+  },
+  tooltip: {
+    trigger: 'axis',
+    axisPointer: {
+      type: 'cross'
+    },
+    padding: [5, 10]
+  },
+  xAxis: {
+    type: 'category',
+    boundaryGap: true,
+    axisTick: {
+      show: false
+    }
+  },
+  yAxis: [
+    {
+      type: 'value',
+      name: '金额',
+      axisLine: {
+        show: false
+      },
+      axisTick: {
+        show: false
+      },
+      axisLabel: {
+        color: '#7F8B9C'
+      },
+      splitLine: {
+        show: true,
+        lineStyle: {
+          color: '#F5F7F9'
+        }
+      }
+    },
+    {
+      type: 'value',
+      name: '数量',
+      axisLine: {
+        show: false
+      },
+      axisTick: {
+        show: false
+      },
+      axisLabel: {
+        color: '#7F8B9C'
+      },
+      splitLine: {
+        show: true,
+        lineStyle: {
+          color: '#F5F7F9'
+        }
+      }
+    }
+  ]
+}) as EChartsOption
+
+/** 查询商品状况 */
+async function getProductTrendData() {
+  trendLoading.value = true
+  // 1. 处理时间: 开始与截止在同一天的, 折线图出不来, 需要延长一天
+  const times = shortcutDateRangePicker.value.times
+  if (DateUtil.isSameDay(times[0], times[1])) {
+    // 前天
+    times[0] = DateUtil.formatDate(dayjs(times[0]).subtract(1, 'd'))
+  }
+  // 查询数据
+  await Promise.all([getProductTrendSummary(), loadProductStatisticsList()])
+  trendLoading.value = false
+}
+
+/** 查询商品状况数据统计 */
+async function getProductTrendSummary() {
+  const times = shortcutDateRangePicker.value.times
+  trendSummary.value = await getProductStatisticsAnalyse({ times })
+}
+
+/** 查询商品状况数据列表 */
+async function loadProductStatisticsList() {
+  // 查询数据
+  const times = shortcutDateRangePicker.value.times
+  const list: ProductStatisticsRespVO[] = await getProductStatisticsList({ times })
+  // 处理数据
+  for (let item of list) {
+    item.orderPayPrice = fenToYuanNumber(item.orderPayPrice)
+    item.afterSaleRefundPrice = fenToYuanNumber(item.afterSaleRefundPrice)
+  }
+  // 更新 Echarts 数据
+  if (lineChartOptions.dataset && lineChartOptions.dataset['source']) {
+    lineChartOptions.dataset['source'] = list
+  }
+}
+
+/** 导出商品状况 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const times = shortcutDateRangePicker.value.times
+    const data = await exportProductStatistics({ times })
+    download.excel(data, '商品状况.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+</script>
+
 <template>
   <el-card shadow="never">
     <template #header>
@@ -134,172 +304,5 @@
     </el-skeleton>
   </el-card>
 </template>
-<script lang="ts" setup>
-import type { ProductStatisticsRespVO } from '@/api/mall/statistics/product'
-import {
-  exportProductStatisticsExcel,
-  getProductStatisticsAnalyse,
-  getProductStatisticsList
-} from '@/api/mall/statistics/product'
-import { SummaryCard } from '@/components/SummaryCard'
-import { EChartsOption } from 'echarts'
-import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
-import { calculateRelativeRate, fenToYuanNumber } from '@/utils'
-import download from '@/utils/download'
-import { CardTitle } from '@/components/Card'
-import * as DateUtil from '@/utils/formatTime'
-import dayjs from 'dayjs'
 
-/** 商品概况 */
-defineOptions({ name: 'ProductSummary' })
-
-const message = useMessage() // 消息弹窗
-
-const trendLoading = ref(true) // 商品状态加载中
-const exportLoading = ref(false) // 导出的加载中
-const trendSummary = ref<DataComparisonRespVO<ProductStatisticsRespVO>>() // 商品状况统计数据
-const shortcutDateRangePicker = ref()
-
-/** 折线图配置 */
-const lineChartOptions = reactive<EChartsOption>({
-  dataset: {
-    dimensions: ['time', 'browseCount', 'browseUserCount', 'orderPayPrice', 'afterSaleRefundPrice'],
-    source: []
-  },
-  grid: {
-    left: 20,
-    right: 20,
-    bottom: 20,
-    top: 80,
-    containLabel: true
-  },
-  legend: {
-    top: 50
-  },
-  series: [
-    { name: '商品浏览量', type: 'line', smooth: true, itemStyle: { color: '#B37FEB' } },
-    { name: '商品访客数', type: 'line', smooth: true, itemStyle: { color: '#FFAB2B' } },
-    { name: '支付金额', type: 'bar', yAxisIndex: 1, itemStyle: { color: '#1890FF' } },
-    { name: '退款金额', type: 'bar', yAxisIndex: 1, itemStyle: { color: '#00C050' } }
-  ],
-  toolbox: {
-    feature: {
-      // 数据区域缩放
-      dataZoom: {
-        yAxisIndex: false // Y轴不缩放
-      },
-      brush: {
-        type: ['lineX', 'clear'] // 区域缩放按钮、还原按钮
-      },
-      saveAsImage: { show: true, name: '商品状况' } // 保存为图片
-    }
-  },
-  tooltip: {
-    trigger: 'axis',
-    axisPointer: {
-      type: 'cross'
-    },
-    padding: [5, 10]
-  },
-  xAxis: {
-    type: 'category',
-    boundaryGap: true,
-    axisTick: {
-      show: false
-    }
-  },
-  yAxis: [
-    {
-      type: 'value',
-      name: '金额',
-      axisLine: {
-        show: false
-      },
-      axisTick: {
-        show: false
-      },
-      axisLabel: {
-        color: '#7F8B9C'
-      },
-      splitLine: {
-        show: true,
-        lineStyle: {
-          color: '#F5F7F9'
-        }
-      }
-    },
-    {
-      type: 'value',
-      name: '数量',
-      axisLine: {
-        show: false
-      },
-      axisTick: {
-        show: false
-      },
-      axisLabel: {
-        color: '#7F8B9C'
-      },
-      splitLine: {
-        show: true,
-        lineStyle: {
-          color: '#F5F7F9'
-        }
-      }
-    }
-  ]
-}) as EChartsOption
-
-/** 处理商品状况查询 */
-const getProductTrendData = async () => {
-  trendLoading.value = true
-  // 1. 处理时间: 开始与截止在同一天的, 折线图出不来, 需要延长一天
-  const times = shortcutDateRangePicker.value.times
-  if (DateUtil.isSameDay(times[0], times[1])) {
-    // 前天
-    times[0] = DateUtil.formatDate(dayjs(times[0]).subtract(1, 'd'))
-  }
-  // 查询数据
-  await Promise.all([getProductTrendSummary(), loadProductStatisticsList()])
-  trendLoading.value = false
-}
-
-/** 查询商品状况数据统计 */
-const getProductTrendSummary = async () => {
-  const times = shortcutDateRangePicker.value.times
-  trendSummary.value = await getProductStatisticsAnalyse({ times })
-}
-
-/** 查询商品状况数据列表 */
-const loadProductStatisticsList = async () => {
-  // 查询数据
-  const times = shortcutDateRangePicker.value.times
-  const list: ProductStatisticsRespVO[] = await getProductStatisticsList({ times })
-  // 处理数据
-  for (let item of list) {
-    item.orderPayPrice = fenToYuanNumber(item.orderPayPrice)
-    item.afterSaleRefundPrice = fenToYuanNumber(item.afterSaleRefundPrice)
-  }
-  // 更新 Echarts 数据
-  if (lineChartOptions.dataset && lineChartOptions.dataset['source']) {
-    lineChartOptions.dataset['source'] = list
-  }
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const times = shortcutDateRangePicker.value.times
-    const data = await exportProductStatisticsExcel({ times })
-    download.excel(data, '商品状况.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-</script>
 <style lang="scss" scoped></style>

@@ -49,17 +49,17 @@ export interface DiyPagePropertyUpdateRequestVO {
   property: string // 页面属性，JSON 格式
 }
 
-/** 获得装修页面分页 */
+/** 查询装修页面分页 */
 export const getDiyPagePage = async (params: DiyPagePageReqVO) => {
   return await request.get<PageResult<DiyPageRespVO[]>>({ url: '/promotion/diy-page/page', params })
 }
 
-/** 获得装修页面 */
+/** 查询装修页面 */
 export const getDiyPage = async (id: number) => {
   return await request.get<DiyPageRespVO>({ url: '/promotion/diy-page/get?id=' + id })
 }
 
-/** 创建装修页面 */
+/** 新增装修页面 */
 export const createDiyPage = async (data: DiyPageCreateReqVO) => {
   return await request.post<number>({ url: '/promotion/diy-page/create', data })
 }
@@ -74,7 +74,7 @@ export const deleteDiyPage = async (id: number) => {
   return await request.delete<boolean>({ url: '/promotion/diy-page/delete?id=' + id })
 }
 
-/** 获得装修页面属性 */
+/** 查询装修页面属性 */
 export const getDiyPageProperty = async (id: number) => {
   return await request.get<DiyPagePropertyRespVO>({
     url: '/promotion/diy-page/get-property?id=' + id

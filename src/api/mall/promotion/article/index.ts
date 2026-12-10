@@ -61,27 +61,27 @@ export interface ArticleUpdateReqVO {
   id: number // 文章编号
 }
 
-/** 获得文章管理分页 */
+/** 查询文章分页 */
 export const getArticlePage = async (params: ArticlePageReqVO) => {
   return await request.get<PageResult<ArticleRespVO[]>>({ url: '/promotion/article/page', params })
 }
 
-/** 获得文章管理 */
+/** 查询文章 */
 export const getArticle = async (id: number) => {
   return await request.get<ArticleRespVO>({ url: '/promotion/article/get?id=' + id })
 }
 
-/** 创建文章管理 */
+/** 新增文章 */
 export const createArticle = async (data: ArticleCreateReqVO) => {
   return await request.post<number>({ url: '/promotion/article/create', data })
 }
 
-/** 更新文章管理 */
+/** 更新文章 */
 export const updateArticle = async (data: ArticleUpdateReqVO) => {
   return await request.put<boolean>({ url: '/promotion/article/update', data })
 }
 
-/** 删除文章管理 */
+/** 删除文章 */
 export const deleteArticle = async (id: number) => {
   return await request.delete<boolean>({ url: '/promotion/article/delete?id=' + id })
 }

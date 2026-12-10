@@ -3,10 +3,10 @@ import type { FormInstance } from 'element-plus'
 
 import type { TradeOrderPageItemRespVO } from '@/api/mall/trade/order'
 import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
-import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pickUpStore'
+import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pick-up-store'
 
 import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
-import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pickUpStore'
+import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { getOrderPage } from '@/api/mall/trade/order'
 import { DeliveryTypeEnum } from '@/utils/constants'
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'

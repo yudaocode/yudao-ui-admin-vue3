@@ -1,7 +1,66 @@
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
+import type { BrokerageUserPageReqVO, BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
+
+import { getBrokerageUserPage } from '@/api/mall/trade/brokerage/user'
+import { dateFormatter } from '@/utils/formatTime'
+
+/** 推广人列表 */
+defineOptions({ name: 'BrokerageUserListDialog' })
+
+const dialogVisible = ref(false)
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BrokerageUserRespVO[]>([])
+/** 查询参数：level 为单选按钮值（字符串），空串表示全部 */
+const queryParams = reactive<Omit<BrokerageUserPageReqVO, 'level'> & { level?: string }>({
+  pageNo: 1,
+  pageSize: 10,
+  bindUserId: undefined,
+  level: '',
+  bindUserTime: []
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 打开弹窗 */
+async function open(bindUserId: any) {
+  dialogVisible.value = true
+  queryParams.bindUserId = bindUserId
+  handleReset()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getBrokerageUserPage(queryParams as unknown as BrokerageUserPageReqVO)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="推广人列表" width="75%">
     <ContentWrap>
-      <!-- 搜索工作栏 -->
+      <!-- 搜索 -->
       <el-form
         class="-mb-15px"
         :model="queryParams"
@@ -29,7 +88,7 @@
         </el-form-item>
         <el-form-item>
           <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+          <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         </el-form-item>
       </el-form>
     </ContentWrap>
@@ -75,63 +134,8 @@
         :total="total"
         v-model:page="queryParams.pageNo"
         v-model:limit="queryParams.pageSize"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import type { BrokerageUserPageReqVO, BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
-import { getBrokerageUserPage } from '@/api/mall/trade/brokerage/user'
-
-/** 推广人列表 */
-defineOptions({ name: 'BrokerageUserListDialog' })
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<BrokerageUserRespVO[]>([]) // 列表的数据
-// level 为单选按钮值（字符串），空串表示全部
-const queryParams = reactive<Omit<BrokerageUserPageReqVO, 'level'> & { level?: string }>({
-  pageNo: 1,
-  pageSize: 10,
-  bindUserId: undefined,
-  level: '',
-  bindUserTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 打开弹窗 */
-const dialogVisible = ref(false) // 弹窗的是否展示
-const open = async (bindUserId: any) => {
-  dialogVisible.value = true
-  queryParams.bindUserId = bindUserId
-  resetQuery()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getBrokerageUserPage(queryParams as unknown as BrokerageUserPageReqVO)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-</script>

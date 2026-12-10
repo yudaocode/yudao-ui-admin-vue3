@@ -31,7 +31,7 @@ export interface BannerCreateReqVO {
   memo?: string // 备注
 }
 
-/** Banner更新 Request VO */
+/** Banner 更新 Request VO */
 export interface BannerUpdateReqVO {
   title: string // 标题
   url: string // 跳转链接
@@ -43,17 +43,17 @@ export interface BannerUpdateReqVO {
   id: number // banner 编号
 }
 
-/** 获得 Banner 分页 */
+/** 查询 Banner 分页 */
 export const getBannerPage = async (params: BannerPageReqVO) => {
   return await request.get<PageResult<BannerRespVO[]>>({ url: '/promotion/banner/page', params })
 }
 
-/** 获得 Banner */
+/** 查询 Banner */
 export const getBanner = async (id: number) => {
   return await request.get<BannerRespVO>({ url: '/promotion/banner/get?id=' + id })
 }
 
-/** 创建 Banner */
+/** 新增 Banner */
 export const createBanner = async (data: BannerCreateReqVO) => {
   return await request.post<number>({ url: '/promotion/banner/create', data })
 }

@@ -1,22 +1,10 @@
-<template>
-  <ProductItem
-    v-for="item in list"
-    :key="item.id"
-    :picUrl="item.picUrl"
-    :price="item.price"
-    :sales-count="item.salesCount"
-    :spu-id="item.spuId"
-    :stock="item.stock"
-    :title="item.spuName"
-    class="mb-10px"
-  />
-</template>
-
 <script lang="ts" setup>
+import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
+
+import { concat } from 'lodash-es'
+
 import { getBrowseHistoryPage } from '@/api/mall/product/history'
 import ProductItem from '@/views/mall/promotion/kefu/modules/message/product-item.vue'
-import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
-import { concat } from 'lodash-es'
 
 defineOptions({ name: 'ProductBrowsingHistory' })
 
@@ -34,7 +22,7 @@ const skipGetMessageList = computed(() => {
 })
 
 /** 获得浏览记录 */
-const getHistoryList = async (val: KeFuConversationRespVO) => {
+async function getHistoryList(val: KeFuConversationRespVO) {
   queryParams.userId = val.userId
   const res = await getBrowseHistoryPage(queryParams)
   total.value = res.total
@@ -42,7 +30,7 @@ const getHistoryList = async (val: KeFuConversationRespVO) => {
 }
 
 /** 加载下一页数据 */
-const loadMore = async () => {
+async function loadMore() {
   if (skipGetMessageList.value) {
     return
   }
@@ -53,5 +41,19 @@ const loadMore = async () => {
 }
 defineExpose({ getHistoryList, loadMore })
 </script>
+
+<template>
+  <ProductItem
+    v-for="item in list"
+    :key="item.id"
+    :picUrl="item.picUrl"
+    :price="item.price"
+    :sales-count="item.salesCount"
+    :spu-id="item.spuId"
+    :stock="item.stock"
+    :title="item.spuName"
+    class="mb-10px"
+  />
+</template>
 
 <style lang="scss" scoped></style>

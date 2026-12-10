@@ -1,23 +1,16 @@
-<template>
-  <el-card shadow="never">
-    <template #header>
-      <CardTitle title="用户统计" />
-    </template>
-    <!-- 折线图 -->
-    <Echart :height="300" :options="lineChartOptions" />
-  </el-card>
-</template>
 <script lang="ts" setup>
+import type { EChartsOption } from 'echarts'
+
 import dayjs from 'dayjs'
-import { EChartsOption } from 'echarts'
+
 import { getMemberRegisterCountList } from '@/api/mall/statistics/member'
-import { formatDate } from '@/utils/formatTime'
 import { CardTitle } from '@/components/Card'
+import { formatDate } from '@/utils/formatTime'
 
 /** 会员用户统计卡片 */
 defineOptions({ name: 'MemberStatisticsCard' })
 
-const loading = ref(true) // 加载中
+const loading = ref(true)
 const lineChartOptions = reactive<EChartsOption>({
   dataset: {
     dimensions: ['date', 'count'],
@@ -70,7 +63,8 @@ const lineChartOptions = reactive<EChartsOption>({
   }
 }) as EChartsOption
 
-const loadMemberRegisterCountList = async () => {
+/** 加载会员注册量数据 */
+async function loadMemberRegisterCountList() {
   loading.value = true
   // 查询最近一月数据
   const beginTime = dayjs().subtract(30, 'd').startOf('d')
@@ -83,8 +77,18 @@ const loadMemberRegisterCountList = async () => {
   loading.value = false
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(() => {
   loadMemberRegisterCountList()
 })
 </script>
+
+<template>
+  <el-card shadow="never">
+    <template #header>
+      <CardTitle title="用户统计" />
+    </template>
+    <!-- 折线图 -->
+    <Echart :height="300" :options="lineChartOptions" />
+  </el-card>
+</template>

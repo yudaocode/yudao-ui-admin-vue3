@@ -1,6 +1,104 @@
+<!-- 交易中心配置页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { TradeConfigRespVO, TradeConfigSaveReqVO } from '@/api/mall/trade/config'
+
+import { cloneDeep } from 'lodash-es'
+
+import { getConfig, updateConfig } from '@/api/mall/trade/config'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'TradeConfig' })
+
+const message = useMessage()
+
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<TradeConfigRespVO> & { brokeragePosterUrls: string[] }>({
+  id: undefined,
+  afterSaleRefundReasons: [],
+  afterSaleReturnReasons: [],
+  deliveryExpressFreeEnabled: false,
+  deliveryExpressFreePrice: 0,
+  deliveryPickUpEnabled: false,
+  brokerageEnabled: false,
+  brokerageEnabledCondition: undefined,
+  brokerageBindMode: undefined,
+  brokeragePosterUrls: [],
+  brokerageFirstPercent: 0,
+  brokerageSecondPercent: 0,
+  brokerageWithdrawMinPrice: 0,
+  brokerageWithdrawFeePercent: 0,
+  brokerageFrozenDays: 0,
+  brokerageWithdrawTypes: []
+})
+const formRules = reactive({
+  deliveryExpressFreePrice: [{ required: true, message: '满额包邮不能为空', trigger: 'blur' }],
+  brokerageEnabledCondition: [{ required: true, message: '分佣模式不能为空', trigger: 'blur' }],
+  brokerageBindMode: [{ required: true, message: '分销关系绑定模式不能为空', trigger: 'blur' }],
+  brokerageFirstPercent: [{ required: true, message: '一级返佣比例不能为空', trigger: 'blur' }],
+  brokerageSecondPercent: [{ required: true, message: '二级返佣比例不能为空', trigger: 'blur' }],
+  brokerageWithdrawMinPrice: [
+    { required: true, message: '用户提现最低金额不能为空', trigger: 'blur' }
+  ],
+  brokerageWithdrawFeePercent: [{ required: true, message: '提现手续费不能为空', trigger: 'blur' }],
+  brokerageFrozenDays: [{ required: true, message: '佣金冻结时间不能为空', trigger: 'blur' }],
+  brokerageWithdrawTypes: [
+    {
+      required: true,
+      message: '提现方式不能为空',
+      trigger: 'change'
+    }
+  ]
+})
+
+/** 保存交易中心配置 */
+async function submitForm() {
+  if (formLoading.value) return
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = cloneDeep(unref(formData.value)) as TradeConfigSaveReqVO
+    // 金额放大
+    data.deliveryExpressFreePrice = data.deliveryExpressFreePrice * 100
+    data.brokerageWithdrawMinPrice = data.brokerageWithdrawMinPrice * 100
+    await updateConfig(data)
+    message.success('保存成功')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 加载交易中心配置 */
+async function loadConfig() {
+  formLoading.value = true
+  try {
+    const data = await getConfig()
+    if (data != null) {
+      formData.value = data
+      // 金额缩小
+      formData.value.deliveryExpressFreePrice = data.deliveryExpressFreePrice / 100
+      formData.value.brokerageWithdrawMinPrice = data.brokerageWithdrawMinPrice / 100
+    }
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  loadConfig()
+})
+</script>
+
 <template>
-  <doc-alert title="【交易】交易订单" url="https://doc.iocoder.cn/mall/trade-order/" />
-  <doc-alert title="【交易】购物车" url="https://doc.iocoder.cn/mall/trade-cart/" />
+  <DocAlert title="【交易】交易订单" url="https://doc.iocoder.cn/mall/trade-order/" />
+  <DocAlert title="【交易】购物车" url="https://doc.iocoder.cn/mall/trade-cart/" />
 
   <ContentWrap>
     <el-form
@@ -200,95 +298,3 @@
     </el-form>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import type { TradeConfigRespVO, TradeConfigSaveReqVO } from '@/api/mall/trade/config'
-import { getConfig, updateConfig } from '@/api/mall/trade/config'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { cloneDeep } from 'lodash-es'
-
-defineOptions({ name: 'TradeConfig' })
-
-const message = useMessage() // 消息弹窗
-
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formRef = ref()
-const formData = ref<Partial<TradeConfigRespVO> & { brokeragePosterUrls: string[] }>({
-  id: undefined,
-  afterSaleRefundReasons: [],
-  afterSaleReturnReasons: [],
-  deliveryExpressFreeEnabled: false,
-  deliveryExpressFreePrice: 0,
-  deliveryPickUpEnabled: false,
-  brokerageEnabled: false,
-  brokerageEnabledCondition: undefined,
-  brokerageBindMode: undefined,
-  brokeragePosterUrls: [],
-  brokerageFirstPercent: 0,
-  brokerageSecondPercent: 0,
-  brokerageWithdrawMinPrice: 0,
-  brokerageWithdrawFeePercent: 0,
-  brokerageFrozenDays: 0,
-  brokerageWithdrawTypes: []
-})
-const formRules = reactive({
-  deliveryExpressFreePrice: [{ required: true, message: '满额包邮不能为空', trigger: 'blur' }],
-  brokerageEnabledCondition: [{ required: true, message: '分佣模式不能为空', trigger: 'blur' }],
-  brokerageBindMode: [{ required: true, message: '分销关系绑定模式不能为空', trigger: 'blur' }],
-  brokerageFirstPercent: [{ required: true, message: '一级返佣比例不能为空', trigger: 'blur' }],
-  brokerageSecondPercent: [{ required: true, message: '二级返佣比例不能为空', trigger: 'blur' }],
-  brokerageWithdrawMinPrice: [
-    { required: true, message: '用户提现最低金额不能为空', trigger: 'blur' }
-  ],
-  brokerageWithdrawFeePercent: [{ required: true, message: '提现手续费不能为空', trigger: 'blur' }],
-  brokerageFrozenDays: [{ required: true, message: '佣金冻结时间不能为空', trigger: 'blur' }],
-  brokerageWithdrawTypes: [
-    {
-      required: true,
-      message: '提现方式不能为空',
-      trigger: 'change'
-    }
-  ]
-})
-
-const submitForm = async () => {
-  if (formLoading.value) return
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = cloneDeep(unref(formData.value)) as TradeConfigSaveReqVO
-    // 金额放大
-    data.deliveryExpressFreePrice = data.deliveryExpressFreePrice * 100
-    data.brokerageWithdrawMinPrice = data.brokerageWithdrawMinPrice * 100
-    await updateConfig(data)
-    message.success('保存成功')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 查询交易中心配置 */
-const loadConfig = async () => {
-  formLoading.value = true
-  try {
-    const data = await getConfig()
-    if (data != null) {
-      formData.value = data
-      // 金额缩小
-      formData.value.deliveryExpressFreePrice = data.deliveryExpressFreePrice / 100
-      formData.value.brokerageWithdrawMinPrice = data.brokerageWithdrawMinPrice / 100
-    }
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  loadConfig()
-})
-</script>

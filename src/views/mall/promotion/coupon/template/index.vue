@@ -1,7 +1,116 @@
-<template>
-  <doc-alert title="【营销】优惠劵" url="https://doc.iocoder.cn/mall/promotion-coupon/" />
+<!-- 优惠券模板列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
-  <!-- 搜索工作栏 -->
+import type {
+  CouponTemplatePageReqVO,
+  CouponTemplateRespVO
+} from '@/api/mall/promotion/coupon/coupon-template'
+
+import {
+  deleteCouponTemplate,
+  getCouponTemplatePage,
+  updateCouponTemplateStatus
+} from '@/api/mall/promotion/coupon/coupon-template'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import {
+  discountFormat,
+  remainedCountFormat,
+  takeLimitCountFormat,
+  totalCountFormat,
+  validityTypeFormat
+} from '@/views/mall/promotion/coupon/formatter'
+
+import CouponTemplateForm from './modules/form.vue'
+
+defineOptions({ name: 'PromotionCouponTemplate' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<CouponTemplateRespVO[]>([])
+const queryParams = reactive<CouponTemplatePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  status: undefined,
+  discountType: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof CouponTemplateForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getCouponTemplatePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef?.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑优惠券模板 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除优惠券模板 */
+async function handleDelete(id: number) {
+  try {
+    await message.confirm('是否确认删除优惠劵编号为"' + id + '"的数据项?')
+    // 发起删除
+    await deleteCouponTemplate(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 更新优惠券模板状态 */
+async function handleStatusChange(row: any) {
+  // 此时，row 已经变成目标状态了，所以可以直接提交请求和提示
+  let text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
+
+  try {
+    await message.confirm('确认要"' + text + '""' + row.name + '"优惠劵吗?')
+    await updateCouponTemplateStatus(row.id, row.status)
+    message.success(text + '成功')
+  } catch {
+    // 异常时，需要将 row.status 状态重置回之前的
+    row.status =
+      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
+<template>
+  <DocAlert title="【营销】优惠劵" url="https://doc.iocoder.cn/mall/promotion-coupon/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       ref="queryFormRef"
@@ -65,7 +174,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -73,7 +182,7 @@
           v-hasPermi="['promotion:coupon-template:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -88,18 +197,18 @@
       <el-table-column label="优惠券名称" min-width="140" prop="name" />
       <el-table-column label="类型" min-width="130" prop="productScope">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PROMOTION_PRODUCT_SCOPE" :value="scope.row.productScope" />
+          <DictTag :type="DICT_TYPE.PROMOTION_PRODUCT_SCOPE" :value="scope.row.productScope" />
         </template>
       </el-table-column>
       <el-table-column label="优惠" min-width="110" prop="discount">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PROMOTION_DISCOUNT_TYPE" :value="scope.row.discountType" />
+          <DictTag :type="DICT_TYPE.PROMOTION_DISCOUNT_TYPE" :value="scope.row.discountType" />
           <div>{{ discountFormat(scope.row) }}</div>
         </template>
       </el-table-column>
       <el-table-column label="领取方式" min-width="100" prop="takeType">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PROMOTION_COUPON_TAKE_TYPE" :value="scope.row.takeType" />
+          <DictTag :type="DICT_TYPE.PROMOTION_COUPON_TAKE_TYPE" :value="scope.row.takeType" />
         </template>
       </el-table-column>
       <el-table-column
@@ -156,7 +265,7 @@
             v-hasPermi="['promotion:coupon-template:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             修改
           </el-button>
@@ -176,116 +285,10 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <CouponTemplateForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <CouponTemplateForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import type {
-  CouponTemplatePageReqVO,
-  CouponTemplateRespVO
-} from '@/api/mall/promotion/coupon/couponTemplate'
-import {
-  deleteCouponTemplate,
-  getCouponTemplatePage,
-  updateCouponTemplateStatus
-} from '@/api/mall/promotion/coupon/couponTemplate'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import CouponTemplateForm from './modules/form.vue'
-import {
-  discountFormat,
-  remainedCountFormat,
-  takeLimitCountFormat,
-  totalCountFormat,
-  validityTypeFormat
-} from '@/views/mall/promotion/coupon/formatter'
-
-defineOptions({ name: 'PromotionCouponTemplate' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<CouponTemplateRespVO[]>([]) // 字典表格数据
-const queryParams = reactive<CouponTemplatePageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  status: undefined,
-  discountType: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    // 执行查询
-    const data = await getCouponTemplatePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef?.value?.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 优惠劵模板状态修改 */
-const handleStatusChange = async (row: any) => {
-  // 此时，row 已经变成目标状态了，所以可以直接提交请求和提示
-  let text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
-
-  try {
-    await message.confirm('确认要"' + text + '""' + row.name + '"优惠劵吗?')
-    await updateCouponTemplateStatus(row.id, row.status)
-    message.success(text + '成功')
-  } catch {
-    // 异常时，需要将 row.status 状态重置回之前的
-    row.status =
-      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
-  }
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.confirm('是否确认删除优惠劵编号为"' + id + '"的数据项?')
-    // 发起删除
-    await deleteCouponTemplate(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>
