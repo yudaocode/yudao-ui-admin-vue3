@@ -1,4 +1,63 @@
 <!-- AI 工作流：语音合成节点配置。音色、格式、语速与语音创作页的平台能力一致，运行时按创作页的请求校验 -->
+<script setup lang="ts">
+import { getSimpleModelList } from '@/api/ai1/model'
+import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
+import { buildSpeechModels, SPEECH_TEXT_UNIT_GBK, type SpeechModel } from '@/views/ai1/utils/speech'
+import { WORKFLOW_MEDIA_TIMEOUTS } from '../../../utils/node'
+import NodeReferenceTags from './node-reference-tags.vue'
+
+defineOptions({ name: 'AiWorkflowSpeechNodeForm' })
+
+defineProps<{
+  references: string[] // 可引用变量
+}>()
+
+const config = defineModel<Record<string, any>>('config', { required: true })
+
+const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.SPEECH]
+
+const models = ref<SpeechModel[]>([])
+const modelLoading = ref(false)
+
+const currentModel = computed(() => models.value.find((item) => item.id === config.value.modelId))
+const speedFixed = computed(
+  () => !!currentModel.value && currentModel.value.minSpeed === currentModel.value.maxSpeed
+) // 模型不支持调节语速：不传语速
+
+/** 切换模型：音色、格式不在新模型的可选范围时换为默认值；语速超出范围时取最近的边界，不支持调节时去掉 */
+function handleModelChange() {
+  const model = currentModel.value
+  if (!model) {
+    return
+  }
+  if (!model.voices.some((item) => item.value === config.value.voice)) {
+    config.value.voice = model.voices[0]?.value || ''
+  }
+  if (!model.formats.includes(config.value.format)) {
+    config.value.format = model.formats[0]
+  }
+  if (speedFixed.value) {
+    delete config.value.speed
+  } else if (config.value.speed !== undefined && config.value.speed !== null) {
+    config.value.speed = Math.min(Math.max(config.value.speed, model.minSpeed), model.maxSpeed)
+  }
+}
+
+/** 点击变量：追加到朗读文本 */
+function handleInsert(reference: string) {
+  config.value.inputText = (config.value.inputText || '') + reference
+}
+
+onMounted(async () => {
+  modelLoading.value = true
+  try {
+    models.value = buildSpeechModels(await getSimpleModelList(AiModelTypeEnum.VOICE))
+  } finally {
+    modelLoading.value = false
+  }
+})
+</script>
+
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="语音模型" required>
@@ -101,64 +160,3 @@
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </el-form>
 </template>
-
-<script setup lang="ts">
-import { getSimpleModelList } from '@/api/ai1/model'
-import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
-import { buildSpeechModels, SPEECH_TEXT_UNIT_GBK, type SpeechModel } from '@/views/ai1/utils/speech'
-import { WORKFLOW_MEDIA_TIMEOUTS } from '../../../utils/node'
-import NodeReferenceTags from './node-reference-tags.vue'
-
-/** AI 工作流：语音合成节点配置 */
-defineOptions({ name: 'AiWorkflowSpeechNodeForm' })
-
-defineProps<{
-  references: string[] // 可引用变量
-}>()
-
-const config = defineModel<Record<string, any>>('config', { required: true })
-
-const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.SPEECH]
-
-const models = ref<SpeechModel[]>([])
-const modelLoading = ref(false)
-
-const currentModel = computed(() => models.value.find((item) => item.id === config.value.modelId))
-/** 模型不支持调节语速：不传语速 */
-const speedFixed = computed(
-  () => !!currentModel.value && currentModel.value.minSpeed === currentModel.value.maxSpeed
-)
-
-/** 切换模型：音色、格式不在新模型的可选范围时换为默认值；语速超出范围时取最近的边界，不支持调节时去掉 */
-const handleModelChange = () => {
-  const model = currentModel.value
-  if (!model) {
-    return
-  }
-  if (!model.voices.some((item) => item.value === config.value.voice)) {
-    config.value.voice = model.voices[0]?.value || ''
-  }
-  if (!model.formats.includes(config.value.format)) {
-    config.value.format = model.formats[0]
-  }
-  if (speedFixed.value) {
-    delete config.value.speed
-  } else if (config.value.speed !== undefined && config.value.speed !== null) {
-    config.value.speed = Math.min(Math.max(config.value.speed, model.minSpeed), model.maxSpeed)
-  }
-}
-
-/** 点击变量：追加到朗读文本 */
-const handleInsert = (reference: string) => {
-  config.value.inputText = (config.value.inputText || '') + reference
-}
-
-onMounted(async () => {
-  modelLoading.value = true
-  try {
-    models.value = buildSpeechModels(await getSimpleModelList(AiModelTypeEnum.VOICE))
-  } finally {
-    modelLoading.value = false
-  }
-})
-</script>

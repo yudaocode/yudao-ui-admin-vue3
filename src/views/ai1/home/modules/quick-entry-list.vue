@@ -1,3 +1,121 @@
+<script setup lang="ts">
+import { getAgentMyPage } from '@/api/ai1/agent'
+import { getSkillMyPage } from '@/api/ai1/skill'
+import { getMcpMyPage } from '@/api/ai1/mcp'
+import { getKnowledgeMyPage } from '@/api/ai1/knowledge'
+
+/** AI 首页：快捷入口与市场 */
+defineOptions({ name: 'AiHomeQuickEntryList' })
+
+const router = useRouter()
+const { push } = router
+
+interface QuickEntry {
+  key: string
+  title: string
+  icon: string
+  path: string
+  description?: string // 固定描述；为空时展示「我的 x 个」
+}
+
+const CREATION_ORDER = [
+  'write',
+  'image',
+  'music',
+  'video',
+  'mindmap',
+  'ppt',
+  'speech',
+  'asr',
+  'ocr',
+  'drama'
+]
+
+const MARKET_ENTRIES = [
+  { title: 'Agent 市场', path: '/ai1/agent/market' },
+  { title: '技能市场', path: '/ai1/skill/market' },
+  { title: 'MCP 市场', path: '/ai1/mcp/market' },
+  { title: '知识库市场', path: '/ai1/knowledge/market' }
+]
+
+/** 路径是否可访问：已注册路由，且不是 404 兜底 */
+function isAccessible(path: string) {
+  const matched = router.resolve(path).matched
+  return matched.length > 0 && !matched[matched.length - 1].path.includes(':pathMatch')
+}
+
+/** AI 创作坊是目录节点，没有落地页：取第一个可访问的创作页面 */
+function getCreationPath() {
+  const paths = router
+    .getRoutes()
+    .filter(
+      (item) =>
+        item.path.startsWith('/ai1/creation/') &&
+        !item.path.includes(':') &&
+        !item.meta?.hidden &&
+        item.children.length === 0
+    )
+    .map((item) => item.path)
+  const index = (path: string) => {
+    const order = CREATION_ORDER.indexOf(path.split('/')[3])
+    return order < 0 ? CREATION_ORDER.length : order
+  }
+  return paths.sort((a, b) => index(a) - index(b) || a.length - b.length)[0]
+}
+
+const quickEntries: QuickEntry[] = (
+  [
+    { key: 'agent', title: 'Agent 配置', icon: 'ep:cpu', path: '/ai1/agent' },
+    { key: 'skill', title: '技能配置', icon: 'ep:magic-stick', path: '/ai1/skill' },
+    { key: 'mcp', title: 'MCP 配置', icon: 'ep:share', path: '/ai1/mcp' },
+    { key: 'knowledge', title: 'AI 知识库', icon: 'ep:notebook', path: '/ai1/knowledge' },
+    {
+      key: 'creation',
+      title: 'AI 创作坊',
+      icon: 'ep:edit-pen',
+      path: getCreationPath() || '',
+      description: '写作 · 绘图 · 音乐'
+    },
+    {
+      key: 'workflow',
+      title: 'AI 工作流',
+      icon: 'ep:set-up',
+      path: '/ai1/workflow',
+      description: '运行已启用的流程'
+    }
+  ] as QuickEntry[]
+).filter((entry) => entry.path && isAccessible(entry.path)) // 快捷入口：只保留当前用户可访问的
+
+const resourceCounts = reactive<Record<string, number | undefined>>({}) // 我的资源数量，取自个人分页的 total
+
+/** 入口描述：固定描述，或我的资源数量 */
+function getEntryDescription(entry: QuickEntry) {
+  if (entry.description) {
+    return entry.description
+  }
+  const count = resourceCounts[entry.key]
+  return count === undefined ? '我的资源' : `我的 ${count} 个`
+}
+
+/** 加载我的资源数量：各取个人分页的 total，互不影响；失败时不展示数量 */
+function getResourceCounts() {
+  const params = { pageNo: 1, pageSize: 1 }
+  const loaders: Record<string, () => Promise<{ total: number }>> = {
+    agent: () => getAgentMyPage(params),
+    skill: () => getSkillMyPage(params),
+    mcp: () => getMcpMyPage(params),
+    knowledge: () => getKnowledgeMyPage(params)
+  }
+  quickEntries.forEach((entry) => {
+    loaders[entry.key]?.()
+      .then((data) => (resourceCounts[entry.key] = data?.total))
+      .catch(() => (resourceCounts[entry.key] = undefined))
+  })
+}
+
+defineExpose({ getResourceCounts }) // 提供刷新方法，首页再次激活时调用
+</script>
+
 <template>
   <!-- 快捷入口与市场：同一张卡，宽时左右并排，窄时上下堆叠 -->
   <div class="ai-home-card ai-home-quick mb-16px p-24px pt-20px">
@@ -57,124 +175,6 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { getAgentMyPage } from '@/api/ai1/agent'
-import { getSkillMyPage } from '@/api/ai1/skill'
-import { getMcpMyPage } from '@/api/ai1/mcp'
-import { getKnowledgeMyPage } from '@/api/ai1/knowledge'
-
-/** AI 首页：快捷入口与市场 */
-defineOptions({ name: 'AiHomeQuickEntryList' })
-
-const router = useRouter() // 路由
-const { push } = router
-
-interface QuickEntry {
-  key: string
-  title: string
-  icon: string
-  path: string
-  description?: string // 固定描述；为空时展示「我的 x 个」
-}
-
-const CREATION_ORDER = [
-  'write',
-  'image',
-  'music',
-  'video',
-  'mindmap',
-  'ppt',
-  'speech',
-  'asr',
-  'ocr',
-  'drama'
-]
-
-const MARKET_ENTRIES = [
-  { title: 'Agent 市场', path: '/ai1/agent/market' },
-  { title: '技能市场', path: '/ai1/skill/market' },
-  { title: 'MCP 市场', path: '/ai1/mcp/market' },
-  { title: '知识库市场', path: '/ai1/knowledge/market' }
-]
-
-/** 路径是否可访问：已注册路由，且不是 404 兜底 */
-const isAccessible = (path: string) => {
-  const matched = router.resolve(path).matched
-  return matched.length > 0 && !matched[matched.length - 1].path.includes(':pathMatch')
-}
-
-/** AI 创作坊是目录节点，没有落地页：取第一个可访问的创作页面 */
-const getCreationPath = () => {
-  const paths = router
-    .getRoutes()
-    .filter(
-      (item) =>
-        item.path.startsWith('/ai1/creation/') &&
-        !item.path.includes(':') &&
-        !item.meta?.hidden &&
-        item.children.length === 0
-    )
-    .map((item) => item.path)
-  const index = (path: string) => {
-    const order = CREATION_ORDER.indexOf(path.split('/')[3])
-    return order < 0 ? CREATION_ORDER.length : order
-  }
-  return paths.sort((a, b) => index(a) - index(b) || a.length - b.length)[0]
-}
-
-const quickEntries: QuickEntry[] = (
-  [
-    { key: 'agent', title: 'Agent 配置', icon: 'ep:cpu', path: '/ai1/agent' },
-    { key: 'skill', title: '技能配置', icon: 'ep:magic-stick', path: '/ai1/skill' },
-    { key: 'mcp', title: 'MCP 配置', icon: 'ep:share', path: '/ai1/mcp' },
-    { key: 'knowledge', title: 'AI 知识库', icon: 'ep:notebook', path: '/ai1/knowledge' },
-    {
-      key: 'creation',
-      title: 'AI 创作坊',
-      icon: 'ep:edit-pen',
-      path: getCreationPath() || '',
-      description: '写作 · 绘图 · 音乐'
-    },
-    {
-      key: 'workflow',
-      title: 'AI 工作流',
-      icon: 'ep:set-up',
-      path: '/ai1/workflow',
-      description: '运行已启用的流程'
-    }
-  ] as QuickEntry[]
-).filter((entry) => entry.path && isAccessible(entry.path)) // 快捷入口：只保留当前用户可访问的
-
-const resourceCounts = reactive<Record<string, number | undefined>>({}) // 我的资源数量，取自个人分页的 total
-
-/** 入口描述：固定描述，或我的资源数量 */
-const getEntryDescription = (entry: QuickEntry) => {
-  if (entry.description) {
-    return entry.description
-  }
-  const count = resourceCounts[entry.key]
-  return count === undefined ? '我的资源' : `我的 ${count} 个`
-}
-
-/** 加载我的资源数量：各取个人分页的 total，互不影响；失败时不展示数量 */
-const getResourceCounts = () => {
-  const params = { pageNo: 1, pageSize: 1 }
-  const loaders: Record<string, () => Promise<{ total: number }>> = {
-    agent: () => getAgentMyPage(params),
-    skill: () => getSkillMyPage(params),
-    mcp: () => getMcpMyPage(params),
-    knowledge: () => getKnowledgeMyPage(params)
-  }
-  quickEntries.forEach((entry) => {
-    loaders[entry.key]?.()
-      .then((data) => (resourceCounts[entry.key] = data?.total))
-      .catch(() => (resourceCounts[entry.key] = undefined))
-  })
-}
-
-defineExpose({ getResourceCounts }) // 提供刷新方法，首页再次激活时调用
-</script>
 
 <style lang="scss" scoped>
 // 卡片自身作为容器：按卡片实际宽度决定入口列数与市场位置

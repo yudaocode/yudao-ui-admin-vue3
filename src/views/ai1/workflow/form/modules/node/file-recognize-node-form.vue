@@ -1,4 +1,62 @@
 <!-- AI 工作流：文字识别、语音识别节点配置。复用图片识别、语音识别的同一条识别链路，只有模型类型、文件类型不同 -->
+<script setup lang="ts">
+import type { AiModelRespVO } from '@/api/ai1/model'
+import { getSimpleModelList } from '@/api/ai1/model'
+import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
+import { WORKFLOW_MEDIA_TIMEOUTS } from '../../../utils/node'
+import NodeReferenceTags from './node-reference-tags.vue'
+
+defineOptions({ name: 'AiWorkflowFileRecognizeNodeForm' })
+
+const props = defineProps<{
+  type: string // 节点类型：ocr 文字识别、asr 语音识别
+  references: string[] // 可引用变量
+}>()
+
+const config = defineModel<Record<string, any>>('config', { required: true })
+
+const meta = computed(() =>
+  props.type === AiWorkflowNodeTypeEnum.ASR
+    ? {
+        modelType: AiModelTypeEnum.ASR,
+        modelLabel: '语音识别模型',
+        fileLabel: '音频地址',
+        placeholder: '音频地址，或 {{speech_1.url}}',
+        creationName: '语音识别',
+        recordName: '我的语音识别',
+        idField: 'asrId'
+      }
+    : {
+        modelType: AiModelTypeEnum.OCR,
+        modelLabel: '文字识别模型',
+        fileLabel: '图片地址',
+        placeholder: '图片地址，或 {{image_1.url}}',
+        creationName: '图片识别',
+        recordName: '我的图片识别',
+        idField: 'ocrId'
+      }
+) // 两种节点的差异：模型类型、文件说明、输出的记录编号字段
+const timeout = computed(() => WORKFLOW_MEDIA_TIMEOUTS[props.type])
+const idReference = computed(() => `{{ 节点编号.${meta.value.idField} }}`) // 记录编号的引用写法，例如 {{节点编号.ocrId}}
+
+const models = ref<AiModelRespVO[]>([])
+const modelLoading = ref(false)
+
+/** 点击变量：追加到文件地址 */
+function handleInsert(reference: string) {
+  config.value.fileUrl = (config.value.fileUrl || '') + reference
+}
+
+onMounted(async () => {
+  modelLoading.value = true
+  try {
+    models.value = await getSimpleModelList(meta.value.modelType)
+  } finally {
+    modelLoading.value = false
+  }
+})
+</script>
+
 <template>
   <el-form label-position="top" size="default">
     <el-form-item :label="meta.modelLabel" required>
@@ -50,62 +108,3 @@
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </el-form>
 </template>
-
-<script setup lang="ts">
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { getSimpleModelList } from '@/api/ai1/model'
-import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
-import { WORKFLOW_MEDIA_TIMEOUTS } from '../../../utils/node'
-import NodeReferenceTags from './node-reference-tags.vue'
-
-/** AI 工作流：文字识别、语音识别节点配置 */
-defineOptions({ name: 'AiWorkflowFileRecognizeNodeForm' })
-
-const props = defineProps<{
-  type: string // 节点类型：ocr 文字识别、asr 语音识别
-  references: string[] // 可引用变量
-}>()
-
-const config = defineModel<Record<string, any>>('config', { required: true })
-
-const meta = computed(() =>
-  props.type === AiWorkflowNodeTypeEnum.ASR
-    ? {
-        modelType: AiModelTypeEnum.ASR,
-        modelLabel: '语音识别模型',
-        fileLabel: '音频地址',
-        placeholder: '音频地址，或 {{speech_1.url}}',
-        creationName: '语音识别',
-        recordName: '我的语音识别',
-        idField: 'asrId'
-      }
-    : {
-        modelType: AiModelTypeEnum.OCR,
-        modelLabel: '文字识别模型',
-        fileLabel: '图片地址',
-        placeholder: '图片地址，或 {{image_1.url}}',
-        creationName: '图片识别',
-        recordName: '我的图片识别',
-        idField: 'ocrId'
-      }
-) // 两种节点的差异：模型类型、文件说明、输出的记录编号字段
-const timeout = computed(() => WORKFLOW_MEDIA_TIMEOUTS[props.type])
-const idReference = computed(() => `{{ 节点编号.${meta.value.idField} }}`) // 记录编号的引用写法，例如 {{节点编号.ocrId}}
-
-const models = ref<AiModelRespVO[]>([])
-const modelLoading = ref(false)
-
-/** 点击变量：追加到文件地址 */
-const handleInsert = (reference: string) => {
-  config.value.fileUrl = (config.value.fileUrl || '') + reference
-}
-
-onMounted(async () => {
-  modelLoading.value = true
-  try {
-    models.value = await getSimpleModelList(meta.value.modelType)
-  } finally {
-    modelLoading.value = false
-  }
-})
-</script>

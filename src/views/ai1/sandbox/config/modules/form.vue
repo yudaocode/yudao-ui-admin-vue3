@@ -1,5 +1,158 @@
+<!-- 沙箱配置新增和编辑表单：Docker 与 Runner（宿主机执行），执行后端创建后不能修改 -->
+<script setup lang="ts">
+import type { AiSandboxConfigSaveReqVO, AiSandboxConfigTestRespVO } from '@/api/ai1/sandbox'
+
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { CommonStatusEnum } from '@/utils/constants'
+import {
+  createSandboxConfig,
+  getSandboxConfig,
+  testSandboxConfig,
+  updateSandboxConfig
+} from '@/api/ai1/sandbox'
+import { AiSandboxBackendTypeEnum } from '@/views/ai1/utils/constants'
+import * as UserApi from '@/api/system/user'
+
+defineOptions({ name: 'AiSandboxForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}沙箱配置`)
+const createFormData = (): AiSandboxConfigSaveReqVO => ({
+  id: undefined,
+  name: '',
+  backendType: AiSandboxBackendTypeEnum.DOCKER,
+  image: undefined,
+  workspaceRoot: '',
+  idleTimeoutSeconds: 1200,
+  reuseEnabled: false,
+  backendConfig: {
+    cpus: undefined,
+    memoryMb: undefined,
+    pidsLimit: undefined,
+    networkEnabled: false
+  },
+  userIds: [],
+  status: CommonStatusEnum.DISABLE // 新增默认关闭：选择可用用户、测试通过后再开启
+})
+const formData = ref<AiSandboxConfigSaveReqVO>(createFormData())
+const isDocker = computed(() => formData.value.backendType === AiSandboxBackendTypeEnum.DOCKER)
+const formRules = reactive({
+  name: [{ required: true, message: '配置名称不能为空', trigger: 'blur' }],
+  backendType: [{ required: true, message: '执行后端不能为空', trigger: 'change' }],
+  image: [{ required: true, message: '容器镜像不能为空', trigger: 'blur' }],
+  workspaceRoot: [
+    { required: true, message: '工作目录根不能为空', trigger: 'blur' },
+    {
+      validator: (_rule: any, value: string, callback: any) => {
+        // 绝对路径：Linux、macOS 以 / 开头；Runner 部署在 Windows 时为盘符或 UNC 路径
+        if (value && !/^(\/|[A-Za-z]:[\\/]|\\\\)/.test(value.trim())) {
+          callback(new Error('工作目录根必须是绝对路径'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
+  ],
+  idleTimeoutSeconds: [{ required: true, message: '闲置回收时间不能为空', trigger: 'blur' }],
+  userIds: [
+    {
+      validator: (_rule: any, value: number[], callback: any) => {
+        if (formData.value.status === CommonStatusEnum.ENABLE && !value?.length) {
+          callback(new Error('开启前请至少选择一个可用用户'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'change'
+    }
+  ],
+  status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
+})
+const formRef = ref()
+const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 可选用户：本租户
+const testLoading = ref(false)
+const testResult = ref<AiSandboxConfigTestRespVO>()
+
+/** 打开弹窗 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  formLoading.value = true
+  try {
+    userList.value = await UserApi.getSimpleUserList()
+    // 修改时，设置数据
+    if (id) {
+      const data = await getSandboxConfig(id)
+      formData.value = {
+        ...data,
+        workspaceRoot: data.workspaceRoot!,
+        backendConfig: { ...createFormData().backendConfig, ...data.backendConfig },
+        userIds: data.userIds ?? []
+      }
+    }
+  } finally {
+    formLoading.value = false
+  }
+}
+defineExpose({ open })
+
+/** 测试：按表单校验工作目录根可写；Docker 用临时容器验证镜像可启动、/workspace 可读写，Runner 验证宿主 Shell 可执行；不保存 */
+async function handleTest() {
+  await formRef.value.validateField(
+    isDocker.value
+      ? ['name', 'backendType', 'image', 'workspaceRoot', 'idleTimeoutSeconds']
+      : ['name', 'backendType', 'workspaceRoot']
+  )
+  testLoading.value = true
+  testResult.value = undefined
+  try {
+    testResult.value = await testSandboxConfig({ ...formData.value })
+  } finally {
+    testLoading.value = false
+  }
+}
+
+const emit = defineEmits<{ success: [] }>()
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value.validate()
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = { ...formData.value }
+    if (formType.value === 'create') {
+      await createSandboxConfig(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateSandboxConfig(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = createFormData()
+  testResult.value = undefined
+  formRef.value?.resetFields()
+}
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="720px">
+  <Dialog :title="title" v-model="dialogVisible" width="720px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -225,155 +378,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import type { AiSandboxConfigSaveReqVO, AiSandboxConfigTestRespVO } from '@/api/ai1/sandbox'
-import {
-  createSandboxConfig,
-  getSandboxConfig,
-  testSandboxConfig,
-  updateSandboxConfig
-} from '@/api/ai1/sandbox'
-import { AiSandboxBackendTypeEnum } from '@/views/ai1/utils/constants'
-import * as UserApi from '@/api/system/user'
-
-/** AI 沙箱配置表单：Docker 与 Runner（宿主机执行），执行后端创建后不能修改 */
-defineOptions({ name: 'AiSandboxForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const createFormData = (): AiSandboxConfigSaveReqVO => ({
-  id: undefined,
-  name: '',
-  backendType: AiSandboxBackendTypeEnum.DOCKER,
-  image: undefined,
-  workspaceRoot: '',
-  idleTimeoutSeconds: 1200,
-  reuseEnabled: false,
-  backendConfig: {
-    cpus: undefined,
-    memoryMb: undefined,
-    pidsLimit: undefined,
-    networkEnabled: false
-  },
-  userIds: [],
-  status: CommonStatusEnum.DISABLE // 新增默认关闭：选择可用用户、测试通过后再开启
-})
-const formData = ref<AiSandboxConfigSaveReqVO>(createFormData())
-const isDocker = computed(() => formData.value.backendType === AiSandboxBackendTypeEnum.DOCKER)
-const formRules = reactive({
-  name: [{ required: true, message: '配置名称不能为空', trigger: 'blur' }],
-  backendType: [{ required: true, message: '执行后端不能为空', trigger: 'change' }],
-  image: [{ required: true, message: '容器镜像不能为空', trigger: 'blur' }],
-  workspaceRoot: [
-    { required: true, message: '工作目录根不能为空', trigger: 'blur' },
-    {
-      validator: (_rule: any, value: string, callback: any) => {
-        // 绝对路径：Linux、macOS 以 / 开头；Runner 部署在 Windows 时为盘符或 UNC 路径
-        if (value && !/^(\/|[A-Za-z]:[\\/]|\\\\)/.test(value.trim())) {
-          callback(new Error('工作目录根必须是绝对路径'))
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur'
-    }
-  ],
-  idleTimeoutSeconds: [{ required: true, message: '闲置回收时间不能为空', trigger: 'blur' }],
-  userIds: [
-    {
-      validator: (_rule: any, value: number[], callback: any) => {
-        if (formData.value.status === CommonStatusEnum.ENABLE && !value?.length) {
-          callback(new Error('开启前请至少选择一个可用用户'))
-        } else {
-          callback()
-        }
-      },
-      trigger: 'change'
-    }
-  ],
-  status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 可选用户：本租户
-const testLoading = ref(false) // 测试中
-const testResult = ref<AiSandboxConfigTestRespVO>() // 测试结果
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  formLoading.value = true
-  try {
-    userList.value = await UserApi.getSimpleUserList()
-    // 修改时，设置数据
-    if (id) {
-      const data = await getSandboxConfig(id)
-      formData.value = {
-        ...data,
-        workspaceRoot: data.workspaceRoot!,
-        backendConfig: { ...createFormData().backendConfig, ...data.backendConfig },
-        userIds: data.userIds ?? []
-      }
-    }
-  } finally {
-    formLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 测试：按表单校验工作目录根可写；Docker 用临时容器验证镜像可启动、/workspace 可读写，Runner 验证宿主 Shell 可执行；不保存 */
-const handleTest = async () => {
-  await formRef.value.validateField(
-    isDocker.value
-      ? ['name', 'backendType', 'image', 'workspaceRoot', 'idleTimeoutSeconds']
-      : ['name', 'backendType', 'workspaceRoot']
-  )
-  testLoading.value = true
-  testResult.value = undefined
-  try {
-    testResult.value = await testSandboxConfig({ ...formData.value })
-  } finally {
-    testLoading.value = false
-  }
-}
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = { ...formData.value }
-    if (formType.value === 'create') {
-      await createSandboxConfig(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateSandboxConfig(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = createFormData()
-  testResult.value = undefined
-  formRef.value?.resetFields()
-}
-</script>

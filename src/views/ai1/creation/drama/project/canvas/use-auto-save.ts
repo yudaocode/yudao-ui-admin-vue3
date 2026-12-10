@@ -8,7 +8,10 @@
  * 4. 保存失败（包括修订号冲突）时暂停自动保存，保留未保存的状态，由用户检查后手动保存；手动保存成功后恢复
  * 5. 离开前由调用方 flush：立即保存，保存成功后再离开
  */
-import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
+import type { Ref } from 'vue'
+
+import { onBeforeUnmount, ref, watch } from 'vue'
+
 import { until, useStorage } from '@vueuse/core'
 
 export interface DramaAutoSaveOptions {
@@ -28,7 +31,7 @@ export interface DramaAutoSaveOptions {
   delay?: number
 }
 
-export const useDramaAutoSave = (options: DramaAutoSaveOptions) => {
+export function useDramaAutoSave(options: DramaAutoSaveOptions) {
   const delay = options.delay ?? 1200
   const enabled = useStorage(options.storageKey, false) // 是否开启自动保存，默认关闭
   const paused = ref(false) // 自动保存失败后暂停，手动保存成功或重新勾选后恢复

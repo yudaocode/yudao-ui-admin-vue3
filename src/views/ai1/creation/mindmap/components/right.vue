@@ -1,90 +1,9 @@
-<template>
-  <el-card
-    class="h-full flex flex-col flex-grow"
-    body-class="flex-grow min-h-0 !p-0 overflow-hidden box-border"
-    shadow="never"
-  >
-    <template #header>
-      <div class="m-0 px-7 shrink-0 flex items-center justify-between gap-12px">
-        <div class="flex items-center gap-8px min-w-0">
-          <span class="text-16px font-bold">思维导图预览</span>
-          <el-tag v-if="statusTag" :type="statusTag.type" size="small" disable-transitions>
-            {{ statusTag.label }}
-          </el-tag>
-        </div>
-        <!-- 展示在右上角 -->
-        <div class="flex items-center gap-8px">
-          <span
-            v-if="showUsage && (status === 'fail' || status === 'empty')"
-            class="text-12px text-[var(--el-text-color-secondary)] whitespace-nowrap"
-          >
-            本次请求
-          </span>
-          <TokenUsage
-            v-if="showUsage"
-            :pending="isGenerating"
-            :input-tokens="inputTokens"
-            :output-tokens="outputTokens"
-            :total-tokens="totalTokens"
-          />
-          <template v-if="showDownload">
-            <el-tooltip
-              content="PNG 只保证文字节点完整；导图中的外链图片可能缺失"
-              placement="bottom"
-            >
-              <Icon icon="ep:info-filled" class="text-[var(--el-text-color-secondary)]" />
-            </el-tooltip>
-            <el-button
-              size="small"
-              type="primary"
-              :disabled="!canDownload"
-              :loading="exporting"
-              @click="downloadImage"
-            >
-              <template #icon>
-                <Icon icon="ep:download" />
-              </template>
-              下载 PNG
-            </el-button>
-          </template>
-        </div>
-      </div>
-    </template>
-
-    <div ref="contentRef" class="relative h-full box-border">
-      <!--生成中：流式展示 Markdown（markdown-it 默认不渲染 HTML）-->
-      <div
-        v-if="isGenerating"
-        ref="mdContainerRef"
-        class="absolute inset-0 overflow-y-auto bg-[var(--el-bg-color)] px-24px py-16px"
-      >
-        <div class="leading-[1.7] break-words" v-html="html"></div>
-      </div>
-
-      <div v-show="!isGenerating" class="wh-full relative">
-        <svg
-          v-show="showCanvas"
-          ref="svgRef"
-          :style="{ height: `${contentAreaHeight}px` }"
-          class="w-full"
-        />
-        <div
-          v-if="!showCanvas"
-          class="absolute inset-0 flex items-center justify-center text-14px text-[var(--el-text-color-placeholder)]"
-        >
-          {{ renderError ? '导图渲染失败' : '暂无导图' }}
-        </div>
-        <div v-show="showCanvas" ref="toolBarRef" class="absolute bottom-[10px] right-5"></div>
-      </div>
-    </div>
-  </el-card>
-</template>
-
 <script lang="ts" setup>
 import { Markmap } from 'markmap-view'
 import { Transformer } from 'markmap-lib'
 import { Toolbar } from 'markmap-toolbar'
 import markdownit from 'markdown-it'
+
 import { TokenUsage } from '@/views/ai1/components'
 import {
   type MindMapStatus,
@@ -184,12 +103,12 @@ watch(
   }
 )
 
-const updateHeight = () => {
+function updateHeight() {
   contentAreaHeight.value = contentRef.value?.clientHeight || 0
 }
 
 /** 更新思维导图的展示：渲染失败时明确提示，不显示画布、不可下载 */
-const update = async () => {
+async function update() {
   renderError.value = false
   rootTitle.value = ''
   if (!markMap || !hasMap.value) {
@@ -209,7 +128,7 @@ const update = async () => {
 }
 
 /** 根节点的 HTML 转为纯文本：DOMParser 不执行脚本、不加载图片 */
-const getRootText = () => {
+function getRootText() {
   if (!rootTitle.value) {
     return ''
   }
@@ -226,7 +145,7 @@ const loadImage = (url: string) =>
   })
 
 /** 下载 PNG：先等适应画布完成，再按像素预算导出白底 PNG；失败明确提示，不下载空图 */
-const downloadImage = async () => {
+async function downloadImage() {
   if (!canDownload.value || !markMap || !svgRef.value) {
     return
   }
@@ -284,6 +203,89 @@ defineExpose({
   }
 })
 </script>
+
+<template>
+  <el-card
+    class="h-full flex flex-col flex-grow"
+    body-class="flex-grow min-h-0 !p-0 overflow-hidden box-border"
+    shadow="never"
+  >
+    <template #header>
+      <div class="m-0 px-7 shrink-0 flex items-center justify-between gap-12px">
+        <div class="flex items-center gap-8px min-w-0">
+          <span class="text-16px font-bold">思维导图预览</span>
+          <el-tag v-if="statusTag" :type="statusTag.type" size="small" disable-transitions>
+            {{ statusTag.label }}
+          </el-tag>
+        </div>
+        <!-- 展示在右上角 -->
+        <div class="flex items-center gap-8px">
+          <span
+            v-if="showUsage && (status === 'fail' || status === 'empty')"
+            class="text-12px text-[var(--el-text-color-secondary)] whitespace-nowrap"
+          >
+            本次请求
+          </span>
+          <TokenUsage
+            v-if="showUsage"
+            :pending="isGenerating"
+            :input-tokens="inputTokens"
+            :output-tokens="outputTokens"
+            :total-tokens="totalTokens"
+          />
+          <template v-if="showDownload">
+            <el-tooltip
+              content="PNG 只保证文字节点完整；导图中的外链图片可能缺失"
+              placement="bottom"
+            >
+              <Icon icon="ep:info-filled" class="text-[var(--el-text-color-secondary)]" />
+            </el-tooltip>
+            <el-button
+              size="small"
+              type="primary"
+              :disabled="!canDownload"
+              :loading="exporting"
+              @click="downloadImage"
+            >
+              <template #icon>
+                <Icon icon="ep:download" />
+              </template>
+              下载 PNG
+            </el-button>
+          </template>
+        </div>
+      </div>
+    </template>
+
+    <div ref="contentRef" class="relative h-full box-border">
+      <!--生成中：流式展示 Markdown（markdown-it 默认不渲染 HTML）-->
+      <div
+        v-if="isGenerating"
+        ref="mdContainerRef"
+        class="absolute inset-0 overflow-y-auto bg-[var(--el-bg-color)] px-24px py-16px"
+      >
+        <div class="leading-[1.7] break-words" v-html="html"></div>
+      </div>
+
+      <div v-show="!isGenerating" class="wh-full relative">
+        <svg
+          v-show="showCanvas"
+          ref="svgRef"
+          :style="{ height: `${contentAreaHeight}px` }"
+          class="w-full"
+        />
+        <div
+          v-if="!showCanvas"
+          class="absolute inset-0 flex items-center justify-center text-14px text-[var(--el-text-color-placeholder)]"
+        >
+          {{ renderError ? '导图渲染失败' : '暂无导图' }}
+        </div>
+        <div v-show="showCanvas" ref="toolBarRef" class="absolute bottom-[10px] right-5"></div>
+      </div>
+    </div>
+  </el-card>
+</template>
+
 <style lang="scss" scoped>
 // markmap 工具栏由第三方脚本生成，不在模板里，只能用 :deep 覆盖
 :deep(.mm-toolbar-brand) {

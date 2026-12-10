@@ -1,4 +1,74 @@
 <!-- AI 音乐：作品列表（我的作品、音乐市场共用） -->
+<script setup lang="ts">
+import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+import {
+  AiMusicGenerateModeEnum,
+  AiMusicStatusEnum,
+  isAiMusicRunning
+} from '@/views/ai1/utils/constants'
+import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
+
+defineOptions({ name: 'AiMusicList' })
+
+const props = withDefaults(
+  defineProps<{
+    list: AiMusicRespVO[]
+    loading?: boolean
+    square?: boolean // 是否音乐市场：只读，显示作者
+    currentId?: number // 播放器当前的音乐编号
+    playing?: boolean // 播放器是否播放中
+  }>(),
+  { loading: false, square: false }
+)
+const emit = defineEmits<{
+  play: [item: AiMusicRespVO]
+  detail: [item: AiMusicRespVO]
+  extend: [item: AiMusicRespVO]
+  concat: [item: AiMusicRespVO]
+  edit: [item: AiMusicRespVO]
+  delete: [item: AiMusicRespVO]
+}>()
+
+/** 是否可播放：已完成且有音频 */
+const canPlay = (item: AiMusicRespVO) =>
+  item.status === AiMusicStatusEnum.SUCCESS && !!item.audioUrl
+
+/** 生成模式标签：续写、完整歌曲、用户上传 */
+function getModeTag(
+  item: AiMusicRespVO
+): { label: string; type: 'primary' | 'success' | 'warning' } | undefined {
+  switch (item.generateMode) {
+    case AiMusicGenerateModeEnum.EXTEND:
+      return { label: '续写', type: 'primary' }
+    case AiMusicGenerateModeEnum.CONCAT:
+      return { label: '完整歌曲', type: 'success' }
+    case AiMusicGenerateModeEnum.UPLOAD:
+      return { label: '用户上传', type: 'warning' }
+    default:
+      return undefined
+  }
+}
+
+/** 描述行：续写来源 / 风格 / 描述；市场附作者 */
+function getDescription(item: AiMusicRespVO) {
+  let text: string
+  if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
+    text = `续写自 #${item.refMusicId}，${formatMusicDuration(item.extendSeconds)} 起`
+  } else if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
+    text = `合并：#${item.refMusicId} 与原曲`
+  } else {
+    text = item.tags || item.prompt || '-'
+  }
+  if (props.square && item.userNickname) {
+    text += ` · by ${item.userNickname}`
+  }
+  return text
+}
+</script>
+
 <template>
   <div v-loading="loading" class="min-h-200px">
     <el-empty
@@ -69,7 +139,7 @@
         <div class="mt-6px flex-1 text-12px">
           <template v-if="isAiMusicRunning(item.status)">
             <div class="flex items-center gap-8px">
-              <dict-tag :type="DICT_TYPE.AI_MUSIC_STATUS" :value="item.status" />
+              <DictTag :type="DICT_TYPE.AI_MUSIC_STATUS" :value="item.status" />
               <el-progress
                 :percentage="item.progress || 0"
                 :stroke-width="6"
@@ -165,73 +235,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import type { AiMusicRespVO } from '@/api/ai1/creation/music'
-import {
-  AiMusicGenerateModeEnum,
-  AiMusicStatusEnum,
-  isAiMusicRunning
-} from '@/views/ai1/utils/constants'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
-
-/** AI 音乐：作品列表 */
-defineOptions({ name: 'AiMusicList' })
-
-const props = withDefaults(
-  defineProps<{
-    list: AiMusicRespVO[]
-    loading?: boolean
-    square?: boolean // 是否音乐市场：只读，显示作者
-    currentId?: number // 播放器当前的音乐编号
-    playing?: boolean // 播放器是否播放中
-  }>(),
-  { loading: false, square: false }
-)
-const emit = defineEmits<{
-  play: [item: AiMusicRespVO]
-  detail: [item: AiMusicRespVO]
-  extend: [item: AiMusicRespVO]
-  concat: [item: AiMusicRespVO]
-  edit: [item: AiMusicRespVO]
-  delete: [item: AiMusicRespVO]
-}>()
-
-/** 是否可播放：已完成且有音频 */
-const canPlay = (item: AiMusicRespVO) =>
-  item.status === AiMusicStatusEnum.SUCCESS && !!item.audioUrl
-
-/** 生成模式标签：续写、完整歌曲、用户上传 */
-const getModeTag = (
-  item: AiMusicRespVO
-): { label: string; type: 'primary' | 'success' | 'warning' } | undefined => {
-  switch (item.generateMode) {
-    case AiMusicGenerateModeEnum.EXTEND:
-      return { label: '续写', type: 'primary' }
-    case AiMusicGenerateModeEnum.CONCAT:
-      return { label: '完整歌曲', type: 'success' }
-    case AiMusicGenerateModeEnum.UPLOAD:
-      return { label: '用户上传', type: 'warning' }
-    default:
-      return undefined
-  }
-}
-
-/** 描述行：续写来源 / 风格 / 描述；市场附作者 */
-const getDescription = (item: AiMusicRespVO) => {
-  let text: string
-  if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
-    text = `续写自 #${item.refMusicId}，${formatMusicDuration(item.extendSeconds)} 起`
-  } else if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
-    text = `合并：#${item.refMusicId} 与原曲`
-  } else {
-    text = item.tags || item.prompt || '-'
-  }
-  if (props.square && item.userNickname) {
-    text += ` · by ${item.userNickname}`
-  }
-  return text
-}
-</script>

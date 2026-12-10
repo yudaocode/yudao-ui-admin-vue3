@@ -1,3 +1,391 @@
+<script lang="ts" setup>
+import type { AiKnowledgeDocumentImportPreviewRespVO } from '@/api/ai1/knowledge/document'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+
+import { computed, getCurrentInstance, inject, onMounted, PropType, ref, watch } from 'vue'
+
+import { Icon } from '@/components/Icon'
+import { estimateSplitCalls, splitContent } from '@/api/ai1/knowledge/chunk'
+import { useMessage } from '@/hooks/web/useMessage'
+import {
+  createKnowledgeDocumentList,
+  previewKnowledgeDocumentImport,
+  rechunkKnowledgeDocument,
+  updateKnowledgeDocument
+} from '@/api/ai1/knowledge/document'
+import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { ModelSelect } from '@/views/ai1/model/components'
+import { getDictLabel, getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+
+import {
+  getDefaultParseConfig,
+  KnowledgeChunkStrategyEnum,
+  KnowledgeDelimiterPresets,
+  KnowledgeImportResultEnum,
+  KnowledgeImportResultOptions,
+  KnowledgeParseEngineEnum,
+  KnowledgeRegexPresets
+} from '../../../../constants'
+
+const props = defineProps({
+  modelValue: {
+    type: Object as PropType<any>,
+    required: true
+  },
+  knowledge: {
+    type: Object as PropType<AiKnowledgeRespVO>,
+    default: undefined
+  }
+})
+
+const emit = defineEmits(['update:modelValue'])
+const message = useMessage()
+const parent = inject('parent', null)
+
+const modelData = computed({
+  get: () => props.modelValue,
+  set: (val) => emit('update:modelValue', val)
+})
+
+const splitLoading = ref(false)
+const currentFile = ref<any>(null)
+const submitLoading = ref(false)
+const ruleFormRef = ref()
+const previewVisible = ref(false) // 导入预览弹窗
+const previewList = ref<AiKnowledgeDocumentImportPreviewRespVO[]>([]) // 最近一次导入预览的结果，与 modelData.list 顺序一一对应
+const previewChanged = ref(false) // 是否因提交时结果变化而重新预览
+
+const ruleRules = {
+  chunkMaxTokens: [{ required: true, message: '请输入 Token 上限', trigger: 'change' }],
+  delimiter: [{ required: true, message: '请输入分隔符', trigger: 'blur' }],
+  chunkRegex: [
+    { required: true, message: '请输入正则表达式', trigger: 'blur' },
+    { max: 200, message: '正则表达式最长 200 字符', trigger: 'blur' }
+  ],
+  chunkModelId: [{ required: true, message: '请选择分段模型', trigger: 'change' }],
+  chunkOverlapTokens: [
+    {
+      // 与后端一致：0 ≤ 分段重叠 < Token 上限
+      validator: (_rule: any, value: any, callback: any) => {
+        value != null && value !== '' && value >= Number(modelData.value.chunkMaxTokens)
+          ? callback(new Error('分段重叠必须小于 Token 上限'))
+          : callback()
+      },
+      trigger: 'change'
+    }
+  ]
+}
+
+/** 解析设置只读摘要：未配置的字段按默认值展示，与后端缺省一致 */
+const parseSummary = computed(() => {
+  const config = { ...getDefaultParseConfig(), ...props.knowledge?.parseConfig }
+  const parts = [config.engine === KnowledgeParseEngineEnum.DOCLING ? 'Docling' : 'Tika']
+  if (config.engine === KnowledgeParseEngineEnum.DOCLING) {
+    parts.push(`扫描页 OCR ${config.ocrEnabled ? '开' : '关'}`)
+    parts.push(`表格结构识别 ${config.tableStructureEnabled ? '开' : '关'}`)
+  }
+  parts.push(`提取图片 ${config.imageExtractEnabled ? '开' : '关'}`)
+  if (config.imageExtractEnabled) {
+    parts.push(`图片文字识别 ${config.imageOcrEnabled ? '开' : '关'}`)
+  }
+  return parts.join(' · ')
+})
+const parseEngineTip = computed(() =>
+  (props.knowledge?.parseConfig?.engine ?? getDefaultParseConfig().engine) ===
+  KnowledgeParseEngineEnum.DOCLING
+    ? 'Docling：独立解析服务，可配置扫描页 OCR 与表格结构识别'
+    : 'Tika：直接读取文档正文，无需独立服务；PDF 内图片可由 PDFBox 提取'
+)
+const dedupSummary = computed(() => {
+  // 以本次预览实际使用的设置为准（进入页面后设置可能被修改）
+  const config = props.knowledge?.dedupConfig
+  const preview = previewList.value[0]
+  const strategy = getDictLabel(
+    DICT_TYPE.AI_KNOWLEDGE_DEDUP_STRATEGY,
+    preview?.dedupStrategy ?? config?.strategy
+  )
+  const action = getDictLabel(
+    DICT_TYPE.AI_KNOWLEDGE_DEDUP_ACTION,
+    preview?.dedupAction ?? config?.action
+  )
+  return `${strategy || '按内容'} + ${action || '拒绝'}`
+})
+const previewCounts = computed(() => {
+  const counts: Record<string, number> = {}
+  previewList.value.forEach((item) => {
+    counts[item.result] = (counts[item.result] || 0) + 1
+  })
+  return counts
+})
+const hasReject = computed(() =>
+  previewList.value.some((item) => item.result === KnowledgeImportResultEnum.REJECT)
+)
+
+/** 当前分段规则 */
+const getRule = () => ({
+  chunkStrategy: modelData.value.chunkStrategy,
+  chunkMaxTokens: Number(modelData.value.chunkMaxTokens),
+  chunkOverlapTokens: modelData.value.chunkOverlapTokens,
+  delimiter:
+    modelData.value.chunkStrategy === KnowledgeChunkStrategyEnum.DELIMITER
+      ? modelData.value.delimiter
+      : undefined,
+  chunkRegex:
+    modelData.value.chunkStrategy === KnowledgeChunkStrategyEnum.REGEX
+      ? modelData.value.chunkRegex
+      : undefined,
+  chunkModelId:
+    modelData.value.chunkStrategy === KnowledgeChunkStrategyEnum.SMART
+      ? modelData.value.chunkModelId
+      : undefined
+})
+
+/** 智能分段预计调用模型次数：只解析、不调用模型；非智能分段或失败时不展示 */
+const smartEstimatedCalls = ref<number | undefined>(undefined)
+async function loadSmartEstimate() {
+  const file = currentFile.value
+  if (
+    modelData.value.chunkStrategy !== KnowledgeChunkStrategyEnum.SMART ||
+    !modelData.value.chunkModelId ||
+    !file?.url
+  ) {
+    smartEstimatedCalls.value = undefined
+    return
+  }
+  try {
+    const resp = await estimateSplitCalls({
+      knowledgeId: modelData.value.knowledgeId,
+      url: file.url,
+      ...getRule()
+    })
+    smartEstimatedCalls.value = resp?.estimatedModelCalls
+  } catch {
+    smartEstimatedCalls.value = undefined
+  }
+}
+watch(
+  () => [
+    modelData.value.chunkStrategy,
+    modelData.value.chunkModelId,
+    modelData.value.chunkMaxTokens,
+    currentFile.value?.url
+  ],
+  loadSmartEstimate
+)
+
+/** 选择文件 */
+async function selectFile(index: number) {
+  currentFile.value = modelData.value.list[index]
+  await loadSplitPreview(currentFile.value)
+}
+
+/** 获取文件分段预览 */
+async function loadSplitPreview(file: any) {
+  if (!file || !file.url) {
+    message.warning('文件 URL 不存在')
+    return
+  }
+  try {
+    await ruleFormRef.value.validate()
+  } catch {
+    return
+  }
+  splitLoading.value = true
+  try {
+    file.chunks = await splitContent({
+      knowledgeId: modelData.value.knowledgeId,
+      url: file.url,
+      ...getRule()
+    })
+  } catch (error) {
+    console.error('获取分段内容失败:', file, error)
+  } finally {
+    splitLoading.value = false
+  }
+}
+
+/** 处理预览分段 */
+async function handleAutoSegment() {
+  if (!currentFile.value && modelData.value.list && modelData.value.list.length > 0) {
+    currentFile.value = modelData.value.list[0]
+  }
+  if (!currentFile.value) {
+    message.warning('请先选择文件')
+    return
+  }
+  await loadSplitPreview(currentFile.value)
+}
+
+/** 上一步按钮处理 */
+function handlePrevStep() {
+  const parentEl = parent || getCurrentInstance()?.parent
+  if (parentEl && typeof parentEl.exposed?.goToPrevStep === 'function') {
+    parentEl.exposed.goToPrevStep()
+  }
+}
+
+function goNext() {
+  const parentEl = parent || getCurrentInstance()?.parent
+  if (parentEl && typeof parentEl.exposed?.goToNextStep === 'function') {
+    parentEl.exposed.goToNextStep()
+  }
+}
+
+/**
+ * 提交给后端的导入文件列表
+ *
+ * 不直接传 modelData.list：列表项还挂着前端预览用的 chunks（分段全文），只取后端字段
+ */
+const getImportList = () =>
+  modelData.value.list.map(({ name, url, source, fileSize }: any) => ({
+    name,
+    url,
+    source,
+    fileSize
+  }))
+
+/** 导入预览：结果与 modelData.list 顺序一一对应，提交时作为预期带回 */
+async function loadPreview() {
+  const preview = await previewKnowledgeDocumentImport({
+    knowledgeId: modelData.value.knowledgeId,
+    list: getImportList()
+  })
+  previewList.value = preview || []
+}
+
+/**
+ * 提交新增：带上本次预览展示的去重设置、每个文件的处理结果与命中的旧文档，后端在提交时复查并核对
+ *
+ * 与预览不一致的文件（changed）不会导入：其余文件的结果先记下，只对变化的文件重新预览，由用户再次确认
+ */
+async function doCreate() {
+  submitLoading.value = true
+  try {
+    const resp = await createKnowledgeDocumentList({
+      knowledgeId: modelData.value.knowledgeId,
+      ...getRule(),
+      expectedDedupStrategy: previewList.value[0]?.dedupStrategy,
+      expectedDedupAction: previewList.value[0]?.dedupAction,
+      list: getImportList().map((item: any, index: number) => ({
+        ...item,
+        expectedResult: previewList.value[index]?.result,
+        expectedMatchedDocumentId: previewList.value[index]?.matchedDocumentId
+      }))
+    })
+    // 1. 记下已有定论的文件：已导入的不会再次提交
+    const items = resp?.items || []
+    modelData.value.documentIds = [...(modelData.value.documentIds || []), ...(resp?.ids || [])]
+    modelData.value.importItems = [
+      ...(modelData.value.importItems || []),
+      ...items.filter((item) => !item.changed)
+    ]
+    // 2. 没有变化：进入下一步
+    if (!items.some((item) => item.changed)) {
+      previewVisible.value = false
+      previewChanged.value = false
+      goNext()
+      return
+    }
+    // 3. 有变化：待导入列表只保留变化的文件，重新预览后回到导入预览弹窗确认
+    modelData.value.list = modelData.value.list.filter(
+      (_: any, index: number) => items[index]?.changed
+    )
+    if (!modelData.value.list.includes(currentFile.value)) {
+      currentFile.value = modelData.value.list[0]
+    }
+    await loadPreview()
+    previewChanged.value = true
+    previewVisible.value = true
+  } catch (error: any) {
+    console.error('保存失败:', modelData.value, error)
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 放弃结果有变化的文件：不再导入它们，查看其余文件的处理结果 */
+function skipChanged() {
+  modelData.value.importItems = [
+    ...(modelData.value.importItems || []),
+    ...modelData.value.list.map((file: any) => ({
+      name: file.name,
+      result: KnowledgeImportResultEnum.CONFLICT,
+      message: '判重结果已变化，未重新确认，未导入'
+    }))
+  ]
+  previewVisible.value = false
+  previewChanged.value = false
+  goNext()
+}
+
+/** 移除被拒绝的重复文件（预览结果与提交列表顺序一一对应） */
+function removeRejected() {
+  const rejectedIndexes = new Set<number>()
+  previewList.value.forEach((item, index) => {
+    if (item.result === KnowledgeImportResultEnum.REJECT) rejectedIndexes.add(index)
+  })
+  emit('update:modelValue', {
+    ...props.modelValue,
+    list: props.modelValue.list.filter((_: any, index: number) => !rejectedIndexes.has(index))
+  })
+  previewList.value = previewList.value.filter((_, index) => !rejectedIndexes.has(index))
+  if (!modelData.value.list.length) {
+    previewVisible.value = false
+    message.warning('没有可导入的文件，请返回上一步重新添加')
+    return
+  }
+  if (!previewList.value.some((item) => item.result !== KnowledgeImportResultEnum.IMPORT)) {
+    previewVisible.value = false
+  }
+}
+
+/** 保存操作 */
+async function handleSave() {
+  try {
+    await ruleFormRef.value.validate()
+  } catch {
+    return
+  }
+  submitLoading.value = true
+  try {
+    if (modelData.value.id) {
+      // 修改场景：保存规则后重新分段（update 不会自动重切）
+      await updateKnowledgeDocument({
+        id: modelData.value.id,
+        ...getRule()
+      })
+      await rechunkKnowledgeDocument(modelData.value.id)
+      modelData.value.documentIds = [modelData.value.id]
+      goNext()
+      return
+    }
+    // 新增场景：先按去重配置做导入预览
+    await loadPreview()
+    previewChanged.value = false
+    if (previewList.value.some((item) => item.result !== KnowledgeImportResultEnum.IMPORT)) {
+      previewVisible.value = true
+      return
+    }
+    submitLoading.value = false
+    await doCreate()
+  } catch (error: any) {
+    console.error('保存失败:', modelData.value, error)
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  if (!currentFile.value && modelData.value.list && modelData.value.list.length > 0) {
+    currentFile.value = modelData.value.list[0]
+  }
+  if (currentFile.value) {
+    await loadSplitPreview(currentFile.value)
+  }
+})
+</script>
+
 <template>
   <div>
     <!-- 上部：分段规则 -->
@@ -247,388 +635,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { computed, getCurrentInstance, inject, onMounted, PropType, ref, watch } from 'vue'
-import { Icon } from '@/components/Icon'
-import { estimateSplitCalls, splitContent } from '@/api/ai1/knowledge/chunk'
-import { useMessage } from '@/hooks/web/useMessage'
-import type { AiKnowledgeDocumentImportPreviewRespVO } from '@/api/ai1/knowledge/document'
-import {
-  createKnowledgeDocumentList,
-  previewKnowledgeDocumentImport,
-  rechunkKnowledgeDocument,
-  updateKnowledgeDocument
-} from '@/api/ai1/knowledge/document'
-import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
-import { ModelSelect } from '@/views/ai1/model/components'
-import { getDictLabel, getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import {
-  getDefaultParseConfig,
-  KnowledgeChunkStrategyEnum,
-  KnowledgeDelimiterPresets,
-  KnowledgeImportResultEnum,
-  KnowledgeImportResultOptions,
-  KnowledgeParseEngineEnum,
-  KnowledgeRegexPresets
-} from '../../../../constants'
-
-const props = defineProps({
-  modelValue: {
-    type: Object as PropType<any>,
-    required: true
-  },
-  knowledge: {
-    type: Object as PropType<AiKnowledgeRespVO>,
-    default: undefined
-  }
-})
-
-const emit = defineEmits(['update:modelValue'])
-const message = useMessage()
-const parent = inject('parent', null)
-
-const modelData = computed({
-  get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val)
-})
-
-const splitLoading = ref(false)
-const currentFile = ref<any>(null)
-const submitLoading = ref(false)
-const ruleFormRef = ref()
-const previewVisible = ref(false) // 导入预览弹窗
-const previewList = ref<AiKnowledgeDocumentImportPreviewRespVO[]>([]) // 最近一次导入预览的结果，与 modelData.list 顺序一一对应
-const previewChanged = ref(false) // 是否因提交时结果变化而重新预览
-
-const ruleRules = {
-  chunkMaxTokens: [{ required: true, message: '请输入 Token 上限', trigger: 'change' }],
-  delimiter: [{ required: true, message: '请输入分隔符', trigger: 'blur' }],
-  chunkRegex: [
-    { required: true, message: '请输入正则表达式', trigger: 'blur' },
-    { max: 200, message: '正则表达式最长 200 字符', trigger: 'blur' }
-  ],
-  chunkModelId: [{ required: true, message: '请选择分段模型', trigger: 'change' }],
-  chunkOverlapTokens: [
-    {
-      // 与后端一致：0 ≤ 分段重叠 < Token 上限
-      validator: (_rule: any, value: any, callback: any) => {
-        value != null && value !== '' && value >= Number(modelData.value.chunkMaxTokens)
-          ? callback(new Error('分段重叠必须小于 Token 上限'))
-          : callback()
-      },
-      trigger: 'change'
-    }
-  ]
-}
-
-/** 解析设置只读摘要：未配置的字段按默认值展示，与后端缺省一致 */
-const parseSummary = computed(() => {
-  const config = { ...getDefaultParseConfig(), ...props.knowledge?.parseConfig }
-  const parts = [config.engine === KnowledgeParseEngineEnum.DOCLING ? 'Docling' : 'Tika']
-  if (config.engine === KnowledgeParseEngineEnum.DOCLING) {
-    parts.push(`扫描页 OCR ${config.ocrEnabled ? '开' : '关'}`)
-    parts.push(`表格结构识别 ${config.tableStructureEnabled ? '开' : '关'}`)
-  }
-  parts.push(`提取图片 ${config.imageExtractEnabled ? '开' : '关'}`)
-  if (config.imageExtractEnabled) {
-    parts.push(`图片文字识别 ${config.imageOcrEnabled ? '开' : '关'}`)
-  }
-  return parts.join(' · ')
-})
-const parseEngineTip = computed(() =>
-  (props.knowledge?.parseConfig?.engine ?? getDefaultParseConfig().engine) ===
-  KnowledgeParseEngineEnum.DOCLING
-    ? 'Docling：独立解析服务，可配置扫描页 OCR 与表格结构识别'
-    : 'Tika：直接读取文档正文，无需独立服务；PDF 内图片可由 PDFBox 提取'
-)
-const dedupSummary = computed(() => {
-  // 以本次预览实际使用的设置为准（进入页面后设置可能被修改）
-  const config = props.knowledge?.dedupConfig
-  const preview = previewList.value[0]
-  const strategy = getDictLabel(
-    DICT_TYPE.AI_KNOWLEDGE_DEDUP_STRATEGY,
-    preview?.dedupStrategy ?? config?.strategy
-  )
-  const action = getDictLabel(
-    DICT_TYPE.AI_KNOWLEDGE_DEDUP_ACTION,
-    preview?.dedupAction ?? config?.action
-  )
-  return `${strategy || '按内容'} + ${action || '拒绝'}`
-})
-const previewCounts = computed(() => {
-  const counts: Record<string, number> = {}
-  previewList.value.forEach((item) => {
-    counts[item.result] = (counts[item.result] || 0) + 1
-  })
-  return counts
-})
-const hasReject = computed(() =>
-  previewList.value.some((item) => item.result === KnowledgeImportResultEnum.REJECT)
-)
-
-/** 当前分段规则 */
-const getRule = () => ({
-  chunkStrategy: modelData.value.chunkStrategy,
-  chunkMaxTokens: Number(modelData.value.chunkMaxTokens),
-  chunkOverlapTokens: modelData.value.chunkOverlapTokens,
-  delimiter:
-    modelData.value.chunkStrategy === KnowledgeChunkStrategyEnum.DELIMITER
-      ? modelData.value.delimiter
-      : undefined,
-  chunkRegex:
-    modelData.value.chunkStrategy === KnowledgeChunkStrategyEnum.REGEX
-      ? modelData.value.chunkRegex
-      : undefined,
-  chunkModelId:
-    modelData.value.chunkStrategy === KnowledgeChunkStrategyEnum.SMART
-      ? modelData.value.chunkModelId
-      : undefined
-})
-
-/** 智能分段预计调用模型次数：只解析、不调用模型；非智能分段或失败时不展示 */
-const smartEstimatedCalls = ref<number | undefined>(undefined)
-const loadSmartEstimate = async () => {
-  const file = currentFile.value
-  if (
-    modelData.value.chunkStrategy !== KnowledgeChunkStrategyEnum.SMART ||
-    !modelData.value.chunkModelId ||
-    !file?.url
-  ) {
-    smartEstimatedCalls.value = undefined
-    return
-  }
-  try {
-    const resp = await estimateSplitCalls({
-      knowledgeId: modelData.value.knowledgeId,
-      url: file.url,
-      ...getRule()
-    })
-    smartEstimatedCalls.value = resp?.estimatedModelCalls
-  } catch {
-    smartEstimatedCalls.value = undefined
-  }
-}
-watch(
-  () => [
-    modelData.value.chunkStrategy,
-    modelData.value.chunkModelId,
-    modelData.value.chunkMaxTokens,
-    currentFile.value?.url
-  ],
-  loadSmartEstimate
-)
-
-/** 选择文件 */
-const selectFile = async (index: number) => {
-  currentFile.value = modelData.value.list[index]
-  await loadSplitPreview(currentFile.value)
-}
-
-/** 获取文件分段预览 */
-const loadSplitPreview = async (file: any) => {
-  if (!file || !file.url) {
-    message.warning('文件 URL 不存在')
-    return
-  }
-  try {
-    await ruleFormRef.value.validate()
-  } catch {
-    return
-  }
-  splitLoading.value = true
-  try {
-    file.chunks = await splitContent({
-      knowledgeId: modelData.value.knowledgeId,
-      url: file.url,
-      ...getRule()
-    })
-  } catch (error) {
-    console.error('获取分段内容失败:', file, error)
-  } finally {
-    splitLoading.value = false
-  }
-}
-
-/** 处理预览分段 */
-const handleAutoSegment = async () => {
-  if (!currentFile.value && modelData.value.list && modelData.value.list.length > 0) {
-    currentFile.value = modelData.value.list[0]
-  }
-  if (!currentFile.value) {
-    message.warning('请先选择文件')
-    return
-  }
-  await loadSplitPreview(currentFile.value)
-}
-
-/** 上一步按钮处理 */
-const handlePrevStep = () => {
-  const parentEl = parent || getCurrentInstance()?.parent
-  if (parentEl && typeof parentEl.exposed?.goToPrevStep === 'function') {
-    parentEl.exposed.goToPrevStep()
-  }
-}
-
-const goNext = () => {
-  const parentEl = parent || getCurrentInstance()?.parent
-  if (parentEl && typeof parentEl.exposed?.goToNextStep === 'function') {
-    parentEl.exposed.goToNextStep()
-  }
-}
-
-/**
- * 提交给后端的导入文件列表
- *
- * 不直接传 modelData.list：列表项还挂着前端预览用的 chunks（分段全文），只取后端字段
- */
-const getImportList = () =>
-  modelData.value.list.map(({ name, url, source, fileSize }: any) => ({
-    name,
-    url,
-    source,
-    fileSize
-  }))
-
-/** 导入预览：结果与 modelData.list 顺序一一对应，提交时作为预期带回 */
-const loadPreview = async () => {
-  const preview = await previewKnowledgeDocumentImport({
-    knowledgeId: modelData.value.knowledgeId,
-    list: getImportList()
-  })
-  previewList.value = preview || []
-}
-
-/**
- * 提交新增：带上本次预览展示的去重设置、每个文件的处理结果与命中的旧文档，后端在提交时复查并核对
- *
- * 与预览不一致的文件（changed）不会导入：其余文件的结果先记下，只对变化的文件重新预览，由用户再次确认
- */
-const doCreate = async () => {
-  submitLoading.value = true
-  try {
-    const resp = await createKnowledgeDocumentList({
-      knowledgeId: modelData.value.knowledgeId,
-      ...getRule(),
-      expectedDedupStrategy: previewList.value[0]?.dedupStrategy,
-      expectedDedupAction: previewList.value[0]?.dedupAction,
-      list: getImportList().map((item: any, index: number) => ({
-        ...item,
-        expectedResult: previewList.value[index]?.result,
-        expectedMatchedDocumentId: previewList.value[index]?.matchedDocumentId
-      }))
-    })
-    // 1. 记下已有定论的文件：已导入的不会再次提交
-    const items = resp?.items || []
-    modelData.value.documentIds = [...(modelData.value.documentIds || []), ...(resp?.ids || [])]
-    modelData.value.importItems = [
-      ...(modelData.value.importItems || []),
-      ...items.filter((item) => !item.changed)
-    ]
-    // 2. 没有变化：进入下一步
-    if (!items.some((item) => item.changed)) {
-      previewVisible.value = false
-      previewChanged.value = false
-      goNext()
-      return
-    }
-    // 3. 有变化：待导入列表只保留变化的文件，重新预览后回到导入预览弹窗确认
-    modelData.value.list = modelData.value.list.filter(
-      (_: any, index: number) => items[index]?.changed
-    )
-    if (!modelData.value.list.includes(currentFile.value)) {
-      currentFile.value = modelData.value.list[0]
-    }
-    await loadPreview()
-    previewChanged.value = true
-    previewVisible.value = true
-  } catch (error: any) {
-    console.error('保存失败:', modelData.value, error)
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 放弃结果有变化的文件：不再导入它们，查看其余文件的处理结果 */
-const skipChanged = () => {
-  modelData.value.importItems = [
-    ...(modelData.value.importItems || []),
-    ...modelData.value.list.map((file: any) => ({
-      name: file.name,
-      result: KnowledgeImportResultEnum.CONFLICT,
-      message: '判重结果已变化，未重新确认，未导入'
-    }))
-  ]
-  previewVisible.value = false
-  previewChanged.value = false
-  goNext()
-}
-
-/** 移除被拒绝的重复文件（预览结果与提交列表顺序一一对应） */
-const removeRejected = () => {
-  const rejectedIndexes = new Set<number>()
-  previewList.value.forEach((item, index) => {
-    if (item.result === KnowledgeImportResultEnum.REJECT) rejectedIndexes.add(index)
-  })
-  emit('update:modelValue', {
-    ...props.modelValue,
-    list: props.modelValue.list.filter((_: any, index: number) => !rejectedIndexes.has(index))
-  })
-  previewList.value = previewList.value.filter((_, index) => !rejectedIndexes.has(index))
-  if (!modelData.value.list.length) {
-    previewVisible.value = false
-    message.warning('没有可导入的文件，请返回上一步重新添加')
-    return
-  }
-  if (!previewList.value.some((item) => item.result !== KnowledgeImportResultEnum.IMPORT)) {
-    previewVisible.value = false
-  }
-}
-
-/** 保存操作 */
-const handleSave = async () => {
-  try {
-    await ruleFormRef.value.validate()
-  } catch {
-    return
-  }
-  submitLoading.value = true
-  try {
-    if (modelData.value.id) {
-      // 修改场景：保存规则后重新分段（update 不会自动重切）
-      await updateKnowledgeDocument({
-        id: modelData.value.id,
-        ...getRule()
-      })
-      await rechunkKnowledgeDocument(modelData.value.id)
-      modelData.value.documentIds = [modelData.value.id]
-      goNext()
-      return
-    }
-    // 新增场景：先按去重配置做导入预览
-    await loadPreview()
-    previewChanged.value = false
-    if (previewList.value.some((item) => item.result !== KnowledgeImportResultEnum.IMPORT)) {
-      previewVisible.value = true
-      return
-    }
-    submitLoading.value = false
-    await doCreate()
-  } catch (error: any) {
-    console.error('保存失败:', modelData.value, error)
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  if (!currentFile.value && modelData.value.list && modelData.value.list.length > 0) {
-    currentFile.value = modelData.value.list[0]
-  }
-  if (currentFile.value) {
-    await loadSplitPreview(currentFile.value)
-  }
-})
-</script>

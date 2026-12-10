@@ -51,13 +51,13 @@ const WAN_LEGACY_I2V_RESOLUTIONS: Record<string, string[]> = {
  *
  * 部分模型的可选分辨率还与时长、生成音频有关：海螺 10 秒只支持 768P，kling-2.6 生成音频只支持 1080p
  */
-export const getVideoModelCapability = (
+export function getVideoModelCapability(
   platform?: string,
   model?: string,
   mode?: string,
   duration?: number,
   generateAudio?: boolean
-): VideoModelCapability => {
+): VideoModelCapability {
   const name = model || ''
   const base: VideoModelCapability = {
     modes: [AiVideoModeEnum.TEXT],
@@ -104,11 +104,11 @@ export const getVideoModelCapability = (
 }
 
 /** 即梦视频 3.0：只有文生支持比例；除 3.0 Pro 的图生外，都需要提示词 */
-const getJimengCapability = (
+function getJimengCapability(
   base: VideoModelCapability,
   name: string,
   mode?: string
-): VideoModelCapability => {
+): VideoModelCapability {
   const { TEXT, IMAGE, FIRST_LAST } = AiVideoModeEnum
   const ti2v = name.includes('ti2v')
   let modes = [IMAGE]
@@ -130,11 +130,11 @@ const getJimengCapability = (
 }
 
 /** 方舟 Seedance：按系列区分时长与参数，2.0 / 2.5 支持参考视频、参考音频 */
-const getSeedanceCapability = (
+function getSeedanceCapability(
   base: VideoModelCapability,
   name: string,
   mode?: string
-): VideoModelCapability => {
+): VideoModelCapability {
   const { TEXT, IMAGE, FIRST_LAST, REFERENCE } = AiVideoModeEnum
   const v10 = name.includes('seedance-1-0')
   const v15 = name.includes('seedance-1-5')
@@ -184,12 +184,12 @@ const getSeedanceCapability = (
 }
 
 /** 可灵：新版只有文生支持比例，不支持反向提示词；kling-2.6 的首尾帧、生成音频只支持 1080p，首尾帧不能生成音频 */
-const getKlingCapability = (
+function getKlingCapability(
   base: VideoModelCapability,
   name: string,
   mode?: string,
   generateAudio?: boolean
-): VideoModelCapability => {
+): VideoModelCapability {
   const { TEXT, IMAGE, FIRST_LAST } = AiVideoModeEnum
   const modes = [TEXT, IMAGE, FIRST_LAST]
   if (/^kling-v\d/.test(name)) {
@@ -219,11 +219,11 @@ const getKlingCapability = (
 }
 
 /** MiniMax-H3：都需要提示词；文生、H3-Lite 的参考生视频必须指定比例，只有 H3-Max 支持提示词扩写 */
-const getMiniMaxH3Capability = (
+function getMiniMaxH3Capability(
   base: VideoModelCapability,
   name: string,
   mode?: string
-): VideoModelCapability => {
+): VideoModelCapability {
   const { TEXT, IMAGE, FIRST_LAST, REFERENCE } = AiVideoModeEnum
   const max = name === 'MiniMax-H3-Max'
   const adaptive = mode !== TEXT && !(name === 'MiniMax-H3-Lite' && mode === REFERENCE)
@@ -242,12 +242,12 @@ const getMiniMaxH3Capability = (
 }
 
 /** MiniMax 海螺：按型号区分生成方式、分辨率与时长，与后端 MiniMaxHailuoVideoApi.MODEL_SPECS 一致 */
-const getHailuoCapability = (
+function getHailuoCapability(
   base: VideoModelCapability,
   name: string,
   mode?: string,
   duration?: number
-): VideoModelCapability => {
+): VideoModelCapability {
   const { TEXT, IMAGE, FIRST_LAST, REFERENCE } = AiVideoModeEnum
   const capability = { ...base, fields: ['promptExtend'] }
   // S2V-01 主体参考：不支持指定分辨率、时长
@@ -278,10 +278,7 @@ const getHailuoCapability = (
 }
 
 /** 阿里 HappyHorse：图生不支持比例，提示词可选 */
-const getHappyHorseCapability = (
-  base: VideoModelCapability,
-  name: string
-): VideoModelCapability => {
+function getHappyHorseCapability(base: VideoModelCapability, name: string): VideoModelCapability {
   const { TEXT, IMAGE, REFERENCE } = AiVideoModeEnum
   const i2v = name.includes('i2v')
   let modes = [TEXT]
@@ -303,7 +300,7 @@ const getHappyHorseCapability = (
 }
 
 /** 通义万相：2.7 文生用分辨率 + 比例，2.6 及更早的文生用尺寸；图生不支持比例 */
-const getTongYiWanCapability = (base: VideoModelCapability, name: string): VideoModelCapability => {
+function getTongYiWanCapability(base: VideoModelCapability, name: string): VideoModelCapability {
   const { TEXT, IMAGE, FIRST_LAST } = AiVideoModeEnum
   const fields = ['seed', 'negativePrompt', 'promptExtend', 'watermark']
   if (name.startsWith('wan2.6-')) {
@@ -344,11 +341,11 @@ const getTongYiWanCapability = (base: VideoModelCapability, name: string): Video
 }
 
 /** Google Veo（Vertex AI）：参考图最多 3 张，且只支持 8 秒；Lite 不支持参考图；只有 Veo 3.1 支持 4k */
-const getVeoCapability = (
+function getVeoCapability(
   base: VideoModelCapability,
   name: string,
   mode?: string
-): VideoModelCapability => {
+): VideoModelCapability {
   const { TEXT, IMAGE, FIRST_LAST, REFERENCE } = AiVideoModeEnum
   const lite = name.includes('lite')
   return {
@@ -364,7 +361,7 @@ const getVeoCapability = (
 }
 
 /** 模型是否属于某个创作类型：数字人口播、动作模仿只支持即梦对应的模型，其余为视频生成 */
-export const isVideoModelOfType = (type: number, platform: string, model: string) => {
+export function isVideoModelOfType(type: number, platform: string, model: string) {
   const avatar = platform === AiPlatformEnum.BYTEDANCE && /realman|omni/i.test(model)
   const motion = platform === AiPlatformEnum.BYTEDANCE && /dream_?actor/i.test(model)
   if (type === AiVideoTypeEnum.AVATAR) {
@@ -377,7 +374,7 @@ export const isVideoModelOfType = (type: number, platform: string, model: string
 }
 
 /** 获得创作类型、生成方式使用的输入文件角色：与后端 AiVideoUtils.filterInputUrls 一致 */
-export const getVideoInputRoles = (type: number, mode?: string): string[] => {
+export function getVideoInputRoles(type: number, mode?: string): string[] {
   if (type === AiVideoTypeEnum.AVATAR) {
     return ['image', 'audio']
   }

@@ -1,4 +1,180 @@
 <!-- AI 写作：左侧创作面板 -->
+<script lang="ts" setup>
+import type { AiWriteGenerateReqVO } from '@/api/ai1/creation/write'
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import { omit } from 'lodash-es'
+
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { ModelSelect } from '@/views/ai1/model/components'
+import {
+  AiModelTypeEnum,
+  AiWriteOptionEnum,
+  AiWriteOriginalLabels,
+  AiWritePromptLabels,
+  AiWriteRewriteModes,
+  AiWriteTranslateDomains,
+  AiWriteTypeEnum,
+  AiWriteXhsStyles,
+  WriteExample
+} from '@/views/ai1/utils/constants'
+
+import Tag from './tag.vue'
+
+const message = useMessage()
+
+defineProps<{
+  isWriting: boolean
+}>()
+
+const emits = defineEmits<{
+  (e: 'submit', params: AiWriteGenerateReqVO): void
+  (e: 'example', type: AiWriteTypeEnum): void
+  (e: 'reset'): void
+}>()
+
+const sceneOptions = computed(() =>
+  getIntDictOptions(DICT_TYPE.AI_WRITE_TYPE).filter((item) => item.value in WriteExample)
+) // 场景选项：字典 ai1_write_type 中前端已支持（有示例）的场景
+const sourceLanguageOptions = computed(() => getIntDictOptions(DICT_TYPE.AI_WRITE_LANGUAGE)) // 含“自动”检测
+const targetLanguageOptions = computed(() =>
+  getIntDictOptions(DICT_TYPE.AI_WRITE_LANGUAGE).filter(
+    (item) => item.value !== AiWriteOptionEnum.AUTO
+  )
+)
+const toOptions = (values: string[]) => values.map((value) => ({ label: value, value }))
+
+/** 写作表单：模型各场景共用、单独选择，提交时合并 */
+type WriteFormData = Omit<
+  AiWriteGenerateReqVO,
+  'type' | 'modelId' | 'prompt' | 'originalContent'
+> & {
+  type: AiWriteTypeEnum
+  prompt: string
+  originalContent: string
+}
+
+/** 场景的初始表单：字典选项默认“自动”，周报语气默认“专业” */
+function initData(type: AiWriteTypeEnum): WriteFormData {
+  const data: WriteFormData = {
+    type,
+    prompt: '',
+    originalContent: '',
+    length: AiWriteOptionEnum.AUTO,
+    format: AiWriteOptionEnum.AUTO,
+    tone:
+      type === AiWriteTypeEnum.WEEKLY_REPORT
+        ? AiWriteOptionEnum.TONE_PROFESSIONAL
+        : AiWriteOptionEnum.AUTO,
+    language: AiWriteOptionEnum.AUTO,
+    sceneParams: {}
+  }
+  if (type === AiWriteTypeEnum.XIAOHONGSHU) {
+    data.sceneParams = { audience: '', style: AiWriteXhsStyles[0], emoji: true, tagCount: 5 }
+  } else if (type === AiWriteTypeEnum.REWRITE) {
+    data.sceneParams = { mode: AiWriteRewriteModes[0] }
+  } else if (type === AiWriteTypeEnum.TRANSLATE) {
+    data.sceneParams = {
+      sourceLanguage: AiWriteOptionEnum.AUTO,
+      targetLanguage: undefined,
+      domain: AiWriteTranslateDomains[0],
+      preserveFormat: true
+    }
+  }
+  return data
+}
+
+const modelId = ref<number>() // 模型：各场景共用
+const formData = ref<WriteFormData>(initData(AiWriteTypeEnum.WRITING))
+const recordFormData = {} as Record<AiWriteTypeEnum, WriteFormData> // 切换场景时保留各场景已填的内容
+
+/** 模型加载完成：未选择时选中第一个（列表与系统默认模型同排序，首个即系统默认） */
+function handleModelLoaded(list: AiModelRespVO[]) {
+  modelId.value ??= list[0]?.id
+}
+
+/** 按场景显示的字段 */
+const originalLabel = computed(() => AiWriteOriginalLabels[formData.value.type] || '')
+const promptLabel = computed(() => AiWritePromptLabels[formData.value.type])
+const promptRequired = computed(() =>
+  [
+    AiWriteTypeEnum.WRITING,
+    AiWriteTypeEnum.REPLY,
+    AiWriteTypeEnum.GENERAL,
+    AiWriteTypeEnum.XIAOHONGSHU
+  ].includes(formData.value.type)
+)
+const show = computed(() => {
+  const type = formData.value.type
+  const article = [AiWriteTypeEnum.WRITING, AiWriteTypeEnum.REPLY, AiWriteTypeEnum.GENERAL]
+  // 润色保持原文语言、翻译使用目标语言：都不显示“输出语言”和长度
+  const withLanguage = [...article, AiWriteTypeEnum.WEEKLY_REPORT, AiWriteTypeEnum.XIAOHONGSHU]
+  return {
+    format: article.includes(type),
+    tone: type !== AiWriteTypeEnum.XIAOHONGSHU,
+    language: withLanguage.includes(type),
+    length: withLanguage.includes(type)
+  }
+})
+
+/** 切换场景 */
+function switchScene(type: AiWriteTypeEnum) {
+  if (type === formData.value.type) {
+    return
+  }
+  recordFormData[formData.value.type] = formData.value
+  formData.value = recordFormData[type] || initData(type)
+}
+
+/** 示例：填入当前场景的示例表单 */
+function example() {
+  const type = formData.value.type
+  const { sceneParams, ...form } = omit(WriteExample[type], ['data']) as Partial<WriteFormData>
+  const init = initData(type)
+  formData.value = { ...init, ...form, sceneParams: { ...init.sceneParams, ...sceneParams } }
+  emits('example', type)
+}
+
+/** 重置当前场景 */
+function reset() {
+  formData.value = initData(formData.value.type)
+  emits('reset')
+}
+
+/** 前端校验：与服务端规则一致，服务端还会再校验 */
+function validate(): string | undefined {
+  const { type, prompt, originalContent, sceneParams } = formData.value
+  if (originalLabel.value && !originalContent.trim()) {
+    return `请输入${originalLabel.value}`
+  }
+  if (promptRequired.value && !prompt.trim()) {
+    return `请输入${promptLabel.value}`
+  }
+  if (type === AiWriteTypeEnum.XIAOHONGSHU && !sceneParams?.audience?.trim()) {
+    return '请输入目标受众'
+  }
+  if (type === AiWriteTypeEnum.TRANSLATE) {
+    if (!sceneParams?.targetLanguage) {
+      return '请选择目标语言'
+    }
+    if (sceneParams.targetLanguage === sceneParams.sourceLanguage) {
+      return '目标语言不能与源语言相同'
+    }
+  }
+  return undefined
+}
+
+/** 提交写作：不相关的字段由服务端按场景丢弃 */
+function submit() {
+  const error = validate()
+  if (error) {
+    message.warning(error)
+    return
+  }
+  emits('submit', { ...formData.value, modelId: modelId.value! })
+}
+</script>
+
 <template>
   <ContentWrap
     class="h-full w-full"
@@ -132,176 +308,3 @@
     </div>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import Tag from './tag.vue'
-import { omit } from 'lodash-es'
-import type { AiModelRespVO } from '@/api/ai1/model'
-import type { AiWriteGenerateReqVO } from '@/api/ai1/creation/write'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import {
-  AiModelTypeEnum,
-  AiWriteOptionEnum,
-  AiWriteOriginalLabels,
-  AiWritePromptLabels,
-  AiWriteRewriteModes,
-  AiWriteTranslateDomains,
-  AiWriteTypeEnum,
-  AiWriteXhsStyles,
-  WriteExample
-} from '@/views/ai1/utils/constants'
-import { ModelSelect } from '@/views/ai1/model/components'
-
-const message = useMessage()
-
-defineProps<{
-  isWriting: boolean
-}>()
-
-const emits = defineEmits<{
-  (e: 'submit', params: AiWriteGenerateReqVO): void
-  (e: 'example', type: AiWriteTypeEnum): void
-  (e: 'reset'): void
-}>()
-
-const sceneOptions = computed(() =>
-  getIntDictOptions(DICT_TYPE.AI_WRITE_TYPE).filter((item) => item.value in WriteExample)
-) // 场景选项：字典 ai1_write_type 中前端已支持（有示例）的场景
-const sourceLanguageOptions = computed(() => getIntDictOptions(DICT_TYPE.AI_WRITE_LANGUAGE)) // 含“自动”检测
-const targetLanguageOptions = computed(() =>
-  getIntDictOptions(DICT_TYPE.AI_WRITE_LANGUAGE).filter(
-    (item) => item.value !== AiWriteOptionEnum.AUTO
-  )
-)
-const toOptions = (values: string[]) => values.map((value) => ({ label: value, value }))
-
-/** 写作表单：模型各场景共用、单独选择，提交时合并 */
-type WriteFormData = Omit<
-  AiWriteGenerateReqVO,
-  'type' | 'modelId' | 'prompt' | 'originalContent'
-> & {
-  type: AiWriteTypeEnum
-  prompt: string
-  originalContent: string
-}
-
-/** 场景的初始表单：字典选项默认“自动”，周报语气默认“专业” */
-const initData = (type: AiWriteTypeEnum): WriteFormData => {
-  const data: WriteFormData = {
-    type,
-    prompt: '',
-    originalContent: '',
-    length: AiWriteOptionEnum.AUTO,
-    format: AiWriteOptionEnum.AUTO,
-    tone:
-      type === AiWriteTypeEnum.WEEKLY_REPORT
-        ? AiWriteOptionEnum.TONE_PROFESSIONAL
-        : AiWriteOptionEnum.AUTO,
-    language: AiWriteOptionEnum.AUTO,
-    sceneParams: {}
-  }
-  if (type === AiWriteTypeEnum.XIAOHONGSHU) {
-    data.sceneParams = { audience: '', style: AiWriteXhsStyles[0], emoji: true, tagCount: 5 }
-  } else if (type === AiWriteTypeEnum.REWRITE) {
-    data.sceneParams = { mode: AiWriteRewriteModes[0] }
-  } else if (type === AiWriteTypeEnum.TRANSLATE) {
-    data.sceneParams = {
-      sourceLanguage: AiWriteOptionEnum.AUTO,
-      targetLanguage: undefined,
-      domain: AiWriteTranslateDomains[0],
-      preserveFormat: true
-    }
-  }
-  return data
-}
-
-const modelId = ref<number>() // 模型：各场景共用
-const formData = ref<WriteFormData>(initData(AiWriteTypeEnum.WRITING))
-const recordFormData = {} as Record<AiWriteTypeEnum, WriteFormData> // 切换场景时保留各场景已填的内容
-
-/** 模型加载完成：未选择时选中第一个（列表与系统默认模型同排序，首个即系统默认） */
-const handleModelLoaded = (list: AiModelRespVO[]) => {
-  modelId.value ??= list[0]?.id
-}
-
-/** 按场景显示的字段 */
-const originalLabel = computed(() => AiWriteOriginalLabels[formData.value.type] || '')
-const promptLabel = computed(() => AiWritePromptLabels[formData.value.type])
-const promptRequired = computed(() =>
-  [
-    AiWriteTypeEnum.WRITING,
-    AiWriteTypeEnum.REPLY,
-    AiWriteTypeEnum.GENERAL,
-    AiWriteTypeEnum.XIAOHONGSHU
-  ].includes(formData.value.type)
-)
-const show = computed(() => {
-  const type = formData.value.type
-  const article = [AiWriteTypeEnum.WRITING, AiWriteTypeEnum.REPLY, AiWriteTypeEnum.GENERAL]
-  // 润色保持原文语言、翻译使用目标语言：都不显示“输出语言”和长度
-  const withLanguage = [...article, AiWriteTypeEnum.WEEKLY_REPORT, AiWriteTypeEnum.XIAOHONGSHU]
-  return {
-    format: article.includes(type),
-    tone: type !== AiWriteTypeEnum.XIAOHONGSHU,
-    language: withLanguage.includes(type),
-    length: withLanguage.includes(type)
-  }
-})
-
-/** 切换场景 */
-const switchScene = (type: AiWriteTypeEnum) => {
-  if (type === formData.value.type) {
-    return
-  }
-  recordFormData[formData.value.type] = formData.value
-  formData.value = recordFormData[type] || initData(type)
-}
-
-/** 示例：填入当前场景的示例表单 */
-const example = () => {
-  const type = formData.value.type
-  const { sceneParams, ...form } = omit(WriteExample[type], ['data']) as Partial<WriteFormData>
-  const init = initData(type)
-  formData.value = { ...init, ...form, sceneParams: { ...init.sceneParams, ...sceneParams } }
-  emits('example', type)
-}
-
-/** 重置当前场景 */
-const reset = () => {
-  formData.value = initData(formData.value.type)
-  emits('reset')
-}
-
-/** 前端校验：与服务端规则一致，服务端还会再校验 */
-const validate = (): string | undefined => {
-  const { type, prompt, originalContent, sceneParams } = formData.value
-  if (originalLabel.value && !originalContent.trim()) {
-    return `请输入${originalLabel.value}`
-  }
-  if (promptRequired.value && !prompt.trim()) {
-    return `请输入${promptLabel.value}`
-  }
-  if (type === AiWriteTypeEnum.XIAOHONGSHU && !sceneParams?.audience?.trim()) {
-    return '请输入目标受众'
-  }
-  if (type === AiWriteTypeEnum.TRANSLATE) {
-    if (!sceneParams?.targetLanguage) {
-      return '请选择目标语言'
-    }
-    if (sceneParams.targetLanguage === sceneParams.sourceLanguage) {
-      return '目标语言不能与源语言相同'
-    }
-  }
-  return undefined
-}
-
-/** 提交写作：不相关的字段由服务端按场景丢弃 */
-const submit = () => {
-  const error = validate()
-  if (error) {
-    message.warning(error)
-    return
-  }
-  emits('submit', { ...formData.value, modelId: modelId.value! })
-}
-</script>

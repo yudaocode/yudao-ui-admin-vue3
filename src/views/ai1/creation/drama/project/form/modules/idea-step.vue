@@ -1,4 +1,201 @@
 <!-- AI 短剧：第 1 步，故事想法；没有项目时为新建。一套表单：名称、想法在前，模型与扩展设置收进默认折叠的高级设置，底部右侧保存想法、生成剧本 -->
+<script setup lang="ts">
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type { AiSkillRespVO } from '@/api/ai1/skill'
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { createDramaProject, updateDramaProjectMy } from '@/api/ai1/creation/drama/project'
+import { generateDramaScript } from '@/api/ai1/creation/drama/script'
+import { getSimpleSkillList } from '@/api/ai1/skill'
+import { getSimpleModelList } from '@/api/ai1/model'
+import { AiDramaStepEnum, AiDramaStyleEnum, AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils/drama'
+import { ModelSelect } from '@/views/ai1/model/components'
+
+import { readJsonField, useScriptCreate } from './use-script-create'
+
+defineOptions({ name: 'AiDramaIdeaStep' })
+
+const props = defineProps<{ detail?: AiDramaProjectDetailRespVO }>()
+const emit = defineEmits<{ refresh: []; next: [step: number]; created: [id: number] }>()
+const message = useMessage()
+
+const formRef = ref()
+const project = props.detail?.project
+const formData = ref({
+  name: project?.name || '',
+  description: project?.description,
+  idea: project?.idea,
+  style: project?.style ?? AiDramaStyleEnum.SCRIPT_TONE,
+  aestheticSkillId: project?.aestheticSkillId,
+  directorSkillId: project?.directorSkillId,
+  storyboardSkillIds: project?.storyboardSkillIds || [],
+  composeAspectRatio: project?.composeAspectRatio || '9:16'
+})
+const formRules = reactive({
+  // 新建：生成草稿剧本时名称选填，保存想法时必填（见 save）
+  name: [{ required: !!project, message: '项目名称不能为空', trigger: 'blur' }],
+  idea: [{ required: true, message: '故事想法不能为空', trigger: 'blur' }]
+})
+// 新建：回到新建页时，恢复生成中、生成失败的表单
+const {
+  job: createJob,
+  running: createRunning,
+  start: startCreate,
+  clear: clearCreate,
+  watchJob
+} = useScriptCreate()
+// 首创生成中：只影响新建页；已有项目只看自身的生成状态，不因其它首创禁用保存、显示加载
+const creating = computed(() => !project && createRunning.value)
+const skillList = ref<AiSkillRespVO[]>([]) // 启用的技能
+const chatModelList = ref<AiModelRespVO[]>([]) // 对话模型：高级设置的标题显示所选模型的名称
+const chatModelId = ref<number>()
+if (!project && createJob.value) {
+  const { modelId, ...form } = createJob.value.form
+  Object.assign(formData.value, form)
+  chatModelId.value = modelId
+}
+const saving = ref(false)
+const generating = ref(false)
+
+const advancedActive = ref<string[]>([]) // 高级设置：默认折叠，标题显示当前取值
+const styleOptions = computed(() => getIntDictOptions(DICT_TYPE.AI_DRAMA_STYLE))
+const advancedSummary = computed(() => {
+  const model = chatModelList.value.find((item) => item.id === chatModelId.value)
+  const style = styleOptions.value.find((item) => item.value === formData.value.style)
+  const skillCount =
+    (formData.value.aestheticSkillId ? 1 : 0) +
+    (formData.value.directorSkillId ? 1 : 0) +
+    (formData.value.storyboardSkillIds?.length || 0)
+  return [
+    model?.name || '默认对话模型',
+    style?.label,
+    formData.value.composeAspectRatio,
+    skillCount ? `技能：${skillCount} 个` : '技能：不使用'
+  ]
+    .filter(Boolean)
+    .join(' · ')
+})
+
+/** 新建页已创建的项目编号：进入该项目前再次保存时，修改它，不再重复创建 */
+let createdId: number | undefined
+
+/** 保存：没有项目时新建，返回项目编号 */
+async function save(): Promise<number> {
+  await formRef.value.validate()
+  if (!formData.value.name?.trim()) {
+    message.warning('项目名称不能为空')
+    throw new Error('项目名称不能为空')
+  }
+  const id = project?.id ?? createdId
+  if (id) {
+    await updateDramaProjectMy({ id, ...formData.value })
+    return id
+  }
+  createdId = await createDramaProject(formData.value)
+  return createdId!
+}
+
+/** 保存想法：只保存项目与想法，不调用模型；已有项目不改动剧本 */
+async function handleSave() {
+  saving.value = true
+  try {
+    const id = await save()
+    if (project) {
+      message.success('保存成功')
+      emit('refresh')
+    } else {
+      message.success('创建成功')
+      emit('created', id)
+    }
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 新建：生成状态 */
+const now = ref(Date.now())
+const createText = computed(() => createJob.value?.text || '')
+const createContent = computed(() => readJsonField(createText.value, 'content') || '')
+const createTitle = computed(() => readJsonField(createText.value, 'title'))
+const createTone = computed(() => readJsonField(createText.value, 'tone'))
+const createOutline = computed(() => readJsonField(createText.value, 'outline'))
+const createElapsed = computed(() =>
+  createJob.value ? Math.max(0, Math.floor((now.value - createJob.value.startTime) / 1000)) : 0
+)
+const createIdle = computed(() =>
+  createJob.value?.lastTime
+    ? Math.max(0, Math.floor((now.value - createJob.value.lastTime) / 1000))
+    : 0
+)
+/** 秒数显示为「1 分 12 秒」 */
+function formatSeconds(seconds: number) {
+  const minutes = Math.floor(seconds / 60)
+  return minutes ? `${minutes} 分 ${seconds % 60} 秒` : `${seconds} 秒`
+}
+let clock: ReturnType<typeof setInterval> | undefined
+if (!project) {
+  watchJob()
+  onMounted(() => (clock = setInterval(() => (now.value = Date.now()), 1000)))
+  onBeforeUnmount(() => clock && clearInterval(clock))
+  // 生成成功：进入新项目的剧本审阅；离开新建页时只提示，不跳转（见 useScriptCreate）
+  watch(
+    () => createJob.value?.status,
+    (status) => {
+      const id = createJob.value?.projectId
+      if (status === 'success' && id) {
+        clearCreate()
+        message.success('初版剧本已生成')
+        emit('created', id)
+      }
+    }
+  )
+}
+
+/** 新建：流式生成初版剧本，成功后才创建项目；项目名称选填 */
+async function handleCreate() {
+  await formRef.value.validateField('idea')
+  startCreate({ ...formData.value, idea: formData.value.idea!, modelId: chatModelId.value })
+}
+
+/** 生成剧本：已有项目先保存想法，再同步调用对话模型新增剧本版本，可能需要数十秒 */
+async function handleGenerate() {
+  if (!project) {
+    await handleCreate()
+    return
+  }
+  if (props.detail?.script?.content) {
+    try {
+      await message.confirm('重新生成会新增剧本版本并作为当前剧本，是否继续？')
+    } catch {
+      return
+    }
+  }
+  generating.value = true
+  try {
+    const id = await save()
+    await generateDramaScript(id, chatModelId.value)
+    message.success('剧本已生成')
+    emit('next', AiDramaStepEnum.SCRIPT)
+  } catch {
+    // 错误已由请求统一提示
+  } finally {
+    generating.value = false
+  }
+}
+
+/** 初始化 **/
+onMounted(async () => {
+  const [skills, models] = await Promise.all([
+    getSimpleSkillList(),
+    getSimpleModelList(AiModelTypeEnum.CHAT)
+  ])
+  skillList.value = skills
+  chatModelList.value = models
+})
+</script>
+
 <template>
   <!-- 新建：首次生成中，主区显示进度与实时正文；成功后进入剧本审阅，失败时回到表单，保留输入 -->
   <ContentWrap v-if="creating && createJob">
@@ -175,198 +372,3 @@
     </el-form>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
-import { createDramaProject, updateDramaProjectMy } from '@/api/ai1/creation/drama/project'
-import { generateDramaScript } from '@/api/ai1/creation/drama/script'
-import type { AiSkillRespVO } from '@/api/ai1/skill'
-import { getSimpleSkillList } from '@/api/ai1/skill'
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { getSimpleModelList } from '@/api/ai1/model'
-import { AiDramaStepEnum, AiDramaStyleEnum, AiModelTypeEnum } from '@/views/ai1/utils/constants'
-import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils/drama'
-import { ModelSelect } from '@/views/ai1/model/components'
-import { readJsonField, useScriptCreate } from './use-script-create'
-
-/** AI 短剧：故事想法 */
-defineOptions({ name: 'AiDramaIdeaStep' })
-
-const props = defineProps<{ detail?: AiDramaProjectDetailRespVO }>()
-const emit = defineEmits<{ refresh: []; next: [step: number]; created: [id: number] }>()
-const message = useMessage() // 消息弹窗
-
-const formRef = ref() // 表单 Ref
-const project = props.detail?.project
-const formData = ref({
-  name: project?.name || '',
-  description: project?.description,
-  idea: project?.idea,
-  style: project?.style ?? AiDramaStyleEnum.SCRIPT_TONE,
-  aestheticSkillId: project?.aestheticSkillId,
-  directorSkillId: project?.directorSkillId,
-  storyboardSkillIds: project?.storyboardSkillIds || [],
-  composeAspectRatio: project?.composeAspectRatio || '9:16'
-})
-const formRules = reactive({
-  // 新建：生成草稿剧本时名称选填，保存想法时必填（见 save）
-  name: [{ required: !!project, message: '项目名称不能为空', trigger: 'blur' }],
-  idea: [{ required: true, message: '故事想法不能为空', trigger: 'blur' }]
-})
-// 新建：回到新建页时，恢复生成中、生成失败的表单
-const {
-  job: createJob,
-  running: createRunning,
-  start: startCreate,
-  clear: clearCreate,
-  watchJob
-} = useScriptCreate()
-// 首创生成中：只影响新建页；已有项目只看自身的生成状态，不因其它首创禁用保存、显示加载
-const creating = computed(() => !project && createRunning.value)
-const skillList = ref<AiSkillRespVO[]>([]) // 启用的技能
-const chatModelList = ref<AiModelRespVO[]>([]) // 对话模型：高级设置的标题显示所选模型的名称
-const chatModelId = ref<number>()
-if (!project && createJob.value) {
-  const { modelId, ...form } = createJob.value.form
-  Object.assign(formData.value, form)
-  chatModelId.value = modelId
-}
-const saving = ref(false)
-const generating = ref(false)
-
-const advancedActive = ref<string[]>([]) // 高级设置：默认折叠，标题显示当前取值
-const styleOptions = computed(() => getIntDictOptions(DICT_TYPE.AI_DRAMA_STYLE))
-const advancedSummary = computed(() => {
-  const model = chatModelList.value.find((item) => item.id === chatModelId.value)
-  const style = styleOptions.value.find((item) => item.value === formData.value.style)
-  const skillCount =
-    (formData.value.aestheticSkillId ? 1 : 0) +
-    (formData.value.directorSkillId ? 1 : 0) +
-    (formData.value.storyboardSkillIds?.length || 0)
-  return [
-    model?.name || '默认对话模型',
-    style?.label,
-    formData.value.composeAspectRatio,
-    skillCount ? `技能：${skillCount} 个` : '技能：不使用'
-  ]
-    .filter(Boolean)
-    .join(' · ')
-})
-
-let createdId: number | undefined // 新建页已创建的项目编号：进入该项目前再次保存时，修改它，不再重复创建
-
-/** 保存：没有项目时新建，返回项目编号 */
-const save = async (): Promise<number> => {
-  await formRef.value.validate()
-  if (!formData.value.name?.trim()) {
-    message.warning('项目名称不能为空')
-    throw new Error('项目名称不能为空')
-  }
-  const id = project?.id ?? createdId
-  if (id) {
-    await updateDramaProjectMy({ id, ...formData.value })
-    return id
-  }
-  createdId = await createDramaProject(formData.value)
-  return createdId!
-}
-
-/** 保存想法：只保存项目与想法，不调用模型；已有项目不改动剧本 */
-const handleSave = async () => {
-  saving.value = true
-  try {
-    const id = await save()
-    if (project) {
-      message.success('保存成功')
-      emit('refresh')
-    } else {
-      message.success('创建成功')
-      emit('created', id)
-    }
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 新建：生成状态 */
-const now = ref(Date.now())
-const createText = computed(() => createJob.value?.text || '')
-const createContent = computed(() => readJsonField(createText.value, 'content') || '')
-const createTitle = computed(() => readJsonField(createText.value, 'title'))
-const createTone = computed(() => readJsonField(createText.value, 'tone'))
-const createOutline = computed(() => readJsonField(createText.value, 'outline'))
-const createElapsed = computed(() =>
-  createJob.value ? Math.max(0, Math.floor((now.value - createJob.value.startTime) / 1000)) : 0
-)
-const createIdle = computed(() =>
-  createJob.value?.lastTime
-    ? Math.max(0, Math.floor((now.value - createJob.value.lastTime) / 1000))
-    : 0
-)
-/** 秒数显示为「1 分 12 秒」 */
-const formatSeconds = (seconds: number) => {
-  const minutes = Math.floor(seconds / 60)
-  return minutes ? `${minutes} 分 ${seconds % 60} 秒` : `${seconds} 秒`
-}
-let clock: ReturnType<typeof setInterval> | undefined
-if (!project) {
-  watchJob()
-  onMounted(() => (clock = setInterval(() => (now.value = Date.now()), 1000)))
-  onBeforeUnmount(() => clock && clearInterval(clock))
-  // 生成成功：进入新项目的剧本审阅；离开新建页时只提示，不跳转（见 useScriptCreate）
-  watch(
-    () => createJob.value?.status,
-    (status) => {
-      const id = createJob.value?.projectId
-      if (status === 'success' && id) {
-        clearCreate()
-        message.success('初版剧本已生成')
-        emit('created', id)
-      }
-    }
-  )
-}
-
-/** 新建：流式生成初版剧本，成功后才创建项目；项目名称选填 */
-const handleCreate = async () => {
-  await formRef.value.validateField('idea')
-  startCreate({ ...formData.value, idea: formData.value.idea!, modelId: chatModelId.value })
-}
-
-/** 生成剧本：已有项目先保存想法，再同步调用对话模型新增剧本版本，可能需要数十秒 */
-const handleGenerate = async () => {
-  if (!project) {
-    await handleCreate()
-    return
-  }
-  if (props.detail?.script?.content) {
-    try {
-      await message.confirm('重新生成会新增剧本版本并作为当前剧本，是否继续？')
-    } catch {
-      return
-    }
-  }
-  generating.value = true
-  try {
-    const id = await save()
-    await generateDramaScript(id, chatModelId.value)
-    message.success('剧本已生成')
-    emit('next', AiDramaStepEnum.SCRIPT)
-  } catch {
-    // 错误已由请求统一提示
-  } finally {
-    generating.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  const [skills, models] = await Promise.all([
-    getSimpleSkillList(),
-    getSimpleModelList(AiModelTypeEnum.CHAT)
-  ])
-  skillList.value = skills
-  chatModelList.value = models
-})
-</script>

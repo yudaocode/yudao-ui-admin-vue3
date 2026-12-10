@@ -1,3 +1,25 @@
+<script lang="ts" setup>
+import { FormRules } from 'element-plus'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+const modelData = defineModel<any>()
+
+const formRef = ref()
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '流程标识不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
+})
+
+/** 表单校验 */
+async function validate() {
+  await formRef.value?.validate()
+}
+defineExpose({
+  validate
+})
+</script>
+
 <template>
   <el-form ref="formRef" :model="modelData" :rules="formRules" label-width="120px">
     <el-row>
@@ -31,24 +53,3 @@
     </el-row>
   </el-form>
 </template>
-<script lang="ts" setup>
-import { FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-
-const modelData = defineModel<any>()
-
-const formRef = ref() // 表单 Ref
-const formRules = reactive<FormRules>({
-  code: [{ required: true, message: '流程标识不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
-})
-
-/** 表单校验 */
-const validate = async () => {
-  await formRef.value?.validate()
-}
-defineExpose({
-  validate
-})
-</script>

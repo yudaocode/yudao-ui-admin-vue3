@@ -1,4 +1,38 @@
 <!-- AI 语音：我的语音列表 -->
+<script setup lang="ts">
+import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
+
+import { formatDate } from '@/utils/formatTime'
+import {
+  formatSpeechSize,
+  formatSpeechSpeed,
+  getSpeechFormatLabel,
+  getSpeechVoiceLabel
+} from '@/views/ai1/utils/format'
+import {
+  AiSpeechStatusEnum,
+  canPlaySpeech,
+  downloadSpeech,
+  isSpeechRunning
+} from '@/views/ai1/utils/speech'
+
+defineOptions({ name: 'AiSpeechList' })
+
+defineProps<{
+  list: AiSpeechRespVO[] // 语音列表
+  loading: boolean // 加载中
+  currentId?: number // 播放器当前的语音
+  playing: boolean // 播放器是否播放中
+}>()
+
+const emit = defineEmits<{
+  play: [item: AiSpeechRespVO]
+  detail: [item: AiSpeechRespVO]
+  again: [item: AiSpeechRespVO]
+  delete: [item: AiSpeechRespVO]
+}>()
+</script>
+
 <template>
   <div v-loading="loading" class="min-h-200px">
     <el-empty v-if="!loading && list.length === 0" description="还没有语音，在左侧开始合成吧" />
@@ -104,37 +138,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { formatDate } from '@/utils/formatTime'
-import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
-import {
-  AiSpeechStatusEnum,
-  canPlaySpeech,
-  downloadSpeech,
-  isSpeechRunning
-} from '@/views/ai1/utils/speech'
-import {
-  formatSpeechSize,
-  formatSpeechSpeed,
-  getSpeechFormatLabel,
-  getSpeechVoiceLabel
-} from '@/views/ai1/utils/format'
-
-/** AI 语音：我的语音列表 */
-defineOptions({ name: 'AiSpeechList' })
-
-defineProps<{
-  list: AiSpeechRespVO[] // 语音列表
-  loading: boolean // 加载中
-  currentId?: number // 播放器当前的语音
-  playing: boolean // 播放器是否播放中
-}>()
-
-const emit = defineEmits<{
-  play: [item: AiSpeechRespVO]
-  detail: [item: AiSpeechRespVO]
-  again: [item: AiSpeechRespVO]
-  delete: [item: AiSpeechRespVO]
-}>()
-</script>

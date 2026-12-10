@@ -1,31 +1,12 @@
-<template>
-  <ContentWrap title="趋势">
-    <!-- 按日 / 按小时：放在标题行右侧 -->
-    <template #header>
-      <el-radio-group v-model="granularity" class="ml-auto" @change="loadData">
-        <el-radio-button :value="AiUsageGranularityEnum.DAY">按日</el-radio-button>
-        <el-radio-button :value="AiUsageGranularityEnum.HOUR">按小时</el-radio-button>
-      </el-radio-group>
-    </template>
-    <el-tabs v-model="trendTab" class="mb-8px">
-      <el-tab-pane label="用户与会话" name="user" />
-      <el-tab-pane label="Token" name="token" />
-      <el-tab-pane label="请求" name="request" />
-    </el-tabs>
-    <div v-loading="loading">
-      <el-empty v-if="error" description="趋势暂不可用，请稍后重试" :image-size="80" />
-      <el-empty v-else-if="empty" description="范围内暂无记录，请调整筛选条件" :image-size="80" />
-      <Echart v-else :options="options" :height="320" />
-    </div>
-  </ContentWrap>
-</template>
-
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts'
-import dayjs from 'dayjs'
-import { formatDate } from '@/utils/formatTime'
+
 import type { AiUsageReqVO, AiUsageTrendRespVO } from '@/api/ai1/usage'
+
+import dayjs from 'dayjs'
+
 import { getUsageTrendList } from '@/api/ai1/usage'
+import { formatDate } from '@/utils/formatTime'
 import { AiUsageGranularityEnum } from '@/views/ai1/utils/constants'
 import { formatUsageRate, formatUsageTokens } from '@/views/ai1/utils/format'
 
@@ -38,7 +19,7 @@ const props = defineProps<{
 
 const trendTab = ref<'user' | 'token' | 'request'>('user')
 const granularity = ref<string>(AiUsageGranularityEnum.DAY)
-const loading = ref(false) // 加载中
+const loading = ref(false)
 const error = ref(false)
 const list = ref<AiUsageTrendRespVO[]>([]) // 趋势数据
 const loaded = shallowRef<{ granularity: string; beginTime?: string[] }>({
@@ -46,7 +27,9 @@ const loaded = shallowRef<{ granularity: string; beginTime?: string[] }>({
 }) // 已加载数据对应的粒度与时间范围：切换粒度后、新数据返回前，横轴仍按旧数据展示
 
 /** 趋势时间点转为本地时间戳：后端返回 yyyy-MM-dd 或 yyyy-MM-dd HH:00，按本地时区解析，避免日期被当成 UTC */
-const parseTime = (time: string) => dayjs(time).valueOf()
+function parseTime(time: string) {
+  return dayjs(time).valueOf()
+}
 
 const empty = computed(
   () =>
@@ -150,8 +133,8 @@ const options = computed<EChartsOption>(() => {
   } as EChartsOption
 })
 
-/** 加载趋势 */
-const loadData = async () => {
+/** 加载用量趋势 */
+async function loadData() {
   loading.value = true
   error.value = false
   const params = { ...props.queryParams, granularity: granularity.value }
@@ -166,5 +149,27 @@ const loadData = async () => {
   }
 }
 
-defineExpose({ loadData }) // 提供加载方法，搜索时由页面调用
+defineExpose({ loadData })
 </script>
+
+<template>
+  <ContentWrap title="趋势">
+    <!-- 按日 / 按小时：放在标题行右侧 -->
+    <template #header>
+      <el-radio-group v-model="granularity" class="ml-auto" @change="loadData">
+        <el-radio-button :value="AiUsageGranularityEnum.DAY">按日</el-radio-button>
+        <el-radio-button :value="AiUsageGranularityEnum.HOUR">按小时</el-radio-button>
+      </el-radio-group>
+    </template>
+    <el-tabs v-model="trendTab" class="mb-8px">
+      <el-tab-pane label="用户与会话" name="user" />
+      <el-tab-pane label="Token" name="token" />
+      <el-tab-pane label="请求" name="request" />
+    </el-tabs>
+    <div v-loading="loading">
+      <el-empty v-if="error" description="趋势暂不可用，请稍后重试" :image-size="80" />
+      <el-empty v-else-if="empty" description="范围内暂无记录，请调整筛选条件" :image-size="80" />
+      <Echart v-else :options="options" :height="320" />
+    </div>
+  </ContentWrap>
+</template>

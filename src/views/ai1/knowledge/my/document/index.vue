@@ -1,3 +1,226 @@
+<!-- 知识库文档列表页 -->
+<script setup lang="ts">
+import type { AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
+
+import { useRoute, useRouter } from 'vue-router'
+
+import { dateFormatter } from '@/utils/formatTime'
+import {
+  deleteKnowledgeDocument,
+  deleteKnowledgeDocumentList,
+  getKnowledgeDocumentPage,
+  rechunkKnowledgeDocument,
+  reprocessKnowledgeDocumentList
+} from '@/api/ai1/knowledge/document'
+import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+
+import KnowledgeDocumentPreview from './modules/preview.vue'
+import KnowledgeDocumentImages from './modules/images.vue'
+import {
+  formatDuration,
+  formatFileSize,
+  isKnowledgeDocumentProcessing,
+  isKnowledgeDocumentUnfinished,
+  KnowledgeChunkStrategyEnum,
+  KnowledgeDocumentProcessStatusEnum
+} from '../../constants'
+
+defineOptions({ name: 'KnowledgeDocument' })
+
+const message = useMessage()
+const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+
+const loading = ref(true)
+const list = ref<AiKnowledgeDocumentRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  processStatus: undefined,
+  knowledgeId: undefined as number | undefined
+})
+const queryFormRef = ref()
+const tableRef = ref()
+const selectedIds = ref<number[]>([])
+const previewRef = ref()
+const imagesRef = ref()
+let pollingTimer: ReturnType<typeof setTimeout> | undefined
+
+/** 查询列表；存在处理中的文档时 5 秒后自动刷新 */
+async function handleRefresh(silent = false) {
+  if (!silent) {
+    loading.value = true
+  }
+  try {
+    // 知识库编号在初始化时从路由读取，缺失时不会查询列表
+    const data = await getKnowledgeDocumentPage({
+      ...queryParams,
+      knowledgeId: queryParams.knowledgeId!
+    })
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+  clearTimeout(pollingTimer)
+  if (list.value.some(isKnowledgeDocumentUnfinished)) {
+    pollingTimer = setTimeout(() => handleRefresh(true), 5000)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+function handleSelectionChange(rows: AiKnowledgeDocumentRespVO[]) {
+  selectedIds.value = rows.map((row) => row.id)
+}
+
+/** 跳转到导入文档页面 */
+function handleCreate() {
+  router.push({
+    name: 'AiKnowledgeDocumentCreate',
+    query: { knowledgeId: queryParams.knowledgeId }
+  })
+}
+
+/** 跳转到单文档分段设置页面 */
+function handleUpdate(id: number) {
+  router.push({
+    name: 'AiKnowledgeDocumentUpdate',
+    query: { id, knowledgeId: queryParams.knowledgeId }
+  })
+}
+
+/** 返回知识库列表 */
+function handleBack() {
+  router.push({ name: 'AiKnowledgeConfig' })
+}
+
+/** 跳转到知识库分段页面 */
+function handleChunk(id: number) {
+  router.push({ name: 'AiKnowledgeChunk', query: { documentId: id } })
+}
+
+/** 预览、图片 */
+function openImages(row: AiKnowledgeDocumentRespVO) {
+  imagesRef.value.open(row)
+}
+
+/** 更多菜单 */
+function handleCommand(command: string, row: AiKnowledgeDocumentRespVO) {
+  switch (command) {
+    case 'preview':
+      previewRef.value.open(row.id)
+      break
+    case 'download':
+      window.open(row.url, '_blank')
+      break
+    case 'images':
+      openImages(row)
+      break
+    case 'reparse':
+      handleReparse(row)
+      break
+    case 'rechunk':
+      handleRechunk(row)
+      break
+  }
+}
+
+/** 重新解析 */
+async function handleReparse(row: AiKnowledgeDocumentRespVO) {
+  try {
+    const tip = row.processErrorMessage ? `上次失败原因：${row.processErrorMessage}。` : ''
+    await message.confirm(
+      `${tip}将按知识库当前的解析设置重新读取原文，分段规则不变；分段、索引和已提取图片按新结果更新。确认重新解析【${row.name}】吗？`
+    )
+    await reprocessKnowledgeDocumentList([row.id])
+    message.success('已开始重新解析')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 重新分段 */
+async function handleRechunk(row: AiKnowledgeDocumentRespVO) {
+  try {
+    const smartTip =
+      row.chunkStrategy === KnowledgeChunkStrategyEnum.SMART
+        ? '智能分段会重新调用分段模型（会产生模型费用）。'
+        : ''
+    await message.confirm(
+      `将按该文档保存的分段规则、Token 上限和分段重叠重建正文分段，原件与图片仍可预览。${smartTip}确认重新分段【${row.name}】吗？`
+    )
+    await rechunkKnowledgeDocument(row.id)
+    message.success('已开始重新分段')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 批量重新处理：处理中的文档由后端自动跳过 */
+async function handleBatchReprocess() {
+  try {
+    await message.confirm(
+      `确认重新处理选中的 ${selectedIds.value.length} 份文档吗？处理中的文档将自动跳过。`
+    )
+    await reprocessKnowledgeDocumentList(selectedIds.value)
+    message.success('已开始重新处理')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 删除按钮操作 */
+async function handleDelete(row: AiKnowledgeDocumentRespVO) {
+  try {
+    await message.delConfirm(
+      `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？`
+    )
+    await deleteKnowledgeDocument(row.id)
+    message.success(t('common.delSuccess'))
+    await handleRefresh()
+  } catch {}
+}
+
+/** 批量删除 */
+async function handleBatchDelete() {
+  try {
+    await message.delConfirm(
+      `将删除选中的 ${selectedIds.value.length} 份文档，并一并移除其分段、索引和已提取图片，是否确认？`
+    )
+    await deleteKnowledgeDocumentList(selectedIds.value)
+    message.success(t('common.delSuccess'))
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(() => {
+  // 如果知识库 ID 不存在，显示错误提示并关闭页面
+  if (!route.query.knowledgeId) {
+    message.error('知识库 ID 不存在，无法查看文档列表')
+    router.push({ name: 'AiKnowledgeConfig' })
+    return
+  }
+  queryParams.knowledgeId = route.query.knowledgeId as any
+  handleRefresh()
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(pollingTimer)
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -34,7 +257,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button type="primary" plain @click="handleCreate">
           <Icon icon="ep:plus" class="mr-5px" /> 导入文档
         </el-button>
@@ -64,7 +287,7 @@
       <el-table-column label="文档名称" prop="name" min-width="200" />
       <el-table-column label="来源" align="center" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_DOCUMENT_SOURCE" :value="scope.row.source" />
+          <DictTag :type="DICT_TYPE.AI_KNOWLEDGE_DOCUMENT_SOURCE" :value="scope.row.source" />
         </template>
       </el-table-column>
       <el-table-column label="类型" align="center" prop="fileType" width="80" />
@@ -83,10 +306,7 @@
       </el-table-column>
       <el-table-column label="处理状态" align="center" width="150">
         <template #default="scope">
-          <dict-tag
-            :type="DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS"
-            :value="scope.row.processStatus"
-          />
+          <DictTag :type="DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS" :value="scope.row.processStatus" />
           <el-tooltip
             v-if="scope.row.processStatus === KnowledgeDocumentProcessStatusEnum.FAIL"
             :content="scope.row.processErrorMessage || '处理失败'"
@@ -173,7 +393,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
@@ -181,223 +401,3 @@
   <KnowledgeDocumentPreview ref="previewRef" />
   <KnowledgeDocumentImages ref="imagesRef" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
-import {
-  deleteKnowledgeDocument,
-  deleteKnowledgeDocumentList,
-  getKnowledgeDocumentPage,
-  rechunkKnowledgeDocument,
-  reprocessKnowledgeDocumentList
-} from '@/api/ai1/knowledge/document'
-import { useRoute, useRouter } from 'vue-router'
-import KnowledgeDocumentPreview from './modules/preview.vue'
-import KnowledgeDocumentImages from './modules/images.vue'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import {
-  formatDuration,
-  formatFileSize,
-  isKnowledgeDocumentProcessing,
-  isKnowledgeDocumentUnfinished,
-  KnowledgeChunkStrategyEnum,
-  KnowledgeDocumentProcessStatusEnum
-} from '../../constants'
-
-/** AI 知识库文档 列表 */
-defineOptions({ name: 'KnowledgeDocument' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const route = useRoute() // 路由
-const router = useRouter() // 路由
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiKnowledgeDocumentRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  processStatus: undefined,
-  knowledgeId: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const tableRef = ref() // 表格
-const selectedIds = ref<number[]>([]) // 选中的文档编号
-const previewRef = ref()
-const imagesRef = ref()
-let pollingTimer: ReturnType<typeof setTimeout> | undefined
-
-/** 查询列表；存在处理中的文档时 5 秒后自动刷新 */
-const getList = async (silent = false) => {
-  if (!silent) {
-    loading.value = true
-  }
-  try {
-    // 知识库编号在初始化时从路由读取，缺失时不会查询列表
-    const data = await getKnowledgeDocumentPage({
-      ...queryParams,
-      knowledgeId: queryParams.knowledgeId!
-    })
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-  clearTimeout(pollingTimer)
-  if (list.value.some(isKnowledgeDocumentUnfinished)) {
-    pollingTimer = setTimeout(() => getList(true), 5000)
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-const handleSelectionChange = (rows: AiKnowledgeDocumentRespVO[]) => {
-  selectedIds.value = rows.map((row) => row.id)
-}
-
-/** 跳转到导入文档页面 */
-const handleCreate = () => {
-  router.push({
-    name: 'AiKnowledgeDocumentCreate',
-    query: { knowledgeId: queryParams.knowledgeId }
-  })
-}
-
-/** 跳转到单文档分段设置页面 */
-const handleUpdate = (id: number) => {
-  router.push({
-    name: 'AiKnowledgeDocumentUpdate',
-    query: { id, knowledgeId: queryParams.knowledgeId }
-  })
-}
-
-/** 返回知识库列表 */
-const handleBack = () => {
-  router.push({ name: 'AiKnowledgeConfig' })
-}
-
-/** 跳转到知识库分段页面 */
-const handleChunk = (id: number) => {
-  router.push({ name: 'AiKnowledgeChunk', query: { documentId: id } })
-}
-
-/** 预览、图片 */
-const openImages = (row: AiKnowledgeDocumentRespVO) => {
-  imagesRef.value.open(row)
-}
-
-/** 更多菜单 */
-const handleCommand = (command: string, row: AiKnowledgeDocumentRespVO) => {
-  switch (command) {
-    case 'preview':
-      previewRef.value.open(row.id)
-      break
-    case 'download':
-      window.open(row.url, '_blank')
-      break
-    case 'images':
-      openImages(row)
-      break
-    case 'reparse':
-      handleReparse(row)
-      break
-    case 'rechunk':
-      handleRechunk(row)
-      break
-  }
-}
-
-/** 重新解析 */
-const handleReparse = async (row: AiKnowledgeDocumentRespVO) => {
-  try {
-    const tip = row.processErrorMessage ? `上次失败原因：${row.processErrorMessage}。` : ''
-    await message.confirm(
-      `${tip}将按知识库当前的解析设置重新读取原文，分段规则不变；分段、索引和已提取图片按新结果更新。确认重新解析【${row.name}】吗？`
-    )
-    await reprocessKnowledgeDocumentList([row.id])
-    message.success('已开始重新解析')
-    await getList()
-  } catch {}
-}
-
-/** 重新分段 */
-const handleRechunk = async (row: AiKnowledgeDocumentRespVO) => {
-  try {
-    const smartTip =
-      row.chunkStrategy === KnowledgeChunkStrategyEnum.SMART
-        ? '智能分段会重新调用分段模型（会产生模型费用）。'
-        : ''
-    await message.confirm(
-      `将按该文档保存的分段规则、Token 上限和分段重叠重建正文分段，原件与图片仍可预览。${smartTip}确认重新分段【${row.name}】吗？`
-    )
-    await rechunkKnowledgeDocument(row.id)
-    message.success('已开始重新分段')
-    await getList()
-  } catch {}
-}
-
-/** 批量重新处理：处理中的文档由后端自动跳过 */
-const handleBatchReprocess = async () => {
-  try {
-    await message.confirm(
-      `确认重新处理选中的 ${selectedIds.value.length} 份文档吗？处理中的文档将自动跳过。`
-    )
-    await reprocessKnowledgeDocumentList(selectedIds.value)
-    message.success('已开始重新处理')
-    await getList()
-  } catch {}
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (row: AiKnowledgeDocumentRespVO) => {
-  try {
-    await message.delConfirm(
-      `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？`
-    )
-    await deleteKnowledgeDocument(row.id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 批量删除 */
-const handleBatchDelete = async () => {
-  try {
-    await message.delConfirm(
-      `将删除选中的 ${selectedIds.value.length} 份文档，并一并移除其分段、索引和已提取图片，是否确认？`
-    )
-    await deleteKnowledgeDocumentList(selectedIds.value)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  // 如果知识库 ID 不存在，显示错误提示并关闭页面
-  if (!route.query.knowledgeId) {
-    message.error('知识库 ID 不存在，无法查看文档列表')
-    router.push({ name: 'AiKnowledgeConfig' })
-    return
-  }
-  queryParams.knowledgeId = route.query.knowledgeId as any
-  getList()
-})
-
-onBeforeUnmount(() => {
-  clearTimeout(pollingTimer)
-})
-</script>

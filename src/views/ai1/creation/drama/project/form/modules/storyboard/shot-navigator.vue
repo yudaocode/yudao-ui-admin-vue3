@@ -1,56 +1,11 @@
 <!-- AI 短剧：镜头导航，按原文场次分组；点击直接切换镜头 -->
-<template>
-  <div class="flex flex-col gap-8px">
-    <el-select v-model="sceneFilter" placeholder="全部场次" clearable size="small">
-      <el-option v-for="group in groups" :key="group.key" :label="group.label" :value="group.key" />
-    </el-select>
-    <div class="text-12px text-[var(--el-text-color-secondary)]">
-      视频已完成 {{ successCount }} / {{ storyboards.length }}
-    </div>
-    <div v-for="group in visibleGroups" :key="group.key">
-      <div class="mb-4px flex items-center text-12px text-[var(--el-text-color-secondary)]">
-        <span class="flex-1 truncate">{{ group.label }}</span>
-        <span>{{ group.items.length }} 镜</span>
-      </div>
-      <div
-        v-for="item in group.items"
-        :key="item.id"
-        class="mb-4px cursor-pointer border border-solid rounded-4px px-8px py-6px"
-        :class="
-          item.id === modelValue
-            ? 'border-[var(--el-color-primary)] bg-[var(--el-color-primary-light-9)]'
-            : 'border-[var(--el-border-color-lighter)] hover:border-[var(--el-color-primary-light-5)]'
-        "
-        @click="emit('update:modelValue', item.id)"
-      >
-        <div class="flex items-center gap-6px text-13px">
-          <span class="font-500">镜 {{ item.sceneNo }}</span>
-          <span class="flex-1 truncate">{{ item.title || '未命名镜头' }}</span>
-        </div>
-        <div
-          class="mt-2px flex items-center gap-6px text-12px text-[var(--el-text-color-secondary)]"
-        >
-          <span>{{ item.duration ? `${item.duration} 秒` : '-' }}</span>
-          <div class="flex-1"></div>
-          <dict-tag
-            v-if="item.videoStatus"
-            :type="DICT_TYPE.AI_DRAMA_STATUS"
-            :value="item.videoStatus"
-          />
-          <span v-else>未生成</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
 import type { AiDramaLocationRespVO } from '@/api/ai1/creation/drama/asset'
 import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
+
 import { DICT_TYPE } from '@/utils/dict'
 import { AiDramaStatusEnum } from '@/views/ai1/utils/constants'
 
-/** AI 短剧：镜头导航 */
 defineOptions({ name: 'AiDramaShotNavigator' })
 
 const props = defineProps<{
@@ -95,3 +50,48 @@ const visibleGroups = computed(() =>
   sceneFilter.value ? groups.value.filter((group) => group.key === sceneFilter.value) : groups.value
 )
 </script>
+
+<template>
+  <div class="flex flex-col gap-8px">
+    <el-select v-model="sceneFilter" placeholder="全部场次" clearable size="small">
+      <el-option v-for="group in groups" :key="group.key" :label="group.label" :value="group.key" />
+    </el-select>
+    <div class="text-12px text-[var(--el-text-color-secondary)]">
+      视频已完成 {{ successCount }} / {{ storyboards.length }}
+    </div>
+    <div v-for="group in visibleGroups" :key="group.key">
+      <div class="mb-4px flex items-center text-12px text-[var(--el-text-color-secondary)]">
+        <span class="flex-1 truncate">{{ group.label }}</span>
+        <span>{{ group.items.length }} 镜</span>
+      </div>
+      <div
+        v-for="item in group.items"
+        :key="item.id"
+        class="mb-4px cursor-pointer border border-solid rounded-4px px-8px py-6px"
+        :class="
+          item.id === modelValue
+            ? 'border-[var(--el-color-primary)] bg-[var(--el-color-primary-light-9)]'
+            : 'border-[var(--el-border-color-lighter)] hover:border-[var(--el-color-primary-light-5)]'
+        "
+        @click="emit('update:modelValue', item.id)"
+      >
+        <div class="flex items-center gap-6px text-13px">
+          <span class="font-500">镜 {{ item.sceneNo }}</span>
+          <span class="flex-1 truncate">{{ item.title || '未命名镜头' }}</span>
+        </div>
+        <div
+          class="mt-2px flex items-center gap-6px text-12px text-[var(--el-text-color-secondary)]"
+        >
+          <span>{{ item.duration ? `${item.duration} 秒` : '-' }}</span>
+          <div class="flex-1"></div>
+          <DictTag
+            v-if="item.videoStatus"
+            :type="DICT_TYPE.AI_DRAMA_STATUS"
+            :value="item.videoStatus"
+          />
+          <span v-else>未生成</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

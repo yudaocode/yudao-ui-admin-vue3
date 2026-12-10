@@ -1,4 +1,81 @@
 <!-- AI 短剧制作管理：项目列表 -->
+<script setup lang="ts">
+import type { AiDramaProjectRespVO } from '@/api/ai1/creation/drama/project'
+
+import { getIntDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import {
+  getDramaProjectPage,
+  updateDramaProjectPublicStatus
+} from '@/api/ai1/creation/drama/project'
+import { UserSelect } from '@/views/system/user/components'
+import { AiDramaStatusEnum } from '@/views/ai1/utils/constants'
+import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils/drama'
+import { formatDramaDuration } from '@/views/ai1/utils/format'
+
+defineOptions({ name: 'AiDramaProjectList' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<AiDramaProjectRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined,
+  name: undefined,
+  status: undefined,
+  composeStatus: undefined,
+  publicStatus: undefined,
+  aspectRatio: undefined,
+  createTime: []
+})
+const queryFormRef = ref()
+
+/** 查询列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getDramaProjectPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 公开 / 不公开：已公开的项目不论当前成片状态都可撤回，未公开的项目需成片成功才能公开 */
+async function handlePublicStatus(row: AiDramaProjectRespVO) {
+  const publicStatus = !row.publicStatus
+  try {
+    await message.confirm(`确认要将该项目设为【${publicStatus ? '公开' : '不公开'}】吗？`)
+    await updateDramaProjectPublicStatus({ id: row.id, publicStatus })
+    message.success(t('common.updateSuccess'))
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 **/
+onMounted(() => {
+  handleRefresh()
+})
+// DONE @AI：一般这种叫 list ，还是 manager（改为 ProjectList.vue；manager 是页面目录，列表组件按 yudao 习惯叫 XxxList）
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -89,7 +166,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -102,13 +179,13 @@
       <el-table-column label="用户" align="center" prop="userNickname" min-width="120" />
       <el-table-column label="画风" align="center" prop="style" width="120">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.AI_DRAMA_STYLE" :value="row.style" />
+          <DictTag :type="DICT_TYPE.AI_DRAMA_STYLE" :value="row.style" />
         </template>
       </el-table-column>
       <el-table-column label="画幅" align="center" prop="composeAspectRatio" width="80" />
       <el-table-column label="项目状态" align="center" prop="status" width="110">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.AI_DRAMA_PROJECT_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.AI_DRAMA_PROJECT_STATUS" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="镜头" align="center" width="90">
@@ -127,7 +204,7 @@
             <Icon icon="ep:video-play" class="mr-4px" />
             {{ formatDramaDuration(row.composeDuration) }}
           </el-link>
-          <dict-tag
+          <DictTag
             v-else-if="row.composeStatus"
             :type="DICT_TYPE.AI_DRAMA_STATUS"
             :value="row.composeStatus"
@@ -175,84 +252,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiDramaProjectRespVO } from '@/api/ai1/creation/drama/project'
-import {
-  getDramaProjectPage,
-  updateDramaProjectPublicStatus
-} from '@/api/ai1/creation/drama/project'
-import { UserSelect } from '@/views/system/user/components'
-import { AiDramaStatusEnum } from '@/views/ai1/utils/constants'
-import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils/drama'
-import { formatDramaDuration } from '@/views/ai1/utils/format'
-
-/** AI 短剧制作管理：项目 */
-defineOptions({ name: 'AiDramaProjectList' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiDramaProjectRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  userId: undefined,
-  name: undefined,
-  status: undefined,
-  composeStatus: undefined,
-  publicStatus: undefined,
-  aspectRatio: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getDramaProjectPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 公开 / 不公开：已公开的项目不论当前成片状态都可撤回，未公开的项目需成片成功才能公开 */
-const handlePublicStatus = async (row: AiDramaProjectRespVO) => {
-  const publicStatus = !row.publicStatus
-  try {
-    await message.confirm(`确认要将该项目设为【${publicStatus ? '公开' : '不公开'}】吗？`)
-    await updateDramaProjectPublicStatus({ id: row.id, publicStatus })
-    message.success(t('common.updateSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-// DONE @AI：一般这种叫 list ，还是 manager（改为 ProjectList.vue；manager 是页面目录，列表组件按 yudao 习惯叫 XxxList）
-</script>

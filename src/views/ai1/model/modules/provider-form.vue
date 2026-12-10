@@ -1,5 +1,142 @@
+<!-- 模型供应商新增和编辑表单 -->
+<script setup lang="ts">
+import type { AiModelProviderSaveReqVO } from '@/api/ai1/model/provider'
+
+import {
+  createModelProvider,
+  getModelProvider,
+  updateModelProvider
+} from '@/api/ai1/model/provider'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'AiModelProviderForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create 新增；update 编辑
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}模型供应商`)
+const formLoading = ref(false)
+const formData = ref<Partial<AiModelProviderSaveReqVO>>({
+  id: undefined,
+  name: undefined,
+  platform: undefined,
+  url: undefined,
+  apiKey: undefined,
+  status: CommonStatusEnum.ENABLE,
+  remark: undefined,
+  avatar: undefined
+})
+const headerList = ref<{ key: string; value: string }[]>([])
+const formRules = reactive({
+  name: [{ required: true, message: '模型供应商不能为空', trigger: 'blur' }],
+  platform: [{ required: true, message: '所属平台不能为空', trigger: 'change' }],
+  // 新增时必填；编辑时留空表示保持原密钥
+  apiKey: [
+    {
+      validator: (_rule: unknown, value: string | undefined, callback: (error?: Error) => void) =>
+        formType.value === 'create' && !value
+          ? callback(new Error('API 密钥不能为空'))
+          : callback(),
+      trigger: 'blur'
+    }
+  ],
+  status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
+})
+const formRef = ref()
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  // 编辑时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      const data = await getModelProvider(id)
+      formData.value = {
+        ...data,
+        // 仅完整的 ${ENV} 占位符回填，脱敏值和带默认值的占位符均不回填
+        apiKey:
+          data.apiKey?.match(/^\$\{[a-zA-Z_][a-zA-Z0-9_.-]*\}$/)?.[0] === data.apiKey
+            ? data.apiKey
+            : undefined
+      }
+      headerList.value = Object.entries(data.headers || {}).map(([key, value]) => ({
+        key,
+        value: value as string
+      }))
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value.validate()
+  // 校验 Header
+  const headers = headerList.value
+    .map((item) => ({ key: String(item.key ?? '').trim(), value: item.value }))
+    .filter((item) => item.key || item.value)
+  if (headers.some((item) => !item.key)) {
+    message.warning('Header 名称不能为空')
+    return
+  }
+  const names = headers.map((item) => item.key.toLowerCase())
+  if (new Set(names).size !== names.length) {
+    message.warning('Header 名称不能重复（不区分大小写）')
+    return
+  }
+  // 提交请求
+  formLoading.value = true
+  try {
+    // 传空对象，确保能清空 Header
+    const data = {
+      ...formData.value,
+      headers: Object.fromEntries(headers.map(({ key, value }) => [key, value]))
+    } as AiModelProviderSaveReqVO
+    if (formType.value === 'create') {
+      await createModelProvider(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateModelProvider(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    name: undefined,
+    platform: undefined,
+    url: undefined,
+    apiKey: undefined,
+    status: CommonStatusEnum.ENABLE,
+    remark: undefined,
+    avatar: undefined
+  }
+  headerList.value = []
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="720px">
+  <Dialog :title="title" v-model="dialogVisible" width="720px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -103,138 +240,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { getIntDictOptions, getStrDictOptions, DICT_TYPE } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import type { AiModelProviderSaveReqVO } from '@/api/ai1/model/provider'
-import {
-  createModelProvider,
-  getModelProvider,
-  updateModelProvider
-} from '@/api/ai1/model/provider'
-
-/** AI 模型供应商表单 */
-defineOptions({ name: 'AiModelProviderForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<AiModelProviderSaveReqVO>>({
-  id: undefined,
-  name: undefined,
-  platform: undefined,
-  url: undefined,
-  apiKey: undefined,
-  status: CommonStatusEnum.ENABLE,
-  remark: undefined,
-  avatar: undefined
-})
-const headerList = ref<{ key: string; value: string }[]>([]) // Header 列表
-const formRules = reactive({
-  name: [{ required: true, message: '模型供应商不能为空', trigger: 'blur' }],
-  platform: [{ required: true, message: '所属平台不能为空', trigger: 'change' }],
-  // 创建时必填；修改时留空表示保持原密钥
-  apiKey: [
-    {
-      validator: (_rule: unknown, value: string | undefined, callback: (error?: Error) => void) =>
-        formType.value === 'create' && !value
-          ? callback(new Error('API 密钥不能为空'))
-          : callback(),
-      trigger: 'blur'
-    }
-  ],
-  status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      const data = await getModelProvider(id)
-      formData.value = {
-        ...data,
-        // 仅完整的 ${ENV} 占位符回填，脱敏值和带默认值的占位符均不回填
-        apiKey:
-          data.apiKey?.match(/^\$\{[a-zA-Z_][a-zA-Z0-9_.-]*\}$/)?.[0] === data.apiKey
-            ? data.apiKey
-            : undefined
-      }
-      headerList.value = Object.entries(data.headers || {}).map(([key, value]) => ({
-        key,
-        value: value as string
-      }))
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 校验 Header
-  const headers = headerList.value
-    .map((item) => ({ key: String(item.key ?? '').trim(), value: item.value }))
-    .filter((item) => item.key || item.value)
-  if (headers.some((item) => !item.key)) {
-    message.warning('Header 名称不能为空')
-    return
-  }
-  const names = headers.map((item) => item.key.toLowerCase())
-  if (new Set(names).size !== names.length) {
-    message.warning('Header 名称不能重复（不区分大小写）')
-    return
-  }
-  // 提交请求
-  formLoading.value = true
-  try {
-    // 传空对象，确保能清空 Header
-    const data = {
-      ...formData.value,
-      headers: Object.fromEntries(headers.map(({ key, value }) => [key, value]))
-    } as AiModelProviderSaveReqVO
-    if (formType.value === 'create') {
-      await createModelProvider(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateModelProvider(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    name: undefined,
-    platform: undefined,
-    url: undefined,
-    apiKey: undefined,
-    status: CommonStatusEnum.ENABLE,
-    remark: undefined,
-    avatar: undefined
-  }
-  headerList.value = []
-  formRef.value?.resetFields()
-}
-</script>

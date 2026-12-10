@@ -1,4 +1,116 @@
-<!-- AI 语音：底部播放器 -->
+<!-- AI 语音：底部播放器；只在用户点击时播放，不自动播放、不自动连播 -->
+<script setup lang="ts">
+import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
+
+import { formatMusicDuration } from '@/views/ai1/utils/format'
+import { downloadSpeech } from '@/views/ai1/utils/speech'
+
+defineOptions({ name: 'AiSpeechPlayer' })
+
+const emit = defineEmits<{
+  change: [state: { id?: number; playing: boolean }] // 当前语音、播放状态变化
+}>()
+
+const message = useMessage()
+
+const audioRef = ref<HTMLAudioElement>()
+const current = ref<AiSpeechRespVO>()
+const playing = ref(false)
+const currentTime = ref(0) // 当前进度（秒）
+const duration = ref(0) // 总时长（秒）
+const sliderValue = ref(0) // 进度条的值；拖动时不跟随播放进度
+const seeking = ref(false)
+
+watch([() => current.value?.id, playing], ([id, value]) => emit('change', { id, playing: value }))
+
+/**
+ * 播放：同一条则切换播放 / 暂停；其它语音从头播放
+ *
+ * @param speech 语音
+ */
+function play(speech: AiSpeechRespVO) {
+  if (current.value?.id === speech.id && current.value.audioUrl === speech.audioUrl) {
+    togglePlay()
+    return
+  }
+  const audio = audioRef.value
+  if (!audio || !speech.audioUrl) {
+    return
+  }
+  current.value = speech
+  currentTime.value = 0
+  sliderValue.value = 0
+  duration.value = 0
+  audio.src = speech.audioUrl
+  audio.play().catch(() => message.error('音频加载失败，请稍后重试或下载后播放'))
+}
+
+function togglePlay() {
+  const audio = audioRef.value
+  if (!audio || !current.value) {
+    return
+  }
+  if (audio.paused) {
+    audio.play().catch(() => message.error('音频加载失败，请稍后重试或下载后播放'))
+  } else {
+    audio.pause()
+  }
+}
+
+function handleTimeUpdate() {
+  currentTime.value = audioRef.value?.currentTime || 0
+  if (!seeking.value) {
+    sliderValue.value = currentTime.value
+  }
+}
+
+function handleLoaded() {
+  const value = audioRef.value?.duration
+  if (value && Number.isFinite(value)) {
+    duration.value = value
+  }
+}
+
+function handleSeek(value: number | number[]) {
+  seeking.value = false
+  if (audioRef.value) {
+    audioRef.value.currentTime = Array.isArray(value) ? value[0] : value
+  }
+}
+
+/** 播放结束：回到开头，不自动播放下一条 */
+function handleEnded() {
+  currentTime.value = 0
+  sliderValue.value = 0
+  if (audioRef.value) {
+    audioRef.value.currentTime = 0
+  }
+}
+
+function handleError() {
+  if (current.value && audioRef.value?.getAttribute('src')) {
+    message.error('音频加载失败，请稍后重试或下载后播放')
+  }
+}
+
+/** 关闭播放器 */
+function close() {
+  const audio = audioRef.value
+  if (audio) {
+    audio.pause()
+    audio.removeAttribute('src')
+    audio.load()
+  }
+  current.value = undefined
+  playing.value = false
+}
+
+defineExpose({ play, close })
+
+onBeforeUnmount(() => audioRef.value?.pause())
+onDeactivated(() => audioRef.value?.pause())
+</script>
+
 <template>
   <div
     v-show="current"
@@ -65,115 +177,3 @@
     ></audio>
   </div>
 </template>
-
-<script setup lang="ts">
-import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
-import { formatMusicDuration } from '@/views/ai1/utils/format'
-import { downloadSpeech } from '@/views/ai1/utils/speech'
-
-/** AI 语音：底部播放器；只在用户点击时播放，不自动播放、不自动连播 */
-defineOptions({ name: 'AiSpeechPlayer' })
-
-const emit = defineEmits<{
-  change: [state: { id?: number; playing: boolean }] // 当前语音、播放状态变化
-}>()
-
-const message = useMessage()
-
-const audioRef = ref<HTMLAudioElement>()
-const current = ref<AiSpeechRespVO>()
-const playing = ref(false)
-const currentTime = ref(0) // 当前进度（秒）
-const duration = ref(0) // 总时长（秒）
-const sliderValue = ref(0) // 进度条的值；拖动时不跟随播放进度
-const seeking = ref(false)
-
-watch([() => current.value?.id, playing], ([id, value]) => emit('change', { id, playing: value }))
-
-/**
- * 播放：同一条则切换播放 / 暂停；其它语音从头播放
- *
- * @param speech 语音
- */
-const play = (speech: AiSpeechRespVO) => {
-  if (current.value?.id === speech.id && current.value.audioUrl === speech.audioUrl) {
-    togglePlay()
-    return
-  }
-  const audio = audioRef.value
-  if (!audio || !speech.audioUrl) {
-    return
-  }
-  current.value = speech
-  currentTime.value = 0
-  sliderValue.value = 0
-  duration.value = 0
-  audio.src = speech.audioUrl
-  audio.play().catch(() => message.error('音频加载失败，请稍后重试或下载后播放'))
-}
-
-const togglePlay = () => {
-  const audio = audioRef.value
-  if (!audio || !current.value) {
-    return
-  }
-  if (audio.paused) {
-    audio.play().catch(() => message.error('音频加载失败，请稍后重试或下载后播放'))
-  } else {
-    audio.pause()
-  }
-}
-
-const handleTimeUpdate = () => {
-  currentTime.value = audioRef.value?.currentTime || 0
-  if (!seeking.value) {
-    sliderValue.value = currentTime.value
-  }
-}
-
-const handleLoaded = () => {
-  const value = audioRef.value?.duration
-  if (value && Number.isFinite(value)) {
-    duration.value = value
-  }
-}
-
-const handleSeek = (value: number | number[]) => {
-  seeking.value = false
-  if (audioRef.value) {
-    audioRef.value.currentTime = Array.isArray(value) ? value[0] : value
-  }
-}
-
-/** 播放结束：回到开头，不自动播放下一条 */
-const handleEnded = () => {
-  currentTime.value = 0
-  sliderValue.value = 0
-  if (audioRef.value) {
-    audioRef.value.currentTime = 0
-  }
-}
-
-const handleError = () => {
-  if (current.value && audioRef.value?.getAttribute('src')) {
-    message.error('音频加载失败，请稍后重试或下载后播放')
-  }
-}
-
-/** 关闭播放器 */
-const close = () => {
-  const audio = audioRef.value
-  if (audio) {
-    audio.pause()
-    audio.removeAttribute('src')
-    audio.load()
-  }
-  current.value = undefined
-  playing.value = false
-}
-
-defineExpose({ play, close })
-
-onBeforeUnmount(() => audioRef.value?.pause())
-onDeactivated(() => audioRef.value?.pause())
-</script>

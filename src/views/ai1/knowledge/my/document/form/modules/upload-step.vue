@@ -1,3 +1,169 @@
+<script lang="ts" setup>
+import { PropType, ref, computed, inject, getCurrentInstance } from 'vue'
+
+import { useMessage } from '@/hooks/web/useMessage'
+import { useUpload } from '@/components/UploadFile/src/useUpload'
+import { generateAcceptedFileTypes } from '@/utils'
+import { Icon } from '@/components/Icon'
+import { isUrl } from '@/utils/is'
+
+import { KnowledgeDocumentSourceEnum } from '../../../../constants'
+
+const props = defineProps({
+  modelValue: {
+    type: Object as PropType<any>,
+    required: true
+  }
+})
+
+const emit = defineEmits(['update:modelValue'])
+
+const parent = inject('parent', null)
+const { uploadUrl, httpRequest } = useUpload()
+const message = useMessage()
+const sourceType = ref(KnowledgeDocumentSourceEnum.UPLOAD)
+const uploadingCount = ref(0)
+const urlFormRef = ref()
+const urlForm = reactive({ url: '', name: '' })
+const urlRules = {
+  url: [
+    { required: true, message: '请输入文档链接', trigger: 'blur' },
+    {
+      validator: (_rule: any, value: string, callback: any) =>
+        !value || isUrl(value)
+          ? callback()
+          : callback(new Error('链接需以 http:// 或 https:// 开头')),
+      trigger: 'blur'
+    }
+  ],
+  name: [{ required: true, message: '请输入文档名称', trigger: 'blur' }]
+}
+
+// 支持的文件类型和大小限制
+const supportedFileTypes = [
+  'TXT',
+  'MARKDOWN',
+  'MDX',
+  'PDF',
+  'HTML',
+  'XLSX',
+  'XLS',
+  'DOC',
+  'DOCX',
+  'CSV',
+  'EML',
+  'MSG',
+  'PPTX',
+  'XML',
+  'EPUB',
+  'PPT',
+  'MD',
+  'HTM'
+]
+const allowedExtensions = supportedFileTypes.map((ext) => ext.toLowerCase()) // 小写的扩展名列表
+const maxFileSize = 15 // 最大文件大小(MB)
+
+// 构建 accept 属性值，用于限制文件选择对话框中可见的文件类型
+const acceptedFileTypes = computed(() => generateAcceptedFileTypes(supportedFileTypes))
+
+const modelData = computed({
+  get: () => props.modelValue,
+  set: (val) => emit('update:modelValue', val)
+})
+
+const isAllUploaded = computed(() => {
+  return modelData.value.list && modelData.value.list.length > 0 && uploadingCount.value === 0
+}) // 是否可以进入下一步：至少一个文件且没有上传中的文件
+
+/** 上传前检查文件类型和大小 */
+function beforeUpload(file) {
+  // 1.1 检查文件扩展名
+  const fileName = file.name.toLowerCase()
+  const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1)
+  if (!allowedExtensions.includes(fileExtension)) {
+    message.error('不支持的文件类型！')
+    return false
+  }
+  // 1.2 检查文件大小
+  if (!(file.size / 1024 / 1024 < maxFileSize)) {
+    message.error(`文件大小不能超过 ${maxFileSize} MB！`)
+    return false
+  }
+
+  // 2. 增加上传中的文件计数
+  uploadingCount.value++
+  return true
+}
+
+/** 文件上传成功处理 */
+function handleUploadSuccess(response, file) {
+  if (response && response.data) {
+    emit('update:modelValue', {
+      ...props.modelValue,
+      list: [
+        ...(props.modelValue.list || []),
+        {
+          name: file.name,
+          url: response.data,
+          source: KnowledgeDocumentSourceEnum.UPLOAD,
+          fileSize: file.size
+        } // 原文件字节数随文档保存
+      ]
+    })
+  } else {
+    message.error(`文件 ${file.name} 上传失败`)
+  }
+  uploadingCount.value = Math.max(0, uploadingCount.value - 1)
+}
+
+/** 文件上传失败处理 */
+function handleUploadError(error, file) {
+  message.error(`文件 ${file.name} 上传失败: ${error}`)
+  uploadingCount.value = Math.max(0, uploadingCount.value - 1)
+}
+
+/** 添加远程链接 */
+async function addUrl() {
+  await urlFormRef.value.validate()
+  emit('update:modelValue', {
+    ...props.modelValue,
+    list: [
+      ...(props.modelValue.list || []),
+      { name: urlForm.name, url: urlForm.url, source: KnowledgeDocumentSourceEnum.URL }
+    ]
+  })
+  urlForm.url = ''
+  urlForm.name = ''
+  urlFormRef.value.clearValidate()
+}
+
+/** 从列表中移除文件 */
+function removeFile(index: number) {
+  const newList = [...props.modelValue.list]
+  newList.splice(index, 1)
+  emit('update:modelValue', {
+    ...props.modelValue,
+    list: newList
+  })
+}
+
+/** 下一步按钮处理 */
+function handleNextStep() {
+  if (!modelData.value.list || modelData.value.list.length === 0) {
+    message.warning('请添加至少一个文件')
+    return
+  }
+  if (uploadingCount.value > 0) {
+    message.warning('请等待所有文件上传完成')
+    return
+  }
+  const parentEl = parent || getCurrentInstance()?.parent
+  if (parentEl && typeof parentEl.exposed?.goToNextStep === 'function') {
+    parentEl.exposed.goToNextStep()
+  }
+}
+</script>
+
 <template>
   <div class="mt-20px">
     <el-radio-group v-model="sourceType" class="mb-16px">
@@ -86,169 +252,3 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { PropType, ref, computed, inject, getCurrentInstance } from 'vue'
-import { useMessage } from '@/hooks/web/useMessage'
-import { useUpload } from '@/components/UploadFile/src/useUpload'
-import { generateAcceptedFileTypes } from '@/utils'
-import { Icon } from '@/components/Icon'
-import { isUrl } from '@/utils/is'
-import { KnowledgeDocumentSourceEnum } from '../../../../constants'
-
-const props = defineProps({
-  modelValue: {
-    type: Object as PropType<any>,
-    required: true
-  }
-})
-
-const emit = defineEmits(['update:modelValue'])
-
-const parent = inject('parent', null) // 获取父组件实例
-const { uploadUrl, httpRequest } = useUpload() // 使用上传组件的钩子
-const message = useMessage() // 消息弹窗
-const sourceType = ref(KnowledgeDocumentSourceEnum.UPLOAD) // 来源
-const uploadingCount = ref(0) // 上传中的文件数量
-const urlFormRef = ref()
-const urlForm = reactive({ url: '', name: '' })
-const urlRules = {
-  url: [
-    { required: true, message: '请输入文档链接', trigger: 'blur' },
-    {
-      validator: (_rule: any, value: string, callback: any) =>
-        !value || isUrl(value)
-          ? callback()
-          : callback(new Error('链接需以 http:// 或 https:// 开头')),
-      trigger: 'blur'
-    }
-  ],
-  name: [{ required: true, message: '请输入文档名称', trigger: 'blur' }]
-}
-
-// 支持的文件类型和大小限制
-const supportedFileTypes = [
-  'TXT',
-  'MARKDOWN',
-  'MDX',
-  'PDF',
-  'HTML',
-  'XLSX',
-  'XLS',
-  'DOC',
-  'DOCX',
-  'CSV',
-  'EML',
-  'MSG',
-  'PPTX',
-  'XML',
-  'EPUB',
-  'PPT',
-  'MD',
-  'HTM'
-]
-const allowedExtensions = supportedFileTypes.map((ext) => ext.toLowerCase()) // 小写的扩展名列表
-const maxFileSize = 15 // 最大文件大小(MB)
-
-// 构建 accept 属性值，用于限制文件选择对话框中可见的文件类型
-const acceptedFileTypes = computed(() => generateAcceptedFileTypes(supportedFileTypes))
-
-/** 表单数据 */
-const modelData = computed({
-  get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val)
-})
-
-/** 是否可以进入下一步：至少一个文件且没有上传中的文件 */
-const isAllUploaded = computed(() => {
-  return modelData.value.list && modelData.value.list.length > 0 && uploadingCount.value === 0
-})
-
-/** 上传前检查文件类型和大小 */
-const beforeUpload = (file) => {
-  // 1.1 检查文件扩展名
-  const fileName = file.name.toLowerCase()
-  const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1)
-  if (!allowedExtensions.includes(fileExtension)) {
-    message.error('不支持的文件类型！')
-    return false
-  }
-  // 1.2 检查文件大小
-  if (!(file.size / 1024 / 1024 < maxFileSize)) {
-    message.error(`文件大小不能超过 ${maxFileSize} MB！`)
-    return false
-  }
-
-  // 2. 增加上传中的文件计数
-  uploadingCount.value++
-  return true
-}
-
-/** 文件上传成功处理 */
-const handleUploadSuccess = (response, file) => {
-  if (response && response.data) {
-    emit('update:modelValue', {
-      ...props.modelValue,
-      list: [
-        ...(props.modelValue.list || []),
-        {
-          name: file.name,
-          url: response.data,
-          source: KnowledgeDocumentSourceEnum.UPLOAD,
-          fileSize: file.size
-        } // 原文件字节数随文档保存
-      ]
-    })
-  } else {
-    message.error(`文件 ${file.name} 上传失败`)
-  }
-  uploadingCount.value = Math.max(0, uploadingCount.value - 1)
-}
-
-/** 文件上传失败处理 */
-const handleUploadError = (error, file) => {
-  message.error(`文件 ${file.name} 上传失败: ${error}`)
-  uploadingCount.value = Math.max(0, uploadingCount.value - 1)
-}
-
-/** 添加远程链接 */
-const addUrl = async () => {
-  await urlFormRef.value.validate()
-  emit('update:modelValue', {
-    ...props.modelValue,
-    list: [
-      ...(props.modelValue.list || []),
-      { name: urlForm.name, url: urlForm.url, source: KnowledgeDocumentSourceEnum.URL }
-    ]
-  })
-  urlForm.url = ''
-  urlForm.name = ''
-  urlFormRef.value.clearValidate()
-}
-
-/** 从列表中移除文件 */
-const removeFile = (index: number) => {
-  const newList = [...props.modelValue.list]
-  newList.splice(index, 1)
-  emit('update:modelValue', {
-    ...props.modelValue,
-    list: newList
-  })
-}
-
-/** 下一步按钮处理 */
-const handleNextStep = () => {
-  if (!modelData.value.list || modelData.value.list.length === 0) {
-    message.warning('请添加至少一个文件')
-    return
-  }
-  if (uploadingCount.value > 0) {
-    message.warning('请等待所有文件上传完成')
-    return
-  }
-  const parentEl = parent || getCurrentInstance()?.parent
-  if (parentEl && typeof parentEl.exposed?.goToNextStep === 'function') {
-    parentEl.exposed.goToNextStep()
-  }
-}
-</script>

@@ -1,33 +1,6 @@
-<template>
-  <!-- 汇总：12 张卡在同一 el-row 流式排列，大屏 4 列、中屏 3 列、小屏 2 列都能整行排满 -->
-  <el-alert
-    v-if="error"
-    type="warning"
-    :closable="false"
-    show-icon
-    class="mb-12px"
-    title="汇总暂不可用，请稍后重试"
-  />
-  <el-row v-loading="loading" :gutter="16" class="mb-8px">
-    <el-col v-for="card in cards" :key="card.label" :xs="12" :sm="8" :lg="6">
-      <el-card shadow="never" class="mb-8px">
-        <div class="flex items-center text-13px text-[var(--el-text-color-secondary)]">
-          {{ card.label }}
-          <el-tooltip :content="card.description" placement="top">
-            <Icon icon="ep:info-filled" :size="12" class="ml-4px cursor-help" />
-          </el-tooltip>
-        </div>
-        <div class="mt-6px text-22px font-bold">{{ card.value }}</div>
-        <div class="mt-4px truncate text-12px text-[var(--el-text-color-secondary)]">
-          {{ card.tip }}
-        </div>
-      </el-card>
-    </el-col>
-  </el-row>
-</template>
-
 <script setup lang="ts">
 import type { AiUsageReqVO, AiUsageSummaryRespVO } from '@/api/ai1/usage'
+
 import { getUsageSummary } from '@/api/ai1/usage'
 import {
   formatUsageCacheCoverage,
@@ -44,11 +17,10 @@ const props = defineProps<{
   queryParams: AiUsageReqVO // 搜索条件
 }>()
 
-const loading = ref(false) // 加载中
+const loading = ref(false)
 const error = ref(false)
-const summary = ref<AiUsageSummaryRespVO>() // 汇总数据
+const summary = ref<AiUsageSummaryRespVO>()
 
-/** 指标卡：使用规模、请求、Token 各 4 张 */
 const cards = computed<{ label: string; value: string; tip: string; description: string }[]>(() => {
   const s = summary.value
   return [
@@ -128,10 +100,10 @@ const cards = computed<{ label: string; value: string; tip: string; description:
       description: '缓存读 Token ÷ 完整输入 Token，分子分母取同一覆盖样本；显式 0 计入，缺失不计'
     }
   ]
-})
+}) // 指标卡：使用规模、请求、Token 各 4 张
 
-/** 加载汇总 */
-const loadData = async () => {
+/** 加载用量汇总 */
+async function loadData() {
   loading.value = true
   error.value = false
   try {
@@ -144,5 +116,33 @@ const loadData = async () => {
   }
 }
 
-defineExpose({ loadData }) // 提供加载方法，搜索时由页面调用
+defineExpose({ loadData })
 </script>
+
+<template>
+  <!-- 汇总：12 张卡在同一 el-row 流式排列，大屏 4 列、中屏 3 列、小屏 2 列都能整行排满 -->
+  <el-alert
+    v-if="error"
+    type="warning"
+    :closable="false"
+    show-icon
+    class="mb-12px"
+    title="汇总暂不可用，请稍后重试"
+  />
+  <el-row v-loading="loading" :gutter="16" class="mb-8px">
+    <el-col v-for="card in cards" :key="card.label" :xs="12" :sm="8" :lg="6">
+      <el-card shadow="never" class="mb-8px">
+        <div class="flex items-center text-13px text-[var(--el-text-color-secondary)]">
+          {{ card.label }}
+          <el-tooltip :content="card.description" placement="top">
+            <Icon icon="ep:info-filled" :size="12" class="ml-4px cursor-help" />
+          </el-tooltip>
+        </div>
+        <div class="mt-6px text-22px font-bold">{{ card.value }}</div>
+        <div class="mt-4px truncate text-12px text-[var(--el-text-color-secondary)]">
+          {{ card.tip }}
+        </div>
+      </el-card>
+    </el-col>
+  </el-row>
+</template>

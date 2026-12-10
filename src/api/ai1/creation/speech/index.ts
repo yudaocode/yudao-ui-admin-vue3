@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** AI 语音分页 Request VO */
 export interface AiSpeechPageReqVO extends PageParam {
   userId?: number // 用户编号
-  platform?: string // 平台
+  platform?: string // 平台，参见 AiPlatformEnum 枚举
   status?: number // 状态，参见 AiSpeechStatusEnum 枚举
   inputText?: string // 朗读文本，模糊匹配
   createTime?: string[] // 创建时间
@@ -24,7 +24,7 @@ export interface AiSpeechRespVO {
   userId: number // 用户编号
   userNickname?: string // 用户昵称（仅管理端）
   modelId: number // 模型编号
-  platform: string // 平台
+  platform: string // 平台，参见 AiPlatformEnum 枚举
   model: string // 模型标识
   inputText: string // 朗读文本
   voice: string // 音色
@@ -43,12 +43,12 @@ export const generateSpeech = async (data: AiSpeechGenerateReqVO) => {
   return await request.post<number>({ url: '/ai1/speech/generate', data })
 }
 
-/** 获得【我的】语音分页 */
+/** 查询【我的】语音分页 */
 export const getSpeechMyPage = async (params: PageParam) => {
   return await request.get<PageResult<AiSpeechRespVO[]>>({ url: '/ai1/speech/my-page', params })
 }
 
-/** 获得【我的】语音：生成中的会同步一次结果 */
+/** 查询【我的】语音：生成中的会同步一次结果 */
 export const getSpeechMy = async (id: number) => {
   return await request.get<AiSpeechRespVO>({ url: '/ai1/speech/get-my?id=' + id })
 }
@@ -58,12 +58,12 @@ export const deleteSpeechMy = async (id: number) => {
   return await request.delete<boolean>({ url: '/ai1/speech/delete-my?id=' + id })
 }
 
-/** 获得语音分页 */
+/** 查询语音分页 */
 export const getSpeechPage = async (params: AiSpeechPageReqVO) => {
   return await request.get<PageResult<AiSpeechRespVO[]>>({ url: '/ai1/speech/page', params })
 }
 
-/** 获得语音：不存在时返回空 */
+/** 查询语音：不存在时返回空 */
 export const getSpeech = async (id: number) => {
   return await request.get<AiSpeechRespVO | null>({ url: '/ai1/speech/get?id=' + id })
 }

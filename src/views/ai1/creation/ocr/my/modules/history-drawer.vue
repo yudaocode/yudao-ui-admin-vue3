@@ -1,4 +1,69 @@
 <!-- AI 文字识别：识别记录抽屉 -->
+<script setup lang="ts">
+import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
+
+import { deleteOcrMy, getOcrMyPage } from '@/api/ai1/creation/ocr'
+import { formatDate } from '@/utils/formatTime'
+import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
+
+defineOptions({ name: 'AiOcrHistoryDrawer' })
+
+defineProps<{
+  currentId?: number // 工作台当前打开的记录编号
+}>()
+
+const emit = defineEmits<{
+  (e: 'open', item: AiOcrRespVO): void // 打开记录：恢复到工作台
+  (e: 'deleted', id: number): void // 删除记录
+}>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const visible = ref(false)
+const loading = ref(false)
+const list = ref<AiOcrRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({ pageNo: 1, pageSize: 10 })
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getOcrMyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 删除：图片文件不随记录删除 */
+async function handleDelete(item: AiOcrRespVO) {
+  try {
+    await message.delConfirm('确定删除该识别记录吗？')
+  } catch {
+    return
+  }
+  await deleteOcrMy(item.id)
+  message.success(t('common.delSuccess'))
+  emit('deleted', item.id)
+  await getList()
+}
+
+/** 打开抽屉 */
+function open() {
+  visible.value = true
+}
+
+/** 关闭抽屉 */
+function close() {
+  visible.value = false
+}
+
+defineExpose({ open, close, getList })
+</script>
+
 <template>
   <el-drawer v-model="visible" title="识别记录" size="460px" @open="getList">
     <div class="h-full flex flex-col">
@@ -71,68 +136,3 @@
     </div>
   </el-drawer>
 </template>
-
-<script setup lang="ts">
-import { formatDate } from '@/utils/formatTime'
-import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
-import { deleteOcrMy, getOcrMyPage } from '@/api/ai1/creation/ocr'
-import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
-
-/** AI 文字识别：识别记录抽屉 */
-defineOptions({ name: 'AiOcrHistoryDrawer' })
-
-defineProps<{
-  currentId?: number // 工作台当前打开的记录编号
-}>()
-
-const emit = defineEmits<{
-  (e: 'open', item: AiOcrRespVO): void // 打开记录：恢复到工作台
-  (e: 'deleted', id: number): void // 删除记录
-}>()
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const visible = ref(false) // 是否展示
-const loading = ref(false) // 列表的加载中
-const list = ref<AiOcrRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总数
-const queryParams = reactive({ pageNo: 1, pageSize: 10 })
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getOcrMyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 删除：图片文件不随记录删除 */
-const handleDelete = async (item: AiOcrRespVO) => {
-  try {
-    await message.delConfirm('确定删除该识别记录吗？')
-  } catch {
-    return
-  }
-  await deleteOcrMy(item.id)
-  message.success(t('common.delSuccess'))
-  emit('deleted', item.id)
-  await getList()
-}
-
-/** 打开抽屉 */
-const open = () => {
-  visible.value = true
-}
-
-/** 关闭抽屉 */
-const close = () => {
-  visible.value = false
-}
-
-defineExpose({ open, close, getList })
-</script>

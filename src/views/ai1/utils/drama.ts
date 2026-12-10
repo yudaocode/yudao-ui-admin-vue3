@@ -30,7 +30,7 @@ export const DRAMA_DURATION_TYPES = [
 ]
 
 /** 获得选用的候选图；未选用时为空 */
-export const getSelectedImageUrl = (imageUrls?: string[], selectedIndex?: number) => {
+export function getSelectedImageUrl(imageUrls?: string[], selectedIndex?: number) {
   if (!imageUrls?.length || selectedIndex === undefined || selectedIndex === null) {
     return undefined
   }
@@ -64,7 +64,7 @@ export const hasDramaArchive = (visualAssets: AiDramaVisualAssetRespVO[], id: nu
  *
  * 没有剧本时为故事想法；剧本已修改时为剧本审阅；没有分镜时为资产配置；否则为分镜与成片
  */
-export const getDramaStep = (detail: AiDramaProjectDetailRespVO) => {
+export function getDramaStep(detail: AiDramaProjectDetailRespVO) {
   if (!detail.script?.content) {
     return AiDramaStepEnum.IDEA
   }
@@ -80,7 +80,7 @@ export const getDramaStep = (detail: AiDramaProjectDetailRespVO) => {
 }
 
 /** 项目详情中是否有生成中的任务：出图、镜头视频、成片 */
-export const hasDramaRunning = (detail?: AiDramaProjectDetailRespVO) => {
+export function hasDramaRunning(detail?: AiDramaProjectDetailRespVO) {
   if (!detail) {
     return false
   }

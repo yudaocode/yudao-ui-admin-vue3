@@ -1,2 +1,2 @@
-export { default as ModelSelect } from './ModelSelect.vue'
-export { default as ModelProviderSelect } from './ModelProviderSelect.vue'
+export { default as ModelSelect } from './model-select.vue'
+export { default as ModelProviderSelect } from './model-provider-select.vue'

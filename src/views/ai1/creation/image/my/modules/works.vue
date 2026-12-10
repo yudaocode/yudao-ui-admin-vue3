@@ -1,4 +1,111 @@
 <!-- AI 绘图：作品区（创作页右侧的我的作品；与 AI PPT 右侧一致的分页，不搜索、不筛选） -->
+<script setup lang="ts">
+import type { AiImageRespVO } from '@/api/ai1/creation/image'
+
+import { deleteImageMy, getImagePageMy } from '@/api/ai1/creation/image'
+import { AiImageStatusEnum } from '@/views/ai1/utils/constants'
+
+import { ImageCard, ImageDetail } from '../../components'
+import ImageMaskDialog from './mask-dialog.vue'
+
+defineOptions({ name: 'AiImageWorks' })
+
+const emit = defineEmits(['regenerate'])
+
+const message = useMessage()
+const { t } = useI18n()
+const { push } = useRouter()
+
+const POLL_INTERVAL = 3000 // 有生成中任务时的刷新间隔
+
+const loading = ref(false)
+const list = ref<AiImageRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({ pageNo: 1, pageSize: 10 })
+const hasRunning = computed(() =>
+  list.value.some((item) => item.status === AiImageStatusEnum.IN_PROGRESS)
+)
+
+/** 查询列表；silent 为 true 时不显示加载状态（轮询使用） */
+async function getList(silent = false) {
+  if (silent !== true) {
+    loading.value = true
+  }
+  try {
+    const data = await getImagePageMy(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 提交成功（创作、Midjourney 动作、局部重绘）：新记录在我的作品第 1 页，回到第 1 页 */
+function refreshMine() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+const detailRef = ref<InstanceType<typeof ImageDetail>>()
+/** 详情 */
+function handleDetail(image: AiImageRespVO) {
+  detailRef.value?.open(image.id, 'mine')
+}
+
+/** 删除 */
+async function handleDelete(image: AiImageRespVO) {
+  try {
+    await message.delConfirm('确定删除该作品吗？派生作品与图片文件不随之删除。')
+  } catch {
+    return
+  }
+  await deleteImageMy(image.id)
+  message.success(t('common.delSuccess'))
+  await getList()
+}
+
+const maskDialogRef = ref<InstanceType<typeof ImageMaskDialog>>()
+
+// ========== 轮询 ==========
+
+let pollTimer: ReturnType<typeof setInterval> | undefined // 轮询定时器
+let polling = false // 静默轮询是否进行中：上一次未返回时不再发起
+/** 开始轮询：有生成中的任务时，静默刷新当前页（不重置页码） */
+function startPolling() {
+  stopPolling()
+  pollTimer = setInterval(async () => {
+    if (!hasRunning.value || loading.value || polling) {
+      return
+    }
+    polling = true
+    try {
+      await getList(true)
+    } finally {
+      polling = false
+    }
+  }, POLL_INTERVAL)
+}
+
+/** 停止轮询 */
+function stopPolling() {
+  if (pollTimer) {
+    clearInterval(pollTimer)
+    pollTimer = undefined
+  }
+}
+
+defineExpose({ refreshMine })
+
+/** 初始化 */
+onMounted(() => {
+  getList()
+  startPolling()
+})
+onActivated(startPolling)
+onDeactivated(stopPolling)
+onBeforeUnmount(stopPolling)
+</script>
+
 <template>
   <ContentWrap
     class="!mb-0"
@@ -50,110 +157,3 @@
     <ImageMaskDialog ref="maskDialogRef" @success="refreshMine" />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import type { AiImageRespVO } from '@/api/ai1/creation/image'
-import { deleteImageMy, getImagePageMy } from '@/api/ai1/creation/image'
-import { AiImageStatusEnum } from '@/views/ai1/utils/constants'
-import { ImageCard, ImageDetail } from '../../components'
-import ImageMaskDialog from './mask-dialog.vue'
-
-defineOptions({ name: 'AiImageWorks' })
-
-const emit = defineEmits(['regenerate'])
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { push } = useRouter() // 路由
-
-const POLL_INTERVAL = 3000 // 有生成中任务时的刷新间隔
-
-const loading = ref(false) // 列表的加载中
-const list = ref<AiImageRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总数
-const queryParams = reactive({ pageNo: 1, pageSize: 10 })
-/** 是否有生成中的任务 */
-const hasRunning = computed(() =>
-  list.value.some((item) => item.status === AiImageStatusEnum.IN_PROGRESS)
-)
-
-/** 查询列表；silent 为 true 时不显示加载状态（轮询使用） */
-const getList = async (silent = false) => {
-  if (silent !== true) {
-    loading.value = true
-  }
-  try {
-    const data = await getImagePageMy(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 提交成功（创作、Midjourney 动作、局部重绘）：新记录在我的作品第 1 页，回到第 1 页 */
-const refreshMine = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 详情 */
-const detailRef = ref<InstanceType<typeof ImageDetail>>()
-const handleDetail = (image: AiImageRespVO) => {
-  detailRef.value?.open(image.id, 'mine')
-}
-
-/** 删除 */
-const handleDelete = async (image: AiImageRespVO) => {
-  try {
-    await message.delConfirm('确定删除该作品吗？派生作品与图片文件不随之删除。')
-  } catch {
-    return
-  }
-  await deleteImageMy(image.id)
-  message.success(t('common.delSuccess'))
-  await getList()
-}
-
-/** 局部重绘 */
-const maskDialogRef = ref<InstanceType<typeof ImageMaskDialog>>()
-
-// ========== 轮询 ==========
-
-let pollTimer: ReturnType<typeof setInterval> | undefined // 轮询定时器
-let polling = false // 静默轮询是否进行中：上一次未返回时不再发起
-/** 开始轮询：有生成中的任务时，静默刷新当前页（不重置页码） */
-const startPolling = () => {
-  stopPolling()
-  pollTimer = setInterval(async () => {
-    if (!hasRunning.value || loading.value || polling) {
-      return
-    }
-    polling = true
-    try {
-      await getList(true)
-    } finally {
-      polling = false
-    }
-  }, POLL_INTERVAL)
-}
-
-/** 停止轮询 */
-const stopPolling = () => {
-  if (pollTimer) {
-    clearInterval(pollTimer)
-    pollTimer = undefined
-  }
-}
-
-defineExpose({ refreshMine })
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-  startPolling()
-})
-onActivated(startPolling)
-onDeactivated(stopPolling)
-onBeforeUnmount(stopPolling)
-</script>

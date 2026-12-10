@@ -1,5 +1,73 @@
+<!-- Agent 管理列表页：只做查询和公开 / 不公开，新增、编辑、删除在【我的 Agent】 -->
+<script setup lang="ts">
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+
+import { getAgentPage, updateAgentPublicStatus } from '@/api/ai1/agent'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+defineOptions({ name: 'AiAgent' })
+
+const message = useMessage()
+
+const loading = ref(true)
+const list = ref<AiAgentRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  category: undefined,
+  status: undefined,
+  publicStatus: undefined
+})
+const queryFormRef = ref()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getAgentPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 更新 Agent 公开状态 */
+async function handlePublicStatus(row: AiAgentRespVO) {
+  const publicStatus = !row.publicStatus
+  try {
+    await message.confirm(
+      `确认要将 Agent「${row.name}」设为【${publicStatus ? '公开' : '不公开'}】吗？`
+    )
+    await updateAgentPublicStatus(row.id!, publicStatus)
+    message.success('操作成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="Agent 配置" url="https://doc.iocoder.cn/ai/agent/" />
+  <DocAlert title="Agent 配置" url="https://doc.iocoder.cn/ai/agent/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form
@@ -56,7 +124,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -81,7 +149,7 @@
       <el-table-column label="Agent 名称" align="center" prop="name" min-width="140" />
       <el-table-column label="分类" align="center" prop="category" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_AGENT_CATEGORY" :value="scope.row.category" />
+          <DictTag :type="DICT_TYPE.AI_AGENT_CATEGORY" :value="scope.row.category" />
         </template>
       </el-table-column>
       <el-table-column label="模型" align="center" min-width="180">
@@ -125,7 +193,7 @@
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -153,74 +221,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiAgentRespVO } from '@/api/ai1/agent'
-import { getAgentPage, updateAgentPublicStatus } from '@/api/ai1/agent'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-
-/** AI Agent 管理：仅负责查询、公开/不公开；新建、修改、删除在【我的 Agent】 */
-defineOptions({ name: 'AiAgent' })
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiAgentRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  category: undefined,
-  status: undefined,
-  publicStatus: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getAgentPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 公开 / 不公开 */
-const handlePublicStatus = async (row: AiAgentRespVO) => {
-  const publicStatus = !row.publicStatus
-  try {
-    await message.confirm(
-      `确认要将 Agent「${row.name}」设为【${publicStatus ? '公开' : '不公开'}】吗？`
-    )
-    await updateAgentPublicStatus(row.id!, publicStatus)
-    message.success('操作成功')
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

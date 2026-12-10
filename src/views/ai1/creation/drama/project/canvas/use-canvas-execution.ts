@@ -1,7 +1,12 @@
-import { ref, type Ref } from 'vue'
+import type { Ref } from 'vue'
+
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
+
+import { ref } from 'vue'
+
 import { useMessage } from '@/hooks/web/useMessage'
 import { generateUUID } from '@/utils'
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
 import {
   analyzeDramaAssetList,
   generateDramaStoryboardList,
@@ -23,7 +28,6 @@ import {
   updateDramaLocation,
   updateDramaVisualAsset
 } from '@/api/ai1/creation/drama/asset'
-import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
 import {
   createDramaStoryboard,
   generateDramaStoryboardVideo,
@@ -31,6 +35,7 @@ import {
   updateDramaStoryboard
 } from '@/api/ai1/creation/drama/storyboard'
 import { isAiDramaRunning } from '@/views/ai1/utils/constants'
+
 import {
   DramaCanvasData,
   DramaCanvasDocument,
@@ -43,14 +48,14 @@ import {
  *
  * 业务编号写入节点后立即保存画布，避免失败重试时重复创建
  */
-export const useCanvasExecution = (options: {
+export function useCanvasExecution(options: {
   projectId: number
   detail: Ref<AiDramaProjectDetailRespVO>
   doc: Ref<DramaCanvasDocument>
   patch: (id: string, data: Partial<DramaCanvasData>) => void
   persist: () => Promise<boolean>
   refresh: () => Promise<void>
-}) => {
+}) {
   const message = useMessage() // 消息弹窗
   const busy = ref(false)
   const { projectId, detail, doc, patch } = options

@@ -3,15 +3,15 @@ import type { AiKnowledgeSearchConfig } from '../index'
 
 import request from '@/config/axios'
 
-/** AI 知识库分段分页 Request VO */
+/** AI 知识库分段的分页 Request VO */
 export interface AiKnowledgeChunkPageReqVO extends PageParam {
   id?: number // 分段编号：精确定位某个分段，仍限定在该文档内
   documentId: number // 文档编号
   content?: string // 分段内容关键字
-  status?: number // 分段状态
+  status?: number // 分段状态，参见 CommonStatusEnum 枚举
 }
 
-/** AI 知识库分段 Response VO */
+/** AI 知识库文档分段 Response VO */
 export interface AiKnowledgeChunkRespVO {
   id?: number // 编号
   knowledgeId?: number // 知识库编号
@@ -22,25 +22,25 @@ export interface AiKnowledgeChunkRespVO {
   tokens: number // token 数量
   vectorId?: string // 向量库编号
   retrievalCount?: number // 召回次数
-  status?: number // 状态：0 启用；1 禁用
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   sort?: number // 文档内排序，从 1 开始
   paragraphIndex?: number // 原文段落序号，从 0 开始
-  source?: number // 来源：10 TEXT 文档正文；20 IMAGE 图片（图注、OCR）
+  source?: number // 来源，参见 AiKnowledgeChunkSourceEnum 枚举
   contentHash?: string // 内容哈希（SHA-256）
   createTime?: number // 创建时间
 }
 
-/** AI 知识库分段新增/修改 Request VO */
+/** AI 新增/修改知识库分段 Request VO */
 export interface AiKnowledgeChunkSaveReqVO {
   id?: number // 编号（修改必填）
   documentId?: number // 知识库文档编号（新增必填）
   content: string // 分段内容
 }
 
-/** AI 知识库分段状态修改 Request VO */
+/** AI 知识库分段的更新状态 Request VO */
 export interface AiKnowledgeChunkUpdateStatusReqVO {
   id: number // 编号
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** AI 知识库分段预览 Request VO */
@@ -61,12 +61,12 @@ export interface AiKnowledgeChunkSearchReqVO {
   content: string // 内容
   searchConfig?: AiKnowledgeSearchConfig // 本次检索参数
   rerankModelId?: number // 本次使用的重排模型编号，空值使用库配置
-  retrievalMode?: string // 本次使用的检索模式（不保存到库配置），空值使用库配置
+  retrievalMode?: string // 本次使用的检索模式，参见 AiKnowledgeRetrievalModeEnum 枚举；不保存到库配置，空值使用库配置
 }
 
 /** AI 知识库召回测试 Response VO */
 export interface AiKnowledgeChunkSearchRespVO {
-  mode: string // 本次实际执行的检索模式：混合模式单路失败时为成功的那一路
+  mode: string // 本次实际执行的检索模式，参见 AiKnowledgeRetrievalModeEnum 枚举；混合模式单路失败时为成功的那一路
   degraded: boolean // 是否发生降级
   degradeReasons?: string[] // 降级原因
   effective?: {
@@ -133,7 +133,7 @@ export interface AiKnowledgeChunkSearchFailure {
   msg: string // 错误提示
 }
 
-/** 获得知识库分段分页 */
+/** 查询分段分页 */
 export const getKnowledgeChunkPage = async (params: AiKnowledgeChunkPageReqVO) => {
   return await request.get<PageResult<AiKnowledgeChunkRespVO[]>>({
     url: '/ai1/knowledge/chunk/page',
@@ -141,27 +141,27 @@ export const getKnowledgeChunkPage = async (params: AiKnowledgeChunkPageReqVO) =
   })
 }
 
-/** 获得知识库分段 */
+/** 查询分段 */
 export const getKnowledgeChunk = async (id: number) => {
   return await request.get<AiKnowledgeChunkRespVO>({ url: '/ai1/knowledge/chunk/get?id=' + id })
 }
 
-/** 删除知识库分段 */
+/** 删除分段 */
 export const deleteKnowledgeChunk = async (id: number) => {
   return await request.delete<boolean>({ url: '/ai1/knowledge/chunk/delete?id=' + id })
 }
 
-/** 创建知识库分段 */
+/** 新增分段 */
 export const createKnowledgeChunk = async (data: AiKnowledgeChunkSaveReqVO) => {
   return await request.post<number>({ url: '/ai1/knowledge/chunk/create', data })
 }
 
-/** 更新知识库分段 */
+/** 更新分段内容 */
 export const updateKnowledgeChunk = async (data: AiKnowledgeChunkSaveReqVO) => {
   return await request.put<boolean>({ url: '/ai1/knowledge/chunk/update', data })
 }
 
-/** 更新知识库分段状态 */
+/** 更新分段状态 */
 export const updateKnowledgeChunkStatus = async (data: AiKnowledgeChunkUpdateStatusReqVO) => {
   return await request.put<boolean>({ url: '/ai1/knowledge/chunk/update-status', data })
 }
@@ -171,7 +171,7 @@ export const splitContent = async (data: AiKnowledgeChunkSplitReqVO) => {
   return await request.post<AiKnowledgeChunkRespVO[]>({ url: '/ai1/knowledge/chunk/split', data })
 }
 
-/** 智能分段预计调用模型次数：只解析，不调用模型；非智能分段为 0 */
+/** 智能分段调用预估：只解析，不调用模型；非智能分段为 0 */
 export const estimateSplitCalls = async (data: AiKnowledgeChunkSplitReqVO) => {
   return await request.post<AiKnowledgeChunkSplitEstimateRespVO>({
     url: '/ai1/knowledge/chunk/split-estimate',
@@ -187,7 +187,7 @@ export const searchKnowledgeChunk = async (data: AiKnowledgeChunkSearchReqVO) =>
   })
 }
 
-/** 召回对比：同一问题按指定检索模式检索；业务失败不弹全局提示，返回 { failed, msg } 供页面就地展示 */
+/** 召回测试：同一问题按指定检索模式检索；业务失败不弹全局提示，返回 { failed, msg } 供页面就地展示 */
 export const searchKnowledgeChunkForCompare = async (data: AiKnowledgeChunkSearchReqVO) => {
   return await request.post<AiKnowledgeChunkSearchRespVO | AiKnowledgeChunkSearchFailure>({
     url: '/ai1/knowledge/chunk/search',

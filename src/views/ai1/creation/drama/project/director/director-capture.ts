@@ -1,5 +1,8 @@
 // AI 短剧 3D 导演：视频动作复刻。在浏览器本地识别视频中的人体姿态，换算为白模关节，再修正手臂，生成导演工程
+import type { DirectorDocument, DirectorJoint, DirectorPose, ObjectKey, Vec3 } from './director'
+
 import { Euler, MathUtils, Matrix4, Quaternion, Vector3 } from 'three'
+
 import {
   cloneDirector,
   directorJoints,
@@ -7,12 +10,7 @@ import {
   newDirectorObject,
   objectAt,
   upsertKey,
-  validateDirector,
-  type DirectorDocument,
-  type DirectorJoint,
-  type DirectorPose,
-  type ObjectKey,
-  type Vec3
+  validateDirector
 } from './director'
 import { applyDirectorFrame, createDirectorWorld, disposeDirectorWorld } from './director-scene'
 
@@ -129,20 +127,23 @@ interface PoseRecording {
 }
 const down = new Vector3(0, -1, 0),
   up = new Vector3(0, 1, 0)
-const degrees = (q: Quaternion): Vec3 => {
+function degrees(q: Quaternion): Vec3 {
   const e = new Euler().setFromQuaternion(q, 'XYZ')
   return [e.x, e.y, e.z].map((n) => Number(MathUtils.radToDeg(n).toFixed(3))) as Vec3
 }
-const basis = (x: Vector3, y: Vector3) => {
+function basis(x: Vector3, y: Vector3) {
   x.normalize()
   const z = x.clone().cross(y).normalize()
   y = z.clone().cross(x).normalize()
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z))
 }
-const fullBody = (image: PoseLandmark[]) =>
-  [23, 24, 25, 26, 27, 28].every((i) => image[i]![1] < 1.04 && image[i]![1] > 0) &&
-  [23, 24].every((i) => image[i]![3] > 0.4) &&
-  [27, 28].some((i) => image[i]![3] > 0.4)
+function fullBody(image: PoseLandmark[]) {
+  return (
+    [23, 24, 25, 26, 27, 28].every((i) => image[i]![1] < 1.04 && image[i]![1] > 0) &&
+    [23, 24].every((i) => image[i]![3] > 0.4) &&
+    [27, 28].some((i) => image[i]![3] > 0.4)
+  )
+}
 
 /** Retarget fixed-length FK chains. Input image X stays screen X, avoiding a mirrored imitation.
  * Pose depth is an estimate; the reference plane has more weight than monocular depth. */

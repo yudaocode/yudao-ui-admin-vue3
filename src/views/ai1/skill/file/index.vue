@@ -1,3 +1,94 @@
+<!-- 技能文件管理页：按文件暂存未保存的修改，离开前确认 -->
+<script setup lang="ts">
+import type { AiSkillFileRespVO, AiSkillRespVO } from '@/api/ai1/skill'
+
+import { parseId } from '@/utils/id'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { getSkill } from '@/api/ai1/skill'
+
+import SkillFileTree from './modules/file-tree.vue'
+import SkillFileEditor from './modules/file-editor.vue'
+
+defineOptions({ name: 'AiSkillFile' })
+
+const message = useMessage()
+const { params, query } = useRoute()
+
+const skillId = parseId(params.skillId)
+const readonly = query.readonly === 'true' // 是否只读：由入口页面决定，最终以后端校验为准
+const fromManager = query.from === 'manager' // 是否由控制台【Skills 管理】进入：默认预览，返回管理页
+const skill = ref<AiSkillRespVO>()
+const selectedNode = ref<AiSkillFileRespVO>()
+const drafts = reactive<Record<number, string>>({}) // 各文件未保存的内容
+const dirtyIds = computed(() => Object.keys(drafts).map(Number)) // 有未保存修改的文件编号
+
+/** 选中节点 */
+function handleSelect(node?: AiSkillFileRespVO) {
+  selectedNode.value = node
+}
+
+/** 文件树刷新后，丢弃已被删除文件的暂存内容 */
+function handleLoaded(ids: number[]) {
+  Object.keys(drafts).forEach((key) => {
+    if (!ids.includes(Number(key))) {
+      delete drafts[Number(key)]
+    }
+  })
+}
+
+let leaveConfirmed = false
+/** 关闭前确认：有未保存的修改时提示 */
+async function confirmDiscard() {
+  if (leaveConfirmed || dirtyIds.value.length === 0) {
+    return true
+  }
+  try {
+    await ElMessageBox.confirm(
+      `还有 ${dirtyIds.value.length} 个文件未保存，离开后修改将丢失，是否离开？`,
+      '提示',
+      { type: 'warning', confirmButtonText: '离开', cancelButtonText: '继续编辑' }
+    )
+    leaveConfirmed = true
+    return true
+  } catch {
+    return false
+  }
+}
+onBeforeRouteLeave(async () => (await confirmDiscard()) !== false)
+/** 刷新、关闭浏览器标签页时的原生提示：仅有未保存的修改时 */
+function handleBeforeUnload(event: BeforeUnloadEvent) {
+  if (dirtyIds.value.length > 0) {
+    event.preventDefault()
+    event.returnValue = '' // 兼容旧版浏览器（如 Chrome 119 以前）需设置 returnValue
+  }
+}
+onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnload))
+
+const { delView } = useTagsViewStore()
+const { push, currentRoute } = useRouter()
+function close() {
+  delView(unref(currentRoute))
+  // 返回入口页面：控制台进入时回【Skills 管理】，其它回独立的 Skills 配置
+  push(fromManager ? '/ai1/console/skill/manager' : { name: 'AiSkillConfig' })
+}
+async function handleBack() {
+  if (await confirmDiscard()) {
+    close()
+  }
+}
+
+/** 初始化 **/
+onMounted(async () => {
+  if (!skillId) {
+    message.warning('参数错误，技能不能为空！')
+    close()
+    return
+  }
+  skill.value = await getSkill(skillId)
+})
+</script>
+
 <template>
   <!-- 头部 -->
   <ContentWrap>
@@ -38,93 +129,3 @@
     </div>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { parseId } from '@/utils/id'
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { AiSkillFileRespVO, AiSkillRespVO } from '@/api/ai1/skill'
-import { getSkill } from '@/api/ai1/skill'
-import SkillFileTree from './modules/file-tree.vue'
-import SkillFileEditor from './modules/file-editor.vue'
-
-/** AI 技能文件管理：按文件暂存未保存的修改，离开前确认 */
-defineOptions({ name: 'AiSkillFile' })
-
-const message = useMessage() // 消息弹窗
-const { params, query } = useRoute() // 路由参数
-
-const skillId = parseId(params.skillId) // 技能编号
-const readonly = query.readonly === 'true' // 是否只读：由入口页面决定，最终以后端校验为准
-const fromManager = query.from === 'manager' // 是否由控制台【Skills 管理】进入：默认预览，返回管理页
-const skill = ref<AiSkillRespVO>() // 技能信息
-const selectedNode = ref<AiSkillFileRespVO>() // 选中的节点
-const drafts = reactive<Record<number, string>>({}) // 各文件未保存的内容
-const dirtyIds = computed(() => Object.keys(drafts).map(Number)) // 有未保存修改的文件编号
-
-/** 选中节点 */
-const handleSelect = (node?: AiSkillFileRespVO) => {
-  selectedNode.value = node
-}
-
-/** 文件树刷新后，丢弃已被删除文件的暂存内容 */
-const handleLoaded = (ids: number[]) => {
-  Object.keys(drafts).forEach((key) => {
-    if (!ids.includes(Number(key))) {
-      delete drafts[Number(key)]
-    }
-  })
-}
-
-/** 关闭前确认：有未保存的修改时提示 */
-let leaveConfirmed = false
-const confirmDiscard = async () => {
-  if (leaveConfirmed || dirtyIds.value.length === 0) {
-    return true
-  }
-  try {
-    await ElMessageBox.confirm(
-      `还有 ${dirtyIds.value.length} 个文件未保存，离开后修改将丢失，是否离开？`,
-      '提示',
-      { type: 'warning', confirmButtonText: '离开', cancelButtonText: '继续编辑' }
-    )
-    leaveConfirmed = true
-    return true
-  } catch {
-    return false
-  }
-}
-onBeforeRouteLeave(async () => (await confirmDiscard()) !== false)
-/** 刷新、关闭浏览器标签页时的原生提示：仅有未保存的修改时 */
-const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-  if (dirtyIds.value.length > 0) {
-    event.preventDefault()
-    event.returnValue = '' // 兼容旧版浏览器（如 Chrome 119 以前）需设置 returnValue
-  }
-}
-onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload))
-onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnload))
-
-/** 关闭 */
-const { delView } = useTagsViewStore() // 视图操作
-const { push, currentRoute } = useRouter() // 路由
-const close = () => {
-  delView(unref(currentRoute))
-  // 返回入口页面：控制台进入时回【Skills 管理】，其它回独立的 Skills 配置
-  push(fromManager ? '/ai1/console/skill/manager' : { name: 'AiSkillConfig' })
-}
-const handleBack = async () => {
-  if (await confirmDiscard()) {
-    close()
-  }
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  if (!skillId) {
-    message.warning('参数错误，技能不能为空！')
-    close()
-    return
-  }
-  skill.value = await getSkill(skillId)
-})
-</script>

@@ -1,4 +1,123 @@
 <!-- AI 短剧：配乐；复用 AI 音乐生成，选用已完成的音乐作为配乐 -->
+<script setup lang="ts">
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+
+import { createDramaMusicAudio } from '@/api/ai1/creation/drama/asset'
+import { generateMusic, getMusicMyPage } from '@/api/ai1/creation/music'
+import { DICT_TYPE } from '@/utils/dict'
+import {
+  AiModelTypeEnum,
+  AiMusicGenerateModeEnum,
+  AiMusicStatusEnum,
+  AiPlatformEnum,
+  isAiMusicRunning
+} from '@/views/ai1/utils/constants'
+import { ModelSelect } from '@/views/ai1/model/components'
+
+defineOptions({ name: 'AiDramaMusicDialog' })
+
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
+const emit = defineEmits<{ success: [] }>()
+const message = useMessage()
+
+const POLL_INTERVAL = 5000 // 音乐生成中的轮询间隔（毫秒）
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const generating = ref(false)
+const list = ref<AiMusicRespVO[]>([])
+const storyboardIds = ref<number[]>([])
+const formRef = ref()
+const formData = reactive({
+  modelId: undefined as number | undefined,
+  prompt: '',
+  makeInstrumental: true
+})
+const formRules = reactive({
+  modelId: [{ required: true, message: '请选择音乐模型', trigger: 'change' }],
+  prompt: [{ required: true, message: '请输入音乐描述', trigger: 'blur' }]
+})
+
+async function getList() {
+  loading.value = list.value.length === 0
+  try {
+    const data = await getMusicMyPage({ pageNo: 1, pageSize: 20 })
+    list.value = data.list
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 按剧本起草：剧名、基调、大纲 */
+function draftPrompt() {
+  const script = props.detail.script
+  formData.prompt = [
+    `短剧《${script?.title || props.detail.project.name}》的配乐`,
+    script?.tone ? `基调：${script.tone}` : '',
+    script?.outline ? `剧情：${script.outline.slice(0, 300)}` : ''
+  ]
+    .filter(Boolean)
+    .join('。')
+}
+
+async function handleGenerate() {
+  await formRef.value.validate()
+  generating.value = true
+  try {
+    await generateMusic({
+      generateMode: AiMusicGenerateModeEnum.INSPIRATION,
+      modelId: formData.modelId!,
+      prompt: formData.prompt,
+      makeInstrumental: formData.makeInstrumental
+    })
+    message.success('已提交生成，完成后可选用')
+    await getList()
+  } finally {
+    generating.value = false
+  }
+}
+
+async function handleUse(row: AiMusicRespVO) {
+  await createDramaMusicAudio({
+    projectId: props.detail.project.id,
+    musicId: row.id,
+    storyboardIds: storyboardIds.value
+  })
+  message.success('已加入配乐，可在配乐列表调整音量与起始偏移')
+  emit('success')
+}
+
+// 有生成中的音乐时轮询
+let timer: ReturnType<typeof setInterval> | undefined
+function stopPolling() {
+  if (timer) {
+    clearInterval(timer)
+    timer = undefined
+  }
+}
+watch(
+  () => dialogVisible.value && list.value.some((item) => isAiMusicRunning(item.status)),
+  (value) => {
+    stopPolling()
+    if (value) {
+      timer = setInterval(getList, POLL_INTERVAL)
+    }
+  }
+)
+onBeforeUnmount(stopPolling)
+
+async function open() {
+  storyboardIds.value = []
+  dialogVisible.value = true
+  if (!formData.prompt) {
+    draftPrompt()
+  }
+  await getList()
+}
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="AI 配乐" width="1000px">
     <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
@@ -46,7 +165,7 @@
       <el-table-column label="名称" prop="title" min-width="140" show-overflow-tooltip />
       <el-table-column label="状态" width="100" align="center">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.AI_MUSIC_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.AI_MUSIC_STATUS" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="试听" min-width="260">
@@ -83,122 +202,3 @@
     </el-table>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
-import { createDramaMusicAudio } from '@/api/ai1/creation/drama/asset'
-import type { AiMusicRespVO } from '@/api/ai1/creation/music'
-import { generateMusic, getMusicMyPage } from '@/api/ai1/creation/music'
-import { DICT_TYPE } from '@/utils/dict'
-import {
-  AiModelTypeEnum,
-  AiMusicGenerateModeEnum,
-  AiMusicStatusEnum,
-  AiPlatformEnum,
-  isAiMusicRunning
-} from '@/views/ai1/utils/constants'
-import { ModelSelect } from '@/views/ai1/model/components'
-
-/** AI 短剧：配乐 */
-defineOptions({ name: 'AiDramaMusicDialog' })
-
-const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
-const emit = defineEmits<{ success: [] }>()
-const message = useMessage() // 消息弹窗
-
-const POLL_INTERVAL = 5000 // 音乐生成中的轮询间隔（毫秒）
-
-const dialogVisible = ref(false)
-const loading = ref(false)
-const generating = ref(false)
-const list = ref<AiMusicRespVO[]>([])
-const storyboardIds = ref<number[]>([])
-const formRef = ref()
-const formData = reactive({
-  modelId: undefined as number | undefined,
-  prompt: '',
-  makeInstrumental: true
-})
-const formRules = reactive({
-  modelId: [{ required: true, message: '请选择音乐模型', trigger: 'change' }],
-  prompt: [{ required: true, message: '请输入音乐描述', trigger: 'blur' }]
-})
-
-const getList = async () => {
-  loading.value = list.value.length === 0
-  try {
-    const data = await getMusicMyPage({ pageNo: 1, pageSize: 20 })
-    list.value = data.list
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 按剧本起草：剧名、基调、大纲 */
-const draftPrompt = () => {
-  const script = props.detail.script
-  formData.prompt = [
-    `短剧《${script?.title || props.detail.project.name}》的配乐`,
-    script?.tone ? `基调：${script.tone}` : '',
-    script?.outline ? `剧情：${script.outline.slice(0, 300)}` : ''
-  ]
-    .filter(Boolean)
-    .join('。')
-}
-
-const handleGenerate = async () => {
-  await formRef.value.validate()
-  generating.value = true
-  try {
-    await generateMusic({
-      generateMode: AiMusicGenerateModeEnum.INSPIRATION,
-      modelId: formData.modelId!,
-      prompt: formData.prompt,
-      makeInstrumental: formData.makeInstrumental
-    })
-    message.success('已提交生成，完成后可选用')
-    await getList()
-  } finally {
-    generating.value = false
-  }
-}
-
-const handleUse = async (row: AiMusicRespVO) => {
-  await createDramaMusicAudio({
-    projectId: props.detail.project.id,
-    musicId: row.id,
-    storyboardIds: storyboardIds.value
-  })
-  message.success('已加入配乐，可在配乐列表调整音量与起始偏移')
-  emit('success')
-}
-
-// 有生成中的音乐时轮询
-let timer: ReturnType<typeof setInterval> | undefined
-const stopPolling = () => {
-  if (timer) {
-    clearInterval(timer)
-    timer = undefined
-  }
-}
-watch(
-  () => dialogVisible.value && list.value.some((item) => isAiMusicRunning(item.status)),
-  (value) => {
-    stopPolling()
-    if (value) {
-      timer = setInterval(getList, POLL_INTERVAL)
-    }
-  }
-)
-onBeforeUnmount(stopPolling)
-
-const open = async () => {
-  storyboardIds.value = []
-  dialogVisible.value = true
-  if (!formData.prompt) {
-    draftPrompt()
-  }
-  await getList()
-}
-defineExpose({ open })
-</script>

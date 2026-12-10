@@ -1,4 +1,136 @@
 <!-- AI 短剧：合成设置，选择镜头、转场、画幅、旁白、水印；成片条内嵌，合成成片弹窗（画布）共用 -->
+<script setup lang="ts">
+import type {
+  AiDramaComposeReqVO,
+  AiDramaProjectDetailRespVO
+} from '@/api/ai1/creation/drama/project'
+
+import { composeDramaProject } from '@/api/ai1/creation/drama/project'
+import { createDramaAudio } from '@/api/ai1/creation/drama/asset'
+import {
+  AiDramaAudioTypeEnum,
+  AiDramaStatusEnum,
+  isAiDramaRunning
+} from '@/views/ai1/utils/constants'
+import {
+  DRAMA_ASPECT_RATIOS,
+  DRAMA_TRANSITION_NONE,
+  DRAMA_TRANSITIONS
+} from '@/views/ai1/utils/drama'
+
+import AudioGenerateForm from './audio-generate-form.vue'
+
+defineOptions({ name: 'AiDramaComposePanel' })
+
+const props = defineProps<{
+  detail: AiDramaProjectDetailRespVO
+  hint?: string // 提交按钮旁的提示，例如「合成输入已变更」
+}>()
+// success：已提交合成；refresh：旁白有新增，需要刷新详情
+const emit = defineEmits<{ success: []; refresh: [] }>()
+const message = useMessage()
+
+const formLoading = ref(false)
+const uploadAudioUrl = ref('') // 待保存的上传旁白
+const formData = ref<Omit<AiDramaComposeReqVO, 'projectId'>>({
+  storyboardIds: [],
+  aspectRatio: '9:16',
+  transitionType: DRAMA_TRANSITION_NONE,
+  transitionDuration: 0.5,
+  narrationAudioId: undefined,
+  watermarkText: ''
+})
+
+const successStoryboards = computed(() =>
+  props.detail.storyboards.filter(
+    (item) => item.videoStatus === AiDramaStatusEnum.SUCCESS && item.videoUrl
+  )
+) // 视频已完成的镜头
+/** 拼接顺序：画布指定时按画布中视频节点的顺序，只含其中的镜头；否则按镜头顺序 */
+const playOrder = ref<number[]>()
+const orderedStoryboards = computed(() =>
+  playOrder.value
+    ? playOrder.value
+        .map((id) => successStoryboards.value.find((item) => item.id === id)!)
+        .filter(Boolean)
+    : successStoryboards.value
+)
+const narrations = computed(() =>
+  props.detail.audios.filter((item) => item.type === AiDramaAudioTypeEnum.NARRATION)
+)
+const narrationUrl = computed(
+  () => narrations.value.find((item) => item.id === formData.value.narrationAudioId)?.fileUrl
+)
+const narrationText = computed(() => props.detail.script?.outline?.slice(0, 2000) || '') // 旁白默认文本：剧情大纲
+
+/** 重置：默认选中当前版本里视频已完成的镜头；转场、画幅取上次合成的设置 */
+function reset(storyboardIds?: number[]) {
+  const project = props.detail.project
+  playOrder.value = storyboardIds
+  formData.value = {
+    storyboardIds: orderedStoryboards.value.map((item) => item.id),
+    aspectRatio: project.composeAspectRatio || '9:16',
+    transitionType: project.composeTransitionType ?? DRAMA_TRANSITION_NONE,
+    transitionDuration: project.composeTransitionDurationSeconds || 0.5,
+    narrationAudioId: undefined,
+    watermarkText: ''
+  }
+  uploadAudioUrl.value = ''
+}
+
+/** 刷新后：新完成的镜头补入选择；已不再完成的镜头移出；用户取消勾选的保持不选 */
+watch(
+  () => orderedStoryboards.value.map((item) => item.id),
+  (ids, oldIds) => {
+    const selectedIds = formData.value.storyboardIds
+    const added = ids.filter((id) => !oldIds?.includes(id) && !selectedIds.includes(id))
+    formData.value.storyboardIds = [...selectedIds.filter((id) => ids.includes(id)), ...added]
+  }
+)
+defineExpose({ reset })
+
+/** 全选、取消全选镜头 */
+function handleCheckAll(value: string | number | boolean) {
+  formData.value.storyboardIds = value ? orderedStoryboards.value.map((item) => item.id) : []
+}
+
+/** 保存上传的旁白 */
+async function handleUploadNarration() {
+  await createDramaAudio({
+    projectId: props.detail.project.id,
+    type: AiDramaAudioTypeEnum.NARRATION,
+    fileUrl: uploadAudioUrl.value
+  })
+  uploadAudioUrl.value = ''
+  message.success('旁白已保存')
+  emit('refresh')
+}
+
+/** 提交合成 */
+async function submitForm() {
+  formLoading.value = true
+  try {
+    const { storyboardIds, transitionType, transitionDuration, watermarkText } = formData.value
+    const data: AiDramaComposeReqVO = {
+      ...formData.value,
+      projectId: props.detail.project.id,
+      // 按镜头顺序（或画布中的顺序）拼接，不按勾选顺序
+      storyboardIds: orderedStoryboards.value
+        .map((item) => item.id)
+        .filter((id) => storyboardIds.includes(id)),
+      // 无转场时不传时长；没有水印时不传
+      transitionDuration: transitionType === DRAMA_TRANSITION_NONE ? undefined : transitionDuration,
+      watermarkText: watermarkText || undefined
+    }
+    await composeDramaProject(data)
+    message.success('已开始合成，完成后自动刷新')
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+</script>
+
 <template>
   <el-form :model="formData" label-width="70px">
     <el-form-item label="镜头">
@@ -131,136 +263,3 @@
     </div>
   </el-form>
 </template>
-
-<script setup lang="ts">
-import type {
-  AiDramaComposeReqVO,
-  AiDramaProjectDetailRespVO
-} from '@/api/ai1/creation/drama/project'
-import { composeDramaProject } from '@/api/ai1/creation/drama/project'
-import { createDramaAudio } from '@/api/ai1/creation/drama/asset'
-import {
-  AiDramaAudioTypeEnum,
-  AiDramaStatusEnum,
-  isAiDramaRunning
-} from '@/views/ai1/utils/constants'
-import {
-  DRAMA_ASPECT_RATIOS,
-  DRAMA_TRANSITION_NONE,
-  DRAMA_TRANSITIONS
-} from '@/views/ai1/utils/drama'
-import AudioGenerateForm from './audio-generate-form.vue'
-
-/** AI 短剧：合成设置 */
-defineOptions({ name: 'AiDramaComposePanel' })
-
-const props = defineProps<{
-  detail: AiDramaProjectDetailRespVO
-  hint?: string // 提交按钮旁的提示，例如「合成输入已变更」
-}>()
-// success：已提交合成；refresh：旁白有新增，需要刷新详情
-const emit = defineEmits<{ success: []; refresh: [] }>()
-const message = useMessage() // 消息弹窗
-
-const formLoading = ref(false) // 表单的加载中：提交的按钮禁用
-const uploadAudioUrl = ref('') // 待保存的上传旁白
-const formData = ref<Omit<AiDramaComposeReqVO, 'projectId'>>({
-  storyboardIds: [],
-  aspectRatio: '9:16',
-  transitionType: DRAMA_TRANSITION_NONE,
-  transitionDuration: 0.5,
-  narrationAudioId: undefined,
-  watermarkText: ''
-})
-
-/** 视频已完成的镜头 */
-const successStoryboards = computed(() =>
-  props.detail.storyboards.filter(
-    (item) => item.videoStatus === AiDramaStatusEnum.SUCCESS && item.videoUrl
-  )
-)
-/** 拼接顺序：画布指定时按画布中视频节点的顺序，只含其中的镜头；否则按镜头顺序 */
-const playOrder = ref<number[]>()
-const orderedStoryboards = computed(() =>
-  playOrder.value
-    ? playOrder.value
-        .map((id) => successStoryboards.value.find((item) => item.id === id)!)
-        .filter(Boolean)
-    : successStoryboards.value
-)
-const narrations = computed(() =>
-  props.detail.audios.filter((item) => item.type === AiDramaAudioTypeEnum.NARRATION)
-)
-const narrationUrl = computed(
-  () => narrations.value.find((item) => item.id === formData.value.narrationAudioId)?.fileUrl
-)
-/** 旁白默认文本：剧情大纲 */
-const narrationText = computed(() => props.detail.script?.outline?.slice(0, 2000) || '')
-
-/** 重置：默认选中当前版本里视频已完成的镜头；转场、画幅取上次合成的设置 */
-const reset = (storyboardIds?: number[]) => {
-  const project = props.detail.project
-  playOrder.value = storyboardIds
-  formData.value = {
-    storyboardIds: orderedStoryboards.value.map((item) => item.id),
-    aspectRatio: project.composeAspectRatio || '9:16',
-    transitionType: project.composeTransitionType ?? DRAMA_TRANSITION_NONE,
-    transitionDuration: project.composeTransitionDurationSeconds || 0.5,
-    narrationAudioId: undefined,
-    watermarkText: ''
-  }
-  uploadAudioUrl.value = ''
-}
-
-/** 刷新后：新完成的镜头补入选择；已不再完成的镜头移出；用户取消勾选的保持不选 */
-watch(
-  () => orderedStoryboards.value.map((item) => item.id),
-  (ids, oldIds) => {
-    const selectedIds = formData.value.storyboardIds
-    const added = ids.filter((id) => !oldIds?.includes(id) && !selectedIds.includes(id))
-    formData.value.storyboardIds = [...selectedIds.filter((id) => ids.includes(id)), ...added]
-  }
-)
-defineExpose({ reset })
-
-/** 全选、取消全选镜头 */
-const handleCheckAll = (value: string | number | boolean) => {
-  formData.value.storyboardIds = value ? orderedStoryboards.value.map((item) => item.id) : []
-}
-
-/** 保存上传的旁白 */
-const handleUploadNarration = async () => {
-  await createDramaAudio({
-    projectId: props.detail.project.id,
-    type: AiDramaAudioTypeEnum.NARRATION,
-    fileUrl: uploadAudioUrl.value
-  })
-  uploadAudioUrl.value = ''
-  message.success('旁白已保存')
-  emit('refresh')
-}
-
-/** 提交合成 */
-const submitForm = async () => {
-  formLoading.value = true
-  try {
-    const { storyboardIds, transitionType, transitionDuration, watermarkText } = formData.value
-    const data: AiDramaComposeReqVO = {
-      ...formData.value,
-      projectId: props.detail.project.id,
-      // 按镜头顺序（或画布中的顺序）拼接，不按勾选顺序
-      storyboardIds: orderedStoryboards.value
-        .map((item) => item.id)
-        .filter((id) => storyboardIds.includes(id)),
-      // 无转场时不传时长；没有水印时不传
-      transitionDuration: transitionType === DRAMA_TRANSITION_NONE ? undefined : transitionDuration,
-      watermarkText: watermarkText || undefined
-    }
-    await composeDramaProject(data)
-    message.success('已开始合成，完成后自动刷新')
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-</script>

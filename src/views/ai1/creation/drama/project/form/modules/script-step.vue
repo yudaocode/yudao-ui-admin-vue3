@@ -1,4 +1,158 @@
 <!-- AI 短剧：第 2 步，剧本审阅：一张表单读正文、提修改意见、看新版本；版本历史从工具栏打开 -->
+<script setup lang="ts">
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaScriptRespVO } from '@/api/ai1/creation/drama/script'
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
+
+import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/dict'
+import {
+  analyzeDramaAssetList,
+  getDramaScriptList,
+  polishDramaScript,
+  updateDramaScript
+} from '@/api/ai1/creation/drama/script'
+import { getDramaStoryboardList } from '@/api/ai1/creation/drama/storyboard'
+import {
+  AiDramaProjectStatusEnum,
+  AiDramaStepEnum,
+  AiModelTypeEnum
+} from '@/views/ai1/utils/constants'
+import { ModelSelect } from '@/views/ai1/model/components'
+
+defineOptions({ name: 'AiDramaScriptStep' })
+
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
+const emit = defineEmits<{ refresh: []; next: [step: number] }>()
+const message = useMessage()
+
+const formData = ref({
+  title: '',
+  tone: '',
+  outline: '',
+  worldbuilding: '',
+  sourceMaterial: '',
+  content: ''
+})
+const versions = ref<AiDramaScriptRespVO[]>([]) // 剧本版本，新的在前
+const versionVisible = ref(false)
+const version = ref<AiDramaScriptRespVO>() // 只读查看的剧本版本
+const historyVisible = ref(false)
+const chatModelId = ref<number>()
+const note = ref('')
+const polishVisible = ref(false) // 是否展开打磨的修改意见
+const moreActive = ref<string[]>([]) // 更多剧本信息：默认折叠
+const contentMode = ref<'read' | 'edit'>(props.detail.script?.content ? 'read' : 'edit') // 正文：有正文时默认阅读
+const saving = ref(false)
+const polishing = ref(false)
+const analyzing = ref(false)
+const busy = computed(() => saving.value || polishing.value || analyzing.value) // 保存、打磨、分析互斥
+
+/** 剧本内容变化（保存、打磨）时，同步到表单；生成中的轮询返回的剧本未变，不覆盖正在编辑的内容 */
+watch(
+  [
+    () => props.detail.script?.title,
+    () => props.detail.script?.tone,
+    () => props.detail.script?.outline,
+    () => props.detail.script?.worldbuilding,
+    () => props.detail.script?.sourceMaterial,
+    () => props.detail.script?.content
+  ],
+  ([title, tone, outline, worldbuilding, sourceMaterial, content]) => {
+    formData.value = {
+      title: title || '',
+      tone: tone || '',
+      outline: outline || '',
+      worldbuilding: worldbuilding || '',
+      sourceMaterial: sourceMaterial || '',
+      content: content || ''
+    }
+  },
+  { immediate: true }
+)
+
+/** 剧本版本变化（生成、打磨）时，重新加载版本列表 */
+watch(
+  () => props.detail.script?.id,
+  async (id) => {
+    versions.value = id ? await getDramaScriptList(props.detail.project.id) : []
+  },
+  { immediate: true }
+)
+
+const versionStoryboards = ref<AiDramaStoryboardRespVO[]>([]) // 只读查看的剧本版本的镜头
+const versionStoryboardLoading = ref(false)
+
+/** 打开剧本版本：只读查看正文与该版本的镜头 */
+async function openVersion(item: AiDramaScriptRespVO) {
+  version.value = item
+  versionVisible.value = true
+  // 加载该版本的镜头：连续切换版本时，只保留最后打开的版本的结果
+  versionStoryboards.value = []
+  versionStoryboardLoading.value = true
+  try {
+    const list = await getDramaStoryboardList(item.id)
+    if (version.value?.id === item.id) {
+      versionStoryboards.value = list
+    }
+  } finally {
+    if (version.value?.id === item.id) {
+      versionStoryboardLoading.value = false
+    }
+  }
+}
+
+/** 保存当前剧本：没有剧本时新增 */
+async function save() {
+  await updateDramaScript({
+    id: props.detail.script?.id,
+    projectId: props.detail.project.id,
+    ...formData.value
+  })
+}
+
+/** 保存剧本 */
+async function handleSave() {
+  saving.value = true
+  try {
+    await save()
+    message.success('保存成功')
+    emit('refresh')
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 打磨：先保存当前修改，再按意见重写为新版本；完成后收起修改意见，留在本页阅读新版本 */
+async function handlePolish() {
+  polishing.value = true
+  try {
+    await save()
+    await polishDramaScript(props.detail.project.id, note.value.trim(), chatModelId.value)
+    note.value = ''
+    polishVisible.value = false
+    contentMode.value = 'read'
+    message.success('已生成新版本')
+    emit('refresh')
+  } finally {
+    polishing.value = false
+  }
+}
+
+/** 分析资产：先保存当前修改，再从剧本提取角色、场景、道具，完成后进入资产配置 */
+async function handleAnalyze() {
+  analyzing.value = true
+  try {
+    await save()
+    await analyzeDramaAssetList(props.detail.project.id, chatModelId.value)
+    message.success('资产分析完成')
+    emit('next', AiDramaStepEnum.ASSET)
+  } finally {
+    analyzing.value = false
+  }
+}
+</script>
+
 <template>
   <ContentWrap>
     <el-alert
@@ -224,7 +378,7 @@
           <el-link v-if="row.videoUrl" type="primary" :href="row.videoUrl" target="_blank">
             播放
           </el-link>
-          <dict-tag
+          <DictTag
             v-else-if="row.videoStatus"
             :type="DICT_TYPE.AI_DRAMA_STATUS"
             :value="row.videoStatus"
@@ -235,157 +389,3 @@
     </el-table>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { formatDate } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
-import type { AiDramaScriptRespVO } from '@/api/ai1/creation/drama/script'
-import {
-  analyzeDramaAssetList,
-  getDramaScriptList,
-  polishDramaScript,
-  updateDramaScript
-} from '@/api/ai1/creation/drama/script'
-import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
-import { getDramaStoryboardList } from '@/api/ai1/creation/drama/storyboard'
-import {
-  AiDramaProjectStatusEnum,
-  AiDramaStepEnum,
-  AiModelTypeEnum
-} from '@/views/ai1/utils/constants'
-import { ModelSelect } from '@/views/ai1/model/components'
-
-/** AI 短剧：剧本审阅 */
-defineOptions({ name: 'AiDramaScriptStep' })
-
-const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
-const emit = defineEmits<{ refresh: []; next: [step: number] }>()
-const message = useMessage() // 消息弹窗
-
-const formData = ref({
-  title: '',
-  tone: '',
-  outline: '',
-  worldbuilding: '',
-  sourceMaterial: '',
-  content: ''
-})
-const versions = ref<AiDramaScriptRespVO[]>([]) // 剧本版本，新的在前
-const versionVisible = ref(false)
-const version = ref<AiDramaScriptRespVO>() // 只读查看的剧本版本
-const historyVisible = ref(false) // 版本历史
-const chatModelId = ref<number>()
-const note = ref('')
-const polishVisible = ref(false) // 是否展开打磨的修改意见
-const moreActive = ref<string[]>([]) // 更多剧本信息：默认折叠
-const contentMode = ref<'read' | 'edit'>(props.detail.script?.content ? 'read' : 'edit') // 正文：有正文时默认阅读
-const saving = ref(false)
-const polishing = ref(false)
-const analyzing = ref(false)
-const busy = computed(() => saving.value || polishing.value || analyzing.value) // 保存、打磨、分析互斥
-
-/** 剧本内容变化（保存、打磨）时，同步到表单；生成中的轮询返回的剧本未变，不覆盖正在编辑的内容 */
-watch(
-  [
-    () => props.detail.script?.title,
-    () => props.detail.script?.tone,
-    () => props.detail.script?.outline,
-    () => props.detail.script?.worldbuilding,
-    () => props.detail.script?.sourceMaterial,
-    () => props.detail.script?.content
-  ],
-  ([title, tone, outline, worldbuilding, sourceMaterial, content]) => {
-    formData.value = {
-      title: title || '',
-      tone: tone || '',
-      outline: outline || '',
-      worldbuilding: worldbuilding || '',
-      sourceMaterial: sourceMaterial || '',
-      content: content || ''
-    }
-  },
-  { immediate: true }
-)
-
-/** 剧本版本变化（生成、打磨）时，重新加载版本列表 */
-watch(
-  () => props.detail.script?.id,
-  async (id) => {
-    versions.value = id ? await getDramaScriptList(props.detail.project.id) : []
-  },
-  { immediate: true }
-)
-
-const versionStoryboards = ref<AiDramaStoryboardRespVO[]>([]) // 只读查看的剧本版本的镜头
-const versionStoryboardLoading = ref(false)
-
-/** 打开剧本版本：只读查看正文与该版本的镜头 */
-const openVersion = async (item: AiDramaScriptRespVO) => {
-  version.value = item
-  versionVisible.value = true
-  // 加载该版本的镜头：连续切换版本时，只保留最后打开的版本的结果
-  versionStoryboards.value = []
-  versionStoryboardLoading.value = true
-  try {
-    const list = await getDramaStoryboardList(item.id)
-    if (version.value?.id === item.id) {
-      versionStoryboards.value = list
-    }
-  } finally {
-    if (version.value?.id === item.id) {
-      versionStoryboardLoading.value = false
-    }
-  }
-}
-
-/** 保存当前剧本：没有剧本时新增 */
-const save = async () => {
-  await updateDramaScript({
-    id: props.detail.script?.id,
-    projectId: props.detail.project.id,
-    ...formData.value
-  })
-}
-
-/** 保存剧本 */
-const handleSave = async () => {
-  saving.value = true
-  try {
-    await save()
-    message.success('保存成功')
-    emit('refresh')
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 打磨：先保存当前修改，再按意见重写为新版本；完成后收起修改意见，留在本页阅读新版本 */
-const handlePolish = async () => {
-  polishing.value = true
-  try {
-    await save()
-    await polishDramaScript(props.detail.project.id, note.value.trim(), chatModelId.value)
-    note.value = ''
-    polishVisible.value = false
-    contentMode.value = 'read'
-    message.success('已生成新版本')
-    emit('refresh')
-  } finally {
-    polishing.value = false
-  }
-}
-
-/** 分析资产：先保存当前修改，再从剧本提取角色、场景、道具，完成后进入资产配置 */
-const handleAnalyze = async () => {
-  analyzing.value = true
-  try {
-    await save()
-    await analyzeDramaAssetList(props.detail.project.id, chatModelId.value)
-    message.success('资产分析完成')
-    emit('next', AiDramaStepEnum.ASSET)
-  } finally {
-    analyzing.value = false
-  }
-}
-</script>

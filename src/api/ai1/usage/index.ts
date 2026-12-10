@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** AI 用量分析 Request VO：汇总、趋势、明细共用同一组筛选条件 */
+/** AI 用量分析 Request VO，汇总、趋势、明细共用同一组筛选条件 */
 export interface AiUsageReqVO extends PageParam {
   agentId?: number // Agent 编号
   modelId?: number // 模型编号，按实际使用的模型
@@ -33,7 +33,7 @@ export interface AiUsageSummaryRespVO {
   cacheCoveredInputTokens?: number | null // 覆盖请求的完整输入 Token 合计
 }
 
-/** AI 用量趋势 Response VO */
+/** AI 用量趋势 Response VO，没有数据的日期或小时计数补 0，缓存命中率为空；时间点超过 1000 个时不补零 */
 export interface AiUsageTrendRespVO {
   time: string // yyyy-MM-dd 或 yyyy-MM-dd HH:00
   activeUserCount: number // 活跃用户数
@@ -51,7 +51,7 @@ export interface AiUsageTrendRespVO {
   cacheCoveredInputTokens?: number | null // 覆盖请求的完整输入 Token 合计
 }
 
-/** AI 用量明细 Response VO：按用户、Agent、模型或日期分组 */
+/** AI 用量明细 Response VO，按用户、Agent、模型或日期分组 */
 export interface AiUsageDetailRespVO {
   userId?: number // 用户编号，按用户分组时有值
   userNickname?: string // 用户昵称
@@ -76,7 +76,7 @@ export interface AiUsageDetailRespVO {
   lastUsedTime?: Date // 最近使用时间
 }
 
-/** AI【我的】使用概览 Response VO */
+/** AI【我的】使用概览 Response VO，只统计当前登录用户 */
 export interface AiUsageMyRespVO {
   days: number // 统计天数
   beginTime: Date // 统计开始时间
@@ -104,22 +104,22 @@ export interface AiUsageMyRespVO {
   }[] // 按 Agent 的消息分布，按消息数倒序
 }
 
-/** 获得【我的】使用概览：只统计当前登录用户 */
+/** 查询【我的】使用概览：只统计当前登录用户 */
 export const getUsageMy = async (days = 7) => {
   return await request.get<AiUsageMyRespVO>({ url: '/ai1/usage/summary-my', params: { days } })
 }
 
-/** 获得用量汇总 */
+/** 查询用量汇总 */
 export const getUsageSummary = async (params: AiUsageReqVO) => {
   return await request.get<AiUsageSummaryRespVO>({ url: '/ai1/usage/summary', params })
 }
 
-/** 获得用量趋势 */
+/** 查询用量趋势 */
 export const getUsageTrendList = async (params: AiUsageReqVO) => {
   return await request.get<AiUsageTrendRespVO[]>({ url: '/ai1/usage/trend', params })
 }
 
-/** 获得用量明细分页 */
+/** 查询用量明细分页 */
 export const getUsagePage = async (params: AiUsageReqVO) => {
   return await request.get<PageResult<AiUsageDetailRespVO[]>>({ url: '/ai1/usage/page', params })
 }

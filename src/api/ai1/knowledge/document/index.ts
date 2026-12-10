@@ -1,10 +1,10 @@
 import request from '@/config/axios'
 
-/** AI 知识库文档分页 Request VO */
+/** AI 知识库文档的分页 Request VO */
 export interface AiKnowledgeDocumentPageReqVO extends PageParam {
   knowledgeId: number // 知识库编号
   name?: string // 文档名称
-  processStatus?: number // 处理状态：0 待处理；1 解析中；2 处理中；3 处理完成；4 处理失败
+  processStatus?: number // 处理状态，参见 AiKnowledgeProcessStatusEnum 枚举
 }
 
 /** AI 知识库文档 Response VO */
@@ -13,7 +13,7 @@ export interface AiKnowledgeDocumentRespVO {
   knowledgeId: number // 知识库编号
   name: string // 文档名称
   url?: string // 文件地址
-  source?: number // 来源：10 上传；20 远程链接
+  source?: number // 导入方式，参见 AiKnowledgeDocumentSourceEnum 枚举
   fileType?: string // 文件类型
   fileSize?: number // 文件大小，单位字节
   pageCount?: number // 页数
@@ -22,7 +22,7 @@ export interface AiKnowledgeDocumentRespVO {
   contentLength?: number // 字符数
   tokens?: number // token 数
   contentHash?: string // 解析文本的 SHA-256
-  chunkStrategy?: number // 分段方式：1 AUTO；2 DELIMITER；3 REGEX；4 SMART
+  chunkStrategy?: number // 分段方式，参见 AiKnowledgeChunkStrategyEnum 枚举
   chunkMaxTokens?: number // 分段最大 token 数
   chunkOverlapTokens?: number // 分段重叠 token 数
   delimiter?: string // 分隔符
@@ -31,7 +31,7 @@ export interface AiKnowledgeDocumentRespVO {
   chunkCount?: number // 分段数
   imageCount?: number // 图片数
   retrievalCount?: number // 召回次数
-  processStatus: number // 处理状态：0 待处理；1 解析中；2 处理中；3 处理完成；4 处理失败
+  processStatus: number // 处理状态，参见 AiKnowledgeProcessStatusEnum 枚举
   processDuration?: number // 处理耗时，单位毫秒
   processErrorMessage?: string // 失败原因
   createTime: Date // 创建时间
@@ -41,7 +41,7 @@ export interface AiKnowledgeDocumentRespVO {
 /** AI 知识库文档处理进度 Response VO */
 export interface AiKnowledgeDocumentProcessRespVO {
   id: number // 文档编号
-  processStatus: number // 处理状态
+  processStatus: number // 处理状态，参见 AiKnowledgeProcessStatusEnum 枚举
   processErrorMessage?: string // 处理失败消息
   processDuration?: number // 最近一次处理耗时，单位毫秒
   chunkCount?: number // 分段数
@@ -50,7 +50,7 @@ export interface AiKnowledgeDocumentProcessRespVO {
 
 /** AI 知识库文档分段规则 Request VO */
 export interface AiKnowledgeChunkRuleReqVO {
-  chunkStrategy?: number // 分段方式：1 自动；2 按分隔符；3 正则；4 智能
+  chunkStrategy?: number // 分段方式，参见 AiKnowledgeChunkStrategyEnum 枚举
   chunkMaxTokens?: number // 分段的最大 Token 数
   chunkOverlapTokens?: number // 分段重叠 Token 数，空值按切分器默认
   delimiter?: string // 分隔符，按分隔符时必填
@@ -108,27 +108,27 @@ export interface AiKnowledgeDocumentImportPreviewReqVO {
   }[] // 文档列表
 }
 
-/** AI 知识库文档导入预览 Response VO：result 0 导入；1 拒绝（整批不能提交）；2 跳过；3 覆盖旧文档；4 不导入 */
+/** AI 知识库文档导入预览 Response VO */
 export interface AiKnowledgeDocumentImportPreviewRespVO {
   name?: string // 文档名称
   url?: string // 文档 URL
-  result: number // 处理结果
+  result: number // 处理结果，参见 AiKnowledgeDocumentImportResultEnum 枚举
   duplicated: boolean // 是否重复
-  duplicateType?: number // 1 按文件名重复；2 按内容重复；3 文件名和内容均重复；4 与本批其他文件重复
+  duplicateType?: number // 重复类型，参见 AiKnowledgeDocumentDuplicateTypeEnum 枚举
   matchedDocumentId?: number // 命中的已有文档编号
   matchedDocumentName?: string // 命中的已有文档名称
   contentHash?: string // 解析文本的 SHA-256
   parseError?: string // 预解析失败的原因
-  dedupStrategy?: number // 本次预览实际使用的去重策略，提交时作为 expectedDedupStrategy 带回
-  dedupAction?: number // 本次预览实际使用的冲突动作，提交时作为 expectedDedupAction 带回
+  dedupStrategy?: number // 本次预览实际使用的去重策略，参见 AiKnowledgeDedupStrategyEnum 枚举；提交时作为 expectedDedupStrategy 带回
+  dedupAction?: number // 本次预览实际使用的冲突动作，参见 AiKnowledgeDedupActionEnum 枚举；提交时作为 expectedDedupAction 带回
   message: string // 面向用户的提示
 }
 
 /** AI 知识库文档批量创建 Request VO */
 export interface AiKnowledgeDocumentCreateListReqVO extends AiKnowledgeChunkRuleReqVO {
   knowledgeId: number // 知识库编号
-  expectedDedupStrategy?: number // 导入预览时的去重策略
-  expectedDedupAction?: number // 导入预览时的冲突动作
+  expectedDedupStrategy?: number // 导入预览时的去重策略，参见 AiKnowledgeDedupStrategyEnum 枚举
+  expectedDedupAction?: number // 导入预览时的冲突动作，参见 AiKnowledgeDedupActionEnum 枚举
   list: {
     name: string // 文档名称
     url: string // 文档 URL
@@ -158,7 +158,7 @@ export interface AiKnowledgeDocumentUpdateReqVO extends AiKnowledgeChunkRuleReqV
   name?: string // 名称
 }
 
-/** 获得知识库文档分页 */
+/** 查询文档分页 */
 export const getKnowledgeDocumentPage = async (params: AiKnowledgeDocumentPageReqVO) => {
   return await request.get<PageResult<AiKnowledgeDocumentRespVO[]>>({
     url: '/ai1/knowledge/document/page',
@@ -166,14 +166,14 @@ export const getKnowledgeDocumentPage = async (params: AiKnowledgeDocumentPageRe
   })
 }
 
-/** 获得知识库文档 */
+/** 查询文档 */
 export const getKnowledgeDocument = async (id: number) => {
   return await request.get<AiKnowledgeDocumentRespVO>({
     url: '/ai1/knowledge/document/get?id=' + id
   })
 }
 
-/** 获得文档处理进度列表，用于轮询 */
+/** 查询文档处理进度列表：用于轮询 */
 export const getKnowledgeDocumentProcessList = async (ids: number[]) => {
   return await request.get<AiKnowledgeDocumentProcessRespVO[]>({
     url: '/ai1/knowledge/document/get-process-list',
@@ -199,7 +199,7 @@ export const previewKnowledgeDocumentImport = async (
   })
 }
 
-/** 创建知识库文档（多个，本地文件或远程链接）；带上导入预览的预期（expectedXxx）时，提交会核对 */
+/** 新增文档（多个）：本地文件或远程链接；带上导入预览的预期（expectedXxx）时，提交会核对 */
 export const createKnowledgeDocumentList = async (data: AiKnowledgeDocumentCreateListReqVO) => {
   return await request.post<AiKnowledgeDocumentCreateListRespVO>({
     url: '/ai1/knowledge/document/create-list',
@@ -207,17 +207,17 @@ export const createKnowledgeDocumentList = async (data: AiKnowledgeDocumentCreat
   })
 }
 
-/** 更新文档名称与分段规则（不会自动重切） */
+/** 更新文档：名称与分段规则，不会自动重切 */
 export const updateKnowledgeDocument = async (data: AiKnowledgeDocumentUpdateReqVO) => {
   return await request.put<boolean>({ url: '/ai1/knowledge/document/update', data })
 }
 
-/** 重新分段：沿用已解析正文，按当前分段规则重切；智能分段会重新调用模型 */
+/** 仅重切：沿用已解析正文，按当前分段规则重切；智能分段会重新调用模型 */
 export const rechunkKnowledgeDocument = async (id: number) => {
   return await request.post<boolean>({ url: '/ai1/knowledge/document/rechunk?id=' + id })
 }
 
-/** 重新处理（重新解析 + 重切），支持批量 */
+/** 重新处理：重新解析并重切，支持批量 */
 export const reprocessKnowledgeDocumentList = async (ids: number[]) => {
   return await request.post<boolean>({
     url: '/ai1/knowledge/document/reprocess',
@@ -225,12 +225,12 @@ export const reprocessKnowledgeDocumentList = async (ids: number[]) => {
   })
 }
 
-/** 删除知识库文档 */
+/** 删除文档 */
 export const deleteKnowledgeDocument = async (id: number) => {
   return await request.delete<boolean>({ url: '/ai1/knowledge/document/delete?id=' + id })
 }
 
-/** 批量删除知识库文档 */
+/** 批量删除文档 */
 export const deleteKnowledgeDocumentList = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: '/ai1/knowledge/document/delete-list',
@@ -238,7 +238,7 @@ export const deleteKnowledgeDocumentList = async (ids: number[]) => {
   })
 }
 
-/** 获得文档的图片列表 */
+/** 查询指定文档的图片列表 */
 export const getKnowledgeDocumentImageList = async (documentId: number) => {
   return await request.get<AiKnowledgeDocumentImageRespVO[]>({
     url: '/ai1/knowledge/document-image/list',

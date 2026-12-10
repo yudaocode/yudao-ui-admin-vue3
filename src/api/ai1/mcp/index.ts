@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** AI MCP 分页 Request VO */
 export interface AiMcpPageReqVO extends PageParam {
   name?: string // 名称，模糊匹配
-  status?: number // 状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   publicStatus?: boolean // 是否公开
   userId?: number // 所有者编号；【我的】接口由后端填充，不传
 }
@@ -19,11 +19,11 @@ export interface AiMcpTool {
 export interface AiMcpSaveReqVO {
   id?: number // 编号
   name?: string // 名称
-  transport?: string // 传输方式，参见 AiMcpTransportEnum
+  transport?: string // 传输方式，参见 AiMcpTransportEnum 枚举
   url?: string // 服务地址
   headers?: Record<string, string> // 请求头
   config?: string // MCP 配置
-  status?: number // 状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   description?: string // 描述
   requestTimeoutMs?: number // 请求超时时间，单位：毫秒
   allowedTools?: string[] // 允许使用的工具；null 表示不修改，[] 表示清空
@@ -33,11 +33,11 @@ export interface AiMcpSaveReqVO {
 export interface AiMcpRespVO {
   id: number // 编号
   name: string // 名称
-  transport: string // 传输方式，参见 AiMcpTransportEnum
+  transport: string // 传输方式，参见 AiMcpTransportEnum 枚举
   url?: string // 服务地址
   headers?: Record<string, string> // 请求头
   config?: string // MCP 配置
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   description?: string // 描述
   requestTimeoutMs?: number // 请求超时时间，单位：毫秒
   allowedTools?: string[] // 允许使用的工具，为空表示没有勾选任何工具
@@ -51,7 +51,7 @@ export interface AiMcpRespVO {
 
 /** AI MCP 测试连接 Request VO：只含连接字段 */
 export interface AiMcpTestReqVO {
-  transport: string // 传输方式，参见 AiMcpTransportEnum
+  transport: string // 传输方式，参见 AiMcpTransportEnum 枚举
   url?: string // 服务地址
   headers?: Record<string, string> // 请求头
   config?: string // MCP 配置
@@ -70,37 +70,37 @@ export interface AiMcpConnectRespVO {
   tools?: AiMcpTool[] // 可用工具明细
 }
 
-/** 获得 MCP 分页（控制台）：不含请求头、环境变量 */
+/** 查询 MCP 分页：不含请求头、环境变量 */
 export const getMcpPage = async (params: AiMcpPageReqVO) => {
   return await request.get<PageResult<AiMcpRespVO[]>>({ url: '/ai1/mcp/page', params })
 }
 
-/** 获得【我的】MCP 分页 */
+/** 查询【我的】MCP 分页 */
 export const getMcpMyPage = async (params: AiMcpPageReqVO) => {
   return await request.get<PageResult<AiMcpRespVO[]>>({ url: '/ai1/mcp/my-page', params })
 }
 
-/** 获得 MCP 市场分页：不含连接配置 */
+/** 查询 MCP 市场分页：不含连接配置 */
 export const getMcpMarketPage = async (params: AiMcpPageReqVO) => {
   return await request.get<PageResult<AiMcpRespVO[]>>({ url: '/ai1/mcp/market-page', params })
 }
 
-/** 获得 MCP（控制台）：不含请求头、环境变量 */
+/** 查询 MCP：不含请求头、环境变量 */
 export const getMcp = async (id: number) => {
   return await request.get<AiMcpRespVO>({ url: '/ai1/mcp/get?id=' + id })
 }
 
-/** 获得【我的】MCP */
+/** 查询【我的】MCP */
 export const getMcpMy = async (id: number) => {
   return await request.get<AiMcpRespVO>({ url: '/ai1/mcp/get-my?id=' + id })
 }
 
-/** 获得当前用户可用的 MCP 精简列表 */
+/** 查询可用 MCP 精简列表 */
 export const getSimpleMcpList = async () => {
   return await request.get<AiMcpRespVO[]>({ url: '/ai1/mcp/simple-list' })
 }
 
-/** 创建【我的】MCP */
+/** 新增【我的】MCP */
 export const createMcpMy = async (data: AiMcpSaveReqVO) => {
   return await request.post<number>({ url: '/ai1/mcp/create-my', data })
 }
@@ -110,7 +110,7 @@ export const updateMcpMy = async (data: AiMcpSaveReqVO) => {
   return await request.put<boolean>({ url: '/ai1/mcp/update-my', data })
 }
 
-/** 更新 MCP 公开状态（控制台）：上架、下架市场 */
+/** 上架、下架 MCP 市场 */
 export const updateMcpPublicStatus = async (id: number, publicStatus: boolean) => {
   return await request.put<boolean>({
     url: '/ai1/mcp/update-public-status',
@@ -123,7 +123,7 @@ export const deleteMcpMy = async (id: number) => {
   return await request.delete<boolean>({ url: '/ai1/mcp/delete-my?id=' + id })
 }
 
-/** 按表单连接配置测试 MCP 连通：不保存配置、不刷新工具快照（新增、编辑弹窗使用） */
+/** 按表单连接配置测试 MCP 连通：不保存配置、不刷新工具快照 */
 export const testMcp = async (data: AiMcpTestReqVO) => {
   return await request.post<AiMcpConnectRespVO>({ url: '/ai1/mcp/test-connect', data })
 }

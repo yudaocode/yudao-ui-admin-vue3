@@ -1,4 +1,69 @@
 <!-- AI 语音识别：识别记录抽屉 -->
+<script setup lang="ts">
+import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
+
+import { deleteAsrMy, getAsrMyPage } from '@/api/ai1/creation/asr'
+import { formatDate } from '@/utils/formatTime'
+import { AiAsrStatusEnum } from '@/views/ai1/utils/constants'
+
+defineOptions({ name: 'AiAsrHistoryDrawer' })
+
+defineProps<{
+  currentId?: number // 工作台当前打开的记录编号
+}>()
+
+const emit = defineEmits<{
+  open: [item: AiAsrRespVO] // 打开记录：恢复到工作台
+  deleted: [id: number] // 删除记录
+}>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const visible = ref(false)
+const loading = ref(false)
+const list = ref<AiAsrRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({ pageNo: 1, pageSize: 10 })
+
+/** 查询识别记录列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getAsrMyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 删除识别记录：音频文件不随记录删除 */
+async function handleDelete(item: AiAsrRespVO) {
+  try {
+    await message.delConfirm('确定删除该识别记录吗？')
+  } catch {
+    return
+  }
+  await deleteAsrMy(item.id)
+  message.success(t('common.delSuccess'))
+  emit('deleted', item.id)
+  await getList()
+}
+
+/** 打开抽屉 */
+function open() {
+  visible.value = true
+}
+
+/** 关闭抽屉 */
+function close() {
+  visible.value = false
+}
+
+defineExpose({ open, close, getList })
+</script>
+
 <template>
   <el-drawer v-model="visible" title="识别记录" size="460px" @open="getList">
     <div class="h-full flex flex-col">
@@ -62,68 +127,3 @@
     </div>
   </el-drawer>
 </template>
-
-<script setup lang="ts">
-import { formatDate } from '@/utils/formatTime'
-import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
-import { deleteAsrMy, getAsrMyPage } from '@/api/ai1/creation/asr'
-import { AiAsrStatusEnum } from '@/views/ai1/utils/constants'
-
-/** AI 语音识别：识别记录抽屉 */
-defineOptions({ name: 'AiAsrHistoryDrawer' })
-
-defineProps<{
-  currentId?: number // 工作台当前打开的记录编号
-}>()
-
-const emit = defineEmits<{
-  (e: 'open', item: AiAsrRespVO): void // 打开记录：恢复到工作台
-  (e: 'deleted', id: number): void // 删除记录
-}>()
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const visible = ref(false) // 是否展示
-const loading = ref(false) // 列表的加载中
-const list = ref<AiAsrRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总数
-const queryParams = reactive({ pageNo: 1, pageSize: 10 })
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getAsrMyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 删除：音频文件不随记录删除 */
-const handleDelete = async (item: AiAsrRespVO) => {
-  try {
-    await message.delConfirm('确定删除该识别记录吗？')
-  } catch {
-    return
-  }
-  await deleteAsrMy(item.id)
-  message.success(t('common.delSuccess'))
-  emit('deleted', item.id)
-  await getList()
-}
-
-/** 打开抽屉 */
-const open = () => {
-  visible.value = true
-}
-
-/** 关闭抽屉 */
-const close = () => {
-  visible.value = false
-}
-
-defineExpose({ open, close, getList })
-</script>

@@ -213,7 +213,7 @@ const isUrlOrReference = (value?: string) =>
   /^https?:\/\//i.test(value?.trim() || '') || (value || '').includes('{{')
 
 /** 生成视频：当前创作类型、生成方式必须提供的输入文件角色 */
-const getRequiredVideoInputRoles = (type: number, mode?: string): string[] => {
+function getRequiredVideoInputRoles(type: number, mode?: string): string[] {
   if (type !== AiVideoTypeEnum.GENERATE) {
     return getVideoInputRoles(type, mode)
   }
@@ -272,7 +272,7 @@ export const WORKFLOW_CODE_DEFAULT =
  * JS 代码节点的输出字段：取代码中最后一个 return { ... } 的第一层字段名，只用于提示可引用变量；
  * 识别不到时为空，仍可手动填写 {{节点编号.字段}}
  */
-export const getWorkflowCodeOutputFields = (code?: string): string[] => {
+export function getWorkflowCodeOutputFields(code?: string): string[] {
   const matches = [...(code || '').matchAll(/return\s*\{([^{}]*)\}/g)]
   const body = matches.length > 0 ? matches[matches.length - 1][1] : ''
   const fields = new Set<string>()
@@ -357,7 +357,7 @@ export const createWorkflowCondition = (): WorkflowCondition => ({
 })
 
 /** 生成分支编号：case_N，N 取当前最大值 + 1 */
-export const nextConditionCaseId = (cases: WorkflowConditionCase[]): string => {
+export function nextConditionCaseId(cases: WorkflowConditionCase[]): string {
   let max = 0
   cases.forEach((item) => {
     const match = /^case_(\d+)$/.exec(item.id)
@@ -369,7 +369,7 @@ export const nextConditionCaseId = (cases: WorkflowConditionCase[]): string => {
 }
 
 /** 新节点的默认配置 */
-export const createWorkflowNodeConfig = (type: string): Record<string, any> => {
+export function createWorkflowNodeConfig(type: string): Record<string, any> {
   if (type === AiWorkflowNodeTypeEnum.LLM) {
     return { modelId: undefined, systemPrompt: '', userPrompt: '' }
   }
@@ -434,7 +434,7 @@ export const createWorkflowNodeConfig = (type: string): Record<string, any> => {
 }
 
 /** 生成节点编号：{type}_N，N 取当前最大值 + 1 */
-export const nextWorkflowNodeId = (type: string, ids: string[]): string => {
+export function nextWorkflowNodeId(type: string, ids: string[]): string {
   const pattern = new RegExp(`^${type}_(\\d+)$`)
   let max = 0
   ids.forEach((id) => {
@@ -447,7 +447,7 @@ export const nextWorkflowNodeId = (type: string, ids: string[]): string => {
 }
 
 /** 条件节点的出边端口：各分支 + 默认 */
-export const getConditionHandles = (config?: Record<string, any>) => {
+export function getConditionHandles(config?: Record<string, any>) {
   const cases: WorkflowConditionCase[] = config?.cases || []
   return [
     ...cases.map((item, index) => ({
@@ -459,7 +459,7 @@ export const getConditionHandles = (config?: Record<string, any>) => {
 }
 
 /** 节点卡片上的配置摘要 */
-export const summarizeWorkflowExtraNode = (
+export function summarizeWorkflowExtraNode(
   type: string,
   config: Record<string, any>,
   names?: {
@@ -467,7 +467,7 @@ export const summarizeWorkflowExtraNode = (
     knowledges?: Map<number, string>
     agents?: Map<number, string>
   }
-): string => {
+): string {
   if (type === AiWorkflowNodeTypeEnum.LLM) {
     if (!config.modelId) {
       return '未选择模型'
@@ -531,10 +531,7 @@ export const summarizeWorkflowExtraNode = (
 }
 
 /** 多媒体节点的配置摘要（不含模型）；不是多媒体节点时为 undefined */
-const summarizeWorkflowMediaNode = (
-  type: string,
-  config: Record<string, any>
-): string | undefined => {
+function summarizeWorkflowMediaNode(type: string, config: Record<string, any>): string | undefined {
   if (type === AiWorkflowNodeTypeEnum.OCR || type === AiWorkflowNodeTypeEnum.ASR) {
     return config.fileUrl || '未填写文件地址'
   }
@@ -566,7 +563,7 @@ export const getWorkflowNodeLabel = (node: { type: string; data?: { name?: strin
   node.data?.name?.trim() || AiWorkflowNodeTypeLabels[node.type] || node.type
 
 /** 全部节点类型的配置摘要，用于运行回放等只读画布 */
-export const summarizeWorkflowNode = (type: string, config: Record<string, any> = {}): string => {
+export function summarizeWorkflowNode(type: string, config: Record<string, any> = {}): string {
   if (type === AiWorkflowNodeTypeEnum.START) {
     const names = (config.parameters || [])
       .map((item: { name?: string }) => item.name?.trim())
@@ -584,11 +581,11 @@ export const summarizeWorkflowNode = (type: string, config: Record<string, any> 
 }
 
 /** 保存前的基础校验；引用、连线等完整校验由后端 validate 负责。通过时返回 undefined */
-export const validateWorkflowExtraNode = (node: {
+export function validateWorkflowExtraNode(node: {
   id: string
   type: string
   data: { config: Record<string, any> }
-}): string | undefined => {
+}): string | undefined {
   const config = node.data.config || {}
   if (node.type === AiWorkflowNodeTypeEnum.LLM) {
     if (!config.modelId) {
@@ -677,11 +674,11 @@ export const validateWorkflowExtraNode = (node: {
 }
 
 /** 多媒体节点的保存前校验：只校验必填，参数取值由后端按创作页的请求、模型校验 */
-const validateWorkflowMediaNode = (
+function validateWorkflowMediaNode(
   id: string,
   type: string,
   config: Record<string, any>
-): string | undefined => {
+): string | undefined {
   const label = `${AiWorkflowNodeTypeLabels[type]}节点(${id})`
   if (!config.modelId) {
     return `${label}未选择模型`

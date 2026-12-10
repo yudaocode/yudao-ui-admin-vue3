@@ -1,5 +1,69 @@
+<script setup lang="ts">
+import { generateSkillDraft, optimizeSkillDraft } from '@/api/ai1/skill'
+
+/** AI 技能 SKILL.md 草稿表单：生成，或优化 / 改写当前内容；确认后回填编辑器，失败时保留需求与已有草稿 */
+defineOptions({ name: 'AiSkillDraftForm' })
+
+const props = defineProps<{
+  skillId: number // 技能编号
+}>()
+const emit = defineEmits<{
+  apply: [content: string] // 确认回填
+}>()
+
+/** 方式：generate - 生成；optimize - 优化 / 改写当前内容 */
+type DraftMode = 'generate' | 'optimize'
+
+const dialogVisible = ref(false)
+const mode = ref<DraftMode>('generate')
+const requirements = reactive<Record<DraftMode, string>>({ generate: '', optimize: '' }) // 各方式的需求说明或优化方向
+const drafts = reactive<Record<DraftMode, string>>({ generate: '', optimize: '' }) // 各方式的草稿
+const generating = ref(false)
+const currentContent = ref('') // 编辑器中的当前内容（含未保存的修改）
+const title = computed(() =>
+  mode.value === 'optimize' ? 'AI 优化 / 改写 SKILL.md' : 'AI 生成 SKILL.md'
+)
+
+/**
+ * 打开弹窗：按入口预选方式；当前内容为空时只能生成
+ *
+ * 需求与草稿按方式分别保留，再次打开时恢复
+ */
+function open(content: string, openMode: DraftMode) {
+  currentContent.value = content
+  mode.value = content.trim() ? openMode : 'generate'
+  dialogVisible.value = true
+}
+defineExpose({ open })
+
+/** 生成草稿：生成不传当前内容，优化 / 改写传当前内容；失败时不清空需求与已有草稿 */
+async function handleGenerate() {
+  const targetMode = mode.value
+  const requirement = requirements[targetMode].trim() || undefined
+  generating.value = true
+  try {
+    drafts[targetMode] =
+      targetMode === 'optimize'
+        ? await optimizeSkillDraft({
+            skillId: props.skillId,
+            requirement,
+            content: currentContent.value
+          })
+        : await generateSkillDraft({ skillId: props.skillId, requirement })
+  } finally {
+    generating.value = false
+  }
+}
+
+/** 确认回填 */
+function handleApply() {
+  emit('apply', drafts[mode.value])
+  dialogVisible.value = false
+}
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="760px">
+  <Dialog :title="title" v-model="dialogVisible" width="760px">
     <el-form label-width="90px">
       <el-form-item label="方式">
         <div>
@@ -59,66 +123,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { generateSkillDraft, optimizeSkillDraft } from '@/api/ai1/skill'
-
-/** AI 技能 SKILL.md 草稿表单：生成，或优化 / 改写当前内容；确认后回填编辑器，失败时保留需求与已有草稿 */
-defineOptions({ name: 'AiSkillDraftForm' })
-
-const props = defineProps<{
-  skillId: number // 技能编号
-}>()
-const emit = defineEmits<{
-  apply: [content: string] // 确认回填
-}>()
-
-/** 方式：generate - 生成；optimize - 优化 / 改写当前内容 */
-type DraftMode = 'generate' | 'optimize'
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const mode = ref<DraftMode>('generate') // 方式
-const requirements = reactive<Record<DraftMode, string>>({ generate: '', optimize: '' }) // 各方式的需求说明或优化方向
-const drafts = reactive<Record<DraftMode, string>>({ generate: '', optimize: '' }) // 各方式的草稿
-const generating = ref(false) // 生成中
-const currentContent = ref('') // 编辑器中的当前内容（含未保存的修改）
-const dialogTitle = computed(() =>
-  mode.value === 'optimize' ? 'AI 优化 / 改写 SKILL.md' : 'AI 生成 SKILL.md'
-)
-
-/**
- * 打开弹窗：按入口预选方式；当前内容为空时只能生成
- *
- * 需求与草稿按方式分别保留，再次打开时恢复
- */
-const open = (content: string, openMode: DraftMode) => {
-  currentContent.value = content
-  mode.value = content.trim() ? openMode : 'generate'
-  dialogVisible.value = true
-}
-defineExpose({ open })
-
-/** 生成草稿：生成不传当前内容，优化 / 改写传当前内容；失败时不清空需求与已有草稿 */
-const handleGenerate = async () => {
-  const targetMode = mode.value
-  const requirement = requirements[targetMode].trim() || undefined
-  generating.value = true
-  try {
-    drafts[targetMode] =
-      targetMode === 'optimize'
-        ? await optimizeSkillDraft({
-            skillId: props.skillId,
-            requirement,
-            content: currentContent.value
-          })
-        : await generateSkillDraft({ skillId: props.skillId, requirement })
-  } finally {
-    generating.value = false
-  }
-}
-
-/** 确认回填 */
-const handleApply = () => {
-  emit('apply', drafts[mode.value])
-  dialogVisible.value = false
-}
-</script>

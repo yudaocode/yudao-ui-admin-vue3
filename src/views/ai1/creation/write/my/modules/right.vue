@@ -1,3 +1,65 @@
+<script setup lang="ts">
+import type { AiWriteGenerateRespVO } from '@/api/ai1/creation/write'
+
+import { useClipboard } from '@vueuse/core'
+
+import { TokenUsage } from '@/views/ai1/components'
+
+const message = useMessage()
+const { copied, copy } = useClipboard({ legacy: true })
+
+const props = defineProps({
+  content: {
+    // 生成的结果
+    type: String,
+    default: ''
+  },
+  isWriting: {
+    // 是否正在生成文章
+    type: Boolean,
+    default: false
+  },
+  usage: {
+    // 最近一帧的生成结果，用于展示 Token 用量；为空时（示例、重置）不展示
+    type: Object as PropType<AiWriteGenerateRespVO>,
+    default: undefined
+  }
+})
+
+const emits = defineEmits(['update:content', 'stopStream'])
+
+/** 通过计算属性，双向绑定，更改生成的内容，考虑到用户想要更改生成文章的情况 */
+const compContent = computed({
+  get() {
+    return props.content
+  },
+  set(val) {
+    emits('update:content', val)
+  }
+})
+
+const inputRef = ref() // 滚动：编辑框内部滚动，生成过程中滚到底部
+defineExpose({
+  scrollToBottom() {
+    const textarea: HTMLTextAreaElement | undefined = inputRef.value?.textarea
+    textarea?.scrollTo(0, textarea.scrollHeight)
+  }
+})
+
+const showCopy = computed(() => props.content && !props.isWriting) // 是否展示复制按钮，在生成内容完成的时候展示
+/** 点击复制的时候复制内容 */
+function copyContent() {
+  copy(props.content)
+}
+
+/** 复制成功的时候 copied.value 为 true */
+watch(copied, (val) => {
+  if (val) {
+    message.success('复制成功')
+  }
+})
+</script>
+
 <template>
   <el-card class="my-card h-full">
     <template #header>
@@ -51,67 +113,6 @@
     </div>
   </el-card>
 </template>
-
-<script setup lang="ts">
-import { useClipboard } from '@vueuse/core'
-import type { AiWriteGenerateRespVO } from '@/api/ai1/creation/write'
-import { TokenUsage } from '@/views/ai1/components'
-
-const message = useMessage() // 消息弹窗
-const { copied, copy } = useClipboard({ legacy: true }) // 粘贴板
-
-const props = defineProps({
-  content: {
-    // 生成的结果
-    type: String,
-    default: ''
-  },
-  isWriting: {
-    // 是否正在生成文章
-    type: Boolean,
-    default: false
-  },
-  usage: {
-    // 最近一帧的生成结果，用于展示 Token 用量；为空时（示例、重置）不展示
-    type: Object as PropType<AiWriteGenerateRespVO>,
-    default: undefined
-  }
-})
-
-const emits = defineEmits(['update:content', 'stopStream'])
-
-/** 通过计算属性，双向绑定，更改生成的内容，考虑到用户想要更改生成文章的情况 */
-const compContent = computed({
-  get() {
-    return props.content
-  },
-  set(val) {
-    emits('update:content', val)
-  }
-})
-
-/** 滚动：编辑框内部滚动，生成过程中滚到底部 */
-const inputRef = ref()
-defineExpose({
-  scrollToBottom() {
-    const textarea: HTMLTextAreaElement | undefined = inputRef.value?.textarea
-    textarea?.scrollTo(0, textarea.scrollHeight)
-  }
-})
-
-/** 点击复制的时候复制内容 */
-const showCopy = computed(() => props.content && !props.isWriting) // 是否展示复制按钮，在生成内容完成的时候展示
-const copyContent = () => {
-  copy(props.content)
-}
-
-/** 复制成功的时候 copied.value 为 true */
-watch(copied, (val) => {
-  if (val) {
-    message.success('复制成功')
-  }
-})
-</script>
 
 <style lang="scss" scoped>
 .hide-scroll-bar {

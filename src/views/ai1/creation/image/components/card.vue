@@ -1,4 +1,123 @@
 <!-- AI 绘图：作品卡片（我的作品可操作；公开画廊只读） -->
+<script setup lang="ts">
+import type { AiImageMidjourneyButton, AiImageRespVO } from '@/api/ai1/creation/image'
+
+import { midjourneyAction } from '@/api/ai1/creation/image'
+import { DICT_TYPE } from '@/utils/dict'
+import download from '@/utils/download'
+import { formatDate } from '@/utils/formatTime'
+import { AiImageStatusEnum } from '@/views/ai1/utils/constants'
+
+import {
+  AiImageModeEnum,
+  AiImagePlatformEnum,
+  isMjGridButton,
+  isMjHiddenButton,
+  isMjInpaintButton
+} from '../constants'
+
+defineOptions({ name: 'AiImageCard' })
+
+const props = withDefaults(
+  defineProps<{
+    image: AiImageRespVO // 作品
+    scope?: 'mine' | 'public' // 场景：我的作品可操作，公开画廊只读
+  }>(),
+  {
+    scope: 'mine'
+  }
+)
+const emit = defineEmits<{
+  detail: [image: AiImageRespVO]
+  regenerate: [image: AiImageRespVO]
+  delete: [image: AiImageRespVO]
+  inpaint: [image: AiImageRespVO]
+  acted: []
+}>()
+
+const message = useMessage()
+
+const imageKey = ref(0) // 图片加载失败时，变更 key 重新加载
+const actingId = ref<string>() // 正在执行的 Midjourney 按钮
+
+/** Midjourney 按钮：只在成功后展示；换脸结果没有 U / V；CustomZoom 本期隐藏 */
+const buttons = computed<AiImageMidjourneyButton[]>(() => {
+  if (props.image.status !== AiImageStatusEnum.SUCCESS) {
+    return []
+  }
+  return (props.image.midjourneyOptions?.buttons || []).filter(
+    (button) => !isMjHiddenButton(button.customId)
+  )
+})
+const gridButtons = computed(() =>
+  props.image.mode === AiImageModeEnum.MIDJOURNEY_SWAP_FACE
+    ? []
+    : buttons.value.filter((button) => isMjGridButton(button.customId))
+)
+const gridButtonGroups = computed(() =>
+  [
+    {
+      label: '放大',
+      buttons: gridButtons.value.filter((b) => b.customId.includes('::upsample::'))
+    },
+    {
+      label: '变化',
+      buttons: gridButtons.value.filter((b) => b.customId.includes('::variation::'))
+    }
+  ].filter((group) => group.buttons.length > 0)
+)
+const otherButtons = computed(() =>
+  buttons.value.filter((button) => !isMjGridButton(button.customId))
+)
+
+const canRegenerate = computed(
+  () =>
+    props.image.mode !== AiImageModeEnum.MIDJOURNEY_ACTION &&
+    props.image.mode !== AiImageModeEnum.MIDJOURNEY_MODAL &&
+    props.image.status !== AiImageStatusEnum.IN_PROGRESS
+) // 重新生成：按钮动作、局部重绘是派生任务，不回填
+
+/** 按钮文案：表情加名称，都没有时取 customId 的动作段 */
+function getButtonText(button: AiImageMidjourneyButton) {
+  return [button.emoji, button.label].filter(Boolean).join(' ') || button.customId.split('::')[2]
+}
+
+/** 下载图片 */
+function handleDownload() {
+  download.image({ url: props.image.picUrl! })
+}
+
+/** 「更多」下拉：删除，或 Midjourney 按钮 */
+function handleCommand(command: 'delete' | AiImageMidjourneyButton) {
+  if (command === 'delete') {
+    emit('delete', props.image)
+    return
+  }
+  handleAction(command)
+}
+
+/** 执行 Midjourney 按钮：局部重绘打开蒙版弹窗，其它直接提交 */
+async function handleAction(button: AiImageMidjourneyButton) {
+  if (isMjInpaintButton(button.customId)) {
+    emit('inpaint', props.image)
+    return
+  }
+  try {
+    await message.confirm(`确认执行「${getButtonText(button)}」？将生成一条新的作品`)
+  } catch {
+    return
+  }
+  actingId.value = button.customId
+  try {
+    await midjourneyAction({ id: props.image.id, customId: button.customId })
+    message.success('已提交')
+    emit('acted')
+  } finally {
+    actingId.value = undefined
+  }
+}
+</script>
+
 <template>
   <div
     class="flex flex-col overflow-hidden border border-[var(--el-border-color-lighter)] rounded-8px border-solid hover:shadow-[var(--el-box-shadow-light)]"
@@ -48,7 +167,7 @@
         <el-tag v-if="image.platform === AiImagePlatformEnum.BYTEDANCE" size="small"
           >Seedream</el-tag
         >
-        <dict-tag v-else :type="DICT_TYPE.AI_IMAGE_MODE" :value="image.mode" />
+        <DictTag v-else :type="DICT_TYPE.AI_IMAGE_MODE" :value="image.mode" />
       </div>
     </div>
 
@@ -143,115 +262,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { PropType } from 'vue'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import download from '@/utils/download'
-import type { AiImageMidjourneyButton, AiImageRespVO } from '@/api/ai1/creation/image'
-import { midjourneyAction } from '@/api/ai1/creation/image'
-import { AiImageStatusEnum } from '@/views/ai1/utils/constants'
-import {
-  AiImageModeEnum,
-  AiImagePlatformEnum,
-  isMjGridButton,
-  isMjHiddenButton,
-  isMjInpaintButton
-} from '../constants'
-
-defineOptions({ name: 'AiImageCard' })
-
-const props = defineProps({
-  image: {
-    type: Object as PropType<AiImageRespVO>,
-    required: true
-  },
-  scope: {
-    type: String as PropType<'mine' | 'public'>,
-    default: 'mine'
-  }
-})
-const emit = defineEmits(['detail', 'regenerate', 'delete', 'inpaint', 'acted'])
-
-const message = useMessage() // 消息弹窗
-
-const imageKey = ref(0) // 图片加载失败时，变更 key 重新加载
-
-/** Midjourney 按钮：只在成功后展示；换脸结果没有 U / V；CustomZoom 本期隐藏 */
-const buttons = computed<AiImageMidjourneyButton[]>(() => {
-  if (props.image.status !== AiImageStatusEnum.SUCCESS) {
-    return []
-  }
-  return (props.image.midjourneyOptions?.buttons || []).filter(
-    (button) => !isMjHiddenButton(button.customId)
-  )
-})
-const gridButtons = computed(() =>
-  props.image.mode === AiImageModeEnum.MIDJOURNEY_SWAP_FACE
-    ? []
-    : buttons.value.filter((button) => isMjGridButton(button.customId))
-)
-const gridButtonGroups = computed(() =>
-  [
-    {
-      label: '放大',
-      buttons: gridButtons.value.filter((b) => b.customId.includes('::upsample::'))
-    },
-    {
-      label: '变化',
-      buttons: gridButtons.value.filter((b) => b.customId.includes('::variation::'))
-    }
-  ].filter((group) => group.buttons.length > 0)
-)
-const otherButtons = computed(() =>
-  buttons.value.filter((button) => !isMjGridButton(button.customId))
-)
-
-/** 重新生成：按钮动作、局部重绘是派生任务，不回填 */
-const canRegenerate = computed(
-  () =>
-    props.image.mode !== AiImageModeEnum.MIDJOURNEY_ACTION &&
-    props.image.mode !== AiImageModeEnum.MIDJOURNEY_MODAL &&
-    props.image.status !== AiImageStatusEnum.IN_PROGRESS
-)
-
-const getButtonText = (button: AiImageMidjourneyButton) =>
-  [button.emoji, button.label].filter(Boolean).join(' ') || button.customId.split('::')[2]
-
-/** 下载 */
-const handleDownload = () => {
-  download.image({ url: props.image.picUrl! })
-}
-
-/** 「更多」下拉：删除，或 Midjourney 按钮 */
-const handleCommand = (command: 'delete' | AiImageMidjourneyButton) => {
-  if (command === 'delete') {
-    emit('delete', props.image)
-    return
-  }
-  handleAction(command)
-}
-
-/** 执行 Midjourney 按钮：局部重绘打开蒙版弹窗，其它直接提交 */
-const actingId = ref<string>()
-const handleAction = async (button: AiImageMidjourneyButton) => {
-  if (isMjInpaintButton(button.customId)) {
-    emit('inpaint', props.image)
-    return
-  }
-  try {
-    await message.confirm(`确认执行「${getButtonText(button)}」？将生成一条新的作品`)
-  } catch {
-    return
-  }
-  actingId.value = button.customId
-  try {
-    await midjourneyAction({ id: props.image.id, customId: button.customId })
-    message.success('已提交')
-    emit('acted')
-  } finally {
-    actingId.value = undefined
-  }
-}
-</script>

@@ -1,3 +1,61 @@
+<!-- Agent 市场页 -->
+<script setup lang="ts">
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+
+import { getAgentMarketPage } from '@/api/ai1/agent'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { MarketCard } from '@/views/ai1/components'
+
+defineOptions({ name: 'AiAgentMarket' })
+
+const router = useRouter()
+
+const loading = ref(true)
+const list = ref<AiAgentRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 12,
+  name: undefined,
+  category: undefined
+})
+const queryFormRef = ref()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getAgentMarketPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 开始对话 */
+function startChat(row: AiAgentRespVO) {
+  router.push({ name: 'AiSession', query: { agentId: String(row.id) } })
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -34,7 +92,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -59,7 +117,7 @@
             icon="ep:cpu"
           >
             <template #meta>
-              <dict-tag :type="DICT_TYPE.AI_AGENT_CATEGORY" :value="item.category ?? 0" />
+              <DictTag :type="DICT_TYPE.AI_AGENT_CATEGORY" :value="item.category ?? 0" />
             </template>
             <template #actions>
               <el-button type="primary" link @click="startChat(item)">
@@ -76,64 +134,7 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :page-sizes="[12, 24, 48]"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import type { AiAgentRespVO } from '@/api/ai1/agent'
-import { getAgentMarketPage } from '@/api/ai1/agent'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MarketCard } from '@/views/ai1/components'
-
-/** Agent 市场 */
-defineOptions({ name: 'AiAgentMarket' })
-
-const router = useRouter() // 路由
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiAgentRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 12,
-  name: undefined,
-  category: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getAgentMarketPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 开始对话 */
-const startChat = (row: AiAgentRespVO) => {
-  router.push({ name: 'AiSession', query: { agentId: String(row.id) } })
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

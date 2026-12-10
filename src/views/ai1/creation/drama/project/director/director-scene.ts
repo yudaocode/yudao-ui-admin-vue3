@@ -1,12 +1,9 @@
 // AI 短剧 3D 导演：three.js 场景，按帧摆放白模、道具和摄影机
+import type { DirectorDocument, DirectorJoint } from './director'
+
 import * as T from 'three'
-import {
-  actorMotion,
-  cameraAt,
-  objectAt,
-  type DirectorDocument,
-  type DirectorJoint
-} from './director'
+
+import { actorMotion, cameraAt, objectAt } from './director'
 import { createDirectorProp, updateDirectorProp } from './director-props'
 
 interface Puppet {

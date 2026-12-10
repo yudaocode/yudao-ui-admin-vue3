@@ -1,3 +1,71 @@
+<script setup lang="ts">
+import type { AiKnowledgeDocumentPreviewRespVO } from '@/api/ai1/knowledge/document'
+
+import { DICT_TYPE } from '@/utils/dict'
+import { previewKnowledgeDocument } from '@/api/ai1/knowledge/document'
+import { AiKnowledgeDocumentPreviewTypeEnum } from '@/views/ai1/utils/constants'
+import { downloadByUrl } from '@/utils/filt'
+
+import { KnowledgeParseEngineEnum } from '../../../constants'
+
+/** AI 知识库文档预览：原文、Markdown 和解析摘要 */
+defineOptions({ name: 'KnowledgeDocumentPreview' })
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const activeTab = ref<string>(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL)
+const docId = ref<number>()
+const doc = ref<AiKnowledgeDocumentPreviewRespVO>()
+const original = ref<AiKnowledgeDocumentPreviewRespVO>()
+const markdown = ref<AiKnowledgeDocumentPreviewRespVO>()
+const summaryResp = ref<AiKnowledgeDocumentPreviewRespVO>()
+const summary = computed(() => summaryResp.value?.summary)
+
+const originType = computed(() => {
+  const ext = (doc.value?.fileType || doc.value?.name?.split('.').pop() || '').toLowerCase()
+  if (ext === 'pdf') return 'pdf'
+  if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return 'image'
+  return 'text'
+})
+
+/** 按页签加载对应内容 */
+async function loadTab(type: any) {
+  if (!docId.value) return
+  const cache = {
+    [AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL]: original,
+    [AiKnowledgeDocumentPreviewTypeEnum.MARKDOWN]: markdown,
+    [AiKnowledgeDocumentPreviewTypeEnum.SUMMARY]: summaryResp
+  }[type as string]
+  if (!cache || cache.value) return
+  loading.value = true
+  try {
+    cache.value = await previewKnowledgeDocument(docId.value, type)
+    doc.value = doc.value || cache.value
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  docId.value = id
+  activeTab.value = AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL
+  doc.value = undefined
+  original.value = undefined
+  markdown.value = undefined
+  summaryResp.value = undefined
+  await loadTab(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL)
+}
+defineExpose({ open })
+
+/** 下载原文 */
+function download() {
+  if (!doc.value?.url) return
+  downloadByUrl({ url: doc.value.url, fileName: doc.value.name })
+}
+</script>
+
 <template>
   <Dialog :title="`文档预览 · ${doc?.name || ''}`" v-model="dialogVisible" width="900px">
     <el-tabs v-model="activeTab" v-loading="loading" @tab-change="loadTab">
@@ -69,7 +137,7 @@
             <el-tag v-if="summary.parseSnapshot?.engine === KnowledgeParseEngineEnum.BUILTIN">
               Tika
             </el-tag>
-            <dict-tag
+            <DictTag
               v-else
               :type="DICT_TYPE.AI_KNOWLEDGE_PARSE_ENGINE"
               :value="summary.parseSnapshot?.engine"
@@ -94,69 +162,3 @@
     </el-tabs>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import type { AiKnowledgeDocumentPreviewRespVO } from '@/api/ai1/knowledge/document'
-import { previewKnowledgeDocument } from '@/api/ai1/knowledge/document'
-import { AiKnowledgeDocumentPreviewTypeEnum } from '@/views/ai1/utils/constants'
-import { downloadByUrl } from '@/utils/filt'
-import { KnowledgeParseEngineEnum } from '../../../constants'
-
-/** AI 知识库文档预览：原文、Markdown 和解析摘要 */
-defineOptions({ name: 'KnowledgeDocumentPreview' })
-
-const dialogVisible = ref(false)
-const loading = ref(false)
-const activeTab = ref<string>(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL)
-const docId = ref<number>()
-const doc = ref<AiKnowledgeDocumentPreviewRespVO>()
-const original = ref<AiKnowledgeDocumentPreviewRespVO>()
-const markdown = ref<AiKnowledgeDocumentPreviewRespVO>()
-const summaryResp = ref<AiKnowledgeDocumentPreviewRespVO>()
-const summary = computed(() => summaryResp.value?.summary)
-
-const originType = computed(() => {
-  const ext = (doc.value?.fileType || doc.value?.name?.split('.').pop() || '').toLowerCase()
-  if (ext === 'pdf') return 'pdf'
-  if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return 'image'
-  return 'text'
-})
-
-/** 按页签加载对应内容 */
-const loadTab = async (type: any) => {
-  if (!docId.value) return
-  const cache = {
-    [AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL]: original,
-    [AiKnowledgeDocumentPreviewTypeEnum.MARKDOWN]: markdown,
-    [AiKnowledgeDocumentPreviewTypeEnum.SUMMARY]: summaryResp
-  }[type as string]
-  if (!cache || cache.value) return
-  loading.value = true
-  try {
-    cache.value = await previewKnowledgeDocument(docId.value, type)
-    doc.value = doc.value || cache.value
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  dialogVisible.value = true
-  docId.value = id
-  activeTab.value = AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL
-  doc.value = undefined
-  original.value = undefined
-  markdown.value = undefined
-  summaryResp.value = undefined
-  await loadTab(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL)
-}
-defineExpose({ open })
-
-/** 下载原文 */
-const download = () => {
-  if (!doc.value?.url) return
-  downloadByUrl({ url: doc.value.url, fileName: doc.value.name })
-}
-</script>

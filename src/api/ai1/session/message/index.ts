@@ -117,7 +117,7 @@ export interface AiSessionMessageRespVO {
   sessionId: number // 会话编号
   role: (typeof AiSessionMessageRoleEnum)[keyof typeof AiSessionMessageRoleEnum] // 角色 TODO @AI：使用 string；这里不要改噢；
   parts: SessionMessagePart[] // 消息片段
-  status: number // 状态：0 生成中；1 完成；2 失败；3 已停止
+  status: number // 状态，参见 AiSessionMessageStatusEnum 枚举
   modelId?: number // 实际使用的模型编号
   model?: string // 实际使用的模型标识
   requestId?: string // 请求编号，对应请求日志
@@ -239,21 +239,21 @@ const openSessionStream = (
   })
 }
 
-/** 获得【我的】会话消息列表 */
+/** 查询【我的】会话消息列表 */
 export const getSessionMessageMyList = async (sessionId: number) => {
   return await request.get<AiSessionMessageRespVO[]>({
     url: '/ai1/session/message/my-list?sessionId=' + sessionId
   })
 }
 
-/** 获得会话消息列表（管理端） */
+/** 查询会话消息列表 */
 export const getSessionMessageList = async (sessionId: number) => {
   return await request.get<AiSessionMessageRespVO[]>({
     url: '/ai1/session/message/list?sessionId=' + sessionId
   })
 }
 
-/** 获得会话消息分页（管理端） */
+/** 查询会话消息分页 */
 export const getSessionMessagePage = async (params: AiSessionMessagePageReqVO) => {
   return await request.get<PageResult<AiSessionMessageRespVO[]>>({
     url: '/ai1/session/message/page',
@@ -261,7 +261,7 @@ export const getSessionMessagePage = async (params: AiSessionMessagePageReqVO) =
   })
 }
 
-/** 停止【我的】会话中正在生成的消息：指定助手消息，只停止这一条，迟到的请求不会停掉之后的新一轮 */
+/** 停止【我的】会话生成：指定助手消息，只停止这一条，迟到的请求不会停掉之后的新一轮 */
 export const stopSessionMessageMy = async (messageId: number) => {
   // silent：失败原因交给调用方提示一次，例如“正在整理上下文，暂时不能停止”，避免拦截器与调用方各提示一条
   return await request.post<boolean>({
@@ -270,7 +270,7 @@ export const stopSessionMessageMy = async (messageId: number) => {
   })
 }
 
-/** 发送消息（流式）；为什么不用 axios 呢？因为它不支持 SSE 调用 */
+/** 发送消息（流式） */
 export const sendSessionMessageStream = async (
   data: AiSessionMessageSendReqVO,
   controller: AbortController,
@@ -283,7 +283,7 @@ export const sendSessionMessageStream = async (
 }
 
 /**
- * 回答提问（可逐题跳过）：登记回答并投递续接任务，返回续接的助手消息编号；流式结果走续传接口。
+ * 回答提问：可逐题跳过；登记回答并投递续接任务，返回续接的助手消息编号，流式结果走续传接口；
  * 重复提交时返回原来的续接消息，并在其还没开始执行时重新投递
  */
 export const answerSessionMessage = async (data: AiSessionMessageAnswerReqVO, silent = false) => {

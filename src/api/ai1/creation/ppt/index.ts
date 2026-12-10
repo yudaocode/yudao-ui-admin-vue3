@@ -20,7 +20,7 @@ export interface AiPptGenerateReqVO {
   imageModelId: number // 绘图模型编号
 }
 
-/** AI PPT 单页重绘 Request VO：用修改后的完整提示词重新出图 */
+/** AI PPT 单页重绘 Request VO：文生图重绘，用修改后的完整提示词重新出图，不参考当前图 */
 export interface AiPptRedrawReqVO {
   id: number // PPT 编号
   slideIndex: number // 页码，从 1 开始
@@ -95,12 +95,12 @@ export const updateSlideImageMy = async (data: AiPptSlideImageReqVO) => {
   return await request.put<boolean>({ url: '/ai1/ppt/update-slide-image-my', data })
 }
 
-/** 获得【我的】PPT 分页 */
+/** 查询【我的】PPT 分页 */
 export const getPptMyPage = async (params: PageParam) => {
   return await request.get<PageResult<AiPptRespVO[]>>({ url: '/ai1/ppt/my-page', params })
 }
 
-/** 获得【我的】PPT */
+/** 查询【我的】PPT */
 export const getPptMy = async (id: number) => {
   return await request.get<AiPptRespVO>({ url: '/ai1/ppt/get-my?id=' + id })
 }
@@ -119,12 +119,12 @@ export const deletePptMy = async (id: number) => {
   return await request.delete<boolean>({ url: '/ai1/ppt/delete-my?id=' + id })
 }
 
-/** 获得 PPT 分页 */
+/** 查询 PPT 分页 */
 export const getPptPage = async (params: AiPptPageReqVO) => {
   return await request.get<PageResult<AiPptRespVO[]>>({ url: '/ai1/ppt/page', params })
 }
 
-/** 获得 PPT */
+/** 查询 PPT */
 export const getPpt = async (id: number) => {
   return await request.get<AiPptRespVO>({ url: '/ai1/ppt/get?id=' + id })
 }

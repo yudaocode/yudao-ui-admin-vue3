@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface AiWorkflowPageReqVO extends PageParam {
   name?: string // 名称
   code?: string // 标识
-  status?: number // 状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -15,7 +15,7 @@ export interface AiWorkflowSaveReqVO {
   name: string // 工作流名称
   remark?: string // 备注
   graph: string // 工作流模型
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** AI 工作流 Response VO */
@@ -24,7 +24,7 @@ export interface AiWorkflowRespVO {
   code: string // 工作流标识
   name: string // 工作流名称
   remark: string // 备注
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   graph: string // 工作流模型 JSON
   createTime: Date // 创建时间
 }
@@ -45,17 +45,17 @@ export interface AiWorkflowValidateRespVO {
   }[] // 错误列表，通过时为空数组
 }
 
-/** 获得 AI 工作流分页 */
+/** 查询 AI 工作流分页 */
 export const getWorkflowPage = async (params: AiWorkflowPageReqVO) => {
   return await request.get<PageResult<AiWorkflowRespVO[]>>({ url: '/ai1/workflow/page', params })
 }
 
-/** 获得 AI 工作流 */
+/** 查询 AI 工作流 */
 export const getWorkflow = async (id: number) => {
   return await request.get<AiWorkflowRespVO>({ url: '/ai1/workflow/get?id=' + id })
 }
 
-/** 创建 AI 工作流 */
+/** 新增 AI 工作流 */
 export const createWorkflow = async (data: AiWorkflowSaveReqVO) => {
   return await request.post<number>({ url: '/ai1/workflow/create', data })
 }
@@ -70,7 +70,7 @@ export const deleteWorkflow = async (id: number) => {
   return await request.delete<boolean>({ url: '/ai1/workflow/delete?id=' + id })
 }
 
-/** 校验 AI 工作流图（可未保存） */
+/** 校验 AI 工作流图：可未保存 */
 export const validateWorkflow = async (data: AiWorkflowValidateReqVO) => {
   return await request.post<AiWorkflowValidateRespVO>({ url: '/ai1/workflow/validate', data })
 }

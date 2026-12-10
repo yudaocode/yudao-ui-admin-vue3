@@ -1,3 +1,33 @@
+<script setup lang="ts">
+import type { AiModelProviderConnectRespVO } from '@/api/ai1/model/provider'
+
+import { testModelProvider } from '@/api/ai1/model/provider'
+import { DICT_TYPE } from '@/utils/dict'
+
+/** AI 模型供应商连通测试结果弹窗 */
+defineOptions({ name: 'AiModelProviderTestForm' })
+
+const dialogVisible = ref(false)
+const loading = ref(false) // 测试的加载中
+const providerName = ref('')
+const result = ref<AiModelProviderConnectRespVO>()
+
+/** 打开弹窗并测试连通性 */
+async function open(id: number, name: string) {
+  dialogVisible.value = true
+  providerName.value = name
+  result.value = undefined
+  loading.value = true
+  try {
+    result.value = await testModelProvider(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="连通测试结果" v-model="dialogVisible" width="560px">
     <div v-loading="loading" class="min-h-120px">
@@ -17,7 +47,7 @@
             {{ result.httpCode === 0 ? '0（网络异常，未收到响应）' : result.httpCode }}
           </el-descriptions-item>
           <el-descriptions-item label="是否连通">
-            <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="result.connectable" />
+            <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="result.connectable" />
           </el-descriptions-item>
           <el-descriptions-item label="测试过程" :span="2">
             <span class="whitespace-pre-wrap break-all">{{ result.message || '-' }}</span>
@@ -30,30 +60,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import type { AiModelProviderConnectRespVO } from '@/api/ai1/model/provider'
-import { testModelProvider } from '@/api/ai1/model/provider'
-
-/** AI 模型供应商连通测试结果弹窗 */
-defineOptions({ name: 'AiModelProviderTestForm' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const loading = ref(false) // 测试的加载中
-const providerName = ref('') // 模型供应商名称
-const result = ref<AiModelProviderConnectRespVO>() // 测试结果
-
-/** 打开弹窗 */
-const open = async (id: number, name: string) => {
-  dialogVisible.value = true
-  providerName.value = name
-  result.value = undefined
-  loading.value = true
-  try {
-    result.value = await testModelProvider(id)
-  } finally {
-    loading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-</script>

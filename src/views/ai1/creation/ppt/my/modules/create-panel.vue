@@ -1,4 +1,159 @@
 <!-- AI PPT：左侧创建表单 -->
+<script setup lang="ts">
+import type { FormRules, UploadFile } from 'element-plus'
+
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import { generatePpt } from '@/api/ai1/creation/ppt'
+import { getSimpleModelList } from '@/api/ai1/model'
+import { useUpload } from '@/components/UploadFile/src/useUpload'
+import { formatFileSize, getFileIcon } from '@/utils/file'
+import {
+  AiModelTypeEnum,
+  AiPptFileTypes,
+  AiPptImagePlatforms,
+  AiPptLanguageEnum,
+  AiPptModeEnum,
+  AiPptSourceEnum
+} from '@/views/ai1/utils/constants'
+
+defineOptions({ name: 'AiPptCreatePanel' })
+
+const emit = defineEmits<{
+  submitted: [] // 提交成功，用于刷新列表
+}>()
+
+const message = useMessage()
+
+const MODE_OPTIONS = [
+  {
+    label: '详细演示文稿',
+    value: AiPptModeEnum.DETAILED,
+    description: '一整套包含全文和详情的演示文稿，适合邮件发送或单独阅读。'
+  },
+  {
+    label: '演示用幻灯片',
+    value: AiPptModeEnum.SLIDES,
+    description: '简洁直观的幻灯片，附带要点，为演讲提供支持。'
+  }
+] // 格式选项
+const DURATION_PAGE_COUNTS = { short: 6, default: 10 } // 时长对应的页数
+const CONTENT_MAX_LENGTH = 25000 // 大纲最大长度，与后端一致
+const FILE_ACCEPT = AiPptFileTypes.map((type) => `.${type}`).join(',') // 上传可选的文件类型
+const FILE_MAX_SIZE_MB = 10 // 材料最大大小
+
+const formRef = ref()
+const formData = reactive({
+  mode: AiPptModeEnum.DETAILED,
+  language: AiPptLanguageEnum.ZH_CN,
+  pageCount: DURATION_PAGE_COUNTS.default,
+  imageModelId: undefined as number | undefined,
+  source: AiPptSourceEnum.PASTE,
+  content: '',
+  fileUrl: '',
+  prompt: ''
+})
+const duration = ref<'short' | 'default' | undefined>('default') // 时长；页数不是 6 / 10 时为空
+const formRules = reactive<FormRules>({
+  imageModelId: [{ required: true, message: '请选择绘图模型', trigger: 'change' }],
+  content: [{ required: true, whitespace: true, message: '请输入大纲内容', trigger: 'blur' }],
+  fileUrl: [{ required: true, message: '请上传材料文件', trigger: 'change' }]
+})
+
+/** 时长：只是把页数设为 6 / 10，不提交后端 */
+function handleDurationChange(value: 'short' | 'default') {
+  formData.pageCount = DURATION_PAGE_COUNTS[value]
+}
+
+/** 页数变化：与时长对应时，同步选中时长 */
+function handlePageCountChange(value?: number) {
+  duration.value = (Object.keys(DURATION_PAGE_COUNTS) as Array<'short' | 'default'>).find(
+    (key) => DURATION_PAGE_COUNTS[key] === value
+  )
+}
+
+/** 绘图模型：默认选中第一个 */
+const imageModels = ref<AiModelRespVO[]>([]) // 可用的绘图模型
+const imageModelsLoaded = ref(false) // 是否已加载：加载完仍为空时提示去配置
+async function getImageModels() {
+  const list: AiModelRespVO[] = await getSimpleModelList(AiModelTypeEnum.IMAGE)
+  imageModels.value = list.filter((item) => AiPptImagePlatforms.includes(item.platform!))
+  imageModelsLoaded.value = true
+  if (!formData.imageModelId && imageModels.value.length > 0) {
+    formData.imageModelId = imageModels.value[0].id
+  }
+}
+
+const { httpRequest } = useUpload()
+const uploadFile = ref<{ raw: File; uploading: boolean }>() // 已选的材料
+/** 选择材料：校验后立即上传到文件服务，成功后记录 fileUrl */
+async function handleFileChange(file: UploadFile) {
+  const raw = file.raw
+  if (!raw) {
+    return
+  }
+  const extension = raw.name.split('.').pop()?.toLowerCase() || ''
+  if (!AiPptFileTypes.includes(extension)) {
+    message.error(`仅支持 ${AiPptFileTypes.join(' / ')} 格式的文件`)
+    return
+  }
+  if (raw.size > FILE_MAX_SIZE_MB * 1024 * 1024) {
+    message.error(`材料文件不能超过 ${FILE_MAX_SIZE_MB} MB`)
+    return
+  }
+  uploadFile.value = { raw, uploading: true }
+  formData.fileUrl = ''
+  try {
+    const res: any = await httpRequest({ file: raw, filename: raw.name } as any)
+    if (uploadFile.value?.raw !== raw) {
+      return // 上传期间已移除
+    }
+    uploadFile.value.uploading = false
+    formData.fileUrl = res.data
+    formRef.value?.clearValidate('fileUrl')
+  } catch {
+    if (uploadFile.value?.raw === raw) {
+      uploadFile.value = undefined
+      message.error('材料上传失败，请重新上传')
+    }
+  }
+}
+
+/** 移除材料 */
+function handleFileRemove() {
+  uploadFile.value = undefined
+  formData.fileUrl = ''
+}
+
+const submitting = ref(false)
+/** 提交生成：上传材料时，文件已先上传到文件服务，只提交地址 */
+async function handleSubmit() {
+  if (formData.source === AiPptSourceEnum.UPLOAD && uploadFile.value?.uploading) {
+    message.warning('材料上传中，请稍候')
+    return
+  }
+  try {
+    await formRef.value.validate()
+  } catch {
+    return
+  }
+  submitting.value = true
+  try {
+    // 绘图模型为必填项，已通过表单校验
+    await generatePpt({ ...formData, imageModelId: formData.imageModelId! })
+    message.success('任务已提交，正在生成分镜')
+    emit('submitted')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getImageModels()
+})
+</script>
+
 <template>
   <ContentWrap class="h-full w-full" :body-style="{ height: '100%', overflowY: 'auto' }">
     <div class="mb-16px">
@@ -164,158 +319,3 @@
     </div>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import type { FormRules, UploadFile } from 'element-plus'
-import { generatePpt } from '@/api/ai1/creation/ppt'
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { getSimpleModelList } from '@/api/ai1/model'
-import { useUpload } from '@/components/UploadFile/src/useUpload'
-import { formatFileSize, getFileIcon } from '@/utils/file'
-import {
-  AiModelTypeEnum,
-  AiPptFileTypes,
-  AiPptImagePlatforms,
-  AiPptLanguageEnum,
-  AiPptModeEnum,
-  AiPptSourceEnum
-} from '@/views/ai1/utils/constants'
-
-/** AI PPT：创建表单 */
-defineOptions({ name: 'AiPptCreatePanel' })
-
-const emit = defineEmits<{
-  submitted: [] // 提交成功，用于刷新列表
-}>()
-
-const message = useMessage() // 消息弹窗
-
-/** 格式选项 */
-const MODE_OPTIONS = [
-  {
-    label: '详细演示文稿',
-    value: AiPptModeEnum.DETAILED,
-    description: '一整套包含全文和详情的演示文稿，适合邮件发送或单独阅读。'
-  },
-  {
-    label: '演示用幻灯片',
-    value: AiPptModeEnum.SLIDES,
-    description: '简洁直观的幻灯片，附带要点，为演讲提供支持。'
-  }
-]
-const DURATION_PAGE_COUNTS = { short: 6, default: 10 } // 时长对应的页数
-const CONTENT_MAX_LENGTH = 25000 // 大纲最大长度，与后端一致
-const FILE_ACCEPT = AiPptFileTypes.map((type) => `.${type}`).join(',') // 上传可选的文件类型
-const FILE_MAX_SIZE_MB = 10 // 材料最大大小
-
-const formRef = ref() // 表单 Ref
-const formData = reactive({
-  mode: AiPptModeEnum.DETAILED,
-  language: AiPptLanguageEnum.ZH_CN,
-  pageCount: DURATION_PAGE_COUNTS.default,
-  imageModelId: undefined as number | undefined,
-  source: AiPptSourceEnum.PASTE,
-  content: '',
-  fileUrl: '',
-  prompt: ''
-})
-const duration = ref<'short' | 'default' | undefined>('default') // 时长；页数不是 6 / 10 时为空
-const formRules = reactive<FormRules>({
-  imageModelId: [{ required: true, message: '请选择绘图模型', trigger: 'change' }],
-  content: [{ required: true, whitespace: true, message: '请输入大纲内容', trigger: 'blur' }],
-  fileUrl: [{ required: true, message: '请上传材料文件', trigger: 'change' }]
-})
-
-/** 时长：只是把页数设为 6 / 10，不提交后端 */
-const handleDurationChange = (value: 'short' | 'default') => {
-  formData.pageCount = DURATION_PAGE_COUNTS[value]
-}
-
-/** 页数变化：与时长对应时，同步选中时长 */
-const handlePageCountChange = (value?: number) => {
-  duration.value = (Object.keys(DURATION_PAGE_COUNTS) as Array<'short' | 'default'>).find(
-    (key) => DURATION_PAGE_COUNTS[key] === value
-  )
-}
-
-/** 绘图模型：默认选中第一个 */
-const imageModels = ref<AiModelRespVO[]>([]) // 可用的绘图模型
-const imageModelsLoaded = ref(false) // 是否已加载：加载完仍为空时提示去配置
-const getImageModels = async () => {
-  const list: AiModelRespVO[] = await getSimpleModelList(AiModelTypeEnum.IMAGE)
-  imageModels.value = list.filter((item) => AiPptImagePlatforms.includes(item.platform!))
-  imageModelsLoaded.value = true
-  if (!formData.imageModelId && imageModels.value.length > 0) {
-    formData.imageModelId = imageModels.value[0].id
-  }
-}
-
-/** 选择材料：校验后立即上传到文件服务，成功后记录 fileUrl */
-const { httpRequest } = useUpload()
-const uploadFile = ref<{ raw: File; uploading: boolean }>() // 已选的材料
-const handleFileChange = async (file: UploadFile) => {
-  const raw = file.raw
-  if (!raw) {
-    return
-  }
-  const extension = raw.name.split('.').pop()?.toLowerCase() || ''
-  if (!AiPptFileTypes.includes(extension)) {
-    message.error(`仅支持 ${AiPptFileTypes.join(' / ')} 格式的文件`)
-    return
-  }
-  if (raw.size > FILE_MAX_SIZE_MB * 1024 * 1024) {
-    message.error(`材料文件不能超过 ${FILE_MAX_SIZE_MB} MB`)
-    return
-  }
-  uploadFile.value = { raw, uploading: true }
-  formData.fileUrl = ''
-  try {
-    const res: any = await httpRequest({ file: raw, filename: raw.name } as any)
-    if (uploadFile.value?.raw !== raw) {
-      return // 上传期间已移除
-    }
-    uploadFile.value.uploading = false
-    formData.fileUrl = res.data
-    formRef.value?.clearValidate('fileUrl')
-  } catch {
-    if (uploadFile.value?.raw === raw) {
-      uploadFile.value = undefined
-      message.error('材料上传失败，请重新上传')
-    }
-  }
-}
-
-/** 移除材料 */
-const handleFileRemove = () => {
-  uploadFile.value = undefined
-  formData.fileUrl = ''
-}
-
-/** 提交生成：上传材料时，文件已先上传到文件服务，只提交地址 */
-const submitting = ref(false) // 提交中
-const handleSubmit = async () => {
-  if (formData.source === AiPptSourceEnum.UPLOAD && uploadFile.value?.uploading) {
-    message.warning('材料上传中，请稍候')
-    return
-  }
-  try {
-    await formRef.value.validate()
-  } catch {
-    return
-  }
-  submitting.value = true
-  try {
-    // 绘图模型为必填项，已通过表单校验
-    await generatePpt({ ...formData, imageModelId: formData.imageModelId! })
-    message.success('任务已提交，正在生成分镜')
-    emit('submitted')
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getImageModels()
-})
-</script>

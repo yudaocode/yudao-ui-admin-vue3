@@ -1,3 +1,25 @@
+<script setup lang="ts">
+import type { AiSessionRespVO } from '@/api/ai1/session'
+
+import { formatAgentAvatarText, formatHomeRecentTime } from '@/views/ai1/utils/format'
+
+import { getAvatarStyle } from '../utils'
+
+/** AI 首页：继续会话 */
+defineOptions({ name: 'AiHomeRecentList' })
+
+defineProps<{
+  sessions: AiSessionRespVO[] // 最近会话
+  total: number // 我的会话总数
+  loading: boolean // 会话的加载中
+}>()
+const emit = defineEmits<{
+  new: [] // 新建会话
+  more: [] // 全部会话
+  'open-session': [session: AiSessionRespVO] // 继续会话
+}>()
+</script>
+
 <template>
   <!-- 继续会话：最近会话，最新一条高亮 -->
   <div class="ai-home-card ai-home-panel">
@@ -78,26 +100,6 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import type { AiSessionRespVO } from '@/api/ai1/session'
-import { formatAgentAvatarText, formatHomeRecentTime } from '@/views/ai1/utils/format'
-import { getAvatarStyle } from '../utils'
-
-/** AI 首页：继续会话 */
-defineOptions({ name: 'AiHomeRecentList' })
-
-defineProps<{
-  sessions: AiSessionRespVO[] // 最近会话
-  total: number // 我的会话总数
-  loading: boolean // 会话的加载中
-}>()
-const emit = defineEmits<{
-  new: [] // 新建会话
-  more: [] // 全部会话
-  'open-session': [session: AiSessionRespVO] // 继续会话
-}>()
-</script>
 
 <style lang="scss" scoped>
 .ai-home-session {

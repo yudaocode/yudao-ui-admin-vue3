@@ -1,2 +1,2 @@
-export { default as MarketCard } from './MarketCard.vue'
-export { default as TokenUsage } from './TokenUsage.vue'
+export { default as MarketCard } from './market-card.vue'
+export { default as TokenUsage } from './token-usage.vue'

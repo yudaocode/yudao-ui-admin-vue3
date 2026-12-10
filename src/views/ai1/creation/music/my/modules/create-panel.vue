@@ -1,5 +1,263 @@
 <!-- AI 音乐：左侧创作面板（灵感、自定义、续写、上传） -->
 <!-- DONE @AI：需要有个 Music 前缀噢？（CreatePanel.vue 改名为 MusicCreatePanel.vue） -->
+<script setup lang="ts">
+import type { FormRules, UploadRequestOptions } from 'element-plus'
+
+import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import { extendMusic, generateLyric, generateMusic, uploadMusic } from '@/api/ai1/creation/music'
+import { useUpload } from '@/components/UploadFile/src/useUpload'
+import { ModelSelect } from '@/views/ai1/model/components'
+import {
+  AiModelTypeEnum,
+  AiMusicGenerateModeEnum,
+  AiPlatformEnum
+} from '@/views/ai1/utils/constants'
+import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
+
+defineOptions({ name: 'AiMusicCreatePanel' })
+
+const emit = defineEmits<{
+  submitted: [] // 提交成功，用于刷新作品列表
+}>()
+
+const message = useMessage()
+
+const MUSIC_PRESET_TAGS = [
+  { label: '女声', value: 'female vocals' },
+  { label: '男声', value: 'male vocals' },
+  { label: '流行', value: 'pop' },
+  { label: '摇滚', value: 'rock' },
+  { label: '硬摇滚', value: 'hard rock' },
+  { label: '电音', value: 'electronic' },
+  { label: '金属', value: 'metal' },
+  { label: '重金属', value: 'heavy metal' },
+  { label: '节拍', value: 'beat' },
+  { label: '弱拍', value: 'upbeat' },
+  { label: '合成器', value: 'synth' },
+  { label: '吉他', value: 'guitar' },
+  { label: '钢琴', value: 'piano' },
+  { label: '小提琴', value: 'violin' },
+  { label: '贝斯', value: 'bass' },
+  { label: '嘻哈', value: 'hip hop' }
+] // 预置音乐风格：中文显示，英文写入（与 GeekAI 一致）
+
+const formRef = ref()
+const formData = reactive({
+  generateMode: AiMusicGenerateModeEnum.INSPIRATION,
+  modelId: undefined as number | undefined,
+  makeInstrumental: false,
+  prompt: '',
+  lyric: '',
+  tags: '',
+  title: '',
+  extendSeconds: undefined as number | undefined
+})
+const extendSource = ref<AiMusicRespVO>() // 续写来源；为空表示普通创作
+const isInspiration = computed(
+  () => !extendSource.value && formData.generateMode === AiMusicGenerateModeEnum.INSPIRATION
+)
+
+/** 续写起点：不能超过原曲时长。只在字段下提示，不弹全局消息 */
+function validateExtendSeconds(_rule: any, value: number | undefined, callback: any) {
+  if (value === undefined || value === null) {
+    callback(new Error('请输入续写起点'))
+    return
+  }
+  const duration = extendSource.value?.duration
+  if (duration !== undefined && duration !== null && value > duration) {
+    callback(new Error('续写起点不能超过原曲时长'))
+    return
+  }
+  callback()
+}
+const formRules = computed<FormRules>(() => {
+  if (extendSource.value) {
+    return {
+      extendSeconds: [{ validator: validateExtendSeconds, trigger: ['blur', 'change'] }],
+      title: [{ required: true, message: '请输入歌曲名称', trigger: 'blur' }]
+    }
+  }
+  if (isInspiration.value) {
+    return {
+      modelId: [{ required: true, message: '请选择模型', trigger: 'change' }],
+      prompt: [{ required: true, message: '请输入歌曲描述', trigger: 'blur' }]
+    }
+  }
+  return {
+    modelId: [{ required: true, message: '请选择模型', trigger: 'change' }],
+    lyric: formData.makeInstrumental
+      ? []
+      : [{ required: true, message: '请输入歌词', trigger: 'blur' }],
+    title: [{ required: true, message: '请输入歌曲名称', trigger: 'blur' }]
+  }
+})
+
+/** 模型加载完成：默认选中第一个 */
+function handleModelLoaded(list: AiModelRespVO[]) {
+  if (!formData.modelId && list.length > 0) {
+    formData.modelId = list[0].id
+  }
+}
+
+/** 音乐风格：点选预置标签追加或移除 */
+const splitTags = () =>
+  formData.tags
+    .split(/[,，]/)
+    .map((tag) => tag.trim())
+    .filter((tag) => tag)
+const hasTag = (value: string) => splitTags().includes(value)
+function handleTagClick(value: string) {
+  const tags = splitTags()
+  const index = tags.indexOf(value)
+  if (index >= 0) {
+    tags.splice(index, 1)
+  } else {
+    tags.push(value)
+  }
+  const joined = tags.join(', ')
+  if (joined.length > 120) {
+    message.warning('音乐风格不能超过 120 个字符')
+    return
+  }
+  formData.tags = joined
+}
+
+const lyricLoading = ref(false)
+/** AI 生成歌词：歌词框内容作为主题，返回的第一行作为名称 */
+async function handleGenerateLyric() {
+  const prompt = formData.lyric.trim()
+  if (!prompt) {
+    message.warning('请先在歌词框输入歌词主题')
+    return
+  }
+  lyricLoading.value = true
+  try {
+    const data = await generateLyric(prompt)
+    formData.lyric = (data.lyric || '').slice(0, 1024)
+    if (data.title) {
+      formData.title = data.title.slice(0, 100)
+    }
+    message.success('歌词生成成功')
+  } finally {
+    lyricLoading.value = false
+  }
+}
+
+const submitting = ref(false)
+/** 提交创作或续写 */
+async function handleSubmit() {
+  try {
+    await formRef.value.validate()
+  } catch (fields: any) {
+    // 普通创作补一条全局提示；续写只在字段下提示
+    if (!extendSource.value) {
+      const first = Object.values(fields || {})[0] as any[] | undefined
+      if (first?.[0]?.message) {
+        message.error(first[0].message)
+      }
+    }
+    return
+  }
+  submitting.value = true
+  try {
+    if (extendSource.value) {
+      await extendMusic({
+        id: extendSource.value.id,
+        extendSeconds: formData.extendSeconds!,
+        lyric: formData.lyric || undefined,
+        tags: formData.tags || undefined,
+        title: formData.title
+      })
+      message.success('续写任务已提交')
+      cancelExtend()
+    } else if (isInspiration.value) {
+      await generateMusic({
+        generateMode: AiMusicGenerateModeEnum.INSPIRATION,
+        modelId: formData.modelId!,
+        prompt: formData.prompt,
+        makeInstrumental: formData.makeInstrumental
+      })
+      message.success('创作任务已提交')
+    } else {
+      await generateMusic({
+        generateMode: AiMusicGenerateModeEnum.CUSTOM,
+        modelId: formData.modelId!,
+        lyric: formData.makeInstrumental ? undefined : formData.lyric,
+        tags: formData.tags || undefined,
+        title: formData.title,
+        makeInstrumental: formData.makeInstrumental
+      })
+      message.success('创作任务已提交')
+    }
+    emit('submitted')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 设置续写来源：起点默认原曲时长，名称、风格沿用原曲 */
+function setExtendSource(music: AiMusicRespVO) {
+  extendSource.value = music
+  formData.extendSeconds =
+    music.duration !== undefined && music.duration !== null ? Math.floor(music.duration) : 0
+  formData.lyric = ''
+  formData.tags = music.tags ? music.tags.slice(0, 120) : ''
+  formData.title = getMusicTitle(music.title).slice(0, 100)
+  nextTick(() => formRef.value?.clearValidate())
+}
+
+/** 取消续写，回到普通创作 */
+function cancelExtend() {
+  extendSource.value = undefined
+  formData.extendSeconds = undefined
+  nextTick(() => formRef.value?.clearValidate())
+}
+
+defineExpose({ setExtendSource })
+
+/** 上传音频：先上传到文件服务，再提交上传任务 */
+const { httpRequest: uploadFile } = useUpload()
+const uploading = ref(false)
+const MAX_UPLOAD_MB = 50
+function beforeUpload(file: File) {
+  if (!formData.modelId) {
+    message.warning('请先选择模型')
+    return false
+  }
+  const ext = file.name.split('.').pop()?.toLowerCase()
+  if (ext !== 'mp3' && ext !== 'wav') {
+    message.error('只支持 mp3、wav 格式的音频')
+    return false
+  }
+  if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+    message.error(`音频大小不能超过 ${MAX_UPLOAD_MB}MB`)
+    return false
+  }
+  uploading.value = true
+  return true
+}
+async function httpRequest(options: UploadRequestOptions) {
+  const res: any = await uploadFile(options)
+  const name = options.file.name.replace(/\.[^.]+$/, '')
+  return uploadMusic({
+    modelId: formData.modelId!,
+    fileUrl: res.data,
+    title: name ? name.slice(0, 100) : undefined
+  })
+}
+function handleUploadSuccess() {
+  uploading.value = false
+  message.success('歌曲上传成功，正在处理')
+  emit('submitted')
+}
+function handleUploadError() {
+  // 失败原因已由请求拦截器提示
+  uploading.value = false
+}
+</script>
+
 <template>
   <ContentWrap class="h-full w-full" :body-style="{ height: '100%', overflowY: 'auto' }">
     <el-form
@@ -180,261 +438,3 @@
     </el-form>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import type { FormRules, UploadRequestOptions } from 'element-plus'
-import type { AiMusicRespVO } from '@/api/ai1/creation/music'
-import { extendMusic, generateLyric, generateMusic, uploadMusic } from '@/api/ai1/creation/music'
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { ModelSelect } from '@/views/ai1/model/components'
-import { useUpload } from '@/components/UploadFile/src/useUpload'
-import {
-  AiModelTypeEnum,
-  AiMusicGenerateModeEnum,
-  AiPlatformEnum
-} from '@/views/ai1/utils/constants'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
-
-/** AI 音乐：创作面板 */
-defineOptions({ name: 'AiMusicCreatePanel' })
-
-const emit = defineEmits<{
-  submitted: [] // 提交成功，用于刷新作品列表
-}>()
-
-const message = useMessage() // 消息弹窗
-
-/** 预置音乐风格：中文显示，英文写入（与 GeekAI 一致） */
-const MUSIC_PRESET_TAGS = [
-  { label: '女声', value: 'female vocals' },
-  { label: '男声', value: 'male vocals' },
-  { label: '流行', value: 'pop' },
-  { label: '摇滚', value: 'rock' },
-  { label: '硬摇滚', value: 'hard rock' },
-  { label: '电音', value: 'electronic' },
-  { label: '金属', value: 'metal' },
-  { label: '重金属', value: 'heavy metal' },
-  { label: '节拍', value: 'beat' },
-  { label: '弱拍', value: 'upbeat' },
-  { label: '合成器', value: 'synth' },
-  { label: '吉他', value: 'guitar' },
-  { label: '钢琴', value: 'piano' },
-  { label: '小提琴', value: 'violin' },
-  { label: '贝斯', value: 'bass' },
-  { label: '嘻哈', value: 'hip hop' }
-]
-
-const formRef = ref() // 表单 Ref
-const formData = reactive({
-  generateMode: AiMusicGenerateModeEnum.INSPIRATION,
-  modelId: undefined as number | undefined,
-  makeInstrumental: false,
-  prompt: '',
-  lyric: '',
-  tags: '',
-  title: '',
-  extendSeconds: undefined as number | undefined
-})
-const extendSource = ref<AiMusicRespVO>() // 续写来源；为空表示普通创作
-const isInspiration = computed(
-  () => !extendSource.value && formData.generateMode === AiMusicGenerateModeEnum.INSPIRATION
-)
-
-/** 续写起点：不能超过原曲时长。只在字段下提示，不弹全局消息 */
-const validateExtendSeconds = (_rule: any, value: number | undefined, callback: any) => {
-  if (value === undefined || value === null) {
-    callback(new Error('请输入续写起点'))
-    return
-  }
-  const duration = extendSource.value?.duration
-  if (duration !== undefined && duration !== null && value > duration) {
-    callback(new Error('续写起点不能超过原曲时长'))
-    return
-  }
-  callback()
-}
-const formRules = computed<FormRules>(() => {
-  if (extendSource.value) {
-    return {
-      extendSeconds: [{ validator: validateExtendSeconds, trigger: ['blur', 'change'] }],
-      title: [{ required: true, message: '请输入歌曲名称', trigger: 'blur' }]
-    }
-  }
-  if (isInspiration.value) {
-    return {
-      modelId: [{ required: true, message: '请选择模型', trigger: 'change' }],
-      prompt: [{ required: true, message: '请输入歌曲描述', trigger: 'blur' }]
-    }
-  }
-  return {
-    modelId: [{ required: true, message: '请选择模型', trigger: 'change' }],
-    lyric: formData.makeInstrumental
-      ? []
-      : [{ required: true, message: '请输入歌词', trigger: 'blur' }],
-    title: [{ required: true, message: '请输入歌曲名称', trigger: 'blur' }]
-  }
-})
-
-/** 模型加载完成：默认选中第一个 */
-const handleModelLoaded = (list: AiModelRespVO[]) => {
-  if (!formData.modelId && list.length > 0) {
-    formData.modelId = list[0].id
-  }
-}
-
-/** 音乐风格：点选预置标签追加或移除 */
-const splitTags = () =>
-  formData.tags
-    .split(/[,，]/)
-    .map((tag) => tag.trim())
-    .filter((tag) => tag)
-const hasTag = (value: string) => splitTags().includes(value)
-const handleTagClick = (value: string) => {
-  const tags = splitTags()
-  const index = tags.indexOf(value)
-  if (index >= 0) {
-    tags.splice(index, 1)
-  } else {
-    tags.push(value)
-  }
-  const joined = tags.join(', ')
-  if (joined.length > 120) {
-    message.warning('音乐风格不能超过 120 个字符')
-    return
-  }
-  formData.tags = joined
-}
-
-/** AI 生成歌词：歌词框内容作为主题，返回的第一行作为名称 */
-const lyricLoading = ref(false)
-const handleGenerateLyric = async () => {
-  const prompt = formData.lyric.trim()
-  if (!prompt) {
-    message.warning('请先在歌词框输入歌词主题')
-    return
-  }
-  lyricLoading.value = true
-  try {
-    const data = await generateLyric(prompt)
-    formData.lyric = (data.lyric || '').slice(0, 1024)
-    if (data.title) {
-      formData.title = data.title.slice(0, 100)
-    }
-    message.success('歌词生成成功')
-  } finally {
-    lyricLoading.value = false
-  }
-}
-
-/** 提交创作或续写 */
-const submitting = ref(false)
-const handleSubmit = async () => {
-  try {
-    await formRef.value.validate()
-  } catch (fields: any) {
-    // 普通创作补一条全局提示；续写只在字段下提示
-    if (!extendSource.value) {
-      const first = Object.values(fields || {})[0] as any[] | undefined
-      if (first?.[0]?.message) {
-        message.error(first[0].message)
-      }
-    }
-    return
-  }
-  submitting.value = true
-  try {
-    if (extendSource.value) {
-      await extendMusic({
-        id: extendSource.value.id,
-        extendSeconds: formData.extendSeconds!,
-        lyric: formData.lyric || undefined,
-        tags: formData.tags || undefined,
-        title: formData.title
-      })
-      message.success('续写任务已提交')
-      cancelExtend()
-    } else if (isInspiration.value) {
-      await generateMusic({
-        generateMode: AiMusicGenerateModeEnum.INSPIRATION,
-        modelId: formData.modelId!,
-        prompt: formData.prompt,
-        makeInstrumental: formData.makeInstrumental
-      })
-      message.success('创作任务已提交')
-    } else {
-      await generateMusic({
-        generateMode: AiMusicGenerateModeEnum.CUSTOM,
-        modelId: formData.modelId!,
-        lyric: formData.makeInstrumental ? undefined : formData.lyric,
-        tags: formData.tags || undefined,
-        title: formData.title,
-        makeInstrumental: formData.makeInstrumental
-      })
-      message.success('创作任务已提交')
-    }
-    emit('submitted')
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 设置续写来源：起点默认原曲时长，名称、风格沿用原曲 */
-const setExtendSource = (music: AiMusicRespVO) => {
-  extendSource.value = music
-  formData.extendSeconds =
-    music.duration !== undefined && music.duration !== null ? Math.floor(music.duration) : 0
-  formData.lyric = ''
-  formData.tags = music.tags ? music.tags.slice(0, 120) : ''
-  formData.title = getMusicTitle(music.title).slice(0, 100)
-  nextTick(() => formRef.value?.clearValidate())
-}
-
-/** 取消续写，回到普通创作 */
-const cancelExtend = () => {
-  extendSource.value = undefined
-  formData.extendSeconds = undefined
-  nextTick(() => formRef.value?.clearValidate())
-}
-
-defineExpose({ setExtendSource })
-
-/** 上传音频：先上传到文件服务，再提交上传任务 */
-const { httpRequest: uploadFile } = useUpload()
-const uploading = ref(false)
-const MAX_UPLOAD_MB = 50
-const beforeUpload = (file: File) => {
-  if (!formData.modelId) {
-    message.warning('请先选择模型')
-    return false
-  }
-  const ext = file.name.split('.').pop()?.toLowerCase()
-  if (ext !== 'mp3' && ext !== 'wav') {
-    message.error('只支持 mp3、wav 格式的音频')
-    return false
-  }
-  if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
-    message.error(`音频大小不能超过 ${MAX_UPLOAD_MB}MB`)
-    return false
-  }
-  uploading.value = true
-  return true
-}
-const httpRequest = async (options: UploadRequestOptions) => {
-  const res: any = await uploadFile(options)
-  const name = options.file.name.replace(/\.[^.]+$/, '')
-  return uploadMusic({
-    modelId: formData.modelId!,
-    fileUrl: res.data,
-    title: name ? name.slice(0, 100) : undefined
-  })
-}
-const handleUploadSuccess = () => {
-  uploading.value = false
-  message.success('歌曲上传成功，正在处理')
-  emit('submitted')
-}
-const handleUploadError = () => {
-  // 失败原因已由请求拦截器提示
-  uploading.value = false
-}
-</script>

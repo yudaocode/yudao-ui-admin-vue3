@@ -1,4 +1,29 @@
 <!-- AI 工作流：人工确认节点配置。运行到本节点前挂起，在运行详情中填写表单后继续 -->
+<script setup lang="ts">
+import { WORKFLOW_CONFIRM_FIELD_TYPES } from '../../../utils/node'
+import NodeReferenceTags from './node-reference-tags.vue'
+
+defineOptions({ name: 'AiWorkflowConfirmNodeForm' })
+
+defineProps<{
+  references: string[] // 可引用变量
+}>()
+
+const config = defineModel<Record<string, any>>('config', { required: true })
+
+function handleAddField() {
+  if (!Array.isArray(config.value.fields)) {
+    config.value.fields = []
+  }
+  config.value.fields.push({ name: '', label: '', type: 'text', required: false })
+}
+
+/** 点击变量：追加到确认提示 */
+function handleInsert(reference: string) {
+  config.value.message = (config.value.message || '') + reference
+}
+</script>
+
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="确认提示" required>
@@ -75,29 +100,3 @@
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </el-form>
 </template>
-
-<script setup lang="ts">
-import { WORKFLOW_CONFIRM_FIELD_TYPES } from '../../../utils/node'
-import NodeReferenceTags from './node-reference-tags.vue'
-
-/** AI 工作流：人工确认节点配置 */
-defineOptions({ name: 'AiWorkflowConfirmNodeForm' })
-
-defineProps<{
-  references: string[] // 可引用变量
-}>()
-
-const config = defineModel<Record<string, any>>('config', { required: true })
-
-const handleAddField = () => {
-  if (!Array.isArray(config.value.fields)) {
-    config.value.fields = []
-  }
-  config.value.fields.push({ name: '', label: '', type: 'text', required: false })
-}
-
-/** 点击变量：追加到确认提示 */
-const handleInsert = (reference: string) => {
-  config.value.message = (config.value.message || '') + reference
-}
-</script>

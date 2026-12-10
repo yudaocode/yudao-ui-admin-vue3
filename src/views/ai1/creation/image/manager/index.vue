@@ -1,5 +1,79 @@
+<!-- 绘图作品管理列表页 -->
+<script setup lang="ts">
+import type { AiImageRespVO } from '@/api/ai1/creation/image'
+
+import { getImagePage, updateImage } from '@/api/ai1/creation/image'
+import * as UserApi from '@/api/system/user'
+import { getIntDictOptions, DICT_TYPE, getStrDictOptions, getBoolDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { AiImageStatusEnum } from '@/views/ai1/utils/constants'
+
+defineOptions({ name: 'AiImageManager' })
+
+const message = useMessage()
+
+const loading = ref(true)
+const list = ref<AiImageRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined,
+  platform: undefined,
+  mode: undefined,
+  prompt: undefined,
+  status: undefined,
+  publicStatus: undefined,
+  createTime: []
+})
+const queryFormRef = ref()
+const userList = ref<UserApi.UserSimpleRespVO[]>([])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getImagePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 公开 / 不公开 */
+async function handlePublicStatus(row: AiImageRespVO) {
+  const publicStatus = !row.publicStatus
+  try {
+    await message.confirm(`确认要将该图片设为【${publicStatus ? '公开' : '不公开'}】吗？`)
+    await updateImage({ id: row.id, publicStatus })
+    message.success('操作成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(async () => {
+  handleRefresh()
+  // 获得用户列表
+  userList.value = await UserApi.getSimpleUserList()
+})
+</script>
+
 <template>
-  <doc-alert title="AI 图片生成" url="https://doc.iocoder.cn/ai/image/" />
+  <DocAlert title="AI 图片生成" url="https://doc.iocoder.cn/ai/image/" />
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -107,7 +181,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -136,18 +210,18 @@
       </el-table-column>
       <el-table-column label="生成方式" align="center" prop="mode" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_IMAGE_MODE" :value="scope.row.mode" />
+          <DictTag :type="DICT_TYPE.AI_IMAGE_MODE" :value="scope.row.mode" />
         </template>
       </el-table-column>
       <el-table-column label="平台" align="center" prop="platform" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="scope.row.platform" />
+          <DictTag :type="DICT_TYPE.AI_PLATFORM" :value="scope.row.platform" />
         </template>
       </el-table-column>
       <el-table-column label="模型" align="center" prop="model" width="180" />
       <el-table-column label="绘画状态" align="center" prop="status" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_IMAGE_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.AI_IMAGE_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="进度" align="center" prop="progress" width="80">
@@ -195,80 +269,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE, getStrDictOptions, getBoolDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiImageRespVO } from '@/api/ai1/creation/image'
-import { getImagePage, updateImage } from '@/api/ai1/creation/image'
-import * as UserApi from '@/api/system/user'
-import { AiImageStatusEnum } from '@/views/ai1/utils/constants'
-
-/** AI 绘画 列表 */
-defineOptions({ name: 'AiImageManager' })
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiImageRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  userId: undefined,
-  platform: undefined,
-  mode: undefined,
-  prompt: undefined,
-  status: undefined,
-  publicStatus: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getImagePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 公开 / 不公开 */
-const handlePublicStatus = async (row: AiImageRespVO) => {
-  const publicStatus = !row.publicStatus
-  try {
-    await message.confirm(`确认要将该图片设为【${publicStatus ? '公开' : '不公开'}】吗？`)
-    await updateImage({ id: row.id, publicStatus })
-    message.success('操作成功')
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  getList()
-  // 获得用户列表
-  userList.value = await UserApi.getSimpleUserList()
-})
-</script>

@@ -1,4 +1,116 @@
 <!-- AI 短剧 3D 导演：从参考视频提取动作。本地视频或项目已有视频 → 浏览器内 MediaPipe 识别姿态 → 可编辑的白模关键帧；不使用摄像头、麦克风，视频不上传 -->
+<script setup lang="ts">
+import type { UploadFile } from 'element-plus'
+
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+
+import type { DirectorDocument } from '../director'
+
+import { captureVideo } from '../director-capture'
+
+defineOptions({ name: 'AiDramaDirectorCaptureDialog' })
+
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
+const emit = defineEmits<{ import: [document: DirectorDocument] }>()
+const message = useMessage()
+
+const MAX_FILE_SIZE = 200 * 1024 * 1024
+
+const dialogVisible = ref(false)
+const sourceType = ref<'local' | 'project'>('local')
+const source = ref('')
+const fileName = ref('')
+const projectVideoUrl = ref<string>()
+const start = ref(0)
+const end = ref(60)
+const running = ref(false)
+const progress = ref(0)
+const result = ref<Awaited<ReturnType<typeof captureVideo>>>()
+let controller: AbortController | undefined
+let blobUrl = ''
+
+const projectVideos = computed(() => [
+  ...(props.detail.motionReferences || []).map((item) => ({
+    url: item.fileUrl,
+    label: `动作参考 · ${item.name}`
+  })),
+  ...props.detail.storyboards
+    .filter((item) => item.videoUrl)
+    .map((item) => ({ url: item.videoUrl!, label: `镜头 #${item.sceneNo} ${item.title || ''}` }))
+]) // 项目中已有的视频：动作参考、已完成的镜头视频
+
+function release() {
+  if (blobUrl) {
+    URL.revokeObjectURL(blobUrl)
+  }
+  blobUrl = ''
+}
+
+function open() {
+  dialogVisible.value = true
+  result.value = undefined
+  progress.value = 0
+}
+defineExpose({ open })
+
+function handleFileChange(file: UploadFile) {
+  if (!file.raw) {
+    return
+  }
+  if (file.raw.size > MAX_FILE_SIZE) {
+    message.warning('视频不能超过 200MB')
+    return
+  }
+  release()
+  blobUrl = URL.createObjectURL(file.raw)
+  source.value = blobUrl
+  fileName.value = file.name
+  result.value = undefined
+}
+
+function handleProjectVideoChange(url: string) {
+  release()
+  source.value = url
+  result.value = undefined
+}
+
+async function handleCapture() {
+  running.value = true
+  progress.value = 0
+  result.value = undefined
+  controller = new AbortController()
+  try {
+    result.value = await captureVideo(
+      source.value,
+      start.value,
+      end.value,
+      (value) => (progress.value = value),
+      controller.signal
+    )
+  } catch (e) {
+    message.error(e instanceof Error ? e.message : '动作解析失败')
+  } finally {
+    running.value = false
+  }
+}
+
+function handleApply() {
+  emit('import', result.value!.document)
+  dialogVisible.value = false
+}
+
+function handleClose(done?: () => void) {
+  controller?.abort()
+  dialogVisible.value = false
+  done?.()
+}
+
+onBeforeUnmount(() => {
+  controller?.abort()
+  release()
+})
+</script>
+
 <template>
   <Dialog
     v-model="dialogVisible"
@@ -106,114 +218,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { UploadFile } from 'element-plus'
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
-import type { DirectorDocument } from '../director'
-import { captureVideo } from '../director-capture'
-
-/** AI 短剧 3D 导演：提取参考视频的动作 */
-defineOptions({ name: 'AiDramaDirectorCaptureDialog' })
-
-const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
-const emit = defineEmits<{ import: [document: DirectorDocument] }>()
-const message = useMessage() // 消息弹窗
-
-const MAX_FILE_SIZE = 200 * 1024 * 1024
-
-const dialogVisible = ref(false)
-const sourceType = ref<'local' | 'project'>('local')
-const source = ref('')
-const fileName = ref('')
-const projectVideoUrl = ref<string>()
-const start = ref(0)
-const end = ref(60)
-const running = ref(false)
-const progress = ref(0)
-const result = ref<Awaited<ReturnType<typeof captureVideo>>>()
-let controller: AbortController | undefined
-let blobUrl = ''
-
-/** 项目中已有的视频：动作参考、已完成的镜头视频 */
-const projectVideos = computed(() => [
-  ...(props.detail.motionReferences || []).map((item) => ({
-    url: item.fileUrl,
-    label: `动作参考 · ${item.name}`
-  })),
-  ...props.detail.storyboards
-    .filter((item) => item.videoUrl)
-    .map((item) => ({ url: item.videoUrl!, label: `镜头 #${item.sceneNo} ${item.title || ''}` }))
-])
-
-const release = () => {
-  if (blobUrl) {
-    URL.revokeObjectURL(blobUrl)
-  }
-  blobUrl = ''
-}
-
-const open = () => {
-  dialogVisible.value = true
-  result.value = undefined
-  progress.value = 0
-}
-defineExpose({ open })
-
-const handleFileChange = (file: UploadFile) => {
-  if (!file.raw) {
-    return
-  }
-  if (file.raw.size > MAX_FILE_SIZE) {
-    message.warning('视频不能超过 200MB')
-    return
-  }
-  release()
-  blobUrl = URL.createObjectURL(file.raw)
-  source.value = blobUrl
-  fileName.value = file.name
-  result.value = undefined
-}
-
-const handleProjectVideoChange = (url: string) => {
-  release()
-  source.value = url
-  result.value = undefined
-}
-
-const handleCapture = async () => {
-  running.value = true
-  progress.value = 0
-  result.value = undefined
-  controller = new AbortController()
-  try {
-    result.value = await captureVideo(
-      source.value,
-      start.value,
-      end.value,
-      (value) => (progress.value = value),
-      controller.signal
-    )
-  } catch (e) {
-    message.error(e instanceof Error ? e.message : '动作解析失败')
-  } finally {
-    running.value = false
-  }
-}
-
-const handleApply = () => {
-  emit('import', result.value!.document)
-  dialogVisible.value = false
-}
-
-const handleClose = (done?: () => void) => {
-  controller?.abort()
-  dialogVisible.value = false
-  done?.()
-}
-
-onBeforeUnmount(() => {
-  controller?.abort()
-  release()
-})
-</script>

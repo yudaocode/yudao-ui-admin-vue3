@@ -1,4 +1,71 @@
-<!-- AI 音乐：音乐市场，独立隐藏路由；经浏览器后退或侧边菜单返回 -->
+<!-- AI 音乐：音乐市场，展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 -->
+<script setup lang="ts">
+import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+
+import { getMusicMarketPage } from '@/api/ai1/creation/music'
+
+import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components'
+
+defineOptions({ name: 'AiMusicMarket' })
+
+const route = useRoute()
+const playerRef = ref()
+const detailRef = ref()
+const playerState = ref<{ id?: number; playing: boolean }>({ playing: false })
+
+const loading = ref(false)
+const list = ref<AiMusicRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({ pageNo: 1, pageSize: 10, title: undefined as string | undefined })
+const queryFormRef = ref()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMusicMarketPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索：回到第一页 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 播放：播放列表为当前页中已完成的作品 */
+function handlePlay(item: AiMusicRespVO) {
+  playerRef.value?.play(
+    item,
+    list.value.filter((music) => music.status === item.status)
+  )
+}
+
+/** 详情 */
+function handleDetail(item: AiMusicRespVO) {
+  detailRef.value?.open(item.id)
+}
+
+/** 初始化：加载公开作品；复制的分享链接 ?id= 打开对应作品详情（私有或不存在时由后端提示，不打开） **/
+onMounted(() => {
+  handleRefresh()
+  const id = Number(route.query.id)
+  if (id) {
+    detailRef.value?.open(id)
+  }
+})
+</script>
+
 <template>
   <div class="h-full flex flex-col overflow-hidden">
     <ContentWrap class="flex-shrink-0">
@@ -21,7 +88,7 @@
         </el-form-item>
         <el-form-item>
           <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+          <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         </el-form-item>
       </el-form>
     </ContentWrap>
@@ -39,7 +106,7 @@
           :current-id="playerState.id"
           :playing="playerState.playing"
           @play="handlePlay"
-          @detail="openDetail"
+          @detail="handleDetail"
         />
       </div>
       <!-- 分页：不随列表滚动 -->
@@ -48,7 +115,7 @@
           :total="total"
           v-model:page="queryParams.pageNo"
           v-model:limit="queryParams.pageSize"
-          @pagination="getList"
+          @pagination="handleRefresh"
         />
       </div>
     </ContentWrap>
@@ -60,69 +127,3 @@
     <MusicDetailDrawer ref="detailRef" @play="handlePlay" />
   </div>
 </template>
-
-<script setup lang="ts">
-import type { AiMusicRespVO } from '@/api/ai1/creation/music'
-import { getMusicMarketPage } from '@/api/ai1/creation/music'
-import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components'
-
-/** AI 音乐：音乐市场，展示管理员公开的作品 */
-defineOptions({ name: 'AiMusicMarket' })
-
-const route = useRoute() // 路由
-const playerRef = ref()
-const detailRef = ref()
-const playerState = ref<{ id?: number; playing: boolean }>({ playing: false }) // 播放器状态
-
-const loading = ref(false) // 列表的加载中
-const list = ref<AiMusicRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({ pageNo: 1, pageSize: 10, title: undefined as string | undefined })
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getMusicMarketPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索：回到第一页 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 播放：播放列表为当前页中已完成的作品 */
-const handlePlay = (item: AiMusicRespVO) => {
-  playerRef.value?.play(
-    item,
-    list.value.filter((music) => music.status === item.status)
-  )
-}
-
-/** 详情 */
-const openDetail = (item: AiMusicRespVO) => {
-  detailRef.value?.open(item.id)
-}
-
-/** 初始化：加载公开作品；复制的分享链接 ?id= 打开对应作品详情（私有或不存在时由后端提示，不打开） **/
-onMounted(() => {
-  getList()
-  const id = Number(route.query.id)
-  if (id) {
-    detailRef.value?.open(id)
-  }
-})
-</script>

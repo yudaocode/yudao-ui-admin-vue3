@@ -1,3 +1,89 @@
+<script setup lang="ts">
+import type {
+  AiKnowledgeDocumentImageRespVO,
+  AiKnowledgeDocumentRespVO
+} from '@/api/ai1/knowledge/document'
+
+import { getKnowledgeDocumentImageList } from '@/api/ai1/knowledge/document'
+import { downloadByUrl, openWindow } from '@/utils/filt'
+
+/** AI 知识库文档图片：按页定位、原图、来源、OCR 文本 */
+defineOptions({ name: 'KnowledgeDocumentImages' })
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const knowledgeDocument = ref<AiKnowledgeDocumentRespVO>()
+const images = ref<AiKnowledgeDocumentImageRespVO[]>([])
+const current = ref<AiKnowledgeDocumentImageRespVO>()
+const router = useRouter()
+
+const groups = computed(() => {
+  const map = new Map<number, AiKnowledgeDocumentImageRespVO[]>()
+  images.value.forEach((item) => {
+    const key = item.pageNo ?? 0
+    map.set(key, [...(map.get(key) || []), item])
+  })
+  return Array.from(map.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([pageNo, list]) => ({
+      pageNo,
+      list: list.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0))
+    }))
+}) // 按页码分组，页内按顺序
+
+/** 统计：均由图片列表得出，「涉及页」只是有图片的页数，不是文档总页数 */
+const stats = computed(() => [
+  { label: '图片', value: images.value.length },
+  {
+    label: '涉及页',
+    value: new Set(images.value.filter((item) => item.pageNo).map((item) => item.pageNo)).size
+  },
+  { label: '有 OCR 文本', value: images.value.filter((item) => item.ocrText).length }
+])
+
+/** 图片标题：图号 + 图题，都没有时用图片编号兜底 */
+const getTitle = (item: AiKnowledgeDocumentImageRespVO) =>
+  [item.figureNo, item.figureTitle].filter(Boolean).join(' ') || `图片 #${item.id}`
+
+/** 打开弹窗 */
+async function open(row: AiKnowledgeDocumentRespVO) {
+  dialogVisible.value = true
+  knowledgeDocument.value = row
+  images.value = []
+  current.value = undefined
+  loading.value = true
+  try {
+    images.value = await getKnowledgeDocumentImageList(row.id)
+    current.value = groups.value[0]?.list[0]
+  } finally {
+    loading.value = false
+  }
+}
+defineExpose({ open })
+
+/** 新窗口查看原图 */
+function openOrigin() {
+  if (!current.value) return
+  openWindow(current.value.url, { target: '_blank' })
+}
+
+/** 跳转到关联分段 */
+function handleChunk() {
+  if (!current.value?.chunkId || !knowledgeDocument.value) return
+  dialogVisible.value = false
+  router.push({
+    name: 'AiKnowledgeChunk',
+    query: { documentId: knowledgeDocument.value.id, chunkId: current.value.chunkId }
+  })
+}
+
+/** 下载原图 */
+function downloadImage() {
+  if (!current.value) return
+  downloadByUrl({ url: current.value.url })
+}
+</script>
+
 <template>
   <Dialog
     :title="`文档图片 · ${knowledgeDocument?.name || ''}`"
@@ -119,92 +205,6 @@
     </div>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type {
-  AiKnowledgeDocumentImageRespVO,
-  AiKnowledgeDocumentRespVO
-} from '@/api/ai1/knowledge/document'
-import { getKnowledgeDocumentImageList } from '@/api/ai1/knowledge/document'
-import { downloadByUrl, openWindow } from '@/utils/filt'
-
-/** AI 知识库文档图片：按页定位、原图、来源、OCR 文本 */
-defineOptions({ name: 'KnowledgeDocumentImages' })
-
-const dialogVisible = ref(false)
-const loading = ref(false)
-const knowledgeDocument = ref<AiKnowledgeDocumentRespVO>()
-const images = ref<AiKnowledgeDocumentImageRespVO[]>([])
-const current = ref<AiKnowledgeDocumentImageRespVO>()
-const router = useRouter() // 路由
-
-/** 按页码分组，页内按顺序 */
-const groups = computed(() => {
-  const map = new Map<number, AiKnowledgeDocumentImageRespVO[]>()
-  images.value.forEach((item) => {
-    const key = item.pageNo ?? 0
-    map.set(key, [...(map.get(key) || []), item])
-  })
-  return Array.from(map.entries())
-    .sort((a, b) => a[0] - b[0])
-    .map(([pageNo, list]) => ({
-      pageNo,
-      list: list.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0))
-    }))
-})
-
-/** 统计：均由图片列表得出，「涉及页」只是有图片的页数，不是文档总页数 */
-const stats = computed(() => [
-  { label: '图片', value: images.value.length },
-  {
-    label: '涉及页',
-    value: new Set(images.value.filter((item) => item.pageNo).map((item) => item.pageNo)).size
-  },
-  { label: '有 OCR 文本', value: images.value.filter((item) => item.ocrText).length }
-])
-
-/** 图片标题：图号 + 图题，都没有时用图片编号兜底 */
-const getTitle = (item: AiKnowledgeDocumentImageRespVO) =>
-  [item.figureNo, item.figureTitle].filter(Boolean).join(' ') || `图片 #${item.id}`
-
-/** 打开弹窗 */
-const open = async (row: AiKnowledgeDocumentRespVO) => {
-  dialogVisible.value = true
-  knowledgeDocument.value = row
-  images.value = []
-  current.value = undefined
-  loading.value = true
-  try {
-    images.value = await getKnowledgeDocumentImageList(row.id)
-    current.value = groups.value[0]?.list[0]
-  } finally {
-    loading.value = false
-  }
-}
-defineExpose({ open })
-
-/** 新窗口查看原图 */
-const openOrigin = () => {
-  if (!current.value) return
-  openWindow(current.value.url, { target: '_blank' })
-}
-
-/** 跳转到关联分段 */
-const handleChunk = () => {
-  if (!current.value?.chunkId || !knowledgeDocument.value) return
-  dialogVisible.value = false
-  router.push({
-    name: 'AiKnowledgeChunk',
-    query: { documentId: knowledgeDocument.value.id, chunkId: current.value.chunkId }
-  })
-}
-
-/** 下载原图 */
-const downloadImage = () => {
-  if (!current.value) return
-  downloadByUrl({ url: current.value.url })
-}
-</script>
 
 <style lang="scss" scoped>
 /* 「来源页」「页内顺序」等标签不换行 */

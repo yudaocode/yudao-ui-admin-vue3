@@ -1,2 +1,2 @@
-export { default as KnowledgeSelect } from './KnowledgeSelect.vue'
-export { default as KnowledgeForm } from './KnowledgeForm.vue'
+export { default as KnowledgeSelect } from './knowledge-select.vue'
+export { default as KnowledgeForm } from './knowledge-form.vue'

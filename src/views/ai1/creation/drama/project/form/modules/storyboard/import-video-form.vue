@@ -1,4 +1,39 @@
 <!-- AI 短剧：导入外部视频为镜头视频 -->
+<script setup lang="ts">
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
+
+import { importDramaStoryboardVideo } from '@/api/ai1/creation/drama/storyboard'
+
+defineOptions({ name: 'AiDramaImportVideoForm' })
+
+const emit = defineEmits<{ success: [] }>()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const saving = ref(false)
+const storyboard = ref<AiDramaStoryboardRespVO>()
+const fileUrl = ref('')
+
+function open(row: AiDramaStoryboardRespVO) {
+  storyboard.value = row
+  fileUrl.value = ''
+  dialogVisible.value = true
+}
+defineExpose({ open })
+
+async function submitForm() {
+  saving.value = true
+  try {
+    await importDramaStoryboardVideo({ id: storyboard.value!.id, fileUrl: fileUrl.value })
+    message.success('已导入')
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="`导入视频 · #${storyboard?.sceneNo ?? ''}`" width="520px">
     <el-form label-width="80px">
@@ -19,38 +54,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
-import { importDramaStoryboardVideo } from '@/api/ai1/creation/drama/storyboard'
-
-/** AI 短剧：导入外部视频 */
-defineOptions({ name: 'AiDramaImportVideoForm' })
-
-const emit = defineEmits<{ success: [] }>()
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false)
-const saving = ref(false)
-const storyboard = ref<AiDramaStoryboardRespVO>()
-const fileUrl = ref('')
-
-const open = (row: AiDramaStoryboardRespVO) => {
-  storyboard.value = row
-  fileUrl.value = ''
-  dialogVisible.value = true
-}
-defineExpose({ open })
-
-const submitForm = async () => {
-  saving.value = true
-  try {
-    await importDramaStoryboardVideo({ id: storyboard.value!.id, fileUrl: fileUrl.value })
-    message.success('已导入')
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    saving.value = false
-  }
-}
-</script>

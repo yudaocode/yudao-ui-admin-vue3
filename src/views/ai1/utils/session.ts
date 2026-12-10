@@ -48,7 +48,7 @@ export const getSessionMessageAsk = (
   (message.parts || []).find((part) => part.toolCall?.ask)?.toolCall?.ask
 
 /** 获得会话消息状态的展示：名称与颜色按字典 ai1_session_message_status；字典里没有时为空 */
-export const getSessionMessageStatusInfo = (status?: number) => {
+export function getSessionMessageStatusInfo(status?: number) {
   const dict = status != null ? getDictObj(DICT_TYPE.AI_SESSION_MESSAGE_STATUS, status) : undefined
   if (!dict) {
     return undefined
@@ -69,7 +69,7 @@ export const getSessionSubAgents = (
     .filter((subAgent): subAgent is SessionMessageSubAgent => !!subAgent)
 
 /** 获得会话消息去重后的网页：按非空链接去重，保留首次出现的；没有链接但有标题或摘要的结果逐条保留 */
-export const getSessionWebPages = (pages?: SessionMessageWebPage[]) => {
+export function getSessionWebPages(pages?: SessionMessageWebPage[]) {
   const urls = new Set<string>()
   return (pages || []).filter((page) => {
     const url = (page.url || '').trim()

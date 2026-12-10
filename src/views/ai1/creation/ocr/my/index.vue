@@ -1,10 +1,241 @@
 <!-- AI 图片识别：图片转文字工作台 -->
+<script setup lang="ts">
+import type { UploadRequestOptions } from 'element-plus'
+
+import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import { useClipboard, useEventListener } from '@vueuse/core'
+
+import { getOcrModelList, recognizeOcr } from '@/api/ai1/creation/ocr'
+import { useUpload } from '@/components/UploadFile/src/useUpload'
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
+
+import OcrImagePane from './modules/image-pane.vue'
+import OcrHistoryDrawer from './modules/history-drawer.vue'
+
+defineOptions({ name: 'AiOcr' })
+
+const message = useMessage()
+
+const imagePaneRef = ref<InstanceType<typeof OcrImagePane>>()
+const historyRef = ref<InstanceType<typeof OcrHistoryDrawer>>()
+
+// ========== 识别服务 ==========
+
+const modelLoading = ref(false)
+const models = ref<AiModelRespVO[]>([]) // 可用的识别服务：后端已按启用、密钥、平台过滤并排序
+const modelId = ref<number>()
+
+async function getModelList() {
+  modelLoading.value = true
+  try {
+    models.value = await getOcrModelList()
+    if (!models.value.some((model) => model.id === modelId.value)) {
+      modelId.value = models.value[0]?.id
+    }
+  } finally {
+    modelLoading.value = false
+  }
+}
+
+// ========== 工作台状态 ==========
+
+const file = ref<File>() // 当前图片文件：只有本次上传的图片可以直接重试；切换图片、打开记录后，旧的识别结果不再覆盖
+const fileUrl = ref<string>() // 当前图片上传到文件服务后的地址
+const objectUrl = ref<string>() // 本地预览地址，切换图片时释放
+const fileName = ref<string>()
+const record = ref<AiOcrRespVO>()
+const recognizing = ref(false)
+const requestError = ref<string>() // 请求失败（未生成识别记录）的提示
+
+const imageSrc = computed(() => objectUrl.value || record.value?.imageUrl) // 预览图：本地文件优先，否则使用记录的图片地址
+
+const phase = computed(() => {
+  if (recognizing.value) {
+    return 'recognizing'
+  }
+  if (record.value) {
+    return record.value.status === AiOcrStatusEnum.SUCCESS ? 'success' : 'fail'
+  }
+  if (requestError.value) {
+    return 'fail'
+  }
+  return imageSrc.value ? 'ready' : 'empty'
+})
+
+const text = computed(() => record.value?.originalText ?? '') // 识别结果：识别出的原文
+const resultMeta = computed(() => {
+  const current = record.value
+  if (!current) {
+    return ''
+  }
+  const duration = current.duration ? ` · ${(current.duration / 1000).toFixed(1)} 秒` : ''
+  return `${current.modelName || ''}${duration}`
+}) // 结果说明：识别服务、耗时
+/** 释放本地预览地址 */
+function revokeObjectUrl() {
+  if (objectUrl.value) {
+    URL.revokeObjectURL(objectUrl.value)
+    objectUrl.value = undefined
+  }
+}
+
+/** 重置结果区 */
+function resetResult() {
+  recognizing.value = false
+  record.value = undefined
+  requestError.value = undefined
+}
+
+// ========== 选择图片 ==========
+
+function selectFile(newFile: File) {
+  if (!newFile.type.startsWith('image/')) {
+    message.warning('请选择图片文件')
+    return
+  }
+  resetResult()
+  revokeObjectUrl()
+  file.value = newFile
+  fileUrl.value = undefined
+  fileName.value = newFile.name
+  objectUrl.value = URL.createObjectURL(newFile)
+}
+
+/** 粘贴截图：只在页面激活、且焦点不在输入框时接管，不影响普通的文本粘贴 */
+const active = ref(true)
+onActivated(() => (active.value = true))
+onDeactivated(() => (active.value = false))
+useEventListener(document, 'paste', (event: ClipboardEvent) => {
+  if (!active.value) {
+    return
+  }
+  const target = event.target as HTMLElement | null
+  if (target?.closest?.('input, textarea, [contenteditable=""], [contenteditable="true"]')) {
+    return
+  }
+  const image = Array.from(event.clipboardData?.files || []).find((item) =>
+    item.type.startsWith('image/')
+  )
+  if (!image) {
+    return
+  }
+  event.preventDefault()
+  selectFile(image)
+})
+
+// ========== 识别 ==========
+
+const { httpRequest: uploadFile } = useUpload()
+/** 上传图片到文件服务：与其它模块一致，复用上传组件的逻辑（支持前端直传、后端上传） */
+async function uploadImage(image: File): Promise<string> {
+  const res: any = await uploadFile({ file: image, filename: 'file' } as UploadRequestOptions)
+  return res.data
+}
+
+async function recognize() {
+  if (!file.value || !modelId.value) {
+    return
+  }
+  const currentFile = file.value
+  record.value = undefined
+  requestError.value = undefined
+  recognizing.value = true
+  try {
+    // 先上传：同一张图片重试时，复用已上传的地址
+    if (!fileUrl.value) {
+      const url = await uploadImage(currentFile)
+      if (file.value !== currentFile) {
+        return
+      }
+      fileUrl.value = url
+    }
+    const data = await recognizeOcr({ modelId: modelId.value, fileUrl: fileUrl.value })
+    // 识别期间切换了图片或打开了记录，不覆盖当前内容
+    if (file.value !== currentFile) {
+      return
+    }
+    record.value = data
+  } catch {
+    if (file.value === currentFile) {
+      requestError.value = '识别请求失败，请检查图片和识别服务后重试'
+    }
+  } finally {
+    if (file.value === currentFile) {
+      recognizing.value = false
+    }
+  }
+}
+
+// ========== 复制、下载 ==========
+
+const { copy } = useClipboard({ legacy: true })
+
+/** 复制识别结果 */
+async function handleCopy() {
+  try {
+    await copy(text.value)
+    message.success('复制成功')
+  } catch {
+    message.error('复制失败，请手动选择文本复制')
+  }
+}
+
+/** 下载识别结果为 TXT */
+function handleDownload() {
+  const name = (fileName.value || record.value?.fileName || 'ocr').replace(/\.[^.]+$/, '')
+  const href = URL.createObjectURL(new Blob([text.value], { type: 'text/plain;charset=utf-8' }))
+  const link = document.createElement('a')
+  link.href = href
+  link.download = `${name}.txt`
+  link.click()
+  URL.revokeObjectURL(href)
+}
+
+// ========== 识别记录 ==========
+
+/** 打开记录：展示识别结果；没有本地文件，重新识别需要重新上传 */
+function openRecord(item: AiOcrRespVO) {
+  if (item.id === record.value?.id) {
+    historyRef.value?.close()
+    return
+  }
+  resetResult()
+  revokeObjectUrl()
+  file.value = undefined
+  fileUrl.value = undefined
+  fileName.value = item.fileName
+  record.value = item
+  historyRef.value?.close()
+}
+
+/** 删除的是当前记录时，结果区回到待识别 */
+function handleDeleted(id: number) {
+  if (record.value?.id !== id) {
+    return
+  }
+  resetResult()
+  if (!file.value) {
+    fileName.value = undefined
+  }
+}
+
+onMounted(() => {
+  getModelList()
+})
+onBeforeUnmount(() => {
+  revokeObjectUrl()
+})
+</script>
+
 <template>
   <!-- 高度占满可视区域（与 AI 绘图、infra/build 等页面一致）：左侧输入、右侧识别结果撑满剩余高度 -->
   <div
     class="h-[calc(100vh-var(--top-tool-height)-var(--tags-view-height)-var(--app-content-padding)-var(--app-content-padding))] flex flex-col overflow-hidden"
   >
-    <doc-alert title="AI 图片识别" url="https://doc.iocoder.cn/ai/ocr/" />
+    <DocAlert title="AI 图片识别" url="https://doc.iocoder.cn/ai/ocr/" />
     <div class="min-h-0 flex flex-1 gap-16px">
       <!-- 左：输入（识别服务、图片、开始识别） -->
       <ContentWrap
@@ -154,235 +385,3 @@
     />
   </div>
 </template>
-
-<script setup lang="ts">
-import { useClipboard, useEventListener } from '@vueuse/core'
-import type { UploadRequestOptions } from 'element-plus'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { getOcrModelList, recognizeOcr } from '@/api/ai1/creation/ocr'
-import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
-import { useUpload } from '@/components/UploadFile/src/useUpload'
-import OcrImagePane from './modules/image-pane.vue'
-import OcrHistoryDrawer from './modules/history-drawer.vue'
-
-/** AI 图片识别：图片转文字工作台 */
-defineOptions({ name: 'AiOcr' })
-
-const message = useMessage() // 消息弹窗
-
-const imagePaneRef = ref<InstanceType<typeof OcrImagePane>>()
-const historyRef = ref<InstanceType<typeof OcrHistoryDrawer>>()
-
-// ========== 识别服务 ==========
-
-const modelLoading = ref(false)
-const models = ref<AiModelRespVO[]>([]) // 可用的识别服务：后端已按启用、密钥、平台过滤并排序
-const modelId = ref<number>()
-
-const getModelList = async () => {
-  modelLoading.value = true
-  try {
-    models.value = await getOcrModelList()
-    if (!models.value.some((model) => model.id === modelId.value)) {
-      modelId.value = models.value[0]?.id
-    }
-  } finally {
-    modelLoading.value = false
-  }
-}
-
-// ========== 工作台状态 ==========
-
-const file = ref<File>() // 当前图片文件：只有本次上传的图片可以直接重试；切换图片、打开记录后，旧的识别结果不再覆盖
-const fileUrl = ref<string>() // 当前图片上传到文件服务后的地址
-const objectUrl = ref<string>() // 本地预览地址，切换图片时释放
-const fileName = ref<string>() // 文件名
-const record = ref<AiOcrRespVO>() // 当前识别记录
-const recognizing = ref(false) // 识别中
-const requestError = ref<string>() // 请求失败（未生成识别记录）的提示
-
-/** 预览图：本地文件优先，否则使用记录的图片地址 */
-const imageSrc = computed(() => objectUrl.value || record.value?.imageUrl)
-
-/** 当前阶段 */
-const phase = computed(() => {
-  if (recognizing.value) {
-    return 'recognizing'
-  }
-  if (record.value) {
-    return record.value.status === AiOcrStatusEnum.SUCCESS ? 'success' : 'fail'
-  }
-  if (requestError.value) {
-    return 'fail'
-  }
-  return imageSrc.value ? 'ready' : 'empty'
-})
-
-/** 识别结果：识别出的原文 */
-const text = computed(() => record.value?.originalText ?? '')
-/** 结果说明：识别服务、耗时 */
-const resultMeta = computed(() => {
-  const current = record.value
-  if (!current) {
-    return ''
-  }
-  const duration = current.duration ? ` · ${(current.duration / 1000).toFixed(1)} 秒` : ''
-  return `${current.modelName || ''}${duration}`
-})
-/** 释放本地预览地址 */
-const revokeObjectUrl = () => {
-  if (objectUrl.value) {
-    URL.revokeObjectURL(objectUrl.value)
-    objectUrl.value = undefined
-  }
-}
-
-/** 重置结果区 */
-const resetResult = () => {
-  recognizing.value = false
-  record.value = undefined
-  requestError.value = undefined
-}
-
-// ========== 选择图片 ==========
-
-const selectFile = (newFile: File) => {
-  if (!newFile.type.startsWith('image/')) {
-    message.warning('请选择图片文件')
-    return
-  }
-  resetResult()
-  revokeObjectUrl()
-  file.value = newFile
-  fileUrl.value = undefined
-  fileName.value = newFile.name
-  objectUrl.value = URL.createObjectURL(newFile)
-}
-
-/** 粘贴截图：只在页面激活、且焦点不在输入框时接管，不影响普通的文本粘贴 */
-const active = ref(true)
-onActivated(() => (active.value = true))
-onDeactivated(() => (active.value = false))
-useEventListener(document, 'paste', (event: ClipboardEvent) => {
-  if (!active.value) {
-    return
-  }
-  const target = event.target as HTMLElement | null
-  if (target?.closest?.('input, textarea, [contenteditable=""], [contenteditable="true"]')) {
-    return
-  }
-  const image = Array.from(event.clipboardData?.files || []).find((item) =>
-    item.type.startsWith('image/')
-  )
-  if (!image) {
-    return
-  }
-  event.preventDefault()
-  selectFile(image)
-})
-
-// ========== 识别 ==========
-
-/** 上传图片到文件服务：与其它模块一致，复用上传组件的逻辑（支持前端直传、后端上传） */
-const { httpRequest: uploadFile } = useUpload()
-const uploadImage = async (image: File): Promise<string> => {
-  const res: any = await uploadFile({ file: image, filename: 'file' } as UploadRequestOptions)
-  return res.data
-}
-
-const recognize = async () => {
-  if (!file.value || !modelId.value) {
-    return
-  }
-  const currentFile = file.value
-  record.value = undefined
-  requestError.value = undefined
-  recognizing.value = true
-  try {
-    // 先上传：同一张图片重试时，复用已上传的地址
-    if (!fileUrl.value) {
-      const url = await uploadImage(currentFile)
-      if (file.value !== currentFile) {
-        return
-      }
-      fileUrl.value = url
-    }
-    const data = await recognizeOcr({ modelId: modelId.value, fileUrl: fileUrl.value })
-    // 识别期间切换了图片或打开了记录，不覆盖当前内容
-    if (file.value !== currentFile) {
-      return
-    }
-    record.value = data
-  } catch {
-    if (file.value === currentFile) {
-      requestError.value = '识别请求失败，请检查图片和识别服务后重试'
-    }
-  } finally {
-    if (file.value === currentFile) {
-      recognizing.value = false
-    }
-  }
-}
-
-// ========== 复制、下载 ==========
-
-const { copy } = useClipboard({ legacy: true }) // 粘贴板
-
-/** 复制识别结果 */
-const handleCopy = async () => {
-  try {
-    await copy(text.value)
-    message.success('复制成功')
-  } catch {
-    message.error('复制失败，请手动选择文本复制')
-  }
-}
-
-/** 下载识别结果为 TXT */
-const handleDownload = () => {
-  const name = (fileName.value || record.value?.fileName || 'ocr').replace(/\.[^.]+$/, '')
-  const href = URL.createObjectURL(new Blob([text.value], { type: 'text/plain;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = href
-  link.download = `${name}.txt`
-  link.click()
-  URL.revokeObjectURL(href)
-}
-
-// ========== 识别记录 ==========
-
-/** 打开记录：展示识别结果；没有本地文件，重新识别需要重新上传 */
-const openRecord = (item: AiOcrRespVO) => {
-  if (item.id === record.value?.id) {
-    historyRef.value?.close()
-    return
-  }
-  resetResult()
-  revokeObjectUrl()
-  file.value = undefined
-  fileUrl.value = undefined
-  fileName.value = item.fileName
-  record.value = item
-  historyRef.value?.close()
-}
-
-/** 删除的是当前记录时，结果区回到待识别 */
-const handleDeleted = (id: number) => {
-  if (record.value?.id !== id) {
-    return
-  }
-  resetResult()
-  if (!file.value) {
-    fileName.value = undefined
-  }
-}
-
-onMounted(() => {
-  getModelList()
-})
-onBeforeUnmount(() => {
-  revokeObjectUrl()
-})
-</script>

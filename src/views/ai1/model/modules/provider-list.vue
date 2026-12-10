@@ -1,3 +1,123 @@
+<script setup lang="ts">
+import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
+
+import { deleteModelProvider, getSimpleModelProviderList } from '@/api/ai1/model/provider'
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+
+import ProviderForm from './provider-form.vue'
+import ProviderTestForm from './provider-test.vue'
+
+/**
+ * 模型供应商列表：搜索、选中，以及供应商的新增、修改、测试、删除
+ *
+ * 选中的供应商变化（默认选中、切换、删除后选中下一项），或供应商保存成功（平台、状态可能已变）时，触发 change
+ */
+defineOptions({ name: 'AiModelProviderList' })
+
+const emit = defineEmits<{
+  change: [provider?: AiModelProviderRespVO]
+}>()
+const loading = defineModel<boolean>('loading', { default: true })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const list = ref<AiModelProviderRespVO[]>([]) // 列表的数据，包含禁用的供应商
+const keyword = ref('')
+const selectedId = ref<number>()
+const formRef = ref()
+const testFormRef = ref()
+
+const filteredList = computed(() => {
+  const value = keyword.value.trim().toLowerCase()
+  if (!value) {
+    return list.value
+  }
+  return list.value.filter((item) =>
+    [item.name, item.platform, getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform)].some((text) =>
+      text?.toLowerCase().includes(value)
+    )
+  )
+}) // 按名称、平台过滤后的列表
+
+/** 刷新列表：保留当前选中；选中的供应商不存在时，选中第一个 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    list.value = await getSimpleModelProviderList()
+  } finally {
+    loading.value = false
+  }
+  if (!list.value.some((item) => item.id === selectedId.value)) {
+    selectedId.value = list.value[0]?.id
+  }
+}
+
+/** 通知父组件：当前选中的供应商（最新数据） */
+function emitChange() {
+  emit(
+    'change',
+    list.value.find((item) => item.id === selectedId.value)
+  )
+}
+
+/** 点击切换供应商 */
+function handleSelect(id: number) {
+  if (id === selectedId.value) {
+    return
+  }
+  selectedId.value = id
+  emitChange()
+}
+
+/** 新增或编辑模型供应商 */
+function handleForm(id?: number) {
+  formRef.value.open(id)
+}
+
+/** 保存成功：刷新列表；选中的供应商平台、状态可能已变，始终通知父组件 */
+async function handleFormSuccess() {
+  await handleRefresh()
+  emitChange()
+}
+
+/** 测试模型供应商的连通性 */
+function handleTest(row: AiModelProviderRespVO) {
+  testFormRef.value.open(row.id, row.name)
+}
+
+/**
+ * 删除模型供应商：其下有模型时由后端拒绝删除
+ *
+ * 删除的是当前选中项时，选中可见列表中的下一项（没有则上一项），都没有时由父组件展示空态；否则保留当前选中
+ */
+async function handleDelete(row: AiModelProviderRespVO) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteModelProvider(row.id!)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    const oldSelectedId = selectedId.value
+    if (row.id === oldSelectedId) {
+      const visibleList = filteredList.value
+      const index = visibleList.findIndex((item) => item.id === row.id)
+      selectedId.value = (visibleList[index + 1] ?? visibleList[index - 1])?.id
+    }
+    await handleRefresh()
+    if (selectedId.value !== oldSelectedId) {
+      emitChange()
+    }
+  } catch {}
+}
+
+/** 初始化：默认选中第一个 */
+onMounted(async () => {
+  await handleRefresh()
+  emitChange()
+})
+</script>
+
 <template>
   <ContentWrap>
     <div class="mb-10px flex items-center justify-between">
@@ -6,7 +126,7 @@
         type="primary"
         plain
         size="small"
-        @click="openForm('create')"
+        @click="handleForm()"
         v-hasPermi="['ai1:model-provider:create']"
       >
         <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -38,7 +158,7 @@
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-8px">
             <span class="truncate font-500" :title="item.name">{{ item.name }}</span>
-            <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
+            <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </div>
           <div class="mt-4px flex items-center justify-between gap-8px">
             <span class="truncate text-12px text-[var(--el-text-color-secondary)]">
@@ -50,7 +170,7 @@
                 link
                 type="primary"
                 size="small"
-                @click.stop="openForm('update', item.id)"
+                @click.stop="handleForm(item.id)"
                 v-hasPermi="['ai1:model-provider:update']"
               >
                 编辑
@@ -59,7 +179,7 @@
                 link
                 type="primary"
                 size="small"
-                @click.stop="openTest(item)"
+                @click.stop="handleTest(item)"
                 v-hasPermi="['ai1:model-provider:update']"
               >
                 测试
@@ -88,131 +208,11 @@
     </div>
   </ContentWrap>
 
-  <!-- 表单弹窗：供应商添加/修改 -->
+  <!-- 表单弹窗：新增或编辑模型供应商 -->
   <ProviderForm ref="formRef" @success="handleFormSuccess" />
   <!-- 供应商连通测试结果弹窗 -->
   <ProviderTestForm ref="testFormRef" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
-import { deleteModelProvider, getSimpleModelProviderList } from '@/api/ai1/model/provider'
-import ProviderForm from './provider-form.vue'
-import ProviderTestForm from './provider-test.vue'
-
-/**
- * 模型供应商列表：搜索、选中，以及供应商的新增、修改、测试、删除
- *
- * 选中的供应商变化（默认选中、切换、删除后选中下一项），或供应商保存成功（平台、状态可能已变）时，触发 change
- */
-defineOptions({ name: 'AiModelProviderList' })
-
-const emit = defineEmits<{
-  change: [provider?: AiModelProviderRespVO]
-}>()
-const loading = defineModel<boolean>('loading', { default: true }) // 列表的加载中
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const list = ref<AiModelProviderRespVO[]>([]) // 列表的数据，包含禁用的供应商
-const keyword = ref('') // 搜索关键词
-const selectedId = ref<number>() // 选中的供应商编号
-
-/** 按名称、平台过滤后的列表 */
-const filteredList = computed(() => {
-  const value = keyword.value.trim().toLowerCase()
-  if (!value) {
-    return list.value
-  }
-  return list.value.filter((item) =>
-    [item.name, item.platform, getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform)].some((text) =>
-      text?.toLowerCase().includes(value)
-    )
-  )
-})
-
-/** 查询列表：保留当前选中；选中的供应商不存在时，选中第一个 */
-const getList = async () => {
-  loading.value = true
-  try {
-    list.value = await getSimpleModelProviderList()
-  } finally {
-    loading.value = false
-  }
-  if (!list.value.some((item) => item.id === selectedId.value)) {
-    selectedId.value = list.value[0]?.id
-  }
-}
-
-/** 通知父组件：当前选中的供应商（最新数据） */
-const emitChange = () => {
-  emit(
-    'change',
-    list.value.find((item) => item.id === selectedId.value)
-  )
-}
-
-/** 点击切换供应商 */
-const handleSelect = (id: number) => {
-  if (id === selectedId.value) {
-    return
-  }
-  selectedId.value = id
-  emitChange()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 保存成功：刷新列表；选中的供应商平台、状态可能已变，始终通知父组件 */
-const handleFormSuccess = async () => {
-  await getList()
-  emitChange()
-}
-
-/** 连通测试 */
-const testFormRef = ref()
-const openTest = (row: AiModelProviderRespVO) => {
-  testFormRef.value.open(row.id, row.name)
-}
-
-/**
- * 删除操作：其下有模型时由后端拒绝删除
- *
- * 删除的是当前选中项时，选中可见列表中的下一项（没有则上一项），都没有时由父组件展示空态；否则保留当前选中
- */
-const handleDelete = async (row: AiModelProviderRespVO) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteModelProvider(row.id!)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    const oldSelectedId = selectedId.value
-    if (row.id === oldSelectedId) {
-      const visibleList = filteredList.value
-      const index = visibleList.findIndex((item) => item.id === row.id)
-      selectedId.value = (visibleList[index + 1] ?? visibleList[index - 1])?.id
-    }
-    await getList()
-    if (selectedId.value !== oldSelectedId) {
-      emitChange()
-    }
-  } catch {}
-}
-
-/** 初始化：默认选中第一个 */
-onMounted(async () => {
-  await getList()
-  emitChange()
-})
-</script>
 
 <style scoped>
 .provider-list {

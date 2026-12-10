@@ -1,5 +1,116 @@
+<!-- 我的技能列表页：新增、ZIP 导入和维护，公开技能在「Skills 市场」浏览 -->
+<script setup lang="ts">
+import type { AiSkillRespVO } from '@/api/ai1/skill'
+
+import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { deleteSkillMy, getSkillMyPage, importSkillMy } from '@/api/ai1/skill'
+
+import SkillForm from './modules/form.vue'
+
+defineOptions({ name: 'AiSkillConfig' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<AiSkillRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  status: undefined
+})
+const queryFormRef = ref()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSkillMyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+const formRef = ref()
+/** 添加/修改操作 */
+function handleForm(type: string, id?: number) {
+  formRef.value.open(type, id)
+}
+
+/** ZIP 导入：单个 ZIP 对应一个技能，根级必须有 SKILL.md；导入后默认私有 */
+const importInputRef = ref<HTMLInputElement>()
+const importing = ref(false)
+function triggerImport() {
+  importInputRef.value?.click()
+}
+async function handleImportChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = '' // 允许重复选择同一个文件
+  if (!file) {
+    return
+  }
+  if (!file.name.toLowerCase().endsWith('.zip')) {
+    message.warning('请选择 .zip 文件')
+    return
+  }
+  importing.value = true
+  try {
+    await importSkillMy(file)
+    message.success('导入成功')
+    await handleRefresh()
+  } finally {
+    importing.value = false
+  }
+}
+
+const { push } = useRouter()
+/** 打开文件管理：能否修改以后端校验为准 */
+function openFile(row: AiSkillRespVO) {
+  push({ name: 'AiSkillFile', params: { skillId: row.id }, query: { from: 'config' } })
+}
+
+/** 删除按钮操作 */
+async function handleDelete(row: AiSkillRespVO) {
+  try {
+    const agentTip = row.agentNames?.length ? `被 Agent【${row.agentNames.join('、')}】引用，` : ''
+    await message.delConfirm(`${agentTip}删除技能将同时删除其全部文件，是否确认删除？`)
+    await deleteSkillMy(row.id!)
+    message.success(t('common.delSuccess'))
+    await handleRefresh()
+  } catch {}
+}
+
+/** 打开 Skills 市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
+function openMarket() {
+  push({ name: 'AiSkillMarket' })
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
+  <DocAlert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form
@@ -30,11 +141,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['ai1:skill:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -94,7 +205,7 @@
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="90">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -110,7 +221,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
             v-hasPermi="['ai1:skill:update']"
           >
             编辑
@@ -131,119 +242,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <SkillForm ref="formRef" @success="getList" />
+  <SkillForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiSkillRespVO } from '@/api/ai1/skill'
-import { deleteSkillMy, getSkillMyPage, importSkillMy } from '@/api/ai1/skill'
-import SkillForm from '../modules/form.vue'
-
-/** Skills 配置：我的 AI 技能的新增、ZIP 导入、维护；公开技能在独立的「Skills 市场」浏览 */
-defineOptions({ name: 'AiSkillConfig' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiSkillRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getSkillMyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** ZIP 导入：单个 ZIP 对应一个技能，根级必须有 SKILL.md；导入后默认私有 */
-const importInputRef = ref<HTMLInputElement>()
-const importing = ref(false)
-const triggerImport = () => {
-  importInputRef.value?.click()
-}
-const handleImportChange = async (event: Event) => {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = '' // 允许重复选择同一个文件
-  if (!file) {
-    return
-  }
-  if (!file.name.toLowerCase().endsWith('.zip')) {
-    message.warning('请选择 .zip 文件')
-    return
-  }
-  importing.value = true
-  try {
-    await importSkillMy(file)
-    message.success('导入成功')
-    await getList()
-  } finally {
-    importing.value = false
-  }
-}
-
-/** 打开文件管理：能否修改以后端校验为准 */
-const { push } = useRouter() // 路由
-const openFile = (row: AiSkillRespVO) => {
-  push({ name: 'AiSkillFile', params: { skillId: row.id }, query: { from: 'config' } })
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (row: AiSkillRespVO) => {
-  try {
-    const agentTip = row.agentNames?.length ? `被 Agent【${row.agentNames.join('、')}】引用，` : ''
-    await message.delConfirm(`${agentTip}删除技能将同时删除其全部文件，是否确认删除？`)
-    await deleteSkillMy(row.id!)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 打开 Skills 市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
-const openMarket = () => {
-  push({ name: 'AiSkillMarket' })
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

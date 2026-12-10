@@ -1,4 +1,71 @@
 <!-- AI 短剧：镜头声音；发言角色可手动指定，预览生成视频时带上的样音、参考音频 -->
+<script setup lang="ts">
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type {
+  AiDramaStoryboardRespVO,
+  AiDramaStoryboardVoiceRespVO
+} from '@/api/ai1/creation/drama/storyboard'
+
+import {
+  getDramaStoryboardVoice,
+  updateDramaStoryboardSpeakers
+} from '@/api/ai1/creation/drama/storyboard'
+
+defineOptions({ name: 'AiDramaVoiceDialog' })
+
+defineProps<{ detail: AiDramaProjectDetailRespVO }>()
+const emit = defineEmits<{ success: [] }>()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const saving = ref(false)
+const storyboard = ref<AiDramaStoryboardRespVO>()
+const voice = ref<AiDramaStoryboardVoiceRespVO>()
+const speakerIds = ref<number[]>([])
+
+async function loadVoice() {
+  loading.value = true
+  try {
+    voice.value = await getDramaStoryboardVoice(storyboard.value!.id)
+    speakerIds.value = voice.value.explicit
+      ? voice.value.speakers.map((item) => item.characterId)
+      : []
+  } finally {
+    loading.value = false
+  }
+}
+
+async function open(row: AiDramaStoryboardRespVO) {
+  storyboard.value = row
+  voice.value = undefined
+  dialogVisible.value = true
+  await loadVoice()
+}
+defineExpose({ open })
+
+async function save(characterIds?: number[]) {
+  saving.value = true
+  try {
+    await updateDramaStoryboardSpeakers({ id: storyboard.value!.id, characterIds })
+    message.success('已保存')
+    emit('success')
+    await loadVoice()
+  } finally {
+    saving.value = false
+  }
+}
+
+function handleSave() {
+  return save(speakerIds.value.length ? speakerIds.value : undefined)
+}
+
+function handleAuto() {
+  speakerIds.value = []
+  save(undefined)
+}
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="`镜头声音 · #${storyboard?.sceneNo ?? ''}`" width="720px">
     <div v-loading="loading">
@@ -58,68 +125,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
-import type {
-  AiDramaStoryboardRespVO,
-  AiDramaStoryboardVoiceRespVO
-} from '@/api/ai1/creation/drama/storyboard'
-import {
-  getDramaStoryboardVoice,
-  updateDramaStoryboardSpeakers
-} from '@/api/ai1/creation/drama/storyboard'
-
-/** AI 短剧：镜头声音 */
-defineOptions({ name: 'AiDramaVoiceDialog' })
-
-defineProps<{ detail: AiDramaProjectDetailRespVO }>()
-const emit = defineEmits<{ success: [] }>()
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false)
-const loading = ref(false)
-const saving = ref(false)
-const storyboard = ref<AiDramaStoryboardRespVO>()
-const voice = ref<AiDramaStoryboardVoiceRespVO>()
-const speakerIds = ref<number[]>([])
-
-const loadVoice = async () => {
-  loading.value = true
-  try {
-    voice.value = await getDramaStoryboardVoice(storyboard.value!.id)
-    speakerIds.value = voice.value.explicit
-      ? voice.value.speakers.map((item) => item.characterId)
-      : []
-  } finally {
-    loading.value = false
-  }
-}
-
-const open = async (row: AiDramaStoryboardRespVO) => {
-  storyboard.value = row
-  voice.value = undefined
-  dialogVisible.value = true
-  await loadVoice()
-}
-defineExpose({ open })
-
-const save = async (characterIds?: number[]) => {
-  saving.value = true
-  try {
-    await updateDramaStoryboardSpeakers({ id: storyboard.value!.id, characterIds })
-    message.success('已保存')
-    emit('success')
-    await loadVoice()
-  } finally {
-    saving.value = false
-  }
-}
-
-const handleSave = () => save(speakerIds.value.length ? speakerIds.value : undefined)
-
-const handleAuto = () => {
-  speakerIds.value = []
-  save(undefined)
-}
-</script>

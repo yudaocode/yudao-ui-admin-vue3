@@ -1,4 +1,147 @@
 <!-- AI 短剧：镜头的编辑字段，单镜编辑区与新增镜头弹窗共用；按生成设置、镜头内容、视频提示词、参考素材、起始帧分区 -->
+<script setup lang="ts">
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import type {
+  ContinuityFormData,
+  StoryboardFieldsState,
+  StoryboardFormData
+} from './storyboard-fields'
+
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { getDramaProps } from '@/views/ai1/utils/drama'
+import { getVideoModelCapability } from '@/views/ai1/utils/video'
+import { ModelSelect } from '@/views/ai1/model/components'
+
+defineOptions({ name: 'AiDramaStoryboardFields' })
+
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
+
+const formData = ref<StoryboardFormData>({
+  dialogues: [],
+  actingNotes: [],
+  characters: [],
+  visualAssetIds: []
+})
+const continuity = ref<ContinuityFormData>({ referenceVideoUrls: [], materialUrls: [] }) // 连续性设置：未在表单编辑的规划字段原样保留
+const propsAuto = ref(true) // 道具按关联的镜头自动选择：提交时道具为空
+const manualStartFrameUrl = ref('') // 手动起始帧：提交时转为连续性设置的 manualStartFrame
+const promptMode = ref<'read' | 'edit'>('read') // 提示词：默认阅读
+const videoModels = ref<AiModelRespVO[]>([]) // 视频模型列表：用于取所选模型可选的分辨率
+const loadedSnapshot = ref('') // 加载时的快照：用于判断是否有未保存的修改
+
+const resolutions = computed(() => {
+  const model = videoModels.value.find((item) => item.id === formData.value.videoModelId)
+  return model ? getVideoModelCapability(model.platform, model.model).resolutions : []
+}) // 所选视频模型可选的分辨率：与 AI 视频一致
+/** 切换视频模型后，原分辨率不可选时改为该模型的默认分辨率 */
+watch(resolutions, (list) => {
+  const resolution = formData.value.videoResolution
+  if (list.length && resolution && !list.includes(resolution)) {
+    formData.value.videoResolution = list[0]
+  }
+})
+
+const propList = computed(() => getDramaProps(props.detail.visualAssets))
+const slots = computed(
+  () =>
+    props.detail.locations.find((item) => item.id === formData.value.locationId)?.availableSlots ||
+    []
+) // 站位：取自所选场景的可站位置
+
+/** 当前的编辑状态：切换镜头时暂存 */
+function getState(): StoryboardFieldsState {
+  return {
+    formData: formData.value,
+    continuity: continuity.value,
+    propsAuto: propsAuto.value,
+    manualStartFrameUrl: manualStartFrameUrl.value
+  }
+}
+function snapshot() {
+  return JSON.stringify(getState())
+}
+
+const dirty = computed(() => !!loadedSnapshot.value && snapshot() !== loadedSnapshot.value)
+
+/**
+ * 加载镜头：复制一份（台词、表演、出场角色、道具、连续性设置），修改不影响列表；为空时为新增
+ *
+ * @param storyboard 镜头
+ * @param draft 之前暂存的未保存修改：有时恢复它，未保存状态保留
+ */
+function load(storyboard?: AiDramaStoryboardRespVO, draft?: StoryboardFieldsState) {
+  if (!storyboard) {
+    formData.value = {
+      duration: 5,
+      dialogues: [],
+      actingNotes: [],
+      characters: [],
+      visualAssetIds: []
+    }
+    continuity.value = {
+      useFirstFrame: true,
+      includeLocation: true,
+      referenceVideoUrls: [],
+      materialUrls: []
+    }
+    propsAuto.value = true
+    manualStartFrameUrl.value = ''
+  } else {
+    formData.value = {
+      ...storyboard,
+      duration: storyboard.duration || 5,
+      dialogues: (storyboard.dialogues || []).map((item) => ({ ...item })),
+      actingNotes: (storyboard.actingNotes || []).map((item) => ({ ...item })),
+      characters: (storyboard.characters || []).map((item) => ({ ...item })),
+      visualAssetIds: [...(storyboard.visualAssetIds || [])],
+      videoResolution: storyboard.videoResolution || undefined
+    }
+    const value = storyboard.continuity || {}
+    continuity.value = {
+      ...value,
+      useFirstFrame: value.useFirstFrame !== false,
+      includeLocation: value.includeLocation !== false,
+      referenceVideoUrls: [...(value.referenceVideoUrls || [])],
+      materialUrls: [...(value.materialUrls || [])]
+    }
+    propsAuto.value = !storyboard.visualAssetIds
+    manualStartFrameUrl.value = value.manualStartFrame?.url || ''
+  }
+  loadedSnapshot.value = snapshot()
+  if (draft) {
+    formData.value = draft.formData
+    continuity.value = draft.continuity
+    propsAuto.value = draft.propsAuto
+    manualStartFrameUrl.value = draft.manualStartFrameUrl
+  }
+}
+
+/** 构建提交的数据 */
+function buildData() {
+  return {
+    ...formData.value,
+    projectId: props.detail.project.id,
+    dialogues: formData.value.dialogues.filter((item) => item.line?.trim()),
+    actingNotes: formData.value.actingNotes.filter((item) => item.acting?.trim()),
+    characters: formData.value.characters.filter((item) => item.appearanceId),
+    // 为空表示按道具关联的镜头序号；空数组表示没有道具
+    visualAssetIds: propsAuto.value ? undefined : formData.value.visualAssetIds,
+    continuity: {
+      ...continuity.value,
+      manualStartFrame: manualStartFrameUrl.value ? { url: manualStartFrameUrl.value } : undefined
+    },
+    // 视频模型为空时清空，生成时使用默认的视频模型；分辨率空串表示不传
+    videoResolution: formData.value.videoModelId ? formData.value.videoResolution || '' : ''
+  }
+}
+
+defineExpose({ load, getState, buildData, dirty })
+</script>
+
 <template>
   <el-form :model="formData" label-width="100px">
     <el-divider content-position="left">生成设置</el-divider>
@@ -271,143 +414,3 @@
     </el-form-item>
   </el-form>
 </template>
-
-<script setup lang="ts">
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
-import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
-import { getDramaProps } from '@/views/ai1/utils/drama'
-import { getVideoModelCapability } from '@/views/ai1/utils/video'
-import { ModelSelect } from '@/views/ai1/model/components'
-import type {
-  ContinuityFormData,
-  StoryboardFieldsState,
-  StoryboardFormData
-} from './storyboard-fields'
-
-/** AI 短剧：镜头的编辑字段 */
-defineOptions({ name: 'AiDramaStoryboardFields' })
-
-const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
-
-const formData = ref<StoryboardFormData>({
-  dialogues: [],
-  actingNotes: [],
-  characters: [],
-  visualAssetIds: []
-})
-// 连续性设置：未在表单编辑的规划字段原样保留
-const continuity = ref<ContinuityFormData>({ referenceVideoUrls: [], materialUrls: [] })
-const propsAuto = ref(true) // 道具按关联的镜头自动选择：提交时道具为空
-const manualStartFrameUrl = ref('') // 手动起始帧：提交时转为连续性设置的 manualStartFrame
-const promptMode = ref<'read' | 'edit'>('read') // 提示词：默认阅读
-const videoModels = ref<AiModelRespVO[]>([]) // 视频模型列表：用于取所选模型可选的分辨率
-const loadedSnapshot = ref('') // 加载时的快照：用于判断是否有未保存的修改
-
-/** 所选视频模型可选的分辨率：与 AI 视频一致 */
-const resolutions = computed(() => {
-  const model = videoModels.value.find((item) => item.id === formData.value.videoModelId)
-  return model ? getVideoModelCapability(model.platform, model.model).resolutions : []
-})
-/** 切换视频模型后，原分辨率不可选时改为该模型的默认分辨率 */
-watch(resolutions, (list) => {
-  const resolution = formData.value.videoResolution
-  if (list.length && resolution && !list.includes(resolution)) {
-    formData.value.videoResolution = list[0]
-  }
-})
-
-const propList = computed(() => getDramaProps(props.detail.visualAssets))
-/** 站位：取自所选场景的可站位置 */
-const slots = computed(
-  () =>
-    props.detail.locations.find((item) => item.id === formData.value.locationId)?.availableSlots ||
-    []
-)
-
-/** 当前的编辑状态：切换镜头时暂存 */
-const getState = (): StoryboardFieldsState => ({
-  formData: formData.value,
-  continuity: continuity.value,
-  propsAuto: propsAuto.value,
-  manualStartFrameUrl: manualStartFrameUrl.value
-})
-const snapshot = () => JSON.stringify(getState())
-
-/** 是否有未保存的修改 */
-const dirty = computed(() => !!loadedSnapshot.value && snapshot() !== loadedSnapshot.value)
-
-/**
- * 加载镜头：复制一份（台词、表演、出场角色、道具、连续性设置），修改不影响列表；为空时为新增
- *
- * @param storyboard 镜头
- * @param draft 之前暂存的未保存修改：有时恢复它，未保存状态保留
- */
-const load = (storyboard?: AiDramaStoryboardRespVO, draft?: StoryboardFieldsState) => {
-  if (!storyboard) {
-    formData.value = {
-      duration: 5,
-      dialogues: [],
-      actingNotes: [],
-      characters: [],
-      visualAssetIds: []
-    }
-    continuity.value = {
-      useFirstFrame: true,
-      includeLocation: true,
-      referenceVideoUrls: [],
-      materialUrls: []
-    }
-    propsAuto.value = true
-    manualStartFrameUrl.value = ''
-  } else {
-    formData.value = {
-      ...storyboard,
-      duration: storyboard.duration || 5,
-      dialogues: (storyboard.dialogues || []).map((item) => ({ ...item })),
-      actingNotes: (storyboard.actingNotes || []).map((item) => ({ ...item })),
-      characters: (storyboard.characters || []).map((item) => ({ ...item })),
-      visualAssetIds: [...(storyboard.visualAssetIds || [])],
-      videoResolution: storyboard.videoResolution || undefined
-    }
-    const value = storyboard.continuity || {}
-    continuity.value = {
-      ...value,
-      useFirstFrame: value.useFirstFrame !== false,
-      includeLocation: value.includeLocation !== false,
-      referenceVideoUrls: [...(value.referenceVideoUrls || [])],
-      materialUrls: [...(value.materialUrls || [])]
-    }
-    propsAuto.value = !storyboard.visualAssetIds
-    manualStartFrameUrl.value = value.manualStartFrame?.url || ''
-  }
-  loadedSnapshot.value = snapshot()
-  if (draft) {
-    formData.value = draft.formData
-    continuity.value = draft.continuity
-    propsAuto.value = draft.propsAuto
-    manualStartFrameUrl.value = draft.manualStartFrameUrl
-  }
-}
-
-/** 构建提交的数据 */
-const buildData = () => ({
-  ...formData.value,
-  projectId: props.detail.project.id,
-  dialogues: formData.value.dialogues.filter((item) => item.line?.trim()),
-  actingNotes: formData.value.actingNotes.filter((item) => item.acting?.trim()),
-  characters: formData.value.characters.filter((item) => item.appearanceId),
-  // 为空表示按道具关联的镜头序号；空数组表示没有道具
-  visualAssetIds: propsAuto.value ? undefined : formData.value.visualAssetIds,
-  continuity: {
-    ...continuity.value,
-    manualStartFrame: manualStartFrameUrl.value ? { url: manualStartFrameUrl.value } : undefined
-  },
-  // 视频模型为空时清空，生成时使用默认的视频模型；分辨率空串表示不传
-  videoResolution: formData.value.videoModelId ? formData.value.videoResolution || '' : ''
-})
-
-defineExpose({ load, getState, buildData, dirty })
-</script>

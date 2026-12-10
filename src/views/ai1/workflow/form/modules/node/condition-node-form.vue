@@ -1,4 +1,72 @@
 <!-- AI 工作流：条件分支节点配置。按顺序求值，第一个命中的分支生效，都不命中走「默认」 -->
+<script setup lang="ts">
+import {
+  WORKFLOW_CONDITION_OPERATORS,
+  createWorkflowCondition,
+  isUnaryConditionOperator,
+  nextConditionCaseId,
+  toConditionCaseHandle,
+  type WorkflowCondition,
+  type WorkflowConditionCase
+} from '../../../utils/node'
+import NodeReferenceTags from './node-reference-tags.vue'
+
+defineOptions({ name: 'AiWorkflowConditionNodeForm' })
+
+defineProps<{
+  references: string[] // 可引用变量
+}>()
+
+const emit = defineEmits<{
+  'remove-handle': [handleId: string] // 删除分支后，编辑器需删除该端口（sourceHandle）的出边
+}>()
+
+const config = defineModel<Record<string, any>>('config', { required: true }) // 条件节点配置（data.config），直接修改画布节点数据
+
+const cases = computed<WorkflowConditionCase[]>(() => config.value.cases || []) // 分支列表；配置缺失时按空列表展示
+
+/** 最近聚焦的条件输入框，用于插入变量；非响应式，只在点击变量时读取 */
+let focused: { condition: WorkflowCondition; side: 'left' | 'right' } | undefined
+
+/** 记录聚焦的条件及左值、右值 */
+function focusOn(condition: WorkflowCondition, side: 'left' | 'right') {
+  focused = { condition, side }
+}
+
+/** 点击变量：追加到最近聚焦的输入框；未聚焦时追加到第一个条件的左值 */
+function handleInsert(reference: string) {
+  const target = focused ?? {
+    condition: config.value.cases?.[0]?.conditions?.[0],
+    side: 'left' as const
+  }
+  if (target.condition) {
+    target.condition[target.side] = (target.condition[target.side] || '') + reference
+  }
+}
+
+/** 分支编号自动生成、不可修改，保证出边 sourceHandle 稳定 */
+function handleAddCase() {
+  if (!Array.isArray(config.value.cases)) {
+    config.value.cases = []
+  }
+  const cases: WorkflowConditionCase[] = config.value.cases
+  cases.push({
+    id: nextConditionCaseId(cases),
+    logic: 'AND',
+    conditions: [createWorkflowCondition()]
+  })
+}
+
+/** 删除分支：清除聚焦记录，并通知编辑器删除该分支出口的连线 */
+function handleRemoveCase(index: number) {
+  const [removed] = config.value.cases.splice(index, 1)
+  focused = undefined
+  if (removed) {
+    emit('remove-handle', toConditionCaseHandle(removed.id))
+  }
+}
+</script>
+
 <template>
   <div>
     <div class="mb-8px text-13px text-[var(--el-text-color-secondary)]">
@@ -79,74 +147,3 @@
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </div>
 </template>
-
-<script setup lang="ts">
-import {
-  WORKFLOW_CONDITION_OPERATORS,
-  createWorkflowCondition,
-  isUnaryConditionOperator,
-  nextConditionCaseId,
-  toConditionCaseHandle,
-  type WorkflowCondition,
-  type WorkflowConditionCase
-} from '../../../utils/node'
-import NodeReferenceTags from './node-reference-tags.vue'
-
-/** AI 工作流：条件分支节点配置 */
-defineOptions({ name: 'AiWorkflowConditionNodeForm' })
-
-defineProps<{
-  references: string[] // 可引用变量
-}>()
-
-const emit = defineEmits<{
-  'remove-handle': [handleId: string] // 删除分支后，编辑器需删除该端口（sourceHandle）的出边
-}>()
-
-/** 条件节点配置（data.config），直接修改画布节点数据 */
-const config = defineModel<Record<string, any>>('config', { required: true })
-
-/** 分支列表；配置缺失时按空列表展示 */
-const cases = computed<WorkflowConditionCase[]>(() => config.value.cases || [])
-
-/** 最近聚焦的条件输入框，用于插入变量；非响应式，只在点击变量时读取 */
-let focused: { condition: WorkflowCondition; side: 'left' | 'right' } | undefined
-
-/** 记录聚焦的条件及左值、右值 */
-const focusOn = (condition: WorkflowCondition, side: 'left' | 'right') => {
-  focused = { condition, side }
-}
-
-/** 点击变量：追加到最近聚焦的输入框；未聚焦时追加到第一个条件的左值 */
-const handleInsert = (reference: string) => {
-  const target = focused ?? {
-    condition: config.value.cases?.[0]?.conditions?.[0],
-    side: 'left' as const
-  }
-  if (target.condition) {
-    target.condition[target.side] = (target.condition[target.side] || '') + reference
-  }
-}
-
-/** 分支编号自动生成、不可修改，保证出边 sourceHandle 稳定 */
-const handleAddCase = () => {
-  if (!Array.isArray(config.value.cases)) {
-    config.value.cases = []
-  }
-  const cases: WorkflowConditionCase[] = config.value.cases
-  cases.push({
-    id: nextConditionCaseId(cases),
-    logic: 'AND',
-    conditions: [createWorkflowCondition()]
-  })
-}
-
-/** 删除分支：清除聚焦记录，并通知编辑器删除该分支出口的连线 */
-const handleRemoveCase = (index: number) => {
-  const [removed] = config.value.cases.splice(index, 1)
-  focused = undefined
-  if (removed) {
-    emit('remove-handle', toConditionCaseHandle(removed.id))
-  }
-}
-</script>

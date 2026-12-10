@@ -1,4 +1,43 @@
 <!-- AI 短剧画布：节点卡片 -->
+<script setup lang="ts">
+import { Handle, Position } from '@vue-flow/core'
+
+import { DICT_TYPE } from '@/utils/dict'
+
+import {
+  DRAMA_CANVAS_ICONS as ICONS,
+  DRAMA_CANVAS_LABELS,
+  DRAMA_IMAGE_PURPOSES,
+  DramaCanvasKind,
+  DramaCanvasNode
+} from '../canvas'
+
+defineOptions({ name: 'AiDramaCanvasNodeCard' })
+
+const props = defineProps<{
+  node: DramaCanvasNode
+  selected?: boolean
+  status?: number // 关联业务数据的生成状态
+  imageUrl?: string
+  videoUrl?: string
+}>()
+
+const PLACEHOLDERS: Record<DramaCanvasKind, string> = {
+  text: '写下故事、对白或制作笔记',
+  script: '编写剧本，或连接文本节点',
+  image: '填写图片描述',
+  video: '填写视频提示词',
+  audio: '填写样音文本',
+  previs: '在 3D 导演中设计白模动作与机位',
+  group: ''
+}
+
+const purposeLabel = computed(
+  () => DRAMA_IMAGE_PURPOSES.find((item) => item.value === props.node.data.purpose)?.label
+)
+// DONE @AI：unocss 简化下？（卡片、分组、描述改为 UnoCSS；媒体区复用 3 处，保留）
+</script>
+
 <template>
   <div
     v-if="node.kind === 'group'"
@@ -24,7 +63,7 @@
         {{ DRAMA_CANVAS_LABELS[node.kind] }}
         <template v-if="node.kind === 'image'">· {{ purposeLabel }}</template>
       </span>
-      <dict-tag v-if="status !== undefined" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="status" />
+      <DictTag v-if="status !== undefined" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="status" />
       <span v-else>{{ node.data.business ? '已保存到项目' : '草稿' }}</span>
     </div>
     <div class="truncate px-12px py-8px text-14px font-600">{{ node.data.title }}</div>
@@ -52,44 +91,6 @@
     <Handle type="source" :position="Position.Right" />
   </div>
 </template>
-
-<script setup lang="ts">
-import { Handle, Position } from '@vue-flow/core'
-import { DICT_TYPE } from '@/utils/dict'
-import {
-  DRAMA_CANVAS_ICONS as ICONS,
-  DRAMA_CANVAS_LABELS,
-  DRAMA_IMAGE_PURPOSES,
-  DramaCanvasKind,
-  DramaCanvasNode
-} from '../canvas'
-
-/** AI 短剧画布：节点卡片 */
-defineOptions({ name: 'AiDramaCanvasNodeCard' })
-
-const props = defineProps<{
-  node: DramaCanvasNode
-  selected?: boolean
-  status?: number // 关联业务数据的生成状态
-  imageUrl?: string
-  videoUrl?: string
-}>()
-
-const PLACEHOLDERS: Record<DramaCanvasKind, string> = {
-  text: '写下故事、对白或制作笔记',
-  script: '编写剧本，或连接文本节点',
-  image: '填写图片描述',
-  video: '填写视频提示词',
-  audio: '填写样音文本',
-  previs: '在 3D 导演中设计白模动作与机位',
-  group: ''
-}
-
-const purposeLabel = computed(
-  () => DRAMA_IMAGE_PURPOSES.find((item) => item.value === props.node.data.purpose)?.label
-)
-// DONE @AI：unocss 简化下？（卡片、分组、描述改为 UnoCSS；媒体区复用 3 处，保留）
-</script>
 
 <style lang="scss" scoped>
 .canvas-media {

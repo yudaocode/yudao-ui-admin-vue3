@@ -1,4 +1,77 @@
 <!-- AI 短剧：新增 / 编辑场景 -->
+<script setup lang="ts">
+import type { AiDramaLocationRespVO } from '@/api/ai1/creation/drama/asset'
+
+import {
+  createDramaLocation,
+  deleteDramaLocationCandidate,
+  updateDramaLocation
+} from '@/api/ai1/creation/drama/asset'
+
+import AssetImage from './asset-image.vue'
+
+defineOptions({ name: 'AiDramaLocationForm' })
+
+const props = defineProps<{
+  projectId: number // 项目编号
+  locations: AiDramaLocationRespVO[] // 项目的场景：用于展示编辑中场景的最新候选图
+}>()
+const emit = defineEmits<{ success: [] }>()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formRef = ref()
+const formData = reactive({
+  id: undefined as number | undefined,
+  name: '',
+  description: '',
+  crowd: false,
+  crowdDescription: '',
+  availableSlots: [] as string[],
+  referenceImageUrl: '',
+  selectedIndex: undefined as number | undefined
+})
+const formRules = reactive({ name: [{ required: true, message: '名称不能为空', trigger: 'blur' }] })
+const currentLocation = computed(() => props.locations.find((item) => item.id === formData.id))
+
+/** 打开：传入场景时为编辑 */
+function open(location?: AiDramaLocationRespVO) {
+  dialogVisible.value = true
+  formData.id = location?.id
+  formData.name = location?.name || ''
+  formData.description = location?.description || ''
+  formData.crowd = !!location?.crowd
+  formData.crowdDescription = location?.crowdDescription || ''
+  formData.availableSlots = location?.availableSlots || []
+  formData.referenceImageUrl = location?.referenceImageUrl || ''
+  formData.selectedIndex = location?.selectedIndex
+}
+defineExpose({ open })
+
+/** 删除一张候选图：删除前的候选图记为上一版，可撤销 */
+async function handleDeleteCandidate(index: number) {
+  try {
+    await message.delConfirm('删除这张候选图后，可通过「撤销」恢复，是否继续？')
+    await deleteDramaLocationCandidate(formData.id!, index)
+    formData.selectedIndex = undefined
+    message.success('删除成功')
+    emit('success')
+  } catch {}
+}
+
+async function submitForm() {
+  await formRef.value.validate()
+  if (formData.id) {
+    await updateDramaLocation({ ...formData })
+  } else {
+    await createDramaLocation({ ...formData, projectId: props.projectId })
+  }
+  message.success('保存成功')
+  dialogVisible.value = false
+  emit('success')
+}
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="formData.id ? '编辑场景' : '新增场景'" width="600px">
     <el-form ref="formRef" :model="formData" :rules="formRules" label-width="90px">
@@ -66,75 +139,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { AiDramaLocationRespVO } from '@/api/ai1/creation/drama/asset'
-import {
-  createDramaLocation,
-  deleteDramaLocationCandidate,
-  updateDramaLocation
-} from '@/api/ai1/creation/drama/asset'
-import { AssetImage } from '../../../../components'
-
-/** AI 短剧：场景表单 */
-defineOptions({ name: 'AiDramaLocationForm' })
-
-const props = defineProps<{
-  projectId: number // 项目编号
-  locations: AiDramaLocationRespVO[] // 项目的场景：用于展示编辑中场景的最新候选图
-}>()
-const emit = defineEmits<{ success: [] }>()
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false)
-const formRef = ref()
-const formData = reactive({
-  id: undefined as number | undefined,
-  name: '',
-  description: '',
-  crowd: false,
-  crowdDescription: '',
-  availableSlots: [] as string[],
-  referenceImageUrl: '',
-  selectedIndex: undefined as number | undefined
-})
-const formRules = reactive({ name: [{ required: true, message: '名称不能为空', trigger: 'blur' }] })
-const currentLocation = computed(() => props.locations.find((item) => item.id === formData.id))
-
-/** 打开：传入场景时为编辑 */
-const open = (location?: AiDramaLocationRespVO) => {
-  dialogVisible.value = true
-  formData.id = location?.id
-  formData.name = location?.name || ''
-  formData.description = location?.description || ''
-  formData.crowd = !!location?.crowd
-  formData.crowdDescription = location?.crowdDescription || ''
-  formData.availableSlots = location?.availableSlots || []
-  formData.referenceImageUrl = location?.referenceImageUrl || ''
-  formData.selectedIndex = location?.selectedIndex
-}
-defineExpose({ open })
-
-/** 删除一张候选图：删除前的候选图记为上一版，可撤销 */
-const handleDeleteCandidate = async (index: number) => {
-  try {
-    await message.delConfirm('删除这张候选图后，可通过「撤销」恢复，是否继续？')
-    await deleteDramaLocationCandidate(formData.id!, index)
-    formData.selectedIndex = undefined
-    message.success('删除成功')
-    emit('success')
-  } catch {}
-}
-
-const submitForm = async () => {
-  await formRef.value.validate()
-  if (formData.id) {
-    await updateDramaLocation({ ...formData })
-  } else {
-    await createDramaLocation({ ...formData, projectId: props.projectId })
-  }
-  message.success('保存成功')
-  dialogVisible.value = false
-  emit('success')
-}
-</script>

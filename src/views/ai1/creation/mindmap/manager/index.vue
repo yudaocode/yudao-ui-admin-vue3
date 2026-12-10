@@ -1,5 +1,93 @@
+<!-- 思维导图管理列表页 -->
+<script setup lang="ts">
+import type { AiMindMapRespVO } from '@/api/ai1/creation/mindmap'
+
+import { deleteMindMap, getMindMapPage } from '@/api/ai1/creation/mindmap'
+import * as UserApi from '@/api/system/user'
+import { dateFormatter } from '@/utils/formatTime'
+import { formatTokenCount } from '@/views/ai1/utils/format'
+
+import { MindMapRight } from '../components'
+
+defineOptions({ name: 'AiMindMapManager' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<AiMindMapRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined,
+  prompt: undefined,
+  createTime: []
+})
+const queryFormRef = ref()
+const userList = ref<UserApi.UserSimpleRespVO[]>([])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMindMapPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteMindMap(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+const previewVisible = ref(false) // drawer 的显示隐藏
+const previewVisible2 = ref(false) // right 的显示隐藏
+const previewContent = ref<string | undefined>('') // 预览的导图内容；生成中、失败的记录为空
+const previewRow = ref<AiMindMapRespVO>() // 预览的记录，用于展示 Token 业务快照
+/** 预览操作按钮 */
+async function openPreview(row: AiMindMapRespVO) {
+  previewRow.value = row
+  previewVisible2.value = false
+  previewVisible.value = true
+  // 在 drawer 渲染完后，再渲染 right 预览，不然会报错，需要保证 width 宽度先出来
+  await nextTick()
+  previewVisible2.value = true
+  previewContent.value = row.generatedContent
+}
+
+/** 初始化 */
+onMounted(async () => {
+  handleRefresh()
+  // 获得用户列表
+  userList.value = await UserApi.getSimpleUserList()
+})
+</script>
+
 <template>
-  <doc-alert title="AI 思维导图" url="https://doc.iocoder.cn/ai/mindmap/" />
+  <DocAlert title="AI 思维导图" url="https://doc.iocoder.cn/ai/mindmap/" />
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -47,7 +135,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -100,7 +188,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
@@ -116,90 +204,3 @@
     />
   </el-drawer>
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiMindMapRespVO } from '@/api/ai1/creation/mindmap'
-import { deleteMindMap, getMindMapPage } from '@/api/ai1/creation/mindmap'
-import * as UserApi from '@/api/system/user'
-import { MindMapRight } from '../components'
-import { formatTokenCount } from '@/views/ai1/utils/format'
-
-/** AI 思维导图 列表 */
-defineOptions({ name: 'AiMindMapManager' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiMindMapRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  userId: undefined,
-  prompt: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getMindMapPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteMindMap(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 预览操作按钮 */
-const previewVisible = ref(false) // drawer 的显示隐藏
-const previewVisible2 = ref(false) // right 的显示隐藏
-const previewContent = ref<string | undefined>('') // 预览的导图内容；生成中、失败的记录为空
-const previewRow = ref<AiMindMapRespVO>() // 预览的记录，用于展示 Token 业务快照
-const openPreview = async (row: AiMindMapRespVO) => {
-  previewRow.value = row
-  previewVisible2.value = false
-  previewVisible.value = true
-  // 在 drawer 渲染完后，再渲染 right 预览，不然会报错，需要保证 width 宽度先出来
-  await nextTick()
-  previewVisible2.value = true
-  previewContent.value = row.generatedContent
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  getList()
-  // 获得用户列表
-  userList.value = await UserApi.getSimpleUserList()
-})
-</script>

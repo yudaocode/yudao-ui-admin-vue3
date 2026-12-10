@@ -1,4 +1,208 @@
 <!-- AI 短剧：角色详情，基本信息、形象版本、样音 -->
+<script setup lang="ts">
+import type {
+  AiDramaAppearanceRespVO,
+  AiDramaCharacterRespVO,
+  AiDramaCharacterSaveReqVO
+} from '@/api/ai1/creation/drama/asset'
+
+import {
+  createDramaAppearance,
+  createDramaAudio,
+  createDramaCharacter,
+  deleteDramaAppearance,
+  deleteDramaAppearanceCandidate,
+  deleteDramaAudio,
+  generateDramaAppearanceImage,
+  selectDramaAudio,
+  undoDramaAppearanceImage,
+  updateDramaAppearance,
+  updateDramaCharacter
+} from '@/api/ai1/creation/drama/asset'
+import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import {
+  AiDramaAudioTypeEnum,
+  AiDramaStatusEnum,
+  isAiDramaRunning
+} from '@/views/ai1/utils/constants'
+
+import { DramaAudioGenerateForm } from '../../../components'
+import AssetImage from './asset-image.vue'
+
+defineOptions({ name: 'AiDramaCharacterDrawer' })
+
+const props = defineProps<{
+  projectId: number
+  characters: AiDramaCharacterRespVO[]
+  imageModelId?: number
+}>()
+const emit = defineEmits<{ refresh: [] }>()
+const message = useMessage()
+const { t } = useI18n()
+
+const visible = ref(false)
+const characterId = ref<number>()
+const character = computed(() => props.characters.find((item) => item.id === characterId.value))
+const formRef = ref()
+const formData = ref<AiDramaCharacterSaveReqVO>({ name: '' })
+const formRules = reactive({
+  name: [{ required: true, message: '角色名称不能为空', trigger: 'blur' }]
+})
+const saving = ref(false)
+const uploadAudioUrl = ref('')
+
+const appearanceForms = reactive<Record<number, { description?: string; changeReason?: string }>>(
+  {}
+) // 形象设定的编辑表单：按形象编号，轮询刷新时不覆盖正在编辑的内容
+watch(
+  () => character.value?.appearances,
+  (appearances) => {
+    appearances?.forEach((item) => {
+      if (!appearanceForms[item.id]) {
+        appearanceForms[item.id] = {
+          description: item.description,
+          changeReason: item.changeReason
+        }
+      }
+    })
+  },
+  { immediate: true }
+)
+
+/** 打开：不传编号时为新增；编辑时复制一份角色（含性格标签），修改不影响列表 */
+function open(id?: number) {
+  visible.value = true
+  characterId.value = id
+  resetForm()
+  // DONE @AI：同别的模块提的；（改为整个赋值，直接提交 formData）
+  const item = props.characters.find((c) => c.id === id)
+  if (item) {
+    formData.value = { ...item, personalityTags: [...(item.personalityTags || [])] }
+  }
+  uploadAudioUrl.value = ''
+}
+defineExpose({ open })
+
+/** 保存角色：新增后抽屉不关闭，继续编辑形象、样音 */
+async function handleSave() {
+  await formRef.value.validate()
+  saving.value = true
+  try {
+    const data = { ...formData.value, id: characterId.value, projectId: props.projectId }
+    if (data.id) {
+      await updateDramaCharacter(data)
+    } else {
+      characterId.value = await createDramaCharacter(data)
+    }
+    message.success('保存成功')
+    emit('refresh')
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 重置表单：整体替换，不残留上次编辑的字段 */
+function resetForm() {
+  formData.value = {
+    name: '',
+    aliases: '',
+    roleLevel: undefined,
+    sex: undefined,
+    ageRange: '',
+    personalityTags: [],
+    costumeTier: undefined,
+    description: '',
+    prompt: '',
+    referenceImageUrl: '',
+    voiceDescription: '',
+    sampleText: ''
+  }
+  formRef.value?.clearValidate()
+}
+
+// ========== 形象 ==========
+
+async function handleCreateAppearance() {
+  await createDramaAppearance({ characterId: characterId.value })
+  emit('refresh')
+}
+
+async function handleSaveAppearance(appearance: AiDramaAppearanceRespVO) {
+  await updateDramaAppearance({ id: appearance.id, ...appearanceForms[appearance.id] })
+  message.success('保存成功')
+  emit('refresh')
+}
+
+async function handleSelectCandidate(appearance: AiDramaAppearanceRespVO, index: number) {
+  await updateDramaAppearance({
+    id: appearance.id,
+    ...appearanceForms[appearance.id],
+    selectedIndex: index
+  })
+  emit('refresh')
+}
+
+/** 删除一张候选图：删除前的候选图记为上一版，可撤销 */
+async function handleDeleteCandidate(appearance: AiDramaAppearanceRespVO, index: number) {
+  try {
+    await message.delConfirm('删除这张候选图后，可通过「撤销」恢复，是否继续？')
+    await deleteDramaAppearanceCandidate(appearance.id, index)
+    message.success(t('common.delSuccess'))
+    emit('refresh')
+  } catch {}
+}
+
+/** 撤销上次的候选图变更：恢复为上一版候选图 */
+async function handleUndoImage(id: number) {
+  await undoDramaAppearanceImage(id)
+  message.success('已撤销')
+  emit('refresh')
+}
+
+async function handleGenerateImage(id: number) {
+  await generateDramaAppearanceImage({ id, modelId: props.imageModelId! })
+  message.success('已提交出图')
+  emit('refresh')
+}
+
+async function handleDeleteAppearance(id: number) {
+  try {
+    await message.delConfirm()
+    await deleteDramaAppearance(id)
+    message.success(t('common.delSuccess'))
+    emit('refresh')
+  } catch {}
+}
+
+// ========== 样音 ==========
+
+async function handleUploadAudio() {
+  await createDramaAudio({
+    projectId: props.projectId,
+    characterId: characterId.value,
+    type: AiDramaAudioTypeEnum.SAMPLE,
+    fileUrl: uploadAudioUrl.value
+  })
+  uploadAudioUrl.value = ''
+  message.success('保存成功')
+  emit('refresh')
+}
+
+async function handleSelectAudio(id: number) {
+  await selectDramaAudio(id)
+  emit('refresh')
+}
+
+async function handleDeleteAudio(id: number) {
+  try {
+    await message.delConfirm()
+    await deleteDramaAudio(id)
+    message.success(t('common.delSuccess'))
+    emit('refresh')
+  } catch {}
+}
+</script>
+
 <template>
   <el-drawer
     v-model="visible"
@@ -242,207 +446,3 @@
     </template>
   </el-drawer>
 </template>
-
-<script setup lang="ts">
-import type {
-  AiDramaAppearanceRespVO,
-  AiDramaCharacterRespVO,
-  AiDramaCharacterSaveReqVO
-} from '@/api/ai1/creation/drama/asset'
-import {
-  createDramaAppearance,
-  createDramaAudio,
-  createDramaCharacter,
-  deleteDramaAppearance,
-  deleteDramaAppearanceCandidate,
-  deleteDramaAudio,
-  generateDramaAppearanceImage,
-  selectDramaAudio,
-  undoDramaAppearanceImage,
-  updateDramaAppearance,
-  updateDramaCharacter
-} from '@/api/ai1/creation/drama/asset'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import {
-  AiDramaAudioTypeEnum,
-  AiDramaStatusEnum,
-  isAiDramaRunning
-} from '@/views/ai1/utils/constants'
-import { AssetImage } from '../../../../components'
-import { DramaAudioGenerateForm } from '../../../components'
-
-/** AI 短剧：角色详情 */
-defineOptions({ name: 'AiDramaCharacterDrawer' })
-
-const props = defineProps<{
-  projectId: number
-  characters: AiDramaCharacterRespVO[]
-  imageModelId?: number
-}>()
-const emit = defineEmits<{ refresh: [] }>()
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const visible = ref(false)
-const characterId = ref<number>()
-const character = computed(() => props.characters.find((item) => item.id === characterId.value))
-const formRef = ref()
-const formData = ref<AiDramaCharacterSaveReqVO>({ name: '' })
-const formRules = reactive({
-  name: [{ required: true, message: '角色名称不能为空', trigger: 'blur' }]
-})
-const saving = ref(false)
-const uploadAudioUrl = ref('')
-
-// 形象设定的编辑表单：按形象编号，轮询刷新时不覆盖正在编辑的内容
-const appearanceForms = reactive<Record<number, { description?: string; changeReason?: string }>>(
-  {}
-)
-watch(
-  () => character.value?.appearances,
-  (appearances) => {
-    appearances?.forEach((item) => {
-      if (!appearanceForms[item.id]) {
-        appearanceForms[item.id] = {
-          description: item.description,
-          changeReason: item.changeReason
-        }
-      }
-    })
-  },
-  { immediate: true }
-)
-
-/** 打开：不传编号时为新增；编辑时复制一份角色（含性格标签），修改不影响列表 */
-const open = (id?: number) => {
-  visible.value = true
-  characterId.value = id
-  resetForm()
-  // DONE @AI：同别的模块提的；（改为整个赋值，直接提交 formData）
-  const item = props.characters.find((c) => c.id === id)
-  if (item) {
-    formData.value = { ...item, personalityTags: [...(item.personalityTags || [])] }
-  }
-  uploadAudioUrl.value = ''
-}
-defineExpose({ open })
-
-/** 保存角色：新增后抽屉不关闭，继续编辑形象、样音 */
-const handleSave = async () => {
-  await formRef.value.validate()
-  saving.value = true
-  try {
-    const data = { ...formData.value, id: characterId.value, projectId: props.projectId }
-    if (data.id) {
-      await updateDramaCharacter(data)
-    } else {
-      characterId.value = await createDramaCharacter(data)
-    }
-    message.success('保存成功')
-    emit('refresh')
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 重置表单：整体替换，不残留上次编辑的字段 */
-const resetForm = () => {
-  formData.value = {
-    name: '',
-    aliases: '',
-    roleLevel: undefined,
-    sex: undefined,
-    ageRange: '',
-    personalityTags: [],
-    costumeTier: undefined,
-    description: '',
-    prompt: '',
-    referenceImageUrl: '',
-    voiceDescription: '',
-    sampleText: ''
-  }
-  formRef.value?.clearValidate()
-}
-
-// ========== 形象 ==========
-
-const handleCreateAppearance = async () => {
-  await createDramaAppearance({ characterId: characterId.value })
-  emit('refresh')
-}
-
-const handleSaveAppearance = async (appearance: AiDramaAppearanceRespVO) => {
-  await updateDramaAppearance({ id: appearance.id, ...appearanceForms[appearance.id] })
-  message.success('保存成功')
-  emit('refresh')
-}
-
-const handleSelectCandidate = async (appearance: AiDramaAppearanceRespVO, index: number) => {
-  await updateDramaAppearance({
-    id: appearance.id,
-    ...appearanceForms[appearance.id],
-    selectedIndex: index
-  })
-  emit('refresh')
-}
-
-/** 删除一张候选图：删除前的候选图记为上一版，可撤销 */
-const handleDeleteCandidate = async (appearance: AiDramaAppearanceRespVO, index: number) => {
-  try {
-    await message.delConfirm('删除这张候选图后，可通过「撤销」恢复，是否继续？')
-    await deleteDramaAppearanceCandidate(appearance.id, index)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
-}
-
-/** 撤销上次的候选图变更：恢复为上一版候选图 */
-const handleUndoImage = async (id: number) => {
-  await undoDramaAppearanceImage(id)
-  message.success('已撤销')
-  emit('refresh')
-}
-
-const handleGenerateImage = async (id: number) => {
-  await generateDramaAppearanceImage({ id, modelId: props.imageModelId! })
-  message.success('已提交出图')
-  emit('refresh')
-}
-
-const handleDeleteAppearance = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await deleteDramaAppearance(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
-}
-
-// ========== 样音 ==========
-
-const handleUploadAudio = async () => {
-  await createDramaAudio({
-    projectId: props.projectId,
-    characterId: characterId.value,
-    type: AiDramaAudioTypeEnum.SAMPLE,
-    fileUrl: uploadAudioUrl.value
-  })
-  uploadAudioUrl.value = ''
-  message.success('保存成功')
-  emit('refresh')
-}
-
-const handleSelectAudio = async (id: number) => {
-  await selectDramaAudio(id)
-  emit('refresh')
-}
-
-const handleDeleteAudio = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await deleteDramaAudio(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
-}
-</script>

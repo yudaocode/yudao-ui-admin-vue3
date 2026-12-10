@@ -1,1 +1,1 @@
-export { default as SkillSelect } from './SkillSelect.vue'
+export { default as SkillSelect } from './skill-select.vue'

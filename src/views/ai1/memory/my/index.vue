@@ -1,5 +1,43 @@
+<!-- 我的长期记忆页 -->
+<script setup lang="ts">
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+
+import { getSimpleAgentList } from '@/api/ai1/agent'
+import { SessionMemoryDrawer } from '@/views/ai1/session/components'
+
+defineOptions({ name: 'AiMemoryMy' })
+
+const loading = ref(false)
+const keyword = ref('')
+const agents = ref<AiAgentRespVO[]>([]) // 已开启记忆的可用 Agent
+const selectedAgentId = ref<number>()
+const memoryRef = ref<InstanceType<typeof SessionMemoryDrawer>>()
+
+const filteredAgents = computed(() => {
+  const search = keyword.value.trim().toLowerCase()
+  return agents.value.filter((agent) => agent.name.toLowerCase().includes(search))
+})
+
+/** 打开个人记忆编辑 */
+async function openMemory(agent: AiAgentRespVO) {
+  selectedAgentId.value = agent.id
+  await nextTick()
+  await memoryRef.value?.open()
+}
+
+/** 加载可用 Agent */
+onMounted(async () => {
+  loading.value = true
+  try {
+    agents.value = (await getSimpleAgentList()).filter((agent) => agent.memoryEnabled)
+  } finally {
+    loading.value = false
+  }
+})
+</script>
+
 <template>
-  <doc-alert title="Memory 记忆" url="https://doc.iocoder.cn/ai/memory/" />
+  <DocAlert title="Memory 记忆" url="https://doc.iocoder.cn/ai/memory/" />
   <ContentWrap>
     <div class="mb-16px flex flex-wrap items-center justify-between gap-12px">
       <h2 class="m-0 text-18px font-600">我的记忆</h2>
@@ -26,39 +64,3 @@
   </ContentWrap>
   <SessionMemoryDrawer ref="memoryRef" :agent-id="selectedAgentId" />
 </template>
-
-<script setup lang="ts">
-import type { AiAgentRespVO } from '@/api/ai1/agent'
-import { getSimpleAgentList } from '@/api/ai1/agent'
-import { SessionMemoryDrawer } from '@/views/ai1/session/components'
-
-defineOptions({ name: 'AiMemoryMy' })
-
-const loading = ref(false) // 加载中
-const keyword = ref('') // Agent 筛选关键词
-const agents = ref<AiAgentRespVO[]>([]) // 已开启记忆的可用 Agent
-const selectedAgentId = ref<number>() // 当前编辑的 Agent
-const memoryRef = ref<InstanceType<typeof SessionMemoryDrawer>>()
-
-const filteredAgents = computed(() => {
-  const search = keyword.value.trim().toLowerCase()
-  return agents.value.filter((agent) => agent.name.toLowerCase().includes(search))
-})
-
-/** 打开个人记忆编辑 */
-const openMemory = async (agent: AiAgentRespVO) => {
-  selectedAgentId.value = agent.id
-  await nextTick()
-  await memoryRef.value?.open()
-}
-
-/** 加载可用 Agent */
-onMounted(async () => {
-  loading.value = true
-  try {
-    agents.value = (await getSimpleAgentList()).filter((agent) => agent.memoryEnabled)
-  } finally {
-    loading.value = false
-  }
-})
-</script>

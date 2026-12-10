@@ -1,5 +1,79 @@
+<!-- 知识库分段查看、新增和编辑表单 -->
+<script setup lang="ts">
+import type { AiKnowledgeChunkRespVO, AiKnowledgeChunkSaveReqVO } from '@/api/ai1/knowledge/chunk'
+
+import { DICT_TYPE } from '@/utils/dict'
+import {
+  createKnowledgeChunk,
+  getKnowledgeChunk,
+  updateKnowledgeChunk
+} from '@/api/ai1/knowledge/chunk'
+
+defineOptions({ name: 'KnowledgeChunkForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => {
+  if (isView.value) return '查看分段'
+  return `${formType.value === 'create' ? '新增' : '编辑'}分段`
+})
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：view - 查看；create - 新增；update - 修改
+const isView = computed(() => formType.value === 'view')
+const formData = ref<Partial<AiKnowledgeChunkRespVO>>({
+  id: undefined,
+  documentId: undefined,
+  content: undefined
+})
+const formRules = reactive({
+  content: [{ required: true, message: '分段内容不能为空', trigger: 'blur' }]
+})
+const formRef = ref()
+
+/** 打开弹窗 */
+async function open(type: string, id?: number, documentId?: number, documentName?: string) {
+  dialogVisible.value = true
+  formType.value = type
+  formData.value = { id: undefined, documentId, documentName, content: undefined }
+  formRef.value?.resetFields()
+  // 查看/修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getKnowledgeChunk(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+defineExpose({ open })
+
+const emit = defineEmits<{ success: [] }>()
+/** 提交表单 */
+async function submitForm() {
+  await formRef.value.validate()
+  formLoading.value = true
+  try {
+    const data = formData.value as AiKnowledgeChunkSaveReqVO
+    if (formType.value === 'create') {
+      await createKnowledgeChunk(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateKnowledgeChunk(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="640px">
+  <Dialog :title="title" v-model="dialogVisible" width="640px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -12,14 +86,14 @@
       </el-form-item>
       <template v-if="formType !== 'create'">
         <el-form-item label="来源">
-          <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="formData.source!" />
+          <DictTag :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="formData.source!" />
         </el-form-item>
         <el-form-item label="Token 数">{{ formData.tokens ?? '-' }}</el-form-item>
         <el-form-item v-if="isView" label="召回次数">
           <span>{{ formData.retrievalCount ?? 0 }}</span>
         </el-form-item>
         <el-form-item v-if="isView" label="状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData.status!" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="formData.status!" />
         </el-form-item>
       </template>
       <el-form-item label="分段内容" prop="content">
@@ -41,74 +115,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import type { AiKnowledgeChunkRespVO, AiKnowledgeChunkSaveReqVO } from '@/api/ai1/knowledge/chunk'
-import {
-  createKnowledgeChunk,
-  getKnowledgeChunk,
-  updateKnowledgeChunk
-} from '@/api/ai1/knowledge/chunk'
-
-/** AI 知识库分段：查看、新增、编辑 */
-defineOptions({ name: 'KnowledgeChunkForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：view - 查看；create - 新增；update - 修改
-const isView = computed(() => formType.value === 'view')
-const formData = ref<Partial<AiKnowledgeChunkRespVO>>({
-  id: undefined,
-  documentId: undefined,
-  content: undefined
-})
-const formRules = reactive({
-  content: [{ required: true, message: '分段内容不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number, documentId?: number, documentName?: string) => {
-  dialogVisible.value = true
-  formType.value = type
-  dialogTitle.value = type === 'view' ? '查看分段' : t('action.' + type)
-  formData.value = { id: undefined, documentId, documentName, content: undefined }
-  formRef.value?.resetFields()
-  // 查看/修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getKnowledgeChunk(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = formData.value as AiKnowledgeChunkSaveReqVO
-    if (formType.value === 'create') {
-      await createKnowledgeChunk(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateKnowledgeChunk(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-</script>

@@ -59,7 +59,7 @@ export interface AiWorkflowNodeRunRespVO {
   nodeKey: string // 节点编号
   iterationIndex?: number // 循环轮次，从 0 开始；循环外为 -1
   nodeName?: string | null // 节点名称，取自本次运行的图
-  nodeType: string // 节点类型，取自本次运行的图
+  nodeType: string // 节点类型，参见 AiWorkflowNodeTypeEnum 枚举；取自本次运行的图
   status: number // 状态，参见 AiWorkflowNodeRunStatusEnum 枚举
   inputs?: Record<string, unknown> | null // 解析引用后的输入，完整保存
   outputs?: Record<string, unknown> | null // 输出，完整保存
@@ -90,17 +90,17 @@ export const confirmWorkflowRun = async (data: AiWorkflowRunConfirmReqVO) => {
   return await request.post<boolean>({ url: '/ai1/workflow/run/confirm', data })
 }
 
-/** 获得 AI 工作流运行（含节点摘要），运行中按 1 秒轮询 */
+/** 查询 AI 工作流运行：含节点摘要，运行中按 1 秒轮询 */
 export const getWorkflowRun = async (id: number) => {
   return await request.get<AiWorkflowRunRespVO>({ url: '/ai1/workflow/run/get?id=' + id })
 }
 
-/** 获得 AI 工作流运行使用的图（JSON 字符串） */
+/** 查询 AI 工作流运行的图：JSON 字符串 */
 export const getWorkflowRunGraph = async (id: number) => {
   return await request.get<string>({ url: '/ai1/workflow/run/get-graph?id=' + id })
 }
 
-/** 获得 AI 工作流节点运行的输入输出快照；循环体内的节点按轮次获取 */
+/** 查询 AI 工作流节点运行：输入输出快照；循环体内的节点按轮次获取 */
 export const getWorkflowRunNode = async (runId: number, nodeKey: string, iterationIndex?: number) => {
   return await request.get<AiWorkflowNodeRunRespVO>({
     url: '/ai1/workflow/run/get-node',
@@ -108,7 +108,7 @@ export const getWorkflowRunNode = async (runId: number, nodeKey: string, iterati
   })
 }
 
-/** 获得 AI 工作流运行分页 */
+/** 查询 AI 工作流运行分页 */
 export const getWorkflowRunPage = async (params: AiWorkflowRunPageReqVO) => {
   return await request.get<PageResult<AiWorkflowRunRespVO[]>>({
     url: '/ai1/workflow/run/page',

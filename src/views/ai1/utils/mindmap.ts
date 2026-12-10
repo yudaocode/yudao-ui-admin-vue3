@@ -16,7 +16,7 @@ const AUTOLINK_PATTERN =
  * 渲染前处理 Markdown：沿用原规则去掉 ``` 行与部分 Markdown 符号；
  * 但链接 / 图片的目标（](...) 段）与自动链接 <...> 先用私有区字符占位、处理后原样放回，避免 URL 中的 _ * ~ ` > 被删除
  */
-export const processMindMapContent = (text: string): string => {
+export function processMindMapContent(text: string): string {
   return text
     .split('\n')
     .filter((line) => !line.includes('```'))
@@ -35,7 +35,7 @@ export const processMindMapContent = (text: string): string => {
 /**
  * 计算 PNG 导出倍数：目标 4 倍，单边不超过 16384、总像素不超过 16777216（保守设计值）；降到 1 倍仍超出、或尺寸无效时返回 0
  */
-export const getMindMapExportScale = (width: number, height: number): number => {
+export function getMindMapExportScale(width: number, height: number): number {
   if (!(width > 0) || !(height > 0)) {
     return 0
   }
@@ -51,7 +51,7 @@ export const getMindMapExportScale = (width: number, height: number): number => 
 /**
  * 根标题转为导出文件名：去掉控制字符，把 \ / : * ? " < > | 换成空格，截到 80 个字符；为空时用“思维导图”
  */
-export const buildMindMapFileName = (title: string | null | undefined): string => {
+export function buildMindMapFileName(title: string | null | undefined): string {
   const name = Array.from(
     (title || '')
       .replace(/[\u0000-\u001f\u007f]/g, '')

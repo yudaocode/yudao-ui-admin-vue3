@@ -1,9 +1,9 @@
 import request from '@/config/axios'
 
-/** AI 知识库分页 Request VO */
+/** AI 知识库的分页 Request VO */
 export interface AiKnowledgePageReqVO extends PageParam {
   name?: string // 知识库名称，模糊匹配
-  status?: number // 状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   publicStatus?: boolean // 是否公开
   userId?: number // 创建者编号；【我的】接口由后端填充，不传
   createTime?: string[] // 创建时间
@@ -45,8 +45,8 @@ export interface AiKnowledgeSaveReqVO {
   embeddingModelId: number // 向量模型编号
   rerankModelId?: number // 重排模型编号
   ocrModelId?: number // 图片 OCR 模型编号
-  retrievalMode: string // 检索模式：VECTOR / KEYWORD / HYBRID
-  status: number // 状态
+  retrievalMode: string // 检索模式，参见 AiKnowledgeRetrievalModeEnum 枚举
+  status: number // 状态，参见 CommonStatusEnum 枚举
   searchConfig: AiKnowledgeSearchConfig // 检索配置
   parseConfig?: AiKnowledgeParseConfig // 解析配置
   dedupConfig?: AiKnowledgeDedupConfig // 去重配置
@@ -58,7 +58,7 @@ export interface AiKnowledgeRespVO {
   name: string // 知识库名称
   description?: string // 知识库描述
   avatar?: string // 头像
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   userId?: number // 创建者编号
   ownerName?: string // 所有者昵称（控制台）
   publicStatus?: boolean // 是否公开到市场（仅控制台使用）
@@ -68,8 +68,8 @@ export interface AiKnowledgeRespVO {
   rerankModel?: string // 重排模型标识快照
   rerankModelId?: number // 重排模型编号
   ocrModelId?: number // 图片 OCR 模型编号
-  retrievalMode: string // 检索模式：VECTOR / KEYWORD / HYBRID
-  searchIndexStatus?: number // 全文索引状态（只读）：0 未构建；10 构建中；20 就绪；30 失败
+  retrievalMode: string // 检索模式，参见 AiKnowledgeRetrievalModeEnum 枚举
+  searchIndexStatus?: number // 全文索引状态（只读），参见 AiKnowledgeSearchIndexStatusEnum 枚举
   searchConfig?: AiKnowledgeSearchConfig // 检索配置
   parseConfig?: AiKnowledgeParseConfig // 解析配置
   dedupConfig?: AiKnowledgeDedupConfig // 去重配置
@@ -81,19 +81,19 @@ export interface AiKnowledgeRespVO {
   updateTime?: Date // 更新时间
 }
 
-/** AI 知识库检索配置修改 Request VO */
+/** AI 知识库更新检索配置（召回测试“保存为库配置”）Request VO */
 export interface AiKnowledgeUpdateSearchConfigReqVO {
   id: number // 编号
   searchConfig: AiKnowledgeSearchConfig // 检索配置，逐字段合并
   rerankModelId?: number | null // 重排模型编号，为空表示关闭重排
 }
 
-/** 获得知识库分页（控制台） */
+/** 查询知识库分页（控制台） */
 export const getKnowledgePage = async (params: AiKnowledgePageReqVO) => {
   return await request.get<PageResult<AiKnowledgeRespVO[]>>({ url: '/ai1/knowledge/page', params })
 }
 
-/** 获得【我的】知识库分页 */
+/** 查询【我的】知识库分页 */
 export const getKnowledgeMyPage = async (params: AiKnowledgePageReqVO) => {
   return await request.get<PageResult<AiKnowledgeRespVO[]>>({
     url: '/ai1/knowledge/my-page',
@@ -101,7 +101,7 @@ export const getKnowledgeMyPage = async (params: AiKnowledgePageReqVO) => {
   })
 }
 
-/** 获得知识库市场分页：只返回摘要 */
+/** 查询知识库市场分页：只返回摘要 */
 export const getKnowledgeMarketPage = async (params: AiKnowledgePageReqVO) => {
   return await request.get<PageResult<AiKnowledgeRespVO[]>>({
     url: '/ai1/knowledge/market-page',
@@ -109,12 +109,12 @@ export const getKnowledgeMarketPage = async (params: AiKnowledgePageReqVO) => {
   })
 }
 
-/** 获得知识库 */
+/** 查询知识库 */
 export const getKnowledge = async (id: number) => {
   return await request.get<AiKnowledgeRespVO>({ url: '/ai1/knowledge/get?id=' + id })
 }
 
-/** 创建【我的】知识库 */
+/** 新增【我的】知识库 */
 export const createKnowledgeMy = async (data: AiKnowledgeSaveReqVO) => {
   return await request.post<number>({ url: '/ai1/knowledge/create-my', data })
 }
@@ -124,7 +124,7 @@ export const updateKnowledgeMy = async (data: AiKnowledgeSaveReqVO) => {
   return await request.put<boolean>({ url: '/ai1/knowledge/update-my', data })
 }
 
-/** 更新知识库公开状态（控制台）：公开、下架 */
+/** 上架、下架知识库市场 */
 export const updateKnowledgePublicStatus = async (id: number, publicStatus: boolean) => {
   return await request.put<boolean>({
     url: '/ai1/knowledge/update-public-status',
@@ -137,17 +137,17 @@ export const deleteKnowledgeMy = async (id: number) => {
   return await request.delete<boolean>({ url: '/ai1/knowledge/delete-my?id=' + id })
 }
 
-/** 召回测试：保存为库配置（searchConfig 逐字段合并；rerankModelId 为空表示关闭重排） */
+/** 更新【我的】知识库检索配置：保存为库配置（searchConfig 逐字段合并；rerankModelId 为空表示关闭重排） */
 export const updateKnowledgeSearchConfig = async (data: AiKnowledgeUpdateSearchConfigReqVO) => {
   return await request.put<boolean>({ url: '/ai1/knowledge/update-search-config', data })
 }
 
-/** 重建向量与全文索引（异步） */
+/** 重建【我的】知识库全文索引：异步执行 */
 export const rebuildKnowledgeIndex = async (id: number) => {
   return await request.post<boolean>({ url: '/ai1/knowledge/rebuild-index?id=' + id })
 }
 
-/** 获得当前用户可用的知识库精简列表 */
+/** 查询可用知识库精简列表 */
 export const getSimpleKnowledgeList = async () => {
   return await request.get<AiKnowledgeRespVO[]>({ url: '/ai1/knowledge/simple-list' })
 }

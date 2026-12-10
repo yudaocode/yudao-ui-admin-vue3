@@ -1,4 +1,23 @@
 <!-- AI 工作流：知识检索节点配置；检索参数留空时使用知识库自身配置 -->
+<script setup lang="ts">
+import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import { KnowledgeSelect } from '@/views/ai1/knowledge/components'
+import NodeReferenceTags from './node-reference-tags.vue'
+
+defineOptions({ name: 'AiWorkflowKnowledgeNodeForm' })
+
+defineProps<{
+  references: string[] // 可引用变量
+}>()
+
+const config = defineModel<Record<string, any>>('config', { required: true })
+
+/** 点击变量：追加到查询内容 */
+function handleInsert(reference: string) {
+  config.value.query = (config.value.query || '') + reference
+}
+</script>
+
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="知识库" required>
@@ -88,23 +107,3 @@
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </el-form>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import { KnowledgeSelect } from '@/views/ai1/knowledge/components'
-import NodeReferenceTags from './node-reference-tags.vue'
-
-/** AI 工作流：知识检索节点配置 */
-defineOptions({ name: 'AiWorkflowKnowledgeNodeForm' })
-
-defineProps<{
-  references: string[] // 可引用变量
-}>()
-
-const config = defineModel<Record<string, any>>('config', { required: true })
-
-/** 点击变量：追加到查询内容 */
-const handleInsert = (reference: string) => {
-  config.value.query = (config.value.query || '') + reference
-}
-</script>

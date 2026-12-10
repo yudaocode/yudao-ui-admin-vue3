@@ -1,4 +1,21 @@
 <!-- AI 工作流：联网搜索节点配置 -->
+<script setup lang="ts">
+import NodeReferenceTags from './node-reference-tags.vue'
+
+defineOptions({ name: 'AiWorkflowSearchNodeForm' })
+
+defineProps<{
+  references: string[] // 可引用变量
+}>()
+
+const config = defineModel<Record<string, any>>('config', { required: true })
+
+/** 点击变量：追加到搜索内容 */
+function handleInsert(reference: string) {
+  config.value.query = (config.value.query || '') + reference
+}
+</script>
+
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="搜索内容" required>
@@ -62,21 +79,3 @@
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </el-form>
 </template>
-
-<script setup lang="ts">
-import NodeReferenceTags from './node-reference-tags.vue'
-
-/** AI 工作流：联网搜索节点配置 */
-defineOptions({ name: 'AiWorkflowSearchNodeForm' })
-
-defineProps<{
-  references: string[] // 可引用变量
-}>()
-
-const config = defineModel<Record<string, any>>('config', { required: true })
-
-/** 点击变量：追加到搜索内容 */
-const handleInsert = (reference: string) => {
-  config.value.query = (config.value.query || '') + reference
-}
-</script>

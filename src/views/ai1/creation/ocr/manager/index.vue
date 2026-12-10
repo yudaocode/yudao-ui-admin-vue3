@@ -1,5 +1,92 @@
+<!-- 文字识别记录管理列表页 -->
+<script setup lang="ts">
+import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
+
+import { deleteOcr, getOcrPage } from '@/api/ai1/creation/ocr'
+import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
+import { UserSelect } from '@/views/system/user/components'
+
+import OcrDetail from './modules/detail.vue'
+
+defineOptions({ name: 'AiOcrManager' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<AiOcrRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined,
+  platform: undefined,
+  status: undefined,
+  fileName: undefined,
+  createTime: []
+})
+const queryFormRef = ref()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getOcrPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 识别耗时：毫秒转秒 */
+function formatOcrDuration(duration?: number) {
+  if (duration === undefined || duration === null) {
+    return '-'
+  }
+  return `${(duration / 1000).toFixed(1)} 秒`
+}
+
+const detailRef = ref()
+/** 详情 */
+function handleDetail(id: number) {
+  detailRef.value.open(id)
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteOcr(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="AI 图片识别" url="https://doc.iocoder.cn/ai/ocr/" />
+  <DocAlert title="AI 图片识别" url="https://doc.iocoder.cn/ai/ocr/" />
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -56,7 +143,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -89,7 +176,7 @@
       </el-table-column>
       <el-table-column label="平台" align="center" prop="platform" width="120">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="row.platform" />
+          <DictTag :type="DICT_TYPE.AI_PLATFORM" :value="row.platform" />
         </template>
       </el-table-column>
       <el-table-column label="模型" align="center" prop="modelName" min-width="160">
@@ -115,7 +202,12 @@
       />
       <el-table-column label="操作" align="right" width="120" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)" v-hasPermi="['ai1:ocr:query']">
+          <el-button
+            link
+            type="primary"
+            @click="handleDetail(row.id)"
+            v-hasPermi="['ai1:ocr:query']"
+          >
             详情
           </el-button>
           <el-button
@@ -134,96 +226,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 详情弹窗 -->
   <OcrDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
-import { deleteOcr, getOcrPage } from '@/api/ai1/creation/ocr'
-import { UserSelect } from '@/views/system/user/components'
-import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
-import OcrDetail from './modules/detail.vue'
-
-/** AI 文字识别 列表 */
-defineOptions({ name: 'AiOcrManager' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiOcrRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  userId: undefined,
-  platform: undefined,
-  status: undefined,
-  fileName: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getOcrPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 识别耗时：毫秒转秒 */
-const formatOcrDuration = (duration?: number) => {
-  if (duration === undefined || duration === null) {
-    return '-'
-  }
-  return `${(duration / 1000).toFixed(1)} 秒`
-}
-
-/** 详情 */
-const detailRef = ref()
-const openDetail = (id: number) => {
-  detailRef.value.open(id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteOcr(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

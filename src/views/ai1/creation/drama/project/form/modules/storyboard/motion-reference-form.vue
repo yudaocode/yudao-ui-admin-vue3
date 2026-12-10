@@ -1,4 +1,43 @@
 <!-- AI 短剧：添加动作参考视频；可在镜头的动作参考视频中选用 -->
+<script setup lang="ts">
+import { createDramaMotionReference } from '@/api/ai1/creation/drama/asset'
+
+defineOptions({ name: 'AiDramaMotionReferenceForm' })
+
+const props = defineProps<{ projectId: number }>()
+const emit = defineEmits<{ success: [] }>()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const saving = ref(false)
+const formRef = ref()
+const formData = reactive({ name: '', fileUrl: '' })
+const formRules = reactive({
+  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
+  fileUrl: [{ required: true, message: '请上传视频', trigger: 'change' }]
+})
+
+function open() {
+  formData.name = ''
+  formData.fileUrl = ''
+  dialogVisible.value = true
+}
+defineExpose({ open })
+
+async function submitForm() {
+  await formRef.value.validate()
+  saving.value = true
+  try {
+    await createDramaMotionReference({ projectId: props.projectId, ...formData })
+    message.success('已添加')
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="添加动作参考" width="560px">
     <el-form ref="formRef" :model="formData" :rules="formRules" label-width="90px">
@@ -24,43 +63,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { createDramaMotionReference } from '@/api/ai1/creation/drama/asset'
-
-/** AI 短剧：添加动作参考视频 */
-defineOptions({ name: 'AiDramaMotionReferenceForm' })
-
-const props = defineProps<{ projectId: number }>()
-const emit = defineEmits<{ success: [] }>()
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false)
-const saving = ref(false)
-const formRef = ref()
-const formData = reactive({ name: '', fileUrl: '' })
-const formRules = reactive({
-  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
-  fileUrl: [{ required: true, message: '请上传视频', trigger: 'change' }]
-})
-
-const open = () => {
-  formData.name = ''
-  formData.fileUrl = ''
-  dialogVisible.value = true
-}
-defineExpose({ open })
-
-const submitForm = async () => {
-  await formRef.value.validate()
-  saving.value = true
-  try {
-    await createDramaMotionReference({ projectId: props.projectId, ...formData })
-    message.success('已添加')
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    saving.value = false
-  }
-}
-</script>

@@ -1,4 +1,31 @@
-<!-- AI 视频：服务商、模型选择 -->
+<!-- AI 视频：服务商、模型选择；服务商跟随选中的模型，切换服务商时选中它的第一个模型 -->
+<script setup lang="ts">
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import { getDictLabel, DICT_TYPE } from '@/utils/dict'
+
+defineOptions({ name: 'AiVideoModelSelect' })
+
+const props = defineProps<{
+  models: AiModelRespVO[] // 当前创作类型可用的模型
+}>()
+const modelId = defineModel<number>()
+const emit = defineEmits<{ change: [] }>() // 用户切换服务商、模型时触发
+
+const platformList = computed(() => [...new Set(props.models.map((item) => item.platform))]) // 可用的服务商
+
+/** 当前服务商：取选中模型的服务商；切换时选中该服务商的第一个模型 */
+const platform = computed({
+  get: () => props.models.find((item) => item.id === modelId.value)?.platform,
+  set: (value) => {
+    modelId.value = props.models.find((item) => item.platform === value)?.id
+    emit('change')
+  }
+})
+
+const modelList = computed(() => props.models.filter((item) => item.platform === platform.value)) // 当前服务商的模型
+</script>
+
 <template>
   <el-form-item label="服务商">
     <el-select v-model="platform" placeholder="请选择服务商" class="!w-full">
@@ -30,32 +57,3 @@
     </div>
   </el-form-item>
 </template>
-
-<script setup lang="ts">
-import { getDictLabel, DICT_TYPE } from '@/utils/dict'
-import type { AiModelRespVO } from '@/api/ai1/model'
-
-/** AI 视频：服务商、模型选择；服务商跟随选中的模型，切换服务商时选中它的第一个模型 */
-defineOptions({ name: 'AiVideoModelSelect' })
-
-const props = defineProps<{
-  models: AiModelRespVO[] // 当前创作类型可用的模型
-}>()
-const modelId = defineModel<number>() // 选中的模型编号
-const emit = defineEmits<{ change: [] }>() // 用户切换服务商、模型时触发
-
-/** 可用的服务商 */
-const platformList = computed(() => [...new Set(props.models.map((item) => item.platform))])
-
-/** 当前服务商：取选中模型的服务商；切换时选中该服务商的第一个模型 */
-const platform = computed({
-  get: () => props.models.find((item) => item.id === modelId.value)?.platform,
-  set: (value) => {
-    modelId.value = props.models.find((item) => item.platform === value)?.id
-    emit('change')
-  }
-})
-
-/** 当前服务商的模型 */
-const modelList = computed(() => props.models.filter((item) => item.platform === platform.value))
-</script>

@@ -114,7 +114,7 @@ export interface AiDramaCharacterRespVO {
   name: string // 角色名称
   aliases?: string // 别名、称呼，多个以逗号分隔
   roleLevel?: string // 角色层级，参见 AiDramaCharacterRoleLevelEnum 枚举
-  sex?: number // 性别
+  sex?: number // 性别，参见 SexEnum 枚举
   ageRange?: string // 年龄段
   personalityTags?: string[] // 性格标签
   costumeTier?: number // 服装华丽度，参见 AiDramaCharacterCostumeTierEnum 枚举
@@ -135,7 +135,7 @@ export interface AiDramaCharacterSaveReqVO {
   name: string // 角色名称
   aliases?: string // 别名、称呼，多个以逗号分隔
   roleLevel?: string // 角色层级，参见 AiDramaCharacterRoleLevelEnum 枚举
-  sex?: number // 性别
+  sex?: number // 性别，参见 SexEnum 枚举
   ageRange?: string // 年龄段
   personalityTags?: string[] // 性格标签
   costumeTier?: number // 服装华丽度，参见 AiDramaCharacterCostumeTierEnum 枚举
@@ -220,12 +220,12 @@ export interface AiDramaVisualAssetSaveReqVO {
 
 const GENERATE_TIMEOUT = 5 * 60 * 1000 // 同步调用模型生成，超时时间放宽到 5 分钟
 
-/** 创建角色：同时创建主形象（序号 0） */
+/** 新增角色：同时创建主形象（序号 0） */
 export const createDramaCharacter = async (data: AiDramaCharacterSaveReqVO) => {
   return await request.post<number>({ url: `/ai1/drama/asset/character/create`, data })
 }
 
-/** 修改角色 */
+/** 更新角色 */
 export const updateDramaCharacter = async (data: AiDramaCharacterSaveReqVO) => {
   return await request.put<boolean>({ url: `/ai1/drama/asset/character/update`, data })
 }
@@ -235,12 +235,12 @@ export const deleteDramaCharacter = async (id: number) => {
   return await request.delete<boolean>({ url: `/ai1/drama/asset/character/delete?id=${id}` })
 }
 
-/** 创建角色形象 */
+/** 新增角色形象 */
 export const createDramaAppearance = async (data: AiDramaAppearanceSaveReqVO) => {
   return await request.post<number>({ url: `/ai1/drama/asset/appearance/create`, data })
 }
 
-/** 修改角色形象：可修改选用的候选图 */
+/** 更新角色形象：可修改选用的候选图 */
 export const updateDramaAppearance = async (data: AiDramaAppearanceSaveReqVO) => {
   return await request.put<boolean>({ url: `/ai1/drama/asset/appearance/update`, data })
 }
@@ -267,12 +267,12 @@ export const undoDramaAppearanceImage = async (id: number) => {
   return await request.put<boolean>({ url: `/ai1/drama/asset/appearance/undo-image?id=${id}` })
 }
 
-/** 创建场景 */
+/** 新增场景 */
 export const createDramaLocation = async (data: AiDramaLocationSaveReqVO) => {
   return await request.post<number>({ url: `/ai1/drama/asset/location/create`, data })
 }
 
-/** 修改场景：可修改选用的候选图 */
+/** 更新场景：可修改选用的候选图 */
 export const updateDramaLocation = async (data: AiDramaLocationSaveReqVO) => {
   return await request.put<boolean>({ url: `/ai1/drama/asset/location/update`, data })
 }
@@ -299,12 +299,12 @@ export const undoDramaLocationImage = async (id: number) => {
   return await request.put<boolean>({ url: `/ai1/drama/asset/location/undo-image?id=${id}` })
 }
 
-/** 创建道具 */
+/** 新增道具 */
 export const createDramaVisualAsset = async (data: AiDramaVisualAssetSaveReqVO) => {
   return await request.post<number>({ url: `/ai1/drama/asset/visual-asset/create`, data })
 }
 
-/** 修改道具 */
+/** 更新道具 */
 export const updateDramaVisualAsset = async (data: AiDramaVisualAssetSaveReqVO) => {
   return await request.put<boolean>({ url: `/ai1/drama/asset/visual-asset/update`, data })
 }
@@ -334,7 +334,7 @@ export const createDramaAudio = async (data: AiDramaAudioCreateReqVO) => {
   return await request.post<number>({ url: `/ai1/drama/asset/audio/create`, data })
 }
 
-/** 修改配乐、参考音频：名称、使用的分镜、音量、起始偏移；使用的分镜为空表示候选 */
+/** 更新配乐、参考音频：名称、使用的分镜、音量、起始偏移；使用的分镜为空表示候选 */
 export const updateDramaAudio = async (data: AiDramaAudioUpdateReqVO) => {
   return await request.put<boolean>({ url: `/ai1/drama/asset/audio/update`, data })
 }
@@ -363,7 +363,7 @@ export const createDramaMusicAudio = async (data: AiDramaAudioMusicReqVO) => {
   return await request.post<number>({ url: `/ai1/drama/asset/audio/create-music`, data })
 }
 
-/** 添加动作参考视频：文件先通过文件上传接口上传 */
+/** 新增动作参考视频：文件先通过文件上传接口上传 */
 export const createDramaMotionReference = async (data: AiDramaMotionReferenceCreateReqVO) => {
   return await request.post<number>({ url: `/ai1/drama/asset/motion-reference/create`, data })
 }

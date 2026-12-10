@@ -1,3 +1,66 @@
+<!-- 长期记忆编辑表单 -->
+<script setup lang="ts">
+import { getMemory, updateMemory } from '@/api/ai1/memory'
+
+defineOptions({ name: 'AiMemoryForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref({
+  id: 0,
+  content: ''
+})
+const formRules = reactive({
+  content: [
+    { required: true, message: '记忆内容不能为空', trigger: 'blur' },
+    { max: 2000, message: '记忆内容不能超过 2000 个字符', trigger: 'blur' }
+  ]
+})
+const formRef = ref()
+
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  formData.value = { id, content: '' }
+  formRef.value?.resetFields()
+  formLoading.value = true
+  try {
+    const data = await getMemory(id)
+    // 打开前已被删除
+    if (!data) {
+      message.warning('该记忆不存在或已被删除')
+      dialogVisible.value = false
+      return
+    }
+    formData.value = { id: data.id, content: data.content }
+  } finally {
+    formLoading.value = false
+  }
+}
+defineExpose({ open })
+
+const emit = defineEmits<{ success: [] }>()
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value.validate()
+  // 提交请求：只提交正文，归属与归档进度由服务端维护
+  formLoading.value = true
+  try {
+    await updateMemory(formData.value)
+    message.success(t('common.updateSuccess'))
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+</script>
+
 <template>
   <Dialog title="修改长期记忆" v-model="dialogVisible" width="1000px">
     <el-form
@@ -24,65 +87,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { getMemory, updateMemory } from '@/api/ai1/memory'
-
-/** AI 长期记忆表单 */
-defineOptions({ name: 'AiMemoryForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref({
-  id: 0,
-  content: ''
-})
-const formRules = reactive({
-  content: [
-    { required: true, message: '记忆内容不能为空', trigger: 'blur' },
-    { max: 2000, message: '记忆内容不能超过 2000 个字符', trigger: 'blur' }
-  ]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  dialogVisible.value = true
-  formData.value = { id, content: '' }
-  formRef.value?.resetFields()
-  formLoading.value = true
-  try {
-    const data = await getMemory(id)
-    // 打开前已被删除
-    if (!data) {
-      message.warning('该记忆不存在或已被删除')
-      dialogVisible.value = false
-      return
-    }
-    formData.value = { id: data.id, content: data.content }
-  } finally {
-    formLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求：只提交正文，归属与归档进度由服务端维护
-  formLoading.value = true
-  try {
-    await updateMemory(formData.value)
-    message.success(t('common.updateSuccess'))
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-</script>

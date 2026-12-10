@@ -1,50 +1,10 @@
 <!-- AI 工作流：画布节点卡片。条件节点按分支渲染多个出边端口，端口编号即 edge.sourceHandle -->
-<template>
-  <div
-    class="w-220px border border-solid rounded-6px bg-[var(--el-bg-color)] py-8px"
-    :class="[borderClass, { 'opacity-50': dimmed }]"
-  >
-    <Handle v-if="type !== AiWorkflowNodeTypeEnum.START" type="target" :position="Position.Left" />
-    <div class="px-12px">
-      <div class="flex items-center justify-between gap-8px">
-        <span class="truncate text-13px font-600">{{ label }}</span>
-        <span class="truncate text-12px text-[var(--el-text-color-secondary)]">{{ id }}</span>
-      </div>
-      <div class="mt-4px truncate text-12px text-[var(--el-text-color-secondary)]">
-        {{ summary }}
-      </div>
-      <div v-if="runStatusDict" class="mt-4px">
-        <el-tag size="small" :type="runStatusDict.colorType || undefined">{{
-          runStatusDict.label
-        }}</el-tag>
-      </div>
-    </div>
-    <!-- 条件节点：每个分支一个出边端口 -->
-    <template v-if="type === AiWorkflowNodeTypeEnum.CONDITION">
-      <div
-        v-for="handle in conditionHandles"
-        :key="handle.id"
-        class="relative mt-4px border-t border-t-dashed border-[var(--el-border-color-lighter)] px-12px pt-4px text-right text-12px"
-      >
-        {{ handle.label }}
-        <Handle :id="handle.id" type="source" :position="Position.Right" />
-      </div>
-    </template>
-    <Handle
-      v-else-if="type !== AiWorkflowNodeTypeEnum.END"
-      type="source"
-      :position="Position.Right"
-    />
-  </div>
-</template>
-
 <script setup lang="ts">
 import { Handle, Position, useVueFlow } from '@vue-flow/core'
 import { DICT_TYPE, getDictObj } from '@/utils/dict'
 import { AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
 import { getConditionHandles } from '../utils/node'
 
-/** AI 工作流：画布节点卡片 */
 defineOptions({ name: 'AiWorkflowNodeCard' })
 
 const props = defineProps<{
@@ -95,3 +55,42 @@ watch(
   () => nextTick(() => updateNodeInternals([props.id]))
 )
 </script>
+
+<template>
+  <div
+    class="w-220px border border-solid rounded-6px bg-[var(--el-bg-color)] py-8px"
+    :class="[borderClass, { 'opacity-50': dimmed }]"
+  >
+    <Handle v-if="type !== AiWorkflowNodeTypeEnum.START" type="target" :position="Position.Left" />
+    <div class="px-12px">
+      <div class="flex items-center justify-between gap-8px">
+        <span class="truncate text-13px font-600">{{ label }}</span>
+        <span class="truncate text-12px text-[var(--el-text-color-secondary)]">{{ id }}</span>
+      </div>
+      <div class="mt-4px truncate text-12px text-[var(--el-text-color-secondary)]">
+        {{ summary }}
+      </div>
+      <div v-if="runStatusDict" class="mt-4px">
+        <el-tag size="small" :type="runStatusDict.colorType || undefined">{{
+          runStatusDict.label
+        }}</el-tag>
+      </div>
+    </div>
+    <!-- 条件节点：每个分支一个出边端口 -->
+    <template v-if="type === AiWorkflowNodeTypeEnum.CONDITION">
+      <div
+        v-for="handle in conditionHandles"
+        :key="handle.id"
+        class="relative mt-4px border-t border-t-dashed border-[var(--el-border-color-lighter)] px-12px pt-4px text-right text-12px"
+      >
+        {{ handle.label }}
+        <Handle :id="handle.id" type="source" :position="Position.Right" />
+      </div>
+    </template>
+    <Handle
+      v-else-if="type !== AiWorkflowNodeTypeEnum.END"
+      type="source"
+      :position="Position.Right"
+    />
+  </div>
+</template>

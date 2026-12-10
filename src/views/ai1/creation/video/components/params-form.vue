@@ -1,4 +1,30 @@
-<!-- AI 视频：生成参数；按模型的表单能力展示 -->
+<!-- AI 视频：生成参数；按模型的表单能力展示，取值范围由服务端按模型校验 -->
+<script setup lang="ts">
+import type { AiVideoOptions } from '@/api/ai1/creation/video'
+import type { VideoModelCapability } from '@/views/ai1/utils/video'
+
+import {
+  AiVideoPromptExpansionModeOptions,
+  AiVideoQualityOptions,
+  AiVideoShotTypeOptions,
+  AiVideoTypeEnum
+} from '@/views/ai1/utils/constants'
+
+defineOptions({ name: 'AiVideoParamsForm' })
+
+const props = defineProps<{
+  type: number // 创作类型
+  capability: VideoModelCapability // 模型的表单能力
+}>()
+const resolution = defineModel<string>('resolution')
+const ratio = defineModel<string>('ratio')
+const duration = defineModel<number>('duration') // 时长（秒）
+const options = defineModel<AiVideoOptions>('options', { required: true }) // 其它生成参数
+
+/** 模型是否支持某个额外参数 */
+const hasField = (field: string) => props.capability.fields.includes(field)
+</script>
+
 <template>
   <template v-if="type === AiVideoTypeEnum.GENERATE">
     <div class="flex gap-8px">
@@ -89,29 +115,3 @@
     </el-form-item>
   </template>
 </template>
-
-<script setup lang="ts">
-import type { AiVideoOptions } from '@/api/ai1/creation/video'
-import {
-  AiVideoPromptExpansionModeOptions,
-  AiVideoQualityOptions,
-  AiVideoShotTypeOptions,
-  AiVideoTypeEnum
-} from '@/views/ai1/utils/constants'
-import type { VideoModelCapability } from '@/views/ai1/utils/video'
-
-/** AI 视频：生成参数；取值范围由服务端按模型校验 */
-defineOptions({ name: 'AiVideoParamsForm' })
-
-const props = defineProps<{
-  type: number // 创作类型
-  capability: VideoModelCapability // 模型的表单能力
-}>()
-const resolution = defineModel<string>('resolution') // 分辨率
-const ratio = defineModel<string>('ratio') // 比例
-const duration = defineModel<number>('duration') // 时长（秒）
-const options = defineModel<AiVideoOptions>('options', { required: true }) // 其它生成参数
-
-/** 模型是否支持某个额外参数 */
-const hasField = (field: string) => props.capability.fields.includes(field)
-</script>

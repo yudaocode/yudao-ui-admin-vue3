@@ -1,5 +1,103 @@
+<!-- 我的 Agent 列表页：新增、编辑、删除和对话；公开 Agent 在「Agent 市场」浏览 -->
+<script setup lang="ts">
+import type { AiAgentDraftRespVO, AiAgentRespVO } from '@/api/ai1/agent'
+
+import { deleteAgentMy, getAgentMyPage } from '@/api/ai1/agent'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+import AgentDraftForm from './modules/draft-form.vue'
+import AgentForm from './modules/form.vue'
+
+defineOptions({ name: 'AiAgentConfig' })
+
+const message = useMessage()
+const { t } = useI18n()
+const router = useRouter()
+
+const loading = ref(true)
+const list = ref<AiAgentRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  category: undefined,
+  status: undefined
+})
+const queryFormRef = ref()
+const formRef = ref()
+const draftFormRef = ref()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getAgentMyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑 Agent */
+function handleForm(type: string, id?: number) {
+  formRef.value.open(type, id)
+}
+
+/** 智能创建 Agent 草稿 */
+function openDraftForm() {
+  draftFormRef.value.open()
+}
+
+/** 草稿生成成功：打开新增表单回填，确认后再保存 */
+function handleDraftSuccess(draft: AiAgentDraftRespVO) {
+  formRef.value.open('create', undefined, draft)
+}
+
+/** 开始对话 */
+function startChat(row: AiAgentRespVO) {
+  router.push({ name: 'AiSession', query: { agentId: String(row.id) } })
+}
+
+/** 删除 Agent */
+async function handleDelete(row: AiAgentRespVO) {
+  try {
+    await message.delConfirm('确定删除此 Agent？已有会话、消息和长期记忆会保留。')
+    // 发起删除
+    await deleteAgentMy(row.id!)
+    message.success(t('common.delSuccess'))
+    await handleRefresh()
+  } catch {}
+}
+
+/** 打开 Agent 市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
+function openMarket() {
+  router.push({ name: 'AiAgentMarket' })
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="Agent 配置" url="https://doc.iocoder.cn/ai/agent/" />
+  <DocAlert title="Agent 配置" url="https://doc.iocoder.cn/ai/agent/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form
@@ -45,15 +143,14 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <!-- TODO DONE @AI：是不是 index.vue 界面，有两种创建按钮？创建那，hover 上去可以有个智能创建？试试看？如果不太好看，我们就拆成两个按钮；每个 form 界面，聚焦自己的； -->
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <!-- 新增：主按钮打开普通表单；悬停箭头可选「智能创建」，生成草稿后再打开新增表单 -->
         <el-dropdown
           split-button
           type="primary"
           :button-props="{ plain: true }"
           class="mx-12px"
-          @click="openForm('create')"
+          @click="handleForm('create')"
           @command="openDraftForm"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -93,7 +190,7 @@
       <el-table-column label="简介" align="center" prop="description" min-width="220" />
       <el-table-column label="分类" align="center" prop="category" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_AGENT_CATEGORY" :value="scope.row.category" />
+          <DictTag :type="DICT_TYPE.AI_AGENT_CATEGORY" :value="scope.row.category" />
         </template>
       </el-table-column>
       <el-table-column label="模型" align="center" min-width="180">
@@ -103,7 +200,7 @@
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -123,7 +220,9 @@
           >
             开始对话
           </el-button>
-          <el-button link type="primary" @click="openForm('update', scope.row.id)">编辑</el-button>
+          <el-button link type="primary" @click="handleForm('update', scope.row.id)"
+            >编辑</el-button
+          >
           <el-button link type="danger" @click="handleDelete(scope.row)">删除</el-button>
         </template>
       </el-table-column>
@@ -133,107 +232,12 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <AgentForm ref="formRef" @success="getList" />
+  <AgentForm ref="formRef" @success="handleRefresh" />
   <!-- 智能创建弹窗：生成草稿后交给表单弹窗新增 -->
   <AgentDraftForm ref="draftFormRef" @success="handleDraftSuccess" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiAgentDraftRespVO, AiAgentRespVO } from '@/api/ai1/agent'
-import { deleteAgentMy, getAgentMyPage } from '@/api/ai1/agent'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import AgentForm from '../modules/form.vue'
-import AgentDraftForm from '../modules/draft-form.vue'
-
-/** Agent 配置：个人可新建、编辑、删除、对话；公开 Agent 在独立的「Agent 市场」浏览 */
-defineOptions({ name: 'AiAgentConfig' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const router = useRouter() // 路由
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiAgentRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  category: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getAgentMyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 智能创建操作 */
-const draftFormRef = ref()
-const openDraftForm = () => {
-  draftFormRef.value.open()
-}
-
-/** 草稿生成成功：打开新增表单回填，确认后再保存 */
-const handleDraftSuccess = (draft: AiAgentDraftRespVO) => {
-  formRef.value.open('create', undefined, draft)
-}
-
-/** 开始对话 */
-const startChat = (row: AiAgentRespVO) => {
-  router.push({ name: 'AiSession', query: { agentId: String(row.id) } })
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (row: AiAgentRespVO) => {
-  try {
-    await message.delConfirm('确定删除此 Agent？已有会话、消息和长期记忆会保留。')
-    await deleteAgentMy(row.id!)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 打开 Agent 市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
-const openMarket = () => {
-  router.push({ name: 'AiAgentMarket' })
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

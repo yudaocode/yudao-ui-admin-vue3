@@ -26,7 +26,7 @@ export function formatPptLanguage(language?: string) {
 }
 
 /** Token 缩写：≥100 万显示 M（2 位小数），≥1 万显示 K（1 位小数），更小的数交给 formatSmall */
-const abbreviateTokens = (value: number, formatSmall: (value: number) => string) => {
+function abbreviateTokens(value: number, formatSmall: (value: number) => string) {
   if (value >= 1_000_000) {
     return `${(value / 1_000_000).toFixed(2)}M`
   }
@@ -39,7 +39,7 @@ const abbreviateTokens = (value: number, formatSmall: (value: number) => string)
 // ========== 【AI 首页】相关 ==========
 
 /** 格式化首页的最近时间：刚刚、x 分钟前、今天、昨天、月-日 */
-export const formatHomeRecentTime = (time?: Date) => {
+export function formatHomeRecentTime(time?: Date) {
   if (!time) {
     return ''
   }
@@ -62,7 +62,7 @@ export const formatHomeRecentTime = (time?: Date) => {
 }
 
 /** 格式化首页的 Token：未知时显示 -，较大时缩写，较小时带千分位 */
-export const formatHomeTokens = (value?: number | null) => {
+export function formatHomeTokens(value?: number | null) {
   if (value === undefined || value === null) {
     return '-'
   }
@@ -70,7 +70,7 @@ export const formatHomeTokens = (value?: number | null) => {
 }
 
 /** 格式化首页较上一周期的变化：没有变化时为持平；上一周期为 0 时无法计算比例，展示差值 */
-export const formatHomeDelta = (current: number, previous: number, percent: boolean) => {
+export function formatHomeDelta(current: number, previous: number, percent: boolean) {
   const diff = current - previous
   if (diff === 0) {
     return '持平'
@@ -96,7 +96,7 @@ export const formatUsageCount = (value?: number | null) =>
   value === undefined || value === null ? '-' : String(value)
 
 /** 格式化用量 Token：未知时显示 -，较大时缩写，较小时不带千分位 */
-export const formatUsageTokens = (value?: number | null) => {
+export function formatUsageTokens(value?: number | null) {
   if (value === undefined || value === null) {
     return '-'
   }
@@ -111,7 +111,7 @@ export const formatUsageDuration = (value?: number | null) =>
  * 格式化用量百分比（0~100）：最多 1 位小数，如 37.5%、40%；缺失或非有限值显示「—」，显式 0 显示 0%；
  * 非零但不足 0.1% 显示 <0.1%，接近但不足 100% 显示 >99.9%，避免四舍五入成 0% / 100%
  */
-export const formatUsageRate = (value?: number | null) => {
+export function formatUsageRate(value?: number | null) {
   if (value === undefined || value === null || !Number.isFinite(value)) {
     return '—'
   }
@@ -125,10 +125,10 @@ export const formatUsageRate = (value?: number | null) => {
 }
 
 /** 格式化用量的缓存覆盖说明：覆盖样本 / 可统计请求，缺失的请求不进分母；样本数缺失时返回空串 */
-export const formatUsageCacheCoverage = (row?: {
+export function formatUsageCacheCoverage(row?: {
   cacheCoveredRequestCount?: number
   cacheEligibleRequestCount?: number
-}) => {
+}) {
   const covered = row?.cacheCoveredRequestCount
   const eligible = row?.cacheEligibleRequestCount
   if (covered === undefined || covered === null || eligible === undefined || eligible === null) {
@@ -148,7 +148,7 @@ export const formatSessionMessageTokens = (value?: number | null) =>
   value === undefined || value === null ? '-' : formatTokenCount(value)
 
 /** 格式化会话消息的附加信息：思考、工具、引用只给数量，附件只给文件名 */
-export const formatSessionMessageExtraText = (message: AiSessionMessageRespVO) => {
+export function formatSessionMessageExtraText(message: AiSessionMessageRespVO) {
   const countPart = (type: string) =>
     (message.parts || []).filter((part) => part.type === type).length
   const partLabel = (type: string) =>
@@ -171,7 +171,7 @@ export const formatSessionMessageExtraText = (message: AiSessionMessageRespVO) =
 }
 
 /** 获得会话消息的知识引用文案：全部带知识库编号时按知识库计数，否则按引用条数计数；没有引用时为空 */
-export const getSessionKnowledgeLabel = (chunks?: SessionMessageChunk[]) => {
+export function getSessionKnowledgeLabel(chunks?: SessionMessageChunk[]) {
   const list = chunks || []
   if (list.length === 0) {
     return ''
@@ -185,7 +185,7 @@ export const getSessionKnowledgeLabel = (chunks?: SessionMessageChunk[]) => {
 // ========== 【音乐】相关 ==========
 
 /** 格式化音乐时长（秒）为 mm:ss；为空时返回 - */
-export const formatMusicDuration = (seconds?: number | null): string => {
+export function formatMusicDuration(seconds?: number | null): string {
   if (seconds === undefined || seconds === null || Number.isNaN(seconds)) {
     return '-'
   }
@@ -207,7 +207,7 @@ export const formatMcpDisplayUrl = (mcp: Pick<AiMcpRespVO, 'transport' | 'url'>)
 // ========== 【思考配置】相关 ==========
 
 /** 获得思考档位的展示名 */
-export const getReasoningLevelLabel = (level?: string) => {
+export function getReasoningLevelLabel(level?: string) {
   if (!level) {
     return ''
   }
@@ -220,7 +220,7 @@ export const getReasoningLevelLabel = (level?: string) => {
 // ========== 【短剧】相关 ==========
 
 /** 格式化时长：秒 → m:ss */
-export const formatDramaDuration = (seconds?: number) => {
+export function formatDramaDuration(seconds?: number) {
   if (seconds === undefined || seconds === null) {
     return '-'
   }
@@ -231,7 +231,7 @@ export const formatDramaDuration = (seconds?: number) => {
 // ========== 【视频】相关 ==========
 
 /** 格式化生成参数：分辨率、比例、时长与其它参数一起展示，只展示有值的 */
-export const formatVideoOptions = (video: AiVideoRespVO) => {
+export function formatVideoOptions(video: AiVideoRespVO) {
   const params = {
     resolution: video.resolution,
     ratio: video.ratio,
@@ -255,7 +255,7 @@ export const getSpeechFormatLabel = (format?: string) =>
   format === 'ogg_opus' ? 'OGG Opus' : (format || '').toUpperCase()
 
 /** 音频大小 */
-export const formatSpeechSize = (size?: number) => {
+export function formatSpeechSize(size?: number) {
   if (!size && size !== 0) {
     return '-'
   }
@@ -272,7 +272,7 @@ export const formatSpeechSize = (size?: number) => {
 export const formatSpeechSpeed = (speed?: number) => `${Number((speed ?? 1).toFixed(2))}x`
 
 /** 音色名字：推荐音色显示名字，其它显示音色本身 */
-export const getSpeechVoiceLabel = (speech: AiSpeechRespVO) => {
+export function getSpeechVoiceLabel(speech: AiSpeechRespVO) {
   const voices = SPEECH_PLATFORM_CONFIGS[speech.platform]?.voices || []
   const voice = voices.find((item) => item.value === speech.voice)
   return voice ? `${voice.name}（${voice.value}）` : speech.voice
@@ -281,7 +281,7 @@ export const getSpeechVoiceLabel = (speech: AiSpeechRespVO) => {
 // ========== 【工作流】相关 ==========
 
 /** 工作流耗时：毫秒 → 1.23 s / 120 ms；为空显示 - */
-export const formatWorkflowDuration = (duration?: number | null) => {
+export function formatWorkflowDuration(duration?: number | null) {
   if (duration === null || duration === undefined) {
     return '-'
   }
@@ -289,7 +289,7 @@ export const formatWorkflowDuration = (duration?: number | null) => {
 }
 
 /** 工作流输入输出：为空显示 -，字符串原样展示，其它格式化为 JSON */
-export const formatWorkflowJson = (value: unknown) => {
+export function formatWorkflowJson(value: unknown) {
   if (value === null || value === undefined) {
     return '-'
   }

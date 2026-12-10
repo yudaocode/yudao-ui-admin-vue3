@@ -146,16 +146,22 @@ export const directorEases: Record<DirectorEase, string> = {
 
 // ========== 核心操作：插值、校验、关键帧 ==========
 
-export const cloneDirector = <T>(value: T): T => JSON.parse(JSON.stringify(value))
-export const totalFrames = (doc: DirectorDocument) => doc.duration * doc.fps
-export const emptyDirector = (): DirectorDocument => ({
-  schema: 1,
-  fps: 24,
-  duration: 8,
-  aspect: '16:9',
-  objects: [],
-  camera: { keys: [{ frame: 0, position: [5, 3, 7], target: [0, 1, 0], fov: 45, roll: 0 }] }
-})
+export function cloneDirector<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value))
+}
+export function totalFrames(doc: DirectorDocument) {
+  return doc.duration * doc.fps
+}
+export function emptyDirector(): DirectorDocument {
+  return {
+    schema: 1,
+    fps: 24,
+    duration: 8,
+    aspect: '16:9',
+    objects: [],
+    camera: { keys: [{ frame: 0, position: [5, 3, 7], target: [0, 1, 0], fov: 45, roll: 0 }] }
+  }
+}
 export function newDirectorObject(kind: DirectorKind, count = 0): DirectorObject {
   return {
     id: crypto.randomUUID(),
@@ -177,14 +183,15 @@ function interval<T extends { frame: number }>(keys: T[], frame: number): [T, T,
   const b = keys.find((k) => k.frame > frame) || a
   return [a, b, a === b ? 0 : Math.max(0, (frame - a.frame) / (b.frame - a.frame))]
 }
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-const vector = (a: Vec3, b: Vec3, t: number): Vec3 => [
-  lerp(a[0], b[0], t),
-  lerp(a[1], b[1], t),
-  lerp(a[2], b[2], t)
-]
-export const easeValue = (t: number, ease?: DirectorEase) =>
-  ease === 'hold' ? 0 : ease === 'smooth' ? t * t * (3 - 2 * t) : t
+function lerp(a: number, b: number, t: number) {
+  return a + (b - a) * t
+}
+function vector(a: Vec3, b: Vec3, t: number): Vec3 {
+  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
+}
+export function easeValue(t: number, ease?: DirectorEase) {
+  return ease === 'hold' ? 0 : ease === 'smooth' ? t * t * (3 - 2 * t) : t
+}
 export function interpolatePose(
   a: DirectorPose = {},
   b: DirectorPose = {},

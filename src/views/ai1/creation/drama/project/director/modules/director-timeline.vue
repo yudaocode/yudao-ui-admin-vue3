@@ -1,4 +1,84 @@
 <!-- AI 短剧 3D 导演：时间轴，摄影机与各对象的关键帧、动作片段 -->
+<script setup lang="ts">
+import type { DirectorDocument } from '../director'
+
+import { directorActions, totalFrames } from '../director'
+
+defineOptions({ name: 'AiDramaDirectorTimeline' })
+
+const props = defineProps<{
+  document: DirectorDocument
+  frame: number
+  selected: string
+  selectedClip: string
+  playing: boolean
+}>()
+const emit = defineEmits<{
+  seek: [frame: number]
+  play: []
+  select: [id: string]
+  'add-key': []
+  clip: [objectId: string, id: string]
+  'move-key': [id: string, from: number, to: number, copy: boolean]
+}>()
+
+const end = computed(() => totalFrames(props.document) - 1)
+
+const frameInput = ref<number>(props.frame) // 帧号输入：双向绑定，change 时跳转；当前帧变化时同步
+watch(
+  () => props.frame,
+  (value) => (frameInput.value = value)
+)
+const tracks = computed(() => [
+  { id: 'camera', name: '摄影机 · 运镜', keys: props.document.camera.keys, clips: [] },
+  ...props.document.objects.map((item) => ({
+    id: item.id,
+    name: item.name,
+    keys: item.keys,
+    clips: item.clips || []
+  }))
+])
+function percent(frame: number) {
+  return `${(frame / end.value) * 100}%`
+}
+
+const drag = ref<{ id: string; from: number; to: number; left: number; width: number; x: number }>() // 拖动关键帧：移动，按住 Alt 复制
+function handleKeyDown(event: PointerEvent, id: string, from: number) {
+  if (props.playing) {
+    return
+  }
+  const target = event.currentTarget as HTMLElement
+  const rect = target.parentElement!.getBoundingClientRect()
+  target.setPointerCapture(event.pointerId)
+  drag.value = { id, from, to: from, left: rect.left, width: rect.width, x: event.clientX }
+}
+function handleKeyMove(event: PointerEvent) {
+  if (!drag.value || Math.abs(event.clientX - drag.value.x) < 4) {
+    return
+  }
+  const to = Math.round(((event.clientX - drag.value.left) / drag.value.width) * end.value)
+  drag.value = { ...drag.value, to: Math.max(0, Math.min(end.value, to)) }
+}
+function handleKeyUp(event: PointerEvent) {
+  const value = drag.value
+  if (!value) {
+    return
+  }
+  drag.value = undefined
+  if (value.to !== value.from) {
+    emit('move-key', value.id, value.from, value.to, event.altKey)
+  } else {
+    emit('select', value.id)
+    emit('seek', value.from)
+  }
+}
+
+function handleTrackClick(event: MouseEvent) {
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  emit('seek', Math.round(((event.clientX - rect.left) / rect.width) * end.value))
+}
+</script>
+
 <template>
   <div class="director-timeline">
     <div class="flex items-center justify-between py-6px">
@@ -111,85 +191,6 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { directorActions, totalFrames, type DirectorDocument } from '../director'
-
-/** AI 短剧 3D 导演：时间轴 */
-defineOptions({ name: 'AiDramaDirectorTimeline' })
-
-const props = defineProps<{
-  document: DirectorDocument
-  frame: number
-  selected: string
-  selectedClip: string
-  playing: boolean
-}>()
-const emit = defineEmits<{
-  seek: [frame: number]
-  play: []
-  select: [id: string]
-  'add-key': []
-  clip: [objectId: string, id: string]
-  'move-key': [id: string, from: number, to: number, copy: boolean]
-}>()
-
-const end = computed(() => totalFrames(props.document) - 1)
-
-/** 帧号输入：双向绑定，change 时跳转；当前帧变化时同步 */
-const frameInput = ref<number>(props.frame)
-watch(
-  () => props.frame,
-  (value) => (frameInput.value = value)
-)
-const tracks = computed(() => [
-  { id: 'camera', name: '摄影机 · 运镜', keys: props.document.camera.keys, clips: [] },
-  ...props.document.objects.map((item) => ({
-    id: item.id,
-    name: item.name,
-    keys: item.keys,
-    clips: item.clips || []
-  }))
-])
-const percent = (frame: number) => `${(frame / end.value) * 100}%`
-
-/** 拖动关键帧：移动，按住 Alt 复制 */
-const drag = ref<{ id: string; from: number; to: number; left: number; width: number; x: number }>()
-const handleKeyDown = (event: PointerEvent, id: string, from: number) => {
-  if (props.playing) {
-    return
-  }
-  const target = event.currentTarget as HTMLElement
-  const rect = target.parentElement!.getBoundingClientRect()
-  target.setPointerCapture(event.pointerId)
-  drag.value = { id, from, to: from, left: rect.left, width: rect.width, x: event.clientX }
-}
-const handleKeyMove = (event: PointerEvent) => {
-  if (!drag.value || Math.abs(event.clientX - drag.value.x) < 4) {
-    return
-  }
-  const to = Math.round(((event.clientX - drag.value.left) / drag.value.width) * end.value)
-  drag.value = { ...drag.value, to: Math.max(0, Math.min(end.value, to)) }
-}
-const handleKeyUp = (event: PointerEvent) => {
-  const value = drag.value
-  if (!value) {
-    return
-  }
-  drag.value = undefined
-  if (value.to !== value.from) {
-    emit('move-key', value.id, value.from, value.to, event.altKey)
-  } else {
-    emit('select', value.id)
-    emit('seek', value.from)
-  }
-}
-
-const handleTrackClick = (event: MouseEvent) => {
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
-  emit('seek', Math.round(((event.clientX - rect.left) / rect.width) * end.value))
-}
-</script>
 
 <style lang="scss" scoped>
 .director-timeline {

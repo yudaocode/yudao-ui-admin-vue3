@@ -41,7 +41,7 @@ export interface AiDramaDirectorSaveReqVO<T = any> {
   document: T // 导演工程文档
 }
 
-/** 获得【我的】项目的画布：未保存过时，修订号为 0、文档为空 */
+/** 查询【我的】项目的画布：未保存过时，修订号为 0、文档为空 */
 export const getDramaCanvas = async <T = DramaCanvasDocument>(projectId: number) => {
   return await request.get<AiDramaCanvasRespVO<T>>({
     url: `/ai1/drama/canvas/get?projectId=${projectId}`
@@ -53,7 +53,7 @@ export const saveDramaCanvas = async <T = DramaCanvasDocument>(data: AiDramaCanv
   return await request.put<number>({ url: `/ai1/drama/canvas/save`, data })
 }
 
-/** 获得【我的】项目的 3D 导演工程：未保存过时，修订号为 0、文档为空 */
+/** 查询【我的】项目的 3D 导演工程：未保存过时，修订号为 0、文档为空 */
 export const getDramaDirector = async <T = any>(projectId: number, nodeId: string) => {
   return await request.get<AiDramaDirectorRespVO<T>>({
     url: `/ai1/drama/canvas/get-director?projectId=${projectId}&nodeId=${encodeURIComponent(nodeId)}`

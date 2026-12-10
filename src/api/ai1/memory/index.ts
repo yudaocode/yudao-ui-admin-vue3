@@ -19,7 +19,7 @@ export interface AiAgentMemoryRespVO {
   updateTime: Date // 更新时间
 }
 
-/** AI 长期记忆【我的】修改 Request VO */
+/** AI 长期记忆修改【我的】Request VO */
 export interface AiAgentMemoryUpdateMyReqVO {
   agentId: number // Agent 编号
   content: string // 记忆正文
@@ -31,7 +31,7 @@ export interface AiAgentMemoryUpdateReqVO {
   content: string // 记忆正文
 }
 
-/** 获得【我的】长期记忆，不存在时返回空 */
+/** 查询【我的】长期记忆：不存在时返回空 */
 export const getMemoryMy = async (agentId: number) => {
   return await request.get<AiAgentMemoryRespVO | undefined>({
     url: '/ai1/agent/memory/get-my?agentId=' + agentId
@@ -48,7 +48,7 @@ export const clearMemoryMy = async (agentId: number) => {
   return await request.delete<boolean>({ url: '/ai1/agent/memory/clear-my?agentId=' + agentId })
 }
 
-/** 获得长期记忆分页 */
+/** 查询长期记忆分页 */
 export const getMemoryPage = async (params: AiAgentMemoryPageReqVO) => {
   return await request.get<PageResult<AiAgentMemoryRespVO[]>>({
     url: '/ai1/agent/memory/page',
@@ -56,17 +56,17 @@ export const getMemoryPage = async (params: AiAgentMemoryPageReqVO) => {
   })
 }
 
-/** 获得长期记忆 */
+/** 查询长期记忆 */
 export const getMemory = async (id: number) => {
   return await request.get<AiAgentMemoryRespVO>({ url: '/ai1/agent/memory/get?id=' + id })
 }
 
-/** 更新长期记忆正文 */
+/** 更新长期记忆 */
 export const updateMemory = async (data: AiAgentMemoryUpdateReqVO) => {
   return await request.put<boolean>({ url: '/ai1/agent/memory/update', data })
 }
 
-/** 删除长期记忆，之后会根据历史对话重新生成 */
+/** 删除长期记忆：之后会根据历史对话重新生成 */
 export const deleteMemory = async (id: number) => {
   return await request.delete<boolean>({ url: '/ai1/agent/memory/delete?id=' + id })
 }

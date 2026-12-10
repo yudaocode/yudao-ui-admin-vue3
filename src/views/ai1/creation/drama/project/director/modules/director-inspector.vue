@@ -1,4 +1,153 @@
 <!-- AI 短剧 3D 导演：右侧属性，场景对象（当前帧的位置、动作、姿态、动作片段）或摄影机（机位、跟随） -->
+<script setup lang="ts">
+import type {
+  ActionClip,
+  DirectorAction,
+  DirectorDocument,
+  DirectorEase,
+  DirectorJoint,
+  Vec3
+} from '../director'
+
+import {
+  cameraAt,
+  cloneDirector,
+  directorActions,
+  directorEases,
+  directorJoints,
+  directorKinds,
+  objectAt,
+  totalFrames
+} from '../director'
+
+defineOptions({ name: 'AiDramaDirectorInspector' })
+
+const props = defineProps<{
+  document: DirectorDocument
+  selected: string
+  frame: number
+  joint: DirectorJoint
+  selectedClip: string
+  canPaste: boolean
+}>()
+const emit = defineEmits([
+  'patch-object',
+  'patch-key',
+  'patch-camera',
+  'delete-key',
+  'remove',
+  'duplicate',
+  'joint',
+  'joint-rotation',
+  'copy-pose',
+  'paste-pose',
+  'mirror-pose',
+  'add-clip',
+  'patch-clip',
+  'remove-clip',
+  'follow',
+  'patch-follow'
+])
+
+const AXES = [0, 1, 2] as const
+const CAMERA_VECTORS = [
+  { key: 'position', label: '机位（米）' },
+  { key: 'target', label: '拍摄目标（米）' }
+] as const
+const CLIP_FIELDS: {
+  key: keyof ActionClip & ('start' | 'end' | 'speed' | 'strength' | 'blend')
+  label: string
+  min: number
+  max: number
+  step: number
+}[] = [
+  { key: 'start', label: '开始帧', min: 0, max: 1440, step: 1 },
+  { key: 'end', label: '结束帧', min: 1, max: 1440, step: 1 },
+  { key: 'blend', label: '过渡帧', min: 0, max: 720, step: 1 },
+  { key: 'speed', label: '速度', min: 0.25, max: 3, step: 0.05 },
+  { key: 'strength', label: '幅度', min: 0, max: 1.5, step: 0.05 }
+]
+
+const clipAction = ref<DirectorAction>('walk')
+
+const end = computed(() => totalFrames(props.document) - 1)
+const object = computed(() => props.document.objects.find((item) => item.id === props.selected))
+const others = computed(() => props.document.objects.filter((item) => item.id !== props.selected))
+
+/**
+ * 编辑中的属性：输入框双向绑定这里，change 时提交到导演工程；
+ * 工程、选中对象、当前帧变化时按工程重新填充，校验未通过时也回到工程中的实际值
+ */
+const formData = reactive({
+  name: '',
+  color: '',
+  visible: true,
+  locked: false,
+  scale: [1, 1, 1] as Vec3,
+  autoFace: false,
+  lookAtId: '',
+  position: [0, 0, 0] as Vec3,
+  yaw: 0,
+  action: 'idle' as DirectorAction,
+  ease: 'linear' as DirectorEase,
+  jointRotation: [0, 0, 0] as Vec3,
+  clips: [] as ActionClip[],
+  camera: {
+    position: [0, 0, 0] as Vec3,
+    target: [0, 0, 0] as Vec3,
+    fov: 45,
+    roll: 0,
+    ease: 'linear' as DirectorEase
+  },
+  follow: { objectId: '', mode: 'aim' as 'aim' | 'follow', height: 0 }
+})
+
+function resetFormData() {
+  const item = object.value
+  if (item) {
+    const key = objectAt(item, props.frame)
+    Object.assign(formData, {
+      name: item.name,
+      color: item.color,
+      visible: item.visible,
+      locked: item.locked,
+      scale: [...item.scale],
+      autoFace: !!item.autoFace,
+      lookAtId: item.lookAtId || '',
+      position: [...key.position],
+      yaw: key.yaw,
+      action: key.action,
+      ease: key.ease || 'linear',
+      jointRotation: [...(key.pose?.[props.joint] || [0, 0, 0])],
+      clips: cloneDirector(item.clips || [])
+    })
+  }
+  const camera = cameraAt(props.document, props.frame)
+  const follow = props.document.camera.follow
+  formData.camera = {
+    position: [...camera.position],
+    target: [...camera.target],
+    fov: camera.fov,
+    roll: camera.roll,
+    ease: camera.ease || 'linear'
+  }
+  formData.follow = {
+    objectId: follow?.objectId || '',
+    mode: follow?.mode || 'aim',
+    height: follow?.height ?? 0
+  }
+}
+watch(() => [props.document, props.selected, props.frame, props.joint], resetFormData, {
+  immediate: true
+})
+
+/** 提交修改：父组件更新工程后重新填充，校验未通过（工程未变）时回到实际值 */
+function commit(event: string, ...args: any[]) {
+  emit(event as any, ...args)
+  nextTick(resetFormData)
+}
+</script>
+
 <template>
   <el-scrollbar class="director-inspector">
     <!-- 摄影机 -->
@@ -335,153 +484,6 @@
     <el-empty v-else description="在视口或时间轴中选择对象、摄影机" :image-size="80" />
   </el-scrollbar>
 </template>
-
-<script setup lang="ts">
-import {
-  cameraAt,
-  cloneDirector,
-  directorActions,
-  directorEases,
-  directorJoints,
-  directorKinds,
-  objectAt,
-  totalFrames,
-  type ActionClip,
-  type DirectorAction,
-  type DirectorDocument,
-  type DirectorEase,
-  type DirectorJoint,
-  type Vec3
-} from '../director'
-
-/** AI 短剧 3D 导演：属性 */
-defineOptions({ name: 'AiDramaDirectorInspector' })
-
-const props = defineProps<{
-  document: DirectorDocument
-  selected: string
-  frame: number
-  joint: DirectorJoint
-  selectedClip: string
-  canPaste: boolean
-}>()
-const emit = defineEmits([
-  'patch-object',
-  'patch-key',
-  'patch-camera',
-  'delete-key',
-  'remove',
-  'duplicate',
-  'joint',
-  'joint-rotation',
-  'copy-pose',
-  'paste-pose',
-  'mirror-pose',
-  'add-clip',
-  'patch-clip',
-  'remove-clip',
-  'follow',
-  'patch-follow'
-])
-
-const AXES = [0, 1, 2] as const
-const CAMERA_VECTORS = [
-  { key: 'position', label: '机位（米）' },
-  { key: 'target', label: '拍摄目标（米）' }
-] as const
-const CLIP_FIELDS: {
-  key: keyof ActionClip & ('start' | 'end' | 'speed' | 'strength' | 'blend')
-  label: string
-  min: number
-  max: number
-  step: number
-}[] = [
-  { key: 'start', label: '开始帧', min: 0, max: 1440, step: 1 },
-  { key: 'end', label: '结束帧', min: 1, max: 1440, step: 1 },
-  { key: 'blend', label: '过渡帧', min: 0, max: 720, step: 1 },
-  { key: 'speed', label: '速度', min: 0.25, max: 3, step: 0.05 },
-  { key: 'strength', label: '幅度', min: 0, max: 1.5, step: 0.05 }
-]
-
-const clipAction = ref<DirectorAction>('walk')
-
-const end = computed(() => totalFrames(props.document) - 1)
-const object = computed(() => props.document.objects.find((item) => item.id === props.selected))
-const others = computed(() => props.document.objects.filter((item) => item.id !== props.selected))
-
-/**
- * 编辑中的属性：输入框双向绑定这里，change 时提交到导演工程；
- * 工程、选中对象、当前帧变化时按工程重新填充，校验未通过时也回到工程中的实际值
- */
-const formData = reactive({
-  name: '',
-  color: '',
-  visible: true,
-  locked: false,
-  scale: [1, 1, 1] as Vec3,
-  autoFace: false,
-  lookAtId: '',
-  position: [0, 0, 0] as Vec3,
-  yaw: 0,
-  action: 'idle' as DirectorAction,
-  ease: 'linear' as DirectorEase,
-  jointRotation: [0, 0, 0] as Vec3,
-  clips: [] as ActionClip[],
-  camera: {
-    position: [0, 0, 0] as Vec3,
-    target: [0, 0, 0] as Vec3,
-    fov: 45,
-    roll: 0,
-    ease: 'linear' as DirectorEase
-  },
-  follow: { objectId: '', mode: 'aim' as 'aim' | 'follow', height: 0 }
-})
-
-const resetFormData = () => {
-  const item = object.value
-  if (item) {
-    const key = objectAt(item, props.frame)
-    Object.assign(formData, {
-      name: item.name,
-      color: item.color,
-      visible: item.visible,
-      locked: item.locked,
-      scale: [...item.scale],
-      autoFace: !!item.autoFace,
-      lookAtId: item.lookAtId || '',
-      position: [...key.position],
-      yaw: key.yaw,
-      action: key.action,
-      ease: key.ease || 'linear',
-      jointRotation: [...(key.pose?.[props.joint] || [0, 0, 0])],
-      clips: cloneDirector(item.clips || [])
-    })
-  }
-  const camera = cameraAt(props.document, props.frame)
-  const follow = props.document.camera.follow
-  formData.camera = {
-    position: [...camera.position],
-    target: [...camera.target],
-    fov: camera.fov,
-    roll: camera.roll,
-    ease: camera.ease || 'linear'
-  }
-  formData.follow = {
-    objectId: follow?.objectId || '',
-    mode: follow?.mode || 'aim',
-    height: follow?.height ?? 0
-  }
-}
-watch(() => [props.document, props.selected, props.frame, props.joint], resetFormData, {
-  immediate: true
-})
-
-/** 提交修改：父组件更新工程后重新填充，校验未通过（工程未变）时回到实际值 */
-const commit = (event: string, ...args: any[]) => {
-  emit(event as any, ...args)
-  nextTick(resetFormData)
-}
-</script>
 
 <style lang="scss" scoped>
 .director-inspector {

@@ -1,4 +1,160 @@
 <!-- AI 工作流：生图节点配置。参数与画图页一致（通用模型、Seedream、Midjourney），运行时按画图页的请求校验 -->
+<script setup lang="ts">
+import type { AiModelRespVO } from '@/api/ai1/model'
+import { getSimpleModelList } from '@/api/ai1/model'
+import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import {
+  AiImageModeEnum,
+  AiImagePlatformEnum,
+  MJ_DEFAULT_VERSION,
+  MJ_RATIOS,
+  MJ_VERSIONS,
+  getImageModelCapability,
+  getMjVersion,
+  getMjVersionByFlag,
+  isImagePlatform,
+  parseSize
+} from '@/views/ai1/creation/image/constants'
+import { WORKFLOW_IMAGE_MIDJOURNEY_MODES } from '../../../utils/node'
+import NodeReferenceTags from './node-reference-tags.vue'
+
+defineOptions({ name: 'AiWorkflowImageNodeForm' })
+
+defineProps<{
+  references: string[] // 可引用变量
+}>()
+
+const config = defineModel<Record<string, any>>('config', { required: true })
+
+const MJ_MODE_CONSISTENCY = AiImageModeEnum.MIDJOURNEY_CONSISTENCY
+const MJ_REFERENCE_MAX = 5 // MJ 图生图的参考图上限，与画图页一致
+
+/** 模型下拉项：未登记、已下线的模型不可选 */
+interface ModelItem {
+  model: AiModelRespVO
+  disabledReason?: string
+}
+const modelItems = ref<ModelItem[]>([])
+const modelLoading = ref(false)
+
+const selectedModel = computed(
+  () => modelItems.value.find((item) => item.model.id === config.value.modelId)?.model
+)
+const isMidjourney = computed(
+  () => selectedModel.value?.platform === AiImagePlatformEnum.MIDJOURNEY
+)
+const capability = computed(() =>
+  selectedModel.value && !isMidjourney.value
+    ? getImageModelCapability(selectedModel.value.platform, selectedModel.value.model)
+    : null
+) // 通用模型、Seedream 的能力；MJ 或未选择时为空
+const mjVersion = computed(() =>
+  isMidjourney.value ? getMjVersionByFlag(config.value.version) : undefined
+)
+const referenceMax = computed(() => {
+  if (isMidjourney.value) {
+    return config.value.mode === AiImageModeEnum.MIDJOURNEY_IMAGE ? MJ_REFERENCE_MAX : 0
+  }
+  return capability.value?.reference.max || 0
+}) // 参考图上限：MJ 只有图生图可用
+
+const size = computed({
+  get: () =>
+    config.value.width && config.value.height ? `${config.value.width}x${config.value.height}` : '',
+  set: (value: string) => Object.assign(config.value, parseSize(value))
+}) // 尺寸：宽x高，与 width、height 双向同步
+
+type FocusedField = 'prompt' | 'negativePrompt' | 'crefUrl' | 'srefUrl' | number
+const focused = ref<FocusedField>('prompt') // 最近编辑的输入框；数字为参考图下标
+
+/** 切换模型：按模型类型重置参数，保留提示词与超时 */
+function handleModelChange() {
+  const keep = {
+    modelId: config.value.modelId,
+    prompt: config.value.prompt || '',
+    timeoutSeconds: config.value.timeoutSeconds
+  }
+  Object.keys(config.value).forEach((key) => delete config.value[key])
+  Object.assign(config.value, keep, { referenceImageUrls: [] })
+  if (isMidjourney.value) {
+    Object.assign(config.value, {
+      mode: AiImageModeEnum.MIDJOURNEY_IMAGINE,
+      version: getMjVersion(MJ_DEFAULT_VERSION).flag,
+      aspectRatio: '1:1'
+    })
+    return
+  }
+  const current = capability.value
+  if (!current) {
+    return
+  }
+  if (current.sizeMode === 'tier') {
+    config.value.sizeLevel = current.tiers?.[0]
+  } else if (current.sizes?.length) {
+    Object.assign(config.value, parseSize(current.sizes[0]))
+  }
+  if (current.qualities?.length) {
+    config.value.quality = current.qualities[0]
+  }
+}
+
+/** 切换 MJ 版本：清除新版本不支持的参数 */
+function handleVersionChange() {
+  const version = mjVersion.value
+  if (!version?.quality.includes(config.value.quality)) {
+    delete config.value.quality
+  }
+  if (!version?.cref) {
+    delete config.value.crefUrl
+  }
+  if (!version?.sref) {
+    delete config.value.srefUrl
+  }
+}
+
+function handleAddReference() {
+  if (!Array.isArray(config.value.referenceImageUrls)) {
+    config.value.referenceImageUrls = []
+  }
+  config.value.referenceImageUrls.push('')
+  focused.value = config.value.referenceImageUrls.length - 1
+}
+
+/** 点击变量：追加到最近编辑的输入框 */
+function handleInsert(reference: string) {
+  const key = focused.value
+  if (typeof key === 'number') {
+    const urls = config.value.referenceImageUrls || []
+    if (key < urls.length) {
+      urls[key] = (urls[key] || '') + reference
+    }
+    return
+  }
+  config.value[key] = (config.value[key] || '') + reference
+}
+
+onMounted(async () => {
+  modelLoading.value = true
+  try {
+    const models: AiModelRespVO[] = await getSimpleModelList(AiModelTypeEnum.IMAGE)
+    modelItems.value = models
+      .filter((model) => isImagePlatform(model.platform as string))
+      .map((model) => {
+        if (model.platform === AiImagePlatformEnum.MIDJOURNEY) {
+          return { model }
+        }
+        const current = getImageModelCapability(model.platform as string, model.model as string)
+        return {
+          model,
+          disabledReason: !current ? '未登记，不可用' : current.status?.blocked
+        }
+      })
+  } finally {
+    modelLoading.value = false
+  }
+})
+</script>
+
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="图片模型" required>
@@ -168,163 +324,3 @@
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </el-form>
 </template>
-
-<script setup lang="ts">
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { getSimpleModelList } from '@/api/ai1/model'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
-import {
-  AiImageModeEnum,
-  AiImagePlatformEnum,
-  MJ_DEFAULT_VERSION,
-  MJ_RATIOS,
-  MJ_VERSIONS,
-  getImageModelCapability,
-  getMjVersion,
-  getMjVersionByFlag,
-  isImagePlatform,
-  parseSize
-} from '@/views/ai1/creation/image/constants'
-import { WORKFLOW_IMAGE_MIDJOURNEY_MODES } from '../../../utils/node'
-import NodeReferenceTags from './node-reference-tags.vue'
-
-/** AI 工作流：生图节点配置 */
-defineOptions({ name: 'AiWorkflowImageNodeForm' })
-
-defineProps<{
-  references: string[] // 可引用变量
-}>()
-
-const config = defineModel<Record<string, any>>('config', { required: true })
-
-const MJ_MODE_CONSISTENCY = AiImageModeEnum.MIDJOURNEY_CONSISTENCY
-const MJ_REFERENCE_MAX = 5 // MJ 图生图的参考图上限，与画图页一致
-
-/** 模型下拉项：未登记、已下线的模型不可选 */
-interface ModelItem {
-  model: AiModelRespVO
-  disabledReason?: string
-}
-const modelItems = ref<ModelItem[]>([])
-const modelLoading = ref(false)
-
-const selectedModel = computed(
-  () => modelItems.value.find((item) => item.model.id === config.value.modelId)?.model
-)
-const isMidjourney = computed(
-  () => selectedModel.value?.platform === AiImagePlatformEnum.MIDJOURNEY
-)
-/** 通用模型、Seedream 的能力；MJ 或未选择时为空 */
-const capability = computed(() =>
-  selectedModel.value && !isMidjourney.value
-    ? getImageModelCapability(selectedModel.value.platform, selectedModel.value.model)
-    : null
-)
-const mjVersion = computed(() =>
-  isMidjourney.value ? getMjVersionByFlag(config.value.version) : undefined
-)
-/** 参考图上限：MJ 只有图生图可用 */
-const referenceMax = computed(() => {
-  if (isMidjourney.value) {
-    return config.value.mode === AiImageModeEnum.MIDJOURNEY_IMAGE ? MJ_REFERENCE_MAX : 0
-  }
-  return capability.value?.reference.max || 0
-})
-
-/** 尺寸：宽x高，与 width、height 双向同步 */
-const size = computed({
-  get: () =>
-    config.value.width && config.value.height ? `${config.value.width}x${config.value.height}` : '',
-  set: (value: string) => Object.assign(config.value, parseSize(value))
-})
-
-type FocusedField = 'prompt' | 'negativePrompt' | 'crefUrl' | 'srefUrl' | number
-const focused = ref<FocusedField>('prompt') // 最近编辑的输入框；数字为参考图下标
-
-/** 切换模型：按模型类型重置参数，保留提示词与超时 */
-const handleModelChange = () => {
-  const keep = {
-    modelId: config.value.modelId,
-    prompt: config.value.prompt || '',
-    timeoutSeconds: config.value.timeoutSeconds
-  }
-  Object.keys(config.value).forEach((key) => delete config.value[key])
-  Object.assign(config.value, keep, { referenceImageUrls: [] })
-  if (isMidjourney.value) {
-    Object.assign(config.value, {
-      mode: AiImageModeEnum.MIDJOURNEY_IMAGINE,
-      version: getMjVersion(MJ_DEFAULT_VERSION).flag,
-      aspectRatio: '1:1'
-    })
-    return
-  }
-  const current = capability.value
-  if (!current) {
-    return
-  }
-  if (current.sizeMode === 'tier') {
-    config.value.sizeLevel = current.tiers?.[0]
-  } else if (current.sizes?.length) {
-    Object.assign(config.value, parseSize(current.sizes[0]))
-  }
-  if (current.qualities?.length) {
-    config.value.quality = current.qualities[0]
-  }
-}
-
-/** 切换 MJ 版本：清除新版本不支持的参数 */
-const handleVersionChange = () => {
-  const version = mjVersion.value
-  if (!version?.quality.includes(config.value.quality)) {
-    delete config.value.quality
-  }
-  if (!version?.cref) {
-    delete config.value.crefUrl
-  }
-  if (!version?.sref) {
-    delete config.value.srefUrl
-  }
-}
-
-const handleAddReference = () => {
-  if (!Array.isArray(config.value.referenceImageUrls)) {
-    config.value.referenceImageUrls = []
-  }
-  config.value.referenceImageUrls.push('')
-  focused.value = config.value.referenceImageUrls.length - 1
-}
-
-/** 点击变量：追加到最近编辑的输入框 */
-const handleInsert = (reference: string) => {
-  const key = focused.value
-  if (typeof key === 'number') {
-    const urls = config.value.referenceImageUrls || []
-    if (key < urls.length) {
-      urls[key] = (urls[key] || '') + reference
-    }
-    return
-  }
-  config.value[key] = (config.value[key] || '') + reference
-}
-
-onMounted(async () => {
-  modelLoading.value = true
-  try {
-    const models: AiModelRespVO[] = await getSimpleModelList(AiModelTypeEnum.IMAGE)
-    modelItems.value = models
-      .filter((model) => isImagePlatform(model.platform as string))
-      .map((model) => {
-        if (model.platform === AiImagePlatformEnum.MIDJOURNEY) {
-          return { model }
-        }
-        const current = getImageModelCapability(model.platform as string, model.model as string)
-        return {
-          model,
-          disabledReason: !current ? '未登记，不可用' : current.status?.blocked
-        }
-      })
-  } finally {
-    modelLoading.value = false
-  }
-})
-</script>

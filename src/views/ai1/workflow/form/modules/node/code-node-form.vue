@@ -1,4 +1,34 @@
 <!-- AI 工作流：JS 代码节点配置 -->
+<script setup lang="ts">
+import type { WorkflowNameValue } from '../../../utils/node'
+import NameValueList from './name-value-list.vue'
+import NodeReferenceTags from './node-reference-tags.vue'
+
+defineOptions({ name: 'AiWorkflowCodeNodeForm' })
+
+defineProps<{
+  references: string[] // 可引用变量
+}>()
+
+const config = defineModel<Record<string, any>>('config', { required: true })
+
+const focusedIndex = ref(0) // 最近编辑的输入变量下标
+
+/** 点击变量：写入最近编辑的输入变量的值；没有输入变量时新增一个 */
+function handleInsert(reference: string) {
+  if (!Array.isArray(config.value.inputs)) {
+    config.value.inputs = []
+  }
+  const inputs: WorkflowNameValue[] = config.value.inputs
+  const item = inputs[focusedIndex.value] || inputs[0]
+  if (item) {
+    item.value = (item.value || '') + reference
+  } else {
+    inputs.push({ name: `input${inputs.length + 1}`, value: reference })
+  }
+}
+</script>
+
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="输入变量">
@@ -45,34 +75,3 @@
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </el-form>
 </template>
-
-<script setup lang="ts">
-import type { WorkflowNameValue } from '../../../utils/node'
-import NameValueList from './name-value-list.vue'
-import NodeReferenceTags from './node-reference-tags.vue'
-
-/** AI 工作流：JS 代码节点配置 */
-defineOptions({ name: 'AiWorkflowCodeNodeForm' })
-
-defineProps<{
-  references: string[] // 可引用变量
-}>()
-
-const config = defineModel<Record<string, any>>('config', { required: true })
-
-const focusedIndex = ref(0) // 最近编辑的输入变量下标
-
-/** 点击变量：写入最近编辑的输入变量的值；没有输入变量时新增一个 */
-const handleInsert = (reference: string) => {
-  if (!Array.isArray(config.value.inputs)) {
-    config.value.inputs = []
-  }
-  const inputs: WorkflowNameValue[] = config.value.inputs
-  const item = inputs[focusedIndex.value] || inputs[0]
-  if (item) {
-    item.value = (item.value || '') + reference
-  } else {
-    inputs.push({ name: `input${inputs.length + 1}`, value: reference })
-  }
-}
-</script>

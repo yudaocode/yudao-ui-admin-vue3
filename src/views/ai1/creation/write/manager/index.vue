@@ -1,5 +1,102 @@
+<!-- 写作管理列表页 -->
+<script setup lang="ts">
+import type { AiWritePageReqVO, AiWriteRespVO, AiWriteSceneParams } from '@/api/ai1/creation/write'
+
+import { deleteWrite, getWritePage } from '@/api/ai1/creation/write'
+import * as UserApi from '@/api/system/user'
+import { DICT_TYPE, getDictLabel, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { formatTokenCount } from '@/views/ai1/utils/format'
+
+defineOptions({ name: 'AiWriteManager' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<AiWriteRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<AiWritePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined,
+  type: undefined,
+  platform: undefined,
+  createTime: undefined
+})
+const queryFormRef = ref()
+const userList = ref<UserApi.UserSimpleRespVO[]>([])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getWritePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 场景参数的展示，如“自动 → 英文 · 技术”；旧记录为空。后端未设置的键返回 null */
+function formatSceneParams(params?: AiWriteSceneParams | null) {
+  if (!params) {
+    return ''
+  }
+  const language = (value?: number) => getDictLabel(DICT_TYPE.AI_WRITE_LANGUAGE, value)
+  return [
+    params.targetLanguage
+      ? `${language(params.sourceLanguage)} → ${language(params.targetLanguage)}`
+      : '',
+    params.domain,
+    params.preserveFormat != null ? (params.preserveFormat ? '保留格式' : '不保留格式') : '',
+    params.mode,
+    params.style,
+    params.audience,
+    params.emoji != null ? (params.emoji ? '使用 emoji' : '不用 emoji') : '',
+    params.tagCount != null ? `${params.tagCount} 个标签` : '',
+    params.period,
+    params.role
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteWrite(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(async () => {
+  handleRefresh()
+  // 获得用户列表
+  userList.value = await UserApi.getSimpleUserList()
+})
+</script>
+
 <template>
-  <doc-alert title="AI 写作翻译" url="https://doc.iocoder.cn/ai/write/" />
+  <DocAlert title="AI 写作翻译" url="https://doc.iocoder.cn/ai/write/" />
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -68,7 +165,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -84,12 +181,12 @@
       </el-table-column>
       <el-table-column label="写作类型" align="center" prop="type">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_WRITE_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.AI_WRITE_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
       <el-table-column label="平台" align="center" prop="platform" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="scope.row.platform" />
+          <DictTag :type="DICT_TYPE.AI_PLATFORM" :value="scope.row.platform" />
         </template>
       </el-table-column>
       <el-table-column label="模型" align="center" prop="model" width="180" />
@@ -104,22 +201,22 @@
       <el-table-column label="原文" align="center" prop="originalContent" width="180" />
       <el-table-column label="长度" align="center" prop="length">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_WRITE_LENGTH" :value="scope.row.length" />
+          <DictTag :type="DICT_TYPE.AI_WRITE_LENGTH" :value="scope.row.length" />
         </template>
       </el-table-column>
       <el-table-column label="格式" align="center" prop="format">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_WRITE_FORMAT" :value="scope.row.format" />
+          <DictTag :type="DICT_TYPE.AI_WRITE_FORMAT" :value="scope.row.format" />
         </template>
       </el-table-column>
       <el-table-column label="语气" align="center" prop="tone">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_WRITE_TONE" :value="scope.row.tone" />
+          <DictTag :type="DICT_TYPE.AI_WRITE_TONE" :value="scope.row.tone" />
         </template>
       </el-table-column>
       <el-table-column label="语言" align="center" prop="language">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_WRITE_LANGUAGE" :value="scope.row.language" />
+          <DictTag :type="DICT_TYPE.AI_WRITE_LANGUAGE" :value="scope.row.language" />
         </template>
       </el-table-column>
       <el-table-column label="场景参数" align="center" prop="sceneParams" width="180">
@@ -160,104 +257,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getDictLabel, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiWritePageReqVO, AiWriteRespVO, AiWriteSceneParams } from '@/api/ai1/creation/write'
-import { deleteWrite, getWritePage } from '@/api/ai1/creation/write'
-import * as UserApi from '@/api/system/user'
-import { formatTokenCount } from '@/views/ai1/utils/format'
-
-/** AI 写作列表 */
-defineOptions({ name: 'AiWriteManager' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiWriteRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive<AiWritePageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  userId: undefined,
-  type: undefined,
-  platform: undefined,
-  createTime: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getWritePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 场景参数的展示，如“自动 → 英文 · 技术”；旧记录为空。后端未设置的键返回 null */
-const formatSceneParams = (params?: AiWriteSceneParams | null) => {
-  if (!params) {
-    return ''
-  }
-  const language = (value?: number) => getDictLabel(DICT_TYPE.AI_WRITE_LANGUAGE, value)
-  return [
-    params.targetLanguage
-      ? `${language(params.sourceLanguage)} → ${language(params.targetLanguage)}`
-      : '',
-    params.domain,
-    params.preserveFormat != null ? (params.preserveFormat ? '保留格式' : '不保留格式') : '',
-    params.mode,
-    params.style,
-    params.audience,
-    params.emoji != null ? (params.emoji ? '使用 emoji' : '不用 emoji') : '',
-    params.tagCount != null ? `${params.tagCount} 个标签` : '',
-    params.period,
-    params.role
-  ]
-    .filter(Boolean)
-    .join(' · ')
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteWrite(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  getList()
-  // 获得用户列表
-  userList.value = await UserApi.getSimpleUserList()
-})
-</script>

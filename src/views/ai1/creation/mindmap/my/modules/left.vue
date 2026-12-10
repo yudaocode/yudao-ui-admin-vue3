@@ -1,4 +1,58 @@
 <!-- AI 思维导图：左侧创作面板 -->
+<script setup lang="ts">
+import type { AiMindMapGenerateReqVO } from '@/api/ai1/creation/mindmap'
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import { ModelSelect } from '@/views/ai1/model/components'
+import { AiModelTypeEnum, MindMapContentExample } from '@/views/ai1/utils/constants'
+
+defineProps<{
+  isGenerating: boolean // 是否正在生成
+}>()
+const emits = defineEmits<{
+  (e: 'submit', data: AiMindMapGenerateReqVO): void // AI 生成
+  (e: 'directGenerate', content: string): void // 直接渲染已有 Markdown
+}>()
+
+const activeTab = ref<'ai' | 'markdown'>('ai')
+const formData = reactive({
+  modelId: undefined as number | undefined,
+  prompt: ''
+})
+const promptError = ref('') // 需求输入框下方的错误
+const markdown = ref(MindMapContentExample) // 已有 Markdown：首次进入为内置示例，只在当前页面内存
+
+/** 模型加载完成：未选择时选中第一个（列表与系统默认模型同排序，首个即系统默认） */
+function handleModelLoaded(list: AiModelRespVO[]) {
+  formData.modelId ??= list[0]?.id
+}
+
+/** AI 生成：判空，不截断 */
+function handleSubmit() {
+  if (!formData.modelId) {
+    return
+  }
+  if (!formData.prompt.trim()) {
+    promptError.value = '请输入你的需求'
+    return
+  }
+  promptError.value = ''
+  emits('submit', { prompt: formData.prompt, modelId: formData.modelId })
+}
+
+/** 直接渲染 */
+function handleDirectGenerate() {
+  emits('directGenerate', markdown.value)
+}
+
+defineExpose({
+  /** 设置“已有 Markdown”：AI 生成成功时回填 */
+  setMarkdown(content: string) {
+    markdown.value = content
+  }
+})
+</script>
+
 <template>
   <ContentWrap class="h-full w-full" :body-style="{ height: '100%', overflowY: 'auto' }">
     <div class="mb-16px">
@@ -73,56 +127,3 @@
     </el-tabs>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { AiModelTypeEnum, MindMapContentExample } from '@/views/ai1/utils/constants'
-import type { AiMindMapGenerateReqVO } from '@/api/ai1/creation/mindmap'
-import { ModelSelect } from '@/views/ai1/model/components'
-
-defineProps<{
-  isGenerating: boolean // 是否正在生成
-}>()
-const emits = defineEmits<{
-  (e: 'submit', data: AiMindMapGenerateReqVO): void // AI 生成
-  (e: 'directGenerate', content: string): void // 直接渲染已有 Markdown
-}>()
-
-const activeTab = ref<'ai' | 'markdown'>('ai')
-const formData = reactive({
-  modelId: undefined as number | undefined,
-  prompt: ''
-})
-const promptError = ref('') // 需求输入框下方的错误
-const markdown = ref(MindMapContentExample) // 已有 Markdown：首次进入为内置示例，只在当前页面内存
-
-/** 模型加载完成：未选择时选中第一个（列表与系统默认模型同排序，首个即系统默认） */
-const handleModelLoaded = (list: AiModelRespVO[]) => {
-  formData.modelId ??= list[0]?.id
-}
-
-/** AI 生成：判空，不截断 */
-const handleSubmit = () => {
-  if (!formData.modelId) {
-    return
-  }
-  if (!formData.prompt.trim()) {
-    promptError.value = '请输入你的需求'
-    return
-  }
-  promptError.value = ''
-  emits('submit', { prompt: formData.prompt, modelId: formData.modelId })
-}
-
-/** 直接渲染 */
-const handleDirectGenerate = () => {
-  emits('directGenerate', markdown.value)
-}
-
-defineExpose({
-  /** 设置“已有 Markdown”：AI 生成成功时回填 */
-  setMarkdown(content: string) {
-    markdown.value = content
-  }
-})
-</script>

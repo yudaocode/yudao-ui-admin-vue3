@@ -75,7 +75,7 @@ export interface WorkflowGraph {
 }
 
 /** 是否为 Vue Flow 图：存在 data.config 为对象的节点；不是时编辑器改用默认图 */
-export const isVueFlowGraph = (graph: any): boolean => {
+export function isVueFlowGraph(graph: any): boolean {
   return (
     Array.isArray(graph?.nodes) &&
     graph.nodes.some((node: any) => {
@@ -86,12 +86,12 @@ export const isVueFlowGraph = (graph: any): boolean => {
 }
 
 /** 是否为空图：没有任何节点 */
-export const isEmptyGraph = (graph: any): boolean => {
+export function isEmptyGraph(graph: any): boolean {
   return !Array.isArray(graph?.nodes) || graph.nodes.length === 0
 }
 
 /** 解析存量 graph 字符串；为空或格式错误时返回 undefined */
-export const parseWorkflowGraph = (graph?: string): any => {
+export function parseWorkflowGraph(graph?: string): any {
   if (!graph) {
     return undefined
   }
@@ -104,7 +104,7 @@ export const parseWorkflowGraph = (graph?: string): any => {
 }
 
 /** 解析运行使用的图：只取 nodes、edges，为空或格式错误时返回空图，供运行回放只读展示 */
-export const parseWorkflowRunGraph = (graph?: string | null): WorkflowGraph => {
+export function parseWorkflowRunGraph(graph?: string | null): WorkflowGraph {
   const value = parseWorkflowGraph(graph ?? undefined)
   return {
     nodes: Array.isArray(value?.nodes) ? value.nodes : [],
@@ -148,7 +148,7 @@ const EDGE_ID_PATTERN = /^edge_(\d+)$/
 const SAFE_ID_PATTERN = /^[A-Za-z0-9_-]+$/ // 读回时可保留的边编号：不含 XSS 过滤会改写的字符
 
 /** 生成新的边编号：edge_N，N 取当前最大值 + 1 */
-export const nextEdgeId = (ids: string[]): string => {
+export function nextEdgeId(ids: string[]): string {
   let max = 0
   ids.forEach((id) => {
     const match = EDGE_ID_PATTERN.exec(id)
@@ -160,7 +160,7 @@ export const nextEdgeId = (ids: string[]): string => {
 }
 
 /** 读回的边：缺少编号、编号含特殊字符或重复时重新编号，其余保持不变 */
-export const normalizeEdgeIds = <T extends { id?: string }>(edges: T[]): (T & { id: string })[] => {
+export function normalizeEdgeIds<T extends { id?: string }>(edges: T[]): (T & { id: string })[] {
   const used = new Set<string>()
   const keep = edges.map((edge) => {
     const ok = !!edge.id && SAFE_ID_PATTERN.test(edge.id) && !used.has(edge.id)
@@ -180,7 +180,7 @@ export const normalizeEdgeIds = <T extends { id?: string }>(edges: T[]): (T & { 
 }
 
 /** 生成新的模板节点编号：template_N，N 取当前最大值 + 1 */
-export const nextTemplateNodeId = (ids: string[]): string => {
+export function nextTemplateNodeId(ids: string[]): string {
   let max = 0
   ids.forEach((id) => {
     const match = /^template_(\d+)$/.exec(id)
@@ -195,7 +195,7 @@ export const nextTemplateNodeId = (ids: string[]): string => {
 export const WORKFLOW_START_PARAMETER_NAME_PATTERN = /^[A-Za-z0-9_-]+$/
 
 /** 保存前的基础校验；串行、引用等完整校验由后端负责。返回错误信息，通过时返回 undefined */
-export const validateWorkflowGraph = (graph: WorkflowGraph): string | undefined => {
+export function validateWorkflowGraph(graph: WorkflowGraph): string | undefined {
   const countOf = (type: string) => graph.nodes.filter((node) => node.type === type).length
   if (countOf(AiWorkflowNodeTypeEnum.START) !== 1) {
     return '必须有且只有一个开始节点'

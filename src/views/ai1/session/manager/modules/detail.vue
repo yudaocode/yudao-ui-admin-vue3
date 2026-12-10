@@ -1,3 +1,68 @@
+<script setup lang="ts">
+import type { AiSessionRespVO } from '@/api/ai1/session'
+import type { AiSessionMessageRespVO, SessionMessageSubAgent } from '@/api/ai1/session/message'
+
+import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/dict'
+import { getSessionMessagePage } from '@/api/ai1/session/message'
+import {
+  formatSessionMessageExtraText,
+  formatSessionMessageTokens,
+  getReasoningLevelLabel
+} from '@/views/ai1/utils/format'
+import { getSessionMessageText, getSessionSubAgents } from '@/views/ai1/utils/session'
+
+/** AI 会话明细弹窗 */
+defineOptions({ name: 'AiSessionDetail' })
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const session = ref<AiSessionRespVO>()
+const list = ref<AiSessionMessageRespVO[]>([]) // 消息列表，按编号倒序取最新页，页内按时间正序
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  sessionId: 0
+})
+/** 查询消息分页 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getSessionMessagePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开弹窗：直接加载消息 */
+function open(row: AiSessionRespVO) {
+  dialogVisible.value = true
+  session.value = row
+  list.value = []
+  total.value = 0
+  queryParams.pageNo = 1
+  queryParams.sessionId = row.id
+  getList()
+}
+defineExpose({ open })
+
+const subAgentDetailRef = ref()
+/** 查看子 Agent 会话：子会话只读，按子会话编号加载消息 */
+function openSubAgent(subAgent: SessionMessageSubAgent) {
+  subAgentDetailRef.value?.open({
+    id: subAgent.sessionId,
+    title: `子 Agent 会话（上层会话 ${session.value?.id}）`,
+    agentId: subAgent.agentId,
+    agentName: subAgent.agentName,
+    userId: session.value?.userId,
+    userNickname: session.value?.userNickname
+  } as AiSessionRespVO)
+}
+</script>
+
 <template>
   <Dialog title="会话明细" v-model="dialogVisible" width="min(1080px, 94vw)">
     <el-descriptions :column="3" :label-width="100" border>
@@ -38,7 +103,7 @@
       <el-table-column label="编号" align="center" prop="id" width="80" />
       <el-table-column label="角色" align="center" width="70">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.AI_SESSION_MESSAGE_ROLE" :value="row.role" />
+          <DictTag :type="DICT_TYPE.AI_SESSION_MESSAGE_ROLE" :value="row.role" />
         </template>
       </el-table-column>
       <el-table-column label="正文" min-width="320">
@@ -71,7 +136,7 @@
       </el-table-column>
       <el-table-column label="状态" align="center" width="80">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.AI_SESSION_MESSAGE_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.AI_SESSION_MESSAGE_STATUS" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -102,66 +167,3 @@
     <AiSessionDetail ref="subAgentDetailRef" />
   </Dialog>
 </template>
-<script setup lang="ts">
-import { dateFormatter, formatDate } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-import type { AiSessionRespVO } from '@/api/ai1/session'
-import type { AiSessionMessageRespVO, SessionMessageSubAgent } from '@/api/ai1/session/message'
-import { getSessionMessagePage } from '@/api/ai1/session/message'
-import {
-  formatSessionMessageExtraText,
-  formatSessionMessageTokens,
-  getReasoningLevelLabel
-} from '@/views/ai1/utils/format'
-import { getSessionMessageText, getSessionSubAgents } from '@/views/ai1/utils/session'
-
-/** AI 会话明细弹窗 */
-defineOptions({ name: 'AiSessionDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const loading = ref(false) // 列表的加载中
-const session = ref<AiSessionRespVO>() // 当前会话
-const list = ref<AiSessionMessageRespVO[]>([]) // 消息列表，按编号倒序取最新页，页内按时间正序
-const total = ref(0) // 消息总数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  sessionId: 0
-})
-/** 查询消息分页 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getSessionMessagePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开弹窗：直接加载消息 */
-const open = (row: AiSessionRespVO) => {
-  dialogVisible.value = true
-  session.value = row
-  list.value = []
-  total.value = 0
-  queryParams.pageNo = 1
-  queryParams.sessionId = row.id
-  getList()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 查看子 Agent 会话：子会话只读，按子会话编号加载消息 */
-const subAgentDetailRef = ref()
-const openSubAgent = (subAgent: SessionMessageSubAgent) => {
-  subAgentDetailRef.value?.open({
-    id: subAgent.sessionId,
-    title: `子 Agent 会话（上层会话 ${session.value?.id}）`,
-    agentId: subAgent.agentId,
-    agentName: subAgent.agentName,
-    userId: session.value?.userId,
-    userNickname: session.value?.userNickname
-  } as AiSessionRespVO)
-}
-</script>

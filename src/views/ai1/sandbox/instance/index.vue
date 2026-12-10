@@ -1,4 +1,78 @@
-<!-- AI 沙箱实例：全部配置下的实例（容器），可按沙箱配置、状态筛选 -->
+<!-- AI 沙箱实例：全部配置下的实例（容器），可按沙箱配置、状态筛选；已回收的实例仍可查 -->
+<script setup lang="ts">
+import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
+import type { AiSandboxInstanceRespVO } from '@/api/ai1/sandbox/instance'
+
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { getSandboxInstancePage } from '@/api/ai1/sandbox/instance'
+
+import { SandboxConfigSelect } from '../components'
+
+defineOptions({ name: 'AiSandboxInstanceList' })
+
+const props = defineProps<{
+  sandboxConfigId?: number // 预填的沙箱配置：从配置列表「查看容器」进入时带入
+}>()
+
+const router = useRouter()
+
+const loading = ref(true)
+const list = ref<AiSandboxInstanceRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  sandboxConfigId: undefined as number | undefined,
+  status: undefined as number | undefined
+})
+const queryFormRef = ref()
+const sandboxConfigSelectRef = ref() // 沙箱配置筛选：含已停用
+
+/** 沙箱配置名称：已删除时显示编号 */
+const getSandboxConfigName = (id: number) =>
+  sandboxConfigSelectRef.value?.list.find((item: AiSandboxConfigRespVO) => item.id === id)?.name ||
+  `配置#${id}`
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSandboxInstancePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 查看会话：在会话管理中按配置与实例筛选 */
+function openSession(row: AiSandboxInstanceRespVO) {
+  router.push({
+    name: 'AiSessionManager',
+    query: { sandboxConfigId: String(row.sandboxConfigId), sandboxInstanceId: String(row.id) }
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  queryParams.sandboxConfigId = props.sandboxConfigId
+  handleRefresh()
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -31,7 +105,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -53,7 +127,7 @@
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="90">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_SANDBOX_INSTANCE_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.AI_SANDBOX_INSTANCE_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="容器" align="center" prop="containerId" width="130">
@@ -127,80 +201,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
-import type { AiSandboxInstanceRespVO } from '@/api/ai1/sandbox/instance'
-import { getSandboxInstancePage } from '@/api/ai1/sandbox/instance'
-import { SandboxConfigSelect } from '../components'
-
-/** AI 沙箱实例：已回收的实例仍可查 */
-defineOptions({ name: 'AiSandboxInstanceList' })
-
-const props = defineProps<{
-  sandboxConfigId?: number // 预填的沙箱配置：从配置列表「查看容器」进入时带入
-}>()
-
-const router = useRouter() // 路由
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiSandboxInstanceRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  sandboxConfigId: undefined as number | undefined,
-  status: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const sandboxConfigSelectRef = ref() // 沙箱配置筛选：含已停用
-
-/** 沙箱配置名称：已删除时显示编号 */
-const getSandboxConfigName = (id: number) =>
-  sandboxConfigSelectRef.value?.list.find((item: AiSandboxConfigRespVO) => item.id === id)?.name ||
-  `配置#${id}`
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getSandboxInstancePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 查看会话：在会话管理中按配置与实例筛选 */
-const openSession = (row: AiSandboxInstanceRespVO) => {
-  router.push({
-    name: 'AiSessionManager',
-    query: { sandboxConfigId: String(row.sandboxConfigId), sandboxInstanceId: String(row.id) }
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  queryParams.sandboxConfigId = props.sandboxConfigId
-  getList()
-})
-</script>

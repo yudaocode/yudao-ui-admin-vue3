@@ -1,1 +1,1 @@
-export { default as AgentSelect } from './AgentSelect.vue'
+export { default as AgentSelect } from './agent-select.vue'

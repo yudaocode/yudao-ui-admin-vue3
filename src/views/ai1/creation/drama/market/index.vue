@@ -1,4 +1,58 @@
-<!-- AI 短剧：短剧市场，独立隐藏路由；经浏览器后退或侧边菜单返回 -->
+<!-- AI 短剧：短剧市场，展示管理员公开的成片；独立隐藏路由，经浏览器后退或侧边菜单返回 -->
+<script setup lang="ts">
+import type { AiDramaPublicRespVO } from '@/api/ai1/creation/drama/project'
+
+import { getDramaProjectMarketPage } from '@/api/ai1/creation/drama/project'
+import { DRAMA_ASPECT_RATIOS, DRAMA_DURATION_TYPES } from '@/views/ai1/utils/drama'
+import { formatDramaDuration } from '@/views/ai1/utils/format'
+
+import { DramaProjectPublicDetail } from '../project/components'
+
+defineOptions({ name: 'AiDramaMarket' })
+
+const loading = ref(true)
+const list = ref<AiDramaPublicRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  keyword: undefined as string | undefined,
+  aspectRatio: undefined as string | undefined,
+  durationType: undefined as number | undefined
+})
+const queryFormRef = ref()
+const detailRef = ref()
+
+/** 查询列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getDramaProjectMarketPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索：回到第一页 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 初始化 **/
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -45,7 +99,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -93,63 +147,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 详情 -->
   <DramaProjectPublicDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import type { AiDramaPublicRespVO } from '@/api/ai1/creation/drama/project'
-import { getDramaProjectMarketPage } from '@/api/ai1/creation/drama/project'
-import { DRAMA_ASPECT_RATIOS, DRAMA_DURATION_TYPES } from '@/views/ai1/utils/drama'
-import { formatDramaDuration } from '@/views/ai1/utils/format'
-import { DramaProjectPublicDetail } from '../project/components'
-
-/** AI 短剧：短剧市场，展示管理员公开的成片 */
-defineOptions({ name: 'AiDramaMarket' })
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiDramaPublicRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  keyword: undefined as string | undefined,
-  aspectRatio: undefined as string | undefined,
-  durationType: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const detailRef = ref() // 详情弹窗
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getDramaProjectMarketPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索：回到第一页 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

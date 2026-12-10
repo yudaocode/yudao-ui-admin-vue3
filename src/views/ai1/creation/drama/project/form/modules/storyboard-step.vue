@@ -1,4 +1,236 @@
 <!-- AI 短剧：第 4 步，分镜与成片 -->
+<script setup lang="ts">
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import {
+  generateDramaActingNotes,
+  generateDramaPhotographyRules,
+  planDramaFrameList
+} from '@/api/ai1/creation/drama/script'
+import { deleteDramaAudio, deleteDramaMotionReference } from '@/api/ai1/creation/drama/asset'
+import { generateDramaStoryboardVideoBatch } from '@/api/ai1/creation/drama/storyboard'
+import { getSimpleModelList } from '@/api/ai1/model'
+import {
+  AiDramaAudioTypeEnum,
+  AiDramaProjectStatusEnum,
+  AiModelTypeEnum,
+  AiPlatformEnum,
+  AiVideoTypeEnum
+} from '@/views/ai1/utils/constants'
+import { getVideoModelCapability, isVideoModelOfType } from '@/views/ai1/utils/video'
+import { ModelSelect } from '@/views/ai1/model/components'
+
+import StoryboardForm from './storyboard/storyboard-form.vue'
+import AudioForm from './asset/audio-form.vue'
+import ComposeBar from './storyboard/compose-bar.vue'
+import ShotNavigator from './storyboard/shot-navigator.vue'
+import ShotEditor from './storyboard/shot-editor.vue'
+import PlanReviewDialog from './storyboard/plan-review-dialog.vue'
+import FrameBatchForm from './storyboard/frame-batch-form.vue'
+import MusicDialog from './storyboard/music-dialog.vue'
+import MotionReferenceForm from './storyboard/motion-reference-form.vue'
+
+defineOptions({ name: 'AiDramaStoryboardStep' })
+
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
+const emit = defineEmits<{ refresh: [] }>()
+const message = useMessage()
+const { t } = useI18n()
+
+const formRef = ref()
+const audioFormRef = ref()
+const planReviewRef = ref()
+const frameBatchRef = ref()
+const musicRef = ref()
+const motionFormRef = ref()
+const generatingDetail = ref('') // 生成中的镜头设计名称
+const chatModelId = ref<number>()
+const imageModels = ref<AiModelRespVO[]>([])
+const imageModelId = ref<number>()
+const videoModels = ref<AiModelRespVO[]>([])
+const videoModelId = ref<number>()
+const resolution = ref<string>()
+const generatingBatch = ref(false)
+
+const project = computed(() => props.detail.project)
+const scriptChanged = computed(
+  () => project.value.status === AiDramaProjectStatusEnum.SCRIPT_CHANGED
+) // 剧本已修改：分镜可能已过期，不能生成关键帧、视频
+const placementAudios = computed(() =>
+  props.detail.audios.filter((item) =>
+    [AiDramaAudioTypeEnum.BGM, AiDramaAudioTypeEnum.REFERENCE].includes(item.type)
+  )
+)
+
+// ========== 切镜 ==========
+
+/** 选中的镜头：默认第一个；镜头被删除、重新生成分镜后，选中位置相近的镜头 */
+const selectedId = ref<number>()
+const selectedIndex = computed(() =>
+  props.detail.storyboards.findIndex((item) => item.id === selectedId.value)
+)
+const selected = computed(() => props.detail.storyboards[selectedIndex.value])
+let lastIndex = 0
+watch(
+  () => props.detail.storyboards,
+  (list) => {
+    if (list.some((item) => item.id === selectedId.value)) {
+      return
+    }
+    selectedId.value = list[Math.min(lastIndex, list.length - 1)]?.id
+  },
+  { immediate: true }
+)
+watch(selectedIndex, (index) => {
+  if (index >= 0) {
+    lastIndex = index
+  }
+})
+
+/** 新增镜头：默认排在最后，保存后选中它 */
+function openCreate() {
+  const sceneNos = props.detail.storyboards.map((item) => item.sceneNo || 0)
+  formRef.value.open(undefined, sceneNos.length ? Math.max(...sceneNos) + 1 : 1)
+}
+/** 镜头已新增：选中它并刷新 */
+function handleCreated(id: number) {
+  selectedId.value = id
+  emit('refresh')
+}
+
+// ========== 模型 ==========
+
+/** 视频模型可选的分辨率：与 AI 视频一致，第一个为默认；为空表示不传 */
+const resolutions = computed(() => {
+  const model = videoModels.value.find((item) => item.id === videoModelId.value)
+  return model ? getVideoModelCapability(model.platform, model.model).resolutions : []
+})
+watch(resolutions, (list) => {
+  if (!list.includes(resolution.value!)) {
+    resolution.value = list[0]
+  }
+})
+
+const defaultModelText = computed(
+  () =>
+    [
+      imageModels.value.find((item) => item.id === imageModelId.value)?.name,
+      videoModels.value.find((item) => item.id === videoModelId.value)?.name,
+      resolution.value
+    ]
+      .filter(Boolean)
+      .join(' · ') || '未选择'
+) // 默认模型的摘要：绘画模型 · 视频模型 · 分辨率
+
+/** 镜头的视频模型：生成时固定使用；名称取模型列表，已删除时取快照 */
+function getVideoModelText(storyboard: AiDramaStoryboardRespVO) {
+  const name =
+    videoModels.value.find((item) => item.id === storyboard.videoModelId)?.name ||
+    storyboard.videoModel ||
+    `#${storyboard.videoModelId}`
+  return storyboard.videoResolution ? `${name} · ${storyboard.videoResolution}` : name
+}
+
+function getSceneNos(storyboardIds: number[]) {
+  return props.detail.storyboards
+    .filter((item) => storyboardIds.includes(item.id))
+    .map((item) => `#${item.sceneNo}`)
+    .join('、')
+}
+
+// ========== 分镜生成 ==========
+
+/** 从剧本生成分镜：打开规划审阅并立即逐场规划；审阅后导入时才替换已有镜头，确认前原分镜保留 */
+function handleGenerateStoryboards() {
+  planReviewRef.value.open({ autoPlan: true })
+}
+
+/** 生成镜头设计：摄影规则、表演指导、关键帧规划，覆盖当前剧本全部镜头的对应内容 */
+const DETAIL_GENERATORS: Record<
+  string,
+  { name: string; api: (projectId: number, modelId?: number) => Promise<any> }
+> = {
+  photography: { name: '摄影规则', api: generateDramaPhotographyRules },
+  acting: { name: '表演指导', api: generateDramaActingNotes },
+  frame: { name: '关键帧规划', api: planDramaFrameList }
+}
+async function handleGenerateDetail(command: string) {
+  const generator = DETAIL_GENERATORS[command]
+  try {
+    await message.confirm(`为当前剧本的全部镜头生成${generator.name}，会覆盖已有的内容，是否继续？`)
+  } catch {
+    return
+  }
+  generatingDetail.value = `${generator.name}生成中`
+  try {
+    await generator.api(project.value.id, chatModelId.value)
+    message.success(`${generator.name}已生成`)
+    emit('refresh')
+  } finally {
+    generatingDetail.value = ''
+  }
+}
+
+/** 更多：生成镜头设计 */
+function handleMoreCommand(command: string) {
+  handleGenerateDetail(command)
+}
+
+/** 批量：批量关键帧、批量生成视频（未生成、已失败的镜头） */
+async function handleBatchCommand(command: string) {
+  if (command === 'frame') {
+    frameBatchRef.value.open()
+    return
+  }
+  generatingBatch.value = true
+  try {
+    const count = await generateDramaStoryboardVideoBatch({
+      id: project.value.id,
+      modelId: videoModelId.value!,
+      resolution: resolution.value
+    })
+    message.success(count ? `已提交 ${count} 个镜头` : '没有需要生成的镜头')
+    emit('refresh')
+  } finally {
+    generatingBatch.value = false
+  }
+}
+
+// ========== 配乐、参考音频、动作参考 ==========
+
+async function handleDeleteMotion(id: number) {
+  try {
+    await message.delConfirm('删除后，已选用它的镜头仍保留视频地址，是否继续？')
+    await deleteDramaMotionReference(id)
+    message.success(t('common.delSuccess'))
+    emit('refresh')
+  } catch {}
+}
+
+async function handleDeleteAudio(id: number) {
+  try {
+    await message.delConfirm()
+    await deleteDramaAudio(id)
+    message.success(t('common.delSuccess'))
+    emit('refresh')
+  } catch {}
+}
+
+onMounted(async () => {
+  // Midjourney 不支持，不展示
+  imageModels.value = (await getSimpleModelList(AiModelTypeEnum.IMAGE)).filter(
+    (item: AiModelRespVO) => item.platform !== AiPlatformEnum.MIDJOURNEY
+  )
+  imageModelId.value = imageModels.value[0]?.id
+  videoModels.value = (await getSimpleModelList(AiModelTypeEnum.VIDEO)).filter((item) =>
+    isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform!, item.model!)
+  )
+  videoModelId.value = videoModels.value[0]?.id
+})
+</script>
+
 <template>
   <!-- 成片：紧凑条放在最上方，默认收起；展开后播放成片、设置合成 -->
   <ComposeBar :detail="detail" @refresh="emit('refresh')" />
@@ -224,238 +456,6 @@
   <MotionReferenceForm ref="motionFormRef" :project-id="project.id" @success="emit('refresh')" />
   <AudioForm ref="audioFormRef" :detail="detail" @success="emit('refresh')" />
 </template>
-
-<script setup lang="ts">
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
-import {
-  generateDramaActingNotes,
-  generateDramaPhotographyRules,
-  planDramaFrameList
-} from '@/api/ai1/creation/drama/script'
-import { deleteDramaAudio, deleteDramaMotionReference } from '@/api/ai1/creation/drama/asset'
-import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
-import { generateDramaStoryboardVideoBatch } from '@/api/ai1/creation/drama/storyboard'
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { getSimpleModelList } from '@/api/ai1/model'
-import {
-  AiDramaAudioTypeEnum,
-  AiDramaProjectStatusEnum,
-  AiModelTypeEnum,
-  AiPlatformEnum,
-  AiVideoTypeEnum
-} from '@/views/ai1/utils/constants'
-import { getVideoModelCapability, isVideoModelOfType } from '@/views/ai1/utils/video'
-import { ModelSelect } from '@/views/ai1/model/components'
-import StoryboardForm from './storyboard/storyboard-form.vue'
-import AudioForm from './asset/audio-form.vue'
-import ComposeBar from './storyboard/compose-bar.vue'
-import ShotNavigator from './storyboard/shot-navigator.vue'
-import ShotEditor from './storyboard/shot-editor.vue'
-import PlanReviewDialog from './storyboard/plan-review-dialog.vue'
-import FrameBatchForm from './storyboard/frame-batch-form.vue'
-import MusicDialog from './storyboard/music-dialog.vue'
-import MotionReferenceForm from './storyboard/motion-reference-form.vue'
-
-/** AI 短剧：分镜与成片 */
-defineOptions({ name: 'AiDramaStoryboardStep' })
-
-const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
-const emit = defineEmits<{ refresh: [] }>()
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const formRef = ref()
-const audioFormRef = ref()
-const planReviewRef = ref()
-const frameBatchRef = ref()
-const musicRef = ref()
-const motionFormRef = ref()
-const generatingDetail = ref('') // 生成中的镜头设计名称
-const chatModelId = ref<number>()
-const imageModels = ref<AiModelRespVO[]>([])
-const imageModelId = ref<number>()
-const videoModels = ref<AiModelRespVO[]>([])
-const videoModelId = ref<number>()
-const resolution = ref<string>()
-const generatingBatch = ref(false)
-
-const project = computed(() => props.detail.project)
-/** 剧本已修改：分镜可能已过期，不能生成关键帧、视频 */
-const scriptChanged = computed(
-  () => project.value.status === AiDramaProjectStatusEnum.SCRIPT_CHANGED
-)
-const placementAudios = computed(() =>
-  props.detail.audios.filter((item) =>
-    [AiDramaAudioTypeEnum.BGM, AiDramaAudioTypeEnum.REFERENCE].includes(item.type)
-  )
-)
-
-// ========== 切镜 ==========
-
-/** 选中的镜头：默认第一个；镜头被删除、重新生成分镜后，选中位置相近的镜头 */
-const selectedId = ref<number>()
-const selectedIndex = computed(() =>
-  props.detail.storyboards.findIndex((item) => item.id === selectedId.value)
-)
-const selected = computed(() => props.detail.storyboards[selectedIndex.value])
-let lastIndex = 0
-watch(
-  () => props.detail.storyboards,
-  (list) => {
-    if (list.some((item) => item.id === selectedId.value)) {
-      return
-    }
-    selectedId.value = list[Math.min(lastIndex, list.length - 1)]?.id
-  },
-  { immediate: true }
-)
-watch(selectedIndex, (index) => {
-  if (index >= 0) {
-    lastIndex = index
-  }
-})
-
-/** 新增镜头：默认排在最后，保存后选中它 */
-const openCreate = () => {
-  const sceneNos = props.detail.storyboards.map((item) => item.sceneNo || 0)
-  formRef.value.open(undefined, sceneNos.length ? Math.max(...sceneNos) + 1 : 1)
-}
-/** 镜头已新增：选中它并刷新 */
-const handleCreated = (id: number) => {
-  selectedId.value = id
-  emit('refresh')
-}
-
-// ========== 模型 ==========
-
-/** 视频模型可选的分辨率：与 AI 视频一致，第一个为默认；为空表示不传 */
-const resolutions = computed(() => {
-  const model = videoModels.value.find((item) => item.id === videoModelId.value)
-  return model ? getVideoModelCapability(model.platform, model.model).resolutions : []
-})
-watch(resolutions, (list) => {
-  if (!list.includes(resolution.value!)) {
-    resolution.value = list[0]
-  }
-})
-
-/** 默认模型的摘要：绘画模型 · 视频模型 · 分辨率 */
-const defaultModelText = computed(
-  () =>
-    [
-      imageModels.value.find((item) => item.id === imageModelId.value)?.name,
-      videoModels.value.find((item) => item.id === videoModelId.value)?.name,
-      resolution.value
-    ]
-      .filter(Boolean)
-      .join(' · ') || '未选择'
-)
-
-/** 镜头的视频模型：生成时固定使用；名称取模型列表，已删除时取快照 */
-const getVideoModelText = (storyboard: AiDramaStoryboardRespVO) => {
-  const name =
-    videoModels.value.find((item) => item.id === storyboard.videoModelId)?.name ||
-    storyboard.videoModel ||
-    `#${storyboard.videoModelId}`
-  return storyboard.videoResolution ? `${name} · ${storyboard.videoResolution}` : name
-}
-
-const getSceneNos = (storyboardIds: number[]) =>
-  props.detail.storyboards
-    .filter((item) => storyboardIds.includes(item.id))
-    .map((item) => `#${item.sceneNo}`)
-    .join('、')
-
-// ========== 分镜生成 ==========
-
-/** 从剧本生成分镜：打开规划审阅并立即逐场规划；审阅后导入时才替换已有镜头，确认前原分镜保留 */
-const handleGenerateStoryboards = () => {
-  planReviewRef.value.open({ autoPlan: true })
-}
-
-/** 生成镜头设计：摄影规则、表演指导、关键帧规划，覆盖当前剧本全部镜头的对应内容 */
-const DETAIL_GENERATORS: Record<
-  string,
-  { name: string; api: (projectId: number, modelId?: number) => Promise<any> }
-> = {
-  photography: { name: '摄影规则', api: generateDramaPhotographyRules },
-  acting: { name: '表演指导', api: generateDramaActingNotes },
-  frame: { name: '关键帧规划', api: planDramaFrameList }
-}
-const handleGenerateDetail = async (command: string) => {
-  const generator = DETAIL_GENERATORS[command]
-  try {
-    await message.confirm(`为当前剧本的全部镜头生成${generator.name}，会覆盖已有的内容，是否继续？`)
-  } catch {
-    return
-  }
-  generatingDetail.value = `${generator.name}生成中`
-  try {
-    await generator.api(project.value.id, chatModelId.value)
-    message.success(`${generator.name}已生成`)
-    emit('refresh')
-  } finally {
-    generatingDetail.value = ''
-  }
-}
-
-/** 更多：生成镜头设计 */
-const handleMoreCommand = (command: string) => {
-  handleGenerateDetail(command)
-}
-
-/** 批量：批量关键帧、批量生成视频（未生成、已失败的镜头） */
-const handleBatchCommand = async (command: string) => {
-  if (command === 'frame') {
-    frameBatchRef.value.open()
-    return
-  }
-  generatingBatch.value = true
-  try {
-    const count = await generateDramaStoryboardVideoBatch({
-      id: project.value.id,
-      modelId: videoModelId.value!,
-      resolution: resolution.value
-    })
-    message.success(count ? `已提交 ${count} 个镜头` : '没有需要生成的镜头')
-    emit('refresh')
-  } finally {
-    generatingBatch.value = false
-  }
-}
-
-// ========== 配乐、参考音频、动作参考 ==========
-
-const handleDeleteMotion = async (id: number) => {
-  try {
-    await message.delConfirm('删除后，已选用它的镜头仍保留视频地址，是否继续？')
-    await deleteDramaMotionReference(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
-}
-
-const handleDeleteAudio = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await deleteDramaAudio(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
-}
-
-onMounted(async () => {
-  // Midjourney 不支持，不展示
-  imageModels.value = (await getSimpleModelList(AiModelTypeEnum.IMAGE)).filter(
-    (item: AiModelRespVO) => item.platform !== AiPlatformEnum.MIDJOURNEY
-  )
-  imageModelId.value = imageModels.value[0]?.id
-  videoModels.value = (await getSimpleModelList(AiModelTypeEnum.VIDEO)).filter((item) =>
-    isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform!, item.model!)
-  )
-  videoModelId.value = videoModels.value[0]?.id
-})
-</script>
 
 <style scoped lang="scss">
 /* 镜头导航：随页面滚动时保持可见 */

@@ -1,6 +1,7 @@
 // AI 短剧 3D 导演：场景道具的三维模型，以及随时间轴变化的效果
-import * as T from 'three'
 import type { DirectorObject } from './director'
+
+import * as T from 'three'
 
 function part(
   parent: T.Object3D,

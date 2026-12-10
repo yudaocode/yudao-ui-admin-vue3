@@ -1,5 +1,279 @@
+<!-- 模型新增和编辑表单 -->
+<script setup lang="ts">
+import type {
+  AiModelReasoningLevelSaveReqVO,
+  AiModelRespVO,
+  AiModelSaveReqVO
+} from '@/api/ai1/model'
+
+import { createModel, getModel, updateModel } from '@/api/ai1/model'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { ModelProviderSelect } from '@/views/ai1/model/components'
+import {
+  AiModelInputModalityEnum,
+  AiModelInputModalityOptions,
+  AiModelTypeEnum,
+  AiReasoningPresets
+} from '@/views/ai1/utils/constants'
+
+defineOptions({ name: 'ModelForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create 新增；update 编辑
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}模型`)
+const formLoading = ref(false)
+const formData = ref<Partial<AiModelSaveReqVO>>({
+  id: undefined,
+  providerId: undefined,
+  name: undefined,
+  description: undefined,
+  iconUrl: undefined,
+  model: undefined,
+  platform: undefined,
+  type: undefined,
+  sort: undefined,
+  status: CommonStatusEnum.ENABLE,
+  temperature: undefined,
+  contextTokens: undefined,
+  maxOutputTokens: undefined,
+  inputModalities: [AiModelInputModalityEnum.TEXT] as string[] // 输入模态，默认 text
+})
+const formRules = reactive({
+  providerId: [{ required: true, message: '模型供应商不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '模型名字不能为空', trigger: 'blur' }],
+  model: [{ required: true, message: '模型标识不能为空', trigger: 'blur' }],
+  platform: [{ required: true, message: '所属平台不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '模型类型不能为空', trigger: 'blur' }],
+  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
+  temperature: [{ required: true, message: '温度参数不能为空', trigger: 'blur' }],
+  contextTokens: [{ required: true, message: '上下文窗口不能为空', trigger: 'blur' }],
+  maxOutputTokens: [{ required: true, message: '输出 Token 上限不能为空', trigger: 'blur' }]
+})
+const formRef = ref()
+
+// 思考配置：档位行只在表单内编辑，提交时转换成 reasoningConfig
+interface ReasoningRow {
+  key: number // 行标识
+  level: string // 档位值
+  options: string // 思考参数 JSON 文本
+}
+const reasoningEnabled = ref(false)
+const reasoningRows = ref<ReasoningRow[]>([]) // 档位行，从低到高
+const reasoningDefault = ref('')
+const reasoningPresetKey = ref<string>()
+let reasoningRowKey = 0 // 档位行标识的自增值
+const reasoningPresetNote = computed(
+  () => AiReasoningPresets.find((preset) => preset.key === reasoningPresetKey.value)?.note
+)
+const reasoningTooltip = computed(() => {
+  const tip =
+    '档位从低到高排列，off 表示发送关闭思考的参数；思考参数需按厂商文档核对。思考 Token 也计入回复 Token 数，档位越高越可能截断。'
+  return reasoningPresetNote.value ? `${reasoningPresetNote.value}；${tip}` : tip
+}) // 思考配置的标签提示：选中预设的说明 + 通用说明
+const reasoningLevelOptions = computed(() => {
+  const levels = reasoningRows.value.map((row) => row.level.trim()).filter((level) => level)
+  return [...new Set(levels)]
+}) // 默认档位的可选项
+
+/** 创建档位行 */
+function createReasoningRow(level = '', options: Record<string, unknown> = {}): ReasoningRow {
+  return { key: ++reasoningRowKey, level, options: JSON.stringify(options) }
+}
+
+/** 设置思考配置的表单值；未传入时重置 */
+function setReasoningForm(data?: AiModelRespVO) {
+  const levels = data?.reasoningConfig?.levels || []
+  reasoningEnabled.value = levels.length > 0
+  reasoningRows.value = levels.map((item) => createReasoningRow(item.level, item.options))
+  reasoningDefault.value = data?.reasoningConfig?.defaultLevel || ''
+  reasoningPresetKey.value = undefined
+}
+
+/** 切换思考配置开关：首次打开时补一行空档位 */
+function handleReasoningEnabledChange(enabled: boolean) {
+  if (enabled && reasoningRows.value.length === 0) {
+    reasoningRows.value.push(createReasoningRow())
+  }
+}
+
+/** 从预设填入档位、思考参数和默认档位 */
+function handleReasoningPresetChange(key?: string) {
+  const preset = AiReasoningPresets.find((item) => item.key === key)
+  if (!preset) {
+    return
+  }
+  reasoningRows.value = preset.levels.map(([level, options]) => createReasoningRow(level, options))
+  reasoningDefault.value = preset.defaultLevel
+}
+
+/** 添加档位行 */
+function handleReasoningRowAdd() {
+  reasoningRows.value.push(createReasoningRow())
+}
+
+/** 上下移动档位行 */
+function handleReasoningRowMove(index: number, offset: number) {
+  const rows = reasoningRows.value
+  const target = index + offset
+  if (target < 0 || target >= rows.length) {
+    return
+  }
+  const [row] = rows.splice(index, 1)
+  rows.splice(target, 0, row)
+}
+
+/** 删除档位行；删除的是默认档位时清空默认档位 */
+function handleReasoningRowDelete(index: number) {
+  const [row] = reasoningRows.value.splice(index, 1)
+  if (row && row.level.trim() === reasoningDefault.value) {
+    reasoningDefault.value = ''
+  }
+}
+
+/**
+ * 校验并构建思考配置的提交数据，校验失败时抛出带提示的异常
+ *
+ * 关闭时提交空配置，表示清空；最终校验以后端为准
+ */
+function buildReasoningData(): Pick<AiModelSaveReqVO, 'reasoningConfig'> {
+  if (!reasoningEnabled.value) {
+    return { reasoningConfig: { levels: [] } }
+  }
+  const rows = reasoningRows.value
+  if (rows.length === 0) {
+    throw new Error('请至少配置一个思考档位')
+  }
+  const levels: AiModelReasoningLevelSaveReqVO[] = []
+  for (const row of rows) {
+    const level = row.level.trim()
+    if (!level) {
+      throw new Error('思考档位值不能为空')
+    }
+    if (!/^[a-z0-9_-]{1,32}$/.test(level)) {
+      throw new Error(`档位值「${level}」只能包含小写字母、数字、下划线和中划线，最长 32 位`)
+    }
+    if (levels.some((item) => item.level === level)) {
+      throw new Error(`档位值「${level}」重复`)
+    }
+    let options: unknown
+    try {
+      options = JSON.parse(row.options)
+    } catch {
+      throw new Error(`档位「${level}」的思考参数不是合法的 JSON`)
+    }
+    if (!options || typeof options !== 'object' || Array.isArray(options)) {
+      throw new Error(`档位「${level}」的思考参数必须是 JSON 对象`)
+    }
+    levels.push({ level, options: options as Record<string, unknown> })
+  }
+  if (!reasoningDefault.value || !levels.some((item) => item.level === reasoningDefault.value)) {
+    throw new Error('请选择默认档位，且必须是已配置的档位')
+  }
+  return { reasoningConfig: { levels, defaultLevel: reasoningDefault.value } }
+}
+
+/** 打开表单；新增时可传入默认的供应商，例如说模型页左侧选中的供应商 */
+async function open(id?: number, defaults?: { providerId?: number; platform?: string }) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  if (!id && defaults) {
+    formData.value.providerId = defaults.providerId
+    formData.value.platform = defaults.platform
+  }
+  // 编辑时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      const data = await getModel(id)
+      // 保留已配置的 image/video，并补上必选的 text
+      const inputModalities = data.inputModalities || []
+      data.inputModalities = inputModalities.includes(AiModelInputModalityEnum.TEXT)
+        ? inputModalities
+        : [AiModelInputModalityEnum.TEXT, ...inputModalities]
+      formData.value = data
+      // 回显思考配置
+      setReasoningForm(data)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value.validate()
+  // 校验思考配置，仅聊天模型
+  let reasoningData: ReturnType<typeof buildReasoningData> | undefined
+  if (formData.value.type === AiModelTypeEnum.CHAT) {
+    try {
+      reasoningData = buildReasoningData()
+    } catch (error: any) {
+      message.error(error.message)
+      return
+    }
+  }
+  // 提交请求
+  formLoading.value = true
+  try {
+    // 复制一份再删除字段，避免提交失败后表单丢失聊天参数
+    const data = { ...formData.value, ...reasoningData } as AiModelSaveReqVO
+    if (data.type !== AiModelTypeEnum.CHAT) {
+      delete data.temperature
+      delete data.contextTokens
+      delete data.maxOutputTokens
+      delete data.inputModalities
+      delete data.reasoningConfig
+    }
+    if (formType.value === 'create') {
+      await createModel(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateModel(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    providerId: undefined,
+    name: undefined,
+    description: undefined,
+    iconUrl: undefined,
+    model: undefined,
+    platform: undefined,
+    type: undefined,
+    sort: undefined,
+    status: CommonStatusEnum.ENABLE,
+    temperature: undefined,
+    contextTokens: undefined,
+    maxOutputTokens: undefined,
+    inputModalities: [AiModelInputModalityEnum.TEXT]
+  }
+  setReasoningForm()
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog :title="title" v-model="dialogVisible">
     <el-form
       ref="formRef"
       :model="formData"
@@ -213,279 +487,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import type {
-  AiModelReasoningLevelSaveReqVO,
-  AiModelRespVO,
-  AiModelSaveReqVO
-} from '@/api/ai1/model'
-import { createModel, getModel, updateModel } from '@/api/ai1/model'
-import { ModelProviderSelect } from '@/views/ai1/model/components'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import {
-  AiModelInputModalityEnum,
-  AiModelInputModalityOptions,
-  AiModelTypeEnum,
-  AiReasoningPresets
-} from '@/views/ai1/utils/constants'
-
-/** API 模型的表单 */
-defineOptions({ name: 'ModelForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<AiModelSaveReqVO>>({
-  id: undefined,
-  providerId: undefined,
-  name: undefined,
-  description: undefined,
-  iconUrl: undefined,
-  model: undefined,
-  platform: undefined,
-  type: undefined,
-  sort: undefined,
-  status: CommonStatusEnum.ENABLE,
-  temperature: undefined,
-  contextTokens: undefined,
-  maxOutputTokens: undefined,
-  inputModalities: [AiModelInputModalityEnum.TEXT] as string[] // 输入模态，默认 text
-})
-const formRules = reactive({
-  providerId: [{ required: true, message: '模型供应商不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '模型名字不能为空', trigger: 'blur' }],
-  model: [{ required: true, message: '模型标识不能为空', trigger: 'blur' }],
-  platform: [{ required: true, message: '所属平台不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '模型类型不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
-  temperature: [{ required: true, message: '温度参数不能为空', trigger: 'blur' }],
-  contextTokens: [{ required: true, message: '上下文窗口不能为空', trigger: 'blur' }],
-  maxOutputTokens: [{ required: true, message: '输出 Token 上限不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-// 思考配置：档位行只在表单内编辑，提交时转换成 reasoningConfig
-interface ReasoningRow {
-  key: number // 行标识
-  level: string // 档位值
-  options: string // 思考参数 JSON 文本
-}
-const reasoningEnabled = ref(false) // 是否启用思考配置
-const reasoningRows = ref<ReasoningRow[]>([]) // 档位行，从低到高
-const reasoningDefault = ref('') // 默认档位
-const reasoningPresetKey = ref<string>() // 选中的预设
-let reasoningRowKey = 0 // 档位行标识的自增值
-const reasoningPresetNote = computed(
-  () => AiReasoningPresets.find((preset) => preset.key === reasoningPresetKey.value)?.note
-) // 选中预设的说明
-const reasoningTooltip = computed(() => {
-  const tip =
-    '档位从低到高排列，off 表示发送关闭思考的参数；思考参数需按厂商文档核对。思考 Token 也计入回复 Token 数，档位越高越可能截断。'
-  return reasoningPresetNote.value ? `${reasoningPresetNote.value}；${tip}` : tip
-}) // 思考配置的标签提示：选中预设的说明 + 通用说明
-const reasoningLevelOptions = computed(() => {
-  const levels = reasoningRows.value.map((row) => row.level.trim()).filter((level) => level)
-  return [...new Set(levels)]
-}) // 默认档位的可选项
-
-/** 创建档位行 */
-const createReasoningRow = (level = '', options: Record<string, unknown> = {}): ReasoningRow => {
-  return { key: ++reasoningRowKey, level, options: JSON.stringify(options) }
-}
-
-/** 设置思考配置的表单值；未传入时重置 */
-const setReasoningForm = (data?: AiModelRespVO) => {
-  const levels = data?.reasoningConfig?.levels || []
-  reasoningEnabled.value = levels.length > 0
-  reasoningRows.value = levels.map((item) => createReasoningRow(item.level, item.options))
-  reasoningDefault.value = data?.reasoningConfig?.defaultLevel || ''
-  reasoningPresetKey.value = undefined
-}
-
-/** 切换思考配置开关：首次打开时补一行空档位 */
-const handleReasoningEnabledChange = (enabled: boolean) => {
-  if (enabled && reasoningRows.value.length === 0) {
-    reasoningRows.value.push(createReasoningRow())
-  }
-}
-
-/** 从预设填入档位、思考参数和默认档位 */
-const handleReasoningPresetChange = (key?: string) => {
-  const preset = AiReasoningPresets.find((item) => item.key === key)
-  if (!preset) {
-    return
-  }
-  reasoningRows.value = preset.levels.map(([level, options]) => createReasoningRow(level, options))
-  reasoningDefault.value = preset.defaultLevel
-}
-
-/** 添加档位行 */
-const handleReasoningRowAdd = () => {
-  reasoningRows.value.push(createReasoningRow())
-}
-
-/** 上下移动档位行 */
-const handleReasoningRowMove = (index: number, offset: number) => {
-  const rows = reasoningRows.value
-  const target = index + offset
-  if (target < 0 || target >= rows.length) {
-    return
-  }
-  const [row] = rows.splice(index, 1)
-  rows.splice(target, 0, row)
-}
-
-/** 删除档位行；删除的是默认档位时清空默认档位 */
-const handleReasoningRowDelete = (index: number) => {
-  const [row] = reasoningRows.value.splice(index, 1)
-  if (row && row.level.trim() === reasoningDefault.value) {
-    reasoningDefault.value = ''
-  }
-}
-
-/**
- * 校验并构建思考配置的提交数据，校验失败时抛出带提示的异常
- *
- * 关闭时提交空配置，表示清空；最终校验以后端为准
- */
-const buildReasoningData = (): Pick<AiModelSaveReqVO, 'reasoningConfig'> => {
-  if (!reasoningEnabled.value) {
-    return { reasoningConfig: { levels: [] } }
-  }
-  const rows = reasoningRows.value
-  if (rows.length === 0) {
-    throw new Error('请至少配置一个思考档位')
-  }
-  const levels: AiModelReasoningLevelSaveReqVO[] = []
-  for (const row of rows) {
-    const level = row.level.trim()
-    if (!level) {
-      throw new Error('思考档位值不能为空')
-    }
-    if (!/^[a-z0-9_-]{1,32}$/.test(level)) {
-      throw new Error(`档位值「${level}」只能包含小写字母、数字、下划线和中划线，最长 32 位`)
-    }
-    if (levels.some((item) => item.level === level)) {
-      throw new Error(`档位值「${level}」重复`)
-    }
-    let options: unknown
-    try {
-      options = JSON.parse(row.options)
-    } catch {
-      throw new Error(`档位「${level}」的思考参数不是合法的 JSON`)
-    }
-    if (!options || typeof options !== 'object' || Array.isArray(options)) {
-      throw new Error(`档位「${level}」的思考参数必须是 JSON 对象`)
-    }
-    levels.push({ level, options: options as Record<string, unknown> })
-  }
-  if (!reasoningDefault.value || !levels.some((item) => item.level === reasoningDefault.value)) {
-    throw new Error('请选择默认档位，且必须是已配置的档位')
-  }
-  return { reasoningConfig: { levels, defaultLevel: reasoningDefault.value } }
-}
-
-/** 打开弹窗；新增时可传入默认的供应商，例如说模型页左侧选中的供应商 */
-const open = async (
-  type: string,
-  id?: number,
-  defaults?: { providerId?: number; platform?: string }
-) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  if (!id && defaults) {
-    formData.value.providerId = defaults.providerId
-    formData.value.platform = defaults.platform
-  }
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      const data = await getModel(id)
-      // 保留已配置的 image/video，并补上必选的 text
-      const inputModalities = data.inputModalities || []
-      data.inputModalities = inputModalities.includes(AiModelInputModalityEnum.TEXT)
-        ? inputModalities
-        : [AiModelInputModalityEnum.TEXT, ...inputModalities]
-      formData.value = data
-      // 回显思考配置
-      setReasoningForm(data)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 校验思考配置，仅聊天模型
-  let reasoningData: ReturnType<typeof buildReasoningData> | undefined
-  if (formData.value.type === AiModelTypeEnum.CHAT) {
-    try {
-      reasoningData = buildReasoningData()
-    } catch (error: any) {
-      message.error(error.message)
-      return
-    }
-  }
-  // 提交请求
-  formLoading.value = true
-  try {
-    // 复制一份再删除字段，避免提交失败后表单丢失聊天参数
-    const data = { ...formData.value, ...reasoningData } as AiModelSaveReqVO
-    if (data.type !== AiModelTypeEnum.CHAT) {
-      delete data.temperature
-      delete data.contextTokens
-      delete data.maxOutputTokens
-      delete data.inputModalities
-      delete data.reasoningConfig
-    }
-    if (formType.value === 'create') {
-      await createModel(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateModel(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    providerId: undefined,
-    name: undefined,
-    description: undefined,
-    iconUrl: undefined,
-    model: undefined,
-    platform: undefined,
-    type: undefined,
-    sort: undefined,
-    status: CommonStatusEnum.ENABLE,
-    temperature: undefined,
-    contextTokens: undefined,
-    maxOutputTokens: undefined,
-    inputModalities: [AiModelInputModalityEnum.TEXT]
-  }
-  setReasoningForm()
-  formRef.value?.resetFields()
-}
-</script>

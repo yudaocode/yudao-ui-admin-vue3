@@ -14,25 +14,25 @@ import request from '@/config/axios'
 export interface AiDramaProjectPageReqVO extends PageParam {
   userId?: number // 用户编号
   name?: string // 项目名称，模糊匹配
-  status?: number // 状态
-  composeStatus?: number // 成片状态
+  status?: number // 状态，参见 AiDramaProjectStatusEnum 枚举
+  composeStatus?: number // 成片状态，参见 AiDramaStatusEnum 枚举
   publicStatus?: boolean // 是否公开
-  aspectRatio?: string // 画幅
+  aspectRatio?: string // 画幅，参见 AiDramaAspectRatioEnum 枚举
   createTime?: string[] // 创建时间
 }
 
 /** AI 短剧【我的】项目分页 Request VO */
 export interface AiDramaProjectMyPageReqVO extends PageParam {
   name?: string // 项目名称，模糊匹配
-  status?: number // 状态
-  composeStatus?: number // 成片状态
+  status?: number // 状态，参见 AiDramaProjectStatusEnum 枚举
+  composeStatus?: number // 成片状态，参见 AiDramaStatusEnum 枚举
   publicStatus?: boolean // 是否公开
 }
 
 /** AI 短剧公开作品分页 Request VO */
 export interface AiDramaProjectPublicPageReqVO extends PageParam {
   keyword?: string // 关键字：作品名称或画风
-  aspectRatio?: string // 画幅：按成片实际使用的画幅筛选
+  aspectRatio?: string // 画幅，参见 AiDramaAspectRatioEnum 枚举；按成片实际使用的画幅筛选
   durationType?: number // 时长，参见 AiDramaDurationTypeEnum 枚举
 }
 
@@ -46,7 +46,7 @@ export interface AiDramaProjectSaveReqVO {
   aestheticSkillId?: number // 美学技能编号：资产出图使用
   directorSkillId?: number // 导演技能编号：拆分分镜使用
   storyboardSkillIds?: number[] // 分镜技能编号：拆分分镜时按顺序追加
-  composeAspectRatio?: string // 画幅
+  composeAspectRatio?: string // 画幅，参见 AiDramaAspectRatioEnum 枚举
 }
 
 /** AI 短剧项目公开状态修改 Request VO */
@@ -59,7 +59,7 @@ export interface AiDramaProjectUpdatePublicReqVO {
 export interface AiDramaComposeReqVO {
   projectId: number // 项目编号
   storyboardIds: number[] // 镜头编号：按顺序拼接，至少 2 个已完成的镜头
-  aspectRatio: string // 画幅
+  aspectRatio: string // 画幅，参见 AiDramaAspectRatioEnum 枚举
   transitionType: number // 转场类型，参见 AiDramaTransitionTypeEnum 枚举
   transitionDuration?: number // 转场时长（秒）
   narrationAudioId?: number // 旁白音频编号（可选）
@@ -80,7 +80,7 @@ export interface AiDramaProjectRespVO {
   storyboardSkillIds?: number[] // 分镜技能编号：有序
   status: number // 状态，参见 AiDramaProjectStatusEnum 枚举
   publicStatus: boolean // 是否公开
-  composeAspectRatio?: string // 画幅：项目的设置，成片使用
+  composeAspectRatio?: string // 画幅，参见 AiDramaAspectRatioEnum 枚举；项目的设置，成片使用
   composeTransitionType?: number // 转场类型，参见 AiDramaTransitionTypeEnum 枚举
   composeTransitionDurationSeconds?: number // 转场时长（秒）
   composeStatus?: number // 成片状态，参见 AiDramaStatusEnum 枚举；为空表示未合成
@@ -115,7 +115,7 @@ export interface AiDramaPublicRespVO {
   id: number // 编号
   name: string // 作品名称
   style?: number // 画风，参见 AiDramaStyleEnum 枚举
-  aspectRatio?: string // 画幅：成片实际使用的画幅
+  aspectRatio?: string // 画幅，参见 AiDramaAspectRatioEnum 枚举；成片实际使用的画幅
   composeFileUrl?: string // 成片地址：用于播放
   composeDuration?: number // 成片时长（秒）
   storyboardCount?: number // 镜头数：成片实际拼接的镜头数
@@ -130,12 +130,12 @@ export interface AiDramaPublicRespVO {
   }[] // 出场角色；只在详情返回
 }
 
-/** 创建项目 */
+/** 新增项目 */
 export const createDramaProject = async (data: AiDramaProjectSaveReqVO) => {
   return await request.post<number>({ url: `/ai1/drama/project/create`, data })
 }
 
-/** 修改【我的】项目 */
+/** 更新【我的】项目 */
 export const updateDramaProjectMy = async (data: AiDramaProjectSaveReqVO) => {
   return await request.put<boolean>({ url: `/ai1/drama/project/update-my`, data })
 }
@@ -145,7 +145,7 @@ export const deleteDramaProjectMy = async (id: number) => {
   return await request.delete<boolean>({ url: `/ai1/drama/project/delete-my?id=${id}` })
 }
 
-/** 获得【我的】项目分页 */
+/** 查询【我的】项目分页 */
 export const getDramaProjectMyPage = async (params: AiDramaProjectMyPageReqVO) => {
   return await request.get<PageResult<AiDramaProjectRespVO[]>>({
     url: `/ai1/drama/project/my-page`,
@@ -153,7 +153,7 @@ export const getDramaProjectMyPage = async (params: AiDramaProjectMyPageReqVO) =
   })
 }
 
-/** 获得【我的】项目详情：包含剧本、资产、分镜，用于工作台 */
+/** 查询【我的】项目详情：包含剧本、资产、分镜，用于工作台 */
 export const getDramaProjectDetailMy = async (id: number) => {
   return await request.get<AiDramaProjectDetailRespVO>({
     url: `/ai1/drama/project/get-detail-my?id=${id}`
@@ -165,7 +165,7 @@ export const composeDramaProject = async (data: AiDramaComposeReqVO) => {
   return await request.post<boolean>({ url: `/ai1/drama/project/compose`, data })
 }
 
-/** 获得短剧市场分页：同租户已公开、成片已完成的项目 */
+/** 查询短剧市场分页：同租户已公开、成片已完成的项目 */
 export const getDramaProjectMarketPage = async (params: AiDramaProjectPublicPageReqVO) => {
   return await request.get<PageResult<AiDramaPublicRespVO[]>>({
     url: `/ai1/drama/project/market-page`,
@@ -173,14 +173,14 @@ export const getDramaProjectMarketPage = async (params: AiDramaProjectPublicPage
   })
 }
 
-/** 获得短剧市场详情：只返回成片、梗概、角色等展示信息 */
+/** 查询短剧市场详情：只返回成片、梗概、角色等展示信息 */
 export const getDramaProjectMarketDetail = async (id: number) => {
   return await request.get<AiDramaPublicRespVO>({
     url: `/ai1/drama/project/market-detail?id=${id}`
   })
 }
 
-/** 获得项目分页：用于【短剧制作管理】 */
+/** 查询项目分页：用于【短剧制作管理】 */
 export const getDramaProjectPage = async (params: AiDramaProjectPageReqVO) => {
   return await request.get<PageResult<AiDramaProjectRespVO[]>>({
     url: `/ai1/drama/project/page`,
@@ -188,14 +188,14 @@ export const getDramaProjectPage = async (params: AiDramaProjectPageReqVO) => {
   })
 }
 
-/** 获得项目详情：用于【短剧制作管理】只读查看 */
+/** 查询项目详情：用于【短剧制作管理】只读查看 */
 export const getDramaProjectDetail = async (id: number) => {
   return await request.get<AiDramaProjectDetailRespVO>({
     url: `/ai1/drama/project/get-detail?id=${id}`
   })
 }
 
-/** 修改项目的公开状态：用于【短剧制作管理】 */
+/** 更新项目的公开状态：用于【短剧制作管理】 */
 export const updateDramaProjectPublicStatus = async (data: AiDramaProjectUpdatePublicReqVO) => {
   return await request.put<boolean>({ url: `/ai1/drama/project/update-public`, data })
 }

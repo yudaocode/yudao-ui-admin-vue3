@@ -239,11 +239,11 @@ export const PLATFORM_FALLBACK: Record<string, ImageModelCapability | null> = {
 /** 未登记的豆包模型的不可用说明 */
 export const DOU_BAO_UNREGISTERED = '未登记的豆包图片模型：只有登记的 Seedream 版本可用'
 
-/** 获得模型能力；null 表示不可选 */
-export const getImageModelCapability = (
+/** 查找模型能力；null 表示不可选 */
+export function getImageModelCapability(
   platform: string,
   model: string
-): ImageModelCapability | null => {
+): ImageModelCapability | null {
   const capability = IMAGE_MODEL_CAPABILITIES[`${platform}:${model}`]
   if (capability) {
     return capability
@@ -256,7 +256,7 @@ export const isImagePlatform = (platform: string) =>
   platform === AiImagePlatformEnum.MIDJOURNEY || platform in PLATFORM_FALLBACK
 
 /** 尺寸 宽x高 换算为最简比例，例如 1792x1024 → 7:4 */
-export const getSizeRatio = (width: number, height: number) => {
+export function getSizeRatio(width: number, height: number) {
   if (!width || !height) {
     return ''
   }
@@ -266,7 +266,7 @@ export const getSizeRatio = (width: number, height: number) => {
 }
 
 /** 解析 宽x高 */
-export const parseSize = (size: string) => {
+export function parseSize(size: string) {
   const [width, height] = size.split('x').map(Number)
   return { width, height }
 }
@@ -393,6 +393,7 @@ export const MJ_VERSIONS: MjVersion[] = [
 /** 应用默认版本（与 GeekAI 基线一致）；官方默认 V8.2，改默认需真实中转验收 */
 export const MJ_DEFAULT_VERSION = 'v7'
 
+/** 按版本标识取版本，找不到时取默认版本 */
 export const getMjVersion = (key?: string) =>
   MJ_VERSIONS.find((item) => item.key === key) ||
   MJ_VERSIONS.find((item) => item.key === MJ_DEFAULT_VERSION)!
@@ -430,7 +431,7 @@ export const MJ_BLEND_DIMENSIONS = [
 export const MJ_IMAGE_MAX_MB = 10 // MJ 输入图片的单张上限
 
 /** MJ 提示词预览：与后端 AiImageServiceImpl#buildMidjourneyPrompt 拼接规则一致 */
-export const buildMidjourneyPrompt = (req: {
+export function buildMidjourneyPrompt(req: {
   prompt: string
   negativePrompt?: string
   version: string
@@ -449,7 +450,7 @@ export const buildMidjourneyPrompt = (req: {
   srefUrl?: string
   styleWeight?: number
   styleVersion?: number
-}) => {
+}) {
   const isPresent = (value: any) => value !== undefined && value !== null && value !== ''
   const parts: string[] = [(req.prompt || '').trim()]
   if (!(req.prompt || '').toLowerCase().includes('--ar ')) {
@@ -489,7 +490,7 @@ export const isMjHiddenButton = (customId: string) => customId.includes('CustomZ
 export const isMjInpaintButton = (customId: string) => customId.includes('Inpaint')
 
 /** 生成方式标签的颜色 */
-export const getImageModeTagType = (mode: number) => {
+export function getImageModeTagType(mode: number) {
   if (mode === AiImageModeEnum.DRAW) {
     return 'primary'
   }

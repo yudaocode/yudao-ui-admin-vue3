@@ -1,4 +1,108 @@
 <!-- AI 短剧制作管理：生成任务（出图、镜头视频、成片合成） -->
+<script setup lang="ts">
+import type { AiDramaTaskRespVO } from '@/api/ai1/creation/drama/task'
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { checkPermi } from '@/utils/permission'
+import {
+  getDramaTaskPage,
+  resubmitDramaTask,
+  syncDramaTask,
+  updateDramaTaskFail
+} from '@/api/ai1/creation/drama/task'
+import { UserSelect } from '@/views/system/user/components'
+import { ModelSelect } from '@/views/ai1/model/components'
+import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai1/utils/constants'
+
+defineOptions({ name: 'AiDramaTaskList' })
+
+const STORYBOARD_TASK_TYPE = 4 // 镜头视频：唯一支持同步的任务类型
+const COMPOSE_TASK_TYPE = 5 // 成片合成：重新提交不保留原合成的参数
+
+const message = useMessage()
+
+const loading = ref(true)
+const list = ref<AiDramaTaskRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  type: undefined,
+  status: undefined,
+  userId: undefined,
+  projectId: undefined,
+  modelId: undefined,
+  updateTime: []
+})
+const queryFormRef = ref()
+const models = ref<AiModelRespVO[]>([]) // 模型列表，由 ModelSelect 加载，用于展示模型名
+
+function getModelName(modelId?: number) {
+  if (!modelId) {
+    return '-'
+  }
+  return models.value.find((item) => item.id === modelId)?.name || modelId
+}
+
+/** 转存中、生成中的镜头视频可同步 */
+function isSyncable(status: number) {
+  return status === AiDramaStatusEnum.IN_PROGRESS || status === AiDramaStatusEnum.SAVING
+}
+
+/** 查询列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getDramaTaskPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+const ACTIONS = {
+  resubmit: { text: '重新提交', api: resubmitDramaTask },
+  sync: { text: '同步状态', api: syncDramaTask },
+  updateFail: { text: '标记失败', api: updateDramaTaskFail }
+} // 任务操作：重新提交、同步状态、标记失败
+async function handleAction(action: keyof typeof ACTIONS, row: AiDramaTaskRespVO) {
+  const { text, api } = ACTIONS[action]
+  // 成片合成没有保存原来的镜头选择、画幅、旁白、水印：明确告知按什么重新合成
+  const tip =
+    action === 'resubmit' && row.type === COMPOSE_TASK_TYPE
+      ? '将使用全部已完成的镜头、项目画幅与转场重新合成，不含旁白和水印，可能与原合成不同。'
+      : ''
+  try {
+    await message.confirm(`${tip}确认要"${text}"该任务吗?`)
+  } catch {
+    return
+  }
+  await api({ type: row.type, id: row.id })
+  message.success(`${text}成功`)
+  await handleRefresh()
+}
+
+/** 初始化 **/
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -62,7 +166,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
     <div class="mt-15px text-12px text-[var(--el-text-color-secondary)]">
@@ -75,7 +179,7 @@
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="类型" align="center" prop="type" width="100" fixed="left">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.AI_DRAMA_TASK_TYPE" :value="row.type" />
+          <DictTag :type="DICT_TYPE.AI_DRAMA_TASK_TYPE" :value="row.type" />
         </template>
       </el-table-column>
       <el-table-column label="编号" align="center" prop="id" width="90" />
@@ -86,7 +190,7 @@
       <el-table-column label="名称" prop="title" min-width="140" />
       <el-table-column label="状态" align="center" prop="status" width="120">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.AI_DRAMA_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.AI_DRAMA_STATUS" :value="row.status" />
           <el-tag v-if="row.timeout" type="danger" size="small" class="ml-4px">超时</el-tag>
         </template>
       </el-table-column>
@@ -154,111 +258,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { checkPermi } from '@/utils/permission'
-import type { AiDramaTaskRespVO } from '@/api/ai1/creation/drama/task'
-import {
-  getDramaTaskPage,
-  resubmitDramaTask,
-  syncDramaTask,
-  updateDramaTaskFail
-} from '@/api/ai1/creation/drama/task'
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { UserSelect } from '@/views/system/user/components'
-import { ModelSelect } from '@/views/ai1/model/components'
-import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai1/utils/constants'
-
-/** AI 短剧制作管理：生成任务 */
-defineOptions({ name: 'AiDramaTaskList' })
-
-const STORYBOARD_TASK_TYPE = 4 // 镜头视频：唯一支持同步的任务类型
-const COMPOSE_TASK_TYPE = 5 // 成片合成：重新提交不保留原合成的参数
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiDramaTaskRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  type: undefined,
-  status: undefined,
-  userId: undefined,
-  projectId: undefined,
-  modelId: undefined,
-  updateTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-const models = ref<AiModelRespVO[]>([]) // 模型列表，由 ModelSelect 加载，用于展示模型名
-
-const getModelName = (modelId?: number) => {
-  if (!modelId) {
-    return '-'
-  }
-  return models.value.find((item) => item.id === modelId)?.name || modelId
-}
-
-/** 转存中、生成中的镜头视频可同步 */
-const isSyncable = (status: number) =>
-  status === AiDramaStatusEnum.IN_PROGRESS || status === AiDramaStatusEnum.SAVING
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getDramaTaskPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 任务操作：重新提交、同步状态、标记失败 */
-const ACTIONS = {
-  resubmit: { text: '重新提交', api: resubmitDramaTask },
-  sync: { text: '同步状态', api: syncDramaTask },
-  updateFail: { text: '标记失败', api: updateDramaTaskFail }
-}
-const handleAction = async (action: keyof typeof ACTIONS, row: AiDramaTaskRespVO) => {
-  const { text, api } = ACTIONS[action]
-  // 成片合成没有保存原来的镜头选择、画幅、旁白、水印：明确告知按什么重新合成
-  const tip =
-    action === 'resubmit' && row.type === COMPOSE_TASK_TYPE
-      ? '将使用全部已完成的镜头、项目画幅与转场重新合成，不含旁白和水印，可能与原合成不同。'
-      : ''
-  try {
-    await message.confirm(`${tip}确认要"${text}"该任务吗?`)
-  } catch {
-    return
-  }
-  await api({ type: row.type, id: row.id })
-  message.success(`${text}成功`)
-  await getList()
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

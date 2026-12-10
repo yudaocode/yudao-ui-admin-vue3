@@ -1,5 +1,133 @@
+<!-- 我的知识库列表页：公开知识库在「知识库市场」浏览 -->
+<script setup lang="ts">
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+
+import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { deleteKnowledgeMy, getKnowledgeMyPage, rebuildKnowledgeIndex } from '@/api/ai1/knowledge'
+
+import { KnowledgeForm } from '../components'
+import { KnowledgeRetrievalModeEnum, KnowledgeSearchIndexStatusEnum } from '../constants'
+
+defineOptions({ name: 'AiKnowledgeConfig' })
+
+const message = useMessage()
+const { t } = useI18n()
+const router = useRouter()
+
+const loading = ref(true)
+const list = ref<AiKnowledgeRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  status: undefined
+})
+const queryFormRef = ref()
+
+/** 查询列表；silent 为 true 时不显示加载遮罩（重建状态轮询） */
+async function handleRefresh(silent = false) {
+  if (!silent) {
+    loading.value = true
+  }
+  try {
+    const data = await getKnowledgeMyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+    scheduleIndexPolling()
+  }
+}
+
+/** 有全文索引重建中的库时，每 3 秒静默刷新一次状态，直到全部结束 */
+let indexPollingTimer: ReturnType<typeof setTimeout> | undefined
+function scheduleIndexPolling() {
+  clearTimeout(indexPollingTimer)
+  indexPollingTimer = undefined
+  if (list.value.some((row) => row.searchIndexStatus === KnowledgeSearchIndexStatusEnum.BUILDING)) {
+    indexPollingTimer = setTimeout(() => handleRefresh(true), 3000)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+const formRef = ref()
+/** 添加/修改操作 */
+function handleForm(type: string, id?: number) {
+  formRef.value.open(type, id)
+}
+
+/** 文档管理：本人始终可新增、编辑、删除文档与分段 */
+function handleDocument(row: AiKnowledgeRespVO) {
+  router.push({ name: 'AiKnowledgeDocument', query: { knowledgeId: row.id } })
+}
+
+/** 跳转到文档召回测试页面 */
+function handleRetrieval(id: number) {
+  router.push({ name: 'AiKnowledgeRetrieval', query: { knowledgeId: id } })
+}
+
+/** 更多菜单操作 */
+async function handleCommand(command: string, row: AiKnowledgeRespVO) {
+  if (command === 'delete') {
+    await handleDelete(row)
+  } else if (command === 'rebuild') {
+    await handleRebuildIndex(row)
+  }
+}
+
+/** 重建全文索引操作 */
+async function handleRebuildIndex(row: AiKnowledgeRespVO) {
+  try {
+    await message.confirm(
+      `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。`
+    )
+    await rebuildKnowledgeIndex(row.id!)
+    message.success('已开始后台重建，可在列表查看状态')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 删除按钮操作 */
+async function handleDelete(row: AiKnowledgeRespVO) {
+  try {
+    const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : ''
+    await message.delConfirm(`${agentTip}是否确认删除该知识库？`)
+    await deleteKnowledgeMy(row.id!)
+    message.success(t('common.delSuccess'))
+    await handleRefresh()
+  } catch {}
+}
+
+/** 打开知识库市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
+function openMarket() {
+  router.push({ name: 'AiKnowledgeMarket' })
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(indexPollingTimer)
+})
+</script>
+
 <template>
-  <doc-alert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
+  <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form
@@ -35,8 +163,8 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="openForm('create')">
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button type="primary" plain @click="handleForm('create')">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
         <el-button @click="openMarket">
@@ -62,15 +190,12 @@
       </el-table-column>
       <el-table-column label="检索方式" align="center" width="100">
         <template #default="scope">
-          <dict-tag
-            :type="DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE"
-            :value="scope.row.retrievalMode"
-          />
+          <DictTag :type="DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE" :value="scope.row.retrievalMode" />
         </template>
       </el-table-column>
       <el-table-column label="全文索引" align="center" width="100">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="scope.row.retrievalMode !== KnowledgeRetrievalModeEnum.VECTOR"
             :type="DICT_TYPE.AI_KNOWLEDGE_SEARCH_INDEX_STATUS"
             :value="scope.row.searchIndexStatus"
@@ -85,7 +210,7 @@
       <el-table-column label="向量模型" align="center" prop="embeddingModelName" min-width="220" />
       <el-table-column label="状态" align="center" prop="status" width="80">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -97,7 +222,9 @@
       />
       <el-table-column label="操作" align="right" width="260px" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('update', scope.row.id)">编辑</el-button>
+          <el-button link type="primary" @click="handleForm('update', scope.row.id)"
+            >编辑</el-button
+          >
           <el-button link type="primary" @click="handleDocument(scope.row)">文档</el-button>
           <el-button link type="primary" @click="handleRetrieval(scope.row.id)">召回测试</el-button>
           <el-dropdown
@@ -134,136 +261,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList()"
+      @pagination="handleRefresh()"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <KnowledgeForm ref="formRef" @success="getList()" />
+  <KnowledgeForm ref="formRef" @success="handleRefresh()" />
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
-import { deleteKnowledgeMy, getKnowledgeMyPage, rebuildKnowledgeIndex } from '@/api/ai1/knowledge'
-import { KnowledgeForm } from '../components'
-import { KnowledgeRetrievalModeEnum, KnowledgeSearchIndexStatusEnum } from '../constants'
-
-/** AI 知识库配置：个人列表；公开知识库在独立的「知识库市场」浏览 */
-defineOptions({ name: 'AiKnowledgeConfig' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const router = useRouter() // 路由
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiKnowledgeRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表；silent 为 true 时不显示加载遮罩（重建状态轮询） */
-const getList = async (silent = false) => {
-  if (!silent) {
-    loading.value = true
-  }
-  try {
-    const data = await getKnowledgeMyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-    scheduleIndexPolling()
-  }
-}
-
-/** 有全文索引重建中的库时，每 3 秒静默刷新一次状态，直到全部结束 */
-let indexPollingTimer: ReturnType<typeof setTimeout> | undefined
-const scheduleIndexPolling = () => {
-  clearTimeout(indexPollingTimer)
-  indexPollingTimer = undefined
-  if (list.value.some((row) => row.searchIndexStatus === KnowledgeSearchIndexStatusEnum.BUILDING)) {
-    indexPollingTimer = setTimeout(() => getList(true), 3000)
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 文档管理：本人始终可新增、编辑、删除文档与分段 */
-const handleDocument = (row: AiKnowledgeRespVO) => {
-  router.push({ name: 'AiKnowledgeDocument', query: { knowledgeId: row.id } })
-}
-
-/** 跳转到文档召回测试页面 */
-const handleRetrieval = (id: number) => {
-  router.push({ name: 'AiKnowledgeRetrieval', query: { knowledgeId: id } })
-}
-
-/** 更多菜单操作 */
-const handleCommand = async (command: string, row: AiKnowledgeRespVO) => {
-  if (command === 'delete') {
-    await handleDelete(row)
-  } else if (command === 'rebuild') {
-    await handleRebuildIndex(row)
-  }
-}
-
-/** 重建全文索引操作 */
-const handleRebuildIndex = async (row: AiKnowledgeRespVO) => {
-  try {
-    await message.confirm(
-      `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。`
-    )
-    await rebuildKnowledgeIndex(row.id!)
-    message.success('已开始后台重建，可在列表查看状态')
-    await getList()
-  } catch {}
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (row: AiKnowledgeRespVO) => {
-  try {
-    const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : ''
-    await message.delConfirm(`${agentTip}是否确认删除该知识库？`)
-    await deleteKnowledgeMy(row.id!)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 打开知识库市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
-const openMarket = () => {
-  router.push({ name: 'AiKnowledgeMarket' })
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-
-onBeforeUnmount(() => {
-  clearTimeout(indexPollingTimer)
-})
-</script>

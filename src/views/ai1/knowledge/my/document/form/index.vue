@@ -1,3 +1,140 @@
+<!-- 知识库文档导入页：新增导入，或修改已有文档的分段规则 -->
+<script lang="ts" setup>
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+
+import { useRoute, useRouter } from 'vue-router'
+
+import { pick } from 'lodash-es'
+
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
+import { getKnowledge } from '@/api/ai1/knowledge'
+
+import UploadStep from './modules/upload-step.vue'
+import SplitStep from './modules/split-step.vue'
+import ProcessStep from './modules/process-step.vue'
+import { KnowledgeChunkStrategyEnum } from '../../../constants'
+
+const { delView } = useTagsViewStore()
+const route = useRoute()
+const router = useRouter()
+
+// 组件引用
+const uploadDocumentRef = ref()
+const documentSegmentRef = ref()
+const processCompleteRef = ref()
+const currentStep = ref(0)
+const steps = [{ title: '导入来源' }, { title: '导入规则' }, { title: '提交导入' }]
+const knowledge = ref<AiKnowledgeRespVO>() // 知识库，用于只读展示解析设置
+const formData = ref({
+  knowledgeId: undefined as any, // 知识库编号
+  id: undefined as any, // 编辑的文档编号(documentId)
+  chunkStrategy: KnowledgeChunkStrategyEnum.AUTO, // 分段方式
+  chunkMaxTokens: 500, // 分段最大 token 数
+  chunkOverlapTokens: undefined as number | undefined, // 分段重叠 token 数，留空按切分器默认值
+  delimiter: undefined as string | undefined, // 分隔符
+  chunkRegex: undefined as string | undefined, // 分段正则
+  chunkModelId: undefined as number | undefined, // 智能分段模型
+  documentIds: [] as number[], // 提交后实际导入的文档编号
+  importItems: [] as any[], // 提交后每个文件的导入结果
+  list: [] as Array<{
+    id?: number // 文档编号
+    name: string // 文档名称
+    url: string // 文档 URL
+    source?: number // 来源：10 上传；20 远程链接
+    chunks?: Array<{
+      content?: string
+      contentLength?: number
+      tokens?: number
+    }>
+    processStatus?: number
+    chunkCount?: number
+    processErrorMessage?: string
+    actionLabel?: string
+  }> // 用于存储导入的文件列表
+})
+
+provide('parent', getCurrentInstance()) // 提供 parent 给子组件使用
+
+/** 初始化数据 */
+async function initData() {
+  // 【新增场景】从路由参数中获取知识库 ID
+  if (route.query.knowledgeId) {
+    formData.value.knowledgeId = route.query.knowledgeId as any
+  }
+
+  // 【修改场景】从路由参数中获取文档 ID，只改分段规则
+  const documentId = route.query.id
+  if (documentId) {
+    const document = await getKnowledgeDocument(documentId as any)
+    Object.assign(
+      formData.value,
+      pick(document, [
+        'id',
+        'knowledgeId',
+        'chunkStrategy',
+        'chunkMaxTokens',
+        'chunkOverlapTokens',
+        'delimiter',
+        'chunkRegex',
+        'chunkModelId'
+      ])
+    )
+    formData.value.list = [
+      { id: document.id, name: document.name, url: document.url as string, source: document.source }
+    ]
+    // 进入下一步
+    goToNextStep()
+  }
+  // 解析设置只读展示
+  if (formData.value.knowledgeId) {
+    knowledge.value = await getKnowledge(formData.value.knowledgeId)
+  }
+}
+
+/** 切换到下一步 */
+function goToNextStep() {
+  if (currentStep.value < steps.length - 1) {
+    currentStep.value++
+  }
+}
+
+/** 切换到上一步 */
+function goToPrevStep() {
+  if (currentStep.value > 0) {
+    currentStep.value--
+  }
+}
+
+/** 返回列表页 */
+function handleBack() {
+  // 先删除当前页签
+  delView(unref(router.currentRoute))
+  // 跳转到列表页
+  router.push({ name: 'AiKnowledgeDocument', query: { knowledgeId: formData.value.knowledgeId } })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await initData()
+})
+
+/** 添加组件卸载前的清理代码 */
+onBeforeUnmount(() => {
+  // 清理所有的引用
+  uploadDocumentRef.value = null
+  documentSegmentRef.value = null
+  processCompleteRef.value = null
+})
+
+/** 暴露方法给子组件使用 */
+defineExpose({
+  goToNextStep,
+  goToPrevStep,
+  handleBack
+})
+</script>
+
 <template>
   <ContentWrap>
     <div class="mx-auto">
@@ -65,135 +202,3 @@
     </div>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { useRoute, useRouter } from 'vue-router'
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import UploadStep from './modules/upload-step.vue'
-import SplitStep from './modules/split-step.vue'
-import ProcessStep from './modules/process-step.vue'
-import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
-import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
-import { getKnowledge } from '@/api/ai1/knowledge'
-import { KnowledgeChunkStrategyEnum } from '../../../constants'
-import { pick } from 'lodash-es'
-
-const { delView } = useTagsViewStore() // 视图操作
-const route = useRoute() // 路由
-const router = useRouter() // 路由
-
-// 组件引用
-const uploadDocumentRef = ref()
-const documentSegmentRef = ref()
-const processCompleteRef = ref()
-const currentStep = ref(0) // 步骤控制
-const steps = [{ title: '导入来源' }, { title: '导入规则' }, { title: '提交导入' }]
-const knowledge = ref<AiKnowledgeRespVO>() // 知识库，用于只读展示解析设置
-const formData = ref({
-  knowledgeId: undefined as any, // 知识库编号
-  id: undefined as any, // 编辑的文档编号(documentId)
-  chunkStrategy: KnowledgeChunkStrategyEnum.AUTO, // 分段方式
-  chunkMaxTokens: 500, // 分段最大 token 数
-  chunkOverlapTokens: undefined as number | undefined, // 分段重叠 token 数，留空按切分器默认值
-  delimiter: undefined as string | undefined, // 分隔符
-  chunkRegex: undefined as string | undefined, // 分段正则
-  chunkModelId: undefined as number | undefined, // 智能分段模型
-  documentIds: [] as number[], // 提交后实际导入的文档编号
-  importItems: [] as any[], // 提交后每个文件的导入结果
-  list: [] as Array<{
-    id?: number // 文档编号
-    name: string // 文档名称
-    url: string // 文档 URL
-    source?: number // 来源：10 上传；20 远程链接
-    chunks?: Array<{
-      content?: string
-      contentLength?: number
-      tokens?: number
-    }>
-    processStatus?: number
-    chunkCount?: number
-    processErrorMessage?: string
-    actionLabel?: string
-  }> // 用于存储导入的文件列表
-}) // 表单数据
-
-provide('parent', getCurrentInstance()) // 提供 parent 给子组件使用
-
-/** 初始化数据 */
-const initData = async () => {
-  // 【新增场景】从路由参数中获取知识库 ID
-  if (route.query.knowledgeId) {
-    formData.value.knowledgeId = route.query.knowledgeId as any
-  }
-
-  // 【修改场景】从路由参数中获取文档 ID，只改分段规则
-  const documentId = route.query.id
-  if (documentId) {
-    const document = await getKnowledgeDocument(documentId as any)
-    Object.assign(
-      formData.value,
-      pick(document, [
-        'id',
-        'knowledgeId',
-        'chunkStrategy',
-        'chunkMaxTokens',
-        'chunkOverlapTokens',
-        'delimiter',
-        'chunkRegex',
-        'chunkModelId'
-      ])
-    )
-    formData.value.list = [
-      { id: document.id, name: document.name, url: document.url as string, source: document.source }
-    ]
-    // 进入下一步
-    goToNextStep()
-  }
-  // 解析设置只读展示
-  if (formData.value.knowledgeId) {
-    knowledge.value = await getKnowledge(formData.value.knowledgeId)
-  }
-}
-
-/** 切换到下一步 */
-const goToNextStep = () => {
-  if (currentStep.value < steps.length - 1) {
-    currentStep.value++
-  }
-}
-
-/** 切换到上一步 */
-const goToPrevStep = () => {
-  if (currentStep.value > 0) {
-    currentStep.value--
-  }
-}
-
-/** 返回列表页 */
-const handleBack = () => {
-  // 先删除当前页签
-  delView(unref(router.currentRoute))
-  // 跳转到列表页
-  router.push({ name: 'AiKnowledgeDocument', query: { knowledgeId: formData.value.knowledgeId } })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await initData()
-})
-
-/** 添加组件卸载前的清理代码 */
-onBeforeUnmount(() => {
-  // 清理所有的引用
-  uploadDocumentRef.value = null
-  documentSegmentRef.value = null
-  processCompleteRef.value = null
-})
-
-/** 暴露方法给子组件使用 */
-defineExpose({
-  goToNextStep,
-  goToPrevStep,
-  handleBack
-})
-</script>

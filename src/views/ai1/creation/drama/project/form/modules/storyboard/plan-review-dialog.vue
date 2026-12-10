@@ -1,4 +1,137 @@
 <!-- AI 短剧：规划分镜并审阅；规划结果不保存，可多次规划对比，确认后导入替换当前剧本的分镜 -->
+<script setup lang="ts">
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
+
+import { importDramaStoryboardList, planDramaStoryboardList } from '@/api/ai1/creation/drama/script'
+
+defineOptions({ name: 'AiDramaPlanReviewDialog' })
+
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO; chatModelId?: number }>()
+const emit = defineEmits<{ success: [] }>()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const importing = ref(false)
+const candidates = ref<AiDramaStoryboardRespVO[][]>([])
+const candidateIndex = ref(0)
+/** 本次打开的项目、剧本：规划结果只写入同一项目、剧本的窗口，导入也以它为准 */
+const context = ref<{ projectId: number; scriptId?: number }>()
+function getContextKey() {
+  return context.value ? `${context.value.projectId}:${context.value.scriptId}` : ''
+}
+let planRequestId = 0
+/** 进行中的规划：所属的项目、剧本；其它剧本的窗口中不算规划中 */
+const planRequest = ref<{ id: number; key: string }>()
+const planning = computed(() => !!planRequest.value && planRequest.value.key === getContextKey())
+
+const current = computed(() => candidates.value[candidateIndex.value] || [])
+const planWarnings = computed(() =>
+  current.value.flatMap((item, index) =>
+    (item.planWarnings || []).map(
+      (warning) => `第 ${index + 1} 镜「${item.title || ''}」：${warning}`
+    )
+  )
+) // 规划提示：带上第几个镜头
+const totalDuration = computed(() =>
+  current.value.reduce((sum, item) => sum + (item.duration || 0), 0)
+)
+/** 原文场次：分镜规划返回的场次；没有时按镜头序号 */
+function getSceneNumber(item: AiDramaStoryboardRespVO): number {
+  return item.continuity?.sceneNumber ?? item.sceneNo ?? 0
+}
+
+const checkpoints = computed(() => {
+  const map = new Map<number, { sceneNumber: number; count: number; duration: number }>()
+  current.value.forEach((item) => {
+    const sceneNumber = getSceneNumber(item)
+    const checkpoint = map.get(sceneNumber) || { sceneNumber, count: 0, duration: 0 }
+    checkpoint.count++
+    checkpoint.duration += item.duration || 0
+    map.set(sceneNumber, checkpoint)
+  })
+  return [...map.values()].sort((a, b) => a.sceneNumber - b.sceneNumber)
+}) // 检查点：每个原文场次的镜头数、时长
+
+function getCharacterName(characterId?: number) {
+  return props.detail.characters.find((item) => item.id === characterId)?.name || '旁白'
+}
+
+/**
+ * 打开：规划结果只保存在本次打开的窗口中
+ *
+ * @param options.autoPlan 是否立即开始规划（「从剧本生成分镜」）；同一项目、剧本上一次的规划仍在进行时，沿用它的结果；
+ *        其它剧本（例如剧本已有新版本）的规划结果到达后丢弃
+ */
+function open(options?: { autoPlan?: boolean }) {
+  candidates.value = []
+  candidateIndex.value = 0
+  context.value = { projectId: props.detail.project.id, scriptId: props.detail.script?.id }
+  dialogVisible.value = true
+  if (options?.autoPlan) {
+    handlePlan()
+  }
+}
+defineExpose({ open })
+
+/** 规划：多场剧本按场逐场规划（后端），只返回不保存；导入确认前原分镜保留 */
+async function handlePlan() {
+  const key = getContextKey()
+  if (!context.value || planning.value) {
+    return
+  }
+  const id = ++planRequestId
+  planRequest.value = { id, key }
+  const { projectId, scriptId } = context.value
+  try {
+    const list = await planDramaStoryboardList(projectId, props.chatModelId)
+    // 已关闭窗口、或已打开其它项目、剧本的窗口：丢弃，不保存
+    if (!dialogVisible.value || key !== getContextKey()) {
+      return
+    }
+    // 规划期间剧本有了新版本：返回的分镜不属于发起时的剧本，丢弃
+    if (list.some((item) => item.scriptId && item.scriptId !== scriptId)) {
+      message.warning('剧本已有新版本，请关闭后重新规划分镜')
+      return
+    }
+    candidates.value.push(list)
+    candidateIndex.value = candidates.value.length - 1
+  } finally {
+    if (planRequest.value?.id === id) {
+      planRequest.value = undefined
+    }
+  }
+}
+
+async function handleImport() {
+  // 以发起导入时的项目、剧本、方案为准：确认期间窗口变化（关闭、打开其它剧本、切换方案）时不导入
+  const key = getContextKey()
+  const { projectId, scriptId } = context.value!
+  const storyboards = current.value
+  try {
+    await message.confirm(
+      `导入后替换当前剧本的全部 ${props.detail.storyboards.length} 个镜头（包括已生成的关键帧、视频），是否继续？`
+    )
+  } catch {
+    return
+  }
+  if (!dialogVisible.value || key !== getContextKey() || storyboards !== current.value) {
+    message.warning('规划窗口已变化，请重新确认导入')
+    return
+  }
+  importing.value = true
+  try {
+    // 剧本已有新版本时，后端拒绝导入
+    await importDramaStoryboardList({ projectId, scriptId: scriptId!, storyboards })
+    message.success('已导入分镜')
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    importing.value = false
+  }
+}
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="规划分镜" width="1100px">
     <div class="mb-12px flex flex-wrap items-center gap-12px">
@@ -111,135 +244,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
-import { importDramaStoryboardList, planDramaStoryboardList } from '@/api/ai1/creation/drama/script'
-import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
-
-/** AI 短剧：规划分镜并审阅 */
-defineOptions({ name: 'AiDramaPlanReviewDialog' })
-
-const props = defineProps<{ detail: AiDramaProjectDetailRespVO; chatModelId?: number }>()
-const emit = defineEmits<{ success: [] }>()
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false)
-const importing = ref(false)
-const candidates = ref<AiDramaStoryboardRespVO[][]>([])
-const candidateIndex = ref(0)
-/** 本次打开的项目、剧本：规划结果只写入同一项目、剧本的窗口，导入也以它为准 */
-const context = ref<{ projectId: number; scriptId?: number }>()
-const getContextKey = () =>
-  context.value ? `${context.value.projectId}:${context.value.scriptId}` : ''
-/** 进行中的规划：所属的项目、剧本；其它剧本的窗口中不算规划中 */
-let planRequestId = 0
-const planRequest = ref<{ id: number; key: string }>()
-const planning = computed(() => !!planRequest.value && planRequest.value.key === getContextKey())
-
-const current = computed(() => candidates.value[candidateIndex.value] || [])
-/** 规划提示：带上第几个镜头 */
-const planWarnings = computed(() =>
-  current.value.flatMap((item, index) =>
-    (item.planWarnings || []).map(
-      (warning) => `第 ${index + 1} 镜「${item.title || ''}」：${warning}`
-    )
-  )
-)
-const totalDuration = computed(() =>
-  current.value.reduce((sum, item) => sum + (item.duration || 0), 0)
-)
-/** 原文场次：分镜规划返回的场次；没有时按镜头序号 */
-const getSceneNumber = (item: AiDramaStoryboardRespVO): number =>
-  item.continuity?.sceneNumber ?? item.sceneNo ?? 0
-
-/** 检查点：每个原文场次的镜头数、时长 */
-const checkpoints = computed(() => {
-  const map = new Map<number, { sceneNumber: number; count: number; duration: number }>()
-  current.value.forEach((item) => {
-    const sceneNumber = getSceneNumber(item)
-    const checkpoint = map.get(sceneNumber) || { sceneNumber, count: 0, duration: 0 }
-    checkpoint.count++
-    checkpoint.duration += item.duration || 0
-    map.set(sceneNumber, checkpoint)
-  })
-  return [...map.values()].sort((a, b) => a.sceneNumber - b.sceneNumber)
-})
-
-const getCharacterName = (characterId?: number) =>
-  props.detail.characters.find((item) => item.id === characterId)?.name || '旁白'
-
-/**
- * 打开：规划结果只保存在本次打开的窗口中
- *
- * @param options.autoPlan 是否立即开始规划（「从剧本生成分镜」）；同一项目、剧本上一次的规划仍在进行时，沿用它的结果；
- *        其它剧本（例如剧本已有新版本）的规划结果到达后丢弃
- */
-const open = (options?: { autoPlan?: boolean }) => {
-  candidates.value = []
-  candidateIndex.value = 0
-  context.value = { projectId: props.detail.project.id, scriptId: props.detail.script?.id }
-  dialogVisible.value = true
-  if (options?.autoPlan) {
-    handlePlan()
-  }
-}
-defineExpose({ open })
-
-/** 规划：多场剧本按场逐场规划（后端），只返回不保存；导入确认前原分镜保留 */
-const handlePlan = async () => {
-  const key = getContextKey()
-  if (!context.value || planning.value) {
-    return
-  }
-  const id = ++planRequestId
-  planRequest.value = { id, key }
-  const { projectId, scriptId } = context.value
-  try {
-    const list = await planDramaStoryboardList(projectId, props.chatModelId)
-    // 已关闭窗口、或已打开其它项目、剧本的窗口：丢弃，不保存
-    if (!dialogVisible.value || key !== getContextKey()) {
-      return
-    }
-    // 规划期间剧本有了新版本：返回的分镜不属于发起时的剧本，丢弃
-    if (list.some((item) => item.scriptId && item.scriptId !== scriptId)) {
-      message.warning('剧本已有新版本，请关闭后重新规划分镜')
-      return
-    }
-    candidates.value.push(list)
-    candidateIndex.value = candidates.value.length - 1
-  } finally {
-    if (planRequest.value?.id === id) {
-      planRequest.value = undefined
-    }
-  }
-}
-
-const handleImport = async () => {
-  // 以发起导入时的项目、剧本、方案为准：确认期间窗口变化（关闭、打开其它剧本、切换方案）时不导入
-  const key = getContextKey()
-  const { projectId, scriptId } = context.value!
-  const storyboards = current.value
-  try {
-    await message.confirm(
-      `导入后替换当前剧本的全部 ${props.detail.storyboards.length} 个镜头（包括已生成的关键帧、视频），是否继续？`
-    )
-  } catch {
-    return
-  }
-  if (!dialogVisible.value || key !== getContextKey() || storyboards !== current.value) {
-    message.warning('规划窗口已变化，请重新确认导入')
-    return
-  }
-  importing.value = true
-  try {
-    // 剧本已有新版本时，后端拒绝导入
-    await importDramaStoryboardList({ projectId, scriptId: scriptId!, storyboards })
-    message.success('已导入分镜')
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    importing.value = false
-  }
-}
-</script>

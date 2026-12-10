@@ -1,4 +1,160 @@
 <!-- AI 短剧：第 3 步，资产配置（角色、场景、道具） -->
+<script setup lang="ts">
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaCharacterRespVO } from '@/api/ai1/creation/drama/asset'
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import {
+  deleteDramaCharacter,
+  deleteDramaLocation,
+  deleteDramaVisualAsset,
+  generateDramaAppearanceImage,
+  generateDramaLocationImage,
+  generateDramaMissingImages,
+  generateDramaVisualAssetImage,
+  undoDramaLocationImage,
+  undoDramaVisualAssetImage
+} from '@/api/ai1/creation/drama/asset'
+import { getSimpleModelList } from '@/api/ai1/model'
+import {
+  AiDramaStepEnum,
+  AiModelTypeEnum,
+  AiPlatformEnum,
+  isAiDramaRunning
+} from '@/views/ai1/utils/constants'
+import { getDramaProps, getSelectedImageUrl, hasDramaArchive } from '@/views/ai1/utils/drama'
+
+import AssetImage from './asset/asset-image.vue'
+import CharacterDrawer from './asset/character-drawer.vue'
+import LocationForm from './asset/location-form.vue'
+import PropForm from './asset/prop-form.vue'
+
+defineOptions({ name: 'AiDramaAssetStep' })
+
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
+const emit = defineEmits<{ refresh: []; next: [step: number] }>()
+const message = useMessage()
+const { t } = useI18n()
+
+const activeTab = ref('character')
+const characterDrawerRef = ref()
+const locationFormRef = ref()
+const propFormRef = ref()
+
+// ========== 绘画模型、出图 ==========
+
+const imageModels = ref<AiModelRespVO[]>([])
+const imageModelId = ref<number>()
+const generatingMissing = ref(false)
+
+const propList = computed(() => getDramaProps(props.detail.visualAssets)) // 当前的道具：不含关键帧、历史版本
+
+const sceneNos = computed(() =>
+  props.detail.storyboards
+    .filter((item) => item.scriptId === props.detail.script?.id && item.sceneNo)
+    .map((item) => item.sceneNo!)
+) // 当前分镜的镜头序号：道具关联镜头时选择
+
+const readiness = computed(() => {
+  const appearances = props.detail.characters.flatMap((item) => item.appearances)
+  const count = <T,>(list: T[], done: (item: T) => boolean) =>
+    `${list.filter(done).length}/${list.length}`
+  return {
+    appearance: count(appearances, (item) => !!item.imageUrls?.length),
+    location: count(props.detail.locations, (item) => !!item.imageUrls?.length),
+    prop: count(propList.value, (item) => !!item.imageUrl)
+  }
+}) // 已出图的数量
+
+async function handleGenerate(type: 'appearance' | 'location' | 'visual_asset', id: number) {
+  const modelId = imageModelId.value!
+  if (type === 'appearance') {
+    await generateDramaAppearanceImage({ id, modelId })
+  } else if (type === 'location') {
+    await generateDramaLocationImage({ id, modelId })
+  } else {
+    await generateDramaVisualAssetImage({ id, modelId })
+  }
+  message.success('已提交出图')
+  emit('refresh')
+}
+
+/** 撤销上次出图：场景恢复上一版候选图，道具与最近的历史版本互换 */
+async function handleUndo(type: 'location' | 'visual_asset', id: number) {
+  try {
+    await message.confirm('撤销后恢复为上一版图片，是否继续？')
+  } catch {
+    return
+  }
+  if (type === 'location') {
+    await undoDramaLocationImage(id)
+  } else {
+    await undoDramaVisualAssetImage(id)
+  }
+  message.success('已撤销')
+  emit('refresh')
+}
+
+async function handleGenerateMissing() {
+  generatingMissing.value = true
+  try {
+    const count = await generateDramaMissingImages({
+      id: props.detail.project.id,
+      modelId: imageModelId.value!
+    })
+    message.success(count ? `已提交 ${count} 个出图任务` : '没有需要补齐的图片')
+    emit('refresh')
+  } finally {
+    generatingMissing.value = false
+  }
+}
+
+// ========== 角色 ==========
+
+function getSelectedAudio(character: AiDramaCharacterRespVO) {
+  return character.audios.find((item) => item.id === character.sampleAudioId)?.fileUrl
+}
+
+async function handleDeleteCharacter(id: number) {
+  try {
+    await message.delConfirm('删除角色会一并删除其形象与样音，是否继续？')
+    await deleteDramaCharacter(id)
+    message.success(t('common.delSuccess'))
+    emit('refresh')
+  } catch {}
+}
+
+// ========== 场景 ==========
+
+async function handleDeleteLocation(id: number) {
+  try {
+    await message.delConfirm()
+    await deleteDramaLocation(id)
+    message.success(t('common.delSuccess'))
+    emit('refresh')
+  } catch {}
+}
+
+// ========== 道具 ==========
+
+async function handleDeleteProp(id: number) {
+  try {
+    await message.delConfirm()
+    await deleteDramaVisualAsset(id)
+    message.success(t('common.delSuccess'))
+    emit('refresh')
+  } catch {}
+}
+
+onMounted(async () => {
+  // Midjourney 不支持，不展示
+  imageModels.value = (await getSimpleModelList(AiModelTypeEnum.IMAGE)).filter(
+    (item: AiModelRespVO) => item.platform !== AiPlatformEnum.MIDJOURNEY
+  )
+  imageModelId.value = imageModels.value[0]?.id
+})
+</script>
+
 <template>
   <ContentWrap>
     <div class="flex flex-wrap items-center gap-12px">
@@ -215,160 +371,3 @@
     @success="emit('refresh')"
   />
 </template>
-
-<script setup lang="ts">
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
-import type { AiDramaCharacterRespVO } from '@/api/ai1/creation/drama/asset'
-import {
-  deleteDramaCharacter,
-  deleteDramaLocation,
-  deleteDramaVisualAsset,
-  generateDramaAppearanceImage,
-  generateDramaLocationImage,
-  generateDramaMissingImages,
-  generateDramaVisualAssetImage,
-  undoDramaLocationImage,
-  undoDramaVisualAssetImage
-} from '@/api/ai1/creation/drama/asset'
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { getSimpleModelList } from '@/api/ai1/model'
-import {
-  AiDramaStepEnum,
-  AiModelTypeEnum,
-  AiPlatformEnum,
-  isAiDramaRunning
-} from '@/views/ai1/utils/constants'
-import { getDramaProps, getSelectedImageUrl, hasDramaArchive } from '@/views/ai1/utils/drama'
-import { AssetImage } from '../../../components'
-import CharacterDrawer from './asset/character-drawer.vue'
-import LocationForm from './asset/location-form.vue'
-import PropForm from './asset/prop-form.vue'
-
-/** AI 短剧：资产配置 */
-defineOptions({ name: 'AiDramaAssetStep' })
-
-const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
-const emit = defineEmits<{ refresh: []; next: [step: number] }>()
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const activeTab = ref('character')
-const characterDrawerRef = ref()
-const locationFormRef = ref()
-const propFormRef = ref()
-
-// ========== 绘画模型、出图 ==========
-
-const imageModels = ref<AiModelRespVO[]>([])
-const imageModelId = ref<number>()
-const generatingMissing = ref(false)
-
-/** 当前的道具：不含关键帧、历史版本 */
-const propList = computed(() => getDramaProps(props.detail.visualAssets))
-
-/** 当前分镜的镜头序号：道具关联镜头时选择 */
-const sceneNos = computed(() =>
-  props.detail.storyboards
-    .filter((item) => item.scriptId === props.detail.script?.id && item.sceneNo)
-    .map((item) => item.sceneNo!)
-)
-
-/** 已出图的数量 */
-const readiness = computed(() => {
-  const appearances = props.detail.characters.flatMap((item) => item.appearances)
-  const count = <T,>(list: T[], done: (item: T) => boolean) =>
-    `${list.filter(done).length}/${list.length}`
-  return {
-    appearance: count(appearances, (item) => !!item.imageUrls?.length),
-    location: count(props.detail.locations, (item) => !!item.imageUrls?.length),
-    prop: count(propList.value, (item) => !!item.imageUrl)
-  }
-})
-
-const handleGenerate = async (type: 'appearance' | 'location' | 'visual_asset', id: number) => {
-  const modelId = imageModelId.value!
-  if (type === 'appearance') {
-    await generateDramaAppearanceImage({ id, modelId })
-  } else if (type === 'location') {
-    await generateDramaLocationImage({ id, modelId })
-  } else {
-    await generateDramaVisualAssetImage({ id, modelId })
-  }
-  message.success('已提交出图')
-  emit('refresh')
-}
-
-/** 撤销上次出图：场景恢复上一版候选图，道具与最近的历史版本互换 */
-const handleUndo = async (type: 'location' | 'visual_asset', id: number) => {
-  try {
-    await message.confirm('撤销后恢复为上一版图片，是否继续？')
-  } catch {
-    return
-  }
-  if (type === 'location') {
-    await undoDramaLocationImage(id)
-  } else {
-    await undoDramaVisualAssetImage(id)
-  }
-  message.success('已撤销')
-  emit('refresh')
-}
-
-const handleGenerateMissing = async () => {
-  generatingMissing.value = true
-  try {
-    const count = await generateDramaMissingImages({
-      id: props.detail.project.id,
-      modelId: imageModelId.value!
-    })
-    message.success(count ? `已提交 ${count} 个出图任务` : '没有需要补齐的图片')
-    emit('refresh')
-  } finally {
-    generatingMissing.value = false
-  }
-}
-
-// ========== 角色 ==========
-
-const getSelectedAudio = (character: AiDramaCharacterRespVO) =>
-  character.audios.find((item) => item.id === character.sampleAudioId)?.fileUrl
-
-const handleDeleteCharacter = async (id: number) => {
-  try {
-    await message.delConfirm('删除角色会一并删除其形象与样音，是否继续？')
-    await deleteDramaCharacter(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
-}
-
-// ========== 场景 ==========
-
-const handleDeleteLocation = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await deleteDramaLocation(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
-}
-
-// ========== 道具 ==========
-
-const handleDeleteProp = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await deleteDramaVisualAsset(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
-}
-
-onMounted(async () => {
-  // Midjourney 不支持，不展示
-  imageModels.value = (await getSimpleModelList(AiModelTypeEnum.IMAGE)).filter(
-    (item: AiModelRespVO) => item.platform !== AiPlatformEnum.MIDJOURNEY
-  )
-  imageModelId.value = imageModels.value[0]?.id
-})
-</script>

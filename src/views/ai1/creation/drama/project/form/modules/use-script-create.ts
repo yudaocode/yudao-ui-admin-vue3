@@ -1,5 +1,7 @@
-import { ElMessage } from 'element-plus'
 import type { AiDramaScriptCreateReqVO } from '@/api/ai1/creation/drama/script'
+
+import { ElMessage } from 'element-plus'
+
 import { createDramaProjectStream } from '@/api/ai1/creation/drama/script'
 import { getAccessToken, getCurrentUserId, getTenantId, getVisitTenantId } from '@/utils/auth'
 
@@ -35,7 +37,7 @@ let viewers = 0 // 正在显示进度的新建页数量：为 0 时，结束只�
  * 获得当前身份：登录用户编号 + 有效的访问租户（与请求头一致：已登录且选了访问租户时为访问租户，否则为登录租户）；
  * 未登录时为空。不使用访问令牌：令牌刷新后仍是同一身份
  */
-const getIdentity = (): string | undefined => {
+function getIdentity(): string | undefined {
   const userId = getCurrentUserId()
   if (!userId || !getAccessToken()) {
     return undefined
@@ -48,7 +50,7 @@ const getIdentity = (): string | undefined => {
 }
 
 /** 身份变化（退出登录、切换用户或访问租户）时：中断并丢弃上一个身份的任务；返回任务是否仍属于当前身份 */
-const checkIdentity = (): boolean => {
+function checkIdentity(): boolean {
   if (!job.value) {
     return false
   }
@@ -62,7 +64,7 @@ const checkIdentity = (): boolean => {
 }
 
 /** 更新任务：已被替换（重新发起）、身份已变化时忽略 */
-const update = (id: number, patch: Partial<DramaScriptCreateJob>) => {
+function update(id: number, patch: Partial<DramaScriptCreateJob>) {
   if (job.value?.id !== id || !checkIdentity()) {
     return
   }
@@ -84,7 +86,7 @@ const update = (id: number, patch: Partial<DramaScriptCreateJob>) => {
 }
 
 /** 从生成中的 JSON 原文读取字符串字段：字符串未结束时，返回已接收的部分 */
-export const readJsonField = (raw: string, key: string): string | undefined => {
+export function readJsonField(raw: string, key: string): string | undefined {
   const match = new RegExp(`"${key}"\\s*:\\s*"`).exec(raw)
   if (!match) {
     return undefined
@@ -118,7 +120,7 @@ export const readJsonField = (raw: string, key: string): string | undefined => {
   return result
 }
 
-export const useScriptCreate = () => {
+export function useScriptCreate() {
   // 身份变化：中断并丢弃上一个身份的任务
   checkIdentity()
 

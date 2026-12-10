@@ -1,4 +1,50 @@
 <!-- AI 工作流：HTTP 请求节点配置 -->
+<script setup lang="ts">
+import {
+  WORKFLOW_HTTP_BODY_TYPES,
+  WORKFLOW_HTTP_METHODS,
+  type WorkflowNameValue
+} from '../../../utils/node'
+import NameValueList from './name-value-list.vue'
+import NodeReferenceTags from './node-reference-tags.vue'
+
+defineOptions({ name: 'AiWorkflowHttpNodeForm' })
+
+defineProps<{
+  references: string[] // 可引用变量
+}>()
+
+const config = defineModel<Record<string, any>>('config', { required: true })
+
+const focusTarget = ref<{ field: string; index?: number }>({ field: 'url' }) // 最近聚焦的输入框：地址、请求体，或某个列表项的值
+const handleFocus = (field: string, index: number) => (focusTarget.value = { field, index })
+
+/** 点击变量：追加到最近聚焦的输入框 */
+function handleInsert(reference: string) {
+  const { field, index } = focusTarget.value
+  if (index === undefined) {
+    config.value[field] = (config.value[field] || '') + reference
+    return
+  }
+  const item: WorkflowNameValue | undefined = config.value[field]?.[index]
+  if (item) {
+    item.value = (item.value || '') + reference
+  }
+}
+
+/** GET 不带请求体、只有 GET 可以重试：切换方法时清理不适用的配置 */
+watch(
+  () => config.value.method,
+  (method) => {
+    if (method === 'GET') {
+      config.value.bodyType = 'none'
+    } else {
+      config.value.maxRetries = undefined
+    }
+  }
+)
+</script>
+
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="请求地址" required>
@@ -95,51 +141,3 @@
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </el-form>
 </template>
-
-<script setup lang="ts">
-import {
-  WORKFLOW_HTTP_BODY_TYPES,
-  WORKFLOW_HTTP_METHODS,
-  type WorkflowNameValue
-} from '../../../utils/node'
-import NameValueList from './name-value-list.vue'
-import NodeReferenceTags from './node-reference-tags.vue'
-
-/** AI 工作流：HTTP 请求节点配置 */
-defineOptions({ name: 'AiWorkflowHttpNodeForm' })
-
-defineProps<{
-  references: string[] // 可引用变量
-}>()
-
-const config = defineModel<Record<string, any>>('config', { required: true })
-
-/** 最近聚焦的输入框：地址、请求体，或某个列表项的值 */
-const focusTarget = ref<{ field: string; index?: number }>({ field: 'url' })
-const handleFocus = (field: string, index: number) => (focusTarget.value = { field, index })
-
-/** 点击变量：追加到最近聚焦的输入框 */
-const handleInsert = (reference: string) => {
-  const { field, index } = focusTarget.value
-  if (index === undefined) {
-    config.value[field] = (config.value[field] || '') + reference
-    return
-  }
-  const item: WorkflowNameValue | undefined = config.value[field]?.[index]
-  if (item) {
-    item.value = (item.value || '') + reference
-  }
-}
-
-/** GET 不带请求体、只有 GET 可以重试：切换方法时清理不适用的配置 */
-watch(
-  () => config.value.method,
-  (method) => {
-    if (method === 'GET') {
-      config.value.bodyType = 'none'
-    } else {
-      config.value.maxRetries = undefined
-    }
-  }
-)
-</script>

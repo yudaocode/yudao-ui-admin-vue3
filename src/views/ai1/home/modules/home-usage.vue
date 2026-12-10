@@ -1,158 +1,22 @@
 <!-- TODO @芋艿：待评审 -->
-<template>
-  <!-- 使用概览：只统计当前用户 -->
-  <div class="mb-12px mt-4px flex flex-wrap items-center gap-y-8px">
-    <span class="text-16px font-600 text-[var(--el-text-color-primary)]">使用概览</span>
-    <el-tag size="small" class="ml-10px">我的</el-tag>
-    <span v-if="usage" class="ml-12px text-13px text-[var(--el-text-color-secondary)]">
-      {{ formatDate(usage.beginTime, 'YYYY-MM-DD') }} 至
-      {{ formatDate(usage.endTime, 'YYYY-MM-DD') }}
-    </span>
-    <div class="ml-auto flex items-center">
-      <el-radio-group v-model="usageDays" @change="getUsage">
-        <el-radio-button v-for="days in AI_HOME_USAGE_DAYS" :key="days" :value="days">
-          近 {{ days }} 天
-        </el-radio-button>
-      </el-radio-group>
-      <el-tooltip content="刷新" placement="top">
-        <el-button class="ml-12px !px-8px" :loading="usageLoading" @click="getUsage">
-          <Icon v-if="!usageLoading" icon="ep:refresh" />
-        </el-button>
-      </el-tooltip>
-      <el-link
-        type="primary"
-        :underline="false"
-        class="ml-16px"
-        @click="push({ name: 'AiUsage' })"
-        v-hasPermi="['ai1:usage:query']"
-      >
-        用量分析 <Icon icon="ep:arrow-right" :size="12" />
-      </el-link>
-    </div>
-  </div>
-  <el-row v-loading="usageLoading" :gutter="16">
-    <!-- 指标与消息趋势 -->
-    <el-col :xs="24" :lg="16" class="mb-16px">
-      <div class="ai-home-card h-full p-24px pt-20px">
-        <el-empty
-          v-if="usageError"
-          :image-size="72"
-          description="使用概览暂不可用，请稍后重试"
-          class="min-h-300px"
-        />
-        <template v-else>
-          <div class="grid grid-cols-2 gap-y-16px md:grid-cols-4">
-            <div
-              v-for="(metric, index) in usageMetrics"
-              :key="metric.label"
-              class="ai-home-metric min-w-0"
-              :class="{ 'is-first': index === 0 }"
-            >
-              <div class="flex items-center text-13px text-[var(--el-text-color-secondary)]">
-                {{ metric.label }}
-                <el-tooltip :content="metric.help" placement="top">
-                  <Icon icon="ep:question-filled" :size="13" class="ml-4px cursor-help" />
-                </el-tooltip>
-              </div>
-              <div class="mt-6px truncate text-[var(--el-text-color-primary)]">
-                <span class="text-26px font-600">{{ metric.value }}</span>
-                <span
-                  v-if="metric.unit"
-                  class="ml-4px text-13px text-[var(--el-text-color-regular)]"
-                >
-                  {{ metric.unit }}
-                </span>
-              </div>
-              <div class="mt-2px truncate text-12px text-[var(--el-text-color-secondary)]">
-                {{ metric.tip }}
-                <span
-                  v-if="metric.delta"
-                  :class="{
-                    'text-[var(--el-color-success)]': metric.delta.startsWith('+'),
-                    'text-[var(--el-color-danger)]': metric.delta.startsWith('-')
-                  }"
-                >
-                  {{ metric.delta }}
-                </span>
-              </div>
-            </div>
-          </div>
-          <el-divider class="!my-16px" />
-          <div class="mb-4px flex items-center">
-            <span class="text-14px font-600 text-[var(--el-text-color-primary)]">消息趋势</span>
-            <span class="ml-10px text-12px text-[var(--el-text-color-secondary)]">
-              每日会话消息数（条）
-            </span>
-          </div>
-          <el-empty
-            v-if="trendEmpty"
-            :image-size="72"
-            :description="`近 ${usageDays} 天暂无会话消息`"
-            class="h-200px !p-0"
-          />
-          <Echart v-else :options="trendOptions" :height="200" />
-        </template>
-      </div>
-    </el-col>
-
-    <!-- Agent 消息占比 -->
-    <el-col :xs="24" :lg="8" class="mb-16px">
-      <div class="ai-home-card h-full p-24px pt-20px">
-        <div class="mb-8px flex items-center">
-          <span class="text-14px font-600 text-[var(--el-text-color-primary)]">Agent 消息占比</span>
-          <span class="ml-auto text-12px text-[var(--el-text-color-secondary)]">
-            近 {{ usageDays }} 天
-          </span>
-        </div>
-        <el-empty
-          v-if="usageError || agentShares.length === 0"
-          :image-size="72"
-          :description="usageError ? '暂不可用，请稍后重试' : `近 ${usageDays} 天暂无会话消息`"
-          class="min-h-260px"
-        />
-        <template v-else>
-          <Echart :options="shareOptions" :height="170" />
-          <div class="mt-8px">
-            <div
-              v-for="share in agentShares"
-              :key="share.key"
-              class="flex items-center py-5px text-13px"
-            >
-              <span
-                class="mr-8px h-8px w-8px shrink-0 rounded-full"
-                :style="{ backgroundColor: share.color }"
-              ></span>
-              <span class="min-w-0 flex-1 truncate text-[var(--el-text-color-regular)]">
-                {{ share.name }}
-              </span>
-              <span class="ml-8px shrink-0 font-500 text-[var(--el-text-color-primary)]">
-                {{ share.messageCount.toLocaleString() }}
-              </span>
-              <span class="w-52px shrink-0 text-right text-[var(--el-text-color-secondary)]">
-                {{ share.percent }}
-              </span>
-            </div>
-          </div>
-        </template>
-      </div>
-    </el-col>
-  </el-row>
-</template>
-
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts'
-import dayjs from 'dayjs'
-import { formatDate } from '@/utils/formatTime'
+
 import type { AiUsageMyRespVO } from '@/api/ai1/usage'
+
+import dayjs from 'dayjs'
+
+import { formatDate } from '@/utils/formatTime'
 import { getUsageMy } from '@/api/ai1/usage'
 import { AI_HOME_USAGE_DAYS } from '@/views/ai1/utils/constants'
 import { formatHomeAgentName, formatHomeDelta, formatHomeTokens } from '@/views/ai1/utils/format'
+
 import { CHART_COLORS } from '../utils'
 
 /** AI 首页：我的使用概览 */
 defineOptions({ name: 'AiHomeUsage' })
 
-const { push } = useRouter() // 路由
+const { push } = useRouter()
 
 const SHARE_TOP_SIZE = 4 // Agent 消息占比单独展示的个数，其余合并为「其他」
 
@@ -162,7 +26,7 @@ const usageError = ref(false)
 const usage = ref<AiUsageMyRespVO>()
 
 /** 加载使用概览 */
-const getUsage = async () => {
+async function getUsage() {
   usageLoading.value = true
   try {
     usage.value = await getUsageMy(usageDays.value)
@@ -333,6 +197,146 @@ const shareOptions = computed<EChartsOption>(() => {
 
 defineExpose({ getUsage }) // 提供刷新方法，首页加载与再次激活时调用
 </script>
+
+<template>
+  <!-- 使用概览：只统计当前用户 -->
+  <div class="mb-12px mt-4px flex flex-wrap items-center gap-y-8px">
+    <span class="text-16px font-600 text-[var(--el-text-color-primary)]">使用概览</span>
+    <el-tag size="small" class="ml-10px">我的</el-tag>
+    <span v-if="usage" class="ml-12px text-13px text-[var(--el-text-color-secondary)]">
+      {{ formatDate(usage.beginTime, 'YYYY-MM-DD') }} 至
+      {{ formatDate(usage.endTime, 'YYYY-MM-DD') }}
+    </span>
+    <div class="ml-auto flex items-center">
+      <el-radio-group v-model="usageDays" @change="getUsage">
+        <el-radio-button v-for="days in AI_HOME_USAGE_DAYS" :key="days" :value="days">
+          近 {{ days }} 天
+        </el-radio-button>
+      </el-radio-group>
+      <el-tooltip content="刷新" placement="top">
+        <el-button class="ml-12px !px-8px" :loading="usageLoading" @click="getUsage">
+          <Icon v-if="!usageLoading" icon="ep:refresh" />
+        </el-button>
+      </el-tooltip>
+      <el-link
+        type="primary"
+        :underline="false"
+        class="ml-16px"
+        @click="push({ name: 'AiUsage' })"
+        v-hasPermi="['ai1:usage:query']"
+      >
+        用量分析 <Icon icon="ep:arrow-right" :size="12" />
+      </el-link>
+    </div>
+  </div>
+  <el-row v-loading="usageLoading" :gutter="16">
+    <!-- 指标与消息趋势 -->
+    <el-col :xs="24" :lg="16" class="mb-16px">
+      <div class="ai-home-card h-full p-24px pt-20px">
+        <el-empty
+          v-if="usageError"
+          :image-size="72"
+          description="使用概览暂不可用，请稍后重试"
+          class="min-h-300px"
+        />
+        <template v-else>
+          <div class="grid grid-cols-2 gap-y-16px md:grid-cols-4">
+            <div
+              v-for="(metric, index) in usageMetrics"
+              :key="metric.label"
+              class="ai-home-metric min-w-0"
+              :class="{ 'is-first': index === 0 }"
+            >
+              <div class="flex items-center text-13px text-[var(--el-text-color-secondary)]">
+                {{ metric.label }}
+                <el-tooltip :content="metric.help" placement="top">
+                  <Icon icon="ep:question-filled" :size="13" class="ml-4px cursor-help" />
+                </el-tooltip>
+              </div>
+              <div class="mt-6px truncate text-[var(--el-text-color-primary)]">
+                <span class="text-26px font-600">{{ metric.value }}</span>
+                <span
+                  v-if="metric.unit"
+                  class="ml-4px text-13px text-[var(--el-text-color-regular)]"
+                >
+                  {{ metric.unit }}
+                </span>
+              </div>
+              <div class="mt-2px truncate text-12px text-[var(--el-text-color-secondary)]">
+                {{ metric.tip }}
+                <span
+                  v-if="metric.delta"
+                  :class="{
+                    'text-[var(--el-color-success)]': metric.delta.startsWith('+'),
+                    'text-[var(--el-color-danger)]': metric.delta.startsWith('-')
+                  }"
+                >
+                  {{ metric.delta }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <el-divider class="!my-16px" />
+          <div class="mb-4px flex items-center">
+            <span class="text-14px font-600 text-[var(--el-text-color-primary)]">消息趋势</span>
+            <span class="ml-10px text-12px text-[var(--el-text-color-secondary)]">
+              每日会话消息数（条）
+            </span>
+          </div>
+          <el-empty
+            v-if="trendEmpty"
+            :image-size="72"
+            :description="`近 ${usageDays} 天暂无会话消息`"
+            class="h-200px !p-0"
+          />
+          <Echart v-else :options="trendOptions" :height="200" />
+        </template>
+      </div>
+    </el-col>
+
+    <!-- Agent 消息占比 -->
+    <el-col :xs="24" :lg="8" class="mb-16px">
+      <div class="ai-home-card h-full p-24px pt-20px">
+        <div class="mb-8px flex items-center">
+          <span class="text-14px font-600 text-[var(--el-text-color-primary)]">Agent 消息占比</span>
+          <span class="ml-auto text-12px text-[var(--el-text-color-secondary)]">
+            近 {{ usageDays }} 天
+          </span>
+        </div>
+        <el-empty
+          v-if="usageError || agentShares.length === 0"
+          :image-size="72"
+          :description="usageError ? '暂不可用，请稍后重试' : `近 ${usageDays} 天暂无会话消息`"
+          class="min-h-260px"
+        />
+        <template v-else>
+          <Echart :options="shareOptions" :height="170" />
+          <div class="mt-8px">
+            <div
+              v-for="share in agentShares"
+              :key="share.key"
+              class="flex items-center py-5px text-13px"
+            >
+              <span
+                class="mr-8px h-8px w-8px shrink-0 rounded-full"
+                :style="{ backgroundColor: share.color }"
+              ></span>
+              <span class="min-w-0 flex-1 truncate text-[var(--el-text-color-regular)]">
+                {{ share.name }}
+              </span>
+              <span class="ml-8px shrink-0 font-500 text-[var(--el-text-color-primary)]">
+                {{ share.messageCount.toLocaleString() }}
+              </span>
+              <span class="w-52px shrink-0 text-right text-[var(--el-text-color-secondary)]">
+                {{ share.percent }}
+              </span>
+            </div>
+          </div>
+        </template>
+      </div>
+    </el-col>
+  </el-row>
+</template>
 
 <style lang="scss" scoped>
 .ai-home-metric {

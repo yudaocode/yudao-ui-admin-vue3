@@ -1,33 +1,12 @@
-<template>
-  <div class="absolute top-0 left-0 right-0 bottom-0 flex flex-col">
-    <doc-alert title="AI 写作翻译" url="https://doc.iocoder.cn/ai/write/" />
-    <div class="min-h-0 flex flex-1 gap-16px">
-      <div class="h-full w-380px flex-shrink-0">
-        <Left
-          :is-writing="isWriting"
-          @submit="submit"
-          @reset="reset"
-          @example="handleExampleClick"
-        />
-      </div>
-      <Right
-        :is-writing="isWriting"
-        @stop-stream="stopStream"
-        ref="rightRef"
-        class="min-w-0 flex-1"
-        v-model:content="writeResult"
-        :usage="writeResp"
-      />
-    </div>
-  </div>
-</template>
-
+<!-- 写作创作页 -->
 <script setup lang="ts">
-import Left from './modules/left.vue'
-import Right from './modules/right.vue'
 import type { AiWriteGenerateReqVO, AiWriteGenerateRespVO } from '@/api/ai1/creation/write'
+
 import { writeStream } from '@/api/ai1/creation/write'
 import { AiWriteTypeEnum, WriteExample } from '@/views/ai1/utils/constants'
+
+import Left from './modules/left.vue'
+import Right from './modules/right.vue'
 
 defineOptions({ name: 'AiWrite' })
 
@@ -39,14 +18,14 @@ const abortController = ref<AbortController>() // // 写作进行中 abort 控�
 const writeResp = ref<AiWriteGenerateRespVO>() // 最近一帧的生成结果，用于展示 Token 用量；示例、重置时为空，不展示
 
 /** 停止 stream 生成 */
-const stopStream = () => {
+function stopStream() {
   abortController.value?.abort()
   isWriting.value = false
 }
 
 const rightRef = ref<InstanceType<typeof Right>>()
 /** 执行写作：不自动重试 */
-const submit = (data: AiWriteGenerateReqVO) => {
+function submit(data: AiWriteGenerateReqVO) {
   if (isWriting.value) {
     return
   }
@@ -92,14 +71,14 @@ const submit = (data: AiWriteGenerateReqVO) => {
 }
 
 /** 点击示例：撰写 / 回复在预览显示示例正文；新场景只填表单 */
-const handleExampleClick = (type: AiWriteTypeEnum) => {
+function handleExampleClick(type: AiWriteTypeEnum) {
   const example = WriteExample[type]
   writeResult.value = 'data' in example ? example.data : ''
   writeResp.value = undefined // 示例内容不是模型生成，不展示用量
 }
 
 /** 点击重置的时候清空写作的结果**/
-const reset = () => {
+function reset() {
   writeResult.value = ''
   writeResp.value = undefined
 }
@@ -109,3 +88,27 @@ onBeforeUnmount(() => {
   abortController.value?.abort()
 })
 </script>
+
+<template>
+  <div class="absolute top-0 left-0 right-0 bottom-0 flex flex-col">
+    <DocAlert title="AI 写作翻译" url="https://doc.iocoder.cn/ai/write/" />
+    <div class="min-h-0 flex flex-1 gap-16px">
+      <div class="h-full w-380px flex-shrink-0">
+        <Left
+          :is-writing="isWriting"
+          @submit="submit"
+          @reset="reset"
+          @example="handleExampleClick"
+        />
+      </div>
+      <Right
+        :is-writing="isWriting"
+        @stop-stream="stopStream"
+        ref="rightRef"
+        class="min-w-0 flex-1"
+        v-model:content="writeResult"
+        :usage="writeResp"
+      />
+    </div>
+  </div>
+</template>

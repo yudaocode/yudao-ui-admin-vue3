@@ -1,5 +1,104 @@
+<!-- 音乐生成管理列表页 -->
+<script setup lang="ts">
+import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+
+import { getMusicPage, updateMusic } from '@/api/ai1/creation/music'
+import { getIntDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { AiMusicStatusEnum, isAiMusicRunning } from '@/views/ai1/utils/constants'
+import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
+import { UserSelect } from '@/views/system/user/components'
+
+defineOptions({ name: 'AiMusicManager' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<AiMusicRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined,
+  title: undefined,
+  status: undefined,
+  generateMode: undefined,
+  publicStatus: undefined,
+  keyword: undefined,
+  createTime: []
+})
+const queryFormRef = ref()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMusicPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 公开 / 不公开 */
+async function handlePublicStatus(row: AiMusicRespVO) {
+  const publicStatus = !row.publicStatus
+  try {
+    await message.confirm(`确认要将该音乐设为【${publicStatus ? '公开' : '不公开'}】吗？`)
+    await updateMusic({ id: row.id, publicStatus })
+    message.success(t('common.updateSuccess'))
+    await handleRefresh()
+  } catch {}
+}
+
+const audioRef = ref<HTMLAudioElement>()
+const playingId = ref<number>() // 正在播放的音乐编号
+const canPlay = (row: AiMusicRespVO) => row.status === AiMusicStatusEnum.SUCCESS && !!row.audioUrl
+/** 试听 */
+function handlePlay(row: AiMusicRespVO) {
+  const audio = audioRef.value
+  if (!audio || !canPlay(row)) {
+    return
+  }
+  if (playingId.value === row.id) {
+    audio.pause()
+    return
+  }
+  audio.src = row.audioUrl!
+  audio
+    .play()
+    .then(() => (playingId.value = row.id))
+    .catch(() => message.error('音频加载失败'))
+}
+function stopPlay() {
+  audioRef.value?.pause()
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+
+onBeforeUnmount(stopPlay)
+onDeactivated(stopPlay)
+</script>
+
 <template>
-  <doc-alert title="AI 音乐生成" url="https://doc.iocoder.cn/ai/music/" />
+  <DocAlert title="AI 音乐生成" url="https://doc.iocoder.cn/ai/music/" />
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -90,7 +189,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -147,7 +246,7 @@
       <el-table-column label="用户" align="center" prop="userNickname" min-width="120" />
       <el-table-column label="音乐状态" align="center" prop="status" width="120">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.AI_MUSIC_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.AI_MUSIC_STATUS" :value="row.status" />
           <el-progress
             v-if="isAiMusicRunning(row.status)"
             :percentage="row.progress || 0"
@@ -159,7 +258,7 @@
       </el-table-column>
       <el-table-column label="生成模式" align="center" prop="generateMode" width="110">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.AI_GENERATE_MODE" :value="row.generateMode" />
+          <DictTag :type="DICT_TYPE.AI_GENERATE_MODE" :value="row.generateMode" />
         </template>
       </el-table-column>
       <el-table-column label="模型" align="center" prop="model" min-width="120" />
@@ -208,7 +307,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
@@ -220,101 +319,3 @@
     @pause="playingId = undefined"
   ></audio>
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiMusicRespVO } from '@/api/ai1/creation/music'
-import { getMusicPage, updateMusic } from '@/api/ai1/creation/music'
-import { UserSelect } from '@/views/system/user/components'
-import { AiMusicStatusEnum, isAiMusicRunning } from '@/views/ai1/utils/constants'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
-
-/** AI 音乐 列表 */
-defineOptions({ name: 'AiMusicManager' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiMusicRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  userId: undefined,
-  title: undefined,
-  status: undefined,
-  generateMode: undefined,
-  publicStatus: undefined,
-  keyword: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getMusicPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 公开 / 不公开 */
-const handlePublicStatus = async (row: AiMusicRespVO) => {
-  const publicStatus = !row.publicStatus
-  try {
-    await message.confirm(`确认要将该音乐设为【${publicStatus ? '公开' : '不公开'}】吗？`)
-    await updateMusic({ id: row.id, publicStatus })
-    message.success(t('common.updateSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 试听 */
-const audioRef = ref<HTMLAudioElement>()
-const playingId = ref<number>() // 正在播放的音乐编号
-const canPlay = (row: AiMusicRespVO) => row.status === AiMusicStatusEnum.SUCCESS && !!row.audioUrl
-const handlePlay = (row: AiMusicRespVO) => {
-  const audio = audioRef.value
-  if (!audio || !canPlay(row)) {
-    return
-  }
-  if (playingId.value === row.id) {
-    audio.pause()
-    return
-  }
-  audio.src = row.audioUrl!
-  audio
-    .play()
-    .then(() => (playingId.value = row.id))
-    .catch(() => message.error('音频加载失败'))
-}
-const stopPlay = () => {
-  audioRef.value?.pause()
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-
-onBeforeUnmount(stopPlay)
-onDeactivated(stopPlay)
-</script>

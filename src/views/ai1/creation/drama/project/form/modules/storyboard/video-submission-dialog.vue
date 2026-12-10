@@ -1,4 +1,99 @@
 <!-- AI 短剧：镜头视频的提交记录；提交结果未知时确认任务编号或确认失败，可恢复提交前的视频 -->
+<script setup lang="ts">
+import type {
+  AiDramaStoryboardRespVO,
+  AiDramaVideoSubmissionRespVO
+} from '@/api/ai1/creation/drama/storyboard'
+
+import {
+  confirmDramaVideoSubmissionFail,
+  getDramaVideoSubmissionList,
+  resolveDramaVideoSubmission,
+  useDramaVideoSubmission
+} from '@/api/ai1/creation/drama/storyboard'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai1/utils/constants'
+
+defineOptions({ name: 'AiDramaVideoSubmissionDialog' })
+
+const emit = defineEmits<{ success: [] }>()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const storyboard = ref<AiDramaStoryboardRespVO>()
+const list = ref<AiDramaVideoSubmissionRespVO[]>([])
+
+/** 提交结果未知：待处理，且没有服务商任务编号 */
+function isUnknown(row: AiDramaVideoSubmissionRespVO) {
+  return row.status === AiDramaStatusEnum.PENDING && !row.taskId
+}
+
+async function getList() {
+  loading.value = true
+  try {
+    list.value = await getDramaVideoSubmissionList(storyboard.value!.id)
+  } finally {
+    loading.value = false
+  }
+}
+
+async function open(row: AiDramaStoryboardRespVO) {
+  storyboard.value = row
+  list.value = []
+  dialogVisible.value = true
+  await getList()
+}
+defineExpose({ open })
+
+/** 刷新：同时通知工作台刷新镜头 */
+async function refresh() {
+  emit('success')
+  await getList()
+}
+
+async function handleResolve(row: AiDramaVideoSubmissionRespVO) {
+  let taskId: string
+  try {
+    const { value } = await message.prompt('请输入在服务商控制台核对到的任务编号', '填写任务编号')
+    taskId = value?.trim()
+  } catch {
+    return
+  }
+  if (!taskId) {
+    message.warning('任务编号不能为空')
+    return
+  }
+  await resolveDramaVideoSubmission({ id: row.id, taskId })
+  message.success('已改为生成中，稍后自动查询结果')
+  await refresh()
+}
+
+async function handleConfirmFail(row: AiDramaVideoSubmissionRespVO) {
+  try {
+    await message.confirm('确认已核对服务商没有创建该任务？确认后可重新生成')
+  } catch {
+    return
+  }
+  await confirmDramaVideoSubmissionFail(row.id)
+  message.success('已确认失败')
+  await refresh()
+}
+
+async function handleUse(row: AiDramaVideoSubmissionRespVO, previous: boolean) {
+  try {
+    await message.confirm(previous ? '恢复为这次提交前的视频？' : '使用这次提交生成的视频？')
+  } catch {
+    return
+  }
+  await useDramaVideoSubmission(row.id, previous)
+  message.success('已更新镜头视频')
+  dialogVisible.value = false
+  emit('success')
+}
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="`提交记录 · #${storyboard?.sceneNo ?? ''}`" width="960px">
     <el-alert
@@ -14,7 +109,7 @@
       <el-table-column label="状态" width="130" align="center">
         <template #default="{ row }">
           <el-tag v-if="isUnknown(row)" type="warning">结果未知</el-tag>
-          <dict-tag v-else :type="DICT_TYPE.AI_DRAMA_STATUS" :value="row.status" />
+          <DictTag v-else :type="DICT_TYPE.AI_DRAMA_STATUS" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="任务编号" prop="taskId" min-width="150" show-overflow-tooltip />
@@ -81,97 +176,3 @@
     </el-table>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type {
-  AiDramaStoryboardRespVO,
-  AiDramaVideoSubmissionRespVO
-} from '@/api/ai1/creation/drama/storyboard'
-import {
-  confirmDramaVideoSubmissionFail,
-  getDramaVideoSubmissionList,
-  resolveDramaVideoSubmission,
-  useDramaVideoSubmission
-} from '@/api/ai1/creation/drama/storyboard'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai1/utils/constants'
-
-/** AI 短剧：镜头视频提交记录 */
-defineOptions({ name: 'AiDramaVideoSubmissionDialog' })
-
-const emit = defineEmits<{ success: [] }>()
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false)
-const loading = ref(false)
-const storyboard = ref<AiDramaStoryboardRespVO>()
-const list = ref<AiDramaVideoSubmissionRespVO[]>([])
-
-/** 提交结果未知：待处理，且没有服务商任务编号 */
-const isUnknown = (row: AiDramaVideoSubmissionRespVO) =>
-  row.status === AiDramaStatusEnum.PENDING && !row.taskId
-
-const getList = async () => {
-  loading.value = true
-  try {
-    list.value = await getDramaVideoSubmissionList(storyboard.value!.id)
-  } finally {
-    loading.value = false
-  }
-}
-
-const open = async (row: AiDramaStoryboardRespVO) => {
-  storyboard.value = row
-  list.value = []
-  dialogVisible.value = true
-  await getList()
-}
-defineExpose({ open })
-
-/** 刷新：同时通知工作台刷新镜头 */
-const refresh = async () => {
-  emit('success')
-  await getList()
-}
-
-const handleResolve = async (row: AiDramaVideoSubmissionRespVO) => {
-  let taskId: string
-  try {
-    const { value } = await message.prompt('请输入在服务商控制台核对到的任务编号', '填写任务编号')
-    taskId = value?.trim()
-  } catch {
-    return
-  }
-  if (!taskId) {
-    message.warning('任务编号不能为空')
-    return
-  }
-  await resolveDramaVideoSubmission({ id: row.id, taskId })
-  message.success('已改为生成中，稍后自动查询结果')
-  await refresh()
-}
-
-const handleConfirmFail = async (row: AiDramaVideoSubmissionRespVO) => {
-  try {
-    await message.confirm('确认已核对服务商没有创建该任务？确认后可重新生成')
-  } catch {
-    return
-  }
-  await confirmDramaVideoSubmissionFail(row.id)
-  message.success('已确认失败')
-  await refresh()
-}
-
-const handleUse = async (row: AiDramaVideoSubmissionRespVO, previous: boolean) => {
-  try {
-    await message.confirm(previous ? '恢复为这次提交前的视频？' : '使用这次提交生成的视频？')
-  } catch {
-    return
-  }
-  await useDramaVideoSubmission(row.id, previous)
-  message.success('已更新镜头视频')
-  dialogVisible.value = false
-  emit('success')
-}
-</script>

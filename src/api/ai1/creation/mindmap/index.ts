@@ -31,7 +31,7 @@ export interface AiMindMapRespVO {
   userId: number // 用户编号
   prompt: string // 生成内容提示
   generatedContent?: string // 生成的思维导图内容
-  platform: string // 平台
+  platform: string // 平台，参见 AiPlatformEnum 枚举
   model: string // 模型
   errorMessage?: string // 错误信息
   requestId?: string // 请求编号（本地 UUID）
@@ -71,7 +71,7 @@ export const generateMindMap = ({
   })
 }
 
-/** 获得思维导图分页 */
+/** 查询思维导图分页 */
 export const getMindMapPage = async (params: AiMindMapPageReqVO) => {
   return await request.get<PageResult<AiMindMapRespVO[]>>({ url: `/ai1/mind-map/page`, params })
 }

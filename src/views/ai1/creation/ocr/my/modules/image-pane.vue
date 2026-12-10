@@ -1,4 +1,111 @@
 <!-- AI 文字识别：左侧输入区的图片（选择、拖拽、缩放） -->
+<script setup lang="ts">
+defineOptions({ name: 'AiOcrImagePane' })
+
+const props = defineProps<{
+  src?: string // 图片地址：本地预览的 ObjectURL，或历史记录的图片地址
+  fileName?: string // 文件名
+  disabled?: boolean // 识别中时，不允许更换图片
+}>()
+
+const emit = defineEmits<{
+  (e: 'select', file: File): void
+}>()
+
+const MIN_SCALE = 0.1
+const MAX_SCALE = 5
+const STEP = 0.25
+
+const inputRef = ref<HTMLInputElement>()
+const imageRef = ref<HTMLImageElement>()
+const fit = ref(true)
+const scale = ref(1) // 缩放比例，相对图片原始尺寸
+const naturalWidth = ref(0) // 图片原始宽度
+const dragging = ref(false)
+
+const imageStyle = computed(() =>
+  fit.value || !naturalWidth.value ? {} : { width: `${naturalWidth.value * scale.value}px` }
+)
+
+/** 图片加载完成：记录原始宽度，并回到适应模式 */
+function handleLoad() {
+  naturalWidth.value = imageRef.value?.naturalWidth || 0
+}
+
+/** 切换图片时，回到适应模式 */
+watch(
+  () => props.src,
+  () => {
+    fit.value = true
+    scale.value = 1
+    naturalWidth.value = 0
+  }
+)
+
+/** 当前实际显示比例：从适应切到缩放时，以它为起点 */
+function getDisplayScale() {
+  const image = imageRef.value
+  if (!image || !naturalWidth.value) {
+    return 1
+  }
+  return image.clientWidth / naturalWidth.value
+}
+
+/** 缩放 */
+function zoom(delta: number) {
+  const base = fit.value ? getDisplayScale() : scale.value
+  fit.value = false
+  scale.value = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round((base + delta) * 100) / 100))
+}
+
+/** 在适应、原始大小之间切换 */
+function toggleFit() {
+  if (fit.value) {
+    fit.value = false
+    scale.value = 1
+  } else {
+    fit.value = true
+  }
+}
+
+/** 选择文件 */
+function chooseFile() {
+  if (props.disabled) {
+    return
+  }
+  inputRef.value?.click()
+}
+
+function handleInputChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = '' // 允许再次选择同一个文件
+  if (file) {
+    emit('select', file)
+  }
+}
+
+/** 拖拽 */
+function handleDragOver() {
+  if (!props.disabled) {
+    dragging.value = true
+  }
+}
+
+function handleDrop(event: DragEvent) {
+  dragging.value = false
+  if (props.disabled) {
+    return
+  }
+  const file = event.dataTransfer?.files?.[0]
+  if (file) {
+    emit('select', file)
+  }
+}
+
+defineExpose({ chooseFile })
+</script>
+
 <template>
   <div class="min-h-0 w-full flex flex-1 flex-col">
     <!-- 标签不换行；缩放、更换图片放在同一行右侧 -->
@@ -65,111 +172,3 @@
     <input ref="inputRef" type="file" class="hidden" accept="image/*" @change="handleInputChange" />
   </div>
 </template>
-
-<script setup lang="ts">
-/** AI 文字识别：左侧输入区的图片 */
-defineOptions({ name: 'AiOcrImagePane' })
-
-const props = defineProps<{
-  src?: string // 图片地址：本地预览的 ObjectURL，或历史记录的图片地址
-  fileName?: string // 文件名
-  disabled?: boolean // 识别中时，不允许更换图片
-}>()
-
-const emit = defineEmits<{
-  (e: 'select', file: File): void
-}>()
-
-const MIN_SCALE = 0.1
-const MAX_SCALE = 5
-const STEP = 0.25
-
-const inputRef = ref<HTMLInputElement>()
-const imageRef = ref<HTMLImageElement>()
-const fit = ref(true)
-const scale = ref(1) // 缩放比例，相对图片原始尺寸
-const naturalWidth = ref(0) // 图片原始宽度
-const dragging = ref(false)
-
-const imageStyle = computed(() =>
-  fit.value || !naturalWidth.value ? {} : { width: `${naturalWidth.value * scale.value}px` }
-)
-
-/** 图片加载完成：记录原始宽度，并回到适应模式 */
-const handleLoad = () => {
-  naturalWidth.value = imageRef.value?.naturalWidth || 0
-}
-
-/** 切换图片时，回到适应模式 */
-watch(
-  () => props.src,
-  () => {
-    fit.value = true
-    scale.value = 1
-    naturalWidth.value = 0
-  }
-)
-
-/** 当前实际显示比例：从适应切到缩放时，以它为起点 */
-const getDisplayScale = () => {
-  const image = imageRef.value
-  if (!image || !naturalWidth.value) {
-    return 1
-  }
-  return image.clientWidth / naturalWidth.value
-}
-
-/** 缩放 */
-const zoom = (delta: number) => {
-  const base = fit.value ? getDisplayScale() : scale.value
-  fit.value = false
-  scale.value = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round((base + delta) * 100) / 100))
-}
-
-/** 在适应、原始大小之间切换 */
-const toggleFit = () => {
-  if (fit.value) {
-    fit.value = false
-    scale.value = 1
-  } else {
-    fit.value = true
-  }
-}
-
-/** 选择文件 */
-const chooseFile = () => {
-  if (props.disabled) {
-    return
-  }
-  inputRef.value?.click()
-}
-
-const handleInputChange = (event: Event) => {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = '' // 允许再次选择同一个文件
-  if (file) {
-    emit('select', file)
-  }
-}
-
-/** 拖拽 */
-const handleDragOver = () => {
-  if (!props.disabled) {
-    dragging.value = true
-  }
-}
-
-const handleDrop = (event: DragEvent) => {
-  dragging.value = false
-  if (props.disabled) {
-    return
-  }
-  const file = event.dataTransfer?.files?.[0]
-  if (file) {
-    emit('select', file)
-  }
-}
-
-defineExpose({ chooseFile })
-</script>

@@ -1,4 +1,39 @@
 <!-- AI 工作流：循环节点配置。体内节点在画布的循环容器内编辑 -->
+<script setup lang="ts">
+import { WORKFLOW_LOOP_MODES } from '../../../utils/node'
+import NodeReferenceTags from './node-reference-tags.vue'
+
+defineOptions({ name: 'AiWorkflowLoopNodeForm' })
+
+defineProps<{
+  references: string[] // 可引用变量：循环之前的节点、循环本身（item、index）与循环体内的节点
+}>()
+
+const config = defineModel<Record<string, any>>('config', { required: true })
+
+const focused = ref<'items' | number>('items') // 最近编辑的输入框：循环数组，或输出的下标
+
+function handleAddOutput() {
+  if (!Array.isArray(config.value.outputs)) {
+    config.value.outputs = []
+  }
+  config.value.outputs.push({ name: '', value: '' })
+  focused.value = config.value.outputs.length - 1
+}
+
+/** 点击变量：追加到最近编辑的循环数组或输出值 */
+function handleInsert(reference: string) {
+  if (focused.value === 'items') {
+    config.value.items = (config.value.items || '') + reference
+    return
+  }
+  const output = config.value.outputs?.[focused.value]
+  if (output) {
+    output.value = (output.value || '') + reference
+  }
+}
+</script>
+
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="循环模式" required>
@@ -76,39 +111,3 @@
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </el-form>
 </template>
-
-<script setup lang="ts">
-import { WORKFLOW_LOOP_MODES } from '../../../utils/node'
-import NodeReferenceTags from './node-reference-tags.vue'
-
-/** AI 工作流：循环节点配置 */
-defineOptions({ name: 'AiWorkflowLoopNodeForm' })
-
-defineProps<{
-  references: string[] // 可引用变量：循环之前的节点、循环本身（item、index）与循环体内的节点
-}>()
-
-const config = defineModel<Record<string, any>>('config', { required: true })
-
-const focused = ref<'items' | number>('items') // 最近编辑的输入框：循环数组，或输出的下标
-
-const handleAddOutput = () => {
-  if (!Array.isArray(config.value.outputs)) {
-    config.value.outputs = []
-  }
-  config.value.outputs.push({ name: '', value: '' })
-  focused.value = config.value.outputs.length - 1
-}
-
-/** 点击变量：追加到最近编辑的循环数组或输出值 */
-const handleInsert = (reference: string) => {
-  if (focused.value === 'items') {
-    config.value.items = (config.value.items || '') + reference
-    return
-  }
-  const output = config.value.outputs?.[focused.value]
-  if (output) {
-    output.value = (output.value || '') + reference
-  }
-}
-</script>

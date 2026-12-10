@@ -1,4 +1,28 @@
 <!-- AI 视频：作品列表 -->
+<script setup lang="ts">
+import type { AiVideoRespVO } from '@/api/ai1/creation/video'
+
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+import { AiVideoStatusEnum, isAiVideoRunning } from '@/views/ai1/utils/constants'
+
+defineOptions({ name: 'AiVideoList' })
+
+withDefaults(
+  defineProps<{
+    list: AiVideoRespVO[]
+    loading?: boolean
+    square?: boolean // 是否公开作品（视频市场）：不展示删除，展示作者
+  }>(),
+  { loading: false, square: false }
+)
+const emit = defineEmits<{
+  detail: [item: AiVideoRespVO]
+  same: [item: AiVideoRespVO]
+  delete: [item: AiVideoRespVO]
+}>()
+</script>
+
 <template>
   <div v-loading="loading" class="min-h-200px">
     <el-empty
@@ -27,7 +51,7 @@
             class="absolute inset-0 flex flex-col items-center justify-center gap-6px text-[var(--el-text-color-secondary)]"
           >
             <Icon icon="ep:loading" :size="24" class="is-loading text-[var(--el-color-primary)]" />
-            <dict-tag :type="DICT_TYPE.AI_VIDEO_STATUS" :value="item.status" />
+            <DictTag :type="DICT_TYPE.AI_VIDEO_STATUS" :value="item.status" />
           </div>
           <div
             v-else
@@ -45,7 +69,7 @@
         <!-- 信息 -->
         <div class="p-10px">
           <div class="mb-6px flex items-center gap-6px">
-            <dict-tag :type="DICT_TYPE.AI_VIDEO_TYPE" :value="item.type" />
+            <DictTag :type="DICT_TYPE.AI_VIDEO_TYPE" :value="item.type" />
             <span
               class="truncate text-12px text-[var(--el-text-color-secondary)]"
               :title="item.model"
@@ -82,27 +106,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import type { AiVideoRespVO } from '@/api/ai1/creation/video'
-import { AiVideoStatusEnum, isAiVideoRunning } from '@/views/ai1/utils/constants'
-
-/** AI 视频：作品列表 */
-defineOptions({ name: 'AiVideoList' })
-
-withDefaults(
-  defineProps<{
-    list: AiVideoRespVO[]
-    loading?: boolean
-    square?: boolean // 是否公开作品（视频市场）：不展示删除，展示作者
-  }>(),
-  { loading: false, square: false }
-)
-const emit = defineEmits<{
-  detail: [item: AiVideoRespVO]
-  same: [item: AiVideoRespVO]
-  delete: [item: AiVideoRespVO]
-}>()
-</script>

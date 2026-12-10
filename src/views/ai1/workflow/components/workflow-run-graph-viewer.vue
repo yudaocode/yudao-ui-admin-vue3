@@ -1,52 +1,4 @@
 <!-- AI 工作流：运行图回放。只读展示本次运行使用的图，按节点运行状态着色，未执行的节点置灰 -->
-<template>
-  <div class="h-full w-full">
-    <VueFlow
-      :id="flowId"
-      :nodes="flowNodes"
-      :edges="flowEdges"
-      :default-edge-options="{ markerEnd: MarkerType.ArrowClosed }"
-      :nodes-draggable="false"
-      :nodes-connectable="false"
-      :edges-updatable="false"
-      :min-zoom="0.2"
-      :max-zoom="1.6"
-      @node-click="({ node }) => emit('node-click', node.id)"
-      @nodes-initialized="fitView({ padding: 0.15, maxZoom: 1 })"
-    >
-      <Background :gap="20" :size="1" />
-      <template
-        v-for="nodeType in cardNodeTypes"
-        :key="nodeType"
-        #[`node-${nodeType}`]="{ id, data }"
-      >
-        <WorkflowNodeCard
-          :id="id"
-          :type="nodeType"
-          :label="data.label"
-          :summary="data.summary"
-          :config="data.config"
-          :selected="id === selectedKey"
-          :run-status="statusMap[id]"
-          :dimmed="finished && statusMap[id] === undefined"
-        />
-      </template>
-      <!-- 循环：容器节点，体内节点为其子节点 -->
-      <template #node-loop="{ id, data }">
-        <LoopNodeCard
-          :id="id"
-          :label="data.label"
-          :summary="data.summary"
-          :selected="id === selectedKey"
-          :run-status="statusMap[id]"
-          :dimmed="finished && statusMap[id] === undefined"
-          readonly
-        />
-      </template>
-    </VueFlow>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { MarkerType, VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
@@ -58,7 +10,6 @@ import { getWorkflowNodeLabel, summarizeWorkflowNode } from '../utils/node'
 import { getWorkflowLoopStyle, normalizeEdgeIds, sortParentNodesFirst } from '../utils/graph'
 import { AiWorkflowNodeRunStatusEnum, AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
 
-/** AI 工作流：运行图回放 */
 defineOptions({ name: 'AiWorkflowRunGraphViewer' })
 
 const props = defineProps<{
@@ -107,3 +58,51 @@ const flowEdges = computed(() =>
   }))
 )
 </script>
+
+<template>
+  <div class="h-full w-full">
+    <VueFlow
+      :id="flowId"
+      :nodes="flowNodes"
+      :edges="flowEdges"
+      :default-edge-options="{ markerEnd: MarkerType.ArrowClosed }"
+      :nodes-draggable="false"
+      :nodes-connectable="false"
+      :edges-updatable="false"
+      :min-zoom="0.2"
+      :max-zoom="1.6"
+      @node-click="({ node }) => emit('node-click', node.id)"
+      @nodes-initialized="fitView({ padding: 0.15, maxZoom: 1 })"
+    >
+      <Background :gap="20" :size="1" />
+      <template
+        v-for="nodeType in cardNodeTypes"
+        :key="nodeType"
+        #[`node-${nodeType}`]="{ id, data }"
+      >
+        <WorkflowNodeCard
+          :id="id"
+          :type="nodeType"
+          :label="data.label"
+          :summary="data.summary"
+          :config="data.config"
+          :selected="id === selectedKey"
+          :run-status="statusMap[id]"
+          :dimmed="finished && statusMap[id] === undefined"
+        />
+      </template>
+      <!-- 循环：容器节点，体内节点为其子节点 -->
+      <template #node-loop="{ id, data }">
+        <LoopNodeCard
+          :id="id"
+          :label="data.label"
+          :summary="data.summary"
+          :selected="id === selectedKey"
+          :run-status="statusMap[id]"
+          :dimmed="finished && statusMap[id] === undefined"
+          readonly
+        />
+      </template>
+    </VueFlow>
+  </div>
+</template>

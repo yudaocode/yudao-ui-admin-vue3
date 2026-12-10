@@ -1,4 +1,20 @@
 <!-- 标签选项 -->
+<script setup lang="ts" generic="T extends string | number">
+const props = withDefaults(
+  defineProps<{
+    tags?: { label: string; value: T }[]
+    modelValue?: T
+  }>(),
+  {
+    tags: () => []
+  }
+)
+
+const emits = defineEmits<{
+  (e: 'update:modelValue', value: T): void
+}>()
+</script>
+
 <template>
   <div class="flex flex-wrap gap-[8px]">
     <span
@@ -15,19 +31,3 @@
     </span>
   </div>
 </template>
-
-<script setup lang="ts" generic="T extends string | number">
-const props = withDefaults(
-  defineProps<{
-    tags?: { label: string; value: T }[]
-    modelValue?: T
-  }>(),
-  {
-    tags: () => []
-  }
-)
-
-const emits = defineEmits<{
-  (e: 'update:modelValue', value: T): void
-}>()
-</script>

@@ -1,4 +1,133 @@
 <!-- AI 语音：合成面板 -->
+<script setup lang="ts">
+import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
+
+import { generateSpeech } from '@/api/ai1/creation/speech'
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { getSpeechFormatLabel } from '@/views/ai1/utils/format'
+import { getSpeechTextLength, SPEECH_TEXT_UNIT_GBK, SpeechModel } from '@/views/ai1/utils/speech'
+
+defineOptions({ name: 'AiSpeechCreatePanel' })
+
+const props = defineProps<{
+  models: SpeechModel[] // 可用的语音模型
+  modelLoading: boolean // 模型加载中
+}>()
+
+const emit = defineEmits<{
+  submitted: [id: number] // 提交成功
+}>()
+
+const message = useMessage()
+
+const formRef = ref()
+const submitting = ref(false)
+const formData = ref({
+  modelId: undefined as number | undefined,
+  inputText: '',
+  voice: '',
+  format: '',
+  speed: 1 // 语速：输入框清空时为 null，提交时按 1
+})
+const formRules = reactive({
+  modelId: [{ required: true, message: '模型不能为空', trigger: 'change' }],
+  inputText: [{ required: true, whitespace: true, message: '朗读文本不能为空', trigger: 'blur' }],
+  voice: [
+    { required: true, whitespace: true, message: '音色不能为空', trigger: 'change' },
+    { max: 64, message: '音色不能超过 64 个字符', trigger: 'change' }
+  ],
+  format: [{ required: true, message: '音频格式不能为空', trigger: 'change' }]
+})
+
+const currentModel = computed(() => props.models.find((item) => item.id === formData.value.modelId))
+const minSpeed = computed(() => Number(currentModel.value?.minSpeed ?? 1))
+const maxSpeed = computed(() => Number(currentModel.value?.maxSpeed ?? 1))
+const speedFixed = computed(() => minSpeed.value === maxSpeed.value)
+const textLength = computed(() =>
+  getSpeechTextLength(formData.value.inputText, currentModel.value?.textUnit)
+)
+const textOverflow = computed(
+  () => !!currentModel.value && textLength.value > currentModel.value.maxTextLength
+)
+
+/**
+ * 切换模型：音色、格式不在新模型的可选范围时，换为默认值；语速超出范围时重置为 1（不在范围内时取最近的边界）
+ *
+ * @param keep 尽量保留的参数（再次生成时带入）
+ */
+function applyModel(keep?: { voice?: string; format?: string; speed?: number }) {
+  const model = currentModel.value
+  if (!model) {
+    return
+  }
+  const voice = keep?.voice ?? formData.value.voice
+  const keepVoice = !!keep?.voice || model.voices.some((item) => item.value === voice)
+  formData.value.voice = keepVoice ? voice : model.voices[0]?.value || ''
+  const format = keep?.format ?? formData.value.format
+  formData.value.format = model.formats.includes(format) ? format : model.formats[0]
+  const speed = keep?.speed ?? formData.value.speed ?? 1
+  formData.value.speed = Math.min(Math.max(speed, minSpeed.value), maxSpeed.value)
+}
+
+function handleModelChange() {
+  applyModel()
+  formRef.value?.clearValidate()
+}
+
+/** 模型加载后：默认选中第一个；当前模型已不可用时也换为第一个 */
+watch(
+  () => props.models,
+  (models) => {
+    if (models.length > 0 && !currentModel.value) {
+      formData.value.modelId = models[0].id
+      applyModel()
+    }
+  },
+  { immediate: true }
+)
+
+/** 提交 */
+async function submit() {
+  if (!(await formRef.value?.validate().catch(() => false))) {
+    return
+  }
+  if (textOverflow.value) {
+    message.warning('朗读文本超过模型的上限，请缩短后再试')
+    return
+  }
+  submitting.value = true
+  try {
+    const id = await generateSpeech({
+      modelId: formData.value.modelId!,
+      inputText: formData.value.inputText,
+      voice: formData.value.voice.trim(),
+      format: formData.value.format,
+      speed: speedFixed.value ? undefined : Number((formData.value.speed ?? 1).toFixed(2))
+    })
+    message.success('已提交，生成完成后可在「我的语音」中播放')
+    emit('submitted', id)
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 再次生成：带入文本、音色、格式、语速；原模型已不可用时保留当前模型 */
+function fill(speech: AiSpeechRespVO) {
+  const available = props.models.some((item) => item.id === speech.modelId)
+  if (available) {
+    formData.value.modelId = speech.modelId
+  } else {
+    message.warning('原模型已不可用，已保留当前模型')
+  }
+  formData.value.inputText = speech.inputText
+  applyModel(
+    available ? { voice: speech.voice, format: speech.format, speed: speech.speed } : undefined
+  )
+  formRef.value?.clearValidate()
+}
+defineExpose({ fill })
+</script>
+
 <template>
   <ContentWrap
     class="h-full"
@@ -122,132 +251,3 @@
     </el-button>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
-import { generateSpeech } from '@/api/ai1/creation/speech'
-import { getSpeechTextLength, SPEECH_TEXT_UNIT_GBK, SpeechModel } from '@/views/ai1/utils/speech'
-import { getSpeechFormatLabel } from '@/views/ai1/utils/format'
-
-/** AI 语音：合成面板 */
-defineOptions({ name: 'AiSpeechCreatePanel' })
-
-const props = defineProps<{
-  models: SpeechModel[] // 可用的语音模型
-  modelLoading: boolean // 模型加载中
-}>()
-
-const emit = defineEmits<{
-  submitted: [id: number] // 提交成功
-}>()
-
-const message = useMessage() // 消息弹窗
-
-const formRef = ref()
-const submitting = ref(false)
-const formData = ref({
-  modelId: undefined as number | undefined,
-  inputText: '',
-  voice: '',
-  format: '',
-  speed: 1 // 语速：输入框清空时为 null，提交时按 1
-})
-const formRules = reactive({
-  modelId: [{ required: true, message: '模型不能为空', trigger: 'change' }],
-  inputText: [{ required: true, whitespace: true, message: '朗读文本不能为空', trigger: 'blur' }],
-  voice: [
-    { required: true, whitespace: true, message: '音色不能为空', trigger: 'change' },
-    { max: 64, message: '音色不能超过 64 个字符', trigger: 'change' }
-  ],
-  format: [{ required: true, message: '音频格式不能为空', trigger: 'change' }]
-})
-
-const currentModel = computed(() => props.models.find((item) => item.id === formData.value.modelId))
-const minSpeed = computed(() => Number(currentModel.value?.minSpeed ?? 1))
-const maxSpeed = computed(() => Number(currentModel.value?.maxSpeed ?? 1))
-const speedFixed = computed(() => minSpeed.value === maxSpeed.value)
-const textLength = computed(() =>
-  getSpeechTextLength(formData.value.inputText, currentModel.value?.textUnit)
-)
-const textOverflow = computed(
-  () => !!currentModel.value && textLength.value > currentModel.value.maxTextLength
-)
-
-/**
- * 切换模型：音色、格式不在新模型的可选范围时，换为默认值；语速超出范围时重置为 1（不在范围内时取最近的边界）
- *
- * @param keep 尽量保留的参数（再次生成时带入）
- */
-const applyModel = (keep?: { voice?: string; format?: string; speed?: number }) => {
-  const model = currentModel.value
-  if (!model) {
-    return
-  }
-  const voice = keep?.voice ?? formData.value.voice
-  const keepVoice = !!keep?.voice || model.voices.some((item) => item.value === voice)
-  formData.value.voice = keepVoice ? voice : model.voices[0]?.value || ''
-  const format = keep?.format ?? formData.value.format
-  formData.value.format = model.formats.includes(format) ? format : model.formats[0]
-  const speed = keep?.speed ?? formData.value.speed ?? 1
-  formData.value.speed = Math.min(Math.max(speed, minSpeed.value), maxSpeed.value)
-}
-
-const handleModelChange = () => {
-  applyModel()
-  formRef.value?.clearValidate()
-}
-
-/** 模型加载后：默认选中第一个；当前模型已不可用时也换为第一个 */
-watch(
-  () => props.models,
-  (models) => {
-    if (models.length > 0 && !currentModel.value) {
-      formData.value.modelId = models[0].id
-      applyModel()
-    }
-  },
-  { immediate: true }
-)
-
-/** 提交 */
-const submit = async () => {
-  if (!(await formRef.value?.validate().catch(() => false))) {
-    return
-  }
-  if (textOverflow.value) {
-    message.warning('朗读文本超过模型的上限，请缩短后再试')
-    return
-  }
-  submitting.value = true
-  try {
-    const id = await generateSpeech({
-      modelId: formData.value.modelId!,
-      inputText: formData.value.inputText,
-      voice: formData.value.voice.trim(),
-      format: formData.value.format,
-      speed: speedFixed.value ? undefined : Number((formData.value.speed ?? 1).toFixed(2))
-    })
-    message.success('已提交，生成完成后可在「我的语音」中播放')
-    emit('submitted', id)
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 再次生成：带入文本、音色、格式、语速；原模型已不可用时保留当前模型 */
-const fill = (speech: AiSpeechRespVO) => {
-  const available = props.models.some((item) => item.id === speech.modelId)
-  if (available) {
-    formData.value.modelId = speech.modelId
-  } else {
-    message.warning('原模型已不可用，已保留当前模型')
-  }
-  formData.value.inputText = speech.inputText
-  applyModel(
-    available ? { voice: speech.voice, format: speech.format, speed: speech.speed } : undefined
-  )
-  formRef.value?.clearValidate()
-}
-defineExpose({ fill })
-</script>

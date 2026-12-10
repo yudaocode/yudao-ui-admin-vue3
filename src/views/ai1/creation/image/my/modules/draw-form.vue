@@ -1,4 +1,189 @@
 <!-- AI 绘图：通用模型、Seedream 的创作表单（字段按模型能力常量显示） -->
+<script setup lang="ts">
+import type { AiImageDrawReqVO, AiImageRespVO } from '@/api/ai1/creation/image'
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import { PropType } from 'vue'
+
+import { drawImage, optimizePrompt } from '@/api/ai1/creation/image'
+import { ImageHotWords } from '@/views/ai1/utils/constants'
+
+import {
+  AiImageInputRoleEnum,
+  ImageModelCapability,
+  getSizeRatio,
+  parseSize
+} from '../../constants'
+
+defineOptions({ name: 'AiImageDrawForm' })
+
+const props = defineProps({
+  model: {
+    type: Object as PropType<AiModelRespVO>,
+    required: true
+  },
+  capability: {
+    type: Object as PropType<ImageModelCapability>,
+    required: true
+  }
+})
+const emit = defineEmits<{ submitted: [] }>()
+
+const message = useMessage()
+
+const NEGATIVE_PROMPT_MAX = 2000 // 与 AiImageDrawReqVO.negativePrompt 上限一致
+
+/** 表单的初始值：取模型能力的第一项、高级参数的默认值 */
+function buildInitialFormData() {
+  const data: Record<string, any> = {
+    prompt: '',
+    negativePrompt: '',
+    referenceImageUrls: [] as string[],
+    size: props.capability.sizes?.[0],
+    width: undefined as number | undefined,
+    height: undefined as number | undefined,
+    sizeLevel: props.capability.tiers?.[0],
+    quality: props.capability.qualities?.[0]
+  }
+  props.capability.advanced?.forEach((field) => {
+    data[field.key] = field.default
+  })
+  if (data.size) {
+    Object.assign(data, parseSize(data.size))
+  }
+  return data
+}
+const formData = ref<Record<string, any>>(buildInitialFormData())
+const customSize = ref(false)
+
+const acceptText = computed(() =>
+  (props.capability.reference.accept || []).map((type) => type.replace('image/', '')).join(' / ')
+)
+
+const getChipClass = (active: boolean) => [
+  'flex cursor-pointer flex-col items-center gap-2px border border-[var(--el-border-color)] rounded-6px border-solid px-4px py-8px leading-18px',
+  active
+    ? '!border-[var(--el-color-primary)] bg-[var(--el-color-primary-light-9)]'
+    : 'hover:border-[var(--el-border-color-darker)]'
+]
+
+function getRatioText(size: string) {
+  const { width, height } = parseSize(size)
+  return getSizeRatio(width, height)
+}
+
+/** 选择尺寸 */
+function handleSizeClick(size: string) {
+  customSize.value = false
+  formData.value.size = size
+  Object.assign(formData.value, parseSize(size))
+}
+
+/** 随机热词 */
+function handleRandomHotWord() {
+  formData.value.prompt = ImageHotWords[Math.floor(Math.random() * ImageHotWords.length)]
+}
+
+const optimizing = ref(false)
+/** 生成专业绘画指令 */
+async function handleOptimizePrompt() {
+  if (!formData.value.prompt?.trim()) {
+    message.warning('请先输入画面描述')
+    return
+  }
+  optimizing.value = true
+  try {
+    const prompt: string = await optimizePrompt(formData.value.prompt)
+    formData.value.prompt = prompt.slice(0, props.capability.promptMax)
+  } finally {
+    optimizing.value = false
+  }
+}
+
+const submitting = ref(false)
+/** 提交 */
+async function handleSubmit() {
+  const data = formData.value
+  if (!data.prompt?.trim()) {
+    message.warning('请输入画面描述')
+    return
+  }
+  if (customSize.value && (!data.width || !data.height)) {
+    message.warning('请输入宽高')
+    return
+  }
+  const capability = props.capability
+  const isTier = capability.sizeMode === 'tier'
+  const reqVO: AiImageDrawReqVO = {
+    modelId: props.model.id,
+    prompt: data.prompt,
+    negativePrompt: capability.negativePrompt ? data.negativePrompt || undefined : undefined,
+    referenceImageUrls: capability.reference.max > 0 ? data.referenceImageUrls : undefined,
+    width: isTier ? undefined : data.width,
+    height: isTier ? undefined : data.height,
+    sizeLevel: isTier ? data.sizeLevel : undefined,
+    aspectRatio: isTier ? undefined : getSizeRatio(data.width, data.height),
+    quality: capability.qualities?.length ? data.quality : undefined
+  }
+  capability.advanced?.forEach((field) => {
+    const value = data[field.key]
+    reqVO[field.key] = value === '' || value === null ? undefined : value
+  })
+  submitting.value = true
+  try {
+    await drawImage(reqVO)
+    message.success('已提交，生成结果见右侧我的作品')
+    emit('submitted')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 重新生成：回填参数；不在当前模型能力内的值不回填 */
+function setValues(image: AiImageRespVO) {
+  const capability = props.capability
+  const data = buildInitialFormData()
+  data.prompt = image.prompt
+  if (capability.negativePrompt) {
+    data.negativePrompt = image.negativePrompt || ''
+  }
+  if (capability.reference.max > 0) {
+    data.referenceImageUrls = (image.inputImages || [])
+      .filter((item) => item.role === AiImageInputRoleEnum.REFERENCE)
+      .map((item) => item.url)
+      .slice(0, capability.reference.max)
+  }
+  if (capability.sizeMode === 'tier') {
+    const size = image.seedreamOptions?.size
+    if (size && capability.tiers?.includes(size)) {
+      data.sizeLevel = size
+    }
+  } else if (image.width && image.height) {
+    const size = `${image.width}x${image.height}`
+    if (capability.sizes?.includes(size)) {
+      data.size = size
+      Object.assign(data, { width: image.width, height: image.height })
+      customSize.value = false
+    } else if (capability.custom) {
+      Object.assign(data, { size: undefined, width: image.width, height: image.height })
+      customSize.value = true
+    }
+  }
+  const options = image.options || {}
+  if (options.quality && capability.qualities?.includes(options.quality)) {
+    data.quality = options.quality
+  }
+  capability.advanced?.forEach((field) => {
+    if (options[field.key] !== undefined && options[field.key] !== null) {
+      data[field.key] = options[field.key]
+    }
+  })
+  formData.value = data
+}
+
+defineExpose({ setValues })
+</script>
+
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <!-- 参数区单独滚动；生成按钮在下方单独占一行（与 AI 对话左侧底栏的布局方式一致） -->
@@ -212,185 +397,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { PropType } from 'vue'
-import type { AiImageDrawReqVO, AiImageRespVO } from '@/api/ai1/creation/image'
-import { drawImage, optimizePrompt } from '@/api/ai1/creation/image'
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { ImageHotWords } from '@/views/ai1/utils/constants'
-import {
-  AiImageInputRoleEnum,
-  ImageModelCapability,
-  getSizeRatio,
-  parseSize
-} from '../../constants'
-
-defineOptions({ name: 'AiImageDrawForm' })
-
-const props = defineProps({
-  model: {
-    type: Object as PropType<AiModelRespVO>,
-    required: true
-  },
-  capability: {
-    type: Object as PropType<ImageModelCapability>,
-    required: true
-  }
-})
-const emit = defineEmits(['submitted'])
-
-const message = useMessage() // 消息弹窗
-
-const NEGATIVE_PROMPT_MAX = 2000 // 与 AiImageDrawReqVO.negativePrompt 上限一致
-
-/** 表单的初始值：取模型能力的第一项、高级参数的默认值 */
-const buildInitialFormData = () => {
-  const data: Record<string, any> = {
-    prompt: '',
-    negativePrompt: '',
-    referenceImageUrls: [] as string[],
-    size: props.capability.sizes?.[0],
-    width: undefined as number | undefined,
-    height: undefined as number | undefined,
-    sizeLevel: props.capability.tiers?.[0],
-    quality: props.capability.qualities?.[0]
-  }
-  props.capability.advanced?.forEach((field) => {
-    data[field.key] = field.default
-  })
-  if (data.size) {
-    Object.assign(data, parseSize(data.size))
-  }
-  return data
-}
-const formData = ref<Record<string, any>>(buildInitialFormData())
-const customSize = ref(false) // 是否自定义宽高
-
-const acceptText = computed(() =>
-  (props.capability.reference.accept || []).map((type) => type.replace('image/', '')).join(' / ')
-)
-
-const getChipClass = (active: boolean) => [
-  'flex cursor-pointer flex-col items-center gap-2px border border-[var(--el-border-color)] rounded-6px border-solid px-4px py-8px leading-18px',
-  active
-    ? '!border-[var(--el-color-primary)] bg-[var(--el-color-primary-light-9)]'
-    : 'hover:border-[var(--el-border-color-darker)]'
-]
-
-const getRatioText = (size: string) => {
-  const { width, height } = parseSize(size)
-  return getSizeRatio(width, height)
-}
-
-/** 选择尺寸 */
-const handleSizeClick = (size: string) => {
-  customSize.value = false
-  formData.value.size = size
-  Object.assign(formData.value, parseSize(size))
-}
-
-/** 随机热词 */
-const handleRandomHotWord = () => {
-  formData.value.prompt = ImageHotWords[Math.floor(Math.random() * ImageHotWords.length)]
-}
-
-/** 生成专业绘画指令 */
-const optimizing = ref(false)
-const handleOptimizePrompt = async () => {
-  if (!formData.value.prompt?.trim()) {
-    message.warning('请先输入画面描述')
-    return
-  }
-  optimizing.value = true
-  try {
-    const prompt: string = await optimizePrompt(formData.value.prompt)
-    formData.value.prompt = prompt.slice(0, props.capability.promptMax)
-  } finally {
-    optimizing.value = false
-  }
-}
-
-/** 提交 */
-const submitting = ref(false)
-const handleSubmit = async () => {
-  const data = formData.value
-  if (!data.prompt?.trim()) {
-    message.warning('请输入画面描述')
-    return
-  }
-  if (customSize.value && (!data.width || !data.height)) {
-    message.warning('请输入宽高')
-    return
-  }
-  const capability = props.capability
-  const isTier = capability.sizeMode === 'tier'
-  const reqVO: AiImageDrawReqVO = {
-    modelId: props.model.id,
-    prompt: data.prompt,
-    negativePrompt: capability.negativePrompt ? data.negativePrompt || undefined : undefined,
-    referenceImageUrls: capability.reference.max > 0 ? data.referenceImageUrls : undefined,
-    width: isTier ? undefined : data.width,
-    height: isTier ? undefined : data.height,
-    sizeLevel: isTier ? data.sizeLevel : undefined,
-    aspectRatio: isTier ? undefined : getSizeRatio(data.width, data.height),
-    quality: capability.qualities?.length ? data.quality : undefined
-  }
-  capability.advanced?.forEach((field) => {
-    const value = data[field.key]
-    reqVO[field.key] = value === '' || value === null ? undefined : value
-  })
-  submitting.value = true
-  try {
-    await drawImage(reqVO)
-    message.success('已提交，生成结果见右侧我的作品')
-    emit('submitted')
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 重新生成：回填参数；不在当前模型能力内的值不回填 */
-const setValues = (image: AiImageRespVO) => {
-  const capability = props.capability
-  const data = buildInitialFormData()
-  data.prompt = image.prompt
-  if (capability.negativePrompt) {
-    data.negativePrompt = image.negativePrompt || ''
-  }
-  if (capability.reference.max > 0) {
-    data.referenceImageUrls = (image.inputImages || [])
-      .filter((item) => item.role === AiImageInputRoleEnum.REFERENCE)
-      .map((item) => item.url)
-      .slice(0, capability.reference.max)
-  }
-  if (capability.sizeMode === 'tier') {
-    const size = image.seedreamOptions?.size
-    if (size && capability.tiers?.includes(size)) {
-      data.sizeLevel = size
-    }
-  } else if (image.width && image.height) {
-    const size = `${image.width}x${image.height}`
-    if (capability.sizes?.includes(size)) {
-      data.size = size
-      Object.assign(data, { width: image.width, height: image.height })
-      customSize.value = false
-    } else if (capability.custom) {
-      Object.assign(data, { size: undefined, width: image.width, height: image.height })
-      customSize.value = true
-    }
-  }
-  const options = image.options || {}
-  if (options.quality && capability.qualities?.includes(options.quality)) {
-    data.quality = options.quality
-  }
-  capability.advanced?.forEach((field) => {
-    if (options[field.key] !== undefined && options[field.key] !== null) {
-      data[field.key] = options[field.key]
-    }
-  })
-  formData.value = data
-}
-
-defineExpose({ setValues })
-</script>

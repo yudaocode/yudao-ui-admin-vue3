@@ -1,3 +1,158 @@
+<script setup lang="ts">
+import type { AiSkillFileRespVO } from '@/api/ai1/skill'
+
+import { MarkdownView } from '@/components/MarkdownView'
+import { getSkillFile, updateSkillFileContent } from '@/api/ai1/skill'
+import { AiSkillFileTypeEnum } from '@/views/ai1/utils/constants'
+
+import SkillDraftForm from './draft-form.vue'
+
+/** AI 技能文件编辑器：按文件暂存未保存的修改，切换文件不丢失；支持保存快捷键 */
+defineOptions({ name: 'AiSkillFileEditor' })
+
+const props = defineProps<{
+  file?: AiSkillFileRespVO // 选中的节点
+  readonly?: boolean // 是否只读
+  defaultPreview?: boolean // 切换到 Markdown 文件时是否默认预览
+  skillId?: number // 技能编号，AI 生成草稿使用
+  drafts: Record<number, string> // 各文件未保存的内容，由父页面持有，key 为文件编号
+}>()
+const emit = defineEmits<{
+  saved: [id: number] // 文件保存成功
+}>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(false) // 内容的加载中
+const saving = ref(false)
+const content = ref('')
+const editorMode = ref<'edit' | 'preview'>('edit') // 编辑模式：edit - 编辑；preview - 预览
+const originals = reactive<Record<number, string>>({}) // 各文件已加载或已保存的内容
+const draftFormRef = ref()
+
+const saveShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘S' : 'Ctrl+S'
+const isMarkdown = computed(() => props.file?.fileType === 'md')
+const isSkillMd = computed(() => props.file?.parentId === 0 && props.file?.name === 'SKILL.md') // 是否为根级 SKILL.md
+/** 预览内容：根级 SKILL.md 文首有完整的 --- 头信息时拆出单独展示（兼容 BOM、CRLF），其余作为 Markdown 正文 */
+const preview = computed<{ frontmatter: string | null; body: string }>(() => {
+  const match = isSkillMd.value
+    ? content.value.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)
+    : null
+  if (!match) {
+    return { frontmatter: null, body: content.value }
+  }
+  return {
+    frontmatter: match[1].replace(/\r\n/g, '\n'),
+    body: content.value.slice(match[0].length)
+  }
+})
+const dirty = computed(() => !!props.file && props.file.id in props.drafts) // 当前文件是否有未保存的修改
+/** 预览中改名为非 Markdown 文件时，回到编辑模式，避免编辑区被隐藏 */
+watch(isMarkdown, (value) => {
+  if (!value) {
+    editorMode.value = 'edit'
+  }
+})
+const editorRows = Math.max(18, Math.floor((window.innerHeight - 320) / 22))
+
+/** 记录修改：与已保存内容不同则暂存，相同则清除暂存 */
+function markDraft(id: number, value: string) {
+  if (value !== originals[id]) {
+    props.drafts[id] = value
+  } else {
+    delete props.drafts[id]
+  }
+}
+
+/** 输入时暂存 */
+function handleInput(value: string) {
+  if (props.file) {
+    markDraft(props.file.id, value)
+  }
+}
+
+/** 加载文件内容：已有暂存的内容优先 */
+async function loadContent(id: number) {
+  loading.value = true
+  try {
+    const data = await getSkillFile(id)
+    originals[id] = data.content ?? ''
+    if (props.file?.id === id) {
+      content.value = id in props.drafts ? props.drafts[id] : originals[id]
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 监听选中节点，切换文件时加载内容 */
+watch(
+  () => props.file?.id,
+  (id) => {
+    editorMode.value = props.defaultPreview && isMarkdown.value ? 'preview' : 'edit'
+    content.value = ''
+    if (id && props.file?.type === AiSkillFileTypeEnum.FILE) {
+      // 已加载过的文件直接取暂存或缓存，避免丢失未保存内容
+      if (id in originals) {
+        content.value = id in props.drafts ? props.drafts[id] : originals[id]
+      } else {
+        loadContent(id)
+      }
+    }
+  },
+  { immediate: true }
+)
+
+/** 保存文件内容 */
+async function handleSave() {
+  if (
+    !props.file ||
+    props.readonly ||
+    saving.value ||
+    props.file.type !== AiSkillFileTypeEnum.FILE
+  ) {
+    return
+  }
+  const id = props.file.id
+  const value = content.value
+  saving.value = true
+  try {
+    await updateSkillFileContent({ id, content: value })
+    originals[id] = value
+    delete props.drafts[id]
+    message.success(t('common.updateSuccess'))
+    emit('saved', id)
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 打开 AI 草稿表单：generate - 生成；optimize - 优化 / 改写当前内容（含未保存的修改） */
+function handleOpenDraft(mode: 'generate' | 'optimize') {
+  draftFormRef.value?.open(content.value, mode)
+}
+
+/** 确认回填草稿：只回填编辑器并标记未保存，由用户再保存 */
+function handleApplyDraft(draft: string) {
+  content.value = draft
+  editorMode.value = 'edit'
+  if (props.file) {
+    markDraft(props.file.id, draft)
+  }
+}
+
+/** 保存快捷键：Ctrl/⌘ + S */
+function handleKeydown(event: KeyboardEvent) {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+    event.preventDefault()
+    handleSave()
+  }
+}
+onMounted(() => window.addEventListener('keydown', handleKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
+</script>
+
 <template>
   <div
     v-loading="loading"
@@ -88,155 +243,3 @@
   <!-- 表单弹窗：AI 生成、优化 / 改写 SKILL.md 草稿 -->
   <SkillDraftForm v-if="skillId" ref="draftFormRef" :skill-id="skillId" @apply="handleApplyDraft" />
 </template>
-<script setup lang="ts">
-import { MarkdownView } from '@/components/MarkdownView'
-import type { AiSkillFileRespVO } from '@/api/ai1/skill'
-import { getSkillFile, updateSkillFileContent } from '@/api/ai1/skill'
-import { AiSkillFileTypeEnum } from '@/views/ai1/utils/constants'
-import SkillDraftForm from './draft-form.vue'
-
-/** AI 技能文件编辑器：按文件暂存未保存的修改，切换文件不丢失；支持保存快捷键 */
-defineOptions({ name: 'AiSkillFileEditor' })
-
-const props = defineProps<{
-  file?: AiSkillFileRespVO // 选中的节点
-  readonly?: boolean // 是否只读
-  defaultPreview?: boolean // 切换到 Markdown 文件时是否默认预览
-  skillId?: number // 技能编号，AI 生成草稿使用
-  drafts: Record<number, string> // 各文件未保存的内容，由父页面持有，key 为文件编号
-}>()
-const emit = defineEmits<{
-  saved: [id: number] // 文件保存成功
-}>()
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(false) // 内容的加载中
-const saving = ref(false)
-const content = ref('')
-const editorMode = ref<'edit' | 'preview'>('edit') // 编辑模式：edit - 编辑；preview - 预览
-const originals = reactive<Record<number, string>>({}) // 各文件已加载或已保存的内容
-const draftFormRef = ref()
-
-const saveShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘S' : 'Ctrl+S'
-const isMarkdown = computed(() => props.file?.fileType === 'md')
-const isSkillMd = computed(() => props.file?.parentId === 0 && props.file?.name === 'SKILL.md') // 是否为根级 SKILL.md
-/** 预览内容：根级 SKILL.md 文首有完整的 --- 头信息时拆出单独展示（兼容 BOM、CRLF），其余作为 Markdown 正文 */
-const preview = computed<{ frontmatter: string | null; body: string }>(() => {
-  const match = isSkillMd.value
-    ? content.value.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)
-    : null
-  if (!match) {
-    return { frontmatter: null, body: content.value }
-  }
-  return {
-    frontmatter: match[1].replace(/\r\n/g, '\n'),
-    body: content.value.slice(match[0].length)
-  }
-})
-const dirty = computed(() => !!props.file && props.file.id in props.drafts) // 当前文件是否有未保存的修改
-/** 预览中改名为非 Markdown 文件时，回到编辑模式，避免编辑区被隐藏 */
-watch(isMarkdown, (value) => {
-  if (!value) {
-    editorMode.value = 'edit'
-  }
-})
-const editorRows = Math.max(18, Math.floor((window.innerHeight - 320) / 22))
-
-/** 记录修改：与已保存内容不同则暂存，相同则清除暂存 */
-const markDraft = (id: number, value: string) => {
-  if (value !== originals[id]) {
-    props.drafts[id] = value
-  } else {
-    delete props.drafts[id]
-  }
-}
-
-/** 输入时暂存 */
-const handleInput = (value: string) => {
-  if (props.file) {
-    markDraft(props.file.id, value)
-  }
-}
-
-/** 加载文件内容：已有暂存的内容优先 */
-const loadContent = async (id: number) => {
-  loading.value = true
-  try {
-    const data = await getSkillFile(id)
-    originals[id] = data.content ?? ''
-    if (props.file?.id === id) {
-      content.value = id in props.drafts ? props.drafts[id] : originals[id]
-    }
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 监听选中节点，切换文件时加载内容 */
-watch(
-  () => props.file?.id,
-  (id) => {
-    editorMode.value = props.defaultPreview && isMarkdown.value ? 'preview' : 'edit'
-    content.value = ''
-    if (id && props.file?.type === AiSkillFileTypeEnum.FILE) {
-      // 已加载过的文件直接取暂存或缓存，避免丢失未保存内容
-      if (id in originals) {
-        content.value = id in props.drafts ? props.drafts[id] : originals[id]
-      } else {
-        loadContent(id)
-      }
-    }
-  },
-  { immediate: true }
-)
-
-/** 保存文件内容 */
-const handleSave = async () => {
-  if (
-    !props.file ||
-    props.readonly ||
-    saving.value ||
-    props.file.type !== AiSkillFileTypeEnum.FILE
-  ) {
-    return
-  }
-  const id = props.file.id
-  const value = content.value
-  saving.value = true
-  try {
-    await updateSkillFileContent({ id, content: value })
-    originals[id] = value
-    delete props.drafts[id]
-    message.success(t('common.updateSuccess'))
-    emit('saved', id)
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 打开 AI 草稿表单：generate - 生成；optimize - 优化 / 改写当前内容（含未保存的修改） */
-const handleOpenDraft = (mode: 'generate' | 'optimize') => {
-  draftFormRef.value?.open(content.value, mode)
-}
-
-/** 确认回填草稿：只回填编辑器并标记未保存，由用户再保存 */
-const handleApplyDraft = (draft: string) => {
-  content.value = draft
-  editorMode.value = 'edit'
-  if (props.file) {
-    markDraft(props.file.id, draft)
-  }
-}
-
-/** 保存快捷键：Ctrl/⌘ + S */
-const handleKeydown = (event: KeyboardEvent) => {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-    event.preventDefault()
-    handleSave()
-  }
-}
-onMounted(() => window.addEventListener('keydown', handleKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
-</script>

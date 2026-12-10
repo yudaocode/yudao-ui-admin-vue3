@@ -1,4 +1,52 @@
 <!-- AI 短剧：使用语音模型生成音频；有角色时为样音，否则为旁白 -->
+<script setup lang="ts">
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import { generateDramaAudio } from '@/api/ai1/creation/drama/asset'
+import { getSimpleModelList } from '@/api/ai1/model'
+import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+
+defineOptions({ name: 'AiDramaAudioGenerateForm' })
+
+const props = defineProps<{ projectId: number; characterId?: number; defaultText?: string }>()
+const emit = defineEmits<{ success: [] }>()
+const message = useMessage()
+
+const models = ref<AiModelRespVO[]>([])
+const generating = ref(false)
+const formData = ref({
+  modelId: undefined as number | undefined,
+  voice: '',
+  speed: 1,
+  text: props.defaultText || ''
+})
+
+/** 同步合成，可能需要十几秒 */
+async function handleGenerate() {
+  generating.value = true
+  try {
+    // DONE @AI：可以直接 formData 提交么？可以额外补充下 props ；但是风格一致！（直接提交 formData，补充项目、角色；音色、文本去掉首尾空白）
+    await generateDramaAudio({
+      ...formData.value,
+      projectId: props.projectId,
+      characterId: props.characterId,
+      modelId: formData.value.modelId!, // 未选模型时生成按钮禁用
+      voice: formData.value.voice.trim(),
+      text: formData.value.text.trim()
+    })
+    message.success('生成成功')
+    emit('success')
+  } finally {
+    generating.value = false
+  }
+}
+
+onMounted(async () => {
+  models.value = await getSimpleModelList(AiModelTypeEnum.VOICE)
+  formData.value.modelId = models.value[0]?.id
+})
+</script>
+
 <template>
   <el-form :model="formData" label-width="70px" size="small">
     <el-form-item label="语音模型">
@@ -45,51 +93,3 @@
     </el-form-item>
   </el-form>
 </template>
-
-<script setup lang="ts">
-import { generateDramaAudio } from '@/api/ai1/creation/drama/asset'
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { getSimpleModelList } from '@/api/ai1/model'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
-
-/** AI 短剧：生成音频 */
-defineOptions({ name: 'AiDramaAudioGenerateForm' })
-
-const props = defineProps<{ projectId: number; characterId?: number; defaultText?: string }>()
-const emit = defineEmits<{ success: [] }>()
-const message = useMessage() // 消息弹窗
-
-const models = ref<AiModelRespVO[]>([])
-const generating = ref(false)
-const formData = ref({
-  modelId: undefined as number | undefined,
-  voice: '',
-  speed: 1,
-  text: props.defaultText || ''
-})
-
-/** 同步合成，可能需要十几秒 */
-const handleGenerate = async () => {
-  generating.value = true
-  try {
-    // DONE @AI：可以直接 formData 提交么？可以额外补充下 props ；但是风格一致！（直接提交 formData，补充项目、角色；音色、文本去掉首尾空白）
-    await generateDramaAudio({
-      ...formData.value,
-      projectId: props.projectId,
-      characterId: props.characterId,
-      modelId: formData.value.modelId!, // 未选模型时生成按钮禁用
-      voice: formData.value.voice.trim(),
-      text: formData.value.text.trim()
-    })
-    message.success('生成成功')
-    emit('success')
-  } finally {
-    generating.value = false
-  }
-}
-
-onMounted(async () => {
-  models.value = await getSimpleModelList(AiModelTypeEnum.VOICE)
-  formData.value.modelId = models.value[0]?.id
-})
-</script>

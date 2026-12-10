@@ -1,9 +1,40 @@
 <!-- AI 短剧：单镜的视频结果，在镜头内原位播放；「放大观看」在弹窗中放大同一视频，关闭后回到原镜头 -->
+<script setup lang="ts">
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
+
+import { DICT_TYPE } from '@/utils/dict'
+import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai1/utils/constants'
+
+defineOptions({ name: 'AiDramaShotVideoResult' })
+
+const props = defineProps<{
+  storyboard: AiDramaStoryboardRespVO
+  modelText?: string // 本镜使用的视频模型
+}>()
+// command：更多中的操作，submission 提交记录、voice 镜头声音、importVideo 导入视频、material 素材成片
+const emit = defineEmits<{ command: [command: string] }>()
+
+const videoRef = ref<HTMLVideoElement>()
+const zoomVisible = ref(false)
+const running = computed(() => isAiDramaRunning(props.storyboard.videoStatus))
+
+/** 放大观看：暂停原位播放，避免两处同时出声 */
+function handleZoom() {
+  videoRef.value?.pause()
+  zoomVisible.value = true
+}
+
+/** 下载镜头视频 */
+function handleDownload() {
+  window.open(props.storyboard.videoUrl, '_blank')
+}
+</script>
+
 <template>
   <div>
     <div class="mb-8px flex flex-wrap items-center gap-8px">
       <span class="text-14px font-500">视频结果</span>
-      <dict-tag
+      <DictTag
         v-if="storyboard.videoStatus"
         :type="DICT_TYPE.AI_DRAMA_STATUS"
         :value="storyboard.videoStatus"
@@ -81,34 +112,3 @@
     </el-dialog>
   </div>
 </template>
-
-<script setup lang="ts">
-import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
-import { DICT_TYPE } from '@/utils/dict'
-import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai1/utils/constants'
-
-/** AI 短剧：单镜的视频结果 */
-defineOptions({ name: 'AiDramaShotVideoResult' })
-
-const props = defineProps<{
-  storyboard: AiDramaStoryboardRespVO
-  modelText?: string // 本镜使用的视频模型
-}>()
-// command：更多中的操作，submission 提交记录、voice 镜头声音、importVideo 导入视频、material 素材成片
-const emit = defineEmits<{ command: [command: string] }>()
-
-const videoRef = ref<HTMLVideoElement>()
-const zoomVisible = ref(false)
-const running = computed(() => isAiDramaRunning(props.storyboard.videoStatus))
-
-/** 放大观看：暂停原位播放，避免两处同时出声 */
-const handleZoom = () => {
-  videoRef.value?.pause()
-  zoomVisible.value = true
-}
-
-/** 下载镜头视频 */
-const handleDownload = () => {
-  window.open(props.storyboard.videoUrl, '_blank')
-}
-</script>

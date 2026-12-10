@@ -1,4 +1,130 @@
 <!-- AI 短剧画布：右侧的节点编辑 -->
+<script setup lang="ts">
+import type { AiModelRespVO } from '@/api/ai1/model'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+
+import { AiDramaStatusEnum } from '@/views/ai1/utils/constants'
+import { getVideoModelCapability } from '@/views/ai1/utils/video'
+
+import {
+  DRAMA_CANVAS_LABELS,
+  DRAMA_IMAGE_PURPOSES,
+  DramaCanvasDocument,
+  DramaCanvasKind,
+  DramaCanvasNode
+} from '../canvas'
+
+defineOptions({ name: 'AiDramaCanvasInspector' })
+
+const props = defineProps<{
+  node: DramaCanvasNode
+  doc: DramaCanvasDocument
+  detail: AiDramaProjectDetailRespVO
+  imageModels: AiModelRespVO[]
+  videoModels: AiModelRespVO[]
+  voiceModels: AiModelRespVO[]
+  busy: boolean
+}>()
+const emit = defineEmits<{
+  close: []
+  sync: []
+  generate: []
+  plan: []
+  'select-image': [index: number]
+  'remove-edge': [id: string]
+  'open-director': []
+}>()
+
+const CONTENT_LABELS: Record<DramaCanvasKind, string> = {
+  text: '内容',
+  script: '剧本正文',
+  image: '备注',
+  video: '画面描述',
+  audio: '样音文本',
+  previs: '预演说明',
+  group: ''
+}
+const PROMPT_LABELS: Partial<Record<DramaCanvasKind, string>> = {
+  script: '打磨意见',
+  image: '图片描述',
+  video: '视频提示词',
+  audio: '声音描述'
+}
+const GENERATE_LABELS: Partial<Record<DramaCanvasKind, string>> = {
+  script: '保存并打磨剧本',
+  image: '保存并生成图片',
+  video: '保存并生成视频',
+  audio: '保存并合成样音'
+}
+
+const BUSINESS_LABELS: Partial<Record<DramaCanvasKind, string>> = {
+  script: '项目剧本',
+  image: '项目资产',
+  video: '项目镜头',
+  audio: '角色声音'
+}
+const generateLabel = computed(() =>
+  props.node.kind === 'video' && props.node.data.business
+    ? '生成新版本'
+    : GENERATE_LABELS[props.node.kind]
+) // 执行按钮：已保存为镜头的视频节点，再次生成即生成新版本
+
+const modelOptions = computed(() => {
+  if (props.node.kind === 'image' && props.node.data.purpose !== 'frame') {
+    return props.imageModels
+  }
+  if (props.node.kind === 'video') {
+    return props.videoModels
+  }
+  return props.node.kind === 'audio' ? props.voiceModels : []
+})
+
+const resolutions = computed(() => {
+  const model = props.videoModels.find((item) => item.id === props.node.data.modelId)
+  return model ? getVideoModelCapability(model.platform, model.model).resolutions : []
+})
+
+const inputs = computed(() =>
+  props.doc.edges
+    .filter((edge) => edge.target === props.node.id)
+    .map((edge) => ({ edge, node: props.doc.nodes.find((item) => item.id === edge.source)! }))
+    .filter((item) => item.node)
+)
+
+const businessImage = computed(() => {
+  const business = props.node.data.business
+  if (props.node.kind !== 'image' || !business) {
+    return undefined
+  }
+  if (business.type === 'character') {
+    return props.detail.characters
+      .find((item) => item.id === business.id)
+      ?.appearances.find((item) => item.id === business.appearanceId)
+  }
+  if (business.type === 'location') {
+    return props.detail.locations.find((item) => item.id === business.id)
+  }
+  return undefined
+}) // 关联的角色形象、场景：候选图、选用、失败原因
+const candidates = computed(() => businessImage.value?.imageUrls || [])
+const selectedIndex = computed(() => businessImage.value?.selectedIndex)
+/** 失败原因：仅关联的任务为已失败时展示；镜头按视频状态，其它按图片状态 */
+const errorMessage = computed(() => {
+  const business = props.node.data.business
+  if (business?.type === 'storyboard') {
+    const storyboard = props.detail.storyboards.find((item) => item.id === business.id)
+    return storyboard?.videoStatus === AiDramaStatusEnum.FAIL ? storyboard.errorMessage : undefined
+  }
+  if (business?.type === 'prop') {
+    const asset = props.detail.visualAssets.find((item) => item.id === business.id)
+    return asset?.status === AiDramaStatusEnum.FAIL ? asset.errorMessage : undefined
+  }
+  const image = businessImage.value
+  return image?.status === AiDramaStatusEnum.FAIL ? image.errorMessage : undefined
+})
+// DONE @AI：unocss 下？简化下；（根容器改为 UnoCSS，去掉样式块）
+</script>
+
 <template>
   <div
     class="h-full w-360px flex flex-col border-l border-l-[var(--el-border-color-lighter)] border-l-solid bg-[var(--el-bg-color)]"
@@ -147,130 +273,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import type { AiModelRespVO } from '@/api/ai1/model'
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
-import { AiDramaStatusEnum } from '@/views/ai1/utils/constants'
-import { getVideoModelCapability } from '@/views/ai1/utils/video'
-import {
-  DRAMA_CANVAS_LABELS,
-  DRAMA_IMAGE_PURPOSES,
-  DramaCanvasDocument,
-  DramaCanvasKind,
-  DramaCanvasNode
-} from '../canvas'
-
-/** AI 短剧画布：节点编辑 */
-defineOptions({ name: 'AiDramaCanvasInspector' })
-
-const props = defineProps<{
-  node: DramaCanvasNode
-  doc: DramaCanvasDocument
-  detail: AiDramaProjectDetailRespVO
-  imageModels: AiModelRespVO[]
-  videoModels: AiModelRespVO[]
-  voiceModels: AiModelRespVO[]
-  busy: boolean
-}>()
-const emit = defineEmits<{
-  close: []
-  sync: []
-  generate: []
-  plan: []
-  'select-image': [index: number]
-  'remove-edge': [id: string]
-  'open-director': []
-}>()
-
-const CONTENT_LABELS: Record<DramaCanvasKind, string> = {
-  text: '内容',
-  script: '剧本正文',
-  image: '备注',
-  video: '画面描述',
-  audio: '样音文本',
-  previs: '预演说明',
-  group: ''
-}
-const PROMPT_LABELS: Partial<Record<DramaCanvasKind, string>> = {
-  script: '打磨意见',
-  image: '图片描述',
-  video: '视频提示词',
-  audio: '声音描述'
-}
-const GENERATE_LABELS: Partial<Record<DramaCanvasKind, string>> = {
-  script: '保存并打磨剧本',
-  image: '保存并生成图片',
-  video: '保存并生成视频',
-  audio: '保存并合成样音'
-}
-
-const BUSINESS_LABELS: Partial<Record<DramaCanvasKind, string>> = {
-  script: '项目剧本',
-  image: '项目资产',
-  video: '项目镜头',
-  audio: '角色声音'
-}
-/** 执行按钮：已保存为镜头的视频节点，再次生成即生成新版本 */
-const generateLabel = computed(() =>
-  props.node.kind === 'video' && props.node.data.business
-    ? '生成新版本'
-    : GENERATE_LABELS[props.node.kind]
-)
-
-const modelOptions = computed(() => {
-  if (props.node.kind === 'image' && props.node.data.purpose !== 'frame') {
-    return props.imageModels
-  }
-  if (props.node.kind === 'video') {
-    return props.videoModels
-  }
-  return props.node.kind === 'audio' ? props.voiceModels : []
-})
-
-const resolutions = computed(() => {
-  const model = props.videoModels.find((item) => item.id === props.node.data.modelId)
-  return model ? getVideoModelCapability(model.platform, model.model).resolutions : []
-})
-
-const inputs = computed(() =>
-  props.doc.edges
-    .filter((edge) => edge.target === props.node.id)
-    .map((edge) => ({ edge, node: props.doc.nodes.find((item) => item.id === edge.source)! }))
-    .filter((item) => item.node)
-)
-
-/** 关联的角色形象、场景：候选图、选用、失败原因 */
-const businessImage = computed(() => {
-  const business = props.node.data.business
-  if (props.node.kind !== 'image' || !business) {
-    return undefined
-  }
-  if (business.type === 'character') {
-    return props.detail.characters
-      .find((item) => item.id === business.id)
-      ?.appearances.find((item) => item.id === business.appearanceId)
-  }
-  if (business.type === 'location') {
-    return props.detail.locations.find((item) => item.id === business.id)
-  }
-  return undefined
-})
-const candidates = computed(() => businessImage.value?.imageUrls || [])
-const selectedIndex = computed(() => businessImage.value?.selectedIndex)
-/** 失败原因：仅关联的任务为已失败时展示；镜头按视频状态，其它按图片状态 */
-const errorMessage = computed(() => {
-  const business = props.node.data.business
-  if (business?.type === 'storyboard') {
-    const storyboard = props.detail.storyboards.find((item) => item.id === business.id)
-    return storyboard?.videoStatus === AiDramaStatusEnum.FAIL ? storyboard.errorMessage : undefined
-  }
-  if (business?.type === 'prop') {
-    const asset = props.detail.visualAssets.find((item) => item.id === business.id)
-    return asset?.status === AiDramaStatusEnum.FAIL ? asset.errorMessage : undefined
-  }
-  const image = businessImage.value
-  return image?.status === AiDramaStatusEnum.FAIL ? image.errorMessage : undefined
-})
-// DONE @AI：unocss 下？简化下；（根容器改为 UnoCSS，去掉样式块）
-</script>

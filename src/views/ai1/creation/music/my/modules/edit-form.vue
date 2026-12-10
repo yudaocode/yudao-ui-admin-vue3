@@ -1,4 +1,53 @@
 <!-- AI 音乐：修改名称与封面 -->
+<script setup lang="ts">
+import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+
+import { updateMyMusic } from '@/api/ai1/creation/music'
+
+defineOptions({ name: 'AiMusicEditDialog' })
+
+const emit = defineEmits<{ success: [] }>()
+const message = useMessage()
+const { t } = useI18n()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = reactive({ id: 0, title: '', coverUrl: '' })
+const formRules = reactive({
+  title: [{ required: true, message: '请输入歌曲名称', trigger: 'blur' }],
+  coverUrl: [{ required: true, message: '请上传封面图片', trigger: 'change' }]
+})
+const formRef = ref()
+
+/** 打开弹窗 */
+function open(music: AiMusicRespVO) {
+  dialogVisible.value = true
+  formData.id = music.id
+  formData.title = music.title || ''
+  formData.coverUrl = music.coverUrl || ''
+  nextTick(() => formRef.value?.clearValidate())
+}
+defineExpose({ open })
+
+/** 提交 */
+async function submitForm() {
+  await formRef.value.validate()
+  formLoading.value = true
+  try {
+    await updateMyMusic({
+      id: formData.id,
+      title: formData.title.trim(),
+      coverUrl: formData.coverUrl
+    })
+    message.success(t('common.updateSuccess'))
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="修改歌曲" width="500px">
     <el-form
@@ -30,52 +79,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { AiMusicRespVO } from '@/api/ai1/creation/music'
-import { updateMyMusic } from '@/api/ai1/creation/music'
-
-/** AI 音乐：修改名称与封面 */
-defineOptions({ name: 'AiMusicEditDialog' })
-
-const emit = defineEmits(['success']) // 修改成功
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 提交中
-const formData = reactive({ id: 0, title: '', coverUrl: '' })
-const formRules = reactive({
-  title: [{ required: true, message: '请输入歌曲名称', trigger: 'blur' }],
-  coverUrl: [{ required: true, message: '请上传封面图片', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = (music: AiMusicRespVO) => {
-  dialogVisible.value = true
-  formData.id = music.id
-  formData.title = music.title || ''
-  formData.coverUrl = music.coverUrl || ''
-  nextTick(() => formRef.value?.clearValidate())
-}
-defineExpose({ open })
-
-/** 提交 */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    await updateMyMusic({
-      id: formData.id,
-      title: formData.title.trim(),
-      coverUrl: formData.coverUrl
-    })
-    message.success(t('common.updateSuccess'))
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-</script>

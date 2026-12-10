@@ -1,41 +1,13 @@
-<template>
-  <div class="absolute top-0 left-0 right-0 bottom-0 flex flex-col">
-    <doc-alert title="AI 思维导图" url="https://doc.iocoder.cn/ai/mindmap/" />
-    <div class="min-h-0 flex flex-1 gap-16px">
-      <!--表单区域-->
-      <div class="h-full w-380px flex-shrink-0">
-        <Left
-          ref="leftRef"
-          :is-generating="isGenerating"
-          @submit="submit"
-          @direct-generate="directGenerate"
-        />
-      </div>
-      <!--右边生成思维导图区域-->
-      <div class="h-full min-w-0 flex-1">
-        <MindMapRight
-          ref="rightRef"
-          :content="canvasContent"
-          :stream-content="streamContent"
-          :is-generating="isGenerating"
-          :status="status"
-          :input-tokens="usage?.inputTokens"
-          :output-tokens="usage?.outputTokens"
-          :total-tokens="usage?.totalTokens"
-          :show-usage="showUsage"
-        />
-      </div>
-    </div>
-  </div>
-</template>
-
+<!-- 思维导图创作页 -->
 <script lang="ts" setup>
-import Left from './modules/left.vue'
-import { MindMapRight } from '../components'
 import type { AiMindMapGenerateReqVO } from '@/api/ai1/creation/mindmap'
+import type { MindMapStatus } from '@/views/ai1/utils/mindmap'
+
 import { generateMindMap } from '@/api/ai1/creation/mindmap'
 import { MindMapContentExample } from '@/views/ai1/utils/constants'
-import type { MindMapStatus } from '@/views/ai1/utils/mindmap'
+
+import Left from './modules/left.vue'
+import { MindMapRight } from '../components'
 
 defineOptions({
   name: 'AiMindMap'
@@ -61,7 +33,7 @@ const showUsage = ref(false) // 只有 AI 生成的请求展示 Token
 let ctrl: AbortController | undefined // 当前生成的请求控制，卸载时取消
 
 /** 使用已有 Markdown 直接渲染：不调模型、不展示 Token、不落库 */
-const directGenerate = (content: string) => {
+function directGenerate(content: string) {
   if (!content || !content.trim()) {
     message.warning('请输入 Markdown 内容')
     return
@@ -73,7 +45,7 @@ const directGenerate = (content: string) => {
 }
 
 /** 生成失败：画布仍是原来的导图，不回填文本框 */
-const finishFail = (msg: string) => {
+function finishFail(msg: string) {
   if (!isGenerating.value) {
     return
   }
@@ -83,7 +55,7 @@ const finishFail = (msg: string) => {
 }
 
 /** 正常结束：非空结果交给画布并回填“已有 Markdown”；空结果保留原来的导图 */
-const finishClose = () => {
+function finishClose() {
   if (!isGenerating.value) {
     return
   }
@@ -100,7 +72,7 @@ const finishClose = () => {
 }
 
 /** 提交 AI 生成：不自动重试 */
-const submit = (data: AiMindMapGenerateReqVO) => {
+function submit(data: AiMindMapGenerateReqVO) {
   if (isGenerating.value) {
     return
   }
@@ -155,3 +127,34 @@ onBeforeUnmount(() => {
   ctrl?.abort()
 })
 </script>
+
+<template>
+  <div class="absolute top-0 left-0 right-0 bottom-0 flex flex-col">
+    <DocAlert title="AI 思维导图" url="https://doc.iocoder.cn/ai/mindmap/" />
+    <div class="min-h-0 flex flex-1 gap-16px">
+      <!--表单区域-->
+      <div class="h-full w-380px flex-shrink-0">
+        <Left
+          ref="leftRef"
+          :is-generating="isGenerating"
+          @submit="submit"
+          @direct-generate="directGenerate"
+        />
+      </div>
+      <!--右边生成思维导图区域-->
+      <div class="h-full min-w-0 flex-1">
+        <MindMapRight
+          ref="rightRef"
+          :content="canvasContent"
+          :stream-content="streamContent"
+          :is-generating="isGenerating"
+          :status="status"
+          :input-tokens="usage?.inputTokens"
+          :output-tokens="usage?.outputTokens"
+          :total-tokens="usage?.totalTokens"
+          :show-usage="showUsage"
+        />
+      </div>
+    </div>
+  </div>
+</template>

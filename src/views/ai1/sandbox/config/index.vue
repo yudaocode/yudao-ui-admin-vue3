@@ -1,4 +1,122 @@
-<!-- AI 沙箱配置：配置的增删改查，查看容器时切到沙箱实例页签 -->
+<!-- AI 沙箱配置：管理员登记执行后端（首版只接入 Docker），Agent 选择后在会话内执行命令、读写文件；配置的增删改查，查看容器时切到沙箱实例页签 -->
+<script setup lang="ts">
+import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
+
+import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { checkPermi } from '@/utils/permission'
+import { CommonStatusEnum } from '@/utils/constants'
+import {
+  deleteSandboxConfig,
+  getSandboxConfigPage,
+  updateSandboxConfigStatus
+} from '@/api/ai1/sandbox'
+import * as UserApi from '@/api/system/user'
+
+import SandboxForm from './modules/form.vue'
+
+defineOptions({ name: 'AiSandboxConfigList' })
+
+const emit = defineEmits<{
+  openInstance: [config: AiSandboxConfigRespVO] // 查看容器：切到沙箱实例页签，按该配置筛选
+}>()
+
+const message = useMessage()
+const { t } = useI18n()
+const router = useRouter()
+
+const loading = ref(true)
+const list = ref<AiSandboxConfigRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined as string | undefined,
+  backendType: undefined as number | undefined,
+  status: undefined as number | undefined
+})
+const queryFormRef = ref()
+const userMap = ref<Map<number, string>>(new Map()) // 用户编号 → 昵称
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSandboxConfigPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 用户昵称：用户已删除时显示编号 */
+const getUserNickname = (userId: number) => userMap.value.get(userId) || `用户#${userId}`
+
+const formRef = ref()
+/** 添加/修改操作 */
+function handleForm(type: string, id?: number) {
+  formRef.value.open(type, id)
+}
+
+/** 开启、停用：停用后下拉不再显示，已绑定的 Agent 执行时不挂沙箱工具，执行结束的容器随即回收 */
+async function handleStatusChange(row: AiSandboxConfigRespVO) {
+  const enable = row.status === CommonStatusEnum.ENABLE
+  try {
+    await message.confirm(
+      enable
+        ? `确认要开启沙箱配置【${row.name}】吗？`
+        : `确认要停用沙箱配置【${row.name}】吗？停用后 Agent 下拉不再显示；已绑定的 Agent 执行时不挂沙箱工具，执行结束的容器随即回收，会话与文件保留，重新开启即恢复。`
+    )
+    await updateSandboxConfigStatus(row.id!, row.status)
+    message.success(t('common.updateSuccess'))
+    await handleRefresh()
+  } catch {
+    // 取消或失败后，恢复开关
+    row.status = enable ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+  }
+}
+
+/** 删除按钮操作：仍被 Agent 绑定、或仍有未回收的容器时由后端拒绝 */
+async function handleDelete(row: AiSandboxConfigRespVO) {
+  try {
+    await message.delConfirm()
+    await deleteSandboxConfig(row.id!)
+    message.success(t('common.delSuccess'))
+    await handleRefresh()
+  } catch {}
+}
+
+/** 查看容器：切到沙箱实例页签，按该配置筛选 */
+function openInstance(row: AiSandboxConfigRespVO) {
+  emit('openInstance', row)
+}
+
+/** 查看会话：在会话管理中预填沙箱配置 */
+function openSession(row: AiSandboxConfigRespVO) {
+  router.push({ name: 'AiSessionManager', query: { sandboxConfigId: String(row.id) } })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  handleRefresh()
+  const users = await UserApi.getSimpleUserList()
+  userMap.value = new Map(users.map((user) => [user.id, user.nickname]))
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -45,11 +163,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['ai1:sandbox:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -71,7 +189,7 @@
       <el-table-column label="配置名称" align="center" prop="name" min-width="140" />
       <el-table-column label="执行后端" align="center" prop="backendType" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_SANDBOX_BACKEND_TYPE" :value="scope.row.backendType" />
+          <DictTag :type="DICT_TYPE.AI_SANDBOX_BACKEND_TYPE" :value="scope.row.backendType" />
         </template>
       </el-table-column>
       <el-table-column label="镜像" align="center" prop="image" min-width="180" />
@@ -165,7 +283,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
             v-hasPermi="['ai1:sandbox:update']"
           >
             编辑
@@ -186,127 +304,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <SandboxForm ref="formRef" @success="getList" />
+  <SandboxForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { checkPermi } from '@/utils/permission'
-import { CommonStatusEnum } from '@/utils/constants'
-import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
-import {
-  deleteSandboxConfig,
-  getSandboxConfigPage,
-  updateSandboxConfigStatus
-} from '@/api/ai1/sandbox'
-import * as UserApi from '@/api/system/user'
-import SandboxForm from './modules/form.vue'
-
-/** AI 沙箱配置：管理员登记执行后端（首版只接入 Docker），Agent 选择后在会话内执行命令、读写文件 */
-defineOptions({ name: 'AiSandboxConfigList' })
-
-const emit = defineEmits<{
-  openInstance: [config: AiSandboxConfigRespVO] // 查看容器：切到沙箱实例页签，按该配置筛选
-}>()
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const router = useRouter() // 路由
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiSandboxConfigRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined as string | undefined,
-  backendType: undefined as number | undefined,
-  status: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const userMap = ref<Map<number, string>>(new Map()) // 用户编号 → 昵称
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getSandboxConfigPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 用户昵称：用户已删除时显示编号 */
-const getUserNickname = (userId: number) => userMap.value.get(userId) || `用户#${userId}`
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 开启、停用：停用后下拉不再显示，已绑定的 Agent 执行时不挂沙箱工具，执行结束的容器随即回收 */
-const handleStatusChange = async (row: AiSandboxConfigRespVO) => {
-  const enable = row.status === CommonStatusEnum.ENABLE
-  try {
-    await message.confirm(
-      enable
-        ? `确认要开启沙箱配置【${row.name}】吗？`
-        : `确认要停用沙箱配置【${row.name}】吗？停用后 Agent 下拉不再显示；已绑定的 Agent 执行时不挂沙箱工具，执行结束的容器随即回收，会话与文件保留，重新开启即恢复。`
-    )
-    await updateSandboxConfigStatus(row.id!, row.status)
-    message.success(t('common.updateSuccess'))
-    await getList()
-  } catch {
-    // 取消或失败后，恢复开关
-    row.status = enable ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
-  }
-}
-
-/** 删除按钮操作：仍被 Agent 绑定、或仍有未回收的容器时由后端拒绝 */
-const handleDelete = async (row: AiSandboxConfigRespVO) => {
-  try {
-    await message.delConfirm()
-    await deleteSandboxConfig(row.id!)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 查看容器：切到沙箱实例页签，按该配置筛选 */
-const openInstance = (row: AiSandboxConfigRespVO) => {
-  emit('openInstance', row)
-}
-
-/** 查看会话：在会话管理中预填沙箱配置 */
-const openSession = (row: AiSandboxConfigRespVO) => {
-  router.push({ name: 'AiSessionManager', query: { sandboxConfigId: String(row.id) } })
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  getList()
-  const users = await UserApi.getSimpleUserList()
-  userMap.value = new Map(users.map((user) => [user.id, user.nickname]))
-})
-</script>

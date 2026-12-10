@@ -1,5 +1,107 @@
+<!-- 长期记忆管理列表页 -->
+<script setup lang="ts">
+import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
+
+import { dateFormatter } from '@/utils/formatTime'
+import { deleteMemory, deleteMemoryList, getMemoryPage } from '@/api/ai1/memory'
+import { AgentSelect } from '@/views/ai1/agent/components'
+import { UserSelect } from '@/views/system/user/components'
+
+import MemoryDetail from './modules/detail.vue'
+import MemoryForm from './modules/form.vue'
+
+defineOptions({ name: 'AiMemory' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<AiAgentMemoryRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  agentId: undefined as number | undefined,
+  userId: undefined as number | undefined
+})
+const queryFormRef = ref()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMemoryPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+const detailRef = ref()
+/** 查看详情 */
+function handleDetail(row: AiAgentMemoryRespVO) {
+  detailRef.value.open(row)
+}
+
+const formRef = ref()
+/** 修改操作 */
+function handleForm(id: number) {
+  formRef.value.open(id)
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id: number) {
+  try {
+    // 删除的二次确认
+    await message.delConfirm('删除后将根据历史对话重新生成该记忆，是否确认删除？')
+    // 发起删除
+    await deleteMemory(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+const checkedIds = ref<number[]>([])
+function handleRowCheckboxChange(rows: AiAgentMemoryRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id)
+}
+
+/** 批量删除按钮操作 */
+async function handleDeleteBatch() {
+  try {
+    // 删除的二次确认
+    await message.delConfirm('删除后将根据历史对话重新生成所选记忆，是否确认删除？')
+    // 发起批量删除
+    await deleteMemoryList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="Memory 记忆" url="https://doc.iocoder.cn/ai/memory/" />
+  <DocAlert title="Memory 记忆" url="https://doc.iocoder.cn/ai/memory/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form
@@ -19,7 +121,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="danger"
           plain
@@ -64,7 +166,7 @@
           <el-button
             link
             type="primary"
-            @click="openDetail(scope.row)"
+            @click="handleDetail(scope.row)"
             v-hasPermi="['ai1:memory:query']"
           >
             查看
@@ -72,7 +174,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['ai1:memory:update']"
           >
             编辑
@@ -93,112 +195,12 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 详情弹窗 -->
   <MemoryDetail ref="detailRef" />
   <!-- 表单弹窗：修改 -->
-  <MemoryForm ref="formRef" @success="getList" />
+  <MemoryForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
-import { deleteMemory, deleteMemoryList, getMemoryPage } from '@/api/ai1/memory'
-import { AgentSelect } from '@/views/ai1/agent/components'
-import { UserSelect } from '@/views/system/user/components'
-import MemoryDetail from './modules/detail.vue'
-import MemoryForm from './modules/form.vue'
-
-/** AI 长期记忆 */
-defineOptions({ name: 'AiMemory' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiAgentMemoryRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  agentId: undefined as number | undefined,
-  userId: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getMemoryPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 查看详情 */
-const detailRef = ref()
-const openDetail = (row: AiAgentMemoryRespVO) => {
-  detailRef.value.open(row)
-}
-
-/** 修改操作 */
-const formRef = ref()
-const openForm = (id: number) => {
-  formRef.value.open(id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm('删除后将根据历史对话重新生成该记忆，是否确认删除？')
-    // 发起删除
-    await deleteMemory(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除按钮操作 */
-const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: AiAgentMemoryRespVO[]) => {
-  checkedIds.value = rows.map((row) => row.id)
-}
-
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm('删除后将根据历史对话重新生成所选记忆，是否确认删除？')
-    // 发起批量删除
-    await deleteMemoryList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

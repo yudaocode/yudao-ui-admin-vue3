@@ -1,3 +1,67 @@
+<!-- MCP 市场页 -->
+<script setup lang="ts">
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
+
+import { getMcpMarketPage } from '@/api/ai1/mcp'
+import { AiMcpTransportOptions } from '@/views/ai1/utils/constants'
+import { MarketCard } from '@/views/ai1/components'
+
+import { McpToolTable } from '../components'
+
+defineOptions({ name: 'AiMcpMarket' })
+
+const loading = ref(true)
+const list = ref<AiMcpRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 12,
+  name: undefined
+})
+const queryFormRef = ref()
+
+/** 传输方式名称 */
+const transportLabel = (transport: string) =>
+  AiMcpTransportOptions.find((item) => item.value === transport)?.label || transport
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMcpMarketPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+const detailVisible = ref(false)
+const detail = ref<AiMcpRespVO>()
+/** 查看 Tool */
+function handleDetail(item: AiMcpRespVO) {
+  detail.value = item
+  detailVisible.value = true
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -19,7 +83,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -46,7 +110,7 @@
               </span>
             </template>
             <template #actions>
-              <el-button type="primary" link @click="openDetail(item)">
+              <el-button type="primary" link @click="handleDetail(item)">
                 <Icon icon="ep:view" class="mr-4px" /> 查看 Tool
               </el-button>
             </template>
@@ -60,7 +124,7 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :page-sizes="[12, 24, 48]"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
@@ -72,65 +136,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { AiMcpRespVO } from '@/api/ai1/mcp'
-import { getMcpMarketPage } from '@/api/ai1/mcp'
-import { AiMcpTransportOptions } from '@/views/ai1/utils/constants'
-import { McpToolTable } from '../components'
-import { MarketCard } from '@/views/ai1/components'
-
-/** AI MCP 市场 */
-defineOptions({ name: 'AiMcpMarket' })
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiMcpRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 12,
-  name: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 传输方式名称 */
-const transportLabel = (transport: string) =>
-  AiMcpTransportOptions.find((item) => item.value === transport)?.label || transport
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getMcpMarketPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 查看 Tool */
-const detailVisible = ref(false)
-const detail = ref<AiMcpRespVO>()
-const openDetail = (item: AiMcpRespVO) => {
-  detail.value = item
-  detailVisible.value = true
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

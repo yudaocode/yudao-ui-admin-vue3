@@ -1,6 +1,9 @@
 // AI 短剧 3D 导演：逐帧渲染，导出 MP4 视频、单帧图片
+import type { DirectorDocument } from './director'
+
 import { BufferTarget, CanvasSource, Mp4OutputFormat, Output } from 'mediabunny'
-import { cloneDirector, totalFrames, type DirectorDocument } from './director'
+
+import { cloneDirector, totalFrames } from './director'
 import {
   createDirectorWorld,
   applyDirectorFrame,

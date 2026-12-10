@@ -1,5 +1,76 @@
+<!-- 知识库管理列表页：只负责查询和公开、不公开，新增、编辑、删除在「我的知识库」 -->
+<script setup lang="ts">
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+
+import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { getKnowledgePage, updateKnowledgePublicStatus } from '@/api/ai1/knowledge'
+
+import { KnowledgeForm } from '../components'
+
+defineOptions({ name: 'AiKnowledge' })
+
+const message = useMessage()
+
+const loading = ref(true)
+const list = ref<AiKnowledgeRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  status: undefined,
+  publicStatus: undefined,
+  createTime: []
+})
+const queryFormRef = ref()
+const formRef = ref() // 查看弹窗
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getKnowledgePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 公开 / 不公开 */
+async function handlePublicStatus(row: AiKnowledgeRespVO) {
+  const publicStatus = !row.publicStatus
+  try {
+    await message.confirm(
+      `确认要将知识库【${row.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`
+    )
+    await updateKnowledgePublicStatus(row.id!, publicStatus)
+    message.success('操作成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
-  <doc-alert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
+  <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -58,7 +129,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -72,7 +143,7 @@
       <el-table-column label="向量化模型" align="center" prop="embeddingModel" />
       <el-table-column label="是否启用" align="center" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="创建者" align="center" width="110">
@@ -142,79 +213,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 查看：只读展示知识库配置（复用知识库表单） -->
   <KnowledgeForm ref="formRef" />
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
-import { getKnowledgePage, updateKnowledgePublicStatus } from '@/api/ai1/knowledge'
-import { KnowledgeForm } from '../components'
-
-/** AI 知识库管理：仅负责查询、公开/不公开；新建、修改、删除在【我的知识库】 */
-defineOptions({ name: 'AiKnowledge' })
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AiKnowledgeRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  status: undefined,
-  publicStatus: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-const formRef = ref() // 查看弹窗
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getKnowledgePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 公开 / 不公开 */
-const handlePublicStatus = async (row: AiKnowledgeRespVO) => {
-  const publicStatus = !row.publicStatus
-  try {
-    await message.confirm(
-      `确认要将知识库【${row.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`
-    )
-    await updateKnowledgePublicStatus(row.id!, publicStatus)
-    message.success('操作成功')
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

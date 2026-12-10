@@ -1,4 +1,22 @@
 <!-- AI 工作流：Agent 节点配置 -->
+<script setup lang="ts">
+import { AgentSelect } from '@/views/ai1/agent/components'
+import NodeReferenceTags from './node-reference-tags.vue'
+
+defineOptions({ name: 'AiWorkflowAgentNodeForm' })
+
+defineProps<{
+  references: string[] // 可引用变量
+}>()
+
+const config = defineModel<Record<string, any>>('config', { required: true })
+
+/** 点击变量：追加到输入提示 */
+function handleInsert(reference: string) {
+  config.value.prompt = (config.value.prompt || '') + reference
+}
+</script>
+
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="Agent" required>
@@ -38,22 +56,3 @@
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </el-form>
 </template>
-
-<script setup lang="ts">
-import { AgentSelect } from '@/views/ai1/agent/components'
-import NodeReferenceTags from './node-reference-tags.vue'
-
-/** AI 工作流：Agent 节点配置 */
-defineOptions({ name: 'AiWorkflowAgentNodeForm' })
-
-defineProps<{
-  references: string[] // 可引用变量
-}>()
-
-const config = defineModel<Record<string, any>>('config', { required: true })
-
-/** 点击变量：追加到输入提示 */
-const handleInsert = (reference: string) => {
-  config.value.prompt = (config.value.prompt || '') + reference
-}
-</script>

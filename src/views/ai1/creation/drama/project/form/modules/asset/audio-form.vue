@@ -1,4 +1,77 @@
 <!-- AI 短剧：新增 / 编辑配乐、参考音频 -->
+<script setup lang="ts">
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type { AiDramaAudioRespVO } from '@/api/ai1/creation/drama/asset'
+
+import { createDramaAudio, updateDramaAudio } from '@/api/ai1/creation/drama/asset'
+import { AiDramaAudioTypeEnum } from '@/views/ai1/utils/constants'
+
+defineOptions({ name: 'AiDramaAudioForm' })
+
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
+const emit = defineEmits<{ success: [] }>()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const saving = ref(false)
+const formRef = ref()
+const formData = ref<Partial<AiDramaAudioRespVO> & Pick<AiDramaAudioRespVO, 'fileUrl'>>({
+  fileUrl: ''
+})
+const formRules = reactive({
+  fileUrl: [{ required: true, message: '音频文件不能为空', trigger: 'change' }]
+})
+
+/** 打开表单：编辑时复制一份音频（含使用的镜头），修改不影响列表 */
+function open(audio?: AiDramaAudioRespVO) {
+  dialogVisible.value = true
+  resetForm()
+  // DONE @AI：类似这种，是不是不要这么赋值？直接整个赋值？按照别的模块？（改为整个赋值）
+  if (audio) {
+    formData.value = {
+      ...audio,
+      storyboardIds: [...(audio.storyboardIds || [])],
+      volume: audio.volume ?? 0.12, // 未设置时，合成按默认音量 0.12 混入
+      startOffset: audio.startOffset ?? 0
+    }
+  }
+}
+defineExpose({ open })
+
+async function submitForm() {
+  await formRef.value.validate()
+  saving.value = true
+  try {
+    // DONE @AI：类似这种，不是直接 formData 提交？类似别的模块；（改为直接提交 formData）
+    const data = { ...formData.value, projectId: props.detail.project.id } as AiDramaAudioRespVO
+    if (data.id) {
+      await updateDramaAudio(data)
+    } else {
+      await createDramaAudio(data)
+    }
+    message.success('保存成功')
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 重置表单：整体替换，不残留上次编辑的编号、字段 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    type: AiDramaAudioTypeEnum.BGM,
+    name: '',
+    fileUrl: '',
+    storyboardIds: [],
+    volume: 1,
+    startOffset: 0
+  }
+  formRef.value?.clearValidate()
+}
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="formData.id ? '编辑音频' : '新增音频'" width="600px">
     <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
@@ -65,76 +138,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
-import type { AiDramaAudioRespVO } from '@/api/ai1/creation/drama/asset'
-import { createDramaAudio, updateDramaAudio } from '@/api/ai1/creation/drama/asset'
-import { AiDramaAudioTypeEnum } from '@/views/ai1/utils/constants'
-
-/** AI 短剧：配乐、参考音频表单 */
-defineOptions({ name: 'AiDramaAudioForm' })
-
-const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
-const emit = defineEmits<{ success: [] }>()
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false)
-const saving = ref(false)
-const formRef = ref()
-const formData = ref<Partial<AiDramaAudioRespVO> & Pick<AiDramaAudioRespVO, 'fileUrl'>>({
-  fileUrl: ''
-})
-const formRules = reactive({
-  fileUrl: [{ required: true, message: '音频文件不能为空', trigger: 'change' }]
-})
-
-/** 打开表单：编辑时复制一份音频（含使用的镜头），修改不影响列表 */
-const open = (audio?: AiDramaAudioRespVO) => {
-  dialogVisible.value = true
-  resetForm()
-  // DONE @AI：类似这种，是不是不要这么赋值？直接整个赋值？按照别的模块？（改为整个赋值）
-  if (audio) {
-    formData.value = {
-      ...audio,
-      storyboardIds: [...(audio.storyboardIds || [])],
-      volume: audio.volume ?? 0.12, // 未设置时，合成按默认音量 0.12 混入
-      startOffset: audio.startOffset ?? 0
-    }
-  }
-}
-defineExpose({ open })
-
-const submitForm = async () => {
-  await formRef.value.validate()
-  saving.value = true
-  try {
-    // DONE @AI：类似这种，不是直接 formData 提交？类似别的模块；（改为直接提交 formData）
-    const data = { ...formData.value, projectId: props.detail.project.id } as AiDramaAudioRespVO
-    if (data.id) {
-      await updateDramaAudio(data)
-    } else {
-      await createDramaAudio(data)
-    }
-    message.success('保存成功')
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 重置表单：整体替换，不残留上次编辑的编号、字段 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    type: AiDramaAudioTypeEnum.BGM,
-    name: '',
-    fileUrl: '',
-    storyboardIds: [],
-    volume: 1,
-    startOffset: 0
-  }
-  formRef.value?.clearValidate()
-}
-</script>

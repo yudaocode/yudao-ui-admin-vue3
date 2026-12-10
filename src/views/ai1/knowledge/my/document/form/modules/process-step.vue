@@ -1,64 +1,9 @@
-<template>
-  <div>
-    <div v-if="!documents.length" class="py-20px text-center text-gray-400">
-      没有新增文档：重复文件已按知识库的冲突动作处理。
-    </div>
-    <!-- 未导入的文件（跳过、不导入） -->
-    <div v-for="item in skippedItems" :key="item.name" class="mt-8px text-13px text-gray-500">
-      <el-tag
-        size="small"
-        :type="KnowledgeImportResultOptions[item.result]?.type as any"
-        class="mr-8px"
-      >
-        {{ KnowledgeImportResultOptions[item.result]?.label }}
-      </el-tag>
-      {{ item.name }}：{{ item.message }}
-    </div>
-    <!-- 文件处理结果 -->
-    <div class="mt-15px grid grid-cols-1 gap-2">
-      <div
-        v-for="doc in documents"
-        :key="doc.id"
-        class="flex items-center rounded-sm border-l-4 border-l-[#409eff] px-12px py-6px shadow-sm transition-all duration-300 hover:bg-[#ecf5ff]"
-      >
-        <div class="mr-10px flex min-w-[200px] items-center">
-          <Icon icon="ep:document" class="mr-8px text-[#409eff]" />
-          <span class="break-all text-[13px] text-[#303133]">{{ doc.name }}</span>
-        </div>
-        <div class="flex-1">
-          <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS" :value="doc.processStatus!" />
-          <span
-            v-if="doc.processErrorMessage"
-            class="ml-8px text-12px text-[var(--el-color-danger)]"
-          >
-            {{ doc.processErrorMessage }}
-          </span>
-        </div>
-        <div class="ml-10px text-[13px] text-[#606266]">
-          分段 {{ doc.chunkCount ?? '-' }} · 图片 {{ doc.imageCount ?? 0 }} ·
-          {{ getDictLabel(DICT_TYPE.AI_KNOWLEDGE_CHUNK_STRATEGY, doc.chunkStrategy) }} · Token 上限
-          {{ doc.chunkMaxTokens ?? '-' }}
-        </div>
-      </div>
-    </div>
-
-    <!-- 底部完成按钮 -->
-    <div class="mt-20px flex justify-end">
-      <el-button
-        :type="allProcessComplete ? 'success' : 'primary'"
-        :disabled="documents.length > 0 && !allProcessComplete"
-        @click="handleComplete"
-      >
-        完成
-      </el-button>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import type { AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
+
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { getKnowledgeDocument, getKnowledgeDocumentProcessList } from '@/api/ai1/knowledge/document'
+
 import {
   KnowledgeDocumentProcessStatusEnum,
   KnowledgeImportResultEnum,
@@ -94,14 +39,14 @@ const isFinished = (doc: AiKnowledgeDocumentRespVO) =>
 const allProcessComplete = computed(() => documents.value.every((doc) => isFinished(doc)))
 
 /** 完成按钮点击事件处理 */
-const handleComplete = () => {
+function handleComplete() {
   if (parent?.exposed?.handleBack) {
     parent.exposed.handleBack()
   }
 }
 
 /** 轮询文档处理进度 */
-const pollProcess = async () => {
+async function pollProcess() {
   const ids = documents.value.map((doc) => doc.id)
   try {
     const result = await getKnowledgeDocumentProcessList(ids)
@@ -133,3 +78,60 @@ onBeforeUnmount(() => {
   clearTimeout(pollingTimer)
 })
 </script>
+
+<template>
+  <div>
+    <div v-if="!documents.length" class="py-20px text-center text-gray-400">
+      没有新增文档：重复文件已按知识库的冲突动作处理。
+    </div>
+    <!-- 未导入的文件（跳过、不导入） -->
+    <div v-for="item in skippedItems" :key="item.name" class="mt-8px text-13px text-gray-500">
+      <el-tag
+        size="small"
+        :type="KnowledgeImportResultOptions[item.result]?.type as any"
+        class="mr-8px"
+      >
+        {{ KnowledgeImportResultOptions[item.result]?.label }}
+      </el-tag>
+      {{ item.name }}：{{ item.message }}
+    </div>
+    <!-- 文件处理结果 -->
+    <div class="mt-15px grid grid-cols-1 gap-2">
+      <div
+        v-for="doc in documents"
+        :key="doc.id"
+        class="flex items-center rounded-sm border-l-4 border-l-[#409eff] px-12px py-6px shadow-sm transition-all duration-300 hover:bg-[#ecf5ff]"
+      >
+        <div class="mr-10px flex min-w-[200px] items-center">
+          <Icon icon="ep:document" class="mr-8px text-[#409eff]" />
+          <span class="break-all text-[13px] text-[#303133]">{{ doc.name }}</span>
+        </div>
+        <div class="flex-1">
+          <DictTag :type="DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS" :value="doc.processStatus!" />
+          <span
+            v-if="doc.processErrorMessage"
+            class="ml-8px text-12px text-[var(--el-color-danger)]"
+          >
+            {{ doc.processErrorMessage }}
+          </span>
+        </div>
+        <div class="ml-10px text-[13px] text-[#606266]">
+          分段 {{ doc.chunkCount ?? '-' }} · 图片 {{ doc.imageCount ?? 0 }} ·
+          {{ getDictLabel(DICT_TYPE.AI_KNOWLEDGE_CHUNK_STRATEGY, doc.chunkStrategy) }} · Token 上限
+          {{ doc.chunkMaxTokens ?? '-' }}
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部完成按钮 -->
+    <div class="mt-20px flex justify-end">
+      <el-button
+        :type="allProcessComplete ? 'success' : 'primary'"
+        :disabled="documents.length > 0 && !allProcessComplete"
+        @click="handleComplete"
+      >
+        完成
+      </el-button>
+    </div>
+  </div>
+</template>

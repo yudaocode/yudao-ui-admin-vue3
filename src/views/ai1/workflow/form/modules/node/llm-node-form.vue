@@ -1,4 +1,26 @@
 <!-- AI 工作流：大模型节点配置 -->
+<script setup lang="ts">
+import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { ModelSelect } from '@/views/ai1/model/components'
+import NodeReferenceTags from './node-reference-tags.vue'
+
+defineOptions({ name: 'AiWorkflowLlmNodeForm' })
+
+defineProps<{
+  references: string[] // 可引用变量
+}>()
+
+const config = defineModel<Record<string, any>>('config', { required: true })
+
+const focusedField = ref<'systemPrompt' | 'userPrompt'>('userPrompt')
+
+/** 点击变量：追加到最近聚焦的提示词 */
+function handleInsert(reference: string) {
+  const field = focusedField.value
+  config.value[field] = (config.value[field] || '') + reference
+}
+</script>
+
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="对话模型" required>
@@ -87,26 +109,3 @@
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </el-form>
 </template>
-
-<script setup lang="ts">
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
-import { ModelSelect } from '@/views/ai1/model/components'
-import NodeReferenceTags from './node-reference-tags.vue'
-
-/** AI 工作流：大模型节点配置 */
-defineOptions({ name: 'AiWorkflowLlmNodeForm' })
-
-defineProps<{
-  references: string[] // 可引用变量
-}>()
-
-const config = defineModel<Record<string, any>>('config', { required: true })
-
-const focusedField = ref<'systemPrompt' | 'userPrompt'>('userPrompt')
-
-/** 点击变量：追加到最近聚焦的提示词 */
-const handleInsert = (reference: string) => {
-  const field = focusedField.value
-  config.value[field] = (config.value[field] || '') + reference
-}
-</script>

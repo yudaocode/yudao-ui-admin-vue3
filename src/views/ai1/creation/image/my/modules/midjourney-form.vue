@@ -1,4 +1,282 @@
 <!-- AI 绘图：Midjourney 的创作表单（五种模式；参数按版本门禁） -->
+<script setup lang="ts">
+import type { AiImageRespVO, AiMidjourneyImagineReqVO } from '@/api/ai1/creation/image'
+import type { AiModelRespVO } from '@/api/ai1/model'
+
+import { PropType } from 'vue'
+
+import {
+  midjourneyBlend,
+  midjourneyImagine,
+  midjourneySwapFace,
+  optimizePrompt
+} from '@/api/ai1/creation/image'
+import { ImageHotEnglishWords } from '@/views/ai1/utils/constants'
+
+import {
+  AiImageInputRoleEnum,
+  AiImageModeEnum,
+  MJ_ADAPTER,
+  MJ_BLEND_DIMENSIONS,
+  MJ_DEFAULT_VERSION,
+  MJ_IMAGE_MAX_MB,
+  MJ_MODES,
+  MJ_RATIOS,
+  MJ_VERSIONS,
+  buildMidjourneyPrompt,
+  getMjVersion,
+  getMjVersionByFlag
+} from '../../constants'
+
+defineOptions({ name: 'AiImageMidjourneyForm' })
+
+const props = defineProps({
+  model: {
+    type: Object as PropType<AiModelRespVO>,
+    required: true
+  }
+})
+const emit = defineEmits<{ submitted: [] }>()
+
+const message = useMessage()
+
+const PROMPT_MAX = 1200 // 与 AiMidjourneyImagineReqVO.prompt 上限一致
+const NEGATIVE_PROMPT_MAX = 2000
+const IMAGE_ACCEPT = ['image/png', 'image/jpeg', 'image/webp']
+
+const mode = ref<number>(AiImageModeEnum.MIDJOURNEY_IMAGINE) // 子模式
+
+/** 文生图、图生图、一致性的参数 */
+const buildInitialFormData = () => ({
+  prompt: '',
+  negativePrompt: '',
+  aspectRatio: '1:1',
+  quality: 0, // 0 表示默认：不发送 --q
+  stylize: undefined as number | undefined,
+  chaos: undefined as number | undefined,
+  seed: -1,
+  tile: false,
+  raw: false,
+  hd: false,
+  referenceImageUrls: [] as string[],
+  imageWeight: 1,
+  crefUrl: '',
+  characterWeight: 100,
+  srefUrl: '',
+  styleWeight: 100,
+  styleVersion: undefined as number | undefined
+})
+const formData = ref(buildInitialFormData())
+const versionKey = ref(MJ_DEFAULT_VERSION)
+const version = computed(() => getMjVersion(versionKey.value))
+const styleVersionEnabled = ref(false) // 是否附加 --sv
+
+const blendImageUrls = ref<string[]>([]) // 融图、换脸的参数
+const dimensions = ref('SQUARE')
+const swapSourceUrl = ref('')
+const swapTargetUrl = ref('')
+
+const getChipClass = (active: boolean) => [
+  'flex cursor-pointer flex-col gap-2px border border-[var(--el-border-color)] rounded-6px border-solid px-10px py-6px leading-18px',
+  active
+    ? '!border-[var(--el-color-primary)] bg-[var(--el-color-primary-light-9)]'
+    : 'hover:border-[var(--el-border-color-darker)]'
+]
+
+/** 切换版本：清除新版本不支持的参数（不显示、不发送） */
+function handleVersionChange(key: string) {
+  versionKey.value = key
+  const current = version.value
+  const data = formData.value
+  if (data.quality && !current.quality.includes(data.quality)) {
+    data.quality = 0
+  }
+  if (!current.raw) {
+    data.raw = false
+  }
+  if (!current.hd) {
+    data.hd = false
+  }
+  data.imageWeight = current.iw ? Math.min(data.imageWeight, current.iw.max) : 1
+  if (!current.cref) {
+    data.crefUrl = ''
+  }
+  if (!current.sv) {
+    styleVersionEnabled.value = false
+  } else {
+    data.styleVersion = current.sv.default
+  }
+}
+
+/** 构建文生图、图生图、一致性的请求 */
+function buildImagineReqVO(): AiMidjourneyImagineReqVO {
+  const data = formData.value
+  const current = version.value
+  const isImage = mode.value === AiImageModeEnum.MIDJOURNEY_IMAGE
+  const isConsistency = mode.value === AiImageModeEnum.MIDJOURNEY_CONSISTENCY
+  const srefUrl = isConsistency && data.srefUrl ? data.srefUrl : undefined
+  return {
+    modelId: props.model.id,
+    mode: mode.value,
+    prompt: data.prompt,
+    negativePrompt: data.negativePrompt || undefined,
+    version: current.flag,
+    aspectRatio: data.aspectRatio,
+    quality: current.quality.length && data.quality ? data.quality : undefined,
+    stylize: data.stylize ?? undefined,
+    chaos: data.chaos ?? undefined,
+    seed: data.seed ?? -1,
+    tile: data.tile,
+    raw: current.raw ? data.raw : false,
+    hd: current.hd ? data.hd : false,
+    referenceImageUrls: isImage ? data.referenceImageUrls : undefined,
+    imageWeight: isImage && current.iw ? data.imageWeight : undefined,
+    crefUrl: isConsistency && current.cref && data.crefUrl ? data.crefUrl : undefined,
+    characterWeight:
+      isConsistency && current.cref && data.crefUrl ? data.characterWeight : undefined,
+    srefUrl,
+    styleWeight: srefUrl ? data.styleWeight : undefined,
+    styleVersion:
+      srefUrl && current.sv && styleVersionEnabled.value
+        ? (data.styleVersion ?? current.sv.default)
+        : undefined
+  }
+}
+
+const finalPrompt = computed(() => buildMidjourneyPrompt(buildImagineReqVO())) // 提交预览：与后端拼接的 finalPrompt 一致
+
+/** 随机热词 */
+function handleRandomHotWord() {
+  formData.value.prompt =
+    ImageHotEnglishWords[Math.floor(Math.random() * ImageHotEnglishWords.length)]
+}
+
+const optimizing = ref(false)
+/** 生成专业绘画指令 */
+async function handleOptimizePrompt() {
+  if (!formData.value.prompt?.trim()) {
+    message.warning('请先输入画面描述')
+    return
+  }
+  optimizing.value = true
+  try {
+    const prompt: string = await optimizePrompt(formData.value.prompt)
+    formData.value.prompt = prompt.slice(0, PROMPT_MAX)
+  } finally {
+    optimizing.value = false
+  }
+}
+
+const submitting = ref(false)
+/** 提交 */
+async function handleSubmit() {
+  // 1. 校验各模式需要的图片
+  const data = formData.value
+  if (mode.value === AiImageModeEnum.MIDJOURNEY_BLEND) {
+    if (blendImageUrls.value.length < 2) {
+      message.warning('融图需要 2–5 张图片')
+      return
+    }
+  } else if (mode.value === AiImageModeEnum.MIDJOURNEY_SWAP_FACE) {
+    if (!swapSourceUrl.value || !swapTargetUrl.value) {
+      message.warning('请上传来源脸与目标图')
+      return
+    }
+  } else {
+    if (!data.prompt?.trim()) {
+      message.warning('请输入画面描述')
+      return
+    }
+    if (mode.value === AiImageModeEnum.MIDJOURNEY_IMAGE && data.referenceImageUrls.length === 0) {
+      message.warning('图生图至少需要 1 张参考图')
+      return
+    }
+    if (
+      mode.value === AiImageModeEnum.MIDJOURNEY_CONSISTENCY &&
+      !(version.value.cref && data.crefUrl) &&
+      !data.srefUrl
+    ) {
+      message.warning('一致性至少需要 1 张角色或风格参考图')
+      return
+    }
+  }
+
+  // 2. 按模式提交
+  submitting.value = true
+  try {
+    if (mode.value === AiImageModeEnum.MIDJOURNEY_BLEND) {
+      await midjourneyBlend({
+        modelId: props.model.id,
+        imageUrls: blendImageUrls.value,
+        dimensions: dimensions.value
+      })
+    } else if (mode.value === AiImageModeEnum.MIDJOURNEY_SWAP_FACE) {
+      await midjourneySwapFace({
+        modelId: props.model.id,
+        sourceUrl: swapSourceUrl.value,
+        targetUrl: swapTargetUrl.value
+      })
+    } else {
+      await midjourneyImagine(buildImagineReqVO())
+    }
+    message.success('已提交，生成结果见右侧我的作品')
+    emit('submitted')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 重新生成：按原记录的模式回填 */
+function setValues(image: AiImageRespVO) {
+  const getImageUrls = (role: string) =>
+    (image.inputImages || []).filter((item) => item.role === role).map((item) => item.url)
+  const isRegenerateMode = MJ_MODES.some((item) => item.mode === image.mode)
+  mode.value = isRegenerateMode ? image.mode : AiImageModeEnum.MIDJOURNEY_IMAGINE
+  const options = image.midjourneyOptions || {}
+  if (mode.value === AiImageModeEnum.MIDJOURNEY_BLEND) {
+    blendImageUrls.value = getImageUrls(AiImageInputRoleEnum.BLEND)
+    dimensions.value = options.dimensions || 'SQUARE'
+    return
+  }
+  if (mode.value === AiImageModeEnum.MIDJOURNEY_SWAP_FACE) {
+    swapSourceUrl.value = getImageUrls(AiImageInputRoleEnum.SWAP_SOURCE)[0] || ''
+    swapTargetUrl.value = getImageUrls(AiImageInputRoleEnum.SWAP_TARGET)[0] || ''
+    return
+  }
+  // 文生图、图生图、一致性：版本不在常量中时使用默认版本
+  versionKey.value = getMjVersionByFlag(options.version)?.key || MJ_DEFAULT_VERSION
+  const data = buildInitialFormData()
+  data.prompt = image.prompt
+  data.negativePrompt = image.negativePrompt || ''
+  if (options.aspectRatio && MJ_RATIOS.includes(options.aspectRatio)) {
+    data.aspectRatio = options.aspectRatio
+  }
+  data.quality = options.quality ?? 0
+  data.stylize = options.stylize ?? undefined
+  data.chaos = options.chaos ?? undefined
+  data.seed = options.seed ?? -1
+  data.tile = !!options.tile
+  data.raw = !!options.raw
+  data.hd = !!options.hd
+  data.referenceImageUrls = getImageUrls(AiImageInputRoleEnum.REFERENCE).slice(0, 5)
+  data.imageWeight = options.imageWeight ?? 1
+  data.crefUrl = getImageUrls(AiImageInputRoleEnum.CREF)[0] || ''
+  data.characterWeight = options.characterWeight ?? 100
+  data.srefUrl = getImageUrls(AiImageInputRoleEnum.SREF)[0] || ''
+  data.styleWeight = options.styleWeight ?? 100
+  data.styleVersion = options.styleVersion ?? undefined
+  styleVersionEnabled.value = options.styleVersion != null
+  formData.value = data
+  // 回填后按版本清除不支持的参数
+  handleVersionChange(versionKey.value)
+  if (options.styleVersion != null) {
+    formData.value.styleVersion = options.styleVersion
+  }
+}
+
+defineExpose({ setValues })
+</script>
+
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <!-- 参数区单独滚动；生成按钮在下方单独占一行（与 AI 对话左侧底栏的布局方式一致） -->
@@ -308,280 +586,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { PropType } from 'vue'
-import type { AiImageRespVO, AiMidjourneyImagineReqVO } from '@/api/ai1/creation/image'
-import {
-  midjourneyBlend,
-  midjourneyImagine,
-  midjourneySwapFace,
-  optimizePrompt
-} from '@/api/ai1/creation/image'
-import type { AiModelRespVO } from '@/api/ai1/model'
-import { ImageHotEnglishWords } from '@/views/ai1/utils/constants'
-import {
-  AiImageInputRoleEnum,
-  AiImageModeEnum,
-  MJ_ADAPTER,
-  MJ_BLEND_DIMENSIONS,
-  MJ_DEFAULT_VERSION,
-  MJ_IMAGE_MAX_MB,
-  MJ_MODES,
-  MJ_RATIOS,
-  MJ_VERSIONS,
-  buildMidjourneyPrompt,
-  getMjVersion,
-  getMjVersionByFlag
-} from '../../constants'
-
-defineOptions({ name: 'AiImageMidjourneyForm' })
-
-const props = defineProps({
-  model: {
-    type: Object as PropType<AiModelRespVO>,
-    required: true
-  }
-})
-const emit = defineEmits(['submitted'])
-
-const message = useMessage() // 消息弹窗
-
-const PROMPT_MAX = 1200 // 与 AiMidjourneyImagineReqVO.prompt 上限一致
-const NEGATIVE_PROMPT_MAX = 2000
-const IMAGE_ACCEPT = ['image/png', 'image/jpeg', 'image/webp']
-
-const mode = ref<number>(AiImageModeEnum.MIDJOURNEY_IMAGINE) // 子模式
-
-/** 文生图、图生图、一致性的参数 */
-const buildInitialFormData = () => ({
-  prompt: '',
-  negativePrompt: '',
-  aspectRatio: '1:1',
-  quality: 0, // 0 表示默认：不发送 --q
-  stylize: undefined as number | undefined,
-  chaos: undefined as number | undefined,
-  seed: -1,
-  tile: false,
-  raw: false,
-  hd: false,
-  referenceImageUrls: [] as string[],
-  imageWeight: 1,
-  crefUrl: '',
-  characterWeight: 100,
-  srefUrl: '',
-  styleWeight: 100,
-  styleVersion: undefined as number | undefined
-})
-const formData = ref(buildInitialFormData())
-const versionKey = ref(MJ_DEFAULT_VERSION)
-const version = computed(() => getMjVersion(versionKey.value))
-const styleVersionEnabled = ref(false) // 是否附加 --sv
-
-/** 融图、换脸的参数 */
-const blendImageUrls = ref<string[]>([])
-const dimensions = ref('SQUARE')
-const swapSourceUrl = ref('')
-const swapTargetUrl = ref('')
-
-const getChipClass = (active: boolean) => [
-  'flex cursor-pointer flex-col gap-2px border border-[var(--el-border-color)] rounded-6px border-solid px-10px py-6px leading-18px',
-  active
-    ? '!border-[var(--el-color-primary)] bg-[var(--el-color-primary-light-9)]'
-    : 'hover:border-[var(--el-border-color-darker)]'
-]
-
-/** 切换版本：清除新版本不支持的参数（不显示、不发送） */
-const handleVersionChange = (key: string) => {
-  versionKey.value = key
-  const current = version.value
-  const data = formData.value
-  if (data.quality && !current.quality.includes(data.quality)) {
-    data.quality = 0
-  }
-  if (!current.raw) {
-    data.raw = false
-  }
-  if (!current.hd) {
-    data.hd = false
-  }
-  data.imageWeight = current.iw ? Math.min(data.imageWeight, current.iw.max) : 1
-  if (!current.cref) {
-    data.crefUrl = ''
-  }
-  if (!current.sv) {
-    styleVersionEnabled.value = false
-  } else {
-    data.styleVersion = current.sv.default
-  }
-}
-
-/** 构建文生图、图生图、一致性的请求 */
-const buildImagineReqVO = (): AiMidjourneyImagineReqVO => {
-  const data = formData.value
-  const current = version.value
-  const isImage = mode.value === AiImageModeEnum.MIDJOURNEY_IMAGE
-  const isConsistency = mode.value === AiImageModeEnum.MIDJOURNEY_CONSISTENCY
-  const srefUrl = isConsistency && data.srefUrl ? data.srefUrl : undefined
-  return {
-    modelId: props.model.id,
-    mode: mode.value,
-    prompt: data.prompt,
-    negativePrompt: data.negativePrompt || undefined,
-    version: current.flag,
-    aspectRatio: data.aspectRatio,
-    quality: current.quality.length && data.quality ? data.quality : undefined,
-    stylize: data.stylize ?? undefined,
-    chaos: data.chaos ?? undefined,
-    seed: data.seed ?? -1,
-    tile: data.tile,
-    raw: current.raw ? data.raw : false,
-    hd: current.hd ? data.hd : false,
-    referenceImageUrls: isImage ? data.referenceImageUrls : undefined,
-    imageWeight: isImage && current.iw ? data.imageWeight : undefined,
-    crefUrl: isConsistency && current.cref && data.crefUrl ? data.crefUrl : undefined,
-    characterWeight:
-      isConsistency && current.cref && data.crefUrl ? data.characterWeight : undefined,
-    srefUrl,
-    styleWeight: srefUrl ? data.styleWeight : undefined,
-    styleVersion:
-      srefUrl && current.sv && styleVersionEnabled.value
-        ? (data.styleVersion ?? current.sv.default)
-        : undefined
-  }
-}
-
-/** 提交预览：与后端拼接的 finalPrompt 一致 */
-const finalPrompt = computed(() => buildMidjourneyPrompt(buildImagineReqVO()))
-
-/** 随机热词 */
-const handleRandomHotWord = () => {
-  formData.value.prompt =
-    ImageHotEnglishWords[Math.floor(Math.random() * ImageHotEnglishWords.length)]
-}
-
-/** 生成专业绘画指令 */
-const optimizing = ref(false)
-const handleOptimizePrompt = async () => {
-  if (!formData.value.prompt?.trim()) {
-    message.warning('请先输入画面描述')
-    return
-  }
-  optimizing.value = true
-  try {
-    const prompt: string = await optimizePrompt(formData.value.prompt)
-    formData.value.prompt = prompt.slice(0, PROMPT_MAX)
-  } finally {
-    optimizing.value = false
-  }
-}
-
-/** 提交 */
-const submitting = ref(false)
-const handleSubmit = async () => {
-  // 1. 校验各模式需要的图片
-  const data = formData.value
-  if (mode.value === AiImageModeEnum.MIDJOURNEY_BLEND) {
-    if (blendImageUrls.value.length < 2) {
-      message.warning('融图需要 2–5 张图片')
-      return
-    }
-  } else if (mode.value === AiImageModeEnum.MIDJOURNEY_SWAP_FACE) {
-    if (!swapSourceUrl.value || !swapTargetUrl.value) {
-      message.warning('请上传来源脸与目标图')
-      return
-    }
-  } else {
-    if (!data.prompt?.trim()) {
-      message.warning('请输入画面描述')
-      return
-    }
-    if (mode.value === AiImageModeEnum.MIDJOURNEY_IMAGE && data.referenceImageUrls.length === 0) {
-      message.warning('图生图至少需要 1 张参考图')
-      return
-    }
-    if (
-      mode.value === AiImageModeEnum.MIDJOURNEY_CONSISTENCY &&
-      !(version.value.cref && data.crefUrl) &&
-      !data.srefUrl
-    ) {
-      message.warning('一致性至少需要 1 张角色或风格参考图')
-      return
-    }
-  }
-
-  // 2. 按模式提交
-  submitting.value = true
-  try {
-    if (mode.value === AiImageModeEnum.MIDJOURNEY_BLEND) {
-      await midjourneyBlend({
-        modelId: props.model.id,
-        imageUrls: blendImageUrls.value,
-        dimensions: dimensions.value
-      })
-    } else if (mode.value === AiImageModeEnum.MIDJOURNEY_SWAP_FACE) {
-      await midjourneySwapFace({
-        modelId: props.model.id,
-        sourceUrl: swapSourceUrl.value,
-        targetUrl: swapTargetUrl.value
-      })
-    } else {
-      await midjourneyImagine(buildImagineReqVO())
-    }
-    message.success('已提交，生成结果见右侧我的作品')
-    emit('submitted')
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 重新生成：按原记录的模式回填 */
-const setValues = (image: AiImageRespVO) => {
-  const getImageUrls = (role: string) =>
-    (image.inputImages || []).filter((item) => item.role === role).map((item) => item.url)
-  const isRegenerateMode = MJ_MODES.some((item) => item.mode === image.mode)
-  mode.value = isRegenerateMode ? image.mode : AiImageModeEnum.MIDJOURNEY_IMAGINE
-  const options = image.midjourneyOptions || {}
-  if (mode.value === AiImageModeEnum.MIDJOURNEY_BLEND) {
-    blendImageUrls.value = getImageUrls(AiImageInputRoleEnum.BLEND)
-    dimensions.value = options.dimensions || 'SQUARE'
-    return
-  }
-  if (mode.value === AiImageModeEnum.MIDJOURNEY_SWAP_FACE) {
-    swapSourceUrl.value = getImageUrls(AiImageInputRoleEnum.SWAP_SOURCE)[0] || ''
-    swapTargetUrl.value = getImageUrls(AiImageInputRoleEnum.SWAP_TARGET)[0] || ''
-    return
-  }
-  // 文生图、图生图、一致性：版本不在常量中时使用默认版本
-  versionKey.value = getMjVersionByFlag(options.version)?.key || MJ_DEFAULT_VERSION
-  const data = buildInitialFormData()
-  data.prompt = image.prompt
-  data.negativePrompt = image.negativePrompt || ''
-  if (options.aspectRatio && MJ_RATIOS.includes(options.aspectRatio)) {
-    data.aspectRatio = options.aspectRatio
-  }
-  data.quality = options.quality ?? 0
-  data.stylize = options.stylize ?? undefined
-  data.chaos = options.chaos ?? undefined
-  data.seed = options.seed ?? -1
-  data.tile = !!options.tile
-  data.raw = !!options.raw
-  data.hd = !!options.hd
-  data.referenceImageUrls = getImageUrls(AiImageInputRoleEnum.REFERENCE).slice(0, 5)
-  data.imageWeight = options.imageWeight ?? 1
-  data.crefUrl = getImageUrls(AiImageInputRoleEnum.CREF)[0] || ''
-  data.characterWeight = options.characterWeight ?? 100
-  data.srefUrl = getImageUrls(AiImageInputRoleEnum.SREF)[0] || ''
-  data.styleWeight = options.styleWeight ?? 100
-  data.styleVersion = options.styleVersion ?? undefined
-  styleVersionEnabled.value = options.styleVersion != null
-  formData.value = data
-  // 回填后按版本清除不支持的参数
-  handleVersionChange(versionKey.value)
-  if (options.styleVersion != null) {
-    formData.value.styleVersion = options.styleVersion
-  }
-}
-
-defineExpose({ setValues })
-</script>

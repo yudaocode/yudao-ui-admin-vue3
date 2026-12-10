@@ -1,61 +1,20 @@
 <!-- AI 短剧 3D 导演：三维编辑视口与摄影机监看 -->
-<template>
-  <div class="director-viewport relative min-h-0 min-w-0 overflow-hidden bg-#eef2f7">
-    <div ref="hostRef" class="absolute inset-0"></div>
-    <div class="absolute left-12px top-12px flex gap-6px">
-      <el-button size="small" @click="focus('perspective')">透视视图</el-button>
-      <el-button size="small" @click="focus('top')">俯视布局</el-button>
-      <el-button size="small" :disabled="!selected" @click="focus('selected')">聚焦选择</el-button>
-      <el-button size="small" @click="useView">当前视角设为机位</el-button>
-    </div>
-    <div
-      class="pointer-events-none absolute bottom-12px left-12px text-12px text-[var(--el-text-color-secondary)]"
-    >
-      {{
-        tool === 'pose' ? '姿态编辑：点击身体部位，再拖动旋转环' : '左键旋转 / 滚轮缩放 / 右键平移'
-      }}
-      <div class="mt-4px">蓝线：人物路线；黄线：运镜路线</div>
-    </div>
-    <div
-      class="director-monitor pointer-events-none absolute bottom-12px right-12px overflow-hidden border border-[var(--el-border-color)] rounded-6px border-solid bg-[var(--el-bg-color)]"
-      :class="document.aspect === '9:16' ? 'w-140px' : 'w-260px'"
-    >
-      <div class="flex justify-between px-10px py-6px text-12px">
-        <span>摄影机监看</span>
-        <span class="text-[var(--el-text-color-secondary)]"
-          >{{ document.aspect }} · {{ document.fps }} fps</span
-        >
-      </div>
-      <div
-        ref="monitorRef"
-        class="w-full overflow-hidden"
-        :style="{ aspectRatio: document.aspect === '16:9' ? '16/9' : '9/16' }"
-      ></div>
-    </div>
-    <el-alert
-      v-if="failure"
-      :title="failure"
-      type="error"
-      :closable="false"
-      class="!absolute left-12px right-12px top-56px"
-    />
-  </div>
-</template>
-
 <script setup lang="ts">
+import type { DirectorDocument, DirectorJoint, Vec3 } from '../director'
+import type { DirectorWorld } from '../director-scene'
+
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js'
-import { objectAt, type DirectorDocument, type DirectorJoint, type Vec3 } from '../director'
+
+import { objectAt } from '../director'
 import {
   applyDirectorFrame,
   createDirectorWorld,
   directorRenderer,
-  disposeDirectorWorld,
-  type DirectorWorld
+  disposeDirectorWorld
 } from '../director-scene'
 
-/** AI 短剧 3D 导演：视口 */
 defineOptions({ name: 'AiDramaDirectorViewport' })
 
 const props = defineProps<{
@@ -91,10 +50,11 @@ let observer: ResizeObserver | undefined
 let start: [number, number] = [0, 0]
 let wasDragging = false
 let jointStart: Vec3 = [0, 0, 0]
-let positionStart = new T.Vector3() // 拖动前的渲染位置：接地的角色渲染时带有贴地补偿，只回写拖动的位移
+/** 拖动前的渲染位置：接地的角色渲染时带有贴地补偿，只回写拖动的位移 */
+let positionStart = new T.Vector3()
 
 /** 把变换手柄挂到选中的对象（姿态编辑时为关节、机位时为相机标记） */
-const attach = () => {
+function attach() {
   if (!world || !transform) {
     return
   }
@@ -122,7 +82,7 @@ const attach = () => {
   transform.showY = true
 }
 
-const rebuild = () => {
+function rebuild() {
   if (!renderer) {
     return
   }
@@ -141,7 +101,7 @@ const rebuild = () => {
   attach()
 }
 
-const resize = () => {
+function resize() {
   if (renderer && hostRef.value) {
     const { width, height } = hostRef.value.getBoundingClientRect()
     renderer.setSize(Math.max(1, width), Math.max(1, height))
@@ -158,13 +118,13 @@ const resize = () => {
   }
 }
 
-const handlePointerDown = (event: PointerEvent) => {
+function handlePointerDown(event: PointerEvent) {
   start = [event.clientX, event.clientY]
   wasDragging = false
 }
 
 /** 点击选择：对象、关节、路线上的关键帧 */
-const handlePointerUp = (event: PointerEvent) => {
+function handlePointerUp(event: PointerEvent) {
   if (!world || !renderer || wasDragging || props.playing) {
     return
   }
@@ -203,7 +163,7 @@ const handlePointerUp = (event: PointerEvent) => {
   }
 }
 
-const focus = (mode: 'perspective' | 'top' | 'selected') => {
+function focus(mode: 'perspective' | 'top' | 'selected') {
   if (!orbit || !world) {
     return
   }
@@ -232,7 +192,7 @@ const focus = (mode: 'perspective' | 'top' | 'selected') => {
 }
 
 /** 当前编辑视角设为机位：position 为机位，scale 位置传拍摄目标 */
-const useView = () => {
+function useView() {
   if (orbit) {
     emit('transform', 'view', editor.position.toArray() as Vec3, 0, orbit.target.toArray() as Vec3)
   }
@@ -369,6 +329,49 @@ onBeforeUnmount(() => {
 defineExpose({ focus })
 // DONE @AI：unocss（定位、尺寸、边框改为 UnoCSS；three 画布的 :deep(canvas) 样式保留）
 </script>
+
+<template>
+  <div class="director-viewport relative min-h-0 min-w-0 overflow-hidden bg-#eef2f7">
+    <div ref="hostRef" class="absolute inset-0"></div>
+    <div class="absolute left-12px top-12px flex gap-6px">
+      <el-button size="small" @click="focus('perspective')">透视视图</el-button>
+      <el-button size="small" @click="focus('top')">俯视布局</el-button>
+      <el-button size="small" :disabled="!selected" @click="focus('selected')">聚焦选择</el-button>
+      <el-button size="small" @click="useView">当前视角设为机位</el-button>
+    </div>
+    <div
+      class="pointer-events-none absolute bottom-12px left-12px text-12px text-[var(--el-text-color-secondary)]"
+    >
+      {{
+        tool === 'pose' ? '姿态编辑：点击身体部位，再拖动旋转环' : '左键旋转 / 滚轮缩放 / 右键平移'
+      }}
+      <div class="mt-4px">蓝线：人物路线；黄线：运镜路线</div>
+    </div>
+    <div
+      class="director-monitor pointer-events-none absolute bottom-12px right-12px overflow-hidden border border-[var(--el-border-color)] rounded-6px border-solid bg-[var(--el-bg-color)]"
+      :class="document.aspect === '9:16' ? 'w-140px' : 'w-260px'"
+    >
+      <div class="flex justify-between px-10px py-6px text-12px">
+        <span>摄影机监看</span>
+        <span class="text-[var(--el-text-color-secondary)]"
+          >{{ document.aspect }} · {{ document.fps }} fps</span
+        >
+      </div>
+      <div
+        ref="monitorRef"
+        class="w-full overflow-hidden"
+        :style="{ aspectRatio: document.aspect === '16:9' ? '16/9' : '9/16' }"
+      ></div>
+    </div>
+    <el-alert
+      v-if="failure"
+      :title="failure"
+      type="error"
+      :closable="false"
+      class="!absolute left-12px right-12px top-56px"
+    />
+  </div>
+</template>
 
 <style lang="scss" scoped>
 .director-viewport :deep(canvas) {
