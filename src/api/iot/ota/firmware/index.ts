@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** IoT OTA 固件分页 Request VO */
 export interface IotOtaFirmwarePageReqVO extends PageParam {
   name?: string // 固件名称
-  productId?: number // 产品标识
+  productId?: number // 产品编号
   createTime?: string[] // 创建时间
 }
 
@@ -47,7 +47,7 @@ export const getOtaFirmwarePage = async (params: IotOtaFirmwarePageReqVO) => {
   })
 }
 
-/** 查询 OTA 固件详情 */
+/** 查询 OTA 固件 */
 export const getOtaFirmware = async (id: number) => {
   return await request.get<IotOtaFirmwareRespVO>({ url: `/iot/ota/firmware/get?id=` + id })
 }
@@ -57,7 +57,7 @@ export const createOtaFirmware = async (data: IotOtaFirmwareCreateReqVO) => {
   return await request.post<number>({ url: `/iot/ota/firmware/create`, data })
 }
 
-/** 修改 OTA 固件 */
+/** 更新 OTA 固件 */
 export const updateOtaFirmware = async (data: IotOtaFirmwareUpdateReqVO) => {
   return await request.put<boolean>({ url: `/iot/ota/firmware/update`, data })
 }

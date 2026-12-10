@@ -25,7 +25,7 @@ export interface IotStatisticsDeviceMessageSummaryByDateRespVO {
 
 /** IoT 统计 - 设备消息统计 Request VO */
 export interface IotStatisticsDeviceMessageReqVO {
-  interval: number // 时间间隔类型
+  interval: number // 时间间隔类型，参见 DateIntervalEnum 枚举
   times?: string[] // 时间范围
 }
 
@@ -45,7 +45,7 @@ export const getStatisticsSummary = async () => {
   return await request.get<IotStatisticsSummaryRespVO>({ url: `/iot/statistics/get-summary` })
 }
 
-/** 获取设备消息的数据统计 */
+/** 查询设备消息的数据统计 */
 export const getDeviceMessageSummaryByDate = async (params: IotStatisticsDeviceMessageReqVO) => {
   return await request.get<IotStatisticsDeviceMessageSummaryByDateRespVO[]>({
     url: `/iot/statistics/get-device-message-summary-by-date`,

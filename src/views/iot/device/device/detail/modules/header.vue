@@ -1,4 +1,45 @@
 <!-- 设备信息（头部） -->
+<script setup lang="ts">
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+
+import { useClipboard } from '@vueuse/core'
+
+import { DeviceForm } from '@/views/iot/device/device/components'
+
+const { product, device } = defineProps<{ product: IotProductRespVO; device: IotDeviceRespVO }>()
+const emit = defineEmits<{ refresh: [] }>()
+
+const message = useMessage()
+const { t } = useI18n()
+const router = useRouter()
+
+const formRef = ref<InstanceType<typeof DeviceForm>>()
+
+/** 编辑设备 */
+function handleForm(type: string, id?: number) {
+  formRef.value!.open(type, id)
+}
+
+/** 复制到剪贴板 */
+async function copyToClipboard(text: string) {
+  const { copy, copied, isSupported } = useClipboard({ legacy: true, source: text })
+  if (!isSupported) {
+    message.error(t('common.copyError'))
+    return
+  }
+  await copy()
+  if (unref(copied)) {
+    message.success(t('common.copySuccess'))
+  }
+}
+
+/** 查看产品详情 */
+function goToProductDetail(productId: number) {
+  router.push({ name: 'IoTProductDetail', params: { id: productId } })
+}
+</script>
+
 <template>
   <div>
     <div class="flex items-start justify-between">
@@ -12,7 +53,7 @@
       <div>
         <!-- 右上：按钮 -->
         <el-button
-          @click="openForm('update', device.id)"
+          @click="handleForm('update', device.id)"
           v-hasPermi="['iot:device:update']"
           v-if="product.status === 0"
         >
@@ -32,43 +73,6 @@
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>
-  <!-- 表单弹窗：添加/修改 -->
+  <!-- 表单弹窗 -->
   <DeviceForm ref="formRef" @success="emit('refresh')" />
 </template>
-<script setup lang="ts">
-import DeviceForm from '@/views/iot/device/device/modules/form.vue'
-import type { IotProductRespVO } from '@/api/iot/product/product'
-import type { IotDeviceRespVO } from '@/api/iot/device/device'
-import { useClipboard } from '@vueuse/core'
-
-const message = useMessage()
-const { t } = useI18n() // 国际化
-const router = useRouter()
-
-const { product, device } = defineProps<{ product: IotProductRespVO; device: IotDeviceRespVO }>()
-const emit = defineEmits(['refresh'])
-
-/** 操作修改 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 复制到剪贴板方法 */
-const copyToClipboard = async (text: string) => {
-  const { copy, copied, isSupported } = useClipboard({ legacy: true, source: text })
-  if (!isSupported) {
-    message.error(t('common.copyError'))
-    return
-  }
-  await copy()
-  if (unref(copied)) {
-    message.success(t('common.copySuccess'))
-  }
-}
-
-/** 跳转到产品详情页面 */
-const goToProductDetail = (productId: number) => {
-  router.push({ name: 'IoTProductDetail', params: { id: productId } })
-}
-</script>

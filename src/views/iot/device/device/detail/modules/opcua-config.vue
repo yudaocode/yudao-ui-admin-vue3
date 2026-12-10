@@ -1,4 +1,135 @@
 <!-- OPC UA 配置 -->
+<script lang="ts" setup>
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotDeviceOpcUaConfigRespVO } from '@/api/iot/device/opcua/config'
+import type {
+  IotDeviceOpcUaPointPageReqVO,
+  IotDeviceOpcUaPointRespVO
+} from '@/api/iot/device/opcua/point'
+import type { IotThingModelRespVO } from '@/api/iot/thing-model'
+
+import { getDeviceOpcUaConfig } from '@/api/iot/device/opcua/config'
+import { deleteDeviceOpcUaPoint, getDeviceOpcUaPointPage } from '@/api/iot/device/opcua/point'
+import { DICT_TYPE } from '@/utils/dict'
+import {
+  OpcUaAuthTypeEnum,
+  OpcUaAuthTypeOptions,
+  OpcUaCollectModeOptions,
+  OpcUaSecurityModeEnum
+} from '@/views/iot/utils/constants'
+import DeviceOpcUaConfigForm from './opcua-config-form.vue'
+import DeviceOpcUaPointForm from './opcua-point-form.vue'
+
+defineOptions({ name: 'DeviceOpcUaConfig' })
+
+const props = defineProps<{
+  device: IotDeviceRespVO
+  thingModelList: IotThingModelRespVO[]
+}>()
+
+const message = useMessage()
+
+const opcUaConfig = ref<IotDeviceOpcUaConfigRespVO>({} as IotDeviceOpcUaConfigRespVO)
+const configFormRef = ref<InstanceType<typeof DeviceOpcUaConfigForm>>()
+
+/** 是否为不受支持的历史配置：匿名认证、None 安全策略或非 SignAndEncrypt 模式 */
+const isUnsupportedConfig = computed(
+  () =>
+    !!opcUaConfig.value.id &&
+    (opcUaConfig.value.authType !== OpcUaAuthTypeEnum.USERNAME ||
+      opcUaConfig.value.securityPolicy === 'None' ||
+      opcUaConfig.value.securityMode !== OpcUaSecurityModeEnum.SIGN_AND_ENCRYPT)
+)
+
+const pointLoading = ref(false)
+const pointList = ref<IotDeviceOpcUaPointRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<IotDeviceOpcUaPointPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  deviceId: props.device.id,
+  nodeId: undefined,
+  collectMode: undefined
+})
+const pointFormRef = ref<InstanceType<typeof DeviceOpcUaPointForm>>()
+
+/** 格式化选项 */
+function formatOption(
+  options: { value: string | number; label: string }[],
+  value?: string | number
+) {
+  if (value === undefined || value === null || value === '') {
+    return '-'
+  }
+  const option = options.find((item) => item.value === value)
+  return option ? option.label : value
+}
+
+/** 是否使用 ns= 索引写法 */
+function isNamespaceIndexBased(nodeId?: string) {
+  return !!nodeId && nodeId.startsWith('ns=')
+}
+
+/** 加载连接配置 */
+async function getOpcUaConfig() {
+  opcUaConfig.value =
+    (await getDeviceOpcUaConfig(props.device.id)) || ({} as IotDeviceOpcUaConfigRespVO)
+}
+
+/** 编辑连接配置 */
+function handleEditConfig() {
+  configFormRef.value?.open(opcUaConfig.value)
+}
+
+/** 查询点位分页 */
+async function getPointPage() {
+  pointLoading.value = true
+  try {
+    const data = await getDeviceOpcUaPointPage(queryParams)
+    pointList.value = data.list
+    total.value = data.total
+  } finally {
+    pointLoading.value = false
+  }
+}
+
+/** 搜索点位 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getPointPage()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.nodeId = undefined
+  queryParams.collectMode = undefined
+  handleQuery()
+}
+
+/** 新增或编辑点位 */
+function handlePointForm(type: 'create' | 'update', id?: number) {
+  pointFormRef.value?.open(type, id)
+}
+
+/** 删除点位 */
+async function handleDeletePoint(row: IotDeviceOpcUaPointRespVO) {
+  try {
+    await message.delConfirm('确定要删除点位【' + (row.name || row.nodeId) + '】吗？')
+    // 发起删除
+    await deleteDeviceOpcUaPoint(row.id!)
+    message.success('删除成功')
+    // 刷新列表
+    await getPointPage()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await getOpcUaConfig()
+  await getPointPage()
+})
+</script>
+
 <template>
   <div>
     <!-- 连接配置区域 -->
@@ -43,7 +174,7 @@
           {{ opcUaConfig.retryInterval ? `${opcUaConfig.retryInterval} ms` : '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="opcUaConfig.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="opcUaConfig.status" />
         </el-descriptions-item>
       </el-descriptions>
     </ContentWrap>
@@ -52,7 +183,11 @@
     <ContentWrap class="mt-4">
       <div class="flex items-center justify-between mb-4">
         <span class="text-lg font-medium">点位配置</span>
-        <el-button type="primary" @click="handleAddPoint" v-hasPermi="['iot:device:update']">
+        <el-button
+          type="primary"
+          @click="handlePointForm('create')"
+          v-hasPermi="['iot:device:update']"
+        >
           <Icon icon="ep:plus" class="mr-1" />
           新增点位
         </el-button>
@@ -89,7 +224,7 @@
             <Icon icon="ep:search" class="mr-5px" />
             搜索
           </el-button>
-          <el-button @click="resetQuery">
+          <el-button @click="handleReset">
             <Icon icon="ep:refresh" class="mr-5px" />
             重置
           </el-button>
@@ -154,7 +289,7 @@
         </el-table-column>
         <el-table-column label="状态" align="center" prop="status" min-width="90">
           <template #default="scope">
-            <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+            <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" fixed="right" width="120">
@@ -162,7 +297,7 @@
             <el-button
               link
               type="primary"
-              @click="handleEditPoint(scope.row)"
+              @click="handlePointForm('update', scope.row.id)"
               v-hasPermi="['iot:device:update']"
             >
               编辑
@@ -200,136 +335,3 @@
     />
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
-import type { IotDeviceRespVO } from '@/api/iot/device/device'
-import type { IotDeviceOpcUaConfigRespVO } from '@/api/iot/device/opcua/config'
-import type { IotDeviceOpcUaPointRespVO } from '@/api/iot/device/opcua/point'
-import { getDeviceOpcUaConfig } from '@/api/iot/device/opcua/config'
-import { deleteDeviceOpcUaPoint, getDeviceOpcUaPointPage } from '@/api/iot/device/opcua/point'
-import {
-  OpcUaAuthTypeEnum,
-  OpcUaAuthTypeOptions,
-  OpcUaCollectModeOptions,
-  OpcUaSecurityModeEnum
-} from '@/views/iot/utils/constants'
-import { DICT_TYPE } from '@/utils/dict'
-import DeviceOpcUaConfigForm from './opcua-config-form.vue'
-import DeviceOpcUaPointForm from './opcua-point-form.vue'
-
-defineOptions({ name: 'DeviceOpcUaConfig' })
-
-const props = defineProps<{
-  device: IotDeviceRespVO
-  thingModelList: IotThingModelRespVO[]
-}>()
-
-const message = useMessage()
-
-/** 格式化选项 */
-const formatOption = (
-  options: { value: string | number; label: string }[],
-  value?: string | number
-) => {
-  if (value === undefined || value === null || value === '') {
-    return '-'
-  }
-  const option = options.find((item) => item.value === value)
-  return option ? option.label : value
-}
-
-/** 是否使用 ns= 索引写法 */
-const isNamespaceIndexBased = (nodeId?: string) => !!nodeId && nodeId.startsWith('ns=')
-
-// ======================= 连接配置 =======================
-const opcUaConfig = ref<IotDeviceOpcUaConfigRespVO>({} as IotDeviceOpcUaConfigRespVO)
-
-/** 是否为不受支持的历史配置：匿名认证、None 安全策略或非 SignAndEncrypt 模式 */
-const isUnsupportedConfig = computed(
-  () =>
-    !!opcUaConfig.value.id &&
-    (opcUaConfig.value.authType !== OpcUaAuthTypeEnum.USERNAME ||
-      opcUaConfig.value.securityPolicy === 'None' ||
-      opcUaConfig.value.securityMode !== OpcUaSecurityModeEnum.SIGN_AND_ENCRYPT)
-)
-
-/** 获取连接配置 */
-const getOpcUaConfig = async () => {
-  opcUaConfig.value =
-    (await getDeviceOpcUaConfig(props.device.id)) || ({} as IotDeviceOpcUaConfigRespVO)
-}
-
-/** 编辑连接配置 */
-const configFormRef = ref()
-const handleEditConfig = () => {
-  configFormRef.value?.open(opcUaConfig.value)
-}
-
-// ======================= 点位配置 =======================
-const pointLoading = ref(false)
-const pointList = ref<IotDeviceOpcUaPointRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  deviceId: props.device.id,
-  nodeId: undefined as string | undefined,
-  collectMode: undefined as number | undefined
-})
-
-/** 获取点位分页 */
-const getPointPage = async () => {
-  pointLoading.value = true
-  try {
-    const data = await getDeviceOpcUaPointPage(queryParams)
-    pointList.value = data.list
-    total.value = data.total
-  } finally {
-    pointLoading.value = false
-  }
-}
-
-/** 搜索 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getPointPage()
-}
-
-/** 重置搜索 */
-const resetQuery = () => {
-  queryParams.nodeId = undefined
-  queryParams.collectMode = undefined
-  handleQuery()
-}
-
-/** 新增点位 */
-const pointFormRef = ref()
-const handleAddPoint = () => {
-  pointFormRef.value?.open('create')
-}
-
-/** 编辑点位 */
-const handleEditPoint = (row: IotDeviceOpcUaPointRespVO) => {
-  pointFormRef.value?.open('update', row.id)
-}
-
-/** 删除点位 */
-const handleDeletePoint = async (row: IotDeviceOpcUaPointRespVO) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm('确定要删除点位【' + (row.name || row.nodeId) + '】吗？')
-    // 发起删除
-    await deleteDeviceOpcUaPoint(row.id!)
-    message.success('删除成功')
-    // 刷新列表
-    await getPointPage()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getOpcUaConfig()
-  await getPointPage()
-})
-</script>

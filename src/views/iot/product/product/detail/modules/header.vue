@@ -1,3 +1,69 @@
+<script setup lang="ts">
+import type { IotProductRespVO } from '@/api/iot/product/product'
+
+import { useClipboard } from '@vueuse/core'
+
+import { updateProductStatus } from '@/api/iot/product/product'
+import { ProductForm } from '@/views/iot/product/product/components'
+import { ProductStatusEnum } from '@/views/iot/utils/constants'
+
+const { product } = defineProps<{ product: IotProductRespVO }>()
+const emit = defineEmits<{ refresh: [] }>()
+
+const message = useMessage()
+const { t } = useI18n()
+const { push } = useRouter()
+
+const formRef = ref<InstanceType<typeof ProductForm>>()
+
+/** 复制到剪贴板 */
+async function copyToClipboard(text: string) {
+  const { copy, copied, isSupported } = useClipboard({ legacy: true, source: text })
+  if (!isSupported) {
+    message.error(t('common.copyError'))
+    return
+  }
+  await copy()
+  if (unref(copied)) {
+    message.success(t('common.copySuccess'))
+  }
+}
+
+/** 跳转到设备管理 */
+function goToDeviceList(productId: number) {
+  push({ name: 'IoTDevice', query: { productId } })
+}
+
+/** 编辑产品 */
+function handleForm(type: string, id?: number) {
+  formRef.value!.open(type, id)
+}
+
+/** 发布产品 */
+async function confirmPublish(id: number) {
+  try {
+    await updateProductStatus(id, ProductStatusEnum.PUBLISHED)
+    message.success('发布成功')
+    formRef.value!.close() // 关闭弹框
+    emit('refresh')
+  } catch (error) {
+    message.error('发布失败')
+  }
+}
+
+/** 撤销发布产品 */
+async function confirmUnpublish(id: number) {
+  try {
+    await updateProductStatus(id, ProductStatusEnum.UNPUBLISHED)
+    message.success('撤销发布成功')
+    formRef.value!.close() // 关闭弹框
+    emit('refresh')
+  } catch (error) {
+    message.error('撤销发布失败')
+  }
+}
+</script>
+
 <template>
   <div>
     <div class="flex items-start justify-between">
@@ -11,7 +77,7 @@
       <div>
         <!-- 右上：按钮 -->
         <el-button
-          @click="openForm('update', product.id)"
+          @click="handleForm('update', product.id)"
           v-hasPermi="['iot:product:update']"
           :disabled="product.status === ProductStatusEnum.PUBLISHED"
         >
@@ -51,65 +117,3 @@
   <!-- 表单弹窗：添加/修改 -->
   <ProductForm ref="formRef" @success="emit('refresh')" />
 </template>
-<script setup lang="ts">
-import ProductForm from '@/views/iot/product/product/modules/form.vue'
-import type { IotProductRespVO } from '@/api/iot/product/product'
-import { updateProductStatus } from '@/api/iot/product/product'
-import { ProductStatusEnum } from '@/views/iot/utils/constants'
-import { useClipboard } from '@vueuse/core'
-
-const message = useMessage()
-const { t } = useI18n() // 国际化
-
-const { product } = defineProps<{ product: IotProductRespVO }>() // 定义 Props
-
-/** 复制到剪贴板方法 */
-const copyToClipboard = async (text: string) => {
-  const { copy, copied, isSupported } = useClipboard({ legacy: true, source: text })
-  if (!isSupported) {
-    message.error(t('common.copyError'))
-    return
-  }
-  await copy()
-  if (unref(copied)) {
-    message.success(t('common.copySuccess'))
-  }
-}
-
-/** 路由跳转到设备管理 */
-const { push } = useRouter()
-const goToDeviceList = (productId: number) => {
-  push({ name: 'IoTDevice', query: { productId } })
-}
-
-/** 修改操作 */
-const emit = defineEmits(['refresh']) // 定义 Emits
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 发布操作 */
-const confirmPublish = async (id: number) => {
-  try {
-    await updateProductStatus(id, ProductStatusEnum.PUBLISHED)
-    message.success('发布成功')
-    formRef.value.close() // 关闭弹框
-    emit('refresh')
-  } catch (error) {
-    message.error('发布失败')
-  }
-}
-
-/** 撤销发布操作 */
-const confirmUnpublish = async (id: number) => {
-  try {
-    await updateProductStatus(id, ProductStatusEnum.UNPUBLISHED)
-    message.success('撤销发布成功')
-    formRef.value.close() // 关闭弹框
-    emit('refresh')
-  } catch (error) {
-    message.error('撤销发布失败')
-  }
-}
-</script>

@@ -1,4 +1,19 @@
 <!-- 设备物模型：设备属性、事件管理、服务调用 -->
+<script setup lang="ts">
+import type { IotThingModelRespVO } from '@/api/iot/thing-model'
+
+import DeviceDetailsThingModelEvent from './thing-model-event.vue'
+import DeviceDetailsThingModelProperty from './thing-model-property.vue'
+import DeviceDetailsThingModelService from './thing-model-service.vue'
+
+const props = defineProps<{
+  deviceId: number
+  thingModelList: IotThingModelRespVO[]
+}>()
+
+const activeTab = ref('property') // 当前页签，默认选中设备属性
+</script>
+
 <template>
   <ContentWrap>
     <el-tabs v-model="activeTab">
@@ -20,16 +35,3 @@
     </el-tabs>
   </ContentWrap>
 </template>
-<script setup lang="ts">
-import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
-import DeviceDetailsThingModelProperty from './thing-model-property.vue'
-import DeviceDetailsThingModelEvent from './thing-model-event.vue'
-import DeviceDetailsThingModelService from './thing-model-service.vue'
-
-const props = defineProps<{
-  deviceId: number
-  thingModelList: IotThingModelRespVO[]
-}>()
-
-const activeTab = ref('property') // 默认选中设备属性
-</script>

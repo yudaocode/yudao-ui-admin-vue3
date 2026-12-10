@@ -1,36 +1,12 @@
-<template>
-  <el-card class="chart-card" shadow="never">
-    <template #header>
-      <div class="flex items-center justify-between">
-        <span class="text-base font-medium text-gray-600">设备分布地图</span>
-        <div class="flex items-center gap-4 text-sm">
-          <span v-for="item in stateOptions" :key="item.value" class="flex items-center gap-1">
-            <span
-              class="inline-block w-3 h-3 rounded-full"
-              :style="{ backgroundColor: stateColorMap[item.value] }"
-            ></span>
-            <span class="text-gray-500">{{ item.label }}</span>
-          </span>
-        </div>
-      </div>
-    </template>
-    <div v-if="loading" class="h-[500px] flex justify-center items-center">
-      <el-empty description="加载中..." />
-    </div>
-    <div v-else-if="!hasData" class="h-[500px] flex justify-center items-center">
-      <el-empty description="暂无设备位置数据" />
-    </div>
-    <div v-show="hasData && !loading" ref="mapContainerRef" class="h-[500px] w-full"></div>
-  </el-card>
-</template>
-
 <script lang="ts" setup>
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
-import { getDeviceLocationList } from '@/api/iot/device/device'
+
 import { useRouter } from 'vue-router'
+
+import { getDeviceLocationList } from '@/api/iot/device/device'
+import { loadBaiduMapSdk } from '@/components/Map/src/utils'
 import { DICT_TYPE, getDictObj, getIntDictOptions } from '@/utils/dict'
 import { DeviceStateEnum } from '@/views/iot/utils/constants'
-import { loadBaiduMapSdk } from '@/components/Map/src/utils'
 
 defineOptions({ name: 'DeviceMapCard' })
 
@@ -51,7 +27,7 @@ const stateColorMap: Record<number, string> = {
 }
 
 /** 获取设备状态配置（从字典获取） */
-const getStateConfig = (state: number): { name: string; color: string } => {
+function getStateConfig(state: number): { name: string; color: string } {
   const dict = getDictObj(DICT_TYPE.IOT_DEVICE_STATE, state)
   return {
     name: dict?.label || '未知',
@@ -60,7 +36,7 @@ const getStateConfig = (state: number): { name: string; color: string } => {
 }
 
 /** 创建自定义标记点图标 */
-const createMarkerIcon = (color: string, isOnline: boolean) => {
+function createMarkerIcon(color: string, isOnline: boolean) {
   const size = isOnline ? 24 : 20
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24">
@@ -76,7 +52,7 @@ const createMarkerIcon = (color: string, isOnline: boolean) => {
 }
 
 /** 初始化地图 */
-const initMap = () => {
+function initMap() {
   if (!mapContainerRef.value || !window.BMapGL) {
     return
   }
@@ -149,8 +125,8 @@ const initMap = () => {
   })
 }
 
-/** 加载设备数据 */
-const loadDeviceData = async () => {
+/** 加载设备位置列表 */
+async function loadDeviceData() {
   loading.value = true
   try {
     deviceList.value = await getDeviceLocationList()
@@ -159,8 +135,8 @@ const loadDeviceData = async () => {
   }
 }
 
-/** 初始化 */
-const init = async () => {
+/** 加载设备位置并初始化地图 */
+async function init() {
   await loadDeviceData()
   if (!hasData.value) {
     return
@@ -170,12 +146,12 @@ const init = async () => {
   initMap()
 }
 
-/** 组件挂载时初始化 */
+/** 初始化 */
 onMounted(() => {
   init()
 })
 
-/** 组件卸载时销毁地图实例 */
+/** 卸载 */
 onUnmounted(() => {
   if (mapInstance) {
     mapInstance.destroy?.()
@@ -183,3 +159,29 @@ onUnmounted(() => {
   }
 })
 </script>
+
+<template>
+  <el-card class="chart-card" shadow="never">
+    <template #header>
+      <div class="flex items-center justify-between">
+        <span class="text-base font-medium text-gray-600">设备分布地图</span>
+        <div class="flex items-center gap-4 text-sm">
+          <span v-for="item in stateOptions" :key="item.value" class="flex items-center gap-1">
+            <span
+              class="inline-block w-3 h-3 rounded-full"
+              :style="{ backgroundColor: stateColorMap[item.value] }"
+            ></span>
+            <span class="text-gray-500">{{ item.label }}</span>
+          </span>
+        </div>
+      </div>
+    </template>
+    <div v-if="loading" class="h-[500px] flex justify-center items-center">
+      <el-empty description="加载中..." />
+    </div>
+    <div v-else-if="!hasData" class="h-[500px] flex justify-center items-center">
+      <el-empty description="暂无设备位置数据" />
+    </div>
+    <div v-show="hasData && !loading" ref="mapContainerRef" class="h-[500px] w-full"></div>
+  </el-card>
+</template>

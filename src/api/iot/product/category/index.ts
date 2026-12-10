@@ -11,7 +11,7 @@ export interface IotProductCategorySaveReqVO {
   id?: number // 分类 ID
   name: string // 分类名字
   sort?: number // 分类排序
-  status: number // 分类状态
+  status: number // 分类状态，参见 CommonStatusEnum 枚举
   description?: string // 分类描述
 }
 
@@ -20,7 +20,7 @@ export interface IotProductCategoryRespVO {
   id: number // 分类 ID
   name: string // 分类名字
   sort?: number // 分类排序
-  status: number // 分类状态
+  status: number // 分类状态，参见 CommonStatusEnum 枚举
   description?: string // 分类描述
   createTime: Date // 创建时间
 }
@@ -33,7 +33,7 @@ export const getProductCategoryPage = async (params: IotProductCategoryPageReqVO
   })
 }
 
-/** 查询产品分类详情 */
+/** 查询产品分类 */
 export const getProductCategory = async (id: number) => {
   return await request.get<IotProductCategoryRespVO>({ url: `/iot/product-category/get?id=` + id })
 }
@@ -43,7 +43,7 @@ export const createProductCategory = async (data: IotProductCategorySaveReqVO) =
   return await request.post<number>({ url: `/iot/product-category/create`, data })
 }
 
-/** 修改产品分类 */
+/** 更新产品分类 */
 export const updateProductCategory = async (data: IotProductCategorySaveReqVO) => {
   return await request.put<boolean>({ url: `/iot/product-category/update`, data })
 }
@@ -53,9 +53,9 @@ export const deleteProductCategory = async (id: number) => {
   return await request.delete<boolean>({ url: `/iot/product-category/delete?id=` + id })
 }
 
-/** 获取产品分类精简列表 */
+/** 查询产品分类精简列表 */
 export const getSimpleProductCategoryList = () => {
-  return request.get<Pick<IotProductCategoryRespVO, 'id' | 'name'>[]>({
+  return request.get<IotProductCategoryRespVO[]>({
     url: '/iot/product-category/simple-list'
   })
 }

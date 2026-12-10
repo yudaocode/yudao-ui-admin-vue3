@@ -1,4 +1,120 @@
 <!-- Modbus 配置 -->
+<script lang="ts" setup>
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotDeviceModbusConfigRespVO } from '@/api/iot/device/modbus/config'
+import type {
+  IotDeviceModbusPointPageReqVO,
+  IotDeviceModbusPointRespVO
+} from '@/api/iot/device/modbus/point'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotThingModelRespVO } from '@/api/iot/thing-model'
+
+import { getDeviceModbusConfig } from '@/api/iot/device/modbus/config'
+import { deleteDeviceModbusPoint, getDeviceModbusPointPage } from '@/api/iot/device/modbus/point'
+import { ProtocolTypeEnum } from '@/api/iot/product/product'
+import { DICT_TYPE } from '@/utils/dict'
+import { ModbusFunctionCodeOptions } from '@/views/iot/utils/constants'
+import DeviceModbusConfigForm from './modbus-config-form.vue'
+import DeviceModbusPointForm from './modbus-point-form.vue'
+
+defineOptions({ name: 'DeviceModbusConfig' })
+
+const props = defineProps<{
+  device: IotDeviceRespVO
+  product: IotProductRespVO
+  thingModelList: IotThingModelRespVO[]
+}>()
+
+const message = useMessage()
+
+const isClient = computed(() => props.product.protocolType === ProtocolTypeEnum.MODBUS_TCP_CLIENT)
+const isServer = computed(() => props.product.protocolType === ProtocolTypeEnum.MODBUS_TCP_SERVER)
+const modbusConfig = ref<IotDeviceModbusConfigRespVO>({} as IotDeviceModbusConfigRespVO)
+const configFormRef = ref<InstanceType<typeof DeviceModbusConfigForm>>()
+
+const pointLoading = ref(false)
+const pointList = ref<IotDeviceModbusPointRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<IotDeviceModbusPointPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  deviceId: props.device.id,
+  name: undefined,
+  identifier: undefined
+})
+const pointFormRef = ref<InstanceType<typeof DeviceModbusPointForm>>()
+
+/** 加载连接配置 */
+async function getModbusConfig() {
+  modbusConfig.value = await getDeviceModbusConfig(props.device.id)
+}
+
+/** 编辑连接配置 */
+function handleEditConfig() {
+  configFormRef.value?.open(modbusConfig.value)
+}
+
+/** 查询点位分页 */
+async function getPointPage() {
+  pointLoading.value = true
+  try {
+    const data = await getDeviceModbusPointPage(queryParams)
+    pointList.value = data.list
+    total.value = data.total
+  } finally {
+    pointLoading.value = false
+  }
+}
+
+/** 搜索点位 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getPointPage()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.name = undefined
+  queryParams.identifier = undefined
+  handleQuery()
+}
+
+/** 新增或编辑点位 */
+function handlePointForm(type: 'create' | 'update', id?: number) {
+  pointFormRef.value?.open(type, id)
+}
+
+/** 删除点位 */
+async function handleDeletePoint(id: number, name: string) {
+  try {
+    await message.delConfirm('确定要删除点位【' + name + '】吗？')
+    // 发起删除
+    await deleteDeviceModbusPoint(id)
+    message.success('删除成功')
+    // 刷新列表
+    await getPointPage()
+  } catch {}
+}
+
+/** 格式化功能码 */
+function formatFunctionCode(code: number) {
+  const option = ModbusFunctionCodeOptions.find((item) => item.value === code)
+  return option ? option.label : `${code}`
+}
+
+/** 格式化寄存器地址为十六进制；位点位追加位索引，例如 0x0010.8 */
+function formatRegisterAddress(address: number, bitIndex?: number) {
+  const hex = '0x' + address.toString(16).toUpperCase().padStart(4, '0')
+  return bitIndex != null ? `${hex}.${bitIndex}` : hex
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await getModbusConfig()
+  await getPointPage()
+})
+</script>
+
 <template>
   <div>
     <!-- 连接配置区域 -->
@@ -37,18 +153,15 @@
         <!-- Server 模式专有字段 -->
         <template v-if="isServer">
           <el-descriptions-item label="工作模式">
-            <dict-tag :type="DICT_TYPE.IOT_MODBUS_MODE" :value="modbusConfig.mode!" />
+            <DictTag :type="DICT_TYPE.IOT_MODBUS_MODE" :value="modbusConfig.mode!" />
           </el-descriptions-item>
           <el-descriptions-item label="帧格式">
-            <dict-tag
-              :type="DICT_TYPE.IOT_MODBUS_FRAME_FORMAT"
-              :value="modbusConfig.frameFormat!"
-            />
+            <DictTag :type="DICT_TYPE.IOT_MODBUS_FRAME_FORMAT" :value="modbusConfig.frameFormat!" />
           </el-descriptions-item>
         </template>
         <!-- 公共字段 -->
         <el-descriptions-item label="状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="modbusConfig.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="modbusConfig.status" />
         </el-descriptions-item>
       </el-descriptions>
     </ContentWrap>
@@ -57,7 +170,11 @@
     <ContentWrap class="mt-4">
       <div class="flex items-center justify-between mb-4">
         <span class="text-lg font-medium">点位配置</span>
-        <el-button type="primary" @click="handleAddPoint" v-hasPermi="['iot:device:create']">
+        <el-button
+          type="primary"
+          @click="handlePointForm('create')"
+          v-hasPermi="['iot:device:create']"
+        >
           <Icon icon="ep:plus" class="mr-1" />
           新增点位
         </el-button>
@@ -88,7 +205,7 @@
             <Icon icon="ep:search" class="mr-5px" />
             搜索
           </el-button>
-          <el-button @click="resetQuery">
+          <el-button @click="handleReset">
             <Icon icon="ep:refresh" class="mr-5px" />
             重置
           </el-button>
@@ -126,7 +243,7 @@
         </el-table-column>
         <el-table-column label="状态" align="center" prop="status" min-width="80">
           <template #default="scope">
-            <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+            <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" fixed="right" width="120">
@@ -134,7 +251,7 @@
             <el-button
               link
               type="primary"
-              @click="handleEditPoint(scope.row)"
+              @click="handlePointForm('update', scope.row.id)"
               v-hasPermi="['iot:device:update']"
             >
               编辑
@@ -177,123 +294,3 @@
     />
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { IotProductRespVO } from '@/api/iot/product/product'
-import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
-import type { IotDeviceRespVO } from '@/api/iot/device/device'
-import type { IotDeviceModbusConfigRespVO } from '@/api/iot/device/modbus/config'
-import type { IotDeviceModbusPointRespVO } from '@/api/iot/device/modbus/point'
-import { ProtocolTypeEnum } from '@/api/iot/product/product'
-import { getDeviceModbusConfig } from '@/api/iot/device/modbus/config'
-import { deleteDeviceModbusPoint, getDeviceModbusPointPage } from '@/api/iot/device/modbus/point'
-import { ModbusFunctionCodeOptions } from '@/views/iot/utils/constants'
-import { DICT_TYPE } from '@/utils/dict'
-import DeviceModbusConfigForm from './modbus-config-form.vue'
-import DeviceModbusPointForm from './modbus-point-form.vue'
-
-defineOptions({ name: 'DeviceModbusConfig' })
-
-const props = defineProps<{
-  device: IotDeviceRespVO
-  product: IotProductRespVO
-  thingModelList: IotThingModelRespVO[]
-}>()
-
-const message = useMessage()
-
-// ======================= 连接配置 =======================
-const isClient = computed(() => props.product.protocolType === ProtocolTypeEnum.MODBUS_TCP_CLIENT) // 是否为 Client 模式
-const isServer = computed(() => props.product.protocolType === ProtocolTypeEnum.MODBUS_TCP_SERVER) // 是否为 Server 模式
-const modbusConfig = ref<IotDeviceModbusConfigRespVO>({} as IotDeviceModbusConfigRespVO)
-
-/** 获取连接配置 */
-const getModbusConfig = async () => {
-  modbusConfig.value = await getDeviceModbusConfig(props.device.id)
-}
-
-/** 编辑连接配置 */
-const configFormRef = ref()
-const handleEditConfig = () => {
-  configFormRef.value?.open(modbusConfig.value)
-}
-
-// ======================= 点位配置 =======================
-const pointLoading = ref(false)
-const pointList = ref<IotDeviceModbusPointRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  deviceId: props.device.id,
-  name: undefined as string | undefined,
-  identifier: undefined as string | undefined
-})
-
-/** 获取点位分页 */
-const getPointPage = async () => {
-  pointLoading.value = true
-  try {
-    const data = await getDeviceModbusPointPage(queryParams)
-    pointList.value = data.list
-    total.value = data.total
-  } finally {
-    pointLoading.value = false
-  }
-}
-
-/** 搜索 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getPointPage()
-}
-
-/** 重置搜索 */
-const resetQuery = () => {
-  queryParams.name = undefined
-  queryParams.identifier = undefined
-  handleQuery()
-}
-
-/** 格式化功能码 */
-const formatFunctionCode = (code: number) => {
-  const option = ModbusFunctionCodeOptions.find((item) => item.value === code)
-  return option ? option.label : `${code}`
-}
-
-/** 格式化寄存器地址为十六进制；位点位追加位索引，例如 0x0010.8 */
-const formatRegisterAddress = (address: number, bitIndex?: number) => {
-  const hex = '0x' + address.toString(16).toUpperCase().padStart(4, '0')
-  return bitIndex != null ? `${hex}.${bitIndex}` : hex
-}
-
-/** 新增点位 */
-const pointFormRef = ref()
-const handleAddPoint = () => {
-  pointFormRef.value?.open('create')
-}
-
-/** 编辑点位 */
-const handleEditPoint = (row: IotDeviceModbusPointRespVO) => {
-  pointFormRef.value?.open('update', row.id)
-}
-
-/** 删除点位 */
-const handleDeletePoint = async (id: number, name: string) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm('确定要删除点位【' + name + '】吗？')
-    // 发起删除
-    await deleteDeviceModbusPoint(id)
-    message.success('删除成功')
-    // 刷新列表
-    await getPointPage()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getModbusConfig()
-  await getPointPage()
-})
-</script>

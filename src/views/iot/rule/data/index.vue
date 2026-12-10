@@ -1,3 +1,13 @@
+<!-- 数据流转页 -->
+<script setup lang="ts">
+import RuleIndex from './rule/index.vue'
+import SinkIndex from './sink/index.vue'
+
+defineOptions({ name: 'IoTDataRule' })
+
+const activeTab = ref('rule')
+</script>
+
 <template>
   <el-tabs v-model="activeTab" type="border-card">
     <el-tab-pane label="规则" name="rule">
@@ -8,13 +18,3 @@
     </el-tab-pane>
   </el-tabs>
 </template>
-
-<script setup lang="ts">
-import RuleIndex from './rule/index.vue'
-import SinkIndex from './sink/index.vue'
-
-/** IoT 数据流转 */
-defineOptions({ name: 'IoTDataRule' })
-
-const activeTab = ref('rule')
-</script>

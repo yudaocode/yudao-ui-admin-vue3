@@ -1,3 +1,21 @@
+<script lang="ts" setup>
+import { propTypes } from '@/utils/propTypes'
+
+defineOptions({ name: 'IoTComparisonCard' })
+
+const props = defineProps({
+  title: propTypes.string.def('').isRequired,
+  value: propTypes.number.def(0).isRequired,
+  todayCount: propTypes.number.def(0).isRequired,
+  icon: propTypes.string.def('').isRequired,
+  iconColor: propTypes.string.def(''),
+  loading: {
+    type: Boolean,
+    default: false
+  }
+})
+</script>
+
 <template>
   <el-card class="stat-card" shadow="never" :loading="loading">
     <div class="flex flex-col">
@@ -18,25 +36,6 @@
     </div>
   </el-card>
 </template>
-
-<script lang="ts" setup>
-import { propTypes } from '@/utils/propTypes'
-
-/** 【总数 + 新增数】统计卡片组件 */
-defineOptions({ name: 'IoTComparisonCard' })
-
-const props = defineProps({
-  title: propTypes.string.def('').isRequired,
-  value: propTypes.number.def(0).isRequired,
-  todayCount: propTypes.number.def(0).isRequired,
-  icon: propTypes.string.def('').isRequired,
-  iconColor: propTypes.string.def(''),
-  loading: {
-    type: Boolean,
-    default: false
-  }
-})
-</script>
 
 <style lang="scss" scoped>
 .stat-card {

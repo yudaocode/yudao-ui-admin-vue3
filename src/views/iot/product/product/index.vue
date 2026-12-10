@@ -1,6 +1,124 @@
+<!-- 产品列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { IotProductPageReqVO, IotProductRespVO } from '@/api/iot/product/product'
+
+import { deleteProduct, exportProduct, getProductPage } from '@/api/iot/product/product'
+import defaultPicUrl from '@/assets/imgs/iot/device.png'
+import defaultIconUrl from '@/assets/svgs/iot/cube.svg'
+import { DICT_TYPE } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateFormatter } from '@/utils/formatTime'
+import { ProductStatusEnum } from '@/views/iot/utils/constants'
+
+import { ProductForm } from './components'
+
+defineOptions({ name: 'IoTProduct' })
+
+const message = useMessage()
+const { t } = useI18n()
+const { push } = useRouter()
+const route = useRoute()
+
+const loading = ref(true)
+const activeName = ref('info')
+const list = ref<IotProductRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<IotProductPageReqVO>({
+  pageNo: 1,
+  pageSize: 12,
+  name: undefined,
+  productKey: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const viewMode = ref<'card' | 'list'>('card') // 视图模式：card 卡片；list 列表
+const formRef = ref<InstanceType<typeof ProductForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getProductPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑产品 */
+function handleForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 查看产品详情 */
+function handleDetail(id: number) {
+  push({ name: 'IoTProductDetail', params: { id } })
+}
+
+/** 打开产品物模型 */
+function openObjectModel(item: IotProductRespVO) {
+  push({
+    name: 'IoTProductDetail',
+    params: { id: item.id },
+    query: { tab: 'thingModel' }
+  })
+}
+
+/** 删除产品 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteProduct(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出产品 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportProduct(queryParams)
+    download.excel(data, '物联网产品.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+  // 处理 tab 参数
+  const { tab } = route.query
+  if (tab) {
+    activeName.value = tab as string
+  }
+})
+</script>
+
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -31,7 +149,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -39,7 +157,7 @@
           v-hasPermi="['iot:product:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm('create')"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -93,7 +211,7 @@
                 </div>
                 <div class="mb-2.5 last:mb-0">
                   <span class="text-[#717c8e] mr-2.5">产品类型</span>
-                  <dict-tag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="item.deviceType" />
+                  <DictTag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="item.deviceType" />
                 </div>
                 <div class="mb-2.5 last:mb-0">
                   <span class="text-[#717c8e] mr-2.5">产品标识</span>
@@ -119,7 +237,7 @@
                 class="flex-1 !px-2 !h-[32px] text-[13px]"
                 plain
                 type="primary"
-                @click="openForm('update', item.id)"
+                @click="handleForm('update', item.id)"
               >
                 <Icon class="mr-1" icon="ep:edit-pen" />
                 编辑
@@ -128,7 +246,7 @@
                 class="flex-1 !px-2 !h-[32px] !ml-[10px] text-[13px]"
                 plain
                 type="warning"
-                @click="openDetail(item.id)"
+                @click="handleDetail(item.id)"
               >
                 <Icon class="mr-1" icon="ep:view" />
                 详情
@@ -166,7 +284,7 @@
       <el-table-column align="center" label="品类" prop="categoryName" />
       <el-table-column align="center" label="设备类型" prop="deviceType">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="scope.row.deviceType" />
+          <DictTag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="scope.row.deviceType" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="产品图标" prop="icon">
@@ -204,7 +322,7 @@
             v-hasPermi="['iot:product:query']"
             link
             type="primary"
-            @click="openDetail(scope.row.id)"
+            @click="handleDetail(scope.row.id)"
           >
             查看
           </el-button>
@@ -212,7 +330,7 @@
             v-hasPermi="['iot:product:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
           >
             编辑
           </el-button>
@@ -234,126 +352,10 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <ProductForm ref="formRef" @success="getList" />
+  <ProductForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import type { IotProductRespVO } from '@/api/iot/product/product'
-import { deleteProduct, exportProduct, getProductPage } from '@/api/iot/product/product'
-import ProductForm from './modules/form.vue'
-import { DICT_TYPE } from '@/utils/dict'
-import download from '@/utils/download'
-import defaultPicUrl from '@/assets/imgs/iot/device.png'
-import defaultIconUrl from '@/assets/svgs/iot/cube.svg'
-import { ProductStatusEnum } from '@/views/iot/utils/constants'
-
-/** iot 产品列表 */
-defineOptions({ name: 'IoTProduct' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { push } = useRouter()
-const route = useRoute()
-
-const loading = ref(true) // 列表的加载中
-const activeName = ref('info') // 当前激活的标签页
-const list = ref<IotProductRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 12,
-  name: undefined,
-  productKey: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出加载中
-const viewMode = ref<'card' | 'list'>('card') // 视图模式状态
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getProductPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 打开详情 */
-const openDetail = (id: number) => {
-  push({ name: 'IoTProductDetail', params: { id } })
-}
-
-/** 打开物模型 */
-const openObjectModel = (item: IotProductRespVO) => {
-  push({
-    name: 'IoTProductDetail',
-    params: { id: item.id },
-    query: { tab: 'thingModel' }
-  })
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteProduct(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await exportProduct(queryParams)
-    download.excel(data, '物联网产品.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-  // 处理 tab 参数
-  const { tab } = route.query
-  if (tab) {
-    activeName.value = tab as string
-  }
-})
-</script>

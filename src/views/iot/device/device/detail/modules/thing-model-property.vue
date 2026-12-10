@@ -1,4 +1,99 @@
 <!-- 设备属性管理 -->
+<script setup lang="ts">
+import type { IotDevicePropertyDetailRespVO } from '@/api/iot/device/device'
+
+import { getLatestDeviceProperties } from '@/api/iot/device/device'
+import { dateFormatter, formatDate } from '@/utils/formatTime'
+
+import DeviceDetailsThingModelPropertyHistory from './thing-model-property-history.vue'
+
+const props = defineProps<{ deviceId: number }>()
+
+const loading = ref(true)
+const list = ref<IotDevicePropertyDetailRespVO[]>([]) // 按关键字筛选后展示的数据
+const filterList = ref<IotDevicePropertyDetailRespVO[]>([]) // 接口返回的完整数据
+const queryParams = reactive({
+  keyword: '' as string
+})
+const autoRefresh = ref(false)
+let autoRefreshTimer: any = null
+const viewMode = ref<'card' | 'list'>('card') // 展示方式：卡片、列表
+const historyRef = ref<InstanceType<typeof DeviceDetailsThingModelPropertyHistory>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const params = {
+      deviceId: props.deviceId,
+      identifier: undefined as string | undefined,
+      name: undefined as string | undefined
+    }
+    filterList.value = await getLatestDeviceProperties(params)
+    handleFilter()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 前端筛选数据 */
+function handleFilter() {
+  if (!queryParams.keyword.trim()) {
+    list.value = filterList.value
+  } else {
+    const keyword = queryParams.keyword.toLowerCase()
+    list.value = filterList.value.filter(
+      (item) =>
+        item.identifier?.toLowerCase().includes(keyword) ||
+        item.name?.toLowerCase().includes(keyword)
+    )
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleFilter()
+}
+
+/** 查看属性历史数据 */
+function openHistory(deviceId: number, identifier: string, dataType: string) {
+  historyRef.value!.open(deviceId, identifier, dataType)
+}
+
+/** 格式化属性值和单位 */
+function formatValueWithUnit(item: IotDevicePropertyDetailRespVO) {
+  if (item.value === null || item.value === undefined || item.value === '') {
+    return '-'
+  }
+  const unitName = item.dataSpecs?.unitName
+  return unitName ? `${item.value} ${unitName}` : item.value
+}
+
+/** 开启定时刷新时每 5 秒查询一次，关闭时清除计时器 */
+watch(autoRefresh, (newValue) => {
+  if (newValue) {
+    autoRefreshTimer = setInterval(() => {
+      handleRefresh()
+    }, 5000)
+  } else {
+    clearInterval(autoRefreshTimer)
+    autoRefreshTimer = null
+  }
+})
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  if (autoRefreshTimer) {
+    clearInterval(autoRefreshTimer)
+  }
+})
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -150,95 +245,3 @@
     <DeviceDetailsThingModelPropertyHistory ref="historyRef" :deviceId="props.deviceId" />
   </ContentWrap>
 </template>
-<script setup lang="ts">
-import type { IotDevicePropertyDetailRespVO } from '@/api/iot/device/device'
-import { getLatestDeviceProperties } from '@/api/iot/device/device'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
-import DeviceDetailsThingModelPropertyHistory from './thing-model-property-history.vue'
-
-const props = defineProps<{ deviceId: number }>()
-
-const loading = ref(true) // 列表的加载中
-const list = ref<IotDevicePropertyDetailRespVO[]>([]) // 显示的列表数据
-const filterList = ref<IotDevicePropertyDetailRespVO[]>([]) // 完整的数据列表
-const queryParams = reactive({
-  keyword: '' as string
-})
-const autoRefresh = ref(false) // 自动刷新开关
-let autoRefreshTimer: any = null // 定时器
-const viewMode = ref<'card' | 'list'>('card') // 视图模式状态
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const params = {
-      deviceId: props.deviceId,
-      identifier: undefined as string | undefined,
-      name: undefined as string | undefined
-    }
-    filterList.value = await getLatestDeviceProperties(params)
-    handleFilter()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 前端筛选数据 */
-const handleFilter = () => {
-  if (!queryParams.keyword.trim()) {
-    list.value = filterList.value
-  } else {
-    const keyword = queryParams.keyword.toLowerCase()
-    list.value = filterList.value.filter(
-      (item) =>
-        item.identifier?.toLowerCase().includes(keyword) ||
-        item.name?.toLowerCase().includes(keyword)
-    )
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  handleFilter()
-}
-
-/** 历史操作 */
-const historyRef = ref()
-const openHistory = (deviceId: number, identifier: string, dataType: string) => {
-  historyRef.value.open(deviceId, identifier, dataType)
-}
-
-/** 格式化属性值和单位 */
-const formatValueWithUnit = (item: IotDevicePropertyDetailRespVO) => {
-  if (item.value === null || item.value === undefined || item.value === '') {
-    return '-'
-  }
-  const unitName = item.dataSpecs?.unitName
-  return unitName ? `${item.value} ${unitName}` : item.value
-}
-
-/** 监听自动刷新 */
-watch(autoRefresh, (newValue) => {
-  if (newValue) {
-    autoRefreshTimer = setInterval(() => {
-      getList()
-    }, 5000) // 每 5 秒刷新一次
-  } else {
-    clearInterval(autoRefreshTimer)
-    autoRefreshTimer = null
-  }
-})
-
-/** 组件卸载时清除定时器 */
-onBeforeUnmount(() => {
-  if (autoRefreshTimer) {
-    clearInterval(autoRefreshTimer)
-  }
-})
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

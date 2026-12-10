@@ -1,4 +1,218 @@
 <!-- 设备影子 -->
+<script setup lang="ts">
+import type { IotDeviceShadowRespVO } from '@/api/iot/device/shadow'
+import type { IotThingModelRespVO } from '@/api/iot/thing-model'
+
+import { isEqual, isPlainObject } from 'lodash-es'
+
+import {
+  getDeviceShadow,
+  resetDeviceShadow,
+  updateDeviceShadowDesired,
+  updateDeviceShadowStatus
+} from '@/api/iot/device/shadow'
+import { CommonStatusEnum } from '@/utils/constants'
+import { formatNullableDate } from '@/utils/formatTime'
+import { checkPermi } from '@/utils/permission'
+import {
+  IoTDataSpecsDataTypeEnum,
+  IoTThingModelAccessModeEnum,
+  IoTThingModelTypeEnum
+} from '@/views/iot/utils/constants'
+
+const props = defineProps<{
+  deviceId: number
+  thingModelList: IotThingModelRespVO[]
+}>()
+
+const message = useMessage()
+
+const canUpdate = checkPermi(['iot:device:shadow-update']) // 是否有影子修改权限
+const loading = ref(false)
+const updating = ref(false) // 下发期望中
+const resetting = ref(false)
+const statusUpdating = ref(false) // 开关更新中
+const shadow = ref<IotDeviceShadowRespVO>({
+  version: 0,
+  shadowTime: 0,
+  status: CommonStatusEnum.ENABLE,
+  properties: [],
+  desired: {},
+  reported: {},
+  metadata: {}
+})
+const shadowEnabled = ref(CommonStatusEnum.ENABLE) // 开关的展示值
+const desiredForm = ref<Record<string, any>>({}) // 期望值表单，只保存用户填写的属性
+
+const writableProperties = computed(() => {
+  return props.thingModelList.filter((item) => {
+    if (item.type !== IoTThingModelTypeEnum.PROPERTY) return false
+    const accessMode = item.property?.accessMode
+    return (
+      accessMode === IoTThingModelAccessModeEnum.READ_WRITE.value ||
+      accessMode === IoTThingModelAccessModeEnum.WRITE_ONLY.value
+    )
+  })
+}) // 可写属性列表（引导填写 desired）
+
+const rawJson = computed(() =>
+  JSON.stringify(
+    {
+      state: { desired: shadow.value.desired, reported: shadow.value.reported },
+      metadata: shadow.value.metadata,
+      version: shadow.value.version,
+      timestamp: shadow.value.shadowTime
+    },
+    null,
+    2
+  )
+)
+
+/** 加载设备影子 */
+async function loadShadow() {
+  loading.value = true
+  try {
+    shadow.value = await getDeviceShadow(props.deviceId)
+    shadowEnabled.value = shadow.value.status ?? CommonStatusEnum.ENABLE
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 切换影子开关：失败时回滚到最近一次成功的状态 */
+async function handleStatusChange(status: number) {
+  statusUpdating.value = true
+  try {
+    await updateDeviceShadowStatus({ deviceId: props.deviceId, status })
+    shadow.value.status = status
+    message.success('影子开关已更新')
+  } catch {
+    shadowEnabled.value = shadow.value.status!
+  } finally {
+    statusUpdating.value = false
+  }
+}
+
+/** 期望值的输入方式，按物模型数据类型区分 */
+function getDesiredInputType(row: IotThingModelRespVO) {
+  switch (row.property?.dataType) {
+    case IoTDataSpecsDataTypeEnum.BOOL:
+    case IoTDataSpecsDataTypeEnum.ENUM:
+      return 'select'
+    case IoTDataSpecsDataTypeEnum.INT:
+    case IoTDataSpecsDataTypeEnum.FLOAT:
+    case IoTDataSpecsDataTypeEnum.DOUBLE:
+      return 'number'
+    case IoTDataSpecsDataTypeEnum.DATE:
+      return 'date'
+    case IoTDataSpecsDataTypeEnum.STRUCT:
+    case IoTDataSpecsDataTypeEnum.ARRAY:
+      return 'json'
+    default:
+      return 'text'
+  }
+}
+
+/** 构建期望状态：结构体、数组解析为 JSON 对象、数组；解析失败时提示并返回 undefined */
+function buildDesired() {
+  const desired: Record<string, any> = {}
+  for (const item of writableProperties.value) {
+    const identifier = item.identifier as string
+    const value = desiredForm.value[identifier]
+    if (value === undefined || value === null || value === '') {
+      continue
+    }
+    const inputType = getDesiredInputType(item)
+    if (inputType === 'date') {
+      // 日期选择器 value-format="x" 返回字符串，需转为毫秒时间戳
+      const timestamp = Number(value)
+      if (!Number.isSafeInteger(timestamp)) {
+        message.error(`【${item.name}】需选择合法的时间`)
+        return undefined
+      }
+      desired[identifier] = timestamp
+      continue
+    }
+    if (inputType !== 'json') {
+      desired[identifier] = value
+      continue
+    }
+    const isArray = item.property!.dataType === IoTDataSpecsDataTypeEnum.ARRAY
+    let json: any
+    try {
+      json = JSON.parse(value)
+    } catch {
+      json = undefined
+    }
+    if (isArray ? !Array.isArray(json) : !isPlainObject(json)) {
+      message.error(`【${item.name}】需填写合法的 JSON ${isArray ? '数组' : '对象'}`)
+      return undefined
+    }
+    desired[identifier] = json
+  }
+  return desired
+}
+
+/** 下发期望状态：成功后清空表单并刷新；失败时保留输入 */
+async function handleUpdateDesired() {
+  const desired = buildDesired()
+  if (!desired) {
+    return
+  }
+  if (Object.keys(desired).length === 0) {
+    message.warning('请至少填写一个期望值')
+    return
+  }
+  updating.value = true
+  try {
+    await updateDeviceShadowDesired({ deviceId: props.deviceId, desired })
+    message.success('期望状态已下发')
+    desiredForm.value = {}
+    await loadShadow()
+  } finally {
+    updating.value = false
+  }
+}
+
+/** 重置影子：二次确认后清空 */
+async function handleReset() {
+  await message.confirm(
+    '确认重置该设备的影子文档？此操作将清空 desired、reported 和 metadata，版本号归 0。'
+  )
+  resetting.value = true
+  try {
+    await resetDeviceShadow(props.deviceId)
+    message.success('影子已重置')
+    await loadShadow()
+  } finally {
+    resetting.value = false
+  }
+}
+
+/** 期望值与上报值不一致（结构体、数组按内容深比较） */
+function isDelta(row: any) {
+  if (row.desiredValue === undefined || row.desiredValue === null) return false
+  return !isEqual(row.desiredValue, row.reportedValue)
+}
+
+/** 格式化属性值 */
+function formatValue(val: any) {
+  if (val === undefined || val === null) return '-'
+  if (typeof val === 'object') return JSON.stringify(val)
+  return String(val)
+}
+
+/** 格式化 epoch 秒，为空时展示 - */
+function formatTime(epochSecond?: number) {
+  return formatNullableDate(epochSecond ? epochSecond * 1000 : undefined)
+}
+
+/** 初始化 */
+onMounted(() => {
+  loadShadow()
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 顶部信息栏 -->
@@ -150,218 +364,6 @@
     </el-collapse>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
-import type { IotDeviceShadowRespVO } from '@/api/iot/device/shadow'
-import {
-  getDeviceShadow,
-  resetDeviceShadow,
-  updateDeviceShadowDesired,
-  updateDeviceShadowStatus
-} from '@/api/iot/device/shadow'
-import { CommonStatusEnum } from '@/utils/constants'
-import {
-  IoTDataSpecsDataTypeEnum,
-  IoTThingModelAccessModeEnum,
-  IoTThingModelTypeEnum
-} from '@/views/iot/utils/constants'
-import { formatNullableDate } from '@/utils/formatTime'
-import { checkPermi } from '@/utils/permission'
-import { isEqual, isPlainObject } from 'lodash-es'
-
-const props = defineProps<{
-  deviceId: number
-  thingModelList: IotThingModelRespVO[]
-}>()
-
-const message = useMessage()
-const canUpdate = checkPermi(['iot:device:shadow-update']) // 是否有影子修改权限
-const loading = ref(false) // 加载中
-const updating = ref(false) // 下发期望中
-const resetting = ref(false)
-const statusUpdating = ref(false) // 开关更新中
-const shadow = ref<IotDeviceShadowRespVO>({
-  version: 0,
-  shadowTime: 0,
-  status: CommonStatusEnum.ENABLE,
-  properties: [],
-  desired: {},
-  reported: {},
-  metadata: {}
-}) // 设备影子
-const shadowEnabled = ref(CommonStatusEnum.ENABLE) // 开关的展示值
-const desiredForm = ref<Record<string, any>>({}) // 期望值表单，只保存用户填写的属性
-
-const writableProperties = computed(() => {
-  return props.thingModelList.filter((item) => {
-    if (item.type !== IoTThingModelTypeEnum.PROPERTY) return false
-    const accessMode = item.property?.accessMode
-    return (
-      accessMode === IoTThingModelAccessModeEnum.READ_WRITE.value ||
-      accessMode === IoTThingModelAccessModeEnum.WRITE_ONLY.value
-    )
-  })
-}) // 可写属性列表（引导填写 desired）
-
-const rawJson = computed(() =>
-  JSON.stringify(
-    {
-      state: { desired: shadow.value.desired, reported: shadow.value.reported },
-      metadata: shadow.value.metadata,
-      version: shadow.value.version,
-      timestamp: shadow.value.shadowTime
-    },
-    null,
-    2
-  )
-)
-
-/** 加载设备影子 */
-const loadShadow = async () => {
-  loading.value = true
-  try {
-    shadow.value = await getDeviceShadow(props.deviceId)
-    shadowEnabled.value = shadow.value.status ?? CommonStatusEnum.ENABLE
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 切换影子开关：失败时回滚到最近一次成功的状态 */
-const handleStatusChange = async (status: number) => {
-  statusUpdating.value = true
-  try {
-    await updateDeviceShadowStatus({ deviceId: props.deviceId, status })
-    shadow.value.status = status
-    message.success('影子开关已更新')
-  } catch {
-    shadowEnabled.value = shadow.value.status!
-  } finally {
-    statusUpdating.value = false
-  }
-}
-
-/** 期望值的输入方式，按物模型数据类型区分 */
-const getDesiredInputType = (row: IotThingModelRespVO) => {
-  switch (row.property?.dataType) {
-    case IoTDataSpecsDataTypeEnum.BOOL:
-    case IoTDataSpecsDataTypeEnum.ENUM:
-      return 'select'
-    case IoTDataSpecsDataTypeEnum.INT:
-    case IoTDataSpecsDataTypeEnum.FLOAT:
-    case IoTDataSpecsDataTypeEnum.DOUBLE:
-      return 'number'
-    case IoTDataSpecsDataTypeEnum.DATE:
-      return 'date'
-    case IoTDataSpecsDataTypeEnum.STRUCT:
-    case IoTDataSpecsDataTypeEnum.ARRAY:
-      return 'json'
-    default:
-      return 'text'
-  }
-}
-
-/** 构建期望状态：结构体、数组解析为 JSON 对象、数组；解析失败时提示并返回 undefined */
-const buildDesired = () => {
-  const desired: Record<string, any> = {}
-  for (const item of writableProperties.value) {
-    const identifier = item.identifier as string
-    const value = desiredForm.value[identifier]
-    if (value === undefined || value === null || value === '') {
-      continue
-    }
-    const inputType = getDesiredInputType(item)
-    if (inputType === 'date') {
-      // 日期选择器 value-format="x" 返回字符串，需转为毫秒时间戳
-      const timestamp = Number(value)
-      if (!Number.isSafeInteger(timestamp)) {
-        message.error(`【${item.name}】需选择合法的时间`)
-        return undefined
-      }
-      desired[identifier] = timestamp
-      continue
-    }
-    if (inputType !== 'json') {
-      desired[identifier] = value
-      continue
-    }
-    const isArray = item.property!.dataType === IoTDataSpecsDataTypeEnum.ARRAY
-    let json: any
-    try {
-      json = JSON.parse(value)
-    } catch {
-      json = undefined
-    }
-    if (isArray ? !Array.isArray(json) : !isPlainObject(json)) {
-      message.error(`【${item.name}】需填写合法的 JSON ${isArray ? '数组' : '对象'}`)
-      return undefined
-    }
-    desired[identifier] = json
-  }
-  return desired
-}
-
-// TODO DONE @AI：注释 /** */；已补充
-/** 下发期望状态：成功后清空表单并刷新；失败时保留输入 */
-const handleUpdateDesired = async () => {
-  const desired = buildDesired()
-  if (!desired) {
-    return
-  }
-  if (Object.keys(desired).length === 0) {
-    message.warning('请至少填写一个期望值')
-    return
-  }
-  updating.value = true
-  try {
-    await updateDeviceShadowDesired({ deviceId: props.deviceId, desired })
-    message.success('期望状态已下发')
-    desiredForm.value = {}
-    await loadShadow()
-  } finally {
-    updating.value = false
-  }
-}
-
-/** 重置影子：二次确认后清空 */
-const handleReset = async () => {
-  await message.confirm(
-    '确认重置该设备的影子文档？此操作将清空 desired、reported 和 metadata，版本号归 0。'
-  )
-  resetting.value = true
-  try {
-    await resetDeviceShadow(props.deviceId)
-    message.success('影子已重置')
-    await loadShadow()
-  } finally {
-    resetting.value = false
-  }
-}
-
-/** 期望值与上报值不一致（结构体、数组按内容深比较） */
-const isDelta = (row: any) => {
-  if (row.desiredValue === undefined || row.desiredValue === null) return false
-  return !isEqual(row.desiredValue, row.reportedValue)
-}
-
-/** 格式化属性值 */
-const formatValue = (val: any) => {
-  if (val === undefined || val === null) return '-'
-  if (typeof val === 'object') return JSON.stringify(val)
-  return String(val)
-}
-
-/** 格式化 epoch 秒，为空时展示 - */
-const formatTime = (epochSecond?: number) => {
-  return formatNullableDate(epochSecond ? epochSecond * 1000 : undefined)
-}
-
-/** 初始化 */
-onMounted(() => {
-  loadShadow()
-})
-</script>
 
 <style scoped>
 :deep(.shadow-delta-row) {

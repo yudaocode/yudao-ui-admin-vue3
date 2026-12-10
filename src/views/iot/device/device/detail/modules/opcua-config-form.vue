@@ -1,4 +1,149 @@
 <!-- OPC UA 连接配置弹窗 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  IotDeviceOpcUaConfigRespVO,
+  IotDeviceOpcUaConfigSaveReqVO
+} from '@/api/iot/device/opcua/config'
+
+import { saveDeviceOpcUaConfig } from '@/api/iot/device/opcua/config'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import {
+  OpcUaAuthTypeEnum,
+  OpcUaAuthTypeOptions,
+  OpcUaSecurityModeEnum,
+  OpcUaSecurityModeOptions,
+  OpcUaSecurityPolicyOptions
+} from '@/views/iot/utils/constants'
+
+defineOptions({ name: 'DeviceOpcUaConfigForm' })
+
+const props = defineProps<{
+  deviceId: number
+}>()
+const emit = defineEmits<{ success: [] }>()
+
+const SECURITY_NONE = 'None'
+const DEFAULT_SECURITY_POLICY = 'Basic256Sha256'
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<IotDeviceOpcUaConfigSaveReqVO & { id?: number }>(buildDefaultFormData())
+const formRef = ref<FormInstance>()
+const legacyAdjusted = ref(false) // 编辑的历史配置是否被调整为用户名认证
+
+const authTypeOptions = OpcUaAuthTypeOptions.filter(
+  (item) => item.value === OpcUaAuthTypeEnum.USERNAME
+) // 认证方式选项：只支持用户名认证
+
+/** 校验端点地址：opc.tcp://主机:端口[/路径]，不能带用户信息、查询参数和片段 */
+function validateEndpointUrl(_rule: any, value: string, callback: any) {
+  const matched = /^opc\.tcp:\/\/(\[[0-9a-fA-F:.]+\]|[^/@\s:?#[\]]+):(\d{1,5})(\/[^\s?#]*)?$/i.exec(
+    (value || '').trim()
+  )
+  if (!matched || Number(matched[2]) < 1 || Number(matched[2]) > 65535) {
+    callback(new Error('端点地址必须以 opc.tcp:// 开头，并包含主机和端口，不能带查询参数和片段'))
+    return
+  }
+  callback()
+}
+
+const formRules: FormRules = {
+  endpointUrl: [
+    { required: true, message: '请输入端点地址', trigger: 'blur' },
+    { validator: validateEndpointUrl, trigger: 'blur' }
+  ],
+  securityPolicy: [{ required: true, message: '请选择安全策略', trigger: 'change' }],
+  securityMode: [{ required: true, message: '请选择安全模式', trigger: 'change' }],
+  authType: [{ required: true, message: '请选择认证方式', trigger: 'change' }],
+  credentialAlias: [
+    { required: true, message: '请输入凭据别名', trigger: 'blur' },
+    {
+      pattern: /^[A-Za-z0-9_.-]+$/,
+      message: '凭据别名只能包含字母、数字、下划线、点和中划线',
+      trigger: 'blur'
+    }
+  ],
+  timeout: [{ required: true, message: '请输入请求超时时间', trigger: 'blur' }],
+  retryInterval: [{ required: true, message: '请输入重试间隔', trigger: 'blur' }]
+}
+
+/** 打开表单，传入已有配置时编辑 */
+async function open(data?: IotDeviceOpcUaConfigRespVO) {
+  dialogVisible.value = true
+  resetForm()
+  // 编辑模式：只支持用户名认证 + SignAndEncrypt，历史的匿名、None、Sign 配置回填时调整，与新增的默认值一致
+  if (data && data.id) {
+    const securityPolicy =
+      !data.securityPolicy || data.securityPolicy === SECURITY_NONE
+        ? DEFAULT_SECURITY_POLICY
+        : data.securityPolicy
+    legacyAdjusted.value =
+      data.authType !== OpcUaAuthTypeEnum.USERNAME ||
+      securityPolicy !== data.securityPolicy ||
+      data.securityMode !== OpcUaSecurityModeEnum.SIGN_AND_ENCRYPT
+    formData.value = {
+      ...data,
+      securityPolicy,
+      securityMode: OpcUaSecurityModeEnum.SIGN_AND_ENCRYPT,
+      authType: OpcUaAuthTypeEnum.USERNAME,
+      credentialAlias: data.credentialAlias || ''
+    }
+  }
+}
+
+/** 构建表单默认值 */
+function buildDefaultFormData(): IotDeviceOpcUaConfigSaveReqVO & { id?: number } {
+  return {
+    deviceId: props.deviceId,
+    endpointUrl: '',
+    securityPolicy: DEFAULT_SECURITY_POLICY,
+    securityMode: OpcUaSecurityModeEnum.SIGN_AND_ENCRYPT,
+    authType: OpcUaAuthTypeEnum.USERNAME,
+    credentialAlias: '',
+    timeout: 5000,
+    retryInterval: 10000,
+    status: CommonStatusEnum.ENABLE
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = buildDefaultFormData()
+  legacyAdjusted.value = false
+  formRef.value?.resetFields()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = {
+      ...formData.value,
+      deviceId: props.deviceId,
+      endpointUrl: formData.value.endpointUrl.trim()
+    }
+    await saveDeviceOpcUaConfig(data)
+    message.success('保存成功')
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="编辑 OPC UA 连接配置" v-model="dialogVisible" width="640px">
     <el-form
@@ -112,148 +257,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type {
-  IotDeviceOpcUaConfigRespVO,
-  IotDeviceOpcUaConfigSaveReqVO
-} from '@/api/iot/device/opcua/config'
-import { saveDeviceOpcUaConfig } from '@/api/iot/device/opcua/config'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import {
-  OpcUaAuthTypeEnum,
-  OpcUaAuthTypeOptions,
-  OpcUaSecurityModeEnum,
-  OpcUaSecurityModeOptions,
-  OpcUaSecurityPolicyOptions
-} from '@/views/iot/utils/constants'
-
-defineOptions({ name: 'DeviceOpcUaConfigForm' })
-
-const props = defineProps<{
-  deviceId: number
-}>()
-
-const emit = defineEmits<{
-  (e: 'success'): void
-}>()
-
-const SECURITY_NONE = 'None'
-const DEFAULT_SECURITY_POLICY = 'Basic256Sha256'
-
-const message = useMessage()
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单提交 loading 状态
-const formData = ref<IotDeviceOpcUaConfigSaveReqVO & { id?: number }>(buildDefaultFormData())
-const formRef = ref() // 表单 Ref
-const legacyAdjusted = ref(false) // 编辑的历史配置是否被调整为用户名认证
-
-const authTypeOptions = OpcUaAuthTypeOptions.filter(
-  (item) => item.value === OpcUaAuthTypeEnum.USERNAME
-) // 认证方式选项：只支持用户名认证
-
-/** 校验端点地址：opc.tcp://主机:端口[/路径]，不能带用户信息、查询参数和片段 */
-const validateEndpointUrl = (_rule: any, value: string, callback: any) => {
-  const matched = /^opc\.tcp:\/\/(\[[0-9a-fA-F:.]+\]|[^/@\s:?#[\]]+):(\d{1,5})(\/[^\s?#]*)?$/i.exec(
-    (value || '').trim()
-  )
-  if (!matched || Number(matched[2]) < 1 || Number(matched[2]) > 65535) {
-    callback(new Error('端点地址必须以 opc.tcp:// 开头，并包含主机和端口，不能带查询参数和片段'))
-    return
-  }
-  callback()
-}
-
-const formRules = {
-  endpointUrl: [
-    { required: true, message: '请输入端点地址', trigger: 'blur' },
-    { validator: validateEndpointUrl, trigger: 'blur' }
-  ],
-  securityPolicy: [{ required: true, message: '请选择安全策略', trigger: 'change' }],
-  securityMode: [{ required: true, message: '请选择安全模式', trigger: 'change' }],
-  authType: [{ required: true, message: '请选择认证方式', trigger: 'change' }],
-  credentialAlias: [
-    { required: true, message: '请输入凭据别名', trigger: 'blur' },
-    {
-      pattern: /^[A-Za-z0-9_.-]+$/,
-      message: '凭据别名只能包含字母、数字、下划线、点和中划线',
-      trigger: 'blur'
-    }
-  ],
-  timeout: [{ required: true, message: '请输入请求超时时间', trigger: 'blur' }],
-  retryInterval: [{ required: true, message: '请输入重试间隔', trigger: 'blur' }]
-}
-
-/** 打开弹窗 */
-const open = async (data?: IotDeviceOpcUaConfigRespVO) => {
-  dialogVisible.value = true
-  resetForm()
-  // 编辑模式：只支持用户名认证 + SignAndEncrypt，历史的匿名、None、Sign 配置回填时调整，与新增的默认值一致
-  if (data && data.id) {
-    const securityPolicy =
-      !data.securityPolicy || data.securityPolicy === SECURITY_NONE
-        ? DEFAULT_SECURITY_POLICY
-        : data.securityPolicy
-    legacyAdjusted.value =
-      data.authType !== OpcUaAuthTypeEnum.USERNAME ||
-      securityPolicy !== data.securityPolicy ||
-      data.securityMode !== OpcUaSecurityModeEnum.SIGN_AND_ENCRYPT
-    formData.value = {
-      ...data,
-      securityPolicy,
-      securityMode: OpcUaSecurityModeEnum.SIGN_AND_ENCRYPT,
-      authType: OpcUaAuthTypeEnum.USERNAME,
-      credentialAlias: data.credentialAlias || ''
-    }
-  }
-}
-
-/** 默认表单 */
-function buildDefaultFormData(): IotDeviceOpcUaConfigSaveReqVO & { id?: number } {
-  return {
-    deviceId: props.deviceId,
-    endpointUrl: '',
-    securityPolicy: DEFAULT_SECURITY_POLICY,
-    securityMode: OpcUaSecurityModeEnum.SIGN_AND_ENCRYPT,
-    authType: OpcUaAuthTypeEnum.USERNAME,
-    credentialAlias: '',
-    timeout: 5000,
-    retryInterval: 10000,
-    status: CommonStatusEnum.ENABLE
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = buildDefaultFormData()
-  legacyAdjusted.value = false
-  formRef.value?.resetFields()
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = {
-      ...formData.value,
-      deviceId: props.deviceId,
-      endpointUrl: formData.value.endpointUrl.trim()
-    }
-    await saveDeviceOpcUaConfig(data)
-    message.success('保存成功')
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 暴露方法 */
-defineExpose({ open })
-</script>

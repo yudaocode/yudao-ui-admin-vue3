@@ -1,3 +1,83 @@
+<!-- OTA 升级任务新增表单 -->
+<script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotOtaTaskCreateReqVO } from '@/api/iot/ota/task'
+
+import { getDeviceListByProductId } from '@/api/iot/device/device'
+import { createOtaTask } from '@/api/iot/ota/task'
+import { IoTOtaTaskDeviceScopeEnum } from '@/views/iot/utils/constants'
+
+defineOptions({ name: 'OtaTaskForm' })
+
+const props = defineProps<{
+  firmwareId: number
+  productId: number
+}>()
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<IotOtaTaskCreateReqVO>({
+  name: '',
+  deviceScope: IoTOtaTaskDeviceScopeEnum.ALL.value,
+  firmwareId: props.firmwareId,
+  description: '',
+  deviceIds: []
+})
+const formRef = ref<FormInstance>()
+const formRules: FormRules<IotOtaTaskCreateReqVO> = {
+  name: [{ required: true, message: '请输入任务名称', trigger: 'blur' }],
+  deviceScope: [{ required: true, message: '请选择升级范围', trigger: 'change' }],
+  deviceIds: [{ required: true, message: '请至少选择一个设备', trigger: 'change' }]
+}
+const devices = ref<IotDeviceRespVO[]>([]) // 可选的升级设备
+
+/** 打开表单 */
+async function open() {
+  dialogVisible.value = true
+  resetForm()
+  // 加载设备列表
+  devices.value = (await getDeviceListByProductId(props.productId)) || []
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    await createOtaTask(formData.value)
+    message.success('创建成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    name: '',
+    deviceScope: IoTOtaTaskDeviceScopeEnum.ALL.value,
+    firmwareId: props.firmwareId,
+    description: '',
+    deviceIds: []
+  }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <el-dialog v-model="dialogVisible" title="新增升级任务" width="800px" append-to-body>
     <el-form
@@ -56,76 +136,3 @@
     </template>
   </el-dialog>
 </template>
-
-<script setup lang="ts">
-import type { IotOtaTaskCreateReqVO } from '@/api/iot/ota/task'
-import { createOtaTask } from '@/api/iot/ota/task'
-import { IoTOtaTaskDeviceScopeEnum } from '@/views/iot/utils/constants'
-import type { IotDeviceRespVO } from '@/api/iot/device/device'
-import { getDeviceListByProductId } from '@/api/iot/device/device'
-/** IoT OTA 升级任务表单 */
-defineOptions({ name: 'OtaTaskForm' })
-
-const props = defineProps<{
-  firmwareId: number
-  productId: number
-}>()
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：修改时的数据加载
-const formData = ref<IotOtaTaskCreateReqVO>({
-  name: '',
-  deviceScope: IoTOtaTaskDeviceScopeEnum.ALL.value,
-  firmwareId: props.firmwareId,
-  description: '',
-  deviceIds: []
-})
-const formRef = ref() // 表单 Ref
-const formRules = {
-  name: [{ required: true, message: '请输入任务名称', trigger: 'blur' }],
-  deviceScope: [{ required: true, message: '请选择升级范围', trigger: 'change' }],
-  deviceIds: [{ required: true, message: '请至少选择一个设备', trigger: 'change' }]
-}
-const devices = ref<Pick<IotDeviceRespVO, 'id' | 'deviceName' | 'productId' | 'state'>[]>([]) // 设备选择相关
-
-/** 打开弹窗 */
-const open = async () => {
-  dialogVisible.value = true
-  resetForm()
-  // 加载设备列表
-  devices.value = (await getDeviceListByProductId(props.productId)) || []
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    await createOtaTask(formData.value)
-    message.success('创建成功')
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    name: '',
-    deviceScope: IoTOtaTaskDeviceScopeEnum.ALL.value,
-    firmwareId: props.firmwareId,
-    description: '',
-    deviceIds: []
-  }
-  formRef.value?.resetFields()
-}
-</script>

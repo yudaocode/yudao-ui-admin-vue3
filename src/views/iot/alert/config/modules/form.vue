@@ -1,5 +1,187 @@
+<!-- 告警配置新增和编辑表单 -->
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
+import type { IotAlertConfigSaveReqVO } from '@/api/iot/alert/config'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { createAlertConfig, getAlertConfig, updateAlertConfig } from '@/api/iot/alert/config'
+import { getSimpleSceneRuleList } from '@/api/iot/rule/scene'
+import { getSimpleUserList } from '@/api/system/user'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { IotAlertReceiveTypeEnum } from '@/views/iot/utils/constants'
+import { MailTemplateSelect } from '@/views/system/mail/template/components'
+import { NotifyTemplateSelect } from '@/views/system/notify/template/components'
+import { SmsTemplateSelect } from '@/views/system/sms/template/components'
+
+defineOptions({ name: 'AlertConfigForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单类型：create 新增；update 编辑
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}告警配置`)
+const formLoading = ref(false)
+const formData = ref<{
+  id?: number
+  name?: string
+  description?: string
+  level?: number
+  status?: number
+  sceneRuleIds: number[]
+  receiveUserIds: number[]
+  receiveTypes: number[]
+  smsTemplateCode?: string
+  mailTemplateCode?: string
+  notifyTemplateCode?: string
+}>({
+  id: undefined,
+  name: undefined,
+  description: undefined,
+  level: undefined,
+  status: CommonStatusEnum.ENABLE,
+  sceneRuleIds: [],
+  receiveUserIds: [],
+  receiveTypes: [],
+  smsTemplateCode: undefined,
+  mailTemplateCode: undefined,
+  notifyTemplateCode: undefined
+})
+const formRules = reactive<Record<string, any>>({
+  name: [{ required: true, message: '配置名称不能为空', trigger: 'blur' }],
+  level: [{ required: true, message: '告警级别不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '配置状态不能为空', trigger: 'blur' }],
+  sceneRuleIds: [{ required: true, message: '关联场景联动规则不能为空', trigger: 'blur' }],
+  receiveUserIds: [{ required: true, message: '接收用户不能为空', trigger: 'blur' }],
+  receiveTypes: [{ required: true, message: '接收类型不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const sceneRuleOptions = ref<any[]>([])
+const userOptions = ref<UserSimpleRespVO[]>([])
+
+/** 按接收类型同步模板校验规则 */
+function syncTemplateFormRules() {
+  const types = formData.value.receiveTypes || []
+  if (types.includes(IotAlertReceiveTypeEnum.SMS)) {
+    formRules.smsTemplateCode = [{ required: true, message: '短信模板不能为空', trigger: 'change' }]
+  } else {
+    delete formRules.smsTemplateCode
+  }
+  if (types.includes(IotAlertReceiveTypeEnum.MAIL)) {
+    formRules.mailTemplateCode = [
+      { required: true, message: '邮件模板不能为空', trigger: 'change' }
+    ]
+  } else {
+    delete formRules.mailTemplateCode
+  }
+  if (types.includes(IotAlertReceiveTypeEnum.NOTIFY)) {
+    formRules.notifyTemplateCode = [
+      { required: true, message: '站内信模板不能为空', trigger: 'change' }
+    ]
+  } else {
+    delete formRules.notifyTemplateCode
+  }
+}
+
+/** 接收类型变化时，清空不再需要的模板并同步校验规则 */
+watch(
+  () => formData.value.receiveTypes,
+  (types) => {
+    if (!types?.includes(IotAlertReceiveTypeEnum.SMS)) {
+      formData.value.smsTemplateCode = undefined
+    }
+    if (!types?.includes(IotAlertReceiveTypeEnum.MAIL)) {
+      formData.value.mailTemplateCode = undefined
+    }
+    if (!types?.includes(IotAlertReceiveTypeEnum.NOTIFY)) {
+      formData.value.notifyTemplateCode = undefined
+    }
+    syncTemplateFormRules()
+  },
+  { deep: true }
+)
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getAlertConfig(id)
+      syncTemplateFormRules()
+    } finally {
+      formLoading.value = false
+    }
+  }
+
+  await loadOptions()
+}
+
+/** 加载场景联动规则和接收用户选项 */
+async function loadOptions() {
+  try {
+    const [scenes, users] = await Promise.all([getSimpleSceneRuleList(), getSimpleUserList()])
+    sceneRuleOptions.value = scenes
+    userOptions.value = users
+  } catch (error) {
+    console.error('加载选项数据失败:', error)
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as IotAlertConfigSaveReqVO
+    if (formType.value === 'create') {
+      await createAlertConfig(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateAlertConfig(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    name: undefined,
+    description: undefined,
+    level: undefined,
+    status: CommonStatusEnum.ENABLE,
+    sceneRuleIds: [],
+    receiveUserIds: [],
+    receiveTypes: [],
+    smsTemplateCode: undefined,
+    mailTemplateCode: undefined,
+    notifyTemplateCode: undefined
+  }
+  syncTemplateFormRules()
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog :title="title" v-model="dialogVisible">
     <el-form
       ref="formRef"
       :model="formData"
@@ -106,185 +288,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
-import { createAlertConfig, getAlertConfig, updateAlertConfig } from '@/api/iot/alert/config'
-import { getSimpleSceneRuleList } from '@/api/iot/rule/scene'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import { IotAlertReceiveTypeEnum } from '@/views/iot/utils/constants'
-import * as UserApi from '@/api/system/user'
-import { MailTemplateSelect } from '@/views/system/mail/template/components'
-import { NotifyTemplateSelect } from '@/views/system/notify/template/components'
-import { SmsTemplateSelect } from '@/views/system/sms/template/components'
-
-/** IoT 告警配置 表单 */
-defineOptions({ name: 'AlertConfigForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<{
-  id?: number
-  name?: string
-  description?: string
-  level?: number
-  status?: number
-  sceneRuleIds: number[]
-  receiveUserIds: number[]
-  receiveTypes: number[]
-  smsTemplateCode?: string
-  mailTemplateCode?: string
-  notifyTemplateCode?: string
-}>({
-  id: undefined,
-  name: undefined,
-  description: undefined,
-  level: undefined,
-  status: CommonStatusEnum.ENABLE,
-  sceneRuleIds: [],
-  receiveUserIds: [],
-  receiveTypes: [],
-  smsTemplateCode: undefined,
-  mailTemplateCode: undefined,
-  notifyTemplateCode: undefined
-})
-const formRules = reactive<Record<string, any>>({
-  name: [{ required: true, message: '配置名称不能为空', trigger: 'blur' }],
-  level: [{ required: true, message: '告警级别不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '配置状态不能为空', trigger: 'blur' }],
-  sceneRuleIds: [{ required: true, message: '关联场景联动规则不能为空', trigger: 'blur' }],
-  receiveUserIds: [{ required: true, message: '接收用户不能为空', trigger: 'blur' }],
-  receiveTypes: [{ required: true, message: '接收类型不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-// 选项数据
-const sceneRuleOptions = ref<any[]>([])
-const userOptions = ref<UserApi.UserSimpleRespVO[]>([])
-
-/** 按接收类型同步模板校验规则 */
-const syncTemplateFormRules = () => {
-  const types = formData.value.receiveTypes || []
-  if (types.includes(IotAlertReceiveTypeEnum.SMS)) {
-    formRules.smsTemplateCode = [{ required: true, message: '短信模板不能为空', trigger: 'change' }]
-  } else {
-    delete formRules.smsTemplateCode
-  }
-  if (types.includes(IotAlertReceiveTypeEnum.MAIL)) {
-    formRules.mailTemplateCode = [
-      { required: true, message: '邮件模板不能为空', trigger: 'change' }
-    ]
-  } else {
-    delete formRules.mailTemplateCode
-  }
-  if (types.includes(IotAlertReceiveTypeEnum.NOTIFY)) {
-    formRules.notifyTemplateCode = [
-      { required: true, message: '站内信模板不能为空', trigger: 'change' }
-    ]
-  } else {
-    delete formRules.notifyTemplateCode
-  }
-}
-
-watch(
-  () => formData.value.receiveTypes,
-  (types) => {
-    if (!types?.includes(IotAlertReceiveTypeEnum.SMS)) {
-      formData.value.smsTemplateCode = undefined
-    }
-    if (!types?.includes(IotAlertReceiveTypeEnum.MAIL)) {
-      formData.value.mailTemplateCode = undefined
-    }
-    if (!types?.includes(IotAlertReceiveTypeEnum.NOTIFY)) {
-      formData.value.notifyTemplateCode = undefined
-    }
-    syncTemplateFormRules()
-  },
-  { deep: true }
-)
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getAlertConfig(id)
-      syncTemplateFormRules()
-    } finally {
-      formLoading.value = false
-    }
-  }
-
-  // 加载选项数据
-  await loadOptions()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 加载选项数据 */
-const loadOptions = async () => {
-  try {
-    const [scenes, users] = await Promise.all([
-      getSimpleSceneRuleList(),
-      UserApi.getSimpleUserList()
-    ])
-    sceneRuleOptions.value = scenes
-    userOptions.value = users
-  } catch (error) {
-    console.error('加载选项数据失败:', error)
-  }
-}
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as IotAlertConfigRespVO
-    if (formType.value === 'create') {
-      await createAlertConfig(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateAlertConfig(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    name: undefined,
-    description: undefined,
-    level: undefined,
-    status: CommonStatusEnum.ENABLE,
-    sceneRuleIds: [],
-    receiveUserIds: [],
-    receiveTypes: [],
-    smsTemplateCode: undefined,
-    mailTemplateCode: undefined,
-    notifyTemplateCode: undefined
-  }
-  syncTemplateFormRules()
-  formRef.value?.resetFields()
-}
-</script>

@@ -15,14 +15,14 @@ export interface IotOtaTaskRecordRespVO {
   deviceName?: string // 设备名称
   fromFirmwareId?: number // 来源的固件编号
   fromFirmwareVersion?: string // 来源固件版本
-  status: number // 升级状态
+  status: number // 升级状态，参见 IotOtaTaskRecordStatusEnum 枚举
   progress: number // 升级进度，百分比
   description?: string // 升级进度描述
   createTime: Date // 创建时间
   updateTime: Date // 更新时间
 }
 
-/** 获取 OTA 升级记录状态统计 */
+/** 查询 OTA 升级记录状态统计 */
 export const getOtaTaskRecordStatusStatistics = async (firmwareId?: number, taskId?: number) => {
   const params: { firmwareId?: number; taskId?: number } = {}
   if (firmwareId) params.firmwareId = firmwareId

@@ -1,4 +1,131 @@
 <!-- 设备消息列表 -->
+<script setup lang="ts">
+import { useClipboard } from '@vueuse/core'
+
+import { getDeviceMessagePage } from '@/api/iot/device/device'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+import { IotDeviceMessageMethodEnum } from '@/views/iot/utils/constants'
+import { base64ToHex } from '@/views/iot/utils/raw'
+
+const props = defineProps<{
+  deviceId: number
+}>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const queryParams = reactive({
+  deviceId: props.deviceId,
+  method: undefined,
+  upstream: undefined,
+  raw: undefined as boolean | undefined,
+  pageNo: 1,
+  pageSize: 10
+})
+const rawFilter = ref<'all' | 'withRaw' | 'withoutRaw'>('all') // 原始帧筛选：全部、有原始帧、无原始帧
+const loading = ref(false)
+const total = ref(0)
+const list = ref<any[]>([])
+const autoRefresh = ref(false)
+let autoRefreshTimer: any = null
+
+const methodOptions = computed(() => {
+  return Object.values(IotDeviceMessageMethodEnum).map((item) => ({
+    label: item.name,
+    value: item.method
+  }))
+})
+
+/** 查询消息列表 */
+async function getMessageList() {
+  if (!props.deviceId) return
+  loading.value = true
+  try {
+    queryParams.raw = rawFilter.value === 'all' ? undefined : rawFilter.value === 'withRaw'
+    const data = await getDeviceMessagePage(queryParams)
+    total.value = data.total
+    list.value = data.list
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索消息列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getMessageList()
+}
+
+/** 刷新消息列表，可延迟执行 */
+function refresh(delay = 0) {
+  if (delay > 0) {
+    setTimeout(() => {
+      handleQuery()
+    }, delay)
+  } else {
+    handleQuery()
+  }
+}
+
+/** 原始帧（Base64）转为 HEX 展示；无法解析时原样展示 */
+function formatRaw(raw: string) {
+  return base64ToHex(raw) ?? raw
+}
+
+/** 复制原始帧的 HEX */
+async function copyRaw(raw: string) {
+  const { copy, copied, isSupported } = useClipboard({ legacy: true, source: formatRaw(raw) })
+  if (!isSupported) {
+    message.error(t('common.copyError'))
+    return
+  }
+  await copy()
+  if (unref(copied)) {
+    message.success(t('common.copySuccess'))
+  }
+}
+
+/** 开启定时刷新时每 5 秒查询一次，关闭时清除计时器 */
+watch(autoRefresh, (newValue) => {
+  if (newValue) {
+    autoRefreshTimer = setInterval(() => {
+      getMessageList()
+    }, 5000)
+  } else {
+    clearInterval(autoRefreshTimer)
+    autoRefreshTimer = null
+  }
+})
+
+/** 设备变化时重新搜索 */
+watch(
+  () => props.deviceId,
+  (newValue) => {
+    if (newValue) {
+      handleQuery()
+    }
+  }
+)
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  if (autoRefreshTimer) {
+    clearInterval(autoRefreshTimer)
+    autoRefreshTimer = null
+  }
+})
+
+/** 初始化 */
+onMounted(() => {
+  if (props.deviceId) {
+    getMessageList()
+  }
+})
+
+defineExpose({ refresh })
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索区域 -->
@@ -64,7 +191,7 @@
       </el-table-column>
       <el-table-column label="是否回复" align="center" prop="reply" width="140">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.reply" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.reply" />
         </template>
       </el-table-column>
       <el-table-column label="请求编号" align="center" prop="requestId" width="300" />
@@ -112,136 +239,3 @@
     </div>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import { getDeviceMessagePage } from '@/api/iot/device/device'
-import { formatDate } from '@/utils/formatTime'
-import { IotDeviceMessageMethodEnum } from '@/views/iot/utils/constants'
-import { base64ToHex } from '@/views/iot/utils/raw'
-import { useClipboard } from '@vueuse/core'
-
-const props = defineProps<{
-  deviceId: number
-}>()
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-// 查询参数
-const queryParams = reactive({
-  deviceId: props.deviceId,
-  method: undefined,
-  upstream: undefined,
-  raw: undefined as boolean | undefined,
-  pageNo: 1,
-  pageSize: 10
-})
-const rawFilter = ref<'all' | 'withRaw' | 'withoutRaw'>('all') // 原始帧筛选：全部、有原始帧、无原始帧
-
-// 列表数据
-const loading = ref(false)
-const total = ref(0)
-const list = ref<any[]>([])
-const autoRefresh = ref(false) // 自动刷新开关
-let autoRefreshTimer: any = null // 自动刷新定时器
-
-// 消息方法选项
-const methodOptions = computed(() => {
-  return Object.values(IotDeviceMessageMethodEnum).map((item) => ({
-    label: item.name,
-    value: item.method
-  }))
-})
-
-/** 查询消息列表 */
-const getMessageList = async () => {
-  if (!props.deviceId) return
-  loading.value = true
-  try {
-    queryParams.raw = rawFilter.value === 'all' ? undefined : rawFilter.value === 'withRaw'
-    const data = await getDeviceMessagePage(queryParams)
-    total.value = data.total
-    list.value = data.list
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getMessageList()
-}
-
-// ========== 透传消息 ==========
-
-/** 原始帧（Base64）转为 HEX 展示；无法解析时原样展示 */
-const formatRaw = (raw: string) => base64ToHex(raw) ?? raw
-
-/** 复制原始帧的 HEX */
-const copyRaw = async (raw: string) => {
-  const { copy, copied, isSupported } = useClipboard({ legacy: true, source: formatRaw(raw) })
-  if (!isSupported) {
-    message.error(t('common.copyError'))
-    return
-  }
-  await copy()
-  if (unref(copied)) {
-    message.success(t('common.copySuccess'))
-  }
-}
-
-/** 监听自动刷新 */
-watch(autoRefresh, (newValue) => {
-  if (newValue) {
-    autoRefreshTimer = setInterval(() => {
-      getMessageList()
-    }, 5000)
-  } else {
-    clearInterval(autoRefreshTimer)
-    autoRefreshTimer = null
-  }
-})
-
-/** 监听设备标识变化 */
-watch(
-  () => props.deviceId,
-  (newValue) => {
-    if (newValue) {
-      handleQuery()
-    }
-  }
-)
-
-/** 组件卸载时清除定时器 */
-onBeforeUnmount(() => {
-  if (autoRefreshTimer) {
-    clearInterval(autoRefreshTimer)
-    autoRefreshTimer = null
-  }
-})
-
-/** 初始化 */
-onMounted(() => {
-  if (props.deviceId) {
-    getMessageList()
-  }
-})
-
-/** 刷新消息列表 */
-const refresh = (delay = 0) => {
-  if (delay > 0) {
-    setTimeout(() => {
-      handleQuery()
-    }, delay)
-  } else {
-    handleQuery()
-  }
-}
-
-/** 暴露方法给父组件 */
-defineExpose({
-  refresh
-})
-</script>

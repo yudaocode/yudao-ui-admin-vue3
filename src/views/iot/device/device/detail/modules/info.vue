@@ -1,4 +1,68 @@
 <!-- 设备信息 -->
+<script setup lang="ts">
+import type { IotDeviceAuthInfoRespVO, IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+
+import { computed, ref } from 'vue'
+
+import { useClipboard } from '@vueuse/core'
+
+import { getDeviceAuthInfo } from '@/api/iot/device/device'
+import { MapDialog } from '@/components/Map'
+import { DICT_TYPE } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+const { product, device } = defineProps<{ product: IotProductRespVO; device: IotDeviceRespVO }>()
+const emit = defineEmits<{ refresh: [] }>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const authDialogVisible = ref(false)
+const authPasswordVisible = ref(false)
+const authInfo = ref<IotDeviceAuthInfoRespVO>({} as IotDeviceAuthInfoRespVO)
+const mapDialogRef = ref<InstanceType<typeof MapDialog>>()
+
+const hasLocation = computed(() => {
+  return device.longitude != null && device.latitude != null
+})
+
+/** 打开地图弹窗 */
+function openMapDialog() {
+  mapDialogRef.value?.open(device.longitude, device.latitude)
+}
+
+/** 复制到剪贴板 */
+async function copyToClipboard(text: string) {
+  const { copy, copied, isSupported } = useClipboard({ legacy: true, source: text })
+  if (!isSupported) {
+    message.error(t('common.copyError'))
+    return
+  }
+  await copy()
+  if (unref(copied)) {
+    message.success(t('common.copySuccess'))
+  }
+}
+
+/** 查看设备认证信息 */
+async function handleAuthInfoDialogOpen() {
+  try {
+    authInfo.value = await getDeviceAuthInfo(device.id)
+    // 显示设备认证信息弹框
+    authDialogVisible.value = true
+  } catch (error) {
+    console.error('获取设备认证信息出错：', error)
+    message.error('获取设备认证信息失败，请检查网络连接或联系管理员')
+  }
+}
+
+/** 关闭设备认证信息弹窗 */
+function handleAuthInfoDialogClose() {
+  authDialogVisible.value = false
+}
+</script>
+
 <template>
   <div>
     <ContentWrap>
@@ -6,12 +70,12 @@
         <el-descriptions-item label="产品名称">{{ product.name }}</el-descriptions-item>
         <el-descriptions-item label="ProductKey">{{ product.productKey }}</el-descriptions-item>
         <el-descriptions-item label="设备类型">
-          <dict-tag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="product.deviceType" />
+          <DictTag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="product.deviceType" />
         </el-descriptions-item>
         <el-descriptions-item label="DeviceName">{{ device.deviceName }}</el-descriptions-item>
         <el-descriptions-item label="备注名称">{{ device.nickname }}</el-descriptions-item>
         <el-descriptions-item label="当前状态">
-          <dict-tag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="device.state" />
+          <DictTag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="device.state" />
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">
           {{ formatDate(device.createTime) }}
@@ -97,64 +161,3 @@
 
   <!-- TODO 待开发：设备标签 -->
 </template>
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import type { IotProductRespVO } from '@/api/iot/product/product'
-import type { IotDeviceAuthInfoRespVO, IotDeviceRespVO } from '@/api/iot/device/device'
-import { getDeviceAuthInfo } from '@/api/iot/device/device'
-import { formatDate } from '@/utils/formatTime'
-import { MapDialog } from '@/components/Map'
-import { ref, computed } from 'vue'
-import { useClipboard } from '@vueuse/core'
-
-const message = useMessage() // 消息提示
-const { t } = useI18n() // 国际化
-
-const { product, device } = defineProps<{ product: IotProductRespVO; device: IotDeviceRespVO }>() // 定义 Props
-const emit = defineEmits(['refresh']) // 定义 Emits
-
-const authDialogVisible = ref(false) // 定义设备认证信息弹框的可见性
-const authPasswordVisible = ref(false) // 定义密码可见性状态
-const authInfo = ref<IotDeviceAuthInfoRespVO>({} as IotDeviceAuthInfoRespVO) // 定义设备认证信息对象
-const mapDialogRef = ref() // 地图弹窗 Ref
-
-/** 是否有位置信息 */
-const hasLocation = computed(() => {
-  return device.longitude != null && device.latitude != null
-})
-
-/** 打开地图弹窗 */
-const openMapDialog = () => {
-  mapDialogRef.value?.open(device.longitude, device.latitude)
-}
-
-/** 复制到剪贴板方法 */
-const copyToClipboard = async (text: string) => {
-  const { copy, copied, isSupported } = useClipboard({ legacy: true, source: text })
-  if (!isSupported) {
-    message.error(t('common.copyError'))
-    return
-  }
-  await copy()
-  if (unref(copied)) {
-    message.success(t('common.copySuccess'))
-  }
-}
-
-/** 打开设备认证信息弹框的方法 */
-const handleAuthInfoDialogOpen = async () => {
-  try {
-    authInfo.value = await getDeviceAuthInfo(device.id)
-    // 显示设备认证信息弹框
-    authDialogVisible.value = true
-  } catch (error) {
-    console.error('获取设备认证信息出错：', error)
-    message.error('获取设备认证信息失败，请检查网络连接或联系管理员')
-  }
-}
-
-/** 关闭设备认证信息弹框的方法 */
-const handleAuthInfoDialogClose = () => {
-  authDialogVisible.value = false
-}
-</script>

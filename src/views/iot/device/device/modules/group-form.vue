@@ -1,3 +1,71 @@
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
+import { updateDeviceGroup } from '@/api/iot/device/device'
+import { getSimpleDeviceGroupList } from '@/api/iot/device/group'
+
+defineOptions({ name: 'IoTDeviceGroupForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref({
+  ids: [] as number[],
+  groupIds: [] as number[]
+})
+const formRules = reactive({
+  groupIds: [{ required: true, message: '设备分组不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const deviceGroups = ref<any[]>([])
+
+/** 打开表单 */
+async function open(ids: number[]) {
+  dialogVisible.value = true
+  resetForm()
+  formData.value.ids = ids
+  // 加载设备分组选项
+  try {
+    deviceGroups.value = await getSimpleDeviceGroupList()
+  } catch (error) {
+    console.error('加载设备分组列表失败:', error)
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    await updateDeviceGroup(formData.value)
+    message.success(t('common.updateSuccess'))
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    ids: [],
+    groupIds: []
+  }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog :title="'添加设备到分组'" v-model="dialogVisible">
     <el-form
@@ -24,66 +92,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { updateDeviceGroup } from '@/api/iot/device/device'
-import { getSimpleDeviceGroupList } from '@/api/iot/device/group'
-defineOptions({ name: 'IoTDeviceGroupForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formData = ref({
-  ids: [] as number[],
-  groupIds: [] as number[]
-})
-const formRules = reactive({
-  groupIds: [{ required: true, message: '设备分组不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-const deviceGroups = ref<any[]>([]) // 设备分组列表
-
-/** 打开弹窗 */
-const open = async (ids: number[]) => {
-  dialogVisible.value = true
-  resetForm()
-  formData.value.ids = ids
-
-  // 加载设备分组列表
-  try {
-    deviceGroups.value = await getSimpleDeviceGroupList()
-  } catch (error) {
-    console.error('加载设备分组列表失败:', error)
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    await updateDeviceGroup(formData.value)
-    message.success(t('common.updateSuccess'))
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    ids: [],
-    groupIds: []
-  }
-  formRef.value?.resetFields()
-}
-</script>

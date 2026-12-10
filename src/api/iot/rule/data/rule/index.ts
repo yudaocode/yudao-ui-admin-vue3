@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** IoT 数据流转规则分页 Request VO */
 export interface IotDataRulePageReqVO extends PageParam {
   name?: string // 数据流转规则名称
-  status?: number // 数据流转规则状态
+  status?: number // 数据流转规则状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -30,7 +30,7 @@ export interface IotDataRuleRespVO {
   id: number // 数据流转规则编号
   name: string // 数据流转规则名称
   description?: string // 数据流转规则描述
-  status: number // 数据流转规则状态
+  status: number // 数据流转规则状态，参见 CommonStatusEnum 枚举
   sourceConfigs: IotDataRuleSourceConfig[] // 数据源配置数组
   sinkIds: number[] // 数据目的编号数组
   createTime: Date // 创建时间
@@ -41,7 +41,7 @@ export const getDataRulePage = async (params: IotDataRulePageReqVO) => {
   return await request.get<PageResult<IotDataRuleRespVO[]>>({ url: `/iot/data-rule/page`, params })
 }
 
-/** 查询数据流转规则详情 */
+/** 查询数据流转规则 */
 export const getDataRule = async (id: number) => {
   return await request.get<IotDataRuleRespVO>({ url: `/iot/data-rule/get?id=` + id })
 }
@@ -51,7 +51,7 @@ export const createDataRule = async (data: IotDataRuleSaveReqVO) => {
   return await request.post<number>({ url: `/iot/data-rule/create`, data })
 }
 
-/** 修改数据流转规则 */
+/** 更新数据流转规则 */
 export const updateDataRule = async (data: IotDataRuleSaveReqVO) => {
   return await request.put<boolean>({ url: `/iot/data-rule/update`, data })
 }

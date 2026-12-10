@@ -1,4 +1,151 @@
 <!-- 产品数据解析脚本 -->
+<script setup lang="ts">
+import type {
+  IotProductRespVO,
+  IotProductScriptDebugReqVO,
+  IotProductScriptDebugRespVO
+} from '@/api/iot/product/product'
+
+import { debugProductScript, updateProductScript } from '@/api/iot/product/product'
+import { isEmpty } from '@/utils/is'
+import { checkPermi } from '@/utils/permission'
+import {
+  getScriptShortHash,
+  getUtf8ByteLength,
+  parseHex,
+  SCRIPT_CONTENT_MAX_BYTES
+} from '@/views/iot/utils/raw'
+
+defineOptions({ name: 'ProductDetailsScript' })
+
+const props = defineProps<{ product: IotProductRespVO }>()
+const emit = defineEmits<{ refresh: [] }>() // 保存、启停后，通知父组件重新加载产品
+
+const message = useMessage()
+
+const canEdit = checkPermi(['iot:product:update']) // 是否有脚本编辑权限
+const editorContent = ref('') // 编辑区内容（未保存的修改只保留在页面）
+const savedHash = ref('') // 已保存内容的 SHA-256 短码
+const saving = ref(false)
+const toggling = ref(false)
+
+const savedContent = computed(() => props.product.scriptContent ?? '')
+const dirty = computed(() => editorContent.value !== savedContent.value)
+
+/** 监听已保存内容：编辑区没有未保存的修改时，同步为最新的已保存内容；同时计算短码 */
+watch(
+  savedContent,
+  async (newContent, oldContent) => {
+    if (oldContent === undefined || editorContent.value === oldContent) {
+      editorContent.value = newContent
+    }
+    const hash = await getScriptShortHash(newContent)
+    if (newContent === savedContent.value) {
+      savedHash.value = hash // 避免较早的计算结果覆盖最新内容的短码
+    }
+  },
+  { immediate: true }
+)
+
+/** 保存并生效：只提交脚本内容，不改变启用状态 */
+async function handleSave() {
+  if (getUtf8ByteLength(editorContent.value) > SCRIPT_CONTENT_MAX_BYTES) {
+    message.warning('脚本内容不能超过 32KB（UTF-8）')
+    return
+  }
+  await message.confirm('保存后，连接健康时通常一个刷新周期内对该产品的全部设备生效。确认保存？')
+  saving.value = true
+  try {
+    await updateProductScript({
+      id: props.product.id,
+      scriptContent: editorContent.value
+    })
+    message.success('已保存。连接健康时，通常一个刷新周期内对该产品的全部设备生效')
+    emit('refresh')
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 启用、停用脚本：只提交启用状态，启用的是已保存的内容 */
+async function handleToggle(enabled: boolean) {
+  const action = enabled ? '启用' : '停用'
+  const dirtyTip = dirty.value ? '当前有未保存的修改，生效的是已保存的内容。' : ''
+  await message.confirm(`${dirtyTip}确认${action}数据解析脚本？连接健康时通常一个刷新周期内生效。`)
+  toggling.value = true
+  try {
+    await updateProductScript({ id: props.product.id, scriptEnabled: enabled })
+    message.success(`已${action}`)
+    emit('refresh')
+  } finally {
+    toggling.value = false
+  }
+}
+
+/** 恢复为已保存内容：放弃未保存的修改 */
+async function handleRestore() {
+  await message.confirm('确认放弃未保存的修改，恢复为已保存内容？')
+  editorContent.value = savedContent.value
+}
+
+// ========== 调试 ==========
+
+const debugDirection = ref<'decode' | 'encode'>('decode')
+const debugInputHex = ref('') // 上行解码的输入 HEX
+const debugMessage = ref<any>({ method: 'thing.property.set', requestId: 'debug-1', params: {} }) // 下行编码的输入消息
+const debugMessageError = ref(false) // 下行编码的输入消息是否有 JSON 格式错误
+const debugging = ref(false)
+const debugResult = ref<IotProductScriptDebugRespVO>()
+const debugResultDirection = ref<'decode' | 'encode'>('decode') // 调试结果对应的方向
+
+/** 下行编码输入消息的 JSON 校验 */
+function onDebugMessageError(errors: any) {
+  debugMessageError.value = !isEmpty(errors)
+}
+
+/** 调试：执行当前编辑内容，不保存，也不发送给设备 */
+async function handleDebug() {
+  if (!editorContent.value.trim()) {
+    message.warning('请先编写脚本')
+    return
+  }
+  const direction = debugDirection.value
+  const data: IotProductScriptDebugReqVO = {
+    id: props.product.id,
+    scriptContent: editorContent.value,
+    direction
+  }
+  if (direction === 'decode') {
+    if (!parseHex(debugInputHex.value)) {
+      message.warning('请输入合法的 HEX（偶数位十六进制字符，允许空格）')
+      return
+    }
+    data.inputHex = debugInputHex.value
+  } else {
+    const msg = debugMessage.value
+    if (
+      debugMessageError.value ||
+      !msg ||
+      typeof msg !== 'object' ||
+      Array.isArray(msg) ||
+      typeof msg.method !== 'string' ||
+      !msg.method
+    ) {
+      message.warning('请输入合法的 JSON 消息，且包含 method')
+      return
+    }
+    data.message = msg
+  }
+  debugging.value = true
+  try {
+    debugResult.value = await debugProductScript(data)
+    debugResultDirection.value = direction
+  } finally {
+    debugging.value = false
+  }
+}
+</script>
+
 <template>
   <el-row :gutter="20">
     <!-- 左侧：脚本编辑 -->
@@ -142,155 +289,6 @@
     </el-col>
   </el-row>
 </template>
-
-<script setup lang="ts">
-import type {
-  IotProductRespVO,
-  IotProductScriptDebugReqVO,
-  IotProductScriptDebugRespVO
-} from '@/api/iot/product/product'
-import { debugProductScript, updateProductScript } from '@/api/iot/product/product'
-import { checkPermi } from '@/utils/permission'
-import { isEmpty } from '@/utils/is'
-import {
-  getScriptShortHash,
-  getUtf8ByteLength,
-  parseHex,
-  SCRIPT_CONTENT_MAX_BYTES
-} from '@/views/iot/utils/raw'
-
-defineOptions({ name: 'ProductDetailsScript' })
-
-const props = defineProps<{ product: IotProductRespVO }>()
-const emit = defineEmits<{
-  (e: 'refresh'): void // 保存、启停后，通知父组件重新加载产品
-}>()
-
-const message = useMessage()
-const canEdit = checkPermi(['iot:product:update']) // 是否有脚本编辑权限
-const editorContent = ref('') // 编辑区内容（未保存的修改只保留在页面）
-const savedHash = ref('') // 已保存内容的 SHA-256 短码
-const saving = ref(false) // 保存中
-const toggling = ref(false) // 启停中
-
-/** 已保存的脚本内容 */
-const savedContent = computed(() => props.product.scriptContent ?? '')
-/** 是否有未保存的修改 */
-const dirty = computed(() => editorContent.value !== savedContent.value)
-
-/** 监听已保存内容：编辑区没有未保存的修改时，同步为最新的已保存内容；同时计算短码 */
-watch(
-  savedContent,
-  async (newContent, oldContent) => {
-    if (oldContent === undefined || editorContent.value === oldContent) {
-      editorContent.value = newContent
-    }
-    const hash = await getScriptShortHash(newContent)
-    if (newContent === savedContent.value) {
-      savedHash.value = hash // 避免较早的计算结果覆盖最新内容的短码
-    }
-  },
-  { immediate: true }
-)
-
-/** 保存并生效：只提交脚本内容，不改变启用状态 */
-const handleSave = async () => {
-  if (getUtf8ByteLength(editorContent.value) > SCRIPT_CONTENT_MAX_BYTES) {
-    message.warning('脚本内容不能超过 32KB（UTF-8）')
-    return
-  }
-  await message.confirm('保存后，连接健康时通常一个刷新周期内对该产品的全部设备生效。确认保存？')
-  saving.value = true
-  try {
-    await updateProductScript({
-      id: props.product.id,
-      scriptContent: editorContent.value
-    })
-    message.success('已保存。连接健康时，通常一个刷新周期内对该产品的全部设备生效')
-    emit('refresh')
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 启用、停用脚本：只提交启用状态，启用的是已保存的内容 */
-const handleToggle = async (enabled: boolean) => {
-  const action = enabled ? '启用' : '停用'
-  const dirtyTip = dirty.value ? '当前有未保存的修改，生效的是已保存的内容。' : ''
-  await message.confirm(`${dirtyTip}确认${action}数据解析脚本？连接健康时通常一个刷新周期内生效。`)
-  toggling.value = true
-  try {
-    await updateProductScript({ id: props.product.id, scriptEnabled: enabled })
-    message.success(`已${action}`)
-    emit('refresh')
-  } finally {
-    toggling.value = false
-  }
-}
-
-/** 恢复为已保存内容：放弃未保存的修改 */
-const handleRestore = async () => {
-  await message.confirm('确认放弃未保存的修改，恢复为已保存内容？')
-  editorContent.value = savedContent.value
-}
-
-// ========== 调试 ==========
-
-const debugDirection = ref<'decode' | 'encode'>('decode') // 调试方向
-const debugInputHex = ref('') // 上行解码的输入 HEX
-const debugMessage = ref<any>({ method: 'thing.property.set', requestId: 'debug-1', params: {} }) // 下行编码的输入消息
-const debugMessageError = ref(false) // 下行编码的输入消息是否有 JSON 格式错误
-const debugging = ref(false) // 调试中
-const debugResult = ref<IotProductScriptDebugRespVO>() // 调试结果
-const debugResultDirection = ref<'decode' | 'encode'>('decode') // 调试结果对应的方向
-
-/** 下行编码输入消息的 JSON 校验 */
-const onDebugMessageError = (errors: any) => {
-  debugMessageError.value = !isEmpty(errors)
-}
-
-/** 调试：执行当前编辑内容，不保存，也不发送给设备 */
-const handleDebug = async () => {
-  if (!editorContent.value.trim()) {
-    message.warning('请先编写脚本')
-    return
-  }
-  const direction = debugDirection.value
-  const data: IotProductScriptDebugReqVO = {
-    id: props.product.id,
-    scriptContent: editorContent.value,
-    direction
-  }
-  if (direction === 'decode') {
-    if (!parseHex(debugInputHex.value)) {
-      message.warning('请输入合法的 HEX（偶数位十六进制字符，允许空格）')
-      return
-    }
-    data.inputHex = debugInputHex.value
-  } else {
-    const msg = debugMessage.value
-    if (
-      debugMessageError.value ||
-      !msg ||
-      typeof msg !== 'object' ||
-      Array.isArray(msg) ||
-      typeof msg.method !== 'string' ||
-      !msg.method
-    ) {
-      message.warning('请输入合法的 JSON 消息，且包含 method')
-      return
-    }
-    data.message = msg
-  }
-  debugging.value = true
-  try {
-    debugResult.value = await debugProductScript(data)
-    debugResultDirection.value = direction
-  } finally {
-    debugging.value = false
-  }
-}
-</script>
 
 <style scoped>
 .script-editor :deep(.el-textarea__inner) {

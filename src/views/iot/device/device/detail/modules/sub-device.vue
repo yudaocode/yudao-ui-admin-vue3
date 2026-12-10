@@ -1,4 +1,140 @@
 <!-- 子设备管理 -->
+<script setup lang="ts">
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+
+import {
+  bindDeviceGateway,
+  getSubDeviceList,
+  getUnboundSubDevicePage,
+  unbindDeviceGateway
+} from '@/api/iot/device/device'
+import { DeviceTypeEnum } from '@/api/iot/product/product'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { ProductSelect } from '@/views/iot/product/product/components'
+
+const props = defineProps<{
+  gatewayId: number
+}>()
+
+const message = useMessage()
+const { push } = useRouter()
+
+const loading = ref(false)
+const subDeviceList = ref<IotDeviceRespVO[]>([])
+const selectedIds = ref<number[]>([]) // 勾选的子设备编号
+
+const bindDialogVisible = ref(false)
+const bindFormLoading = ref(false)
+const bindableDevices = ref<IotDeviceRespVO[]>([])
+const bindSelectedIds = ref<number[]>([])
+const bindTotal = ref(0)
+const bindQueryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  productId: undefined as number | undefined,
+  deviceName: ''
+})
+
+/** 加载子设备列表 */
+async function loadSubDeviceList() {
+  loading.value = true
+  try {
+    subDeviceList.value = await getSubDeviceList(props.gatewayId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 查看设备详情 */
+function openDeviceDetail(id: number) {
+  push({ name: 'IoTDeviceDetail', params: { id } })
+}
+
+/** 记录勾选的子设备编号 */
+function handleSelectionChange(selection: IotDeviceRespVO[]) {
+  selectedIds.value = selection.map((item) => item.id)
+}
+
+/** 打开绑定弹窗 */
+async function openBindDialog() {
+  bindSelectedIds.value = []
+  bindDialogVisible.value = true
+  await getBindableDevicePage()
+}
+
+/** 加载可绑定设备分页 */
+async function getBindableDevicePage() {
+  bindFormLoading.value = true
+  try {
+    const result = await getUnboundSubDevicePage(bindQueryParams)
+    bindableDevices.value = result.list
+    bindTotal.value = result.total
+  } finally {
+    bindFormLoading.value = false
+  }
+}
+
+/** 重置绑定弹窗搜索条件 */
+function resetBindQuery() {
+  bindQueryParams.pageNo = 1
+  bindQueryParams.productId = undefined
+  bindQueryParams.deviceName = ''
+  getBindableDevicePage()
+}
+
+/** 记录绑定弹窗里勾选的设备编号 */
+function handleBindSelectionChange(selection: IotDeviceRespVO[]) {
+  bindSelectedIds.value = selection.map((item) => item.id)
+}
+
+/** 提交绑定 */
+async function handleBindSubmit() {
+  if (bindSelectedIds.value.length === 0) {
+    message.warning('请选择要绑定的子设备')
+    return
+  }
+  bindFormLoading.value = true
+  try {
+    await bindDeviceGateway({
+      subIds: bindSelectedIds.value,
+      gatewayId: props.gatewayId
+    })
+    message.success('绑定成功')
+    bindDialogVisible.value = false
+    await loadSubDeviceList()
+  } finally {
+    bindFormLoading.value = false
+  }
+}
+
+/** 解绑单个设备 */
+async function handleUnbind(id: number) {
+  try {
+    await message.confirm('确定要解绑该子设备吗？')
+    await unbindDeviceGateway({ subIds: [id], gatewayId: props.gatewayId })
+    message.success('解绑成功')
+    await loadSubDeviceList()
+  } catch {}
+}
+
+/** 批量解绑 */
+async function handleUnbindBatch() {
+  try {
+    await message.confirm(`确定要解绑选中的 ${selectedIds.value.length} 个子设备吗？`)
+    await unbindDeviceGateway({ subIds: selectedIds.value, gatewayId: props.gatewayId })
+    message.success('批量解绑成功')
+    selectedIds.value = []
+    await loadSubDeviceList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await loadSubDeviceList()
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 操作按钮 -->
@@ -131,138 +267,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { IotDeviceRespVO } from '@/api/iot/device/device'
-import { DeviceTypeEnum } from '@/api/iot/product/product'
-import {
-  bindDeviceGateway,
-  getSubDeviceList,
-  getUnboundSubDevicePage,
-  unbindDeviceGateway
-} from '@/api/iot/device/device'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { ProductSelect } from '@/views/iot/product/product/components'
-
-const props = defineProps<{
-  gatewayId: number
-}>()
-
-const message = useMessage()
-const { push } = useRouter()
-
-const loading = ref(false) // 列表加载状态
-const subDeviceList = ref<IotDeviceRespVO[]>([]) // 子设备列表
-const selectedIds = ref<number[]>([]) // 选中的设备ID
-
-const bindDialogVisible = ref(false) // 绑定弹窗可见性
-const bindFormLoading = ref(false) // 绑定弹窗加载状态
-const bindableDevices = ref<IotDeviceRespVO[]>([]) // 可绑定设备列表
-const bindSelectedIds = ref<number[]>([]) // 绑定选中的设备ID
-const bindTotal = ref(0) // 可绑定设备总数
-const bindQueryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  productId: undefined as number | undefined,
-  deviceName: ''
-})
-
-/** 获取子设备列表 */
-const loadSubDeviceList = async () => {
-  loading.value = true
-  try {
-    subDeviceList.value = await getSubDeviceList(props.gatewayId)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开设备详情 */
-const openDeviceDetail = (id: number) => {
-  push({ name: 'IoTDeviceDetail', params: { id } })
-}
-
-/** 多选框选中数据 */
-const handleSelectionChange = (selection: IotDeviceRespVO[]) => {
-  selectedIds.value = selection.map((item) => item.id)
-}
-
-/** 打开绑定弹窗 */
-const openBindDialog = async () => {
-  bindSelectedIds.value = []
-  bindDialogVisible.value = true
-  await getBindableDevicePage()
-}
-
-/** 获取可绑定设备分页 */
-const getBindableDevicePage = async () => {
-  bindFormLoading.value = true
-  try {
-    const result = await getUnboundSubDevicePage(bindQueryParams)
-    bindableDevices.value = result.list
-    bindTotal.value = result.total
-  } finally {
-    bindFormLoading.value = false
-  }
-}
-
-/** 重置绑定弹窗搜索条件 */
-const resetBindQuery = () => {
-  bindQueryParams.pageNo = 1
-  bindQueryParams.productId = undefined
-  bindQueryParams.deviceName = ''
-  getBindableDevicePage()
-}
-
-/** 绑定弹窗多选框选中数据 */
-const handleBindSelectionChange = (selection: IotDeviceRespVO[]) => {
-  bindSelectedIds.value = selection.map((item) => item.id)
-}
-
-/** 提交绑定 */
-const handleBindSubmit = async () => {
-  if (bindSelectedIds.value.length === 0) {
-    message.warning('请选择要绑定的子设备')
-    return
-  }
-  bindFormLoading.value = true
-  try {
-    await bindDeviceGateway({
-      subIds: bindSelectedIds.value,
-      gatewayId: props.gatewayId
-    })
-    message.success('绑定成功')
-    bindDialogVisible.value = false
-    await loadSubDeviceList()
-  } finally {
-    bindFormLoading.value = false
-  }
-}
-
-/** 解绑单个设备 */
-const handleUnbind = async (id: number) => {
-  try {
-    await message.confirm('确定要解绑该子设备吗？')
-    await unbindDeviceGateway({ subIds: [id], gatewayId: props.gatewayId })
-    message.success('解绑成功')
-    await loadSubDeviceList()
-  } catch {}
-}
-
-/** 批量解绑 */
-const handleUnbindBatch = async () => {
-  try {
-    await message.confirm(`确定要解绑选中的 ${selectedIds.value.length} 个子设备吗？`)
-    await unbindDeviceGateway({ subIds: selectedIds.value, gatewayId: props.gatewayId })
-    message.success('批量解绑成功')
-    selectedIds.value = []
-    await loadSubDeviceList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await loadSubDeviceList()
-})
-</script>
