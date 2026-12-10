@@ -1,29 +1,5 @@
 import request from '@/config/axios'
 
-/** FMS 凭证分录辅助核算项目 Response VO */
-export interface FmsVoucherEntryAuxiliaryItemRespVO {
-  type: number // 辅助核算类型
-  typeId: number // 辅助核算类别编号
-  itemId: number // 辅助核算项目编号
-  name: string // 辅助核算项目名称
-}
-
-/** FMS 凭证分录 Response VO */
-export interface FmsVoucherEntryRespVO {
-  id: number // 分录编号
-  digest: string // 摘要内容
-  subjectId: number // 科目编号
-  subjectCode: string // 科目编码
-  subjectName: string // 科目名称
-  quantity?: number // 数量
-  unitPrice?: number // 单价
-  debitAmount: number // 借方金额
-  creditAmount: number // 贷方金额
-  sort: number // 显示顺序
-  assistCombinationId?: number // 辅助核算组合编号
-  auxiliaries: FmsVoucherEntryAuxiliaryItemRespVO[] // 辅助核算项目数组
-}
-
 /** FMS 凭证 Response VO */
 export interface FmsVoucherRespVO {
   id: number // 凭证编号
@@ -37,23 +13,35 @@ export interface FmsVoucherRespVO {
   debitAmount: number // 借方金额
   creditAmount: number // 贷方金额
   total: number // 合计金额
-  status: number // 审核状态
+  status: number // 审核状态，参见 FmsVoucherStatusEnum 枚举
   closingGenerated: boolean // 是否为结账生成凭证
   creatorUserId?: number // 制单人后台用户编号
   creatorUserName?: string // 制单人名称
   reviewerUserId?: number // 审核人后台用户编号
   reviewerUserName?: string // 审核人名称
   createTime: Date // 创建时间
-  entries: FmsVoucherEntryRespVO[] // 凭证分录数组
+  entries: {
+    id: number // 分录编号
+    digest: string // 摘要内容
+    subjectId: number // 科目编号
+    subjectCode: string // 科目编码
+    subjectName: string // 科目名称
+    quantity?: number // 数量
+    unitPrice?: number // 单价
+    debitAmount: number // 借方金额
+    creditAmount: number // 贷方金额
+    sort: number // 显示顺序
+    assistCombinationId?: number // 辅助核算组合编号
+    auxiliaries: {
+      type: number // 辅助核算类型，参见 FmsAuxiliaryTypeEnum 枚举
+      typeId: number // 辅助核算类别编号
+      itemId: number // 辅助核算项目编号
+      name: string // 辅助核算项目名称
+    }[] // 辅助核算项目数组
+  }[] // 凭证分录数组
 }
 
-/** FMS 凭证分录辅助核算项目 Request VO */
-export interface FmsVoucherEntryAuxiliaryItemSaveReqVO {
-  typeId: number // 辅助核算类别编号
-  itemId: number // 辅助核算项目编号
-}
-
-/** FMS 凭证分录保存 Request VO */
+/** FMS 凭证分录新增/修改 Request VO */
 export interface FmsVoucherEntrySaveReqVO {
   id?: number // 凭证分录编号
   digest: string // 摘要内容
@@ -62,10 +50,13 @@ export interface FmsVoucherEntrySaveReqVO {
   unitPrice?: number // 单价
   debitAmount?: number // 借方金额
   creditAmount?: number // 贷方金额
-  auxiliaries?: FmsVoucherEntryAuxiliaryItemSaveReqVO[] // 辅助核算项目数组
+  auxiliaries?: {
+    typeId: number // 辅助核算类别编号
+    itemId: number // 辅助核算项目编号
+  }[] // 辅助核算项目数组
 }
 
-/** FMS 凭证保存 Request VO */
+/** FMS 凭证新增/修改 Request VO */
 export interface FmsVoucherSaveReqVO {
   id?: number // 凭证编号
   accountSetId: number // 账套编号
@@ -79,7 +70,7 @@ export interface FmsVoucherSaveReqVO {
 /** FMS 凭证科目余额 Response VO */
 export interface FmsVoucherSubjectBalanceRespVO {
   subjectId: number // 科目编号
-  balanceDirection?: string // 余额方向
+  balanceDirection?: string // 余额方向，参见 FmsBalanceDirectionEnum 枚举
   balance: number // 余额
 }
 
@@ -198,7 +189,10 @@ export const getVoucherAuxiliaryBalance = async (
   })
 }
 
-/** 查询下一凭证号 */
+/**
+ * 查询下一凭证号
+ * voucherTime 格式为 YYYY-MM-DD HH:mm:ss
+ */
 export const getNextVoucherNumber = async (
   accountSetId: number,
   voucherWordId: number,
@@ -215,12 +209,12 @@ export const createVoucher = async (data: FmsVoucherSaveReqVO) => {
   return await request.post<number>({ url: '/fms/voucher/create', data })
 }
 
-/** 修改凭证 */
+/** 更新凭证 */
 export const updateVoucher = async (data: FmsVoucherSaveReqVO) => {
   return await request.put<boolean>({ url: '/fms/voucher/update', data })
 }
 
-/** 修改凭证附件 */
+/** 更新凭证附件 */
 export const updateVoucherAttachments = async (data: FmsVoucherAttachmentUpdateReqVO) => {
   return await request.put<boolean>({ url: '/fms/voucher/update-attachments', data })
 }

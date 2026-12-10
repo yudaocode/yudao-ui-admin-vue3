@@ -1,3 +1,123 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
+import type { FmsAccountUserRespVO } from '@/api/fms/config/account-user'
+import type { UserRespVO } from '@/api/system/user'
+
+import { getAccountUserList, updateAccountUserList } from '@/api/fms/config/account-user'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'FmsAccountSetMemberForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false) // 账套授权弹窗的是否展示
+const formLoading = ref(false) // 成员列表加载和表单提交的加载中
+const accountSet = ref<FmsAccountSetRespVO>()
+const memberList = ref<FmsAccountUserRespVO[]>([])
+const memberUserIds = computed(() => memberList.value.map((member) => member.userId)) // 已授权用户编号
+const addDialogVisible = ref(false)
+const addFormData = ref({
+  userIds: [] as number[],
+  level: undefined as number | undefined
+})
+const addFormRules = reactive<FormRules>({
+  userIds: [{ required: true, message: '请选择需要添加的用户', trigger: 'change' }],
+  level: [{ required: true, message: '请选择权限级别', trigger: 'change' }]
+})
+const addFormRef = ref<FormInstance>()
+const addUserList = ref<UserRespVO[]>([])
+
+/** 打开账套授权弹窗 */
+async function open(row: FmsAccountSetRespVO) {
+  dialogVisible.value = true
+  accountSet.value = row
+  formLoading.value = true
+  try {
+    memberList.value = await getAccountUserList(row.id)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 保存账套成员及其权限级别 */
+async function submitForm() {
+  if (!accountSet.value) {
+    return
+  }
+  // 提交请求
+  formLoading.value = true
+  try {
+    await updateAccountUserList({
+      accountSetId: accountSet.value.id,
+      members: memberList.value.map((member) => ({
+        userId: member.userId,
+        level: member.level
+      }))
+    })
+    message.success('账套授权已保存')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 移出账套成员 */
+function handleRemove(index: number) {
+  memberList.value.splice(index, 1)
+}
+
+/** 打开添加成员弹窗 */
+function openAddForm() {
+  addDialogVisible.value = true
+  resetAddForm()
+}
+
+/** 记录用户选择器返回的用户信息 */
+function handleAddUserChange(users: UserRespVO | UserRespVO[] | undefined) {
+  addUserList.value = Array.isArray(users) ? users : users ? [users] : []
+}
+
+/** 提交添加成员表单 */
+async function submitAddForm() {
+  // 校验表单
+  if (!addFormRef.value) return
+  const valid = await addFormRef.value.validate()
+  if (!valid) return
+  // 添加成员
+  addUserList.value.forEach((user) => {
+    memberList.value.push({
+      userId: user.id,
+      nickname: user.nickname,
+      deptName: user.deptName,
+      status: CommonStatusEnum.ENABLE,
+      defaultStatus: false,
+      founder: false,
+      level: addFormData.value.level!
+    })
+  })
+  addDialogVisible.value = false
+}
+
+/** 重置添加成员表单 */
+function resetAddForm() {
+  addFormData.value = {
+    userIds: [],
+    level: undefined
+  }
+  addUserList.value = []
+  addFormRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="账套授权" width="820px">
     <el-alert
@@ -61,7 +181,7 @@
             link
             type="danger"
             :disabled="scope.row.founder"
-            @click="removeMember(scope.$index)"
+            @click="handleRemove(scope.$index)"
           >
             移出
           </el-button>
@@ -104,123 +224,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import type { UserRespVO } from '@/api/system/user'
-import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
-import { getAccountUserList, updateAccountUserList } from '@/api/fms/config/account-user'
-import type { FmsAccountUserRespVO } from '@/api/fms/config/account-user'
-import { UserSelectV2 } from '@/views/system/user/components'
-import type { FormInstance, FormRules } from 'element-plus'
-
-defineOptions({ name: 'FmsAccountSetMemberForm' })
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 账套授权弹窗的是否展示
-const formLoading = ref(false) // 成员列表加载和表单提交的加载中
-const accountSet = ref<FmsAccountSetRespVO>() // 当前账套
-const memberList = ref<FmsAccountUserRespVO[]>([]) // 账套成员列表
-
-/** 打开账套授权弹窗 */
-async function open(row: FmsAccountSetRespVO) {
-  dialogVisible.value = true
-  accountSet.value = row
-  formLoading.value = true
-  try {
-    memberList.value = await getAccountUserList(row.id)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
-
-/** 保存账套成员及其权限级别 */
-async function submitForm() {
-  if (!accountSet.value) {
-    return
-  }
-  // 提交请求
-  formLoading.value = true
-  try {
-    await updateAccountUserList({
-      accountSetId: accountSet.value.id,
-      members: memberList.value.map((member) => ({
-        userId: member.userId,
-        level: member.level
-      }))
-    })
-    message.success('账套授权已保存')
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 移出账套成员 */
-function removeMember(index: number) {
-  memberList.value.splice(index, 1)
-}
-
-const addDialogVisible = ref(false) // 添加成员弹窗的是否展示
-const addFormData = ref({
-  userIds: [] as number[],
-  level: undefined as number | undefined
-}) // 添加成员表单数据
-const addFormRules = reactive<FormRules>({
-  userIds: [{ required: true, message: '请选择需要添加的用户', trigger: 'change' }],
-  level: [{ required: true, message: '请选择权限级别', trigger: 'change' }]
-})
-const addFormRef = ref<FormInstance>() // 添加成员表单 Ref
-const addUserList = ref<UserRespVO[]>([]) // 待添加的用户列表
-const memberUserIds = computed(() => memberList.value.map((member) => member.userId)) // 已授权用户编号
-
-/** 打开添加成员弹窗 */
-function openAddForm() {
-  addDialogVisible.value = true
-  resetAddForm()
-}
-
-/** 记录用户选择器返回的用户信息 */
-function handleAddUserChange(users: UserRespVO | UserRespVO[] | undefined) {
-  addUserList.value = Array.isArray(users) ? users : users ? [users] : []
-}
-
-/** 提交添加成员表单 */
-async function submitAddForm() {
-  // 校验表单
-  if (!addFormRef.value) return
-  const valid = await addFormRef.value.validate()
-  if (!valid) return
-  // 添加成员
-  addUserList.value.forEach((user) => {
-    memberList.value.push({
-      userId: user.id,
-      nickname: user.nickname,
-      deptName: user.deptName,
-      status: CommonStatusEnum.ENABLE,
-      defaultStatus: false,
-      founder: false,
-      level: addFormData.value.level!
-    })
-  })
-  addDialogVisible.value = false
-}
-
-/** 重置添加成员表单 */
-function resetAddForm() {
-  addFormData.value = {
-    userIds: [],
-    level: undefined
-  }
-  addUserList.value = []
-  addFormRef.value?.resetFields()
-}
-</script>

@@ -1,108 +1,23 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="`编辑公式——${currentItem?.name || ''}`" width="900px">
-    <div v-loading="loading">
-      <!-- 公式项编辑 -->
-      <el-form class="-mb-15px" :inline="true">
-        <el-form-item label="科目">
-          <FmsSubjectSelect v-model="subjectId" :options="enabledSubjects" class="!w-240px" />
-        </el-form-item>
-        <el-form-item label="取数规则">
-          <el-select v-model="rules" class="!w-120px">
-            <el-option
-              v-for="option in ruleOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="运算符号">
-          <el-radio-group v-model="operator">
-            <el-radio value="+">+</el-radio>
-            <el-radio value="-">-</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="addFormula">添加</el-button>
-        </el-form-item>
-      </el-form>
-
-      <!-- 公式项列表 -->
-      <el-table
-        :data="formulaList"
-        border
-        class="mt-8px"
-        max-height="320"
-        show-summary
-        :summary-method="getSummaries"
-      >
-        <el-table-column label="科目" min-width="240">
-          <template #default="scope">
-            {{ scope.row.subjectNumber }} {{ scope.row.subjectName }}
-            <el-tag v-if="!scope.row.subjectId" class="ml-6px" size="small" type="danger">
-              科目已失效
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="运算符号" prop="operator" width="90" align="center" />
-        <el-table-column label="取数规则" width="150">
-          <template #default="scope">{{ getRuleName(scope.row.rules) }}</template>
-        </el-table-column>
-        <el-table-column v-if="formulaType === 'balance'" label="期末数" align="right">
-          <template #default="scope">{{ formatMoney(scope.row.closingAmount) }}</template>
-        </el-table-column>
-        <el-table-column v-if="formulaType === 'balance'" label="年初数" align="right">
-          <template #default="scope">{{ formatMoney(scope.row.openingAmount) }}</template>
-        </el-table-column>
-        <el-table-column v-if="formulaType !== 'balance'" label="本期金额" align="right">
-          <template #default="scope">{{ formatMoney(scope.row.currentAmount) }}</template>
-        </el-table-column>
-        <el-table-column v-if="formulaType !== 'balance'" label="本年累计金额" align="right">
-          <template #default="scope">{{ formatMoney(scope.row.yearAmount) }}</template>
-        </el-table-column>
-        <el-table-column label="操作" width="80" align="center">
-          <template #default="scope">
-            <el-button link type="danger" @click="removeFormula(scope.$index)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-alert
-        class="!mt-16px"
-        :title="
-          formulaType === 'balance'
-            ? '新公式将应用于当前报表和以后尚未生成的报表，不影响其他已生成的历史报表'
-            : '新公式仅应用于当前报表，不影响其他期间报表'
-        "
-        type="warning"
-        show-icon
-        :closable="false"
-      />
-    </div>
-    <template #footer>
-      <el-button :disabled="loading" type="primary" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { TableColumnCtx } from 'element-plus'
-import { getSubjectSimpleList } from '@/api/fms/config/subject'
+
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type { FmsReportFormulaUpdateReqVO, FmsReportItemRespVO } from '@/api/fms/report'
+import type { FmsCashFlowAdjustmentRespVO } from '@/api/fms/report/cash-flow-statement'
+
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import { updateBalanceSheetFormula } from '@/api/fms/report/balance-sheet'
 import { updateCashFlowAdjustmentFormula } from '@/api/fms/report/cash-flow-statement'
-import type { FmsCashFlowAdjustmentRespVO } from '@/api/fms/report/cash-flow-statement'
 import { updateIncomeStatementFormula } from '@/api/fms/report/income-statement'
-import type { FmsReportFormulaUpdateReqVO, FmsReportItemRespVO } from '@/api/fms/report'
-import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { treeToList } from '@/utils/tree'
+import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_FORMULA_RULE, FMS_SUBJECT_STATUS } from '@/views/fms/utils/constants'
 import { formatMoney } from '@/views/fms/utils/format'
-import { treeToList } from '@/utils/tree'
 
 defineOptions({ name: 'FmsReportFormulaForm' })
+const emit = defineEmits<{ success: [] }>()
 
 /** 公式编辑适用的报表类型 */
 type FormulaType = 'balance' | 'income' | 'cash-flow'
@@ -170,17 +85,14 @@ async function open(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO, typ
   rules.value = type === 'balance' ? FMS_FORMULA_RULE.BALANCE : FMS_FORMULA_RULE.DEBIT_AMOUNT
   formulaList.value = parseFormula(item.formula)
   try {
-    subjects.value = treeToList(await getSubjectSimpleList(accountSetId))
+    subjects.value = treeToList(await getSimpleSubjectList(accountSetId))
   } finally {
     loading.value = false
   }
 }
-defineExpose({ open })
-
-const emit = defineEmits<{ success: [] }>()
 
 /** 添加公式项 */
-function addFormula() {
+function handleAdd() {
   const subject = subjects.value.find((item) => item.id === subjectId.value)
   if (!subject) {
     message.warning('请选择科目')
@@ -204,8 +116,8 @@ function addFormula() {
   subjectId.value = undefined
 }
 
-/** 删除公式项 */
-function removeFormula(index: number) {
+/** 移除公式项 */
+function handleRemove(index: number) {
   formulaList.value.splice(index, 1)
 }
 
@@ -281,4 +193,94 @@ function getSummaries({ columns, data }: SummaryMethodProps) {
     return formatMoney(total)
   })
 }
+
+defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="`编辑公式——${currentItem?.name || ''}`" width="900px">
+    <div v-loading="loading">
+      <!-- 公式项编辑 -->
+      <el-form class="-mb-15px" :inline="true">
+        <el-form-item label="科目">
+          <FmsSubjectSelect v-model="subjectId" :options="enabledSubjects" class="!w-240px" />
+        </el-form-item>
+        <el-form-item label="取数规则">
+          <el-select v-model="rules" class="!w-120px">
+            <el-option
+              v-for="option in ruleOptions"
+              :key="option.value"
+              :label="option.label"
+              :value="option.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="运算符号">
+          <el-radio-group v-model="operator">
+            <el-radio value="+">+</el-radio>
+            <el-radio value="-">-</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="handleAdd">添加</el-button>
+        </el-form-item>
+      </el-form>
+
+      <!-- 公式项列表 -->
+      <el-table
+        :data="formulaList"
+        border
+        class="mt-8px"
+        max-height="320"
+        show-summary
+        :summary-method="getSummaries"
+      >
+        <el-table-column label="科目" min-width="240">
+          <template #default="scope">
+            {{ scope.row.subjectNumber }} {{ scope.row.subjectName }}
+            <el-tag v-if="!scope.row.subjectId" class="ml-6px" size="small" type="danger">
+              科目已失效
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="运算符号" prop="operator" width="90" align="center" />
+        <el-table-column label="取数规则" width="150">
+          <template #default="scope">{{ getRuleName(scope.row.rules) }}</template>
+        </el-table-column>
+        <el-table-column v-if="formulaType === 'balance'" label="期末数" align="right">
+          <template #default="scope">{{ formatMoney(scope.row.closingAmount) }}</template>
+        </el-table-column>
+        <el-table-column v-if="formulaType === 'balance'" label="年初数" align="right">
+          <template #default="scope">{{ formatMoney(scope.row.openingAmount) }}</template>
+        </el-table-column>
+        <el-table-column v-if="formulaType !== 'balance'" label="本期金额" align="right">
+          <template #default="scope">{{ formatMoney(scope.row.currentAmount) }}</template>
+        </el-table-column>
+        <el-table-column v-if="formulaType !== 'balance'" label="本年累计金额" align="right">
+          <template #default="scope">{{ formatMoney(scope.row.yearAmount) }}</template>
+        </el-table-column>
+        <el-table-column label="操作" width="80" align="center">
+          <template #default="scope">
+            <el-button link type="danger" @click="handleRemove(scope.$index)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <el-alert
+        class="!mt-16px"
+        :title="
+          formulaType === 'balance'
+            ? '新公式将应用于当前报表和以后尚未生成的报表，不影响其他已生成的历史报表'
+            : '新公式仅应用于当前报表，不影响其他期间报表'
+        "
+        type="warning"
+        show-icon
+        :closable="false"
+      />
+    </div>
+    <template #footer>
+      <el-button :disabled="loading" type="primary" @click="submitForm">保 存</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

@@ -1,26 +1,7 @@
-<template>
-  <Dialog v-model="dialogVisible" title="凭证附件" width="570px">
-    <UploadFile
-      v-if="editable || attachmentUrls.length"
-      v-model="attachmentUrls"
-      :disabled="!editable"
-      :file-type="FMS_VOUCHER_ATTACHMENT_FILE_TYPES"
-      :limit="100"
-    />
-    <el-empty v-else description="暂无附件" />
-    <template #footer>
-      <template v-if="editable">
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button :loading="formLoading" type="primary" @click="submitForm">保 存</el-button>
-      </template>
-      <el-button v-else type="primary" @click="dialogVisible = false">确 定</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
-import { updateVoucherAttachments } from '@/api/fms/voucher'
 import type { FmsVoucherRespVO } from '@/api/fms/voucher'
+
+import { updateVoucherAttachments } from '@/api/fms/voucher'
 import { checkPermi } from '@/utils/permission'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_VOUCHER_ATTACHMENT_FILE_TYPES, FMS_VOUCHER_STATUS } from '@/views/fms/utils/constants'
@@ -32,7 +13,7 @@ const message = useMessage()
 const fmsStore = useFmsStore()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false) // 表单的提交中
+const formLoading = ref(false)
 const accountSetId = ref(0)
 const voucherId = ref(0)
 const attachmentUrls = ref<string[]>([])
@@ -51,7 +32,6 @@ function open(currentAccountSetId: number, voucher: FmsVoucherRespVO) {
     checkPermi(['fms:voucher:update'])
   dialogVisible.value = true
 }
-defineExpose({ open })
 
 /** 提交凭证附件 */
 async function submitForm() {
@@ -71,4 +51,26 @@ async function submitForm() {
     formLoading.value = false
   }
 }
+
+defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="凭证附件" width="570px">
+    <UploadFile
+      v-if="editable || attachmentUrls.length"
+      v-model="attachmentUrls"
+      :disabled="!editable"
+      :file-type="FMS_VOUCHER_ATTACHMENT_FILE_TYPES"
+      :limit="100"
+    />
+    <el-empty v-else description="暂无附件" />
+    <template #footer>
+      <template v-if="editable">
+        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button :loading="formLoading" type="primary" @click="submitForm">保 存</el-button>
+      </template>
+      <el-button v-else type="primary" @click="dialogVisible = false">确 定</el-button>
+    </template>
+  </Dialog>
+</template>

@@ -7,7 +7,7 @@ export interface FmsAuxiliaryItemPageReqVO extends PageParam {
   search?: string // 关键词，匹配编码或名称
 }
 
-/** FMS 辅助核算项目创建或修改 Request VO */
+/** FMS 辅助核算项目新增/修改 Request VO */
 export interface FmsAuxiliaryItemSaveReqVO {
   id?: number // 编号
   accountSetId: number // 账套编号
@@ -29,7 +29,7 @@ export interface FmsAuxiliaryItemRespVO {
   remark?: string // 备注
   specification?: string // 规格
   unit?: string // 单位
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   createTime: Date // 创建时间
 }
 
@@ -49,7 +49,7 @@ export const getAuxiliaryItemPage = async (params: FmsAuxiliaryItemPageReqVO) =>
 }
 
 /** 查询辅助核算项目精简列表 */
-export const getAuxiliaryItemSimpleList = async (accountSetId: number, auxiliaryTypeId: number) => {
+export const getSimpleAuxiliaryItemList = async (accountSetId: number, auxiliaryTypeId: number) => {
   return await request.get<FmsAuxiliaryItemRespVO[]>({
     url: '/fms/config/auxiliary-item/simple-list',
     params: { accountSetId, auxiliaryTypeId }
@@ -61,7 +61,7 @@ export const createAuxiliaryItem = async (data: FmsAuxiliaryItemSaveReqVO) => {
   return await request.post<number>({ url: '/fms/config/auxiliary-item/create', data })
 }
 
-/** 修改辅助核算项目 */
+/** 更新辅助核算项目 */
 export const updateAuxiliaryItem = async (data: FmsAuxiliaryItemSaveReqVO) => {
   return await request.put<boolean>({ url: '/fms/config/auxiliary-item/update', data })
 }
@@ -74,7 +74,7 @@ export const deleteAuxiliaryItemList = async (accountSetId: number, ids: number[
   })
 }
 
-/** 修改辅助核算项目状态 */
+/** 更新辅助核算项目状态 */
 export const updateAuxiliaryItemStatus = async (
   accountSetId: number,
   id: number,

@@ -1,29 +1,8 @@
-<template>
-  <el-select
-    :clearable="clearable"
-    :disabled="disabled"
-    :filterable="filterable"
-    :loading="loading"
-    :model-value="modelValue"
-    :multiple="multiple"
-    :placeholder="placeholder"
-    class="w-full"
-    @update:model-value="handleChange"
-  >
-    <el-option
-      v-for="item in auxiliaryItemList"
-      :key="item.id"
-      :label="`${item.code} ${item.name}`"
-      :value="item.id"
-    />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
-import { parseId, isIdType } from '@/utils/id'
-
-import { getAuxiliaryItemSimpleList } from '@/api/fms/config/auxiliary/item'
 import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
+
+import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
+import { isIdType, parseId } from '@/utils/id'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 defineOptions({ name: 'FmsAuxiliaryItemSelect' })
@@ -52,7 +31,7 @@ const emit = defineEmits<{
   change: [item: FmsAuxiliaryItemRespVO | FmsAuxiliaryItemRespVO[] | undefined]
 }>()
 
-const fmsStore = useFmsStore() // FMS 状态
+const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId)
 const loading = ref(false)
 const auxiliaryItemList = ref<FmsAuxiliaryItemRespVO[]>([])
@@ -76,7 +55,7 @@ function handleChange(value: unknown) {
   )
 }
 
-/** 获得辅助核算项目列表 */
+/** 加载辅助核算项目列表 */
 async function getAuxiliaryItemList() {
   if (!accountSetId.value || !props.auxiliaryTypeId) {
     auxiliaryItemList.value = []
@@ -84,7 +63,7 @@ async function getAuxiliaryItemList() {
   }
   loading.value = true
   try {
-    auxiliaryItemList.value = await getAuxiliaryItemSimpleList(
+    auxiliaryItemList.value = await getSimpleAuxiliaryItemList(
       accountSetId.value,
       props.auxiliaryTypeId
     )
@@ -96,3 +75,24 @@ async function getAuxiliaryItemList() {
 /** 初始化并监听账套和类别切换 */
 watch([accountSetId, () => props.auxiliaryTypeId], getAuxiliaryItemList, { immediate: true })
 </script>
+
+<template>
+  <el-select
+    :clearable="clearable"
+    :disabled="disabled"
+    :filterable="filterable"
+    :loading="loading"
+    :model-value="modelValue"
+    :multiple="multiple"
+    :placeholder="placeholder"
+    class="w-full"
+    @update:model-value="handleChange"
+  >
+    <el-option
+      v-for="item in auxiliaryItemList"
+      :key="item.id"
+      :label="`${item.code} ${item.name}`"
+      :value="item.id"
+    />
+  </el-select>
+</template>

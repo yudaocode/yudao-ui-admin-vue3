@@ -1,5 +1,105 @@
+<!-- 账套新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { FmsAccountSetSaveReqVO } from '@/api/fms/config/account-set'
+
+import { createAccountSet, getAccountSet, updateAccountSet } from '@/api/fms/config/account-set'
+
+defineOptions({ name: 'FmsAccountSetForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const title = computed(() => `${formType.value === 'create' ? '新增' : '编辑'}账套`)
+const formLoading = ref(false)
+const formData = ref<FmsAccountSetSaveReqVO>(createEmptyFormData())
+const formRules = reactive<FormRules>({
+  companyCode: [{ required: true, message: '公司编码不能为空', trigger: 'blur' }],
+  companyName: [{ required: true, message: '公司名称不能为空', trigger: 'blur' }],
+  email: [{ type: 'email', message: '邮箱格式不正确', trigger: ['blur', 'change'] }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  // 修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getAccountSet(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    if (formType.value === 'create') {
+      await createAccountSet(formData.value)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateAccountSet(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = createEmptyFormData()
+  formRef.value?.resetFields()
+}
+
+/** 创建空表单数据 */
+function createEmptyFormData(): FmsAccountSetSaveReqVO {
+  return {
+    id: undefined,
+    companyCode: '',
+    companyName: '',
+    companyProfile: '',
+    industry: '',
+    location: '',
+    legalRepresentative: '',
+    legalRepresentativeIdNumber: '',
+    businessLicenseNumber: '',
+    organizationCode: '',
+    remark: '',
+    contactName: '',
+    officeTelephone: '',
+    mobile: '',
+    faxNumber: '',
+    qqNumber: '',
+    email: '',
+    otherContact: '',
+    address: ''
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="920">
+  <Dialog v-model="dialogVisible" :title="title" width="920">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -148,100 +248,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { createAccountSet, getAccountSet, updateAccountSet } from '@/api/fms/config/account-set'
-import type { FmsAccountSetSaveReqVO } from '@/api/fms/config/account-set'
-import type { FormInstance, FormRules } from 'element-plus'
-
-defineOptions({ name: 'FmsAccountSetForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<FmsAccountSetSaveReqVO>(createEmptyFormData()) // 表单数据
-const formRules = reactive<FormRules>({
-  companyCode: [{ required: true, message: '公司编码不能为空', trigger: 'blur' }],
-  companyName: [{ required: true, message: '公司名称不能为空', trigger: 'blur' }],
-  email: [{ type: 'email', message: '邮箱格式不正确', trigger: ['blur', 'change'] }]
-})
-const formRef = ref<FormInstance>() // 表单 Ref
-
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getAccountSet(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await createAccountSet(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateAccountSet(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = createEmptyFormData()
-  formRef.value?.resetFields()
-}
-
-/** 创建空表单数据 */
-function createEmptyFormData(): FmsAccountSetSaveReqVO {
-  return {
-    id: undefined,
-    companyCode: '',
-    companyName: '',
-    companyProfile: '',
-    industry: '',
-    location: '',
-    legalRepresentative: '',
-    legalRepresentativeIdNumber: '',
-    businessLicenseNumber: '',
-    organizationCode: '',
-    remark: '',
-    contactName: '',
-    officeTelephone: '',
-    mobile: '',
-    faxNumber: '',
-    qqNumber: '',
-    email: '',
-    otherContact: '',
-    address: ''
-  }
-}
-</script>

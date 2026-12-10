@@ -1,3 +1,95 @@
+<script lang="ts" setup>
+import type { UploadInstance, UploadUserFile } from 'element-plus'
+
+import type { FmsVoucherImportRespVO } from '@/api/fms/voucher'
+
+import { Loading } from '@element-plus/icons-vue'
+
+import { getVoucherImportTemplate, importVoucher } from '@/api/fms/voucher'
+import download from '@/utils/download'
+import { downloadByUrl } from '@/utils/filt'
+
+defineOptions({ name: 'FmsVoucherImportForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+const dialogVisible = ref(false)
+const step = ref(0)
+const accountSetId = ref(0)
+const templateLoading = ref(false) // 导入模板的下载中
+const fileList = ref<UploadUserFile[]>([])
+const result = ref<FmsVoucherImportRespVO>() // 凭证导入结果
+const uploadRef = ref<UploadInstance>()
+
+const importResultSummary = computed(() => {
+  const importResult = result.value
+  return `共 ${importResult?.totalVoucherCount || 0} 张凭证、${importResult?.totalRowCount || 0} 条分录，成功 ${importResult?.successVoucherCount || 0} 张、${importResult?.successRowCount || 0} 条，失败 ${importResult?.failureVoucherCount || 0} 张、${importResult?.failureRowCount || 0} 条`
+})
+
+/** 打开凭证导入弹窗 */
+function open(id: number) {
+  accountSetId.value = id
+  dialogVisible.value = true
+  resetImport()
+}
+
+/** 下载凭证导入模板 */
+async function downloadTemplate() {
+  templateLoading.value = true
+  try {
+    const data = await getVoucherImportTemplate(accountSetId.value)
+    download.excel(data, '凭证导入模板.xlsx')
+  } finally {
+    templateLoading.value = false
+  }
+}
+
+/** 提交凭证导入 */
+async function submitImport() {
+  const rawFile = fileList.value[0]?.raw
+  if (!rawFile) {
+    message.warning('请选择需要导入的文件')
+    return
+  }
+  if (rawFile.size > 2 * 1024 * 1024) {
+    message.error('导入文件不能超过 2MB')
+    return
+  }
+  step.value = 1
+  try {
+    const importResult = await importVoucher(accountSetId.value, rawFile)
+    result.value = importResult
+    step.value = 2
+    if (importResult.successVoucherCount > 0) {
+      emit('success')
+    }
+  } catch {
+    step.value = 0
+  }
+}
+
+/** 下载导入错误文件 */
+function downloadErrorFile() {
+  if (!result.value?.errorFileUrl) return
+  downloadByUrl({ url: result.value.errorFileUrl, fileName: '凭证导入错误数据.xlsx' })
+}
+
+/** 重置凭证导入 */
+function resetImport() {
+  step.value = 0
+  fileList.value = []
+  result.value = undefined
+  nextTick(() => uploadRef.value?.clearFiles())
+}
+
+/** 处理上传文件数量超限 */
+function handleExceed() {
+  message.warning('每次只能上传一个文件')
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="导入凭证" width="750px">
     <el-steps :active="step" align-center finish-status="success" class="mb-28px">
@@ -88,93 +180,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { UploadInstance, UploadUserFile } from 'element-plus'
-import { Loading } from '@element-plus/icons-vue'
-
-import { getVoucherImportTemplate, importVoucher } from '@/api/fms/voucher'
-import type { FmsVoucherImportRespVO } from '@/api/fms/voucher'
-import download from '@/utils/download'
-import { downloadByUrl } from '@/utils/filt'
-
-defineOptions({ name: 'FmsVoucherImportForm' })
-const emit = defineEmits<{ success: [] }>()
-
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗的是否展示
-const step = ref(0) // 导入步骤
-const accountSetId = ref(0) // 账套编号
-const templateLoading = ref(false) // 导入模板的下载中
-const fileList = ref<UploadUserFile[]>([]) // 导入文件列表
-const result = ref<FmsVoucherImportRespVO>() // 凭证导入结果
-const uploadRef = ref<UploadInstance>() // 文件上传 Ref
-
-/** 凭证导入结果摘要 */
-const importResultSummary = computed(() => {
-  const importResult = result.value
-  return `共 ${importResult?.totalVoucherCount || 0} 张凭证、${importResult?.totalRowCount || 0} 条分录，成功 ${importResult?.successVoucherCount || 0} 张、${importResult?.successRowCount || 0} 条，失败 ${importResult?.failureVoucherCount || 0} 张、${importResult?.failureRowCount || 0} 条`
-})
-
-/** 打开凭证导入弹窗 */
-function open(id: number) {
-  accountSetId.value = id
-  dialogVisible.value = true
-  resetImport()
-}
-defineExpose({ open })
-
-/** 下载凭证导入模板 */
-async function downloadTemplate() {
-  templateLoading.value = true
-  try {
-    const data = await getVoucherImportTemplate(accountSetId.value)
-    download.excel(data, '凭证导入模板.xlsx')
-  } finally {
-    templateLoading.value = false
-  }
-}
-
-/** 提交凭证导入 */
-async function submitImport() {
-  const rawFile = fileList.value[0]?.raw
-  if (!rawFile) {
-    message.warning('请选择需要导入的文件')
-    return
-  }
-  if (rawFile.size > 2 * 1024 * 1024) {
-    message.error('导入文件不能超过 2MB')
-    return
-  }
-  step.value = 1
-  try {
-    const importResult = await importVoucher(accountSetId.value, rawFile)
-    result.value = importResult
-    step.value = 2
-    if (importResult.successVoucherCount > 0) {
-      emit('success')
-    }
-  } catch {
-    step.value = 0
-  }
-}
-
-/** 下载导入错误文件 */
-function downloadErrorFile() {
-  if (!result.value?.errorFileUrl) return
-  downloadByUrl({ url: result.value.errorFileUrl, fileName: '凭证导入错误数据.xlsx' })
-}
-
-/** 重置凭证导入 */
-function resetImport() {
-  step.value = 0
-  fileList.value = []
-  result.value = undefined
-  nextTick(() => uploadRef.value?.clearFiles())
-}
-
-/** 处理上传文件数量超限 */
-function handleExceed() {
-  message.warning('每次只能上传一个文件')
-}
-</script>

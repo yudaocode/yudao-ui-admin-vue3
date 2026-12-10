@@ -1,3 +1,56 @@
+<script lang="ts" setup>
+import type { FmsBalanceSheetCheckRespVO } from '@/api/fms/report/balance-sheet'
+import type { FmsCashFlowCheckRespVO } from '@/api/fms/report/cash-flow-statement'
+import type { FmsIncomeStatementCheckRespVO } from '@/api/fms/report/income-statement'
+
+import { FMS_REPORT_TYPE } from '@/views/fms/utils/constants'
+import { formatMoney } from '@/views/fms/utils/format'
+
+defineOptions({ name: 'FmsReportCheckAlert' })
+
+/** 各报表检查结果的并集，页面按自身报表类型传入对应 VO */
+interface FmsReportCheckResult
+  extends FmsBalanceSheetCheckRespVO, FmsIncomeStatementCheckRespVO, FmsCashFlowCheckRespVO {}
+
+const props = defineProps<{
+  result?: FmsReportCheckResult
+  reportType: number // 报表类型，值为 FMS_REPORT_TYPE
+}>()
+
+const router = useRouter()
+
+const reportName = computed(() => {
+  if (props.reportType === FMS_REPORT_TYPE.INCOME_STATEMENT) return '利润表'
+  if (props.reportType === FMS_REPORT_TYPE.CASH_FLOW_STATEMENT) return '现金流量表'
+  return '资产负债表'
+})
+const passed = computed(() => {
+  if (!props.result) return false
+  if (props.reportType === FMS_REPORT_TYPE.CASH_FLOW_STATEMENT) {
+    return props.result.balanceSheetReady === true
+  }
+  return (
+    props.result.balanced === true &&
+    !props.result.unmappedSubjects?.length &&
+    (props.reportType === FMS_REPORT_TYPE.INCOME_STATEMENT ||
+      (props.result.initialBalanceBalanced === true && props.result.profitLossTransferred === true))
+  )
+})
+const unmappedSubjectText = computed(() => {
+  const subjects = props.result?.unmappedSubjects || []
+  const text = subjects
+    .slice(0, 5)
+    .map((subject) => `${subject.code} ${subject.name}`)
+    .join('、')
+  return subjects.length > 5 ? `${text} 等` : text
+}) // 未映射科目摘要，最多展示前 5 个
+
+/** 格式化差额绝对值 */
+function formatCheckAmount(amount?: number) {
+  return formatMoney(Math.abs(Number(amount || 0))) || '0.00'
+}
+</script>
+
 <template>
   <el-alert
     v-if="result"
@@ -56,58 +109,3 @@
     </div>
   </el-alert>
 </template>
-
-<script lang="ts" setup>
-import type { FmsBalanceSheetCheckRespVO } from '@/api/fms/report/balance-sheet'
-import type { FmsCashFlowCheckRespVO } from '@/api/fms/report/cash-flow-statement'
-import type { FmsIncomeStatementCheckRespVO } from '@/api/fms/report/income-statement'
-import { FMS_REPORT_TYPE } from '@/views/fms/utils/constants'
-import { formatMoney } from '@/views/fms/utils/format'
-
-defineOptions({ name: 'FmsReportCheckAlert' })
-
-/** 各报表检查结果的并集，页面按自身报表类型传入对应 VO */
-interface FmsReportCheckResult
-  extends FmsBalanceSheetCheckRespVO, FmsIncomeStatementCheckRespVO, FmsCashFlowCheckRespVO {}
-
-const props = defineProps<{
-  result?: FmsReportCheckResult
-  reportType: number // 报表类型，值为 FMS_REPORT_TYPE
-}>()
-
-const router = useRouter()
-
-/** 报表名称 */
-const reportName = computed(() => {
-  if (props.reportType === FMS_REPORT_TYPE.INCOME_STATEMENT) return '利润表'
-  if (props.reportType === FMS_REPORT_TYPE.CASH_FLOW_STATEMENT) return '现金流量表'
-  return '资产负债表'
-})
-/** 检查是否全部通过 */
-const passed = computed(() => {
-  if (!props.result) return false
-  if (props.reportType === FMS_REPORT_TYPE.CASH_FLOW_STATEMENT) {
-    return props.result.balanceSheetReady === true
-  }
-  return (
-    props.result.balanced === true &&
-    !props.result.unmappedSubjects?.length &&
-    (props.reportType === FMS_REPORT_TYPE.INCOME_STATEMENT ||
-      (props.result.initialBalanceBalanced === true && props.result.profitLossTransferred === true))
-  )
-})
-/** 未映射科目摘要，最多展示前 5 个 */
-const unmappedSubjectText = computed(() => {
-  const subjects = props.result?.unmappedSubjects || []
-  const text = subjects
-    .slice(0, 5)
-    .map((subject) => `${subject.code} ${subject.name}`)
-    .join('、')
-  return subjects.length > 5 ? `${text} 等` : text
-})
-
-/** 格式化差额绝对值 */
-function formatCheckAmount(amount?: number) {
-  return formatMoney(Math.abs(Number(amount || 0))) || '0.00'
-}
-</script>

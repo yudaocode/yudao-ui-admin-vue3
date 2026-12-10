@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** FMS 凭证模板分类保存 Request VO */
+/** FMS 凭证模板分类新增/修改 Request VO */
 export interface FmsVoucherTemplateCategorySaveReqVO {
   id?: number // 分类编号
   accountSetId: number // 账套编号
@@ -23,7 +23,7 @@ export const getVoucherTemplateCategoryList = async (accountSetId: number) => {
 }
 
 /** 查询凭证模板分类精简列表 */
-export const getVoucherTemplateCategorySimpleList = async (accountSetId: number) => {
+export const getSimpleVoucherTemplateCategoryList = async (accountSetId: number) => {
   return await request.get<FmsVoucherTemplateCategoryRespVO[]>({
     url: '/fms/config/voucher-template-category/simple-list',
     params: { accountSetId }
@@ -35,7 +35,7 @@ export const createVoucherTemplateCategory = async (data: FmsVoucherTemplateCate
   return await request.post<number>({ url: '/fms/config/voucher-template-category/create', data })
 }
 
-/** 修改凭证模板分类 */
+/** 更新凭证模板分类 */
 export const updateVoucherTemplateCategory = async (data: FmsVoucherTemplateCategorySaveReqVO) => {
   return await request.put<boolean>({ url: '/fms/config/voucher-template-category/update', data })
 }

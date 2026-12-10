@@ -1,3 +1,116 @@
+<script lang="ts" setup>
+import type { UploadInstance, UploadRawFile, UploadUserFile } from 'element-plus'
+
+import type { FmsAuxiliaryItemImportRespVO } from '@/api/fms/config/auxiliary/item'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+
+import {
+  getAuxiliaryItemImportTemplate,
+  importAuxiliaryItem
+} from '@/api/fms/config/auxiliary/item'
+import download from '@/utils/download'
+import { FMS_AUXILIARY_TYPE } from '@/views/fms/utils/constants'
+
+defineOptions({ name: 'FmsAuxiliaryItemImportForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false) // 导入的加载中
+const templateLoading = ref(false) // 模板下载的加载中
+const accountSetId = ref(0)
+const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
+const fileList = ref<UploadUserFile[]>([])
+const importResult = ref<FmsAuxiliaryItemImportRespVO>()
+const uploadRef = ref<UploadInstance>()
+const failureRows = computed(() =>
+  Object.entries(importResult.value?.failureReasons || {}).map(([label, reason]) => ({
+    label,
+    reason
+  }))
+)
+const failureCount = computed(() => failureRows.value.length)
+const templateTip = computed(() => {
+  if (
+    auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.CUSTOMER ||
+    auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.SUPPLIER
+  ) {
+    return '编码、名称为必填项，备注可选；已有编码不会被覆盖'
+  }
+  if (auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.INVENTORY) {
+    return '编码、名称为必填项，规格、单位可选；已有编码不会被覆盖'
+  }
+  return '编码、名称为必填项；已有编码不会被覆盖'
+})
+
+/** 打开弹窗 */
+function open(currentAccountSetId: number, currentAuxiliaryType: FmsAuxiliaryTypeRespVO) {
+  accountSetId.value = currentAccountSetId
+  auxiliaryType.value = currentAuxiliaryType
+  dialogVisible.value = true
+  resetImport()
+}
+
+/** 下载导入模板 */
+async function downloadTemplate() {
+  if (!auxiliaryType.value) return
+  templateLoading.value = true
+  try {
+    download.excel(
+      await getAuxiliaryItemImportTemplate(auxiliaryType.value.type),
+      `${auxiliaryType.value.name}导入模板.xlsx`
+    )
+  } finally {
+    templateLoading.value = false
+  }
+}
+
+/** 提交导入 */
+async function submitImport() {
+  const rawFile = fileList.value[0]?.raw
+  if (!rawFile || !auxiliaryType.value) {
+    message.warning('请选择需要导入的文件')
+    return
+  }
+  if (rawFile.size > 2 * 1024 * 1024) {
+    message.error('导入文件不能超过 2MB')
+    return
+  }
+  formLoading.value = true
+  try {
+    importResult.value = await importAuxiliaryItem(
+      accountSetId.value,
+      auxiliaryType.value.id,
+      rawFile
+    )
+    if (importResult.value.successItemCodes.length > 0) {
+      emit('success')
+    }
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置导入 */
+function resetImport() {
+  fileList.value = []
+  importResult.value = undefined
+  nextTick(() => uploadRef.value?.clearFiles())
+}
+
+/** 文件数超出时替换为最新选择的文件 */
+function handleExceed(files: UploadRawFile[]) {
+  uploadRef.value?.clearFiles()
+  const file = files[0]
+  if (file) {
+    uploadRef.value?.handleStart(file)
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="导入辅助核算项目" width="680px">
     <template v-if="!importResult">
@@ -60,118 +173,6 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { UploadInstance, UploadRawFile, UploadUserFile } from 'element-plus'
-
-import {
-  getAuxiliaryItemImportTemplate,
-  importAuxiliaryItem
-} from '@/api/fms/config/auxiliary/item'
-import type { FmsAuxiliaryItemImportRespVO } from '@/api/fms/config/auxiliary/item'
-import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
-import download from '@/utils/download'
-import { FMS_AUXILIARY_TYPE } from '@/views/fms/utils/constants'
-
-defineOptions({ name: 'FmsAuxiliaryItemImportForm' })
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 导入的加载中
-const templateLoading = ref(false) // 模板下载的加载中
-const accountSetId = ref(0)
-const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
-const fileList = ref<UploadUserFile[]>([])
-const importResult = ref<FmsAuxiliaryItemImportRespVO>()
-const uploadRef = ref<UploadInstance>()
-const failureRows = computed(() =>
-  Object.entries(importResult.value?.failureReasons || {}).map(([label, reason]) => ({
-    label,
-    reason
-  }))
-)
-const failureCount = computed(() => failureRows.value.length)
-const templateTip = computed(() => {
-  if (
-    auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.CUSTOMER ||
-    auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.SUPPLIER
-  ) {
-    return '编码、名称为必填项，备注可选；已有编码不会被覆盖'
-  }
-  if (auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.INVENTORY) {
-    return '编码、名称为必填项，规格、单位可选；已有编码不会被覆盖'
-  }
-  return '编码、名称为必填项；已有编码不会被覆盖'
-})
-
-/** 打开弹窗 */
-function open(currentAccountSetId: number, currentAuxiliaryType: FmsAuxiliaryTypeRespVO) {
-  accountSetId.value = currentAccountSetId
-  auxiliaryType.value = currentAuxiliaryType
-  dialogVisible.value = true
-  resetImport()
-}
-defineExpose({ open })
-
-/** 下载导入模板 */
-async function downloadTemplate() {
-  if (!auxiliaryType.value) return
-  templateLoading.value = true
-  try {
-    download.excel(
-      await getAuxiliaryItemImportTemplate(auxiliaryType.value.type),
-      `${auxiliaryType.value.name}导入模板.xlsx`
-    )
-  } finally {
-    templateLoading.value = false
-  }
-}
-
-const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于导入成功后的回调
-
-/** 提交导入 */
-async function submitImport() {
-  const rawFile = fileList.value[0]?.raw
-  if (!rawFile || !auxiliaryType.value) {
-    message.warning('请选择需要导入的文件')
-    return
-  }
-  if (rawFile.size > 2 * 1024 * 1024) {
-    message.error('导入文件不能超过 2MB')
-    return
-  }
-  formLoading.value = true
-  try {
-    importResult.value = await importAuxiliaryItem(
-      accountSetId.value,
-      auxiliaryType.value.id,
-      rawFile
-    )
-    if (importResult.value.successItemCodes.length > 0) {
-      emit('success')
-    }
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置导入 */
-function resetImport() {
-  fileList.value = []
-  importResult.value = undefined
-  nextTick(() => uploadRef.value?.clearFiles())
-}
-
-/** 文件数超出时替换为最新选择的文件 */
-function handleExceed(files: UploadRawFile[]) {
-  uploadRef.value?.clearFiles()
-  const file = files[0]
-  if (file) {
-    uploadRef.value?.handleStart(file)
-  }
-}
-</script>
 
 <style scoped>
 .import-section {

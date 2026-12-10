@@ -1,32 +1,6 @@
-<template>
-  <!-- 报表周期与会计期间 -->
-  <el-form class="-mb-15px" :inline="true" label-width="68px">
-    <el-form-item label="报表周期">
-      <el-radio-group v-model="periodType" @change="emitQuery">
-        <el-radio-button value="month">月报</el-radio-button>
-        <el-radio-button value="quarter">季报</el-radio-button>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item label="会计期间">
-      <el-date-picker
-        v-model="reportMonth"
-        type="month"
-        value-format="YYYY-MM"
-        :clearable="false"
-        :disabled-date="disabledDate"
-        :placeholder="periodType === 'month' ? '选择月份' : '选择季度内月份'"
-        @change="emitQuery"
-      />
-    </el-form-item>
-    <el-form-item>
-      <el-button @click="emitQuery"> <Icon icon="ep:refresh" class="mr-5px" /> 刷新 </el-button>
-      <slot></slot>
-    </el-form-item>
-  </el-form>
-</template>
-
 <script lang="ts" setup>
 import dayjs from 'dayjs'
+
 import { getAccountSet } from '@/api/fms/config/account-set'
 import { useFmsStore } from '@/views/fms/store/fms'
 
@@ -84,3 +58,30 @@ function emitQuery() {
   })
 }
 </script>
+
+<template>
+  <!-- 报表周期与会计期间 -->
+  <el-form class="-mb-15px" :inline="true" label-width="68px">
+    <el-form-item label="报表周期">
+      <el-radio-group v-model="periodType" @change="emitQuery">
+        <el-radio-button value="month">月报</el-radio-button>
+        <el-radio-button value="quarter">季报</el-radio-button>
+      </el-radio-group>
+    </el-form-item>
+    <el-form-item label="会计期间">
+      <el-date-picker
+        v-model="reportMonth"
+        type="month"
+        value-format="YYYY-MM"
+        :clearable="false"
+        :disabled-date="disabledDate"
+        :placeholder="periodType === 'month' ? '选择月份' : '选择季度内月份'"
+        @change="emitQuery"
+      />
+    </el-form-item>
+    <el-form-item>
+      <el-button @click="emitQuery"> <Icon icon="ep:refresh" class="mr-5px" /> 刷新 </el-button>
+      <slot></slot>
+    </el-form-item>
+  </el-form>
+</template>

@@ -1,3 +1,126 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
+
+import {
+  createVoucherTemplateCategory,
+  deleteVoucherTemplateCategory,
+  getVoucherTemplateCategoryList,
+  updateVoucherTemplateCategory
+} from '@/api/fms/config/voucher-template-category'
+import { useFmsStore } from '@/views/fms/store/fms'
+
+defineOptions({ name: 'FmsVoucherTemplateCategoryManage' })
+
+const props = defineProps<{
+  accountSetId?: number
+}>()
+const emit = defineEmits<{
+  change: [categories: FmsVoucherTemplateCategoryRespVO[]]
+  select: [categoryId: number]
+}>()
+
+const message = useMessage()
+const fmsStore = useFmsStore()
+const dialogVisible = ref(false)
+const submitting = ref(false)
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 模板分类列表
+const categoryFormRef = ref<FormInstance>()
+const categoryFormData = reactive({
+  id: undefined as number | undefined,
+  name: ''
+})
+const categoryFormRules = reactive<FormRules>({
+  name: [{ required: true, message: '请输入分类名称', trigger: 'blur' }]
+})
+
+/** 打开分类管理弹窗 */
+async function open() {
+  resetCategoryForm()
+  dialogVisible.value = true
+  await handleRefresh()
+}
+
+/** 刷新模板分类列表 */
+async function handleRefresh() {
+  if (!props.accountSetId) {
+    categories.value = []
+    emit('change', [])
+    return
+  }
+  categories.value = await getVoucherTemplateCategoryList(props.accountSetId)
+  emit('change', categories.value)
+}
+
+/** 编辑模板分类 */
+function editCategory(row: FmsVoucherTemplateCategoryRespVO) {
+  categoryFormData.id = row.id
+  categoryFormData.name = row.name
+  nextTick(() => categoryFormRef.value?.clearValidate())
+}
+
+/** 重置模板分类表单 */
+function resetCategoryForm() {
+  categoryFormData.id = undefined
+  categoryFormData.name = ''
+  categoryFormRef.value?.resetFields()
+}
+
+/** 保存模板分类 */
+async function saveCategory() {
+  if (!props.accountSetId || !categoryFormRef.value) return
+  const valid = await categoryFormRef.value.validate()
+  if (!valid) return
+
+  submitting.value = true
+  try {
+    if (categoryFormData.id) {
+      await updateVoucherTemplateCategory({
+        id: categoryFormData.id,
+        accountSetId: props.accountSetId,
+        name: categoryFormData.name
+      })
+      message.success('修改成功')
+    } else {
+      const categoryId = await createVoucherTemplateCategory({
+        accountSetId: props.accountSetId,
+        name: categoryFormData.name
+      })
+      message.success('新增成功')
+      await handleRefresh()
+      emit('select', categoryId)
+      resetCategoryForm()
+      return
+    }
+    resetCategoryForm()
+    await handleRefresh()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 删除模板分类 */
+async function handleDelete(row: FmsVoucherTemplateCategoryRespVO) {
+  if (!props.accountSetId) return
+  try {
+    await message.delConfirm('确认删除该模板分类吗？')
+    await deleteVoucherTemplateCategory(props.accountSetId, row.id)
+    message.success('删除成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 选择模板分类 */
+function selectCategory(row: FmsVoucherTemplateCategoryRespVO) {
+  if (!row.id) return
+  emit('select', row.id)
+  dialogVisible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="凭证模板分类" width="560px">
     <el-form
@@ -49,7 +172,7 @@
             v-hasPermi="['fms:config:voucher-template-category:delete']"
             link
             type="danger"
-            @click="deleteCategory(scope.row)"
+            @click="handleDelete(scope.row)"
           >
             删除
           </el-button>
@@ -59,124 +182,3 @@
     <div class="mt-10px text-12px text-[var(--el-text-color-secondary)]">双击分类可直接选中</div>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance, FormRules } from 'element-plus'
-import {
-  createVoucherTemplateCategory,
-  deleteVoucherTemplateCategory,
-  getVoucherTemplateCategoryList,
-  updateVoucherTemplateCategory,
-  type FmsVoucherTemplateCategoryRespVO
-} from '@/api/fms/config/voucher-template-category'
-import { useFmsStore } from '@/views/fms/store/fms'
-
-defineOptions({ name: 'FmsVoucherTemplateCategoryManage' })
-
-const props = defineProps<{
-  accountSetId?: number
-}>()
-const emit = defineEmits<{
-  change: [categories: FmsVoucherTemplateCategoryRespVO[]]
-  select: [categoryId: number]
-}>()
-
-const message = useMessage() // 消息弹窗
-const fmsStore = useFmsStore() // FMS 状态
-const dialogVisible = ref(false) // 弹窗的是否展示
-const submitting = ref(false) // 表单提交的加载中
-const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 模板分类列表
-const categoryFormRef = ref<FormInstance>() // 模板分类表单 Ref
-const categoryFormData = reactive({
-  id: undefined as number | undefined,
-  name: ''
-})
-const categoryFormRules = reactive<FormRules>({
-  name: [{ required: true, message: '请输入分类名称', trigger: 'blur' }]
-})
-
-/** 打开分类管理弹窗 */
-async function open() {
-  resetCategoryForm()
-  dialogVisible.value = true
-  await getCategoryList()
-}
-
-/** 查询模板分类列表 */
-async function getCategoryList() {
-  if (!props.accountSetId) {
-    categories.value = []
-    emit('change', [])
-    return
-  }
-  categories.value = await getVoucherTemplateCategoryList(props.accountSetId)
-  emit('change', categories.value)
-}
-
-/** 编辑模板分类 */
-function editCategory(row: FmsVoucherTemplateCategoryRespVO) {
-  categoryFormData.id = row.id
-  categoryFormData.name = row.name
-  nextTick(() => categoryFormRef.value?.clearValidate())
-}
-
-/** 重置模板分类表单 */
-function resetCategoryForm() {
-  categoryFormData.id = undefined
-  categoryFormData.name = ''
-  categoryFormRef.value?.resetFields()
-}
-
-/** 保存模板分类 */
-async function saveCategory() {
-  if (!props.accountSetId || !categoryFormRef.value) return
-  const valid = await categoryFormRef.value.validate()
-  if (!valid) return
-
-  submitting.value = true
-  try {
-    if (categoryFormData.id) {
-      await updateVoucherTemplateCategory({
-        id: categoryFormData.id,
-        accountSetId: props.accountSetId,
-        name: categoryFormData.name
-      })
-      message.success('修改成功')
-    } else {
-      const categoryId = await createVoucherTemplateCategory({
-        accountSetId: props.accountSetId,
-        name: categoryFormData.name
-      })
-      message.success('新增成功')
-      await getCategoryList()
-      emit('select', categoryId)
-      resetCategoryForm()
-      return
-    }
-    resetCategoryForm()
-    await getCategoryList()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 删除模板分类 */
-async function deleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
-  if (!props.accountSetId) return
-  try {
-    await message.delConfirm('确认删除该模板分类吗？')
-    await deleteVoucherTemplateCategory(props.accountSetId, row.id)
-    message.success('删除成功')
-    await getCategoryList()
-  } catch {}
-}
-
-/** 选择模板分类 */
-function selectCategory(row: FmsVoucherTemplateCategoryRespVO) {
-  if (!row.id) return
-  emit('select', row.id)
-  dialogVisible.value = false
-}
-
-defineExpose({ open })
-</script>

@@ -1,31 +1,8 @@
-<template>
-  <el-select
-    :clearable="clearable"
-    :disabled="disabled"
-    :filterable="filterable"
-    :loading="loading"
-    :model-value="modelValue"
-    :multiple="multiple"
-    :placeholder="placeholder"
-    collapse-tags
-    collapse-tags-tooltip
-    class="!w-1/1"
-    @update:model-value="handleChange"
-  >
-    <el-option
-      v-for="item in currencyList"
-      :key="item.id"
-      :label="`${item.code} ${item.name}`"
-      :value="item.id!"
-    />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
-import { parseId, isIdType } from '@/utils/id'
-
-import { getCurrencySimpleList } from '@/api/fms/config/currency'
 import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
+
+import { getSimpleCurrencyList } from '@/api/fms/config/currency'
+import { isIdType, parseId } from '@/utils/id'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 defineOptions({ name: 'FmsCurrencySelect' })
@@ -54,7 +31,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
 }>()
 
-const fmsStore = useFmsStore() // FMS 状态
+const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId)
 const loading = ref(false)
 const list = ref<FmsCurrencyRespVO[]>([])
@@ -71,7 +48,7 @@ function handleChange(value: unknown) {
   emit('update:modelValue', parseId(value))
 }
 
-/** 获得币别列表 */
+/** 加载币别列表 */
 async function loadCurrencyList() {
   if (!accountSetId.value) {
     list.value = []
@@ -79,7 +56,7 @@ async function loadCurrencyList() {
   }
   loading.value = true
   try {
-    list.value = await getCurrencySimpleList(accountSetId.value)
+    list.value = await getSimpleCurrencyList(accountSetId.value)
   } finally {
     loading.value = false
   }
@@ -88,3 +65,26 @@ async function loadCurrencyList() {
 /** 初始化并监听账套切换 */
 watch(accountSetId, loadCurrencyList, { immediate: true })
 </script>
+
+<template>
+  <el-select
+    :clearable="clearable"
+    :disabled="disabled"
+    :filterable="filterable"
+    :loading="loading"
+    :model-value="modelValue"
+    :multiple="multiple"
+    :placeholder="placeholder"
+    collapse-tags
+    collapse-tags-tooltip
+    class="!w-1/1"
+    @update:model-value="handleChange"
+  >
+    <el-option
+      v-for="item in currencyList"
+      :key="item.id"
+      :label="`${item.code} ${item.name}`"
+      :value="item.id!"
+    />
+  </el-select>
+</template>

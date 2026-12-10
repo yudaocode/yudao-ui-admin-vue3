@@ -1,94 +1,18 @@
-<template>
-  <doc-alert title="【账簿】账簿管理" url="https://doc.iocoder.cn/fms/ledger/" />
-  <!-- 搜索工作栏 -->
-  <ContentWrap>
-    <FmsLedgerSearchBar
-      :end-month="queryParams.endMonth"
-      :export-loading="exportLoading"
-      permission-prefix="fms:ledger:detail"
-      print-target="fms-detail-ledger-table"
-      print-title="明细账"
-      :subjects="subjects"
-      :show-subject="true"
-      :auto-query="true"
-      :start-month="queryParams.startMonth"
-      :subject-id="queryParams.subjectId"
-      @export="handleExport"
-      @search="handleQuery"
-    />
-  </ContentWrap>
-
-  <!-- 科目树和明细账列表 -->
-  <ContentWrap>
-    <div class="flex gap-16px">
-      <div
-        class="h-[calc(100vh-265px)] flex-[0_0_260px] overflow-auto border-r border-r-[var(--el-border-color-lighter)] border-r-solid pr-14px [&_.el-tree]:mt-12px"
-      >
-        <el-input v-model="subjectKeyword" clearable placeholder="搜索科目" prefix-icon="Search" />
-        <el-tree
-          ref="subjectTreeRef"
-          :data="subjects"
-          :filter-node-method="filterSubject"
-          :props="{ label: getSubjectLabel, children: 'children' }"
-          :current-node-key="queryParams.subjectId"
-          node-key="id"
-          highlight-current
-          @node-click="handleSubjectClick"
-        />
-      </div>
-      <el-table
-        id="fms-detail-ledger-table"
-        v-loading="loading"
-        :data="list"
-        :row-class-name="getRowClassName"
-        border
-        stripe
-        height="calc(100vh - 265px)"
-        class="flex-1"
-      >
-        <el-table-column align="center" label="日期" prop="accountDate" width="110" />
-        <el-table-column align="center" label="凭证字号" width="110">
-          <template #default="scope">
-            <el-button
-              v-if="scope.row.voucherId"
-              v-hasPermi="['fms:voucher:query']"
-              link
-              type="primary"
-              @click="openVoucher(scope.row)"
-            >
-              {{ scope.row.voucherNumber }}
-            </el-button>
-          </template>
-        </el-table-column>
-        <el-table-column label="摘要" min-width="180" prop="digest" />
-        <el-table-column align="right" label="借方" width="140">
-          <template #default="scope">{{ formatMoney(scope.row.debitAmount) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="贷方" width="140">
-          <template #default="scope">{{ formatMoney(scope.row.creditAmount) }}</template>
-        </el-table-column>
-        <el-table-column align="center" label="方向" prop="balanceDirection" width="80" />
-        <el-table-column align="right" label="余额" width="150">
-          <template #default="scope">{{ formatMoney(scope.row.balance) }}</template>
-        </el-table-column>
-      </el-table>
-    </div>
-  </ContentWrap>
-</template>
-
+<!-- 明细账页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { ElTree } from 'element-plus'
-import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
+
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type { FmsLedgerDetailRespVO, FmsLedgerListReqVO } from '@/api/fms/ledger'
+
 import {
   exportLedgerDetail,
   getLedgerDetailList,
   getLedgerDetailSubjectList
 } from '@/api/fms/ledger'
-import type { FmsLedgerDetailRespVO, FmsLedgerListReqVO } from '@/api/fms/ledger'
+import download from '@/utils/download'
+import { formatDate } from '@/utils/formatTime'
+import { parseId } from '@/utils/id'
 import { handleTree, treeToList } from '@/utils/tree'
 import { FmsLedgerSearchBar } from '@/views/fms/ledger/components'
 import { useFmsStore } from '@/views/fms/store/fms'
@@ -101,6 +25,7 @@ const route = useRoute()
 const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId)
 const loading = ref(false)
+const exportLoading = ref(false)
 const list = ref<FmsLedgerDetailRespVO[]>([])
 const subjects = ref<FmsSubjectRespVO[]>([]) // 会计科目树
 const subjectKeyword = ref('')
@@ -204,7 +129,6 @@ function openVoucher(row: FmsLedgerDetailRespVO) {
 }
 
 /** 导出明细账 */
-const exportLoading = ref(false) // 导出的加载中
 async function handleExport() {
   exportLoading.value = true
   try {
@@ -223,3 +147,81 @@ onMounted(() => {
   init()
 })
 </script>
+
+<template>
+  <doc-alert title="【账簿】账簿管理" url="https://doc.iocoder.cn/fms/ledger/" />
+  <!-- 搜索工作栏 -->
+  <ContentWrap>
+    <FmsLedgerSearchBar
+      :end-month="queryParams.endMonth"
+      :export-loading="exportLoading"
+      permission-prefix="fms:ledger:detail"
+      print-target="fms-detail-ledger-table"
+      print-title="明细账"
+      :subjects="subjects"
+      :show-subject="true"
+      :auto-query="true"
+      :start-month="queryParams.startMonth"
+      :subject-id="queryParams.subjectId"
+      @export="handleExport"
+      @search="handleQuery"
+    />
+  </ContentWrap>
+
+  <!-- 科目树和明细账列表 -->
+  <ContentWrap>
+    <div class="flex gap-16px">
+      <div
+        class="h-[calc(100vh-265px)] flex-[0_0_260px] overflow-auto border-r border-r-[var(--el-border-color-lighter)] border-r-solid pr-14px [&_.el-tree]:mt-12px"
+      >
+        <el-input v-model="subjectKeyword" clearable placeholder="搜索科目" prefix-icon="Search" />
+        <el-tree
+          ref="subjectTreeRef"
+          :data="subjects"
+          :filter-node-method="filterSubject"
+          :props="{ label: getSubjectLabel, children: 'children' }"
+          :current-node-key="queryParams.subjectId"
+          node-key="id"
+          highlight-current
+          @node-click="handleSubjectClick"
+        />
+      </div>
+      <el-table
+        id="fms-detail-ledger-table"
+        v-loading="loading"
+        :data="list"
+        :row-class-name="getRowClassName"
+        border
+        stripe
+        height="calc(100vh - 265px)"
+        class="flex-1"
+      >
+        <el-table-column align="center" label="日期" prop="accountDate" width="110" />
+        <el-table-column align="center" label="凭证字号" width="110">
+          <template #default="scope">
+            <el-button
+              v-if="scope.row.voucherId"
+              v-hasPermi="['fms:voucher:query']"
+              link
+              type="primary"
+              @click="openVoucher(scope.row)"
+            >
+              {{ scope.row.voucherNumber }}
+            </el-button>
+          </template>
+        </el-table-column>
+        <el-table-column label="摘要" min-width="180" prop="digest" />
+        <el-table-column align="right" label="借方" width="140">
+          <template #default="scope">{{ formatMoney(scope.row.debitAmount) }}</template>
+        </el-table-column>
+        <el-table-column align="right" label="贷方" width="140">
+          <template #default="scope">{{ formatMoney(scope.row.creditAmount) }}</template>
+        </el-table-column>
+        <el-table-column align="center" label="方向" prop="balanceDirection" width="80" />
+        <el-table-column align="right" label="余额" width="150">
+          <template #default="scope">{{ formatMoney(scope.row.balance) }}</template>
+        </el-table-column>
+      </el-table>
+    </div>
+  </ContentWrap>
+</template>

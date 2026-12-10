@@ -1,3 +1,195 @@
+<!-- 核算项目明细账页 -->
+<script lang="ts" setup>
+import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+import type { FmsLedgerAuxiliaryDetailRespVO, FmsLedgerAuxiliaryListReqVO } from '@/api/fms/ledger'
+
+import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
+import {
+  exportLedgerAuxiliaryDetail,
+  getLedgerAuxiliaryBalanceList,
+  getLedgerAuxiliaryDetailList
+} from '@/api/fms/ledger'
+import download from '@/utils/download'
+import { formatDate } from '@/utils/formatTime'
+import { FmsAuxiliaryTypeSelect } from '@/views/fms/config/auxiliary/components'
+import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
+import { FmsLedgerMonthRangePicker, FmsLedgerPrintButton } from '@/views/fms/ledger/components'
+import { useFmsStore } from '@/views/fms/store/fms'
+import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
+
+defineOptions({ name: 'FmsAuxiliaryDetailLedger' })
+
+const router = useRouter()
+const fmsStore = useFmsStore()
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(false)
+const exportLoading = ref(false)
+const list = ref<FmsLedgerAuxiliaryDetailRespVO[]>([])
+const types = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别列表
+const items = ref<FmsAuxiliaryItemRespVO[]>([]) // 辅助核算项目列表
+const dataItemIds = ref<number[]>([]) // 有发生额的辅助项目编号
+const itemKeyword = ref('')
+const quickPanelCollapsed = ref(false) // 是否收起右侧快捷项目栏
+const currentMonth = formatDate(new Date(), 'YYYY-MM')
+const monthRange = ref<string[]>([currentMonth, currentMonth]) // 会计期间范围
+const queryParams = reactive<FmsLedgerAuxiliaryListReqVO>({
+  accountSetId: 0,
+  startMonth: currentMonth,
+  endMonth: currentMonth,
+  auxiliaryTypeId: 0,
+  auxiliaryItemId: 0
+})
+const selectedType = computed(() =>
+  types.value.find((type) => type.id === queryParams.auxiliaryTypeId)
+) // 选中的辅助核算类别
+const selectedItem = computed(() =>
+  items.value.find((item) => item.id === queryParams.auxiliaryItemId)
+) // 选中的辅助核算项目
+const selectedItemPrintText = computed(() =>
+  selectedItem.value
+    ? `辅助项目：${selectedType.value?.name} ${selectedItem.value.code}_${selectedItem.value.name}`
+    : ''
+)
+const filteredItems = computed(() => {
+  const keyword = itemKeyword.value.toLowerCase()
+  return items.value
+    .filter((item) => dataItemIds.value.includes(item.id))
+    .filter((item) => !keyword || `${item.code} ${item.name}`.toLowerCase().includes(keyword))
+})
+
+watch(accountSetId, () => init())
+
+/** 初始化核算项目明细账页面 */
+async function init() {
+  if (!accountSetId.value) {
+    list.value = []
+    return
+  }
+  queryParams.accountSetId = accountSetId.value
+  const accountingMonth = await fmsStore.loadCurrentMonth()
+  if (accountingMonth) {
+    monthRange.value = [accountingMonth, accountingMonth]
+    queryParams.startMonth = accountingMonth
+    queryParams.endMonth = accountingMonth
+  }
+  if (queryParams.auxiliaryTypeId) {
+    await loadItems()
+  }
+}
+
+/** 处理辅助核算类别列表加载完成 */
+function handleTypeLoaded(typeList: FmsAuxiliaryTypeRespVO[]) {
+  types.value = typeList
+  if (!types.value.some((type) => type.id === queryParams.auxiliaryTypeId)) {
+    queryParams.auxiliaryTypeId = types.value[0]?.id || 0
+  }
+  loadItems()
+}
+
+/** 加载辅助项目并查询有发生额的项目 */
+async function loadItems() {
+  list.value = []
+  items.value = []
+  dataItemIds.value = []
+  queryParams.auxiliaryItemId = 0
+  if (!accountSetId.value || !queryParams.auxiliaryTypeId) return
+  items.value = await getSimpleAuxiliaryItemList(accountSetId.value, queryParams.auxiliaryTypeId)
+  const balances = await getLedgerAuxiliaryBalanceList({
+    accountSetId: accountSetId.value,
+    startMonth: monthRange.value[0],
+    endMonth: monthRange.value[1],
+    auxiliaryTypeId: queryParams.auxiliaryTypeId,
+    subjectId: queryParams.subjectId
+  })
+  // 右侧快捷项目只展示查询期间内实际发生过的项目；期初或历史余额不作为本期候选
+  dataItemIds.value = balances
+    .filter(
+      (item) =>
+        Number(item.periodDebitAmount || 0) !== 0 || Number(item.periodCreditAmount || 0) !== 0
+    )
+    .map((item) => item.auxiliaryItemId)
+  queryParams.auxiliaryItemId = dataItemIds.value[0] || 0
+  await getList()
+}
+
+/** 处理辅助类别变化 */
+async function handleTypeChange() {
+  itemKeyword.value = ''
+  await loadItems()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  loadItems()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  const accountingMonth = await fmsStore.loadCurrentMonth()
+  monthRange.value = [accountingMonth || currentMonth, accountingMonth || currentMonth]
+  queryParams.auxiliaryTypeId = types.value[0]?.id || 0
+  queryParams.subjectId = undefined
+  itemKeyword.value = ''
+  await loadItems()
+}
+
+/** 查询核算项目明细账 */
+async function getList() {
+  if (!accountSetId.value || !queryParams.auxiliaryItemId || monthRange.value.length !== 2) {
+    list.value = []
+    return
+  }
+  Object.assign(queryParams, {
+    accountSetId: accountSetId.value,
+    startMonth: monthRange.value[0],
+    endMonth: monthRange.value[1]
+  })
+  loading.value = true
+  try {
+    list.value = await getLedgerAuxiliaryDetailList(queryParams)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 处理辅助项目点击 */
+function handleItemClick(auxiliaryItemId: number) {
+  queryParams.auxiliaryItemId = auxiliaryItemId
+  getList()
+}
+
+/** 获得汇总行样式类名 */
+function getRowClassName({ row }: { row: FmsLedgerAuxiliaryDetailRespVO }) {
+  return row.rowType === 2 ? '' : '[--el-table-tr-bg-color:var(--el-fill-color-light)] font-600'
+}
+
+/** 打开凭证详情 */
+function openVoucher(row: FmsLedgerAuxiliaryDetailRespVO) {
+  router.push({ path: '/fms/voucher/create', query: { id: row.voucherId } })
+}
+
+/** 导出核算项目明细账 */
+async function handleExport() {
+  if (!queryParams.auxiliaryItemId) return
+  exportLoading.value = true
+  try {
+    const data = await exportLedgerAuxiliaryDetail(queryParams)
+    download.excel(
+      data,
+      buildPeriodFilename('核算项目明细账', queryParams.startMonth, queryParams.endMonth)
+    )
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  init()
+})
+</script>
+
 <template>
   <doc-alert title="【账簿】账簿管理" url="https://doc.iocoder.cn/fms/ledger/" />
   <!-- 搜索工作栏 -->
@@ -25,7 +217,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <FmsLedgerPrintButton
           :center-text="selectedItemPrintText"
           :end-month="monthRange[1]"
@@ -134,193 +326,3 @@
     </div>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
-import { getAuxiliaryItemSimpleList } from '@/api/fms/config/auxiliary/item'
-import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
-import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
-import {
-  exportLedgerAuxiliaryDetail,
-  getLedgerAuxiliaryBalanceList,
-  getLedgerAuxiliaryDetailList
-} from '@/api/fms/ledger'
-import type { FmsLedgerAuxiliaryDetailRespVO, FmsLedgerAuxiliaryListReqVO } from '@/api/fms/ledger'
-import { FmsAuxiliaryTypeSelect } from '@/views/fms/config/auxiliary/components'
-import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
-import { FmsLedgerMonthRangePicker, FmsLedgerPrintButton } from '@/views/fms/ledger/components'
-import { useFmsStore } from '@/views/fms/store/fms'
-import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
-
-defineOptions({ name: 'FmsAuxiliaryDetailLedger' })
-
-const router = useRouter()
-const fmsStore = useFmsStore()
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(false) // 列表的加载中
-const list = ref<FmsLedgerAuxiliaryDetailRespVO[]>([]) // 核算项目明细账列表
-const types = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别列表
-const items = ref<FmsAuxiliaryItemRespVO[]>([]) // 辅助核算项目列表
-const dataItemIds = ref<number[]>([]) // 有发生额的辅助项目编号
-const itemKeyword = ref('') // 辅助项目搜索关键字
-const quickPanelCollapsed = ref(false) // 是否收起右侧快捷项目栏
-const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
-const monthRange = ref<string[]>([currentMonth, currentMonth]) // 会计期间范围
-const queryParams = reactive<FmsLedgerAuxiliaryListReqVO>({
-  accountSetId: 0,
-  startMonth: currentMonth,
-  endMonth: currentMonth,
-  auxiliaryTypeId: 0,
-  auxiliaryItemId: 0
-})
-const selectedType = computed(() =>
-  types.value.find((type) => type.id === queryParams.auxiliaryTypeId)
-) // 选中的辅助核算类别
-const selectedItem = computed(() =>
-  items.value.find((item) => item.id === queryParams.auxiliaryItemId)
-) // 选中的辅助核算项目
-const selectedItemPrintText = computed(() =>
-  selectedItem.value
-    ? `辅助项目：${selectedType.value?.name} ${selectedItem.value.code}_${selectedItem.value.name}`
-    : ''
-) // 选中辅助项目的打印文本
-const filteredItems = computed(() => {
-  const keyword = itemKeyword.value.toLowerCase()
-  return items.value
-    .filter((item) => dataItemIds.value.includes(item.id))
-    .filter((item) => !keyword || `${item.code} ${item.name}`.toLowerCase().includes(keyword))
-}) // 过滤后的辅助项目列表
-
-watch(accountSetId, () => init())
-
-/** 初始化核算项目明细账页面 */
-async function init() {
-  if (!accountSetId.value) {
-    list.value = []
-    return
-  }
-  queryParams.accountSetId = accountSetId.value
-  const accountingMonth = await fmsStore.loadCurrentMonth()
-  if (accountingMonth) {
-    monthRange.value = [accountingMonth, accountingMonth]
-    queryParams.startMonth = accountingMonth
-    queryParams.endMonth = accountingMonth
-  }
-  if (queryParams.auxiliaryTypeId) {
-    await loadItems()
-  }
-}
-
-/** 处理辅助核算类别列表加载完成 */
-function handleTypeLoaded(typeList: FmsAuxiliaryTypeRespVO[]) {
-  types.value = typeList
-  if (!types.value.some((type) => type.id === queryParams.auxiliaryTypeId)) {
-    queryParams.auxiliaryTypeId = types.value[0]?.id || 0
-  }
-  loadItems()
-}
-
-/** 加载辅助项目并查询有发生额的项目 */
-async function loadItems() {
-  list.value = []
-  items.value = []
-  dataItemIds.value = []
-  queryParams.auxiliaryItemId = 0
-  if (!accountSetId.value || !queryParams.auxiliaryTypeId) return
-  items.value = await getAuxiliaryItemSimpleList(accountSetId.value, queryParams.auxiliaryTypeId)
-  const balances = await getLedgerAuxiliaryBalanceList({
-    accountSetId: accountSetId.value,
-    startMonth: monthRange.value[0],
-    endMonth: monthRange.value[1],
-    auxiliaryTypeId: queryParams.auxiliaryTypeId,
-    subjectId: queryParams.subjectId
-  })
-  // 右侧快捷项目只展示查询期间内实际发生过的项目；期初或历史余额不作为本期候选
-  dataItemIds.value = balances
-    .filter(
-      (item) =>
-        Number(item.periodDebitAmount || 0) !== 0 || Number(item.periodCreditAmount || 0) !== 0
-    )
-    .map((item) => item.auxiliaryItemId)
-  queryParams.auxiliaryItemId = dataItemIds.value[0] || 0
-  await getList()
-}
-
-/** 处理辅助类别变化 */
-async function handleTypeChange() {
-  itemKeyword.value = ''
-  await loadItems()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  loadItems()
-}
-
-/** 重置按钮操作 */
-async function resetQuery() {
-  const accountingMonth = await fmsStore.loadCurrentMonth()
-  monthRange.value = [accountingMonth || currentMonth, accountingMonth || currentMonth]
-  queryParams.auxiliaryTypeId = types.value[0]?.id || 0
-  queryParams.subjectId = undefined
-  itemKeyword.value = ''
-  await loadItems()
-}
-
-/** 查询核算项目明细账 */
-async function getList() {
-  if (!accountSetId.value || !queryParams.auxiliaryItemId || monthRange.value.length !== 2) {
-    list.value = []
-    return
-  }
-  Object.assign(queryParams, {
-    accountSetId: accountSetId.value,
-    startMonth: monthRange.value[0],
-    endMonth: monthRange.value[1]
-  })
-  loading.value = true
-  try {
-    list.value = await getLedgerAuxiliaryDetailList(queryParams)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 处理辅助项目点击 */
-function handleItemClick(auxiliaryItemId: number) {
-  queryParams.auxiliaryItemId = auxiliaryItemId
-  getList()
-}
-
-/** 获得汇总行样式类名 */
-function getRowClassName({ row }: { row: FmsLedgerAuxiliaryDetailRespVO }) {
-  return row.rowType === 2 ? '' : '[--el-table-tr-bg-color:var(--el-fill-color-light)] font-600'
-}
-
-/** 打开凭证详情 */
-function openVoucher(row: FmsLedgerAuxiliaryDetailRespVO) {
-  router.push({ path: '/fms/voucher/create', query: { id: row.voucherId } })
-}
-
-/** 导出核算项目明细账 */
-const exportLoading = ref(false) // 导出的加载中
-async function handleExport() {
-  if (!queryParams.auxiliaryItemId) return
-  exportLoading.value = true
-  try {
-    const data = await exportLedgerAuxiliaryDetail(queryParams)
-    download.excel(
-      data,
-      buildPeriodFilename('核算项目明细账', queryParams.startMonth, queryParams.endMonth)
-    )
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  init()
-})
-</script>

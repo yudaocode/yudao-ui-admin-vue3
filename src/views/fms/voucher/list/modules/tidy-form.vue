@@ -1,3 +1,77 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
+import type { FmsVoucherTidyReqVO } from '@/api/fms/voucher'
+
+import { tidyVoucher } from '@/api/fms/voucher'
+import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
+import { FMS_VOUCHER_TIDY_TYPE } from '@/views/fms/utils/constants'
+
+defineOptions({ name: 'FmsVoucherTidyForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const voucherWords = ref<FmsVoucherWordRespVO[]>([])
+const formData = ref<FmsVoucherTidyReqVO>({
+  accountSetId: 0,
+  month: '',
+  voucherWordId: undefined,
+  startNumber: 1,
+  type: FMS_VOUCHER_TIDY_TYPE.FILL_GAPS
+})
+const formRules = reactive<FormRules>({
+  month: [{ required: true, message: '请选择整理范围', trigger: 'change' }],
+  voucherWordId: [{ required: true, message: '请选择凭证字', trigger: 'change' }],
+  startNumber: [{ required: true, message: '请输入起始编号', trigger: 'blur' }],
+  type: [{ required: true, message: '请选择整理方式', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开凭证整理弹窗 */
+function open(accountSetId: number, defaultMonth: string, words: FmsVoucherWordRespVO[]) {
+  dialogVisible.value = true
+  voucherWords.value = words
+  resetForm(accountSetId, defaultMonth, words)
+}
+
+/** 提交凭证整理 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  // 整理凭证
+  formLoading.value = true
+  try {
+    await tidyVoucher(formData.value)
+    message.success('整理成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm(accountSetId = 0, month = '', words: FmsVoucherWordRespVO[] = []) {
+  formRef.value?.resetFields()
+  formData.value = {
+    accountSetId,
+    month,
+    voucherWordId: words.find((item) => item.defaultStatus)?.id || words[0]?.id,
+    startNumber: 1,
+    type: FMS_VOUCHER_TIDY_TYPE.FILL_GAPS
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="整理凭证" width="500px">
     <el-form
@@ -42,74 +116,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance, FormRules } from 'element-plus'
-import { tidyVoucher } from '@/api/fms/voucher'
-import type { FmsVoucherTidyReqVO } from '@/api/fms/voucher'
-import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
-import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
-import { FMS_VOUCHER_TIDY_TYPE } from '@/views/fms/utils/constants'
-
-defineOptions({ name: 'FmsVoucherTidyForm' })
-const emit = defineEmits<{ success: [] }>()
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的提交中
-const voucherWords = ref<FmsVoucherWordRespVO[]>([]) // 凭证字列表
-const formData = ref<FmsVoucherTidyReqVO>({
-  accountSetId: 0,
-  month: '',
-  voucherWordId: undefined,
-  startNumber: 1,
-  type: FMS_VOUCHER_TIDY_TYPE.FILL_GAPS
-}) // 表单数据
-const formRules = reactive<FormRules>({
-  month: [{ required: true, message: '请选择整理范围', trigger: 'change' }],
-  voucherWordId: [{ required: true, message: '请选择凭证字', trigger: 'change' }],
-  startNumber: [{ required: true, message: '请输入起始编号', trigger: 'blur' }],
-  type: [{ required: true, message: '请选择整理方式', trigger: 'change' }]
-})
-const formRef = ref<FormInstance>() // 表单 Ref
-
-/** 打开凭证整理弹窗 */
-function open(accountSetId: number, defaultMonth: string, words: FmsVoucherWordRespVO[]) {
-  dialogVisible.value = true
-  voucherWords.value = words
-  resetForm(accountSetId, defaultMonth, words)
-}
-defineExpose({ open })
-
-/** 提交凭证整理 */
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 整理凭证
-  formLoading.value = true
-  try {
-    await tidyVoucher(formData.value)
-    message.success('整理成功')
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm(accountSetId = 0, month = '', words: FmsVoucherWordRespVO[] = []) {
-  formRef.value?.resetFields()
-  formData.value = {
-    accountSetId,
-    month,
-    voucherWordId: words.find((item) => item.defaultStatus)?.id || words[0]?.id,
-    startNumber: 1,
-    type: FMS_VOUCHER_TIDY_TYPE.FILL_GAPS
-  }
-}
-</script>

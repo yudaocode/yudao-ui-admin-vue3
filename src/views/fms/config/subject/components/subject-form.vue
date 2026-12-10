@@ -1,165 +1,13 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" scroll width="560px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="112px"
-    >
-      <el-alert
-        v-if="formType === 'create' && parentSubjectUsed"
-        :closable="false"
-        class="!mb-16px"
-        type="warning"
-      >
-        <template #title>
-          {{
-            subjectUsage.childCount > 0
-              ? '上级科目已有业务数据和下级科目，当前数据状态不允许继续新增下级'
-              : `上级科目已有 ${subjectUsage.voucherEntryCount} 条凭证分录、${subjectUsage.initialBalanceCount} 条初始余额和 ${subjectUsage.auxiliaryCombinationCount} 个辅助核算组合，创建后将全部迁移到新科目`
-          }}
-        </template>
-      </el-alert>
-      <el-alert
-        v-if="formType === 'update' && (subjectUsage.used || subjectUsage.childCount > 0)"
-        :closable="false"
-        class="!mb-16px"
-        type="warning"
-      >
-        <template #title>
-          {{
-            subjectUsage.used
-              ? '该科目已有业务数据，余额方向不能修改；首次启用辅助核算时，需要为历史数据指定迁移项目'
-              : '该科目已有下级，科目类别、编码和辅助核算不能修改'
-          }}
-        </template>
-      </el-alert>
-      <el-form-item label="科目编码" prop="code">
-        <el-input
-          v-model="formData.code"
-          :disabled="codeDisabled"
-          maxlength="64"
-          placeholder="请输入科目编码"
-          @blur="handleCodeBlur"
-        />
-        <div class="text-12px leading-24px text-[var(--el-text-color-secondary)]">
-          科目级次：{{ subjectCodeRule || '未配置' }}
-        </div>
-      </el-form-item>
-      <el-form-item label="科目名称" prop="name">
-        <el-input v-model="formData.name" maxlength="255" placeholder="请输入科目名称" />
-      </el-form-item>
-      <el-form-item label="上级科目">
-        <el-input
-          :model-value="
-            parentSubject ? `${parentSubject.code} ${parentSubject.name}` : '无上级科目'
-          "
-          disabled
-        />
-      </el-form-item>
-      <el-form-item label="科目类别" prop="category">
-        <el-select
-          v-model="formData.category"
-          :disabled="Boolean(parentSubject) || subjectUsage.childCount > 0"
-          class="!w-1/1"
-          placeholder="请选择科目类别"
-        >
-          <el-option
-            v-for="dict in categoryOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="余额方向" prop="balanceDirection">
-        <el-radio-group v-model="formData.balanceDirection" :disabled="subjectUsage.used">
-          <el-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.FMS_DEBIT_CREDIT_DIRECTION)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="辅助核算">
-        <FmsAuxiliaryTypeSelect
-          v-model="formData.auxiliaryTypeIds"
-          :disabled="auxiliaryTypeDisabled"
-          multiple
-          placeholder="请选择辅助核算"
-          @change="handleAuxiliaryTypeChange"
-          @loaded="auxiliaryTypes = $event"
-        />
-      </el-form-item>
-      <template v-if="auxiliaryMigrationRequired">
-        <el-alert
-          :closable="false"
-          class="!mb-16px"
-          title="请选择历史凭证要迁入的辅助核算项目，该操作不可撤销"
-          type="warning"
-        />
-        <el-form-item
-          v-for="(mapping, index) in formData.auxiliaryMappings"
-          :key="mapping.typeId"
-          :label="getAuxiliaryTypeName(mapping.typeId)"
-          :prop="`auxiliaryMappings.${index}.itemId`"
-          :rules="[{ required: true, message: '请选择迁移项目', trigger: 'change' }]"
-        >
-          <FmsAuxiliaryItemSelect
-            v-model="mapping.itemId"
-            :auxiliary-type-id="mapping.typeId"
-            placeholder="请选择迁移项目"
-          />
-        </el-form-item>
-      </template>
-      <el-form-item label="外币核算">
-        <FmsCurrencySelect
-          v-model="formData.currencyIds"
-          :disabled="parentSubjectUsed"
-          :exclude-standard="true"
-          multiple
-          placeholder="请选择币别"
-        />
-      </el-form-item>
-      <el-form-item label="数量核算">
-        <el-checkbox
-          v-model="formData.quantityAccounting"
-          :disabled="parentSubjectUsed || subjectUsage.quantityDataCount > 0"
-        >
-          启用数量核算
-        </el-checkbox>
-      </el-form-item>
-      <el-form-item v-if="formData.quantityAccounting" label="数量单位" prop="quantityUnit">
-        <el-input
-          v-model="formData.quantityUnit"
-          :disabled="parentSubjectUsed"
-          maxlength="255"
-          placeholder="请输入数量单位"
-        />
-      </el-form-item>
-      <el-form-item label="现金项">
-        <el-checkbox v-model="formData.cash" :disabled="Boolean(parentSubject?.cash)">
-          现金及现金等价物
-        </el-checkbox>
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button
-        :disabled="formLoading || parentDataMigrationBlocked"
-        type="primary"
-        @click="submitForm"
-      >
-        确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+import type {
+  FmsSubjectRespVO,
+  FmsSubjectSaveReqVO,
+  FmsSubjectUsageRespVO
+} from '@/api/fms/config/subject'
+
 import { getFinanceParameter } from '@/api/fms/config/finance-parameter'
 import {
   createSubject,
@@ -168,31 +16,27 @@ import {
   getSubjectUsage,
   updateSubject
 } from '@/api/fms/config/subject'
-import type {
-  FmsSubjectAuxiliaryMappingSaveReqVO,
-  FmsSubjectRespVO,
-  FmsSubjectSaveReqVO,
-  FmsSubjectUsageRespVO
-} from '@/api/fms/config/subject'
-import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
-import { useFmsStore } from '@/views/fms/store/fms'
-import {
-  FMS_DEBIT_CREDIT_DIRECTION,
-  FMS_SUBJECT_PARENT_ID_ROOT,
-  FMS_SUBJECT_TYPE
-} from '@/views/fms/utils/constants'
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import {
   FmsAuxiliaryItemSelect,
   FmsAuxiliaryTypeSelect
 } from '@/views/fms/config/auxiliary/components'
 import { FmsCurrencySelect } from '@/views/fms/config/currency/components'
-import type { FormInstance, FormRules } from 'element-plus'
+import { useFmsStore } from '@/views/fms/store/fms'
+import {
+  FMS_DEBIT_CREDIT_DIRECTION,
+  FMS_SUBJECT_PARENT_ID_ROOT,
+  FMS_SUBJECT_TYPE
+} from '@/views/fms/utils/constants'
 
 defineOptions({ name: 'FmsSubjectForm' })
+const emit = defineEmits<{ success: [] }>()
 
 /** 辅助核算迁移项目表单项，切换辅助核算类别后迁移项目尚未选择 */
-type SubjectAuxiliaryMappingFormData = Omit<FmsSubjectAuxiliaryMappingSaveReqVO, 'itemId'> & {
+type SubjectAuxiliaryMappingFormData = Omit<
+  NonNullable<FmsSubjectSaveReqVO['auxiliaryMappings']>[number],
+  'itemId'
+> & {
   itemId?: number
 }
 
@@ -202,15 +46,18 @@ type SubjectFormData = Omit<FmsSubjectSaveReqVO, 'auxiliaryMappings'> &
     auxiliaryMappings?: SubjectAuxiliaryMappingFormData[]
   }
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const fmsStore = useFmsStore() // FMS 状态
+const { t } = useI18n()
+const message = useMessage()
+const fmsStore = useFmsStore()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const dialogVisible = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<SubjectFormData>({} as SubjectFormData) // 表单数据
+const explicitParent = ref(false) // 是否由“新增下级”入口明确指定上级
+const title = computed(() =>
+  formType.value === 'update' ? '编辑科目' : explicitParent.value ? '新增下级科目' : '新增科目'
+)
+const formLoading = ref(false)
+const formData = ref<SubjectFormData>({} as SubjectFormData)
 const formRules = reactive<FormRules>({
   code: [{ required: true, message: '科目编码不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '科目名称不能为空', trigger: 'blur' }],
@@ -229,17 +76,15 @@ const formRules = reactive<FormRules>({
     }
   ]
 })
-const formRef = ref<FormInstance>() // 表单 Ref
+const formRef = ref<FormInstance>()
 
-const parentSubject = ref<FmsSubjectRespVO>() // 上级科目
+const parentSubject = ref<FmsSubjectRespVO>()
 const subjectUsage = ref<FmsSubjectUsageRespVO>(createEmptySubjectUsage())
 const subjectCodeRule = ref('')
 const originalAuxiliaryTypeIds = ref<number[]>([]) // 修改前的辅助核算类别编号数组
 const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([])
 const subjectCandidates = ref<FmsSubjectRespVO[]>([]) // 当前账套同类科目，用于编码识别和重名提示
-const explicitParent = ref(false) // 是否由“新建下级”入口明确指定上级
 
-/** 当前科目类型的类别选项 */
 const categoryOptions = computed(() =>
   getStrDictOptions(DICT_TYPE.FMS_SUBJECT_CATEGORY)
     .filter((dict) => dict.value.startsWith(`${formData.value.type}-`))
@@ -247,20 +92,16 @@ const categoryOptions = computed(() =>
       ...dict,
       value: Number(dict.value.split('-')[1])
     }))
-)
-/** 存在下级科目时不允许修改编码 */
+) // 当前科目类型的类别选项
 const codeDisabled = computed(
   () => formType.value === 'update' && subjectUsage.value.childCount > 0
-)
-/** 新建下级时，上级科目是否已有业务数据 */
+) // 存在下级科目时不允许修改编码
 const parentSubjectUsed = computed(
   () => formType.value === 'create' && Boolean(parentSubject.value) && subjectUsage.value.used
-)
-/** 上级科目存在业务数据和下级科目时不允许再次迁移 */
+) // 新增下级时，上级科目是否已有业务数据
 const parentDataMigrationBlocked = computed(
   () => parentSubjectUsed.value && subjectUsage.value.childCount > 0
-)
-/** 是否禁用辅助核算类别选择 */
+) // 上级科目存在业务数据和下级科目时不允许再次迁移
 const auxiliaryTypeDisabled = computed(
   () =>
     parentSubjectUsed.value ||
@@ -275,7 +116,7 @@ const auxiliaryMigrationRequired = computed(
     formData.value.auxiliaryTypeIds.length > 0
 )
 
-/** 打开弹窗 */
+/** 打开表单 */
 async function open(
   type: string,
   subjectType: number,
@@ -286,7 +127,6 @@ async function open(
   if (!accountSetId) return
   dialogVisible.value = true
   formType.value = type
-  dialogTitle.value = type === 'update' ? '编辑科目' : parent ? '新建下级科目' : '新建科目'
   resetForm(accountSetId, subjectType, parent)
   formLoading.value = true
   try {
@@ -313,7 +153,7 @@ async function open(
     ])
     subjectCodeRule.value = financeParameter?.subjectCodeRule || ''
     subjectCandidates.value = subjects
-    // 新建下级时，继承上级科目的核算配置
+    // 新增下级时，继承上级科目的核算配置
     if (parent) {
       formData.value.parentId = parent.id
       formData.value.code = suggestChildCode(parent)
@@ -330,10 +170,8 @@ async function open(
     formLoading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 async function submitForm() {
   // 校验表单
   if (!formRef.value) return
@@ -526,4 +364,167 @@ function findParentByCode(code?: string) {
   const parentCode = code.slice(0, parentLength)
   return subjectCandidates.value.find((subject) => subject.code === parentCode)
 }
+
+defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="title" scroll width="560px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="112px"
+    >
+      <el-alert
+        v-if="formType === 'create' && parentSubjectUsed"
+        :closable="false"
+        class="!mb-16px"
+        type="warning"
+      >
+        <template #title>
+          {{
+            subjectUsage.childCount > 0
+              ? '上级科目已有业务数据和下级科目，当前数据状态不允许继续新增下级'
+              : `上级科目已有 ${subjectUsage.voucherEntryCount} 条凭证分录、${subjectUsage.initialBalanceCount} 条初始余额和 ${subjectUsage.auxiliaryCombinationCount} 个辅助核算组合，创建后将全部迁移到新科目`
+          }}
+        </template>
+      </el-alert>
+      <el-alert
+        v-if="formType === 'update' && (subjectUsage.used || subjectUsage.childCount > 0)"
+        :closable="false"
+        class="!mb-16px"
+        type="warning"
+      >
+        <template #title>
+          {{
+            subjectUsage.used
+              ? '该科目已有业务数据，余额方向不能修改；首次启用辅助核算时，需要为历史数据指定迁移项目'
+              : '该科目已有下级，科目类别、编码和辅助核算不能修改'
+          }}
+        </template>
+      </el-alert>
+      <el-form-item label="科目编码" prop="code">
+        <el-input
+          v-model="formData.code"
+          :disabled="codeDisabled"
+          maxlength="64"
+          placeholder="请输入科目编码"
+          @blur="handleCodeBlur"
+        />
+        <div class="text-12px leading-24px text-[var(--el-text-color-secondary)]">
+          科目级次：{{ subjectCodeRule || '未配置' }}
+        </div>
+      </el-form-item>
+      <el-form-item label="科目名称" prop="name">
+        <el-input v-model="formData.name" maxlength="255" placeholder="请输入科目名称" />
+      </el-form-item>
+      <el-form-item label="上级科目">
+        <el-input
+          :model-value="
+            parentSubject ? `${parentSubject.code} ${parentSubject.name}` : '无上级科目'
+          "
+          disabled
+        />
+      </el-form-item>
+      <el-form-item label="科目类别" prop="category">
+        <el-select
+          v-model="formData.category"
+          :disabled="Boolean(parentSubject) || subjectUsage.childCount > 0"
+          class="!w-1/1"
+          placeholder="请选择科目类别"
+        >
+          <el-option
+            v-for="dict in categoryOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="余额方向" prop="balanceDirection">
+        <el-radio-group v-model="formData.balanceDirection" :disabled="subjectUsage.used">
+          <el-radio
+            v-for="dict in getIntDictOptions(DICT_TYPE.FMS_DEBIT_CREDIT_DIRECTION)"
+            :key="dict.value"
+            :value="dict.value"
+          >
+            {{ dict.label }}
+          </el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item label="辅助核算">
+        <FmsAuxiliaryTypeSelect
+          v-model="formData.auxiliaryTypeIds"
+          :disabled="auxiliaryTypeDisabled"
+          multiple
+          placeholder="请选择辅助核算"
+          @change="handleAuxiliaryTypeChange"
+          @loaded="auxiliaryTypes = $event"
+        />
+      </el-form-item>
+      <template v-if="auxiliaryMigrationRequired">
+        <el-alert
+          :closable="false"
+          class="!mb-16px"
+          title="请选择历史凭证要迁入的辅助核算项目，该操作不可撤销"
+          type="warning"
+        />
+        <el-form-item
+          v-for="(mapping, index) in formData.auxiliaryMappings"
+          :key="mapping.typeId"
+          :label="getAuxiliaryTypeName(mapping.typeId)"
+          :prop="`auxiliaryMappings.${index}.itemId`"
+          :rules="[{ required: true, message: '请选择迁移项目', trigger: 'change' }]"
+        >
+          <FmsAuxiliaryItemSelect
+            v-model="mapping.itemId"
+            :auxiliary-type-id="mapping.typeId"
+            placeholder="请选择迁移项目"
+          />
+        </el-form-item>
+      </template>
+      <el-form-item label="外币核算">
+        <FmsCurrencySelect
+          v-model="formData.currencyIds"
+          :disabled="parentSubjectUsed"
+          :exclude-standard="true"
+          multiple
+          placeholder="请选择币别"
+        />
+      </el-form-item>
+      <el-form-item label="数量核算">
+        <el-checkbox
+          v-model="formData.quantityAccounting"
+          :disabled="parentSubjectUsed || subjectUsage.quantityDataCount > 0"
+        >
+          启用数量核算
+        </el-checkbox>
+      </el-form-item>
+      <el-form-item v-if="formData.quantityAccounting" label="数量单位" prop="quantityUnit">
+        <el-input
+          v-model="formData.quantityUnit"
+          :disabled="parentSubjectUsed"
+          maxlength="255"
+          placeholder="请输入数量单位"
+        />
+      </el-form-item>
+      <el-form-item label="现金项">
+        <el-checkbox v-model="formData.cash" :disabled="Boolean(parentSubject?.cash)">
+          现金及现金等价物
+        </el-checkbox>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button
+        :disabled="formLoading || parentDataMigrationBlocked"
+        type="primary"
+        @click="submitForm"
+      >
+        确 定
+      </el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

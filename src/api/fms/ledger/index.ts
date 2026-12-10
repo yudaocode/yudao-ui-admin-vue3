@@ -25,7 +25,7 @@ export interface FmsLedgerAuxiliaryListReqVO {
 
 /** FMS 账簿明细 Response VO */
 export interface FmsLedgerDetailRespVO {
-  rowType?: number // 行类型
+  rowType?: number // 行类型：1 期初余额，2 凭证分录，3 本期合计，4 本年累计，5 期末余额（仅多栏账）
   entryId?: number // 分录编号
   entrySubjectId?: number // 分录科目编号
   subjectId?: number // 科目编号
@@ -45,12 +45,12 @@ export interface FmsLedgerDetailRespVO {
   balanceQuantity?: number // 结存数量
   unitPrice?: number // 单价
   quantityUnit?: string // 计量单位
-  columnAmounts?: Record<number, number> // 多栏账科目金额
+  columnAmounts?: Record<number, number> // 多栏账科目金额，key 为科目编号
 }
 
 /** FMS 总账 Response VO */
 export interface FmsLedgerGeneralRespVO {
-  rowType?: number // 行类型
+  rowType?: number // 行类型：1 期初余额，3 本期合计，4 本年累计
   subjectId?: number // 科目编号
   subjectCode?: string // 科目编码
   subjectName?: string // 科目名称
@@ -65,7 +65,7 @@ export interface FmsLedgerGeneralRespVO {
 /** FMS 科目余额 Response VO */
 export interface FmsLedgerSubjectBalanceRespVO {
   nodeKey?: string // 节点唯一键
-  nodeType?: number // 节点类型
+  nodeType?: number // 节点类型：1 科目，2 辅助核算组合
   subjectId?: number // 科目编号
   assistCombinationId?: number // 辅助核算组合编号
   subjectCode?: string // 科目编码
@@ -94,23 +94,20 @@ export interface FmsLedgerSubjectBalanceRespVO {
   children?: FmsLedgerSubjectBalanceRespVO[] // 下级科目
 }
 
-/** FMS 多栏账科目列 Response VO */
-export interface FmsLedgerMultiColumnColumnRespVO {
-  subjectId: number // 科目编号
-  subjectCode: string // 科目编码
-  subjectName: string // 科目名称
-  balanceDirection: number // 余额方向
-}
-
 /** FMS 多栏账 Response VO */
 export interface FmsLedgerMultiColumnRespVO {
-  columns: FmsLedgerMultiColumnColumnRespVO[] // 动态科目列
+  columns: {
+    subjectId: number // 科目编号
+    subjectCode: string // 科目编码
+    subjectName: string // 科目名称
+    balanceDirection: number // 余额方向，参见 FmsDebitCreditDirectionEnum 枚举
+  }[] // 动态科目列
   rows: FmsLedgerDetailRespVO[] // 账簿行
 }
 
 /** FMS 核算项目明细账 Response VO */
 export interface FmsLedgerAuxiliaryDetailRespVO {
-  rowType?: number // 行类型
+  rowType?: number // 行类型：1 期初余额，2 凭证分录，3 本期合计，4 本年累计
   entryId?: number // 分录编号
   subjectId?: number // 科目编号
   subjectCode?: string // 科目编码
@@ -143,7 +140,7 @@ export interface FmsLedgerAuxiliaryBalanceRespVO {
 
 /** FMS 数量金额明细账 Response VO */
 export interface FmsLedgerQuantityDetailRespVO {
-  rowType?: number // 行类型
+  rowType?: number // 行类型：1 期初余额，2 凭证分录，3 本期合计，4 本年累计
   entryId?: number // 分录编号
   subjectId?: number // 科目编号
   subjectCode?: string // 科目编码
@@ -161,9 +158,9 @@ export interface FmsLedgerQuantityDetailRespVO {
   creditQuantity?: number // 贷方数量
   balanceQuantity?: number // 结存数量
   unitPrice?: number // 单价
-  openingUnitPrice?: number // 期初单价
-  periodUnitPrice?: number // 本期单价
-  yearUnitPrice?: number // 累计单价
+  openingUnitPrice?: number // 期初单价，仅期初余额行
+  periodUnitPrice?: number // 本期单价，凭证分录行和本期合计行
+  yearUnitPrice?: number // 本年累计单价，仅本年累计行
   endingUnitPrice?: number // 期末单价
   quantityUnit?: string // 计量单位
 }

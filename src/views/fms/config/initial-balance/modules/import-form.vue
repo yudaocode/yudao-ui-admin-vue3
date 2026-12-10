@@ -1,3 +1,75 @@
+<script lang="ts" setup>
+import type { UploadUserFile } from 'element-plus'
+
+import {
+  getInitialBalanceImportTemplate,
+  importInitialBalance
+} from '@/api/fms/config/initial-balance'
+import download from '@/utils/download'
+
+defineOptions({ name: 'FmsInitialBalanceImportForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const templateLoading = ref(false) // 模板的下载中
+const accountSetId = ref(0)
+const fileList = ref<UploadUserFile[]>([])
+const result = ref<number>() // 导入数量
+const uploadRef = ref()
+
+/** 打开弹窗 */
+function open(id: number) {
+  accountSetId.value = id
+  dialogVisible.value = true
+  resetImport()
+}
+
+/** 下载导入模板 */
+async function downloadTemplate() {
+  templateLoading.value = true
+  try {
+    download.excel(
+      await getInitialBalanceImportTemplate(accountSetId.value),
+      '财务初始余额导入模板.xlsx'
+    )
+  } finally {
+    templateLoading.value = false
+  }
+}
+
+/** 提交导入 */
+async function submitImport() {
+  const rawFile = fileList.value[0]?.raw
+  if (!rawFile) {
+    message.warning('请选择需要导入的文件')
+    return
+  }
+  formLoading.value = true
+  try {
+    result.value = await importInitialBalance(accountSetId.value, rawFile)
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置导入 */
+function resetImport() {
+  fileList.value = []
+  result.value = undefined
+  nextTick(() => uploadRef.value?.clearFiles())
+}
+
+/** 文件数超出提示 */
+function handleExceed() {
+  message.warning('每次只能上传一个文件')
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="导入初始余额" width="680px">
     <template v-if="result === undefined">
@@ -55,78 +127,6 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { UploadUserFile } from 'element-plus'
-
-import {
-  getInitialBalanceImportTemplate,
-  importInitialBalance
-} from '@/api/fms/config/initial-balance'
-import download from '@/utils/download'
-
-defineOptions({ name: 'FmsInitialBalanceImportForm' })
-
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const templateLoading = ref(false) // 模板的下载中
-const accountSetId = ref(0)
-const fileList = ref<UploadUserFile[]>([])
-const result = ref<number>() // 导入数量
-const uploadRef = ref() // 上传 Ref
-
-/** 打开弹窗 */
-function open(id: number) {
-  accountSetId.value = id
-  dialogVisible.value = true
-  resetImport()
-}
-defineExpose({ open })
-
-/** 下载导入模板 */
-async function downloadTemplate() {
-  templateLoading.value = true
-  try {
-    download.excel(
-      await getInitialBalanceImportTemplate(accountSetId.value),
-      '财务初始余额导入模板.xlsx'
-    )
-  } finally {
-    templateLoading.value = false
-  }
-}
-
-const emits = defineEmits(['success']) // 定义 success 事件
-
-/** 提交导入 */
-async function submitImport() {
-  const rawFile = fileList.value[0]?.raw
-  if (!rawFile) {
-    message.warning('请选择需要导入的文件')
-    return
-  }
-  formLoading.value = true
-  try {
-    result.value = await importInitialBalance(accountSetId.value, rawFile)
-    emits('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置导入 */
-function resetImport() {
-  fileList.value = []
-  result.value = undefined
-  nextTick(() => uploadRef.value?.clearFiles())
-}
-
-/** 文件数超出提示 */
-function handleExceed() {
-  message.warning('每次只能上传一个文件')
-}
-</script>
 
 <style scoped>
 .import-section {

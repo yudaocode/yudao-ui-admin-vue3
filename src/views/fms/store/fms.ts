@@ -1,7 +1,9 @@
+import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
+
 import { defineStore } from 'pinia'
+
 import { getCurrentMonth } from '@/api/fms/closing/period'
 import { getAccountSetList } from '@/api/fms/config/account-set'
-import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 import { FmsAccountUserLevelEnum } from '@/api/fms/config/account-user'
 import { useCache } from '@/hooks/web/useCache'
 import { store } from '@/store'
@@ -11,24 +13,17 @@ const { wsCache } = useCache()
 
 /** FMS 当前账套上下文 */
 export interface FmsAccountSetContext {
-  /** 账套编号 */
-  id: number
-  /** 公司名称 */
-  companyName: string
-  /** 当前用户的成员权限级别 */
-  level: number
+  id: number // 账套编号
+  companyName: string // 公司名称
+  level: number // 当前用户的成员权限级别
 }
 
 /** FMS 状态 */
 interface FmsState {
-  /** 当前账套 */
-  accountSet?: FmsAccountSetContext
-  /** 当前会计期间，格式为 YYYY-MM */
-  currentMonth?: string
-  /** 当前用户可访问的账套 */
-  accountSetList: FmsAccountSetRespVO[]
-  /** 是否已加载账套列表 */
-  accountSetListLoaded: boolean
+  accountSet?: FmsAccountSetContext // 当前账套
+  currentMonth?: string // 当前会计期间，格式为 YYYY-MM
+  accountSetList: FmsAccountSetRespVO[] // 当前用户可访问的账套
+  accountSetListLoaded: boolean // 是否已加载账套列表
 }
 
 /** FMS 账套上下文 */

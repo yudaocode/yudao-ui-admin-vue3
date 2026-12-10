@@ -1,3 +1,69 @@
+<!-- 财务指标列表页 -->
+<script lang="ts" setup>
+import type { FmsFinanceIndicatorRespVO } from '@/api/fms/config/finance-indicator'
+
+import { deleteFinanceIndicator, getFinanceIndicatorList } from '@/api/fms/config/finance-indicator'
+import { DICT_TYPE } from '@/utils/dict'
+import { useFmsStore } from '@/views/fms/store/fms'
+
+import FmsFinanceIndicatorForm from './modules/form.vue'
+
+defineOptions({ name: 'FmsFinanceIndicator' })
+
+const message = useMessage()
+const { t } = useI18n()
+const fmsStore = useFmsStore()
+
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(true)
+const list = ref<FmsFinanceIndicatorRespVO[]>([])
+const formRef = ref<InstanceType<typeof FmsFinanceIndicatorForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  if (!accountSetId.value) {
+    list.value = []
+    loading.value = false
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getFinanceIndicatorList(accountSetId.value)
+  } finally {
+    loading.value = false
+  }
+}
+
+// TODO DONE @AI：type string 啊。type 按 System 表单风格使用 string。
+/** 新增或编辑财务指标 */
+function handleForm(type: string, id?: number) {
+  if (!accountSetId.value) return
+  formRef.value?.open(type, accountSetId.value, id)
+}
+
+/** 删除财务指标 */
+async function handleDelete(row: FmsFinanceIndicatorRespVO) {
+  if (!accountSetId.value) return
+  try {
+    await message.confirm(`是否确认删除财务指标“${row.name}”？`)
+    // 发起删除
+    await deleteFinanceIndicator(accountSetId.value, row.id!)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+watch(accountSetId, handleRefresh)
+
+// TODO DONE @AI：取数报表类型接入 fms_finance_indicator_type 数据字典，统一列表名称和颜色。
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
   <doc-alert
     title="【设置】账套管理、财务参数、财务指标"
@@ -10,7 +76,7 @@
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['fms:config:finance-indicator:create']"
           v-if="fmsStore.isAccountSetWritable"
         >
@@ -42,7 +108,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
             v-hasPermi="['fms:config:finance-indicator:update']"
             v-if="fmsStore.isAccountSetWritable"
           >
@@ -63,69 +129,5 @@
   </ContentWrap>
 
   <!-- 添加或修改财务指标对话框 -->
-  <FmsFinanceIndicatorForm ref="formRef" @success="getList" />
+  <FmsFinanceIndicatorForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { deleteFinanceIndicator, getFinanceIndicatorList } from '@/api/fms/config/finance-indicator'
-import type { FmsFinanceIndicatorRespVO } from '@/api/fms/config/finance-indicator'
-import { DICT_TYPE } from '@/utils/dict'
-import { useFmsStore } from '@/views/fms/store/fms'
-import FmsFinanceIndicatorForm from './modules/form.vue'
-
-defineOptions({ name: 'FmsFinanceIndicator' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const fmsStore = useFmsStore() // FMS 状态
-
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(true) // 列表的加载中
-const list = ref<FmsFinanceIndicatorRespVO[]>([]) // 列表的数据
-
-watch(accountSetId, getList)
-
-/** 查询财务指标列表 */
-async function getList() {
-  if (!accountSetId.value) {
-    list.value = []
-    loading.value = false
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await getFinanceIndicatorList(accountSetId.value)
-  } finally {
-    loading.value = false
-  }
-}
-
-// TODO DONE @AI：type string 啊。type 按 System 表单风格使用 string。
-/** 打开财务指标表单 */
-const formRef = ref<InstanceType<typeof FmsFinanceIndicatorForm>>()
-function openForm(type: string, id?: number) {
-  if (!accountSetId.value) return
-  formRef.value?.open(type, accountSetId.value, id)
-}
-
-/** 删除财务指标 */
-async function handleDelete(row: FmsFinanceIndicatorRespVO) {
-  if (!accountSetId.value) return
-  try {
-    // 删除的二次确认
-    await message.confirm(`是否确认删除财务指标“${row.name}”？`)
-    // 发起删除
-    await deleteFinanceIndicator(accountSetId.value, row.id!)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-// TODO DONE @AI：取数报表类型接入 fms_finance_indicator_type 数据字典，统一列表名称和颜色。
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

@@ -1,27 +1,8 @@
-<template>
-  <el-select
-    :clearable="clearable"
-    :disabled="disabled"
-    :filterable="filterable"
-    :loading="loading"
-    :model-value="modelValue"
-    :placeholder="placeholder"
-    @update:model-value="handleChange"
-  >
-    <el-option
-      v-for="subject in subjectOptions"
-      :key="subject.id"
-      :label="formatSubjectOption(subject)"
-      :value="subject.id"
-    />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import { getSubjectSimpleList } from '@/api/fms/config/subject'
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
+import { parseId } from '@/utils/id'
 import { treeToList } from '@/utils/tree'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_SUBJECT_STATUS } from '@/views/fms/utils/constants'
@@ -50,7 +31,7 @@ const emit = defineEmits<{
   change: [value: number | undefined]
 }>()
 
-const fmsStore = useFmsStore() // FMS 状态
+const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId)
 const loading = ref(false)
 const subjectList = ref<FmsSubjectRespVO[]>([]) // 自动加载的会计科目列表
@@ -72,7 +53,7 @@ function handleChange(value: unknown) {
   emit('change', subjectId)
 }
 
-/** 获得会计科目列表 */
+/** 加载会计科目列表 */
 async function loadSubjectList() {
   if (props.options) return
   if (!accountSetId.value) {
@@ -81,7 +62,7 @@ async function loadSubjectList() {
   }
   loading.value = true
   try {
-    subjectList.value = await getSubjectSimpleList(accountSetId.value)
+    subjectList.value = await getSimpleSubjectList(accountSetId.value)
   } finally {
     loading.value = false
   }
@@ -90,3 +71,22 @@ async function loadSubjectList() {
 /** 未传入选项时，监听账套切换并自动加载 */
 watch(accountSetId, loadSubjectList, { immediate: true })
 </script>
+
+<template>
+  <el-select
+    :clearable="clearable"
+    :disabled="disabled"
+    :filterable="filterable"
+    :loading="loading"
+    :model-value="modelValue"
+    :placeholder="placeholder"
+    @update:model-value="handleChange"
+  >
+    <el-option
+      v-for="subject in subjectOptions"
+      :key="subject.id"
+      :label="formatSubjectOption(subject)"
+      :value="subject.id"
+    />
+  </el-select>
+</template>

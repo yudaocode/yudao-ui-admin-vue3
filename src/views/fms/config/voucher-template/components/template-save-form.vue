@@ -1,50 +1,26 @@
-<template>
-  <Dialog v-model="dialogVisible" title="新增凭证模板" width="480px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="90px">
-      <el-form-item label="模板分类" prop="categoryId">
-        <FmsVoucherTemplateCategorySelect
-          v-model="formData.categoryId"
-          :account-set-id="accountSetId"
-          :categories="categories"
-          @change="handleCategoryChange"
-        />
-      </el-form-item>
-      <el-form-item label="模板名称" prop="name">
-        <el-input v-model="formData.name" maxlength="255" placeholder="请输入模板名称" />
-      </el-form-item>
-      <el-form-item label="保存金额">
-        <el-checkbox v-model="saveMoney">保留数量、单价和借贷金额</el-checkbox>
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" :loading="submitting" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+
 import type { FmsVoucherTemplateEntryVO } from '@/api/fms/config/voucher-template'
+import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
+
 import { createVoucherTemplate } from '@/api/fms/config/voucher-template'
-import {
-  getVoucherTemplateCategorySimpleList,
-  type FmsVoucherTemplateCategoryRespVO
-} from '@/api/fms/config/voucher-template-category'
+import { getSimpleVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
+
 import FmsVoucherTemplateCategorySelect from './category-select.vue'
 
 defineOptions({ name: 'FmsVoucherTemplateSaveForm' })
 
 const emit = defineEmits<{ success: [] }>()
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const submitting = ref(false) // 表单提交的加载中
+const dialogVisible = ref(false)
+const submitting = ref(false)
 const accountSetId = ref<number>()
 const sourceEntries = ref<FmsVoucherTemplateEntryVO[]>([]) // 来源凭证分录数组
 const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 模板分类列表
 const saveMoney = ref(false) // 是否保存数量、单价和借贷金额
-const formRef = ref<FormInstance>() // 表单 Ref
+const formRef = ref<FormInstance>()
 const formData = reactive({
   categoryId: undefined as number | undefined,
   name: ''
@@ -77,7 +53,7 @@ async function open(id: number, entries: FmsVoucherTemplateEntryVO[]) {
 /** 查询模板分类列表 */
 async function getCategoryList() {
   if (!accountSetId.value) return
-  categories.value = await getVoucherTemplateCategorySimpleList(accountSetId.value)
+  categories.value = await getSimpleVoucherTemplateCategoryList(accountSetId.value)
 }
 
 /** 同步模板分类列表，并清理已删除的当前选项 */
@@ -125,3 +101,28 @@ async function submitForm() {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="新增凭证模板" width="480px">
+    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="90px">
+      <el-form-item label="模板分类" prop="categoryId">
+        <FmsVoucherTemplateCategorySelect
+          v-model="formData.categoryId"
+          :account-set-id="accountSetId"
+          :categories="categories"
+          @change="handleCategoryChange"
+        />
+      </el-form-item>
+      <el-form-item label="模板名称" prop="name">
+        <el-input v-model="formData.name" maxlength="255" placeholder="请输入模板名称" />
+      </el-form-item>
+      <el-form-item label="保存金额">
+        <el-checkbox v-model="saveMoney">保留数量、单价和借贷金额</el-checkbox>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" :loading="submitting" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

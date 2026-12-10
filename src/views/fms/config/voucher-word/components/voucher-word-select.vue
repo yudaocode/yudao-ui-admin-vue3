@@ -1,20 +1,7 @@
-<template>
-  <el-select
-    :clearable="clearable"
-    :disabled="disabled"
-    :filterable="filterable"
-    :model-value="modelValue"
-    :placeholder="placeholder"
-    @update:model-value="handleChange"
-  >
-    <el-option v-for="item in options" :key="item.id" :label="item.name" :value="item.id" />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
+
+import { parseId } from '@/utils/id'
 
 defineOptions({ name: 'FmsVoucherWordSelect' })
 
@@ -44,3 +31,16 @@ function handleChange(value: unknown) {
   emit('update:modelValue', parseId(value))
 }
 </script>
+
+<template>
+  <el-select
+    :clearable="clearable"
+    :disabled="disabled"
+    :filterable="filterable"
+    :model-value="modelValue"
+    :placeholder="placeholder"
+    @update:model-value="handleChange"
+  >
+    <el-option v-for="item in options" :key="item.id" :label="item.name" :value="item.id" />
+  </el-select>
+</template>

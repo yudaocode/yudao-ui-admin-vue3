@@ -1,23 +1,3 @@
-<template>
-  <div class="flex w-full gap-8px [&_.el-select]:flex-1">
-    <el-select
-      :model-value="modelValue"
-      :disabled="disabled"
-      :placeholder="placeholder"
-      @update:model-value="emit('update:modelValue', $event)"
-    >
-      <el-option v-for="item in categories" :key="item.id" :label="item.name" :value="item.id!" />
-    </el-select>
-    <el-button :disabled="disabled" @click="categoryManageRef?.open()">管理分类</el-button>
-  </div>
-  <FmsVoucherTemplateCategoryManage
-    ref="categoryManageRef"
-    :account-set-id="accountSetId"
-    @change="emit('change', $event)"
-    @select="emit('update:modelValue', $event)"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
 
@@ -48,3 +28,23 @@ const emit = defineEmits<{
 
 const categoryManageRef = ref<InstanceType<typeof FmsVoucherTemplateCategoryManage>>()
 </script>
+
+<template>
+  <div class="flex w-full gap-8px [&_.el-select]:flex-1">
+    <el-select
+      :model-value="modelValue"
+      :disabled="disabled"
+      :placeholder="placeholder"
+      @update:model-value="emit('update:modelValue', $event)"
+    >
+      <el-option v-for="item in categories" :key="item.id" :label="item.name" :value="item.id!" />
+    </el-select>
+    <el-button :disabled="disabled" @click="categoryManageRef?.open()">管理分类</el-button>
+  </div>
+  <FmsVoucherTemplateCategoryManage
+    ref="categoryManageRef"
+    :account-set-id="accountSetId"
+    @change="emit('change', $event)"
+    @select="emit('update:modelValue', $event)"
+  />
+</template>

@@ -1,17 +1,6 @@
-<template>
-  <el-button :disabled="disabled" @click="handlePrint">
-    <Icon icon="ep:printer" class="mr-5px" />
-    打印
-  </el-button>
-  <!-- 打印预览弹窗：挂到 body，避免行内渲染元素打断工具栏相邻按钮的间距 -->
-  <Teleport to="body">
-    <FmsPrintPreview ref="printPreviewRef" />
-  </Teleport>
-</template>
-
 <script lang="ts" setup>
-import { useFmsStore } from '@/views/fms/store/fms'
 import { FmsPrintPreview } from '@/views/fms/components/print'
+import { useFmsStore } from '@/views/fms/store/fms'
 import { buildFmsTablePrintHtml } from '@/views/fms/utils/print'
 
 defineOptions({ name: 'FmsReportPrintButton' })
@@ -45,3 +34,14 @@ function handlePrint() {
   )
 }
 </script>
+
+<template>
+  <el-button :disabled="disabled" @click="handlePrint">
+    <Icon icon="ep:printer" class="mr-5px" />
+    打印
+  </el-button>
+  <!-- 打印预览弹窗：挂到 body，避免行内渲染元素打断工具栏相邻按钮的间距 -->
+  <Teleport to="body">
+    <FmsPrintPreview ref="printPreviewRef" />
+  </Teleport>
+</template>

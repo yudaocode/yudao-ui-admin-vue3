@@ -1,3 +1,66 @@
+<!-- 常用摘要列表页 -->
+<script lang="ts" setup>
+import type { FmsDigestRespVO } from '@/api/fms/config/digest'
+
+import { deleteDigest, getDigestList } from '@/api/fms/config/digest'
+import { dateFormatter } from '@/utils/formatTime'
+import { useFmsStore } from '@/views/fms/store/fms'
+
+import FmsDigestForm from './modules/form.vue'
+
+defineOptions({ name: 'FmsDigest' })
+
+const message = useMessage()
+const { t } = useI18n()
+const fmsStore = useFmsStore()
+
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(true)
+const list = ref<FmsDigestRespVO[]>([])
+const formRef = ref<InstanceType<typeof FmsDigestForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  if (!accountSetId.value) {
+    list.value = []
+    loading.value = false
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getDigestList(accountSetId.value)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑常用摘要 */
+function handleForm(type: string, row?: FmsDigestRespVO) {
+  if (!accountSetId.value) return
+  formRef.value?.open(type, accountSetId.value, row)
+}
+
+/** 删除常用摘要 */
+async function handleDelete(row: FmsDigestRespVO) {
+  if (!accountSetId.value) return
+  try {
+    await message.confirm(`是否确认删除常用摘要“${row.content}”？`)
+    // 发起删除
+    await deleteDigest(accountSetId.value, row.id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+watch(accountSetId, handleRefresh)
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
   <doc-alert
     title="【设置】凭证字、常用摘要、凭证模板"
@@ -10,7 +73,7 @@
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['fms:config:digest:create']"
           v-if="fmsStore.isAccountSetWritable"
         >
@@ -36,7 +99,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row)"
+            @click="handleForm('update', scope.row)"
             v-hasPermi="['fms:config:digest:update']"
             v-if="fmsStore.isAccountSetWritable"
           >
@@ -57,66 +120,5 @@
   </ContentWrap>
 
   <!-- 添加或修改常用摘要对话框 -->
-  <FmsDigestForm ref="formRef" @success="getList" />
+  <FmsDigestForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { deleteDigest, getDigestList } from '@/api/fms/config/digest'
-import type { FmsDigestRespVO } from '@/api/fms/config/digest'
-import { dateFormatter } from '@/utils/formatTime'
-import { useFmsStore } from '@/views/fms/store/fms'
-import FmsDigestForm from './modules/form.vue'
-
-defineOptions({ name: 'FmsDigest' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const fmsStore = useFmsStore() // FMS 状态
-
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(true) // 列表的加载中
-const list = ref<FmsDigestRespVO[]>([]) // 列表的数据
-
-watch(accountSetId, getList)
-
-/** 查询常用摘要列表 */
-async function getList() {
-  if (!accountSetId.value) {
-    list.value = []
-    loading.value = false
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await getDigestList(accountSetId.value)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开常用摘要表单 */
-const formRef = ref<InstanceType<typeof FmsDigestForm>>()
-function openForm(type: string, row?: FmsDigestRespVO) {
-  if (!accountSetId.value) return
-  formRef.value?.open(type, accountSetId.value, row)
-}
-
-/** 删除常用摘要 */
-async function handleDelete(row: FmsDigestRespVO) {
-  if (!accountSetId.value) return
-  try {
-    // 删除的二次确认
-    await message.confirm(`是否确认删除常用摘要“${row.content}”？`)
-    // 发起删除
-    await deleteDigest(accountSetId.value, row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

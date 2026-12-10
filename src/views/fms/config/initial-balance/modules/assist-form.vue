@@ -1,43 +1,17 @@
-<template>
-  <Dialog v-model="dialogVisible" title="添加明细" width="520px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="110px">
-      <el-form-item label="科目">
-        <el-input :model-value="`${subject?.subjectCode} ${subject?.subjectName}`" disabled />
-      </el-form-item>
-      <el-divider content-position="left">辅助核算</el-divider>
-      <el-form-item
-        v-for="config in subject?.auxiliaryConfigs || []"
-        :key="config.auxiliaryTypeId"
-        :label="config.name"
-        :prop="`items.${config.auxiliaryTypeId}`"
-      >
-        <FmsAuxiliaryItemSelect
-          v-model="formData.items[config.auxiliaryTypeId]"
-          :auxiliary-type-id="config.auxiliaryTypeId"
-          multiple
-          :placeholder="`请选择${config.name}`"
-          @change="(items) => handleItemsChange(config.auxiliaryTypeId, items)"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" @click="submitForm">确定</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+
 import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
 import type { FmsInitialBalanceRespVO } from '@/api/fms/config/initial-balance'
+
 import { FmsAuxiliaryItemSelect } from '@/views/fms/config/auxiliary/components'
 
 defineOptions({ name: 'FmsInitialAssistForm' })
+const emit = defineEmits<{ success: [combinations: FmsAuxiliaryItemRespVO[][]] }>()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
+const dialogVisible = ref(false)
 const subject = ref<FmsInitialBalanceRespVO>()
-const formData = reactive<{ items: Record<number, number[]> }>({ items: {} }) // 表单数据
+const formData = reactive<{ items: Record<number, number[]> }>({ items: {} })
 const selectedItems = ref<Record<number, FmsAuxiliaryItemRespVO[]>>({}) // 各类别选中的项目
 const formRules = computed<FormRules>(() => {
   const rules: FormRules = {}
@@ -48,7 +22,7 @@ const formRules = computed<FormRules>(() => {
   })
   return rules
 })
-const formRef = ref<FormInstance>() // 表单 Ref
+const formRef = ref<FormInstance>()
 
 /**
  * 更新指定辅助核算类别的选中项目
@@ -69,9 +43,6 @@ async function open(row: FmsInitialBalanceRespVO) {
   subject.value = row
   resetForm()
 }
-defineExpose({ open })
-
-const emit = defineEmits<{ success: [combinations: FmsAuxiliaryItemRespVO[][]] }>() // 定义 success 事件
 
 /** 提交表单 */
 async function submitForm() {
@@ -104,4 +75,35 @@ function resetForm() {
   formRef.value?.resetFields()
   nextTick(() => formRef.value?.clearValidate())
 }
+
+defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="添加明细" width="520px">
+    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="110px">
+      <el-form-item label="科目">
+        <el-input :model-value="`${subject?.subjectCode} ${subject?.subjectName}`" disabled />
+      </el-form-item>
+      <el-divider content-position="left">辅助核算</el-divider>
+      <el-form-item
+        v-for="config in subject?.auxiliaryConfigs || []"
+        :key="config.auxiliaryTypeId"
+        :label="config.name"
+        :prop="`items.${config.auxiliaryTypeId}`"
+      >
+        <FmsAuxiliaryItemSelect
+          v-model="formData.items[config.auxiliaryTypeId]"
+          :auxiliary-type-id="config.auxiliaryTypeId"
+          multiple
+          :placeholder="`请选择${config.name}`"
+          @change="(items) => handleItemsChange(config.auxiliaryTypeId, items)"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" @click="submitForm">确定</el-button>
+      <el-button @click="dialogVisible = false">取消</el-button>
+    </template>
+  </Dialog>
+</template>

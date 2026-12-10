@@ -1,64 +1,12 @@
 <!-- FMS 账套切换器：恢复账套缓存、切换当前账套，并加载当前会计期间 -->
-<template>
-  <div v-if="isFmsRoute" class="mr-8px w-285px flex-shrink-0 lt-xl:w-190px">
-    <el-select
-      v-model="selectedAccountSetId"
-      :disabled="switching"
-      :loading="loading"
-      class="w-full"
-      filterable
-      placeholder="请选择账套"
-      @change="handleChange"
-      @visible-change="handleVisibleChange"
-    >
-      <template #label="{ label }">
-        <div class="min-w-0 flex items-center gap-6px">
-          <Icon icon="ep:office-building" />
-          <span
-            class="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
-            :title="String(label)"
-          >
-            {{ label }}
-          </span>
-          <span
-            v-if="currentMonthText"
-            class="flex-shrink-0 border-l border-l-[var(--el-border-color)] border-l-solid pl-8px text-12px text-[var(--el-text-color-secondary)] lt-xl:hidden"
-          >
-            {{ currentMonthText }}
-          </span>
-        </div>
-      </template>
-      <el-option
-        v-for="item in accountSetList"
-        :key="item.id"
-        :disabled="!item.initialized"
-        :label="item.companyName"
-        :value="item.id!"
-      >
-        <div class="flex items-center justify-between gap-12px">
-          <span>{{ item.companyName }}</span>
-          <div class="flex flex-shrink-0 gap-4px">
-            <el-tag v-if="item.defaultStatus" effect="plain" size="small">默认</el-tag>
-            <el-tag v-if="!item.initialized" effect="plain" size="small" type="info">
-              未初始化
-            </el-tag>
-          </div>
-        </div>
-      </el-option>
-    </el-select>
-  </div>
-  <FmsAccountSetGuide ref="accountSetGuideRef" />
-</template>
-
 <script lang="ts" setup>
-import { useTagsViewStore } from '@/store/modules/tagsView'
 import { updateAccountSetDefaultStatus } from '@/api/fms/config/account-user'
+import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useFmsStore } from '@/views/fms/store/fms'
+
 import FmsAccountSetGuide from './guide.vue'
 
 defineOptions({ name: 'FmsAccountSetSwitch' })
-
-// ==================== 路由与状态 ====================
 
 const FMS_ROUTE_PREFIX = '/fms'
 const FMS_HOME_PATH = '/fms/home'
@@ -82,7 +30,7 @@ const accountSetId = computed(() => fmsStore.getAccountSetId)
 const accountSetList = computed(() => fmsStore.getAccountSetList)
 const currentMonthText = computed(() => formatCurrentMonth(fmsStore.getCurrentMonth))
 
-// 同步其他 FMS 页面变更的账套
+/** 同步其他 FMS 页面变更的账套 */
 watch(
   accountSetId,
   (id) => {
@@ -91,7 +39,7 @@ watch(
   { immediate: true }
 )
 
-// 仅进入 FMS 路由时加载账套，避免影响其他业务模块
+/** 仅进入 FMS 路由时加载账套，避免影响其他业务模块 */
 watch(
   isFmsRoute,
   async (visible) => {
@@ -102,13 +50,13 @@ watch(
   { immediate: true }
 )
 
-// 从账套管理进入其他 FMS 页面时，仍需提示未完成的账套配置
+/** 从账套管理进入其他 FMS 页面时，仍需提示未完成的账套配置 */
 watch(
   () => route.path,
   () => showAccountSetGuide()
 )
 
-// 进入 FMS 或切换账套后加载当前会计期间
+/** 进入 FMS 或切换账套后加载当前会计期间 */
 watch(
   [isFmsRoute, accountSetId],
   async ([visible, id]) => {
@@ -118,8 +66,6 @@ watch(
   },
   { immediate: true }
 )
-
-// ==================== 账套加载 ====================
 
 /**
  * 加载账套列表
@@ -174,8 +120,6 @@ async function handleVisibleChange(visible: boolean) {
     await loadAccountSetList(true)
   }
 }
-
-// ==================== 账套切换 ====================
 
 /** 切换账套，并关闭旧账套对应的 FMS 标签页 */
 async function handleChange(id: number) {
@@ -232,3 +176,54 @@ function formatCurrentMonth(currentMonth?: string) {
   return match ? `${match[1]} 年第 ${match[2]} 期` : currentMonth || ''
 }
 </script>
+
+<template>
+  <div v-if="isFmsRoute" class="mr-8px w-285px flex-shrink-0 lt-xl:w-190px">
+    <el-select
+      v-model="selectedAccountSetId"
+      :disabled="switching"
+      :loading="loading"
+      class="w-full"
+      filterable
+      placeholder="请选择账套"
+      @change="handleChange"
+      @visible-change="handleVisibleChange"
+    >
+      <template #label="{ label }">
+        <div class="min-w-0 flex items-center gap-6px">
+          <Icon icon="ep:office-building" />
+          <span
+            class="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+            :title="String(label)"
+          >
+            {{ label }}
+          </span>
+          <span
+            v-if="currentMonthText"
+            class="flex-shrink-0 border-l border-l-[var(--el-border-color)] border-l-solid pl-8px text-12px text-[var(--el-text-color-secondary)] lt-xl:hidden"
+          >
+            {{ currentMonthText }}
+          </span>
+        </div>
+      </template>
+      <el-option
+        v-for="item in accountSetList"
+        :key="item.id"
+        :disabled="!item.initialized"
+        :label="item.companyName"
+        :value="item.id!"
+      >
+        <div class="flex items-center justify-between gap-12px">
+          <span>{{ item.companyName }}</span>
+          <div class="flex flex-shrink-0 gap-4px">
+            <el-tag v-if="item.defaultStatus" effect="plain" size="small">默认</el-tag>
+            <el-tag v-if="!item.initialized" effect="plain" size="small" type="info">
+              未初始化
+            </el-tag>
+          </div>
+        </div>
+      </el-option>
+    </el-select>
+  </div>
+  <FmsAccountSetGuide ref="accountSetGuideRef" />
+</template>

@@ -1,3 +1,16 @@
+<script lang="ts" setup>
+defineOptions({ name: 'FmsVoucherShortcutHelp' })
+
+const shortcuts = [
+  { name: '保存并新增', key: 'F12' },
+  { name: '新增', key: 'Alt + N' },
+  { name: '下一输入项', key: 'Enter' },
+  { name: '切换输入项', key: '方向键' },
+  { name: '自动平衡借贷方金额', key: '=' },
+  { name: '保存', key: 'Ctrl / ⌘ + S' }
+] as const
+</script>
+
 <template>
   <el-popover placement="bottom-end" trigger="hover" :width="360">
     <template #reference>
@@ -18,16 +31,3 @@
     </div>
   </el-popover>
 </template>
-
-<script lang="ts" setup>
-defineOptions({ name: 'FmsVoucherShortcutHelp' })
-
-const shortcuts = [
-  { name: '保存并新增', key: 'F12' },
-  { name: '新增', key: 'Alt + N' },
-  { name: '下一输入项', key: 'Enter' },
-  { name: '切换输入项', key: '方向键' },
-  { name: '自动平衡借贷方金额', key: '=' },
-  { name: '保存', key: 'Ctrl / ⌘ + S' }
-] as const
-</script>

@@ -1,3 +1,41 @@
+<script lang="ts" setup>
+import type { FmsTrialBalanceRespVO } from '@/api/fms/config/initial-balance'
+
+import { getTrialBalance } from '@/api/fms/config/initial-balance'
+import { formatAmount } from '@/views/fms/utils/format'
+
+defineOptions({ name: 'FmsTrialBalanceDialog' })
+
+const dialogVisible = ref(false)
+const result = ref<FmsTrialBalanceRespVO>() // 试算平衡结果
+const rows = computed(() =>
+  result.value
+    ? [
+        {
+          name: '期初余额（综合本位币）',
+          debitAmount: formatAmount(result.value.openingDebitAmount),
+          creditAmount: formatAmount(result.value.openingCreditAmount),
+          differenceAmount: formatAmount(result.value.openingDifferenceAmount)
+        },
+        {
+          name: '累计发生额（综合本位币）',
+          debitAmount: formatAmount(result.value.yearDebitAmount),
+          creditAmount: formatAmount(result.value.yearCreditAmount),
+          differenceAmount: formatAmount(result.value.yearDifferenceAmount)
+        }
+      ]
+    : []
+) // 试算平衡明细行
+
+/** 打开弹窗 */
+async function open(accountSetId: number) {
+  result.value = await getTrialBalance(accountSetId)
+  dialogVisible.value = true
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="试算平衡" width="680px">
     <el-result
@@ -16,41 +54,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { getTrialBalance } from '@/api/fms/config/initial-balance'
-import type { FmsTrialBalanceRespVO } from '@/api/fms/config/initial-balance'
-import { formatAmount } from '@/views/fms/utils/format'
-
-defineOptions({ name: 'FmsTrialBalanceDialog' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const result = ref<FmsTrialBalanceRespVO>() // 试算平衡结果
-// 试算平衡明细行
-const rows = computed(() =>
-  result.value
-    ? [
-        {
-          name: '期初余额（综合本位币）',
-          debitAmount: formatAmount(result.value.openingDebitAmount),
-          creditAmount: formatAmount(result.value.openingCreditAmount),
-          differenceAmount: formatAmount(result.value.openingDifferenceAmount)
-        },
-        {
-          name: '累计发生额（综合本位币）',
-          debitAmount: formatAmount(result.value.yearDebitAmount),
-          creditAmount: formatAmount(result.value.yearCreditAmount),
-          differenceAmount: formatAmount(result.value.yearDifferenceAmount)
-        }
-      ]
-    : []
-)
-
-/** 打开弹窗 */
-async function open(accountSetId: number) {
-  result.value = await getTrialBalance(accountSetId)
-  dialogVisible.value = true
-}
-
-defineExpose({ open })
-</script>

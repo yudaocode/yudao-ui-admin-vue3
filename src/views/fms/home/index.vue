@@ -1,29 +1,10 @@
-<template>
-  <doc-alert title="FMS 手册（功能开启）" url="https://doc.iocoder.cn/fms/build/" />
-
-  <div class="flex flex-col gap-16px">
-    <FmsHomeShortcuts />
-    <ContentWrap v-loading="loading">
-      <FmsHomeMetricCards
-        :home="home"
-        :selected-metric-key="selectedMetricKey"
-        @select="selectMetric"
-      />
-      <FmsHomeMetricCharts
-        class="mt-28px"
-        :home="home"
-        :metric-detail="metricDetail"
-        :selected-metric-key="selectedMetricKey"
-        :loading="metricLoading"
-      />
-    </ContentWrap>
-  </div>
-</template>
-
+<!-- FMS 首页 -->
 <script lang="ts" setup>
-import { getHome, getHomeMetricDetail } from '@/api/fms/home'
 import type { FmsHomeMetricDetailRespVO, FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
+
+import { getHome, getHomeMetricDetail } from '@/api/fms/home'
 import { useFmsStore } from '@/views/fms/store/fms'
+
 import FmsHomeMetricCards from './modules/metric-cards.vue'
 import FmsHomeMetricCharts from './modules/metric-charts.vue'
 import FmsHomeShortcuts from './modules/shortcuts.vue'
@@ -94,3 +75,25 @@ async function selectMetric(metric: FmsHomeMetricRespVO) {
   }
 }
 </script>
+
+<template>
+  <doc-alert title="FMS 手册（功能开启）" url="https://doc.iocoder.cn/fms/build/" />
+
+  <div class="flex flex-col gap-16px">
+    <FmsHomeShortcuts />
+    <ContentWrap v-loading="loading">
+      <FmsHomeMetricCards
+        :home="home"
+        :selected-metric-key="selectedMetricKey"
+        @select="selectMetric"
+      />
+      <FmsHomeMetricCharts
+        class="mt-28px"
+        :home="home"
+        :metric-detail="metricDetail"
+        :selected-metric-key="selectedMetricKey"
+        :loading="metricLoading"
+      />
+    </ContentWrap>
+  </div>
+</template>

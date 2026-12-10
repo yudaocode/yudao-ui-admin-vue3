@@ -1,3 +1,44 @@
+<script lang="ts" setup>
+import type { FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
+
+import { formatAmount } from '@/views/fms/utils/format'
+
+defineOptions({ name: 'FmsHomeMetricCards' })
+
+const props = defineProps<{
+  home?: FmsHomeRespVO
+  selectedMetricKey?: string
+}>()
+
+const emit = defineEmits<{
+  select: [metric: FmsHomeMetricRespVO]
+}>()
+
+const cardScrollerRef = ref<HTMLElement>()
+const canScrollLeft = ref(false)
+const canScrollRight = ref(false)
+const CARD_SCROLL_OFFSET = 468 // 单次滚动的卡片组宽度（两个卡片宽度 + 间距）
+
+watch(
+  () => props.home?.metrics,
+  () => nextTick(updateScrollState),
+  { immediate: true }
+)
+
+/** 更新左右滚动按钮的可用状态 */
+function updateScrollState() {
+  const scroller = cardScrollerRef.value
+  if (!scroller) return
+  canScrollLeft.value = scroller.scrollLeft > 1
+  canScrollRight.value = scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1
+}
+
+/** 按一个卡片组的宽度滚动指标卡片 */
+function scrollCards(direction: -1 | 1) {
+  cardScrollerRef.value?.scrollBy({ left: direction * CARD_SCROLL_OFFSET, behavior: 'smooth' })
+}
+</script>
+
 <template>
   <div>
     <div
@@ -39,47 +80,6 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
-import { formatAmount } from '@/views/fms/utils/format'
-
-defineOptions({ name: 'FmsHomeMetricCards' })
-
-const props = defineProps<{
-  home?: FmsHomeRespVO
-  selectedMetricKey?: string
-}>()
-
-const emit = defineEmits<{
-  select: [metric: FmsHomeMetricRespVO]
-}>()
-
-// TODO DONE @AI：变量注释呀。
-const cardScrollerRef = ref<HTMLElement>() // 指标卡片横向滚动容器
-const canScrollLeft = ref(false) // 是否可以向左滚动
-const canScrollRight = ref(false) // 是否可以向右滚动
-const CARD_SCROLL_OFFSET = 468 // 单次滚动的卡片组宽度（两个卡片宽度 + 间距）
-
-watch(
-  () => props.home?.metrics,
-  () => nextTick(updateScrollState),
-  { immediate: true }
-)
-
-/** 更新左右滚动按钮的可用状态 */
-function updateScrollState() {
-  const scroller = cardScrollerRef.value
-  if (!scroller) return
-  canScrollLeft.value = scroller.scrollLeft > 1
-  canScrollRight.value = scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1
-}
-
-/** 按一个卡片组的宽度滚动指标卡片 */
-function scrollCards(direction: -1 | 1) {
-  cardScrollerRef.value?.scrollBy({ left: direction * CARD_SCROLL_OFFSET, behavior: 'smooth' })
-}
-</script>
 
 <style scoped>
 .metric-card-scroller {

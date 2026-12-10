@@ -1,3 +1,27 @@
+<script lang="ts" setup>
+import { useFmsStore } from '@/views/fms/store/fms'
+import { formatMoney } from '@/views/fms/utils/format'
+
+defineOptions({ name: 'FmsClosingSchemeCard' })
+
+const fmsStore = useFmsStore()
+
+defineProps<{
+  name: string // 方案名称
+  checked: boolean // 是否选中
+  balance: number // 待结转金额
+  voucherIds: number[] // 当前期间已生成凭证编号数组
+  generateDisabled: boolean // 是否禁止生成凭证
+}>()
+
+const emit = defineEmits<{
+  'update:checked': [checked: boolean | string | number]
+  settings: []
+  generate: []
+  'open-voucher': [voucherId: number]
+}>()
+</script>
+
 <template>
   <div
     class="overflow-hidden rounded-6px border border-[var(--el-border-color-lighter)] border-solid bg-[var(--el-fill-color-light)] px-10px pb-10px"
@@ -61,27 +85,3 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { formatMoney } from '@/views/fms/utils/format'
-import { useFmsStore } from '@/views/fms/store/fms'
-
-defineOptions({ name: 'FmsClosingSchemeCard' })
-
-const fmsStore = useFmsStore() // FMS 状态
-
-defineProps<{
-  name: string // 方案名称
-  checked: boolean // 是否选中
-  balance: number // 待结转金额
-  voucherIds: number[] // 当前期间已生成凭证编号数组
-  generateDisabled: boolean // 是否禁止生成凭证
-}>()
-
-const emit = defineEmits<{
-  'update:checked': [checked: boolean | string | number]
-  settings: []
-  generate: []
-  'open-voucher': [voucherId: number]
-}>()
-</script>

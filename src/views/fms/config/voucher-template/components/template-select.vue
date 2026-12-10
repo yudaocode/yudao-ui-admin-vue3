@@ -1,3 +1,72 @@
+<script lang="ts" setup>
+import type { FmsVoucherTemplateRespVO } from '@/api/fms/config/voucher-template'
+import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
+
+import {
+  deleteVoucherTemplate,
+  getSimpleVoucherTemplateList
+} from '@/api/fms/config/voucher-template'
+import { getSimpleVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
+import { useFmsStore } from '@/views/fms/store/fms'
+
+defineOptions({ name: 'FmsVoucherTemplateSelect' })
+
+const emit = defineEmits<{ select: [template: FmsVoucherTemplateRespVO] }>()
+const message = useMessage()
+const fmsStore = useFmsStore()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const accountSetId = ref<number>()
+const categoryId = ref<number>() // 模板分类编号
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 模板分类列表
+const list = ref<FmsVoucherTemplateRespVO[]>([])
+const filteredList = computed(() =>
+  categoryId.value ? list.value.filter((item) => item.categoryId === categoryId.value) : list.value
+)
+
+/** 打开弹窗 */
+async function open(id: number) {
+  accountSetId.value = id
+  categoryId.value = undefined
+  dialogVisible.value = true
+  await handleRefresh()
+}
+
+/** 刷新凭证模板和分类列表 */
+async function handleRefresh() {
+  if (!accountSetId.value) return
+  loading.value = true
+  try {
+    ;[categories.value, list.value] = await Promise.all([
+      getSimpleVoucherTemplateCategoryList(accountSetId.value),
+      getSimpleVoucherTemplateList(accountSetId.value)
+    ])
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 套用凭证模板 */
+function selectTemplate(row: FmsVoucherTemplateRespVO) {
+  emit('select', row)
+  dialogVisible.value = false
+}
+
+/** 删除凭证模板 */
+async function handleDelete(row: FmsVoucherTemplateRespVO) {
+  if (!accountSetId.value) return
+  try {
+    await message.delConfirm(`确认删除凭证模板“${row.name}”吗？`)
+    await deleteVoucherTemplate(accountSetId.value, row.id)
+    message.success('删除成功')
+    await handleRefresh()
+  } catch {}
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="凭证模板库" width="680px">
     <el-form inline>
@@ -32,7 +101,7 @@
             v-hasPermi="['fms:config:voucher-template:delete']"
             link
             type="danger"
-            @click="deleteTemplate(scope.row)"
+            @click="handleDelete(scope.row)"
             v-if="fmsStore.isAccountSetWritable"
           >
             删除
@@ -45,73 +114,3 @@
     </div>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import {
-  deleteVoucherTemplate,
-  getVoucherTemplateSimpleList
-} from '@/api/fms/config/voucher-template'
-import type { FmsVoucherTemplateRespVO } from '@/api/fms/config/voucher-template'
-import {
-  getVoucherTemplateCategorySimpleList,
-  type FmsVoucherTemplateCategoryRespVO
-} from '@/api/fms/config/voucher-template-category'
-import { useFmsStore } from '@/views/fms/store/fms'
-
-defineOptions({ name: 'FmsVoucherTemplateSelect' })
-
-const emit = defineEmits<{ select: [template: FmsVoucherTemplateRespVO] }>()
-const message = useMessage() // 消息弹窗
-const fmsStore = useFmsStore() // FMS 状态
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const loading = ref(false) // 列表的加载中
-const accountSetId = ref<number>() // 当前账套编号
-const categoryId = ref<number>() // 模板分类编号
-const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 模板分类列表
-const list = ref<FmsVoucherTemplateRespVO[]>([]) // 凭证模板列表
-const filteredList = computed(() =>
-  categoryId.value ? list.value.filter((item) => item.categoryId === categoryId.value) : list.value
-)
-
-/** 打开弹窗 */
-async function open(id: number) {
-  accountSetId.value = id
-  categoryId.value = undefined
-  dialogVisible.value = true
-  await getList()
-}
-
-/** 查询凭证模板和分类 */
-async function getList() {
-  if (!accountSetId.value) return
-  loading.value = true
-  try {
-    ;[categories.value, list.value] = await Promise.all([
-      getVoucherTemplateCategorySimpleList(accountSetId.value),
-      getVoucherTemplateSimpleList(accountSetId.value)
-    ])
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 套用凭证模板 */
-function selectTemplate(row: FmsVoucherTemplateRespVO) {
-  emit('select', row)
-  dialogVisible.value = false
-}
-
-/** 删除凭证模板 */
-async function deleteTemplate(row: FmsVoucherTemplateRespVO) {
-  if (!accountSetId.value) return
-  try {
-    await message.delConfirm(`确认删除凭证模板“${row.name}”吗？`)
-    await deleteVoucherTemplate(accountSetId.value, row.id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-defineExpose({ open })
-</script>

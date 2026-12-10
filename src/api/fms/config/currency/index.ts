@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** FMS 币别保存 Request VO */
+/** FMS 币别新增/修改 Request VO */
 export interface FmsCurrencySaveReqVO {
   id?: number // 币别编号
   accountSetId: number // 账套编号
@@ -29,7 +29,7 @@ export const getCurrencyList = async (accountSetId: number) => {
 }
 
 /** 查询币别精简列表 */
-export const getCurrencySimpleList = async (accountSetId: number) => {
+export const getSimpleCurrencyList = async (accountSetId: number) => {
   return await request.get<FmsCurrencyRespVO[]>({
     url: '/fms/config/currency/simple-list',
     params: { accountSetId }
@@ -41,7 +41,7 @@ export const createCurrency = async (data: FmsCurrencySaveReqVO) => {
   return await request.post<number>({ url: '/fms/config/currency/create', data })
 }
 
-/** 修改币别 */
+/** 更新币别 */
 export const updateCurrency = async (data: FmsCurrencySaveReqVO) => {
   return await request.put<boolean>({ url: '/fms/config/currency/update', data })
 }

@@ -1,60 +1,10 @@
-<template>
-  <doc-alert title="【账簿】账簿管理" url="https://doc.iocoder.cn/fms/ledger/" />
-  <!-- 搜索工作栏 -->
-  <ContentWrap>
-    <FmsLedgerSearchBar
-      :end-month="queryParams.endMonth"
-      :export-loading="exportLoading"
-      permission-prefix="fms:ledger:general"
-      print-target="fms-general-ledger-table"
-      print-title="总账"
-      :start-month="queryParams.startMonth"
-      @export="handleExport"
-      @search="handleQuery"
-    />
-  </ContentWrap>
-
-  <!-- 列表 -->
-  <ContentWrap>
-    <el-table
-      id="fms-general-ledger-table"
-      v-loading="loading"
-      :data="list"
-      :row-class-name="() => 'font-500'"
-      :span-method="spanSubjectColumns"
-      border
-      stripe
-      height="calc(100vh - 245px)"
-    >
-      <el-table-column align="center" label="科目编码" prop="subjectCode" width="125">
-        <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row)">
-            {{ scope.row.subjectCode }}
-          </el-button>
-        </template>
-      </el-table-column>
-      <el-table-column label="科目名称" prop="subjectName" min-width="160" />
-      <el-table-column align="center" label="期间" prop="period" width="100" />
-      <el-table-column label="摘要" prop="digest" min-width="130" />
-      <el-table-column align="right" label="借方" width="140">
-        <template #default="scope">{{ formatMoney(scope.row.debitAmount) }}</template>
-      </el-table-column>
-      <el-table-column align="right" label="贷方" width="140">
-        <template #default="scope">{{ formatMoney(scope.row.creditAmount) }}</template>
-      </el-table-column>
-      <el-table-column align="center" label="方向" prop="balanceDirection" width="80" />
-      <el-table-column align="right" label="余额" width="150">
-        <template #default="scope">{{ formatMoney(scope.row.balance) }}</template>
-      </el-table-column>
-    </el-table>
-  </ContentWrap>
-</template>
-
+<!-- 总账页 -->
 <script lang="ts" setup>
+import type { FmsLedgerGeneralRespVO, FmsLedgerListReqVO } from '@/api/fms/ledger'
+
+import { exportLedgerGeneral, getLedgerGeneralList } from '@/api/fms/ledger'
 import download from '@/utils/download'
 import { formatDate } from '@/utils/formatTime'
-import { exportLedgerGeneral, getLedgerGeneralList } from '@/api/fms/ledger'
-import type { FmsLedgerGeneralRespVO, FmsLedgerListReqVO } from '@/api/fms/ledger'
 import { FmsLedgerSearchBar } from '@/views/fms/ledger/components'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
@@ -65,6 +15,7 @@ const router = useRouter()
 const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId)
 const loading = ref(false)
+const exportLoading = ref(false)
 const list = ref<FmsLedgerGeneralRespVO[]>([])
 const currentMonth = formatDate(new Date(), 'YYYY-MM')
 const queryParams = reactive<FmsLedgerListReqVO>({
@@ -134,7 +85,6 @@ function spanSubjectColumns({ rowIndex, columnIndex }: { rowIndex: number; colum
 }
 
 /** 导出总账 */
-const exportLoading = ref(false) // 导出的加载中
 async function handleExport() {
   exportLoading.value = true
   try {
@@ -150,3 +100,55 @@ onMounted(() => {
   init()
 })
 </script>
+
+<template>
+  <doc-alert title="【账簿】账簿管理" url="https://doc.iocoder.cn/fms/ledger/" />
+  <!-- 搜索工作栏 -->
+  <ContentWrap>
+    <FmsLedgerSearchBar
+      :end-month="queryParams.endMonth"
+      :export-loading="exportLoading"
+      permission-prefix="fms:ledger:general"
+      print-target="fms-general-ledger-table"
+      print-title="总账"
+      :start-month="queryParams.startMonth"
+      @export="handleExport"
+      @search="handleQuery"
+    />
+  </ContentWrap>
+
+  <!-- 列表 -->
+  <ContentWrap>
+    <el-table
+      id="fms-general-ledger-table"
+      v-loading="loading"
+      :data="list"
+      :row-class-name="() => 'font-500'"
+      :span-method="spanSubjectColumns"
+      border
+      stripe
+      height="calc(100vh - 245px)"
+    >
+      <el-table-column align="center" label="科目编码" prop="subjectCode" width="125">
+        <template #default="scope">
+          <el-button link type="primary" @click="openDetail(scope.row)">
+            {{ scope.row.subjectCode }}
+          </el-button>
+        </template>
+      </el-table-column>
+      <el-table-column label="科目名称" prop="subjectName" min-width="160" />
+      <el-table-column align="center" label="期间" prop="period" width="100" />
+      <el-table-column label="摘要" prop="digest" min-width="130" />
+      <el-table-column align="right" label="借方" width="140">
+        <template #default="scope">{{ formatMoney(scope.row.debitAmount) }}</template>
+      </el-table-column>
+      <el-table-column align="right" label="贷方" width="140">
+        <template #default="scope">{{ formatMoney(scope.row.creditAmount) }}</template>
+      </el-table-column>
+      <el-table-column align="center" label="方向" prop="balanceDirection" width="80" />
+      <el-table-column align="right" label="余额" width="150">
+        <template #default="scope">{{ formatMoney(scope.row.balance) }}</template>
+      </el-table-column>
+    </el-table>
+  </ContentWrap>
+</template>

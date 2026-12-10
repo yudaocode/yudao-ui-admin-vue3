@@ -1,35 +1,10 @@
-<template>
-  <div v-loading="loading" class="grid grid-cols-1 gap-16px xl:grid-cols-5">
-    <div class="xl:col-span-3">
-      <div class="mb-16px text-16px font-600 text-[var(--el-text-color-primary)]">
-        {{ metricDetail ? `${metricDetail.name}变化趋势（单位：元）` : '财务指标趋势（单位：元）' }}
-      </div>
-      <Echart :height="360" :options="trendChartOptions" :not-merge="true" />
-    </div>
-    <div class="xl:col-span-2">
-      <div class="mb-16px text-16px font-600 text-[var(--el-text-color-primary)]">
-        {{
-          metricDetail
-            ? `${formatCurrentMonth()} ${metricDetail.name}结构分析（单位：元）`
-            : '本期指标结构（单位：元）'
-        }}
-      </div>
-      <Echart
-        v-if="structureChartData.length > 0"
-        :height="360"
-        :options="structureChartOptions"
-        :not-merge="true"
-      />
-      <el-empty v-else class="h-360px justify-center" description="暂无科目构成数据" />
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
+
 import type { FmsHomeMetricDetailRespVO, FmsHomeRespVO } from '@/api/fms/home'
-import { formatAmount } from '@/views/fms/utils/format'
+
 import { FMS_HOME_METRIC_COLORS } from '@/views/fms/utils/constants'
+import { formatAmount } from '@/views/fms/utils/format'
 
 defineOptions({ name: 'FmsHomeMetricCharts' })
 
@@ -86,7 +61,7 @@ const trendChartOptions = computed<EChartsOption>(() => {
       )
     }))
   }
-}) // 趋势图配置
+})
 const structureChartData = computed(() => buildStructureChartData()) // 科目构成图数据
 const structureChartOptions = computed<EChartsOption>(() => ({
   color: FMS_HOME_METRIC_COLORS,
@@ -102,7 +77,7 @@ const structureChartOptions = computed<EChartsOption>(() => ({
       data: structureChartData.value
     }
   ]
-})) // 科目构成图配置
+}))
 
 /** 构建科目构成图数据 */
 function buildStructureChartData() {
@@ -149,3 +124,30 @@ function formatCurrentMonth() {
   return month ? `${month}月` : ''
 }
 </script>
+
+<template>
+  <div v-loading="loading" class="grid grid-cols-1 gap-16px xl:grid-cols-5">
+    <div class="xl:col-span-3">
+      <div class="mb-16px text-16px font-600 text-[var(--el-text-color-primary)]">
+        {{ metricDetail ? `${metricDetail.name}变化趋势（单位：元）` : '财务指标趋势（单位：元）' }}
+      </div>
+      <Echart :height="360" :options="trendChartOptions" :not-merge="true" />
+    </div>
+    <div class="xl:col-span-2">
+      <div class="mb-16px text-16px font-600 text-[var(--el-text-color-primary)]">
+        {{
+          metricDetail
+            ? `${formatCurrentMonth()} ${metricDetail.name}结构分析（单位：元）`
+            : '本期指标结构（单位：元）'
+        }}
+      </div>
+      <Echart
+        v-if="structureChartData.length > 0"
+        :height="360"
+        :options="structureChartOptions"
+        :not-merge="true"
+      />
+      <el-empty v-else class="h-360px justify-center" description="暂无科目构成数据" />
+    </div>
+  </div>
+</template>

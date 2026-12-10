@@ -1,5 +1,103 @@
+<!-- 币别新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { FmsCurrencyRespVO, FmsCurrencySaveReqVO } from '@/api/fms/config/currency'
+
+import { createCurrency, updateCurrency } from '@/api/fms/config/currency'
+
+defineOptions({ name: 'FmsCurrencyForm' })
+const emit = defineEmits<{ success: [] }>()
+
+/** 币别表单数据：沿用页面原有的 standard 字段 */
+interface FmsCurrencyFormData extends FmsCurrencySaveReqVO {
+  standard: boolean
+}
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}币别`)
+const formLoading = ref(false)
+const standardCurrency = ref(false)
+const formData = ref<FmsCurrencyFormData>({
+  id: undefined,
+  accountSetId: 0,
+  code: '',
+  name: '',
+  exchangeRate: 1,
+  standard: false
+})
+const formRules = reactive<FormRules>({
+  code: [
+    { required: true, message: '币别编码不能为空', trigger: 'blur' },
+    {
+      pattern: /^[A-Za-z][A-Za-z0-9_]*$/,
+      message: '币别编码必须以字母开头，只能包含字母、数字和下划线',
+      trigger: 'blur'
+    }
+  ],
+  name: [{ required: true, message: '币别名称不能为空', trigger: 'blur' }],
+  exchangeRate: [{ required: true, message: '汇率不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+function open(_type: string, accountSetId: number, row?: FmsCurrencyRespVO) {
+  dialogVisible.value = true
+  resetForm(accountSetId)
+  // 修改时，设置数据
+  if (row) {
+    formData.value = { ...row }
+  }
+  standardCurrency.value = Boolean(row?.standard)
+  nextTick(() => formRef.value?.clearValidate())
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    formData.value.code = formData.value.code.toUpperCase()
+    if (!formData.value.id) {
+      await createCurrency(formData.value)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateCurrency(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm(accountSetId: number) {
+  formData.value = {
+    id: undefined,
+    accountSetId,
+    code: '',
+    name: '',
+    exchangeRate: 1,
+    standard: false
+  }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="480px">
+  <Dialog v-model="dialogVisible" :title="title" width="480px">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -41,101 +139,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { createCurrency, updateCurrency } from '@/api/fms/config/currency'
-import type { FmsCurrencyRespVO, FmsCurrencySaveReqVO } from '@/api/fms/config/currency'
-import type { FormInstance, FormRules } from 'element-plus'
-
-defineOptions({ name: 'FmsCurrencyForm' })
-
-/** 币别表单数据：沿用页面原有的 standard 字段 */
-interface FmsCurrencyFormData extends FmsCurrencySaveReqVO {
-  standard: boolean
-}
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const standardCurrency = ref(false) // 是否本位币
-const formData = ref<FmsCurrencyFormData>({
-  id: undefined,
-  accountSetId: 0,
-  code: '',
-  name: '',
-  exchangeRate: 1,
-  standard: false
-})
-const formRules = reactive<FormRules>({
-  code: [
-    { required: true, message: '币别编码不能为空', trigger: 'blur' },
-    {
-      pattern: /^[A-Za-z][A-Za-z0-9_]*$/,
-      message: '币别编码必须以字母开头，只能包含字母、数字和下划线',
-      trigger: 'blur'
-    }
-  ],
-  name: [{ required: true, message: '币别名称不能为空', trigger: 'blur' }],
-  exchangeRate: [{ required: true, message: '汇率不能为空', trigger: 'change' }]
-})
-const formRef = ref<FormInstance>() // 表单 Ref
-
-/** 打开弹窗 */
-function open(type: string, accountSetId: number, row?: FmsCurrencyRespVO) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm(accountSetId)
-  // 修改时，设置数据
-  if (row) {
-    formData.value = { ...row }
-  }
-  standardCurrency.value = Boolean(row?.standard)
-  nextTick(() => formRef.value?.clearValidate())
-}
-defineExpose({ open })
-
-const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
-
-/** 提交表单 */
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    formData.value.code = formData.value.code.toUpperCase()
-    if (formType.value === 'create') {
-      await createCurrency(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateCurrency(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm(accountSetId: number) {
-  formData.value = {
-    id: undefined,
-    accountSetId,
-    code: '',
-    name: '',
-    exchangeRate: 1,
-    standard: false
-  }
-  formRef.value?.resetFields()
-}
-</script>

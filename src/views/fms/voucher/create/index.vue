@@ -1,516 +1,27 @@
-<template>
-  <doc-alert title="【凭证】凭证管理" url="https://doc.iocoder.cn/fms/voucher/" />
-
-  <!-- 凭证操作 -->
-  <ContentWrap>
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-8px [&_.el-button+_.el-button]:!ml-0">
-        <el-button
-          v-if="formData.id && currentAccountWritable && checkPermi(['fms:voucher:create'])"
-          type="primary"
-          @click="resetForm()"
-        >
-          新增
-        </el-button>
-        <el-button v-if="canSaveAndCreate" type="primary" @click="submitForm(true)">
-          保存并新增
-        </el-button>
-        <el-button v-if="canSave" @click="submitForm(false)">保存</el-button>
-        <el-button
-          v-if="
-            formData.id &&
-            currentAccountWritable &&
-            !isApproved &&
-            !isClosingGenerated &&
-            checkPermi(['fms:voucher:review'])
-          "
-          @click="handleReview(FMS_VOUCHER_STATUS.APPROVED)"
-        >
-          审核
-        </el-button>
-        <el-button
-          v-if="
-            formData.id &&
-            currentAccountWritable &&
-            isApproved &&
-            !isClosingGenerated &&
-            checkPermi(['fms:voucher:review'])
-          "
-          @click="handleReview(FMS_VOUCHER_STATUS.PENDING_REVIEW)"
-        >
-          反审核
-        </el-button>
-        <el-button
-          v-if="
-            formData.id &&
-            currentAccountWritable &&
-            !isApproved &&
-            !isClosingGenerated &&
-            checkPermi(['fms:voucher:delete'])
-          "
-          @click="handleDelete"
-        >
-          删除
-        </el-button>
-        <el-button
-          v-if="formData.id && currentAccountWritable && checkPermi(['fms:voucher:create'])"
-          @click="copyVoucher"
-        >
-          复制
-        </el-button>
-        <el-button v-if="formData.id && checkPermi(['fms:voucher:print'])" @click="printVoucher">
-          打印
-        </el-button>
-        <el-dropdown v-if="!formData.id && !readOnly" trigger="click" @command="handleMoreCommand">
-          <el-button>更多<Icon icon="ep:arrow-down" class="ml-5px" /></el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
-                v-if="checkPermi(['fms:config:voucher-template:create'])"
-                command="saveTemplate"
-              >
-                保存为模板
-              </el-dropdown-item>
-              <el-dropdown-item command="applyTemplate">使用模板</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-      </div>
-      <div class="flex items-center gap-8px">
-        <FmsVoucherShortcutHelp />
-        <el-button
-          circle
-          :disabled="!previousVoucherId"
-          title="上一张"
-          @click="navigateVoucher(previousVoucherId)"
-        >
-          <Icon icon="ep:arrow-left" />
-        </el-button>
-        <el-button
-          circle
-          :disabled="!nextVoucherId"
-          title="下一张"
-          @click="navigateVoucher(nextVoucherId)"
-        >
-          <Icon icon="ep:arrow-right" />
-        </el-button>
-      </div>
-    </div>
-  </ContentWrap>
-
-  <!-- 凭证表单 -->
-  <ContentWrap>
-    <div
-      v-loading="loading"
-      class="voucher-sheet relative border border-[var(--el-border-color)] border-solid border-t-4 border-t-[var(--el-color-primary)] bg-[var(--el-fill-color-lighter)] pb-18px pl-0 pr-28px pt-26px shadow-[var(--el-box-shadow-light)]"
-    >
-      <div
-        class="mb-4px ml-28px text-center text-24px font-600 tracking-6px [font-family:STKaiti,KaiTi,serif]"
-      >
-        记账凭证
-      </div>
-      <div class="absolute right-28px top-34px font-600 text-[var(--el-text-color-secondary)]">
-        {{ voucherPeriod }}
-      </div>
-      <div class="box-border flex min-h-60px items-center justify-between pl-24px">
-        <div class="flex items-center gap-8px">
-          <div class="flex items-center gap-8px">
-            <span class="whitespace-nowrap font-600 text-[var(--el-text-color-regular)]">
-              凭证字
-            </span>
-            <FmsVoucherWordSelect
-              v-model="formData.voucherWordId"
-              :options="voucherWords"
-              :disabled="readOnly"
-              class="!w-90px"
-              placeholder="请选择凭证字"
-              @update:model-value="refreshVoucherNumber"
-            />
-            <el-input
-              v-model.number="formData.voucherNumber"
-              :disabled="readOnly"
-              :min="1"
-              class="!w-110px [&_.el-input-group__append]:!px-8px"
-              type="number"
-            >
-              <template #append>号</template>
-            </el-input>
-          </div>
-          <el-date-picker
-            v-model="formData.voucherTime"
-            :clearable="false"
-            :disabled="readOnly"
-            :disabled-date="disableVoucherDate"
-            type="date"
-            value-format="x"
-            class="!w-150px"
-            @change="handleVoucherDateChange"
-          />
-        </div>
-        <div
-          class="flex items-center gap-8px whitespace-nowrap [&_.el-input]:!w-110px [&_.el-input-group__append]:!px-8px"
-        >
-          <span>附单据</span>
-          <el-input
-            v-model.number="formData.attachmentCount"
-            :disabled="readOnly"
-            :min="0"
-            type="number"
-          >
-            <template #append>张</template>
-          </el-input>
-        </div>
-      </div>
-
-      <div ref="entryTableWrapRef" class="overflow-x-auto" @keydown="handleEntryTableKeydown">
-        <table
-          class="entry-table w-full min-w-960px table-fixed border-collapse border-spacing-0 bg-[var(--el-bg-color)] [&_td]:border [&_td]:border-[var(--el-border-color)] [&_td]:border-solid [&_td]:align-middle [&_th]:h-48px [&_th]:border [&_th]:border-[var(--el-border-color)] [&_th]:border-solid [&_th]:bg-[var(--el-bg-color)] [&_th]:px-8px [&_th]:text-[var(--el-text-color-primary)] [&_th]:align-middle [&_tbody_td]:h-60px [&_tbody_td]:overflow-hidden [&_tbody_td]:px-8px [&_tfoot_td]:h-60px [&_tfoot_td]:overflow-hidden [&_tfoot_td]:px-8px"
-        >
-          <colgroup>
-            <col class="w-26px" />
-            <col class="w-[18.5%]" />
-            <col class="entry-subject-column" />
-            <col v-if="showQuantityColumn" class="w-[13.9%]" />
-            <col class="w-[20.4%]" />
-            <col class="w-[20.4%]" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th
-                class="!border-r-[var(--el-border-color)] !border-r-solid !border-[var(--el-fill-color-lighter)] !bg-[var(--el-fill-color-lighter)] !p-0 text-center"
-              ></th>
-              <th class="entry-digest relative !px-10px">摘要</th>
-              <th class="entry-subject relative !px-10px">会计科目</th>
-              <th v-if="showQuantityColumn" class="!px-4px text-center">数量</th>
-              <th class="entry-money entry-money-header relative !p-0">
-                <strong class="block h-25px leading-25px">借方金额</strong>
-                <div
-                  class="flex h-22px border-t border-[var(--el-border-color)] border-t-solid !bg-[var(--el-bg-color)] leading-22px [&>span:last-child]:border-r-0 [&>span:nth-child(4)]:border-r-[var(--el-color-primary-light-5)] [&>span:nth-child(8)]:border-r-[var(--el-color-primary-light-5)] [&>span:nth-child(9)]:border-r-[var(--el-color-danger-light-5)] [&>span]:box-border [&>span]:inline-flex [&>span]:h-full [&>span]:w-[calc(100%/11)] [&>span]:items-center [&>span]:justify-center [&>span]:border-r [&>span]:border-[var(--el-border-color-lighter)] [&>span]:border-r-solid [&>span]:text-12px [&>span]:font-400 [&>span]:text-[var(--el-text-color-secondary)]"
-                >
-                  <span v-for="(unit, index) in FMS_VOUCHER_MONEY_UNITS" :key="`debit-${index}`">
-                    {{ unit }}
-                  </span>
-                </div>
-              </th>
-              <th class="entry-money entry-money-header relative !p-0">
-                <strong class="block h-25px leading-25px">贷方金额</strong>
-                <div
-                  class="flex h-22px border-t border-[var(--el-border-color)] border-t-solid !bg-[var(--el-bg-color)] leading-22px [&>span:last-child]:border-r-0 [&>span:nth-child(4)]:border-r-[var(--el-color-primary-light-5)] [&>span:nth-child(8)]:border-r-[var(--el-color-primary-light-5)] [&>span:nth-child(9)]:border-r-[var(--el-color-danger-light-5)] [&>span]:box-border [&>span]:inline-flex [&>span]:h-full [&>span]:w-[calc(100%/11)] [&>span]:items-center [&>span]:justify-center [&>span]:border-r [&>span]:border-[var(--el-border-color-lighter)] [&>span]:border-r-solid [&>span]:text-12px [&>span]:font-400 [&>span]:text-[var(--el-text-color-secondary)]"
-                >
-                  <span v-for="(unit, index) in FMS_VOUCHER_MONEY_UNITS" :key="`credit-${index}`">
-                    {{ unit }}
-                  </span>
-                </div>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="(entry, index) in entries"
-              :key="entry.rowKey"
-              :data-entry-index="index"
-              class="group"
-            >
-              <td
-                class="!border-r-[var(--el-border-color)] !border-r-solid !border-[var(--el-fill-color-lighter)] !bg-[var(--el-fill-color-lighter)] !p-0 text-center"
-              >
-                <div
-                  v-if="!readOnly"
-                  class="flex h-full flex-col items-center justify-center opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 [&_.el-button+_.el-button]:!ml-0"
-                >
-                  <el-dropdown
-                    placement="right-start"
-                    trigger="hover"
-                    @command="handleInsertEntry($event, index)"
-                  >
-                    <el-button circle link title="插入分录">
-                      <Icon icon="ep:circle-plus" />
-                    </el-button>
-                    <template #dropdown>
-                      <el-dropdown-menu>
-                        <el-dropdown-item command="before">从上方插入行</el-dropdown-item>
-                        <el-dropdown-item command="after">从下方插入行</el-dropdown-item>
-                      </el-dropdown-menu>
-                    </template>
-                  </el-dropdown>
-                  <el-button
-                    :disabled="entries.length <= 2"
-                    circle
-                    link
-                    title="删除分录"
-                    @click="deleteEntry(index)"
-                  >
-                    <Icon icon="ep:remove" />
-                  </el-button>
-                </div>
-              </td>
-              <td class="entry-digest relative !px-10px">
-                <div v-if="readOnly" class="flex min-h-60px items-center px-2px leading-20px">
-                  {{ entry.digest }}
-                </div>
-                <div v-else class="digest-editor relative flex h-full items-center justify-center">
-                  <el-input
-                    v-model="entry.digest"
-                    maxlength="500"
-                    placeholder=""
-                    @focus="fillDigest(index)"
-                  />
-                  <el-button link type="primary" @click="openDigestLibrary(index)">
-                    摘要库
-                  </el-button>
-                </div>
-              </td>
-              <td class="entry-subject relative !px-10px">
-                <div v-if="readOnly" class="flex min-h-60px items-center px-2px leading-20px">
-                  {{ formatEntrySubject(entry) }}
-                </div>
-                <template v-else>
-                  <el-select
-                    v-model="entry.subjectId"
-                    filterable
-                    placeholder=""
-                    @change="handleSubjectChange(entry)"
-                  >
-                    <el-option
-                      v-for="subject in getEntrySubjectOptions(entry)"
-                      :key="subject.id"
-                      :disabled="
-                        subject.status !== FMS_SUBJECT_STATUS.ENABLED ||
-                        Boolean(subject.children?.length)
-                      "
-                      :label="`${subject.code} ${subject.name}`"
-                      :value="subject.id"
-                    />
-                    <template #footer>
-                      <el-dropdown
-                        v-hasPermi="['fms:config:subject:create']"
-                        placement="bottom-start"
-                        @command="openSubjectForm"
-                        v-if="fmsStore.isAccountSetWritable"
-                      >
-                        <el-button link type="primary">
-                          <Icon icon="ep:plus" /> 新增科目
-                        </el-button>
-                        <template #dropdown>
-                          <el-dropdown-menu>
-                            <el-dropdown-item
-                              v-for="subjectType in subjectTypeOptions"
-                              :key="subjectType.value"
-                              :command="subjectType.value"
-                            >
-                              {{ subjectType.label }}类科目
-                            </el-dropdown-item>
-                          </el-dropdown-menu>
-                        </template>
-                      </el-dropdown>
-                    </template>
-                  </el-select>
-                  <div
-                    v-if="getSubject(entry.subjectId)?.auxiliaryTypeIds?.length"
-                    class="mt-4px flex flex-wrap gap-4px"
-                  >
-                    <el-select
-                      v-for="auxiliaryTypeId in getSubject(entry.subjectId)?.auxiliaryTypeIds"
-                      :key="auxiliaryTypeId"
-                      v-model="getEntryAuxiliary(entry, auxiliaryTypeId).itemId"
-                      filterable
-                      :placeholder="auxiliaryTypeMap.get(auxiliaryTypeId)?.name"
-                      class="!w-[calc(50%-2px)]"
-                      @change="loadEntryAuxiliaryBalance(entry)"
-                    >
-                      <el-option
-                        v-for="item in auxiliaryOptions[auxiliaryTypeId] || []"
-                        :key="item.id"
-                        :label="`${item.code} ${item.name}`"
-                        :value="item.id"
-                      />
-                      <template #footer>
-                        <el-button
-                          v-hasPermi="['fms:config:auxiliary:create']"
-                          link
-                          type="primary"
-                          @click.stop="openAuxiliaryItemForm(auxiliaryTypeId)"
-                          v-if="fmsStore.isAccountSetWritable"
-                        >
-                          <Icon icon="ep:plus" />
-                          新增{{ auxiliaryTypeMap.get(auxiliaryTypeId)?.name }}
-                        </el-button>
-                      </template>
-                    </el-select>
-                  </div>
-                </template>
-                <div
-                  v-if="entry.subjectId"
-                  class="subject-balance pointer-events-none absolute bottom-1px left-10px hidden text-12px text-[var(--el-text-color-placeholder)]"
-                >
-                  余额：{{ formatEntryBalance(entry) }}
-                </div>
-              </td>
-              <td v-if="showQuantityColumn" class="!px-4px text-center">
-                <template v-if="getSubject(entry.subjectId)?.quantityAccounting">
-                  <div
-                    class="my-2px flex items-center justify-center gap-4px whitespace-nowrap text-12px [&_.el-input-number]:!w-64px"
-                  >
-                    <span>数量</span>
-                    <el-input-number
-                      v-model="entry.quantity"
-                      :controls="false"
-                      :disabled="readOnly"
-                      :min="0"
-                      :precision="4"
-                      @change="calculateEntryAmount(entry)"
-                    />
-                    <span>{{ getSubject(entry.subjectId)?.quantityUnit }}</span>
-                  </div>
-                  <div
-                    class="my-2px flex items-center justify-center gap-4px whitespace-nowrap text-12px [&_.el-input-number]:!w-64px"
-                  >
-                    <span>单价</span>
-                    <el-input-number
-                      v-model="entry.unitPrice"
-                      :controls="false"
-                      :disabled="readOnly"
-                      :min="0"
-                      :precision="6"
-                      @change="calculateEntryAmount(entry)"
-                    />
-                  </div>
-                </template>
-                <span v-else class="text-[var(--el-text-color-placeholder)]">-</span>
-              </td>
-              <td class="entry-money relative !p-0" data-entry-money data-entry-direction="debit">
-                <div class="money-editor relative h-60px">
-                  <el-input-number
-                    v-model="entry.debitAmount"
-                    :controls="false"
-                    :disabled="readOnly"
-                    :precision="2"
-                    @change="handleEntryAmountChange(entry, 'debit')"
-                  />
-                  <div
-                    :class="{ 'text-[var(--el-color-danger)]': Number(entry.debitAmount) < 0 }"
-                    class="money-cell-value pointer-events-none absolute inset-0 flex items-center justify-end"
-                  >
-                    <span
-                      v-for="(digit, digitIndex) in getMoneyDigits(entry.debitAmount)"
-                      :key="digitIndex"
-                    >
-                      {{ digit }}
-                    </span>
-                  </div>
-                </div>
-              </td>
-              <td class="entry-money relative !p-0" data-entry-money data-entry-direction="credit">
-                <div class="money-editor relative h-60px">
-                  <el-input-number
-                    v-model="entry.creditAmount"
-                    :controls="false"
-                    :disabled="readOnly"
-                    :precision="2"
-                    @change="handleEntryAmountChange(entry, 'credit')"
-                  />
-                  <div
-                    :class="{ 'text-[var(--el-color-danger)]': Number(entry.creditAmount) < 0 }"
-                    class="money-cell-value pointer-events-none absolute inset-0 flex items-center justify-end"
-                  >
-                    <span
-                      v-for="(digit, digitIndex) in getMoneyDigits(entry.creditAmount)"
-                      :key="digitIndex"
-                    >
-                      {{ digit }}
-                    </span>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr>
-              <td class="entry-operation"></td>
-              <td :colspan="showQuantityColumn ? 3 : 2" class="font-600">
-                合计：{{ amountInWords }}
-                <span v-if="!balanced" class="ml-16px text-[var(--el-color-danger)]">
-                  借贷不平衡
-                </span>
-              </td>
-              <td class="entry-money relative !p-0">
-                <div
-                  :class="{ 'text-[var(--el-color-danger)]': debitTotal < 0 }"
-                  class="money-cell-value pointer-events-none absolute inset-0 flex h-60px items-center justify-end"
-                >
-                  <span v-for="(digit, index) in getMoneyDigits(debitTotal, true)" :key="index">
-                    {{ digit }}
-                  </span>
-                </div>
-              </td>
-              <td class="entry-money relative !p-0">
-                <div
-                  :class="{ 'text-[var(--el-color-danger)]': creditTotal < 0 }"
-                  class="money-cell-value pointer-events-none absolute inset-0 flex h-60px items-center justify-end"
-                >
-                  <span v-for="(digit, index) in getMoneyDigits(creditTotal, true)" :key="index">
-                    {{ digit }}
-                  </span>
-                </div>
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-
-      <div
-        class="flex items-center justify-start gap-36px pb-0 pl-28px pr-0 pt-16px text-[var(--el-text-color-regular)]"
-      >
-        <span>制单人：{{ creatorUserName }}</span>
-        <template v-if="formData.id">
-          <span>审核人：{{ detail?.reviewerUserName || '-' }}</span>
-          <el-tag :type="isApproved ? 'success' : 'warning'">
-            {{ isApproved ? '已审核' : '待审核' }}
-          </el-tag>
-          <el-tag v-if="isClosingGenerated" type="info">结账生成凭证</el-tag>
-        </template>
-      </div>
-      <div
-        v-if="isApproved"
-        class="pointer-events-none absolute right-[25%] top-12px z-3 rotate-[-12deg] rounded-[50%] border-3 border-[var(--el-color-danger)] border-double px-14px py-10px text-20px font-700 tracking-4px text-[var(--el-color-danger)] opacity-72"
-      >
-        审核通过
-      </div>
-    </div>
-    <div v-if="canSave" class="mt-16px flex justify-end">
-      <el-button v-if="canSaveAndCreate" type="primary" @click="submitForm(true)">
-        保存并新增
-      </el-button>
-      <el-button @click="submitForm(false)">保存</el-button>
-    </div>
-  </ContentWrap>
-
-  <!-- 凭证操作弹窗 -->
-  <FmsVoucherTemplateSaveForm ref="templateSaveFormRef" />
-  <FmsVoucherTemplateSelect ref="templateSelectRef" @select="applyTemplate" />
-  <FmsDigestLibrary ref="digestLibraryRef" @select="applyDigest" />
-  <FmsVoucherPrintForm ref="printFormRef" />
-  <FmsSubjectForm ref="subjectFormRef" @success="refreshSubjectOptions" />
-  <FmsAuxiliaryItemForm ref="auxiliaryItemFormRef" @success="refreshAuxiliaryItemOptions" />
-</template>
-
+<!-- 凭证录入页 -->
 <script lang="ts" setup>
-import { isIdType, parseId, isPositiveId } from '@/utils/id'
-
-import dayjs from 'dayjs'
-import { getAuxiliaryItemSimpleList } from '@/api/fms/config/auxiliary/item'
 import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
-import { getAuxiliaryTypeSimpleList } from '@/api/fms/config/auxiliary/type'
 import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
-import { FmsAccountUserLevelEnum } from '@/api/fms/config/account-user'
-import { getSubjectSimpleList } from '@/api/fms/config/subject'
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import type {
   FmsVoucherTemplateEntryVO,
   FmsVoucherTemplateRespVO
 } from '@/api/fms/config/voucher-template'
-import { getVoucherWordSimpleList } from '@/api/fms/config/voucher-word'
 import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
+import type {
+  FmsVoucherEntrySaveReqVO,
+  FmsVoucherRespVO,
+  FmsVoucherSaveReqVO,
+  FmsVoucherSubjectBalanceRespVO
+} from '@/api/fms/voucher'
+
+import dayjs from 'dayjs'
+
+import { FmsAccountUserLevelEnum } from '@/api/fms/config/account-user'
+import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
+import { getSimpleAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
+import { getSimpleVoucherWordList } from '@/api/fms/config/voucher-word'
 import {
   createVoucher,
   deleteVoucherList,
@@ -521,14 +32,20 @@ import {
   updateVoucher,
   updateVoucherReviewStatus
 } from '@/api/fms/voucher'
-import type {
-  FmsVoucherEntrySaveReqVO,
-  FmsVoucherRespVO,
-  FmsVoucherSaveReqVO,
-  FmsVoucherSubjectBalanceRespVO
-} from '@/api/fms/voucher'
 import { useUserStore } from '@/store/modules/user'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+import { isIdType, parseId, isPositiveId } from '@/utils/id'
+import { checkPermi } from '@/utils/permission'
+import { handleTree, treeToList } from '@/utils/tree'
+import { FmsAuxiliaryItemForm } from '@/views/fms/config/auxiliary/components'
+import { FmsDigestLibrary } from '@/views/fms/config/digest/components'
+import { FmsSubjectForm } from '@/views/fms/config/subject/components'
+import {
+  FmsVoucherTemplateSaveForm,
+  FmsVoucherTemplateSelect
+} from '@/views/fms/config/voucher-template/components'
+import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
 import { useFmsStore } from '@/views/fms/store/fms'
 import {
   FMS_DEBIT_CREDIT_DIRECTION,
@@ -542,19 +59,9 @@ import {
   formatSubjectDisplay,
   formatUppercaseMoney
 } from '@/views/fms/utils/format'
-import { formatDate } from '@/utils/formatTime'
-import { checkPermi } from '@/utils/permission'
-import { handleTree, treeToList } from '@/utils/tree'
-import {
-  FmsVoucherTemplateSaveForm,
-  FmsVoucherTemplateSelect
-} from '@/views/fms/config/voucher-template/components'
-import { FmsDigestLibrary } from '@/views/fms/config/digest/components'
-import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
-import { FmsSubjectForm } from '@/views/fms/config/subject/components'
-import { FmsAuxiliaryItemForm } from '@/views/fms/config/auxiliary/components'
-import FmsVoucherShortcutHelp from './modules/shortcut-help.vue'
+
 import { FmsVoucherPrintForm } from '../components'
+import FmsVoucherShortcutHelp from './modules/shortcut-help.vue'
 
 defineOptions({ name: 'FmsVoucherCreate' })
 
@@ -612,7 +119,7 @@ const formData = reactive<VoucherFormData>({
   voucherNumber: undefined,
   voucherTime: dayjs().startOf('day').valueOf(),
   attachmentCount: 0
-}) // 凭证表单数据
+})
 const entries = ref<VoucherEntryForm[]>([]) // 凭证分录列表
 const templateSaveFormRef = ref<InstanceType<typeof FmsVoucherTemplateSaveForm>>()
 const templateSelectRef = ref<InstanceType<typeof FmsVoucherTemplateSelect>>()
@@ -624,7 +131,7 @@ const subjectFormRef = ref<InstanceType<typeof FmsSubjectForm>>()
 const auxiliaryItemFormRef = ref<InstanceType<typeof FmsAuxiliaryItemForm>>()
 const creatingAuxiliaryTypeId = ref<number>() // 正在新增项目的辅助核算类别编号
 
-const flatSubjects = computed(() => treeToList<FmsSubjectRespVO[]>(subjects.value)) // 平铺会计科目列表
+const flatSubjects = computed(() => treeToList<FmsSubjectRespVO[]>(subjects.value))
 const leafSubjects = computed(() =>
   flatSubjects.value.filter(
     (subject) => !subject.children?.length && subject.status === FMS_SUBJECT_STATUS.ENABLED
@@ -632,27 +139,27 @@ const leafSubjects = computed(() =>
 ) // 可选末级会计科目列表
 const auxiliaryTypeMap = computed(
   () => new Map(auxiliaryTypes.value.map((item) => [item.id!, item]))
-) // 辅助核算类别 Map
+)
 const subjectBalanceMap = computed(
   () => new Map(subjectBalances.value.map((item) => [item.subjectId, item]))
-) // 科目余额 Map
-const isApproved = computed(() => detail.value?.status === FMS_VOUCHER_STATUS.APPROVED) // 凭证是否已审核
-const isClosingGenerated = computed(() => Boolean(detail.value?.closingGenerated)) // 是否为结账生成凭证
+)
+const isApproved = computed(() => detail.value?.status === FMS_VOUCHER_STATUS.APPROVED)
+const isClosingGenerated = computed(() => Boolean(detail.value?.closingGenerated))
 const currentAccountWritable = computed(
   () =>
     fmsStore.getAccountSet?.level === FmsAccountUserLevelEnum.OWNER ||
     fmsStore.getAccountSet?.level === FmsAccountUserLevelEnum.WRITE
-) // 当前账套是否可写
-const savePermission = computed(() => (formData.id ? 'fms:voucher:update' : 'fms:voucher:create')) // 当前保存权限
+)
+const savePermission = computed(() => (formData.id ? 'fms:voucher:update' : 'fms:voucher:create'))
 const readOnly = computed(
   () =>
     isApproved.value ||
     isClosingGenerated.value ||
     !currentAccountWritable.value ||
     !checkPermi([savePermission.value])
-) // 是否只读
-const canSave = computed(() => !readOnly.value) // 是否可以保存
-const canSaveAndCreate = computed(() => canSave.value && checkPermi(['fms:voucher:create'])) // 是否可以保存并新增
+)
+const canSave = computed(() => !readOnly.value)
+const canSaveAndCreate = computed(() => canSave.value && checkPermi(['fms:voucher:create']))
 const voucherIds = computed(() =>
   String(route.query.ids || '')
     .split(',')
@@ -662,15 +169,15 @@ const voucherIds = computed(() =>
 ) // 当前列表凭证编号数组
 const currentVoucherIndex = computed(() =>
   voucherIds.value.indexOf(parseId(route.query.id || 0) as number)
-) // 当前凭证索引
+)
 const previousVoucherId = computed(() =>
   currentVoucherIndex.value > 0 ? voucherIds.value[currentVoucherIndex.value - 1] : undefined
-) // 上一张凭证编号
+)
 const nextVoucherId = computed(() =>
   currentVoucherIndex.value >= 0 && currentVoucherIndex.value < voucherIds.value.length - 1
     ? voucherIds.value[currentVoucherIndex.value + 1]
     : undefined
-) // 下一张凭证编号
+)
 const debitTotal = computed(() => sumAmount('debitAmount'))
 const creditTotal = computed(() => sumAmount('creditAmount'))
 const balanced = computed(() => debitTotal.value === creditTotal.value)
@@ -678,10 +185,10 @@ const amountInWords = computed(() => (balanced.value ? formatUppercaseMoney(debi
 const voucherPeriod = computed(() => {
   const month = formatDate(formData.voucherTime, 'YYYY-MM')
   return month ? formatPeriodLabel(month, month) : ''
-}) // 凭证所属会计期间
+})
 const showQuantityColumn = computed(() =>
   entries.value.some((entry) => Boolean(getSubject(entry.subjectId)?.quantityAccounting))
-) // 是否显示数量列
+)
 const creatorUserName = computed(
   () => detail.value?.creatorUserName || userStore.getUser.nickname || ''
 ) // 制单人名称
@@ -701,9 +208,9 @@ async function init() {
   try {
     // 加载凭证录入依赖的基础数据
     const [wordList, subjectList, auxiliaryTypeList, accountingMonth] = await Promise.all([
-      getVoucherWordSimpleList(currentAccountSetId),
-      getSubjectSimpleList(currentAccountSetId),
-      getAuxiliaryTypeSimpleList(currentAccountSetId),
+      getSimpleVoucherWordList(currentAccountSetId),
+      getSimpleSubjectList(currentAccountSetId),
+      getSimpleAuxiliaryTypeList(currentAccountSetId),
       fmsStore.loadCurrentMonth()
     ])
     voucherWords.value = wordList
@@ -856,18 +363,18 @@ function fillEntryDigests(entryList: VoucherEntryForm[]) {
   })
 }
 
-/** 新增凭证分录 */
-function addEntry(index: number) {
+/** 添加凭证分录 */
+function handleAdd(index: number) {
   entries.value.splice(index, 0, createEmptyEntry())
 }
 
 /** 在当前分录上方或下方插入行 */
 function handleInsertEntry(command: string, index: number) {
-  addEntry(command === 'before' ? index : index + 1)
+  handleAdd(command === 'before' ? index : index + 1)
 }
 
-/** 删除凭证分录 */
-function deleteEntry(index: number) {
+/** 移除凭证分录 */
+function handleRemove(index: number) {
   auxiliaryBalances.delete(entries.value[index].rowKey)
   entries.value.splice(index, 1)
 }
@@ -912,7 +419,7 @@ async function loadEntryAuxiliaryOptions(entry: VoucherEntryForm) {
   await Promise.all(
     subject.auxiliaryTypeIds.map(async (auxiliaryTypeId) => {
       if (auxiliaryOptions[auxiliaryTypeId]) return
-      const items = await getAuxiliaryItemSimpleList(currentAccountSetId, auxiliaryTypeId)
+      const items = await getSimpleAuxiliaryItemList(currentAccountSetId, auxiliaryTypeId)
       if (currentAccountSetId === accountSetId.value) {
         auxiliaryOptions[auxiliaryTypeId] = items
       }
@@ -964,7 +471,7 @@ function openSubjectForm(subjectType: number) {
 async function refreshSubjectOptions() {
   const currentAccountSetId = accountSetId.value
   if (!currentAccountSetId) return
-  subjects.value = handleTree(await getSubjectSimpleList(currentAccountSetId))
+  subjects.value = handleTree(await getSimpleSubjectList(currentAccountSetId))
 }
 
 /** 打开新增辅助核算项目表单 */
@@ -980,7 +487,7 @@ async function refreshAuxiliaryItemOptions() {
   const currentAccountSetId = accountSetId.value
   const auxiliaryTypeId = creatingAuxiliaryTypeId.value
   if (!currentAccountSetId || !auxiliaryTypeId) return
-  auxiliaryOptions[auxiliaryTypeId] = await getAuxiliaryItemSimpleList(
+  auxiliaryOptions[auxiliaryTypeId] = await getSimpleAuxiliaryItemList(
     currentAccountSetId,
     auxiliaryTypeId
   )
@@ -1147,7 +654,7 @@ async function focusNextEntryInput(target: HTMLInputElement) {
   const currentIndex = entryInputs.indexOf(target)
   if (currentIndex < 0) return
   if (currentIndex === entryInputs.length - 1) {
-    addEntry(entries.value.length)
+    handleAdd(entries.value.length)
     await nextTick()
     entryInputs = getEntryInputs()
   }
@@ -1444,6 +951,7 @@ function removePageShortcutListener() {
   window.removeEventListener('keydown', handlePageShortcut)
 }
 
+/** 初始化 */
 onMounted(() => {
   init()
   addPageShortcutListener()
@@ -1452,6 +960,502 @@ onActivated(addPageShortcutListener)
 onDeactivated(removePageShortcutListener)
 onBeforeUnmount(removePageShortcutListener)
 </script>
+
+<template>
+  <doc-alert title="【凭证】凭证管理" url="https://doc.iocoder.cn/fms/voucher/" />
+
+  <!-- 凭证操作 -->
+  <ContentWrap>
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-8px [&_.el-button+_.el-button]:!ml-0">
+        <el-button
+          v-if="formData.id && currentAccountWritable && checkPermi(['fms:voucher:create'])"
+          type="primary"
+          @click="resetForm()"
+        >
+          新增
+        </el-button>
+        <el-button v-if="canSaveAndCreate" type="primary" @click="submitForm(true)">
+          保存并新增
+        </el-button>
+        <el-button v-if="canSave" @click="submitForm(false)">保存</el-button>
+        <el-button
+          v-if="
+            formData.id &&
+            currentAccountWritable &&
+            !isApproved &&
+            !isClosingGenerated &&
+            checkPermi(['fms:voucher:review'])
+          "
+          @click="handleReview(FMS_VOUCHER_STATUS.APPROVED)"
+        >
+          审核
+        </el-button>
+        <el-button
+          v-if="
+            formData.id &&
+            currentAccountWritable &&
+            isApproved &&
+            !isClosingGenerated &&
+            checkPermi(['fms:voucher:review'])
+          "
+          @click="handleReview(FMS_VOUCHER_STATUS.PENDING_REVIEW)"
+        >
+          反审核
+        </el-button>
+        <el-button
+          v-if="
+            formData.id &&
+            currentAccountWritable &&
+            !isApproved &&
+            !isClosingGenerated &&
+            checkPermi(['fms:voucher:delete'])
+          "
+          @click="handleDelete"
+        >
+          删除
+        </el-button>
+        <el-button
+          v-if="formData.id && currentAccountWritable && checkPermi(['fms:voucher:create'])"
+          @click="copyVoucher"
+        >
+          复制
+        </el-button>
+        <el-button v-if="formData.id && checkPermi(['fms:voucher:print'])" @click="printVoucher">
+          打印
+        </el-button>
+        <el-dropdown v-if="!formData.id && !readOnly" trigger="click" @command="handleMoreCommand">
+          <el-button>更多<Icon icon="ep:arrow-down" class="ml-5px" /></el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item
+                v-if="checkPermi(['fms:config:voucher-template:create'])"
+                command="saveTemplate"
+              >
+                保存为模板
+              </el-dropdown-item>
+              <el-dropdown-item command="applyTemplate">使用模板</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+      <div class="flex items-center gap-8px">
+        <FmsVoucherShortcutHelp />
+        <el-button
+          circle
+          :disabled="!previousVoucherId"
+          title="上一张"
+          @click="navigateVoucher(previousVoucherId)"
+        >
+          <Icon icon="ep:arrow-left" />
+        </el-button>
+        <el-button
+          circle
+          :disabled="!nextVoucherId"
+          title="下一张"
+          @click="navigateVoucher(nextVoucherId)"
+        >
+          <Icon icon="ep:arrow-right" />
+        </el-button>
+      </div>
+    </div>
+  </ContentWrap>
+
+  <!-- 凭证表单 -->
+  <ContentWrap>
+    <div
+      v-loading="loading"
+      class="voucher-sheet relative border border-[var(--el-border-color)] border-solid border-t-4 border-t-[var(--el-color-primary)] bg-[var(--el-fill-color-lighter)] pb-18px pl-0 pr-28px pt-26px shadow-[var(--el-box-shadow-light)]"
+    >
+      <div
+        class="mb-4px ml-28px text-center text-24px font-600 tracking-6px [font-family:STKaiti,KaiTi,serif]"
+      >
+        记账凭证
+      </div>
+      <div class="absolute right-28px top-34px font-600 text-[var(--el-text-color-secondary)]">
+        {{ voucherPeriod }}
+      </div>
+      <div class="box-border flex min-h-60px items-center justify-between pl-24px">
+        <div class="flex items-center gap-8px">
+          <div class="flex items-center gap-8px">
+            <span class="whitespace-nowrap font-600 text-[var(--el-text-color-regular)]">
+              凭证字
+            </span>
+            <FmsVoucherWordSelect
+              v-model="formData.voucherWordId"
+              :options="voucherWords"
+              :disabled="readOnly"
+              class="!w-90px"
+              placeholder="请选择凭证字"
+              @update:model-value="refreshVoucherNumber"
+            />
+            <el-input
+              v-model.number="formData.voucherNumber"
+              :disabled="readOnly"
+              :min="1"
+              class="!w-110px [&_.el-input-group__append]:!px-8px"
+              type="number"
+            >
+              <template #append>号</template>
+            </el-input>
+          </div>
+          <el-date-picker
+            v-model="formData.voucherTime"
+            :clearable="false"
+            :disabled="readOnly"
+            :disabled-date="disableVoucherDate"
+            type="date"
+            value-format="x"
+            class="!w-150px"
+            @change="handleVoucherDateChange"
+          />
+        </div>
+        <div
+          class="flex items-center gap-8px whitespace-nowrap [&_.el-input]:!w-110px [&_.el-input-group__append]:!px-8px"
+        >
+          <span>附单据</span>
+          <el-input
+            v-model.number="formData.attachmentCount"
+            :disabled="readOnly"
+            :min="0"
+            type="number"
+          >
+            <template #append>张</template>
+          </el-input>
+        </div>
+      </div>
+
+      <div ref="entryTableWrapRef" class="overflow-x-auto" @keydown="handleEntryTableKeydown">
+        <table
+          class="entry-table w-full min-w-960px table-fixed border-collapse border-spacing-0 bg-[var(--el-bg-color)] [&_td]:border [&_td]:border-[var(--el-border-color)] [&_td]:border-solid [&_td]:align-middle [&_th]:h-48px [&_th]:border [&_th]:border-[var(--el-border-color)] [&_th]:border-solid [&_th]:bg-[var(--el-bg-color)] [&_th]:px-8px [&_th]:text-[var(--el-text-color-primary)] [&_th]:align-middle [&_tbody_td]:h-60px [&_tbody_td]:overflow-hidden [&_tbody_td]:px-8px [&_tfoot_td]:h-60px [&_tfoot_td]:overflow-hidden [&_tfoot_td]:px-8px"
+        >
+          <colgroup>
+            <col class="w-26px" />
+            <col class="w-[18.5%]" />
+            <col class="entry-subject-column" />
+            <col v-if="showQuantityColumn" class="w-[13.9%]" />
+            <col class="w-[20.4%]" />
+            <col class="w-[20.4%]" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th
+                class="!border-r-[var(--el-border-color)] !border-r-solid !border-[var(--el-fill-color-lighter)] !bg-[var(--el-fill-color-lighter)] !p-0 text-center"
+              ></th>
+              <th class="entry-digest relative !px-10px">摘要</th>
+              <th class="entry-subject relative !px-10px">会计科目</th>
+              <th v-if="showQuantityColumn" class="!px-4px text-center">数量</th>
+              <th class="entry-money entry-money-header relative !p-0">
+                <strong class="block h-25px leading-25px">借方金额</strong>
+                <div
+                  class="flex h-22px border-t border-[var(--el-border-color)] border-t-solid !bg-[var(--el-bg-color)] leading-22px [&>span:last-child]:border-r-0 [&>span:nth-child(4)]:border-r-[var(--el-color-primary-light-5)] [&>span:nth-child(8)]:border-r-[var(--el-color-primary-light-5)] [&>span:nth-child(9)]:border-r-[var(--el-color-danger-light-5)] [&>span]:box-border [&>span]:inline-flex [&>span]:h-full [&>span]:w-[calc(100%/11)] [&>span]:items-center [&>span]:justify-center [&>span]:border-r [&>span]:border-[var(--el-border-color-lighter)] [&>span]:border-r-solid [&>span]:text-12px [&>span]:font-400 [&>span]:text-[var(--el-text-color-secondary)]"
+                >
+                  <span v-for="(unit, index) in FMS_VOUCHER_MONEY_UNITS" :key="`debit-${index}`">
+                    {{ unit }}
+                  </span>
+                </div>
+              </th>
+              <th class="entry-money entry-money-header relative !p-0">
+                <strong class="block h-25px leading-25px">贷方金额</strong>
+                <div
+                  class="flex h-22px border-t border-[var(--el-border-color)] border-t-solid !bg-[var(--el-bg-color)] leading-22px [&>span:last-child]:border-r-0 [&>span:nth-child(4)]:border-r-[var(--el-color-primary-light-5)] [&>span:nth-child(8)]:border-r-[var(--el-color-primary-light-5)] [&>span:nth-child(9)]:border-r-[var(--el-color-danger-light-5)] [&>span]:box-border [&>span]:inline-flex [&>span]:h-full [&>span]:w-[calc(100%/11)] [&>span]:items-center [&>span]:justify-center [&>span]:border-r [&>span]:border-[var(--el-border-color-lighter)] [&>span]:border-r-solid [&>span]:text-12px [&>span]:font-400 [&>span]:text-[var(--el-text-color-secondary)]"
+                >
+                  <span v-for="(unit, index) in FMS_VOUCHER_MONEY_UNITS" :key="`credit-${index}`">
+                    {{ unit }}
+                  </span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(entry, index) in entries"
+              :key="entry.rowKey"
+              :data-entry-index="index"
+              class="group"
+            >
+              <td
+                class="!border-r-[var(--el-border-color)] !border-r-solid !border-[var(--el-fill-color-lighter)] !bg-[var(--el-fill-color-lighter)] !p-0 text-center"
+              >
+                <div
+                  v-if="!readOnly"
+                  class="flex h-full flex-col items-center justify-center opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 [&_.el-button+_.el-button]:!ml-0"
+                >
+                  <el-dropdown
+                    placement="right-start"
+                    trigger="hover"
+                    @command="handleInsertEntry($event, index)"
+                  >
+                    <el-button circle link title="插入分录">
+                      <Icon icon="ep:circle-plus" />
+                    </el-button>
+                    <template #dropdown>
+                      <el-dropdown-menu>
+                        <el-dropdown-item command="before">从上方插入行</el-dropdown-item>
+                        <el-dropdown-item command="after">从下方插入行</el-dropdown-item>
+                      </el-dropdown-menu>
+                    </template>
+                  </el-dropdown>
+                  <el-button
+                    :disabled="entries.length <= 2"
+                    circle
+                    link
+                    title="删除分录"
+                    @click="handleRemove(index)"
+                  >
+                    <Icon icon="ep:remove" />
+                  </el-button>
+                </div>
+              </td>
+              <td class="entry-digest relative !px-10px">
+                <div v-if="readOnly" class="flex min-h-60px items-center px-2px leading-20px">
+                  {{ entry.digest }}
+                </div>
+                <div v-else class="digest-editor relative flex h-full items-center justify-center">
+                  <el-input
+                    v-model="entry.digest"
+                    maxlength="500"
+                    placeholder=""
+                    @focus="fillDigest(index)"
+                  />
+                  <el-button link type="primary" @click="openDigestLibrary(index)">
+                    摘要库
+                  </el-button>
+                </div>
+              </td>
+              <td class="entry-subject relative !px-10px">
+                <div v-if="readOnly" class="flex min-h-60px items-center px-2px leading-20px">
+                  {{ formatEntrySubject(entry) }}
+                </div>
+                <template v-else>
+                  <el-select
+                    v-model="entry.subjectId"
+                    filterable
+                    placeholder=""
+                    @change="handleSubjectChange(entry)"
+                  >
+                    <el-option
+                      v-for="subject in getEntrySubjectOptions(entry)"
+                      :key="subject.id"
+                      :disabled="
+                        subject.status !== FMS_SUBJECT_STATUS.ENABLED ||
+                        Boolean(subject.children?.length)
+                      "
+                      :label="`${subject.code} ${subject.name}`"
+                      :value="subject.id"
+                    />
+                    <template #footer>
+                      <el-dropdown
+                        v-hasPermi="['fms:config:subject:create']"
+                        placement="bottom-start"
+                        @command="openSubjectForm"
+                        v-if="fmsStore.isAccountSetWritable"
+                      >
+                        <el-button link type="primary">
+                          <Icon icon="ep:plus" /> 新增科目
+                        </el-button>
+                        <template #dropdown>
+                          <el-dropdown-menu>
+                            <el-dropdown-item
+                              v-for="subjectType in subjectTypeOptions"
+                              :key="subjectType.value"
+                              :command="subjectType.value"
+                            >
+                              {{ subjectType.label }}类科目
+                            </el-dropdown-item>
+                          </el-dropdown-menu>
+                        </template>
+                      </el-dropdown>
+                    </template>
+                  </el-select>
+                  <div
+                    v-if="getSubject(entry.subjectId)?.auxiliaryTypeIds?.length"
+                    class="mt-4px flex flex-wrap gap-4px"
+                  >
+                    <el-select
+                      v-for="auxiliaryTypeId in getSubject(entry.subjectId)?.auxiliaryTypeIds"
+                      :key="auxiliaryTypeId"
+                      v-model="getEntryAuxiliary(entry, auxiliaryTypeId).itemId"
+                      filterable
+                      :placeholder="auxiliaryTypeMap.get(auxiliaryTypeId)?.name"
+                      class="!w-[calc(50%-2px)]"
+                      @change="loadEntryAuxiliaryBalance(entry)"
+                    >
+                      <el-option
+                        v-for="item in auxiliaryOptions[auxiliaryTypeId] || []"
+                        :key="item.id"
+                        :label="`${item.code} ${item.name}`"
+                        :value="item.id"
+                      />
+                      <template #footer>
+                        <el-button
+                          v-hasPermi="['fms:config:auxiliary:create']"
+                          link
+                          type="primary"
+                          @click.stop="openAuxiliaryItemForm(auxiliaryTypeId)"
+                          v-if="fmsStore.isAccountSetWritable"
+                        >
+                          <Icon icon="ep:plus" />
+                          新增{{ auxiliaryTypeMap.get(auxiliaryTypeId)?.name }}
+                        </el-button>
+                      </template>
+                    </el-select>
+                  </div>
+                </template>
+                <div
+                  v-if="entry.subjectId"
+                  class="subject-balance pointer-events-none absolute bottom-1px left-10px hidden text-12px text-[var(--el-text-color-placeholder)]"
+                >
+                  余额：{{ formatEntryBalance(entry) }}
+                </div>
+              </td>
+              <td v-if="showQuantityColumn" class="!px-4px text-center">
+                <template v-if="getSubject(entry.subjectId)?.quantityAccounting">
+                  <div
+                    class="my-2px flex items-center justify-center gap-4px whitespace-nowrap text-12px [&_.el-input-number]:!w-64px"
+                  >
+                    <span>数量</span>
+                    <el-input-number
+                      v-model="entry.quantity"
+                      :controls="false"
+                      :disabled="readOnly"
+                      :min="0"
+                      :precision="4"
+                      @change="calculateEntryAmount(entry)"
+                    />
+                    <span>{{ getSubject(entry.subjectId)?.quantityUnit }}</span>
+                  </div>
+                  <div
+                    class="my-2px flex items-center justify-center gap-4px whitespace-nowrap text-12px [&_.el-input-number]:!w-64px"
+                  >
+                    <span>单价</span>
+                    <el-input-number
+                      v-model="entry.unitPrice"
+                      :controls="false"
+                      :disabled="readOnly"
+                      :min="0"
+                      :precision="6"
+                      @change="calculateEntryAmount(entry)"
+                    />
+                  </div>
+                </template>
+                <span v-else class="text-[var(--el-text-color-placeholder)]">-</span>
+              </td>
+              <td class="entry-money relative !p-0" data-entry-money data-entry-direction="debit">
+                <div class="money-editor relative h-60px">
+                  <el-input-number
+                    v-model="entry.debitAmount"
+                    :controls="false"
+                    :disabled="readOnly"
+                    :precision="2"
+                    @change="handleEntryAmountChange(entry, 'debit')"
+                  />
+                  <div
+                    :class="{ 'text-[var(--el-color-danger)]': Number(entry.debitAmount) < 0 }"
+                    class="money-cell-value pointer-events-none absolute inset-0 flex items-center justify-end"
+                  >
+                    <span
+                      v-for="(digit, digitIndex) in getMoneyDigits(entry.debitAmount)"
+                      :key="digitIndex"
+                    >
+                      {{ digit }}
+                    </span>
+                  </div>
+                </div>
+              </td>
+              <td class="entry-money relative !p-0" data-entry-money data-entry-direction="credit">
+                <div class="money-editor relative h-60px">
+                  <el-input-number
+                    v-model="entry.creditAmount"
+                    :controls="false"
+                    :disabled="readOnly"
+                    :precision="2"
+                    @change="handleEntryAmountChange(entry, 'credit')"
+                  />
+                  <div
+                    :class="{ 'text-[var(--el-color-danger)]': Number(entry.creditAmount) < 0 }"
+                    class="money-cell-value pointer-events-none absolute inset-0 flex items-center justify-end"
+                  >
+                    <span
+                      v-for="(digit, digitIndex) in getMoneyDigits(entry.creditAmount)"
+                      :key="digitIndex"
+                    >
+                      {{ digit }}
+                    </span>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td class="entry-operation"></td>
+              <td :colspan="showQuantityColumn ? 3 : 2" class="font-600">
+                合计：{{ amountInWords }}
+                <span v-if="!balanced" class="ml-16px text-[var(--el-color-danger)]">
+                  借贷不平衡
+                </span>
+              </td>
+              <td class="entry-money relative !p-0">
+                <div
+                  :class="{ 'text-[var(--el-color-danger)]': debitTotal < 0 }"
+                  class="money-cell-value pointer-events-none absolute inset-0 flex h-60px items-center justify-end"
+                >
+                  <span v-for="(digit, index) in getMoneyDigits(debitTotal, true)" :key="index">
+                    {{ digit }}
+                  </span>
+                </div>
+              </td>
+              <td class="entry-money relative !p-0">
+                <div
+                  :class="{ 'text-[var(--el-color-danger)]': creditTotal < 0 }"
+                  class="money-cell-value pointer-events-none absolute inset-0 flex h-60px items-center justify-end"
+                >
+                  <span v-for="(digit, index) in getMoneyDigits(creditTotal, true)" :key="index">
+                    {{ digit }}
+                  </span>
+                </div>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div
+        class="flex items-center justify-start gap-36px pb-0 pl-28px pr-0 pt-16px text-[var(--el-text-color-regular)]"
+      >
+        <span>制单人：{{ creatorUserName }}</span>
+        <template v-if="formData.id">
+          <span>审核人：{{ detail?.reviewerUserName || '-' }}</span>
+          <el-tag :type="isApproved ? 'success' : 'warning'">
+            {{ isApproved ? '已审核' : '待审核' }}
+          </el-tag>
+          <el-tag v-if="isClosingGenerated" type="info">结账生成凭证</el-tag>
+        </template>
+      </div>
+      <div
+        v-if="isApproved"
+        class="pointer-events-none absolute right-[25%] top-12px z-3 rotate-[-12deg] rounded-[50%] border-3 border-[var(--el-color-danger)] border-double px-14px py-10px text-20px font-700 tracking-4px text-[var(--el-color-danger)] opacity-72"
+      >
+        审核通过
+      </div>
+    </div>
+    <div v-if="canSave" class="mt-16px flex justify-end">
+      <el-button v-if="canSaveAndCreate" type="primary" @click="submitForm(true)">
+        保存并新增
+      </el-button>
+      <el-button @click="submitForm(false)">保存</el-button>
+    </div>
+  </ContentWrap>
+
+  <!-- 凭证操作弹窗 -->
+  <FmsVoucherTemplateSaveForm ref="templateSaveFormRef" />
+  <FmsVoucherTemplateSelect ref="templateSelectRef" @select="applyTemplate" />
+  <FmsDigestLibrary ref="digestLibraryRef" @select="applyDigest" />
+  <FmsVoucherPrintForm ref="printFormRef" />
+  <FmsSubjectForm ref="subjectFormRef" @success="refreshSubjectOptions" />
+  <FmsAuxiliaryItemForm ref="auxiliaryItemFormRef" @success="refreshAuxiliaryItemOptions" />
+</template>
 
 <style lang="scss" scoped>
 .digest-editor :deep(.el-button) {

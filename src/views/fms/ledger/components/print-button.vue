@@ -1,12 +1,3 @@
-<template>
-  <el-button v-hasPermi="[`${permissionPrefix}:print`]" type="primary" plain @click="handlePrint">
-    <Icon icon="ep:printer" /> 打印
-  </el-button>
-
-  <!-- 打印预览 -->
-  <FmsPrintPreview ref="printPreviewRef" />
-</template>
-
 <script lang="ts" setup>
 import { FmsPrintPreview } from '@/views/fms/components/print'
 import { useFmsStore } from '@/views/fms/store/fms'
@@ -55,3 +46,12 @@ async function handlePrint() {
   )
 }
 </script>
+
+<template>
+  <el-button v-hasPermi="[`${permissionPrefix}:print`]" type="primary" plain @click="handlePrint">
+    <Icon icon="ep:printer" /> 打印
+  </el-button>
+
+  <!-- 打印预览 -->
+  <FmsPrintPreview ref="printPreviewRef" />
+</template>

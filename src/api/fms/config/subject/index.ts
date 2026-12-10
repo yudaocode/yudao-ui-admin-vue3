@@ -1,35 +1,32 @@
 import request from '@/config/axios'
 
-/** FMS 科目辅助核算历史数据迁移项目 Request VO（后端 FmsSubjectSaveReqVO.AuxiliaryMapping） */
-export interface FmsSubjectAuxiliaryMappingSaveReqVO {
-  typeId: number // 辅助核算类别编号
-  itemId: number // 辅助核算项目编号
-}
-
-/** FMS 科目保存 Request VO */
+/** FMS 科目新增/修改 Request VO */
 export interface FmsSubjectSaveReqVO {
   id?: number // 科目编号
   accountSetId: number // 账套编号
   code: string // 科目编码
   name: string // 科目名称
   parentId: number // 上级科目编号
-  type: number // 科目类型
-  category: number // 科目类别
-  balanceDirection: number // 余额方向
+  type: number // 科目类型，参见 FmsSubjectTypeEnum 枚举
+  category: number // 科目类别，参见 FmsSubjectCategoryEnum 枚举
+  balanceDirection: number // 余额方向，参见 FmsDebitCreditDirectionEnum 枚举
   auxiliaryTypeIds: number[] // 辅助核算类别编号数组
   currencyIds: number[] // 外币核算币别编号数组
   quantityAccounting: boolean // 是否启用数量核算
   quantityUnit?: string // 数量单位
   cash: boolean // 是否现金及现金等价物
   migrateParentData?: boolean // 是否迁移上级科目历史数据
-  auxiliaryMappings?: FmsSubjectAuxiliaryMappingSaveReqVO[] // 辅助核算历史数据迁移项目数组
+  auxiliaryMappings?: {
+    typeId: number // 辅助核算类别编号
+    itemId: number // 辅助核算项目编号
+  }[] // 辅助核算历史数据迁移项目数组
 }
 
 /** FMS 科目状态更新 Request VO */
 export interface FmsSubjectStatusReqVO {
   accountSetId: number // 账套编号
   ids: number[] // 科目编号数组
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** FMS 科目 Response VO */
@@ -39,15 +36,15 @@ export interface FmsSubjectRespVO {
   code: string // 科目编码
   name: string // 科目名称
   parentId: number // 上级科目编号
-  type: number // 科目类型
-  category: number // 科目类别
-  balanceDirection: number // 余额方向
+  type: number // 科目类型，参见 FmsSubjectTypeEnum 枚举
+  category: number // 科目类别，参见 FmsSubjectCategoryEnum 枚举
+  balanceDirection: number // 余额方向，参见 FmsDebitCreditDirectionEnum 枚举
   auxiliaryTypeIds: number[] // 辅助核算类别编号数组
   currencyIds: number[] // 外币核算币别编号数组
   quantityAccounting: boolean // 是否启用数量核算
   quantityUnit?: string // 数量单位
   cash: boolean // 是否现金及现金等价物
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   level: number // 层级
   auxiliaryTypeNames?: string[] // 辅助核算类别名称数组
   createTime: Date // 创建时间
@@ -80,14 +77,14 @@ export const getSubjectList = async (accountSetId: number, type?: number) => {
 }
 
 /** 查询科目精简列表 */
-export const getSubjectSimpleList = async (accountSetId: number, type?: number) => {
+export const getSimpleSubjectList = async (accountSetId: number, type?: number) => {
   return await request.get<FmsSubjectRespVO[]>({
     url: '/fms/config/subject/simple-list',
     params: { accountSetId, type }
   })
 }
 
-/** 查询科目详情 */
+/** 查询科目 */
 export const getSubject = async (accountSetId: number, id: number) => {
   return await request.get<FmsSubjectRespVO>({
     url: '/fms/config/subject/get',
@@ -108,7 +105,7 @@ export const createSubject = async (data: FmsSubjectSaveReqVO) => {
   return await request.post<number>({ url: '/fms/config/subject/create', data })
 }
 
-/** 修改科目 */
+/** 更新科目 */
 export const updateSubject = async (data: FmsSubjectSaveReqVO) => {
   return await request.put<boolean>({ url: '/fms/config/subject/update', data })
 }
@@ -121,7 +118,7 @@ export const deleteSubjectList = async (accountSetId: number, ids: number[]) => 
   })
 }
 
-/** 修改科目状态 */
+/** 更新科目状态 */
 export const updateSubjectStatus = async (data: FmsSubjectStatusReqVO) => {
   return await request.put<boolean>({ url: '/fms/config/subject/update-status', data })
 }

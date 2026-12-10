@@ -30,32 +30,26 @@ export interface FmsCashFlowAdjustmentRespVO {
   level: number // 层级
 }
 
-/** FMS 现金流量表修改项 Request VO */
-export interface FmsCashFlowStatementItemUpdateReqVO {
-  id: number // 报表项目编号
-  currentAmount: number // 本期金额
-  yearAmount: number // 本年累计金额
-}
-
-/** FMS 现金流量表修改 Request VO */
+/** FMS 现金流量表更新 Request VO */
 export interface FmsCashFlowStatementUpdateReqVO {
   accountSetId: number // 账套编号
   startMonth: string // 开始会计期间
   endMonth: string // 结束会计期间
-  items: FmsCashFlowStatementItemUpdateReqVO[] // 现金流量表项目
-}
-
-/** FMS 现金流量辅助数据更新项 Request VO */
-export interface FmsCashFlowAdjustmentItemUpdateReqVO {
-  id: number // 数据编号
-  currentAmount: number // 本期金额
-  yearAmount: number // 本年累计金额
+  items: {
+    id: number // 报表项目编号
+    currentAmount: number // 本期金额
+    yearAmount: number // 本年累计金额
+  }[] // 现金流量表项目
 }
 
 /** FMS 现金流量辅助数据更新 Request VO */
 export interface FmsCashFlowAdjustmentUpdateReqVO {
   accountSetId: number // 账套编号
-  items: FmsCashFlowAdjustmentItemUpdateReqVO[] // 辅助数据项
+  items: {
+    id: number // 数据编号
+    currentAmount: number // 本期金额
+    yearAmount: number // 本年累计金额
+  }[] // 辅助数据项
 }
 
 /** 查询现金流量表 */
@@ -66,7 +60,7 @@ export const getCashFlowStatement = async (params: FmsReportListReqVO) => {
   })
 }
 
-/** 修改现金流量表 */
+/** 更新现金流量表 */
 export const updateCashFlowStatement = async (data: FmsCashFlowStatementUpdateReqVO) => {
   return await request.put<boolean>({ url: '/fms/report/cash-flow-statement/update', data })
 }
@@ -95,7 +89,7 @@ export const getCashFlowAdjustmentList = async (params: FmsReportListReqVO) => {
   })
 }
 
-/** 修改现金流量辅助数据 */
+/** 更新现金流量辅助数据 */
 export const updateCashFlowAdjustment = async (data: FmsCashFlowAdjustmentUpdateReqVO) => {
   return await request.put<boolean>({
     url: '/fms/report/cash-flow-statement/adjustment/update',
@@ -103,7 +97,7 @@ export const updateCashFlowAdjustment = async (data: FmsCashFlowAdjustmentUpdate
   })
 }
 
-/** 修改现金流量辅助数据公式 */
+/** 更新现金流量辅助数据公式 */
 export const updateCashFlowAdjustmentFormula = async (data: FmsReportFormulaUpdateReqVO) => {
   return await request.put<boolean>({
     url: '/fms/report/cash-flow-statement/adjustment/update-formula',

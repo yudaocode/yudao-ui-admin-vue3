@@ -19,16 +19,13 @@ export interface FmsReportItemRespVO {
   currentAmount?: number // 本期金额
 }
 
-/** FMS 报表公式项 Request VO */
-export interface FmsReportFormulaUpdateFormulaReqVO {
-  subjectId: number // 科目编号
-  operator: string // 运算符
-  rules: number // 取数规则，参见 FmsFormulaRuleEnum 枚举
-}
-
 /** FMS 报表公式更新 Request VO */
 export interface FmsReportFormulaUpdateReqVO {
   accountSetId: number // 账套编号
   id: number // 配置编号
-  formulas: FmsReportFormulaUpdateFormulaReqVO[] // 公式项数组
+  formulas: {
+    subjectId: number // 科目编号
+    operator: string // 运算符
+    rules: number // 取数规则，参见 FmsFormulaRuleEnum 枚举
+  }[] // 公式项数组
 }

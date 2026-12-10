@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** FMS 凭证字保存 Request VO */
+/** FMS 凭证字新增/修改 Request VO */
 export interface FmsVoucherWordSaveReqVO {
   id?: number // 凭证字编号
   accountSetId: number // 账套编号
@@ -29,7 +29,7 @@ export const getVoucherWordList = async (accountSetId: number) => {
 }
 
 /** 查询凭证字精简列表 */
-export const getVoucherWordSimpleList = async (accountSetId: number) => {
+export const getSimpleVoucherWordList = async (accountSetId: number) => {
   return await request.get<FmsVoucherWordRespVO[]>({
     url: '/fms/config/voucher-word/simple-list',
     params: { accountSetId }
@@ -41,7 +41,7 @@ export const createVoucherWord = async (data: FmsVoucherWordSaveReqVO) => {
   return await request.post<number>({ url: '/fms/config/voucher-word/create', data })
 }
 
-/** 修改凭证字 */
+/** 更新凭证字 */
 export const updateVoucherWord = async (data: FmsVoucherWordSaveReqVO) => {
   return await request.put<boolean>({ url: '/fms/config/voucher-word/update', data })
 }

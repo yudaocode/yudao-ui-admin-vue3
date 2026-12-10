@@ -22,7 +22,7 @@ export interface FmsBalanceSheetRowRespVO {
   liabilityFormula?: string // 负债和所有者权益项目公式
 }
 
-/** FMS 未纳入报表公式的科目 Response VO */
+/** FMS 未纳入报表公式的科目 */
 export interface FmsBalanceSheetCheckUnmappedSubjectRespVO {
   id: number // 科目编号
   code: string // 科目编码
@@ -52,7 +52,7 @@ export const exportBalanceSheet = async (params: FmsReportListReqVO) => {
   return await request.download<Blob>({ url: '/fms/report/balance-sheet/export-excel', params })
 }
 
-/** 修改资产负债表公式 */
+/** 更新资产负债表公式 */
 export const updateBalanceSheetFormula = async (data: FmsReportFormulaUpdateReqVO) => {
   return await request.put<boolean>({ url: '/fms/report/balance-sheet/update', data })
 }
