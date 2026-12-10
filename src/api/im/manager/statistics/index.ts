@@ -23,7 +23,7 @@ export interface ImStatisticsManagerTrendRespVO {
 
 /** 管理后台 - IM 数据看板内容类型分布项 Response VO */
 export interface ImStatisticsManagerMessageTypeRespVO {
-  type: number // 消息类型，参见 ImContentTypeEnum 枚举类
+  type: number // 消息类型，参见 ImContentTypeEnum 枚举
   value: number // 消息数
 }
 
@@ -40,14 +40,14 @@ export interface ImStatisticsManagerTopSenderRespVO {
   messageCount: number // 消息数
 }
 
-/** 获得 KPI 概览 */
+/** 查询数据概览 */
 export const getStatisticsOverview = async () => {
   return await request.get<ImStatisticsManagerOverviewRespVO>({
     url: '/im/manager/statistics/overview'
   })
 }
 
-/** 获得消息趋势（私聊 + 群聊双线） */
+/** 查询消息趋势（私聊 / 群聊双线） */
 export const getMessageTrend = async (days: number) => {
   return await request.get<ImStatisticsManagerTrendRespVO>({
     url: '/im/manager/statistics/message-trend',
@@ -55,7 +55,7 @@ export const getMessageTrend = async (days: number) => {
   })
 }
 
-/** 获得用户趋势（新增注册 + 日活双线） */
+/** 查询用户趋势（新增注册 / 日活双线） */
 export const getUserTrend = async (days: number) => {
   return await request.get<ImStatisticsManagerTrendRespVO>({
     url: '/im/manager/statistics/user-trend',
@@ -63,21 +63,21 @@ export const getUserTrend = async (days: number) => {
   })
 }
 
-/** 获得内容类型分布（最近 30 天） */
+/** 查询内容类型分布（最近 30 天） */
 export const getMessageTypeDistribution = async () => {
   return await request.get<ImStatisticsManagerMessageTypeRespVO[]>({
     url: '/im/manager/statistics/message-type-distribution'
   })
 }
 
-/** 获得群规模分布 */
+/** 查询群规模分布 */
 export const getGroupSizeDistribution = async () => {
   return await request.get<ImStatisticsManagerGroupSizeRespVO[]>({
     url: '/im/manager/statistics/group-size-distribution'
   })
 }
 
-/** 获得消息 TOP 发送者（最近 30 天） */
+/** 查询消息 TOP 发送者（最近 30 天） */
 export const getTopSenders = async () => {
   return await request.get<ImStatisticsManagerTopSenderRespVO[]>({
     url: '/im/manager/statistics/top-senders'

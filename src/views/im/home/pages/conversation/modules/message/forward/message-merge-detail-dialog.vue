@@ -1,3 +1,56 @@
+<script lang="ts" setup>
+import type { MergeMessage } from '@/views/im/utils/message'
+import { computed, ref } from 'vue'
+import { Icon } from '@/components/Icon'
+
+import { UserAvatar } from '@/views/im/home/components/user'
+import MessageBubble from '../message-bubble.vue'
+import { parseMessage } from '@/views/im/utils/message'
+import { formatMergeItemTime } from '@/views/im/utils/time'
+import { useVoicePlayer } from '@/views/im/home/composables/use-voice-player'
+
+defineOptions({ name: 'ImMessageMergeDetailDialog' })
+
+const voicePlayer = useVoicePlayer()
+const visible = ref(false)
+
+const stack = ref<MergeMessage[]>([]) // 嵌套层级栈，存 parsed payload 避免切层重 parse
+
+defineExpose({
+  /** 打开详情弹窗，传入顶层合并消息 content */
+  open(content: string) {
+    const payload = parseMessage<MergeMessage>(content)
+    stack.value = payload ? [payload] : []
+    visible.value = true
+  }
+})
+
+const currentPayload = computed<MergeMessage | null>(
+  () => stack.value[stack.value.length - 1] ?? null
+)
+
+/** 嵌套合并气泡点击：解析 content 后压栈进入下一层 */
+function handleNestedOpen(content: string) {
+  const payload = parseMessage<MergeMessage>(content)
+  if (payload) {
+    stack.value.push(payload)
+  }
+}
+
+/** 顶部返回箭头点击：弹出栈顶回到上一层 */
+function handleBack() {
+  if (stack.value.length > 1) {
+    stack.value.pop()
+  }
+}
+
+/** 弹窗关闭：清栈 + 停语音，下次打开从顶层重新开始 */
+function handleClose() {
+  stack.value = []
+  voicePlayer.stop()
+}
+</script>
+
 <template>
   <el-dialog
     v-model="visible"
@@ -62,60 +115,6 @@
     </div>
   </el-dialog>
 </template>
-
-<script lang="ts" setup>
-import { computed, ref } from 'vue'
-import { Icon } from '@/components/Icon'
-
-import { UserAvatar } from '@/views/im/home/components'
-import MessageBubble from '../message-bubble.vue'
-import { parseMessage, type MergeMessage } from '@/views/im/utils/message'
-import { formatMergeItemTime } from '@/views/im/utils/time'
-import { useVoicePlayer } from '@/views/im/home/composables/useVoicePlayer'
-
-defineOptions({ name: 'ImMessageMergeDetailDialog' })
-
-const voicePlayer = useVoicePlayer()
-const visible = ref(false)
-
-/** 嵌套层级栈，存 parsed payload 避免切层重 parse */
-const stack = ref<MergeMessage[]>([])
-
-defineExpose({
-  /** 打开详情弹窗，传入顶层合并消息 content */
-  open(content: string) {
-    const payload = parseMessage<MergeMessage>(content)
-    stack.value = payload ? [payload] : []
-    visible.value = true
-  }
-})
-
-/** 当前层 payload */
-const currentPayload = computed<MergeMessage | null>(
-  () => stack.value[stack.value.length - 1] ?? null
-)
-
-/** 嵌套合并气泡点击：解析 content 后压栈进入下一层 */
-function handleNestedOpen(content: string) {
-  const payload = parseMessage<MergeMessage>(content)
-  if (payload) {
-    stack.value.push(payload)
-  }
-}
-
-/** 顶部返回箭头点击：弹出栈顶回到上一层 */
-function handleBack() {
-  if (stack.value.length > 1) {
-    stack.value.pop()
-  }
-}
-
-/** 弹窗关闭：清栈 + 停语音，下次打开从顶层重新开始 */
-function handleClose() {
-  stack.value = []
-  voicePlayer.stop()
-}
-</script>
 
 <style scoped>
 /* :deep 穿透 el-dialog 内部 body，去掉默认内边距，让滚动区贴边 */

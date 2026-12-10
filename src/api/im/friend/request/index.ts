@@ -23,7 +23,7 @@ export interface ImFriendRequestApplyReqVO {
   toUserId: number // 接收方用户编号
   applyContent?: string // 申请理由
   displayName?: string // 对接收方的备注（仅自己可见）
-  addSource?: number // 添加来源
+  addSource?: number // 添加来源，参见 ImFriendAddSourceEnum 枚举
 }
 
 /** 发起好友申请 */
@@ -44,7 +44,7 @@ export const refuseFriendRequest = (id: number | string, handleContent?: string)
   })
 }
 
-/** 查询「我相关」的好友申请列表（游标分页：传 maxId 加载更多） */
+/** 查询当前用户的好友申请列表（按 maxId 游标翻页） */
 export const getMyFriendRequestList = (limit: number, maxId?: number) => {
   const params: Record<string, number> = { limit }
   if (maxId != null) {
@@ -56,7 +56,7 @@ export const getMyFriendRequestList = (limit: number, maxId?: number) => {
   })
 }
 
-/** 增量拉取「我相关」的好友申请变更（重连 / 离线补偿） */
+/** 增量拉取当前用户的好友申请（重连 / 离线补偿） */
 export const pullMyFriendRequestList = (params: {
   lastUpdateTime?: number
   lastId?: number
@@ -65,7 +65,7 @@ export const pullMyFriendRequestList = (params: {
   return request.get<ImFriendRequestRespVO[]>({ url: '/im/friend-request/pull', params })
 }
 
-/** 按 id 单查「我相关」的申请记录（带越权过滤；WebSocket 通知到达后用） */
+/** 查询好友申请（仅申请人或接收人可见，否则返回空） */
 export const getMyFriendRequest = (id: number) => {
   return request.get<ImFriendRequestRespVO | null>({
     url: '/im/friend-request/get',

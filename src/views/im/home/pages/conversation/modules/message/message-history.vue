@@ -1,245 +1,13 @@
-<template>
-  <!--
-    历史消息弹窗（对齐微信 PC）
-    - 居中 dialog，title "与「X」聊天记录" / "「X 群」聊天记录(N)"
-    - 默认无筛选，全量倒序展示；点击 tab 落筛选 → 搜索框左侧出 chip × 可清
-    - 文件 / 图片 / 链接：直接落筛选；日期 / 群成员：弹 popover 二次选择再落
-    - "加载更早消息"：列表底部按钮，点击调 /im/message/{private,group}/list 拿一页 + prepend
-  -->
-  <el-dialog
-    v-model="visible"
-    :title="title"
-    width="640px"
-    append-to-body
-    class="im-message-history__dialog"
-    @open="onDialogOpen"
-  >
-    <div class="flex flex-col gap-3 h-[520px]">
-      <!-- 搜索区：activeFilter 存在时左侧出 chip × 可清，否则纯搜索框 -->
-      <div
-        class="im-message-history__searchbar flex items-center gap-2 px-3 py-1.5 rounded-md bg-[var(--el-fill-color-light)]"
-      >
-        <el-tag
-          v-if="activeFilter"
-          closable
-          size="small"
-          round
-          class="im-message-history__chip flex-shrink-0"
-          @close="clearFilter"
-        >
-          {{ filterChipLabel }}
-        </el-tag>
-        <Icon
-          v-else
-          icon="ant-design:search-outlined"
-          class="text-[var(--el-text-color-secondary)]"
-        />
-        <input
-          v-model="keyword"
-          type="text"
-          placeholder="搜索"
-          class="im-message-history__search-input flex-1 min-w-0 bg-transparent border-none outline-none text-sm text-[var(--el-text-color-primary)]"
-        />
-      </div>
-
-      <!-- Tab 行：文件 / 图片 / 语音 / 日期(popover) / 群成员(popover, 仅群聊)；底部一条分割线把 tab 区跟消息列表分开，对齐微信观感 -->
-      <div
-        class="flex gap-5 px-2 pb-2 text-sm flex-shrink-0 text-[#1989fa] border-b border-b-solid border-[var(--el-border-color-lighter)]"
-      >
-        <span
-          class="im-message-history__tab cursor-pointer"
-          :class="{ 'im-message-history__tab--active': activeFilter?.kind === 'file' }"
-          @click="setFilter({ kind: 'file' })"
-        >
-          文件
-        </span>
-        <span
-          class="im-message-history__tab cursor-pointer"
-          :class="{ 'im-message-history__tab--active': activeFilter?.kind === 'image' }"
-          @click="setFilter({ kind: 'image' })"
-        >
-          图片
-        </span>
-        <span
-          class="im-message-history__tab cursor-pointer"
-          :class="{ 'im-message-history__tab--active': activeFilter?.kind === 'voice' }"
-          @click="setFilter({ kind: 'voice' })"
-        >
-          语音
-        </span>
-        <!-- 日期：el-popover 包 el-calendar，确认后才落筛选 -->
-        <el-popover
-          v-model:visible="datePopoverVisible"
-          trigger="click"
-          placement="bottom"
-          :width="320"
-        >
-          <template #reference>
-            <span
-              class="im-message-history__tab cursor-pointer"
-              :class="{ 'im-message-history__tab--active': activeFilter?.kind === 'date' }"
-            >
-              日期
-            </span>
-          </template>
-          <div class="im-message-history__date-panel">
-            <div class="px-2 pt-1 pb-2 text-13px font-medium text-[var(--el-text-color-primary)]">
-              选择发送日期
-            </div>
-            <el-calendar v-model="datePickerValue" class="im-message-history__calendar" />
-            <div class="flex gap-2 justify-end px-2 pt-2">
-              <el-button size="small" @click="datePopoverVisible = false">取消</el-button>
-              <el-button size="small" type="primary" @click="onDateConfirm">确定</el-button>
-            </div>
-          </div>
-        </el-popover>
-        <!-- 群成员：仅群聊；popover 内自带搜索 + GroupMember 列表 -->
-        <el-popover
-          v-if="isGroup"
-          v-model:visible="memberPopoverVisible"
-          trigger="click"
-          placement="bottom"
-          :width="320"
-        >
-          <template #reference>
-            <span
-              class="im-message-history__tab cursor-pointer"
-              :class="{ 'im-message-history__tab--active': activeFilter?.kind === 'member' }"
-            >
-              群成员
-            </span>
-          </template>
-          <div>
-            <el-input v-model="memberSearchKeyword" placeholder="搜索群成员" size="small">
-              <template #prefix>
-                <Icon icon="ant-design:search-outlined" />
-              </template>
-            </el-input>
-            <div class="max-h-[360px] overflow-y-auto mt-2">
-              <GroupMember
-                v-for="member in filteredMembersForPicker"
-                :key="member.userId"
-                :member="member"
-                :height="44"
-                :clickable="false"
-                class="cursor-pointer hover:bg-[var(--el-fill-color)]"
-                @click="onMemberSelect(member)"
-              />
-              <div
-                v-if="filteredMembersForPicker.length === 0"
-                class="py-6 text-12px text-center text-[var(--el-text-color-disabled)]"
-              >
-                没有匹配的成员
-              </div>
-            </div>
-          </div>
-        </el-popover>
-      </div>
-
-      <!-- 消息列表 -->
-      <div class="flex-1 overflow-y-auto">
-        <template v-for="message in currentList" :key="message.id || message.clientMessageId">
-          <!-- 好友会话事件（FRIEND_ADD / FRIEND_DELETE）：居中灰色，不挂头像 / sender，
-               跟主聊天面板里 MessageItem 的渲染语义对齐 -->
-          <div
-            v-if="isFriendChatTip(message.type)"
-            class="px-4 py-3 text-12px text-center italic text-[var(--el-text-color-secondary)] border-b border-b-solid border-[var(--el-border-color-lighter)]"
-          >
-            <TipSegments :segments="resolveFriendNotificationSegments(message)" />
-          </div>
-
-          <!-- 群广播事件：跟好友事件同灰色样式，mention 段挂点击弹 UserInfoCard -->
-          <div
-            v-else-if="isGroupNotification(message.type)"
-            class="px-4 py-3 text-12px text-center italic text-[var(--el-text-color-secondary)] border-b border-b-solid border-[var(--el-border-color-lighter)]"
-          >
-            <TipSegments
-              :segments="resolveGroupNotificationSegments(message, resolveGroupMemberName(message))"
-            />
-          </div>
-
-          <!-- 普通消息行 -->
-          <div
-            v-else
-            class="im-message-history__row flex gap-3 items-start px-1 py-3 border-b border-b-solid border-[var(--el-border-color-lighter)]"
-          >
-            <UserAvatar
-              :url="getAvatar(message)"
-              :name="senderRealNicknameOf(message)"
-              :size="36"
-              :clickable="false"
-            />
-            <div class="flex-1 min-w-0">
-              <div
-                class="flex justify-between items-start text-12px text-[var(--el-text-color-secondary)]"
-              >
-                <span class="font-medium text-[var(--el-text-color-regular)]">
-                  {{ senderDisplayNameOf(message) }}
-                </span>
-                <span class="im-message-history__meta relative flex-shrink-0">
-                  <span class="block text-right">{{ formatHistoryTime(message.sendTime) }}</span>
-                  <!-- 定位到聊天位置：absolute 浮在时间下方，行 hover 才显示，
-                       不参与右侧栏 flex 排版（避免隐藏时占位让"我"和内容之间留空）；
-                       仅有真实 id 的消息才支持（本地占位消息不行） -->
-                  <span
-                    v-if="message.id && message.id > 0"
-                    class="im-message-history__locate"
-                    @click="locateMessage(message.id!)"
-                  >
-                    定位到聊天位置
-                  </span>
-                </span>
-              </div>
-
-              <div class="mt-1.5">
-                <!-- 撤回：单独走灰色 tip，sender 名段可点击 -->
-                <div
-                  v-if="message.type === ImContentType.RECALL"
-                  class="text-sm italic text-[var(--el-text-color-secondary)]"
-                >
-                  <TipSegments :segments="recallTipSegmentsOf(message)" />
-                </div>
-                <!-- 其它类型走 MessageBubble 复用主聊天气泡 -->
-                <MessageBubble
-                  v-else
-                  :type="message.type"
-                  :content="message.content"
-                  @open-merge="openMergeDetail?.($event)"
-                />
-              </div>
-            </div>
-          </div>
-        </template>
-
-        <div
-          v-if="currentList.length === 0"
-          class="py-10 text-center text-13px text-[var(--el-text-color-disabled)]"
-        >
-          {{ keyword || activeFilter ? '没有匹配的消息' : '暂无消息' }}
-        </div>
-
-        <!-- 消息倒序展示，加载入口放在历史消息一侧；筛选无结果时也保留，继续加载可能命中 -->
-        <div
-          v-if="hasMore && allMessages.length > 0"
-          class="py-3 text-center border-t border-t-solid border-[var(--el-border-color-lighter)]"
-        >
-          <el-button :loading="loadingMore" link type="primary" @click="loadEarlier">
-            加载更早消息
-          </el-button>
-        </div>
-        <!-- 已有消息但没有更多历史时显示到底提示，避免与上方的无匹配空态重复 -->
-        <div
-          v-else-if="!hasMore && currentList.length > 0"
-          class="py-3 text-12px text-center text-[var(--el-text-color-disabled)]"
-        >
-          没有更早的消息了
-        </div>
-      </div>
-    </div>
-  </el-dialog>
-</template>
-
 <script lang="ts" setup>
+import type {
+  TextMessage,
+  FileMessage,
+  CardMessage,
+  FaceMessage,
+  MergeMessage
+} from '@/views/im/utils/message'
+import type { Message } from '@/views/im/home/types'
+import type { GroupMemberLite } from '../../../../components/group'
 import { compareId, isPositiveId } from '@/utils/id'
 
 import { computed, inject, ref, watch } from 'vue'
@@ -249,10 +17,10 @@ import { formatHistoryTime } from '@/views/im/utils/time'
 import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 import { useUserStore } from '@/store/modules/user'
-import { useConversationStore } from '../../../../store/conversationStore'
-import { useMessageStore } from '../../../../store/messageStore'
-import { useGroupStore } from '../../../../store/groupStore'
-import { useFriendStore } from '../../../../store/friendStore'
+import { useConversationStore } from '../../../../store/conversation-store'
+import { useMessageStore } from '../../../../store/message-store'
+import { useGroupStore } from '../../../../store/group-store'
+import { useFriendStore } from '../../../../store/friend-store'
 import { IM_MERGE_DETAIL_DIALOG_KEY } from './forward/keys'
 import {
   getMemberDisplayName,
@@ -269,27 +37,18 @@ import {
   buildRecallTip,
   buildRecallTipSegments
 } from '@/views/im/utils/conversation'
-import { useMessagePuller } from '@/views/im/home/composables/useMessagePuller'
-import { useVoicePlayer } from '@/views/im/home/composables/useVoicePlayer'
+import { useMessagePuller } from '@/views/im/home/composables/use-message-puller'
+import { useVoicePlayer } from '@/views/im/home/composables/use-voice-player'
 import {
   ImConversationType,
   ImContentType,
   isFriendChatTip,
   isGroupNotification
 } from '@/views/im/utils/constants'
-import {
-  parseMessage,
-  getCardLabelInfo,
-  type TextMessage,
-  type FileMessage,
-  type CardMessage,
-  type FaceMessage,
-  type MergeMessage
-} from '@/views/im/utils/message'
-import type { Message } from '@/views/im/home/types'
+import { parseMessage, getCardLabelInfo } from '@/views/im/utils/message'
 import { getClientConversationId } from '@/views/im/utils/db'
-import type { GroupMemberLite } from '../../../../components'
-import { UserAvatar, GroupMember } from '../../../../components'
+import { UserAvatar } from '../../../../components/user'
+import { GroupMember } from '../../../../components/group'
 import MessageBubble from './message-bubble.vue'
 import TipSegments from './tip-segments.vue'
 
@@ -677,6 +436,247 @@ function locateMessage(messageId: number) {
   visible.value = false
 }
 </script>
+
+<template>
+  <!--
+    历史消息弹窗（对齐微信 PC）
+    - 居中 dialog，title "与「X」聊天记录" / "「X 群」聊天记录(N)"
+    - 默认无筛选，全量倒序展示；点击 tab 落筛选 → 搜索框左侧出 chip × 可清
+    - 文件 / 图片 / 链接：直接落筛选；日期 / 群成员：弹 popover 二次选择再落
+    - "加载更早消息"：列表底部按钮，点击调 /im/message/{private,group}/list 拿一页 + prepend
+  -->
+  <el-dialog
+    v-model="visible"
+    :title="title"
+    width="640px"
+    append-to-body
+    class="im-message-history__dialog"
+    @open="onDialogOpen"
+  >
+    <div class="flex flex-col gap-3 h-[520px]">
+      <!-- 搜索区：activeFilter 存在时左侧出 chip × 可清，否则纯搜索框 -->
+      <div
+        class="im-message-history__searchbar flex items-center gap-2 px-3 py-1.5 rounded-md bg-[var(--el-fill-color-light)]"
+      >
+        <el-tag
+          v-if="activeFilter"
+          closable
+          size="small"
+          round
+          class="im-message-history__chip flex-shrink-0"
+          @close="clearFilter"
+        >
+          {{ filterChipLabel }}
+        </el-tag>
+        <Icon
+          v-else
+          icon="ant-design:search-outlined"
+          class="text-[var(--el-text-color-secondary)]"
+        />
+        <input
+          v-model="keyword"
+          type="text"
+          placeholder="搜索"
+          class="im-message-history__search-input flex-1 min-w-0 bg-transparent border-none outline-none text-sm text-[var(--el-text-color-primary)]"
+        />
+      </div>
+
+      <!-- Tab 行：文件 / 图片 / 语音 / 日期(popover) / 群成员(popover, 仅群聊)；底部一条分割线把 tab 区跟消息列表分开，对齐微信观感 -->
+      <div
+        class="flex gap-5 px-2 pb-2 text-sm flex-shrink-0 text-[#1989fa] border-b border-b-solid border-[var(--el-border-color-lighter)]"
+      >
+        <span
+          class="im-message-history__tab cursor-pointer"
+          :class="{ 'im-message-history__tab--active': activeFilter?.kind === 'file' }"
+          @click="setFilter({ kind: 'file' })"
+        >
+          文件
+        </span>
+        <span
+          class="im-message-history__tab cursor-pointer"
+          :class="{ 'im-message-history__tab--active': activeFilter?.kind === 'image' }"
+          @click="setFilter({ kind: 'image' })"
+        >
+          图片
+        </span>
+        <span
+          class="im-message-history__tab cursor-pointer"
+          :class="{ 'im-message-history__tab--active': activeFilter?.kind === 'voice' }"
+          @click="setFilter({ kind: 'voice' })"
+        >
+          语音
+        </span>
+        <!-- 日期：el-popover 包 el-calendar，确认后才落筛选 -->
+        <el-popover
+          v-model:visible="datePopoverVisible"
+          trigger="click"
+          placement="bottom"
+          :width="320"
+        >
+          <template #reference>
+            <span
+              class="im-message-history__tab cursor-pointer"
+              :class="{ 'im-message-history__tab--active': activeFilter?.kind === 'date' }"
+            >
+              日期
+            </span>
+          </template>
+          <div class="im-message-history__date-panel">
+            <div class="px-2 pt-1 pb-2 text-13px font-medium text-[var(--el-text-color-primary)]">
+              选择发送日期
+            </div>
+            <el-calendar v-model="datePickerValue" class="im-message-history__calendar" />
+            <div class="flex gap-2 justify-end px-2 pt-2">
+              <el-button size="small" @click="datePopoverVisible = false">取消</el-button>
+              <el-button size="small" type="primary" @click="onDateConfirm">确定</el-button>
+            </div>
+          </div>
+        </el-popover>
+        <!-- 群成员：仅群聊；popover 内自带搜索 + GroupMember 列表 -->
+        <el-popover
+          v-if="isGroup"
+          v-model:visible="memberPopoverVisible"
+          trigger="click"
+          placement="bottom"
+          :width="320"
+        >
+          <template #reference>
+            <span
+              class="im-message-history__tab cursor-pointer"
+              :class="{ 'im-message-history__tab--active': activeFilter?.kind === 'member' }"
+            >
+              群成员
+            </span>
+          </template>
+          <div>
+            <el-input v-model="memberSearchKeyword" placeholder="搜索群成员" size="small">
+              <template #prefix>
+                <Icon icon="ant-design:search-outlined" />
+              </template>
+            </el-input>
+            <div class="max-h-[360px] overflow-y-auto mt-2">
+              <GroupMember
+                v-for="member in filteredMembersForPicker"
+                :key="member.userId"
+                :member="member"
+                :height="44"
+                :clickable="false"
+                class="cursor-pointer hover:bg-[var(--el-fill-color)]"
+                @click="onMemberSelect(member)"
+              />
+              <div
+                v-if="filteredMembersForPicker.length === 0"
+                class="py-6 text-12px text-center text-[var(--el-text-color-disabled)]"
+              >
+                没有匹配的成员
+              </div>
+            </div>
+          </div>
+        </el-popover>
+      </div>
+
+      <!-- 消息列表 -->
+      <div class="flex-1 overflow-y-auto">
+        <template v-for="message in currentList" :key="message.id || message.clientMessageId">
+          <!-- 好友会话事件（FRIEND_ADD / FRIEND_DELETE）：居中灰色，不挂头像 / sender，
+               跟主聊天面板里 MessageItem 的渲染语义对齐 -->
+          <div
+            v-if="isFriendChatTip(message.type)"
+            class="px-4 py-3 text-12px text-center italic text-[var(--el-text-color-secondary)] border-b border-b-solid border-[var(--el-border-color-lighter)]"
+          >
+            <TipSegments :segments="resolveFriendNotificationSegments(message)" />
+          </div>
+
+          <!-- 群广播事件：跟好友事件同灰色样式，mention 段挂点击弹 UserInfoCard -->
+          <div
+            v-else-if="isGroupNotification(message.type)"
+            class="px-4 py-3 text-12px text-center italic text-[var(--el-text-color-secondary)] border-b border-b-solid border-[var(--el-border-color-lighter)]"
+          >
+            <TipSegments
+              :segments="resolveGroupNotificationSegments(message, resolveGroupMemberName(message))"
+            />
+          </div>
+
+          <!-- 普通消息行 -->
+          <div
+            v-else
+            class="im-message-history__row flex gap-3 items-start px-1 py-3 border-b border-b-solid border-[var(--el-border-color-lighter)]"
+          >
+            <UserAvatar
+              :url="getAvatar(message)"
+              :name="senderRealNicknameOf(message)"
+              :size="36"
+              :clickable="false"
+            />
+            <div class="flex-1 min-w-0">
+              <div
+                class="flex justify-between items-start text-12px text-[var(--el-text-color-secondary)]"
+              >
+                <span class="font-medium text-[var(--el-text-color-regular)]">
+                  {{ senderDisplayNameOf(message) }}
+                </span>
+                <span class="im-message-history__meta relative flex-shrink-0">
+                  <span class="block text-right">{{ formatHistoryTime(message.sendTime) }}</span>
+                  <!-- 定位到聊天位置：absolute 浮在时间下方，行 hover 才显示，
+                       不参与右侧栏 flex 排版（避免隐藏时占位让"我"和内容之间留空）；
+                       仅有真实 id 的消息才支持（本地占位消息不行） -->
+                  <span
+                    v-if="message.id && message.id > 0"
+                    class="im-message-history__locate"
+                    @click="locateMessage(message.id!)"
+                  >
+                    定位到聊天位置
+                  </span>
+                </span>
+              </div>
+
+              <div class="mt-1.5">
+                <!-- 撤回：单独走灰色 tip，sender 名段可点击 -->
+                <div
+                  v-if="message.type === ImContentType.RECALL"
+                  class="text-sm italic text-[var(--el-text-color-secondary)]"
+                >
+                  <TipSegments :segments="recallTipSegmentsOf(message)" />
+                </div>
+                <!-- 其它类型走 MessageBubble 复用主聊天气泡 -->
+                <MessageBubble
+                  v-else
+                  :type="message.type"
+                  :content="message.content"
+                  @open-merge="openMergeDetail?.($event)"
+                />
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <div
+          v-if="currentList.length === 0"
+          class="py-10 text-center text-13px text-[var(--el-text-color-disabled)]"
+        >
+          {{ keyword || activeFilter ? '没有匹配的消息' : '暂无消息' }}
+        </div>
+
+        <!-- 消息倒序展示，加载入口放在历史消息一侧；筛选无结果时也保留，继续加载可能命中 -->
+        <div
+          v-if="hasMore && allMessages.length > 0"
+          class="py-3 text-center border-t border-t-solid border-[var(--el-border-color-lighter)]"
+        >
+          <el-button :loading="loadingMore" link type="primary" @click="loadEarlier">
+            加载更早消息
+          </el-button>
+        </div>
+        <!-- 已有消息但没有更多历史时显示到底提示，避免与上方的无匹配空态重复 -->
+        <div
+          v-else-if="!hasMore && currentList.length > 0"
+          class="py-3 text-12px text-center text-[var(--el-text-color-disabled)]"
+        >
+          没有更早的消息了
+        </div>
+      </div>
+    </div>
+  </el-dialog>
+</template>
 
 <style scoped>
 /* :deep 穿透 el-tag 子组件 DOM；搜索区 chip 禁掉 hover 颜色过渡 / × 图标动效，避免在搜索区里有抖动感 */

@@ -1,3 +1,133 @@
+<script lang="ts" setup>
+import type { Conversation, Friend } from '../../../../types'
+import { computed, ref, watch } from 'vue'
+import { Icon } from '@/components/Icon'
+import { UserAvatar } from '../../../../components/user'
+import { GroupCreateDialog } from '../../../../components/group'
+import { useMessage } from '@/hooks/web/useMessage'
+
+import { useConversationStore } from '@/views/im/home/store/conversation-store'
+import { useFriendStore } from '@/views/im/home/store/friend-store'
+import { useGroupStore } from '@/views/im/home/store/group-store'
+import { getFriendDisplayName, getGroupDisplayName } from '@/views/im/utils/user'
+import { ImConversationType } from '@/views/im/utils/constants'
+
+defineOptions({ name: 'ImConversationPrivateSide' })
+
+const props = withDefaults(
+  defineProps<{
+    modelValue?: boolean // 抽屉开关（v-model）
+    conversation?: Conversation | null // 当前会话（取置顶 / 免打扰态）
+    friend?: Friend // 对方好友信息（取头像 / 昵称）
+  }>(),
+  {
+    modelValue: false
+  }
+)
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+  'open-history': [] // 点击 "查找聊天内容" 行 → 父组件打开 MessageHistory 弹窗
+}>()
+
+const visible = computed({
+  get: () => props.modelValue,
+  set: (value) => emit('update:modelValue', value)
+})
+
+const conversationStore = useConversationStore()
+const friendStore = useFriendStore()
+const groupStore = useGroupStore()
+const message = useMessage()
+
+const displayName = computed(() => (props.friend ? getFriendDisplayName(props.friend) : '')) // tile 标签 / 后续聊天界面用的展示名：备注优先
+
+const createGroupDialogRef = ref<InstanceType<typeof GroupCreateDialog>>() // 发起群聊弹窗 ref：handleOpenCreateGroup 调 open({ lockedIds }) 锁定对方
+
+/** 打开发起群聊弹窗：把对方默认勾上且不可取消，对应微信"基于私聊发起群聊" */
+function handleOpenCreateGroup() {
+  const lockedIds = props.friend ? [props.friend.friendUserId] : []
+  createGroupDialogRef.value?.open({ lockedIds })
+}
+
+const displayNamePopoverVisible = ref(false)
+const editDisplayName = ref('')
+
+// popover 弹出时把当前备注灌进编辑态，避免上次未保存的脏值
+watch(displayNamePopoverVisible, (open) => {
+  if (open) {
+    editDisplayName.value = props.friend?.displayName || ''
+  }
+})
+
+// 抽屉关闭时把还没收掉的 popover 一并清掉，避免下次打开闪一下
+watch(visible, (open) => {
+  if (!open) {
+    displayNamePopoverVisible.value = false
+  }
+})
+
+/** 备注 popover 点击保存 */
+async function handleSaveDisplayName() {
+  if (!props.friend) {
+    return
+  }
+  await friendStore.setFriendDisplayName(props.friend.friendUserId, editDisplayName.value)
+  displayNamePopoverVisible.value = false
+  message.success('保存成功')
+}
+
+/**
+ * 切免打扰：乐观双写 conversationStore + friendStore；后端失败回滚 conversation 状态，保持与 ConversationItem.handleMuted 一致
+ */
+function handleMutedChange(value: boolean | string | number) {
+  if (!props.conversation) {
+    return
+  }
+  const next = !!value
+  const { type, targetId } = props.conversation
+  conversationStore.setConversationSilent(type, targetId, next)
+  if (type !== ImConversationType.PRIVATE) {
+    return
+  }
+  friendStore.setFriendSilent(targetId, next).catch((error) => {
+    console.error('[IM ConversationPrivateSide] 切换免打扰失败', { targetId }, error)
+    const conversation = conversationStore.getConversation(type, targetId)
+    if (conversation?.silent === next) {
+      conversationStore.setConversationSilent(type, targetId, !next)
+    }
+  })
+}
+
+/** 切置顶：纯本地 conversationStore 排序态（无后端字段） */
+function handleTopChange(value: boolean | string | number) {
+  if (!props.conversation) {
+    return
+  }
+  conversationStore.setConversationTop(
+    props.conversation.type,
+    props.conversation.targetId,
+    !!value
+  )
+}
+
+/** 群创建成功：跳到新群会话 + 关掉本侧抽屉，让用户专注新群 */
+function handleGroupCreated(groupId: number) {
+  const group = groupStore.getGroup(groupId)
+  if (!group) {
+    return
+  }
+  conversationStore.openConversation(
+    groupId,
+    ImConversationType.GROUP,
+    getGroupDisplayName(group),
+    group.avatar || '',
+    { silent: !!group.silent }
+  )
+  visible.value = false
+}
+</script>
+
 <template>
   <!--
     私聊侧边抽屉
@@ -152,137 +282,6 @@
     <GroupCreateDialog ref="createGroupDialogRef" @created="handleGroupCreated" />
   </el-drawer>
 </template>
-
-<script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
-import { Icon } from '@/components/Icon'
-import { UserAvatar, GroupCreateDialog } from '../../../../components'
-import { useMessage } from '@/hooks/web/useMessage'
-
-import { useConversationStore } from '@/views/im/home/store/conversationStore'
-import { useFriendStore } from '@/views/im/home/store/friendStore'
-import { useGroupStore } from '@/views/im/home/store/groupStore'
-import { getFriendDisplayName, getGroupDisplayName } from '@/views/im/utils/user'
-import { ImConversationType } from '@/views/im/utils/constants'
-import type { Conversation, Friend } from '../../../../types'
-
-defineOptions({ name: 'ImConversationPrivateSide' })
-
-const props = withDefaults(
-  defineProps<{
-    modelValue?: boolean // 抽屉开关（v-model）
-    conversation?: Conversation | null // 当前会话（取置顶 / 免打扰态）
-    friend?: Friend // 对方好友信息（取头像 / 昵称）
-  }>(),
-  {
-    modelValue: false
-  }
-)
-
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-  'open-history': [] // 点击 "查找聊天内容" 行 → 父组件打开 MessageHistory 弹窗
-}>()
-
-const visible = computed({
-  get: () => props.modelValue,
-  set: (value) => emit('update:modelValue', value)
-})
-
-const conversationStore = useConversationStore()
-const friendStore = useFriendStore()
-const groupStore = useGroupStore()
-const message = useMessage()
-
-/** tile 标签 / 后续聊天界面用的展示名：备注优先 */
-const displayName = computed(() => (props.friend ? getFriendDisplayName(props.friend) : ''))
-
-/** 发起群聊弹窗 ref：handleOpenCreateGroup 调 open({ lockedIds }) 锁定对方 */
-const createGroupDialogRef = ref<InstanceType<typeof GroupCreateDialog>>()
-
-/** 打开发起群聊弹窗：把对方默认勾上且不可取消，对应微信"基于私聊发起群聊" */
-function handleOpenCreateGroup() {
-  const lockedIds = props.friend ? [props.friend.friendUserId] : []
-  createGroupDialogRef.value?.open({ lockedIds })
-}
-
-const displayNamePopoverVisible = ref(false)
-const editDisplayName = ref('')
-
-// popover 弹出时把当前备注灌进编辑态，避免上次未保存的脏值
-watch(displayNamePopoverVisible, (open) => {
-  if (open) {
-    editDisplayName.value = props.friend?.displayName || ''
-  }
-})
-
-// 抽屉关闭时把还没收掉的 popover 一并清掉，避免下次打开闪一下
-watch(visible, (open) => {
-  if (!open) {
-    displayNamePopoverVisible.value = false
-  }
-})
-
-/** 备注 popover 点击保存 */
-async function handleSaveDisplayName() {
-  if (!props.friend) {
-    return
-  }
-  await friendStore.setFriendDisplayName(props.friend.friendUserId, editDisplayName.value)
-  displayNamePopoverVisible.value = false
-  message.success('保存成功')
-}
-
-/**
- * 切免打扰：乐观双写 conversationStore + friendStore；后端失败回滚 conversation 状态，保持与 ConversationItem.handleMuted 一致
- */
-function handleMutedChange(value: boolean | string | number) {
-  if (!props.conversation) {
-    return
-  }
-  const next = !!value
-  const { type, targetId } = props.conversation
-  conversationStore.setConversationSilent(type, targetId, next)
-  if (type !== ImConversationType.PRIVATE) {
-    return
-  }
-  friendStore.setFriendSilent(targetId, next).catch((error) => {
-    console.error('[IM ConversationPrivateSide] 切换免打扰失败', { targetId }, error)
-    const conversation = conversationStore.getConversation(type, targetId)
-    if (conversation?.silent === next) {
-      conversationStore.setConversationSilent(type, targetId, !next)
-    }
-  })
-}
-
-/** 切置顶：纯本地 conversationStore 排序态（无后端字段） */
-function handleTopChange(value: boolean | string | number) {
-  if (!props.conversation) {
-    return
-  }
-  conversationStore.setConversationTop(
-    props.conversation.type,
-    props.conversation.targetId,
-    !!value
-  )
-}
-
-/** 群创建成功：跳到新群会话 + 关掉本侧抽屉，让用户专注新群 */
-function handleGroupCreated(groupId: number) {
-  const group = groupStore.getGroup(groupId)
-  if (!group) {
-    return
-  }
-  conversationStore.openConversation(
-    groupId,
-    ImConversationType.GROUP,
-    getGroupDisplayName(group),
-    group.avatar || '',
-    { silent: !!group.silent }
-  )
-  visible.value = false
-}
-</script>
 
 <style scoped>
 /* 「+」 tile： hover 时联动内部 icon-tile 走主色； 跨子元素的 hover 联动无法用单元素工具类表达 */

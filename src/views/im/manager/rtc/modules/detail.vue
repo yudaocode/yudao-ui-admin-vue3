@@ -1,44 +1,80 @@
+<script lang="ts" setup>
+import type { ImRtcCallManagerRespVO, ImRtcParticipantManagerRespVO } from '@/api/im/manager/rtc'
+
+import { getManagerRtcCallParticipantList } from '@/api/im/manager/rtc'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { resolveCallDuration } from '@/views/im/utils/time'
+
+defineOptions({ name: 'ImRtcCallDetail' })
+
+const drawerVisible = ref(false)
+const detailData = ref<ImRtcCallManagerRespVO>({} as ImRtcCallManagerRespVO)
+const loading = ref(false)
+const participants = ref<ImRtcParticipantManagerRespVO[]>([])
+
+const duration = computed(() =>
+  resolveCallDuration(detailData.value.acceptTime, detailData.value.endTime)
+) // 通话时长（接通到结束）；未接通显示 -
+
+/** 打开详情，加载参与者列表 */
+async function open(row: ImRtcCallManagerRespVO) {
+  detailData.value = row
+  drawerVisible.value = true
+  loading.value = true
+  try {
+    participants.value = await getManagerRtcCallParticipantList(row.id)
+  } finally {
+    loading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <el-drawer v-model="drawerVisible" title="通话记录详情" size="900px" :destroy-on-close="true">
     <!-- 基础信息 -->
     <el-descriptions :column="2" border>
-      <el-descriptions-item label="编号">{{ detail.id }}</el-descriptions-item>
-      <el-descriptions-item label="业务通话编号">{{ detail.room }}</el-descriptions-item>
+      <el-descriptions-item label="编号">{{ detailData.id }}</el-descriptions-item>
+      <el-descriptions-item label="业务通话编号">{{ detailData.room }}</el-descriptions-item>
       <el-descriptions-item label="发起人">
-        {{ detail.inviterNickname || '-' }} ({{ detail.inviterUserId }})
+        {{ detailData.inviterNickname || '-' }} ({{ detailData.inviterUserId }})
       </el-descriptions-item>
       <el-descriptions-item label="会话类型">
-        <dict-tag
+        <DictTag
           :type="DICT_TYPE.IM_RTC_CALL_CONVERSATION_TYPE"
-          :value="detail.conversationType"
+          :value="detailData.conversationType"
         />
       </el-descriptions-item>
       <el-descriptions-item label="群">
-        <span v-if="detail.groupId"> {{ detail.groupName || '-' }} ({{ detail.groupId }}) </span>
+        <span v-if="detailData.groupId">
+          {{ detailData.groupName || '-' }} ({{ detailData.groupId }})
+        </span>
         <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="媒体类型">
-        <dict-tag :type="DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE" :value="detail.mediaType" />
+        <DictTag :type="DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE" :value="detailData.mediaType" />
       </el-descriptions-item>
       <el-descriptions-item label="通话状态">
-        <dict-tag :type="DICT_TYPE.IM_RTC_CALL_STATUS" :value="detail.status" />
+        <DictTag :type="DICT_TYPE.IM_RTC_CALL_STATUS" :value="detailData.status" />
       </el-descriptions-item>
       <el-descriptions-item label="结束原因">
-        <dict-tag
-          v-if="detail.endReason"
+        <DictTag
+          v-if="detailData.endReason"
           :type="DICT_TYPE.IM_RTC_CALL_END_REASON"
-          :value="detail.endReason"
+          :value="detailData.endReason"
         />
         <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="发起时间">{{
-        formatDate(detail.startTime)
+        formatDate(detailData.startTime)
       }}</el-descriptions-item>
       <el-descriptions-item label="接通时间">
-        {{ detail.acceptTime ? formatDate(detail.acceptTime) : '-' }}
+        {{ detailData.acceptTime ? formatDate(detailData.acceptTime) : '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="结束时间">
-        {{ detail.endTime ? formatDate(detail.endTime) : '-' }}
+        {{ detailData.endTime ? formatDate(detailData.endTime) : '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="通话时长">{{ duration }}</el-descriptions-item>
     </el-descriptions>
@@ -52,12 +88,12 @@
       </el-table-column>
       <el-table-column label="参与角色" prop="role" width="120" align="center">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_RTC_PARTICIPANT_ROLE" :value="row.role" />
+          <DictTag :type="DICT_TYPE.IM_RTC_PARTICIPANT_ROLE" :value="row.role" />
         </template>
       </el-table-column>
       <el-table-column label="参与状态" prop="status" width="120" align="center">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_RTC_PARTICIPANT_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.IM_RTC_PARTICIPANT_STATUS" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -80,35 +116,3 @@
     </el-table>
   </el-drawer>
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter, formatDate } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-import type { ImRtcCallManagerRespVO, ImRtcParticipantManagerRespVO } from '@/api/im/manager/rtc'
-import { getManagerRtcCallParticipantList } from '@/api/im/manager/rtc'
-import { resolveCallDuration } from '@/views/im/utils/time'
-
-defineOptions({ name: 'ImRtcCallDetail' })
-
-const drawerVisible = ref(false)
-const detail = ref<ImRtcCallManagerRespVO>({} as ImRtcCallManagerRespVO)
-const loading = ref(false)
-const participants = ref<ImRtcParticipantManagerRespVO[]>([])
-
-/** 通话时长（接通到结束）；未接通显示 - */
-const duration = computed(() => resolveCallDuration(detail.value.acceptTime, detail.value.endTime))
-
-/** 打开详情，加载参与者 */
-const open = async (row: ImRtcCallManagerRespVO) => {
-  detail.value = row
-  drawerVisible.value = true
-  loading.value = true
-  try {
-    participants.value = await getManagerRtcCallParticipantList(row.id)
-  } finally {
-    loading.value = false
-  }
-}
-
-defineExpose({ open })
-</script>

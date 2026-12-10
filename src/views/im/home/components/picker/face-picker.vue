@@ -1,3 +1,159 @@
+<script lang="ts" setup>
+import type { ImFacePackUserItemRespVO } from '@/api/im/face/pack'
+import type { ImFaceUserItemRespVO } from '@/api/im/face/user-item'
+import { computed, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { ElMessage } from 'element-plus'
+
+import { Icon } from '@/components/Icon'
+import { updateFile } from '@/api/infra/file'
+import { useFaceStore } from '@/views/im/home/store/face-store'
+import { IM_EMOJI_LIST } from '@/views/im/utils/emoji'
+import { probeImageSize } from '@/views/im/utils/image'
+
+defineOptions({ name: 'ImFacePicker' })
+
+/** 面板模式 */
+type FacePickerMode = 'full' | 'emoji'
+
+const props = withDefaults(
+  defineProps<{
+    visible: boolean
+    mode?: FacePickerMode // full：emoji + 个人表情 + 系统包（聊天主输入用）；emoji：仅 emoji（留言 / 评论场景）
+  }>(),
+  { mode: 'full' }
+)
+
+const emit = defineEmits<{
+  'update:visible': [value: boolean]
+  /** 选中 Unicode emoji（如 😀），调用方应插入到输入框走 TEXT 通道 */
+  'select-emoji': [emoji: string]
+  /** 选中表情贴图，调用方应走 FACE 消息发送 */
+  'select-face': [face: { url: string; width: number; height: number; name?: string }]
+}>()
+
+const rootRef = useTemplateRef<HTMLDivElement>('rootRef')
+const uploadInputRef = useTemplateRef<HTMLInputElement>('uploadInputRef')
+
+const faceStore = useFaceStore()
+
+/** tab 标识常量；pack:N 类用 packTabKey() 拼出，避免散落字符串字面量 */
+const FACE_TAB = {
+  EMOJI: 'emoji',
+  MINE: 'mine'
+} as const
+
+/** 拼出系统表情包的 tab 标识 */
+function packTabKey(packId: number) {
+  return `pack:${packId}`
+}
+
+const activeTab = ref<string>(FACE_TAB.EMOJI)
+
+const isFullMode = computed(() => props.mode === 'full') // 是否完整模式（含个人 / 系统包 tab）
+
+const uploading = ref(false) // 上传中标记，避免连续点击触发并发上传
+
+/** 选 emoji 字符：插到输入框；选完不关面板，方便用户连发多个 */
+function handleSelectEmoji(emoji: string) {
+  emit('select-emoji', emoji)
+}
+
+/** 选个人表情：直接发；点完关面板，对齐微信 */
+function handleSelectFaceUserItem(item: ImFaceUserItemRespVO) {
+  emit('select-face', { url: item.url, width: item.width, height: item.height, name: item.name })
+  emit('update:visible', false)
+}
+
+/** 选系统表情包内表情：直接发；点完关面板 */
+function handleSelectPackItem(item: ImFacePackUserItemRespVO) {
+  emit('select-face', { url: item.url, width: item.width, height: item.height, name: item.name })
+  emit('update:visible', false)
+}
+
+/** 长按 / 右键删除个人表情 */
+async function handleDeleteUserItem(item: ImFaceUserItemRespVO) {
+  if (!confirm('确认删除该表情？')) {
+    return
+  }
+  await faceStore.removeFaceUserItem(item.id)
+}
+
+/** 点 + 触发文件选择 */
+function onUploadClick() {
+  uploadInputRef.value?.click()
+}
+
+/** 文件选完即上传，成功后写入 faceStore 个人表情列表 */
+async function onUploadPicked(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) {
+    return
+  }
+  uploading.value = true
+  let size: { width: number; height: number }
+  try {
+    size = await probeImageSize(file)
+  } catch (err) {
+    console.warn('[IM] 解析个人表情失败', err)
+    ElMessage.error('图片解析失败')
+    uploading.value = false
+    return
+  }
+
+  try {
+    const form = new FormData()
+    form.append('file', file)
+    const uploadRes = (await updateFile(form)) as { data?: string }
+    const url = uploadRes?.data
+    if (!url) {
+      ElMessage.error('上传失败')
+      return
+    }
+    const payload = { url, width: size.width, height: size.height }
+    await faceStore.addFaceUserItem(payload)
+  } catch (error) {
+    console.warn('[IM FacePicker] 上传个人表情失败', error)
+    ElMessage.error('上传失败')
+  } finally {
+    uploading.value = false
+  }
+}
+
+/** 面板展开时拉数据 + 挂全局 click；mode='emoji' 时不拉系统包 / 个人表情 */
+watch(
+  () => props.visible,
+  (visible) => {
+    if (visible) {
+      document.addEventListener('click', handleDocumentClick)
+      if (isFullMode.value) {
+        // 系统包通常已被 home onMounted 预拉过；ensureXxx 内部 promise 缓存避免重复请求
+        void faceStore.ensureFacePackList()
+        void faceStore.ensureFaceUserItemList()
+      }
+    } else {
+      document.removeEventListener('click', handleDocumentClick)
+    }
+  },
+  { immediate: true }
+)
+
+/** 点击面板外部关闭 */
+function handleDocumentClick(e: MouseEvent) {
+  if (!props.visible || !rootRef.value) {
+    return
+  }
+  if (!rootRef.value.contains(e.target as Node)) {
+    emit('update:visible', false)
+  }
+}
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleDocumentClick)
+})
+</script>
+
 <template>
   <!--
     表情面板（多 tab）：emoji / 个人表情 / N 个系统表情包
@@ -185,162 +341,6 @@
     />
   </div>
 </template>
-
-<script lang="ts" setup>
-import { computed, onUnmounted, ref, useTemplateRef, watch } from 'vue'
-import { ElMessage } from 'element-plus'
-
-import { Icon } from '@/components/Icon'
-import { updateFile } from '@/api/infra/file'
-import { useFaceStore } from '@/views/im/home/store/faceStore'
-import { IM_EMOJI_LIST } from '@/views/im/utils/emoji'
-import { probeImageSize } from '@/views/im/utils/image'
-import type { ImFacePackUserItemRespVO } from '@/api/im/face/pack'
-import type { ImFaceUserItemRespVO } from '@/api/im/face/user-item'
-
-defineOptions({ name: 'ImFacePicker' })
-
-/** 面板模式 */
-type FacePickerMode = 'full' | 'emoji'
-
-const props = withDefaults(
-  defineProps<{
-    visible: boolean
-    /** full：emoji + 个人表情 + 系统包（聊天主输入用）；emoji：仅 emoji（留言 / 评论场景） */
-    mode?: FacePickerMode
-  }>(),
-  { mode: 'full' }
-)
-
-const emit = defineEmits<{
-  'update:visible': [value: boolean]
-  /** 选中 Unicode emoji（如 😀），调用方应插入到输入框走 TEXT 通道 */
-  'select-emoji': [emoji: string]
-  /** 选中表情贴图，调用方应走 FACE 消息发送 */
-  'select-face': [face: { url: string; width: number; height: number; name?: string }]
-}>()
-
-const rootRef = useTemplateRef<HTMLDivElement>('rootRef')
-const uploadInputRef = useTemplateRef<HTMLInputElement>('uploadInputRef')
-
-const faceStore = useFaceStore()
-
-/** tab 标识常量；pack:N 类用 packTabKey() 拼出，避免散落字符串字面量 */
-const FACE_TAB = {
-  EMOJI: 'emoji',
-  MINE: 'mine'
-} as const
-const packTabKey = (packId: number) => `pack:${packId}`
-
-/** 当前激活的 tab */
-const activeTab = ref<string>(FACE_TAB.EMOJI)
-
-/** 是否完整模式（含个人 / 系统包 tab） */
-const isFullMode = computed(() => props.mode === 'full')
-
-/** 上传中标记，避免连续点击触发并发上传 */
-const uploading = ref(false)
-
-/** 选 emoji 字符：插到输入框；选完不关面板，方便用户连发多个 */
-function handleSelectEmoji(emoji: string) {
-  emit('select-emoji', emoji)
-}
-
-/** 选个人表情：直接发；点完关面板，对齐微信 */
-function handleSelectFaceUserItem(item: ImFaceUserItemRespVO) {
-  emit('select-face', { url: item.url, width: item.width, height: item.height, name: item.name })
-  emit('update:visible', false)
-}
-
-/** 选系统表情包内表情：直接发；点完关面板 */
-function handleSelectPackItem(item: ImFacePackUserItemRespVO) {
-  emit('select-face', { url: item.url, width: item.width, height: item.height, name: item.name })
-  emit('update:visible', false)
-}
-
-/** 长按 / 右键删除个人表情 */
-async function handleDeleteUserItem(item: ImFaceUserItemRespVO) {
-  if (!confirm('确认删除该表情？')) {
-    return
-  }
-  await faceStore.removeFaceUserItem(item.id)
-}
-
-/** 点 + 触发文件选择 */
-function onUploadClick() {
-  uploadInputRef.value?.click()
-}
-
-/** 文件选完即上传，成功后写入 faceStore 个人表情列表 */
-async function onUploadPicked(e: Event) {
-  const input = e.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (!file) {
-    return
-  }
-  uploading.value = true
-  let size: { width: number; height: number }
-  try {
-    size = await probeImageSize(file)
-  } catch (err) {
-    console.warn('[IM] 解析个人表情失败', err)
-    ElMessage.error('图片解析失败')
-    uploading.value = false
-    return
-  }
-
-  try {
-    const form = new FormData()
-    form.append('file', file)
-    const uploadRes = (await updateFile(form)) as { data?: string }
-    const url = uploadRes?.data
-    if (!url) {
-      ElMessage.error('上传失败')
-      return
-    }
-    const payload = { url, width: size.width, height: size.height }
-    await faceStore.addFaceUserItem(payload)
-  } catch (error) {
-    console.warn('[IM FacePicker] 上传个人表情失败', error)
-    ElMessage.error('上传失败')
-  } finally {
-    uploading.value = false
-  }
-}
-
-/** 面板展开时拉数据 + 挂全局 click；mode='emoji' 时不拉系统包 / 个人表情 */
-watch(
-  () => props.visible,
-  (visible) => {
-    if (visible) {
-      document.addEventListener('click', handleDocumentClick)
-      if (isFullMode.value) {
-        // 系统包通常已被 home onMounted 预拉过；ensureXxx 内部 promise 缓存避免重复请求
-        void faceStore.ensureFacePackList()
-        void faceStore.ensureFaceUserItemList()
-      }
-    } else {
-      document.removeEventListener('click', handleDocumentClick)
-    }
-  },
-  { immediate: true }
-)
-
-/** 点击面板外部关闭 */
-function handleDocumentClick(e: MouseEvent) {
-  if (!props.visible || !rootRef.value) {
-    return
-  }
-  if (!rootRef.value.contains(e.target as Node)) {
-    emit('update:visible', false)
-  }
-}
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleDocumentClick)
-})
-</script>
 
 <style scoped>
 /* 底部小三角：指向触发图标，仿微信 PC 气泡指针；left 偏移对应表情按钮（工具栏 1st icon） */

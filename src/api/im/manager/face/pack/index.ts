@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** 管理后台 - IM 表情包分页 Request VO */
 export interface ImFacePackPageReqVO extends PageParam {
   name?: string // 表情包名称，模糊匹配
-  status?: number // 状态，参见 CommonStatusEnum 枚举类
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -13,7 +13,7 @@ export interface ImFacePackSaveReqVO {
   name: string // 表情包名称
   icon?: string // 表情包图标
   sort: number // 排序
-  status: number // 状态，参见 CommonStatusEnum 枚举类（0 启用 / 1 禁用）
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 管理后台 - IM 表情包 Response VO */
@@ -22,11 +22,11 @@ export interface ImFacePackRespVO {
   name: string // 表情包名称
   icon?: string // 表情包图标
   sort: number // 排序
-  status: number // 状态，参见 CommonStatusEnum 枚举类
+  status: number // 状态，参见 CommonStatusEnum 枚举
   createTime: Date // 创建时间
 }
 
-/** 获得表情包分页 */
+/** 查询表情包分页 */
 export const getManagerFacePackPage = async (params: ImFacePackPageReqVO) => {
   return await request.get<PageResult<ImFacePackRespVO[]>>({
     url: '/im/manager/face-pack/page',
@@ -34,7 +34,7 @@ export const getManagerFacePackPage = async (params: ImFacePackPageReqVO) => {
   })
 }
 
-/** 获得表情包详情 */
+/** 查询表情包 */
 export const getManagerFacePack = async (id: number) => {
   return await request.get<ImFacePackRespVO>({ url: '/im/manager/face-pack/get', params: { id } })
 }
@@ -44,7 +44,7 @@ export const createManagerFacePack = async (data: ImFacePackSaveReqVO) => {
   return await request.post<number>({ url: '/im/manager/face-pack/create', data })
 }
 
-/** 修改表情包 */
+/** 更新表情包 */
 export const updateManagerFacePack = async (data: ImFacePackSaveReqVO) => {
   return await request.put<boolean>({ url: '/im/manager/face-pack/update', data })
 }

@@ -1,3 +1,104 @@
+<script lang="ts" setup>
+import type { Message } from '../../../../types'
+import { computed, ref, watch } from 'vue'
+import { Icon } from '@/components/Icon'
+import { useMessage } from '@/hooks/web/useMessage'
+import { ImConversationType, ImGroupMemberRole } from '@/views/im/utils/constants'
+import { unpinGroupMessage as apiUnpinGroupMessage } from '@/api/im/group'
+import { getSenderDisplayName, isGroupQuit } from '@/views/im/utils/user'
+import { resolveConversationLastContent } from '@/views/im/utils/conversation'
+import { getCurrentUserId } from '@/utils/auth'
+import { useGroupStore } from '../../../../store/group-store'
+
+defineOptions({ name: 'ImGroupPinnedMessage' })
+
+const props = defineProps<{
+  groupId: number // 当前群编号（自行从 groupStore 拿完整 Group，跟随响应式）
+}>()
+
+const emit = defineEmits<{
+  /** 点击置顶消息 → 父级 MessagePanel 滚动定位到原消息位置 */
+  locate: [messageId: number]
+}>()
+
+const groupStore = useGroupStore()
+const message = useMessage()
+
+const group = computed(() => groupStore.getGroup(props.groupId)) // 当前群（含 pinnedMessages）
+
+const expanded = ref(false)
+const removingId = ref<number | null>(null)
+
+/** 切群时重置展开 / 移除中状态：本地 ref 不跟随 groupId，否则上一群"展开"或"移除中"会带到新群 */
+watch(
+  () => props.groupId,
+  () => {
+    expanded.value = false
+    removingId.value = null
+  }
+)
+
+const pinnedMessages = computed<Message[]>(() => group.value?.pinnedMessages ?? []) // 当前群置顶消息列表（直接走 group.value，跟随响应式）
+
+const latest = computed(() => pinnedMessages.value[pinnedMessages.value.length - 1]) // 顶部胶囊展示的最新一条（即列表最后一条，pin 顺序追加）
+
+const canManage = computed(() => {
+  // 历史退群群：本地缓存残留时也不给「移除」入口
+  if (isGroupQuit(group.value)) {
+    return false
+  }
+  const myId = getCurrentUserId()
+  const role = group.value?.members?.find((m) => m.userId === myId)?.role
+  return role === ImGroupMemberRole.OWNER || role === ImGroupMemberRole.ADMIN
+}) // 当前用户是否群主 / 管理员（决定是否显示「移除」入口）
+
+/** 顶部胶囊点击：单条直接跳转原消息位置；多条切换展开 / 折叠 */
+function handleTopClick() {
+  if (pinnedMessages.value.length === 1) {
+    handleLocate(latest.value)
+    return
+  }
+  expanded.value = !expanded.value
+}
+
+/** 点击置顶消息行 → 触发跳转 + 收起弹出层 */
+function handleLocate(message: Message) {
+  if (!message.id) {
+    return
+  }
+  emit('locate', message.id)
+  expanded.value = false
+}
+
+/** 置顶消息发送人显示名 */
+function getSenderName(message: Message): string {
+  return group.value
+    ? getSenderDisplayName(message.senderId, ImConversationType.GROUP, group.value.id)
+    : ''
+}
+
+/** 置顶消息预览文本：复用会话最后一条摘要逻辑（[图片] / [文件] / 文本等） */
+function getPreview(message: Message): string {
+  return group.value
+    ? resolveConversationLastContent(message, ImConversationType.GROUP, group.value.id)
+    : ''
+}
+
+/** 移除置顶：调后端 API，loading 期间禁止重复点；后端广播 GROUP_MESSAGE_UNPIN 由 dispatcher 自动同步本地 */
+async function handleRemove(pinnedMessage: Message) {
+  if (!group.value || !pinnedMessage.id || removingId.value !== null) {
+    return
+  }
+  removingId.value = pinnedMessage.id
+  try {
+    await apiUnpinGroupMessage({ id: group.value.id, messageId: pinnedMessage.id })
+    message.success('已取消置顶')
+  } finally {
+    removingId.value = null
+  }
+}
+</script>
+
 <template>
   <!-- 群聊置顶消息：仅群聊 + 有置顶时显示，悬挂在群聊头部下方左上角；不占整行（对齐微信 PC） -->
   <div
@@ -72,108 +173,6 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
-import { Icon } from '@/components/Icon'
-import { useMessage } from '@/hooks/web/useMessage'
-import { ImConversationType, ImGroupMemberRole } from '@/views/im/utils/constants'
-import { unpinGroupMessage as apiUnpinGroupMessage } from '@/api/im/group'
-import { getSenderDisplayName, isGroupQuit } from '@/views/im/utils/user'
-import { resolveConversationLastContent } from '@/views/im/utils/conversation'
-import { getCurrentUserId } from '@/utils/auth'
-import { useGroupStore } from '../../../../store/groupStore'
-import type { Message } from '../../../../types'
-
-defineOptions({ name: 'ImGroupPinnedMessage' })
-
-const props = defineProps<{
-  /** 当前群编号（自行从 groupStore 拿完整 Group，跟随响应式） */
-  groupId: number
-}>()
-
-const emit = defineEmits<{
-  /** 点击置顶消息 → 父级 MessagePanel 滚动定位到原消息位置 */
-  locate: [messageId: number]
-}>()
-
-const groupStore = useGroupStore()
-const message = useMessage()
-
-const group = computed(() => groupStore.getGroup(props.groupId)) // 当前群（含 pinnedMessages）
-
-const expanded = ref(false)
-const removingId = ref<number | null>(null)
-
-// 切群时重置展开 / 移除中状态：本地 ref 不跟随 groupId，否则上一群"展开"或"移除中"会带到新群
-watch(
-  () => props.groupId,
-  () => {
-    expanded.value = false
-    removingId.value = null
-  }
-)
-
-const pinnedMessages = computed<Message[]>(() => group.value?.pinnedMessages ?? []) // 当前群置顶消息列表（直接走 group.value，跟随响应式）
-
-const latest = computed(() => pinnedMessages.value[pinnedMessages.value.length - 1]) // 顶部胶囊展示的最新一条（即列表最后一条，pin 顺序追加）
-
-const canManage = computed(() => {
-  // 历史退群群：本地缓存残留时也不给「移除」入口
-  if (isGroupQuit(group.value)) {
-    return false
-  }
-  const myId = getCurrentUserId()
-  const role = group.value?.members?.find((m) => m.userId === myId)?.role
-  return role === ImGroupMemberRole.OWNER || role === ImGroupMemberRole.ADMIN
-}) // 当前用户是否群主 / 管理员（决定是否显示「移除」入口）
-
-/** 顶部胶囊点击：单条直接跳转原消息位置；多条切换展开 / 折叠 */
-function handleTopClick() {
-  if (pinnedMessages.value.length === 1) {
-    handleLocate(latest.value)
-    return
-  }
-  expanded.value = !expanded.value
-}
-
-/** 点击置顶消息行 → 触发跳转 + 收起弹出层 */
-function handleLocate(message: Message) {
-  if (!message.id) {
-    return
-  }
-  emit('locate', message.id)
-  expanded.value = false
-}
-
-/** 置顶消息发送人显示名 */
-function getSenderName(message: Message): string {
-  return group.value
-    ? getSenderDisplayName(message.senderId, ImConversationType.GROUP, group.value.id)
-    : ''
-}
-
-/** 置顶消息预览文本：复用会话最后一条摘要逻辑（[图片] / [文件] / 文本等） */
-function getPreview(message: Message): string {
-  return group.value
-    ? resolveConversationLastContent(message, ImConversationType.GROUP, group.value.id)
-    : ''
-}
-
-/** 移除置顶：调后端 API，loading 期间禁止重复点；后端广播 GROUP_MESSAGE_UNPIN 由 dispatcher 自动同步本地 */
-async function handleRemove(pinnedMessage: Message) {
-  if (!group.value || !pinnedMessage.id || removingId.value !== null) {
-    return
-  }
-  removingId.value = pinnedMessage.id
-  try {
-    await apiUnpinGroupMessage({ id: group.value.id, messageId: pinnedMessage.id })
-    message.success('已取消置顶')
-  } finally {
-    removingId.value = null
-  }
-}
-</script>
 
 <style scoped>
 /* 弹出层朝上的三角箭头；走 ::before + 4 边 border 配色画，颜色跟弹出层 background 一致 */

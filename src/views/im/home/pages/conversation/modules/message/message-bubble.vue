@@ -1,3 +1,181 @@
+<script lang="ts" setup>
+import type {
+  AudioMessage,
+  CardMessage,
+  FaceMessage,
+  FileMessage,
+  ImageMessage,
+  MentionCandidate,
+  MergeMessage,
+  TextMessage,
+  VideoMessage
+} from '@/views/im/utils/message'
+import { computed, onBeforeUnmount } from 'vue'
+import { Icon } from '@/components/Icon'
+import { formatFileSize } from '@/utils/file'
+import { formatSeconds } from '@/utils/formatTime'
+
+import { ImContentType } from '@/views/im/utils/constants'
+import { MESSAGE_MERGE_PREVIEW_LINES } from '@/views/im/utils/config'
+import { parseMessage, parseTextSegments, getFileIconInfo } from '@/views/im/utils/message'
+import { summarizeMessageContent } from '@/views/im/utils/conversation'
+import { openSafeUrl } from '@/utils/url'
+import { CardBubble } from '@/views/im/home/components/card'
+import TipSegments from './tip-segments.vue'
+import { useVoicePlayer } from '@/views/im/home/composables/use-voice-player'
+import MaterialBubble from './material-bubble.vue'
+
+defineOptions({ name: 'ImMessageBubble' })
+
+const props = defineProps<{
+  type: number // 内容类型，对齐 ImContentType
+  content: string // 消息 content（JSON 字符串）
+  selfSend?: boolean // 是否自己发送，影响气泡配色（绿底 vs 灰底）
+  uploadProgress?: number | null // 媒体上传进度（0-100）；非 null 即视为上传中，渲染遮罩 / 进度条
+  mentions?: MentionCandidate[] // TEXT 气泡的 @ mention 候选名字；不传则文本里的 @xxx 退化为普通文本
+}>()
+
+const emit = defineEmits<{
+  /** 名片点击：调用方决定弹卡片 / 跳群等行为 */
+  'click-card': [card: CardMessage, e: MouseEvent]
+  /** 合并消息气泡点击：调用方决定开 dialog 或栈内 push */
+  'open-merge': [content: string]
+}>()
+
+const isText = computed(() => props.type === ImContentType.TEXT)
+const isImage = computed(() => props.type === ImContentType.IMAGE)
+const isFile = computed(() => props.type === ImContentType.FILE)
+const isVoice = computed(() => props.type === ImContentType.VOICE)
+const isVideo = computed(() => props.type === ImContentType.VIDEO)
+const isFace = computed(() => props.type === ImContentType.FACE)
+const isCard = computed(() => props.type === ImContentType.CARD)
+const isMerge = computed(() => props.type === ImContentType.MERGE)
+const isMaterial = computed(() => props.type === ImContentType.MATERIAL)
+
+const isUploading = computed(() => props.uploadProgress != null) // 媒体上传中：uploadProgress 非 null 即视为上传中
+const uploadProgress = computed(() => props.uploadProgress ?? 0)
+const uploadProgressText = computed(() => `${uploadProgress.value}%`)
+
+/**
+ * 单一 parse 入口：content 一变只 parse 一次，按 type 分发到下面 7 个 payload
+ *
+ * 各类型 payload 共用同一棵 JSON 树，避免 7 个 computed 各自重 parse 同一份 content
+ */
+const parsedContent = computed<unknown>(() => parseMessage(props.content))
+
+const textPayload = computed(() =>
+  isText.value ? (parsedContent.value as TextMessage | null) : null
+)
+
+/** 文本气泡 segment 数组：mention 高亮 + URL 自动识别 + 普通文本三段拼接 */
+const textSegments = computed(() => {
+  const content = textPayload.value?.content
+  if (!content) {
+    return []
+  }
+  return parseTextSegments(content, props.mentions || [])
+})
+const imagePayload = computed(() =>
+  isImage.value ? (parsedContent.value as ImageMessage | null) : null
+)
+const filePayload = computed(() =>
+  isFile.value ? (parsedContent.value as FileMessage | null) : null
+)
+const voicePayload = computed(() =>
+  isVoice.value ? (parsedContent.value as AudioMessage | null) : null
+)
+const videoPayload = computed(() =>
+  isVideo.value ? (parsedContent.value as VideoMessage | null) : null
+)
+const cardPayload = computed(() =>
+  isCard.value ? (parsedContent.value as CardMessage | null) : null
+)
+const mergePayload = computed(() =>
+  isMerge.value ? (parsedContent.value as MergeMessage | null) : null
+)
+
+const mergePreviewLines = computed(() => {
+  if (!mergePayload.value) {
+    return []
+  }
+  return mergePayload.value.messages
+    .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
+    .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`)
+}) // 合并消息内嵌前 N 条派生「{昵称}：{摘要}」
+
+const FACE_DIMENSION_MAX = 2048
+/** 表情 payload：非法宽高派生成 undefined，让 <img> 走 CSS max-w / max-h 兜底 */
+const facePayload = computed(() => {
+  if (!isFace.value) {
+    return null
+  }
+  const raw = parsedContent.value as FaceMessage | null
+  if (!raw) {
+    return null
+  }
+  const sanitize = (v: number | undefined) =>
+    v && v > 0 && v <= FACE_DIMENSION_MAX ? v : undefined
+  return { ...raw, width: sanitize(raw.width), height: sanitize(raw.height) }
+})
+
+const fileIconInfo = computed(() => getFileIconInfo(filePayload.value?.name)) // 文件图标 + 配色：按扩展名分发
+
+/** 文本 / 文件 / 语音气泡的整体 class（含 selfSend 配色 + ::before 三角的 side class） */
+function bubbleClass(variant: 'text' | 'file' | 'voice'): string[] {
+  const isSelf = props.selfSend
+  const side = isSelf ? 'message-bubble--self' : 'message-bubble--other'
+  switch (variant) {
+    case 'text':
+      return [
+        side,
+        isSelf
+          ? 'text-black bg-[#95ec69]'
+          : 'text-[var(--el-text-color-primary)] bg-[var(--el-fill-color-light)]'
+      ]
+    case 'file':
+      return [
+        side,
+        isSelf
+          ? 'bg-[#95ec69] border-[var(--el-border-color-lighter)]'
+          : 'bg-[var(--el-bg-color)] border-[var(--el-border-color-light)] hover:border-[#409eff]'
+      ]
+    case 'voice':
+      return [side, isSelf ? 'bg-[#95ec69]' : 'bg-[var(--el-fill-color-light)]']
+  }
+}
+
+/** 文件点击 → 新窗口下载；上传中跳过 */
+function handleFileClick() {
+  if (isUploading.value || !filePayload.value?.url) {
+    return
+  }
+  openSafeUrl(filePayload.value.url)
+}
+
+/** 语音点击：托管给 useVoicePlayer 全局互斥播放，新点的语音会停掉旧的 */
+const voicePlayer = useVoicePlayer()
+/**
+ * 实例级唯一播放 key：每个 MessageBubble 实例独立一份
+ *
+ * 不用 url 当 key 是为了避免「主面板 / 历史抽屉 / 合并详情同一条语音」共享身份：那样三处气泡会
+ * 同时显示播放态，且任何一处卸载都会 stop 掉别处仍可见的播放
+ */
+const voiceKey = Symbol('im-message-bubble-voice')
+const voicePlaying = computed(() => voicePlayer.isPlaying(voiceKey))
+function handleVoiceClick() {
+  const url = voicePayload.value?.url
+  if (!url) {
+    return
+  }
+  voicePlayer.play(voiceKey, url)
+}
+
+/** 气泡卸载兜底：传 key 让 stop 自己判别「是不是我」，不会误伤别人的播放 */
+onBeforeUnmount(() => {
+  voicePlayer.stop(voiceKey)
+})
+</script>
+
 <template>
   <!-- 文本：按 segment 渲染，mention 高亮可点击、URL 自动识别成可点击链接 -->
   <div
@@ -160,192 +338,6 @@
     [不支持的内容类型]
   </div>
 </template>
-
-<script lang="ts" setup>
-import { computed, onBeforeUnmount } from 'vue'
-import { Icon } from '@/components/Icon'
-import { formatFileSize } from '@/utils/file'
-import { formatSeconds } from '@/utils/formatTime'
-
-import { ImContentType } from '@/views/im/utils/constants'
-import { MESSAGE_MERGE_PREVIEW_LINES } from '@/views/im/utils/config'
-import {
-  parseMessage,
-  parseTextSegments,
-  getFileIconInfo,
-  type AudioMessage,
-  type CardMessage,
-  type FaceMessage,
-  type FileMessage,
-  type ImageMessage,
-  type MentionCandidate,
-  type MergeMessage,
-  type TextMessage,
-  type VideoMessage
-} from '@/views/im/utils/message'
-import { summarizeMessageContent } from '@/views/im/utils/conversation'
-import { openSafeUrl } from '@/utils/url'
-import { CardBubble } from '@/views/im/home/components'
-import TipSegments from './tip-segments.vue'
-import { useVoicePlayer } from '@/views/im/home/composables/useVoicePlayer'
-import MaterialBubble from './material-bubble.vue'
-
-defineOptions({ name: 'ImMessageBubble' })
-
-const props = defineProps<{
-  /** 内容类型，对齐 ImContentType */
-  type: number
-  /** 消息 content（JSON 字符串） */
-  content: string
-  /** 是否自己发送，影响气泡配色（绿底 vs 灰底） */
-  selfSend?: boolean
-  /** 媒体上传进度（0-100）；非 null 即视为上传中，渲染遮罩 / 进度条 */
-  uploadProgress?: number | null
-  /** TEXT 气泡的 @ mention 候选名字；不传则文本里的 @xxx 退化为普通文本 */
-  mentions?: MentionCandidate[]
-}>()
-
-const emit = defineEmits<{
-  /** 名片点击：调用方决定弹卡片 / 跳群等行为 */
-  'click-card': [card: CardMessage, e: MouseEvent]
-  /** 合并消息气泡点击：调用方决定开 dialog 或栈内 push */
-  'open-merge': [content: string]
-}>()
-
-/** 各 type 判定 */
-const isText = computed(() => props.type === ImContentType.TEXT)
-const isImage = computed(() => props.type === ImContentType.IMAGE)
-const isFile = computed(() => props.type === ImContentType.FILE)
-const isVoice = computed(() => props.type === ImContentType.VOICE)
-const isVideo = computed(() => props.type === ImContentType.VIDEO)
-const isFace = computed(() => props.type === ImContentType.FACE)
-const isCard = computed(() => props.type === ImContentType.CARD)
-const isMerge = computed(() => props.type === ImContentType.MERGE)
-const isMaterial = computed(() => props.type === ImContentType.MATERIAL)
-
-const isUploading = computed(() => props.uploadProgress != null) // 媒体上传中：uploadProgress 非 null 即视为上传中
-const uploadProgress = computed(() => props.uploadProgress ?? 0)
-const uploadProgressText = computed(() => `${uploadProgress.value}%`)
-
-/**
- * 单一 parse 入口：content 一变只 parse 一次，按 type 分发到下面 7 个 payload
- *
- * 各类型 payload 共用同一棵 JSON 树，避免 7 个 computed 各自重 parse 同一份 content
- */
-const parsedContent = computed<unknown>(() => parseMessage(props.content))
-
-const textPayload = computed(() =>
-  isText.value ? (parsedContent.value as TextMessage | null) : null
-)
-
-/** 文本气泡 segment 数组：mention 高亮 + URL 自动识别 + 普通文本三段拼接 */
-const textSegments = computed(() => {
-  const content = textPayload.value?.content
-  if (!content) {
-    return []
-  }
-  return parseTextSegments(content, props.mentions || [])
-})
-const imagePayload = computed(() =>
-  isImage.value ? (parsedContent.value as ImageMessage | null) : null
-)
-const filePayload = computed(() =>
-  isFile.value ? (parsedContent.value as FileMessage | null) : null
-)
-const voicePayload = computed(() =>
-  isVoice.value ? (parsedContent.value as AudioMessage | null) : null
-)
-const videoPayload = computed(() =>
-  isVideo.value ? (parsedContent.value as VideoMessage | null) : null
-)
-const cardPayload = computed(() =>
-  isCard.value ? (parsedContent.value as CardMessage | null) : null
-)
-const mergePayload = computed(() =>
-  isMerge.value ? (parsedContent.value as MergeMessage | null) : null
-)
-
-const mergePreviewLines = computed(() => {
-  if (!mergePayload.value) {
-    return []
-  }
-  return mergePayload.value.messages
-    .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
-    .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`)
-}) // 合并消息内嵌前 N 条派生「{昵称}：{摘要}」
-
-const FACE_DIMENSION_MAX = 2048
-/** 表情 payload：非法宽高派生成 undefined，让 <img> 走 CSS max-w / max-h 兜底 */
-const facePayload = computed(() => {
-  if (!isFace.value) {
-    return null
-  }
-  const raw = parsedContent.value as FaceMessage | null
-  if (!raw) {
-    return null
-  }
-  const sanitize = (v: number | undefined) =>
-    v && v > 0 && v <= FACE_DIMENSION_MAX ? v : undefined
-  return { ...raw, width: sanitize(raw.width), height: sanitize(raw.height) }
-})
-
-const fileIconInfo = computed(() => getFileIconInfo(filePayload.value?.name)) // 文件图标 + 配色：按扩展名分发
-
-/** 文本 / 文件 / 语音气泡的整体 class（含 selfSend 配色 + ::before 三角的 side class） */
-function bubbleClass(variant: 'text' | 'file' | 'voice'): string[] {
-  const isSelf = props.selfSend
-  const side = isSelf ? 'message-bubble--self' : 'message-bubble--other'
-  switch (variant) {
-    case 'text':
-      return [
-        side,
-        isSelf
-          ? 'text-black bg-[#95ec69]'
-          : 'text-[var(--el-text-color-primary)] bg-[var(--el-fill-color-light)]'
-      ]
-    case 'file':
-      return [
-        side,
-        isSelf
-          ? 'bg-[#95ec69] border-[var(--el-border-color-lighter)]'
-          : 'bg-[var(--el-bg-color)] border-[var(--el-border-color-light)] hover:border-[#409eff]'
-      ]
-    case 'voice':
-      return [side, isSelf ? 'bg-[#95ec69]' : 'bg-[var(--el-fill-color-light)]']
-  }
-}
-
-/** 文件点击 → 新窗口下载；上传中跳过 */
-function handleFileClick() {
-  if (isUploading.value || !filePayload.value?.url) {
-    return
-  }
-  openSafeUrl(filePayload.value.url)
-}
-
-/** 语音点击：托管给 useVoicePlayer 全局互斥播放，新点的语音会停掉旧的 */
-const voicePlayer = useVoicePlayer()
-/**
- * 实例级唯一播放 key：每个 MessageBubble 实例独立一份
- *
- * 不用 url 当 key 是为了避免「主面板 / 历史抽屉 / 合并详情同一条语音」共享身份：那样三处气泡会
- * 同时显示播放态，且任何一处卸载都会 stop 掉别处仍可见的播放
- */
-const voiceKey = Symbol('im-message-bubble-voice')
-const voicePlaying = computed(() => voicePlayer.isPlaying(voiceKey))
-function handleVoiceClick() {
-  const url = voicePayload.value?.url
-  if (!url) {
-    return
-  }
-  voicePlayer.play(voiceKey, url)
-}
-
-/** 气泡卸载兜底：传 key 让 stop 自己判别「是不是我」，不会误伤别人的播放 */
-onBeforeUnmount(() => {
-  voicePlayer.stop(voiceKey)
-})
-</script>
 
 <style scoped>
 /* 气泡尾巴小三角指向对应头像（对方在左、自己在右）；走 ::before + 4 边 border 配色画：透明 3 边 + 实色 1 边，

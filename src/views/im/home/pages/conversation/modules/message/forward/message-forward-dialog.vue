@@ -1,148 +1,6 @@
-<template>
-  <!--
-    转发消息（逐条 / 合并）：选目标会话 + 留言后批量发送
-    - dialog 壳本组件持有；选择 UI 委托 ConversationPickerPanel / FriendPickerPanel
-    - view='conversation'：选已有会话发送（默认视图）
-    - view='contact'：从「创建聊天」入口进入，选好友建群再转发，业务壳层切视图
-    - footer slot 塞预览卡（合并 / 逐条不同视觉）+ 留言 + 提交按钮
-    - 对外接口沿用：ref + open({ mode, messages, sourceConversation })
-  -->
-  <el-dialog
-    v-model="visible"
-    width="720px"
-    :close-on-click-modal="false"
-    class="im-picker-dialog im-forward-dialog"
-  >
-    <template #header>
-      <div class="flex gap-2 items-center">
-        <Icon
-          v-if="view === 'contact'"
-          icon="ant-design:arrow-left-outlined"
-          :size="16"
-          class="cursor-pointer im-forward-dialog__back"
-          @click="view = 'conversation'"
-        />
-        <span class="text-base text-[var(--el-text-color-primary)]">
-          {{ headerTitle }}
-        </span>
-      </div>
-    </template>
-
-    <div class="h-[480px]">
-      <!-- 会话视图：选已有会话转发 -->
-      <ConversationPickerPanel
-        v-if="view === 'conversation'"
-        v-model:selected-keys="selectedKeys"
-        :conversations="candidateConversations"
-        :recent-forward-conversation-keys="conversationStore.recentForwardConversationKeys"
-        :show-create-chat="true"
-        @create-chat="handleSwitchToContact"
-        @remove-recent="conversationStore.removeRecentForwardConversationKey"
-      >
-        <template #footer>
-          <div class="flex flex-col gap-3 px-4 py-3">
-            <!-- 合并模式预览：「[聊天记录] 标题 + 摘要列表」预览卡 -->
-            <div
-              v-if="state.mode === ImForwardMode.MERGE && mergePreview"
-              class="flex flex-col w-full overflow-hidden rounded-md bg-[var(--el-bg-color)] border border-solid border-[var(--el-border-color-lighter)]"
-            >
-              <div
-                class="px-3 py-2 text-sm font-medium truncate text-[var(--el-text-color-primary)]"
-              >
-                {{ mergePreview.title }}
-              </div>
-              <div class="flex flex-col px-3 pb-2 gap-0.5">
-                <div
-                  v-for="(line, idx) in mergePreview.lines"
-                  :key="idx"
-                  class="text-12px text-[var(--el-text-color-secondary)] truncate"
-                >
-                  {{ line }}
-                </div>
-              </div>
-              <div
-                class="px-3 py-1 text-12px border-t border-t-solid text-[var(--el-text-color-placeholder)] border-[var(--el-border-color-lighter)] bg-[var(--el-fill-color-lighter)]"
-              >
-                聊天记录
-              </div>
-            </div>
-
-            <!-- 逐条模式预览：消息数 + 首条摘要 -->
-            <div
-              v-else-if="state.mode === ImForwardMode.SINGLE && singlePreviewLines.length > 0"
-              class="flex flex-col w-full overflow-hidden rounded-md bg-[var(--el-bg-color)] border border-solid border-[var(--el-border-color-lighter)]"
-            >
-              <div class="flex flex-col px-3 py-2 gap-0.5">
-                <div
-                  v-for="(line, idx) in singlePreviewLines"
-                  :key="idx"
-                  class="text-13px text-[var(--el-text-color-primary)] truncate"
-                >
-                  {{ line }}
-                </div>
-              </div>
-              <div
-                class="px-3 py-1 text-12px border-t border-t-solid text-[var(--el-text-color-placeholder)] border-[var(--el-border-color-lighter)] bg-[var(--el-fill-color-lighter)]"
-              >
-                共 {{ state.messages.length }} 条消息
-              </div>
-            </div>
-
-            <!-- 留言（单行）：右侧表情按钮触发 FacePicker；选中 emoji 拼到末尾 -->
-            <div class="relative">
-              <el-input v-model="leaveMessage" :maxlength="100" placeholder="给朋友留言">
-                <template #suffix>
-                  <Icon
-                    icon="ant-design:smile-outlined"
-                    :size="18"
-                    class="cursor-pointer text-[var(--el-text-color-secondary)] hover:text-[var(--el-color-primary)]"
-                    @click.stop="emojiVisible = !emojiVisible"
-                  />
-                </template>
-              </el-input>
-              <FacePicker
-                v-model:visible="emojiVisible"
-                mode="emoji"
-                class="bottom-full right-0 mb-2"
-                @select-emoji="handleEmojiSelect"
-              />
-            </div>
-
-            <div class="flex gap-2 justify-end">
-              <el-button @click="visible = false">取消</el-button>
-              <el-button
-                type="primary"
-                :loading="sending"
-                :disabled="selectedKeys.length === 0"
-                @click="handleSend"
-              >
-                {{ confirmButtonText }}
-              </el-button>
-            </div>
-          </div>
-        </template>
-      </ConversationPickerPanel>
-
-      <!-- 好友视图：选好友建群后转发 -->
-      <FriendPickerPanel v-else v-model:selected-ids="selectedFriendIds" :friends="friends" />
-    </div>
-
-    <!-- 好友视图的 dialog footer：建群并转发 -->
-    <template v-if="view === 'contact'" #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button
-        type="primary"
-        :loading="sending"
-        :disabled="selectedFriendIds.length === 0"
-        @click="handleCreateGroupAndSend"
-      >
-        创建群聊并发送
-      </el-button>
-    </template>
-  </el-dialog>
-</template>
-
 <script lang="ts" setup>
+import type { ImForwardModeValue } from '@/views/im/utils/constants'
+import type { Conversation, FriendLite, Message } from '@/views/im/home/types'
 import { computed, reactive, ref } from 'vue'
 import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
@@ -153,18 +11,13 @@ import {
   ConversationPickerPanel,
   FriendPickerPanel
 } from '../../../../../components/picker'
-import { useConversationStore } from '@/views/im/home/store/conversationStore'
-import { useFriendStore } from '@/views/im/home/store/friendStore'
-import { useGroupStore } from '@/views/im/home/store/groupStore'
+import { useConversationStore } from '@/views/im/home/store/conversation-store'
+import { useFriendStore } from '@/views/im/home/store/friend-store'
+import { useGroupStore } from '@/views/im/home/store/group-store'
 import { getGroupDisplayName, isGroupQuit } from '@/views/im/utils/user'
-import { useMessageSender } from '@/views/im/home/composables/useMessageSender'
-import { useMessageMultiSelect } from '@/views/im/home/composables/useMessageMultiSelect'
-import {
-  ImConversationType,
-  ImForwardMode,
-  ImContentType,
-  type ImForwardModeValue
-} from '@/views/im/utils/constants'
+import { useMessageSender } from '@/views/im/home/composables/use-message-sender'
+import { useMessageMultiSelect } from '@/views/im/home/composables/use-message-multi-select'
+import { ImConversationType, ImForwardMode, ImContentType } from '@/views/im/utils/constants'
 import { MESSAGE_MERGE_PREVIEW_LINES } from '@/views/im/utils/config'
 import { getConversationKey, summarizeMessageContent } from '@/views/im/utils/conversation'
 import { buildDefaultGroupName } from '@/views/im/utils/group'
@@ -173,7 +26,6 @@ import {
   removeQuotePayload,
   serializeMessage
 } from '@/views/im/utils/message'
-import type { Conversation, FriendLite, Message } from '@/views/im/home/types'
 
 defineOptions({ name: 'ImMessageForwardDialog' })
 
@@ -430,6 +282,150 @@ async function handleCreateGroupAndSend() {
   }
 }
 </script>
+
+<template>
+  <!--
+    转发消息（逐条 / 合并）：选目标会话 + 留言后批量发送
+    - dialog 壳本组件持有；选择 UI 委托 ConversationPickerPanel / FriendPickerPanel
+    - view='conversation'：选已有会话发送（默认视图）
+    - view='contact'：从「创建聊天」入口进入，选好友建群再转发，业务壳层切视图
+    - footer slot 塞预览卡（合并 / 逐条不同视觉）+ 留言 + 提交按钮
+    - 对外接口沿用：ref + open({ mode, messages, sourceConversation })
+  -->
+  <el-dialog
+    v-model="visible"
+    width="720px"
+    :close-on-click-modal="false"
+    class="im-picker-dialog im-forward-dialog"
+  >
+    <template #header>
+      <div class="flex gap-2 items-center">
+        <Icon
+          v-if="view === 'contact'"
+          icon="ant-design:arrow-left-outlined"
+          :size="16"
+          class="cursor-pointer im-forward-dialog__back"
+          @click="view = 'conversation'"
+        />
+        <span class="text-base text-[var(--el-text-color-primary)]">
+          {{ headerTitle }}
+        </span>
+      </div>
+    </template>
+
+    <div class="h-[480px]">
+      <!-- 会话视图：选已有会话转发 -->
+      <ConversationPickerPanel
+        v-if="view === 'conversation'"
+        v-model:selected-keys="selectedKeys"
+        :conversations="candidateConversations"
+        :recent-forward-conversation-keys="conversationStore.recentForwardConversationKeys"
+        :show-create-chat="true"
+        @create-chat="handleSwitchToContact"
+        @remove-recent="conversationStore.removeRecentForwardConversationKey"
+      >
+        <template #footer>
+          <div class="flex flex-col gap-3 px-4 py-3">
+            <!-- 合并模式预览：「[聊天记录] 标题 + 摘要列表」预览卡 -->
+            <div
+              v-if="state.mode === ImForwardMode.MERGE && mergePreview"
+              class="flex flex-col w-full overflow-hidden rounded-md bg-[var(--el-bg-color)] border border-solid border-[var(--el-border-color-lighter)]"
+            >
+              <div
+                class="px-3 py-2 text-sm font-medium truncate text-[var(--el-text-color-primary)]"
+              >
+                {{ mergePreview.title }}
+              </div>
+              <div class="flex flex-col px-3 pb-2 gap-0.5">
+                <div
+                  v-for="(line, idx) in mergePreview.lines"
+                  :key="idx"
+                  class="text-12px text-[var(--el-text-color-secondary)] truncate"
+                >
+                  {{ line }}
+                </div>
+              </div>
+              <div
+                class="px-3 py-1 text-12px border-t border-t-solid text-[var(--el-text-color-placeholder)] border-[var(--el-border-color-lighter)] bg-[var(--el-fill-color-lighter)]"
+              >
+                聊天记录
+              </div>
+            </div>
+
+            <!-- 逐条模式预览：消息数 + 首条摘要 -->
+            <div
+              v-else-if="state.mode === ImForwardMode.SINGLE && singlePreviewLines.length > 0"
+              class="flex flex-col w-full overflow-hidden rounded-md bg-[var(--el-bg-color)] border border-solid border-[var(--el-border-color-lighter)]"
+            >
+              <div class="flex flex-col px-3 py-2 gap-0.5">
+                <div
+                  v-for="(line, idx) in singlePreviewLines"
+                  :key="idx"
+                  class="text-13px text-[var(--el-text-color-primary)] truncate"
+                >
+                  {{ line }}
+                </div>
+              </div>
+              <div
+                class="px-3 py-1 text-12px border-t border-t-solid text-[var(--el-text-color-placeholder)] border-[var(--el-border-color-lighter)] bg-[var(--el-fill-color-lighter)]"
+              >
+                共 {{ state.messages.length }} 条消息
+              </div>
+            </div>
+
+            <!-- 留言（单行）：右侧表情按钮触发 FacePicker；选中 emoji 拼到末尾 -->
+            <div class="relative">
+              <el-input v-model="leaveMessage" :maxlength="100" placeholder="给朋友留言">
+                <template #suffix>
+                  <Icon
+                    icon="ant-design:smile-outlined"
+                    :size="18"
+                    class="cursor-pointer text-[var(--el-text-color-secondary)] hover:text-[var(--el-color-primary)]"
+                    @click.stop="emojiVisible = !emojiVisible"
+                  />
+                </template>
+              </el-input>
+              <FacePicker
+                v-model:visible="emojiVisible"
+                mode="emoji"
+                class="bottom-full right-0 mb-2"
+                @select-emoji="handleEmojiSelect"
+              />
+            </div>
+
+            <div class="flex gap-2 justify-end">
+              <el-button @click="visible = false">取消</el-button>
+              <el-button
+                type="primary"
+                :loading="sending"
+                :disabled="selectedKeys.length === 0"
+                @click="handleSend"
+              >
+                {{ confirmButtonText }}
+              </el-button>
+            </div>
+          </div>
+        </template>
+      </ConversationPickerPanel>
+
+      <!-- 好友视图：选好友建群后转发 -->
+      <FriendPickerPanel v-else v-model:selected-ids="selectedFriendIds" :friends="friends" />
+    </div>
+
+    <!-- 好友视图的 dialog footer：建群并转发 -->
+    <template v-if="view === 'contact'" #footer>
+      <el-button @click="visible = false">取消</el-button>
+      <el-button
+        type="primary"
+        :loading="sending"
+        :disabled="selectedFriendIds.length === 0"
+        @click="handleCreateGroupAndSend"
+      >
+        创建群聊并发送
+      </el-button>
+    </template>
+  </el-dialog>
+</template>
 
 <style scoped lang="scss">
 /* 复用选择类弹窗的公共 mixin； 内部是 :deep 穿透 el-dialog 内部 header / body 的样式，无法替换为工具类 */

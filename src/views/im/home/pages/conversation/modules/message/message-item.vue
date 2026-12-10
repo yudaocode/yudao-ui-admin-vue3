@@ -1,197 +1,7 @@
-<template>
-  <!-- 时间分隔条：列表第一条 / 距上一条超过阈值时居中显示灰色时间 -->
-  <div
-    v-if="shouldShowTimeTip"
-    class="flex items-center justify-center px-4 py-2 text-12px text-[var(--el-text-color-disabled)]"
-  >
-    {{ formatTimeTip(message.sendTime) }}
-  </div>
-
-  <!-- 好友会话事件（FRIEND_ADD / FRIEND_DELETE）：跟群广播事件同灰色样式，文案固定 -->
-  <div
-    v-if="isFriendChatTipMessage"
-    class="flex items-center justify-center px-4 py-2 text-12px text-[var(--el-text-color-secondary)]"
-  >
-    <TipSegments :segments="friendChatTipSegments" />
-  </div>
-
-  <!-- 群广播事件：跟好友事件同灰色样式，mention 段挂点击弹 UserInfoCard -->
-  <div
-    v-else-if="isGroupNotificationMessage"
-    class="flex items-center justify-center px-4 py-2 text-12px text-[var(--el-text-color-secondary)]"
-  >
-    <TipSegments :segments="groupNotificationSegments" />
-  </div>
-
-  <!-- 群通话事件（RTC_CALL_START / RTC_CALL_END）：居中灰色 tip 两段式 -->
-  <div
-    v-else-if="isRtcCallTipMessage"
-    class="flex items-center justify-center px-4 py-2 text-12px text-[var(--el-text-color-secondary)]"
-  >
-    <TipSegments :segments="rtcCallTipSegments" />
-  </div>
-
-  <!-- 私聊通话结束（RTC_CALL_END）：仿微信「准气泡」；按 selfSend 左右分布；电话图标 + 文案 -->
-  <div v-else-if="isRtcCallPrivateBubbleMessage" class="flex gap-2 items-start px-4 py-2">
-    <div
-      class="flex flex-1 min-w-0 gap-2 items-start"
-      :class="{ 'flex-row-reverse': message.selfSend }"
-    >
-      <UserAvatar
-        :id="message.selfSend ? getCurrentUserId() : message.senderId"
-        :name="senderRealNickname"
-        :url="message.selfSend ? userStore.getUser?.avatar : senderAvatar"
-        :size="36"
-      />
-      <div
-        class="flex gap-2 items-center px-3.5 py-2 text-sm rounded-lg cursor-pointer"
-        :class="
-          message.selfSend
-            ? 'text-black bg-[#95ec69]'
-            : 'text-[var(--el-text-color-primary)] bg-[var(--el-fill-color-light)]'
-        "
-        @click="handleRtcCallBubbleClick"
-      >
-        <Icon icon="ant-design:phone-outlined" :size="16" class="rotate-[135deg] flex-shrink-0" />
-        <span class="whitespace-nowrap">{{ rtcCallPrivateBubbleText }}</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- 撤回消息：整行灰色 tip，sender 名段可点击 -->
-  <div
-    v-else-if="isRecall"
-    class="flex items-center justify-center px-4 py-2 text-12px text-[var(--el-text-color-secondary)]"
-  >
-    <TipSegments :segments="recallTipSegments" />
-  </div>
-
-  <!-- 普通消息气泡 -->
-  <div
-    v-else
-    class="flex gap-2 items-start px-4 py-2"
-    :class="{ 'cursor-pointer': isInMultiSelect }"
-    @contextmenu.prevent="handleContextMenu"
-    @click.capture="handleMultiSelectClick"
-  >
-    <!-- 多选指示：永远在整行最左侧（自己 / 对方消息一致），不参与 selfSend reverse -->
-    <span
-      v-if="isInMultiSelect"
-      class="flex flex-shrink-0 items-center justify-center mt-3 w-5 h-5 rounded-full transition-colors"
-      :class="
-        isMessageChecked
-          ? 'bg-[#07c160]'
-          : 'border border-solid border-[var(--el-border-color)] bg-[var(--el-bg-color)]'
-      "
-    >
-      <Icon v-if="isMessageChecked" icon="ant-design:check-outlined" :size="12" color="#fff" />
-    </span>
-
-    <!-- 消息行：头像 + 气泡内部按 selfSend reverse；频道素材仿公众号样式居中且不显示头像 -->
-    <div
-      class="flex flex-1 min-w-0 gap-2 items-start"
-      :class="{ 'flex-row-reverse': message.selfSend, 'justify-center': isMaterial }"
-    >
-      <!-- 头像：点击弹 UserInfoCard 由 UserAvatar 内部承接；频道素材消息不显示头像 -->
-      <UserAvatar
-        v-if="!isMaterial"
-        :id="message.selfSend ? getCurrentUserId() : message.senderId"
-        :name="senderRealNickname"
-        :url="message.selfSend ? userStore.getUser?.avatar : senderAvatar"
-        :size="36"
-      />
-
-      <div
-        class="flex flex-col gap-0.5"
-        :class="[
-          message.selfSend ? 'items-end' : '',
-          // 公众号会话内素材：固定 360 宽（对齐微信公众号卡片）；其它（含私聊 / 群聊转发的素材）：70% 上限，气泡自己撑宽度
-          isMaterial ? 'w-[360px]' : 'max-w-[70%]'
-        ]"
-      >
-        <!-- 群聊对方消息：气泡上方显示发送者昵称 -->
-        <div
-          v-if="showSenderName"
-          class="mb-0.5 text-12px text-[var(--el-text-color-secondary)] leading-tight"
-        >
-          {{ senderDisplayName }}
-        </div>
-        <div class="flex gap-1.5 items-center" :class="{ 'flex-row-reverse': message.selfSend }">
-          <!-- 消息内容：按 type 走 9 类气泡，统一由 MessageBubble 渲染 -->
-          <MessageBubble
-            :type="message.type"
-            :content="message.content"
-            :self-send="message.selfSend"
-            :upload-progress="message.uploadProgress"
-            :mentions="textMentions"
-            @click-card="handleCardClick"
-            @open-merge="handleMergeOpen"
-          />
-
-          <!-- 状态区：自己消息展示发送状态 + 已读/群回执；对方消息 + @自己时展示 @徽标 -->
-          <div class="flex gap-1.5 items-center text-base">
-            <template v-if="message.selfSend">
-              <Icon
-                v-if="showSendingLoading"
-                icon="ant-design:loading-outlined"
-                class="im-loading-spin"
-              />
-              <Icon
-                v-else-if="message.status === ImMessageStatus.FAILED"
-                icon="ant-design:warning-filled"
-                color="#f56c6c"
-                class="cursor-pointer"
-                title="发送失败，点击重试"
-                @click="handleResend"
-              />
-              <!-- 已读态（私聊） -->
-              <span
-                v-else-if="privateReadLabel"
-                class="text-12px whitespace-nowrap"
-                :class="
-                  message.receiptStatus === ImMessageReceiptStatus.DONE
-                    ? 'text-[#409eff]'
-                    : 'text-[var(--el-text-color-secondary)]'
-                "
-              >
-                {{ privateReadLabel }}
-              </span>
-              <!-- 群回执：点击弹 popover 展示已读 / 未读成员列表 -->
-              <MessageReadStatus
-                v-else-if="showGroupReadStatus"
-                :message="message"
-                :group-id="conversationStore.activeConversation?.targetId || 0"
-                :group-members="groupMembersForReadStatus"
-                class="text-12px whitespace-nowrap text-[var(--el-text-color-secondary)]"
-              />
-            </template>
-            <!-- 群 @ 我提示 -->
-            <el-tag
-              v-if="!message.selfSend && isAtMe"
-              type="danger"
-              size="small"
-              effect="plain"
-              class="ml-1"
-            >
-              @我
-            </el-tag>
-          </div>
-        </div>
-        <!-- 引用块：气泡下方，selfSend 时竖线在右侧 -->
-        <ReplyPreview
-          v-if="quote"
-          :quote="quote"
-          clickable
-          :mirrored="message.selfSend"
-          class="max-w-[280px]"
-          @locate="emit('locate', $event)"
-        />
-      </div>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
+import type { CardMessage, MentionCandidate, TextMessage } from '@/views/im/utils/message'
+import type { Message } from '../../../../types'
+import type { GroupMemberLite } from '../../../../components/group'
 import { computed, inject } from 'vue'
 import { useClipboard } from '@vueuse/core'
 import { Icon } from '@/components/Icon'
@@ -224,19 +34,16 @@ import {
   buildQuoteFromMessage,
   extractAddableFace,
   getQuoteFromMessage,
-  parseMessage,
-  type CardMessage,
-  type MentionCandidate,
-  type TextMessage
+  parseMessage
 } from '@/views/im/utils/message'
 import { buildRecallTipSegments } from '@/views/im/utils/conversation'
 import { formatTimeTip } from '@/views/im/utils/time'
 import { useUserStore } from '@/store/modules/user'
 import { getCurrentUserId } from '@/utils/auth'
-import { useConversationStore } from '../../../../store/conversationStore'
-import { useGroupStore } from '../../../../store/groupStore'
-import { useFriendStore } from '../../../../store/friendStore'
-import { useFaceStore } from '../../../../store/faceStore'
+import { useConversationStore } from '../../../../store/conversation-store'
+import { useGroupStore } from '../../../../store/group-store'
+import { useFriendStore } from '../../../../store/friend-store'
+import { useFaceStore } from '../../../../store/face-store'
 import {
   getMemberDisplayName,
   getMentionCandidates,
@@ -251,31 +58,28 @@ import {
   resolveRtcCallPrivateBubbleText,
   parseRtcCallPayload
 } from '@/views/im/utils/message'
-import { useImUiStore } from '../../../../store/uiStore'
-import { useMessageStore } from '../../../../store/messageStore'
-import { useMessageSender } from '../../../../composables/useMessageSender'
-import { mediaTypeHandlers, useMediaUploader } from '../../../../composables/useMediaUploader'
-import { useMuteOverlay } from '../../../../composables/useMuteOverlay'
-import type { Message } from '../../../../types'
+import { useImUiStore } from '../../../../store/ui-store'
+import { useMessageStore } from '../../../../store/message-store'
+import { useMessageSender } from '../../../../composables/use-message-sender'
+import { mediaTypeHandlers, useMediaUploader } from '../../../../composables/use-media-uploader'
+import { useMuteOverlay } from '../../../../composables/use-mute-overlay'
 import MessageReadStatus from './message-read-status.vue'
 import ReplyPreview from './reply-preview.vue'
 import TipSegments from './tip-segments.vue'
-import type { GroupMemberLite } from '../../../../components'
-import { UserAvatar } from '../../../../components'
+import { UserAvatar } from '../../../../components/user'
 import MessageBubble from './message-bubble.vue'
 import {
   IM_FORWARD_DIALOG_KEY,
   IM_MERGE_DETAIL_DIALOG_KEY,
   IM_RTC_REDIAL_KEY
 } from './forward/keys'
-import { useMessageMultiSelect } from '../../../../composables/useMessageMultiSelect'
+import { useMessageMultiSelect } from '../../../../composables/use-message-multi-select'
 
 defineOptions({ name: 'ImMessageItem' })
 
 const props = defineProps<{
   message: Message
-  /** 列表中的上一条消息，用于判断是否要在当前消息上方渲染时间分隔条；不传按列表第一条处理 */
-  prevMessage?: Message
+  prevMessage?: Message // 列表中的上一条消息，用于判断是否要在当前消息上方渲染时间分隔条；不传按列表第一条处理
 }>()
 
 const emit = defineEmits<{
@@ -340,8 +144,7 @@ const isChannelConversation = computed(
 // ==================== 事件消息（撤回 / 好友 / 群广播） ====================
 // 这三类不走普通气泡，渲染成居中灰色 tip；判断 + 文案配对放一起，新增第四类事件只需在本块改完
 
-/** 是否已撤回：pull / WS 两路都会调 recallMessage 把原消息更新为 type=RECALL，渲染只需识别 type */
-const isRecall = computed(() => props.message.type === ImContentType.RECALL)
+const isRecall = computed(() => props.message.type === ImContentType.RECALL) // 是否已撤回：pull / WS 两路都会调 recallMessage 把原消息更新为 type=RECALL，渲染只需识别 type
 
 const recallTipSegments = computed(() => {
   const conversation = conversationStore.activeConversation
@@ -357,8 +160,7 @@ const isFriendChatTipMessage = computed(() => isFriendChatTip(props.message.type
 
 const friendChatTipSegments = computed(() => resolveFriendNotificationSegments(props.message))
 
-/** 是否群广播事件（GROUP_CREATE..GROUP_BANNED 段位，排除 GROUP_MEMBER_SETTING_UPDATE 个人信号） */
-const isGroupNotificationMessage = computed(() => isGroupNotification(props.message.type))
+const isGroupNotificationMessage = computed(() => isGroupNotification(props.message.type)) // 是否群广播事件（GROUP_CREATE..GROUP_BANNED 段位，排除 GROUP_MEMBER_SETTING_UPDATE 个人信号）
 
 const groupNotificationSegments = computed(() =>
   resolveGroupNotificationSegments(props.message, (id: number) =>
@@ -1064,6 +866,199 @@ async function handleDelete() {
   }
 }
 </script>
+
+<template>
+  <!-- 时间分隔条：列表第一条 / 距上一条超过阈值时居中显示灰色时间 -->
+  <div
+    v-if="shouldShowTimeTip"
+    class="flex items-center justify-center px-4 py-2 text-12px text-[var(--el-text-color-disabled)]"
+  >
+    {{ formatTimeTip(message.sendTime) }}
+  </div>
+
+  <!-- 好友会话事件（FRIEND_ADD / FRIEND_DELETE）：跟群广播事件同灰色样式，文案固定 -->
+  <div
+    v-if="isFriendChatTipMessage"
+    class="flex items-center justify-center px-4 py-2 text-12px text-[var(--el-text-color-secondary)]"
+  >
+    <TipSegments :segments="friendChatTipSegments" />
+  </div>
+
+  <!-- 群广播事件：跟好友事件同灰色样式，mention 段挂点击弹 UserInfoCard -->
+  <div
+    v-else-if="isGroupNotificationMessage"
+    class="flex items-center justify-center px-4 py-2 text-12px text-[var(--el-text-color-secondary)]"
+  >
+    <TipSegments :segments="groupNotificationSegments" />
+  </div>
+
+  <!-- 群通话事件（RTC_CALL_START / RTC_CALL_END）：居中灰色 tip 两段式 -->
+  <div
+    v-else-if="isRtcCallTipMessage"
+    class="flex items-center justify-center px-4 py-2 text-12px text-[var(--el-text-color-secondary)]"
+  >
+    <TipSegments :segments="rtcCallTipSegments" />
+  </div>
+
+  <!-- 私聊通话结束（RTC_CALL_END）：仿微信「准气泡」；按 selfSend 左右分布；电话图标 + 文案 -->
+  <div v-else-if="isRtcCallPrivateBubbleMessage" class="flex gap-2 items-start px-4 py-2">
+    <div
+      class="flex flex-1 min-w-0 gap-2 items-start"
+      :class="{ 'flex-row-reverse': message.selfSend }"
+    >
+      <UserAvatar
+        :id="message.selfSend ? getCurrentUserId() : message.senderId"
+        :name="senderRealNickname"
+        :url="message.selfSend ? userStore.getUser?.avatar : senderAvatar"
+        :size="36"
+      />
+      <div
+        class="flex gap-2 items-center px-3.5 py-2 text-sm rounded-lg cursor-pointer"
+        :class="
+          message.selfSend
+            ? 'text-black bg-[#95ec69]'
+            : 'text-[var(--el-text-color-primary)] bg-[var(--el-fill-color-light)]'
+        "
+        @click="handleRtcCallBubbleClick"
+      >
+        <Icon icon="ant-design:phone-outlined" :size="16" class="rotate-[135deg] flex-shrink-0" />
+        <span class="whitespace-nowrap">{{ rtcCallPrivateBubbleText }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 撤回消息：整行灰色 tip，sender 名段可点击 -->
+  <div
+    v-else-if="isRecall"
+    class="flex items-center justify-center px-4 py-2 text-12px text-[var(--el-text-color-secondary)]"
+  >
+    <TipSegments :segments="recallTipSegments" />
+  </div>
+
+  <!-- 普通消息气泡 -->
+  <div
+    v-else
+    class="flex gap-2 items-start px-4 py-2"
+    :class="{ 'cursor-pointer': isInMultiSelect }"
+    @contextmenu.prevent="handleContextMenu"
+    @click.capture="handleMultiSelectClick"
+  >
+    <!-- 多选指示：永远在整行最左侧（自己 / 对方消息一致），不参与 selfSend reverse -->
+    <span
+      v-if="isInMultiSelect"
+      class="flex flex-shrink-0 items-center justify-center mt-3 w-5 h-5 rounded-full transition-colors"
+      :class="
+        isMessageChecked
+          ? 'bg-[#07c160]'
+          : 'border border-solid border-[var(--el-border-color)] bg-[var(--el-bg-color)]'
+      "
+    >
+      <Icon v-if="isMessageChecked" icon="ant-design:check-outlined" :size="12" color="#fff" />
+    </span>
+
+    <!-- 消息行：头像 + 气泡内部按 selfSend reverse；频道素材仿公众号样式居中且不显示头像 -->
+    <div
+      class="flex flex-1 min-w-0 gap-2 items-start"
+      :class="{ 'flex-row-reverse': message.selfSend, 'justify-center': isMaterial }"
+    >
+      <!-- 头像：点击弹 UserInfoCard 由 UserAvatar 内部承接；频道素材消息不显示头像 -->
+      <UserAvatar
+        v-if="!isMaterial"
+        :id="message.selfSend ? getCurrentUserId() : message.senderId"
+        :name="senderRealNickname"
+        :url="message.selfSend ? userStore.getUser?.avatar : senderAvatar"
+        :size="36"
+      />
+
+      <div
+        class="flex flex-col gap-0.5"
+        :class="[
+          message.selfSend ? 'items-end' : '',
+          // 公众号会话内素材：固定 360 宽（对齐微信公众号卡片）；其它（含私聊 / 群聊转发的素材）：70% 上限，气泡自己撑宽度
+          isMaterial ? 'w-[360px]' : 'max-w-[70%]'
+        ]"
+      >
+        <!-- 群聊对方消息：气泡上方显示发送者昵称 -->
+        <div
+          v-if="showSenderName"
+          class="mb-0.5 text-12px text-[var(--el-text-color-secondary)] leading-tight"
+        >
+          {{ senderDisplayName }}
+        </div>
+        <div class="flex gap-1.5 items-center" :class="{ 'flex-row-reverse': message.selfSend }">
+          <!-- 消息内容：按 type 走 9 类气泡，统一由 MessageBubble 渲染 -->
+          <MessageBubble
+            :type="message.type"
+            :content="message.content"
+            :self-send="message.selfSend"
+            :upload-progress="message.uploadProgress"
+            :mentions="textMentions"
+            @click-card="handleCardClick"
+            @open-merge="handleMergeOpen"
+          />
+
+          <!-- 状态区：自己消息展示发送状态 + 已读/群回执；对方消息 + @自己时展示 @徽标 -->
+          <div class="flex gap-1.5 items-center text-base">
+            <template v-if="message.selfSend">
+              <Icon
+                v-if="showSendingLoading"
+                icon="ant-design:loading-outlined"
+                class="im-loading-spin"
+              />
+              <Icon
+                v-else-if="message.status === ImMessageStatus.FAILED"
+                icon="ant-design:warning-filled"
+                color="#f56c6c"
+                class="cursor-pointer"
+                title="发送失败，点击重试"
+                @click="handleResend"
+              />
+              <!-- 已读态（私聊） -->
+              <span
+                v-else-if="privateReadLabel"
+                class="text-12px whitespace-nowrap"
+                :class="
+                  message.receiptStatus === ImMessageReceiptStatus.DONE
+                    ? 'text-[#409eff]'
+                    : 'text-[var(--el-text-color-secondary)]'
+                "
+              >
+                {{ privateReadLabel }}
+              </span>
+              <!-- 群回执：点击弹 popover 展示已读 / 未读成员列表 -->
+              <MessageReadStatus
+                v-else-if="showGroupReadStatus"
+                :message="message"
+                :group-id="conversationStore.activeConversation?.targetId || 0"
+                :group-members="groupMembersForReadStatus"
+                class="text-12px whitespace-nowrap text-[var(--el-text-color-secondary)]"
+              />
+            </template>
+            <!-- 群 @ 我提示 -->
+            <el-tag
+              v-if="!message.selfSend && isAtMe"
+              type="danger"
+              size="small"
+              effect="plain"
+              class="ml-1"
+            >
+              @我
+            </el-tag>
+          </div>
+        </div>
+        <!-- 引用块：气泡下方，selfSend 时竖线在右侧 -->
+        <ReplyPreview
+          v-if="quote"
+          :quote="quote"
+          clickable
+          :mirrored="message.selfSend"
+          class="max-w-[280px]"
+          @locate="emit('locate', $event)"
+        />
+      </div>
+    </div>
+  </div>
+</template>
 
 <style scoped>
 /* @keyframes 需要 SCSS 声明；SENDING 状态的转圈动画 */

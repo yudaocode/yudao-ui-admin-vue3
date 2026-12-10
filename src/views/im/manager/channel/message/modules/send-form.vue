@@ -1,3 +1,75 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import { sendManagerChannelMessage } from '@/api/im/manager/channel/message'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+import { ChannelSelect } from '../../components'
+import { MaterialSelect } from '../../material/components'
+
+defineOptions({ name: 'ImChannelMessageSendForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref({
+  channelId: undefined as number | undefined,
+  materialId: undefined as number | undefined,
+  receiverUserType: 'all' as 'all' | 'users', // 接收用户类型：全员 / 指定用户
+  receiverUserIds: [] as number[]
+})
+const formRules = reactive({
+  channelId: [{ required: true, message: '请选择频道', trigger: 'change' }],
+  materialId: [{ required: true, message: '请选择素材', trigger: 'change' }],
+  receiverUserIds: [{ required: true, message: '请至少选择一个接收用户', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+function open() {
+  dialogVisible.value = true
+  resetForm()
+}
+
+/** 接收用户变化时重新校验 */
+function handleReceiverUserChange() {
+  formRef.value?.validateField('receiverUserIds')
+}
+
+/** 提交表单 */
+async function submitForm() {
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    await sendManagerChannelMessage({
+      materialId: formData.value.materialId!,
+      receiverUserIds:
+        formData.value.receiverUserType === 'users' ? formData.value.receiverUserIds : undefined
+    })
+    message.success('推送成功')
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    channelId: undefined,
+    materialId: undefined,
+    receiverUserType: 'all',
+    receiverUserIds: []
+  }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="立即推送频道消息" v-model="dialogVisible" width="640">
     <el-form
@@ -42,72 +114,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { sendManagerChannelMessage } from '@/api/im/manager/channel/message'
-import { UserSelectV2 } from '@/views/system/user/components'
-import { ChannelSelect } from '../../list/components'
-import { MaterialSelect } from '../../material/components'
-
-defineOptions({ name: 'ImChannelMessageSendForm' })
-
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formData = ref({
-  channelId: undefined as number | undefined,
-  materialId: undefined as number | undefined,
-  receiverUserType: 'all' as 'all' | 'users', // 接收用户类型：全员 / 指定用户
-  receiverUserIds: [] as number[]
-})
-
-const formRules = reactive({
-  channelId: [{ required: true, message: '请选择频道', trigger: 'change' }],
-  materialId: [{ required: true, message: '请选择素材', trigger: 'change' }],
-  receiverUserIds: [{ required: true, message: '请至少选择一个接收用户', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = () => {
-  dialogVisible.value = true
-  resetForm()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-
-/** 接收用户变化 */
-const handleReceiverUserChange = () => {
-  formRef.value?.validateField('receiverUserIds')
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    await sendManagerChannelMessage({
-      materialId: formData.value.materialId!,
-      receiverUserIds:
-        formData.value.receiverUserType === 'users' ? formData.value.receiverUserIds : undefined
-    })
-    message.success('推送成功')
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    channelId: undefined,
-    materialId: undefined,
-    receiverUserType: 'all',
-    receiverUserIds: []
-  }
-  formRef.value?.resetFields()
-}
-</script>

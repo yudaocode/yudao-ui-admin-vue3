@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface ImChannelPageReqVO extends PageParam {
   code?: string // 频道业务码
   name?: string // 频道名称
-  status?: number // 状态，参见 CommonStatusEnum 枚举类
+  status?: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 管理后台 - IM 频道新增 / 修改 Request VO */
@@ -14,7 +14,7 @@ export interface ImChannelSaveReqVO {
   name: string // 频道名称
   avatar?: string // 频道头像
   sort: number // 排序
-  status: number // 状态，参见 CommonStatusEnum 枚举类（0 启用 / 1 禁用）
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 管理后台 - IM 频道 Response VO */
@@ -24,11 +24,11 @@ export interface ImChannelRespVO {
   name: string // 频道名称
   avatar?: string // 频道头像
   sort: number // 排序
-  status: number // 状态，参见 CommonStatusEnum 枚举类
+  status: number // 状态，参见 CommonStatusEnum 枚举
   createTime: Date // 创建时间
 }
 
-/** 获得频道分页 */
+/** 查询频道分页 */
 export const getManagerChannelPage = async (params: ImChannelPageReqVO) => {
   return await request.get<PageResult<ImChannelRespVO[]>>({
     url: '/im/manager/channel/page',
@@ -36,7 +36,7 @@ export const getManagerChannelPage = async (params: ImChannelPageReqVO) => {
   })
 }
 
-/** 获得频道详情 */
+/** 查询频道 */
 export const getManagerChannel = async (id: number) => {
   return await request.get<ImChannelRespVO>({ url: '/im/manager/channel/get', params: { id } })
 }
@@ -46,7 +46,7 @@ export const createManagerChannel = async (data: ImChannelSaveReqVO) => {
   return await request.post<number>({ url: '/im/manager/channel/create', data })
 }
 
-/** 修改频道 */
+/** 更新频道 */
 export const updateManagerChannel = async (data: ImChannelSaveReqVO) => {
   return await request.put<boolean>({ url: '/im/manager/channel/update', data })
 }
@@ -56,7 +56,7 @@ export const deleteManagerChannel = async (id: number) => {
   return await request.delete<boolean>({ url: '/im/manager/channel/delete', params: { id } })
 }
 
-/** 获得启用的频道精简列表（表单选择用） */
+/** 查询频道精简列表 */
 export const getSimpleChannelList = async () => {
   return await request.get<ImChannelRespVO[]>({ url: '/im/manager/channel/simple-list' })
 }

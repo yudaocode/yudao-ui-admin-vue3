@@ -1,3 +1,48 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { ImGroupManagerRespVO } from '@/api/im/manager/group'
+
+import { banManagerGroup } from '@/api/im/manager/group'
+
+defineOptions({ name: 'ImGroupBanForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = reactive({ id: 0, groupName: '', reason: '' })
+const formRef = ref<FormInstance>()
+const formRules = {
+  reason: [{ required: true, whitespace: true, message: '封禁原因不能为空', trigger: 'blur' }]
+}
+
+/** 打开表单 */
+function open(row: ImGroupManagerRespVO) {
+  formData.id = row.id
+  formData.groupName = row.name
+  formData.reason = ''
+  dialogVisible.value = true
+}
+
+/** 提交表单 */
+async function submitForm() {
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    await banManagerGroup({ id: formData.id, reason: formData.reason })
+    message.success('封禁成功')
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <el-dialog v-model="dialogVisible" title="封禁群" width="500" :close-on-click-modal="false">
     <el-form :model="formData" :rules="formRules" ref="formRef" label-width="80px">
@@ -21,44 +66,3 @@
     </template>
   </el-dialog>
 </template>
-
-<script lang="ts" setup>
-import type { ImGroupManagerRespVO } from '@/api/im/manager/group'
-import { banManagerGroup } from '@/api/im/manager/group'
-
-defineOptions({ name: 'ImGroupBanForm' })
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的显示
-const formLoading = ref(false) // 提交的加载中
-const formData = reactive({ id: 0, groupName: '', reason: '' }) // 封禁表单
-const formRef = ref() // 表单 Ref
-const formRules = {
-  reason: [{ required: true, whitespace: true, message: '封禁原因不能为空', trigger: 'blur' }]
-}
-
-/** 打开弹窗 */
-const open = (row: ImGroupManagerRespVO) => {
-  formData.id = row.id
-  formData.groupName = row.name
-  formData.reason = ''
-  dialogVisible.value = true
-}
-defineExpose({ open })
-
-/** 提交封禁 */
-const emit = defineEmits(['success']) // 操作成功后的回调
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    await banManagerGroup({ id: formData.id, reason: formData.reason })
-    message.success('封禁成功')
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-</script>

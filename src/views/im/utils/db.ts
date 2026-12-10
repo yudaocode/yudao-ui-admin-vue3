@@ -1,9 +1,9 @@
+import type { MessageDO, SettingDO } from '../home/types'
 import { isPositiveId, parseId, compareId } from '@/utils/id'
 import { toRaw } from 'vue'
 
 import { getCurrentUserId } from '@/utils/auth'
 import { ImConversationType } from './constants'
-import type { MessageDO, SettingDO } from '../home/types'
 
 export const DB_SCHEMA_VERSION = 2
 

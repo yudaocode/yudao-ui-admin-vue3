@@ -19,7 +19,7 @@ export interface ImFaceUserItemManagerRespVO {
   createTime: Date // 添加时间
 }
 
-/** 获得用户表情分页 */
+/** 查询用户表情分页 */
 export const getManagerFaceUserItemPage = async (params: ImFaceUserItemManagerPageReqVO) => {
   return await request.get<PageResult<ImFaceUserItemManagerRespVO[]>>({
     url: '/im/manager/face-user-item/page',

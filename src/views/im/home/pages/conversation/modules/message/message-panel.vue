@@ -1,249 +1,15 @@
-<template>
-  <div class="flex flex-1 flex-col min-w-0 bg-[var(--el-fill-color-light)]">
-    <template v-if="conversationStore.activeConversation">
-      <!-- 顶部 header：第一行群名 + 右侧图标，第二行嵌入置顶气泡（仅群聊 + 有置顶） -->
-      <div
-        class="flex flex-shrink-0 flex-col bg-[var(--el-fill-color-light)] border-b border-b-solid border-[var(--el-border-color-light)]"
-      >
-        <div class="flex items-center justify-between h-14 px-5">
-          <span class="flex flex-col min-w-0">
-            <span class="flex items-baseline gap-1.5 min-w-0">
-              <span
-                class="overflow-hidden text-base font-medium truncate text-[var(--el-text-color-primary)]"
-              >
-                {{ conversationStore.activeConversation?.name || '' }}
-              </span>
-              <span
-                v-if="isGroup && headerMemberCount > 0"
-                class="flex-shrink-0 text-sm text-[var(--el-text-color-secondary)]"
-              >
-                ({{ headerMemberCount }})
-              </span>
-            </span>
-            <!-- 副标题：备注 ≠ 群名时展示原群名，提示用户当前看到的主名是自己设的备注 -->
-            <span
-              v-if="headerSubtitle"
-              class="overflow-hidden text-xs truncate text-[var(--el-text-color-secondary)]"
-            >
-              {{ headerSubtitle }}
-            </span>
-          </span>
-          <div class="flex gap-3 items-center">
-            <!-- 聊天历史 -->
-            <el-tooltip content="聊天历史" placement="bottom">
-              <Icon
-                icon="ep:chat-dot-round"
-                :size="20"
-                class="message-panel__header-icon cursor-pointer"
-                @click="historyDialogRef?.open()"
-              />
-            </el-tooltip>
-            <!-- 通话入口：私聊弹「语音 / 视频」popover；群聊直接进选人弹窗 -->
-            <el-popover
-              v-if="isPrivate"
-              v-model:visible="callPopoverVisible"
-              placement="bottom-end"
-              :width="140"
-              trigger="click"
-              popper-class="message-panel__call-popover"
-            >
-              <template #reference>
-                <Icon
-                  icon="ant-design:phone-outlined"
-                  :size="20"
-                  class="message-panel__header-icon cursor-pointer"
-                />
-              </template>
-              <div class="flex flex-col gap-0.5">
-                <div
-                  class="flex items-center gap-2.5 px-3 py-2 rounded cursor-pointer text-sm text-[var(--el-text-color-primary)] hover:bg-[var(--el-fill-color-light)]"
-                  @click="startPrivateCall(ImRtcCallMediaType.VOICE)"
-                >
-                  <Icon icon="ant-design:phone-outlined" :size="16" />
-                  <span>语音通话</span>
-                </div>
-                <div
-                  class="flex items-center gap-2.5 px-3 py-2 rounded cursor-pointer text-sm text-[var(--el-text-color-primary)] hover:bg-[var(--el-fill-color-light)]"
-                  @click="startPrivateCall(ImRtcCallMediaType.VIDEO)"
-                >
-                  <Icon icon="ant-design:video-camera-outlined" :size="16" />
-                  <span>视频通话</span>
-                </div>
-              </div>
-            </el-popover>
-            <el-tooltip v-else-if="!isQuitGroup" content="通话" placement="bottom">
-              <Icon
-                icon="ant-design:phone-outlined"
-                :size="20"
-                class="message-panel__header-icon cursor-pointer"
-                @click="handleGroupCall"
-              />
-            </el-tooltip>
-            <!-- 信息抽屉入口：群聊有，私聊仅在对方是好友时显示（非好友会话抽屉内容为空，没意义） -->
-            <el-tooltip
-              v-if="isGroup || (isPrivate && !showNotFriendBanner)"
-              :content="isGroup ? '群聊信息' : '聊天信息'"
-              placement="bottom"
-            >
-              <Icon
-                icon="ant-design:ellipsis-outlined"
-                :size="20"
-                class="message-panel__header-icon cursor-pointer"
-                @click="toggleSide"
-              />
-            </el-tooltip>
-          </div>
-        </div>
-
-        <!-- 群通话胶囊条：仅群聊 + 该群有活跃通话时显示；点击展开看成员 + 加入按钮 -->
-        <RtcGroupCallBanner
-          v-if="isGroup && !isQuitGroup && conversationStore.activeConversation"
-          :group-id="conversationStore.activeConversation.targetId"
-        />
-
-        <!-- 群置顶消息：第二行嵌入 header；仅群聊 + 有置顶时显示 -->
-        <GroupPinnedMessage
-          v-if="isGroup && conversationStore.activeConversation"
-          :group-id="conversationStore.activeConversation.targetId"
-          @locate="handleLocate"
-        />
-        <!-- 群顶部「待处理加群申请」横幅：仅群聊 + owner / admin + count > 0 时显示 -->
-        <GroupRequestPending
-          v-if="isGroup && !isQuitGroup && conversationStore.activeConversation"
-          :group-id="conversationStore.activeConversation.targetId"
-        />
-        <!-- 私聊：对方不再是有效好友（我删了对方 / 从未加过；单边设计下「被对方删除」本端 friendStore 不更新故不会触发）；胶囊嵌在 header 内（跟群置顶同级），点击弹 UserInfoCard -->
-        <div
-          v-if="showNotFriendBanner"
-          class="flex flex-shrink-0 items-start px-4 pb-2 bg-[var(--el-fill-color-light)]"
-        >
-          <div
-            class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-13px cursor-pointer text-[var(--el-text-color-primary)] bg-[var(--el-color-warning-light-9)] transition-colors hover:bg-[var(--el-color-warning-light-8)]"
-            @click="handleNotFriendClick"
-          >
-            <span
-              class="inline-flex items-center justify-center w-4 h-4 rounded-full text-white bg-[var(--el-color-warning)] flex-shrink-0"
-            >
-              <Icon icon="ant-design:user-outlined" :size="11" />
-            </span>
-            <span>对方还不是你的朋友</span>
-            <Icon icon="ep:arrow-right" :size="12" class="text-[var(--el-text-color-secondary)]" />
-          </div>
-        </div>
-      </div>
-
-      <!-- 中间：消息列表 -->
-      <div
-        ref="listRef"
-        class="relative flex-1 py-2 overflow-y-auto bg-[var(--el-bg-color-page)]"
-        @scroll="handleScroll"
-      >
-        <div
-          v-if="messages.length === 0"
-          class="flex items-center justify-center h-full text-sm text-[var(--el-text-color-secondary)]"
-        >
-          暂无消息
-        </div>
-        <!-- data-message-id 给 MessageHistory "定位到聊天位置" 用：父级通过 querySelector
-             找到这层 wrapper，scrollIntoView + 加高亮 class；本地占位消息跳过 -->
-        <div
-          v-for="(msg, index) in messages"
-          :key="msg.id || msg.clientMessageId"
-          :data-message-id="msg.id || ''"
-          class="message-panel__message-anchor"
-        >
-          <MessageItem
-            :message="msg"
-            :prev-message="messages[index - 1]"
-            @locate="handleLocate"
-            @mute="handleMuteMember"
-            @reload="reloadGroupData"
-          />
-        </div>
-
-        <!-- 定位未读 @ 消息 -->
-        <transition name="message-panel__jump-fade">
-          <div
-            v-if="conversationStore.activeMentionMessageId"
-            class="message-panel__jump-mention sticky bottom-12 left-1/2 inline-flex gap-1.5 items-center w-fit mx-auto px-3.5 py-1.5 text-xs text-[#f56c6c] bg-[var(--el-bg-color-overlay)] rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.12)] cursor-pointer hover:text-white hover:bg-[#f56c6c]"
-            @click="handleLocateMention"
-          >
-            <span>查看 @消息</span>
-          </div>
-        </transition>
-
-        <!-- 回到底部浮动按钮（滚动不在底部时显示） -->
-        <transition name="message-panel__jump-fade">
-          <div
-            v-if="showJumpToBottom"
-            class="message-panel__jump-bottom sticky bottom-3 left-1/2 inline-flex gap-1.5 items-center w-fit mx-auto px-3.5 py-1.5 text-xs text-[#409eff] bg-[var(--el-bg-color-overlay)] rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.12)] cursor-pointer hover:text-white hover:bg-[#409eff]"
-            @click="scrollToBottom(true)"
-          >
-            <Icon icon="ant-design:down-outlined" :size="14" />
-            <span v-if="newMessageCount > 0" class="font-medium">
-              {{ newMessageCount > 99 ? '99+' : newMessageCount }} 条新消息
-            </span>
-            <span v-else>回到底部</span>
-          </div>
-        </transition>
-      </div>
-
-      <!-- 底部：输入框（频道单向消息无需输入框）；多选模式底栏作为浮层盖在上面，保持下方输入框尺寸不变 -->
-      <div v-if="!isChannel" class="relative">
-        <MessageInput />
-        <MessageMultiSelectBar v-if="multiSelect.state.active" class="absolute inset-0 z-10" />
-      </div>
-
-      <!-- 右侧信息抽屉：群聊 / 私聊各自一份 -->
-      <ConversationGroupSide
-        v-if="isGroup"
-        v-model="sideVisible"
-        :group="groupInfo"
-        :conversation="conversationStore.activeConversation"
-        :members="groupMembers"
-        @reload="reloadGroupData"
-        @open-history="historyDialogRef?.open()"
-      />
-      <ConversationPrivateSide
-        v-else
-        v-model="sideVisible"
-        :conversation="conversationStore.activeConversation"
-        :friend="privateFriend"
-        @open-history="historyDialogRef?.open()"
-      />
-
-      <!-- 历史消息抽屉 -->
-      <MessageHistory ref="historyDialogRef" @locate="handleLocate" />
-
-      <!-- 转发弹窗 / 合并消息详情：在 MessagePanel 子树内挂载，子组件通过 inject 触发 -->
-      <MessageForwardDialog ref="forwardDialogRef" />
-      <MessageMergeDetailDialog ref="mergeDetailDialogRef" />
-
-      <!-- 禁言时长选择弹窗 -->
-      <GroupMuteMemberDialog ref="muteMemberDialogRef" @success="reloadGroupData" />
-
-      <!-- 群通话成员选择弹窗 -->
-      <RtcCallMemberPickerDialog ref="callMemberPickerRef" @success="onCallMemberPicked" />
-    </template>
-    <div
-      v-else
-      class="flex items-center justify-center h-full text-sm text-[var(--el-text-color-secondary)]"
-    >
-      <span>选择一个会话开始聊天</span>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
+import type { GroupLite } from '../../../../types'
+import type { GroupMemberLite } from '../../../../components/group'
 import { ref, watch, nextTick, computed, provide } from 'vue'
 import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
-import { useConversationStore } from '../../../../store/conversationStore'
-import { useFriendStore } from '../../../../store/friendStore'
-import { useImUiStore } from '../../../../store/uiStore'
+import { useConversationStore } from '../../../../store/conversation-store'
+import { useFriendStore } from '../../../../store/friend-store'
+import { useImUiStore } from '../../../../store/ui-store'
 import { getMemberDisplayName, isGroupQuit } from '@/views/im/utils/user'
-import { useGroupStore } from '../../../../store/groupStore'
+import { useGroupStore } from '../../../../store/group-store'
 import MessageItem from './message-item.vue'
 import MessageInput from '../input/message-input.vue'
 import MessageMultiSelectBar from '../input/message-multi-select-bar.vue'
@@ -254,28 +20,23 @@ import {
   IM_MERGE_DETAIL_DIALOG_KEY,
   IM_RTC_REDIAL_KEY
 } from './forward/keys'
-import { useMessageMultiSelect } from '../../../../composables/useMessageMultiSelect'
-import { useVoicePlayer } from '../../../../composables/useVoicePlayer'
+import { useMessageMultiSelect } from '../../../../composables/use-message-multi-select'
+import { useVoicePlayer } from '../../../../composables/use-voice-player'
 import MessageHistory from './message-history.vue'
 import ConversationGroupSide from '../conversation/conversation-group-side.vue'
 import GroupPinnedMessage from './group-pinned-message.vue'
 import GroupRequestPending from './group-request-pending.vue'
 import ConversationPrivateSide from '../conversation/conversation-private-side.vue'
-import type { GroupLite } from '../../../../types'
-import type { GroupMemberLite } from '../../../../components'
-import {
-  GroupMuteMemberDialog,
-  RtcCallMemberPickerDialog,
-  RtcGroupCallBanner
-} from '../../../../components'
+import { GroupMuteMemberDialog } from '../../../../components/group'
+import { RtcCallMemberPickerDialog, RtcGroupCallBanner } from '../../../../components/rtc'
 import { createCall, leaveCall } from '@/api/im/rtc'
 import { ImRtcCallMediaType, ImRtcCallStatus, ImConversationType } from '@/views/im/utils/constants'
 import { resolveCallEndReasonText } from '@/views/im/utils/message'
 import { getClientConversationId } from '@/views/im/utils/db'
 import { getCurrentUserId } from '@/utils/auth'
 import { getGroupDisplayName } from '@/views/im/utils/user'
-import { useRtcStore } from '../../../../store/rtcStore'
-import { useMessageStore } from '../../../../store/messageStore'
+import { useRtcStore } from '../../../../store/rtc-store'
+import { useMessageStore } from '../../../../store/message-store'
 
 defineOptions({ name: 'ImMessagePanel' })
 
@@ -489,8 +250,7 @@ function reloadGroupData() {
   })
 }
 
-/** 历史消息抽屉 ref：「聊天历史」icon / 抽屉「查找聊天内容」入口都调 open() 触发 */
-const historyDialogRef = ref<InstanceType<typeof MessageHistory>>()
+const historyDialogRef = ref<InstanceType<typeof MessageHistory>>() // 历史消息抽屉 ref：「聊天历史」icon / 抽屉「查找聊天内容」入口都调 open() 触发
 const sideVisible = ref(false) // 信息抽屉开关：群聊 / 私聊共用一个 ref
 const muteMemberDialogRef = ref<InstanceType<typeof GroupMuteMemberDialog>>()
 const callMemberPickerRef = ref<InstanceType<typeof RtcCallMemberPickerDialog>>()
@@ -792,6 +552,242 @@ watch(
   { immediate: true }
 )
 </script>
+
+<template>
+  <div class="flex flex-1 flex-col min-w-0 bg-[var(--el-fill-color-light)]">
+    <template v-if="conversationStore.activeConversation">
+      <!-- 顶部 header：第一行群名 + 右侧图标，第二行嵌入置顶气泡（仅群聊 + 有置顶） -->
+      <div
+        class="flex flex-shrink-0 flex-col bg-[var(--el-fill-color-light)] border-b border-b-solid border-[var(--el-border-color-light)]"
+      >
+        <div class="flex items-center justify-between h-14 px-5">
+          <span class="flex flex-col min-w-0">
+            <span class="flex items-baseline gap-1.5 min-w-0">
+              <span
+                class="overflow-hidden text-base font-medium truncate text-[var(--el-text-color-primary)]"
+              >
+                {{ conversationStore.activeConversation?.name || '' }}
+              </span>
+              <span
+                v-if="isGroup && headerMemberCount > 0"
+                class="flex-shrink-0 text-sm text-[var(--el-text-color-secondary)]"
+              >
+                ({{ headerMemberCount }})
+              </span>
+            </span>
+            <!-- 副标题：备注 ≠ 群名时展示原群名，提示用户当前看到的主名是自己设的备注 -->
+            <span
+              v-if="headerSubtitle"
+              class="overflow-hidden text-xs truncate text-[var(--el-text-color-secondary)]"
+            >
+              {{ headerSubtitle }}
+            </span>
+          </span>
+          <div class="flex gap-3 items-center">
+            <!-- 聊天历史 -->
+            <el-tooltip content="聊天历史" placement="bottom">
+              <Icon
+                icon="ep:chat-dot-round"
+                :size="20"
+                class="message-panel__header-icon cursor-pointer"
+                @click="historyDialogRef?.open()"
+              />
+            </el-tooltip>
+            <!-- 通话入口：私聊弹「语音 / 视频」popover；群聊直接进选人弹窗 -->
+            <el-popover
+              v-if="isPrivate"
+              v-model:visible="callPopoverVisible"
+              placement="bottom-end"
+              :width="140"
+              trigger="click"
+              popper-class="message-panel__call-popover"
+            >
+              <template #reference>
+                <Icon
+                  icon="ant-design:phone-outlined"
+                  :size="20"
+                  class="message-panel__header-icon cursor-pointer"
+                />
+              </template>
+              <div class="flex flex-col gap-0.5">
+                <div
+                  class="flex items-center gap-2.5 px-3 py-2 rounded cursor-pointer text-sm text-[var(--el-text-color-primary)] hover:bg-[var(--el-fill-color-light)]"
+                  @click="startPrivateCall(ImRtcCallMediaType.VOICE)"
+                >
+                  <Icon icon="ant-design:phone-outlined" :size="16" />
+                  <span>语音通话</span>
+                </div>
+                <div
+                  class="flex items-center gap-2.5 px-3 py-2 rounded cursor-pointer text-sm text-[var(--el-text-color-primary)] hover:bg-[var(--el-fill-color-light)]"
+                  @click="startPrivateCall(ImRtcCallMediaType.VIDEO)"
+                >
+                  <Icon icon="ant-design:video-camera-outlined" :size="16" />
+                  <span>视频通话</span>
+                </div>
+              </div>
+            </el-popover>
+            <el-tooltip v-else-if="!isQuitGroup" content="通话" placement="bottom">
+              <Icon
+                icon="ant-design:phone-outlined"
+                :size="20"
+                class="message-panel__header-icon cursor-pointer"
+                @click="handleGroupCall"
+              />
+            </el-tooltip>
+            <!-- 信息抽屉入口：群聊有，私聊仅在对方是好友时显示（非好友会话抽屉内容为空，没意义） -->
+            <el-tooltip
+              v-if="isGroup || (isPrivate && !showNotFriendBanner)"
+              :content="isGroup ? '群聊信息' : '聊天信息'"
+              placement="bottom"
+            >
+              <Icon
+                icon="ant-design:ellipsis-outlined"
+                :size="20"
+                class="message-panel__header-icon cursor-pointer"
+                @click="toggleSide"
+              />
+            </el-tooltip>
+          </div>
+        </div>
+
+        <!-- 群通话胶囊条：仅群聊 + 该群有活跃通话时显示；点击展开看成员 + 加入按钮 -->
+        <RtcGroupCallBanner
+          v-if="isGroup && !isQuitGroup && conversationStore.activeConversation"
+          :group-id="conversationStore.activeConversation.targetId"
+        />
+
+        <!-- 群置顶消息：第二行嵌入 header；仅群聊 + 有置顶时显示 -->
+        <GroupPinnedMessage
+          v-if="isGroup && conversationStore.activeConversation"
+          :group-id="conversationStore.activeConversation.targetId"
+          @locate="handleLocate"
+        />
+        <!-- 群顶部「待处理加群申请」横幅：仅群聊 + owner / admin + count > 0 时显示 -->
+        <GroupRequestPending
+          v-if="isGroup && !isQuitGroup && conversationStore.activeConversation"
+          :group-id="conversationStore.activeConversation.targetId"
+        />
+        <!-- 私聊：对方不再是有效好友（我删了对方 / 从未加过；单边设计下「被对方删除」本端 friendStore 不更新故不会触发）；胶囊嵌在 header 内（跟群置顶同级），点击弹 UserInfoCard -->
+        <div
+          v-if="showNotFriendBanner"
+          class="flex flex-shrink-0 items-start px-4 pb-2 bg-[var(--el-fill-color-light)]"
+        >
+          <div
+            class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-13px cursor-pointer text-[var(--el-text-color-primary)] bg-[var(--el-color-warning-light-9)] transition-colors hover:bg-[var(--el-color-warning-light-8)]"
+            @click="handleNotFriendClick"
+          >
+            <span
+              class="inline-flex items-center justify-center w-4 h-4 rounded-full text-white bg-[var(--el-color-warning)] flex-shrink-0"
+            >
+              <Icon icon="ant-design:user-outlined" :size="11" />
+            </span>
+            <span>对方还不是你的朋友</span>
+            <Icon icon="ep:arrow-right" :size="12" class="text-[var(--el-text-color-secondary)]" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 中间：消息列表 -->
+      <div
+        ref="listRef"
+        class="relative flex-1 py-2 overflow-y-auto bg-[var(--el-bg-color-page)]"
+        @scroll="handleScroll"
+      >
+        <div
+          v-if="messages.length === 0"
+          class="flex items-center justify-center h-full text-sm text-[var(--el-text-color-secondary)]"
+        >
+          暂无消息
+        </div>
+        <!-- data-message-id 给 MessageHistory "定位到聊天位置" 用：父级通过 querySelector
+             找到这层 wrapper，scrollIntoView + 加高亮 class；本地占位消息跳过 -->
+        <div
+          v-for="(msg, index) in messages"
+          :key="msg.id || msg.clientMessageId"
+          :data-message-id="msg.id || ''"
+          class="message-panel__message-anchor"
+        >
+          <MessageItem
+            :message="msg"
+            :prev-message="messages[index - 1]"
+            @locate="handleLocate"
+            @mute="handleMuteMember"
+            @reload="reloadGroupData"
+          />
+        </div>
+
+        <!-- 定位未读 @ 消息 -->
+        <transition name="message-panel__jump-fade">
+          <div
+            v-if="conversationStore.activeMentionMessageId"
+            class="message-panel__jump-mention sticky bottom-12 left-1/2 inline-flex gap-1.5 items-center w-fit mx-auto px-3.5 py-1.5 text-xs text-[#f56c6c] bg-[var(--el-bg-color-overlay)] rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.12)] cursor-pointer hover:text-white hover:bg-[#f56c6c]"
+            @click="handleLocateMention"
+          >
+            <span>查看 @消息</span>
+          </div>
+        </transition>
+
+        <!-- 回到底部浮动按钮（滚动不在底部时显示） -->
+        <transition name="message-panel__jump-fade">
+          <div
+            v-if="showJumpToBottom"
+            class="message-panel__jump-bottom sticky bottom-3 left-1/2 inline-flex gap-1.5 items-center w-fit mx-auto px-3.5 py-1.5 text-xs text-[#409eff] bg-[var(--el-bg-color-overlay)] rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.12)] cursor-pointer hover:text-white hover:bg-[#409eff]"
+            @click="scrollToBottom(true)"
+          >
+            <Icon icon="ant-design:down-outlined" :size="14" />
+            <span v-if="newMessageCount > 0" class="font-medium">
+              {{ newMessageCount > 99 ? '99+' : newMessageCount }} 条新消息
+            </span>
+            <span v-else>回到底部</span>
+          </div>
+        </transition>
+      </div>
+
+      <!-- 底部：输入框（频道单向消息无需输入框）；多选模式底栏作为浮层盖在上面，保持下方输入框尺寸不变 -->
+      <div v-if="!isChannel" class="relative">
+        <MessageInput />
+        <MessageMultiSelectBar v-if="multiSelect.state.active" class="absolute inset-0 z-10" />
+      </div>
+
+      <!-- 右侧信息抽屉：群聊 / 私聊各自一份 -->
+      <ConversationGroupSide
+        v-if="isGroup"
+        v-model="sideVisible"
+        :group="groupInfo"
+        :conversation="conversationStore.activeConversation"
+        :members="groupMembers"
+        @reload="reloadGroupData"
+        @open-history="historyDialogRef?.open()"
+      />
+      <ConversationPrivateSide
+        v-else
+        v-model="sideVisible"
+        :conversation="conversationStore.activeConversation"
+        :friend="privateFriend"
+        @open-history="historyDialogRef?.open()"
+      />
+
+      <!-- 历史消息抽屉 -->
+      <MessageHistory ref="historyDialogRef" @locate="handleLocate" />
+
+      <!-- 转发弹窗 / 合并消息详情：在 MessagePanel 子树内挂载，子组件通过 inject 触发 -->
+      <MessageForwardDialog ref="forwardDialogRef" />
+      <MessageMergeDetailDialog ref="mergeDetailDialogRef" />
+
+      <!-- 禁言时长选择弹窗 -->
+      <GroupMuteMemberDialog ref="muteMemberDialogRef" @success="reloadGroupData" />
+
+      <!-- 群通话成员选择弹窗 -->
+      <RtcCallMemberPickerDialog ref="callMemberPickerRef" @success="onCallMemberPicked" />
+    </template>
+    <div
+      v-else
+      class="flex items-center justify-center h-full text-sm text-[var(--el-text-color-secondary)]"
+    >
+      <span>选择一个会话开始聊天</span>
+    </div>
+  </div>
+</template>
 
 <style scoped>
 /* :deep 穿透 el-icon 子组件 svg；el-icon 全局规则 .el-icon{color:var(--color,inherit)} 优先级更高，

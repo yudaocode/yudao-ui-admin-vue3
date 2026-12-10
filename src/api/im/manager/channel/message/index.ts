@@ -21,7 +21,7 @@ export interface ImChannelMessageRespVO {
   materialId: number // 素材编号
   materialTitle?: string // 素材标题（关联查询填充）
   materialCoverUrl?: string // 素材封面 URL（关联查询填充）
-  type: number // 消息类型，参见 ImContentTypeEnum 枚举类
+  type: number // 消息类型，参见 ImContentTypeEnum 枚举
   content?: string // 消息内容；payload JSON 快照
   receiverUserIds?: number[] // 接收人编号列表；为空表示全员
   sendTime: Date // 发送时间
@@ -40,7 +40,7 @@ export const deleteManagerChannelMessage = async (id: number) => {
   })
 }
 
-/** 获得频道消息分页 */
+/** 查询频道消息分页 */
 export const getManagerChannelMessagePage = async (params: ImChannelMessagePageReqVO) => {
   return await request.get<PageResult<ImChannelMessageRespVO[]>>({
     url: '/im/manager/channel-message/page',

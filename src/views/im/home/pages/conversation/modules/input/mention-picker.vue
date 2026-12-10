@@ -1,66 +1,5 @@
-<template>
-  <!--
-    @ 成员选择浮层（对齐微信 PC：所有人在顶 + 群成员分组 + 底部三角指针）
-    - 父组件通过 v-model:visible 控制显隐，searchText 过滤
-    - 父组件通过 ref 调 moveUp / moveDown / pickActive 实现键盘上下 + Enter 选中
-    - @select 发射被选中的成员
-  -->
-  <div
-    v-show="visible && showMembers.length > 0"
-    class="message-input__mention-picker !fixed z-100 w-50 rounded-md bg-[var(--el-bg-color)] shadow-[0_4px_16px_rgba(0,0,0,0.12)]"
-    :style="{
-      left: position.x + 'px',
-      top: position.top != null ? position.top + 'px' : 'auto',
-      bottom: position.bottom != null ? position.bottom + 'px' : 'auto'
-    }"
-  >
-    <el-scrollbar ref="scrollRef" max-height="300px">
-      <!-- 所有人：虚拟项，仅群主可选；蓝色方块 + 群体图标，跟下面的成员头像区分 -->
-      <div
-        v-if="allItem"
-        class="flex items-center gap-2.5 px-[5px] h-10 cursor-pointer transition-colors hover:bg-[var(--el-fill-color)]"
-        :class="{ 'bg-[#e1eaf7] dark:bg-[var(--el-color-primary-light-9)]': activeIdx === 0 }"
-        @click.stop="handleSelect(allItem)"
-      >
-        <div
-          class="flex items-center justify-center w-[30px] h-[30px] rounded text-white bg-[var(--el-color-primary)] flex-shrink-0"
-        >
-          <Icon icon="ep:user-filled" :size="18" />
-        </div>
-        <span class="overflow-hidden text-sm truncate text-[var(--el-text-color-regular)]">
-          {{ allItem.showName }}
-        </span>
-      </div>
-
-      <!-- 群成员 section header：只有"所有人 + 真成员"两边都在时才出现，避免单一来源时显得多余 -->
-      <div
-        v-if="allItem && memberItems.length > 0"
-        class="px-2 pt-2 pb-1 text-12px text-[var(--el-text-color-secondary)]"
-      >
-        群成员
-      </div>
-
-      <!-- 真成员行 -->
-      <GroupMember
-        v-for="(member, idx) in memberItems"
-        :key="member.userId"
-        :member="member"
-        :height="40"
-        :active="activeIdx === (allItem ? idx + 1 : idx)"
-        :clickable="false"
-        @click.stop="handleSelect(member)"
-      />
-    </el-scrollbar>
-
-    <!-- 三角指针：picker 在 @ 下方（position.top 锚定）→ 箭头朝上贴顶；picker 在 @ 上方（position.bottom 锚定）→ 箭头朝下贴底 -->
-    <div
-      class="absolute left-4 w-3 h-3 rotate-45 bg-[var(--el-bg-color)]"
-      :class="position.top != null ? '-top-1.5' : '-bottom-1.5'"
-    ></div>
-  </div>
-</template>
-
 <script lang="ts" setup>
+import type { GroupMemberLite } from '../../../../components/group'
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { ElScrollbar } from 'element-plus'
 
@@ -68,8 +7,7 @@ import { Icon } from '@/components/Icon'
 import { getCurrentUserId } from '@/utils/auth'
 import { CommonStatusEnum } from '@/utils/constants'
 import { IM_AT_ALL_NICKNAME, IM_AT_ALL_USER_ID } from '@/views/im/utils/constants'
-import type { GroupMemberLite } from '../../../../components'
-import { GroupMember } from '../../../../components'
+import { GroupMember } from '../../../../components/group'
 
 defineOptions({ name: 'ImMentionPicker' })
 
@@ -207,3 +145,65 @@ defineExpose({
   hasCandidates: () => showMembers.value.length > 0
 })
 </script>
+
+<template>
+  <!--
+    @ 成员选择浮层（对齐微信 PC：所有人在顶 + 群成员分组 + 底部三角指针）
+    - 父组件通过 v-model:visible 控制显隐，searchText 过滤
+    - 父组件通过 ref 调 moveUp / moveDown / pickActive 实现键盘上下 + Enter 选中
+    - @select 发射被选中的成员
+  -->
+  <div
+    v-show="visible && showMembers.length > 0"
+    class="message-input__mention-picker !fixed z-100 w-50 rounded-md bg-[var(--el-bg-color)] shadow-[0_4px_16px_rgba(0,0,0,0.12)]"
+    :style="{
+      left: position.x + 'px',
+      top: position.top != null ? position.top + 'px' : 'auto',
+      bottom: position.bottom != null ? position.bottom + 'px' : 'auto'
+    }"
+  >
+    <el-scrollbar ref="scrollRef" max-height="300px">
+      <!-- 所有人：虚拟项，仅群主可选；蓝色方块 + 群体图标，跟下面的成员头像区分 -->
+      <div
+        v-if="allItem"
+        class="flex items-center gap-2.5 px-[5px] h-10 cursor-pointer transition-colors hover:bg-[var(--el-fill-color)]"
+        :class="{ 'bg-[#e1eaf7] dark:bg-[var(--el-color-primary-light-9)]': activeIdx === 0 }"
+        @click.stop="handleSelect(allItem)"
+      >
+        <div
+          class="flex items-center justify-center w-[30px] h-[30px] rounded text-white bg-[var(--el-color-primary)] flex-shrink-0"
+        >
+          <Icon icon="ep:user-filled" :size="18" />
+        </div>
+        <span class="overflow-hidden text-sm truncate text-[var(--el-text-color-regular)]">
+          {{ allItem.showName }}
+        </span>
+      </div>
+
+      <!-- 群成员 section header：只有"所有人 + 真成员"两边都在时才出现，避免单一来源时显得多余 -->
+      <div
+        v-if="allItem && memberItems.length > 0"
+        class="px-2 pt-2 pb-1 text-12px text-[var(--el-text-color-secondary)]"
+      >
+        群成员
+      </div>
+
+      <!-- 真成员行 -->
+      <GroupMember
+        v-for="(member, idx) in memberItems"
+        :key="member.userId"
+        :member="member"
+        :height="40"
+        :active="activeIdx === (allItem ? idx + 1 : idx)"
+        :clickable="false"
+        @click.stop="handleSelect(member)"
+      />
+    </el-scrollbar>
+
+    <!-- 三角指针：picker 在 @ 下方（position.top 锚定）→ 箭头朝上贴顶；picker 在 @ 上方（position.bottom 锚定）→ 箭头朝下贴底 -->
+    <div
+      class="absolute left-4 w-3 h-3 rotate-45 bg-[var(--el-bg-color)]"
+      :class="position.top != null ? '-top-1.5' : '-bottom-1.5'"
+    ></div>
+  </div>
+</template>

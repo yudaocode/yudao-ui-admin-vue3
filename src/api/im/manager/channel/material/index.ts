@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** 管理后台 - IM 频道素材分页 Request VO */
 export interface ImChannelMaterialPageReqVO extends PageParam {
   channelId?: number // 频道编号
-  type?: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举类
+  type?: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举
   title?: string // 标题
   createTime?: string[] // 创建时间
 }
@@ -12,7 +12,7 @@ export interface ImChannelMaterialPageReqVO extends PageParam {
 export interface ImChannelMaterialSaveReqVO {
   id?: number // 编号（修改时必填）
   channelId: number // 频道编号
-  type: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举类
+  type: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举
   title: string // 标题
   coverUrl?: string // 封面图
   summary?: string // 摘要
@@ -25,7 +25,7 @@ export interface ImChannelMaterialRespVO {
   id: number // 编号
   channelId: number // 频道编号
   channelName?: string // 频道名称（关联查询填充）
-  type: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举类
+  type: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举
   title: string // 标题
   coverUrl?: string // 封面图
   summary?: string // 摘要
@@ -34,7 +34,7 @@ export interface ImChannelMaterialRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获得素材分页 */
+/** 查询素材分页 */
 export const getManagerChannelMaterialPage = async (params: ImChannelMaterialPageReqVO) => {
   return await request.get<PageResult<ImChannelMaterialRespVO[]>>({
     url: '/im/manager/channel-material/page',
@@ -42,7 +42,7 @@ export const getManagerChannelMaterialPage = async (params: ImChannelMaterialPag
   })
 }
 
-/** 获得指定频道下的素材精简列表 */
+/** 查询指定频道下的素材精简列表 */
 export const getSimpleManagerChannelMaterialList = async (channelId: number) => {
   return await request.get<ImChannelMaterialRespVO[]>({
     url: '/im/manager/channel-material/simple-list',
@@ -50,7 +50,7 @@ export const getSimpleManagerChannelMaterialList = async (channelId: number) => 
   })
 }
 
-/** 获得素材详情 */
+/** 查询素材 */
 export const getManagerChannelMaterial = async (id: number) => {
   return await request.get<ImChannelMaterialRespVO>({
     url: '/im/manager/channel-material/get',
@@ -63,7 +63,7 @@ export const createManagerChannelMaterial = async (data: ImChannelMaterialSaveRe
   return await request.post<number>({ url: '/im/manager/channel-material/create', data })
 }
 
-/** 修改素材 */
+/** 更新素材 */
 export const updateManagerChannelMaterial = async (data: ImChannelMaterialSaveReqVO) => {
   return await request.put<boolean>({ url: '/im/manager/channel-material/update', data })
 }

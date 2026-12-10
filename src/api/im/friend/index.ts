@@ -10,7 +10,7 @@ export interface ImFriendRespVO {
   addSource?: number // 添加来源，参见 ImFriendAddSourceEnum 枚举
   pinned?: boolean // 是否置顶联系人
   blocked?: boolean // 是否拉黑（仅自己可见）
-  status?: number // 好友状态
+  status?: number // 好友状态，参见 CommonStatusEnum 枚举
   addTime?: string // 添加好友时间
   deleteTime?: string // 删除好友时间
   updateTime?: number // 最近更新时间（增量拉取游标用）
@@ -27,7 +27,7 @@ export interface ImFriendUpdateReqVO {
   pinned?: boolean // 是否置顶联系人；不传表示不修改
 }
 
-/** 获得当前登录用户的好友列表 */
+/** 查询当前用户的好友列表（含已删除） */
 export const getMyFriendList = () => {
   return request.get<ImFriendRespVO[]>({ url: '/im/friend/list' })
 }
@@ -41,7 +41,7 @@ export const pullMyFriendList = (params: {
   return request.get<ImFriendRespVO[]>({ url: '/im/friend/pull', params })
 }
 
-/** 获得好友详情 */
+/** 查询好友 */
 export const getFriend = (friendUserId: number | string) => {
   return request.get<ImFriendRespVO>({ url: '/im/friend/get', params: { friendUserId } })
 }
@@ -54,7 +54,7 @@ export const deleteFriend = (friendUserId: number | string, clear: boolean) => {
   })
 }
 
-/** 更新好友信息（备注 / 免打扰 / 联系人置顶） */
+/** 更新好友（单边设置：备注 / 免打扰 / 联系人置顶） */
 export const updateFriend = (data: ImFriendUpdateReqVO) => {
   return request.put<boolean>({ url: '/im/friend/update', data })
 }

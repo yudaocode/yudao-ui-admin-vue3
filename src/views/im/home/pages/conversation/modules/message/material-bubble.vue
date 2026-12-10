@@ -1,3 +1,58 @@
+<script lang="ts" setup>
+import type { MaterialMessage } from '@/views/im/utils/message'
+import { computed, ref } from 'vue'
+import { Icon } from '@/components/Icon'
+import { getChannelMaterial } from '@/api/im/channel/material'
+import { parseMessage } from '@/views/im/utils/message'
+import { useConversationStore } from '@/views/im/home/store/conversation-store'
+import { useChannelStore } from '@/views/im/home/store/channel-store'
+import { ImConversationType } from '@/views/im/utils/constants'
+import { openSafeUrl } from '@/utils/url'
+
+const props = defineProps<{
+  content: string
+}>()
+
+const conversationStore = useConversationStore()
+const channelStore = useChannelStore()
+
+const isChannelView = computed(
+  () => conversationStore.activeConversation?.type === ImConversationType.CHANNEL
+) // 当前是否在公众号 / 频道会话里：决定走大卡片还是紧凑转发卡片
+
+const payload = computed<MaterialMessage>(() => parseMessage<MaterialMessage>(props.content) ?? {}) // 反序列化 content JSON 为 payload 对象
+
+const sourceChannel = computed(() =>
+  payload.value.channelId ? channelStore.getChannel(payload.value.channelId) : undefined
+) // 来源频道；紧凑卡底部渲染头像 + 名称
+
+const detailVisible = ref(false)
+const detailLoading = ref(false)
+const detailHtml = ref('')
+
+/** 点击行为：url 非空跳外链；为空则按 payload.materialId 拉富文本正文，全屏 dialog 渲染 */
+async function onClick() {
+  if (payload.value.url) {
+    openSafeUrl(payload.value.url)
+    return
+  }
+  if (!payload.value.materialId) {
+    return
+  }
+  detailVisible.value = true
+  detailLoading.value = true
+  detailHtml.value = ''
+  try {
+    const material = await getChannelMaterial(payload.value.materialId)
+    detailHtml.value = material?.content ?? ''
+  } catch (e) {
+    console.error('[Material] 拉取正文失败', e)
+  } finally {
+    detailLoading.value = false
+  }
+}
+</script>
+
 <template>
   <!-- 公众号会话内大卡片：对齐微信公众号单图文卡（封面 9:5 + 下方白底加粗标题条） -->
   <div
@@ -79,63 +134,6 @@
     </div>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { computed, ref } from 'vue'
-import { Icon } from '@/components/Icon'
-import { getChannelMaterial } from '@/api/im/channel/material'
-import { parseMessage, type MaterialMessage } from '@/views/im/utils/message'
-import { useConversationStore } from '@/views/im/home/store/conversationStore'
-import { useChannelStore } from '@/views/im/home/store/channelStore'
-import { ImConversationType } from '@/views/im/utils/constants'
-import { openSafeUrl } from '@/utils/url'
-
-const props = defineProps<{
-  content: string
-}>()
-
-const conversationStore = useConversationStore()
-const channelStore = useChannelStore()
-
-/** 当前是否在公众号 / 频道会话里：决定走大卡片还是紧凑转发卡片 */
-const isChannelView = computed(
-  () => conversationStore.activeConversation?.type === ImConversationType.CHANNEL
-)
-
-/** 反序列化 content JSON 为 payload 对象 */
-const payload = computed<MaterialMessage>(() => parseMessage<MaterialMessage>(props.content) ?? {})
-
-/** 来源频道；紧凑卡底部渲染头像 + 名称 */
-const sourceChannel = computed(() =>
-  payload.value.channelId ? channelStore.getChannel(payload.value.channelId) : undefined
-)
-
-const detailVisible = ref(false)
-const detailLoading = ref(false)
-const detailHtml = ref('')
-
-/** 点击行为：url 非空跳外链；为空则按 payload.materialId 拉富文本正文，全屏 dialog 渲染 */
-const onClick = async () => {
-  if (payload.value.url) {
-    openSafeUrl(payload.value.url)
-    return
-  }
-  if (!payload.value.materialId) {
-    return
-  }
-  detailVisible.value = true
-  detailLoading.value = true
-  detailHtml.value = ''
-  try {
-    const material = await getChannelMaterial(payload.value.materialId)
-    detailHtml.value = material?.content ?? ''
-  } catch (e) {
-    console.error('[Material] 拉取正文失败', e)
-  } finally {
-    detailLoading.value = false
-  }
-}
-</script>
 
 <style scoped lang="scss">
 /* hover 阴影 + transition：合写一处，写法更紧凑 */

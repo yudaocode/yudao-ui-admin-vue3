@@ -6,6 +6,15 @@
 // 2. fallbackName 由调用方传入（典型来源：Conversation.lastSenderDisplayName 快照），透传到 getSenderDisplayName 内部，算不出真名时兜底
 // ====================================================================
 
+import type {
+  CardMessage,
+  FaceMessage,
+  FileMessage,
+  MaterialMessage,
+  TextMessage,
+  TipSegment
+} from './message'
+import type { Message } from '../home/types'
 import {
   ImConversationType,
   ImContentType,
@@ -13,26 +22,13 @@ import {
   isGroupNotification,
   isRtcCallTip
 } from './constants'
-import {
-  getCardLabelInfo,
-  parseMessage,
-  segmentsToText,
-  tipMention,
-  tipText,
-  type CardMessage,
-  type FaceMessage,
-  type FileMessage,
-  type MaterialMessage,
-  type TextMessage,
-  type TipSegment
-} from './message'
+import { getCardLabelInfo, parseMessage, segmentsToText, tipMention, tipText } from './message'
 import { getSenderDisplayName } from './user'
 import {
   resolveFriendNotificationText,
   resolveGroupNotificationText,
   resolveRtcCallLastContent
 } from './message'
-import type { Message } from '../home/types'
 
 /** 会话主键：`type-targetId` 拼成稳定字符串，给 v-for :key、active 比对、map key 等场景共用 */
 export function getConversationKey(conversation: { type: number; targetId: number }): string {

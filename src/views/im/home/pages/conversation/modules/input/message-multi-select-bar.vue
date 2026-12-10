@@ -1,61 +1,14 @@
-<template>
-  <div
-    v-if="multiSelect.state.active"
-    class="flex items-center justify-center gap-12 px-5 w-full h-full border-t border-t-solid bg-[var(--el-bg-color)] border-[var(--el-border-color-lighter)]"
-  >
-    <span
-      class="absolute left-5 top-1/2 -translate-y-1/2 text-12px text-[var(--el-text-color-secondary)]"
-    >
-      已选 {{ selectedCount }} 条
-    </span>
-
-    <button
-      class="inline-flex flex-col items-center gap-1 px-3 py-1 text-12px rounded-md border-0 bg-transparent cursor-pointer transition-colors text-[var(--el-text-color-primary)] hover:text-[var(--el-color-primary)] hover:bg-[var(--el-fill-color)] disabled:text-[var(--el-text-color-disabled)] disabled:cursor-not-allowed disabled:bg-transparent"
-      :disabled="selectedCount === 0"
-      @click="handleForwardOneByOne"
-    >
-      <Icon icon="ant-design:share-alt-outlined" :size="22" />
-      <span>逐条转发</span>
-    </button>
-
-    <button
-      class="inline-flex flex-col items-center gap-1 px-3 py-1 text-12px rounded-md border-0 bg-transparent cursor-pointer transition-colors text-[var(--el-text-color-primary)] hover:text-[var(--el-color-primary)] hover:bg-[var(--el-fill-color)] disabled:text-[var(--el-text-color-disabled)] disabled:cursor-not-allowed disabled:bg-transparent"
-      :disabled="selectedCount === 0"
-      @click="handleForwardMerged"
-    >
-      <Icon icon="tabler:arrow-merge" :size="22" />
-      <span>合并转发</span>
-    </button>
-
-    <button
-      class="inline-flex flex-col items-center gap-1 px-3 py-1 text-12px rounded-md border-0 bg-transparent cursor-pointer transition-colors text-[var(--el-text-color-primary)] hover:bg-[var(--el-fill-color)] hover:text-[var(--el-color-danger)] disabled:text-[var(--el-text-color-disabled)] disabled:cursor-not-allowed disabled:bg-transparent"
-      :disabled="selectedCount === 0"
-      @click="handleDelete"
-    >
-      <Icon icon="ant-design:delete-outlined" :size="22" />
-      <span>删除</span>
-    </button>
-
-    <button
-      class="absolute right-5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-7 h-7 rounded-full border-0 bg-transparent cursor-pointer transition-colors text-[var(--el-text-color-secondary)] hover:text-[var(--el-text-color-primary)] hover:bg-[var(--el-fill-color)]"
-      @click="handleCancel"
-    >
-      <Icon icon="ant-design:close-outlined" :size="20" />
-    </button>
-  </div>
-</template>
-
 <script lang="ts" setup>
+import type { Message } from '@/views/im/home/types'
 import { computed, inject } from 'vue'
 import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
-import { useConversationStore } from '@/views/im/home/store/conversationStore'
-import { useMessageStore } from '@/views/im/home/store/messageStore'
-import { useMessageMultiSelect } from '@/views/im/home/composables/useMessageMultiSelect'
+import { useConversationStore } from '@/views/im/home/store/conversation-store'
+import { useMessageStore } from '@/views/im/home/store/message-store'
+import { useMessageMultiSelect } from '@/views/im/home/composables/use-message-multi-select'
 import { ImForwardMode, isNormalMessage } from '@/views/im/utils/constants'
 import { getClientConversationId } from '@/views/im/utils/db'
-import type { Message } from '@/views/im/home/types'
 import { IM_FORWARD_DIALOG_KEY } from '../message/forward/keys'
 
 defineOptions({ name: 'ImMessageMultiSelectBar' })
@@ -152,3 +105,50 @@ function handleCancel() {
   multiSelect.exit()
 }
 </script>
+
+<template>
+  <div
+    v-if="multiSelect.state.active"
+    class="flex items-center justify-center gap-12 px-5 w-full h-full border-t border-t-solid bg-[var(--el-bg-color)] border-[var(--el-border-color-lighter)]"
+  >
+    <span
+      class="absolute left-5 top-1/2 -translate-y-1/2 text-12px text-[var(--el-text-color-secondary)]"
+    >
+      已选 {{ selectedCount }} 条
+    </span>
+
+    <button
+      class="inline-flex flex-col items-center gap-1 px-3 py-1 text-12px rounded-md border-0 bg-transparent cursor-pointer transition-colors text-[var(--el-text-color-primary)] hover:text-[var(--el-color-primary)] hover:bg-[var(--el-fill-color)] disabled:text-[var(--el-text-color-disabled)] disabled:cursor-not-allowed disabled:bg-transparent"
+      :disabled="selectedCount === 0"
+      @click="handleForwardOneByOne"
+    >
+      <Icon icon="ant-design:share-alt-outlined" :size="22" />
+      <span>逐条转发</span>
+    </button>
+
+    <button
+      class="inline-flex flex-col items-center gap-1 px-3 py-1 text-12px rounded-md border-0 bg-transparent cursor-pointer transition-colors text-[var(--el-text-color-primary)] hover:text-[var(--el-color-primary)] hover:bg-[var(--el-fill-color)] disabled:text-[var(--el-text-color-disabled)] disabled:cursor-not-allowed disabled:bg-transparent"
+      :disabled="selectedCount === 0"
+      @click="handleForwardMerged"
+    >
+      <Icon icon="tabler:arrow-merge" :size="22" />
+      <span>合并转发</span>
+    </button>
+
+    <button
+      class="inline-flex flex-col items-center gap-1 px-3 py-1 text-12px rounded-md border-0 bg-transparent cursor-pointer transition-colors text-[var(--el-text-color-primary)] hover:bg-[var(--el-fill-color)] hover:text-[var(--el-color-danger)] disabled:text-[var(--el-text-color-disabled)] disabled:cursor-not-allowed disabled:bg-transparent"
+      :disabled="selectedCount === 0"
+      @click="handleDelete"
+    >
+      <Icon icon="ant-design:delete-outlined" :size="22" />
+      <span>删除</span>
+    </button>
+
+    <button
+      class="absolute right-5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-7 h-7 rounded-full border-0 bg-transparent cursor-pointer transition-colors text-[var(--el-text-color-secondary)] hover:text-[var(--el-text-color-primary)] hover:bg-[var(--el-fill-color)]"
+      @click="handleCancel"
+    >
+      <Icon icon="ant-design:close-outlined" :size="20" />
+    </button>
+  </div>
+</template>

@@ -1,6 +1,68 @@
+<!-- 加群申请列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type {
+  ImGroupRequestManagerPageReqVO,
+  ImGroupRequestManagerRespVO
+} from '@/api/im/manager/group/request'
+
+import { getManagerGroupRequestPage } from '@/api/im/manager/group/request'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { GroupSelect } from '@/views/im/manager/group/components'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'ImGroupRequest' })
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<ImGroupRequestManagerRespVO[]>([])
+const queryParams = reactive<ImGroupRequestManagerPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  groupId: undefined,
+  userId: undefined,
+  inviterUserId: undefined,
+  handleResult: undefined,
+  addSource: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getManagerGroupRequestPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value!.resetFields()
+  handleQuery()
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -64,7 +126,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -108,12 +170,12 @@
       />
       <el-table-column label="加入来源" align="center" prop="addSource" width="120">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_GROUP_ADD_SOURCE" :value="row.addSource" />
+          <DictTag :type="DICT_TYPE.IM_GROUP_ADD_SOURCE" :value="row.addSource" />
         </template>
       </el-table-column>
       <el-table-column label="处理结果" align="center" prop="handleResult" width="100">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_GROUP_REQUEST_HANDLE_RESULT" :value="row.handleResult" />
+          <DictTag :type="DICT_TYPE.IM_GROUP_REQUEST_HANDLE_RESULT" :value="row.handleResult" />
         </template>
       </el-table-column>
       <el-table-column label="处理人" align="center" min-width="160" show-overflow-tooltip>
@@ -152,65 +214,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import type {
-  ImGroupRequestManagerPageReqVO,
-  ImGroupRequestManagerRespVO
-} from '@/api/im/manager/group/request'
-import { getManagerGroupRequestPage } from '@/api/im/manager/group/request'
-import { UserSelectV2 } from '@/views/system/user/components'
-import { GroupSelect } from '@/views/im/manager/group/components'
-
-defineOptions({ name: 'ImGroupRequest' })
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ImGroupRequestManagerRespVO[]>([]) // 列表的数据
-const queryParams = reactive<ImGroupRequestManagerPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  groupId: undefined,
-  userId: undefined,
-  inviterUserId: undefined,
-  handleResult: undefined,
-  addSource: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询加群申请分页 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getManagerGroupRequestPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

@@ -1,3 +1,129 @@
+<script lang="ts" setup>
+import type { FriendRequest, User } from '../../../types'
+import { computed, ref } from 'vue'
+import { useMessage } from '@/hooks/web/useMessage'
+import { ElMessageBox } from 'element-plus'
+
+import { UserAvatar, UserInfo } from '../../../components/user'
+import { useFriendStore } from '../../../store/friend-store'
+import { getCurrentUserId } from '@/utils/auth'
+import { ImFriendRequestHandleResult } from '../../../../utils/constants'
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+
+defineOptions({ name: 'ImContactFriendRequestDetail' })
+
+const props = defineProps<{
+  request: FriendRequest
+}>()
+
+const emit = defineEmits<{
+  chat: [peerUserId: number]
+}>()
+
+const friendStore = useFriendStore()
+const message = useMessage()
+
+/** 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id */
+const currentUserId = computed(() => getCurrentUserId())
+
+const iSentIt = computed(() => props.request.fromUserId === currentUserId.value) // 是不是我发起的（fromUserId === currentUserId）
+
+const refused = computed(() => props.request.handleResult === ImFriendRequestHandleResult.REFUSED) // 是否「已拒绝」态：模板里多处用到，computed 一次省得到处写枚举比对
+
+const agreed = computed(() => props.request.handleResult === ImFriendRequestHandleResult.AGREED) // 是否「已通过」态：转走 UserInfo 好友详情入口
+
+/** 对端的用户编号 / 昵称 / 头像 */
+const peerUserId = computed(() =>
+  iSentIt.value ? props.request.toUserId : props.request.fromUserId
+)
+const peerNickname = computed(() =>
+  iSentIt.value
+    ? props.request.toNickname || String(props.request.toUserId)
+    : props.request.fromNickname || String(props.request.fromUserId)
+)
+const peerAvatar = computed(() =>
+  iSentIt.value ? props.request.toAvatar : props.request.fromAvatar
+)
+
+/** 透给 UserInfo 的最小用户信息；UserInfo 内部会按 id 调 getSimpleUser 补齐性别 / 部门 */
+const peerUser = computed<User>(() => ({
+  id: peerUserId.value,
+  nickname: peerNickname.value,
+  avatar: peerAvatar.value
+}))
+
+/** 各自的 loading 用于按钮 spinner 显示；processing 是跨按钮互斥锁，避免同意 / 拒绝并发提交同一申请 */
+const agreeing = ref(false)
+const refusing = ref(false)
+const processing = ref(false)
+
+/** 同意申请：互斥锁 + 状态二次校验，避免并发 / 服务端已处理后再次提交 */
+async function handleAgree() {
+  const requestId = props.request.id
+  if (processing.value) {
+    return
+  }
+  if (props.request.handleResult !== ImFriendRequestHandleResult.UNHANDLED) {
+    return
+  }
+  processing.value = true
+  agreeing.value = true
+  try {
+    await friendStore.agreeFriendRequest(requestId)
+    message.success('已同意好友申请')
+  } catch (error) {
+    console.warn('[IM FriendRequestDetail] 同意好友申请失败', error)
+  } finally {
+    agreeing.value = false
+    processing.value = false
+  }
+}
+
+/** 拒绝申请：弹 prompt 收集可选拒绝理由（点取消则中止），随后调 store 落库 + 提示 */
+async function handleRefuse() {
+  const requestId = props.request.id
+  if (processing.value) {
+    return
+  }
+  if (props.request.handleResult !== ImFriendRequestHandleResult.UNHANDLED) {
+    return
+  }
+  // 1. 弹 prompt 收集拒绝理由（最多 255 字）；用户点「取消」会 reject，中止后续流程
+  let handleContent: string | undefined
+  try {
+    const result = await ElMessageBox.prompt('可填写拒绝理由（选填）', '拒绝好友申请', {
+      confirmButtonText: '拒绝',
+      cancelButtonText: '取消',
+      inputType: 'textarea',
+      inputValue: '',
+      inputPlaceholder: '不填则不告知对方原因',
+      inputValidator: (value: string) => (value || '').length <= 255 || '最多 255 个字符'
+    })
+    handleContent = (result as { value?: string }).value || undefined
+  } catch {
+    return
+  }
+  // 2. prompt 期间状态可能被跨端改成 AGREED / REFUSED，再校验一次避免重复提交
+  if (processing.value) {
+    return
+  }
+  if (props.request.handleResult !== ImFriendRequestHandleResult.UNHANDLED) {
+    return
+  }
+  processing.value = true
+  refusing.value = true
+  try {
+    await friendStore.refuseFriendRequest(requestId, handleContent)
+    message.success('已拒绝好友申请')
+  } catch (error) {
+    console.warn('[IM FriendRequestDetail] 拒绝好友申请失败', error)
+  } finally {
+    refusing.value = false
+    processing.value = false
+  }
+}
+</script>
+
 <template>
   <!--
     新的朋友详情面板
@@ -79,130 +205,3 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { computed, ref } from 'vue'
-import { useMessage } from '@/hooks/web/useMessage'
-import { ElMessageBox } from 'element-plus'
-
-import { UserAvatar, UserInfo } from '../../../components'
-import { useFriendStore } from '../../../store/friendStore'
-import { getCurrentUserId } from '@/utils/auth'
-import { ImFriendRequestHandleResult } from '../../../../utils/constants'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import type { FriendRequest, User } from '../../../types'
-
-defineOptions({ name: 'ImContactFriendRequestDetail' })
-
-const props = defineProps<{
-  request: FriendRequest
-}>()
-
-const emit = defineEmits<{
-  chat: [peerUserId: number]
-}>()
-
-const friendStore = useFriendStore()
-const message = useMessage()
-
-/** 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id */
-const currentUserId = computed(() => getCurrentUserId())
-
-const iSentIt = computed(() => props.request.fromUserId === currentUserId.value) // 是不是我发起的（fromUserId === currentUserId）
-
-/** 是否「已拒绝」态：模板里多处用到，computed 一次省得到处写枚举比对 */
-const refused = computed(() => props.request.handleResult === ImFriendRequestHandleResult.REFUSED)
-
-const agreed = computed(() => props.request.handleResult === ImFriendRequestHandleResult.AGREED) // 是否「已通过」态：转走 UserInfo 好友详情入口
-
-/** 对端的用户编号 / 昵称 / 头像 */
-const peerUserId = computed(() =>
-  iSentIt.value ? props.request.toUserId : props.request.fromUserId
-)
-const peerNickname = computed(() =>
-  iSentIt.value
-    ? props.request.toNickname || String(props.request.toUserId)
-    : props.request.fromNickname || String(props.request.fromUserId)
-)
-const peerAvatar = computed(() =>
-  iSentIt.value ? props.request.toAvatar : props.request.fromAvatar
-)
-
-/** 透给 UserInfo 的最小用户信息；UserInfo 内部会按 id 调 getSimpleUser 补齐性别 / 部门 */
-const peerUser = computed<User>(() => ({
-  id: peerUserId.value,
-  nickname: peerNickname.value,
-  avatar: peerAvatar.value
-}))
-
-// 各自的 loading 用于按钮 spinner 显示；processing 是跨按钮互斥锁，避免同意 / 拒绝并发提交同一申请
-const agreeing = ref(false)
-const refusing = ref(false)
-const processing = ref(false)
-
-/** 同意申请：互斥锁 + 状态二次校验，避免并发 / 服务端已处理后再次提交 */
-async function handleAgree() {
-  const requestId = props.request.id
-  if (processing.value) {
-    return
-  }
-  if (props.request.handleResult !== ImFriendRequestHandleResult.UNHANDLED) {
-    return
-  }
-  processing.value = true
-  agreeing.value = true
-  try {
-    await friendStore.agreeFriendRequest(requestId)
-    message.success('已同意好友申请')
-  } catch (error) {
-    console.warn('[IM FriendRequestDetail] 同意好友申请失败', error)
-  } finally {
-    agreeing.value = false
-    processing.value = false
-  }
-}
-
-/** 拒绝申请：弹 prompt 收集可选拒绝理由（点取消则中止），随后调 store 落库 + 提示 */
-async function handleRefuse() {
-  const requestId = props.request.id
-  if (processing.value) {
-    return
-  }
-  if (props.request.handleResult !== ImFriendRequestHandleResult.UNHANDLED) {
-    return
-  }
-  // 1. 弹 prompt 收集拒绝理由（最多 255 字）；用户点「取消」会 reject，中止后续流程
-  let handleContent: string | undefined
-  try {
-    const result = await ElMessageBox.prompt('可填写拒绝理由（选填）', '拒绝好友申请', {
-      confirmButtonText: '拒绝',
-      cancelButtonText: '取消',
-      inputType: 'textarea',
-      inputValue: '',
-      inputPlaceholder: '不填则不告知对方原因',
-      inputValidator: (value: string) => (value || '').length <= 255 || '最多 255 个字符'
-    })
-    handleContent = (result as { value?: string }).value || undefined
-  } catch {
-    return
-  }
-  // 2. prompt 期间状态可能被跨端改成 AGREED / REFUSED，再校验一次避免重复提交
-  if (processing.value) {
-    return
-  }
-  if (props.request.handleResult !== ImFriendRequestHandleResult.UNHANDLED) {
-    return
-  }
-  processing.value = true
-  refusing.value = true
-  try {
-    await friendStore.refuseFriendRequest(requestId, handleContent)
-    message.success('已拒绝好友申请')
-  } catch (error) {
-    console.warn('[IM FriendRequestDetail] 拒绝好友申请失败', error)
-  } finally {
-    refusing.value = false
-    processing.value = false
-  }
-}
-</script>

@@ -1,6 +1,125 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { ImFacePackItemPageReqVO, ImFacePackItemRespVO } from '@/api/im/manager/face/item'
+import type { ImFacePackRespVO } from '@/api/im/manager/face/pack'
+
+import {
+  deleteManagerFacePackItem,
+  deleteManagerFacePackItemList,
+  getManagerFacePackItemPage
+} from '@/api/im/manager/face/item'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+import FacePackItemForm from './item-form.vue'
+
+defineOptions({ name: 'ImManagerFacePackItemDrawer' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const drawerVisible = ref(false)
+const drawerTitle = ref('')
+const currentPackId = ref<number>(0)
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<ImFacePackItemRespVO[]>([])
+const queryParams = reactive<ImFacePackItemPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  packId: 0,
+  name: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const checkedIds = ref<number[]>([])
+const formRef = ref<InstanceType<typeof FacePackItemForm>>()
+
+/** 打开抽屉 */
+function open(pack: ImFacePackRespVO) {
+  drawerVisible.value = true
+  drawerTitle.value = `「${pack.name}」表情管理`
+  currentPackId.value = pack.id
+  // 重置查询条件，加载当前表情包的表情
+  queryParams.packId = pack.id
+  queryParams.pageNo = 1
+  queryParams.name = undefined
+  queryParams.status = undefined
+  void handleRefresh()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getManagerFacePackItemPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value!.resetFields()
+  // 抽屉绑定的 packId 不能被重置清空，否则会查到全部包的表情
+  queryParams.packId = currentPackId.value
+  handleQuery()
+}
+
+/** 新增或编辑表情 */
+function handleForm(id?: number) {
+  formRef.value!.open(id)
+}
+
+/** 删除表情 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteManagerFacePackItem(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
+}
+
+/** 记录勾选的表情编号 */
+function handleRowCheckboxChange(rows: ImFacePackItemRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id)
+}
+
+/** 批量删除表情 */
+async function handleDeleteBatch() {
+  try {
+    await message.delConfirm()
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteManagerFacePackItemList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <el-drawer v-model="drawerVisible" :title="drawerTitle" size="65%" destroy-on-close>
-    <!-- 搜索栏 -->
+    <!-- 搜索 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -29,11 +148,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['im:manager:face-pack-item:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" />新增表情
@@ -84,7 +203,7 @@
       <el-table-column label="排序" align="center" prop="sort" width="80" />
       <el-table-column label="状态" align="center" prop="status" width="80">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="160" fixed="right">
@@ -92,7 +211,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['im:manager:face-pack-item:update']"
           >
             编辑
@@ -108,130 +227,15 @@
         </template>
       </el-table-column>
     </el-table>
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
 
-    <FacePackItemForm ref="formRef" :pack-id="currentPackId" @success="getList" />
+    <!-- 表单弹窗 -->
+    <FacePackItemForm ref="formRef" :pack-id="currentPackId" @success="handleRefresh" />
   </el-drawer>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import type { ImFacePackItemPageReqVO, ImFacePackItemRespVO } from '@/api/im/manager/face/item'
-import {
-  deleteManagerFacePackItem,
-  deleteManagerFacePackItemList,
-  getManagerFacePackItemPage
-} from '@/api/im/manager/face/item'
-import type { ImFacePackRespVO } from '@/api/im/manager/face/pack'
-import FacePackItemForm from './item-form.vue'
-
-defineOptions({ name: 'ImManagerFacePackItemDrawer' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const drawerVisible = ref(false) // 抽屉的是否展示
-const drawerTitle = ref('') // 抽屉的标题
-const currentPackId = ref<number>(0) // 当前打开的表情包编号
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ImFacePackItemRespVO[]>([]) // 列表的数据
-const queryParams = reactive<ImFacePackItemPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  packId: 0,
-  name: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 打开抽屉 */
-const open = (pack: ImFacePackRespVO) => {
-  drawerVisible.value = true
-  drawerTitle.value = `「${pack.name}」表情管理`
-  currentPackId.value = pack.id
-  // 重置查询条件 + 拉取当前包下的表情图
-  queryParams.packId = pack.id
-  queryParams.pageNo = 1
-  queryParams.name = undefined
-  queryParams.status = undefined
-  void getList()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开抽屉
-
-/** 查询表情图分页 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getManagerFacePackItemPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  // 抽屉绑定的 packId 不能被重置清空，否则会查到全部包的表情
-  queryParams.packId = currentPackId.value
-  handleQuery()
-}
-
-/** 添加 / 修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-  } catch {
-    return
-  }
-  // 发起删除
-  await deleteManagerFacePackItem(id)
-  message.success(t('common.delSuccess'))
-  // 刷新列表
-  await getList()
-}
-
-const checkedIds = ref<number[]>([]) // 当前勾选的编号集合
-
-/** 表格选中变化 */
-const handleRowCheckboxChange = (rows: ImFacePackItemRespVO[]) => {
-  checkedIds.value = rows.map((row) => row.id)
-}
-
-/** 批量删除按钮操作 */
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-  } catch {
-    return
-  }
-  // 发起批量删除
-  await deleteManagerFacePackItemList(checkedIds.value)
-  checkedIds.value = []
-  message.success(t('common.delSuccess'))
-  // 刷新列表
-  await getList()
-}
-</script>

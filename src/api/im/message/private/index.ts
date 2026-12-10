@@ -6,10 +6,10 @@ export interface ImPrivateMessageRespVO {
   clientMessageId: string // 客户端消息编号
   senderId: number // 发送人编号
   receiverId: number // 接收人编号
-  type: number // 消息类型
+  type: number // 消息类型，参见 ImContentTypeEnum 枚举
   content: string // 消息内容
-  status: number // 消息状态，参见 ImMessageStatusEnum 枚举类
-  receiptStatus?: number // 回执状态，参见 ImMessageReceiptStatusEnum 枚举类
+  status: number // 消息状态，参见 ImMessageStatusEnum 枚举
+  receiptStatus?: number // 回执状态，参见 ImMessageReceiptStatusEnum 枚举
   sendTime: string // 发送时间
 }
 
@@ -17,7 +17,7 @@ export interface ImPrivateMessageRespVO {
 export interface ImPrivateMessageSendReqVO {
   clientMessageId: string // 客户端消息编号
   receiverId: number // 接收人编号
-  type: number // 消息类型
+  type: number // 消息类型，参见 ImContentTypeEnum 枚举
   content: string // 消息内容，JSON 格式
   receipt?: boolean // 是否需要回执
 }
@@ -34,7 +34,7 @@ export const sendPrivateMessage = (data: ImPrivateMessageSendReqVO) => {
   return request.post<ImPrivateMessageRespVO>({ url: '/im/message/private/send', data })
 }
 
-/** 拉取私聊消息（增量） */
+/** 增量拉取私聊消息 */
 export const pullPrivateMessageList = (
   params: { minId: number | string; size: number },
   signal?: AbortSignal
@@ -42,7 +42,7 @@ export const pullPrivateMessageList = (
   return request.get<ImPrivateMessageRespVO[]>({ url: '/im/message/private/pull', params, signal })
 }
 
-/** 查询私聊历史消息 */
+/** 查询私聊历史消息列表 */
 export const getPrivateMessageList = (params: ImPrivateMessageListReqVO) => {
   return request.get<ImPrivateMessageRespVO[]>({ url: '/im/message/private/list', params })
 }
@@ -55,7 +55,7 @@ export const readPrivateMessages = (receiverId: number | string, messageId: numb
   })
 }
 
-/** 查询对方已读到我发的最大消息 id（多端 / 离线后用于补齐已读状态） */
+/** 查询对方已读到我发出消息的最大编号 */
 export const getPrivateMaxReadMessageId = (peerId: number | string, signal?: AbortSignal) => {
   return request.get<number | null>({
     url: '/im/message/private/max-read-message-id',

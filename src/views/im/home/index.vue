@@ -1,60 +1,35 @@
-<template>
-  <!--
-    IM 外层容器：聊天模块的全屏沉浸式壳
-    - 左侧 ToolBar：头像 + 三 Tab（消息/好友/群聊）+ 底部设置
-    - 右侧 <router-view>：按路由渲染 MessagePage / FriendPage / GroupPage
-    - 挂载全局弹层：UserInfoCard / GroupInfoCard / ContextMenu
-  -->
-  <div class="flex w-full h-full overflow-hidden">
-    <ToolBar />
-    <!--
-      keep-alive 缓存子页面：
-      - 切 Tab 不重建组件，MessagePanel 滚动位置、输入框草稿等 UI 状态不丢
-      - Vue 3 里 keep-alive 不能直接包 <router-view>（会有警告），必须走 v-slot 拿 Component
-    -->
-    <router-view v-if="childRouteReady" v-slot="{ Component }">
-      <keep-alive>
-        <component :is="Component" />
-      </keep-alive>
-    </router-view>
-
-    <!-- 全局弹层：由 useImUiStore 统一调度 -->
-    <UserInfoCard />
-    <GroupInfoCard />
-    <ContextMenu />
-
-    <!-- 实时通话浮层；监听 rtcStore 全局状态，可在任意 IM 子页弹出 -->
-    <RtcCallContainer />
-  </div>
-</template>
-
+<!-- IM 聊天主页 -->
 <script lang="ts">
 let activeImShellOwner: object | null = null // 模块级单例协调前后两个 IM 页面实例
 </script>
 
 <script lang="ts" setup>
+import type { Conversation } from './types'
 import { onMounted, onUnmounted, ref, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { useAppStore } from '@/store/modules/app'
-import { useConversationStore } from './store/conversationStore'
-import { useMessageStore } from './store/messageStore'
-import { useFriendStore } from './store/friendStore'
-import { useGroupStore } from './store/groupStore'
-import { useGroupRequestStore } from './store/groupRequestStore'
-import { useFaceStore } from './store/faceStore'
-import { useChannelStore } from './store/channelStore'
-import { useImWebSocketStore } from './store/websocketStore'
-import { useRtcStore } from './store/rtcStore'
-import { useMessagePuller } from './composables/useMessagePuller'
-import { useMessageSender } from './composables/useMessageSender'
-import { useVoicePlayer } from './composables/useVoicePlayer'
+import { useConversationStore } from './store/conversation-store'
+import { useMessageStore } from './store/message-store'
+import { useFriendStore } from './store/friend-store'
+import { useGroupStore } from './store/group-store'
+import { useGroupRequestStore } from './store/group-request-store'
+import { useFaceStore } from './store/face-store'
+import { useChannelStore } from './store/channel-store'
+import { useImWebSocketStore } from './store/websocket-store'
+import { useRtcStore } from './store/rtc-store'
+import { useMessagePuller } from './composables/use-message-puller'
+import { useMessageSender } from './composables/use-message-sender'
+import { useVoicePlayer } from './composables/use-voice-player'
 import { ImConversationType } from '../utils/constants'
 import { closeDb, initDb, StorageKeys } from '../utils/db'
-import { clearMessageSyncState } from '../utils/messageSync'
-import { clearResourceRequests } from '../utils/resourceRequest'
-import type { Conversation } from './types'
-import { ToolBar, UserInfoCard, GroupInfoCard, ContextMenu, RtcCallContainer } from './components'
+import { clearMessageSyncState } from '../utils/message-sync'
+import { clearResourceRequests } from '../utils/resource-request'
+import { UserInfoCard } from './components/user'
+import { GroupInfoCard } from './components/group'
+import { RtcCallContainer } from './components/rtc'
+import ContextMenu from './modules/context-menu.vue'
+import ToolBar from './modules/tool-bar.vue'
 
 defineOptions({ name: 'ImIndex' })
 
@@ -82,7 +57,7 @@ function isInitializationActive() {
   return !disposed
 }
 
-/** 初始化：先吃本地缓存让首屏立即渲染，再远端刷新最新数据，最后建实时通信拉离线消息 */
+/** 初始化：先吃本地缓存让首屏立即渲染，再远端刷新最新数据，最后拉离线消息 */
 onMounted(async () => {
   // 1.1 整段 loading=true 阻断会话列表抖动写盘 + WebSocket 普通消息进缓冲，避免 connect 到 pullOnce 之间收到的实时消息推进 maxId 导致 pull 跳过断线积压消息
   conversationStore.loading = true
@@ -92,7 +67,7 @@ onMounted(async () => {
       return
     }
     wsStore.connect()
-    // 0.1 系统表情包后台预拉：独立链路与本地恢复并发，失败仅记日志
+    // 1.2 系统表情包后台预拉：独立链路与本地恢复并发，失败仅记日志
     void faceStore.ensureFacePackList().catch((e) => console.warn('[IM] 后台预拉表情包失败', e))
     // 1.3 多个 store 并发从 IDB 读取本地缓存
     const [, , hasFriendRows, hasGroupRows, hasChannelRows] = await Promise.all([
@@ -157,7 +132,7 @@ onMounted(async () => {
       return
     }
 
-    // 4. 实时通信：建 WebSocket 长连接 + 拉离线消息（pullOnce finally 把 loading 归位）
+    // 4. 拉离线消息（WebSocket 已在 1.1 后建立；pullOnce finally 把 loading 归位）
     await pullOnce()
     if (!isInitializationActive()) {
       return
@@ -286,3 +261,33 @@ watch(
   { immediate: true }
 )
 </script>
+
+<template>
+  <!--
+    IM 外层容器：聊天模块的全屏沉浸式壳
+    - 左侧 ToolBar：头像 + 两个 Tab（消息 / 通讯录）+ 底部设置
+    - 右侧 <router-view>：按路由渲染消息页 / 通讯录页
+    - 挂载全局弹层：UserInfoCard / GroupInfoCard / ContextMenu
+  -->
+  <div class="flex w-full h-full overflow-hidden">
+    <ToolBar />
+    <!--
+      keep-alive 缓存子页面：
+      - 切 Tab 不重建组件，MessagePanel 滚动位置、输入框草稿等 UI 状态不丢
+      - Vue 3 里 keep-alive 不能直接包 <router-view>（会有警告），必须走 v-slot 拿 Component
+    -->
+    <router-view v-if="childRouteReady" v-slot="{ Component }">
+      <keep-alive>
+        <component :is="Component" />
+      </keep-alive>
+    </router-view>
+
+    <!-- 全局弹层：由 useImUiStore 统一调度 -->
+    <UserInfoCard />
+    <GroupInfoCard />
+    <ContextMenu />
+
+    <!-- 实时通话浮层；监听 rtcStore 全局状态，可在任意 IM 子页弹出 -->
+    <RtcCallContainer />
+  </div>
+</template>

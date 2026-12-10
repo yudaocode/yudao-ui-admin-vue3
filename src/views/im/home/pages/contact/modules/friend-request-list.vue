@@ -1,3 +1,59 @@
+<script lang="ts" setup>
+import type { FriendRequest } from '../../../types'
+import { computed, ref } from 'vue'
+import { Icon } from '@/components/Icon'
+import { UserAvatar } from '../../../components/user'
+import { useFriendStore } from '../../../store/friend-store'
+import { getCurrentUserId } from '@/utils/auth'
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+
+defineOptions({ name: 'ImContactFriendRequestList' })
+
+const props = defineProps<{
+  requests: FriendRequest[]
+  activeId?: number
+}>()
+
+const emit = defineEmits<{
+  select: [request: FriendRequest]
+}>()
+
+const friendStore = useFriendStore()
+const expanded = ref(true)
+/** 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id */
+const currentUserId = computed(() => getCurrentUserId())
+
+/** 列表项展示对端：fromUserId == 我 → 对端 = toUser；否则对端 = fromUser */
+function getPeer(request: FriendRequest) {
+  const sentByMe = request.fromUserId === currentUserId.value
+  return {
+    id: sentByMe ? request.toUserId : request.fromUserId,
+    nickname: sentByMe
+      ? request.toNickname || String(request.toUserId)
+      : request.fromNickname || String(request.fromUserId),
+    avatar: sentByMe ? request.toAvatar : request.fromAvatar
+  }
+}
+
+/** 列表项预先附 peer 字段，模板里直接 {{ peer.xxx }} 一次成型，省 3 次 helper 调用 */
+const enrichedRequests = computed(() =>
+  props.requests.map((request) => ({ request, peer: getPeer(request) }))
+)
+
+const loadingMore = ref(false) // 点击「加载更多」拉下一页；store 内部按 maxId 游标分页 + pending 去重
+async function handleLoadMore() {
+  if (loadingMore.value) {
+    return
+  }
+  loadingMore.value = true
+  try {
+    await friendStore.loadMoreFriendRequestList()
+  } finally {
+    loadingMore.value = false
+  }
+}
+</script>
+
 <template>
   <!--
     通讯录 - 新的朋友分组
@@ -73,60 +129,3 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { computed, ref } from 'vue'
-import { Icon } from '@/components/Icon'
-import { UserAvatar } from '../../../components'
-import { useFriendStore } from '../../../store/friendStore'
-import { getCurrentUserId } from '@/utils/auth'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import type { FriendRequest } from '../../../types'
-
-defineOptions({ name: 'ImContactFriendRequestList' })
-
-const props = defineProps<{
-  requests: FriendRequest[]
-  activeId?: number
-}>()
-
-const emit = defineEmits<{
-  select: [request: FriendRequest]
-}>()
-
-const friendStore = useFriendStore()
-const expanded = ref(true)
-/** 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id */
-const currentUserId = computed(() => getCurrentUserId())
-
-/** 列表项展示对端：fromUserId == 我 → 对端 = toUser；否则对端 = fromUser */
-function getPeer(request: FriendRequest) {
-  const sentByMe = request.fromUserId === currentUserId.value
-  return {
-    id: sentByMe ? request.toUserId : request.fromUserId,
-    nickname: sentByMe
-      ? request.toNickname || String(request.toUserId)
-      : request.fromNickname || String(request.fromUserId),
-    avatar: sentByMe ? request.toAvatar : request.fromAvatar
-  }
-}
-
-/** 列表项预先附 peer 字段，模板里直接 {{ peer.xxx }} 一次成型，省 3 次 helper 调用 */
-const enrichedRequests = computed(() =>
-  props.requests.map((request) => ({ request, peer: getPeer(request) }))
-)
-
-/** 点击「加载更多」拉下一页；store 内部按 maxId 游标分页 + pending 去重 */
-const loadingMore = ref(false)
-async function handleLoadMore() {
-  if (loadingMore.value) {
-    return
-  }
-  loadingMore.value = true
-  try {
-    await friendStore.loadMoreFriendRequestList()
-  } finally {
-    loadingMore.value = false
-  }
-}
-</script>

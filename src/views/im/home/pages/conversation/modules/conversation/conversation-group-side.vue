@@ -1,3 +1,419 @@
+<script lang="ts" setup>
+import type { GroupMemberLite } from '../../../../components/group'
+import type { Conversation, GroupLite } from '../../../../types'
+import { compareId } from '@/utils/id'
+
+import { computed, ref, watch } from 'vue'
+import { Icon } from '@/components/Icon'
+import { useMessage } from '@/hooks/web/useMessage'
+
+import { getCurrentUserId } from '@/utils/auth'
+import { CommonStatusEnum } from '@/utils/constants'
+import { updateGroup, muteAll } from '@/api/im/group'
+import { updateGroupMember } from '@/api/im/group/member'
+import { useConversationStore } from '../../../../store/conversation-store'
+import { useGroupStore } from '../../../../store/group-store'
+import { ImGroupMemberRole } from '@/views/im/utils/constants'
+import {
+  GroupMemberGrid,
+  GroupMemberAddDialog,
+  GroupMemberRemoveDialog,
+  GroupAdminSetDialog,
+  GroupOwnerTransferDialog,
+  GroupRequestListDialog
+} from '../../../../components/group'
+import { RecommendCardDialog } from '../../../../components/user'
+import { toGroupCardTarget } from '@/views/im/utils/message'
+import { isGroupQuit } from '@/views/im/utils/user'
+
+defineOptions({ name: 'ImConversationGroupSide' })
+
+const MEMBER_PREVIEW_COUNT = 14 // 大群默认只展示前 N 个成员（4×4 宫格 − 2 个瓦片预留给"添加 / 移出"按钮）
+
+const props = withDefaults(
+  defineProps<{
+    modelValue?: boolean // 抽屉是否打开（v-model）
+    group?: GroupLite & { notice?: string; remarkNickName?: string; groupRemark?: string } // 当前群信息（可空：无激活群会话时）
+    conversation?: Conversation | null // 当前会话：用于读 / 切免打扰、置顶状态
+    members?: GroupMemberLite[]
+  }>(),
+  {
+    modelValue: false,
+    members: () => []
+  }
+)
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+  reload: [friendIds?: number[]] // 邀请 / 移除 / 修改群资料后，父组件重新拉群数据；邀请新成员场景透出 friendIds 让上层可选精准刷新
+  'open-history': [] // 点击 "查找聊天内容" 行 → 父组件打开 MessageHistory 弹窗
+}>()
+
+const conversationStore = useConversationStore()
+const groupStore = useGroupStore()
+const message = useMessage()
+
+const visible = computed({
+  get: () => props.modelValue,
+  set: (v) => emit('update:modelValue', v)
+})
+
+// ==================== 角色 / 成员展示 ====================
+
+const searchText = ref('')
+const showAllMembers = ref(false)
+
+const inviteDialogRef = ref<InstanceType<typeof GroupMemberAddDialog>>() // 邀请好友入群弹窗 ref：handleOpenInvite 调 open({ groupId }) 打开
+/** 打开邀请好友入群弹窗 */
+function handleOpenInvite() {
+  if (!props.group?.id) {
+    return
+  }
+  inviteDialogRef.value?.open({ groupId: props.group.id })
+}
+
+const myId = computed(() => getCurrentUserId())
+/** 历史退群群：禁所有群操作入口（邀请 / 移出 / 改资料 / 禁言 / 审批 / 退出等），只保留展示；props.group 是 GroupLite 无 joinStatus，回 store 取全量 */
+const isQuitGroup = computed(() => {
+  const id = props.group?.id
+  return id != null && isGroupQuit(groupStore.getGroup(id))
+})
+const isOwner = computed(
+  () => !isQuitGroup.value && props.group != null && props.group.ownerId === myId.value
+)
+/** 当前用户在群里的角色（来自 props.members 的 me 行）；用于判定是否可移出他人 */
+const myRole = computed(() => props.members.find((m) => m.userId === myId.value)?.role)
+/** 群主或管理员：在抽屉里有 "移出群成员" 入口；历史退群群一律视为无权限 */
+const isOwnerOrAdmin = computed(
+  () =>
+    !isQuitGroup.value &&
+    (myRole.value === ImGroupMemberRole.OWNER || myRole.value === ImGroupMemberRole.ADMIN)
+)
+
+// 排除已退群成员 + 关键字过滤；按角色排序：群主→管理员→普通成员（同角色按 userId 稳定）
+const visibleMembers = computed(() => {
+  return props.members
+    .filter(
+      (member) =>
+        member.status !== CommonStatusEnum.DISABLE &&
+        (member.showName || '').includes(searchText.value)
+    )
+    .sort((a, b) => {
+      const roleA = a.role ?? ImGroupMemberRole.NORMAL
+      const roleB = b.role ?? ImGroupMemberRole.NORMAL
+      return roleA !== roleB ? roleA - roleB : compareId(a.userId, b.userId)
+    })
+})
+
+const moreMembersHidden = computed(
+  () =>
+    !searchText.value && !showAllMembers.value && visibleMembers.value.length > MEMBER_PREVIEW_COUNT
+) // 折叠规则：搜索 / 已展开 时不折叠，其余只取前 N 个
+const displayMembers = computed(() =>
+  moreMembersHidden.value
+    ? visibleMembers.value.slice(0, MEMBER_PREVIEW_COUNT)
+    : visibleMembers.value
+)
+
+// 抽屉关闭时清掉成员区临时态（搜索关键字、查看更多展开）
+watch(visible, (v) => {
+  if (!v) {
+    searchText.value = ''
+    showAllMembers.value = false
+  }
+})
+
+// ==================== 群信息编辑 ====================
+
+const namePopoverVisible = ref(false)
+const noticePopoverVisible = ref(false)
+const remarkPopoverVisible = ref(false)
+const groupRemarkPopoverVisible = ref(false)
+const editName = ref('')
+const editNotice = ref('')
+const editRemark = ref('')
+const editGroupRemark = ref('')
+
+// popover 弹出时把当前值灌进编辑态，避免上次未保存的脏值
+watch(namePopoverVisible, (v) => {
+  if (v) editName.value = props.group?.name || ''
+})
+watch(noticePopoverVisible, (v) => {
+  if (v) editNotice.value = props.group?.notice || ''
+})
+watch(remarkPopoverVisible, (v) => {
+  if (v) editRemark.value = props.group?.remarkNickName || ''
+})
+watch(groupRemarkPopoverVisible, (v) => {
+  if (v) editGroupRemark.value = props.group?.groupRemark || ''
+})
+
+// 抽屉关闭时清掉所有 popover，避免下次打开仍弹着
+watch(visible, (v) => {
+  if (!v) {
+    namePopoverVisible.value = false
+    noticePopoverVisible.value = false
+    remarkPopoverVisible.value = false
+    groupRemarkPopoverVisible.value = false
+  }
+})
+
+/** 群主：保存群名（走 /im/group/update）；trim 后空字符串拒提交，与 saveGroupRemark 行为对齐 */
+async function saveName() {
+  if (!props.group) {
+    return
+  }
+  const trimmed = editName.value.trim()
+  if (!trimmed) {
+    message.warning('群名称不能为空')
+    return
+  }
+  await updateGroup({ id: props.group.id, name: trimmed })
+  namePopoverVisible.value = false
+  message.success('保存成功')
+  emit('reload')
+}
+
+/** 群主：保存群公告 */
+async function saveNotice() {
+  if (!props.group) {
+    return
+  }
+  await updateGroup({ id: props.group.id, notice: editNotice.value })
+  noticePopoverVisible.value = false
+  message.success('保存成功')
+  emit('reload')
+}
+
+/** 群主：切换「进群审批」开关；开启后所有「申请」「邀请」路径都需群主 / 管理员同意 */
+async function handleJoinApprovalChange(value: boolean | string | number) {
+  if (!props.group) {
+    return
+  }
+  await updateGroup({ id: props.group.id, joinApproval: !!value })
+  message.success('保存成功')
+  emit('reload')
+}
+
+/** 任何成员：保存群备注（仅自己可见，会替换会话列表 / 顶部群名展示） */
+async function saveGroupRemark() {
+  if (!props.group) {
+    return
+  }
+  await updateGroupMember({
+    groupId: props.group.id,
+    groupRemark: editGroupRemark.value.trim()
+  })
+  groupRemarkPopoverVisible.value = false
+  message.success('保存成功')
+  emit('reload')
+}
+
+/** 任何成员：保存自己在群里的昵称（走 /im/group-member/update） */
+async function saveRemark() {
+  if (!props.group) {
+    return
+  }
+  await updateGroupMember({
+    groupId: props.group.id,
+    displayUserName: editRemark.value
+  })
+  remarkPopoverVisible.value = false
+  message.success('保存成功')
+  emit('reload')
+}
+
+// ==================== 开关切换 ====================
+
+/**
+ * 消息免打扰：本地 conversationStore 立即切；后端 /silent 异步同步，失败回滚本地
+ *
+ * 与 ConversationItem 右键菜单的"消息免打扰"语义一致；区别仅在 UI 入口
+ */
+function onMutedChange(value: boolean | string | number) {
+  if (!props.conversation) {
+    return
+  }
+  const next = !!value
+  const { type, targetId } = props.conversation
+  conversationStore.setConversationSilent(type, targetId, next)
+  groupStore.setGroupSilent(targetId, next).catch((error) => {
+    console.error('[IM ConversationGroupSide] setGroupSilent 失败', { targetId }, error)
+    const conversation = conversationStore.getConversation(type, targetId)
+    if (conversation?.silent === next) {
+      conversationStore.setConversationSilent(type, targetId, !next)
+    }
+  })
+}
+
+/** 置顶聊天：纯本地 conversationStore 排序态（无后端字段） */
+function onTopChange(value: boolean | string | number) {
+  if (!props.conversation) {
+    return
+  }
+  conversationStore.setConversationTop(
+    props.conversation.type,
+    props.conversation.targetId,
+    !!value
+  )
+}
+
+// ==================== 全群禁言 ====================
+
+const currentMutedAll = computed(() => {
+  if (!props.group) {
+    return false
+  }
+  return groupStore.getGroup(props.group.id)?.mutedAll ?? false
+})
+
+/** 全群禁言开关切换 */
+async function onMuteAllChange(value: boolean | string | number) {
+  if (!props.group) {
+    return
+  }
+  const newValue = !!value
+  await muteAll({ id: props.group.id, mutedAll: newValue })
+  message.success(newValue ? '已开启全群禁言' : '已关闭全群禁言')
+  emit('reload')
+}
+
+// ==================== 进群审批 ====================
+
+const requestListDialogRef = ref<InstanceType<typeof GroupRequestListDialog>>() // 进群申请列表弹窗 ref：handleOpenRequestList 调 open({ groupId }) 触发
+
+/** 打开当前群的进群申请列表 */
+function handleOpenRequestList() {
+  if (!props.group?.id) {
+    return
+  }
+  requestListDialogRef.value?.open({ groupId: props.group.id })
+}
+
+// ==================== 分享群名片 ====================
+
+const recommendCardDialogRef = ref<InstanceType<typeof RecommendCardDialog>>() // 分享群名片弹窗 ref：handleShareGroupCard 调用 open({ target }) 打开
+
+/** 分享群名片：把当前群作为名片消息推荐给其他会话 */
+function handleShareGroupCard() {
+  const target = toGroupCardTarget(props.group)
+  if (!target) {
+    return
+  }
+  recommendCardDialogRef.value?.open({ target })
+}
+
+// ==================== 退出群聊 ====================
+
+/** 退出群聊（普通成员入口；群主退出走"解散群"是另一条路径，这里不处理） */
+async function handleQuit() {
+  if (!props.group) {
+    return
+  }
+  const groupId = props.group.id
+  // 二次确认（用户点取消时 message.confirm 抛 reject，吃掉直接 return）
+  try {
+    await message.confirm('退出群聊后将不再接收群里的消息，确认退出吗？', '确认退出')
+  } catch {
+    return
+  }
+  try {
+    await groupStore.quitGroup(groupId)
+    message.success('已退出群聊')
+    visible.value = false
+  } catch (error) {
+    console.warn('[IM ConversationGroupSide] 退出群聊失败', error)
+  }
+}
+
+/** 解散群聊（仅群主入口） */
+async function handleDissolve() {
+  if (!props.group) {
+    return
+  }
+  const groupId = props.group.id
+  try {
+    await message.confirm('解散后所有成员将被移出，且无法恢复，确认解散吗？', '确认解散')
+  } catch {
+    return
+  }
+  try {
+    await groupStore.dissolveGroup(groupId)
+    message.success('群聊已解散')
+    visible.value = false
+  } catch (error) {
+    console.warn('[IM ConversationGroupSide] 解散群聊失败', error)
+  }
+}
+
+// ==================== 群主操作 ====================
+// 移除群成员（群主 / 管理员可见）+ 设置群管理员（仅群主）+ 群主管理权转让（仅群主）
+
+const removeDialogRef = ref<InstanceType<typeof GroupMemberRemoveDialog>>()
+const adminSetDialogRef = ref<InstanceType<typeof GroupAdminSetDialog>>()
+const ownerTransferDialogRef = ref<InstanceType<typeof GroupOwnerTransferDialog>>()
+
+// ---------- 移除群成员 ----------
+
+/** 打开移除群成员弹窗：始终隐藏群主；管理员视角额外隐藏其它管理员（管理员不能移出管理员） */
+function handleOpenRemove() {
+  if (!props.group?.id) {
+    return
+  }
+  const hideIds: number[] = []
+  if (props.group.ownerId) {
+    hideIds.push(props.group.ownerId)
+  }
+  if (myRole.value === ImGroupMemberRole.ADMIN) {
+    props.members
+      .filter((m) => m.role === ImGroupMemberRole.ADMIN)
+      .forEach((m) => hideIds.push(m.userId))
+  }
+  removeDialogRef.value?.open({
+    groupId: props.group.id,
+    members: props.members,
+    hideIds
+  })
+}
+
+// ---------- 设置群管理员 ----------
+
+/** 打开设置群管理员弹窗：当前管理员默认勾选；群主从候选里隐藏 */
+function handleOpenAdminSet() {
+  if (!props.group?.id) {
+    return
+  }
+  // 过滤已退群成员，避免 maxSize 名额被隐藏成员占用导致无法新增管理员
+  const currentAdminIds = props.members
+    .filter(
+      (member) =>
+        member.role === ImGroupMemberRole.ADMIN && member.status !== CommonStatusEnum.DISABLE
+    )
+    .map((member) => member.userId)
+  const hideIds = props.group.ownerId ? [props.group.ownerId] : []
+  adminSetDialogRef.value?.open({
+    groupId: props.group.id,
+    members: props.members,
+    currentAdminIds,
+    hideIds
+  })
+}
+
+// ---------- 群主管理权转让 ----------
+
+/** 打开转让群主弹窗：当前用户从候选里隐藏（不能转给自己） */
+function handleOpenTransferOwner() {
+  if (!props.group?.id) {
+    return
+  }
+  ownerTransferDialogRef.value?.open({
+    groupId: props.group.id,
+    members: props.members,
+    hideIds: [myId.value]
+  })
+}
+</script>
+
 <template>
   <!-- 聊天面板右侧群信息抽屉：成员宫格 + 群信息 + 开关 + 退出群聊，整体对齐微信 PC -->
   <el-drawer
@@ -448,430 +864,6 @@
     <RecommendCardDialog ref="recommendCardDialogRef" />
   </el-drawer>
 </template>
-
-<script lang="ts" setup>
-import { compareId } from '@/utils/id'
-
-import { computed, ref, watch } from 'vue'
-import { Icon } from '@/components/Icon'
-import { useMessage } from '@/hooks/web/useMessage'
-
-import { getCurrentUserId } from '@/utils/auth'
-import { CommonStatusEnum } from '@/utils/constants'
-import { updateGroup, muteAll } from '@/api/im/group'
-import { updateGroupMember } from '@/api/im/group/member'
-import { useConversationStore } from '../../../../store/conversationStore'
-import { useGroupStore } from '../../../../store/groupStore'
-import { ImGroupMemberRole } from '@/views/im/utils/constants'
-import type { GroupMemberLite } from '../../../../components'
-import {
-  GroupMemberGrid,
-  GroupMemberAddDialog,
-  GroupMemberRemoveDialog,
-  GroupAdminSetDialog,
-  GroupOwnerTransferDialog,
-  GroupRequestListDialog,
-  RecommendCardDialog
-} from '../../../../components'
-import { toGroupCardTarget } from '@/views/im/utils/message'
-import { isGroupQuit } from '@/views/im/utils/user'
-import type { Conversation, GroupLite } from '../../../../types'
-
-defineOptions({ name: 'ImConversationGroupSide' })
-
-const MEMBER_PREVIEW_COUNT = 14 // 大群默认只展示前 N 个成员（4×4 宫格 − 2 个瓦片预留给"添加 / 移出"按钮）
-
-const props = withDefaults(
-  defineProps<{
-    modelValue?: boolean // 抽屉是否打开（v-model）
-    group?: GroupLite & { notice?: string; remarkNickName?: string; groupRemark?: string } // 当前群信息（可空：无激活群会话时）
-    conversation?: Conversation | null // 当前会话：用于读 / 切免打扰、置顶状态
-    members?: GroupMemberLite[]
-  }>(),
-  {
-    modelValue: false,
-    members: () => []
-  }
-)
-
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-  reload: [friendIds?: number[]] // 邀请 / 移除 / 修改群资料后，父组件重新拉群数据；邀请新成员场景透出 friendIds 让上层可选精准刷新
-  'open-history': [] // 点击 "查找聊天内容" 行 → 父组件打开 MessageHistory 弹窗
-}>()
-
-const conversationStore = useConversationStore()
-const groupStore = useGroupStore()
-const message = useMessage()
-
-const visible = computed({
-  get: () => props.modelValue,
-  set: (v) => emit('update:modelValue', v)
-})
-
-// ==================== 角色 / 成员展示 ====================
-
-const searchText = ref('')
-const showAllMembers = ref(false)
-
-/** 邀请好友入群弹窗 ref：handleOpenInvite 调 open({ groupId }) 打开 */
-const inviteDialogRef = ref<InstanceType<typeof GroupMemberAddDialog>>()
-/** 打开邀请好友入群弹窗 */
-function handleOpenInvite() {
-  if (!props.group?.id) {
-    return
-  }
-  inviteDialogRef.value?.open({ groupId: props.group.id })
-}
-
-const myId = computed(() => getCurrentUserId())
-/** 历史退群群：禁所有群操作入口（邀请 / 移出 / 改资料 / 禁言 / 审批 / 退出等），只保留展示；props.group 是 GroupLite 无 joinStatus，回 store 取全量 */
-const isQuitGroup = computed(() => {
-  const id = props.group?.id
-  return id != null && isGroupQuit(groupStore.getGroup(id))
-})
-const isOwner = computed(
-  () => !isQuitGroup.value && props.group != null && props.group.ownerId === myId.value
-)
-/** 当前用户在群里的角色（来自 props.members 的 me 行）；用于判定是否可移出他人 */
-const myRole = computed(() => props.members.find((m) => m.userId === myId.value)?.role)
-/** 群主或管理员：在抽屉里有 "移出群成员" 入口；历史退群群一律视为无权限 */
-const isOwnerOrAdmin = computed(
-  () =>
-    !isQuitGroup.value &&
-    (myRole.value === ImGroupMemberRole.OWNER || myRole.value === ImGroupMemberRole.ADMIN)
-)
-
-// 排除已退群成员 + 关键字过滤；按角色排序：群主→管理员→普通成员（同角色按 userId 稳定）
-const visibleMembers = computed(() => {
-  return props.members
-    .filter(
-      (member) =>
-        member.status !== CommonStatusEnum.DISABLE &&
-        (member.showName || '').includes(searchText.value)
-    )
-    .sort((a, b) => {
-      const roleA = a.role ?? ImGroupMemberRole.NORMAL
-      const roleB = b.role ?? ImGroupMemberRole.NORMAL
-      return roleA !== roleB ? roleA - roleB : compareId(a.userId, b.userId)
-    })
-})
-
-// 折叠规则：搜索 / 已展开 时不折叠，其余只取前 N 个
-const moreMembersHidden = computed(
-  () =>
-    !searchText.value && !showAllMembers.value && visibleMembers.value.length > MEMBER_PREVIEW_COUNT
-)
-const displayMembers = computed(() =>
-  moreMembersHidden.value
-    ? visibleMembers.value.slice(0, MEMBER_PREVIEW_COUNT)
-    : visibleMembers.value
-)
-
-// 抽屉关闭时清掉成员区临时态（搜索关键字、查看更多展开）
-watch(visible, (v) => {
-  if (!v) {
-    searchText.value = ''
-    showAllMembers.value = false
-  }
-})
-
-// ==================== 群信息编辑 ====================
-
-const namePopoverVisible = ref(false)
-const noticePopoverVisible = ref(false)
-const remarkPopoverVisible = ref(false)
-const groupRemarkPopoverVisible = ref(false)
-const editName = ref('')
-const editNotice = ref('')
-const editRemark = ref('')
-const editGroupRemark = ref('')
-
-// popover 弹出时把当前值灌进编辑态，避免上次未保存的脏值
-watch(namePopoverVisible, (v) => {
-  if (v) editName.value = props.group?.name || ''
-})
-watch(noticePopoverVisible, (v) => {
-  if (v) editNotice.value = props.group?.notice || ''
-})
-watch(remarkPopoverVisible, (v) => {
-  if (v) editRemark.value = props.group?.remarkNickName || ''
-})
-watch(groupRemarkPopoverVisible, (v) => {
-  if (v) editGroupRemark.value = props.group?.groupRemark || ''
-})
-
-// 抽屉关闭时清掉所有 popover，避免下次打开仍弹着
-watch(visible, (v) => {
-  if (!v) {
-    namePopoverVisible.value = false
-    noticePopoverVisible.value = false
-    remarkPopoverVisible.value = false
-    groupRemarkPopoverVisible.value = false
-  }
-})
-
-/** 群主：保存群名（走 /im/group/update）；trim 后空字符串拒提交，与 saveGroupRemark 行为对齐 */
-async function saveName() {
-  if (!props.group) {
-    return
-  }
-  const trimmed = editName.value.trim()
-  if (!trimmed) {
-    message.warning('群名称不能为空')
-    return
-  }
-  await updateGroup({ id: props.group.id, name: trimmed })
-  namePopoverVisible.value = false
-  message.success('保存成功')
-  emit('reload')
-}
-
-/** 群主：保存群公告 */
-async function saveNotice() {
-  if (!props.group) {
-    return
-  }
-  await updateGroup({ id: props.group.id, notice: editNotice.value })
-  noticePopoverVisible.value = false
-  message.success('保存成功')
-  emit('reload')
-}
-
-/** 群主：切换「进群审批」开关；开启后所有「申请」「邀请」路径都需群主 / 管理员同意 */
-async function handleJoinApprovalChange(value: boolean | string | number) {
-  if (!props.group) {
-    return
-  }
-  await updateGroup({ id: props.group.id, joinApproval: !!value })
-  message.success('保存成功')
-  emit('reload')
-}
-
-/** 任何成员：保存群备注（仅自己可见，会替换会话列表 / 顶部群名展示） */
-async function saveGroupRemark() {
-  if (!props.group) {
-    return
-  }
-  await updateGroupMember({
-    groupId: props.group.id,
-    groupRemark: editGroupRemark.value.trim()
-  })
-  groupRemarkPopoverVisible.value = false
-  message.success('保存成功')
-  emit('reload')
-}
-
-/** 任何成员：保存自己在群里的昵称（走 /im/group-member/update） */
-async function saveRemark() {
-  if (!props.group) {
-    return
-  }
-  await updateGroupMember({
-    groupId: props.group.id,
-    displayUserName: editRemark.value
-  })
-  remarkPopoverVisible.value = false
-  message.success('保存成功')
-  emit('reload')
-}
-
-// ==================== 开关切换 ====================
-
-/**
- * 消息免打扰：本地 conversationStore 立即切；后端 /silent 异步同步，失败回滚本地
- *
- * 与 ConversationItem 右键菜单的"消息免打扰"语义一致；区别仅在 UI 入口
- */
-function onMutedChange(value: boolean | string | number) {
-  if (!props.conversation) {
-    return
-  }
-  const next = !!value
-  const { type, targetId } = props.conversation
-  conversationStore.setConversationSilent(type, targetId, next)
-  groupStore.setGroupSilent(targetId, next).catch((error) => {
-    console.error('[IM ConversationGroupSide] setGroupSilent 失败', { targetId }, error)
-    const conversation = conversationStore.getConversation(type, targetId)
-    if (conversation?.silent === next) {
-      conversationStore.setConversationSilent(type, targetId, !next)
-    }
-  })
-}
-
-/** 置顶聊天：纯本地 conversationStore 排序态（无后端字段） */
-function onTopChange(value: boolean | string | number) {
-  if (!props.conversation) {
-    return
-  }
-  conversationStore.setConversationTop(
-    props.conversation.type,
-    props.conversation.targetId,
-    !!value
-  )
-}
-
-// ==================== 全群禁言 ====================
-
-/** 当前群是否全群禁言 */
-const currentMutedAll = computed(() => {
-  if (!props.group) {
-    return false
-  }
-  return groupStore.getGroup(props.group.id)?.mutedAll ?? false
-})
-
-/** 全群禁言开关切换 */
-async function onMuteAllChange(value: boolean | string | number) {
-  if (!props.group) {
-    return
-  }
-  const newValue = !!value
-  await muteAll({ id: props.group.id, mutedAll: newValue })
-  message.success(newValue ? '已开启全群禁言' : '已关闭全群禁言')
-  emit('reload')
-}
-
-// ==================== 进群审批 ====================
-
-/** 进群申请列表弹窗 ref：handleOpenRequestList 调 open({ groupId }) 触发 */
-const requestListDialogRef = ref<InstanceType<typeof GroupRequestListDialog>>()
-
-/** 打开当前群的进群申请列表 */
-function handleOpenRequestList() {
-  if (!props.group?.id) {
-    return
-  }
-  requestListDialogRef.value?.open({ groupId: props.group.id })
-}
-
-// ==================== 分享群名片 ====================
-
-/** 分享群名片弹窗 ref：handleShareGroupCard 调用 open({ target }) 打开 */
-const recommendCardDialogRef = ref<InstanceType<typeof RecommendCardDialog>>()
-
-/** 分享群名片：把当前群作为名片消息推荐给其他会话 */
-function handleShareGroupCard() {
-  const target = toGroupCardTarget(props.group)
-  if (!target) {
-    return
-  }
-  recommendCardDialogRef.value?.open({ target })
-}
-
-// ==================== 退出群聊 ====================
-
-/** 退出群聊（普通成员入口；群主退出走"解散群"是另一条路径，这里不处理） */
-async function handleQuit() {
-  if (!props.group) {
-    return
-  }
-  const groupId = props.group.id
-  // 二次确认（用户点取消时 message.confirm 抛 reject，吃掉直接 return）
-  try {
-    await message.confirm('退出群聊后将不再接收群里的消息，确认退出吗？', '确认退出')
-  } catch {
-    return
-  }
-  try {
-    await groupStore.quitGroup(groupId)
-    message.success('已退出群聊')
-    visible.value = false
-  } catch (error) {
-    console.warn('[IM ConversationGroupSide] 退出群聊失败', error)
-  }
-}
-
-/** 解散群聊（仅群主入口） */
-async function handleDissolve() {
-  if (!props.group) {
-    return
-  }
-  const groupId = props.group.id
-  try {
-    await message.confirm('解散后所有成员将被移出，且无法恢复，确认解散吗？', '确认解散')
-  } catch {
-    return
-  }
-  try {
-    await groupStore.dissolveGroup(groupId)
-    message.success('群聊已解散')
-    visible.value = false
-  } catch (error) {
-    console.warn('[IM ConversationGroupSide] 解散群聊失败', error)
-  }
-}
-
-// ==================== 群主操作 ====================
-// 移除群成员（群主 / 管理员可见）+ 设置群管理员（仅群主）+ 群主管理权转让（仅群主）
-
-/** 移除群成员弹窗 ref */
-const removeDialogRef = ref<InstanceType<typeof GroupMemberRemoveDialog>>()
-/** 设置群管理员弹窗 ref */
-const adminSetDialogRef = ref<InstanceType<typeof GroupAdminSetDialog>>()
-/** 转让群主弹窗 ref */
-const ownerTransferDialogRef = ref<InstanceType<typeof GroupOwnerTransferDialog>>()
-
-// ---------- 移除群成员 ----------
-
-/** 打开移除群成员弹窗：始终隐藏群主；管理员视角额外隐藏其它管理员（管理员不能移出管理员） */
-function handleOpenRemove() {
-  if (!props.group?.id) {
-    return
-  }
-  const hideIds: number[] = []
-  if (props.group.ownerId) {
-    hideIds.push(props.group.ownerId)
-  }
-  if (myRole.value === ImGroupMemberRole.ADMIN) {
-    props.members
-      .filter((m) => m.role === ImGroupMemberRole.ADMIN)
-      .forEach((m) => hideIds.push(m.userId))
-  }
-  removeDialogRef.value?.open({
-    groupId: props.group.id,
-    members: props.members,
-    hideIds
-  })
-}
-
-// ---------- 设置群管理员 ----------
-
-/** 打开设置群管理员弹窗：当前管理员默认勾选；群主从候选里隐藏 */
-function handleOpenAdminSet() {
-  if (!props.group?.id) {
-    return
-  }
-  // 过滤已退群成员，避免 maxSize 名额被隐藏成员占用导致无法新增管理员
-  const currentAdminIds = props.members
-    .filter(
-      (member) =>
-        member.role === ImGroupMemberRole.ADMIN && member.status !== CommonStatusEnum.DISABLE
-    )
-    .map((member) => member.userId)
-  const hideIds = props.group.ownerId ? [props.group.ownerId] : []
-  adminSetDialogRef.value?.open({
-    groupId: props.group.id,
-    members: props.members,
-    currentAdminIds,
-    hideIds
-  })
-}
-
-// ---------- 群主管理权转让 ----------
-
-/** 打开转让群主弹窗：当前用户从候选里隐藏（不能转给自己） */
-function handleOpenTransferOwner() {
-  if (!props.group?.id) {
-    return
-  }
-  ownerTransferDialogRef.value?.open({
-    groupId: props.group.id,
-    members: props.members,
-    hideIds: [myId.value]
-  })
-}
-</script>
 
 <style scoped>
 /* 「添加 / 移出」瓦片：hover 时联动内部 icon-tile 走主色，跨子元素的 hover 联动无法用单元素工具类表达 */

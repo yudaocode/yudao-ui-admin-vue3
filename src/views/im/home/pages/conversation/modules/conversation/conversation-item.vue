@@ -1,124 +1,20 @@
-<template>
-  <div
-    class="relative flex items-center gap-2.5 px-4 py-3 cursor-pointer transition-colors hover:bg-[var(--el-fill-color)]"
-    :class="{ '!bg-[#d9ecff] dark:!bg-[var(--el-color-primary-light-8)]': isActive }"
-    :data-conversation-key="`${conversation.type}-${conversation.targetId}`"
-    @click="handleClick"
-    @contextmenu.prevent="handleContextMenu"
-  >
-    <!-- 头像 + 未读提示 -->
-    <div class="relative">
-      <GroupAvatar
-        v-if="isGroup"
-        :group-id="conversation.targetId"
-        :url="conversation.avatar"
-        :name="conversation.name"
-        :size="40"
-      />
-      <UserAvatar
-        v-else
-        :url="conversation.avatar"
-        :name="conversation.name"
-        :size="40"
-        :clickable="false"
-      />
-      <!-- 数字徽标：非免打扰且有未读时显示具体条数 -->
-      <span
-        v-show="!conversation.silent && conversation.unreadCount > 0"
-        class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1.5 text-11px leading-[18px] text-white text-center bg-[#f56c6c] border border-solid border-white dark:border-[var(--el-bg-color)] rounded-full box-border whitespace-nowrap"
-      >
-        {{ conversation.unreadCount > 99 ? '99+' : conversation.unreadCount }}
-      </span>
-      <!-- 小红点：免打扰且有未读时提示存在新消息 -->
-      <span
-        v-show="conversation.silent && conversation.unreadCount > 0"
-        class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#f56c6c] border border-solid border-white dark:border-[var(--el-bg-color)] rounded-full box-border"
-      ></span>
-    </div>
-
-    <div class="flex-1 min-w-0">
-      <div class="flex items-center justify-between">
-        <span class="flex flex-1 items-center gap-1 min-w-0">
-          <span class="overflow-hidden text-sm truncate text-[var(--el-text-color-primary)]">
-            {{ conversation.name }}
-          </span>
-          <el-tag
-            v-if="isGroup"
-            type="primary"
-            size="small"
-            effect="plain"
-            class="conversation-item__tag flex-shrink-0 !h-[18px] !px-1 !leading-4"
-          >
-            群
-          </el-tag>
-        </span>
-        <span class="flex-shrink-0 ml-1 text-12px text-[var(--el-text-color-secondary)]">
-          {{ formatConversationTime(conversation.lastSendTime) }}
-        </span>
-      </div>
-      <div class="flex items-center mt-1 leading-5">
-        <!-- 进群申请红字前缀：群主 / 管理员看到自己管理的群下还有未处理申请时显示 -->
-        <span
-          v-if="requestText"
-          class="conversation-item__prefix flex-shrink overflow-hidden text-12px text-[#c70b0b] truncate whitespace-nowrap"
-        >
-          {{ requestText }}
-        </span>
-        <!-- @红字提示：atMe 优先于 atAll -->
-        <span
-          v-if="atText"
-          class="conversation-item__prefix flex-shrink overflow-hidden text-12px text-[#c70b0b] truncate whitespace-nowrap"
-        >
-          {{ atText }}
-        </span>
-        <!-- 免打扰未读条数 -->
-        <span
-          v-if="mutedUnreadText"
-          class="flex-shrink-0 mr-1 text-12px text-[var(--el-text-color-secondary)] whitespace-nowrap"
-        >
-          {{ mutedUnreadText }}
-        </span>
-        <!-- 群聊最后一条发送者前缀：按 lastSenderId + 当前会话上下文实时算名字 -->
-        <span
-          v-if="showSendName"
-          class="conversation-item__sender flex-shrink overflow-hidden text-12px text-[var(--el-text-color-secondary)] truncate whitespace-nowrap"
-        >
-          {{ lastSenderDisplayName }}:&nbsp;
-        </span>
-        <span
-          class="flex-1 min-w-0 overflow-hidden text-12px truncate text-[var(--el-text-color-secondary)]"
-        >
-          {{ lastContentDisplay }}
-        </span>
-        <!-- 免打扰图标 -->
-        <Icon
-          v-if="conversation.silent"
-          icon="mdi:bell-off-outline"
-          :size="14"
-          class="conversation-item__silent flex-shrink-0 ml-1 text-[var(--el-text-color-disabled)]"
-          title="消息免打扰"
-        />
-      </div>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
+import type { Conversation } from '../../../../types'
 import { computed } from 'vue'
 import { formatConversationTime } from '@/views/im/utils/time'
 
 import { Icon } from '@/components/Icon'
 import { useMessage } from '@/hooks/web/useMessage'
-import { useConversationStore } from '../../../../store/conversationStore'
-import { useFriendStore } from '../../../../store/friendStore'
-import { useGroupStore } from '../../../../store/groupStore'
-import { useGroupRequestStore } from '../../../../store/groupRequestStore'
-import { useImUiStore } from '../../../../store/uiStore'
+import { useConversationStore } from '../../../../store/conversation-store'
+import { useFriendStore } from '../../../../store/friend-store'
+import { useGroupStore } from '../../../../store/group-store'
+import { useGroupRequestStore } from '../../../../store/group-request-store'
+import { useImUiStore } from '../../../../store/ui-store'
 import { ImConversationType, ImContentType, isNormalMessage } from '../../../../../utils/constants'
 import { getSenderDisplayName } from '@/views/im/utils/user'
 import { buildRecallTip } from '@/views/im/utils/conversation'
-import type { Conversation } from '../../../../types'
-import { UserAvatar, GroupAvatar } from '../../../../components'
+import { UserAvatar } from '../../../../components/user'
+import { GroupAvatar } from '../../../../components/group'
 
 defineOptions({ name: 'ImConversationItem' })
 
@@ -303,6 +199,111 @@ function handleContextMenu(e: MouseEvent) {
   )
 }
 </script>
+
+<template>
+  <div
+    class="relative flex items-center gap-2.5 px-4 py-3 cursor-pointer transition-colors hover:bg-[var(--el-fill-color)]"
+    :class="{ '!bg-[#d9ecff] dark:!bg-[var(--el-color-primary-light-8)]': isActive }"
+    :data-conversation-key="`${conversation.type}-${conversation.targetId}`"
+    @click="handleClick"
+    @contextmenu.prevent="handleContextMenu"
+  >
+    <!-- 头像 + 未读提示 -->
+    <div class="relative">
+      <GroupAvatar
+        v-if="isGroup"
+        :group-id="conversation.targetId"
+        :url="conversation.avatar"
+        :name="conversation.name"
+        :size="40"
+      />
+      <UserAvatar
+        v-else
+        :url="conversation.avatar"
+        :name="conversation.name"
+        :size="40"
+        :clickable="false"
+      />
+      <!-- 数字徽标：非免打扰且有未读时显示具体条数 -->
+      <span
+        v-show="!conversation.silent && conversation.unreadCount > 0"
+        class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1.5 text-11px leading-[18px] text-white text-center bg-[#f56c6c] border border-solid border-white dark:border-[var(--el-bg-color)] rounded-full box-border whitespace-nowrap"
+      >
+        {{ conversation.unreadCount > 99 ? '99+' : conversation.unreadCount }}
+      </span>
+      <!-- 小红点：免打扰且有未读时提示存在新消息 -->
+      <span
+        v-show="conversation.silent && conversation.unreadCount > 0"
+        class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#f56c6c] border border-solid border-white dark:border-[var(--el-bg-color)] rounded-full box-border"
+      ></span>
+    </div>
+
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center justify-between">
+        <span class="flex flex-1 items-center gap-1 min-w-0">
+          <span class="overflow-hidden text-sm truncate text-[var(--el-text-color-primary)]">
+            {{ conversation.name }}
+          </span>
+          <el-tag
+            v-if="isGroup"
+            type="primary"
+            size="small"
+            effect="plain"
+            class="conversation-item__tag flex-shrink-0 !h-[18px] !px-1 !leading-4"
+          >
+            群
+          </el-tag>
+        </span>
+        <span class="flex-shrink-0 ml-1 text-12px text-[var(--el-text-color-secondary)]">
+          {{ formatConversationTime(conversation.lastSendTime) }}
+        </span>
+      </div>
+      <div class="flex items-center mt-1 leading-5">
+        <!-- 进群申请红字前缀：群主 / 管理员看到自己管理的群下还有未处理申请时显示 -->
+        <span
+          v-if="requestText"
+          class="conversation-item__prefix flex-shrink overflow-hidden text-12px text-[#c70b0b] truncate whitespace-nowrap"
+        >
+          {{ requestText }}
+        </span>
+        <!-- @红字提示：atMe 优先于 atAll -->
+        <span
+          v-if="atText"
+          class="conversation-item__prefix flex-shrink overflow-hidden text-12px text-[#c70b0b] truncate whitespace-nowrap"
+        >
+          {{ atText }}
+        </span>
+        <!-- 免打扰未读条数 -->
+        <span
+          v-if="mutedUnreadText"
+          class="flex-shrink-0 mr-1 text-12px text-[var(--el-text-color-secondary)] whitespace-nowrap"
+        >
+          {{ mutedUnreadText }}
+        </span>
+        <!-- 群聊最后一条发送者前缀：按 lastSenderId + 当前会话上下文实时算名字 -->
+        <span
+          v-if="showSendName"
+          class="conversation-item__sender flex-shrink overflow-hidden text-12px text-[var(--el-text-color-secondary)] truncate whitespace-nowrap"
+        >
+          {{ lastSenderDisplayName }}:&nbsp;
+        </span>
+        <span
+          class="flex-1 min-w-0 overflow-hidden text-12px truncate text-[var(--el-text-color-secondary)]"
+        >
+          {{ lastContentDisplay }}
+        </span>
+        <!-- 免打扰图标 -->
+        <Icon
+          v-if="conversation.silent"
+          icon="mdi:bell-off-outline"
+          :size="14"
+          class="conversation-item__silent flex-shrink-0 ml-1 text-[var(--el-text-color-disabled)]"
+          title="消息免打扰"
+        />
+      </div>
+    </div>
+  </div>
+</template>
 
 <style scoped>
 /* 消掉 el-tag 切会话时 active 底色变化的渐变（看起来像闪烁）； :deep 穿透 el-tag 自身样式 */

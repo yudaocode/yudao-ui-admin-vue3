@@ -1,3 +1,32 @@
+<script lang="ts" setup>
+import type { GroupLite } from '../../../types'
+import { computed, ref } from 'vue'
+import { Icon } from '@/components/Icon'
+import { GroupItem } from '../../../components/group'
+
+defineOptions({ name: 'ImContactGroupList' })
+
+const props = defineProps<{
+  groups: GroupLite[]
+  keyword: string
+  activeId?: number
+}>()
+
+const emit = defineEmits<{ select: [group: GroupLite] }>()
+
+const expanded = ref(true)
+
+const filtered = computed(() => {
+  const keywordLower = props.keyword.trim().toLowerCase()
+  if (!keywordLower) {
+    return props.groups
+  }
+  return props.groups.filter((group) =>
+    (group.showGroupName || group.name || '').toLowerCase().includes(keywordLower)
+  )
+})
+</script>
+
 <template>
   <!--
     通讯录 - 群聊分组
@@ -31,32 +60,3 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { computed, ref } from 'vue'
-import { Icon } from '@/components/Icon'
-import { GroupItem } from '../../../components'
-import type { GroupLite } from '../../../types'
-
-defineOptions({ name: 'ImContactGroupList' })
-
-const props = defineProps<{
-  groups: GroupLite[]
-  keyword: string
-  activeId?: number
-}>()
-
-const emit = defineEmits<{ select: [group: GroupLite] }>()
-
-const expanded = ref(true)
-
-const filtered = computed(() => {
-  const keywordLower = props.keyword.trim().toLowerCase()
-  if (!keywordLower) {
-    return props.groups
-  }
-  return props.groups.filter((group) =>
-    (group.showGroupName || group.name || '').toLowerCase().includes(keywordLower)
-  )
-})
-</script>

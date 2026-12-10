@@ -1,85 +1,28 @@
-<template>
-  <!--
-    群消息已读状态
-    - 标签形态：展示「N 已读」或「全部已读」；点击弹出 popover 用 tab 列出已读 / 未读成员
-    - 渲染条件：仅在群聊、自己发送、receiptStatus !== NO_RECEIPT 时挂出（由 MessageItem 把关）
-    - 已读名单按需拉：popover 触发 show 才打 /im/message/group/get-read-users，避免每条群消息都预拉
-    - 未读名单 = 当前群成员 − 自己 − 已退群 − 已读集合（前端聚合，后端只回已读 userId）
-  -->
-  <el-popover
-    v-model:visible="popVisible"
-    placement="left"
-    trigger="click"
-    :width="320"
-    @show="loadReadUsers"
-  >
-    <template #reference>
-      <span
-        class="text-12px whitespace-nowrap cursor-pointer text-[var(--el-text-color-secondary)] hover:text-[#409eff]"
-      >
-        {{ label }}
-      </span>
-    </template>
-
-    <el-tabs v-model="activeTab" stretch>
-      <el-tab-pane :label="`已读(${readMembers.length})`" name="read">
-        <PagedScroller :items="readMembers" :page-size="20" item-key="userId" class="h-75">
-          <template #default="{ item }">
-            <GroupMember :member="item as GroupMemberLite" :height="40" :clickable="false" />
-          </template>
-        </PagedScroller>
-        <div
-          v-if="readMembers.length === 0"
-          class="py-5 text-12px text-center text-[var(--el-text-color-disabled)]"
-        >
-          {{ groupMembers.length === 0 ? '群成员未加载' : '暂无已读' }}
-        </div>
-      </el-tab-pane>
-      <el-tab-pane :label="`未读(${unreadMembers.length})`" name="unread">
-        <PagedScroller :items="unreadMembers" :page-size="20" item-key="userId" class="h-75">
-          <template #default="{ item }">
-            <GroupMember :member="item as GroupMemberLite" :height="40" :clickable="false" />
-          </template>
-        </PagedScroller>
-        <div
-          v-if="unreadMembers.length === 0"
-          class="py-5 text-12px text-center text-[var(--el-text-color-disabled)]"
-        >
-          {{ groupMembers.length === 0 ? '群成员未加载' : '全部已读' }}
-        </div>
-      </el-tab-pane>
-    </el-tabs>
-  </el-popover>
-</template>
-
 <script lang="ts" setup>
+import type { Message } from '../../../../types'
+import type { GroupMemberLite } from '../../../../components/group'
 import { computed, ref } from 'vue'
 
 import { getGroupReadUsers as apiGetGroupReadUsers } from '@/api/im/message/group'
 import { CommonStatusEnum } from '@/utils/constants'
 import { ImConversationType, ImMessageReceiptStatus } from '../../../../../utils/constants'
-import type { Message } from '../../../../types'
-import { useMessageStore } from '../../../../store/messageStore'
-import type { GroupMemberLite } from '../../../../components'
-import { GroupMember, PagedScroller } from '../../../../components'
+import { useMessageStore } from '../../../../store/message-store'
+import { GroupMember } from '../../../../components/group'
+import { PagedScroller } from '../../../../components'
 
 defineOptions({ name: 'ImMessageReadStatus' })
 
 const props = defineProps<{
   message: Message
-  // 当前群所有成员（外部 MessagePanel.groupMembers 传入；没有就传空数组，未读列表会变空但不报错）
-  groupMembers: GroupMemberLite[]
-  // 当前群编号；供 loadReadUsers 作为 /im/message/group/get-read-users 的入参
-  groupId: number
+  groupMembers: GroupMemberLite[] // 当前群所有成员（外部 MessagePanel.groupMembers 传入；没有就传空数组，未读列表会变空但不报错）
+  groupId: number // 当前群编号；供 loadReadUsers 作为 /im/message/group/get-read-user-ids 的入参
 }>()
 
 const messageStore = useMessageStore()
 
-// popover 开关：show 时拉已读名单，关闭后保留 readUserIds 缓存（重开同一条消息不再请求）
-const popVisible = ref(false)
+const popVisible = ref(false) // popover 开关：show 时拉已读名单，关闭后保留 readUserIds 缓存（重开同一条消息不再请求）
 const activeTab = ref<'read' | 'unread'>('read')
-// 服务端返回的"已读这条消息的 userId 列表"，未读靠 visibleMembers 减去这份得到
-const readUserIds = ref<number[]>([])
+const readUserIds = ref<number[]>([]) // 服务端返回的"已读这条消息的 userId 列表"，未读靠 visibleMembers 减去这份得到
 
 /**
  * 标签文案：
@@ -160,3 +103,57 @@ async function loadReadUsers() {
   }
 }
 </script>
+
+<template>
+  <!--
+    群消息已读状态
+    - 标签形态：展示「N 已读」或「全部已读」；点击弹出 popover 用 tab 列出已读 / 未读成员
+    - 渲染条件：仅在群聊、自己发送、receiptStatus !== NO_RECEIPT 时挂出（由 MessageItem 把关）
+    - 已读名单按需拉：popover 触发 show 才打 /im/message/group/get-read-user-ids，避免每条群消息都预拉
+    - 未读名单 = 当前群成员 − 自己 − 已退群 − 已读集合（前端聚合，后端只回已读 userId）
+  -->
+  <el-popover
+    v-model:visible="popVisible"
+    placement="left"
+    trigger="click"
+    :width="320"
+    @show="loadReadUsers"
+  >
+    <template #reference>
+      <span
+        class="text-12px whitespace-nowrap cursor-pointer text-[var(--el-text-color-secondary)] hover:text-[#409eff]"
+      >
+        {{ label }}
+      </span>
+    </template>
+
+    <el-tabs v-model="activeTab" stretch>
+      <el-tab-pane :label="`已读(${readMembers.length})`" name="read">
+        <PagedScroller :items="readMembers" :page-size="20" item-key="userId" class="h-75">
+          <template #default="{ item }">
+            <GroupMember :member="item as GroupMemberLite" :height="40" :clickable="false" />
+          </template>
+        </PagedScroller>
+        <div
+          v-if="readMembers.length === 0"
+          class="py-5 text-12px text-center text-[var(--el-text-color-disabled)]"
+        >
+          {{ groupMembers.length === 0 ? '群成员未加载' : '暂无已读' }}
+        </div>
+      </el-tab-pane>
+      <el-tab-pane :label="`未读(${unreadMembers.length})`" name="unread">
+        <PagedScroller :items="unreadMembers" :page-size="20" item-key="userId" class="h-75">
+          <template #default="{ item }">
+            <GroupMember :member="item as GroupMemberLite" :height="40" :clickable="false" />
+          </template>
+        </PagedScroller>
+        <div
+          v-if="unreadMembers.length === 0"
+          class="py-5 text-12px text-center text-[var(--el-text-color-disabled)]"
+        >
+          {{ groupMembers.length === 0 ? '群成员未加载' : '全部已读' }}
+        </div>
+      </el-tab-pane>
+    </el-tabs>
+  </el-popover>
+</template>

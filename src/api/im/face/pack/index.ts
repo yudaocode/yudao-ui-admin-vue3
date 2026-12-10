@@ -17,7 +17,7 @@ export interface ImFacePackUserRespVO {
   items: ImFacePackUserItemRespVO[] // 表情列表
 }
 
-/** 拉取所有启用的系统表情包（含表情列表） */
+/** 查询启用的表情包列表（含表情） */
 export const getFacePackList = () => {
   return request.get<ImFacePackUserRespVO[]>({ url: '/im/face-pack/list' })
 }

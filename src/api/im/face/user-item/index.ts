@@ -17,12 +17,12 @@ export interface ImFaceUserItemSaveReqVO {
   height: number // 渲染高度（像素）
 }
 
-/** 获取我的个人表情列表 */
+/** 查询当前用户的个人表情列表 */
 export const getFaceUserItemList = () => {
   return request.get<ImFaceUserItemRespVO[]>({ url: '/im/face-user-item/list' })
 }
 
-/** 添加个人表情 */
+/** 新增个人表情 */
 export const createFaceUserItem = (data: ImFaceUserItemSaveReqVO) => {
   return request.post<number>({ url: '/im/face-user-item/create', data })
 }

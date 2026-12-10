@@ -4,9 +4,9 @@ import request from '@/config/axios'
 export interface ImPrivateMessageManagerPageReqVO extends PageParam {
   senderId?: number // 发送人编号
   receiverId?: number // 接收人编号
-  type?: number // 消息类型，参见 ImContentTypeEnum 枚举类
+  type?: number // 消息类型，参见 ImContentTypeEnum 枚举
   content?: string // 消息内容
-  status?: number // 消息状态，参见 ImMessageStatusEnum 枚举类
+  status?: number // 消息状态，参见 ImMessageStatusEnum 枚举
   sendTime?: string[] // 发送时间
 }
 
@@ -18,15 +18,15 @@ export interface ImPrivateMessageManagerRespVO {
   senderNickname?: string // 发送人昵称
   receiverId: number // 接收人编号
   receiverNickname?: string // 接收人昵称
-  type: number // 消息类型，参见 ImContentTypeEnum 枚举类
+  type: number // 消息类型，参见 ImContentTypeEnum 枚举
   content: string // 消息内容（JSON 格式）
-  status: number // 消息状态，参见 ImMessageStatusEnum 枚举类
-  receiptStatus: number // 回执状态，参见 ImMessageReceiptStatusEnum 枚举类
+  status: number // 消息状态，参见 ImMessageStatusEnum 枚举
+  receiptStatus: number // 回执状态，参见 ImMessageReceiptStatusEnum 枚举
   sendTime: Date // 发送时间
   createTime: Date // 创建时间
 }
 
-/** 获得私聊消息分页 */
+/** 查询私聊消息分页 */
 export const getManagerPrivateMessagePage = async (params: ImPrivateMessageManagerPageReqVO) => {
   return await request.get<PageResult<ImPrivateMessageManagerRespVO[]>>({
     url: '/im/manager/message/private/page',
@@ -34,7 +34,7 @@ export const getManagerPrivateMessagePage = async (params: ImPrivateMessageManag
   })
 }
 
-/** 获得私聊消息详情 */
+/** 查询私聊消息 */
 export const getManagerPrivateMessage = async (id: number) => {
   return await request.get<ImPrivateMessageManagerRespVO>({
     url: '/im/manager/message/private/get',

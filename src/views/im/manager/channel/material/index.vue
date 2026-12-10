@@ -1,4 +1,88 @@
+<!-- 频道素材列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type {
+  ImChannelMaterialPageReqVO,
+  ImChannelMaterialRespVO
+} from '@/api/im/manager/channel/material'
+
+import {
+  deleteManagerChannelMaterial,
+  getManagerChannelMaterialPage
+} from '@/api/im/manager/channel/material'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+import { ChannelSelect } from '../components'
+import ChannelMaterialForm from './modules/form.vue'
+
+defineOptions({ name: 'ImChannelMaterial' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<ImChannelMaterialRespVO[]>([])
+const queryParams = reactive<ImChannelMaterialPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  channelId: undefined,
+  title: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof ChannelMaterialForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getManagerChannelMaterialPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value!.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑频道素材 */
+function handleForm(id?: number) {
+  formRef.value!.open(id)
+}
+
+/** 删除频道素材 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteManagerChannelMaterial(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       class="-mb-15px"
@@ -26,11 +110,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['im:manager:channel-material:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" />新增素材
@@ -39,6 +123,7 @@
     </el-form>
   </ContentWrap>
 
+  <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="编号" align="center" prop="id" width="80" />
@@ -55,7 +140,7 @@
       <el-table-column label="频道" align="center" prop="channelName" width="120" />
       <el-table-column label="内容类型" align="center" prop="type" width="100">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_CHANNEL_MATERIAL_TYPE" :value="row.type" />
+          <DictTag :type="DICT_TYPE.IM_CHANNEL_MATERIAL_TYPE" :value="row.type" />
         </template>
       </el-table-column>
       <el-table-column
@@ -84,7 +169,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['im:manager:channel-material:update']"
           >
             编辑
@@ -100,92 +185,15 @@
         </template>
       </el-table-column>
     </el-table>
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <ChannelMaterialForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <ChannelMaterialForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type {
-  ImChannelMaterialPageReqVO,
-  ImChannelMaterialRespVO
-} from '@/api/im/manager/channel/material'
-import {
-  deleteManagerChannelMaterial,
-  getManagerChannelMaterialPage
-} from '@/api/im/manager/channel/material'
-import { ChannelSelect } from '../list/components'
-import ChannelMaterialForm from './modules/form.vue'
-
-defineOptions({ name: 'ImChannelMaterial' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ImChannelMaterialRespVO[]>([]) // 列表的数据
-const queryParams = reactive<ImChannelMaterialPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  channelId: undefined,
-  title: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询素材分页 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getManagerChannelMaterialPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteManagerChannelMaterial(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

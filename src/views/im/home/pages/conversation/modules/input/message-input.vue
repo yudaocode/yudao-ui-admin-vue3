@@ -1,183 +1,25 @@
-<template>
-  <!--
-    外层底色与消息流（bg-color-page）保持一致，让"消息 → 输入"无色差过渡；
-    padding 给内层白卡片呼吸空间，卡片自带边框就够区分输入区，不再需要一条 border-t
-  -->
-  <div class="relative bg-[var(--el-bg-color-page)] px-3 pt-2 pb-3">
-    <!-- 禁言 / 封禁覆盖层：优先级 封禁 > 全群禁言 > 成员禁言 -->
-    <div
-      v-if="muteOverlay"
-      class="absolute top-2 right-3 bottom-3 left-3 z-10 flex items-center justify-center gap-2 rounded-lg border border-solid text-sm"
-      :class="
-        muteOverlay.icon === 'ant-design:stop-outlined'
-          ? 'text-[var(--el-color-danger-dark-2)] bg-[var(--el-color-danger-light-9)] border-[var(--el-color-danger-light-5)]'
-          : 'text-[var(--el-color-warning-dark-2)] bg-[var(--el-color-warning-light-9)] border-[var(--el-color-warning-light-5)]'
-      "
-    >
-      <Icon :icon="muteOverlay.icon" :size="18" />
-      <span>{{ muteOverlay.text }}</span>
-    </div>
-    <!-- 内层白色圆角卡片 = editor + 工具栏；border + rounded 模拟微信「输入框」边界 -->
-    <div
-      class="relative flex flex-col bg-[var(--el-bg-color)] rounded-lg border border-solid border-[var(--el-border-color-lighter)]"
-    >
-      <!--
-        输入区在上：contenteditable div（取代 textarea，对齐微信 PC：输入区在上，操作在下）
-        - 让 @ 浮层能拿到真实光标 rect（textarea 拿不到）
-        - 让 @ 成员以 <span data-id> token 节点存在，删 token 即删 id，避免 stale atUserIds
-        - placeholder 通过 data-empty + ::before 模拟（contenteditable 没有原生 placeholder）
-      -->
-      <div
-        ref="editorRef"
-        class="message-input__editor relative min-h-[120px] max-h-[200px] overflow-y-auto py-3.5 px-4 text-sm leading-normal outline-none whitespace-pre-wrap break-words"
-        contenteditable="true"
-        data-placeholder="按 Enter 发送，Shift+Enter 换行"
-        data-empty=""
-        role="textbox"
-        @keydown="onKeydown"
-        @input="onInput"
-        @scroll.passive="onEditorScroll"
-        @paste.prevent="onPaste"
-      ></div>
-
-      <!-- 引用预览条 -->
-      <ReplyPreview
-        v-if="replyTarget"
-        :quote="replyTarget"
-        closable
-        class="mx-3 mb-1.5"
-        @close="clearConversationReplyDraft"
-      />
-
-      <!--
-        底部工具栏：左侧操作图标 + 右侧发送按钮（对齐微信 PC：操作图标统一放底部）
-        - relative 给 FacePicker 提供 absolute 锚点，picker 用 bottom-full 向上弹出
-        - 图标统一 30×30 点击区（18px icon + p-1.5），gap-1 让间距贴合微信观感
-        - border-t 在编辑区与工具栏之间画一条与 card 边框同色的细线
-      -->
-      <div
-        class="relative flex items-center justify-between gap-2 px-3 py-2 border-t border-t-solid border-[var(--el-border-color-lighter)]"
-      >
-        <div class="flex items-center gap-1">
-          <!--
-            所有 icon 统一走 Iconify（ant-design outlined 系列）：
-            - 视觉风格更接近微信 PC（线性、圆角，比 Element Plus 内置的更轻量）
-            - 笑脸 / 图片 / 文件夹 / 麦克风 同源，避免一个走 ep 一个走 antd 视觉割裂
-            - 外层 span 复用 .message-input__tool 的 padding / hover 样式，scoped CSS 的 :deep(svg) 仍能命中
-          -->
-          <el-tooltip content="表情" placement="top">
-            <span
-              class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
-              @click.stop="toggleEmoji"
-            >
-              <Icon icon="ant-design:smile-outlined" :size="18" />
-            </span>
-          </el-tooltip>
-          <el-tooltip content="发送图片" placement="top">
-            <span
-              class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
-              @click="imageInputRef?.click()"
-            >
-              <Icon icon="ant-design:picture-outlined" :size="18" />
-            </span>
-          </el-tooltip>
-          <el-tooltip content="发送文件" placement="top">
-            <span
-              class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
-              @click="fileInputRef?.click()"
-            >
-              <Icon icon="ant-design:folder-outlined" :size="18" />
-            </span>
-          </el-tooltip>
-          <el-tooltip content="语音消息" placement="top">
-            <span
-              class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
-              @click.stop="openVoice"
-            >
-              <Icon icon="ant-design:audio-outlined" :size="18" />
-            </span>
-          </el-tooltip>
-          <el-tooltip content="发送视频" placement="top">
-            <span
-              class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
-              @click="videoInputRef?.click()"
-            >
-              <Icon icon="ant-design:video-camera-outlined" :size="18" />
-            </span>
-          </el-tooltip>
-        </div>
-
-        <!-- 群聊 + 群已读开启：发送按钮 + ▼ 下拉菜单（点主按钮普通发送 / 点 ▼ 选「发送回执消息」），对齐微信 PC -->
-        <el-dropdown
-          v-if="isGroup && MESSAGE_GROUP_READ_ENABLED"
-          split-button
-          type="primary"
-          :disabled="!canSend"
-          @click="handleSend()"
-          @command="handleSendCommand"
-        >
-          发 送
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="receipt">发送回执消息</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-        <!-- 私聊或群已读关闭：普通发送按钮（无群回执入口） -->
-        <el-button v-else type="primary" :disabled="!canSend" @click="handleSend()">
-          发 送
-        </el-button>
-
-        <!-- 表情面板：bottom-full 让 picker 下沿贴工具栏顶部，向上弹出（对齐工具栏左侧首图标） -->
-        <FacePicker
-          v-model:visible="emojiVisible"
-          class="bottom-full left-3 mb-2"
-          @select-emoji="insertText"
-          @select-face="onSelectFace"
-        />
-
-        <!-- 语音录制面板：与表情面板同处工具栏，bottom-full 向上弹出，避免离触发的麦克风图标过远 -->
-        <VoiceRecorder v-model="voiceVisible" class="bottom-full left-3 mb-2" @send="onVoiceSend" />
-      </div>
-    </div>
-
-    <!-- @ 选择浮层：群聊才启用 -->
-    <MentionPicker
-      ref="mentionRef"
-      v-model:visible="mentionVisible"
-      :position="mentionPosition"
-      :members="groupMembers"
-      :search-text="mentionSearchText"
-      :can-at-all="canAtAll"
-      @select="onMentionSelect"
-    />
-
-    <!-- 隐藏的文件选择器 -->
-    <input ref="imageInputRef" type="file" accept="image/*" hidden @change="onImagePicked" />
-    <input ref="fileInputRef" type="file" hidden @change="onFilePicked" />
-    <input ref="videoInputRef" type="file" accept="video/*" hidden @change="onVideoPicked" />
-  </div>
-</template>
-
 <script lang="ts" setup>
+import type { FaceMessage, QuoteMessage } from '@/views/im/utils/message'
+import type { GroupMemberLite } from '../../../../components/group'
+import type { Conversation } from '@/views/im/home/types'
 import { parseId } from '@/utils/id'
 
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import { Icon } from '@/components/Icon'
 import { updateFile } from '@/api/infra/file'
-import { useConversationStore } from '@/views/im/home/store/conversationStore'
-import { useGroupStore } from '@/views/im/home/store/groupStore'
-import { useFriendStore } from '@/views/im/home/store/friendStore'
+import { useConversationStore } from '@/views/im/home/store/conversation-store'
+import { useGroupStore } from '@/views/im/home/store/group-store'
+import { useFriendStore } from '@/views/im/home/store/friend-store'
 import { getMemberDisplayName } from '@/views/im/utils/user'
 import { useMessage } from '@/hooks/web/useMessage'
 import { getCurrentUserId } from '@/utils/auth'
-import { useMessageSender } from '@/views/im/home/composables/useMessageSender'
+import { useMessageSender } from '@/views/im/home/composables/use-message-sender'
 import {
   ensureMediaSizeWithinLimit,
   useMediaUploader
-} from '@/views/im/home/composables/useMediaUploader'
-import { useMuteOverlay } from '@/views/im/home/composables/useMuteOverlay'
+} from '@/views/im/home/composables/use-media-uploader'
+import { useMuteOverlay } from '@/views/im/home/composables/use-mute-overlay'
 import { isOpenableUrl } from '@/utils/url'
 import { getConversationKey } from '@/views/im/utils/conversation'
 import {
@@ -187,19 +29,12 @@ import {
   IM_AT_ALL_USER_ID
 } from '@/views/im/utils/constants'
 import { DANGEROUS_FILE_EXTENSIONS, MESSAGE_GROUP_READ_ENABLED } from '@/views/im/utils/config'
-import {
-  serializeMessage,
-  type FaceMessage,
-  type QuoteMessage,
-  withQuotePayload
-} from '@/views/im/utils/message'
+import { serializeMessage, withQuotePayload } from '@/views/im/utils/message'
 
 import { FacePicker } from '../../../../components/picker'
 import MentionPicker from './mention-picker.vue'
 import VoiceRecorder from './voice-recorder.vue'
 import ReplyPreview from '../message/reply-preview.vue'
-import type { GroupMemberLite } from '../../../../components'
-import type { Conversation } from '@/views/im/home/types'
 
 defineOptions({ name: 'ImMessageInput' })
 
@@ -1177,6 +1012,167 @@ async function onVideoPicked(e: Event) {
   }
 }
 </script>
+
+<template>
+  <!--
+    外层底色与消息流（bg-color-page）保持一致，让"消息 → 输入"无色差过渡；
+    padding 给内层白卡片呼吸空间，卡片自带边框就够区分输入区，不再需要一条 border-t
+  -->
+  <div class="relative bg-[var(--el-bg-color-page)] px-3 pt-2 pb-3">
+    <!-- 禁言 / 封禁覆盖层：优先级 封禁 > 全群禁言 > 成员禁言 -->
+    <div
+      v-if="muteOverlay"
+      class="absolute top-2 right-3 bottom-3 left-3 z-10 flex items-center justify-center gap-2 rounded-lg border border-solid text-sm"
+      :class="
+        muteOverlay.icon === 'ant-design:stop-outlined'
+          ? 'text-[var(--el-color-danger-dark-2)] bg-[var(--el-color-danger-light-9)] border-[var(--el-color-danger-light-5)]'
+          : 'text-[var(--el-color-warning-dark-2)] bg-[var(--el-color-warning-light-9)] border-[var(--el-color-warning-light-5)]'
+      "
+    >
+      <Icon :icon="muteOverlay.icon" :size="18" />
+      <span>{{ muteOverlay.text }}</span>
+    </div>
+    <!-- 内层白色圆角卡片 = editor + 工具栏；border + rounded 模拟微信「输入框」边界 -->
+    <div
+      class="relative flex flex-col bg-[var(--el-bg-color)] rounded-lg border border-solid border-[var(--el-border-color-lighter)]"
+    >
+      <!--
+        输入区在上：contenteditable div（取代 textarea，对齐微信 PC：输入区在上，操作在下）
+        - 让 @ 浮层能拿到真实光标 rect（textarea 拿不到）
+        - 让 @ 成员以 <span data-id> token 节点存在，删 token 即删 id，避免 stale atUserIds
+        - placeholder 通过 data-empty + ::before 模拟（contenteditable 没有原生 placeholder）
+      -->
+      <div
+        ref="editorRef"
+        class="message-input__editor relative min-h-[120px] max-h-[200px] overflow-y-auto py-3.5 px-4 text-sm leading-normal outline-none whitespace-pre-wrap break-words"
+        contenteditable="true"
+        data-placeholder="按 Enter 发送，Shift+Enter 换行"
+        data-empty=""
+        role="textbox"
+        @keydown="onKeydown"
+        @input="onInput"
+        @scroll.passive="onEditorScroll"
+        @paste.prevent="onPaste"
+      ></div>
+
+      <!-- 引用预览条 -->
+      <ReplyPreview
+        v-if="replyTarget"
+        :quote="replyTarget"
+        closable
+        class="mx-3 mb-1.5"
+        @close="clearConversationReplyDraft"
+      />
+
+      <!--
+        底部工具栏：左侧操作图标 + 右侧发送按钮（对齐微信 PC：操作图标统一放底部）
+        - relative 给 FacePicker 提供 absolute 锚点，picker 用 bottom-full 向上弹出
+        - 图标统一 30×30 点击区（18px icon + p-1.5），gap-1 让间距贴合微信观感
+        - border-t 在编辑区与工具栏之间画一条与 card 边框同色的细线
+      -->
+      <div
+        class="relative flex items-center justify-between gap-2 px-3 py-2 border-t border-t-solid border-[var(--el-border-color-lighter)]"
+      >
+        <div class="flex items-center gap-1">
+          <!--
+            所有 icon 统一走 Iconify（ant-design outlined 系列）：
+            - 视觉风格更接近微信 PC（线性、圆角，比 Element Plus 内置的更轻量）
+            - 笑脸 / 图片 / 文件夹 / 麦克风 同源，避免一个走 ep 一个走 antd 视觉割裂
+            - 外层 span 复用 .message-input__tool 的 padding / hover 样式，scoped CSS 的 :deep(svg) 仍能命中
+          -->
+          <el-tooltip content="表情" placement="top">
+            <span
+              class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
+              @click.stop="toggleEmoji"
+            >
+              <Icon icon="ant-design:smile-outlined" :size="18" />
+            </span>
+          </el-tooltip>
+          <el-tooltip content="发送图片" placement="top">
+            <span
+              class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
+              @click="imageInputRef?.click()"
+            >
+              <Icon icon="ant-design:picture-outlined" :size="18" />
+            </span>
+          </el-tooltip>
+          <el-tooltip content="发送文件" placement="top">
+            <span
+              class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
+              @click="fileInputRef?.click()"
+            >
+              <Icon icon="ant-design:folder-outlined" :size="18" />
+            </span>
+          </el-tooltip>
+          <el-tooltip content="语音消息" placement="top">
+            <span
+              class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
+              @click.stop="openVoice"
+            >
+              <Icon icon="ant-design:audio-outlined" :size="18" />
+            </span>
+          </el-tooltip>
+          <el-tooltip content="发送视频" placement="top">
+            <span
+              class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
+              @click="videoInputRef?.click()"
+            >
+              <Icon icon="ant-design:video-camera-outlined" :size="18" />
+            </span>
+          </el-tooltip>
+        </div>
+
+        <!-- 群聊 + 群已读开启：发送按钮 + ▼ 下拉菜单（点主按钮普通发送 / 点 ▼ 选「发送回执消息」），对齐微信 PC -->
+        <el-dropdown
+          v-if="isGroup && MESSAGE_GROUP_READ_ENABLED"
+          split-button
+          type="primary"
+          :disabled="!canSend"
+          @click="handleSend()"
+          @command="handleSendCommand"
+        >
+          发 送
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="receipt">发送回执消息</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+        <!-- 私聊或群已读关闭：普通发送按钮（无群回执入口） -->
+        <el-button v-else type="primary" :disabled="!canSend" @click="handleSend()">
+          发 送
+        </el-button>
+
+        <!-- 表情面板：bottom-full 让 picker 下沿贴工具栏顶部，向上弹出（对齐工具栏左侧首图标） -->
+        <FacePicker
+          v-model:visible="emojiVisible"
+          class="bottom-full left-3 mb-2"
+          @select-emoji="insertText"
+          @select-face="onSelectFace"
+        />
+
+        <!-- 语音录制面板：与表情面板同处工具栏，bottom-full 向上弹出，避免离触发的麦克风图标过远 -->
+        <VoiceRecorder v-model="voiceVisible" class="bottom-full left-3 mb-2" @send="onVoiceSend" />
+      </div>
+    </div>
+
+    <!-- @ 选择浮层：群聊才启用 -->
+    <MentionPicker
+      ref="mentionRef"
+      v-model:visible="mentionVisible"
+      :position="mentionPosition"
+      :members="groupMembers"
+      :search-text="mentionSearchText"
+      :can-at-all="canAtAll"
+      @select="onMentionSelect"
+    />
+
+    <!-- 隐藏的文件选择器 -->
+    <input ref="imageInputRef" type="file" accept="image/*" hidden @change="onImagePicked" />
+    <input ref="fileInputRef" type="file" hidden @change="onFilePicked" />
+    <input ref="videoInputRef" type="file" accept="video/*" hidden @change="onVideoPicked" />
+  </div>
+</template>
 
 <style scoped>
 /* el-icon 全局规则 .el-icon{color:var(--color,inherit); font-size:inherit; width:1em; height:1em} 优先级更高，

@@ -1,4 +1,4 @@
-import { useChannelStore } from '../home/store/channelStore'
+import { useChannelStore } from '../home/store/channel-store'
 import { ImConversationType } from './constants'
 
 /**

@@ -1,5 +1,98 @@
+<!-- 频道新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { ImChannelSaveReqVO } from '@/api/im/manager/channel'
+
+import {
+  createManagerChannel,
+  getManagerChannel,
+  updateManagerChannel
+} from '@/api/im/manager/channel'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'ImChannelForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}频道`)
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 编辑
+const defaultData: ImChannelSaveReqVO = {
+  id: undefined,
+  code: '',
+  name: '',
+  avatar: '',
+  sort: 0,
+  status: CommonStatusEnum.ENABLE
+}
+const formData = ref<ImChannelSaveReqVO>({ ...defaultData })
+const formRules = reactive({
+  code: [
+    { required: true, message: '频道编码不能为空', trigger: 'blur' },
+    {
+      pattern: /^[a-z][a-z0-9_]*$/,
+      message: '只能由小写字母 / 数字 / 下划线组成，且以字母开头',
+      trigger: 'blur'
+    }
+  ],
+  name: [{ required: true, message: '频道名称不能为空', trigger: 'blur' }],
+  avatar: [{ required: true, message: '频道头像不能为空', trigger: 'change' }],
+  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getManagerChannel(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    const data = formData.value
+    if (formType.value === 'create') {
+      await createManagerChannel(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateManagerChannel(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="520">
+  <Dialog :title="title" v-model="dialogVisible" width="520">
     <el-form
       ref="formRef"
       :model="formData"
@@ -41,98 +134,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import type { ImChannelSaveReqVO } from '@/api/im/manager/channel'
-import {
-  createManagerChannel,
-  getManagerChannel,
-  updateManagerChannel
-} from '@/api/im/manager/channel'
-import { CommonStatusEnum } from '@/utils/constants'
-
-defineOptions({ name: 'ImChannelForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('')
-const formData = ref<ImChannelSaveReqVO>({
-  id: undefined,
-  code: '',
-  name: '',
-  avatar: '',
-  sort: 0,
-  status: CommonStatusEnum.ENABLE
-})
-const formRules = reactive({
-  code: [
-    { required: true, message: '频道编码不能为空', trigger: 'blur' },
-    {
-      pattern: /^[a-z][a-z0-9_]*$/,
-      message: '只能由小写字母 / 数字 / 下划线组成，且以字母开头',
-      trigger: 'blur'
-    }
-  ],
-  name: [{ required: true, message: '频道名称不能为空', trigger: 'blur' }],
-  avatar: [{ required: true, message: '频道头像不能为空', trigger: 'change' }],
-  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
-})
-const formRef = ref()
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getManagerChannel(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open })
-
-const emit = defineEmits(['success'])
-
-/** 提交 */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = formData.value
-    if (formType.value === 'create') {
-      await createManagerChannel(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateManagerChannel(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: '',
-    name: '',
-    avatar: '',
-    sort: 0,
-    status: CommonStatusEnum.ENABLE
-  }
-  formRef.value?.resetFields()
-}
-</script>

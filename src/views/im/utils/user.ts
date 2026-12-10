@@ -9,6 +9,8 @@
 // 命名约定：显示名相关函数一律使用 displayName，与 friend.displayName / member.displayUserName 字段对齐
 // ====================================================================
 
+import type { MentionCandidate } from './message'
+import type { Conversation, Friend, Group, User } from '../home/types'
 import { countBy } from 'lodash-es'
 
 import { useUserStore } from '@/store/modules/user'
@@ -20,12 +22,10 @@ import {
   IM_AT_ALL_USER_ID
 } from './constants'
 import { getCurrentUserId } from '@/utils/auth'
-import { type MentionCandidate } from './message'
-import { useConversationStore } from '../home/store/conversationStore'
-import { useFriendStore } from '../home/store/friendStore'
-import { useGroupStore } from '../home/store/groupStore'
-import { useImUiStore } from '../home/store/uiStore'
-import type { Conversation, Friend, Group, User } from '../home/types'
+import { useConversationStore } from '../home/store/conversation-store'
+import { useFriendStore } from '../home/store/friend-store'
+import { useGroupStore } from '../home/store/group-store'
+import { useImUiStore } from '../home/store/ui-store'
 
 // 候选缺失场景的稳定空数组；让 textMentions computed 在非 TEXT / 非群聊 / 无 @ 时返回同一引用，
 // MessageBubble 的 textSegments 才不会跟着无谓重算

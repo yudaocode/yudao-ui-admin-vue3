@@ -4,31 +4,9 @@
   - link 段渲染 <a target="_blank">，浏览器默认行为打开新标签
   - text 段原样输出
 -->
-<template>
-  <template v-for="(segment, _index) in segments" :key="_index">
-    <span
-      v-if="segment.type === 'mention'"
-      class="text-[#576b95]"
-      :class="{ 'cursor-pointer hover:underline': isClickableMention(segment) }"
-      @click.stop="handleMentionClick(segment, $event)"
-      >{{ segment.text }}</span
-    >
-    <a
-      v-else-if="segment.type === 'link'"
-      :href="segment.href"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="text-[#576b95] hover:underline break-all"
-      @click.stop
-      >{{ segment.text }}</a
-    >
-    <span v-else>{{ segment.text }}</span>
-  </template>
-</template>
-
 <script lang="ts" setup>
-import { IM_AT_ALL_USER_ID } from '@/views/im/utils/constants'
 import type { TipSegment } from '@/views/im/utils/message'
+import { IM_AT_ALL_USER_ID } from '@/views/im/utils/constants'
 import { openMentionUserInfoCardAtEvent } from '@/views/im/utils/user'
 
 defineOptions({ name: 'ImTipSegments' })
@@ -53,3 +31,25 @@ function handleMentionClick(
   openMentionUserInfoCardAtEvent(segment.userId, event, segment.text)
 }
 </script>
+
+<template>
+  <template v-for="(segment, _index) in segments" :key="_index">
+    <span
+      v-if="segment.type === 'mention'"
+      class="text-[#576b95]"
+      :class="{ 'cursor-pointer hover:underline': isClickableMention(segment) }"
+      @click.stop="handleMentionClick(segment, $event)"
+      >{{ segment.text }}</span
+    >
+    <a
+      v-else-if="segment.type === 'link'"
+      :href="segment.href"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-[#576b95] hover:underline break-all"
+      @click.stop
+      >{{ segment.text }}</a
+    >
+    <span v-else>{{ segment.text }}</span>
+  </template>
+</template>

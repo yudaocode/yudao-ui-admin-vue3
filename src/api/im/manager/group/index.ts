@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface ImGroupManagerPageReqVO extends PageParam {
   name?: string // 群名称，模糊匹配
   ownerUserId?: number // 群主用户编号
-  status?: number // 群状态，参见 CommonStatusEnum 枚举类（0 正常 / 1 已解散）
+  status?: number // 群状态，参见 CommonStatusEnum 枚举（0 正常 / 1 已解散）
   banned?: boolean // 是否封禁
   createTime?: string[] // 创建时间
 }
@@ -24,7 +24,7 @@ export interface ImGroupManagerRespVO {
   ownerUserId: number // 群主用户编号
   ownerNickname?: string // 群主昵称
   memberCount: number // 群成员数量
-  status: number // 群状态，参见 CommonStatusEnum 枚举类
+  status: number // 群状态，参见 CommonStatusEnum 枚举（0 正常 / 1 已解散）
   dissolvedTime?: Date // 解散时间
   banned: boolean // 是否封禁
   mutedAll?: boolean // 是否全群禁言
@@ -41,14 +41,14 @@ export interface ImGroupMemberManagerRespVO {
   displayUserName?: string // 组内显示名
   groupRemark?: string // 群备注
   silent?: boolean // 是否免打扰
-  status?: number // 成员状态，参见 CommonStatusEnum 枚举类
-  role?: number // 成员角色；1=群主 2=管理员 3=普通成员，参见 ImGroupMemberRoleEnum 枚举类
+  status?: number // 成员状态，参见 CommonStatusEnum 枚举
+  role?: number // 成员角色，参见 ImGroupMemberRoleEnum 枚举
   joinTime?: Date // 入群时间
   quitTime?: Date // 退群时间
   muteEndTime?: Date // 禁言到期时间
 }
 
-/** 获得群分页 */
+/** 查询群分页 */
 export const getManagerGroupPage = async (params: ImGroupManagerPageReqVO) => {
   return await request.get<PageResult<ImGroupManagerRespVO[]>>({
     url: '/im/manager/group/page',
@@ -56,7 +56,7 @@ export const getManagerGroupPage = async (params: ImGroupManagerPageReqVO) => {
   })
 }
 
-/** 获得群详情 */
+/** 查询群 */
 export const getManagerGroup = async (id: number) => {
   return await request.get<ImGroupManagerRespVO>({ url: '/im/manager/group/get', params: { id } })
 }
@@ -76,7 +76,7 @@ export const dissolveManagerGroup = async (id: number) => {
   return await request.delete<boolean>({ url: '/im/manager/group/dissolve', params: { id } })
 }
 
-/** 获得群成员列表（含已退群成员，由前端按需过滤） */
+/** 查询群成员列表（含已退群成员） */
 export const getManagerGroupMemberList = async (groupId: number) => {
   return await request.get<ImGroupMemberManagerRespVO[]>({
     url: '/im/manager/group/member/list',

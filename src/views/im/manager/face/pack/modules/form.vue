@@ -1,5 +1,90 @@
+<!-- 表情包新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { ImFacePackSaveReqVO } from '@/api/im/manager/face/pack'
+
+import {
+  createManagerFacePack,
+  getManagerFacePack,
+  updateManagerFacePack
+} from '@/api/im/manager/face/pack'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'ImManagerFacePackForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}表情包`)
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 编辑
+const defaultData: ImFacePackSaveReqVO = {
+  id: undefined,
+  name: '',
+  icon: '',
+  sort: 0,
+  status: CommonStatusEnum.ENABLE
+}
+const formData = ref<ImFacePackSaveReqVO>({ ...defaultData })
+const formRules = reactive({
+  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getManagerFacePack(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value
+    if (formType.value === 'create') {
+      await createManagerFacePack(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateManagerFacePack(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="500">
+  <Dialog v-model="dialogVisible" :title="title" width="500">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -46,90 +131,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import type { ImFacePackSaveReqVO } from '@/api/im/manager/face/pack'
-import {
-  createManagerFacePack,
-  getManagerFacePack,
-  updateManagerFacePack
-} from '@/api/im/manager/face/pack'
-
-defineOptions({ name: 'ImManagerFacePackForm' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<ImFacePackSaveReqVO>({
-  id: undefined,
-  name: '',
-  icon: '',
-  sort: 0,
-  status: CommonStatusEnum.ENABLE
-})
-const formRules = reactive({
-  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '新增表情包' : '修改表情包'
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getManagerFacePack(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value
-    if (formType.value === 'create') {
-      await createManagerFacePack(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateManagerFacePack(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    name: '',
-    icon: '',
-    sort: 0,
-    status: CommonStatusEnum.ENABLE
-  }
-  formRef.value?.resetFields()
-}
-</script>

@@ -1,3 +1,29 @@
+<script lang="ts" setup>
+import type { FriendLite } from '../../../types'
+import { ref, toRef } from 'vue'
+import { Icon } from '@/components/Icon'
+import { FriendItem } from '../../../components/friend'
+import { useFriendBuckets } from '../../../composables/use-friend-buckets'
+
+defineOptions({ name: 'ImContactFriendList' })
+
+const props = defineProps<{
+  friends: FriendLite[]
+  keyword: string
+  activeId?: number
+}>()
+
+const emit = defineEmits<{
+  select: [friend: FriendLite]
+  chat: [friend: FriendLite]
+  delete: [friend: FriendLite]
+}>()
+
+const expanded = ref(true)
+
+const { filtered, buckets } = useFriendBuckets(toRef(props, 'friends'), toRef(props, 'keyword'))
+</script>
+
 <template>
   <!--
     通讯录 - 好友分组
@@ -42,29 +68,3 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { ref, toRef } from 'vue'
-import { Icon } from '@/components/Icon'
-import { FriendItem } from '../../../components'
-import { useFriendBuckets } from '../../../composables/useFriendBuckets'
-import type { FriendLite } from '../../../types'
-
-defineOptions({ name: 'ImContactFriendList' })
-
-const props = defineProps<{
-  friends: FriendLite[]
-  keyword: string
-  activeId?: number
-}>()
-
-const emit = defineEmits<{
-  select: [friend: FriendLite]
-  chat: [friend: FriendLite]
-  delete: [friend: FriendLite]
-}>()
-
-const expanded = ref(true)
-
-const { filtered, buckets } = useFriendBuckets(toRef(props, 'friends'), toRef(props, 'keyword'))
-</script>

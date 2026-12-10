@@ -1,34 +1,74 @@
+<script lang="ts" setup>
+import type { ImGroupManagerRespVO, ImGroupMemberManagerRespVO } from '@/api/im/manager/group'
+
+import { getManagerGroupMemberList } from '@/api/im/manager/group'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter, formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'ImGroupDetail' })
+
+const drawerVisible = ref(false)
+const detailData = ref<ImGroupManagerRespVO>({} as ImGroupManagerRespVO)
+const loading = ref(false)
+const memberList = ref<ImGroupMemberManagerRespVO[]>([]) // 群成员列表（含已退群）
+const activeOnly = ref(true) // 仅展示当前群内的成员
+
+const filteredMembers = computed(() =>
+  activeOnly.value
+    ? memberList.value.filter((m) => m.status === CommonStatusEnum.ENABLE)
+    : memberList.value
+) // 当前展示的群成员（按 activeOnly 前端过滤）
+
+/** 打开详情，加载群成员列表 */
+async function open(row: ImGroupManagerRespVO) {
+  detailData.value = row
+  drawerVisible.value = true
+  activeOnly.value = true
+  loading.value = true
+  try {
+    memberList.value = await getManagerGroupMemberList(row.id)
+  } finally {
+    loading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <el-drawer v-model="drawerVisible" title="群详情" size="900px" :destroy-on-close="true">
     <!-- 群基本信息 -->
     <el-descriptions :column="2" border>
-      <el-descriptions-item label="群编号">{{ detail.id }}</el-descriptions-item>
-      <el-descriptions-item label="群名称">{{ detail.name }}</el-descriptions-item>
+      <el-descriptions-item label="群编号">{{ detailData.id }}</el-descriptions-item>
+      <el-descriptions-item label="群名称">{{ detailData.name }}</el-descriptions-item>
       <el-descriptions-item label="头像">
-        <el-avatar :src="detail.avatar" :size="36">
-          {{ detail.name?.charAt(0) ?? '?' }}
+        <el-avatar :src="detailData.avatar" :size="36">
+          {{ detailData.name?.charAt(0) ?? '?' }}
         </el-avatar>
       </el-descriptions-item>
       <el-descriptions-item label="群主">
-        {{ detail.ownerNickname || '-' }} ({{ detail.ownerUserId }})
+        {{ detailData.ownerNickname || '-' }} ({{ detailData.ownerUserId }})
       </el-descriptions-item>
-      <el-descriptions-item label="成员数">{{ detail.memberCount ?? 0 }}</el-descriptions-item>
+      <el-descriptions-item label="成员数">{{ detailData.memberCount ?? 0 }}</el-descriptions-item>
       <el-descriptions-item label="群状态">
-        <dict-tag :type="DICT_TYPE.IM_GROUP_STATUS" :value="detail.status" />
+        <DictTag :type="DICT_TYPE.IM_GROUP_STATUS" :value="detailData.status" />
       </el-descriptions-item>
       <el-descriptions-item label="封禁状态">
-        <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detail.banned" />
-        <span v-if="detail.banned" class="ml-5px text-gray-400">{{ detail.bannedReason }}</span>
+        <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData.banned" />
+        <span v-if="detailData.banned" class="ml-5px text-gray-400">{{
+          detailData.bannedReason
+        }}</span>
       </el-descriptions-item>
       <el-descriptions-item label="全群禁言">
-        <el-tag v-if="detail.mutedAll" type="danger">已禁言</el-tag>
+        <el-tag v-if="detailData.mutedAll" type="danger">已禁言</el-tag>
         <el-tag v-else type="info">未禁言</el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="群公告" :span="2">{{
-        detail.notice || '-'
+        detailData.notice || '-'
       }}</el-descriptions-item>
       <el-descriptions-item label="创建时间" :span="2">
-        {{ formatDate(detail.createTime) }}
+        {{ formatDate(detailData.createTime) }}
       </el-descriptions-item>
     </el-descriptions>
 
@@ -48,7 +88,7 @@
       <el-table-column label="用户编号" prop="userId" width="100" align="center" />
       <el-table-column label="角色" prop="role" width="100" align="center">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_GROUP_MEMBER_ROLE" :value="row.role" />
+          <DictTag :type="DICT_TYPE.IM_GROUP_MEMBER_ROLE" :value="row.role" />
         </template>
       </el-table-column>
       <el-table-column label="昵称" prop="nickname" min-width="120" show-overflow-tooltip>
@@ -67,12 +107,12 @@
       </el-table-column>
       <el-table-column label="免打扰" prop="silent" width="80" align="center">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.silent" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.silent" />
         </template>
       </el-table-column>
       <el-table-column label="状态" prop="status" width="100" align="center">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -101,41 +141,3 @@
     </el-table>
   </el-drawer>
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter, formatDate } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import type { ImGroupManagerRespVO, ImGroupMemberManagerRespVO } from '@/api/im/manager/group'
-import { getManagerGroupMemberList } from '@/api/im/manager/group'
-
-defineOptions({ name: 'ImGroupDetail' })
-
-const drawerVisible = ref(false) // 抽屉的显示
-const detail = ref<ImGroupManagerRespVO>({} as ImGroupManagerRespVO) // 群详情数据
-const loading = ref(false) // 成员列表的加载中
-const memberList = ref<ImGroupMemberManagerRespVO[]>([]) // 群成员列表（含已退群）
-const activeOnly = ref(true) // 仅展示当前群内的成员
-
-/** 当前展示的群成员（按 activeOnly 前端过滤） */
-const filteredMembers = computed(() =>
-  activeOnly.value
-    ? memberList.value.filter((m) => m.status === CommonStatusEnum.ENABLE)
-    : memberList.value
-)
-
-/** 打开详情，加载群成员 */
-const open = async (row: ImGroupManagerRespVO) => {
-  detail.value = row
-  drawerVisible.value = true
-  activeOnly.value = true
-  loading.value = true
-  try {
-    memberList.value = await getManagerGroupMemberList(row.id)
-  } finally {
-    loading.value = false
-  }
-}
-
-defineExpose({ open })
-</script>

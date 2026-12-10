@@ -1,17 +1,13 @@
+import type { ImConversationTypeValue } from './constants'
+import type { Conversation, Message, User, GroupLite, QuoteMessage } from '../home/types'
 import { parseId } from '@/utils/id'
 import { generateUUID } from '@/utils'
 import { useUserStore } from '@/store/modules/user'
-import {
-  ImRtcCallEndReason,
-  ImConversationType,
-  ImContentType,
-  type ImConversationTypeValue
-} from './constants'
+import { ImRtcCallEndReason, ImConversationType, ImContentType } from './constants'
 import { getCurrentUserId } from '@/utils/auth'
 import { formatCallDuration } from './time'
-import { useFriendStore } from '../home/store/friendStore'
-import { useGroupStore } from '../home/store/groupStore'
-import type { Conversation, Message, User, GroupLite, QuoteMessage } from '../home/types'
+import { useFriendStore } from '../home/store/friend-store'
+import { useGroupStore } from '../home/store/group-store'
 
 export type { QuoteMessage } from '../home/types'
 

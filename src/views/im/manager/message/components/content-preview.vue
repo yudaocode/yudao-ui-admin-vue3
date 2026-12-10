@@ -1,3 +1,160 @@
+<script lang="ts" setup>
+import type {
+  AudioMessage,
+  CardMessage,
+  FaceMessage,
+  FileMessage,
+  ImageMessage,
+  MergeMessage,
+  TextMessage,
+  VideoMessage
+} from '@/views/im/utils/message'
+
+import { computed } from 'vue'
+
+import { Icon } from '@/components/Icon'
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { formatFileSize } from '@/utils/file'
+import { formatSeconds } from '@/utils/formatTime'
+import { openSafeUrl } from '@/utils/url'
+import { CardLineLabel } from '@/views/im/home/components/card'
+import { MESSAGE_MERGE_PREVIEW_LINES } from '@/views/im/utils/config'
+import {
+  ImContentType,
+  ImRtcCallEndReason,
+  ImRtcCallMediaType,
+  isFriendChatTip,
+  isGroupNotification,
+  isRtcCallTip
+} from '@/views/im/utils/constants'
+import { buildFacePreviewText, summarizeMessageContent } from '@/views/im/utils/conversation'
+import {
+  getFileIconInfo,
+  parseMessage,
+  parseRtcCallPayload,
+  resolveFriendNotificationText,
+  resolveGroupNotificationText
+} from '@/views/im/utils/message'
+
+defineOptions({ name: 'ImMessageContentPreview' })
+
+const props = defineProps<{
+  type?: number // 内容类型，参见 ImContentType
+  content?: string // 消息内容，JSON 字符串或纯文本
+  senderNickname?: string // 发送人昵称，群广播事件的操作人兜底
+}>()
+
+const isText = computed(() => props.type === ImContentType.TEXT)
+const isImage = computed(() => props.type === ImContentType.IMAGE)
+const isFile = computed(() => props.type === ImContentType.FILE)
+const isVoice = computed(() => props.type === ImContentType.VOICE)
+const isVideo = computed(() => props.type === ImContentType.VIDEO)
+const isCard = computed(() => props.type === ImContentType.CARD)
+const isFace = computed(() => props.type === ImContentType.FACE)
+const isMerge = computed(() => props.type === ImContentType.MERGE)
+
+const textContent = computed(() => parseMessage<TextMessage>(props.content || '')?.content ?? '') // 文本内容：从 TextMessage payload 取 .content
+
+const imagePayload = computed(() =>
+  isImage.value ? parseMessage<ImageMessage>(props.content || '') : null
+)
+const filePayload = computed(() =>
+  isFile.value ? parseMessage<FileMessage>(props.content || '') : null
+)
+const voicePayload = computed(() =>
+  isVoice.value ? parseMessage<AudioMessage>(props.content || '') : null
+)
+const videoPayload = computed(() =>
+  isVideo.value ? parseMessage<VideoMessage>(props.content || '') : null
+)
+const cardPayload = computed(() =>
+  isCard.value ? parseMessage<CardMessage>(props.content || '') : null
+)
+const facePayload = computed(() =>
+  isFace.value ? parseMessage<FaceMessage>(props.content || '') : null
+)
+const mergePayload = computed(() =>
+  isMerge.value ? parseMessage<MergeMessage>(props.content || '') : null
+)
+
+const mergePreviewLines = computed(() => {
+  if (!mergePayload.value) {
+    return []
+  }
+  return mergePayload.value.messages
+    .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
+    .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`)
+}) // 合并转发预览行：取前 N 条派生「{昵称}：{摘要}」
+
+/** 点击视频封面：在新标签打开视频 url（不在管理后台内嵌播放，避免列表里多个 video 同时占资源） */
+function openVideo() {
+  const url = videoPayload.value?.url
+  if (url) {
+    openSafeUrl(url)
+  }
+}
+
+const fileIconInfo = computed(() => getFileIconInfo(filePayload.value?.name)) // 文件图标：按扩展名分配 icon + 颜色
+
+const fallbackText = computed(() => {
+  const raw = props.content || ''
+  if (!raw) {
+    return ''
+  }
+  try {
+    const parsed = JSON.parse(raw)
+    if (parsed && typeof parsed === 'object' && parsed.content) {
+      return String(parsed.content)
+    }
+  } catch {}
+  return raw
+}) // 系统事件 / 未知类型 fallback：取 JSON 首层 content，否则原文
+
+const isFriendChatTipType = computed(() => isFriendChatTip(props.type ?? -1)) // 是否好友会话事件气泡（FRIEND_ADD / FRIEND_DELETE）
+
+const friendChatTipText = computed(() => resolveFriendNotificationText({ type: props.type })) // 好友会话事件文案：固定文案，不依赖 payload
+
+const isGroupNotificationType = computed(() => isGroupNotification(props.type ?? -1))
+
+/** 群广播事件文案：admin 端 operator 用 senderNickname 直接覆盖，其它 id 退化为 用户(id) */
+const groupNotificationText = computed(() =>
+  resolveGroupNotificationText(
+    { type: props.type, content: props.content },
+    (id) => `用户(${id})`,
+    props.senderNickname
+  )
+)
+
+const isRtcCallTipType = computed(() => isRtcCallTip(props.type ?? -1)) // 是否通话事件气泡（RTC_CALL_START / RTC_CALL_END）
+
+/** 通话事件文案：START 显示「{发起人} 发起了{媒体}通话」；END 显示「{媒体}通话已结束 [原因] [时长]」 */
+const rtcCallTipText = computed(() => {
+  const payload = parseRtcCallPayload(props.content)
+  if (!payload) {
+    return ''
+  }
+  const mediaLabel = payload.mediaType === ImRtcCallMediaType.VIDEO ? '视频' : '语音'
+  if (props.type === ImContentType.RTC_CALL_START) {
+    const inviter = payload.inviterNickname?.trim() || `用户(${payload.inviterUserId ?? ''})`
+    return `${inviter} 发起了${mediaLabel}通话`
+  }
+  // RTC_CALL_END
+  const segments = [`${mediaLabel}通话已结束`]
+  // HANGUP 字典 label 是「通话结束」，会和前缀重复；跳过
+  if (payload.endReason && payload.endReason !== ImRtcCallEndReason.HANGUP) {
+    const reason = getDictLabel(DICT_TYPE.IM_RTC_CALL_END_REASON, payload.endReason)
+    if (reason) {
+      segments.push(reason)
+    }
+  }
+  const duration = payload.durationSeconds ?? 0
+  if (duration > 0) {
+    segments.push(`时长 ${formatSeconds(duration)}`)
+  }
+  return segments.join('，')
+})
+</script>
+
 <template>
   <!-- 文本：直接显示纯文本 -->
   <span v-if="isText" class="whitespace-pre-wrap break-all">{{ textContent }}</span>
@@ -127,160 +284,3 @@
   <!-- 其它系统事件 / 未知类型：content 通常是结构化 JSON，回退原始预览 -->
   <span v-else class="whitespace-pre-wrap break-all">{{ fallbackText }}</span>
 </template>
-
-<script lang="ts" setup>
-import { computed } from 'vue'
-import { Icon } from '@/components/Icon'
-import { formatFileSize } from '@/utils/file'
-import { formatSeconds } from '@/utils/formatTime'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import {
-  ImContentType,
-  ImRtcCallEndReason,
-  ImRtcCallMediaType,
-  isFriendChatTip,
-  isGroupNotification,
-  isRtcCallTip
-} from '@/views/im/utils/constants'
-import { MESSAGE_MERGE_PREVIEW_LINES } from '@/views/im/utils/config'
-import { CardLineLabel } from '@/views/im/home/components'
-import {
-  parseMessage,
-  parseRtcCallPayload,
-  getFileIconInfo,
-  resolveFriendNotificationText,
-  resolveGroupNotificationText,
-  type ImageMessage,
-  type FileMessage,
-  type AudioMessage,
-  type VideoMessage,
-  type TextMessage,
-  type CardMessage,
-  type FaceMessage,
-  type MergeMessage
-} from '@/views/im/utils/message'
-import { buildFacePreviewText, summarizeMessageContent } from '@/views/im/utils/conversation'
-import { openSafeUrl } from '@/utils/url'
-
-defineOptions({ name: 'ImMessageContentPreview' })
-
-const props = defineProps<{
-  /** 内容类型，对应 ImContentType */
-  type?: number
-  /** 消息 content（JSON 字符串或裸文本） */
-  content?: string
-  /** 发送人昵称：群广播事件用作 operatorName 兜底渲染 */
-  senderNickname?: string
-}>()
-
-/** 各类型判定 */
-const isText = computed(() => props.type === ImContentType.TEXT)
-const isImage = computed(() => props.type === ImContentType.IMAGE)
-const isFile = computed(() => props.type === ImContentType.FILE)
-const isVoice = computed(() => props.type === ImContentType.VOICE)
-const isVideo = computed(() => props.type === ImContentType.VIDEO)
-const isCard = computed(() => props.type === ImContentType.CARD)
-const isFace = computed(() => props.type === ImContentType.FACE)
-const isMerge = computed(() => props.type === ImContentType.MERGE)
-
-const textContent = computed(() => parseMessage<TextMessage>(props.content || '')?.content ?? '') // 文本内容：从 TextMessage payload 取 .content
-
-const imagePayload = computed(() =>
-  isImage.value ? parseMessage<ImageMessage>(props.content || '') : null
-)
-const filePayload = computed(() =>
-  isFile.value ? parseMessage<FileMessage>(props.content || '') : null
-)
-const voicePayload = computed(() =>
-  isVoice.value ? parseMessage<AudioMessage>(props.content || '') : null
-)
-const videoPayload = computed(() =>
-  isVideo.value ? parseMessage<VideoMessage>(props.content || '') : null
-)
-const cardPayload = computed(() =>
-  isCard.value ? parseMessage<CardMessage>(props.content || '') : null
-)
-const facePayload = computed(() =>
-  isFace.value ? parseMessage<FaceMessage>(props.content || '') : null
-)
-const mergePayload = computed(() =>
-  isMerge.value ? parseMessage<MergeMessage>(props.content || '') : null
-)
-
-const mergePreviewLines = computed(() => {
-  if (!mergePayload.value) {
-    return []
-  }
-  return mergePayload.value.messages
-    .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
-    .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`)
-}) // 合并转发预览行：取前 N 条派生「{昵称}：{摘要}」
-
-/** 点击视频封面：在新标签打开视频 url（不在管理后台内嵌播放，避免列表里多个 video 同时占资源） */
-function openVideo() {
-  const url = videoPayload.value?.url
-  if (url) {
-    openSafeUrl(url)
-  }
-}
-
-const fileIconInfo = computed(() => getFileIconInfo(filePayload.value?.name)) // 文件图标：按扩展名分配 icon + 颜色
-
-const fallbackText = computed(() => {
-  const raw = props.content || ''
-  if (!raw) {
-    return ''
-  }
-  try {
-    const parsed = JSON.parse(raw)
-    if (parsed && typeof parsed === 'object' && parsed.content) {
-      return String(parsed.content)
-    }
-  } catch {}
-  return raw
-}) // 系统事件 / 未知类型 fallback：取 JSON 首层 content，否则原文
-
-const isFriendChatTipType = computed(() => isFriendChatTip(props.type ?? -1)) // 是否好友会话事件气泡（FRIEND_ADD / FRIEND_DELETE）
-
-const friendChatTipText = computed(() => resolveFriendNotificationText({ type: props.type })) // 好友会话事件文案：固定文案，不依赖 payload
-
-const isGroupNotificationType = computed(() => isGroupNotification(props.type ?? -1))
-
-/** 群广播事件文案：admin 端 operator 用 senderNickname 直接覆盖，其它 id 退化为 用户(id) */
-const groupNotificationText = computed(() =>
-  resolveGroupNotificationText(
-    { type: props.type, content: props.content },
-    (id) => `用户(${id})`,
-    props.senderNickname
-  )
-)
-
-const isRtcCallTipType = computed(() => isRtcCallTip(props.type ?? -1)) // 是否通话事件气泡（RTC_CALL_START / RTC_CALL_END）
-
-/** 通话事件文案：START 显示「{发起人} 发起了{媒体}通话」；END 显示「{媒体}通话已结束 [原因] [时长]」 */
-const rtcCallTipText = computed(() => {
-  const payload = parseRtcCallPayload(props.content)
-  if (!payload) {
-    return ''
-  }
-  const mediaLabel = payload.mediaType === ImRtcCallMediaType.VIDEO ? '视频' : '语音'
-  if (props.type === ImContentType.RTC_CALL_START) {
-    const inviter = payload.inviterNickname?.trim() || `用户(${payload.inviterUserId ?? ''})`
-    return `${inviter} 发起了${mediaLabel}通话`
-  }
-  // RTC_CALL_END
-  const segments = [`${mediaLabel}通话已结束`]
-  // HANGUP 字典 label 是「通话结束」，会和前缀重复；跳过
-  if (payload.endReason && payload.endReason !== ImRtcCallEndReason.HANGUP) {
-    const reason = getDictLabel(DICT_TYPE.IM_RTC_CALL_END_REASON, payload.endReason)
-    if (reason) {
-      segments.push(reason)
-    }
-  }
-  const duration = payload.durationSeconds ?? 0
-  if (duration > 0) {
-    segments.push(`时长 ${formatSeconds(duration)}`)
-  }
-  return segments.join('，')
-})
-</script>

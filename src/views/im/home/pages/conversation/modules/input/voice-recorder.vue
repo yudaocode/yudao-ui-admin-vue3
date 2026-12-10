@@ -1,58 +1,3 @@
-<template>
-  <!--
-    语音录制面板
-    - 三态机：idle 未录 / recording 录制中 / preview 试听阶段
-    - 录制完成后可试听、重录或发送
-    - 需浏览器支持 MediaRecorder（HTTPS 或 localhost）
-    - 仅 idle 状态点击外部会关闭，避免录制 / 试听阶段被误关丢内容
-  -->
-  <div
-    v-if="visible"
-    ref="rootRef"
-    class="im-popover-arrow absolute z-100 w-80 p-4 rounded-md bg-[var(--el-bg-color)] shadow-[0_4px_16px_rgba(0,0,0,0.12)]"
-    @click.stop
-  >
-    <div class="flex flex-col items-center gap-3">
-      <!-- 计时：录制时累加；试听阶段定格在最终时长 -->
-      <div class="text-[28px] font-medium tabular-nums text-[var(--el-text-color-primary)]">
-        {{ timerText }}
-      </div>
-
-      <!-- 状态文案 -->
-      <div class="text-13px text-[var(--el-text-color-secondary)]">
-        <span v-if="status === 'idle'">点击下方按钮开始录制</span>
-        <span v-else-if="status === 'recording'">录制中，最长 {{ maxDuration }} 秒</span>
-        <span v-else>录制完成，可试听后发送</span>
-      </div>
-
-      <!-- idle / recording 阶段：脉冲圆点；preview 阶段：原生音频播放器 -->
-      <div
-        v-if="status !== 'preview'"
-        class="w-12 h-12 rounded-full bg-[var(--el-border-color)]"
-        :class="{ 'im-voice-recorder__pulse bg-[#f56c6c]': status === 'recording' }"
-      ></div>
-      <audio v-else :src="previewUrl" controls class="w-full"></audio>
-    </div>
-
-    <!-- 操作按钮 -->
-    <div class="flex justify-end gap-2 mt-3">
-      <template v-if="status === 'idle'">
-        <el-button size="small" @click="handleCancel">取消</el-button>
-        <el-button size="small" type="primary" @click="startRecord">开始录制</el-button>
-      </template>
-      <template v-else-if="status === 'recording'">
-        <el-button size="small" @click="handleCancel">取消</el-button>
-        <el-button size="small" type="primary" @click="stopRecord">停止录制</el-button>
-      </template>
-      <template v-else>
-        <el-button size="small" @click="handleCancel">取消</el-button>
-        <el-button size="small" @click="restart">重新录制</el-button>
-        <el-button size="small" type="primary" @click="handleSend">发送</el-button>
-      </template>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { useMessage } from '@/hooks/web/useMessage'
@@ -294,6 +239,61 @@ onUnmounted(() => {
   document.removeEventListener('click', handleDocumentClick)
 })
 </script>
+
+<template>
+  <!--
+    语音录制面板
+    - 三态机：idle 未录 / recording 录制中 / preview 试听阶段
+    - 录制完成后可试听、重录或发送
+    - 需浏览器支持 MediaRecorder（HTTPS 或 localhost）
+    - 仅 idle 状态点击外部会关闭，避免录制 / 试听阶段被误关丢内容
+  -->
+  <div
+    v-if="visible"
+    ref="rootRef"
+    class="im-popover-arrow absolute z-100 w-80 p-4 rounded-md bg-[var(--el-bg-color)] shadow-[0_4px_16px_rgba(0,0,0,0.12)]"
+    @click.stop
+  >
+    <div class="flex flex-col items-center gap-3">
+      <!-- 计时：录制时累加；试听阶段定格在最终时长 -->
+      <div class="text-[28px] font-medium tabular-nums text-[var(--el-text-color-primary)]">
+        {{ timerText }}
+      </div>
+
+      <!-- 状态文案 -->
+      <div class="text-13px text-[var(--el-text-color-secondary)]">
+        <span v-if="status === 'idle'">点击下方按钮开始录制</span>
+        <span v-else-if="status === 'recording'">录制中，最长 {{ maxDuration }} 秒</span>
+        <span v-else>录制完成，可试听后发送</span>
+      </div>
+
+      <!-- idle / recording 阶段：脉冲圆点；preview 阶段：原生音频播放器 -->
+      <div
+        v-if="status !== 'preview'"
+        class="w-12 h-12 rounded-full bg-[var(--el-border-color)]"
+        :class="{ 'im-voice-recorder__pulse bg-[#f56c6c]': status === 'recording' }"
+      ></div>
+      <audio v-else :src="previewUrl" controls class="w-full"></audio>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="flex justify-end gap-2 mt-3">
+      <template v-if="status === 'idle'">
+        <el-button size="small" @click="handleCancel">取消</el-button>
+        <el-button size="small" type="primary" @click="startRecord">开始录制</el-button>
+      </template>
+      <template v-else-if="status === 'recording'">
+        <el-button size="small" @click="handleCancel">取消</el-button>
+        <el-button size="small" type="primary" @click="stopRecord">停止录制</el-button>
+      </template>
+      <template v-else>
+        <el-button size="small" @click="handleCancel">取消</el-button>
+        <el-button size="small" @click="restart">重新录制</el-button>
+        <el-button size="small" type="primary" @click="handleSend">发送</el-button>
+      </template>
+    </div>
+  </div>
+</template>
 
 <style scoped>
 /* 底部小三角：指向触发图标，仿微信 PC 气泡指针；left 偏移对应语音按钮（工具栏 4th icon） */
