@@ -6,6 +6,35 @@
   3. 质量合格率 —— 合格品 / 不良品计算百分比
   4. 设备状态 —— 运行中 / 停机 / 维护中
 -->
+<script lang="ts" setup>
+import type { MesHomeSummaryRespVO } from '@/api/mes/home'
+
+defineOptions({ name: 'HomeKpiCards' })
+
+const props = defineProps<{
+  summary: MesHomeSummaryRespVO
+}>()
+
+const emit = defineEmits<{
+  navigate: [name: string]
+}>()
+
+const hasQualityData = computed(() => {
+  return props.summary.todayQualifiedQuantity + props.summary.todayUnqualifiedQuantity > 0
+}) // 是否有质量数据（合格品 + 不良品 > 0）
+
+const qualityRate = computed(() => {
+  const total = props.summary.todayQualifiedQuantity + props.summary.todayUnqualifiedQuantity
+  if (total === 0) return 0
+  return (props.summary.todayQualifiedQuantity / total) * 100
+}) // 质量合格率 = 合格品 / (合格品 + 不良品) * 100，无数据时为 0
+
+/** 导航到目标页面，参数为路由 name */
+function handleNavigate(name: string) {
+  emit('navigate', name)
+}
+</script>
+
 <template>
   <el-row :gutter="16" class="mb-16px">
     <el-col :xl="6" :lg="6" :md="12" :sm="12" :xs="24" class="mb-16px">
@@ -142,37 +171,6 @@
     </el-col>
   </el-row>
 </template>
-
-<script lang="ts" setup>
-import { MesHomeSummaryRespVO } from '@/api/mes/home'
-
-defineOptions({ name: 'HomeKpiCards' })
-
-const props = defineProps<{
-  summary: MesHomeSummaryRespVO
-}>()
-
-const emit = defineEmits<{
-  navigate: [name: string]
-}>()
-
-/** 是否有质量数据（合格品 + 不良品 > 0） */
-const hasQualityData = computed(() => {
-  return props.summary.todayQualifiedQuantity + props.summary.todayUnqualifiedQuantity > 0
-})
-
-/** 质量合格率 = 合格品 / (合格品 + 不良品) * 100，无数据时为 0 */
-const qualityRate = computed(() => {
-  const total = props.summary.todayQualifiedQuantity + props.summary.todayUnqualifiedQuantity
-  if (total === 0) return 0
-  return (props.summary.todayQualifiedQuantity / total) * 100
-})
-
-/** 导航到目标页面，参数为路由 name */
-const handleNavigate = (name: string) => {
-  emit('navigate', name)
-}
-</script>
 
 <style lang="scss" scoped>
 .kpi-card {

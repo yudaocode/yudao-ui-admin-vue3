@@ -33,10 +33,13 @@ export interface MesDvRepairLineRespVO {
 
 /** 查询维修工单行分页 */
 export const getRepairLinePage = async (params: MesDvRepairLinePageReqVO) => {
-  return await request.get<PageResult<MesDvRepairLineRespVO[]>>({ url: `/mes/dv/repair-line/page`, params })
+  return await request.get<PageResult<MesDvRepairLineRespVO[]>>({
+    url: `/mes/dv/repair-line/page`,
+    params
+  })
 }
 
-/** 查询维修工单行详情 */
+/** 查询维修工单行 */
 export const getRepairLine = async (id: number) => {
   return await request.get<MesDvRepairLineRespVO>({ url: `/mes/dv/repair-line/get?id=` + id })
 }
@@ -46,7 +49,7 @@ export const createRepairLine = async (data: MesDvRepairLineSaveReqVO) => {
   return await request.post<number>({ url: `/mes/dv/repair-line/create`, data })
 }
 
-/** 修改维修工单行 */
+/** 更新维修工单行 */
 export const updateRepairLine = async (data: MesDvRepairLineSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/dv/repair-line/update`, data })
 }

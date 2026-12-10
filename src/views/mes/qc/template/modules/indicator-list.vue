@@ -1,4 +1,137 @@
-<!-- MES 质检方案-检测指标项 子列表 -->
+<!-- 质检方案-检测指标项子列表 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesQcTemplateIndicatorRespVO,
+  MesQcTemplateIndicatorSaveReqVO
+} from '@/api/mes/qc/template/indicator'
+
+import {
+  createTemplateIndicator,
+  deleteTemplateIndicator,
+  getTemplateIndicator,
+  getTemplateIndicatorPage,
+  updateTemplateIndicator
+} from '@/api/mes/qc/template/indicator'
+import { DICT_TYPE } from '@/utils/dict'
+import { MdUnitMeasureSelect } from '@/views/mes/md/unit-measure/components'
+import { QcIndicatorSelect } from '@/views/mes/qc/indicator/components'
+
+defineOptions({ name: 'TemplateIndicatorList' })
+
+const props = defineProps<{ templateId: number }>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(false)
+const list = ref<MesQcTemplateIndicatorRespVO[]>([])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  if (!props.templateId) return
+  loading.value = true
+  try {
+    const data = await getTemplateIndicatorPage({
+      pageNo: 1,
+      pageSize: 100,
+      templateId: props.templateId
+    })
+    list.value = data.list
+  } finally {
+    loading.value = false
+  }
+}
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}检测指标项`)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const defaultData: Partial<MesQcTemplateIndicatorRespVO> = {
+  id: undefined,
+  templateId: undefined,
+  indicatorId: undefined,
+  checkMethod: undefined,
+  standardValue: undefined,
+  unitMeasureId: undefined,
+  thresholdMax: undefined,
+  thresholdMin: undefined,
+  docUrl: undefined,
+  remark: undefined
+}
+const formData = ref<Partial<MesQcTemplateIndicatorRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  indicatorId: [{ required: true, message: '质检指标不能为空', trigger: 'change' }]
+})
+
+/** 新增或编辑检测指标项 */
+async function handleForm(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  formData.value.templateId = props.templateId
+  if (!id) return
+  formLoading.value = true
+  try {
+    formData.value = await getTemplateIndicator(id)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = formData.value as unknown as MesQcTemplateIndicatorSaveReqVO
+    if (formType.value === 'update') {
+      await updateTemplateIndicator(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createTemplateIndicator(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 刷新列表
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+/** 删除检测指标项 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteTemplateIndicator(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 监听 templateId 变化，重新加载列表 */
+watch(
+  () => props.templateId,
+  () => handleRefresh(),
+  { immediate: true }
+)
+</script>
+
 <template>
   <div>
     <!-- 操作栏 -->
@@ -7,7 +140,7 @@
         type="primary"
         plain
         size="small"
-        @click="openForm('create')"
+        @click="handleForm()"
         v-hasPermi="['mes:qc-template:create']"
       >
         <Icon icon="ep:plus" class="mr-5px" /> 新增指标项
@@ -20,7 +153,7 @@
       <el-table-column label="检测项名称" align="center" prop="indicatorName" min-width="150" />
       <el-table-column label="检测项类型" align="center" prop="indicatorType" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="scope.row.indicatorType" />
+          <DictTag :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="scope.row.indicatorType" />
         </template>
       </el-table-column>
       <el-table-column label="检测工具" align="center" prop="indicatorTool" width="120" />
@@ -34,7 +167,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:qc-template:update']"
           >
             编辑
@@ -51,8 +184,8 @@
       </el-table-column>
     </el-table>
 
-    <!-- 表单弹窗：添加/修改 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="900px">
+    <!-- 表单弹窗 -->
+    <Dialog :title="title" v-model="dialogVisible" width="900px">
       <el-form
         ref="formRef"
         :model="formData"
@@ -147,138 +280,3 @@
     </Dialog>
   </div>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import * as QcTemplateIndicatorApi from '@/api/mes/qc/template/indicator'
-import { QcIndicatorSelect } from '@/views/mes/qc/indicator/components'
-import { MdUnitMeasureSelect } from '@/views/mes/md/unitmeasure/components'
-
-defineOptions({ name: 'TemplateIndicatorList' })
-
-const props = defineProps<{ templateId: number }>()
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(false) // 列表的加载中
-const list = ref<QcTemplateIndicatorApi.MesQcTemplateIndicatorRespVO[]>([]) // 列表的数据
-
-/** 查询列表 */
-const getList = async () => {
-  if (!props.templateId) return
-  loading.value = true
-  try {
-    const data = await QcTemplateIndicatorApi.getTemplateIndicatorPage({
-      pageNo: 1,
-      pageSize: 100,
-      templateId: props.templateId
-    })
-    list.value = data.list
-  } finally {
-    loading.value = false
-  }
-}
-
-// ==================== 添加/修改 ====================
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formRef = ref() // 表单 Ref
-const formData = ref<Partial<QcTemplateIndicatorApi.MesQcTemplateIndicatorRespVO>>({
-  id: undefined,
-  templateId: undefined as number | undefined,
-  indicatorId: undefined,
-  checkMethod: undefined,
-  standardValue: undefined,
-  unitMeasureId: undefined,
-  thresholdMax: undefined,
-  thresholdMin: undefined,
-  docUrl: undefined,
-  remark: undefined
-})
-const formRules = reactive({
-  indicatorId: [{ required: true, message: '质检指标不能为空', trigger: 'change' }]
-})
-
-/** 添加/修改操作 */
-const openForm = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  formData.value.templateId = props.templateId
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await QcTemplateIndicatorApi.getTemplateIndicator(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as QcTemplateIndicatorApi.MesQcTemplateIndicatorSaveReqVO
-    if (formType.value === 'create') {
-      await QcTemplateIndicatorApi.createTemplateIndicator(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await QcTemplateIndicatorApi.updateTemplateIndicator(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 刷新列表
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    templateId: undefined,
-    indicatorId: undefined,
-    checkMethod: undefined,
-    standardValue: undefined,
-    unitMeasureId: undefined,
-    thresholdMax: undefined,
-    thresholdMin: undefined,
-    docUrl: undefined,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await QcTemplateIndicatorApi.deleteTemplateIndicator(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 监听 templateId 变化，重新加载列表 */
-watch(
-  () => props.templateId,
-  () => getList(),
-  { immediate: true }
-)
-</script>

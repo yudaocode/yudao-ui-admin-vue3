@@ -1,4 +1,131 @@
-<!-- MES 工作站-工装夹具 列表 -->
+<!-- 工作站工装夹具列表 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesMdWorkstationToolRespVO,
+  MesMdWorkstationToolSaveReqVO
+} from '@/api/mes/md/workstation/tool'
+
+import {
+  createWorkstationTool,
+  deleteWorkstationTool,
+  getWorkstationToolList,
+  updateWorkstationTool
+} from '@/api/mes/md/workstation/tool'
+import { TmToolTypeSelect } from '@/views/mes/tm/tool/type/components'
+
+defineOptions({ name: 'WorkstationToolList' })
+
+const props = defineProps<{
+  workstationId: number // 工作站编号
+  formType: string // 业务表单的类型
+}>()
+
+const { t } = useI18n()
+const message = useMessage()
+const isDetail = computed(() => props.formType === 'detail')
+
+const loading = ref(false)
+const list = ref<MesMdWorkstationToolRespVO[]>([])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    list.value = await getWorkstationToolList(props.workstationId)
+  } finally {
+    loading.value = false
+  }
+}
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}工具`)
+const formLoading = ref(false)
+const formData = ref<Partial<MesMdWorkstationToolRespVO>>({
+  id: undefined as number | undefined,
+  workstationId: undefined as number | undefined,
+  toolTypeId: undefined as number | undefined,
+  quantity: 1,
+  remark: undefined as string | undefined
+})
+const formRules = reactive<FormRules>({
+  toolTypeId: [{ required: true, message: '工具类型不能为空', trigger: 'blur' }],
+  quantity: [{ required: true, message: '数量不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 新增或编辑工具 */
+function handleForm(row?: MesMdWorkstationToolRespVO) {
+  dialogVisible.value = true
+  resetForm()
+  // 修改时，设置数据
+  if (row) {
+    formData.value = { ...row }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesMdWorkstationToolSaveReqVO
+    if (data.id) {
+      await updateWorkstationTool(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createWorkstationTool(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 刷新列表
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    workstationId: props.workstationId,
+    toolTypeId: undefined,
+    quantity: 1,
+    remark: undefined
+  }
+  formRef.value?.resetFields()
+}
+
+/** 删除工具 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteWorkstationTool(id)
+    message.success('删除成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 监听 workstationId 变化，加载列表 */
+watch(
+  () => props.workstationId,
+  (val) => {
+    if (val) {
+      handleRefresh()
+    }
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div>
     <!-- 操作栏 -->
@@ -6,7 +133,7 @@
       type="primary"
       plain
       size="small"
-      @click="openForm('create')"
+      @click="handleForm()"
       class="mb-10px"
       v-if="!isDetail"
     >
@@ -20,14 +147,14 @@
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" width="120" v-if="!isDetail">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('update', scope.row)">编辑</el-button>
+          <el-button link type="primary" @click="handleForm(scope.row)">编辑</el-button>
           <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <!-- 表单弹窗：添加/修改 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
+    <!-- 表单弹窗 -->
+    <Dialog :title="title" v-model="dialogVisible" width="500px">
       <el-form
         ref="formRef"
         :model="formData"
@@ -40,7 +167,7 @@
             v-model="formData.toolTypeId"
             placeholder="请选择工具类型"
             class="!w-1/1"
-            :disabled="dialogFormType === 'update'"
+            :disabled="!!formData.id"
           />
         </el-form-item>
         <el-form-item label="数量" prop="quantity">
@@ -62,120 +189,3 @@
     </Dialog>
   </div>
 </template>
-
-<script setup lang="ts">
-import * as MdWorkstationToolApi from '@/api/mes/md/workstation/tool'
-import { TmToolTypeSelect } from '@/views/mes/tm/tool/type/components'
-
-defineOptions({ name: 'WorkstationToolList' })
-
-const props = defineProps<{
-  workstationId: number // 工作站编号
-  formType: string // 业务表单的类型
-}>()
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const isDetail = computed(() => props.formType === 'detail') // 是否详情模式（只读）
-
-const loading = ref(false) // 列表的加载中
-const list = ref<MdWorkstationToolApi.MesMdWorkstationToolRespVO[]>([]) // 列表的数据
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    list.value = await MdWorkstationToolApi.getWorkstationToolList(props.workstationId)
-  } finally {
-    loading.value = false
-  }
-}
-
-// ==================== 添加/修改 ====================
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const dialogFormType = ref('') // 表单的类型：create - 新增；update - 修改
-const formLoading = ref(false) // 表单的加载中
-const formRef = ref() // 表单 Ref
-const formData = ref<Partial<MdWorkstationToolApi.MesMdWorkstationToolRespVO>>({
-  id: undefined as number | undefined,
-  workstationId: undefined as number | undefined,
-  toolTypeId: undefined as number | undefined,
-  quantity: 1,
-  remark: undefined as string | undefined
-})
-const formRules = reactive({
-  toolTypeId: [{ required: true, message: '工具类型不能为空', trigger: 'blur' }],
-  quantity: [{ required: true, message: '数量不能为空', trigger: 'blur' }]
-})
-
-/** 打开表单弹窗 */
-const openForm = (type: string, row?: MdWorkstationToolApi.MesMdWorkstationToolRespVO) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  dialogFormType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (type === 'update' && row) {
-    formData.value = { ...row }
-  }
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as MdWorkstationToolApi.MesMdWorkstationToolSaveReqVO
-    if (dialogFormType.value === 'create') {
-      await MdWorkstationToolApi.createWorkstationTool(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await MdWorkstationToolApi.updateWorkstationTool(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 刷新列表
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    workstationId: props.workstationId,
-    toolTypeId: undefined,
-    quantity: 1,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await MdWorkstationToolApi.deleteWorkstationTool(id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 监听 workstationId 变化，加载列表 */
-watch(
-  () => props.workstationId,
-  (val) => {
-    if (val) {
-      getList()
-    }
-  },
-  { immediate: true }
-)
-</script>

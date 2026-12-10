@@ -1,4 +1,52 @@
 <!-- 排班日历 - 按分类视图 -->
+<script lang="ts" setup>
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+import CalendarDateCell from './date-cell.vue'
+import CalendarLegend from './legend.vue'
+import { useCalendar } from './use-calendar'
+
+const {
+  loading,
+  currentDate,
+  calendarDayMap,
+  holidaySet,
+  loadHolidays,
+  fetchCalendar,
+  watchMonth
+} = useCalendar()
+
+const selectedType = ref<number>() // 当前选中的班组类型（枚举 MES_CAL_CALENDAR_TYPE）
+
+/** 查询当前月份的排班日历，按选中分类过滤 */
+function doFetch() {
+  if (!selectedType.value) return
+  fetchCalendar({ queryType: 'TYPE', calendarType: selectedType.value })
+}
+
+/** 点击左侧分类后切换并刷新日历 */
+function onSelectType(value: number) {
+  selectedType.value = value
+  doFetch()
+}
+
+/** 监听月份切换，重新加载当月排班 */
+watchMonth(() => {
+  if (selectedType.value) {
+    doFetch()
+  }
+})
+
+/** 初始化：加载节假日，并默认选中第一个分类 */
+onMounted(() => {
+  loadHolidays()
+  const opts = getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE)
+  if (opts.length > 0) {
+    onSelectType(opts[0].value as number)
+  }
+})
+</script>
+
 <template>
   <div class="flex">
     <!-- 左侧：班组类型选择 -->
@@ -31,49 +79,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CalendarDateCell, CalendarLegend } from '../components'
-import { useCalendar } from '../useCalendar'
-
-const {
-  loading,
-  currentDate,
-  calendarDayMap,
-  holidaySet,
-  loadHolidays,
-  fetchCalendar,
-  watchMonth
-} = useCalendar()
-
-const selectedType = ref<number>() // 当前选中的班组类型（枚举 MES_CAL_CALENDAR_TYPE）
-
-/** 查询当前月份的排班日历，按选中分类过滤 */
-const doFetch = () => {
-  if (!selectedType.value) return
-  fetchCalendar({ queryType: 'TYPE', calendarType: selectedType.value })
-}
-
-/** 点击左侧分类后切换并刷新日历 */
-const onSelectType = (value: number) => {
-  selectedType.value = value
-  doFetch()
-}
-
-/** 监听月份切换，重新加载当月排班 */
-watchMonth(() => {
-  if (selectedType.value) {
-    doFetch()
-  }
-})
-
-/** 初始化：加载节假日，并默认选中第一个分类 */
-onMounted(() => {
-  loadHolidays()
-  const opts = getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE)
-  if (opts.length > 0) {
-    onSelectType(opts[0].value as number)
-  }
-})
-</script>

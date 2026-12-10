@@ -1,5 +1,50 @@
+<!-- 首页 -->
+<script lang="ts" setup>
+import { useRouter } from 'vue-router'
+
+import type { MesHomeSummaryRespVO } from '@/api/mes/home'
+
+import { getHomeSummary } from '@/api/mes/home'
+
+import HomeAlertPanel from './modules/alert-panel.vue'
+import HomeKpiCards from './modules/kpi-cards.vue'
+import HomeProductionTrend from './modules/production-trend.vue'
+import HomeShortcuts from './modules/shortcuts.vue'
+import HomeWorkOrderChart from './modules/work-order-chart.vue'
+
+defineOptions({ name: 'MesHome' })
+
+const router = useRouter()
+
+const summary = ref<MesHomeSummaryRespVO>({
+  workOrderActiveCount: 0,
+  workOrderPrepareCount: 0,
+  workOrderFinishedCount: 0,
+  todayOutput: 0,
+  yesterdayOutput: 0,
+  todayQualifiedQuantity: 0,
+  todayUnqualifiedQuantity: 0,
+  machineryTotal: 0,
+  machineryProducing: 0,
+  machineryStop: 0,
+  machineryMaintenance: 0,
+  andonActiveCount: 0,
+  repairActiveCount: 0
+})
+
+/** 跳转到目标页面，参数为路由 name */
+function handleNavigate(name: string) {
+  router.push({ name })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  summary.value = await getHomeSummary()
+})
+</script>
+
 <template>
-  <doc-alert title="MES 手册（功能开启）" url="https://doc.iocoder.cn/mes/build/" />
+  <DocAlert title="MES 手册（功能开启）" url="https://doc.iocoder.cn/mes/build/" />
 
   <div>
     <!-- Row 1: 核心 KPI 汇总卡片 -->
@@ -30,41 +75,3 @@
     </el-row>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { useRouter } from 'vue-router'
-import * as MesHomeStatisticsApi from '@/api/mes/home'
-import HomeKpiCards from './modules/kpi-cards.vue'
-import HomeAlertPanel from './modules/alert-panel.vue'
-import HomeProductionTrend from './modules/production-trend.vue'
-import HomeWorkOrderChart from './modules/work-order-chart.vue'
-import HomeShortcuts from './modules/shortcuts.vue'
-
-defineOptions({ name: 'MesHome' })
-
-const router = useRouter()
-
-const summary = ref<MesHomeStatisticsApi.MesHomeSummaryRespVO>({
-  workOrderActiveCount: 0,
-  workOrderPrepareCount: 0,
-  workOrderFinishedCount: 0,
-  todayOutput: 0,
-  yesterdayOutput: 0,
-  todayQualifiedQuantity: 0,
-  todayUnqualifiedQuantity: 0,
-  machineryTotal: 0,
-  machineryProducing: 0,
-  machineryStop: 0,
-  machineryMaintenance: 0,
-  andonActiveCount: 0,
-  repairActiveCount: 0
-}) // 数据
-
-const handleNavigate = (name: string) => {
-  router.push({ name })
-}
-
-onMounted(async () => {
-  summary.value = await MesHomeStatisticsApi.getHomeSummary()
-})
-</script>

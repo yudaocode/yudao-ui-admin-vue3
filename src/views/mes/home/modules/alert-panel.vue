@@ -1,36 +1,6 @@
 <!-- 首页待办与异常提醒面板 -->
-<template>
-  <el-card shadow="hover" class="h-full alert-card">
-    <template #header>
-      <div class="flex justify-between items-center">
-        <span class="text-16px font-600">待办与异常</span>
-      </div>
-    </template>
-    <div class="flex flex-col">
-      <div
-        v-for="item in alertItems"
-        :key="item.label"
-        class="flex items-center gap-12px px-20px py-16px cursor-pointer border-b border-b-[var(--el-border-color-lighter)] last:border-b-0 transition-colors hover:bg-[var(--el-fill-color-light)]"
-        @click="emit('navigate', item.routeName)"
-      >
-        <div
-          class="w-40px h-40px rounded-10px flex items-center justify-center flex-shrink-0"
-          :class="item.iconClass"
-        >
-          <Icon :icon="item.icon" :size="20" />
-        </div>
-        <div class="flex-1 flex flex-col gap-2px">
-          <span class="text-14px font-500">{{ item.label }}</span>
-          <span class="text-12px color-[var(--el-text-color-placeholder)]">{{ item.desc }}</span>
-        </div>
-        <el-badge :value="item.count" :hidden="!item.count" class="flex-shrink-0" />
-      </div>
-    </div>
-  </el-card>
-</template>
-
 <script lang="ts" setup>
-import { MesHomeSummaryRespVO } from '@/api/mes/home'
+import type { MesHomeSummaryRespVO } from '@/api/mes/home'
 
 defineOptions({ name: 'HomeAlertPanel' })
 
@@ -70,6 +40,36 @@ const alertItems = computed(() => [
   }
 ])
 </script>
+
+<template>
+  <el-card shadow="hover" class="h-full alert-card">
+    <template #header>
+      <div class="flex justify-between items-center">
+        <span class="text-16px font-600">待办与异常</span>
+      </div>
+    </template>
+    <div class="flex flex-col">
+      <div
+        v-for="item in alertItems"
+        :key="item.label"
+        class="flex items-center gap-12px px-20px py-16px cursor-pointer border-b border-b-[var(--el-border-color-lighter)] last:border-b-0 transition-colors hover:bg-[var(--el-fill-color-light)]"
+        @click="emit('navigate', item.routeName)"
+      >
+        <div
+          class="w-40px h-40px rounded-10px flex items-center justify-center flex-shrink-0"
+          :class="item.iconClass"
+        >
+          <Icon :icon="item.icon" :size="20" />
+        </div>
+        <div class="flex-1 flex flex-col gap-2px">
+          <span class="text-14px font-500">{{ item.label }}</span>
+          <span class="text-12px color-[var(--el-text-color-placeholder)]">{{ item.desc }}</span>
+        </div>
+        <el-badge :value="item.count" :hidden="!item.count" class="flex-shrink-0" />
+      </div>
+    </div>
+  </el-card>
+</template>
 
 <style lang="scss" scoped>
 .alert-card {

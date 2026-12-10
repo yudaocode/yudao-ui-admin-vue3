@@ -11,8 +11,118 @@
     placeholder — 占位文字
   Events:
     update:modelValue — v-model 更新
-    change(item)      — 选中任务变化时触发，传递完整 ProTaskVO（清空时为 undefined）
+    change(item)      — 选中任务变化时触发，传递完整 MesProTaskRespVO（清空时为 undefined）
 -->
+<script lang="ts" setup>
+import type { MesProTaskRespVO } from '@/api/mes/pro/task'
+
+import { Search, CircleClose } from '@element-plus/icons-vue'
+
+import { getTask } from '@/api/mes/pro/task'
+
+import ProTaskSelectDialog from './ProTaskSelectDialog.vue'
+
+// 组件有两个根节点（div + Dialog），Vue 不会自动继承 attrs；
+// 手动透传到外层 div，确保父组件传入的 class / style 等生效
+const attrs = useAttrs()
+
+defineOptions({ name: 'ProTaskSelect', inheritAttrs: false })
+
+const props = withDefaults(
+  defineProps<{
+    modelValue?: number // 绑定的任务 ID
+    workOrderId?: number // 可选，打开弹窗时默认按此工单过滤
+    workstationId?: number // 可选，打开弹窗时默认按此工位过滤
+    statuses?: number[] // 可选，任务状态列表（IN 查询）
+    disabled?: boolean // 是否禁用
+    clearable?: boolean // 是否允许清空
+    placeholder?: string // 占位文字
+  }>(),
+  {
+    disabled: false,
+    clearable: true,
+    placeholder: '请选择任务'
+  }
+)
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined]
+  change: [item: MesProTaskRespVO | undefined]
+}>()
+
+const dialogRef = ref()
+const hovering = ref(false)
+
+const selectedItem = ref<MesProTaskRespVO | undefined>()
+
+const displayLabel = computed(() => {
+  return selectedItem.value?.code ?? ''
+}) // 输入框显示文本：展示任务编号，保持简洁
+
+const showClear = computed(() => {
+  return props.clearable && !props.disabled && hovering.value && props.modelValue != null
+})
+
+const suffixIcon = computed(() => {
+  return showClear.value ? CircleClose : Search
+}) // 后缀图标：悬停且有值时显示清除，否则显示搜索
+
+/** 根据 ID 单条查询任务信息（用于编辑回显） */
+async function resolveItemById(id: number | undefined) {
+  if (id == null) {
+    selectedItem.value = undefined
+    return
+  }
+  if (selectedItem.value?.id === id) {
+    return
+  }
+  try {
+    selectedItem.value = await getTask(id)
+  } catch (e) {
+    console.error('[ProTaskSelect] resolveItemById failed:', e)
+  }
+}
+
+/** 监听 modelValue 变化，触发回显 */
+watch(
+  () => props.modelValue,
+  (val) => {
+    resolveItemById(val)
+  },
+  { immediate: true }
+)
+
+/** 点击组件：清除或打开弹窗 */
+function handleClick(e: MouseEvent) {
+  if (props.disabled) {
+    return
+  }
+  // 点击清除图标：清空选中
+  const target = e.target as HTMLElement
+  if (showClear.value && target.closest('.el-input__suffix')) {
+    e.stopPropagation()
+    selectedItem.value = undefined
+    emit('update:modelValue', undefined)
+    emit('change', undefined)
+    return
+  }
+  // 打开弹窗，传入当前选中 ID 用于预选高亮
+  const selectedIds = props.modelValue != null ? [props.modelValue] : []
+  dialogRef.value.open(selectedIds, props.workOrderId, props.workstationId)
+}
+
+/** 弹窗选中回调 */
+function handleSelected(rows: MesProTaskRespVO[]) {
+  if (!rows || rows.length === 0) {
+    return
+  }
+  const item = rows[0]
+  selectedItem.value = item
+  emit('update:modelValue', item.id)
+  emit('change', item)
+}
+</script>
+
 <template>
   <div
     v-bind="attrs"
@@ -51,118 +161,6 @@
     @selected="handleSelected"
   />
 </template>
-
-<script setup lang="ts">
-import * as ProTaskApi from '@/api/mes/pro/task'
-import { Search, CircleClose } from '@element-plus/icons-vue'
-import ProTaskSelectDialog from './ProTaskSelectDialog.vue'
-
-// 组件有两个根节点（div + Dialog），Vue 不会自动继承 attrs；
-// 手动透传到外层 div，确保父组件传入的 class / style 等生效
-const attrs = useAttrs()
-
-defineOptions({ name: 'ProTaskSelect', inheritAttrs: false })
-
-const props = withDefaults(
-  defineProps<{
-    modelValue?: number // 绑定的任务 ID
-    workOrderId?: number // 可选，打开弹窗时默认按此工单过滤
-    workstationId?: number // 可选，打开弹窗时默认按此工位过滤
-    statuses?: number[] // 可选，任务状态列表（IN 查询）
-    disabled?: boolean // 是否禁用
-    clearable?: boolean // 是否允许清空
-    placeholder?: string // 占位文字
-  }>(),
-  {
-    disabled: false,
-    clearable: true,
-    placeholder: '请选择任务'
-  }
-)
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
-  change: [item: ProTaskApi.MesProTaskRespVO | undefined]
-}>()
-
-const dialogRef = ref() // 弹窗 Ref
-const hovering = ref(false) // 鼠标是否悬停
-
-// ==================== 名称回显 ====================
-const selectedItem = ref<ProTaskApi.MesProTaskRespVO | undefined>() // 当前选中的任务对象
-
-/** 输入框显示文本：展示任务编号，保持简洁 */
-const displayLabel = computed(() => {
-  return selectedItem.value?.code ?? ''
-})
-
-/** 是否显示清除图标 */
-const showClear = computed(() => {
-  return props.clearable && !props.disabled && hovering.value && props.modelValue != null
-})
-
-/** 后缀图标：悬停且有值时显示清除，否则显示搜索 */
-const suffixIcon = computed(() => {
-  return showClear.value ? CircleClose : Search
-})
-
-/** 根据 ID 单条查询任务信息（用于编辑回显） */
-const resolveItemById = async (id: number | undefined) => {
-  if (id == null) {
-    selectedItem.value = undefined
-    return
-  }
-  if (selectedItem.value?.id === id) {
-    return
-  }
-  try {
-    selectedItem.value = await ProTaskApi.getTask(id)
-  } catch (e) {
-    console.error('[ProTaskSelect] resolveItemById failed:', e)
-  }
-}
-
-/** 监听 modelValue 变化，触发回显 */
-watch(
-  () => props.modelValue,
-  (val) => {
-    resolveItemById(val)
-  },
-  { immediate: true }
-)
-
-// ==================== 点击交互 ====================
-
-/** 点击组件：清除或打开弹窗 */
-const handleClick = (e: MouseEvent) => {
-  if (props.disabled) {
-    return
-  }
-  // 点击清除图标：清空选中
-  const target = e.target as HTMLElement
-  if (showClear.value && target.closest('.el-input__suffix')) {
-    e.stopPropagation()
-    selectedItem.value = undefined
-    emit('update:modelValue', undefined)
-    emit('change', undefined)
-    return
-  }
-  // 打开弹窗，传入当前选中 ID 用于预选高亮
-  const selectedIds = props.modelValue != null ? [props.modelValue] : []
-  dialogRef.value.open(selectedIds, props.workOrderId, props.workstationId)
-}
-
-/** 弹窗选中回调 */
-const handleSelected = (rows: ProTaskApi.MesProTaskRespVO[]) => {
-  if (!rows || rows.length === 0) {
-    return
-  }
-  const item = rows[0]
-  selectedItem.value = item
-  emit('update:modelValue', item.id)
-  emit('change', item)
-}
-</script>
 
 <style lang="scss" scoped>
 /* :deep 用于穿透 el-input 内部元素的 cursor 样式，UnoCSS 无法直接处理组件内部 DOM */

@@ -1,4 +1,85 @@
 <!-- MES 车间选择器：纯下拉，前端过滤（支持 name、code），悬停 tooltip 展示详情 -->
+<script lang="ts" setup>
+import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
+
+import { getSimpleWorkshopList } from '@/api/mes/md/workstation/workshop'
+
+defineOptions({ name: 'MdWorkshopSelect', inheritAttrs: false })
+
+const props = withDefaults(
+  defineProps<{
+    modelValue?: number
+    disabled?: boolean
+    clearable?: boolean
+    placeholder?: string
+  }>(),
+  {
+    disabled: false,
+    clearable: true,
+    placeholder: '请选择车间'
+  }
+)
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined]
+  change: [item: MesMdWorkshopRespVO | undefined]
+}>()
+
+const allList = ref<MesMdWorkshopRespVO[]>([])
+const filteredList = ref<MesMdWorkshopRespVO[]>([])
+const selectedItem = ref<MesMdWorkshopRespVO | undefined>() // 当前选中的车间对象（用于 tooltip 展示）
+
+const selectValue = computed({
+  get: () => props.modelValue,
+  set: (val) => emit('update:modelValue', val)
+})
+
+/** 前端过滤（name + code） */
+function handleFilter(query: string) {
+  if (!query) {
+    filteredList.value = allList.value
+    return
+  }
+  const keyword = query.toLowerCase()
+  filteredList.value = allList.value.filter(
+    (item) =>
+      item.name?.toLowerCase().includes(keyword) || item.code?.toLowerCase().includes(keyword)
+  )
+}
+
+/** 选中变化 */
+function handleChange(val: number | undefined) {
+  const item = allList.value.find((o) => o.id === val)
+  selectedItem.value = item
+  emit('change', item)
+}
+
+/** 根据 modelValue 同步 selectedItem（用于编辑回显） */
+watch(
+  () => props.modelValue,
+  (val) => {
+    if (val == null) {
+      selectedItem.value = undefined
+      return
+    }
+    // 仅在列表已加载且当前 selectedItem 不匹配时更新
+    if (selectedItem.value?.id !== val && allList.value.length > 0) {
+      selectedItem.value = allList.value.find((o) => o.id === val)
+    }
+  }
+)
+
+/** 加载车间列表 */
+onMounted(async () => {
+  allList.value = await getSimpleWorkshopList()
+  filteredList.value = allList.value
+  // 列表加载完成后，回显 selectedItem
+  if (props.modelValue != null) {
+    selectedItem.value = allList.value.find((o) => o.id === props.modelValue)
+  }
+})
+</script>
+
 <template>
   <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
     <template #content>
@@ -31,82 +112,3 @@
     </el-select>
   </el-tooltip>
 </template>
-
-<script setup lang="ts">
-import * as MdWorkshopApi from '@/api/mes/md/workstation/workshop'
-
-defineOptions({ name: 'MdWorkshopSelect', inheritAttrs: false })
-
-const props = withDefaults(
-  defineProps<{
-    modelValue?: number
-    disabled?: boolean
-    clearable?: boolean
-    placeholder?: string
-  }>(),
-  {
-    disabled: false,
-    clearable: true,
-    placeholder: '请选择车间'
-  }
-)
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
-  change: [item: MdWorkshopApi.MesMdWorkshopRespVO | undefined]
-}>()
-
-const allList = ref<MdWorkshopApi.MesMdWorkshopRespVO[]>([])
-const filteredList = ref<MdWorkshopApi.MesMdWorkshopRespVO[]>([])
-const selectedItem = ref<MdWorkshopApi.MesMdWorkshopRespVO | undefined>() // 当前选中的车间对象（用于 tooltip 展示）
-
-const selectValue = computed({
-  get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val)
-})
-
-/** 前端过滤（name + code） */
-const handleFilter = (query: string) => {
-  if (!query) {
-    filteredList.value = allList.value
-    return
-  }
-  const keyword = query.toLowerCase()
-  filteredList.value = allList.value.filter(
-    (item) =>
-      item.name?.toLowerCase().includes(keyword) || item.code?.toLowerCase().includes(keyword)
-  )
-}
-
-/** 选中变化 */
-const handleChange = (val: number | undefined) => {
-  const item = allList.value.find((o) => o.id === val)
-  selectedItem.value = item
-  emit('change', item)
-}
-
-/** 根据 modelValue 同步 selectedItem（用于编辑回显） */
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (val == null) {
-      selectedItem.value = undefined
-      return
-    }
-    // 仅在列表已加载且当前 selectedItem 不匹配时更新
-    if (selectedItem.value?.id !== val && allList.value.length > 0) {
-      selectedItem.value = allList.value.find((o) => o.id === val)
-    }
-  }
-)
-
-/** 加载车间列表 */
-onMounted(async () => {
-  allList.value = await MdWorkshopApi.getSimpleWorkshopList()
-  filteredList.value = allList.value
-  // 列表加载完成后，回显 selectedItem
-  if (props.modelValue != null) {
-    selectedItem.value = allList.value.find((o) => o.id === props.modelValue)
-  }
-})
-</script>

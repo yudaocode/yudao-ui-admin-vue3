@@ -1,4 +1,82 @@
-<!-- MES 子箱列表子组件 -->
+<!-- 装箱单子箱列表 -->
+<script lang="ts" setup>
+import type { MesWmPackagePageReqVO, MesWmPackageRespVO } from '@/api/mes/wm/packages'
+
+import { addChildPackage, getPackagePage, removeChildPackage } from '@/api/mes/wm/packages'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter2 } from '@/utils/formatTime'
+
+import { WmPackageSelectDialog } from '../components'
+
+defineOptions({ name: 'SubPackageList' })
+
+const props = defineProps<{
+  packageId: number
+  formType: string
+}>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const isEditable = computed(() => ['create', 'update'].includes(props.formType))
+
+const loading = ref(false)
+const list = ref<MesWmPackageRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<MesWmPackagePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  parentId: undefined
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    queryParams.parentId = props.packageId
+    const data = await getPackagePage(queryParams)
+    list.value = data.list || []
+    total.value = data.total || 0
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 移除子箱：将子箱的 parentId 清空 */
+async function handleRemoveChild(childId: number) {
+  try {
+    await message.confirm('确认将该装箱单从子箱列表中移除？')
+    await removeChildPackage(childId)
+    message.success('移除成功')
+    await handleRefresh()
+  } catch {}
+}
+
+const dialogRef = ref<InstanceType<typeof WmPackageSelectDialog>>()
+
+/** 打开装箱单选择弹窗 */
+function handleAddChild() {
+  dialogRef.value?.open()
+}
+
+/** 选中回调：将选中的装箱单添加为子箱 */
+async function handleSelected(rows: MesWmPackageRespVO[]) {
+  if (!rows || rows.length === 0) {
+    return
+  }
+  try {
+    await addChildPackage(props.packageId, rows[0].id)
+    message.success(t('common.createSuccess'))
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+})
+</script>
+
 <template>
   <div class="overflow-hidden">
     <el-button v-if="isEditable" type="primary" plain @click="handleAddChild" class="mb-10px">
@@ -31,7 +109,7 @@
       <el-table-column label="检查员" align="center" prop="inspectorName" min-width="100" />
       <el-table-column label="单据状态" align="center" prop="status" min-width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column v-if="isEditable" label="操作" align="center" width="120">
@@ -40,11 +118,12 @@
         </template>
       </el-table-column>
     </el-table>
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </div>
 
@@ -57,80 +136,3 @@
     @selected="handleSelected"
   />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter2 } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-import * as WmPackageApi from '@/api/mes/wm/packages'
-import { WmPackageSelectDialog } from '../components'
-
-defineOptions({ name: 'SubPackageList' })
-
-const props = defineProps<{
-  packageId: number
-  formType: string
-}>()
-
-const { t } = useI18n()
-const message = useMessage()
-
-const isEditable = computed(() => ['create', 'update'].includes(props.formType))
-
-// ==================== 子箱列表 ====================
-const loading = ref(false)
-const list = ref<WmPackageApi.MesWmPackageRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  parentId: undefined as number | undefined
-})
-
-/** 查询子箱列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    queryParams.parentId = props.packageId
-    const data = await WmPackageApi.getPackagePage(queryParams)
-    list.value = data.list || []
-    total.value = data.total || 0
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 移除子箱：将子箱的 parentId 清空 */
-const handleRemoveChild = async (childId: number) => {
-  try {
-    await message.confirm('确认将该装箱单从子箱列表中移除？')
-    await WmPackageApi.removeChildPackage(childId)
-    message.success('移除成功')
-    await getList()
-  } catch {}
-}
-
-// ==================== 添加子箱 ====================
-const dialogRef = ref()
-
-/** 打开装箱单选择弹窗 */
-const handleAddChild = () => {
-  dialogRef.value.open()
-}
-
-/** 选中回调：将选中的装箱单添加为子箱 */
-const handleSelected = async (rows: WmPackageApi.MesWmPackageRespVO[]) => {
-  if (!rows || rows.length === 0) {
-    return
-  }
-  try {
-    await WmPackageApi.addChildPackage(props.packageId, rows[0].id)
-    message.success(t('common.createSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getList()
-})
-</script>

@@ -1,4 +1,152 @@
-<!-- MES 流转卡工序记录列表子组件 -->
+<!-- 流转卡工序记录列表 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type {
+  MesProCardProcessRespVO,
+  MesProCardProcessSaveReqVO
+} from '@/api/mes/pro/card/process'
+
+import {
+  createCardProcess,
+  deleteCardProcess,
+  getCardProcessPage,
+  updateCardProcess
+} from '@/api/mes/pro/card/process'
+import { dateFormatter } from '@/utils/formatTime'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+import { ProProcessSelect } from '@/views/mes/pro/process/components'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'CardProcessList' })
+
+const props = defineProps<{
+  cardId: number
+  disabled?: boolean
+}>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(false)
+const processList = ref<MesProCardProcessRespVO[]>([])
+const processTotal = ref(0)
+const processQueryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  cardId: undefined as number | undefined
+})
+
+/** 刷新工序记录列表 */
+async function getProcessList() {
+  loading.value = true
+  try {
+    processQueryParams.cardId = props.cardId
+    const data = await getCardProcessPage(processQueryParams)
+    processList.value = data.list
+    processTotal.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 删除工序记录 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteCardProcess(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getProcessList()
+  } catch {}
+}
+
+const processDialogVisible = ref(false)
+const processDialogTitle = ref('')
+const processFormLoading = ref(false)
+const processFormRef = ref<FormInstance>()
+const processFormData = ref({
+  id: undefined as number | undefined,
+  cardId: undefined as number | undefined,
+  sort: undefined as number | undefined,
+  processId: undefined as number | undefined,
+  inputTime: undefined as any,
+  outputTime: undefined as any,
+  inputQuantity: undefined as number | undefined,
+  outputQuantity: undefined as number | undefined,
+  unqualifiedQuantity: undefined as number | undefined,
+  workstationId: undefined as number | undefined,
+  userId: undefined as number | undefined,
+  remark: undefined as string | undefined
+})
+const processFormRules = reactive({})
+
+/** 打开工序记录表单 */
+function openProcessForm(type: string, row?: any) {
+  processDialogVisible.value = true
+  processDialogTitle.value = type === 'create' ? '新增工序记录' : '编辑工序记录'
+  if (type === 'create') {
+    processFormData.value = {
+      id: undefined,
+      cardId: props.cardId,
+      sort: undefined,
+      processId: undefined,
+      inputTime: undefined,
+      outputTime: undefined,
+      inputQuantity: undefined,
+      outputQuantity: undefined,
+      unqualifiedQuantity: undefined,
+      workstationId: undefined,
+      userId: undefined,
+      remark: undefined
+    }
+  } else {
+    processFormData.value = {
+      id: row.id,
+      cardId: row.cardId,
+      sort: row.sort,
+      processId: row.processId,
+      inputTime: row.inputTime,
+      outputTime: row.outputTime,
+      inputQuantity: row.inputQuantity,
+      outputQuantity: row.outputQuantity,
+      unqualifiedQuantity: row.unqualifiedQuantity,
+      workstationId: row.workstationId,
+      userId: row.userId,
+      remark: row.remark
+    }
+  }
+  processFormRef.value?.resetFields()
+}
+
+/** 提交工序记录表单 */
+async function submitProcessForm() {
+  // 校验表单
+  await processFormRef.value!.validate()
+  processFormLoading.value = true
+  try {
+    // 提交请求
+    const data = processFormData.value as unknown as MesProCardProcessSaveReqVO
+    if (processFormData.value.id) {
+      await updateCardProcess(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createCardProcess(data)
+      message.success(t('common.createSuccess'))
+    }
+    processDialogVisible.value = false
+    // 刷新列表
+    await getProcessList()
+  } finally {
+    processFormLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getProcessList)
+</script>
+
 <template>
   <div class="overflow-hidden">
     <!-- 操作按钮 -->
@@ -156,138 +304,3 @@
     </Dialog>
   </div>
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import * as ProCardProcessApi from '@/api/mes/pro/card/process'
-import { ProProcessSelect } from '@/views/mes/pro/process/components'
-import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
-import { UserSelectV2 } from '@/views/system/user/components'
-
-defineOptions({ name: 'CardProcessList' })
-
-const props = defineProps<{
-  cardId: number
-  disabled?: boolean
-}>()
-
-const message = useMessage()
-const { t } = useI18n()
-
-// ==================== 工序记录列表 ====================
-const loading = ref(false)
-const processList = ref<ProCardProcessApi.MesProCardProcessRespVO[]>([])
-const processTotal = ref(0)
-const processQueryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  cardId: undefined as number | undefined
-})
-
-/** 查询工序记录列表 */
-const getProcessList = async () => {
-  loading.value = true
-  try {
-    processQueryParams.cardId = props.cardId
-    const data = await ProCardProcessApi.getCardProcessPage(processQueryParams)
-    processList.value = data.list
-    processTotal.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 删除工序记录 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await ProCardProcessApi.deleteCardProcess(id)
-    message.success(t('common.delSuccess'))
-    await getProcessList()
-  } catch {}
-}
-
-// ==================== 工序记录编辑表单 ====================
-const processDialogVisible = ref(false)
-const processDialogTitle = ref('')
-const processFormLoading = ref(false)
-const processFormRef = ref()
-const processFormData = ref({
-  id: undefined as number | undefined,
-  cardId: undefined as number | undefined,
-  sort: undefined as number | undefined,
-  processId: undefined as number | undefined,
-  inputTime: undefined as any,
-  outputTime: undefined as any,
-  inputQuantity: undefined as number | undefined,
-  outputQuantity: undefined as number | undefined,
-  unqualifiedQuantity: undefined as number | undefined,
-  workstationId: undefined as number | undefined,
-  userId: undefined as number | undefined,
-  remark: undefined as string | undefined
-})
-const processFormRules = reactive({})
-
-/** 打开工序记录表单 */
-const openProcessForm = (type: string, row?: any) => {
-  processDialogVisible.value = true
-  processDialogTitle.value = type === 'create' ? '新增工序记录' : '编辑工序记录'
-  if (type === 'create') {
-    processFormData.value = {
-      id: undefined,
-      cardId: props.cardId,
-      sort: undefined,
-      processId: undefined,
-      inputTime: undefined,
-      outputTime: undefined,
-      inputQuantity: undefined,
-      outputQuantity: undefined,
-      unqualifiedQuantity: undefined,
-      workstationId: undefined,
-      userId: undefined,
-      remark: undefined
-    }
-  } else {
-    processFormData.value = {
-      id: row.id,
-      cardId: row.cardId,
-      sort: row.sort,
-      processId: row.processId,
-      inputTime: row.inputTime,
-      outputTime: row.outputTime,
-      inputQuantity: row.inputQuantity,
-      outputQuantity: row.outputQuantity,
-      unqualifiedQuantity: row.unqualifiedQuantity,
-      workstationId: row.workstationId,
-      userId: row.userId,
-      remark: row.remark
-    }
-  }
-  processFormRef.value?.resetFields()
-}
-
-/** 提交表单 */
-const submitProcessForm = async () => {
-  await processFormRef.value.validate()
-  processFormLoading.value = true
-  try {
-    const data = processFormData.value as unknown as ProCardProcessApi.MesProCardProcessSaveReqVO
-    if (processFormData.value.id) {
-      await ProCardProcessApi.updateCardProcess(data)
-      message.success(t('common.updateSuccess'))
-    } else {
-      await ProCardProcessApi.createCardProcess(data)
-      message.success(t('common.createSuccess'))
-    }
-    processDialogVisible.value = false
-    await getProcessList()
-  } finally {
-    processFormLoading.value = false
-  }
-}
-
-// ==================== 初始化 ====================
-onMounted(async () => {
-  await getProcessList()
-})
-</script>

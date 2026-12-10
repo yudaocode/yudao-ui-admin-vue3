@@ -1,10 +1,3 @@
-<template>
-  <el-button type="primary" link @click="handlePrint">
-    {{ labelText }}
-  </el-button>
-  <!-- 首次点击才挂载条码详情：列表每行一个按钮，不预先创建弹窗 -->
-  <BarcodeDetail v-if="detailMounted" ref="detailRef" />
-</template>
 <script lang="ts" setup>
 import BarcodeDetail from './BarcodeDetail.vue'
 
@@ -14,7 +7,7 @@ import BarcodeDetail from './BarcodeDetail.vue'
  */
 defineOptions({ name: 'PrinterLabel' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 const props = defineProps({
   bizId: { type: Number, default: undefined }, // 业务实体 ID
@@ -27,7 +20,7 @@ const detailMounted = ref(false)
 const detailRef = ref<InstanceType<typeof BarcodeDetail>>()
 
 /** 打印 */
-const handlePrint = async () => {
+async function handlePrint() {
   if (!props.bizId || !props.bizType) {
     message.warning('缺少业务编号（如尚无批次），无法打印标签')
     return
@@ -37,3 +30,11 @@ const handlePrint = async () => {
   detailRef.value?.openByBusiness(props.bizId, props.bizType, props.bizCode)
 }
 </script>
+
+<template>
+  <el-button type="primary" link @click="handlePrint">
+    {{ labelText }}
+  </el-button>
+  <!-- 首次点击才挂载条码详情：列表每行一个按钮，不预先创建弹窗 -->
+  <BarcodeDetail v-if="detailMounted" ref="detailRef" />
+</template>

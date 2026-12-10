@@ -25,29 +25,31 @@ export interface MesProProcessContentRespVO {
   createTime: Date // 创建时间
 }
 
-/** 查询工序内容列表（按工序编号） */
+/** 查询生产工序内容列表（按工序编号） */
 export const getProcessContentListByProcessId = async (processId: number) => {
   return await request.get<MesProProcessContentRespVO[]>({
     url: `/mes/pro/process-content/list-by-process?processId=` + processId
   })
 }
 
-/** 查询工序内容详情 */
+/** 查询生产工序内容 */
 export const getProcessContent = async (id: number) => {
-  return await request.get<MesProProcessContentRespVO>({ url: `/mes/pro/process-content/get?id=` + id })
+  return await request.get<MesProProcessContentRespVO>({
+    url: `/mes/pro/process-content/get?id=` + id
+  })
 }
 
-/** 新增工序内容 */
+/** 新增生产工序内容 */
 export const createProcessContent = async (data: MesProProcessContentSaveReqVO) => {
   return await request.post<number>({ url: `/mes/pro/process-content/create`, data })
 }
 
-/** 修改工序内容 */
+/** 更新生产工序内容 */
 export const updateProcessContent = async (data: MesProProcessContentSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/pro/process-content/update`, data })
 }
 
-/** 删除工序内容 */
+/** 删除生产工序内容 */
 export const deleteProcessContent = async (id: number) => {
   return await request.delete<boolean>({ url: `/mes/pro/process-content/delete?id=` + id })
 }

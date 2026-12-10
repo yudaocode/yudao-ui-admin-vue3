@@ -4,10 +4,168 @@
   Props:
     multiple — true 多选（checkbox），false 单选（radio）；默认 true
   Events:
-    selected(rows: CalTeamVO[]) — 确认选择后触发，单选时数组长度为 1
+    selected(rows: MesCalTeamRespVO[]) — 确认选择后触发，单选时数组长度为 1
   Expose:
     open(selectedIds?: number[]) — 打开弹窗，可传入已选 ID 用于预选高亮
 -->
+<script lang="ts" setup>
+import type { MesCalTeamPageReqVO, MesCalTeamRespVO } from '@/api/mes/cal/team'
+
+import { getTeamPage } from '@/api/mes/cal/team'
+
+defineOptions({ name: 'CalTeamSelectDialog' })
+
+const props = withDefaults(
+  defineProps<{
+    multiple?: boolean // true 多选（checkbox），false 单选（radio）
+  }>(),
+  {
+    multiple: true
+  }
+)
+
+const message = useMessage()
+const emit = defineEmits<{
+  selected: [rows: MesCalTeamRespVO[]]
+}>()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const list = ref<MesCalTeamRespVO[]>([])
+const total = ref(0)
+
+const tableRef = ref()
+const selectedRows = ref<MesCalTeamRespVO[]>([]) // 多选：选中行
+const selectedRadioId = ref<number>() // 单选：选中 ID
+const currentRadioRow = ref<MesCalTeamRespVO>() // 单选：选中行对象
+const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
+
+/** 多选：checkbox 变化 */
+function handleSelectionChange(rows: MesCalTeamRespVO[]) {
+  if (props.multiple) {
+    selectedRows.value = rows
+  }
+}
+
+/** 单选：radio 变化 */
+function handleRadioChange(row: MesCalTeamRespVO) {
+  currentRadioRow.value = row
+}
+
+/** 单击行：单选模式下点击整行即选中 */
+function handleRowClick(row: MesCalTeamRespVO) {
+  if (props.multiple) {
+    return
+  }
+  selectedRadioId.value = row.id
+  currentRadioRow.value = row
+}
+
+/** 双击行：多选切换勾选，单选直接确认 */
+function handleRowDblClick(row: MesCalTeamRespVO) {
+  if (props.multiple) {
+    tableRef.value?.toggleRowSelection(row)
+    return
+  }
+  selectedRadioId.value = row.id
+  currentRadioRow.value = row
+  confirmSelect()
+}
+
+const queryParams = reactive<MesCalTeamPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  name: undefined
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getTeamPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+    await nextTick()
+    applyPreSelection()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 恢复预选状态 */
+function applyPreSelection() {
+  if (preSelectedIds.value.length === 0) {
+    return
+  }
+  if (props.multiple) {
+    const table = tableRef.value
+    if (!table) {
+      return
+    }
+    list.value.forEach((row) => {
+      if (preSelectedIds.value.includes(row.id)) {
+        table.toggleRowSelection(row, true)
+      }
+    })
+  } else {
+    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
+    if (match) {
+      selectedRadioId.value = match.id
+      currentRadioRow.value = match
+    }
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.code = undefined
+  queryParams.name = undefined
+  handleQuery()
+}
+
+/** 确认选择 */
+function confirmSelect() {
+  if (props.multiple) {
+    if (selectedRows.value.length === 0) {
+      message.warning('请至少选择一条数据')
+      return
+    }
+    emit('selected', selectedRows.value)
+  } else {
+    if (!currentRadioRow.value) {
+      message.warning('请选择一条数据')
+      return
+    }
+    emit('selected', [currentRadioRow.value])
+  }
+  dialogVisible.value = false
+}
+
+/** 打开弹窗 */
+async function open(selectedIds?: number[]) {
+  dialogVisible.value = true
+  queryParams.code = undefined
+  queryParams.name = undefined
+  queryParams.pageNo = 1
+  // 清空上一次选中
+  selectedRows.value = []
+  selectedRadioId.value = undefined
+  currentRadioRow.value = undefined
+  preSelectedIds.value = selectedIds ?? []
+  await nextTick()
+  tableRef.value?.clearSelection()
+  await handleRefresh()
+}
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="班组选择" v-model="dialogVisible" width="720px">
     <!-- 搜索 -->
@@ -33,7 +191,7 @@
         </el-form-item>
         <el-form-item>
           <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+          <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         </el-form-item>
       </el-form>
     </ContentWrap>
@@ -79,7 +237,7 @@
         :total="total"
         v-model:page="queryParams.pageNo"
         v-model:limit="queryParams.pageSize"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
     <template #footer>
@@ -88,166 +246,6 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import * as CalTeamApi from '@/api/mes/cal/team'
-
-defineOptions({ name: 'CalTeamSelectDialog' })
-
-const props = withDefaults(
-  defineProps<{
-    multiple?: boolean // true 多选（checkbox），false 单选（radio）
-  }>(),
-  {
-    multiple: true
-  }
-)
-
-const message = useMessage()
-const emit = defineEmits<{
-  selected: [rows: CalTeamApi.MesCalTeamRespVO[]]
-}>()
-
-const dialogVisible = ref(false)
-const loading = ref(false)
-const list = ref<CalTeamApi.MesCalTeamRespVO[]>([])
-const total = ref(0)
-
-// ==================== 选中状态 ====================
-const tableRef = ref()
-const selectedRows = ref<CalTeamApi.MesCalTeamRespVO[]>([]) // 多选：选中行
-const selectedRadioId = ref<number>() // 单选：选中 ID
-const currentRadioRow = ref<CalTeamApi.MesCalTeamRespVO>() // 单选：选中行对象
-const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
-
-/** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: CalTeamApi.MesCalTeamRespVO[]) => {
-  if (props.multiple) {
-    selectedRows.value = rows
-  }
-}
-
-/** 单选：radio 变化 */
-const handleRadioChange = (row: CalTeamApi.MesCalTeamRespVO) => {
-  currentRadioRow.value = row
-}
-
-/** 单击行：单选模式下点击整行即选中 */
-const handleRowClick = (row: CalTeamApi.MesCalTeamRespVO) => {
-  if (props.multiple) {
-    return
-  }
-  selectedRadioId.value = row.id
-  currentRadioRow.value = row
-}
-
-/** 双击行：多选切换勾选，单选直接确认 */
-const handleRowDblClick = (row: CalTeamApi.MesCalTeamRespVO) => {
-  if (props.multiple) {
-    tableRef.value?.toggleRowSelection(row)
-    return
-  }
-  selectedRadioId.value = row.id
-  currentRadioRow.value = row
-  confirmSelect()
-}
-
-// ==================== 查询 ====================
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  code: undefined as string | undefined,
-  name: undefined as string | undefined
-})
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await CalTeamApi.getTeamPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-    await nextTick()
-    applyPreSelection()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 恢复预选状态 */
-const applyPreSelection = () => {
-  if (preSelectedIds.value.length === 0) {
-    return
-  }
-  if (props.multiple) {
-    const table = tableRef.value
-    if (!table) {
-      return
-    }
-    list.value.forEach((row) => {
-      if (preSelectedIds.value.includes(row.id)) {
-        table.toggleRowSelection(row, true)
-      }
-    })
-  } else {
-    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
-    if (match) {
-      selectedRadioId.value = match.id
-      currentRadioRow.value = match
-    }
-  }
-}
-
-/** 搜索 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置 */
-const resetQuery = () => {
-  queryParams.code = undefined
-  queryParams.name = undefined
-  handleQuery()
-}
-
-/** 确认选择 */
-const confirmSelect = () => {
-  if (props.multiple) {
-    if (selectedRows.value.length === 0) {
-      message.warning('请至少选择一条数据')
-      return
-    }
-    emit('selected', selectedRows.value)
-  } else {
-    if (!currentRadioRow.value) {
-      message.warning('请选择一条数据')
-      return
-    }
-    emit('selected', [currentRadioRow.value])
-  }
-  dialogVisible.value = false
-}
-
-// ==================== 打开弹窗 ====================
-
-/** 打开弹窗 */
-const open = async (selectedIds?: number[]) => {
-  dialogVisible.value = true
-  queryParams.code = undefined
-  queryParams.name = undefined
-  queryParams.pageNo = 1
-  // 清空上一次选中
-  selectedRows.value = []
-  selectedRadioId.value = undefined
-  currentRadioRow.value = undefined
-  preSelectedIds.value = selectedIds ?? []
-  await nextTick()
-  tableRef.value?.clearSelection()
-  await getList()
-}
-defineExpose({ open })
-</script>
 
 <style lang="scss" scoped>
 .radio-no-label {

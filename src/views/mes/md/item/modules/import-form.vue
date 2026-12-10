@@ -1,3 +1,103 @@
+<script lang="ts" setup>
+import type { UploadInstance, UploadUserFile } from 'element-plus'
+
+import { importItemTemplate } from '@/api/mes/md/item'
+import { getAccessToken, getTenantId } from '@/utils/auth'
+import download from '@/utils/download'
+
+defineOptions({ name: 'MdItemImportForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const uploadRef = ref<UploadInstance>()
+const importUrl =
+  import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/mes/md/item/import'
+const uploadHeaders = ref()
+const fileList = ref<UploadUserFile[]>([])
+const updateSupport = ref(0) // 是否更新已经存在的物料数据
+
+/** 打开表单 */
+function open() {
+  dialogVisible.value = true
+  updateSupport.value = 0
+  fileList.value = []
+  resetForm()
+}
+
+/** 提交表单 */
+function submitForm() {
+  if (fileList.value.length == 0) {
+    message.error('请上传文件')
+    return
+  }
+  // 提交请求
+  uploadHeaders.value = {
+    Authorization: 'Bearer ' + getAccessToken(),
+    'tenant-id': getTenantId()
+  }
+  formLoading.value = true
+  uploadRef.value!.submit()
+}
+
+/** 上传成功 */
+function submitFormSuccess(response: any) {
+  if (response.code !== 0) {
+    message.error(response.msg)
+    resetForm()
+    return
+  }
+  // 拼接提示语
+  const data = response.data
+  let text = '上传成功数量：' + data.createCodes.length + ';'
+  for (let code of data.createCodes) {
+    text += '< ' + code + ' >'
+  }
+  text += '更新成功数量：' + data.updateCodes.length + ';'
+  for (const code of data.updateCodes) {
+    text += '< ' + code + ' >'
+  }
+  text += '更新失败数量：' + Object.keys(data.failureCodes).length + ';'
+  for (const code in data.failureCodes) {
+    text += '< ' + code + ': ' + data.failureCodes[code] + ' >'
+  }
+  message.alert(text)
+  formLoading.value = false
+  dialogVisible.value = false
+  // 发送操作成功的事件
+  emit('success')
+}
+
+/** 上传失败 */
+function submitFormError() {
+  message.error('上传失败，请您重新上传！')
+  formLoading.value = false
+}
+
+/** 重置表单 */
+async function resetForm() {
+  // 重置上传状态和文件
+  formLoading.value = false
+  await nextTick()
+  uploadRef.value?.clearFiles()
+}
+
+/** 文件数超出限制 */
+function handleExceed() {
+  message.error('最多只能上传一个文件！')
+}
+
+/** 下载导入模板 */
+async function importTemplate() {
+  const res = await importItemTemplate()
+  download.excel(res, '物料导入模板.xls')
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="物料导入" width="400">
     <el-upload
@@ -40,99 +140,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import * as MdItemApi from '@/api/mes/md/item'
-import { getAccessToken, getTenantId } from '@/utils/auth'
-import download from '@/utils/download'
-
-defineOptions({ name: 'MdItemImportForm' })
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const uploadRef = ref()
-const importUrl =
-  import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/mes/md/item/import'
-const uploadHeaders = ref() // 上传 Header 头
-const fileList = ref([]) // 文件列表
-const updateSupport = ref(0) // 是否更新已经存在的物料数据
-
-/** 打开弹窗 */
-const open = () => {
-  dialogVisible.value = true
-  updateSupport.value = 0
-  fileList.value = []
-  resetForm()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const submitForm = async () => {
-  if (fileList.value.length == 0) {
-    message.error('请上传文件')
-    return
-  }
-  // 提交请求
-  uploadHeaders.value = {
-    Authorization: 'Bearer ' + getAccessToken(),
-    'tenant-id': getTenantId()
-  }
-  formLoading.value = true
-  uploadRef.value!.submit()
-}
-
-/** 文件上传成功 */
-const emits = defineEmits(['success'])
-const submitFormSuccess = (response: any) => {
-  if (response.code !== 0) {
-    message.error(response.msg)
-    resetForm()
-    return
-  }
-  // 拼接提示语
-  const data = response.data
-  let text = '上传成功数量：' + data.createCodes.length + ';'
-  for (let code of data.createCodes) {
-    text += '< ' + code + ' >'
-  }
-  text += '更新成功数量：' + data.updateCodes.length + ';'
-  for (const code of data.updateCodes) {
-    text += '< ' + code + ' >'
-  }
-  text += '更新失败数量：' + Object.keys(data.failureCodes).length + ';'
-  for (const code in data.failureCodes) {
-    text += '< ' + code + ': ' + data.failureCodes[code] + ' >'
-  }
-  message.alert(text)
-  formLoading.value = false
-  dialogVisible.value = false
-  // 发送操作成功的事件
-  emits('success')
-}
-
-/** 上传错误提示 */
-const submitFormError = (): void => {
-  message.error('上传失败，请您重新上传！')
-  formLoading.value = false
-}
-
-/** 重置表单 */
-const resetForm = async (): Promise<void> => {
-  // 重置上传状态和文件
-  formLoading.value = false
-  await nextTick()
-  uploadRef.value?.clearFiles()
-}
-
-/** 文件数超出提示 */
-const handleExceed = (): void => {
-  message.error('最多只能上传一个文件！')
-}
-
-/** 下载模板操作 */
-const importTemplate = async () => {
-  const res = await MdItemApi.importItemTemplate()
-  download.excel(res, '物料导入模板.xls')
-}
-</script>

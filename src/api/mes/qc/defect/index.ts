@@ -39,7 +39,7 @@ export const getDefectSimpleList = async () => {
   return await request.get<MesQcDefectRespVO[]>({ url: `/mes/qc/defect/simple-list` })
 }
 
-/** 查询缺陷类型详情 */
+/** 查询缺陷类型 */
 export const getDefect = async (id: number) => {
   return await request.get<MesQcDefectRespVO>({ url: `/mes/qc/defect/get?id=` + id })
 }
@@ -49,7 +49,7 @@ export const createDefect = async (data: MesQcDefectSaveReqVO) => {
   return await request.post<number>({ url: `/mes/qc/defect/create`, data })
 }
 
-/** 修改缺陷类型 */
+/** 更新缺陷类型 */
 export const updateDefect = async (data: MesQcDefectSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/qc/defect/update`, data })
 }

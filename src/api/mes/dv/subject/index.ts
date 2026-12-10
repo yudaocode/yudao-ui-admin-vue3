@@ -35,10 +35,13 @@ export interface MesDvSubjectRespVO {
 
 /** 查询点检保养项目分页 */
 export const getSubjectPage = async (params: MesDvSubjectPageReqVO) => {
-  return await request.get<PageResult<MesDvSubjectRespVO[]>>({ url: `/mes/dv/subject/page`, params })
+  return await request.get<PageResult<MesDvSubjectRespVO[]>>({
+    url: `/mes/dv/subject/page`,
+    params
+  })
 }
 
-/** 查询点检保养项目详情 */
+/** 查询点检保养项目 */
 export const getSubject = async (id: number) => {
   return await request.get<MesDvSubjectRespVO>({ url: `/mes/dv/subject/get?id=` + id })
 }
@@ -48,7 +51,7 @@ export const createSubject = async (data: MesDvSubjectSaveReqVO) => {
   return await request.post<number>({ url: `/mes/dv/subject/create`, data })
 }
 
-/** 修改点检保养项目 */
+/** 更新点检保养项目 */
 export const updateSubject = async (data: MesDvSubjectSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/dv/subject/update`, data })
 }

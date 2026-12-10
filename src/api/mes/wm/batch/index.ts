@@ -55,22 +55,28 @@ export interface MesWmBatchRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取批次详情 */
+/** 查询批次 */
 export const getBatch = async (id: number) => {
   return await request.get<MesWmBatchRespVO>({ url: `/mes/wm/batch/get?id=` + id })
 }
 
-/** 获取批次分页 */
+/** 查询批次分页 */
 export const getBatchPage = async (params: MesWmBatchPageReqVO) => {
   return await request.get<PageResult<MesWmBatchRespVO[]>>({ url: `/mes/wm/batch/page`, params })
 }
 
-/** 向前追溯 */
+/** 批次向前追溯 */
 export const getForwardBatchList = async (code: string) => {
-  return await request.get<MesWmBatchRespVO[]>({ url: `/mes/wm/batch/forward-list`, params: { code } })
+  return await request.get<MesWmBatchRespVO[]>({
+    url: `/mes/wm/batch/forward-list`,
+    params: { code }
+  })
 }
 
-/** 向后追溯 */
+/** 批次向后追溯 */
 export const getBackwardBatchList = async (code: string) => {
-  return await request.get<MesWmBatchRespVO[]>({ url: `/mes/wm/batch/backward-list`, params: { code } })
+  return await request.get<MesWmBatchRespVO[]>({
+    url: `/mes/wm/batch/backward-list`,
+    params: { code }
+  })
 }

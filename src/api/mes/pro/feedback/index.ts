@@ -87,10 +87,13 @@ export interface MesProFeedbackRespVO {
 
 /** 查询生产报工分页 */
 export const getFeedbackPage = async (params: MesProFeedbackPageReqVO) => {
-  return await request.get<PageResult<MesProFeedbackRespVO[]>>({ url: `/mes/pro/feedback/page`, params })
+  return await request.get<PageResult<MesProFeedbackRespVO[]>>({
+    url: `/mes/pro/feedback/page`,
+    params
+  })
 }
 
-/** 查询生产报工详情 */
+/** 查询生产报工 */
 export const getFeedback = async (id: number) => {
   return await request.get<MesProFeedbackRespVO>({ url: `/mes/pro/feedback/get?id=` + id })
 }
@@ -100,7 +103,7 @@ export const createFeedback = async (data: MesProFeedbackSaveReqVO) => {
   return await request.post<number>({ url: `/mes/pro/feedback/create`, data })
 }
 
-/** 修改生产报工 */
+/** 更新生产报工 */
 export const updateFeedback = async (data: MesProFeedbackSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/pro/feedback/update`, data })
 }
@@ -125,7 +128,7 @@ export const rejectFeedback = async (id: number) => {
   return await request.put<boolean>({ url: `/mes/pro/feedback/reject?id=` + id })
 }
 
-/** 审批报工（返回审批后的状态） */
+/** 审批报工 */
 export const approveFeedback = async (id: number) => {
   return await request.put<boolean>({ url: `/mes/pro/feedback/approve?id=` + id })
 }

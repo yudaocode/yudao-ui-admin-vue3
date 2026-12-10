@@ -47,7 +47,7 @@ export const getPlanPage = async (params: MesCalPlanPageReqVO) => {
   return await request.get<PageResult<MesCalPlanRespVO[]>>({ url: `/mes/cal/plan/page`, params })
 }
 
-/** 查询排班计划详情 */
+/** 查询排班计划 */
 export const getPlan = async (id: number) => {
   return await request.get<MesCalPlanRespVO>({ url: `/mes/cal/plan/get?id=` + id })
 }
@@ -57,7 +57,7 @@ export const createPlan = async (data: MesCalPlanSaveReqVO) => {
   return await request.post<number>({ url: `/mes/cal/plan/create`, data })
 }
 
-/** 修改排班计划 */
+/** 更新排班计划 */
 export const updatePlan = async (data: MesCalPlanSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/cal/plan/update`, data })
 }

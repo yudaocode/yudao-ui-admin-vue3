@@ -76,7 +76,7 @@ export const getIqcPage = async (params: MesQcIqcPageReqVO) => {
   return await request.get<PageResult<MesQcIqcRespVO[]>>({ url: `/mes/qc/iqc/page`, params })
 }
 
-/** 查询来料检验单详情 */
+/** 查询来料检验单 */
 export const getIqc = async (id: number) => {
   return await request.get<MesQcIqcRespVO>({ url: `/mes/qc/iqc/get?id=` + id })
 }
@@ -86,7 +86,7 @@ export const createIqc = async (data: MesQcIqcSaveReqVO) => {
   return await request.post<number>({ url: `/mes/qc/iqc/create`, data })
 }
 
-/** 修改来料检验单 */
+/** 更新来料检验单 */
 export const updateIqc = async (data: MesQcIqcSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/qc/iqc/update`, data })
 }

@@ -7,10 +7,180 @@
   Props:
     multiple — true 多选（checkbox），false 单选（radio）；默认 true
   Events:
-    selected(rows: MdWorkstationVO[]) — 确认选择后触发，单选时数组长度为 1
+    selected(rows: MesMdWorkstationRespVO[]) — 确认选择后触发，单选时数组长度为 1
   Expose:
     open(selectedIds?: number[]) — 打开弹窗，可传入已选 ID 用于预选高亮
 -->
+<script lang="ts" setup>
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+
+import { getWorkstationPage } from '@/api/mes/md/workstation'
+import { CommonStatusEnum } from '@/utils/constants'
+import MdWorkshopSelect from '@/views/mes/md/workstation/components/MdWorkshopSelect.vue'
+import { ProProcessSelect } from '@/views/mes/pro/process/components'
+
+defineOptions({ name: 'MdWorkstationSelectDialog' })
+
+const props = withDefaults(
+  defineProps<{
+    multiple?: boolean // true 多选（checkbox），false 单选（radio）
+    processId?: number // 工序预过滤（不传则不限制）
+  }>(),
+  {
+    multiple: true
+  }
+)
+
+const message = useMessage()
+const emit = defineEmits<{
+  selected: [rows: MesMdWorkstationRespVO[]]
+}>()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const list = ref<MesMdWorkstationRespVO[]>([])
+const total = ref(0)
+
+const tableRef = ref()
+const selectedRows = ref<MesMdWorkstationRespVO[]>([]) // 多选模式：选中行
+const selectedRadioId = ref<number>() // 单选模式：选中 ID
+const currentRadioRow = ref<MesMdWorkstationRespVO>() // 单选模式：选中行对象
+const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
+
+/** 多选：checkbox 变化 */
+function handleSelectionChange(rows: MesMdWorkstationRespVO[]) {
+  if (props.multiple) {
+    selectedRows.value = rows
+  }
+}
+
+/** 单选：radio 变化 */
+function handleRadioChange(row: MesMdWorkstationRespVO) {
+  currentRadioRow.value = row
+}
+
+/** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
+function handleRowClick(row: MesMdWorkstationRespVO) {
+  if (props.multiple) {
+    return
+  }
+  selectedRadioId.value = row.id
+  currentRadioRow.value = row
+}
+
+/** 双击行：多选模式切换勾选，单选模式直接确认 */
+function handleRowDblClick(row: MesMdWorkstationRespVO) {
+  if (props.multiple) {
+    tableRef.value?.toggleRowSelection(row)
+    return
+  }
+  selectedRadioId.value = row.id
+  currentRadioRow.value = row
+  confirmSelect()
+}
+
+const queryParams = reactive({
+  pageNo: 1, // 页码
+  pageSize: 10, // 每页条数
+  code: undefined as string | undefined, // 工作站编码
+  processId: undefined as number | undefined, // 工序编号
+  workshopId: undefined as number | undefined, // 车间编号
+  status: CommonStatusEnum.ENABLE as number | undefined // 状态：默认只查启用
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getWorkstationPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+    await nextTick()
+    applyPreSelection()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 恢复预选状态（当前页可见范围内） */
+function applyPreSelection() {
+  if (preSelectedIds.value.length === 0) {
+    return
+  }
+  if (props.multiple) {
+    const table = tableRef.value
+    if (!table) {
+      return
+    }
+    list.value.forEach((row) => {
+      if (preSelectedIds.value.includes(row.id)) {
+        table.toggleRowSelection(row, true)
+      }
+    })
+  } else {
+    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
+    if (match) {
+      selectedRadioId.value = match.id
+      currentRadioRow.value = match
+    }
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.code = undefined
+  queryParams.processId = props.processId // 保持外部传入的工序过滤
+  queryParams.workshopId = undefined
+  queryParams.status = CommonStatusEnum.ENABLE
+  handleQuery()
+}
+
+/** 确认选择 */
+function confirmSelect() {
+  if (props.multiple) {
+    if (selectedRows.value.length === 0) {
+      message.warning('请至少选择一条数据')
+      return
+    }
+    emit('selected', selectedRows.value)
+  } else {
+    if (!currentRadioRow.value) {
+      message.warning('请选择一条数据')
+      return
+    }
+    emit('selected', [currentRadioRow.value])
+  }
+  dialogVisible.value = false
+}
+
+/** 打开弹窗，可传入已选 ID 用于预选高亮 */
+async function open(selectedIds?: number[]) {
+  dialogVisible.value = true
+  // 重置查询条件 + 页码
+  queryParams.code = undefined
+  queryParams.processId = props.processId // 外部传入 processId 则默认按工序过滤
+  queryParams.workshopId = undefined
+  queryParams.status = CommonStatusEnum.ENABLE
+  queryParams.pageNo = 1
+  // 清空上一次的选中状态
+  selectedRows.value = []
+  selectedRadioId.value = undefined
+  currentRadioRow.value = undefined
+  preSelectedIds.value = selectedIds ?? []
+  await nextTick()
+  tableRef.value?.clearSelection()
+  await handleRefresh()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="工作站选择" v-model="dialogVisible" width="80%">
     <!-- 搜索 -->
@@ -41,7 +211,7 @@
         </el-form-item>
         <el-form-item>
           <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
-          <el-button @click="resetQuery"><Icon icon="ep:refresh" />重置</el-button>
+          <el-button @click="handleReset"><Icon icon="ep:refresh" />重置</el-button>
         </el-form-item>
       </el-form>
     </ContentWrap>
@@ -89,7 +259,7 @@
         :total="total"
         v-model:page="queryParams.pageNo"
         v-model:limit="queryParams.pageSize"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
     <template #footer>
@@ -98,177 +268,6 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import * as MdWorkstationApi from '@/api/mes/md/workstation'
-import { CommonStatusEnum } from '@/utils/constants'
-import { ProProcessSelect } from '@/views/mes/pro/process/components'
-import MdWorkshopSelect from '@/views/mes/md/workstation/components/MdWorkshopSelect.vue'
-
-defineOptions({ name: 'MdWorkstationSelectDialog' })
-
-const props = withDefaults(
-  defineProps<{
-    multiple?: boolean // true 多选（checkbox），false 单选（radio）
-    processId?: number // 工序预过滤（不传则不限制）
-  }>(),
-  {
-    multiple: true
-  }
-)
-
-const message = useMessage()
-const emit = defineEmits<{
-  selected: [rows: MdWorkstationApi.MesMdWorkstationRespVO[]]
-}>()
-
-const dialogVisible = ref(false) // 弹窗是否展示
-const loading = ref(false) // 列表加载中
-const list = ref<MdWorkstationApi.MesMdWorkstationRespVO[]>([]) // 工作站列表
-const total = ref(0) // 总条数
-
-// ==================== 选中状态 ====================
-const tableRef = ref() // 表格 Ref
-const selectedRows = ref<MdWorkstationApi.MesMdWorkstationRespVO[]>([]) // 多选模式：选中行
-const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<MdWorkstationApi.MesMdWorkstationRespVO>() // 单选模式：选中行对象
-const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
-
-/** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: MdWorkstationApi.MesMdWorkstationRespVO[]) => {
-  if (props.multiple) {
-    selectedRows.value = rows
-  }
-}
-
-/** 单选：radio 变化 */
-const handleRadioChange = (row: MdWorkstationApi.MesMdWorkstationRespVO) => {
-  currentRadioRow.value = row
-}
-
-/** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: MdWorkstationApi.MesMdWorkstationRespVO) => {
-  if (props.multiple) {
-    return
-  }
-  selectedRadioId.value = row.id
-  currentRadioRow.value = row
-}
-
-/** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: MdWorkstationApi.MesMdWorkstationRespVO) => {
-  if (props.multiple) {
-    tableRef.value?.toggleRowSelection(row)
-    return
-  }
-  selectedRadioId.value = row.id
-  currentRadioRow.value = row
-  confirmSelect()
-}
-
-// ==================== 工作站查询 ====================
-const queryParams = reactive({
-  pageNo: 1, // 页码
-  pageSize: 10, // 每页条数
-  code: undefined as string | undefined, // 工作站编码
-  processId: undefined as number | undefined, // 工序编号
-  workshopId: undefined as number | undefined, // 车间编号
-  status: CommonStatusEnum.ENABLE as number | undefined // 状态：默认只查启用
-})
-
-/** 查询工作站列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await MdWorkstationApi.getWorkstationPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-    await nextTick()
-    applyPreSelection()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 恢复预选状态（当前页可见范围内） */
-const applyPreSelection = () => {
-  if (preSelectedIds.value.length === 0) {
-    return
-  }
-  if (props.multiple) {
-    const table = tableRef.value
-    if (!table) {
-      return
-    }
-    list.value.forEach((row) => {
-      if (preSelectedIds.value.includes(row.id)) {
-        table.toggleRowSelection(row, true)
-      }
-    })
-  } else {
-    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
-    if (match) {
-      selectedRadioId.value = match.id
-      currentRadioRow.value = match
-    }
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置查询条件 */
-const resetQuery = () => {
-  queryParams.code = undefined
-  queryParams.processId = props.processId // 保持外部传入的工序过滤
-  queryParams.workshopId = undefined
-  queryParams.status = CommonStatusEnum.ENABLE
-  handleQuery()
-}
-
-/** 确认选择 */
-const confirmSelect = () => {
-  if (props.multiple) {
-    if (selectedRows.value.length === 0) {
-      message.warning('请至少选择一条数据')
-      return
-    }
-    emit('selected', selectedRows.value)
-  } else {
-    if (!currentRadioRow.value) {
-      message.warning('请选择一条数据')
-      return
-    }
-    emit('selected', [currentRadioRow.value])
-  }
-  dialogVisible.value = false
-}
-
-// ==================== 打开弹窗 ====================
-
-/** 打开弹窗，可传入已选 ID 用于预选高亮 */
-const open = async (selectedIds?: number[]) => {
-  dialogVisible.value = true
-  // 重置查询条件 + 页码
-  queryParams.code = undefined
-  queryParams.processId = props.processId // 外部传入 processId 则默认按工序过滤
-  queryParams.workshopId = undefined
-  queryParams.status = CommonStatusEnum.ENABLE
-  queryParams.pageNo = 1
-  // 清空上一次的选中状态
-  selectedRows.value = []
-  selectedRadioId.value = undefined
-  currentRadioRow.value = undefined
-  preSelectedIds.value = selectedIds ?? []
-  await nextTick()
-  tableRef.value?.clearSelection()
-  await getList()
-}
-defineExpose({ open })
-</script>
 
 <style lang="scss" scoped>
 /* 隐藏 radio 的 label 文字，只保留圆圈 */

@@ -87,7 +87,7 @@ export const getIpqcPage = async (params: MesQcIpqcPageReqVO) => {
   return await request.get<PageResult<MesQcIpqcRespVO[]>>({ url: `/mes/qc/ipqc/page`, params })
 }
 
-/** 查询过程检验单详情 */
+/** 查询过程检验单 */
 export const getIpqc = async (id: number) => {
   return await request.get<MesQcIpqcRespVO>({ url: `/mes/qc/ipqc/get?id=` + id })
 }
@@ -97,7 +97,7 @@ export const createIpqc = async (data: MesQcIpqcSaveReqVO) => {
   return await request.post<number>({ url: `/mes/qc/ipqc/create`, data })
 }
 
-/** 修改过程检验单 */
+/** 更新过程检验单 */
 export const updateIpqc = async (data: MesQcIpqcSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/qc/ipqc/update`, data })
 }

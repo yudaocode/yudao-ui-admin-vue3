@@ -34,7 +34,10 @@ export interface MesWmWarehouseRespVO {
 
 /** 查询仓库分页 */
 export const getWarehousePage = async (params: MesWmWarehousePageReqVO) => {
-  return await request.get<PageResult<MesWmWarehouseRespVO[]>>({ url: '/mes/wm/warehouse/page', params })
+  return await request.get<PageResult<MesWmWarehouseRespVO[]>>({
+    url: '/mes/wm/warehouse/page',
+    params
+  })
 }
 
 /** 查询仓库精简列表 */
@@ -42,7 +45,7 @@ export const getSimpleWarehouseList = async () => {
   return await request.get<MesWmWarehouseRespVO[]>({ url: '/mes/wm/warehouse/simple-list' })
 }
 
-/** 查询仓库详情 */
+/** 查询仓库 */
 export const getWarehouse = async (id: number) => {
   return await request.get<MesWmWarehouseRespVO>({ url: '/mes/wm/warehouse/get?id=' + id })
 }
@@ -52,7 +55,7 @@ export const createWarehouse = async (data: MesWmWarehouseSaveReqVO) => {
   return await request.post<number>({ url: '/mes/wm/warehouse/create', data })
 }
 
-/** 修改仓库 */
+/** 更新仓库 */
 export const updateWarehouse = async (data: MesWmWarehouseSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/warehouse/update', data })
 }

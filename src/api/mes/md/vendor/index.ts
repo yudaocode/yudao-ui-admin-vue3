@@ -67,7 +67,7 @@ export const getVendorPage = async (params: MesMdVendorPageReqVO) => {
   return await request.get<PageResult<MesMdVendorRespVO[]>>({ url: `/mes/md-vendor/page`, params })
 }
 
-/** 查询供应商详情 */
+/** 查询供应商 */
 export const getVendor = async (id: number) => {
   return await request.get<MesMdVendorRespVO>({ url: `/mes/md-vendor/get?id=` + id })
 }
@@ -77,7 +77,7 @@ export const createVendor = async (data: MesMdVendorSaveReqVO) => {
   return await request.post<number>({ url: `/mes/md-vendor/create`, data })
 }
 
-/** 修改供应商 */
+/** 更新供应商 */
 export const updateVendor = async (data: MesMdVendorSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/md-vendor/update`, data })
 }

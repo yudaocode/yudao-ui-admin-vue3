@@ -1,6 +1,142 @@
-<!-- MES 检验结果表单弹窗（含动态检测值输入） -->
+<!-- 检验结果新增和编辑表单（含动态检测值输入） -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesQcIndicatorResultRespVO,
+  MesQcIndicatorResultSaveReqVO
+} from '@/api/mes/qc/indicatorresult'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import {
+  createIndicatorResult,
+  getIndicatorResultDetail,
+  updateIndicatorResult
+} from '@/api/mes/qc/indicatorresult'
+import { getStrDictOptions } from '@/utils/dict'
+import { MesQcResultValueType } from '@/views/mes/utils/constants'
+
+defineOptions({ name: 'QcIndicatorResultForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const props = defineProps<{
+  qcId: number
+  qcType: number
+}>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}检验结果`)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formLoading = ref(false)
+// 明细行含前端回填的 valueNumber（数值型检测值），提交前转回 value
+const formData = ref<Omit<Partial<MesQcIndicatorResultRespVO>, 'items'> & { items: any[] }>({
+  id: undefined as number | undefined,
+  code: undefined as string | undefined,
+  qcId: undefined as number | undefined,
+  qcType: undefined as number | undefined,
+  sn: undefined as string | undefined,
+  remark: undefined as string | undefined,
+  items: [] as any[]
+})
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '样品编号不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 生成样品编号 */
+async function handleGenerateCode() {
+  formData.value.code = await generateAutoCode('QC_INDICATOR_RESULT_CODE')
+}
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  formLoading.value = true
+  try {
+    formData.value = (await getIndicatorResultDetail(
+      props.qcId,
+      props.qcType,
+      id
+    )) as typeof formData.value
+    formData.value.qcId = props.qcId
+    formData.value.qcType = props.qcType
+    // 回填数值用于 el-input-number 绑定
+    formData.value.items?.forEach((item: any) => {
+      if (
+        [MesQcResultValueType.FLOAT, MesQcResultValueType.INTEGER].includes(item.valueType) &&
+        item.value != null
+      ) {
+        item.valueNumber = Number(item.value)
+      }
+    })
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 构建请求
+    const data = { ...formData.value }
+    data.items = data.items.map((item: any) => {
+      const submitItem: any = {
+        id: item.id,
+        indicatorId: item.indicatorId,
+        remark: item.remark
+      }
+      if ([MesQcResultValueType.FLOAT, MesQcResultValueType.INTEGER].includes(item.valueType)) {
+        submitItem.value = item.valueNumber != null ? String(item.valueNumber) : undefined
+      } else {
+        submitItem.value = item.value
+      }
+      return submitItem
+    })
+    // 提交请求
+    if (formType.value === 'update') {
+      await updateIndicatorResult(data as MesQcIndicatorResultSaveReqVO)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createIndicatorResult(data as MesQcIndicatorResultSaveReqVO)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    code: undefined,
+    qcId: undefined,
+    qcType: undefined,
+    sn: undefined,
+    remark: undefined,
+    items: []
+  }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -13,7 +149,7 @@
           <el-form-item label="样品编号" prop="code">
             <el-input v-model="formData.code" placeholder="请输入样品编号">
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <el-button @click="handleGenerateCode"> 生成 </el-button>
               </template>
             </el-input>
           </el-form-item>
@@ -91,134 +227,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import * as QcIndicatorResultApi from '@/api/mes/qc/indicatorresult'
-import { getStrDictOptions } from '@/utils/dict'
-import { MesQcResultValueType } from '@/views/mes/utils/constants'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-
-defineOptions({ name: 'QcIndicatorResultForm' })
-
-const props = defineProps<{
-  qcId: number
-  qcType: number
-}>()
-
-const { t } = useI18n()
-const message = useMessage()
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-// 明细行含前端回填的 valueNumber（数值型检测值），提交前转回 value
-const formData = ref<
-  Omit<Partial<QcIndicatorResultApi.MesQcIndicatorResultRespVO>, 'items'> & { items: any[] }
->({
-  id: undefined as number | undefined,
-  code: undefined as string | undefined,
-  qcId: undefined as number | undefined,
-  qcType: undefined as number | undefined,
-  sn: undefined as string | undefined,
-  remark: undefined as string | undefined,
-  items: [] as any[]
-}) // 表单数据
-const formRules = reactive({
-  code: [{ required: true, message: '样品编号不能为空', trigger: 'blur' }]
-}) // 表单校验规则
-const formRef = ref() // 表单 Ref
-
-/** 生成样品编号 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode('QC_INDICATOR_RESULT_CODE')
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 加载数据
-  formLoading.value = true
-  try {
-    formData.value = (await QcIndicatorResultApi.getIndicatorResultDetail(
-      props.qcId,
-      props.qcType,
-      id
-    )) as typeof formData.value
-    formData.value.qcId = props.qcId
-    formData.value.qcType = props.qcType
-    // 回填数值用于 el-input-number 绑定
-    formData.value.items?.forEach((item: any) => {
-      if (
-        [MesQcResultValueType.FLOAT, MesQcResultValueType.INTEGER].includes(item.valueType) &&
-        item.value != null
-      ) {
-        item.valueNumber = Number(item.value)
-      }
-    })
-  } finally {
-    formLoading.value = false
-  }
-}
-defineExpose({ open })
-
-/** 提交表单 */
-const emit = defineEmits(['success'])
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  formLoading.value = true
-  try {
-    // 构建请求
-    const data = { ...formData.value }
-    data.items = data.items.map((item: any) => {
-      const submitItem: any = {
-        id: item.id,
-        indicatorId: item.indicatorId,
-        remark: item.remark
-      }
-      if ([MesQcResultValueType.FLOAT, MesQcResultValueType.INTEGER].includes(item.valueType)) {
-        submitItem.value = item.valueNumber != null ? String(item.valueNumber) : undefined
-      } else {
-        submitItem.value = item.value
-      }
-      return submitItem
-    })
-    // 提交请求
-    if (formType.value === 'create') {
-      await QcIndicatorResultApi.createIndicatorResult(
-        data as QcIndicatorResultApi.MesQcIndicatorResultSaveReqVO
-      )
-      message.success(t('common.createSuccess'))
-    } else {
-      await QcIndicatorResultApi.updateIndicatorResult(
-        data as QcIndicatorResultApi.MesQcIndicatorResultSaveReqVO
-      )
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    qcId: undefined,
-    qcType: undefined,
-    sn: undefined,
-    remark: undefined,
-    items: []
-  }
-  formRef.value?.resetFields()
-}
-</script>

@@ -1,4 +1,152 @@
-<!-- MES 产品SIP 列表 -->
+<!-- 物料产品 SIP 列表 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesMdProductSipRespVO, MesMdProductSipSaveReqVO } from '@/api/mes/md/item/product-sip'
+
+import {
+  createProductSip,
+  deleteProductSip,
+  getProductSipListByItemId,
+  updateProductSip
+} from '@/api/mes/md/item/product-sip'
+import { createImageViewer } from '@/components/ImageViewer'
+import { UploadImg } from '@/components/UploadFile'
+import { ProProcessSelect } from '@/views/mes/pro/process/components'
+
+defineOptions({ name: 'MdProductSipForm' })
+
+const props = defineProps<{
+  itemId: number
+  formType?: string
+}>()
+
+const { t } = useI18n()
+const message = useMessage()
+const loading = ref(false)
+const list = ref<MesMdProductSipRespVO[]>([])
+const isReadOnly = computed(() => props.formType === 'detail')
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    list.value = await getProductSipListByItemId(props.itemId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 预览图片 */
+function handlePreview(url?: string) {
+  if (!url) {
+    return
+  }
+  createImageViewer({ urlList: [url] })
+}
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}SIP`)
+const formLoading = ref(false)
+const formData = ref({
+  id: undefined as number | undefined,
+  itemId: undefined as number | undefined,
+  sort: 0,
+  processId: undefined as number | undefined,
+  title: undefined as string | undefined,
+  description: undefined as string | undefined,
+  url: undefined as string | undefined,
+  remark: undefined as string | undefined
+})
+const formRules = reactive<FormRules>({
+  title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
+  sort: [{ required: true, message: '排列顺序不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 新增或编辑 SIP */
+function handleForm(row?: MesMdProductSipRespVO) {
+  dialogVisible.value = true
+  resetForm()
+  // 修改时，设置数据
+  if (row) {
+    formData.value = {
+      id: row.id,
+      itemId: row.itemId,
+      sort: row.sort,
+      processId: row.processId,
+      title: row.title,
+      description: row.description,
+      url: row.url,
+      remark: row.remark
+    }
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    itemId: props.itemId,
+    sort: 0,
+    processId: undefined,
+    title: undefined,
+    description: undefined,
+    url: undefined,
+    remark: undefined
+  }
+  formRef.value?.resetFields()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesMdProductSipSaveReqVO
+    if (data.id) {
+      await updateProductSip(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createProductSip(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 刷新列表
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除 SIP */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteProductSip(id)
+    message.success('删除成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 监听 itemId 变化 */
+watch(
+  () => props.itemId,
+  (val) => {
+    if (val) {
+      handleRefresh()
+    }
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div>
     <el-button
@@ -6,7 +154,7 @@
       type="primary"
       plain
       size="small"
-      @click="openForm('create')"
+      @click="handleForm()"
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加 SIP
@@ -33,7 +181,7 @@
             </div>
             <!-- 操作按钮 -->
             <div v-if="!isReadOnly" class="flex justify-end mt-8px">
-              <el-button link type="primary" size="small" @click="openForm('update', item)">
+              <el-button link type="primary" size="small" @click="handleForm(item)">
                 编辑
               </el-button>
               <el-button link type="danger" size="small" @click="handleDelete(item.id!)">
@@ -49,8 +197,8 @@
       </el-col>
     </el-row>
 
-    <!-- 新增/编辑弹窗 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
+    <!-- 表单弹窗 -->
+    <Dialog :title="title" v-model="dialogVisible" width="500px">
       <el-form
         ref="formRef"
         :model="formData"
@@ -94,148 +242,3 @@
     </Dialog>
   </div>
 </template>
-
-<script setup lang="ts">
-import * as MdProductSipApi from '@/api/mes/md/item/productSip'
-import { UploadImg } from '@/components/UploadFile'
-import { createImageViewer } from '@/components/ImageViewer'
-import { ProProcessSelect } from '@/views/mes/pro/process/components'
-
-defineOptions({ name: 'MdProductSipForm' })
-
-const props = defineProps<{
-  itemId: number
-  formType?: string
-}>()
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const loading = ref(false) // 列表的加载中
-const list = ref<MdProductSipApi.MesMdProductSipRespVO[]>([]) // SIP 列表
-const isReadOnly = computed(() => props.formType === 'detail') // 是否只读
-
-/** 加载 SIP 列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    list.value = await MdProductSipApi.getProductSipListByItemId(props.itemId)
-  } finally {
-    loading.value = false
-  }
-}
-
-// ==================== 图片预览 ====================
-
-/** 预览图片 */
-const handlePreview = (url?: string) => {
-  if (!url) {
-    return
-  }
-  createImageViewer({ urlList: [url] })
-}
-
-// ==================== 新增/编辑 ====================
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const dialogFormType = ref('') // 表单的类型：create - 新增；update - 修改
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formRef = ref() // 表单 Ref
-const formData = ref({
-  id: undefined as number | undefined,
-  itemId: undefined as number | undefined,
-  sort: 0,
-  processId: undefined as number | undefined,
-  title: undefined as string | undefined,
-  description: undefined as string | undefined,
-  url: undefined as string | undefined,
-  remark: undefined as string | undefined
-}) // 表单数据
-const formRules = reactive({
-  title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '排列顺序不能为空', trigger: 'blur' }]
-}) // 表单校验规则
-
-/** 打开表单弹窗 */
-const openForm = (type: string, row?: MdProductSipApi.MesMdProductSipRespVO) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  dialogFormType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (type === 'update' && row) {
-    formData.value = {
-      id: row.id,
-      itemId: row.itemId,
-      sort: row.sort,
-      processId: row.processId,
-      title: row.title,
-      description: row.description,
-      url: row.url,
-      remark: row.remark
-    }
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    itemId: props.itemId,
-    sort: 0,
-    processId: undefined,
-    title: undefined,
-    description: undefined,
-    url: undefined,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as MdProductSipApi.MesMdProductSipSaveReqVO
-    if (dialogFormType.value === 'create') {
-      await MdProductSipApi.createProductSip(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await MdProductSipApi.updateProductSip(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 刷新列表
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-// ==================== 删除 ====================
-
-/** 删除 SIP */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await MdProductSipApi.deleteProductSip(id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 监听 itemId 变化 */
-watch(
-  () => props.itemId,
-  (val) => {
-    if (val) {
-      getList()
-    }
-  },
-  { immediate: true }
-)
-</script>

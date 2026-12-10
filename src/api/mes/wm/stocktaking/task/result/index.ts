@@ -50,22 +50,33 @@ export interface MesWmStockTakingTaskResultRespVO {
   remark?: string // 备注
 }
 
+/** 查询盘点结果分页 */
 export const getStockTakingResultPage = async (params: MesWmStockTakingTaskResultPageReqVO) => {
-  return await request.get<PageResult<MesWmStockTakingTaskResultRespVO[]>>({ url: '/mes/wm/stocktaking-task-result/page', params })
+  return await request.get<PageResult<MesWmStockTakingTaskResultRespVO[]>>({
+    url: '/mes/wm/stocktaking-task-result/page',
+    params
+  })
 }
 
+/** 查询盘点结果 */
 export const getStockTakingResult = async (id: number) => {
-  return await request.get<MesWmStockTakingTaskResultRespVO>({ url: '/mes/wm/stocktaking-task-result/get', params: { id } })
+  return await request.get<MesWmStockTakingTaskResultRespVO>({
+    url: '/mes/wm/stocktaking-task-result/get',
+    params: { id }
+  })
 }
 
+/** 新增盘点结果 */
 export const createStockTakingResult = async (data: MesWmStockTakingTaskResultSaveReqVO) => {
   return await request.post<number>({ url: '/mes/wm/stocktaking-task-result/create', data })
 }
 
+/** 更新盘点结果 */
 export const updateStockTakingResult = async (data: MesWmStockTakingTaskResultSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/stocktaking-task-result/update', data })
 }
 
+/** 删除盘点结果 */
 export const deleteStockTakingResult = async (id: number) => {
   return await request.delete<boolean>({ url: '/mes/wm/stocktaking-task-result/delete?id=' + id })
 }

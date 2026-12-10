@@ -1,12 +1,102 @@
-<!-- MES 生产排产 -->
+<!-- 生产排产列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { MesProWorkOrderPageReqVO, MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
+
+import { getGanttTaskList } from '@/api/mes/pro/task'
+import { getWorkOrderPage } from '@/api/mes/pro/work-order'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter2 } from '@/utils/formatTime'
+import { handleTree } from '@/utils/tree'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/views/mes/utils/constants'
+
+import { GanttChart } from './components'
+import WorkOrderForm2 from './modules/schedule-form.vue'
+
+defineOptions({ name: 'MesProTask' })
+
+const { push } = useRouter()
+
+const loading = ref(true)
+const workOrderList = ref<MesProWorkOrderRespVO[]>([])
+const total = ref(0)
+const ganttTasks = ref<any[]>([])
+const queryParams = reactive<MesProWorkOrderPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  name: undefined,
+  orderSourceCode: undefined,
+  productId: undefined,
+  clientId: undefined,
+  requestDate: undefined,
+  status: MesProWorkOrderStatusEnum.CONFIRMED, // 固定筛选：只查询"已确认"的工单
+  type: MesProWorkOrderTypeEnum.SELF // 固定筛选：只查询"自制"的工单
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof WorkOrderForm2>>()
+
+/** 刷新列表：查询待排产工单，支持父子工单树形展示 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getWorkOrderPage(queryParams)
+    workOrderList.value = handleTree(data.list, 'id', 'parentId')
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 加载甘特图预览数据 */
+async function loadGanttPreview() {
+  try {
+    ganttTasks.value = await getGanttTaskList(queryParams)
+  } catch {}
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  queryParams.status = MesProWorkOrderStatusEnum.CONFIRMED
+  queryParams.type = MesProWorkOrderTypeEnum.SELF
+  handleQuery()
+}
+
+/** 打开排产表单：排产或查看详情 */
+function handleForm(type: string, id: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 打开甘特图编辑页面 */
+function openGanttEdit() {
+  push({ name: 'MesProTaskGanttEdit' })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  await loadGanttPreview()
+})
+</script>
+
 <template>
-  <doc-alert
+  <DocAlert
     title="【生产】生产排产、工序流转卡"
     url="https://doc.iocoder.cn/mes/pro/schedule-card/"
   />
 
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -60,7 +150,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button type="warning" plain @click="openGanttEdit">
           <Icon icon="ep:data-analysis" class="mr-5px" /> 甘特图编辑
         </el-button>
@@ -86,7 +176,7 @@
     >
       <el-table-column label="工单编码" prop="code" width="220" fixed="left">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('detail', scope.row.id)">
+          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
           </el-button>
         </template>
@@ -94,7 +184,7 @@
       <el-table-column label="工单名称" align="center" prop="name" min-width="150" />
       <el-table-column label="工单来源" align="center" prop="orderSourceType" width="100">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             :type="DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE"
             :value="scope.row.orderSourceType"
           />
@@ -119,7 +209,7 @@
       />
       <el-table-column label="排产状态" align="center" prop="status" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="100" fixed="right">
@@ -128,7 +218,7 @@
             v-if="scope.row.status === MesProWorkOrderStatusEnum.CONFIRMED"
             link
             type="primary"
-            @click="openForm('schedule', scope.row.id)"
+            @click="handleForm('schedule', scope.row.id)"
             v-hasPermi="['mes:pro-task:create']"
           >
             排产
@@ -141,94 +231,9 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getWorkOrderList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <WorkOrderForm2 ref="formRef" @success="getWorkOrderList" />
+  <WorkOrderForm2 ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter2 } from '@/utils/formatTime'
-import { handleTree } from '@/utils/tree'
-import { DICT_TYPE } from '@/utils/dict'
-import * as ProWorkOrderApi from '@/api/mes/pro/workorder'
-import * as ProTaskApi from '@/api/mes/pro/task'
-import { MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/views/mes/utils/constants'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-import { MdClientSelect } from '@/views/mes/md/client/components'
-import { GanttChart } from './components'
-import WorkOrderForm2 from './modules/schedule-form.vue'
-
-defineOptions({ name: 'MesProTask' })
-
-const { push } = useRouter()
-
-const loading = ref(true) // 列表加载状态
-const workOrderList = ref<ProWorkOrderApi.MesProWorkOrderRespVO[]>([]) // 工单列表数据
-const total = ref(0) // 总条数
-const ganttTasks = ref<any[]>([]) // 甘特图数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  code: undefined,
-  name: undefined,
-  orderSourceCode: undefined,
-  productId: undefined,
-  clientId: undefined,
-  requestDate: undefined,
-  status: MesProWorkOrderStatusEnum.CONFIRMED, // 固定筛选：只查询"已确认"的工单
-  type: MesProWorkOrderTypeEnum.SELF // 固定筛选：只查询"自制"的工单
-})
-const queryFormRef = ref() // 搜索表单 ref
-const formRef = ref() // 表单弹窗 ref
-
-/** 查询待排产工单列表（支持父子工单树形展示） */
-const getWorkOrderList = async () => {
-  loading.value = true
-  try {
-    const data = await ProWorkOrderApi.getWorkOrderPage(queryParams)
-    workOrderList.value = handleTree(data.list, 'id', 'parentId')
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 加载甘特图预览数据 */
-const loadGanttPreview = async () => {
-  try {
-    ganttTasks.value = await ProTaskApi.getGanttTaskList(queryParams)
-  } catch {}
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getWorkOrderList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  queryParams.status = MesProWorkOrderStatusEnum.CONFIRMED
-  queryParams.type = MesProWorkOrderTypeEnum.SELF
-  handleQuery()
-}
-
-/** 打开排产/详情/完成对话框 */
-const openForm = (type: string, id: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 打开甘特图编辑页面 */
-const openGanttEdit = () => {
-  push({ name: 'MesProTaskGanttEdit' })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getWorkOrderList()
-  await loadGanttPreview()
-})
-</script>

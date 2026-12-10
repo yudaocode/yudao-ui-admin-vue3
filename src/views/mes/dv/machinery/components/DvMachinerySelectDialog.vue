@@ -1,6 +1,194 @@
 <!--
   MES 设备弹窗选择器（支持单选/多选）
 -->
+<script lang="ts" setup>
+import type { TableInstance } from 'element-plus'
+
+import type { MesDvMachineryPageReqVO, MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
+
+import { getMachineryPage } from '@/api/mes/dv/machinery'
+import { getSimpleWorkshopList } from '@/api/mes/md/workstation/workshop'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+import { MachineryTypeTree } from '../type/components'
+
+defineOptions({ name: 'DvMachinerySelectDialog' })
+
+const props = withDefaults(
+  defineProps<{
+    multiple?: boolean // true 多选（checkbox），false 单选（radio）
+  }>(),
+  {
+    multiple: true
+  }
+)
+
+const message = useMessage()
+const emit = defineEmits<{
+  selected: [rows: MesDvMachineryRespVO[]]
+}>()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const list = ref<MesDvMachineryRespVO[]>([])
+const total = ref(0)
+
+const tableRef = ref<TableInstance>()
+const selectedRows = ref<MesDvMachineryRespVO[]>([]) // 多选模式：选中行
+const selectedRadioId = ref<number>() // 单选模式：选中 ID
+const currentRadioRow = ref<MesDvMachineryRespVO>() // 单选模式：选中行对象
+const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
+
+const workshopList = ref<MesMdWorkshopRespVO[]>([])
+
+/** 多选：checkbox 变化 */
+function handleSelectionChange(rows: MesDvMachineryRespVO[]) {
+  if (props.multiple) {
+    selectedRows.value = rows
+  }
+}
+
+/** 单选：radio 变化 */
+function handleRadioChange(row: MesDvMachineryRespVO) {
+  currentRadioRow.value = row
+}
+
+/** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
+function handleRowClick(row: MesDvMachineryRespVO) {
+  if (props.multiple) {
+    return
+  }
+  selectedRadioId.value = row.id
+  currentRadioRow.value = row
+}
+
+/** 双击行：多选模式切换勾选，单选模式直接确认 */
+function handleRowDblClick(row: MesDvMachineryRespVO) {
+  if (props.multiple) {
+    tableRef.value?.toggleRowSelection(row)
+    return
+  }
+  selectedRadioId.value = row.id
+  currentRadioRow.value = row
+  confirmSelect()
+}
+
+const queryParams = reactive<MesDvMachineryPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  name: undefined,
+  workshopId: undefined,
+  machineryTypeId: undefined
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMachineryPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+    await nextTick()
+    applyPreSelection()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 恢复预选状态（当前页可见范围内） */
+function applyPreSelection() {
+  if (preSelectedIds.value.length === 0) {
+    return
+  }
+  if (props.multiple) {
+    const table = tableRef.value
+    if (!table) {
+      return
+    }
+    list.value.forEach((row) => {
+      if (preSelectedIds.value.includes(row.id)) {
+        table.toggleRowSelection(row, true)
+      }
+    })
+  } else {
+    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
+    if (match) {
+      selectedRadioId.value = match.id
+      currentRadioRow.value = match
+    }
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.code = undefined
+  queryParams.name = undefined
+  queryParams.workshopId = undefined
+  // 不重置 machineryTypeId，保持左侧树的选中状态
+  handleQuery()
+}
+
+/** 处理分类树节点点击 */
+function handleTypeNodeClick(row: any) {
+  queryParams.machineryTypeId = row?.id
+  handleQuery()
+}
+
+/** 确认选择 */
+function confirmSelect() {
+  if (props.multiple) {
+    if (selectedRows.value.length === 0) {
+      message.warning('请至少选择一条数据')
+      return
+    }
+    emit('selected', selectedRows.value)
+  } else {
+    if (!currentRadioRow.value) {
+      message.warning('请选择一条数据')
+      return
+    }
+    emit('selected', [currentRadioRow.value])
+  }
+  dialogVisible.value = false
+}
+
+/** 打开弹窗，可传入已选 ID 用于预选高亮 */
+async function open(selectedIds?: number[]) {
+  dialogVisible.value = true
+  // 重置查询条件 + 页码，避免二次打开继承上次过滤上下文
+  queryParams.code = undefined
+  queryParams.name = undefined
+  queryParams.workshopId = undefined
+  queryParams.machineryTypeId = undefined
+  queryParams.pageNo = 1
+  // 清空上一次的选中状态
+  selectedRows.value = []
+  selectedRadioId.value = undefined
+  currentRadioRow.value = undefined
+  preSelectedIds.value = selectedIds ?? []
+
+  if (workshopList.value.length === 0) {
+    workshopList.value = await getSimpleWorkshopList()
+  }
+
+  // 多选模式清空跨页缓存的勾选
+  await nextTick()
+  tableRef.value?.clearSelection()
+  await handleRefresh()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="设备选择" v-model="dialogVisible" width="80%">
     <el-row :gutter="20">
@@ -51,7 +239,7 @@
               <el-button @click="handleQuery">
                 <Icon icon="ep:search" class="mr-5px" /> 搜索
               </el-button>
-              <el-button @click="resetQuery">
+              <el-button @click="handleReset">
                 <Icon icon="ep:refresh" class="mr-5px" /> 重置
               </el-button>
             </el-form-item>
@@ -96,7 +284,7 @@
             <el-table-column label="所属车间" align="center" prop="workshopName" width="120" />
             <el-table-column label="设备状态" align="center" prop="status" width="100">
               <template #default="scope">
-                <dict-tag :type="DICT_TYPE.MES_DV_MACHINERY_STATUS" :value="scope.row.status" />
+                <DictTag :type="DICT_TYPE.MES_DV_MACHINERY_STATUS" :value="scope.row.status" />
               </template>
             </el-table-column>
             <el-table-column
@@ -107,11 +295,12 @@
               width="160"
             />
           </el-table>
+          <!-- 分页 -->
           <Pagination
             :total="total"
             v-model:page="queryParams.pageNo"
             v-model:limit="queryParams.pageSize"
-            @pagination="getList"
+            @pagination="handleRefresh"
           />
         </ContentWrap>
       </el-col>
@@ -122,191 +311,6 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import * as DvMachineryApi from '@/api/mes/dv/machinery'
-import * as MdWorkshopApi from '@/api/mes/md/workstation/workshop'
-import { MachineryTypeTree } from '../type/components'
-
-defineOptions({ name: 'DvMachinerySelectDialog' })
-
-const props = withDefaults(
-  defineProps<{
-    multiple?: boolean // true 多选（checkbox），false 单选（radio）
-  }>(),
-  {
-    multiple: true
-  }
-)
-
-const message = useMessage()
-const emit = defineEmits<{
-  selected: [rows: DvMachineryApi.MesDvMachineryRespVO[]]
-}>()
-
-const dialogVisible = ref(false) // 弹窗是否展示
-const loading = ref(false) // 列表加载中
-const list = ref<DvMachineryApi.MesDvMachineryRespVO[]>([]) // 设备列表
-const total = ref(0) // 总条数
-
-// ==================== 选中状态 ====================
-const tableRef = ref() // 表格 Ref
-const selectedRows = ref<DvMachineryApi.MesDvMachineryRespVO[]>([]) // 多选模式：选中行
-const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<DvMachineryApi.MesDvMachineryRespVO>() // 单选模式：选中行对象
-const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
-
-const workshopList = ref<MdWorkshopApi.MesMdWorkshopRespVO[]>([]) // 车间列表
-
-/** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: DvMachineryApi.MesDvMachineryRespVO[]) => {
-  if (props.multiple) {
-    selectedRows.value = rows
-  }
-}
-
-/** 单选：radio 变化 */
-const handleRadioChange = (row: DvMachineryApi.MesDvMachineryRespVO) => {
-  currentRadioRow.value = row
-}
-
-/** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: DvMachineryApi.MesDvMachineryRespVO) => {
-  if (props.multiple) {
-    return
-  }
-  selectedRadioId.value = row.id
-  currentRadioRow.value = row
-}
-
-/** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: DvMachineryApi.MesDvMachineryRespVO) => {
-  if (props.multiple) {
-    tableRef.value?.toggleRowSelection(row)
-    return
-  }
-  selectedRadioId.value = row.id
-  currentRadioRow.value = row
-  confirmSelect()
-}
-
-// ==================== 查询 ====================
-const queryParams = reactive({
-  pageNo: 1, // 页码
-  pageSize: 10, // 每页条数
-  code: undefined as string | undefined, // 设备编码
-  name: undefined as string | undefined, // 设备名称
-  workshopId: undefined as number | undefined, // 所属车间
-  machineryTypeId: undefined as number | undefined // 设备类型
-})
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await DvMachineryApi.getMachineryPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-    await nextTick()
-    applyPreSelection()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 恢复预选状态（当前页可见范围内） */
-const applyPreSelection = () => {
-  if (preSelectedIds.value.length === 0) {
-    return
-  }
-  if (props.multiple) {
-    const table = tableRef.value
-    if (!table) {
-      return
-    }
-    list.value.forEach((row) => {
-      if (preSelectedIds.value.includes(row.id)) {
-        table.toggleRowSelection(row, true)
-      }
-    })
-  } else {
-    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
-    if (match) {
-      selectedRadioId.value = match.id
-      currentRadioRow.value = match
-    }
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置查询条件 */
-const resetQuery = () => {
-  queryParams.code = undefined
-  queryParams.name = undefined
-  queryParams.workshopId = undefined
-  // 不重置 machineryTypeId，保持左侧树的选中状态
-  handleQuery()
-}
-
-/** 处理分类树节点点击 */
-const handleTypeNodeClick = (row: any) => {
-  queryParams.machineryTypeId = row?.id
-  handleQuery()
-}
-
-/** 确认选择 */
-const confirmSelect = () => {
-  if (props.multiple) {
-    if (selectedRows.value.length === 0) {
-      message.warning('请至少选择一条数据')
-      return
-    }
-    emit('selected', selectedRows.value)
-  } else {
-    if (!currentRadioRow.value) {
-      message.warning('请选择一条数据')
-      return
-    }
-    emit('selected', [currentRadioRow.value])
-  }
-  dialogVisible.value = false
-}
-
-// ==================== 打开弹窗 ====================
-
-/** 打开弹窗，可传入已选 ID 用于预选高亮 */
-const open = async (selectedIds?: number[]) => {
-  dialogVisible.value = true
-  // 重置查询条件 + 页码，避免二次打开继承上次过滤上下文
-  queryParams.code = undefined
-  queryParams.name = undefined
-  queryParams.workshopId = undefined
-  queryParams.machineryTypeId = undefined
-  queryParams.pageNo = 1
-  // 清空上一次的选中状态
-  selectedRows.value = []
-  selectedRadioId.value = undefined
-  currentRadioRow.value = undefined
-  preSelectedIds.value = selectedIds ?? []
-
-  if (workshopList.value.length === 0) {
-    workshopList.value = await MdWorkshopApi.getSimpleWorkshopList()
-  }
-
-  // 多选模式清空跨页缓存的勾选
-  await nextTick()
-  tableRef.value?.clearSelection()
-  await getList()
-}
-defineExpose({ open })
-</script>
 
 <style lang="scss" scoped>
 /* 隐藏 radio 的 label 文字，只保留圆圈 */

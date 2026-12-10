@@ -44,10 +44,13 @@ export interface MesWmTransferRespVO {
 
 /** 查询转移单分页 */
 export const getTransferPage = async (params: MesWmTransferPageReqVO) => {
-  return await request.get<PageResult<MesWmTransferRespVO[]>>({ url: '/mes/wm/transfer/page', params })
+  return await request.get<PageResult<MesWmTransferRespVO[]>>({
+    url: '/mes/wm/transfer/page',
+    params
+  })
 }
 
-/** 查询转移单详情 */
+/** 查询转移单 */
 export const getTransfer = async (id: number) => {
   return await request.get<MesWmTransferRespVO>({ url: '/mes/wm/transfer/get?id=' + id })
 }
@@ -57,7 +60,7 @@ export const createTransfer = async (data: MesWmTransferSaveReqVO) => {
   return await request.post<number>({ url: '/mes/wm/transfer/create', data })
 }
 
-/** 修改转移单 */
+/** 更新转移单 */
 export const updateTransfer = async (data: MesWmTransferSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/transfer/update', data })
 }
@@ -72,7 +75,7 @@ export const submitTransfer = async (id: number) => {
   return await request.put<boolean>({ url: '/mes/wm/transfer/submit?id=' + id })
 }
 
-/** 到货确认 */
+/** 确认转移单 */
 export const confirmTransfer = async (id: number) => {
   return await request.put<boolean>({ url: '/mes/wm/transfer/confirm?id=' + id })
 }
@@ -82,7 +85,7 @@ export const stockTransfer = async (id: number) => {
   return await request.put<boolean>({ url: '/mes/wm/transfer/stock?id=' + id })
 }
 
-/** 完成转移 */
+/** 完成转移单 */
 export const finishTransfer = async (id: number) => {
   return await request.put<boolean>({ url: '/mes/wm/transfer/finish?id=' + id })
 }

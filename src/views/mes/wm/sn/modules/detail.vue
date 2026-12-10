@@ -1,3 +1,51 @@
+<!-- SN 码明细详情页 -->
+<script lang="ts" setup>
+import type { MesWmSnGroupRespVO, MesWmSnRespVO } from '@/api/mes/wm/sn'
+
+import { getSnListByUuid } from '@/api/mes/wm/sn'
+import { dateFormatter } from '@/utils/formatTime'
+import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
+import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
+
+defineOptions({ name: 'WmSnDetailDialog' })
+
+const dialogVisible = ref(false)
+const detailLoading = ref(false)
+const detailGroup = ref<MesWmSnGroupRespVO>()
+const detailList = ref<MesWmSnRespVO[]>([])
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
+
+/** 查看 SN 码明细 */
+async function open(row: MesWmSnGroupRespVO) {
+  if (!row.uuid) {
+    return
+  }
+  dialogVisible.value = true
+  detailGroup.value = row
+  detailLoading.value = true
+  try {
+    detailList.value = await getSnListByUuid(row.uuid)
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+/** 查看 SN 码条码 */
+async function handleBarcode(row: MesWmSnRespVO) {
+  if (!row.id) {
+    return
+  }
+  await barcodeDetailRef.value?.openByBusiness(
+    row.id,
+    BarcodeBizTypeEnum.SN,
+    row.code,
+    row.itemName
+  )
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="SN 码明细" width="1000px">
     <el-descriptions :column="3" border class="mb-20px">
@@ -43,43 +91,3 @@
   <!-- 条码详情弹窗 -->
   <BarcodeDetail ref="barcodeDetailRef" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import * as WmSnApi from '@/api/mes/wm/sn'
-import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
-import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'WmSnDetailDialog' })
-
-const dialogVisible = ref(false) // 明细弹窗是否展示
-const detailLoading = ref(false) // 明细列表的加载中
-const detailGroup = ref<WmSnApi.MesWmSnGroupRespVO>()
-const detailList = ref<WmSnApi.MesWmSnRespVO[]>([]) // 明细列表的数据
-
-/** 查看 SN 码明细 */
-const open = async (row: WmSnApi.MesWmSnGroupRespVO) => {
-  if (!row.uuid) {
-    return
-  }
-  dialogVisible.value = true
-  detailGroup.value = row
-  detailLoading.value = true
-  try {
-    detailList.value = await WmSnApi.getSnListByUuid(row.uuid)
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-defineExpose({ open })
-
-/** 查看 SN 码条码 */
-const barcodeDetailRef = ref()
-const handleBarcode = async (row: WmSnApi.MesWmSnRespVO) => {
-  if (!row.id) {
-    return
-  }
-  await barcodeDetailRef.value.openByBusiness(row.id, BarcodeBizTypeEnum.SN, row.code, row.itemName)
-}
-</script>

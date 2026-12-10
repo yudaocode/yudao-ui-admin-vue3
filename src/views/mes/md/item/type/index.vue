@@ -1,12 +1,88 @@
-<!-- MES 物料产品分类列表 -->
-<template>
-  <doc-alert
-    title="【基础】物料产品、分类、计量单位"
-    url="https://doc.iocoder.cn/mes/md/product/"
-  />
+<!-- 物料产品分类树表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
+
+import { deleteItemType, getItemTypeList } from '@/api/mes/md/item/type'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { handleTree } from '@/utils/tree'
+
+import MdItemTypeForm from './modules/form.vue'
+
+defineOptions({ name: 'MesMdItemType' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<MesMdItemTypeRespVO[]>([])
+const queryParams = reactive({
+  name: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const isExpandAll = ref(true) // 是否展开，默认全部展开
+const refreshTable = ref(true) // 重新渲染表格状态
+const formRef = ref<InstanceType<typeof MdItemTypeForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getItemTypeList(queryParams)
+    list.value = handleTree(data)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑物料产品分类 */
+function handleForm(id?: number, parentId?: number) {
+  formRef.value?.open(id, parentId)
+}
+
+/** 删除物料产品分类 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteItemType(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 展开或折叠全部物料产品分类 */
+async function handleToggleExpandAll() {
+  refreshTable.value = false
+  isExpandAll.value = !isExpandAll.value
+  await nextTick()
+  refreshTable.value = true
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <DocAlert title="【基础】物料产品、分类、计量单位" url="https://doc.iocoder.cn/mes/md/product/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -35,16 +111,16 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['mes:md-item-type:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
-        <el-button type="danger" plain @click="toggleExpandAll">
+        <el-button type="danger" plain @click="handleToggleExpandAll">
           <Icon icon="ep:sort" class="mr-5px" /> 展开/折叠
         </el-button>
       </el-form-item>
@@ -66,13 +142,13 @@
       <el-table-column label="分类编码" align="center" prop="code" />
       <el-table-column label="物料/产品" align="center" prop="itemOrProduct">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="scope.row.itemOrProduct" />
+          <DictTag :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="scope.row.itemOrProduct" />
         </template>
       </el-table-column>
       <el-table-column label="排序" align="center" prop="sort" />
       <el-table-column label="状态" align="center" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -87,7 +163,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('create', undefined, scope.row.id)"
+            @click="handleForm(undefined, scope.row.id)"
             v-hasPermi="['mes:md-item-type:create']"
           >
             新增子分类
@@ -95,7 +171,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:md-item-type:update']"
           >
             编辑
@@ -114,83 +190,6 @@
     </el-table>
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <MdItemTypeForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <MdItemTypeForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { handleTree } from '@/utils/tree'
-import * as MdItemTypeApi from '@/api/mes/md/item/type'
-import MdItemTypeForm from './modules/form.vue'
-
-defineOptions({ name: 'MesMdItemType' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<MdItemTypeApi.MesMdItemTypeRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  name: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await MdItemTypeApi.getItemTypeList(queryParams)
-    list.value = handleTree(data)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number, parentId?: number) => {
-  formRef.value.open(type, id, parentId)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await MdItemTypeApi.deleteItemType(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 展开/折叠操作 */
-const isExpandAll = ref(true) // 是否展开，默认全部展开
-const refreshTable = ref(true) // 重新渲染表格状态
-const toggleExpandAll = async () => {
-  refreshTable.value = false
-  isExpandAll.value = !isExpandAll.value
-  await nextTick()
-  refreshTable.value = true
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

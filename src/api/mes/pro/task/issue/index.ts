@@ -54,10 +54,13 @@ export interface MesProTaskIssueRespVO {
 
 /** 查询生产任务投料分页 */
 export const getTaskIssuePage = async (params: MesProTaskIssuePageReqVO) => {
-  return await request.get<PageResult<MesProTaskIssueRespVO[]>>({ url: `/mes/pro/task-issue/page`, params })
+  return await request.get<PageResult<MesProTaskIssueRespVO[]>>({
+    url: `/mes/pro/task-issue/page`,
+    params
+  })
 }
 
-/** 查询生产任务投料详情 */
+/** 查询生产任务投料 */
 export const getTaskIssue = async (id: number) => {
   return await request.get<MesProTaskIssueRespVO>({ url: `/mes/pro/task-issue/get?id=` + id })
 }
@@ -67,7 +70,7 @@ export const createTaskIssue = async (data: MesProTaskIssueSaveReqVO) => {
   return await request.post<number>({ url: `/mes/pro/task-issue/create`, data })
 }
 
-/** 修改生产任务投料 */
+/** 更新生产任务投料 */
 export const updateTaskIssue = async (data: MesProTaskIssueSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/pro/task-issue/update`, data })
 }
@@ -79,5 +82,7 @@ export const deleteTaskIssue = async (id: number) => {
 
 /** 按任务查询投料列表 */
 export const getTaskIssueListByTask = async (taskId: number) => {
-  return await request.get<MesProTaskIssueRespVO[]>({ url: `/mes/pro/task-issue/list-by-task?taskId=` + taskId })
+  return await request.get<MesProTaskIssueRespVO[]>({
+    url: `/mes/pro/task-issue/list-by-task?taskId=` + taskId
+  })
 }

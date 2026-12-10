@@ -1,9 +1,122 @@
-<!-- MES 工艺路线产品列表 -->
+<!-- 工艺路线产品列表 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesProRouteProductRespVO } from '@/api/mes/pro/route/product'
+
+import {
+  createRouteProduct,
+  deleteRouteProduct,
+  getRouteProductListByRoute,
+  updateRouteProduct
+} from '@/api/mes/pro/route/product'
+import { getStrDictOptions, DICT_TYPE } from '@/utils/dict'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+
+import RouteProductBomList from './product-bom-list.vue'
+
+defineOptions({ name: 'RouteProductList' })
+
+const props = defineProps<{
+  routeId: number
+  formType: string
+}>()
+
+const { t } = useI18n()
+const message = useMessage()
+const isEditable = computed(() => ['create', 'update'].includes(props.formType))
+
+const loading = ref(false)
+const list = ref<MesProRouteProductRespVO[]>([])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    list.value = await getRouteProductListByRoute(props.routeId)
+  } finally {
+    loading.value = false
+  }
+}
+
+const formVisible = ref(false)
+const formTitle = ref('')
+const formLoading = ref(false)
+const formType2 = ref('') // 表单的类型：create - 新增；update - 修改
+const formData = ref<any>({})
+const formRules = reactive<FormRules>({
+  itemId: [{ required: true, message: '产品不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 新增或编辑关联产品 */
+function handleForm(type: string, row?: MesProRouteProductRespVO) {
+  formVisible.value = true
+  formTitle.value = type === 'create' ? '关联产品' : '编辑产品'
+  formType2.value = type
+  if (type === 'create') {
+    formData.value = {
+      routeId: props.routeId,
+      quantity: 1,
+      productionTime: 1,
+      timeUnitType: 'MINUTE'
+    }
+  } else {
+    formData.value = { ...row }
+  }
+  formRef.value?.resetFields()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    if (formType2.value === 'create') {
+      await createRouteProduct(formData.value)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateRouteProduct(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    formVisible.value = false
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除关联产品 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteRouteProduct(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 监听路线编号变化 */
+watch(
+  () => props.routeId,
+  (val) => {
+    if (val) {
+      handleRefresh()
+    }
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div>
     <!-- 操作栏 -->
     <el-row v-if="isEditable" class="mb-10px">
-      <el-button type="primary" plain @click="openForm('create')">
+      <el-button type="primary" plain @click="handleForm('create')">
         <Icon icon="ep:plus" class="mr-5px" /> 关联产品
       </el-button>
     </el-row>
@@ -18,20 +131,20 @@
         <template #default="scope">
           <span v-if="scope.row.productionTime">
             {{ scope.row.productionTime }}
-            <dict-tag :type="DICT_TYPE.MES_TIME_UNIT_TYPE" :value="scope.row.timeUnitType" />
+            <DictTag :type="DICT_TYPE.MES_TIME_UNIT_TYPE" :value="scope.row.timeUnitType" />
           </span>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" min-width="120" />
       <el-table-column v-if="isEditable" label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('update', scope.row)">编辑</el-button>
+          <el-button link type="primary" @click="handleForm('update', scope.row)">编辑</el-button>
           <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <!-- 表单弹窗：添加/修改 -->
+    <!-- 表单弹窗 -->
     <Dialog :title="formTitle" v-model="formVisible" width="960px">
       <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
         <el-row :gutter="20">
@@ -94,106 +207,3 @@
     </Dialog>
   </div>
 </template>
-
-<script setup lang="ts">
-import { getStrDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as ProRouteProductApi from '@/api/mes/pro/route/product'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-import RouteProductBomList from './product-bom-list.vue'
-
-defineOptions({ name: 'RouteProductList' })
-
-const props = defineProps<{
-  routeId: number
-  formType: string
-}>()
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const isEditable = computed(() => ['create', 'update'].includes(props.formType)) // 是否为编辑模式
-
-// ==================== 列表 ====================
-const loading = ref(false) // 列表的加载中
-const list = ref<ProRouteProductApi.MesProRouteProductRespVO[]>([]) // 列表的数据
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    list.value = await ProRouteProductApi.getRouteProductListByRoute(props.routeId)
-  } finally {
-    loading.value = false
-  }
-}
-
-// ==================== 添加/编辑表单 ====================
-const formVisible = ref(false) // 表单弹窗的是否展示
-const formTitle = ref('') // 表单弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType2 = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<any>({}) // 表单数据
-const formRules = reactive({
-  itemId: [{ required: true, message: '产品不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 添加/修改操作 */
-const openForm = (type: string, row?: ProRouteProductApi.MesProRouteProductRespVO) => {
-  formVisible.value = true
-  formTitle.value = type === 'create' ? '关联产品' : '编辑产品'
-  formType2.value = type
-  if (type === 'create') {
-    formData.value = {
-      routeId: props.routeId,
-      quantity: 1,
-      productionTime: 1,
-      timeUnitType: 'MINUTE'
-    }
-  } else {
-    formData.value = { ...row }
-  }
-  formRef.value?.resetFields()
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  formLoading.value = true
-  try {
-    if (formType2.value === 'create') {
-      await ProRouteProductApi.createRouteProduct(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
-      await ProRouteProductApi.updateRouteProduct(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    formVisible.value = false
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await ProRouteProductApi.deleteRouteProduct(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 监听路线编号变化 */
-watch(
-  () => props.routeId,
-  (val) => {
-    if (val) {
-      getList()
-    }
-  },
-  { immediate: true }
-)
-</script>

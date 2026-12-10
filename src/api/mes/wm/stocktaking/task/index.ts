@@ -53,38 +53,52 @@ export interface MesWmStockTakingTaskRespVO {
   createTime: string // 创建时间
 }
 
+/** 查询盘点任务分页 */
 export const getStockTakingPage = async (params: MesWmStockTakingTaskPageReqVO) => {
-  return await request.get<PageResult<MesWmStockTakingTaskRespVO[]>>({ url: '/mes/wm/stocktaking-task/page', params })
+  return await request.get<PageResult<MesWmStockTakingTaskRespVO[]>>({
+    url: '/mes/wm/stocktaking-task/page',
+    params
+  })
 }
 
+/** 查询盘点任务 */
 export const getStockTaking = async (id: number) => {
-  return await request.get<MesWmStockTakingTaskRespVO>({ url: '/mes/wm/stocktaking-task/get?id=' + id })
+  return await request.get<MesWmStockTakingTaskRespVO>({
+    url: '/mes/wm/stocktaking-task/get?id=' + id
+  })
 }
 
+/** 新增盘点任务 */
 export const createStockTaking = async (data: MesWmStockTakingTaskSaveReqVO) => {
   return await request.post<number>({ url: '/mes/wm/stocktaking-task/create', data })
 }
 
+/** 更新盘点任务 */
 export const updateStockTaking = async (data: MesWmStockTakingTaskSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/stocktaking-task/update', data })
 }
 
+/** 删除盘点任务 */
 export const deleteStockTaking = async (id: number) => {
   return await request.delete<boolean>({ url: '/mes/wm/stocktaking-task/delete?id=' + id })
 }
 
+/** 提交盘点任务 */
 export const submitStockTaking = async (id: number) => {
   return await request.put<boolean>({ url: '/mes/wm/stocktaking-task/submit', params: { id } })
 }
 
+/** 取消盘点任务 */
 export const cancelStockTaking = async (id: number) => {
   return await request.put<boolean>({ url: '/mes/wm/stocktaking-task/cancel', params: { id } })
 }
 
+/** 完成盘点任务 */
 export const finishStockTaking = async (id: number) => {
   return await request.put<boolean>({ url: '/mes/wm/stocktaking-task/finish', data: { id } })
 }
 
+/** 导出盘点任务 Excel */
 export const exportStockTaking = async (params: MesWmStockTakingTaskPageReqVO) => {
   return await request.download({ url: '/mes/wm/stocktaking-task/export-excel', params })
 }

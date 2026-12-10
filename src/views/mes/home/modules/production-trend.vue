@@ -1,22 +1,10 @@
 <!-- 首页生产趋势图表 -->
-<template>
-  <el-card shadow="hover">
-    <template #header>
-      <div class="flex justify-between items-center">
-        <span class="text-16px font-600">生产趋势</span>
-        <el-radio-group v-model="trendDays" size="small" @change="loadData">
-          <el-radio-button :value="7">近 7 天</el-radio-button>
-          <el-radio-button :value="30">近 30 天</el-radio-button>
-        </el-radio-group>
-      </div>
-    </template>
-    <Echart :options="trendChartOptions" :height="320" />
-  </el-card>
-</template>
-
 <script lang="ts" setup>
-import { EChartsOption } from 'echarts'
-import * as MesHomeStatisticsApi from '@/api/mes/home'
+import type { EChartsOption } from 'echarts'
+
+import type { MesHomeProductionTrendRespVO } from '@/api/mes/home'
+
+import { getProductionTrend } from '@/api/mes/home'
 
 defineOptions({ name: 'HomeProductionTrend' })
 
@@ -57,10 +45,8 @@ const trendChartOptions = reactive<EChartsOption>({
 }) as EChartsOption // ECharts 图表配置（reactive 以支持动态更新数据）
 
 /** 加载生产趋势数据并更新图表 */
-const loadData = async () => {
-  const data: MesHomeStatisticsApi.MesHomeProductionTrendRespVO[] = await MesHomeStatisticsApi.getProductionTrend(
-    trendDays.value
-  )
+async function loadData() {
+  const data: MesHomeProductionTrendRespVO[] = await getProductionTrend(trendDays.value)
   const dates = data.map((d) => d.date.substring(5))
   const quantities = data.map((d) => d.quantity)
   const qualified = data.map((d) => d.qualifiedQuantity)
@@ -72,7 +58,20 @@ const loadData = async () => {
 }
 
 /** 组件挂载时自动加载数据 */
-onMounted(() => {
-  loadData()
-})
+onMounted(loadData)
 </script>
+
+<template>
+  <el-card shadow="hover">
+    <template #header>
+      <div class="flex justify-between items-center">
+        <span class="text-16px font-600">生产趋势</span>
+        <el-radio-group v-model="trendDays" size="small" @change="loadData">
+          <el-radio-button :value="7">近 7 天</el-radio-button>
+          <el-radio-button :value="30">近 30 天</el-radio-button>
+        </el-radio-group>
+      </div>
+    </template>
+    <Echart :options="trendChartOptions" :height="320" />
+  </el-card>
+</template>

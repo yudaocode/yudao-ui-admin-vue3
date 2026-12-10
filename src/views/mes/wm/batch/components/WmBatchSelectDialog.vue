@@ -8,6 +8,257 @@
   Expose:
     open(selectedIds?, itemId?) — 打开弹窗，可传入已选 ID 用于预选高亮，itemId 用于默认过滤物料
 -->
+<script lang="ts" setup>
+import type { MesWmBatchPageReqVO, MesWmBatchRespVO } from '@/api/mes/wm/batch'
+
+import { getBatchPage } from '@/api/mes/wm/batch'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+import { ProTaskSelect } from '@/views/mes/pro/task/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
+import { TmToolSelect } from '@/views/mes/tm/tool/components'
+
+defineOptions({ name: 'WmBatchSelectDialog' })
+
+const props = withDefaults(
+  defineProps<{
+    multiple?: boolean // true 多选（checkbox），false 单选（radio）
+  }>(),
+  {
+    multiple: true
+  }
+)
+
+const message = useMessage()
+const emit = defineEmits<{
+  selected: [rows: MesWmBatchRespVO[]]
+}>()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const list = ref<MesWmBatchRespVO[]>([])
+const total = ref(0)
+
+const tableRef = ref()
+const selectedRows = ref<MesWmBatchRespVO[]>([]) // 多选模式：选中行
+const selectedRadioId = ref<number>() // 单选模式：选中 ID
+const currentRadioRow = ref<MesWmBatchRespVO>() // 单选模式：选中行对象
+const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
+
+/** 多选：checkbox 变化 */
+function handleSelectionChange(rows: MesWmBatchRespVO[]) {
+  if (props.multiple) {
+    selectedRows.value = rows
+  }
+}
+
+/** 单选：radio 变化 */
+function handleRadioChange(row: MesWmBatchRespVO) {
+  currentRadioRow.value = row
+}
+
+/** 单击行：单选模式下点击整行即选中 */
+function handleRowClick(row: MesWmBatchRespVO) {
+  if (props.multiple) {
+    return
+  }
+  selectedRadioId.value = row.id
+  currentRadioRow.value = row
+}
+
+/** 双击行：多选模式切换勾选，单选模式直接确认 */
+function handleRowDblClick(row: MesWmBatchRespVO) {
+  if (props.multiple) {
+    tableRef.value?.toggleRowSelection(row)
+    return
+  }
+  selectedRadioId.value = row.id
+  currentRadioRow.value = row
+  confirmSelect()
+}
+
+const queryParams = reactive<MesWmBatchPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  itemId: undefined,
+  vendorId: undefined,
+  clientId: undefined,
+  workOrderId: undefined,
+  taskId: undefined,
+  workstationId: undefined,
+  toolId: undefined,
+  moldId: undefined,
+  salesOrderCode: undefined,
+  purchaseOrderCode: undefined,
+  lotNumber: undefined,
+  qualityStatus: undefined,
+  produceDate: undefined,
+  expireDate: undefined,
+  receiptDate: undefined
+})
+const externalClientId = ref<number | undefined>() // 记录外部传入的 clientId
+const externalVendorId = ref<number | undefined>() // 记录外部传入的 vendorId
+const externalSalesOrderCode = ref<string | undefined>() // 记录外部传入的 salesOrderCode
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getBatchPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+    await nextTick()
+    applyPreSelection()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 恢复预选状态（当前页可见范围内） */
+function applyPreSelection() {
+  if (preSelectedIds.value.length === 0) {
+    return
+  }
+  if (props.multiple) {
+    const table = tableRef.value
+    if (!table) {
+      return
+    }
+    list.value.forEach((row) => {
+      if (preSelectedIds.value.includes(row.id)) {
+        table.toggleRowSelection(row, true)
+      }
+    })
+  } else {
+    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
+    if (match) {
+      selectedRadioId.value = match.id
+      currentRadioRow.value = match
+    }
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.code = undefined
+  queryParams.itemId = undefined
+  queryParams.vendorId = externalVendorId.value
+  queryParams.clientId = externalClientId.value
+  queryParams.workOrderId = undefined
+  queryParams.taskId = undefined
+  queryParams.workstationId = undefined
+  queryParams.toolId = undefined
+  queryParams.moldId = undefined
+  queryParams.salesOrderCode = externalSalesOrderCode.value
+  queryParams.purchaseOrderCode = undefined
+  queryParams.lotNumber = undefined
+  queryParams.qualityStatus = undefined
+  queryParams.produceDate = undefined
+  queryParams.expireDate = undefined
+  queryParams.receiptDate = undefined
+  handleQuery()
+}
+
+/** 确认选择 */
+function confirmSelect() {
+  if (props.multiple) {
+    if (selectedRows.value.length === 0) {
+      message.warning('请至少选择一条数据')
+      return
+    }
+    emit('selected', selectedRows.value)
+  } else {
+    if (!currentRadioRow.value) {
+      message.warning('请选择一条数据')
+      return
+    }
+    emit('selected', [currentRadioRow.value])
+  }
+  dialogVisible.value = false
+}
+
+const alertTitle = computed(() => {
+  const parts: string[] = []
+  if (externalClientId.value != null) {
+    parts.push('客户')
+  }
+  if (externalVendorId.value != null) {
+    parts.push('供应商')
+  }
+  if (externalSalesOrderCode.value != null) {
+    parts.push('销售订单')
+  }
+  return `已按${parts.join('/')}预过滤`
+}) // 拼装 el-alert 提示文字
+
+const showAlert = computed(() => {
+  return (
+    externalClientId.value != null ||
+    externalVendorId.value != null ||
+    externalSalesOrderCode.value != null
+  )
+})
+
+/**
+ * 打开弹窗
+ * @param selectedIds 已选 ID，用于预选高亮
+ * @param itemId 默认过滤的物料 ID
+ * @param clientId 默认过滤的客户 ID
+ * @param vendorId 默认过滤的供应商 ID
+ * @param salesOrderCode 默认过滤的销售订单编号
+ */
+async function open(
+  selectedIds?: number[],
+  itemId?: number,
+  clientId?: number,
+  vendorId?: number,
+  salesOrderCode?: string
+) {
+  dialogVisible.value = true
+  externalClientId.value = clientId
+  externalVendorId.value = vendorId
+  externalSalesOrderCode.value = salesOrderCode
+  // 重置查询条件 + 页码
+  queryParams.code = undefined
+  queryParams.itemId = itemId ?? undefined
+  queryParams.vendorId = vendorId ?? undefined
+  queryParams.clientId = clientId ?? undefined
+  queryParams.workOrderId = undefined
+  queryParams.taskId = undefined
+  queryParams.workstationId = undefined
+  queryParams.toolId = undefined
+  queryParams.moldId = undefined
+  queryParams.salesOrderCode = salesOrderCode ?? undefined
+  queryParams.purchaseOrderCode = undefined
+  queryParams.lotNumber = undefined
+  queryParams.qualityStatus = undefined
+  queryParams.produceDate = undefined
+  queryParams.expireDate = undefined
+  queryParams.receiptDate = undefined
+  queryParams.pageNo = 1
+  // 清空上一次的选中状态
+  selectedRows.value = []
+  selectedRadioId.value = undefined
+  currentRadioRow.value = undefined
+  preSelectedIds.value = selectedIds ?? []
+  await nextTick()
+  tableRef.value?.clearSelection()
+  await handleRefresh()
+}
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="批次选择" v-model="dialogVisible" width="75%">
     <ContentWrap>
@@ -162,7 +413,7 @@
           <el-button @click="handleQuery">
             <Icon icon="ep:search" class="mr-5px" /> 搜索
           </el-button>
-          <el-button @click="resetQuery">
+          <el-button @click="handleReset">
             <Icon icon="ep:refresh" class="mr-5px" /> 重置
           </el-button>
         </el-form-item>
@@ -219,7 +470,7 @@
         <el-table-column label="生产批号" align="center" prop="lotNumber" width="120" />
         <el-table-column label="质量状态" align="center" prop="qualityStatus" width="100">
           <template #default="scope">
-            <dict-tag :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="scope.row.qualityStatus" />
+            <DictTag :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="scope.row.qualityStatus" />
           </template>
         </el-table-column>
         <el-table-column label="生产日期" align="center" prop="produceDate" width="120">
@@ -238,11 +489,12 @@
           </template>
         </el-table-column>
       </el-table>
+      <!-- 分页 -->
       <Pagination
         :total="total"
         v-model:page="queryParams.pageNo"
         v-model:limit="queryParams.pageSize"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
     <template #footer>
@@ -251,260 +503,6 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { formatDate } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as BatchApi from '@/api/mes/wm/batch'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-import { MdVendorSelect } from '@/views/mes/md/vendor/components'
-import { MdClientSelect } from '@/views/mes/md/client/components'
-import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
-import { ProTaskSelect } from '@/views/mes/pro/task/components'
-import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
-import { TmToolSelect } from '@/views/mes/tm/tool/components'
-
-defineOptions({ name: 'WmBatchSelectDialog' })
-
-const props = withDefaults(
-  defineProps<{
-    multiple?: boolean // true 多选（checkbox），false 单选（radio）
-  }>(),
-  {
-    multiple: true
-  }
-)
-
-const message = useMessage()
-const emit = defineEmits<{
-  selected: [rows: BatchApi.MesWmBatchRespVO[]]
-}>()
-
-const dialogVisible = ref(false) // 弹窗是否展示
-const loading = ref(false) // 列表加载中
-const list = ref<BatchApi.MesWmBatchRespVO[]>([]) // 批次列表
-const total = ref(0) // 总条数
-
-// ==================== 选中状态 ====================
-const tableRef = ref() // 表格 Ref
-const selectedRows = ref<BatchApi.MesWmBatchRespVO[]>([]) // 多选模式：选中行
-const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<BatchApi.MesWmBatchRespVO>() // 单选模式：选中行对象
-const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
-
-/** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: BatchApi.MesWmBatchRespVO[]) => {
-  if (props.multiple) {
-    selectedRows.value = rows
-  }
-}
-
-/** 单选：radio 变化 */
-const handleRadioChange = (row: BatchApi.MesWmBatchRespVO) => {
-  currentRadioRow.value = row
-}
-
-/** 单击行：单选模式下点击整行即选中 */
-const handleRowClick = (row: BatchApi.MesWmBatchRespVO) => {
-  if (props.multiple) {
-    return
-  }
-  selectedRadioId.value = row.id
-  currentRadioRow.value = row
-}
-
-/** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: BatchApi.MesWmBatchRespVO) => {
-  if (props.multiple) {
-    tableRef.value?.toggleRowSelection(row)
-    return
-  }
-  selectedRadioId.value = row.id
-  currentRadioRow.value = row
-  confirmSelect()
-}
-
-// ==================== 批次查询 ====================
-const queryParams = reactive({
-  pageNo: 1, // 页码
-  pageSize: 10, // 每页条数
-  code: undefined as string | undefined, // 批次编码
-  itemId: undefined as number | undefined, // 物料 ID（MdItemSelect）
-  vendorId: undefined as number | undefined, // 供应商 ID（MdVendorSelect）
-  clientId: undefined as number | undefined, // 客户 ID（MdClientSelect）
-  workOrderId: undefined as number | undefined, // 工单 ID（ProWorkOrderSelect）
-  taskId: undefined as number | undefined, // 生产任务 ID（ProTaskSelect）
-  workstationId: undefined as number | undefined, // 工作站 ID（MdWorkstationSelect）
-  toolId: undefined as number | undefined, // 工具 ID（TmToolSelect）
-  moldId: undefined as number | undefined, // 模具 ID
-  salesOrderCode: undefined as string | undefined, // 销售订单编号
-  purchaseOrderCode: undefined as string | undefined, // 采购订单编号
-  lotNumber: undefined as string | undefined, // 生产批号
-  qualityStatus: undefined as number | undefined, // 质量状态
-  produceDate: undefined as string[] | undefined, // 生产日期范围
-  expireDate: undefined as string[] | undefined, // 有效期范围
-  receiptDate: undefined as string[] | undefined // 入库日期范围
-})
-
-/** 查询批次列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await BatchApi.getBatchPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-    await nextTick()
-    applyPreSelection()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 恢复预选状态（当前页可见范围内） */
-const applyPreSelection = () => {
-  if (preSelectedIds.value.length === 0) {
-    return
-  }
-  if (props.multiple) {
-    const table = tableRef.value
-    if (!table) {
-      return
-    }
-    list.value.forEach((row) => {
-      if (preSelectedIds.value.includes(row.id)) {
-        table.toggleRowSelection(row, true)
-      }
-    })
-  } else {
-    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
-    if (match) {
-      selectedRadioId.value = match.id
-      currentRadioRow.value = match
-    }
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置查询条件 */
-const resetQuery = () => {
-  queryParams.code = undefined
-  queryParams.itemId = undefined
-  queryParams.vendorId = externalVendorId.value
-  queryParams.clientId = externalClientId.value
-  queryParams.workOrderId = undefined
-  queryParams.taskId = undefined
-  queryParams.workstationId = undefined
-  queryParams.toolId = undefined
-  queryParams.moldId = undefined
-  queryParams.salesOrderCode = externalSalesOrderCode.value
-  queryParams.purchaseOrderCode = undefined
-  queryParams.lotNumber = undefined
-  queryParams.qualityStatus = undefined
-  queryParams.produceDate = undefined
-  queryParams.expireDate = undefined
-  queryParams.receiptDate = undefined
-  handleQuery()
-}
-
-/** 确认选择 */
-const confirmSelect = () => {
-  if (props.multiple) {
-    if (selectedRows.value.length === 0) {
-      message.warning('请至少选择一条数据')
-      return
-    }
-    emit('selected', selectedRows.value)
-  } else {
-    if (!currentRadioRow.value) {
-      message.warning('请选择一条数据')
-      return
-    }
-    emit('selected', [currentRadioRow.value])
-  }
-  dialogVisible.value = false
-}
-
-const externalClientId = ref<number | undefined>() // 记录外部传入的 clientId
-const externalVendorId = ref<number | undefined>() // 记录外部传入的 vendorId
-const externalSalesOrderCode = ref<string | undefined>() // 记录外部传入的 salesOrderCode
-
-/** 拼装 el-alert 提示文字 */
-const alertTitle = computed(() => {
-  const parts: string[] = []
-  if (externalClientId.value != null) {
-    parts.push('客户')
-  }
-  if (externalVendorId.value != null) {
-    parts.push('供应商')
-  }
-  if (externalSalesOrderCode.value != null) {
-    parts.push('销售订单')
-  }
-  return `已按${parts.join('/')}预过滤`
-})
-
-/** 是否显示 alert 提示 */
-const showAlert = computed(() => {
-  return (
-    externalClientId.value != null ||
-    externalVendorId.value != null ||
-    externalSalesOrderCode.value != null
-  )
-})
-
-/**
- * 打开弹窗
- * @param selectedIds 已选 ID，用于预选高亮
- * @param itemId 默认过滤的物料 ID
- * @param clientId 默认过滤的客户 ID
- * @param vendorId 默认过滤的供应商 ID
- * @param salesOrderCode 默认过滤的销售订单编号
- */
-const open = async (
-  selectedIds?: number[],
-  itemId?: number,
-  clientId?: number,
-  vendorId?: number,
-  salesOrderCode?: string
-) => {
-  dialogVisible.value = true
-  externalClientId.value = clientId
-  externalVendorId.value = vendorId
-  externalSalesOrderCode.value = salesOrderCode
-  // 重置查询条件 + 页码
-  queryParams.code = undefined
-  queryParams.itemId = itemId ?? undefined
-  queryParams.vendorId = vendorId ?? undefined
-  queryParams.clientId = clientId ?? undefined
-  queryParams.workOrderId = undefined
-  queryParams.taskId = undefined
-  queryParams.workstationId = undefined
-  queryParams.toolId = undefined
-  queryParams.moldId = undefined
-  queryParams.salesOrderCode = salesOrderCode ?? undefined
-  queryParams.purchaseOrderCode = undefined
-  queryParams.lotNumber = undefined
-  queryParams.qualityStatus = undefined
-  queryParams.produceDate = undefined
-  queryParams.expireDate = undefined
-  queryParams.receiptDate = undefined
-  queryParams.pageNo = 1
-  // 清空上一次的选中状态
-  selectedRows.value = []
-  selectedRadioId.value = undefined
-  currentRadioRow.value = undefined
-  preSelectedIds.value = selectedIds ?? []
-  await nextTick()
-  tableRef.value?.clearSelection()
-  await getList()
-}
-defineExpose({ open })
-</script>
 
 <style lang="scss" scoped>
 /* 隐藏 radio 的 label 文字，只保留圆圈 */

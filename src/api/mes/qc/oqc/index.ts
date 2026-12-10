@@ -76,7 +76,7 @@ export const getOqcPage = async (params: MesQcOqcPageReqVO) => {
   return await request.get<PageResult<MesQcOqcRespVO[]>>({ url: `/mes/qc/oqc/page`, params })
 }
 
-/** 查询出货检验单详情 */
+/** 查询出货检验单 */
 export const getOqc = async (id: number) => {
   return await request.get<MesQcOqcRespVO>({ url: `/mes/qc/oqc/get?id=` + id })
 }
@@ -86,7 +86,7 @@ export const createOqc = async (data: MesQcOqcSaveReqVO) => {
   return await request.post<number>({ url: `/mes/qc/oqc/create`, data })
 }
 
-/** 修改出货检验单 */
+/** 更新出货检验单 */
 export const updateOqc = async (data: MesQcOqcSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/qc/oqc/update`, data })
 }

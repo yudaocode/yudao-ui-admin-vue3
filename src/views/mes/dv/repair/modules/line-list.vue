@@ -1,4 +1,138 @@
-<!-- MES 维修工单行列表 -->
+<!-- 维修工单明细列表 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesDvRepairLinePageReqVO, MesDvRepairLineRespVO } from '@/api/mes/dv/repair/line'
+
+import {
+  createRepairLine,
+  deleteRepairLine,
+  getRepairLinePage,
+  updateRepairLine
+} from '@/api/mes/dv/repair/line'
+import { getSubject, getSubjectPage } from '@/api/mes/dv/subject'
+
+defineOptions({ name: 'RepairLineList' })
+
+const props = defineProps<{
+  repairId: number
+  disabled?: boolean
+}>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const loading = ref(false)
+const list = ref<MesDvRepairLineRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<MesDvRepairLinePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  repairId: props.repairId
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getRepairLinePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 删除维修工单明细 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteRepairLine(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const lineFormType = ref('') // 行表单的类型：create / update
+const subjectOptions = ref<any[]>([])
+const formData = ref<any>({})
+const formRules = reactive<FormRules>({
+  malfunction: [{ required: true, message: '故障描述不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 获取项目选项 */
+async function getSubjectOptions(query: string) {
+  try {
+    const data = await getSubjectPage({ name: query, pageNo: 1, pageSize: 20 })
+    subjectOptions.value = data.list
+  } catch {}
+}
+
+/** 添加或编辑维修工单明细 */
+async function openForm(type: string, row?: any) {
+  dialogVisible.value = true
+  dialogTitle.value = type === 'create' ? '添加明细' : '编辑明细'
+  lineFormType.value = type
+  if (type === 'create') {
+    formData.value = {
+      repairId: props.repairId,
+      subjectId: undefined,
+      malfunction: '',
+      malfunctionUrl: '',
+      description: '',
+      remark: ''
+    }
+  } else {
+    formData.value = { ...row }
+    if (row.subjectId) {
+      const subject = await getSubject(row.subjectId)
+      if (subject) subjectOptions.value = [subject]
+    }
+  }
+  formRef.value?.resetFields()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (lineFormType.value === 'create') {
+      await createRepairLine(formData.value)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateRepairLine(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 刷新列表
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 监听工单编号变化 */
+watch(
+  () => props.repairId,
+  (val) => {
+    if (val) {
+      queryParams.repairId = val
+      handleRefresh()
+    }
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div class="overflow-hidden">
     <!-- 操作栏 -->
@@ -20,11 +154,12 @@
         </template>
       </el-table-column>
     </el-table>
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
 
     <!-- 表单弹窗：添加/修改 -->
@@ -67,125 +202,3 @@
     </Dialog>
   </div>
 </template>
-
-<script setup lang="ts">
-import * as DvRepairLineApi from '@/api/mes/dv/repair/line'
-import * as DvSubjectApi from '@/api/mes/dv/subject'
-
-defineOptions({ name: 'RepairLineList' })
-
-const props = defineProps<{
-  repairId: number
-  disabled?: boolean
-}>()
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-// ==================== 列表 ====================
-const loading = ref(false) // 列表的加载中
-const list = ref<DvRepairLineApi.MesDvRepairLineRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  repairId: props.repairId
-})
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await DvRepairLineApi.getRepairLinePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await DvRepairLineApi.deleteRepairLine(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-// ==================== 添加/编辑表单 ====================
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const lineFormType = ref('') // 行表单的类型：create / update
-const subjectOptions = ref<any[]>([]) // 项目选项列表
-const formData = ref<any>({}) // 表单数据
-const formRules = reactive({
-  malfunction: [{ required: true, message: '故障描述不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 获取项目选项 */
-const getSubjectOptions = async (query: string) => {
-  try {
-    const data = await DvSubjectApi.getSubjectPage({ name: query, pageNo: 1, pageSize: 20 })
-    subjectOptions.value = data.list
-  } catch {}
-}
-
-/** 打开表单弹窗 */
-const openForm = async (type: string, row?: any) => {
-  dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加明细' : '编辑明细'
-  lineFormType.value = type
-  if (type === 'create') {
-    formData.value = {
-      repairId: props.repairId,
-      subjectId: undefined,
-      malfunction: '',
-      malfunctionUrl: '',
-      description: '',
-      remark: ''
-    }
-  } else {
-    formData.value = { ...row }
-    if (row.subjectId) {
-      const subject = await DvSubjectApi.getSubject(row.subjectId)
-      if (subject) subjectOptions.value = [subject]
-    }
-  }
-  formRef.value?.resetFields()
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    if (lineFormType.value === 'create') {
-      await DvRepairLineApi.createRepairLine(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
-      await DvRepairLineApi.updateRepairLine(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 监听工单编号变化 */
-watch(
-  () => props.repairId,
-  (val) => {
-    if (val) {
-      queryParams.repairId = val
-      getList()
-    }
-  },
-  { immediate: true }
-)
-</script>

@@ -44,32 +44,35 @@ export interface MesDvMachineryRespVO {
   createTime: Date // 创建时间
 }
 
-/** 查询设备台账分页 */
+/** 查询设备分页 */
 export const getMachineryPage = async (params: MesDvMachineryPageReqVO) => {
-  return await request.get<PageResult<MesDvMachineryRespVO[]>>({ url: `/mes/dv/machinery/page`, params })
+  return await request.get<PageResult<MesDvMachineryRespVO[]>>({
+    url: `/mes/dv/machinery/page`,
+    params
+  })
 }
 
-/** 查询设备台账详情 */
+/** 查询设备 */
 export const getMachinery = async (id: number) => {
   return await request.get<MesDvMachineryRespVO>({ url: `/mes/dv/machinery/get?id=` + id })
 }
 
-/** 新增设备台账 */
+/** 新增设备 */
 export const createMachinery = async (data: MesDvMachinerySaveReqVO) => {
   return await request.post<number>({ url: `/mes/dv/machinery/create`, data })
 }
 
-/** 修改设备台账 */
+/** 更新设备 */
 export const updateMachinery = async (data: MesDvMachinerySaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/dv/machinery/update`, data })
 }
 
-/** 删除设备台账 */
+/** 删除设备 */
 export const deleteMachinery = async (id: number) => {
   return await request.delete<boolean>({ url: `/mes/dv/machinery/delete?id=` + id })
 }
 
-/** 导出设备台账 Excel */
+/** 导出设备 Excel */
 export const exportMachinery = async (params: MesDvMachineryPageReqVO) => {
   return await request.download({ url: `/mes/dv/machinery/export-excel`, params })
 }

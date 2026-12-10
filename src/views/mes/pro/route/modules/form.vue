@@ -1,6 +1,129 @@
-<!-- MES 工艺路线表单 -->
+<!-- 工艺路线新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesProRouteRespVO, MesProRouteSaveReqVO } from '@/api/mes/pro/route'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { createRoute, getRoute, updateRoute, updateRouteStatus } from '@/api/mes/pro/route'
+import { CommonStatusEnum } from '@/utils/constants'
+import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+
+import RouteProcessList from './process-list.vue'
+import RouteProductList from './product-list.vue'
+
+defineOptions({ name: 'RouteForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref<string>('create') // 表单的类型：create / update / enable / detail
+const isEditable = computed(() => ['create', 'update'].includes(formType.value))
+const isEnable = computed(() => formType.value === 'enable')
+const isDetail = computed(() => ['detail', 'enable'].includes(formType.value))
+const isHeaderReadonly = computed(() => ['enable', 'detail'].includes(formType.value))
+const title = computed(() => {
+  const titles: Record<string, string> = {
+    create: '新增工艺路线',
+    update: '编辑工艺路线',
+    enable: '启用工艺路线',
+    detail: '工艺路线详情'
+  }
+  return titles[formType.value] || formType.value
+})
+const activeTab = ref('process') // 子表当前激活的 Tab
+const formLoading = ref(false)
+const defaultData: Partial<MesProRouteRespVO> = {
+  id: undefined,
+  code: '',
+  name: '',
+  description: '',
+  remark: ''
+}
+const formData = ref<Partial<MesProRouteRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '编码不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  activeTab.value = 'process'
+  resetForm()
+  // 编辑、启用、详情时，加载数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getRoute(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 生成编码 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.PRO_ROUTE_CODE)
+}
+
+/** 提交表单（新增、编辑模式） */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = { ...formData.value } as MesProRouteSaveReqVO
+    if (formType.value === 'create') {
+      const res = await createRoute(data)
+      message.success('新增成功')
+      // 创建成功后，更新表单数据和状态为编辑模式
+      formData.value.id = res
+      formType.value = 'update'
+    } else {
+      await updateRoute(data)
+      message.success('修改成功')
+    }
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 确认启用 */
+async function handleEnable() {
+  try {
+    await message.confirm(
+      '确认启用"' + formData.value.name + '"工艺路线吗？启用前请确认工序和产品 BOM 配置完整。'
+    )
+    formLoading.value = true
+    await updateRouteStatus(formData.value.id!, CommonStatusEnum.ENABLE)
+    message.success('启用成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -69,121 +192,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { CommonStatusEnum } from '@/utils/constants'
-import * as ProRouteApi from '@/api/mes/pro/route'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
-import RouteProcessList from './process-list.vue'
-import RouteProductList from './product-list.vue'
-
-defineOptions({ name: 'RouteForm' })
-const emit = defineEmits(['success'])
-
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formType = ref<string>('create') // 表单的类型：create / update / enable / detail
-const isEditable = computed(() => ['create', 'update'].includes(formType.value)) // 是否为编辑模式
-const isEnable = computed(() => formType.value === 'enable') // 是否为启用模式
-const isDetail = computed(() => ['detail', 'enable'].includes(formType.value)) // 是否为详情模式（只读）
-const isHeaderReadonly = computed(() => ['enable', 'detail'].includes(formType.value)) // 是否只读
-const dialogTitle = computed(() => {
-  const titles: Record<string, string> = {
-    create: '新增工艺路线',
-    update: '编辑工艺路线',
-    enable: '启用工艺路线',
-    detail: '工艺路线详情'
-  }
-  return titles[formType.value] || formType.value
-})
-const activeTab = ref('process') // 子表当前激活的 Tab
-const formData = ref<Partial<ProRouteApi.MesProRouteRespVO>>({
-  id: undefined,
-  code: '',
-  name: '',
-  description: '',
-  remark: ''
-})
-const formRules = reactive({
-  code: [{ required: true, message: '编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 生成编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(MesAutoCodeRuleCode.PRO_ROUTE_CODE)
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  activeTab.value = 'process'
-  resetForm()
-  // 修改/启用/详情时，加载数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await ProRouteApi.getRoute(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-/** 提交表单（create/update 模式） */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = { ...formData.value } as ProRouteApi.MesProRouteSaveReqVO
-    if (formType.value === 'create') {
-      const res = await ProRouteApi.createRoute(data)
-      message.success('新增成功')
-      // 创建成功后，更新表单数据和状态为编辑模式
-      formData.value.id = res
-      formType.value = 'update'
-    } else {
-      await ProRouteApi.updateRoute(data)
-      message.success('修改成功')
-    }
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 确认启用 */
-const handleEnable = async () => {
-  try {
-    await message.confirm(
-      '确认启用"' + formData.value.name + '"工艺路线吗？启用前请确认工序和产品 BOM 配置完整。'
-    )
-    formLoading.value = true
-    await ProRouteApi.updateRouteStatus(formData.value.id!, CommonStatusEnum.ENABLE)
-    message.success('启用成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: '',
-    name: '',
-    description: '',
-    remark: ''
-  }
-  formRef.value?.resetFields()
-}
-
-defineExpose({ open })
-</script>

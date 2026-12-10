@@ -1,3 +1,30 @@
+<!-- 批次详情页 -->
+<script lang="ts" setup>
+import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
+
+import { getBatch } from '@/api/mes/wm/batch'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'WmBatchDetail' })
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<MesWmBatchRespVO>({} as MesWmBatchRespVO)
+
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  formLoading.value = true
+  try {
+    formData.value = await getBatch(id)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="批次详情" v-model="dialogVisible" width="980px">
     <el-form :model="formData" label-width="120px" v-loading="formLoading" disabled>
@@ -111,28 +138,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { ref } from 'vue'
-import { formatDate } from '@/utils/formatTime'
-import * as BatchApi from '@/api/mes/wm/batch'
-
-defineOptions({ name: 'WmBatchDetail' })
-
-const dialogVisible = ref(false)
-const formLoading = ref(false)
-const formData = ref<BatchApi.MesWmBatchRespVO>({} as BatchApi.MesWmBatchRespVO)
-
-/** 打开弹窗 */
-const open = async (id: number) => {
-  dialogVisible.value = true
-  formLoading.value = true
-  try {
-    formData.value = await BatchApi.getBatch(id)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-defineExpose({ open })
-</script>

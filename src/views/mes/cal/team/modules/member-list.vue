@@ -1,4 +1,105 @@
-<!-- MES 排班管理-班组成员 列表 -->
+<!-- 班组成员列表 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesCalTeamMemberRespVO, MesCalTeamMemberSaveReqVO } from '@/api/mes/cal/team/member'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import {
+  createTeamMember,
+  deleteTeamMember,
+  getTeamMemberListByTeam
+} from '@/api/mes/cal/team/member'
+import { getSimpleUserList } from '@/api/system/user'
+
+defineOptions({ name: 'CalTeamMemberList' })
+
+const props = defineProps<{
+  teamId: number // 班组编号
+  formType: string // 表单类型：create / update / detail
+}>()
+
+const message = useMessage()
+
+const isEditable = computed(() => ['create', 'update'].includes(props.formType))
+
+const loading = ref(false)
+const list = ref<MesCalTeamMemberRespVO[]>([])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    list.value = await getTeamMemberListByTeam(props.teamId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 删除班组成员 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteTeamMember(id)
+    message.success('删除成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const userList = ref<UserSimpleRespVO[]>([])
+const formData = ref({
+  teamId: undefined as number | undefined,
+  userId: undefined as number | undefined,
+  remark: undefined as string | undefined
+})
+const formRules = reactive<FormRules>({
+  userId: [{ required: true, message: '用户不能为空', trigger: 'change' }]
+})
+
+/** 添加班组成员 */
+async function openForm() {
+  dialogVisible.value = true
+  formData.value = { teamId: props.teamId, userId: undefined, remark: undefined }
+  formRef.value?.resetFields()
+  userList.value = await getSimpleUserList()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    await createTeamMember(formData.value as unknown as MesCalTeamMemberSaveReqVO)
+    message.success('添加成功')
+    dialogVisible.value = false
+    // 刷新列表
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 监听 teamId 变化，加载列表 */
+watch(
+  () => props.teamId,
+  (val) => {
+    if (val) {
+      handleRefresh()
+    }
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div>
     <!-- 操作栏 -->
@@ -25,7 +126,7 @@
       </el-table-column>
     </el-table>
 
-    <!-- 表单弹窗：添加 -->
+    <!-- 表单弹窗 -->
     <Dialog title="添加成员" v-model="dialogVisible" width="500px">
       <el-form
         ref="formRef"
@@ -55,93 +156,3 @@
     </Dialog>
   </div>
 </template>
-
-<script setup lang="ts">
-import * as CalTeamMemberApi from '@/api/mes/cal/team/member'
-import { getSimpleUserList } from '@/api/system/user'
-import type { UserSimpleRespVO } from '@/api/system/user'
-
-defineOptions({ name: 'CalTeamMemberList' })
-
-const props = defineProps<{
-  teamId: number // 班组编号
-  formType: string // 表单类型：create / update / detail
-}>()
-
-const message = useMessage() // 消息弹窗
-
-const isEditable = computed(() => ['create', 'update'].includes(props.formType)) // 是否为编辑模式
-
-// ==================== 列表 ====================
-const loading = ref(false) // 列表的加载中
-const list = ref<CalTeamMemberApi.MesCalTeamMemberRespVO[]>([]) // 列表的数据
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    list.value = await CalTeamMemberApi.getTeamMemberListByTeam(props.teamId)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await CalTeamMemberApi.deleteTeamMember(id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-// ==================== 添加/修改 ====================
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formRef = ref() // 表单 Ref
-const userList = ref<UserSimpleRespVO[]>([]) // 用户下拉列表
-const formData = ref({
-  teamId: undefined as number | undefined,
-  userId: undefined as number | undefined,
-  remark: undefined as string | undefined
-})
-const formRules = reactive({
-  userId: [{ required: true, message: '用户不能为空', trigger: 'change' }]
-})
-
-/** 打开表单弹窗 */
-const openForm = async () => {
-  dialogVisible.value = true
-  formData.value = { teamId: props.teamId, userId: undefined, remark: undefined }
-  formRef.value?.resetFields()
-  userList.value = await getSimpleUserList()
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  formLoading.value = true
-  try {
-    await CalTeamMemberApi.createTeamMember(formData.value as unknown as CalTeamMemberApi.MesCalTeamMemberSaveReqVO)
-    message.success('添加成功')
-    dialogVisible.value = false
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 监听 teamId 变化，加载列表 */
-watch(
-  () => props.teamId,
-  (val) => {
-    if (val) {
-      getList()
-    }
-  },
-  { immediate: true }
-)
-</script>

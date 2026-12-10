@@ -1,6 +1,117 @@
-<!-- MES 工具类型表单 -->
+<!-- 工具类型新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesTmToolTypeRespVO, MesTmToolTypeSaveReqVO } from '@/api/mes/tm/tool/type'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { createToolType, getToolType, updateToolType } from '@/api/mes/tm/tool/type'
+import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { MesAutoCodeRuleCode, MesMaintenTypeEnum } from '@/views/mes/utils/constants'
+
+defineOptions({ name: 'ToolTypeForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 编辑；detail - 详情
+const isDetail = computed(() => formType.value === 'detail')
+const title = computed(() => {
+  const titles: Record<string, string> = {
+    create: '新增工具类型',
+    update: '编辑工具类型',
+    detail: '查看工具类型'
+  }
+  return titles[formType.value] || formType.value
+})
+const formLoading = ref(false)
+const defaultData: Partial<MesTmToolTypeRespVO> = {
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  codeFlag: true,
+  maintenType: undefined,
+  maintenPeriod: undefined,
+  remark: undefined
+}
+const formData = ref<Partial<MesTmToolTypeRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '类型编码不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '类型名称不能为空', trigger: 'blur' }],
+  codeFlag: [{ required: true, message: '是否编码管理不能为空', trigger: 'blur' }],
+  maintenType: [{ required: true, message: '保养维护类型不能为空', trigger: 'change' }],
+  maintenPeriod: [{ required: true, message: '保养周期不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 生成类型编码 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.TM_TOOL_TYPE_CODE)
+}
+
+/** 监听 codeFlag 变化，清空保养相关字段 */
+watch(
+  () => formData.value.codeFlag,
+  (val) => {
+    if (!val) {
+      formData.value.maintenType = undefined
+      formData.value.maintenPeriod = undefined
+    }
+  }
+)
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  // 修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getToolType(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesTmToolTypeSaveReqVO
+    if (formType.value === 'create') {
+      await createToolType(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateToolType(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog :title="title" v-model="dialogVisible">
     <el-form
       ref="formRef"
       :model="formData"
@@ -81,117 +192,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { getBoolDictOptions, getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as TmToolTypeApi from '@/api/mes/tm/tool/type'
-import { MesAutoCodeRuleCode, MesMaintenTypeEnum } from '@/views/mes/utils/constants'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-
-defineOptions({ name: 'ToolTypeForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = computed(() => {
-  const titles: Record<string, string> = {
-    create: '新增工具类型',
-    update: '修改工具类型',
-    detail: '查看工具类型'
-  }
-  return titles[formType.value] || formType.value
-})
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
-const isDetail = computed(() => formType.value === 'detail') // 是否详情模式（只读）
-const formData = ref<Partial<TmToolTypeApi.MesTmToolTypeRespVO>>({
-  id: undefined,
-  code: undefined,
-  name: undefined,
-  codeFlag: true,
-  maintenType: undefined,
-  maintenPeriod: undefined,
-  remark: undefined
-})
-const formRules = reactive({
-  code: [{ required: true, message: '类型编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '类型名称不能为空', trigger: 'blur' }],
-  codeFlag: [{ required: true, message: '是否编码管理不能为空', trigger: 'blur' }],
-  maintenType: [{ required: true, message: '保养维护类型不能为空', trigger: 'change' }],
-  maintenPeriod: [{ required: true, message: '保养周期不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 生成类型编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(
-    MesAutoCodeRuleCode.TM_TOOL_TYPE_CODE
-  )
-}
-
-/** 监听 codeFlag 变化，清空保养相关字段 */
-watch(
-  () => formData.value.codeFlag,
-  (val) => {
-    if (!val) {
-      formData.value.maintenType = undefined
-      formData.value.maintenPeriod = undefined
-    }
-  }
-)
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await TmToolTypeApi.getToolType(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as TmToolTypeApi.MesTmToolTypeSaveReqVO
-    if (formType.value === 'create') {
-      await TmToolTypeApi.createToolType(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await TmToolTypeApi.updateToolType(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    name: undefined,
-    codeFlag: true,
-    maintenType: undefined,
-    maintenPeriod: undefined,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

@@ -29,10 +29,13 @@ export interface MesQcOqcLineRespVO {
 
 /** 查询出货检验单行分页 */
 export const getOqcLinePage = async (params: MesQcOqcLinePageReqVO) => {
-  return await request.get<PageResult<MesQcOqcLineRespVO[]>>({ url: `/mes/qc/oqc/line/page`, params })
+  return await request.get<PageResult<MesQcOqcLineRespVO[]>>({
+    url: `/mes/qc/oqc/line/page`,
+    params
+  })
 }
 
-/** 查询出货检验单行详情 */
+/** 查询出货检验单行 */
 export const getOqcLine = async (id: number) => {
   return await request.get<MesQcOqcLineRespVO>({ url: `/mes/qc/oqc/line/get?id=` + id })
 }

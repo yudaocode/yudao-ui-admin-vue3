@@ -33,7 +33,10 @@ export interface MesMdWorkshopRespVO {
 
 /** 查询车间分页 */
 export const getWorkshopPage = async (params: MesMdWorkshopPageReqVO) => {
-  return await request.get<PageResult<MesMdWorkshopRespVO[]>>({ url: `/mes/md-workshop/page`, params })
+  return await request.get<PageResult<MesMdWorkshopRespVO[]>>({
+    url: `/mes/md-workshop/page`,
+    params
+  })
 }
 
 /** 查询车间精简列表 */
@@ -41,7 +44,7 @@ export const getSimpleWorkshopList = async () => {
   return await request.get<MesMdWorkshopRespVO[]>({ url: `/mes/md-workshop/simple-list` })
 }
 
-/** 查询车间详情 */
+/** 查询车间 */
 export const getWorkshop = async (id: number) => {
   return await request.get<MesMdWorkshopRespVO>({ url: `/mes/md-workshop/get?id=` + id })
 }
@@ -51,7 +54,7 @@ export const createWorkshop = async (data: MesMdWorkshopSaveReqVO) => {
   return await request.post<number>({ url: `/mes/md-workshop/create`, data })
 }
 
-/** 修改车间 */
+/** 更新车间 */
 export const updateWorkshop = async (data: MesMdWorkshopSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/md-workshop/update`, data })
 }

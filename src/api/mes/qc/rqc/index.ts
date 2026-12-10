@@ -73,7 +73,7 @@ export const getRqcPage = async (params: MesQcRqcPageReqVO) => {
   return await request.get<PageResult<MesQcRqcRespVO[]>>({ url: `/mes/qc/rqc/page`, params })
 }
 
-/** 查询退货检验单详情 */
+/** 查询退货检验单 */
 export const getRqc = async (id: number) => {
   return await request.get<MesQcRqcRespVO>({ url: `/mes/qc/rqc/get?id=` + id })
 }
@@ -83,7 +83,7 @@ export const createRqc = async (data: MesQcRqcSaveReqVO) => {
   return await request.post<number>({ url: `/mes/qc/rqc/create`, data })
 }
 
-/** 修改退货检验单 */
+/** 更新退货检验单 */
 export const updateRqc = async (data: MesQcRqcSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/qc/rqc/update`, data })
 }

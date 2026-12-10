@@ -66,7 +66,7 @@ export const getClientPage = async (params: MesMdClientPageReqVO) => {
   return await request.get<PageResult<MesMdClientRespVO[]>>({ url: `/mes/md-client/page`, params })
 }
 
-/** 查询客户详情 */
+/** 查询客户 */
 export const getClient = async (id: number) => {
   return await request.get<MesMdClientRespVO>({ url: `/mes/md-client/get?id=` + id })
 }
@@ -76,7 +76,7 @@ export const createClient = async (data: MesMdClientSaveReqVO) => {
   return await request.post<number>({ url: `/mes/md-client/create`, data })
 }
 
-/** 修改客户 */
+/** 更新客户 */
 export const updateClient = async (data: MesMdClientSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/md-client/update`, data })
 }

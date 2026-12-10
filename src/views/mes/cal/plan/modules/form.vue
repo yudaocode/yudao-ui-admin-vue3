@@ -1,5 +1,162 @@
+<!-- 排班计划新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesCalPlanRespVO, MesCalPlanSaveReqVO } from '@/api/mes/cal/plan'
+
+import { confirmPlan, createPlan, getPlan, updatePlan } from '@/api/mes/cal/plan'
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import {
+  MesAutoCodeRuleCode,
+  MesCalPlanStatusEnum,
+  MesCalShiftMethodEnum,
+  MesCalShiftTypeEnum
+} from '@/views/mes/utils/constants'
+
+import CalShiftList from './shift-list.vue'
+import CalPlanTeamList from './team-list.vue'
+
+defineOptions({ name: 'CalPlanForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 查看
+const isDetail = computed(() => formType.value === 'detail')
+const title = computed(() => {
+  const titles = {
+    create: '新增排班计划',
+    update: '编辑排班计划',
+    detail: '查看排班计划'
+  }
+  return titles[formType.value] || formType.value
+})
+const formLoading = ref(false)
+const activeTab = ref('shift')
+const defaultData: Partial<MesCalPlanRespVO> = {
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  calendarType: undefined,
+  startDate: undefined,
+  endDate: undefined,
+  shiftType: undefined,
+  shiftMethod: undefined,
+  shiftCount: undefined,
+  status: MesCalPlanStatusEnum.PREPARE,
+  remark: undefined
+}
+const formData = ref<Partial<MesCalPlanRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '计划编码不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '计划名称不能为空', trigger: 'blur' }],
+  calendarType: [{ required: true, message: '班组类型不能为空', trigger: 'change' }],
+  startDate: [{ required: true, message: '开始日期不能为空', trigger: 'change' }],
+  endDate: [{ required: true, message: '结束日期不能为空', trigger: 'change' }],
+  shiftType: [{ required: true, message: '轮班方式不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 轮班方式变化：单白班不倒班，清空倒班方式和倒班天数 */
+watch(
+  () => formData.value.shiftType,
+  (newVal) => {
+    if (newVal === MesCalShiftTypeEnum.SINGLE) {
+      formData.value.shiftMethod = undefined
+      formData.value.shiftCount = undefined
+    }
+  }
+)
+
+/** 倒班方式变化：仅按天倒班需要倒班天数，其他情况清空 */
+watch(
+  () => formData.value.shiftMethod,
+  (newVal) => {
+    if (newVal !== MesCalShiftMethodEnum.DAY) {
+      formData.value.shiftCount = undefined
+    }
+  }
+)
+
+/** 生成计划编码 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.CAL_PLAN_CODE)
+}
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  // 修改/查看时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getPlan(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesCalPlanSaveReqVO
+    if (formType.value === 'create') {
+      await createPlan(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updatePlan(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 确认计划（先自动保存再确认） */
+async function handleConfirm() {
+  try {
+    // 1. 先校验并保存表单
+    await formRef.value!.validate()
+    formLoading.value = true
+    const data = formData.value as unknown as MesCalPlanSaveReqVO
+    await updatePlan(data)
+    // 2. 再确认计划
+    await message.confirm('确认该排班计划？确认后将不可修改或删除。')
+    await confirmPlan(formData.value.id!)
+    message.success('确认成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -136,160 +293,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as CalPlanApi from '@/api/mes/cal/plan'
-import {
-  MesCalPlanStatusEnum,
-  MesCalShiftTypeEnum,
-  MesCalShiftMethodEnum,
-  MesAutoCodeRuleCode
-} from '@/views/mes/utils/constants'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import CalShiftList from './shift-list.vue'
-import CalPlanTeamList from './team-list.vue'
-
-defineOptions({ name: 'CalPlanForm' })
-const emit = defineEmits(['success'])
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 查看
-const isDetail = computed(() => formType.value === 'detail') // 是否为详情模式（只读）
-const dialogTitle = computed(() => {
-  const titles = {
-    create: '新增排班计划',
-    update: '修改排班计划',
-    detail: '查看排班计划'
-  }
-  return titles[formType.value] || formType.value
-}) // 弹窗的标题
-const activeTab = ref('shift') // 当前激活的资源 Tab
-const formData = ref<Partial<CalPlanApi.MesCalPlanRespVO>>({
-  id: undefined,
-  code: undefined,
-  name: undefined,
-  calendarType: undefined,
-  startDate: undefined,
-  endDate: undefined,
-  shiftType: undefined,
-  shiftMethod: undefined,
-  shiftCount: undefined,
-  status: MesCalPlanStatusEnum.PREPARE,
-  remark: undefined
-})
-const formRules = reactive({
-  code: [{ required: true, message: '计划编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '计划名称不能为空', trigger: 'blur' }],
-  calendarType: [{ required: true, message: '班组类型不能为空', trigger: 'change' }],
-  startDate: [{ required: true, message: '开始日期不能为空', trigger: 'change' }],
-  endDate: [{ required: true, message: '结束日期不能为空', trigger: 'change' }],
-  shiftType: [{ required: true, message: '轮班方式不能为空', trigger: 'change' }]
-})
-const formRef = ref()
-
-/** 轮班方式变化：单白班不倒班，清空倒班方式和倒班天数 */
-watch(
-  () => formData.value.shiftType,
-  (newVal) => {
-    if (newVal === MesCalShiftTypeEnum.SINGLE) {
-      formData.value.shiftMethod = undefined
-      formData.value.shiftCount = undefined
-    }
-  }
-)
-
-/** 倒班方式变化：仅按天倒班需要倒班天数，其他情况清空 */
-watch(
-  () => formData.value.shiftMethod,
-  (newVal) => {
-    if (newVal !== MesCalShiftMethodEnum.DAY) {
-      formData.value.shiftCount = undefined
-    }
-  }
-)
-
-/** 生成计划编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(MesAutoCodeRuleCode.CAL_PLAN_CODE)
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  resetForm()
-  // 修改/查看时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await CalPlanApi.getPlan(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-/** 提交表单 */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as CalPlanApi.MesCalPlanSaveReqVO
-    if (formType.value === 'create') {
-      await CalPlanApi.createPlan(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await CalPlanApi.updatePlan(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 确认计划（先自动保存再确认） */
-const handleConfirm = async () => {
-  try {
-    // 1. 先校验并保存表单
-    await formRef.value.validate()
-    formLoading.value = true
-    const data = formData.value as unknown as CalPlanApi.MesCalPlanSaveReqVO
-    await CalPlanApi.updatePlan(data)
-    // 2. 再确认计划
-    await message.confirm('确认该排班计划？确认后将不可修改或删除。')
-    await CalPlanApi.confirmPlan(formData.value.id!)
-    message.success('确认成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    name: undefined,
-    calendarType: undefined,
-    startDate: undefined,
-    endDate: undefined,
-    shiftType: undefined,
-    shiftMethod: undefined,
-    shiftCount: undefined,
-    status: MesCalPlanStatusEnum.PREPARE,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-defineExpose({ open })
-</script>

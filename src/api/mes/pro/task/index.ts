@@ -1,4 +1,4 @@
-import type { MesProWorkOrderPageReqVO } from '@/api/mes/pro/workorder'
+import type { MesProWorkOrderPageReqVO } from '@/api/mes/pro/work-order'
 import request from '@/config/axios'
 
 /** MES 生产任务分页 Request VO */
@@ -93,7 +93,7 @@ export const getTaskPage = async (params: MesProTaskPageReqVO) => {
   return await request.get<PageResult<MesProTaskRespVO[]>>({ url: `/mes/pro/task/page`, params })
 }
 
-/** 查询生产任务详情 */
+/** 查询生产任务 */
 export const getTask = async (id: number) => {
   return await request.get<MesProTaskRespVO>({ url: `/mes/pro/task/get?id=` + id })
 }
@@ -103,7 +103,7 @@ export const createTask = async (data: MesProTaskSaveReqVO) => {
   return await request.post<number>({ url: `/mes/pro/task/create`, data })
 }
 
-/** 修改生产任务 */
+/** 更新生产任务 */
 export const updateTask = async (data: MesProTaskSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/pro/task/update`, data })
 }
@@ -118,7 +118,7 @@ export const exportTask = async (params: MesProTaskPageReqVO) => {
   return await request.download({ url: `/mes/pro/task/export-excel`, params })
 }
 
-/** 获得甘特图任务列表（非分页） */
+/** 查询甘特图任务列表 */
 export const getGanttTaskList = async (params: MesProWorkOrderPageReqVO) => {
   return await request.get<GanttDataRespVO[]>({ url: `/mes/pro/task/gantt-list`, params })
 }

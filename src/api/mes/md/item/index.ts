@@ -51,7 +51,7 @@ export const getItemPage = async (params: MesMdItemPageReqVO) => {
   return await request.get<PageResult<MesMdItemRespVO[]>>({ url: `/mes/md/item/page`, params })
 }
 
-/** 查询物料产品详情 */
+/** 查询物料产品 */
 export const getItem = async (id: number) => {
   return await request.get<MesMdItemRespVO>({ url: `/mes/md/item/get?id=` + id })
 }
@@ -61,12 +61,12 @@ export const createItem = async (data: MesMdItemSaveReqVO) => {
   return await request.post<number>({ url: `/mes/md/item/create`, data })
 }
 
-/** 修改物料产品 */
+/** 更新物料产品 */
 export const updateItem = async (data: MesMdItemSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/md/item/update`, data })
 }
 
-/** 修改物料产品状态 */
+/** 更新物料产品状态 */
 export const updateItemStatus = async (id: number, status: number) => {
   return await request.put<boolean>({ url: `/mes/md/item/update-status`, params: { id, status } })
 }

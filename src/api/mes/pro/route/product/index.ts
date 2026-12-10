@@ -29,10 +29,12 @@ export interface MesProRouteProductRespVO {
 
 /** 按工艺路线查询产品列表 */
 export const getRouteProductListByRoute = async (routeId: number) => {
-  return await request.get<MesProRouteProductRespVO[]>({ url: `/mes/pro/route-product/list-by-route?routeId=` + routeId })
+  return await request.get<MesProRouteProductRespVO[]>({
+    url: `/mes/pro/route-product/list-by-route?routeId=` + routeId
+  })
 }
 
-/** 查询工艺路线产品详情 */
+/** 查询工艺路线产品 */
 export const getRouteProduct = async (id: number) => {
   return await request.get<MesProRouteProductRespVO>({ url: `/mes/pro/route-product/get?id=` + id })
 }
@@ -42,7 +44,7 @@ export const createRouteProduct = async (data: MesProRouteProductSaveReqVO) => {
   return await request.post<number>({ url: `/mes/pro/route-product/create`, data })
 }
 
-/** 修改工艺路线产品 */
+/** 更新工艺路线产品 */
 export const updateRouteProduct = async (data: MesProRouteProductSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/pro/route-product/update`, data })
 }

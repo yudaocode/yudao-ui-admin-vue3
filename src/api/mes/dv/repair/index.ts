@@ -65,7 +65,7 @@ export const getRepairPage = async (params: MesDvRepairPageReqVO) => {
   return await request.get<PageResult<MesDvRepairRespVO[]>>({ url: `/mes/dv/repair/page`, params })
 }
 
-/** 查询维修工单详情 */
+/** 查询维修工单 */
 export const getRepair = async (id: number) => {
   return await request.get<MesDvRepairRespVO>({ url: `/mes/dv/repair/get?id=` + id })
 }
@@ -75,7 +75,7 @@ export const createRepair = async (data: MesDvRepairSaveReqVO) => {
   return await request.post<number>({ url: `/mes/dv/repair/create`, data })
 }
 
-/** 修改维修工单 */
+/** 更新维修工单 */
 export const updateRepair = async (data: MesDvRepairSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/dv/repair/update`, data })
 }

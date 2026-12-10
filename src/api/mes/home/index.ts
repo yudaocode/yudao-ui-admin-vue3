@@ -32,17 +32,22 @@ export interface MesHomeWorkOrderStatusRespVO {
   count: number // 工单数量
 }
 
-/** 获得首页汇总统计 */
+/** 查询首页汇总统计 */
 export const getHomeSummary = async () => {
   return await request.get<MesHomeSummaryRespVO>({ url: `/mes/home-statistics/summary` })
 }
 
-/** 获得工单状态分布 */
+/** 查询工单状态分布 */
 export const getWorkOrderStatusDistribution = async () => {
-  return await request.get<MesHomeWorkOrderStatusRespVO[]>({ url: `/mes/home-statistics/work-order-status` })
+  return await request.get<MesHomeWorkOrderStatusRespVO[]>({
+    url: `/mes/home-statistics/work-order-status`
+  })
 }
 
-/** 获得生产趋势 */
+/** 查询生产趋势 */
 export const getProductionTrend = async (days?: number) => {
-  return await request.get<MesHomeProductionTrendRespVO[]>({ url: `/mes/home-statistics/production-trend`, params: { days } })
+  return await request.get<MesHomeProductionTrendRespVO[]>({
+    url: `/mes/home-statistics/production-trend`,
+    params: { days }
+  })
 }

@@ -38,12 +38,17 @@ export interface MesWmTransferDetailRespVO {
 
 /** 查询调拨明细列表（按行编号） */
 export const getTransferDetailListByLineId = async (lineId: number) => {
-  return await request.get<MesWmTransferDetailRespVO[]>({ url: '/mes/wm/transfer-detail/list-by-line', params: { lineId } })
+  return await request.get<MesWmTransferDetailRespVO[]>({
+    url: '/mes/wm/transfer-detail/list-by-line',
+    params: { lineId }
+  })
 }
 
-/** 查询调拨明细详情 */
+/** 查询调拨明细 */
 export const getTransferDetail = async (id: number) => {
-  return await request.get<MesWmTransferDetailRespVO>({ url: '/mes/wm/transfer-detail/get?id=' + id })
+  return await request.get<MesWmTransferDetailRespVO>({
+    url: '/mes/wm/transfer-detail/get?id=' + id
+  })
 }
 
 /** 新增调拨明细 */
@@ -51,7 +56,7 @@ export const createTransferDetail = async (data: MesWmTransferDetailSaveReqVO) =
   return await request.post<number>({ url: '/mes/wm/transfer-detail/create', data })
 }
 
-/** 修改调拨明细 */
+/** 更新调拨明细 */
 export const updateTransferDetail = async (data: MesWmTransferDetailSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/transfer-detail/update', data })
 }

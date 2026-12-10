@@ -1,6 +1,320 @@
-<!-- MES 生产报工表单 -->
+<!-- 生产报工新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesProFeedbackSaveReqVO } from '@/api/mes/pro/feedback'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import {
+  approveFeedback,
+  createFeedback,
+  getFeedback,
+  rejectFeedback,
+  submitFeedback,
+  updateFeedback
+} from '@/api/mes/pro/feedback'
+import { getRouteProcessByRouteAndProcess } from '@/api/mes/pro/route/process'
+import { getCurrentUserId } from '@/utils/auth'
+import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+import { ProTaskSelect } from '@/views/mes/pro/task/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
+import {
+  MesAutoCodeRuleCode,
+  MesProFeedbackStatusEnum,
+  MesProTaskStatusEnum,
+  MesProWorkOrderStatusEnum
+} from '@/views/mes/utils/constants'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+import ItemConsumeList from './item-consume-list.vue'
+import ProductProduceList from './product-produce-list.vue'
+
+defineOptions({ name: 'FeedbackForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const dialogVisible = ref(false)
+const formType = ref<string>('create') // 表单的类型：create / update / submit / approve / detail
+const isEditable = computed(() => ['create', 'update', 'submit'].includes(formType.value))
+const isDetail = computed(() => ['detail', 'approve'].includes(formType.value))
+const isHeaderReadonly = computed(() => ['submit', 'detail', 'approve'].includes(formType.value))
+const title = computed(() => {
+  const titles: Record<string, string> = {
+    create: '新增生产报工',
+    update: '编辑生产报工',
+    submit: '提交生产报工',
+    approve: '审批生产报工',
+    detail: '生产报工详情'
+  }
+  return titles[formType.value] || formType.value
+})
+const formLoading = ref(false)
+const defaultData: Record<string, any> = {
+  id: undefined,
+  code: undefined,
+  type: undefined,
+  workstationId: undefined,
+  routeId: undefined,
+  processId: undefined,
+  workOrderId: undefined,
+  taskId: undefined,
+  itemId: undefined,
+  expireDate: undefined,
+  feedbackQuantity: 0,
+  qualifiedQuantity: 0,
+  unqualifiedQuantity: 0,
+  uncheckQuantity: 0,
+  laborScrapQuantity: 0,
+  materialScrapQuantity: 0,
+  otherScrapQuantity: 0,
+  feedbackUserId: undefined,
+  feedbackTime: undefined,
+  approveUserId: undefined,
+  status: undefined,
+  remark: undefined
+}
+const formData = ref<Record<string, any>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '报工单号不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '报工类型不能为空', trigger: 'change' }],
+  workOrderId: [{ required: true, message: '生产工单不能为空', trigger: 'change' }],
+  taskId: [{ required: true, message: '生产任务不能为空', trigger: 'change' }],
+  workstationId: [{ required: true, message: '工作站不能为空', trigger: 'change' }],
+  feedbackQuantity: [{ required: true, message: '报工数量不能为空', trigger: 'blur' }],
+  feedbackUserId: [{ required: true, message: '报工人不能为空', trigger: 'change' }],
+  feedbackTime: [{ required: true, message: '报工时间不能为空', trigger: 'change' }],
+  approveUserId: [{ required: true, message: '审核人不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
+const checkFlag = ref(true) // 是否需要检验（默认 true，未选任务时只展示报工数量）
+const productInfo = ref({
+  itemCode: '',
+  itemName: '',
+  unitMeasureName: '',
+  itemSpecification: ''
+}) // 产品信息展示（只读）
+
+/** 生成报工单编号 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.PRO_FEEDBACK_CODE)
+}
+
+/** 加载工序的 checkFlag */
+async function loadCheckFlag(routeId?: number, processId?: number) {
+  if (!routeId || !processId) {
+    checkFlag.value = true
+    return
+  }
+  try {
+    const routeProcess = await getRouteProcessByRouteAndProcess(routeId, processId)
+    checkFlag.value = routeProcess?.checkFlag ?? false
+  } catch {
+    checkFlag.value = true
+  }
+}
+
+/** 工单变更：清空任务相关字段 */
+function handleWorkOrderChange() {
+  formData.value.taskId = undefined
+  formData.value.routeId = undefined
+  formData.value.processId = undefined
+  formData.value.workstationId = undefined
+  formData.value.itemId = undefined
+  checkFlag.value = true
+  productInfo.value = { itemCode: '', itemName: '', unitMeasureName: '', itemSpecification: '' }
+}
+
+/** 任务变更：自动填充关联字段 + 产品信息 */
+async function handleTaskChange(task: any) {
+  if (!task) {
+    return
+  }
+  formData.value.routeId = task.routeId
+  formData.value.processId = task.processId
+  formData.value.workstationId = task.workstationId
+  formData.value.itemId = task.itemId
+  // 填充产品信息展示
+  productInfo.value = {
+    itemCode: task.itemCode || '',
+    itemName: task.itemName || '',
+    unitMeasureName: task.unitMeasureName || '',
+    itemSpecification: task.itemSpecification || ''
+  }
+  await loadCheckFlag(task.routeId, task.processId)
+}
+
+/** 合格品/不良品变更：自动计算报工数量 = 合格 + 不良 */
+function handleQuantityChanged() {
+  formData.value.feedbackQuantity =
+    (formData.value.qualifiedQuantity || 0) + (formData.value.unqualifiedQuantity || 0)
+}
+
+/** 废品明细变更：自动计算不良品数量 = 工废 + 料废 + 其他 */
+function handleScrapChanged() {
+  formData.value.unqualifiedQuantity =
+    (formData.value.laborScrapQuantity || 0) +
+    (formData.value.materialScrapQuantity || 0) +
+    (formData.value.otherScrapQuantity || 0)
+  handleQuantityChanged()
+}
+
+/** 对齐数量：提交前根据 checkFlag 设置待检/合格/不良数量 */
+function alignQuantity(data: MesProFeedbackSaveReqVO) {
+  if (checkFlag.value) {
+    // 质检工序：报工数量即待检数量，合格/不良/废品归零
+    data.uncheckQuantity = data.feedbackQuantity
+    data.qualifiedQuantity = 0
+    data.unqualifiedQuantity = 0
+    data.laborScrapQuantity = 0
+    data.materialScrapQuantity = 0
+    data.otherScrapQuantity = 0
+  } else {
+    // 非质检工序：报工数量 = 合格 + 不良，待检归零
+    data.feedbackQuantity = (data.qualifiedQuantity || 0) + (data.unqualifiedQuantity || 0)
+    data.uncheckQuantity = 0
+  }
+}
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  // 修改/提交/审批/详情时，加载数据
+  if (id) {
+    formLoading.value = true
+    try {
+      const data = await getFeedback(id)
+      formData.value = data as any
+      await loadCheckFlag(data.routeId, data.processId)
+      // 填充产品信息展示
+      productInfo.value = {
+        itemCode: data.itemCode || '',
+        itemName: data.itemName || '',
+        unitMeasureName: data.unitMeasureName || '',
+        itemSpecification: data.itemSpecification || ''
+      }
+    } finally {
+      formLoading.value = false
+    }
+  } else {
+    // 创建模式：默认报工人为当前用户，报工时间为当前时间
+    formData.value.feedbackUserId = getCurrentUserId()
+    formData.value.feedbackTime = new Date()
+    // 自动生成报工单号
+    await generateCode()
+  }
+  // 保存原始数据快照
+  originalFormData.value = JSON.stringify(formData.value)
+}
+
+/** 提交表单（保存 create/update） */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    const data = formData.value as unknown as MesProFeedbackSaveReqVO
+    alignQuantity(data)
+    if (formType.value === 'create') {
+      const res = await createFeedback(data)
+      message.success(t('common.createSuccess'))
+      // 创建成功后，切换为编辑模式
+      formData.value.id = res
+      formData.value.status = MesProFeedbackStatusEnum.PREPARE
+      formType.value = 'update'
+    } else {
+      await updateFeedback(data)
+      message.success(t('common.updateSuccess'))
+    }
+    // 更新快照
+    originalFormData.value = JSON.stringify(formData.value)
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交操作：表单修改过则先保存，再提交 */
+async function handleSubmit() {
+  // 校验表单
+  await formRef.value!.validate()
+  try {
+    await message.confirm('确认提交该报工单？【提交后将不能修改】')
+    formLoading.value = true
+    const data = formData.value as unknown as MesProFeedbackSaveReqVO
+    alignQuantity(data)
+    // 1. 表单有修改时，先保存
+    if (JSON.stringify(formData.value) !== originalFormData.value) {
+      if (formType.value === 'create') {
+        const res = await createFeedback(data)
+        formData.value.id = res
+      } else {
+        await updateFeedback(data)
+      }
+    }
+    // 2. 提交报工单
+    await submitFeedback(formData.value.id!)
+    message.success('报工单已提交')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 审批通过 */
+async function handleApprove() {
+  formLoading.value = true
+  try {
+    const finished = await approveFeedback(formData.value.id!)
+    if (finished) {
+      message.success('报工单已审批完成')
+    } else {
+      message.success('报工成功，请等待质量检验完成！')
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 审批不通过（驳回） */
+async function handleReject() {
+  formLoading.value = true
+  try {
+    await rejectFeedback(formData.value.id!)
+    message.success('报工单已驳回')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  checkFlag.value = true
+  productInfo.value = { itemCode: '', itemName: '', unitMeasureName: '', itemSpecification: '' }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -284,327 +598,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as ProFeedbackApi from '@/api/mes/pro/feedback'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import * as ProRouteProcessApi from '@/api/mes/pro/route/process'
-import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
-import { ProTaskSelect } from '@/views/mes/pro/task/components'
-import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
-import { UserSelectV2 } from '@/views/system/user/components'
-import ItemConsumeList from './item-consume-list.vue'
-import ProductProduceList from './product-produce-list.vue'
-import { getCurrentUserId } from '@/utils/auth'
-import {
-  MesAutoCodeRuleCode,
-  MesProFeedbackStatusEnum,
-  MesProTaskStatusEnum,
-  MesProWorkOrderStatusEnum
-} from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'FeedbackForm' })
-const emit = defineEmits(['success'])
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formType = ref<string>('create') // 表单的类型：create / update / submit / approve / detail
-const isEditable = computed(() => ['create', 'update', 'submit'].includes(formType.value))
-const isDetail = computed(() => ['detail', 'approve'].includes(formType.value))
-const isHeaderReadonly = computed(() => ['submit', 'detail', 'approve'].includes(formType.value))
-const dialogTitle = computed(() => {
-  const titles: Record<string, string> = {
-    create: '新增生产报工',
-    update: '编辑生产报工',
-    submit: '提交生产报工',
-    approve: '审批生产报工',
-    detail: '生产报工详情'
-  }
-  return titles[formType.value] || formType.value
-})
-const formData = ref<Record<string, any>>({
-  id: undefined,
-  code: undefined,
-  type: undefined,
-  workstationId: undefined,
-  routeId: undefined,
-  processId: undefined,
-  workOrderId: undefined,
-  taskId: undefined,
-  itemId: undefined,
-  expireDate: undefined,
-  feedbackQuantity: 0,
-  qualifiedQuantity: 0,
-  unqualifiedQuantity: 0,
-  uncheckQuantity: 0,
-  laborScrapQuantity: 0,
-  materialScrapQuantity: 0,
-  otherScrapQuantity: 0,
-  feedbackUserId: undefined,
-  feedbackTime: undefined,
-  approveUserId: undefined,
-  status: undefined,
-  remark: undefined
-})
-const formRules = reactive({
-  code: [{ required: true, message: '报工单号不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '报工类型不能为空', trigger: 'change' }],
-  workOrderId: [{ required: true, message: '生产工单不能为空', trigger: 'change' }],
-  taskId: [{ required: true, message: '生产任务不能为空', trigger: 'change' }],
-  workstationId: [{ required: true, message: '工作站不能为空', trigger: 'change' }],
-  feedbackQuantity: [{ required: true, message: '报工数量不能为空', trigger: 'blur' }],
-  feedbackUserId: [{ required: true, message: '报工人不能为空', trigger: 'change' }],
-  feedbackTime: [{ required: true, message: '报工时间不能为空', trigger: 'change' }],
-  approveUserId: [{ required: true, message: '审核人不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
-const checkFlag = ref(true) // 是否需要检验（默认 true，未选任务时只展示报工数量）
-// 产品信息展示（只读）
-const productInfo = ref({
-  itemCode: '',
-  itemName: '',
-  unitMeasureName: '',
-  itemSpecification: ''
-})
-
-/** 生成报工单编号 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(
-    MesAutoCodeRuleCode.PRO_FEEDBACK_CODE
-  )
-}
-
-/** 加载工序的 checkFlag */
-const loadCheckFlag = async (routeId?: number, processId?: number) => {
-  if (!routeId || !processId) {
-    checkFlag.value = true
-    return
-  }
-  try {
-    const routeProcess = await ProRouteProcessApi.getRouteProcessByRouteAndProcess(
-      routeId,
-      processId
-    )
-    checkFlag.value = routeProcess?.checkFlag ?? false
-  } catch {
-    checkFlag.value = true
-  }
-}
-
-/** 工单变更：清空任务相关字段 */
-const handleWorkOrderChange = () => {
-  formData.value.taskId = undefined
-  formData.value.routeId = undefined
-  formData.value.processId = undefined
-  formData.value.workstationId = undefined
-  formData.value.itemId = undefined
-  checkFlag.value = true
-  productInfo.value = { itemCode: '', itemName: '', unitMeasureName: '', itemSpecification: '' }
-}
-
-/** 任务变更：自动填充关联字段 + 产品信息 */
-const handleTaskChange = async (task: any) => {
-  if (!task) {
-    return
-  }
-  formData.value.routeId = task.routeId
-  formData.value.processId = task.processId
-  formData.value.workstationId = task.workstationId
-  formData.value.itemId = task.itemId
-  // 填充产品信息展示
-  productInfo.value = {
-    itemCode: task.itemCode || '',
-    itemName: task.itemName || '',
-    unitMeasureName: task.unitMeasureName || '',
-    itemSpecification: task.itemSpecification || ''
-  }
-  await loadCheckFlag(task.routeId, task.processId)
-}
-
-/** 合格品/不良品变更：自动计算报工数量 = 合格 + 不良 */
-const handleQuantityChanged = () => {
-  formData.value.feedbackQuantity =
-    (formData.value.qualifiedQuantity || 0) + (formData.value.unqualifiedQuantity || 0)
-}
-
-/** 废品明细变更：自动计算不良品数量 = 工废 + 料废 + 其他 */
-const handleScrapChanged = () => {
-  formData.value.unqualifiedQuantity =
-    (formData.value.laborScrapQuantity || 0) +
-    (formData.value.materialScrapQuantity || 0) +
-    (formData.value.otherScrapQuantity || 0)
-  handleQuantityChanged()
-}
-
-/** 对齐数量：提交前根据 checkFlag 设置待检/合格/不良数量 */
-const alignQuantity = (data: ProFeedbackApi.MesProFeedbackSaveReqVO) => {
-  if (checkFlag.value) {
-    // 质检工序：报工数量即待检数量，合格/不良/废品归零
-    data.uncheckQuantity = data.feedbackQuantity
-    data.qualifiedQuantity = 0
-    data.unqualifiedQuantity = 0
-    data.laborScrapQuantity = 0
-    data.materialScrapQuantity = 0
-    data.otherScrapQuantity = 0
-  } else {
-    // 非质检工序：报工数量 = 合格 + 不良，待检归零
-    data.feedbackQuantity = (data.qualifiedQuantity || 0) + (data.unqualifiedQuantity || 0)
-    data.uncheckQuantity = 0
-  }
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  resetForm()
-  // 修改/提交/审批/详情时，加载数据
-  if (id) {
-    formLoading.value = true
-    try {
-      const data = await ProFeedbackApi.getFeedback(id)
-      formData.value = data as any
-      await loadCheckFlag(data.routeId, data.processId)
-      // 填充产品信息展示
-      productInfo.value = {
-        itemCode: data.itemCode || '',
-        itemName: data.itemName || '',
-        unitMeasureName: data.unitMeasureName || '',
-        itemSpecification: data.itemSpecification || ''
-      }
-    } finally {
-      formLoading.value = false
-    }
-  } else {
-    // 创建模式：默认报工人为当前用户，报工时间为当前时间
-    formData.value.feedbackUserId = getCurrentUserId()
-    formData.value.feedbackTime = new Date()
-    // 自动生成报工单号
-    await generateCode()
-  }
-  // 保存原始数据快照
-  originalFormData.value = JSON.stringify(formData.value)
-}
-
-/** 提交表单（保存 create/update） */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as ProFeedbackApi.MesProFeedbackSaveReqVO
-    alignQuantity(data)
-    if (formType.value === 'create') {
-      const res = await ProFeedbackApi.createFeedback(data)
-      message.success(t('common.createSuccess'))
-      // 创建成功后，切换为编辑模式
-      formData.value.id = res
-      formData.value.status = MesProFeedbackStatusEnum.PREPARE
-      formType.value = 'update'
-    } else {
-      await ProFeedbackApi.updateFeedback(data)
-      message.success(t('common.updateSuccess'))
-    }
-    // 更新快照
-    originalFormData.value = JSON.stringify(formData.value)
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交操作：表单修改过则先保存，再提交 */
-const handleSubmit = async () => {
-  await formRef.value.validate()
-  try {
-    await message.confirm('确认提交该报工单？【提交后将不能修改】')
-    formLoading.value = true
-    const data = formData.value as unknown as ProFeedbackApi.MesProFeedbackSaveReqVO
-    alignQuantity(data)
-    // 1. 表单有修改时，先保存
-    if (JSON.stringify(formData.value) !== originalFormData.value) {
-      if (formType.value === 'create') {
-        const res = await ProFeedbackApi.createFeedback(data)
-        formData.value.id = res
-      } else {
-        await ProFeedbackApi.updateFeedback(data)
-      }
-    }
-    // 2. 提交报工单
-    await ProFeedbackApi.submitFeedback(formData.value.id!)
-    message.success('报工单已提交')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 审批通过 */
-const handleApprove = async () => {
-  formLoading.value = true
-  try {
-    const finished = await ProFeedbackApi.approveFeedback(formData.value.id!)
-    if (finished) {
-      message.success('报工单已审批完成')
-    } else {
-      message.success('报工成功，请等待质量检验完成！')
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 审批不通过（驳回） */
-const handleReject = async () => {
-  formLoading.value = true
-  try {
-    await ProFeedbackApi.rejectFeedback(formData.value.id!)
-    message.success('报工单已驳回')
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    type: undefined,
-    workstationId: undefined,
-    routeId: undefined,
-    processId: undefined,
-    workOrderId: undefined,
-    taskId: undefined,
-    itemId: undefined,
-    expireDate: undefined,
-    feedbackQuantity: 0,
-    qualifiedQuantity: 0,
-    unqualifiedQuantity: 0,
-    uncheckQuantity: 0,
-    laborScrapQuantity: 0,
-    materialScrapQuantity: 0,
-    otherScrapQuantity: 0,
-    feedbackUserId: undefined,
-    feedbackTime: undefined,
-    approveUserId: undefined,
-    status: undefined,
-    remark: undefined
-  }
-  checkFlag.value = true
-  productInfo.value = { itemCode: '', itemName: '', unitMeasureName: '', itemSpecification: '' }
-  formRef.value?.resetFields()
-}
-
-defineExpose({ open })
-</script>

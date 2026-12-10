@@ -1,11 +1,8 @@
 <!-- dhtmlx-gantt Vue 3 封装组件：基于 dhtmlx-gantt 实现甘特图展示和拖拽编辑 -->
-<template>
-  <div ref="ganttContainer" :style="{ width: '100%', height: height + 'px' }"></div>
-</template>
-
-<script setup lang="ts">
+<script lang="ts" setup>
 import { gantt } from 'dhtmlx-gantt'
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
+
 import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 
 /**
@@ -42,7 +39,7 @@ const ganttContainer = ref<HTMLElement>()
 const ganttInited = ref(false)
 
 /** 添加今天标记线 */
-const addTodayMarker = () => {
+function addTodayMarker() {
   gantt.addMarker({
     start_date: new Date(),
     css: 'today',
@@ -51,7 +48,7 @@ const addTodayMarker = () => {
 }
 
 /** 初始化甘特图配置 */
-const initGantt = () => {
+function initGantt() {
   if (!ganttContainer.value) {
     return
   }
@@ -174,7 +171,7 @@ const initGantt = () => {
 }
 
 /** 加载数据到甘特图 */
-const loadData = (tasks: any[]) => {
+function loadData(tasks: any[]) {
   if (!ganttInited.value) {
     return
   }
@@ -226,6 +223,10 @@ onBeforeUnmount(() => {
 
 defineExpose({ loadData })
 </script>
+
+<template>
+  <div ref="ganttContainer" :style="{ width: '100%', height: height + 'px' }"></div>
+</template>
 
 <style>
 /* 今天标记线 */

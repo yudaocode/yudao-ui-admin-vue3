@@ -44,15 +44,18 @@ export interface MesWmBarcodeRespVO {
 
 /** 查询条码分页 */
 export const getBarcodePage = async (params: MesWmBarcodePageReqVO) => {
-  return await request.get<PageResult<MesWmBarcodeRespVO[]>>({ url: '/mes/wm/barcode/page', params })
+  return await request.get<PageResult<MesWmBarcodeRespVO[]>>({
+    url: '/mes/wm/barcode/page',
+    params
+  })
 }
 
-/** 查询条码详情 */
+/** 查询条码 */
 export const getBarcode = async (id: number) => {
   return await request.get<MesWmBarcodeRespVO>({ url: '/mes/wm/barcode/get?id=' + id })
 }
 
-/** 根据业务对象获取条码 */
+/** 按业务对象查询条码 */
 export const getBarcodeByBusiness = async (bizType: number, bizId: number) => {
   return await request.get<MesWmBarcodeRespVO>({
     url: '/mes/wm/barcode/get-by-business',
@@ -65,7 +68,7 @@ export const createBarcode = async (data: MesWmBarcodeSaveReqVO) => {
   return await request.post<number>({ url: '/mes/wm/barcode/create', data })
 }
 
-/** 修改条码 */
+/** 更新条码 */
 export const updateBarcode = async (data: MesWmBarcodeSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/barcode/update', data })
 }
@@ -75,7 +78,7 @@ export const deleteBarcode = async (id: number) => {
   return await request.delete<boolean>({ url: '/mes/wm/barcode/delete?id=' + id })
 }
 
-/** 导出条码 Excel */
+/** 导出条码清单 Excel */
 export const exportBarcode = async (params: MesWmBarcodePageReqVO) => {
   return await request.download({ url: '/mes/wm/barcode/export-excel', params })
 }

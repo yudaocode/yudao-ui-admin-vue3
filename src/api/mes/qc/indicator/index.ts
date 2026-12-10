@@ -35,10 +35,13 @@ export interface MesQcIndicatorRespVO {
 
 /** 查询质检指标分页 */
 export const getIndicatorPage = async (params: MesQcIndicatorPageReqVO) => {
-  return await request.get<PageResult<MesQcIndicatorRespVO[]>>({ url: `/mes/qc/indicator/page`, params })
+  return await request.get<PageResult<MesQcIndicatorRespVO[]>>({
+    url: `/mes/qc/indicator/page`,
+    params
+  })
 }
 
-/** 查询质检指标详情 */
+/** 查询质检指标 */
 export const getIndicator = async (id: number) => {
   return await request.get<MesQcIndicatorRespVO>({ url: `/mes/qc/indicator/get?id=` + id })
 }
@@ -48,7 +51,7 @@ export const createIndicator = async (data: MesQcIndicatorSaveReqVO) => {
   return await request.post<number>({ url: `/mes/qc/indicator/create`, data })
 }
 
-/** 修改质检指标 */
+/** 更新质检指标 */
 export const updateIndicator = async (data: MesQcIndicatorSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/qc/indicator/update`, data })
 }

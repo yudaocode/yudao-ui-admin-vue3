@@ -1,5 +1,246 @@
+<!-- 条码新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesWmBarcodeRespVO, MesWmBarcodeSaveReqVO } from '@/api/mes/wm/barcode'
+
+import {
+  createBarcode,
+  generateBarcodeContent,
+  getBarcode,
+  updateBarcode
+} from '@/api/mes/wm/barcode'
+import { getWarehouseArea } from '@/api/mes/wm/warehouse/area'
+import { getWarehouseLocation } from '@/api/mes/wm/warehouse/location'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
+import { MdWorkshopSelect, MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+import { ProCardSelect } from '@/views/mes/pro/card/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
+import { TmToolSelect } from '@/views/mes/tm/tool/components'
+import { BarcodeBizTypeEnum, MesProWorkOrderStatusEnum } from '@/views/mes/utils/constants'
+import { WmBatchSelect } from '@/views/mes/wm/batch/components'
+import { WmMaterialStockSelect } from '@/views/mes/wm/material-stock/components'
+import { WmPackageSelect } from '@/views/mes/wm/packages/components'
+import {
+  WmWarehouseAreaSelect,
+  WmWarehouseLocationSelect,
+  WmWarehouseSelect
+} from '@/views/mes/wm/warehouse/components'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'BarcodeForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}条码`)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formLoading = ref(false)
+const defaultData: Partial<MesWmBarcodeRespVO> = {
+  id: undefined,
+  bizType: undefined,
+  bizId: undefined,
+  bizCode: undefined,
+  bizName: undefined,
+  content: undefined,
+  status: CommonStatusEnum.ENABLE,
+  remark: ''
+}
+const formData = ref<Partial<MesWmBarcodeRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  bizType: [{ required: true, message: '业务类型不能为空', trigger: 'change' }],
+  bizId: [{ required: true, message: '业务编号不能为空', trigger: 'blur' }],
+  bizCode: [{ required: true, message: '业务编码不能为空', trigger: 'blur' }],
+  bizName: [{ required: true, message: '业务名称不能为空', trigger: 'blur' }],
+  content: [{ required: true, message: '条码内容不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+const locationWarehouseId = ref<number>() // 库区选择器的临时数据：选择仓库后，传给库区选择器
+const areaWarehouseId = ref<number>() // 库位选择器的临时数据：选择仓库后，传给库位选择器
+const areaLocationId = ref<number>() // 库位选择器的临时数据：选择库区后，传给库位选择器
+const isLoadingData = ref(false) // 标记是否正在加载数据，避免 watch 清空字段
+
+/** 业务 Select 选中回调：自动填充 bizId、bizCode、bizName */
+async function handleBizSelect(item: any) {
+  if (!item) {
+    formData.value.bizId = undefined
+    formData.value.bizCode = undefined
+    formData.value.bizName = undefined
+    formData.value.content = undefined
+    return
+  }
+  formData.value.bizId = item.id
+  // 根据业务类型映射字段
+  switch (formData.value.bizType) {
+    case BarcodeBizTypeEnum.STOCK:
+      formData.value.bizCode = item.itemCode
+      formData.value.bizName = item.itemName
+      break
+    case BarcodeBizTypeEnum.PACKAGE:
+      formData.value.bizCode = item.code
+      formData.value.bizName = item.clientName || item.code
+      break
+    case BarcodeBizTypeEnum.BATCH:
+      formData.value.bizCode = item.code
+      formData.value.bizName = item.itemName || item.code
+      break
+    case BarcodeBizTypeEnum.PROCARD:
+      formData.value.bizCode = item.code
+      formData.value.bizName = item.workOrderName || item.code
+      break
+    default:
+      formData.value.bizCode = item.code || item.username
+      formData.value.bizName = item.name || item.nickname
+  }
+
+  // 自动生成条码内容
+  if (formData.value.bizType && formData.value.bizCode) {
+    try {
+      formData.value.content = await generateBarcodeContent(
+        formData.value.bizType,
+        formData.value.bizCode
+      )
+    } catch (error) {
+      console.error('生成条码内容失败:', error)
+      formData.value.content = undefined
+    }
+  }
+}
+
+/** 库区仓库选择回调：清空库区 */
+function handleLocationWarehouseChange() {
+  formData.value.bizId = undefined
+  formData.value.bizCode = undefined
+  formData.value.bizName = undefined
+  formData.value.content = undefined
+}
+
+/** 库位仓库选择回调：清空库区和库位 */
+function handleAreaWarehouseChange() {
+  areaLocationId.value = undefined
+  formData.value.bizId = undefined
+  formData.value.bizCode = undefined
+  formData.value.bizName = undefined
+  formData.value.content = undefined
+}
+
+/** 库位库区选择回调：清空库位 */
+function handleAreaLocationChange() {
+  formData.value.bizId = undefined
+  formData.value.bizCode = undefined
+  formData.value.bizName = undefined
+  formData.value.content = undefined
+}
+
+/** 加载级联选择器的数据（编辑时回填上级数据） */
+async function loadCascadeData() {
+  if (!formData.value.bizType || !formData.value.bizId) {
+    return
+  }
+  try {
+    // 库区类型：需要查询库区信息，获取所属仓库ID
+    if (formData.value.bizType === BarcodeBizTypeEnum.LOCATION) {
+      const location = await getWarehouseLocation(formData.value.bizId)
+      if (location?.warehouseId) {
+        locationWarehouseId.value = location.warehouseId
+      }
+    }
+    // 库位类型：需要查询库位信息，获取所属仓库ID和库区ID
+    else if (formData.value.bizType === BarcodeBizTypeEnum.AREA) {
+      const area = await getWarehouseArea(formData.value.bizId)
+      if (area?.warehouseId) {
+        areaWarehouseId.value = area.warehouseId
+      }
+      if (area?.locationId) {
+        areaLocationId.value = area.locationId
+      }
+    }
+  } catch (error) {
+    console.error('加载级联数据失败:', error)
+  }
+}
+
+/** bizType 切换时，清空业务字段 */
+watch(
+  () => formData.value.bizType,
+  () => {
+    // 加载数据时不清空字段
+    if (isLoadingData.value) {
+      return
+    }
+
+    formData.value.bizId = undefined
+    formData.value.bizCode = undefined
+    formData.value.bizName = undefined
+    formData.value.content = undefined
+    // 清空仓库层级的临时数据
+    locationWarehouseId.value = undefined
+    areaWarehouseId.value = undefined
+    areaLocationId.value = undefined
+  }
+)
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    isLoadingData.value = true
+    try {
+      formData.value = await getBarcode(id)
+      // 编辑时，需要回填级联选择器的中间层级数据
+      await loadCascadeData()
+    } finally {
+      formLoading.value = false
+      isLoadingData.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesWmBarcodeSaveReqVO
+    if (formType.value === 'update') {
+      await updateBarcode(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createBarcode(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
+  <Dialog :title="title" v-model="dialogVisible" width="600px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -214,239 +455,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import * as WmBarcodeApi from '@/api/mes/wm/barcode'
-import { BarcodeBizTypeEnum, MesProWorkOrderStatusEnum } from '@/views/mes/utils/constants'
-import {
-  WmWarehouseSelect,
-  WmWarehouseAreaSelect,
-  WmWarehouseLocationSelect
-} from '@/views/mes/wm/warehouse/components'
-import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
-import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-import { MdVendorSelect } from '@/views/mes/md/vendor/components'
-import { MdWorkstationSelect, MdWorkshopSelect } from '@/views/mes/md/workstation/components'
-import { MdClientSelect } from '@/views/mes/md/client/components'
-import { TmToolSelect } from '@/views/mes/tm/tool/components'
-import { UserSelectV2 } from '@/views/system/user/components'
-import { WmPackageSelect } from '@/views/mes/wm/packages/components'
-import { WmMaterialStockSelect } from '@/views/mes/wm/materialstock/components'
-import { WmBatchSelect } from '@/views/mes/wm/batch/components'
-import { ProCardSelect } from '@/views/mes/pro/card/components'
-import * as WmWarehouseLocationApi from '@/api/mes/wm/warehouse/location'
-import * as WmWarehouseAreaApi from '@/api/mes/wm/warehouse/area'
-
-defineOptions({ name: 'BarcodeForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<WmBarcodeApi.MesWmBarcodeRespVO>>({
-  id: undefined,
-  bizType: undefined,
-  bizId: undefined,
-  bizCode: undefined,
-  bizName: undefined,
-  content: undefined,
-  status: CommonStatusEnum.ENABLE,
-  remark: ''
-})
-const formRules = reactive({
-  bizType: [{ required: true, message: '业务类型不能为空', trigger: 'change' }],
-  bizId: [{ required: true, message: '业务编号不能为空', trigger: 'blur' }],
-  bizCode: [{ required: true, message: '业务编码不能为空', trigger: 'blur' }],
-  bizName: [{ required: true, message: '业务名称不能为空', trigger: 'blur' }],
-  content: [{ required: true, message: '条码内容不能为空', trigger: 'blur' }]
-})
-const formRef = ref()
-
-const locationWarehouseId = ref<number>() // 库区选择器的临时数据：选择仓库后，传给库区选择器
-const areaWarehouseId = ref<number>() // 库位选择器的临时数据：选择仓库后，传给库位选择器
-const areaLocationId = ref<number>() // 库位选择器的临时数据：选择库区后，传给库位选择器
-const isLoadingData = ref(false) // 标记是否正在加载数据，避免 watch 清空字段
-
-/** 业务 Select 选中回调：自动填充 bizId、bizCode、bizName */
-const handleBizSelect = async (item: any) => {
-  if (!item) {
-    formData.value.bizId = undefined
-    formData.value.bizCode = undefined
-    formData.value.bizName = undefined
-    formData.value.content = undefined
-    return
-  }
-  formData.value.bizId = item.id
-  // 根据业务类型映射字段
-  switch (formData.value.bizType) {
-    case BarcodeBizTypeEnum.STOCK:
-      formData.value.bizCode = item.itemCode
-      formData.value.bizName = item.itemName
-      break
-    case BarcodeBizTypeEnum.PACKAGE:
-      formData.value.bizCode = item.code
-      formData.value.bizName = item.clientName || item.code
-      break
-    case BarcodeBizTypeEnum.BATCH:
-      formData.value.bizCode = item.code
-      formData.value.bizName = item.itemName || item.code
-      break
-    case BarcodeBizTypeEnum.PROCARD:
-      formData.value.bizCode = item.code
-      formData.value.bizName = item.workOrderName || item.code
-      break
-    default:
-      formData.value.bizCode = item.code || item.username
-      formData.value.bizName = item.name || item.nickname
-  }
-
-  // 自动生成条码内容
-  if (formData.value.bizType && formData.value.bizCode) {
-    try {
-      formData.value.content = await WmBarcodeApi.generateBarcodeContent(
-        formData.value.bizType,
-        formData.value.bizCode
-      )
-    } catch (error) {
-      console.error('生成条码内容失败:', error)
-      formData.value.content = undefined
-    }
-  }
-}
-
-/** 库区仓库选择回调：清空库区 */
-const handleLocationWarehouseChange = () => {
-  formData.value.bizId = undefined
-  formData.value.bizCode = undefined
-  formData.value.bizName = undefined
-  formData.value.content = undefined
-}
-
-/** 库位仓库选择回调：清空库区和库位 */
-const handleAreaWarehouseChange = () => {
-  areaLocationId.value = undefined
-  formData.value.bizId = undefined
-  formData.value.bizCode = undefined
-  formData.value.bizName = undefined
-  formData.value.content = undefined
-}
-
-/** 库位库区选择回调：清空库位 */
-const handleAreaLocationChange = () => {
-  formData.value.bizId = undefined
-  formData.value.bizCode = undefined
-  formData.value.bizName = undefined
-  formData.value.content = undefined
-}
-
-/** 加载级联选择器的数据（编辑时回填上级数据） */
-const loadCascadeData = async () => {
-  if (!formData.value.bizType || !formData.value.bizId) {
-    return
-  }
-  try {
-    // 库区类型：需要查询库区信息，获取所属仓库ID
-    if (formData.value.bizType === BarcodeBizTypeEnum.LOCATION) {
-      const location = await WmWarehouseLocationApi.getWarehouseLocation(formData.value.bizId)
-      if (location?.warehouseId) {
-        locationWarehouseId.value = location.warehouseId
-      }
-    }
-    // 库位类型：需要查询库位信息，获取所属仓库ID和库区ID
-    else if (formData.value.bizType === BarcodeBizTypeEnum.AREA) {
-      const area = await WmWarehouseAreaApi.getWarehouseArea(formData.value.bizId)
-      if (area?.warehouseId) {
-        areaWarehouseId.value = area.warehouseId
-      }
-      if (area?.locationId) {
-        areaLocationId.value = area.locationId
-      }
-    }
-  } catch (error) {
-    console.error('加载级联数据失败:', error)
-  }
-}
-
-/** bizType 切换时，清空业务字段 */
-watch(
-  () => formData.value.bizType,
-  () => {
-    // 加载数据时不清空字段
-    if (isLoadingData.value) {
-      return
-    }
-
-    formData.value.bizId = undefined
-    formData.value.bizCode = undefined
-    formData.value.bizName = undefined
-    formData.value.content = undefined
-    // 清空仓库层级的临时数据
-    locationWarehouseId.value = undefined
-    areaWarehouseId.value = undefined
-    areaLocationId.value = undefined
-  }
-)
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '新增条码' : '修改条码'
-  formType.value = type
-  resetForm()
-  if (id) {
-    formLoading.value = true
-    isLoadingData.value = true
-    try {
-      formData.value = await WmBarcodeApi.getBarcode(id)
-      // 编辑时，需要回填级联选择器的中间层级数据
-      await loadCascadeData()
-    } finally {
-      formLoading.value = false
-      isLoadingData.value = false
-    }
-  }
-}
-defineExpose({ open })
-
-/** 提交表单 */
-const emit = defineEmits(['success'])
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as WmBarcodeApi.MesWmBarcodeSaveReqVO
-    if (formType.value === 'create') {
-      await WmBarcodeApi.createBarcode(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await WmBarcodeApi.updateBarcode(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    bizType: undefined,
-    bizId: undefined,
-    bizCode: undefined,
-    bizName: undefined,
-    content: undefined,
-    status: CommonStatusEnum.ENABLE,
-    remark: ''
-  }
-  formRef.value?.resetFields()
-}
-</script>

@@ -1,4 +1,61 @@
-<!-- MES 出货检验单行 子列表（只读） -->
+<!-- 出货检验单行子列表（只读） -->
+<script lang="ts" setup>
+import type { MesQcOqcLinePageReqVO, MesQcOqcLineRespVO } from '@/api/mes/qc/oqc/line'
+
+import { getOqcLinePage } from '@/api/mes/qc/oqc/line'
+import { DICT_TYPE } from '@/utils/dict'
+import { DefectRecordInlineList } from '@/views/mes/qc/defectrecord/components'
+import { MesQcTypeEnum } from '@/views/mes/utils/constants'
+
+defineOptions({ name: 'OqcLineList' })
+
+const props = defineProps<{
+  oqcId: number
+  formType?: string // 表单类型：传递给缺陷记录弹窗
+}>()
+
+const loading = ref(false)
+const list = ref<MesQcOqcLineRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<MesQcOqcLinePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  oqcId: undefined
+})
+const defectListRef = ref<InstanceType<typeof DefectRecordInlineList>>()
+
+/** 打开缺陷记录弹窗 */
+function openDefectDialog(row: MesQcOqcLineRespVO) {
+  defectListRef.value?.open(MesQcTypeEnum.OQC, props.oqcId, row.id)
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  if (!props.oqcId) {
+    return
+  }
+  queryParams.oqcId = props.oqcId
+  loading.value = true
+  try {
+    const data = await getOqcLinePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 监听 oqcId 变化，重新加载列表 */
+watch(
+  () => props.oqcId,
+  () => {
+    queryParams.pageNo = 1
+    handleRefresh()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div class="overflow-hidden">
     <!-- 列表 -->
@@ -6,7 +63,7 @@
       <el-table-column label="检测项名称" align="center" prop="indicatorName" min-width="150" />
       <el-table-column label="检测项类型" align="center" prop="indicatorType" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="scope.row.indicatorType" />
+          <DictTag :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="scope.row.indicatorType" />
         </template>
       </el-table-column>
       <el-table-column label="检测工具" align="center" prop="tool" width="120" />
@@ -29,65 +86,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
 
     <!-- 缺陷记录弹窗（内联编辑） -->
-    <DefectRecordInlineList ref="defectListRef" :form-type="formType" @refresh="getList" />
+    <DefectRecordInlineList ref="defectListRef" :form-type="formType" @refresh="handleRefresh" />
   </div>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import * as QcOqcLineApi from '@/api/mes/qc/oqc/line'
-import { DefectRecordInlineList } from '@/views/mes/qc/defectrecord/components'
-import { MesQcTypeEnum } from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'OqcLineList' })
-
-const props = defineProps<{
-  oqcId: number
-  formType?: string // 表单类型：传递给缺陷记录弹窗
-}>()
-
-const loading = ref(false) // 列表的加载中
-const list = ref<QcOqcLineApi.MesQcOqcLineRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  oqcId: undefined as number | undefined
-})
-const defectListRef = ref() // 缺陷记录弹窗 Ref
-
-/** 打开缺陷记录弹窗 */
-const openDefectDialog = (row: QcOqcLineApi.MesQcOqcLineRespVO) => {
-  defectListRef.value.open(MesQcTypeEnum.OQC, props.oqcId, row.id)
-}
-
-/** 查询列表 */
-const getList = async () => {
-  if (!props.oqcId) {
-    return
-  }
-  queryParams.oqcId = props.oqcId
-  loading.value = true
-  try {
-    const data = await QcOqcLineApi.getOqcLinePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 监听 oqcId 变化，重新加载列表 */
-watch(
-  () => props.oqcId,
-  () => {
-    queryParams.pageNo = 1
-    getList()
-  },
-  { immediate: true }
-)
-</script>

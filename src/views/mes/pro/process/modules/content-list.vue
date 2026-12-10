@@ -1,9 +1,141 @@
-<!-- MES 生产工序内容（操作步骤）列表 -->
+<!-- 生产工序内容（操作步骤）列表 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesProProcessContentRespVO,
+  MesProProcessContentSaveReqVO
+} from '@/api/mes/pro/process/content'
+
+import {
+  createProcessContent,
+  deleteProcessContent,
+  getProcessContentListByProcessId,
+  updateProcessContent
+} from '@/api/mes/pro/process/content'
+
+defineOptions({ name: 'ProProcessContentList' })
+
+const props = defineProps<{
+  processId: number // 工序编号
+}>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(false)
+const list = ref<MesProProcessContentRespVO[]>([])
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<MesProProcessContentRespVO>>({
+  id: undefined,
+  processId: undefined,
+  sort: 1,
+  content: '',
+  device: '',
+  material: '',
+  docUrl: '',
+  remark: ''
+})
+const formRules = reactive<FormRules>({
+  sort: [{ required: true, message: '序号不能为空', trigger: 'blur' }]
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    list.value = await getProcessContentListByProcessId(props.processId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑工序内容 */
+function handleForm(type: string, row?: MesProProcessContentRespVO) {
+  const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
+  dialogVisible.value = true
+  dialogTitle.value = type === 'create' ? '添加操作步骤' : '编辑操作步骤'
+  formType.value = type
+  resetForm(props.processId, maxSort)
+  // 修改时，设置数据
+  if (row) {
+    formData.value = { ...row }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = formData.value as MesProProcessContentSaveReqVO
+    if (formType.value === 'create') {
+      await createProcessContent(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateProcessContent(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 刷新列表
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm(processId: number, maxSort: number) {
+  formData.value = {
+    id: undefined,
+    processId,
+    sort: maxSort + 1,
+    content: '',
+    device: '',
+    material: '',
+    docUrl: '',
+    remark: ''
+  }
+  formRef.value?.resetFields()
+}
+
+/** 删除工序内容 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteProcessContent(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 监听工序编号变化，自动刷新列表 */
+watch(
+  () => props.processId,
+  (val) => {
+    if (val) {
+      handleRefresh()
+    }
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div>
     <!-- 操作栏 -->
     <el-row class="mb-10px">
-      <el-button type="primary" plain @click="openForm('create')">
+      <el-button type="primary" plain @click="handleForm('create')">
         <Icon icon="ep:plus" class="mr-5px" /> 添加步骤
       </el-button>
     </el-row>
@@ -17,13 +149,13 @@
       <el-table-column label="备注" align="center" prop="remark" min-width="120" />
       <el-table-column label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('update', scope.row)">编辑</el-button>
+          <el-button link type="primary" @click="handleForm('update', scope.row)">编辑</el-button>
           <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <!-- 表单弹窗：添加/修改 -->
+    <!-- 表单弹窗 -->
     <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
       <el-form
         ref="formRef"
@@ -69,121 +201,3 @@
     </Dialog>
   </div>
 </template>
-
-<script setup lang="ts">
-import * as ProProcessContentApi from '@/api/mes/pro/process/content'
-
-defineOptions({ name: 'ProProcessContentList' })
-
-const props = defineProps<{
-  processId: number // 工序编号
-}>()
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(false) // 列表的加载中
-const list = ref<ProProcessContentApi.MesProProcessContentRespVO[]>([]) // 列表的数据
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formRef = ref() // 表单 Ref
-const formData = ref<Partial<ProProcessContentApi.MesProProcessContentRespVO>>({
-  id: undefined,
-  processId: undefined,
-  sort: 1,
-  content: '',
-  device: '',
-  material: '',
-  docUrl: '',
-  remark: ''
-})
-const formRules = reactive({
-  sort: [{ required: true, message: '序号不能为空', trigger: 'blur' }]
-})
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    list.value = await ProProcessContentApi.getProcessContentListByProcessId(props.processId)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 添加/修改操作 */
-const openForm = (type: string, row?: ProProcessContentApi.MesProProcessContentRespVO) => {
-  const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
-  dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加操作步骤' : '编辑操作步骤'
-  formType.value = type
-  resetForm(props.processId, maxSort)
-  // 修改时，设置数据
-  if (row) {
-    formData.value = { ...row }
-  }
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as ProProcessContentApi.MesProProcessContentSaveReqVO
-    if (formType.value === 'create') {
-      await ProProcessContentApi.createProcessContent(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await ProProcessContentApi.updateProcessContent(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 刷新列表
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = (processId: number, maxSort: number) => {
-  formData.value = {
-    id: undefined,
-    processId,
-    sort: maxSort + 1,
-    content: '',
-    device: '',
-    material: '',
-    docUrl: '',
-    remark: ''
-  }
-  formRef.value?.resetFields()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await ProProcessContentApi.deleteProcessContent(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 监听工序编号变化，自动刷新列表 */
-watch(
-  () => props.processId,
-  (val) => {
-    if (val) {
-      getList()
-    }
-  },
-  { immediate: true }
-)
-</script>

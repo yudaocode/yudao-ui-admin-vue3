@@ -33,7 +33,10 @@ export interface MesWmWarehouseLocationRespVO {
 
 /** 查询库区分页 */
 export const getWarehouseLocationPage = async (params: MesWmWarehouseLocationPageReqVO) => {
-  return await request.get<PageResult<MesWmWarehouseLocationRespVO[]>>({ url: '/mes/wm/warehouse-location/page', params })
+  return await request.get<PageResult<MesWmWarehouseLocationRespVO[]>>({
+    url: '/mes/wm/warehouse-location/page',
+    params
+  })
 }
 
 /** 查询库区精简列表 */
@@ -44,9 +47,11 @@ export const getSimpleWarehouseLocationList = async (warehouseId?: number) => {
   })
 }
 
-/** 查询库区详情 */
+/** 查询库区 */
 export const getWarehouseLocation = async (id: number) => {
-  return await request.get<MesWmWarehouseLocationRespVO>({ url: '/mes/wm/warehouse-location/get?id=' + id })
+  return await request.get<MesWmWarehouseLocationRespVO>({
+    url: '/mes/wm/warehouse-location/get?id=' + id
+  })
 }
 
 /** 新增库区 */
@@ -54,7 +59,7 @@ export const createWarehouseLocation = async (data: MesWmWarehouseLocationSaveRe
   return await request.post<number>({ url: '/mes/wm/warehouse-location/create', data })
 }
 
-/** 修改库区 */
+/** 更新库区 */
 export const updateWarehouseLocation = async (data: MesWmWarehouseLocationSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/warehouse-location/update', data })
 }

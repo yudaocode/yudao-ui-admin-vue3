@@ -27,22 +27,32 @@ export interface MesWmStockTakingPlanParamRespVO {
   remark?: string // 备注
 }
 
+/** 查询盘点方案参数 */
 export const getStockTakingPlanParam = async (id: number) => {
-  return await request.get<MesWmStockTakingPlanParamRespVO>({ url: '/mes/wm/stocktaking-plan-param/get?id=' + id })
+  return await request.get<MesWmStockTakingPlanParamRespVO>({
+    url: '/mes/wm/stocktaking-plan-param/get?id=' + id
+  })
 }
 
+/** 查询盘点方案参数分页 */
 export const getStockTakingPlanParamPage = async (params: MesWmStockTakingPlanParamPageReqVO) => {
-  return await request.get<PageResult<MesWmStockTakingPlanParamRespVO[]>>({ url: '/mes/wm/stocktaking-plan-param/page', params })
+  return await request.get<PageResult<MesWmStockTakingPlanParamRespVO[]>>({
+    url: '/mes/wm/stocktaking-plan-param/page',
+    params
+  })
 }
 
+/** 新增盘点方案参数 */
 export const createStockTakingPlanParam = async (data: MesWmStockTakingPlanParamSaveReqVO) => {
   return await request.post<number>({ url: '/mes/wm/stocktaking-plan-param/create', data })
 }
 
+/** 更新盘点方案参数 */
 export const updateStockTakingPlanParam = async (data: MesWmStockTakingPlanParamSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/stocktaking-plan-param/update', data })
 }
 
+/** 删除盘点方案参数 */
 export const deleteStockTakingPlanParam = async (id: number) => {
   return await request.delete<boolean>({ url: '/mes/wm/stocktaking-plan-param/delete?id=' + id })
 }

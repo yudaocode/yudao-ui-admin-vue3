@@ -1,4 +1,84 @@
-<!-- MES 工序选择器：纯下拉，前端过滤（支持 name、code），悬停 tooltip 展示详情 -->
+<!-- 工序选择器：纯下拉，前端过滤（支持 name、code），悬停 tooltip 展示详情 -->
+<script lang="ts" setup>
+import type { MesProProcessRespVO } from '@/api/mes/pro/process'
+
+import { getSimpleProcessList } from '@/api/mes/pro/process'
+
+defineOptions({ name: 'ProProcessSelect', inheritAttrs: false })
+
+const props = withDefaults(
+  defineProps<{
+    modelValue?: number
+    disabled?: boolean
+    clearable?: boolean
+    placeholder?: string
+  }>(),
+  {
+    disabled: false,
+    clearable: true,
+    placeholder: '请选择工序'
+  }
+)
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined]
+  change: [item: MesProProcessRespVO | undefined]
+}>()
+
+const allList = ref<MesProProcessRespVO[]>([])
+const filteredList = ref<MesProProcessRespVO[]>([])
+const selectedItem = ref<MesProProcessRespVO | undefined>() // 当前选中的工序对象（用于 tooltip 展示）
+
+const selectValue = computed({
+  get: () => props.modelValue,
+  set: (val) => emit('update:modelValue', val)
+})
+
+/** 前端过滤（name + code） */
+function handleFilter(query: string) {
+  if (!query) {
+    filteredList.value = allList.value
+    return
+  }
+  const keyword = query.toLowerCase()
+  filteredList.value = allList.value.filter(
+    (item) =>
+      item.name?.toLowerCase().includes(keyword) || item.code?.toLowerCase().includes(keyword)
+  )
+}
+
+/** 选中变化 */
+function handleChange(val: number | undefined) {
+  const item = allList.value.find((o) => o.id === val)
+  selectedItem.value = item
+  emit('change', item)
+}
+
+/** 根据 modelValue 同步 selectedItem（用于编辑回显） */
+watch(
+  () => props.modelValue,
+  (val) => {
+    if (val == null) {
+      selectedItem.value = undefined
+      return
+    }
+    if (selectedItem.value?.id !== val && allList.value.length > 0) {
+      selectedItem.value = allList.value.find((o) => o.id === val)
+    }
+  }
+)
+
+/** 加载工序列表 */
+onMounted(async () => {
+  allList.value = await getSimpleProcessList()
+  filteredList.value = allList.value
+  // 列表加载完成后，回显 selectedItem
+  if (props.modelValue != null) {
+    selectedItem.value = allList.value.find((o) => o.id === props.modelValue)
+  }
+})
+</script>
+
 <template>
   <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
     <template #content>
@@ -29,81 +109,3 @@
     </el-select>
   </el-tooltip>
 </template>
-
-<script setup lang="ts">
-import * as ProProcessApi from '@/api/mes/pro/process'
-
-defineOptions({ name: 'ProProcessSelect', inheritAttrs: false })
-
-const props = withDefaults(
-  defineProps<{
-    modelValue?: number
-    disabled?: boolean
-    clearable?: boolean
-    placeholder?: string
-  }>(),
-  {
-    disabled: false,
-    clearable: true,
-    placeholder: '请选择工序'
-  }
-)
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
-  change: [item: ProProcessApi.MesProProcessRespVO | undefined]
-}>()
-
-const allList = ref<ProProcessApi.MesProProcessRespVO[]>([])
-const filteredList = ref<ProProcessApi.MesProProcessRespVO[]>([])
-const selectedItem = ref<ProProcessApi.MesProProcessRespVO | undefined>() // 当前选中的工序对象（用于 tooltip 展示）
-
-const selectValue = computed({
-  get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val)
-})
-
-/** 前端过滤（name + code） */
-const handleFilter = (query: string) => {
-  if (!query) {
-    filteredList.value = allList.value
-    return
-  }
-  const keyword = query.toLowerCase()
-  filteredList.value = allList.value.filter(
-    (item) =>
-      item.name?.toLowerCase().includes(keyword) || item.code?.toLowerCase().includes(keyword)
-  )
-}
-
-/** 选中变化 */
-const handleChange = (val: number | undefined) => {
-  const item = allList.value.find((o) => o.id === val)
-  selectedItem.value = item
-  emit('change', item)
-}
-
-/** 根据 modelValue 同步 selectedItem（用于编辑回显） */
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (val == null) {
-      selectedItem.value = undefined
-      return
-    }
-    if (selectedItem.value?.id !== val && allList.value.length > 0) {
-      selectedItem.value = allList.value.find((o) => o.id === val)
-    }
-  }
-)
-
-/** 加载工序列表 */
-onMounted(async () => {
-  allList.value = await ProProcessApi.getSimpleProcessList()
-  filteredList.value = allList.value
-  // 列表加载完成后，回显 selectedItem
-  if (props.modelValue != null) {
-    selectedItem.value = allList.value.find((o) => o.id === props.modelValue)
-  }
-})
-</script>

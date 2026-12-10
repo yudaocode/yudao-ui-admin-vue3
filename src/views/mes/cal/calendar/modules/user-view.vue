@@ -1,4 +1,47 @@
 <!-- 排班日历 - 按个人视图 -->
+<script lang="ts" setup>
+import { UserSelectV2 } from '@/views/system/user/components'
+
+import CalendarDateCell from './date-cell.vue'
+import CalendarLegend from './legend.vue'
+import { useCalendar } from './use-calendar'
+
+const {
+  loading,
+  currentDate,
+  calendarDayMap,
+  holidaySet,
+  loadHolidays,
+  fetchCalendar,
+  watchMonth
+} = useCalendar()
+
+const userId = ref<number>() // 当前选中的用户编号
+
+/** 查询当前月份的排班日历，按选中人员过滤 */
+function doFetch() {
+  if (!userId.value) return
+  fetchCalendar({ queryType: 'USER', userId: userId.value })
+}
+
+/** 查询按钮 / 下拉选人后刷新日历 */
+function onUserQuery() {
+  doFetch()
+}
+
+/** 监听月份切换，重新加载当月排班 */
+watchMonth(() => {
+  if (userId.value) {
+    doFetch()
+  }
+})
+
+/** 初始化 */
+onMounted(async () => {
+  await loadHolidays()
+})
+</script>
+
 <template>
   <div>
     <!-- 顶部：人员选择 -->
@@ -31,44 +74,3 @@
     </el-calendar>
   </div>
 </template>
-
-<script setup lang="ts">
-import { UserSelectV2 } from '@/views/system/user/components'
-import { CalendarDateCell, CalendarLegend } from '../components'
-import { useCalendar } from '../useCalendar'
-
-const {
-  loading,
-  currentDate,
-  calendarDayMap,
-  holidaySet,
-  loadHolidays,
-  fetchCalendar,
-  watchMonth
-} = useCalendar()
-
-const userId = ref<number>() // 当前选中的用户编号
-
-/** 查询当前月份的排班日历，按选中人员过滤 */
-const doFetch = () => {
-  if (!userId.value) return
-  fetchCalendar({ queryType: 'USER', userId: userId.value })
-}
-
-/** 查询按钮 / 下拉选人后刷新日历 */
-const onUserQuery = () => {
-  doFetch()
-}
-
-/** 监听月份切换，重新加载当月排班 */
-watchMonth(() => {
-  if (userId.value) {
-    doFetch()
-  }
-})
-
-/** 初始化 */
-onMounted(async () => {
-  await loadHolidays()
-})
-</script>

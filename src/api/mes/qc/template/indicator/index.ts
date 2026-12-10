@@ -39,27 +39,32 @@ export interface MesQcTemplateIndicatorRespVO {
   unitMeasureName?: string // 计量单位名称
 }
 
-/** 查询检测指标项分页 */
+/** 查询质检方案-检测指标项分页 */
 export const getTemplateIndicatorPage = async (params: MesQcTemplateIndicatorPageReqVO) => {
-  return await request.get<PageResult<MesQcTemplateIndicatorRespVO[]>>({ url: `/mes/qc/template/indicator/page`, params })
+  return await request.get<PageResult<MesQcTemplateIndicatorRespVO[]>>({
+    url: `/mes/qc/template/indicator/page`,
+    params
+  })
 }
 
-/** 查询检测指标项详情 */
+/** 查询质检方案-检测指标项 */
 export const getTemplateIndicator = async (id: number) => {
-  return await request.get<MesQcTemplateIndicatorRespVO>({ url: `/mes/qc/template/indicator/get?id=` + id })
+  return await request.get<MesQcTemplateIndicatorRespVO>({
+    url: `/mes/qc/template/indicator/get?id=` + id
+  })
 }
 
-/** 新增检测指标项 */
+/** 新增质检方案-检测指标项 */
 export const createTemplateIndicator = async (data: MesQcTemplateIndicatorSaveReqVO) => {
   return await request.post<number>({ url: `/mes/qc/template/indicator/create`, data })
 }
 
-/** 修改检测指标项 */
+/** 更新质检方案-检测指标项 */
 export const updateTemplateIndicator = async (data: MesQcTemplateIndicatorSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/qc/template/indicator/update`, data })
 }
 
-/** 删除检测指标项 */
+/** 删除质检方案-检测指标项 */
 export const deleteTemplateIndicator = async (id: number) => {
   return await request.delete<boolean>({ url: `/mes/qc/template/indicator/delete?id=` + id })
 }

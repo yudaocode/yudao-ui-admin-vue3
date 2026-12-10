@@ -1,3 +1,203 @@
+<!-- 盘点任务新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
+import type {
+  MesWmStockTakingTaskRespVO,
+  MesWmStockTakingTaskSaveReqVO
+} from '@/api/mes/wm/stocktaking/task'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import {
+  createStockTaking,
+  finishStockTaking,
+  getStockTaking,
+  submitStockTaking,
+  updateStockTaking
+} from '@/api/mes/wm/stocktaking/task'
+import { getCurrentUserId } from '@/utils/auth'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import {
+  MesAutoCodeRuleCode,
+  MesWmStockTakingTaskStatusEnum,
+  MesWmStockTakingTypeEnum
+} from '@/views/mes/utils/constants'
+import { StockTakingPlanSelect } from '@/views/mes/wm/stocktaking/plan/components'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+import StockTakingTaskLineList from './line-list.vue'
+import StockTakingTaskResultList from './result-list.vue'
+
+defineOptions({ name: 'StockTakingForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref<string>('create') // create / update / submit / execute / detail
+const isEditable = computed(() => ['create', 'update'].includes(formType.value))
+const isSubmit = computed(() => formType.value === 'submit')
+const isExecute = computed(() => formType.value === 'execute') // 执行盘点模式
+const isDetail = computed(() => ['detail', 'submit', 'execute'].includes(formType.value)) // 表单只读
+const resultVisible = computed(
+  () => formData.value.status && formData.value.status !== MesWmStockTakingTaskStatusEnum.PREPARE
+)
+const dialogTitle = computed(() => {
+  const titles: Record<string, string> = {
+    create: '新增盘点任务',
+    update: '编辑盘点任务',
+    submit: '提交盘点任务',
+    execute: '执行盘点',
+    detail: '盘点任务详情'
+  }
+  return titles[formType.value] || formType.value
+})
+const defaultData: Partial<MesWmStockTakingTaskRespVO> = {
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  takingDate: undefined,
+  type: undefined,
+  status: undefined,
+  userId: undefined,
+  userNickname: undefined,
+  planId: undefined,
+  startTime: undefined,
+  endTime: undefined,
+  blindFlag: false,
+  frozen: false,
+  remark: undefined
+}
+const formData = ref<Partial<MesWmStockTakingTaskRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '任务编码不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '任务名称不能为空', trigger: 'blur' }],
+  planId: [{ required: true, message: '盘点方案不能为空', trigger: 'change' }],
+  type: [{ required: true, message: '盘点类型不能为空', trigger: 'change' }],
+  takingDate: [{ required: true, message: '盘点日期不能为空', trigger: 'change' }],
+  blindFlag: [{ required: true, message: '是否盲盘不能为空', trigger: 'change' }],
+  frozen: [{ required: true, message: '是否冻结库存不能为空', trigger: 'change' }],
+  userId: [{ required: true, message: '盘点人不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const activeTab = ref('lines')
+const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  activeTab.value = type === 'execute' ? 'results' : 'lines'
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getStockTaking(id)
+    } finally {
+      formLoading.value = false
+    }
+  } else {
+    // 新建时，默认设置当前登录用户为盘点人
+    formData.value.userId = getCurrentUserId()
+  }
+  // 保存原始数据快照
+  originalFormData.value = JSON.stringify(formData.value)
+}
+
+/** 生成任务编码 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_STOCK_TAKING_CODE)
+}
+
+/** 方案变化处理 */
+function handlePlanChange(plan?: MesWmStockTakingPlanRespVO) {
+  if (!plan) {
+    return
+  }
+  formData.value.name = plan.name
+  formData.value.type = plan.type
+  formData.value.startTime = plan.startTime
+  formData.value.endTime = plan.endTime
+  formData.value.blindFlag = !!plan.blindFlag
+  formData.value.frozen = !!plan.frozen
+}
+
+/** 提交表单（create/update 模式） */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesWmStockTakingTaskSaveReqVO
+    if (formType.value === 'create') {
+      const res = await createStockTaking(data)
+      message.success(t('common.createSuccess'))
+      // 创建成功后，更新表单数据和状态为编辑模式
+      formData.value.id = res
+      formData.value.status = MesWmStockTakingTaskStatusEnum.PREPARE
+      formType.value = 'update'
+    } else {
+      await updateStockTaking(data)
+      message.success(t('common.updateSuccess'))
+    }
+    // 更新快照
+    originalFormData.value = JSON.stringify(formData.value)
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交操作：表单修改过则先保存，再提交 */
+async function handleSubmit() {
+  try {
+    await message.confirm('确认提交该盘点任务？【提交后将不能修改】')
+    formLoading.value = true
+    // 1. 编辑模式下，表单有修改时先保存
+    if (isEditable.value && JSON.stringify(formData.value) !== originalFormData.value) {
+      const data = formData.value as unknown as MesWmStockTakingTaskSaveReqVO
+      await updateStockTaking(data)
+    }
+    // 2. 提交任务
+    await submitStockTaking(formData.value.id!)
+    message.success('提交成功')
+    dialogVisible.value = false
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 执行盘点 */
+async function handleExecute() {
+  try {
+    await message.confirm('确认执行盘点操作？')
+    formLoading.value = true
+    await finishStockTaking(formData.value.id!)
+    message.success('执行盘点成功')
+    dialogVisible.value = false
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
     <el-form
@@ -148,200 +348,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import * as StockTakingApi from '@/api/mes/wm/stocktaking/task'
-import { type MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
-import { StockTakingPlanSelect } from '@/views/mes/wm/stocktaking/plan/components'
-import { UserSelectV2 } from '@/views/system/user/components'
-import StockTakingTaskLineList from './line-list.vue'
-import StockTakingTaskResultList from './result-list.vue'
-import {
-  MesAutoCodeRuleCode,
-  MesWmStockTakingTypeEnum,
-  MesWmStockTakingTaskStatusEnum
-} from '@/views/mes/utils/constants'
-import { getCurrentUserId } from '@/utils/auth'
-
-defineOptions({ name: 'StockTakingForm' })
-
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref<string>('create') // 表单的类型：create / update / submit / execute / detail
-const isEditable = computed(() => ['create', 'update'].includes(formType.value)) // 是否为编辑模式
-const isSubmit = computed(() => formType.value === 'submit') // 是否为提交模式
-const isExecute = computed(() => formType.value === 'execute') // 是否为执行盘点模式
-const isDetail = computed(() => ['detail', 'submit', 'execute'].includes(formType.value)) // 是否只读
-const resultVisible = computed(
-  () => formData.value.status && formData.value.status !== MesWmStockTakingTaskStatusEnum.PREPARE
-)
-const dialogTitle = computed(() => {
-  const titles = {
-    create: '新增盘点任务',
-    update: '编辑盘点任务',
-    submit: '提交盘点任务',
-    execute: '执行盘点',
-    detail: '盘点任务详情'
-  }
-  return titles[formType.value] || formType.value
-}) // 弹窗的标题
-const formData = ref<Partial<StockTakingApi.MesWmStockTakingTaskRespVO>>({
-  id: undefined,
-  code: undefined,
-  name: undefined,
-  takingDate: undefined,
-  type: undefined,
-  status: undefined,
-  userId: undefined,
-  userNickname: undefined,
-  planId: undefined,
-  startTime: undefined,
-  endTime: undefined,
-  blindFlag: false,
-  frozen: false,
-  remark: undefined
-})
-const formRules = reactive({
-  code: [{ required: true, message: '任务编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '任务名称不能为空', trigger: 'blur' }],
-  planId: [{ required: true, message: '盘点方案不能为空', trigger: 'change' }],
-  type: [{ required: true, message: '盘点类型不能为空', trigger: 'change' }],
-  takingDate: [{ required: true, message: '盘点日期不能为空', trigger: 'change' }],
-  blindFlag: [{ required: true, message: '是否盲盘不能为空', trigger: 'change' }],
-  frozen: [{ required: true, message: '是否冻结库存不能为空', trigger: 'change' }],
-  userId: [{ required: true, message: '盘点人不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-const activeTab = ref('lines') // 当前激活的 tab
-const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
-
-/** 生成任务编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(
-    MesAutoCodeRuleCode.WM_STOCK_TAKING_CODE
-  )
-}
-
-/** 方案变化处理 */
-const handlePlanChange = (plan?: MesWmStockTakingPlanRespVO) => {
-  if (!plan) {
-    return
-  }
-  formData.value.name = plan.name
-  formData.value.type = plan.type
-  formData.value.startTime = plan.startTime
-  formData.value.endTime = plan.endTime
-  formData.value.blindFlag = !!plan.blindFlag
-  formData.value.frozen = !!plan.frozen
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  activeTab.value = type === 'execute' ? 'results' : 'lines'
-  resetForm()
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await StockTakingApi.getStockTaking(id)
-    } finally {
-      formLoading.value = false
-    }
-  } else {
-    // 新建时，默认设置当前登录用户为盘点人
-    formData.value.userId = getCurrentUserId()
-  }
-  // 保存原始数据快照
-  originalFormData.value = JSON.stringify(formData.value)
-}
-defineExpose({ open })
-
-/** 提交表单（create/update 模式） */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as StockTakingApi.MesWmStockTakingTaskSaveReqVO
-    if (formType.value === 'create') {
-      const res = await StockTakingApi.createStockTaking(data)
-      message.success(t('common.createSuccess'))
-      // 创建成功后，更新表单数据和状态为编辑模式
-      formData.value.id = res
-      formData.value.status = MesWmStockTakingTaskStatusEnum.PREPARE
-      formType.value = 'update'
-    } else {
-      await StockTakingApi.updateStockTaking(data)
-      message.success(t('common.updateSuccess'))
-    }
-    // 更新快照
-    originalFormData.value = JSON.stringify(formData.value)
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交操作：表单修改过则先保存，再提交 */
-const handleSubmit = async () => {
-  try {
-    await message.confirm('确认提交该盘点任务？【提交后将不能修改】')
-    formLoading.value = true
-    // 1. 编辑模式下，表单有修改时先保存
-    if (isEditable.value && JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as StockTakingApi.MesWmStockTakingTaskSaveReqVO
-      await StockTakingApi.updateStockTaking(data)
-    }
-    // 2. 提交任务
-    await StockTakingApi.submitStockTaking(formData.value.id!)
-    message.success('提交成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 执行盘点 */
-const handleExecute = async () => {
-  try {
-    await message.confirm('确认执行盘点操作？')
-    formLoading.value = true
-    await StockTakingApi.finishStockTaking(formData.value.id!)
-    message.success('执行盘点成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    name: undefined,
-    takingDate: undefined,
-    type: undefined,
-    status: undefined,
-    userId: undefined,
-    userNickname: undefined,
-    planId: undefined,
-    startTime: undefined,
-    endTime: undefined,
-    blindFlag: false,
-    frozen: false,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

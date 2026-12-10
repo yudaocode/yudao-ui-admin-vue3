@@ -38,10 +38,13 @@ export interface MesWmTransferLineRespVO {
 
 /** 查询转移单行列表 */
 export const getTransferLineList = async (transferId: number) => {
-  return await request.get<MesWmTransferLineRespVO[]>({ url: '/mes/wm/transfer-line/list', params: { transferId } })
+  return await request.get<MesWmTransferLineRespVO[]>({
+    url: '/mes/wm/transfer-line/list',
+    params: { transferId }
+  })
 }
 
-/** 查询转移单行详情 */
+/** 查询转移单行 */
 export const getTransferLine = async (id: number) => {
   return await request.get<MesWmTransferLineRespVO>({ url: '/mes/wm/transfer-line/get?id=' + id })
 }
@@ -51,7 +54,7 @@ export const createTransferLine = async (data: MesWmTransferLineSaveReqVO) => {
   return await request.post<number>({ url: '/mes/wm/transfer-line/create', data })
 }
 
-/** 修改转移单行 */
+/** 更新转移单行 */
 export const updateTransferLine = async (data: MesWmTransferLineSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/transfer-line/update', data })
 }

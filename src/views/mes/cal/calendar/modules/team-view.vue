@@ -1,4 +1,60 @@
 <!-- 排班日历 - 按班组视图 -->
+<script lang="ts" setup>
+import type { MesCalTeamRespVO } from '@/api/mes/cal/team'
+
+import { getTeamList as getTeamListApi } from '@/api/mes/cal/team'
+
+import CalendarDateCell from './date-cell.vue'
+import CalendarLegend from './legend.vue'
+import { useCalendar } from './use-calendar'
+
+const {
+  loading,
+  currentDate,
+  calendarDayMap,
+  holidaySet,
+  loadHolidays,
+  fetchCalendar,
+  watchMonth
+} = useCalendar()
+
+const selectedTeamId = ref<number>()
+const teamList = ref<MesCalTeamRespVO[]>([])
+
+/** 获取班组列表，并默认选中第一个 */
+async function getTeamList() {
+  teamList.value = await getTeamListApi()
+  if (teamList.value.length > 0) {
+    onSelectTeam(teamList.value[0].id)
+  }
+}
+
+/** 查询当前月份的排班日历，按选中班组过滤 */
+function doFetch() {
+  if (!selectedTeamId.value) return
+  fetchCalendar({ queryType: 'TEAM', teamId: selectedTeamId.value })
+}
+
+/** 点击左侧班组后切换并刷新日历 */
+function onSelectTeam(id: number) {
+  selectedTeamId.value = id
+  doFetch()
+}
+
+/** 监听月份切换，重新加载当月排班 */
+watchMonth(() => {
+  if (selectedTeamId.value) {
+    doFetch()
+  }
+})
+
+/** 初始化 */
+onMounted(() => {
+  getTeamList()
+  loadHolidays()
+})
+</script>
+
 <template>
   <div class="flex">
     <!-- 左侧：班组列表选择 -->
@@ -31,55 +87,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import * as CalTeamApi from '@/api/mes/cal/team'
-import { CalendarDateCell, CalendarLegend } from '../components'
-import { useCalendar } from '../useCalendar'
-
-const {
-  loading,
-  currentDate,
-  calendarDayMap,
-  holidaySet,
-  loadHolidays,
-  fetchCalendar,
-  watchMonth
-} = useCalendar()
-
-const selectedTeamId = ref<number>() // 当前选中的班组编号
-const teamList = ref<CalTeamApi.MesCalTeamRespVO[]>([]) // 所有班组列表
-
-/** 获取班组列表，并默认选中第一个 */
-const getTeamList = async () => {
-  teamList.value = await CalTeamApi.getTeamList()
-  if (teamList.value.length > 0) {
-    onSelectTeam(teamList.value[0].id)
-  }
-}
-
-/** 查询当前月份的排班日历，按选中班组过滤 */
-const doFetch = () => {
-  if (!selectedTeamId.value) return
-  fetchCalendar({ queryType: 'TEAM', teamId: selectedTeamId.value })
-}
-
-/** 点击左侧班组后切换并刷新日历 */
-const onSelectTeam = (id: number) => {
-  selectedTeamId.value = id
-  doFetch()
-}
-
-/** 监听月份切换，重新加载当月排班 */
-watchMonth(() => {
-  if (selectedTeamId.value) {
-    doFetch()
-  }
-})
-
-/** 初始化 */
-onMounted(() => {
-  getTeamList()
-  loadHolidays()
-})
-</script>

@@ -1,9 +1,106 @@
-<!-- MES 退货检验单（RQC）列表 -->
-<template>
-  <doc-alert title="【质量】退货检验（RQC）" url="https://doc.iocoder.cn/mes/qc/rqc/" />
+<!-- 退货检验单列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { MesQcRqcPageReqVO, MesQcRqcRespVO } from '@/api/mes/qc/rqc'
+
+import { deleteRqc, exportRqc, getRqcPage } from '@/api/mes/qc/rqc'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateFormatter2 } from '@/utils/formatTime'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MesQcSourceDocTypeEnum, MesQcStatusEnum } from '@/views/mes/utils/constants'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+import { RqcForm } from './components'
+
+defineOptions({ name: 'MesQcRqc' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<MesQcRqcRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<MesQcRqcPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  sourceDocType: undefined,
+  sourceDocCode: undefined,
+  itemId: undefined,
+  batchCode: undefined,
+  checkResult: undefined,
+  inspectorUserId: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const formRef = ref<InstanceType<typeof RqcForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getRqcPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增、编辑或查看退货检验单 */
+function handleForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 删除退货检验单 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteRqc(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出退货检验单 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportRqc(queryParams)
+    download.excel(data, '退货检验单.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <DocAlert title="【质量】退货检验（RQC）" url="https://doc.iocoder.cn/mes/qc/rqc/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -20,7 +117,6 @@
           class="!w-240px"
         />
       </el-form-item>
-      <!-- DONE @AI：应该字典处理下：来源单据类型 -->
       <el-form-item label="来源单据类型" prop="sourceDocType">
         <el-select
           v-model="queryParams.sourceDocType"
@@ -91,11 +187,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['mes:qc-rqc:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -121,20 +217,18 @@
           <el-link
             v-hasPermi="['mes:qc-rqc:query']"
             type="primary"
-            @click="openForm('detail', scope.row.id)"
+            @click="handleForm('detail', scope.row.id)"
           >
             {{ scope.row.code }}
           </el-link>
         </template>
       </el-table-column>
       <el-table-column label="检验单名称" align="center" prop="name" min-width="180" />
-      <!-- DONE @AI：应该字典处理下：来源单据类型 -->
       <el-table-column label="来源单据类型" align="center" prop="sourceDocType" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="scope.row.sourceDocType" />
+          <DictTag :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="scope.row.sourceDocType" />
         </template>
       </el-table-column>
-      <!-- DONE @AI：来源单据编码，后端 RespVO 已拼接返回 sourceDocCode -->
       <el-table-column label="来源单据编码" align="center" prop="sourceDocCode" width="160" />
       <el-table-column label="产品物料编码" align="center" prop="itemCode" width="130" />
       <el-table-column label="产品物料名称" align="center" prop="itemName" min-width="150" />
@@ -143,7 +237,7 @@
       <el-table-column label="批次号" align="center" prop="batchCode" width="130" />
       <el-table-column label="检测结果" align="center" prop="checkResult" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_QC_CHECK_RESULT" :value="scope.row.checkResult" />
+          <DictTag :type="DICT_TYPE.MES_QC_CHECK_RESULT" :value="scope.row.checkResult" />
         </template>
       </el-table-column>
       <el-table-column
@@ -156,7 +250,7 @@
       <el-table-column label="检测人员" align="center" prop="inspectorNickname" width="100" />
       <el-table-column label="单据状态" align="center" prop="status" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_ORDER_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.MES_ORDER_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="180" fixed="right">
@@ -164,7 +258,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
             v-hasPermi="['mes:qc-rqc:update']"
             v-if="scope.row.status === MesQcStatusEnum.DRAFT"
           >
@@ -187,101 +281,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <RqcForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <RqcForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter2 } from '@/utils/formatTime'
-import download from '@/utils/download'
-import * as QcRqcApi from '@/api/mes/qc/rqc'
-import { RqcForm } from './components'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-import { UserSelectV2 } from '@/views/system/user/components'
-import { MesQcStatusEnum, MesQcSourceDocTypeEnum } from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'MesQcRqc' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<QcRqcApi.MesQcRqcRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  code: undefined,
-  sourceDocType: undefined,
-  sourceDocCode: undefined,
-  itemId: undefined,
-  batchCode: undefined,
-  checkResult: undefined,
-  inspectorUserId: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await QcRqcApi.getRqcPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await QcRqcApi.deleteRqc(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    await message.exportConfirm()
-    exportLoading.value = true
-    const data = await QcRqcApi.exportRqc(queryParams)
-    download.excel(data, '退货检验单.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

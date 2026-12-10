@@ -1,4 +1,24 @@
 <!-- 首页快捷入口网格 -->
+<script lang="ts" setup>
+defineOptions({ name: 'HomeShortcuts' })
+
+const emit = defineEmits<{
+  navigate: [name: string]
+}>()
+
+const shortcuts = [
+  { name: '生产工单', icon: 'ep:document', routeName: 'MesProWorkOrder', bgColor: '#409EFF' },
+  { name: '生产报工', icon: 'ep:edit', routeName: 'MesProFeedback', bgColor: '#67C23A' },
+  { name: '质量检验', icon: 'ep:search', routeName: 'MesQcIqc', bgColor: '#E6A23C' },
+  { name: '库存查询', icon: 'ep:box', routeName: 'MesWmMaterialStock', bgColor: '#F56C6C' },
+  { name: '设备管理', icon: 'ep:cpu', routeName: 'MesDvMachinery', bgColor: '#7c3aed' },
+  { name: '生产任务', icon: 'ep:list', routeName: 'MesProTask', bgColor: '#0ea5e9' },
+  { name: '到货通知', icon: 'ep:van', routeName: 'MesWmArrivalNotice', bgColor: '#14b8a6' },
+  { name: '设备维修', icon: 'ep:set-up', routeName: 'MesDvRepair', bgColor: '#f59e0b' },
+  { name: '流转卡', icon: 'ep:tickets', routeName: 'MesProCard', bgColor: '#ec4899' }
+] // 快捷入口列表，3×3 网格布局与工单状态分布面板等高
+</script>
+
 <template>
   <el-card shadow="hover" class="h-full">
     <template #header>
@@ -24,24 +44,3 @@
     </el-row>
   </el-card>
 </template>
-
-<script lang="ts" setup>
-defineOptions({ name: 'HomeShortcuts' })
-
-const emit = defineEmits<{
-  navigate: [name: string]
-}>()
-
-/** 快捷入口列表，3×3 网格布局与工单状态分布面板等高 */
-const shortcuts = [
-  { name: '生产工单', icon: 'ep:document', routeName: 'MesProWorkOrder', bgColor: '#409EFF' },
-  { name: '生产报工', icon: 'ep:edit', routeName: 'MesProFeedback', bgColor: '#67C23A' },
-  { name: '质量检验', icon: 'ep:search', routeName: 'MesQcIqc', bgColor: '#E6A23C' },
-  { name: '库存查询', icon: 'ep:box', routeName: 'MesWmMaterialStock', bgColor: '#F56C6C' },
-  { name: '设备管理', icon: 'ep:cpu', routeName: 'MesDvMachinery', bgColor: '#7c3aed' },
-  { name: '生产任务', icon: 'ep:list', routeName: 'MesProTask', bgColor: '#0ea5e9' },
-  { name: '到货通知', icon: 'ep:van', routeName: 'MesWmArrivalNotice', bgColor: '#14b8a6' },
-  { name: '设备维修', icon: 'ep:set-up', routeName: 'MesDvRepair', bgColor: '#f59e0b' },
-  { name: '流转卡', icon: 'ep:tickets', routeName: 'MesProCard', bgColor: '#ec4899' }
-]
-</script>

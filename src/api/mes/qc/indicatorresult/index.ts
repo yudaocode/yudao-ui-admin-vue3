@@ -67,10 +67,13 @@ export interface QcIndicatorResultDetailVO {
 
 /** 查询检验结果分页 */
 export const getIndicatorResultPage = async (params: MesQcIndicatorResultPageReqVO) => {
-  return await request.get<PageResult<MesQcIndicatorResultRespVO[]>>({ url: `/mes/qc/indicator-result/page`, params })
+  return await request.get<PageResult<MesQcIndicatorResultRespVO[]>>({
+    url: `/mes/qc/indicator-result/page`,
+    params
+  })
 }
 
-/** 查询检验结果明细（含检测项模板）：编辑传 id，新增不传 */
+/** 查询检验结果详情（含检测项模板） */
 export const getIndicatorResultDetail = async (qcId: number, qcType: number, id?: number) => {
   return await request.get<MesQcIndicatorResultRespVO>({
     url: `/mes/qc/indicator-result/get-detail`,
@@ -83,7 +86,7 @@ export const createIndicatorResult = async (data: MesQcIndicatorResultSaveReqVO)
   return await request.post<number>({ url: `/mes/qc/indicator-result/create`, data })
 }
 
-/** 修改检验结果 */
+/** 更新检验结果 */
 export const updateIndicatorResult = async (data: MesQcIndicatorResultSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/qc/indicator-result/update`, data })
 }

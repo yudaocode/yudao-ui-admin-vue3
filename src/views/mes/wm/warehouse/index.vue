@@ -1,9 +1,117 @@
+<!-- 仓库列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { MesWmWarehousePageReqVO, MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { deleteWarehouse, getWarehousePage } from '@/api/mes/wm/warehouse'
+import { getSimpleUserList } from '@/api/system/user'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
+import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
+
+import WarehouseForm from './modules/form.vue'
+
+defineOptions({ name: 'MesWmWarehouse' })
+
+const message = useMessage()
+const { t } = useI18n()
+const router = useRouter()
+
+const loading = ref(true)
+const list = ref<MesWmWarehouseRespVO[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<MesWmWarehousePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  name: undefined,
+  frozen: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof WarehouseForm>>()
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
+
+/** 加载用户列表 */
+async function loadUserList() {
+  userList.value = await getSimpleUserList()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getWarehousePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增、编辑或查看仓库 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 打开库区页面 */
+function openLocation(warehouseId: number) {
+  router.push({
+    name: 'MesWmLocation',
+    query: { warehouseId: String(warehouseId) }
+  })
+}
+
+/** 删除仓库 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteWarehouse(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 查看仓库条码 */
+async function handleBarcode(row: MesWmWarehouseRespVO) {
+  await barcodeDetailRef.value?.openByBusiness(
+    row.id,
+    BarcodeBizTypeEnum.WAREHOUSE,
+    row.code,
+    row.name
+  )
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await Promise.all([loadUserList(), handleRefresh()])
+})
+</script>
+
 <template>
-  <doc-alert
+  <DocAlert
     title="【仓库】仓库与库区库位、条码赋码、SN码"
     url="https://doc.iocoder.cn/mes/wm/warehouse-setup/"
   />
 
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       class="-mb-15px"
@@ -38,7 +146,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
@@ -51,6 +159,7 @@
     </el-form>
   </ContentWrap>
 
+  <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="仓库编码" align="center" prop="code" min-width="120">
@@ -74,7 +183,7 @@
       </el-table-column>
       <el-table-column label="冻结" align="center" prop="frozen" min-width="80">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.frozen" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.frozen" />
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" min-width="180" />
@@ -122,113 +231,17 @@
         </template>
       </el-table-column>
     </el-table>
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <WarehouseForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <WarehouseForm ref="formRef" @success="handleRefresh" />
   <!-- 条码详情弹窗 -->
   <BarcodeDetail ref="barcodeDetailRef" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-import * as WmWarehouseApi from '@/api/mes/wm/warehouse'
-import * as UserApi from '@/api/system/user'
-import WarehouseForm from './modules/form.vue'
-import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
-import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'MesWmWarehouse' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const router = useRouter()
-
-const loading = ref(true) // 列表的加载中
-const list = ref<WmWarehouseApi.MesWmWarehouseRespVO[]>([]) // 列表的数据
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 用户列表
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  code: undefined,
-  name: undefined,
-  frozen: undefined
-}) // 查询参数
-const queryFormRef = ref() // 查询表单 Ref
-
-/** 加载用户列表 */
-const loadUserList = async () => {
-  userList.value = await UserApi.getSimpleUserList()
-}
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await WmWarehouseApi.getWarehousePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref() // 表单 Ref
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 打开库区页面 */
-const openLocation = (warehouseId: number) => {
-  router.push({
-    name: 'MesWmLocation',
-    query: { warehouseId: String(warehouseId) }
-  })
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await WmWarehouseApi.deleteWarehouse(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 查看仓库条码 */
-const barcodeDetailRef = ref()
-const handleBarcode = async (row: WmWarehouseApi.MesWmWarehouseRespVO) => {
-  await barcodeDetailRef.value.openByBusiness(
-    row.id,
-    BarcodeBizTypeEnum.WAREHOUSE,
-    row.code,
-    row.name
-  )
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await Promise.all([loadUserList(), getList()])
-})
-</script>

@@ -1,5 +1,221 @@
+<!-- 维修工单新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesDvRepairRespVO } from '@/api/mes/dv/repair'
+
+import {
+  confirmRepair,
+  createRepair,
+  finishRepair,
+  getRepair,
+  submitRepair,
+  updateRepair
+} from '@/api/mes/dv/repair'
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
+import {
+  MesAutoCodeRuleCode,
+  MesDvRepairResultEnum,
+  MesDvRepairStatusEnum
+} from '@/views/mes/utils/constants'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+import RepairLineList from './line-list.vue'
+
+defineOptions({ name: 'RepairForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref<string>('create') // 表单类型：create / update / confirm / finish / detail
+const isEditable = computed(() => ['create', 'update'].includes(formType.value))
+const isConfirm = computed(() => formType.value === 'confirm') // 是否为完成维修模式
+const isFinish = computed(() => formType.value === 'finish') // 是否为验收模式
+const isDetail = computed(() => formType.value === 'detail') // 是否为详情模式（仅 detail 全局只读）
+const isHeaderReadonly = computed(() => ['confirm', 'finish', 'detail'].includes(formType.value))
+const showFinishFields = computed(() => {
+  const status = formData.value.status
+  if (status == null) {
+    return false
+  }
+  return status >= MesDvRepairStatusEnum.CONFIRMED
+}) // 维修中(1)及之后显示
+const showConfirmFields = computed(() => {
+  const status = formData.value.status
+  if (status == null) {
+    return false
+  }
+  return status >= MesDvRepairStatusEnum.APPROVING
+}) // 待验收(2)及之后显示
+const showDetailFields = computed(() => {
+  const status = formData.value.status
+  if (status == null) {
+    return false
+  }
+  return status >= MesDvRepairStatusEnum.FINISHED
+}) // 已确认(4)及之后显示
+const title = computed(() => {
+  const titles: Record<string, string> = {
+    create: '新增维修工单',
+    update: '编辑维修工单',
+    confirm: '完成维修',
+    finish: '验收',
+    detail: '维修工单详情'
+  }
+  return titles[formType.value] || formType.value
+})
+const defaultData: Partial<MesDvRepairRespVO> = {
+  id: undefined,
+  code: '',
+  name: '',
+  machineryId: undefined,
+  requireDate: undefined,
+  finishDate: undefined,
+  confirmDate: undefined,
+  result: undefined,
+  acceptedUserId: undefined,
+  confirmUserId: undefined,
+  status: undefined,
+  remark: ''
+}
+const formData = ref<Partial<MesDvRepairRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '维修单编码不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '维修单名称不能为空', trigger: 'blur' }],
+  machineryId: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
+  requireDate: [{ required: true, message: '报修日期不能为空', trigger: 'blur' }],
+  finishDate: [{ required: true, message: '维修完成日期不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
+
+/** 生成维修单编码 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.DV_REPAIR_CODE)
+}
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  // 修改/完成维修/验收/详情时，加载数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getRepair(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+  // 保存原始数据快照
+  originalFormData.value = JSON.stringify(formData.value)
+}
+
+/** 提交表单（create/update 模式） */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as any
+    if (formType.value === 'create') {
+      const res = await createRepair(data)
+      message.success('新增成功')
+      // 创建成功后，更新表单数据和状态为编辑模式
+      formData.value.id = res
+      formData.value.status = MesDvRepairStatusEnum.PREPARE
+      formType.value = 'update'
+    } else {
+      await updateRepair(data)
+      message.success('修改成功')
+    }
+    // 更新快照
+    originalFormData.value = JSON.stringify(formData.value)
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交操作：表单修改过则先保存，再提交（草稿→维修中） */
+async function handleSubmit() {
+  // 校验表单
+  await formRef.value!.validate()
+  try {
+    await message.confirm('确认提交该维修工单？【提交后将不能修改】')
+    formLoading.value = true
+    // 1. 表单有修改时，先保存
+    if (JSON.stringify(formData.value) !== originalFormData.value) {
+      const data = formData.value as any
+      await updateRepair(data)
+    }
+    // 2. 提交维修工单
+    await submitRepair(formData.value.id!)
+    message.success('提交成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 确认维修完成（维修中→待验收） */
+async function handleConfirm() {
+  // 校验表单
+  await formRef.value!.validate()
+  try {
+    await message.confirm('确认完成维修？完成后将进入待验收状态')
+    formLoading.value = true
+    await confirmRepair({
+      id: formData.value.id!,
+      finishDate: formData.value.finishDate!
+    })
+    message.success('操作成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 完成验收（待验收→已确认） */
+async function handleFinish(result: number) {
+  const label = result === MesDvRepairResultEnum.PASS ? '通过' : '不通过'
+  try {
+    await message.confirm(`确认验收${label}该维修工单？`)
+    formLoading.value = true
+    await finishRepair(formData.value.id!, result)
+    message.success(`验收${label}`)
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -149,214 +365,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import * as DvRepairApi from '@/api/mes/dv/repair'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
-import { UserSelectV2 } from '@/views/system/user/components'
-import RepairLineList from './line-list.vue'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import {
-  MesAutoCodeRuleCode,
-  MesDvRepairStatusEnum,
-  MesDvRepairResultEnum
-} from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'RepairForm' })
-const emit = defineEmits(['success'])
-
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formType = ref<string>('create') // 表单类型：create / update / confirm / finish / detail
-const isEditable = computed(() => ['create', 'update'].includes(formType.value))
-const isConfirm = computed(() => formType.value === 'confirm') // 是否为完成维修模式
-const isFinish = computed(() => formType.value === 'finish') // 是否为验收模式
-const isDetail = computed(() => formType.value === 'detail') // 是否为详情模式（仅 detail 全局只读）
-const isHeaderReadonly = computed(() => ['confirm', 'finish', 'detail'].includes(formType.value))
-const showFinishFields = computed(() => {
-  const status = formData.value.status
-  if (status == null) {
-    return false
-  }
-  return status >= MesDvRepairStatusEnum.CONFIRMED
-}) // 维修中(1)及之后显示
-const showConfirmFields = computed(() => {
-  const status = formData.value.status
-  if (status == null) {
-    return false
-  }
-  return status >= MesDvRepairStatusEnum.APPROVING
-}) // 待验收(2)及之后显示
-const showDetailFields = computed(() => {
-  const status = formData.value.status
-  if (status == null) {
-    return false
-  }
-  return status >= MesDvRepairStatusEnum.FINISHED
-}) // 已确认(4)及之后显示
-const dialogTitle = computed(() => {
-  const titles: Record<string, string> = {
-    create: '新增维修工单',
-    update: '编辑维修工单',
-    confirm: '完成维修',
-    finish: '验收',
-    detail: '维修工单详情'
-  }
-  return titles[formType.value] || formType.value
-})
-const formData = ref<Partial<DvRepairApi.MesDvRepairRespVO>>({
-  id: undefined as number | undefined,
-  code: '',
-  name: '',
-  machineryId: undefined,
-  requireDate: undefined,
-  finishDate: undefined,
-  confirmDate: undefined,
-  result: undefined,
-  acceptedUserId: undefined,
-  confirmUserId: undefined,
-  status: undefined as number | undefined,
-  remark: ''
-})
-const formRules = reactive({
-  code: [{ required: true, message: '维修单编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '维修单名称不能为空', trigger: 'blur' }],
-  machineryId: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
-  requireDate: [{ required: true, message: '报修日期不能为空', trigger: 'blur' }],
-  finishDate: [{ required: true, message: '维修完成日期不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
-
-/** 生成维修单编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(MesAutoCodeRuleCode.DV_REPAIR_CODE)
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  resetForm()
-  // 修改/完成维修/验收/详情时，加载数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await DvRepairApi.getRepair(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 保存原始数据快照
-  originalFormData.value = JSON.stringify(formData.value)
-}
-
-/** 提交表单（create/update 模式） */
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as any
-    if (formType.value === 'create') {
-      const res = await DvRepairApi.createRepair(data)
-      message.success('新增成功')
-      // 创建成功后，更新表单数据和状态为编辑模式
-      formData.value.id = res
-      formData.value.status = MesDvRepairStatusEnum.PREPARE
-      formType.value = 'update'
-    } else {
-      await DvRepairApi.updateRepair(data)
-      message.success('修改成功')
-    }
-    // 更新快照
-    originalFormData.value = JSON.stringify(formData.value)
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交操作：表单修改过则先保存，再提交（草稿→维修中） */
-const handleSubmit = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  try {
-    await message.confirm('确认提交该维修工单？【提交后将不能修改】')
-    formLoading.value = true
-    // 1. 表单有修改时，先保存
-    if (JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as any
-      await DvRepairApi.updateRepair(data)
-    }
-    // 2. 提交维修工单
-    await DvRepairApi.submitRepair(formData.value.id!)
-    message.success('提交成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 确认维修完成（维修中→待验收） */
-const handleConfirm = async () => {
-  await formRef.value.validate()
-  try {
-    await message.confirm('确认完成维修？完成后将进入待验收状态')
-    formLoading.value = true
-    await DvRepairApi.confirmRepair({
-      id: formData.value.id!,
-      finishDate: formData.value.finishDate!
-    })
-    message.success('操作成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 完成验收（待验收→已确认） */
-const handleFinish = async (result: number) => {
-  const label = result === MesDvRepairResultEnum.PASS ? '通过' : '不通过'
-  try {
-    await message.confirm(`确认验收${label}该维修工单？`)
-    formLoading.value = true
-    await DvRepairApi.finishRepair(formData.value.id!, result)
-    message.success(`验收${label}`)
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: '',
-    name: '',
-    machineryId: undefined,
-    requireDate: undefined,
-    finishDate: undefined,
-    confirmDate: undefined,
-    result: undefined,
-    acceptedUserId: undefined,
-    confirmUserId: undefined,
-    status: undefined,
-    remark: ''
-  }
-  formRef.value?.resetFields()
-}
-
-defineExpose({ open })
-</script>

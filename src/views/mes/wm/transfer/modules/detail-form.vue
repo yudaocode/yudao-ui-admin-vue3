@@ -1,3 +1,117 @@
+<!-- 转移单上架明细表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesWmTransferDetailRespVO,
+  MesWmTransferDetailSaveReqVO
+} from '@/api/mes/wm/transfer/detail'
+
+import {
+  createTransferDetail,
+  getTransferDetail,
+  updateTransferDetail
+} from '@/api/mes/wm/transfer/detail'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import {
+  WmWarehouseAreaSelect,
+  WmWarehouseLocationSelect,
+  WmWarehouseSelect
+} from '@/views/mes/wm/warehouse/components'
+
+defineOptions({ name: 'TransferDetailForm' })
+const emit = defineEmits<{ success: [lineId: number] }>()
+
+const props = defineProps<{
+  transferId: number
+}>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：create / update
+const currentLineId = ref<number>()
+const defaultData: Partial<MesWmTransferDetailRespVO> = {
+  id: undefined,
+  lineId: undefined,
+  transferId: undefined,
+  itemId: undefined,
+  quantity: undefined,
+  batchId: undefined,
+  toWarehouseId: undefined,
+  toLocationId: undefined,
+  toAreaId: undefined,
+  remark: undefined
+}
+const formData = ref<Partial<MesWmTransferDetailRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  itemId: [{ required: true, message: '物料不能为空', trigger: 'change' }],
+  toWarehouseId: [{ required: true, message: '移入仓库不能为空', trigger: 'change' }],
+  toLocationId: [{ required: true, message: '移入库区不能为空', trigger: 'change' }],
+  toAreaId: [{ required: true, message: '移入库位不能为空', trigger: 'change' }],
+  quantity: [{ required: true, message: '数量不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+async function open(type: string, lineId: number, itemId?: number, detailId?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = type === 'create' ? '添加调拨明细' : '编辑调拨明细'
+  formType.value = type
+  currentLineId.value = lineId
+  resetForm()
+  // 修改时，设置数据
+  if (detailId) {
+    formLoading.value = true
+    try {
+      formData.value = await getTransferDetail(detailId)
+    } finally {
+      formLoading.value = false
+    }
+  } else if (itemId) {
+    formData.value.itemId = itemId
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = {
+      ...formData.value,
+      transferId: props.transferId,
+      lineId: currentLineId.value
+    } as unknown as MesWmTransferDetailSaveReqVO
+    if (formType.value === 'create') {
+      await createTransferDetail(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateTransferDetail(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success', currentLineId.value!)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
     <el-form
@@ -41,116 +155,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import * as WmTransferDetailApi from '@/api/mes/wm/transfer/detail'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-import {
-  WmWarehouseSelect,
-  WmWarehouseLocationSelect,
-  WmWarehouseAreaSelect
-} from '@/views/mes/wm/warehouse/components'
-
-defineOptions({ name: 'TransferDetailForm' })
-
-const props = defineProps<{
-  transferId: number
-}>()
-
-const emit = defineEmits(['success'])
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：create / update
-const currentLineId = ref<number>() // 当前操作的行 ID
-const formRef = ref() // 表单 Ref
-const formData = ref<Partial<WmTransferDetailApi.MesWmTransferDetailRespVO>>({
-  id: undefined as number | undefined,
-  lineId: undefined as number | undefined,
-  transferId: undefined as number | undefined,
-  itemId: undefined as number | undefined,
-  quantity: undefined as number | undefined,
-  batchId: undefined as number | undefined,
-  toWarehouseId: undefined as number | undefined,
-  toLocationId: undefined as number | undefined,
-  toAreaId: undefined as number | undefined,
-  remark: undefined
-})
-
-const formRules = reactive({
-  itemId: [{ required: true, message: '物料不能为空', trigger: 'change' }],
-  toWarehouseId: [{ required: true, message: '移入仓库不能为空', trigger: 'change' }],
-  toLocationId: [{ required: true, message: '移入库区不能为空', trigger: 'change' }],
-  toAreaId: [{ required: true, message: '移入库位不能为空', trigger: 'change' }],
-  quantity: [{ required: true, message: '数量不能为空', trigger: 'blur' }]
-})
-
-/** 打开弹窗 */
-const open = async (type: string, lineId: number, itemId?: number, detailId?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加调拨明细' : '编辑调拨明细'
-  formType.value = type
-  currentLineId.value = lineId
-  resetForm()
-  // 修改时，设置数据
-  if (detailId) {
-    formLoading.value = true
-    try {
-      formData.value = await WmTransferDetailApi.getTransferDetail(detailId)
-    } finally {
-      formLoading.value = false
-    }
-  } else if (itemId) {
-    formData.value.itemId = itemId
-  }
-}
-defineExpose({ open })
-
-/** 提交表单 */
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = {
-      ...formData.value,
-      transferId: props.transferId,
-      lineId: currentLineId.value
-    } as unknown as WmTransferDetailApi.MesWmTransferDetailSaveReqVO
-    if (formType.value === 'create') {
-      await WmTransferDetailApi.createTransferDetail(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await WmTransferDetailApi.updateTransferDetail(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success', currentLineId.value)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    lineId: undefined,
-    transferId: undefined,
-    itemId: undefined,
-    quantity: undefined,
-    batchId: undefined,
-    toWarehouseId: undefined,
-    toLocationId: undefined,
-    toAreaId: undefined,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

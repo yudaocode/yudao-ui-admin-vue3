@@ -57,12 +57,12 @@ export interface MesWmPackageRespVO {
   createTime: string // 创建时间
 }
 
-/** 创建装箱单 */
+/** 新增装箱单 */
 export const createPackage = async (data: MesWmPackageSaveReqVO) => {
   return await request.post<number>({ url: '/mes/wm/package/create', data })
 }
 
-/** 修改装箱单 */
+/** 更新装箱单 */
 export const updatePackage = async (data: MesWmPackageSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/package/update', data })
 }
@@ -72,14 +72,17 @@ export const deletePackage = async (id: number) => {
   return await request.delete<boolean>({ url: '/mes/wm/package/delete?id=' + id })
 }
 
-/** 获取装箱单详情 */
+/** 查询装箱单 */
 export const getPackage = async (id: number) => {
   return await request.get<MesWmPackageRespVO>({ url: '/mes/wm/package/get?id=' + id })
 }
 
-/** 分页查询装箱单 */
+/** 查询装箱单分页 */
 export const getPackagePage = async (params: MesWmPackagePageReqVO) => {
-  return await request.get<PageResult<MesWmPackageRespVO[]>>({ url: '/mes/wm/package/page', params })
+  return await request.get<PageResult<MesWmPackageRespVO[]>>({
+    url: '/mes/wm/package/page',
+    params
+  })
 }
 
 /** 完成装箱单 */
@@ -97,5 +100,7 @@ export const addChildPackage = async (parentId: number, childId: number) => {
 
 /** 移除子箱 */
 export const removeChildPackage = async (childId: number) => {
-  return await request.put<boolean>({ url: '/mes/wm/package/remove-child-package?childId=' + childId })
+  return await request.put<boolean>({
+    url: '/mes/wm/package/remove-child-package?childId=' + childId
+  })
 }

@@ -1,6 +1,119 @@
-<template>
-  <doc-alert title="【仓库】库存盘点" url="https://doc.iocoder.cn/mes/wm/stocktaking/" />
+<!-- 盘点任务列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type {
+  MesWmStockTakingTaskPageReqVO,
+  MesWmStockTakingTaskRespVO
+} from '@/api/mes/wm/stocktaking/task'
+
+import {
+  cancelStockTaking,
+  deleteStockTaking,
+  exportStockTaking,
+  getStockTakingPage
+} from '@/api/mes/wm/stocktaking/task'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateFormatter2 } from '@/utils/formatTime'
+import { MesWmStockTakingTaskStatusEnum } from '@/views/mes/utils/constants'
+
+import StockTakingForm from './modules/form.vue'
+
+defineOptions({ name: 'MesWmStockTakingTaking' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<MesWmStockTakingTaskRespVO[]>([])
+const total = ref(0)
+const exportLoading = ref(false)
+const queryParams = reactive<MesWmStockTakingTaskPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  name: undefined,
+  type: undefined,
+  status: undefined,
+  takingDate: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof StockTakingForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getStockTakingPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增、编辑、提交、执行或查看盘点任务 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 取消盘点任务 */
+async function handleCancel(id: number) {
+  try {
+    await message.confirm('确认取消该盘点任务？取消后不可恢复。')
+    await cancelStockTaking(id)
+    message.success('取消成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 删除盘点任务 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteStockTaking(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出盘点任务 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportStockTaking(queryParams)
+    download.excel(data, '盘点任务.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <DocAlert title="【仓库】库存盘点" url="https://doc.iocoder.cn/mes/wm/stocktaking/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       ref="queryFormRef"
@@ -69,7 +182,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
@@ -91,6 +204,7 @@
     </el-form>
   </ContentWrap>
 
+  <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="任务编码" align="center" prop="code" min-width="160">
@@ -103,7 +217,7 @@
       <el-table-column label="任务名称" align="center" prop="name" min-width="160" />
       <el-table-column label="盘点类型" align="center" prop="type" min-width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_WM_STOCK_TAKING_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.MES_WM_STOCK_TAKING_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
       <el-table-column label="盘点方案" align="center" prop="planName" min-width="180" />
@@ -117,7 +231,7 @@
       <el-table-column label="盘点人" align="center" prop="userNickname" min-width="120" />
       <el-table-column label="单据状态" align="center" prop="status" min-width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="360" fixed="right">
@@ -172,110 +286,15 @@
         </template>
       </el-table-column>
     </el-table>
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <StockTakingForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <StockTakingForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter2 } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import download from '@/utils/download'
-import * as StockTakingApi from '@/api/mes/wm/stocktaking/task'
-import { MesWmStockTakingTaskStatusEnum } from '@/views/mes/utils/constants'
-import StockTakingForm from './modules/form.vue'
-
-defineOptions({ name: 'MesWmStockTakingTaking' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<StockTakingApi.MesWmStockTakingTaskRespVO[]>([]) // 列表数据
-const total = ref(0) // 列表的总页数
-const exportLoading = ref(false) // 导出的加载中
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  code: undefined,
-  name: undefined,
-  type: undefined,
-  status: undefined,
-  takingDate: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const formRef = ref() // 表单 Ref
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await StockTakingApi.getStockTakingPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 取消任务 */
-const handleCancel = async (id: number) => {
-  try {
-    await message.confirm('确认取消该盘点任务？取消后不可恢复。')
-    await StockTakingApi.cancelStockTaking(id)
-    message.success('取消成功')
-    await getList()
-  } catch {}
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await StockTakingApi.deleteStockTaking(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    await message.exportConfirm()
-    exportLoading.value = true
-    const data = await StockTakingApi.exportStockTaking(queryParams)
-    download.excel(data, '盘点任务.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

@@ -52,15 +52,21 @@ export interface MesWmWarehouseAreaRespVO {
 
 /** 查询库位分页 */
 export const getWarehouseAreaPage = async (params: MesWmWarehouseAreaPageReqVO) => {
-  return await request.get<PageResult<MesWmWarehouseAreaRespVO[]>>({ url: '/mes/wm/warehouse-area/page', params })
+  return await request.get<PageResult<MesWmWarehouseAreaRespVO[]>>({
+    url: '/mes/wm/warehouse-area/page',
+    params
+  })
 }
 
 /** 查询库位精简列表 */
 export const getSimpleWarehouseAreaList = async (locationId?: number) => {
-  return await request.get<MesWmWarehouseAreaRespVO[]>({ url: '/mes/wm/warehouse-area/simple-list', params: { locationId } })
+  return await request.get<MesWmWarehouseAreaRespVO[]>({
+    url: '/mes/wm/warehouse-area/simple-list',
+    params: { locationId }
+  })
 }
 
-/** 查询库位详情 */
+/** 查询库位 */
 export const getWarehouseArea = async (id: number) => {
   return await request.get<MesWmWarehouseAreaRespVO>({ url: '/mes/wm/warehouse-area/get?id=' + id })
 }
@@ -70,7 +76,7 @@ export const createWarehouseArea = async (data: MesWmWarehouseAreaSaveReqVO) => 
   return await request.post<number>({ url: '/mes/wm/warehouse-area/create', data })
 }
 
-/** 修改库位 */
+/** 更新库位 */
 export const updateWarehouseArea = async (data: MesWmWarehouseAreaSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/warehouse-area/update', data })
 }

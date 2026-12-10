@@ -16,17 +16,20 @@ export interface MesCalHolidayRespVO {
   remark?: string // 备注
 }
 
-/** 查询假期设置列表（支持可选日期范围过滤） */
+/** 查询假期设置列表 */
 export const getHolidayList = async (params?: { startDay?: string; endDay?: string }) => {
   return await request.get<MesCalHolidayRespVO[]>({ url: `/mes/cal/holiday/list`, params })
 }
 
-/** 根据日期查询假期设置 */
+/** 按日期查询假期设置 */
 export const getHolidayByDay = async (day: string) => {
-  return await request.get<MesCalHolidayRespVO>({ url: `/mes/cal/holiday/get-by-day`, params: { day } })
+  return await request.get<MesCalHolidayRespVO>({
+    url: `/mes/cal/holiday/get-by-day`,
+    params: { day }
+  })
 }
 
-/** 保存假期设置（含 upsert 逻辑） */
+/** 保存假期设置 */
 export const saveHoliday = async (data: MesCalHolidaySaveReqVO) => {
   return await request.post<number>({ url: `/mes/cal/holiday/save`, data })
 }

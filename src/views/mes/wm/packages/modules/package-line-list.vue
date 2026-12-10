@@ -1,7 +1,154 @@
-<!-- MES 装箱明细列表子组件 -->
+<!-- 装箱单装箱明细列表 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesWmPackageLinePageReqVO,
+  MesWmPackageLineRespVO,
+  MesWmPackageLineSaveReqVO
+} from '@/api/mes/wm/packages/line'
+
+import {
+  createPackageLine,
+  deletePackageLine,
+  getPackageLine,
+  getPackageLinePage,
+  updatePackageLine
+} from '@/api/mes/wm/packages/line'
+import { dateFormatter2 } from '@/utils/formatTime'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
+import { MesProWorkOrderStatusEnum } from '@/views/mes/utils/constants'
+
+defineOptions({ name: 'PackageLineList' })
+
+const props = defineProps<{
+  packageId: number
+  formType: string
+}>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const isEditable = computed(() => ['create', 'update'].includes(props.formType))
+
+const loading = ref(false)
+const list = ref<MesWmPackageLineRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<MesWmPackageLinePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  packageId: undefined
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    // TODO @芋艿：需确认“父箱详情 -> 装箱清单”是否要和【对齐】一样，自动汇总当前箱及其子孙箱明细；
+    // 目前前端仅传当前 packageId，最终查询范围取决于后端 package-line/page 的实现。
+    queryParams.packageId = props.packageId
+    const data = await getPackageLinePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 删除装箱明细 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deletePackageLine(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+const dialogVisible = ref(false)
+const title = computed(() => `${lineFormType.value === 'update' ? '编辑' : '新增'}装箱明细`)
+const lineFormType = ref('')
+const formLoading = ref(false)
+const defaultData: Partial<MesWmPackageLineSaveReqVO> = {
+  id: undefined,
+  packageId: undefined,
+  materialStockId: undefined,
+  itemId: undefined,
+  quantity: undefined,
+  workOrderId: undefined,
+  expireDate: undefined,
+  remark: undefined
+}
+const formData = ref<Partial<MesWmPackageLineSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  workOrderId: [{ required: true, message: '请选择生产工单', trigger: 'change' }],
+  itemId: [{ required: true, message: '请选择产品物料', trigger: 'change' }],
+  quantity: [
+    { required: true, message: '装箱数量不能为空', trigger: 'blur' },
+    { type: 'number', min: 0.01, message: '装箱数量必须大于0', trigger: 'blur' }
+  ]
+})
+const formRef = ref<FormInstance>()
+
+/** 新增或编辑装箱明细 */
+async function handleForm(id?: number) {
+  dialogVisible.value = true
+  lineFormType.value = id ? 'update' : 'create'
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = (await getPackageLine(id)) as any
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = {
+      ...formData.value,
+      packageId: props.packageId
+    } as unknown as MesWmPackageLineSaveReqVO
+    if (lineFormType.value === 'update') {
+      await updatePackageLine(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createPackageLine(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 刷新列表
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+})
+</script>
+
 <template>
   <div class="overflow-hidden">
-    <el-button v-if="isEditable" type="primary" plain @click="openForm('create')" class="mb-10px">
+    <el-button v-if="isEditable" type="primary" plain @click="handleForm()" class="mb-10px">
       <Icon icon="ep:plus" class="mr-5px" /> 添加明细
     </el-button>
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
@@ -22,21 +169,22 @@
       />
       <el-table-column v-if="isEditable" label="操作" align="center" width="120">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('update', scope.row.id)">编辑</el-button>
+          <el-button link type="primary" @click="handleForm(scope.row.id)">编辑</el-button>
           <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </div>
 
   <!-- 添加/编辑明细弹窗 -->
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -98,142 +246,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { dateFormatter2 } from '@/utils/formatTime'
-import * as WmPackageLineApi from '@/api/mes/wm/packages/line'
-import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
-import { MesProWorkOrderStatusEnum } from '@/views/mes/utils/constants'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-
-defineOptions({ name: 'PackageLineList' })
-
-const props = defineProps<{
-  packageId: number
-  formType: string
-}>()
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const isEditable = computed(() => ['create', 'update'].includes(props.formType))
-
-// ==================== 列表 ====================
-const loading = ref(false)
-const list = ref<WmPackageLineApi.MesWmPackageLineRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  packageId: undefined as number | undefined
-})
-
-/** 查询明细列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    // TODO @芋艿：需确认“父箱详情 -> 装箱清单”是否要和【对齐】一样，自动汇总当前箱及其子孙箱明细；
-    // 目前前端仅传当前 packageId，最终查询范围取决于后端 package-line/page 的实现。
-    queryParams.packageId = props.packageId
-    const data = await WmPackageLineApi.getPackageLinePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await WmPackageLineApi.deletePackageLine(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-// ==================== 添加/编辑表单 ====================
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const lineFormType = ref('')
-const formData = ref({
-  id: undefined as number | undefined,
-  packageId: undefined as number | undefined,
-  materialStockId: undefined as number | undefined,
-  itemId: undefined as number | undefined,
-  quantity: undefined as number | undefined,
-  workOrderId: undefined as number | undefined,
-  expireDate: undefined as number | undefined,
-  remark: undefined as string | undefined
-})
-const formRules = reactive({
-  workOrderId: [{ required: true, message: '请选择生产工单', trigger: 'change' }],
-  itemId: [{ required: true, message: '请选择产品物料', trigger: 'change' }],
-  quantity: [
-    { required: true, message: '装箱数量不能为空', trigger: 'blur' },
-    { type: 'number', min: 0.01, message: '装箱数量必须大于0', trigger: 'blur' }
-  ]
-})
-const formRef = ref()
-
-/** 打开表单弹窗 */
-const openForm = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加装箱明细' : '修改装箱明细'
-  lineFormType.value = type
-  resetForm()
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = (await WmPackageLineApi.getPackageLine(id)) as any
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = {
-      ...formData.value,
-      packageId: props.packageId
-    } as unknown as WmPackageLineApi.MesWmPackageLineSaveReqVO
-    if (lineFormType.value === 'create') {
-      await WmPackageLineApi.createPackageLine(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await WmPackageLineApi.updatePackageLine(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    packageId: undefined,
-    materialStockId: undefined,
-    itemId: undefined,
-    quantity: undefined,
-    workOrderId: undefined,
-    expireDate: undefined,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getList()
-})
-</script>

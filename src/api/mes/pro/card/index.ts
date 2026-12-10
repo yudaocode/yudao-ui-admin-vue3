@@ -44,7 +44,7 @@ export const getCardPage = async (params: MesProCardPageReqVO) => {
   return await request.get<PageResult<MesProCardRespVO[]>>({ url: `/mes/pro/card/page`, params })
 }
 
-/** 查询生产流转卡详情 */
+/** 查询生产流转卡 */
 export const getCard = async (id: number) => {
   return await request.get<MesProCardRespVO>({ url: `/mes/pro/card/get?id=` + id })
 }
@@ -54,7 +54,7 @@ export const createCard = async (data: MesProCardSaveReqVO) => {
   return await request.post<number>({ url: `/mes/pro/card/create`, data })
 }
 
-/** 修改生产流转卡 */
+/** 更新生产流转卡 */
 export const updateCard = async (data: MesProCardSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/pro/card/update`, data })
 }

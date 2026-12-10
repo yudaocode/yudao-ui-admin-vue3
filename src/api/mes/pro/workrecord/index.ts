@@ -33,24 +33,31 @@ export interface MesProWorkRecordRespVO {
   clockOutTime?: Date // 下工时间
 }
 
-/** 查询工作记录分页 */
+/** 查询工作记录流水分页 */
 export const getWorkRecordLogPage = async (params: MesProWorkRecordLogPageReqVO) => {
-  return await request.get<PageResult<MesProWorkRecordLogRespVO[]>>({ url: `/mes/pro/workrecord/log/page`, params })
+  return await request.get<PageResult<MesProWorkRecordLogRespVO[]>>({
+    url: `/mes/pro/workrecord/log/page`,
+    params
+  })
 }
 
-/** 查询工作记录详情 */
+/** 查询工作记录流水 */
 export const getWorkRecordLog = async (id: number) => {
-  return await request.get<MesProWorkRecordLogRespVO>({ url: `/mes/pro/workrecord/log/get?id=` + id })
+  return await request.get<MesProWorkRecordLogRespVO>({
+    url: `/mes/pro/workrecord/log/get?id=` + id
+  })
 }
 
-/** 导出工作记录 Excel */
+/** 导出工作记录流水 Excel */
 export const exportWorkRecordLog = async (params: MesProWorkRecordLogPageReqVO) => {
   return await request.download({ url: `/mes/pro/workrecord/log/export-excel`, params })
 }
 
 /** 上线（绑定工作站） */
 export const clockInWorkRecord = async (workstationId: number) => {
-  return await request.put<number>({ url: `/mes/pro/workrecord/clock-in?workstationId=` + workstationId })
+  return await request.put<number>({
+    url: `/mes/pro/workrecord/clock-in?workstationId=` + workstationId
+  })
 }
 
 /** 下线（解绑工作站） */
@@ -58,7 +65,7 @@ export const clockOutWorkRecord = async () => {
   return await request.put<number>({ url: `/mes/pro/workrecord/clock-out` })
 }
 
-/** 获取当前用户绑定的工作站 */
+/** 查询当前用户绑定的工作站状态 */
 export const getMyWorkRecord = async () => {
   return await request.get<MesProWorkRecordRespVO>({ url: `/mes/pro/workrecord/get-my` })
 }

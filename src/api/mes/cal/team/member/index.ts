@@ -24,7 +24,7 @@ export interface MesCalTeamMemberRespVO {
   createTime: Date // 创建时间
 }
 
-/** 创建班组成员 */
+/** 新增班组成员 */
 export const createTeamMember = async (data: MesCalTeamMemberSaveReqVO) => {
   return await request.post<number>({ url: `/mes/cal/team-member/create`, data })
 }
@@ -36,12 +36,18 @@ export const deleteTeamMember = async (id: number) => {
 
 /** 查询班组成员分页 */
 export const getTeamMemberPage = async (params: MesCalTeamMemberPageReqVO) => {
-  return await request.get<PageResult<MesCalTeamMemberRespVO[]>>({ url: `/mes/cal/team-member/page`, params })
+  return await request.get<PageResult<MesCalTeamMemberRespVO[]>>({
+    url: `/mes/cal/team-member/page`,
+    params
+  })
 }
 
 /** 查询指定班组的成员列表 */
 export const getTeamMemberListByTeam = async (teamId: number) => {
-  return await request.get<MesCalTeamMemberRespVO[]>({ url: `/mes/cal/team-member/list-by-team`, params: { teamId } })
+  return await request.get<MesCalTeamMemberRespVO[]>({
+    url: `/mes/cal/team-member/list-by-team`,
+    params: { teamId }
+  })
 }
 
 /** 查询多个班组的成员列表 */

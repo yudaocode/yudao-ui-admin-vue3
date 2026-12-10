@@ -1,5 +1,66 @@
+<!-- SN 码生成表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesWmSnGenerateReqVO } from '@/api/mes/wm/sn'
+
+import { generateSnCodes } from '@/api/mes/wm/sn'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+
+defineOptions({ name: 'WmSnGenerateForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const defaultData: Partial<MesWmSnGenerateReqVO> = {
+  itemId: undefined,
+  batchCode: undefined,
+  workOrderId: undefined,
+  count: 100
+}
+const formData = ref<Partial<MesWmSnGenerateReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  itemId: [{ required: true, message: '物料不能为空', trigger: 'change' }],
+  count: [{ required: true, message: '生成数量不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+function open() {
+  dialogVisible.value = true
+  resetForm()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    await generateSnCodes(formData.value as MesWmSnGenerateReqVO)
+    message.success('生成成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <el-dialog :title="'生成 SN 码'" v-model="dialogVisible" width="600px">
+  <el-dialog title="生成 SN 码" v-model="dialogVisible" width="600px">
     <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
       <el-form-item label="物料" prop="itemId">
         <MdItemSelect v-model="formData.itemId" />
@@ -17,64 +78,3 @@
     </template>
   </el-dialog>
 </template>
-
-<script setup lang="ts">
-import * as WmSnApi from '@/api/mes/wm/sn'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-
-defineOptions({ name: 'WmSnGenerateForm' })
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：提交的按钮禁用
-const formData = ref<Partial<WmSnApi.MesWmSnGenerateReqVO>>({
-  // 表单数据
-  itemId: undefined,
-  batchCode: undefined,
-  workOrderId: undefined,
-  count: 100
-})
-const formRules = reactive({
-  // 表单校验
-  itemId: [{ required: true, message: '物料不能为空', trigger: 'change' }],
-  count: [{ required: true, message: '生成数量不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = () => {
-  dialogVisible.value = true
-  resetForm()
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    itemId: undefined,
-    batchCode: undefined,
-    workOrderId: undefined,
-    count: 100
-  }
-  formRef.value?.resetFields()
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    await WmSnApi.generateSnCodes(formData.value as WmSnApi.MesWmSnGenerateReqVO)
-    message.success('生成成功')
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 暴露给父组件的方法 */
-defineExpose({ open })
-
-const emit = defineEmits(['success'])
-</script>

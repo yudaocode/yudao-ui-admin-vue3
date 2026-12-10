@@ -1,6 +1,135 @@
-<!-- MES 设备台账表单 -->
+<!-- 设备台账新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesDvMachineryRespVO, MesDvMachinerySaveReqVO } from '@/api/mes/dv/machinery'
+
+import { createMachinery, getMachinery, updateMachinery } from '@/api/mes/dv/machinery'
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DvMachineryTypeSelect } from '@/views/mes/dv/machinery/type/components'
+import { MdWorkshopSelect } from '@/views/mes/md/workstation/components'
+import {
+  BarcodeBizTypeEnum,
+  MesAutoCodeRuleCode,
+  MesDvMachineryStatusEnum
+} from '@/views/mes/utils/constants'
+import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
+
+import MachineryCheckRecordList from './check-record-list.vue'
+import MachineryMaintenRecordList from './mainten-record-list.vue'
+import MachineryRepairList from './repair-list.vue'
+
+defineOptions({ name: 'MachineryForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 编辑；detail - 详情
+const isDetail = computed(() => formType.value === 'detail')
+const title = computed(() => {
+  const titles: Record<string, string> = {
+    create: '新增设备',
+    update: '编辑设备',
+    detail: '查看设备'
+  }
+  return titles[formType.value] || formType.value
+})
+const activeTab = ref('check')
+const defaultData: Partial<MesDvMachineryRespVO> = {
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  brand: undefined,
+  specification: undefined,
+  machineryTypeId: undefined,
+  workshopId: undefined,
+  status: MesDvMachineryStatusEnum.STOP,
+  lastCheckTime: undefined,
+  lastMaintenTime: undefined,
+  remark: undefined
+}
+const formData = ref<Partial<MesDvMachineryRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '设备编码不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '设备名称不能为空', trigger: 'blur' }],
+  machineryTypeId: [{ required: true, message: '设备类型不能为空', trigger: 'change' }],
+  workshopId: [{ required: true, message: '所属车间不能为空', trigger: 'change' }],
+  status: [{ required: true, message: '设备状态不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
+
+/** 查看条码 */
+function handleBarcode() {
+  barcodeDetailRef.value?.openByBusiness(
+    formData.value.id!,
+    BarcodeBizTypeEnum.MACHINERY,
+    formData.value.code,
+    formData.value.name
+  )
+}
+
+/** 生成设备编码 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.DV_MACHINERY_CODE)
+}
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  // 编辑/详情时，加载数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getMachinery(id)
+    } finally {
+      formLoading.value = false
+    }
+    activeTab.value = 'check'
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesDvMachinerySaveReqVO
+    if (formType.value === 'create') {
+      await createMachinery(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateMachinery(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+  activeTab.value = 'check'
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -119,139 +248,3 @@
   <!-- 条码详情弹窗（详情模式下展示） -->
   <BarcodeDetail ref="barcodeDetailRef" />
 </template>
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as DvMachineryApi from '@/api/mes/dv/machinery'
-import { MdWorkshopSelect } from '@/views/mes/md/workstation/components'
-import { DvMachineryTypeSelect } from '@/views/mes/dv/machinery/type/components'
-import MachineryCheckRecordList from './check-record-list.vue'
-import MachineryMaintenRecordList from './mainten-record-list.vue'
-import MachineryRepairList from './repair-list.vue'
-import {
-  MesDvMachineryStatusEnum,
-  MesAutoCodeRuleCode,
-  BarcodeBizTypeEnum
-} from '@/views/mes/utils/constants'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
-
-defineOptions({ name: 'MachineryForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
-const isDetail = computed(() => formType.value === 'detail')
-const dialogTitle = computed(() => {
-  const titles: Record<string, string> = {
-    create: '新增设备',
-    update: '修改设备',
-    detail: '查看设备'
-  }
-  return titles[formType.value] || formType.value
-})
-const activeTab = ref('check') // 当前激活的资源 Tab
-const formData = ref<Partial<DvMachineryApi.MesDvMachineryRespVO>>({
-  id: undefined,
-  code: undefined,
-  name: undefined,
-  brand: undefined,
-  specification: undefined,
-  machineryTypeId: undefined,
-  workshopId: undefined,
-  status: MesDvMachineryStatusEnum.STOP,
-  lastCheckTime: undefined,
-  lastMaintenTime: undefined,
-  remark: undefined
-})
-const formRules = reactive({
-  code: [{ required: true, message: '设备编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '设备名称不能为空', trigger: 'blur' }],
-  machineryTypeId: [{ required: true, message: '设备类型不能为空', trigger: 'change' }],
-  workshopId: [{ required: true, message: '所属车间不能为空', trigger: 'change' }],
-  status: [{ required: true, message: '设备状态不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-const barcodeDetailRef = ref() // 条码详情弹窗 Ref
-
-/** 查看条码 */
-const handleBarcode = () => {
-  barcodeDetailRef.value?.openByBusiness(
-    formData.value.id!,
-    BarcodeBizTypeEnum.MACHINERY,
-    formData.value.code,
-    formData.value.name
-  )
-}
-
-/** 生成设备编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(
-    MesAutoCodeRuleCode.DV_MACHINERY_CODE
-  )
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  resetForm()
-  // 修改/详情时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await DvMachineryApi.getMachinery(id)
-    } finally {
-      formLoading.value = false
-    }
-    activeTab.value = 'check'
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as DvMachineryApi.MesDvMachinerySaveReqVO
-    if (formType.value === 'create') {
-      await DvMachineryApi.createMachinery(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await DvMachineryApi.updateMachinery(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    name: undefined,
-    brand: undefined,
-    specification: undefined,
-    machineryTypeId: undefined,
-    workshopId: undefined,
-    status: MesDvMachineryStatusEnum.STOP,
-    lastCheckTime: undefined,
-    lastMaintenTime: undefined,
-    remark: undefined
-  }
-
-  formRef.value?.resetFields()
-  activeTab.value = 'check'
-}
-</script>

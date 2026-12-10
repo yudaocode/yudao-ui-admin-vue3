@@ -1,13 +1,182 @@
-<!-- MES 生产任务列表（工单维度，排产对话框内使用） -->
+<!-- 生产任务列表（工单维度，排产对话框内使用） -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesProTaskRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
+
+import { createTask, deleteTask, getTask, getTaskPage, updateTask } from '@/api/mes/pro/task'
+import { dateFormatter } from '@/utils/formatTime'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+
+defineOptions({ name: 'ProTaskList' })
+
+const props = defineProps<{
+  workOrderId: number
+  routeId: number
+  processId: number
+  itemId?: number
+  colorCode?: string
+  disabled?: boolean
+}>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const loading = ref(false)
+const list = ref<MesProTaskRespVO[]>([])
+
+const dialogVisible = ref(false)
+const title = computed(() => {
+  const titles: Record<string, string> = {
+    create: '新增生产任务',
+    update: '编辑生产任务',
+    detail: '生产任务详情'
+  }
+  return titles[formType.value] || ''
+})
+const formLoading = ref(false)
+const formType = ref('')
+const isDetail = computed(() => formType.value === 'detail')
+const formData = ref<MesProTaskRespVO>({} as unknown as MesProTaskRespVO)
+const formRules = reactive<FormRules>({
+  workstationId: [{ required: true, message: '工作站不能为空', trigger: 'change' }],
+  quantity: [
+    { required: true, message: '排产数量不能为空', trigger: 'blur' },
+    { type: 'number', min: 0.01, message: '排产数量必须大于 0', trigger: 'blur' }
+  ],
+  startTime: [{ required: true, message: '开始时间不能为空', trigger: 'change' }],
+  duration: [{ required: true, message: '生产时长不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getTaskPage({
+      workOrderId: props.workOrderId,
+      routeId: props.routeId,
+      processId: props.processId,
+      pageNo: 1,
+      pageSize: 100
+    })
+    list.value = data.list
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开表单弹窗 */
+async function handleForm(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  if (type === 'create') {
+    formData.value.workOrderId = props.workOrderId!
+    formData.value.routeId = props.routeId!
+    formData.value.processId = props.processId!
+    formData.value.itemId = props.itemId!
+    formData.value.colorCode = props.colorCode || '#00AEF3'
+  } else if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getTask(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    const data = formData.value as unknown as MesProTaskSaveReqVO
+    if (formType.value === 'create') {
+      await createTask(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateTask(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除任务 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteTask(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 计算结束时间：开始时间 + 生产时长 × 8小时 */
+function handleDurationChange() {
+  if (formData.value.startTime && formData.value.duration) {
+    const start =
+      typeof formData.value.startTime === 'number'
+        ? formData.value.startTime
+        : new Date(formData.value.startTime).getTime()
+    formData.value.endTime = start + formData.value.duration * 8 * 3600 * 1000
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    workOrderId: undefined,
+    workstationId: undefined,
+    routeId: undefined,
+    processId: undefined,
+    itemId: undefined,
+    quantity: undefined,
+    startTime: undefined,
+    duration: 1,
+    endTime: undefined,
+    colorCode: undefined,
+    status: undefined,
+    remark: undefined
+  } as unknown as MesProTaskRespVO
+  formRef.value?.resetFields()
+}
+
+/** 监听开始时间变化重新计算结束时间 */
+watch(
+  () => formData.value.startTime,
+  () => handleDurationChange()
+)
+
+/** 监听 processId 切换重新加载 */
+watch(
+  () => props.processId,
+  () => handleRefresh()
+)
+
+/** 初始化 */
+onMounted(handleRefresh)
+
+defineExpose({ getList: handleRefresh })
+</script>
+
 <template>
   <div>
-    <!-- DONE @AI：详情时，整个都不展示 -->
     <!-- 操作栏 -->
     <div v-if="!disabled" class="mb-10px">
       <el-button
         type="primary"
         plain
-        @click="openForm('create')"
+        @click="handleForm('create')"
         v-hasPermi="['mes:pro-task:create']"
       >
         <Icon icon="ep:plus" class="mr-5px" /> 新增任务
@@ -55,7 +224,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
             v-hasPermi="['mes:pro-task:update']"
           >
             编辑
@@ -74,7 +243,7 @@
   </div>
 
   <!-- 添加/编辑任务弹窗 -->
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -161,170 +330,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import * as ProTaskApi from '@/api/mes/pro/task'
-import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
-
-defineOptions({ name: 'ProTaskList' })
-
-const props = defineProps<{
-  workOrderId: number
-  routeId: number
-  processId: number
-  itemId?: number
-  colorCode?: string
-  disabled?: boolean
-}>()
-
-const { t } = useI18n()
-const message = useMessage()
-
-// ==================== 列表 ====================
-const loading = ref(false)
-const list = ref<ProTaskApi.MesProTaskRespVO[]>([])
-
-// ==================== 表单弹窗 ====================
-const dialogVisible = ref(false)
-const dialogTitle = computed(() => {
-  const titles: Record<string, string> = {
-    create: '新增生产任务',
-    update: '编辑生产任务',
-    detail: '生产任务详情'
-  }
-  return titles[formType.value] || ''
-})
-const formLoading = ref(false)
-const formType = ref('')
-const isDetail = computed(() => formType.value === 'detail')
-const formData = ref<ProTaskApi.MesProTaskRespVO>({} as unknown as ProTaskApi.MesProTaskRespVO)
-const formRules = reactive({
-  workstationId: [{ required: true, message: '工作站不能为空', trigger: 'change' }],
-  quantity: [
-    { required: true, message: '排产数量不能为空', trigger: 'blur' },
-    { type: 'number', min: 0.01, message: '排产数量必须大于 0', trigger: 'blur' }
-  ],
-  startTime: [{ required: true, message: '开始时间不能为空', trigger: 'change' }],
-  duration: [{ required: true, message: '生产时长不能为空', trigger: 'blur' }]
-})
-const formRef = ref()
-
-/** 查询任务列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ProTaskApi.getTaskPage({
-      workOrderId: props.workOrderId,
-      routeId: props.routeId,
-      processId: props.processId,
-      pageNo: 1,
-      pageSize: 100
-    })
-    list.value = data.list
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开表单弹窗 */
-const openForm = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  resetForm()
-  if (type === 'create') {
-    formData.value.workOrderId = props.workOrderId!
-    formData.value.routeId = props.routeId!
-    formData.value.processId = props.processId!
-    formData.value.itemId = props.itemId!
-    formData.value.colorCode = props.colorCode || '#00AEF3'
-  } else if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await ProTaskApi.getTask(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as ProTaskApi.MesProTaskSaveReqVO
-    if (formType.value === 'create') {
-      await ProTaskApi.createTask(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await ProTaskApi.updateTask(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除任务 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await ProTaskApi.deleteTask(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 计算结束时间：开始时间 + 生产时长 × 8小时 */
-const handleDurationChange = () => {
-  if (formData.value.startTime && formData.value.duration) {
-    const start =
-      typeof formData.value.startTime === 'number'
-        ? formData.value.startTime
-        : new Date(formData.value.startTime).getTime()
-    formData.value.endTime = start + formData.value.duration * 8 * 3600 * 1000
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    workOrderId: undefined,
-    workstationId: undefined,
-    routeId: undefined,
-    processId: undefined,
-    itemId: undefined,
-    quantity: undefined,
-    startTime: undefined,
-    duration: 1,
-    endTime: undefined,
-    colorCode: undefined,
-    status: undefined,
-    remark: undefined
-  } as unknown as ProTaskApi.MesProTaskRespVO
-  formRef.value?.resetFields()
-}
-
-/** 监听开始时间变化重新计算结束时间 */
-watch(
-  () => formData.value.startTime,
-  () => handleDurationChange()
-)
-
-/** 监听 processId 切换重新加载 */
-watch(
-  () => props.processId,
-  () => getList()
-)
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-
-defineExpose({ getList })
-</script>

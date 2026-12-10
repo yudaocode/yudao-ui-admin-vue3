@@ -1,3 +1,206 @@
+<!-- 转移单新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesWmTransferRespVO, MesWmTransferSaveReqVO } from '@/api/mes/wm/transfer'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import {
+  confirmTransfer,
+  createTransfer,
+  finishTransfer,
+  getTransfer,
+  stockTransfer,
+  submitTransfer,
+  updateTransfer
+} from '@/api/mes/wm/transfer'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { MesAutoCodeRuleCode, MesWmTransferStatusEnum } from '@/views/mes/utils/constants'
+
+import TransferLineList from './line-list.vue'
+
+defineOptions({ name: 'TransferForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref<string>('create') // 表单的类型：create / update / confirm / stock / finish / detail
+const isEditable = computed(() => ['create', 'update'].includes(formType.value))
+const isConfirm = computed(() => formType.value === 'confirm') // 是否为到货确认模式
+const isStock = computed(() => formType.value === 'stock') // 是否为上架模式
+const isFinish = computed(() => formType.value === 'finish') // 是否为执行转移模式
+const isDetail = computed(() => ['detail', 'confirm', 'finish'].includes(formType.value))
+const isHeaderReadonly = computed(
+  () => ['stock', 'confirm', 'finish', 'detail'].includes(formType.value) // 表头是否只读
+)
+const isOuterType = computed(() => !!formData.value.type && Number(formData.value.type) === 2)
+const showDeliveryFields = computed(() => isOuterType.value && !!formData.value.deliveryFlag)
+const dialogTitle = computed(() => {
+  const titles = {
+    create: '新增转移单',
+    update: '编辑转移单',
+    confirm: '到货确认',
+    stock: '执行上架',
+    finish: '执行转移',
+    detail: '转移单详情'
+  }
+  return titles[formType.value] || formType.value
+})
+const defaultData: Partial<MesWmTransferRespVO> = {
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  status: undefined,
+  type: undefined,
+  deliveryFlag: false,
+  recipientName: undefined,
+  recipientTelephone: undefined,
+  destinationAddress: undefined,
+  carrier: undefined,
+  shippingNumber: undefined,
+  confirmFlag: false,
+  transferDate: undefined,
+  remark: undefined
+}
+const formData = ref<Partial<MesWmTransferRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '转移单编号不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '转移单名称不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '转移单类型不能为空', trigger: 'change' }],
+  transferDate: [{ required: true, message: '转移日期不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
+
+/** 生成转移单编号 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.TRANSFER_CODE)
+}
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  // 修改/确认/上架/完成/详情时，加载数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getTransfer(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+  // 保存原始数据快照
+  originalFormData.value = JSON.stringify(formData.value)
+}
+
+/** 提交表单（create/update 模式，保存） */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = formData.value as unknown as MesWmTransferSaveReqVO
+    if (formType.value === 'create') {
+      const id = await createTransfer(data)
+      message.success('新增成功')
+      formData.value.id = id
+      formData.value.status = MesWmTransferStatusEnum.PREPARE
+      formType.value = 'update'
+    } else {
+      await updateTransfer(data)
+      message.success('修改成功')
+    }
+    // 更新快照
+    originalFormData.value = JSON.stringify(formData.value)
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交操作：表单修改过则先保存，再提交 */
+async function handleSubmit() {
+  // 校验表单
+  await formRef.value!.validate()
+  try {
+    await message.confirm('确认提交该转移单？【提交后将不能修改】')
+    formLoading.value = true
+    // 表单有修改时，先保存
+    if (JSON.stringify(formData.value) !== originalFormData.value) {
+      const data = formData.value as unknown as MesWmTransferSaveReqVO
+      await updateTransfer(data)
+    }
+    // 提交转移单
+    await submitTransfer(formData.value.id!)
+    message.success('提交成功')
+    dialogVisible.value = false
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 到货确认 */
+async function handleConfirm() {
+  try {
+    await message.confirm('确认到货后，将进入待上架状态，是否继续？')
+    formLoading.value = true
+    await confirmTransfer(formData.value.id!)
+    message.success('确认成功')
+    dialogVisible.value = false
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 执行上架 */
+async function handleStock() {
+  try {
+    await message.confirm('确认执行上架？')
+    formLoading.value = true
+    await stockTransfer(formData.value.id!)
+    message.success('上架成功')
+    dialogVisible.value = false
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 执行转移 */
+async function handleFinish() {
+  try {
+    await message.confirm('确认执行调拨？执行后将更新库存。')
+    formLoading.value = true
+    await finishTransfer(formData.value.id!)
+    message.success('执行成功')
+    dialogVisible.value = false
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="1100px">
     <el-form
@@ -159,201 +362,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as WmTransferApi from '@/api/mes/wm/transfer'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import { MesAutoCodeRuleCode, MesWmTransferStatusEnum } from '@/views/mes/utils/constants'
-import TransferLineList from './line-list.vue'
-
-defineOptions({ name: 'TransferForm' })
-const emit = defineEmits(['success'])
-
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formType = ref<string>('create') // 表单的类型：create / update / confirm / stock / finish / detail
-const isEditable = computed(() => ['create', 'update'].includes(formType.value)) // 是否为编辑模式
-const isConfirm = computed(() => formType.value === 'confirm') // 是否为到货确认模式
-const isStock = computed(() => formType.value === 'stock') // 是否为上架模式
-const isFinish = computed(() => formType.value === 'finish') // 是否为执行转移模式
-const isDetail = computed(() => ['detail', 'confirm', 'finish'].includes(formType.value)) // 是否为详情模式
-const isHeaderReadonly = computed(
-  () => ['stock', 'confirm', 'finish', 'detail'].includes(formType.value) // 表头是否只读
-)
-const isOuterType = computed(() => !!formData.value.type && Number(formData.value.type) === 2)
-const showDeliveryFields = computed(() => isOuterType.value && !!formData.value.deliveryFlag)
-const dialogTitle = computed(() => {
-  const titles = {
-    create: '新增转移单',
-    update: '编辑转移单',
-    confirm: '到货确认',
-    stock: '执行上架',
-    finish: '执行转移',
-    detail: '转移单详情'
-  }
-  return titles[formType.value] || formType.value
-})
-const formData = ref<Partial<WmTransferApi.MesWmTransferRespVO>>({
-  id: undefined as number | undefined,
-  code: undefined,
-  name: undefined,
-  status: undefined as number | undefined,
-  type: undefined as number | undefined,
-  deliveryFlag: false,
-  recipientName: undefined,
-  recipientTelephone: undefined,
-  destinationAddress: undefined,
-  carrier: undefined,
-  shippingNumber: undefined,
-  confirmFlag: false,
-  transferDate: undefined,
-  remark: undefined
-})
-const formRules = reactive({
-  code: [{ required: true, message: '转移单编号不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '转移单名称不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '转移单类型不能为空', trigger: 'change' }],
-  transferDate: [{ required: true, message: '转移日期不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
-
-/** 生成转移单编号 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(MesAutoCodeRuleCode.TRANSFER_CODE)
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  resetForm()
-  // 修改/确认/上架/完成/详情时，加载数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await WmTransferApi.getTransfer(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 保存原始数据快照
-  originalFormData.value = JSON.stringify(formData.value)
-}
-
-/** 提交表单（create/update 模式，保存） */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as WmTransferApi.MesWmTransferSaveReqVO
-    if (formType.value === 'create') {
-      const id = await WmTransferApi.createTransfer(data)
-      message.success('新增成功')
-      formData.value.id = id
-      formData.value.status = MesWmTransferStatusEnum.PREPARE
-      formType.value = 'update'
-    } else {
-      await WmTransferApi.updateTransfer(data)
-      message.success('修改成功')
-    }
-    // 更新快照
-    originalFormData.value = JSON.stringify(formData.value)
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交操作：表单修改过则先保存，再提交 */
-const handleSubmit = async () => {
-  await formRef.value.validate()
-  try {
-    await message.confirm('确认提交该转移单？【提交后将不能修改】')
-    formLoading.value = true
-    // 1. 表单有修改时，先保存
-    if (JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as WmTransferApi.MesWmTransferSaveReqVO
-      await WmTransferApi.updateTransfer(data)
-    }
-    // 2. 提交转移单
-    await WmTransferApi.submitTransfer(formData.value.id!)
-    message.success('提交成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 到货确认 */
-const handleConfirm = async () => {
-  try {
-    await message.confirm('确认到货后，将进入待上架状态，是否继续？')
-    formLoading.value = true
-    await WmTransferApi.confirmTransfer(formData.value.id!)
-    message.success('确认成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 执行上架 */
-const handleStock = async () => {
-  try {
-    await message.confirm('确认执行上架？')
-    formLoading.value = true
-    await WmTransferApi.stockTransfer(formData.value.id!)
-    message.success('上架成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 执行转移 */
-const handleFinish = async () => {
-  try {
-    await message.confirm('确认执行调拨？执行后将更新库存。')
-    formLoading.value = true
-    await WmTransferApi.finishTransfer(formData.value.id!)
-    message.success('执行成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    name: undefined,
-    status: undefined,
-    type: undefined,
-    deliveryFlag: false,
-    recipientName: undefined,
-    recipientTelephone: undefined,
-    destinationAddress: undefined,
-    carrier: undefined,
-    shippingNumber: undefined,
-    confirmFlag: false,
-    transferDate: undefined,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-defineExpose({ open })
-</script>

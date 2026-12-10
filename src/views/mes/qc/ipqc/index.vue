@@ -1,9 +1,104 @@
-<!-- MES 过程检验单（IPQC）列表 -->
-<template>
-  <doc-alert title="【质量】过程检验（IPQC）" url="https://doc.iocoder.cn/mes/qc/ipqc/" />
+<!-- 过程检验单列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { MesQcIpqcPageReqVO, MesQcIpqcRespVO } from '@/api/mes/qc/ipqc'
+
+import { deleteIpqc, exportIpqc, getIpqcPage } from '@/api/mes/qc/ipqc'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateFormatter2 } from '@/utils/formatTime'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
+import { MesQcStatusEnum } from '@/views/mes/utils/constants'
+
+import { IpqcForm } from './components'
+
+defineOptions({ name: 'MesQcIpqc' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<MesQcIpqcRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<MesQcIpqcPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  type: undefined,
+  workOrderId: undefined,
+  itemId: undefined,
+  checkResult: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const formRef = ref<InstanceType<typeof IpqcForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getIpqcPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增、编辑或查看过程检验单 */
+function handleForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 删除过程检验单 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteIpqc(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出过程检验单 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportIpqc(queryParams)
+    download.excel(data, '过程检验单.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <DocAlert title="【质量】过程检验（IPQC）" url="https://doc.iocoder.cn/mes/qc/ipqc/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -68,11 +163,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['mes:qc-ipqc:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -98,7 +193,7 @@
           <el-link
             v-hasPermi="['mes:qc-ipqc:query']"
             type="primary"
-            @click="openForm('detail', scope.row.id)"
+            @click="handleForm('detail', scope.row.id)"
           >
             {{ scope.row.code }}
           </el-link>
@@ -107,7 +202,7 @@
       <el-table-column label="检验单名称" align="center" prop="name" min-width="180" />
       <el-table-column label="检验类型" align="center" prop="type" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_IPQC_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.MES_IPQC_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
       <el-table-column label="生产工单编号" align="center" prop="workOrderCode" width="140" />
@@ -118,7 +213,7 @@
       <el-table-column label="检测数量" align="center" prop="checkQuantity" width="100" />
       <el-table-column label="检测结果" align="center" prop="checkResult" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_QC_CHECK_RESULT" :value="scope.row.checkResult" />
+          <DictTag :type="DICT_TYPE.MES_QC_CHECK_RESULT" :value="scope.row.checkResult" />
         </template>
       </el-table-column>
       <el-table-column
@@ -131,7 +226,7 @@
       <el-table-column label="检测人员" align="center" prop="inspectorNickname" width="100" />
       <el-table-column label="单据状态" align="center" prop="status" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_ORDER_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.MES_ORDER_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="180" fixed="right">
@@ -139,7 +234,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
             v-hasPermi="['mes:qc-ipqc:update']"
             v-if="scope.row.status === MesQcStatusEnum.DRAFT"
           >
@@ -162,99 +257,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <IpqcForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <IpqcForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter2 } from '@/utils/formatTime'
-import download from '@/utils/download'
-import * as QcIpqcApi from '@/api/mes/qc/ipqc'
-import { IpqcForm } from './components'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-import { MesQcStatusEnum } from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'MesQcIpqc' })
-
-const message = useMessage()
-const { t } = useI18n()
-
-const loading = ref(true)
-const list = ref<QcIpqcApi.MesQcIpqcRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  code: undefined,
-  type: undefined,
-  workOrderId: undefined,
-  itemId: undefined,
-  checkResult: undefined
-})
-const queryFormRef = ref()
-const exportLoading = ref(false)
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await QcIpqcApi.getIpqcPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await QcIpqcApi.deleteIpqc(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    await message.exportConfirm()
-    exportLoading.value = true
-    const data = await QcIpqcApi.exportIpqc(queryParams)
-    download.excel(data, '过程检验单.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

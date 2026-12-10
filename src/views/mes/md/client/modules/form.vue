@@ -1,3 +1,146 @@
+<!-- 客户新增、编辑和详情表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesMdClientRespVO, MesMdClientSaveReqVO } from '@/api/mes/md/client'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { createClient, getClient, updateClient } from '@/api/mes/md/client'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+
+import ClientProductSalesLineList from './product-sales-line-list.vue'
+import ClientProductSalesList from './product-sales-list.vue'
+
+defineOptions({ name: 'MdClientForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const dialogTitle = computed(() => {
+  const titles: Record<string, string> = {
+    create: '新增客户',
+    update: '编辑客户',
+    detail: '查看客户'
+  }
+  return titles[formType.value] || formType.value
+})
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
+const isDetail = computed(() => formType.value === 'detail')
+const activeTab = ref('productSalesLine')
+const defaultData: Partial<MesMdClientRespVO> = {
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  nickname: undefined,
+  englishName: undefined,
+  description: undefined,
+  logo: undefined,
+  type: undefined,
+  address: undefined,
+  website: undefined,
+  email: undefined,
+  telephone: undefined,
+  contact1Name: undefined,
+  contact1Telephone: undefined,
+  contact1Email: undefined,
+  contact2Name: undefined,
+  contact2Telephone: undefined,
+  contact2Email: undefined,
+  creditCode: undefined,
+  status: CommonStatusEnum.ENABLE,
+  remark: undefined
+}
+const formData = ref<Partial<MesMdClientRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '客户编码不能为空', trigger: 'blur' }],
+  name: [
+    { required: true, message: '客户名称不能为空', trigger: 'blur' },
+    { max: 100, message: '客户名称不能超过100个字符', trigger: 'blur' }
+  ],
+  type: [{ required: true, message: '客户类型不能为空', trigger: 'change' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
+  email: [
+    {
+      type: 'email',
+      message: '请输入正确的邮箱地址',
+      trigger: ['blur', 'change']
+    }
+  ],
+  contact1Email: [
+    {
+      type: 'email',
+      message: '请输入正确的邮箱地址',
+      trigger: ['blur', 'change']
+    }
+  ],
+  contact2Email: [
+    {
+      type: 'email',
+      message: '请输入正确的邮箱地址',
+      trigger: ['blur', 'change']
+    }
+  ]
+})
+const formRef = ref<FormInstance>()
+
+/** 生成客户编码 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.MD_CLIENT_CODE)
+}
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  activeTab.value = 'productSalesLine'
+  resetForm()
+  if (!id) return
+  // 修改/详情时，设置数据
+  formLoading.value = true
+  try {
+    formData.value = await getClient(id)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesMdClientSaveReqVO
+    if (formType.value === 'create') {
+      await createClient(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateClient(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
     <el-form
@@ -165,160 +308,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as MdClientApi from '@/api/mes/md/client'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import { CommonStatusEnum } from '@/utils/constants'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
-import ClientProductSalesLineList from './product-sales-line-list.vue'
-import ClientProductSalesList from './product-sales-list.vue'
-
-defineOptions({ name: 'MdClientForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = computed(() => {
-  const titles: Record<string, string> = {
-    create: '新增客户',
-    update: '修改客户',
-    detail: '查看客户'
-  }
-  return titles[formType.value] || formType.value
-})
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
-const isDetail = computed(() => formType.value === 'detail') // 是否详情模式（只读）
-const activeTab = ref('productSalesLine') // 当前激活的 tab
-const formData = ref<Partial<MdClientApi.MesMdClientRespVO>>({
-  id: undefined,
-  code: undefined,
-  name: undefined,
-  nickname: undefined,
-  englishName: undefined,
-  description: undefined,
-  logo: undefined,
-  type: undefined,
-  address: undefined,
-  website: undefined,
-  email: undefined,
-  telephone: undefined,
-  contact1Name: undefined,
-  contact1Telephone: undefined,
-  contact1Email: undefined,
-  contact2Name: undefined,
-  contact2Telephone: undefined,
-  contact2Email: undefined,
-  creditCode: undefined,
-  status: CommonStatusEnum.ENABLE,
-  remark: undefined
-})
-const formRules = reactive({
-  code: [{ required: true, message: '客户编码不能为空', trigger: 'blur' }],
-  name: [
-    { required: true, message: '客户名称不能为空', trigger: 'blur' },
-    { max: 100, message: '客户名称不能超过100个字符', trigger: 'blur' }
-  ],
-  type: [{ required: true, message: '客户类型不能为空', trigger: 'change' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
-  email: [
-    {
-      type: 'email',
-      message: '请输入正确的邮箱地址',
-      trigger: ['blur', 'change']
-    }
-  ],
-  contact1Email: [
-    {
-      type: 'email',
-      message: '请输入正确的邮箱地址',
-      trigger: ['blur', 'change']
-    }
-  ],
-  contact2Email: [
-    {
-      type: 'email',
-      message: '请输入正确的邮箱地址',
-      trigger: ['blur', 'change']
-    }
-  ]
-})
-const formRef = ref() // 表单 Ref
-
-/** 生成客户编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(MesAutoCodeRuleCode.MD_CLIENT_CODE)
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  activeTab.value = 'productSalesLine'
-  resetForm()
-  // 修改/详情时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await MdClientApi.getClient(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as MdClientApi.MesMdClientSaveReqVO
-    if (formType.value === 'create') {
-      await MdClientApi.createClient(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await MdClientApi.updateClient(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    name: undefined,
-    nickname: undefined,
-    englishName: undefined,
-    description: undefined,
-    logo: undefined,
-    type: undefined,
-    address: undefined,
-    website: undefined,
-    email: undefined,
-    telephone: undefined,
-    contact1Name: undefined,
-    contact1Telephone: undefined,
-    contact1Email: undefined,
-    contact2Name: undefined,
-    contact2Telephone: undefined,
-    contact2Email: undefined,
-    creditCode: undefined,
-    status: CommonStatusEnum.ENABLE,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

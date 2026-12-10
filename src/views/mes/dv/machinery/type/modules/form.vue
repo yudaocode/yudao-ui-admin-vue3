@@ -1,6 +1,123 @@
-<!-- MES 设备类型表单 -->
+<!-- 设备类型新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesDvMachineryTypeRespVO,
+  MesDvMachineryTypeSaveReqVO
+} from '@/api/mes/dv/machinery/type'
+
+import {
+  createMachineryType,
+  getMachineryType,
+  getMachineryTypeList,
+  updateMachineryType
+} from '@/api/mes/dv/machinery/type'
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { defaultProps, handleTree } from '@/utils/tree'
+import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+
+defineOptions({ name: 'MachineryTypeForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 编辑
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}设备类型`)
+const formLoading = ref(false)
+const defaultData: Partial<MesDvMachineryTypeRespVO> = {
+  id: undefined,
+  parentId: undefined,
+  code: undefined,
+  name: undefined,
+  sort: 0,
+  status: CommonStatusEnum.ENABLE,
+  remark: undefined
+}
+const formData = ref<Partial<MesDvMachineryTypeRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '设备类型编码不能为空', trigger: 'blur' }],
+  parentId: [{ required: true, message: '上级类型不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '类型名称不能为空', trigger: 'blur' }],
+  sort: [{ required: true, message: '显示排序不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const machineryTypeTree = ref<any[]>([])
+
+/** 打开表单 */
+async function open(type: string, id?: number, parentId?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  // 编辑时，加载数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getMachineryType(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+  // 新增子类型时，设置父类型
+  if (parentId) {
+    formData.value.parentId = parentId
+  }
+  await getMachineryTypeTree()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesDvMachineryTypeSaveReqVO
+    if (formType.value === 'create') {
+      await createMachineryType(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateMachineryType(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+/** 生成设备类型编码 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.DV_MACHINERY_TYPE_CODE)
+}
+
+/** 获得设备类型树 */
+async function getMachineryTypeTree() {
+  machineryTypeTree.value = []
+  const data = await getMachineryTypeList()
+  const root: Tree = { id: 0, name: '顶级类型', children: [] }
+  root.children = handleTree(data)
+  machineryTypeTree.value.push(root)
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog :title="title" v-model="dialogVisible">
     <el-form
       ref="formRef"
       :model="formData"
@@ -53,116 +170,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as DvMachineryTypeApi from '@/api/mes/dv/machinery/type'
-import { defaultProps, handleTree } from '@/utils/tree'
-import { CommonStatusEnum } from '@/utils/constants'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-
-defineOptions({ name: 'MachineryTypeForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<DvMachineryTypeApi.MesDvMachineryTypeRespVO>>({
-  id: undefined as number | undefined,
-  parentId: undefined as number | undefined,
-  code: undefined as string | undefined,
-  name: undefined as string | undefined,
-  sort: 0,
-  status: CommonStatusEnum.ENABLE,
-  remark: undefined as string | undefined
-})
-const formRules = reactive({
-  code: [{ required: true, message: '设备类型编码不能为空', trigger: 'blur' }],
-  parentId: [{ required: true, message: '上级类型不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '类型名称不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '显示排序不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const machineryTypeTree = ref() // 树形结构
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number, parentId?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await DvMachineryTypeApi.getMachineryType(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 新增子类型时，设置父类型
-  if (parentId) {
-    formData.value.parentId = parentId
-  }
-  await getMachineryTypeTree()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as DvMachineryTypeApi.MesDvMachineryTypeSaveReqVO
-    if (formType.value === 'create') {
-      await DvMachineryTypeApi.createMachineryType(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await DvMachineryTypeApi.updateMachineryType(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined as number | undefined,
-    parentId: undefined as number | undefined,
-    code: undefined as string | undefined,
-    name: undefined as string | undefined,
-    sort: 0,
-    status: CommonStatusEnum.ENABLE,
-    remark: undefined as string | undefined
-  }
-  formRef.value?.resetFields()
-}
-
-/** 生成设备类型编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(
-    MesAutoCodeRuleCode.DV_MACHINERY_TYPE_CODE
-  )
-}
-
-/** 获得设备类型树 */
-const getMachineryTypeTree = async () => {
-  machineryTypeTree.value = []
-  const data = await DvMachineryTypeApi.getMachineryTypeList()
-  const root: Tree = { id: 0, name: '顶级类型', children: [] }
-  root.children = handleTree(data)
-  machineryTypeTree.value.push(root)
-}
-</script>

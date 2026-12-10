@@ -46,32 +46,32 @@ export interface MesTmToolRespVO {
   createTime: Date // 创建时间
 }
 
-/** 查询工具台账分页 */
+/** 查询工具分页 */
 export const getToolPage = async (params: MesTmToolPageReqVO) => {
   return await request.get<PageResult<MesTmToolRespVO[]>>({ url: `/mes/tm/tool/page`, params })
 }
 
-/** 查询工具台账详情 */
+/** 查询工具 */
 export const getTool = async (id: number) => {
   return await request.get<MesTmToolRespVO>({ url: `/mes/tm/tool/get?id=` + id })
 }
 
-/** 新增工具台账 */
+/** 新增工具 */
 export const createTool = async (data: MesTmToolSaveReqVO) => {
   return await request.post<number>({ url: `/mes/tm/tool/create`, data })
 }
 
-/** 修改工具台账 */
+/** 更新工具 */
 export const updateTool = async (data: MesTmToolSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/tm/tool/update`, data })
 }
 
-/** 删除工具台账 */
+/** 删除工具 */
 export const deleteTool = async (id: number) => {
   return await request.delete<boolean>({ url: `/mes/tm/tool/delete?id=` + id })
 }
 
-/** 导出工具台账 Excel */
+/** 导出工具 Excel */
 export const exportTool = async (params: MesTmToolPageReqVO) => {
   return await request.download({ url: `/mes/tm/tool/export-excel`, params })
 }

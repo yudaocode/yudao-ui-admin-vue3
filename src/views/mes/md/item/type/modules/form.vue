@@ -1,6 +1,126 @@
-<!-- MES 物料产品分类表单 -->
+<!-- 物料产品分类新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesMdItemTypeRespVO, MesMdItemTypeSaveReqVO } from '@/api/mes/md/item/type'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import {
+  createItemType,
+  getItemType,
+  getItemTypeList,
+  updateItemType
+} from '@/api/mes/md/item/type'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { defaultProps, handleTree } from '@/utils/tree'
+import { MesAutoCodeRuleCode, MesItemOrProductEnum } from '@/views/mes/utils/constants'
+
+defineOptions({ name: 'MdItemTypeForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}物料产品分类`)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formLoading = ref(false)
+const defaultData: Partial<MesMdItemTypeRespVO> = {
+  id: undefined,
+  parentId: undefined,
+  code: undefined,
+  name: undefined,
+  itemOrProduct: MesItemOrProductEnum.ITEM.value,
+  sort: 0,
+  status: CommonStatusEnum.ENABLE,
+  remark: undefined
+}
+const formData = ref<Partial<MesMdItemTypeRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  parentId: [{ required: true, message: '上级分类不能为空', trigger: 'blur' }],
+  code: [{ required: true, message: '分类编码不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
+  itemOrProduct: [{ required: true, message: '物料/产品标识不能为空', trigger: 'blur' }],
+  sort: [{ required: true, message: '显示排序不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const itemTypeTree = ref()
+
+/** 打开表单 */
+async function open(id?: number, parentId?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  // 修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getItemType(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+  // 新增子分类时，设置父分类
+  if (parentId) {
+    formData.value.parentId = parentId
+  }
+  await getItemTypeTree()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as MesMdItemTypeSaveReqVO
+    if (formType.value === 'update') {
+      await updateItemType(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createItemType(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+/** 获得物料产品分类树 */
+async function getItemTypeTree() {
+  itemTypeTree.value = []
+  const data = await getItemTypeList()
+  const root: Tree = { id: 0, name: '顶级分类', children: [] }
+  root.children = handleTree(data)
+  itemTypeTree.value.push(root)
+}
+
+/** 自动生成分类编码 */
+async function handleGenerateCode() {
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.MD_ITEM_TYPE_CODE)
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog :title="title" v-model="dialogVisible">
     <el-form
       ref="formRef"
       :model="formData"
@@ -64,123 +184,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { getIntDictOptions, getStrDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as MdItemTypeApi from '@/api/mes/md/item/type'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import { defaultProps, handleTree } from '@/utils/tree'
-import { CommonStatusEnum } from '@/utils/constants'
-import { MesItemOrProductEnum, MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'MdItemTypeForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<MdItemTypeApi.MesMdItemTypeRespVO>>({
-  id: undefined,
-  parentId: undefined,
-  code: undefined,
-  name: undefined,
-  itemOrProduct: MesItemOrProductEnum.ITEM.value,
-  sort: 0,
-  status: CommonStatusEnum.ENABLE,
-  remark: undefined
-})
-const formRules = reactive({
-  parentId: [{ required: true, message: '上级分类不能为空', trigger: 'blur' }],
-  code: [{ required: true, message: '分类编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
-  itemOrProduct: [{ required: true, message: '物料/产品标识不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '显示排序不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const itemTypeTree = ref() // 树形结构
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number, parentId?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await MdItemTypeApi.getItemType(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 新增子分类时，设置父分类
-  if (parentId) {
-    formData.value.parentId = parentId
-  }
-  await getItemTypeTree()
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as MdItemTypeApi.MesMdItemTypeSaveReqVO
-    if (formType.value === 'create') {
-      await MdItemTypeApi.createItemType(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await MdItemTypeApi.updateItemType(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    parentId: undefined,
-    code: undefined,
-    name: undefined,
-    itemOrProduct: MesItemOrProductEnum.ITEM.value,
-    sort: 0,
-    status: CommonStatusEnum.ENABLE,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-/** 获得物料产品分类树 */
-const getItemTypeTree = async () => {
-  itemTypeTree.value = []
-  const data = await MdItemTypeApi.getItemTypeList()
-  const root: Tree = { id: 0, name: '顶级分类', children: [] }
-  root.children = handleTree(data)
-  itemTypeTree.value.push(root)
-}
-
-/** 自动生成分类编码 */
-const handleGenerateCode = async () => {
-  try {
-    formData.value.code = await AutoCodeRecordApi.generateAutoCode(
-      MesAutoCodeRuleCode.MD_ITEM_TYPE_CODE
-    )
-  } catch (e) {
-    console.error(e)
-  }
-}
-</script>

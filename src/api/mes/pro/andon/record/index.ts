@@ -51,32 +51,35 @@ export interface MesProAndonRecordRespVO {
   createTime: Date // 创建时间
 }
 
-/** 查询安灯记录分页 */
+/** 查询安灯呼叫记录分页 */
 export const getAndonRecordPage = async (params: MesProAndonRecordPageReqVO) => {
-  return await request.get<PageResult<MesProAndonRecordRespVO[]>>({ url: `/mes/pro/andon-record/page`, params })
+  return await request.get<PageResult<MesProAndonRecordRespVO[]>>({
+    url: `/mes/pro/andon-record/page`,
+    params
+  })
 }
 
-/** 查询安灯记录详情 */
+/** 查询安灯呼叫记录 */
 export const getAndonRecord = async (id: number) => {
   return await request.get<MesProAndonRecordRespVO>({ url: `/mes/pro/andon-record/get?id=` + id })
 }
 
-/** 新增安灯记录 */
+/** 新增安灯呼叫记录 */
 export const createAndonRecord = async (data: MesProAndonRecordCreateReqVO) => {
   return await request.post<number>({ url: `/mes/pro/andon-record/create`, data })
 }
 
-/** 删除安灯记录 */
+/** 删除安灯呼叫记录 */
 export const deleteAndonRecord = async (id: number) => {
   return await request.delete<boolean>({ url: `/mes/pro/andon-record/delete?id=` + id })
 }
 
-/** 更新安灯记录（保存/已处置） */
+/** 更新安灯呼叫记录 */
 export const updateAndonRecord = async (data: MesProAndonRecordUpdateReqVO) => {
   return await request.put<boolean>({ url: `/mes/pro/andon-record/update`, data })
 }
 
-/** 导出安灯记录 Excel */
+/** 导出安灯呼叫记录 Excel */
 export const exportAndonRecord = async (params: MesProAndonRecordPageReqVO) => {
   return await request.download({ url: `/mes/pro/andon-record/export-excel`, params })
 }

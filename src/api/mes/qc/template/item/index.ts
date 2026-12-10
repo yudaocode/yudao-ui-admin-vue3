@@ -36,27 +36,30 @@ export interface MesQcTemplateItemRespVO {
   unitMeasureName?: string // 计量单位名称
 }
 
-/** 查询产品关联分页 */
+/** 查询质检方案-产品关联分页 */
 export const getTemplateItemPage = async (params: MesQcTemplateItemPageReqVO) => {
-  return await request.get<PageResult<MesQcTemplateItemRespVO[]>>({ url: `/mes/qc/template/item/page`, params })
+  return await request.get<PageResult<MesQcTemplateItemRespVO[]>>({
+    url: `/mes/qc/template/item/page`,
+    params
+  })
 }
 
-/** 查询产品关联详情 */
+/** 查询质检方案-产品关联 */
 export const getTemplateItem = async (id: number) => {
   return await request.get<MesQcTemplateItemRespVO>({ url: `/mes/qc/template/item/get?id=` + id })
 }
 
-/** 新增产品关联 */
+/** 新增质检方案-产品关联 */
 export const createTemplateItem = async (data: MesQcTemplateItemSaveReqVO) => {
   return await request.post<number>({ url: `/mes/qc/template/item/create`, data })
 }
 
-/** 修改产品关联 */
+/** 更新质检方案-产品关联 */
 export const updateTemplateItem = async (data: MesQcTemplateItemSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/qc/template/item/update`, data })
 }
 
-/** 删除产品关联 */
+/** 删除质检方案-产品关联 */
 export const deleteTemplateItem = async (id: number) => {
   return await request.delete<boolean>({ url: `/mes/qc/template/item/delete?id=` + id })
 }

@@ -31,7 +31,7 @@ export const getTeamPage = async (params: MesCalTeamPageReqVO) => {
   return await request.get<PageResult<MesCalTeamRespVO[]>>({ url: `/mes/cal/team/page`, params })
 }
 
-/** 查询班组详情 */
+/** 查询班组 */
 export const getTeam = async (id: number) => {
   return await request.get<MesCalTeamRespVO>({ url: `/mes/cal/team/get?id=` + id })
 }
@@ -41,7 +41,7 @@ export const createTeam = async (data: MesCalTeamSaveReqVO) => {
   return await request.post<number>({ url: `/mes/cal/team/create`, data })
 }
 
-/** 修改班组 */
+/** 更新班组 */
 export const updateTeam = async (data: MesCalTeamSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/cal/team/update`, data })
 }
@@ -51,7 +51,7 @@ export const deleteTeam = async (id: number) => {
   return await request.delete<boolean>({ url: `/mes/cal/team/delete?id=` + id })
 }
 
-/** 获得班组列表（全量，用于下拉选择） */
+/** 查询班组列表 */
 export const getTeamList = async () => {
   return await request.get<MesCalTeamRespVO[]>({ url: `/mes/cal/team/list` })
 }

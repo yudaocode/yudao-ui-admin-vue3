@@ -1,4 +1,135 @@
-<!-- MES 质检方案-产品关联 子列表 -->
+<!-- 质检方案-产品关联子列表 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesQcTemplateItemRespVO,
+  MesQcTemplateItemSaveReqVO
+} from '@/api/mes/qc/template/item'
+
+import {
+  createTemplateItem,
+  deleteTemplateItem,
+  getTemplateItem,
+  getTemplateItemPage,
+  updateTemplateItem
+} from '@/api/mes/qc/template/item'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+
+defineOptions({ name: 'TemplateItemList' })
+
+const props = defineProps<{ templateId: number }>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(false)
+const list = ref<MesQcTemplateItemRespVO[]>([])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  if (!props.templateId) return
+  loading.value = true
+  try {
+    const data = await getTemplateItemPage({
+      pageNo: 1,
+      pageSize: 100,
+      templateId: props.templateId
+    })
+    list.value = data.list
+  } finally {
+    loading.value = false
+  }
+}
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}产品关联`)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const defaultData: Partial<MesQcTemplateItemRespVO> = {
+  id: undefined,
+  templateId: undefined,
+  itemId: undefined,
+  quantityCheck: 1,
+  quantityUnqualified: 0,
+  criticalRate: 0,
+  majorRate: 0,
+  minorRate: 100,
+  remark: undefined
+}
+const formData = ref<Partial<MesQcTemplateItemRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  itemId: [{ required: true, message: '产品物料不能为空', trigger: 'change' }],
+  quantityCheck: [{ required: true, message: '最低检测数不能为空', trigger: 'blur' }]
+})
+
+/** 新增或编辑产品关联 */
+async function handleForm(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  formData.value.templateId = props.templateId
+  if (!id) return
+  formLoading.value = true
+  try {
+    formData.value = await getTemplateItem(id)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = formData.value as unknown as MesQcTemplateItemSaveReqVO
+    if (formType.value === 'update') {
+      await updateTemplateItem(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createTemplateItem(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 刷新列表
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+/** 删除产品关联 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteTemplateItem(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 监听 templateId 变化，重新加载列表 */
+watch(
+  () => props.templateId,
+  () => handleRefresh(),
+  { immediate: true }
+)
+</script>
+
 <template>
   <div>
     <!-- 操作栏 -->
@@ -7,7 +138,7 @@
         type="primary"
         plain
         size="small"
-        @click="openForm('create')"
+        @click="handleForm()"
         v-hasPermi="['mes:qc-template:create']"
       >
         <Icon icon="ep:plus" class="mr-5px" /> 新增产品关联
@@ -34,7 +165,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:qc-template:update']"
           >
             编辑
@@ -51,8 +182,8 @@
       </el-table-column>
     </el-table>
 
-    <!-- 表单弹窗：添加/修改 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="900px">
+    <!-- 表单弹窗 -->
+    <Dialog :title="title" v-model="dialogVisible" width="900px">
       <el-form
         ref="formRef"
         :model="formData"
@@ -149,135 +280,3 @@
     </Dialog>
   </div>
 </template>
-
-<script setup lang="ts">
-import * as QcTemplateItemApi from '@/api/mes/qc/template/item'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-
-defineOptions({ name: 'TemplateItemList' })
-
-const props = defineProps<{ templateId: number }>()
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(false) // 列表的加载中
-const list = ref<QcTemplateItemApi.MesQcTemplateItemRespVO[]>([]) // 列表的数据
-
-/** 查询列表 */
-const getList = async () => {
-  if (!props.templateId) return
-  loading.value = true
-  try {
-    const data = await QcTemplateItemApi.getTemplateItemPage({
-      pageNo: 1,
-      pageSize: 100,
-      templateId: props.templateId
-    })
-    list.value = data.list
-  } finally {
-    loading.value = false
-  }
-}
-
-// ==================== 添加/修改 ====================
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formRef = ref() // 表单 Ref
-const formData = ref<Partial<QcTemplateItemApi.MesQcTemplateItemRespVO>>({
-  id: undefined,
-  templateId: undefined as number | undefined,
-  itemId: undefined,
-  quantityCheck: 1,
-  quantityUnqualified: 0,
-  criticalRate: 0,
-  majorRate: 0,
-  minorRate: 100,
-  remark: undefined
-})
-const formRules = reactive({
-  itemId: [{ required: true, message: '产品物料不能为空', trigger: 'change' }],
-  quantityCheck: [{ required: true, message: '最低检测数不能为空', trigger: 'blur' }]
-})
-
-/** 添加/修改操作 */
-const openForm = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  formData.value.templateId = props.templateId
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await QcTemplateItemApi.getTemplateItem(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as QcTemplateItemApi.MesQcTemplateItemSaveReqVO
-    if (formType.value === 'create') {
-      await QcTemplateItemApi.createTemplateItem(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await QcTemplateItemApi.updateTemplateItem(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 刷新列表
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    templateId: undefined,
-    itemId: undefined,
-    quantityCheck: 1,
-    quantityUnqualified: 0,
-    criticalRate: 0,
-    majorRate: 0,
-    minorRate: 100,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await QcTemplateItemApi.deleteTemplateItem(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 监听 templateId 变化，重新加载列表 */
-watch(
-  () => props.templateId,
-  () => getList(),
-  { immediate: true }
-)
-</script>

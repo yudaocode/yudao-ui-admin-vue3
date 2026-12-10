@@ -50,10 +50,13 @@ export interface MesProCardProcessRespVO {
 
 /** 查询流转卡工序记录分页 */
 export const getCardProcessPage = async (params: MesProCardProcessPageReqVO) => {
-  return await request.get<PageResult<MesProCardProcessRespVO[]>>({ url: `/mes/pro/card-process/page`, params })
+  return await request.get<PageResult<MesProCardProcessRespVO[]>>({
+    url: `/mes/pro/card-process/page`,
+    params
+  })
 }
 
-/** 查询流转卡工序记录详情 */
+/** 查询流转卡工序记录 */
 export const getCardProcess = async (id: number) => {
   return await request.get<MesProCardProcessRespVO>({ url: `/mes/pro/card-process/get?id=` + id })
 }
@@ -63,7 +66,7 @@ export const createCardProcess = async (data: MesProCardProcessSaveReqVO) => {
   return await request.post<number>({ url: `/mes/pro/card-process/create`, data })
 }
 
-/** 修改流转卡工序记录 */
+/** 更新流转卡工序记录 */
 export const updateCardProcess = async (data: MesProCardProcessSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/pro/card-process/update`, data })
 }

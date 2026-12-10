@@ -36,32 +36,44 @@ export interface MesWmStockTakingPlanRespVO {
   createTime: string // 创建时间
 }
 
+/** 更新盘点方案状态 */
 export const updateStockTakingPlanStatus = async (id: number, status: number) => {
   return await request.put<boolean>({
     url: '/mes/wm/stocktaking-plan/update-status?id=' + id + '&status=' + status
   })
 }
 
+/** 查询盘点方案分页 */
 export const getStockTakingPlanPage = async (params: MesWmStockTakingPlanPageReqVO) => {
-  return await request.get<PageResult<MesWmStockTakingPlanRespVO[]>>({ url: '/mes/wm/stocktaking-plan/page', params })
+  return await request.get<PageResult<MesWmStockTakingPlanRespVO[]>>({
+    url: '/mes/wm/stocktaking-plan/page',
+    params
+  })
 }
 
+/** 查询盘点方案 */
 export const getStockTakingPlan = async (id: number) => {
-  return await request.get<MesWmStockTakingPlanRespVO>({ url: '/mes/wm/stocktaking-plan/get?id=' + id })
+  return await request.get<MesWmStockTakingPlanRespVO>({
+    url: '/mes/wm/stocktaking-plan/get?id=' + id
+  })
 }
 
+/** 新增盘点方案 */
 export const createStockTakingPlan = async (data: MesWmStockTakingPlanSaveReqVO) => {
   return await request.post<number>({ url: '/mes/wm/stocktaking-plan/create', data })
 }
 
+/** 更新盘点方案 */
 export const updateStockTakingPlan = async (data: MesWmStockTakingPlanSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/stocktaking-plan/update', data })
 }
 
+/** 删除盘点方案 */
 export const deleteStockTakingPlan = async (id: number) => {
   return await request.delete<boolean>({ url: '/mes/wm/stocktaking-plan/delete?id=' + id })
 }
 
+/** 导出盘点方案 Excel */
 export const exportStockTakingPlan = async (params: MesWmStockTakingPlanPageReqVO) => {
   return await request.download({ url: '/mes/wm/stocktaking-plan/export-excel', params })
 }

@@ -1,6 +1,176 @@
-<!-- MES 生产流转卡表单 -->
+<!-- 生产流转卡新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesProCardRespVO, MesProCardSaveReqVO } from '@/api/mes/pro/card'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { createCard, finishCard, getCard, submitCard, updateCard } from '@/api/mes/pro/card'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
+import {
+  BarcodeBizTypeEnum,
+  MesAutoCodeRuleCode,
+  MesProCardStatusEnum,
+  MesProWorkOrderStatusEnum
+} from '@/views/mes/utils/constants'
+import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
+
+import CardProcessList from './process-list.vue'
+
+defineOptions({ name: 'CardForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref<string>('create') // 表单的类型：create / update / finish / detail
+const isEditable = computed(() => ['create', 'update'].includes(formType.value))
+const isFinish = computed(() => formType.value === 'finish')
+const isDetail = computed(() => ['detail', 'finish'].includes(formType.value)) // 是否为详情模式（表单只读）
+const isHeaderReadonly = computed(() => ['finish', 'detail'].includes(formType.value))
+const title = computed(() => {
+  const titles: Record<string, string> = {
+    create: '新增流转卡',
+    update: '编辑流转卡',
+    finish: '完成流转卡',
+    detail: '流转卡详情'
+  }
+  return titles[formType.value] || formType.value
+})
+const formLoading = ref(false)
+const defaultData: Partial<MesProCardRespVO> = {
+  id: undefined,
+  code: undefined,
+  workOrderId: undefined,
+  batchCode: undefined,
+  itemId: undefined,
+  transferedQuantity: undefined,
+  status: undefined,
+  remark: undefined
+}
+const formData = ref<Partial<MesProCardRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '流转卡编码不能为空', trigger: 'blur' }],
+  workOrderId: [{ required: true, message: '生产工单不能为空', trigger: 'change' }],
+  itemId: [{ required: true, message: '产品不能为空', trigger: 'change' }],
+  transferedQuantity: [{ required: true, message: '流转数量不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const barcodeDetailRef = ref()
+const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  // 修改、完成、详情时，加载数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getCard(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+  // 保存原始数据快照
+  originalFormData.value = JSON.stringify(formData.value)
+}
+
+/** 生成流转卡编码 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.PRO_CARD_CODE)
+}
+
+/** 查看条码 */
+function handleBarcode() {
+  barcodeDetailRef.value?.openByBusiness(
+    formData.value.id!,
+    BarcodeBizTypeEnum.PROCARD,
+    formData.value.code
+  )
+}
+
+/** 提交表单（新增、编辑模式） */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesProCardSaveReqVO
+    if (formType.value === 'create') {
+      const res = await createCard(data)
+      message.success('新增成功')
+      // 创建成功后，更新表单数据和状态为编辑模式
+      formData.value.id = res
+      formData.value.status = MesProCardStatusEnum.PREPARE
+      formType.value = 'update'
+    } else {
+      await updateCard(data)
+      message.success('修改成功')
+    }
+    // 更新快照
+    originalFormData.value = JSON.stringify(formData.value)
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交流转卡：表单修改过则先保存，再提交 */
+async function handleSubmit() {
+  // 校验表单
+  await formRef.value!.validate()
+  try {
+    await message.confirm('确认提交该流转卡？【提交后将不能修改】')
+    formLoading.value = true
+    // 表单有修改时，先保存
+    if (JSON.stringify(formData.value) !== originalFormData.value) {
+      const data = formData.value as unknown as MesProCardSaveReqVO
+      await updateCard(data)
+    }
+    // 提交流转卡
+    await submitCard(formData.value.id!)
+    message.success('提交成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 完成流转卡 */
+async function handleFinish() {
+  try {
+    await message.confirm('确认完成该流转卡？')
+    formLoading.value = true
+    await finishCard(formData.value.id!)
+    message.success('完成成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -107,169 +277,3 @@
   <!-- 条码详情弹窗（详情模式下展示） -->
   <BarcodeDetail ref="barcodeDetailRef" />
 </template>
-
-<script setup lang="ts">
-import * as ProCardApi from '@/api/mes/pro/card'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
-import CardProcessList from './process-list.vue'
-import {
-  MesProCardStatusEnum,
-  MesProWorkOrderStatusEnum,
-  MesAutoCodeRuleCode,
-  BarcodeBizTypeEnum
-} from '@/views/mes/utils/constants'
-import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
-
-defineOptions({ name: 'CardForm' })
-const emit = defineEmits(['success'])
-
-const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formType = ref<string>('create') // 表单的类型：create / update / finish / detail
-const isEditable = computed(() => ['create', 'update'].includes(formType.value)) // 是否为编辑模式
-const isFinish = computed(() => formType.value === 'finish') // 是否为完成模式
-const isDetail = computed(() => ['detail', 'finish'].includes(formType.value)) // 是否为详情模式（表单只读）
-const isHeaderReadonly = computed(() => ['finish', 'detail'].includes(formType.value)) // 头部是否只读
-const dialogTitle = computed(() => {
-  const titles: Record<string, string> = {
-    create: '新增流转卡',
-    update: '编辑流转卡',
-    finish: '完成流转卡',
-    detail: '流转卡详情'
-  }
-  return titles[formType.value] || formType.value
-})
-const formData = ref<Partial<ProCardApi.MesProCardRespVO>>({
-  id: undefined as number | undefined,
-  code: undefined as string | undefined,
-  workOrderId: undefined as number | undefined,
-  batchCode: undefined as string | undefined,
-  itemId: undefined as number | undefined,
-  transferedQuantity: undefined as number | undefined,
-  status: undefined as number | undefined,
-  remark: undefined as string | undefined
-})
-const formRules = reactive({
-  code: [{ required: true, message: '流转卡编码不能为空', trigger: 'blur' }],
-  workOrderId: [{ required: true, message: '生产工单不能为空', trigger: 'change' }],
-  itemId: [{ required: true, message: '产品不能为空', trigger: 'change' }],
-  transferedQuantity: [{ required: true, message: '流转数量不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const barcodeDetailRef = ref() // 条码详情弹窗 Ref
-const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
-
-/** 查看条码 */
-const handleBarcode = () => {
-  barcodeDetailRef.value?.openByBusiness(
-    formData.value.id!,
-    BarcodeBizTypeEnum.PROCARD,
-    formData.value.code
-  )
-}
-
-/** 生成流转卡编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(MesAutoCodeRuleCode.PRO_CARD_CODE)
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  resetForm()
-  // 修改/执行/详情时，加载数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await ProCardApi.getCard(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-  // 保存原始数据快照
-  originalFormData.value = JSON.stringify(formData.value)
-}
-
-/** 提交表单（create/update 模式） */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as ProCardApi.MesProCardSaveReqVO
-    if (formType.value === 'create') {
-      const res = await ProCardApi.createCard(data)
-      message.success('新增成功')
-      // 创建成功后，更新表单数据和状态为编辑模式
-      formData.value.id = res
-      formData.value.status = MesProCardStatusEnum.PREPARE
-      formType.value = 'update'
-    } else {
-      await ProCardApi.updateCard(data)
-      message.success('修改成功')
-    }
-    // 更新快照
-    originalFormData.value = JSON.stringify(formData.value)
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交操作：表单修改过则先保存，再提交 */
-const handleSubmit = async () => {
-  await formRef.value.validate()
-  try {
-    await message.confirm('确认提交该流转卡？【提交后将不能修改】')
-    formLoading.value = true
-    // 1. 表单有修改时，先保存
-    if (JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as ProCardApi.MesProCardSaveReqVO
-      await ProCardApi.updateCard(data)
-    }
-    // 2. 提交流转卡
-    await ProCardApi.submitCard(formData.value.id!)
-    message.success('提交成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 完成流转卡 */
-const handleFinish = async () => {
-  try {
-    await message.confirm('确认完成该流转卡？')
-    formLoading.value = true
-    await ProCardApi.finishCard(formData.value.id!)
-    message.success('完成成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    workOrderId: undefined,
-    batchCode: undefined,
-    itemId: undefined,
-    transferedQuantity: undefined,
-    status: undefined,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-defineExpose({ open })
-</script>

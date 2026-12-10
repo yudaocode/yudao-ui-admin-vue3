@@ -1,5 +1,110 @@
+<!-- 班组新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesCalTeamRespVO, MesCalTeamSaveReqVO } from '@/api/mes/cal/team'
+
+import { createTeam, getTeam, updateTeam } from '@/api/mes/cal/team'
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+
+import CalTeamMemberList from './member-list.vue'
+
+defineOptions({ name: 'CalTeamForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
+const isDetail = computed(() => formType.value === 'detail')
+const title = computed(() => {
+  const titles: Record<string, string> = {
+    create: '新增班组',
+    update: '编辑班组',
+    detail: '班组详情'
+  }
+  return titles[formType.value] || formType.value
+})
+const formLoading = ref(false)
+const activeTab = ref('member')
+const defaultData: Partial<MesCalTeamRespVO> = {
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  calendarType: undefined,
+  remark: undefined
+}
+const formData = ref<Partial<MesCalTeamRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [
+    { required: true, message: '班组编码不能为空', trigger: 'blur' },
+    { max: 64, message: '班组编码不能超过 64 个字符', trigger: 'blur' }
+  ],
+  name: [
+    { required: true, message: '班组名称不能为空', trigger: 'blur' },
+    { max: 100, message: '班组名称不能超过 100 个字符', trigger: 'blur' }
+  ],
+  calendarType: [{ required: true, message: '班组类型不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 生成班组编码 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.CAL_TEAM_CODE)
+}
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  // 修改/详情时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getTeam(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesCalTeamSaveReqVO
+    if (formType.value === 'create') {
+      await createTeam(data)
+      message.success('新增成功')
+    } else {
+      await updateTeam(data)
+      message.success('修改成功')
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <el-form
       ref="formRef"
       :model="formData"
@@ -63,104 +168,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as CalTeamApi from '@/api/mes/cal/team'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
-import CalTeamMemberList from './member-list.vue'
-
-defineOptions({ name: 'CalTeamForm' })
-const emit = defineEmits(['success'])
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
-const activeTab = ref('member') // 当前激活的资源 Tab
-const isDetail = computed(() => formType.value === 'detail') // 是否详情模式（只读）
-const dialogTitle = computed(() => {
-  const titles: Record<string, string> = {
-    create: '新增班组',
-    update: '编辑班组',
-    detail: '班组详情'
-  }
-  return titles[formType.value] || formType.value
-})
-const formData = ref<Partial<CalTeamApi.MesCalTeamRespVO>>({
-  id: undefined,
-  code: undefined,
-  name: undefined,
-  calendarType: undefined,
-  remark: undefined
-})
-const formRules = reactive({
-  code: [
-    { required: true, message: '班组编码不能为空', trigger: 'blur' },
-    { max: 64, message: '班组编码不能超过 64 个字符', trigger: 'blur' }
-  ],
-  name: [
-    { required: true, message: '班组名称不能为空', trigger: 'blur' },
-    { max: 100, message: '班组名称不能超过 100 个字符', trigger: 'blur' }
-  ],
-  calendarType: [{ required: true, message: '班组类型不能为空', trigger: 'change' }]
-})
-const formRef = ref()
-
-/** 生成班组编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(MesAutoCodeRuleCode.CAL_TEAM_CODE)
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  resetForm()
-  // 修改/详情时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await CalTeamApi.getTeam(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as CalTeamApi.MesCalTeamSaveReqVO
-    if (formType.value === 'create') {
-      await CalTeamApi.createTeam(data)
-      message.success('新增成功')
-    } else {
-      await CalTeamApi.updateTeam(data)
-      message.success('修改成功')
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    name: undefined,
-    calendarType: undefined,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-defineExpose({ open })
-</script>

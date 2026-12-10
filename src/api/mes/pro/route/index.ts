@@ -38,7 +38,7 @@ export const getRouteSimpleList = async () => {
   return await request.get<MesProRouteRespVO[]>({ url: `/mes/pro/route/simple-list` })
 }
 
-/** 查询工艺路线详情 */
+/** 查询工艺路线 */
 export const getRoute = async (id: number) => {
   return await request.get<MesProRouteRespVO>({ url: `/mes/pro/route/get?id=` + id })
 }
@@ -48,14 +48,16 @@ export const createRoute = async (data: MesProRouteSaveReqVO) => {
   return await request.post<number>({ url: `/mes/pro/route/create`, data })
 }
 
-/** 修改工艺路线 */
+/** 更新工艺路线 */
 export const updateRoute = async (data: MesProRouteSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/pro/route/update`, data })
 }
 
-/** 修改工艺路线状态 */
+/** 更新工艺路线状态 */
 export const updateRouteStatus = async (id: number, status: number) => {
-  return await request.put<boolean>({ url: `/mes/pro/route/update-status?id=` + id + `&status=` + status })
+  return await request.put<boolean>({
+    url: `/mes/pro/route/update-status?id=` + id + `&status=` + status
+  })
 }
 
 /** 删除工艺路线 */

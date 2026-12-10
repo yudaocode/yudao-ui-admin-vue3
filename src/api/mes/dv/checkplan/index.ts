@@ -40,10 +40,13 @@ export interface MesDvCheckPlanRespVO {
 
 /** 查询点检保养方案分页 */
 export const getCheckPlanPage = async (params: MesDvCheckPlanPageReqVO) => {
-  return await request.get<PageResult<MesDvCheckPlanRespVO[]>>({ url: `/mes/dv/check-plan/page`, params })
+  return await request.get<PageResult<MesDvCheckPlanRespVO[]>>({
+    url: `/mes/dv/check-plan/page`,
+    params
+  })
 }
 
-/** 查询点检保养方案详情 */
+/** 查询点检保养方案 */
 export const getCheckPlan = async (id: number) => {
   return await request.get<MesDvCheckPlanRespVO>({ url: `/mes/dv/check-plan/get?id=` + id })
 }
@@ -53,7 +56,7 @@ export const createCheckPlan = async (data: MesDvCheckPlanSaveReqVO) => {
   return await request.post<number>({ url: `/mes/dv/check-plan/create`, data })
 }
 
-/** 修改点检保养方案 */
+/** 更新点检保养方案 */
 export const updateCheckPlan = async (data: MesDvCheckPlanSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/dv/check-plan/update`, data })
 }

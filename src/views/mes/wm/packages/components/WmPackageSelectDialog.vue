@@ -4,10 +4,194 @@
   Props:
     multiple — true 多选（checkbox），false 单选（radio）；默认 true
   Events:
-    selected(rows: WmPackageVO[]) — 确认选择后触发，单选时数组长度为 1
+    selected(rows: MesWmPackageRespVO[]) — 确认选择后触发，单选时数组长度为 1
   Expose:
     open(selectedIds?: number[]) — 打开弹窗，可传入已选 ID 用于预选高亮
 -->
+<script lang="ts" setup>
+import type { MesWmPackagePageReqVO, MesWmPackageRespVO } from '@/api/mes/wm/packages'
+
+import { getPackagePage } from '@/api/mes/wm/packages'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter2 } from '@/utils/formatTime'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { MesWmPackageStatusEnum } from '@/views/mes/utils/constants'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'WmPackageSelectDialog' })
+
+const props = withDefaults(
+  defineProps<{
+    multiple?: boolean // true 多选（checkbox），false 单选（radio）
+    excludeId?: number // 排除的 ID（避免选择自己作为父箱）
+    childableOnly?: boolean // 只展示可作为子箱的装箱单（无父箱 + 已完成状态）
+  }>(),
+  {
+    multiple: true,
+    childableOnly: false
+  }
+)
+
+const message = useMessage()
+const emit = defineEmits<{
+  selected: [rows: MesWmPackageRespVO[]]
+}>()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const list = ref<MesWmPackageRespVO[]>([])
+const total = ref(0)
+
+const tableRef = ref()
+const selectedRows = ref<MesWmPackageRespVO[]>([]) // 多选模式：选中行
+const selectedRadioId = ref<number>() // 单选模式：选中 ID
+const currentRadioRow = ref<MesWmPackageRespVO>() // 单选模式：选中行对象
+const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
+
+/** 多选：checkbox 变化 */
+function handleSelectionChange(rows: MesWmPackageRespVO[]) {
+  if (props.multiple) {
+    selectedRows.value = rows
+  }
+}
+
+/** 单选：radio 变化 */
+function handleRadioChange(row: MesWmPackageRespVO) {
+  currentRadioRow.value = row
+}
+
+/** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
+function handleRowClick(row: MesWmPackageRespVO) {
+  if (props.multiple) {
+    return
+  }
+  selectedRadioId.value = row.id
+  currentRadioRow.value = row
+}
+
+/** 双击行：多选模式切换勾选，单选模式直接确认 */
+function handleRowDblClick(row: MesWmPackageRespVO) {
+  if (props.multiple) {
+    tableRef.value?.toggleRowSelection(row)
+    return
+  }
+  selectedRadioId.value = row.id
+  currentRadioRow.value = row
+  confirmSelect()
+}
+
+const queryParams = reactive<MesWmPackagePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  salesOrderCode: undefined,
+  clientId: undefined,
+  inspectorUserId: undefined,
+  parentId: undefined,
+  status: undefined
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    // childableOnly 模式：注入固定过滤条件（无父箱 + 已完成状态）
+    if (props.childableOnly) {
+      queryParams.parentId = 0
+      queryParams.status = MesWmPackageStatusEnum.FINISHED
+    }
+    const data = await getPackagePage(queryParams)
+    // 过滤掉被排除的 ID（避免选择自己作为父箱）
+    list.value = props.excludeId
+      ? data.list.filter((item: MesWmPackageRespVO) => item.id !== props.excludeId)
+      : data.list
+    total.value = data.total
+    await nextTick()
+    applyPreSelection()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 恢复预选状态（当前页可见范围内） */
+function applyPreSelection() {
+  if (preSelectedIds.value.length === 0) {
+    return
+  }
+  if (props.multiple) {
+    const table = tableRef.value
+    if (!table) {
+      return
+    }
+    list.value.forEach((row) => {
+      if (preSelectedIds.value.includes(row.id)) {
+        table.toggleRowSelection(row, true)
+      }
+    })
+  } else {
+    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
+    if (match) {
+      selectedRadioId.value = match.id
+      currentRadioRow.value = match
+    }
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件（parentId / status 由 childableOnly prop 控制，不在此重置） */
+function handleReset() {
+  queryParams.code = undefined
+  queryParams.salesOrderCode = undefined
+  queryParams.clientId = undefined
+  queryParams.inspectorUserId = undefined
+  handleQuery()
+}
+
+/** 确认选择 */
+function confirmSelect() {
+  if (props.multiple) {
+    if (selectedRows.value.length === 0) {
+      message.warning('请至少选择一条数据')
+      return
+    }
+    emit('selected', selectedRows.value)
+  } else {
+    if (!currentRadioRow.value) {
+      message.warning('请选择一条数据')
+      return
+    }
+    emit('selected', [currentRadioRow.value])
+  }
+  dialogVisible.value = false
+}
+
+/** 打开弹窗，可传入已选 ID 用于预选高亮 */
+async function open(selectedIds?: number[]) {
+  dialogVisible.value = true
+  // 重置查询条件 + 页码，避免二次打开继承上次过滤上下文
+  queryParams.code = undefined
+  queryParams.salesOrderCode = undefined
+  queryParams.clientId = undefined
+  queryParams.inspectorUserId = undefined
+  queryParams.pageNo = 1
+  // 清空上一次的选中状态
+  selectedRows.value = []
+  selectedRadioId.value = undefined
+  currentRadioRow.value = undefined
+  preSelectedIds.value = selectedIds ?? []
+  // 多选模式清空跨页缓存的勾选
+  await nextTick()
+  tableRef.value?.clearSelection()
+  await handleRefresh()
+}
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="装箱单选择" v-model="dialogVisible" width="80%">
     <ContentWrap>
@@ -48,7 +232,7 @@
           <el-button @click="handleQuery">
             <Icon icon="ep:search" class="mr-5px" /> 搜索
           </el-button>
-          <el-button @click="resetQuery">
+          <el-button @click="handleReset">
             <Icon icon="ep:refresh" class="mr-5px" /> 重置
           </el-button>
         </el-form-item>
@@ -114,15 +298,16 @@
         <el-table-column label="检查员" align="center" prop="inspectorName" min-width="100" />
         <el-table-column label="单据状态" align="center" prop="status" min-width="100">
           <template #default="scope">
-            <dict-tag :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="scope.row.status" />
+            <DictTag :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="scope.row.status" />
           </template>
         </el-table-column>
       </el-table>
+      <!-- 分页 -->
       <Pagination
         :total="total"
         v-model:page="queryParams.pageNo"
         v-model:limit="queryParams.pageSize"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
     <template #footer>
@@ -131,192 +316,6 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { dateFormatter2 } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
-import * as WmPackageApi from '@/api/mes/wm/packages'
-import { MdClientSelect } from '@/views/mes/md/client/components'
-import { UserSelectV2 } from '@/views/system/user/components'
-import { MesWmPackageStatusEnum } from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'WmPackageSelectDialog' })
-
-const props = withDefaults(
-  defineProps<{
-    multiple?: boolean // true 多选（checkbox），false 单选（radio）
-    excludeId?: number // 排除的 ID（避免选择自己作为父箱）
-    childableOnly?: boolean // 只展示可作为子箱的装箱单（无父箱 + 已完成状态）
-  }>(),
-  {
-    multiple: true,
-    childableOnly: false
-  }
-)
-
-const message = useMessage()
-const emit = defineEmits<{
-  selected: [rows: WmPackageApi.MesWmPackageRespVO[]]
-}>()
-
-const dialogVisible = ref(false) // 弹窗是否展示
-const loading = ref(false) // 列表加载中
-const list = ref<WmPackageApi.MesWmPackageRespVO[]>([]) // 装箱单列表
-const total = ref(0) // 总条数
-
-// ==================== 选中状态 ====================
-const tableRef = ref() // 表格 Ref
-const selectedRows = ref<WmPackageApi.MesWmPackageRespVO[]>([]) // 多选模式：选中行
-const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<WmPackageApi.MesWmPackageRespVO>() // 单选模式：选中行对象
-const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
-
-/** 多选：checkbox 变化 */
-const handleSelectionChange = (rows: WmPackageApi.MesWmPackageRespVO[]) => {
-  if (props.multiple) {
-    selectedRows.value = rows
-  }
-}
-
-/** 单选：radio 变化 */
-const handleRadioChange = (row: WmPackageApi.MesWmPackageRespVO) => {
-  currentRadioRow.value = row
-}
-
-/** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
-const handleRowClick = (row: WmPackageApi.MesWmPackageRespVO) => {
-  if (props.multiple) {
-    return
-  }
-  selectedRadioId.value = row.id
-  currentRadioRow.value = row
-}
-
-/** 双击行：多选模式切换勾选，单选模式直接确认 */
-const handleRowDblClick = (row: WmPackageApi.MesWmPackageRespVO) => {
-  if (props.multiple) {
-    tableRef.value?.toggleRowSelection(row)
-    return
-  }
-  selectedRadioId.value = row.id
-  currentRadioRow.value = row
-  confirmSelect()
-}
-
-// ==================== 装箱单查询 ====================
-const queryParams = reactive({
-  pageNo: 1, // 页码
-  pageSize: 10, // 每页条数
-  code: undefined as string | undefined, // 装箱单编号
-  salesOrderCode: undefined as string | undefined, // 销售订单编号
-  clientId: undefined as number | undefined, // 客户 ID
-  inspectorUserId: undefined as number | undefined, // 检查员用户 ID
-  parentId: undefined as number | undefined, // 父箱 ID
-  status: undefined as number | undefined // 单据状态
-})
-
-/** 查询装箱单列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    // childableOnly 模式：注入固定过滤条件（无父箱 + 已完成状态）
-    if (props.childableOnly) {
-      queryParams.parentId = 0
-      queryParams.status = MesWmPackageStatusEnum.FINISHED
-    }
-    const data = await WmPackageApi.getPackagePage(queryParams)
-    // 过滤掉被排除的 ID（避免选择自己作为父箱）
-    list.value = props.excludeId
-      ? data.list.filter((item: WmPackageApi.MesWmPackageRespVO) => item.id !== props.excludeId)
-      : data.list
-    total.value = data.total
-    await nextTick()
-    applyPreSelection()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 恢复预选状态（当前页可见范围内） */
-const applyPreSelection = () => {
-  if (preSelectedIds.value.length === 0) {
-    return
-  }
-  if (props.multiple) {
-    const table = tableRef.value
-    if (!table) {
-      return
-    }
-    list.value.forEach((row) => {
-      if (preSelectedIds.value.includes(row.id)) {
-        table.toggleRowSelection(row, true)
-      }
-    })
-  } else {
-    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
-    if (match) {
-      selectedRadioId.value = match.id
-      currentRadioRow.value = match
-    }
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置查询条件（parentId / status 由 childableOnly prop 控制，不在此重置） */
-const resetQuery = () => {
-  queryParams.code = undefined
-  queryParams.salesOrderCode = undefined
-  queryParams.clientId = undefined
-  queryParams.inspectorUserId = undefined
-  handleQuery()
-}
-
-/** 确认选择 */
-const confirmSelect = () => {
-  if (props.multiple) {
-    if (selectedRows.value.length === 0) {
-      message.warning('请至少选择一条数据')
-      return
-    }
-    emit('selected', selectedRows.value)
-  } else {
-    if (!currentRadioRow.value) {
-      message.warning('请选择一条数据')
-      return
-    }
-    emit('selected', [currentRadioRow.value])
-  }
-  dialogVisible.value = false
-}
-
-// ==================== 打开弹窗 ====================
-
-/** 打开弹窗，可传入已选 ID 用于预选高亮 */
-const open = async (selectedIds?: number[]) => {
-  dialogVisible.value = true
-  // 重置查询条件 + 页码，避免二次打开继承上次过滤上下文
-  queryParams.code = undefined
-  queryParams.salesOrderCode = undefined
-  queryParams.clientId = undefined
-  queryParams.inspectorUserId = undefined
-  queryParams.pageNo = 1
-  // 清空上一次的选中状态
-  selectedRows.value = []
-  selectedRadioId.value = undefined
-  currentRadioRow.value = undefined
-  preSelectedIds.value = selectedIds ?? []
-  // 多选模式清空跨页缓存的勾选
-  await nextTick()
-  tableRef.value?.clearSelection()
-  await getList()
-}
-defineExpose({ open })
-</script>
 
 <style lang="scss" scoped>
 /* 隐藏 radio 的 label 文字，只保留圆圈 */

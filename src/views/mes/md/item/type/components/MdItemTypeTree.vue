@@ -7,12 +7,84 @@
     - 组件 mount 后自动加载数据，也可通过 ref 调用 loadTree() 手动刷新
     - 支持 toggle：点击已选中节点会取消选中（emit undefined）
   Events:
-    nodeClick(data: MdItemTypeVO | undefined) — 点击树节点时触发；取消选中时为 undefined
+    nodeClick(data: MesMdItemTypeRespVO | undefined) — 点击树节点时触发；取消选中时为 undefined
   Expose:
     loadTree() — 手动刷新分类树
     clearCurrent() — 清除当前选中节点高亮
     reset() — 重置整个树状态（清高亮 + 清搜索词）
 -->
+<script lang="ts" setup>
+import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
+
+import { Search as iconSearch } from '@element-plus/icons-vue'
+
+import { getSimpleItemTypeList } from '@/api/mes/md/item/type'
+import { handleTree } from '@/utils/tree'
+
+defineOptions({ name: 'MdItemTypeTree' })
+
+const emit = defineEmits<{
+  nodeClick: [data: MesMdItemTypeRespVO | undefined]
+}>()
+
+const treeRef = ref()
+const filterText = ref('')
+const treeData = ref<MesMdItemTypeRespVO[]>([])
+const treeProps = { children: 'children', label: 'name' }
+let currentNodeId: number | undefined // 当前选中节点 ID（用于 toggle 判断）
+
+/** 过滤树节点（按名称匹配） */
+function filterNode(value: string, data: MesMdItemTypeRespVO) {
+  if (!value) {
+    return true
+  }
+  return data.name?.includes(value) ?? false
+}
+
+/** 监听搜索关键字变化，触发树过滤 */
+watch(filterText, (val) => {
+  treeRef.value?.filter(val)
+})
+
+/** 点击树节点：支持 toggle（再次点击同一节点取消选中） */
+function handleNodeClick(data: MesMdItemTypeRespVO) {
+  if (currentNodeId === data.id) {
+    // 再次点击同一节点：取消选中
+    treeRef.value?.setCurrentKey(undefined)
+    currentNodeId = undefined
+    emit('nodeClick', undefined)
+  } else {
+    // 选中新节点
+    currentNodeId = data.id
+    emit('nodeClick', data)
+  }
+}
+
+/** 加载分类树数据 */
+async function loadTree() {
+  const list = await getSimpleItemTypeList()
+  treeData.value = handleTree(list)
+}
+
+onMounted(() => {
+  loadTree()
+})
+
+/** 清除当前选中节点高亮 */
+function clearCurrent() {
+  treeRef.value?.setCurrentKey(undefined)
+  currentNodeId = undefined
+}
+
+/** 重置整个树状态（清高亮 + 清搜索词） */
+function reset() {
+  clearCurrent()
+  filterText.value = ''
+}
+
+defineExpose({ loadTree, clearCurrent, reset })
+</script>
+
 <template>
   <el-input
     v-model="filterText"
@@ -33,72 +105,3 @@
     @node-click="handleNodeClick"
   />
 </template>
-
-<script setup lang="ts">
-import * as MdItemTypeApi from '@/api/mes/md/item/type'
-import { handleTree } from '@/utils/tree'
-import { Search as iconSearch } from '@element-plus/icons-vue'
-
-defineOptions({ name: 'MdItemTypeTree' })
-
-const emit = defineEmits<{
-  nodeClick: [data: MdItemTypeApi.MesMdItemTypeRespVO | undefined]
-}>()
-
-const treeRef = ref() // 树组件 Ref
-const filterText = ref('') // 搜索关键字
-const treeData = ref<MdItemTypeApi.MesMdItemTypeRespVO[]>([]) // 树形数据
-const treeProps = { children: 'children', label: 'name' } // 树属性映射
-let currentNodeId: number | undefined // 当前选中节点 ID（用于 toggle 判断）
-
-/** 过滤树节点（按名称匹配） */
-const filterNode = (value: string, data: MdItemTypeApi.MesMdItemTypeRespVO) => {
-  if (!value) {
-    return true
-  }
-  return data.name?.includes(value) ?? false
-}
-
-/** 监听搜索关键字变化，触发树过滤 */
-watch(filterText, (val) => {
-  treeRef.value?.filter(val)
-})
-
-/** 点击树节点：支持 toggle（再次点击同一节点取消选中） */
-const handleNodeClick = (data: MdItemTypeApi.MesMdItemTypeRespVO) => {
-  if (currentNodeId === data.id) {
-    // 再次点击同一节点：取消选中
-    treeRef.value?.setCurrentKey(undefined)
-    currentNodeId = undefined
-    emit('nodeClick', undefined)
-  } else {
-    // 选中新节点
-    currentNodeId = data.id
-    emit('nodeClick', data)
-  }
-}
-
-/** 加载分类树数据 */
-const loadTree = async () => {
-  const list = await MdItemTypeApi.getSimpleItemTypeList()
-  treeData.value = handleTree(list)
-}
-
-onMounted(() => {
-  loadTree()
-})
-
-/** 清除当前选中节点高亮 */
-const clearCurrent = () => {
-  treeRef.value?.setCurrentKey(undefined)
-  currentNodeId = undefined
-}
-
-/** 重置整个树状态（清高亮 + 清搜索词） */
-const reset = () => {
-  clearCurrent()
-  filterText.value = ''
-}
-
-defineExpose({ loadTree, clearCurrent, reset })
-</script>

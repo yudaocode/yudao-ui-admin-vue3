@@ -1,4 +1,140 @@
-<!-- MES 物料产品的新增/修改 -->
+<!-- 物料产品新增、编辑和详情表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesMdItemRespVO, MesMdItemSaveReqVO } from '@/api/mes/md/item'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { createItem, getItem, updateItem } from '@/api/mes/md/item'
+import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { MdItemTypeSelect } from '@/views/mes/md/item/type/components'
+import { MdUnitMeasureSelect } from '@/views/mes/md/unit-measure/components'
+import { BarcodeBizTypeEnum, MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
+
+import MdItemBatchConfigForm from './item-batch-config-form.vue'
+import MdProductBomForm from './product-bom-form.vue'
+import MdProductSipForm from './product-sip-form.vue'
+import MdProductSopForm from './product-sop-form.vue'
+
+defineOptions({ name: 'MdItemForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const dialogTitle = computed(() => {
+  const titles: Record<string, string> = {
+    create: '新增物料/产品',
+    update: '编辑物料/产品',
+    detail: '查看物料/产品'
+  }
+  return titles[formType.value] || formType.value
+})
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
+const isDetail = computed(() => formType.value === 'detail')
+const activeTab = ref('bom')
+const defaultData: Partial<MesMdItemRespVO> = {
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  specification: undefined,
+  unitMeasureId: undefined,
+  itemTypeId: undefined,
+  status: CommonStatusEnum.DISABLE,
+  safeStockFlag: false,
+  minStock: 0,
+  maxStock: 0,
+  highValue: false,
+  batchFlag: true,
+  remark: undefined,
+  itemOrProduct: undefined
+}
+const formData = ref<Partial<MesMdItemRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '物料编码不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '物料名称不能为空', trigger: 'blur' }],
+  unitMeasureId: [{ required: true, message: '计量单位不能为空', trigger: 'change' }],
+  itemTypeId: [{ required: true, message: '物料分类不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
+const currentItemOrProduct = computed(() => formData.value.itemOrProduct || '') // 物料/产品的标签
+
+/** 生成物料编码 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.MD_ITEM_CODE)
+}
+
+/** 分类变更时，同步更新 itemOrProduct */
+function handleItemTypeChange(type: any) {
+  formData.value.itemOrProduct = type?.itemOrProduct
+}
+
+/** 查看条码 */
+function handleBarcode() {
+  barcodeDetailRef.value?.openByBusiness(
+    formData.value.id!,
+    BarcodeBizTypeEnum.ITEM,
+    formData.value.code,
+    formData.value.name
+  )
+}
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  activeTab.value = 'bom'
+  resetForm()
+  if (!id) return
+  // 修改时，设置数据
+  formLoading.value = true
+  try {
+    formData.value = await getItem(id)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesMdItemSaveReqVO
+    if (formType.value === 'create') {
+      const id = await createItem(data)
+      message.success(t('common.createSuccess'))
+      // 新增成功后，切换为修改模式（留在弹窗内，可继续编辑子 Tab）
+      formData.value.id = id
+      formType.value = 'update'
+    } else {
+      await updateItem(data)
+      message.success(t('common.updateSuccess'))
+    }
+    // 发送操作成功的事件，刷新列表
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="1000px">
     <el-form
@@ -132,148 +268,3 @@
   <!-- 条码详情弹窗（详情模式下展示） -->
   <BarcodeDetail ref="barcodeDetailRef" />
 </template>
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as MdItemApi from '@/api/mes/md/item'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import MdItemBatchConfigForm from './item-batch-config-form.vue'
-import MdProductBomForm from './product-bom-form.vue'
-import MdProductSopForm from './product-sop-form.vue'
-import MdProductSipForm from './product-sip-form.vue'
-import { MdUnitMeasureSelect } from '@/views/mes/md/unitmeasure/components'
-import { MdItemTypeSelect } from '@/views/mes/md/item/type/components'
-import { CommonStatusEnum } from '@/utils/constants'
-import { MesAutoCodeRuleCode, BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
-import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
-
-/** MES 物料产品 表单 */
-defineOptions({ name: 'MdItemForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = computed(() => {
-  const titles: Record<string, string> = {
-    create: '新增物料/产品',
-    update: '修改物料/产品',
-    detail: '查看物料/产品'
-  }
-  return titles[formType.value] || formType.value
-}) // 弹窗标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
-const isDetail = computed(() => formType.value === 'detail') // 是否详情模式（只读）
-const activeTab = ref('bom') // 当前激活的 Tab
-const formData = ref<Partial<MdItemApi.MesMdItemRespVO>>({
-  id: undefined,
-  code: undefined,
-  name: undefined,
-  specification: undefined,
-  unitMeasureId: undefined,
-  itemTypeId: undefined,
-  status: CommonStatusEnum.DISABLE,
-  safeStockFlag: false,
-  minStock: 0,
-  maxStock: 0,
-  highValue: false,
-  batchFlag: true,
-  remark: undefined,
-  itemOrProduct: undefined
-})
-const formRules = reactive({
-  code: [{ required: true, message: '物料编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '物料名称不能为空', trigger: 'blur' }],
-  unitMeasureId: [{ required: true, message: '计量单位不能为空', trigger: 'change' }],
-  itemTypeId: [{ required: true, message: '物料分类不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const barcodeDetailRef = ref() // 条码详情弹窗 Ref
-const currentItemOrProduct = computed(() => formData.value.itemOrProduct || '') // 物料/产品的标签
-
-/** 生成物料编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(MesAutoCodeRuleCode.MD_ITEM_CODE)
-}
-
-/** 分类变更时，同步更新 itemOrProduct */
-const handleItemTypeChange = (type: any) => {
-  formData.value.itemOrProduct = type?.itemOrProduct
-}
-
-/** 查看条码 */
-const handleBarcode = () => {
-  barcodeDetailRef.value?.openByBusiness(
-    formData.value.id!,
-    BarcodeBizTypeEnum.ITEM,
-    formData.value.code,
-    formData.value.name
-  )
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  activeTab.value = 'bom'
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await MdItemApi.getItem(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as MdItemApi.MesMdItemSaveReqVO
-    if (formType.value === 'create') {
-      const id = await MdItemApi.createItem(data)
-      message.success(t('common.createSuccess'))
-      // 新增成功后，切换为修改模式（留在弹窗内，可继续编辑子 Tab）
-      formData.value.id = id
-      formType.value = 'update'
-    } else {
-      await MdItemApi.updateItem(data)
-      message.success(t('common.updateSuccess'))
-    }
-    // 发送操作成功的事件，刷新列表
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    name: undefined,
-    specification: undefined,
-    unitMeasureId: undefined,
-    itemTypeId: undefined,
-    status: CommonStatusEnum.DISABLE,
-    safeStockFlag: false,
-    minStock: 0,
-    maxStock: 0,
-    highValue: false,
-    batchFlag: true,
-    remark: undefined,
-    itemOrProduct: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

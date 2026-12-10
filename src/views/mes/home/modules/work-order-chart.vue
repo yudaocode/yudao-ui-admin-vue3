@@ -1,18 +1,10 @@
 <!-- 首页工单状态分布饼图 -->
-<template>
-  <el-card shadow="hover" class="h-full">
-    <template #header>
-      <div class="flex justify-between items-center">
-        <span class="text-16px font-600">工单状态分布</span>
-      </div>
-    </template>
-    <Echart :options="workOrderChartOptions" :height="280" />
-  </el-card>
-</template>
-
 <script lang="ts" setup>
-import { EChartsOption } from 'echarts'
-import * as MesHomeStatisticsApi from '@/api/mes/home'
+import type { EChartsOption } from 'echarts'
+
+import type { MesHomeWorkOrderStatusRespVO } from '@/api/mes/home'
+
+import { getWorkOrderStatusDistribution } from '@/api/mes/home'
 import { MesProWorkOrderStatusEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'HomeWorkOrderChart' })
@@ -40,9 +32,8 @@ const workOrderChartOptions = reactive<EChartsOption>({
 }) as EChartsOption
 
 /** 加载工单状态分布数据并更新饼图 */
-const loadData = async () => {
-  const data: MesHomeStatisticsApi.MesHomeWorkOrderStatusRespVO[] =
-    await MesHomeStatisticsApi.getWorkOrderStatusDistribution()
+async function loadData() {
+  const data: MesHomeWorkOrderStatusRespVO[] = await getWorkOrderStatusDistribution()
   ;(workOrderChartOptions as any).series[0].data = data.map((d) => ({
     name: d.statusName,
     value: d.count,
@@ -51,7 +42,16 @@ const loadData = async () => {
 }
 
 /** 组件挂载时自动加载数据 */
-onMounted(() => {
-  loadData()
-})
+onMounted(loadData)
 </script>
+
+<template>
+  <el-card shadow="hover" class="h-full">
+    <template #header>
+      <div class="flex justify-between items-center">
+        <span class="text-16px font-600">工单状态分布</span>
+      </div>
+    </template>
+    <Echart :options="workOrderChartOptions" :height="280" />
+  </el-card>
+</template>

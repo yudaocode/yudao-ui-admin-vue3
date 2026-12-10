@@ -21,7 +21,7 @@ export interface MesWmItemConsumeLineRespVO {
   unitName?: string // 单位
 }
 
-/** DONE @AI：itemconsume/line/index.ts 根据报工编号分页获取消耗行列表 */
+/** 按报工编号查询物料消耗记录行分页 */
 export const getItemConsumeLinePage = async (params: MesWmItemConsumeLinePageReqVO) => {
   return request.get<PageResult<MesWmItemConsumeLineRespVO[]>>({
     url: '/mes/wm/item-consume-line/page',

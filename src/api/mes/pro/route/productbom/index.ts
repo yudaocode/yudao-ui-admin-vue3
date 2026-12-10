@@ -33,12 +33,17 @@ export const getRouteProductBomList = async (params: {
   processId?: number
   productId?: number
 }) => {
-  return await request.get<MesProRouteProductBomRespVO[]>({ url: `/mes/pro/route-product-bom/list`, params })
+  return await request.get<MesProRouteProductBomRespVO[]>({
+    url: `/mes/pro/route-product-bom/list`,
+    params
+  })
 }
 
-/** 查询工艺路线产品 BOM 详情 */
+/** 查询工艺路线产品 BOM */
 export const getRouteProductBom = async (id: number) => {
-  return await request.get<MesProRouteProductBomRespVO>({ url: `/mes/pro/route-product-bom/get?id=` + id })
+  return await request.get<MesProRouteProductBomRespVO>({
+    url: `/mes/pro/route-product-bom/get?id=` + id
+  })
 }
 
 /** 新增工艺路线产品 BOM */
@@ -46,7 +51,7 @@ export const createRouteProductBom = async (data: MesProRouteProductBomSaveReqVO
   return await request.post<number>({ url: `/mes/pro/route-product-bom/create`, data })
 }
 
-/** 修改工艺路线产品 BOM */
+/** 更新工艺路线产品 BOM */
 export const updateRouteProductBom = async (data: MesProRouteProductBomSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/pro/route-product-bom/update`, data })
 }

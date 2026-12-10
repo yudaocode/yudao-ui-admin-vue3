@@ -1,11 +1,104 @@
+<!-- 条码配置列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type {
+  MesWmBarcodeConfigPageReqVO,
+  MesWmBarcodeConfigRespVO
+} from '@/api/mes/wm/barcode/config'
+
+import {
+  deleteBarcodeConfig,
+  getBarcodeConfigPage,
+  updateBarcodeConfig
+} from '@/api/mes/wm/barcode/config'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+import BarcodeConfigForm from './modules/form.vue'
+
+defineOptions({ name: 'MesWmBarcodeConfig' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<MesWmBarcodeConfigRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<MesWmBarcodeConfigPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  format: undefined,
+  bizType: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof BarcodeConfigForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getBarcodeConfigPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑条码配置 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除条码配置 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteBarcodeConfig(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 自动生成开关变更 */
+async function handleAutoGenerateChange(row: MesWmBarcodeConfigRespVO) {
+  const text = row.autoGenerateFlag ? '启用' : '停用'
+  try {
+    await message.confirm(`确认要${text}自动生成吗？`)
+    await updateBarcodeConfig(row)
+    message.success(`${text}成功`)
+  } catch {
+    row.autoGenerateFlag = !row.autoGenerateFlag
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert
+  <DocAlert
     title="【仓库】仓库与库区库位、条码赋码、SN码"
     url="https://doc.iocoder.cn/mes/wm/warehouse-setup/"
   />
 
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -45,11 +138,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['mes:wm-barcode-config:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -64,12 +157,12 @@
       <el-table-column label="编号" align="center" key="id" prop="id" width="100" />
       <el-table-column label="条码格式" align="center" key="format" prop="format" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="scope.row.format" />
+          <DictTag :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="scope.row.format" />
         </template>
       </el-table-column>
       <el-table-column label="业务类型" align="center" key="bizType" prop="bizType" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="scope.row.bizType" />
+          <DictTag :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="scope.row.bizType" />
         </template>
       </el-table-column>
       <el-table-column
@@ -106,7 +199,7 @@
       </el-table-column>
       <el-table-column label="状态" align="center" key="status" prop="status" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -121,7 +214,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:wm-barcode-config:update']"
           >
             编辑
@@ -142,90 +235,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <BarcodeConfigForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <BarcodeConfigForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import * as BarcodeConfigApi from '@/api/mes/wm/barcode/config'
-import BarcodeConfigForm from './modules/form.vue'
-
-defineOptions({ name: 'MesWmBarcodeConfig' })
-
-const message = useMessage()
-const { t } = useI18n()
-
-const loading = ref(true)
-const list = ref<BarcodeConfigApi.MesWmBarcodeConfigRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  format: undefined,
-  bizType: undefined
-})
-const queryFormRef = ref()
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await BarcodeConfigApi.getBarcodeConfigPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await BarcodeConfigApi.deleteBarcodeConfig(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 自动生成开关变更 */
-const handleAutoGenerateChange = async (row: any) => {
-  const text = row.autoGenerateFlag ? '启用' : '停用'
-  try {
-    await message.confirm(`确认要${text}自动生成吗？`)
-    await BarcodeConfigApi.updateBarcodeConfig(row)
-    message.success(`${text}成功`)
-  } catch {
-    row.autoGenerateFlag = !row.autoGenerateFlag
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

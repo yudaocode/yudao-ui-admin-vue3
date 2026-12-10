@@ -1,3 +1,114 @@
+<!-- 盘点方案新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesWmStockTakingPlanRespVO,
+  MesWmStockTakingPlanSaveReqVO
+} from '@/api/mes/wm/stocktaking/plan'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import {
+  createStockTakingPlan,
+  getStockTakingPlan,
+  updateStockTakingPlan
+} from '@/api/mes/wm/stocktaking/plan'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { MesAutoCodeRuleCode, MesWmStockTakingTypeEnum } from '@/views/mes/utils/constants'
+
+import StockTakingPlanParamList from './param-list.vue'
+
+defineOptions({ name: 'StockTakingPlanForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+const { t } = useI18n()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref('create') // create - 新增；update - 修改；detail - 详情
+const isDetail = computed(() => formType.value === 'detail') // 详情模式只读
+const dialogTitle = computed(() => {
+  const titles: Record<string, string> = {
+    create: '新增盘点方案',
+    update: '编辑盘点方案',
+    detail: '盘点方案详情'
+  }
+  return titles[formType.value] || formType.value
+})
+const defaultData: Partial<MesWmStockTakingPlanRespVO> = {
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  type: undefined,
+  startTime: undefined,
+  endTime: undefined,
+  blindFlag: false,
+  frozen: false,
+  remark: undefined
+}
+const formData = ref<Partial<MesWmStockTakingPlanRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '方案编码不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '方案名称不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '盘点类型不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  formType.value = type
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getStockTakingPlan(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 生成方案编码 */
+async function generateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_STOCK_TAKING_PLAN_CODE)
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesWmStockTakingPlanSaveReqVO
+    if (formType.value === 'create') {
+      const res = await createStockTakingPlan(data)
+      message.success(t('common.createSuccess'))
+      formData.value.id = res
+      formType.value = 'update'
+    } else {
+      await updateStockTakingPlan(data)
+      message.success(t('common.updateSuccess'))
+      dialogVisible.value = false
+    }
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="1100px">
     <el-form
@@ -100,108 +211,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import * as StockTakingPlanApi from '@/api/mes/wm/stocktaking/plan'
-import StockTakingPlanParamList from './param-list.vue'
-import { MesAutoCodeRuleCode, MesWmStockTakingTypeEnum } from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'StockTakingPlanForm' })
-
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('create') // 表单的类型：create - 新增；update - 修改；detail - 详情
-const isDetail = computed(() => formType.value === 'detail') // 是否只读
-const dialogTitle = computed(() => {
-  const titles = {
-    create: '新增盘点方案',
-    update: '编辑盘点方案',
-    detail: '盘点方案详情'
-  }
-  return titles[formType.value] || formType.value
-}) // 弹窗的标题
-const formData = ref<Partial<StockTakingPlanApi.MesWmStockTakingPlanRespVO>>({
-  id: undefined,
-  code: undefined,
-  name: undefined,
-  type: undefined,
-  startTime: undefined,
-  endTime: undefined,
-  blindFlag: false,
-  frozen: false,
-  remark: undefined
-})
-const formRules = reactive({
-  code: [{ required: true, message: '方案编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '方案名称不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '盘点类型不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 生成方案编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(
-    MesAutoCodeRuleCode.WM_STOCK_TAKING_PLAN_CODE
-  )
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  resetForm()
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await StockTakingPlanApi.getStockTakingPlan(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open })
-
-/** 提交表单 */
-const submitForm = async () => {
-  await formRef.value.validate()
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as StockTakingPlanApi.MesWmStockTakingPlanSaveReqVO
-    if (formType.value === 'create') {
-      const res = await StockTakingPlanApi.createStockTakingPlan(data)
-      message.success(t('common.createSuccess'))
-      formData.value.id = res
-      formType.value = 'update'
-    } else {
-      await StockTakingPlanApi.updateStockTakingPlan(data)
-      message.success(t('common.updateSuccess'))
-      dialogVisible.value = false
-    }
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    name: undefined,
-    type: undefined,
-    startTime: undefined,
-    endTime: undefined,
-    blindFlag: false,
-    frozen: false,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-</script>

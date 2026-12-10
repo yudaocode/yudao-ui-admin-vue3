@@ -32,7 +32,7 @@ export const createWorkstationWorker = async (data: MesMdWorkstationWorkerSaveRe
   return await request.post<number>({ url: `/mes/md-workstation-worker/create`, data })
 }
 
-/** 修改人力资源 */
+/** 更新人力资源 */
 export const updateWorkstationWorker = async (data: MesMdWorkstationWorkerSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/md-workstation-worker/update`, data })
 }

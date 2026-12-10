@@ -1,4 +1,135 @@
-<!-- MES 工作站-人力资源 列表 -->
+<!-- 工作站人力资源列表 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesMdWorkstationWorkerRespVO,
+  MesMdWorkstationWorkerSaveReqVO
+} from '@/api/mes/md/workstation/worker'
+import type { PostSimpleRespVO } from '@/api/system/post'
+
+import {
+  createWorkstationWorker,
+  deleteWorkstationWorker,
+  getWorkstationWorkerList,
+  updateWorkstationWorker
+} from '@/api/mes/md/workstation/worker'
+import { getSimplePostList } from '@/api/system/post'
+
+defineOptions({ name: 'WorkstationWorkerList' })
+
+const props = defineProps<{
+  workstationId: number // 工作站编号
+  formType: string // 业务表单的类型
+}>()
+
+const { t } = useI18n()
+const message = useMessage()
+const isDetail = computed(() => props.formType === 'detail')
+
+const loading = ref(false)
+const list = ref<MesMdWorkstationWorkerRespVO[]>([])
+const postList = ref<PostSimpleRespVO[]>([])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    list.value = await getWorkstationWorkerList(props.workstationId)
+  } finally {
+    loading.value = false
+  }
+}
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}人员`)
+const formLoading = ref(false)
+const formData = ref<Partial<MesMdWorkstationWorkerRespVO>>({
+  id: undefined as number | undefined,
+  workstationId: undefined as number | undefined,
+  postId: undefined as number | undefined,
+  quantity: 1,
+  remark: undefined as string | undefined
+})
+const formRules = reactive<FormRules>({
+  postId: [{ required: true, message: '岗位不能为空', trigger: 'change' }],
+  quantity: [{ required: true, message: '数量不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 新增或编辑人员 */
+async function handleForm(row?: MesMdWorkstationWorkerRespVO) {
+  dialogVisible.value = true
+  resetForm()
+  // 加载岗位列表
+  postList.value = await getSimplePostList()
+  // 修改时，设置数据
+  if (row) {
+    formData.value = { ...row }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesMdWorkstationWorkerSaveReqVO
+    if (data.id) {
+      await updateWorkstationWorker(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createWorkstationWorker(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 刷新列表
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    workstationId: props.workstationId,
+    postId: undefined,
+    quantity: 1,
+    remark: undefined
+  }
+  formRef.value?.resetFields()
+}
+
+/** 删除人员 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteWorkstationWorker(id)
+    message.success('删除成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 监听 workstationId 变化，加载列表 */
+watch(
+  () => props.workstationId,
+  (val) => {
+    if (val) {
+      handleRefresh()
+    }
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div>
     <!-- 操作栏 -->
@@ -6,7 +137,7 @@
       type="primary"
       plain
       size="small"
-      @click="openForm('create')"
+      @click="handleForm()"
       class="mb-10px"
       v-if="!isDetail"
     >
@@ -20,14 +151,14 @@
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" width="120" v-if="!isDetail">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('update', scope.row)">编辑</el-button>
+          <el-button link type="primary" @click="handleForm(scope.row)">编辑</el-button>
           <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <!-- 表单弹窗：添加/修改 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
+    <!-- 表单弹窗 -->
+    <Dialog :title="title" v-model="dialogVisible" width="500px">
       <el-form
         ref="formRef"
         :model="formData"
@@ -64,123 +195,3 @@
     </Dialog>
   </div>
 </template>
-
-<script setup lang="ts">
-import * as MdWorkstationWorkerApi from '@/api/mes/md/workstation/worker'
-import * as PostApi from '@/api/system/post'
-
-defineOptions({ name: 'WorkstationWorkerList' })
-
-const props = defineProps<{
-  workstationId: number // 工作站编号
-  formType: string // 业务表单的类型
-}>()
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const isDetail = computed(() => props.formType === 'detail') // 是否详情模式（只读）
-
-const loading = ref(false) // 列表的加载中
-const list = ref<MdWorkstationWorkerApi.MesMdWorkstationWorkerRespVO[]>([]) // 列表的数据
-const postList = ref<PostApi.PostSimpleRespVO[]>([]) // 岗位下拉列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    list.value = await MdWorkstationWorkerApi.getWorkstationWorkerList(props.workstationId)
-  } finally {
-    loading.value = false
-  }
-}
-
-// ==================== 添加/修改 ====================
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const dialogFormType = ref('') // 表单的类型：create - 新增；update - 修改
-const formLoading = ref(false) // 表单的加载中
-const formRef = ref() // 表单 Ref
-const formData = ref<Partial<MdWorkstationWorkerApi.MesMdWorkstationWorkerRespVO>>({
-  id: undefined as number | undefined,
-  workstationId: undefined as number | undefined,
-  postId: undefined as number | undefined,
-  quantity: 1,
-  remark: undefined as string | undefined
-})
-const formRules = reactive({
-  postId: [{ required: true, message: '岗位不能为空', trigger: 'change' }],
-  quantity: [{ required: true, message: '数量不能为空', trigger: 'blur' }]
-})
-
-/** 打开表单弹窗 */
-const openForm = async (type: string, row?: MdWorkstationWorkerApi.MesMdWorkstationWorkerRespVO) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  dialogFormType.value = type
-  resetForm()
-  // 加载岗位列表
-  postList.value = await PostApi.getSimplePostList()
-  // 修改时，设置数据
-  if (type === 'update' && row) {
-    formData.value = { ...row }
-  }
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as MdWorkstationWorkerApi.MesMdWorkstationWorkerSaveReqVO
-    if (dialogFormType.value === 'create') {
-      await MdWorkstationWorkerApi.createWorkstationWorker(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await MdWorkstationWorkerApi.updateWorkstationWorker(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 刷新列表
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    workstationId: props.workstationId,
-    postId: undefined,
-    quantity: 1,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await MdWorkstationWorkerApi.deleteWorkstationWorker(id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 监听 workstationId 变化，加载列表 */
-watch(
-  () => props.workstationId,
-  (val) => {
-    if (val) {
-      getList()
-    }
-  },
-  { immediate: true }
-)
-</script>

@@ -41,7 +41,7 @@ export const getSimpleItemTypeList = async () => {
   return await request.get<MesMdItemTypeRespVO[]>({ url: `/mes/md/item-type/simple-list` })
 }
 
-/** 查询物料产品分类详情 */
+/** 查询物料产品分类 */
 export const getItemType = async (id: number) => {
   return await request.get<MesMdItemTypeRespVO>({ url: `/mes/md/item-type/get?id=` + id })
 }
@@ -51,7 +51,7 @@ export const createItemType = async (data: MesMdItemTypeSaveReqVO) => {
   return await request.post<number>({ url: `/mes/md/item-type/create`, data })
 }
 
-/** 修改物料产品分类 */
+/** 更新物料产品分类 */
 export const updateItemType = async (data: MesMdItemTypeSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/md/item-type/update`, data })
 }

@@ -1,4 +1,84 @@
 <!-- MES 工具类型选择器：纯下拉，前端过滤（支持 name、code），悬停 tooltip 展示详情 -->
+<script lang="ts" setup>
+import type { MesTmToolTypeRespVO } from '@/api/mes/tm/tool/type'
+
+import { getSimpleToolTypeList } from '@/api/mes/tm/tool/type'
+
+defineOptions({ name: 'TmToolTypeSelect', inheritAttrs: false })
+
+const props = withDefaults(
+  defineProps<{
+    modelValue?: number
+    disabled?: boolean
+    clearable?: boolean
+    placeholder?: string
+  }>(),
+  {
+    disabled: false,
+    clearable: true,
+    placeholder: '请选择工具类型'
+  }
+)
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined]
+  change: [item: MesTmToolTypeRespVO | undefined]
+}>()
+
+const allList = ref<MesTmToolTypeRespVO[]>([])
+const filteredList = ref<MesTmToolTypeRespVO[]>([])
+const selectedItem = ref<MesTmToolTypeRespVO | undefined>() // 当前选中的类型对象（用于 tooltip 展示）
+
+const selectValue = computed({
+  get: () => props.modelValue,
+  set: (val) => emit('update:modelValue', val)
+})
+
+/** 前端过滤（name + code） */
+function handleFilter(query: string) {
+  if (!query) {
+    filteredList.value = allList.value
+    return
+  }
+  const keyword = query.toLowerCase()
+  filteredList.value = allList.value.filter(
+    (item) =>
+      item.name?.toLowerCase().includes(keyword) || item.code?.toLowerCase().includes(keyword)
+  )
+}
+
+/** 选中变化 */
+function handleChange(val: number | undefined) {
+  const item = allList.value.find((o) => o.id === val)
+  selectedItem.value = item
+  emit('change', item)
+}
+
+/** 根据 modelValue 同步 selectedItem（用于编辑回显） */
+watch(
+  () => props.modelValue,
+  (val) => {
+    if (val == null) {
+      selectedItem.value = undefined
+      return
+    }
+    if (selectedItem.value?.id !== val && allList.value.length > 0) {
+      selectedItem.value = allList.value.find((o) => o.id === val)
+    }
+  }
+)
+
+/** 加载工具类型列表 */
+onMounted(async () => {
+  allList.value = await getSimpleToolTypeList()
+  filteredList.value = allList.value
+  // 列表加载完成后，回显 selectedItem
+  if (props.modelValue != null) {
+    selectedItem.value = allList.value.find((o) => o.id === props.modelValue)
+  }
+})
+</script>
+
 <template>
   <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
     <template #content>
@@ -31,81 +111,3 @@
     </el-select>
   </el-tooltip>
 </template>
-
-<script setup lang="ts">
-import * as TmToolTypeApi from '@/api/mes/tm/tool/type'
-
-defineOptions({ name: 'TmToolTypeSelect', inheritAttrs: false })
-
-const props = withDefaults(
-  defineProps<{
-    modelValue?: number
-    disabled?: boolean
-    clearable?: boolean
-    placeholder?: string
-  }>(),
-  {
-    disabled: false,
-    clearable: true,
-    placeholder: '请选择工具类型'
-  }
-)
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
-  change: [item: TmToolTypeApi.MesTmToolTypeRespVO | undefined]
-}>()
-
-const allList = ref<TmToolTypeApi.MesTmToolTypeRespVO[]>([])
-const filteredList = ref<TmToolTypeApi.MesTmToolTypeRespVO[]>([])
-const selectedItem = ref<TmToolTypeApi.MesTmToolTypeRespVO | undefined>() // 当前选中的类型对象（用于 tooltip 展示）
-
-const selectValue = computed({
-  get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val)
-})
-
-/** 前端过滤（name + code） */
-const handleFilter = (query: string) => {
-  if (!query) {
-    filteredList.value = allList.value
-    return
-  }
-  const keyword = query.toLowerCase()
-  filteredList.value = allList.value.filter(
-    (item) =>
-      item.name?.toLowerCase().includes(keyword) || item.code?.toLowerCase().includes(keyword)
-  )
-}
-
-/** 选中变化 */
-const handleChange = (val: number | undefined) => {
-  const item = allList.value.find((o) => o.id === val)
-  selectedItem.value = item
-  emit('change', item)
-}
-
-/** 根据 modelValue 同步 selectedItem（用于编辑回显） */
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (val == null) {
-      selectedItem.value = undefined
-      return
-    }
-    if (selectedItem.value?.id !== val && allList.value.length > 0) {
-      selectedItem.value = allList.value.find((o) => o.id === val)
-    }
-  }
-)
-
-/** 加载工具类型列表 */
-onMounted(async () => {
-  allList.value = await TmToolTypeApi.getSimpleToolTypeList()
-  filteredList.value = allList.value
-  // 列表加载完成后，回显 selectedItem
-  if (props.modelValue != null) {
-    selectedItem.value = allList.value.find((o) => o.id === props.modelValue)
-  }
-})
-</script>

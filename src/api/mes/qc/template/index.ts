@@ -31,10 +31,13 @@ export interface MesQcTemplateRespVO {
 
 /** 查询质检方案分页 */
 export const getTemplatePage = async (params: MesQcTemplatePageReqVO) => {
-  return await request.get<PageResult<MesQcTemplateRespVO[]>>({ url: `/mes/qc/template/page`, params })
+  return await request.get<PageResult<MesQcTemplateRespVO[]>>({
+    url: `/mes/qc/template/page`,
+    params
+  })
 }
 
-/** 查询质检方案详情 */
+/** 查询质检方案 */
 export const getTemplate = async (id: number) => {
   return await request.get<MesQcTemplateRespVO>({ url: `/mes/qc/template/get?id=` + id })
 }
@@ -44,7 +47,7 @@ export const createTemplate = async (data: MesQcTemplateSaveReqVO) => {
   return await request.post<number>({ url: `/mes/qc/template/create`, data })
 }
 
-/** 修改质检方案 */
+/** 更新质检方案 */
 export const updateTemplate = async (data: MesQcTemplateSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/qc/template/update`, data })
 }

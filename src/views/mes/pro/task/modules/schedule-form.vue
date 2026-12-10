@@ -1,6 +1,90 @@
-<!-- MES 生产排产 - 工单排产对话框（表单布局与 WorkOrderForm 保持一致，全部 disabled） -->
+<!-- 生产排产 - 工单排产对话框（表单布局与 WorkOrderForm 保持一致，全部 disabled） -->
+<script lang="ts" setup>
+import type { MesProRouteProcessRespVO } from '@/api/mes/pro/route/process'
+
+import { getRouteProcessListByProduct } from '@/api/mes/pro/route/process'
+import { finishWorkOrder, getWorkOrder } from '@/api/mes/pro/work-order'
+import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
+import { MesProWorkOrderSourceTypeEnum, MesProWorkOrderTypeEnum } from '@/views/mes/utils/constants'
+
+import ProTaskList from './task-list.vue'
+
+defineOptions({ name: 'WorkOrderForm2' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = ref('')
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：detail - 详情；schedule - 排产
+const isReadonly = computed(() => formType.value === 'detail')
+const formData = ref<any>({})
+
+const routeProcessList = ref<MesProRouteProcessRespVO[]>([])
+const activeProcessStep = ref(0)
+const currentRouteId = ref(0)
+
+/** 打开表单 */
+async function open(type: string, id: number) {
+  dialogVisible.value = true
+  formType.value = type
+  title.value = { schedule: '生产排产', detail: '工单详情' }[type] || type
+  formLoading.value = true
+  formData.value = {}
+  routeProcessList.value = []
+  activeProcessStep.value = 0
+  try {
+    // 加载工单详情
+    formData.value = await getWorkOrder(id)
+    // 加载工艺路线工序列表
+    if (formData.value.productId) {
+      await loadRouteProcesses(formData.value.productId)
+    }
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 完成工单 */
+async function handleFinish() {
+  try {
+    await message.confirm('确认要完成该工单吗？完成后工单下所有任务将标记为已完成。')
+    formLoading.value = true
+    await finishWorkOrder(formData.value.id!)
+    message.success('工单已完成')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 加载工艺路线工序列表 */
+async function loadRouteProcesses(productId: number) {
+  try {
+    const processes = await getRouteProcessListByProduct(productId)
+    if (!processes || processes.length === 0) {
+      message.warning('当前产品未配置工艺路线，请先在工艺路线中维护')
+      return
+    }
+    currentRouteId.value = processes[0].routeId
+    routeProcessList.value = processes.sort((a: any, b: any) => a.sort - b.sort)
+  } catch (e) {
+    console.warn('加载工艺路线工序失败', e)
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <el-form ref="formRef" :model="formData" label-width="120px" v-loading="formLoading">
       <el-row>
         <el-col :span="12">
@@ -110,7 +194,7 @@
         </el-col>
         <el-col :span="8">
           <el-form-item label="工单状态" prop="status">
-            <dict-tag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="formData.status" />
+            <DictTag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="formData.status" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -169,82 +253,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as ProWorkOrderApi from '@/api/mes/pro/workorder'
-import * as ProRouteProcessApi from '@/api/mes/pro/route/process'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-import { MdClientSelect } from '@/views/mes/md/client/components'
-import { MdVendorSelect } from '@/views/mes/md/vendor/components'
-import { MesProWorkOrderSourceTypeEnum, MesProWorkOrderTypeEnum } from '@/views/mes/utils/constants'
-import ProTaskList from './task-list.vue'
-
-defineOptions({ name: 'WorkOrderForm2' })
-const emit = defineEmits(['success'])
-
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：detail - 详情；schedule - 排产
-const isReadonly = computed(() => formType.value === 'detail') // 是否只读
-const formData = ref<any>({})
-
-const routeProcessList = ref<ProRouteProcessApi.MesProRouteProcessRespVO[]>([]) // 工艺路线工序列表
-const activeProcessStep = ref(0) // 当前工序步骤索引
-const currentRouteId = ref(0) // 当前工艺路线编号
-
-/** 打开弹窗 */
-const open = async (type: string, id: number) => {
-  dialogVisible.value = true
-  formType.value = type
-  dialogTitle.value = { schedule: '生产排产', detail: '工单详情' }[type] || type
-  formLoading.value = true
-  formData.value = {}
-  routeProcessList.value = []
-  activeProcessStep.value = 0
-  try {
-    // 加载工单详情
-    formData.value = await ProWorkOrderApi.getWorkOrder(id)
-    // 加载工艺路线工序列表
-    if (formData.value.productId) {
-      await loadRouteProcesses(formData.value.productId)
-    }
-  } finally {
-    formLoading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 完成工单 */
-const handleFinish = async () => {
-  try {
-    await message.confirm('确认要完成该工单吗？完成后工单下所有任务将标记为已完成。')
-    formLoading.value = true
-    await ProWorkOrderApi.finishWorkOrder(formData.value.id!)
-    message.success('工单已完成')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 加载工艺路线工序列表 */
-const loadRouteProcesses = async (productId: number) => {
-  try {
-    const processes = await ProRouteProcessApi.getRouteProcessListByProduct(productId)
-    if (!processes || processes.length === 0) {
-      message.warning('当前产品未配置工艺路线，请先在工艺路线中维护')
-      return
-    }
-    currentRouteId.value = processes[0].routeId
-    routeProcessList.value = processes.sort((a: any, b: any) => a.sort - b.sort)
-  } catch (e) {
-    console.warn('加载工艺路线工序失败', e)
-  }
-}
-</script>

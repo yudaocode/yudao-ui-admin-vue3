@@ -1,5 +1,98 @@
+<!-- 条码配置新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesWmBarcodeConfigRespVO,
+  MesWmBarcodeConfigSaveReqVO
+} from '@/api/mes/wm/barcode/config'
+
+import {
+  createBarcodeConfig,
+  getBarcodeConfig,
+  updateBarcodeConfig
+} from '@/api/mes/wm/barcode/config'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'BarcodeConfigForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}条码配置`)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formLoading = ref(false)
+const defaultData: Partial<MesWmBarcodeConfigRespVO> = {
+  id: undefined,
+  format: undefined,
+  bizType: undefined,
+  contentFormat: '',
+  contentExample: '',
+  autoGenerateFlag: true,
+  defaultTemplate: '',
+  status: 0,
+  remark: ''
+}
+const formData = ref<Partial<MesWmBarcodeConfigRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  format: [{ required: true, message: '条码格式不能为空', trigger: 'change' }],
+  bizType: [{ required: true, message: '业务类型不能为空', trigger: 'change' }],
+  contentFormat: [{ required: true, message: '内容格式模板不能为空', trigger: 'blur' }],
+  autoGenerateFlag: [{ required: true, message: '是否自动生成不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getBarcodeConfig(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesWmBarcodeConfigSaveReqVO
+    if (formType.value === 'update') {
+      await updateBarcodeConfig(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createBarcodeConfig(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog :title="title" v-model="dialogVisible">
     <el-form
       ref="formRef"
       :model="formData"
@@ -75,92 +168,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as BarcodeConfigApi from '@/api/mes/wm/barcode/config'
-
-defineOptions({ name: 'BarcodeConfigForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<BarcodeConfigApi.MesWmBarcodeConfigRespVO>>({
-  id: undefined,
-  format: undefined,
-  bizType: undefined,
-  contentFormat: '',
-  contentExample: '',
-  autoGenerateFlag: true,
-  defaultTemplate: '',
-  status: 0,
-  remark: ''
-})
-const formRules = reactive({
-  format: [{ required: true, message: '条码格式不能为空', trigger: 'change' }],
-  bizType: [{ required: true, message: '业务类型不能为空', trigger: 'change' }],
-  contentFormat: [{ required: true, message: '内容格式模板不能为空', trigger: 'blur' }],
-  autoGenerateFlag: [{ required: true, message: '是否自动生成不能为空', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '新增条码配置' : '修改条码配置'
-  formType.value = type
-  resetForm()
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await BarcodeConfigApi.getBarcodeConfig(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as BarcodeConfigApi.MesWmBarcodeConfigSaveReqVO
-    if (formType.value === 'create') {
-      await BarcodeConfigApi.createBarcodeConfig(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await BarcodeConfigApi.updateBarcodeConfig(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    format: undefined,
-    bizType: undefined,
-    contentFormat: '',
-    contentExample: '',
-    autoGenerateFlag: true,
-    defaultTemplate: '',
-    status: 0,
-    remark: ''
-  }
-  formRef.value?.resetFields()
-}
-</script>

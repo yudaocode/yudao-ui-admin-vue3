@@ -1,4 +1,121 @@
-<!-- MES 工作站-设备资源 列表 -->
+<!-- 工作站设备资源列表 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesMdWorkstationMachineRespVO,
+  MesMdWorkstationMachineSaveReqVO
+} from '@/api/mes/md/workstation/machine'
+
+import {
+  createWorkstationMachine,
+  deleteWorkstationMachine,
+  getWorkstationMachineList
+} from '@/api/mes/md/workstation/machine'
+import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
+
+defineOptions({ name: 'WorkstationMachineList' })
+
+const props = defineProps<{
+  workstationId: number // 工作站编号
+  formType: string // 业务表单的类型
+}>()
+
+const { t } = useI18n()
+const message = useMessage()
+const isDetail = computed(() => props.formType === 'detail')
+
+const loading = ref(false)
+const list = ref<MesMdWorkstationMachineRespVO[]>([])
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    list.value = await getWorkstationMachineList(props.workstationId)
+  } finally {
+    loading.value = false
+  }
+}
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}设备`)
+const formLoading = ref(false)
+const formData = ref({
+  id: undefined as number | undefined,
+  workstationId: undefined as number | undefined,
+  machineryId: undefined as number | undefined,
+  quantity: 1,
+  remark: undefined as string | undefined
+})
+const formRules = reactive<FormRules>({
+  machineryId: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
+  quantity: [{ required: true, message: '数量不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 添加设备 */
+function handleForm() {
+  dialogVisible.value = true
+  resetForm()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as unknown as MesMdWorkstationMachineSaveReqVO
+    await createWorkstationMachine(data)
+    message.success(t('common.createSuccess'))
+    dialogVisible.value = false
+    // 刷新列表
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    workstationId: props.workstationId,
+    machineryId: undefined,
+    quantity: 1,
+    remark: undefined
+  }
+  formRef.value?.resetFields()
+}
+
+/** 删除设备 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteWorkstationMachine(id)
+    message.success('删除成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 监听 workstationId 变化，加载列表 */
+watch(
+  () => props.workstationId,
+  (val) => {
+    if (val) {
+      handleRefresh()
+    }
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div>
     <!-- 操作栏 -->
@@ -6,7 +123,7 @@
       type="primary"
       plain
       size="small"
-      @click="openForm('create')"
+      @click="handleForm()"
       class="mb-10px"
       v-if="!isDetail"
     >
@@ -25,8 +142,8 @@
       </el-table-column>
     </el-table>
 
-    <!-- 表单弹窗：添加/修改 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
+    <!-- 表单弹窗 -->
+    <Dialog :title="title" v-model="dialogVisible" width="500px">
       <el-form
         ref="formRef"
         :model="formData"
@@ -60,111 +177,3 @@
     </Dialog>
   </div>
 </template>
-
-<script setup lang="ts">
-import * as MdWorkstationMachineApi from '@/api/mes/md/workstation/machine'
-import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
-
-defineOptions({ name: 'WorkstationMachineList' })
-
-const props = defineProps<{
-  workstationId: number // 工作站编号
-  formType: string // 业务表单的类型
-}>()
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const isDetail = computed(() => props.formType === 'detail') // 是否详情模式（只读）
-
-const loading = ref(false) // 列表的加载中
-const list = ref<MdWorkstationMachineApi.MesMdWorkstationMachineRespVO[]>([]) // 列表的数据
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    list.value = await MdWorkstationMachineApi.getWorkstationMachineList(props.workstationId)
-  } finally {
-    loading.value = false
-  }
-}
-
-// ==================== 添加/修改 ====================
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const dialogFormType = ref('') // 表单的类型：create - 新增；update - 修改
-const formLoading = ref(false) // 表单的加载中
-const formRef = ref() // 表单 Ref
-const formData = ref({
-  id: undefined as number | undefined,
-  workstationId: undefined as number | undefined,
-  machineryId: undefined as number | undefined,
-  quantity: 1,
-  remark: undefined as string | undefined
-})
-const formRules = reactive({
-  machineryId: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
-  quantity: [{ required: true, message: '数量不能为空', trigger: 'blur' }]
-})
-
-/** 打开表单弹窗 */
-const openForm = (type: string) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  dialogFormType.value = type
-  resetForm()
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as MdWorkstationMachineApi.MesMdWorkstationMachineSaveReqVO
-    await MdWorkstationMachineApi.createWorkstationMachine(data)
-    message.success(t('common.createSuccess'))
-    dialogVisible.value = false
-    // 刷新列表
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    workstationId: props.workstationId,
-    machineryId: undefined,
-    quantity: 1,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await MdWorkstationMachineApi.deleteWorkstationMachine(id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 监听 workstationId 变化，加载列表 */
-watch(
-  () => props.workstationId,
-  (val) => {
-    if (val) {
-      getList()
-    }
-  },
-  { immediate: true }
-)
-</script>

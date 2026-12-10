@@ -29,9 +29,12 @@ export interface MesProProcessRespVO {
   createTime: Date // 创建时间
 }
 
-/** 查询生产工序列表分页 */
+/** 查询生产工序分页 */
 export const getProcessPage = async (params: MesProProcessPageReqVO) => {
-  return await request.get<PageResult<MesProProcessRespVO[]>>({ url: `/mes/pro/process/page`, params })
+  return await request.get<PageResult<MesProProcessRespVO[]>>({
+    url: `/mes/pro/process/page`,
+    params
+  })
 }
 
 /** 查询生产工序精简列表 */
@@ -39,7 +42,7 @@ export const getSimpleProcessList = async () => {
   return await request.get<MesProProcessRespVO[]>({ url: `/mes/pro/process/simple-list` })
 }
 
-/** 查询生产工序详情 */
+/** 查询生产工序 */
 export const getProcess = async (id: number) => {
   return await request.get<MesProProcessRespVO>({ url: `/mes/pro/process/get?id=` + id })
 }
@@ -49,7 +52,7 @@ export const createProcess = async (data: MesProProcessSaveReqVO) => {
   return await request.post<number>({ url: `/mes/pro/process/create`, data })
 }
 
-/** 修改生产工序 */
+/** 更新生产工序 */
 export const updateProcess = async (data: MesProProcessSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/pro/process/update`, data })
 }

@@ -1,4 +1,199 @@
-<!-- MES 过程检验单表单 -->
+<!-- 过程检验单新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesQcIpqcRespVO, MesQcIpqcSaveReqVO } from '@/api/mes/qc/ipqc'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { createIpqc, finishIpqc, getIpqc, updateIpqc } from '@/api/mes/qc/ipqc'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+import { ProTaskSelect } from '@/views/mes/pro/task/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
+import { QcIndicatorResultList } from '@/views/mes/qc/indicatorresult/components'
+import {
+  MesAutoCodeRuleCode,
+  MesProTaskStatusEnum,
+  MesProWorkOrderStatusEnum,
+  MesQcStatusEnum,
+  MesQcTypeEnum
+} from '@/views/mes/utils/constants'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+import IpqcLineList from './line-list.vue'
+
+defineOptions({ name: 'IpqcForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
+const activeTab = ref('line')
+const dialogTitle = computed(() => {
+  const titles = {
+    create: '新增过程检验单',
+    update: '编辑过程检验单',
+    detail: '查看过程检验单'
+  }
+  return titles[formType.value] || t('action.' + formType.value)
+}) // 弹窗标题，根据 formType 自动显示
+const isDetail = computed(() => formType.value === 'detail')
+const isFromPendingTask = computed(
+  () => formType.value === 'create' && formData.value.sourceDocId != null
+) // 是否来自待检任务（有预填的来源单据信息）
+
+const defaultData: Partial<MesQcIpqcRespVO> = {
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  status: undefined,
+  type: undefined,
+  templateId: undefined,
+  sourceDocType: undefined,
+  sourceDocId: undefined,
+  sourceLineId: undefined,
+  sourceDocCode: undefined,
+  workOrderId: undefined,
+  taskId: undefined,
+  workstationId: undefined,
+  processId: undefined,
+  itemId: undefined,
+  checkQuantity: undefined,
+  qualifiedQuantity: undefined,
+  unqualifiedQuantity: undefined,
+  laborScrapQuantity: 0,
+  materialScrapQuantity: 0,
+  otherScrapQuantity: 0,
+  checkResult: undefined,
+  inspectDate: undefined,
+  inspectorUserId: undefined,
+  remark: undefined,
+  // 缺陷统计（只读）
+  criticalRate: 0,
+  majorRate: 0,
+  minorRate: 0,
+  criticalQuantity: 0,
+  majorQuantity: 0,
+  minorQuantity: 0
+}
+const formData = ref<Partial<MesQcIpqcRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [{ required: true, message: '检验单编号不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '检验单名称不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '检验类型不能为空', trigger: 'change' }],
+  workOrderId: [{ required: true, message: '生产工单不能为空', trigger: 'change' }],
+  workstationId: [{ required: true, message: '工位不能为空', trigger: 'change' }],
+  checkQuantity: [{ required: true, message: '检测数量不能为空', trigger: 'blur' }],
+  qualifiedQuantity: [{ required: true, message: '合格品数量不能为空', trigger: 'blur' }],
+  unqualifiedQuantity: [{ required: true, message: '不合格品数量不能为空', trigger: 'blur' }],
+  laborScrapQuantity: [{ required: true, message: '工废数量不能为空', trigger: 'blur' }],
+  materialScrapQuantity: [{ required: true, message: '料废数量不能为空', trigger: 'blur' }],
+  otherScrapQuantity: [{ required: true, message: '其他废品数量不能为空', trigger: 'blur' }],
+  inspectorUserId: [{ required: true, message: '检测人员不能为空', trigger: 'change' }],
+  inspectDate: [{ required: true, message: '检测日期不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
+
+/** 生成检验单编号 */
+async function handleGenerateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.QC_IPQC_CODE)
+}
+
+/** 废品明细变更：自动计算不合格品数量 = 工废 + 料废 + 其他 */
+function handleScrapChanged() {
+  formData.value.unqualifiedQuantity =
+    (formData.value.laborScrapQuantity || 0) +
+    (formData.value.materialScrapQuantity || 0) +
+    (formData.value.otherScrapQuantity || 0)
+}
+
+/** 生产工单变更：清空关联的任务等信息 */
+function handleWorkOrderChange() {
+  formData.value.taskId = undefined
+}
+
+/** 打开表单 */
+async function open(type: string, id?: number, data?: MesQcIpqcRespVO) {
+  dialogVisible.value = true
+  formType.value = type
+  activeTab.value = 'line'
+  resetForm()
+  // 修改/详情时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getIpqc(id)
+    } finally {
+      formLoading.value = false
+    }
+  } else if (data) {
+    // 预填模式：来自待检任务（pending inspect）
+    Object.assign(formData.value, data)
+  }
+  // 保存原始数据快照
+  originalFormData.value = JSON.stringify(formData.value)
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = formData.value as unknown as MesQcIpqcSaveReqVO
+    if (formType.value === 'create') {
+      await createIpqc(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateIpqc(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 完成操作：表单修改过则先保存，再完成 */
+async function handleFinish() {
+  if (!formRef) return
+  const valid = await formRef.value!.validate()
+  if (!valid) return
+  try {
+    await message.confirm('是否完成过程检验单编制？【完成后将不能更改】')
+    formLoading.value = true
+    if (JSON.stringify(formData.value) !== originalFormData.value) {
+      const data = formData.value as unknown as MesQcIpqcSaveReqVO
+      await updateIpqc(data)
+    }
+    await finishIpqc(formData.value.id!)
+    message.success('完成成功')
+    dialogVisible.value = false
+    emit('success')
+  } catch {
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="1080px">
     <!-- 基本信息表单 -->
@@ -15,7 +210,7 @@
           <el-form-item label="检验单编号" prop="code">
             <el-input v-model="formData.code" placeholder="请输入检验单编号">
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <el-button @click="handleGenerateCode"> 生成 </el-button>
               </template>
             </el-input>
           </el-form-item>
@@ -288,223 +483,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import * as QcIpqcApi from '@/api/mes/qc/ipqc'
-import { ProWorkOrderSelect } from '@/views/mes/pro/workorder/components'
-import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
-import { ProTaskSelect } from '@/views/mes/pro/task/components'
-import { UserSelectV2 } from '@/views/system/user/components'
-import IpqcLineList from './line-list.vue'
-import { QcIndicatorResultList } from '@/views/mes/qc/indicatorresult/components'
-import {
-  MesQcTypeEnum,
-  MesQcStatusEnum,
-  MesAutoCodeRuleCode,
-  MesProTaskStatusEnum,
-  MesProWorkOrderStatusEnum
-} from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'IpqcForm' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
-const activeTab = ref('line') // 当前激活的标签页
-const dialogTitle = computed(() => {
-  const titles = {
-    create: '新增过程检验单',
-    update: '修改过程检验单',
-    detail: '查看过程检验单'
-  }
-  return titles[formType.value] || t('action.' + formType.value)
-}) // 弹窗标题，根据 formType 自动显示
-const isDetail = computed(() => formType.value === 'detail') // 表单是否为详情模式（只读）
-const isFromPendingTask = computed(
-  () => formType.value === 'create' && formData.value.sourceDocId != null
-) // 是否来自待检任务（有预填的来源单据信息）
-
-const formData = ref<Partial<QcIpqcApi.MesQcIpqcRespVO>>({
-  id: undefined as number | undefined,
-  code: undefined as string | undefined,
-  name: undefined as string | undefined,
-  status: undefined as number | undefined,
-  type: undefined,
-  templateId: undefined as number | undefined,
-  sourceDocType: undefined,
-  sourceDocId: undefined as number | undefined,
-  sourceLineId: undefined as number | undefined,
-  sourceDocCode: undefined,
-  workOrderId: undefined as number | undefined,
-  taskId: undefined as number | undefined,
-  workstationId: undefined as number | undefined,
-  processId: undefined as number | undefined,
-  itemId: undefined as number | undefined,
-  checkQuantity: undefined,
-  qualifiedQuantity: undefined,
-  unqualifiedQuantity: undefined as number | undefined,
-  laborScrapQuantity: 0,
-  materialScrapQuantity: 0,
-  otherScrapQuantity: 0,
-  checkResult: undefined,
-  inspectDate: undefined,
-  inspectorUserId: undefined as number | undefined,
-  remark: undefined as string | undefined,
-  // 缺陷统计（只读）
-  criticalRate: 0,
-  majorRate: 0,
-  minorRate: 0,
-  criticalQuantity: 0,
-  majorQuantity: 0,
-  minorQuantity: 0
-})
-const formRules = reactive({
-  code: [{ required: true, message: '检验单编号不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '检验单名称不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '检验类型不能为空', trigger: 'change' }],
-  workOrderId: [{ required: true, message: '生产工单不能为空', trigger: 'change' }],
-  workstationId: [{ required: true, message: '工位不能为空', trigger: 'change' }],
-  checkQuantity: [{ required: true, message: '检测数量不能为空', trigger: 'blur' }],
-  qualifiedQuantity: [{ required: true, message: '合格品数量不能为空', trigger: 'blur' }],
-  unqualifiedQuantity: [{ required: true, message: '不合格品数量不能为空', trigger: 'blur' }],
-  laborScrapQuantity: [{ required: true, message: '工废数量不能为空', trigger: 'blur' }],
-  materialScrapQuantity: [{ required: true, message: '料废数量不能为空', trigger: 'blur' }],
-  otherScrapQuantity: [{ required: true, message: '其他废品数量不能为空', trigger: 'blur' }],
-  inspectorUserId: [{ required: true, message: '检测人员不能为空', trigger: 'change' }],
-  inspectDate: [{ required: true, message: '检测日期不能为空', trigger: 'change' }]
-})
-const formRef = ref() // 表单 Ref
-const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
-
-/** 生成检验单编号 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(MesAutoCodeRuleCode.QC_IPQC_CODE)
-}
-
-/** 废品明细变更：自动计算不合格品数量 = 工废 + 料废 + 其他 */
-const handleScrapChanged = () => {
-  formData.value.unqualifiedQuantity =
-    (formData.value.laborScrapQuantity || 0) +
-    (formData.value.materialScrapQuantity || 0) +
-    (formData.value.otherScrapQuantity || 0)
-}
-
-/** 生产工单变更：清空关联的任务等信息 */
-const handleWorkOrderChange = () => {
-  formData.value.taskId = undefined
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number, data?: QcIpqcApi.MesQcIpqcRespVO) => {
-  dialogVisible.value = true
-  formType.value = type
-  activeTab.value = 'line'
-  resetForm()
-  // 修改/详情时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await QcIpqcApi.getIpqc(id)
-    } finally {
-      formLoading.value = false
-    }
-  } else if (data) {
-    // 预填模式：来自待检任务（pending inspect）
-    Object.assign(formData.value, data)
-  }
-  // 保存原始数据快照
-  originalFormData.value = JSON.stringify(formData.value)
-}
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as QcIpqcApi.MesQcIpqcSaveReqVO
-    if (formType.value === 'create') {
-      await QcIpqcApi.createIpqc(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await QcIpqcApi.updateIpqc(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 完成操作：表单修改过则先保存，再完成 */
-const handleFinish = async () => {
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  try {
-    await message.confirm('是否完成过程检验单编制？【完成后将不能更改】')
-    formLoading.value = true
-    if (JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as QcIpqcApi.MesQcIpqcSaveReqVO
-      await QcIpqcApi.updateIpqc(data)
-    }
-    await QcIpqcApi.finishIpqc(formData.value.id!)
-    message.success('完成成功')
-    dialogVisible.value = false
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined as number | undefined,
-    code: undefined as string | undefined,
-    name: undefined as string | undefined,
-    status: undefined as number | undefined,
-    type: undefined,
-    templateId: undefined as number | undefined,
-    sourceDocType: undefined,
-    sourceDocId: undefined as number | undefined,
-    sourceLineId: undefined as number | undefined,
-    sourceDocCode: undefined,
-    workOrderId: undefined as number | undefined,
-    taskId: undefined as number | undefined,
-    workstationId: undefined as number | undefined,
-    processId: undefined as number | undefined,
-    itemId: undefined as number | undefined,
-    checkQuantity: undefined,
-    qualifiedQuantity: undefined,
-    unqualifiedQuantity: undefined,
-    laborScrapQuantity: 0,
-    materialScrapQuantity: 0,
-    otherScrapQuantity: 0,
-    checkResult: undefined,
-    inspectDate: undefined,
-    inspectorUserId: undefined as number | undefined,
-    remark: undefined as string | undefined,
-    criticalRate: 0,
-    majorRate: 0,
-    minorRate: 0,
-    criticalQuantity: 0,
-    majorQuantity: 0,
-    minorQuantity: 0
-  }
-  formRef.value?.resetFields()
-}
-</script>

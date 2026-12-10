@@ -61,10 +61,15 @@ export interface StockTakingTaskLineSimpleVO {
   quantity: number
 }
 
+/** 查询盘点任务行分页 */
 export const getStockTakingTaskLinePage = async (params: MesWmStockTakingTaskLinePageReqVO) => {
-  return await request.get<PageResult<MesWmStockTakingTaskLineRespVO[]>>({ url: '/mes/wm/stocktaking-task-line/page', params })
+  return await request.get<PageResult<MesWmStockTakingTaskLineRespVO[]>>({
+    url: '/mes/wm/stocktaking-task-line/page',
+    params
+  })
 }
 
+/** 查询盘点任务行精简列表 */
 export const getSimpleStockTakingTaskLineList = async (taskId: number) => {
   return await request.get<MesWmStockTakingTaskLineRespVO[]>({
     url: '/mes/wm/stocktaking-task-line/simple-list',
@@ -72,18 +77,25 @@ export const getSimpleStockTakingTaskLineList = async (taskId: number) => {
   })
 }
 
+/** 查询盘点任务行 */
 export const getStockTakingTaskLine = async (id: number) => {
-  return await request.get<MesWmStockTakingTaskLineRespVO>({ url: '/mes/wm/stocktaking-task-line/get', params: { id } })
+  return await request.get<MesWmStockTakingTaskLineRespVO>({
+    url: '/mes/wm/stocktaking-task-line/get',
+    params: { id }
+  })
 }
 
+/** 新增盘点任务行 */
 export const createStockTakingTaskLine = async (data: MesWmStockTakingTaskLineSaveReqVO) => {
   return await request.post<number>({ url: '/mes/wm/stocktaking-task-line/create', data })
 }
 
+/** 更新盘点任务行 */
 export const updateStockTakingTaskLine = async (data: MesWmStockTakingTaskLineSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/stocktaking-task-line/update', data })
 }
 
+/** 删除盘点任务行 */
 export const deleteStockTakingTaskLine = async (id: number) => {
   return await request.delete<boolean>({ url: '/mes/wm/stocktaking-task-line/delete?id=' + id })
 }

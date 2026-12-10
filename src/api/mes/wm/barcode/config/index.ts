@@ -38,10 +38,13 @@ export interface MesWmBarcodeConfigRespVO {
 
 /** 查询条码配置分页 */
 export const getBarcodeConfigPage = async (params: MesWmBarcodeConfigPageReqVO) => {
-  return await request.get<PageResult<MesWmBarcodeConfigRespVO[]>>({ url: '/mes/wm/barcode-config/page', params })
+  return await request.get<PageResult<MesWmBarcodeConfigRespVO[]>>({
+    url: '/mes/wm/barcode-config/page',
+    params
+  })
 }
 
-/** 查询条码配置详情 */
+/** 查询条码配置 */
 export const getBarcodeConfig = async (id: number) => {
   return await request.get<MesWmBarcodeConfigRespVO>({ url: '/mes/wm/barcode-config/get?id=' + id })
 }
@@ -51,7 +54,7 @@ export const createBarcodeConfig = async (data: MesWmBarcodeConfigSaveReqVO) => 
   return await request.post<number>({ url: '/mes/wm/barcode-config/create', data })
 }
 
-/** 修改条码配置 */
+/** 更新条码配置 */
 export const updateBarcodeConfig = async (data: MesWmBarcodeConfigSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/barcode-config/update', data })
 }

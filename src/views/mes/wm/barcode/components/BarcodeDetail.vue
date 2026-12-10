@@ -1,97 +1,15 @@
-<template>
-  <Dialog title="查看条码" v-model="dialogVisible" width="500px">
-    <div v-loading="loading">
-      <!-- 条码显示区域 -->
-      <div class="flex justify-center items-center min-h-200px p-20px bg-[#f5f7fa] rounded mb-20px">
-        <div v-if="barcodeData.content" class="flex justify-center items-center">
-          <Barcode
-            ref="barcodeRef"
-            :content="barcodeData.content"
-            :format="barcodeData.format"
-            :width="400"
-            :height="150"
-          />
-        </div>
-        <el-empty v-else description="暂无条码数据" />
-      </div>
+<!-- 条码详情页 -->
+<script lang="ts" setup>
+import type { MesWmBarcodeRespVO, MesWmBarcodeSaveReqVO } from '@/api/mes/wm/barcode'
 
-      <el-descriptions :column="1" border>
-        <el-descriptions-item label="条码格式" label-align="left" align="left">
-          <dict-tag
-            v-if="barcodeData.format"
-            :type="DICT_TYPE.MES_WM_BARCODE_FORMAT"
-            :value="barcodeData.format"
-          />
-        </el-descriptions-item>
-        <el-descriptions-item label="业务类型" label-align="left" align="left">
-          <dict-tag
-            v-if="barcodeData.bizType"
-            :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE"
-            :value="barcodeData.bizType"
-          />
-        </el-descriptions-item>
-        <el-descriptions-item label="条码内容" label-align="left" align="left">
-          <el-tooltip :content="barcodeData.content" placement="top">
-            <span
-              class="inline-block max-w-300px overflow-hidden text-ellipsis whitespace-nowrap break-all"
-            >
-              {{ barcodeData.content }}
-            </span>
-          </el-tooltip>
-        </el-descriptions-item>
-        <el-descriptions-item label="业务编码" label-align="left" align="left">
-          {{ barcodeData.bizCode || '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="业务名称" label-align="left" align="left">
-          {{ barcodeData.bizName || '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="状态" label-align="left" align="left">
-          <dict-tag
-            v-if="barcodeData.status !== undefined"
-            :type="DICT_TYPE.COMMON_STATUS"
-            :value="barcodeData.status"
-          />
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间" label-align="left" align="left">
-          {{ formatDate(barcodeData.createTime) }}
-        </el-descriptions-item>
-      </el-descriptions>
-    </div>
-
-    <!-- DONE @AI：如果没二维码，支持生成按钮 -->
-    <template #footer>
-      <el-button
-        v-if="!barcodeData.content"
-        type="warning"
-        :disabled="loading"
-        @click="handleGenerate"
-      >
-        <Icon icon="ep:magic-stick" class="mr-5px" /> 生成
-      </el-button>
-      <el-button type="primary" :disabled="loading" @click="handlePrint">
-        <Icon icon="ep:printer" class="mr-5px" /> 打印
-      </el-button>
-      <el-button :disabled="loading" @click="handleDownload">
-        <Icon icon="ep:download" class="mr-5px" /> 下载
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
-    </template>
-  </Dialog>
-
-  <!-- 模板打印（HiPrint 打印模板）：条码配置绑定了打印模板时，「打印」走这里 -->
-  <BizPrintDialog ref="templatePrintRef" title="MES 仓储条码" />
-</template>
-
-<script setup lang="ts">
-import { ref } from 'vue'
-import { useMessage } from '@/hooks/web/useMessage'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { escapeHtml } from '@/utils'
-import download from '@/utils/download'
+import { createBarcode, getBarcodeByBusiness } from '@/api/mes/wm/barcode'
 import { Barcode } from '@/components/Barcode'
-import * as WmBarcodeApi from '@/api/mes/wm/barcode'
+import { escapeHtml } from '@/utils'
+import { DICT_TYPE } from '@/utils/dict'
+import download from '@/utils/download'
+import { formatDate } from '@/utils/formatTime'
 import { BizPrintDialog } from '@/views/report/ajreport/print/components'
+
 import { buildBarcodePrintData } from './barcodePrintData'
 
 defineOptions({ name: 'BarcodeDetail' })
@@ -100,12 +18,13 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const barcodeRef = ref<InstanceType<typeof Barcode>>()
-const barcodeData = ref<Partial<WmBarcodeApi.MesWmBarcodeRespVO>>({})
+const barcodeData = ref<Partial<MesWmBarcodeRespVO>>({})
 const loading = ref(false) // 按业务加载条码中：期间不能打印、下载、生成
 let loadingRequest: object | undefined // 当前加载请求：改开其它条码后，旧请求的结果丢弃
+const templatePrintRef = ref<InstanceType<typeof BizPrintDialog>>()
 
 /** 打开弹窗 - 方式 1：直接传入数据 */
-const open = (row: Partial<WmBarcodeApi.MesWmBarcodeRespVO>) => {
+function open(row: Partial<MesWmBarcodeRespVO>) {
   loadingRequest = undefined
   loading.value = false
   dialogVisible.value = true
@@ -113,12 +32,7 @@ const open = (row: Partial<WmBarcodeApi.MesWmBarcodeRespVO>) => {
 }
 
 /** 打开弹窗 - 方式 2：通过 bizId + bizType 加载 */
-const openByBusiness = async (
-  bizId: number,
-  bizType: number,
-  bizCode?: string,
-  bizName?: string
-) => {
+async function openByBusiness(bizId: number, bizType: number, bizCode?: string, bizName?: string) {
   dialogVisible.value = true
   // 先清掉上一次的条码，加载完成前不能打印
   barcodeData.value = { bizType, bizId, bizCode, bizName, content: '' }
@@ -126,7 +40,7 @@ const openByBusiness = async (
   loadingRequest = request
   loading.value = true
   try {
-    const data = await WmBarcodeApi.getBarcodeByBusiness(bizType, bizId)
+    const data = await getBarcodeByBusiness(bizType, bizId)
     // 加载期间已改开其它条码，丢弃旧结果
     if (loadingRequest !== request) return
     if (data) {
@@ -141,10 +55,8 @@ const openByBusiness = async (
   }
 }
 
-defineExpose({ open, openByBusiness })
-
 /** 打印条码：条码配置绑定了打印模板时按模板打印，否则走原条码打印 */
-const handlePrint = () => {
+function handlePrint() {
   // 情况一：条码配置绑定了打印模板，按模板打印
   if (barcodeData.value.printTemplateCode && barcodeData.value.content) {
     handleTemplatePrint()
@@ -213,9 +125,8 @@ const handlePrint = () => {
   }
 }
 
-const templatePrintRef = ref<InstanceType<typeof BizPrintDialog>>()
 /** 模板打印：用弹窗里已加载的条码数据构造打印数据，按绑定的模板编码自动预览 */
-const handleTemplatePrint = () => {
+function handleTemplatePrint() {
   templatePrintRef.value?.open(
     buildBarcodePrintData(barcodeData.value),
     barcodeData.value.printTemplateCode!
@@ -223,7 +134,7 @@ const handleTemplatePrint = () => {
 }
 
 /** 下载条码 */
-const handleDownload = () => {
+function handleDownload() {
   if (!barcodeRef.value) {
     message.warning('条码组件未加载')
     return
@@ -244,7 +155,7 @@ const handleDownload = () => {
 }
 
 /** 生成条码（当无条码数据时） */
-const handleGenerate = async () => {
+async function handleGenerate() {
   const { bizType, bizId, bizCode, bizName } = barcodeData.value
   if (!bizType || !bizId) {
     message.warning('缺少业务类型或业务编号，无法生成条码')
@@ -252,15 +163,15 @@ const handleGenerate = async () => {
   }
   try {
     // 调用创建接口（后端会自动根据条码配置生成 content）
-    await WmBarcodeApi.createBarcode({
+    await createBarcode({
       bizType,
       bizId,
       bizCode: bizCode || '',
       bizName: bizName || ''
-    } as WmBarcodeApi.MesWmBarcodeSaveReqVO)
+    } as MesWmBarcodeSaveReqVO)
     message.success('条码生成成功')
     // 重新加载条码数据
-    const data = await WmBarcodeApi.getBarcodeByBusiness(bizType, bizId)
+    const data = await getBarcodeByBusiness(bizType, bizId)
     if (data) {
       barcodeData.value = { ...data }
     }
@@ -268,4 +179,89 @@ const handleGenerate = async () => {
     message.error(error?.message || '条码生成失败，请重试')
   }
 }
+
+defineExpose({ open, openByBusiness })
 </script>
+
+<template>
+  <Dialog title="查看条码" v-model="dialogVisible" width="500px">
+    <div v-loading="loading">
+      <!-- 条码显示区域 -->
+      <div class="flex justify-center items-center min-h-200px p-20px bg-[#f5f7fa] rounded mb-20px">
+        <div v-if="barcodeData.content" class="flex justify-center items-center">
+          <Barcode
+            ref="barcodeRef"
+            :content="barcodeData.content"
+            :format="barcodeData.format"
+            :width="400"
+            :height="150"
+          />
+        </div>
+        <el-empty v-else description="暂无条码数据" />
+      </div>
+
+      <el-descriptions :column="1" border>
+        <el-descriptions-item label="条码格式" label-align="left" align="left">
+          <DictTag
+            v-if="barcodeData.format"
+            :type="DICT_TYPE.MES_WM_BARCODE_FORMAT"
+            :value="barcodeData.format"
+          />
+        </el-descriptions-item>
+        <el-descriptions-item label="业务类型" label-align="left" align="left">
+          <DictTag
+            v-if="barcodeData.bizType"
+            :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE"
+            :value="barcodeData.bizType"
+          />
+        </el-descriptions-item>
+        <el-descriptions-item label="条码内容" label-align="left" align="left">
+          <el-tooltip :content="barcodeData.content" placement="top">
+            <span
+              class="inline-block max-w-300px overflow-hidden text-ellipsis whitespace-nowrap break-all"
+            >
+              {{ barcodeData.content }}
+            </span>
+          </el-tooltip>
+        </el-descriptions-item>
+        <el-descriptions-item label="业务编码" label-align="left" align="left">
+          {{ barcodeData.bizCode || '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="业务名称" label-align="left" align="left">
+          {{ barcodeData.bizName || '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="状态" label-align="left" align="left">
+          <DictTag
+            v-if="barcodeData.status !== undefined"
+            :type="DICT_TYPE.COMMON_STATUS"
+            :value="barcodeData.status"
+          />
+        </el-descriptions-item>
+        <el-descriptions-item label="创建时间" label-align="left" align="left">
+          {{ formatDate(barcodeData.createTime) }}
+        </el-descriptions-item>
+      </el-descriptions>
+    </div>
+
+    <template #footer>
+      <el-button
+        v-if="!barcodeData.content"
+        type="warning"
+        :disabled="loading"
+        @click="handleGenerate"
+      >
+        <Icon icon="ep:magic-stick" class="mr-5px" /> 生成
+      </el-button>
+      <el-button type="primary" :disabled="loading" @click="handlePrint">
+        <Icon icon="ep:printer" class="mr-5px" /> 打印
+      </el-button>
+      <el-button :disabled="loading" @click="handleDownload">
+        <Icon icon="ep:download" class="mr-5px" /> 下载
+      </el-button>
+      <el-button @click="dialogVisible = false">关 闭</el-button>
+    </template>
+  </Dialog>
+
+  <!-- 模板打印（HiPrint 打印模板）：条码配置绑定了打印模板时，「打印」走这里 -->
+  <BizPrintDialog ref="templatePrintRef" title="MES 仓储条码" />
+</template>

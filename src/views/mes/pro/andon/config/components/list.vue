@@ -1,4 +1,115 @@
 <!-- 安灯呼叫配置弹窗（内联编辑表格） -->
+<script lang="ts" setup>
+import type { MesProAndonConfigRespVO } from '@/api/mes/pro/andon/config'
+
+import {
+  createAndonConfig,
+  deleteAndonConfig,
+  getAndonConfigList,
+  updateAndonConfig
+} from '@/api/mes/pro/andon/config'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { MesProAndonLevelEnum } from '@/views/mes/utils/constants'
+import { RoleSelect } from '@/views/system/role/components'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'AndonConfigDialog' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const list = ref<any[]>([])
+
+/** 打开弹窗 */
+async function open() {
+  dialogVisible.value = true
+  await handleRefresh()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getAndonConfigList()
+    list.value = data.map((item: MesProAndonConfigRespVO) => ({ ...item, editing: false }))
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增行 */
+function handleAdd() {
+  list.value.unshift({
+    id: undefined,
+    reason: '',
+    level: MesProAndonLevelEnum.LEVEL3,
+    handlerRoleId: undefined,
+    handlerUserId: undefined,
+    remark: '',
+    editing: true,
+    isNew: true
+  })
+}
+
+/** 编辑行 */
+function handleEdit(row: any) {
+  row._backup = { ...row }
+  row.editing = true
+}
+
+/** 保存行 */
+async function handleSave(row: any) {
+  if (!row.reason) {
+    message.warning('呼叫原因不能为空')
+    return
+  }
+  if (!row.level) {
+    message.warning('级别不能为空')
+    return
+  }
+  if (!row.handlerUserId && !row.handlerRoleId) {
+    message.warning('处置角色和处置人至少填一个')
+    return
+  }
+  try {
+    if (row.isNew) {
+      await createAndonConfig(row)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateAndonConfig(row)
+      message.success(t('common.updateSuccess'))
+    }
+    await handleRefresh()
+  } catch {}
+}
+
+/** 取消编辑 */
+function handleCancel(row: any, index: number) {
+  if (row.isNew) {
+    list.value.splice(index, 1)
+  } else {
+    Object.assign(row, row._backup)
+    row.editing = false
+  }
+}
+
+/** 删除行 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteAndonConfig(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="安灯呼叫设置" v-model="dialogVisible" width="1050px">
     <div class="mb-10px">
@@ -34,7 +145,7 @@
               :value="dict.value"
             />
           </el-select>
-          <dict-tag v-else :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="scope.row.level" />
+          <DictTag v-else :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="scope.row.level" />
         </template>
       </el-table-column>
       <el-table-column label="处置角色" align="center" width="160">
@@ -95,105 +206,3 @@
     </el-table>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import * as ProAndonConfigApi from '@/api/mes/pro/andon/config'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MesProAndonLevelEnum } from '@/views/mes/utils/constants'
-import { UserSelectV2 } from '@/views/system/user/components'
-import { RoleSelect } from '@/views/system/role/components'
-
-/** 安灯呼叫配置弹窗（内联编辑表格） */
-defineOptions({ name: 'AndonConfigDialog' })
-
-const message = useMessage()
-const { t } = useI18n()
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const loading = ref(false) // 列表的加载中
-const list = ref<any[]>([]) // 配置列表
-
-/** 打开弹窗 */
-const open = async () => {
-  dialogVisible.value = true
-  await getList()
-}
-defineExpose({ open })
-
-/** 加载列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ProAndonConfigApi.getAndonConfigList()
-    list.value = data.map((item: ProAndonConfigApi.MesProAndonConfigRespVO) => ({ ...item, editing: false }))
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 新增行 */
-const handleAdd = () => {
-  list.value.unshift({
-    id: undefined,
-    reason: '',
-    level: MesProAndonLevelEnum.LEVEL3,
-    handlerRoleId: undefined,
-    handlerUserId: undefined,
-    remark: '',
-    editing: true,
-    isNew: true
-  })
-}
-
-/** 编辑行 */
-const handleEdit = (row: any) => {
-  row._backup = { ...row }
-  row.editing = true
-}
-
-/** 保存行 */
-const handleSave = async (row: any) => {
-  if (!row.reason) {
-    message.warning('呼叫原因不能为空')
-    return
-  }
-  if (!row.level) {
-    message.warning('级别不能为空')
-    return
-  }
-  if (!row.handlerUserId && !row.handlerRoleId) {
-    message.warning('处置角色和处置人至少填一个')
-    return
-  }
-  try {
-    if (row.isNew) {
-      await ProAndonConfigApi.createAndonConfig(row)
-      message.success(t('common.createSuccess'))
-    } else {
-      await ProAndonConfigApi.updateAndonConfig(row)
-      message.success(t('common.updateSuccess'))
-    }
-    await getList()
-  } catch {}
-}
-
-/** 取消编辑 */
-const handleCancel = (row: any, index: number) => {
-  if (row.isNew) {
-    list.value.splice(index, 1)
-  } else {
-    Object.assign(row, row._backup)
-    row.editing = false
-  }
-}
-
-/** 删除行 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await ProAndonConfigApi.deleteAndonConfig(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-</script>

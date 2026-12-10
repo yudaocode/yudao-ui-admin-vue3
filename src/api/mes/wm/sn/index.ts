@@ -51,12 +51,15 @@ export const generateSnCodes = async (data: MesWmSnGenerateReqVO) => {
   return await request.post<boolean>({ url: `/mes/wm/sn/generate`, data })
 }
 
-/** 获得 SN 码分组分页 */
+/** 查询 SN 码分组分页 */
 export const getSnGroupPage = async (params: MesWmSnPageReqVO) => {
-  return await request.get<PageResult<MesWmSnGroupRespVO[]>>({ url: `/mes/wm/sn/group-page`, params })
+  return await request.get<PageResult<MesWmSnGroupRespVO[]>>({
+    url: `/mes/wm/sn/group-page`,
+    params
+  })
 }
 
-/** 获得批次 SN 码明细列表 */
+/** 查询批次 SN 码明细列表 */
 export const getSnListByUuid = async (uuid: string) => {
   return await request.get<MesWmSnRespVO[]>({ url: `/mes/wm/sn/list-by-uuid`, params: { uuid } })
 }

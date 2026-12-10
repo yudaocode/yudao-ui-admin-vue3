@@ -36,12 +36,12 @@ export interface MesWmPackageLineRespVO {
   createTime: string // 创建时间
 }
 
-/** 创建装箱明细 */
+/** 新增装箱明细 */
 export const createPackageLine = async (data: MesWmPackageLineSaveReqVO) => {
   return await request.post<number>({ url: '/mes/wm/package-line/create', data })
 }
 
-/** 修改装箱明细 */
+/** 更新装箱明细 */
 export const updatePackageLine = async (data: MesWmPackageLineSaveReqVO) => {
   return await request.put<boolean>({ url: '/mes/wm/package-line/update', data })
 }
@@ -51,12 +51,15 @@ export const deletePackageLine = async (id: number) => {
   return await request.delete<boolean>({ url: '/mes/wm/package-line/delete?id=' + id })
 }
 
-/** 获取装箱明细详情 */
+/** 查询装箱明细 */
 export const getPackageLine = async (id: number) => {
   return await request.get<MesWmPackageLineRespVO>({ url: '/mes/wm/package-line/get?id=' + id })
 }
 
-/** 分页查询装箱明细 */
+/** 查询装箱明细分页 */
 export const getPackageLinePage = async (params: MesWmPackageLinePageReqVO) => {
-  return await request.get<PageResult<MesWmPackageLineRespVO[]>>({ url: '/mes/wm/package-line/page', params })
+  return await request.get<PageResult<MesWmPackageLineRespVO[]>>({
+    url: '/mes/wm/package-line/page',
+    params
+  })
 }

@@ -32,7 +32,7 @@ export const createWorkstationTool = async (data: MesMdWorkstationToolSaveReqVO)
   return await request.post<number>({ url: `/mes/md-workstation-tool/create`, data })
 }
 
-/** 修改工装夹具资源 */
+/** 更新工装夹具资源 */
 export const updateWorkstationTool = async (data: MesMdWorkstationToolSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/md-workstation-tool/update`, data })
 }

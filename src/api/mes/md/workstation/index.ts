@@ -44,10 +44,13 @@ export interface MesMdWorkstationRespVO {
 
 /** 查询工作站分页 */
 export const getWorkstationPage = async (params: MesMdWorkstationPageReqVO) => {
-  return await request.get<PageResult<MesMdWorkstationRespVO[]>>({ url: `/mes/md-workstation/page`, params })
+  return await request.get<PageResult<MesMdWorkstationRespVO[]>>({
+    url: `/mes/md-workstation/page`,
+    params
+  })
 }
 
-/** 查询工作站详情 */
+/** 查询工作站 */
 export const getWorkstation = async (id: number) => {
   return await request.get<MesMdWorkstationRespVO>({ url: `/mes/md-workstation/get?id=` + id })
 }
@@ -57,7 +60,7 @@ export const createWorkstation = async (data: MesMdWorkstationSaveReqVO) => {
   return await request.post<number>({ url: `/mes/md-workstation/create`, data })
 }
 
-/** 修改工作站 */
+/** 更新工作站 */
 export const updateWorkstation = async (data: MesMdWorkstationSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/md-workstation/update`, data })
 }

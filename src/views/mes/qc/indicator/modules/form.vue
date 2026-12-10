@@ -1,6 +1,116 @@
-<!-- MES 质检指标表单 -->
+<!-- 质检指标新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { MesQcIndicatorRespVO, MesQcIndicatorSaveReqVO } from '@/api/mes/qc/indicator'
+import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { createIndicator, getIndicator, updateIndicator } from '@/api/mes/qc/indicator'
+import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { MesAutoCodeRuleCode, MesQcResultValueType } from '@/views/mes/utils/constants'
+
+defineOptions({ name: 'IndicatorForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}质检指标`)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formLoading = ref(false)
+const defaultData: Partial<MesQcIndicatorRespVO> = {
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  type: undefined,
+  tool: undefined,
+  resultType: undefined,
+  resultSpecification: undefined,
+  remark: undefined
+}
+const formData = ref<Partial<MesQcIndicatorRespVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  code: [
+    { required: true, message: '检测项编码不能为空', trigger: 'blur' },
+    { max: 64, message: '检测项编码长度不能超过 64 个字符', trigger: 'blur' }
+  ],
+  name: [
+    { required: true, message: '检测项名称不能为空', trigger: 'blur' },
+    { max: 100, message: '检测项名称长度不能超过 100 个字符', trigger: 'blur' }
+  ],
+  type: [{ required: true, message: '检测项类型不能为空', trigger: 'change' }],
+  resultType: [{ required: true, message: '结果值类型不能为空', trigger: 'change' }],
+  resultSpecification: [{ required: true, message: '结果值属性不能为空', trigger: 'change' }],
+  remark: [{ max: 250, message: '备注长度不能超过 250 个字符', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const dictTypeList = ref<DictTypeSimpleRespVO[]>([])
+
+/** 生成检测项编码 */
+async function handleGenerateCode() {
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.QC_INDICATOR_CODE)
+}
+
+/** 结果值类型变更时清空结果值属性 */
+function handleResultTypeChange() {
+  formData.value.resultSpecification = undefined
+}
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  formType.value = id ? 'update' : 'create'
+  resetForm()
+  // 加载字典类型列表（供 DICT 类型选择使用）
+  if (dictTypeList.value.length === 0) {
+    dictTypeList.value = await getSimpleDictTypeList()
+  }
+  if (!id) return
+  formLoading.value = true
+  try {
+    formData.value = await getIndicator(id)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value!.validate()
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = formData.value as MesQcIndicatorSaveReqVO
+    if (formType.value === 'update') {
+      await updateIndicator(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createIndicator(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+defineExpose({ open })
+</script>
+
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible">
+  <Dialog :title="title" v-model="dialogVisible">
     <el-form
       ref="formRef"
       :model="formData"
@@ -11,7 +121,7 @@
       <el-form-item label="检测项编码" prop="code">
         <el-input v-model="formData.code" placeholder="请输入检测项编码" :maxlength="64">
           <template #append>
-            <el-button @click="generateCode"> 生成 </el-button>
+            <el-button @click="handleGenerateCode"> 生成 </el-button>
           </template>
         </el-input>
       </el-form-item>
@@ -93,120 +203,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import * as QcIndicatorApi from '@/api/mes/qc/indicator'
-import * as AutoCodeRecordApi from '@/api/mes/md/autocode/record'
-import { getSimpleDictTypeList, DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
-import { MesAutoCodeRuleCode, MesQcResultValueType } from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'IndicatorForm' })
-const emit = defineEmits(['success'])
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<QcIndicatorApi.MesQcIndicatorRespVO>>({
-  id: undefined,
-  code: undefined,
-  name: undefined,
-  type: undefined,
-  tool: undefined,
-  resultType: undefined,
-  resultSpecification: undefined,
-  remark: undefined
-})
-const formRules = reactive({
-  code: [
-    { required: true, message: '检测项编码不能为空', trigger: 'blur' },
-    { max: 64, message: '检测项编码长度不能超过 64 个字符', trigger: 'blur' }
-  ],
-  name: [
-    { required: true, message: '检测项名称不能为空', trigger: 'blur' },
-    { max: 100, message: '检测项名称长度不能超过 100 个字符', trigger: 'blur' }
-  ],
-  type: [{ required: true, message: '检测项类型不能为空', trigger: 'change' }],
-  resultType: [{ required: true, message: '结果值类型不能为空', trigger: 'change' }],
-  resultSpecification: [{ required: true, message: '结果值属性不能为空', trigger: 'change' }],
-  remark: [{ max: 250, message: '备注长度不能超过 250 个字符', trigger: 'blur' }]
-})
-const formRef = ref() // 表单 Ref
-const dictTypeList = ref<DictTypeSimpleRespVO[]>([]) // 系统字典类型列表
-
-/** 生成检测项编码 */
-const generateCode = async () => {
-  formData.value.code = await AutoCodeRecordApi.generateAutoCode(
-    MesAutoCodeRuleCode.QC_INDICATOR_CODE
-  )
-}
-
-/** 结果值类型变更时清空结果值属性 */
-const handleResultTypeChange = () => {
-  formData.value.resultSpecification = undefined
-}
-
-/** 打开弹窗 */
-const open = async (type: string, id?: number) => {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 加载字典类型列表（供 DICT 类型选择使用）
-  if (dictTypeList.value.length === 0) {
-    dictTypeList.value = await getSimpleDictTypeList()
-  }
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await QcIndicatorApi.getIndicator(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-/** 提交表单 */
-const submitForm = async () => {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value as unknown as QcIndicatorApi.MesQcIndicatorSaveReqVO
-    if (formType.value === 'create') {
-      await QcIndicatorApi.createIndicator(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await QcIndicatorApi.updateIndicator(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    code: undefined,
-    name: undefined,
-    type: undefined,
-    tool: undefined,
-    resultType: undefined,
-    resultSpecification: undefined,
-    remark: undefined
-  }
-  formRef.value?.resetFields()
-}
-
-defineExpose({ open })
-</script>

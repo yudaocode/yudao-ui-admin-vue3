@@ -25,7 +25,9 @@ export interface MesCalPlanShiftRespVO {
 
 /** 查询指定排班计划的班次列表 */
 export const getPlanShiftListByPlan = async (planId: number) => {
-  return await request.get<MesCalPlanShiftRespVO[]>({ url: `/mes/cal/plan-shift/list-by-plan?planId=` + planId })
+  return await request.get<MesCalPlanShiftRespVO[]>({
+    url: `/mes/cal/plan-shift/list-by-plan?planId=` + planId
+  })
 }
 
 /** 新增计划班次 */
@@ -33,7 +35,7 @@ export const createPlanShift = async (data: MesCalPlanShiftSaveReqVO) => {
   return await request.post<number>({ url: `/mes/cal/plan-shift/create`, data })
 }
 
-/** 修改计划班次 */
+/** 更新计划班次 */
 export const updatePlanShift = async (data: MesCalPlanShiftSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/cal/plan-shift/update`, data })
 }

@@ -32,7 +32,10 @@ export interface MesTmToolTypeRespVO {
 
 /** 查询工具类型分页 */
 export const getToolTypePage = async (params: MesTmToolTypePageReqVO) => {
-  return await request.get<PageResult<MesTmToolTypeRespVO[]>>({ url: `/mes/tm/tool-type/page`, params })
+  return await request.get<PageResult<MesTmToolTypeRespVO[]>>({
+    url: `/mes/tm/tool-type/page`,
+    params
+  })
 }
 
 /** 查询工具类型精简列表 */
@@ -40,7 +43,7 @@ export const getSimpleToolTypeList = async () => {
   return await request.get<MesTmToolTypeRespVO[]>({ url: `/mes/tm/tool-type/simple-list` })
 }
 
-/** 查询工具类型详情 */
+/** 查询工具类型 */
 export const getToolType = async (id: number) => {
   return await request.get<MesTmToolTypeRespVO>({ url: `/mes/tm/tool-type/get?id=` + id })
 }
@@ -50,7 +53,7 @@ export const createToolType = async (data: MesTmToolTypeSaveReqVO) => {
   return await request.post<number>({ url: `/mes/tm/tool-type/create`, data })
 }
 
-/** 修改工具类型 */
+/** 更新工具类型 */
 export const updateToolType = async (data: MesTmToolTypeSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/tm/tool-type/update`, data })
 }

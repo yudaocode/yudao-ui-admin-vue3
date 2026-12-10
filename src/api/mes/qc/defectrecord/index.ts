@@ -34,7 +34,10 @@ export interface MesQcDefectRecordRespVO {
 
 /** 查询质检缺陷记录分页 */
 export const getDefectRecordPage = async (params: MesQcDefectRecordPageReqVO) => {
-  return await request.get<PageResult<MesQcDefectRecordRespVO[]>>({ url: `/mes/qc/defect-record/page`, params })
+  return await request.get<PageResult<MesQcDefectRecordRespVO[]>>({
+    url: `/mes/qc/defect-record/page`,
+    params
+  })
 }
 
 /** 新增质检缺陷记录 */
@@ -42,7 +45,7 @@ export const createDefectRecord = async (data: MesQcDefectRecordSaveReqVO) => {
   return await request.post<number>({ url: `/mes/qc/defect-record/create`, data })
 }
 
-/** 修改质检缺陷记录 */
+/** 更新质检缺陷记录 */
 export const updateDefectRecord = async (data: MesQcDefectRecordSaveReqVO) => {
   return await request.put<boolean>({ url: `/mes/qc/defect-record/update`, data })
 }
