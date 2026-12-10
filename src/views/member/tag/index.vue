@@ -1,12 +1,85 @@
-<template>
-  <doc-alert title="会员用户、标签、分组" url="https://doc.iocoder.cn/member/user/" />
+<!-- 会员标签列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { MemberTagPageReqVO, MemberTagRespVO } from '@/api/member/tag'
+
+import { deleteTag, getTagPage } from '@/api/member/tag'
+import { dateFormatter } from '@/utils/formatTime'
+
+import { TagForm } from './components'
+
+defineOptions({ name: 'MemberTag' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<MemberTagRespVO[]>([])
+const queryParams = reactive<MemberTagPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof TagForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getTagPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑会员标签 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
+/** 删除会员标签 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteTag(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleQuery)
+</script>
+
+<template>
+  <DocAlert title="会员用户、标签、分组" url="https://doc.iocoder.cn/member/user/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
+      ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
-      ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
@@ -15,8 +88,8 @@
           v-model="queryParams.name"
           placeholder="请输入标签名称"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
+          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="创建时间" prop="createTime">
@@ -31,10 +104,17 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" @click="openForm('create')" v-hasPermi="['member:tag:create']">
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+        <el-button @click="handleQuery">
+          <Icon icon="ep:search" class="mr-5px" />
+          搜索
+        </el-button>
+        <el-button @click="handleReset">
+          <Icon icon="ep:refresh" class="mr-5px" />
+          重置
+        </el-button>
+        <el-button v-hasPermi="['member:tag:create']" type="primary" @click="handleForm()">
+          <Icon icon="ep:plus" class="mr-5px" />
+          新增
         </el-button>
       </el-form-item>
     </el-form>
@@ -55,18 +135,18 @@
       <el-table-column label="操作" align="center" width="150px">
         <template #default="scope">
           <el-button
+            v-hasPermi="['member:tag:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
-            v-hasPermi="['member:tag:update']"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
           <el-button
+            v-hasPermi="['member:tag:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
-            v-hasPermi="['member:tag:delete']"
           >
             删除
           </el-button>
@@ -75,81 +155,13 @@
     </el-table>
     <!-- 分页 -->
     <Pagination
-      :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      :total="total"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <TagForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <TagForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts" name="MemberTag">
-import { dateFormatter } from '@/utils/formatTime'
-import type { MemberTagPageReqVO, MemberTagRespVO } from '@/api/member/tag'
-import { deleteTag, getTagPage } from '@/api/member/tag'
-import { TagForm } from './components'
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<MemberTagRespVO[]>([]) // 列表的数据
-const queryParams = reactive<MemberTagPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getTagPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteTag(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

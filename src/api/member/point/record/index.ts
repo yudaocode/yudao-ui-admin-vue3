@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface MemberPointRecordPageReqVO extends PageParam {
   nickname?: string // 用户昵称
   userId?: number // 用户编号
-  bizType?: number // 业务类型
+  bizType?: number // 业务类型，参见 MemberPointBizTypeEnum 枚举
   title?: string // 积分标题
 }
 
@@ -14,7 +14,7 @@ export interface MemberPointRecordRespVO {
   userId: number // 用户编号
   nickname?: string // 昵称
   bizId: string // 业务编码
-  bizType: number // 业务类型
+  bizType: number // 业务类型，参见 MemberPointBizTypeEnum 枚举
   title: string // 积分标题
   description?: string // 积分描述
   point: number // 积分
@@ -22,7 +22,7 @@ export interface MemberPointRecordRespVO {
   createTime: Date // 发生时间
 }
 
-/** 获得用户积分记录分页 */
+/** 查询用户积分记录分页 */
 export const getPointRecordPage = async (params: MemberPointRecordPageReqVO) => {
   return await request.get<PageResult<MemberPointRecordRespVO[]>>({
     url: '/member/point/record/page',

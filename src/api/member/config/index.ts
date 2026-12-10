@@ -22,7 +22,7 @@ export const saveConfig = async (data: MemberConfigSaveReqVO) => {
   return await request.put<boolean>({ url: '/member/config/save', data })
 }
 
-/** 获得会员配置 */
+/** 查询会员配置 */
 export const getConfig = async () => {
-  return await request.get<MemberConfigRespVO>({ url: '/member/config/get' })
+  return await request.get<MemberConfigRespVO | null>({ url: '/member/config/get' })
 }

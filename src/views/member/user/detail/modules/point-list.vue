@@ -1,10 +1,65 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { MemberPointRecordPageReqVO, MemberPointRecordRespVO } from '@/api/member/point/record'
+
+import { getPointRecordPage } from '@/api/member/point/record'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+const { userId } = defineProps<{ userId: number }>()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<MemberPointRecordRespVO[]>([])
+const queryParams = reactive<MemberPointRecordPageReqVO & { createDate?: string[] }>({
+  pageNo: 1,
+  pageSize: 10,
+  bizType: undefined,
+  title: undefined,
+  createDate: [],
+  userId: NaN
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getPointRecordPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 初始化 */
+onMounted(() => {
+  queryParams.userId = userId
+  handleRefresh()
+})
+</script>
+
 <template>
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
+      ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
-      ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
@@ -28,8 +83,8 @@
           v-model="queryParams.title"
           placeholder="请输入积分标题"
           clearable
-          @keyup.enter="handleQuery"
           class="!w-240px"
+          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="获得时间" prop="createDate">
@@ -48,7 +103,7 @@
           <Icon icon="ep:search" class="mr-5px" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
         </el-button>
@@ -81,73 +136,16 @@
       <el-table-column label="业务编码" align="center" prop="bizId" />
       <el-table-column label="业务类型" align="center" prop="bizType">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MEMBER_POINT_BIZ_TYPE" :value="scope.row.bizType" />
+          <DictTag :type="DICT_TYPE.MEMBER_POINT_BIZ_TYPE" :value="scope.row.bizType" />
         </template>
       </el-table-column>
     </el-table>
     <!-- 分页 -->
     <Pagination
-      :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      :total="total"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { MemberPointRecordPageReqVO, MemberPointRecordRespVO } from '@/api/member/point/record'
-import { getPointRecordPage } from '@/api/member/point/record'
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<MemberPointRecordRespVO[]>([]) // 列表的数据
-const queryParams = reactive<MemberPointRecordPageReqVO & { createDate?: string[] }>({
-  pageNo: 1,
-  pageSize: 10,
-  bizType: undefined,
-  title: undefined,
-  createDate: [],
-  userId: NaN
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getPointRecordPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-const { userId } = defineProps({
-  userId: {
-    type: Number,
-    required: true
-  }
-})
-
-/** 初始化 **/
-onMounted(() => {
-  queryParams.userId = userId
-  getList()
-})
-</script>

@@ -24,7 +24,7 @@ export interface MemberTagRespVO {
   createTime: Date // 创建时间
 }
 
-/** 创建会员标签 */
+/** 新增会员标签 */
 export const createTag = async (data: MemberTagCreateReqVO) => {
   return await request.post<number>({ url: '/member/tag/create', data })
 }
@@ -39,17 +39,17 @@ export const deleteTag = async (id: number) => {
   return await request.delete<boolean>({ url: '/member/tag/delete?id=' + id })
 }
 
-/** 获得会员标签 */
+/** 查询会员标签 */
 export const getMemberTag = async (id: number) => {
   return await request.get<MemberTagRespVO>({ url: '/member/tag/get?id=' + id })
 }
 
-/** 获取会员标签精简信息列表 */
+/** 查询会员标签精简列表 */
 export const getSimpleTagList = async () => {
   return await request.get<MemberTagRespVO[]>({ url: '/member/tag/list-all-simple' })
 }
 
-/** 获得会员标签分页 */
+/** 查询会员标签分页 */
 export const getTagPage = async (params: MemberTagPageReqVO) => {
   return await request.get<PageResult<MemberTagRespVO[]>>({ url: '/member/tag/page', params })
 }

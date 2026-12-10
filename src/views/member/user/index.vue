@@ -1,8 +1,128 @@
-<template>
-  <doc-alert title="会员用户、标签、分组" url="https://doc.iocoder.cn/member/user/" />
+<!-- 会员用户列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { MemberUserPageReqVO, MemberUserRespVO } from '@/api/member/user'
+
+import { getUserPage } from '@/api/member/user'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+import { checkPermi } from '@/utils/permission'
+import { CouponSendForm } from '@/views/mall/promotion/coupon/components'
+import { MemberGroupSelect } from '@/views/member/group/components'
+import { MemberLevelSelect } from '@/views/member/level/components'
+import { MemberTagSelect } from '@/views/member/tag/components'
+
+import { UserForm } from './components'
+import UserBalanceUpdateForm from './modules/balance-form.vue'
+import UserLevelUpdateForm from './modules/level-form.vue'
+import UserPointUpdateForm from './modules/point-form.vue'
+
+defineOptions({ name: 'MemberUser' })
+
+const message = useMessage()
+const { push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<MemberUserRespVO[]>([])
+const queryParams = reactive<MemberUserPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  nickname: undefined,
+  mobile: undefined,
+  email: undefined,
+  loginDate: [],
+  createTime: [],
+  tagIds: [],
+  levelId: undefined,
+  groupId: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const checkedIds = ref<number[]>([])
+const formRef = ref<InstanceType<typeof UserForm>>()
+const updateLevelFormRef = ref<InstanceType<typeof UserLevelUpdateForm>>()
+const updatePointFormRef = ref<InstanceType<typeof UserPointUpdateForm>>()
+const updateBalanceFormRef = ref<InstanceType<typeof UserBalanceUpdateForm>>()
+const couponSendFormRef = ref<InstanceType<typeof CouponSendForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getUserPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 编辑会员用户 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
+/** 查看会员详情 */
+function handleDetail(id: number) {
+  return push({ name: 'MemberUserDetail', params: { id } })
+}
+
+/** 记录勾选的会员用户编号 */
+function handleRowCheckboxChange(rows: MemberUserRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id)
+}
+
+/** 发送优惠券 */
+function handleSendCoupon() {
+  if (checkedIds.value.length === 0) {
+    message.warning('请选择要发送优惠券的用户')
+    return
+  }
+  couponSendFormRef.value?.open(checkedIds.value)
+}
+
+/** 处理更多操作 */
+function handleCommand(command: string, row: MemberUserRespVO) {
+  switch (command) {
+    case 'handleUpdate':
+      handleForm(row.id)
+      break
+    case 'handleUpdateLevel':
+      updateLevelFormRef.value?.open(row.id)
+      break
+    case 'handleUpdatePoint':
+      updatePointFormRef.value?.open(row.id)
+      break
+    case 'handleUpdateBlance':
+      updateBalanceFormRef.value?.open(row.id)
+      break
+    default:
+      break
+  }
+}
+
+/** 初始化 */
+onMounted(handleQuery)
+</script>
+
+<template>
+  <DocAlert title="会员用户、标签、分组" url="https://doc.iocoder.cn/member/user/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -73,11 +193,13 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button v-hasPermi="['promotion:coupon:send']" @click="openCoupon">发送优惠券</el-button>
+        <el-button v-hasPermi="['promotion:coupon:send']" @click="handleSendCoupon">
+          发送优惠券
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -89,7 +211,7 @@
       :data="list"
       :show-overflow-tooltip="true"
       :stripe="true"
-      @selection-change="handleSelectionChange"
+      @selection-change="handleRowCheckboxChange"
     >
       <el-table-column type="selection" width="55" />
       <el-table-column align="center" label="用户编号" prop="id" width="120px" />
@@ -118,7 +240,7 @@
       <el-table-column align="center" label="积分" prop="point" width="100px" />
       <el-table-column align="center" label="状态" prop="status" width="100px">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -144,7 +266,7 @@
       >
         <template #default="scope">
           <div class="flex items-center justify-center">
-            <el-button link type="primary" @click="openDetail(scope.row.id)">详情</el-button>
+            <el-button link type="primary" @click="handleDetail(scope.row.id)">详情</el-button>
             <el-dropdown
               v-hasPermi="[
                 'member:user:update',
@@ -196,134 +318,18 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <UserForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <UserForm ref="formRef" @success="handleRefresh" />
   <!-- 修改用户等级弹窗 -->
-  <UserLevelUpdateForm ref="updateLevelFormRef" @success="getList" />
+  <UserLevelUpdateForm ref="updateLevelFormRef" @success="handleRefresh" />
   <!-- 修改用户积分弹窗 -->
-  <UserPointUpdateForm ref="updatePointFormRef" @success="getList" />
+  <UserPointUpdateForm ref="updatePointFormRef" @success="handleRefresh" />
   <!-- 修改用户余额弹窗 -->
-  <UserBalanceUpdateForm ref="UpdateBalanceFormRef" @success="getList" />
+  <UserBalanceUpdateForm ref="updateBalanceFormRef" @success="handleRefresh" />
   <!-- 发送优惠券弹窗 -->
   <CouponSendForm ref="couponSendFormRef" />
 </template>
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import type { MemberUserRespVO } from '@/api/member/user'
-import { getUserPage } from '@/api/member/user'
-import { DICT_TYPE } from '@/utils/dict'
-import UserForm from './modules/form.vue'
-import { MemberTagSelect } from '@/views/member/tag/components'
-import { MemberLevelSelect } from '@/views/member/level/components'
-import { MemberGroupSelect } from '@/views/member/group/components'
-import UserLevelUpdateForm from './modules/level-form.vue'
-import UserPointUpdateForm from './modules/point-form.vue'
-import UserBalanceUpdateForm from './modules/balance-form.vue'
-import { CouponSendForm } from '@/views/mall/promotion/coupon/components'
-import { checkPermi } from '@/utils/permission'
-
-defineOptions({ name: 'MemberUser' })
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<MemberUserRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  nickname: undefined as string | undefined,
-  mobile: undefined as string | undefined,
-  email: undefined as string | undefined,
-  loginDate: [],
-  createTime: [],
-  tagIds: [],
-  levelId: undefined as number | undefined,
-  groupId: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const updateLevelFormRef = ref() // 修改会员等级表单
-const updatePointFormRef = ref() // 修改会员积分表单
-const UpdateBalanceFormRef = ref() // 修改用户余额表单
-const selectedIds = ref<number[]>([]) // 表格的选中 ID 数组
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getUserPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 打开会员详情 */
-const { push } = useRouter()
-const openDetail = (id: number) => {
-  push({ name: 'MemberUserDetail', params: { id } })
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 表格选中事件 */
-const handleSelectionChange = (rows: MemberUserRespVO[]) => {
-  selectedIds.value = rows.map((row) => row.id!)
-}
-
-/** 发送优惠券 */
-const couponSendFormRef = ref()
-const openCoupon = () => {
-  if (selectedIds.value.length === 0) {
-    message.warning('请选择要发送优惠券的用户')
-    return
-  }
-  couponSendFormRef.value.open(selectedIds.value)
-}
-
-/** 操作分发 */
-const handleCommand = (command: string, row: MemberUserRespVO) => {
-  switch (command) {
-    case 'handleUpdate':
-      openForm('update', row.id)
-      break
-    case 'handleUpdateLevel':
-      updateLevelFormRef.value.open(row.id)
-      break
-    case 'handleUpdatePoint':
-      updatePointFormRef.value.open(row.id)
-      break
-    case 'handleUpdateBlance':
-      UpdateBalanceFormRef.value.open(row.id)
-      break
-    default:
-      break
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

@@ -27,7 +27,7 @@ export interface MemberSignInConfigRespVO {
   createTime?: Date // 创建时间
 }
 
-/** 创建签到规则 */
+/** 新增签到规则 */
 export const createSignInConfig = async (data: MemberSignInConfigCreateReqVO) => {
   return await request.post<number>({ url: '/member/sign-in/config/create', data })
 }
@@ -42,12 +42,12 @@ export const deleteSignInConfig = async (id: number) => {
   return await request.delete<boolean>({ url: '/member/sign-in/config/delete?id=' + id })
 }
 
-/** 获得签到规则 */
+/** 查询签到规则 */
 export const getSignInConfig = async (id: number) => {
   return await request.get<MemberSignInConfigRespVO>({ url: '/member/sign-in/config/get?id=' + id })
 }
 
-/** 获得签到规则列表 */
+/** 查询签到规则列表 */
 export const getSignInConfigList = async () => {
   return await request.get<MemberSignInConfigRespVO[]>({ url: '/member/sign-in/config/list' })
 }

@@ -1,3 +1,43 @@
+<script lang="ts" setup>
+import type { ProductFavoriteRespVO } from '@/api/mall/product/favorite'
+
+import { getFavoritePage } from '@/api/mall/product/favorite'
+import { floatToFixed2 } from '@/utils'
+import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/formatTime'
+
+const { userId } = defineProps<{ userId: number }>()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<ProductFavoriteRespVO[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  name: null,
+  createTime: [],
+  userId: NaN
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getFavoritePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  queryParams.userId = userId
+  handleRefresh()
+})
+</script>
+
 <template>
   <!-- 列表 -->
   <ContentWrap>
@@ -27,60 +67,16 @@
       />
       <el-table-column align="center" label="状态" min-width="80">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PRODUCT_SPU_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.PRODUCT_SPU_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
     </el-table>
     <!-- 分页 -->
     <Pagination
-      :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      :total="total"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import type { ProductFavoriteRespVO } from '@/api/mall/product/favorite'
-import { getFavoritePage } from '@/api/mall/product/favorite'
-import { floatToFixed2 } from '@/utils'
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ProductFavoriteRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: null,
-  createTime: [],
-  userId: NaN
-})
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getFavoritePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-const { userId } = defineProps({
-  userId: {
-    type: Number,
-    required: true
-  }
-})
-
-/** 初始化 **/
-onMounted(() => {
-  queryParams.userId = userId
-  getList()
-})
-</script>

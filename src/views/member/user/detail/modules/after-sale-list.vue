@@ -1,3 +1,114 @@
+<script lang="ts" setup>
+import type { FormInstance, TabsPaneContext } from 'element-plus'
+
+import type { AfterSalePageReqVO, AfterSaleRespPageItemVO } from '@/api/mall/trade/afterSale'
+
+import { cloneDeep } from 'lodash-es'
+
+import { getAfterSalePage } from '@/api/mall/trade/afterSale'
+import { createImageViewer } from '@/components/ImageViewer'
+import { fenToYuan } from '@/utils'
+import { DICT_TYPE, getDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
+
+defineOptions({ name: 'UserAfterSaleList' })
+
+const props = defineProps<{
+  userId: number
+}>()
+
+const { push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<AfterSaleRespPageItemVO[]>([])
+const statusTabs = ref([
+  {
+    label: '全部',
+    value: '0'
+  }
+])
+const queryFormRef = ref<FormInstance>()
+// status 为状态 Tab 的 name（字符串），"0" 表示全部、查询时剔除
+const queryParams = ref<Omit<AfterSalePageReqVO, 'status'> & { status?: string }>({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  status: '0',
+  orderNo: undefined,
+  spuName: undefined,
+  createTime: [],
+  way: undefined,
+  type: undefined,
+  userId: undefined
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = cloneDeep(queryParams.value)
+    // 处理掉全部的状态，不传就是全部
+    const queryData = data.status === '0' ? (({ status: _status, ...rest }) => rest)(data) : data
+    if (props.userId) {
+      queryData.userId = props.userId
+    }
+    const res = await getAfterSalePage(queryData as unknown as AfterSalePageReqVO)
+    list.value = res.list as AfterSaleRespPageItemVO[]
+    total.value = res.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.value.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 切换售后状态页签 */
+async function handleTabClick(tab: TabsPaneContext) {
+  queryParams.value.status = tab.paneName as any
+  await handleQuery()
+}
+
+/** 查看售后详情 */
+function handleDetail(id: number) {
+  return push({ name: 'TradeAfterSaleDetail', params: { id } })
+}
+
+/** 查看订单详情 */
+function handleOrderDetail(id: number) {
+  return push({ name: 'TradeOrderDetail', params: { id } })
+}
+
+/** 预览商品图 */
+function imagePreview(imgUrl: string) {
+  createImageViewer({
+    urlList: [imgUrl]
+  })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  // 设置 statuses 过滤
+  for (const dict of getDictOptions(DICT_TYPE.TRADE_AFTER_SALE_STATUS)) {
+    statusTabs.value.push({
+      label: dict.label,
+      value: dict.value
+    })
+  }
+})
+</script>
+
 <template>
   <!-- 搜索 -->
   <ContentWrap>
@@ -91,7 +202,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -100,7 +211,7 @@
   </ContentWrap>
 
   <ContentWrap>
-    <el-tabs v-model="queryParams.status" @tab-click="tabClick">
+    <el-tabs v-model="queryParams.status" @tab-click="handleTabClick">
       <el-tab-pane
         v-for="item in statusTabs"
         :key="item.label"
@@ -113,7 +224,7 @@
       <el-table-column align="center" label="退款编号" min-width="200" prop="no" />
       <el-table-column align="center" label="订单编号" min-width="200" prop="orderNo">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openOrderDetail(row.orderId)">
+          <el-button link type="primary" @click="handleOrderDetail(row.orderId)">
             {{ row.orderNo }}
           </el-button>
         </template>
@@ -145,17 +256,17 @@
       </el-table-column>
       <el-table-column align="center" label="售后状态" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.TRADE_AFTER_SALE_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.TRADE_AFTER_SALE_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="售后方式">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.TRADE_AFTER_SALE_WAY" :value="scope.row.way" />
+          <DictTag :type="DICT_TYPE.TRADE_AFTER_SALE_WAY" :value="scope.row.way" />
         </template>
       </el-table-column>
       <el-table-column align="center" fixed="right" label="操作" width="120">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openAfterSaleDetail(row.id)">处理退款</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">处理退款</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -164,113 +275,7 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import type { AfterSalePageReqVO, AfterSaleRespPageItemVO } from '@/api/mall/trade/afterSale'
-import { getAfterSalePage } from '@/api/mall/trade/afterSale'
-import { DICT_TYPE, getDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { createImageViewer } from '@/components/ImageViewer'
-import { TabsPaneContext } from 'element-plus'
-import { cloneDeep } from 'lodash-es'
-import { fenToYuan } from '@/utils'
-
-defineOptions({ name: 'UserAfterSaleList' })
-
-const { push } = useRouter() // 路由跳转
-const props = defineProps<{
-  userId: number
-}>()
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<AfterSaleRespPageItemVO[]>([]) // 列表的数据
-const statusTabs = ref([
-  {
-    label: '全部',
-    value: '0'
-  }
-])
-const queryFormRef = ref() // 搜索的表单
-// 查询参数
-// status 为状态 Tab 的 name（字符串），"0" 表示全部、查询时剔除
-const queryParams = ref<Omit<AfterSalePageReqVO, 'status'> & { status?: string }>({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  status: '0',
-  orderNo: undefined,
-  spuName: undefined,
-  createTime: [],
-  way: undefined,
-  type: undefined,
-  userId: undefined
-})
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = cloneDeep(queryParams.value)
-    // 处理掉全部的状态，不传就是全部
-    const queryData = data.status === '0' ? (({ status: _status, ...rest }) => rest)(data) : data
-    // 执行查询
-    if (props.userId) {
-      queryData.userId = props.userId
-    }
-    const res = await getAfterSalePage(queryData as unknown as AfterSalePageReqVO)
-    list.value = res.list as AfterSaleRespPageItemVO[]
-    total.value = res.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = async () => {
-  queryParams.value.pageNo = 1
-  await getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** tab 切换 */
-const tabClick = async (tab: TabsPaneContext) => {
-  queryParams.value.status = tab.paneName as any
-  await handleQuery()
-}
-
-/** 处理退款 */
-const openAfterSaleDetail = (id: number) => {
-  push({ name: 'TradeAfterSaleDetail', params: { id } })
-}
-
-/** 查看订单详情 */
-const openOrderDetail = (id: number) => {
-  push({ name: 'TradeOrderDetail', params: { id } })
-}
-
-/** 商品图预览 */
-const imagePreview = (imgUrl: string) => {
-  createImageViewer({
-    urlList: [imgUrl]
-  })
-}
-
-onMounted(async () => {
-  await getList()
-  // 设置 statuses 过滤
-  for (const dict of getDictOptions(DICT_TYPE.TRADE_AFTER_SALE_STATUS)) {
-    statusTabs.value.push({
-      label: dict.label,
-      value: dict.value
-    })
-  }
-})
-</script>

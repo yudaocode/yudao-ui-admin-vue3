@@ -1,1 +1,1 @@
-export { default as MemberLevelSelect } from './MemberLevelSelect.vue'
+export { default as MemberLevelSelect } from './member-level-select.vue'

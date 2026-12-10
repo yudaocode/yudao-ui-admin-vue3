@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** 会员等级列表筛选 Request VO */
 export interface MemberLevelListReqVO {
   name?: string // 等级名称
-  status?: number // 状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 会员等级创建 Request VO */
@@ -49,7 +49,7 @@ export interface MemberLevelSimpleRespVO {
   icon?: string // 等级图标
 }
 
-/** 创建会员等级 */
+/** 新增会员等级 */
 export const createLevel = async (data: MemberLevelCreateReqVO) => {
   return await request.post<number>({ url: '/member/level/create', data })
 }
@@ -64,17 +64,17 @@ export const deleteLevel = async (id: number) => {
   return await request.delete<boolean>({ url: '/member/level/delete?id=' + id })
 }
 
-/** 获得会员等级 */
+/** 查询会员等级 */
 export const getLevel = async (id: number) => {
   return await request.get<MemberLevelRespVO>({ url: '/member/level/get?id=' + id })
 }
 
-/** 获取会员等级精简信息列表，只包含被开启的会员等级 */
+/** 查询会员等级精简列表，只包含被开启的会员等级 */
 export const getSimpleLevelList = async () => {
   return await request.get<MemberLevelSimpleRespVO[]>({ url: '/member/level/list-all-simple' })
 }
 
-/** 获得会员等级列表 */
+/** 查询会员等级列表 */
 export const getLevelList = async (params?: MemberLevelListReqVO) => {
   return await request.get<MemberLevelRespVO[]>({ url: '/member/level/list', params })
 }
