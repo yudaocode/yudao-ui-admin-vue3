@@ -1,5 +1,5 @@
 <!-- 模版消息列表页 -->
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { MpMessageTemplateListReqVO, MpMessageTemplateRespVO } from '@/api/mp/message-template'
 
 import {

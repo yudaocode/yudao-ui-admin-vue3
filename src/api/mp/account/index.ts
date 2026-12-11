@@ -50,7 +50,7 @@ export const createAccount = async (data: MpAccountCreateReqVO) => {
 
 /** 更新公众号账号 */
 export const updateAccount = async (data: MpAccountUpdateReqVO) => {
-  return request.put<boolean>({ url: '/mp/account/update', data: data })
+  return request.put<boolean>({ url: '/mp/account/update', data })
 }
 
 /** 删除公众号账号 */

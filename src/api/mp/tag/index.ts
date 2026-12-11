@@ -37,7 +37,7 @@ export interface MpTagSimpleRespVO {
 export const createTag = (data: MpTagCreateReqVO) => {
   return request.post<number>({
     url: '/mp/tag/create',
-    data: data
+    data
   })
 }
 
@@ -45,7 +45,7 @@ export const createTag = (data: MpTagCreateReqVO) => {
 export const updateTag = (data: MpTagUpdateReqVO) => {
   return request.put<boolean>({
     url: '/mp/tag/update',
-    data: data
+    data
   })
 }
 

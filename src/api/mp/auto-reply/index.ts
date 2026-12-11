@@ -74,7 +74,7 @@ export interface MpAutoReplyRespVO {
 export const createAutoReply = (data: MpAutoReplyCreateReqVO) => {
   return request.post<number>({
     url: '/mp/auto-reply/create',
-    data: data
+    data
   })
 }
 
@@ -82,7 +82,7 @@ export const createAutoReply = (data: MpAutoReplyCreateReqVO) => {
 export const updateAutoReply = (data: MpAutoReplyUpdateReqVO) => {
   return request.put<boolean>({
     url: '/mp/auto-reply/update',
-    data: data
+    data
   })
 }
 

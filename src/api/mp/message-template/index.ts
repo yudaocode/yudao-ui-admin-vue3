@@ -30,20 +30,20 @@ export interface MpMessageTemplateSendReqVO {
 
 /** 查询模版消息列表 */
 export const getMessageTemplateList = async (params: MpMessageTemplateListReqVO) => {
-  return request.get<MpMessageTemplateRespVO[]>({ url: `/mp/message-template/list`, params })
+  return request.get<MpMessageTemplateRespVO[]>({ url: '/mp/message-template/list', params })
 }
 
 /** 删除模版消息 */
 export const deleteMessageTemplate = async (id: number) => {
-  return request.delete<boolean>({ url: `/mp/message-template/delete?id=` + id })
+  return request.delete<boolean>({ url: '/mp/message-template/delete?id=' + id })
 }
 
 /** 同步公众号模板 */
 export const syncMessageTemplate = async (accountId: number) => {
-  return request.post<boolean>({ url: `/mp/message-template/sync?accountId=` + accountId })
+  return request.post<boolean>({ url: '/mp/message-template/sync?accountId=' + accountId })
 }
 
 /** 给粉丝发送模版消息 */
 export const sendMessageTemplate = async (data: MpMessageTemplateSendReqVO) => {
-  return request.post<boolean>({ url: `/mp/message-template/send`, data })
+  return request.post<boolean>({ url: '/mp/message-template/send', data })
 }

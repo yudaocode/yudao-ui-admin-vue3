@@ -41,7 +41,7 @@ export interface MpUserRespVO {
 export const updateUser = (data: MpUserUpdateReqVO) => {
   return request.put<boolean>({
     url: '/mp/user/update',
-    data: data
+    data
   })
 }
 
