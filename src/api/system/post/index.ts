@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface PostPageReqVO extends PageParam {
   code?: string // 岗位编码，模糊匹配
   name?: string // 岗位名称，模糊匹配
-  status?: number // 展示状态，参见 CommonStatusEnum 枚举类
+  status?: number // 展示状态，参见 CommonStatusEnum 枚举
 }
 
 /** 岗位创建/修改 Request VO */
@@ -23,7 +23,7 @@ export interface PostRespVO {
   name: string // 岗位名称
   code: string // 岗位编码
   sort: number // 显示顺序
-  status: number // 状态，参见 CommonStatusEnum 枚举类
+  status: number // 状态，参见 CommonStatusEnum 枚举
   remark?: string // 备注
   createTime: Date // 创建时间
 }

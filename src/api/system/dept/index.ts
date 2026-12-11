@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** 部门列表 Request VO */
 export interface DeptListReqVO {
   name?: string // 部门名称，模糊匹配
-  status?: number // 展示状态，参见 CommonStatusEnum 枚举类
+  status?: number // 展示状态，参见 CommonStatusEnum 枚举
 }
 
 /** 部门创建/修改 Request VO */
@@ -15,7 +15,7 @@ export interface DeptSaveReqVO {
   leaderUserId?: number // 负责人的用户编号
   phone?: string // 联系电话
   email?: string // 邮箱
-  status: number // 状态，见 CommonStatusEnum 枚举
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 部门信息 Response VO */
@@ -27,7 +27,7 @@ export interface DeptRespVO {
   leaderUserId?: number // 负责人的用户编号
   phone?: string // 联系电话
   email?: string // 邮箱
-  status: number // 状态，见 CommonStatusEnum 枚举
+  status: number // 状态，参见 CommonStatusEnum 枚举
   createTime: Date // 创建时间
   children?: DeptRespVO[] // 子部门，前端构树使用
 }

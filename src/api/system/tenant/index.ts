@@ -50,9 +50,7 @@ export const getTenant = async (id: number) => {
 
 /** 查询租户精简列表 */
 export const getSimpleTenantList = async () => {
-  return await request.get<Pick<TenantRespVO, 'id' | 'name'>[]>({
-    url: '/system/tenant/simple-list'
-  })
+  return await request.get<TenantRespVO[]>({ url: '/system/tenant/simple-list' })
 }
 
 /** 新增租户 */

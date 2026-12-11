@@ -39,27 +39,27 @@ export interface SocialClientRespVO {
 /** 查询社交客户端分页 */
 export const getSocialClientPage = async (params: SocialClientPageReqVO) => {
   return await request.get<PageResult<SocialClientRespVO[]>>({
-    url: `/system/social-client/page`,
+    url: '/system/social-client/page',
     params
   })
 }
 
 /** 查询社交客户端 */
 export const getSocialClient = async (id: number) => {
-  return await request.get<SocialClientRespVO>({ url: `/system/social-client/get?id=` + id })
+  return await request.get<SocialClientRespVO>({ url: '/system/social-client/get?id=' + id })
 }
 
 /** 新增社交客户端 */
 export const createSocialClient = async (data: SocialClientSaveReqVO) => {
-  return await request.post<number>({ url: `/system/social-client/create`, data })
+  return await request.post<number>({ url: '/system/social-client/create', data })
 }
 
 /** 更新社交客户端 */
 export const updateSocialClient = async (data: SocialClientSaveReqVO) => {
-  return await request.put<boolean>({ url: `/system/social-client/update`, data })
+  return await request.put<boolean>({ url: '/system/social-client/update', data })
 }
 
 /** 删除社交客户端 */
 export const deleteSocialClient = async (id: number) => {
-  return await request.delete<boolean>({ url: `/system/social-client/delete?id=` + id })
+  return await request.delete<boolean>({ url: '/system/social-client/delete?id=' + id })
 }

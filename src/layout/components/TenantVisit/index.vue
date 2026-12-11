@@ -25,7 +25,7 @@ const message = useMessage()
 const tagsView = useTagsView()
 
 const value = ref(getVisitTenantId()) // 当前选中的租户 ID
-const tenants = ref<Pick<TenantRespVO, 'id' | 'name'>[]>([])
+const tenants = ref<TenantRespVO[]>([])
 
 const handleChange = (id: number) => {
   // 设置访问租户 ID

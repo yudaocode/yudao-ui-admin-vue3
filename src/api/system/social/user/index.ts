@@ -40,14 +40,14 @@ export interface SocialUserUnbindReqVO {
 /** 查询社交用户分页 */
 export const getSocialUserPage = async (params: SocialUserPageReqVO) => {
   return await request.get<PageResult<SocialUserRespVO[]>>({
-    url: `/system/social-user/page`,
+    url: '/system/social-user/page',
     params
   })
 }
 
 /** 查询社交用户 */
 export const getSocialUser = async (id: number) => {
-  return await request.get<SocialUserRespVO>({ url: `/system/social-user/get?id=` + id })
+  return await request.get<SocialUserRespVO>({ url: '/system/social-user/get?id=' + id })
 }
 
 /** 社交绑定，使用 code 授权码 */
@@ -62,7 +62,5 @@ export const unbindSocialUser = async (data: SocialUserUnbindReqVO) => {
 
 /** 查询绑定社交用户列表 */
 export const getBindSocialUserList = async () => {
-  return await request.get<
-    Pick<SocialUserRespVO, 'avatar' | 'id' | 'nickname' | 'openid' | 'type'>[]
-  >({ url: '/system/social-user/get-bind-list' })
+  return await request.get<SocialUserRespVO[]>({ url: '/system/social-user/get-bind-list' })
 }
