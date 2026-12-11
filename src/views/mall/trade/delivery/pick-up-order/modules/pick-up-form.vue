@@ -45,7 +45,6 @@ async function submitForm() {
     message.success('核销成功')
     detailDialogVisible.value = false
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success', true)
   } finally {
     formLoading.value = false

@@ -1,6 +1,6 @@
 <!-- 图片选择 -->
 <script lang="ts" setup>
-import * as FileApi from '@/api/infra/file'
+import { updateFile } from '@/api/infra/file'
 import Picture from '@/views/mall/promotion/kefu/modules/asserts/picture.svg'
 
 defineOptions({ name: 'PictureSelectUpload' })
@@ -14,7 +14,7 @@ const emits = defineEmits<{
 async function selectAndUpload() {
   const files: any = await getFiles()
   message.success('图片发送中请稍等。。。')
-  const res = await FileApi.updateFile({ file: files[0].file })
+  const res = await updateFile({ file: files[0].file })
   emits('send-picture', res.data)
 }
 

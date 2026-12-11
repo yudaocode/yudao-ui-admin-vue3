@@ -40,7 +40,6 @@ async function submitForm() {
     await rejectBrokerageWithdraw(data)
     message.success('驳回成功')
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false

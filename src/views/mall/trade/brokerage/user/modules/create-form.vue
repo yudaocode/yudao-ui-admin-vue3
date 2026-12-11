@@ -53,7 +53,6 @@ async function submitForm() {
     await createBrokerageUser(formData.value as BrokerageUserCreateReqVO)
     message.success(t('common.createSuccess'))
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false

@@ -50,7 +50,6 @@ async function submitForm() {
     await deliveryOrder(data as TradeOrderDeliveryReqVO)
     message.success(t('common.updateSuccess'))
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success', true)
   } finally {
     formLoading.value = false

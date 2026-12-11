@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** 文章分类分页 Request VO */
 export interface ArticleCategoryPageReqVO extends PageParam {
   name?: string // 文章分类名称
-  status?: number // 状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -11,7 +11,7 @@ export interface ArticleCategoryPageReqVO extends PageParam {
 export interface ArticleCategoryRespVO {
   name: string // 文章分类名称
   picUrl: string // 图标地址
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   sort: number // 排序
   id: number // 文章分类编号
   createTime: Date // 创建时间
@@ -27,7 +27,7 @@ export interface ArticleCategorySimpleRespVO {
 export interface ArticleCategoryCreateReqVO {
   name: string // 文章分类名称
   picUrl?: string // 图标地址
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   sort: number // 排序
 }
 
@@ -35,7 +35,7 @@ export interface ArticleCategoryCreateReqVO {
 export interface ArticleCategoryUpdateReqVO {
   name: string // 文章分类名称
   picUrl?: string // 图标地址
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   sort: number // 排序
   id: number // 文章分类编号
 }

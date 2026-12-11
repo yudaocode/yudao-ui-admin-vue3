@@ -13,14 +13,13 @@ const dialogVisible = ref(false)
 const loading = ref(true)
 const total = ref(0)
 const list = ref<BrokerageUserRespVO[]>([])
-/** 查询参数：level 为单选按钮值（字符串），空串表示全部 */
 const queryParams = reactive<Omit<BrokerageUserPageReqVO, 'level'> & { level?: string }>({
   pageNo: 1,
   pageSize: 10,
   bindUserId: undefined,
   level: '',
   bindUserTime: []
-})
+}) // level 为单选按钮值（字符串），空串表示全部
 const queryFormRef = ref<FormInstance>()
 
 /** 打开弹窗 */
