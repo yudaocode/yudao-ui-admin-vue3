@@ -1,8 +1,8 @@
 <!-- 表格列编辑（复杂列）：多行表头，每列的标题、字段、宽度、对齐、合并与单元格类型、底部聚合等允许属性；改完整体写回表格 -->
 <script lang="ts" setup>
-import { PRINT_OPTION_CATALOG } from '../optionCatalog'
+import { PRINT_OPTION_CATALOG } from '../option-catalog'
 import OptionEditor from './option-editor.vue'
-import { COLUMN_KEYS } from '../../runtime/templateSafety'
+import { COLUMN_KEYS } from '../../runtime/template-safety'
 
 defineOptions({ name: 'PrintColumnsEditor' })
 

@@ -9,7 +9,7 @@ export interface AjDataSourceRespVO {
   description?: string // 数据源描述
   type: string // 数据源类型，取值见 type-list 的 type，创建后不可改
   config?: string // 连接配置 JSON 字符串，分页不返回
-  status?: number // 状态，参见 CommonStatusEnum 枚举：0 开启；1 关闭
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   createTime?: Date // 创建时间
   updateTime?: Date // 更新时间
   version?: number // 乐观锁版本号，修改时必须带回
@@ -23,7 +23,7 @@ export interface AjDataSourceSaveReqVO {
   description?: string // 数据源描述
   type: string // 数据源类型，取值见 type-list 的 type，创建后不可改
   config?: string // 连接配置 JSON 字符串
-  status?: number // 状态，参见 CommonStatusEnum 枚举：0 开启；1 关闭
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   version?: number // 乐观锁版本号，修改时必须带回
 }
 

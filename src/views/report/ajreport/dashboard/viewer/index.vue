@@ -21,13 +21,13 @@ import {
   getDashboard,
   setShareAccessToken,
   clearShareAccessToken
-} from '@/views/report/ajreport/dashboard/components/core/data/shareAccess'
-import { parseDashboardContent } from '@/views/report/ajreport/dashboard/components/core/data/dashboardContent'
-import { DASHBOARD_REPORT_CODE_KEY } from '@/views/report/ajreport/dashboard/components/core/data/reportCodeContext'
+} from '@/views/report/ajreport/dashboard/components/core/data/share-access'
+import { parseDashboardContent } from '@/views/report/ajreport/dashboard/components/core/data/dashboard-content'
+import { DASHBOARD_REPORT_CODE_KEY } from '@/views/report/ajreport/dashboard/components/core/data/report-code-context'
 import {
   resetLinkage,
   setComponentLinkage
-} from '@/views/report/ajreport/dashboard/components/core/linkage/linkageState'
+} from '@/views/report/ajreport/dashboard/components/core/linkage/linkage-state'
 import { checkPermi } from '@/utils/permission'
 import {
   AJ_DASHBOARD_FIT_MODE,

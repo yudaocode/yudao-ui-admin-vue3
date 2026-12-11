@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import { HiprintHost, HiprintRuntimeError, type HiprintCspMode } from '../runtime/hiprintRuntime'
+import { HiprintHost, HiprintRuntimeError, type HiprintCspMode } from '../runtime/hiprint-runtime'
 import { getConfiguredHiprintRuntime, type HiprintRuntimeSource } from '../runtime/manifest'
-import { preparePrint } from '../runtime/templateSafety'
+import { preparePrint } from '../runtime/template-safety'
 
 /**
  * 打印模板的预览、浏览器打印与下载 PDF（模板管理样例预览与业务页共用）。

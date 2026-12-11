@@ -18,7 +18,7 @@ import { designDocument, getDocumentDesign, importDocument } from '@/api/report/
 import {
   getUniverIoCapabilities,
   type UniverIoCapabilities
-} from '../../excel/components/univerRuntime'
+} from '../../excel/components/univer-runtime'
 import { AJ_PERMISSION, AJ_REPORT_TYPE, getReportPagePath } from '../../../utils/constants'
 import { UniverDoc } from '../components'
 import {
@@ -27,7 +27,7 @@ import {
   type AjWordActiveRow,
   type AjWordEmptyStrategy,
   type AjWordSelection
-} from '../components/univerDocs'
+} from '../components/univer-docs'
 
 const WorkbenchDesigner = defineAsyncComponent(() => import('./modules/workbench-designer.vue'))
 

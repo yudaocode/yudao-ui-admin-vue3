@@ -7,8 +7,8 @@ import 'monaco-editor/esm/vs/basic-languages/javascript/javascript.contribution'
 import 'monaco-editor/esm/vs/basic-languages/java/java.contribution'
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
 import { useAppStore } from '@/store/modules/app'
-import type { MonacoLike, SqlParamHint } from '../../utils/sqlCompletion'
-import { bindSqlParamHints, registerSqlCompletion } from '../../utils/sqlCompletion'
+import type { MonacoLike, SqlParamHint } from '../../utils/sql-completion'
+import { bindSqlParamHints, registerSqlCompletion } from '../../utils/sql-completion'
 
 defineOptions({ name: 'ReportAjScriptEditor' })
 

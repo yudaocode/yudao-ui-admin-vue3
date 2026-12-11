@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
-import dictData from '@/views/report/ajreport/dashboard/designer/utils/chartProperties'
-import { PENDING_DATA_APPLIERS_KEY } from '@/views/report/ajreport/dashboard/designer/composables/usePersist'
+import dictData from '@/views/report/ajreport/dashboard/designer/utils/chart-properties'
+import { PENDING_DATA_APPLIERS_KEY } from '@/views/report/ajreport/dashboard/designer/composables/use-persist'
 import {
   FIELD_MAPPING_CHART_TYPES,
   normalizeFieldMapping,
   type AjFieldMappingItem
-} from '@/views/report/ajreport/dashboard/components/core/data/fieldMapping'
+} from '@/views/report/ajreport/dashboard/components/core/data/field-mapping'
 import { cloneDeep } from 'lodash-es'
 
 defineOptions({ name: 'DynamicComponents' })

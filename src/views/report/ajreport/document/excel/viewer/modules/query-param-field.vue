@@ -5,7 +5,7 @@
  * 多选为数组，由调用方按英文逗号拼接后提交
  !-->
 <script lang="ts" setup>
-import type { AjExcelParamConfig } from '../../components/viewConfig'
+import type { AjExcelParamConfig } from '../../components/view-config'
 import { AJ_EXCEL_PARAM_TYPE } from '../../../../utils/constants'
 
 defineOptions({ name: 'AjQueryParamField' })

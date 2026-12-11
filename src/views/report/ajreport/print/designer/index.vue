@@ -16,16 +16,16 @@ import {
   type DesignElementType,
   type DesignSelection,
   PrintDesigner
-} from './designerEngine'
+} from './designer-engine'
 import { getConfiguredHiprintRuntime } from '../runtime/manifest'
-import { validatePrintContent } from '../runtime/templateSafety'
-import { downloadPrintFile, parsePrintFile } from '../runtime/templateFile'
+import { validatePrintContent } from '../runtime/template-safety'
+import { downloadPrintFile, parsePrintFile } from '../runtime/template-file'
 import {
   collectPrintSampleFields,
   parsePrintSample,
   type PrintSampleData
-} from '../runtime/printSample'
-import { collectPrintDataSetFields, PRINT_DATA_SET_ROWS_FIELD } from '../runtime/printDataSet'
+} from '../runtime/print-sample'
+import { collectPrintDataSetFields, PRINT_DATA_SET_ROWS_FIELD } from '../runtime/print-data-set'
 import { AJ_PERMISSION } from '../../utils/constants'
 
 /**

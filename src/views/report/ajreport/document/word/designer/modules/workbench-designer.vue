@@ -14,14 +14,14 @@ import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { designDocument, getDocumentDesign, importDocument } from '@/api/report/ajreport/document'
-import type { UniverIoCapabilities } from '../../../excel/components/univerRuntime'
+import type { UniverIoCapabilities } from '../../../excel/components/univer-runtime'
 import { AJ_PERMISSION, AJ_REPORT_TYPE, getReportPagePath } from '../../../../utils/constants'
 import {
   parseDocSnapshot,
   type AjWordActiveRow,
   type AjWordEmptyStrategy,
   type AjWordSelection
-} from '../../components/univerDocs'
+} from '../../components/univer-docs'
 import {
   AJ_WORD_WORKBENCH_HOST_OPTIONS,
   attachWordWorkbenchStyle,
@@ -30,7 +30,7 @@ import {
   summarizeContract,
   type AjWordWorkbenchHandle,
   type UniverDocsWorkbenchRuntime
-} from '../../components/univerDocsWorkbench'
+} from '../../components/univer-docs-workbench'
 
 defineOptions({ name: 'AjWordWorkbenchDesigner' })
 

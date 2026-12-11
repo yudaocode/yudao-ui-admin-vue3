@@ -30,7 +30,7 @@ import {
   AJ_REDIS_QUERY_EXAMPLE,
   type AjDataSourceFamily
 } from '../../utils/constants'
-import type { SqlParamHint } from '../../utils/sqlCompletion'
+import type { SqlParamHint } from '../../utils/sql-completion'
 import { DataSourceSelect } from '../../data-source/components'
 import DataSetParamTable from './param-table.vue'
 import DataSetTransformList from './transform-list.vue'

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { nameMap } from '@/views/report/ajreport/dashboard/components/core/maps/worldNameMap'
+import { nameMap } from '@/views/report/ajreport/dashboard/components/core/maps/world-name-map'
 
 defineOptions({ name: 'CustomNameComponents' })
 

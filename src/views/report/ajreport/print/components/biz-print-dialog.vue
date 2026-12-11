@@ -3,7 +3,7 @@
 import { isCancel } from 'axios'
 import { getPrintByCode } from '@/api/report/ajreport/print'
 import PrintPreview from './print-preview.vue'
-import { validatePrintContent, type PrintContent } from '../runtime/templateSafety'
+import { validatePrintContent, type PrintContent } from '../runtime/template-safety'
 
 /**
  * 业务页「模板打印」弹窗：业务页传入已映射好的打印数据（只含允许打印的字段）与绑定的模板编码，本组件不取业务数据；

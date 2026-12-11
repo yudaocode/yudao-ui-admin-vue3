@@ -8,7 +8,7 @@
  */
 import { screenConfig } from './configure/screen'
 import type { ScreenConfig, WidgetTool } from './types'
-import { widgetDefinitions } from './widgetDefinitions'
+import { widgetDefinitions } from './widget-definitions'
 
 /** 工具栏的一个分组 */
 interface WidgetToolGroup {

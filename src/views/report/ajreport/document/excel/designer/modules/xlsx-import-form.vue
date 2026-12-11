@@ -6,14 +6,14 @@
  * 3. 浏览器处理没有导入的内容（原生图表等）在替换后用通知列出，不阻塞。解析见 xlsxIo.ts
  !-->
 <script setup lang="ts">
-import { getUniverIoCapabilities, loadUniverSheetsIo } from '../../components/univerRuntime'
+import { getUniverIoCapabilities, loadUniverSheetsIo } from '../../components/univer-runtime'
 import {
   importXlsxInBrowser,
   importXlsxOnServer,
   XLSX_IO_MODE,
   xlsxIoModeLabel,
   type XlsxIoMode
-} from '../../components/xlsxIo'
+} from '../../components/xlsx-io'
 
 defineOptions({ name: 'AjExcelXlsxImportForm' })
 

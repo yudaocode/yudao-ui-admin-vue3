@@ -28,18 +28,18 @@ import {
   newChartId,
   rangeText,
   refreshChartOptions
-} from '../components/excelChart'
+} from '../components/excel-chart'
 import { UniverSheet } from '../components'
 import XlsxImportForm from './modules/xlsx-import-form.vue'
-import { blankChartData, readSeriesChartData } from '../components/xlsxNative'
-import type { AjExcelChart, UniverCellInfo } from '../components/univerRuntime'
+import { blankChartData, readSeriesChartData } from '../components/xlsx-native'
+import type { AjExcelChart, UniverCellInfo } from '../components/univer-runtime'
 import {
   getViewConfig,
   listSheets,
   parseSnapshot,
   setViewConfig,
   type AjExcelViewConfig
-} from '../components/viewConfig'
+} from '../components/view-config'
 
 const ViewConfigDialog = defineAsyncComponent(() => import('./modules/view-config-dialog.vue'))
 const ChartPanel = defineAsyncComponent(() => import('./modules/chart-panel.vue'))

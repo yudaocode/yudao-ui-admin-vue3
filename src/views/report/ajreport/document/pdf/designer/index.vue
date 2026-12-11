@@ -16,7 +16,7 @@ import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { designDocument, getDocumentDesign, importDocument } from '@/api/report/ajreport/document'
-import type { UniverIoCapabilities } from '../../excel/components/univerRuntime'
+import type { UniverIoCapabilities } from '../../excel/components/univer-runtime'
 import { AJ_PERMISSION, AJ_REPORT_TYPE, getReportPagePath } from '../../../utils/constants'
 import {
   AJ_PDF_DECODE_OPTIONS,
@@ -35,7 +35,7 @@ import {
   type AjPdfHostDataset,
   type AjPdfSnapshot,
   type UniverPdfRuntime
-} from '../components/univerPdfs'
+} from '../components/univer-pdfs'
 
 defineOptions({ name: 'AjPdfDesigner' })
 

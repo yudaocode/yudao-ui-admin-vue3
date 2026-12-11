@@ -11,13 +11,13 @@ import { getSharePrint, getSharePrintData } from '@/api/report/ajreport/share/ac
 import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/data-set'
 import { AJ_SHARE_LINK_INVALID_CODE } from '../../utils/constants'
 import { PrintPreview } from '../components'
-import { validatePrintContent, type PrintContent } from '../runtime/templateSafety'
-import { parsePrintSample, summarizePrintSample, type PrintSampleData } from '../runtime/printSample'
+import { validatePrintContent, type PrintContent } from '../runtime/template-safety'
+import { parsePrintSample, summarizePrintSample, type PrintSampleData } from '../runtime/print-sample'
 import {
   PRINT_DATA_SET_MODES,
   buildPrintDataSetData,
   type PrintDataSetMode
-} from '../runtime/printDataSet'
+} from '../runtime/print-data-set'
 
 /**
  * 打印模板的预览页（隐藏路由 /report/aj/print/viewer?id=）：需要模板查询或设计权限。

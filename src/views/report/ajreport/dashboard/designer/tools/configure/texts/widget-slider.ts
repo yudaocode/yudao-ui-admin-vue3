@@ -19,7 +19,7 @@ import {
   SLIDER_IMAGE_COUNT,
   SLIDER_DEFAULT_IMAGES,
   SLIDER_DEFAULT_INTERVAL
-} from '@/views/report/ajreport/dashboard/components/widgets/texts/sliderDefaults'
+} from '@/views/report/ajreport/dashboard/components/widgets/texts/slider-defaults'
 import type {
   WidgetOptionItem,
   WidgetTool

@@ -19,24 +19,24 @@ import {
   newChartId,
   rangeText,
   refreshChartOptions
-} from '../../components/excelChart'
+} from '../../components/excel-chart'
 import UniverSheetWorkbench from './univer-sheet-workbench.vue'
 import XlsxImportForm from './xlsx-import-form.vue'
-import { blankChartData, readSeriesChartData } from '../../components/xlsxNative'
-import type { AjExcelChart } from '../../components/univerRuntime'
+import { blankChartData, readSeriesChartData } from '../../components/xlsx-native'
+import type { AjExcelChart } from '../../components/univer-runtime'
 import {
   checkContract,
   type UniverWorkbenchBlocked,
   type UniverWorkbenchContractSummary,
   type UniverWorkbenchDataset
-} from '../../components/univerWorkbench'
+} from '../../components/univer-workbench'
 import {
   getViewConfig,
   listSheets,
   parseSnapshot,
   setViewConfig,
   type AjExcelViewConfig
-} from '../../components/viewConfig'
+} from '../../components/view-config'
 
 const ViewConfigDialog = defineAsyncComponent(() => import('./view-config-dialog.vue'))
 const ChartPanel = defineAsyncComponent(() => import('./chart-panel.vue'))

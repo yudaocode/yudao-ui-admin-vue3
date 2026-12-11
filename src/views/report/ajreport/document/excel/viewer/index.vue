@@ -39,16 +39,16 @@ import {
   getPagingFallbackReason,
   paginateSnapshot,
   resolvePagedSheetId
-} from '../components/sheetPagination'
-import { canExportXlsxInBrowser, loadUniverSheetsIo } from '../components/univerRuntime'
+} from '../components/sheet-pagination'
+import { canExportXlsxInBrowser, loadUniverSheetsIo } from '../components/univer-runtime'
 import {
   getViewConfig,
   parseSnapshot,
   trimBlank,
   type AjExcelParamConfig,
   type AjExcelViewConfig
-} from '../components/viewConfig'
-import { exportXlsxInBrowser, XLSX_IO_MODE, type XlsxIoMode } from '../components/xlsxIo'
+} from '../components/view-config'
+import { exportXlsxInBrowser, XLSX_IO_MODE, type XlsxIoMode } from '../components/xlsx-io'
 
 defineOptions({ name: 'AjExcelViewer' })
 

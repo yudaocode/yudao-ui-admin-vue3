@@ -8,15 +8,15 @@
  * 查看（view）显示的是服务端展开数据集后的工作簿快照（公式格只带重算值，浏览器不重算）；设计器（edit）读写模板快照。
  */
 import echarts from '@/plugins/echarts'
-import { refreshChartOptions, toEChartsOption } from './excelChart'
+import { refreshChartOptions, toEChartsOption } from './excel-chart'
 import {
   loadUniverRuntime,
   type AjExcelChart,
   type UniverCellInfo,
   type UniverHandle,
   type UniverMountOptions
-} from './univerRuntime'
-import { AJ_SHEETS_CONTRACT_OPTIONS } from './univerWorkbench'
+} from './univer-runtime'
+import { AJ_SHEETS_CONTRACT_OPTIONS } from './univer-workbench'
 
 defineOptions({ name: 'AjUniverSheet' })
 

@@ -1,12 +1,12 @@
 <!-- 设计器属性面板：Element Plus 实现，按选中元素实际支持、且在允许清单里的属性逐项生成；未选中元素时编辑纸张与面板 -->
 <script lang="ts" setup>
-import { PRINT_OPTION_CATALOG } from '../optionCatalog'
-import type { DesignSelection } from '../designerEngine'
+import { PRINT_OPTION_CATALOG } from '../option-catalog'
+import type { DesignSelection } from '../designer-engine'
 import OptionEditor from './option-editor.vue'
 import DraftInput from './draft-input.vue'
 import TableColumnsEditor from './table-columns-editor.vue'
-import { PRINT_PAPER_PRESETS } from '../../runtime/starterTemplates'
-import { isSafeImageSrc, isSafePaperNumberFormat } from '../../runtime/templateSafety'
+import { PRINT_PAPER_PRESETS } from '../../runtime/starter-templates'
+import { isSafeImageSrc, isSafePaperNumberFormat } from '../../runtime/template-safety'
 
 defineOptions({ name: 'PrintPropertyPanel' })
 

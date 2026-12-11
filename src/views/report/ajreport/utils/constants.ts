@@ -1,5 +1,5 @@
 import type { Router } from 'vue-router'
-import type { SqlParamHint } from './sqlCompletion'
+import type { SqlParamHint } from './sql-completion'
 
 /**
  * AJ-Report 一期页面用到的常量。

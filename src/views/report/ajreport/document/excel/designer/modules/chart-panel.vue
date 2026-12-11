@@ -9,7 +9,7 @@ import {
   AJ_EXCEL_CHART_TYPES,
   changeChartType,
   refreshChartOptions
-} from '../../components/excelChart'
+} from '../../components/excel-chart'
 
 defineOptions({ name: 'AjExcelChartPanel' })
 

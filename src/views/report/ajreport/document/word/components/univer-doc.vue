@@ -12,7 +12,7 @@ import {
   type AjWordSelection,
   type UniverDocHandle,
   type UniverDocMountOptions
-} from './univerDocs'
+} from './univer-docs'
 
 defineOptions({ name: 'AjUniverDoc' })
 

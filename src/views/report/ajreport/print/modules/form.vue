@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { AjPrintSaveReqVO } from '@/api/report/ajreport/print'
 import { createPrint, getPrint, updatePrint } from '@/api/report/ajreport/print'
-import { createBlankContent } from '../runtime/starterTemplates'
+import { createBlankContent } from '../runtime/starter-templates'
 
 defineOptions({ name: 'ReportAjPrintForm' })
 const emit = defineEmits<{ success: [] }>()

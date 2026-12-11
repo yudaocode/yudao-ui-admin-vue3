@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 //  按钮名、删除、参数配置的静态布局写在模板的 UnoCSS 类上（编辑沿用 designer.scss 共用的 .editor）；
 //  下面 <style> 只留弹窗的 Element Plus 内部节点覆盖（蓝色标题栏、内边距、标签颜色）
-import { getOneConfigByCode } from '../../../components/core/linkage/linkageLogic'
+import { getOneConfigByCode } from '../../../components/core/linkage/linkage-logic'
 
 defineOptions({ name: 'ComponentLinkage' })
 
@@ -38,7 +38,7 @@ const linkageForm = ref<{ widgetValue: string; paramsConfig: any[] }>({
   widgetValue: '', // 选中的组件的名字
   paramsConfig: []
 })
-const dialogVisible = ref(false) // 显示弹窗
+const dialogVisible = ref(false)
 
 /** 当前选择联动的目标组件的下标 */
 const targetIndex = computed(() => {

@@ -5,7 +5,7 @@
 <script lang="ts" setup>
 import { getSimpleDictTypeList, type DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
 import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/data-set'
-import type { AjExcelParamConfig, AjExcelViewConfig } from '../../components/viewConfig'
+import type { AjExcelParamConfig, AjExcelViewConfig } from '../../components/view-config'
 import {
   AJ_EXCEL_PAGE_ORIENTATION,
   AJ_EXCEL_PAGE_SIZES,

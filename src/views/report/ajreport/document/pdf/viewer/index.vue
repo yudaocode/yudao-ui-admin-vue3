@@ -28,7 +28,7 @@ import {
   type AjPdfRenderWarning,
   type AjPdfViewHandle,
   type UniverPdfRuntime
-} from '../components/univerPdfs'
+} from '../components/univer-pdfs'
 
 defineOptions({ name: 'AjPdfViewer' })
 

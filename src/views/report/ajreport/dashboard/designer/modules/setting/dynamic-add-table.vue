@@ -3,8 +3,8 @@ import { cloneDeep } from 'lodash-es'
 import {
   AJ_TABLE_COLUMN_DISPLAY_TYPE,
   AJ_TABLE_COLUMN_DISPLAY_TYPE_OPTIONS
-} from '@/views/report/ajreport/dashboard/components/widgets/texts/tableHtml'
-import { AJ_TABLE_CONDITION_OPERATOR_OPTIONS } from '@/views/report/ajreport/dashboard/components/widgets/texts/tableCondition'
+} from '@/views/report/ajreport/dashboard/components/widgets/texts/table-html'
+import { AJ_TABLE_CONDITION_OPERATOR_OPTIONS } from '@/views/report/ajreport/dashboard/components/widgets/texts/table-condition'
 
 const props = defineProps({
   formData: Array as PropType<any[]>

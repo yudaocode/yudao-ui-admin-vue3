@@ -42,7 +42,7 @@ export interface AjShareCreateRespVO {
 /** 分享延期 Request VO */
 export interface AjShareDelayReqVO {
   id: number // 分享编号
-  validDays: number // 延期天数：1、7、30
+  validDays: number // 延期天数：正数在原过期时间上顺延，0 改为永久有效
 }
 
 /** 新增分享 */

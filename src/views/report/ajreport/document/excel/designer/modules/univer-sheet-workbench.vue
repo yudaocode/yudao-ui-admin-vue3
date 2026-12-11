@@ -7,8 +7,8 @@
  * 挂载是异步的：用序号丢弃晚到的实例（重复创建、离开页面时）。工作台样式按组件挂上、离开时释放（引用计数见 univerWorkbench.ts）。
  */
 import echarts from '@/plugins/echarts'
-import { refreshChartOptions, toEChartsOption } from '../../components/excelChart'
-import type { AjExcelChart, UniverCellInfo } from '../../components/univerRuntime'
+import { refreshChartOptions, toEChartsOption } from '../../components/excel-chart'
+import type { AjExcelChart, UniverCellInfo } from '../../components/univer-runtime'
 import {
   AJ_WORKBENCH_OPTIONS,
   attachUniverWorkbenchStyle,
@@ -19,7 +19,7 @@ import {
   type UniverWorkbenchDataset,
   type UniverWorkbenchHandle,
   type UniverWorkbenchRuntime
-} from '../../components/univerWorkbench'
+} from '../../components/univer-workbench'
 
 defineOptions({ name: 'AjUniverSheetWorkbench' })
 

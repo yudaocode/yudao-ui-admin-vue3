@@ -6,7 +6,7 @@
  * @LastEditTime: 2023-3-6 17:38:44
 -->
 <script lang="ts" setup>
-import type { LayerAlign } from '../composables/useLayer'
+import type { LayerAlign } from '../composables/use-layer'
 
 defineOptions({ name: 'ContentMenu' })
 

@@ -3,7 +3,7 @@
   空值显示「-」；地址不可信、加载失败分别显示文字，悬浮显示原值。地址变化（翻页、刷新）后重新加载
 -->
 <script lang="ts" setup>
-import { isEmptyImageValue, toTrustedImageUrl } from './imageUrl'
+import { isEmptyImageValue, toTrustedImageUrl } from './image-url'
 
 defineOptions({ name: 'TableImageCell' })
 
