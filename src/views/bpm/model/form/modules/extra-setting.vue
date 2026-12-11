@@ -7,7 +7,7 @@ import { HttpRequestSetting } from '@/components/SimpleProcessDesignerV2/src'
 import { ProcessVariableEnum } from '@/components/SimpleProcessDesignerV2/src/consts'
 import { BpmAutoApproveType, BpmModelFormType } from '@/utils/constants'
 
-import PrintTemplate from '../PrintTemplate/custom-print-template.vue'
+import PrintTemplate from '../print-template/custom-print-template.vue'
 
 const modelData = defineModel<any>()
 

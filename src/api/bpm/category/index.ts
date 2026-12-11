@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface BpmCategoryPageReqVO extends PageParam {
   name?: string // 分类名
   code?: string // 分类标志
-  status?: number // 分类状态
+  status?: number // 分类状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -14,7 +14,7 @@ export interface BpmCategorySaveReqVO {
   name: string // 分类名
   description?: string // 分类描述
   code: string // 分类标志
-  status: number // 分类状态
+  status: number // 分类状态，参见 CommonStatusEnum 枚举
   sort: number // 分类排序
 }
 
@@ -24,7 +24,7 @@ export interface BpmCategoryRespVO {
   name: string // 分类名
   code: string // 分类标志
   description?: string // 分类描述
-  status: number // 分类状态
+  status: number // 分类状态，参见 CommonStatusEnum 枚举
   sort: number // 分类排序
   createTime?: string // 创建时间
 }

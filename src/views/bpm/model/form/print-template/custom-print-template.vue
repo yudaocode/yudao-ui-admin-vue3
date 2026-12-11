@@ -3,7 +3,7 @@ import type { IDomEditor } from '@wangeditor-next/editor'
 
 import { Editor, Toolbar } from '@wangeditor-next/editor-for-vue'
 
-import { setupWangEditorPlugin } from '@/views/bpm/model/form/PrintTemplate'
+import { setupWangEditorPlugin } from '@/views/bpm/model/form/print-template'
 
 import MentionModal from './mention-modal.vue'
 
