@@ -96,12 +96,12 @@ async function handleExport() {
   }
 }
 
-/** 修改仓库默认状态 */
+/** 更新仓库默认状态 */
 async function handleDefaultStatusChange(row: ErpWarehouseRespVO) {
   try {
     const text = row.defaultStatus ? '设置' : '取消'
     await message.confirm('确认要' + text + '"' + row.name + '"默认吗?')
-    // 发起修改状态
+    // 发起更新
     await updateWarehouseDefaultStatus(row.id, row.defaultStatus as boolean)
     // 刷新列表
     await handleRefresh()

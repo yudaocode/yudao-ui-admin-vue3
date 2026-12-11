@@ -90,12 +90,12 @@ async function handleExport() {
   }
 }
 
-/** 修改结算账户默认状态 */
+/** 更新结算账户默认状态 */
 async function handleDefaultStatusChange(row: ErpAccountRespVO) {
   try {
     const text = row.defaultStatus ? '设置' : '取消'
     await message.confirm('确认要' + text + '"' + row.name + '"默认吗?')
-    // 发起修改状态
+    // 发起更新
     await updateAccountDefaultStatus(row.id, row.defaultStatus as boolean)
     // 刷新列表
     await handleRefresh()
