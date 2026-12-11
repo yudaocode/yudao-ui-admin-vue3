@@ -60,8 +60,8 @@ async function handleRefresh() {
   }
 }
 
-/** 添加或编辑保养明细 */
-async function openForm(type: string, row?: any) {
+/** 新增或编辑保养明细 */
+async function handleForm(type: string, row?: any) {
   formVisible.value = true
   formTitle.value = type === 'create' ? '添加明细' : '编辑明细'
   formType.value = type
@@ -131,7 +131,7 @@ watch(
   <div class="overflow-hidden">
     <!-- 操作栏 -->
     <el-row class="mb-10px" v-if="!disabled">
-      <el-button type="primary" plain @click="openForm('create')">
+      <el-button type="primary" plain @click="handleForm('create')">
         <Icon icon="ep:plus" class="mr-5px" /> 添加明细
       </el-button>
     </el-row>
@@ -148,7 +148,7 @@ watch(
       <el-table-column label="异常描述" align="center" prop="result" />
       <el-table-column label="操作" align="center" width="130" v-if="!disabled">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('update', scope.row)">编辑</el-button>
+          <el-button link type="primary" @click="handleForm('update', scope.row)">编辑</el-button>
           <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>

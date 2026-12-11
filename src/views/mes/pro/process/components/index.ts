@@ -1,1 +1,1 @@
-export { default as ProProcessSelect } from './ProProcessSelect.vue'
+export { default as ProProcessSelect } from './select.vue'

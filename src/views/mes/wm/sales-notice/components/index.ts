@@ -1,2 +1,2 @@
-export { default as WmSalesNoticeSelect } from './WmSalesNoticeSelect.vue'
-export { default as WmSalesNoticeLineSelect } from './WmSalesNoticeLineSelect.vue'
+export { default as WmSalesNoticeSelect } from './select.vue'
+export { default as WmSalesNoticeLineSelect } from './line-select.vue'

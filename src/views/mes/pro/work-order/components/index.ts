@@ -1,1 +1,1 @@
-export { default as ProWorkOrderSelect } from './ProWorkOrderSelect.vue'
+export { default as ProWorkOrderSelect } from './select.vue'

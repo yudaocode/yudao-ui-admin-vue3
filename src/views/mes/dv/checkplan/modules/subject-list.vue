@@ -5,13 +5,13 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type {
   MesDvCheckPlanSubjectRespVO,
   MesDvCheckPlanSubjectSaveReqVO
-} from '@/api/mes/dv/checkplan/subject'
+} from '@/api/mes/dv/check-plan/subject'
 
 import {
   createCheckPlanSubject,
   deleteCheckPlanSubject,
   getCheckPlanSubjectListByPlan
-} from '@/api/mes/dv/checkplan/subject'
+} from '@/api/mes/dv/check-plan/subject'
 import { DICT_TYPE } from '@/utils/dict'
 import { DvSubjectSelect } from '@/views/mes/dv/subject/components'
 
@@ -55,7 +55,7 @@ const formRules = reactive<FormRules>({
 })
 
 /** 添加项目 */
-async function openForm(type: string) {
+async function handleForm(type: string) {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   resetForm()
@@ -124,7 +124,7 @@ watch(
       type="primary"
       plain
       size="small"
-      @click="openForm('create')"
+      @click="handleForm('create')"
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加项目

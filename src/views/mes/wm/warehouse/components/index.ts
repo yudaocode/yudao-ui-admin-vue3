@@ -1,3 +1,3 @@
-export { default as WmWarehouseSelect } from './WmWarehouseSelect.vue'
-export { default as WmWarehouseAreaSelect } from './WmWarehouseAreaSelect.vue'
-export { default as WmWarehouseLocationSelect } from './WmWarehouseLocationSelect.vue'
+export { default as WmWarehouseSelect } from './select.vue'
+export { default as WmWarehouseAreaSelect } from './area-select.vue'
+export { default as WmWarehouseLocationSelect } from './location-select.vue'

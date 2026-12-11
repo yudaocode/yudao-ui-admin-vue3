@@ -1,2 +1,2 @@
-export { default as WmMaterialStockSelect } from './WmMaterialStockSelect.vue'
-export { default as WmMaterialStockSelectDialog } from './WmMaterialStockSelectDialog.vue'
+export { default as WmMaterialStockSelect } from './select.vue'
+export { default as WmMaterialStockSelectDialog } from './select-dialog.vue'

@@ -1,2 +1,2 @@
-export { default as MachineryTypeTree } from './MachineryTypeTree.vue'
-export { default as DvMachineryTypeSelect } from './DvMachineryTypeSelect.vue'
+export { default as MachineryTypeTree } from './tree.vue'
+export { default as DvMachineryTypeSelect } from './select.vue'

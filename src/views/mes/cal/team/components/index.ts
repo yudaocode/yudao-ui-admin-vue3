@@ -1,1 +1,1 @@
-export { default as CalTeamSelectDialog } from './CalTeamSelectDialog.vue'
+export { default as CalTeamSelectDialog } from './select-dialog.vue'

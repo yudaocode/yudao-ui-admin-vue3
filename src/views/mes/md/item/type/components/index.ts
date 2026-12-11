@@ -1,2 +1,2 @@
-export { default as MdItemTypeTree } from './MdItemTypeTree.vue'
-export { default as MdItemTypeSelect } from './MdItemTypeSelect.vue'
+export { default as MdItemTypeTree } from './tree.vue'
+export { default as MdItemTypeSelect } from './select.vue'

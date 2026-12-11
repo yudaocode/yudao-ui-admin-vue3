@@ -2,9 +2,9 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { MesDvCheckPlanRespVO, MesDvCheckPlanSaveReqVO } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanRespVO, MesDvCheckPlanSaveReqVO } from '@/api/mes/dv/check-plan'
 
-import { createCheckPlan, getCheckPlan, updateCheckPlan } from '@/api/mes/dv/checkplan'
+import { createCheckPlan, getCheckPlan, updateCheckPlan } from '@/api/mes/dv/check-plan'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { MesAutoCodeRuleCode, MesDvCheckPlanStatusEnum } from '@/views/mes/utils/constants'

@@ -10,7 +10,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProTaskSelect } from '@/views/mes/pro/task/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { QcIndicatorResultList } from '@/views/mes/qc/indicatorresult/components'
+import { QcIndicatorResultList } from '@/views/mes/qc/indicator-result/components'
 import {
   MesAutoCodeRuleCode,
   MesProTaskStatusEnum,

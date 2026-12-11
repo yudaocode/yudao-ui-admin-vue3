@@ -4,7 +4,7 @@ import type { MesQcOqcLinePageReqVO, MesQcOqcLineRespVO } from '@/api/mes/qc/oqc
 
 import { getOqcLinePage } from '@/api/mes/qc/oqc/line'
 import { DICT_TYPE } from '@/utils/dict'
-import { DefectRecordInlineList } from '@/views/mes/qc/defectrecord/components'
+import { DefectRecordInlineList } from '@/views/mes/qc/defect-record/components'
 import { MesQcTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'OqcLineList' })

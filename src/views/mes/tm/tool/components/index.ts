@@ -1,1 +1,1 @@
-export { default as TmToolSelect } from './TmToolSelect.vue'
+export { default as TmToolSelect } from './select.vue'

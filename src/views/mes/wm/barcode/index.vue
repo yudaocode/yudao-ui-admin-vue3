@@ -11,7 +11,7 @@ import download from '@/utils/download'
 import { BizPrintDialog } from '@/views/report/ajreport/print/components'
 
 import { BarcodeDetail } from './components'
-import { buildBarcodePrintData } from './components/barcodePrintData'
+import { buildBarcodePrintData } from './components/print-data'
 import BarcodeForm from './modules/form.vue'
 
 defineOptions({ name: 'MesWmBarcode' })

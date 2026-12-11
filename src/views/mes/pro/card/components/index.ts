@@ -1,1 +1,1 @@
-export { default as ProCardSelect } from './ProCardSelect.vue'
+export { default as ProCardSelect } from './select.vue'

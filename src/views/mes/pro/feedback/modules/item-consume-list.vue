@@ -1,6 +1,6 @@
 <!-- 物料消耗记录行列表（只读，带分页） -->
 <script lang="ts" setup>
-import { getItemConsumeLinePage } from '@/api/mes/wm/itemconsume/line'
+import { getItemConsumeLinePage } from '@/api/mes/wm/item-consume/line'
 
 defineOptions({ name: 'ItemConsumeList' })
 

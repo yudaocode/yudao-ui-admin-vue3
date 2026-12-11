@@ -1,2 +1,2 @@
-export { default as WmPackageSelect } from './WmPackageSelect.vue'
-export { default as WmPackageSelectDialog } from './WmPackageSelectDialog.vue'
+export { default as WmPackageSelect } from './select.vue'
+export { default as WmPackageSelectDialog } from './select-dialog.vue'

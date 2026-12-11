@@ -58,7 +58,7 @@ const formRules = reactive<FormRules>({
 })
 
 /** 新增或编辑班次 */
-function openForm(type: string, row?: MesCalPlanShiftRespVO) {
+function handleForm(type: string, row?: MesCalPlanShiftRespVO) {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   dialogType.value = type
@@ -148,7 +148,7 @@ watch(
       type="primary"
       plain
       size="small"
-      @click="openForm('create')"
+      @click="handleForm('create')"
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加班次
@@ -162,7 +162,7 @@ watch(
       <el-table-column label="备注" align="center" prop="remark" min-width="150" />
       <el-table-column v-if="!isDetail" label="操作" align="center" width="120">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('update', scope.row)">编辑</el-button>
+          <el-button link type="primary" @click="handleForm('update', scope.row)">编辑</el-button>
           <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>

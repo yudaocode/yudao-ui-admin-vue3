@@ -3,7 +3,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MesMdProductBomRespVO } from '@/api/mes/md/item/product-bom'
-import type { MesProRouteProductBomRespVO } from '@/api/mes/pro/route/productbom'
+import type { MesProRouteProductBomRespVO } from '@/api/mes/pro/route/product-bom'
 
 import { getRouteProcessListByRoute } from '@/api/mes/pro/route/process'
 import {
@@ -11,7 +11,7 @@ import {
   deleteRouteProductBom,
   getRouteProductBomList,
   updateRouteProductBom
-} from '@/api/mes/pro/route/productbom'
+} from '@/api/mes/pro/route/product-bom'
 import { parseId } from '@/utils/id'
 import { MdProductBomSelect } from '@/views/mes/md/item/components'
 

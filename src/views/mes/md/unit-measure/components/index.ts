@@ -1,1 +1,1 @@
-export { default as MdUnitMeasureSelect } from './MdUnitMeasureSelect.vue'
+export { default as MdUnitMeasureSelect } from './select.vue'

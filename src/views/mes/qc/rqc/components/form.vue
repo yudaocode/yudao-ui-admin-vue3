@@ -8,7 +8,7 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createRqc, finishRqc, getRqc, updateRqc } from '@/api/mes/qc/rqc'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { MdItemSelect } from '@/views/mes/md/item/components'
-import { QcIndicatorResultList } from '@/views/mes/qc/indicatorresult/components'
+import { QcIndicatorResultList } from '@/views/mes/qc/indicator-result/components'
 import { MesAutoCodeRuleCode, MesQcStatusEnum, MesQcTypeEnum } from '@/views/mes/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 

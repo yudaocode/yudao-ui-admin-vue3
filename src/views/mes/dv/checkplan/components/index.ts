@@ -1,1 +1,1 @@
-export { default as DvCheckPlanSelect } from './DvCheckPlanSelect.vue'
+export { default as DvCheckPlanSelect } from './select.vue'

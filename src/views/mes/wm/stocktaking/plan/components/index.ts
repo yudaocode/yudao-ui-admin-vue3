@@ -1,1 +1,1 @@
-export { default as StockTakingPlanSelect } from './StockTakingPlanSelect.vue'
+export { default as StockTakingPlanSelect } from './select.vue'

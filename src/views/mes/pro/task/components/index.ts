@@ -1,2 +1,2 @@
-export { default as ProTaskSelect } from './ProTaskSelect.vue'
-export { default as GanttChart } from './GanttChart.vue'
+export { default as ProTaskSelect } from './select.vue'
+export { default as GanttChart } from './gantt-chart.vue'

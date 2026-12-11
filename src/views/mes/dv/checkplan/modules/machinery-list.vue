@@ -5,13 +5,13 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type {
   MesDvCheckPlanMachineryRespVO,
   MesDvCheckPlanMachinerySaveReqVO
-} from '@/api/mes/dv/checkplan/machinery'
+} from '@/api/mes/dv/check-plan/machinery'
 
 import {
   createCheckPlanMachinery,
   deleteCheckPlanMachinery,
   getCheckPlanMachineryListByPlan
-} from '@/api/mes/dv/checkplan/machinery'
+} from '@/api/mes/dv/check-plan/machinery'
 import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
 
 defineOptions({ name: 'CheckPlanMachineryList' })
@@ -54,7 +54,7 @@ const formRules = reactive<FormRules>({
 })
 
 /** 添加设备 */
-async function openForm(type: string) {
+async function handleForm(type: string) {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   resetForm()
@@ -123,7 +123,7 @@ watch(
       type="primary"
       plain
       size="small"
-      @click="openForm('create')"
+      @click="handleForm('create')"
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加设备

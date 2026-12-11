@@ -1,1 +1,1 @@
-export { default as DvSubjectSelect } from './DvSubjectSelect.vue'
+export { default as DvSubjectSelect } from './select.vue'

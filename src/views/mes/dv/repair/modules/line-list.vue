@@ -74,8 +74,8 @@ async function getSubjectOptions(query: string) {
   } catch {}
 }
 
-/** 添加或编辑维修工单明细 */
-async function openForm(type: string, row?: any) {
+/** 新增或编辑维修工单明细 */
+async function handleForm(type: string, row?: any) {
   dialogVisible.value = true
   dialogTitle.value = type === 'create' ? '添加明细' : '编辑明细'
   lineFormType.value = type
@@ -136,7 +136,7 @@ watch(
 <template>
   <div class="overflow-hidden">
     <!-- 操作栏 -->
-    <el-button v-if="!disabled" type="primary" plain @click="openForm('create')" class="mb-10px">
+    <el-button v-if="!disabled" type="primary" plain @click="handleForm('create')" class="mb-10px">
       <Icon icon="ep:plus" class="mr-5px" /> 添加明细
     </el-button>
     <!-- 列表 -->
@@ -149,7 +149,7 @@ watch(
       <el-table-column label="标准" align="center" prop="subjectStandard" />
       <el-table-column label="操作" align="center" width="130" v-if="!disabled">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('update', scope.row)">编辑</el-button>
+          <el-button link type="primary" @click="handleForm('update', scope.row)">编辑</el-button>
           <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>

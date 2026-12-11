@@ -1,1 +1,1 @@
-export { default as MdClientSelect } from './MdClientSelect.vue'
+export { default as MdClientSelect } from './select.vue'

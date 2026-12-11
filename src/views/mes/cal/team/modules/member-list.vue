@@ -62,7 +62,7 @@ const formRules = reactive<FormRules>({
 })
 
 /** 添加班组成员 */
-async function openForm() {
+async function handleForm() {
   dialogVisible.value = true
   formData.value = { teamId: props.teamId, userId: undefined, remark: undefined }
   formRef.value?.resetFields()
@@ -108,7 +108,7 @@ watch(
       type="primary"
       plain
       size="small"
-      @click="openForm()"
+      @click="handleForm()"
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加成员

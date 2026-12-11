@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { MesDvCheckPlanPageReqVO, MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanPageReqVO, MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
 
 import {
   deleteCheckPlan,
@@ -10,7 +10,7 @@ import {
   enableCheckPlan,
   exportCheckPlan,
   getCheckPlanPage
-} from '@/api/mes/dv/checkplan'
+} from '@/api/mes/dv/check-plan'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'

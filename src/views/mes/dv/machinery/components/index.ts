@@ -1,1 +1,1 @@
-export { default as DvMachinerySelect } from './DvMachinerySelect.vue'
+export { default as DvMachinerySelect } from './select.vue'

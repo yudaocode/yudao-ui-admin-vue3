@@ -1,2 +1,2 @@
-export { default as MdWorkshopSelect } from './MdWorkshopSelect.vue'
-export { default as MdWorkstationSelect } from './MdWorkstationSelect.vue'
+export { default as MdWorkshopSelect } from './workshop-select.vue'
+export { default as MdWorkstationSelect } from './select.vue'

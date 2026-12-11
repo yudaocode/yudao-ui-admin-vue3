@@ -1,6 +1,6 @@
 <!-- 产品产出记录行列表（只读，带分页） -->
 <script lang="ts" setup>
-import { getProductProduceLinePage } from '@/api/mes/wm/productproduce/line'
+import { getProductProduceLinePage } from '@/api/mes/wm/product-produce/line'
 import { DICT_TYPE } from '@/utils/dict'
 
 defineOptions({ name: 'ProductProduceList' })

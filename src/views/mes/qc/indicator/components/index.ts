@@ -1,1 +1,1 @@
-export { default as QcIndicatorSelect } from './QcIndicatorSelect.vue'
+export { default as QcIndicatorSelect } from './select.vue'
