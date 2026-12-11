@@ -120,7 +120,7 @@ async function open(type: string, id?: number) {
 async function submitForm() {
   // 校验主表
   if (!formRef.value) return
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value.validate(() => undefined)
   if (!valid) return
   formLoading.value = true
   // 校验产品子表

@@ -4,13 +4,13 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 
 /** 客户限制配置分页 Request VO */
 export interface CrmCustomerLimitConfigPageReqVO extends PageParam {
-  type?: number // 规则类型
+  type?: number // 规则类型，参见 CrmCustomerLimitConfigTypeEnum 枚举
 }
 
 /** 客户限制配置 Response VO */
 export interface CrmCustomerLimitConfigRespVO {
   id: number // 编号
-  type: number // 规则类型
+  type: number // 规则类型，参见 CrmCustomerLimitConfigTypeEnum 枚举
   userIds?: number[] // 规则适用人群
   deptIds?: number[] // 规则适用部门
   maxCount: number // 数量上限
@@ -23,7 +23,7 @@ export interface CrmCustomerLimitConfigRespVO {
 /** 客户限制配置新增/修改 Request VO */
 export interface CrmCustomerLimitConfigSaveReqVO {
   id?: number // 编号
-  type: number // 规则类型
+  type: number // 规则类型，参见 CrmCustomerLimitConfigTypeEnum 枚举
   userIds?: number[] // 规则适用人群
   deptIds?: number[] // 规则适用部门
   maxCount: number // 数量上限

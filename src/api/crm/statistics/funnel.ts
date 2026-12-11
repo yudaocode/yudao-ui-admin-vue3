@@ -20,7 +20,7 @@ export interface CrmStatisticFunnelSummaryRespVO {
 
 /** 商机结束状态统计 Response VO */
 export interface CrmStatisticsBusinessSummaryByEndStatusRespVO {
-  endStatus: number // 结束状态
+  endStatus: number // 结束状态，参见 CrmBusinessEndStatusEnum 枚举
   businessCount: number // 商机数
   totalPrice: number // 商机总金额，单位：元
 }
