@@ -23,7 +23,7 @@ import UserOrderList from './modules/order-list.vue'
 import UserPointList from './modules/point-list.vue'
 import UserSignList from './modules/sign-list.vue'
 
-defineOptions({ name: 'MemberDetail' })
+defineOptions({ name: 'MemberUserDetail' })
 
 const { currentRoute } = useRouter()
 const { delView } = useTagsViewStore()

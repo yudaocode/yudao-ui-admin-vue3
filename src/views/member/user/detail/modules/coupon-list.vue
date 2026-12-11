@@ -16,14 +16,13 @@ const message = useMessage()
 const loading = ref(true)
 const total = ref(0)
 const list = ref<CouponPageItemRespVO[]>([])
-// userIds 按单值提交（后端 Collection 参数可绑定单值）
 const queryParams = reactive<Omit<CouponPageReqVO, 'userIds'> & { userIds?: number }>({
   pageNo: 1,
   pageSize: 10,
   createTime: [],
   status: undefined,
   userIds: undefined
-})
+}) // userIds 按单值提交（后端 Collection 参数可绑定单值）
 const queryFormRef = ref<FormInstance>()
 const activeTab = ref('all')
 const statusTabs = reactive([

@@ -29,7 +29,6 @@ const statusTabs = ref([
   }
 ])
 const queryFormRef = ref<FormInstance>()
-// status 为状态 Tab 的 name（字符串），"0" 表示全部、查询时剔除
 const queryParams = ref<Omit<AfterSalePageReqVO, 'status'> & { status?: string }>({
   pageNo: 1,
   pageSize: 10,
@@ -41,7 +40,7 @@ const queryParams = ref<Omit<AfterSalePageReqVO, 'status'> & { status?: string }
   way: undefined,
   type: undefined,
   userId: undefined
-})
+}) // status 为状态 Tab 的 name（字符串），"0" 表示全部、查询时剔除
 
 /** 刷新列表 */
 async function handleRefresh() {
