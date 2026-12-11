@@ -1,3 +1,1 @@
-import DataDefinition from './data-definition.vue'
-
-export { DataDefinition }
+export { default as DataDefinition } from './data-definition.vue'

@@ -31,7 +31,7 @@ const emit = defineEmits<{
 }>()
 
 const drawerVisible = useVModel(props, 'modelValue', emit)
-const title = computed(() => `${formData.value.id ? '编辑' : '新增'}场景联动规则`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}场景联动`)
 const submitLoading = ref(false)
 const formRef = ref()
 const triggerSectionRef = ref<{
