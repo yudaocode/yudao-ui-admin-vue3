@@ -6,6 +6,7 @@ import type { CrmOperateLogRespVO } from '@/api/crm/operate-log'
 import { getClue, transformClue } from '@/api/crm/clue'
 import { getOperateLogPage } from '@/api/crm/operate-log'
 import { BizTypeEnum } from '@/api/crm/permission'
+import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { FollowUpList } from '@/views/crm/followup/components'
 import { CrmTransferForm, PermissionList } from '@/views/crm/permission/components'
@@ -124,7 +125,7 @@ onMounted(() => {
         />
       </el-tab-pane>
       <el-tab-pane label="操作日志">
-        <OperateLogV2 :log-list="logList" />
+        <OperateLog :log-list="logList" />
       </el-tab-pane>
     </el-tabs>
   </el-col>

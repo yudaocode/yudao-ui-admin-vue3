@@ -3,7 +3,7 @@ import type { IotSceneRuleTrigger, IotSceneRuleTriggerCondition } from '@/api/io
 
 import { useVModel } from '@vueuse/core'
 
-import { Crontab } from '@/components/Crontab'
+import { CronTab } from '@/components/cron-tab'
 import {
   getTriggerTypeLabel,
   IotRuleSceneTriggerTypeEnum,
@@ -259,7 +259,7 @@ defineExpose({ validateAllTriggers, clearAllTriggerValidate })
                 class="p-16px border border-[var(--el-border-color-lighter)] rounded-6px bg-[var(--el-fill-color-blank)]"
               >
                 <el-form-item label="CRON表达式" required>
-                  <Crontab
+                  <CronTab
                     :model-value="triggerItem.cronExpression || '0 0 12 * * ?'"
                     @update:model-value="(value) => updateTriggerCronConfig(index, value)"
                   />

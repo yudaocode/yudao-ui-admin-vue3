@@ -2,7 +2,7 @@
 import { ElMessage } from 'element-plus'
 import { PropType } from 'vue'
 
-defineOptions({ name: 'Crontab' })
+defineOptions({ name: 'CronTab' })
 
 interface shortcutsType {
   text: string

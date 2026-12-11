@@ -16,7 +16,7 @@
         <RecruitPostDetailsInfo :post="post" />
       </el-tab-pane>
       <el-tab-pane label="操作日志">
-        <OperateLogV2 :log-list="logList" />
+        <OperateLog :log-list="logList" />
       </el-tab-pane>
     </el-tabs>
   </el-col>
@@ -26,6 +26,7 @@
 </template>
 
 <script lang="ts" setup>
+import { OperateLog } from '@/components/operate-log'
 import { parseId, isPositiveId } from '@/utils/id'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'

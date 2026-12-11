@@ -12,6 +12,7 @@ import {
   getProductStatisticsList
 } from '@/api/mall/statistics/product'
 import { CardTitle } from '@/components/Card'
+import { ShortcutDateRangePicker } from '@/components/shortcut-date-range-picker'
 import { SummaryCard } from '@/components/SummaryCard'
 import { calculateRelativeRate, fenToYuanNumber } from '@/utils'
 import download from '@/utils/download'

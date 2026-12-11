@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { JobSaveReqVO } from '@/api/infra/job'
 
 import { createJob, getJob, updateJob } from '@/api/infra/job'
+import { CronTab } from '@/components/cron-tab'
 
 defineOptions({ name: 'JobForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -108,7 +109,7 @@ defineExpose({ open })
         <el-input v-model="formData.handlerParam" placeholder="请输入处理器的参数" />
       </el-form-item>
       <el-form-item label="CRON 表达式" prop="cronExpression">
-        <crontab v-model="formData.cronExpression" />
+        <CronTab v-model="formData.cronExpression" />
       </el-form-item>
       <el-form-item label="重试次数" prop="retryCount">
         <el-input

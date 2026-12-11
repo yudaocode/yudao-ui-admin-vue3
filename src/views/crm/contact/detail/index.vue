@@ -6,6 +6,7 @@ import type { CrmOperateLogRespVO } from '@/api/crm/operate-log'
 import { getContact } from '@/api/crm/contact'
 import { getOperateLogPage } from '@/api/crm/operate-log'
 import { BizTypeEnum } from '@/api/crm/permission'
+import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { BusinessList } from '@/views/crm/business/components'
 import { FollowUpList } from '@/views/crm/followup/components'
@@ -96,7 +97,7 @@ onMounted(async () => {
         <ContactDetailsInfo :contact="detailData" />
       </el-tab-pane>
       <el-tab-pane label="操作日志">
-        <OperateLogV2 :log-list="logList" />
+        <OperateLog :log-list="logList" />
       </el-tab-pane>
       <el-tab-pane label="团队成员">
         <PermissionList

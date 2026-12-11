@@ -93,7 +93,7 @@
         <EmployeeMaterialFiles :employee-id="employeeId" @success="getOperateLog" />
       </el-tab-pane>
       <el-tab-pane label="操作记录" name="operateLog">
-        <OperateLogV2 :log-list="logList" />
+        <OperateLog :log-list="logList" />
       </el-tab-pane>
     </el-tabs>
   </el-col>
@@ -115,6 +115,7 @@
 </template>
 
 <script lang="ts" setup>
+import { OperateLog } from '@/components/operate-log'
 import { parseId, isPositiveId } from '@/utils/id'
 
 import { ElMessageBox } from 'element-plus'

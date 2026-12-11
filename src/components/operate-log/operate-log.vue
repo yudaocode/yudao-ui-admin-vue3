@@ -28,7 +28,7 @@ import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getDictLabel, getDictObj } from '@/utils/dict'
 import { ElTag } from 'element-plus'
 
-defineOptions({ name: 'OperateLogV2' })
+defineOptions({ name: 'OperateLog' })
 
 /** 时间线实际读取的字段，系统、CRM 等模块的操作日志都满足 */
 type OperateLogTimelineItem = Pick<

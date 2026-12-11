@@ -6,6 +6,7 @@ import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 import { getOperateLogPage } from '@/api/crm/operate-log'
 import { BizTypeEnum } from '@/api/crm/permission'
 import { getReceivablePlan } from '@/api/crm/receivable/plan'
+import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { PermissionList } from '@/views/crm/permission/components'
 import { ReceivablePlanForm } from '@/views/crm/receivable/plan/components'
@@ -82,7 +83,7 @@ onMounted(async () => {
         <ReceivablePlanDetailsInfo :receivable-plan="detailData" />
       </el-tab-pane>
       <el-tab-pane label="操作日志">
-        <OperateLogV2 :log-list="logList" />
+        <OperateLog :log-list="logList" />
       </el-tab-pane>
       <el-tab-pane label="团队成员">
         <PermissionList

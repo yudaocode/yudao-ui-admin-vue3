@@ -5,6 +5,7 @@ import dayjs from 'dayjs'
 
 import { getMemberAnalyse } from '@/api/mall/statistics/member'
 import { CardTitle } from '@/components/Card'
+import { ShortcutDateRangePicker } from '@/components/shortcut-date-range-picker'
 import { calculateRelativeRate, fenToYuan } from '@/utils'
 
 /** 会员概览卡片 */
