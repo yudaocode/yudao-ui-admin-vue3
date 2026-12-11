@@ -1,7 +1,7 @@
 import type { RedisMonitorRespVO } from './types'
 import request from '@/config/axios'
 
-export type { RedisCommandStat, RedisInfo, RedisMonitorRespVO } from './types'
+export type { RedisInfo, RedisMonitorRespVO } from './types'
 
 /** 查询 Redis 监控信息 */
 export const getRedisMonitorInfo = async () => {

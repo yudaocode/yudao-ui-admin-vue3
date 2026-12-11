@@ -2,7 +2,11 @@
 export interface RedisMonitorRespVO {
   info: RedisInfo // Redis info 指令结果，具体字段，查看 Redis 文档
   dbSize: number // Redis key 数量
-  commandStats: RedisCommandStat[] // CommandStat 数组
+  commandStats: {
+    command: string // Redis 命令
+    calls: number // 调用次数
+    usec: number // 消耗 CPU 微秒数
+  }[] // CommandStat 数组
 }
 
 /** Redis info 指令结果 */
@@ -169,11 +173,4 @@ export interface RedisInfo {
   used_cpu_user_children: string
   total_connections_received: string
   migrate_cached_sockets: string
-}
-
-/** Redis 命令统计结果 */
-export interface RedisCommandStat {
-  command: string // Redis 命令
-  calls: number // 调用次数
-  usec: number // 消耗 CPU 秒数
 }
