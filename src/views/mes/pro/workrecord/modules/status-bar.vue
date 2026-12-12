@@ -3,7 +3,7 @@
 import type { MesProWorkRecordRespVO } from '@/api/mes/pro/workrecord'
 
 import { clockInWorkRecord, clockOutWorkRecord, getMyWorkRecord } from '@/api/mes/pro/workrecord'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { MesProWorkRecordTypeEnum } from '@/views/mes/utils/constants'
 
@@ -67,7 +67,7 @@ onMounted(loadMyWorkstation)
           {{ myWorkstation!.workstationCode }} - {{ myWorkstation!.workstationName }}
         </el-tag>
         <span class="ml-4px text-13px text-[var(--el-text-color-secondary)]">
-          上工时间：{{ formatDate(myWorkstation!.clockInTime) }}
+          上工时间：{{ formatDateTime(myWorkstation!.clockInTime) }}
         </span>
       </template>
       <template v-else>

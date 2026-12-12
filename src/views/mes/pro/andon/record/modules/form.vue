@@ -6,12 +6,12 @@ import type { MesProAndonConfigRespVO } from '@/api/mes/pro/andon/config'
 
 import { createAndonRecord, getAndonRecord, updateAndonRecord } from '@/api/mes/pro/andon/record'
 import { getCurrentUserId } from '@/utils/auth'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, MesProWorkOrderStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { MesProAndonStatusEnum, MesProWorkOrderStatusEnum } from '@/views/mes/utils/constants'
+import { MesProAndonStatusEnum } from '@/views/mes/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import { AndonConfigSelect } from '../../config/components'
@@ -55,7 +55,7 @@ async function open(type: string, id?: number) {
       // 处置模式下，默认填充处置时间和处置人
       if (type === 'update') {
         if (!formData.value.handleTime) {
-          formData.value.handleTime = formatDate(new Date())
+          formData.value.handleTime = formatDateTime(new Date())
         }
         if (!formData.value.handlerUserId) {
           formData.value.handlerUserId = getCurrentUserId()

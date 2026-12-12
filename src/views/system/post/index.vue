@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { PostPageReqVO, PostRespVO } from '@/api/system/post'
 
 import { deletePost, deletePostList, exportPost, getPostPage } from '@/api/system/post'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import PostForm from './modules/form.vue'
 

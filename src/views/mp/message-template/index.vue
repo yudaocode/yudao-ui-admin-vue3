@@ -7,7 +7,7 @@ import {
   getMessageTemplateList,
   syncMessageTemplate
 } from '@/api/mp/message-template'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
 
 import MessageTemplateSendForm from './modules/send-form.vue'

@@ -6,9 +6,8 @@ import type { MesMdClientRespVO, MesMdClientSaveReqVO } from '@/api/mes/md/clien
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createClient, getClient, updateClient } from '@/api/mes/md/client'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import { DICT_TYPE, CommonStatusEnum, MesAutoCodeRuleCode } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import ClientProductSalesLineList from './product-sales-line-list.vue'
 import ClientProductSalesList from './product-sales-list.vue'

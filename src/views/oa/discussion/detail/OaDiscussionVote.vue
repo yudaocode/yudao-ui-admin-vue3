@@ -7,7 +7,7 @@
       </div>
     </template>
     <div class="mb-12px text-13px text-[var(--el-text-color-secondary)]">
-      {{ formatDate(detail.voteStartTime) }} 至 {{ formatDate(detail.voteEndTime) }}
+      {{ formatDateTime(detail.voteStartTime) }} 至 {{ formatDateTime(detail.voteEndTime) }}
     </div>
     <el-checkbox-group v-if="detail.voteMultiple" v-model="selectedOptionIds">
       <div v-for="option in detail.voteOptions" :key="option.id" class="mb-14px">
@@ -60,7 +60,7 @@
 <script setup lang="ts">
 import * as DiscussionApi from '@/api/oa/discussion'
 import * as DiscussionVoteApi from '@/api/oa/discussion/vote'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { getDiscussionVoteModeName } from '@/views/oa/utils/format'
 
 defineOptions({ name: 'OaDiscussionVote' })

@@ -13,10 +13,10 @@ import {
   getProcessInstanceManagerPage
 } from '@/api/bpm/process-instance'
 import { getSimpleUserList } from '@/api/system/user'
-import { collectFieldRules, parseFormFields } from '@/components/FormCreate/src/utils'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { collectFieldRules, parseFormFields } from '@/components/form-create'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmProcessInstanceReport' })
 

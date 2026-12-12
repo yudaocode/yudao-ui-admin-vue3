@@ -73,7 +73,8 @@
 <script setup lang="ts">
 import * as OvertimeApplyApi from '@/api/oa/overtime'
 import type { FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaOvertimeApplyForm' })
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
 
-import { formatDate } from '@/utils/formatTime'
-import { MarkdownView } from '@/components/MarkdownView'
+import { formatDateTime } from '@/utils/date'
+import { MarkdownView } from '@/components/markdown-view'
 
 /** AI 长期记忆详情弹窗 */
 defineOptions({ name: 'AiMemoryDetail' })
@@ -31,7 +31,7 @@ defineExpose({ open })
         {{ detailData?.lastMessageId }}
       </el-descriptions-item>
       <el-descriptions-item label="更新时间">
-        {{ formatDate(detailData?.updateTime) }}
+        {{ formatDateTime(detailData?.updateTime) }}
       </el-descriptions-item>
     </el-descriptions>
     <el-divider content-position="left">记忆内容</el-divider>

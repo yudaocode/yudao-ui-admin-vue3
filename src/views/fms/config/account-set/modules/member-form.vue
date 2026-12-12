@@ -6,8 +6,8 @@ import type { FmsAccountUserRespVO } from '@/api/fms/config/account-user'
 import type { UserRespVO } from '@/api/system/user'
 
 import { getAccountUserList, updateAccountUserList } from '@/api/fms/config/account-user'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'FmsAccountSetMemberForm' })

@@ -26,13 +26,8 @@ import {
   getShareDocument,
   previewShareDocument
 } from '@/api/report/ajreport/share/access'
-import {
-  AJ_EXCEL_EXPORT_TYPE,
-  AJ_EXCEL_PAGE_SIZES,
-  AJ_EXCEL_PARAM_TYPE,
-  AJ_PERMISSION,
-  AJ_REPORT_TYPE
-} from '../../../utils/constants'
+import { AJ_EXCEL_PARAM_TYPE, AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
+import { AJ_EXCEL_EXPORT_TYPE, AJ_EXCEL_PAGE_SIZES } from '../../../utils/constants'
 import QueryParamField from './modules/query-param-field.vue'
 import { UniverSheet } from '../components'
 import {

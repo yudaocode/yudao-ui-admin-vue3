@@ -18,7 +18,8 @@ import {
   updateReturnVendor
 } from '@/api/mes/wm/return-vendor'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
-import { MesAutoCodeRuleCode, MesWmReturnVendorStatusEnum } from '@/views/mes/utils/constants'
+import { MesAutoCodeRuleCode } from '@/utils/constants'
+import { MesWmReturnVendorStatusEnum } from '@/views/mes/utils/constants'
 
 import ReturnVendorLineList from './line-list.vue'
 

@@ -126,8 +126,9 @@
 </template>
 
 <script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as AttendanceApi from '@/api/oa/attendance'
 import { UserSelectV2 } from '@/views/system/user/components'
 import OaAttendanceForm from './OaAttendanceForm.vue'

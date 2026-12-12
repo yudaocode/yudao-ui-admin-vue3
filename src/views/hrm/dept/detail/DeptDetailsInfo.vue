@@ -18,7 +18,7 @@
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="dept.status" />
           </el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ dept.createTime ? formatDate(dept.createTime) : '-' }}
+            {{ dept.createTime ? formatDateTime(dept.createTime) : '-' }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>
@@ -27,8 +27,8 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import * as DeptApi from '@/api/system/dept'
 
 defineOptions({ name: 'HrmDeptDetailsInfo' })

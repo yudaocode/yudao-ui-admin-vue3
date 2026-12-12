@@ -6,12 +6,11 @@ import type { MesProWorkOrderPageReqVO, MesProWorkOrderRespVO } from '@/api/mes/
 
 import { getGanttTaskList } from '@/api/mes/pro/task'
 import { getWorkOrderPage } from '@/api/mes/pro/work-order'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { DICT_TYPE, MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/utils/constants'
+import { dateFormatter2 } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 import { MdItemSelect } from '@/views/mes/md/item/components'
-import { MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/views/mes/utils/constants'
 
 import { GanttChart } from './components'
 import WorkOrderForm2 from './modules/schedule-form.vue'

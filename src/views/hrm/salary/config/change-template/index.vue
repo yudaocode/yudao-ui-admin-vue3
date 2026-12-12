@@ -67,7 +67,7 @@
 </template>
 
 <script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import * as SalaryChangeTemplateApi from '@/api/hrm/salary/config/change-template'
 import SalaryChangeTemplateForm from './SalaryChangeTemplateForm.vue'
 

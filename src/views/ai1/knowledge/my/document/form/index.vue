@@ -13,7 +13,7 @@ import { getKnowledge } from '@/api/ai1/knowledge'
 import UploadStep from './modules/upload-step.vue'
 import SplitStep from './modules/split-step.vue'
 import ProcessStep from './modules/process-step.vue'
-import { KnowledgeChunkStrategyEnum } from '../../../constants'
+import { KnowledgeChunkStrategyEnum } from '@/utils/constants'
 
 const { delView } = useTagsViewStore()
 const route = useRoute()

@@ -17,19 +17,18 @@ import {
   getAutoReplyPage,
   updateAutoReply
 } from '@/api/mp/auto-reply'
-import { ContentWrap } from '@/components/ContentWrap'
+import { ContentWrap } from '@/components/content-wrap'
+import { AutoReplyMsgType, ReplyType } from '@/utils/constants'
 import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
-import { ReplyType } from '@/views/mp/components/wx-reply'
 
 import ReplyForm from './modules/reply-form.vue'
 import ReplyTable from './modules/reply-table.vue'
-import { MsgType } from './modules/types'
 
 defineOptions({ name: 'MpAutoReply' })
 
 const message = useMessage()
 
-const msgType = ref<MsgType>(MsgType.Keyword) // 当前回复类型，即选中的 tab
+const msgType = ref<AutoReplyMsgType>(AutoReplyMsgType.Keyword) // 当前回复类型，即选中的 tab
 const loading = ref(true)
 const total = ref(0)
 const list = ref<MpAutoReplyRespVO[]>([])
@@ -79,7 +78,7 @@ function handleQuery() {
 
 /** 切换回复类型 */
 function onTabChange(tabName: TabPaneName) {
-  msgType.value = tabName as MsgType
+  msgType.value = tabName as AutoReplyMsgType
   handleQuery()
 }
 
@@ -174,7 +173,7 @@ function resetForm() {
     accountId: queryParams.accountId,
     type: msgType.value,
     requestKeyword: undefined,
-    requestMatch: msgType.value === MsgType.Keyword ? 1 : undefined,
+    requestMatch: msgType.value === AutoReplyMsgType.Keyword ? 1 : undefined,
     requestMessageType: undefined
   }
   formRef.value?.resetFields()
@@ -210,24 +209,24 @@ function handleCancel() {
             plain
             @click="handleCreate"
             v-hasPermi="['mp:auto-reply:create']"
-            v-if="msgType !== MsgType.Follow || list.length <= 0"
+            v-if="msgType !== AutoReplyMsgType.Follow || list.length <= 0"
           >
             <Icon icon="ep:plus" />新增
           </el-button>
         </el-col>
       </el-row>
       <!-- tab 项 -->
-      <el-tab-pane :name="MsgType.Follow">
+      <el-tab-pane :name="AutoReplyMsgType.Follow">
         <template #label>
           <el-row align="middle"><Icon icon="ep:star" class="mr-2px" /> 关注时回复</el-row>
         </template>
       </el-tab-pane>
-      <el-tab-pane :name="MsgType.Message">
+      <el-tab-pane :name="AutoReplyMsgType.Message">
         <template #label>
           <el-row align="middle"><Icon icon="ep:chat-line-round" class="mr-2px" /> 消息回复</el-row>
         </template>
       </el-tab-pane>
-      <el-tab-pane :name="MsgType.Keyword">
+      <el-tab-pane :name="AutoReplyMsgType.Keyword">
         <template #label>
           <el-row align="middle"><Icon icon="fa:newspaper-o" class="mr-2px" /> 关键词回复</el-row>
         </template>

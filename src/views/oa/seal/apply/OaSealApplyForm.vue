@@ -149,7 +149,7 @@
         </el-col>
       </el-row>
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls!" :limit="5" />
+        <FileUpload v-model="formData.fileUrls!" :max-number="5" />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -163,8 +163,8 @@
 import * as SealApplyApi from '@/api/oa/seal/apply'
 import { OaSealSelect } from '@/views/oa/seal/components'
 import type { FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { OaSealApplyType, OaSealUseMode } from '@/views/oa/utils/constants'
+import { DICT_TYPE, OaSealApplyType, OaSealUseMode } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaSealApplyForm' })
 

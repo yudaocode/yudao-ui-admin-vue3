@@ -11,7 +11,7 @@ import {
   deleteManagerChannelMessage,
   getManagerChannelMessagePage
 } from '@/api/im/manager/channel/message'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import { ChannelSelect } from '../components'
 import ChannelMessageSendForm from './modules/send-form.vue'

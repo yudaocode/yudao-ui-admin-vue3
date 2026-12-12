@@ -148,9 +148,9 @@
 
 <script setup lang="ts">
 import * as SupplyApplyApi from '@/api/oa/supply/apply'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { dateFormatter } from '@/utils/formatTime'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import { DeptSelect } from '@/views/system/dept/components'
 import OaSupplyApplyForm from './OaSupplyApplyForm.vue'
 import OaSupplyApplyDetail from './OaSupplyApplyDetail.vue'

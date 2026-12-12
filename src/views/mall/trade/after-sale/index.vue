@@ -7,10 +7,11 @@ import type { AfterSalePageReqVO, AfterSaleRespPageItemVO } from '@/api/mall/tra
 import { cloneDeep } from 'lodash-es'
 
 import { getAfterSalePage } from '@/api/mall/trade/after-sale'
-import { createImageViewer } from '@/components/ImageViewer'
+import { createImageViewer } from '@/components/image-viewer'
 import { fenToYuan } from '@/utils'
-import { DICT_TYPE, getDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictOptions } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'TradeAfterSale' })
 
@@ -250,7 +251,7 @@ onMounted(async () => {
       <el-table-column align="center" label="买家" prop="user.nickname" />
       <el-table-column align="center" label="申请时间" prop="createTime" width="180">
         <template #default="scope">
-          <span>{{ formatDate(scope.row.createTime) }}</span>
+          <span>{{ formatDateTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="售后状态" width="100">

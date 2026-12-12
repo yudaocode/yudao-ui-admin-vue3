@@ -6,8 +6,8 @@ import type { MenuSaveVO } from '@/api/system/menu'
 
 import { createMenu, getMenu, updateMenu } from '@/api/system/menu'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
-import { CommonStatusEnum, SystemMenuTypeEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum, SystemMenuTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import { MenuSelect } from '../components'
 

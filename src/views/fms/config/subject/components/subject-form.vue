@@ -16,18 +16,15 @@ import {
   getSubjectUsage,
   updateSubject
 } from '@/api/fms/config/subject'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE, FMS_DEBIT_CREDIT_DIRECTION, FMS_SUBJECT_TYPE } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import {
   FmsAuxiliaryItemSelect,
   FmsAuxiliaryTypeSelect
 } from '@/views/fms/config/auxiliary/components'
 import { FmsCurrencySelect } from '@/views/fms/config/currency/components'
 import { useFmsStore } from '@/views/fms/store/fms'
-import {
-  FMS_DEBIT_CREDIT_DIRECTION,
-  FMS_SUBJECT_PARENT_ID_ROOT,
-  FMS_SUBJECT_TYPE
-} from '@/views/fms/utils/constants'
+import { FMS_SUBJECT_PARENT_ID_ROOT } from '@/views/fms/utils/constants'
 
 defineOptions({ name: 'FmsSubjectForm' })
 const emit = defineEmits<{ success: [] }>()

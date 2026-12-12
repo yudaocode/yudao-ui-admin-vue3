@@ -7,7 +7,8 @@ import type { TradeConfigRespVO, TradeConfigSaveReqVO } from '@/api/mall/trade/c
 import { cloneDeep } from 'lodash-es'
 
 import { getConfig, updateConfig } from '@/api/mall/trade/config'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'TradeConfig' })
 
@@ -210,7 +211,12 @@ onMounted(() => {
             </el-text>
           </el-form-item>
           <el-form-item label="分销海报图">
-            <UploadImgs v-model="formData.brokeragePosterUrls" height="125px" width="75px" />
+            <ImageUpload
+              multiple
+              v-model="formData.brokeragePosterUrls"
+              height="125px"
+              width="75px"
+            />
             <el-text class="w-full" size="small" type="info">
               分销海报图片，按上传顺序从左往右依次为<strong>个人分享海报</strong>、<strong>商品推广海报</strong>和<strong
                 >拼团推广海报</strong

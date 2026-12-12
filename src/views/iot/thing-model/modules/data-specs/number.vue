@@ -4,7 +4,8 @@ import type { DataSpecsNumberData } from '@/api/iot/thing-model'
 
 import { useVModel } from '@vueuse/core'
 
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getStrDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'ThingModelNumberDataSpecs' })
 

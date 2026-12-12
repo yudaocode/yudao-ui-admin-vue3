@@ -89,7 +89,7 @@
         />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls" :limit="5" />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -104,7 +104,8 @@
 import { OaMeetingRoomSelectDialog } from '../room/components'
 import type { FormRules } from 'element-plus'
 import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { UserSelectV2 } from '@/views/system/user/components'
 import type { MeetingRoomVO } from '@/api/oa/meetingroom/room'
 import { OaMeetingRoomReminderType } from '@/views/oa/utils/constants'

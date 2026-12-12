@@ -4,8 +4,8 @@ import type { WmsShipmentOrderRespVO } from '@/api/wms/order/shipment'
 import type { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/detail'
 
 import { getShipmentOrder } from '@/api/wms/order/shipment'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatNullableDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
 import {
   formatPrice,
   formatQuantity,
@@ -86,7 +86,7 @@ defineExpose({ open })
           <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item label="单据日期">
-          {{ formatNullableDate(detailData.orderTime, 'YYYY-MM-DD') }}
+          {{ formatDate(detailData.orderTime, 'YYYY-MM-DD', '-') }}
         </el-descriptions-item>
         <el-descriptions-item label="客户">
           {{ detailData.merchantName || '-' }}
@@ -101,13 +101,13 @@ defineExpose({ open })
           {{ formatPrice(detailData.totalPrice) || '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">
-          {{ formatNullableDate(detailData.createTime) }}
+          {{ formatDateTime(detailData.createTime, '-') }}
         </el-descriptions-item>
         <el-descriptions-item label="创建人">
           {{ detailData.creatorName || detailData.creator || '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="更新时间">
-          {{ formatNullableDate(detailData.updateTime) }}
+          {{ formatDateTime(detailData.updateTime, '-') }}
         </el-descriptions-item>
         <el-descriptions-item label="更新人">
           {{ detailData.updaterName || detailData.updater || '-' }}

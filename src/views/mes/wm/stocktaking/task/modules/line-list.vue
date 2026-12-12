@@ -11,7 +11,7 @@ import {
   deleteStockTakingTaskLine,
   getStockTakingTaskLinePage
 } from '@/api/mes/wm/stocktaking/task/line'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import { WmMaterialStockSelectDialog } from '@/views/mes/wm/material-stock/components'
 
 defineOptions({ name: 'StockTakingTaskLineList' })

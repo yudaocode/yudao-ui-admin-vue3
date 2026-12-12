@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FriendLite } from '../../types'
 import { computed, ref } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import UserAvatar from '../user/user-avatar.vue'

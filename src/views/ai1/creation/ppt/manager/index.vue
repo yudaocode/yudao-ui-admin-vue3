@@ -3,10 +3,10 @@
 import type { AiPptRespVO } from '@/api/ai1/creation/ppt'
 
 import { deletePpt, exportPpt, getPptPage } from '@/api/ai1/creation/ppt'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, AiPptExportFormatEnum, AiPptStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
-import { AiPptExportFormatEnum, AiPptStatusEnum } from '@/views/ai1/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 import { PptPreview, PptOutlineForm } from '../components'

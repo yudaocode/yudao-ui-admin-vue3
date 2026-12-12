@@ -95,6 +95,7 @@
 </template>
 <script lang="ts" setup>
 import { ElLoading } from 'element-plus'
+import { Verify } from '@/components/captcha'
 import LoginFormTitle from './LoginFormTitle.vue'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { useIcon } from '@/hooks/web/useIcon'

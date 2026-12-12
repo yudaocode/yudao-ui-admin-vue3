@@ -7,8 +7,8 @@ import type { SmsTemplateSaveReqVO } from '@/api/system/sms/smsTemplate'
 
 import { getSimpleSmsChannelList } from '@/api/system/sms/smsChannel'
 import { createSmsTemplate, getSmsTemplate, updateSmsTemplate } from '@/api/system/sms/smsTemplate'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemSmsTemplateForm' })
 const emit = defineEmits<{ success: [] }>()

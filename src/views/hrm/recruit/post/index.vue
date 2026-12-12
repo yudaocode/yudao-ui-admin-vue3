@@ -187,18 +187,19 @@
 
 <script lang="ts" setup>
 import { ElMessageBox, type FormInstance, type TabsPaneContext } from 'element-plus'
-import { formatDate } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/date'
+import {
+  DICT_TYPE,
+  HrmEmployeeEntryStatus,
+  HrmRecruitPostStatus,
+  type HrmRecruitPostStatusValue
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as RecruitPostApi from '@/api/hrm/recruit/post'
 import { AreaSelect } from '@/views/system/area/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import RecruitPostForm from './RecruitPostForm.vue'
-import {
-  HrmEmployeeEntryStatus,
-  HrmRecruitPostStatus,
-  type HrmRecruitPostStatusValue
-} from '@/views/hrm/utils/constants'
 import {
   formatRecruitPostAge,
   formatRecruitPostSalary,

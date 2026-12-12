@@ -9,9 +9,10 @@ import {
   deletePointActivity,
   getPointActivityPage
 } from '@/api/mall/promotion/point'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { fenToYuanFormat } from '@/utils/formatter'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import PointActivityForm from './modules/form.vue'
 

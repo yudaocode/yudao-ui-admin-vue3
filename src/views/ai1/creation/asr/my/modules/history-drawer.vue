@@ -3,8 +3,8 @@
 import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
 
 import { deleteAsrMy, getAsrMyPage } from '@/api/ai1/creation/asr'
-import { formatDate } from '@/utils/formatTime'
-import { AiAsrStatusEnum } from '@/views/ai1/utils/constants'
+import { formatDate } from '@/utils/date'
+import { AiAsrStatusEnum } from '@/utils/constants'
 
 defineOptions({ name: 'AiAsrHistoryDrawer' })
 

@@ -18,7 +18,7 @@ import {
   AiModelTypeEnum,
   AiPlatformEnum,
   AiVideoTypeEnum
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
 import { getVideoModelCapability, isVideoModelOfType } from '@/views/ai1/utils/video'
 import { ModelSelect } from '@/views/ai1/model/components'
 

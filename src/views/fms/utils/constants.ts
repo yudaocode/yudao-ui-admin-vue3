@@ -1,11 +1,10 @@
-export const FMS_SUBJECT_TYPE = {
-  ASSET: 1,
-  LIABILITY: 2,
-  EQUITY: 3,
-  COST: 4,
-  PROFIT_LOSS: 5,
-  COMMON: 6
-} as const
+import {
+  FMS_FORMULA_RULE,
+  FMS_LEDGER_BALANCE_MODE,
+  FMS_REPORT_TYPE,
+  FMS_SUBJECT_TYPE,
+  FMS_VOUCHER_STATUS
+} from '@/utils/constants'
 
 /** 根科目编号 */
 export const FMS_SUBJECT_PARENT_ID_ROOT = 0
@@ -18,20 +17,6 @@ export const FMS_SUBJECT_TYPE_OPTIONS = [
   { label: '损益', value: FMS_SUBJECT_TYPE.PROFIT_LOSS }
 ] as const
 
-export const FMS_DEBIT_CREDIT_DIRECTION = {
-  DEBIT: 1,
-  CREDIT: 2
-} as const
-
-export const FMS_SUBJECT_STATUS = {
-  ENABLED: 0,
-  DISABLED: 1
-} as const
-
-export const FMS_ACCOUNTING_STANDARD_OPTIONS = [
-  { label: '小企业会计准则（2013 年颁）', value: 1 }
-] as const
-
 export const FMS_CURRENCY_CODE = {
   RMB: 'RMB'
 } as const
@@ -39,11 +24,6 @@ export const FMS_CURRENCY_CODE = {
 export const FMS_CURRENCY_OPTIONS = [
   { label: '人民币（RMB）', value: FMS_CURRENCY_CODE.RMB }
 ] as const
-
-export const FMS_LEDGER_BALANCE_MODE = {
-  SAME_AS_SUBJECT: 1,
-  OPPOSITE_TO_SUBJECT: 2
-} as const
 
 export const FMS_LEDGER_BALANCE_MODE_OPTIONS = [
   { label: '与科目方向相同', value: FMS_LEDGER_BALANCE_MODE.SAME_AS_SUBJECT },
@@ -55,11 +35,7 @@ export const FMS_SUBJECT_BALANCE_NODE_TYPE = {
   SUBJECT: 1,
   AUXILIARY_COMBINATION: 2
 } as const
-
-export const FMS_DEFAULT_SUBJECT_LEVEL = 4
-export const FMS_DEFAULT_SUBJECT_CODE_RULE = '4-2-2-2'
 export const FMS_SUBJECT_LEVEL_MIN = 1
-export const FMS_SUBJECT_LEVEL_MAX = 8
 export const FMS_SUBJECT_CODE_LENGTH_MIN = 2
 export const FMS_SUBJECT_CODE_LENGTH_MAX = 5
 
@@ -82,11 +58,6 @@ export const FMS_AUXILIARY_TYPE_OPTIONS = [
   { label: '存货', value: FMS_AUXILIARY_TYPE.INVENTORY },
   { label: '自定义', value: FMS_AUXILIARY_TYPE.CUSTOM }
 ] as const
-
-export const FMS_VOUCHER_STATUS = {
-  PENDING_REVIEW: 0,
-  APPROVED: 1
-} as const
 
 export const FMS_VOUCHER_STATUS_OPTIONS = [
   { label: '待审核', value: FMS_VOUCHER_STATUS.PENDING_REVIEW },
@@ -115,17 +86,6 @@ export const FMS_VOUCHER_MONEY_UNITS = [
 export const FMS_VOUCHER_TIDY_TYPE = {
   FILL_GAPS: 1,
   REORDER_BY_TIME: 2
-} as const
-
-export const FMS_FORMULA_RULE = {
-  BALANCE: 0,
-  DEBIT_BALANCE: 1,
-  CREDIT_BALANCE: 2,
-  SUBJECT_DEBIT_BALANCE: 3,
-  SUBJECT_CREDIT_BALANCE: 4,
-  DEBIT_AMOUNT: 5,
-  CREDIT_AMOUNT: 6,
-  PROFIT_LOSS_AMOUNT: 7
 } as const
 
 export const FMS_CLOSING_TYPE = {
@@ -177,12 +137,6 @@ export const FMS_CLOSING_VOUCHER_TYPE_OPTIONS = [
     value: FMS_CLOSING_VOUCHER_TYPE.COMBINED_GAIN_AND_LOSS
   }
 ] as const
-
-export const FMS_REPORT_TYPE = {
-  BALANCE_SHEET: 1,
-  INCOME_STATEMENT: 2,
-  CASH_FLOW_STATEMENT: 3
-} as const
 
 /** 首页财务指标取数报表类型 */
 export const FMS_FINANCE_INDICATOR_TYPE = {

@@ -2,7 +2,7 @@ import request from '@/config/axios'
 import { EventStreamContentType, fetchEventSource } from '@microsoft/fetch-event-source'
 import { getAccessToken, getTenantId } from '@/utils/auth'
 import { config } from '@/config/axios/config'
-import type { AiSessionMessageRoleEnum } from '@/views/ai1/utils/constants'
+import type { AiSessionMessageRoleEnum } from '@/utils/constants'
 
 /** 消息片段的工具调用 */
 export interface SessionMessageToolCall {
@@ -160,7 +160,7 @@ export interface AiSessionMessageAnswerReqVO {
 
 /** AI 会话消息 SSE 事件 */
 export interface SessionStreamEvent {
-  event: string // 事件类型，枚举见 views/ai1/utils/constants.ts 的 AiSessionStreamEventEnum
+  event: string // 事件类型，枚举见 @/utils/constants 的 AiSessionStreamEventEnum
   data: any // 事件数据（JSON 解析后的结果）
   id?: string // 事件编号，断线后携带它续传
 }

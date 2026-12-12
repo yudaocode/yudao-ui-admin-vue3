@@ -5,8 +5,8 @@ import type { FormInstance } from 'element-plus'
 import type { PayAppPageItemRespVO, PayAppPageReqVO } from '@/api/pay/app'
 
 import { deleteApp, getAppPage, updateAppStatus } from '@/api/pay/app'
-import { CommonStatusEnum, PayChannelEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum, PayChannelEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import AlipayChannelForm from './modules/alipay-channel-form.vue'
 import AppForm from './modules/app-form.vue'

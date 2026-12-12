@@ -8,7 +8,7 @@ import { Handle, MarkerType, Position, VueFlow, useVueFlow } from '@vue-flow/cor
 import { Background } from '@vue-flow/background'
 
 import { updateDramaStoryboard } from '@/api/ai1/creation/drama/storyboard'
-import { isAiDramaRunning } from '@/views/ai1/utils/constants'
+import { isAiDramaRunning } from '@/utils/constants'
 
 import {
   DRAMA_RESOURCE_LABELS,

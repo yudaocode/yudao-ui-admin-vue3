@@ -4,8 +4,9 @@ import type { FormInstance } from 'element-plus'
 import type { MemberPointRecordPageReqVO, MemberPointRecordRespVO } from '@/api/member/point/record'
 
 import { getPointRecordPage } from '@/api/member/point/record'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 const { userId } = defineProps<{ userId: number }>()
 

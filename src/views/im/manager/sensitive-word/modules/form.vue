@@ -9,8 +9,8 @@ import {
   getManagerSensitiveWord,
   updateManagerSensitiveWord
 } from '@/api/im/manager/sensitive-word'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'ImSensitiveWordForm' })
 const emit = defineEmits<{ success: [] }>()

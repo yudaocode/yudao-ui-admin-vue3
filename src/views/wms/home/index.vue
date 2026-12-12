@@ -1,6 +1,6 @@
 <!-- WMS 首页 -->
 <script lang="ts" setup>
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 
 import WmsHomeInventoryCharts from './modules/wms-home-inventory-charts.vue'
@@ -11,7 +11,7 @@ defineOptions({ name: 'WmsHome' })
 
 const loading = ref(false)
 const warehouseId = ref<number>()
-const statTime = ref(formatDate(new Date()))
+const statTime = ref(formatDateTime(new Date()))
 const orderSummaryCardsRef = ref<InstanceType<typeof WmsHomeOrderSummaryCards>>()
 const orderTrendChartRef = ref<InstanceType<typeof WmsHomeOrderTrendChart>>()
 const inventoryChartsRef = ref<InstanceType<typeof WmsHomeInventoryCharts>>()
@@ -25,7 +25,7 @@ async function handleRefresh() {
       orderTrendChartRef.value?.load(warehouseId.value),
       inventoryChartsRef.value?.load(warehouseId.value)
     ])
-    statTime.value = formatDate(new Date())
+    statTime.value = formatDateTime(new Date())
   } finally {
     loading.value = false
   }

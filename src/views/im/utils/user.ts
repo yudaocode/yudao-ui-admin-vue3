@@ -14,13 +14,14 @@ import type { Conversation, Friend, Group, User } from '../home/types'
 import { countBy } from 'lodash-es'
 
 import { useUserStore } from '@/store/modules/user'
-import { CommonStatusEnum, SystemUserSexEnum } from '@/utils/constants'
 import {
+  CommonStatusEnum,
+  SystemUserSexEnum,
   ImConversationType,
   ImFriendAddSource,
-  IM_AT_ALL_NICKNAME,
   IM_AT_ALL_USER_ID
-} from './constants'
+} from '@/utils/constants'
+import { IM_AT_ALL_NICKNAME } from './constants'
 import { getCurrentUserId } from '@/utils/auth'
 import { useConversationStore } from '../home/store/conversation-store'
 import { useFriendStore } from '../home/store/friend-store'

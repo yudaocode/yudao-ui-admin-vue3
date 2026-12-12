@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { BpmUserGroupSaveReqVO } from '@/api/bpm/user-group'
 
 import { createUserGroup, getUserGroup, updateUserGroup } from '@/api/bpm/user-group'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'UserGroupForm' })

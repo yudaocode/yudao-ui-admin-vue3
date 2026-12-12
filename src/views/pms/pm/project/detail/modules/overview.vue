@@ -10,9 +10,9 @@ import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getProjectOverview } from '@/api/pms/pm/project'
 import { getProjectAnnouncementList } from '@/api/pms/pm/project/announcement'
 import { useUserStore } from '@/store/modules/user'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate, formatDateTime } from '@/utils/date'
 import { getAllPageItems } from '@/utils/page'
-import { PmsIterationStatus, PmsProjectType } from '@/views/pms/pm/utils/constants'
+import { PmsIterationStatus, PmsProjectType } from '@/utils/constants'
 import {
   formatProjectCompletionRate,
   getIterationStatusName,
@@ -169,7 +169,7 @@ onMounted(() => {
             <div>
               <div class="font-600">{{ latestAnnouncement.creatorUserName || '-' }}</div>
               <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
-                发布于 {{ formatDate(latestAnnouncement.createTime) }}
+                发布于 {{ formatDateTime(latestAnnouncement.createTime) }}
               </div>
             </div>
           </div>

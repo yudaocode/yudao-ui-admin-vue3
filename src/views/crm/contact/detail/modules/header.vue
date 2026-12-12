@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { CrmContactRespVO } from '@/api/crm/contact'
 
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 const { contact } = defineProps<{ contact: CrmContactRespVO }>()
 </script>
@@ -29,7 +29,7 @@ const { contact } = defineProps<{ contact: CrmContactRespVO }>()
       <el-descriptions-item label="职务">{{ contact.post }}</el-descriptions-item>
       <el-descriptions-item label="手机">{{ contact.mobile }}</el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(contact.createTime) }}
+        {{ formatDateTime(contact.createTime) }}
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>

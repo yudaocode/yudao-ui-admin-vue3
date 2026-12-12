@@ -9,7 +9,7 @@ import { ref } from 'vue'
 
 import { getSimpleTagList } from '@/api/mp/tag'
 import { getUserPage, syncUser } from '@/api/mp/user'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
 
 import UserForm from './modules/form.vue'

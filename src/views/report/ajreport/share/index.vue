@@ -1,13 +1,14 @@
 <!-- 报表分享列表页 -->
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import type { AjSharePageReqVO, AjShareRespVO } from '@/api/report/ajreport/share'
 import { delayShare, deleteShare, deleteShareList, getSharePage } from '@/api/report/ajreport/share'
 import { resolveShareUrl } from '../utils/constants'
 import { useClipboard } from '@/hooks/web/useClipboard'
-import { Qrcode } from '@/components/Qrcode'
+import { Qrcode } from '@/components/qrcode'
 
 defineOptions({ name: 'ReportAjShare' })
 

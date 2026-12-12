@@ -13,8 +13,8 @@ import {
   getStockTakingPlan,
   updateStockTakingPlan
 } from '@/api/mes/wm/stocktaking/plan'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MesAutoCodeRuleCode, MesWmStockTakingTypeEnum } from '@/views/mes/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmStockTakingTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import StockTakingPlanParamList from './param-list.vue'
 

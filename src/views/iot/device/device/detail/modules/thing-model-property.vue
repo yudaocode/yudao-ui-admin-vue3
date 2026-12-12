@@ -3,7 +3,7 @@
 import type { IotDevicePropertyDetailRespVO } from '@/api/iot/device/device'
 
 import { getLatestDeviceProperties } from '@/api/iot/device/device'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { formatDateTime, dateFormatter } from '@/utils/date'
 
 import DeviceDetailsThingModelPropertyHistory from './thing-model-property-history.vue'
 
@@ -201,7 +201,7 @@ onMounted(() => {
                 <div class="mb-2.5 last:mb-0">
                   <span class="text-[#717c8e] mr-2.5">更新时间</span>
                   <span class="text-[var(--el-text-color-primary)] text-[12px]">
-                    {{ item.updateTime ? formatDate(item.updateTime) : '-' }}
+                    {{ item.updateTime ? formatDateTime(item.updateTime) : '-' }}
                   </span>
                 </div>
               </div>

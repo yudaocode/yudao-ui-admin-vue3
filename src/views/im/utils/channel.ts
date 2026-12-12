@@ -1,5 +1,5 @@
 import { useChannelStore } from '../home/store/channel-store'
-import { ImConversationType } from './constants'
+import { ImConversationType } from '@/utils/constants'
 
 /**
  * 构建频道会话描述（type / targetId / name / avatar）

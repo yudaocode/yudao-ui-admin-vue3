@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { createImageViewer } from '@/components/ImageViewer'
+import { createImageViewer } from '@/components/image-viewer'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
 import { toTrustedImageUrl } from './image-url'
 

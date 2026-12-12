@@ -12,12 +12,11 @@ import {
   getOtaTaskRecordPage,
   getOtaTaskRecordStatusStatistics
 } from '@/api/iot/ota/task/record'
-import { ContentWrap } from '@/components/ContentWrap'
-import { Dialog } from '@/components/Dialog'
-import { Pagination } from '@/components/Pagination'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { IoTOtaTaskRecordStatusEnum } from '@/views/iot/utils/constants'
+import { ContentWrap } from '@/components/content-wrap'
+import { Dialog } from '@/components/dialog'
+import { Pagination } from '@/components/pagination'
+import { DICT_TYPE, IoTOtaTaskRecordStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'OtaTaskDetail' })
 const emit = defineEmits<{ success: [] }>()
@@ -151,7 +150,7 @@ defineExpose({ open })
           <DictTag :type="DICT_TYPE.IOT_OTA_TASK_STATUS" :value="detailData.status!" />
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">
-          {{ detailData.createTime ? formatDate(detailData.createTime) : '-' }}
+          {{ detailData.createTime ? formatDateTime(detailData.createTime) : '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="任务描述" :span="3">
           {{ detailData.description }}
@@ -249,7 +248,7 @@ defineExpose({ open })
           <el-table-column label="状态描述" align="center" prop="description" />
           <el-table-column label="更新时间" align="center" prop="updateTime" width="180">
             <template #default="scope">
-              {{ formatDate(scope.row.updateTime) }}
+              {{ formatDateTime(scope.row.updateTime) }}
             </template>
           </el-table-column>
           <el-table-column label="操作" align="center" width="80">

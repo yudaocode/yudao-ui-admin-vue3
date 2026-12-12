@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { Echart } from '@/components/Echart'
+import { Echart } from '@/components/echart'
 import {
   axisLimit,
   axisLabelInterval

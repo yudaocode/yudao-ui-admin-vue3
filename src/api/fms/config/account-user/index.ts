@@ -1,12 +1,5 @@
 import request from '@/config/axios'
 
-/** FMS 账套用户权限级别枚举 */
-export enum FmsAccountUserLevelEnum {
-  OWNER = 1, // 主管
-  READ = 2, // 查看者
-  WRITE = 3 // 会计
-}
-
 /** FMS 账套用户更新 Request VO */
 export interface FmsAccountUserUpdateReqVO {
   accountSetId: number // 账套编号

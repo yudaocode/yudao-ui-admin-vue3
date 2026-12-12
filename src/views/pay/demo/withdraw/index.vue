@@ -6,8 +6,8 @@ import type { PayDemoWithdrawRespVO } from '@/api/pay/demo/withdraw'
 
 import { getDemoWithdrawPage, transferDemoWithdraw } from '@/api/pay/demo/withdraw'
 import { useMessage } from '@/hooks/web/useMessage'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import DemoWithdrawForm from './modules/form.vue'
 

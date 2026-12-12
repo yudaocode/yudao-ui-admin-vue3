@@ -17,7 +17,8 @@ import { CircleClose, Search } from '@element-plus/icons-vue'
 import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
 
 import { getStockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 
 import StockTakingPlanSelectDialog from './select-dialog.vue'
 

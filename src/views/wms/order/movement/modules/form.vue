@@ -15,7 +15,7 @@ import {
 } from '@/api/wms/order/movement'
 import { InventorySelect } from '@/views/wms/inventory/components'
 import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
-import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
+import { OrderStatusEnum, OrderUpdateStatusList } from '@/utils/constants'
 import {
   dividePrice,
   formatQuantity,

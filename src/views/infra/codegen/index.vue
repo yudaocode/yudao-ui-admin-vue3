@@ -14,7 +14,7 @@ import {
 } from '@/api/infra/codegen'
 import { getDataSourceConfigList } from '@/api/infra/data-source-config'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import ImportTable from './modules/import-table.vue'
 import PreviewCode from './modules/preview-code.vue'

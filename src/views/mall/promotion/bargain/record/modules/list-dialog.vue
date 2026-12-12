@@ -3,7 +3,7 @@ import type { BargainHelpRespVO } from '@/api/mall/promotion/bargain/bargain-hel
 
 import { getBargainHelpPage } from '@/api/mall/promotion/bargain/bargain-help'
 import { fenToYuanFormat } from '@/utils/formatter'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 /** 助力列表 */
 defineOptions({ name: 'BargainRecordListDialog' })

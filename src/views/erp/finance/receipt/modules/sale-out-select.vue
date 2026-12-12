@@ -8,7 +8,7 @@ import type { ErpSaleOutPageReqVO, ErpSaleOutRespVO } from '@/api/erp/sale/out'
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getSaleOutPage } from '@/api/erp/sale/out'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 
 defineOptions({ name: 'SaleOutReceiptEnableList' })
 const emit = defineEmits<{ success: [value: ErpSaleOutRespVO[]] }>()

@@ -3,7 +3,7 @@
 import type { AiModelRespVO } from '@/api/ai1/model'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
 
-import { AiDramaStatusEnum } from '@/views/ai1/utils/constants'
+import { AiDramaStatusEnum } from '@/utils/constants'
 import { getVideoModelCapability } from '@/views/ai1/utils/video'
 
 import {
@@ -165,7 +165,7 @@ const errorMessage = computed(() => {
           </div>
         </el-form-item>
         <el-form-item v-if="node.kind === 'image'" label="参考图">
-          <UploadImg v-model="node.data.url" height="96px" width="96px" :file-size="10" />
+          <ImageUpload v-model="node.data.url" height="96px" width="96px" :max-size="10" />
         </el-form-item>
         <el-form-item v-if="modelOptions.length" label="模型">
           <el-select v-model="node.data.modelId" filterable clearable class="!w-full">

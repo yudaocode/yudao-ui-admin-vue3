@@ -123,9 +123,9 @@
 
 <script setup lang="ts">
 import * as ResignApplyApi from '@/api/oa/resign'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaResignApplyForm from './OaResignApplyForm.vue'
 import OaResignApplyDetail from './OaResignApplyDetail.vue'
 

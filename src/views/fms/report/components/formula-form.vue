@@ -9,11 +9,11 @@ import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import { updateBalanceSheetFormula } from '@/api/fms/report/balance-sheet'
 import { updateCashFlowAdjustmentFormula } from '@/api/fms/report/cash-flow-statement'
 import { updateIncomeStatementFormula } from '@/api/fms/report/income-statement'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, FMS_FORMULA_RULE, FMS_SUBJECT_STATUS } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { treeToList } from '@/utils/tree'
 import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_FORMULA_RULE, FMS_SUBJECT_STATUS } from '@/views/fms/utils/constants'
 import { formatMoney } from '@/views/fms/utils/format'
 
 defineOptions({ name: 'FmsReportFormulaForm' })

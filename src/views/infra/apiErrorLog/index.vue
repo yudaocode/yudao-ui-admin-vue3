@@ -9,10 +9,10 @@ import {
   getApiErrorLogPage,
   updateApiErrorLogStatus
 } from '@/api/infra/api-error-log'
-import { InfraApiErrorLogProcessStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, InfraApiErrorLogProcessStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import ApiErrorLogDetail from './modules/detail.vue'
 

@@ -3,7 +3,8 @@
 import type { BannerUpdateReqVO } from '@/api/mall/promotion/banner'
 
 import { createBanner, getBanner, updateBanner } from '@/api/mall/promotion/banner'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 const emit = defineEmits<{ success: [] }>()
 
@@ -108,7 +109,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="24">
           <el-form-item label="图片" prop="picUrl">
-            <UploadImg v-model="formData.picUrl" />
+            <ImageUpload v-model="formData.picUrl" />
           </el-form-item>
         </el-col>
         <el-col :span="24">

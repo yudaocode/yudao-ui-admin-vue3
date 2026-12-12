@@ -3,7 +3,7 @@
 import type { CrmContractRespVO } from '@/api/crm/contract'
 
 import { erpPriceInputFormatter } from '@/utils'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'ContractDetailsHeader' })
 defineProps<{ contract: CrmContractRespVO }>()
@@ -34,7 +34,7 @@ defineProps<{ contract: CrmContractRespVO }>()
         {{ erpPriceInputFormatter(contract.totalPrice) }}
       </el-descriptions-item>
       <el-descriptions-item label="下单时间">
-        {{ formatDate(contract.orderDate) }}
+        {{ formatDateTime(contract.orderDate) }}
       </el-descriptions-item>
       <el-descriptions-item label="回款金额（元）">
         {{ erpPriceInputFormatter(contract.totalReceivablePrice) }}

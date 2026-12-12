@@ -6,7 +6,7 @@
  * @LastEditTime: 2023-3-9 17:38:44
 -->
 <script lang="ts" setup>
-import { Echart } from '@/components/Echart'
+import { Echart } from '@/components/echart'
 import {
   applyAxisLimit,
   applyYAxisLabelWidth,

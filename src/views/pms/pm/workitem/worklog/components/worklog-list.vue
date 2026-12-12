@@ -2,7 +2,7 @@
 import type { PmsWorkItemWorkLogSummaryRespVO } from '@/api/pms/pm/workitem/worklog'
 
 import { getWorkItemWorkLogSummary } from '@/api/pms/pm/workitem/worklog'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { formatWorkHours } from '@/views/pms/pm/utils/format'
 
 import WorkItemWorkLogForm from './worklog-form.vue'

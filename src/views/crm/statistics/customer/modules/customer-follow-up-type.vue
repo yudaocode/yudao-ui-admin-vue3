@@ -10,7 +10,8 @@ import { sumBy } from 'lodash-es'
 
 import { getFollowUpSummaryByType } from '@/api/crm/statistics/customer'
 import { erpCalculatePercentage } from '@/utils'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 
 defineOptions({ name: 'CustomerFollowupType' })
 

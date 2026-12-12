@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { ConfigPageReqVO, ConfigRespVO } from '@/api/infra/config'
 
 import { deleteConfig, deleteConfigList, exportConfig, getConfigPage } from '@/api/infra/config'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import ConfigForm from './modules/form.vue'
 

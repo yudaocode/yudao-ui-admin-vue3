@@ -7,10 +7,10 @@
         <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="leave.type" />
       </el-descriptions-item>
       <el-descriptions-item label="开始时间">
-        {{ formatDate(leave.startTime) || '-' }}
+        {{ formatDateTime(leave.startTime) || '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="结束时间">
-        {{ formatDate(leave.endTime) || '-' }}
+        {{ formatDateTime(leave.endTime) || '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="请假天数">{{ leave.day }} 天</el-descriptions-item>
       <el-descriptions-item label="审批状态">
@@ -34,8 +34,8 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import * as AttendanceLeaveApi from '@/api/hrm/attendance/leave'
 
 defineOptions({ name: 'HrmAttendanceLeaveProcessDetail' })

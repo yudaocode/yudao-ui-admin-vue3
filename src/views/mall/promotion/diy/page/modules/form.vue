@@ -95,7 +95,7 @@ defineExpose({ open })
         <el-input v-model="formData.remark" placeholder="请输入备注" />
       </el-form-item>
       <el-form-item label="预览图" prop="previewPicUrls">
-        <UploadImgs v-model="formData.previewPicUrls" />
+        <ImageUpload multiple v-model="formData.previewPicUrls" />
       </el-form-item>
     </el-form>
     <template #footer>

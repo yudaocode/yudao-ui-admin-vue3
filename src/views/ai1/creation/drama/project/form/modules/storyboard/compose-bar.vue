@@ -2,9 +2,8 @@
 <script setup lang="ts">
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 import { formatDramaDuration } from '@/views/ai1/utils/format'
 
 import { DramaComposePanel } from '../../../components'

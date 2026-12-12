@@ -5,12 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 
 import { getDeviceMessagePairPage } from '@/api/iot/device/device'
-import { defaultShortcuts, formatDate } from '@/utils/formatTime'
-import {
-  getEventTypeLabel,
-  IotDeviceMessageMethodEnum,
-  IoTThingModelTypeEnum
-} from '@/views/iot/utils/constants'
+import { formatDateTime, defaultShortcuts } from '@/utils/date'
+import { IotDeviceMessageMethodEnum, IoTThingModelTypeEnum } from '@/utils/constants'
+import { getEventTypeLabel } from '@/views/iot/utils/constants'
 
 const props = defineProps<{
   deviceId: number
@@ -158,7 +155,7 @@ onMounted(() => {
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="上报时间" align="center" prop="reportTime" width="180px">
         <template #default="scope">
-          {{ scope.row.request?.reportTime ? formatDate(scope.row.request.reportTime) : '-' }}
+          {{ scope.row.request?.reportTime ? formatDateTime(scope.row.request.reportTime) : '-' }}
         </template>
       </el-table-column>
       <el-table-column label="标识符" align="center" prop="identifier" width="160px">

@@ -3,8 +3,8 @@
 import type { MesDvCheckRecordPageReqVO, MesDvCheckRecordRespVO } from '@/api/mes/dv/check-record'
 
 import { getCheckRecordPage } from '@/api/mes/dv/check-record'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'MachineryCheckRecordList' })
 

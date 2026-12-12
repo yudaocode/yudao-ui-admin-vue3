@@ -5,8 +5,8 @@ import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
 import { deleteReceivable, getReceivablePageByCustomer } from '@/api/crm/receivable'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter2 } from '@/utils/date'
 
 import ReceivableForm from './form.vue'
 

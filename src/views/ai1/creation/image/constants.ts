@@ -1,3 +1,5 @@
+import { AiImageModeEnum, AiImagePlatformEnum } from '@/utils/constants'
+
 /**
  * AI 绘图：模型能力常量
  *
@@ -6,28 +8,6 @@
  * 3. 决定表单显示哪些字段、可选值与上限；后端只做 VO 的必要校验
  * 4. 「已登记」不代表已与真实上游联调
  */
-
-/** AI 绘图涉及的平台（与后端 AiPlatformEnum 的 platform 一致） */
-export const AiImagePlatformEnum = {
-  OPENAI: 'OPENAI',
-  ALIBABA: 'ALIBABA',
-  SILICONFLOW: 'SILICONFLOW',
-  STABILITYAI: 'STABILITYAI',
-  BYTEDANCE: 'BYTEDANCE',
-  MIDJOURNEY: 'MIDJOURNEY'
-}
-
-/** AI 绘图的生成方式（与后端 AiImageModeEnum 一致） */
-export const AiImageModeEnum = {
-  DRAW: 10, // AI 生图：通用模型，含 Seedream
-  MIDJOURNEY_IMAGINE: 20, // MJ 文生图
-  MIDJOURNEY_IMAGE: 21, // MJ 图生图
-  MIDJOURNEY_BLEND: 22, // MJ 融图
-  MIDJOURNEY_SWAP_FACE: 23, // MJ 换脸
-  MIDJOURNEY_CONSISTENCY: 24, // MJ 一致性
-  MIDJOURNEY_ACTION: 30, // MJ 按钮动作
-  MIDJOURNEY_MODAL: 31 // MJ 局部重绘
-}
 
 /** AI 绘图输入图片的角色（与后端 AiImageInputRoleEnum 一致） */
 export const AiImageInputRoleEnum = {

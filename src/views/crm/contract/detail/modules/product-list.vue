@@ -3,7 +3,7 @@
 import type { CrmContractRespVO } from '@/api/crm/contract'
 
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 const { contract } = defineProps<{
   contract: CrmContractRespVO

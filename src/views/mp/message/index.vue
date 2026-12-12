@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { MpMessagePageReqVO, MpMessageRespVO } from '@/api/mp/message'
 
 import { getMessagePage } from '@/api/mp/message'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE, MpMsgType } from '@/utils/constants'
+import { getStrDictOptions } from '@/utils/dict'
 import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
-import { MsgType, WxMsg } from '@/views/mp/components/wx-msg'
+import { WxMsg } from '@/views/mp/components/wx-msg'
 
 import MessageTable from './modules/message-table.vue'
 
@@ -21,7 +22,7 @@ const queryParams = reactive<MpMessagePageReqVO>({
   pageSize: 10,
   openid: '',
   accountId: -1,
-  type: MsgType.Text,
+  type: MpMsgType.Text,
   createTime: [] as string[]
 })
 const queryFormRef = ref<FormInstance>()

@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PayDemoOrderCreateReqVO, PayDemoOrderRespVO } from '@/api/pay/demo/order'
 
 import { createDemoOrder, getDemoOrderPage, refundDemoOrder } from '@/api/pay/demo/order'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime, dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'PayDemoOrder' })
 
@@ -183,7 +183,7 @@ onMounted(handleRefresh)
       />
       <el-table-column label="退款时间" align="center" prop="refundTime" width="180">
         <template #default="scope">
-          <span v-if="scope.row.refundTime">{{ formatDate(scope.row.refundTime) }}</span>
+          <span v-if="scope.row.refundTime">{{ formatDateTime(scope.row.refundTime) }}</span>
           <span v-else-if="scope.row.payRefundId">退款中，等待退款结果</span>
         </template>
       </el-table-column>

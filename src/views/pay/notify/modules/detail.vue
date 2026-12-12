@@ -2,8 +2,8 @@
 import type { PayNotifyTaskDetailRespVO } from '@/api/pay/notify'
 
 import { getNotifyTaskDetail } from '@/api/pay/notify'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'PayNotifyDetail' })
 
@@ -57,17 +57,17 @@ defineExpose({ open })
       </el-descriptions-item>
 
       <el-descriptions-item label="最后通知时间">
-        {{ formatDate(detailData.lastExecuteTime) }}
+        {{ formatDateTime(detailData.lastExecuteTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="下次通知时间">
-        {{ formatDate(detailData.nextNotifyTime) }}
+        {{ formatDateTime(detailData.nextNotifyTime) }}
       </el-descriptions-item>
 
       <el-descriptions-item label="创建时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="更新时间">
-        {{ formatDate(detailData.updateTime) }}
+        {{ formatDateTime(detailData.updateTime) }}
       </el-descriptions-item>
     </el-descriptions>
 
@@ -86,7 +86,7 @@ defineExpose({ open })
           <el-table-column label="通知次数" align="center" prop="notifyTimes" />
           <el-table-column label="通知时间" align="center" prop="lastExecuteTime" width="180">
             <template #default="scope">
-              <span>{{ formatDate(scope.row.createTime) }}</span>
+              <span>{{ formatDateTime(scope.row.createTime) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="响应结果" align="center" prop="response" />

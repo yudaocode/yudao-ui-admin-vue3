@@ -21,13 +21,15 @@ import { defineStore, acceptHMRUpdate } from 'pinia'
 import { getCurrentUserId, getRefreshToken } from '@/utils/auth'
 
 import {
-  ImWebSocketMessageType,
   ImMessageStatus,
   ImMessageReceiptStatus,
   ImContentType,
   ImConversationType,
   ImRtcCallMediaType,
-  ImRtcParticipantStatus,
+  ImRtcParticipantStatus
+} from '@/utils/constants'
+import {
+  ImWebSocketMessageType,
   isFriendChatTip,
   isFriendNotification,
   isGroupRequestNotification,

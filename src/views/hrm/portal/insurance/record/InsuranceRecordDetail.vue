@@ -65,9 +65,8 @@
 
 <script lang="ts" setup>
 import type { TableColumnCtx } from 'element-plus'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import * as InsuranceRecordApi from '@/api/hrm/portal/insurance/record'
-import { HrmInsuranceSchemeType } from '@/views/hrm/utils/constants'
 import { formatHrmMoney, formatHrmRate } from '@/views/hrm/utils/format'
 
 defineOptions({ name: 'HrmPortalInsuranceRecordDetail' })

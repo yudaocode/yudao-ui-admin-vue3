@@ -5,7 +5,7 @@
 <script lang="ts" setup>
 import { BoxplotChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
-import { Echart } from '@/components/Echart'
+import { Echart } from '@/components/echart'
 import { useFlowChartData } from '../flow/use-flow-chart-data'
 import {
   buildBoxplotData,

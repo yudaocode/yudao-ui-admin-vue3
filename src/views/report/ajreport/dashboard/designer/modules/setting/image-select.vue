@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { UploadInstance, UploadRequestOptions } from 'element-plus'
 import * as FileApi from '@/api/infra/file'
-import { useUpload } from '@/components/UploadFile/src/useUpload'
+import { useUpload } from '@/components/upload/use-upload'
 
 defineOptions({ name: 'ImageSelect' })
 

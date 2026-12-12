@@ -73,7 +73,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { formatDate, dateFormatter } from '@/utils/date'
 import * as SalarySlipSendRecordApi from '@/api/hrm/salary/slip/send-record'
 import { formatHrmYearMonth } from '@/views/hrm/utils/format'
 

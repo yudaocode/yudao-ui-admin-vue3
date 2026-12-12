@@ -6,7 +6,7 @@
         <DictTag :type="DICT_TYPE.OA_OFFICIAL_DOC_RECEIVE_TYPE" :value="detail.receiveType ?? ''" />
       </el-descriptions-item>
       <el-descriptions-item label="收文时间">
-        {{ detail.receiveTime ? formatDate(detail.receiveTime) : '' }}
+        {{ detail.receiveTime ? formatDateTime(detail.receiveTime) : '' }}
       </el-descriptions-item>
       <!-- 关联发文信息 -->
       <template v-if="detail.sendId">
@@ -25,7 +25,7 @@
       <el-descriptions-item label="领导批示">{{ detail.instruction }}</el-descriptions-item>
       <el-descriptions-item label="办理结果">{{ detail.result }}</el-descriptions-item>
       <el-descriptions-item label="办理期限">
-        {{ detail.deadlineTime ? formatDate(detail.deadlineTime) : '' }}
+        {{ detail.deadlineTime ? formatDateTime(detail.deadlineTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="内容摘要">{{ detail.summary }}</el-descriptions-item>
       <el-descriptions-item label="备注">{{ detail.remark }}</el-descriptions-item>
@@ -63,13 +63,13 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ detail.createTime ? formatDate(detail.createTime) : '' }}
+        {{ detail.createTime ? formatDateTime(detail.createTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detail.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.fileUrls || []" disabled :is-show-tip="false" />
       </el-descriptions-item>
       <el-descriptions-item label="正式公文" :span="2">
-        <UploadFile :model-value="detail.formalFileUrl || ''" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.formalFileUrl || ''" disabled :is-show-tip="false" />
       </el-descriptions-item>
       <el-descriptions-item v-if="detail.sendId" label="关联发文" :span="2">
         <el-button type="primary" link @click="openSendDetail">查看关联发文</el-button>
@@ -91,11 +91,10 @@
 import { parseId } from '@/utils/id'
 
 import * as ReceiveApi from '@/api/oa/officialdoc/receive'
-import { DICT_TYPE } from '@/utils/dict'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
 import OaOfficialDocSendDetail from '../../send/OaOfficialDocSendDetail.vue'
-import { FilePreview } from '@/components/FilePreview'
+import { FilePreview } from '@/components/file-preview'
 
 defineOptions({ name: 'OaOfficialDocReceiveBusinessDetail' })
 

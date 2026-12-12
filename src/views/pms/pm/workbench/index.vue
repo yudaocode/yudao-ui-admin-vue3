@@ -17,15 +17,11 @@ import {
 } from '@/api/pms/pm/workbench'
 import { getWorkItem, updateWorkItem, updateWorkItemStatus } from '@/api/pms/pm/workitem'
 import { getWorkItemStatusList } from '@/api/pms/pm/workitem/status'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, PmsWorkItemStatusType, PmsWorkItemType } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
 import { IterationSelect } from '@/views/pms/pm/iteration/components'
-import {
-  PmsWorkbenchTab,
-  PmsWorkbenchTabOptions,
-  PmsWorkItemStatusType,
-  PmsWorkItemType
-} from '@/views/pms/pm/utils/constants'
+import { PmsWorkbenchTab, PmsWorkbenchTabOptions } from '@/views/pms/pm/utils/constants'
 import { getIterationStatusName, getPriorityName } from '@/views/pms/pm/utils/format'
 import { WorkItemDetail } from '@/views/pms/pm/workitem/detail/components'
 
@@ -502,13 +498,13 @@ onBeforeUnmount(() => {
             link
             @click="startQuickEdit(scope.row, 'endTime')"
           >
-            {{ formatDate(scope.row.endTime) || '未设置' }}
+            {{ formatDateTime(scope.row.endTime) || '未设置' }}
           </el-button>
-          <span v-else>{{ formatDate(scope.row.endTime) || '-' }}</span>
+          <span v-else>{{ formatDateTime(scope.row.endTime) || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="创建日期" width="180">
-        <template #default="scope">{{ formatDate(scope.row.createTime) }}</template>
+        <template #default="scope">{{ formatDateTime(scope.row.createTime) }}</template>
       </el-table-column>
     </el-table>
 
@@ -527,10 +523,10 @@ onBeforeUnmount(() => {
       </el-table-column>
       <el-table-column label="所属项目" min-width="180" prop="projectName" />
       <el-table-column align="center" label="开始日期" width="180">
-        <template #default="scope">{{ formatDate(scope.row.startTime) }}</template>
+        <template #default="scope">{{ formatDateTime(scope.row.startTime) }}</template>
       </el-table-column>
       <el-table-column align="center" label="截止日期" width="180">
-        <template #default="scope">{{ formatDate(scope.row.endTime) }}</template>
+        <template #default="scope">{{ formatDateTime(scope.row.endTime) }}</template>
       </el-table-column>
     </el-table>
 

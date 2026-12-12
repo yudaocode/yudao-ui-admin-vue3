@@ -7,9 +7,10 @@ import type { SmsLogPageReqVO, SmsLogRespVO } from '@/api/system/sms/smsLog'
 
 import { getSimpleSmsChannelList } from '@/api/system/sms/smsChannel'
 import { exportSmsLog, getSmsLogPage } from '@/api/system/sms/smsLog'
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { formatDateTime, dateFormatter } from '@/utils/date'
 
 import SmsLogDetail from './modules/detail.vue'
 
@@ -225,13 +226,13 @@ onMounted(async () => {
       <el-table-column label="发送状态" align="center" width="180">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.SYSTEM_SMS_SEND_STATUS" :value="scope.row.sendStatus" />
-          <div>{{ formatDate(scope.row.sendTime) }}</div>
+          <div>{{ formatDateTime(scope.row.sendTime) }}</div>
         </template>
       </el-table-column>
       <el-table-column label="接收状态" align="center" width="180">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.SYSTEM_SMS_RECEIVE_STATUS" :value="scope.row.receiveStatus" />
-          <div>{{ formatDate(scope.row.receiveTime) }}</div>
+          <div>{{ formatDateTime(scope.row.receiveTime) }}</div>
         </template>
       </el-table-column>
       <el-table-column label="短信渠道" align="center" width="120">

@@ -8,8 +8,8 @@ import type {
 } from '@/api/iot/device/opcua/config'
 
 import { saveDeviceOpcUaConfig } from '@/api/iot/device/opcua/config'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import {
   OpcUaAuthTypeEnum,
   OpcUaAuthTypeOptions,

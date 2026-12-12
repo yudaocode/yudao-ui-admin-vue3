@@ -8,8 +8,9 @@ import type {
 } from '@/api/im/manager/message/private'
 
 import { getManagerPrivateMessagePage } from '@/api/im/manager/message/private'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { MESSAGE_PRIVATE_READ_ENABLED } from '@/views/im/utils/config'
 import { UserSelectV2 } from '@/views/system/user/components'

@@ -4,7 +4,8 @@ import type { FormInstance } from 'element-plus'
 import type { CodegenColumnRespVO, CodegenTableRespVO } from '@/api/infra/codegen'
 
 import { createEmptyCodegenTableRespVO, getCodegenTableList } from '@/api/infra/codegen'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { MenuSelect } from '@/views/system/menu/components'
 
 defineOptions({ name: 'InfraCodegenGenerateInfoForm' })

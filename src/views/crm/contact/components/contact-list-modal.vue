@@ -5,7 +5,7 @@ import type { FormInstance, TableInstance } from 'element-plus'
 import type { CrmContactPageReqVO, CrmContactRespVO } from '@/api/crm/contact'
 
 import { getContactPageByCustomer } from '@/api/crm/contact'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 import ContactForm from './form.vue'
 

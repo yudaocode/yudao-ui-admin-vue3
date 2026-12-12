@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { UserRespVO } from '@/api/system/user'
 
 import { getUserPage } from '@/api/system/user'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { DeptTreeSelect } from '@/views/system/dept/components'
 
 const emits = defineEmits<{

@@ -111,9 +111,10 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import * as AttendanceStatisticsApi from '@/api/hrm/attendance/statistics'
 import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmDays, formatHrmMoney } from '@/views/hrm/utils/format'

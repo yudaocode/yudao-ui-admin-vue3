@@ -6,9 +6,8 @@ import type { MesMdVendorRespVO, MesMdVendorSaveReqVO } from '@/api/mes/md/vendo
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createVendor, getVendor, updateVendor } from '@/api/mes/md/vendor'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import { DICT_TYPE, CommonStatusEnum, MesAutoCodeRuleCode } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 
 import VendorItemReceiptLineList from './item-receipt-line-list.vue'
 import VendorItemReceiptList from './item-receipt-list.vue'

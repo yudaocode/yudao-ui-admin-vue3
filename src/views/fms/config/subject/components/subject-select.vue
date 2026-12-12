@@ -5,7 +5,7 @@ import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import { parseId } from '@/utils/id'
 import { treeToList } from '@/utils/tree'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_SUBJECT_STATUS } from '@/views/fms/utils/constants'
+import { FMS_SUBJECT_STATUS } from '@/utils/constants'
 
 defineOptions({ name: 'FmsSubjectSelect' })
 

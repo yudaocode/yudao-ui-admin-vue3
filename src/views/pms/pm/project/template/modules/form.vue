@@ -17,13 +17,8 @@ import {
   getProjectTemplate,
   updateProjectTemplate
 } from '@/api/pms/pm/project/template'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import {
-  PmsProjectType,
-  PmsWorkItemStatusType,
-  PmsWorkItemType
-} from '@/views/pms/pm/utils/constants'
+import { DICT_TYPE, CommonStatusEnum, PmsProjectType, PmsWorkItemStatusType, PmsWorkItemType } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { getWorkItemTypeCode } from '@/views/pms/pm/utils/format'
 
 defineOptions({ name: 'PmsProjectTemplateForm' })

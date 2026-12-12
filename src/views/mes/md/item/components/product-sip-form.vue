@@ -10,8 +10,8 @@ import {
   getProductSipListByItemId,
   updateProductSip
 } from '@/api/mes/md/item/product-sip'
-import { createImageViewer } from '@/components/ImageViewer'
-import { UploadImg } from '@/components/UploadFile'
+import { createImageViewer } from '@/components/image-viewer'
+import { ImageUpload } from '@/components/upload'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
 
 defineOptions({ name: 'MdProductSipForm' })
@@ -229,7 +229,7 @@ watch(
           <ProProcessSelect v-model="formData.processId" />
         </el-form-item>
         <el-form-item label="图片" prop="url">
-          <UploadImg v-model="formData.url" :limit="1" :is-show-tip="false" />
+          <ImageUpload v-model="formData.url" :max-number="1" :is-show-tip="false" />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />

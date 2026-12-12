@@ -10,7 +10,7 @@ import {
   getDemo02CategoryList
 } from '@/api/infra/demo/demo02'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { eachTree, handleTree } from '@/utils/tree'
 
 import Demo02CategoryForm from './modules/form.vue'

@@ -29,16 +29,16 @@
         {{ detailData.contractParty }}
       </el-descriptions-item>
       <el-descriptions-item label="预计用印时间">
-        {{ detailData.expectedUseTime ? formatDate(detailData.expectedUseTime) : '' }}
+        {{ detailData.expectedUseTime ? formatDateTime(detailData.expectedUseTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="实际用印时间">
-        {{ detailData.actualUseTime ? formatDate(detailData.actualUseTime) : '' }}
+        {{ detailData.actualUseTime ? formatDateTime(detailData.actualUseTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item v-if="detailData.mode === OaSealUseMode.BORROW" label="预计归还时间">
-        {{ detailData.expectedReturnTime ? formatDate(detailData.expectedReturnTime) : '' }}
+        {{ detailData.expectedReturnTime ? formatDateTime(detailData.expectedReturnTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item v-if="detailData.mode === OaSealUseMode.BORROW" label="实际归还时间">
-        {{ detailData.actualReturnTime ? formatDate(detailData.actualReturnTime) : '' }}
+        {{ detailData.actualReturnTime ? formatDateTime(detailData.actualReturnTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="备注">{{ detailData.remark }}</el-descriptions-item>
       <el-descriptions-item label="审批状态">
@@ -64,7 +64,7 @@
         <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData.urgent ?? ''" />
       </el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detailData.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detailData.fileUrls || []" disabled :is-show-tip="false" />
       </el-descriptions-item>
     </el-descriptions>
   </div>
@@ -74,10 +74,13 @@
 import { parseId } from '@/utils/id'
 
 import * as SealApplyApi from '@/api/oa/seal/apply'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { OaSealApplyType, OaSealUseMode } from '@/views/oa/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import {
+  DICT_TYPE,
+  BpmProcessInstanceStatus,
+  OaSealApplyType,
+  OaSealUseMode
+} from '@/utils/constants'
 
 defineOptions({ name: 'OaSealApplyDetail' })
 

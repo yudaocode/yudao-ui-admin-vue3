@@ -4,7 +4,8 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotThingModelPageReqVO, IotThingModelRespVO } from '@/api/iot/thing-model'
 
 import { deleteThingModel, getThingModelPage } from '@/api/iot/thing-model'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { getDataTypeOptionsLabel, IOT_PROVIDE_KEY } from '@/views/iot/utils/constants'
 
 import { DataDefinition } from './components'

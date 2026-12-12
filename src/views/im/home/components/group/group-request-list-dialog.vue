@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { getGroupRequestListByGroupId } from '@/api/im/group/request'
-import { ImGroupRequestHandleResult } from '@/views/im/utils/constants'
+import { ImGroupRequestHandleResult } from '@/utils/constants'
 import { useGroupRequestStore } from '../../store/group-request-store'
 import UserAvatar from '../user/user-avatar.vue'
 

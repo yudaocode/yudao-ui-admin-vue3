@@ -1,8 +1,8 @@
 declare module 'vue' {
   export interface GlobalComponents {
-    Icon: (typeof import('@/components/Icon'))['Icon']
-    DictTag: (typeof import('@/components/DictTag'))['DictTag']
-    Permission: (typeof import('@/components/Permission'))['Permission']
+    Icon: (typeof import('@/components/icon'))['Icon']
+    DictTag: (typeof import('@/components/dict-tag'))['DictTag']
+    Permission: (typeof import('@/components/permission'))['Permission']
   }
 }
 

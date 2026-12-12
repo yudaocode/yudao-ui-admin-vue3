@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { MesQcTemplatePageReqVO, MesQcTemplateRespVO } from '@/api/mes/qc/template'
 
 import { deleteTemplate, exportTemplate, getTemplatePage } from '@/api/mes/qc/template'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import TemplateForm from './modules/form.vue'
 

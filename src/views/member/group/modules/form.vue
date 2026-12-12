@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { MemberGroupUpdateReqVO } from '@/api/member/group'
 
 import { createGroup, getGroup, updateGroup } from '@/api/member/group'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 const emit = defineEmits<{ success: [] }>()
 

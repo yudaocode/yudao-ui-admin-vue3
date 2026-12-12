@@ -167,9 +167,9 @@
 </template>
 <script setup lang="ts">
 import * as SendApi from '@/api/oa/officialdoc/send'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaOfficialDocSendForm from './OaOfficialDocSendForm.vue'
 import OaOfficialDocSendDetail from './OaOfficialDocSendDetail.vue'
 

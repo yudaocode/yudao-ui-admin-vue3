@@ -1,10 +1,10 @@
 <!-- AI 工作流运行列表页 -->
 <script setup lang="ts">
 import type { AiWorkflowRespVO } from '@/api/ai1/workflow'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { deleteWorkflow, getWorkflow, getWorkflowPage } from '@/api/ai1/workflow'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { WorkflowRunDrawer, WorkflowRunRecordList } from './components'
 import { parseWorkflowGraph } from './utils/graph'
 

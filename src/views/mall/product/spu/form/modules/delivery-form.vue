@@ -8,8 +8,8 @@ import type { DeliveryExpressTemplateSimpleRespVO } from '@/api/mall/trade/deliv
 
 import { getSimpleDeliveryExpressTemplateList } from '@/api/mall/trade/delivery/express-template'
 import { copyValueToTarget } from '@/utils'
-import { DeliveryTypeEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'ProductDeliveryForm' })

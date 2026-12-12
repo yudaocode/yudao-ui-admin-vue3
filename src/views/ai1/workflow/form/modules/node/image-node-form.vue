@@ -2,10 +2,8 @@
 <script setup lang="ts">
 import type { AiModelRespVO } from '@/api/ai1/model'
 import { getSimpleModelList } from '@/api/ai1/model'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum, AiImageModeEnum, AiImagePlatformEnum } from '@/utils/constants'
 import {
-  AiImageModeEnum,
-  AiImagePlatformEnum,
   MJ_DEFAULT_VERSION,
   MJ_RATIOS,
   MJ_VERSIONS,

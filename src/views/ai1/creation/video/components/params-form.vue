@@ -8,7 +8,7 @@ import {
   AiVideoQualityOptions,
   AiVideoShotTypeOptions,
   AiVideoTypeEnum
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
 
 defineOptions({ name: 'AiVideoParamsForm' })
 

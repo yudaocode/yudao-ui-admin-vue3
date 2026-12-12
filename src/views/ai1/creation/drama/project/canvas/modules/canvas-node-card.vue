@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { Handle, Position } from '@vue-flow/core'
 
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 import {
   DRAMA_CANVAS_ICONS as ICONS,

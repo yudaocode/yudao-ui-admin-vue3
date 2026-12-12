@@ -1,6 +1,7 @@
 <!-- SkyWalking 链路追踪页 -->
 <script lang="ts" setup>
 import { getConfigValueByKey } from '@/api/infra/config'
+import { IFrame } from '@/components/iframe'
 
 defineOptions({ name: 'InfraSkyWalking' })
 

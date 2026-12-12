@@ -23,8 +23,8 @@ import type {
 import { set, get } from 'lodash-es'
 import { getSlot } from '@/utils/tsxHelper'
 import TableActions from './components/TableActions.vue'
-import { Icon } from '@/components/Icon'
-import { DictTag } from '@/components/DictTag'
+import { Icon } from '@/components/icon'
+import { DictTag } from '@/components/dict-tag'
 
 export default defineComponent({
   name: 'Table',
@@ -562,7 +562,7 @@ export default defineComponent({
 
     // 视频播放器在点击预览时才动态加载，不增加普通表格的初始负担
     const openVideoViewer = async (url: string) => {
-      const { createVideoViewer } = await import('@/components/VideoPlayer')
+      const { createVideoViewer } = await import('@/components/video-player')
       createVideoViewer({ url })
     }
 

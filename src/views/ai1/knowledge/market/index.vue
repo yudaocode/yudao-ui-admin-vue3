@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
 
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import { useUserStore } from '@/store/modules/user'
 import { getKnowledgeMarketPage } from '@/api/ai1/knowledge'
 import { MarketCard } from '@/views/ai1/components'

@@ -255,12 +255,13 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as NodeApi from '@/api/oa/file/node'
 import * as FavoriteApi from '@/api/oa/file/favorite'
 import { useUserStore } from '@/store/modules/user'
 import { formatFileSize, getFileIcon } from '@/utils/file'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import OaFileNodeForm from './OaFileNodeForm.vue'
 import OaFilePreview from './OaFilePreview.vue'

@@ -1,5 +1,11 @@
 import type { Router } from 'vue-router'
 import type { SqlParamHint } from './sql-completion'
+import {
+  AJ_DOCUMENT_TYPES,
+  AJ_PERMISSION,
+  AJ_REPORT_TYPE,
+  AJ_TRANSFORM_TYPE
+} from '@/utils/constants'
 
 /**
  * AJ-Report 一期页面用到的常量。
@@ -22,15 +28,6 @@ export const AJ_MONGODB_DATA_SOURCE_TYPES = ['mongodb']
 /** Redis 数据源类型，与后端 AjDataSourceTypeEnum 的 Family.REDIS 一致：数据集的查询是 JSON 查询配置，见后端 AjRedisExecutor */
 export const AJ_REDIS_DATA_SOURCE_TYPES = ['redis']
 
-/** 数据源的执行方式，与后端 AjDataSourceTypeEnum.Family 一致：数据集表单按它切换查询写法、参数说明和补全 */
-export const AJ_DATA_SOURCE_FAMILY = {
-  JDBC: 'jdbc',
-  HTTP: 'http',
-  MONGODB: 'mongodb',
-  REDIS: 'redis'
-} as const
-export type AjDataSourceFamily = (typeof AJ_DATA_SOURCE_FAMILY)[keyof typeof AJ_DATA_SOURCE_FAMILY]
-
 /** 数据源连接表单字段的输入框类型，与后端 AjDataSourceTypeRespVO.Field 的 inputType 一致；SELECT 是保留的下拉写法，后端当前不返回 */
 export const AJ_DATA_SOURCE_INPUT_TYPE = {
   TEXT: 'text',
@@ -52,9 +49,6 @@ export const AJ_REDIS_QUERY_EXAMPLE = `{
   "dataType": "hash",
   "key": "report:sales:\${month}"
 }`
-
-/** 数据转换类型取值，与后端 AjDataSetTransformTypeEnum 一致；js、javaBean 是脚本，需要脚本权限；下拉用字典 DICT_TYPE.REPORT_AJ_DATA_SET_TRANSFORM_TYPE */
-export const AJ_TRANSFORM_TYPE = { JS: 'js', GROOVY: 'javaBean', DICT: 'dict' }
 /** 数据转换的执行阶段，对应后端 AjDataSetTransformStageEnum；空按后置 */
 export const AJ_TRANSFORM_STAGE = { BEFORE: 'before', AFTER: 'after' }
 /** 属于脚本的转换类型 */
@@ -124,31 +118,6 @@ export const AJ_HTTP_METHOD_OPTIONS = [
   { label: 'DELETE', value: 'DELETE' }
 ]
 
-/** 报表类型取值，与后端 AjReportTypeEnum 一致；下拉、展示用字典 DICT_TYPE.REPORT_AJ_REPORT_TYPE */
-export const AJ_REPORT_TYPE = {
-  DASHBOARD: 'screen',
-  EXCEL: 'excel',
-  WORD: 'word',
-  PDF: 'pdf',
-  PRINT: 'print'
-} as const
-
-/** 数据报表（文档域）可新建的类型：Excel、Word、PDF */
-export const AJ_DOCUMENT_TYPES: string[] = [
-  AJ_REPORT_TYPE.EXCEL,
-  AJ_REPORT_TYPE.WORD,
-  AJ_REPORT_TYPE.PDF
-]
-
-/** 可见范围，与后端一致：0 全部；1 指定用户、角色（创建人始终可见） */
-export const AJ_VIEW_SCOPE = { ALL: 0, SPECIFIED: 1 } as const
-
-/**
- * 大屏 ZIP 导出方式（接口参数 showDataSet），与后端 AjDashboardExportTypeEnum 一致：0、1 同源；
- * 2 是完整包，附带数据集定义 dataset.json，需要数据集查询权限
- */
-export const AJ_DASHBOARD_EXPORT_TYPE = { STATIC: 0, DYNAMIC: 1, WITH_DATA_SET: 2 } as const
-
 /**
  * 大屏查看器的适配方式（大屏设置「适配方式」fitMode，保存在大屏上，后台预览、匿名分享都按它显示），与后端 AjDashboardFitModeEnum 一致：
  * 1 等比居中（缺省，库里列默认值）：宽高同比缩放，整屏完整显示在窗口内；
@@ -203,15 +172,6 @@ export const AJ_EXCEL_EXPORT_TYPE = {
   WORD: 'word' // 芋道新增：导出 Word（docx），源没有
 } as const
 
-/** Excel 查看设置：查询参数的控件类型（上游跟进 UP-F01） */
-export const AJ_EXCEL_PARAM_TYPE = {
-  TEXT: 'text',
-  NUMBER: 'number',
-  DATE: 'date',
-  DATETIME: 'datetime',
-  SELECT: 'select'
-} as const
-
 /** Excel 查看设置：展示分页的每页行数选项，第一个为默认（上游跟进 AF.23） */
 export const AJ_EXCEL_PAGE_SIZES = [50, 20, 100, 200, 500]
 
@@ -247,9 +207,6 @@ export const getShareTokenRetryDelay = (remainMs: number) => {
   return Math.min(15 * 1000, Math.floor(remainMs / 2))
 }
 
-/** 分享链接已失效的错误码（后端 AJ_SHARE_LINK_INVALID）：令牌失效、分享撤销、过期统一返回 */
-export const AJ_SHARE_LINK_INVALID_CODE = '1003002191'
-
 /**
  * 分享链接转当前站点的完整地址：后端只存应用内路径 /report/aj/share-link/{编码}，
  * 按当前 Vue Router 的部署路径（VITE_BASE_PATH）解析，换域名、子路径部署后复制出的地址随之变化
@@ -260,40 +217,6 @@ export const resolveShareUrl = (router: Router, url: string | undefined) => {
 
 /** 编码类字段允许的字符：英文字母、数字、下划线（同源 validateEngOrNum） */
 export const AJ_CODE_PATTERN = /^[_a-zA-Z0-9]+$/
-
-/** 权限码 */
-export const AJ_PERMISSION = {
-  DATA_SET_SCRIPT: 'report:aj:data-set:script',
-  // 文档域：Excel、Word、PDF 共用一组权限
-  DOCUMENT: {
-    query: 'report:aj:document:query',
-    create: 'report:aj:document:create',
-    update: 'report:aj:document:update',
-    delete: 'report:aj:document:delete',
-    design: 'report:aj:document:design',
-    share: 'report:aj:document:share'
-  },
-  // 大屏域
-  DASHBOARD: {
-    query: 'report:aj:dashboard:query',
-    create: 'report:aj:dashboard:create',
-    update: 'report:aj:dashboard:update',
-    delete: 'report:aj:dashboard:delete',
-    design: 'report:aj:dashboard:design',
-    export: 'report:aj:dashboard:export',
-    import: 'report:aj:dashboard:import',
-    share: 'report:aj:dashboard:share'
-  },
-  // 打印域
-  PRINT: {
-    query: 'report:aj:print:query',
-    create: 'report:aj:print:create',
-    update: 'report:aj:print:update',
-    delete: 'report:aj:print:delete',
-    design: 'report:aj:print:design',
-    share: 'report:aj:print:share'
-  }
-}
 
 /** 按报表类型取查看、设计、分享的权限码（Excel、Word、PDF 归文档域，大屏归大屏域，打印模板归打印域） */
 export const getReportPermission = (

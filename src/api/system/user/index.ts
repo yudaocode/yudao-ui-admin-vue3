@@ -66,6 +66,13 @@ export interface UserUpdateStatusReqVO {
   status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
+/** 用户导入 Response VO */
+export interface UserImportRespVO {
+  createUsernames: string[] // 创建成功的用户名数组
+  updateUsernames: string[] // 更新成功的用户名数组
+  failureUsernames: Record<string, string> // 导入失败的用户集合，key 为用户名，value 为失败原因
+}
+
 /** 查询用户精简列表 */
 export const getSimpleUserList = async () => {
   return await request.get<UserSimpleRespVO[]>({ url: '/system/user/simple-list' })
@@ -133,6 +140,15 @@ export const exportUser = async (params: UserPageReqVO) => {
 /** 下载用户导入模板 */
 export const importUserTemplate = async () => {
   return await request.download<Blob>({ url: '/system/user/get-import-template' })
+}
+
+/** 导入用户 */
+export const importUser = async (file: File, updateSupport: boolean) => {
+  return await request.post<UserImportRespVO>({
+    url: '/system/user/import',
+    data: { file, updateSupport },
+    headersType: 'multipart/form-data'
+  })
 }
 
 /** 重置用户密码 */

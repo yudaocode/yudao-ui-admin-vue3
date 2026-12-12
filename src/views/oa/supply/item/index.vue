@@ -183,9 +183,10 @@
 </template>
 
 <script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as SupplyItemApi from '@/api/oa/supply/item'
 import OaSupplyItemForm from './OaSupplyItemForm.vue'
 import OaSupplyStockForm from './OaSupplyStockForm.vue'

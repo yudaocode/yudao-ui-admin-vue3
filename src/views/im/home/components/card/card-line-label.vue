@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 
 import { getCardLabelInfo } from '@/views/im/utils/message'
 

@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { MesWmBarcodePageReqVO, MesWmBarcodeRespVO } from '@/api/mes/wm/barcode'
 
 import { deleteBarcode, exportBarcode, getBarcodePage } from '@/api/mes/wm/barcode'
-import { Barcode } from '@/components/Barcode'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { Barcode } from '@/components/barcode'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { BizPrintDialog } from '@/views/report/ajreport/print/components'
 

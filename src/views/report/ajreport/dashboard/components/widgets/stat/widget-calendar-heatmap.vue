@@ -6,7 +6,7 @@
 <script lang="ts" setup>
 import { CalendarComponent } from 'echarts/components'
 import echarts from '@/plugins/echarts'
-import { Echart } from '@/components/Echart'
+import { Echart } from '@/components/echart'
 import { useFlowChartData } from '../flow/use-flow-chart-data'
 import {
   buildCalendarHeatmapData,

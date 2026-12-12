@@ -209,9 +209,9 @@
 </template>
 <script setup lang="ts">
 import * as ReceiveApi from '@/api/oa/officialdoc/receive'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { useUserStore } from '@/store/modules/user'
 import { OaOfficialDocHandleStatus } from '@/views/oa/utils/constants'
 import OaOfficialDocReceiveForm from './OaOfficialDocReceiveForm.vue'

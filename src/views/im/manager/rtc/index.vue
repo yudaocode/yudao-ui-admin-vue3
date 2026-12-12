@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { ImRtcCallManagerPageReqVO, ImRtcCallManagerRespVO } from '@/api/im/manager/rtc'
 
 import { getManagerRtcCallPage } from '@/api/im/manager/rtc'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { resolveCallDuration } from '@/views/im/utils/time'
 import { UserSelectV2 } from '@/views/system/user/components'
 

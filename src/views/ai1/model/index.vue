@@ -4,8 +4,8 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
 
 import { deleteModel, getModelPage, testModel } from '@/api/ai1/model'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
 
 import ModelForm from './modules/model-form.vue'

@@ -3,7 +3,8 @@ import type { IotSceneRuleSaveReqVO } from '@/api/iot/rule/scene'
 
 import { useVModel } from '@vueuse/core'
 
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'BasicInfoSection' })
 

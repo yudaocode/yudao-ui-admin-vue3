@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { RolePageReqVO, RoleRespVO } from '@/api/system/role'
 
 import { deleteRole, deleteRoleList, exportRole, getRolePage } from '@/api/system/role'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import RoleAssignMenuForm from './modules/assign-menu-form.vue'
 import RoleDataPermissionForm from './modules/data-permission-form.vue'

@@ -9,7 +9,7 @@ import { debounce } from 'lodash-es'
 
 import { getUser } from '@/api/member/user'
 import { getWallet } from '@/api/pay/wallet/balance'
-import { CardTitle } from '@/components/Card'
+import { CardTitle } from '@/components/card'
 import { isEmpty } from '@/utils/is'
 import { UserAccountInfo, UserBasicInfo } from '@/views/member/user/components'
 

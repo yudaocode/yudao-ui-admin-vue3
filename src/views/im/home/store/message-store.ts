@@ -9,10 +9,9 @@ import {
   ImConversationType,
   ImMessageReceiptStatus,
   ImMessageStatus,
-  ImContentType,
-  isGroupNotification,
-  isNormalMessage
-} from '../../utils/constants'
+  ImContentType
+} from '@/utils/constants'
+import { isGroupNotification, isNormalMessage } from '../../utils/constants'
 import {
   getClientConversationId,
   getClientMessageKey,

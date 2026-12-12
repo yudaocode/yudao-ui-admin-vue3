@@ -1,46 +1,14 @@
 <!-- 某个记录的操作日志列表，目前主要用于 CRM 客户、商机等详情界面 -->
-<template>
-  <div class="pt-20px">
-    <el-timeline>
-      <el-timeline-item
-        v-for="(log, index) in logList"
-        :key="index"
-        :timestamp="formatDate(log.createTime)"
-        placement="top"
-      >
-        <div class="el-timeline-right-content">
-          <el-tag class="mr-10px" type="success">{{ log.userName }}</el-tag>
-          {{ log.action }}
-        </div>
-        <template #dot>
-          <span :style="{ backgroundColor: getUserTypeColor(log.userType) }" class="dot-node-style">
-            {{ getDictLabel(DICT_TYPE.USER_TYPE, log.userType)[0] }}
-          </span>
-        </template>
-      </el-timeline-item>
-    </el-timeline>
-  </div>
-</template>
-
 <script lang="ts" setup>
-import type { OperateLogRespVO } from '@/api/system/operatelog'
-import { formatDate } from '@/utils/formatTime'
-import { DICT_TYPE, getDictLabel, getDictObj } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel, getDictObj } from '@/utils/dict'
 import { ElTag } from 'element-plus'
+import type { OperateLogProps } from './types'
 
 defineOptions({ name: 'OperateLog' })
 
-/** 时间线实际读取的字段，系统、CRM 等模块的操作日志都满足 */
-type OperateLogTimelineItem = Pick<
-  OperateLogRespVO,
-  'createTime' | 'userName' | 'action' | 'userType'
->
-
-interface Props {
-  logList?: OperateLogTimelineItem[] // 操作日志列表
-}
-
-withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<OperateLogProps>(), {
   logList: () => []
 })
 
@@ -60,6 +28,29 @@ const getUserTypeColor = (type: number) => {
   return '#409EFF'
 }
 </script>
+
+<template>
+  <div class="pt-20px">
+    <el-timeline>
+      <el-timeline-item
+        v-for="log in logList"
+        :key="log.id"
+        :timestamp="formatDateTime(log.createTime)"
+        placement="top"
+      >
+        <div class="el-timeline-right-content">
+          <el-tag class="mr-10px" type="success">{{ log.userName }}</el-tag>
+          {{ log.action }}
+        </div>
+        <template #dot>
+          <span :style="{ backgroundColor: getUserTypeColor(log.userType) }" class="dot-node-style">
+            {{ getDictLabel(DICT_TYPE.USER_TYPE, log.userType)[0] }}
+          </span>
+        </template>
+      </el-timeline-item>
+    </el-timeline>
+  </div>
+</template>
 
 <style lang="scss" scoped>
 // 时间线样式调整

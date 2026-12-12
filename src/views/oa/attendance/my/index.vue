@@ -115,9 +115,9 @@
 </template>
 
 <script setup lang="ts">
-import { dateFormatter, formatDate } from '@/utils/formatTime'
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { OA_ATTENDANCE_TYPE } from '@/views/oa/utils/constants'
+import { formatDate, dateFormatter } from '@/utils/date'
+import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import * as AttendanceApi from '@/api/oa/attendance'
 
 defineOptions({ name: 'OaAttendanceMy' })

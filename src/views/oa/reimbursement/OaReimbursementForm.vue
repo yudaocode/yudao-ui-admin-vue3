@@ -46,7 +46,7 @@
         />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls" :is-show-tip="false" />
+        <FileUpload v-model="formData.fileUrls" :is-show-tip="false" />
       </el-form-item>
       <!-- 报销费用明细 -->
       <div class="mb-12px flex items-center justify-between">
@@ -135,7 +135,8 @@
 import * as ReimbursementApi from '@/api/oa/reimbursement'
 import { UserSelect } from '@/views/system/user/components'
 import type { FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaReimbursementForm' })
 

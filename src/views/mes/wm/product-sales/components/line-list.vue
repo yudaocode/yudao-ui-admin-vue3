@@ -15,7 +15,8 @@ import {
   getProductSalesLinePage,
   updateProductSalesLine
 } from '@/api/mes/wm/product-sales/line'
-import { DICT_TYPE, getBoolDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions } from '@/utils/dict'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { WmSalesNoticeLineSelect } from '@/views/mes/wm/sales-notice/components'
 

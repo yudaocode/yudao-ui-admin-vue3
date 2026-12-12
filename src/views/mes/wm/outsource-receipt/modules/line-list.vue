@@ -15,9 +15,8 @@ import {
   getOutsourceReceiptLinePage,
   updateOutsourceReceiptLine
 } from '@/api/mes/wm/outsource-receipt/line'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, BarcodeBizTypeEnum } from '@/utils/constants'
 import { MdItemSelect } from '@/views/mes/md/item/components'
-import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'
 
 import OutsourceReceiptDetailList from './detail-list.vue'

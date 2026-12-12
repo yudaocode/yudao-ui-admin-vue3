@@ -1,6 +1,6 @@
 <!-- AI 工作流：大模型节点配置 -->
 <script setup lang="ts">
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum } from '@/utils/constants'
 import { ModelSelect } from '@/views/ai1/model/components'
 import NodeReferenceTags from './node-reference-tags.vue'
 

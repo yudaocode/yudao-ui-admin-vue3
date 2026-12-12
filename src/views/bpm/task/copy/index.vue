@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { BpmProcessInstanceCopyRespVO } from '@/api/bpm/process-instance'
 
 import { getProcessInstanceCopyPage } from '@/api/bpm/process-instance'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmProcessInstanceCopy' })
 

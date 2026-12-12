@@ -12,10 +12,10 @@
           <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="detail.priority" />
         </el-descriptions-item>
         <el-descriptions-item label="开始时间">
-          {{ formatDate(detail.startTime) }}
+          {{ formatDateTime(detail.startTime) }}
         </el-descriptions-item>
         <el-descriptions-item label="结束时间">
-          {{ formatDate(detail.endTime) }}
+          {{ formatDateTime(detail.endTime) }}
         </el-descriptions-item>
         <el-descriptions-item label="日程提醒">
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detail.remind" />
@@ -63,8 +63,8 @@
 
 <script setup lang="ts">
 import * as ScheduleApi from '@/api/oa/schedule'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate, dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime, dateFormatter } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
 
 defineOptions({ name: 'OaScheduleDetail' })

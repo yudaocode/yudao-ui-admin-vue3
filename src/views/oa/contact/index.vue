@@ -308,9 +308,9 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import { OaContactCategorySelect, OaContactCategoryList, OaContactDetail } from './components'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import * as ContactApi from '@/api/oa/contact'
 import * as ContactCategoryApi from '@/api/oa/contact/category'
 import { useUserStore } from '@/store/modules/user'

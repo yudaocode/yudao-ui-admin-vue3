@@ -19,7 +19,7 @@ import {
   FmsReportPrintButton
 } from '@/views/fms/report/components'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_REPORT_TYPE } from '@/views/fms/utils/constants'
+import { FMS_REPORT_TYPE } from '@/utils/constants'
 import { formatMoney } from '@/views/fms/utils/format'
 
 defineOptions({ name: 'FmsBalanceSheet' })

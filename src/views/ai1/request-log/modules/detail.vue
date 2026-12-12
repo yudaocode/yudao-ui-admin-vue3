@@ -4,8 +4,8 @@ import type { AiRequestLogRespVO } from '@/api/ai1/request-log'
 import { useClipboard } from '@vueuse/core'
 
 import { getRequestLog } from '@/api/ai1/request-log'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import { formatTokenCount } from '@/views/ai1/utils/format'
 
 defineOptions({ name: 'AiRequestLogDetail' })
@@ -89,7 +89,7 @@ defineExpose({ open })
         {{ detailData.model }}
       </el-descriptions-item>
       <el-descriptions-item label="请求时间" :span="2">
-        {{ formatDate(detailData.beginTime) }} ~ {{ formatDate(detailData.endTime) }}
+        {{ formatDateTime(detailData.beginTime) }} ~ {{ formatDateTime(detailData.endTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="请求耗时" :span="2">
         {{ detailData.duration }} ms
@@ -109,7 +109,7 @@ defineExpose({ open })
         {{ formatTokenCount(detailData.totalTokens) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间" :span="2">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
     </el-descriptions>
     <el-collapse class="mt-12px">

@@ -4,9 +4,9 @@ import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
 
 import { getOtaFirmware } from '@/api/iot/ota/firmware'
 import { getOtaTaskRecordStatusStatistics } from '@/api/iot/ota/task/record'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
-import { IoTOtaTaskRecordStatusEnum } from '@/views/iot/utils/constants'
+import { IoTOtaTaskRecordStatusEnum } from '@/utils/constants'
 
 import { OtaTaskList } from '../../task/components'
 
@@ -62,7 +62,7 @@ onMounted(() => {
           {{ detailData?.version }}
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">
-          {{ detailData?.createTime ? formatDate(detailData.createTime) : '-' }}
+          {{ detailData?.createTime ? formatDateTime(detailData.createTime) : '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="固件描述" :span="2">
           {{ detailData?.description }}

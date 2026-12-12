@@ -2,10 +2,8 @@
 <script setup lang="ts">
 import { useVModel } from '@vueuse/core'
 
-import {
-  IotRuleSceneTriggerConditionParameterOperatorEnum,
-  IoTDataSpecsDataTypeEnum
-} from '@/views/iot/utils/constants'
+import { IoTDataSpecsDataTypeEnum } from '@/utils/constants'
+import { IotRuleSceneTriggerConditionParameterOperatorEnum } from '@/views/iot/utils/constants'
 
 defineOptions({ name: 'OperatorSelector' })
 

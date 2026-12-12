@@ -5,9 +5,8 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 
 import { omit } from 'lodash-es'
 
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { ModelSelect } from '@/views/ai1/model/components'
 import {
+  DICT_TYPE,
   AiModelTypeEnum,
   AiWriteOptionEnum,
   AiWriteOriginalLabels,
@@ -17,7 +16,9 @@ import {
   AiWriteTypeEnum,
   AiWriteXhsStyles,
   WriteExample
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { ModelSelect } from '@/views/ai1/model/components'
 
 import Tag from './tag.vue'
 

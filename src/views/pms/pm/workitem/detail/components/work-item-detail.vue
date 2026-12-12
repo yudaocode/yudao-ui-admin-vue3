@@ -9,16 +9,17 @@ import {
   updateWorkItem,
   updateWorkItemStatus
 } from '@/api/pms/pm/workitem'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { getFileNameFromUrl } from '@/utils/file'
-import { formatDate } from '@/utils/formatTime'
-import { checkPermi } from '@/utils/permission'
 import {
+  DICT_TYPE,
   PmsProjectStatus,
   PmsProjectType,
   PmsWorkItemLifecycleStatus,
   PmsWorkItemType
-} from '@/views/pms/pm/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { getFileNameFromUrl } from '@/utils/file'
+import { formatDateTime } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
 import {
   getPriorityName,
   getWorkItemDefectTypeName,
@@ -219,7 +220,7 @@ defineExpose({ open })
       <header class="flex shrink-0 items-start justify-between gap-24px px-28px py-20px">
         <div class="min-w-0 flex-1">
           <div class="mb-4px text-12px text-[var(--el-text-color-secondary)]">
-            创建于 {{ formatDate(workItem?.createTime) }}
+            创建于 {{ formatDateTime(workItem?.createTime) }}
           </div>
           <div class="flex min-w-0 items-center gap-10px">
             <Icon class="shrink-0 text-[var(--el-color-primary)]" icon="ep:list" :size="22" />
@@ -594,13 +595,13 @@ defineExpose({ open })
                     link
                     @click="startInlineEditing('startTime')"
                   >
-                    {{ formatDate(workItem?.startTime) || '-' }}
+                    {{ formatDateTime(workItem?.startTime) || '-' }}
                   </el-button>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
                   >
-                    {{ formatDate(workItem?.startTime) || '-' }}
+                    {{ formatDateTime(workItem?.startTime) || '-' }}
                   </strong>
                 </div>
                 <div
@@ -625,13 +626,13 @@ defineExpose({ open })
                     link
                     @click="startInlineEditing('endTime')"
                   >
-                    {{ formatDate(workItem?.endTime) || '-' }}
+                    {{ formatDateTime(workItem?.endTime) || '-' }}
                   </el-button>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
                   >
-                    {{ formatDate(workItem?.endTime) || '-' }}
+                    {{ formatDateTime(workItem?.endTime) || '-' }}
                   </strong>
                 </div>
                 <div
@@ -639,7 +640,7 @@ defineExpose({ open })
                 >
                   <span class="text-[var(--el-text-color-secondary)]">创建时间</span>
                   <strong class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]">
-                    {{ formatDate(workItem?.createTime) || '-' }}
+                    {{ formatDateTime(workItem?.createTime) || '-' }}
                   </strong>
                 </div>
               </div>

@@ -15,16 +15,16 @@ import {
   CandidateStrategy,
   FieldPermissionType,
   NodeId
-} from '@/components/SimpleProcessDesignerV2/src/consts'
+} from '@/views/bpm/components/simple-process-design/consts'
 import {
   applySubFormsPermission,
   hasSubForm,
   isSubFieldPermissionField
-} from '@/components/SimpleProcessDesignerV2/src/utils'
+} from '@/views/bpm/components/simple-process-design/utils'
 import { useFormCreate } from '@/plugins/formCreate'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { BpmModelFormType, BpmModelType } from '@/utils/constants'
-import { decodeFields, setConfAndFields2 } from '@/utils/formCreate'
+import { decodeFields, setConfAndFields2 } from '@/components/form-create'
 import {
   ProcessInstanceBpmnViewer,
   ProcessInstanceSimpleViewer,

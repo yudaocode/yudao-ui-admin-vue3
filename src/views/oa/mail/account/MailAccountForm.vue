@@ -58,10 +58,10 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { getIntDictOptions } from '@/utils/dict'
 import * as AccountApi from '@/api/oa/mail/account'
 import { MailProviderSelect } from '../provider/components'
-import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import type { FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaMailAccountForm' })

@@ -47,7 +47,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
-import { HrmSalaryOptionCategoryCode } from '@/views/hrm/utils/constants'
+import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 
 defineOptions({ name: 'HrmSalaryOptionForm' })
 

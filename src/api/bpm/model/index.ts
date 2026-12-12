@@ -1,7 +1,6 @@
 import request from '@/config/axios'
 import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
 import type { DeptSimpleBaseVO, UserSimpleBaseVO } from '@/api/bpm/process-instance'
-import type { SimpleFlowNode } from '@/components/SimpleProcessDesignerV2/src/consts'
 
 /** 流程模型的元数据 VO */
 export interface BpmModelMetaInfoVO {
@@ -37,7 +36,7 @@ export interface BpmModelSaveReqVO extends BpmModelMetaInfoVO {
   name: string // 流程名称
   category?: string // 流程分类
   bpmnXml?: string // BPMN XML
-  simpleModel?: SimpleFlowNode // 仿钉钉流程设计模型对象
+  simpleModel?: Record<string, any> // 仿钉钉流程设计模型对象
 }
 
 /** 流程模型 Response VO */
@@ -52,7 +51,7 @@ export interface BpmModelRespVO extends BpmModelMetaInfoVO {
   startUsers?: UserSimpleBaseVO[] // 可发起的用户数组
   startDepts?: DeptSimpleBaseVO[] // 可发起的部门数组
   bpmnXml?: string // BPMN XML
-  simpleModel?: SimpleFlowNode // 仿钉钉流程设计模型对象
+  simpleModel?: Record<string, any> // 仿钉钉流程设计模型对象
   processDefinition?: BpmProcessDefinitionRespVO // 最新部署的流程定义
 }
 
@@ -71,7 +70,7 @@ export interface BpmModeUpdateBpmnReqVO {
 /** 仿钉钉流程设计模型更新 Request VO */
 export interface BpmSimpleModelUpdateReqVO {
   id: string // 流程模型编号
-  simpleModel: SimpleFlowNode // 仿钉钉流程设计模型对象
+  simpleModel: Record<string, any> // 仿钉钉流程设计模型对象
 }
 
 /** 查询流程模型列表 */
@@ -157,7 +156,7 @@ export const cleanModel = async (id: string) => {
 
 /** 查询仿钉钉流程设计模型 */
 export const getSimpleModel = async (id: string) => {
-  return await request.get<SimpleFlowNode>({
+  return await request.get<Record<string, any>>({
     url: '/bpm/model/simple/get?id=' + id
   })
 }

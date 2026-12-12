@@ -6,8 +6,8 @@ import { useVModel } from '@vueuse/core'
 import { InfoFilled } from '@element-plus/icons-vue'
 
 import { isEmptyVal } from '@/utils/is'
+import { IoTDataSpecsDataTypeEnum } from '@/utils/constants'
 import {
-  IoTDataSpecsDataTypeEnum,
   JSON_PARAMS_INPUT_CONSTANTS,
   JSON_PARAMS_INPUT_ICONS,
   JSON_PARAMS_EXAMPLE_VALUES,

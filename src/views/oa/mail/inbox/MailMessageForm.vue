@@ -72,12 +72,7 @@
           <div class="mb-8px text-right text-12px text-[var(--el-text-color-secondary)]">
             {{ wordCount }} 字
           </div>
-          <Editor
-            ref="editorRef"
-            v-model="formData.content"
-            height="360px"
-            @change="handleEditorChange"
-          />
+          <Editor v-model="formData.content" height="360px" />
         </div>
       </el-form-item>
     </el-form>
@@ -85,7 +80,6 @@
 </template>
 <script setup lang="ts">
 import type { UploadUserFile } from 'element-plus'
-import type { IDomEditor } from '@wangeditor-next/editor'
 import * as MessageApi from '@/api/oa/mail/message'
 import { MailAddressSelect } from '../account/components'
 
@@ -97,14 +91,12 @@ const message = useMessage()
 const formLoading = ref(false)
 const fileList = ref<UploadUserFile[]>([]) // 本次新增附件
 const formRef = ref()
-const editorRef = ref()
-const wordCount = ref(0) // 正文字数（不计空白字符）
 const formData = ref<MessageApi.MailMessageVO>({ ...props.data })
-
-/** 更新正文字数 */
-function handleEditorChange(editor: IDomEditor) {
-  wordCount.value = Array.from(editor.getText().replace(/\s/g, '')).length
-}
+const wordCount = computed(() => {
+  const text = new DOMParser().parseFromString(formData.value.content || '', 'text/html').body
+    .textContent
+  return Array.from((text || '').replace(/\s/g, '')).length
+}) // 正文字数（不计空白字符）
 
 /** 移除草稿或转发邮件中不再保留的附件 */
 function removeAttachment(part: string) {
@@ -181,9 +173,4 @@ async function handleClose() {
   await message.confirm('确认关闭写信？未保存的内容将丢失。')
   emit('close')
 }
-/** 初始化正文字数 */
-onMounted(async () => {
-  const editor: IDomEditor = await editorRef.value.getEditorRef()
-  handleEditorChange(editor)
-})
 </script>

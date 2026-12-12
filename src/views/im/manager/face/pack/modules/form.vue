@@ -9,8 +9,8 @@ import {
   getManagerFacePack,
   updateManagerFacePack
 } from '@/api/im/manager/face/pack'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'ImManagerFacePackForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -93,7 +93,7 @@ defineExpose({ open })
       label-width="80px"
     >
       <el-form-item label="封面" prop="icon">
-        <UploadImg v-model="formData.icon" :limit="1" />
+        <ImageUpload v-model="formData.icon" :max-number="1" />
       </el-form-item>
       <el-form-item label="名称" prop="name">
         <el-input

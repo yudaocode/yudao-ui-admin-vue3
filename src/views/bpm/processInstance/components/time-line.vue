@@ -4,6 +4,7 @@ import type {
   BpmApprovalDetailActivityNode,
   BpmApprovalDetailActivityNodeTask
 } from '@/api/bpm/process-instance'
+import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { ArrowDown, Check, Clock, Close, Delete, Loading, Minus } from '@element-plus/icons-vue'
 
@@ -15,11 +16,12 @@ import finishSvg from '@/assets/svgs/bpm/finish.svg'
 import parallelSvg from '@/assets/svgs/bpm/parallel.svg'
 import starterSvg from '@/assets/svgs/bpm/starter.svg'
 import transactorSvg from '@/assets/svgs/bpm/transactor.svg'
-import { CandidateStrategy, NodeType } from '@/components/SimpleProcessDesignerV2/src/consts'
+import { CandidateStrategy, NodeType } from '@/views/bpm/components/simple-process-design/consts'
 import { BpmTaskStatusEnum } from '@/utils/constants'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { isEmpty } from '@/utils/is'
 import { TaskEvidenceCell } from '@/views/bpm/task/components'
+import { UserSelectModal } from '@/views/system/user/components'
 
 defineOptions({ name: 'BpmProcessInstanceTimeline' })
 const props = withDefaults(
@@ -115,7 +117,8 @@ const onlyStatusIconShow = [
 ] // 只有状态是 -1、0、1、8 才展示头像右下角的状态图标
 
 const customApproveUsers: any = ref({}) // key：activityId，value：用户列表
-const userSelectFormRef = ref()
+const userSelectModalRef = ref<InstanceType<typeof UserSelectModal>>()
+const selectedActivityNodeId = ref<string>() // 正在选择审批人的节点编号
 
 /** 获得时间线上的节点图标 */
 function getApprovalNodeImg(nodeType: NodeType) {
@@ -147,13 +150,13 @@ function getApprovalNodeColor(taskStatus: number) {
 /** 获得节点展示的时间 */
 function getApprovalNodeTime(node: BpmApprovalDetailActivityNode) {
   if (node.nodeType === NodeType.START_USER_NODE && node.startTime) {
-    return `${formatDate(node.startTime)}`
+    return `${formatDateTime(node.startTime)}`
   }
   if (node.endTime) {
-    return `${formatDate(node.endTime)}`
+    return `${formatDateTime(node.endTime)}`
   }
   if (node.startTime) {
-    return `${formatDate(node.startTime)}`
+    return `${formatDateTime(node.startTime)}`
   }
 }
 
@@ -185,12 +188,15 @@ function getTaskEvidenceReasonLabel(nodeType: NodeType) {
 
 /** 选择自定义审批人 */
 function handleSelectUser(activityId: string, selectedList: any[]) {
-  userSelectFormRef.value.open(activityId, selectedList)
+  selectedActivityNodeId.value = activityId
+  userSelectModalRef.value!.open(selectedList.map((item) => item.id))
 }
 
 /** 确认选择的自定义审批人 */
-function handleUserSelectConfirm(activityId: string, userList: any[]) {
-  customApproveUsers.value[activityId] = userList || []
+function handleUserSelectConfirm(userList: UserSimpleRespVO[]) {
+  const activityId = selectedActivityNodeId.value
+  if (!activityId) return
+  customApproveUsers.value[activityId] = userList
   emit('selectUserConfirm', activityId, userList)
 }
 
@@ -409,5 +415,5 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers })
   </el-timeline>
 
   <!-- 用户选择弹窗 -->
-  <UserSelectForm ref="userSelectFormRef" @confirm="handleUserSelectConfirm" />
+  <UserSelectModal ref="userSelectModalRef" @confirm="handleUserSelectConfirm" />
 </template>

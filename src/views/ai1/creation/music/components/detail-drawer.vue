@@ -5,9 +5,9 @@ import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 import { useClipboard } from '@vueuse/core'
 
 import { getMusicDetail } from '@/api/ai1/creation/music'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { AiMusicGenerateModeEnum, AiMusicStatusEnum } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiMusicGenerateModeEnum, AiMusicStatusEnum } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { formatDate } from '@/utils/date'
 import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
 
 defineOptions({ name: 'AiMusicDetailDrawer' })

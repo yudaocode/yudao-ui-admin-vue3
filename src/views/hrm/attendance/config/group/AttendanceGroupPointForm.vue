@@ -57,7 +57,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { MapDialog } from '@/components/Map'
+import { MapDialog } from '@/components/map'
 import type { HrmAttendancePoint } from '@/api/hrm/attendance/group'
 import { HRM_ATTENDANCE_POINT_RADIUS_OPTIONS } from '@/views/hrm/utils/constants'
 

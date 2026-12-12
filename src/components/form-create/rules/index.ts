@@ -1,0 +1,8 @@
+export { useAreaSelectRule } from './use-area-select-rule'
+export { useDictSelectRule } from './use-dict-select-rule'
+export { useEditorRule } from './use-editor-rule'
+export { useIframeRule } from './use-iframe-rule'
+export { useSelectRule } from './use-select-rule'
+export { useUploadFileRule } from './use-upload-file-rule'
+export { useUploadImgRule } from './use-upload-img-rule'
+export { useUploadImgsRule } from './use-upload-imgs-rule'

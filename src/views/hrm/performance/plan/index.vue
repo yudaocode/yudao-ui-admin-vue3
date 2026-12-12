@@ -205,10 +205,10 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, HrmPerformancePlanStatus } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import * as PerformancePlanApi from '@/api/hrm/performance/plan'
-import { HrmPerformancePlanStatus } from '@/views/hrm/utils/constants'
 import { formatHrmDateRange } from '@/views/hrm/utils/format'
 
 defineOptions({ name: 'HrmPerformancePlan' })

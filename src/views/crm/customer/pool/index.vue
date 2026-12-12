@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { CrmCustomerRespVO } from '@/api/crm/customer'
 
 import { exportCustomer, getCustomerPage } from '@/api/crm/customer'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'CrmCustomerPool' })
 

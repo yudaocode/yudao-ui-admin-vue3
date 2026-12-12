@@ -1,6 +1,7 @@
 <!-- Spring Boot Admin 服务监控页 -->
 <script lang="ts" setup>
 import { getConfigValueByKey } from '@/api/infra/config'
+import { IFrame } from '@/components/iframe'
 
 defineOptions({ name: 'InfraAdminServer' })
 

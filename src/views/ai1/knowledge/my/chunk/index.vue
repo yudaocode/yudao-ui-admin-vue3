@@ -2,14 +2,14 @@
 <script setup lang="ts">
 import type { AiKnowledgeChunkRespVO } from '@/api/ai1/knowledge/chunk'
 
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { getIntDictOptions } from '@/utils/dict'
 import {
   deleteKnowledgeChunk,
   getKnowledgeChunkPage,
   updateKnowledgeChunkStatus
 } from '@/api/ai1/knowledge/chunk'
 import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
-import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 
 import KnowledgeChunkForm from './modules/form.vue'
 import { KnowledgeChunkSourceEnum } from '../../constants'

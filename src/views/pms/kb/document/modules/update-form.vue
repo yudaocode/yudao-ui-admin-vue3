@@ -4,10 +4,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PmsKnowledgeDocumentUpdateReqVO } from '@/api/pms/kb/content/document'
 
 import { getKnowledgeDocument, updateKnowledgeDocument } from '@/api/pms/kb/content/document'
-import {
-  PmsKnowledgeDocumentType,
-  PmsKnowledgeUploadFileSize
-} from '@/views/pms/kb/utils/constants'
+import { PmsKnowledgeDocumentType } from '@/utils/constants'
+import { PmsKnowledgeUploadFileSize } from '@/views/pms/kb/utils/constants'
 
 import KnowledgeDocumentLabelSelect from './document-label-select.vue'
 
@@ -153,10 +151,10 @@ defineExpose({ open })
         </div>
       </el-form-item>
       <el-form-item v-else class="!mb-0" prop="content">
-        <UploadFile
+        <FileUpload
           v-model="formData.content"
-          :file-size="PmsKnowledgeUploadFileSize"
-          :limit="1"
+          :max-size="PmsKnowledgeUploadFileSize"
+          :max-number="1"
           @update:model-value="handleFileChange"
           @update:file-size="handleFileSizeChange"
         />

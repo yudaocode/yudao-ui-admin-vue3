@@ -41,13 +41,13 @@
       <li class="list-group-item">
         <Icon class="mr-5px" icon="ep:calendar" />
         {{ t('profile.user.createTime') }}
-        <div class="pull-right">{{ formatDate(userInfo.createTime) }}</div>
+        <div class="pull-right">{{ formatDateTime(userInfo.createTime) }}</div>
       </li>
     </ul>
   </div>
 </template>
 <script lang="ts" setup>
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import UserAvatar from './UserAvatar.vue'
 import { useUserStore } from '@/store/modules/user'
 

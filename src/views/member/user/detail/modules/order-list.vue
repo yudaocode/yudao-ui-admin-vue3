@@ -8,8 +8,8 @@ import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/
 import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { getOrderPage } from '@/api/mall/trade/order'
-import { DeliveryTypeEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { OrderTableColumn } from '@/views/mall/trade/order/components'
 
 const { userId } = defineProps<{

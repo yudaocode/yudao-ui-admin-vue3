@@ -3,9 +3,8 @@
 import type { AiVideoRespVO } from '@/api/ai1/creation/video'
 
 import { getVideo, getVideoDetail } from '@/api/ai1/creation/video'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { AiVideoStatusEnum } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiVideoStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import { formatVideoOptions } from '@/views/ai1/utils/format'
 import { VIDEO_MODE_LABELS, VIDEO_ROLE_LABELS } from '@/views/ai1/utils/video'
 
@@ -114,10 +113,10 @@ function handleSame() {
             }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ formatDate(detailData.createTime) }}
+            {{ formatDateTime(detailData.createTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="完成时间">
-            {{ detailData.finishTime ? formatDate(detailData.finishTime) : '-' }}
+            {{ detailData.finishTime ? formatDateTime(detailData.finishTime) : '-' }}
           </el-descriptions-item>
         </el-descriptions>
       </template>

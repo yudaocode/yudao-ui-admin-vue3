@@ -7,7 +7,7 @@ import { ElMessage } from 'element-plus'
 
 import { getUser } from '@/api/member/user'
 import { getWallet } from '@/api/pay/wallet/balance'
-import { CardTitle } from '@/components/Card'
+import { CardTitle } from '@/components/card'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { parseId } from '@/utils/id'
 

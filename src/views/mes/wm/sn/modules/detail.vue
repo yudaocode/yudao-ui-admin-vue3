@@ -3,8 +3,8 @@
 import type { MesWmSnGroupRespVO, MesWmSnRespVO } from '@/api/mes/wm/sn'
 
 import { getSnListByUuid } from '@/api/mes/wm/sn'
-import { dateFormatter } from '@/utils/formatTime'
-import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
+import { dateFormatter } from '@/utils/date'
+import { BarcodeBizTypeEnum } from '@/utils/constants'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 defineOptions({ name: 'WmSnDetailDialog' })

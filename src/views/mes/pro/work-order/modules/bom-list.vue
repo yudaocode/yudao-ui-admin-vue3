@@ -14,9 +14,8 @@ import {
   getWorkOrderBomPage,
   updateWorkOrderBom
 } from '@/api/mes/pro/work-order/bom'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/utils/constants'
 import { MdProductBomSelect } from '@/views/mes/md/item/components'
-import { MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'WorkOrderBomList' })
 

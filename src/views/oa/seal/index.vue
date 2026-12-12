@@ -213,9 +213,10 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import OaSealDetail from './OaSealDetail.vue'
-import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter, dateFormatter2 } from '@/utils/date'
 import * as SealApi from '@/api/oa/seal'
 import OaSealForm from './OaSealForm.vue'
 import { DeptSelect } from '@/views/system/dept/components'

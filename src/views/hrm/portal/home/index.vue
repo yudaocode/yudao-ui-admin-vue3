@@ -23,7 +23,7 @@ import * as HomeCalendarApi from '@/api/hrm/portal/home/calendar'
 import * as SalarySlipApi from '@/api/hrm/portal/salary/slip'
 import type { HrmHomeCalendarItemVO } from '@/api/hrm/home'
 import { HrmHomeCalendar } from '@/views/hrm/home/components'
-import { HrmHomeCalendarItemType } from '@/views/hrm/utils/constants'
+import { HrmHomeCalendarItemType } from '@/utils/constants'
 import { checkHrmPortalAccess } from '@/views/hrm/utils/employee'
 import EmployeeSurvey from './EmployeeSurvey.vue'
 

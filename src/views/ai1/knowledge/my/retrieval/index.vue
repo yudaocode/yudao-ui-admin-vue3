@@ -9,11 +9,11 @@ import type { AiKnowledgeRespVO, AiKnowledgeSearchConfig } from '@/api/ai1/knowl
 import { useMessage } from '@/hooks/web/useMessage'
 import { searchKnowledgeChunk, searchKnowledgeChunkForCompare } from '@/api/ai1/knowledge/chunk'
 import { getKnowledge, updateKnowledgeSearchConfig } from '@/api/ai1/knowledge'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import { ModelSelect } from '@/views/ai1/model/components'
-import { getIntDictOptions, getDictLabel, DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, AiModelTypeEnum, KnowledgeRetrievalModeEnum } from '@/utils/constants'
+import { getIntDictOptions, getDictLabel } from '@/utils/dict'
 
-import { getDefaultSearchConfig, KnowledgeRetrievalModeEnum } from '../../constants'
+import { getDefaultSearchConfig } from '../../constants'
 
 type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number] // 召回命中结果
 

@@ -11,8 +11,8 @@ import {
   testDataSourceConnection,
   updateDataSource
 } from '@/api/report/ajreport/data-source'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { AJ_CODE_PATTERN, AJ_DATA_SOURCE_INPUT_TYPE } from '../../utils/constants'
 
 type TypeField = AjDataSourceTypeRespVO['fields'][number] // 连接表单的字段

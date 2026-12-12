@@ -10,8 +10,8 @@ import {
   getProductCategoryList,
   updateProductCategory
 } from '@/api/erp/product/category'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'ProductCategoryForm' })

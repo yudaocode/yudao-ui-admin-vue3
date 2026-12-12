@@ -31,7 +31,7 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import * as DeptApi from '@/api/system/dept'
 
 defineOptions({ name: 'HrmDeptDetailsHeader' })

@@ -167,10 +167,11 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getDictObj, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictObj, getIntDictOptions } from '@/utils/dict'
 import dayjs from 'dayjs'
 import * as ScheduleApi from '@/api/oa/schedule'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import { getAllPageItems } from '@/utils/page'
 import { OA_WEEKDAY_NAMES } from '@/views/oa/utils/constants'
 import { OaScheduleForm, OaScheduleDetail } from '../list/components'

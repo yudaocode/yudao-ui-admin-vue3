@@ -14,7 +14,7 @@ import {
   updateDramaStoryboard,
   useDramaPreviousLastFrame
 } from '@/api/ai1/creation/drama/storyboard'
-import { isAiDramaRunning } from '@/views/ai1/utils/constants'
+import { isAiDramaRunning } from '@/utils/constants'
 import { getDramaStoryboardFrame, hasDramaArchive } from '@/views/ai1/utils/drama'
 import { generateUUID } from '@/utils'
 

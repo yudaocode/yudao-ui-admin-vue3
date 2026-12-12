@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { ProductPropertyPageReqVO, ProductPropertyRespVO } from '@/api/mall/product/property'
 
 import { deleteProperty, getPropertyPage } from '@/api/mall/product/property'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import PropertyForm from './modules/property-form.vue'
 

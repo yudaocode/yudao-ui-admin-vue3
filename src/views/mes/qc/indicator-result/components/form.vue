@@ -14,7 +14,7 @@ import {
   updateIndicatorResult
 } from '@/api/mes/qc/indicator-result'
 import { getStrDictOptions } from '@/utils/dict'
-import { MesQcResultValueType } from '@/views/mes/utils/constants'
+import { MesQcResultValueType } from '@/utils/constants'
 
 defineOptions({ name: 'QcIndicatorResultForm' })
 const emit = defineEmits<{ success: [] }>()

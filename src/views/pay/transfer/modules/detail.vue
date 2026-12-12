@@ -2,8 +2,8 @@
 import type { PayTransferRespVO } from '@/api/pay/transfer'
 
 import { getTransfer } from '@/api/pay/transfer'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'PayTransferDetail' })
 
@@ -49,10 +49,10 @@ defineExpose({ open })
         </el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="转账时间">
-        {{ formatDate(detailData.successTime) }}
+        {{ formatDateTime(detailData.successTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
     </el-descriptions>
     <!-- 分割线 -->

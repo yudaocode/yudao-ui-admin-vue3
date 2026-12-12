@@ -61,9 +61,9 @@ async function submitForm() {
         <el-input v-model="formData.title" maxlength="100" show-word-limit clearable />
       </el-form-item>
       <el-form-item label="封面图片" prop="coverUrl">
-        <UploadImg
+        <ImageUpload
           v-model="formData.coverUrl"
-          :file-type="['image/jpeg', 'image/png']"
+          :accept="['image/jpeg', 'image/png']"
           height="100px"
           width="100px"
           :show-delete="false"

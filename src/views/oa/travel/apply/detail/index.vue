@@ -16,15 +16,15 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="创建时间" :span="2">
-        {{ formatDate(detail.createTime) }}
+        {{ formatDateTime(detail.createTime) }}
       </el-descriptions-item>
 
       <el-descriptions-item label="出差事由" :span="3">{{ detail.reason }}</el-descriptions-item>
       <el-descriptions-item label="开始日期">
-        {{ formatDate(detail.startTime) }}
+        {{ formatDateTime(detail.startTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="结束日期">
-        {{ formatDate(detail.endTime) }}
+        {{ formatDateTime(detail.endTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="出差天数">{{ detail.days }}</el-descriptions-item>
       <el-descriptions-item label="同行人">{{ detail.companion }}</el-descriptions-item>
@@ -34,7 +34,7 @@
       </el-descriptions-item>
       <el-descriptions-item label="备注" :span="3">{{ detail.remark }}</el-descriptions-item>
       <el-descriptions-item label="附件" :span="3">
-        <UploadFile :model-value="detail.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.fileUrls || []" disabled :is-show-tip="false" />
       </el-descriptions-item>
     </el-descriptions>
     <!-- 行程明细 -->
@@ -70,9 +70,8 @@
 <script setup lang="ts">
 import * as TravelApi from '@/api/oa/travel/apply'
 import { AreaSelect } from '@/views/system/area/components'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaTravelApplyDetail' })
 

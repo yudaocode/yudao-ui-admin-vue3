@@ -10,9 +10,9 @@ import {
   updateDeliveryPickUpStore
 } from '@/api/mall/trade/delivery/pick-up-store'
 import { getAreaTree } from '@/api/system/area'
-import { bd09ToGcj02, gcj02ToBd09, MapDialog, toMapCoordinate } from '@/components/Map'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { bd09ToGcj02, gcj02ToBd09, MapDialog, toMapCoordinate } from '@/components/map'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps } from '@/utils/tree'
 
 const emit = defineEmits<{ success: [] }>()
@@ -153,7 +153,7 @@ defineExpose({ open })
       <el-row>
         <el-col :span="12">
           <el-form-item label="门店 logo" prop="logo">
-            <UploadImg v-model="formData.logo" :limit="1" :is-show-tip="false" />
+            <ImageUpload v-model="formData.logo" :max-number="1" :is-show-tip="false" />
             <div style="font-size: 10px" class="pl-10px">推荐 180x180 图片分辨率</div>
           </el-form-item>
         </el-col>

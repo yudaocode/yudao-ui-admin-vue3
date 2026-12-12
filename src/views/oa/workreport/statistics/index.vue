@@ -169,10 +169,10 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 import dayjs from 'dayjs'
-import { getDateRange } from '@/utils/formatTime'
+import { getDateRange } from '@/utils/date'
 import * as WorkReportApi from '@/api/oa/workreport'
 import { DeptTreeSelect } from '@/views/system/dept/components'
-import { OA_WORK_REPORT_TYPE } from '@/views/oa/utils/constants'
+import { OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import OaWorkReportStatisticsDetail from './OaWorkReportStatisticsDetail.vue'
 
 defineOptions({ name: 'OaWorkReportStatistics' })

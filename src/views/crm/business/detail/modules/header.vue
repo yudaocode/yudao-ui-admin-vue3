@@ -3,7 +3,7 @@
 import type { CrmBusinessRespVO } from '@/api/crm/business'
 
 import { erpPriceInputFormatter } from '@/utils'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 const { business } = defineProps<{ business: CrmBusinessRespVO }>()
 </script>
@@ -33,7 +33,7 @@ const { business } = defineProps<{ business: CrmBusinessRespVO }>()
       <el-descriptions-item label="商机组">{{ business.statusTypeName }}</el-descriptions-item>
       <el-descriptions-item label="负责人">{{ business.ownerUserName }}</el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(business.createTime) }}
+        {{ formatDateTime(business.createTime) }}
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>

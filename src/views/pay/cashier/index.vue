@@ -7,10 +7,10 @@ import type {
 } from '@/api/pay/order'
 
 import { getOrder, submitOrder } from '@/api/pay/order'
-import { Qrcode } from '@/components/Qrcode'
+import { Qrcode } from '@/components/qrcode'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { PayChannelEnum, PayDisplayModeEnum, PayOrderStatusEnum } from '@/utils/constants'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
 // 导入图标
@@ -376,10 +376,10 @@ onBeforeUnmount(() => {
         ￥{{ (payOrder.price / 100.0).toFixed(2) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(payOrder.createTime) }}
+        {{ formatDateTime(payOrder.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="过期时间">
-        {{ formatDate(payOrder.expireTime) }}
+        {{ formatDateTime(payOrder.expireTime) }}
       </el-descriptions-item>
     </el-descriptions>
   </el-card>

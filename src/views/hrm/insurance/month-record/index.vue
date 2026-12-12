@@ -75,7 +75,7 @@
 
 <script lang="ts" setup>
 import * as InsuranceMonthRecordApi from '@/api/hrm/insurance/month-record'
-import { HrmInsuranceMonthStatus } from '@/views/hrm/utils/constants'
+import { HrmInsuranceMonthStatus } from '@/utils/constants'
 import { formatHrmMoney } from '@/views/hrm/utils/format'
 import InsuranceFirstMonthForm from './InsuranceFirstMonthForm.vue'
 

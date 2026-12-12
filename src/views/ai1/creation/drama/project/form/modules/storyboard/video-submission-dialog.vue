@@ -11,9 +11,8 @@ import {
   resolveDramaVideoSubmission,
   useDramaVideoSubmission
 } from '@/api/ai1/creation/drama/storyboard'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'AiDramaVideoSubmissionDialog' })
 

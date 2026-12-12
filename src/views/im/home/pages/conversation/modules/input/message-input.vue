@@ -6,7 +6,7 @@ import { parseId } from '@/utils/id'
 
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { updateFile } from '@/api/infra/file'
 import { useConversationStore } from '@/views/im/home/store/conversation-store'
 import { useGroupStore } from '@/views/im/home/store/group-store'
@@ -27,7 +27,7 @@ import {
   ImGroupMemberRole,
   ImContentType,
   IM_AT_ALL_USER_ID
-} from '@/views/im/utils/constants'
+} from '@/utils/constants'
 import { DANGEROUS_FILE_EXTENSIONS, MESSAGE_GROUP_READ_ENABLED } from '@/views/im/utils/config'
 import { serializeMessage, withQuotePayload } from '@/views/im/utils/message'
 

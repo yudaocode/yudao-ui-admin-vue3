@@ -1,4 +1,4 @@
-import { PmsKnowledgeDocumentType } from '@/views/pms/kb/utils/constants'
+import { PmsKnowledgeDocumentType } from '@/utils/constants'
 
 /** 知识库目录树节点 */
 export interface KnowledgeTreeNode {

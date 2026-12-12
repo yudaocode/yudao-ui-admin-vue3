@@ -18,17 +18,18 @@ import {
   updateWorkItemIteration,
   updateWorkItemPlanningSort
 } from '@/api/pms/pm/workitem'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { parseId } from '@/utils/id'
-import { getAllPageItems } from '@/utils/page'
-import { IterationForm, IterationStartForm } from '@/views/pms/pm/iteration/components'
 import {
+  DICT_TYPE,
   PmsIterationStatus,
   PmsWorkItemDefectType,
   PmsWorkItemPriority,
   PmsWorkItemType
-} from '@/views/pms/pm/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { getAllPageItems } from '@/utils/page'
+import { IterationForm, IterationStartForm } from '@/views/pms/pm/iteration/components'
 import {
   getIterationStatusName,
   getIterationStatusTagType,

@@ -1,8 +1,8 @@
 <!-- 请假申请详情页 -->
 <script lang="ts" setup>
 import { getLeave } from '@/api/bpm/oa/leave'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { checkPermi } from '@/utils/permission'
 

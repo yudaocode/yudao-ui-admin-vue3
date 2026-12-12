@@ -19,12 +19,12 @@ import {
 import { useConversationStore } from './conversation-store'
 import { useGroupRequestStore } from './group-request-store'
 import {
+  CommonStatusEnum,
   ImContentType,
   ImConversationType,
   ImGroupMemberRole,
   ImMessageStatus
-} from '../../utils/constants'
-import { CommonStatusEnum } from '@/utils/constants'
+} from '@/utils/constants'
 import { getClientConversationId, getDb, initDb } from '../../utils/db'
 import { getGroupDisplayName } from '../../utils/user'
 import {

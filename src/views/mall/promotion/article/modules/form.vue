@@ -7,7 +7,8 @@ import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/article-c
 import { getSimpleSpuList } from '@/api/mall/product/spu'
 import { createArticle, getArticle, updateArticle } from '@/api/mall/promotion/article'
 import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { SpuSelect } from '@/views/mall/promotion/components'
 
 defineOptions({ name: 'PromotionArticleForm' })
@@ -162,7 +163,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="24">
           <el-form-item label="文章封面" prop="picUrl">
-            <UploadImg v-model="formData.picUrl" height="80px" />
+            <ImageUpload v-model="formData.picUrl" height="80px" />
           </el-form-item>
         </el-col>
         <el-col :span="12">

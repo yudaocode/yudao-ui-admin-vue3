@@ -5,10 +5,10 @@
       <el-descriptions-item label="申请单号">{{ detailData.no }}</el-descriptions-item>
       <el-descriptions-item label="车牌号">{{ detailData.vehicleNo }}</el-descriptions-item>
       <el-descriptions-item label="预计出车时间">
-        {{ formatDate(detailData.startTime) }}
+        {{ formatDateTime(detailData.startTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="预计回车时间">
-        {{ formatDate(detailData.endTime) }}
+        {{ formatDateTime(detailData.endTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="出车地点">{{ detailData.startLocation }}</el-descriptions-item>
       <el-descriptions-item label="预计回车地点">{{ detailData.endLocation }}</el-descriptions-item>
@@ -30,7 +30,7 @@
       </el-descriptions-item>
       <el-descriptions-item label="备注" :span="2">{{ detailData.remark }}</el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detailData.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detailData.fileUrls || []" disabled :is-show-tip="false" />
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>
@@ -38,9 +38,9 @@
 
 <script setup lang="ts">
 import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaVehicleApplyBusinessDetail' })
 

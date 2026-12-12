@@ -101,10 +101,9 @@
 
 <script lang="ts" setup>
 import type { TableColumnCtx } from 'element-plus'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import * as InsuranceMonthEmployeeRecordApi from '@/api/hrm/insurance/month-record/employee'
 import type { InsuranceSchemeProjectVO } from '@/api/hrm/insurance/scheme'
-import { HrmInsuranceSchemeType } from '@/views/hrm/utils/constants'
 import {
   formatHrmDate,
   formatHrmInsuranceProjectName,

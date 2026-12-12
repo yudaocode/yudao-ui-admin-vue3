@@ -2,9 +2,20 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ErpStockCheckRespVO, ErpStockCheckSaveReqVO } from '@/api/erp/stock/check'
+import type {
+  ErpImportRespVO,
+  ErpStockCheckRespVO,
+  ErpStockCheckSaveReqVO
+} from '@/api/erp/stock/check'
 
-import { createStockCheck, getStockCheck, updateStockCheck } from '@/api/erp/stock/check'
+import {
+  createStockCheck,
+  getStockCheck,
+  importStockCheckItem,
+  importStockCheckItemTemplate,
+  updateStockCheck
+} from '@/api/erp/stock/check'
+import { ExcelImportForm, formatExcelImportFailures } from '@/components/excel-import-form'
 
 import StockCheckItemForm from './item-form.vue'
 
@@ -60,8 +71,17 @@ function handleImport() {
   importFormRef.value?.open()
 }
 
+/** 拼接明细导入结果，失败原因最多展示 10 条 */
+function formatImportItemsResult(result: ErpImportRespVO) {
+  let text = '成功解析明细：' + result.rows.length + ' 条；'
+  text += '失败数量：' + Object.keys(result.failureNames).length + ' 条;'
+  return text + formatExcelImportFailures(result.failureNames, 10)
+}
+
 /** 导入明细：把后端解析的明细行追加到当前表单，并移除默认空行 */
-function handleImportItems(rows: any[]) {
+function handleImportItems(result: ErpImportRespVO) {
+  const rows = result.rows
+  if (rows.length === 0) return
   // 新增表单默认初始化一行未选择产品的空行，导入时将其移除
   const validItems = (formData.value.items || []).filter((item) => item.productId)
   formData.value.items = [...validItems, ...rows]
@@ -148,7 +168,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="附件" prop="fileUrl">
-            <UploadFile :is-show-tip="false" v-model="formData.fileUrl" :limit="1" />
+            <FileUpload :is-show-tip="false" v-model="formData.fileUrl" :max-number="1" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -175,12 +195,11 @@ defineExpose({ open })
   </Dialog>
   <ExcelImportForm
     ref="importFormRef"
-    action="/erp/stock-check"
     title="库存盘点明细导入"
-    businessName="明细"
-    templateFileName="库存盘点明细导入模板.xls"
-    mode="rows"
-    :show-update-support="false"
+    :import-api="importStockCheckItem"
+    :template-api="importStockCheckItemTemplate"
+    template-file-name="库存盘点明细导入模板.xls"
+    :format-result="formatImportItemsResult"
     @success="handleImportItems"
   />
 </template>

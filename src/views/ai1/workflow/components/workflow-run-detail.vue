@@ -1,7 +1,7 @@
 <!-- AI 工作流：运行详情。展示运行状态、输入输出与节点执行；运行中每秒轮询、等待确认时每 5 秒轮询，终态停止 -->
 <script setup lang="ts">
 import type { TableInstance } from 'element-plus'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import type { AiWorkflowNodeRunRespVO, AiWorkflowRunRespVO } from '@/api/ai1/workflow/run'
 import {
   getWorkflowRun,
@@ -9,13 +9,14 @@ import {
   getWorkflowRunNode,
   stopWorkflowRun
 } from '@/api/ai1/workflow/run'
-import { DICT_TYPE, getDictObj } from '@/utils/dict'
 import {
+  DICT_TYPE,
   AiWorkflowNodeRunStatusEnum,
   AiWorkflowNodeTypeEnum,
   isAiWorkflowRunning,
   isAiWorkflowWaiting
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
+import { getDictObj } from '@/utils/dict'
 import { formatWorkflowDuration, formatWorkflowJson } from '@/views/ai1/utils/format'
 import WorkflowRunGraphViewer from './workflow-run-graph-viewer.vue'
 import WorkflowRunConfirmCard from './workflow-run-confirm-card.vue'
@@ -319,10 +320,10 @@ defineExpose({ refresh, stop: handleStop, run, statusMap })
           {{ formatWorkflowDuration(run.duration) }}
         </el-descriptions-item>
         <el-descriptions-item label="开始时间">{{
-          formatDate(run.startTime)
+          formatDateTime(run.startTime)
         }}</el-descriptions-item>
         <el-descriptions-item label="结束时间">
-          {{ run.endTime ? formatDate(run.endTime) : '-' }}
+          {{ run.endTime ? formatDateTime(run.endTime) : '-' }}
         </el-descriptions-item>
         <el-descriptions-item v-if="run.errorMessage" label="错误信息" :span="column">
           <span class="whitespace-pre-wrap break-all text-[var(--el-color-danger)]">

@@ -1,7 +1,7 @@
 <!-- 工单物料需求列表（只读） -->
 <script lang="ts" setup>
 import { getWorkOrderBomItemListByWorkOrderId } from '@/api/mes/pro/work-order/bom'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'WorkOrderItemList' })
 

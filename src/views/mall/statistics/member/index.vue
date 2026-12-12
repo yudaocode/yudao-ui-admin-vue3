@@ -17,11 +17,11 @@ import {
   getMemberTerminalStatisticsList
 } from '@/api/mall/statistics/member'
 import china from '@/assets/map/json/china.json'
-import { CardTitle } from '@/components/Card'
-import { SummaryCard } from '@/components/SummaryCard'
+import { CardTitle, SummaryCard } from '@/components/card'
 import echarts from '@/plugins/echarts'
 import { areaReplace, fenToYuan, fenToYuanNumber } from '@/utils'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { fenToYuanFormat } from '@/utils/formatter'
 
 import { MemberFunnelCard, MemberTerminalCard } from './components'

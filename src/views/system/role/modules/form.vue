@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { RoleSaveReqVO } from '@/api/system/role'
 
 import { createRole, getRole, updateRole } from '@/api/system/role'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemRoleForm' })
 const emit = defineEmits<{ success: [] }>()

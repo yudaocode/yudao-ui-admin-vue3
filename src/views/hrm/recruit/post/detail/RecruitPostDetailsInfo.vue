@@ -47,7 +47,7 @@
             {{ formatRecruitPostAge(post) }}
           </el-descriptions-item>
           <el-descriptions-item label="最迟到岗时间">
-            {{ post.latestEntryTime ? formatDate(post.latestEntryTime) : '-' }}
+            {{ post.latestEntryTime ? formatDateTime(post.latestEntryTime) : '-' }}
           </el-descriptions-item>
           <el-descriptions-item label="紧急程度">
             <dict-tag
@@ -82,7 +82,7 @@
             {{ post.stopReason || '-' }}
           </el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ post.createTime ? formatDate(post.createTime) : '-' }}
+            {{ post.createTime ? formatDateTime(post.createTime) : '-' }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>
@@ -99,10 +99,9 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, HrmRecruitPostStatus } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import * as RecruitPostApi from '@/api/hrm/recruit/post'
-import { HrmRecruitPostStatus } from '@/views/hrm/utils/constants'
 import { formatRecruitPostAge, formatRecruitPostSalary } from '@/views/hrm/utils/format'
 
 defineOptions({ name: 'HrmRecruitPostDetailsInfo' })

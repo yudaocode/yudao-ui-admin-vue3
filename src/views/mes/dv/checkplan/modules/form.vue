@@ -6,8 +6,8 @@ import type { MesDvCheckPlanRespVO, MesDvCheckPlanSaveReqVO } from '@/api/mes/dv
 
 import { createCheckPlan, getCheckPlan, updateCheckPlan } from '@/api/mes/dv/check-plan'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MesAutoCodeRuleCode, MesDvCheckPlanStatusEnum } from '@/views/mes/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesDvCheckPlanStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import CheckPlanMachineryList from './machinery-list.vue'
 import CheckPlanSubjectList from './subject-list.vue'

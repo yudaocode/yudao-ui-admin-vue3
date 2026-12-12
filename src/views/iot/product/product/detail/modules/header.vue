@@ -5,7 +5,7 @@ import { useClipboard } from '@vueuse/core'
 
 import { updateProductStatus } from '@/api/iot/product/product'
 import { ProductForm } from '@/views/iot/product/product/components'
-import { ProductStatusEnum } from '@/views/iot/utils/constants'
+import { ProductStatusEnum } from '@/utils/constants'
 
 const { product } = defineProps<{ product: IotProductRespVO }>()
 const emit = defineEmits<{ refresh: [] }>()

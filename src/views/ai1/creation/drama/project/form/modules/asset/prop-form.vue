@@ -61,11 +61,11 @@ async function submitForm() {
         <el-input v-model="formData.prompt" type="textarea" :rows="4" maxlength="2000" />
       </el-form-item>
       <el-form-item label="参考图">
-        <UploadImg
+        <ImageUpload
           v-model="formData.referenceImageUrl"
           height="96px"
           width="96px"
-          :file-size="10"
+          :max-size="10"
         />
       </el-form-item>
       <el-form-item label="出现的镜头">

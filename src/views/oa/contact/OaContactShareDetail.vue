@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import * as ContactApi from '@/api/oa/contact'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'OaContactShareDetail' })
 

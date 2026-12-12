@@ -16,8 +16,9 @@ import type {
 } from '@/api/mes/wm/arrival-notice'
 
 import { getArrivalNoticePage } from '@/api/mes/wm/arrival-notice'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/date'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 
 defineOptions({ name: 'WmArrivalNoticeSelectDialog' })

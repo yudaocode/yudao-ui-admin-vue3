@@ -20,8 +20,8 @@ import {
 import { createProjectFavorite, deleteProjectFavorite } from '@/api/pms/pm/project/favorite'
 import { getProjectGroupList, moveProjectToGroup } from '@/api/pms/pm/project/group'
 import { exitProject } from '@/api/pms/pm/project/member'
-import { Echart } from '@/components/Echart'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { Echart } from '@/components/echart'
+import { formatDate, dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import {
   PmsProjectGroupType,
@@ -29,7 +29,7 @@ import {
   PmsProjectSortType,
   PmsProjectStatus,
   PmsProjectType
-} from '@/views/pms/pm/utils/constants'
+} from '@/utils/constants'
 import {
   formatProjectCompletionRate,
   formatProjectType,

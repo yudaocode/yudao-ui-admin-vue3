@@ -5,14 +5,10 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { CrmPermissionSaveReqVO, CrmPermissionUpdateReqVO } from '@/api/crm/permission'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import {
-  BizTypeEnum,
-  createPermission,
-  PermissionLevelEnum,
-  updatePermission
-} from '@/api/crm/permission'
+import { createPermission, updatePermission } from '@/api/crm/permission'
 import { getSimpleUserList } from '@/api/system/user'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, BizTypeEnum, PermissionLevelEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'CrmPermissionForm' })
 const emit = defineEmits<{ success: [] }>()

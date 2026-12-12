@@ -1,10 +1,10 @@
 <!-- AI 工作流：运行记录。按工作流查看历史运行，可查看详情与停止运行中的记录 -->
 <script setup lang="ts">
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import type { AiWorkflowRunRespVO } from '@/api/ai1/workflow/run'
 import { getWorkflowRunPage, stopWorkflowRun } from '@/api/ai1/workflow/run'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { isAiWorkflowRunning, isAiWorkflowWaiting } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, isAiWorkflowRunning, isAiWorkflowWaiting } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { formatWorkflowDuration } from '@/views/ai1/utils/format'
 import WorkflowRunDetail from './workflow-run-detail.vue'
 
@@ -142,7 +142,7 @@ defineExpose({ open })
         </template>
       </el-table-column>
       <el-table-column label="开始时间" width="170">
-        <template #default="{ row }">{{ formatDate(row.startTime) }}</template>
+        <template #default="{ row }">{{ formatDateTime(row.startTime) }}</template>
       </el-table-column>
       <el-table-column label="耗时" width="90" align="right">
         <template #default="{ row }">{{ formatWorkflowDuration(row.duration) }}</template>

@@ -6,7 +6,7 @@ import {
   AiDramaStepEnum,
   AiDramaVisualAssetKindEnum,
   isAiDramaRunning
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
 import type { AiDramaVisualAssetRespVO } from '@/api/ai1/creation/drama/asset'
 

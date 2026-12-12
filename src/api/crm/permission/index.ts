@@ -30,31 +30,6 @@ export interface CrmPermissionUpdateReqVO {
   level: number // 权限级别，参见 CrmPermissionLevelEnum 枚举
 }
 
-/**
- * CRM 业务类型枚举
- *
- * @author HUIHUI
- */
-export enum BizTypeEnum {
-  CRM_CLUE = 1, // 线索
-  CRM_CUSTOMER = 2, // 客户
-  CRM_CONTACT = 3, // 联系人
-  CRM_BUSINESS = 4, // 商机
-  CRM_CONTRACT = 5, // 合同
-  CRM_PRODUCT = 6, // 产品
-  CRM_RECEIVABLE = 7, // 回款
-  CRM_RECEIVABLE_PLAN = 8 // 回款计划
-}
-
-/**
- * CRM 数据权限级别枚举
- */
-export enum PermissionLevelEnum {
-  OWNER = 1, // 负责人
-  READ = 2, // 只读
-  WRITE = 3 // 读写
-}
-
 /** 查询数据权限列表（团队成员） */
 export const getPermissionList = async (params: { bizType: number; bizId?: number }) => {
   return await request.get<CrmPermissionRespVO[]>({ url: `/crm/permission/list`, params })

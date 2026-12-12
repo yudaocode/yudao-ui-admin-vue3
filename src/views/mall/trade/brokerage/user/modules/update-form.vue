@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 import type { BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
 
 import { getBrokerageUser, updateBindUser } from '@/api/mall/trade/brokerage/user'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 /** 修改上级推广人 */
 defineOptions({ name: 'BrokerageUserUpdateForm' })
@@ -119,7 +119,7 @@ defineExpose({ open })
         <el-tag v-else type="info">无</el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="成为推广员的时间">
-        {{ formatDate(bindUser.brokerageTime) }}
+        {{ formatDateTime(bindUser.brokerageTime) }}
       </el-descriptions-item>
     </el-descriptions>
     <template #footer>

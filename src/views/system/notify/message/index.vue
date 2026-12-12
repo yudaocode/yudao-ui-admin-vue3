@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { NotifyMessagePageReqVO, NotifyMessageRespVO } from '@/api/system/notify/message'
 
 import { getNotifyMessagePage } from '@/api/system/notify/message'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import NotifyMessageDetail from './modules/detail.vue'
 

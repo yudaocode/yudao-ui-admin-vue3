@@ -12,8 +12,7 @@
 import type { MesMdClientRespVO } from '@/api/mes/md/client'
 
 import { getClientPage } from '@/api/mes/md/client'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 
 defineOptions({ name: 'MdClientSelectDialog' })
 

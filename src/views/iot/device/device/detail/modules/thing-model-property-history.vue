@@ -3,9 +3,9 @@
 import type { IotDevicePropertyRespVO } from '@/api/iot/device/device'
 
 import { getHistoryDevicePropertyList } from '@/api/iot/device/device'
-import { Echart } from '@/components/Echart'
-import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
-import { IoTDataSpecsDataTypeEnum } from '@/views/iot/utils/constants'
+import { Echart } from '@/components/echart'
+import { formatDate, formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
+import { IoTDataSpecsDataTypeEnum } from '@/utils/constants'
 
 defineOptions({ name: 'DeviceDetailsThingModelPropertyHistory' })
 defineProps<{ deviceId: number }>()
@@ -21,8 +21,8 @@ const queryParams = reactive({
   identifier: '',
   times: [
     // 默认显示最近一周的数据
-    formatDate(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
-    formatDate(endOfDay(new Date()))
+    formatDateTime(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
+    formatDateTime(endOfDay(new Date()))
   ]
 })
 
@@ -198,7 +198,7 @@ defineExpose({ open })
         <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
           <el-table-column label="时间" align="center" prop="time" width="180px">
             <template #default="scope">
-              {{ formatDate(new Date(scope.row.updateTime)) }}
+              {{ formatDateTime(new Date(scope.row.updateTime)) }}
             </template>
           </el-table-column>
           <el-table-column label="属性值" align="center" prop="value">

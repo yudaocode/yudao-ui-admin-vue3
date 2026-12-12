@@ -105,7 +105,8 @@
 import dayjs from 'dayjs'
 import * as RegularApplyApi from '@/api/oa/regular'
 import type { FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaRegularApplyForm' })
 

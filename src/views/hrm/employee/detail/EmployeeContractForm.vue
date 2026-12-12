@@ -84,7 +84,7 @@
         <el-switch v-model="formData.expireRemind" />
       </el-form-item>
       <el-form-item label="附件">
-        <UploadFile v-model="formData.fileUrls" />
+        <FileUpload v-model="formData.fileUrls" />
       </el-form-item>
       <el-form-item label="备注">
         <el-input
@@ -112,10 +112,10 @@ import * as ContractApi from '@/api/hrm/employee/contract'
 import {
   HrmEmployeeContractStatus,
   HrmEmployeeContractStatusOptions,
-  HrmEmployeeContractTermOptions,
   HrmEmployeeContractType,
   HrmEmployeeContractTypeOptions
-} from '@/views/hrm/utils/constants'
+} from '@/utils/constants'
+import { HrmEmployeeContractTermOptions } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmEmployeeContractForm' })
 

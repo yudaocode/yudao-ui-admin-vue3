@@ -46,6 +46,13 @@ export interface MesMdItemRespVO {
   createTime: Date // 创建时间
 }
 
+/** MES 物料导入 Response VO */
+export interface MesMdItemImportRespVO {
+  createCodes: string[] // 创建成功的物料编码数组
+  updateCodes: string[] // 更新成功的物料编码数组
+  failureCodes: Record<string, string> // 导入失败的物料集合，key 为物料编码，value 为失败原因
+}
+
 /** 查询物料产品分页 */
 export const getItemPage = async (params: MesMdItemPageReqVO) => {
   return await request.get<PageResult<MesMdItemRespVO[]>>({ url: `/mes/md/item/page`, params })
@@ -84,4 +91,13 @@ export const exportItem = async (params: MesMdItemPageReqVO) => {
 /** 下载物料导入模板 */
 export const importItemTemplate = async () => {
   return await request.download({ url: `/mes/md/item/get-import-template` })
+}
+
+/** 导入物料 */
+export const importItem = async (file: File, updateSupport: boolean) => {
+  return await request.post<MesMdItemImportRespVO>({
+    url: '/mes/md/item/import',
+    data: { file, updateSupport },
+    headersType: 'multipart/form-data'
+  })
 }

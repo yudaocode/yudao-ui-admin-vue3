@@ -11,8 +11,9 @@ import {
 } from '@/api/mall/trade/after-sale'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { fenToYuan } from '@/utils'
-import { DICT_TYPE, getDictLabel, getDictObj } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel, getDictObj } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
 import UpdateAuditReasonForm from './modules/disagree-form.vue'
@@ -163,7 +164,7 @@ onMounted(async () => {
     <el-descriptions title="售后信息">
       <el-descriptions-item label="退款编号: ">{{ detailData.no }}</el-descriptions-item>
       <el-descriptions-item label="申请时间: ">
-        {{ formatDate(detailData.auditTime) }}
+        {{ formatDateTime(detailData.auditTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="售后类型: ">
         <DictTag :type="DICT_TYPE.TRADE_AFTER_SALE_TYPE" :value="detailData.type!" />
@@ -259,7 +260,7 @@ onMounted(async () => {
           <el-timeline-item
             v-for="saleLog in detailData.logs"
             :key="saleLog.id"
-            :timestamp="formatDate(saleLog.createTime)"
+            :timestamp="formatDateTime(saleLog.createTime)"
             placement="top"
           >
             <div class="el-timeline-right-content">

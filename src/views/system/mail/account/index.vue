@@ -9,8 +9,8 @@ import {
   deleteMailAccountList,
   getMailAccountPage
 } from '@/api/system/mail/account'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import MailAccountForm from './modules/form.vue'
 

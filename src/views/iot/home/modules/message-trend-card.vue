@@ -11,8 +11,9 @@ import { UniversalTransition } from 'echarts/features'
 import { CanvasRenderer } from 'echarts/renderers'
 
 import { getDeviceMessageSummaryByDate } from '@/api/iot/statistics'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
 
 defineOptions({ name: 'MessageTrendCard' })
 
@@ -23,8 +24,8 @@ const queryParams = reactive<IotStatisticsDeviceMessageReqVO>({
   interval: 1, // DAY, 日
   times: [
     // 默认显示最近一周的数据
-    formatDate(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
-    formatDate(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
+    formatDateTime(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
+    formatDateTime(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
   ]
 })
 

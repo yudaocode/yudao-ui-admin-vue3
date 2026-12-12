@@ -4,6 +4,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import type { ErpAccountRespVO } from '@/api/erp/finance/account'
 import type {
+  ErpImportRespVO,
   ErpPurchaseOrderRespVO,
   ErpPurchaseOrderSaveReqVO,
   PurchaseOrderItemVO
@@ -15,10 +16,13 @@ import { getAccountSimpleList } from '@/api/erp/finance/account'
 import {
   createPurchaseOrder,
   getPurchaseOrder,
+  importPurchaseOrderItem,
+  importPurchaseOrderItemTemplate,
   updatePurchaseOrder
 } from '@/api/erp/purchase/order'
 import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
 import { getSimpleUserList } from '@/api/system/user'
+import { ExcelImportForm, formatExcelImportFailures } from '@/components/excel-import-form'
 import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
 
 import PurchaseOrderItemForm from './item-form.vue'
@@ -114,8 +118,17 @@ function handleImport() {
   importFormRef.value?.open()
 }
 
+/** 拼接明细导入结果，失败原因最多展示 10 条 */
+function formatImportItemsResult(result: ErpImportRespVO) {
+  let text = '成功解析明细：' + result.rows.length + ' 条；'
+  text += '失败数量：' + Object.keys(result.failureNames).length + ' 条;'
+  return text + formatExcelImportFailures(result.failureNames, 10)
+}
+
 /** 导入明细：把后端解析的明细行追加到当前表单，并移除默认空行 */
-function handleImportItems(rows: any[]) {
+function handleImportItems(result: ErpImportRespVO) {
+  const rows = result.rows
+  if (rows.length === 0) return
   // 新增表单默认初始化一行未选择产品的空行，导入时将其移除
   const validItems = (formData.value.items || []).filter((item) => item.productId)
   formData.value.items = [...validItems, ...rows]
@@ -226,7 +239,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="附件" prop="fileUrl">
-            <UploadFile :is-show-tip="false" v-model="formData.fileUrl" :limit="1" />
+            <FileUpload :is-show-tip="false" v-model="formData.fileUrl" :max-number="1" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -311,12 +324,11 @@ defineExpose({ open })
   </Dialog>
   <ExcelImportForm
     ref="importFormRef"
-    action="/erp/purchase-order"
     title="采购订单明细导入"
-    businessName="明细"
-    templateFileName="采购订单明细导入模板.xls"
-    mode="rows"
-    :show-update-support="false"
+    :import-api="importPurchaseOrderItem"
+    :template-api="importPurchaseOrderItemTemplate"
+    template-file-name="采购订单明细导入模板.xls"
+    :format-result="formatImportItemsResult"
     @success="handleImportItems"
   />
 </template>

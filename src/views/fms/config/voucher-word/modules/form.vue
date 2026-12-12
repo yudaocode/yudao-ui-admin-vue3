@@ -5,7 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { FmsVoucherWordRespVO, FmsVoucherWordSaveReqVO } from '@/api/fms/config/voucher-word'
 
 import { createVoucherWord, updateVoucherWord } from '@/api/fms/config/voucher-word'
-import { DICT_TYPE, getBoolDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'FmsVoucherWordForm' })
 const emit = defineEmits<{ success: [] }>()

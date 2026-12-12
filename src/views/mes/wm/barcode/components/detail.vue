@@ -3,11 +3,11 @@
 import type { MesWmBarcodeRespVO, MesWmBarcodeSaveReqVO } from '@/api/mes/wm/barcode'
 
 import { createBarcode, getBarcodeByBusiness } from '@/api/mes/wm/barcode'
-import { Barcode } from '@/components/Barcode'
+import { Barcode } from '@/components/barcode'
 import { escapeHtml } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { BizPrintDialog } from '@/views/report/ajreport/print/components'
 
 import { buildBarcodePrintData } from './print-data'
@@ -238,7 +238,7 @@ defineExpose({ open, openByBusiness })
           />
         </el-descriptions-item>
         <el-descriptions-item label="创建时间" label-align="left" align="left">
-          {{ formatDate(barcodeData.createTime) }}
+          {{ formatDateTime(barcodeData.createTime) }}
         </el-descriptions-item>
       </el-descriptions>
     </div>

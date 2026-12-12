@@ -4,16 +4,15 @@ import type { Conversation, GroupLite } from '../../../../types'
 import { compareId } from '@/utils/id'
 
 import { computed, ref, watch } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { getCurrentUserId } from '@/utils/auth'
-import { CommonStatusEnum } from '@/utils/constants'
+import { CommonStatusEnum, ImGroupMemberRole } from '@/utils/constants'
 import { updateGroup, muteAll } from '@/api/im/group'
 import { updateGroupMember } from '@/api/im/group/member'
 import { useConversationStore } from '../../../../store/conversation-store'
 import { useGroupStore } from '../../../../store/group-store'
-import { ImGroupMemberRole } from '@/views/im/utils/constants'
 import {
   GroupMemberGrid,
   GroupMemberAddDialog,

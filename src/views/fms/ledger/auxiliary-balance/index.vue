@@ -5,7 +5,7 @@ import type { FmsLedgerAuxiliaryBalanceRespVO, FmsLedgerAuxiliaryListReqVO } fro
 
 import { exportLedgerAuxiliaryBalance, getLedgerAuxiliaryBalanceList } from '@/api/fms/ledger'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import {
   FmsAuxiliaryItemSelect,
   FmsAuxiliaryTypeSelect

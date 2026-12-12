@@ -6,7 +6,7 @@ import type { CrmStatisticsRankReqVO } from '@/api/crm/statistics/rank'
 
 import { getSimpleDeptList } from '@/api/system/dept'
 import { useUserStore } from '@/store/modules/user'
-import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
+import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 import ContactCountRank from './modules/contact-count-rank.vue'
@@ -24,8 +24,8 @@ const queryParams = reactive<CrmStatisticsRankReqVO>({
   deptId: useUserStore().getUser.deptId,
   times: [
     // 默认显示最近一周的数据
-    formatDate(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
-    formatDate(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
+    formatDateTime(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
+    formatDateTime(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
   ]
 })
 const queryFormRef = ref<FormInstance>()

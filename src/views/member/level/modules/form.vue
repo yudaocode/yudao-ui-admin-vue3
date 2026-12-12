@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { MemberLevelUpdateReqVO } from '@/api/member/level'
 
 import { createLevel, getLevel, updateLevel } from '@/api/member/level'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'MemberLevelForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -141,12 +141,12 @@ defineExpose({ open })
       <el-row>
         <el-col :span="12">
           <el-form-item label="等级图标">
-            <UploadImg v-model="formData.icon" />
+            <ImageUpload v-model="formData.icon" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="背景图">
-            <UploadImg v-model="formData.backgroundUrl" />
+            <ImageUpload v-model="formData.backgroundUrl" />
           </el-form-item>
         </el-col>
       </el-row>

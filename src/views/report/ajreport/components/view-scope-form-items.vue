@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import UserSelect from '@/views/system/user/components/UserSelect.vue'
 import RoleSelect from '@/views/system/role/components/RoleSelect.vue'
-import { AJ_VIEW_SCOPE } from '../utils/constants'
+import { AJ_VIEW_SCOPE } from '@/utils/constants'
 
 /**
  * 报表的「可见范围」表单项（数据报表、大屏的新增/编辑表单共用）：

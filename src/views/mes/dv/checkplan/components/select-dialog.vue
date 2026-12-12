@@ -12,8 +12,9 @@
 import type { MesDvCheckPlanPageReqVO, MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
 
 import { getCheckPlanPage } from '@/api/mes/dv/check-plan'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { dateFormatter2 } from '@/utils/date'
 
 defineOptions({ name: 'DvCheckPlanSelectDialog' })
 

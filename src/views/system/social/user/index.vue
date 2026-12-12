@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { SocialUserPageReqVO, SocialUserRespVO } from '@/api/system/social/user'
 
 import { getSocialUserPage } from '@/api/system/social/user'
-import { createImageViewer } from '@/components/ImageViewer'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { createImageViewer } from '@/components/image-viewer'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import SocialUserDetail from './modules/detail.vue'
 

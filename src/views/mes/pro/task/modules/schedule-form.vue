@@ -4,11 +4,15 @@ import type { MesProRouteProcessRespVO } from '@/api/mes/pro/route/process'
 
 import { getRouteProcessListByProduct } from '@/api/mes/pro/route/process'
 import { finishWorkOrder, getWorkOrder } from '@/api/mes/pro/work-order'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  MesProWorkOrderSourceTypeEnum,
+  MesProWorkOrderTypeEnum
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
-import { MesProWorkOrderSourceTypeEnum, MesProWorkOrderTypeEnum } from '@/views/mes/utils/constants'
 
 import ProTaskList from './task-list.vue'
 

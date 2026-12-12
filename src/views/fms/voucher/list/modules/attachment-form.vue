@@ -4,7 +4,8 @@ import type { FmsVoucherRespVO } from '@/api/fms/voucher'
 import { updateVoucherAttachments } from '@/api/fms/voucher'
 import { checkPermi } from '@/utils/permission'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_VOUCHER_ATTACHMENT_FILE_TYPES, FMS_VOUCHER_STATUS } from '@/views/fms/utils/constants'
+import { FMS_VOUCHER_STATUS } from '@/utils/constants'
+import { FMS_VOUCHER_ATTACHMENT_FILE_TYPES } from '@/views/fms/utils/constants'
 
 defineOptions({ name: 'FmsVoucherAttachmentForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -57,12 +58,12 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="凭证附件" width="570px">
-    <UploadFile
+    <FileUpload
       v-if="editable || attachmentUrls.length"
       v-model="attachmentUrls"
       :disabled="!editable"
-      :file-type="FMS_VOUCHER_ATTACHMENT_FILE_TYPES"
-      :limit="100"
+      :accept="FMS_VOUCHER_ATTACHMENT_FILE_TYPES"
+      :max-number="100"
     />
     <el-empty v-else description="暂无附件" />
     <template #footer>

@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { MemberUserRespVO } from '@/api/member/user'
 
-import { DescriptionsItemLabel } from '@/components/Descriptions'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DescriptionsItemLabel } from '@/components/descriptions'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 withDefaults(defineProps<{ user: MemberUserRespVO; mode?: string }>(), {
   mode: 'member'
@@ -67,19 +67,19 @@ withDefaults(defineProps<{ user: MemberUserRespVO; mode?: string }>(), {
             <template #label>
               <DescriptionsItemLabel icon="fa:birthday-cake" label="生日" />
             </template>
-            {{ user.birthday ? formatDate(user.birthday as any) : '空' }}
+            {{ user.birthday ? formatDateTime(user.birthday as any) : '空' }}
           </el-descriptions-item>
           <el-descriptions-item>
             <template #label>
               <DescriptionsItemLabel icon="ep:calendar" label="注册时间" />
             </template>
-            {{ user.createTime ? formatDate(user.createTime as any) : '空' }}
+            {{ user.createTime ? formatDateTime(user.createTime as any) : '空' }}
           </el-descriptions-item>
           <el-descriptions-item>
             <template #label>
               <DescriptionsItemLabel icon="ep:calendar" label="最后登录时间" />
             </template>
-            {{ user.loginDate ? formatDate(user.loginDate as any) : '空' }}
+            {{ user.loginDate ? formatDateTime(user.loginDate as any) : '空' }}
           </el-descriptions-item>
         </el-descriptions>
       </el-col>
@@ -133,19 +133,19 @@ withDefaults(defineProps<{ user: MemberUserRespVO; mode?: string }>(), {
           <template #label>
             <DescriptionsItemLabel icon="fa:birthday-cake" label="生日" />
           </template>
-          {{ user.birthday ? formatDate(user.birthday as any) : '空' }}
+          {{ user.birthday ? formatDateTime(user.birthday as any) : '空' }}
         </el-descriptions-item>
         <el-descriptions-item>
           <template #label>
             <DescriptionsItemLabel icon="ep:calendar" label="注册时间" />
           </template>
-          {{ user.createTime ? formatDate(user.createTime as any) : '空' }}
+          {{ user.createTime ? formatDateTime(user.createTime as any) : '空' }}
         </el-descriptions-item>
         <el-descriptions-item>
           <template #label>
             <DescriptionsItemLabel icon="ep:calendar" label="最后登录时间" />
           </template>
-          {{ user.loginDate ? formatDate(user.loginDate as any) : '空' }}
+          {{ user.loginDate ? formatDateTime(user.loginDate as any) : '空' }}
         </el-descriptions-item>
       </el-descriptions>
     </template>

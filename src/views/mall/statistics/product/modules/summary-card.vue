@@ -11,12 +11,11 @@ import {
   getProductStatisticsAnalyse,
   getProductStatisticsList
 } from '@/api/mall/statistics/product'
-import { CardTitle } from '@/components/Card'
+import { CardTitle, SummaryCard } from '@/components/card'
 import { ShortcutDateRangePicker } from '@/components/shortcut-date-range-picker'
-import { SummaryCard } from '@/components/SummaryCard'
 import { calculateRelativeRate, fenToYuanNumber } from '@/utils'
 import download from '@/utils/download'
-import * as DateUtil from '@/utils/formatTime'
+import * as DateUtil from '@/utils/date'
 
 /** 商品概况 */
 defineOptions({ name: 'ProductSummary' })
@@ -124,7 +123,7 @@ async function getProductTrendData() {
   const times = shortcutDateRangePicker.value.times
   if (DateUtil.isSameDay(times[0], times[1])) {
     // 前天
-    times[0] = DateUtil.formatDate(dayjs(times[0]).subtract(1, 'd'))
+    times[0] = DateUtil.formatDateTime(dayjs(times[0]).subtract(1, 'd'))
   }
   // 查询数据
   await Promise.all([getProductTrendSummary(), loadProductStatisticsList()])

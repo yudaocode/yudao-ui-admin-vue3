@@ -34,7 +34,7 @@
 import dayjs from 'dayjs'
 import type { HrmHrHomeRecruitSurveyVO } from '@/api/hrm/home'
 import { checkPermi } from '@/utils/permission'
-import { HrmRecruitCandidateStatus } from '@/views/hrm/utils/constants'
+import { HrmRecruitCandidateStatus } from '@/utils/constants'
 
 defineOptions({ name: 'HrmHomeRecruitSurvey' })
 

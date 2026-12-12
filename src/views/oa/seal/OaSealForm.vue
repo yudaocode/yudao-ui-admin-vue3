@@ -119,7 +119,7 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="印章照片" prop="picUrl">
-            <UploadImg v-model="formData.picUrl" />
+            <ImageUpload v-model="formData.picUrl" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -156,7 +156,8 @@
 
 <script setup lang="ts">
 import type { FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { OaSealStatus } from '@/views/oa/utils/constants'
 import * as SealApi from '@/api/oa/seal'
 import { UserSelectV2 } from '@/views/system/user/components'

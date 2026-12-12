@@ -12,7 +12,7 @@ import {
   updateSalesNotice
 } from '@/api/mes/wm/sales-notice'
 import { MdClientSelect } from '@/views/mes/md/client/components'
-import { MesAutoCodeRuleCode, MesWmSalesNoticeStatusEnum } from '@/views/mes/utils/constants'
+import { MesAutoCodeRuleCode, MesWmSalesNoticeStatusEnum } from '@/utils/constants'
 
 import SalesNoticeLineList from './line-list.vue'
 

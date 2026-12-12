@@ -61,6 +61,13 @@ export interface MesMdClientRespVO {
   createTime: Date // 创建时间
 }
 
+/** MES 客户导入 Response VO */
+export interface MesMdClientImportRespVO {
+  createCodes: string[] // 创建成功的客户编码数组
+  updateCodes: string[] // 更新成功的客户编码数组
+  failureCodes: Record<string, string> // 导入失败的客户集合，key 为客户编码，value 为失败原因
+}
+
 /** 查询客户分页 */
 export const getClientPage = async (params: MesMdClientPageReqVO) => {
   return await request.get<PageResult<MesMdClientRespVO[]>>({ url: `/mes/md-client/page`, params })
@@ -94,4 +101,13 @@ export const exportClient = async (params: MesMdClientPageReqVO) => {
 /** 下载客户导入模板 */
 export const importClientTemplate = async () => {
   return await request.download({ url: `/mes/md-client/get-import-template` })
+}
+
+/** 导入客户 */
+export const importClient = async (file: File, updateSupport: boolean) => {
+  return await request.post<MesMdClientImportRespVO>({
+    url: '/mes/md-client/import',
+    data: { file, updateSupport },
+    headersType: 'multipart/form-data'
+  })
 }

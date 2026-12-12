@@ -4,7 +4,7 @@ import type { ChannelDO } from '../types'
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { getSimpleChannelList } from '@/api/im/manager/channel'
 import { useConversationStore } from './conversation-store'
-import { ImConversationType } from '../../utils/constants'
+import { ImConversationType } from '@/utils/constants'
 import { getDb, initDb } from '../../utils/db'
 import {
   ResourceRequestMode,

@@ -8,8 +8,9 @@ import type {
 } from '@/api/mes/dv/machinery/type'
 
 import { deleteMachineryType, getMachineryTypeList } from '@/api/mes/dv/machinery/type'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 
 import MachineryTypeForm from './modules/form.vue'

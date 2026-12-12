@@ -1,8 +1,8 @@
 <!-- AI 工作流：画布节点卡片。条件节点按分支渲染多个出边端口，端口编号即 edge.sourceHandle -->
 <script setup lang="ts">
 import { Handle, Position, useVueFlow } from '@vue-flow/core'
-import { DICT_TYPE, getDictObj } from '@/utils/dict'
-import { AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiWorkflowNodeTypeEnum } from '@/utils/constants'
+import { getDictObj } from '@/utils/dict'
 import { getConditionHandles } from '../utils/node'
 
 defineOptions({ name: 'AiWorkflowNodeCard' })

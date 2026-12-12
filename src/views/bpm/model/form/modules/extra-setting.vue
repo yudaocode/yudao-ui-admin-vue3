@@ -2,9 +2,9 @@
 import dayjs from 'dayjs'
 
 import { getForm } from '@/api/bpm/form'
-import { parseFormFields } from '@/components/FormCreate/src/utils'
-import { HttpRequestSetting } from '@/components/SimpleProcessDesignerV2/src'
-import { ProcessVariableEnum } from '@/components/SimpleProcessDesignerV2/src/consts'
+import { parseFormFields } from '@/components/form-create'
+import { HttpRequestSetting } from '@/views/bpm/components/simple-process-design'
+import { ProcessVariableEnum } from '@/views/bpm/components/simple-process-design/consts'
 import { BpmAutoApproveType, BpmModelFormType } from '@/utils/constants'
 
 import PrintTemplate from '../print-template/custom-print-template.vue'

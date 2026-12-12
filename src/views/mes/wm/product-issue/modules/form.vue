@@ -19,11 +19,8 @@ import {
 } from '@/api/mes/wm/product-issue'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import {
-  MesAutoCodeRuleCode,
-  MesProWorkOrderStatusEnum,
-  MesWmProductIssueStatusEnum
-} from '@/views/mes/utils/constants'
+import { MesAutoCodeRuleCode, MesProWorkOrderStatusEnum } from '@/utils/constants'
+import { MesWmProductIssueStatusEnum } from '@/views/mes/utils/constants'
 
 import ProductIssueLineList from './line-list.vue'
 

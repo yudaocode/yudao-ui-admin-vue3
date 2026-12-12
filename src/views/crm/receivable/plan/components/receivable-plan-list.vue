@@ -10,7 +10,7 @@ import {
   getReceivablePlanPageByCustomer
 } from '@/api/crm/receivable/plan'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 
 import ReceivablePlanForm from './form.vue'
 

@@ -2,9 +2,8 @@
 import type { ImGroupManagerRespVO, ImGroupMemberManagerRespVO } from '@/api/im/manager/group'
 
 import { getManagerGroupMemberList } from '@/api/im/manager/group'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { formatDateTime, dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'ImGroupDetail' })
 
@@ -68,7 +67,7 @@ defineExpose({ open })
         detailData.notice || '-'
       }}</el-descriptions-item>
       <el-descriptions-item label="创建时间" :span="2">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
     </el-descriptions>
 
@@ -133,7 +132,7 @@ defineExpose({ open })
         <template #default="{ row }">
           <template v-if="row.muteEndTime && new Date(row.muteEndTime) > new Date()">
             <el-tag type="danger">禁言中</el-tag>
-            <div class="text-xs text-gray-400 mt-2px">{{ formatDate(row.muteEndTime) }}</div>
+            <div class="text-xs text-gray-400 mt-2px">{{ formatDateTime(row.muteEndTime) }}</div>
           </template>
           <span v-else class="text-gray-400">-</span>
         </template>

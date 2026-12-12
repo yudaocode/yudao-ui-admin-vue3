@@ -4,7 +4,7 @@ import type { Component } from 'vue'
 import { useAppStore } from '@/store/modules/app'
 import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import { getReportByCode } from '@/api/report/ajreport/report'
-import { AJ_REPORT_TYPE } from '../utils/constants'
+import { AJ_REPORT_TYPE } from '@/utils/constants'
 
 /**
  * 看表宿主页：业务菜单挂载的看表页（路由查询参数 reportCode）。

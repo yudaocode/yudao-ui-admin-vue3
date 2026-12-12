@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Conversation, Friend } from '../../../../types'
 import { computed, ref, watch } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { UserAvatar } from '../../../../components/user'
 import { GroupCreateDialog } from '../../../../components/group'
 import { useMessage } from '@/hooks/web/useMessage'
@@ -10,7 +10,7 @@ import { useConversationStore } from '@/views/im/home/store/conversation-store'
 import { useFriendStore } from '@/views/im/home/store/friend-store'
 import { useGroupStore } from '@/views/im/home/store/group-store'
 import { getFriendDisplayName, getGroupDisplayName } from '@/views/im/utils/user'
-import { ImConversationType } from '@/views/im/utils/constants'
+import { ImConversationType } from '@/utils/constants'
 
 defineOptions({ name: 'ImConversationPrivateSide' })
 

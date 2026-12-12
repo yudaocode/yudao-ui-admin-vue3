@@ -58,7 +58,7 @@
         />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls" :is-show-tip="false" />
+        <FileUpload v-model="formData.fileUrls" :is-show-tip="false" />
       </el-form-item>
       <el-form-item label="天数">
         <el-input :model-value="days" disabled>
@@ -77,7 +77,8 @@
 import dayjs from 'dayjs'
 import * as LeaveApplyApi from '@/api/oa/leave'
 import type { FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaLeaveApplyForm' })
 

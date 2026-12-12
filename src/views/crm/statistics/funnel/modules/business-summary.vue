@@ -9,7 +9,7 @@ import type {
 
 import { getBusinessPageByDate, getBusinessSummaryByDate } from '@/api/crm/statistics/funnel'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BusinessSummary' })
 

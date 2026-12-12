@@ -13,8 +13,9 @@
 import type { MesWmSalesNoticePageReqVO, MesWmSalesNoticeRespVO } from '@/api/mes/wm/sales-notice'
 
 import { getSalesNoticePage } from '@/api/mes/wm/sales-notice'
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/date'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 
 defineOptions({ name: 'WmSalesNoticeSelectDialog' })

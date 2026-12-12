@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { AiModelRespVO } from '@/api/ai1/model'
 import { getSimpleModelList } from '@/api/ai1/model'
-import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { WORKFLOW_MEDIA_TIMEOUTS } from '../../../utils/node'
 import NodeReferenceTags from './node-reference-tags.vue'
 

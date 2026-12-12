@@ -11,7 +11,7 @@ import type {
 import { getSimpleVoucherWordList } from '@/api/fms/config/voucher-word'
 import { exportVoucherStatistics, getVoucherStatisticsList } from '@/api/fms/voucher/statistics'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { FmsPrintPreview } from '@/views/fms/components/print'
 import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'

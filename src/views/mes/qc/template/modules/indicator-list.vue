@@ -14,7 +14,7 @@ import {
   getTemplateIndicatorPage,
   updateTemplateIndicator
 } from '@/api/mes/qc/template/indicator'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import { MdUnitMeasureSelect } from '@/views/mes/md/unit-measure/components'
 import { QcIndicatorSelect } from '@/views/mes/qc/indicator/components'
 

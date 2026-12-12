@@ -5,7 +5,8 @@ import type { FormInstance } from 'element-plus'
 import type { WmsMerchantPageReqVO, WmsMerchantRespVO } from '@/api/wms/md/merchant'
 
 import { deleteMerchant, exportMerchant, getMerchantPage } from '@/api/wms/md/merchant'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 
 import MerchantForm from './modules/form.vue'

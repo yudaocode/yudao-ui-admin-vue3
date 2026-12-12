@@ -6,8 +6,8 @@ import type {
   SessionMessagePart
 } from '@/api/ai1/session/message'
 
-import { MarkdownView } from '@/components/MarkdownView'
-import { AI_SUB_AGENT_TOOL_NAME, AiSessionMessagePartTypeEnum } from '@/views/ai1/utils/constants'
+import { MarkdownView } from '@/components/markdown-view'
+import { AI_SUB_AGENT_TOOL_NAME, AiSessionMessagePartTypeEnum } from '@/utils/constants'
 
 import SessionMessageAsk from './message-ask.vue'
 import SessionMessageReasoning from './message-reasoning.vue'

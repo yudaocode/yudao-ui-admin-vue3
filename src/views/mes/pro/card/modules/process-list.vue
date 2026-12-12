@@ -13,7 +13,7 @@ import {
   getCardProcessPage,
   updateCardProcess
 } from '@/api/mes/pro/card/process'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
 import { UserSelectV2 } from '@/views/system/user/components'

@@ -1,6 +1,6 @@
 <!-- UReport2 报表列表页 -->
 <script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import type { UReport2FilePageReqVO, UReport2FileRespVO } from '@/api/report/ureport'
 import { deleteUReportFile, getUReportFilePage } from '@/api/report/ureport'
 import UReportFrame from './modules/frame.vue'

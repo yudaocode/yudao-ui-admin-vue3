@@ -83,10 +83,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, HrmEmployeeEntryStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as RecruitInterviewApi from '@/api/hrm/recruit/interview'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
-import { HrmEmployeeEntryStatus, HrmRecruitInterviewType } from '@/views/hrm/utils/constants'
+import { HrmRecruitInterviewType } from '@/views/hrm/utils/constants'
 import { useBatchOperation } from '@/views/hrm/utils/batch'
 
 defineOptions({ name: 'HrmRecruitInterviewForm' })

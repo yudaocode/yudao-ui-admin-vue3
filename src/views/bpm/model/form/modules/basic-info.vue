@@ -3,7 +3,10 @@ import type { BpmCategoryRespVO } from '@/api/bpm/category'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { DeptSelectModal } from '@/views/system/dept/components'
+import { UserSelectModal } from '@/views/system/user/components'
 
 const props = defineProps({
   categoryList: {
@@ -25,8 +28,8 @@ const formRef = ref()
 const selectedStartUsers = ref<UserSimpleRespVO[]>([])
 const selectedStartDepts = ref<DeptSimpleRespVO[]>([])
 const selectedManagerUsers = ref<UserSimpleRespVO[]>([])
-const userSelectFormRef = ref()
-const deptSelectFormRef = ref()
+const userSelectModalRef = ref<InstanceType<typeof UserSelectModal>>()
+const deptSelectModalRef = ref<InstanceType<typeof DeptSelectModal>>()
 const currentSelectType = ref<'start' | 'manager'>('start') // 当前选择的用户类型：发起人或管理员
 
 const rules = {
@@ -57,22 +60,22 @@ const rules = {
 /** 打开发起人选择 */
 function openStartUserSelect() {
   currentSelectType.value = 'start'
-  userSelectFormRef.value.open(0, selectedStartUsers.value)
+  userSelectModalRef.value!.open(selectedStartUsers.value.map((user) => user.id))
 }
 
 /** 打开部门选择 */
 function openStartDeptSelect() {
-  deptSelectFormRef.value.open(selectedStartDepts.value)
+  deptSelectModalRef.value!.open(selectedStartDepts.value)
 }
 
 /** 打开管理员选择 */
 function openManagerUserSelect() {
   currentSelectType.value = 'manager'
-  userSelectFormRef.value.open(0, selectedManagerUsers.value)
+  userSelectModalRef.value!.open(selectedManagerUsers.value.map((user) => user.id))
 }
 
 /** 处理用户选择确认 */
-function handleUserSelectConfirm(_, users: UserSimpleRespVO[]) {
+function handleUserSelectConfirm(users: UserSimpleRespVO[]) {
   if (currentSelectType.value === 'start') {
     modelData.value = {
       ...modelData.value,
@@ -224,7 +227,7 @@ defineExpose({
       </el-select>
     </el-form-item>
     <el-form-item label="流程图标" class="mb-20px">
-      <UploadImg v-model="modelData.icon" :limit="1" height="64px" width="64px" />
+      <ImageUpload v-model="modelData.icon" :max-number="1" height="64px" width="64px" />
     </el-form-item>
     <el-form-item label="流程描述" prop="description" class="mb-20px">
       <el-input v-model="modelData.description" clearable type="textarea" />
@@ -327,10 +330,10 @@ defineExpose({
   </el-form>
 
   <!-- 用户选择弹窗 -->
-  <UserSelectForm ref="userSelectFormRef" @confirm="handleUserSelectConfirm" />
+  <UserSelectModal ref="userSelectModalRef" @confirm="handleUserSelectConfirm" />
   <!-- 部门选择弹窗 -->
-  <DeptSelectForm
-    ref="deptSelectFormRef"
+  <DeptSelectModal
+    ref="deptSelectModalRef"
     :multiple="true"
     :check-strictly="true"
     @confirm="handleDeptSelectConfirm"

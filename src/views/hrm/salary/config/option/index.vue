@@ -134,7 +134,7 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import { handleTree } from '@/utils/tree'
 import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
 import { HrmSalaryOptionType } from '@/views/hrm/utils/constants'

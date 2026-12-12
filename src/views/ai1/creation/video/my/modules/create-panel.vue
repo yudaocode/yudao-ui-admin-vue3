@@ -10,7 +10,7 @@ import {
   AiVideoModeEnum,
   AiVideoModeOptions,
   AiVideoTypeEnum
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
 import {
   getVideoInputRoles,
   getVideoModelCapability,
@@ -288,44 +288,45 @@ onMounted(async () => {
           :label="formData.mode === AiVideoModeEnum.IMAGE ? '首帧图片' : '首帧 / 尾帧'"
         >
           <div class="flex gap-8px">
-            <UploadImg v-model="inputs.first_frame" height="100px" width="100px" :file-size="10">
+            <ImageUpload v-model="inputs.first_frame" height="100px" width="100px" :max-size="10">
               <template #tip>首帧</template>
-            </UploadImg>
-            <UploadImg
+            </ImageUpload>
+            <ImageUpload
               v-if="formData.mode === AiVideoModeEnum.FIRST_LAST"
               v-model="inputs.last_frame"
               height="100px"
               width="100px"
-              :file-size="10"
+              :max-size="10"
             >
               <template #tip>尾帧</template>
-            </UploadImg>
+            </ImageUpload>
           </div>
         </el-form-item>
         <template v-if="formData.mode === AiVideoModeEnum.REFERENCE">
           <el-form-item :label="`参考图（最多 ${capability.maxReferenceImages} 张）`">
-            <UploadImgs
+            <ImageUpload
+              multiple
               v-model="inputs.reference_image"
-              :limit="capability.maxReferenceImages || 1"
+              :max-number="capability.maxReferenceImages || 1"
               height="80px"
               width="80px"
-              :file-size="10"
+              :max-size="10"
             />
           </el-form-item>
           <el-form-item v-if="capability.referenceVideo" label="参考视频">
-            <UploadFile
+            <FileUpload
               v-model="inputs.reference_video"
-              :file-type="['mp4', 'mov']"
-              :file-size="50"
-              :limit="1"
+              :accept="['mp4', 'mov']"
+              :max-size="50"
+              :max-number="1"
             />
           </el-form-item>
           <el-form-item v-if="capability.referenceAudio" label="参考音频">
-            <UploadFile
+            <FileUpload
               v-model="inputs.reference_audio"
-              :file-type="['mp3', 'wav']"
-              :file-size="15"
-              :limit="1"
+              :accept="['mp3', 'wav']"
+              :max-size="15"
+              :max-number="1"
             />
           </el-form-item>
         </template>
@@ -334,25 +335,25 @@ onMounted(async () => {
       <!-- 数字人口播、动作模仿：人物图片 + 驱动音频 / 动作视频 -->
       <template v-else>
         <el-form-item label="人物图片">
-          <UploadImg v-model="inputs.image" height="120px" width="120px" :file-size="10" />
+          <ImageUpload v-model="inputs.image" height="120px" width="120px" :max-size="10" />
         </el-form-item>
         <el-form-item v-if="formData.type === AiVideoTypeEnum.AVATAR" label="驱动音频">
-          <UploadFile
+          <FileUpload
             v-model="inputs.audio"
-            :file-type="['mp3', 'wav']"
-            :file-size="15"
-            :limit="1"
+            :accept="['mp3', 'wav']"
+            :max-size="15"
+            :max-number="1"
           />
           <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
             上传口播音频，时长限制以所选模型为准
           </div>
         </el-form-item>
         <el-form-item v-else label="动作视频">
-          <UploadFile
+          <FileUpload
             v-model="inputs.video"
-            :file-type="['mp4', 'mov']"
-            :file-size="50"
-            :limit="1"
+            :accept="['mp4', 'mov']"
+            :max-size="50"
+            :max-number="1"
           />
           <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
             人物将模仿视频中的动作，时长限制以所选模型为准（例如 30 秒内）

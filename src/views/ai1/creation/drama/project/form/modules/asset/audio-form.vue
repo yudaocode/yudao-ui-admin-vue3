@@ -4,7 +4,7 @@ import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/projec
 import type { AiDramaAudioRespVO } from '@/api/ai1/creation/drama/asset'
 
 import { createDramaAudio, updateDramaAudio } from '@/api/ai1/creation/drama/asset'
-import { AiDramaAudioTypeEnum } from '@/views/ai1/utils/constants'
+import { AiDramaAudioTypeEnum } from '@/utils/constants'
 
 defineOptions({ name: 'AiDramaAudioForm' })
 
@@ -85,11 +85,11 @@ function resetForm() {
         <el-input v-model="formData.name" placeholder="请输入名称" maxlength="64" />
       </el-form-item>
       <el-form-item v-if="!formData.id" label="音频文件" prop="fileUrl">
-        <UploadFile
+        <FileUpload
           v-model="formData.fileUrl"
-          :file-type="['mp3', 'wav', 'm4a']"
-          :file-size="20"
-          :limit="1"
+          :accept="['mp3', 'wav', 'm4a']"
+          :max-size="20"
+          :max-number="1"
         />
       </el-form-item>
       <el-form-item label="使用的镜头">

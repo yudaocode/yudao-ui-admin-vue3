@@ -46,6 +46,13 @@ export interface ErpSupplierSaveReqVO {
   bankAddress?: string // 开户地址
 }
 
+/** ERP 通用导入 Response VO */
+export interface ErpImportRespVO {
+  createNames: string[] // 创建成功的名称数组
+  updateNames: string[] // 更新成功的名称数组
+  failureNames: Record<string, string> // 导入失败集合，key 为名称，value 为失败原因
+}
+
 /** 查询供应商分页 */
 export const getSupplierPage = async (params: ErpSupplierPageReqVO) => {
   return await request.get<PageResult<ErpSupplierRespVO[]>>({ url: `/erp/supplier/page`, params })
@@ -79,4 +86,18 @@ export const deleteSupplier = async (id: number) => {
 /** 导出供应商 Excel */
 export const exportSupplier = async (params: ErpSupplierPageReqVO) => {
   return await request.download<Blob>({ url: `/erp/supplier/export-excel`, params })
+}
+
+/** 下载供应商导入模板 */
+export const importSupplierTemplate = async () => {
+  return await request.download<Blob>({ url: '/erp/supplier/get-import-template' })
+}
+
+/** 导入供应商 */
+export const importSupplier = async (file: File, updateSupport: boolean) => {
+  return await request.post<ErpImportRespVO>({
+    url: '/erp/supplier/import',
+    data: { file, updateSupport },
+    headersType: 'multipart/form-data'
+  })
 }

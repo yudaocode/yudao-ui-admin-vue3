@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { Echart } from '@/components/Echart'
+import { Echart } from '@/components/echart'
 import { loadMap, mapName } from '@/views/report/ajreport/dashboard/components/core/maps/map-loader'
 import { nameMap } from '@/views/report/ajreport/dashboard/components/core/maps/world-name-map'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'

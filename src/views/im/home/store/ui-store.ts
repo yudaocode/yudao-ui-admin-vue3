@@ -2,7 +2,7 @@ import type { GroupLite, User } from '../types'
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { reactive, ref } from 'vue'
 
-import { ImFriendAddSource } from '../../utils/constants'
+import { ImFriendAddSource } from '@/utils/constants'
 
 /**
  * IM 全局 UI store

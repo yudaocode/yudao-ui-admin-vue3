@@ -6,7 +6,7 @@
  !-->
 <script lang="ts" setup>
 import type { AjExcelParamConfig } from '../../components/view-config'
-import { AJ_EXCEL_PARAM_TYPE } from '../../../../utils/constants'
+import { AJ_EXCEL_PARAM_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'AjQueryParamField' })
 

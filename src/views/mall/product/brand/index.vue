@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { ProductBrandPageReqVO, ProductBrandRespVO } from '@/api/mall/product/brand'
 
 import { deleteBrand, getBrandPage } from '@/api/mall/product/brand'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import BrandForm from './modules/form.vue'
 

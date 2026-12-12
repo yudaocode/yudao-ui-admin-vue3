@@ -11,8 +11,9 @@ import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
 import { getAlertRecordPage, processAlertRecord } from '@/api/iot/alert/record'
 import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { getSimpleProductList } from '@/api/iot/product/product'
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'IotAlertRecord' })
 

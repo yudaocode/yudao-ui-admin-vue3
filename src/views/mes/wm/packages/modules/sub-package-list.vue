@@ -3,8 +3,8 @@
 import type { MesWmPackagePageReqVO, MesWmPackageRespVO } from '@/api/mes/wm/packages'
 
 import { addChildPackage, getPackagePage, removeChildPackage } from '@/api/mes/wm/packages'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter2 } from '@/utils/date'
 
 import { WmPackageSelectDialog } from '../components'
 

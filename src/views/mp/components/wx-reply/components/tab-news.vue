@@ -4,7 +4,7 @@ import type { Reply } from './types'
 import { WxMaterialSelect } from '@/views/mp/components/wx-material-select'
 import { WxNews } from '@/views/mp/components/wx-news'
 
-import { NewsType } from './types'
+import { NewsType } from '@/utils/constants'
 
 const props = defineProps<{
   modelValue: Reply

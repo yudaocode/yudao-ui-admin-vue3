@@ -2,10 +2,21 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ErpSupplierPageReqVO, ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
+import type {
+  ErpImportRespVO,
+  ErpSupplierPageReqVO,
+  ErpSupplierRespVO
+} from '@/api/erp/purchase/supplier'
 
-import { deleteSupplier, exportSupplier, getSupplierPage } from '@/api/erp/purchase/supplier'
-import { DICT_TYPE } from '@/utils/dict'
+import {
+  deleteSupplier,
+  exportSupplier,
+  getSupplierPage,
+  importSupplier,
+  importSupplierTemplate
+} from '@/api/erp/purchase/supplier'
+import { ExcelImportForm, formatExcelImportSummary } from '@/components/excel-import-form'
+import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 
 import SupplierForm from './modules/form.vue'
@@ -74,6 +85,11 @@ async function handleDelete(id: number) {
 /** 导入供应商 */
 function handleImport() {
   importFormRef.value?.open()
+}
+
+/** 拼接导入结果，失败原因最多展示 10 条 */
+function formatImportResult(result: ErpImportRespVO) {
+  return formatExcelImportSummary(result, 10)
 }
 
 /** 导出供应商 */
@@ -205,10 +221,12 @@ onMounted(handleQuery)
   <!-- 导入弹窗 -->
   <ExcelImportForm
     ref="importFormRef"
-    action="/erp/supplier"
     title="供应商导入"
-    businessName="供应商"
-    templateFileName="供应商导入模板.xls"
+    :import-api="importSupplier"
+    :template-api="importSupplierTemplate"
+    template-file-name="供应商导入模板.xls"
+    update-support-text="是否更新已经存在的供应商数据"
+    :format-result="formatImportResult"
     @success="handleRefresh"
   />
 </template>

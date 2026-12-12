@@ -6,9 +6,9 @@ import type { AiUsageMyRespVO } from '@/api/ai1/usage'
 
 import dayjs from 'dayjs'
 
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import { getUsageMy } from '@/api/ai1/usage'
-import { AI_HOME_USAGE_DAYS } from '@/views/ai1/utils/constants'
+import { AI_HOME_USAGE_DAYS } from '@/utils/constants'
 import { formatHomeAgentName, formatHomeDelta, formatHomeTokens } from '@/views/ai1/utils/format'
 
 import { CHART_COLORS } from '../utils'

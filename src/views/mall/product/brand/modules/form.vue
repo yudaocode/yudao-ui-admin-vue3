@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ProductBrandUpdateReqVO } from '@/api/mall/product/brand'
 
 import { createBrand, getBrand, updateBrand } from '@/api/mall/product/brand'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'ProductBrandForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -101,7 +101,7 @@ defineExpose({ open })
         <el-input v-model="formData.name" placeholder="请输入品牌名称" />
       </el-form-item>
       <el-form-item label="品牌图片" prop="picUrl">
-        <UploadImg v-model="formData.picUrl" :limit="1" :is-show-tip="false" />
+        <ImageUpload v-model="formData.picUrl" :max-number="1" :is-show-tip="false" />
       </el-form-item>
       <el-form-item label="品牌排序" prop="sort">
         <el-input-number v-model="formData.sort" controls-position="right" :min="0" />

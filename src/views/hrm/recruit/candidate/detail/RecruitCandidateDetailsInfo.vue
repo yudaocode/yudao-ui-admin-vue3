@@ -69,10 +69,10 @@
             {{ candidate.stageNumber ?? 0 }}
           </el-descriptions-item>
           <el-descriptions-item label="状态更新时间">
-            {{ candidate.statusUpdateTime ? formatDate(candidate.statusUpdateTime) : '-' }}
+            {{ candidate.statusUpdateTime ? formatDateTime(candidate.statusUpdateTime) : '-' }}
           </el-descriptions-item>
           <el-descriptions-item label="入职时间">
-            {{ candidate.entryTime ? formatDate(candidate.entryTime) : '-' }}
+            {{ candidate.entryTime ? formatDateTime(candidate.entryTime) : '-' }}
           </el-descriptions-item>
           <el-descriptions-item label="淘汰原因" :span="2">
             {{ candidate.eliminate || '-' }}
@@ -81,7 +81,7 @@
             {{ candidate.creatorName || '-' }}
           </el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ candidate.createTime ? formatDate(candidate.createTime) : '-' }}
+            {{ candidate.createTime ? formatDateTime(candidate.createTime) : '-' }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>
@@ -90,8 +90,8 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
 
 defineOptions({ name: 'HrmRecruitCandidateDetailsInfo' })

@@ -8,7 +8,7 @@ import type { ErpPurchaseReturnPageReqVO, ErpPurchaseReturnRespVO } from '@/api/
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getPurchaseReturnPage } from '@/api/erp/purchase/return'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 
 defineOptions({ name: 'PurchaseReturnRefundEnableList' })
 const emit = defineEmits<{ success: [value: ErpPurchaseReturnRespVO[]] }>()

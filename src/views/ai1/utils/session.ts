@@ -1,8 +1,12 @@
 /**
  * AI 会话：会话页消息类型，消息正文、网页来源用的工具方法
  */
-import { AiSessionMessagePartTypeEnum, AiSessionMessageRoleEnum } from '@/views/ai1/utils/constants'
-import { DICT_TYPE, getDictObj } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  AiSessionMessagePartTypeEnum,
+  AiSessionMessageRoleEnum
+} from '@/utils/constants'
+import { getDictObj } from '@/utils/dict'
 import type { InjectionKey, Ref } from 'vue'
 import type {
   AiSessionMessageRespVO,

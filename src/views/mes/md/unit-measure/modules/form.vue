@@ -10,8 +10,8 @@ import {
   getUnitMeasure,
   updateUnitMeasure
 } from '@/api/mes/md/unit-measure'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'UnitMeasureForm' })
 const emit = defineEmits<{ success: [] }>()

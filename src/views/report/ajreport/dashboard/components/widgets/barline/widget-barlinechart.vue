@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { cloneDeep } from 'lodash-es'
-import { Echart } from '@/components/Echart'
+import { Echart } from '@/components/echart'
 import {
   applyAxisLimit,
   axisLimit,

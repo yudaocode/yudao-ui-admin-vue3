@@ -4,13 +4,17 @@ import type { AiMcpConnectRespVO, AiMcpRespVO, AiMcpTool } from '@/api/ai1/mcp'
 
 import { pick } from 'lodash-es'
 
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  CommonStatusEnum,
+  AiMcpTransportEnum,
+  AiMcpTransportOptions
+} from '@/utils/constants'
 import { jsonParseObject } from '@/utils'
 import { isEmpty } from '@/utils/is'
 import { createMcpMy, getMcpMy, testMcp, updateMcpMy } from '@/api/ai1/mcp'
 import { checkPermi } from '@/utils/permission'
-import { AiMcpTransportEnum, AiMcpTransportOptions } from '@/views/ai1/utils/constants'
 
 defineOptions({ name: 'AiMcpForm' })
 

@@ -7,7 +7,8 @@ import type { AreaNodeRespVO } from '@/api/system/area'
 
 import { getUser, updateUser } from '@/api/member/user'
 import { getAreaTree } from '@/api/system/area'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps } from '@/utils/tree'
 import { MemberGroupSelect } from '@/views/member/group/components'
 import { MemberTagSelect } from '@/views/member/tag/components'
@@ -131,7 +132,7 @@ defineExpose({ open })
         <el-input v-model="formData.nickname" placeholder="请输入用户昵称" />
       </el-form-item>
       <el-form-item label="头像" prop="avatar">
-        <UploadImg v-model="formData.avatar" :limit="1" :is-show-tip="false" />
+        <ImageUpload v-model="formData.avatar" :max-number="1" :is-show-tip="false" />
       </el-form-item>
       <el-form-item label="真实名字" prop="name">
         <el-input v-model="formData.name" placeholder="请输入真实名字" />

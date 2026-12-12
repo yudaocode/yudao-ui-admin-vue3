@@ -10,7 +10,7 @@ import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 
 import { getDeviceOpcUaConfig } from '@/api/iot/device/opcua/config'
 import { deleteDeviceOpcUaPoint, getDeviceOpcUaPointPage } from '@/api/iot/device/opcua/point'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import {
   OpcUaAuthTypeEnum,
   OpcUaAuthTypeOptions,

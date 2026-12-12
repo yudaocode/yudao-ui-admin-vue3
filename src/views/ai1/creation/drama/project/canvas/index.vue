@@ -18,7 +18,7 @@ import { getDramaProjectDetailMy } from '@/api/ai1/creation/drama/project'
 import { getDramaCanvas, saveDramaCanvas } from '@/api/ai1/creation/drama/canvas'
 import type { AiModelRespVO } from '@/api/ai1/model'
 import { getSimpleModelList } from '@/api/ai1/model'
-import { AiModelTypeEnum, AiPlatformEnum, AiVideoTypeEnum } from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum, AiPlatformEnum, AiVideoTypeEnum } from '@/utils/constants'
 import { isVideoModelOfType } from '@/views/ai1/utils/video'
 import { getSelectedImageUrl } from '@/views/ai1/utils/drama'
 import {

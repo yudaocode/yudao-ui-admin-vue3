@@ -2,8 +2,8 @@
 import type { JobRespVO } from '@/api/infra/job'
 
 import { getJob, getJobNextTimes } from '@/api/infra/job'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'InfraJobDetail' })
 
@@ -66,7 +66,7 @@ defineExpose({ open })
           <el-timeline-item
             v-for="(nextTime, index) in nextTimes"
             :key="index"
-            :timestamp="formatDate(nextTime)"
+            :timestamp="formatDateTime(nextTime)"
           >
             第 {{ index + 1 }} 次
           </el-timeline-item>

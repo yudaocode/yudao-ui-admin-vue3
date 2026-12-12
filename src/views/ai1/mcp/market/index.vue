@@ -3,7 +3,7 @@
 import type { AiMcpRespVO } from '@/api/ai1/mcp'
 
 import { getMcpMarketPage } from '@/api/ai1/mcp'
-import { AiMcpTransportOptions } from '@/views/ai1/utils/constants'
+import { AiMcpTransportOptions } from '@/utils/constants'
 import { MarketCard } from '@/views/ai1/components'
 
 import { McpToolTable } from '../components'

@@ -8,8 +8,9 @@ import type { BpmTaskPageReqVO, BpmTaskRespVO } from '@/api/bpm/task'
 import { getSimpleCategoryList } from '@/api/bpm/category'
 import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
 import { getTaskDonePage, withdrawTask } from '@/api/bpm/task'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, formatPast2 } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter, formatPast2 } from '@/utils/date'
 
 defineOptions({ name: 'BpmDoneTask' })
 

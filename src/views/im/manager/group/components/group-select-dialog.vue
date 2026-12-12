@@ -15,7 +15,8 @@
 import type { ImGroupManagerPageReqVO, ImGroupManagerRespVO } from '@/api/im/manager/group'
 
 import { getManagerGroup, getManagerGroupPage } from '@/api/im/manager/group'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'GroupSelectDialog' })
 

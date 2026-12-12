@@ -6,9 +6,8 @@ import type { MesQcTemplateRespVO, MesQcTemplateSaveReqVO } from '@/api/mes/qc/t
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createTemplate, getTemplate, updateTemplate } from '@/api/mes/qc/template'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import { DICT_TYPE, CommonStatusEnum, MesAutoCodeRuleCode } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import TemplateIndicatorList from './indicator-list.vue'
 import TemplateItemList from './item-list.vue'

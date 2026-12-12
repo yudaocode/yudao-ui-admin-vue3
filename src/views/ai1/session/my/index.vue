@@ -46,7 +46,7 @@ import {
   AiSessionSourceTypeEnum,
   AiSessionStreamEventEnum,
   AiSessionCompactionStatusEnum
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
 import { getReasoningLevels, resolveReasoningLevel } from '@/views/ai1/utils/reasoning'
 import {
   getSessionMessageAsk,

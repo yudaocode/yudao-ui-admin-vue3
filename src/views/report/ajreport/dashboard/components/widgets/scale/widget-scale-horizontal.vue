@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 // 横刻度尺
-import { Echart } from '@/components/Echart'
+import { Echart } from '@/components/echart'
 import echarts from '@/plugins/echarts'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
 

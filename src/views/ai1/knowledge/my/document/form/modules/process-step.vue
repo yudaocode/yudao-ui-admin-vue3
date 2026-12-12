@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import type { AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
 
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { DICT_TYPE, KnowledgeDocumentProcessStatusEnum } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 import { getKnowledgeDocument, getKnowledgeDocumentProcessList } from '@/api/ai1/knowledge/document'
 
-import {
-  KnowledgeDocumentProcessStatusEnum,
-  KnowledgeImportResultEnum,
-  KnowledgeImportResultOptions
-} from '../../../../constants'
+import { KnowledgeImportResultEnum, KnowledgeImportResultOptions } from '../../../../constants'
 
 const props = defineProps({
   modelValue: {

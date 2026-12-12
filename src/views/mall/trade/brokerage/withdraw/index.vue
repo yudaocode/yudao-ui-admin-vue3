@@ -12,9 +12,13 @@ import {
   getBrokerageWithdrawPage
 } from '@/api/mall/trade/brokerage/withdraw'
 import { fenToYuan } from '@/utils'
-import { BrokerageWithdrawStatusEnum, BrokerageWithdrawTypeEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import {
+  DICT_TYPE,
+  BrokerageWithdrawStatusEnum,
+  BrokerageWithdrawTypeEnum
+} from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { formatDateTime, dateFormatter } from '@/utils/date'
 
 import BrokerageWithdrawRejectForm from './modules/reject-form.vue'
 
@@ -256,7 +260,7 @@ onMounted(() => {
         <template #default="scope">
           <DictTag :type="DICT_TYPE.BROKERAGE_WITHDRAW_STATUS" :value="scope.row.status" />
           <div v-if="scope.row.auditTime" class="text-xs">
-            时间：{{ formatDate(scope.row.auditTime) }}
+            时间：{{ formatDateTime(scope.row.auditTime) }}
           </div>
           <div v-if="scope.row.auditReason" class="text-xs">
             审核原因：{{ scope.row.auditReason }}

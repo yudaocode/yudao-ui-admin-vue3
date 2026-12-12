@@ -3,7 +3,7 @@
 import type { AiPptRespVO } from '@/api/ai1/creation/ppt'
 
 import { getPpt, getPptMy } from '@/api/ai1/creation/ppt'
-import { AiPptModeEnum, AiPptSourceEnum } from '@/views/ai1/utils/constants'
+import { AiPptModeEnum, AiPptSourceEnum } from '@/utils/constants'
 import { formatPptLanguage } from '@/views/ai1/utils/format'
 
 type Slide = NonNullable<AiPptRespVO['slides']>[number] // 幻灯片

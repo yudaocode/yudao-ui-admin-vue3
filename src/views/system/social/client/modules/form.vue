@@ -5,7 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { SocialClientSaveReqVO } from '@/api/system/social/client'
 
 import { createSocialClient, getSocialClient, updateSocialClient } from '@/api/system/social/client'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 const emit = defineEmits<{ success: [] }>()
 

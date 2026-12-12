@@ -2,19 +2,15 @@
 <script setup lang="ts">
 import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import {
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel
 } from '@/views/ai1/utils/format'
-import {
-  AiSpeechStatusEnum,
-  canPlaySpeech,
-  downloadSpeech,
-  isSpeechRunning
-} from '@/views/ai1/utils/speech'
+import { AiSpeechStatusEnum } from '@/utils/constants'
+import { canPlaySpeech, downloadSpeech, isSpeechRunning } from '@/views/ai1/utils/speech'
 
 defineOptions({ name: 'AiSpeechList' })
 

@@ -2,7 +2,7 @@
 import type { SocialUserRespVO } from '@/api/system/social/user'
 
 import { getSocialUser } from '@/api/system/social/user'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 const dialogVisible = ref(false)
 const detailData = ref({} as SocialUserRespVO)

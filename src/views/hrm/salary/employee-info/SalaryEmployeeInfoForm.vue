@@ -143,18 +143,15 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, HrmSalaryOptionCategoryCode, HrmSalaryRecordType } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as SalaryChangeRecordApi from '@/api/hrm/salary/change-record'
 import * as SalaryEmployeeInfoApi from '@/api/hrm/salary/employee-info'
 import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
 import * as SalaryChangeTemplateApi from '@/api/hrm/salary/config/change-template'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import { SalaryChangeTemplateSelect } from '../config/change-template/components'
-import {
-  HrmSalaryChangeReason,
-  HrmSalaryOptionCategoryCode,
-  HrmSalaryRecordType
-} from '@/views/hrm/utils/constants'
+import { HrmSalaryChangeReason } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoForm' })
 

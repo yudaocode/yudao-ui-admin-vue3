@@ -2,8 +2,8 @@
 <script lang="ts" setup>
 import type { CrmCustomerRespVO } from '@/api/crm/customer'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'CrmCustomerDetailsHeader' })
 defineProps<{
@@ -39,7 +39,7 @@ defineProps<{
       </el-descriptions-item>
       <el-descriptions-item label="负责人">{{ customer.ownerUserName }}</el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(customer.createTime) }}
+        {{ formatDateTime(customer.createTime) }}
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>

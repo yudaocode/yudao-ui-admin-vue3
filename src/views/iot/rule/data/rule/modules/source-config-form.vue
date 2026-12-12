@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { getSimpleProductList } from '@/api/iot/product/product'
 import { getThingModelList } from '@/api/iot/thing-model'
-import { IotDeviceMessageMethodEnum, IoTThingModelTypeEnum } from '@/views/iot/utils/constants'
+import { IotDeviceMessageMethodEnum, IoTThingModelTypeEnum } from '@/utils/constants'
 
 const formData = ref<any[]>([])
 const productList = ref<any[]>([])

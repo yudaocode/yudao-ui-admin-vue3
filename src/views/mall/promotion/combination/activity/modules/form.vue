@@ -20,7 +20,8 @@ import {
   updateCombinationActivity
 } from '@/api/mall/promotion/combination/combination-activity'
 import { convertToInteger, formatToFraction } from '@/utils'
-import { DICT_TYPE, getBoolDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions } from '@/utils/dict'
 import { getPropertyList } from '@/views/mall/product/spu/components'
 import { SpuAndSkuList, SpuSelect } from '@/views/mall/promotion/components'
 

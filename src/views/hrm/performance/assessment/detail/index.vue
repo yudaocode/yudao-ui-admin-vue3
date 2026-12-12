@@ -166,12 +166,12 @@
 import { parseId } from '@/utils/id'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { DICT_TYPE } from '@/utils/dict'
-import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
 import {
+  DICT_TYPE,
   HrmPerformanceAssessmentStageStatus,
   HrmPerformancePlanStatus
-} from '@/views/hrm/utils/constants'
+} from '@/utils/constants'
+import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
 import { formatHrmDateRange, formatHrmPerformanceCycleType } from '@/views/hrm/utils/format'
 import { PerformanceProcessRecordTimeline } from '../components'
 

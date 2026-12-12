@@ -14,10 +14,10 @@ import {
   resetUserPassword,
   updateUserStatus
 } from '@/api/system/user'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { DeptTreeSelect } from '@/views/system/dept/components'
 

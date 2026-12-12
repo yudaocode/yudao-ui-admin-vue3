@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { MesProProcessPageReqVO, MesProProcessRespVO } from '@/api/mes/pro/process'
 
 import { deleteProcess, exportProcess, getProcessPage } from '@/api/mes/pro/process'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import ProProcessForm from './modules/form.vue'
 

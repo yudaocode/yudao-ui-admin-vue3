@@ -6,8 +6,8 @@ import type { MesQcDefectRespVO, MesQcDefectSaveReqVO } from '@/api/mes/qc/defec
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createDefect, getDefect, updateDefect } from '@/api/mes/qc/defect'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'DefectForm' })
 const emit = defineEmits<{ success: [] }>()

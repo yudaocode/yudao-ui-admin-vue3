@@ -3,8 +3,8 @@
 import type { AiVideoRespVO } from '@/api/ai1/creation/video'
 
 import { deleteVideoMy, getVideoDetail, getVideoMyPage } from '@/api/ai1/creation/video'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { isAiVideoRunning } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, isAiVideoRunning } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import { setPendingSameId, takePendingSameId } from '../same'
 import VideoCreatePanel from './modules/create-panel.vue'

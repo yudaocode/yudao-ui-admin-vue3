@@ -15,18 +15,17 @@ import approveSvg from '@/assets/svgs/bpm/approve.svg'
 import cancelSvg from '@/assets/svgs/bpm/cancel.svg'
 import rejectSvg from '@/assets/svgs/bpm/reject.svg'
 import runningSvg from '@/assets/svgs/bpm/running.svg'
-import { FieldPermissionType } from '@/components/SimpleProcessDesignerV2/src/consts'
+import { FieldPermissionType } from '@/views/bpm/components/simple-process-design/consts'
 import {
   applySubFormsPermission,
   hasSubForm,
   isSubFieldPermissionField
-} from '@/components/SimpleProcessDesignerV2/src/utils'
+} from '@/views/bpm/components/simple-process-design/utils'
 import { useFormCreate } from '@/plugins/formCreate'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { BpmModelFormType, BpmModelType, BpmTaskStatusEnum } from '@/utils/constants'
-import { DICT_TYPE } from '@/utils/dict'
-import { setConfAndFields2 } from '@/utils/formCreate'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, BpmModelFormType, BpmModelType, BpmTaskStatusEnum } from '@/utils/constants'
+import { setConfAndFields2 } from '@/components/form-create'
+import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { registerComponent } from '@/utils/routerHelper'
 import {
@@ -292,7 +291,7 @@ onMounted(async () => {
             </el-avatar>
             {{ processInstance?.startUser?.nickname }}
           </div>
-          <div class="text-#878c93"> {{ formatDate(processInstance.startTime) }} 提交 </div>
+          <div class="text-#878c93"> {{ formatDateTime(processInstance.startTime) }} 提交 </div>
         </div>
 
         <el-tabs v-model="activeTab">

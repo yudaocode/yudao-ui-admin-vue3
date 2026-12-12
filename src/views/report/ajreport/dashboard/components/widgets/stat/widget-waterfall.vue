@@ -3,7 +3,7 @@
   （首行期初、增减累计、合计柱、自动追加期末）。透明垫底系列 + 正、负两段堆叠，累计跨过 0 时也画在正确位置
 -->
 <script lang="ts" setup>
-import { Echart } from '@/components/Echart'
+import { Echart } from '@/components/echart'
 import { useFlowChartData } from '../flow/use-flow-chart-data'
 import {
   buildWaterfallData,

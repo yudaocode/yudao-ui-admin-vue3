@@ -79,17 +79,19 @@ import { isPositiveId, parseId } from '@/utils/id'
 import dayjs from 'dayjs'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { CommonStatusEnum } from '@/utils/constants'
+import {
+  CommonStatusEnum,
+  HrmPerformanceCycleType,
+  HrmPerformanceAppealTimeoutAction,
+  HrmPerformancePlanStatus,
+  HrmPerformanceQuotaSettingType,
+  HrmPerformanceRaterType
+} from '@/utils/constants'
 import * as PerformanceResultTemplateApi from '@/api/hrm/performance/config/result-template'
 import * as PerformancePlanApi from '@/api/hrm/performance/plan'
 import { createDefaultAssessmentConfig } from '@/views/hrm/utils/performance'
 import {
-  HrmPerformanceCycleType,
-  HrmPerformanceAppealTimeoutAction,
   HrmPerformancePlanScopeType,
-  HrmPerformancePlanStatus,
-  HrmPerformanceQuotaSettingType,
-  HrmPerformanceRaterType,
   HrmPerformanceReviewScoringType,
   HrmPerformanceReviewVisibleContent
 } from '@/views/hrm/utils/constants'

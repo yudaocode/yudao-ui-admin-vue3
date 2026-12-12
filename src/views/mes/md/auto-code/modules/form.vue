@@ -12,8 +12,8 @@ import {
   getAutoCodeRule,
   updateAutoCodeRule
 } from '@/api/mes/md/auto-code/rule'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 
 import AutoCodePartList from './part-list.vue'
 

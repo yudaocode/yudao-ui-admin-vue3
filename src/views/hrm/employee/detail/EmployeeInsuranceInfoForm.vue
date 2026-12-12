@@ -77,7 +77,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { DICT_TYPE, getBoolDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions } from '@/utils/dict'
 import * as InsuranceEmployeeInfoApi from '@/api/hrm/insurance/employee-info'
 import { InsuranceSchemeSelect } from '@/views/hrm/insurance/scheme/components'
 

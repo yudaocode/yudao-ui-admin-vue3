@@ -21,7 +21,7 @@
 
 <script lang="ts" setup>
 import * as EmployeeConfigApi from '@/api/hrm/employee/config'
-import { HrmEmployeeEntryStatus } from '@/views/hrm/utils/constants'
+import { HrmEmployeeEntryStatus } from '@/utils/constants'
 
 defineOptions({ name: 'HrmEmployeeCreateFieldConfig' })
 

@@ -12,8 +12,9 @@ import {
   deleteRewardActivity,
   getRewardActivityPage
 } from '@/api/mall/promotion/reward/reward-activity'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import RewardForm from './modules/form.vue'
 

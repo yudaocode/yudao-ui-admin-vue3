@@ -209,11 +209,12 @@
 </template>
 
 <script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import * as VehicleApi from '@/api/oa/vehicle'
 import OaVehicleForm from './OaVehicleForm.vue'
 import { DeptSelect } from '@/views/system/dept/components'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaVehicle' })
 

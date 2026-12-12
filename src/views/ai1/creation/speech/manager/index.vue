@@ -3,15 +3,16 @@
 import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 
 import { deleteSpeech, getSpeechPage } from '@/api/ai1/creation/speech'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, AiSpeechStatusEnum, AiSpeechStatusLabels } from '@/utils/constants'
+import { getStrDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import {
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel
 } from '@/views/ai1/utils/format'
-import { AiSpeechStatusEnum, AiSpeechStatusLabels, isSpeechRunning } from '@/views/ai1/utils/speech'
+import { isSpeechRunning } from '@/views/ai1/utils/speech'
 import { UserSelect } from '@/views/system/user/components'
 
 import SpeechDetail from './modules/detail.vue'

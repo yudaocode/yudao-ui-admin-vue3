@@ -4,7 +4,7 @@ import { computed, onScopeDispose, ref } from 'vue'
 import { getCurrentUserId } from '@/utils/auth'
 import { useConversationStore } from '../store/conversation-store'
 import { useGroupStore } from '../store/group-store'
-import { ImConversationType, ImGroupMemberRole } from '../../utils/constants'
+import { ImConversationType, ImGroupMemberRole } from '@/utils/constants'
 import { isGroupQuit } from '../../utils/user'
 
 export type MuteOverlayInfo = { text: string; icon: string }

@@ -1,11 +1,6 @@
 import request from '@/config/axios'
 import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
 import type { BpmTaskRespVO } from '@/api/bpm/task'
-import type {
-  CandidateStrategy,
-  NodeType,
-  SimpleFlowNode
-} from '@/components/SimpleProcessDesignerV2/src/consts'
 
 /** 用户精简信息 VO */
 export interface UserSimpleBaseVO {
@@ -102,8 +97,8 @@ export interface BpmApprovalDetailActivityNodeTask {
 export interface BpmApprovalDetailActivityNode {
   id: string // 节点编号
   name: string // 节点名称
-  nodeType: NodeType // 节点类型
-  candidateStrategy?: CandidateStrategy // 候选人策略
+  nodeType: number // 节点类型，参见 NodeType 枚举
+  candidateStrategy?: number // 候选人策略，参见 CandidateStrategy 枚举
   candidateUserIds?: number[] // 候选人编号数组
   status: number // 节点状态，参见 BpmTaskStatusEnum 枚举
   startTime?: Date // 开始时间
@@ -130,7 +125,7 @@ export interface BpmProcessInstanceBpmnModelViewRespVO {
   processInstance: BpmProcessInstanceRespVO // 流程实例
   tasks: BpmTaskRespVO[] // 任务列表
   bpmnXml: string // BPMN XML
-  simpleModel?: SimpleFlowNode // SIMPLE 模型
+  simpleModel?: Record<string, any> // SIMPLE 模型
   unfinishedTaskActivityIds: string[] // 进行中的活动节点编号集合
   finishedTaskActivityIds: string[] // 已经完成的活动节点编号集合
   finishedSequenceFlowActivityIds: string[] // 已经完成的连线节点编号集合

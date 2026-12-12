@@ -435,8 +435,16 @@
 
 <script lang="ts" setup>
 import type { FormInstance, TabsPaneContext } from 'element-plus'
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import {
+  DICT_TYPE,
+  HrmEmployeeEntryStatus,
+  HrmEmployeeStatus,
+  HrmEmployeeType,
+  HrmRecruitCandidateStatus,
+  type HrmRecruitCandidateStatusValue
+} from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
 import * as RecruitInterviewApi from '@/api/hrm/recruit/interview'
@@ -456,12 +464,7 @@ import RecruitInterviewResultForm from './RecruitInterviewResultForm.vue'
 import { useBatchOperation } from '@/views/hrm/utils/batch'
 import {
   HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP,
-  HrmEmployeeEntryStatus,
-  HrmEmployeeStatus,
-  HrmEmployeeType,
-  HrmRecruitCandidateStatus,
-  HrmRecruitInterviewResult,
-  type HrmRecruitCandidateStatusValue
+  HrmRecruitInterviewResult
 } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmRecruitCandidate' })

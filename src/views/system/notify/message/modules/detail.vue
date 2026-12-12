@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { NotifyMessageRespVO } from '@/api/system/notify/message'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'SystemNotifyMessageDetail' })
 
@@ -53,10 +53,10 @@ defineExpose({ open })
         <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData.readStatus" />
       </el-descriptions-item>
       <el-descriptions-item label="阅读时间">
-        {{ formatDate(detailData.readTime) }}
+        {{ formatDateTime(detailData.readTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
     </el-descriptions>
   </Dialog>

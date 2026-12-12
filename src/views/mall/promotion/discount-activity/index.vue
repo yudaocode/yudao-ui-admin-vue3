@@ -12,8 +12,9 @@ import {
   deleteDiscountActivity,
   getDiscountActivityPage
 } from '@/api/mall/promotion/discount/discount-activity'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDate, dateFormatter } from '@/utils/date'
 
 import DiscountActivityForm from './modules/form.vue'
 

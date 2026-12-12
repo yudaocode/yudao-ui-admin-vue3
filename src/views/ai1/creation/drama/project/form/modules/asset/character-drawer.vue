@@ -19,12 +19,13 @@ import {
   updateDramaAppearance,
   updateDramaCharacter
 } from '@/api/ai1/creation/drama/asset'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import {
+  DICT_TYPE,
   AiDramaAudioTypeEnum,
   AiDramaStatusEnum,
   isAiDramaRunning
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 
 import { DramaAudioGenerateForm } from '../../../components'
 import AssetImage from './asset-image.vue'
@@ -294,9 +295,9 @@ async function handleDeleteAudio(id: number) {
         />
       </el-form-item>
       <el-form-item label="参考图">
-        <UploadImg v-model="formData.referenceImageUrl" height="96px" width="96px" :file-size="10">
+        <ImageUpload v-model="formData.referenceImageUrl" height="96px" width="96px" :max-size="10">
           <template #tip>Seedream 出图时作为参考</template>
-        </UploadImg>
+        </ImageUpload>
       </el-form-item>
       <el-form-item label="声音描述">
         <el-input
@@ -428,11 +429,11 @@ async function handleDeleteAudio(id: number) {
         <el-button link type="danger" @click="handleDeleteAudio(audio.id)">删除</el-button>
       </div>
       <div class="mb-12px flex items-start gap-8px">
-        <UploadFile
+        <FileUpload
           v-model="uploadAudioUrl"
-          :file-type="['mp3', 'wav', 'm4a']"
-          :file-size="20"
-          :limit="1"
+          :accept="['mp3', 'wav', 'm4a']"
+          :max-size="20"
+          :max-number="1"
           :is-show-tip="false"
         />
         <el-button :disabled="!uploadAudioUrl" @click="handleUploadAudio">保存上传的样音</el-button>

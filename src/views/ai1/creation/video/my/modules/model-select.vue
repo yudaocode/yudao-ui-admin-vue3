@@ -2,7 +2,8 @@
 <script setup lang="ts">
 import type { AiModelRespVO } from '@/api/ai1/model'
 
-import { getDictLabel, DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 
 defineOptions({ name: 'AiVideoModelSelect' })
 

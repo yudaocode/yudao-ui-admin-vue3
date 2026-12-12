@@ -9,10 +9,9 @@ import {
   redrawSlideMy,
   updateSlideImageMy
 } from '@/api/ai1/creation/ppt'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, AiPptExportFormatEnum, AiPptStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
-import { AiPptExportFormatEnum, AiPptStatusEnum } from '@/views/ai1/utils/constants'
+import { formatDate } from '@/utils/date'
 
 import PptSlideImage from './slide-image.vue'
 

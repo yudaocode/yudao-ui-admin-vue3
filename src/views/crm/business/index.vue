@@ -7,7 +7,7 @@ import type { CrmBusinessPageReqVO, CrmBusinessRespVO } from '@/api/crm/business
 import { deleteBusiness, exportBusiness, getBusinessPage } from '@/api/crm/business'
 import { erpPriceTableColumnFormatter } from '@/utils'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import { BusinessForm } from './components'
 

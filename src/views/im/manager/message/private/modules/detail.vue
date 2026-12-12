@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { ImPrivateMessageManagerRespVO } from '@/api/im/manager/message/private'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import { MESSAGE_PRIVATE_READ_ENABLED } from '@/views/im/utils/config'
 import { formatJson } from '@/views/im/utils/message'
 
@@ -45,7 +45,7 @@ defineExpose({ open })
         <DictTag :type="DICT_TYPE.IM_MESSAGE_RECEIPT_STATUS" :value="detailData.receiptStatus" />
       </el-descriptions-item>
       <el-descriptions-item label="发送时间" :span="2">
-        {{ formatDate(detailData.sendTime) }}
+        {{ formatDateTime(detailData.sendTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="消息内容" :span="2">
         <MessageContentPreview

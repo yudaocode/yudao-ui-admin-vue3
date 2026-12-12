@@ -102,8 +102,9 @@
 </template>
 <script setup lang="ts">
 import * as TemplateApi from '@/api/oa/officialdoc/template'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import OaOfficialDocTemplateForm from './OaOfficialDocTemplateForm.vue'
 
 defineOptions({ name: 'OaOfficialDocTemplate' })

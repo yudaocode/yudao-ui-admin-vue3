@@ -3,8 +3,8 @@
 import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
 import { erpPriceInputFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
 
 const { receivablePlan } = defineProps<{
   receivablePlan: CrmReceivablePlanRespVO
@@ -73,10 +73,10 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
             {{ receivablePlan.creatorName }}
           </el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ formatDate(receivablePlan.createTime) }}
+            {{ formatDateTime(receivablePlan.createTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="更新时间">
-            {{ formatDate(receivablePlan.updateTime) }}
+            {{ formatDateTime(receivablePlan.updateTime) }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>

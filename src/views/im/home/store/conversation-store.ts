@@ -19,9 +19,9 @@ import {
   IM_AT_ALL_USER_ID,
   ImConversationType,
   ImMessageReceiptStatus,
-  ImMessageStatus,
-  isNormalMessage
-} from '../../utils/constants'
+  ImMessageStatus
+} from '@/utils/constants'
+import { isNormalMessage } from '../../utils/constants'
 import { getClientConversationId, getDb, initDb, StorageKeys } from '../../utils/db'
 import { runIncrementalPull } from '../../utils/pull'
 import {

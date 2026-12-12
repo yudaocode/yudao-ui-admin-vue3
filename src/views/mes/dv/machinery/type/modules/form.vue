@@ -14,10 +14,9 @@ import {
   updateMachineryType
 } from '@/api/mes/dv/machinery/type'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum, MesAutoCodeRuleCode } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MachineryTypeForm' })
 const emit = defineEmits<{ success: [] }>()

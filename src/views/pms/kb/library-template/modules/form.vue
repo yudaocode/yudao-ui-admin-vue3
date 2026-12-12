@@ -12,8 +12,8 @@ import {
   getKnowledgeLibraryTemplate,
   updateKnowledgeLibraryTemplate
 } from '@/api/pms/kb/library/template'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'PmsKnowledgeLibraryTemplateForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -190,7 +190,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="12">
           <el-form-item label="模板封面" prop="coverUrl">
-            <UploadImg v-model="formData.coverUrl" :limit="1" />
+            <ImageUpload v-model="formData.coverUrl" :max-number="1" />
           </el-form-item>
         </el-col>
       </el-row>

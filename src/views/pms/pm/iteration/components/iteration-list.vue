@@ -4,9 +4,9 @@ import type { FormInstance } from 'element-plus'
 import type { PmsIterationPageReqVO, PmsIterationRespVO } from '@/api/pms/pm/iteration'
 
 import { completeIteration, deleteIteration, getIterationPage } from '@/api/pms/pm/iteration'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import { PmsIterationStatus } from '@/views/pms/pm/utils/constants'
+import { PmsIterationStatus } from '@/utils/constants'
 import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils/format'
 
 import IterationForm from './iteration-form.vue'

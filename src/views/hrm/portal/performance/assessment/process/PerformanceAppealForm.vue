@@ -26,10 +26,10 @@
         />
       </el-form-item>
       <el-form-item label="申诉附件" prop="appealFileUrls">
-        <UploadFile
+        <FileUpload
           v-model="formData.appealFileUrls"
-          :file-size="20"
-          :limit="5"
+          :max-size="20"
+          :max-number="5"
           directory="hrm/performance/appeal"
         />
       </el-form-item>
@@ -45,7 +45,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
 import type { PerformanceAssessmentStageVO } from '@/api/hrm/performance/assessment'
-import { HrmPerformanceAssessmentStageStatus } from '@/views/hrm/utils/constants'
+import { HrmPerformanceAssessmentStageStatus } from '@/utils/constants'
 
 defineOptions({ name: 'HrmPortalPerformanceAppealForm' })
 

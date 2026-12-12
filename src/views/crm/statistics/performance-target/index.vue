@@ -6,7 +6,7 @@ import type { FormInstance } from 'element-plus'
 import type { CrmStatisticsPerformanceTargetRespVO } from '@/api/crm/statistics/performance-target'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { BizTypeEnum } from '@/api/crm/permission'
+import { BizTypeEnum } from '@/utils/constants'
 import { getPerformanceTargetSummary } from '@/api/crm/statistics/performance-target'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'

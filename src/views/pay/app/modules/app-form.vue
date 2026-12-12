@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PayAppUpdateReqVO } from '@/api/pay/app'
 
 import { createApp, getApp, updateApp } from '@/api/pay/app'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'PayAppForm' })
 const emit = defineEmits<{ success: [] }>()

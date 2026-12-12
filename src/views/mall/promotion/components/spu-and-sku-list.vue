@@ -5,7 +5,7 @@ import type { SpuProperty } from '@/views/mall/promotion/components/index'
 
 import { get } from 'lodash-es'
 
-import { createImageViewer } from '@/components/ImageViewer'
+import { createImageViewer } from '@/components/image-viewer'
 import { formatToFraction } from '@/utils'
 import { isEmpty } from '@/utils/is'
 import { SkuList } from '@/views/mall/product/spu/components'

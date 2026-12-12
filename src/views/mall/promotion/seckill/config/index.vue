@@ -12,9 +12,9 @@ import {
   getSeckillConfigPage,
   updateSeckillConfigStatus
 } from '@/api/mall/promotion/seckill/seckill-config'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import SeckillConfigForm from './modules/form.vue'
 

@@ -2,10 +2,21 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ErpCustomerPageReqVO, ErpCustomerRespVO } from '@/api/erp/sale/customer'
+import type {
+  ErpCustomerPageReqVO,
+  ErpCustomerRespVO,
+  ErpImportRespVO
+} from '@/api/erp/sale/customer'
 
-import { deleteCustomer, exportCustomer, getCustomerPage } from '@/api/erp/sale/customer'
-import { DICT_TYPE } from '@/utils/dict'
+import {
+  deleteCustomer,
+  exportCustomer,
+  getCustomerPage,
+  importCustomer,
+  importCustomerTemplate
+} from '@/api/erp/sale/customer'
+import { ExcelImportForm, formatExcelImportSummary } from '@/components/excel-import-form'
+import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 
 import CustomerForm from './modules/form.vue'
@@ -74,6 +85,11 @@ async function handleDelete(id: number) {
 /** 导入客户 */
 function handleImport() {
   importFormRef.value?.open()
+}
+
+/** 拼接导入结果，失败原因最多展示 10 条 */
+function formatImportResult(result: ErpImportRespVO) {
+  return formatExcelImportSummary(result, 10)
 }
 
 /** 导出客户 */
@@ -205,10 +221,12 @@ onMounted(handleQuery)
   <!-- 导入弹窗 -->
   <ExcelImportForm
     ref="importFormRef"
-    action="/erp/customer"
     title="客户导入"
-    businessName="客户"
-    templateFileName="客户导入模板.xls"
+    :import-api="importCustomer"
+    :template-api="importCustomerTemplate"
+    template-file-name="客户导入模板.xls"
+    update-support-text="是否更新已经存在的客户数据"
+    :format-result="formatImportResult"
     @success="handleRefresh"
   />
 </template>

@@ -1,6 +1,6 @@
 <!-- 微信消息 - 定位 -->
 <script lang="ts" setup>
-import { gcj02ToBd09, MapView, toMapCoordinate } from '@/components/Map'
+import { gcj02ToBd09, MapView, toMapCoordinate } from '@/components/map'
 
 defineOptions({ name: 'WxLocation' })
 

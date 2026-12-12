@@ -104,7 +104,7 @@
 import { parseId } from '@/utils/id'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
 import { formatHrmPerformanceCycleType } from '@/views/hrm/utils/format'
 

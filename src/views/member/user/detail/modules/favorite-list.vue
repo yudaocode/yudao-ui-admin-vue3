@@ -3,8 +3,8 @@ import type { ProductFavoriteRespVO } from '@/api/mall/product/favorite'
 
 import { getFavoritePage } from '@/api/mall/product/favorite'
 import { floatToFixed2 } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 const { userId } = defineProps<{ userId: number }>()
 

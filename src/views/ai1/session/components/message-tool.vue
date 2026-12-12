@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { SessionMessageToolCall } from '@/api/ai1/session/message'
 
-import { AiToolCallStatusEnum } from '@/views/ai1/utils/constants'
+import { AiToolCallStatusEnum } from '@/utils/constants'
 
 defineOptions({ name: 'AiSessionMessageTool' })
 

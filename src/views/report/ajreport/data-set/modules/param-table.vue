@@ -3,11 +3,8 @@
 import type { AjDataSetParam } from '@/api/report/ajreport/data-set'
 import { verifyDataSetParam } from '@/api/report/ajreport/data-set'
 import { checkPermi } from '@/utils/permission'
-import {
-  AJ_PARAM_TYPE_OPTIONS,
-  AJ_PERMISSION,
-  AJ_VALIDATION_RULE_TEMPLATE
-} from '../../utils/constants'
+import { AJ_PERMISSION } from '@/utils/constants'
+import { AJ_PARAM_TYPE_OPTIONS, AJ_VALIDATION_RULE_TEMPLATE } from '../../utils/constants'
 
 defineOptions({ name: 'ReportAjDataSetParamTable' })
 

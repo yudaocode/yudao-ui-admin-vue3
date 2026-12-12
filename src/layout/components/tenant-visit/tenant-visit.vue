@@ -1,0 +1,44 @@
+<script lang="ts" setup>
+import type { TenantRespVO } from '@/api/system/tenant'
+import { ref, onMounted } from 'vue'
+import { getSimpleTenantList } from '@/api/system/tenant'
+import { getVisitTenantId, setVisitTenantId } from '@/utils/auth'
+import { useMessage } from '@/hooks/web/useMessage'
+import { useTagsView } from '@/hooks/web/useTagsView'
+
+const message = useMessage()
+const tagsView = useTagsView()
+
+const value = ref(getVisitTenantId()) // 当前选中的租户 ID
+const tenants = ref<TenantRespVO[]>([])
+
+/** 切换访问租户：只保留当前标签页并刷新 */
+const handleChange = (id: number) => {
+  setVisitTenantId(id)
+  tagsView.closeOther()
+  tagsView.refreshPage()
+  const tenant = tenants.value.find((item) => item.id === id)
+  if (tenant) {
+    message.success(`切换当前租户为: ${tenant.name}`)
+  }
+}
+
+onMounted(async () => {
+  tenants.value = await getSimpleTenantList()
+})
+</script>
+
+<template>
+  <div>
+    <el-select
+      filterable
+      placeholder="请选择租户"
+      class="!w-180px"
+      v-model="value"
+      @change="handleChange"
+      clearable
+    >
+      <el-option v-for="item in tenants" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+  </div>
+</template>

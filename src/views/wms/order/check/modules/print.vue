@@ -4,9 +4,10 @@ import type { WmsCheckOrderRespVO } from '@/api/wms/order/check'
 import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
 
 import { getCheckOrder } from '@/api/wms/order/check'
-import { Barcode, BarcodeFormatEnum } from '@/components/Barcode'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { formatNullableDate } from '@/utils/formatTime'
+import { Barcode, BarcodeFormatEnum } from '@/components/barcode'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { formatDate, formatDateTime } from '@/utils/date'
 import {
   formatPrice,
   formatQuantity,
@@ -141,7 +142,7 @@ defineExpose({ print })
         <div>盘库单号：{{ printData.no || '-' }}</div>
         <div>仓库：{{ printData.warehouseName || '-' }}</div>
         <div>盘库状态：{{ getDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status) || '-' }}</div>
-        <div>单据日期：{{ formatNullableDate(printData.orderTime, 'YYYY-MM-DD') }}</div>
+        <div>单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD', '-') }}</div>
         <div>
           盈亏数量：<span :class="getLossClass(printData.totalQuantity)">
             {{ formatQuantity(printData.totalQuantity) || '-' }}
@@ -156,11 +157,11 @@ defineExpose({ print })
         </div>
         <div class="col-span-3 grid grid-cols-2 gap-x-24px">
           <div>
-            创建：{{ formatNullableDate(printData.createTime) }} /
+            创建：{{ formatDateTime(printData.createTime, '-') }} /
             {{ printData.creatorName || printData.creator || '-' }}
           </div>
           <div>
-            更新：{{ formatNullableDate(printData.updateTime) }} /
+            更新：{{ formatDateTime(printData.updateTime, '-') }} /
             {{ printData.updaterName || printData.updater || '-' }}
           </div>
         </div>

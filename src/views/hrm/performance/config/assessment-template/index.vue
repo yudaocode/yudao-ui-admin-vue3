@@ -94,7 +94,7 @@
 </template>
 
 <script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import * as PerformanceAssessmentTemplateApi from '@/api/hrm/performance/config/assessment-template'
 import PerformanceAssessmentTemplateForm from './PerformanceAssessmentTemplateForm.vue'
 

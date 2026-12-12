@@ -3,8 +3,8 @@ import type { GroupMemberLite } from './group-member.vue'
 import { computed } from 'vue'
 
 import UserAvatar from '../user/user-avatar.vue'
-import { ImGroupMemberRole } from '../../../utils/constants'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { DICT_TYPE, ImGroupMemberRole } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 
 defineOptions({ name: 'ImGroupMemberItem' })
 

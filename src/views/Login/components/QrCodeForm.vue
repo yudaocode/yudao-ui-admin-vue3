@@ -27,7 +27,7 @@
 <script lang="ts" setup>
 import logoImg from '@/assets/imgs/logo.png'
 import * as LoginApi from '@/api/login'
-import { AuthQrcodeStatusEnum } from '@/api/login'
+import { AuthQrcodeStatusEnum } from '@/utils/constants'
 import type { AuthQrcodeCreateRespVO } from '@/api/login'
 import { setToken } from '@/utils/auth'
 import { deleteUserCache } from '@/hooks/web/useCache'

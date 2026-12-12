@@ -6,7 +6,7 @@ import type { WmsWarehousePageReqVO, WmsWarehouseRespVO } from '@/api/wms/md/war
 
 import { deleteWarehouse, exportWarehouse, getWarehousePage } from '@/api/wms/md/warehouse'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import WarehouseForm from './modules/form.vue'
 

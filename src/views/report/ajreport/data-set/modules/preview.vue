@@ -4,7 +4,7 @@ import { getDataSet } from '@/api/report/ajreport/data-set'
 
 defineOptions({ name: 'ReportAjDataSetPreview' })
 
-const JsonEditor = defineAsyncComponent(() => import('@/components/JsonEditor/src/JsonEditor.vue'))
+const JsonEditor = defineAsyncComponent(() => import('@/components/json-editor/json-editor.vue'))
 
 const message = useMessage()
 
@@ -38,8 +38,8 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="70%" :loading="loading">
-    <!-- JSON 编辑器较重，异步加载，不进列表页的同步依赖 -->
-    <JsonEditor v-model="sampleResult" mode="code" height="420px" />
+    <!-- 只读展示已保存的结果案例（view 模式，对应 Vben JsonViewer）；JSON 编辑器较重，异步加载，不进列表页的同步依赖 -->
+    <JsonEditor v-model="sampleResult" mode="view" height="420px" />
     <template #footer>
       <el-button type="primary" @click="dialogVisible = false">关 闭</el-button>
     </template>

@@ -147,19 +147,6 @@ export interface IotDataSinkRespVO {
   createTime: Date // 创建时间
 }
 
-/** 数据流转目的类型 */
-export const IotDataSinkTypeEnum = {
-  HTTP: 1,
-  TCP: 2,
-  WEBSOCKET: 3,
-  MQTT: 10,
-  DATABASE: 20,
-  REDIS_STREAM: 21,
-  ROCKETMQ: 30,
-  RABBITMQ: 31,
-  KAFKA: 32
-} as const
-
 /** 查询数据目的分页 */
 export const getDataSinkPage = async (params: IotDataSinkPageReqVO) => {
   return await request.get<PageResult<IotDataSinkRespVO[]>>({ url: `/iot/data-sink/page`, params })

@@ -39,7 +39,7 @@ import {
   HrmEmployeeStatusTab,
   HrmEmployeeSurveyType,
   type HrmEmployeeSurveyTypeValue
-} from '@/views/hrm/utils/constants'
+} from '@/utils/constants'
 
 defineOptions({ name: 'HrmHomeEmployeeSurvey' })
 

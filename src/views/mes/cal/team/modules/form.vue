@@ -6,8 +6,8 @@ import type { MesCalTeamRespVO, MesCalTeamSaveReqVO } from '@/api/mes/cal/team'
 
 import { createTeam, getTeam, updateTeam } from '@/api/mes/cal/team'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import CalTeamMemberList from './member-list.vue'
 

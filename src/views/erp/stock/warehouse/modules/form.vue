@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ErpWarehouseSaveReqVO } from '@/api/erp/stock/warehouse'
 
 import { createWarehouse, getWarehouse, updateWarehouse } from '@/api/erp/stock/warehouse'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'WarehouseForm' })
 const emit = defineEmits<{ success: [] }>()

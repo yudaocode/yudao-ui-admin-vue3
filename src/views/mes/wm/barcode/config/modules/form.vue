@@ -12,7 +12,8 @@ import {
   getBarcodeConfig,
   updateBarcodeConfig
 } from '@/api/mes/wm/barcode/config'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'BarcodeConfigForm' })
 const emit = defineEmits<{ success: [] }>()

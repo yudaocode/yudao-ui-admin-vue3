@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { useUserStore } from '@/store/modules/user'
 import { useConversationStore } from '../store/conversation-store'
 import { useFriendStore } from '../store/friend-store'

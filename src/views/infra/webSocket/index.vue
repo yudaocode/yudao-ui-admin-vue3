@@ -3,7 +3,7 @@
 import { useWebSocket } from '@vueuse/core'
 
 import { getRefreshToken } from '@/utils/auth'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'InfraWebSocket' })
@@ -180,6 +180,7 @@ const buildFrame = () =>
     content: JSON.stringify({ text: sendText.value, toUserId: sendUserId.value ?? '' })
   })
 const framePreview = computed(() => buildFrame())
+
 /** 发送消息 */
 function handleSend() {
   send(buildFrame())

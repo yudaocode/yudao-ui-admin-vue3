@@ -2,7 +2,7 @@
 import { defineComponent, unref, computed, PropType, ref } from 'vue'
 import { ElDropdown, ElDropdownMenu, ElDropdownItem } from 'element-plus'
 import type { ComponentSize } from 'element-plus'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { useI18n } from '@/hooks/web/useI18n'
 import { useAppStore } from '@/store/modules/app'
 import type { ColumnPreference, TableColumn } from '../types'

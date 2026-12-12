@@ -4,7 +4,7 @@ import type { MemberAnalyseRespVO } from '@/api/mall/statistics/member'
 import dayjs from 'dayjs'
 
 import { getMemberAnalyse } from '@/api/mall/statistics/member'
-import { CardTitle } from '@/components/Card'
+import { CardTitle } from '@/components/card'
 import { ShortcutDateRangePicker } from '@/components/shortcut-date-range-picker'
 import { calculateRelativeRate, fenToYuan } from '@/utils'
 

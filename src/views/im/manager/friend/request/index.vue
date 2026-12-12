@@ -8,8 +8,9 @@ import type {
 } from '@/api/im/manager/friend/request'
 
 import { getManagerFriendRequestPage } from '@/api/im/manager/friend/request'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'ImFriendRequest' })

@@ -26,7 +26,7 @@ import {
   type PrintSampleData
 } from '../runtime/print-sample'
 import { collectPrintDataSetFields, PRINT_DATA_SET_ROWS_FIELD } from '../runtime/print-data-set'
-import { AJ_PERMISSION } from '../../utils/constants'
+import { AJ_PERMISSION } from '@/utils/constants'
 
 /**
  * 打印模板设计器：需要模板设计权限（隐藏路由不挂权限，进入后先用宿主的 checkPermi 校验，没有权限不取详情、不加载画布）。

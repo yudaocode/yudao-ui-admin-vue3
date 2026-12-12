@@ -87,10 +87,7 @@
 
 <script lang="ts" setup>
 import type { PerformancePlanVO, PerformanceScopeVO } from '@/api/hrm/performance/plan'
-import {
-  HrmPerformanceCycleType,
-  HrmPerformanceCycleTypeOptions
-} from '@/views/hrm/utils/constants'
+import { HrmPerformanceCycleType, HrmPerformanceCycleTypeOptions } from '@/utils/constants'
 import PerformancePlanScopeForm from './PerformancePlanScopeForm.vue'
 
 defineOptions({ name: 'HrmPerformancePlanBasicForm' })

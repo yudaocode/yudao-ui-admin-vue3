@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { FilePreview } from '@/components/FilePreview'
+import { FilePreview } from '@/components/file-preview'
 import * as NodeApi from '@/api/oa/file/node'
 import { OA_FILE_PERMISSION_LEVEL } from '@/views/oa/utils/constants'
 

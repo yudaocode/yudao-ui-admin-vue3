@@ -76,7 +76,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getStrDictOptions } from '@/utils/dict'
 import * as AttendanceLeaveApi from '@/api/hrm/portal/attendance/leave'
 
 defineOptions({ name: 'HrmPortalAttendanceLeaveForm' })

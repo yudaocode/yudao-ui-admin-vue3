@@ -2,8 +2,8 @@
 import type { AiSessionRespVO } from '@/api/ai1/session'
 import type { AiSessionMessageRespVO, SessionMessageSubAgent } from '@/api/ai1/session/message'
 
-import { dateFormatter, formatDate } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
+import { formatDateTime, dateFormatter } from '@/utils/date'
+import { DICT_TYPE } from '@/utils/constants'
 import { getSessionMessagePage } from '@/api/ai1/session/message'
 import {
   formatSessionMessageExtraText,
@@ -91,10 +91,10 @@ function openSubAgent(subAgent: SessionMessageSubAgent) {
         {{ session?.messageCount ?? '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(session?.createTime) }}
+        {{ formatDateTime(session?.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="最近活跃">
-        {{ formatDate(session?.updateTime) }}
+        {{ formatDateTime(session?.updateTime) }}
       </el-descriptions-item>
     </el-descriptions>
 

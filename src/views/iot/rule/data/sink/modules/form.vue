@@ -4,14 +4,9 @@ import type { FormInstance } from 'element-plus'
 
 import type { IotDataSinkSaveReqVO } from '@/api/iot/rule/data/sink'
 
-import {
-  IotDataSinkTypeEnum,
-  createDataSink,
-  getDataSink,
-  updateDataSink
-} from '@/api/iot/rule/data/sink'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { createDataSink, getDataSink, updateDataSink } from '@/api/iot/rule/data/sink'
+import { DICT_TYPE, CommonStatusEnum, IotDataSinkTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import DatabaseConfigForm from './config/database-config-form.vue'
 import HttpConfigForm from './config/http-config-form.vue'

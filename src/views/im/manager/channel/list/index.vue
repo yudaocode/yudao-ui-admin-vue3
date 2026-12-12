@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { ImChannelPageReqVO, ImChannelRespVO } from '@/api/im/manager/channel'
 
 import { deleteManagerChannel, getManagerChannelPage } from '@/api/im/manager/channel'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import ChannelForm from './modules/form.vue'
 

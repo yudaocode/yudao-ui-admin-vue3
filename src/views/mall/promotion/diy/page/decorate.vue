@@ -6,7 +6,7 @@ import type {
 } from '@/api/mall/promotion/diy/page'
 
 import { getDiyPageProperty, updateDiyPageProperty } from '@/api/mall/promotion/diy/page'
-import { PAGE_LIBS } from '@/components/DiyEditor/util'
+import { DiyEditor, PAGE_LIBS } from '@/views/mall/promotion/diy/components'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 
 defineOptions({ name: 'DiyPageDecorate' })

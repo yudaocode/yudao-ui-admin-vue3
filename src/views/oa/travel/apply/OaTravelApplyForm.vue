@@ -71,7 +71,7 @@
       </el-form-item>
       <!-- TODO DONE @AI：OA 附件上传统一使用 UploadFile 默认格式。 -->
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls" :is-show-tip="false" />
+        <FileUpload v-model="formData.fileUrls" :is-show-tip="false" />
       </el-form-item>
 
       <div class="mb-12px mt-20px flex items-center justify-between">
@@ -164,8 +164,8 @@
 import dayjs from 'dayjs'
 import * as TravelApi from '@/api/oa/travel/apply'
 import { AreaSelect } from '@/views/system/area/components'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaTravelApplyForm' })
 

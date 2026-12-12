@@ -7,7 +7,7 @@ import {
   AiMusicGenerateModeEnum,
   AiPlatformEnum,
   AiWorkflowNodeTypeEnum
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
 import { WORKFLOW_MEDIA_TIMEOUTS } from '../../../utils/node'
 import NodeReferenceTags from './node-reference-tags.vue'
 

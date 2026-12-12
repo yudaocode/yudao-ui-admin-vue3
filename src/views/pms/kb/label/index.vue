@@ -10,7 +10,7 @@ import {
   getKnowledgeDocumentLabelList,
   getKnowledgeDocumentPageByLabel
 } from '@/api/pms/kb/content/document/label'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
 import KnowledgeLabelManageDialog from './modules/manage.vue'

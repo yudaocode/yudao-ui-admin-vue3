@@ -101,7 +101,7 @@
         />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls" :limit="5" />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" />
       </el-form-item>
     </el-form>
     <!-- 表单操作 -->
@@ -113,11 +113,12 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, OA_PLAN_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
 import * as PlanApi from '@/api/oa/plan'
-import { OA_PLAN_STATUS, OA_PLAN_TYPE } from '../../utils/constants'
+import { OA_PLAN_STATUS } from '../../utils/constants'
 
 defineOptions({ name: 'OaPlanForm' })
 

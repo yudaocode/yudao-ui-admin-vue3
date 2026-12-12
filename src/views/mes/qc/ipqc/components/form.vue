@@ -6,18 +6,19 @@ import type { MesQcIpqcRespVO, MesQcIpqcSaveReqVO } from '@/api/mes/qc/ipqc'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createIpqc, finishIpqc, getIpqc, updateIpqc } from '@/api/mes/qc/ipqc'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
-import { ProTaskSelect } from '@/views/mes/pro/task/components'
-import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { QcIndicatorResultList } from '@/views/mes/qc/indicator-result/components'
 import {
+  DICT_TYPE,
   MesAutoCodeRuleCode,
   MesProTaskStatusEnum,
   MesProWorkOrderStatusEnum,
   MesQcStatusEnum,
   MesQcTypeEnum
-} from '@/views/mes/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
+import { ProTaskSelect } from '@/views/mes/pro/task/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
+import { QcIndicatorResultList } from '@/views/mes/qc/indicator-result/components'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import IpqcLineList from './line-list.vue'

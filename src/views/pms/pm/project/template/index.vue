@@ -8,9 +8,9 @@ import type {
 } from '@/api/pms/pm/project/template'
 
 import { deleteProjectTemplate, getProjectTemplatePage } from '@/api/pms/pm/project/template'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { PmsProjectType } from '@/views/pms/pm/utils/constants'
+import { DICT_TYPE, PmsProjectType } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { formatProjectType, getWorkItemTypeName } from '@/views/pms/pm/utils/format'
 
 import ProjectTemplateForm from './modules/form.vue'

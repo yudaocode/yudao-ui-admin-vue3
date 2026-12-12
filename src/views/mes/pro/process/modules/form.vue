@@ -6,8 +6,8 @@ import type { MesProProcessRespVO, MesProProcessSaveReqVO } from '@/api/mes/pro/
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createProcess, getProcess, updateProcess } from '@/api/mes/pro/process'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import ProProcessContentList from './content-list.vue'
 

@@ -10,8 +10,9 @@ import { getSimpleBusinessStatusTypeList } from '@/api/crm/business/status'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 import BusinessInversionRateSummary from './modules/business-inversion-rate-summary.vue'
@@ -27,8 +28,8 @@ const queryParams = reactive<CrmStatisticsFunnelReqVO>({
   statusTypeId: undefined,
   times: [
     // 默认显示最近一周的数据
-    formatDate(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
-    formatDate(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
+    formatDateTime(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
+    formatDateTime(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
   ]
 })
 const queryFormRef = ref<FormInstance>()

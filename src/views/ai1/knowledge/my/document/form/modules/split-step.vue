@@ -4,7 +4,7 @@ import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
 
 import { computed, getCurrentInstance, inject, onMounted, PropType, ref, watch } from 'vue'
 
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { estimateSplitCalls, splitContent } from '@/api/ai1/knowledge/chunk'
 import { useMessage } from '@/hooks/web/useMessage'
 import {
@@ -13,17 +13,20 @@ import {
   rechunkKnowledgeDocument,
   updateKnowledgeDocument
 } from '@/api/ai1/knowledge/document'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import { ModelSelect } from '@/views/ai1/model/components'
-import { getDictLabel, getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  AiModelTypeEnum,
+  KnowledgeChunkStrategyEnum,
+  KnowledgeParseEngineEnum
+} from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 
 import {
   getDefaultParseConfig,
-  KnowledgeChunkStrategyEnum,
   KnowledgeDelimiterPresets,
   KnowledgeImportResultEnum,
   KnowledgeImportResultOptions,
-  KnowledgeParseEngineEnum,
   KnowledgeRegexPresets
 } from '../../../../constants'
 

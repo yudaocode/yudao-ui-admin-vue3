@@ -8,9 +8,10 @@ import {
   getCombinationRecordPage,
   getCombinationRecordSummary
 } from '@/api/mall/promotion/combination/combination-record'
-import { createImageViewer } from '@/components/ImageViewer'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, defaultShortcuts } from '@/utils/formatTime'
+import { createImageViewer } from '@/components/image-viewer'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter, defaultShortcuts } from '@/utils/date'
 
 import CombinationRecordListDialog from './modules/list-dialog.vue'
 

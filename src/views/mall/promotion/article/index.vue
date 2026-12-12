@@ -9,9 +9,10 @@ import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/article-c
 import { getSimpleSpuList } from '@/api/mall/product/spu'
 import { deleteArticle, getArticlePage } from '@/api/mall/promotion/article'
 import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
-import { createImageViewer } from '@/components/ImageViewer'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { createImageViewer } from '@/components/image-viewer'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import ArticleForm from './modules/form.vue'
 

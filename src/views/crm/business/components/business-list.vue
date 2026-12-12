@@ -7,7 +7,7 @@ import type { CrmContactBusinessReqVO } from '@/api/crm/contact'
 
 import { getBusinessPageByContact, getBusinessPageByCustomer } from '@/api/crm/business'
 import { createContactBusinessList, deleteContactBusinessList } from '@/api/crm/contact'
-import { BizTypeEnum } from '@/api/crm/permission'
+import { BizTypeEnum } from '@/utils/constants'
 import { erpPriceTableColumnFormatter } from '@/utils'
 
 import BusinessForm from './form.vue'

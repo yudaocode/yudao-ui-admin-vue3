@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { OperateLogRespVO } from '@/api/system/operatelog'
 
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'SystemOperateLogDetail' })
 
@@ -54,7 +54,7 @@ defineExpose({ open })
         {{ detailData.requestMethod }} {{ detailData.requestUrl }}
       </el-descriptions-item>
       <el-descriptions-item label="操作时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="业务编号">
         {{ detailData.bizId }}

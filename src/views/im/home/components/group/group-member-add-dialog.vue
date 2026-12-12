@@ -3,12 +3,11 @@ import type { GroupMemberLite } from './group-member.vue'
 import { computed, ref } from 'vue'
 import { useMessage } from '@/hooks/web/useMessage'
 
-import { CommonStatusEnum } from '@/utils/constants'
+import { CommonStatusEnum, ImGroupMemberRole } from '@/utils/constants'
 import { inviteGroupMember } from '@/api/im/group/member'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'
 import { getCurrentUserId } from '@/utils/auth'
-import { ImGroupMemberRole } from '@/views/im/utils/constants'
 import { GROUP_MAX_MEMBER } from '@/views/im/utils/config'
 import FriendPickerPanel from '../picker/friend-picker-panel.vue'
 

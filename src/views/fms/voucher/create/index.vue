@@ -17,7 +17,6 @@ import type {
 
 import dayjs from 'dayjs'
 
-import { FmsAccountUserLevelEnum } from '@/api/fms/config/account-user'
 import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
 import { getSimpleAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { getSimpleSubjectList } from '@/api/fms/config/subject'
@@ -33,8 +32,15 @@ import {
   updateVoucherReviewStatus
 } from '@/api/fms/voucher'
 import { useUserStore } from '@/store/modules/user'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import {
+  DICT_TYPE,
+  FmsAccountUserLevelEnum,
+  FMS_DEBIT_CREDIT_DIRECTION,
+  FMS_SUBJECT_STATUS,
+  FMS_VOUCHER_STATUS
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDate, formatDateTime } from '@/utils/date'
 import { isIdType, parseId, isPositiveId } from '@/utils/id'
 import { checkPermi } from '@/utils/permission'
 import { handleTree, treeToList } from '@/utils/tree'
@@ -47,12 +53,7 @@ import {
 } from '@/views/fms/config/voucher-template/components'
 import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
 import { useFmsStore } from '@/views/fms/store/fms'
-import {
-  FMS_DEBIT_CREDIT_DIRECTION,
-  FMS_SUBJECT_STATUS,
-  FMS_VOUCHER_MONEY_UNITS,
-  FMS_VOUCHER_STATUS
-} from '@/views/fms/utils/constants'
+import { FMS_VOUCHER_MONEY_UNITS } from '@/views/fms/utils/constants'
 import {
   formatPeriodLabel,
   formatSubjectBalance as formatSubjectBalanceText,
@@ -309,7 +310,7 @@ async function refreshVoucherNumber() {
   formData.voucherNumber = await getNextVoucherNumber(
     currentAccountSetId,
     voucherWordId,
-    formatDate(voucherTime)
+    formatDateTime(voucherTime)
   )
 }
 

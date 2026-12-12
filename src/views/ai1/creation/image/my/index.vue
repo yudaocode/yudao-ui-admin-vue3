@@ -4,10 +4,9 @@ import type { AiImageRespVO } from '@/api/ai1/creation/image'
 import type { AiModelRespVO } from '@/api/ai1/model'
 
 import { getSimpleModelList } from '@/api/ai1/model'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum, AiImagePlatformEnum } from '@/utils/constants'
 
 import {
-  AiImagePlatformEnum,
   DOU_BAO_UNREGISTERED,
   IMAGE_MODEL_CAPABILITIES,
   getImageModelCapability,

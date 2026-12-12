@@ -8,8 +8,9 @@ import type {
 } from '@/api/im/manager/group/request'
 
 import { getManagerGroupRequestPage } from '@/api/im/manager/group/request'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { GroupSelect } from '@/views/im/manager/group/components'
 import { UserSelectV2 } from '@/views/system/user/components'
 

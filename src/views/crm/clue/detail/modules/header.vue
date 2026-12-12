@@ -2,8 +2,8 @@
 <script lang="ts" setup>
 import type { CrmClueRespVO } from '@/api/crm/clue'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'CrmClueDetailsHeader' })
 defineProps<{
@@ -39,7 +39,7 @@ defineProps<{
         {{ clue.ownerUserName }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(clue.createTime) }}
+        {{ formatDateTime(clue.createTime) }}
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>

@@ -5,10 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { MesProRoutePageReqVO, MesProRouteRespVO } from '@/api/mes/pro/route'
 
 import { deleteRoute, exportRoute, getRoutePage, updateRouteStatus } from '@/api/mes/pro/route'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 
 import RouteForm from './modules/form.vue'

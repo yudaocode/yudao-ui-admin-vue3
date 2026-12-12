@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { OAuth2AccessTokenPageReqVO, OAuth2AccessTokenRespVO } from '@/api/system/oauth2/token'
 
 import { deleteOAuth2Token, getOAuth2TokenPage } from '@/api/system/oauth2/token'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'SystemTokenClient' })
 

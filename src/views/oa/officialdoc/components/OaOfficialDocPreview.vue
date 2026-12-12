@@ -39,8 +39,8 @@
 <script setup lang="ts">
 import type { OfficialDocSendVO } from '@/api/oa/officialdoc/send'
 import type { OfficialDocTemplateVO } from '@/api/oa/officialdoc/template'
-import { formatDate } from '@/utils/formatTime'
-import { OaOfficialDocSeparatorType } from '@/views/oa/utils/constants'
+import { formatDate } from '@/utils/date'
+import { OaOfficialDocSeparatorType } from '@/utils/constants'
 
 defineOptions({ name: 'OaOfficialDocPreview' })
 

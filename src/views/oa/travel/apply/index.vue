@@ -101,10 +101,10 @@
         show-overflow-tooltip
       />
       <el-table-column label="开始日期" width="180" header-align="center">
-        <template #default="{ row }">{{ formatDate(row.startTime) }}</template>
+        <template #default="{ row }">{{ formatDateTime(row.startTime) }}</template>
       </el-table-column>
       <el-table-column label="结束日期" width="180" header-align="center">
-        <template #default="{ row }">{{ formatDate(row.endTime) }}</template>
+        <template #default="{ row }">{{ formatDateTime(row.endTime) }}</template>
       </el-table-column>
       <el-table-column label="天数" prop="days" width="80" align="center" />
       <el-table-column
@@ -191,9 +191,9 @@ import OaTravelApplyForm from './OaTravelApplyForm.vue'
 import OaTravelApplyDetail from './OaTravelApplyDetail.vue'
 import * as TravelApi from '@/api/oa/travel/apply'
 import { DeptSelect } from '@/views/system/dept/components'
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { formatDate, dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { formatDateTime, dateFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaTravelApply' })
 

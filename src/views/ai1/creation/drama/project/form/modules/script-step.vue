@@ -4,8 +4,13 @@ import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/projec
 import type { AiDramaScriptRespVO } from '@/api/ai1/creation/drama/script'
 import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
 
-import { formatDate } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
+import {
+  DICT_TYPE,
+  AiDramaProjectStatusEnum,
+  AiDramaStepEnum,
+  AiModelTypeEnum
+} from '@/utils/constants'
 import {
   analyzeDramaAssetList,
   getDramaScriptList,
@@ -13,11 +18,6 @@ import {
   updateDramaScript
 } from '@/api/ai1/creation/drama/script'
 import { getDramaStoryboardList } from '@/api/ai1/creation/drama/storyboard'
-import {
-  AiDramaProjectStatusEnum,
-  AiDramaStepEnum,
-  AiModelTypeEnum
-} from '@/views/ai1/utils/constants'
 import { ModelSelect } from '@/views/ai1/model/components'
 
 defineOptions({ name: 'AiDramaScriptStep' })
@@ -167,7 +167,7 @@ async function handleAnalyze() {
     <div class="mb-16px flex items-center justify-between gap-12px">
       <span class="truncate text-13px text-[var(--el-text-color-secondary)]">
         <template v-if="detail.script">
-          当前版本 · {{ formatDate(detail.script.createTime) }}
+          当前版本 · {{ formatDateTime(detail.script.createTime) }}
           <template v-if="detail.script.revisionNote"
             >· 打磨：{{ detail.script.revisionNote }}</template
           >
@@ -322,7 +322,7 @@ async function handleAnalyze() {
       <el-timeline-item
         v-for="item in versions"
         :key="item.id"
-        :timestamp="formatDate(item.createTime)"
+        :timestamp="formatDateTime(item.createTime)"
         :type="item.id === detail.script?.id ? 'primary' : undefined"
         placement="top"
       >
@@ -342,7 +342,7 @@ async function handleAnalyze() {
   <!-- 剧本版本：只读查看 -->
   <Dialog
     v-model="versionVisible"
-    :title="`剧本版本 · ${formatDate(version?.createTime)}${version?.id === detail.script?.id ? '（当前）' : ''}`"
+    :title="`剧本版本 · ${formatDateTime(version?.createTime)}${version?.id === detail.script?.id ? '（当前）' : ''}`"
     width="760px"
   >
     <el-descriptions v-if="version" :column="2" border>

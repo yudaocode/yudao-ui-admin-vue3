@@ -7,7 +7,7 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
-import { beginOfDay, endOfDay, formatDate } from '@/utils/formatTime'
+import { formatDateTime, beginOfDay, endOfDay } from '@/utils/date'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 import ContractCountPerformance from './modules/contract-count-performance.vue'
@@ -21,8 +21,8 @@ const queryParams = reactive({
   deptId: useUserStore().getUser.deptId,
   userId: undefined,
   times: [
-    formatDate(beginOfDay(new Date(new Date().getFullYear(), 0, 1))),
-    formatDate(endOfDay(new Date(new Date().getFullYear(), 11, 31)))
+    formatDateTime(beginOfDay(new Date(new Date().getFullYear(), 0, 1))),
+    formatDateTime(endOfDay(new Date(new Date().getFullYear(), 11, 31)))
   ]
 })
 const queryFormRef = ref<FormInstance>()
@@ -45,8 +45,8 @@ const ContractSummaryRef = ref<InstanceType<typeof ContractSummary>>()
 function handleQuery() {
   // 时间范围取所选年份的全年
   const selectYear = parseInt(queryParams.times[0])
-  queryParams.times[0] = formatDate(beginOfDay(new Date(selectYear, 0, 1)))
-  queryParams.times[1] = formatDate(endOfDay(new Date(selectYear, 11, 31)))
+  queryParams.times[0] = formatDateTime(beginOfDay(new Date(selectYear, 0, 1)))
+  queryParams.times[1] = formatDateTime(endOfDay(new Date(selectYear, 11, 31)))
 
   switch (activeTab.value) {
     case 'ContractCountPerformance': // 员工合同数量统计

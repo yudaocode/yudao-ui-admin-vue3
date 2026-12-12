@@ -9,8 +9,8 @@ import {
   getNotifyTemplate,
   updateNotifyTemplate
 } from '@/api/system/notify/template'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemNotifyTemplateForm' })
 const emit = defineEmits<{ success: [] }>()

@@ -3,7 +3,8 @@
 import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 
 import { generateSpeech } from '@/api/ai1/creation/speech'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 import { getSpeechFormatLabel } from '@/views/ai1/utils/format'
 import { getSpeechTextLength, SPEECH_TEXT_UNIT_GBK, SpeechModel } from '@/views/ai1/utils/speech'
 

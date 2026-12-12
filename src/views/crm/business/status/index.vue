@@ -3,7 +3,7 @@
 import type { CrmBusinessStatusRespVO } from '@/api/crm/business/status'
 
 import { deleteBusinessStatus, getBusinessStatusPage } from '@/api/crm/business/status'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import BusinessStatusForm from './modules/form.vue'
 

@@ -3,7 +3,7 @@ import type { IotDataSinkRabbitMQConfig } from '@/api/iot/rule/data/sink'
 
 import { useVModel } from '@vueuse/core'
 
-import { IotDataSinkTypeEnum } from '@/api/iot/rule/data/sink'
+import { IotDataSinkTypeEnum } from '@/utils/constants'
 import { isEmpty } from '@/utils/is'
 
 defineOptions({ name: 'RabbitMQConfigForm' })

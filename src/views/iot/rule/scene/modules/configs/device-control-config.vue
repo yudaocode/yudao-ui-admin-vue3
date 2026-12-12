@@ -11,7 +11,7 @@ import {
   IotRuleSceneActionTypeEnum,
   IoTThingModelAccessModeEnum,
   IoTDataSpecsDataTypeEnum
-} from '@/views/iot/utils/constants'
+} from '@/utils/constants'
 import { buildDeviceControlRules } from '@/views/iot/utils/scene-rule'
 
 import JsonParamsInput from '../inputs/json-params-input.vue'

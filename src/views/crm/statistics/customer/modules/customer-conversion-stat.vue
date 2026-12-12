@@ -9,8 +9,8 @@ import type {
 
 import { getContractSummary, getCustomerSummaryByDate } from '@/api/crm/statistics/customer'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'CustomerConversionStat' })
 

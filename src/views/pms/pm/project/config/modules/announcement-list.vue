@@ -6,7 +6,7 @@ import {
   deleteProjectAnnouncement,
   getProjectAnnouncementList
 } from '@/api/pms/pm/project/announcement'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import ProjectAnnouncementForm from './announcement-form.vue'
 

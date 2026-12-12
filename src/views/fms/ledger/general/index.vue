@@ -4,7 +4,7 @@ import type { FmsLedgerGeneralRespVO, FmsLedgerListReqVO } from '@/api/fms/ledge
 
 import { exportLedgerGeneral, getLedgerGeneralList } from '@/api/fms/ledger'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import { FmsLedgerSearchBar } from '@/views/fms/ledger/components'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'

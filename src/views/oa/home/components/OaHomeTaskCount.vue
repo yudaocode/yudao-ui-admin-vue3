@@ -31,7 +31,7 @@
 import * as TaskApi from '@/api/oa/task'
 import * as AnnouncementApi from '@/api/oa/announcement'
 import { checkPermi } from '@/utils/permission'
-import { OA_TASK_STATUS } from '@/views/oa/utils/constants'
+import { OA_TASK_STATUS } from '@/utils/constants'
 
 defineOptions({ name: 'OaHomeTaskCount' })
 

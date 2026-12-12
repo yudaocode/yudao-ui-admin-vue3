@@ -7,8 +7,8 @@ import type { RuleConfig } from '@/views/mall/product/spu/components/index'
 
 import { ElTable } from 'element-plus'
 
-import { createImageViewer } from '@/components/ImageViewer'
-import { UploadImg } from '@/components/UploadFile'
+import { createImageViewer } from '@/components/image-viewer'
+import { ImageUpload } from '@/components/upload'
 import { copyValueToTarget, formatToFraction } from '@/utils'
 import { isEmpty } from '@/utils/is'
 import { propTypes } from '@/utils/propTypes'
@@ -314,7 +314,7 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
   >
     <el-table-column align="center" label="图片" min-width="65">
       <template #default="{ row }">
-        <UploadImg v-model="row.picUrl" height="50px" width="50px" />
+        <ImageUpload v-model="row.picUrl" height="50px" width="50px" />
       </template>
     </el-table-column>
     <template v-if="formData!.specType && !isBatch">

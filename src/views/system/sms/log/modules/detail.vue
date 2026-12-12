@@ -3,8 +3,8 @@ import type { SmsChannelSimpleRespVO } from '@/api/system/sms/smsChannel'
 import type { SmsLogRespVO } from '@/api/system/sms/smsLog'
 
 import { getSimpleSmsChannelList } from '@/api/system/sms/smsChannel'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'SystemSmsLogDetail' })
 
@@ -54,13 +54,13 @@ defineExpose({ open })
         {{ detailData.templateParams }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="发送状态">
         <DictTag :type="DICT_TYPE.SYSTEM_SMS_SEND_STATUS" :value="detailData.sendStatus!" />
       </el-descriptions-item>
       <el-descriptions-item label="发送时间">
-        {{ formatDate(detailData.sendTime) }}
+        {{ formatDateTime(detailData.sendTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="API 发送结果">
         {{ detailData.apiSendCode }} | {{ detailData.apiSendMsg }}
@@ -73,7 +73,7 @@ defineExpose({ open })
       </el-descriptions-item>
       <el-descriptions-item label="API 接收状态">
         <DictTag :type="DICT_TYPE.SYSTEM_SMS_RECEIVE_STATUS" :value="detailData.receiveStatus!" />
-        {{ formatDate(detailData.receiveTime) }}
+        {{ formatDateTime(detailData.receiveTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="API 接收结果">
         {{ detailData.apiReceiveCode }} | {{ detailData.apiReceiveMsg }}

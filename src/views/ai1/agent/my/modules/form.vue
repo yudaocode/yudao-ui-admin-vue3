@@ -3,14 +3,14 @@
 import type { AiAgentDraftRespVO, AiAgentRespVO, AiAgentSaveReqVO } from '@/api/ai1/agent'
 
 import { createAgentMy, getAgentMy, updateAgentMy } from '@/api/ai1/agent'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, AiModelTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { AgentSelect } from '@/views/ai1/agent/components'
 import { KnowledgeSelect } from '@/views/ai1/knowledge/components'
 import { McpSelect } from '@/views/ai1/mcp/components'
 import { ModelProviderSelect, ModelSelect } from '@/views/ai1/model/components'
 import { SandboxConfigSelect } from '@/views/ai1/sandbox/components'
 import { SkillSelect } from '@/views/ai1/skill/components'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 
 defineOptions({ name: 'AiAgentForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -142,7 +142,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="24">
           <el-form-item label="头像" prop="avatar">
-            <UploadImg v-model="formData.avatar" height="60px" width="60px" />
+            <ImageUpload v-model="formData.avatar" height="60px" width="60px" />
           </el-form-item>
         </el-col>
         <el-col :span="12">

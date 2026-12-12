@@ -2,14 +2,14 @@
 <script setup lang="ts">
 import type { AiDramaProjectRespVO } from '@/api/ai1/creation/drama/project'
 
-import { getIntDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, AiDramaStatusEnum } from '@/utils/constants'
+import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import {
   getDramaProjectPage,
   updateDramaProjectPublicStatus
 } from '@/api/ai1/creation/drama/project'
 import { UserSelect } from '@/views/system/user/components'
-import { AiDramaStatusEnum } from '@/views/ai1/utils/constants'
 import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils/drama'
 import { formatDramaDuration } from '@/views/ai1/utils/format'
 

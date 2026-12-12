@@ -8,7 +8,8 @@ import {
   getDemo03Student,
   updateDemo03Student
 } from '@/api/infra/demo/demo03/erp'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'Demo03StudentForm' })
 const emit = defineEmits<{ success: [] }>()

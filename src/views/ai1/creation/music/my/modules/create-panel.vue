@@ -7,13 +7,9 @@ import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 import type { AiModelRespVO } from '@/api/ai1/model'
 
 import { extendMusic, generateLyric, generateMusic, uploadMusic } from '@/api/ai1/creation/music'
-import { useUpload } from '@/components/UploadFile/src/useUpload'
+import { useUpload } from '@/components/upload/use-upload'
 import { ModelSelect } from '@/views/ai1/model/components'
-import {
-  AiModelTypeEnum,
-  AiMusicGenerateModeEnum,
-  AiPlatformEnum
-} from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum, AiMusicGenerateModeEnum, AiPlatformEnum } from '@/utils/constants'
 import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
 
 defineOptions({ name: 'AiMusicCreatePanel' })
@@ -239,11 +235,11 @@ function beforeUpload(file: File) {
   return true
 }
 async function httpRequest(options: UploadRequestOptions) {
-  const res: any = await uploadFile(options)
+  const { url } = await uploadFile(options)
   const name = options.file.name.replace(/\.[^.]+$/, '')
   return uploadMusic({
     modelId: formData.modelId!,
-    fileUrl: res.data,
+    fileUrl: url,
     title: name ? name.slice(0, 100) : undefined
   })
 }

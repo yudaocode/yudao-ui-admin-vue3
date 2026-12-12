@@ -86,9 +86,9 @@ import { DeptSelect } from '@/views/system/dept/components'
 import {
   HRM_EMPLOYEE_NON_FORMAL_STATUSES,
   HrmEmployeeStatus,
-  HrmEmployeeType,
-  HrmPerformancePlanScopeType
-} from '@/views/hrm/utils/constants'
+  HrmEmployeeType
+} from '@/utils/constants'
+import { HrmPerformancePlanScopeType } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmPerformancePlanScopeForm' })
 

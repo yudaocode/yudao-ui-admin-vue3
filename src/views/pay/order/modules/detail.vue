@@ -2,8 +2,8 @@
 import type { PayOrderDetailsRespVO } from '@/api/pay/order'
 
 import { getOrderDetail } from '@/api/pay/order'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'PayOrderDetail' })
 
@@ -63,16 +63,16 @@ defineExpose({ open })
         {{ detailData.channelFeeRate!.toFixed(2) }}%
       </el-descriptions-item>
       <el-descriptions-item label="支付时间">
-        {{ formatDate(detailData.successTime) }}
+        {{ formatDateTime(detailData.successTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="失效时间">
-        {{ formatDate(detailData.expireTime) }}
+        {{ formatDateTime(detailData.expireTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="更新时间">
-        {{ formatDate(detailData.updateTime) }}
+        {{ formatDateTime(detailData.updateTime) }}
       </el-descriptions-item>
     </el-descriptions>
     <!-- 分割线 -->

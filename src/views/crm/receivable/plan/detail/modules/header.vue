@@ -3,7 +3,7 @@
 import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
 import { erpPriceInputFormatter } from '@/utils'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 const { receivablePlan } = defineProps<{ receivablePlan: CrmReceivablePlanRespVO }>()
 </script>
@@ -34,7 +34,7 @@ const { receivablePlan } = defineProps<{ receivablePlan: CrmReceivablePlanRespVO
         {{ erpPriceInputFormatter(receivablePlan.price) }}
       </el-descriptions-item>
       <el-descriptions-item label="计划回款日期">
-        {{ formatDate(receivablePlan.returnTime) }}
+        {{ formatDateTime(receivablePlan.returnTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="实际回款金额">
         <el-text v-if="receivablePlan.receivable">

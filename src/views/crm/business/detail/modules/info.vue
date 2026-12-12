@@ -3,7 +3,7 @@
 import type { CrmBusinessRespVO } from '@/api/crm/business'
 
 import { erpPriceInputFormatter } from '@/utils'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 const { business } = defineProps<{
   business: CrmBusinessRespVO
@@ -26,10 +26,10 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
             {{ erpPriceInputFormatter(business.totalPrice) }}
           </el-descriptions-item>
           <el-descriptions-item label="预计成交日期">
-            {{ formatDate(business.dealTime) }}
+            {{ formatDateTime(business.dealTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="下次联系时间">
-            {{ formatDate(business.contactNextTime) }}
+            {{ formatDateTime(business.contactNextTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="商机状态组">
             {{ business.statusTypeName }}
@@ -45,16 +45,16 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
         <el-descriptions :column="4">
           <el-descriptions-item label="负责人">{{ business.ownerUserName }}</el-descriptions-item>
           <el-descriptions-item label="最后跟进时间">
-            {{ formatDate(business.contactLastTime) }}
+            {{ formatDateTime(business.contactLastTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="">&nbsp;</el-descriptions-item>
           <el-descriptions-item label="">&nbsp;</el-descriptions-item>
           <el-descriptions-item label="创建人">{{ business.creatorName }}</el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ formatDate(business.createTime) }}
+            {{ formatDateTime(business.createTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="更新时间">
-            {{ formatDate(business.updateTime) }}
+            {{ formatDateTime(business.updateTime) }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>

@@ -18,11 +18,10 @@ import {
 import { useFormCreate } from '@/plugins/formCreate'
 import { useAppStore } from '@/store/modules/app'
 import { getCurrentUserId } from '@/utils/auth'
-import { BpmModelFormType } from '@/utils/constants'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
 import download from '@/utils/download'
-import { setConfAndFields2 } from '@/utils/formCreate'
-import { formatDate } from '@/utils/formatTime'
+import { setConfAndFields2 } from '@/components/form-create'
+import { formatDateTime } from '@/utils/date'
 import { subString } from '@/utils/index'
 import { checkPermi } from '@/utils/permission'
 
@@ -546,7 +545,7 @@ watchEffect(() => {
           <template #default="scope">
             <div class="flex items-center">
               <span v-if="scope.row.processDefinition" class="w-150px">
-                {{ formatDate(scope.row.processDefinition.deploymentTime) }}
+                {{ formatDateTime(scope.row.processDefinition.deploymentTime) }}
               </span>
               <el-tag v-if="scope.row.processDefinition">
                 v{{ scope.row.processDefinition.version }}

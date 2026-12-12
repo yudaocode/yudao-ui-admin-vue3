@@ -18,13 +18,10 @@ import {
   getThingModel,
   updateThingModel
 } from '@/api/iot/thing-model'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, IoTDataSpecsDataTypeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { isEmpty } from '@/utils/is'
-import {
-  IOT_PROVIDE_KEY,
-  IoTDataSpecsDataTypeEnum,
-  IoTThingModelTypeEnum
-} from '@/views/iot/utils/constants'
+import { IOT_PROVIDE_KEY } from '@/views/iot/utils/constants'
 
 import ThingModelEvent from './event.vue'
 import ThingModelProperty from './property.vue'

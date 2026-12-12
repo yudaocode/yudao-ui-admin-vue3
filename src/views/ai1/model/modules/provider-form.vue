@@ -7,8 +7,8 @@ import {
   getModelProvider,
   updateModelProvider
 } from '@/api/ai1/model/provider'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'AiModelProviderForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -158,7 +158,7 @@ defineExpose({ open })
         <el-input v-model="formData.name" placeholder="请输入模型供应商" maxlength="50" />
       </el-form-item>
       <el-form-item label="头像" prop="avatar">
-        <UploadImg v-model="formData.avatar" :limit="1" :is-show-tip="false" />
+        <ImageUpload v-model="formData.avatar" :max-number="1" :is-show-tip="false" />
       </el-form-item>
       <el-form-item label="接口地址" prop="url">
         <template #label>

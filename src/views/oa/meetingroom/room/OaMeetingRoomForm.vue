@@ -61,7 +61,7 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="会议室图片" prop="picUrl">
-            <UploadImg v-model="formData.picUrl" />
+            <ImageUpload v-model="formData.picUrl" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -135,7 +135,7 @@
       <el-row :gutter="20">
         <el-col :span="24">
           <el-form-item label="附件" prop="fileUrls">
-            <UploadFile v-model="formData.fileUrls" :limit="10" :file-size="10" />
+            <FileUpload v-model="formData.fileUrls" :max-number="10" :max-size="10" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -165,7 +165,8 @@
 import type { UserRespVO } from '@/api/system/user'
 import type { FormRules } from 'element-plus'
 import * as MeetingRoomApi from '@/api/oa/meetingroom/room'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { OaMeetingRoomStatus, OaMeetingRoomBookingScope } from '@/views/oa/utils/constants'
 

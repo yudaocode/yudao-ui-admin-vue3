@@ -6,9 +6,8 @@ import type { MesDvSubjectRespVO, MesDvSubjectSaveReqVO } from '@/api/mes/dv/sub
 
 import { createSubject, getSubject, updateSubject } from '@/api/mes/dv/subject'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import { DICT_TYPE, CommonStatusEnum, MesAutoCodeRuleCode } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SubjectForm' })
 const emit = defineEmits<{ success: [] }>()

@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { ApiAccessLogPageReqVO, ApiAccessLogRespVO } from '@/api/infra/api-access-log'
 
 import { exportApiAccessLog, getApiAccessLogPage } from '@/api/infra/api-access-log'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 import ApiAccessLogDetail from './modules/detail.vue'
 
@@ -185,7 +186,7 @@ onMounted(handleQuery)
       <el-table-column label="请求地址" align="center" prop="requestUrl" width="500" />
       <el-table-column label="请求时间" align="center" prop="beginTime" width="180">
         <template #default="scope">
-          <span>{{ formatDate(scope.row.beginTime) }}</span>
+          <span>{{ formatDateTime(scope.row.beginTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="执行时长" align="center" prop="duration" width="180">

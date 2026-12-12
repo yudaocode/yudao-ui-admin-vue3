@@ -17,10 +17,10 @@
       <el-descriptions-item label="申请部门">{{ detailData.deptName }}</el-descriptions-item>
       <el-descriptions-item label="主持人">{{ detailData.moderatorName }}</el-descriptions-item>
       <el-descriptions-item label="开始时间">
-        {{ formatDate(detailData.startTime) }}
+        {{ formatDateTime(detailData.startTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="结束时间">
-        {{ formatDate(detailData.endTime) }}
+        {{ formatDateTime(detailData.endTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="参会人">
         {{ detailData.attendeeNames?.join('、') }}
@@ -57,12 +57,12 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="会议内容">{{ detailData.description }}</el-descriptions-item>
       <el-descriptions-item label="备注">{{ detailData.remark }}</el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detailData.fileUrls" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detailData.fileUrls" disabled :is-show-tip="false" />
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>
@@ -70,9 +70,8 @@
 
 <script setup lang="ts">
 import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaMeetingRoomBookingBusinessDetail' })
 

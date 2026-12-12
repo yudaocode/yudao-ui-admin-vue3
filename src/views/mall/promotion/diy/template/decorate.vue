@@ -6,7 +6,7 @@ import type {
   DiyPagePropertyUpdateRequestVO
 } from '@/api/mall/promotion/diy/page'
 import type { DiyTemplatePropertyRespVO } from '@/api/mall/promotion/diy/template'
-import type { DiyComponentLibrary } from '@/components/DiyEditor/util'
+import type { DiyComponentLibrary } from '@/views/mall/promotion/diy/components'
 
 import { toNumber } from 'lodash-es'
 
@@ -15,7 +15,7 @@ import {
   getDiyTemplateProperty,
   updateDiyTemplateProperty
 } from '@/api/mall/promotion/diy/template'
-import { PAGE_LIBS } from '@/components/DiyEditor/util' // 商城的 DIY 组件，在 DiyEditor 目录下
+import { DiyEditor, PAGE_LIBS } from '@/views/mall/promotion/diy/components' // 商城的 DIY 组件，在 DiyEditor 目录下
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { getTenantId } from '@/utils/auth'
 import { isEmpty } from '@/utils/is'

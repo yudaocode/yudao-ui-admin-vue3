@@ -11,8 +11,8 @@ import {
   deleteManagerChannelMaterial,
   getManagerChannelMaterialPage
 } from '@/api/im/manager/channel/material'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import { ChannelSelect } from '../components'
 import ChannelMaterialForm from './modules/form.vue'

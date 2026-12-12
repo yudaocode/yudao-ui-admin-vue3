@@ -7,8 +7,8 @@ import {
   getArticleCategory,
   updateArticleCategory
 } from '@/api/mall/promotion/article-category'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'PromotionArticleCategoryForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -101,7 +101,7 @@ defineExpose({ open })
         <el-input v-model="formData.name" placeholder="请输入分类名称" />
       </el-form-item>
       <el-form-item label="图标地址" prop="picUrl">
-        <UploadImg v-model="formData.picUrl" height="80px" />
+        <ImageUpload v-model="formData.picUrl" height="80px" />
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-radio-group v-model="formData.status">

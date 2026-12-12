@@ -1,10 +1,10 @@
 <!-- 大屏列表页 -->
 <script lang="ts" setup>
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { deleteDashboard, getDashboardPage } from '@/api/report/ajreport/dashboard'
 import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
-import { AJ_PERMISSION, AJ_REPORT_TYPE } from '../utils/constants'
+import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import { ReportCard } from '../components'
 import { ShareForm } from '../share/components'
 import DashboardForm from './modules/form.vue'
@@ -189,7 +189,7 @@ onMounted(() => {
         icon="ep:picture"
         :cover-url="item.picUrl"
       >
-        {{ formatDate(item.updateTime) }}
+        {{ formatDateTime(item.updateTime) }}
         <template #actions>
           <el-button
             link

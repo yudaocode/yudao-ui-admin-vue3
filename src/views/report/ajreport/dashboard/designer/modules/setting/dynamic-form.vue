@@ -11,7 +11,7 @@
 //  U2 补（其他配置控件）：ComponentLinkage、CustomColorComponents、MultiIframeManager、ImageSelect 的静态布局改成 UnoCSS 类；
 //  弹窗、表格的 Element Plus 内部覆盖仍在各自 <style>，其余控件（CustomUpload、DynamicAddTable、DynamicAddRadar 等）本身没有样式块
 import ColorPicker from './color-picker.vue'
-import { JsonEditor } from '@/components/JsonEditor'
+import { JsonEditor } from '@/components/json-editor'
 import { cloneDeep } from 'lodash-es'
 import dynamicComponents from './dynamic-components.vue'
 import customColorComponents from './custom-color-components.vue'

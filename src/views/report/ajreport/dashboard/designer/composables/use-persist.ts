@@ -20,8 +20,8 @@ import {
 import { DASHBOARD_REPORT_CODE_KEY } from '@/views/report/ajreport/dashboard/components/core/data/report-code-context'
 import { parseDashboardContent } from '@/views/report/ajreport/dashboard/components/core/data/dashboard-content'
 import { getToolByCode } from '@/views/report/ajreport/dashboard/designer/tools/index'
+import { AJ_DASHBOARD_EXPORT_TYPE } from '@/utils/constants'
 import {
-  AJ_DASHBOARD_EXPORT_TYPE,
   AJ_DASHBOARD_FIT_MODE,
   AJ_DASHBOARD_FIT_QUERY,
   isAjDashboardFitMode,

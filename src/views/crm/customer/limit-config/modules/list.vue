@@ -4,11 +4,10 @@ import type { CrmCustomerLimitConfigRespVO } from '@/api/crm/customer/limit-conf
 
 import {
   deleteCustomerLimitConfig,
-  getCustomerLimitConfigPage,
-  LimitConfType
+  getCustomerLimitConfigPage
 } from '@/api/crm/customer/limit-config'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, LimitConfType } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import CustomerLimitConfigForm from './form.vue'
 

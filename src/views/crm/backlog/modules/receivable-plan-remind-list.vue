@@ -4,8 +4,8 @@ import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
 import { getReceivablePlanPage } from '@/api/crm/receivable/plan'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter, dateFormatter2 } from '@/utils/date'
 import { ReceivableForm } from '@/views/crm/receivable/components'
 
 import { RECEIVABLE_REMIND_TYPE } from './common'

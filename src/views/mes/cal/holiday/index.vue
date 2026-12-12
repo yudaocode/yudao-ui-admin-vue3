@@ -7,9 +7,9 @@ import { SolarDay } from 'tyme4ts'
 import type { MesCalHolidayRespVO } from '@/api/mes/cal/holiday'
 
 import { getHolidayList } from '@/api/mes/cal/holiday'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import { HolidayType } from '@/views/mes/utils/constants'
+import { HolidayType } from '@/utils/constants'
 
 import HolidayForm from './modules/form.vue'
 

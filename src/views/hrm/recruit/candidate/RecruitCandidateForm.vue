@@ -123,11 +123,11 @@
         </el-col>
       </el-row>
       <el-form-item label="简历附件" prop="resumeUrls">
-        <UploadFile
+        <FileUpload
           v-model="formData.resumeUrls"
-          :file-size="20"
-          :file-type="['doc', 'docx', 'pdf']"
-          :limit="5"
+          :max-size="20"
+          :accept="['doc', 'docx', 'pdf']"
+          :max-number="5"
           directory="hrm/recruit/candidate/resume"
         />
       </el-form-item>
@@ -151,8 +151,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { SystemUserSexEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
 import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
 import { RecruitPostSelect } from '@/views/hrm/recruit/post/components'

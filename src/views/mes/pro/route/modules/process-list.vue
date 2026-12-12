@@ -11,7 +11,8 @@ import {
   getRouteProcessListByRoute,
   updateRouteProcess
 } from '@/api/mes/pro/route/process'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'RouteProcessList' })
 

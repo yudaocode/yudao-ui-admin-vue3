@@ -14,7 +14,7 @@ import { computed, inject, ref, watch } from 'vue'
 import dayjs from 'dayjs'
 import { formatHistoryTime } from '@/views/im/utils/time'
 
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
 import { useUserStore } from '@/store/modules/user'
 import { useConversationStore } from '../../../../store/conversation-store'
@@ -39,12 +39,8 @@ import {
 } from '@/views/im/utils/conversation'
 import { useMessagePuller } from '@/views/im/home/composables/use-message-puller'
 import { useVoicePlayer } from '@/views/im/home/composables/use-voice-player'
-import {
-  ImConversationType,
-  ImContentType,
-  isFriendChatTip,
-  isGroupNotification
-} from '@/views/im/utils/constants'
+import { ImConversationType, ImContentType } from '@/utils/constants'
+import { isFriendChatTip, isGroupNotification } from '@/views/im/utils/constants'
 import { parseMessage, getCardLabelInfo } from '@/views/im/utils/message'
 import { getClientConversationId } from '@/views/im/utils/db'
 import { UserAvatar } from '../../../../components/user'

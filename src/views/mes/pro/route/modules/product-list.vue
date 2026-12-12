@@ -10,7 +10,8 @@ import {
   getRouteProductListByRoute,
   updateRouteProduct
 } from '@/api/mes/pro/route/product'
-import { getStrDictOptions, DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getStrDictOptions } from '@/utils/dict'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 
 import RouteProductBomList from './product-bom-list.vue'

@@ -6,7 +6,7 @@ import {
   deleteDemo03CourseList,
   getDemo03CoursePage
 } from '@/api/infra/demo/demo03/erp'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { isEmpty } from '@/utils/is'
 
 import Demo03CourseForm from './demo03-course-form.vue'

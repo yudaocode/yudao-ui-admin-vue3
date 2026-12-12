@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { AiKnowledgeDocumentPreviewRespVO } from '@/api/ai1/knowledge/document'
 
-import { DICT_TYPE } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  AiKnowledgeDocumentPreviewTypeEnum,
+  KnowledgeParseEngineEnum
+} from '@/utils/constants'
 import { previewKnowledgeDocument } from '@/api/ai1/knowledge/document'
-import { AiKnowledgeDocumentPreviewTypeEnum } from '@/views/ai1/utils/constants'
 import { downloadByUrl } from '@/utils/filt'
-
-import { KnowledgeParseEngineEnum } from '../../../constants'
 
 /** AI 知识库文档预览：原文、Markdown 和解析摘要 */
 defineOptions({ name: 'KnowledgeDocumentPreview' })

@@ -13,7 +13,7 @@ import {
   updateMaterialStockFrozen
 } from '@/api/mes/wm/material-stock'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { MdItemTypeTree } from '@/views/mes/md/item/type/components'
 import { BatchDetail } from '@/views/mes/wm/batch/components'

@@ -2,8 +2,8 @@
 import type { AiUsageDetailRespVO, AiUsageReqVO } from '@/api/ai1/usage'
 
 import { getUsagePage } from '@/api/ai1/usage'
-import { dateFormatter } from '@/utils/formatTime'
-import { AiUsageDimensionEnum } from '@/views/ai1/utils/constants'
+import { dateFormatter } from '@/utils/date'
+import { AiUsageDimensionEnum } from '@/utils/constants'
 import {
   formatUsageCacheCoverage,
   formatUsageCount,

@@ -5,10 +5,10 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { CrmCustomerLimitConfigSaveReqVO } from '@/api/crm/customer/limit-config'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
+import { LimitConfType } from '@/utils/constants'
 import {
   createCustomerLimitConfig,
   getCustomerLimitConfig,
-  LimitConfType,
   updateCustomerLimitConfig
 } from '@/api/crm/customer/limit-config'
 import { getSimpleDeptList } from '@/api/system/dept'

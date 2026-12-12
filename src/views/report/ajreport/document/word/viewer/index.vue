@@ -22,7 +22,7 @@ import {
   printShareDocument
 } from '@/api/report/ajreport/share/access'
 import { getUniverIoCapabilities } from '../../excel/components/univer-runtime'
-import { AJ_PERMISSION, AJ_REPORT_TYPE } from '../../../utils/constants'
+import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import { UniverDoc } from '../components'
 import { DOCX_MIME_TYPE, loadUniverDocsRuntime, parseDocSnapshot } from '../components/univer-docs'
 

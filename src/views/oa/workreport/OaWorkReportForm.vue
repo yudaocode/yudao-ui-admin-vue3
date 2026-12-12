@@ -108,7 +108,12 @@
         />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls" :limit="10" :file-size="20" :disabled="readonly" />
+        <FileUpload
+          v-model="formData.fileUrls"
+          :max-number="10"
+          :max-size="20"
+          :disabled="readonly"
+        />
       </el-form-item>
 
       <!-- 已完成工作 -->
@@ -198,7 +203,7 @@ import {
   getWorkReportWeekOptions
 } from '@/views/oa/utils/format'
 import * as WorkReportApi from '@/api/oa/workreport'
-import { OA_WORK_REPORT_TYPE } from '@/views/oa/utils/constants'
+import { OA_WORK_REPORT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaWorkReportForm' })
 

@@ -11,7 +11,7 @@
 <script lang="ts" setup>
 import type { HrmEmployeeVO } from '@/api/hrm/employee'
 import * as EmployeeApi from '@/api/hrm/employee'
-import { HrmEmployeeChangeType } from '@/views/hrm/utils/constants'
+import { HrmEmployeeChangeType } from '@/utils/constants'
 import EmployeePositionChangeForm from './EmployeePositionChangeForm.vue'
 
 defineOptions({ name: 'HrmEmployeePromoteForm' })

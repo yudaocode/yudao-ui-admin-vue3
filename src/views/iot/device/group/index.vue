@@ -5,8 +5,8 @@ import type { FormInstance } from 'element-plus'
 import type { IotDeviceGroupPageReqVO, IotDeviceGroupRespVO } from '@/api/iot/device/group'
 
 import { deleteDeviceGroup, getDeviceGroupPage } from '@/api/iot/device/group'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import DeviceGroupForm from './modules/form.vue'
 
 defineOptions({ name: 'IoTDeviceGroup' })

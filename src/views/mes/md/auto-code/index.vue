@@ -12,9 +12,10 @@ import {
   exportAutoCodeRule,
   getAutoCodeRulePage
 } from '@/api/mes/md/auto-code/rule'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import AutoCodeRuleForm from './modules/form.vue'
 

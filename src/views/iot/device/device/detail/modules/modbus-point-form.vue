@@ -13,11 +13,10 @@ import {
   getDeviceModbusPoint,
   updateDeviceModbusPoint
 } from '@/api/iot/device/modbus/point'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum, IoTThingModelTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import {
   getByteOrderOptions,
-  IoTThingModelTypeEnum,
   ModbusFunctionCodeEnum,
   ModbusFunctionCodeOptions,
   ModbusRawDataTypeEnum,

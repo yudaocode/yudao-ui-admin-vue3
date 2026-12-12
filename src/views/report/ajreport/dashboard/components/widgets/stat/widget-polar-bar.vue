@@ -4,7 +4,7 @@
   径向刻度默认放在 0° 方向并隐藏与柱子重叠的分隔线，避免刻度文字压在柱子上
 -->
 <script lang="ts" setup>
-import { Echart } from '@/components/Echart'
+import { Echart } from '@/components/echart'
 import { useFlowChartData } from '../flow/use-flow-chart-data'
 import {
   buildPolarBarData,

@@ -276,7 +276,9 @@ import { HrmPerformanceRaterLevelSelect } from '@/views/hrm/performance/componen
 import {
   HrmPerformanceAppealTimeoutAction,
   HrmPerformanceQuotaSettingType,
-  HrmPerformanceRaterType,
+  HrmPerformanceRaterType
+} from '@/utils/constants'
+import {
   HrmPerformanceRaterTypeOptions,
   HrmPerformanceReviewScoringType,
   HrmPerformanceReviewVisibleContent

@@ -3,6 +3,7 @@
 import type { FormInstance, TableInstance } from 'element-plus'
 
 import type {
+  ErpImportRespVO,
   ErpProductCategoryListReqVO,
   ErpProductCategoryRespVO
 } from '@/api/erp/product/category'
@@ -10,11 +11,15 @@ import type {
 import {
   deleteProductCategory,
   exportProductCategory,
-  getProductCategoryList
+  getProductCategoryList,
+  importProductCategory,
+  importProductCategoryTemplate
 } from '@/api/erp/product/category'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { ExcelImportForm, formatExcelImportSummary } from '@/components/excel-import-form'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { eachTree, handleTree } from '@/utils/tree'
 
 import ProductCategoryForm from './modules/form.vue'
@@ -79,6 +84,11 @@ async function handleDelete(id: number) {
 /** 导入产品分类 */
 function handleImport() {
   importFormRef.value?.open()
+}
+
+/** 拼接导入结果，失败原因最多展示 10 条 */
+function formatImportResult(result: ErpImportRespVO) {
+  return formatExcelImportSummary(result, 10)
 }
 
 /** 导出产品分类 */
@@ -235,10 +245,12 @@ onMounted(handleQuery)
   <!-- 导入弹窗 -->
   <ExcelImportForm
     ref="importFormRef"
-    action="/erp/product-category"
     title="产品分类导入"
-    businessName="产品分类"
-    templateFileName="产品分类导入模板.xls"
+    :import-api="importProductCategory"
+    :template-api="importProductCategoryTemplate"
+    template-file-name="产品分类导入模板.xls"
+    update-support-text="是否更新已经存在的产品分类数据"
+    :format-result="formatImportResult"
     @success="handleRefresh"
   />
 </template>

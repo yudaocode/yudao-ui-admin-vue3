@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { ImFriendManagerPageReqVO, ImFriendManagerRespVO } from '@/api/im/manager/friend'
 
 import { getManagerFriendPage } from '@/api/im/manager/friend'
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'ImFriend' })

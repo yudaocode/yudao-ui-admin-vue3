@@ -5,7 +5,7 @@ import type { EChartsOption } from 'echarts'
 import type { MesHomeWorkOrderStatusRespVO } from '@/api/mes/home'
 
 import { getWorkOrderStatusDistribution } from '@/api/mes/home'
-import { MesProWorkOrderStatusEnum } from '@/views/mes/utils/constants'
+import { MesProWorkOrderStatusEnum } from '@/utils/constants'
 
 defineOptions({ name: 'HomeWorkOrderChart' })
 

@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { NoticePageReqVO, NoticeRespVO } from '@/api/system/notice'
 
 import { deleteNotice, deleteNoticeList, getNoticePage } from '@/api/system/notice'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import NoticeForm from './modules/form.vue'
 import NoticePushForm from './modules/push-form.vue'

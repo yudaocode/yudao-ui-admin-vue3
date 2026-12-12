@@ -9,9 +9,9 @@ import {
   getManagerGroupPage,
   unbanManagerGroup
 } from '@/api/im/manager/group'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import GroupBanForm from './modules/ban-form.vue'

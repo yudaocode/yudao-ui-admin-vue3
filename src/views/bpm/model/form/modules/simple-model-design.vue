@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { SimpleProcessDesigner } from '@/components/SimpleProcessDesignerV2/src/'
+import { SimpleProcessDesigner } from '@/views/bpm/components/simple-process-design'
 
 defineOptions({
   name: 'SimpleModelDesign'

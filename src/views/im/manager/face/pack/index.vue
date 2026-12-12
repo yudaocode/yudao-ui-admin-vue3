@@ -9,8 +9,9 @@ import {
   deleteManagerFacePackList,
   getManagerFacePackPage
 } from '@/api/im/manager/face/pack'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import FacePackForm from './modules/form.vue'
 import FacePackItemDrawer from './modules/item-drawer.vue'

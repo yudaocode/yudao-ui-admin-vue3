@@ -8,8 +8,8 @@ import type {
 } from '@/api/iot/product/category'
 
 import { deleteProductCategory, getProductCategoryPage } from '@/api/iot/product/category'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import ProductCategoryForm from './modules/form.vue'
 

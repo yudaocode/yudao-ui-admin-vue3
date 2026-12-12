@@ -15,12 +15,12 @@
 
   <!-- 表单弹窗：材料附件 -->
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="620px">
-    <UploadFile
+    <FileUpload
       v-model="dialogFileUrls"
       :disabled="!canUpdate"
-      :file-type="fileTypes"
-      :limit="20"
-      :file-size="20"
+      :accept="fileTypes"
+      :max-number="20"
+      :max-size="20"
     />
     <template #footer>
       <el-button @click="dialogVisible = false">取消</el-button>

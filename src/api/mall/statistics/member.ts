@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 import dayjs from 'dayjs'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
 
 /** 会员统计 Response VO */
@@ -75,7 +75,9 @@ export const getMemberSummary = async () => {
 export const getMemberAnalyse = (params: MemberAnalyseReqVO) => {
   return request.get<MemberAnalyseRespVO>({
     url: '/statistics/member/analyse',
-    params: { times: [formatDate(params.times![0] as any), formatDate(params.times![1] as any)] }
+    params: {
+      times: [formatDateTime(params.times![0] as any), formatDateTime(params.times![1] as any)]
+    }
   })
 }
 
@@ -114,6 +116,6 @@ export const getMemberRegisterCountList = (
 ) => {
   return request.get<MemberRegisterCountRespVO[]>({
     url: '/statistics/member/register-count-list',
-    params: { times: [formatDate(beginTime as any), formatDate(endTime as any)] }
+    params: { times: [formatDateTime(beginTime as any), formatDateTime(endTime as any)] }
   })
 }

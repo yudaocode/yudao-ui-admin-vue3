@@ -48,11 +48,10 @@
 
 <script setup lang="ts">
 import OaHomePanel from './OaHomePanel.vue'
-import { Echart } from '@/components/Echart'
+import { Echart } from '@/components/echart'
 import type { EChartsOption } from 'echarts'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
 import * as TaskApi from '@/api/oa/task'
-import { OA_TASK_STATUS } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaHomeTaskStatistics' })
 

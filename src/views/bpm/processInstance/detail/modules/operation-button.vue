@@ -25,12 +25,12 @@ import {
   NodeType,
   OPERATION_BUTTON_NAME,
   OperationButtonType
-} from '@/components/SimpleProcessDesignerV2/src/consts'
-import { UploadFile } from '@/components/UploadFile'
+} from '@/views/bpm/components/simple-process-design/consts'
+import { FileUpload } from '@/components/upload'
 import { useFormCreate } from '@/plugins/formCreate'
 import { getCurrentUserId } from '@/utils/auth'
 import { BpmModelFormType, BpmProcessInstanceStatus, BpmTaskStatusEnum } from '@/utils/constants'
-import { setConfAndFields2 } from '@/utils/formCreate'
+import { setConfAndFields2 } from '@/components/form-create'
 import { isEmpty } from '@/utils/is'
 import { ProcessInstanceTimeline } from '@/views/bpm/processInstance/components'
 
@@ -791,11 +791,11 @@ defineExpose({ loadTodoTask })
             />
           </el-form-item>
           <el-form-item label="上传附件/图片" prop="attachments">
-            <UploadFile
+            <FileUpload
               v-model="approveReasonForm.attachments"
-              :limit="10"
-              :file-type="APPROVAL_ATTACHMENT_FILE_TYPES"
-              :file-size="APPROVAL_ATTACHMENT_FILE_SIZE"
+              :max-number="10"
+              :accept="APPROVAL_ATTACHMENT_FILE_TYPES"
+              :max-size="APPROVAL_ATTACHMENT_FILE_SIZE"
               :is-show-tip="false"
             />
           </el-form-item>
@@ -874,11 +874,11 @@ defineExpose({ loadTodoTask })
             />
           </el-form-item>
           <el-form-item label="上传附件/图片" prop="attachments">
-            <UploadFile
+            <FileUpload
               v-model="rejectReasonForm.attachments"
-              :limit="10"
-              :file-type="APPROVAL_ATTACHMENT_FILE_TYPES"
-              :file-size="APPROVAL_ATTACHMENT_FILE_SIZE"
+              :max-number="10"
+              :accept="APPROVAL_ATTACHMENT_FILE_TYPES"
+              :max-size="APPROVAL_ATTACHMENT_FILE_SIZE"
               :is-show-tip="false"
             />
           </el-form-item>

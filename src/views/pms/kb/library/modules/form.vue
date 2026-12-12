@@ -310,7 +310,7 @@ defineExpose({ open })
         />
       </el-form-item>
       <el-form-item label="知识库封面" prop="coverUrl">
-        <UploadImg v-model="formData.coverUrl" :limit="1" />
+        <ImageUpload v-model="formData.coverUrl" :max-number="1" />
       </el-form-item>
       <el-form-item label="知识库简介" prop="description">
         <el-input

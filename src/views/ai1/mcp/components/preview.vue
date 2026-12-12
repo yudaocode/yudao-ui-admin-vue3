@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { AiMcpRespVO } from '@/api/ai1/mcp'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { AiMcpTransportOptions } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiMcpTransportOptions } from '@/utils/constants'
 import { formatMcpDisplayUrl } from '@/views/ai1/utils/format'
 
 import McpToolTable from './tool-table.vue'

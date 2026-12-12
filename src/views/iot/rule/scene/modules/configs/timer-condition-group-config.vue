@@ -3,7 +3,7 @@ import type { IotSceneRuleTriggerCondition } from '@/api/iot/rule/scene'
 
 import { useVModel } from '@vueuse/core'
 
-import { IotRuleSceneTriggerTypeEnum } from '@/views/iot/utils/constants'
+import { IotRuleSceneTriggerTypeEnum } from '@/utils/constants'
 
 import SubConditionGroupConfig from './sub-condition-group-config.vue'
 

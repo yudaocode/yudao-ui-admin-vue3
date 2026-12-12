@@ -11,8 +11,9 @@ import {
   deleteDeliveryPickUpStore,
   getDeliveryPickUpStorePage
 } from '@/api/mall/trade/delivery/pick-up-store'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import DeliveryPickUpStoreBindForm from './modules/bind-form.vue'
 import DeliveryPickUpStoreForm from './modules/form.vue'

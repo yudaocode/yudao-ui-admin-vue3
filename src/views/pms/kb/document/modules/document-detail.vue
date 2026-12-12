@@ -3,10 +3,10 @@ import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
 import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
 
 import { deleteKnowledgeDocument } from '@/api/pms/kb/content/document'
-import { FilePreview } from '@/components/FilePreview'
+import { FilePreview } from '@/components/file-preview'
 import { useUserStore } from '@/store/modules/user'
-import { formatDate } from '@/utils/formatTime'
-import { PmsKnowledgeContentLevel, PmsKnowledgeDocumentType } from '@/views/pms/kb/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { PmsKnowledgeContentLevel, PmsKnowledgeDocumentType } from '@/utils/constants'
 import {
   formatKnowledgeFileSize,
   getKnowledgeDocumentStatusName,
@@ -82,7 +82,7 @@ async function handleDelete() {
         class="mt-8px flex items-center gap-10px text-12px text-[var(--el-text-color-secondary)]"
       >
         <span v-if="document.creatorUserName">{{ document.creatorUserName }} 创建于</span>
-        <span>{{ formatDate(document.createTime) }}</span>
+        <span>{{ formatDateTime(document.createTime) }}</span>
         <el-tag size="small" :type="getKnowledgeDocumentStatusTagType(document.status)">
           {{ getKnowledgeDocumentStatusName(document.status) }}
         </el-tag>

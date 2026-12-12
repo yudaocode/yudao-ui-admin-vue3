@@ -239,12 +239,13 @@ import type {
   AssessmentConfigVO,
   AssessmentDimensionVO
 } from '@/api/hrm/performance/config/assessment-template'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import {
+  DICT_TYPE,
   HrmPerformanceQuotaScoreType,
-  HrmPerformanceQuotaType,
   HrmPerformanceUpperLimitType
-} from '@/views/hrm/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { HrmPerformanceQuotaType } from '@/views/hrm/utils/constants'
 import {
   getQuotaWeightTotal,
   isCompletionRateQuota,

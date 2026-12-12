@@ -3,7 +3,7 @@ import { isPositiveId, parseId, compareId } from '@/utils/id'
 import { toRaw } from 'vue'
 
 import { getCurrentUserId } from '@/utils/auth'
-import { ImConversationType } from './constants'
+import { ImConversationType } from '@/utils/constants'
 
 export const DB_SCHEMA_VERSION = 2
 

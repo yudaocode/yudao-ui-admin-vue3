@@ -13,8 +13,8 @@ import {
   setShareAccessToken,
   setShareAccessRejectedHandler
 } from '../../dashboard/components/core/data/share-access'
+import { AJ_REPORT_TYPE } from '@/utils/constants'
 import {
-  AJ_REPORT_TYPE,
   AJ_SHARE_TOKEN_MAX_RETRY,
   getShareTokenRefreshDelay,
   getShareTokenRetryDelay

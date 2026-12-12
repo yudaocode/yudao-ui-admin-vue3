@@ -13,9 +13,9 @@
 <script lang="ts" setup>
 import { propTypes } from '@/utils/propTypes'
 import { updateUserProfile } from '@/api/system/user/profile'
-import { CropperAvatar } from '@/components/Cropper'
+import { CropperAvatar } from '@/components/cropper'
 import { useUserStore } from '@/store/modules/user'
-import { useUpload } from '@/components/UploadFile/src/useUpload'
+import { useUpload } from '@/components/upload/use-upload'
 import { UploadRequestOptions } from 'element-plus/es/components/upload/src/upload'
 import { generateUUID } from '@/utils'
 
@@ -32,12 +32,10 @@ const handelUpload = async ({ data }) => {
   const { httpRequest } = useUpload()
   // 裁剪结果为 PNG Blob，包装为带唯一文件名的 File，避免同日同名的头像相互覆盖
   const file = new File([data], `avatar_${generateUUID()}.png`, { type: data.type })
-  const avatar = (
-    (await httpRequest({
-      file,
-      filename: file.name
-    } as UploadRequestOptions)) as unknown as { data: string }
-  ).data
+  const { url: avatar } = await httpRequest({
+    file,
+    filename: file.name
+  } as UploadRequestOptions)
   await updateUserProfile({ avatar })
 
   // 关闭弹窗，并更新 userStore

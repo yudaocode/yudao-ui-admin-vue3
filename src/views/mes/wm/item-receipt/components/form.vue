@@ -14,11 +14,8 @@ import {
   updateItemReceipt
 } from '@/api/mes/wm/item-receipt'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
-import {
-  MesAutoCodeRuleCode,
-  MesWmArrivalNoticeStatusEnum,
-  MesWmItemReceiptStatusEnum
-} from '@/views/mes/utils/constants'
+import { MesAutoCodeRuleCode, MesWmArrivalNoticeStatusEnum } from '@/utils/constants'
+import { MesWmItemReceiptStatusEnum } from '@/views/mes/utils/constants'
 import { WmArrivalNoticeSelect } from '@/views/mes/wm/arrival-notice/components'
 
 import ItemReceiptLineList from './line-list.vue'

@@ -8,7 +8,7 @@ import {
   AiVideoModeOptions,
   AiVideoTypeEnum,
   AiWorkflowNodeTypeEnum
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
 import {
   getVideoInputRoles,
   getVideoModelCapability,

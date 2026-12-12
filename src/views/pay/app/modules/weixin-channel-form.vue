@@ -1,12 +1,13 @@
 <!-- 微信支付渠道新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FormInstance, FormRules, UploadRequestOptions } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 import type { PayChannelRespVO } from '@/api/pay/channel'
 
 import { createChannel, getChannel, updateChannel } from '@/api/pay/channel'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { InputUpload } from '@/components/upload'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'WeixinChannelForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -121,57 +122,6 @@ function resetForm(appId: number, code: string) {
   formRef.value?.resetFields()
 }
 
-/** apiclient_cert.p12、apiclient_key.pem 上传前的校验 */
-function fileBeforeUpload(file: File, fileAccept: string) {
-  const format = '.' + file.name.split('.')[1]
-  if (format !== fileAccept) {
-    message.error('请上传指定格式"' + fileAccept + '"文件')
-    return false
-  }
-  const isRightSize = file.size / 1024 / 1024 < 2
-  if (!isRightSize) {
-    message.error('文件大小超过 2MB')
-  }
-  return isRightSize
-}
-
-/** 校验 apiclient_cert.p12 证书 */
-function p12FileBeforeUpload(file: File) {
-  fileBeforeUpload(file, '.p12')
-}
-
-/** 校验 pem 证书 */
-function pemFileBeforeUpload(file: File) {
-  fileBeforeUpload(file, '.pem')
-}
-
-/** 读取 apiclient_key.pem 到 privateKeyContent 字段 */
-async function privateKeyContentUpload(event: UploadRequestOptions) {
-  const readFile = new FileReader()
-  readFile.onload = (e: any) => {
-    formData.value.config.privateKeyContent = e.target.result
-  }
-  readFile.readAsText(event.file)
-}
-
-/** 读取 apiclient_cert.p12 到 keyContent 字段 */
-async function keyContentUpload(event: UploadRequestOptions) {
-  const readFile = new FileReader()
-  readFile.onload = (e: any) => {
-    formData.value.config.keyContent = e.target.result.split(',')[1]
-  }
-  readFile.readAsDataURL(event.file) // 读成 base64
-}
-
-/** 读取 public_key.pem 到 publicKeyContent 字段 */
-async function publicKeyContentUpload(event: UploadRequestOptions) {
-  const readFile = new FileReader()
-  readFile.onload = (e: any) => {
-    formData.value.config.publicKeyContent = e.target.result
-  }
-  readFile.readAsText(event.file)
-}
-
 defineExpose({ open })
 </script>
 
@@ -246,29 +196,14 @@ defineExpose({ open })
             label-width="180px"
             prop="config.keyContent"
           >
-            <el-input
+            <InputUpload
               v-model="formData.config.keyContent"
-              :autosize="{ minRows: 2, maxRows: 4 }"
-              :style="{ width: '100%' }"
-              placeholder="请上传 apiclient_cert.p12 证书"
-              readonly
-              type="textarea"
-              :rows="2"
+              :file-upload-props="{ accept: ['p12'], maxSize: 2, returnTextType: 'base64' }"
+              :textarea-props="{
+                autosize: { minRows: 2, maxRows: 4 },
+                placeholder: '请上传 apiclient_cert.p12 证书'
+              }"
             />
-          </el-form-item>
-          <el-form-item label="" label-width="180px">
-            <el-upload
-              :before-upload="p12FileBeforeUpload"
-              :http-request="keyContentUpload"
-              :limit="1"
-              accept=".p12"
-              action=""
-            >
-              <el-button type="primary">
-                <Icon class="mr-5px" icon="ep:upload" />
-                点击上传
-              </el-button>
-            </el-upload>
           </el-form-item>
         </div>
         <div v-if="formData.config.apiVersion === 'v3'">
@@ -284,30 +219,14 @@ defineExpose({ open })
             label-width="180px"
             prop="config.privateKeyContent"
           >
-            <el-input
+            <InputUpload
               v-model="formData.config.privateKeyContent"
-              :autosize="{ minRows: 2, maxRows: 4 }"
-              :style="{ width: '100%' }"
-              placeholder="请上传 apiclient_key.pem 证书"
-              readonly
-              type="textarea"
-              :rows="2"
+              :file-upload-props="{ accept: ['pem'], maxSize: 2 }"
+              :textarea-props="{
+                autosize: { minRows: 2, maxRows: 4 },
+                placeholder: '请上传 apiclient_key.pem 证书'
+              }"
             />
-          </el-form-item>
-          <el-form-item label="" label-width="180px" prop="privateKeyContentFile">
-            <el-upload
-              ref="privateKeyContentFile"
-              :before-upload="pemFileBeforeUpload"
-              :http-request="privateKeyContentUpload"
-              :limit="1"
-              accept=".pem"
-              action=""
-            >
-              <el-button type="primary">
-                <Icon class="mr-5px" icon="ep:upload" />
-                点击上传
-              </el-button>
-            </el-upload>
           </el-form-item>
           <el-form-item label="证书序列号" label-width="180px" prop="config.certSerialNo">
             <el-input
@@ -329,30 +248,14 @@ defineExpose({ open })
             label-width="180px"
             prop="config.publicKeyContent"
           >
-            <el-input
+            <InputUpload
               v-model="formData.config.publicKeyContent"
-              :autosize="{ minRows: 2, maxRows: 4 }"
-              :style="{ width: '100%' }"
-              placeholder="请上传 public_key.pem 证书"
-              readonly
-              type="textarea"
-              :rows="2"
+              :file-upload-props="{ accept: ['pem'], maxSize: 2 }"
+              :textarea-props="{
+                autosize: { minRows: 2, maxRows: 4 },
+                placeholder: '请上传 public_key.pem 证书'
+              }"
             />
-          </el-form-item>
-          <el-form-item label="" label-width="180px" prop="publicKeyContentFile">
-            <el-upload
-              ref="publicKeyContentFile"
-              :before-upload="pemFileBeforeUpload"
-              :http-request="publicKeyContentUpload"
-              :limit="1"
-              accept=".pem"
-              action=""
-            >
-              <el-button type="primary">
-                <Icon class="mr-5px" icon="ep:upload" />
-                点击上传
-              </el-button>
-            </el-upload>
           </el-form-item>
           <el-form-item label="公钥 ID" label-width="180px" prop="config.publicKeyId">
             <el-input v-model="formData.config.publicKeyId" clearable placeholder="请输入公钥 ID" />

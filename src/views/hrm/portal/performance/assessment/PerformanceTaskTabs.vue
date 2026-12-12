@@ -43,7 +43,7 @@
 <script lang="ts" setup>
 import { Search } from '@element-plus/icons-vue'
 import type { PortalPerformanceTaskCountVO } from '@/api/hrm/portal/performance/assessment'
-import { HrmPerformanceStageType } from '@/views/hrm/utils/constants'
+import { HrmPerformanceStageType } from '@/utils/constants'
 
 defineOptions({ name: 'HrmPortalPerformanceTaskTabs' })
 

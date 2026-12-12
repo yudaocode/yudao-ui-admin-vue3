@@ -5,7 +5,7 @@ import type { DataSpecsEnumOrBoolData } from '@/api/iot/thing-model'
 import { useVModel } from '@vueuse/core'
 
 import { isEmpty } from '@/utils/is'
-import { IoTDataSpecsDataTypeEnum } from '@/views/iot/utils/constants'
+import { IoTDataSpecsDataTypeEnum } from '@/utils/constants'
 
 defineOptions({ name: 'ThingModelEnumDataSpecs' })
 

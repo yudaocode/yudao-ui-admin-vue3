@@ -1,6 +1,6 @@
 <!-- 表单构建页 -->
 <script lang="ts" setup>
-import { useFormCreateDesigner } from '@/components/FormCreate'
+import { useFormCreateDesigner } from '@/components/form-create'
 import { useClipboard } from '@vueuse/core'
 import { isString } from '@/utils/is'
 

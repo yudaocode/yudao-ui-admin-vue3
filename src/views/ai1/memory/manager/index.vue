@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
 
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { deleteMemory, deleteMemoryList, getMemoryPage } from '@/api/ai1/memory'
 import { AgentSelect } from '@/views/ai1/agent/components'
 import { UserSelect } from '@/views/system/user/components'

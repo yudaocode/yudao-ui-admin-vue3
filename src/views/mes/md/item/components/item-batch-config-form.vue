@@ -6,7 +6,7 @@ import type {
 } from '@/api/mes/md/item/batch-config'
 
 import { getBatchConfigByItemId, saveBatchConfig } from '@/api/mes/md/item/batch-config'
-import { MesItemOrProductEnum } from '@/views/mes/utils/constants'
+import { MesItemOrProductEnum } from '@/utils/constants'
 
 defineOptions({ name: 'MdItemBatchConfigForm' })
 

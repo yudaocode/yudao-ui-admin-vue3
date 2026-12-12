@@ -167,14 +167,15 @@ import { useIcon } from '@/hooks/web/useIcon'
 
 import * as LoginApi from '@/api/login'
 import * as authUtil from '@/utils/auth'
-import { ThemeSwitch } from '@/layout/components/ThemeSwitch'
-import { LocaleDropdown } from '@/layout/components/LocaleDropdown'
+import { ThemeSwitch } from '@/layout/components/theme-switch'
+import { LocaleDropdown } from '@/layout/components/locale-dropdown'
 import {
   LoginStateEnum,
   resolveLoginRedirect,
   useFormValid,
   useLoginState
 } from './components/useLogin'
+import { Verify } from '@/components/captcha'
 import { LoginFormTitle } from './components'
 import router from '@/router'
 

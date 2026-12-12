@@ -4,7 +4,7 @@ import type { PmsWorkItemImportRespVO } from '@/api/pms/pm/workitem'
 import { getWorkItemImportTemplate } from '@/api/pms/pm/workitem'
 import { getAccessToken, getTenantId } from '@/utils/auth'
 import download from '@/utils/download'
-import { PmsWorkItemType } from '@/views/pms/pm/utils/constants'
+import { PmsWorkItemType } from '@/utils/constants'
 import { getWorkItemTypeName } from '@/views/pms/pm/utils/format'
 
 defineOptions({ name: 'PmsWorkItemImportForm' })

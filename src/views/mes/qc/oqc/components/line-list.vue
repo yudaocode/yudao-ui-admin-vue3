@@ -3,9 +3,8 @@
 import type { MesQcOqcLinePageReqVO, MesQcOqcLineRespVO } from '@/api/mes/qc/oqc/line'
 
 import { getOqcLinePage } from '@/api/mes/qc/oqc/line'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, MesQcTypeEnum } from '@/utils/constants'
 import { DefectRecordInlineList } from '@/views/mes/qc/defect-record/components'
-import { MesQcTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'OqcLineList' })
 

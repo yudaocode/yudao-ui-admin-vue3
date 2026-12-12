@@ -6,8 +6,9 @@ import type { PayWalletPageReqVO, PayWalletRespVO } from '@/api/pay/wallet/balan
 
 import { getWalletPage } from '@/api/pay/wallet/balance'
 import { fenToYuan } from '@/utils'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import WalletDetail from './modules/detail.vue'
 

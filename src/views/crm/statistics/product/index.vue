@@ -11,7 +11,7 @@ import { getProductCategoryList } from '@/api/crm/product/category'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
-import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
+import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 import ProductCategorySummary from './modules/product-category-summary.vue'
@@ -25,8 +25,8 @@ const queryParams = reactive<CrmStatisticsProductReqVO>({
   categoryId: undefined,
   productId: undefined,
   times: [
-    formatDate(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 30))),
-    formatDate(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
+    formatDateTime(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 30))),
+    formatDateTime(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
   ]
 })
 const queryFormRef = ref<FormInstance>()

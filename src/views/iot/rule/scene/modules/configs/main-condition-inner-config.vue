@@ -5,9 +5,8 @@ import type { IotSceneRuleTrigger } from '@/api/iot/rule/scene'
 
 import { useVModel } from '@vueuse/core'
 
+import { IotRuleSceneTriggerTypeEnum, triggerTypeOptions } from '@/utils/constants'
 import {
-  IotRuleSceneTriggerTypeEnum,
-  triggerTypeOptions,
   getTriggerTypeLabel,
   IotRuleSceneTriggerConditionParameterOperatorEnum,
   IoTDeviceStatusEnum

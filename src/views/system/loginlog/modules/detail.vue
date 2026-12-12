@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { LoginLogRespVO } from '@/api/system/loginLog'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'SystemLoginLogDetail' })
 
@@ -41,7 +41,7 @@ defineExpose({ open })
         <DictTag :type="DICT_TYPE.SYSTEM_LOGIN_RESULT" :value="detailData.result" />
       </el-descriptions-item>
       <el-descriptions-item label="登录日期">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
     </el-descriptions>
   </Dialog>

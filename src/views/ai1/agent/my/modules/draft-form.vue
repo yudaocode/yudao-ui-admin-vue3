@@ -5,7 +5,7 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 
 import { generateAgentDraft } from '@/api/ai1/agent'
 import { ModelSelect } from '@/views/ai1/model/components'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum } from '@/utils/constants'
 
 defineOptions({ name: 'AiAgentDraftForm' })
 const emit = defineEmits<{ success: [draft: AiAgentDraftRespVO] }>()

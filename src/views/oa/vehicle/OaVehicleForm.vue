@@ -126,7 +126,7 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="车辆照片" prop="picUrl">
-            <UploadImg v-model="formData.picUrl" />
+            <ImageUpload v-model="formData.picUrl" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -164,7 +164,8 @@
 <script setup lang="ts">
 import type { FormRules } from 'element-plus'
 import { DeptSelect } from '@/views/system/dept/components'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { OA_VEHICLE_STATUS } from '@/views/oa/utils/constants'
 import * as VehicleApi from '@/api/oa/vehicle'
 

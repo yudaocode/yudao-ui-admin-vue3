@@ -11,11 +11,10 @@ import {
   midjourneySwapFace,
   optimizePrompt
 } from '@/api/ai1/creation/image'
-import { ImageHotEnglishWords } from '@/views/ai1/utils/constants'
+import { ImageHotEnglishWords, AiImageModeEnum } from '@/utils/constants'
 
 import {
   AiImageInputRoleEnum,
-  AiImageModeEnum,
   MJ_ADAPTER,
   MJ_BLEND_DIMENSIONS,
   MJ_DEFAULT_VERSION,
@@ -293,11 +292,12 @@ defineExpose({ setValues })
       <!-- 融图 -->
       <template v-if="mode === AiImageModeEnum.MIDJOURNEY_BLEND">
         <el-form-item label="融图图片（2–5 张）">
-          <UploadImgs
+          <ImageUpload
+            multiple
             v-model="blendImageUrls"
-            :limit="5"
-            :file-size="MJ_IMAGE_MAX_MB"
-            :file-type="IMAGE_ACCEPT"
+            :max-number="5"
+            :max-size="MJ_IMAGE_MAX_MB"
+            :accept="IMAGE_ACCEPT"
             width="80px"
             height="80px"
           />
@@ -319,19 +319,19 @@ defineExpose({ setValues })
       <template v-else-if="mode === AiImageModeEnum.MIDJOURNEY_SWAP_FACE">
         <div class="flex gap-16px">
           <el-form-item label="来源脸">
-            <UploadImg
+            <ImageUpload
               v-model="swapSourceUrl"
-              :file-size="MJ_IMAGE_MAX_MB"
-              :file-type="IMAGE_ACCEPT"
+              :max-size="MJ_IMAGE_MAX_MB"
+              :accept="IMAGE_ACCEPT"
               width="120px"
               height="120px"
             />
           </el-form-item>
           <el-form-item label="目标图">
-            <UploadImg
+            <ImageUpload
               v-model="swapTargetUrl"
-              :file-size="MJ_IMAGE_MAX_MB"
-              :file-type="IMAGE_ACCEPT"
+              :max-size="MJ_IMAGE_MAX_MB"
+              :accept="IMAGE_ACCEPT"
               width="120px"
               height="120px"
             />
@@ -388,11 +388,12 @@ defineExpose({ setValues })
 
         <!-- 图生图：参考图 -->
         <el-form-item v-if="mode === AiImageModeEnum.MIDJOURNEY_IMAGE" label="参考图（1–5 张）">
-          <UploadImgs
+          <ImageUpload
+            multiple
             v-model="formData.referenceImageUrls"
-            :limit="5"
-            :file-size="MJ_IMAGE_MAX_MB"
-            :file-type="IMAGE_ACCEPT"
+            :max-number="5"
+            :max-size="MJ_IMAGE_MAX_MB"
+            :accept="IMAGE_ACCEPT"
             width="80px"
             height="80px"
           />
@@ -442,10 +443,10 @@ defineExpose({ setValues })
         <template v-if="mode === AiImageModeEnum.MIDJOURNEY_CONSISTENCY">
           <el-form-item label="角色参考（--cref）">
             <template v-if="version.cref">
-              <UploadImg
+              <ImageUpload
                 v-model="formData.crefUrl"
-                :file-size="MJ_IMAGE_MAX_MB"
-                :file-type="IMAGE_ACCEPT"
+                :max-size="MJ_IMAGE_MAX_MB"
+                :accept="IMAGE_ACCEPT"
                 width="100px"
                 height="100px"
               />
@@ -459,10 +460,10 @@ defineExpose({ setValues })
             </div>
           </el-form-item>
           <el-form-item label="风格参考（--sref）">
-            <UploadImg
+            <ImageUpload
               v-model="formData.srefUrl"
-              :file-size="MJ_IMAGE_MAX_MB"
-              :file-type="IMAGE_ACCEPT"
+              :max-size="MJ_IMAGE_MAX_MB"
+              :accept="IMAGE_ACCEPT"
               width="100px"
               height="100px"
             />

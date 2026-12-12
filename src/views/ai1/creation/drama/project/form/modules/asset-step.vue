@@ -21,7 +21,7 @@ import {
   AiModelTypeEnum,
   AiPlatformEnum,
   isAiDramaRunning
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
 import { getDramaProps, getSelectedImageUrl, hasDramaArchive } from '@/views/ai1/utils/drama'
 
 import AssetImage from './asset/asset-image.vue'

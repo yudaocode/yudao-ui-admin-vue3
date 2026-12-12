@@ -1,6 +1,6 @@
 <!-- 图表点击动作「弹窗」：在本页弹窗里用 iframe 打开地址；地址由 useWidget 的 clickDialogUrl 给出，已限定为 http、https -->
 <script lang="ts" setup>
-import { Dialog } from '@/components/Dialog'
+import { Dialog } from '@/components/dialog'
 
 defineOptions({ name: 'ClickActionDialog' })
 

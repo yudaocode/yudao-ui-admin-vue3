@@ -34,7 +34,7 @@ import {
   getDramaStoryboard,
   updateDramaStoryboard
 } from '@/api/ai1/creation/drama/storyboard'
-import { isAiDramaRunning } from '@/views/ai1/utils/constants'
+import { isAiDramaRunning } from '@/utils/constants'
 
 import {
   DramaCanvasData,

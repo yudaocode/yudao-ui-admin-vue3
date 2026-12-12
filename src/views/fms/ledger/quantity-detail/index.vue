@@ -6,7 +6,7 @@ import type { FmsLedgerListReqVO, FmsLedgerQuantityDetailRespVO } from '@/api/fm
 import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import { exportLedgerQuantityDetail, getLedgerQuantityDetailList } from '@/api/fms/ledger'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import { handleTree, treeToList } from '@/utils/tree'
 import { FmsLedgerSearchBar } from '@/views/fms/ledger/components'
 import { useFmsStore } from '@/views/fms/store/fms'

@@ -8,7 +8,7 @@ import {
   bindDeliveryPickUpStore,
   getDeliveryPickUpStore
 } from '@/api/mall/trade/delivery/pick-up-store'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 import StoreStaffTableSelect from './store-staff-table-select.vue'
 

@@ -46,6 +46,13 @@ export interface ErpCustomerSaveReqVO {
   bankAddress?: string // 开户地址
 }
 
+/** ERP 通用导入 Response VO */
+export interface ErpImportRespVO {
+  createNames: string[] // 创建成功的名称数组
+  updateNames: string[] // 更新成功的名称数组
+  failureNames: Record<string, string> // 导入失败集合，key 为名称，value 为失败原因
+}
+
 /** 查询客户分页 */
 export const getCustomerPage = async (params: ErpCustomerPageReqVO) => {
   return await request.get<PageResult<ErpCustomerRespVO[]>>({ url: `/erp/customer/page`, params })
@@ -79,4 +86,18 @@ export const deleteCustomer = async (id: number) => {
 /** 导出客户 Excel */
 export const exportCustomer = async (params: ErpCustomerPageReqVO) => {
   return await request.download<Blob>({ url: `/erp/customer/export-excel`, params })
+}
+
+/** 下载客户导入模板 */
+export const importCustomerTemplate = async () => {
+  return await request.download<Blob>({ url: '/erp/customer/get-import-template' })
+}
+
+/** 导入客户 */
+export const importCustomer = async (file: File, updateSupport: boolean) => {
+  return await request.post<ErpImportRespVO>({
+    url: '/erp/customer/import',
+    data: { file, updateSupport },
+    headersType: 'multipart/form-data'
+  })
 }

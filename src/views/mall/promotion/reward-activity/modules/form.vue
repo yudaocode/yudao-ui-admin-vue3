@@ -10,8 +10,8 @@ import {
   updateRewardActivity
 } from '@/api/mall/promotion/reward/reward-activity'
 import { fenToYuan, yuanToFen } from '@/utils'
-import { PromotionConditionTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, PromotionConditionTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { ProductCategorySelect } from '@/views/mall/product/category/components'
 import { SpuShowcase } from '@/views/mall/product/spu/components'
 

@@ -5,14 +5,14 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 
 import { sendDeviceMessage } from '@/api/iot/device/device'
-import { ProtocolTypeEnum } from '@/api/iot/product/product'
-import { checkPermi } from '@/utils/permission'
-import { DataDefinition } from '@/views/iot/thing-model/components'
 import {
+  ProtocolTypeEnum,
   DeviceStateEnum,
   IotDeviceMessageMethodEnum,
   IoTThingModelTypeEnum
-} from '@/views/iot/utils/constants'
+} from '@/utils/constants'
+import { checkPermi } from '@/utils/permission'
+import { DataDefinition } from '@/views/iot/thing-model/components'
 import {
   bytesToBase64,
   MODBUS_PDU_MAX_BYTES,

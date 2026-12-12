@@ -51,7 +51,7 @@
 import OaHomePanel from './OaHomePanel.vue'
 import * as ScheduleApi from '@/api/oa/schedule'
 import dayjs from 'dayjs'
-import { formatDate, getMonthRange } from '@/utils/formatTime'
+import { formatDate, getMonthRange } from '@/utils/date'
 
 defineOptions({ name: 'OaHomeCalendar' })
 

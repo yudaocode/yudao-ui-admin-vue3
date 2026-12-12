@@ -3,9 +3,8 @@
 import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
 
 import { getAsr } from '@/api/ai1/creation/asr'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { AiAsrStatusEnum } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiAsrStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'AiAsrDetail' })
 
@@ -71,10 +70,10 @@ defineExpose({ open })
         {{ formatAsrDuration(detailData.duration) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ detailData.createTime ? formatDate(detailData.createTime) : '-' }}
+        {{ detailData.createTime ? formatDateTime(detailData.createTime) : '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="更新时间">
-        {{ detailData.updateTime ? formatDate(detailData.updateTime) : '-' }}
+        {{ detailData.updateTime ? formatDateTime(detailData.updateTime) : '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="文件名" :span="2">{{
         detailData.fileName || '-'

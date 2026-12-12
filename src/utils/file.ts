@@ -24,10 +24,62 @@ export const getFileExtension = (filename: string): string => {
   return cleanName.split('.').pop()?.toLowerCase() || ''
 }
 
+/** 默认图片类型（扩展名） */
+export const defaultImageAccepts = ['bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']
+
 /** 判断是否为图片 */
 export const isImage = (filename: string): boolean => {
   const ext = getFileExtension(filename)
-  return ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'].includes(ext)
+  return defaultImageAccepts.includes(ext)
+}
+
+/** 旧版 Office 扩展名同时放行对应的新版格式 */
+const FILE_TYPE_ALIASES: Record<string, string[]> = {
+  doc: ['docx'],
+  ppt: ['pptx'],
+  xls: ['xlsx']
+}
+
+/**
+ * 判断文件是否为指定类型，与 Vben 的 checkFileType 同口径
+ *
+ * accepts 支持扩展名（pdf、.pdf、tar.gz）和 MIME（application/pdf、image/*），不区分大小写；
+ * 扩展名按文件名结尾整段匹配，doc / xls / ppt 同时放行 docx / xlsx / pptx；为空时不限制
+ */
+export const checkFileType = (file: File, accepts: string[]): boolean => {
+  if (!accepts || accepts.length === 0) {
+    return true
+  }
+  const name = (file.name || '').toLowerCase()
+  const mime = (file.type || '').toLowerCase()
+  return accepts.some((accept) => {
+    const item = String(accept).trim().toLowerCase()
+    if (!item) {
+      return false
+    }
+    // MIME：精确匹配，或 image/* 这类通配
+    if (item.includes('/')) {
+      return item.endsWith('/*') ? mime.startsWith(item.slice(0, -1)) : mime === item
+    }
+    // 扩展名：.pdf 与 pdf 等价
+    const ext = item.startsWith('.') ? item.slice(1) : item
+    return [ext, ...(FILE_TYPE_ALIASES[ext] || [])].some((type) => name.endsWith(`.${type}`))
+  })
+}
+
+/** 生成文件选择框的 accept 属性：扩展名补前导点，并带上 checkFileType 放行的新版 Office 扩展名 */
+export const getAcceptString = (accepts: string[]): string => {
+  return accepts
+    .map((accept) => String(accept).trim())
+    .filter((accept) => !!accept)
+    .flatMap((accept) => {
+      if (accept.includes('/')) {
+        return [accept]
+      }
+      const ext = accept.replace(/^\./, '')
+      return [ext, ...(FILE_TYPE_ALIASES[ext.toLowerCase()] || [])].map((type) => `.${type}`)
+    })
+    .join(',')
 }
 
 /** 格式化文件大小 */

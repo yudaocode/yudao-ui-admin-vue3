@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { MemberLevelListReqVO, MemberLevelRespVO } from '@/api/member/level'
 
 import { deleteLevel, getLevelList } from '@/api/member/level'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import LevelForm from './modules/form.vue'
 

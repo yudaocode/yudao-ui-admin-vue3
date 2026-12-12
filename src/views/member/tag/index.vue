@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { MemberTagPageReqVO, MemberTagRespVO } from '@/api/member/tag'
 
 import { deleteTag, getTagPage } from '@/api/member/tag'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import { TagForm } from './components'
 

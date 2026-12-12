@@ -11,11 +11,15 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createWorkstation, getWorkstation, updateWorkstation } from '@/api/mes/md/workstation'
 import { getSimpleWarehouseAreaList } from '@/api/mes/wm/warehouse/area'
 import { getSimpleWarehouseLocationList } from '@/api/mes/wm/warehouse/location'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  CommonStatusEnum,
+  BarcodeBizTypeEnum,
+  MesAutoCodeRuleCode
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { MdWorkshopSelect } from '@/views/mes/md/workstation/components'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
-import { BarcodeBizTypeEnum, MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 import { WmWarehouseSelect } from '@/views/mes/wm/warehouse/components'
 

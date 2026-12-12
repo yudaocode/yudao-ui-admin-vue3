@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { OAuth2ClientSaveReqVO } from '@/api/system/oauth2/client'
 
 import { createOAuth2Client, getOAuth2Client, updateOAuth2Client } from '@/api/system/oauth2/client'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getDictOptions, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getDictOptions, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemOAuth2ClientForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -127,7 +127,7 @@ defineExpose({ open })
         <el-input v-model="formData.name" placeholder="请输入应用名" />
       </el-form-item>
       <el-form-item label="应用图标">
-        <UploadImg v-model="formData.logo" :limit="1" />
+        <ImageUpload v-model="formData.logo" :max-number="1" />
       </el-form-item>
       <el-form-item label="应用描述">
         <el-input v-model="formData.description" placeholder="请输入应用名" type="textarea" />

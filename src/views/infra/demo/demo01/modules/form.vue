@@ -5,7 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { Demo01ContactSaveReqVO } from '@/api/infra/demo/demo01'
 
 import { createDemo01Contact, getDemo01Contact, updateDemo01Contact } from '@/api/infra/demo/demo01'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'Demo01ContactForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -118,7 +119,7 @@ defineExpose({ open })
         <Editor v-model="formData.description" height="150px" />
       </el-form-item>
       <el-form-item label="头像" prop="avatar">
-        <UploadImg v-model="formData.avatar" />
+        <ImageUpload v-model="formData.avatar" />
       </el-form-item>
     </el-form>
     <template #footer>

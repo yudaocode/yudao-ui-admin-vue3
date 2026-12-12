@@ -86,7 +86,7 @@
 import type { HrmEmployeeQuitInfoVO } from '@/api/hrm/employee/quit-info'
 import type { HrmPortalEmployeeVO } from '@/api/hrm/portal/employee'
 import * as QuitInfoApi from '@/api/hrm/portal/employee/quit-info'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import {
   formatEmployeeQuitReason,
   formatEmployeeQuitType,

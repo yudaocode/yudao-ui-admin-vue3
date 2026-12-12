@@ -20,9 +20,13 @@ import {
   getSimpleWarehouseLocationList,
   getWarehouseLocation
 } from '@/api/mes/wm/warehouse/location'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { BarcodeBizTypeEnum, MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import {
+  DICT_TYPE,
+  CommonStatusEnum,
+  BarcodeBizTypeEnum,
+  MesAutoCodeRuleCode
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 defineOptions({ name: 'AreaForm' })

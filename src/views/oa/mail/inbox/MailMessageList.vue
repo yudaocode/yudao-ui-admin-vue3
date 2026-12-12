@@ -73,7 +73,7 @@
 
 <script setup lang="ts">
 import type { MailMessageVO } from '@/api/oa/mail/message'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 
 defineOptions({ name: 'OaMailMessageList' })
 

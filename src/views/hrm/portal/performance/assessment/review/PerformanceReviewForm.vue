@@ -190,10 +190,7 @@ import type {
   PerformanceScorePreviewVO
 } from '@/api/hrm/performance/assessment'
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
-import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformanceRaterType
-} from '@/views/hrm/utils/constants'
+import { HrmPerformanceAssessmentStageStatus, HrmPerformanceRaterType } from '@/utils/constants'
 import { isCompletionRateQuota, isValidActualValue } from '@/views/hrm/utils/performance'
 
 defineOptions({ name: 'HrmPortalPerformanceReviewForm' })

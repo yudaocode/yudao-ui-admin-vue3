@@ -4,8 +4,9 @@ import type { EChartsOption } from 'echarts'
 import type { WmsHomeOrderTrendRespVO } from '@/api/wms/home'
 
 import { getOrderTrend } from '@/api/wms/home'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { formatDate } from '@/utils/date'
 import { OrderTypeEnum } from '@/views/wms/utils/constants'
 
 defineOptions({ name: 'WmsHomeOrderTrendChart' })

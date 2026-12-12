@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { ApiErrorLogRespVO } from '@/api/infra/api-error-log'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'ApiErrorLogDetail' })
 
@@ -48,7 +48,7 @@ defineExpose({ open })
         {{ detailData.requestParams }}
       </el-descriptions-item>
       <el-descriptions-item label="异常时间">
-        {{ formatDate(detailData.exceptionTime) }}
+        {{ formatDateTime(detailData.exceptionTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="异常名">
         {{ detailData.exceptionName }}
@@ -71,7 +71,7 @@ defineExpose({ open })
         {{ detailData.processUserId }}
       </el-descriptions-item>
       <el-descriptions-item v-if="detailData.processTime" label="处理时间">
-        {{ formatDate(detailData.processTime) }}
+        {{ formatDateTime(detailData.processTime) }}
       </el-descriptions-item>
     </el-descriptions>
   </Dialog>

@@ -5,7 +5,7 @@
       <el-descriptions-item label="笔记标题">{{ note.title }}</el-descriptions-item>
       <el-descriptions-item label="创建人">{{ note.creatorUserName }}</el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(note.createTime) }}
+        {{ formatDateTime(note.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="笔记目录">{{ note.categoryName }}</el-descriptions-item>
       <el-descriptions-item label="笔记类型">
@@ -38,8 +38,8 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import * as NoteApi from '@/api/oa/note'
 
 defineOptions({ name: 'OaNoteDetail' })

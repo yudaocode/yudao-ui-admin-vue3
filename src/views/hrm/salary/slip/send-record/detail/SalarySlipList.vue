@@ -117,8 +117,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance, TableInstance } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import * as SalarySlipApi from '@/api/hrm/salary/slip'
 import { DeptSelect } from '@/views/system/dept/components'
 import { useBatchOperation } from '@/views/hrm/utils/batch'

@@ -2,7 +2,7 @@
 import type { Demo03Grade } from '@/api/infra/demo/demo03/inner'
 
 import { getDemo03GradeByStudentId } from '@/api/infra/demo/demo03/inner'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 const props = defineProps<{
   studentId: number // 学生编号

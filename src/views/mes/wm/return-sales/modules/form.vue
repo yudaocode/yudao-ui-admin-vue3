@@ -14,7 +14,8 @@ import {
   updateReturnSales
 } from '@/api/mes/wm/return-sales'
 import { MdClientSelect } from '@/views/mes/md/client/components'
-import { MesAutoCodeRuleCode, MesWmReturnSalesStatusEnum } from '@/views/mes/utils/constants'
+import { MesAutoCodeRuleCode } from '@/utils/constants'
+import { MesWmReturnSalesStatusEnum } from '@/views/mes/utils/constants'
 
 import ReturnSalesLineList from './line-list.vue'
 

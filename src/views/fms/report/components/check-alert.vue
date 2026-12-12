@@ -3,7 +3,7 @@ import type { FmsBalanceSheetCheckRespVO } from '@/api/fms/report/balance-sheet'
 import type { FmsCashFlowCheckRespVO } from '@/api/fms/report/cash-flow-statement'
 import type { FmsIncomeStatementCheckRespVO } from '@/api/fms/report/income-statement'
 
-import { FMS_REPORT_TYPE } from '@/views/fms/utils/constants'
+import { FMS_REPORT_TYPE } from '@/utils/constants'
 import { formatMoney } from '@/views/fms/utils/format'
 
 defineOptions({ name: 'FmsReportCheckAlert' })

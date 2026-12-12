@@ -21,10 +21,10 @@
             <dict-tag :type="DICT_TYPE.OA_TASK_STATUS" :value="task.status ?? ''" />
           </el-descriptions-item>
           <el-descriptions-item label="开始时间">
-            {{ formatDate(task.startTime) }}
+            {{ formatDateTime(task.startTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="结束时间">
-            {{ formatDate(task.endTime) }}
+            {{ formatDateTime(task.endTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="是否置顶">
             <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="task.top ?? false" />
@@ -124,12 +124,11 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
 import * as TaskApi from '@/api/oa/task'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { formatDateTime, dateFormatter } from '@/utils/date'
 
 import { getTaskStatusProgress } from '@/views/oa/utils/format'
-import { OA_TASK_STATUS } from '@/views/oa/utils/constants'
 import OaTaskFeedbackForm from './OaTaskFeedbackForm.vue'
 
 defineOptions({ name: 'OaTaskDetail' })

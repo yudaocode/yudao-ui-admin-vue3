@@ -4,9 +4,9 @@ import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import { useRouter } from 'vue-router'
 
 import { getDeviceLocationList } from '@/api/iot/device/device'
-import { loadBaiduMapSdk } from '@/components/Map/src/utils'
-import { DICT_TYPE, getDictObj, getIntDictOptions } from '@/utils/dict'
-import { DeviceStateEnum } from '@/views/iot/utils/constants'
+import { loadBaiduMapSdk } from '@/components/map/utils'
+import { DICT_TYPE, DeviceStateEnum } from '@/utils/constants'
+import { getDictObj, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'DeviceMapCard' })
 

@@ -11,7 +11,7 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { createOtaFirmware, getOtaFirmware, updateOtaFirmware } from '@/api/iot/ota/firmware'
 import { getSimpleProductList } from '@/api/iot/product/product'
-import { UploadFile } from '@/components/UploadFile'
+import { FileUpload } from '@/components/upload'
 
 defineOptions({ name: 'IoTOtaFirmwareForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -133,11 +133,11 @@ defineExpose({ open })
         <el-input v-model="formData.version" placeholder="请输入版本号" />
       </el-form-item>
       <el-form-item label="固件文件" prop="fileUrl" v-if="formType === 'create'">
-        <UploadFile
+        <FileUpload
           v-model="formData.fileUrl"
-          :file-type="['bin', 'zip', 'pdf']"
-          :file-size="50"
-          :limit="1"
+          :accept="['bin', 'zip', 'pdf']"
+          :max-size="50"
+          :max-number="1"
         />
       </el-form-item>
       <!-- 更新时显示只读信息 -->

@@ -13,9 +13,9 @@ import {
   exportProductReceipt,
   getProductReceiptPage
 } from '@/api/mes/wm/product-receipt'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
 import { MesWmProductReceiptStatusEnum } from '@/views/mes/utils/constants'

@@ -8,7 +8,7 @@ import type { BpmTaskPageReqVO, BpmTaskRespVO } from '@/api/bpm/task'
 import { getSimpleCategoryList } from '@/api/bpm/category'
 import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
 import { getTaskRevisionPage, getTaskTodoPage } from '@/api/bpm/task'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmTodoTask' })
 

@@ -82,7 +82,7 @@
 </template>
 
 <script lang="ts" setup>
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import type { HrmAttendanceDailyDetailVO } from '@/api/hrm/attendance/statistics'
 
 defineOptions({ name: 'HrmPortalAttendanceCalendar' })

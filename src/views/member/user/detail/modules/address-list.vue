@@ -2,8 +2,8 @@
 import type { AddressRespVO } from '@/api/member/address'
 
 import { getAddressList } from '@/api/member/address'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 const { userId } = defineProps<{ userId: number }>()
 

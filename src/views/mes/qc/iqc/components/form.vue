@@ -6,11 +6,11 @@ import type { MesQcIqcRespVO, MesQcIqcSaveReqVO } from '@/api/mes/qc/iqc'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createIqc, finishIqc, getIqc, updateIqc } from '@/api/mes/qc/iqc'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesQcStatusEnum, MesQcTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 import { QcIndicatorResultList } from '@/views/mes/qc/indicator-result/components'
-import { MesAutoCodeRuleCode, MesQcStatusEnum, MesQcTypeEnum } from '@/views/mes/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import IqcLineList from './line-list.vue'

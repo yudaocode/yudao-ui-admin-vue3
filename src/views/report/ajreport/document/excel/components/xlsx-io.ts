@@ -11,7 +11,7 @@
  *    解析出的工作簿在 AJ 里不能正常保存时（同工作台保存前的 checkContract）拒绝导入。两种方式都不自动换另一种方式
  */
 import { importDocument } from '@/api/report/ajreport/document'
-import { AJ_REPORT_TYPE } from '../../../utils/constants'
+import { AJ_REPORT_TYPE } from '@/utils/constants'
 import type { UniverSheetsIo } from './univer-runtime'
 import { checkContract, summarizeContract } from './univer-workbench'
 import { parseSnapshot } from './view-config'

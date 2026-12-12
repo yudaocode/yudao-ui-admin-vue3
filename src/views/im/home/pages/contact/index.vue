@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FriendLite, FriendRequest, Group, GroupLite, User } from '../../types'
 import { computed, onMounted, ref, watch } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
 import { useRouter } from 'vue-router'
 
@@ -17,7 +17,7 @@ import { useConversationStore } from '../../store/conversation-store'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'
 import { getFriendDisplayName, getGroupDisplayName, isGroupQuit } from '../../../utils/user'
-import { ImConversationType } from '../../../utils/constants'
+import { ImConversationType } from '@/utils/constants'
 import { StorageKeys } from '../../../utils/db'
 
 defineOptions({ name: 'ImContactPage' })

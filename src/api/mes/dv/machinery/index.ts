@@ -44,6 +44,13 @@ export interface MesDvMachineryRespVO {
   createTime: Date // 创建时间
 }
 
+/** MES 设备台账导入 Response VO */
+export interface MesDvMachineryImportRespVO {
+  createCodes: string[] // 创建成功的设备编码数组
+  updateCodes: string[] // 更新成功的设备编码数组
+  failureCodes: Record<string, string> // 导入失败的设备集合，key 为设备编码，value 为失败原因
+}
+
 /** 查询设备分页 */
 export const getMachineryPage = async (params: MesDvMachineryPageReqVO) => {
   return await request.get<PageResult<MesDvMachineryRespVO[]>>({
@@ -80,4 +87,13 @@ export const exportMachinery = async (params: MesDvMachineryPageReqVO) => {
 /** 下载设备导入模板 */
 export const importMachineryTemplate = async () => {
   return await request.download({ url: `/mes/dv/machinery/get-import-template` })
+}
+
+/** 导入设备 */
+export const importMachinery = async (file: File, updateSupport: boolean) => {
+  return await request.post<MesDvMachineryImportRespVO>({
+    url: '/mes/dv/machinery/import',
+    data: { file, updateSupport },
+    headersType: 'multipart/form-data'
+  })
 }

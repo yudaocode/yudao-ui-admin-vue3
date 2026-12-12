@@ -2,18 +2,26 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ErpWarehousePageReqVO, ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
+import type {
+  ErpImportRespVO,
+  ErpWarehousePageReqVO,
+  ErpWarehouseRespVO
+} from '@/api/erp/stock/warehouse'
 
 import {
   deleteWarehouse,
   exportWarehouse,
   getWarehousePage,
+  importWarehouse,
+  importWarehouseTemplate,
   updateWarehouseDefaultStatus
 } from '@/api/erp/stock/warehouse'
+import { ExcelImportForm, formatExcelImportSummary } from '@/components/excel-import-form'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import WarehouseForm from './modules/form.vue'
 
@@ -80,6 +88,11 @@ async function handleDelete(id: number) {
 /** 导入仓库 */
 function handleImport() {
   importFormRef.value?.open()
+}
+
+/** 拼接导入结果，失败原因最多展示 10 条 */
+function formatImportResult(result: ErpImportRespVO) {
+  return formatExcelImportSummary(result, 10)
 }
 
 /** 导出仓库 */
@@ -250,10 +263,12 @@ onMounted(handleQuery)
   <!-- 导入弹窗 -->
   <ExcelImportForm
     ref="importFormRef"
-    action="/erp/warehouse"
     title="仓库导入"
-    businessName="仓库"
-    templateFileName="仓库导入模板.xls"
+    :import-api="importWarehouse"
+    :template-api="importWarehouseTemplate"
+    template-file-name="仓库导入模板.xls"
+    update-support-text="是否更新已经存在的仓库数据"
+    :format-result="formatImportResult"
     @success="handleRefresh"
   />
 </template>

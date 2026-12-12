@@ -5,7 +5,7 @@ import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 import { getProject } from '@/api/pms/pm/project'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { parseId } from '@/utils/id'
-import { PmsProjectStatus } from '@/views/pms/pm/utils/constants'
+import { PmsProjectStatus } from '@/utils/constants'
 
 import ProjectAnnouncementList from './modules/announcement-list.vue'
 import ProjectBasicInfo from './modules/basic-info.vue'

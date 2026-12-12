@@ -7,9 +7,8 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { deleteWarehouse, getWarehousePage } from '@/api/mes/wm/warehouse'
 import { getSimpleUserList } from '@/api/system/user'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
+import { DICT_TYPE, BarcodeBizTypeEnum } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 import WarehouseForm from './modules/form.vue'

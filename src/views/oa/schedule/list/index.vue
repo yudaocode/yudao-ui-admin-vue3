@@ -154,9 +154,10 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as ScheduleApi from '@/api/oa/schedule'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
 import { OaScheduleForm, OaScheduleDetail } from './components'
 

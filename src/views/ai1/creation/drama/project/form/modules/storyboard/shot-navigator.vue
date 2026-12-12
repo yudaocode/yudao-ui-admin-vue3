@@ -3,8 +3,7 @@
 import type { AiDramaLocationRespVO } from '@/api/ai1/creation/drama/asset'
 import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { AiDramaStatusEnum } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiDramaStatusEnum } from '@/utils/constants'
 
 defineOptions({ name: 'AiDramaShotNavigator' })
 

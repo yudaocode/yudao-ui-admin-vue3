@@ -20,19 +20,20 @@ import {
   updateWorkItemStatus
 } from '@/api/pms/pm/workitem'
 import { getWorkItemStatusList } from '@/api/pms/pm/workitem/status'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  PmsProjectType,
+  PmsWorkItemLifecycleStatus,
+  PmsWorkItemStatusType
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { formatDate, dateFormatter } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { getAllPageItems } from '@/utils/page'
 import { checkPermi } from '@/utils/permission'
 import { IterationSelect } from '@/views/pms/pm/iteration/components'
 import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
-import {
-  PmsProjectType,
-  PmsWorkItemLifecycleStatus,
-  PmsWorkItemStatusType
-} from '@/views/pms/pm/utils/constants'
 import {
   getPriorityColor,
   getPriorityName,

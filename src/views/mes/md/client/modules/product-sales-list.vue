@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { getProductSalesPage } from '@/api/mes/wm/product-sales'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter2 } from '@/utils/date'
 import { ProductSalesForm } from '@/views/mes/wm/product-sales/components'
 
 defineOptions({ name: 'ClientProductSalesList' })

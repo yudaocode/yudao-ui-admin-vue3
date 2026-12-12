@@ -37,9 +37,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, HrmRecruitCandidateStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
-import { HrmRecruitCandidateStatus } from '@/views/hrm/utils/constants'
 import { useBatchOperation } from '@/views/hrm/utils/batch'
 
 defineOptions({ name: 'HrmRecruitCandidateCleanForm' })

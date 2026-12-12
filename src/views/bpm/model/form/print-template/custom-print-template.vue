@@ -1,38 +1,35 @@
 <script lang="ts" setup>
-import type { IDomEditor } from '@wangeditor-next/editor'
+import type { Ref } from 'vue'
+import type { Editor as TinymceEditor } from 'tinymce'
+import type { MentionItem } from './tinymce-plugin'
 
-import { Editor, Toolbar } from '@wangeditor-next/editor-for-vue'
-
-import { setupWangEditorPlugin } from '@/views/bpm/model/form/print-template'
-
-import MentionModal from './mention-modal.vue'
+import { setupTinyPlugins } from './tinymce-plugin'
 
 const emit = defineEmits<{ confirm: [template: string] }>()
 
-// wangEditor 插件注册（流程记录、@mention）：需在创建编辑器之前完成
-setupWangEditorPlugin()
+const formFields = inject<Ref<Array<{ field: string; title: string }>>>('formFieldsObj')
 
 const dialogVisible = ref(false)
-const isShowModal = ref(false) // 是否展示 @mention 选择框
-const editorRef = shallowRef<IDomEditor>()
-const editorId = ref('wangEditor-1')
-const toolbarConfig = {
-  excludeKeys: ['group-video'],
-  insertKeys: {
-    index: 31,
-    keys: ['ProcessRecordMenu']
-  }
-}
-const editorConfig = {
-  placeholder: '请输入内容...',
-  EXTEND_CONF: {
-    mentionConfig: {
-      showModal,
-      hideModal
-    }
-  }
-}
-const valueHtml = ref()
+const valueHtml = ref('')
+const mentionList = computed<MentionItem[]>(() => [
+  { id: 'startUser', name: '发起人' },
+  { id: 'startUserDept', name: '发起人部门' },
+  { id: 'processName', name: '流程名称' },
+  { id: 'processNum', name: '流程编号' },
+  { id: 'startTime', name: '发起时间' },
+  { id: 'endTime', name: '结束时间' },
+  { id: 'processStatus', name: '流程状态' },
+  { id: 'printUser', name: '打印人' },
+  { id: 'printTime', name: '打印时间' },
+  ...(formFields?.value || []).map((item) => ({ id: item.field, name: `[表单]${item.title}` }))
+]) // 提供给 @ 自动补全的字段（默认字段 + 表单字段）
+const editorPlugins = 'link importcss table code preview lists' // 打印模板只需基础排版与表格，与 Vben 保持一致
+const editorToolbar =
+  'undo redo | styles fontsize | bold italic underline | alignleft aligncenter alignright | link table | processrecord code preview'
+const editorOptions = {
+  menubar: false,
+  setup: (editor: TinymceEditor) => setupTinyPlugins(editor, () => mentionList.value)
+} // 注册流程记录按钮和 @ 自动补全
 
 /** 打开模板编辑弹窗 */
 async function open(template: string) {
@@ -45,47 +42,6 @@ function handleConfirm() {
   emit('confirm', valueHtml.value)
   dialogVisible.value = false
 }
-
-/** 展示 @mention 选择框 */
-function showModal() {
-  isShowModal.value = true
-}
-
-/** 隐藏 @mention 选择框 */
-function hideModal() {
-  isShowModal.value = false
-}
-
-/** 插入 @mention 节点 */
-function insertMention(id: any, name: any) {
-  const mentionNode = {
-    type: 'mention',
-    value: name,
-    info: { id },
-    children: [{ text: '' }]
-  }
-  const editor = editorRef.value
-  if (editor) {
-    editor.restoreSelection()
-    editor.deleteBackward('character')
-    editor.insertNode(mentionNode)
-    editor.move(1)
-  }
-}
-
-/** 编辑器创建完成 */
-function handleCreated(editor: IDomEditor) {
-  editorRef.value = editor
-}
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  const editor = editorRef.value
-  if (editor == null) {
-    return
-  }
-  editor.destroy()
-})
 
 defineExpose({ open })
 </script>
@@ -100,24 +56,14 @@ defineExpose({ open })
         :closable="false"
       />
     </div>
-    <div class="m-10px border border-[#ccc] border-solid">
-      <Toolbar
-        class="border-b border-b-[#ccc] border-b-solid"
-        :editor="editorRef"
-        :editorId="editorId"
-        :defaultConfig="toolbarConfig"
-      />
+    <div class="m-10px">
       <Editor
-        class="h-500px overflow-y-hidden"
         v-model="valueHtml"
-        :defaultConfig="editorConfig"
-        :editorId="editorId"
-        @on-created="handleCreated"
-      />
-      <MentionModal
-        v-if="isShowModal"
-        @hide-mention-modal="hideModal"
-        @insert-mention="insertMention"
+        :height="500"
+        :options="editorOptions"
+        :plugins="editorPlugins"
+        :show-image-upload="false"
+        :toolbar="editorToolbar"
       />
     </div>
     <div class="float-right mr-10px">
@@ -126,5 +72,3 @@ defineExpose({ open })
     </div>
   </el-dialog>
 </template>
-
-<style src="@wangeditor-next/editor/dist/css/style.css"></style>

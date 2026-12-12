@@ -32,7 +32,8 @@ import {
 import { getKnowledgeLibrary } from '@/api/pms/kb/library'
 import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
 import { isPositiveId, parseId } from '@/utils/id'
-import { PmsKnowledgeObjectType, PmsKnowledgeRootId } from '@/views/pms/kb/utils/constants'
+import { PmsKnowledgeObjectType } from '@/utils/constants'
+import { PmsKnowledgeRootId } from '@/views/pms/kb/utils/constants'
 import { canEditKnowledgeContent } from '@/views/pms/kb/utils/permission'
 
 import { KnowledgeMemberForm } from '../library/components'

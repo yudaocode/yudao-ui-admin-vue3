@@ -4,7 +4,7 @@ import { SolarDay } from 'tyme4ts'
 
 import type { CalCalendarDayVO } from '@/api/mes/cal/calendar'
 
-import { MesCalShiftTypeEnum } from '@/views/mes/utils/constants'
+import { MesCalShiftTypeEnum } from '@/utils/constants'
 
 const props = defineProps<{
   day: string // 日期，格式 yyyy-MM-dd

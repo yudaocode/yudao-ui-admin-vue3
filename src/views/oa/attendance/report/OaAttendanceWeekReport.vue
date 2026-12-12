@@ -92,8 +92,8 @@
 import dayjs from 'dayjs'
 import { checkPermi } from '@/utils/permission'
 import OaAttendanceForm from '../list/OaAttendanceForm.vue'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { OA_ATTENDANCE_TYPE } from '@/views/oa/utils/constants'
+import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 import * as AttendanceApi from '@/api/oa/attendance'
 import { UserSelectV2 } from '@/views/system/user/components'
 

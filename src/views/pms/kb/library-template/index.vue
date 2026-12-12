@@ -11,8 +11,9 @@ import {
   deleteKnowledgeLibraryTemplate,
   getKnowledgeLibraryTemplatePage
 } from '@/api/pms/kb/library/template'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import KnowledgeLibraryTemplateForm from './modules/form.vue'
 

@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { IotDataRulePageReqVO, IotDataRuleRespVO } from '@/api/iot/rule/data/rule'
 
 import { deleteDataRule, getDataRulePage } from '@/api/iot/rule/data/rule'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import DataRuleForm from './modules/form.vue'
 

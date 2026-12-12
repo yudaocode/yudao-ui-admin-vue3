@@ -9,8 +9,8 @@ import {
   getProductCategory,
   updateProductCategory
 } from '@/api/iot/product/category'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'ProductCategoryForm' })
 const emit = defineEmits<{ success: [] }>()

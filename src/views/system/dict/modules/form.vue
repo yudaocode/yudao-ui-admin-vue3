@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { DictTypeSaveReqVO } from '@/api/system/dict/dict.type'
 
 import { createDictType, getDictType, updateDictType } from '@/api/system/dict/dict.type'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemDictTypeForm' })
 const emit = defineEmits<{ success: [] }>()

@@ -6,7 +6,7 @@ import {
   getUserCumulate,
   getUserSummary
 } from '@/api/mp/statistics'
-import { addTime, beginOfDay, betweenDay, endOfDay, formatDate } from '@/utils/formatTime'
+import { formatDate, formatDateTime, addTime, beginOfDay, betweenDay, endOfDay } from '@/utils/date'
 import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
 
 defineOptions({ name: 'MpStatistics' })
@@ -198,7 +198,7 @@ async function initUserSummaryChart() {
     // 用户增减数据
     const data = await getUserSummary({
       accountId: accountId.value,
-      date: [formatDate(dateRange.value[0]), formatDate(dateRange.value[1])]
+      date: [formatDateTime(dateRange.value[0]), formatDateTime(dateRange.value[1])]
     })
     // 横坐标
     userSummaryOption.xAxis.data = xAxisDate.value
@@ -221,7 +221,7 @@ async function initUserCumulateChart() {
   try {
     const data = await getUserCumulate({
       accountId: accountId.value,
-      date: [formatDate(dateRange.value[0]), formatDate(dateRange.value[1])]
+      date: [formatDateTime(dateRange.value[0]), formatDateTime(dateRange.value[1])]
     })
     userCumulateOption.xAxis.data = xAxisDate.value
     // 按统计日期对齐，缺失日期补零
@@ -243,7 +243,7 @@ async function initUpstreamMessageChart() {
   try {
     const data = await getUpstreamMessage({
       accountId: accountId.value,
-      date: [formatDate(dateRange.value[0]), formatDate(dateRange.value[1])]
+      date: [formatDateTime(dateRange.value[0]), formatDateTime(dateRange.value[1])]
     })
     upstreamMessageOption.xAxis.data = xAxisDate.value
     // 按统计日期对齐，缺失日期补零
@@ -268,7 +268,7 @@ async function interfaceSummaryChart() {
   try {
     const data = await getInterfaceSummary({
       accountId: accountId.value,
-      date: [formatDate(dateRange.value[0]), formatDate(dateRange.value[1])]
+      date: [formatDateTime(dateRange.value[0]), formatDateTime(dateRange.value[1])]
     })
     interfaceSummaryOption.xAxis.data = xAxisDate.value
     // 按统计日期对齐，缺失日期补零

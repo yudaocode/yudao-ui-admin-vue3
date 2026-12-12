@@ -5,9 +5,9 @@ import type { EChartsOption } from 'echarts'
 import dayjs from 'dayjs'
 
 import { getOrderCountTrendComparison } from '@/api/mall/statistics/trade'
-import { CardTitle } from '@/components/Card'
+import { CardTitle } from '@/components/card'
 import { fenToYuanNumber } from '@/utils'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 
 /** 交易量趋势 */
 defineOptions({ name: 'TradeTrendCard' })

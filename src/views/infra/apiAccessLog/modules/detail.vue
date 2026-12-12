@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { ApiAccessLogRespVO } from '@/api/infra/api-access-log'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'ApiAccessLogDetail' })
 
@@ -51,7 +51,7 @@ defineExpose({ open })
         {{ detailData.responseBody }}
       </el-descriptions-item>
       <el-descriptions-item label="请求时间">
-        {{ formatDate(detailData.beginTime) }} ~ {{ formatDate(detailData.endTime) }}
+        {{ formatDateTime(detailData.beginTime) }} ~ {{ formatDateTime(detailData.endTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="请求耗时">{{ detailData.duration }} ms</el-descriptions-item>
       <el-descriptions-item label="操作结果">

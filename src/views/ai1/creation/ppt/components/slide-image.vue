@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { AiPptRespVO } from '@/api/ai1/creation/ppt'
 
-import { AiPptStatusEnum } from '@/views/ai1/utils/constants'
+import { AiPptStatusEnum } from '@/utils/constants'
 
 type Slide = NonNullable<AiPptRespVO['slides']>[number] // 幻灯片
 

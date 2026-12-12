@@ -6,7 +6,7 @@ import { onMounted, ref } from 'vue'
 import { Check, DocumentCopy } from '@element-plus/icons-vue'
 import { useClipboard, useVModel } from '@vueuse/core'
 
-import { IotDataSinkTypeEnum } from '@/api/iot/rule/data/sink'
+import { IotDataSinkTypeEnum } from '@/utils/constants'
 import { useMessage } from '@/hooks/web/useMessage'
 import { isEmpty } from '@/utils/is'
 

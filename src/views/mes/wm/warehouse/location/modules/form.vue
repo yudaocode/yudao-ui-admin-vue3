@@ -16,7 +16,7 @@ import {
   updateAreaByLocationId,
   updateWarehouseLocation
 } from '@/api/mes/wm/warehouse/location'
-import { BarcodeBizTypeEnum, MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import { BarcodeBizTypeEnum, MesAutoCodeRuleCode } from '@/utils/constants'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 defineOptions({ name: 'LocationForm' })

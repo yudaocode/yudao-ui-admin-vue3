@@ -5,10 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { MesTmToolPageReqVO, MesTmToolRespVO } from '@/api/mes/tm/tool'
 
 import { deleteTool, exportTool, getToolPage } from '@/api/mes/tm/tool'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, MesMaintenTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
-import { MesMaintenTypeEnum } from '@/views/mes/utils/constants'
+import { formatDateTime, dateFormatter } from '@/utils/date'
 
 import ToolForm from './modules/form.vue'
 import { TmToolTypeList } from './type/components'
@@ -224,7 +224,7 @@ onMounted(handleRefresh)
           <el-table-column label="下次保养" align="center" width="200">
             <template #default="scope">
               <span v-if="scope.row.maintenType === MesMaintenTypeEnum.REGULAR">
-                {{ scope.row.nextMaintenDate ? formatDate(scope.row.nextMaintenDate) : '-' }}
+                {{ scope.row.nextMaintenDate ? formatDateTime(scope.row.nextMaintenDate) : '-' }}
               </span>
               <span v-else-if="scope.row.maintenType === MesMaintenTypeEnum.USAGE">
                 {{

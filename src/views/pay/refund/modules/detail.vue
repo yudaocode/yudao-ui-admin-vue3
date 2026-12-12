@@ -2,8 +2,8 @@
 import type { PayRefundDetailsRespVO } from '@/api/pay/refund'
 
 import { getRefund } from '@/api/pay/refund'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'PayRefundDetail' })
 
@@ -62,13 +62,13 @@ defineExpose({ open })
         />
       </el-descriptions-item>
       <el-descriptions-item label="退款时间">
-        {{ formatDate(detailData.successTime) }}
+        {{ formatDateTime(detailData.successTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="更新时间">
-        {{ formatDate(detailData.updateTime) }}
+        {{ formatDateTime(detailData.updateTime) }}
       </el-descriptions-item>
     </el-descriptions>
     <!-- 分割线 -->

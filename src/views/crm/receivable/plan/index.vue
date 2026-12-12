@@ -15,9 +15,9 @@ import {
   getReceivablePlanPage
 } from '@/api/crm/receivable/plan'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter, dateFormatter2 } from '@/utils/date'
 import { ReceivableForm } from '@/views/crm/receivable/components'
 
 import { ReceivablePlanForm } from './components'

@@ -157,10 +157,10 @@ defineExpose({ validate })
       />
     </el-form-item>
     <el-form-item label="商品封面图" prop="picUrl">
-      <UploadImg v-model="formData.picUrl" :disabled="isDetail" height="80px" />
+      <ImageUpload v-model="formData.picUrl" :disabled="isDetail" height="80px" />
     </el-form-item>
     <el-form-item label="商品轮播图" prop="sliderPicUrls">
-      <UploadImgs v-model="sliderPicUrls" :disabled="isDetail" />
+      <ImageUpload multiple v-model="sliderPicUrls" :disabled="isDetail" />
     </el-form-item>
   </el-form>
 </template>

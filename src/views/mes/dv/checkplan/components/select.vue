@@ -18,7 +18,7 @@ import { CircleClose, Search } from '@element-plus/icons-vue'
 import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
 
 import { getCheckPlan } from '@/api/mes/dv/check-plan'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 import DvCheckPlanSelectDialog from './select-dialog.vue'
 

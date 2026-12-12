@@ -8,7 +8,7 @@ import WorkflowNodeCard from './workflow-node-card.vue'
 import LoopNodeCard from './loop-node-card.vue'
 import { getWorkflowNodeLabel, summarizeWorkflowNode } from '../utils/node'
 import { getWorkflowLoopStyle, normalizeEdgeIds, sortParentNodesFirst } from '../utils/graph'
-import { AiWorkflowNodeRunStatusEnum, AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
+import { AiWorkflowNodeRunStatusEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 
 defineOptions({ name: 'AiWorkflowRunGraphViewer' })
 

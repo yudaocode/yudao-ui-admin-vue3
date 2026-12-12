@@ -1,7 +1,7 @@
 <!-- 设备选择器组件 -->
 <script setup lang="ts">
 import { getDeviceListByProductId } from '@/api/iot/device/device'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import { DEVICE_SELECTOR_OPTIONS } from '@/views/iot/utils/constants'
 
 defineOptions({ name: 'DeviceSelector' })

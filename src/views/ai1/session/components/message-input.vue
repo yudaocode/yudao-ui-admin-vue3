@@ -1,6 +1,6 @@
 <!-- AI 会话的输入区：消息输入、会话模型、思考档位、联网搜索、附件、发送 / 停止 -->
 <script setup lang="ts">
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum } from '@/utils/constants'
 import { getReasoningLevelLabel } from '@/views/ai1/utils/format'
 import { ModelSelect } from '@/views/ai1/model/components'
 

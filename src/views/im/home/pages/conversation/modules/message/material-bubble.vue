@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { MaterialMessage } from '@/views/im/utils/message'
 import { computed, ref } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { getChannelMaterial } from '@/api/im/channel/material'
 import { parseMessage } from '@/views/im/utils/message'
 import { useConversationStore } from '@/views/im/home/store/conversation-store'
 import { useChannelStore } from '@/views/im/home/store/channel-store'
-import { ImConversationType } from '@/views/im/utils/constants'
+import { ImConversationType } from '@/utils/constants'
 import { openSafeUrl } from '@/utils/url'
 
 const props = defineProps<{

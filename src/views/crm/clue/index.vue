@@ -5,9 +5,9 @@ import type { FormInstance, TabsPaneContext } from 'element-plus'
 import type { CrmCluePageReqVO, CrmClueRespVO } from '@/api/crm/clue'
 
 import { deleteClue, exportClue, getCluePage } from '@/api/crm/clue'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import { ClueForm } from './components'
 

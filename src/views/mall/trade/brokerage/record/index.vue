@@ -8,9 +8,10 @@ import type {
 } from '@/api/mall/trade/brokerage/record'
 
 import { getBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { fenToYuanFormat } from '@/utils/formatter'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'TradeBrokerageRecord' })
 

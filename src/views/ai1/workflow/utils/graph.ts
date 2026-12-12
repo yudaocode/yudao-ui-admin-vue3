@@ -5,7 +5,7 @@
  * 引用格式为 {{节点编号.字段}}，开始节点的字段为参数名，模板节点的字段为 output。
  * 节点类型见 AiWorkflowNodeTypeEnum；大模型、知识检索、条件分支节点的定义见 ./node.ts
  */
-import { AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
+import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { validateWorkflowExtraNode } from './node'
 
 /** 模板节点的输出字段，对应后端 AiWorkflowGraphParser.OUTPUT_TEMPLATE */

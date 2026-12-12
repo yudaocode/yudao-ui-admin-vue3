@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { SocialClientPageReqVO, SocialClientRespVO } from '@/api/system/social/client'
 
 import { deleteSocialClient, getSocialClientPage } from '@/api/system/social/client'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import SocialClientForm from './modules/form.vue'
 

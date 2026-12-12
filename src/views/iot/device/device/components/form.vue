@@ -8,8 +8,8 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 import { createDevice, getDevice, updateDevice } from '@/api/iot/device/device'
 import { getSimpleDeviceGroupList } from '@/api/iot/device/group'
 import { getSimpleProductList } from '@/api/iot/product/product'
-import { MapDialog } from '@/components/Map'
-import { UploadImg } from '@/components/UploadFile'
+import { MapDialog } from '@/components/map'
+import { ImageUpload } from '@/components/upload'
 
 defineOptions({ name: 'IoTDeviceForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -256,7 +256,7 @@ defineExpose({ open })
             <el-input v-model="formData.nickname" placeholder="请输入备注名称" />
           </el-form-item>
           <el-form-item label="设备图片" prop="picUrl">
-            <UploadImg v-model="formData.picUrl" :height="'120px'" :width="'120px'" />
+            <ImageUpload v-model="formData.picUrl" :height="'120px'" :width="'120px'" />
           </el-form-item>
           <el-form-item label="设备分组" prop="groupIds">
             <el-select v-model="formData.groupIds" placeholder="请选择设备分组" multiple clearable>

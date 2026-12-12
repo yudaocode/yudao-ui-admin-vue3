@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Message } from '@/views/im/home/types'
 import { computed, inject } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { useConversationStore } from '@/views/im/home/store/conversation-store'

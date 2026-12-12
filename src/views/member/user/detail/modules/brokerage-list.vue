@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 import type { BrokerageUserPageReqVO, BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
 
 import { getBrokerageUserPage } from '@/api/mall/trade/brokerage/user'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'UserBrokerageList' })
 

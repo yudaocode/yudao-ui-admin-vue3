@@ -6,11 +6,8 @@
 import { getSimpleDictTypeList, type DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
 import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/data-set'
 import type { AjExcelParamConfig, AjExcelViewConfig } from '../../components/view-config'
-import {
-  AJ_EXCEL_PAGE_ORIENTATION,
-  AJ_EXCEL_PAGE_SIZES,
-  AJ_EXCEL_PARAM_TYPE
-} from '../../../../utils/constants'
+import { AJ_EXCEL_PARAM_TYPE } from '@/utils/constants'
+import { AJ_EXCEL_PAGE_ORIENTATION, AJ_EXCEL_PAGE_SIZES } from '../../../../utils/constants'
 
 defineOptions({ name: 'AjExcelViewConfigDialog' })
 

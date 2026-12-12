@@ -6,7 +6,7 @@ import type { MemberUserRespVO } from '@/api/member/user'
 
 import { createBrokerageUser, getBrokerageUser } from '@/api/mall/trade/brokerage/user'
 import { getUser } from '@/api/member/user'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'BrokerageUserCreateForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -155,7 +155,7 @@ defineExpose({ open })
               <el-tag v-else type="info">无</el-tag>
             </el-descriptions-item>
             <el-descriptions-item label="成为推广员的时间">
-              {{ formatDate(userInfo.bindUser?.brokerageTime) }}
+              {{ formatDateTime(userInfo.bindUser?.brokerageTime) }}
             </el-descriptions-item>
           </el-descriptions>
         </el-col>

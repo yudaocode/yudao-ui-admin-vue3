@@ -34,6 +34,13 @@ export interface ErpWarehouseSaveReqVO {
   status: number // 开启状态，参见 CommonStatusEnum 枚举
 }
 
+/** ERP 通用导入 Response VO */
+export interface ErpImportRespVO {
+  createNames: string[] // 创建成功的名称数组
+  updateNames: string[] // 更新成功的名称数组
+  failureNames: Record<string, string> // 导入失败集合，key 为名称，value 为失败原因
+}
+
 /** 查询仓库分页 */
 export const getWarehousePage = async (params: ErpWarehousePageReqVO) => {
   return await request.get<PageResult<ErpWarehouseRespVO[]>>({ url: `/erp/warehouse/page`, params })
@@ -78,4 +85,18 @@ export const deleteWarehouse = async (id: number) => {
 /** 导出仓库 Excel */
 export const exportWarehouse = async (params: ErpWarehousePageReqVO) => {
   return await request.download<Blob>({ url: `/erp/warehouse/export-excel`, params })
+}
+
+/** 下载仓库导入模板 */
+export const importWarehouseTemplate = async () => {
+  return await request.download<Blob>({ url: '/erp/warehouse/get-import-template' })
+}
+
+/** 导入仓库 */
+export const importWarehouse = async (file: File, updateSupport: boolean) => {
+  return await request.post<ErpImportRespVO>({
+    url: '/erp/warehouse/import',
+    data: { file, updateSupport },
+    headersType: 'multipart/form-data'
+  })
 }

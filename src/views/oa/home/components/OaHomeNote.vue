@@ -39,8 +39,8 @@
 <script setup lang="ts">
 import OaHomePanel from './OaHomePanel.vue'
 import * as NoteApi from '@/api/oa/note'
-import { formatDate } from '@/utils/formatTime'
-import { OA_NOTE_TYPE, OA_PRIORITY } from '@/views/oa/utils/constants'
+import { formatDate } from '@/utils/date'
+import { OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
 
 defineOptions({ name: 'OaHomeNote' })
 

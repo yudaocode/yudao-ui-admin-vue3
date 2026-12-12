@@ -85,7 +85,8 @@
   <MailProviderForm ref="formRef" @success="getList" />
 </template>
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as ProviderApi from '@/api/oa/mail/provider'
 import MailProviderForm from './MailProviderForm.vue'
 

@@ -8,9 +8,10 @@ import type {
 } from '@/api/mall/promotion/bargain/bargain-record'
 
 import { getBargainRecordPage } from '@/api/mall/promotion/bargain/bargain-record'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { fenToYuanFormat } from '@/utils/formatter'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import BargainRecordListDialog from './modules/list-dialog.vue'
 

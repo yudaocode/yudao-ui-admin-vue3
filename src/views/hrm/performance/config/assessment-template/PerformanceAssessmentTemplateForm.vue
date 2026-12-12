@@ -41,10 +41,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import * as PerformanceAssessmentTemplateApi from '@/api/hrm/performance/config/assessment-template'
-import {
-  HrmPerformanceScoreCalculation,
-  HrmPerformanceUpperLimitType
-} from '@/views/hrm/utils/constants'
+import { HrmPerformanceScoreCalculation, HrmPerformanceUpperLimitType } from '@/utils/constants'
 import { PerformanceAssessmentConfigEditor } from './components'
 
 /** 绩效考核模板表单 */

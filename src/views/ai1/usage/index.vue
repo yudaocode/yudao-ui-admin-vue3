@@ -2,10 +2,10 @@
 <script setup lang="ts">
 import type { AiUsageReqVO } from '@/api/ai1/usage'
 
-import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
+import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
 import { AgentSelect } from '@/views/ai1/agent/components'
 import { ModelSelect } from '@/views/ai1/model/components'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum } from '@/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import UsageDetailTable from './modules/detail-table.vue'
@@ -33,8 +33,8 @@ const detailRef = ref<InstanceType<typeof UsageDetailTable>>()
 /** 默认时间范围：近 7 天（含今天），与日期快捷选项「最近七天」一致 */
 function getDefaultTimes() {
   return [
-    formatDate(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 6))),
-    formatDate(endOfDay(new Date()))
+    formatDateTime(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 6))),
+    formatDateTime(endOfDay(new Date()))
   ]
 }
 

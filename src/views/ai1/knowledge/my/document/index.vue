@@ -4,7 +4,7 @@ import type { AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
 
 import { useRoute, useRouter } from 'vue-router'
 
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import {
   deleteKnowledgeDocument,
   deleteKnowledgeDocumentList,
@@ -12,7 +12,12 @@ import {
   rechunkKnowledgeDocument,
   reprocessKnowledgeDocumentList
 } from '@/api/ai1/knowledge/document'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  KnowledgeChunkStrategyEnum,
+  KnowledgeDocumentProcessStatusEnum
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import KnowledgeDocumentPreview from './modules/preview.vue'
 import KnowledgeDocumentImages from './modules/images.vue'
@@ -20,9 +25,7 @@ import {
   formatDuration,
   formatFileSize,
   isKnowledgeDocumentProcessing,
-  isKnowledgeDocumentUnfinished,
-  KnowledgeChunkStrategyEnum,
-  KnowledgeDocumentProcessStatusEnum
+  isKnowledgeDocumentUnfinished
 } from '../../constants'
 
 defineOptions({ name: 'KnowledgeDocument' })

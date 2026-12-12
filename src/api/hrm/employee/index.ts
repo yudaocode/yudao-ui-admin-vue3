@@ -343,3 +343,12 @@ export const exportEmployee = async (params: PageParam) => {
 export const importEmployeeTemplate = async () => {
   return await request.download({ url: '/hrm/employee/get-import-template' })
 }
+
+// 导入员工档案
+export const importEmployee = async (file: File, duplicateStrategy: number) => {
+  return await request.post<HrmEmployeeImportRespVO>({
+    url: '/hrm/employee/import',
+    data: { file, duplicateStrategy },
+    headersType: 'multipart/form-data'
+  })
+}

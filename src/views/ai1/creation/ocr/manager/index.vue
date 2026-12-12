@@ -3,9 +3,9 @@
 import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
 
 import { deleteOcr, getOcrPage } from '@/api/ai1/creation/ocr'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiOcrStatusEnum } from '@/utils/constants'
+import { getStrDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 import OcrDetail from './modules/detail.vue'

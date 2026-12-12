@@ -6,7 +6,7 @@ import {
   deleteDemo03GradeList,
   getDemo03GradePage
 } from '@/api/infra/demo/demo03/erp'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { isEmpty } from '@/utils/is'
 
 import Demo03GradeForm from './demo03-grade-form.vue'

@@ -64,7 +64,7 @@
 <script lang="ts" setup>
 import dayjs from 'dayjs'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import * as AttendanceStatisticsApi from '@/api/hrm/portal/attendance/statistics'
 import { checkHrmPortalAccess } from '@/views/hrm/utils/employee'
 import { formatHrmDays } from '@/views/hrm/utils/format'

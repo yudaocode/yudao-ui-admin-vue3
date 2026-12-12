@@ -1,16 +1,17 @@
 <!-- 数据报表新增和编辑表单：Excel、Word、PDF 共用，基本信息和可见范围，设计内容在各类型设计器里 -->
 <script lang="ts" setup>
-import { UploadImg } from '@/components/UploadFile'
+import { ImageUpload } from '@/components/upload'
 import { createDocument, getDocument, updateDocument } from '@/api/report/ajreport/document'
 import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import {
-  AJ_CODE_PATTERN,
+  DICT_TYPE,
+  CommonStatusEnum,
   AJ_DOCUMENT_TYPES,
   AJ_REPORT_TYPE,
   AJ_VIEW_SCOPE
-} from '../../utils/constants'
+} from '@/utils/constants'
+import { AJ_CODE_PATTERN } from '../../utils/constants'
 import { ViewScopeFormItems } from '../../components'
 
 defineOptions({ name: 'ReportAjDocumentForm' })
@@ -175,7 +176,7 @@ defineExpose({ open }) // 提供打开弹窗的方法
         </el-radio-group>
       </el-form-item>
       <el-form-item label="缩略图" prop="picUrl">
-        <UploadImg v-model="formData.picUrl" height="120px" width="200px" />
+        <ImageUpload v-model="formData.picUrl" height="120px" width="200px" />
       </el-form-item>
       <!-- 可见范围：有更新权限、能打开这张报表的人都可以改 -->
       <ViewScopeFormItems

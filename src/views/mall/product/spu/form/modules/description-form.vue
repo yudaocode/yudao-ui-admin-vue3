@@ -5,7 +5,6 @@ import type { PropType } from 'vue'
 
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 
-import { Editor } from '@/components/Editor'
 import { copyValueToTarget } from '@/utils'
 import { propTypes } from '@/utils/propTypes'
 

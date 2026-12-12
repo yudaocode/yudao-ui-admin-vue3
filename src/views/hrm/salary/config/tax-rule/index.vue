@@ -88,7 +88,7 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import * as SalaryTaxRuleApi from '@/api/hrm/salary/config/tax-rule'
 import { HrmSalaryTaxCycleTypeOptions } from '@/views/hrm/utils/constants'
 import SalaryTaxRuleForm from './SalaryTaxRuleForm.vue'

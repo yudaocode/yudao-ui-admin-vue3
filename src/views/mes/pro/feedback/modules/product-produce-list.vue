@@ -1,7 +1,7 @@
 <!-- 产品产出记录行列表（只读，带分页） -->
 <script lang="ts" setup>
 import { getProductProduceLinePage } from '@/api/mes/wm/product-produce/line'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'ProductProduceList' })
 

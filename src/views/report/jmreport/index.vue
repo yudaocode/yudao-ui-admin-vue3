@@ -1,6 +1,7 @@
 <!-- 积木报表页 -->
 <script lang="ts" setup>
 import { getRefreshToken } from '@/utils/auth'
+import { IFrame } from '@/components/iframe'
 
 defineOptions({ name: 'JimuReport' })
 

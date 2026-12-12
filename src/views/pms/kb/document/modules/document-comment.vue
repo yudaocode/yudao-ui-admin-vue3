@@ -10,7 +10,7 @@ import {
   getKnowledgeDocumentCommentList
 } from '@/api/pms/kb/interaction/comment'
 import { useUserStore } from '@/store/modules/user'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'PmsKnowledgeDocumentComment' })
 const props = defineProps<{ documentId: number }>()
@@ -161,7 +161,7 @@ watch(
         <div class="flex items-center gap-10px">
           <span class="font-500">{{ comment.userName }}</span>
           <span class="text-12px text-[var(--el-text-color-secondary)]">
-            {{ formatDate(comment.createTime) }}
+            {{ formatDateTime(comment.createTime) }}
           </span>
         </div>
         <div class="mt-6px whitespace-pre-wrap break-all">{{ comment.content }}</div>
@@ -190,7 +190,7 @@ watch(
             <div class="flex items-center gap-10px">
               <span class="font-500">{{ reply.userName }}</span>
               <span class="text-12px text-[var(--el-text-color-secondary)]">
-                {{ formatDate(reply.createTime) }}
+                {{ formatDateTime(reply.createTime) }}
               </span>
             </div>
             <div

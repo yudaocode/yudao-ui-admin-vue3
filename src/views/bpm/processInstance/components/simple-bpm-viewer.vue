@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import type { SimpleFlowNode } from '@/components/SimpleProcessDesignerV2/src/consts'
+import type { SimpleFlowNode } from '@/views/bpm/components/simple-process-design/consts'
 
-import { SimpleProcessViewer } from '@/components/SimpleProcessDesignerV2/src/'
-import { NodeType } from '@/components/SimpleProcessDesignerV2/src/consts'
+import { SimpleProcessViewer } from '@/views/bpm/components/simple-process-design'
+import { NodeType } from '@/views/bpm/components/simple-process-design/consts'
 import { BpmTaskStatusEnum } from '@/utils/constants'
 import { propTypes } from '@/utils/propTypes'
 

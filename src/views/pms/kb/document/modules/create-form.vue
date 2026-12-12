@@ -4,7 +4,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PmsKnowledgeDocumentCreateReqVO } from '@/api/pms/kb/content/document'
 
 import { createKnowledgeDocument } from '@/api/pms/kb/content/document'
-import { PmsKnowledgeDocumentType, PmsKnowledgeRootId } from '@/views/pms/kb/utils/constants'
+import { PmsKnowledgeDocumentType } from '@/utils/constants'
+import { PmsKnowledgeRootId } from '@/views/pms/kb/utils/constants'
 
 defineOptions({ name: 'PmsKnowledgeDocumentCreateForm' })
 const emit = defineEmits<{ success: [] }>()

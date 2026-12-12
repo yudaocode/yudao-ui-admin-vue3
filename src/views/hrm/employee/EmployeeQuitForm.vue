@@ -102,7 +102,7 @@ import {
   HrmEmployeeQuitType,
   HrmEmployeeQuitTypeOptions,
   HrmEmployeeEntryStatus
-} from '@/views/hrm/utils/constants'
+} from '@/utils/constants'
 
 defineOptions({ name: 'HrmEmployeeQuitForm' })
 

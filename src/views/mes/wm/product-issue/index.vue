@@ -14,9 +14,10 @@ import {
   getProductIssuePage,
   submitProductIssue
 } from '@/api/mes/wm/product-issue'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import { MesWmProductIssueStatusEnum } from '@/views/mes/utils/constants'
 
 import ProductIssueForm from './modules/form.vue'

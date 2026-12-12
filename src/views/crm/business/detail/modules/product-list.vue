@@ -3,7 +3,7 @@
 import type { CrmBusinessRespVO } from '@/api/crm/business'
 
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 const { business } = defineProps<{
   business: CrmBusinessRespVO

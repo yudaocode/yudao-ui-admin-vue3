@@ -5,16 +5,12 @@ import type { FormInstance } from 'element-plus'
 import type { CrmPerformanceConfigRespVO } from '@/api/crm/performance/config'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import {
-  deletePerformanceConfig,
-  getPerformanceConfigPage,
-  PerformanceConfigObjectTypeEnum
-} from '@/api/crm/performance/config'
-import { BizTypeEnum } from '@/api/crm/permission'
+import { PerformanceConfigObjectTypeEnum, BizTypeEnum } from '@/utils/constants'
+import { deletePerformanceConfig, getPerformanceConfigPage } from '@/api/crm/performance/config'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 import PerformanceConfigForm from './modules/form.vue'

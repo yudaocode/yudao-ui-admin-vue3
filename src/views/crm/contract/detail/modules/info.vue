@@ -3,8 +3,8 @@
 import type { CrmContractRespVO } from '@/api/crm/contract'
 
 import { erpPriceInputFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'ContractDetailsInfo' })
 defineProps<{
@@ -30,13 +30,13 @@ const activeNames = ref(['contractInfo', 'systemInfo'])
             {{ erpPriceInputFormatter(contract.totalPrice) }}
           </el-descriptions-item>
           <el-descriptions-item label="下单时间">
-            {{ formatDate(contract.orderDate) }}
+            {{ formatDateTime(contract.orderDate) }}
           </el-descriptions-item>
           <el-descriptions-item label="合同开始时间">
-            {{ formatDate(contract.startTime) }}
+            {{ formatDateTime(contract.startTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="合同结束时间">
-            {{ formatDate(contract.endTime) }}
+            {{ formatDateTime(contract.endTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="客户签约人">
             {{ contract.signContactName }}
@@ -59,16 +59,16 @@ const activeNames = ref(['contractInfo', 'systemInfo'])
         <el-descriptions :column="4">
           <el-descriptions-item label="负责人">{{ contract.ownerUserName }}</el-descriptions-item>
           <el-descriptions-item label="最后跟进时间">
-            {{ formatDate(contract.contactLastTime) }}
+            {{ formatDateTime(contract.contactLastTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="">&nbsp;</el-descriptions-item>
           <el-descriptions-item label="">&nbsp;</el-descriptions-item>
           <el-descriptions-item label="创建人">{{ contract.creatorName }}</el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ formatDate(contract.createTime) }}
+            {{ formatDateTime(contract.createTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="更新时间">
-            {{ formatDate(contract.updateTime) }}
+            {{ formatDateTime(contract.updateTime) }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>

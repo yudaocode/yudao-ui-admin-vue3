@@ -3,10 +3,9 @@
 import type { CrmContractRespVO } from '@/api/crm/contract'
 
 import { getContractPageByBusiness, getContractPageByCustomer } from '@/api/crm/contract'
-import { BizTypeEnum } from '@/api/crm/permission'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, BizTypeEnum } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import ContractForm from './form.vue'
 

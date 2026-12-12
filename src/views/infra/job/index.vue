@@ -13,8 +13,8 @@ import {
   triggerJob,
   updateJobStatus
 } from '@/api/infra/job'
-import { InfraJobStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, InfraJobStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 

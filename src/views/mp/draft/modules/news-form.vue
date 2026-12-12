@@ -1,10 +1,9 @@
 <script lang="ts" setup>
 import type { NewsItem } from './types'
 
-import { Editor } from '@/components/Editor'
+import { uploadPermanentMaterial } from '@/api/mp/material'
 
 import CoverSelect from './cover-select.vue'
-import { createEditorConfig } from './editor-config'
 import { createEmptyNewsItem } from './types'
 
 defineOptions({ name: 'NewsForm' })
@@ -17,9 +16,6 @@ const props = defineProps<{
 }>()
 
 const accountId = inject<number>('accountId')
-
-const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-permanent' // 上传永久素材的地址
-const editorConfig = createEditorConfig(UPLOAD_URL, unref(accountId))
 
 const emit = defineEmits<{
   'update:modelValue': [value: NewsItem[]]
@@ -69,6 +65,12 @@ async function removeNews(index: number) {
 function plusNews() {
   newsList.value.push(createEmptyNewsItem())
   activeNewsIndex.value = newsList.value.length - 1
+}
+
+/** 正文图片上传为公众号永久素材，插入素材地址 */
+async function uploadImage(file: File) {
+  const res = await uploadPermanentMaterial({ accountId: unref(accountId)!, type: 'image', file })
+  return res.data.url
 }
 </script>
 
@@ -192,7 +194,7 @@ function plusNews() {
         </el-row>
         <!--富文本编辑器组件-->
         <el-row>
-          <Editor v-model="activeNewsItem.content" :editor-config="editorConfig" />
+          <Editor v-model="activeNewsItem.content" :upload-image="uploadImage" />
         </el-row>
       </div>
     </el-main>

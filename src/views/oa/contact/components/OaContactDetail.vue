@@ -33,7 +33,7 @@
 
 <script setup lang="ts">
 import * as ContactApi from '@/api/oa/contact'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaContactDetail' })
 

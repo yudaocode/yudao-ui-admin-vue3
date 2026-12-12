@@ -4,6 +4,7 @@
 
 import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 import type { AiModelRespVO } from '@/api/ai1/model'
+import { AiSpeechStatusEnum } from '@/utils/constants'
 
 /** 朗读文本的计数单位：GBK 字节 */
 export const SPEECH_TEXT_UNIT_GBK = 'gbk'
@@ -111,20 +112,6 @@ export const buildSpeechModels = (models: AiModelRespVO[]): SpeechModel[] =>
       platform: model.platform,
       ...SPEECH_PLATFORM_CONFIGS[model.platform!]
     }))
-
-/** AI 语音的状态 */
-export const AiSpeechStatusEnum = {
-  IN_PROGRESS: 10, // 生成中
-  SUCCESS: 20, // 已完成
-  FAIL: 30 // 已失败
-}
-
-/** AI 语音的状态名字 */
-export const AiSpeechStatusLabels: Record<number, string> = {
-  [AiSpeechStatusEnum.IN_PROGRESS]: '生成中',
-  [AiSpeechStatusEnum.SUCCESS]: '已完成',
-  [AiSpeechStatusEnum.FAIL]: '已失败'
-}
 
 /** 是否生成中 */
 export const isSpeechRunning = (speech?: AiSpeechRespVO) =>

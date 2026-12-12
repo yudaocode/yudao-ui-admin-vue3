@@ -1,11 +1,6 @@
 import request from '@/config/axios'
 import type { RegisterVO, TokenType, UserLoginVO } from './types'
 
-export enum AuthQrcodeStatusEnum {
-  WAITING = 0,
-  CONFIRMED = 1
-}
-
 export interface AuthQrcodeCreateRespVO {
   qrcodeId: string
   secret: string
@@ -14,7 +9,7 @@ export interface AuthQrcodeCreateRespVO {
 }
 
 export interface AuthQrcodePollRespVO {
-  status: AuthQrcodeStatusEnum
+  status: number // 状态，参见 AuthQrcodeStatusEnum 枚举
   login?: TokenType
 }
 

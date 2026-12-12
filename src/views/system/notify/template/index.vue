@@ -9,8 +9,9 @@ import {
   deleteNotifyTemplateList,
   getNotifyTemplatePage
 } from '@/api/system/notify/template'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import NotifyTemplateForm from './modules/form.vue'
 import NotifyTemplateSendForm from './modules/send-form.vue'

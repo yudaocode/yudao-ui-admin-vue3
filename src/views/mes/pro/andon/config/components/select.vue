@@ -3,7 +3,7 @@
 import type { MesProAndonConfigRespVO } from '@/api/mes/pro/andon/config'
 
 import { getAndonConfigList } from '@/api/mes/pro/andon/config'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'AndonConfigSelect' })
 

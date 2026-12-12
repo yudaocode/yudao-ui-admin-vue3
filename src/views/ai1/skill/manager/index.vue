@@ -2,8 +2,9 @@
 <script setup lang="ts">
 import type { AiSkillRespVO } from '@/api/ai1/skill'
 
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { getSkillPage, updateSkillPublicStatus } from '@/api/ai1/skill'
 
 defineOptions({ name: 'AiSkill' })

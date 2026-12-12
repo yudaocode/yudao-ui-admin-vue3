@@ -12,7 +12,8 @@ import {
   getAutoCodePart,
   updateAutoCodePart
 } from '@/api/mes/md/auto-code/part'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { MesAutoCodePartTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'AutoCodePartForm' })

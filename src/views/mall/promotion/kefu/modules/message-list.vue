@@ -17,7 +17,7 @@ import {
 import { useMallKefuStore } from '@/store/modules/mall/kefu'
 import { jsonParse } from '@/utils'
 import { UserTypeEnum } from '@/utils/constants'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { isEmpty } from '@/utils/is'
 
 import OrderItem from './message/order-item.vue'
@@ -55,7 +55,7 @@ async function getMessageList() {
     skipGetMessageList.value = true
     return
   }
-  queryParams.createTime = formatDate(res.at(-1)!.createTime) as any
+  queryParams.createTime = formatDateTime(res.at(-1)!.createTime) as any
 
   // 情况一：加载最新消息
   if (!queryParams.createTime) {
@@ -263,7 +263,7 @@ const showTime = computed(() => (item: KeFuMessageRespVO, index: number) => {
                 "
                 class="date-message"
               >
-                {{ formatDate(item.createTime) }}
+                {{ formatDateTime(item.createTime) }}
               </div>
               <!-- 系统消息 -->
               <div

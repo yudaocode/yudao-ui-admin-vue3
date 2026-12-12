@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { MesQcIndicatorPageReqVO, MesQcIndicatorRespVO } from '@/api/mes/qc/indicator'
 
 import { deleteIndicator, exportIndicator, getIndicatorPage } from '@/api/mes/qc/indicator'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import IndicatorForm from './modules/form.vue'
 

@@ -9,9 +9,10 @@ import {
   exportDemo03Student,
   getDemo03StudentPage
 } from '@/api/infra/demo/demo03/erp'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { isEmpty } from '@/utils/is'
 
 import Demo03CourseList from './modules/demo03-course-list.vue'

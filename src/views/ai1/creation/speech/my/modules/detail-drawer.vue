@@ -5,20 +5,16 @@ import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 import { useClipboard } from '@vueuse/core'
 
 import { getSpeechMy } from '@/api/ai1/creation/speech'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, AiSpeechStatusEnum, AiSpeechStatusLabels } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
 import {
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel
 } from '@/views/ai1/utils/format'
-import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
-  canPlaySpeech,
-  downloadSpeech
-} from '@/views/ai1/utils/speech'
+import { canPlaySpeech, downloadSpeech } from '@/views/ai1/utils/speech'
 
 defineOptions({ name: 'AiSpeechDetailDrawer' })
 
@@ -153,10 +149,10 @@ async function copyText() {
             {{ formatSpeechSize(detailData.audioSize) }}
           </el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ formatDate(detailData.createTime) }}
+            {{ formatDateTime(detailData.createTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="完成时间">
-            {{ detailData.finishTime ? formatDate(detailData.finishTime) : '-' }}
+            {{ detailData.finishTime ? formatDateTime(detailData.finishTime) : '-' }}
           </el-descriptions-item>
         </el-descriptions>
 

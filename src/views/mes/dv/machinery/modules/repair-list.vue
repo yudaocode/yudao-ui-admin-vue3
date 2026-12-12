@@ -3,8 +3,8 @@
 import type { MesDvRepairPageReqVO, MesDvRepairRespVO } from '@/api/mes/dv/repair'
 
 import { getRepairPage } from '@/api/mes/dv/repair'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'MachineryRepairList' })
 

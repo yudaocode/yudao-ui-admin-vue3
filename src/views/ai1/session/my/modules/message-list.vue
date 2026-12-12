@@ -5,12 +5,13 @@ import type { AiSessionMessageAnswerReqVO, SessionMessageAsk } from '@/api/ai1/s
 
 import { useClipboard } from '@vueuse/core'
 
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import {
   AiSessionMessagePartTypeEnum,
   AiSessionMessageRoleEnum,
-  AiSessionMessageStatusEnum
-} from '@/views/ai1/utils/constants'
+  AiSessionMessageStatusEnum,
+  AiSessionSourceTypeEnum
+} from '@/utils/constants'
 import { formatTokenCount, getSessionKnowledgeLabel } from '@/views/ai1/utils/format'
 import {
   getSessionMessageText,
@@ -18,7 +19,6 @@ import {
   isSessionSummaryMessage,
   isSessionUserMessage
 } from '@/views/ai1/utils/session'
-import { AiSessionSourceTypeEnum } from '@/views/ai1/utils/constants'
 
 import { SessionMessageParts, SessionMessageFiles, SessionMessageSummary } from '../../components'
 
@@ -339,7 +339,7 @@ defineExpose({ scrollToBottom })
                 <Icon icon="ep:edit" :size="14" />
               </el-button>
             </div>
-            <span>{{ formatDate(item.createTime) }}</span>
+            <span>{{ formatDateTime(item.createTime) }}</span>
             <template v-if="item.role === AiSessionMessageRoleEnum.ASSISTANT">
               <span v-if="item.model">{{ item.model }}</span>
               <span v-if="item.totalTokens">

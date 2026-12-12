@@ -6,8 +6,8 @@ import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
 import { h } from 'vue'
 
 import { getCheckOrder } from '@/api/wms/order/check'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatNullableDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
 import {
   formatPrice,
   formatQuantity,
@@ -119,7 +119,7 @@ defineExpose({ open })
           {{ detailData.warehouseName || '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="单据日期">
-          {{ formatNullableDate(detailData.orderTime, 'YYYY-MM-DD') }}
+          {{ formatDate(detailData.orderTime, 'YYYY-MM-DD', '-') }}
         </el-descriptions-item>
         <el-descriptions-item label="单据状态">
           <DictTag
@@ -146,13 +146,13 @@ defineExpose({ open })
           </span>
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">
-          {{ formatNullableDate(detailData.createTime) }}
+          {{ formatDateTime(detailData.createTime, '-') }}
         </el-descriptions-item>
         <el-descriptions-item label="创建人">
           {{ detailData.creatorName || detailData.creator || '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="更新时间">
-          {{ formatNullableDate(detailData.updateTime) }}
+          {{ formatDateTime(detailData.updateTime, '-') }}
         </el-descriptions-item>
         <el-descriptions-item label="更新人">
           {{ detailData.updaterName || detailData.updater || '-' }}

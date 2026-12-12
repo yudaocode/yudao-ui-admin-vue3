@@ -39,8 +39,8 @@
 <script setup lang="ts">
 import OaHomePanel from './OaHomePanel.vue'
 import * as PlanApi from '@/api/oa/plan'
-import { dateFormatter } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
+import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaHomePlan' })
 

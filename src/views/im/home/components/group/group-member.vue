@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import UserAvatar from '../user/user-avatar.vue'
-import { ImFriendAddSource } from '../../../utils/constants'
+import { ImFriendAddSource } from '@/utils/constants'
 
 defineOptions({ name: 'ImGroupMember' })
 

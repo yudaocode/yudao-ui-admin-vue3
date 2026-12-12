@@ -40,8 +40,8 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import * as RecruitInterviewApi from '@/api/hrm/recruit/interview'
 
 defineOptions({ name: 'HrmRecruitCandidateInterviewList' })

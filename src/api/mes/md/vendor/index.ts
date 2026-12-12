@@ -62,6 +62,13 @@ export interface MesMdVendorRespVO {
   createTime: Date // 创建时间
 }
 
+/** MES 供应商导入 Response VO */
+export interface MesMdVendorImportRespVO {
+  createCodes: string[] // 创建成功的供应商编码数组
+  updateCodes: string[] // 更新成功的供应商编码数组
+  failureCodes: Record<string, string> // 导入失败的供应商集合，key 为供应商编码，value 为失败原因
+}
+
 /** 查询供应商分页 */
 export const getVendorPage = async (params: MesMdVendorPageReqVO) => {
   return await request.get<PageResult<MesMdVendorRespVO[]>>({ url: `/mes/md-vendor/page`, params })
@@ -95,4 +102,13 @@ export const exportVendor = async (params: MesMdVendorPageReqVO) => {
 /** 下载供应商导入模板 */
 export const importVendorTemplate = async () => {
   return await request.download({ url: `/mes/md-vendor/get-import-template` })
+}
+
+/** 导入供应商 */
+export const importVendor = async (file: File, updateSupport: boolean) => {
+  return await request.post<MesMdVendorImportRespVO>({
+    url: '/mes/md-vendor/import',
+    data: { file, updateSupport },
+    headersType: 'multipart/form-data'
+  })
 }

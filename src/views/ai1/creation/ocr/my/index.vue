@@ -8,9 +8,9 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 import { useClipboard, useEventListener } from '@vueuse/core'
 
 import { getOcrModelList, recognizeOcr } from '@/api/ai1/creation/ocr'
-import { useUpload } from '@/components/UploadFile/src/useUpload'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
+import { useUpload } from '@/components/upload/use-upload'
+import { DICT_TYPE, AiOcrStatusEnum } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 
 import OcrImagePane from './modules/image-pane.vue'
 import OcrHistoryDrawer from './modules/history-drawer.vue'
@@ -131,8 +131,8 @@ useEventListener(document, 'paste', (event: ClipboardEvent) => {
 const { httpRequest: uploadFile } = useUpload()
 /** 上传图片到文件服务：与其它模块一致，复用上传组件的逻辑（支持前端直传、后端上传） */
 async function uploadImage(image: File): Promise<string> {
-  const res: any = await uploadFile({ file: image, filename: 'file' } as UploadRequestOptions)
-  return res.data
+  const { url } = await uploadFile({ file: image, filename: 'file' } as UploadRequestOptions)
+  return url
 }
 
 async function recognize() {

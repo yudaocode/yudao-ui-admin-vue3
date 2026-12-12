@@ -2,8 +2,8 @@
 <script lang="ts" setup>
 import type { CrmClueRespVO } from '@/api/crm/clue'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'CrmClueDetailsInfo' })
 const { clue } = defineProps<{
@@ -42,7 +42,7 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
             <DictTag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="clue.level" />
           </el-descriptions-item>
           <el-descriptions-item label="下次联系时间">
-            {{ formatDate(clue.contactNextTime) }}
+            {{ formatDateTime(clue.contactNextTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="备注">{{ clue.remark }}</el-descriptions-item>
         </el-descriptions>
@@ -57,15 +57,15 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
             {{ clue.contactLastContent }}
           </el-descriptions-item>
           <el-descriptions-item label="最后跟进时间">
-            {{ formatDate(clue.contactLastTime) }}
+            {{ formatDateTime(clue.contactLastTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="">&nbsp;</el-descriptions-item>
           <el-descriptions-item label="创建人">{{ clue.creatorName }}</el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ formatDate(clue.createTime) }}
+            {{ formatDateTime(clue.createTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="更新时间">
-            {{ formatDate(clue.updateTime) }}
+            {{ formatDateTime(clue.updateTime) }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>

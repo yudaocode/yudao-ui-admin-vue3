@@ -3,7 +3,7 @@
 import type { FmsFinanceIndicatorRespVO } from '@/api/fms/config/finance-indicator'
 
 import { deleteFinanceIndicator, getFinanceIndicatorList } from '@/api/fms/config/finance-indicator'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 import FmsFinanceIndicatorForm from './modules/form.vue'

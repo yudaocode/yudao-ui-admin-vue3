@@ -3,14 +3,25 @@
 import type { FormInstance } from 'element-plus'
 
 import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
-import type { ErpProductPageReqVO, ErpProductRespVO } from '@/api/erp/product/product'
+import type {
+  ErpImportRespVO,
+  ErpProductPageReqVO,
+  ErpProductRespVO
+} from '@/api/erp/product/product'
 
 import { getProductCategorySimpleList } from '@/api/erp/product/category'
-import { deleteProduct, exportProduct, getProductPage } from '@/api/erp/product/product'
+import {
+  deleteProduct,
+  exportProduct,
+  getProductPage,
+  importProduct,
+  importProductTemplate
+} from '@/api/erp/product/product'
+import { ExcelImportForm, formatExcelImportSummary } from '@/components/excel-import-form'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 import ProductForm from './modules/form.vue'
@@ -79,6 +90,11 @@ async function handleDelete(id: number) {
 /** 导入产品 */
 function handleImport() {
   importFormRef.value?.open()
+}
+
+/** 拼接导入结果，失败原因最多展示 10 条 */
+function formatImportResult(result: ErpImportRespVO) {
+  return formatExcelImportSummary(result, 10)
 }
 
 /** 导出产品 */
@@ -232,10 +248,12 @@ onMounted(async () => {
   <!-- 导入弹窗 -->
   <ExcelImportForm
     ref="importFormRef"
-    action="/erp/product"
     title="产品导入"
-    businessName="产品"
-    templateFileName="产品导入模板.xls"
+    :import-api="importProduct"
+    :template-api="importProductTemplate"
+    template-file-name="产品导入模板.xls"
+    update-support-text="是否更新已经存在的产品数据"
+    :format-result="formatImportResult"
     @success="handleRefresh"
   />
 </template>

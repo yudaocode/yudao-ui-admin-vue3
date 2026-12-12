@@ -133,8 +133,8 @@
 
 <script setup lang="ts">
 import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
 import { OA_WEEKDAY_NAMES } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaMeetingRoomScheduleDialog' })
@@ -197,8 +197,8 @@ async function open(roomId: number, roomName: string) {
   try {
     list.value = await MeetingRoomBookingApi.getMeetingRoomBookingSchedule(
       roomId,
-      formatDate(startTime),
-      formatDate(startTime.getTime() + 5 * 24 * 60 * 60 * 1000)
+      formatDateTime(startTime),
+      formatDateTime(startTime.getTime() + 5 * 24 * 60 * 60 * 1000)
     )
   } finally {
     loading.value = false

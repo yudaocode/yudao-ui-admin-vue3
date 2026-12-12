@@ -5,11 +5,11 @@ import type { FormInstance } from 'element-plus'
 import type { MesProCardPageReqVO, MesProCardRespVO } from '@/api/mes/pro/card'
 
 import { cancelCard, deleteCard, exportCard, getCardPage } from '@/api/mes/pro/card'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, BarcodeBizTypeEnum } from '@/utils/constants'
 import download from '@/utils/download'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { BarcodeBizTypeEnum, MesProCardStatusEnum } from '@/views/mes/utils/constants'
+import { MesProCardStatusEnum } from '@/views/mes/utils/constants'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'
 
 import CardForm from './modules/form.vue'

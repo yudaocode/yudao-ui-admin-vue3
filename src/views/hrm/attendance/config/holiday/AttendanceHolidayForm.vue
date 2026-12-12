@@ -36,9 +36,9 @@
 
 <script lang="ts" setup>
 import type { FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, HrmAttendanceHolidayType } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as AttendanceHolidayApi from '@/api/hrm/attendance/holiday'
-import { HrmAttendanceHolidayType } from '@/views/hrm/utils/constants'
 
 /** 考勤节假日表单 */
 defineOptions({ name: 'HrmAttendanceHolidayForm' })

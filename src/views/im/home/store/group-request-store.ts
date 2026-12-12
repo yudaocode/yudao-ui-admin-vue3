@@ -11,7 +11,7 @@ import {
   pullMyGroupRequestList as apiPullMyGroupRequestList,
   refuseGroupRequest as apiRefuseGroupRequest
 } from '@/api/im/group/request'
-import { ImGroupRequestHandleResult } from '@/views/im/utils/constants'
+import { ImGroupRequestHandleResult } from '@/utils/constants'
 import { getDb, initDb, StorageKeys } from '../../utils/db'
 import { runIncrementalPull } from '../../utils/pull'
 import {

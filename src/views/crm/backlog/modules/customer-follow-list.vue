@@ -3,8 +3,8 @@
 import type { CrmCustomerRespVO } from '@/api/crm/customer'
 
 import { getCustomerPage } from '@/api/crm/customer'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import { FOLLOWUP_STATUS } from './common'
 

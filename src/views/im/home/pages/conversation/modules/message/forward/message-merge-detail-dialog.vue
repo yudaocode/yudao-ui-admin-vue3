@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { MergeMessage } from '@/views/im/utils/message'
 import { computed, ref } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 
 import { UserAvatar } from '@/views/im/home/components/user'
 import MessageBubble from '../message-bubble.vue'

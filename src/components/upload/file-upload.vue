@@ -1,0 +1,280 @@
+<script lang="ts" setup>
+import type { UploadFile, UploadProps, UploadRawFile, UploadUserFile } from 'element-plus'
+import type { FileUploadProps } from './types'
+import type { UploadResult } from './use-upload'
+import { isString } from '@/utils/is'
+import { checkFileType, getAcceptString, getFileNameFromUrl } from '@/utils/file'
+import { useUpload } from './use-upload'
+
+defineOptions({ name: 'FileUpload' })
+
+const message = useMessage()
+const emit = defineEmits<{
+  'update:modelValue': [value: string | string[]]
+  'update:fileSize': [value: number | undefined]
+  'return-text': [value: string]
+}>()
+
+const props = withDefaults(defineProps<FileUploadProps>(), {
+  modelValue: undefined,
+  accept: () => ['doc', 'xls', 'ppt', 'txt', 'pdf'],
+  maxSize: 5,
+  maxNumber: 5,
+  autoUpload: true,
+  drag: false,
+  isShowTip: true,
+  disabled: false,
+  directory: undefined,
+  returnText: false,
+  returnTextType: 'text'
+})
+
+// ========== 上传相关 ==========
+const fileList = ref<UploadUserFile[]>([])
+let emittedModelValue: string | string[] | undefined // 区分自身回写与切换表单后的外部重置
+
+const { uploadUrl, httpRequest } = useUpload(props.directory)
+
+const returnTextAccept = computed(() => getAcceptString(props.accept)) // 读取文件内容时选择框的可选格式
+
+/** 读取文件为 base64，去掉 data URL 前缀 */
+const readFileAsBase64 = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const result = String(reader.result ?? '')
+      resolve(result.slice(result.indexOf(',') + 1))
+    }
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(file)
+  })
+}
+
+/** 移除校验未通过的待上传文件 */
+const removeRejectedFile = (file: UploadRawFile) => {
+  const index = fileList.value.findIndex((item) => item.uid === file.uid)
+  if (index > -1) {
+    fileList.value.splice(index, 1)
+  }
+}
+
+/** 上传前校验数量、格式与大小 */
+const beforeUpload: UploadProps['beforeUpload'] = async (file: UploadRawFile) => {
+  if (!props.returnText && fileList.value.length >= props.maxNumber) {
+    message.error(`上传文件数量不能超过${props.maxNumber}个!`)
+    removeRejectedFile(file)
+    return false
+  }
+  if (!checkFileType(file, props.accept)) {
+    message.error(`文件格式不正确, 请上传${props.accept.join('/')}格式!`)
+    removeRejectedFile(file)
+    return false
+  }
+  // 等于上限放行，超过才拒绝
+  if (file.size / 1024 / 1024 > props.maxSize) {
+    message.error(`上传文件大小不能超过${props.maxSize}MB!`)
+    removeRejectedFile(file)
+    return false
+  }
+  // 读取文件内容时不上传文件
+  if (props.returnText) {
+    const content =
+      props.returnTextType === 'base64' ? await readFileAsBase64(file) : await file.text()
+    emit('return-text', content)
+    return false
+  }
+  message.success('正在上传文件，请稍候...')
+  return true
+}
+
+/** 上传成功 */
+const handleFileSuccess: UploadProps['onSuccess'] = (res: any, uploadFile): void => {
+  // 按上传文件定位；表单切换或文件删除后到达的旧回调不能写入新列表。
+  const index = fileList.value.findIndex((item) => item.uid === uploadFile.uid)
+  if (index < 0) {
+    return
+  }
+  const { url } = res as UploadResult
+  const fileSize = uploadFile.raw?.size
+  fileList.value[index] = {
+    ...fileList.value[index],
+    name: uploadFile.name || getFileNameFromUrl(url),
+    url,
+    status: 'success'
+  }
+  message.success('上传成功')
+  emitUpdateModelValue()
+  emit('update:fileSize', fileSize)
+}
+
+/** 数量超限提示 */
+const handleExceed: UploadProps['onExceed'] = (): void => {
+  message.error(`上传文件数量不能超过${props.maxNumber}个!`)
+}
+
+/** 上传失败提示 */
+const excelUploadError: UploadProps['onError'] = (): void => {
+  message.error('导入数据失败，请您重新上传！')
+}
+
+/** 删除文件 */
+const handleRemove = (file: UploadFile) => {
+  const index = fileList.value.findIndex((item) => item.uid === file.uid)
+  if (index > -1) {
+    fileList.value.splice(index, 1)
+    emitUpdateModelValue()
+    emit('update:fileSize', undefined)
+  }
+}
+
+// 监听模型绑定值变动
+watch(
+  () => props.modelValue,
+  (val: string | string[] | undefined) => {
+    if (emittedModelValue !== undefined && toRaw(val) === emittedModelValue) {
+      emittedModelValue = undefined
+      return // 保留同一批次尚未完成的上传文件
+    }
+    emittedModelValue = undefined
+    if (!val) {
+      fileList.value = [] // fix：处理掉缓存，表单重置后上传组件的内容并没有重置
+      return
+    }
+
+    fileList.value = [] // 保障数据为空
+    // 情况1：字符串
+    if (isString(val)) {
+      fileList.value.push(...val.split(',').map((url) => ({ name: getFileNameFromUrl(url), url })))
+      return
+    }
+    // 情况2：数组
+    fileList.value.push(...(val as string[]).map((url) => ({ name: getFileNameFromUrl(url), url })))
+  },
+  { immediate: true, deep: true }
+)
+
+/** 回写文件地址 */
+const emitUpdateModelValue = () => {
+  // 情况1：数组结果
+  let result: string | string[] = fileList.value
+    .filter((file) => !file.status || file.status === 'success')
+    .map((file) => file.url!)
+  // 情况2：逗号分隔的字符串
+  if (props.maxNumber === 1 || isString(props.modelValue)) {
+    result = result.join(',')
+  }
+  emittedModelValue = result
+  emit('update:modelValue', result)
+}
+</script>
+
+<template>
+  <!-- 读取文件内容：只选文件，不上传、不展示文件列表 -->
+  <el-upload
+    v-if="returnText"
+    :accept="returnTextAccept"
+    :before-upload="beforeUpload"
+    :disabled="disabled"
+    :show-file-list="false"
+    action=""
+  >
+    <el-button :disabled="disabled" type="primary">
+      <Icon class="mr-5px" icon="ep:upload" />
+      点击上传
+    </el-button>
+  </el-upload>
+
+  <div v-else-if="!disabled" class="upload-file">
+    <el-upload
+      ref="uploadRef"
+      v-model:file-list="fileList"
+      :action="uploadUrl"
+      :auto-upload="autoUpload"
+      :before-upload="beforeUpload"
+      :disabled="disabled"
+      :drag="drag"
+      :http-request="httpRequest"
+      :limit="maxNumber"
+      :multiple="maxNumber > 1"
+      :on-error="excelUploadError"
+      :on-exceed="handleExceed"
+      :on-remove="handleRemove"
+      :on-success="handleFileSuccess"
+      :show-file-list="true"
+      class="mb-5px"
+      name="file"
+    >
+      <el-button type="primary">
+        <Icon icon="ep:upload-filled" />
+        选取文件
+      </el-button>
+      <template v-if="isShowTip" #tip>
+        <div class="text-8px">
+          大小不超过 <b class="text-[#f56c6c]">{{ maxSize }}MB</b>
+        </div>
+        <div v-if="accept.length" class="text-8px">
+          格式为 <b class="text-[#f56c6c]">{{ accept.join('/') }}</b> 的文件
+        </div>
+      </template>
+      <template #file="row">
+        <div class="flex items-center">
+          <span>{{ row.file.name }}</span>
+          <div class="ml-10px">
+            <el-link
+              :href="row.file.url"
+              :underline="false"
+              download
+              target="_blank"
+              type="primary"
+            >
+              下载
+            </el-link>
+          </div>
+          <div class="ml-10px">
+            <el-button link type="danger" @click="handleRemove(row.file)"> 删除</el-button>
+          </div>
+        </div>
+      </template>
+    </el-upload>
+  </div>
+
+  <!-- 上传操作禁用时 -->
+  <div v-else class="upload-file">
+    <div
+      v-for="(file, index) in fileList"
+      :key="index"
+      class="flex items-center border border-[var(--el-border-color-darker)] rounded-8px border-dashed"
+    >
+      <span>{{ file.name }}</span>
+      <div class="ml-10px">
+        <el-link :href="file.url" :underline="false" download target="_blank" type="primary">
+          下载
+        </el-link>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+:deep(.upload-file-list .el-upload-list__item) {
+  position: relative;
+  margin-bottom: 10px;
+  line-height: 2;
+  border: 1px solid #e4e7ed;
+}
+
+:deep(.el-upload-list__item-file-name) {
+  max-width: 250px;
+}
+
+:deep(.upload-file-list .ele-upload-list__item-content) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: inherit;
+}
+
+:deep(.ele-upload-list__item-content-action .el-link) {
+  margin-right: 10px;
+}
+</style>

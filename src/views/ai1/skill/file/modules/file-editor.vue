@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { AiSkillFileRespVO } from '@/api/ai1/skill'
 
-import { MarkdownView } from '@/components/MarkdownView'
+import { MarkdownView } from '@/components/markdown-view'
 import { getSkillFile, updateSkillFileContent } from '@/api/ai1/skill'
-import { AiSkillFileTypeEnum } from '@/views/ai1/utils/constants'
+import { AiSkillFileTypeEnum } from '@/utils/constants'
 
 import SkillDraftForm from './draft-form.vue'
 

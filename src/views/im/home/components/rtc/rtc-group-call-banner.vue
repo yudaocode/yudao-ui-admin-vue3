@@ -1,13 +1,14 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import UserAvatar from '../user/user-avatar.vue'
 import { useMessage } from '@/hooks/web/useMessage'
 import { useRtcStore } from '../../store/rtc-store'
 import { useGroupStore } from '../../store/group-store'
 import { useGroupCallMembers } from '../../composables/use-group-call-members'
 import { getActiveCall, joinCall, leaveCall } from '@/api/im/rtc'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 import { getCurrentUserId } from '@/utils/auth'
 
 const props = defineProps<{

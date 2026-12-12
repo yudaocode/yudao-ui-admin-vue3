@@ -7,7 +7,7 @@ import {
   openKnowledgeDocumentShare,
   updateKnowledgeDocumentShareMemberList
 } from '@/api/pms/kb/interaction/share'
-import { Qrcode } from '@/components/Qrcode'
+import { Qrcode } from '@/components/qrcode'
 import download from '@/utils/download'
 import { UserSelectV2 } from '@/views/system/user/components'
 

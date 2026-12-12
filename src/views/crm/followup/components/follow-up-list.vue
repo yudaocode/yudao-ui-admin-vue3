@@ -3,9 +3,8 @@
 import type { CrmFollowUpRecordPageReqVO, CrmFollowUpRecordRespVO } from '@/api/crm/followup'
 
 import { deleteFollowUpRecord, getFollowUpRecordPage } from '@/api/crm/followup'
-import { BizTypeEnum } from '@/api/crm/permission'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, BizTypeEnum } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import FollowUpRecordForm from './form.vue'
 

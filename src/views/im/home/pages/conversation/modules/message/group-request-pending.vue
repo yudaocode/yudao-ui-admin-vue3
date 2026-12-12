@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { getCurrentUserId } from '@/utils/auth'
 
-import { ImGroupMemberRole } from '@/views/im/utils/constants'
+import { ImGroupMemberRole } from '@/utils/constants'
 import { useGroupStore } from '../../../../store/group-store'
 import { useGroupRequestStore } from '../../../../store/group-request-store'
 import { GroupRequestListDialog } from '../../../../components/group'

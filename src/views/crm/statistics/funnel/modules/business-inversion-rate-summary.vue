@@ -12,7 +12,7 @@ import {
   getBusinessPageByDate
 } from '@/api/crm/statistics/funnel'
 import { erpCalculatePercentage, erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BusinessSummary' })
 

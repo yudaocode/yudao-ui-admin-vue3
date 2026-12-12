@@ -5,10 +5,8 @@ import type { ThingModelEvent } from '@/api/iot/thing-model'
 import { useVModel } from '@vueuse/core'
 
 import { isEmpty } from '@/utils/is'
-import {
-  IoTThingModelEventTypeEnum,
-  IoTThingModelParamDirectionEnum
-} from '@/views/iot/utils/constants'
+import { IoTThingModelEventTypeEnum } from '@/utils/constants'
+import { IoTThingModelParamDirectionEnum } from '@/views/iot/utils/constants'
 
 import ThingModelInputOutputParam from './input-output-param.vue'
 

@@ -3,7 +3,7 @@
 import type { MemberSignInConfigRespVO } from '@/api/member/signin/config'
 
 import { deleteSignInConfig, getSignInConfigList } from '@/api/member/signin/config'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 import SignInConfigForm from './modules/form.vue'
 

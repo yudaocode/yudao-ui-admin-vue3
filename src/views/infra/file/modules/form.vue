@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { UploadFile, UploadInstance, UploadProgressEvent } from 'element-plus'
 
-import { useUpload } from '@/components/UploadFile/src/useUpload'
+import { useUpload } from '@/components/upload/use-upload'
 
 defineOptions({ name: 'InfraFileForm' })
 const emit = defineEmits<{ success: [] }>()

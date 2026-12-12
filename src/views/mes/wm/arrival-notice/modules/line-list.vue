@@ -15,7 +15,7 @@ import {
   getArrivalNoticeLinePage,
   updateArrivalNoticeLine
 } from '@/api/mes/wm/arrival-notice/line'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 
 defineOptions({ name: 'ArrivalNoticeLineList' })

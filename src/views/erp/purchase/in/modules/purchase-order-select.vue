@@ -8,7 +8,7 @@ import type { ErpPurchaseOrderPageReqVO, ErpPurchaseOrderRespVO } from '@/api/er
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getPurchaseOrderPage } from '@/api/erp/purchase/order'
 import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 
 defineOptions({ name: 'PurchaseOrderInEnableList' })
 const emit = defineEmits<{ success: [value: ErpPurchaseOrderRespVO] }>()

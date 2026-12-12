@@ -27,7 +27,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmAttendanceSpecialDate } from '@/api/hrm/attendance/group'
-import { HrmAttendanceHolidayType } from '@/views/hrm/utils/constants'
+import { HrmAttendanceHolidayType } from '@/utils/constants'
 
 /** 考勤组特殊日期表单 */
 defineOptions({ name: 'HrmAttendanceGroupSpecialDateForm' })

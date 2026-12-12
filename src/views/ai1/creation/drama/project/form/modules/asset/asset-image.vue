@@ -1,6 +1,6 @@
 <!-- AI 短剧：资产图片，没有图片时按状态显示占位；项目表单与短剧制作管理共用 -->
 <script setup lang="ts">
-import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai1/utils/constants'
+import { AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
 
 /** AI 短剧：资产图片 */
 defineOptions({ name: 'AiDramaAssetImage' })

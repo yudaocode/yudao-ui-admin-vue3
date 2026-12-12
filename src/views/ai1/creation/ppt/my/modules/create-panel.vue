@@ -6,7 +6,7 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 
 import { generatePpt } from '@/api/ai1/creation/ppt'
 import { getSimpleModelList } from '@/api/ai1/model'
-import { useUpload } from '@/components/UploadFile/src/useUpload'
+import { useUpload } from '@/components/upload/use-upload'
 import { formatFileSize, getFileIcon } from '@/utils/file'
 import {
   AiModelTypeEnum,
@@ -15,7 +15,7 @@ import {
   AiPptLanguageEnum,
   AiPptModeEnum,
   AiPptSourceEnum
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
 
 defineOptions({ name: 'AiPptCreatePanel' })
 
@@ -104,12 +104,12 @@ async function handleFileChange(file: UploadFile) {
   uploadFile.value = { raw, uploading: true }
   formData.fileUrl = ''
   try {
-    const res: any = await httpRequest({ file: raw, filename: raw.name } as any)
+    const { url } = await httpRequest({ file: raw, filename: raw.name } as any)
     if (uploadFile.value?.raw !== raw) {
       return // 上传期间已移除
     }
     uploadFile.value.uploading = false
-    formData.fileUrl = res.data
+    formData.fileUrl = url
     formRef.value?.clearValidate('fileUrl')
   } catch {
     if (uploadFile.value?.raw === raw) {

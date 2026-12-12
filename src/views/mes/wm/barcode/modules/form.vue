@@ -12,8 +12,13 @@ import {
 } from '@/api/mes/wm/barcode'
 import { getWarehouseArea } from '@/api/mes/wm/warehouse/area'
 import { getWarehouseLocation } from '@/api/mes/wm/warehouse/location'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  CommonStatusEnum,
+  BarcodeBizTypeEnum,
+  MesProWorkOrderStatusEnum
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 import { MdItemSelect } from '@/views/mes/md/item/components'
@@ -22,7 +27,6 @@ import { MdWorkshopSelect, MdWorkstationSelect } from '@/views/mes/md/workstatio
 import { ProCardSelect } from '@/views/mes/pro/card/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
 import { TmToolSelect } from '@/views/mes/tm/tool/components'
-import { BarcodeBizTypeEnum, MesProWorkOrderStatusEnum } from '@/views/mes/utils/constants'
 import { WmBatchSelect } from '@/views/mes/wm/batch/components'
 import { WmMaterialStockSelect } from '@/views/mes/wm/material-stock/components'
 import { WmPackageSelect } from '@/views/mes/wm/packages/components'

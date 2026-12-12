@@ -68,10 +68,8 @@
 import type { PerformanceHandlerStageVO } from '@/api/hrm/performance/plan'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import { HrmPerformanceRaterLevelSelect } from '@/views/hrm/performance/components'
-import {
-  HrmPerformanceHandlerTypeOptions,
-  HrmPerformanceRaterType
-} from '@/views/hrm/utils/constants'
+import { HrmPerformanceRaterType } from '@/utils/constants'
+import { HrmPerformanceHandlerTypeOptions } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmPerformancePlanHandlerStageForm' })
 

@@ -11,7 +11,7 @@ import {
   getLedgerAuxiliaryDetailList
 } from '@/api/fms/ledger'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import { FmsAuxiliaryTypeSelect } from '@/views/fms/config/auxiliary/components'
 import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
 import { FmsLedgerMonthRangePicker, FmsLedgerPrintButton } from '@/views/fms/ledger/components'

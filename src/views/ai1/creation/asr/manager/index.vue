@@ -3,9 +3,9 @@
 import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
 
 import { deleteAsr, getAsrPage } from '@/api/ai1/creation/asr'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { AiAsrStatusEnum } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiAsrStatusEnum } from '@/utils/constants'
+import { getStrDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 import AsrDetail from './modules/detail.vue'

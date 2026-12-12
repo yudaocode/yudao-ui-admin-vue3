@@ -64,7 +64,7 @@
         />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls" :limit="10" :file-size="20" />
+        <FileUpload v-model="formData.fileUrls" :max-number="10" :max-size="20" />
       </el-form-item>
       <!-- 领用明细 -->
       <div class="mb-3 flex items-center justify-between">
@@ -112,8 +112,9 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/date'
 import * as SupplyApplyApi from '@/api/oa/supply/apply'
 import type { SupplyItemVO } from '@/api/oa/supply/item'
 import { OaSupplyItemSelect } from '@/views/oa/supply/item/components'

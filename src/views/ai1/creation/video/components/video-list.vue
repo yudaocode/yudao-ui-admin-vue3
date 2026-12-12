@@ -2,9 +2,8 @@
 <script setup lang="ts">
 import type { AiVideoRespVO } from '@/api/ai1/creation/video'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { AiVideoStatusEnum, isAiVideoRunning } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiVideoStatusEnum, isAiVideoRunning } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'AiVideoList' })
 
@@ -83,7 +82,7 @@ const emit = defineEmits<{
           <div
             class="mt-6px flex items-center justify-between text-12px text-[var(--el-text-color-secondary)]"
           >
-            <span>{{ square ? item.userNickname || '-' : formatDate(item.createTime) }}</span>
+            <span>{{ square ? item.userNickname || '-' : formatDateTime(item.createTime) }}</span>
             <span v-if="item.duration">{{ item.duration }} 秒</span>
           </div>
           <div class="mt-8px flex items-center justify-between">

@@ -14,7 +14,7 @@ import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { exportDocument, getDocumentDesign, previewDocument } from '@/api/report/ajreport/document'
 import type { AjShareDocumentRespVO } from '@/api/report/ajreport/share/access'
 import { exportShareDocument, previewShareDocument } from '@/api/report/ajreport/share/access'
-import { AJ_PERMISSION, AJ_REPORT_TYPE } from '../../../utils/constants'
+import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import {
   PDF_MIME_TYPE,
   ajPdfBrowserRenderValidator,

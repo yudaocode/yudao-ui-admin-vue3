@@ -4,15 +4,10 @@ import type { TableInstance } from 'element-plus'
 
 import type { CrmPermissionRespVO } from '@/api/crm/permission'
 
-import {
-  deletePermissionList,
-  deleteSelfPermission,
-  getPermissionList,
-  PermissionLevelEnum
-} from '@/api/crm/permission'
+import { deletePermissionList, deleteSelfPermission, getPermissionList } from '@/api/crm/permission'
 import { getCurrentUserId } from '@/utils/auth'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, PermissionLevelEnum } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import CrmPermissionForm from './permission-form.vue'
 

@@ -3,7 +3,7 @@
 import type { AiWriteGenerateReqVO, AiWriteGenerateRespVO } from '@/api/ai1/creation/write'
 
 import { writeStream } from '@/api/ai1/creation/write'
-import { AiWriteTypeEnum, WriteExample } from '@/views/ai1/utils/constants'
+import { AiWriteTypeEnum, WriteExample } from '@/utils/constants'
 
 import Left from './modules/left.vue'
 import Right from './modules/right.vue'

@@ -3,7 +3,7 @@
 import type { AiImageRespVO } from '@/api/ai1/creation/image'
 
 import { deleteImageMy, getImagePageMy } from '@/api/ai1/creation/image'
-import { AiImageStatusEnum } from '@/views/ai1/utils/constants'
+import { AiImageStatusEnum } from '@/utils/constants'
 
 import { ImageCard, ImageDetail } from '../../components'
 import ImageMaskDialog from './mask-dialog.vue'

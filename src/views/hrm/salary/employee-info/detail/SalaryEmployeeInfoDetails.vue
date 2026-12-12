@@ -63,7 +63,7 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import type { SalaryEmployeeInfoVO } from '@/api/hrm/salary/employee-info'
 import { formatHrmDate, formatHrmMoney } from '@/views/hrm/utils/format'
 

@@ -10,13 +10,13 @@
       <el-descriptions-item label="保管人">{{ detailData.keeperName }}</el-descriptions-item>
       <el-descriptions-item label="保管部门">{{ detailData.keeperDeptName }}</el-descriptions-item>
       <el-descriptions-item label="购买时间">
-        {{ detailData.purchaseTime ? formatDate(detailData.purchaseTime) : '' }}
+        {{ detailData.purchaseTime ? formatDateTime(detailData.purchaseTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="启用时间">
-        {{ detailData.enableTime ? formatDate(detailData.enableTime) : '' }}
+        {{ detailData.enableTime ? formatDateTime(detailData.enableTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="停用时间">
-        {{ detailData.disableTime ? formatDate(detailData.disableTime) : '' }}
+        {{ detailData.disableTime ? formatDateTime(detailData.disableTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="备注">{{ detailData.remark }}</el-descriptions-item>
       <el-descriptions-item label="状态">
@@ -47,8 +47,8 @@
 
 <script setup lang="ts">
 import * as SealApi from '@/api/oa/seal'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'OaSealDetail' })
 

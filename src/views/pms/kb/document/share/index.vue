@@ -3,8 +3,8 @@
 import type { PmsKnowledgeDocumentSharePublicRespVO } from '@/api/pms/kb/interaction/share'
 
 import { getPublicKnowledgeDocument } from '@/api/pms/kb/interaction/share'
-import { FilePreview } from '@/components/FilePreview'
-import { PmsKnowledgeDocumentType } from '@/views/pms/kb/utils/constants'
+import { FilePreview } from '@/components/file-preview'
+import { PmsKnowledgeDocumentType } from '@/utils/constants'
 
 defineOptions({ name: 'PmsKnowledgeDocumentShare' })
 

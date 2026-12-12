@@ -10,11 +10,12 @@ import {
   updateProcessListener
 } from '@/api/bpm/process-listener'
 import {
+  DICT_TYPE,
   BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS,
   BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS,
   CommonStatusEnum
 } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'ProcessListenerForm' })
 const emit = defineEmits<{ success: [] }>()

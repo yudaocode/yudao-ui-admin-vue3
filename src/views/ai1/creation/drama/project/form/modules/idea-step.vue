@@ -4,12 +4,12 @@ import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/projec
 import type { AiSkillRespVO } from '@/api/ai1/skill'
 import type { AiModelRespVO } from '@/api/ai1/model'
 
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, AiDramaStepEnum, AiDramaStyleEnum, AiModelTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { createDramaProject, updateDramaProjectMy } from '@/api/ai1/creation/drama/project'
 import { generateDramaScript } from '@/api/ai1/creation/drama/script'
 import { getSimpleSkillList } from '@/api/ai1/skill'
 import { getSimpleModelList } from '@/api/ai1/model'
-import { AiDramaStepEnum, AiDramaStyleEnum, AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils/drama'
 import { ModelSelect } from '@/views/ai1/model/components'
 

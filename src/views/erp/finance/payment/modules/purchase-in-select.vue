@@ -8,7 +8,7 @@ import type { ErpPurchaseInPageReqVO, ErpPurchaseInRespVO } from '@/api/erp/purc
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getPurchaseInPage } from '@/api/erp/purchase/in'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 
 defineOptions({ name: 'PurchaseInPaymentEnableList' })
 const emit = defineEmits<{ success: [value: ErpPurchaseInRespVO[]] }>()

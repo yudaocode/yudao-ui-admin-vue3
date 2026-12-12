@@ -16,9 +16,8 @@ import {
   getReturnIssueLinePage,
   updateReturnIssueLine
 } from '@/api/mes/wm/return-issue/line'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, BarcodeBizTypeEnum } from '@/utils/constants'
 import { MdItemSelect } from '@/views/mes/md/item/components'
-import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 import { BarcodeDetail, PrinterLabel } from '@/views/mes/wm/barcode/components'
 import { WmMaterialStockSelect } from '@/views/mes/wm/material-stock/components'
 

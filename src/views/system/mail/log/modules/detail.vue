@@ -4,8 +4,8 @@ import type { MailLogRespVO } from '@/api/system/mail/log'
 
 import { getSimpleMailAccountList } from '@/api/system/mail/account'
 import { getMailLog } from '@/api/system/mail/log'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'SystemMailLogDetail' })
 
@@ -88,13 +88,13 @@ defineExpose({ open })
         {{ detailData.templateParams }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="发送状态">
         <DictTag :type="DICT_TYPE.SYSTEM_MAIL_SEND_STATUS" :value="detailData.sendStatus" />
       </el-descriptions-item>
       <el-descriptions-item label="发送时间">
-        {{ formatDate(detailData.sendTime) }}
+        {{ formatDateTime(detailData.sendTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="发送返回的消息编号">
         {{ detailData.sendMessageId }}

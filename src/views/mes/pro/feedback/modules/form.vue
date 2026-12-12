@@ -15,16 +15,17 @@ import {
 } from '@/api/mes/pro/feedback'
 import { getRouteProcessByRouteAndProcess } from '@/api/mes/pro/route/process'
 import { getCurrentUserId } from '@/utils/auth'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  MesAutoCodeRuleCode,
+  MesProTaskStatusEnum,
+  MesProWorkOrderStatusEnum
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProTaskSelect } from '@/views/mes/pro/task/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import {
-  MesAutoCodeRuleCode,
-  MesProFeedbackStatusEnum,
-  MesProTaskStatusEnum,
-  MesProWorkOrderStatusEnum
-} from '@/views/mes/utils/constants'
+import { MesProFeedbackStatusEnum } from '@/views/mes/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import ItemConsumeList from './item-consume-list.vue'

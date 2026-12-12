@@ -21,6 +21,13 @@ export interface ErpProductUnitSaveReqVO {
   status: number // 单位状态，参见 CommonStatusEnum 枚举
 }
 
+/** ERP 通用导入 Response VO */
+export interface ErpImportRespVO {
+  createNames: string[] // 创建成功的名称数组
+  updateNames: string[] // 更新成功的名称数组
+  failureNames: Record<string, string> // 导入失败集合，key 为名称，value 为失败原因
+}
+
 /** 查询产品单位分页 */
 export const getProductUnitPage = async (params: ErpProductUnitPageReqVO) => {
   return await request.get<PageResult<ErpProductUnitRespVO[]>>({ url: `/erp/product-unit/page`, params })
@@ -54,4 +61,18 @@ export const deleteProductUnit = async (id: number) => {
 /** 导出产品单位 Excel */
 export const exportProductUnit = async (params: ErpProductUnitPageReqVO) => {
   return await request.download<Blob>({ url: `/erp/product-unit/export-excel`, params })
+}
+
+/** 下载产品单位导入模板 */
+export const importProductUnitTemplate = async () => {
+  return await request.download<Blob>({ url: '/erp/product-unit/get-import-template' })
+}
+
+/** 导入产品单位 */
+export const importProductUnit = async (file: File, updateSupport: boolean) => {
+  return await request.post<ErpImportRespVO>({
+    url: '/erp/product-unit/import',
+    data: { file, updateSupport },
+    headersType: 'multipart/form-data'
+  })
 }

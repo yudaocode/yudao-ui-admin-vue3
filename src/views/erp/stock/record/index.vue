@@ -8,9 +8,10 @@ import type { ErpStockRecordPageReqVO, ErpStockRecordRespVO } from '@/api/erp/st
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { exportStockRecord, getStockRecordPage } from '@/api/erp/stock/record'
 import { erpCountTableColumnFormatter } from '@/utils'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
 
 defineOptions({ name: 'ErpStockRecord' })

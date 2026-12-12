@@ -3,7 +3,8 @@ import type { FmsClosingTemplateRespVO } from '@/api/fms/closing/template'
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 
 import { deleteClosingTemplate, getClosingTemplateList } from '@/api/fms/closing/template'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_CLOSING_TEMPLATE_CATEGORY } from '@/views/fms/utils/constants'
 

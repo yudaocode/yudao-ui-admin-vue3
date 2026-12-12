@@ -67,9 +67,9 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import { getFileNameFromUrl } from '@/utils/file'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import { openSafeUrl } from '@/utils/url'
 import * as ContractApi from '@/api/hrm/employee/contract'
 import {

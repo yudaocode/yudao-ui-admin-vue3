@@ -11,7 +11,7 @@ import {
   updateProjectGroupSort
 } from '@/api/pms/pm/project/group'
 import { checkPermi } from '@/utils/permission'
-import { PmsProjectGroupType } from '@/views/pms/pm/utils/constants'
+import { PmsProjectGroupType } from '@/utils/constants'
 import { getProjectGroupTypeName } from '@/views/pms/pm/utils/format'
 
 import ProjectGroupForm from './project-group-form.vue'

@@ -18,7 +18,7 @@ import {
   getShareDashboardData,
   getShareDashboardDataPage
 } from '@/api/report/ajreport/share/access'
-import { AJ_SHARE_LINK_INVALID_CODE } from '@/views/report/ajreport/utils/constants'
+import { AJ_SHARE_LINK_INVALID_CODE } from '@/utils/constants'
 
 /** 匿名分享请求被服务端拒绝（令牌失效、分享撤销或过期）时的回调，参数为原请求错误 */
 export type ShareAccessRejectedHandler = (error: unknown) => void

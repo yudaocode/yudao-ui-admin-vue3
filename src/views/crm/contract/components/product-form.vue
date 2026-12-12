@@ -6,7 +6,7 @@ import type { CrmProductRespVO } from '@/api/crm/product'
 
 import { getSimpleProductList } from '@/api/crm/product'
 import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 type ContractProduct = {
   id?: number

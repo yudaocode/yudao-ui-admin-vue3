@@ -5,7 +5,8 @@ import type { FormInstance } from 'element-plus'
 import type { MesMdVendorPageReqVO, MesMdVendorRespVO } from '@/api/mes/md/vendor'
 
 import { deleteVendor, exportVendor, getVendorPage } from '@/api/mes/md/vendor'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 
 import MdVendorForm from './modules/form.vue'

@@ -8,9 +8,9 @@ import { computed, ref } from 'vue'
 import { useClipboard } from '@vueuse/core'
 
 import { getDeviceAuthInfo } from '@/api/iot/device/device'
-import { MapDialog } from '@/components/Map'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { MapDialog } from '@/components/map'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 const { product, device } = defineProps<{ product: IotProductRespVO; device: IotDeviceRespVO }>()
 const emit = defineEmits<{ refresh: [] }>()
@@ -78,16 +78,16 @@ function handleAuthInfoDialogClose() {
           <DictTag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="device.state" />
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">
-          {{ formatDate(device.createTime) }}
+          {{ formatDateTime(device.createTime) }}
         </el-descriptions-item>
         <el-descriptions-item label="激活时间">
-          {{ formatDate(device.activeTime) }}
+          {{ formatDateTime(device.activeTime) }}
         </el-descriptions-item>
         <el-descriptions-item label="最后上线时间">
-          {{ formatDate(device.onlineTime) }}
+          {{ formatDateTime(device.onlineTime) }}
         </el-descriptions-item>
         <el-descriptions-item label="最后离线时间">
-          {{ formatDate(device.offlineTime) }}
+          {{ formatDateTime(device.offlineTime) }}
         </el-descriptions-item>
         <el-descriptions-item label="设备位置">
           <template v-if="hasLocation">

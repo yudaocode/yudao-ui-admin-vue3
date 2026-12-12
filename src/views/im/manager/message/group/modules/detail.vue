@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { ImGroupMessageManagerRespVO } from '@/api/im/manager/message/group'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, IM_AT_ALL_USER_ID } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import { MESSAGE_GROUP_READ_ENABLED } from '@/views/im/utils/config'
-import { IM_AT_ALL_NICKNAME, IM_AT_ALL_USER_ID } from '@/views/im/utils/constants'
+import { IM_AT_ALL_NICKNAME } from '@/views/im/utils/constants'
 import { formatJson } from '@/views/im/utils/message'
 
 import { MessageContentPreview } from '../../components'
@@ -59,7 +59,7 @@ defineExpose({ open })
         <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="发送时间" :span="2">
-        {{ formatDate(detailData.sendTime) }}
+        {{ formatDateTime(detailData.sendTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="消息内容" :span="2">
         <MessageContentPreview

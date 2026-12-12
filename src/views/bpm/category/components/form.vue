@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { BpmCategorySaveReqVO } from '@/api/bpm/category'
 
 import { createCategory, getCategory, updateCategory } from '@/api/bpm/category'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'CategoryForm' })
 const emit = defineEmits<{ success: [] }>()

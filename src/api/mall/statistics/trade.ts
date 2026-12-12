@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 import dayjs from 'dayjs'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
 
 /** 交易统计 Response VO */
@@ -107,13 +107,13 @@ export const getOrderCountTrendComparison = (
 ) => {
   return request.get<DataComparisonRespVO<TradeOrderTrendRespVO>[]>({
     url: '/statistics/trade/order-count-trend',
-    params: { type, beginTime: formatDate(beginTime), endTime: formatDate(endTime) }
+    params: { type, beginTime: formatDateTime(beginTime), endTime: formatDateTime(endTime) }
   })
 }
 
 /** 时间参数需要格式化, 确保接口能识别 */
 const formatDateParam = (params: TradeTrendReqVO) => {
   return {
-    times: [formatDate(params.times![0]), formatDate(params.times![1])]
+    times: [formatDateTime(params.times![0]), formatDateTime(params.times![1])]
   } as TradeTrendReqVO
 }

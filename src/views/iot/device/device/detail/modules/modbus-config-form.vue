@@ -8,9 +8,8 @@ import type {
 } from '@/api/iot/device/modbus/config'
 
 import { saveDeviceModbusConfig } from '@/api/iot/device/modbus/config'
-import { ProtocolTypeEnum } from '@/api/iot/product/product'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum, ProtocolTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { ModbusFrameFormatEnum, ModbusModeEnum } from '@/views/iot/utils/constants'
 
 defineOptions({ name: 'DeviceModbusConfigForm' })

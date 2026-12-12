@@ -6,8 +6,7 @@ import type { MesProRouteRespVO, MesProRouteSaveReqVO } from '@/api/mes/pro/rout
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createRoute, getRoute, updateRoute, updateRouteStatus } from '@/api/mes/pro/route'
-import { CommonStatusEnum } from '@/utils/constants'
-import { MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import { CommonStatusEnum, MesAutoCodeRuleCode } from '@/utils/constants'
 
 import RouteProcessList from './process-list.vue'
 import RouteProductList from './product-list.vue'

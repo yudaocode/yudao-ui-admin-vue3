@@ -9,8 +9,9 @@ import {
   updateAllNotifyMessageRead,
   updateNotifyMessageRead
 } from '@/api/system/notify/message'
-import { DICT_TYPE, getBoolDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import MyNotifyMessageDetail from './modules/detail.vue'
 

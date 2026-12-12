@@ -4,9 +4,9 @@ import type { AiImageRespVO } from '@/api/ai1/creation/image'
 
 import { getImagePage, updateImage } from '@/api/ai1/creation/image'
 import * as UserApi from '@/api/system/user'
-import { getIntDictOptions, DICT_TYPE, getStrDictOptions, getBoolDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { AiImageStatusEnum } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiImageStatusEnum } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions, getBoolDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'AiImageManager' })
 

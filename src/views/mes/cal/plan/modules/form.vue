@@ -6,13 +6,9 @@ import type { MesCalPlanRespVO, MesCalPlanSaveReqVO } from '@/api/mes/cal/plan'
 
 import { confirmPlan, createPlan, getPlan, updatePlan } from '@/api/mes/cal/plan'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import {
-  MesAutoCodeRuleCode,
-  MesCalPlanStatusEnum,
-  MesCalShiftMethodEnum,
-  MesCalShiftTypeEnum
-} from '@/views/mes/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesCalShiftTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { MesCalPlanStatusEnum, MesCalShiftMethodEnum } from '@/views/mes/utils/constants'
 
 import CalShiftList from './shift-list.vue'
 import CalPlanTeamList from './team-list.vue'

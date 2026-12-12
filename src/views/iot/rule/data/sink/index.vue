@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { IotDataSinkPageReqVO, IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
 
 import { deleteDataSink, getDataSinkPage } from '@/api/iot/rule/data/sink'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import DataSinkForm from './modules/form.vue'
 

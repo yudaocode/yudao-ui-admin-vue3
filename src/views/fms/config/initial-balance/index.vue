@@ -16,10 +16,10 @@ import {
   getInitialBalanceList,
   saveInitialBalance
 } from '@/api/fms/config/initial-balance'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, FMS_DEBIT_CREDIT_DIRECTION, FMS_SUBJECT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_DEBIT_CREDIT_DIRECTION, FMS_SUBJECT_TYPE } from '@/views/fms/utils/constants'
 import { formatAmount, formatQuantity } from '@/views/fms/utils/format'
 
 import FmsInitialAssistForm from './modules/assist-form.vue'

@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
 
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { clearMemoryMy, getMemoryMy, updateMemoryMy } from '@/api/ai1/memory'
 
 defineOptions({ name: 'SessionMemoryDrawer' })
@@ -92,7 +92,7 @@ async function handleClear() {
         placeholder="暂无长期记忆，可直接填写，例如：## 用户画像&#10;- 后端工程师"
       />
       <div v-if="memory?.updateTime" class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
-        最近更新：{{ formatDate(memory.updateTime) }}
+        最近更新：{{ formatDateTime(memory.updateTime) }}
       </div>
     </div>
     <template #footer>

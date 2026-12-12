@@ -6,11 +6,8 @@ import { useVModel } from '@vueuse/core'
 
 import { validateBoolName } from '@/api/iot/thing-model'
 import { isEmpty } from '@/utils/is'
-import {
-  getDataTypeOptions,
-  IoTDataSpecsDataTypeEnum,
-  IoTThingModelAccessModeEnum
-} from '@/views/iot/utils/constants'
+import { IoTDataSpecsDataTypeEnum, IoTThingModelAccessModeEnum } from '@/utils/constants'
+import { getDataTypeOptions } from '@/views/iot/utils/constants'
 
 import ThingModelArrayDataSpecs from './data-specs/array.vue'
 import ThingModelEnumDataSpecs from './data-specs/enum.vue'

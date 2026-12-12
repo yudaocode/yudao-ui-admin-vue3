@@ -8,12 +8,12 @@ import {
   getSubjectList,
   updateSubjectStatus
 } from '@/api/fms/config/subject'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, FMS_SUBJECT_STATUS, FMS_SUBJECT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import { handleTree } from '@/utils/tree'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_SUBJECT_STATUS, FMS_SUBJECT_TYPE } from '@/views/fms/utils/constants'
 
 import { FmsSubjectForm } from './components'
 import FmsSubjectImportForm from './modules/import-form.vue'

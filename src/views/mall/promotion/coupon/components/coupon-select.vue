@@ -5,8 +5,8 @@ import type {
 } from '@/api/mall/promotion/coupon/coupon-template'
 
 import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
-import { CouponTemplateTakeTypeEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CouponTemplateTakeTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import {
   discountFormat,
   remainedCountFormat,

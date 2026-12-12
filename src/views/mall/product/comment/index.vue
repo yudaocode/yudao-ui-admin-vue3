@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { ProductCommentPageReqVO, ProductCommentRespVO } from '@/api/mall/product/comment'
 
 import { getCommentPage, updateCommentVisible } from '@/api/mall/product/comment'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import CommentForm from './modules/form.vue'
 import ReplyForm from './modules/reply-form.vue'

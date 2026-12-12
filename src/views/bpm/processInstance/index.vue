@@ -16,9 +16,9 @@ import {
   cancelProcessInstanceByStartUser,
   getProcessInstanceMyPage
 } from '@/api/bpm/process-instance'
-import { BpmModelFormType, BpmProcessInstanceStatus } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, BpmModelFormType, BpmProcessInstanceStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmProcessInstanceMy' })
 

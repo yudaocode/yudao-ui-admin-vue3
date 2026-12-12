@@ -9,8 +9,8 @@ import type { ErpProductUnitRespVO } from '@/api/erp/product/unit'
 import { getProductCategorySimpleList } from '@/api/erp/product/category'
 import { createProduct, getProduct, updateProduct } from '@/api/erp/product/product'
 import { getProductUnitSimpleList } from '@/api/erp/product/unit'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'ProductForm' })

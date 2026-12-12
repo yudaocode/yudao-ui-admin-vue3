@@ -15,8 +15,7 @@ import {
   getReturnSalesLinePage,
   updateReturnSalesLine
 } from '@/api/mes/wm/return-sales/line'
-import { DICT_TYPE } from '@/utils/dict'
-import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
+import { DICT_TYPE, BarcodeBizTypeEnum } from '@/utils/constants'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'
 import { WmBatchSelect } from '@/views/mes/wm/batch/components'

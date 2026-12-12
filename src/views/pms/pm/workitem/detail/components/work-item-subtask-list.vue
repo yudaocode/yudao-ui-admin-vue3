@@ -11,7 +11,7 @@ import {
 } from '@/api/pms/pm/workitem'
 import { getWorkItemStatusList } from '@/api/pms/pm/workitem/status'
 import { getAllPageItems } from '@/utils/page'
-import { PmsWorkItemLifecycleStatus, PmsWorkItemStatusType } from '@/views/pms/pm/utils/constants'
+import { PmsWorkItemLifecycleStatus, PmsWorkItemStatusType } from '@/utils/constants'
 
 defineOptions({ name: 'PmsWorkItemSubtaskList' })
 

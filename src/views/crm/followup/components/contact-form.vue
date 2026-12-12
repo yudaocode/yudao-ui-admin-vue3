@@ -1,6 +1,6 @@
 <!-- 跟进记录：关联联系人列表 -->
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 type FollowUpContact = {
   id: number // 联系人编号

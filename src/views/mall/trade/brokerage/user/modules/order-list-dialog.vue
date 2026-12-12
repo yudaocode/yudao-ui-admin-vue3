@@ -7,10 +7,10 @@ import type {
 } from '@/api/mall/trade/brokerage/record'
 
 import { getBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
-import { BrokerageRecordBizTypeEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, BrokerageRecordBizTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { fenToYuanFormat } from '@/utils/formatter'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 /** 推广订单列表 */
 defineOptions({ name: 'BrokerageOrderListDialog' })

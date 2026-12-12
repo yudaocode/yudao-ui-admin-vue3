@@ -7,10 +7,9 @@ import type {
 
 import { getProcessDefinitionPage } from '@/api/bpm/definition'
 import { useFormCreate } from '@/plugins/formCreate'
-import { BpmModelFormType } from '@/utils/constants'
-import { DICT_TYPE } from '@/utils/dict'
-import { setConfAndFields2 } from '@/utils/formCreate'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
+import { setConfAndFields2 } from '@/components/form-create'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmProcessDefinition' })
 

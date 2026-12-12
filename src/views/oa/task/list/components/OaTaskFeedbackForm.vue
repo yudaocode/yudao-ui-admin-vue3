@@ -37,10 +37,10 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import * as TaskApi from '@/api/oa/task'
-import { OA_TASK_STATUS } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaTaskFeedbackForm' })
 

@@ -2,8 +2,9 @@
 import type { BpmCommentRespVO } from '@/api/bpm/comment'
 
 import { getCommentListByProcessInstanceId } from '@/api/bpm/comment'
-import { DICT_TYPE, getDictObj } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictObj } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'BpmProcessInstanceCommentList' })
 
@@ -120,7 +121,7 @@ defineExpose({ getList })
               </span>
             </div>
             <span class="ml-auto shrink-0 text-13px text-[var(--el-text-color-secondary)]">
-              {{ formatDate(comment.createTime) }}
+              {{ formatDateTime(comment.createTime) }}
             </span>
           </div>
           <div

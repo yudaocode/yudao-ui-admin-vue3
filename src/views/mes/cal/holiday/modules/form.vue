@@ -3,9 +3,9 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import { getHolidayByDay, saveHoliday } from '@/api/mes/cal/holiday'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { HolidayType } from '@/views/mes/utils/constants'
+import { DICT_TYPE, HolidayType } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'HolidayForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -35,7 +35,7 @@ async function open(day: string) {
   formLoading.value = true
   // 修改时，设置数据
   try {
-    const data = await getHolidayByDay(formatDate(formData.value.day as any))
+    const data = await getHolidayByDay(formatDateTime(formData.value.day as any))
     if (data) {
       formData.value.type = data.type ?? HolidayType.WORKDAY
       formData.value.remark = data.remark ?? ''

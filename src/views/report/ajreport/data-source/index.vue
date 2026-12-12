@@ -6,7 +6,8 @@ import {
   deleteDataSourceList,
   getDataSourcePage
 } from '@/api/report/ajreport/data-source'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getStrDictOptions } from '@/utils/dict'
 import DataSourceForm from './modules/form.vue'
 
 defineOptions({ name: 'ReportAjDataSource' })

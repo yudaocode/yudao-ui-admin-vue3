@@ -9,11 +9,12 @@ import {
 } from '@/api/mall/promotion/coupon/coupon-template'
 import { convertToInteger, formatToFraction } from '@/utils'
 import {
+  DICT_TYPE,
   CouponTemplateValidityTypeEnum,
   PromotionDiscountTypeEnum,
   PromotionProductScopeEnum
 } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { getIntDictOptions } from '@/utils/dict'
 import { ProductCategorySelect } from '@/views/mall/product/category/components'
 import { SpuShowcase } from '@/views/mall/product/spu/components'
 

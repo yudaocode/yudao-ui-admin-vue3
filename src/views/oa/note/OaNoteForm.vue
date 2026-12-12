@@ -51,10 +51,10 @@
         />
       </el-form-item>
       <el-form-item label="笔记内容" prop="content">
-        <Editor ref="editorRef" v-model="formData.content" height="280px" />
+        <Editor v-model="formData.content" height="280px" />
       </el-form-item>
       <el-form-item label="附件">
-        <UploadFile v-model="formData.fileUrls" />
+        <FileUpload v-model="formData.fileUrls" />
       </el-form-item>
     </el-form>
     <!-- 表单操作 -->
@@ -67,10 +67,10 @@
 
 <script setup lang="ts">
 import { OaNoteCategorySelect } from './components'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import * as NoteApi from '@/api/oa/note'
-import { OA_NOTE_TYPE, OA_PRIORITY } from '../utils/constants'
 
 defineOptions({ name: 'OaNoteForm' })
 
@@ -89,15 +89,15 @@ const formRules = reactive<FormRules>({
   content: [{ required: true, validator: validateContent, trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const editorRef = ref()
 
-/** 校验笔记正文，空段落标签不算有效内容 */
+/** 校验笔记正文，空段落标签不算有效内容，仅含图片、视频时视为非空 */
 async function validateContent() {
-  const editor = await editorRef.value?.getEditorRef()
-  if (!formData.value.content?.trim() || editor?.isEmpty()) {
+  const body = new DOMParser().parseFromString(formData.value.content || '', 'text/html').body
+  const text = (body.textContent || '').trim()
+  if (!text && !body.querySelector('img, video')) {
     throw new Error('笔记内容不能为空')
   }
-  if ((editor?.getText() || '').trim().length < 10) {
+  if (text.length < 10) {
     throw new Error('笔记内容不能少于 10 个字')
   }
 }

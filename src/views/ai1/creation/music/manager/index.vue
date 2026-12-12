@@ -3,9 +3,9 @@
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 
 import { getMusicPage, updateMusic } from '@/api/ai1/creation/music'
-import { getIntDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { AiMusicStatusEnum, isAiMusicRunning } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiMusicStatusEnum, isAiMusicRunning } from '@/utils/constants'
+import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
 import { UserSelect } from '@/views/system/user/components'
 

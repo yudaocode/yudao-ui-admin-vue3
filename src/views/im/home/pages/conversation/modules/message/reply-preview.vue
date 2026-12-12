@@ -11,14 +11,14 @@ import type {
   QuoteMessage
 } from '@/views/im/utils/message'
 import { computed } from 'vue'
-import { Icon } from '@/components/Icon'
-import { formatSeconds } from '@/utils/formatTime'
+import { Icon } from '@/components/icon'
+import { formatSeconds } from '@/utils/date'
 import { formatFileSize } from '@/utils/file'
 
 import { useConversationStore } from '../../../../store/conversation-store'
 import { useMessageStore } from '../../../../store/message-store'
 import { getSenderDisplayName } from '@/views/im/utils/user'
-import { ImContentType } from '@/views/im/utils/constants'
+import { ImContentType } from '@/utils/constants'
 import { getClientConversationId } from '@/views/im/utils/db'
 import { CardLineLabel } from '@/views/im/home/components/card'
 import { parseMessage, getFileIconInfo } from '@/views/im/utils/message'

@@ -8,12 +8,12 @@
 import { getDraftPage } from '@/api/mp/draft'
 import { getFreePublishPage } from '@/api/mp/free-publish'
 import { getMaterialPage } from '@/api/mp/material'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { WxNews } from '@/views/mp/components/wx-news'
 import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
 import { WxVoicePlayer } from '@/views/mp/components/wx-voice-play'
 
-import { NewsType } from './types'
+import { NewsType } from '@/utils/constants'
 
 defineOptions({ name: 'WxMaterialSelect' })
 

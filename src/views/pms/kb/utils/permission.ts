@@ -1,4 +1,4 @@
-import { PmsKnowledgeContentLevel } from './constants'
+import { PmsKnowledgeContentLevel } from '@/utils/constants'
 
 /** 判断知识内容协作等级是否可编辑 */
 export function canEditKnowledgeContent(level?: number) {

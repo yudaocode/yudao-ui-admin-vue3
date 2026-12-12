@@ -5,6 +5,7 @@
 </template>
 
 <script lang="ts" setup>
+import { IFrame } from '@/components/iframe'
 defineOptions({ name: 'IFrameView' })
 
 const route = useRoute()

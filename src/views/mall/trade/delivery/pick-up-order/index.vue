@@ -11,13 +11,12 @@ import type {
 
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { getOrderPage, getOrderSummary } from '@/api/mall/trade/order'
-import { SummaryCard } from '@/components/SummaryCard'
+import { SummaryCard } from '@/components/card'
 import { fenToYuan, floatToFixed2 } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
-import { DeliveryTypeEnum } from '@/utils/constants'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
 import { fenToYuanFormat } from '@/utils/formatter'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import OrderPickUpForm from './modules/pick-up-form.vue'
 

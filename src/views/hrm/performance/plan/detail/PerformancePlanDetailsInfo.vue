@@ -35,7 +35,7 @@
             {{ plan.paidForMonth || '-' }}
           </el-descriptions-item>
           <el-descriptions-item v-if="plan.terminateTime" label="终止时间">
-            {{ formatDate(plan.terminateTime) }}
+            {{ formatDateTime(plan.terminateTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="指标制定">
             {{ formatHrmPerformanceQuotaSettingType(plan.quotaSettingType) }}
@@ -91,7 +91,7 @@
 
 <script lang="ts" setup>
 import type { PerformancePlanVO } from '@/api/hrm/performance/plan'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import {
   formatHrmDate,
   formatHrmPerformanceAppealTimeout,

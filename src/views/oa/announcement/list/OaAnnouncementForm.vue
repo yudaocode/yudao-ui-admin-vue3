@@ -64,10 +64,11 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, OA_PRIORITY } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import * as AnnouncementApi from '@/api/oa/announcement'
-import { OA_PRIORITY, OA_ANNOUNCEMENT_TYPE } from '../../utils/constants'
+import { OA_ANNOUNCEMENT_TYPE } from '../../utils/constants'
 
 defineOptions({ name: 'OaAnnouncementForm' })
 

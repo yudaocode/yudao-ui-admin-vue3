@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useUpload } from '@/components/UploadFile/src/useUpload'
+import { useUpload } from '@/components/upload/use-upload'
 import { formatFileSize, getFileIcon, getFileNameFromUrl } from '@/utils/file'
 
 export interface FileItem {
@@ -133,13 +133,13 @@ async function uploadFile(fileItem: FileItem) {
   }, 100)
   try {
     // 调用上传接口
-    const response = await httpRequest({
+    const { url } = await httpRequest({
       file: fileItem.raw!,
       filename: fileItem.name
     } as any)
     fileItem.uploading = false
     fileItem.progress = 100
-    fileItem.url = (response as any).data
+    fileItem.url = url
     // 上传期间文件列表已被外部重建时，不再回填
     if (fileList.value.includes(fileItem)) {
       updateModelValue()

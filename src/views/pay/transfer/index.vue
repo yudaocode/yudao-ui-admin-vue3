@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { PayTransferPageReqVO, PayTransferRespVO } from '@/api/pay/transfer'
 
 import { exportTransfer, getTransferPage } from '@/api/pay/transfer'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getStrDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import TransferDetail from './modules/detail.vue'
 

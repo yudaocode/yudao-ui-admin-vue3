@@ -4,8 +4,8 @@ import type { EChartsOption } from 'echarts'
 import dayjs from 'dayjs'
 
 import { getMemberRegisterCountList } from '@/api/mall/statistics/member'
-import { CardTitle } from '@/components/Card'
-import { formatDate } from '@/utils/formatTime'
+import { CardTitle } from '@/components/card'
+import { formatDate } from '@/utils/date'
 
 /** 会员用户统计卡片 */
 defineOptions({ name: 'MemberStatisticsCard' })

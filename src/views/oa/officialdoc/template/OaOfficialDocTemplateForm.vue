@@ -30,7 +30,7 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="印章图片" prop="sealPicUrl">
-            <UploadImg v-model="formData.sealPicUrl!" />
+            <ImageUpload v-model="formData.sealPicUrl!" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -86,9 +86,8 @@
 </template>
 <script setup lang="ts">
 import * as TemplateApi from '@/api/oa/officialdoc/template'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import { OaOfficialDocSeparatorType } from '@/views/oa/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum, OaOfficialDocSeparatorType } from '@/utils/constants'
 
 import type { FormRules } from 'element-plus'
 

@@ -2,7 +2,7 @@
 import type { MemberUserRespVO } from '@/api/member/user'
 import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
 
-import { DescriptionsItemLabel } from '@/components/Descriptions'
+import { DescriptionsItemLabel } from '@/components/descriptions'
 import { fenToYuan } from '@/utils'
 
 withDefaults(defineProps<{ user: MemberUserRespVO; wallet: PayWalletRespVO; column?: number }>(), {

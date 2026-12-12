@@ -5,7 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ErpAccountSaveReqVO } from '@/api/erp/finance/account'
 
 import { createAccount, getAccount, updateAccount } from '@/api/erp/finance/account'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'AccountForm' })
 const emit = defineEmits<{ success: [] }>()

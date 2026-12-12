@@ -1,14 +1,14 @@
 <!-- 打印模板列表页：独立功能，不进报表管理；新建、编辑、复制、删除都在本页，设计、预览在新窗口打开 -->
 <script lang="ts" setup>
 import { checkPermi } from '@/utils/permission'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { deletePrint, getPrintPage } from '@/api/report/ajreport/print'
 import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
 import PrintForm from './modules/form.vue'
 import PrintCopyForm from './modules/copy-form.vue'
 import { ReportCard } from '../components'
 import { ShareForm } from '../share/components'
-import { AJ_PERMISSION, AJ_REPORT_TYPE } from '../utils/constants'
+import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 
 /**
  * 打印模板（HiPrint 引擎）列表。本页只调用列表接口，不加载任何打印组件资源；
@@ -184,7 +184,7 @@ onMounted(() => {
         <div v-if="item.description" class="truncate" :title="item.description">
           {{ item.description }}
         </div>
-        <div>版本 {{ item.version }} · {{ formatDate(item.updateTime) }}</div>
+        <div>版本 {{ item.version }} · {{ formatDateTime(item.updateTime) }}</div>
         <template #actions>
           <el-button
             v-if="checkPermi([AJ_PERMISSION.PRINT.query, AJ_PERMISSION.PRINT.design])"

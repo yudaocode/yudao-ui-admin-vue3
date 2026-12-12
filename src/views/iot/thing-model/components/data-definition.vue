@@ -1,12 +1,8 @@
 <script lang="ts" setup>
 import type { IotThingModelRespVO, ThingModelProperty } from '@/api/iot/thing-model'
 
-import {
-  getEventTypeLabel,
-  getThingModelServiceCallTypeLabel,
-  IoTDataSpecsDataTypeEnum,
-  IoTThingModelTypeEnum
-} from '@/views/iot/utils/constants'
+import { IoTDataSpecsDataTypeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
+import { getEventTypeLabel, getThingModelServiceCallTypeLabel } from '@/views/iot/utils/constants'
 
 defineOptions({ name: 'DataDefinition' })
 

@@ -66,10 +66,10 @@
       <el-table-column label="单据编号" prop="no" width="180" />
       <el-table-column label="出差事由" prop="reason" min-width="220" show-overflow-tooltip />
       <el-table-column label="开始日期" width="180">
-        <template #default="{ row }">{{ formatDate(row.startTime) }}</template>
+        <template #default="{ row }">{{ formatDateTime(row.startTime) }}</template>
       </el-table-column>
       <el-table-column label="结束日期" width="180">
-        <template #default="{ row }">{{ formatDate(row.endTime) }}</template>
+        <template #default="{ row }">{{ formatDateTime(row.endTime) }}</template>
       </el-table-column>
       <el-table-column label="天数" prop="days" width="80" align="center" />
       <el-table-column label="报销状态" width="110" align="center">
@@ -95,8 +95,9 @@
 <script setup lang="ts">
 import type { TravelApplyVO } from '@/api/oa/travel/apply'
 import * as TravelApi from '@/api/oa/travel/apply'
-import { DICT_TYPE, getBoolDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'OaTravelApplySelect' })
 

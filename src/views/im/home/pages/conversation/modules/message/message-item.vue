@@ -4,18 +4,20 @@ import type { Message } from '../../../../types'
 import type { GroupMemberLite } from '../../../../components/group'
 import { computed, inject } from 'vue'
 import { useClipboard } from '@vueuse/core'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
 import { ElMessageBox } from 'element-plus'
 
 import {
-  ImForwardMode,
   ImContentType,
   ImMessageStatus,
   ImMessageReceiptStatus,
   ImConversationType,
   ImFriendAddSource,
-  ImGroupMemberRole,
+  ImGroupMemberRole
+} from '@/utils/constants'
+import {
+  ImForwardMode,
   isFriendChatTip,
   isGroupNotification,
   isMediaMessageType,

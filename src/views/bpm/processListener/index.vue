@@ -8,8 +8,9 @@ import type {
 } from '@/api/bpm/process-listener'
 
 import { deleteProcessListener, getProcessListenerPage } from '@/api/bpm/process-listener'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getStrDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import ProcessListenerForm from './modules/form.vue'
 

@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { SessionMessageTodo } from '@/api/ai1/session/message'
 
-import { AiSessionMessageTodoStatusEnum } from '@/views/ai1/utils/constants'
+import { AiSessionMessageTodoStatusEnum } from '@/utils/constants'
 
 defineOptions({ name: 'AiSessionMessageTodo' })
 

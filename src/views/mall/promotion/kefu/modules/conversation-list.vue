@@ -8,7 +8,7 @@ import {
 import { useAppStore } from '@/store/modules/app'
 import { useMallKefuStore } from '@/store/modules/mall/kefu'
 import { jsonParse } from '@/utils'
-import { formatPast } from '@/utils/formatTime'
+import { formatPast } from '@/utils/date'
 
 import { KeFuMessageContentTypeEnum } from './tools/constants'
 import { useEmoji } from './tools/emoji'

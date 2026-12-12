@@ -36,7 +36,7 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import * as EmployeeApi from '@/api/hrm/employee'
 
 defineOptions({ name: 'HrmEmployeeDetailsHeader' })

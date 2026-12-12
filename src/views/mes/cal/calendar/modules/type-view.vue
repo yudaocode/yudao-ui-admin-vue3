@@ -1,6 +1,7 @@
 <!-- 排班日历 - 按分类视图 -->
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import CalendarDateCell from './date-cell.vue'
 import CalendarLegend from './legend.vue'

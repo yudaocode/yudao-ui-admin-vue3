@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { PayOrderPageItemRespVO, PayOrderPageReqVO } from '@/api/pay/order'
 
 import { exportOrder, getOrderPage } from '@/api/pay/order'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { PayAppSelect } from '@/views/pay/app/components'
 
 import OrderDetail from './modules/detail.vue'

@@ -65,7 +65,7 @@
 <script lang="ts" setup>
 import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/employee'
 import type { SalaryMonthEmployeeRecordVO } from '@/api/hrm/salary/month-record/employee'
-import { HrmSalaryMonthStatus } from '@/views/hrm/utils/constants'
+import { HrmSalaryMonthStatus } from '@/utils/constants'
 import { formatHrmMoney, formatHrmYearMonth } from '@/views/hrm/utils/format'
 
 defineOptions({ name: 'HrmEmployeeSalaryHistoryList' })

@@ -7,7 +7,7 @@ import type {
 } from '@/api/member/signin/record'
 
 import { getSignInRecordPage } from '@/api/member/signin/record'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 const { userId } = defineProps<{ userId: number }>()
 

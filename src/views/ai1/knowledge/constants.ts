@@ -1,31 +1,15 @@
-/** AI 知识库相关的枚举、预设与工具，取值与后端保持一致；选项文案走字典 ai1_knowledge_* */
+import {
+  KnowledgeDedupActionEnum,
+  KnowledgeDedupStrategyEnum,
+  KnowledgeDocumentProcessStatusEnum,
+  KnowledgeFusionStrategyEnum,
+  KnowledgeParseEngineEnum
+} from '@/utils/constants'
 
-/** 检索模式（字符串） */
-export const KnowledgeRetrievalModeEnum = { VECTOR: 'VECTOR', KEYWORD: 'KEYWORD', HYBRID: 'HYBRID' }
+/** AI 知识库相关的枚举、预设与工具，取值与后端保持一致；选项文案走字典 ai1_knowledge_* */
 
 /** 全文索引状态：0 未构建；10 构建中；20 就绪；30 失败 */
 export const KnowledgeSearchIndexStatusEnum = { NONE: 0, BUILDING: 10, READY: 20, FAIL: 30 }
-
-/** 融合策略 */
-export const KnowledgeFusionStrategyEnum = { RRF: 1, WEIGHTED_SUM: 2 }
-
-/** 解析引擎 */
-export const KnowledgeParseEngineEnum = { BUILTIN: 1, DOCLING: 2 }
-
-/** 去重策略 */
-export const KnowledgeDedupStrategyEnum = { NONE: 0, NAME: 1, CONTENT: 2, NAME_OR_CONTENT: 3 }
-
-/** 冲突动作 */
-export const KnowledgeDedupActionEnum = { REJECT: 0, SKIP: 1, OVERWRITE: 2 }
-
-/** 文档处理状态 */
-export const KnowledgeDocumentProcessStatusEnum = {
-  PENDING: 0,
-  PARSING: 1,
-  PROCESSING: 2,
-  SUCCESS: 3,
-  FAIL: 4
-}
 
 /** 文档是否处理中（解析中、处理中）：不能重新处理、重新分段、删除 */
 export const isKnowledgeDocumentProcessing = (document: { processStatus?: number }) =>
@@ -39,9 +23,6 @@ export const isKnowledgeDocumentUnfinished = (document: { processStatus?: number
 
 /** 文档来源 */
 export const KnowledgeDocumentSourceEnum = { UPLOAD: 10, URL: 20 }
-
-/** 文档分段方式 */
-export const KnowledgeChunkStrategyEnum = { AUTO: 1, DELIMITER: 2, REGEX: 3, SMART: 4 }
 
 /** 分段来源：10 文档正文；20 图片（图注、OCR） */
 export const KnowledgeChunkSourceEnum = { TEXT: 10, IMAGE: 20 }
@@ -116,5 +97,3 @@ export const getDefaultDedupConfig = () => ({
   strategy: KnowledgeDedupStrategyEnum.CONTENT,
   action: KnowledgeDedupActionEnum.REJECT
 })
-
-// TODO @AI：看看是不是放到 constants 里噢；更符合项目的习惯噢；

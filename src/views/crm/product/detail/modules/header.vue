@@ -3,7 +3,7 @@
 import type { CrmProductRespVO } from '@/api/crm/product'
 
 import { erpPriceInputFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import { ProductForm } from '@/views/crm/product/components'
 
 const { product } = defineProps<{ product: CrmProductRespVO }>()

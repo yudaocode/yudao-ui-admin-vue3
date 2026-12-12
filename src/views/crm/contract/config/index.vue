@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { CrmContractConfigRespVO } from '@/api/crm/contract/config'
 
 import { getContractConfig, saveContractConfig } from '@/api/crm/contract/config'
-import { CardTitle } from '@/components/Card'
+import { CardTitle } from '@/components/card'
 
 defineOptions({ name: 'CrmContractConfig' })
 

@@ -5,16 +5,17 @@ import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
 
 import { deleteCheckOrder, exportCheckOrder, getCheckOrderPage } from '@/api/wms/order/check'
 import { getCheckOrderDetailListByOrderId } from '@/api/wms/order/check/detail'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import download from '@/utils/download'
-import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
-import { UserSelectV2 } from '@/views/system/user/components'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
+  DICT_TYPE,
   OrderDeleteStatusList,
   OrderStatusEnum,
   OrderUpdateStatusList
-} from '@/views/wms/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { formatDateTime, defaultShortcuts } from '@/utils/date'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
   formatPrice,
   formatQuantity,
@@ -546,11 +547,11 @@ onMounted(handleRefresh)
       <el-table-column v-if="isTableColumnVisible('operateInfo')" label="操作信息" min-width="280">
         <template #default="scope">
           <div>
-            创建：{{ formatNullableDate(scope.row.createTime) }} /
+            创建：{{ formatDateTime(scope.row.createTime, '-') }} /
             {{ scope.row.creatorName || scope.row.creator || '-' }}
           </div>
           <div>
-            更新：{{ formatNullableDate(scope.row.updateTime) }} /
+            更新：{{ formatDateTime(scope.row.updateTime, '-') }} /
             {{ scope.row.updaterName || scope.row.updater || '-' }}
           </div>
         </template>

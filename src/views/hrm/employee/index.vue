@@ -375,20 +375,21 @@
 import { parseId, isPositiveId } from '@/utils/id'
 
 import { ElMessageBox, type FormInstance, type TabsPaneContext } from 'element-plus'
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
-import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
-import { checkPermi } from '@/utils/permission'
-import * as EmployeeApi from '@/api/hrm/employee'
-import { DeptSelect } from '@/views/system/dept/components'
-import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
 import {
+  DICT_TYPE,
   HrmEmployeeEntryStatus,
   HrmEmployeeStatus,
   HrmEmployeeStatusTab,
   HrmEmployeeSurveyType,
   HrmEmployeeTodoType
-} from '@/views/hrm/utils/constants'
+} from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateFormatter } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
+import * as EmployeeApi from '@/api/hrm/employee'
+import { DeptSelect } from '@/views/system/dept/components'
+import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
 import EmployeeDemoteForm from './EmployeeDemoteForm.vue'
 import EmployeeCreateFromUserForm from './EmployeeCreateFromUserForm.vue'
 import EmployeeForm from './EmployeeForm.vue'

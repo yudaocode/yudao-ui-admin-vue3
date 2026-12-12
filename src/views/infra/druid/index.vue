@@ -1,6 +1,7 @@
 <!-- Druid 数据库监控页 -->
 <script lang="ts" setup>
 import { getConfigValueByKey } from '@/api/infra/config'
+import { IFrame } from '@/components/iframe'
 
 defineOptions({ name: 'InfraDruid' })
 

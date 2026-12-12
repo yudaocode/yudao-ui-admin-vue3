@@ -4,9 +4,9 @@ import type { IotSceneRuleTrigger, IotSceneRuleTriggerCondition } from '@/api/io
 import { useVModel } from '@vueuse/core'
 
 import { CronTab } from '@/components/cron-tab'
+import { IotRuleSceneTriggerTypeEnum } from '@/utils/constants'
 import {
   getTriggerTypeLabel,
-  IotRuleSceneTriggerTypeEnum,
   IotRuleSceneTriggerConditionParameterOperatorEnum,
   isDeviceTrigger
 } from '@/views/iot/utils/constants'

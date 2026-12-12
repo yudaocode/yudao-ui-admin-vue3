@@ -178,11 +178,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { DICT_TYPE, HrmEmployeeStatus, HrmEmployeeStatusTab } from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter2 } from '@/utils/date'
 import * as SalaryEmployeeInfoApi from '@/api/hrm/salary/employee-info'
 import { DeptSelect } from '@/views/system/dept/components'
-import { HrmEmployeeStatus, HrmEmployeeStatusTab } from '@/views/hrm/utils/constants'
 import { formatHrmMoney } from '@/views/hrm/utils/format'
 import SalaryEmployeeInfoBatchForm from './SalaryEmployeeInfoBatchForm.vue'
 import SalaryEmployeeInfoForm from './SalaryEmployeeInfoForm.vue'

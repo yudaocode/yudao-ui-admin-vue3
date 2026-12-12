@@ -3,7 +3,8 @@
 import type { AiAgentRespVO } from '@/api/ai1/agent'
 
 import { getAgentMarketPage } from '@/api/ai1/agent'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { MarketCard } from '@/views/ai1/components'
 
 defineOptions({ name: 'AiAgentMarket' })

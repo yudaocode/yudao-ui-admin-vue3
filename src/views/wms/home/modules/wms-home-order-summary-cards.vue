@@ -2,8 +2,9 @@
 import { useRouter } from 'vue-router'
 
 import { getOrderSummary } from '@/api/wms/home'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { OrderStatusEnum, OrderTypeEnum } from '@/views/wms/utils/constants'
+import { DICT_TYPE, OrderStatusEnum } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { OrderTypeEnum } from '@/views/wms/utils/constants'
 
 defineOptions({ name: 'WmsHomeOrderSummaryCards' })
 

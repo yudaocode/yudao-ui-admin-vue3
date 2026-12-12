@@ -3,9 +3,8 @@
 import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
 
 import { getOcr } from '@/api/ai1/creation/ocr'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiOcrStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'AiOcrDetail' })
 
@@ -70,10 +69,10 @@ function formatOcrDuration(duration?: number) {
         {{ formatOcrDuration(detailData.duration) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ detailData.createTime ? formatDate(detailData.createTime) : '-' }}
+        {{ detailData.createTime ? formatDateTime(detailData.createTime) : '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="更新时间">
-        {{ detailData.updateTime ? formatDate(detailData.updateTime) : '-' }}
+        {{ detailData.updateTime ? formatDateTime(detailData.updateTime) : '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="文件名" :span="2">{{
         detailData.fileName || '-'

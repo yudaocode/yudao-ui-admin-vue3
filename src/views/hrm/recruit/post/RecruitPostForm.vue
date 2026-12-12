@@ -275,8 +275,14 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  CommonStatusEnum,
+  AGE_UNLIMITED_VALUE,
+  HrmEmployeeEntryStatus,
+  SALARY_NEGOTIABLE_VALUE
+} from '@/utils/constants'
 import { defaultProps, handleTree } from '@/utils/tree'
 import * as RecruitPostApi from '@/api/hrm/recruit/post'
 import * as RecruitPostTypeApi from '@/api/hrm/recruit/post/type'
@@ -285,15 +291,12 @@ import { AreaSelect } from '@/views/system/area/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import {
-  AGE_UNLIMITED_VALUE,
-  HrmEmployeeEntryStatus,
   HrmRecruitEmergencyLevel,
   HrmRecruitJobNature,
   HrmRecruitPostEducation,
   HrmRecruitSalaryUnit,
   HrmRecruitWorkTime,
-  SALARY_NEGOTIABLE_UNIT_VALUE,
-  SALARY_NEGOTIABLE_VALUE
+  SALARY_NEGOTIABLE_UNIT_VALUE
 } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmRecruitPostForm' })

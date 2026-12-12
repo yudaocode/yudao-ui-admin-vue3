@@ -1,27 +1,6 @@
-<template>
-  <div class="flex flex-row items-center gap-2">
-    <el-radio-group v-model="shortcutDays" @change="handleShortcutDaysChange">
-      <el-radio-button :value="1">昨天</el-radio-button>
-      <el-radio-button :value="7">最近7天</el-radio-button>
-      <el-radio-button :value="30">最近30天</el-radio-button>
-    </el-radio-group>
-    <el-date-picker
-      v-model="times"
-      value-format="YYYY-MM-DD HH:mm:ss"
-      type="daterange"
-      start-placeholder="开始日期"
-      end-placeholder="结束日期"
-      :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-      :shortcuts="shortcuts"
-      class="!w-240px"
-      @change="emitDateRangePicker"
-    />
-    <slot></slot>
-  </div>
-</template>
 <script lang="ts" setup>
 import dayjs from 'dayjs'
-import * as DateUtil from '@/utils/formatTime'
+import * as DateUtil from '@/utils/date'
 
 /** 快捷日期范围选择组件 */
 defineOptions({ name: 'ShortcutDateRangePicker' })
@@ -73,13 +52,15 @@ const handleShortcutDaysChange = async () => {
   await emitDateRangePicker()
 }
 
-/** 触发事件：时间范围选中 */
+/** 触发事件：时间范围选中，参数为 YYYY-MM-DD HH:mm:ss 格式的起止时间 */
 const emits = defineEmits<{
-  (e: 'change', times: [dayjs.ConfigType, dayjs.ConfigType]): void
+  change: [times: [string, string]]
 }>()
-/** 触发时间范围选中事件 */
+/** 触发时间范围选中事件；清空日期时不触发，保留上一次查询 */
 const emitDateRangePicker = async () => {
-  emits('change', times.value)
+  if (times.value && times.value.length === 2) {
+    emits('change', times.value)
+  }
 }
 
 /** 初始化 **/
@@ -87,3 +68,25 @@ onMounted(() => {
   handleShortcutDaysChange()
 })
 </script>
+
+<template>
+  <div class="flex flex-row items-center gap-2">
+    <el-radio-group v-model="shortcutDays" @change="handleShortcutDaysChange">
+      <el-radio-button :value="1">昨天</el-radio-button>
+      <el-radio-button :value="7">最近7天</el-radio-button>
+      <el-radio-button :value="30">最近30天</el-radio-button>
+    </el-radio-group>
+    <el-date-picker
+      v-model="times"
+      value-format="YYYY-MM-DD HH:mm:ss"
+      type="daterange"
+      start-placeholder="开始日期"
+      end-placeholder="结束日期"
+      :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+      :shortcuts="shortcuts"
+      class="!w-240px"
+      @change="emitDateRangePicker"
+    />
+    <slot></slot>
+  </div>
+</template>

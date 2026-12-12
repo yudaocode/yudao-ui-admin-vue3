@@ -4,7 +4,7 @@ import type { AiMindMapGenerateReqVO } from '@/api/ai1/creation/mindmap'
 import type { MindMapStatus } from '@/views/ai1/utils/mindmap'
 
 import { generateMindMap } from '@/api/ai1/creation/mindmap'
-import { MindMapContentExample } from '@/views/ai1/utils/constants'
+import { MindMapContentExample } from '@/utils/constants'
 
 import Left from './modules/left.vue'
 import { MindMapRight } from '../components'

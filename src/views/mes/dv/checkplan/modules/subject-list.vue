@@ -12,7 +12,7 @@ import {
   deleteCheckPlanSubject,
   getCheckPlanSubjectListByPlan
 } from '@/api/mes/dv/check-plan/subject'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import { DvSubjectSelect } from '@/views/mes/dv/subject/components'
 
 defineOptions({ name: 'CheckPlanSubjectList' })

@@ -165,10 +165,11 @@ export const importCustomerTemplate = () => {
 }
 
 /** 导入客户 */
-export const importCustomer = async (formData: FormData) => {
-  return await request.upload<IResponse<CrmCustomerImportRespVO>>({
+export const importCustomer = async (data: CrmCustomerImportReqVO) => {
+  return await request.post<CrmCustomerImportRespVO>({
     url: `/crm/customer/import`,
-    data: formData
+    data,
+    headersType: 'multipart/form-data'
   })
 }
 

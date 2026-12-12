@@ -8,7 +8,7 @@ import type {
 } from '@/api/crm/product/category'
 
 import { deleteProductCategory, getProductCategoryList } from '@/api/crm/product/category'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 
 import ProductCategoryForm from './modules/form.vue'

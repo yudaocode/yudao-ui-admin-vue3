@@ -11,8 +11,9 @@ import {
   closeBargainActivity,
   getBargainActivityPage
 } from '@/api/mall/promotion/bargain/bargain-activity'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDate, dateFormatter } from '@/utils/date'
 import { fenToYuanFormat } from '@/utils/formatter'
 
 import BargainActivityForm from './modules/form.vue'

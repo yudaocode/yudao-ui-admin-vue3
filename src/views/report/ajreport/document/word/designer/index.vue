@@ -19,7 +19,8 @@ import {
   getUniverIoCapabilities,
   type UniverIoCapabilities
 } from '../../excel/components/univer-runtime'
-import { AJ_PERMISSION, AJ_REPORT_TYPE, getReportPagePath } from '../../../utils/constants'
+import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
+import { getReportPagePath } from '../../../utils/constants'
 import { UniverDoc } from '../components'
 import {
   loadUniverDocsRuntime,

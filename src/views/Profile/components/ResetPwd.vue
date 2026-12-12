@@ -18,7 +18,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import { InputPassword } from '@/components/InputPassword'
+import { InputPassword } from '@/components/input-password'
 import { updateUserPassword } from '@/api/system/user/profile'
 
 defineOptions({ name: 'ResetPwd' })

@@ -63,3 +63,11 @@ export const deletePermanentMaterial = (id: number) => {
     url: '/mp/material/delete-permanent?id=' + id
   })
 }
+
+/** 上传永久素材 */
+export const uploadPermanentMaterial = (data: MpMaterialUploadPermanentReqVO & { file: File }) => {
+  return request.upload<IResponse<MpMaterialUploadRespVO>>({
+    url: '/mp/material/upload-permanent',
+    data
+  })
+}

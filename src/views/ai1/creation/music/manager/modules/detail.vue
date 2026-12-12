@@ -3,9 +3,8 @@
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 
 import { getMusic } from '@/api/ai1/creation/music'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { AiMusicStatusEnum, isAiMusicRunning } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiMusicStatusEnum, isAiMusicRunning } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import { formatMusicDuration } from '@/views/ai1/utils/format'
 
 defineOptions({ name: 'AiMusicDetail' })
@@ -110,10 +109,10 @@ function stopPlay() {
         <template v-else>-</template>
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="完成时间">
-        {{ detailData.finishTime ? formatDate(detailData.finishTime) : '-' }}
+        {{ detailData.finishTime ? formatDateTime(detailData.finishTime) : '-' }}
       </el-descriptions-item>
       <el-descriptions-item
         v-if="detailData.status === AiMusicStatusEnum.FAIL"

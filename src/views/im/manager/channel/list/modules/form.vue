@@ -9,8 +9,8 @@ import {
   getManagerChannel,
   updateManagerChannel
 } from '@/api/im/manager/channel'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'ImChannelForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -111,7 +111,7 @@ defineExpose({ open })
         <el-input v-model="formData.name" placeholder="如 系统公告" />
       </el-form-item>
       <el-form-item label="频道头像" prop="avatar">
-        <UploadImg v-model="formData.avatar" :limit="1" />
+        <ImageUpload v-model="formData.avatar" :max-number="1" />
       </el-form-item>
       <el-form-item label="排序" prop="sort">
         <el-input-number v-model="formData.sort" :min="0" controls-position="right" />

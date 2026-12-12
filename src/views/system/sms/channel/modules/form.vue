@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { SmsChannelSaveReqVO } from '@/api/system/sms/smsChannel'
 
 import { createSmsChannel, getSmsChannel, updateSmsChannel } from '@/api/system/sms/smsChannel'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemSmsChannelForm' })
 const emit = defineEmits<{ success: [] }>()

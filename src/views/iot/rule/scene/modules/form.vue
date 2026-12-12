@@ -11,8 +11,7 @@ import { useVModel } from '@vueuse/core'
 import { ElMessage } from 'element-plus'
 
 import { createSceneRule, updateSceneRule } from '@/api/iot/rule/scene'
-import { CommonStatusEnum } from '@/utils/constants'
-import { IotRuleSceneTriggerTypeEnum } from '@/views/iot/utils/constants'
+import { CommonStatusEnum, IotRuleSceneTriggerTypeEnum } from '@/utils/constants'
 import { validateActionItem, validateTriggerItem } from '@/views/iot/utils/scene-rule'
 
 import ActionSection from './sections/action-section.vue'

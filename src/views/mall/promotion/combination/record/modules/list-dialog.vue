@@ -2,8 +2,8 @@
 import type { CombinationRecordPageItemRespVO } from '@/api/mall/promotion/combination/combination-record'
 
 import { getCombinationRecordPage } from '@/api/mall/promotion/combination/combination-record'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 /** 拼团成员列表 */
 defineOptions({ name: 'CombinationRecordListDialog' })

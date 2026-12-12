@@ -9,9 +9,9 @@ import { getDeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
 import { getOrderDetail, getOrderExpressTrackList, pickUpOrderById } from '@/api/mall/trade/order'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { fenToYuan } from '@/utils'
-import { DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getDictLabel, getDictObj } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
+import { getDictLabel, getDictObj } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { propTypes } from '@/utils/propTypes'
 import { OrderDeliveryForm, OrderUpdateRemarkForm } from '@/views/mall/trade/order/components'
@@ -304,7 +304,7 @@ onMounted(async () => {
           {{ detailData.logisticsNo }}
         </el-descriptions-item>
         <el-descriptions-item v-if="detailData.deliveryTime" label="发货时间: ">
-          {{ formatDate(detailData.deliveryTime) }}
+          {{ formatDateTime(detailData.deliveryTime) }}
         </el-descriptions-item>
         <el-descriptions-item v-for="item in 2" :key="item" label-class-name="no-colon" />
         <el-descriptions-item v-if="expressTrackList.length > 0" label="物流详情: ">
@@ -312,7 +312,7 @@ onMounted(async () => {
             <el-timeline-item
               v-for="(express, index) in expressTrackList"
               :key="index"
-              :timestamp="formatDate(express.time)"
+              :timestamp="formatDateTime(express.time)"
             >
               {{ express.content }}
             </el-timeline-item>
@@ -334,7 +334,7 @@ onMounted(async () => {
           <el-timeline-item
             v-for="(log, index) in detailData.logs"
             :key="index"
-            :timestamp="formatDate(log.createTime!)"
+            :timestamp="formatDateTime(log.createTime!)"
             placement="top"
           >
             <div class="el-timeline-right-content">

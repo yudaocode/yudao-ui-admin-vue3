@@ -13,11 +13,11 @@ import {
   getShipmentOrder,
   updateShipmentOrder
 } from '@/api/wms/order/shipment'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, OrderStatusEnum, OrderUpdateStatusList } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { InventorySelect } from '@/views/wms/inventory/components'
 import { MerchantSelect } from '@/views/wms/md/merchant/components'
 import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
-import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
 import {
   dividePrice,
   formatQuantity,

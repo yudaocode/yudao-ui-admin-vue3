@@ -212,13 +212,12 @@
 <script setup lang="ts">
 import { DeptSelect } from '@/views/system/dept/components'
 import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
-import { DICT_TYPE, getIntDictOptions, getDictLabel } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { getIntDictOptions, getDictLabel } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus, OA_VEHICLE_RETURN_STATUS } from '@/utils/constants'
 import OaVehicleApplyForm from './OaVehicleApplyForm.vue'
 import OaVehicleApplyDetail from './OaVehicleApplyDetail.vue'
 import OaVehicleReturnForm from '../return/OaVehicleReturnForm.vue'
-import { OA_VEHICLE_RETURN_STATUS } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaVehicleApply' })
 

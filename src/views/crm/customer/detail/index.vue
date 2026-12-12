@@ -11,7 +11,7 @@ import {
   updateCustomerDealStatus
 } from '@/api/crm/customer'
 import { getOperateLogPage } from '@/api/crm/operate-log'
-import { BizTypeEnum } from '@/api/crm/permission'
+import { BizTypeEnum } from '@/utils/constants'
 import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { BusinessList } from '@/views/crm/business/components'

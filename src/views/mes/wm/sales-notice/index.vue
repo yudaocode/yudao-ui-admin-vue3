@@ -5,11 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { MesWmSalesNoticePageReqVO, MesWmSalesNoticeRespVO } from '@/api/mes/wm/sales-notice'
 
 import { deleteSalesNotice, exportSalesNotice, getSalesNoticePage } from '@/api/mes/wm/sales-notice'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, MesWmSalesNoticeStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import { MdClientSelect } from '@/views/mes/md/client/components'
-import { MesWmSalesNoticeStatusEnum } from '@/views/mes/utils/constants'
 
 import SalesNoticeForm from './modules/form.vue'
 

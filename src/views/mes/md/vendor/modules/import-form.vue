@@ -1,142 +1,40 @@
 <script lang="ts" setup>
-import type { UploadInstance, UploadUserFile } from 'element-plus'
+import type { MesMdVendorImportRespVO } from '@/api/mes/md/vendor'
 
-import { importVendorTemplate } from '@/api/mes/md/vendor'
-import { getAccessToken, getTenantId } from '@/utils/auth'
-import download from '@/utils/download'
+import { importVendor, importVendorTemplate } from '@/api/mes/md/vendor'
+import { ExcelImportForm, formatExcelImportSummary } from '@/components/excel-import-form'
 
 defineOptions({ name: 'MdVendorImportForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const message = useMessage()
+const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
 
-const dialogVisible = ref(false)
-const formLoading = ref(false)
-const uploadRef = ref<UploadInstance>()
-const importUrl =
-  import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/mes/md-vendor/import'
-const uploadHeaders = ref()
-const fileList = ref<UploadUserFile[]>([])
-const updateSupport = ref(0) // 是否更新已经存在的供应商数据
-
-/** 打开表单 */
+/** 打开弹窗 */
 function open() {
-  dialogVisible.value = true
-  updateSupport.value = 0
-  fileList.value = []
-  resetForm()
+  importFormRef.value?.open()
 }
 
-/** 提交表单 */
-function submitForm() {
-  if (fileList.value.length == 0) {
-    message.error('请上传文件')
-    return
-  }
-  // 提交请求
-  uploadHeaders.value = {
-    Authorization: 'Bearer ' + getAccessToken(),
-    'tenant-id': getTenantId()
-  }
-  formLoading.value = true
-  uploadRef.value!.submit()
-}
-
-/** 上传成功 */
-function submitFormSuccess(response: any) {
-  if (response.code !== 0) {
-    message.error(response.msg)
-    resetForm()
-    return
-  }
-  // 拼接提示语
-  const data = response.data
-  let text = '上传成功数量：' + data.createCodes.length + ';'
-  for (let code of data.createCodes) {
-    text += '< ' + code + ' >'
-  }
-  text += '更新成功数量：' + data.updateCodes.length + ';'
-  for (const code of data.updateCodes) {
-    text += '< ' + code + ' >'
-  }
-  text += '更新失败数量：' + Object.keys(data.failureCodes).length + ';'
-  for (const code in data.failureCodes) {
-    text += '< ' + code + ': ' + data.failureCodes[code] + ' >'
-  }
-  message.alert(text)
-  formLoading.value = false
-  dialogVisible.value = false
-  // 发送操作成功的事件
-  emit('success')
-}
-
-/** 上传失败 */
-function submitFormError() {
-  message.error('上传失败，请您重新上传！')
-  formLoading.value = false
-}
-
-/** 重置表单 */
-async function resetForm() {
-  // 重置上传状态和文件
-  formLoading.value = false
-  await nextTick()
-  uploadRef.value?.clearFiles()
-}
-
-/** 文件数超出限制 */
-function handleExceed() {
-  message.error('最多只能上传一个文件！')
-}
-
-/** 下载导入模板 */
-async function importTemplate() {
-  const res = await importVendorTemplate()
-  download.excel(res, '供应商导入模板.xls')
+/** 拼接供应商导入结果：新增、更新和失败的供应商编码 */
+function formatResult(result: MesMdVendorImportRespVO) {
+  return formatExcelImportSummary({
+    createNames: result.createCodes,
+    updateNames: result.updateCodes,
+    failureNames: result.failureCodes
+  })
 }
 
 defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" title="供应商导入" width="400">
-    <el-upload
-      ref="uploadRef"
-      v-model:file-list="fileList"
-      :action="importUrl + '?updateSupport=' + updateSupport"
-      :auto-upload="false"
-      :disabled="formLoading"
-      :headers="uploadHeaders"
-      :limit="1"
-      :on-error="submitFormError"
-      :on-exceed="handleExceed"
-      :on-success="submitFormSuccess"
-      accept=".xlsx, .xls"
-      drag
-    >
-      <Icon icon="ep:upload" />
-      <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
-      <template #tip>
-        <div class="el-upload__tip text-center">
-          <div class="el-upload__tip">
-            <el-checkbox v-model="updateSupport" />
-            是否更新已经存在的供应商数据
-          </div>
-          <span>仅允许导入 xls、xlsx 格式文件。</span>
-          <el-link
-            :underline="false"
-            style="font-size: 12px; vertical-align: baseline"
-            type="primary"
-            @click="importTemplate"
-          >
-            下载模板
-          </el-link>
-        </div>
-      </template>
-    </el-upload>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
+  <ExcelImportForm
+    ref="importFormRef"
+    title="供应商导入"
+    :import-api="importVendor"
+    :template-api="importVendorTemplate"
+    template-file-name="供应商导入模板.xls"
+    update-support-text="是否更新已经存在的供应商数据"
+    :format-result="formatResult"
+    @success="emit('success')"
+  />
 </template>

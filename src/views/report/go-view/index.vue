@@ -1,6 +1,7 @@
 <!-- GoView 大屏页 -->
 <script lang="ts" setup>
 import { getAccessToken, getRefreshToken } from '@/utils/auth'
+import { IFrame } from '@/components/iframe'
 
 defineOptions({ name: 'GoView' })
 

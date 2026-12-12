@@ -14,20 +14,21 @@ import {
 } from '@/api/pms/pm/iteration'
 import { getProject } from '@/api/pms/pm/project'
 import { getWorkItemPage } from '@/api/pms/pm/workitem'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { parseId } from '@/utils/id'
-import { getAllPageItems } from '@/utils/page'
-import { checkPermi } from '@/utils/permission'
-import { IterationForm, IterationStartForm } from '@/views/pms/pm/iteration/components'
 import {
-  PmsIterationOverviewCardOptions,
+  DICT_TYPE,
   PmsIterationStatus,
   PmsProjectStatus,
   PmsProjectType,
   PmsWorkItemStatusType,
   PmsWorkItemType
-} from '@/views/pms/pm/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { getAllPageItems } from '@/utils/page'
+import { checkPermi } from '@/utils/permission'
+import { IterationForm, IterationStartForm } from '@/views/pms/pm/iteration/components'
+import { PmsIterationOverviewCardOptions } from '@/views/pms/pm/utils/constants'
 import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils/format'
 import { WorkItemAllList, WorkItemList } from '@/views/pms/pm/workitem/list/components'
 
@@ -431,7 +432,7 @@ onMounted(async () => {
                   <el-timeline-item
                     v-for="activity in overview.recentActivities"
                     :key="activity.id"
-                    :timestamp="formatDate(activity.createTime)"
+                    :timestamp="formatDateTime(activity.createTime)"
                   >
                     <div>
                       <strong>{{ activity.operatorUserName || '系统' }}</strong>

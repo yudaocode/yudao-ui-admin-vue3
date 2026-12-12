@@ -5,8 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { MemberGroupPageReqVO, MemberGroupRespVO } from '@/api/member/group'
 
 import { deleteGroup, getGroupPage } from '@/api/member/group'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import GroupForm from './modules/form.vue'
 

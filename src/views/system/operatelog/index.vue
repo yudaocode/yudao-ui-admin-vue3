@@ -8,7 +8,7 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 import { exportOperateLog, getOperateLogPage } from '@/api/system/operatelog'
 import { getSimpleUserList } from '@/api/system/user'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import OperateLogDetail from './modules/detail.vue'
 

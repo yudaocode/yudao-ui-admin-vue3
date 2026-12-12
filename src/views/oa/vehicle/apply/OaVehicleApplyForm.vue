@@ -81,7 +81,7 @@
         />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls" :limit="5" />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" />
       </el-form-item>
     </el-form>
     <template #footer>

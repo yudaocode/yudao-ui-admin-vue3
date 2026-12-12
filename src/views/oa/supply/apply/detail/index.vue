@@ -30,14 +30,14 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="申请事由" :span="2">
         {{ detailData.reason }}
       </el-descriptions-item>
       <el-descriptions-item label="备注" :span="2">{{ detailData.remark }}</el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detailData.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detailData.fileUrls || []" disabled :is-show-tip="false" />
       </el-descriptions-item>
     </el-descriptions>
     <!-- 领用明细 -->
@@ -59,8 +59,8 @@
 
 <script setup lang="ts">
 import * as SupplyApplyApi from '@/api/oa/supply/apply'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'OaSupplyApplyBusinessDetail' })
 

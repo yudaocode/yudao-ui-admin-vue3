@@ -9,8 +9,8 @@ import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
 import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { getOrderPage } from '@/api/mall/trade/order'
-import { DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE, DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 
 import { OrderDeliveryForm, OrderTableColumn, OrderUpdateRemarkForm } from './components'
 

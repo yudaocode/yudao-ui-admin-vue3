@@ -129,7 +129,7 @@ defineExpose({ open })
         </div>
       </el-form-item>
       <el-form-item label="用户头像" prop="userAvatar">
-        <UploadImg v-model="formData.userAvatar" height="60px" width="60px" />
+        <ImageUpload v-model="formData.userAvatar" height="60px" width="60px" />
       </el-form-item>
       <el-form-item label="用户名称" prop="userNickname">
         <el-input v-model="formData.userNickname" placeholder="请输入用户名称" />
@@ -144,7 +144,13 @@ defineExpose({ open })
         <el-rate v-model="formData.benefitScores" />
       </el-form-item>
       <el-form-item label="评论图片" prop="picUrls">
-        <UploadImgs v-model="formData.picUrls" :limit="9" height="60px" width="60px" />
+        <ImageUpload
+          multiple
+          v-model="formData.picUrls"
+          :max-number="9"
+          height="60px"
+          width="60px"
+        />
       </el-form-item>
     </el-form>
     <template #footer>

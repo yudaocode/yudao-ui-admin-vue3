@@ -33,7 +33,7 @@
 <script lang="ts" setup>
 import type { HrmHrHomeTodoSurveyVO } from '@/api/hrm/home'
 import { checkPermi } from '@/utils/permission'
-import { HrmEmployeeStatusTab, HrmEmployeeTodoType } from '@/views/hrm/utils/constants'
+import { HrmEmployeeStatusTab, HrmEmployeeTodoType } from '@/utils/constants'
 
 defineOptions({ name: 'HrmHomeTodoSurvey' })
 

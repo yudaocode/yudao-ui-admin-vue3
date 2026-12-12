@@ -29,7 +29,7 @@
 </template>
 
 <script lang="ts" setup>
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import type { HrmEmployeeVO } from '@/api/hrm/employee'
 import * as ChangeRecordApi from '@/api/hrm/employee/change-record'
 import { formatEmployeeChangeType } from '@/views/hrm/utils/format'

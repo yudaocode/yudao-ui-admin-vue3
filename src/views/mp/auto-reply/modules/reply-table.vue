@@ -1,19 +1,17 @@
 <script lang="ts" setup>
 import type { MpAutoReplyRespVO } from '@/api/mp/auto-reply'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { AutoReplyMsgType, DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import { WxMusic } from '@/views/mp/components/wx-music'
 import { WxNews } from '@/views/mp/components/wx-news'
 import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
 import { WxVoicePlayer } from '@/views/mp/components/wx-voice-play'
 
-import { MsgType } from './types'
-
 const props = defineProps<{
   loading: boolean
   list: MpAutoReplyRespVO[]
-  msgType: MsgType
+  msgType: AutoReplyMsgType
 }>()
 
 const emit = defineEmits<{
@@ -28,19 +26,19 @@ const emit = defineEmits<{
       label="请求消息类型"
       align="center"
       prop="requestMessageType"
-      v-if="msgType === MsgType.Message"
+      v-if="msgType === AutoReplyMsgType.Message"
     />
     <el-table-column
       label="关键词"
       align="center"
       prop="requestKeyword"
-      v-if="msgType === MsgType.Keyword"
+      v-if="msgType === AutoReplyMsgType.Keyword"
     />
     <el-table-column
       label="匹配类型"
       align="center"
       prop="requestMatch"
-      v-if="msgType === MsgType.Keyword"
+      v-if="msgType === AutoReplyMsgType.Keyword"
     >
       <template #default="scope">
         <DictTag :type="DICT_TYPE.MP_AUTO_REPLY_REQUEST_MATCH" :value="scope.row.requestMatch" />

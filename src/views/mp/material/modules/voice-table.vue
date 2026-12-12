@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { MpMaterialRespVO } from '@/api/mp/material'
 
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { WxVoicePlayer } from '@/views/mp/components/wx-voice-play'
 
 const props = defineProps<{

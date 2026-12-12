@@ -4,7 +4,7 @@ import type { ImFaceUserItemRespVO } from '@/api/im/face/user-item'
 import { computed, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { updateFile } from '@/api/infra/file'
 import { useFaceStore } from '@/views/im/home/store/face-store'
 import { IM_EMOJI_LIST } from '@/views/im/utils/emoji'

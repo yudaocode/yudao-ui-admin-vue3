@@ -142,7 +142,7 @@ import {
   HrmEmployeeChangeType,
   HrmEmployeeEntryStatus,
   HrmEmployeeStatus
-} from '@/views/hrm/utils/constants'
+} from '@/utils/constants'
 
 defineOptions({ name: 'HrmEmployeeDetail' })
 

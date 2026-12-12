@@ -10,9 +10,10 @@ import { deleteKnowledgeLibrary, getKnowledgeLibraryPage } from '@/api/pms/kb/li
 import { getKnowledgeGroupList, moveKnowledgeLibraryToGroup } from '@/api/pms/kb/library/group'
 import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
 import { getCurrentUserId } from '@/utils/auth'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { parseId } from '@/utils/id'
-import { PmsKnowledgeGroupType, PmsKnowledgeObjectType } from '@/views/pms/kb/utils/constants'
+import { PmsKnowledgeObjectType } from '@/utils/constants'
+import { PmsKnowledgeGroupType } from '@/views/pms/kb/utils/constants'
 
 import KnowledgeLibraryForm from './modules/form.vue'
 import KnowledgeGroupForm from './modules/group-form.vue'

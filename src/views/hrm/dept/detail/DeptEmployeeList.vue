@@ -72,10 +72,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, HrmEmployeeStatusTab } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import * as EmployeeApi from '@/api/hrm/employee'
-import { HrmEmployeeStatusTab } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmDeptEmployeeList' })
 

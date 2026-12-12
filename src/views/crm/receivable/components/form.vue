@@ -14,7 +14,8 @@ import { createReceivable, getReceivable, updateReceivable } from '@/api/crm/rec
 import { getSimpleReceivablePlanList } from '@/api/crm/receivable/plan'
 import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 const emit = defineEmits<{ success: [] }>()
 

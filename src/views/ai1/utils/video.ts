@@ -1,7 +1,7 @@
 /**
  * AI 视频：模型表单能力、类型匹配、输入角色与参数名称
  */
-import { AiPlatformEnum, AiVideoModeEnum, AiVideoTypeEnum } from '@/views/ai1/utils/constants'
+import { AiPlatformEnum, AiVideoModeEnum, AiVideoTypeEnum } from '@/utils/constants'
 
 /**
  * AI 视频模型的表单能力：决定可选的生成方式、参数；只用于表单展示，最终以服务端（客户端）校验为准

@@ -255,9 +255,9 @@
 import { DeptSelect } from '@/views/system/dept/components'
 import { OaSealSelect } from '../components'
 import * as SealApplyApi from '@/api/oa/seal/apply'
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaSealApplyForm from './OaSealApplyForm.vue'
 import OaSealApplyDetail from './OaSealApplyDetail.vue'
 

@@ -1,6 +1,7 @@
 <!-- AI 工作流：知识检索节点配置；检索参数留空时使用知识库自身配置 -->
 <script setup lang="ts">
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getStrDictOptions } from '@/utils/dict'
 import { KnowledgeSelect } from '@/views/ai1/knowledge/components'
 import NodeReferenceTags from './node-reference-tags.vue'
 

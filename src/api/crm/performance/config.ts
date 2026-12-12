@@ -53,11 +53,6 @@ export interface CrmPerformanceConfigSaveReqVO {
   bizType: number // 目标类型，参见 CrmPerformanceConfigBizTypeEnum 枚举
 }
 
-export enum PerformanceConfigObjectTypeEnum {
-  DEPT = 2,
-  USER = 3
-}
-
 /** 查询业绩目标分页 */
 export const getPerformanceConfigPage = async (params: CrmPerformanceConfigPageReqVO) => {
   return await request.get<PageResult<CrmPerformanceConfigRespVO[]>>({

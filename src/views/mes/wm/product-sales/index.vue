@@ -13,9 +13,10 @@ import {
   exportProductSales,
   getProductSalesPage
 } from '@/api/mes/wm/product-sales'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 import { MesWmProductSalesStatusEnum } from '@/views/mes/utils/constants'
 

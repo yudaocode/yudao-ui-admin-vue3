@@ -7,8 +7,8 @@ import type { TenantPackageSimpleRespVO } from '@/api/system/tenantPackage'
 
 import { createTenant, getTenant, updateTenant } from '@/api/system/tenant'
 import { getSimpleTenantPackageList } from '@/api/system/tenantPackage'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemTenantForm' })
 const emit = defineEmits<{ success: [] }>()

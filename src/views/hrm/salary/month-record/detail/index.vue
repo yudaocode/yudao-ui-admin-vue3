@@ -16,7 +16,7 @@ import { parseId, isPositiveId } from '@/utils/id'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
-import { HrmSalaryMonthStatus } from '@/views/hrm/utils/constants'
+import { HrmSalaryMonthStatus } from '@/utils/constants'
 import SalaryMonthEmployeeRecordList from './SalaryMonthEmployeeRecordList.vue'
 import SalaryMonthRecordDetailsInfo from './SalaryMonthRecordDetailsInfo.vue'
 

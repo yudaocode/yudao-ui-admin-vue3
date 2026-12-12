@@ -3,7 +3,7 @@
 import type { FmsDigestRespVO } from '@/api/fms/config/digest'
 
 import { deleteDigest, getDigestList } from '@/api/fms/config/digest'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 import FmsDigestForm from './modules/form.vue'

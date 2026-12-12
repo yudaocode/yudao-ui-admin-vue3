@@ -37,7 +37,7 @@
 </template>
 
 <script lang="ts" setup>
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import * as WorkExperienceApi from '@/api/hrm/employee/work-experience'
 import EmployeeWorkExperienceForm from './EmployeeWorkExperienceForm.vue'
 

@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { MemberSignInConfigUpdateReqVO } from '@/api/member/signin/config'
 
 import { createSignInConfig, getSignInConfig, updateSignInConfig } from '@/api/member/signin/config'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 const emit = defineEmits<{ success: [] }>()
 

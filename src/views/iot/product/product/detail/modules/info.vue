@@ -3,9 +3,8 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { useClipboard } from '@vueuse/core'
 
-import { DeviceTypeEnum } from '@/api/iot/product/product'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, DeviceTypeEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 const { product } = defineProps<{ product: IotProductRespVO }>()
 
@@ -32,7 +31,7 @@ async function copySecret() {
         <DictTag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="product.deviceType" />
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(product.createTime) }}
+        {{ formatDateTime(product.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="协议类型">
         <DictTag :type="DICT_TYPE.IOT_PROTOCOL_TYPE" :value="product.protocolType" />

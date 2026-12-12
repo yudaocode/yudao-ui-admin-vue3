@@ -3,11 +3,11 @@
 import type { AiRequestLogRespVO } from '@/api/ai1/request-log'
 
 import { getRequestLogPage } from '@/api/ai1/request-log'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, AiModelTypeEnum } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { AgentSelect } from '@/views/ai1/agent/components'
 import { ModelSelect } from '@/views/ai1/model/components'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import { formatTokenCount } from '@/views/ai1/utils/format'
 import { UserSelectV2 } from '@/views/system/user/components'
 

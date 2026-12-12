@@ -8,13 +8,13 @@ import type {
 } from '@/api/mes/qc/pending-inspect'
 
 import { getPendingInspectPage } from '@/api/mes/qc/pending-inspect'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, MesQcTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { IpqcForm } from '@/views/mes/qc/ipqc/components'
 import { IqcForm } from '@/views/mes/qc/iqc/components'
 import { OqcForm } from '@/views/mes/qc/oqc/components'
 import { RqcForm } from '@/views/mes/qc/rqc/components'
-import { MesQcTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MesQcPendingInspect' })
 

@@ -11,7 +11,7 @@
         >
           <el-avatar :size="36">{{ detail.userName?.slice(0, 1) }}</el-avatar>
           <span class="text-[var(--el-text-color-primary)]">{{ detail.userName }}</span>
-          <span>{{ formatDate(detail.createTime) }}</span>
+          <span>{{ formatDateTime(detail.createTime) }}</span>
         </div>
         <el-divider class="!my-16px" />
         <div
@@ -91,8 +91,8 @@ import { parseId } from '@/utils/id'
 
 import * as DiscussionApi from '@/api/oa/discussion'
 import * as DiscussionLikeApi from '@/api/oa/discussion/like'
-import { formatDate } from '@/utils/formatTime'
-import { OA_DISCUSSION_TYPE } from '@/views/oa/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { OA_DISCUSSION_TYPE } from '@/utils/constants'
 import OaDiscussionReply from './OaDiscussionReply.vue'
 import OaDiscussionVote from './OaDiscussionVote.vue'
 

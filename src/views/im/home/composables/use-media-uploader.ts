@@ -14,7 +14,7 @@ import { isOpenableUrl } from '@/utils/url'
 import { useMessageStore } from '../store/message-store'
 import { useMessageSender } from './use-message-sender'
 import { getDb } from '../../utils/db'
-import { ImMessageStatus, ImContentType } from '../../utils/constants'
+import { ImMessageStatus, ImContentType } from '@/utils/constants'
 import {
   MESSAGE_FILE_MAX_MB,
   MESSAGE_IMAGE_MAX_MB,

@@ -3,8 +3,8 @@
 import type { CrmClueRespVO } from '@/api/crm/clue'
 
 import { getCluePage } from '@/api/crm/clue'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import { FOLLOWUP_STATUS } from './common'
 

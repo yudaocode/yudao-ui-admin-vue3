@@ -20,7 +20,7 @@ import {
 } from '@/api/wms/order/check'
 import { ItemSkuSelect } from '@/views/wms/md/item/sku/components'
 import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
-import { OrderStatusEnum, OrderUpdateStatusList } from '@/views/wms/utils/constants'
+import { OrderStatusEnum, OrderUpdateStatusList } from '@/utils/constants'
 import {
   dividePrice,
   formatPrice,

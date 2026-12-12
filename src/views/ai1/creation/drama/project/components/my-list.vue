@@ -3,8 +3,9 @@
 import type { AiDramaProjectRespVO } from '@/api/ai1/creation/drama/project'
 
 import { deleteDramaProjectMy, getDramaProjectMyPage } from '@/api/ai1/creation/drama/project'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'AiDramaMyList' })
 

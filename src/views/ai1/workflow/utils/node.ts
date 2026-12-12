@@ -4,17 +4,39 @@
  *
  * 配置结构与后端节点配置校验（AiWorkflowRunGraphValidator）对齐，放在 data.config；
  * 条件节点的出边通过 edge.sourceHandle 区分：case:<分支编号> 或 default。
- * 节点类型及名称见 utils/constants 的 AiWorkflowNodeTypeEnum、AiWorkflowNodeTypeLabels；
+ * 节点类型见 @/utils/constants 的 AiWorkflowNodeTypeEnum，节点名称见本文件的 AiWorkflowNodeTypeLabels；
  * 检索模式复用字典 ai1_knowledge_retrieval_mode
  */
 import {
   AiMusicGenerateModeEnum,
   AiVideoModeEnum,
   AiVideoTypeEnum,
-  AiWorkflowNodeTypeEnum,
-  AiWorkflowNodeTypeLabels
-} from '@/views/ai1/utils/constants'
+  AiWorkflowNodeTypeEnum
+} from '@/utils/constants'
 import { getVideoInputRoles, VIDEO_ROLE_LABELS } from '@/views/ai1/utils/video'
+
+/** AI 工作流节点类型的名称；节点类型与画布、代码结构绑定，不做成字典 */
+export const AiWorkflowNodeTypeLabels: Record<string, string> = {
+  [AiWorkflowNodeTypeEnum.START]: '开始',
+  [AiWorkflowNodeTypeEnum.TEMPLATE]: '内容模板',
+  [AiWorkflowNodeTypeEnum.LLM]: '大模型',
+  [AiWorkflowNodeTypeEnum.KNOWLEDGE]: '知识检索',
+  [AiWorkflowNodeTypeEnum.CONDITION]: '条件分支',
+  [AiWorkflowNodeTypeEnum.HTTP]: 'HTTP 请求',
+  [AiWorkflowNodeTypeEnum.CODE]: 'JS 代码',
+  [AiWorkflowNodeTypeEnum.AGENT]: 'Agent',
+  [AiWorkflowNodeTypeEnum.SEARCH]: '联网搜索',
+  [AiWorkflowNodeTypeEnum.LOOP]: '循环',
+  [AiWorkflowNodeTypeEnum.CONFIRM]: '人工确认',
+  [AiWorkflowNodeTypeEnum.IMAGE]: '生图',
+  [AiWorkflowNodeTypeEnum.OCR]: '文字识别',
+  [AiWorkflowNodeTypeEnum.ASR]: '语音识别',
+  [AiWorkflowNodeTypeEnum.SPEECH]: '语音合成',
+  [AiWorkflowNodeTypeEnum.VIDEO]: '生成视频',
+  [AiWorkflowNodeTypeEnum.MUSIC]: '生成音乐',
+  [AiWorkflowNodeTypeEnum.MINDMAP]: '思维导图',
+  [AiWorkflowNodeTypeEnum.END]: '结束'
+}
 
 /** 条件节点默认出口的 sourceHandle */
 export const WORKFLOW_CONDITION_DEFAULT_HANDLE = 'default'

@@ -4,7 +4,7 @@ import type { AiMindMapGenerateReqVO } from '@/api/ai1/creation/mindmap'
 import type { AiModelRespVO } from '@/api/ai1/model'
 
 import { ModelSelect } from '@/views/ai1/model/components'
-import { AiModelTypeEnum, MindMapContentExample } from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum, MindMapContentExample } from '@/utils/constants'
 
 defineProps<{
   isGenerating: boolean // 是否正在生成

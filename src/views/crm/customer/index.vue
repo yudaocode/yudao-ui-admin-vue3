@@ -5,9 +5,10 @@ import type { FormInstance, TabsPaneContext } from 'element-plus'
 import type { CrmCustomerPageReqVO, CrmCustomerRespVO } from '@/api/crm/customer'
 
 import { deleteCustomer, exportCustomer, getCustomerPage } from '@/api/crm/customer'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import { CustomerForm } from './components'
 import CustomerImportForm from './modules/import-form.vue'

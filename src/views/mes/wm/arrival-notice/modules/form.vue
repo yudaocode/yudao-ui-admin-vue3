@@ -15,7 +15,7 @@ import {
   updateArrivalNotice
 } from '@/api/mes/wm/arrival-notice'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
-import { MesAutoCodeRuleCode, MesWmArrivalNoticeStatusEnum } from '@/views/mes/utils/constants'
+import { MesAutoCodeRuleCode, MesWmArrivalNoticeStatusEnum } from '@/utils/constants'
 
 import ArrivalNoticeLineList from './line-list.vue'
 

@@ -9,8 +9,9 @@ import {
   deleteTenantPackageList,
   getTenantPackagePage
 } from '@/api/system/tenantPackage'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import TenantPackageForm from './modules/form.vue'
 

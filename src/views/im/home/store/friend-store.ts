@@ -5,7 +5,11 @@ import type { Friend, FriendDO, FriendLite, FriendRequest, FriendRequestDO } fro
 import { compareId } from '@/utils/id'
 import { defineStore, acceptHMRUpdate } from 'pinia'
 
-import { CommonStatusEnum } from '@/utils/constants'
+import {
+  CommonStatusEnum,
+  ImConversationType,
+  ImFriendRequestHandleResult
+} from '@/utils/constants'
 import {
   getMyFriendList as apiGetMyFriendList,
   pullMyFriendList as apiPullMyFriendList,
@@ -24,7 +28,6 @@ import {
   getMyFriendRequest as apiGetMyFriendRequest
 } from '@/api/im/friend/request'
 import { useConversationStore } from './conversation-store'
-import { ImConversationType, ImFriendRequestHandleResult } from '../../utils/constants'
 import { FRIEND_REQUEST_PAGE_SIZE } from '../../utils/config'
 import { getDb, initDb, StorageKeys } from '../../utils/db'
 import { runIncrementalPull } from '../../utils/pull'

@@ -12,17 +12,18 @@ import {
   getWorkOrder,
   updateWorkOrder
 } from '@/api/mes/pro/work-order'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { MdClientSelect } from '@/views/mes/md/client/components'
-import { MdItemSelect } from '@/views/mes/md/item/components'
-import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 import {
+  DICT_TYPE,
   MesProWorkOrderSourceTypeEnum,
   MesProWorkOrderTypeEnum,
   MesProWorkOrderStatusEnum,
   MesAutoCodeRuleCode,
   BarcodeBizTypeEnum
-} from '@/views/mes/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { MdClientSelect } from '@/views/mes/md/client/components'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 import WorkOrderBomList from './bom-list.vue'

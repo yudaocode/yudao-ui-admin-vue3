@@ -119,9 +119,9 @@
   <RecruitChannelDeleteForm ref="deleteFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import { dateFormatter } from '@/utils/formatTime'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import * as RecruitChannelApi from '@/api/hrm/recruit/channel'
 import type { FormInstance } from 'element-plus'

@@ -7,11 +7,7 @@ import type {
 
 import { composeDramaProject } from '@/api/ai1/creation/drama/project'
 import { createDramaAudio } from '@/api/ai1/creation/drama/asset'
-import {
-  AiDramaAudioTypeEnum,
-  AiDramaStatusEnum,
-  isAiDramaRunning
-} from '@/views/ai1/utils/constants'
+import { AiDramaAudioTypeEnum, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
 import {
   DRAMA_ASPECT_RATIOS,
   DRAMA_TRANSITION_NONE,
@@ -222,11 +218,11 @@ async function submitForm() {
         <el-collapse class="mt-6px">
           <el-collapse-item title="上传或生成旁白" name="narration">
             <div class="mb-8px flex items-start gap-8px">
-              <UploadFile
+              <FileUpload
                 v-model="uploadAudioUrl"
-                :file-type="['mp3', 'wav', 'm4a']"
-                :file-size="20"
-                :limit="1"
+                :accept="['mp3', 'wav', 'm4a']"
+                :max-size="20"
+                :max-number="1"
                 :is-show-tip="false"
               />
               <el-button :disabled="!uploadAudioUrl" @click="handleUploadNarration">

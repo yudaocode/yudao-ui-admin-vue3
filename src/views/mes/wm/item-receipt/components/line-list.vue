@@ -16,7 +16,7 @@ import {
   updateItemReceiptLine
 } from '@/api/mes/wm/item-receipt/line'
 import { MdItemSelect } from '@/views/mes/md/item/components'
-import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
+import { BarcodeBizTypeEnum } from '@/utils/constants'
 import { WmArrivalNoticeLineSelect } from '@/views/mes/wm/arrival-notice/components'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'
 

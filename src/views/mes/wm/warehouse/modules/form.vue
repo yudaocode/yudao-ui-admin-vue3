@@ -8,7 +8,7 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createWarehouse, getWarehouse, updateWarehouse } from '@/api/mes/wm/warehouse'
 import { getSimpleUserList } from '@/api/system/user'
-import { BarcodeBizTypeEnum, MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import { BarcodeBizTypeEnum, MesAutoCodeRuleCode } from '@/utils/constants'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 defineOptions({ name: 'WarehouseForm' })

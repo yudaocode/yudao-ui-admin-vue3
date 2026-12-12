@@ -11,7 +11,7 @@ import {
   updateWorkItemComment
 } from '@/api/pms/pm/workitem/comment'
 import { useUserStore } from '@/store/modules/user'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'PmsWorkItemComment' })
 
@@ -203,7 +203,7 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
         <div class="flex items-center gap-10px">
           <span class="font-500">{{ comment.userName || '-' }}</span>
           <span class="text-12px text-[var(--el-text-color-secondary)]">
-            {{ formatDate(comment.createTime) }}
+            {{ formatDateTime(comment.createTime) }}
           </span>
         </div>
         <el-input
@@ -261,7 +261,7 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
             <div class="flex items-center gap-10px">
               <span class="font-500">{{ reply.userName || '-' }}</span>
               <span class="text-12px text-[var(--el-text-color-secondary)]">
-                {{ formatDate(reply.createTime) }}
+                {{ formatDateTime(reply.createTime) }}
               </span>
             </div>
             <div

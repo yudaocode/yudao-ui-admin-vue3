@@ -16,7 +16,8 @@ import TabNews from './components/tab-news.vue'
 import TabText from './components/tab-text.vue'
 import TabVideo from './components/tab-video.vue'
 import TabVoice from './components/tab-voice.vue'
-import { NewsType, ReplyType, createEmptyReply } from './components/types'
+import { NewsType, ReplyType } from '@/utils/constants'
+import { createEmptyReply } from './components/types'
 
 defineOptions({ name: 'WxReplySelect' })
 

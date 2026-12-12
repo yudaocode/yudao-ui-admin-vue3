@@ -2,8 +2,8 @@
 <script lang="ts" setup>
 import type { CrmContactRespVO } from '@/api/crm/contact'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 const { contact } = defineProps<{
   contact: CrmContactRespVO
@@ -39,7 +39,7 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
             <DictTag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="contact.sex ?? ''" />
           </el-descriptions-item>
           <el-descriptions-item label="下次联系时间">
-            {{ formatDate(contact.contactNextTime) }}
+            {{ formatDateTime(contact.contactNextTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="备注">{{ contact.remark }}</el-descriptions-item>
         </el-descriptions>
@@ -54,15 +54,15 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
             {{ contact.contactLastContent }}
           </el-descriptions-item>
           <el-descriptions-item label="最后跟进时间">
-            {{ formatDate(contact.contactLastTime) }}
+            {{ formatDateTime(contact.contactLastTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="">&nbsp;</el-descriptions-item>
           <el-descriptions-item label="创建人">{{ contact.creatorName }}</el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ formatDate(contact.createTime) }}
+            {{ formatDateTime(contact.createTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="更新时间">
-            {{ formatDate(contact.updateTime) }}
+            {{ formatDateTime(contact.updateTime) }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>

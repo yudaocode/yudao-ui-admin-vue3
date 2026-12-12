@@ -11,8 +11,9 @@ import {
   deleteMailTemplateList,
   getMailTemplatePage
 } from '@/api/system/mail/template'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import MailTemplateForm from './modules/form.vue'
 import MailTemplateSendForm from './modules/send-form.vue'

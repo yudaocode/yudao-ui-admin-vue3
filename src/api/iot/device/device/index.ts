@@ -140,6 +140,13 @@ export interface IotDeviceMessageSendReqVO {
   params?: any // 请求参数
 }
 
+/** IoT 设备导入 Response VO */
+export interface IotDeviceImportRespVO {
+  createDeviceNames: string[] // 创建成功的设备名称数组
+  updateDeviceNames: string[] // 更新成功的设备名称数组
+  failureDeviceNames: Record<string, string> // 导入失败的设备集合，key 为设备名称，value 为失败原因
+}
+
 /** 查询设备分页 */
 export const getDevicePage = async (params: IotDevicePageReqVO) => {
   return await request.get<PageResult<IotDeviceRespVO[]>>({ url: `/iot/device/page`, params })
@@ -212,6 +219,15 @@ export const getDeviceListByProductId = async (productId: number) => {
 /** 下载设备导入模板 */
 export const importDeviceTemplate = async () => {
   return await request.download({ url: `/iot/device/get-import-template` })
+}
+
+/** 导入设备 */
+export const importDevice = async (file: File, updateSupport: boolean) => {
+  return await request.post<IotDeviceImportRespVO>({
+    url: '/iot/device/import',
+    data: { file, updateSupport },
+    headersType: 'multipart/form-data'
+  })
 }
 
 /** 查询设备最新属性列表 */

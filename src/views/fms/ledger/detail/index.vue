@@ -11,7 +11,7 @@ import {
   getLedgerDetailSubjectList
 } from '@/api/fms/ledger'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { handleTree, treeToList } from '@/utils/tree'
 import { FmsLedgerSearchBar } from '@/views/fms/ledger/components'

@@ -2,7 +2,7 @@
 import type { User } from '../types'
 
 import avatarWechat from '@/assets/imgs/wechat.png'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 import Msg from './msg.vue'
 
@@ -44,7 +44,7 @@ function getNickname(sendFrom: SendFrom) {
       </div>
       <div class="avue-comment__main">
         <div class="avue-comment__header">
-          <div class="avue-comment__create_time">{{ formatDate(item.createTime) }}</div>
+          <div class="avue-comment__create_time">{{ formatDateTime(item.createTime) }}</div>
         </div>
         <div
           class="avue-comment__body"

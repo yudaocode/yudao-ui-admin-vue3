@@ -4,7 +4,8 @@ import type { ImStatisticsManagerMessageTypeRespVO } from '@/api/im/manager/stat
 import * as echarts from 'echarts'
 
 import { getMessageTypeDistribution } from '@/api/im/manager/statistics'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 
 defineOptions({ name: 'ImStatisticsMessageTypeChart' })
 

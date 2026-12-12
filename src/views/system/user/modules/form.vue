@@ -8,7 +8,8 @@ import type { UserSaveReqVO } from '@/api/system/user'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimplePostList } from '@/api/system/post'
 import { createUser, getUser, updateUser } from '@/api/system/user'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'SystemUserForm' })

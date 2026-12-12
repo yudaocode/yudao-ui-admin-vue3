@@ -4,7 +4,7 @@ import { defineStore } from 'pinia'
 
 import { getCurrentMonth } from '@/api/fms/closing/period'
 import { getAccountSetList } from '@/api/fms/config/account-set'
-import { FmsAccountUserLevelEnum } from '@/api/fms/config/account-user'
+import { FmsAccountUserLevelEnum } from '@/utils/constants'
 import { useCache } from '@/hooks/web/useCache'
 import { store } from '@/store'
 

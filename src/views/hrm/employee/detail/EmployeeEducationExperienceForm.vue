@@ -72,9 +72,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, HrmEmployeeTeachingMethodOptions } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as EducationExperienceApi from '@/api/hrm/employee/education-experience'
-import { HrmEmployeeTeachingMethodOptions } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmEmployeeEducationExperienceForm' })
 

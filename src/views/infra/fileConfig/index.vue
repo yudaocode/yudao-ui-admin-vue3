@@ -11,8 +11,9 @@ import {
   testFileConfig,
   updateFileConfigMaster
 } from '@/api/infra/file-config'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import FileConfigForm from './modules/form.vue'
 

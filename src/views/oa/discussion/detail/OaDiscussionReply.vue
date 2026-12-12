@@ -59,7 +59,7 @@
               楼主
             </el-tag>
             <div class="mt-2px text-12px text-[var(--el-text-color-secondary)]">
-              {{ formatDate(reply.createTime) }}
+              {{ formatDateTime(reply.createTime) }}
             </div>
           </div>
         </div>
@@ -147,7 +147,7 @@
             <div
               class="flex flex-wrap items-center gap-8px text-12px text-[var(--el-text-color-secondary)] [&>.el-button]:!ml-0"
             >
-              <span>{{ formatDate(child.createTime) }}</span>
+              <span>{{ formatDateTime(child.createTime) }}</span>
               <el-button link type="primary" @click="handleReply(child, reply.id!)">
                 <Icon icon="ep:chat-dot-round" :size="14" class="mr-4px" aria-hidden="true" /> 回复
               </el-button>
@@ -204,7 +204,7 @@
 import * as DiscussionApi from '@/api/oa/discussion'
 import * as DiscussionLikeApi from '@/api/oa/discussion/like'
 import * as DiscussionReplyApi from '@/api/oa/discussion/reply'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
 
 defineOptions({ name: 'OaDiscussionReply' })

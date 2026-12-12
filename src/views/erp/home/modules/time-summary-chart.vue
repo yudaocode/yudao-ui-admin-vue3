@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
 
-import { CardTitle } from '@/components/Card'
+import { CardTitle } from '@/components/card'
 import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'ErpTimeSummaryChart' })

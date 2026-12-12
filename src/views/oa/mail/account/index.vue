@@ -105,8 +105,8 @@
   <MailAccountForm ref="formRef" @success="getList" />
 </template>
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import * as AccountApi from '@/api/oa/mail/account'
 import * as ProviderApi from '@/api/oa/mail/provider'
 import MailAccountForm from './MailAccountForm.vue'

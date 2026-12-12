@@ -15,10 +15,10 @@ import {
   getPackageLinePage,
   updatePackageLine
 } from '@/api/mes/wm/packages/line'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { MesProWorkOrderStatusEnum } from '@/views/mes/utils/constants'
+import { MesProWorkOrderStatusEnum } from '@/utils/constants'
 
 defineOptions({ name: 'PackageLineList' })
 

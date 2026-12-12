@@ -13,13 +13,17 @@ import {
   updateDataSet
 } from '@/api/report/ajreport/data-set'
 import type { AjDataSourceRespVO } from '@/api/report/ajreport/data-source'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  CommonStatusEnum,
+  AJ_DATA_SOURCE_FAMILY,
+  type AjDataSourceFamily
+} from '@/utils/constants'
 import {
   AJ_CODE_PATTERN,
   AJ_DATA_SET_CACHE_TIME_MAX,
   AJ_DATA_SET_TYPE,
-  AJ_DATA_SOURCE_FAMILY,
   AJ_HTTP_DATA_SOURCE_TYPES,
   AJ_HTTP_METHOD_OPTIONS,
   AJ_LOGIN_PARAM_HINTS,
@@ -27,8 +31,7 @@ import {
   AJ_MONGODB_QUERY_EXAMPLE,
   AJ_PAGE_PARAM_NAMES,
   AJ_REDIS_DATA_SOURCE_TYPES,
-  AJ_REDIS_QUERY_EXAMPLE,
-  type AjDataSourceFamily
+  AJ_REDIS_QUERY_EXAMPLE
 } from '../../utils/constants'
 import type { SqlParamHint } from '../../utils/sql-completion'
 import { DataSourceSelect } from '../../data-source/components'
@@ -40,7 +43,7 @@ const emit = defineEmits<{ success: [] }>()
 
 // Monaco 和 JSON 编辑器较重，异步加载，不进列表页的同步依赖
 const ScriptEditor = defineAsyncComponent(() => import('./script-editor.vue'))
-const JsonEditor = defineAsyncComponent(() => import('@/components/JsonEditor/src/JsonEditor.vue'))
+const JsonEditor = defineAsyncComponent(() => import('@/components/json-editor/json-editor.vue'))
 
 const message = useMessage()
 

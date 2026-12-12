@@ -55,7 +55,8 @@
 import * as ResignApplyApi from '@/api/oa/resign'
 import { UserSelectV2 } from '@/views/system/user/components'
 import type { FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaResignApplyForm' })
 

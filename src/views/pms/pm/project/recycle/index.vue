@@ -5,13 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { PmsProjectPageReqVO, PmsProjectRespVO } from '@/api/pms/pm/project'
 
 import { deleteProject, getProjectPage, restoreProject } from '@/api/pms/pm/project'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import {
-  PmsProjectSceneType,
-  PmsProjectSortType,
-  PmsProjectStatus
-} from '@/views/pms/pm/utils/constants'
+import { PmsProjectSceneType, PmsProjectSortType, PmsProjectStatus } from '@/utils/constants'
 
 defineOptions({ name: 'PmsProjectRecycle' })
 

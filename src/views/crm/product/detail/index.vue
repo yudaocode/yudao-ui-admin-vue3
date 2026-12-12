@@ -4,7 +4,7 @@ import type { CrmOperateLogRespVO } from '@/api/crm/operate-log'
 import type { CrmProductRespVO } from '@/api/crm/product'
 
 import { getOperateLogPage } from '@/api/crm/operate-log'
-import { BizTypeEnum } from '@/api/crm/permission'
+import { BizTypeEnum } from '@/utils/constants'
 import { getProduct } from '@/api/crm/product'
 import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'

@@ -12,9 +12,9 @@ import {
   exportDeliveryExpress,
   getDeliveryExpressPage
 } from '@/api/mall/trade/delivery/express'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import ExpressForm from './modules/form.vue'
 

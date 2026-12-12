@@ -19,7 +19,7 @@
 
 <script lang="ts" setup>
 import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
-import { HrmSalaryOptionCategoryCode } from '@/views/hrm/utils/constants'
+import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 
 defineOptions({ name: 'HrmSalaryOptionSelect' })
 

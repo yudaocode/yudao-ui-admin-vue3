@@ -130,12 +130,12 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="附件" prop="fileUrls">
-              <UploadFile v-model="formData.fileUrls!" :limit="10" />
+              <FileUpload v-model="formData.fileUrls!" :max-number="10" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="正式公文" prop="formalFileUrl">
-              <UploadFile v-model="formData.formalFileUrl!" :limit="1" :file-type="['pdf']" />
+              <FileUpload v-model="formData.formalFileUrl!" :max-number="1" :accept="['pdf']" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -153,9 +153,10 @@
 </template>
 <script setup lang="ts">
 import * as SendApi from '@/api/oa/officialdoc/send'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as TemplateApi from '@/api/oa/officialdoc/template'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { OaOfficialDocTemplateSelect } from '../template/components'
 import { useUserStore } from '@/store/modules/user'
 import { OaOfficialDocPreview } from '../components'
@@ -178,7 +179,7 @@ const formData = ref<SendApi.OfficialDocSendVO>({
   secrecyLevel: 0,
   urgencyLevel: 0,
   disclosureType: 0,
-  issueTime: formatDate(new Date()),
+  issueTime: formatDateTime(new Date()),
   sendDeptId: userStore.getUser.deptId,
   mainDeptIds: [],
   copyDeptIds: [],
@@ -255,7 +256,7 @@ function resetForm() {
     secrecyLevel: 0,
     urgencyLevel: 0,
     disclosureType: 0,
-    issueTime: formatDate(new Date()),
+    issueTime: formatDateTime(new Date()),
     sendDeptId: userStore.getUser.deptId,
     mainDeptIds: [],
     copyDeptIds: [],

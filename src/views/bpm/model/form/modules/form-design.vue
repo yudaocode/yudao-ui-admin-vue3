@@ -5,9 +5,9 @@ import type { BpmFormRespVO } from '@/api/bpm/form'
 
 import { getForm } from '@/api/bpm/form'
 import { useFormCreate } from '@/plugins/formCreate'
-import { BpmModelFormType } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { setConfAndFields2 } from '@/utils/formCreate'
+import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { setConfAndFields2 } from '@/components/form-create'
 
 defineProps<{
   formList: BpmFormRespVO[] // 表单精简列表

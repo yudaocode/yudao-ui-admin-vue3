@@ -34,7 +34,7 @@ import type { OperateLogRespVO } from '@/api/system/operatelog'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
 import * as RecruitPostApi from '@/api/hrm/recruit/post'
 import RecruitPostForm from '@/views/hrm/recruit/post/RecruitPostForm.vue'
-import { HrmBizType } from '@/views/hrm/utils/constants'
+import { HrmBizType } from '@/utils/constants'
 import RecruitPostDetailsHeader from './RecruitPostDetailsHeader.vue'
 import RecruitPostDetailsInfo from './RecruitPostDetailsInfo.vue'
 

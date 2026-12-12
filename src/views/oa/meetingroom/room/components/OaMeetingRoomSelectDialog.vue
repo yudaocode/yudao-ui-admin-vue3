@@ -89,7 +89,8 @@
 <script setup lang="ts">
 import * as MeetingRoomApi from '@/api/oa/meetingroom/room'
 import type { MeetingRoomVO } from '@/api/oa/meetingroom/room'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import OaMeetingRoomScheduleDialog from './OaMeetingRoomScheduleDialog.vue'
 
 defineOptions({ name: 'OaMeetingRoomSelectDialog' })

@@ -11,11 +11,11 @@ import type {
   VideoMessage
 } from '@/views/im/utils/message'
 import { computed, onBeforeUnmount } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { formatFileSize } from '@/utils/file'
-import { formatSeconds } from '@/utils/formatTime'
+import { formatSeconds } from '@/utils/date'
 
-import { ImContentType } from '@/views/im/utils/constants'
+import { ImContentType } from '@/utils/constants'
 import { MESSAGE_MERGE_PREVIEW_LINES } from '@/views/im/utils/config'
 import { parseMessage, parseTextSegments, getFileIconInfo } from '@/views/im/utils/message'
 import { summarizeMessageContent } from '@/views/im/utils/conversation'

@@ -105,7 +105,7 @@ defineExpose({ open })
         />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls" />
+        <FileUpload v-model="formData.fileUrls" />
       </el-form-item>
     </el-form>
     <template #footer>

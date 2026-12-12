@@ -110,7 +110,8 @@
 <script setup lang="ts">
 import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
 import type { VehicleVO } from '@/api/oa/vehicle'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getStrDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaVehicleSelectDialog' })
 

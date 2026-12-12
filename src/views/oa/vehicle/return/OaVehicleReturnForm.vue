@@ -85,7 +85,7 @@
         />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls" :limit="5" />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -99,10 +99,9 @@
 import type { FormRules } from 'element-plus'
 import * as VehicleReturnApi from '@/api/oa/vehicle/return'
 import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { OaVehicleApplySelect } from '../apply/components'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { OA_VEHICLE_RETURN_STATUS } from '@/views/oa/utils/constants'
+import { BpmProcessInstanceStatus, OA_VEHICLE_RETURN_STATUS } from '@/utils/constants'
 
 defineOptions({ name: 'OaVehicleReturnForm' })
 
@@ -161,7 +160,7 @@ const emit = defineEmits(['success'])
 
 /** 切换申请时带入计划值，还车人可按实际行程修改 */
 function handleApplyChange(apply?: VehicleApplyApi.VehicleApplyVO) {
-  formData.value.actualStartTime = apply?.startTime ? formatDate(apply.startTime) : undefined
+  formData.value.actualStartTime = apply?.startTime ? formatDateTime(apply.startTime) : undefined
   formData.value.startLocation = apply?.startLocation || ''
   formData.value.reason = apply?.reason || ''
   formData.value.passenger = apply?.passenger || ''

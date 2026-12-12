@@ -9,16 +9,16 @@ import { useClipboard } from '@vueuse/core'
 
 import { recognizeAsr } from '@/api/ai1/creation/asr'
 import { getSimpleModelList } from '@/api/ai1/model'
-import { useUpload } from '@/components/UploadFile/src/useUpload'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { useUpload } from '@/components/upload/use-upload'
+import { DICT_TYPE, AiAsrStatusEnum, AiModelTypeEnum } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { formatDate } from '@/utils/date'
 import {
   convertToWav,
   getAsrMaxSeconds,
   startWavRecorder,
   WavRecorder
 } from '@/views/ai1/utils/asr'
-import { AiAsrStatusEnum, AiModelTypeEnum } from '@/views/ai1/utils/constants'
 
 import AsrHistoryDrawer from './modules/history-drawer.vue'
 
@@ -189,8 +189,8 @@ const { httpRequest: uploadFile } = useUpload()
 async function uploadAudio(wav: Blob): Promise<string> {
   const name = `${(audioName.value || 'asr').replace(/\.[^.]+$/, '')}.wav`
   const file = new File([wav], name, { type: 'audio/wav' })
-  const res: any = await uploadFile({ file, filename: 'file' } as UploadRequestOptions)
-  return res.data
+  const { url } = await uploadFile({ file, filename: 'file' } as UploadRequestOptions)
+  return url
 }
 
 /** 识别当前音频 */

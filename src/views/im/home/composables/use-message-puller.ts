@@ -23,13 +23,8 @@ import {
   pullGroupMessageList as apiPullGroupMessageList
 } from '@/api/im/message/group'
 import { pullChannelMessageList as apiPullChannelMessageList } from '@/api/im/message/channel'
-import {
-  ImConversationType,
-  ImMessageStatus,
-  ImContentType,
-  isFriendChatTip,
-  isFriendNotification
-} from '../../utils/constants'
+import { ImConversationType, ImMessageStatus, ImContentType } from '@/utils/constants'
+import { isFriendChatTip, isFriendNotification } from '../../utils/constants'
 import {
   MESSAGE_PRIVATE_PULL_SIZE,
   MESSAGE_GROUP_PULL_SIZE,

@@ -17,9 +17,10 @@ import {
 } from '@/api/erp/stock/in'
 import { getSimpleUserList } from '@/api/system/user'
 import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
 
 import StockInForm from './modules/form.vue'

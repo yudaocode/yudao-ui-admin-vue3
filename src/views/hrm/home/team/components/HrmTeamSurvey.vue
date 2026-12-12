@@ -19,7 +19,7 @@
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
 import type { HrmTeamHomeAnalysisItemVO, HrmTeamHomeSurveyVO } from '@/api/hrm/home'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import { formatHrmAnalysisDictType, formatHrmAnalysisRangeType } from '@/views/hrm/utils/format'
 import {
   HrmTeamHomeAgeRangeType,

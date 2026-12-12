@@ -4,7 +4,7 @@ import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
 
 import type { KnowledgeTreeNode } from '../types'
 
-import { PmsKnowledgeObjectType } from '@/views/pms/kb/utils/constants'
+import { PmsKnowledgeObjectType } from '@/utils/constants'
 
 import { getKnowledgeTreeNodeIcon, getKnowledgeTreeNodeTypeName } from '../types'
 

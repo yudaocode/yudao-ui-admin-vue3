@@ -85,8 +85,8 @@ import { underlineToHump } from '@/utils'
 
 import { useDesign } from '@/hooks/web/useDesign'
 import { useAppStore } from '@/store/modules/app'
-import { ThemeSwitch } from '@/layout/components/ThemeSwitch'
-import { LocaleDropdown } from '@/layout/components/LocaleDropdown'
+import { ThemeSwitch } from '@/layout/components/theme-switch'
+import { LocaleDropdown } from '@/layout/components/locale-dropdown'
 
 import {
   LoginForm,

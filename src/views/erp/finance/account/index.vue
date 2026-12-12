@@ -10,9 +10,9 @@ import {
   getAccountPage,
   updateAccountDefaultStatus
 } from '@/api/erp/finance/account'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import AccountForm from './modules/form.vue'
 

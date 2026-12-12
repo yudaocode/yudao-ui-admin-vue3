@@ -9,12 +9,16 @@ import { useRoute } from 'vue-router'
 import FcDesigner from '@form-create/designer'
 
 import { createForm, getForm, updateForm } from '@/api/bpm/form'
-import { useFormCreateDesigner } from '@/components/FormCreate'
+import {
+  useFormCreateDesigner,
+  encodeConf,
+  encodeFields,
+  setConfAndFields
+} from '@/components/form-create'
 import { useFcDesigner } from '@/plugins/formCreate/designer'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { encodeConf, encodeFields, setConfAndFields } from '@/utils/formCreate'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'BpmFormEditor' })
 

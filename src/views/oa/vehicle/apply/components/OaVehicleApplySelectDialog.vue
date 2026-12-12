@@ -82,7 +82,7 @@
 
 <script setup lang="ts">
 import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'OaVehicleApplySelectDialog' })
 

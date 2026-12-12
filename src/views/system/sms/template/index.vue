@@ -12,9 +12,10 @@ import {
   exportSmsTemplate,
   getSmsTemplatePage
 } from '@/api/system/sms/smsTemplate'
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import SmsTemplateForm from './modules/form.vue'
 import SmsTemplateSendForm from './modules/send-form.vue'

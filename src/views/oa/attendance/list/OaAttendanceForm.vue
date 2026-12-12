@@ -17,7 +17,7 @@
         />
       </el-form-item>
       <el-form-item label="考勤时间">
-        <el-input :model-value="formatDate(formData.attendanceTime)" disabled />
+        <el-input :model-value="formatDateTime(formData.attendanceTime)" disabled />
       </el-form-item>
       <el-form-item label="考勤状态" prop="status">
         <el-select v-model="formData.status" placeholder="请选择考勤状态" class="!w-1/1">
@@ -48,9 +48,10 @@
 </template>
 
 <script setup lang="ts">
-import { formatDate } from '@/utils/formatTime'
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { OA_ATTENDANCE_STATUS, OA_ATTENDANCE_TYPE } from '@/views/oa/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { OA_ATTENDANCE_STATUS } from '@/views/oa/utils/constants'
 import * as AttendanceApi from '@/api/oa/attendance'
 import type { FormRules } from 'element-plus'
 

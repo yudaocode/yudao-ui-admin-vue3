@@ -6,8 +6,8 @@ import type { MesTmToolTypeRespVO, MesTmToolTypeSaveReqVO } from '@/api/mes/tm/t
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createToolType, getToolType, updateToolType } from '@/api/mes/tm/tool/type'
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { MesAutoCodeRuleCode, MesMaintenTypeEnum } from '@/views/mes/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesMaintenTypeEnum } from '@/utils/constants'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'ToolTypeForm' })
 const emit = defineEmits<{ success: [] }>()

@@ -5,7 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { MesProTaskRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
 
 import { createTask, deleteTask, getTask, getTaskPage, updateTask } from '@/api/mes/pro/task'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 
 defineOptions({ name: 'ProTaskList' })

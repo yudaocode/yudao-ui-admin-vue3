@@ -8,7 +8,7 @@ import type {
 } from '@/api/crm/statistics/customer'
 
 import { getFollowUpSummaryByDate, getFollowUpSummaryByUser } from '@/api/crm/statistics/customer'
-import { Echart } from '@/components/Echart'
+import { Echart } from '@/components/echart'
 
 defineOptions({ name: 'CustomerFollowupSummary' })
 

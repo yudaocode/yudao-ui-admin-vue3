@@ -47,7 +47,7 @@
 
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 import * as AttendanceApi from '@/api/oa/attendance'
 import { UserSelectV2 } from '@/views/system/user/components'
 

@@ -6,7 +6,7 @@ import type { WmsItemBrandPageReqVO, WmsItemBrandRespVO } from '@/api/wms/md/ite
 
 import { deleteItemBrand, exportItemBrand, getItemBrandPage } from '@/api/wms/md/item/brand'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import ItemBrandForm from './modules/form.vue'
 

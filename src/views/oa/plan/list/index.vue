@@ -145,10 +145,11 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance } from 'element-plus'
 import * as PlanApi from '@/api/oa/plan'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import OaPlanForm from './OaPlanForm.vue'
 
 defineOptions({ name: 'OaPlanList' })

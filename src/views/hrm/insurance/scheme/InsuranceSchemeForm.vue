@@ -228,10 +228,10 @@ import type {
   FormRules,
   TableColumnCtx
 } from 'element-plus'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { DICT_TYPE, HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 import * as InsuranceSchemeApi from '@/api/hrm/insurance/scheme'
 import * as InsuranceStandardApi from '@/api/hrm/insurance/standard'
-import { HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/views/hrm/utils/constants'
 import { formatHrmMoney } from '@/views/hrm/utils/format'
 import { AreaSelect } from '@/views/system/area/components'
 

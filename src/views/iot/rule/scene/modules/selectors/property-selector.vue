@@ -12,9 +12,8 @@ import { useVModel } from '@vueuse/core'
 import { InfoFilled } from '@element-plus/icons-vue'
 
 import { getThingModelTSLByProductId } from '@/api/iot/thing-model'
+import { IotRuleSceneTriggerTypeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
 import {
-  IotRuleSceneTriggerTypeEnum,
-  IoTThingModelTypeEnum,
   getAccessModeLabel,
   getEventTypeLabel,
   getThingModelServiceCallTypeLabel,

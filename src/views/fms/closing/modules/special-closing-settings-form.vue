@@ -11,7 +11,8 @@ import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import { updateSpecialClosingSettings } from '@/api/fms/closing/scheme'
 import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
 import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
-import { FMS_CLOSING_TYPE, FMS_DEBIT_CREDIT_DIRECTION } from '@/views/fms/utils/constants'
+import { FMS_DEBIT_CREDIT_DIRECTION } from '@/utils/constants'
+import { FMS_CLOSING_TYPE } from '@/views/fms/utils/constants'
 
 defineOptions({ name: 'FmsSpecialClosingSettingsForm' })
 

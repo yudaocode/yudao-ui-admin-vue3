@@ -5,12 +5,12 @@ import type { FormInstance } from 'element-plus'
 import type { MesQcOqcPageReqVO, MesQcOqcRespVO } from '@/api/mes/qc/oqc'
 
 import { deleteOqc, exportOqc, getOqcPage } from '@/api/mes/qc/oqc'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, MesQcStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 import { MdItemSelect } from '@/views/mes/md/item/components'
-import { MesQcStatusEnum } from '@/views/mes/utils/constants'
 
 import { OqcForm } from './components'
 

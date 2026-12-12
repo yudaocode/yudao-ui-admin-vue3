@@ -7,8 +7,8 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { createDept, getDept, getSimpleDeptList, updateDept } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'SystemDeptForm' })

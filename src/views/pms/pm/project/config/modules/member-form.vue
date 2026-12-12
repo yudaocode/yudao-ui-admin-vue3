@@ -5,7 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
 
 import { updateProjectMemberList } from '@/api/pms/pm/project/member'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { PmsProjectMemberLevel } from '@/views/pms/pm/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 

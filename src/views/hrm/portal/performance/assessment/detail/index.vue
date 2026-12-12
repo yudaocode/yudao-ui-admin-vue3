@@ -156,12 +156,11 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, HrmPerformanceStageType } from '@/utils/constants'
 import { getFileNameFromUrl } from '@/utils/file'
 import { openSafeUrl } from '@/utils/url'
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
 import { PerformanceProcessRecordTimeline } from '@/views/hrm/performance/assessment/components'
-import { HrmPerformanceStageType } from '@/views/hrm/utils/constants'
 import { formatHrmDate, formatHrmDateTime, formatHrmScore } from '@/views/hrm/utils/format'
 import { isCompletionRateQuota } from '@/views/hrm/utils/performance'
 

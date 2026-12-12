@@ -5,8 +5,9 @@ import type { MemberTerminalStatisticsRespVO } from '@/api/mall/statistics/membe
 import type { DictDataType } from '@/utils/dict'
 
 import { getMemberTerminalStatisticsList } from '@/api/mall/statistics/member'
-import { CardTitle } from '@/components/Card'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { CardTitle } from '@/components/card'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 /** 会员终端卡片 */
 defineOptions({ name: 'MemberTerminalCard' })

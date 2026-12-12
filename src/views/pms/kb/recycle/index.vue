@@ -7,8 +7,8 @@ import {
   permanentDeleteKnowledgeRecycle,
   restoreKnowledgeRecycle
 } from '@/api/pms/kb/recycle'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'PmsKnowledgeRecycle' })
 

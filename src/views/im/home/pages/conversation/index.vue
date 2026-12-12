@@ -2,11 +2,11 @@
 <script lang="ts" setup>
 import type { Conversation } from '../../types'
 import { computed, nextTick, ref, watch } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { useConversationStore } from '../../store/conversation-store'
 import { useGroupStore } from '../../store/group-store'
 import { useImUiStore } from '../../store/ui-store'
-import { ImConversationType } from '../../../utils/constants'
+import { ImConversationType } from '@/utils/constants'
 import { StorageKeys } from '../../../utils/db'
 import { filterConversationsByKeyword, getConversationKey } from '../../../utils/conversation'
 import { getGroupDisplayName } from '../../../utils/user'

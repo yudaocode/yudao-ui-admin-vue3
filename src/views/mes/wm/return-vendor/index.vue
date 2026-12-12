@@ -13,9 +13,9 @@ import {
   exportReturnVendor,
   getReturnVendorPage
 } from '@/api/mes/wm/return-vendor'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 import { MesWmReturnVendorStatusEnum } from '@/views/mes/utils/constants'
 

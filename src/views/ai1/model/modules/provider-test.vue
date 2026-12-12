@@ -2,7 +2,7 @@
 import type { AiModelProviderConnectRespVO } from '@/api/ai1/model/provider'
 
 import { testModelProvider } from '@/api/ai1/model/provider'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 /** AI 模型供应商连通测试结果弹窗 */
 defineOptions({ name: 'AiModelProviderTestForm' })

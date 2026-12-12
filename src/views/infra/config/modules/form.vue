@@ -5,7 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ConfigSaveReqVO } from '@/api/infra/config'
 
 import { createConfig, getConfig, updateConfig } from '@/api/infra/config'
-import { DICT_TYPE, getBoolDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'InfraConfigForm' })
 const emit = defineEmits<{ success: [] }>()

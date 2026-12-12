@@ -167,10 +167,9 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, HrmPerformanceQuotaScoreType, HrmPerformanceStageType } from '@/utils/constants'
 import type { PerformanceAssessmentQuotaVO } from '@/api/hrm/performance/assessment'
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
-import { HrmPerformanceQuotaScoreType, HrmPerformanceStageType } from '@/views/hrm/utils/constants'
 import { isCompletionRateQuota, isValidTargetValue } from '@/views/hrm/utils/performance'
 
 defineOptions({ name: 'HrmPortalPerformanceQuotaForm' })

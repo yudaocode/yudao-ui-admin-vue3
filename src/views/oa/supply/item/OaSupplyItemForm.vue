@@ -92,7 +92,7 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="物品图片" prop="picUrl">
-            <UploadImg v-model="formData.picUrl" />
+            <ImageUpload v-model="formData.picUrl" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -134,8 +134,8 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import type { FormRules } from 'element-plus'
 import * as SupplyItemApi from '@/api/oa/supply/item'
 import { DeptSelect } from '@/views/system/dept/components'

@@ -71,7 +71,7 @@
 import type { FormInstance } from 'element-plus'
 import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
 import type { SalaryMonthRecordVO } from '@/api/hrm/salary/month-record'
-import { HrmSalaryMonthStatus } from '@/views/hrm/utils/constants'
+import { HrmSalaryMonthStatus } from '@/utils/constants'
 import { formatHrmMoney, formatHrmYearMonth } from '@/views/hrm/utils/format'
 
 defineOptions({ name: 'HrmSalaryHistory' })

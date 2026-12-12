@@ -7,8 +7,8 @@ import type { MailTemplateSaveReqVO } from '@/api/system/mail/template'
 
 import { getSimpleMailAccountList } from '@/api/system/mail/account'
 import { createMailTemplate, getMailTemplate, updateMailTemplate } from '@/api/system/mail/template'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemMailTemplateForm' })
 const emit = defineEmits<{ success: [] }>()

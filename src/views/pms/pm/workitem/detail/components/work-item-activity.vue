@@ -2,7 +2,7 @@
 import type { PmsWorkItemActivityRespVO } from '@/api/pms/pm/workitem/activity'
 
 import { getWorkItemActivityList } from '@/api/pms/pm/workitem/activity'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'PmsWorkItemActivity' })
 
@@ -47,7 +47,7 @@ defineExpose({ getWorkItemActivityList: loadActivityList })
           <div class="flex items-center gap-8px">
             <span>{{ activity.operatorUserName }}</span>
             <span class="text-12px text-[var(--el-text-color-secondary)]">
-              {{ formatDate(activity.createTime) }}
+              {{ formatDateTime(activity.createTime) }}
             </span>
           </div>
           <div class="mt-4px text-13px text-[var(--el-text-color-regular)]">

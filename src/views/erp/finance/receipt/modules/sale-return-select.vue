@@ -8,7 +8,7 @@ import type { ErpSaleReturnPageReqVO, ErpSaleReturnRespVO } from '@/api/erp/sale
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getSaleReturnPage } from '@/api/erp/sale/return'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 
 defineOptions({ name: 'SaleReturnRefundEnableList' })
 const emit = defineEmits<{ success: [value: ErpSaleReturnRespVO[]] }>()

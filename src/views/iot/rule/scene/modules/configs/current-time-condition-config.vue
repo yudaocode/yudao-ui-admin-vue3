@@ -3,7 +3,7 @@ import type { IotSceneRuleTriggerCondition } from '@/api/iot/rule/scene'
 
 import { useVModel } from '@vueuse/core'
 
-import { IotRuleSceneTriggerTimeOperatorEnum } from '@/views/iot/utils/constants'
+import { IotRuleSceneTriggerTimeOperatorEnum } from '@/utils/constants'
 
 defineOptions({ name: 'CurrentTimeConditionConfig' })
 

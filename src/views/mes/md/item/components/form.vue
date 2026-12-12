@@ -6,11 +6,15 @@ import type { MesMdItemRespVO, MesMdItemSaveReqVO } from '@/api/mes/md/item'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createItem, getItem, updateItem } from '@/api/mes/md/item'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  CommonStatusEnum,
+  BarcodeBizTypeEnum,
+  MesAutoCodeRuleCode
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { MdItemTypeSelect } from '@/views/mes/md/item/type/components'
 import { MdUnitMeasureSelect } from '@/views/mes/md/unit-measure/components'
-import { BarcodeBizTypeEnum, MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 import MdItemBatchConfigForm from './item-batch-config-form.vue'

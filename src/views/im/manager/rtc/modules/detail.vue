@@ -2,8 +2,8 @@
 import type { ImRtcCallManagerRespVO, ImRtcParticipantManagerRespVO } from '@/api/im/manager/rtc'
 
 import { getManagerRtcCallParticipantList } from '@/api/im/manager/rtc'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime, dateFormatter } from '@/utils/date'
 import { resolveCallDuration } from '@/views/im/utils/time'
 
 defineOptions({ name: 'ImRtcCallDetail' })
@@ -68,13 +68,13 @@ defineExpose({ open })
         <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="发起时间">{{
-        formatDate(detailData.startTime)
+        formatDateTime(detailData.startTime)
       }}</el-descriptions-item>
       <el-descriptions-item label="接通时间">
-        {{ detailData.acceptTime ? formatDate(detailData.acceptTime) : '-' }}
+        {{ detailData.acceptTime ? formatDateTime(detailData.acceptTime) : '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="结束时间">
-        {{ detailData.endTime ? formatDate(detailData.endTime) : '-' }}
+        {{ detailData.endTime ? formatDateTime(detailData.endTime) : '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="通话时长">{{ duration }}</el-descriptions-item>
     </el-descriptions>
@@ -105,12 +105,12 @@ defineExpose({ open })
       />
       <el-table-column label="接听时间" prop="acceptTime" width="170" align="center">
         <template #default="{ row }">
-          {{ row.acceptTime ? formatDate(row.acceptTime) : '-' }}
+          {{ row.acceptTime ? formatDateTime(row.acceptTime) : '-' }}
         </template>
       </el-table-column>
       <el-table-column label="离开时间" prop="leaveTime" width="170" align="center">
         <template #default="{ row }">
-          {{ row.leaveTime ? formatDate(row.leaveTime) : '-' }}
+          {{ row.leaveTime ? formatDateTime(row.leaveTime) : '-' }}
         </template>
       </el-table-column>
     </el-table>

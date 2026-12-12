@@ -6,7 +6,8 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { getNotifyTemplate, sendNotify } from '@/api/system/notify/template'
 import { getSimpleUserList } from '@/api/system/user'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemNotifyTemplateSendForm' })
 

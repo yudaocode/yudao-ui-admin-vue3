@@ -7,7 +7,7 @@ import {
   deleteDataSourceConfigList,
   getDataSourceConfigList
 } from '@/api/infra/data-source-config'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import DataSourceConfigForm from './modules/form.vue'
 

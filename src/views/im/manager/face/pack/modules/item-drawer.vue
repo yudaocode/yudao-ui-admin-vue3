@@ -9,7 +9,8 @@ import {
   deleteManagerFacePackItemList,
   getManagerFacePackItemPage
 } from '@/api/im/manager/face/item'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import FacePackItemForm from './item-form.vue'
 

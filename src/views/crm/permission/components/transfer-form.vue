@@ -10,9 +10,9 @@ import { transferClue } from '@/api/crm/clue'
 import { transferContact } from '@/api/crm/contact'
 import { transferContract } from '@/api/crm/contract'
 import { transferCustomer } from '@/api/crm/customer'
-import { BizTypeEnum, PermissionLevelEnum } from '@/api/crm/permission'
 import { getSimpleUserList } from '@/api/system/user'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, BizTypeEnum, PermissionLevelEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'CrmTransferForm' })
 

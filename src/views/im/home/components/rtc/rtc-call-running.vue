@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { CallParticipantVM } from './rtc-call-participant-tile.vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import UserAvatar from '../user/user-avatar.vue'
 import RtcCallParticipantTile from './rtc-call-participant-tile.vue'
 import { formatCallDuration } from '@/views/im/utils/time'

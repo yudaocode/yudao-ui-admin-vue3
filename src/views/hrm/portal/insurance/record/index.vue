@@ -88,8 +88,8 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 import * as InsuranceRecordApi from '@/api/hrm/portal/insurance/record'
 import { checkHrmPortalAccess } from '@/views/hrm/utils/employee'
 import { formatHrmMoney } from '@/views/hrm/utils/format'

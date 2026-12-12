@@ -1,6 +1,6 @@
 <!-- AI 工作流：思维导图节点配置。复用思维导图创作的系统提示词，输出最多四级标题的 Markdown -->
 <script setup lang="ts">
-import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { ModelSelect } from '@/views/ai1/model/components'
 import { WORKFLOW_MEDIA_TIMEOUTS } from '../../../utils/node'
 import NodeReferenceTags from './node-reference-tags.vue'

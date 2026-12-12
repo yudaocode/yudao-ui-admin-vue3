@@ -57,7 +57,8 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import type { OaNoteCategoryVO } from '@/api/oa/note/category'
 
 defineOptions({ name: 'OaNoteSidebar' })

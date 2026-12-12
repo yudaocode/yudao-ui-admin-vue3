@@ -11,14 +11,14 @@ import {
   updateDeviceShadowDesired,
   updateDeviceShadowStatus
 } from '@/api/iot/device/shadow'
-import { CommonStatusEnum } from '@/utils/constants'
-import { formatNullableDate } from '@/utils/formatTime'
-import { checkPermi } from '@/utils/permission'
 import {
+  CommonStatusEnum,
   IoTDataSpecsDataTypeEnum,
   IoTThingModelAccessModeEnum,
   IoTThingModelTypeEnum
-} from '@/views/iot/utils/constants'
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
 
 const props = defineProps<{
   deviceId: number
@@ -204,7 +204,7 @@ function formatValue(val: any) {
 
 /** 格式化 epoch 秒，为空时展示 - */
 function formatTime(epochSecond?: number) {
-  return formatNullableDate(epochSecond ? epochSecond * 1000 : undefined)
+  return formatDateTime(epochSecond ? epochSecond * 1000 : undefined, '-')
 }
 
 /** 初始化 */

@@ -9,7 +9,8 @@ import { createProduct, getProduct, updateProduct } from '@/api/crm/product'
 import { getProductCategoryList } from '@/api/crm/product/category'
 import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'CrmProductForm' })

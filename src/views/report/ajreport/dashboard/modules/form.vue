@@ -1,11 +1,11 @@
 <!-- 大屏新增和编辑表单：基本信息和可见范围，设计内容在大屏设计器里 -->
 <script lang="ts" setup>
-import { UploadImg } from '@/components/UploadFile'
+import { ImageUpload } from '@/components/upload'
 import { createDashboard, getDashboard, updateDashboard } from '@/api/report/ajreport/dashboard'
 import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import { AJ_CODE_PATTERN, AJ_REPORT_TYPE, AJ_VIEW_SCOPE } from '../../utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum, AJ_REPORT_TYPE, AJ_VIEW_SCOPE } from '@/utils/constants'
+import { AJ_CODE_PATTERN } from '../../utils/constants'
 import { ViewScopeFormItems } from '../../components'
 
 defineOptions({ name: 'ReportAjDashboardForm' })
@@ -152,7 +152,7 @@ defineExpose({ open }) // 提供打开弹窗的方法
         </el-radio-group>
       </el-form-item>
       <el-form-item label="缩略图" prop="picUrl">
-        <UploadImg v-model="formData.picUrl" height="120px" width="200px" />
+        <ImageUpload v-model="formData.picUrl" height="120px" width="200px" />
       </el-form-item>
       <!-- 可见范围：放在表单最后；有更新权限、能打开这张报表的人都可以改 -->
       <ViewScopeFormItems

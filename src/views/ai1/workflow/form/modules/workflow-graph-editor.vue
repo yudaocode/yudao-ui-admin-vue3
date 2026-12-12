@@ -7,11 +7,7 @@ import '@vue-flow/core/dist/theme-default.css'
 import { getSimpleModelList } from '@/api/ai1/model'
 import { getSimpleKnowledgeList } from '@/api/ai1/knowledge'
 import { getSimpleAgentList } from '@/api/ai1/agent'
-import {
-  AiModelTypeEnum,
-  AiWorkflowNodeTypeEnum,
-  AiWorkflowNodeTypeLabels
-} from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import {
   WORKFLOW_LOOP_BODY_OFFSET,
   WORKFLOW_TEMPLATE_OUTPUT_KEY,
@@ -27,6 +23,7 @@ import {
   type WorkflowStartParameter
 } from '../../utils/graph'
 import {
+  AiWorkflowNodeTypeLabels,
   WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS,
   WORKFLOW_LOOP_ITEM_FIELDS,
   createWorkflowNodeConfig,

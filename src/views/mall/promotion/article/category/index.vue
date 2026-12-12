@@ -11,9 +11,10 @@ import {
   deleteArticleCategory,
   getArticleCategoryPage
 } from '@/api/mall/promotion/article-category'
-import { createImageViewer } from '@/components/ImageViewer'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { createImageViewer } from '@/components/image-viewer'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import ArticleCategoryForm from './modules/form.vue'
 

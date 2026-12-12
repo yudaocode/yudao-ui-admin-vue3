@@ -5,7 +5,8 @@ import type { FormInstance } from 'element-plus'
 import type { MesMdWorkshopPageReqVO, MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
 
 import { deleteWorkshop, getWorkshopPage } from '@/api/mes/md/workstation/workshop'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import WorkshopForm from './modules/form.vue'
 

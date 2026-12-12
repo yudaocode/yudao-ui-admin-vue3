@@ -3,9 +3,9 @@
 import type { AiVideoRespVO } from '@/api/ai1/creation/video'
 
 import { getVideoPage, updateVideo } from '@/api/ai1/creation/video'
-import { getIntDictOptions, getStrDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { AiVideoStatusEnum } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiVideoStatusEnum } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions, getBoolDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'AiVideoManager' })

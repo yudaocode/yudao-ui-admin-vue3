@@ -13,7 +13,7 @@
 import type { MesMdProductBomRespVO } from '@/api/mes/md/item/product-bom'
 
 import { getProductBomListByItemId } from '@/api/mes/md/item/product-bom'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'MdProductBomSelectDialog' })
 

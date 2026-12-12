@@ -3,11 +3,7 @@
 import type { FormInstance } from 'element-plus'
 import type { AiWorkflowRunRespVO } from '@/api/ai1/workflow/run'
 import { createWorkflowRun, debugWorkflowRun } from '@/api/ai1/workflow/run'
-import {
-  AiWorkflowNodeTypeEnum,
-  isAiWorkflowRunning,
-  isAiWorkflowWaiting
-} from '@/views/ai1/utils/constants'
+import { AiWorkflowNodeTypeEnum, isAiWorkflowRunning, isAiWorkflowWaiting } from '@/utils/constants'
 import WorkflowRunDetail from './workflow-run-detail.vue'
 
 defineOptions({ name: 'AiWorkflowRunDrawer' })

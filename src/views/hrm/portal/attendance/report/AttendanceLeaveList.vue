@@ -9,10 +9,10 @@
       </template>
     </el-table-column>
     <el-table-column label="开始时间" align="center" width="170">
-      <template #default="scope">{{ formatDate(scope.row.startTime) }}</template>
+      <template #default="scope">{{ formatDateTime(scope.row.startTime) }}</template>
     </el-table-column>
     <el-table-column label="结束时间" align="center" width="170">
-      <template #default="scope">{{ formatDate(scope.row.endTime) }}</template>
+      <template #default="scope">{{ formatDateTime(scope.row.endTime) }}</template>
     </el-table-column>
     <el-table-column label="请假天数" align="center" prop="day" width="100">
       <template #default="scope">{{ scope.row.day }} 天</template>
@@ -50,9 +50,8 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import * as AttendanceLeaveApi from '@/api/hrm/portal/attendance/leave'
 import AttendanceLeaveForm from '../leave/AttendanceLeaveForm.vue'
 

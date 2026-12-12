@@ -11,7 +11,7 @@ import {
 import type { CheckboxValueType } from 'element-plus'
 import { computed, PropType, ref, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import type { ColumnFixed, ColumnPreference, TableColumn } from '../types'
 import { DEFAULT_FILTER_COLUMN, getColumnKey, normalizeColumnFixed } from '../helper'
 

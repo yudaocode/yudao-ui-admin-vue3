@@ -6,8 +6,8 @@ import type { RoleRespVO } from '@/api/system/role'
 
 import { getSimpleDeptList } from '@/api/system/dept'
 import { assignRoleDataScope } from '@/api/system/permission'
-import { SystemDataScopeEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, SystemDataScopeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'SystemRoleDataPermissionForm' })

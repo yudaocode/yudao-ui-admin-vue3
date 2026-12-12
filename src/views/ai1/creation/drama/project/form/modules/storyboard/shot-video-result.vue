@@ -2,8 +2,7 @@
 <script setup lang="ts">
 import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
 
 defineOptions({ name: 'AiDramaShotVideoResult' })
 

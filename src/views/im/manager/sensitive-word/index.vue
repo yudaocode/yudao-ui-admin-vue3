@@ -12,8 +12,9 @@ import {
   deleteManagerSensitiveWordList,
   getManagerSensitiveWordPage
 } from '@/api/im/manager/sensitive-word'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import SensitiveWordForm from './modules/form.vue'
 

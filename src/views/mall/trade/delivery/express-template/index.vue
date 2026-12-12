@@ -11,8 +11,9 @@ import {
   deleteDeliveryExpressTemplate,
   getDeliveryExpressTemplatePage
 } from '@/api/mall/trade/delivery/express-template'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import ExpressTemplateForm from './modules/form.vue'
 

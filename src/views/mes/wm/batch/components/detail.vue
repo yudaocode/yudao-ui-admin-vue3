@@ -3,7 +3,7 @@
 import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
 
 import { getBatch } from '@/api/mes/wm/batch'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 
 defineOptions({ name: 'WmBatchDetail' })
 

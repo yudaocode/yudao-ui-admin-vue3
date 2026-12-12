@@ -10,7 +10,7 @@ import {
   updateBrokerageEnabled
 } from '@/api/mall/trade/brokerage/user'
 import { fenToYuanFormat } from '@/utils/formatter'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 
 import BrokerageUserCreateForm from './modules/create-form.vue'

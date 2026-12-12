@@ -63,8 +63,8 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter2 } from '@/utils/date'
 import * as EducationExperienceApi from '@/api/hrm/employee/education-experience'
 import { formatEmployeeTeachingMethod } from '@/views/hrm/utils/format'
 import EmployeeEducationExperienceForm from './EmployeeEducationExperienceForm.vue'

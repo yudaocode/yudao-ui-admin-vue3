@@ -10,8 +10,8 @@ import {
   getSimpleItemCategoryList,
   updateItemCategory
 } from '@/api/wms/md/item/category'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
 import { generateWmsCode } from '@/views/wms/utils/constants'
 

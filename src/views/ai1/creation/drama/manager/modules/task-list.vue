@@ -3,8 +3,9 @@
 import type { AiDramaTaskRespVO } from '@/api/ai1/creation/drama/task'
 import type { AiModelRespVO } from '@/api/ai1/model'
 
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import {
   getDramaTaskPage,
@@ -14,7 +15,6 @@ import {
 } from '@/api/ai1/creation/drama/task'
 import { UserSelect } from '@/views/system/user/components'
 import { ModelSelect } from '@/views/ai1/model/components'
-import { AiDramaStatusEnum, isAiDramaRunning } from '@/views/ai1/utils/constants'
 
 defineOptions({ name: 'AiDramaTaskList' })
 

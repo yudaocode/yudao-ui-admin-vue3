@@ -4,8 +4,8 @@ import type { PmsKnowledgeFolderRespVO } from '@/api/pms/kb/content/folder'
 import type { KnowledgeTreeNode } from '../types'
 
 import { deleteKnowledgeFolder } from '@/api/pms/kb/content/folder'
-import { formatDate } from '@/utils/formatTime'
-import { PmsKnowledgeContentLevel } from '@/views/pms/kb/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { PmsKnowledgeContentLevel } from '@/utils/constants'
 import { canDeleteKnowledgeContent, canEditKnowledgeContent } from '@/views/pms/kb/utils/permission'
 
 import { getKnowledgeTreeNodeIcon, getKnowledgeTreeNodeTypeName } from '../types'
@@ -61,8 +61,8 @@ async function handleDelete() {
         <Icon icon="ep:folder" />{{ folder.title }}
       </div>
       <div class="mt-8px text-13px text-[var(--el-text-color-secondary)]">
-        创建于 {{ formatDate(folder.createTime) }} · 子文件夹 {{ folder.childFolderCount ?? 0 }} 个
-        · 文档 {{ folder.documentCount ?? 0 }} 篇
+        创建于 {{ formatDateTime(folder.createTime) }} · 子文件夹
+        {{ folder.childFolderCount ?? 0 }} 个 · 文档 {{ folder.documentCount ?? 0 }} 篇
       </div>
     </div>
     <div class="flex shrink-0 flex-wrap items-center gap-8px">

@@ -1,0 +1,5 @@
+export { default as Icon } from './icon.vue'
+export { default as IconSelect } from './icon-select.vue'
+export { registerIcons } from './registry'
+export type { IconRegistry } from './registry'
+export type { IconTypes } from './types'

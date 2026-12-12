@@ -2,10 +2,11 @@
 import type { FormRules } from 'element-plus'
 import type { AjShareCreateReqVO } from '@/api/report/ajreport/share'
 import { createShare } from '@/api/report/ajreport/share'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, AJ_REPORT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { useClipboard } from '@/hooks/web/useClipboard'
-import { AJ_REPORT_TYPE, resolveShareUrl } from '../../utils/constants'
-import { Qrcode } from '@/components/Qrcode'
+import { resolveShareUrl } from '../../utils/constants'
+import { Qrcode } from '@/components/qrcode'
 
 /** 创建分享弹窗：供数据报表、大屏、打印模板三个列表共用 */
 defineOptions({ name: 'ReportAjShareForm' })

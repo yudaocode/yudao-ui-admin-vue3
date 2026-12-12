@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ErpSupplierSaveReqVO } from '@/api/erp/purchase/supplier'
 
 import { createSupplier, getSupplier, updateSupplier } from '@/api/erp/purchase/supplier'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SupplierForm' })
 const emit = defineEmits<{ success: [] }>()

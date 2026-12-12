@@ -4,11 +4,10 @@ import type { TableColumnCtx, TableInstance } from 'element-plus'
 import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pick-up-store'
 import type { TradeOrderDetailItemRespVO, TradeOrderDetailRespVO } from '@/api/mall/trade/order'
 
-import { createImageViewer } from '@/components/ImageViewer'
+import { createImageViewer } from '@/components/image-viewer'
 import { floatToFixed2 } from '@/utils'
-import { DeliveryTypeEnum } from '@/utils/constants'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 interface SpanMethodProps {
   row: TradeOrderDetailItemRespVO
@@ -180,7 +179,7 @@ onUnmounted(() => {
               style="background-color: var(--app-content-bg-color)"
             >
               <span class="mr-20px">订单号：{{ scope.row.no }} </span>
-              <span class="mr-20px">下单时间：{{ formatDate(scope.row.createTime) }}</span>
+              <span class="mr-20px">下单时间：{{ formatDateTime(scope.row.createTime) }}</span>
               <span>订单来源：</span>
               <DictTag :type="DICT_TYPE.TERMINAL" :value="scope.row.terminal" class="mr-20px" />
               <span>支付方式：</span>
@@ -192,7 +191,7 @@ onUnmounted(() => {
               />
               <span v-else class="mr-20px">未支付</span>
               <span v-if="scope.row.payTime" class="mr-20px">
-                支付时间：{{ formatDate(scope.row.payTime) }}
+                支付时间：{{ formatDateTime(scope.row.payTime) }}
               </span>
               <span>订单类型：</span>
               <DictTag :type="DICT_TYPE.TRADE_ORDER_TYPE" :value="scope.row.type" />

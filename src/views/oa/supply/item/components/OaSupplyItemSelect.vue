@@ -44,7 +44,7 @@
 <script setup lang="ts">
 import * as SupplyItemApi from '@/api/oa/supply/item'
 import type { SupplyItemVO } from '@/api/oa/supply/item'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaSupplyItemSelect' })
 

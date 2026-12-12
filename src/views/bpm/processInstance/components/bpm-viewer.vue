@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { onMounted } from 'vue'
 
-import { MyProcessViewer } from '@/components/bpmnProcessDesigner/package'
+import { MyProcessViewer } from '@/views/bpm/components/bpmn-process-designer/package'
 import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'BpmProcessInstanceBpmnViewer' })

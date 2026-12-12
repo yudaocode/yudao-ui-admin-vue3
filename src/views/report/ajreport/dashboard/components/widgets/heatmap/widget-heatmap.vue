@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import echarts from '@/plugins/echarts'
-import { Echart } from '@/components/Echart'
+import { Echart } from '@/components/echart'
 import { axisLabelInterval } from '@/views/report/ajreport/dashboard/components/core/charts/axis'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
 

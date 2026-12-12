@@ -3,8 +3,8 @@
 import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
 
 import { deleteOcrMy, getOcrMyPage } from '@/api/ai1/creation/ocr'
-import { formatDate } from '@/utils/formatTime'
-import { AiOcrStatusEnum } from '@/views/ai1/utils/constants'
+import { formatDate } from '@/utils/date'
+import { AiOcrStatusEnum } from '@/utils/constants'
 
 defineOptions({ name: 'AiOcrHistoryDrawer' })
 

@@ -5,9 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { JobLogPageReqVO, JobLogRespVO } from '@/api/infra/job-log'
 
 import { exportJobLog, getJobLogPage } from '@/api/infra/job-log'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
 import JobLogDetail from './modules/detail.vue'
@@ -165,7 +166,9 @@ onMounted(handleQuery)
       <el-table-column label="第几次执行" align="center" prop="executeIndex" />
       <el-table-column label="执行时间" align="center" width="170s">
         <template #default="scope">
-          <span>{{ formatDate(scope.row.beginTime) + ' ~ ' + formatDate(scope.row.endTime) }}</span>
+          <span>{{
+            formatDateTime(scope.row.beginTime) + ' ~ ' + formatDateTime(scope.row.endTime)
+          }}</span>
         </template>
       </el-table-column>
       <el-table-column label="执行时长" align="center" prop="duration">

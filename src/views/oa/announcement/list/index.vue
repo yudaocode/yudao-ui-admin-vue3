@@ -159,9 +159,10 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import * as AnnouncementApi from '@/api/oa/announcement'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { OaAnnouncementDetail } from './components'
 import OaAnnouncementForm from './OaAnnouncementForm.vue'
 

@@ -17,9 +17,9 @@ import {
   getProcessInstanceManagerPage
 } from '@/api/bpm/process-instance'
 import { getSimpleUserList } from '@/api/system/user'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, formatPast2 } from '@/utils/formatTime'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter, formatPast2 } from '@/utils/date'
 
 // 它和【我的流程】的差异是，该菜单可以看全部的流程实例
 defineOptions({ name: 'BpmProcessInstanceManager' })

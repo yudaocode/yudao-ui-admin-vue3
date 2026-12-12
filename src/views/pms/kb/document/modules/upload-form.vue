@@ -4,8 +4,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PmsKnowledgeDocumentCreateReqVO } from '@/api/pms/kb/content/document'
 
 import { createKnowledgeDocument } from '@/api/pms/kb/content/document'
+import { PmsKnowledgeDocumentType } from '@/utils/constants'
 import {
-  PmsKnowledgeDocumentType,
   PmsKnowledgeRootId,
   PmsKnowledgeUploadFileSize,
   PmsKnowledgeUploadFileTypes
@@ -102,12 +102,12 @@ defineExpose({ open })
       label-width="80px"
     >
       <el-form-item label="文件" prop="content">
-        <UploadFile
+        <FileUpload
           v-model="formData.content"
-          :file-size="PmsKnowledgeUploadFileSize"
-          :file-type="allowedFileTypes"
+          :max-size="PmsKnowledgeUploadFileSize"
+          :accept="allowedFileTypes"
           :is-show-tip="true"
-          :limit="1"
+          :max-number="1"
           @update:model-value="handleFileChange"
           @update:file-size="handleFileSizeChange"
         />

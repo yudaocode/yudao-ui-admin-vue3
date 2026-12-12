@@ -8,7 +8,7 @@
         <div>发件人：{{ detail.sender }}</div>
         <div>收件人：{{ detail.recipients?.join(', ') }}</div>
         <div v-if="detail.ccs?.length">抄送人：{{ detail.ccs?.join(', ') }}</div>
-        <div>时间：{{ formatDate(detail.receiveTime) }}</div>
+        <div>时间：{{ formatDateTime(detail.receiveTime) }}</div>
       </div>
       <div class="mt-12px flex flex-wrap gap-8px [&>.el-button]:!ml-0">
         <el-button
@@ -72,7 +72,7 @@
 import { downloadMailMessageAttachment } from '@/api/oa/mail/message'
 import { downloadByData } from '@/utils/filt'
 import type { MailMessageVO } from '@/api/oa/mail/message'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 import { OA_MAIL_FOLDER_KEY, OA_MAIL_COMPOSE_MODE } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaMailMessageDetail' })

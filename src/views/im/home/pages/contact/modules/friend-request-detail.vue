@@ -7,8 +7,8 @@ import { ElMessageBox } from 'element-plus'
 import { UserAvatar, UserInfo } from '../../../components/user'
 import { useFriendStore } from '../../../store/friend-store'
 import { getCurrentUserId } from '@/utils/auth'
-import { ImFriendRequestHandleResult } from '../../../../utils/constants'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { DICT_TYPE, ImFriendRequestHandleResult } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 
 defineOptions({ name: 'ImContactFriendRequestDetail' })
 

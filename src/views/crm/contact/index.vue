@@ -7,9 +7,9 @@ import type { CrmCustomerRespVO } from '@/api/crm/customer'
 
 import { deleteContact, exportContact, getContactPage } from '@/api/crm/contact'
 import { getSimpleCustomerList } from '@/api/crm/customer'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import { ContactForm } from './components'
 

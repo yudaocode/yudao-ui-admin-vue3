@@ -3,7 +3,7 @@
 import type { AiImageRespVO } from '@/api/ai1/creation/image'
 
 import { midjourneyModal } from '@/api/ai1/creation/image'
-import { useUpload } from '@/components/UploadFile/src/useUpload'
+import { useUpload } from '@/components/upload/use-upload'
 
 defineOptions({ name: 'AiImageMaskDialog' })
 
@@ -177,11 +177,11 @@ async function handleSubmit() {
   submitting.value = true
   try {
     const file = await buildMaskFile(source)
-    const result: any = await httpRequest({ file, filename: file.name } as any)
+    const { url: maskUrl } = await httpRequest({ file, filename: file.name } as any)
     await midjourneyModal({
       id: source.id,
       prompt: sourcePrompt,
-      maskUrl: result.data
+      maskUrl
     })
     message.success('已提交局部重绘')
     // 上传期间可能已取消并打开其它作品：只在仍是本次作品时关闭弹窗

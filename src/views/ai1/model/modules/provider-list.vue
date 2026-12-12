@@ -2,7 +2,8 @@
 import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
 
 import { deleteModelProvider, getSimpleModelProviderList } from '@/api/ai1/model/provider'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 
 import ProviderForm from './provider-form.vue'
 import ProviderTestForm from './provider-test.vue'

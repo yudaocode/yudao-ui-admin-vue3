@@ -3,8 +3,8 @@
 import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 
 import { deleteVoucherWord, getVoucherWordList } from '@/api/fms/config/voucher-word'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 import FmsVoucherWordForm from './modules/form.vue'

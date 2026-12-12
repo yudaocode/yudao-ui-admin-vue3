@@ -2,8 +2,8 @@
 <script setup lang="ts">
 import type { AiSkillRespVO } from '@/api/ai1/skill'
 
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { createSkillMy, getSkill, updateSkillMy } from '@/api/ai1/skill'
 
 defineOptions({ name: 'AiSkillForm' })

@@ -5,7 +5,7 @@
  !-->
 <script lang="ts" setup>
 import type { QRCodeErrorCorrectionLevel } from 'qrcode'
-import { Qrcode } from '@/components/Qrcode'
+import { Qrcode } from '@/components/qrcode'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
 import { toQrcodeColor, toQrcodeText } from './qrcode'
 

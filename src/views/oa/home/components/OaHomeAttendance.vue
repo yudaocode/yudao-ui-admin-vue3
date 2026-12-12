@@ -32,8 +32,9 @@
 
 <script setup lang="ts">
 import * as AttendanceApi from '@/api/oa/attendance'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { formatDate } from '@/utils/date'
 
 defineOptions({ name: 'OaHomeAttendance' })
 

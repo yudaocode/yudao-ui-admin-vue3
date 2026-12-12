@@ -1,7 +1,7 @@
 <!-- 产品选择器组件 -->
 <script setup lang="ts">
 import { getSimpleProductList } from '@/api/iot/product/product'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'ProductSelector' })
 

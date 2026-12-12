@@ -82,11 +82,8 @@
 
 <script lang="ts" setup>
 import type { SalarySlipTemplateOptionVO } from '@/api/hrm/salary/slip/template'
-import {
-  HrmSalaryOptionCategoryCode,
-  HrmSalaryOptionCode,
-  HrmSalarySlipTemplateOptionType
-} from '@/views/hrm/utils/constants'
+import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
+import { HrmSalaryOptionCode, HrmSalarySlipTemplateOptionType } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmSalarySlipTemplateOptionEditor' })
 

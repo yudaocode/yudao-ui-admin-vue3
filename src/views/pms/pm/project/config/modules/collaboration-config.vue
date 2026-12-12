@@ -1,6 +1,7 @@
 <!-- 项目协作配置 -->
 <script lang="ts" setup>
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 import { PmsWorkItemConfigurationOptions } from '@/views/pms/pm/utils/constants'
 import { WorkItemStatusList } from '@/views/pms/pm/workitem/status/components'
 

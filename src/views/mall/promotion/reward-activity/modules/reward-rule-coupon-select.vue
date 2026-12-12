@@ -6,8 +6,7 @@ import type { RewardActivityRuleVO } from '@/api/mall/promotion/reward/reward-ac
 import { useVModel } from '@vueuse/core'
 
 import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
-import { CouponTemplateTakeTypeEnum } from '@/utils/constants'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, CouponTemplateTakeTypeEnum } from '@/utils/constants'
 import { isEmpty } from '@/utils/is'
 import { CouponSelect } from '@/views/mall/promotion/coupon/components'
 import { discountFormat } from '@/views/mall/promotion/coupon/formatter'

@@ -7,10 +7,9 @@ import type { IotProductPageReqVO, IotProductRespVO } from '@/api/iot/product/pr
 import { deleteProduct, exportProduct, getProductPage } from '@/api/iot/product/product'
 import defaultPicUrl from '@/assets/imgs/iot/device.png'
 import defaultIconUrl from '@/assets/svgs/iot/cube.svg'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, ProductStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
-import { ProductStatusEnum } from '@/views/iot/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import { ProductForm } from './components'
 

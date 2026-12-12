@@ -8,7 +8,8 @@ import {
   getDemo03Student,
   updateDemo03Student
 } from '@/api/infra/demo/demo03/normal'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import Demo03CourseForm from './demo03-course-form.vue'
 import Demo03GradeForm from './demo03-grade-form.vue'

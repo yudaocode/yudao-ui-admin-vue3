@@ -7,15 +7,16 @@ import type {
 } from '@/api/ai1/model'
 
 import { createModel, getModel, updateModel } from '@/api/ai1/model'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import { ModelProviderSelect } from '@/views/ai1/model/components'
 import {
+  DICT_TYPE,
+  CommonStatusEnum,
   AiModelInputModalityEnum,
   AiModelInputModalityOptions,
   AiModelTypeEnum,
   AiReasoningPresets
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { ModelProviderSelect } from '@/views/ai1/model/components'
 
 defineOptions({ name: 'ModelForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -316,7 +317,7 @@ defineExpose({ open })
         <el-input v-model="formData.model" placeholder="请输入模型标识" maxlength="100" />
       </el-form-item>
       <el-form-item label="模型图标" prop="iconUrl">
-        <UploadImg v-model="formData.iconUrl" height="60px" width="60px" />
+        <ImageUpload v-model="formData.iconUrl" height="60px" width="60px" />
       </el-form-item>
       <el-form-item label="模型简介" prop="description">
         <template #label>

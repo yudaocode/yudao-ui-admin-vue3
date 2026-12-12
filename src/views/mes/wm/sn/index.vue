@@ -11,7 +11,7 @@ import {
   getSnGroupPage
 } from '@/api/mes/wm/sn'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 
 import WmSnDetailDialog from './modules/detail.vue'

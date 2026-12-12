@@ -6,9 +6,9 @@ import type { BpmFormPageReqVO, BpmFormRespVO } from '@/api/bpm/form'
 
 import { deleteForm, getForm, getFormPage } from '@/api/bpm/form'
 import { useFormCreate } from '@/plugins/formCreate'
-import { DICT_TYPE } from '@/utils/dict'
-import { setConfAndFields2 } from '@/utils/formCreate'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { setConfAndFields2 } from '@/components/form-create'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmForm' })
 

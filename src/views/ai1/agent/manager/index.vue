@@ -3,8 +3,9 @@
 import type { AiAgentRespVO } from '@/api/ai1/agent'
 
 import { getAgentPage, updateAgentPublicStatus } from '@/api/ai1/agent'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'AiAgent' })
 

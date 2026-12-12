@@ -86,10 +86,8 @@
 import { getFileNameFromUrl } from '@/utils/file'
 import { openSafeUrl } from '@/utils/url'
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
-import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformanceConfirmationResult
-} from '@/views/hrm/utils/constants'
+import { HrmPerformanceAssessmentStageStatus } from '@/utils/constants'
+import { HrmPerformanceConfirmationResult } from '@/views/hrm/utils/constants'
 import { formatHrmDateTime, formatHrmScore } from '@/views/hrm/utils/format'
 
 defineOptions({ name: 'HrmPortalPerformanceHandleForm' })

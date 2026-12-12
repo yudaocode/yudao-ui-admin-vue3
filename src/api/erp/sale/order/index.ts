@@ -112,6 +112,30 @@ export interface SaleOrderItemVO {
   warehouseId?: number
 }
 
+/** ERP 单据产品明细导入结果 VO */
+export interface ErpProductItemImportRespVO {
+  productId: number // 产品编号
+  productUnitId: number // 产品单位编号
+  productUnitName?: string // 产品单位名称
+  productBarCode: string // 产品条码
+  productPrice?: number // 产品单价
+  stockCount: number // 库存数量
+  count: number // 数量
+  remark?: string // 备注
+  taxPercent?: number // 税率
+  totalProductPrice?: number // 产品金额
+  taxPrice?: number // 税额
+  totalPrice?: number // 总金额
+}
+
+/** ERP 通用导入 Response VO */
+export interface ErpImportRespVO {
+  createNames: string[] // 创建成功的名称数组
+  updateNames: string[] // 更新成功的名称数组
+  failureNames: Record<string, string> // 导入失败集合，key 为名称，value 为失败原因
+  rows: ErpProductItemImportRespVO[] // 解析出的明细行，用于单据明细导入回填表单
+}
+
 /** 查询销售订单分页 */
 export const getSaleOrderPage = async (params: ErpSaleOrderPageReqVO) => {
   return await request.get<PageResult<ErpSaleOrderRespVO[]>>({ url: `/erp/sale-order/page`, params })
@@ -156,4 +180,18 @@ export const deleteSaleOrder = async (ids: number[]) => {
 /** 导出销售订单 Excel */
 export const exportSaleOrder = async (params: ErpSaleOrderPageReqVO) => {
   return await request.download<Blob>({ url: `/erp/sale-order/export-excel`, params })
+}
+
+/** 下载销售订单明细导入模板 */
+export const importSaleOrderItemTemplate = async () => {
+  return await request.download<Blob>({ url: '/erp/sale-order/get-import-template' })
+}
+
+/** 导入销售订单明细 */
+export const importSaleOrderItem = async (file: File) => {
+  return await request.post<ErpImportRespVO>({
+    url: '/erp/sale-order/import',
+    data: { file },
+    headersType: 'multipart/form-data'
+  })
 }

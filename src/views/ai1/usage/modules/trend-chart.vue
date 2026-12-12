@@ -6,8 +6,8 @@ import type { AiUsageReqVO, AiUsageTrendRespVO } from '@/api/ai1/usage'
 import dayjs from 'dayjs'
 
 import { getUsageTrendList } from '@/api/ai1/usage'
-import { formatDate } from '@/utils/formatTime'
-import { AiUsageGranularityEnum } from '@/views/ai1/utils/constants'
+import { formatDate } from '@/utils/date'
+import { AiUsageGranularityEnum } from '@/utils/constants'
 import { formatUsageRate, formatUsageTokens } from '@/views/ai1/utils/format'
 
 /** AI 用量分析：趋势 */

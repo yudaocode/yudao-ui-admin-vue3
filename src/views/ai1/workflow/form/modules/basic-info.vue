@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { FormRules } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 const modelData = defineModel<any>()
 

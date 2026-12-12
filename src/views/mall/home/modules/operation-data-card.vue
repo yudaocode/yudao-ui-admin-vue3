@@ -2,7 +2,7 @@
 import { getSpuCount } from '@/api/mall/product/spu'
 import { getWalletRechargePrice } from '@/api/mall/statistics/pay'
 import { getOrderCount } from '@/api/mall/statistics/trade'
-import { CardTitle } from '@/components/Card'
+import { CardTitle } from '@/components/card'
 import { fenToYuan } from '@/utils'
 
 /** 运营数据项 */

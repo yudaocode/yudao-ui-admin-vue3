@@ -3,7 +3,7 @@
 import { gantt } from 'dhtmlx-gantt'
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
 
-import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
+import { BarcodeBizTypeEnum } from '@/utils/constants'
 
 /**
  * GanttChart - 甘特图组件

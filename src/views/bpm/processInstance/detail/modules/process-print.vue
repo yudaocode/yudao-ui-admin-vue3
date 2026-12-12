@@ -3,24 +3,28 @@ import { getProcessInstancePrintData } from '@/api/bpm/process-instance'
 import { getAreaTree } from '@/api/system/area'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
-import { getApiSelectOptions } from '@/components/FormCreate/src/components/useApiSelect'
-import { collectFieldRules, isSubForm, parseSubFormFields } from '@/components/FormCreate/src/utils'
-import { FieldPermissionType } from '@/components/SimpleProcessDesignerV2/src/consts'
+import {
+  getApiSelectOptions,
+  collectFieldRules,
+  isSubForm,
+  parseSubFormFields,
+  decodeFields
+} from '@/components/form-create'
+import { FieldPermissionType } from '@/views/bpm/components/simple-process-design/consts'
 import {
   getSubFieldPermission,
   getSubFieldPermissionField
-} from '@/components/SimpleProcessDesignerV2/src/utils'
+} from '@/views/bpm/components/simple-process-design/utils'
 import { useUserStore } from '@/store/modules/user'
+import { DICT_TYPE } from '@/utils/constants'
 import {
-  DICT_TYPE,
   getBoolDictOptions,
   getDictLabel,
   getDictOptions,
   getIntDictOptions,
   getStrDictOptions
 } from '@/utils/dict'
-import { decodeFields } from '@/utils/formCreate'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate, formatDateTime } from '@/utils/date'
 import { registerComponent } from '@/utils/routerHelper'
 
 interface FormFieldItem {
@@ -192,7 +196,7 @@ function tryFormatDate(value: unknown) {
   if (isEmptyValue(value)) {
     return ''
   }
-  const formatted = formatDate(value as Date | number | string)
+  const formatted = formatDateTime(value as Date | number | string)
   return formatted === 'Invalid Date' ? escapeHtml(value) : formatted
 }
 
@@ -441,7 +445,6 @@ function formatPrintField(rule: FormFieldRule, value: unknown, lookupMaps: Print
       return mapValuesWithOptions(value, getTypedDictOptions(dictType, valueType))
     }
     case 'FileUpload':
-    case 'UploadFile':
       return renderFileListHtml(value)
     case 'IframeComponent': {
       const propsObj = rule.props
@@ -453,8 +456,6 @@ function formatPrintField(rule: FormFieldRule, value: unknown, lookupMaps: Print
     }
     case 'ImagesUpload':
     case 'ImageUpload':
-    case 'UploadImg':
-    case 'UploadImgs':
       return renderImageListHtml(value)
     case 'switch': {
       if (isEmptyValue(value)) return '否'
@@ -463,7 +464,6 @@ function formatPrintField(rule: FormFieldRule, value: unknown, lookupMaps: Print
         checkedVal !== undefined && checkedVal !== null ? value === checkedVal : Boolean(value)
       return isChecked ? '是' : '否'
     }
-    case 'Editor':
     case 'Tinymce':
       return isEmptyValue(value) ? '' : String(value)
     case 'UserSelect': {
@@ -537,8 +537,8 @@ function initPrintDataMap() {
   printDataMap.value['startUserDept'] = printData.value.processInstance.startUser?.deptName || ''
   printDataMap.value['processName'] = printData.value.processInstance.name
   printDataMap.value['processNum'] = String(printData.value.processInstance.id ?? '')
-  printDataMap.value['startTime'] = formatDate(printData.value.processInstance.startTime)
-  printDataMap.value['endTime'] = formatDate(printData.value.processInstance.endTime)
+  printDataMap.value['startTime'] = formatDateTime(printData.value.processInstance.startTime)
+  printDataMap.value['endTime'] = formatDateTime(printData.value.processInstance.endTime)
   printDataMap.value['processStatus'] = String(
     getDictLabel(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS, printData.value.processInstance.status) ??
       ''
@@ -618,7 +618,7 @@ defineExpose({ open })
               <td class="p-5px w-25%">发起人</td>
               <td class="p-5px w-25%">{{ printData.processInstance.startUser.nickname }}</td>
               <td class="p-5px w-25%">发起时间</td>
-              <td class="p-5px w-25%">{{ formatDate(printData.processInstance.startTime) }}</td>
+              <td class="p-5px w-25%">{{ formatDateTime(printData.processInstance.startTime) }}</td>
             </tr>
             <tr>
               <td class="p-5px w-25%">所属部门</td>

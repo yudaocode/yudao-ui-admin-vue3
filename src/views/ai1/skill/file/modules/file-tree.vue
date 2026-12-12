@@ -11,7 +11,7 @@ import {
   moveSkillFile,
   renameSkillFile
 } from '@/api/ai1/skill'
-import { AiSkillFileTypeEnum } from '@/views/ai1/utils/constants'
+import { AiSkillFileTypeEnum } from '@/utils/constants'
 
 /** AI 技能文件树 */
 defineOptions({ name: 'AiSkillFileTree' })

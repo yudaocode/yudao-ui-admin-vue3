@@ -5,7 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { CrmCustomerPoolConfigRespVO } from '@/api/crm/customer/pool-config'
 
 import { getCustomerPoolConfig, saveCustomerPoolConfig } from '@/api/crm/customer/pool-config'
-import { CardTitle } from '@/components/Card'
+import { CardTitle } from '@/components/card'
 
 defineOptions({ name: 'CrmCustomerPoolConfig' })
 

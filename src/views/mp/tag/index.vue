@@ -3,7 +3,7 @@
 import type { MpTagPageReqVO, MpTagRespVO } from '@/api/mp/tag'
 
 import { deleteTag, getTagPage, syncTag } from '@/api/mp/tag'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
 
 import TagForm from './modules/form.vue'

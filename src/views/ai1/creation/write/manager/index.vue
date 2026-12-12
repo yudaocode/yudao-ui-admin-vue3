@@ -4,8 +4,9 @@ import type { AiWritePageReqVO, AiWriteRespVO, AiWriteSceneParams } from '@/api/
 
 import { deleteWrite, getWritePage } from '@/api/ai1/creation/write'
 import * as UserApi from '@/api/system/user'
-import { DICT_TYPE, getDictLabel, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { formatTokenCount } from '@/views/ai1/utils/format'
 
 defineOptions({ name: 'AiWriteManager' })

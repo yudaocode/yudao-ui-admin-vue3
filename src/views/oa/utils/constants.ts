@@ -1,9 +1,3 @@
-/** 公文套红模板分隔线样式 */
-export const OaOfficialDocSeparatorType = {
-  SINGLE: 0,
-  DOUBLE: 1
-} as const
-
 /** 公文收文办理状态 */
 export const OaOfficialDocHandleStatus = {
   WAIT_CLAIM: 0,
@@ -65,14 +59,6 @@ export const OA_FILE_CATEGORY = {
   OTHER: 6
 } as const
 
-/** OA 考勤类型 */
-export const OA_ATTENDANCE_TYPE = {
-  CLOCK_IN: 1,
-  CLOCK_OUT: 2,
-  LEAVE: 3,
-  TRAVEL: 4
-} as const
-
 /** OA 考勤状态 */
 export const OA_ATTENDANCE_STATUS = {
   NORMAL: 1,
@@ -82,24 +68,10 @@ export const OA_ATTENDANCE_STATUS = {
   TRAVEL: 5
 } as const
 
-/** OA 优先级 */
-export const OA_PRIORITY = {
-  NORMAL: 1,
-  IMPORTANT: 2,
-  URGENT: 3
-} as const
-
 /** OA 日程类型 */
 export const OA_SCHEDULE_TYPE = {
   REMINDER: 1,
   HOLIDAY: 2
-} as const
-
-/** OA 工作计划类型选项 */
-export const OA_PLAN_TYPE = {
-  DAY: 1,
-  WEEK: 2,
-  MONTH: 3
 } as const
 
 /** OA 工作计划状态 */
@@ -107,13 +79,6 @@ export const OA_PLAN_STATUS = {
   UNFINISHED: 1,
   FINISHED: 2,
   CANCELED: 3
-} as const
-
-/** OA 工作汇报类型 */
-export const OA_WORK_REPORT_TYPE = {
-  DAILY: 1,
-  WEEKLY: 2,
-  MONTHLY: 3
 } as const
 
 /** OA 工作汇报状态 */
@@ -128,33 +93,10 @@ export const OA_NOTE_SCENE_TYPE = {
   SHARED: 2
 } as const
 
-/** OA 笔记类型 */
-export const OA_NOTE_TYPE = {
-  MINE: 1,
-  COMPANY: 2,
-  SHARED: 3
-} as const
-
-/** OA 讨论类型 */
-export const OA_DISCUSSION_TYPE = {
-  ANNOUNCEMENT: 1,
-  DISCUSSION: 2,
-  VOTE: 3
-} as const
-
 /** OA 任务类型 */
 export const OA_TASK_TYPE = {
   WORK: 1,
   PERSONAL: 2
-} as const
-
-/** OA 任务状态 */
-export const OA_TASK_STATUS = {
-  NEW: 1,
-  RECEIVED: 2,
-  IN_PROGRESS: 3,
-  SUBMITTED: 4,
-  COMPLETED: 5
 } as const
 
 /** OA 公告类型 */
@@ -189,14 +131,6 @@ export const OA_MAIL_COMPOSE_MODE = {
   FORWARD: 'forward'
 } as const
 
-/** OA 车辆归还状态 */
-export const OA_VEHICLE_RETURN_STATUS = {
-  NOT_EFFECTIVE: 0,
-  PENDING_RETURN: 1,
-  RETURNING: 2,
-  RETURNED: 3
-} as const
-
 /** OA 车辆信息管理状态 */
 export const OA_VEHICLE_STATUS = {
   IDLE: 0,
@@ -209,21 +143,6 @@ export const OaSealStatus = {
   AVAILABLE: 0,
   DISABLED: 1,
   IN_USE: 2
-} as const
-
-/** 用印申请类型 */
-export const OaSealApplyType = {
-  CONTRACT: 1,
-  AGREEMENT: 2,
-  CERTIFICATE: 3,
-  AUTHORIZATION: 4,
-  OTHER: 5
-} as const
-
-/** 用印方式 */
-export const OaSealUseMode = {
-  ONSITE: 1,
-  BORROW: 2
 } as const
 
 /** 用印状态 */

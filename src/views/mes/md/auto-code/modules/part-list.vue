@@ -3,7 +3,7 @@
 import type { MesMdAutoCodePartRespVO } from '@/api/mes/md/auto-code/part'
 
 import { deleteAutoCodePart, getAutoCodePartListByRuleId } from '@/api/mes/md/auto-code/part'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 import AutoCodePartForm from './part-form.vue'
 

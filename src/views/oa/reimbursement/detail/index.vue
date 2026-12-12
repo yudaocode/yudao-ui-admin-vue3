@@ -16,14 +16,14 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detailData.fileUrls" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detailData.fileUrls" disabled :is-show-tip="false" />
       </el-descriptions-item>
       <el-descriptions-item label="申请原因" :span="2">
         <span class="whitespace-pre-wrap break-words">{{ detailData.reason }}</span>
       </el-descriptions-item>
       <el-descriptions-item label="申请人"> {{ detailData.creatorName }} </el-descriptions-item>
       <el-descriptions-item label="申请时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="审批状态">
         <el-tag v-if="detailData.status === BpmProcessInstanceStatus.NOT_START" type="info">
@@ -65,9 +65,8 @@ import { parseId } from '@/utils/id'
 
 import * as ReimbursementApi from '@/api/oa/reimbursement'
 import { UserSelect } from '@/views/system/user/components'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate, dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { formatDateTime, dateFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaReimbursementDetail' })
 

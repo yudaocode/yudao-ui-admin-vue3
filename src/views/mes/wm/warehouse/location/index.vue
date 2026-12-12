@@ -9,10 +9,9 @@ import type {
 
 import { getWarehouse } from '@/api/mes/wm/warehouse'
 import { deleteWarehouseLocation, getWarehouseLocationPage } from '@/api/mes/wm/warehouse/location'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, BarcodeBizTypeEnum } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import { isPositiveId, parseId } from '@/utils/id'
-import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 import LocationForm from './modules/form.vue'

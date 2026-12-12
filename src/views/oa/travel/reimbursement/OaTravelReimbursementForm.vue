@@ -71,7 +71,7 @@
         <el-input v-model="formData.remark" type="textarea" :rows="2" placeholder="请输入备注" />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls" :is-show-tip="false" />
+        <FileUpload v-model="formData.fileUrls" :is-show-tip="false" />
       </el-form-item>
       <div class="mb-12px mt-20px flex items-center justify-between">
         <span class="font-bold">费用明细</span>
@@ -167,8 +167,8 @@ import type { TableColumnCtx } from 'element-plus'
 import * as TravelApi from '@/api/oa/travel/reimbursement'
 import type { TravelApplyVO } from '@/api/oa/travel/apply'
 import { OaTravelApplySelect } from '@/views/oa/travel/apply/components'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaTravelReimbursementForm' })
 

@@ -8,7 +8,7 @@ import { exitProject } from '@/api/pms/pm/project/member'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { parseId } from '@/utils/id'
 import { IterationList } from '@/views/pms/pm/iteration/components'
-import { PmsProjectStatus, PmsProjectType, PmsWorkItemType } from '@/views/pms/pm/utils/constants'
+import { PmsProjectStatus, PmsProjectType, PmsWorkItemType } from '@/utils/constants'
 import { WorkItemAllList, WorkItemList } from '@/views/pms/pm/workitem/list/components'
 
 import ProjectGantt from './modules/gantt.vue'

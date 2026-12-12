@@ -6,7 +6,7 @@
       <el-descriptions-item label="用车申请单号">{{ detailData.applyNo }}</el-descriptions-item>
       <el-descriptions-item label="车牌号">{{ detailData.vehicleNo }}</el-descriptions-item>
       <el-descriptions-item label="实际出车时间">
-        {{ formatDate(detailData.actualStartTime) }}
+        {{ formatDateTime(detailData.actualStartTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="实际出车地点">
         {{ detailData.startLocation }}
@@ -14,7 +14,7 @@
       <el-descriptions-item label="用车事由">{{ detailData.reason }}</el-descriptions-item>
       <el-descriptions-item label="随行人">{{ detailData.passenger }}</el-descriptions-item>
       <el-descriptions-item label="实际回车时间">
-        {{ formatDate(detailData.actualReturnTime) }}
+        {{ formatDateTime(detailData.actualReturnTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="实际回车地点">
         {{ detailData.returnLocation }}
@@ -33,7 +33,7 @@
         {{ detailData.remark }}
       </el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detailData.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detailData.fileUrls || []" disabled :is-show-tip="false" />
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>
@@ -41,9 +41,8 @@
 
 <script setup lang="ts">
 import * as VehicleReturnApi from '@/api/oa/vehicle/return'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaVehicleReturnBusinessDetail' })
 

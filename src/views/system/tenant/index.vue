@@ -7,9 +7,10 @@ import type { TenantPackageSimpleRespVO } from '@/api/system/tenantPackage'
 
 import { deleteTenant, deleteTenantList, exportTenant, getTenantPage } from '@/api/system/tenant'
 import { getSimpleTenantPackageList } from '@/api/system/tenantPackage'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import TenantForm from './modules/form.vue'
 

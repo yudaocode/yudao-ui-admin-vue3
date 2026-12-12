@@ -14,8 +14,7 @@ import {
   getContactPageByBusiness,
   getContactPageByCustomer
 } from '@/api/crm/contact'
-import { BizTypeEnum } from '@/api/crm/permission'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, BizTypeEnum } from '@/utils/constants'
 
 import ContactForm from './form.vue'
 import ContactListModal from './contact-list-modal.vue'

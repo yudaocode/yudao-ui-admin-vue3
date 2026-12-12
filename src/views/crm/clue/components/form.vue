@@ -10,7 +10,8 @@ import { createClue, getClue, updateClue } from '@/api/crm/clue'
 import { getAreaTree } from '@/api/system/area'
 import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps } from '@/utils/tree'
 
 const emit = defineEmits<{ success: [] }>()

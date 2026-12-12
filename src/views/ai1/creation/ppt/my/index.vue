@@ -3,10 +3,9 @@
 import type { AiPptRespVO } from '@/api/ai1/creation/ppt'
 
 import { deletePptMy, exportPptMy, getPptMyPage, resumePptMy } from '@/api/ai1/creation/ppt'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, AiPptExportFormatEnum, AiPptStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
-import { AiPptExportFormatEnum, AiPptStatusEnum } from '@/views/ai1/utils/constants'
+import { formatDate } from '@/utils/date'
 
 import PptCreatePanel from './modules/create-panel.vue'
 import { PptPreview, PptOutlineForm } from '../components'

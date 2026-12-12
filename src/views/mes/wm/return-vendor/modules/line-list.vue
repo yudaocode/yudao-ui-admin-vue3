@@ -15,7 +15,7 @@ import {
   getReturnVendorLinePage,
   updateReturnVendorLine
 } from '@/api/mes/wm/return-vendor/line'
-import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
+import { BarcodeBizTypeEnum } from '@/utils/constants'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'
 import { WmBatchSelect } from '@/views/mes/wm/batch/components'

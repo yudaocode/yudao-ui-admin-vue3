@@ -18,7 +18,7 @@ import {
 } from '@/api/im/message/group'
 import { readChannelMessages as apiReadChannelMessages } from '@/api/im/message/channel'
 import { generateClientMessageId, serializeMessage, withQuotePayload } from '../../utils/message'
-import { ImContentType, ImMessageStatus, ImConversationType } from '../../utils/constants'
+import { ImContentType, ImMessageStatus, ImConversationType } from '@/utils/constants'
 import { MESSAGE_PRIVATE_READ_ENABLED, MESSAGE_GROUP_READ_ENABLED } from '../../utils/config'
 import { getClientConversationId, getDb } from '../../utils/db'
 

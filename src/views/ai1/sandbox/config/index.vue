@@ -2,10 +2,10 @@
 <script setup lang="ts">
 import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
 
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import {
   deleteSandboxConfig,
   getSandboxConfigPage,

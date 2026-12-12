@@ -2,10 +2,10 @@
 <script setup lang="ts">
 import type { AiMcpRespVO } from '@/api/ai1/mcp'
 
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE, AiMcpTransportOptions } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { getMcp, getMcpPage, updateMcpPublicStatus } from '@/api/ai1/mcp'
-import { AiMcpTransportOptions } from '@/views/ai1/utils/constants'
 import { formatMcpDisplayUrl } from '@/views/ai1/utils/format'
 
 import { McpPreview } from '../components'

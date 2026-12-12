@@ -6,7 +6,7 @@ import { useVModel } from '@vueuse/core'
 
 import { ThingModelFormRules } from '@/api/iot/thing-model'
 import { isEmpty } from '@/utils/is'
-import { IoTDataSpecsDataTypeEnum } from '@/views/iot/utils/constants'
+import { IoTDataSpecsDataTypeEnum } from '@/utils/constants'
 
 import ThingModelProperty from '../property.vue'
 

@@ -123,9 +123,9 @@
 
 <script setup lang="ts">
 import * as OvertimeApplyApi from '@/api/oa/overtime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaOvertimeApplyForm from './OaOvertimeApplyForm.vue'
 import OaOvertimeApplyDetail from './OaOvertimeApplyDetail.vue'
 

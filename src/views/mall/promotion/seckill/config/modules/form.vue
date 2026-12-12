@@ -7,8 +7,8 @@ import {
   getSeckillConfig,
   updateSeckillConfig
 } from '@/api/mall/promotion/seckill/seckill-config'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SeckillConfigForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -122,7 +122,7 @@ defineExpose({ open })
         />
       </el-form-item>
       <el-form-item label="秒杀轮播图" prop="sliderPicUrls">
-        <UploadImgs v-model="sliderPicUrls" placeholder="请输入秒杀轮播图" />
+        <ImageUpload multiple v-model="sliderPicUrls" placeholder="请输入秒杀轮播图" />
       </el-form-item>
       <el-form-item label="活动状态" prop="status">
         <el-radio-group v-model="formData.status">

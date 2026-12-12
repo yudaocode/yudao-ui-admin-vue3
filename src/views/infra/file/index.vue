@@ -7,9 +7,9 @@ import type { FilePageReqVO, FileRespVO } from '@/api/infra/file'
 import { useClipboard } from '@vueuse/core'
 
 import { deleteFile, deleteFileList, getFilePage } from '@/api/infra/file'
-import { FilePreviewDialog } from '@/components/FilePreview'
+import { FilePreviewDialog } from '@/components/file-preview'
 import { fileSizeFormatter } from '@/utils'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import FileForm from './modules/form.vue'
 

@@ -7,7 +7,7 @@ import type {
 import { getWallet } from '@/api/pay/wallet/balance'
 import { getWalletTransactionPage } from '@/api/pay/wallet/transaction'
 import { fenToYuan } from '@/utils'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'WalletTransactionList' })
 const props = defineProps<{

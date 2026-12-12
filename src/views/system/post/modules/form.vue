@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PostSaveReqVO } from '@/api/system/post'
 
 import { createPost, getPost, updatePost } from '@/api/system/post'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemPostForm' })
 const emit = defineEmits<{ success: [] }>()

@@ -172,9 +172,9 @@
         </el-col>
         <el-col :span="24">
           <el-form-item label="附件" prop="fileUrls">
-            <UploadFile
+            <FileUpload
               v-model="formData.fileUrls!"
-              :limit="10"
+              :max-number="10"
               :disabled="!!formData.sendId"
               :is-show-tip="!formData.sendId"
             />
@@ -183,9 +183,9 @@
         <!-- 正式公文 -->
         <el-col :span="24">
           <el-form-item label="正式公文" prop="formalFileUrl">
-            <UploadFile
+            <FileUpload
               v-model="formData.formalFileUrl!"
-              :limit="1"
+              :max-number="1"
               :disabled="!!formData.sendId"
               :is-show-tip="!formData.sendId"
             />
@@ -201,12 +201,13 @@
 </template>
 <script setup lang="ts">
 import * as ReceiveApi from '@/api/oa/officialdoc/receive'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelect } from '@/views/system/user/components'
 import type { FormRules } from 'element-plus'
 import { useUserStore } from '@/store/modules/user'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate, formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'OaOfficialDocReceiveForm' })
 
@@ -223,7 +224,7 @@ const formData = ref<ReceiveApi.OfficialDocReceiveVO>({
   title: '',
   documentNo: '',
   receiveType: 0,
-  receiveTime: formatDate(new Date()),
+  receiveTime: formatDateTime(new Date()),
   receiveDeptId: userStore.getUser.deptId || undefined,
   handlerUserId: undefined,
   secrecyLevel: 0,
@@ -297,7 +298,7 @@ function resetForm() {
     title: '',
     documentNo: '',
     receiveType: 0,
-    receiveTime: formatDate(new Date()),
+    receiveTime: formatDateTime(new Date()),
     receiveDeptId: userStore.getUser.deptId || undefined,
     handlerUserId: undefined,
     secrecyLevel: 0,

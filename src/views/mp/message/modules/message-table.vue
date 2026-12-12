@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { MpMessageRespVO } from '@/api/mp/message'
 
-import { dateFormatter } from '@/utils/formatTime'
+import { MpMsgType } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import { WxLocation } from '@/views/mp/components/wx-location'
 import { WxMusic } from '@/views/mp/components/wx-music'
-import { MsgType } from '@/views/mp/components/wx-msg'
 import { WxNews } from '@/views/mp/components/wx-news'
 import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
 import { WxVoicePlayer } from '@/views/mp/components/wx-voice-play'
@@ -38,78 +38,82 @@ const emit = defineEmits<{ send: [userId: number] }>()
       <el-table-column label="内容" prop="content">
         <template #default="scope">
           <!-- 【事件】区域 -->
-          <div v-if="scope.row.type === MsgType.Event && scope.row.event === 'subscribe'">
+          <div v-if="scope.row.type === MpMsgType.Event && scope.row.event === 'subscribe'">
             <el-tag type="success">关注</el-tag>
           </div>
-          <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'unsubscribe'">
+          <div v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'unsubscribe'">
             <el-tag type="danger">取消关注</el-tag>
           </div>
-          <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'CLICK'">
+          <div v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'CLICK'">
             <el-tag>点击菜单</el-tag>
             【{{ scope.row.eventKey }}】
           </div>
-          <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'VIEW'">
+          <div v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'VIEW'">
             <el-tag>点击菜单链接</el-tag>
             【{{ scope.row.eventKey }}】
           </div>
           <div
-            v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'scancode_waitmsg'"
+            v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'scancode_waitmsg'"
           >
             <el-tag>扫码结果</el-tag>
             【{{ scope.row.eventKey }}】
           </div>
-          <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'scancode_push'">
+          <div
+            v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'scancode_push'"
+          >
             <el-tag>扫码结果</el-tag>
             【{{ scope.row.eventKey }}】
           </div>
-          <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'pic_sysphoto'">
+          <div v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'pic_sysphoto'">
             <el-tag>系统拍照发图</el-tag>
           </div>
           <div
-            v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'pic_photo_or_album'"
+            v-else-if="
+              scope.row.type === MpMsgType.Event && scope.row.event === 'pic_photo_or_album'
+            "
           >
             <el-tag>拍照或者相册</el-tag>
           </div>
-          <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'pic_weixin'">
+          <div v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'pic_weixin'">
             <el-tag>微信相册</el-tag>
           </div>
           <div
-            v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'location_select'"
+            v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'location_select'"
           >
             <el-tag>选择地理位置</el-tag>
           </div>
-          <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'SCAN'">
+          <div v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'SCAN'">
             <el-tag type="success">扫码</el-tag>
           </div>
-          <div v-else-if="scope.row.type === MsgType.Event">
+          <div v-else-if="scope.row.type === MpMsgType.Event">
             <el-tag type="danger">未知事件类型</el-tag>
           </div>
           <!-- 【消息】区域 -->
-          <div v-else-if="scope.row.type === MsgType.Text">{{ scope.row.content }}</div>
-          <div v-else-if="scope.row.type === MsgType.Voice">
+          <div v-else-if="scope.row.type === MpMsgType.Text">{{ scope.row.content }}</div>
+          <div v-else-if="scope.row.type === MpMsgType.Voice">
             <WxVoicePlayer :url="scope.row.mediaUrl" :content="scope.row.recognition" />
           </div>
-          <div v-else-if="scope.row.type === MsgType.Image">
+          <div v-else-if="scope.row.type === MpMsgType.Image">
             <a target="_blank" :href="scope.row.mediaUrl">
               <img :src="scope.row.mediaUrl" style="width: 100px" />
             </a>
           </div>
-          <div v-else-if="scope.row.type === MsgType.Video || scope.row.type === 'shortvideo'">
+          <div v-else-if="scope.row.type === MpMsgType.Video || scope.row.type === 'shortvideo'">
             <WxVideoPlayer :url="scope.row.mediaUrl" style="margin-top: 10px" />
           </div>
-          <div v-else-if="scope.row.type === MsgType.Link">
+          <div v-else-if="scope.row.type === MpMsgType.Link">
             <el-tag>链接</el-tag>
             ：
             <a :href="scope.row.url" target="_blank">{{ scope.row.title }}</a>
           </div>
-          <div v-else-if="scope.row.type === MsgType.Location">
+          <div v-else-if="scope.row.type === MpMsgType.Location">
             <WxLocation
               :label="scope.row.label"
               :location-y="scope.row.locationY"
               :location-x="scope.row.locationX"
             />
           </div>
-          <div v-else-if="scope.row.type === MsgType.Music">
+          <div v-else-if="scope.row.type === MpMsgType.Music">
             <WxMusic
               :title="scope.row.title"
               :description="scope.row.description"
@@ -118,7 +122,7 @@ const emit = defineEmits<{ send: [userId: number] }>()
               :hq-music-url="scope.row.hqMusicUrl"
             />
           </div>
-          <div v-else-if="scope.row.type === MsgType.News">
+          <div v-else-if="scope.row.type === MpMsgType.News">
             <WxNews :articles="scope.row.articles" />
           </div>
           <div v-else>

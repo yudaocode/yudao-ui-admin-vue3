@@ -6,7 +6,7 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 import { PropType } from 'vue'
 
 import { drawImage, optimizePrompt } from '@/api/ai1/creation/image'
-import { ImageHotWords } from '@/views/ai1/utils/constants'
+import { ImageHotWords } from '@/utils/constants'
 
 import {
   AiImageInputRoleEnum,
@@ -249,11 +249,12 @@ defineExpose({ setValues })
         v-if="capability.reference.max > 0"
         :label="`参考图（最多 ${capability.reference.max} 张）`"
       >
-        <UploadImgs
+        <ImageUpload
+          multiple
           v-model="formData.referenceImageUrls"
-          :limit="capability.reference.max"
-          :file-size="capability.reference.maxMb"
-          :file-type="capability.reference.accept"
+          :max-number="capability.reference.max"
+          :max-size="capability.reference.maxMb"
+          :accept="capability.reference.accept"
           width="80px"
           height="80px"
         />

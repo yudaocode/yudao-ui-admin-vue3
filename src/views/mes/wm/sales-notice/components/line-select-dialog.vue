@@ -16,7 +16,7 @@ import type {
 } from '@/api/mes/wm/sales-notice/line'
 
 import { getSalesNoticeLinePage } from '@/api/mes/wm/sales-notice/line'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'WmSalesNoticeLineSelectDialog' })
 const emit = defineEmits<{

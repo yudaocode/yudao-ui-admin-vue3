@@ -38,7 +38,7 @@ async function submitForm() {
   <Dialog v-model="dialogVisible" :title="`导入视频 · #${storyboard?.sceneNo ?? ''}`" width="520px">
     <el-form label-width="80px">
       <el-form-item label="视频文件">
-        <UploadFile v-model="fileUrl" :file-type="['mp4', 'mov']" :file-size="200" :limit="1" />
+        <FileUpload v-model="fileUrl" :accept="['mp4', 'mov']" :max-size="200" :max-number="1" />
       </el-form-item>
     </el-form>
     <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">

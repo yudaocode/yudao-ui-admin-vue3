@@ -2,8 +2,8 @@
 <script lang="ts" setup>
 import type { CrmCustomerRespVO } from '@/api/crm/customer'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'CrmCustomerDetailsInfo' })
 const { customer } = defineProps<{
@@ -42,7 +42,7 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
             <DictTag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="customer.level" />
           </el-descriptions-item>
           <el-descriptions-item label="下次联系时间">
-            {{ formatDate(customer.contactNextTime) }}
+            {{ formatDateTime(customer.contactNextTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="备注">{{ customer.remark }}</el-descriptions-item>
         </el-descriptions>
@@ -57,15 +57,15 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
             {{ customer.contactLastContent }}
           </el-descriptions-item>
           <el-descriptions-item label="最后跟进时间">
-            {{ formatDate(customer.contactLastTime) }}
+            {{ formatDateTime(customer.contactLastTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="">&nbsp;</el-descriptions-item>
           <el-descriptions-item label="创建人">{{ customer.creatorName }}</el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ formatDate(customer.createTime) }}
+            {{ formatDateTime(customer.createTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="更新时间">
-            {{ formatDate(customer.updateTime) }}
+            {{ formatDateTime(customer.updateTime) }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>

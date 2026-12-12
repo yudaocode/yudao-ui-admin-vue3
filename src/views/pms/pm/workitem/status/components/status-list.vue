@@ -15,8 +15,8 @@ import {
   updateWorkItemStatusConfig,
   updateWorkItemStatusSort
 } from '@/api/pms/pm/workitem/status'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { PmsWorkItemStatusType, PmsWorkItemType } from '@/views/pms/pm/utils/constants'
+import { DICT_TYPE, PmsWorkItemStatusType, PmsWorkItemType } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { getWorkItemTypeName } from '@/views/pms/pm/utils/format'
 
 import WorkItemStatusDeleteForm from './status-delete-form.vue'

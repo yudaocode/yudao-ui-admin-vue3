@@ -1,5 +1,5 @@
 import type { App } from 'vue'
-import { getCurrentInstance } from 'vue'
+import { defineComponent, getCurrentInstance, h } from 'vue'
 // 👇使用 form-create 需额外全局引入 element plus 组件
 import {
   // ElAutocomplete,
@@ -66,15 +66,15 @@ import install from '@form-create/element-ui/auto-import'
 import '@form-create/designer/dist/components.es.js'
 
 //======================= 自定义组件 =======================
-import { UploadFile, UploadImg, UploadImgs } from '@/components/UploadFile'
+import { FileUpload, ImageUpload } from '@/components/upload'
 import {
   useApiSelect,
   DictSelect,
   DeptSelect,
   IframeComponent,
   AreaSelect
-} from '@/components/FormCreate'
-import { Editor } from '@/components/Editor'
+} from '@/components/form-create'
+import { Tinymce } from '@/components/tinymce'
 
 const UserSelect = useApiSelect({
   name: 'UserSelect',
@@ -84,6 +84,14 @@ const UserSelect = useApiSelect({
 })
 const ApiSelect = useApiSelect({
   name: 'ApiSelect'
+})
+/** 多图上传：表单 JSON 的组件类型为 ImagesUpload，对应 ImageUpload 的多图模式 */
+const ImagesUpload = defineComponent({
+  name: 'ImagesUpload',
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    return () => h(ImageUpload, { ...attrs, multiple: true }, slots)
+  }
 })
 
 const components = [
@@ -112,14 +120,11 @@ const components = [
   ElMessage,
   // ElFormItem,
   // ElOption,
-  UploadImg,
-  UploadImgs,
-  UploadFile,
+  ImagesUpload,
   DictSelect,
   UserSelect,
   DeptSelect,
   ApiSelect,
-  Editor,
   IframeComponent,
   AreaSelect,
   ElCollapse,
@@ -140,6 +145,10 @@ export const setupFormCreate = (app: App) => {
   components.forEach((component) => {
     app.component(component.name!, component)
   })
+  // 表单 JSON 的组件类型与 Vben 一致；历史 JSON 的 Editor、UploadImg、UploadImgs、UploadFile 在解码时转换
+  app.component('Tinymce', Tinymce)
+  app.component('ImageUpload', ImageUpload)
+  app.component('FileUpload', FileUpload)
   app.use(formCreate)
 }
 

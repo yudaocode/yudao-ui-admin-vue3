@@ -10,9 +10,8 @@ import {
   permanentDeleteKnowledgeRecycle,
   restoreKnowledgeRecycle
 } from '@/api/pms/kb/recycle'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { PmsKnowledgeObjectType } from '@/views/pms/kb/utils/constants'
+import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import { formatKnowledgeFileSize } from '@/views/pms/kb/utils/format'
 
 import KnowledgeRecycleDetail from './recycle-detail.vue'

@@ -5,13 +5,12 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { CrmPerformanceConfigSaveReqVO } from '@/api/crm/performance/config'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
+import { PerformanceConfigObjectTypeEnum, BizTypeEnum } from '@/utils/constants'
 import {
   createPerformanceConfig,
   getPerformanceConfig,
-  PerformanceConfigObjectTypeEnum,
   updatePerformanceConfig
 } from '@/api/crm/performance/config'
-import { BizTypeEnum } from '@/api/crm/permission'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { erpPriceInputFormatter } from '@/utils'

@@ -17,7 +17,8 @@ import {
 } from '@/api/mall/trade/delivery/express-template'
 import { getAreaTree } from '@/api/system/area'
 import { fenToYuan, yuanToFen } from '@/utils'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps } from '@/utils/tree'
 
 const emit = defineEmits<{ success: [] }>()

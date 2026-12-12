@@ -30,7 +30,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
 import * as PersonalNoteApi from '@/api/hrm/employee/personal-note'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 
 defineOptions({ name: 'HrmHomePersonalNoteForm' })
 

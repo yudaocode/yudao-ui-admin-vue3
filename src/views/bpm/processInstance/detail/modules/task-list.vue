@@ -5,9 +5,9 @@ import type { BpmTaskRespVO } from '@/api/bpm/task'
 
 import { getTaskListByProcessInstanceId } from '@/api/bpm/task'
 import { useFormCreate } from '@/plugins/formCreate'
-import { DICT_TYPE } from '@/utils/dict'
-import { setConfAndFields2 } from '@/utils/formCreate'
-import { dateFormatter, formatPast2 } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { setConfAndFields2 } from '@/components/form-create'
+import { dateFormatter, formatPast2 } from '@/utils/date'
 import { propTypes } from '@/utils/propTypes'
 import { TaskEvidenceCell } from '@/views/bpm/task/components'
 

@@ -2,12 +2,24 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ErpProductUnitPageReqVO, ErpProductUnitRespVO } from '@/api/erp/product/unit'
+import type {
+  ErpImportRespVO,
+  ErpProductUnitPageReqVO,
+  ErpProductUnitRespVO
+} from '@/api/erp/product/unit'
 
-import { deleteProductUnit, exportProductUnit, getProductUnitPage } from '@/api/erp/product/unit'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import {
+  deleteProductUnit,
+  exportProductUnit,
+  getProductUnitPage,
+  importProductUnit,
+  importProductUnitTemplate
+} from '@/api/erp/product/unit'
+import { ExcelImportForm, formatExcelImportSummary } from '@/components/excel-import-form'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import ProductUnitForm from './modules/form.vue'
 
@@ -74,6 +86,11 @@ async function handleDelete(id: number) {
 /** 导入产品单位 */
 function handleImport() {
   importFormRef.value?.open()
+}
+
+/** 拼接导入结果，失败原因最多展示 10 条 */
+function formatImportResult(result: ErpImportRespVO) {
+  return formatExcelImportSummary(result, 10)
 }
 
 /** 导出产品单位 */
@@ -214,10 +231,12 @@ onMounted(handleQuery)
   <!-- 导入弹窗 -->
   <ExcelImportForm
     ref="importFormRef"
-    action="/erp/product-unit"
     title="产品单位导入"
-    businessName="产品单位"
-    templateFileName="产品单位导入模板.xls"
+    :import-api="importProductUnit"
+    :template-api="importProductUnitTemplate"
+    template-file-name="产品单位导入模板.xls"
+    update-support-text="是否更新已经存在的产品单位数据"
+    :format-result="formatImportResult"
     @success="handleRefresh"
   />
 </template>

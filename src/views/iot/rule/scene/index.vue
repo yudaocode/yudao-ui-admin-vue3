@@ -3,16 +3,12 @@
 import type { IotSceneRulePageReqVO, IotSceneRuleRespVO } from '@/api/iot/rule/scene'
 
 import { deleteSceneRule, getSceneRulePage, updateSceneRuleStatus } from '@/api/iot/rule/scene'
-import { ContentWrap } from '@/components/ContentWrap'
-import { CommonStatusEnum } from '@/utils/constants'
+import { ContentWrap } from '@/components/content-wrap'
+import { DICT_TYPE, CommonStatusEnum, IotRuleSceneTriggerTypeEnum } from '@/utils/constants'
 import { CronUtils } from '@/utils/cron'
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import {
-  getActionTypeLabel,
-  getTriggerTypeLabel,
-  IotRuleSceneTriggerTypeEnum
-} from '@/views/iot/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
+import { getActionTypeLabel, getTriggerTypeLabel } from '@/views/iot/utils/constants'
 
 import RuleSceneForm from './modules/form.vue'
 
@@ -416,7 +412,7 @@ onMounted(() => {
                 </el-tooltip>
                 <div v-if="getNextExecutionTime(row)" class="text-12px text-[#909399] mt-2px">
                   <Icon icon="ep:clock" class="mr-2px" />
-                  下次执行: {{ formatDate(getNextExecutionTime(row)!) }}
+                  下次执行: {{ formatDateTime(getNextExecutionTime(row)!) }}
                 </div>
               </div>
             </div>
@@ -435,14 +431,14 @@ onMounted(() => {
         <el-table-column label="最近触发" prop="lastTriggerTime" width="180">
           <template #default="{ row }">
             <span v-if="row.lastTriggerTime">
-              {{ formatDate(row.lastTriggerTime) }}
+              {{ formatDateTime(row.lastTriggerTime) }}
             </span>
             <span v-else class="text-gray-400">未触发</span>
           </template>
         </el-table-column>
         <el-table-column label="创建时间" prop="createTime" width="180">
           <template #default="{ row }">
-            {{ formatDate(row.createTime) }}
+            {{ formatDateTime(row.createTime) }}
           </template>
         </el-table-column>
         <el-table-column label="操作" width="210" fixed="right">

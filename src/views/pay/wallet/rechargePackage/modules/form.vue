@@ -10,7 +10,8 @@ import {
   updateWalletRechargePackage
 } from '@/api/pay/wallet/recharge-package'
 import { fenToYuan, yuanToFen } from '@/utils'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 const emit = defineEmits<{ success: [] }>()
 

@@ -6,8 +6,8 @@ import type { IotDataRuleSaveReqVO } from '@/api/iot/rule/data/rule'
 
 import { createDataRule, getDataRule, updateDataRule } from '@/api/iot/rule/data/rule'
 import { getSimpleDataSinkList } from '@/api/iot/rule/data/sink'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import SourceConfigForm from './source-config-form.vue'
 

@@ -3,7 +3,8 @@
 import type { AiVideoRespVO } from '@/api/ai1/creation/video'
 
 import { getVideoMarketPage } from '@/api/ai1/creation/video'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import { VideoDetailDialog, VideoList } from '../components'
 import { setPendingSameId } from '../same'

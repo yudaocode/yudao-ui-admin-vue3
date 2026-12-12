@@ -191,9 +191,9 @@
 <script setup lang="ts">
 import { DeptSelect } from '@/views/system/dept/components'
 import * as VehicleReturnApi from '@/api/oa/vehicle/return'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaVehicleReturnForm from './OaVehicleReturnForm.vue'
 import OaVehicleReturnDetail from './OaVehicleReturnDetail.vue'
 

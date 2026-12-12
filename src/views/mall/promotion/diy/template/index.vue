@@ -9,8 +9,8 @@ import {
   getDiyTemplatePage,
   useDiyTemplate
 } from '@/api/mall/promotion/diy/template'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import DiyTemplateForm from './modules/form.vue'
 

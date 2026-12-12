@@ -6,7 +6,7 @@ import {
   deleteProductIssueDetail,
   getProductIssueDetailListByLineId
 } from '@/api/mes/wm/product-issue/detail'
-import { BarcodeBizTypeEnum } from '@/views/mes/utils/constants'
+import { BarcodeBizTypeEnum } from '@/utils/constants'
 import { PrinterLabel } from '@/views/mes/wm/barcode/components'
 
 defineOptions({ name: 'ProductIssueDetailList' })

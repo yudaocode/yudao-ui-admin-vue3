@@ -123,9 +123,9 @@
 
 <script setup lang="ts">
 import * as LeaveApplyApi from '@/api/oa/leave'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaLeaveApplyForm from './OaLeaveApplyForm.vue'
 import OaLeaveApplyDetail from './OaLeaveApplyDetail.vue'
 

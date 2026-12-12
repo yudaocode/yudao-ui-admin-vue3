@@ -22,7 +22,8 @@ import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { designDocument, getDocumentDesign } from '@/api/report/ajreport/document'
-import { AJ_PERMISSION, AJ_REPORT_TYPE, getReportPagePath } from '../../../utils/constants'
+import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
+import { getReportPagePath } from '../../../utils/constants'
 import {
   createChartOptions,
   newChartId,

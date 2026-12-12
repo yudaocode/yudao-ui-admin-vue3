@@ -3,9 +3,8 @@
 import { useClipboard } from '@vueuse/core'
 
 import { getDeviceMessagePage } from '@/api/iot/device/device'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { IotDeviceMessageMethodEnum } from '@/views/iot/utils/constants'
+import { DICT_TYPE, IotDeviceMessageMethodEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import { base64ToHex } from '@/views/iot/utils/raw'
 
 const props = defineProps<{
@@ -179,7 +178,7 @@ defineExpose({ refresh })
     <el-table v-loading="loading" :data="list" :stripe="true" class="whitespace-nowrap">
       <el-table-column label="时间" align="center" prop="ts" width="180">
         <template #default="scope">
-          {{ formatDate(scope.row.ts) }}
+          {{ formatDateTime(scope.row.ts) }}
         </template>
       </el-table-column>
       <el-table-column label="上行/下行" align="center" prop="upstream" width="140">

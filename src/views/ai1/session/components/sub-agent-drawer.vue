@@ -3,7 +3,7 @@
 import type { AiSessionMessageRespVO } from '@/api/ai1/session/message'
 
 import { getSessionMessageMyList } from '@/api/ai1/session/message'
-import { AiSessionMessageStatusEnum } from '@/views/ai1/utils/constants'
+import { AiSessionMessageStatusEnum } from '@/utils/constants'
 import {
   AI_SESSION_UPDATE_KEY,
   getSessionMessageStatusInfo,

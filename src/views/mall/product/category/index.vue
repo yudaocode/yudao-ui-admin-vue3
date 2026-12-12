@@ -5,8 +5,8 @@ import type { FormInstance } from 'element-plus'
 import type { ProductCategoryListReqVO, ProductCategoryRespVO } from '@/api/mall/product/category'
 
 import { deleteCategory, getCategoryList } from '@/api/mall/product/category'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 
 import CategoryForm from './modules/form.vue'

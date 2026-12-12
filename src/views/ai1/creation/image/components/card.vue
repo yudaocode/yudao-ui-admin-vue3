@@ -3,18 +3,16 @@
 import type { AiImageMidjourneyButton, AiImageRespVO } from '@/api/ai1/creation/image'
 
 import { midjourneyAction } from '@/api/ai1/creation/image'
-import { DICT_TYPE } from '@/utils/dict'
-import download from '@/utils/download'
-import { formatDate } from '@/utils/formatTime'
-import { AiImageStatusEnum } from '@/views/ai1/utils/constants'
-
 import {
+  DICT_TYPE,
+  AiImageStatusEnum,
   AiImageModeEnum,
-  AiImagePlatformEnum,
-  isMjGridButton,
-  isMjHiddenButton,
-  isMjInpaintButton
-} from '../constants'
+  AiImagePlatformEnum
+} from '@/utils/constants'
+import download from '@/utils/download'
+import { formatDate } from '@/utils/date'
+
+import { isMjGridButton, isMjHiddenButton, isMjInpaintButton } from '../constants'
 
 defineOptions({ name: 'AiImageCard' })
 

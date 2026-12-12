@@ -6,7 +6,7 @@ import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
 import { isUrl } from '@/utils/is'
 import { getSessionKnowledgeLabel } from '@/views/ai1/utils/format'
 import { getSessionWebPages } from '@/views/ai1/utils/session'
-import { AiSessionSourceTypeEnum } from '@/views/ai1/utils/constants'
+import { AiSessionSourceTypeEnum } from '@/utils/constants'
 
 defineOptions({ name: 'AiSessionMessageSources' })
 

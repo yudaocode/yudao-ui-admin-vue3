@@ -2,7 +2,7 @@
 import type { GroupLite } from '../../../../types'
 import type { GroupMemberLite } from '../../../../components/group'
 import { ref, watch, nextTick, computed, provide } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { useConversationStore } from '../../../../store/conversation-store'
@@ -30,7 +30,7 @@ import ConversationPrivateSide from '../conversation/conversation-private-side.v
 import { GroupMuteMemberDialog } from '../../../../components/group'
 import { RtcCallMemberPickerDialog, RtcGroupCallBanner } from '../../../../components/rtc'
 import { createCall, leaveCall } from '@/api/im/rtc'
-import { ImRtcCallMediaType, ImRtcCallStatus, ImConversationType } from '@/views/im/utils/constants'
+import { ImRtcCallMediaType, ImRtcCallStatus, ImConversationType } from '@/utils/constants'
 import { resolveCallEndReasonText } from '@/views/im/utils/message'
 import { getClientConversationId } from '@/views/im/utils/db'
 import { getCurrentUserId } from '@/utils/auth'

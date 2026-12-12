@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import type { FriendRequest } from '../../../types'
 import { computed, ref } from 'vue'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/icon'
 import { UserAvatar } from '../../../components/user'
 import { useFriendStore } from '../../../store/friend-store'
 import { getCurrentUserId } from '@/utils/auth'
-import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 
 defineOptions({ name: 'ImContactFriendRequestList' })
 

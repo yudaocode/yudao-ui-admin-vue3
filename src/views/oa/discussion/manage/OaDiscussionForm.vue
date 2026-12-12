@@ -30,7 +30,7 @@
         <Editor v-model="formData.content" height="280px" />
       </el-form-item>
       <el-form-item label="附件">
-        <UploadFile v-model="formData.fileUrls" />
+        <FileUpload v-model="formData.fileUrls" />
       </el-form-item>
 
       <!-- 投票配置 -->
@@ -102,11 +102,11 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, OA_DISCUSSION_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import * as DiscussionApi from '@/api/oa/discussion'
 import * as DiscussionVoteApi from '@/api/oa/discussion/vote'
-import { OA_DISCUSSION_TYPE } from '../../utils/constants'
 
 defineOptions({ name: 'OaDiscussionForm' })
 

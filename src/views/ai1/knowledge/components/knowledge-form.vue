@@ -2,21 +2,20 @@
 <script setup lang="ts">
 import type { AiKnowledgeSaveReqVO } from '@/api/ai1/knowledge'
 
-import { getIntDictOptions, getStrDictOptions, DICT_TYPE } from '@/utils/dict'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { createKnowledgeMy, getKnowledge, updateKnowledgeMy } from '@/api/ai1/knowledge'
-import { CommonStatusEnum } from '@/utils/constants'
-import { ModelSelect } from '@/views/ai1/model/components'
-
-import { AiModelTypeEnum } from '../../utils/constants'
 import {
-  getDefaultDedupConfig,
-  getDefaultParseConfig,
-  getDefaultSearchConfig,
+  DICT_TYPE,
+  CommonStatusEnum,
+  AiModelTypeEnum,
   KnowledgeDedupStrategyEnum,
   KnowledgeFusionStrategyEnum,
   KnowledgeParseEngineEnum,
   KnowledgeRetrievalModeEnum
-} from '../constants'
+} from '@/utils/constants'
+import { ModelSelect } from '@/views/ai1/model/components'
+
+import { getDefaultDedupConfig, getDefaultParseConfig, getDefaultSearchConfig } from '../constants'
 
 defineOptions({ name: 'KnowledgeForm' })
 
@@ -165,7 +164,7 @@ function resetForm() {
       <!-- 基本信息 -->
       <div v-show="activeTab === 'basic'">
         <el-form-item label="头像" prop="avatar">
-          <UploadImg v-model="formData.avatar" height="60px" width="60px" />
+          <ImageUpload v-model="formData.avatar" height="60px" width="60px" />
         </el-form-item>
         <el-form-item label="名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入知识库名称" />

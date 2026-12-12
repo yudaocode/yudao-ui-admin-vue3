@@ -5,7 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { MailAccountSaveReqVO } from '@/api/system/mail/account'
 
 import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/system/mail/account'
-import { DICT_TYPE, getBoolDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemMailAccountForm' })
 const emit = defineEmits<{ success: [] }>()

@@ -5,8 +5,8 @@ import type { FormInstance } from 'element-plus'
 import type { BpmTaskPageReqVO, BpmTaskRespVO } from '@/api/bpm/task'
 
 import { getTaskManagerPage } from '@/api/bpm/task'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter, formatPast2 } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter, formatPast2 } from '@/utils/date'
 import { TaskEvidenceCell } from '@/views/bpm/task/components'
 
 // 它和【待办任务】【已办任务】的差异是，该菜单可以看全部的流程任务

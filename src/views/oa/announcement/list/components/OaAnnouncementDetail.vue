@@ -7,7 +7,7 @@
         {{ announcement?.publisherUserName }}
       </el-descriptions-item>
       <el-descriptions-item label="发布时间">
-        {{ formatDate(announcement?.createTime) }}
+        {{ formatDateTime(announcement?.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="所属部门">
         {{ announcement?.publisherDeptName }}
@@ -35,9 +35,9 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import * as AnnouncementApi from '@/api/oa/announcement'
-import { formatDate } from '@/utils/formatTime'
+import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'OaAnnouncementDetail' })
 

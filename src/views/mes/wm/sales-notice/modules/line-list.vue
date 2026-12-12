@@ -15,7 +15,7 @@ import {
   getSalesNoticeLinePage,
   updateSalesNoticeLine
 } from '@/api/mes/wm/sales-notice/line'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 
 defineOptions({ name: 'SalesNoticeLineList' })

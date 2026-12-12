@@ -13,11 +13,9 @@ import {
 } from '@/api/pms/kb/content/permission'
 import { getKnowledgeLibrary } from '@/api/pms/kb/library'
 import { getKnowledgeLibraryMemberList } from '@/api/pms/kb/library/member'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import {
-  PmsKnowledgeContentIdentityType,
-  PmsKnowledgeContentLevel
-} from '@/views/pms/kb/utils/constants'
+import { DICT_TYPE, PmsKnowledgeContentLevel } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { PmsKnowledgeContentIdentityType } from '@/views/pms/kb/utils/constants'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelectV2 } from '@/views/system/user/components'
 

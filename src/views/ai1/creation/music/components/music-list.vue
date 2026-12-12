@@ -2,13 +2,13 @@
 <script setup lang="ts">
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
 import {
+  DICT_TYPE,
   AiMusicGenerateModeEnum,
   AiMusicStatusEnum,
   isAiMusicRunning
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
 
 defineOptions({ name: 'AiMusicList' })

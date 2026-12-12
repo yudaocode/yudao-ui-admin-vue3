@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PayChannelRespVO } from '@/api/pay/channel'
 
 import { createChannel, getChannel, updateChannel } from '@/api/pay/channel'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'WalletChannelForm' })
 const emit = defineEmits<{ success: [] }>()

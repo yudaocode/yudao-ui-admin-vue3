@@ -12,8 +12,9 @@ import {
   getBarcodeConfigPage,
   updateBarcodeConfig
 } from '@/api/mes/wm/barcode/config'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import BarcodeConfigForm from './modules/form.vue'
 

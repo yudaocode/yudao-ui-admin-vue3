@@ -36,7 +36,7 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="发文日期">
-        {{ detail.issueTime ? formatDate(detail.issueTime) : '' }}
+        {{ detail.issueTime ? formatDateTime(detail.issueTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="附注">{{ detail.remark }}</el-descriptions-item>
       <el-descriptions-item label="单据编号">{{ detail.no }}</el-descriptions-item>
@@ -60,13 +60,13 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ detail.createTime ? formatDate(detail.createTime) : '' }}
+        {{ detail.createTime ? formatDateTime(detail.createTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detail.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.fileUrls || []" disabled :is-show-tip="false" />
       </el-descriptions-item>
       <el-descriptions-item label="正式公文" :span="2">
-        <UploadFile :model-value="detail.formalFileUrl || ''" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.formalFileUrl || ''" disabled :is-show-tip="false" />
       </el-descriptions-item>
     </el-descriptions>
     <OaOfficialDocPreview v-if="detail.id" :document="detail" :template="template" />
@@ -79,9 +79,8 @@ import { parseId } from '@/utils/id'
 import OaOfficialDocSendForm from '../OaOfficialDocSendForm.vue'
 import { useUserStore } from '@/store/modules/user'
 import * as SendApi from '@/api/oa/officialdoc/send'
-import { DICT_TYPE } from '@/utils/dict'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import * as TemplateApi from '@/api/oa/officialdoc/template'
 import { OaOfficialDocPreview } from '../../components'
 

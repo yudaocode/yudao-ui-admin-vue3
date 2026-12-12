@@ -7,8 +7,9 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { deleteUserGroup, getUserGroupPage } from '@/api/bpm/user-group'
 import { getSimpleUserList } from '@/api/system/user'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import UserGroupForm from './modules/form.vue'
 

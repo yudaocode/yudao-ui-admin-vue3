@@ -17,7 +17,8 @@ import { getSimpleCustomerList } from '@/api/crm/customer'
 import { getAreaTree } from '@/api/system/area'
 import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { defaultProps } from '@/utils/tree'
 
 /** 表单数据：customerDefault 表示客户由入口带入、不允许修改 */

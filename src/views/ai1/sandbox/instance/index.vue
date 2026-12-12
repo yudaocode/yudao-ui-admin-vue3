@@ -3,8 +3,9 @@
 import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
 import type { AiSandboxInstanceRespVO } from '@/api/ai1/sandbox/instance'
 
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 import { getSandboxInstancePage } from '@/api/ai1/sandbox/instance'
 
 import { SandboxConfigSelect } from '../components'

@@ -7,8 +7,8 @@ import {
   deleteKnowledgeFavorite,
   getKnowledgeFavoritePage
 } from '@/api/pms/kb/interaction/favorite'
-import { dateFormatter } from '@/utils/formatTime'
-import { PmsKnowledgeObjectType } from '@/views/pms/kb/utils/constants'
+import { dateFormatter } from '@/utils/date'
+import { PmsKnowledgeObjectType } from '@/utils/constants'
 import {
   formatKnowledgeFileSize,
   getKnowledgeObjectIcon,

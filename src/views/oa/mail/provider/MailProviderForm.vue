@@ -49,9 +49,9 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { getIntDictOptions } from '@/utils/dict'
 import { isServerHost } from '@/utils/is'
-import { CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import * as ProviderApi from '@/api/oa/mail/provider'
 
 defineOptions({ name: 'OaMailProviderForm' })

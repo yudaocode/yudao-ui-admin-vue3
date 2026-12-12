@@ -91,11 +91,12 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, OA_PRIORITY } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import * as ScheduleApi from '@/api/oa/schedule'
 import { UserSelectV2 } from '@/views/system/user/components'
-import { OA_PRIORITY, OA_SCHEDULE_TYPE } from '@/views/oa/utils/constants'
+import { OA_SCHEDULE_TYPE } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaScheduleForm' })
 

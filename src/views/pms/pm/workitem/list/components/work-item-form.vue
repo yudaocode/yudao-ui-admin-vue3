@@ -5,15 +5,16 @@ import type { PmsWorkItemSaveReqVO } from '@/api/pms/pm/workitem'
 
 import { getProject } from '@/api/pms/pm/project'
 import { createWorkItem, getWorkItem, updateWorkItem } from '@/api/pms/pm/workitem'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { IterationSelect } from '@/views/pms/pm/iteration/components'
-import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
 import {
+  DICT_TYPE,
   PmsProjectType,
   PmsWorkItemDefectType,
   PmsWorkItemPriority,
   PmsWorkItemType
-} from '@/views/pms/pm/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { IterationSelect } from '@/views/pms/pm/iteration/components'
+import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
 import { getWorkItemTypeName } from '@/views/pms/pm/utils/format'
 
 import { WorkItemSelect } from '../../components'
@@ -311,7 +312,7 @@ defineExpose({ open })
         <Editor v-model="formData.description" height="240px" />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <UploadFile v-model="formData.fileUrls" />
+        <FileUpload v-model="formData.fileUrls" />
       </el-form-item>
       <template v-if="formType === 'create'">
         <el-form-item label="子工作项">

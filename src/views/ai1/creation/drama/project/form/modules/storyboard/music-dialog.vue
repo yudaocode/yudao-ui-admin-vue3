@@ -5,14 +5,14 @@ import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 
 import { createDramaMusicAudio } from '@/api/ai1/creation/drama/asset'
 import { generateMusic, getMusicMyPage } from '@/api/ai1/creation/music'
-import { DICT_TYPE } from '@/utils/dict'
 import {
+  DICT_TYPE,
   AiModelTypeEnum,
   AiMusicGenerateModeEnum,
   AiMusicStatusEnum,
   AiPlatformEnum,
   isAiMusicRunning
-} from '@/views/ai1/utils/constants'
+} from '@/utils/constants'
 import { ModelSelect } from '@/views/ai1/model/components'
 
 defineOptions({ name: 'AiDramaMusicDialog' })

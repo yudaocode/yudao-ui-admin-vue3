@@ -2,7 +2,7 @@
 import type { ProductStatisticsRespVO } from '@/api/mall/statistics/product'
 
 import { getProductStatisticsRankPage } from '@/api/mall/statistics/product'
-import { CardTitle } from '@/components/Card'
+import { CardTitle } from '@/components/card'
 import { ShortcutDateRangePicker } from '@/components/shortcut-date-range-picker'
 import { buildSortingField } from '@/utils'
 import { fenToYuanFormat } from '@/utils/formatter'

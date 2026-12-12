@@ -100,7 +100,7 @@
 </template>
 
 <script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 import * as PerformanceResultTemplateApi from '@/api/hrm/performance/config/result-template'
 import PerformanceResultTemplateForm from './PerformanceResultTemplateForm.vue'
 

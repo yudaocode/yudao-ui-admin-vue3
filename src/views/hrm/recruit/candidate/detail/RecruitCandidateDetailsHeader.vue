@@ -31,7 +31,7 @@
           <span>{{ candidate.channelName || '-' }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="当前面试">
-          {{ candidate.interviewTime ? formatDate(candidate.interviewTime) : '-' }}
+          {{ candidate.interviewTime ? formatDateTime(candidate.interviewTime) : '-' }}
         </el-descriptions-item>
       </el-descriptions>
     </ContentWrap>
@@ -39,8 +39,8 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
 
 defineOptions({ name: 'HrmRecruitCandidateDetailsHeader' })

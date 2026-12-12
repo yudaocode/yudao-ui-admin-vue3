@@ -2,15 +2,14 @@
 <script setup lang="ts">
 import type { AiSandboxConfigSaveReqVO, AiSandboxConfigTestRespVO } from '@/api/ai1/sandbox'
 
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum, AiSandboxBackendTypeEnum } from '@/utils/constants'
 import {
   createSandboxConfig,
   getSandboxConfig,
   testSandboxConfig,
   updateSandboxConfig
 } from '@/api/ai1/sandbox'
-import { AiSandboxBackendTypeEnum } from '@/views/ai1/utils/constants'
 import * as UserApi from '@/api/system/user'
 
 defineOptions({ name: 'AiSandboxForm' })

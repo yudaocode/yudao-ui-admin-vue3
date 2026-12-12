@@ -64,11 +64,10 @@
 
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import { formatDate, dateFormatter, dateFormatter2 } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
+import { formatDate, dateFormatter, dateFormatter2 } from '@/utils/date'
+import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import { getWorkReportWeekStart } from '@/views/oa/utils/format'
 import * as WorkReportApi from '@/api/oa/workreport'
-import { OA_WORK_REPORT_TYPE } from '@/views/oa/utils/constants'
 import OaWorkReportForm from '../OaWorkReportForm.vue'
 
 defineOptions({ name: 'OaWorkReportStatisticsDetail' })

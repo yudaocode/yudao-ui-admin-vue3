@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { DiyPagePageReqVO, DiyPageRespVO } from '@/api/mall/promotion/diy/page'
 
 import { deleteDiyPage, getDiyPagePage } from '@/api/mall/promotion/diy/page'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import DiyPageForm from './modules/form.vue'
 

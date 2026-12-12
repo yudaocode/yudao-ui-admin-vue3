@@ -8,8 +8,8 @@ import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createIndicator, getIndicator, updateIndicator } from '@/api/mes/qc/indicator'
 import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MesAutoCodeRuleCode, MesQcResultValueType } from '@/views/mes/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesQcResultValueType } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'IndicatorForm' })
 const emit = defineEmits<{ success: [] }>()

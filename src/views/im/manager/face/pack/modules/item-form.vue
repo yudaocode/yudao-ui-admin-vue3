@@ -8,8 +8,8 @@ import {
   getManagerFacePackItem,
   updateManagerFacePackItem
 } from '@/api/im/manager/face/item'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { probeImageSize } from '@/views/im/utils/image'
 
 defineOptions({ name: 'ImManagerFacePackItemForm' })
@@ -145,7 +145,7 @@ defineExpose({ open })
       label-width="80px"
     >
       <el-form-item label="表情图" prop="url">
-        <UploadImg v-model="formData.url" :limit="1" @update:model-value="onUrlChange" />
+        <ImageUpload v-model="formData.url" :max-number="1" @update:model-value="onUrlChange" />
       </el-form-item>
       <el-form-item label="表情名" prop="name">
         <el-input

@@ -12,11 +12,10 @@ import {
   exportArrivalNotice,
   getArrivalNoticePage
 } from '@/api/mes/wm/arrival-notice'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, MesWmArrivalNoticeStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter2 } from '@/utils/date'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
-import { MesWmArrivalNoticeStatusEnum } from '@/views/mes/utils/constants'
 
 import ArrivalNoticeForm from './modules/form.vue'
 

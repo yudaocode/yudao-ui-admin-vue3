@@ -22,7 +22,7 @@
       </el-descriptions-item>
       <el-descriptions-item label="申请人"> {{ detailData.creatorName }} </el-descriptions-item>
       <el-descriptions-item label="申请时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="审批状态">
         <el-tag v-if="detailData.status === BpmProcessInstanceStatus.NOT_START" type="info">
@@ -43,9 +43,8 @@ import { parseId } from '@/utils/id'
 
 import * as ResignApplyApi from '@/api/oa/resign'
 import { UserSelectV2 } from '@/views/system/user/components'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaResignApplyDetail' })
 

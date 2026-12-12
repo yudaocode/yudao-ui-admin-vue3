@@ -9,7 +9,8 @@ import {
   getManagerChannelMaterial,
   updateManagerChannelMaterial
 } from '@/api/im/manager/channel/material'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 import { ChannelSelect } from '../../components'
 
@@ -112,7 +113,7 @@ defineExpose({ open })
         <el-input v-model="formData.title" placeholder="图文标题" maxlength="128" show-word-limit />
       </el-form-item>
       <el-form-item label="封面图" prop="coverUrl">
-        <UploadImg v-model="formData.coverUrl" :limit="1" />
+        <ImageUpload v-model="formData.coverUrl" :max-number="1" />
       </el-form-item>
       <el-form-item label="摘要" prop="summary">
         <el-input

@@ -8,9 +8,13 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createWorkshop, getWorkshop, updateWorkshop } from '@/api/mes/md/workstation/workshop'
 import { getSimpleUserList } from '@/api/system/user'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { BarcodeBizTypeEnum, MesAutoCodeRuleCode } from '@/views/mes/utils/constants'
+import {
+  DICT_TYPE,
+  CommonStatusEnum,
+  BarcodeBizTypeEnum,
+  MesAutoCodeRuleCode
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 defineOptions({ name: 'WorkshopForm' })

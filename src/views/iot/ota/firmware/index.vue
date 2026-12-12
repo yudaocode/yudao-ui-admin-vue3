@@ -7,7 +7,7 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { deleteOtaFirmware, getOtaFirmwarePage } from '@/api/iot/ota/firmware'
 import { getSimpleProductList } from '@/api/iot/product/product'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 import OtaFirmwareForm from './modules/form.vue'
 

@@ -6,17 +6,11 @@ import type { IotProductCategoryRespVO } from '@/api/iot/product/category'
 import type { IotProductSaveReqVO } from '@/api/iot/product/product'
 
 import { getSimpleProductCategoryList } from '@/api/iot/product/category'
-import {
-  DeviceTypeEnum,
-  ProtocolTypeEnum,
-  SerializeTypeEnum,
-  createProduct,
-  getProduct,
-  updateProduct
-} from '@/api/iot/product/product'
-import { UploadImg } from '@/components/UploadFile'
+import { createProduct, getProduct, updateProduct } from '@/api/iot/product/product'
+import { ImageUpload } from '@/components/upload'
 import { generateRandomStr } from '@/utils'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { DICT_TYPE, DeviceTypeEnum, ProtocolTypeEnum, SerializeTypeEnum } from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'IoTProductForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -233,10 +227,10 @@ defineExpose({ open, close })
             <el-switch v-model="formData.registerEnabled" />
           </el-form-item>
           <el-form-item label="产品图标" prop="icon">
-            <UploadImg v-model="formData.icon" :height="'80px'" :width="'80px'" />
+            <ImageUpload v-model="formData.icon" :height="'80px'" :width="'80px'" />
           </el-form-item>
           <el-form-item label="产品图片" prop="picUrl">
-            <UploadImg v-model="formData.picUrl" :height="'120px'" :width="'120px'" />
+            <ImageUpload v-model="formData.picUrl" :height="'120px'" :width="'120px'" />
           </el-form-item>
           <el-form-item label="产品描述" prop="description">
             <el-input type="textarea" v-model="formData.description" placeholder="请输入产品描述" />

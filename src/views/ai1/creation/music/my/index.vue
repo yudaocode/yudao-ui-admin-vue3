@@ -3,7 +3,7 @@
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 
 import { concatMusic, deleteMusicMy, getMusicMyPage } from '@/api/ai1/creation/music'
-import { isAiMusicRunning } from '@/views/ai1/utils/constants'
+import { isAiMusicRunning } from '@/utils/constants'
 import { getMusicTitle } from '@/views/ai1/utils/format'
 
 import MusicCreatePanel from './modules/create-panel.vue'

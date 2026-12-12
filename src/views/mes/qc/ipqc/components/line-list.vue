@@ -3,9 +3,8 @@
 import type { MesQcIpqcLinePageReqVO, MesQcIpqcLineRespVO } from '@/api/mes/qc/ipqc/line'
 
 import { getIpqcLinePage } from '@/api/mes/qc/ipqc/line'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, MesQcTypeEnum } from '@/utils/constants'
 import { DefectRecordInlineList } from '@/views/mes/qc/defect-record/components'
-import { MesQcTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'IpqcLineList' })
 

@@ -1,6 +1,6 @@
 <!-- 客户限制配置页 -->
 <script lang="ts" setup>
-import { LimitConfType } from '@/api/crm/customer/limit-config'
+import { LimitConfType } from '@/utils/constants'
 
 import CustomerLimitConfigList from './modules/list.vue'
 

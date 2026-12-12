@@ -197,13 +197,13 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import type { PortalPerformanceAssessmentVO } from '@/api/hrm/portal/performance/assessment'
 import {
-  HrmPerformanceAppealStatus,
+  DICT_TYPE,
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceStageType
-} from '@/views/hrm/utils/constants'
+} from '@/utils/constants'
+import type { PortalPerformanceAssessmentVO } from '@/api/hrm/portal/performance/assessment'
+import { HrmPerformanceAppealStatus } from '@/views/hrm/utils/constants'
 import { formatHrmDate, formatHrmScore } from '@/views/hrm/utils/format'
 
 defineOptions({ name: 'HrmPortalPerformanceTaskTable' })

@@ -9,8 +9,8 @@ import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
 
 import { getMachineryPage } from '@/api/mes/dv/machinery'
 import { getSimpleWorkshopList } from '@/api/mes/md/workstation/workshop'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateFormatter } from '@/utils/date'
 
 import { MachineryTypeTree } from '../type/components'
 

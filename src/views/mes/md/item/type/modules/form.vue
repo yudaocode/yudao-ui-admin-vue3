@@ -11,10 +11,14 @@ import {
   getItemTypeList,
   updateItemType
 } from '@/api/mes/md/item/type'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  CommonStatusEnum,
+  MesAutoCodeRuleCode,
+  MesItemOrProductEnum
+} from '@/utils/constants'
+import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
-import { MesAutoCodeRuleCode, MesItemOrProductEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'MdItemTypeForm' })
 const emit = defineEmits<{ success: [] }>()

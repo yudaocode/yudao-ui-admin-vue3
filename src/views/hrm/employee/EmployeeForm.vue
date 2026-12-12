@@ -389,7 +389,16 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
+import {
+  DICT_TYPE,
+  HrmEmployeeIdTypeOptions,
+  HrmEmployeeType,
+  HrmEmployeeEntryStatus,
+  HrmEmployeeIdType,
+  HrmEmployeeStatus,
+  HRM_EMPLOYEE_NON_FORMAL_STATUSES
+} from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import * as EmployeeApi from '@/api/hrm/employee'
 import * as EmployeeConfigApi from '@/api/hrm/employee/config'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
@@ -398,14 +407,8 @@ import { UserSelect } from '@/views/system/user/components'
 import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
 import { HrmEmployeeSelect } from './components'
 import {
-  HrmEmployeeIdTypeOptions,
-  HrmEmployeeType,
-  HrmEmployeeEntryStatus,
-  HrmEmployeeIdType,
-  HrmEmployeeStatus,
   HRM_EMPLOYEE_CREATE_ENTRY_STATUSES,
-  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
-  HRM_EMPLOYEE_NON_FORMAL_STATUSES
+  HRM_EMPLOYEE_NO_PROBATION_MONTHS
 } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmEmployeeForm' })

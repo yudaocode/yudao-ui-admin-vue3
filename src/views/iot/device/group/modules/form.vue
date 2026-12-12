@@ -5,7 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { IotDeviceGroupSaveReqVO } from '@/api/iot/device/group'
 
 import { createDeviceGroup, getDeviceGroup, updateDeviceGroup } from '@/api/iot/device/group'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'IoTDeviceGroupForm' })
 const emit = defineEmits<{ success: [] }>()

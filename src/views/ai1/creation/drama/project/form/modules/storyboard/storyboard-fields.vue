@@ -10,8 +10,8 @@ import type {
   StoryboardFormData
 } from './storyboard-fields'
 
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { DICT_TYPE, AiModelTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { getDramaProps } from '@/views/ai1/utils/drama'
 import { getVideoModelCapability } from '@/views/ai1/utils/video'
 import { ModelSelect } from '@/views/ai1/model/components'
@@ -402,11 +402,17 @@ defineExpose({ load, getState, buildData, dirty })
       </el-select>
     </el-form-item>
     <el-form-item label="素材图片">
-      <UploadImgs v-model="continuity.materialUrls" height="80px" width="80px" :limit="9" />
+      <ImageUpload
+        multiple
+        v-model="continuity.materialUrls"
+        height="80px"
+        width="80px"
+        :max-number="9"
+      />
     </el-form-item>
     <el-form-item label="手动起始帧">
       <div class="w-full">
-        <UploadImg v-model="manualStartFrameUrl" height="96px" width="96px" :file-size="10" />
+        <ImageUpload v-model="manualStartFrameUrl" height="96px" width="96px" :max-size="10" />
         <div class="mt-6px text-12px leading-18px text-[var(--el-text-color-secondary)]">
           使用起始帧时，优先使用手动起始帧，否则使用关键帧
         </div>

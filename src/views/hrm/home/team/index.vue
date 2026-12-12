@@ -28,7 +28,7 @@
 
 <script lang="ts" setup>
 import * as HomeApi from '@/api/hrm/home'
-import { HrmHomeCalendarItemType } from '@/views/hrm/utils/constants'
+import { HrmHomeCalendarItemType } from '@/utils/constants'
 import { HrmHomeCalendar } from '../components'
 import { HrmTeamOverview, HrmTeamSurvey } from './components'
 

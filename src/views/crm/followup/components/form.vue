@@ -7,8 +7,8 @@ import type { CrmContactRespVO } from '@/api/crm/contact'
 import type { CrmFollowUpRecordSaveReqVO } from '@/api/crm/followup'
 
 import { createFollowUpRecord } from '@/api/crm/followup'
-import { BizTypeEnum } from '@/api/crm/permission'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, BizTypeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { BusinessListModal } from '@/views/crm/business/components'
 import { ContactListModal } from '@/views/crm/contact/components'
 
@@ -165,12 +165,12 @@ defineExpose({ open })
         </el-col>
         <el-col :span="12">
           <el-form-item label="图片" prop="picUrls">
-            <UploadImgs v-model="formData.picUrls" class="min-w-80px" />
+            <ImageUpload multiple v-model="formData.picUrls" class="min-w-80px" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="附件" prop="fileUrls">
-            <UploadFile v-model="formData.fileUrls" class="min-w-80px" />
+            <FileUpload v-model="formData.fileUrls" class="min-w-80px" />
           </el-form-item>
         </el-col>
         <el-col :span="24" v-if="formData.bizType == BizTypeEnum.CRM_CUSTOMER">

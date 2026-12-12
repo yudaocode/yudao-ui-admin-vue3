@@ -1,17 +1,13 @@
 <!-- 支付宝支付渠道新增和编辑表单 -->
 <script lang="ts" setup>
-import type {
-  FormInstance,
-  FormRules,
-  UploadRequestHandler,
-  UploadRequestOptions
-} from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 import type { PayChannelRespVO } from '@/api/pay/channel'
 
 import { createChannel, getChannel, updateChannel } from '@/api/pay/channel'
-import { CommonStatusEnum } from '@/utils/constants'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { InputUpload } from '@/components/upload'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'AlipayChannelForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -61,7 +57,6 @@ const formRules = reactive<FormRules>({
   'config.encryptKey': [{ required: true, message: '请输入接口内容加密密钥', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const fileAccept = '.crt'
 
 /** 打开表单 */
 async function open(appId: number, code: string) {
@@ -128,54 +123,6 @@ function resetForm(appId: number, code: string) {
     }
   }
   formRef.value?.resetFields()
-}
-
-/** 校验证书文件的格式和大小 */
-function fileBeforeUpload(file: File) {
-  const format = '.' + file.name.split('.')[1]
-  if (format !== fileAccept) {
-    message.error(`请上传指定格式"${fileAccept}"文件`)
-    return false
-  }
-  const isRightSize = file.size / 1024 / 1024 < 2
-  if (!isRightSize) {
-    message.error('文件大小超过 2MB')
-  }
-  return isRightSize
-}
-
-/** 读取证书文件内容 */
-function readCertFile(
-  event: UploadRequestOptions,
-  setContent: (content: string) => void
-): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const readFile = new FileReader()
-    readFile.onload = (e) => {
-      setContent(String(e.target?.result || ''))
-      resolve()
-    }
-    readFile.onerror = () => reject(readFile.error)
-    readFile.readAsText(event.file)
-  })
-}
-
-const appCertUpload: UploadRequestHandler = (event) => {
-  return readCertFile(event, (content) => {
-    formData.value.config.appCertContent = content
-  })
-}
-
-const alipayPublicCertUpload: UploadRequestHandler = (event) => {
-  return readCertFile(event, (content) => {
-    formData.value.config.alipayPublicCertContent = content
-  })
-}
-
-const rootCertUpload: UploadRequestHandler = (event) => {
-  return readCertFile(event, (content) => {
-    formData.value.config.rootCertContent = content
-  })
 }
 
 defineExpose({ open })
@@ -263,83 +210,38 @@ defineExpose({ open })
             />
           </el-form-item>
           <el-form-item label="商户公钥应用证书" label-width="180px" prop="config.appCertContent">
-            <el-input
+            <InputUpload
               v-model="formData.config.appCertContent"
-              :autosize="{ minRows: 8, maxRows: 8 }"
-              :style="{ width: '100%' }"
-              placeholder="请上传商户公钥应用证书"
-              readonly
-              type="textarea"
+              :file-upload-props="{ accept: ['crt'], maxSize: 2 }"
+              :textarea-props="{
+                autosize: { minRows: 8, maxRows: 8 },
+                placeholder: '请上传商户公钥应用证书'
+              }"
             />
-          </el-form-item>
-          <el-form-item label="" label-width="180px">
-            <el-upload
-              ref="privateKeyContentFile"
-              :accept="fileAccept"
-              :before-upload="fileBeforeUpload"
-              :http-request="appCertUpload"
-              :limit="1"
-              action=""
-            >
-              <el-button type="primary">
-                <Icon class="mr-5px" icon="ep:upload" />
-                点击上传
-              </el-button>
-            </el-upload>
           </el-form-item>
           <el-form-item
             label="支付宝公钥证书"
             label-width="180px"
             prop="config.alipayPublicCertContent"
           >
-            <el-input
+            <InputUpload
               v-model="formData.config.alipayPublicCertContent"
-              :autosize="{ minRows: 8, maxRows: 8 }"
-              :style="{ width: '100%' }"
-              placeholder="请上传支付宝公钥证书"
-              readonly
-              type="textarea"
+              :file-upload-props="{ accept: ['crt'], maxSize: 2 }"
+              :textarea-props="{
+                autosize: { minRows: 8, maxRows: 8 },
+                placeholder: '请上传支付宝公钥证书'
+              }"
             />
-          </el-form-item>
-          <el-form-item label="" label-width="180px">
-            <el-upload
-              ref="privateCertContentFile"
-              :accept="fileAccept"
-              :before-upload="fileBeforeUpload"
-              :http-request="alipayPublicCertUpload"
-              :limit="1"
-              action=""
-            >
-              <el-button type="primary">
-                <Icon class="mr-5px" icon="ep:upload" />
-                点击上传
-              </el-button>
-            </el-upload>
           </el-form-item>
           <el-form-item label="根证书" label-width="180px" prop="config.rootCertContent">
-            <el-input
+            <InputUpload
               v-model="formData.config.rootCertContent"
-              :autosize="{ minRows: 8, maxRows: 8 }"
-              :style="{ width: '100%' }"
-              placeholder="请上传根证书"
-              readonly
-              type="textarea"
+              :file-upload-props="{ accept: ['crt'], maxSize: 2 }"
+              :textarea-props="{
+                autosize: { minRows: 8, maxRows: 8 },
+                placeholder: '请上传根证书'
+              }"
             />
-          </el-form-item>
-          <el-form-item label="" label-width="180px">
-            <el-upload
-              ref="privateCertContentFile"
-              :accept="fileAccept"
-              :before-upload="fileBeforeUpload"
-              :http-request="rootCertUpload"
-              :limit="1"
-              action=""
-            >
-              <el-button type="primary">
-                <Icon class="mr-5px" icon="ep:upload" />
-                点击上传
-              </el-button>
-            </el-upload>
           </el-form-item>
         </div>
 

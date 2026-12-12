@@ -5,7 +5,7 @@ import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import { sendDeviceMessage, updateDevice } from '@/api/iot/device/device'
 import { jsonParse } from '@/utils'
 import { isEmpty } from '@/utils/is'
-import { IotDeviceMessageMethodEnum } from '@/views/iot/utils/constants'
+import { IotDeviceMessageMethodEnum } from '@/utils/constants'
 
 defineOptions({ name: 'DeviceDetailConfig' })
 

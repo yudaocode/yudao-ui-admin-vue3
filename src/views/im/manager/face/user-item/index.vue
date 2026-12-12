@@ -11,7 +11,7 @@ import {
   deleteManagerFaceUserItem,
   getManagerFaceUserItemPage
 } from '@/api/im/manager/face/user-item'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'ImManagerFaceUserItem' })
 

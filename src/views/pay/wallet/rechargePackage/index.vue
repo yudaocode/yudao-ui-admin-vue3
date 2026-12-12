@@ -12,8 +12,9 @@ import {
   getWalletRechargePackagePage
 } from '@/api/pay/wallet/recharge-package'
 import { fenToYuan } from '@/utils'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateFormatter } from '@/utils/date'
 
 import WalletRechargePackageForm from './modules/form.vue'
 

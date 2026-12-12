@@ -1,5 +1,5 @@
 import { escapeHtml as escapeHtmlText } from '@/utils'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 
 /** FMS 表格打印参数 */
 export interface FmsTablePrintOptions {

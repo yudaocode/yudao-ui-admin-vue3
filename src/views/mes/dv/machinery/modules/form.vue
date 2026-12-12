@@ -6,14 +6,11 @@ import type { MesDvMachineryRespVO, MesDvMachinerySaveReqVO } from '@/api/mes/dv
 
 import { createMachinery, getMachinery, updateMachinery } from '@/api/mes/dv/machinery'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, BarcodeBizTypeEnum, MesAutoCodeRuleCode } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { DvMachineryTypeSelect } from '@/views/mes/dv/machinery/type/components'
 import { MdWorkshopSelect } from '@/views/mes/md/workstation/components'
-import {
-  BarcodeBizTypeEnum,
-  MesAutoCodeRuleCode,
-  MesDvMachineryStatusEnum
-} from '@/views/mes/utils/constants'
+import { MesDvMachineryStatusEnum } from '@/views/mes/utils/constants'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 import MachineryCheckRecordList from './check-record-list.vue'

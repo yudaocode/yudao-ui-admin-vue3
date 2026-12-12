@@ -4,7 +4,7 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 
 import { generateDramaAudio } from '@/api/ai1/creation/drama/asset'
 import { getSimpleModelList } from '@/api/ai1/model'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import { AiModelTypeEnum } from '@/utils/constants'
 
 defineOptions({ name: 'AiDramaAudioGenerateForm' })
 

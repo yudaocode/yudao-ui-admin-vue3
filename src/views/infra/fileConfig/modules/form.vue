@@ -5,7 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { FileClientConfig, FileConfigSaveReqVO } from '@/api/infra/file-config'
 
 import { createFileConfig, getFileConfig, updateFileConfig } from '@/api/infra/file-config'
-import { DICT_TYPE, getDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'InfraFileConfigForm' })
 const emit = defineEmits<{ success: [] }>()

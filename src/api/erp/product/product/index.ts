@@ -44,6 +44,13 @@ export interface ProductSaveReqVO {
   minPrice?: number // 最低价格，单位：元
 }
 
+/** ERP 通用导入 Response VO */
+export interface ErpImportRespVO {
+  createNames: string[] // 创建成功的名称数组
+  updateNames: string[] // 更新成功的名称数组
+  failureNames: Record<string, string> // 导入失败集合，key 为名称，value 为失败原因
+}
+
 /** 查询产品分页 */
 export const getProductPage = async (params: ErpProductPageReqVO) => {
   return await request.get<PageResult<ErpProductRespVO[]>>({ url: `/erp/product/page`, params })
@@ -77,4 +84,18 @@ export const deleteProduct = async (id: number) => {
 /** 导出产品 Excel */
 export const exportProduct = async (params: ErpProductPageReqVO) => {
   return await request.download<Blob>({ url: `/erp/product/export-excel`, params })
+}
+
+/** 下载产品导入模板 */
+export const importProductTemplate = async () => {
+  return await request.download<Blob>({ url: '/erp/product/get-import-template' })
+}
+
+/** 导入产品 */
+export const importProduct = async (file: File, updateSupport: boolean) => {
+  return await request.post<ErpImportRespVO>({
+    url: '/erp/product/import',
+    data: { file, updateSupport },
+    headersType: 'multipart/form-data'
+  })
 }

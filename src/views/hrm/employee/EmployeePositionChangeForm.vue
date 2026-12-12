@@ -94,10 +94,10 @@ import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
 import type { HrmEmployeeTransferReqVO, HrmEmployeeVO } from '@/api/hrm/employee'
 import { DeptSelect } from '@/views/system/dept/components'
+import { HrmEmployeeChangeType } from '@/utils/constants'
 import {
   HrmEmployeeChangeReason,
-  HrmEmployeeChangeReasonOptions,
-  HrmEmployeeChangeType
+  HrmEmployeeChangeReasonOptions
 } from '@/views/hrm/utils/constants'
 import { HrmEmployeeSelect } from './components'
 

@@ -3,11 +3,15 @@
 import type { AiImageRespVO } from '@/api/ai1/creation/image'
 
 import { getImage, getImageMarketDetail, getImageMy } from '@/api/ai1/creation/image'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { AiImageStatusEnum } from '@/views/ai1/utils/constants'
+import {
+  DICT_TYPE,
+  AiImageStatusEnum,
+  AiImageModeEnum,
+  AiImagePlatformEnum
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
-import { AiImageInputRoleLabels, AiImageModeEnum, AiImagePlatformEnum } from '../constants'
+import { AiImageInputRoleLabels } from '../constants'
 
 defineOptions({ name: 'AiImageDetail' })
 
@@ -187,10 +191,10 @@ defineExpose({ open })
             {{ detailData.publicStatus ? '已公开' : '未公开' }}
           </el-descriptions-item>
           <el-descriptions-item label="提交时间">
-            {{ formatDate(detailData.createTime) }}
+            {{ formatDateTime(detailData.createTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="完成时间">
-            {{ detailData.finishTime ? formatDate(detailData.finishTime) : '-' }}
+            {{ detailData.finishTime ? formatDateTime(detailData.finishTime) : '-' }}
           </el-descriptions-item>
           <template v-if="scope !== 'public'">
             <el-descriptions-item v-if="scope === 'admin'" label="用户编号">
