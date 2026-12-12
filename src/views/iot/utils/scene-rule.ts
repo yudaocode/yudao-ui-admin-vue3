@@ -5,6 +5,7 @@ import type {
   IotSceneRuleTriggerCondition
 } from '@/api/iot/rule/scene'
 import { isEmptyVal } from '@/utils/is'
+import { isValidQuartzCron } from '@/utils/cron'
 import {
   IotRuleSceneActionTypeEnum,
   IotRuleSceneTriggerConditionTypeEnum,
@@ -125,10 +126,13 @@ export function validateTriggerItem(trigger: IotSceneRuleTrigger, index: number)
     return null
   }
 
-  // 定时触发器本身需要 CRON 表达式，附加条件组在下方统一校验。
+  // 定时触发器本身需要 CRON 表达式，并校验格式；附加条件组在下方统一校验。
   if (trigger.type === IotRuleSceneTriggerTypeEnum.TIMER) {
     if (!trigger.cronExpression) {
       return `触发器 ${index + 1}: CRON表达式不能为空`
+    }
+    if (!isValidQuartzCron(trigger.cronExpression)) {
+      return `触发器 ${index + 1}: CRON表达式格式不正确`
     }
   }
 

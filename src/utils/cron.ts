@@ -103,9 +103,238 @@ export const CRON_PRESETS = {
   WEEKEND_10AM: '0 0 10 ? * 1,7' // 周末上午10点
 } as const
 
+/** Quartz 秒、分、时、日、月、周的取值配置（周 SUN=1 ~ SAT=7），第 7 段年份不限取值 */
+const QUARTZ_FIELD_CONFIGS: CronFieldConfig[] = [
+  CRON_FIELD_CONFIGS[CronFieldType.SECOND],
+  CRON_FIELD_CONFIGS[CronFieldType.MINUTE],
+  CRON_FIELD_CONFIGS[CronFieldType.HOUR],
+  CRON_FIELD_CONFIGS[CronFieldType.DAY],
+  CRON_FIELD_CONFIGS[CronFieldType.MONTH],
+  {
+    ...CRON_FIELD_CONFIGS[CronFieldType.WEEK],
+    min: 1,
+    names: Object.fromEntries(
+      ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((name, i) => [name, i + 1])
+    )
+  }
+]
+const QUARTZ_DAY_OF_MONTH = 3
+const QUARTZ_DAY_OF_WEEK = 5
+
+/** 按 Java Integer.parseInt 解析整数（同 Java 接受全角等 BMP 内的 Unicode 十进制数字） */
+function parseQuartzInt(text: string): number {
+  const negative = text.startsWith('-')
+  const digits = text.replace(/^[+-]/, '')
+  let value = 0
+  for (const char of digits) {
+    const code = char.codePointAt(0)!
+    if (code > 65_535 || !/\p{Nd}/u.test(char)) {
+      throw new Error(`非法数字：${text}`)
+    }
+    // Unicode 十进制数字按 0-9 连续编码，向前找到所在区段的起点即可得到数值
+    let zero = code
+    while (/\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero--
+    value = value * 10 + ((code - zero) % 10)
+  }
+  if (!digits || value > 2_147_483_647 + (negative ? 1 : 0)) {
+    throw new Error(`非法数字：${text}`)
+  }
+  return negative ? -value : value
+}
+
+/** 同 Java String.trim：去掉首尾编码不大于空格的字符 */
+function trimQuartzField(field: string) {
+  let start = 0
+  let end = field.length
+  while (start < end && field.codePointAt(start)! <= 32) start++
+  while (end > start && field.codePointAt(end - 1)! <= 32) end--
+  return field.slice(start, end)
+}
+
+/** 校验 # 后的第几周（1-5） */
+function checkQuartzNth(text: string) {
+  const nth = parseQuartzInt(text)
+  if (nth < 1 || nth > 5) {
+    throw new Error('# 后须为 1-5')
+  }
+}
+
+/** 校验步长上限，年份不限 */
+function checkQuartzIncrement(increment: number, type: number) {
+  const config = QUARTZ_FIELD_CONFIGS[type]
+  if (config && increment > config.max) {
+    throw new Error(`步长超出范围：${increment}`)
+  }
+}
+
+/** 校验取值范围；年份区间（步长 > 0）不能倒序 */
+function checkQuartzRange(value: number, end: number, increment: number, type: number) {
+  const config = QUARTZ_FIELD_CONFIGS[type]
+  if (config) {
+    if (value < config.min || value > config.max || end > config.max) {
+      throw new Error(`取值超出范围：${value}`)
+    }
+  } else if (increment > 0 && (end === -1 ? new Date().getFullYear() + 100 : end) < value) {
+    throw new Error('起始年份须小于结束年份')
+  }
+}
+
+/** 校验数字开头的片段，与 Quartz checkNext 一致 */
+function checkQuartzNumber(text: string, type: number) {
+  const head = /^\d+/.exec(text)![0]
+  const value = parseQuartzInt(head)
+  const rest = text.slice(head.length)
+  switch (rest[0]) {
+    case '-': {
+      const end = /^\p{Nd}\d*/u.exec(rest.slice(1))?.[0]
+      if (!end) {
+        throw new Error('- 后须为数字')
+      }
+      const after = rest.slice(1 + end.length)
+      const endStep = /^\p{Nd}\d*/u.exec(after.slice(1))?.[0]
+      if (after[0] === '/' && !endStep) {
+        throw new Error('/ 后须为数字')
+      }
+      checkQuartzRange(
+        value,
+        parseQuartzInt(end),
+        after[0] === '/' ? parseQuartzInt(endStep!) : 1,
+        type
+      )
+      return
+    }
+    case '#': {
+      if (type !== QUARTZ_DAY_OF_WEEK) {
+        throw new Error('# 仅用于周')
+      }
+      checkQuartzNth(rest.slice(1))
+      return
+    }
+    case '/': {
+      // Quartz 对一位步长后紧跟的其它字符报错，多位步长后的字符忽略
+      const [step, first, more] = /^\/(\p{Nd})(\d*)/u.exec(rest) ?? []
+      if (!step || (!more && rest.length > step.length)) {
+        throw new Error('/ 后须为数字')
+      }
+      const increment = parseQuartzInt(first! + more)
+      checkQuartzIncrement(increment, type)
+      checkQuartzRange(value, -1, increment, type)
+      return
+    }
+    case 'L': {
+      if (type !== QUARTZ_DAY_OF_WEEK || value < 1 || value > 7) {
+        throw new Error('L 不能用于此处')
+      }
+      return
+    }
+    case 'W': {
+      if (type !== QUARTZ_DAY_OF_MONTH || value > 31) {
+        throw new Error('W 不能用于此处')
+      }
+      return
+    }
+    case undefined: {
+      checkQuartzRange(value, -1, -1, type)
+      return
+    }
+    default: {
+      // Quartz 忽略数字后的其它字符
+      checkQuartzRange(value, -1, 0, type)
+    }
+  }
+}
+
+/** 校验逗号分隔后的单个片段，与 Quartz storeExpressionVals 一致 */
+function checkQuartzValue(text: string, type: number, noSpec: boolean[]) {
+  const char = text[0]!
+  if (char >= 'A' && char <= 'Z' && text !== 'L' && text !== 'LW' && !/^L-\d*W?$/.test(text)) {
+    // 英文月份、星期：JAN-MAR、MON-FRI、FRI#3、FRIL
+    const names = QUARTZ_FIELD_CONFIGS[type]?.names
+    if (!names?.[text.slice(0, 3)] || (text[3] === '-' && !names[text.slice(4, 7)])) {
+      throw new Error(`非法字符：${text}`)
+    }
+    if (type === QUARTZ_DAY_OF_WEEK && text[3] === '#') {
+      checkQuartzNth(text.slice(4))
+    }
+    return
+  }
+  if (char === '?') {
+    if (text.length > 2 || (type !== QUARTZ_DAY_OF_MONTH && type !== QUARTZ_DAY_OF_WEEK)) {
+      throw new Error('? 仅用于日或周')
+    }
+    noSpec[type] = true
+    return
+  }
+  if (char === '*' || char === '/') {
+    if (text === '/') {
+      throw new Error('/ 后须为数字')
+    }
+    const index = char === '*' ? 1 : 0
+    if (text.length > 1 && text[index] === '/') {
+      checkQuartzIncrement(parseQuartzInt(text.slice(index + 1)), type)
+    }
+    return
+  }
+  if (char === 'L') {
+    if (type < QUARTZ_DAY_OF_MONTH) {
+      throw new Error('L 不能用于秒、分、时')
+    }
+    if (
+      type === QUARTZ_DAY_OF_MONTH &&
+      text.startsWith('L-') &&
+      (text === 'L-' || parseQuartzInt(`0${text.slice(2).replace('W', '')}`) > 30)
+    ) {
+      throw new Error('L- 偏移须为 0-30')
+    }
+    return
+  }
+  if (char >= '0' && char <= '9') {
+    checkQuartzNumber(text, type)
+    return
+  }
+  throw new Error(`非法字符：${char}`)
+}
+
+/**
+ * 按 Quartz 2.5.2 CronExpression.isValidExpression 校验 CRON 表达式
+ *
+ * 用于提交给后端 Quartz 调度的表达式（如 IoT 定时触发）；CronUtils.validate 仍是 parse / 描述使用的宽松格式检查
+ */
+export function isValidQuartzCron(expression: string): boolean {
+  const noSpec: boolean[] = []
+  try {
+    const fields = expression
+      .toUpperCase()
+      .split(/[\t ]+/)
+      .filter(Boolean)
+      .map((field) => trimQuartzField(field))
+    if (fields.length < 6 || fields.length > 7) {
+      return false
+    }
+    for (const [type, field] of fields.entries()) {
+      if (
+        type === QUARTZ_DAY_OF_WEEK &&
+        ((field.includes('L') && field.length > 1 && field.includes(',')) ||
+          field.indexOf('#') !== field.lastIndexOf('#'))
+      ) {
+        return false
+      }
+      for (const text of field.split(',')) {
+        if (text) {
+          checkQuartzValue(text, type, noSpec)
+        }
+      }
+    }
+  } catch {
+    return false
+  }
+  // 日、周有且只有一个为 ?
+  return Boolean(noSpec[QUARTZ_DAY_OF_MONTH]) !== Boolean(noSpec[QUARTZ_DAY_OF_WEEK])
+}
+
 /** CRON 表达式工具类 */
 export class CronUtils {
-  /** 验证 CRON 表达式格式 */
+  /** 验证 CRON 表达式格式（宽松字符检查，供 parse / 描述使用；提交 Quartz 前请用 isValidQuartzCron） */
   static validate(cronExpression: string): boolean {
     if (!cronExpression || typeof cronExpression !== 'string') {
       return false
