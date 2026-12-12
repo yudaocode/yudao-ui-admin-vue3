@@ -8,6 +8,7 @@ import {
   getCombinationRecordPage,
   getCombinationRecordSummary
 } from '@/api/mall/promotion/combination/combination-record'
+import { SummaryCard } from '@/components/card'
 import { createImageViewer } from '@/components/image-viewer'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -86,69 +87,33 @@ onMounted(async () => {
   <DocAlert title="【营销】拼团活动" url="https://doc.iocoder.cn/mall/promotion-combination/" />
 
   <!-- 统计信息展示 -->
-  <el-row :gutter="12">
+  <el-row :gutter="12" class="mb-15px">
     <el-col :span="6">
-      <ContentWrap class="h-[110px] pb-0!">
-        <div class="flex items-center">
-          <div
-            class="h-[50px] w-[50px] flex items-center justify-center"
-            style="color: rgb(24 144 255); background-color: rgb(24 144 255 / 10%)"
-          >
-            <Icon :size="23" icon="fa:user-times" />
-          </div>
-          <div class="ml-[20px]">
-            <div class="mb-8px text-14px text-gray-400">参与人数(个)</div>
-            <CountTo
-              :duration="2600"
-              :end-val="recordSummary.userCount"
-              :start-val="0"
-              class="text-20px"
-            />
-          </div>
-        </div>
-      </ContentWrap>
+      <SummaryCard
+        title="参与人数(个)"
+        icon="fa:user-times"
+        icon-color="text-[rgb(24_144_255)]"
+        icon-bg-color="bg-[rgb(24_144_255/10%)]"
+        :value="recordSummary.userCount"
+      />
     </el-col>
     <el-col :span="6">
-      <ContentWrap class="h-[110px]">
-        <div class="flex items-center">
-          <div
-            class="h-[50px] w-[50px] flex items-center justify-center"
-            style="color: rgb(162 119 255); background-color: rgb(162 119 255 / 10%)"
-          >
-            <Icon :size="23" icon="fa:user-plus" />
-          </div>
-          <div class="ml-[20px]">
-            <div class="mb-8px text-14px text-gray-400">成团数量(个)</div>
-            <CountTo
-              :duration="2600"
-              :end-val="recordSummary.successCount"
-              :start-val="0"
-              class="text-20px"
-            />
-          </div>
-        </div>
-      </ContentWrap>
+      <SummaryCard
+        title="成团数量(个)"
+        icon="fa:user-plus"
+        icon-color="text-[rgb(162_119_255)]"
+        icon-bg-color="bg-[rgb(162_119_255/10%)]"
+        :value="recordSummary.successCount"
+      />
     </el-col>
     <el-col :span="6">
-      <ContentWrap class="h-[110px]">
-        <div class="flex items-center">
-          <div
-            class="h-[50px] w-[50px] flex items-center justify-center"
-            style="color: rgb(162 119 255); background-color: rgb(162 119 255 / 10%)"
-          >
-            <Icon :size="23" icon="fa:user-plus" />
-          </div>
-          <div class="ml-[20px]">
-            <div class="mb-8px text-14px text-gray-400">虚拟成团(个)</div>
-            <CountTo
-              :duration="2600"
-              :end-val="recordSummary.virtualGroupCount"
-              :start-val="0"
-              class="text-20px"
-            />
-          </div>
-        </div>
-      </ContentWrap>
+      <SummaryCard
+        title="虚拟成团(个)"
+        icon="fa:user-plus"
+        icon-color="text-[rgb(162_119_255)]"
+        icon-bg-color="bg-[rgb(162_119_255/10%)]"
+        :value="recordSummary.virtualGroupCount"
+      />
     </el-col>
   </el-row>
 
