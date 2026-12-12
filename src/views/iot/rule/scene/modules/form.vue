@@ -117,6 +117,20 @@ function validateActions(_rule: any, value: IotSceneRuleAction[]) {
   return Promise.resolve()
 }
 
+/** 执行触发器、执行器的整体校验，不通过时提示第一条错误 */
+async function checkListRule(
+  validator: (rule: any, value: any) => Promise<void>,
+  value: IotSceneRuleTrigger[] | IotSceneRuleAction[]
+) {
+  try {
+    await validator(null, value)
+    return true
+  } catch (error) {
+    ElMessage.error((error as Error).message)
+    return false
+  }
+}
+
 /** 提交表单 */
 async function handleSubmit() {
   // 校验表单
@@ -127,13 +141,20 @@ async function handleSubmit() {
     return
   }
 
+  // 先校验各段内的表单项（错误显示在字段旁），再兜底校验整体数据（如 CRON 为空、没有执行器）
   const mainConditionValid = await triggerSectionRef.value?.validateAllTriggers?.()
   if (mainConditionValid === false) {
+    return
+  }
+  if (!(await checkListRule(validateTriggers, formData.value.triggers))) {
     return
   }
 
   const actionValid = await actionSectionRef.value?.validateAllActions?.()
   if (actionValid === false) {
+    return
+  }
+  if (!(await checkListRule(validateActions, formData.value.actions))) {
     return
   }
 
