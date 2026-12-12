@@ -1,20 +1,18 @@
 <script lang="ts" setup>
+import type { PropType } from 'vue'
+
+import type { ShortcutsType } from './types'
+
 import { ElMessage } from 'element-plus'
-import { PropType } from 'vue'
 
 defineOptions({ name: 'CronTab' })
-
-interface shortcutsType {
-  text: string
-  value: string
-}
 
 const props = defineProps({
   modelValue: {
     type: String,
     default: '* * * * * ?'
   },
-  shortcuts: { type: Array as PropType<shortcutsType[]>, default: () => [] }
+  shortcuts: { type: Array as PropType<ShortcutsType[]>, default: () => [] }
 })
 const defaultValue = ref('')
 const dialogVisible = ref(false)
