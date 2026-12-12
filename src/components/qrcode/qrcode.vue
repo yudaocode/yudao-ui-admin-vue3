@@ -15,11 +15,8 @@ const props = defineProps({
     default: 'canvas',
     validator: (v: string) => ['canvas', 'img'].includes(v)
   },
-  // 二维码内容
-  text: {
-    type: [String, Array] as PropType<string | Recordable[]>,
-    default: null
-  },
+  // 二维码内容，为空时清空画面
+  text: { type: String, default: '' },
   // qrcode.js配置项
   options: {
     type: Object as PropType<QRCodeRenderersOptions>,
@@ -40,7 +37,7 @@ const props = defineProps({
 
 const emit = defineEmits<{
   done: [dataUrl: string] // 生成成功，参数为图片 dataURL
-  click: []
+  click: [event: MouseEvent] // 点击二维码，点击过期遮罩时不触发
   'disabled-click': [] // 点击过期遮罩
   error: [error: unknown] // 编码失败、logo 加载失败或 canvas 无法导出
 }>()
@@ -55,7 +52,7 @@ const loading = ref(true)
 
 const wrapRef = ref<Nullable<HTMLCanvasElement | HTMLImageElement>>(null)
 
-const renderText = computed(() => String(props.text))
+const renderText = computed(() => props.text || '')
 
 const wrapStyle = computed(() => {
   return {
@@ -106,10 +103,10 @@ const initQrcode = async () => {
     await nextTick()
     if (isStale()) return
     const options = cloneDeep(props.options || {})
+    // 容错率：img、canvas 一致，默认对内容少的二维码采用高容错率，内容多的二维码采用低容错率
+    options.errorCorrectionLevel =
+      options.errorCorrectionLevel || getErrorCorrectionLevel(unref(renderText))
     if (props.tag === 'canvas') {
-      // 容错率，默认对内容少的二维码采用高容错率，内容多的二维码采用低容错率
-      options.errorCorrectionLevel =
-        options.errorCorrectionLevel || getErrorCorrectionLevel(unref(renderText))
       const _width: number = await getOriginWidth(unref(renderText), options)
       if (isStale()) return
       options.scale = props.width === 0 ? undefined : (props.width / _width) * 4
@@ -134,7 +131,6 @@ const initQrcode = async () => {
       emit('done', canvasRef.toDataURL())
     } else {
       const url = await toDataURL(renderText.value, {
-        errorCorrectionLevel: 'H',
         width: props.width,
         ...options
       })
@@ -310,8 +306,8 @@ const canvasRoundRect = (ctx: CanvasRenderingContext2D) => {
   }
 }
 
-const clickCode = () => {
-  emit('click')
+const clickCode = (event: MouseEvent) => {
+  emit('click', event)
 }
 
 const disabledClick = () => {
@@ -322,9 +318,10 @@ const disabledClick = () => {
 <template>
   <div v-loading="loading" :class="[prefixCls, 'relative inline-block']" :style="wrapStyle">
     <component :is="tag" ref="wrapRef" @click="clickCode" />
+    <!-- 过期遮罩：二维码固定白底，遮罩与文字颜色不随主题变化 -->
     <div
       v-if="disabled"
-      class="absolute left-0 top-0 h-full w-full flex items-center justify-center bg-[rgb(255_255_255/95%)]"
+      class="absolute left-0 top-0 h-full w-full flex items-center justify-center bg-[rgb(255_255_255/95%)] text-gray-800"
       @click="disabledClick"
     >
       <div class="absolute left-[50%] top-[50%] font-bold -translate-x-1/2 -translate-y-1/2">
