@@ -35,3 +35,9 @@ VITE_OFFLINE_ICONS=simple-icons:civicrm,simple-icons:erpnext,tabler:ai
 
 - dev 下子集在启动时生成，新增源码图标或修改 `VITE_OFFLINE_ICONS` 后需重启 dev；
 - 只支持 `@iconify/json` 中的图标集，自定义图标请使用 `svg-icon:`。
+
+## IconSelect 在线图标集
+
+`<IconSelect prefix="carbon" />` 在 ep、fa、fa-solid 三个本地分类之后追加一个在线分类（`prefix` 默认 `ant-design`，`autoFetchApi` 默认 `true`，与 Vben IconPicker 同名）。打开弹层并切到该分类时，才通过 Iconify API 的 `/collection` 加载图标名，与 `Icon` 在线渲染共用同一组 API 地址和备用节点；加载失败时本地分类和手动输入仍可用，再次切到该分类时重试。
+
+离线模式下不追加在线分类、不发请求。在线模式下选中的图标（如 `carbon:add`）改为离线部署时，需要加入 `VITE_OFFLINE_ICONS` 才能渲染。

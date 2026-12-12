@@ -151,7 +151,12 @@ defineExpose({ open })
         </el-radio-group>
       </el-form-item>
       <el-form-item v-if="formData.type !== 3" label="菜单图标">
-        <IconSelect v-model="formData.icon" clearable />
+        <IconSelect
+          v-model="formData.icon"
+          clearable
+          placeholder="请选择菜单图标"
+          prefix="carbon"
+        />
       </el-form-item>
       <el-form-item v-if="formData.type !== 3" label="路由地址" prop="path">
         <template #label>
