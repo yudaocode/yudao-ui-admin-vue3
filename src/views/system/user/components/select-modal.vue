@@ -98,7 +98,6 @@ defineExpose({ open })
       <el-col :span="6">
         <ContentWrap class="h-1/1">
           <el-tree
-            ref="treeRef"
             :data="deptTree"
             :expand-on-click-node="false"
             :props="defaultProps"

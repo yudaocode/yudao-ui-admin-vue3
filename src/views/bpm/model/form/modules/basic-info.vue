@@ -65,7 +65,7 @@ function openStartUserSelect() {
 
 /** 打开部门选择 */
 function openStartDeptSelect() {
-  deptSelectModalRef.value!.open(selectedStartDepts.value)
+  deptSelectModalRef.value!.open(modelData.value.startDeptIds)
 }
 
 /** 打开管理员选择 */
@@ -332,12 +332,7 @@ defineExpose({
   <!-- 用户选择弹窗 -->
   <UserSelectModal ref="userSelectModalRef" @confirm="handleUserSelectConfirm" />
   <!-- 部门选择弹窗 -->
-  <DeptSelectModal
-    ref="deptSelectModalRef"
-    :multiple="true"
-    :check-strictly="true"
-    @confirm="handleDeptSelectConfirm"
-  />
+  <DeptSelectModal ref="deptSelectModalRef" @confirm="handleDeptSelectConfirm" />
 </template>
 
 <style lang="scss" scoped>

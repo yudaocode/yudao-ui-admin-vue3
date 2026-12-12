@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { TreeInstance } from 'element-plus'
+import type { CheckedInfo, TreeInstance, TreeKey } from 'element-plus'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 
 import { getSimpleDeptList } from '@/api/system/dept'
@@ -13,7 +13,7 @@ const props = withDefaults(
     multiple?: boolean // 是否支持多选
   }>(),
   {
-    checkStrictly: false,
+    checkStrictly: true,
     multiple: true
   }
 )
@@ -27,10 +27,11 @@ const formLoading = ref(false)
 const treeRef = ref<TreeInstance>()
 const deptList = ref<DeptSimpleRespVO[]>([]) // 扁平的部门列表，confirm 时按勾选编号取出
 const deptTree = ref<Tree[]>([])
-const selectedDeptIds = ref<number[]>([])
+const selectedDeptIds = ref<TreeKey[]>([]) // 勾选的部门编号，即树的 node-key
+const treeCheckStrictly = computed(() => props.checkStrictly || !props.multiple) // 单选强制父子不联动
 
-/** 打开弹窗，selectedList 为已选部门 */
-async function open(selectedList?: DeptSimpleRespVO[]) {
+/** 打开弹窗，deptIds 为已选部门编号 */
+async function open(deptIds?: number[]) {
   resetForm()
   formLoading.value = true
   try {
@@ -41,25 +42,23 @@ async function open(selectedList?: DeptSimpleRespVO[]) {
     formLoading.value = false
   }
   dialogVisible.value = true
-  // 等树渲染后再设置已选择的部门
-  if (selectedList?.length) {
+  // 等树渲染后再设置已选择的部门；单选只取第一个
+  if (deptIds?.length) {
     await nextTick()
-    selectedDeptIds.value = selectedList.map((dept) => dept.id)
-    treeRef.value?.setCheckedKeys(selectedDeptIds.value)
+    treeRef.value!.setCheckedKeys(props.multiple ? deptIds : deptIds.slice(0, 1))
+    selectedDeptIds.value = treeRef.value!.getCheckedKeys()
   }
 }
 
 /** 处理选中状态变化 */
-function handleCheck() {
-  const keys = treeRef.value!.getCheckedKeys() as number[]
-  if (props.multiple || keys.length <= 1) {
-    selectedDeptIds.value = keys
+function handleCheck(dept: DeptSimpleRespVO, { checkedKeys }: CheckedInfo) {
+  if (props.multiple) {
+    selectedDeptIds.value = checkedKeys
     return
   }
-  // 单选模式下，只保留最后选择的节点
-  const lastSelectedId = keys[keys.length - 1]
-  selectedDeptIds.value = [lastSelectedId]
-  treeRef.value!.setCheckedKeys([lastSelectedId])
+  // 单选只认本次点击的节点：勾上即只留它，取消即清空
+  selectedDeptIds.value = checkedKeys.includes(dept.id) ? [dept.id] : []
+  treeRef.value!.setCheckedKeys(selectedDeptIds.value)
 }
 
 /** 确认选择 */
@@ -92,7 +91,7 @@ defineExpose({ open })
             :data="deptTree"
             :props="defaultProps"
             show-checkbox
-            :check-strictly="checkStrictly"
+            :check-strictly="treeCheckStrictly"
             check-on-click-node
             default-expand-all
             highlight-current
