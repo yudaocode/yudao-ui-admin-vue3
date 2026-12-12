@@ -30,7 +30,6 @@ const formData = useVModel(props, 'modelValue', emit)
         <FileUpload
           v-model="formData.videoUrl"
           :accept="['mp4']"
-          :max-number="1"
           :max-size="100"
           class="min-w-80px"
         />

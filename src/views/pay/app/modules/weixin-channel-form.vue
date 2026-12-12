@@ -198,7 +198,7 @@ defineExpose({ open })
           >
             <InputUpload
               v-model="formData.config.keyContent"
-              :file-upload-props="{ accept: ['p12'], maxSize: 2, returnTextType: 'base64' }"
+              :file-upload-props="{ accept: ['p12'], returnTextType: 'base64' }"
               :textarea-props="{
                 autosize: { minRows: 2, maxRows: 4 },
                 placeholder: '请上传 apiclient_cert.p12 证书'
@@ -221,7 +221,7 @@ defineExpose({ open })
           >
             <InputUpload
               v-model="formData.config.privateKeyContent"
-              :file-upload-props="{ accept: ['pem'], maxSize: 2 }"
+              :file-upload-props="{ accept: ['pem'] }"
               :textarea-props="{
                 autosize: { minRows: 2, maxRows: 4 },
                 placeholder: '请上传 apiclient_key.pem 证书'
@@ -250,7 +250,7 @@ defineExpose({ open })
           >
             <InputUpload
               v-model="formData.config.publicKeyContent"
-              :file-upload-props="{ accept: ['pem'], maxSize: 2 }"
+              :file-upload-props="{ accept: ['pem'] }"
               :textarea-props="{
                 autosize: { minRows: 2, maxRows: 4 },
                 placeholder: '请上传 public_key.pem 证书'

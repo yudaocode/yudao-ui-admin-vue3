@@ -212,7 +212,7 @@ defineExpose({ open })
           <el-form-item label="商户公钥应用证书" label-width="180px" prop="config.appCertContent">
             <InputUpload
               v-model="formData.config.appCertContent"
-              :file-upload-props="{ accept: ['crt'], maxSize: 2 }"
+              :file-upload-props="{ accept: ['crt'] }"
               :textarea-props="{
                 autosize: { minRows: 8, maxRows: 8 },
                 placeholder: '请上传商户公钥应用证书'
@@ -226,7 +226,7 @@ defineExpose({ open })
           >
             <InputUpload
               v-model="formData.config.alipayPublicCertContent"
-              :file-upload-props="{ accept: ['crt'], maxSize: 2 }"
+              :file-upload-props="{ accept: ['crt'] }"
               :textarea-props="{
                 autosize: { minRows: 8, maxRows: 8 },
                 placeholder: '请上传支付宝公钥证书'
@@ -236,7 +236,7 @@ defineExpose({ open })
           <el-form-item label="根证书" label-width="180px" prop="config.rootCertContent">
             <InputUpload
               v-model="formData.config.rootCertContent"
-              :file-upload-props="{ accept: ['crt'], maxSize: 2 }"
+              :file-upload-props="{ accept: ['crt'] }"
               :textarea-props="{
                 autosize: { minRows: 8, maxRows: 8 },
                 placeholder: '请上传根证书'

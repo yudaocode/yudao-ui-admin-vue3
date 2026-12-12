@@ -1,11 +1,16 @@
 <script lang="ts" setup>
 import type { UploadFile, UploadProps, UploadUserFile } from 'element-plus'
 import type { ImageUploadProps } from './types'
-import type { UploadResult } from './use-upload'
 
 import { generateUUID } from '@/utils'
 import { isString } from '@/utils/is'
-import { checkFileType, defaultImageAccepts, getAcceptString } from '@/utils/file'
+import {
+  checkFileSize,
+  checkFileType,
+  defaultImageAccepts,
+  getAcceptString,
+  getUploadLimit
+} from '@/utils/file'
 import { createImageViewer } from '@/components/image-viewer'
 import { useUpload } from './use-upload'
 
@@ -33,6 +38,7 @@ const emit = defineEmits<{
 
 const imageAccept = computed(() => (props.accept.length ? props.accept : defaultImageAccepts)) // 空数组按默认图片扩展名
 const acceptString = computed(() => getAcceptString(imageAccept.value))
+const limit = computed(() => getUploadLimit(props.maxNumber)) // 多图数量上限，undefined 表示不限
 
 const uploadStyle = computed(() => ({
   '--upload-width': props.width,
@@ -57,7 +63,7 @@ const imagePreview = (imgUrl: string) => {
 /** 上传前校验格式与大小 */
 const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
   const isValidType = checkFileType(rawFile, imageAccept.value)
-  const isValidSize = rawFile.size / 1024 / 1024 <= props.maxSize // 等于上限放行，超过才拒绝
+  const isValidSize = checkFileSize(rawFile, props.maxSize)
   if (!isValidType) message.notifyWarning('上传图片不符合所需的格式！')
   if (!isValidSize) message.notifyWarning(`上传图片大小不能超过 ${props.maxSize}M！`)
   return isValidType && isValidSize
@@ -85,9 +91,9 @@ const deleteImg = () => {
 }
 
 /** 单图：上传成功 */
-const singleUploadSuccess: UploadProps['onSuccess'] = (res: any): void => {
+const singleUploadSuccess: UploadProps['onSuccess'] = (url: string): void => {
   message.success('上传成功')
-  emit('update:modelValue', (res as UploadResult).url)
+  emit('update:modelValue', url)
 }
 
 // ========== 多图 ==========
@@ -130,13 +136,12 @@ const emitUpdateModelValue = () => {
 }
 
 /** 多图：上传成功 */
-const multipleUploadSuccess: UploadProps['onSuccess'] = (res: any, uploadFile): void => {
+const multipleUploadSuccess: UploadProps['onSuccess'] = (url: string, uploadFile): void => {
   // 按上传文件定位；表单切换或文件删除后到达的旧回调不能写入新列表。
   const index = fileList.value.findIndex((item) => item.uid === uploadFile.uid)
   if (index < 0) {
     return
   }
-  const { url } = res as UploadResult
   fileList.value[index] = {
     ...fileList.value[index],
     name: url,
@@ -157,7 +162,7 @@ const handleRemove = (uploadFile: UploadFile) => {
 
 /** 多图：数量超限提示 */
 const handleExceed = () => {
-  message.notifyWarning(`当前最多只能上传 ${props.maxNumber} 张图片，请移除后上传！`)
+  message.notifyWarning(`当前最多只能上传 ${limit.value} 张图片，请移除后上传！`)
 }
 </script>
 
@@ -173,7 +178,7 @@ const handleExceed = () => {
       :disabled="disabled"
       :drag="drag"
       :http-request="httpRequest"
-      :limit="maxNumber"
+      :limit="limit"
       :multiple="true"
       :on-error="uploadError"
       :on-exceed="handleExceed"

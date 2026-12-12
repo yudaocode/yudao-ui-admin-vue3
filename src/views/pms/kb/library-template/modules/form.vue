@@ -190,7 +190,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="12">
           <el-form-item label="模板封面" prop="coverUrl">
-            <ImageUpload v-model="formData.coverUrl" :max-number="1" />
+            <ImageUpload v-model="formData.coverUrl" />
           </el-form-item>
         </el-col>
       </el-row>

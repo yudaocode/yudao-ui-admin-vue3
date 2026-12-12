@@ -135,7 +135,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="正式公文" prop="formalFileUrl">
-              <FileUpload v-model="formData.formalFileUrl!" :max-number="1" :accept="['pdf']" />
+              <FileUpload v-model="formData.formalFileUrl!" :accept="['pdf']" />
             </el-form-item>
           </el-col>
         </el-row>

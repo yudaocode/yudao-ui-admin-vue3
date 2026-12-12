@@ -145,7 +145,7 @@ defineExpose({ open })
       label-width="80px"
     >
       <el-form-item label="表情图" prop="url">
-        <ImageUpload v-model="formData.url" :max-number="1" @update:model-value="onUrlChange" />
+        <ImageUpload v-model="formData.url" @update:model-value="onUrlChange" />
       </el-form-item>
       <el-form-item label="表情名" prop="name">
         <el-input

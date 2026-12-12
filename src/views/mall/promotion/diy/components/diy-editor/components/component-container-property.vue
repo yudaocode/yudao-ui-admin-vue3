@@ -127,7 +127,7 @@ const handleSliderChange = (prop: string) => {
             <ColorInput v-model="formData.bgColor" />
           </el-form-item>
           <el-form-item label="上传图片" prop="bgImg" v-else>
-            <ImageUpload v-model="formData.bgImg" :max-number="1">
+            <ImageUpload v-model="formData.bgImg">
               <template #tip>建议宽度 750px</template>
             </ImageUpload>
           </el-form-item>

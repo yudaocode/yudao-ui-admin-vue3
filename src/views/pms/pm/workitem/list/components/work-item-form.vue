@@ -312,7 +312,7 @@ defineExpose({ open })
         <Editor v-model="formData.description" height="240px" />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <FileUpload v-model="formData.fileUrls" />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" />
       </el-form-item>
       <template v-if="formType === 'create'">
         <el-form-item label="子工作项">

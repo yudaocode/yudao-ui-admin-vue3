@@ -84,7 +84,7 @@
         <el-switch v-model="formData.expireRemind" />
       </el-form-item>
       <el-form-item label="附件">
-        <FileUpload v-model="formData.fileUrls" />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" />
       </el-form-item>
       <el-form-item label="备注">
         <el-input

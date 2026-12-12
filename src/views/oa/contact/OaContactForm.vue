@@ -65,7 +65,7 @@
         <el-input v-model.trim="formData.address" placeholder="请输入联系地址" maxlength="255" />
       </el-form-item>
       <el-form-item label="头像">
-        <ImageUpload v-model="formData.avatar" :max-number="1" />
+        <ImageUpload v-model="formData.avatar" />
       </el-form-item>
       <el-form-item label="备注">
         <el-input

@@ -30,7 +30,7 @@
         <Editor v-model="formData.content" height="280px" />
       </el-form-item>
       <el-form-item label="附件">
-        <FileUpload v-model="formData.fileUrls" />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" />
       </el-form-item>
 
       <!-- 投票配置 -->

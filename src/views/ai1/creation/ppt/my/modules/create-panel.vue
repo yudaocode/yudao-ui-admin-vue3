@@ -104,7 +104,7 @@ async function handleFileChange(file: UploadFile) {
   uploadFile.value = { raw, uploading: true }
   formData.fileUrl = ''
   try {
-    const { url } = await httpRequest({ file: raw, filename: raw.name } as any)
+    const url = await httpRequest({ file: raw, filename: raw.name } as any)
     if (uploadFile.value?.raw !== raw) {
       return // 上传期间已移除
     }

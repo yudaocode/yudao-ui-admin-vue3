@@ -113,7 +113,7 @@ defineExpose({ open })
         <el-input v-model="formData.title" placeholder="图文标题" maxlength="128" show-word-limit />
       </el-form-item>
       <el-form-item label="封面图" prop="coverUrl">
-        <ImageUpload v-model="formData.coverUrl" :max-number="1" />
+        <ImageUpload v-model="formData.coverUrl" />
       </el-form-item>
       <el-form-item label="摘要" prop="summary">
         <el-input

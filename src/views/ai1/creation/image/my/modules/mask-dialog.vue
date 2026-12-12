@@ -177,7 +177,7 @@ async function handleSubmit() {
   submitting.value = true
   try {
     const file = await buildMaskFile(source)
-    const { url: maskUrl } = await httpRequest({ file, filename: file.name } as any)
+    const maskUrl = await httpRequest({ file, filename: file.name } as any)
     await midjourneyModal({
       id: source.id,
       prompt: sourcePrompt,

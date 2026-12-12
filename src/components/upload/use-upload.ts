@@ -1,21 +1,19 @@
-import * as FileApi from '@/api/infra/file'
-import {
+import type { AxiosProgressEvent } from 'axios'
+import type {
   UploadRawFile,
   UploadRequestOptions,
   UploadProgressEvent
 } from 'element-plus/es/components/upload/src/upload'
-import axios, { AxiosProgressEvent } from 'axios'
+
+import axios from 'axios'
+
+import * as FileApi from '@/api/infra/file'
 
 /**
  * 获得上传 URL
  */
 export const getUploadUrl = (): string => {
   return import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/infra/file/upload'
-}
-
-/** 上传成功的结果：两种上传模式都返回文件访问地址 */
-export interface UploadResult {
-  url: string // 文件访问地址
 }
 
 /**
@@ -31,8 +29,8 @@ export const useUpload = (
   const uploadUrl = getUploadUrl()
   // 是否使用前端直连上传
   const isClientUpload = UPLOAD_TYPE.CLIENT === import.meta.env.VITE_UPLOAD_TYPE
-  // 重写ElUpload上传方法
-  const httpRequest = async (options: UploadRequestOptions): Promise<UploadResult> => {
+  // 重写ElUpload上传方法：两种上传模式都返回文件访问地址
+  const httpRequest = async (options: UploadRequestOptions): Promise<string> => {
     // 文件上传进度监听
     const uploadProgressHandler = (evt: AxiosProgressEvent) => {
       const upEvt: UploadProgressEvent = Object.assign(evt.event)
@@ -58,11 +56,11 @@ export const useUpload = (
       if (waitForFileRecord) {
         await record
       }
-      return { url: presignedInfo.url }
+      return presignedInfo.url
     }
     // 模式二：后端上传（业务码非 0 时请求层已经拒绝）
     const res = await FileApi.updateFile({ file: options.file, directory }, uploadProgressHandler)
-    return { url: res.data }
+    return res.data
   }
 
   return {

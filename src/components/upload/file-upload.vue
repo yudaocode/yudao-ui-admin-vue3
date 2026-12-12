@@ -1,9 +1,14 @@
 <script lang="ts" setup>
 import type { UploadFile, UploadProps, UploadRawFile, UploadUserFile } from 'element-plus'
 import type { FileUploadProps } from './types'
-import type { UploadResult } from './use-upload'
 import { isString } from '@/utils/is'
-import { checkFileType, getAcceptString, getFileNameFromUrl } from '@/utils/file'
+import {
+  checkFileSize,
+  checkFileType,
+  getAcceptString,
+  getFileNameFromUrl,
+  getUploadLimit
+} from '@/utils/file'
 import { useUpload } from './use-upload'
 
 defineOptions({ name: 'FileUpload' })
@@ -19,7 +24,7 @@ const props = withDefaults(defineProps<FileUploadProps>(), {
   modelValue: undefined,
   accept: () => ['doc', 'xls', 'ppt', 'txt', 'pdf'],
   maxSize: 5,
-  maxNumber: 5,
+  maxNumber: 1,
   autoUpload: true,
   drag: false,
   isShowTip: true,
@@ -35,7 +40,8 @@ let emittedModelValue: string | string[] | undefined // 区分自身回写与切
 
 const { uploadUrl, httpRequest } = useUpload(props.directory)
 
-const returnTextAccept = computed(() => getAcceptString(props.accept)) // 读取文件内容时选择框的可选格式
+const acceptString = computed(() => getAcceptString(props.accept)) // 选择框的可选格式
+const limit = computed(() => getUploadLimit(props.maxNumber)) // undefined 表示不限数量
 
 /** 读取文件为 base64，去掉 data URL 前缀 */
 const readFileAsBase64 = (file: File): Promise<string> => {
@@ -60,8 +66,8 @@ const removeRejectedFile = (file: UploadRawFile) => {
 
 /** 上传前校验数量、格式与大小 */
 const beforeUpload: UploadProps['beforeUpload'] = async (file: UploadRawFile) => {
-  if (!props.returnText && fileList.value.length >= props.maxNumber) {
-    message.error(`上传文件数量不能超过${props.maxNumber}个!`)
+  if (!props.returnText && limit.value !== undefined && fileList.value.length >= limit.value) {
+    message.error(`上传文件数量不能超过${limit.value}个!`)
     removeRejectedFile(file)
     return false
   }
@@ -70,8 +76,7 @@ const beforeUpload: UploadProps['beforeUpload'] = async (file: UploadRawFile) =>
     removeRejectedFile(file)
     return false
   }
-  // 等于上限放行，超过才拒绝
-  if (file.size / 1024 / 1024 > props.maxSize) {
+  if (!checkFileSize(file, props.maxSize)) {
     message.error(`上传文件大小不能超过${props.maxSize}MB!`)
     removeRejectedFile(file)
     return false
@@ -88,13 +93,12 @@ const beforeUpload: UploadProps['beforeUpload'] = async (file: UploadRawFile) =>
 }
 
 /** 上传成功 */
-const handleFileSuccess: UploadProps['onSuccess'] = (res: any, uploadFile): void => {
+const handleFileSuccess: UploadProps['onSuccess'] = (url: string, uploadFile): void => {
   // 按上传文件定位；表单切换或文件删除后到达的旧回调不能写入新列表。
   const index = fileList.value.findIndex((item) => item.uid === uploadFile.uid)
   if (index < 0) {
     return
   }
-  const { url } = res as UploadResult
   const fileSize = uploadFile.raw?.size
   fileList.value[index] = {
     ...fileList.value[index],
@@ -109,7 +113,7 @@ const handleFileSuccess: UploadProps['onSuccess'] = (res: any, uploadFile): void
 
 /** 数量超限提示 */
 const handleExceed: UploadProps['onExceed'] = (): void => {
-  message.error(`上传文件数量不能超过${props.maxNumber}个!`)
+  message.error(`上传文件数量不能超过${limit.value}个!`)
 }
 
 /** 上传失败提示 */
@@ -172,7 +176,7 @@ const emitUpdateModelValue = () => {
   <!-- 读取文件内容：只选文件，不上传、不展示文件列表 -->
   <el-upload
     v-if="returnText"
-    :accept="returnTextAccept"
+    :accept="acceptString"
     :before-upload="beforeUpload"
     :disabled="disabled"
     :show-file-list="false"
@@ -188,14 +192,15 @@ const emitUpdateModelValue = () => {
     <el-upload
       ref="uploadRef"
       v-model:file-list="fileList"
+      :accept="acceptString"
       :action="uploadUrl"
       :auto-upload="autoUpload"
       :before-upload="beforeUpload"
       :disabled="disabled"
       :drag="drag"
       :http-request="httpRequest"
-      :limit="maxNumber"
-      :multiple="maxNumber > 1"
+      :limit="limit"
+      :multiple="maxNumber !== 1"
       :on-error="excelUploadError"
       :on-exceed="handleExceed"
       :on-remove="handleRemove"
@@ -209,7 +214,7 @@ const emitUpdateModelValue = () => {
         选取文件
       </el-button>
       <template v-if="isShowTip" #tip>
-        <div class="text-8px">
+        <div v-if="maxSize > 0" class="text-8px">
           大小不超过 <b class="text-[#f56c6c]">{{ maxSize }}MB</b>
         </div>
         <div v-if="accept.length" class="text-8px">

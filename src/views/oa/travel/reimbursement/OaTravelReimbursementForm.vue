@@ -71,7 +71,7 @@
         <el-input v-model="formData.remark" type="textarea" :rows="2" placeholder="请输入备注" />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <FileUpload v-model="formData.fileUrls" :is-show-tip="false" />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" :is-show-tip="false" />
       </el-form-item>
       <div class="mb-12px mt-20px flex items-center justify-between">
         <span class="font-bold">费用明细</span>

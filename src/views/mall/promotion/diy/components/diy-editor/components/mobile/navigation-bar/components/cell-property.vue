@@ -77,7 +77,7 @@ const handleHotAreaSelected = (cellValue: NavigationBarCellProperty, index: numb
       <!-- 2. 图片 -->
       <template v-else-if="cell.type === 'image'">
         <el-form-item :prop="`cell[${cellIndex}].imgUrl`" label="图片">
-          <ImageUpload v-model="cell.imgUrl" :max-number="1" height="56px" width="56px">
+          <ImageUpload v-model="cell.imgUrl" height="56px" width="56px">
             <template #tip>建议尺寸 56*56</template>
           </ImageUpload>
         </el-form-item>

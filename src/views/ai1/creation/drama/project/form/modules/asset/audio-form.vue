@@ -85,12 +85,7 @@ function resetForm() {
         <el-input v-model="formData.name" placeholder="请输入名称" maxlength="64" />
       </el-form-item>
       <el-form-item v-if="!formData.id" label="音频文件" prop="fileUrl">
-        <FileUpload
-          v-model="formData.fileUrl"
-          :accept="['mp3', 'wav', 'm4a']"
-          :max-size="20"
-          :max-number="1"
-        />
+        <FileUpload v-model="formData.fileUrl" :accept="['mp3', 'wav', 'm4a']" :max-size="20" />
       </el-form-item>
       <el-form-item label="使用的镜头">
         <template #label>

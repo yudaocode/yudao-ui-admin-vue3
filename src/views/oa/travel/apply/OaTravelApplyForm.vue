@@ -71,7 +71,7 @@
       </el-form-item>
       <!-- TODO DONE @AI：OA 附件上传统一使用 UploadFile 默认格式。 -->
       <el-form-item label="附件" prop="fileUrls">
-        <FileUpload v-model="formData.fileUrls" :is-show-tip="false" />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" :is-show-tip="false" />
       </el-form-item>
 
       <div class="mb-12px mt-20px flex items-center justify-between">

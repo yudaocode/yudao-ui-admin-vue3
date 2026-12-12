@@ -314,20 +314,10 @@ onMounted(async () => {
             />
           </el-form-item>
           <el-form-item v-if="capability.referenceVideo" label="参考视频">
-            <FileUpload
-              v-model="inputs.reference_video"
-              :accept="['mp4', 'mov']"
-              :max-size="50"
-              :max-number="1"
-            />
+            <FileUpload v-model="inputs.reference_video" :accept="['mp4', 'mov']" :max-size="50" />
           </el-form-item>
           <el-form-item v-if="capability.referenceAudio" label="参考音频">
-            <FileUpload
-              v-model="inputs.reference_audio"
-              :accept="['mp3', 'wav']"
-              :max-size="15"
-              :max-number="1"
-            />
+            <FileUpload v-model="inputs.reference_audio" :accept="['mp3', 'wav']" :max-size="15" />
           </el-form-item>
         </template>
       </template>
@@ -338,23 +328,13 @@ onMounted(async () => {
           <ImageUpload v-model="inputs.image" height="120px" width="120px" :max-size="10" />
         </el-form-item>
         <el-form-item v-if="formData.type === AiVideoTypeEnum.AVATAR" label="驱动音频">
-          <FileUpload
-            v-model="inputs.audio"
-            :accept="['mp3', 'wav']"
-            :max-size="15"
-            :max-number="1"
-          />
+          <FileUpload v-model="inputs.audio" :accept="['mp3', 'wav']" :max-size="15" />
           <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
             上传口播音频，时长限制以所选模型为准
           </div>
         </el-form-item>
         <el-form-item v-else label="动作视频">
-          <FileUpload
-            v-model="inputs.video"
-            :accept="['mp4', 'mov']"
-            :max-size="50"
-            :max-number="1"
-          />
+          <FileUpload v-model="inputs.video" :accept="['mp4', 'mov']" :max-size="50" />
           <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
             人物将模仿视频中的动作，时长限制以所选模型为准（例如 30 秒内）
           </div>

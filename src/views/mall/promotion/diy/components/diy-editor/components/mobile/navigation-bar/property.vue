@@ -64,7 +64,7 @@ watch(
     </el-form-item>
     <el-form-item label="背景图片" prop="bgImg" v-else>
       <div class="flex items-center">
-        <ImageUpload v-model="formData.bgImg" :max-number="1" width="56px" height="56px" />
+        <ImageUpload v-model="formData.bgImg" width="56px" height="56px" />
         <span class="text-xs text-gray-400 ml-2 mb-2">建议宽度：750</span>
       </div>
     </el-form-item>

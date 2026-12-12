@@ -45,12 +45,7 @@ async function submitForm() {
         <el-input v-model="formData.name" placeholder="例如：转身挥手" maxlength="120" />
       </el-form-item>
       <el-form-item label="视频文件" prop="fileUrl">
-        <FileUpload
-          v-model="formData.fileUrl"
-          :accept="['mp4', 'mov']"
-          :max-size="100"
-          :max-number="1"
-        />
+        <FileUpload v-model="formData.fileUrl" :accept="['mp4', 'mov']" :max-size="100" />
       </el-form-item>
     </el-form>
     <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">

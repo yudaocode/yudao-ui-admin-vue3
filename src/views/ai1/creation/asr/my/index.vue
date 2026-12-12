@@ -189,8 +189,7 @@ const { httpRequest: uploadFile } = useUpload()
 async function uploadAudio(wav: Blob): Promise<string> {
   const name = `${(audioName.value || 'asr').replace(/\.[^.]+$/, '')}.wav`
   const file = new File([wav], name, { type: 'audio/wav' })
-  const { url } = await uploadFile({ file, filename: 'file' } as UploadRequestOptions)
-  return url
+  return await uploadFile({ file, filename: 'file' } as UploadRequestOptions)
 }
 
 /** 识别当前音频 */

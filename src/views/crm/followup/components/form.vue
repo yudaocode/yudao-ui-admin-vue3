@@ -170,7 +170,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="12">
           <el-form-item label="附件" prop="fileUrls">
-            <FileUpload v-model="formData.fileUrls" class="min-w-80px" />
+            <FileUpload v-model="formData.fileUrls" :max-number="5" class="min-w-80px" />
           </el-form-item>
         </el-col>
         <el-col :span="24" v-if="formData.bizType == BizTypeEnum.CRM_CUSTOMER">

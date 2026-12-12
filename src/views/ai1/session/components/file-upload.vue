@@ -133,7 +133,7 @@ async function uploadFile(fileItem: FileItem) {
   }, 100)
   try {
     // 调用上传接口
-    const { url } = await httpRequest({
+    const url = await httpRequest({
       file: fileItem.raw!,
       filename: fileItem.name
     } as any)

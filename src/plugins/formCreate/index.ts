@@ -85,6 +85,14 @@ const UserSelect = useApiSelect({
 const ApiSelect = useApiSelect({
   name: 'ApiSelect'
 })
+/** 文件上传：设计器不把缺省属性写入表单 JSON，未配置的数量按设计器默认值 5 个，显式配置的数量优先 */
+const FcFileUpload = defineComponent({
+  name: 'FileUpload',
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    return () => h(FileUpload, { maxNumber: 5, ...attrs }, slots)
+  }
+})
 /** 多图上传：表单 JSON 的组件类型为 ImagesUpload，对应 ImageUpload 的多图模式 */
 const ImagesUpload = defineComponent({
   name: 'ImagesUpload',
@@ -145,10 +153,10 @@ export const setupFormCreate = (app: App) => {
   components.forEach((component) => {
     app.component(component.name!, component)
   })
-  // 表单 JSON 的组件类型与 Vben 一致；历史 JSON 的 Editor、UploadImg、UploadImgs、UploadFile 在解码时转换
+  // 表单 JSON 的组件类型与 Vue3、Vben 一致
   app.component('Tinymce', Tinymce)
   app.component('ImageUpload', ImageUpload)
-  app.component('FileUpload', FileUpload)
+  app.component('FileUpload', FcFileUpload)
   app.use(formCreate)
 }
 

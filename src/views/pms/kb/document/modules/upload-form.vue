@@ -107,7 +107,6 @@ defineExpose({ open })
           :max-size="PmsKnowledgeUploadFileSize"
           :accept="allowedFileTypes"
           :is-show-tip="true"
-          :max-number="1"
           @update:model-value="handleFileChange"
           @update:file-size="handleFileSizeChange"
         />

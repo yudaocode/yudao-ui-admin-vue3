@@ -235,7 +235,7 @@ function beforeUpload(file: File) {
   return true
 }
 async function httpRequest(options: UploadRequestOptions) {
-  const { url } = await uploadFile(options)
+  const url = await uploadFile(options)
   const name = options.file.name.replace(/\.[^.]+$/, '')
   return uploadMusic({
     modelId: formData.modelId!,

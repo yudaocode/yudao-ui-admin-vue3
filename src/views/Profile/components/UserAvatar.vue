@@ -32,7 +32,7 @@ const handelUpload = async ({ data }) => {
   const { httpRequest } = useUpload()
   // 裁剪结果为 PNG Blob，包装为带唯一文件名的 File，避免同日同名的头像相互覆盖
   const file = new File([data], `avatar_${generateUUID()}.png`, { type: data.type })
-  const { url: avatar } = await httpRequest({
+  const avatar = await httpRequest({
     file,
     filename: file.name
   } as UploadRequestOptions)

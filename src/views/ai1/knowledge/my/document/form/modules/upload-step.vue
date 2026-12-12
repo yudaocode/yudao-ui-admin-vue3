@@ -2,7 +2,6 @@
 import { PropType, ref, computed, inject, getCurrentInstance } from 'vue'
 
 import { useMessage } from '@/hooks/web/useMessage'
-import type { UploadResult } from '@/components/upload/use-upload'
 import { useUpload } from '@/components/upload/use-upload'
 import { generateAcceptedFileTypes } from '@/utils'
 import { Icon } from '@/components/icon'
@@ -97,15 +96,15 @@ function beforeUpload(file) {
 }
 
 /** 文件上传成功处理 */
-function handleUploadSuccess(response: UploadResult, file) {
-  if (response?.url) {
+function handleUploadSuccess(url: string, file) {
+  if (url) {
     emit('update:modelValue', {
       ...props.modelValue,
       list: [
         ...(props.modelValue.list || []),
         {
           name: file.name,
-          url: response.url,
+          url,
           source: KnowledgeDocumentSourceEnum.UPLOAD,
           fileSize: file.size
         } // 原文件字节数随文档保存

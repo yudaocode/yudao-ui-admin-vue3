@@ -70,7 +70,7 @@ const editorKey = computed(() => `${skinName.value}-${langName.value}`) // tinym
 const { httpRequest: imageHttpRequest } = useUpload(`${props.directory}-image`)
 const { httpRequest: videoHttpRequest } = useUpload(`${props.directory}-video`)
 
-/** 上传文件：优先使用自定义上传；默认上传兼容前端直连和后端上传两种模式，返回结果的 data 均为文件地址 */
+/** 上传文件：优先使用自定义上传；默认上传兼容前端直连和后端上传两种模式，均返回文件地址 */
 const uploadFile = async (file: File, type: 'image' | 'video') => {
   const customUpload = type === 'image' ? props.uploadImage : props.uploadVideo
   try {
@@ -78,8 +78,7 @@ const uploadFile = async (file: File, type: 'image' | 'video') => {
       return await customUpload(file)
     }
     const httpRequest = type === 'image' ? imageHttpRequest : videoHttpRequest
-    const { url } = await httpRequest({ file } as any)
-    return url
+    return await httpRequest({ file } as any)
   } catch (error: any) {
     ElMessage.error(error?.msg || (type === 'image' ? '图片上传失败' : '视频上传失败'))
     throw error

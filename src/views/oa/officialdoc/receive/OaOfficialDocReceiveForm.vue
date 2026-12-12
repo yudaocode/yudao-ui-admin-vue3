@@ -185,7 +185,6 @@
           <el-form-item label="正式公文" prop="formalFileUrl">
             <FileUpload
               v-model="formData.formalFileUrl!"
-              :max-number="1"
               :disabled="!!formData.sendId"
               :is-show-tip="!formData.sendId"
             />

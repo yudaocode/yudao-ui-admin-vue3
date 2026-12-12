@@ -127,7 +127,7 @@ defineExpose({ open })
         <el-input v-model="formData.name" placeholder="请输入应用名" />
       </el-form-item>
       <el-form-item label="应用图标">
-        <ImageUpload v-model="formData.logo" :max-number="1" />
+        <ImageUpload v-model="formData.logo" />
       </el-form-item>
       <el-form-item label="应用描述">
         <el-input v-model="formData.description" placeholder="请输入应用名" type="textarea" />

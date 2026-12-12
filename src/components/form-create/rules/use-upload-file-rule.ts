@@ -14,7 +14,8 @@ export const useUploadFileRule = () => {
         field: generateUUID(),
         title: label,
         info: '',
-        $required: false
+        $required: false,
+        props: { maxNumber: 1 } // 新建字段默认单文件，显式写入规则；已有规则未配置数量时仍按 5 个
       }
     },
     props(_, { t }) {

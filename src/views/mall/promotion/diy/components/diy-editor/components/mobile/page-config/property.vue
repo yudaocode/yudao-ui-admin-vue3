@@ -25,7 +25,7 @@ const formData = useVModel(props, 'modelValue', emit)
       <ColorInput v-model="formData!.backgroundColor" />
     </el-form-item>
     <el-form-item label="背景图片" prop="backgroundImage">
-      <ImageUpload v-model="formData!.backgroundImage" :max-number="1">
+      <ImageUpload v-model="formData!.backgroundImage">
         <template #tip>建议宽度 750px</template>
       </ImageUpload>
     </el-form-item>

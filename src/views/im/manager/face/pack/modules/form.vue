@@ -93,7 +93,7 @@ defineExpose({ open })
       label-width="80px"
     >
       <el-form-item label="封面" prop="icon">
-        <ImageUpload v-model="formData.icon" :max-number="1" />
+        <ImageUpload v-model="formData.icon" />
       </el-form-item>
       <el-form-item label="名称" prop="name">
         <el-input

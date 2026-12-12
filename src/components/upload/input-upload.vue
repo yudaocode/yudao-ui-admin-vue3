@@ -18,6 +18,8 @@ const emit = defineEmits<{
   change: [value: string]
 }>()
 
+const uploadProps = computed(() => ({ maxSize: 2, ...props.fileUploadProps })) // 读取本地文件默认不超过 2MB，传入的 maxSize 可覆盖
+
 /** 文件内容读取完成：回写输入框 */
 const handleReturnText = (text: string) => {
   emit('update:modelValue', text)
@@ -34,7 +36,7 @@ const handleReturnText = (text: string) => {
       v-bind="inputProps"
     >
       <template #suffix>
-        <FileUpload v-bind="fileUploadProps" return-text @return-text="handleReturnText" />
+        <FileUpload v-bind="uploadProps" return-text @return-text="handleReturnText" />
       </template>
     </el-input>
     <div v-else class="relative w-full">
@@ -46,7 +48,7 @@ const handleReturnText = (text: string) => {
         v-bind="textareaProps"
       />
       <div class="absolute bottom-4px right-8px">
-        <FileUpload v-bind="fileUploadProps" return-text @return-text="handleReturnText" />
+        <FileUpload v-bind="uploadProps" return-text @return-text="handleReturnText" />
       </div>
     </div>
   </div>

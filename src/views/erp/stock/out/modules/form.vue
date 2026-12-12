@@ -189,7 +189,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="附件" prop="fileUrl">
-            <FileUpload :is-show-tip="false" v-model="formData.fileUrl" :max-number="1" />
+            <FileUpload :is-show-tip="false" v-model="formData.fileUrl" />
           </el-form-item>
         </el-col>
       </el-row>

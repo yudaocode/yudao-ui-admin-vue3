@@ -227,7 +227,7 @@ defineExpose({
       </el-select>
     </el-form-item>
     <el-form-item label="流程图标" class="mb-20px">
-      <ImageUpload v-model="modelData.icon" :max-number="1" height="64px" width="64px" />
+      <ImageUpload v-model="modelData.icon" height="64px" width="64px" />
     </el-form-item>
     <el-form-item label="流程描述" prop="description" class="mb-20px">
       <el-input v-model="modelData.description" clearable type="textarea" />

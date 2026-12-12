@@ -111,7 +111,7 @@ defineExpose({ open })
         <el-input v-model="formData.name" placeholder="如 系统公告" />
       </el-form-item>
       <el-form-item label="频道头像" prop="avatar">
-        <ImageUpload v-model="formData.avatar" :max-number="1" />
+        <ImageUpload v-model="formData.avatar" />
       </el-form-item>
       <el-form-item label="排序" prop="sort">
         <el-input-number v-model="formData.sort" :min="0" controls-position="right" />

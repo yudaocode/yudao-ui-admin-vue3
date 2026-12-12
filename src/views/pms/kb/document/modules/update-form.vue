@@ -154,7 +154,6 @@ defineExpose({ open })
         <FileUpload
           v-model="formData.content"
           :max-size="PmsKnowledgeUploadFileSize"
-          :max-number="1"
           @update:model-value="handleFileChange"
           @update:file-size="handleFileSizeChange"
         />
