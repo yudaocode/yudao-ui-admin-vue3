@@ -13,10 +13,10 @@ const activeGroup = ref(APP_LINK_GROUP_LIST[0].name) // 选中的分组，默认
 const activeAppLink = ref({} as AppLink)
 
 const dialogVisible = ref(false)
-/** 打开弹窗 */
-const open = (link: string) => {
-  // 进入页面时先重置 activeAppLink
-  activeAppLink.value = { name: '', path: '' }
+/** 打开弹窗：新建的热区还没有链接，按空链接处理 */
+const open = (link = '') => {
+  // 进入页面时先重置 activeAppLink，保留当前链接：自定义链接不在列表里，直接确定时不能被清空
+  activeAppLink.value = { name: '', path: link }
   dialogVisible.value = true
 
   // 滚动到当前的链接

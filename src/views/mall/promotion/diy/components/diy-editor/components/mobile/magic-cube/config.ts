@@ -1,33 +1,19 @@
+import type { Rect } from '@/views/mall/promotion/diy/components/magic-cube-editor/util'
 import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 广告魔方属性 */
 export interface MagicCubeProperty {
-  // 上圆角
-  borderRadiusTop: number
-  // 下圆角
-  borderRadiusBottom: number
-  // 间隔
-  space: number
-  // 导航菜单列表
-  list: MagicCubeItemProperty[]
-  // 组件样式
-  style: ComponentStyle
+  borderRadiusTop: number // 上圆角
+  borderRadiusBottom: number // 下圆角
+  space: number // 间隔
+  list: MagicCubeItemProperty[] // 导航菜单列表
+  style: ComponentStyle // 组件样式
 }
 
 /** 广告魔方项目属性 */
-export interface MagicCubeItemProperty {
-  // 图标链接
-  imgUrl: string
-  // 链接
-  url: string
-  // 宽
-  width: number
-  // 高
-  height: number
-  // 上
-  top: number
-  // 左
-  left: number
+export interface MagicCubeItemProperty extends Rect {
+  imgUrl: string // 图标链接
+  url: string // 链接
 }
 
 // 定义组件

@@ -2,8 +2,7 @@ import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/compone
 
 /** 用户卡券属性 */
 export interface UserCouponProperty {
-  // 组件样式
-  style: ComponentStyle
+  style: ComponentStyle // 组件样式
 }
 
 // 定义组件

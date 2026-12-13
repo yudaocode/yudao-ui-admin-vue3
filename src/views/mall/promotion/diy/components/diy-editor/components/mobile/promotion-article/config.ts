@@ -2,10 +2,8 @@ import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/compone
 
 /** 营销文章属性 */
 export interface PromotionArticleProperty {
-  // 文章编号
-  id: number
-  // 组件样式
-  style: ComponentStyle
+  id: number // 文章编号
+  style: ComponentStyle // 组件样式
 }
 
 // 定义组件

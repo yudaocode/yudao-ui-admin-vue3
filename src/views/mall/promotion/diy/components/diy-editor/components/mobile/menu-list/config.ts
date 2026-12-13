@@ -3,26 +3,18 @@ import { cloneDeep } from 'lodash-es'
 
 /** 列表导航属性 */
 export interface MenuListProperty {
-  // 导航菜单列表
-  list: MenuListItemProperty[]
-  // 组件样式
-  style: ComponentStyle
+  list: MenuListItemProperty[] // 导航菜单列表
+  style: ComponentStyle // 组件样式
 }
 
 /** 列表导航项目属性 */
 export interface MenuListItemProperty {
-  // 图标链接
-  iconUrl: string
-  // 标题
-  title: string
-  // 标题颜色
-  titleColor: string
-  // 副标题
-  subtitle: string
-  // 副标题颜色
-  subtitleColor: string
-  // 链接
-  url: string
+  iconUrl: string // 图标链接
+  title: string // 标题
+  titleColor: string // 标题颜色
+  subtitle: string // 副标题
+  subtitleColor: string // 副标题颜色
+  url: string // 链接
 }
 
 export const EMPTY_MENU_LIST_ITEM_PROPERTY = {

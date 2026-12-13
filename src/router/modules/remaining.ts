@@ -649,7 +649,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
           hidden: true,
           activeMenu: '/mall/promotion/diy-template/diy-template'
         },
-        component: () => import('@/views/mall/promotion/diy/template/decorate.vue')
+        component: () => import('@/views/mall/promotion/diy/template/decorate/index.vue')
       },
       {
         path: 'page/decorate/:id',
@@ -660,7 +660,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
           hidden: true,
           activeMenu: '/mall/promotion/diy-template/diy-page'
         },
-        component: () => import('@/views/mall/promotion/diy/page/decorate.vue')
+        component: () => import('@/views/mall/promotion/diy/page/decorate/index.vue')
       }
     ]
   },

@@ -2,24 +2,17 @@ import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/compone
 
 /** 公告栏属性 */
 export interface NoticeBarProperty {
-  // 图标地址
-  iconUrl: string
-  // 公告内容列表
-  contents: NoticeContentProperty[]
-  // 背景颜色
-  backgroundColor: string
-  // 文字颜色
-  textColor: string
-  // 组件样式
-  style: ComponentStyle
+  iconUrl: string // 图标地址
+  contents: NoticeContentProperty[] // 公告内容列表
+  backgroundColor: string // 背景颜色
+  textColor: string // 文字颜色
+  style: ComponentStyle // 组件样式
 }
 
 /** 内容属性 */
 export interface NoticeContentProperty {
-  // 内容文字
-  text: string
-  // 链接地址
-  url: string
+  text: string // 内容文字
+  url: string // 链接地址
 }
 
 // 定义组件

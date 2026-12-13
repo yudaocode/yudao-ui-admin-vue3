@@ -2,16 +2,11 @@ import { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/u
 
 /** 分割线属性 */
 export interface DividerProperty {
-  // 高度
-  height: number
-  // 线宽
-  lineWidth: number
-  // 边距类型
-  paddingType: 'none' | 'horizontal'
-  // 颜色
-  lineColor: string
-  // 类型
-  borderType: 'solid' | 'dashed' | 'dotted' | 'none'
+  height: number // 高度
+  lineWidth: number // 线宽
+  paddingType: 'none' | 'horizontal' // 边距类型
+  lineColor: string // 颜色
+  borderType: 'solid' | 'dashed' | 'dotted' | 'none' // 类型
 }
 
 // 定义组件

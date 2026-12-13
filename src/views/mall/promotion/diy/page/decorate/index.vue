@@ -5,6 +5,8 @@ import type {
   DiyPagePropertyUpdateRequestVO
 } from '@/api/mall/promotion/diy/page'
 
+import { ElLoading } from 'element-plus'
+
 import { getDiyPageProperty, updateDiyPageProperty } from '@/api/mall/promotion/diy/page'
 import { DiyEditor, PAGE_LIBS } from '@/views/mall/promotion/diy/components'
 import { useTagsViewStore } from '@/store/modules/tagsView'
@@ -15,18 +17,18 @@ const message = useMessage()
 const { currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
 const route = useRoute()
+const reload = inject<() => void>('reload') // 布局提供的无感刷新
 
-const formLoading = ref(false)
 const formData = ref<DiyPagePropertyRespVO>()
 const formRef = ref()
 
 /** 加载装修页面详情 */
 async function getPageDetail(id: any) {
-  formLoading.value = true
+  const loadingInstance = ElLoading.service({ text: '加载中...' })
   try {
     formData.value = await getDiyPageProperty(id)
   } finally {
-    formLoading.value = false
+    loadingInstance.close()
   }
 }
 
@@ -34,13 +36,13 @@ async function getPageDetail(id: any) {
 async function submitForm() {
   // 校验表单
   if (!formRef) return
-  // 提交请求
-  formLoading.value = true
+  // 提交请求：用全屏遮罩代替卸载编辑器，保留当前选中的组件
+  const loadingInstance = ElLoading.service({ text: '保存中...' })
   try {
     await updateDiyPageProperty(unref(formData) as DiyPagePropertyUpdateRequestVO)
     message.success('保存成功')
   } finally {
-    formLoading.value = false
+    loadingInstance.close()
   }
 }
 
@@ -57,6 +59,11 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
+/** 编辑器重置时，重新加载当前页 */
+function handleEditorReset() {
+  reload?.()
+}
+
 /** 初始化 */
 onMounted(() => {
   resetForm()
@@ -71,10 +78,11 @@ onMounted(() => {
 
 <template>
   <DiyEditor
-    v-if="formData && !formLoading"
+    v-if="formData?.id"
     v-model="formData.property!"
     :title="formData.name"
     :libs="PAGE_LIBS"
+    @reset="handleEditorReset"
     @save="submitForm"
   />
 </template>

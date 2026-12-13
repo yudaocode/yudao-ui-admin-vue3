@@ -1,6 +1,5 @@
 <!-- 装修模板编辑页 -->
 <script lang="ts" setup>
-// TODO @疯狂：要不要建个 decorate 目录，然后挪进去，改成 index.vue，这样可以更明确看到是个独立界面哈，更好找
 import type {
   DiyPagePropertyRespVO,
   DiyPagePropertyUpdateRequestVO
@@ -15,7 +14,7 @@ import {
   getDiyTemplateProperty,
   updateDiyTemplateProperty
 } from '@/api/mall/promotion/diy/template'
-import { DiyEditor, PAGE_LIBS } from '@/views/mall/promotion/diy/components' // 商城的 DIY 组件，在 DiyEditor 目录下
+import { DiyEditor, PAGE_LIBS } from '@/views/mall/promotion/diy/components'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { getTenantId } from '@/utils/auth'
 import { isEmpty } from '@/utils/is'
@@ -27,6 +26,7 @@ const DIY_PAGE_INDEX_KEY = 'diy_page_index' // 无感刷新：记录当前编辑
 const message = useMessage()
 const { currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
+const reload = inject<() => void>('reload') // 布局提供的无感刷新
 
 const selectedTemplateItem = ref(0) // 左上角工具栏当前选中项
 const templateItems = reactive([
@@ -141,9 +141,10 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
-/** 编辑器重置时，记录当前编辑的页面 */
+/** 编辑器重置时，记录当前编辑的页面后重新加载 */
 function handleEditorReset() {
-  return storePageIndex()
+  storePageIndex()
+  reload?.()
 }
 
 //#region 无感刷新

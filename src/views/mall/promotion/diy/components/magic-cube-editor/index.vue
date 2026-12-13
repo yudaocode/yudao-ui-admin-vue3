@@ -21,8 +21,8 @@ type Cube = Point & { active: boolean }
 
 // 定义属性
 const props = defineProps({
-  // 热区列表
-  modelValue: { type: Array as PropType<any[]>, required: true },
+  // 热区列表：魔方项、导航栏单元格等 Rect 的扩展类型
+  modelValue: { type: Array as PropType<Rect[]>, default: () => [] },
   // 行数，默认 4 行
   rows: { type: Number, default: 4 },
   // 列数，默认 4 列
@@ -72,7 +72,8 @@ const isHotAreaSelectMode = () => !!hotAreaBeginCube.value
  * @param currentCol 当前列号
  */
 const handleCubeClick = (currentRow: number, currentCol: number) => {
-  const currentCube = cubes.value[currentRow][currentCol]
+  const currentCube = cubes.value[currentRow]?.[currentCol]
+  if (!currentCube) return
   // 情况1：进入热区选择模式
   if (!isHotAreaSelectMode()) {
     hotAreaBeginCube.value = currentCube
@@ -101,10 +102,9 @@ const handleCellHover = (currentRow: number, currentCol: number) => {
   if (!isHotAreaSelectMode()) return
 
   // 当前已选的区域
-  const currentSelectedArea = createRect(
-    hotAreaBeginCube.value!,
-    cubes.value[currentRow][currentCol]
-  )
+  const currentCube = cubes.value[currentRow]?.[currentCol]
+  if (!currentCube) return
+  const currentSelectedArea = createRect(hotAreaBeginCube.value!, currentCube)
   // 热区不允许重叠
   for (const hotArea of hotAreas.value) {
     // 检查是否重叠
@@ -134,7 +134,7 @@ const handleDeleteHotArea = (index: number) => {
   emitUpdateModelValue()
 }
 
-// 发送模型更新
+// 发送模型更新：载荷是调用方传入的扩展元素加上新建的 Rect，不能标成调用方的元素类型
 const emit = defineEmits<{
   'update:modelValue': [value: any[]]
   hotAreaSelected: [hotArea: any, index: number] // 回传 modelValue 里的原元素（魔方项、导航栏单元格等）

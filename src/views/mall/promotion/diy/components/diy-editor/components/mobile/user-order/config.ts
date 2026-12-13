@@ -2,8 +2,7 @@ import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/compone
 
 /** 用户订单属性 */
 export interface UserOrderProperty {
-  // 组件样式
-  style: ComponentStyle
+  style: ComponentStyle // 组件样式
 }
 
 // 定义组件

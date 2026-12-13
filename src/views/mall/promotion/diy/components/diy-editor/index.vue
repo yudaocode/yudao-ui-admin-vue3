@@ -1,12 +1,3 @@
-<script lang="ts">
-// 注册所有的组件
-import { components } from './components/mobile/index'
-
-export default {
-  components: { ...components }
-}
-</script>
-
 <script lang="ts" setup>
 import draggable from 'vuedraggable'
 import ComponentLibrary from './components/component-library.vue'
@@ -21,13 +12,13 @@ import {
 import { component as TAB_BAR_COMPONENT } from './components/mobile/tab-bar/config'
 import { isEmpty, isString } from '@/utils/is'
 import type { DiyComponent, DiyComponentLibrary, PageConfig } from './util'
-import { componentConfigs } from './components/mobile'
+import { componentConfigs, components } from './components/mobile'
 import type { PropType } from 'vue'
 import ComponentContainer from './components/component-container.vue'
 import { IFrame } from '@/components/iframe'
 
 /** 页面装修详情页 */
-defineOptions({ name: 'DiyPageDetail' })
+defineOptions({ name: 'DiyPageDetail', components }) // 注册所有的装修组件，供 <component :is> 按 id 渲染
 
 // 左侧组件库
 // 页面设置组件
@@ -253,11 +244,8 @@ const emits = defineEmits<{
   'update:modelValue': [value: string | PageConfig]
 }>()
 
-// 注入无感刷新页面函数
-const reload = inject<() => void>('reload')
-// 重置
+/** 重置：由装修页面负责重新加载 */
 const handleReset = () => {
-  if (reload) reload()
   emits('reset')
 }
 

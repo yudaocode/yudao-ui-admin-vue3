@@ -2,29 +2,26 @@
 // 拖拽组件
 import VueDraggable from 'vuedraggable'
 import { useVModel } from '@vueuse/core'
-import type { PropType } from 'vue'
 import { cloneDeep } from 'lodash-es'
 
 // 拖拽组件封装
 defineOptions({ name: 'Draggable' })
 
-// 定义属性
-const props = defineProps({
-  // 绑定值
-  modelValue: { type: Array as PropType<any[]>, required: true },
-  // 空的元素：点击添加按钮时，创建元素并添加到列表；默认为空对象
-  emptyItem: { type: null, default: () => ({}) },
-  // 数量限制：默认为0，表示不限制
-  limit: { type: Number, default: 0 },
-  // 最小数量：默认为1
-  min: { type: Number, default: 1 }
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue: any[] // 绑定值
+    emptyItem?: unknown // 空的元素：点击添加按钮时，深拷贝后添加到列表；默认为空对象，字符串列表传 ''
+    limit?: number // 数量限制：0 表示不限制
+    min?: number // 最小数量
+  }>(),
+  { emptyItem: () => ({}), limit: 0, min: 1 }
+)
 // 定义事件
 const emit = defineEmits<{ 'update:modelValue': [value: any[]] }>()
 const formData = useVModel(props, 'modelValue', emit)
 
 // 处理添加
-const handleAdd = () => formData.value.push(cloneDeep(props.emptyItem || {}))
+const handleAdd = () => formData.value.push(cloneDeep(props.emptyItem))
 // 处理删除
 const handleDelete = (index: number) => formData.value.splice(index, 1)
 </script>

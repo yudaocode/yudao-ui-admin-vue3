@@ -3,38 +3,24 @@ import { cloneDeep } from 'lodash-es'
 
 /** 菜单导航属性 */
 export interface MenuSwiperProperty {
-  // 布局： 图标+文字 | 图标
-  layout: 'iconText' | 'icon'
-  // 行数
-  row: number
-  // 列数
-  column: number
-  // 导航菜单列表
-  list: MenuSwiperItemProperty[]
-  // 组件样式
-  style: ComponentStyle
+  layout: 'iconText' | 'icon' // 布局： 图标+文字 | 图标
+  row: number // 行数
+  column: number // 列数
+  list: MenuSwiperItemProperty[] // 导航菜单列表
+  style: ComponentStyle // 组件样式
 }
 /** 菜单导航项目属性 */
 export interface MenuSwiperItemProperty {
-  // 图标链接
-  iconUrl: string
-  // 标题
-  title: string
-  // 标题颜色
-  titleColor: string
-  // 链接
-  url: string
-  // 角标
+  iconUrl: string // 图标链接
+  title: string // 标题
+  titleColor: string // 标题颜色
+  url: string // 链接
   badge: {
-    // 是否显示
-    show: boolean
-    // 角标文字
-    text: string
-    // 角标文字颜色
-    textColor: string
-    // 角标背景颜色
-    bgColor: string
-  }
+    show: boolean // 是否显示
+    text: string // 角标文字
+    textColor: string // 角标文字颜色
+    bgColor: string // 角标背景颜色
+  } // 角标
 }
 
 export const EMPTY_MENU_SWIPER_ITEM_PROPERTY = {

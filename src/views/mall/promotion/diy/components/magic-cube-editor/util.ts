@@ -1,23 +1,17 @@
-// 坐标点
+/** 坐标点 */
 export interface Point {
   x: number
   y: number
 }
 
-// 矩形
+/** 矩形 */
 export interface Rect {
-  // 左上角 X 轴坐标
-  left: number
-  // 左上角 Y 轴坐标
-  top: number
-  // 右下角 X 轴坐标
-  right: number
-  // 右下角 Y 轴坐标
-  bottom: number
-  // 矩形宽度
-  width: number
-  // 矩形高度
-  height: number
+  left: number // 左上角 X 轴坐标
+  top: number // 左上角 Y 轴坐标
+  right: number // 右下角 X 轴坐标
+  bottom: number // 右下角 Y 轴坐标
+  width: number // 矩形宽度
+  height: number // 矩形高度
 }
 
 /**
@@ -60,11 +54,11 @@ export const isContains = (hotArea: Rect, point: Point): boolean => {
  * @param b 坐标点二
  */
 export const createRect = (a: Point, b: Point): Rect => {
-  // 计算矩形的范围
-  const [left, left2] = [a.x, b.x].sort()
-  const [top, top2] = [a.y, b.y].sort()
-  const right = left2 + 1
-  const bottom = top2 + 1
+  // 计算矩形的范围：按数值取最小、最大坐标（默认 sort 按字符串比较，坐标 ≥ 10 时会算错）
+  const left = Math.min(a.x, b.x)
+  const top = Math.min(a.y, b.y)
+  const right = Math.max(a.x, b.x) + 1
+  const bottom = Math.max(a.y, b.y) + 1
   const height = bottom - top
   const width = right - left
 

@@ -2,31 +2,20 @@ import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/compone
 
 /** 轮播图属性 */
 export interface CarouselProperty {
-  // 类型：默认 | 卡片
-  type: 'default' | 'card'
-  // 指示器样式：点 | 数字
-  indicator: 'dot' | 'number'
-  // 是否自动播放
-  autoplay: boolean
-  // 播放间隔
-  interval: number
-  // 轮播高度
-  height: number
-  // 轮播内容
-  items: CarouselItemProperty[]
-  // 组件样式
-  style: ComponentStyle
+  type: 'default' | 'card' // 类型：默认 | 卡片
+  indicator: 'dot' | 'number' // 指示器样式：点 | 数字
+  autoplay: boolean // 是否自动播放
+  interval: number // 播放间隔
+  height: number // 轮播高度
+  items: CarouselItemProperty[] // 轮播内容
+  style: ComponentStyle // 组件样式
 }
-// 轮播内容属性
+/** 轮播内容属性 */
 export interface CarouselItemProperty {
-  // 类型：图片 | 视频
-  type: 'img' | 'video'
-  // 图片链接
-  imgUrl: string
-  // 视频链接
-  videoUrl: string
-  // 跳转链接
-  url: string
+  type: 'img' | 'video' // 类型：图片 | 视频
+  imgUrl: string // 图片链接
+  videoUrl: string // 视频链接
+  url: string // 跳转链接
 }
 
 // 定义组件

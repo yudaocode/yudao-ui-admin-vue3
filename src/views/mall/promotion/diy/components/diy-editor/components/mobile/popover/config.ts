@@ -6,12 +6,9 @@ export interface PopoverProperty {
 }
 
 export interface PopoverItemProperty {
-  // 图片地址
-  imgUrl: string
-  // 跳转连接
-  url: string
-  // 显示类型：仅显示一次、每次启动都会显示
-  showType: 'once' | 'always'
+  imgUrl: string // 图片地址
+  url: string // 跳转连接
+  showType: 'once' | 'always' // 显示类型：仅显示一次、每次启动都会显示
 }
 
 // 定义组件

@@ -1,3 +1,4 @@
+import type { Rect } from '@/views/mall/promotion/diy/components/magic-cube-editor/util'
 import { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 export const NAVIGATION_BAR_SHOW_TYPES = ['always', 'scroll'] as const
@@ -16,61 +17,32 @@ export const isNavigationBarAlwaysShow = (
 
 /** 顶部导航栏属性 */
 export interface NavigationBarProperty {
-  // 背景类型
-  bgType: 'color' | 'img'
-  // 背景颜色
-  bgColor: string
-  // 图片链接
-  bgImg: string
-  // 样式类型：默认 | 沉浸式
-  styleType: 'normal' | 'inner'
-  // 显示方式：常驻显示 | 滚动显示
-  showType: NavigationBarShowType
-  // 兼容旧版移动端：是否常驻显示
-  alwaysShow?: boolean | number | string
-  // 小程序单元格列表
-  mpCells: NavigationBarCellProperty[]
-  // 其它平台单元格列表
-  otherCells: NavigationBarCellProperty[]
-  // 本地变量
+  bgType: 'color' | 'img' // 背景类型
+  bgColor: string // 背景颜色
+  bgImg: string // 图片链接
+  styleType: 'normal' | 'inner' // 样式类型：默认 | 沉浸式
+  showType: NavigationBarShowType // 显示方式：常驻显示 | 滚动显示
+  alwaysShow?: boolean | number | string // 兼容旧版移动端：是否常驻显示
+  mpCells: NavigationBarCellProperty[] // 小程序单元格列表
+  otherCells: NavigationBarCellProperty[] // 其它平台单元格列表
   _local: {
-    // 预览顶部导航（小程序）
-    previewMp: boolean
-    // 预览顶部导航（非小程序）
-    previewOther: boolean
-  }
+    previewMp: boolean // 预览顶部导航（小程序）
+    previewOther: boolean // 预览顶部导航（非小程序）
+  } // 本地变量
 }
 
 /** 顶部导航栏 - 单元格 属性 */
-export interface NavigationBarCellProperty {
-  // 类型：文字 | 图片 | 搜索框
-  type: 'text' | 'image' | 'search'
-  // 宽度
-  width: number
-  // 高度
-  height: number
-  // 顶部位置
-  top: number
-  // 左侧位置
-  left: number
-  // 文字内容
-  text: string
-  // 文字颜色
-  textColor: string
-  // 图片地址
-  imgUrl: string
-  // 图片链接
-  url: string
-  // 搜索框：框体颜色
-  backgroundColor: string
-  // 搜索框：提示文字
-  placeholder: string
-  // 搜索框：提示文字位置
-  placeholderPosition: string
-  // 搜索框：是否显示扫一扫
-  showScan: boolean
-  // 搜索框：边框圆角半径
-  borderRadius: number
+export interface NavigationBarCellProperty extends Rect {
+  type: 'text' | 'image' | 'search' // 类型：文字 | 图片 | 搜索框
+  text: string // 文字内容
+  textColor: string // 文字颜色
+  imgUrl: string // 图片地址
+  url: string // 图片链接
+  backgroundColor: string // 搜索框：框体颜色
+  placeholder: string // 搜索框：提示文字
+  placeholderPosition: string // 搜索框：提示文字位置
+  showScan: boolean // 搜索框：是否显示扫一扫
+  borderRadius: number // 搜索框：边框圆角半径
 }
 
 // 定义组件
