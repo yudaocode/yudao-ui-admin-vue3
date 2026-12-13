@@ -14,9 +14,8 @@ export type Project = {
 }
 
 export type Notice = {
-  title: string
+  title: string[] // 标题片段，奇数下标为高亮关键词
   type: string
-  keys: string[]
   date: Date | number | string
 }
 

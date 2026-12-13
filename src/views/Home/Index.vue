@@ -177,9 +177,13 @@
               </el-avatar>
               <div>
                 <div class="text-14px">
-                  <Highlight :keys="item.keys.map((v) => t(v))">
-                    {{ item.type }} : {{ item.title }}
-                  </Highlight>
+                  {{ item.type }} :
+                  <span
+                    v-for="(text, textIndex) in item.title"
+                    :key="textIndex"
+                    :class="{ 'text-[var(--el-color-primary)]': textIndex % 2 === 1 }"
+                    >{{ text }}</span
+                  >
                 </div>
                 <div class="mt-16px text-12px text-gray-400">
                   {{ formatDate(item.date) }}
@@ -292,27 +296,23 @@ let notice = reactive<Notice[]>([])
 const getNotice = async () => {
   const data = [
     {
-      title: '系统支持 JDK 8/17/21，Vue 2/3',
+      title: ['系统支持 ', 'JDK', ' 8/17/21，', 'Vue', ' 2/3'],
       type: '技术兼容性',
-      keys: ['JDK', 'Vue'],
       date: new Date()
     },
     {
-      title: '后端提供 Spring Boot 2.7/3.2 + Cloud 双架构',
+      title: ['后端提供 Spring ', 'Boot', ' 2.7/3.2 + ', 'Cloud', ' 双架构'],
       type: '架构灵活性',
-      keys: ['Boot', 'Cloud'],
       date: new Date()
     },
     {
-      title: '全部开源，个人与企业可 100% 直接使用，无需授权',
+      title: ['全部开源，个人与企业可 100% 直接使用，', '无需授权'],
       type: '开源免授权',
-      keys: ['无需授权'],
       date: new Date()
     },
     {
-      title: '国内使用最广泛的快速开发平台，远超 10w+ 企业使用',
+      title: ['国内使用', '最广泛', '的快速开发平台，远超 ', '10w+', ' 企业使用'],
       type: '广泛企业认可',
-      keys: ['最广泛', '10w+'],
       date: new Date()
     }
   ]
